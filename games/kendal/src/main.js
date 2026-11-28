@@ -162,7 +162,6 @@ function makeBody(s) {
   const seated = isSeated(s.anim);
   if (!seated) { const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b); }
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; kPace(m, s, ctl);
-  const start = ctl.cur ? ctl.cur.time : 0; if (ctl.cur) ctl.cur.time = 0;   /* measure the grips on the clip's first frame, not the random moment animate() starts at: Miss Cleo's basket sat a little differently on every load, and on about half of them her right forearm cut into it (?test=held, 28 November 2026) */
   m.userData.held = []; ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   if (seated) m.userData.noGround = true;   /* a seated body is placed on its seat, so the per-frame foot grounding must leave it alone */
   if (s.seat !== undefined && seated) { m.userData.seatAnchor={top:s.seat, feetForward:s.feetForward}; m.updateMatrixWorld(true); const hb = m.getObjectByName('mixamorigHips'); if (hb) { m.position.y += s.seat + SIT_HIPS * (s.scale || 1) - hb.getWorldPosition(new THREE.Vector3()).y;
@@ -182,7 +181,6 @@ function makeBody(s) {
       hold(m, 'Head', w, { dy: top - hb.getWorldPosition(V3).y + 0.13, scale: 1 }); w.userData.steadyAt = { r: 0.15, dy: -0.02 };   /* the raised hand rests on the fruit beside the stalk, not out at the end of the bunch (engine/grip.js) */ steadyLoad(m, w);
       Object.assign(sheet, { obj: w, make: bunch, lift: w.userData.half, held: w.userData.half }); }   /* a copy lies on its side, its centre half a bunch's thickness above the ground, and the hands hold it by its middle */
     sheet.obj.visible = false; const rig = carryLoad(sheet); s.load = sheet.obj; s.life.show = rig.show; s.life.put = rig.put; s.life.hand = rig.hand; }
-  if (ctl.cur) { ctl.cur.time = start; ctl.mx.update(0); }   /* back to its own moment, so two people on one clip still move out of step */
   return m;
 }
 /* an instrument held across the body: its body at the strumming (right) hand, the neck toward the left hand, the face to the front. Measured on the posed body. */
