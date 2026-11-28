@@ -1739,7 +1739,8 @@ if G.get('apron'):
         d=Vector((math.sin(a),-math.cos(a),0)); o=Vector((0,_hy,z)); best=0.0
         for k_,t_ in _under:
             if k_ in ('shirt','waistcoat','jacket') and z<HIP+0.03: continue      # below the hips only what hangs there counts (a sleeve or a hand beside the thigh is not the apron's to lie on)
-            hit=t_.ray_cast(o+d*cap,-d,cap)[0]
+            c_=min(cap,0.28) if k_ in ('shirt','waistcoat','jacket') else cap      # the body's own cloth is looked for from 28 cm out, so a sleeve hanging beside the waist is never taken for it (Benning's apron was 88 cm wide, a stiff board, 28 November 2026)
+            hit=t_.ray_cast(o+d*c_,-d,c_)[0]
             if hit is not None: best=max(best,(hit-o).length)
         return best
     wide='skirt' in PART or OLD; ZA=HIP+(0.132 if 'skirt' in PART else 0.124)      # the band sits on the top edge of the trousers or skirt, over the join with the shirt (and over a bodice's bottom edge)
