@@ -1,6 +1,7 @@
 /* Lived-in scenery for Windrush, built in code (no image files). Each builder returns a group standing on y = 0 at its own origin,
    facing +z unless it says otherwise. Shapes are reconstructions from period photographs and descriptions (docs/games/windrush.md). */
 import * as THREE from "three";
+import { makeTree } from "../../../engine/flora.js";
 import { mergeGeometries as mergeGeo } from "three/addons/utils/BufferGeometryUtils.js";
 import * as DR from "./doors.js";
 export { DR };
@@ -1140,38 +1141,16 @@ export function stiltHouse(w = 7, d = 4.5, { wall = [196, 176, 140], trim = 0xe8
   g.userData.tick = (time) => ticks.forEach((f) => f(time));
   return g;
 }
-/* a breadfruit tree: a tall trunk, big glossy dark crowns and green fruit hanging under them */
+/* a breadfruit tree: the engine's broad tree (a real trunk and limbs, pictured leaves) with green fruit hanging in the lower crown. It was a post, four boards and six dark balls (owner, 28 November 2026: "this tree is off") */
 export function breadfruit(h = 8, seed = 3) {
-  const g = grp(),
-    r = rng(seed);
-  cyl(0.25, 0.42, h * 0.5, solid(0x7a6a5a, 1), 0, h * 0.25, 0, g, 9);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + r();
-    const br = box(0.12, 0.12, h * 0.3, solid(0x6a5a4a, 1), Math.cos(a) * h * 0.08, h * 0.48, Math.sin(a) * h * 0.08, g);
-    br.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
-  }
-  for (let i = 0; i < 6; i++) {
-    const s = h * (0.18 + r() * 0.08),
-      b = mesh(new THREE.IcosahedronGeometry(s, 1), flat([0x1f5228, 0x2a6230, 0x24582a][i % 3]), (r() - 0.5) * h * 0.45, h * 0.62 + r() * h * 0.25, (r() - 0.5) * h * 0.45, g);
-    b.scale.y = 0.75;
-  }
-  for (let i = 0; i < 7; i++) mesh(new THREE.SphereGeometry(0.13, 7, 5), flat(0x9ab04a), (r() - 0.5) * h * 0.4, h * 0.55 + r() * 0.4, (r() - 0.5) * h * 0.4, g);
+  const g = makeTree({ kind: "broad", h, seed, tone: -0.06 }), r = rng(seed);
+  for (let i = 0; i < 8; i++) { const a = r() * Math.PI * 2, rr = h * (0.1 + r() * 0.16); mesh(new THREE.SphereGeometry(0.13, 10, 8), solid(0x8fa648, 0.8), Math.cos(a) * rr, h * (0.5 + r() * 0.1), Math.sin(a) * rr, g).scale.y = 1.15; }
   return g;
 }
-/* an ackee tree: rounded crown with red pods */
+/* an ackee tree: the engine's broad tree, smaller and rounder, with red pods showing in the leaves */
 export function ackee(h = 6, seed = 5) {
-  const g = grp(),
-    r = rng(seed);
-  cyl(0.18, 0.28, h * 0.45, solid(0x6a5444, 1), 0, h * 0.225, 0, g, 8);
-  for (let i = 0; i < 5; i++) {
-    const s = h * (0.2 + r() * 0.08);
-    mesh(new THREE.IcosahedronGeometry(s, 1), flat([0x3a6e30, 0x2f6228, 0x447a34][i % 3]), (r() - 0.5) * h * 0.4, h * 0.62 + r() * h * 0.2, (r() - 0.5) * h * 0.4, g).scale.y = 0.8;
-  }
-  for (let i = 0; i < 16; i++) {
-    const a = r() * Math.PI * 2,
-      rr = h * (0.3 + r() * 0.12);
-    mesh(new THREE.SphereGeometry(0.07, 5, 4), flat(0xc8402a), Math.cos(a) * rr, h * 0.55 + r() * h * 0.3, Math.sin(a) * rr, g);
-  }
+  const g = makeTree({ kind: "broad", h, seed, tone: 0.05 }), r = rng(seed);
+  for (let i = 0; i < 18; i++) { const a = r() * Math.PI * 2, rr = h * (0.2 + r() * 0.14); mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0xc8402a, 0.7), Math.cos(a) * rr, h * (0.52 + r() * 0.28), Math.sin(a) * rr, g); }
   return g;
 }
 /* a hedge of crotons along a boundary, red, yellow and green leaves (a Jamaican yard's border), running along x from 0 to len */
