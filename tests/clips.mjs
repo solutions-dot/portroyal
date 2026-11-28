@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { GESTURES } from '../engine/gesture.js';
+import { STANDING, isSeated } from '../engine/anim.js';
 
 const games = readdirSync('games').filter((d) => !d.startsWith('_') && existsSync(`games/${d}/anim-clips.json`));
 const library = Object.keys(JSON.parse(readFileSync('tools/anims/clips.json', 'utf8')));
@@ -38,4 +40,15 @@ test('a clip a game names is a clip it ships (or the person silently stands on t
 test('no game grows its own talk rotation (the engine chooses gestures)', () => {
   const have = games.filter((g) => files(`games/${g}/src`).some((f) => /talkN\+\+|\bTALKS\[/.test(readFileSync(f, 'utf8')))).sort();
   assert.deepEqual(have, [...OWN_TALK_ROTATION].sort(), 'games with their own talk rotation changed: a new one is not allowed (rule 10); a game that dropped it must come off the list in tests/clips.mjs');
+});
+
+/* a standing clip the gesture chooser can pick must have the standing fix in engine/anim.js (STANDING: straight legs, level stance; many ActionForge clips
+   stand wide with bent knees) before a game ships it: rule 12, and docs/CAST_MOTION.md section 3. */
+const NOT_LEVELLED = { 'morant-bay': ['NervousLook'] };   /* known, 28 November 2026: Morant Bay plays NervousLook unlevelled; fixing it changes how its people stand, so it needs posture-probe and a full check of each person (rule 15) first */
+test('every standing gesture clip a game ships has the standing fix in engine/anim.js', () => {
+  const table = new Set(Object.values(GESTURES).flatMap((g) => [...g.speak, ...g.listen]));
+  for (const g of games) {
+    const bad = [...shipped(g)].filter((c) => table.has(c) && !isSeated(c) && !STANDING.test(c)).sort();
+    assert.deepEqual(bad, (NOT_LEVELLED[g] || []).slice().sort(), `${g}: ships ${bad.join(', ')} without the standing fix: add it to STANDING in engine/anim.js, measure with tools/review/posture-probe.mjs and check every person who plays it (rule 15)`);
+  }
 });

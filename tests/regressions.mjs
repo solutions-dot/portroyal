@@ -355,6 +355,7 @@ import './kendal.mjs';
 import './final-two-ui.mjs';
 import './clips.mjs';
 import './carryload.mjs';
+import './gesture.mjs';
 import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';
