@@ -9,6 +9,7 @@
    Plates carry grey blocks, not letters: private cars white, the minibuses red (the plate colour of a public passenger vehicle in Jamaica).
    overturned(v) lays a vehicle on its side (for the barricade). No police or military vehicles: the sources read did not mention any (docs/games/tivoli.md "Not found"). */
 import * as THREE from 'three';
+import { car as engineCar, carFor } from '../../../engine/cars.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const M = (c, r = 0.55, m = 0.15) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -68,45 +69,10 @@ function wheel(g, r, x, z, kind) {   /* tyre, rim and the dark parts: three mesh
   g.add(w);
 }
 
-/* ---------- a small saloon car, about 4.4 m long ---------- */
-export function sedan(color = 0x8a9aa0) {
-  const g = new THREE.Group(), paint = paintOf(color, 0.4, 0.35), plate = plateMat(false);
-  g.add(extrude([[-2.18, 0.3], [-2.2, 0.56], [-2.16, 0.8], [-1.25, 0.87], [1.05, 0.84], [1.9, 0.72], [2.17, 0.65], [2.2, 0.46], [2.18, 0.3], ...arch(1.4, 0.39), ...arch(-1.35, 0.39)], 1.7, paint));
-  for (const x of [1.4, -1.35]) box(g, DARK, 0.84, 0.4, 1.3, x, 0.5, 0);                    /* the dark inside of the wheel arches */
-  box(g, DARK, 4.3, 0.03, 1.26, 0, 0.262, 0); rod(g, CHROME, 0.028, 0.5, -1.99, 0.25, -0.45);   /* the floor underneath and the exhaust pipe */
-
-  /* the cabin: dark glass, a painted frame each side with its three pillars and two window openings, pillars beside the windscreen and rear screen, the roof */
-  g.add(extrude([[-1.32, 0.84], [-1.02, 1.4], [0.3, 1.42], [1.02, 0.84]], 1.5, GLASS, 0.02));
-  box(g, paint, 1.4, 0.05, 1.56, -0.36, 1.43, 0);
-  const side = [[-1.37, 0.82], [-1.05, 1.44], [0.33, 1.45], [1.08, 0.82]], win = [[[-1.17, 0.9], [-0.92, 1.37], [-0.39, 1.37], [-0.39, 0.9]], [[-0.29, 0.9], [-0.29, 1.37], [0.29, 1.37], [0.85, 0.9]]];
-  for (const s of [-1, 1]) {
-    panel(g, paint, side, win, s * 0.745, s * 0.785);
-    along(g, paint, 0.3, 1.42, 1.02, 0.84, 0.06, 0.012, s * 0.73, 0.02); along(g, paint, -1.32, 0.84, -1.02, 1.4, 0.06, 0.012, s * 0.73, 0.02);
-    along(g, LINE, 1.05, 0.84, 1.9, 0.72, 0.012, 0.006, s * 0.62, 0.035, 0.08, 1); along(g, LINE, 1.9, 0.72, 2.17, 0.65, 0.012, 0.006, s * 0.62);   /* bonnet lines */
-    along(g, LINE, -2.16, 0.8, -1.25, 0.87, 0.012, 0.006, s * 0.66, 0.035, 0.02, 0.97);                                                              /* boot lid lines */
-  }
-  along(g, DARK, 1.05, 0.84, 1.9, 0.72, 1.4, 0.006, 0, 0.035, 0, 0.07);                                                          /* the vent strip under the windscreen */
-  along(g, DARK, 0.3, 1.42, 1.02, 0.84, 0.52, 0.012, -0.36, 0.02, 0.87, 0.91); along(g, DARK, 0.3, 1.42, 1.02, 0.84, 0.52, 0.012, 0.2, 0.02, 0.87, 0.91);   /* wipers */
-  along(g, LINE, -2.16, 0.8, -1.25, 0.87, 1.33, 0.006, 0, 0.035, 0.95, 0.97);                                                    /* the boot lid's front edge */
-
-  /* front: a painted bumper with a dark air intake and fog lamps, a grille with bright bars, headlights with amber indicators at the corners, a plate */
-  box(g, paint, 0.1, 0.24, 1.68, 2.2, 0.42, 0); box(g, DARK, 0.02, 0.09, 0.8, 2.245, 0.36, 0); box(g, plate, 0.014, 0.11, 0.3, 2.248, 0.47, 0);
-  box(g, DARK, 0.04, 0.1, 0.84, 2.205, 0.58, 0); box(g, CHROME, 0.012, 0.018, 0.8, 2.228, 0.58, 0); box(g, CHROME, 0.012, 0.012, 0.84, 2.228, 0.635, 0);
-  for (const s of [-1, 1]) { box(g, HEAD, 0.06, 0.12, 0.32, 2.2, 0.58, s * 0.6); box(g, AMBER, 0.06, 0.12, 0.08, 2.2, 0.58, s * 0.8); box(g, HEAD, 0.02, 0.05, 0.1, 2.245, 0.36, s * 0.62); }
-  /* back: a painted bumper with a dark lower strip, tail lights (red, amber at the corner, a white reversing light), a bright strip over the plate */
-  box(g, paint, 0.1, 0.24, 1.68, -2.2, 0.42, 0); box(g, DARK, 0.02, 0.06, 1.5, -2.24, 0.34, 0); box(g, plate, 0.014, 0.11, 0.34, -2.228, 0.63, 0); box(g, CHROME, 0.015, 0.03, 0.5, -2.216, 0.72, 0);
-  for (const s of [-1, 1]) { box(g, TAIL, 0.05, 0.13, 0.3, -2.2, 0.7, s * 0.62); box(g, AMBER, 0.05, 0.13, 0.08, -2.2, 0.7, s * 0.81); box(g, HEAD, 0.05, 0.07, 0.08, -2.2, 0.67, s * 0.43); }
-
-  /* each side: three door lines and the sill, a dark rubbing strip, door handles, an indicator on the wing, a mirror on a short stalk */
-  for (const s of [-1, 1]) {
-    const z = s * 0.853;
-    box(g, LINE, 0.012, 0.42, 0.012, 0.96, 0.63, z); box(g, LINE, 0.012, 0.44, 0.012, -0.34, 0.64, z); box(g, LINE, 0.012, 0.44, 0.012, -0.93, 0.64, z); box(g, LINE, 1.89, 0.012, 0.012, 0.015, 0.42, z);
-    box(g, DARK, 1.85, 0.035, 0.014, 0.015, 0.6, z); box(g, DARK, 0.13, 0.035, 0.03, -0.16, 0.79, s * 0.86); box(g, DARK, 0.13, 0.035, 0.03, -0.76, 0.79, s * 0.86); box(g, AMBER, 0.07, 0.03, 0.012, 0.99, 0.76, z);
-    box(g, paint, 0.1, 0.09, 0.12, 0.9, 1.0, s * 0.9048); box(g, paint, 0.06, 0.03, 0.12, 0.9, 0.965, s * 0.8); box(g, CHROME, 0.008, 0.065, 0.09, 0.847, 1.0, s * 0.9048);
-  }
-  for (const [x, z] of [[1.4, 0.74], [1.4, -0.74], [-1.35, 0.74], [-1.35, -0.74]]) wheel(g, 0.31, x, z, 'alloy');
-  return g;
-}
+/* ---------- the saloon cars of a West Kingston street in 2010 ----------
+   The engine's named cars (engine/cars.js, 28 November 2026; owner: "the cars look like crap.. they could look better and more accurate"): a Toyota
+   Corolla of 2006 to 2013 or a Toyota Probox, picked by colour so each car keeps its model. The old sedan here was a flat-sided car of no make. */
+export function sedan(color = 0x8a9aa0) { return engineCar(carFor('modern', (color >> 4) & 0xff), { colour: color }); }
 
 /* ---------- a Hiace-style minibus, about 4.7 m long ---------- */
 export function minibus(color = 0xe9ecee, stripe = 0x2c5aa0) {

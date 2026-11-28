@@ -291,7 +291,7 @@ export function leafify(root) {
     const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return;
     const rad = g.parameters?.radius || 0; if (rad < 0.17 || !isLeafGreen(m.color)) return;
     if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02) return;
-    o.userData.floraPart = true; o.geometry = clumpGeo(rad, m.color, 1 + ((Math.abs(Math.round(o.position.x * 31 + o.position.z * 17 + o.position.y * 7)) + n) % 5)); o.material = leafMat(); o.userData.leaves = true; o.receiveShadow = false; if (!o.name) o.name = 'leaves'; n++;
+    o.userData.floraPart = o.userData.veg = true; o.geometry = clumpGeo(rad, m.color, 1 + ((Math.abs(Math.round(o.position.x * 31 + o.position.z * 17 + o.position.y * 7)) + n) % 5)); o.material = leafMat(); o.userData.leaves = true; o.receiveShadow = false; if (!o.name) o.name = 'leaves'; n++;
   });
   return n;
 }
@@ -314,10 +314,10 @@ export function leafCrownGeo(list, { seed = 1, tint = [0.8, 0.92, 0.72], tiles =
 /* ---------- whole trees ---------- */
 export function makeTree(opts = {}) {
   const P = treeParts(opts), g = new THREE.Group(), kind = opts.kind || 'broad'; g.name = kind === 'palm' ? 'palm' : kind === 'bush' ? 'bush' : 'tree';
-  if (P.wood) { const m = new THREE.Mesh(P.wood, barkMat(P.barkKind)); m.userData.floraPart = true; m.name = g.name + ' trunk'; m.castShadow = true; m.receiveShadow = true; g.add(m); }
-  if (P.leaves) { const m = new THREE.Mesh(P.leaves, leafMat()); m.name = g.name + ' leaves'; m.castShadow = true; m.receiveShadow = false; m.userData.leaves = m.userData.floraPart = true; g.add(m); }
+  if (P.wood) { const m = new THREE.Mesh(P.wood, barkMat(P.barkKind)); m.userData.floraPart = true; m.userData.veg = true; m.userData.stem = 0.3; m.name = g.name + ' trunk'; m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  if (P.leaves) { const m = new THREE.Mesh(P.leaves, leafMat()); m.name = g.name + ' leaves'; m.castShadow = true; m.receiveShadow = false; m.userData.leaves = m.userData.floraPart = m.userData.veg = true; g.add(m); }
   if (P.fruit) { const m = new THREE.Mesh(P.fruit, fruitMat()); m.userData.floraPart = true; m.name = g.name + ' fruit'; m.castShadow = false; g.add(m); }
-  g.userData.flora = kind; g.userData.crown = P.crown; g.userData.height = P.height;
+  g.userData.veg = true; g.userData.flora = kind; g.userData.crown = P.crown; g.userData.height = P.height;
   return g;
 }
 export const tree = (h = 5.5, seed = 1, tone = 0, opts = {}) => makeTree({ kind: 'broad', h, seed, tone, ...opts });

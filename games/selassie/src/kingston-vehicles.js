@@ -8,6 +8,7 @@
    framed glass that reflects the sky, chrome bumpers, grilles, headlamps, door lines and handles, number plates and a little road dirt low down.
    Every vehicle faces +x, sits on the ground (y = 0) and is centred on x and z. Static: the place batches it by material, so it costs a few draws. */
 import * as THREE from "three";
+import { car as engineCar, carFor, MODELS } from "../../../engine/cars.js";
 import { cv, solid, glow, std } from "./gfx.js";
 
 const memo = {};
@@ -286,64 +287,18 @@ export function cityBus(dest = "PALISADOES", route = "SP", reg = "J 4127") {
   return g;
 }
 
-/* ---------- a family saloon: about 4.4 m long, 1.65 m wide ---------- */
+/* ---------- the cars of a Kingston street in April 1966 ----------
+   The engine's named cars (engine/cars.js, 28 November 2026; owner: "the cars look like crap.. they could look better and more accurate"): a Morris
+   Minor 1000, an Austin A60 Cambridge, a Ford Anglia 105E, a Volkswagen Beetle or a Mini, picked by the registration so each parked car keeps its
+   model. All five were on sale before 1966. The old car here was one flat-sided saloon of no make. The registration plates are invented, as before. */
 export function car(colour = 0x7d2f2a, reg = "P 2318") {
-  const g = new THREE.Group(),
-    W = 1.65,
-    fa = 1.38,
-    ra = -1.32,
-    r = 0.36,
-    body = paint(colour, 1.0),
-    roof = colour === 0xd8d2bc ? paint(0x6e2b28, 1.5) : paint(colour, 1.5);
-  // the body: a long bonnet, a rounded boot, an open wheel arch over each wheel, ending at bumper height front and back
-  slab(g, [[-1.95, 0.4], { q: [-2.18, 0.4, -2.2, 0.56] }, [-2.2, 0.72], { q: [-2.1, 0.9, -1.75, 0.92] }, [-1.2, 0.94], [1.0, 0.95], { q: [1.85, 0.93, 2.12, 0.8] }, [2.2, 0.58], { q: [2.2, 0.4, 2.0, 0.4] }, [fa + 0.44, 0.4], { arc: [fa, 0.4, 0.44, 0, Math.PI] }, [ra + 0.44, 0.4], { arc: [ra, 0.4, 0.44, 0, Math.PI] }], W, body, 0.09);
-  // the cabin: a raked windscreen, a curved roof, a sloping back
-  const cab = [[-1.3, 0.94], { q: [-1.12, 1.36, -0.8, 1.44] }, [0.3, 1.46], { q: [0.55, 1.45, 0.98, 0.95] }];
-  slab(g, cab, W - 0.22, roof, 0.07);
-  // windscreen, rear window and side windows (glass a hair outside the cabin), the middle pillar, chrome window frames
-  slopePane(g, glass(false), 0.98, 0.98, 0.5, 1.42, W - 0.42, 0.04);
-  slopePane(g, glass(false), -1.27, 0.98, -0.85, 1.4, W - 0.46, 0.04);
-  for (const s of [-1, 1]) {
-    const zz = s * ((W - 0.22) / 2 + 0.012);
-    const front = new THREE.Shape([new THREE.Vector2(-0.24, 1.0), new THREE.Vector2(0.86, 1.0), new THREE.Vector2(0.48, 1.38), new THREE.Vector2(-0.24, 1.39)]);
-    const back = new THREE.Shape([new THREE.Vector2(-1.16, 1.0), new THREE.Vector2(-0.34, 1.0), new THREE.Vector2(-0.34, 1.39), new THREE.Vector2(-0.82, 1.38)]);
-    for (const sh of [front, back]) {
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), glass(false));
-      m.position.z = zz;
-      g.add(m);
-    }
-    bx(g, CHROME, 2.1, 0.025, 0.02, -0.15, 0.985, s * ((W - 0.22) / 2 + 0.02));
-    // door lines, handles, a chrome side strip
-    for (const x of [0.86, -0.29, -0.82]) bx(g, DARK, 0.012, 0.52, 0.01, x, 0.68, s * (W / 2 + 0.003));
-    for (const x of [0.62, -0.5]) bx(g, CHROME, 0.12, 0.025, 0.03, x, 0.86, s * (W / 2 + 0.01));
-    strip(g, CHROME, -2.0, 2.0, 0.72, s * (W / 2 + 0.004), [[fa, 0.44], [ra, 0.44]], 0.025);
-    // a mirror on the front wing
-    cyl(g, CHROME, 0.012, 0.012, 0.12, 1.7, 0.98, s * 0.6, "y", 6);
-    cyl(g, CHROME, 0.045, 0.045, 0.02, 1.7, 1.06, s * 0.6, "x", 10);
-  }
-  // the front: a chrome grille with bars, round headlamps in chrome rings, sidelamps, a bumper with overriders and a plate
-  bx(g, CHROME, 0.05, 0.3, 0.7, 2.2, 0.56, 0);
-  for (let i = 0; i < 7; i++) bx(g, DARK, 0.02, 0.26, 0.04, 2.22, 0.56, -0.27 + i * 0.09);
-  for (const s of [-1, 1]) {
-    cyl(g, CHROME, 0.1, 0.1, 0.05, 2.16, 0.7, s * 0.6, "x");
-    cyl(g, LENS, 0.082, 0.082, 0.06, 2.18, 0.7, s * 0.6, "x");
-    cyl(g, LENS, 0.03, 0.03, 0.04, 2.2, 0.5, s * 0.6, "x", 8);
-    bx(g, TAIL, 0.04, 0.16, 0.1, -2.2, 0.72, s * 0.66);
-    bx(g, CHROME, 0.08, 0.16, 0.06, 2.29, 0.47, s * 0.38);
-    bx(g, CHROME, 0.08, 0.16, 0.06, -2.29, 0.47, s * 0.38);
-  }
-  for (const x of [2.25, -2.25]) {
-    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, W - 0.15, 4, 8), CHROME);
-    b.rotation.x = Math.PI / 2;
-    b.position.set(x, 0.43, 0);
-    g.add(b);
-  }
-  plate(g, reg, 2.32, 0.43, 0, 1, 0.36, 0.1);
-  plate(g, reg, -2.3, 0.6, 0, -1, 0.36, 0.1);
-  for (const s of [-1, 1]) {
-    wheel(g, r, fa, s * (W / 2 - 0.12), s, 0.17, 0.6);
-    wheel(g, r, ra, s * (W / 2 - 0.12), s, 0.17, 0.6);
-  }
+  let seed = 0;
+  for (const ch of reg) seed += ch.charCodeAt(0);
+  const M = MODELS[carFor("1960s", seed)],
+    g = engineCar(M, { colour }),
+    chrome = M.bumper === "chrome";
+  plate(g, reg, M.L / 2 + (chrome ? 0.092 : 0.03), chrome ? 0.34 : 0.44, 0, 1, 0.33, 0.1);
+  plate(g, reg, -M.L / 2 - (chrome ? 0.09 : 0.026), 0.5, 0, -1, 0.33, 0.1);
   return g;
 }
 

@@ -8,7 +8,7 @@ export function bake(g, noShadow = []) {
   settleFights(g);   /* surfaces in one plane settled first, so nothing flickers (engine/depthfight.js, as engine/batch.js does for the other games) */
   const buckets = new Map(), keep = []; g.updateMatrixWorld(true);
   g.traverse((o) => {
-    if (!o.isMesh) return; if (o.userData.floraPart || o.userData.hills) { keep.push(o); return; }   /* trees and hills (engine/flora.js, engine/hills.js) keep their own shapes, colours and pictures */
+    if (!o.isMesh) return; if (o.userData.floraPart || o.userData.hills || o.material.vertexColors || o.name === 'vehicleGlass') { keep.push(o); return; }   /* trees, hills and the engine's cars (engine/flora.js, engine/hills.js, engine/cars.js) keep their own shapes, colours and pictures */
     let ge = o.geometry.clone(); ge.applyMatrix4(o.matrixWorld);
     for (const k of Object.keys(ge.attributes)) if (!['position', 'normal', 'uv'].includes(k)) ge.deleteAttribute(k);
     if (ge.index) ge = ge.toNonIndexed(); const m = o.material;

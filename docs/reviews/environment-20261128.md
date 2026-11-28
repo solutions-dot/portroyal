@@ -54,7 +54,21 @@ Rule 3 covers how things look: a real vehicle is modelled on sources for that ve
 | Windrush, Melissa | `car` in `scenery.js`, `houses.js` | Their own copies. |
 | Every older game | `truck`, `cart` in `props.js` and `period-props.js` | Sixteen copies of one truck. |
 
-Plan: one pass that moves every road vehicle into `engine/roadcars.js` (rule 10), with a body per named model built from side, front and plan photographs (curved wings, real wheel arches, glass with pillars, chrome, lamps, number plates), and each game's doc saying which photographs. Free rigged or static models were looked for: period Jamaican road vehicles under CC0 were not found, and the model sites that carry CC BY ones need a sign-in, so the owner may prefer to supply models as with the DC-8.
+**Done in this pass (cars):** `engine/cars.js` builds named, curved cars; every saloon in every game now comes from it (`docs/ENGINE.md`, "Cars with real shapes").
+
+| Model | Years | Used for | To check against photographs |
+|---|---|---|---|
+| Morris Minor 1000 | 1956 to 1971 | 1950s and 1960s streets | the separate front wings and the split of the grille |
+| Austin A60 Cambridge | 1961 to 1969 | 1960s, 1970s | the tail fins and the wide grille |
+| Ford Anglia 105E | 1959 to 1967 | 1960s | the back window leans the "wrong" way on the real car; here it is upright |
+| Volkswagen Beetle 1200 | 1960 to 1970 | 1960s, 1970s | the running boards and the separate wings |
+| Mini | 1959 to 1967 | 1960s, 1970s | the outside seams and door hinges |
+| Lada 1200 (VAZ-2101) | 1970 to 1988 | 1970s, 1980s | whether and when it was common in Jamaica needs a source |
+| Toyota Corolla (E70) | 1979 to 1983 | 1980s | the grille and lamp layout |
+| Toyota Corolla (E140) | 2006 to 2013 | 2010 and after | the lamp shapes |
+| Toyota Probox | 2002 to 2014 | 2010 and after | the tailgate and lamps |
+
+**Still open (vehicles):** the buses, vans and lorries (shared and per game), Tivoli's minibus and the Jamaica Omnibus Service bus of 1966 are still the flat-sided kind and need the same treatment from photographs. Free models of period Jamaican road vehicles were looked for and not found; the owner may prefer to supply models, as with the DC-8.
 
 ### Animals (owner: a common brown Jamaican dog, and others, roaming sparingly)
 
