@@ -99,3 +99,6 @@ games/*/site/models/horse.js
 # Trees and ground (engine/flora.js, engine/ground.js): tools/build.mjs copies shared/textures/tex_flora.js and tex_ground.js into every game, so the copies are not tracked
 games/*/site/models/tex_flora.js
 games/*/site/models/tex_ground.js
+
+# Real car models (engine/carmodels.js): tools/build.mjs copies shared/models/car_*.js into every game, so the copies are not tracked
+games/*/site/models/car_*.js
