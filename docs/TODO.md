@@ -44,9 +44,11 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 **Story-first pass for all ten games (21 November 2026):** the full to-do list is in `docs/plans/story_first_plan.md`. Work from it, one phase at a time.
 
-## New idle and talking clips, in the library but not used (owner, 27 and 28 November 2026)
+## Cast motion: gestures and actions that match the words (owner, 27 and 28 November 2026)
 
-The owner wants idles and talk gestures that vary more and suit the situation and the line being said, and asked for the four uploaded clips to be put in the library and documented for future work. Done on 28 November: only `WalkCircle` was new; the other three are duplicates of `TalkM2`, `TalkM1`/`Talk2` and `Argue`. Details and what `WalkCircle` needs before a game can use it: `docs/PIPELINE.md`, "Clips added on 28 November 2026". On 28 November 25 more clips from ActionForge (CC0) went into the library too, with a new retarget step for other skeletons (`tools/anims/retarget_gltf.py`); same section of `docs/PIPELINE.md`, and what each needs before a game uses it. Still to do: choose idle and talk clips by situation and line mood in the engine, and ship any clip a game starts playing in its `anim-clips.json`.
+The owner wants every person's talking gestures, idles, movements and actions to vary and to match the situation and what is said or written. Everything a session needs is in `docs/CAST_MOTION.md`: the goal, how things stand (talk gestures are picked by rotation, not by meaning), the plan (a shared gesture chooser and a mood on each line, in the engine), the audit to build, and every one of the 166 clips with what it shows and whether any game plays it. 26 clips were added on 28 November (`WalkCircle` and 25 from ActionForge); no game plays them yet.
+
+**A separate big project:** mouths that move with the voice, tied in with the gestures. Not started; plan, rules and audit in `docs/TALKING_FACES.md`. Ask the owner first what a line with no recording should do (mouth closed, or a gentle movement timed to the words).
 
 ## Nanny Town (games/nanny)
 

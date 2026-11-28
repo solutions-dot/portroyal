@@ -105,6 +105,8 @@ All clips are retargeted onto one rig (`shared/rig/char.blend`), so they play on
 The head-load clips are planned for a load about 0.2 m in radius and 0.25 m tall sitting on the crown (the game holds it on the Head bone with `hold()`); a wider load needs `LOAD_R` in the script changed so the hand stays outside it. `ComfortGive` and `ComfortTake` are a pair: start them together and place them exactly as the table says, facing the same way (ComfortHand: facing each other). `python3 tools/anims/pair_check.py` poses both real bodies at 32 moments and reports any overlap by body part, the resting hand's height above the other person, and hands through one's own body; every comfort pair must report none. `--search Pair` slides the other person round the planned spot and lists the places with no overlap and the hand nearest the middle of its band.
 
 
+**The full list of every clip, grouped by kind, with what each shows and which games ship it, is in `docs/CAST_MOTION.md`, section 6.** Keep it up to date when a clip is added.
+
 **Clips added on 15 November 2026.** Downloaded by the owner from mixamo.com (FBX files in `shared/anim-sources/`, the injured pack in `injured_pack/`). Source and licence for all: Mixamo (Adobe), free to use in games (Mixamo terms; the clips are not sold or shared on their own). "Plays once" means the last pose differs from the first, so do not loop it. Ten older clips that `optimize_clips.mjs` used to leave out (StartWalk, StopWalk, Injured, CarryTurn, BoxTurn, BoxIdle, Defeated, SlashIn, SlashOut, Draw) are now in the library too; `BoxIdle` is a standing guard with loose fists (a boxing stance), not someone holding a box. Tivoli's own four new clips are listed in `docs/games/tivoli.md`.
 
 | Clip | Source file | What it shows |
