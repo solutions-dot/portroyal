@@ -185,6 +185,46 @@ The head-load clips are planned for a load about 0.2 m in radius and 0.25 m tall
 | (none: use `TalkM1` or `Talk2`) | `Talking_1.fbx` | the same movement as `TalkM1` and `Talk2`, a duplicate download |
 | (none: use `Argue`) | `Standing_Arguing_2.fbx` | the owner's second download of `Standing_Arguing.fbx`, the same movement as `Argue` (saved under a new name so the first stayed) |
 
+**ActionForge clips, added on 28 November 2026.** The owner asked for more idle, talk and work clips from [ActionForge](https://actionforge.app) (a free browser tool with an animation library). 25 were downloaded as GLB files into `shared/anim-sources/actionforge/`. All are by Quaternius and marked **CC0** (public domain: free for any use, no credit needed); `shared/anim-sources/actionforge/SOURCES.json` keeps each clip's licence and source record from the site's own `library.json`. The site's community library was empty. No game plays these clips yet and no `anim-clips.json` lists them, so no game downloads them.
+
+How they are retargeted. Their skeleton has Unreal-style bone names (`pelvis`, `spine_01`, `upperarm_l`) and rests in a T-pose; ours is Mixamo's and rests in an A-pose, so copying world rotations as for a Mixamo FBX would twist every limb. `retarget_clips.py` sends any `clips.json` entry ending in `.glb` to `tools/anims/retarget_gltf.py`, which poses our rig into the source's T-pose bone by bone (matching each bone's direction, plus the side-to-side line of the hips, the top of the spine and each palm), then each frame gives every bone the source bone's world rotation times that matched offset; the hips follow the source, scaled by hip height. Checked on 28 November 2026: on our rig the hips, knees, feet and hands land within a few centimetres of the source in every frame checked, and the T-pose comes out straight. A full retarget therefore picks these clips up like any other. To add another ActionForge clip: download `https://actionforge.app/assets/animation-library/animations/<id>.glb` into `shared/anim-sources/actionforge/`, add its record to `SOURCES.json`, add `"Name": "actionforge/<id>.glb"` to `clips.json`, then retarget and pack as usual. The bone list in `retarget_gltf.py` (`MAP`) suits any skeleton with these Unreal-style names.
+
+Things to know before a game uses them:
+- **Game-style stances.** Most standing clips stand wide with the knees bent and one foot back (Quaternius made them for action games). That is in the source, not a retarget fault. Before a game plays one, add it to `STANDING` in `engine/anim.js` (so `restLegs` and `levelStance` straighten and level it), then check it with `tools/review/posture-probe.mjs` and look at it from the side (rule 12), and run `tools/review/full-check.mjs` on every person who plays it (rule 15).
+- **Short loops.** Most last 1 to 3 seconds, shorter than our Mixamo idles, so on a background person they repeat quickly; mix them with others.
+- **Props and places.** Several only make sense with a thing in the hand or a place to lean or work (lantern, torch, rail, axe, crops, chest, table). The game supplies it (`grip()`, `engine/grip.js`), and `life.issues()` will want the held-item clips added to its list of clips that show a held thing.
+- The seated ones are named `Sit...`, so the engine keeps them on a seat.
+
+| Clip | Source (`actionforge/`) | What it shows |
+|---|---|---|
+| `TalkGesture` | `idle_talking_loop.glb` | standing, talking with both hands in front (2.9 s) |
+| `NodYes` | `yes.glb` | standing, agreeing, an arm out (2.5 s) |
+| `ShakeNo` | `idle_no_loop.glb` | standing, saying no (2.5 s) |
+| `ArmsFolded` | `idle_foldarms_loop.glb` | standing with arms folded (2.5 s) |
+| `SitTalk2` | `sitting_talking_loop.glb` | seated, talking with the hands (2.9 s; needs a seat) |
+| `SitIdle6` | `sitting_idle_loop.glb` | seated, hands on the knees (1.7 s; needs a seat) |
+| `SitDown` | `sitting_enter.glb` | standing, then sitting down (plays once; needs a seat) |
+| `SitStandUp` | `sitting_exit.glb` | seated, then standing up (plays once; needs a seat) |
+| `LanternIdle` | `idle_lantern_loop.glb` | standing, holding a lantern out (2.5 s; needs the lantern) |
+| `TorchIdle2` | `idle_torch_loop.glb` | standing, holding a torch out (1.3 s; needs the torch) |
+| `RailLean` | `idle_rail_loop.glb` | leaning forward on a rail (2.5 s; needs a rail at waist height) |
+| `RailCall` | `idle_rail_call.glb` | leaning on a rail, one arm raised, calling out (2.5 s) |
+| `Harvest` | `farm_harvest.glb` | bending to pick crops (2.5 s) |
+| `PlantSeed` | `farm_plantseed.glb` | bending to plant seeds (2.8 s) |
+| `WaterPlants` | `farm_watering.glb` | watering plants (3.8 s; needs a can) |
+| `ChopWood` | `treechopping_loop.glb` | swinging an axe (1.0 s; needs the axe) |
+| `Push` | `push_loop.glb` | pushing something heavy, walking forward (2.7 s; moves) |
+| `FixKneel` | `fixing_kneeling.glb` | kneeling, working at something low (5.2 s) |
+| `PickUpTable` | `pickup_table.glb` | taking something from a table (0.8 s) |
+| `OpenChest` | `chest_open.glb` | bending to open a chest (1.4 s) |
+| `Eat` | `consume.glb` | eating or drinking from the hand (1.3 s) |
+| `WalkFormal` | `walk_formal_loop.glb` | an upright, formal walk (1.3 s) |
+| `WalkCarry2` | `walk_carry_loop.glb` | walking with a load held in front (2.0 s) |
+| `Swim` | `swim_fwd_loop.glb` | swimming forward, body flat (1.3 s) |
+| `SwimIdle` | `swim_idle_loop.glb` | treading water, arms out (3.3 s) |
+
+A walk or swim needs adding to `WALKS` in `engine/anim.js` before a game paces it.
+
 The owner's aim for these (27 November 2026): idles and talk gestures that vary more and suit the situation and the line being said. That choice belongs in the engine (rule 10): the default idle and talk lists in `engine/ambient.js` (`TALKS`, `TALKS_M`, `TALKS_F` and the idle mix in its idle chooser), the fidget list in `engine/anim.js`, and a mood on each dialogue line (calm talk, `Argue`, `Nod`, `Agree`, `Shrug`) picked up by the talk code. Any new standing clip goes in `STANDING` and is checked with `tools/review/posture-probe.mjs`.
 
 **A new body for Mixamo.** Set top-level `"fbx": true` in a recipe and `era.py` also writes `build/people/<name>_for_mixamo.fbx`, a rest-pose copy with skin to upload to mixamo.com.

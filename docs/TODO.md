@@ -46,7 +46,7 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 ## New idle and talking clips, in the library but not used (owner, 27 and 28 November 2026)
 
-The owner wants idles and talk gestures that vary more and suit the situation and the line being said, and asked for the four uploaded clips to be put in the library and documented for future work. Done on 28 November: only `WalkCircle` was new; the other three are duplicates of `TalkM2`, `TalkM1`/`Talk2` and `Argue`. Details and what `WalkCircle` needs before a game can use it: `docs/PIPELINE.md`, "Clips added on 28 November 2026". Still to do: choose idle and talk clips by situation and line mood in the engine, and ship any clip a game starts playing in its `anim-clips.json`.
+The owner wants idles and talk gestures that vary more and suit the situation and the line being said, and asked for the four uploaded clips to be put in the library and documented for future work. Done on 28 November: only `WalkCircle` was new; the other three are duplicates of `TalkM2`, `TalkM1`/`Talk2` and `Argue`. Details and what `WalkCircle` needs before a game can use it: `docs/PIPELINE.md`, "Clips added on 28 November 2026". On 28 November 25 more clips from ActionForge (CC0) went into the library too, with a new retarget step for other skeletons (`tools/anims/retarget_gltf.py`); same section of `docs/PIPELINE.md`, and what each needs before a game uses it. Still to do: choose idle and talk clips by situation and line mood in the engine, and ship any clip a game starts playing in its `anim-clips.json`.
 
 ## Nanny Town (games/nanny)
 
