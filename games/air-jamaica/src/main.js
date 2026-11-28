@@ -32,7 +32,7 @@ import { setPlaneParts } from "./planes.js";   /* the DC-8 parts taken from the 
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
 import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, QUIZZES } from "./content.js";
-import { $, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
+import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
@@ -391,7 +391,7 @@ function cast(Q, row) {
     if (!on && n.mark) n.mark.visible = false;
   }
 }
-async function go(stage, { restore = null, keep = false } = {}) {
+async function go(stage, { restore = null, keep = false, hold = false } = {}) {
   const straightFrom = !startCard();   /* came straight on from the last chapter's end card: its own start card is skipped (engine/chapter-end.js) */
   const generation = ++epoch;
   LS.cancel();
@@ -464,7 +464,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
     card(c.name, [c.intro], [["Begin", () => waits(stage)]]);
   } else if (stage === c.first && straightFrom === true && !restore) {
     titleFade($("fade"), c.name, c.intro, () => waits(stage), QUICK);   /* came straight on: the chapter's title and introduction fade in and out, no click (engine/chapter-end.js) */
-  } else await waits(stage);
+  } else if (!hold) await waits(stage);   /* hold: start() shows the first chapter's card, and its Begin starts the step (otherwise the opening scene ran behind the card, two voices at once: owner, 27 November 2026) */
   /* a save made after a chapter's last step was done, before Next chapter was pressed: offer the next chapter again */
   if (restore && needList(row).length && needList(row).every((n) => !story.needs(n.id))) advance(row.next);
   callBackReturn(stage);
@@ -592,6 +592,7 @@ const LS = createLookShot({
     $("sub").textContent = text;
     $("sub").classList.toggle("dim", !text);
   },
+  ...SV.look,
   freeze: (on) => (busy = on),
   sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
   quick: () => QUICK && !S.lookShot,
@@ -613,13 +614,14 @@ async function lookAt(id) {
       save();
     };
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], act: lk.act, sound: lk.sound, lines: lk.say, reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], act: lk.act, sound: lk.sound, line: 1.6, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
     return done();
   }
-  card(lk.title, lk.lines, [[lk.button || "Go on", async () => { await LS.back(); done(); }]]);
+  await LS.back();
+  done();
 }
 function action(id) {
   if (busy || openPanel() || DIR.on || !story.needs(id)) return;
@@ -1004,7 +1006,7 @@ async function start() {
     await go(d.stage, { restore: d });
     return;
   }
-  await go(FIRST);
+  await go(FIRST, { hold: !skipIntro });
   if (!skipIntro) card(CHAPTERS[0].name, [CHAPTERS[0].intro, GAME.fiction], [["Begin", () => waits(FIRST)]]);   /* the first step is a scene card: it comes after the intro */
 }
 $("start").onclick = start;

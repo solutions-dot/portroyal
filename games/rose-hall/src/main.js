@@ -31,10 +31,9 @@ import { buildPlace, mergePlace } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
 import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ } from "./content.js";
-import { $, NARR, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
+import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import { makeRidges } from "../../../engine/ridges.js";   /* far mountains that fade into the haze, as in Nanny Town */
-import { sharedVoice } from "../../../engine/filmvoice.js";
 import { createLookShot, frameOf } from "../../../engine/lookshot.js";   /* looking at a thing is a close-up action (owner rule 13) */
 import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
@@ -397,7 +396,7 @@ function cast(Q, row) {
     if (!on && n.mark) n.mark.visible = false;
   }
 }
-async function go(stage, { restore = null, keep = false } = {}) {
+async function go(stage, { restore = null, keep = false, hold = false } = {}) {
   const straightFrom = !startCard();   /* came straight on from the last chapter's end card: its own start card is skipped (engine/chapter-end.js) */
   const generation = ++epoch;
   LS.cancel();
@@ -470,7 +469,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
     card(c.name, [c.intro], [["Begin", () => waits(stage)]]);
   } else if (stage === c.first && straightFrom === true && !restore) {
     titleFade($("fade"), c.name, c.intro, () => waits(stage), QUICK);   /* came straight on: the chapter's title and introduction fade in and out, no click (engine/chapter-end.js) */
-  } else await waits(stage);
+  } else if (!hold) await waits(stage);   /* hold: start() shows the first chapter's card, and its Begin starts the step (otherwise the opening scene ran behind the card, two voices at once: owner, 27 November 2026) */
   /* a save made after a chapter's last step was done, before Next chapter was pressed: offer the next chapter again */
   if (restore && needList(row).length && needList(row).every((n) => !story.needs(n.id))) advance(row.next);
   callBackReturn(stage);
@@ -607,8 +606,7 @@ const LS = createLookShot({
     $("sub").textContent = text;
     $("sub").classList.toggle("dim", !text);
   },
-  speak: (t) => NARR.speak(t),
-  voiceBusy: () => sharedVoice().active(),
+  ...SV.look,
   freeze: (on) => (busy = on),
   sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
   quick: () => QUICK && !S.lookShot,
@@ -632,7 +630,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: [...(lk.say || []), ...(lk.lines || [])], reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -1025,7 +1023,7 @@ async function start() {
     await go(d.stage, { restore: d });
     return;
   }
-  await go(FIRST);
+  await go(FIRST, { hold: !skipIntro });
   if (!skipIntro) card(CHAPTERS[0].name, [CHAPTERS[0].intro, GAME.fiction], [["Begin", () => waits(FIRST)]]);   /* the first step is a scene card: show it after the opening card */
 }
 $("start").onclick = start;
