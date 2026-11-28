@@ -1,15 +1,16 @@
 /* engine/carryload.js: a load carried by a background worker is put down and taken up with the body (owner, 28 November 2026: "when carrying we need to
    ensure hands position properly, and if they are dropping off they are placed down at the end of a clip so it looks realistic").
 
-   Before this, engine/ambient.js hid the load at the bottom of the bend, so a basket vanished off a head and a new one appeared from nothing. Now the load
-   travels with the bend:
-     put down   the load leaves its carrying place (head, hands) and goes between the two hands as they go down, then settles on its spot on the ground and
-                STAYS there (a small pile, six at most, the oldest spot reused);
-     take up    a load stands on the ground where the hands reach it (it grows in as they bend), then rises between the hands to its carrying place, and sits
-                there exactly as the game first put it.
-   The load is never switched on or off in mid-air: at every moment one object shows it.
+   Before this, engine/ambient.js hid the load at the bottom of the bend: in Kendal a basket tipped forward on a bending head, vanished, and nothing was left
+   on the ground. Now the load moves with the bend, and both hands hold it (engine/grip.js handsOn, run after the mixer):
+     put down   both hands take the load off the head (or from in front), it stays upright and comes forward, held about half a metre in front of the face
+                so it clears the head and body, and is set on its spot on the ground by the lowest point of the bend. It STAYS there (a pile of six, the
+                oldest spot reused); the hands let go as the carrier straightens.
+     take up    a load waits on the ground ahead; the hands come to it at the bottom of the bend, it rises in front of the face and goes up onto the head
+                (or into the carrying place), ending exactly where the game first put it.
+   One object shows the load in every frame: a copy takes over on the ground in the very place the load reached.
 
-   A game builds one rig per carrier, after it has parented the load to the body (hold(), grip()), and gives the three hooks to the person's life spec:
+   A game builds one rig per carrier after it has parented the load to the body (hold(), grip()), and gives the hooks to the person's life spec:
 
      const rig = carryLoad({ obj: load, make: () => hamper(0x9a7a48) });
      spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
@@ -18,23 +19,26 @@
    make    returns a new copy of the load for the ground, built the same way as obj (same origin, same wrapper)
    pose    optional (item, yaw, k): how a copy lies on the ground; default upright, turned by yaw
    lift    how high above the ground a copy's origin sits (default 0: the origin is the base)
-   held    how high above its origin the hands hold it, in the load's own size (default 0.15)
+   front   how far in front of the face the load is held on the way down and up (default 0.5 m)
    engine/ambient.js calls rig.hand.start / step / land / end during the bend (spec.hand), and rig.show / rig.put where a person has no bend clip.
    tests/carryload.mjs checks it. */
 import * as THREE from 'three';
+import { handsOn, armBones } from './grip.js';
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _h = new THREE.Vector3(), _t = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _a = new THREE.Vector3(), _f = new THREE.Vector3(), _t = new THREE.Vector3(), _hd = new THREE.Vector3();
 const _cp = new THREE.Vector3(), _cs = new THREE.Vector3(), _cq = new THREE.Quaternion(), _gp = new THREE.Vector3(), _gs = new THREE.Vector3(), _gq = new THREE.Quaternion(), _q = new THREE.Quaternion();
 
-export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows = 0.38, lift = 0, held = 0.15, pose = null }) {
+export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows = 0.38, lift = 0, front = 0.5, pose = null }) {
   const rec = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() };   /* where the game put it, in the carrier's hands or on the head */
   const slots = {}, pile = [], stock = [];   /* slots: where copies lie, fixed from where the carrier first stood; pile: copies at the put-down end; stock: copies for the pick-up end */
-  let cursor = 0, ground = null, putting = false, active = false, landed = false;
+  let cursor = 0, ground = null, putting = false, active = false, landed = false, model = null;
+  const start0 = { p: new THREE.Vector3(), q: new THREE.Quaternion() };   /* the load's place when the bend began */
+  const reach = { item: null, w: 0 };   /* what the hands hold now, and how firmly (0 to 1): read by gripTick after the mixer */
 
   const restore = () => { obj.position.copy(rec.p); obj.quaternion.copy(rec.q); obj.scale.copy(rec.s); obj.updateMatrix(); };
-  const show = (n, on) => { active = false; ground = null; restore(); obj.visible = !!on; };
+  const show = (n, on) => { active = false; ground = null; reach.w = 0; restore(); obj.visible = !!on; };
   /* the load's carrying place and size now, in world space (_cp, _cq, _cs) */
   function carryPlace() { obj.parent.updateWorldMatrix(true, false); _m.compose(rec.p, rec.q, rec.s); _m2.multiplyMatrices(obj.parent.matrixWorld, _m).decompose(_cp, _cq, _cs); }
   function setWorld(o, pos, quat, scale) {   /* put o at a world position, turn and size, whatever it hangs from */
@@ -42,12 +46,14 @@ export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows 
   }
   function worldOf(o) { o.updateWorldMatrix(true, false); o.matrixWorld.decompose(_gp, _gq, _gs); }   /* o's world place and turn (_gp, _gq) */
   const baseY = (n) => (n.m.userData.ground !== undefined ? n.m.userData.ground : n.m.position.y);
-  /* the middle of the two hands, world space; false when the body has none (a stand-in) */
-  function handsMid(m, out) {
-    const l = m.getObjectByName('mixamorigLeftHand'), r = m.getObjectByName('mixamorigRightHand'); if (!l && !r) return false;
-    (l || r).getWorldPosition(_a); (r || l).getWorldPosition(_b); out.copy(_a).add(_b).multiplyScalar(0.5); return true;
+  /* where the load is held on the way: in front of the face, a little below it, whatever the bend is doing (the head is read each frame) */
+  function infront(n, out) {
+    const h = n.m.getObjectByName('mixamorigHead'), ry = n.m.rotation.y; _f.set(Math.sin(ry), 0, Math.cos(ry));
+    if (h) h.getWorldPosition(_hd); else _hd.set(n.m.position.x, n.m.position.y + 1.5, n.m.position.z);
+    return out.copy(_hd).addScaledVector(_f, front).add(_t.set(0, -0.18 * (_cs.x || 1), 0));
   }
-  /* a copy on the ground in slot `key`: its spot is fixed the first time the carrier stands there, straight ahead of them for the first load, then beside it, then a row further on: the hands can reach the first three */
+  /* a copy on the ground in slot `key`: straight ahead for the first load, then beside it, then a row further on (the hands reach the first three).
+     Its spot is fixed the first time the carrier stands there. */
   function copyAt(n, k, key, reuse) {
     const host = n.m.parent, ry = n.m.rotation.y; let sl = slots[key];
     if (!sl) { const fx = Math.sin(ry), fz = Math.cos(ry), side = [0, 1, -1][k % 3] * spread, back = Math.floor(k / 3) * rows;
@@ -58,39 +64,44 @@ export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows 
   }
   const spot = () => (pile.length < max ? pile.length : cursor++ % max);   /* the next place on the pile; the oldest when it is full */
   function putNow(n) { if (!n.m || !n.m.parent || !obj.parent) return null; const k = spot(), g = copyAt(n, k, 'pile' + k, pile[k]); g.visible = true; pile[k] = g; return g; }
+  function hookHands(m) {   /* once per body: gripTick calls this after the mixer, so the arms reach the load in the pose that is drawn */
+    if (model === m) return; model = m; (m.userData.grips = m.userData.grips || []).push({ reach: (mm) => handsOn(mm, reach.item, reach.w), bones: armBones(m) });
+  }
 
   const hand = {
     /* the bend begins: putting down (carrying nothing afterwards) or taking up */
     start(n, carryingAfter) {
       if (!n.m || !n.m.parent || !obj.parent) { active = false; return; }
-      active = true; landed = false; putting = !carryingAfter;
-      if (putting) { const k = spot(), fresh = !pile[k]; ground = copyAt(n, k, 'pile' + k, pile[k]); if (fresh) ground.visible = false; pile[k] = ground; obj.visible = true; }
-      else { ground = copyAt(n, 0, 'stock', stock.pop()); ground.visible = true; obj.visible = false; }
+      active = true; landed = false; putting = !carryingAfter; hookHands(n.m); carryPlace(); start0.p.copy(_cp); start0.q.copy(_cq);
+      if (putting) { const k = spot(), fresh = !pile[k]; ground = copyAt(n, k, 'pile' + k, pile[k]); if (fresh) ground.visible = false; pile[k] = ground; obj.visible = true; reach.item = obj; }
+      else { ground = copyAt(n, 0, 'stock', stock.pop()); ground.visible = true; obj.visible = false; reach.item = ground; }
+      reach.w = 0;
     },
     /* during the bend: p of the clip gone (0 to about 0.95), pb where the body is lowest (0 to 1) */
     step(n, p, pb) {
-      if (!active || !ground || (putting && landed)) return; const m = n.m; m.updateMatrixWorld(true); carryPlace(); worldOf(ground);
-      const size = _cs.x || 1, mid = pb > 0.05 ? pb : 0.5;
-      if (!handsMid(m, _h)) _h.copy(_cp).y -= 0.5 * size;   /* no hands to follow: lower it straight down */
-      _h.y -= held * size;   /* the hands hold it a little above its base */
+      if (!active || !ground) return; n.m.updateMatrixWorld(true); carryPlace(); worldOf(ground); const mid = pb > 0.05 ? pb : 0.5;
       if (putting) {
-        const s = clamp01(p / mid), e = ease(s); _t.copy(_h).lerp(_gp, ease((s - 0.7) / 0.3));
-        _a.copy(_cp).lerp(_t, e); _q.copy(_cq).slerp(_gq, e); setWorld(obj, _a, _q, _cs);
-      } else if (!landed) {   /* still bending down: the load waits on the ground and grows in, as the hands come to it */
-        const g = ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid))); ground.scale.setScalar(g); ground.updateMatrix();
-      } else {   /* rising: from the ground, between the hands, up to its carrying place */
-        const s = clamp01((p - mid) / (0.95 - mid)), e = ease(s); _t.copy(_gp).lerp(_h, clamp01(s * 3)); _a.copy(_t).lerp(_cp, e); _q.copy(_gq).slerp(_cq, e); setWorld(obj, _a, _q, _cs);
+        if (landed) { reach.item = ground; reach.w = 1 - ease((p - mid) / 0.1); return; }   /* down: the hands let go as they straighten */
+        const s = clamp01(p / mid); infront(n, _a);
+        _a.lerp(start0.p, 1 - ease(s / 0.3)).lerp(_gp, ease((s - 0.55) / 0.45));   /* off the head and forward, held in front, then down onto its spot */
+        _q.copy(start0.q).slerp(_gq, ease(s / 0.3)); setWorld(obj, _a, _q, _cs); reach.item = obj; reach.w = ease(s / 0.2);
+      } else if (!landed) {   /* bending down: the load waits on the ground and grows in; the hands come to it */
+        ground.scale.setScalar(ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid)))); ground.updateMatrix(); reach.item = ground; reach.w = ease((p - (mid - 0.12)) / 0.12);
+      } else {   /* rising: from the ground, up in front of the face, onto the head */
+        const s = clamp01((p - mid) / (0.95 - mid)); infront(n, _a);
+        _a.lerp(_gp, 1 - ease(s / 0.45)).lerp(_cp, ease((s - 0.65) / 0.35)); _q.copy(_gq).slerp(_cq, ease((s - 0.6) / 0.4)); setWorld(obj, _a, _q, _cs);
+        reach.item = obj; reach.w = 1 - ease((p - 0.85) / 0.1);
       }
     },
     /* the lowest point: put down, the copy takes over in the very place the load reached; taken up, the load leaves the ground and rises */
     land(n, carryingAfter) {
       if (!active || !ground) return; landed = true;
-      if (putting) { ground.visible = true; obj.visible = false; restore(); return; }
+      if (putting) { worldOf(ground); carryPlace(); setWorld(obj, _gp, _gq, _cs); ground.visible = true; obj.visible = false; restore(); reach.item = ground; return; }
       ground.scale.setScalar(ground.userData.size); ground.updateMatrix(); worldOf(ground); carryPlace(); _a.copy(_gp); _q.copy(_gq); setWorld(obj, _a, _q, _cs);
-      ground.visible = false; stock.push(ground); obj.visible = true;
+      ground.visible = false; stock.push(ground); obj.visible = true; reach.item = obj;
     },
     /* the bend is over: a load taken up is back exactly where the game first held it; a load put down is on the ground */
-    end(n) { if (!active) return; active = false; restore(); obj.visible = !putting; ground = null; },
+    end(n) { if (!active) return; active = false; reach.w = 0; reach.item = null; restore(); obj.visible = !putting; ground = null; },
   };
-  return { show, put: putNow, hand, pile: () => pile.slice() };
+  return { show, put: putNow, hand, pile: () => pile.slice(), reach: () => ({ ...reach }) };
 }

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, Bone, Mesh, BoxGeometry, Vector3 } from 'three';
 import { carryLoad } from '../engine/carryload.js';
+import { handsOn } from '../engine/grip.js';
 import { createAmbient, ambientCheck } from '../engine/ambient.js';
 
 const HEAD_Y = 1.6, PB = 0.5;
@@ -31,7 +32,7 @@ function bend(c, rig, carryingAfter, N = 240) {
   const log = []; rig.hand.start(c.n, carryingAfter); let landed = false;
   for (let i = 0; i <= N; i++) { const p = (i / N) * 0.95; c.pose(p);
     if (!landed && p >= PB) { const before = shown(c); log.push({ swap: true, before: before.map(at), count: before.length }); rig.hand.land(c.n, carryingAfter); landed = true; const after = shown(c); log[log.length - 1].after = after.map(at); log[log.length - 1].afterCount = after.length; }
-    rig.hand.step(c.n, p, PB); const s = shown(c); log.push({ p, count: s.length, pos: s.length ? at(s[0]) : null, hands: c.hands() }); }
+    rig.hand.step(c.n, p, PB); const s = shown(c); log.push({ p, count: s.length, pos: s.length ? at(s[0]) : null, hands: c.hands(), head: wp(c.m.getObjectByName('mixamorigHead')), reach: rig.reach() }); }
   rig.hand.end(c.n); return log;
 }
 const frames = (log) => log.filter((l) => !l.swap);
@@ -45,8 +46,12 @@ test('put down: the load goes down with the hands, lands on the ground and stays
   const sw = log.find((l) => l.swap); assert.equal(sw.count, 1); assert.equal(sw.afterCount, 1);
   assert.ok(sw.before[0].distanceTo(sw.after[0]) < 0.02, 'the copy takes over in the very place the load reached: ' + sw.before[0].distanceTo(sw.after[0]));
   assert.ok(maxStep(log) < 0.06, 'the load never jumps (largest step in one frame: ' + maxStep(log).toFixed(3) + ' m)');
-  const bottom = frames(log).filter((l) => l.p <= PB).pop(), expect = bottom.hands.clone(); expect.y -= 0.15 * 0.9;
-  assert.ok(bottom.pos.distanceTo(expect) < 0.2, 'at the bottom of the bend the load is in the hands, not in the air: ' + bottom.pos.distanceTo(expect).toFixed(2));
+  const bottom = frames(log).filter((l) => l.p < PB).pop(), g0 = at(rig.pile()[0]);
+  assert.ok(bottom.pos.distanceTo(g0) < 0.03, 'by the lowest point of the bend the load is on its spot on the ground: ' + bottom.pos.distanceTo(g0).toFixed(3));
+  const midway = frames(log).find((l) => l.p >= PB * 0.45), head = midway.head;
+  assert.ok(midway.pos.z - head.z > 0.35, 'on the way down it is held out in front of the face, clear of the head: ' + (midway.pos.z - head.z).toFixed(2));
+  assert.ok(frames(log).filter((l) => l.p > PB * 0.25 && l.p < PB).every((l) => l.reach.w > 0.99 && l.reach.item === c.obj), 'both hands hold it all the way down');
+  assert.ok(frames(log).filter((l) => l.p > PB + 0.12).every((l) => l.reach.w === 0), 'and let go once it is down');
   assert.equal(c.obj.visible, false); assert.ok(c.obj.position.equals(c.obj.position.clone().set(0, 0.01, 0)), 'the carried load is back where the game put it, ready for the next time');
   const pile = rig.pile(); assert.equal(pile.length, 1); assert.equal(pile[0].visible, true, 'the load stays on the ground');
   const g = at(pile[0]); assert.ok(Math.abs(g.y) < 0.01, 'on the ground, not in it or over it: ' + g.y); assert.ok(g.z > 0.4 && g.z < 1.0, 'ahead of the feet, where the hands reach: ' + g.z);
@@ -62,6 +67,8 @@ test('take up: the load stands on the ground, rises between the hands and ends e
   assert.ok(maxStep(log) < 0.06, 'the load never jumps (largest step ' + maxStep(log).toFixed(3) + ' m)');
   const first = frames(log)[0].pos; assert.ok(Math.abs(first.y) < 0.01 && first.z > 0.4, 'it waits on the ground ahead of them: ' + first.toArray().map((v) => v.toFixed(2)));
   const bottom = frames(log).filter((l) => l.p <= PB).pop(); assert.equal(bottom.count, 1);
+  assert.ok(frames(log).filter((l) => l.p > PB + 0.05 && l.p < 0.8).every((l) => l.reach.w > 0.99 && l.reach.item === c.obj), 'both hands hold it on the way up');
+  const up = frames(log).find((l) => l.p >= PB + (0.95 - PB) * 0.5); assert.ok(up.pos.z - up.head.z > 0.35, 'it rises in front of the face: ' + (up.pos.z - up.head.z).toFixed(2));
   assert.equal(c.obj.visible, true); const now = at(c.obj); c.pose(0); assert.ok(at(c.obj).distanceTo(carried) < 1e-6, 'the carried load is back on the head exactly: ' + at(c.obj).distanceTo(carried));
   assert.equal(shown(c).length, 1, 'and the ground copy is put away');
 });
@@ -109,4 +116,15 @@ test('the ambient check reports a carrier whose load is only switched on and off
     life.add({ id: 'w', x: 2, z: 5, m, ctl: m.userData.anim }, { kind: 'work', between: [[2, 5], [20, 5]], walk: 'Walk', idle: 'Idle', ...spec }); return ambientCheck(life, { seconds: 1, start: [25, 2] }).lines.join('\n'); };
   assert.match(run({ show: () => {} }), /vanishes at the bottom of the bend/);
   assert.doesNotMatch(run({ show: () => {}, hand: { start() {}, step() {}, land() {}, end() {} } }), /vanishes/);
+});
+
+test('handsOn puts both palms on the two sides of a load, and weight 0 leaves the arms as the clip has them', () => {
+  const m = new Group(), hips = new Bone(); hips.name = 'mixamorigHips'; m.add(hips); const bones = {};
+  for (const [side, x] of [['Left', 0.18], ['Right', -0.18]]) { const arm = new Bone(), fore = new Bone(), hand = new Bone(); arm.name = 'mixamorig' + side + 'Arm'; fore.name = 'mixamorig' + side + 'ForeArm'; hand.name = 'mixamorig' + side + 'Hand';
+    arm.position.set(x, 1.42, 0); fore.position.set(0, -0.29, 0); hand.position.set(0, -0.26, 0); hips.add(arm); arm.add(fore); fore.add(hand); bones[side] = { arm, hand }; }
+  const item = new Mesh(new BoxGeometry(0.4, 0.3, 0.4)); item.position.set(0, 1.0, 0.42); m.add(item); m.updateMatrixWorld(true);
+  const before = bones.Left.arm.quaternion.clone(); handsOn(m, item, 0); assert.ok(bones.Left.arm.quaternion.equals(before), 'weight 0 changes nothing');
+  handsOn(m, item, 1); const L = wp(bones.Left.hand), R = wp(bones.Right.hand);
+  assert.ok(L.distanceTo(new Vector3(0.22, 1.0, 0.42)) < 0.05, 'left palm on the left side: ' + L.toArray().map((v) => v.toFixed(2)));
+  assert.ok(R.distanceTo(new Vector3(-0.22, 1.0, 0.42)) < 0.05, 'right palm on the right side: ' + R.toArray().map((v) => v.toFixed(2)));
 });
