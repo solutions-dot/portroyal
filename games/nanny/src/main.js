@@ -1,6 +1,7 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
@@ -38,7 +39,7 @@ import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.j
 import { G as GFX, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
 import { ENV, mixEnv, makeRidges, makeMist, makeSun, makeFireflies, makeSmoke, pathLength, pathAt } from './land.js';
 import { buildEstate, buildTown, buildWatch, buildNewTown } from './places.js';
-import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATER, JOURNAL, SAY, CARDS, CHOICE_NAMES, CALLS, QUIZ, YOU, RECAP } from './content.js';
+import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATER, JOURNAL, SAY, CARDS, CHOICE_NAMES, CALLS, QUIZ, YOU, RECAP, LINE_MOOD } from './content.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
@@ -53,6 +54,7 @@ import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the nex
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 
@@ -144,7 +146,7 @@ function makeBody(s) {
   m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.06; b.renderOrder = 1; m.add(b);
-  const ctl = animate(m, s.life?.idle === 'CarryHeadIdle' ? 'CarryHeadIdle' : s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
+  const ctl = animate(m, s.life?.idle === 'CarryHeadIdle' ? 'CarryHeadIdle' : s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; if (s.id === 'nanny') m.userData.silent = true;   /* Nanny never speaks (docs/games/nanny.md): the dialogue model never gives her a talking gesture */ ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](s), G = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.3, G.lift || 0), straighten: G.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) m.userData.flame = o.userData.flame; }
   if (s.lampLight) { const L = new THREE.PointLight(0xffc878, 5.5, 15, 1.6); L.position.set(0.35, 0.95, 0.35); m.add(L); m.userData.lamp = L; }
   if (s.cocked) cockedHat(m, (s.tint && s.tint.Hat) || 0x16141a, (s.tint && s.tint.Bands) || 0xd8d0b8);   /* the 1730s soldiers' three-cornered hat, in place of the builder's round felt hat (props.js) */
@@ -399,7 +401,7 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it.
    A question whose answers carry `ok` is a quiz: a wrong pick goes grey and you try again. ---------- */
-let step = 0, lines = [], talkN = 0, talkFull = false, convoEnd = null, convoForced = false; const TALKS = ['Talk1', 'Talk2', 'Talk3'];
+let step = 0, lines = [], talkFull = false, convoEnd = null, convoForced = false;
 const ALIAS = () => ({ quamin: stage === 14 ? 'quaminTop' : 'quamin', mimba: stage === 24 ? 'mimbaWork' : 'mimba', cubbenah3: stage === 40 ? 'cub4' : stage === 43 ? 'cub4b' : 'cubbenah3', beneba6: stage === 62 ? 'sort' : 'beneba6' });
 const wantsTalk = (n) => !n.extra && !n.talked && !n.hidden && (TALK_TARGETS[stage] || []).includes(n.id);
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
@@ -421,14 +423,14 @@ function showLine() {
   SV.line(s.who, s.text, me);   /* the character's recorded line (voices/index.json, owner rule 17) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c, b); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  const ac = talkWith && talkWith.ctl; if (ac) { if (me) ac.play(null); else if (CL.Talk1) ac.play(TALKS[talkN++ % 3]); }
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(s, c, btn) {
   const quiz = s.choices.some((k) => k.ok); if (quiz && !c.ok) { uiSound('tap'); btn.disabled = true; toast('Not that one. Try again.', 1800); const nx = [...$('choices').children].find((b) => !b.disabled); if (nx) nx.focus(); return; }
   uiSound(quiz ? 'goal' : 'tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine();
 }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
+function endTalk(finished) { DC.end();
   NARR.stop();
   document.body.classList.remove('talking'); const n = talkWith, cb = convoEnd; talkWith = null; TC.end(); convoEnd = null; $('dialogue').hidden = true; busy = panelsOpen(); if (n && n.ctl) n.ctl.play(null);
   const forced = convoForced; convoForced = false;

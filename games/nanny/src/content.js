@@ -381,3 +381,7 @@ export const JOURNAL = [
     deeper: ['Each October, on National Heroes Day, Moore Town keeps Nanny Day.', 'In 2008 UNESCO, part of the United Nations, listed the Maroon heritage of Moore Town.', 'Some Maroon ceremonies are private. This game does not show them.'] },
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'], deeper: ['Your choices did not change what really happened. They show how you took part in it.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};

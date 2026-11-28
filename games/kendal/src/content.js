@@ -363,3 +363,7 @@ export const JOURNAL = [
     deeper: [`A short passenger service returned in 2011 between May Pen and Linstead. It stopped in 2012.`, `Many people still hope trains will run again.`] },
   { id: 'journey', title: 'Your journey', simple: [`You finished the story.`], deeper: [`Your choices did not change what really happened. They show how you took part in it.`] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are. A line not listed is read
+   from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};

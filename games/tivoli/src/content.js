@@ -330,3 +330,7 @@ export const JOURNAL = [
 
 /* the journal's unlock rule: a chapter unlocks its pages when it is finished (or, for the street scene, when it is watched or read) */
 export const PAGES_FOR = (chapter) => JOURNAL.filter((p) => p.from === chapter).map((p) => p.id);
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are. A line not listed is read
+   from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};

@@ -216,3 +216,7 @@ export const JOURNAL = [
     deeper: ['The trams ran again within days of the disaster. Buses began to take over in the 1930s, and the trams stopped in 1948. The power station closed in 1966.', 'A 2016 article describes the dam, the ruins of the turbine house, some concrete supports and "a shell of the pipe".', 'We found no memorial to the men. If you know of one, tell your teacher.', 'Miss Grant and Kemar are fictional. The information board in this game is ours, but its headline is the real 1904 one.'] },
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'], deeper: ['Every choice in this game is a fair one. None of them is wrong.', 'Sources: the Gleaner\'s retellings of the 1904 report (2021 and 2022), Rebecca Tortello\'s "Bog Walk Tube" in Pieces of the Past, Wikipedia\'s pages on Bog Walk and the Rio Cobre Dam, and a 2016 jamaicans.com article on the ruins. The original 1904 newspaper has not been read yet.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};

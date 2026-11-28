@@ -316,3 +316,7 @@ export const JOURNAL = [
   { id: 'who', title: 'Real and made up', simple: ['The storms, the places, the government and the helpers are real.', 'Breadnut Corner and everyone who lives there are made up.'], deeper: ['Gilbert and Melissa are real storms. The numbers are from Jamaican government and news sources, listed in the credits.', 'The story of one village stands for many villages.'] },
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'], deeper: ['Every choice you made is listed here.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};

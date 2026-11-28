@@ -111,3 +111,19 @@ test('one standard model: no game picks or times gestures in its own code, and g
   }
   for (const g of ['_template', 'xaymaca', 'port-royal']) assert.match(files(`games/${g}/src`).map((f) => readFileSync(f, 'utf8')).join('\n'), /createDialogueCast\(/, `${g}: makes its dialogue cast`);
 });
+
+test('the dialogue model: a seated person gets a seated gesture when the game says so, and a narrated line settles the speaker', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ship = new Set(['Talk1', 'Talk2', 'Talk3', 'SitTalk', 'SitIdle']), ctl = { get: (c) => (ship.has(c) ? {} : null), play: (c) => log.push(c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ raf: null, now: () => 0 });
+  DC.line({ who: 'Gran', text: 'Sit with me.' }, { body, seated: true }); assert.equal(log.at(-1), 'SitTalk');
+  DC.line({ who: '', text: 'The rain stops.' }, { body }); assert.equal(log.at(-1), 'rest', 'narration: the speaker settles');
+});
+
+test('the dialogue model: someone kneeling, crying, playing or steadying a head load keeps that pose while they talk', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ctl = { get: () => ({}), play: (c) => log.push(c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ raf: null, now: () => 0 });
+  for (const pose of ['Kneel', 'Cry', 'PlayGuitar', 'CarryHeadIdle', 'ComfortGive']) { log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose }); assert.ok(!log.some((c) => /Talk|Greet|Wave/.test(c)), pose + ' keeps the pose: ' + log); }
+  log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose: 'Idle' }); assert.match(log.at(-1), /Greet|Wave|Talk/, 'a standing person still gestures');
+});

@@ -5,6 +5,11 @@ import * as THREE from 'three';
 import { animate, lookBegin, lookEnd } from '../../../engine/anim.js';
 import { loadBase, makeBody, bodyOf, LOOKS } from './cast.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */
+import { createDialogueCast } from '../../../engine/gesture.js';
+import { sharedVoice } from '../../../engine/filmvoice.js';
+import { LINE_MOOD } from './content.js';
+/* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the speaker's gesture fits the line's mood and lasts as long as its voice; a person in a sad scene (npc.mood) never gets a lively clip */
+const DC = createDialogueCast({ voiceBusy: () => sharedVoice().active(), moods: LINE_MOOD });
 
 export const Talk = { npcs: [], near: null, open: null };
 /* What the story people do while you are not talking to them, and how they talk (owner, 16 November 2026: no "zombies standing around").
@@ -19,7 +24,6 @@ const IDLES = {
   brown: ['IdleM', 'Idle', 'LookAround'], pastor: ['IdleM', 'Idle'], coach: ['IdleM', 'HappyIdle', 'LookAround'], andre: ['IdleM', 'LookAround', 'WipeSweat'],
 };
 const MOOD_IDLES = { sad: ['Sad1', 'Sad2', 'Idle'], calm: ['Idle', 'LookAround', 'HeadTurn'] };
-const TALKS = { f: ['Talk1', 'Talk2', 'Talk3'], m: ['TalkM1', 'TalkM2', 'Talk2'] }, SAD_TALKS = ['Talk3', 'Talk2'];
 const has = (n, c) => !!(n.body.userData.anim && n.body.userData.anim.get(c));
 function idleNext(n) { const l = n.idles.filter((c) => has(n, c)); if (!l.length) return; n.iv = (n.iv === undefined ? (Math.random() * l.length) | 0 : n.iv + 1) % l.length; n.body.userData.anim.play(l[n.iv]); n.idleT = 5 + Math.random() * 6; }
 let E = null, step = 0, lines = [];
@@ -86,12 +90,8 @@ export function start(npc) {
   lines = npc.talked === 0 ? npc.lines : [{ who: npc.name, text: npc.later[(npc.talked - 1) % npc.later.length] }];
   show();
 }
-function gesture(npc, me) {   /* a talk clip that changes with each line; while you speak, they listen (an idle, now and then a nod) */
-  const c = npc.body.userData.anim; if (!c) return; const l = (me ? ['Nod', 'Agree', npc.idles[0]] : npc.mood === 'sad' ? SAD_TALKS : TALKS[npc.sex]).filter((x) => has(npc, x));
-  if (l.length) c.play(me && Math.random() < 0.5 ? npc.idles.find((x) => has(npc, x)) || l[0] : l[(Math.random() * l.length) | 0]);
-}
-function show() { const s = lines[step], me = s.who === 'You'; gesture(Talk.open, me); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
+function show() { const s = lines[step], me = s.who === 'You'; DC.line(s, { body: Talk.open.body, isMe: me, scene: Talk.open.mood === 'sad' ? 'sad' : null }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
 export function next() { if (!Talk.open) return; E.uiSound('tap'); step++; if (step >= lines.length) { end(true); return; } show(); }
-function end(finished) { const n = Talk.open; $('dialogue').hidden = true; document.body.classList.remove('talking'); Talk.open = null; E.setBusy(false); n.idleT = 0; if (finished) { n.talked++; if (E.onTalked) E.onTalked(n); } if (E.onClose) E.onClose(); }
+function end(finished) { DC.end(); const n = Talk.open; $('dialogue').hidden = true; document.body.classList.remove('talking'); Talk.open = null; E.setBusy(false); n.idleT = 0; if (finished) { n.talked++; if (E.onTalked) E.onTalked(n); } if (E.onClose) E.onClose(); }
 export function leave() { if (Talk.open) end(false); }
 export const talking = () => !!Talk.open;

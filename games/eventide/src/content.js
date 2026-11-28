@@ -338,3 +338,7 @@ export const JOURNAL = [
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'],
     deeper: ['Your choices changed what people said to you. They could not change what happened: big events in this game stay as they really were.', 'A footnote is a small note at the bottom of a page. For a long time the Eventide fire was treated like one. You have read past the footnote.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {};
