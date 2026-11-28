@@ -158,7 +158,7 @@ What still differs, honestly: the builder's face is smoother and younger than a 
 
 ### Marcus Garvey's real words in the game (owner, 16 November 2026)
 
-Marcus Garvey says only these words, exactly, in quotation marks (lines marked `sourced: true`; `tools/lint_content.mjs` checks that each is written here word for word). Nothing is paraphrased or added. Amy Ashwood and Amy Jacques Garvey still have no words: no sourced lines that fit their scenes were found.
+Marcus Garvey is **voiced** only for these words, exactly, in quotation marks (he may also say imagined everyday words, shown as text only: owner, 27 November 2026, see below) (lines marked `sourced: true`; `tools/lint_content.mjs` checks that each is written here word for word). Nothing is paraphrased or added. Amy Ashwood and Amy Jacques Garvey still have no words: no sourced lines that fit their scenes were found.
 
 | Words in the game | Where and when | Source |
 |---|---|---|

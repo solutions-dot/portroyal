@@ -1,5 +1,7 @@
 # Morant Bay, 1865 (working title) (`games/morant-bay/`, first playable build)
 
+> **Update, 28 November 2026:** the Watch / Read card ("opt-in card", "Read what happened instead") described in this page is **off in every game**, Tivoli included. Scenes play at once; the warning is the Mature 13+ label on the menu and the Mature profile (`CLAUDE.md` rule 4, `engine/scene-warning.js`, `SHOW_CARD = false`). Read the card text below as the earlier design.
+
 The next game (owner, 23 November 2026). It tells the Morant Bay rebellion and what followed, from Stony Gut in St Thomas-in-the-East, through a fictional girl. It is a **Mature 13+** game. Build it in a folder that starts with `_` so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
 
 **Status (23 November 2026):** a first playable build of all six chapters is in `games/morant-bay/` (on the menu since 23 November 2026, at the owner's request, under Mature 13+). It plays from start to end in the autoplayer (`?auto=1`, AUTO END 71), and the audit, faces, layout and held checks report 0 in all three places (`node tools/review/run-test.mjs morant-bay audit,layout,held`). Everything marked "to check" is unconfirmed. See "What is built" below.

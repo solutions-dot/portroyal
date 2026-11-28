@@ -1,5 +1,7 @@
 # Tivoli: West Kingston, 1960s to today (the game guide)
 
+> **Update, 28 November 2026:** the Watch / Read card ("opt-in card", "Read what happened instead") described in this page is **off in every game**, Tivoli included. Scenes play at once; the warning is the Mature 13+ label on the menu and the Mature profile (`CLAUDE.md` rule 4, `engine/scene-warning.js`, `SHOW_CARD = false`). Read the card text below as the earlier design.
+
 **Mature 13+ (owner, 22 November 2026).** Tivoli now sits behind the Mature 13+ label: hidden in the menu's Kids profile and labelled in Teens and adults. This replaces the earlier note below that the game keeps the same audience as the others.
 
 Read `CLAUDE.md` and `docs/NEW_GAME.md` first. This file is the plan, the rules for this game, the placeholders and the research.

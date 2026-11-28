@@ -1,24 +1,89 @@
-# Audio handoff: where the voice work stands (27 November 2026)
+# Audio handoff: where the voice work stands (28 November 2026)
 
-**Status board (read this first; older notes below are history).** Work goes one game at a time, in the order of the menu's row (owner, 27 November 2026). Branch `claude/affectionate-dirac-3jvte2`, all committed and pushed, nothing open. No PR is open for the later work (PR #173 merged earlier); open one only when the owner asks.
+**Read this first. Everything below the line `---` is history and kept for the reasons behind decisions.** Branch `claude/affectionate-dirac-3jvte2`: PR #179 was merged to `main` on 27 November 2026 and the later voice work (Eventide, Morant Bay, Bog Walk, Garvey and the rule 3 and rule 4 changes) is on `main` too; only this documentation commit is on the branch alone until the owner asks for a merge. The owner is moving the project to another assistant, so this page says what exists, how to carry on, and what is left.
 
-| # | Game | Narrator and music | Character voices | Left to do |
-|---|---|---|---|---|
-| 1 | Xaymaca 1503 | done (shared player) | done (coverage check passes) | listen to "Navassa" (came back as "Nevada") and "Ten canoes. Our people made them."; Taino-heritage review |
-| 2 | Port Royal | done | 169 lines, 20 voices, checked and wired | click through a real talk to hear it; Abba is free and the four real people (Morgan, Exquemelin, Heath, Benning) keep their imagined lines, each journal page now says so (owner, 27 November 2026) |
-| 3 | Nanny Town | done | 90 lines, 6 voices, checked and wired (`showLine`) | listen to the clips; Quamin could move to "young man (expressive)" if the owner prefers |
-| 4 | The Mad Master | done (`warrant-32` re-recorded and checked) | 57 lines, 7 voices, checked, balanced, wired (`drawLine` in `src/ui.js`); voices: Sampson "Man generic" e09b6b48, Dr Hutton Benedict, Cubba Faye Ellington, Juba Rosie, Cudjoe Winston Stona, Captain Reid Martin, clerk Jasper (library ids in `tools/audio/hutchinson-cast.mjs`) | the film director uses the shared voice channel; card screens (chapter intros, water note, end card) and the 11 look scenes are narrated (47 clips, `tools/audio/hutchinson-text.mjs`, checked) and the look pop-up is gone (lines read one at a time over the close-up); Rosie is trimmed -2.5 dB (`tools/audio/voice-trim.json`, sounded louder than the others); still to do: a person's listening pass |
-| 5 | Shark Papers | done | 55 lines, 5 voices, checked, balanced, wired (`drawLine` in `src/ui.js`); Fitton Roy, Ben "young man (expressive)", Mr Cato Bob Marley (owner's choice; Whisper mishears two of his lines, "Morning, Jem..." and "There he lies...", because of the accent, so **listen to those two**), Wylie Gary, clerk Harrison; cards (4 intros + end) and 8 looks narrated, look pop-up gone (33 clips, `tools/audio/shark-papers-text.mjs`) | a person's listening pass |
-| 6 | Rose Hall | done | 71 lines, 4 voices, checked (0 mismatches), balanced, wired; Miss Bryan "woman (middle aged)", Tia "young child" (Rosie was abrasive), Mrs Lindo dorraine samuels, Sister Reid "Woman generic"; look pop-up gone, director on shared voice | cards and looks: all 116 clips recorded, balanced and checked (only "Bryan" heard as "Brian", and "Miss Bryan points to the tomb." heard as "...tool": listen to that one) |
-| 7 to 16 | Morant Bay, Bog Walk, Garvey, Windrush, Kendal, Selassie, Air Jamaica, Eventide, Tivoli, Melissa | narrator done | **not started** (Eventide: cast file written, 24 clips not recorded, dialogue not wired) | same steps, one game at a time |
+## Status board, all 16 games (menu order)
 
-**What was done on 27 November 2026:** every game's title cards and captions now wait for the narrator to finish (`engine/cine.js`, `engine/narrator.js` `after`/`done`); film captions were moved later so no clip outlasts its gap and no film pauses (`tools/audio/retime-captions.mjs`; Hutchinson `morning` 44 s, Morant Bay `today` 31 s, Rose Hall `pages` 53 s); Air Jamaica's "New colours" film got shorter lines (new clips, checked); Port Royal's last Grace line re-recorded; Nanny Town and Port Royal dialogue wired. Per-game cast scripts: `tools/audio/port-royal-cast.mjs`, `eventide-cast.mjs`, `nanny-cast.mjs` (copy one for the next game: it reads `who: 'Name', text: '...'` lines from `src/content.js`, resolving two-letter name constants, and writes `games/<g>/voice-cast.json`).
+"Narrator" means chapter intros, story cards, end cards and look lines read in the Narrator voice (every game, done). "Characters" means each speaker's dialogue in its own voice, through `SV.line` in the game's dialogue box.
 
-**Recording routine that works:** record 12 to 15 lines per batch with `text_to_speech` (voice id, emotion, speed from the cast file, mp3 64 kbps 44.1 kHz), then immediately `echo "<ids>" | node tools/audio/fetch-lines.mjs <game> 0 voice-cast.json missing` (it fetches only lines without a clip, in order, and repairs a mistyped id). Re-record any that fail and fetch right away. Then check every clip by transcription (faster-whisper in a scratchpad venv; compare words, ignore digits, Saint/St. and name spellings). To swap a voice: change it in the cast script, delete that character's keys from `site/voices/index.json`, and re-record with `missing`.
+| Game | Characters | Left to do |
+|---|---|---|
+| Xaymaca 1503 | **Not cast.** About 106 `L(...)` lines in `src/content.js` (Gran, Cousin and others), no `voice-cast.json`, no cast script | cast it (owner picks voices), write `tools/audio/xaymaca-cast.mjs`; the stream lines are done; Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them." |
+| Port Royal | 169 lines, 20 voices, done | listen on a device |
+| Nanny Town | 90 lines, 6 voices, done | listen; Beneba is still on "young child" (could move to "Kofee") |
+| The Mad Master | 57 lines, 7 voices, done | listen |
+| Shark Papers | 55 lines, 5 voices, done | listen to Mr Cato ("Morning, Jem..." and "There he lies...", Bob Marley accent) |
+| Rose Hall | 71 lines, 4 voices, done (Tia is "Kofee") | listen to "Miss Bryan points to the tomb." and Tia's "So the story mixed up two Missus Palmers?" |
+| Morant Bay | 82 lines, 7 voices, done (Sammy is "Young jamaican boy") | listen to Gran's "Wood and thatch. We can build again." (may be slurred); "Governor Eyre" is said "Governor Air" in the voice script only |
+| Bog Walk | 62 lines, 11 voices, done; timed `say()` lines now speak | listen to Old Zeke's "Keep to the wall. Go on." (heard as "Gone"); the narrator quotes in `say('')` stay silent |
+| Marcus Garvey | 84 lines, 16 voices, done; 48 story-told lines are the Narrator's; his sourced words (1921 record, 1919 and 1920 letters) are in the saved recreated voice | listen; his imagined lines are text only by the owner's rule |
+| Windrush | **Not cast.** About 95 `L(...)` lines. Needs UK-accented Black British voices the owner has not added | owner adds voices, then cast |
+| Kendal 1957 | **Not cast.** About 160 `who:`/`text:` lines | cast it |
+| The Emperor's Arrival | **Not cast.** About 51 `L(...)` lines. Haile Selassie I and Mortimo Planno have no invented words | cast it, leave those two silent |
+| Air Jamaica | **Not cast.** About 84 `L(...)` lines. Chef Louis Bailey's words are imagined | cast it |
+| Eventide | 125 lines, 12 voices, done | listen |
+| Tivoli | **Not cast.** About 86 lines in `src/content.js`. Mature 13+ and the hardest subject: read `docs/games/tivoli.md` first | cast it with the owner |
+| Hurricane Melissa | **Not cast.** About 96 lines | cast it |
 
-**Saved Cartesia voices (owner's account):** Narrator 06d22dff, Faye Ellington c6f27449, Winston Stona e10a81c4, Bob Marley 2bd626f2, Sizzla 6d19c8ed, Rosie dc27725f, Jimmy Cliff 90543854, Michael Sharpe 5292be3e, Woman generic aa188bb9, dorraine samuels 74a89262 (free now), generic male 54e2eb56, Man generic e09b6b48 and d4cd9717, msn generic3 1f2d4cc3, Don topping f8b95dbe, Male generic 0a97a9a1, Marcus Garvey 98b523a0 (his three sourced lines only), "woman (middle aged)" 41f3f9c6 (Nanny Mama), "young man (expressive)" 9e0fa051, "young child" b883942d (Beneba), "Small girl child" 7ea04cdd (Phibba). Rule: one distinct voice per character within a game; Black characters use saved voices, light-skinned characters use Cartesia library voices.
+Seven games have no character voices yet: Xaymaca, Windrush, Kendal, Selassie, Air Jamaica, Tivoli, Melissa. Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
 
-**Open for the owner:** Windrush needs UK-accented Black British voices; a listening pass on phone and desktop for every game; Tivoli and Garvey beds (done for Garvey's record crackle; Tivoli needs the owner's say); name pronunciations to check by ear (Morant, Jacmel, Takoo, Planno, Stony Gut, Cudjoe, Sevilla).
+## What else could be voiced
+
+1. **The seven games above** (the main gap).
+2. **Narrator quotes inside timed `say('', ...)` subtitles** (Bog Walk) and other speakerless lines: run `node tools/audio/story-told-lines.mjs <game> --write --list` for each game to find `who: NAR` lines that have no clip; Garvey was done this way. Other games may have them too.
+3. **Lines chosen by the story** (`s.sit === 'iris' ? 'A' : 'B'`): `tools/audio/eventide-cast.mjs` now catches these; the other cast scripts do not. A search for `text:` followed by a ternary in each game's `content.js` finds them (Eventide had 16 silent lines).
+4. **Journal pages and goal text:** deliberately silent (read on the player's own time).
+5. **Reset, Start again and Leave prompts:** deliberately silent.
+6. **Tivoli's variable-built cards** and **Nanny's `lookOut()` lines** are not yet in a text list.
+7. **Marcus Garvey's real 1921 recording** (the owner has said they have it): cut-out real clips would be better than the recreated voice for the three record lines; needs the audio file, the archive credit, and a word-for-word match to the game text.
+
+## Voice library (owner's saved Cartesia voices, 28 November 2026; ids are what `voice_id` takes)
+
+| Name | Id | Used for |
+|---|---|---|
+| Narrator | 06d22dff-4250-4f54-be10-a82700f8d924 | every card, caption and story-told line |
+| Marcus Garvey (recreated) | 98b523a0-0957-49a4-a1a8-ff3e9205ef59 | only his sourced words |
+| Faye Ellington (older lady) | c6f27449-17f7-4ec6-afcc-fc4ea217b099 | Gran, Auntie Mimba, Cubba, Worker (Garvey) |
+| Winston Stona (older man) | e10a81c4-f597-4382-a675-5cb5d5db7170 | Deacon Clarke, Old Zeke, Older man, Cudjoe |
+| Bob Marley | 2bd626f2-4c0c-44f0-940b-034afd5701eb | Cubbenah, Mr Cato, Sailor |
+| Jimmy Cliff | 90543854-f1d7-4ed4-b265-44eeb96e4d80 | Quamin, Steward (said to sound flat) |
+| Rosie | dc27725f-d567-40fc-bbb7-ffd55445fe5d | Juba (trimmed -2.5 dB in `tools/audio/voice-trim.json`; said to be abrasive, avoid) |
+| Michael Sharpe | 5292be3e-f857-4a68-b239-e2f99c2bd93a | owner said not for the gateman; check before use |
+| Sizzla | 6d19c8ed-0ab5-465b-92fd-c6287c4fe82e | unused |
+| Man generic (two) | e09b6b48-9904-49ed-9c67-6d4def9deda0, d4cd9717-9a69-4127-87ba-3b8377b24ada | Sampson, firefighter, Pressman, conductor |
+| generic male | 54e2eb56-f80c-488b-8035-ca63bb19ab1d | neighbour, Mr Bertie, Engineer |
+| Male generic / msn generic3 / Don topping | 0a97a9a1-2320-40a8-a867-7925ca0d48d2, 1f2d4cc3-5950-41a5-bfda-c9801fab8a75, f8b95dbe-5d18-488f-acd3-e2fc7a993680 | unused or older |
+| Woman generic | aa188bb9-72e0-47ab-9fc8-6b927aaf45cd | Miss Hyacinth, Sister Reid, Miss Ada, Woman |
+| woman (middle aged) | 41f3f9c6-d6e2-438a-af5a-2069a61d62ba | Nurse Bell, Miss Bryan, Mama, Miss Grant, Traveller |
+| dorraine samuels | 74a89262-c877-4580-af34-28b50a665413 | Mrs Lindo, Guide (Garvey) |
+| Shenseea (middle aged girl) | 04335f47-1c97-45ab-a42c-fab4145e52ef | retired nurse, Miss Ivy, Nurse (Garvey) |
+| Ms lou (older lady) | 91558192-531d-427d-84f4-51db27aa6b5c | Miss Maude |
+| Old Jamaican lady | 5ef0d4e8-2813-484b-b5c1-4327eaa74624 | Miss Iris, Gran (Morant Bay) |
+| Other old jamaican lady | 8a0755f0-e939-4228-bf16-81d141498320 | Miss Dora |
+| Buju Male (middle aged male) | 5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6 | Papa, Printer |
+| Jr cat (aggressive male) | 446ff704-529c-4aea-893d-5c8990a6bc14 | gateman, Bass Henry, Share clerk |
+| Spragga (young man) | 824d2503-1dd4-4661-b657-8bc73d2fb274 | Rudy, Friend |
+| young man (expressive) | 9e0fa051-eaef-4108-b0fb-aa134d35044e | Ben, Customer |
+| Young jamaican boy | bfbef678-1120-4061-84bc-46ed6033bec0 | Sammy, Kemar, Messenger |
+| Kofee (girl younger) | dac044c3-0e78-4d47-913b-6e47e80e8e3e | Kayla, Tia, Student |
+| young child / Small girl child | b883942d-facf-4719-917d-b164d2f3d93b, 7ea04cdd-1d37-49f1-b724-e07f36db60de | Beneba, Phibba |
+
+Light-skinned characters use Cartesia library voices (for example Roy, Gary, Harrison, Martin, Hutton Benedict: ids in `tools/audio/hutchinson-cast.mjs` and `shark-papers-cast.mjs`); Black characters use the owner's saved voices. No two characters in one game share a voice.
+
+## How to carry on (the routine that works)
+
+1. **Cast file:** copy `tools/audio/bog-walk-cast.mjs` (it reads `who: 'X', text:`, `L("X", "...")` and `say('X', '...')`). Set `V` (ids), `CAST` (voice, emotion, speed per speaker), run `node tools/audio/<game>-cast.mjs --write --list`. It writes `games/<game>/voice-cast.json` with a `stem` per line (`c-<sha1 8>`).
+2. **Propose the cast to the owner** as a table and wait for a yes.
+3. **Record once.** Credits are low: no auditions. Call `text_to_speech` with the voice id, the line's `spoken` text, `emotion` and `speed` from the cast file, mp3 64 kbps 44.1 kHz. Batches of 25 to 30 in parallel work. **Copy each download link id exactly** (hand-typed ids fail about one time in twenty); write the ids to a file, then `node <scratch>/put4.mjs <game> <firstIndex> <ids...>`, which downloads `https://files.cartesia.ai/link/link_<id>` to the line's stem and adds it to `site/voices/index.json` (the script lives only in the session scratchpad; re-create it: curl each link, write `index[key] = stem + '.mp3'`).
+4. **Balance:** `node tools/audio/balance-dir.mjs <game> --write` (-19 LUFS, -2 dB peak). Never run two at once.
+5. **Check by transcription:** faster-whisper on each clip against the line (digits and name spellings are not faults). Re-record a real mismatch once, slower (speed 0.9 to 0.93).
+6. **Wire:** the dialogue box calls `SV.line(who, text, isMe)` (all 16 games already do). A speakerless line plays the Narrator clip keyed by its plain text.
+7. **Hard names:** respell only in `tools/audio/voice-script.mjs` (never on screen), for example Governor Eyre is said "Governor Air".
+8. Commit and push; open a PR only when the owner asks; never merge unasked.
+
+## Stale documentation fixed on 28 November 2026
+
+The Watch / Read card and the "scary scene" prompt are off in every game (Tivoli included) and the warning is the Mature 13+ label under the Mature profile: `CLAUDE.md` rule 4 and `engine/scene-warning.js` are the truth. Older game docs that describe an "opt-in card" now carry a pointer line (Tivoli, Morant Bay, Kendal, Melissa, Nanny, Hutchinson, Rose Hall, Shark Papers, `docs/ENGINE.md`, `docs/ARCHITECTURE.md`, `docs/PLATFORM.md`, `docs/TESTING.md`, `README.md`); read those pages' design text as history. Rule 3 for Marcus Garvey changed on 27 November 2026 (imagined everyday words as text only, sourced words voiced).
 
 ---
 
