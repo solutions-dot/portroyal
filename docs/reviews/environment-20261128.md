@@ -78,7 +78,7 @@ The engine already has the mule, cow, bull and horse (`engine/beasts.js`, the Qu
 
 ### Sky
 
-Each game has its own `makeSky()` (a gradient dome and soft clouds from `engine/cloud-tex.js`); Tivoli has `sky.js`. They read well in daylight. Open: one shared sky module (rule 10), clouds with more than one layer and a little drift, a sun disc where the sun is in view, and a check of banding at dusk on phones.
+**Done (28 November 2026):** one sky for every game, `engine/sky.js` (`docs/ENGINE.md`, "One sky"). Thirteen games' own `makeSky()` copies are gone; each `gfx.js` passes the engine's on. The dome has three bands with a pale glow at the horizon, the clouds sit in two layers and drift slowly (still in test views and for people who ask for less motion). Tivoli keeps `sky.js` for now. Open: a sun disc where the sun is in view, Tivoli's sky, and a check of banding at dusk on phones.
 
 ### Building fronts and yards (owner: "look at external buildings as well")
 

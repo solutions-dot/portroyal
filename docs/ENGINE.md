@@ -873,3 +873,7 @@ spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
 ## The yard dog: `engine/dogs.js` (28 November 2026)
 
 `yardDog({ points, seed, scale, coat })` is a lean brown mongrel that walks between hand-picked points and stands a while at each; push `dog.userData.tick` onto the place's tickers. The model is CC BY (MAXDESIGN-3D; `shared/sources/animals/LICENSE.md`), so each game that shows it names the maker in its Credits. One clip holds a walk and a pause: the walk loop is 5.7 s to 7.067 s, the standing part 1.6 s to 5.2 s (played back and forth), and the walk's speed is set from the stride so the paws do not slide. Use one dog in a yard or a lane, never in a scene of grief or threat. First used in Windrush's yards. Its route is not yet in the audit: choose open ground away from story people.
+
+## One sky (`engine/sky.js`)
+
+`makeSky()` returns `{ dome, stars, moon, clouds, setSky, objects }`, as each game's own copy did, so a game adds `...sky.objects` to its scene and calls `sky.setSky(top, horizon, stars, moon, light)` when the hour changes. The dome has three bands (a deeper top, the game's top colour, a pale glow by the horizon). The clouds are in two layers, small flat ones low and a few big soft ones higher, tinted by the hour, and they drift a full turn in half an hour. They hold still in `?shot=` and `?test=` views and for people who ask for less motion. Do not write a sky in a game: every `gfx.js` passes this one on (rule 10). Tivoli's `sky.js` is still its own and is to move here.
