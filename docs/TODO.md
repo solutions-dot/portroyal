@@ -1,3 +1,11 @@
+## NEXT BIG TASK: movements, faces and talking, as one (owner, 28 November 2026)
+
+The owner wants the next session to take this on as one big task: every person's gestures, idles, movement and actions, and their mouths, must match what they say, what the narrator and captions say, and the situation. When a line is spoken, its words, recording, gesture, the listener's reaction and the mouth all match and start and stop together.
+
+- **Start with `docs/CAST_MOTION.md`**: the goal in the owner's words, how things stand (talk gestures are picked by rotation, not by meaning), the order of work for the whole task, the gesture plan and audit, and every one of the 166 clips with what it shows and how many games ship it (71 ship in none; 26 were added on 28 November: `WalkCircle` and 25 from ActionForge).
+- **Then `docs/TALKING_FACES.md`**: mouths that move with the voice (no jaw or mouth shape exists yet, so every body needs rebuilding). Decided: every line will have a recording except the player's own replies, so mouths move only from real recordings and the player's character never moves their mouth.
+- One combined audit for both halves, wired into every game, then every game brought over one at a time.
+
 **Resume here (27 November 2026, afternoon; branch `claude/xaymaca-next`):** boats float in the water with a foam line (engine `waterRing`, Xaymaca `floatBoat`/`shipWater`, riding the sea's swell); the trade canoe backs off the ship instead of spinning, the paddle lies down while Cousin trades, and the scene cuts (engine `shotpath.js`, now Xaymaca's camera path) to the basket on the rail; crews are aboard from the first frame in the trade, departure and mutiny; the red moon scene tracks the moon, has a smooth surface, cuts to frightened people (one runs home, one kneels, two run with food on their heads) and turns the moonlight red. Audit, held and layout 0, autoplayer 75 on desktop and phone. **Later the same day:** paddlers hold the paddle in the top hand, shaft over the side to the water (checked from six angles on the departure and crossing canoes); filling Cousin's calabash is a close-up (`fillFirst` in main.js, `TASKS.calabash.fill`, `Q.reveal.fillCalabash`: lowered on its cord into a pool, water runs in, set down dripping); the stream is real running water (engine `createStream`: wandering banks, wet sand, ripples, streaks running downstream, an uneven pool); Mendez's neck: skin wholly hidden under the closed coat at the sides of the neck is removed (`neckmask` in `tools/garvey/era.py`, only faces that no outward or forward ray can see), worst cloth point 8.3 mm to 2.7 mm, no holes in the neck close-up. **Still to do:** the two fill lines need narration clips ("You dip the calabash into the cool stream.", "It fills with fresh water for the crossing."); Mendez's sleeve shows the shirt at the elbow when he talks (TalkM1, older fault); the screenshot tool `?shot=film` hides the letterbox, add `&ui=1` to see the real cinematic frame.
 
 **Resume here (27 November 2026, after the 3:30 check-in; branch `claude/xaymaca-next`, from `main`):**
@@ -43,12 +51,6 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 - Do not touch bodies, clothes or the people builders (another chat works on them).
 
 **Story-first pass for all ten games (21 November 2026):** the full to-do list is in `docs/plans/story_first_plan.md`. Work from it, one phase at a time.
-
-## Cast motion: gestures and actions that match the words (owner, 27 and 28 November 2026)
-
-The owner wants every person's talking gestures, idles, movements and actions to vary and to match the situation and what is said or written. Everything a session needs is in `docs/CAST_MOTION.md`: the goal, how things stand (talk gestures are picked by rotation, not by meaning), the plan (a shared gesture chooser and a mood on each line, in the engine), the audit to build, and every one of the 166 clips with what it shows and whether any game plays it. 26 clips were added on 28 November (`WalkCircle` and 25 from ActionForge); no game plays them yet.
-
-**A separate big project:** mouths that move with the voice, tied in with the gestures. Not started; plan, rules and audit in `docs/TALKING_FACES.md`. Decided (owner, 28 November 2026): every line will have a recording except the player's own replies, so mouths move only from real recordings, and the player's character never moves their mouth.
 
 ## Nanny Town (games/nanny)
 

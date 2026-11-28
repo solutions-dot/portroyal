@@ -1,6 +1,6 @@
 # Talking faces: mouths that move with the voice
 
-**A separate big project, with its own audit (owner, 28 November 2026).** Not started. It goes with the gesture work in `docs/CAST_MOTION.md` (the owner wants it tied in with the talking animation), but keep it as its own piece of work, in its own changes, checked on its own.
+**Part of one big task, next (owner, 28 November 2026): movements, faces and talking together.** Not started. Mouths are one half; gestures, listener reactions, idles and actions are the other half, in `docs/CAST_MOTION.md`. Build them as one project around one shared line timeline in the engine: the order of work is at the top of `docs/CAST_MOTION.md`. Its audit (section 5 below) joins the gesture audit as one check.
 
 ## 1. The goal
 

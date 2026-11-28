@@ -2,7 +2,15 @@
 
 Read this before changing how any person in any game talks, idles, gestures, moves or acts. It holds the goal, how things stand, the plan, the audit, and the full list of every animation clip the games can play.
 
-A separate project, mouths that move with the voice, has its own document: `docs/TALKING_FACES.md`. The two are meant to fit together (a line's gesture and its mouth movement start and stop together), but each is a big job with its own audit. Do not mix them into one change.
+**One big task, next (owner, 28 November 2026): movements, faces and talking together.** This document (gestures, idles, movement, actions) and `docs/TALKING_FACES.md` (mouths that move with the voice) are two halves of one project: when a person speaks, the line's words, its recording, its gesture, the listener's reaction and the mouth all match and start and stop together. Plan and build them as one, around one shared idea of "a line being spoken" in the engine. Suggested order inside the task:
+
+1. **One line timeline in the engine.** Extend `engine/filmvoice.js` (which already plays every voice, rule 17) so each spoken line tells the cast when it starts, how long it is, who speaks, who listens and its mood. Gestures (this document, section 3) and mouths (`docs/TALKING_FACES.md`, section 3) both follow it.
+2. **Gestures and listener reactions** from the line's mood (section 3 below), replacing each game's round-robin.
+3. **Mouths**: the body rebuild with a mouth shape, then driven by the voice through the same timeline.
+4. **Varied idles and actions the story names** (section 3, steps 4 and 5).
+5. **One combined audit** covering both lists (section 5 here and section 5 of `docs/TALKING_FACES.md`), wired into every game's dev build, then every game brought over one at a time, with every person fully checked (rule 15).
+
+Commit in small steps (one engine piece, one game at a time) so each change can be checked, but treat the whole as one task with one goal.
 
 ## 1. The goal (owner, 27 and 28 November 2026)
 
