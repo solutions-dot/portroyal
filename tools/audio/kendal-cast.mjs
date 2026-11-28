@@ -59,6 +59,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       out.push({ key, who, text, spoken: speakText(text), voice: V[base[0]], voiceName: base[0], emotion, speed, stem: "c-" + createHash("sha1").update(key).digest("hex").slice(0, 8) });
     }
   });
+  /* lines whose text is chosen by the story: { who: 'X', text: cond ? `a` : cond ? `b` : `c` } (a first pass missed these: Mass Dudley's chapter 2 reply has three variants) */
+  src.forEach((line, i) => {
+    for (const m of line.matchAll(/who:\s*'([^']+)',\s*text:\s*([^`'"\s][^}]*?)\s*\}/g)) {
+      const who = m[1]; if (!CAST[who] || !/\?/.test(m[2])) continue;
+      for (const q of m[2].matchAll(/`([^`]*)`|'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)"/g)) {
+        const text = (q[1] ?? q[2] ?? q[3]).replace(/\\(['"])/g, "$1").replace(/\s+/g, " ").trim();
+        if (!/\s/.test(text) || /^(help|worry)$/.test(text) || seen.has(who + "|" + text)) continue; seen.add(who + "|" + text);
+        const base = CAST[who], [emotion, speed] = mood(i + 1, who, text, base), key = who + "|" + text;
+        out.push({ key, who, text, spoken: speakText(text), voice: V[base[0]], voiceName: base[0], emotion, speed, stem: "c-" + createHash("sha1").update(key).digest("hex").slice(0, 8) });
+      }
+    }
+  });
   console.log(out.length, "lines;", out.filter((o) => o.voice).length, "with a voice");
   const by = {}; out.forEach((o) => (by[o.who] = (by[o.who] || 0) + 1)); console.log(JSON.stringify(by));
   if (process.argv.includes("--list")) out.forEach((o, n) => console.log(n + "|" + o.who + "|" + o.emotion + "|" + o.speed + "|" + o.spoken));

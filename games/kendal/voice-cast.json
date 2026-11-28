@@ -1725,5 +1725,38 @@
   "emotion": "curious",
   "speed": 1,
   "stem": "c-fbb4014f"
+ },
+ {
+  "key": "Mass Dudley|You said it would help people. We will see today.",
+  "who": "Mass Dudley",
+  "text": "You said it would help people. We will see today.",
+  "spoken": "You said it would help people. We will see today.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "voiceName": "dudley",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-f1102b11"
+ },
+ {
+  "key": "Mass Dudley|You said it might take my work. I still worry.",
+  "who": "Mass Dudley",
+  "text": "You said it might take my work. I still worry.",
+  "spoken": "You said it might take my work. I still worry.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "voiceName": "dudley",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-2c6dc412"
+ },
+ {
+  "key": "Mass Dudley|You were not sure. Neither am I!",
+  "who": "Mass Dudley",
+  "text": "You were not sure. Neither am I!",
+  "spoken": "You were not sure. Neither am I!",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "voiceName": "dudley",
+  "emotion": "excited",
+  "speed": 1.05,
+  "stem": "c-a36417ce"
  }
 ]
