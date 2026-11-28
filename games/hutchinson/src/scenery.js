@@ -2,6 +2,7 @@
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
+import { firePool } from "../../../engine/flame.js";
 import { daubTex } from "../../../engine/house-detail.js";
 import { woodedHill } from "../../../engine/hills.js";
 import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
@@ -336,6 +337,7 @@ export function cookFire(lit = false) {
     e.userData.noAudit = true;   /* the glow of embers */
     const f = hearthFire({ s: 0.55, bed: false }); f.position.y = 0.05; g.add(f);   /* flames under the pot (engine/flame.js) */
   }
+  if (lit) firePool(g, { intensity: 2.4, distance: 8 });   /* the fire lights the ground and the walls round it, and flickers (engine/flame.js) */
   return g;
 }
 /* a stack of cut Guinea grass on a low frame of poles: fodder for a dry month */

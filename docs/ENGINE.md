@@ -877,3 +877,22 @@ spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
 ## One sky (`engine/sky.js`)
 
 `makeSky()` returns `{ dome, stars, moon, clouds, setSky, objects }`, as each game's own copy did, so a game adds `...sky.objects` to its scene and calls `sky.setSky(top, horizon, stars, moon, light)` when the hour changes. The dome has three bands (a deeper top, the game's top colour, a pale glow by the horizon). The clouds are in two layers, small flat ones low and a few big soft ones higher, tinted by the hour, and they drift a full turn in half an hour. They hold still in `?shot=` and `?test=` views and for people who ask for less motion. Do not write a sky in a game: every `gfx.js` passes this one on (rule 10). Tivoli's `sky.js` is still its own and is to move here.
+
+## Light that serves the story (`engine/look.js`, "drama"; `engine/flame.js` `firePool`)
+
+Owner, 28 November 2026: "Are we looking at appropriate lighting for scenes etc? ... is there room for improvements? or for dramatic effect": "do all of them". All of it rides on the colour grade every game already has, so every game gets it and it costs almost nothing.
+
+| What | How a game gets it |
+|---|---|
+| Dawn and dusk hold deeper shade and warmer light; night keeps its darks so lamp and fire light read against them | automatic, from the place's own sun and sky |
+| Shafts of light from a low sun, where leaves, a roof edge or a doorway cut it | automatic on computers and tablets when the sun is in view; off on phones (`?noshafts` to compare) |
+| Dust drifting in the light when the sun is low | automatic on computers and tablets (`?nodust`) |
+| A pool of warm, flickering light round a fire | `firePool(fire, { intensity, distance })`; the cooking fires of the Mad Master game and Morant Bay use it |
+| Storm light: green-grey and dim | `stormLight(k)`, 0 to 1; Hurricane Melissa sets it from its wind |
+| Lightning: one soft double flash | `lightning()`; gentle on purpose (children, flashing lights): about a third brighter for a tenth of a second, at most once in three seconds, never for people who ask for less motion. Melissa calls it in the worst of the wind, with its thunder a moment after |
+| A darker look for a scene of dread | `matureLook(true)` when the scene begins, `matureLook(false)` when it ends. **For particular scenes only, never a whole game** (owner, 28 November 2026). No game calls it yet: the scenes are to be chosen with the owner |
+| A change of light inside a film or a look | `lightBeat('sunbreak' | 'dim' | 'cold', seconds)`, then `lightBeat(null)`. No film calls it yet |
+
+Faces must still read (rule 9): none of these lowers the middle tones by more than a fifth.
+
+**The corner shading leaves cut-outs alone.** The ambient occlusion pass draws every mesh as its whole shape, so a card of leaves counted as a solid square and whole cards in a crown were shaded dark. Anything with `alphaTest` and a picture is now left out of that pass.

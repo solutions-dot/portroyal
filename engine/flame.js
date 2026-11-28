@@ -111,3 +111,15 @@ export function candleSet(pos, { s = 1, glowSize = 0.16 } = {}) {
 }
 /* tick every candle flame in a list */
 export function flickerAll(list, t) { for (const f of list) if (f && f.userData && f.userData.tick) f.userData.tick(t); }
+
+/* firePool(fire, { intensity, distance, colour, y }): a pool of warm, flickering light round any fire or lamp (owner, 28 November 2026: firelight "that
+   pools"). One point light with a short reach and a quick fall-off, so the ground and the walls beside the fire glow and it is dark beyond. It flickers
+   with the fire (the flicker a hearthFire's tick returns, or its own), holds still for people who ask for less motion, and goes out with fire.visible.
+   Use it where a fire is the light of the scene (a cooking fire at dusk, a hearth at night): each one is a light every surface near it has to work out. */
+export function firePool(fire, { intensity = 2.6, distance = 9, colour = 0xff9a4e, y = 0.55, decay = 1.5 } = {}) {
+  const l = new THREE.PointLight(colour, intensity, distance, decay); l.position.set(0, y, 0); l.name = 'fire pool'; l.userData.base = intensity; l.userData.noBatch = true; fire.add(l);
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const probe = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ visible: true, colorWrite: false, depthWrite: false })); probe.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); probe.frustumCulled = false; probe.userData.noBatch = probe.userData.noAudit = probe.userData.noAO = true; probe.raycast = () => {}; fire.add(probe);
+  probe.onBeforeRender = () => { const t = performance.now() / 1000; l.intensity = l.userData.base * (still ? 0.92 : 0.84 + Math.sin(t * 11.1) * 0.08 + Math.sin(t * 27) * 0.06 + Math.sin(t * 3.3) * 0.05); };
+  fire.userData.pool = l; return l;
+}

@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
 import { makeHelicopter } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -781,6 +782,7 @@ function update(dt, now) {
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
+  stormLight((WIND.k - 0.15) / 0.7); if (WIND.k > 0.7 && Math.random() < dt * 0.09 && lightning() && AU.on) setTimeout(() => { try { SFX.thunderRoll(); } catch (e) {} }, 900);   /* the harder it blows, the dimmer and greener the light; in the worst of it, lightning now and then, the thunder a moment after */
   if (P.tick) P.tick(dt, (now || 0) / 1000); lightTick(P, dt, (now || 0) / 1000); STORM.tick(dt, (now || 0) / 1000); if (P.sway) swayTick(P.sway, (now || 0) / 1000, WIND.k, WIND.dir);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
   if (cur === 'after' && stage === 51 && Math.hypot(state.x - P.spots.home[0], state.z - P.spots.home[1]) < 6.5) setStage(52);

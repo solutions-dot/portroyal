@@ -224,10 +224,17 @@ THREE.Material.prototype.customProgramCacheKey = function () { const k = clothKi
    (a little contrast, slightly warm); anything else a soft filmic look. A game can set LOOK.grade = { tint: [r,g,b], sat, contrast, lift: [r,g,b] } for a chapter
    (null goes back to automatic). And a soft vignette, as a camera lens gives. */
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, gain: { value: new THREE.Vector3(1, 1, 1) }, lift: { value: new THREE.Vector3(0, 0, 0) }, sat: { value: 1 }, contrast: { value: 1 }, vig: { value: 0.18 } },
+  uniforms: { tDiffuse: { value: null }, gain: { value: new THREE.Vector3(1, 1, 1) }, lift: { value: new THREE.Vector3(0, 0, 0) }, sat: { value: 1 }, contrast: { value: 1 }, vig: { value: 0.18 }, sunUv: { value: new THREE.Vector2(0.5, 0.5) }, shaft: { value: 0 }, shaftCol: { value: new THREE.Vector3(1, 0.9, 0.7) }, aspect: { value: 1.6 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 gain, lift; uniform float sat, contrast, vig; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 gain, lift, shaftCol; uniform float sat, contrast, vig, shaft, aspect; uniform vec2 sunUv; varying vec2 vUv;
     void main() { vec4 t = texture2D(tDiffuse, vUv); vec3 c = t.rgb;
+      /* shafts of light from a low sun (9. drama): the brightness of the sky close round the sun is drawn out along the line from the sun to each point of
+         the picture, so where leaves, a roof edge or a doorway cut the sun, streaks of light and shade fan out from it. Only the sky near the sun feeds it
+         (a white wall elsewhere does not), and it is off (shaft = 0, no samples taken) at night, on phones and when the sun is out of view. */
+      if (shaft > 0.004) { vec2 stp = (sunUv - vUv) / 18.0; vec2 uv = vUv; float w = 1.0, acc = 0.0;
+        for (int i = 0; i < 18; i++) { uv += stp; vec3 q = texture2D(tDiffuse, uv).rgb; float ql = dot(q, vec3(0.299, 0.587, 0.114)); vec2 dd = (uv - sunUv) * vec2(aspect, 1.0);
+          acc += smoothstep(0.62, 0.98, ql) * smoothstep(0.34, 0.02, length(dd)) * w; w *= 0.95; }
+        vec2 d0 = (vUv - sunUv) * vec2(aspect, 1.0); c += shaftCol * (acc / 18.0) * shaft * smoothstep(1.1, 0.1, length(d0)) * (1.0 - 0.6 * dot(c, vec3(0.299, 0.587, 0.114))); }
       c = (c - 0.5) * contrast + 0.5;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, sat);
       vec3 sh = 1.0 - c; c = c * gain + lift * sh * sh * sh * sh;   /* the tint in the deepest shadows only: across all the darks it greyed warm lamplight */
@@ -250,13 +257,37 @@ function moodFor(st) {
   const day = (1 - night) * (1 - golden);
   const m = (a, b, c) => a * day + b * golden + c * night;
   return {
-    gain: new THREE.Vector3(m(1.01, 1.05, 1.0), m(1.0, 1.0, 1.0), m(0.98, 0.9, 1.02)),
+    gain: new THREE.Vector3(m(1.01, 1.07, 1.0), m(1.0, 1.0, 1.0), m(0.98, 0.87, 1.02)),   /* golden hour pushed a little further (28 November 2026: warmer lights, deeper shade) */
     lift: new THREE.Vector3(m(0.0, 0.01, 0.0), m(0.0, 0.0, 0.004), m(0.01, 0.0, 0.022)),   /* night cools only the shadows: cooling the whole picture lost the warm pools of lamplight and greyed faces (rule 9) */
-    sat: m(1.07, 1.1, 0.97), contrast: m(1.05, 1.04, 0.97), vig: m(0.16, 0.2, 0.2),
+    sat: m(1.07, 1.12, 0.97), contrast: m(1.05, 1.09, 1.0), vig: m(0.16, 0.24, 0.27),   /* dusk and night hold their darks: the pools of lamp and fire light read against them */
   };
 }
+/* ---------- 9. drama: light that serves the story (owner, 28 November 2026: "is there room for improvements? or for dramatic effect": "do all of them") ----------
+   All of it rides on the grade above, so it costs nothing extra and every game has it.
+     matureLook()            the Mature 13+ games: a little less colour, deeper shade, a closer vignette. Dread without showing anything (rule 4).
+     stormLight(k)           0 to 1: the green-grey dimness before and in a storm.
+     lightning()             one soft double flash. Gentle on purpose (children; flashing lights): about a third brighter for a tenth of a second, never
+                             more often than once in three seconds, and never at all for people who ask for less motion.
+     lightBeat(kind, secs)   a change of light inside a film or a look: 'sunbreak' (the sun comes through: warmer, brighter, richer), 'dim' (a lamp goes
+                             down: darker, closer), 'cold' (colour drains). It eases in over `secs` and stays until lightBeat(null).
+   Faces still read (rule 9): none of these lowers the middle tones by more than a fifth, and the skin lightening each game does is untouched. */
+export const DRAMA = { mature: false, storm: 0, beat: null, beatK: 0, flashAt: -1e9 };
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function matureLook(on = true) { DRAMA.mature = !!on; }
+export function stormLight(k = 0) { DRAMA.storm = Math.min(1, Math.max(0, k)); }
+export function lightning() { const n = performance.now(); if (STILL || n - DRAMA.flashAt < 3000) return false; DRAMA.flashAt = n; return true; }
+export function lightBeat(kind = null, secs = 4) { if (!kind) { DRAMA.beat = DRAMA.beat && { ...DRAMA.beat, out: true }; return; } DRAMA.beat = { kind, secs: Math.max(0.2, secs), out: false }; }
+const BEATS = { sunbreak: { gain: [0.09, 0.05, -0.02], sat: 0.1, contrast: 0.03, vig: -0.06 }, dim: { gain: [-0.2, -0.21, -0.2], sat: -0.06, contrast: 0.04, vig: 0.16 }, cold: { gain: [-0.05, -0.01, 0.04], sat: -0.22, contrast: 0.02, vig: 0.08 } };
+function dramaOn(t, dt) {
+  if (DRAMA.mature) { t.sat *= 0.9; t.contrast *= 1.04; t.vig += 0.1; t.gain.x *= 0.985; t.gain.z *= 1.015; }
+  const s = DRAMA.storm; if (s > 0) { t.gain.x *= 1 - 0.1 * s; t.gain.y *= 1 - 0.03 * s; t.gain.z *= 1 - 0.1 * s; t.sat *= 1 - 0.25 * s; t.contrast *= 1 + 0.05 * s; t.vig += 0.12 * s; }
+  const b = DRAMA.beat; if (b) { DRAMA.beatK = Math.min(1, Math.max(0, DRAMA.beatK + (b.out ? -1 : 1) * dt / b.secs)); if (b.out && DRAMA.beatK <= 0) DRAMA.beat = null; else { const B = BEATS[b.kind] || BEATS.sunbreak, k = DRAMA.beatK * DRAMA.beatK * (3 - 2 * DRAMA.beatK); t.gain.x += B.gain[0] * k; t.gain.y += B.gain[1] * k; t.gain.z += B.gain[2] * k; t.sat += B.sat * k; t.contrast += B.contrast * k; t.vig += B.vig * k; } } else DRAMA.beatK = 0;
+  return t;
+}
+const flashNow = () => { const x = (performance.now() - DRAMA.flashAt) / 1000; return x < 0 || x > 0.6 ? 0 : x < 0.07 ? 1 : x < 0.15 ? 0.25 : x < 0.22 ? 0.8 : 0.8 * (1 - (x - 0.22) / 0.38); };
 function easeMood(st, dt) {
-  const t = moodFor(st), k = st.moodSet ? 1 - Math.exp(-dt * 1.5) : 1; st.moodSet = true;
+  const t = dramaOn(moodFor(st), dt); let k = st.moodSet ? 1 - Math.exp(-dt * 1.5) : 1; st.moodSet = true;
+  if (DRAMA.beat) k = 1;   /* a beat has its own easing */
   MOOD.gain.lerp(t.gain, k); MOOD.lift.lerp(t.lift, k); MOOD.sat += (t.sat - MOOD.sat) * k; MOOD.contrast += (t.contrast - MOOD.contrast) * k; MOOD.vig += (t.vig - MOOD.vig) * k;
 }
 
@@ -352,6 +383,8 @@ function composerFor(renderer, scene, camera, st) {
     st.glowMix.enabled = on; if (on) { st.glowMix.uniforms.tGlow.value = st.gcomp.readBuffer.texture; st.glowMix.uniforms.strength.value = 1; }
   }
   const u = st.grade.uniforms; u.gain.value.copy(MOOD.gain); u.lift.value.copy(MOOD.lift); u.sat.value = MOOD.sat; u.contrast.value = MOOD.contrast; u.vig.value = MOOD.vig;
+  { const f = flashNow(); if (f > 0) { u.gain.value.x += 0.3 * f; u.gain.value.y += 0.32 * f; u.gain.value.z += 0.38 * f; u.lift.value.addScalar(0.06 * f); } }   /* lightning: a soft blue-white lift */
+  u.shaft.value = PHONE || Q.has('noshafts') ? 0 : (st.shaft || 0); if (st.shaftUv) u.sunUv.value.copy(st.shaftUv); u.aspect.value = size.x / Math.max(1, size.y); if (st.sun) u.shaftCol.value.set(st.sun.color.r, st.sun.color.g * 0.92, st.sun.color.b * 0.75);
   if (!LOOK.grading) { u.gain.value.set(1, 1, 1); u.lift.value.set(0, 0, 0); u.sat.value = 1; u.contrast.value = 1; u.vig.value = 0; }   /* the last pass always runs: it hands the picture to the screen */
   return st.comp;
 }
@@ -390,7 +423,28 @@ function skyGlow(scene, camera, st) {
   u.disc.value = (1 - night) * (d.y > -0.02 ? 1 : 0);
   u.halo.value = moon ? 0 : 1 - 0.6 * night;
   u.low.value = (1 - night) * Math.min(1, Math.max(0, (0.45 - d.y) / 0.35)) * Math.min(1, warm / 0.3 + 0.2);
+  /* where the sun stands in the picture, for its shafts: strongest when it is low, a little by day, none at night or when it is out of view */
+  _sp.copy(camera.position).addScaledVector(d, 1000).project(camera); st.shaftUv = (st.shaftUv || new THREE.Vector2()).set(_sp.x * 0.5 + 0.5, _sp.y * 0.5 + 0.5);
+  const inView = _sp.z < 1 && u.disc.value > 0 ? Math.max(0, 1 - Math.max(0, Math.max(Math.abs(_sp.x), Math.abs(_sp.y)) - 0.9) / 0.5) : 0;
+  st.shaft = (1 - night) * inView * (0.3 + 0.7 * u.low.value) * 0.85; st.dust = (1 - night) * (0.25 + 0.75 * u.low.value) * (d.y > 0.02 ? 1 : 0);
 }
+const _sp = new THREE.Vector3();
+/* dust in the light: a few dozen motes drifting round the camera, lit warm when the sun is low and all but gone at noon and at night. One draw of points. */
+function dust(scene, camera, st, dt) {
+  if (Q.has('nodust') || PHONE) return;
+  if (!st.motes) { const N = 80, p = new Float32Array(N * 3), r = (i) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
+    for (let i = 0; i < N; i++) { p[i * 3] = (r(i) - 0.5) * 12; p[i * 3 + 1] = r(i + 0.3) * 3.4 - 0.4; p[i * 3 + 2] = (r(i + 0.7) - 0.5) * 12; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    const mw = 16, mp = new Uint8Array(mw * mw * 4); for (let y = 0; y < mw; y++) for (let x = 0; x < mw; x++) { const dd = Math.hypot(x - 7.5, y - 7.5) / 7.5, al = Math.max(0, 1 - dd); mp.set([255, 255, 255, Math.round(al * al * 255)], (y * mw + x) * 4); }   /* a soft round speck (a plain point is a hard square) */
+    const mt = new THREE.DataTexture(mp, mw, mw, THREE.RGBAFormat); mt.magFilter = mt.minFilter = THREE.LinearFilter; mt.needsUpdate = true;
+    st.motes = new THREE.Points(g, new THREE.PointsMaterial({ map: mt, color: 0xffe2a8, size: 0.03, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    Object.assign(st.motes, { frustumCulled: false, name: 'dust motes' }); st.motes.raycast = () => {}; st.motes.userData.noAudit = st.motes.userData.noAO = st.motes.userData.noGlow = st.motes.userData.noShadow = true; st.moteT = 0; }
+  const m = st.motes; if (m.parent !== scene) scene.add(m);
+  const want = (st.dust || 0) * 0.4; m.material.opacity += (want - m.material.opacity) * Math.min(1, dt * 1.2); m.visible = m.material.opacity > 0.01 && camera.isPerspectiveCamera; if (!m.visible) return;
+  if (!STILL) st.moteT += dt; const t = st.moteT; m.position.set(Math.round(camera.position.x / 12) * 12 + Math.sin(t * 0.11) * 0.6, camera.position.y - 1.2 + Math.sin(t * 0.07) * 0.25, Math.round(camera.position.z / 12) * 12 + Math.cos(t * 0.09) * 0.6); m.rotation.y = t * 0.012;
+  if (st.sun) m.material.color.copy(st.sun.color).lerp(_white, 0.35);
+}
+const _white = new THREE.Color(1, 1, 1);
 
 /* ---------- the frame ---------- */
 export function draw(renderer, scene, camera) {
@@ -404,6 +458,7 @@ export function draw(renderer, scene, camera) {
   } else HAZE.fogSunColor.value.setRGB(0, 0, 0);
   easeMood(st, dt);
   skyGlow(scene, camera, st);
+  dust(scene, camera, st, dt);
   if (!Q.has('nocontact')) contactShadows(scene, !renderer.shadowMap.enabled || !st.sun || !st.sun.castShadow);   /* 5. a soft shadow under people where no sun shadow is drawn */
   let e0, i0, hi0;
   if (h) {
