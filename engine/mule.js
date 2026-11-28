@@ -4,11 +4,13 @@
      await loadMule();                       // once, before the places are built (the model is shared/models/mule.js)
      const m = mule(0x6a5644);               // a bay mule with a pack saddle, panniers and a halter, facing +x, hooves on y = 0
      const j = mule(0x8f8a80, { coat: 'grey', pack: false, halter: false });   // a grey jackass with nothing on
-     mule(c, { pack: 'pad' })                // a blanket, pad and girth only, for a load of the game's own (in userData.back; the pad's top is 1.48 m up)
-   The body is the Quaternius donkey ("Ultimate Animated Animal Pack", quaternius.com, CC0), smoothed and coloured here, scaled to a mule:
-   about 2.0 m to the ear tips and 1.35 m at the withers, 2.3 m nose to rump (tools/animals/pack_animals.mjs packs it).
+     mule(c, { pack: 'pad' })                // a blanket, pad and girth only, for a load of the game's own (in userData.back)
+   The body is the Quaternius donkey ("Ultimate Animated Animal Pack", quaternius.com, CC0), smoothed and coloured in engine/beasts.js,
+   at a mule's real size: about 1.37 m at the withers, 1.87 m to the ear tips, 2.2 m nose to rump (tools/animals/pack_animals.mjs packs it).
+   The tack below is made at the build size (2.01 m to the ear tips; the back 1.45 m up, the pad's top 1.48 m up) and engine/beasts.js SIZE
+   scales the mule and all it wears together, so loads and harness in userData.back use these build-size numbers.
    It moves by itself. Each frame it is drawn, it measures how far it has gone (and turned) since the last frame: when it moves it plays its
-   walk, one cycle per 1.5 m of ground (its stride, so the hooves do not slide), and when it stands it plays its idles. A film or a reveal
+   walk, one cycle per stride of ground (about 1.4 m at its real size, so the hooves do not slide), and when it stands it plays its idles. A film or a reveal
    only has to set its position and rotation, as before; a pause or a skip stops the legs with the body. A jump of more than 3 m in one frame
    (a film putting it back) does not count as walking.
    userData:

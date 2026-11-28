@@ -16,6 +16,8 @@ engine/                   shared runtime code, imported by every game
   input.js                E / Enter / Space to act, and releasing keys when the page loses focus
   locomotion.js           the player's visible walk (Port Royal)
   loft.js                 smooth animal bodies (Kendal, Melissa)
+  beasts.js               rigged farm animals that walk by themselves: cow, bull, horse (and the mule's body); one draw call each
+  mule.js                 the shared mule with its pack saddle, panniers and halter (Hutchinson, Bog Walk, Kendal, Morant Bay)
   ui-audit.js             painted-text overlap test (Bog Walk, tests/ui-audit.html)
   perf.js                 pixel cap and slow-frame drop (tunePixels), the ?perf readout
   joinbody.js             each person drawn as a few joined meshes, through animate() (same look, far fewer draw calls)
