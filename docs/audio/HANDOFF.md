@@ -65,7 +65,8 @@ Five games have no character voices yet: Xaymaca, Windrush, Kendal, Tivoli, Meli
 | Spragga (young man) | 824d2503-1dd4-4661-b657-8bc73d2fb274 | Rudy, Friend |
 | young man (expressive) | 9e0fa051-eaef-4108-b0fb-aa134d35044e | Ben, Customer |
 | Young jamaican boy | bfbef678-1120-4061-84bc-46ed6033bec0 | Sammy, Kemar, Messenger |
-| Kofee (girl younger) | dac044c3-0e78-4d47-913b-6e47e80e8e3e | Kayla, Tia, Student |
+| Kofee (girl younger) | dac044c3-0e78-4d47-913b-6e47e80e8e3e | currently unused (Kayla, Tia and the Garvey Student moved to Amira on 28 November 2026) |
+| Amira (young teenage girl) | dad7a35f-9f07-4f22-9834-5be3db014d36 | Kayla (Eventide), Tia (Rose Hall), Student (Garvey). Use for any teenage girl; small children keep "young child" and "Small girl child" |
 | young child / Small girl child | b883942d-facf-4719-917d-b164d2f3d93b, 7ea04cdd-1d37-49f1-b724-e07f36db60de | Beneba, Phibba |
 
 Light-skinned characters use Cartesia library voices (for example Roy, Gary, Harrison, Martin, Hutton Benedict: ids in `tools/audio/hutchinson-cast.mjs` and `shark-papers-cast.mjs`); Black characters use the owner's saved voices. No two characters in one game share a voice.
