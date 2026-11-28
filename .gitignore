@@ -95,3 +95,7 @@ games/*/site/models/mule.js
 games/*/site/models/cow.js
 games/*/site/models/bull.js
 games/*/site/models/horse.js
+
+# Trees and ground (engine/flora.js, engine/ground.js): tools/build.mjs copies shared/textures/tex_flora.js and tex_ground.js into every game, so the copies are not tracked
+games/*/site/models/tex_flora.js
+games/*/site/models/tex_ground.js

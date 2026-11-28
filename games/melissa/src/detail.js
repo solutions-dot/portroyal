@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
 import { dugOut as dugOutCanoe } from '../../../engine/boats.js';
+/* trees, palms and bushes are the engine's (engine/flora.js, 28 November 2026): real leaves and bark, one builder for every game */
+import { poinciana as flameTree, mangoTree } from '../../../engine/flora.js';
+export { flameTree, mangoTree };
 
 const inClear = (x, z, clear) => clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3]);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
@@ -44,17 +47,6 @@ export function fence(parent, x0, z0, x1, z1, { h = 1.1, post = 0x6a5238, gap = 
   return g;
 }
 /* trees of the island */
-export function flameTree(h = 7, seed = 1) {   /* poinciana: a wide umbrella of red-orange flowers on a short grey trunk */
-  const r = rng(seed), g = grp(); cyl(0.25, 0.42, h * 0.5, solid(0x6a5a48, 1), 0, h * 0.25, 0, g, 8); for (let i = 0; i < 3; i++) { const b = cyl(0.1, 0.16, h * 0.4, solid(0x6a5a48, 1), (i - 1) * 0.8, h * 0.62, (r() - 0.5) * 0.8, g, 6); b.rotation.z = (i - 1) * -0.7; }
-  const cols = [0xd9442a, 0xe8602a, 0xc83a2a, 0xe87a30, 0x4a8a38]; for (let i = 0; i < 7; i++) { const s = h * (0.2 + r() * 0.14), b = mesh(new THREE.IcosahedronGeometry(s, 1), flat(cols[i < 5 ? (r() * 4 | 0) : 4]), (r() - 0.5) * h * 0.9, h * 0.72 + r() * h * 0.12, (r() - 0.5) * h * 0.9, g); b.scale.y = 0.55; }
-  return g;
-}
-export function mangoTree(h = 6.5, seed = 1) {   /* a dark, dense tree with a few orange mangoes */
-  const r = rng(seed), g = grp(); cyl(0.3, 0.45, h * 0.5, solid(0x5a4630, 1), 0, h * 0.25, 0, g, 8); const cols = [0x1f5a2c, 0x2a6a32, 0x1a4e28, 0x316e36];
-  for (let i = 0; i < 7; i++) { const s = h * (0.2 + r() * 0.15); const b = mesh(new THREE.IcosahedronGeometry(s, 1), flat(cols[(r() * cols.length) | 0]), (r() - 0.5) * h * 0.6, h * 0.58 + r() * h * 0.3, (r() - 0.5) * h * 0.6, g); b.scale.y = 0.85; }
-  for (let i = 0; i < 9; i++) mesh(new THREE.SphereGeometry(0.1, 6, 5), flat(0xe8962a), (r() - 0.5) * h * 0.7, h * 0.5 + r() * h * 0.2, (r() - 0.5) * h * 0.7, g);
-  return g;
-}
 export function bamboo(seed = 1) { const r = rng(seed), g = grp(), m = solid(0x8aa84a, 0.8), nm = solid(0x5a7a30, 0.9); for (let i = 0; i < 12; i++) { const hh = 6 + r() * 5, a = r() * 6.28, d = r() * 0.7, c = cyl(0.045, 0.06, hh, m, Math.cos(a) * d, hh / 2, Math.sin(a) * d, g, 5); c.rotation.set((r() - 0.5) * 0.28, 0, (r() - 0.5) * 0.28); for (let k = 1; k < 6; k++) { const n = cyl(0.065, 0.065, 0.05, nm, 0, -hh / 2 + k * hh / 6, 0, c, 5); } const lf = mesh(new THREE.SphereGeometry(0.5, 6, 4), flat(0x5a9a34), 0, hh / 2, 0, c); lf.scale.set(1, 1.6, 1); } return g; }
 export function hibiscus(seed = 1) { const r = rng(seed), g = grp(); for (let i = 0; i < 3; i++) mesh(new THREE.IcosahedronGeometry(0.55, 1), flat(0x2f6f36), (r() - 0.5) * 0.7, 0.55, (r() - 0.5) * 0.7, g); for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.1, 6, 5), flat(i % 2 ? 0xe2232a : 0xf2a0b0), (r() - 0.5) * 1.0, 0.5 + r() * 0.5, (r() - 0.5) * 1.0, g); return g; }
 export function croton(seed = 1) { const r = rng(seed), g = grp(), cs = [0xd8a020, 0xc8402a, 0x5a8a30, 0xe8c040]; for (let i = 0; i < 4; i++) mesh(new THREE.IcosahedronGeometry(0.35, 0), flat(cs[(r() * 4) | 0]), (r() - 0.5) * 0.5, 0.35 + r() * 0.2, (r() - 0.5) * 0.5, g); return g; }

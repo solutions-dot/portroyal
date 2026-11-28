@@ -120,7 +120,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [3, 2.2, -8], look: [-60, -30, -250] }, { t: 10, p: [1, 1.8, -9.3], look: [-50, -36, -232] }, { t: 20, p: [0.5, 1.7, -9.6], look: [-14, -37, -198] }, { t: 28, p: [0.3, 1.6, -9.6], look: [-6, -36, -192] }, { t: 35, p: [-1.5, 2.2, -6], look: [-6, -34, -192] }],
     fov: [[0, 40], [10, 22], [20, 12], [28, 9], [33, 30]],
     acts: [],
-    sounds: [[0.3, "begin"], [8, "gull"], [24, "creak"]],
+    sounds: [[0.3, "begin"], [8, "gull"], [28, "creak"]],
     duration: 35,
   },
   /* Ferdinand: the Taino "came in their canoes to sell provisions"; two men appointed to buy; prices in tin, beads and hawk's bells. */

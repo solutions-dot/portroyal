@@ -9,6 +9,8 @@
    batchStatic(root, { bake: false }) or ?nobake (dev). */
 import { settleFights } from './depthfight.js';
 import { dressSurfaces } from './surfaces.js';
+import { leafify } from './flora.js';
+import { smoothRocks } from './rocks.js';
 import { givesLight } from './lightkind.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -34,6 +36,8 @@ function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b 
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
 export function batchStatic(root, { bake = BAKE } = {}) {
+  smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
+  leafify(root);   /* every faceted green ball of leaves becomes a clump of real leaves (engine/flora.js) */
   dressSurfaces(root);   /* big plain walls, floors and houses get real surface pictures first (engine/surfaces.js) */
   settleFights(root);   /* surfaces in one plane are settled first, so nothing flickers (engine/depthfight.js) */
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), dead = [], keep = ['position', 'normal', 'uv', 'color'];

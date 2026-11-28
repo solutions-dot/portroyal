@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, cv } from './wgfx.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dugOut as dugOutCanoe } from '../../../engine/boats.js';
+/* trees, palms and bushes are the engine's (engine/flora.js, 28 November 2026): real leaves and bark, one builder for every game */
+import { poinciana as flameTree, mangoTree } from '../../../engine/flora.js';
+export { flameTree, mangoTree };
 
 const inClear = (x, z, clear) => clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3]);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
@@ -67,19 +70,6 @@ function trunkWithBranches(g, h, r, bark, n = 4, spread = 0.9) {   /* a tapering
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + r() * 0.8, L = h * (0.32 + r() * 0.12), tilt = 0.45 + r() * 0.35, b = grp(g, 0, h * 0.46, 0); b.rotation.set(0, a, tilt); cyl(0.05, 0.13 * spread + 0.03, L, bark, 0, L / 2, 0, b, 6);
     tips.push([-Math.sin(tilt) * L * Math.cos(a), h * 0.46 + Math.cos(tilt) * L, Math.sin(tilt) * L * Math.sin(a)]); }
   return tips;
-}
-export function flameTree(h = 7, seed = 1) {   /* poinciana: a wide flat umbrella of red-orange flowers on a short grey trunk */
-  const r = rng(seed), g = grp(), tips = trunkWithBranches(g, h * 0.95, r, solid(0x6e6252, 1), 5, 1.0);
-  for (const [x, y, z] of tips) blob(g, x * 1.25, y + 0.2, z * 1.25, h * (0.2 + r() * 0.06), seed * 13 + x * 5 | 0, 0x2e5a26, 0x6a9a3a, { squash: 0.5, speck: 0.55, specks: [0xd9442a, 0xe8602a, 0xc8382a][(r() * 3) | 0] });
-  blob(g, 0, h * 0.86, 0, h * 0.24, seed * 17, 0x2e5a26, 0x5a8a34, { squash: 0.45, speck: 0.6 });
-  return g;
-}
-export function mangoTree(h = 6.5, seed = 1) {   /* a dark, dense, rounded tree with a few orange mangoes */
-  const r = rng(seed), g = grp(), tips = trunkWithBranches(g, h * 0.9, r, solid(0x5a4630, 1), 4, 1.05);
-  blob(g, 0, h * 0.72, 0, h * 0.34, seed * 3 + 1, 0x163f20, 0x3d7a38, { squash: 0.85 });
-  for (const [x, y, z] of tips) { const rad = h * (0.2 + r() * 0.06), bx = x * 1.1, by = y + h * 0.05, bz = z * 1.1; blob(g, bx, by, bz, rad, (seed * 31 + x * 7) | 0, 0x163f20, 0x467f3a, { squash: 0.85 });
-    for (let i = 0; i < 2; i++) { const a = r() * 6.28; mesh(new THREE.SphereGeometry(0.08, 6, 5), flat(0xe8962a), bx + Math.cos(a) * rad * 0.4, by - rad * 0.85 * 0.5, bz + Math.sin(a) * rad * 0.4, g).scale.y = 1.3; } }   /* mangoes hanging just under the leaves */
-  return g;
 }
 let _bl; const BAMBOO_LEAF = () => (_bl = _bl || new THREE.MeshLambertMaterial({ map: T.leaf(), alphaTest: 0.4, side: THREE.DoubleSide, color: 0xd8f0a0 }));
 export function bamboo(seed = 1) { const r = rng(seed), g = grp(), m = solid(0x8aa84a, 0.8), nm = solid(0x5a7a30, 0.9); for (let i = 0; i < 12; i++) { const hh = 6 + r() * 5, a = r() * 6.28, d = r() * 0.7, c = cyl(0.045, 0.06, hh, m, Math.cos(a) * d, hh / 2, Math.sin(a) * d, g, 5); c.rotation.set((r() - 0.5) * 0.28, 0, (r() - 0.5) * 0.28); for (let k = 1; k < 6; k++) { const n = cyl(0.065, 0.065, 0.05, nm, 0, -hh / 2 + k * hh / 6, 0, c, 5); } for (let k = 0; k < 4; k++) { const lf = mesh(new THREE.PlaneGeometry(0.7, 1.5), BAMBOO_LEAF(), 0, hh / 2 - 0.5 - k * 0.6, 0, c); lf.rotation.set(0.5 + r() * 0.4, k * 1.7 + r(), 0); lf.geometry.translate(0, 0.6, 0); } } return g; }   /* sprays of leaves near the top of each cane */

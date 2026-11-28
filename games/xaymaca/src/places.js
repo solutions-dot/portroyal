@@ -626,9 +626,11 @@ function maima({ night = false } = {}) {
     ships.forEach((s, i) => {
       s.visible = t >= 3.5;   /* they come round the point after "Something is coming around the point" begins, not before the scene's first words */
       /* they come in bow first along the course they end on, and run aground side by side (they slid in sideways before) */
-      const k = sm((t - 4) / 22), h = shipHome[i][0], ry = shipHome[i][1], fx = -Math.sin(ry), fz = -Math.cos(ry), far = 95 + i * 6;
+      /* they keep way on until the keels take the sand at 28.5 s, just before "Side by side": they had all but stopped by 23 s, while the words said
+         "steering them straight onto the sand" (owner, 28 November 2026: "the boats werent moving.. they were already on the sand") */
+      const u = Math.min(1, Math.max(0, (t - 4) / 24.5)), k = 1 - Math.pow(1 - u, 1.3), h = shipHome[i][0], ry = shipHome[i][1], fx = -Math.sin(ry), fz = -Math.cos(ry), far = 95 + i * 6;
       const from = [h.x - fx * far, h.z - fz * far];
-      s.position.set(from[0] + (h.x - from[0]) * k, h.y + 1.1 - 1.1 * sm((t - 22) / 6), from[1] + (h.z - from[1]) * k);
+      s.position.set(from[0] + (h.x - from[0]) * k, h.y + 1.1 - 1.1 * sm((t - 25) / 3.8), from[1] + (h.z - from[1]) * k);
       s.rotation.y = ry;
     });
   };

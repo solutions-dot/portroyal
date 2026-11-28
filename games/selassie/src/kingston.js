@@ -12,6 +12,7 @@
      Q.carryTo        tasks whose button reads "Place ..." while carrying
    api = { S, Q, hold(id), place([x, y, z]), give(personId), notice(text), sound(name) } from main.js. */
 import * as THREE from "three";
+import { hillRange } from "../../../engine/hills.js";
 import { createSea } from "../../../engine/sea.js";
 import { T, std, solid, flat, glow, box, cyl, plane, grp, mesh, rng } from "./gfx.js";
 import { tree, hillRing, crate, bench, marketBasket, yamBasket, hamper, suitcase, flowers, bush, sack, cart as countryCart } from "./period-props.js";
@@ -434,10 +435,7 @@ export function road(K) {
   // across the harbour: Kingston's low buildings and the mountains behind
   const r = rng(31);
   for (let i = 0; i < 28; i++) put(Q, K6.farBlock(10 + r() * 14, 4 + r() * 9, 7.5, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]), -170 - r() * 30, -120 + i * 9);
-  for (let i = 0; i < 7; i++) {
-    const h = mesh(new THREE.SphereGeometry(1, 14, 8), flat(0x5f7a66), -330 - (i % 2) * 60, -10, -180 + i * 60, Q.group);
-    h.scale.set(90, 60 + (i % 3) * 30, 70);
-  }
+  Q.group.add(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (x) => (-x - 0.55) * 5, y: -8 }));   /* one range across the water (engine/hills.js); it was seven green balls */
   // the ships at anchor in the harbour
   for (const [x, z] of [
     [-60, -40],
@@ -663,8 +661,7 @@ export function lane(K) {
     const house = K6.louvreHouse(6.8, 5, { ...houseColours[i % houseColours.length], veranda: 1.35, lit: i % 3 !== 0 });
     put(Q, house, x, z, yaw);
   });
-  const foothills = hillRing(190, 18, 32, { seed: 66, base: [0.20, 0.31, 0.25] });
-  for (const hill of [...foothills.children]) if (hill.position.z > -105) hill.removeFromParent();
+  const foothills = hillRing(190, 18, 32, { seed: 66, base: [0.20, 0.31, 0.25], shape: (x, z) => (-z - 0.5) * 5 });   /* only to the north (z under -105) */
   Q.group.add(foothills);
   for (const [x, z, height] of [
     [-20, -19, 8], [17, -16, 7], [-22, 8, 6], [19, 3, 8],

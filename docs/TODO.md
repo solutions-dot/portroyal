@@ -57,6 +57,17 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 **Story-first pass for all ten games (21 November 2026):** the full to-do list is in `docs/plans/story_first_plan.md`. Work from it, one phase at a time.
 
+## The environment (owner, 28 November 2026)
+
+First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared and made from photographs (`docs/ENGINE.md`, "Trees, hills, ground and rocks for every game"). The audit and what is open: `docs/reviews/environment-20261128.md`. Next, in the owner's order of mention:
+
+- [ ] **Cars and other road vehicles**: "the cars look like crap.. they could look better and more accurate". One pass into `engine/roadcars.js`, each a named model of its year from photographs (rule 3).
+- [ ] **A brown yard dog** (and where it roams, sparingly): needs the dog file from the animal pack in `shared/sources/animals/`.
+- [ ] **Building fronts and yards**: eaves, steps, shutters, weathering, yard details.
+- [ ] **Sky**: one shared module, layered clouds, a sun disc.
+- [ ] **Interiors**: list the rooms that are still bare, game by game.
+- [ ] **More plants on the engine's sheet**: breadfruit, ackee, bamboo, sugar cane, tree ferns, undergrowth. Melissa's storm-stripped trees (`bareTree`, `snappedPalm`, `fallenTree` in `games/melissa/src/houses.js`) still have their own trunks.
+
 ## Nanny Town (games/nanny)
 
 - [x] **Audit after the waterfall came out.** The waterfall on the western hill of New Nanny Town (`buildNewTown` in `src/places.js`) was removed, and the place's `tick` that moved its water went with it. Run `?test=audit&p=newtown` and `?test=layout`. Expect 0 issues.

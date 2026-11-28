@@ -6,9 +6,10 @@ import { settleFights } from '../../../engine/depthfight.js';
 
 export function bake(g, noShadow = []) {
   settleFights(g);   /* surfaces in one plane settled first, so nothing flickers (engine/depthfight.js, as engine/batch.js does for the other games) */
-  const buckets = new Map(); g.updateMatrixWorld(true);
+  const buckets = new Map(), keep = []; g.updateMatrixWorld(true);
   g.traverse((o) => {
-    if (!o.isMesh) return; let ge = o.geometry.clone(); ge.applyMatrix4(o.matrixWorld);
+    if (!o.isMesh) return; if (o.userData.floraPart || o.userData.hills) { keep.push(o); return; }   /* trees and hills (engine/flora.js, engine/hills.js) keep their own shapes, colours and pictures */
+    let ge = o.geometry.clone(); ge.applyMatrix4(o.matrixWorld);
     for (const k of Object.keys(ge.attributes)) if (!['position', 'normal', 'uv'].includes(k)) ge.deleteAttribute(k);
     if (ge.index) ge = ge.toNonIndexed(); const m = o.material;
     if (m.userData.tile) { const p = ge.attributes.position, n = ge.attributes.normal, uv = new Float32Array(p.count * 2), t = m.userData.tile;
@@ -19,5 +20,6 @@ export function bake(g, noShadow = []) {
   });
   const out = new THREE.Group();
   for (const [m, gs] of buckets) { const me = new THREE.Mesh(mergeGeometries(gs), m); me.castShadow = !noShadow.includes(m); me.receiveShadow = true; out.add(me); }
+  for (const o of keep) { out.attach(o); o.updateMatrixWorld(true); }
   return out;
 }

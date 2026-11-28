@@ -7,6 +7,8 @@
    Everything static is merged into one mesh per material, and textures are mapped by world position (one repeat = a few metres), so walls never stretch. */
 import * as THREE from 'three';
 import { bake } from './bake.js';
+import { hillRange } from '../../../engine/hills.js';
+import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import * as TX from './textures.js';
 import { addSky } from './sky.js';
 import { sedan, minibus, overturned } from './vehicles.js';
@@ -145,20 +147,21 @@ export function buildStreet(opts = {}) {
   const wireMat = new THREE.LineBasicMaterial({ color: 0x1a1a1c });
   for (let i = 0; i < poles.length - 1; i++) for (const o of [-0.9, 0, 0.9]) { const a = poles[i], b = poles[i + 1], pts = []; for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * u + o, 7.7 - Math.sin(u * Math.PI) * 0.7, a[1])); } lines.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat)); }
   for (const [x, z] of poles) { box(X.pole, 0.08, 0.08, 1.6, x, 6.4, z + 0.8); box(X.lamp, 0.28, 0.14, 0.5, x, 6.26, z + 1.5); }   /* street lamps on arms from the utility poles */
-  function mango(x, z, s = 1) { SO('tree', x - 3.3 * s, x + 3.3 * s, z - 2.6 * s, z + 2.6 * s, 1.9 * s, 7.2 * s, 'mango@' + x + ',' + z); SO('tree', x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, 3 * s, 'trunk@' + x); cyl(X.trunk, 0.28 * s, 3 * s, x, 0, z, 8); [[0, 4.4, 0, 2.6, X.leaf1], [1.6, 4.0, 0.6, 1.9, X.leaf2], [-1.5, 3.9, -0.5, 2.0, X.leaf3], [0.2, 5.4, -0.3, 1.8, X.leaf2]].forEach(([dx, dy, dz, r, mm]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), mm); l.position.set(x + dx * s, dy * s, z + dz * s); g.add(l); }); }
-  function palm(x, z, s = 1, lean = 0.08) {   /* a coconut palm: a tapering, slightly leaning trunk and nine drooping fronds round the crown */
-    const hgt = 7 * s; SO('tree', x - 3.2 * s, x + 3.2 * s, z - 3.2 * s, z + 3.2 * s, 0, hgt + 0.2, 'palm@' + x + ',' + z); cyl(X.trunk, 0.2 * s, hgt, x, 0, z, 8, 0, lean, 0.14 * s); const cx = x - Math.sin(lean) * hgt * 0.5;
-    for (let i = 0; i < 9; i++) { const a = i * 0.698, f = box(X.frond, 0.8 * s, 0.04, 3.0 * s, cx + Math.cos(a) * 1.3 * s, hgt - 0.1, z + Math.sin(a) * 1.3 * s); f.rotation.order = 'YXZ'; f.rotation.set(0.7, Math.PI / 2 - a, 0); }
+  /* the trees are the engine's (engine/flora.js, 28 November 2026): they were green balls on a post and palms with nine flat boards for fronds */
+  function mango(x, z, s = 1) { SO('tree', x - 3.3 * s, x + 3.3 * s, z - 2.6 * s, z + 2.6 * s, 1.9 * s, 7.2 * s, 'mango@' + x + ',' + z); SO('tree', x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, 3 * s, 'trunk@' + x); const t = floraMango(6.4 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1); t.position.set(x, 0, z); g.add(t); }
+  function palm(x, z, s = 1) {   /* a coconut palm */
+    const hgt = 7 * s; SO('tree', x - 3.2 * s, x + 3.2 * s, z - 3.2 * s, z + 3.2 * s, 0, hgt + 0.2, 'palm@' + x + ',' + z); const t = floraPalm(hgt, Math.round(Math.abs(x * 5 + z * 11)) + 1); t.position.set(x, 0, z); g.add(t);
   }
   /* trees stand only in the gaps between buildings (the overlap check in ?test=audit keeps them out of walls): south gaps x -24.8 to -18.7, -39.8 to -35.2 and past 29; the vacant lot x -0.8 to 14.8; north gaps x -16.8 to -10.2, -35.8 to -31.2 and 6.2 to 12.8 */
   mango(-21.75, 9.6, 0.8); mango(-13.5, -10, 0.8); mango(-33.5, -10.4, 0.65); mango(40, 8.5, 1.3); palm(32.5, 9.5, 1, 0.1); palm(-37.5, 9.6, 0.7, 0.09); palm(3, 13.6, 0.8, 0.05); palm(11, 13.8, 0.9, -0.06); palm(9.5, -10, 0.9, -0.06);
-  for (const [x, z, r, hh, c] of [[-170, -20, 70, 40, 0], [-150, 70, 60, 34, 0], [-120, -90, 80, 50, 0], [-40, -150, 90, 46, 0], [60, -160, 100, 52, 0], [150, -60, 80, 40, 0], [-200, 30, 90, 56, 0]]) { const h = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 9), X.hill); h.position.set(x, hh / 2 - 2, z); g.add(h); }   /* the hills round Kingston, hazy in the distance */
+  g.add(hillRange({ radius: 205, depth: 120, height: 46, seed: 23, tone: [0.13, 0.2, 0.12], shape: (x, z) => Math.max((0.3 - z) * 4, (-x - 0.5) * 4), y: -2 }));   /* the hills round Kingston as one hazy range (engine/hills.js); they were green cones */
 
   /* dust spots: the walls and ground where the fighting kicks up dust, away from where anyone stands (x, y, z) */
   spots.dust = [[-2.2, 0.8, -1.6], [-2.2, 1.0, -3.9], [-9.5, 1.1, 1.0], [-11.3, 0.9, 3.8], [1.6, 0.3, 3.4], [-15.2, 0.9, -1.2], [-6, 0.1, 0.5], [2, 0.1, -0.5], [-13, 0.1, 1.4], [-20, 0.1, 0.5]];
   spots.dustFar = [[-25.5, 1.4, -2.2], [-25.8, 0.8, 2.6], [-24.9, 1.9, 0.4], [-25.2, 2.2, -3.0], [-26.2, 0.4, 3.9]];
 
   /* ---- merge everything static: one mesh per material, textures mapped by world position (bake.js) ---- */
+  leafify(g);   /* the bushes' green balls become clumps of real leaves */
   const out = bake(g, [X.asphalt, X.grass]);
   for (const l of lines) out.add(l);
 
