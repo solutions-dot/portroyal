@@ -890,8 +890,8 @@ Owner, 28 November 2026: "Are we looking at appropriate lighting for scenes etc?
 | A pool of warm, flickering light round a fire | `firePool(fire, { intensity, distance })`; the cooking fires of the Mad Master game and Morant Bay use it |
 | Storm light: green-grey and dim | `stormLight(k)`, 0 to 1; Hurricane Melissa sets it from its wind |
 | Lightning: one soft double flash | `lightning()`; gentle on purpose (children, flashing lights): about a third brighter for a tenth of a second, at most once in three seconds, never for people who ask for less motion. Melissa calls it in the worst of the wind, with its thunder a moment after |
-| A darker look for a scene of dread | `matureLook(true)` when the scene begins, `matureLook(false)` when it ends. **For particular scenes only, never a whole game** (owner, 28 November 2026). No game calls it yet: the scenes are to be chosen with the owner |
-| A change of light inside a film or a look | `lightBeat('sunbreak' | 'dim' | 'cold', seconds)`, then `lightBeat(null)`. No film calls it yet |
+| A darker look for a scene of dread | `matureLook(on)`. **For particular scenes only, never a whole game** (owner, 28 November 2026). Used by: the Mad Master game (the search, the hall and the sinkhole, stages 45 to 58), Rose Hall (the legend told at night, stages 23 and 24), Morant Bay (the night meeting, stages 30 to 34), Tivoli (the May 2010 chapters, 4 to 6) |
+| A change of light inside a film or a look | `lightBeat('sunbreak' | 'dim' | 'cold', seconds)`, then `lightBeat(null)`. Used by: The Emperor's Arrival (the light warms as the aircraft door opens), Kendal (the colour drains as the train runs away), Bog Walk (the picture dims when the valve is shut and the lamps go dim) |
 
 Faces must still read (rule 9): none of these lowers the middle tones by more than a fifth.
 

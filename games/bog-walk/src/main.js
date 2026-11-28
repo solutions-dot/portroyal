@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -703,7 +704,7 @@ function holdTick(dt) {   /* the valve wheel: hold the button and it turns; the 
   if ($('holdbox').hidden === show) $('holdbox').hidden = !show; if (!show) { HOLD.on = false; return; }
   if (HOLD.on) { HOLD.v = Math.min(1, HOLD.v + dt / D(5)); P.valve.rotation.z -= dt * 1.4; HOLD.creakT -= dt; if (HOLD.creakT <= 0) { HOLD.creakT = 0.7; valveTurn(); } }
   $('holdbar').firstElementChild.style.width = (HOLD.v * 100) + '%'; P.setPower(1 - HOLD.v);
-  if (HOLD.v >= 1) { HOLD.on = false; $('holdbox').hidden = true; frozen = true; say('', 'The hum fades. The lamps go dim. The yard is quiet.', 4200); run([[3.6, () => { frozen = false; convo([{ who: 'Old Zeke', text: 'Now the Tube is empty. Our work can start.' }], () => setStage(16), byId('zekeV')); }]]); }
+  if (HOLD.v >= 1) { HOLD.on = false; $('holdbox').hidden = true; frozen = true; say('', 'The hum fades. The lamps go dim. The yard is quiet.', 4200); lightBeat('dim', 3); setTimeout(() => lightBeat(null), 9000);   /* the whole picture dims with the lamps, then eases back (engine/look.js, "drama"; owner, 28 November 2026) */ run([[3.6, () => { frozen = false; convo([{ who: 'Old Zeke', text: 'Now the Tube is empty. Our work can start.' }], () => setStage(16), byId('zekeV')); }]]); }
 }
 
 /* ---------- chapter 1: Kingston, 31 March 1899 ---------- */

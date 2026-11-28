@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { lightBeat } from '../../../engine/look.js';
 import { loadBeasts } from "../../../engine/beasts.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -803,7 +804,7 @@ ON[52] = () => { if (cur !== 'coach') return; say('The train climbs into the hil
 function crashIntro() {
   if (CR.on) return; sceneWarning(card, { title: 'About half past eleven', what: ['The next part is loud.', 'It shows the crash gently.'], watch: () => { hideCard(); CR.choice = 'run'; STORY.done('seat'); }, read: () => { hideCard(); CR.choice = 'skip'; STORY.done('seat'); } });
 }
-function crashSkip() { endSceneWarning();
+function crashSkip() { endSceneWarning(); lightBeat(null);
   unlock('crash'); unlock('greenvale'); readWhatHappened(card, { what: ['The train climbed to Greenvale, the highest station on the line. Then it ran downhill toward Kendal.', 'Three whistle blasts sounded. The train went faster, and left the rails on a curve. Eight of the twelve coaches were wrecked. The last two coaches stayed on the track.'], go: () => { hideCard(); setStage(53); arriveKendal(); } });
 }
 const HOLD = { on: false, v: 0 };
@@ -824,7 +825,7 @@ async function crashRun() {
   SFX.mento(false); say('Greenvale. The highest station on the line.', 3600); RIDE.target = 8; await wait(3600);
   if (!(await step(300, () => { say('The train starts the long way down.', 3400); RIDE.target = 16; CR.phase = 1; })) ) return;
   if (!(await step(3500, () => { say('Lloyd: “We are going so fast!”', 3200); RIDE.target = 22; FX.shake = 0.08; }))) return;
-  if (!(await step(3500, () => { say('Gran takes your hand. “Hold on, my dear.”', 3400); RIDE.target = 27; FX.shake = 0.16; CR.phase = 2; moveLock = true; HUSH = true; CRBEDS = { rumble: 0.7, rush: 0.3 }; brace(P); }))) return;
+  if (!(await step(3500, () => { say('Gran takes your hand. “Hold on, my dear.”', 3400); lightBeat('cold', 3);   /* the colour drains as the train runs away (engine/look.js, "drama"; owner, 28 November 2026); it comes back at Kendal, or if the scene is skipped */ RIDE.target = 27; FX.shake = 0.16; CR.phase = 2; moveLock = true; HUSH = true; CRBEDS = { rumble: 0.7, rush: 0.3 }; brace(P); }))) return;
   if (!(await step(3500, () => { say('Three long whistle blasts.', 3600); SFX.threeBlasts(); FX.shake = 0.2; }))) return;
   if (!(await step(3100, () => { say('The brakes scream.', 3000); SFX.screech(3.4); FX.shake = 0.5; CR.phase = 3; flash(0.35, 60, '#ff9a40'); setTimeout(() => flash(0, 220, '#ff9a40'), 90); $('holdwrap').hidden = false; HOLD.v = 0; goalText = 'Hold on!'; showGoal(); }))) return;
   const t0 = performance.now(); let tilt = 0;
@@ -835,7 +836,7 @@ async function crashRun() {
   await wait(2600); if (!live()) return; $('fadeT').textContent = 'Kendal, Manchester'; $('fadeS').textContent = 'Sunday night, 1 September 1957. About half past eleven.'; $('fade').classList.add('txt'); cue('sad');   /* after the ringing, over the black: a soft, sad phrase */ unlock('crash'); unlock('greenvale');
   await wait(5200); if (!live()) return; $('fade').classList.remove('txt'); await wait(900); if (!live()) return; CR.on = false; hideCrashSkip?.(); bars(false); arriveKendal(true);
 }
-async function arriveKendal(fromCrash) {
+async function arriveKendal(fromCrash) { lightBeat(null);
   const ep = EP; resetTransient(); EP = ep + 1; const ep2 = EP; await ensurePlace('crash'); story.lamp = true; enterPlace('crash'); state.started = true; updateLamp(); setStage(60); showPlace('Kendal, Manchester. About half past eleven.');
   HUSH = false; RING = 0.05; tween(6, (k) => { RING = 0.05 * (1 - k); });
   fadeBlack(false, fromCrash ? 3500 : 900); bars(!QUICK); say('Slowly, the ringing fades. You hear voices in the dark.', 4200);

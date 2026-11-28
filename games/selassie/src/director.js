@@ -1,4 +1,5 @@
 import { showCinematicSkip } from "../../../engine/cine.js";
+import { lightBeat } from "../../../engine/look.js";
 /* The event stays historical; the camera and time compression are our reconstruction.
    The arrival, shot by shot (seconds of the cinematic; the aircraft's speeds are slowed so a child can follow it):
      0  the crowd by the terminal hears the aircraft and turns to the sky        (the DC-6 far off, coming down to the runway)
@@ -141,6 +142,7 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
   }
   let hideSkip;
   D.stop = () => {
+    if (D.sunny) { D.sunny = false; lightBeat(null); }
     FV.stop();
     hideSkip?.();
     D.on = false;
@@ -170,6 +172,7 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
   };
   /* everything at time t: the aircraft, the steps, the door, the two historical people and the camera */
   D.pose = (t, dt = 0) => {
+    { const sunny = t > 44.5 && t < 88; if (sunny !== !!D.sunny) { D.sunny = sunny; lightBeat(sunny ? 'sunbreak' : null, 5); } }   /* as the door opens the light warms and brightens, and stays so until the film goes back to the family (engine/look.js, "drama"; owner, 28 November 2026) */
     const Q = place(),
       p = Q.props.plane;
     if (t < 10) {

@@ -1,4 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
+import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
 /* A Mature 13+ story on the shared engine. It plays like every other game (walk, talk, do, watch a scene) for an older audience:
@@ -962,6 +963,7 @@ function tick(dt, now = performance.now()) {
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);
+  matureLook(S.stage === 23 || S.stage === 24);   /* a darker look for the legend told at night only, never the whole game (engine/look.js, "drama"; owner, 28 November 2026) */
   if (DIR.on) DIR.tick(dt);
   else if (LS.tick(dt)) {
     /* a look moment holds the camera */
