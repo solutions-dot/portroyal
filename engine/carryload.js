@@ -83,8 +83,8 @@ export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows 
       if (putting) {
         if (landed) { reach.item = ground; reach.w = 1 - ease((p - mid) / 0.1); return; }   /* down: the hands let go as they straighten */
         const s = clamp01(p / mid); infront(n, _a);
-        _a.lerp(start0.p, 1 - ease(s / 0.3)).lerp(_gp, ease((s - 0.55) / 0.45));   /* off the head and forward, held in front, then down onto its spot */
-        _q.copy(start0.q).slerp(_gq, ease(s / 0.3)); setWorld(obj, _a, _q, _cs); reach.item = obj; reach.w = ease(s / 0.2);
+        _a.lerp(start0.p, 1 - ease(s / 0.2)).lerp(_gp, ease((s - 0.55) / 0.45));   /* off the head and forward before the head comes down (it brushed the hat brim when slower), held in front, then down onto its spot */
+        _q.copy(start0.q).slerp(_gq, ease(s / 0.2)); setWorld(obj, _a, _q, _cs); reach.item = obj; reach.w = ease(s / 0.15);
       } else if (!landed) {   /* bending down: the load waits on the ground and grows in; the hands come to it */
         ground.scale.setScalar(ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid)))); ground.updateMatrix(); reach.item = ground; reach.w = ease((p - (mid - 0.12)) / 0.12);
       } else {   /* rising: from the ground, up in front of the face, onto the head */

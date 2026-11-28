@@ -809,8 +809,9 @@ const rig = carryLoad({ obj: load, make: () => hamper(0x9a7a48) });   // after h
 spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
 ```
 
-- **Put down:** the load leaves the head or hands and goes between the two hands as they go down, then settles on its spot and **stays** (a pile of six, the oldest spot reused). The first spot is straight ahead where the hands reach; the next two sit beside it, then a row further on.
-- **Take up:** a copy waits on the ground and grows in as the hands come to it, then rises between the hands to the carrying place and ends **exactly** where the game first put it.
+- **Hands:** both palms hold the load's sides while it moves (`handsOn(model, item, weight)` in `engine/grip.js`, a two-bone reach per arm). The rig gives `gripTick` a `{ reach, bones }` entry, so the reach runs after the mixer and the arms get the same posture handling as the hand that steadies a head load. The weight eases the arms onto the load and off it.
+- **Put down:** the load comes off the head upright and is held about half a metre in front of the face (so it clears the head and the hat) as the body bends, then settles on its spot by the lowest point of the bend and **stays** (a pile of six, the oldest spot reused). The first spot is straight ahead where the hands reach; the next two sit beside it, then a row further on.
+- **Take up:** a copy waits on the ground and grows in as the hands come to it, then rises in front of the face to the carrying place and ends **exactly** where the game first put it.
 - One object shows the load in every frame, nothing jumps, and a copy takes over in the very place the load reached. A copy is the size of the carried load. A body with no hands lowers it straight down.
 - `engine/ambient.js` calls `spec.hand.start / step / land / end` during the `PickUp` bend (`land` at the lowest point, read from the clip); without `spec.hand` the old `show` and `put` still work.
 - `ambientCheck` (`?test=ambient`) reports a carrier that switches a load with `spec.show` but has no `spec.hand` ("the load vanishes at the bottom of the bend").
