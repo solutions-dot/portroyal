@@ -16,12 +16,8 @@ import { skinProbe } from './skinprobe.js';
 
 /* rule 4 (CLAUDE.md): clips never seen in view. `fight` clips may play in the background (further than `near` metres); the rest never in view.
    Sword2 ends with a fall: past SWORD2_FALL of its length it counts as a fall. Tivoli's May 2010 scenes may allow fight clips behind an opt-in card (tables.intense). */
-export const BANNED = {
-  fall: ['Defeated', 'StumbleBack', 'JogStumble', 'Stagger', 'InjuredStumble1', 'InjuredStumble2'],
-  doubled: ['HurtHoldIdle'],
-  fight: ['Punch', 'Block', 'Sword1', 'Sword2', 'SlashIn', 'SlashOut'],
-  always: [/^Box/],   /* boxing: BoxIdle, BoxIdle2, BoxTurn */
-};
+import { BANNED } from './rule4.js';   /* the list lives in engine/rule4.js so runtime code (engine/gesture.js) can read it without this dev-only runner */
+export { BANNED };
 export const SWORD2_FALL = 0.62;   /* the part of Sword2 after which the swordsman goes down (measure with ?shot=sheet&clip=Sword2 before changing) */
 /* clips where low hips are expected, so the "looks fallen" test leaves them alone */
 export const LOW_OK = /^(Sit|Kneel|Crawl|Pray|Duck|Scared|SitScared|Tread|PlayPiano|AskQuestion|Crouch|RifleCrouch|Pray[234])|Sit/;

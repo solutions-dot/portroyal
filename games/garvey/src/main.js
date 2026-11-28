@@ -20,6 +20,8 @@ import { refresh as refreshLifeOf, lifeFor, EXTRAS } from './life.js';   /* what
    it moves into engine/ after the Port Royal work has merged (see docs/games/garvey.md, "Working alongside the Port Royal chat").
    The two people and their lines are placeholders for testing the pipeline. Both are fictional. */
 import * as THREE from 'three';
+import { tree as floraTree, palm as floraPalm } from '../../../engine/flora.js';
+import { hillRange } from '../../../engine/hills.js';
 import { steamer, sideWheeler, steamYacht } from '../../../engine/boats.js';
 import { makeDoor, swingDoor } from '../../../engine/door.js';   /* a framed, panelled door for every building (owner, 17 November 2026) */
 import { gripTick, spreadArms } from '../../../engine/grip.js';
@@ -1356,7 +1358,7 @@ function buildPark() {
   model('garvey1914').then((gl) => { const m = gl.scene; animate(m, 'Idle'); const mx = m.userData.anim.mx; mx.update(0.6); m.updateMatrixWorld(true); SH.placeBust(castBust(m)); const i = mixers.indexOf(mx); if (i >= 0) mixers.splice(i, 1); }).catch(() => {});
   /* palm trees, benches, a low fence and the town beyond */
   const leaf = new THREE.MeshStandardMaterial({ color: 0x3f7d3a, roughness: 0.8, side: THREE.DoubleSide });
-  const palm = (x, z, hgt) => { const t = cyl(0.11, 0.17, hgt, solid(0x7a6246, 0.9), x, hgt / 2, z, g, 8); for (let i = 0; i < 7; i++) { const l = mesh(new THREE.PlaneGeometry(2.0, 0.4), leaf, x + Math.cos(i * 0.9) * 0.9, hgt + 0.1, z + Math.sin(i * 0.9) * 0.9, g); l.rotation.set(-0.5, -i * 0.9, 0.25); } PARK_WALLS.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]); };
+  const palm = (x, z, hgt) => { const t = floraPalm(hgt, Math.round(Math.abs(x * 5 + z * 11)) + 1); t.position.set(x, 0, z); g.add(t); PARK_WALLS.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]); };   /* the engine's coconut palm: it was a post and seven flat strips */
   [[-7, -2.6, 5.2], [7.2, -2.4, 4.6], [-6.6, 1.0, 4.2], [6.8, 1.2, 5.0], [-3.8, -4.8, 4.8], [3.8, -5.0, 5.4]].forEach(([x, z, h]) => palm(x, z, h));
   for (const [bx, bz] of [[-4, 4.6], [4, 4.6]]) { box(1.6, 0.08, 0.5, wood, bx, 0.45, bz, g); box(1.6, 0.5, 0.06, wood, bx, 0.75, bz + 0.22, g); for (const dx of [-0.7, 0.7]) box(0.08, 0.45, 0.45, woodDark, bx + dx, 0.22, bz, g); PARK_WALLS.push([bx - 0.9, bz - 0.35, bx + 0.9, bz + 0.35]); }
   for (let i = 0; i < 26; i++) { box(0.06, 0.8, 0.06, solid(0x2c2f34, 0.6), -12 + i, 0.4, 7.2, g); } box(26, 0.05, 0.05, solid(0x2c2f34, 0.6), 0, 0.7, 7.2, g);
@@ -1444,9 +1446,8 @@ function dPlant(g, x, z, sc = 1, y = 0) {   /* a potted palm or fern */
   cyl(0.2 * sc, 0.14 * sc, 0.3 * sc, POTM, x, y + 0.15 * sc, z, g, 12);
   for (let i = 0; i < 10; i++) { const l = mesh(LEAFG, i % 2 ? LEAFA : LEAFB, x, y + 0.3 * sc, z, g); l.scale.set(sc, sc * (0.75 + (i % 3) * 0.22), sc); l.rotation.order = 'YXZ'; l.rotation.y = i * 0.63; l.rotation.x = -(0.3 + (i % 3) * 0.22); }
 }
-function dTree(g, x, z, h = 3.2, r = 1.1) {   /* a street or park tree: a trunk and a few lumpy clumps of leaves */
-  cyl(0.09 * r, 0.15 * r, h, TRUNKM, x, h / 2, z, g, 8);
-  for (const [dx, dy, dz, k, m] of [[0, 0.2, 0, 1, 0], [0.7, -0.25, 0.25, 0.72, 1], [-0.6, -0.15, -0.35, 0.8, 1], [0.15, 0.62, -0.45, 0.65, 0], [-0.3, 0.5, 0.5, 0.6, 1]]) { const s = mesh(BLOB, m ? CANOPY2 : CANOPY, x + dx * r, h + dy * r, z + dz * r, g); s.scale.set(r * k, r * k * 0.8, r * k); }
+function dTree(g, x, z, h = 3.2, r = 1.1) {   /* a street or park tree: the engine's (engine/flora.js, 28 November 2026). It was a post and five green balls. */
+  const hh = (h + r * 0.9) / 1.08, t = floraTree(hh, Math.round(Math.abs(x * 13 + z * 7)) + 1, 0, { spread: Math.min(1.1, (r * 1.45) / (0.56 * hh)) }); t.position.set(x, 0, z); g.add(t);
 }
 function dBarrel(g, x, y, z, sc = 1, mat = woodDark) { cyl(0.27 * sc, 0.27 * sc, 0.78 * sc, mat, x, y + 0.39 * sc, z, g, 14); for (const dy of [0.2, 0.58]) cyl(0.285 * sc, 0.285 * sc, 0.035 * sc, iron, x, y + dy * sc, z, g, 14); }
 function dCrate(g, x, y, z, s = 0.6, ry = 0) { const b = box(s, s, s, wood, x, y + s / 2, z, g); b.rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.2, z, g).rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.8, z, g).rotation.y = ry; }
@@ -1534,7 +1535,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
     for (const [x, z, h, r] of [[-10.5, -5.5, 4.6, 1.9], [10.5, -6, 5.0, 2.1], [-12.5, 1.5, 4.2, 1.7], [12.5, 3, 4.4, 1.8], [-14.5, -8, 5.2, 2.2], [15, -9, 4.8, 2.0], [-7, -9, 5.4, 2.1], [7, -10, 5.0, 2.0]]) dTree(g, x, z, h, r);
     for (const [x, z, s] of [[-7.6, -0.5, 0.8], [7.4, -0.3, 0.8], [-8.3, 4.6, 0.6], [8.3, 4.8, 0.6]]) { const bsh = mesh(BLOB, CANOPY2, x, s * 0.55, z, g); bsh.scale.set(s, s * 0.7, s); for (let k = 0; k < 4; k++) { const f = mesh(BLOB, solid(k % 2 ? 0xd9453a : 0xf0b53a, 0.7), x + Math.cos(k * 1.7) * s * 0.75, s * (0.55 + (k % 2) * 0.2), z + Math.sin(k * 1.7) * s * 0.75, g); f.scale.set(0.09, 0.09, 0.09); } }
     { const p = new THREE.Group(); p.position.set(5.6, 0, -3.9); g.add(p); cyl(0.04, 0.05, 5.6, solid(0xcfd3d6, 0.4, 0.5), 0, 2.8, 0, p, 8); mesh(BLOB, brass, 0, 5.68, 0, p).scale.set(0.07, 0.07, 0.07); const fl = mesh(new THREE.PlaneGeometry(1.5, 0.9), new THREE.MeshStandardMaterial({ map: flagJamTex(), roughness: 0.9, side: THREE.DoubleSide }), 0.78, 5.1, 0, p); PARK_WALLS.push([5.4, -4.1, 5.8, -3.7]); }   /* the flag of Jamaica, as it is today */
-    for (const [x, z, h, r, c] of [[-60, -52, 22, 36, 0x5a7f78], [-18, -58, 17, 30, 0x4f7a6e], [24, -54, 24, 38, 0x5a7f78], [62, -56, 16, 30, 0x4f7a6e]]) mesh(new THREE.ConeGeometry(r, h, 10), solid(c, 1), x, h / 2 - 0.5, z, g).scale.set(1.5, 1, 1);   /* the hills behind the town */
+    g.add(hillRange({ radius: 78, depth: 60, height: 24, seed: 41, tone: [0.12, 0.2, 0.15], shape: (x, z) => (-z - 0.45) * 4, y: -0.5 }));   /* the hills behind the town as one wooded range (engine/hills.js); they were four cones */
     for (const lx of [-6, 6]) { cyl(0.05, 0.07, 3.4, solid(0x202428, 0.6), lx, 1.7, 4.4, g, 8); mesh(BLOB, GLOWM, lx, 3.55, 4.4, g).scale.set(0.2, 0.2, 0.2); }
   }; }
 

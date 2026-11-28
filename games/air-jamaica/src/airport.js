@@ -9,6 +9,7 @@
    Layout (the player's side is +z): the block along z 36 to 48, the canopies in front of it (z 30.8 to 36), the gallery at x 34 to 44, the apron from
    z 30 down to the plane, the runway at z -83, the sea beyond it. */
 import * as THREE from "three";
+import { hillRange } from "../../../engine/hills.js";
 import { terminalDoors } from "./terminal-doors.js";
 import { createSea } from "../../../engine/sea.js";
 import { grp, box, cyl, mesh, plane, solid, std, T, flat, cv } from "./gfx.js";
@@ -217,10 +218,7 @@ export function airport(Q, { deck = false, later = false } = {}) {
     tub.add(tree);
     Q.walls.push([x - 1, z - 1, x + 1, z + 1]);
   }
-  for (let i = 0; i < 12; i++) {
-    const m = mesh(new THREE.SphereGeometry(1, 14, 8), flat([0x748777, 0x829488, 0x94a396][i % 3]), -240 + i * 28, -3, 160 + (i % 4) * 15, g);
-    m.scale.set(37, 15 + (i % 4) * 9, 28);
-  }
+  g.add(hillRange({ radius: 215, depth: 90, height: 36, seed: 12, tone: [0.2, 0.27, 0.21], shape: (x, z) => (z - 0.5) * 5, y: -3 }));   /* the hills across the water as one range (engine/hills.js); they were twelve grey-green balls */
   for (let i = 0; i < 8; i++) {
     const tree = palm(6.5, i + 91);
     if (later && -54 + i * 16 > HANGAR.x0 - 3 && -54 + i * 16 < HANGAR.x1 + 3) continue; /* no palm inside the hangar */

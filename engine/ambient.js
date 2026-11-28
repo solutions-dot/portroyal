@@ -21,6 +21,8 @@
      watch    stand and look toward spec.at with small shifts of weight and stance, and an odd reaction (spec.react: ['Clap', 'Point']).
      errand   walk from spec.from to spec.to carrying something (spec.walk, e.g. 'CarryBagWalk'), wait, and walk back. With spec.drop they put it
               down at spec.to and fetch another at spec.from; spec.put(n) lets the game leave what they put down on the ground.
+              spec.hand ({ start, step, land, end }, from engine/carryload.js) moves the load with the bend itself: it goes down between the hands and stays on the
+              ground, or is lifted from the ground between the hands, so a load is never switched on or off in mid-air (owner, 28 November 2026).
      play     a child running, stopping for joy and chasing (spec.chase: another child) in spec.area, slower near the player.
    Every behaviour: random start time and speed on every clip (nobody moves in step), idle variants in turn, a head that turns toward
    the player or a nearby person (limited and eased), personal space (nobody walks into a person, the player or a solid; they yield to the
@@ -258,11 +260,12 @@ export function createAmbient(opts = {}) {
       const atTo = Math.hypot(s.to[0] - n.x, s.to[1] - n.z) < Math.hypot(s.from[0] - n.x, s.from[1] - n.z); a.leg = atTo ? 0 : 1;   /* where they really are decides, and where they go next */
       const want = !atTo;   /* at spec.from they pick up, at spec.to they put down, never by flipping (owner, 21 Nov 2026: they picked the bunch up again at the wagon) */
       if (s.drop && a.carrying === want) { pause(n, ...(s.wait || [1, 3])); return; }   /* nothing to pick up or put down here: no bend */
-      const pk = s.pick || 'PickUp'; if (s.drop && has(n, pk)) { play(n, pk, { once: true, speed: 1 }); a.st = 'pick'; a.t = clipLen(n, pk) * 0.95; a.half = a.t - clipLen(n, pk) * bendAt(n, pk);   /* the load changes hands at the bottom of the bend, read from the clip itself (owner, 22 Nov 2026: the bunch reached the ground when they were already standing up again) */ a.swapped = false; stand(n); a.clip = pk; return; }
+      const pk = s.pick || 'PickUp'; if (s.drop && has(n, pk)) { play(n, pk, { once: true, speed: 1 }); a.st = 'pick'; a.t = a.t0 = clipLen(n, pk) * 0.95; a.pL = clipLen(n, pk); a.pb = bendAt(n, pk); a.half = a.t - clipLen(n, pk) * a.pb; if (s.hand) s.hand.start(n, a.leg === 1);   /* spec.hand (engine/carryload.js): the load travels with the bend */   /* the load changes hands at the bottom of the bend, read from the clip itself (owner, 22 Nov 2026: the bunch reached the ground when they were already standing up again) */ a.swapped = false; stand(n); a.clip = pk; return; }
       if (s.drop) { a.carrying = a.leg === 1; if (s.show) s.show(n, a.carrying); if (!a.carrying && s.put) s.put(n); }
       pause(n, ...(s.wait || [3, 8])); return; }
-    if (a.st === 'pick' && a.t > 0) { if (a.t < a.half && !a.swapped) { a.swapped = true; a.carrying = a.leg === 1;   /* a.leg was set from where they stand on arrival */ if (s.show) s.show(n, a.carrying); if (!a.carrying && s.put) s.put(n); } return; }   /* spec.put(n): the load stays where it was set down (the game leaves a copy there) */
-    if (a.st === 'pick') { pause(n, ...(s.wait || [1, 3])); return; }
+    if (a.st === 'pick' && a.t > 0) { if (a.t < a.half && !a.swapped) { a.swapped = true; a.carrying = a.leg === 1;   /* a.leg was set from where they stand on arrival */ if (s.hand) s.hand.land(n, a.carrying); else { if (s.show) s.show(n, a.carrying); if (!a.carrying && s.put) s.put(n); } }
+      if (s.hand) s.hand.step(n, (a.t0 - a.t) / a.pL, a.pb); return; }   /* spec.put(n): the load stays where it was set down (the game leaves a copy there) */
+    if (a.st === 'pick') { if (s.hand) s.hand.end(n); pause(n, ...(s.wait || [1, 3])); return; }
     if (a.st === 'pause' && a.t > 0) return;
     const g = a.leg === 1 ? s.to : s.from;
     if (s.via) { a.mid = true; if (go(n, s.via.slice())) return; a.mid = false; }   /* spec.via [x, z]: a point to walk round by, both ways, so the straight line does not cross something on the ground (owner, 22 Nov 2026: the carriers walked through the pile of bananas) */
@@ -457,6 +460,7 @@ export function createAmbient(opts = {}) {
       for (const c of named) if (!has(n, c)) out.push(`${id} asks for the clip ${c}, which this game does not ship (add it to anim-clips.json)`);
       const holds = !!(s.prop || s.show || (n.m && ((n.m.userData.held || []).length || (n.m.userData.grips || []).some((g) => g.wrap)) || (n.props && n.props.length)));
       for (const c of named) if (PROP.test(c) && !holds && !(s.drop && /Walk$|^Carry$/.test(c))) out.push(`${id} plays ${c} with nothing in the hand (grip a prop, or set spec.prop)`);
+      if (s.drop && s.show && !s.hand && has(n, s.pick || 'PickUp')) out.push(`${id} switches its load with spec.show, so the load vanishes at the bottom of the bend and nothing is put down or taken up: build the rig with carryLoad (engine/carryload.js) and set spec.hand`);
       if (a.kind === 'sit' && !seat) out.push(`${id} sits with no seat (give spec.seat or a seatAnchor)`);
       if (a.kind !== 'sit' && seat) out.push(`${id} has a seat but a standing behaviour (${a.kind})`);
       if (a.kind === 'chat' && (!a.g || a.g.members.length < 2)) out.push(`${id} chats alone: give two or three people the same group`);

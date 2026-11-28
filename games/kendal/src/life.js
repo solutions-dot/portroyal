@@ -47,6 +47,7 @@ function crowd(list, o) {
 const PLACES = {
   road(P, people, extras) {   /* the railway works: two men carry baskets of earth on their heads from the cutting to the spoil heap, two talk, one picks up stones */
     const w = extras.filter((e) => e.base === 'man_work');
+    for (const k of [0, 1]) if (w[k]) w[k].hat = false;   /* a basket rides on a bare head, not on a straw hat (owner, 28 November 2026) */
     if (w[0]) at(w[0], 'work', { between: [[19.2, -3.0], [35.2, -2.9]], walk: 'CarryHeadWalk', idle: 'CarryHeadIdle', back: 'WalkM2', load: 'basket', wait: [2, 4] });
     if (w[1]) { w[1].x = 18.6; w[1].z = -2.7; at(w[1], 'work', { between: [[18.6, -2.7], [34.8, -2.4]], walk: 'CarryHeadWalk', idle: 'CarryHeadIdle', back: 'WalkM2', load: 'basket', wait: [3, 6] }); }   /* baskets of earth carried on the head, from the cutting to the spoil heap */
     if (w[2]) { w[2].x = 41; w[2].z = -4.3; at(w[2], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }

@@ -829,7 +829,7 @@ function prepareTitleScene() {
   P.titleView = { x: camera.position.x, y: camera.position.y, z: camera.position.z, pitch: camera.rotation.x, yaw: camera.rotation.y };
   FOV = 20; resize();
   // On touch devices the static title image avoids iOS WebGL sky artifacts.
-  if (!isTouch) $('title').classList.add('live-scene');
+  $('title').classList.add('live-scene');   /* live on phones too, as every game (owner, 28 November 2026: standardised); the still picture is gone */
 }
 /* every place in the background, one at a time through engine/preload.js work(): the next chapter's place first, then the rest in the old order, each in a quiet moment */
 function backgroundLoad() { PLACES_KEEP.background(() => [...usedIn(chapterOf(stage) + 1), 'town', 'watch', 'newtown', 'estate'], 500); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */

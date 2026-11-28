@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { car, carFor, MODELS } from './cars.js';
+export { car, carFor, MODELS };
 
 /* engine/roadcars.js: road vehicles built in code, with a detailed look at a low cost.
 
@@ -52,6 +54,8 @@ function kit() {
   return K;
 }
 
+export { kit as vehicleKit };   /* engine/cars.js builds its lofted cars into the same two materials */
+
 /* The body shell, in two pieces so the sides stay flat: the lower body up to the waist, and the house above it (the cab or glasshouse), which leans in.
    top(sh) draws the lower outline from the rear bottom corner (x1, yb), up, along the waist and down to the front bottom corner (x0, yb); the bottom
    edge is closed here, with an arch cut for each wheel [x, tyre radius]. house(sh) draws the upper outline, starting and ending on the waist.
@@ -72,6 +76,7 @@ const ERAS = {
   modern: { L: 4.3, W: 1.74, H: 1.46, r: 0.33, belt: 0.96, modern: true },
 };
 export function saloonCar(o = {}) {
+  if (!o.slab) { const era = o.era || '1970s', g = car(o.model || carFor(era, o.seed !== undefined ? o.seed : (o.colour || 0) % 7), o); return g; }   /* a named car of that time with a curved body (engine/cars.js, 28 November 2026); slab: true gives the old flat-sided one */
   const E = { ...(ERAS[o.era] || ERAS['1970s']), ...o }, { L, W, H, r, belt } = E, K = kit(), c = o.colour !== undefined ? o.colour : 0x8a2a2a, bev = 0.035, F = L / 2, h = F - bev, yb = 0.21, roof = H - bev;
   const trim = E.chrome ? CHROME : DARK, xf = h - (E.modern ? 0.82 : 0.76), xr = -h + (E.modern ? 0.8 : 0.9);
   /* the glasshouse: where the windscreen and the back window meet the waist and the roof */

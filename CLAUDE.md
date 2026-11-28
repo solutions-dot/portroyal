@@ -34,6 +34,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Making or fixing people, clothes, places or animations in any game, or bringing one game up to the standard (checklist and each game's status) | `docs/STANDARD.md` |
 | Adding or changing people in any game (the standard every game follows) | `docs/PEOPLE.md` |
 | Making characters, animations, buildings or packed models | `docs/PIPELINE.md` |
+| Making or changing trees, plants, hills, ground, grass or rocks in any game (all shared: never build leaves from balls or hills from half balls) | `docs/ENGINE.md`, "Trees, hills, ground and rocks for every game", and the audit `docs/reviews/environment-20261128.md` |
 | Changing how people talk, gesture, idle, move or act (every clip in the library, and the goal: actions that match the words) | `docs/CAST_MOTION.md` |
 | Making mouths move with the voice (half of the same task as `docs/CAST_MOTION.md`) | `docs/TALKING_FACES.md` |
 | Writing dialogue, goals, journal pages, chapters | `docs/CONTENT.md` |

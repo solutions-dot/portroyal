@@ -2,6 +2,8 @@
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
+import { woodedHill } from "../../../engine/hills.js";
+import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
@@ -182,73 +184,15 @@ function forest(col, k, u, v, y, rock, seed, tone = null) {
     col[k * 3 + j] = g + (LIMESTONE[j] * (0.85 + 0.25 * fine) - g) * rock;
   }
 }
-export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24], crag = 0.3) {
-  const rr = rng(seed),
-    geo = new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    pos = geo.attributes.position,
-    col = new Float32Array(pos.count * 3),
-    p1 = rr() * 6,
-    p2 = rr() * 6;
-  for (let k = 0; k < pos.count; k++) {
-    const x = pos.getX(k),
-      y = pos.getY(k),
-      z = pos.getZ(k),
-      a = Math.atan2(z, x),
-      bump = 1 + 0.1 * Math.sin(a * 3 + p1) + 0.06 * Math.sin(a * 7 + p2) + 0.05 * Math.sin(a * 5 + y * 6 + p1),
-      yy = Math.pow(Math.max(0, y), 0.72) * (1 + 0.07 * Math.sin(a * 4 + p2));
-    pos.setXYZ(k, x * bump, yy, z * bump);
-    const cx = Math.cos(a) * 3 + p1 + y * 2,
-      cz = Math.sin(a) * 3 + p2,
-      stone = y > 0.1 && y < 0.72 ? Math.max(0, (vnoise(cx * 2, cz * 2, seed + 3) - (1 - crag * 0.5)) / (crag * 0.5)) : 0;
-    forest(col, k, cx, cz, y, Math.min(0.6, stone * 1.2), seed);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, HILL);
-  m.scale.set(r, h, r * (0.8 + rr() * 0.35));
-  m.rotation.y = rr() * 3;
-  m.name = "terrain";
-  m.userData.soft = true;   /* a hill is ground: the trees, scrub and rocks scattered on its slopes stand into it, as they would on a real hillside (engine/audit.js auditOverlap) */
-  return m;
+/* a hill standing alone: the engine's wooded hill (engine/hills.js, 28 November 2026). It was a green half ball, and the owner asked for the "mountain piles" to go. */
+export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24]) {
+  return woodedHill(r, h, seed, { tone: base });
 }
 /* a cockpit hill of the Pedro district: Long (1774) speaks of "open, level savannahs, environed by rocky eminences, or with little cock-pits".
    Steep round-shouldered sides on a narrow foot, a domed top, a lumpy cover of trees (each bump a crown, dark and light in turn), and pale
    limestone showing in bare faces and ledges low on the steep sides. One coloured mesh. */
-export function cockpitHill(r = 18, h = 22, seed = 1, { bare = 0.32, tone = [0.27, 0.36, 0.19] } = {}) {
-  const rr = rng(seed),
-    geo = new THREE.SphereGeometry(1, 44, 18, 0, Math.PI * 2, 0, Math.PI / 2),
-    pos = geo.attributes.position,
-    col = new Float32Array(pos.count * 3),
-    p1 = rr() * 6,
-    p2 = rr() * 6,
-    p3 = rr() * 6;
-  for (let k = 0; k < pos.count; k++) {
-    const x = pos.getX(k),
-      z = pos.getZ(k),
-      a = Math.atan2(z, x),
-      rho = Math.min(1, Math.hypot(x, z)),
-      lobe = 1 + 0.12 * Math.sin(a * 2 + p1) + 0.07 * Math.sin(a * 5 + p2),
-      prof = Math.pow(Math.max(0, 1 - Math.pow(rho, 2.6)), 0.62),   /* steep sides, a rounded top */
-      crown = 0.035 * Math.sin(a * 31 + p3 + rho * 9) * Math.sin(rho * 23 + a * 7 + p1) + 0.02 * Math.sin(a * 57 + rho * 31),
-      steep = rho > 0.55 && rho < 0.97,
-      rock = steep && Math.sin(a * 7 + p2 * 3 + rho * 5) * Math.sin(a * 3 + p1 + rho * 11) > 1 - bare * 1.6,
-      y = Math.max(0, prof + (rock ? -0.015 : crown) * (rho < 0.99 ? 1 : 0)),
-      rad = rho * lobe * (rock ? 0.985 : 1);
-    pos.setXYZ(k, Math.cos(a) * rad, y, Math.sin(a) * rad);
-    /* small patches of bare stone only on the steep sides, half hidden by the trees */
-    const cx = Math.cos(a) * rho * 3 + p1,
-      cz = Math.sin(a) * rho * 3 + p2,
-      stone = steep ? Math.max(0, (vnoise(cx * 2.2, cz * 2.2, seed + 3) - (1 - bare * 0.55)) / (bare * 0.55)) : 0;
-    forest(col, k, cx, cz, y, Math.min(0.7, stone * 1.4), seed, tone);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, HILL);
-  m.scale.set(r, h, r * (0.85 + rr() * 0.3));
-  m.rotation.y = rr() * 3;
-  m.name = "terrain";
-  m.userData.soft = true;   /* a hill is ground: the trees, scrub and rocks scattered on its slopes stand into it, as they would on a real hillside (engine/audit.js auditOverlap) */
-  return m;
+export function cockpitHill(r = 18, h = 22, seed = 1, { tone = [0.27, 0.36, 0.19] } = {}) {
+  return woodedHill(r * 1.5, h, seed, { tone });
 }
 /* a cattle pound of dry-laid limestone: a square of rough wall, chest high, with one gap for a gate of rails. w along x, d along z. */
 export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
@@ -544,55 +488,10 @@ export function roof(w, d, rise = 1.9, over = 0.35) {
 }
 /* a silk cotton tree: a great grey trunk on buttress roots, wide limbs, a high crown. The biggest thing between the road and the house. */
 export function cottonTree(h = 13, seed = 3) {
-  const g = grp(),
-    r = rng(seed),
-    bark = 0x8f8778;
-  const trunk = new THREE.Mesh(
-    loftSkin(
-      [
-        [0, -0.1, 0, 1.25, 1.25, 0x7c7466],
-        [0, 0.9, 0, 0.95, 0.95, bark],
-        [0, 2.4, 0, 0.78, 0.78, bark],
-        [0.05, h * 0.42, 0, 0.7, 0.7, bark],
-        [0.12, h * 0.6, 0.05, 0.55, 0.55, 0x9a9282],
-      ],
-      12,
-      [1, 0, 0],
-    ),
-    HIDE,
-  );
-  g.add(trunk);
-  const fin = new THREE.Shape();
-  fin.moveTo(0, 0);
-  fin.lineTo(2.1, 0);
-  fin.quadraticCurveTo(0.7, 0.5, 0.25, 2.6);
-  fin.lineTo(0, 2.6);
-  const fg = new THREE.ExtrudeGeometry(fin, { depth: 0.16, bevelEnabled: false });
-  fg.translate(0.55, 0, -0.08);
-  for (let i = 0; i < 6; i++) {
-    const f = mesh(fg, solid(i % 2 ? 0x857d6d : 0x8f8778, 1), 0, 0, 0, g);
-    f.rotation.y = (i / 6) * Math.PI * 2 + 0.3;
-    f.scale.set(0.8 + r() * 0.3, 0.8 + r() * 0.35, 1);
-  }
-  const leaves = [0x3f5a30, 0x4a6a36, 0x36502c, 0x567a3c];
-  /* six big limbs, each tapering out and up and ending inside a clump of leaves (seen from below, as when the shot is fired, no limb ends
-     bare past the leaves: owner, 27 November 2026), a second clump over its middle, and smaller clumps filling the underside of the crown */
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + r(),
-      L = h * (0.32 + r() * 0.12),
-      ca = Math.cos(a), sa = Math.sin(a),
-      limb = cyl(0.07, 0.26, L, solid(bark, 1), ca * L * 0.36, h * 0.58 + L * 0.3, sa * L * 0.36, g, 6);
-    limb.rotation.set(sa * 0.95, 0, -ca * 0.95);
-    const tip = [ca * L * 0.77, h * 0.58 + L * 0.6, sa * L * 0.77];
-    const tipClump = mesh(new THREE.IcosahedronGeometry(h * (0.17 + r() * 0.05), 1), flat(leaves[(r() * 4) | 0]), tip[0] + (r() - 0.5) * 0.4, tip[1] + 0.25, tip[2] + (r() - 0.5) * 0.4, g);
-    tipClump.scale.y = 0.62;
-    const mid = mesh(new THREE.IcosahedronGeometry(h * (0.15 + r() * 0.05), 1), flat(leaves[(r() * 4) | 0]), ca * L * 0.5 + (r() - 0.5), h * 0.58 + L * 0.5 + r() * 0.6, sa * L * 0.5 + (r() - 0.5), g);
-    mid.scale.y = 0.58;
-    const under = mesh(new THREE.IcosahedronGeometry(h * 0.09, 1), flat(leaves[(r() * 4) | 0]), ca * L * 0.66, tip[1] - h * 0.07, sa * L * 0.66, g);
-    under.scale.y = 0.7;
-  }
-  mesh(new THREE.IcosahedronGeometry(h * 0.2, 1), flat(leaves[1]), 0.2, h * 0.92, 0, g).scale.y = 0.6;
-  return g;
+  /* the engine's silk cotton (engine/flora.js, 28 November 2026): buttress roots, a tall grey trunk in real bark, bent limbs and a crown of real leaves.
+     The old one was a smooth cone with straight sticks and green balls (owner: "these cotton trees need re-work too"). The trunk is round again by
+     chest height and about 0.8 m through there, as the hat's peg in the Mad Master game needs. */
+  return engineCottonTree(h, seed, { girth: 0.62, plainStem: true });
 }
 /* a stack of cut logwood, cord high */
 export function woodpile(len = 2.4, h = 1.25) {

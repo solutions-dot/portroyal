@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/nanny/", import.meta.url).pathname;
-const V = { mama: "41f3f9c6-d6e2-438a-af5a-2069a61d62ba", cubbenah: "2bd626f2-4c0c-44f0-940b-034afd5701eb", mimba: "c6f27449-17f7-4ec6-afcc-fc4ea217b099", quamin: "90543854-f1d7-4ed4-b265-44eeb96e4d80", beneba: "b883942d-facf-4719-917d-b164d2f3d93b", phibba: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
+const V = { mama: "ed788daa-b057-48f5-9b02-b2bd28179002", cubbenah: "2bd626f2-4c0c-44f0-940b-034afd5701eb", mimba: "c6f27449-17f7-4ec6-afcc-fc4ea217b099", quamin: "90543854-f1d7-4ed4-b265-44eeb96e4d80", beneba: "b883942d-facf-4719-917d-b164d2f3d93b", phibba: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
 export const CAST = { Mama: ["mama", "content", 0.95], Cubbenah: ["cubbenah", "content", 0.97], "Auntie Mimba": ["mimba", "content", 0.93], Quamin: ["quamin", "content", 0.97], Beneba: ["beneba", "content", 1.03], Phibba: ["phibba", "sad", 0.95] };
 /* the scene's mood, by the order lines appear in the file (see the numbered dump: node tools/audio/nanny-cast.mjs --list) */
 const MOOD = (who, i, t) => {

@@ -111,11 +111,11 @@ body:has(.card:not([hidden])) :is(#goal,#topr,#hint,#talk,#stick,.tbub),body:has
 @media(max-width:560px){#journal .book{height:calc(100dvh - 16px)}#journal .book>footer span{display:none}#journal .book>footer .btn{font-size:.85rem;padding:.55rem .65rem}#journal #jpage{padding:.85rem 1rem}}
 /* The quiet street introduces the story before any opted-in May 2010 scene. */
 #title{isolation:isolate;background:none}
-#title::before{content:"";position:fixed;inset:-3%;z-index:-2;background:url(../../../menu/tivoli.jpg) center/cover no-repeat;animation:tivoli-title-drift 26s ease-in-out infinite alternate;pointer-events:none}
+/* the street behind the words is drawn live by the game (main.js titleView), as in the other games */
 #title::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(16,34,43,0) 22%,rgba(16,34,43,.94) 70%);pointer-events:none}   /* clear at the top, dark under the words, as in the other games */
 @media(max-height:600px){#title::after{background:linear-gradient(180deg,rgba(16,34,43,.62),rgba(16,34,43,.94) 58%)}}   /* a short screen: the words start at the top over the bright sky, so the shade starts there too */
 @keyframes tivoli-title-drift{from{transform:scale(1) translateX(-.4%)}to{transform:scale(1.045) translateX(.4%)}}
-@media(prefers-reduced-motion:reduce){#title::before{animation:none}}
+
 </style>
 <link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="chapters.css">
@@ -187,6 +187,7 @@ body:has(.card:not([hidden])) :is(#goal,#topr,#hint,#talk,#stick,.tbub),body:has
     <li>Stabroek News (2010)</li>
   </ul>
   <p>The families and neighbours you meet in this game are fictional. Back-o-Wall, Tivoli Gardens, the operation of May 2010 and the Commission of Enquiry are real.</p>
+  <h3>3D models of cars</h3><p>Ford Anglia: <a href="https://sketchfab.com/3d-models/ef178a40d76a4d75875023d283afab2d" target="_blank" rel="noopener noreferrer">"car ford anglia"</a> by Grayson08. Mini: <a href="https://sketchfab.com/3d-models/0b032262d5a34360ae55390eb23b36f7" target="_blank" rel="noopener noreferrer">"Mini Cooper Mk1"</a> by Ivan_WSK. Lada: <a href="https://sketchfab.com/3d-models/8b432383935144049c9bf6f70a756a2d" target="_blank" rel="noopener noreferrer">"Vaz 2101 (LOW POLY)"</a> by Lertys245. Toyota Hiace: <a href="https://sketchfab.com/3d-models/0b7aa3f313e5469f83d6bf03a88299d1" target="_blank" rel="noopener noreferrer">"Toyota Hiace 2004"</a> (uploaded by Abdelrahman Elbaqsawi, made by TEMEY) and <a href="https://sketchfab.com/3d-models/f83b4ed4d8534efb81def77b6c1b642d" target="_blank" rel="noopener noreferrer">"Low Poly 2013 Toyota HiAce"</a> by Alvin.Woodly. Toyota Corolla: <a href="https://sketchfab.com/3d-models/15ae0098aa2b4d83814911b1c6d6a677" target="_blank" rel="noopener noreferrer">"TOYOTA COROLLA ALTIS"</a> by rmihir560. All from Sketchfab, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>; scaled, simplified and recoloured for these games.</p>
   <button id="creditsclose" class="btn ghost">Back to Chapters</button></div></div>
 <section id="journal" role="dialog" aria-modal="true" aria-labelledby="jtitle" hidden><div class="book">
   <header><h2 id="jtitle">Journal</h2><button id="jclose">Close</button></header>

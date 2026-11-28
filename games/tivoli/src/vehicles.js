@@ -9,6 +9,7 @@
    Plates carry grey blocks, not letters: private cars white, the minibuses red (the plate colour of a public passenger vehicle in Jamaica).
    overturned(v) lays a vehicle on its side (for the barricade). No police or military vehicles: the sources read did not mention any (docs/games/tivoli.md "Not found"). */
 import * as THREE from 'three';
+import { car as engineCar, carFor } from '../../../engine/cars.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const M = (c, r = 0.55, m = 0.15) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -68,87 +69,15 @@ function wheel(g, r, x, z, kind) {   /* tyre, rim and the dark parts: three mesh
   g.add(w);
 }
 
-/* ---------- a small saloon car, about 4.4 m long ---------- */
-export function sedan(color = 0x8a9aa0) {
-  const g = new THREE.Group(), paint = paintOf(color, 0.4, 0.35), plate = plateMat(false);
-  g.add(extrude([[-2.18, 0.3], [-2.2, 0.56], [-2.16, 0.8], [-1.25, 0.87], [1.05, 0.84], [1.9, 0.72], [2.17, 0.65], [2.2, 0.46], [2.18, 0.3], ...arch(1.4, 0.39), ...arch(-1.35, 0.39)], 1.7, paint));
-  for (const x of [1.4, -1.35]) box(g, DARK, 0.84, 0.4, 1.3, x, 0.5, 0);                    /* the dark inside of the wheel arches */
-  box(g, DARK, 4.3, 0.03, 1.26, 0, 0.262, 0); rod(g, CHROME, 0.028, 0.5, -1.99, 0.25, -0.45);   /* the floor underneath and the exhaust pipe */
+/* ---------- the saloon cars of a West Kingston street in 2010 ----------
+   The engine's named cars (engine/cars.js, 28 November 2026; owner: "the cars look like crap.. they could look better and more accurate"): a Toyota
+   Corolla of 2006 to 2013 or a Toyota Probox, picked by colour so each car keeps its model. The old sedan here was a flat-sided car of no make. */
+export function sedan(color = 0x8a9aa0) { return engineCar('hiace', { colour: color }); }   /* a Toyota Hiace, the van of every West Kingston street (owner, 28 November 2026: "instead of the corolla.. put a hiace") */
 
-  /* the cabin: dark glass, a painted frame each side with its three pillars and two window openings, pillars beside the windscreen and rear screen, the roof */
-  g.add(extrude([[-1.32, 0.84], [-1.02, 1.4], [0.3, 1.42], [1.02, 0.84]], 1.5, GLASS, 0.02));
-  box(g, paint, 1.4, 0.05, 1.56, -0.36, 1.43, 0);
-  const side = [[-1.37, 0.82], [-1.05, 1.44], [0.33, 1.45], [1.08, 0.82]], win = [[[-1.17, 0.9], [-0.92, 1.37], [-0.39, 1.37], [-0.39, 0.9]], [[-0.29, 0.9], [-0.29, 1.37], [0.29, 1.37], [0.85, 0.9]]];
-  for (const s of [-1, 1]) {
-    panel(g, paint, side, win, s * 0.745, s * 0.785);
-    along(g, paint, 0.3, 1.42, 1.02, 0.84, 0.06, 0.012, s * 0.73, 0.02); along(g, paint, -1.32, 0.84, -1.02, 1.4, 0.06, 0.012, s * 0.73, 0.02);
-    along(g, LINE, 1.05, 0.84, 1.9, 0.72, 0.012, 0.006, s * 0.62, 0.035, 0.08, 1); along(g, LINE, 1.9, 0.72, 2.17, 0.65, 0.012, 0.006, s * 0.62);   /* bonnet lines */
-    along(g, LINE, -2.16, 0.8, -1.25, 0.87, 0.012, 0.006, s * 0.66, 0.035, 0.02, 0.97);                                                              /* boot lid lines */
-  }
-  along(g, DARK, 1.05, 0.84, 1.9, 0.72, 1.4, 0.006, 0, 0.035, 0, 0.07);                                                          /* the vent strip under the windscreen */
-  along(g, DARK, 0.3, 1.42, 1.02, 0.84, 0.52, 0.012, -0.36, 0.02, 0.87, 0.91); along(g, DARK, 0.3, 1.42, 1.02, 0.84, 0.52, 0.012, 0.2, 0.02, 0.87, 0.91);   /* wipers */
-  along(g, LINE, -2.16, 0.8, -1.25, 0.87, 1.33, 0.006, 0, 0.035, 0.95, 0.97);                                                    /* the boot lid's front edge */
-
-  /* front: a painted bumper with a dark air intake and fog lamps, a grille with bright bars, headlights with amber indicators at the corners, a plate */
-  box(g, paint, 0.1, 0.24, 1.68, 2.2, 0.42, 0); box(g, DARK, 0.02, 0.09, 0.8, 2.245, 0.36, 0); box(g, plate, 0.014, 0.11, 0.3, 2.248, 0.47, 0);
-  box(g, DARK, 0.04, 0.1, 0.84, 2.205, 0.58, 0); box(g, CHROME, 0.012, 0.018, 0.8, 2.228, 0.58, 0); box(g, CHROME, 0.012, 0.012, 0.84, 2.228, 0.635, 0);
-  for (const s of [-1, 1]) { box(g, HEAD, 0.06, 0.12, 0.32, 2.2, 0.58, s * 0.6); box(g, AMBER, 0.06, 0.12, 0.08, 2.2, 0.58, s * 0.8); box(g, HEAD, 0.02, 0.05, 0.1, 2.245, 0.36, s * 0.62); }
-  /* back: a painted bumper with a dark lower strip, tail lights (red, amber at the corner, a white reversing light), a bright strip over the plate */
-  box(g, paint, 0.1, 0.24, 1.68, -2.2, 0.42, 0); box(g, DARK, 0.02, 0.06, 1.5, -2.24, 0.34, 0); box(g, plate, 0.014, 0.11, 0.34, -2.228, 0.63, 0); box(g, CHROME, 0.015, 0.03, 0.5, -2.216, 0.72, 0);
-  for (const s of [-1, 1]) { box(g, TAIL, 0.05, 0.13, 0.3, -2.2, 0.7, s * 0.62); box(g, AMBER, 0.05, 0.13, 0.08, -2.2, 0.7, s * 0.81); box(g, HEAD, 0.05, 0.07, 0.08, -2.2, 0.67, s * 0.43); }
-
-  /* each side: three door lines and the sill, a dark rubbing strip, door handles, an indicator on the wing, a mirror on a short stalk */
-  for (const s of [-1, 1]) {
-    const z = s * 0.853;
-    box(g, LINE, 0.012, 0.42, 0.012, 0.96, 0.63, z); box(g, LINE, 0.012, 0.44, 0.012, -0.34, 0.64, z); box(g, LINE, 0.012, 0.44, 0.012, -0.93, 0.64, z); box(g, LINE, 1.89, 0.012, 0.012, 0.015, 0.42, z);
-    box(g, DARK, 1.85, 0.035, 0.014, 0.015, 0.6, z); box(g, DARK, 0.13, 0.035, 0.03, -0.16, 0.79, s * 0.86); box(g, DARK, 0.13, 0.035, 0.03, -0.76, 0.79, s * 0.86); box(g, AMBER, 0.07, 0.03, 0.012, 0.99, 0.76, z);
-    box(g, paint, 0.1, 0.09, 0.12, 0.9, 1.0, s * 0.9048); box(g, paint, 0.06, 0.03, 0.12, 0.9, 0.965, s * 0.8); box(g, CHROME, 0.008, 0.065, 0.09, 0.847, 1.0, s * 0.9048);
-  }
-  for (const [x, z] of [[1.4, 0.74], [1.4, -0.74], [-1.35, 0.74], [-1.35, -0.74]]) wheel(g, 0.31, x, z, 'alloy');
-  return g;
-}
-
-/* ---------- a Hiace-style minibus, about 4.7 m long ---------- */
-export function minibus(color = 0xe9ecee, stripe = 0x2c5aa0) {
-  const g = new THREE.Group(), paint = paintOf(color, 0.45, 0.25), plate = plateMat(true);
-  g.add(extrude([[-2.35, 0.3], [-2.37, 1.7], [-2.25, 1.96], [1.2, 2.0], [1.42, 1.9], [1.98, 1.1], [2.3, 1.0], [2.37, 0.92], [2.38, 0.6], [2.36, 0.3], ...arch(1.45, 0.41), ...arch(-1.4, 0.41)], 1.7, paint));
-  for (const x of [1.45, -1.4]) box(g, DARK, 0.88, 0.32, 1.3, x, 0.58, 0);                 /* the dark inside of the wheel arches */
-  /* underneath (seen on the one rolled over at the barricade): the floor, both axles, the drive shaft, the exhaust and its silencer, the fuel tank, the spare wheel */
-  box(g, DARK, 4.5, 0.03, 1.26, 0, 0.262, 0); rod(g, HUB, 0.045, 1.4, -1.4, 0.33, 0, 'z'); rod(g, HUB, 0.04, 1.4, 1.45, 0.33, 0, 'z'); rod(g, HUB, 0.11, 0.2, -1.4, 0.33, 0, 'z', 10);
-  rod(g, HUB, 0.03, 2.0, -0.4, 0.3, 0); rod(g, HUB, 0.028, 1.95, -1.4, 0.225, 0.4); rod(g, HUB, 0.07, 0.5, -0.6, 0.2, 0.4, 'x', 10); box(g, DARK, 0.7, 0.14, 0.4, -0.5, 0.2, -0.36);
-  rod(g, TYRE, 0.28, 0.16, -1.98, 0.17, 0, 'y', 14);
-
-  /* front: the windscreen in a rubber seal, wipers, a vent strip, the grille with bright bars, headlights and amber indicators, bumper and plate */
-  along(g, LINE, 1.42, 1.9, 1.98, 1.1, 1.58, 0.006, 0, 0.033, 0.02, 0.98); along(g, GLASS, 1.42, 1.9, 1.98, 1.1, 1.5, 0.01, 0, 0.035, 0.06, 0.94);
-  along(g, DARK, 1.42, 1.9, 1.98, 1.1, 0.56, 0.012, -0.38, 0.045, 0.87, 0.9); along(g, DARK, 1.42, 1.9, 1.98, 1.1, 0.56, 0.012, 0.22, 0.045, 0.87, 0.9);
-  along(g, LINE, 1.98, 1.1, 2.3, 1.0, 1.2, 0.006, 0, 0.035, 0.25, 0.45);
-  box(g, DARK, 0.1, 0.22, 1.7, 2.38, 0.46, 0); box(g, plate, 0.012, 0.1, 0.32, 2.424, 0.46, 0);
-  box(g, DARK, 0.03, 0.16, 0.66, 2.405, 0.8, 0); box(g, CHROME, 0.01, 0.02, 0.62, 2.423, 0.84, 0); box(g, CHROME, 0.01, 0.02, 0.62, 2.423, 0.77, 0);
-  for (const s of [-1, 1]) { box(g, HEAD, 0.04, 0.16, 0.3, 2.405, 0.8, s * 0.6); box(g, AMBER, 0.04, 0.16, 0.1, 2.405, 0.8, s * 0.8); }
-  /* back: the tailgate's window in its seal, the gate's outline, tall tail lights (amber, red, white), a bright strip over the plate, the bumper */
-  box(g, LINE, 0.008, 0.46, 1.22, -2.4, 1.48, 0); box(g, GLASS, 0.012, 0.4, 1.16, -2.406, 1.48, 0);
-  for (const s of [-1, 1]) { box(g, LINE, 0.02, 1.1, 0.012, -2.396, 1.15, s * 0.62); box(g, AMBER, 0.05, 0.12, 0.14, -2.385, 1.23, s * 0.74); box(g, TAIL, 0.05, 0.3, 0.14, -2.385, 1.02, s * 0.74); box(g, HEAD, 0.05, 0.08, 0.14, -2.385, 0.83, s * 0.74); }
-  box(g, LINE, 0.02, 0.012, 1.24, -2.385, 0.6, 0); box(g, CHROME, 0.015, 0.05, 0.5, -2.398, 0.79, 0); box(g, plate, 0.012, 0.11, 0.36, -2.396, 0.68, 0);
-  box(g, DARK, 0.1, 0.22, 1.7, -2.38, 0.46, 0);
-
-  /* each side: three sliding windows in rubber seals with a bright bar down the middle, the cab window, the front door's line and handle, the sill, the rain gutter,
-     a tall mirror, mud flaps. The left side (-z) has the sliding door: its two edges, its handle and the rail it runs back along. */
-  const cabWin = [[0.88, 1.22], [0.88, 1.8], [1.38, 1.8], [1.78, 1.22]], cabSeal = [[0.85, 1.19], [0.85, 1.83], [1.4, 1.83], [1.83, 1.19]];
-  const band = stripe === color ? null : paintOf(stripe, 0.5, 0.2);
-  for (const s of [-1, 1]) {
-    const z = s * 0.853;
-    for (const [x0, x1] of [[-1.95, -1.1], [-0.98, -0.2], [-0.08, 0.7]]) { const xm = (x0 + x1) / 2; box(g, LINE, x1 - x0 + 0.06, 0.66, 0.008, xm, 1.5, z); box(g, GLASS, x1 - x0, 0.6, 0.012, xm, 1.5, s * 0.857); box(g, CHROME, 0.02, 0.6, 0.014, xm, 1.5, s * 0.858); }
-    panel(g, LINE, cabSeal, [], s * 0.849, s * 0.857); panel(g, GLASS, cabWin, [], s * 0.851, s * 0.863);
-    if (band) box(g, band, 4.6, 0.14, 0.014, 0, 0.92, s * 0.857);
-    box(g, LINE, 0.015, 1.45, 0.012, 0.78, 1.175, z); box(g, DARK, 0.14, 0.04, 0.03, 0.92, 1.08, s * 0.862); box(g, LINE, 1.95, 0.012, 0.012, 0.025, 0.46, z); box(g, LINE, 3.5, 0.02, 0.014, -0.45, 1.9, z);
-    if (s < 0) { box(g, LINE, 0.015, 1.45, 0.012, -1.04, 1.175, z); box(g, LINE, 0.015, 1.45, 0.012, -0.14, 1.175, z); box(g, LINE, 1.1, 0.025, 0.014, -1.6, 1.1, z); box(g, DARK, 0.14, 0.04, 0.03, -0.3, 1.08, s * 0.862); }
-    box(g, DARK, 0.06, 0.2, 0.14, 1.7, 1.5, s * 0.9084); box(g, CHROME, 0.008, 0.16, 0.1, 1.668, 1.5, s * 0.915);
-    for (const x of [1.45, -1.4]) box(g, DARK, 0.02, 0.22, 0.22, x - 0.47, 0.2, s * 0.74);
-  }
-  for (const z of [-0.45, 0, 0.45]) along(g, paint, -2.25, 1.96, 1.2, 2.0, 0.14, 0.01, z, 0.035, 0.08, 0.62);   /* the ribs pressed into the roof */
-  for (const [x, z] of [[1.45, 0.74], [1.45, -0.74], [-1.4, 0.74], [-1.4, -0.74]]) wheel(g, 0.33, x, z, 'steel');
-  return g;
-}
+/* ---------- the route minibus: a Toyota Hiace ----------
+   A real model of the Hiace of 2004 on (engine/carmodels.js, CC BY: shared/sources/vehicles/LICENSE.md), its picture washed with the bus's colour.
+   It was a box drawn in code. The stripe is no longer drawn: route buses carried many liveries, and none is sourced here. */
+export function minibus(color = 0xe9ecee) { return engineCar('hiace', { colour: color }); }
 
 /* lay a vehicle on its side (rolled about its length) so the wheels face along the street; `side` is +1 or -1. Wrap it so its position and turn still work. */
 export function overturned(v, side = 1, height = 1.7) {

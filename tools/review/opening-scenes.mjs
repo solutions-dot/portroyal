@@ -16,7 +16,7 @@ try{for(const width of [1280,390,667]){
  for(const game of ['windrush','tivoli']){
   await p.emulateMedia({reducedMotion:'no-preference'});await p.goto(base+'/games/'+game+'/site/',{timeout:120000});await p.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:120000});
   assert.equal(await p.locator('#title .track').isVisible(),false);const bounds=await p.locator('#allgames').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width);
-  if(game==='tivoli'){assert.match(await p.locator('#title').textContent(),/Back-o-Wall/);assert.equal(await p.locator('#title').evaluate(e=>getComputedStyle(e,'::before').animationName),'tivoli-title-drift');await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('#title').evaluate(e=>getComputedStyle(e,'::before').animationName),'none')}
+  if(game==='tivoli'){assert.match(await p.locator('#title').textContent(),/Back-o-Wall/);/* the title draws the street live now (main.js titleView), no picture */}
   await p.screenshot({path:out+'/'+game+'-title-'+width+'.png'});
  }
  assert.deepEqual(errors,[]);results.push({width,ok:true,errors});console.log('PASS opening scenes '+width);await ctx.close();
