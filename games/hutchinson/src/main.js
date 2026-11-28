@@ -469,8 +469,9 @@ async function go(stage, { restore = null, keep = false } = {}) {
   busy = false;
   save();
   const c = CHAPTERS[chapterOf(stage)];
-  if (stage === c.first && !restore && !skipIntro && straightFrom !== true) {
-    /* a chapter opens with its card (the first also says who you are), then its step: often a camera scene */
+  if (stage === c.first && !skipIntro && (restore || straightFrom !== true)) {
+    /* a chapter opens with its card (the first also says who you are), then its step: often a camera scene. A save made on that first step
+       comes back to the card too, not straight into the film (?test=resume, 27 November 2026) */
     card(c.name, stage === FIRST ? [c.intro, GAME.fiction] : [c.intro], [["Begin", () => waits(stage)]]);
   } else if (stage === c.first && straightFrom === true && !restore) {
     titleFade($("fade"), c.name, c.intro, () => waits(stage), QUICK);   /* came straight on: the chapter's title and introduction fade in and out, no click (engine/chapter-end.js) */
