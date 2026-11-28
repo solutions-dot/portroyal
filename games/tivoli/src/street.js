@@ -148,7 +148,7 @@ export function buildStreet(opts = {}) {
      (owner, 28 November 2026: "tivoli street needs light posts and wires"; the wires had all run in one line, the crossarm lay along the street) */
   const poles = [];
   for (let x = 94; x >= -110; x -= 16) poles.push([x, -5.5]);
-  for (let x = 86; x >= -102; x -= 16) poles.push([x, 5.5]);
+  for (let x = 86; x >= -102; x -= 16) if (x !== 38) poles.push([x, 5.5]);   /* none at 38: the big mango at the corner (40, 8.5) stands there (the audit) */
   for (const [x, z] of poles) { const sd = Math.sign(z); SO('pole', x - 0.15, x + 0.15, z - 0.15, z + 0.15, 0, 8.4, 'pole@' + x + ',' + z); SO('pole', x - 0.1, x + 0.1, z - 1.1, z + 1.1, 6.2, 7.7, 'crossarm@' + x + ',' + z);
     box(X.pole, 0.24, 8.4, 0.24, x, 0, z); box(X.pole, 0.14, 0.14, 2.2, x, 7.4, z); for (const o of [-0.9, 0, 0.9]) cyl(X.insul, 0.06, 0.22, x, 7.5, z + o, 6); box(X.frame, 0.06, 0.5, 0.3, x - 0.15, 3.2, z);
     box(X.pole, 0.08, 0.08, 1.6, x, 6.4, z - sd * 0.8); box(X.lamp, 0.5, 0.14, 0.28, x, 6.26, z - sd * 1.5); }   /* the lamp's arm reaches over the road */
