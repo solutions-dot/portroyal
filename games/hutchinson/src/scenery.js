@@ -309,10 +309,16 @@ export function thatchHut(w = 4.2, d = 3.2, { h = 1.9, door = true, seed = 1 } =
   roof.scale.set((w / 2 + 0.55) * 1.414, 1.5, (d / 2 + 0.55) * 1.414);
   if (door) {
     box(0.8, 1.6, 0.06, W.WM.dark, w * 0.16, 0.8, d / 2 + 0.01, g);
-    const leaf = box(0.78, 1.56, 0.04, W.WM.wood, w * 0.16 + 0.62, 0.8, d / 2 + 0.3, g);
-    leaf.rotation.y = 1.15;
+    /* the door hangs on its hinges at the right jamb and stands open, swung out; the window has a board shutter hinged at its left edge, pushed open
+       (owner, 28 November 2026: "the door doesnt open on hinge.. nor the window with a bar". The door stood loose beside its opening, and the shutter
+       was a thin strip across the middle of the window) */
+    const leaf = box(0.78, 1.56, 0.04, W.WM.wood, w * 0.16 + 0.4, 0.8, d / 2 + 0.04, g);
+    leaf.geometry.translate(0.39, 0, 0);
+    leaf.rotation.y = -(1.0 + r() * 0.3);
     box(0.36, 0.36, 0.06, W.WM.dark, -w * 0.26, 1.2, d / 2 + 0.01, g);
-    box(0.4, 0.4, 0.04, W.WM.wood, -w * 0.26, 1.2, d / 2 + 0.035, g).scale.x = 0.14 + r() * 0.1;
+    const shut = box(0.36, 0.36, 0.03, W.WM.wood, -w * 0.26 - 0.18, 1.2, d / 2 + 0.035, g);
+    shut.geometry.translate(-0.18, 0, 0);
+    shut.rotation.y = 0.35 + r() * 0.5;
   }
   return g;
 }

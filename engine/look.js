@@ -100,6 +100,10 @@ class SoftCorners extends GTAOPass {
       if (!skip && o.isMesh) {
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         skip = !m || m.blending === THREE.AdditiveBlending || m.colorWrite === false || (m.transparent && (m.depthWrite === false || m.opacity < 0.6)) || m.side === THREE.BackSide;
+        /* a cut-out (leaves, grass tufts, fretwork, gate bars: alphaTest with a picture) is left out too. This pass draws every mesh as its whole shape, so a
+           card of leaves counted as a solid square, and where cards crowd in a crown it shaded whole squares dark: the "square trees" came back at dusk
+           (seen at the quarters in the Mad Master game, 28 November 2026) */
+        if (!skip && m.alphaTest > 0 && m.map) skip = true;
       }
       if (skip) { o.visible = false; cache.push(o); }
     });

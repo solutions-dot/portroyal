@@ -11,6 +11,7 @@
      - Impression: the layout, sizes and colours, the Myers Ward's verandas, the street, the shops.
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
+import { yardDog } from '../../../engine/dogs.js';
 import * as THREE from 'three';
 import { casuarina as floraCasuarina } from '../../../engine/flora.js';
 import { T, cv, std, solid, flat, box, cyl, plane, grp, rng, mesh } from './gfx.js';
@@ -313,8 +314,11 @@ export function buildSlipe(g) {
   lampG.visible = false;
   const groundAt = (x, z) => { for (const f of out.floors) { const y = f(x, z); if (y) return y; } return Math.abs(x) < 65 && Math.abs(z) > 4.0 && Math.abs(z) < 5.8 ? 0.15 : 0; };   /* the pavements stand 15 cm above the road */
   const [ix, iz] = toMy(...myers.iris);
+  /* a brown yard dog on Slipe Road (engine/dogs.js; owner, 28 November 2026): it ambles along the grass in front of the zinc fence between the shops and stands
+     a while. The game shows it only in the daytime chapters before the fire: never on the night of the fire or after (no animal in a scene of grief). */
+  const dog = yardDog({ points: [[-7, 6.7], [2.6, 6.8], [0.4, 6.25], [-4.6, 6.4]], seed: 6 }); g.add(dog);
   return { walls, bounds: { x0: -47.5, x1: 47.5, z0: -65.5, z1: 7.2 }, start: { x: -26, z: 4.6, yaw: -0.6 }, groundAt,
-    myers, toMy, night, fire, ruin, bus2, lamps, engineBox,
+    myers, toMy, night, fire, ruin, bus2, lamps, engineBox, dog,
     vehicles: [{ id: 'the No. 43 bus at dawn', obj: bus2, path: [[-70, -2.3], [70, -2.3]], half: 1.25, len: 4.5 }],   /* everything that drives: its lane, half its width and half its length (engine/audit.js, auditVehicles) */
     spots: { iris: { x: ix, z: iz, ry: -Math.PI / 2, ground: myers.F1 }, ver: (lx) => { const [x, z] = toMy(lx, -19.3); return { x, z, ry: -Math.PI / 2, ground: myers.F1 }; }, radio: toMy(-10, -19.1), gate: { x: 0, z: -7 }, busstop: { x: -26, z: 5.5 } } };
 }

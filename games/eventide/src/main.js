@@ -486,7 +486,7 @@ async function beginChapter(i, st) {
 }
 function startScene(i, st, specs) {
   enterScene(i, specs); state.started = true; const P = SC.P;
-  if (P.id === 'slipe') { P.night.visible = i === 3; P.ruin.visible = false; P.bus2.visible = false; if (P.fall) P.fall.reset(); wardStill(P); P.myers.group.visible = true; P.fire.setLevel(0); P.lamps.forEach((l) => { l.visible = i === 2 || i === 3; }); wardLights(P, true); }
+  if (P.id === 'slipe') { if (P.dog) P.dog.visible = i <= 1;   /* the yard dog: the daytime chapters before the fire only */ P.night.visible = i === 3; P.ruin.visible = false; P.bus2.visible = false; if (P.fall) P.fall.reset(); wardStill(P); P.myers.group.visible = true; P.fire.setLevel(0); P.lamps.forEach((l) => { l.visible = i === 2 || i === 3; }); wardLights(P, true); }
   if (i === 1) { P.things.forEach((t, k) => { t.visible = true; t.position.set(-13.2 + k * 0.4, 0.81, 2.9); }); if (st >= 22) P.things.forEach((t, k) => placeThing(P, k)); }
   if (i === 3) nightSetup(P, st);
   if (i === 4) P.spray.visible = st >= 54 && story.part === 'flower';
@@ -733,6 +733,7 @@ function update(dt, now) {
   }
   const even = (frameN++ & 1) === 0; for (const n of SC.npcs) if (n.m.visible && !n.amb && (even || n.walker || n.walking)) groundFeet(n.m);   /* people on the move every frame, so their feet stay planted without a bob */
   if (P.fire && P.night.visible) P.fire.tick(dt, (now || 0) / 1000, sceneIsCalm());
+  if (P.dog && P.dog.visible) P.dog.userData.tick((now || 0) / 1000, dt);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
   if (now !== undefined) { audioTick(now / 1000); bubbleTick(now / 1000); stickUI(); nudgeTick(now); }
 }

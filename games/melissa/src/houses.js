@@ -55,7 +55,7 @@ export function house({ w = 6, d = 4.4, h = 2.7, style = 'board', wall = [188, 1
   for (const [x, z] of [[-w / 2 + 0.2, -d / 2 + 0.2], [w / 2 - 0.2, -d / 2 + 0.2], [-w / 2 + 0.2, d / 2 - 0.2], [w / 2 - 0.2, d / 2 - 0.2]]) cyl(0.13, 0.16, 0.3, solid(0x9a968a, 1), x, 0.1, z, g, 8);   /* concrete piers */
   if (block) box(w + 0.06, 0.1, d + 0.06, solid(0xb6b2a6, 0.9), 0, 0.05, 0, g);
   if (porch) {
-    box(w + 0.4, 0.14, 1.6, WOODD, 0, 0.2, d / 2 + 0.8, g); for (const x of [-w / 2, 0, w / 2]) box(0.12, 2.4, 0.12, WOOD, x, 1.4, d / 2 + 1.5, g);
+    box(w + 0.4, 0.14, 1.6, WOODD, 0, 0.2, d / 2 + 0.8, g); for (const x of [-w / 2, -0.95, 0.95, w / 2]) box(0.12, 2.4, 0.12, WOOD, x, 1.4, d / 2 + 1.5, g);
     box(1.2, 0.18, 0.4, WOODD, 0, 0.09, d / 2 + 1.7, g);
     if (roof === 'on') { const pz = box(w + 0.6, 0.05, 1.9, zincMat(roofRgb), 0, 2.66, d / 2 + 0.9, g); pz.rotation.x = 0.1; }
     else { box(w + 0.5, 0.08, 0.1, WOODD, 0, 2.62, d / 2 + 1.5, g); box(w + 0.5, 0.08, 0.1, WOODD, 0, 2.62, d / 2 + 0.1, g); for (const x of [-w / 2, 0, w / 2]) { const rf = box(0.07, 0.1, 1.9, WOOD, x, 2.64, d / 2 + 0.8, g); rf.rotation.x = 0.1; } }

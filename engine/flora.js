@@ -88,8 +88,20 @@ export function leafMat() {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         { vec4 fw = modelMatrix * vec4(position, 1.0); float fa = uFloraWind * 1.3 + fw.x * 0.83 + fw.z * 1.17 + fw.y * 0.6;
           transformed += vec3(sin(fa) * 0.035, sin(fa * 1.31 + 1.7) * 0.022, cos(fa * 0.87) * 0.035); }`);
+    /* light comes through leaves. A card facing away from a low sun was lit by nothing and drew as a black square against the dusk sky (seen at the
+       quarters in the Mad Master game, 28 November 2026). Each leaf now also takes a share of the sky's light as if it faced up, and a share of the
+       sun's as if it shone through, so the shaded side of a crown is dark green, never black. It follows the scene's own lights, so nothing glows at night. */
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 fl = ambientLightColor * 0.5;
+        #if NUM_HEMI_LIGHTS > 0
+          fl += getHemisphereLightIrradiance(hemisphereLights[0], normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)) * 0.5;
+        #endif
+        #if NUM_DIR_LIGHTS > 0
+          fl += directionalLights[0].color * 0.22;
+        #endif
+        reflectedLight.indirectDiffuse += fl * material.diffuseColor * RECIPROCAL_PI; }`);
   };
-  _leaf.customProgramCacheKey = () => 'flora-leaf';
+  _leaf.customProgramCacheKey = () => 'flora-leaf-2';
   startWind();
   return _leaf;
 }
