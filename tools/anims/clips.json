@@ -138,5 +138,6 @@
  "SitSwitches": "Pilot_Flips_Switches.fbx",
  "Wave2": "Waving.fbx",
  "FishIdle": "Fishing_Idle.fbx",
- "StandPoseM2": "Male_Standing_Pose_2.fbx"
+ "StandPoseM2": "Male_Standing_Pose_2.fbx",
+ "WalkCircle": "Walk_In_Circle.fbx"
 }

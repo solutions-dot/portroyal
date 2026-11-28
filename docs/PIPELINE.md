@@ -176,6 +176,17 @@ The head-load clips are planned for a load about 0.2 m in radius and 0.25 m tall
 | `StopWalkM2` | `Walk_To_Stop_M.fbx` | a man walking, then stopping (plays once) |
 | `BoxIdle2` | `Box_Idle_1.fbx` | the same movement as `BoxIdle` (a duplicate download) |
 
+**Clips added on 28 November 2026.** The owner uploaded four Mixamo clips (Mixamo terms, as above) for more varied idles and talk. They are in the library for future work; no game plays them yet, and no `anim-clips.json` lists them, so only Port Royal (which takes the whole library) downloads anything new. `check_clips.mjs` showed three of the four are the same movement as clips already in the library (0.00 degrees apart in every pose), so those three were not added again: use the existing names.
+
+| Clip | Source file | What it shows |
+|---|---|---|
+| `WalkCircle` | `Walk_In_Circle.fbx` | walking slowly round a loop, about 2.6 by 5 m, back to the start (17.4 s, seam 0.00 degrees; not In Place). The packer takes out the movement over the ground, as for every walk, so in the library it walks on the spot while the body turns one full circle. It is in neither `WALKS` nor `STANDING` in `engine/anim.js`. To use it as a restless "pacing while waiting" idle, a game must move the person round the loop itself (or the clip must keep its root motion), give them room, and teach `engine/ambient.js` that this standing person moves, or `?test=ambient` reports a slide. |
+| (none: use `TalkM2`) | `Talking.fbx` | the same movement as `TalkM2` (`Talking_M2.fbx`), a duplicate download |
+| (none: use `TalkM1` or `Talk2`) | `Talking_1.fbx` | the same movement as `TalkM1` and `Talk2`, a duplicate download |
+| (none: use `Argue`) | `Standing_Arguing_2.fbx` | the owner's second download of `Standing_Arguing.fbx`, the same movement as `Argue` (saved under a new name so the first stayed) |
+
+The owner's aim for these (27 November 2026): idles and talk gestures that vary more and suit the situation and the line being said. That choice belongs in the engine (rule 10): the default idle and talk lists in `engine/ambient.js` (`TALKS`, `TALKS_M`, `TALKS_F` and the idle mix in its idle chooser), the fidget list in `engine/anim.js`, and a mood on each dialogue line (calm talk, `Argue`, `Nod`, `Agree`, `Shrug`) picked up by the talk code. Any new standing clip goes in `STANDING` and is checked with `tools/review/posture-probe.mjs`.
+
 **A new body for Mixamo.** Set top-level `"fbx": true` in a recipe and `era.py` also writes `build/people/<name>_for_mixamo.fbx`, a rest-pose copy with skin to upload to mixamo.com.
 
 ## 3. Buildings, ships, textures: `tools/blender/`
