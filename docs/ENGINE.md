@@ -847,3 +847,25 @@ The owner, of the first hand-built cars: "did you check for models of some of th
 - **Provenance matters.** Two candidates were refused because their material names suggest they were taken from commercial games, whatever licence their uploaders chose. Prefer a model whose maker says they made it.
 - **Still code-built** (no good free model found): Morris Minor, Austin A60 Cambridge, Volkswagen Beetle, Toyota Corolla E70 and E140, Toyota Probox, and all buses and lorries.
 - **Weight.** The Anglia is 18,000 triangles and the Hiace van 17,700: fine for a few parked cars, too heavy for a crowd of them on a phone. Simplify further if a place needs many.
+
+## Carried loads: put down and taken up with the body (`engine/carryload.js`, 28 November 2026)
+
+Owner, 28 November 2026: "when carrying we need to ensure hands position properly, and if they are dropping off, as in Kendal, they are placed down at the end of a clip so it looks realistic."
+
+Before this, `engine/ambient.js` hid a carrier's load at the bottom of the bend (`spec.show`), so a basket that had tipped forward on a bending head vanished and nothing was left on the ground (seen by eye in Kendal's railway works, Chapter 1). Now `carryLoad({ obj, make, pose, lift, held })` builds a rig per carrier and a game gives its hooks to the person's life spec:
+
+```js
+const rig = carryLoad({ obj: load, make: () => hamper(0x9a7a48) });   // after hold() / grip() has parented obj to the body
+spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
+```
+
+- **Hands:** both palms hold the load's sides while it moves (`handsOn(model, item, weight)` in `engine/grip.js`, a two-bone reach per arm). The rig gives `gripTick` a `{ reach, bones }` entry, so the reach runs after the mixer and the arms get the same posture handling as the hand that steadies a head load. The weight eases the arms onto the load and off it.
+- **Put down:** the load comes off the head upright and is held about half a metre in front of the face (so it clears the head and the hat) as the body bends, then settles on its spot by the lowest point of the bend and **stays** (a pile of six, the oldest spot reused). The first spot is straight ahead where the hands reach; the next two sit beside it, then a row further on.
+- **Take up:** a copy waits on the ground and grows in as the hands come to it, then rises in front of the face to the carrying place and ends **exactly** where the game first put it.
+- **When:** the load reaches the ground (or leaves it) when the hands are lowest in the bend clip. `handsLowAt(model, clip)` finds that moment once per clip by posing the body at 41 points and putting it back. The engine's own bend point is the hips' lowest, which in `PickUp` comes late, as the knees bend to rise: the basket was held out at waist height for four seconds first. Without hands or tracks the rig falls back to the engine's point.
+- **The next load waits:** after the first trip, when a load is put down the next one appears at the pick-up spot (far from the carrier), full size, so nothing grows out of the ground in front of them.
+- One object shows the load in every frame, nothing jumps, and a copy takes over in the very place the load reached. A copy is the size of the carried load. A body with no hands lowers it straight down.
+- `engine/ambient.js` calls `spec.hand.start / step / land / end` during the `PickUp` bend (`land` at the lowest point, read from the clip); without `spec.hand` the old `show` and `put` still work.
+- `ambientCheck` (`?test=ambient`) reports a carrier that switches a load with `spec.show` but has no `spec.hand` ("the load vanishes at the bottom of the bend").
+- `tests/carryload.mjs` checks all of it with real three.js objects. Kendal's basket and bunch carriers use it; the game's own pile code is gone (rule 10).
+

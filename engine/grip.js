@@ -77,7 +77,7 @@ export function gripTick(model) {
   if (!gs.length && !last) return;
   const active = new Map(), bones = new Set();
   for (const g of gs) {
-    if (g.steady) { for (const bone of g.bones) bones.add(bone); }
+    if (g.steady || g.reach) { for (const bone of g.bones) bones.add(bone); }
     else if (!g.wrap || g.wrap.parent) {
       // Holding an item takes over from the arm's standing posture correction.
       if (!active.has(g.hand) || g.wrap) active.set(g.hand, g);
@@ -97,6 +97,7 @@ export function gripTick(model) {
     if (g.wrap) { g.hand.updateWorldMatrix(true, false); g.wrap.quaternion.copy(wq(g.hand)).invert().multiply(mq); }
   }
   for (const g of gs) if (g.steady) steadyTick(model, g);
+  for (const g of gs) if (g.reach) g.reach(model);   /* both hands on a load being put down or taken up (engine/carryload.js), after the mixer has posed the arms */
   endPoseCorrection(bones);
 }
 
@@ -113,6 +114,24 @@ export function reachTo(model, side, T) {   /* two-bone reach: shoulder, elbow, 
   const ang = (c) => Math.acos(Math.min(1, Math.max(-1, (a * a + b * b - c * c) / (2 * a * b))));
   const ax = _s[3].copy(E).sub(S).cross(_s[4].copy(W).sub(E)); if (ax.lengthSq() > 1e-10) { ax.normalize(); rotW(el, _sq.setFromAxisAngle(ax, -(ang(c1) - ang(c0)))); }
   const W2 = wr.getWorldPosition(_s[2]); rotW(up, _sq.setFromUnitVectors(W2.sub(S).normalize(), _s[4].copy(T).sub(S).normalize())); return true;
+}
+/* handsOn(model, item, weight): both palms on the two sides of item, at its middle height (owner, 28 November 2026: "when carrying we need to ensure hands
+   position properly"). engine/carryload.js gives it to gripTick as a { reach, bones } entry while a load is put down or taken up; weight 0 to 1 eases the arms
+   from the clip's own pose onto the load and back. Two-bone reach per arm, as steadyContact does for the hand that steadies a head load. */
+export const armBones = (model) => ['Left', 'Right'].flatMap((s) => [model.getObjectByName('mixamorig' + s + 'Arm'), model.getObjectByName('mixamorig' + s + 'ForeArm')]).filter(Boolean);
+export function handsOn(model, item, weight) {
+  if (!(weight > 0) || !item || !item.visible) return;
+  model.updateMatrixWorld(true); _sb.setFromObject(item); if (_sb.isEmpty()) return;
+  const ctr = _sb.getCenter(new THREE.Vector3()), size = _sb.getSize(new THREE.Vector3()), left = new THREE.Vector3(1, 0, 0).applyQuaternion(wq(model)); left.y = 0; left.normalize();
+  const half = Math.min(size.x, size.z) / 2, w = Math.min(1, weight);
+  for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
+    const arm = model.getObjectByName('mixamorig' + side + 'Arm'), elbow = model.getObjectByName('mixamorig' + side + 'ForeArm'), h = model.getObjectByName('mixamorig' + side + 'Hand'); if (!arm || !elbow || !h) continue;
+    const P = ctr.clone().addScaledVector(left, sign * (half + 0.02)), k = model.getObjectByName('mixamorig' + side + 'HandMiddle1');
+    const armBefore = arm.quaternion.clone(), elbowBefore = elbow.quaternion.clone();
+    for (let it = 0; it < 2; it++) { const hw = wp(h), pm = k ? hw.clone().lerp(wp(k), 0.6) : hw; reachTo(model, side, P.clone().sub(pm.sub(hw))); }
+    arm.quaternion.slerp(armBefore, 1 - w); elbow.quaternion.slerp(elbowBefore, 1 - w);
+  }
+  model.updateMatrixWorld(true);
 }
 export function steadyLoad(model, item) {
   const limbs = ['Left', 'Right'].map(side => {

@@ -336,3 +336,5 @@ Use this as the work list for clothes. `people-check` measures surfaces, so it a
 - `?shot=film&key=<film>&at=<s>&ui=1`: the camera scene as a player sees it, with the black bars and the words in the lower bar. Without `&ui=1` the bars are off and the words float in a box over the picture, which is not what players see.
 - `?shot=fill&key=<task>&at=<0..1>&ui=1`: a task's filling close-up (`TASKS[key].fill`, the calabash at the stream) held at a point.
 - Any angle on a held scene: set `S.view = { pos, look }` and `S.viewOverFilm = true` through `window.__GAME` (dev only) to look at a boat from the side, the top or water level (the six-angle sheets used for the canoes).
+
+**Clips (28 November 2026):** `tests/clips.mjs` (in `npm test`) checks every game's clips: each shipped clip is in the library, each clip the source names is shipped, and no new game has its own talk rotation. Known faults sit in lists at the top of the file and can only shrink. See `docs/CAST_MOTION.md`, section 5.
