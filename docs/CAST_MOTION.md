@@ -1,13 +1,17 @@
-# Cast motion: gestures, movement and actions that match the words
+# Cast motion: gestures, movement, faces and talking that match the words
 
-Read this before changing how any person in any game talks, idles, gestures, moves or acts. It holds the goal, how things stand, the plan, the audit, and the full list of every animation clip the games can play.
+**BEGIN HERE.** This is the one place to start the owner's next big task (28 November 2026). If you were told "begin at docs/CAST_MOTION.md", the task is everything in this file plus `docs/TALKING_FACES.md`, which is its second half. Read both in full, then the files they point to (`docs/ENGINE.md`, `docs/PIPELINE.md` section 2, `docs/AUDIO.md`, `docs/STANDARD.md`, `docs/TESTING.md`, and each game's own doc before touching that game). Then start at step 1 of the order of work below and keep going.
+
+**The task in one paragraph.** Make every person in every game move, gesture, act and talk in a way that matches the situation, the mood, and the words being spoken, captioned or narrated. When a line is spoken, its words, recording, gesture, the listener's reaction and the mouth all match and start and stop together. Make idles varied and suited to the place. **Put the unused clips to work**: 71 of the 166 clips are shipped by no game (marked "no game yet" in section 6); find the places in each game where one fits better than what is there now (a person who should fold their arms, lean on a rail, hold a lantern at night, harvest, chop wood, nod yes or shake their head no, sit down or stand up, push a cart, eat), use it there with its prop or seat, and ship it in that game's `anim-clips.json`. Never force a clip in where it does not fit the story, the period or the person, and never use one that rule 4 bans.
+
+This file also holds the goal in the owner's words, how things stand, the plan, the audit, and the full list of every animation clip the games can play.
 
 **One big task, next (owner, 28 November 2026): movements, faces and talking together.** This document (gestures, idles, movement, actions) and `docs/TALKING_FACES.md` (mouths that move with the voice) are two halves of one project: when a person speaks, the line's words, its recording, its gesture, the listener's reaction and the mouth all match and start and stop together. Plan and build them as one, around one shared idea of "a line being spoken" in the engine. Suggested order inside the task:
 
 1. **One line timeline in the engine.** Extend `engine/filmvoice.js` (which already plays every voice, rule 17) so each spoken line tells the cast when it starts, how long it is, who speaks, who listens and its mood. Gestures (this document, section 3) and mouths (`docs/TALKING_FACES.md`, section 3) both follow it.
 2. **Gestures and listener reactions** from the line's mood (section 3 below), replacing each game's round-robin.
 3. **Mouths**: the body rebuild with a mouth shape, then driven by the voice through the same timeline.
-4. **Varied idles and actions the story names** (section 3, steps 4 and 5).
+4. **Varied idles, actions the story names, and the unused clips put to work** (section 3, steps 4 and 5): go through each game's places, people and story steps and give the right clip to each person, using the "no game yet" clips wherever they fit better than what is there.
 5. **One combined audit** covering both lists (section 5 here and section 5 of `docs/TALKING_FACES.md`), wired into every game's dev build, then every game brought over one at a time, with every person fully checked (rule 15).
 
 Commit in small steps (one engine piece, one game at a time) so each change can be checked, but treat the whole as one task with one goal.
