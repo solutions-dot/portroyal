@@ -215,3 +215,6 @@ The owner: "a quality pass in the windrush house for more detailed looks... deta
 
 Checks: `?auto=1` AUTO END 85, FLOW 0; `?test=audit` 0 in all nine places (a fridge cutting 5 cm into the kitchen wall was moved); `?test=layout` LAYOUT UI 0 at 390x800 and 667x375.
 
+## Character voices (28 November 2026)
+
+62 of 71 lines recorded, directed line by line (emotion and pace, because the game is for children), balanced to -19 LUFS and wired through `SV.line` in `src/ui.js`. `node tools/audio/windrush-cast.mjs --write` makes `voice-cast.json`. The player ("You") is silent. Voices: May "Shauna", Samuel "Buju Male", Iris (elderly, 2018) "Ms lou", Pearl "Old Jamaican lady", Lionel "Michael Sharpe" (the owner's saved voices); Mr Hart "Archie" and Mr Gray "Roy" (Cartesia library, British: the owner said both are white English men, so British accents). **Still waiting for UK-accent voices for three Black British women (owner, 28 November 2026): Celia (3 lines), Anita (3) and Asha (3).** Add them to `V` and `CAST` in the cast script, run `--write`, record the missing lines (`node tools/audio/fetch-lines.mjs windrush 0 voice-cast.json missing`), balance with `balance-dir.mjs windrush --write` and check by transcription.
