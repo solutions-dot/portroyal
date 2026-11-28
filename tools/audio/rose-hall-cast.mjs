@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/rose-hall/", import.meta.url).pathname;
-const V = { bryan: "41f3f9c6-d6e2-438a-af5a-2069a61d62ba", tia: "dac044c3-0e78-4d47-913b-6e47e80e8e3e", lindo: "74a89262-c877-4580-af34-28b50a665413", reid: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd" };
+const V = { bryan: "ed788daa-b057-48f5-9b02-b2bd28179002", tia: "dad7a35f-9f07-4f22-9834-5be3db014d36", lindo: "74a89262-c877-4580-af34-28b50a665413", reid: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd" };
 /* owner, 27 November 2026: Miss Bryan "woman (middle aged)", Tia "Kofee" (girl younger, owner 27 Nov 2026) (Rosie was too abrasive), Mrs Lindo dorraine samuels, Sister Reid "Woman generic" */
 export const CAST = { "Miss Bryan": ["bryan", "content", 0.97], Tia: ["tia", "content", 1.03], "Mrs Lindo": ["lindo", "neutral", 0.97], "Sister Reid": ["reid", "neutral", 0.95] };
 const MOOD = (who, i, t) => (who === "Miss Bryan" && /\b(real cruelty|names|held|stones)\b/i.test(t) ? ["sad", 0.93] : /!/.test(t) ? ["excited", Math.max(CAST[who][2], 1.03)] : who === "Tia" && /\b(afraid|scared|shak|arm|dark|shadow)\b/i.test(t) ? ["sad", 0.97] : null);
