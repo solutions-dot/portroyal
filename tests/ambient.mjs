@@ -36,7 +36,7 @@ function yard(o = {}) {
   P.w.forEach((n) => life.add(n, { kind: 'wander', area: [1, 1, 23, 15] }));
   P.chat = [person(12, 11, { sex: 'm' }), person(13, 11), person(12, 12, { sex: 'f' })]; P.chat.forEach((n) => life.add(n, { kind: 'chat', group: 'well', at: [12.5, 11.5] }));
   P.sit = [person(6, 14.2), person(6.7, 14.2)]; P.sit.forEach((n, i) => life.add(n, { kind: 'sit', group: 'bench', seat: { top: 0.45, x: 6 + i * 0.7, z: 14.2, ry: Math.PI }, clips: ['SitIdle', 'SitPoseM'] }));
-  P.carry = person(19, 6); life.add(P.carry, { kind: 'work', between: [[19, 6], [22, 10]], show: () => {} });
+  P.carry = person(19, 6); life.add(P.carry, { kind: 'work', between: [[19, 6], [22, 10]], show: () => {}, hand: { start() {}, step() {}, land() {}, end() {} } });
   P.errand = person(1.5, 13); life.add(P.errand, { kind: 'errand', from: [1.5, 13], to: [10, 14.5], walk: 'CarryBagWalk', prop: 'bag' });
   P.watch = person(22, 14.5); life.add(P.watch, { kind: 'watch', at: [12.5, 11.5], react: ['Clap', 'Point'] });
   P.kids = [person(4, 3.5, { scale: 0.8 }), person(6, 2.5, { scale: 0.8 })];

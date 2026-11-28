@@ -797,3 +797,22 @@ Clips: `tools/audio/card-text.mjs <game> [cardKeys] --write` lists the cards and
 - **A first step held behind its card:** in Xaymaca, Rose Hall, The Shark Papers and Air Jamaica, `go(FIRST, { hold: true })` waits for the first chapter card's Begin (the opening film played behind the card, two voices at once).
 
 - **Look lines (28 November 2026):** `engine/lookshot.js` holds each line until its voice and pause are over; see "Story voice" above. Check a look's timing in a dev build with `window.__FV.active()` (Xaymaca exposes the voice channel).
+
+## Carried loads: put down and taken up with the body (`engine/carryload.js`, 28 November 2026)
+
+Owner, 28 November 2026: "when carrying we need to ensure hands position properly, and if they are dropping off, as in Kendal, they are placed down at the end of a clip so it looks realistic."
+
+Before this, `engine/ambient.js` hid a carrier's load at the bottom of the bend (`spec.show`), so a basket that had tipped forward on a bending head vanished and nothing was left on the ground (seen by eye in Kendal's railway works, Chapter 1). Now `carryLoad({ obj, make, pose, lift, held })` builds a rig per carrier and a game gives its hooks to the person's life spec:
+
+```js
+const rig = carryLoad({ obj: load, make: () => hamper(0x9a7a48) });   // after hold() / grip() has parented obj to the body
+spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
+```
+
+- **Put down:** the load leaves the head or hands and goes between the two hands as they go down, then settles on its spot and **stays** (a pile of six, the oldest spot reused). The first spot is straight ahead where the hands reach; the next two sit beside it, then a row further on.
+- **Take up:** a copy waits on the ground and grows in as the hands come to it, then rises between the hands to the carrying place and ends **exactly** where the game first put it.
+- One object shows the load in every frame, nothing jumps, and a copy takes over in the very place the load reached. A copy is the size of the carried load. A body with no hands lowers it straight down.
+- `engine/ambient.js` calls `spec.hand.start / step / land / end` during the `PickUp` bend (`land` at the lowest point, read from the clip); without `spec.hand` the old `show` and `put` still work.
+- `ambientCheck` (`?test=ambient`) reports a carrier that switches a load with `spec.show` but has no `spec.hand` ("the load vanishes at the bottom of the bend").
+- `tests/carryload.mjs` checks all of it with real three.js objects. Kendal's basket and bunch carriers use it; the game's own pile code is gone (rule 10).
+
