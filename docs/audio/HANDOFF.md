@@ -1,6 +1,6 @@
 # Audio handoff: where the voice work stands (28 November 2026)
 
-**Read this first. Everything below the line `---` is history and kept for the reasons behind decisions.** Branch `claude/affectionate-dirac-3jvte2` was merged to `main` on 27 November 2026 (PR #179, merge commit 37f8c285) and later work is committed on the same branch; nothing is uncommitted. The owner is moving the project to another assistant, so this page says what exists, how to carry on, and what is left.
+**Read this first. Everything below the line `---` is history and kept for the reasons behind decisions.** Branch `claude/affectionate-dirac-3jvte2`: PR #179 was merged to `main` on 27 November 2026 and the later voice work (Eventide, Morant Bay, Bog Walk, Garvey and the rule 3 and rule 4 changes) is on `main` too; only this documentation commit is on the branch alone until the owner asks for a merge. The owner is moving the project to another assistant, so this page says what exists, how to carry on, and what is left.
 
 ## Status board, all 16 games (menu order)
 
