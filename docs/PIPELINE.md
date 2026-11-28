@@ -176,7 +176,7 @@ The head-load clips are planned for a load about 0.2 m in radius and 0.25 m tall
 | `StopWalkM2` | `Walk_To_Stop_M.fbx` | a man walking, then stopping (plays once) |
 | `BoxIdle2` | `Box_Idle_1.fbx` | the same movement as `BoxIdle` (a duplicate download) |
 
-**Clips added on 28 November 2026.** The owner uploaded four Mixamo clips (Mixamo terms, as above) for more varied idles and talk. They are in the library for future work; no game plays them yet, and no `anim-clips.json` lists them, so only Port Royal (which takes the whole library) downloads anything new. `check_clips.mjs` showed three of the four are the same movement as clips already in the library (0.00 degrees apart in every pose), so those three were not added again: use the existing names.
+**Clips added on 28 November 2026.** The owner uploaded four Mixamo clips (Mixamo terms, as above) for more varied idles and talk. They are in the library for future work; no game plays them yet and no `anim-clips.json` lists them, so no game downloads anything new (Port Royal now has its own list too: 45 clips). `check_clips.mjs` showed three of the four are the same movement as clips already in the library (0.00 degrees apart in every pose), so those three were not added again: use the existing names.
 
 | Clip | Source file | What it shows |
 |---|---|---|
