@@ -11,7 +11,7 @@ const shipped = (g) => new Set(JSON.parse(readFileSync(`games/${g}/anim-clips.js
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
 
 /* Known faults, 28 November 2026. Fix the game, then delete the entry. */
-const NAMED_NOT_SHIPPED = { kendal: ['Carry', 'CarryIdle'] };   /* the worker45 extras and the crate carry ask for them; the build drops them, so those people stand on the plain Idle */
+const NAMED_NOT_SHIPPED = {};   /* none now. Kendal's Carry and CarryIdle were dead references (the road navvies' starting poses and an unused crate-load branch); removed 28 November 2026 */
 const OWN_TALK_ROTATION = ['bog-walk', 'eventide', 'garvey', 'kendal', 'melissa', 'nanny', 'port-royal', 'tivoli'];   /* TALKS[talkN++ % 3] in the game's own code: to be replaced by the engine's gesture chooser (rule 10) */
 
 /* clip names a game's player-facing source asks for. dev.js and the ?test= pose lists are test code, not play. */

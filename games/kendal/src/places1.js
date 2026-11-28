@@ -45,7 +45,8 @@ export function buildRoad() {
      (engine/beasts.js, the shared rigged horse; owner, 27 November 2026) */
   const lame = horse(0x5a3a26, { saddle: true, bridle: true, idle: 'Idle_Headlow' }); lame.position.set(0.5, 0, 3.4); lame.rotation.y = PI; g.add(lame); walls.push([-1.25, 3.05, 1.75, 3.75]);
   people.push(person('surveyor', 'surveyor', 'The surveyor', 31, -2.2, PI * 0.9, { h: 1.78 }));
-  extras.push(extra('worker45', 33.4, -4.7, 0.3, 'Carry'), extra('worker45', 17.5, -4.5, -0.8, 'CarryIdle'), extra('worker45', 41, -4.3, PI, 'Idle'), extra('worker45', 38, -6.5, PI * 0.5, 'Talk2', { ground: 0.6 }));
+  /* the four navvies' starting poses: life.js (road) takes them over at once (two carry baskets on their heads, two chat), so they start on the Idle; Carry and CarryIdle are not shipped by this game */
+  extras.push(extra('worker45', 33.4, -4.7, 0.3, 'Idle'), extra('worker45', 17.5, -4.5, -0.8, 'Idle'), extra('worker45', 41, -4.3, PI, 'Idle'), extra('worker45', 38, -6.5, PI * 0.5, 'Talk2', { ground: 0.6 }));
   return { id: 'road', group: g, walls, bounds: { x0: -40, x1: 46, z0: -7, z1: 7 }, start: { x: -36, z: 0.6, yaw: -PI / 2 }, people, extras, env: ENV.hazy, mule: bess, goods, goodsText: ['A basket of yams goes into the left pannier.', 'A sack of provisions goes into the right one.', 'A bunch of bananas is tied on top.'],
     spots: { mule: [-26, 4.4], end: [24, 0] }, tick: (dt, t) => { if (bess.userData.tick) bess.userData.tick(t); } };
 }

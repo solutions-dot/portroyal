@@ -27,6 +27,7 @@ That means:
 - **Narration and films match too.** When a caption or the narrator says someone points, waves, kneels, cries, pulls a rope or opens a chest, the person on screen does it, at that moment.
 - **Idles vary and suit the place and mood.** Background people rest in different ways (folded arms, leaning on a rail, holding a lantern at night, an old person's stoop), suited to the scene and its mood, so nobody stands like a statue and two people side by side do not move in step.
 - **Actions are really done.** When the story says someone harvests, chops wood, pushes a cart or eats, the body does that, with the thing in hand (rules 3, 13 and 14).
+- **Carrying is done properly** (owner, 28 November 2026). A carrier's hands sit on the load (or steady it on the head) in every frame of the walk, and a load is never snapped on or off: when someone drops off or picks up, the body bends or reaches, the load is **placed on the ground (or taken from it) at the end of that clip**, stays where it was put, and only then do they go on. Kendal does this for its banana bunches (`s.life.put`, a pile by the wagon). Its two basket carriers on the railway works do not yet: the engine hides the basket at the bottom of the bend (`engine/ambient.js`, `s.show`) and no `put` leaves it on the ground. Fix it in the engine for every carrier (rule 10).
 - **More variety, never busy or wrong.** The aim is a living, believable cast for children aged 6 and up: varied but calm, true to the period and the person, never comic over something sad (rule 4 and rule 16's spirit).
 
 All the owner's rules still hold, above all: rule 4 (difficult history; some clips are banned, see below), rule 10 (fix it in the engine, not game by game), rule 12 (people stand straight), rule 15 (check every person fully), rule 17 (one voice at a time).
@@ -86,6 +87,7 @@ Build a gesture check in the engine and wire it into every game's dev build, as 
 - a clip that does not fit the line's mood (a happy or lively clip on a sad line or in a sad scene; a talk clip on a line where the person is meant to be silent, such as Nanny, who never speaks);
 - a listener who does not react to a line meant for them;
 - a banned clip, a clip the game does not ship, a standing clip on a seated person or the other way round, a gesture with a hanging thing in the hand, a prop clip with nothing in the hand;
+- a carrier whose hands are off the load, or a load that appears or vanishes instead of being put down or taken up (a drop-off with no `put`, a pick-up from empty ground);
 - a caption or goal that names an action the person on screen does not do;
 - a background crowd in step (two people side by side on the same clip at the same time).
 

@@ -34,7 +34,7 @@ import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js'
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
 import { ENV, mixEnv, makeRig, TRACK_Y } from './common.js';
 import { makeSmoke, spin } from './trains.js';
-import { lantern, hamper, bucket, bananaBunch, flowers, attach, hold, suitcase, crate, guitar, banjo, PM } from './props.js';
+import { lantern, hamper, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
 import { buildRoad, buildStation45, buildRide45, buildHill } from './places1.js';
 import { buildKingston57, buildCoach, buildBeach, buildCrash, buildMemorial } from './places2.js';
 import { CHAPTERS, CHAPTER_END, TALK, LATER, JOURNAL } from './content.js';
@@ -170,8 +170,8 @@ function makeBody(s) {
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](); if (o.userData.instrument) { strap(m, o); continue; } carry(bone, o, GRIP[prop]); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) s._flame = o.userData.flame; }
   if (s.lamp) { const o = lantern(); carry('RightHand', o, GRIP.lantern); m.userData.held.push({ obj: o, bone: 'RightHand', label: 'lamp' }); s._flame = o.userData.flame; }
   if (!seated && !s.noSpread) spreadArms(m, /^(woman|girl|guide)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets (engine/grip.js) */
-  const load = s.life && s.life.load; if (load) { const o = load === 'crate' ? crate(0.42, 0x8a6a42) : load === 'basket' ? hamper(0x9a7a48) : bananaBunch(0.9); o.userData.noBatch = true;   /* a load carried by a background worker (engine/ambient.js shows and hides it with spec.show) */
-    if (load === 'crate') between(m, o, 'CarryIdle', 0.17); else if (load === 'basket') { hold(m, 'Head', o, GRIP.basket); steadyLoad(m, o); } else { const w = new THREE.Group(); o.rotation.z = PI / 2; w.add(o); w.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()); o.position.set(-c.x, -c.y, -c.z);   /* the bunch lies centred on the head, not hung out to one side from its stalk end (owner, 21 Nov 2026) */
+  const load = s.life && s.life.load; if (load) { const o = load === 'basket' ? hamper(0x9a7a48) : bananaBunch(0.9); o.userData.noBatch = true;   /* a load carried by a background worker (engine/ambient.js shows and hides it with spec.show) */
+    if (load === 'basket') { hold(m, 'Head', o, GRIP.basket); steadyLoad(m, o); } else { const w = new THREE.Group(); o.rotation.z = PI / 2; w.add(o); w.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()); o.position.set(-c.x, -c.y, -c.z);   /* the bunch lies centred on the head, not hung out to one side from its stalk end (owner, 21 Nov 2026) */
       /* and it rests on the head: its stalk 13 cm above the top of the head or the hat, so the head sits in among the hands of fruit. Set by the bunch's lowest finger tip it hung in the air (owner, 22 Nov 2026) */
       m.updateMatrixWorld(true); const hb = m.getObjectByName('mixamorigHead'), ht = m.getObjectByName('mixamorigHeadTop_End'), V3 = new THREE.Vector3(); let top = ht ? ht.getWorldPosition(V3).y : hb.getWorldPosition(V3).y + 0.19;
       if (s.hat) top += 0.05;   /* a straw hat's crown stands about 5 cm above the head */
@@ -191,12 +191,6 @@ function strap(m, item) {
   item.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); item.position.copy(r).addScaledVector(x, 0.06).addScaledVector(fw, -0.05); item.scale.setScalar(m.scale.x); item.updateMatrixWorld(true); sp.attach(item);
 }
 /* a box held in front in both hands (the Carry clips): put it between the hands of that clip's pose, a little below them */
-function between(m, item, clip, drop = 0.1) {
-  const c = m.userData.anim, a = c && c.get(clip); if (!a) return; c.base.setEffectiveWeight(0); a.reset().play(); c.mx.update(0); m.updateMatrixWorld(true);
-  const l = m.getObjectByName('mixamorigLeftHand').getWorldPosition(new THREE.Vector3()), r = m.getObjectByName('mixamorigRightHand').getWorldPosition(new THREE.Vector3()), sp = m.getObjectByName('mixamorigSpine') || m;
-  item.position.copy(l).add(r).multiplyScalar(0.5); item.position.y -= drop; item.rotation.set(0, m.rotation.y, 0); item.scale.setScalar(m.scale.x); item.updateMatrixWorld(true); sp.attach(item);
-  a.stop(); c.base.setEffectiveWeight(1); c.mx.update(0);
-}
 const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 const PL = {}; let cur = null;
 setEnv(ENV.morning);
