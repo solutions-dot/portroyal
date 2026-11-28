@@ -16,6 +16,11 @@ This file also holds the goal in the owner's words, how things stand, the plan, 
 
 Commit in small steps (one engine piece, one game at a time) so each change can be checked, but treat the whole as one task with one goal.
 
+## Progress (28 November 2026)
+
+- **Done:** the dialogue model in the engine (`createDialogueCast`, `docs/ENGINE.md` "Dialogue cast"): mood-matched gestures, held as long as the voice, listener reactions. Xaymaca and Port Royal use it with every line tagged; the template makes one. Seen in Xaymaca: the cacique argues on his angry lines, nods on "Yes", reacts sadly to "Our gardens are getting empty", and settles when each line ends.
+- **Next:** move the six games still on their own rotation (Bog Walk, Eventide, Garvey, Kendal, Melissa, Tivoli) and tag their lines; then the other games' dialogue; then narration and film captions (section 1, third point) and the runtime `?test=gesture` audit; then mouths (`docs/TALKING_FACES.md`).
+
 ## 1. The goal (owner, 27 and 28 November 2026)
 
 The owner wants every person in every game to look as if they mean what they say and do. In the owner's words: "the use of them become more varied and match the situation and dialogue", and the spoken and written word must visually match the action of the cast.

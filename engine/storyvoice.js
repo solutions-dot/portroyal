@@ -5,6 +5,7 @@
      SV.line(who, text, isMe)                  a character's recorded line (key "who|text"); the player's own line, or no clip, stops the voice
      SV.card(title, paragraphs)                a card is read as one clip: its title, then its paragraphs
      SV.stop()                                 a button press, closing, leaving
+     SV.busy()                                 a clip is speaking now (the gesture of the line lasts as long as this)
      SV.look                                   { speak, voiceBusy } for createLookShot (engine/lookshot.js): each look line is read, and the next waits for it
      SV.lookLines(lk)                          the lines of a look scene: what you see, then what it means (no pop-up card)
      SV.narrator                               the underlying narrator (title cards, captions: engine/narrator.js)
@@ -36,6 +37,7 @@ export function createStoryVoice(opts) {
       seen('card', text); narrator.speak(text);
     },
     stop() { narrator.stop(); },
+    busy: () => sharedVoice().active(),   /* a line's clip (or the breath after it) is playing: engine/gesture.js createLineCast ends the gesture with it */
     look: { speak: (t) => { seen('look', t); narrator.speak(t); }, voiceBusy: () => sharedVoice().active() },
     lookLines: (lk) => [...(lk.say || []), ...(lk.lines || [])],
   };

@@ -18,7 +18,8 @@
 import { isBanned } from './rule4.js';
 import { isSeated, HAND_TALK } from './anim.js';
 
-/* the mood table (docs/CAST_MOTION.md, section 3). speak / listen: standing; sitSpeak / sitListen: on a seat. First is the most fitting. */
+/* the mood table (docs/CAST_MOTION.md, section 3). speak / listen: standing; sitSpeak / sitListen: on a seat. First is the most fitting.
+   (Scared crouches low in terror: right for a film's danger, too much for a worried line, so a frightened speaker only glances round, NervousLook.) */
 export const GESTURES = {
   calm:     { speak: ['Talk3', 'Talk1', 'TalkM2', 'TalkGesture'], listen: ['Nod', 'Idle', 'ArmsFolded'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
   explain:  { speak: ['Talk1', 'TalkGesture', 'Talk2'], listen: ['Nod', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
@@ -30,7 +31,7 @@ export const GESTURES = {
   thanks:   { speak: ['Thankful'], listen: ['Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
   angry:    { speak: ['Argue', 'Angry', 'Yell'], listen: ['ArmsFolded', 'ShakeNo', 'Shrug'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
   sad:      { speak: ['Talk3', 'Sad1', 'Sad2'], listen: ['Sad1', 'Sad2', 'Cry'], sitSpeak: ['SitDisbelief', 'SitTalk'], sitListen: ['SitDisbelief', 'SitIdle3', 'SitIdle'] },
-  afraid:   { speak: ['NervousLook', 'Scared'], listen: ['NervousLook', 'HeadTurn'], sitSpeak: ['SitScared', 'SitTalk'], sitListen: ['SitScared', 'SitIdle'] },
+  afraid:   { speak: ['NervousLook'], listen: ['NervousLook', 'HeadTurn'], sitSpeak: ['SitScared', 'SitTalk'], sitListen: ['SitScared', 'SitIdle'] },
   speech:   { speak: ['Speech'], listen: ['Clap', 'Cheer', 'Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
   point:    { speak: ['Point', 'ReachOut'], listen: ['HeadTurn'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
 };
@@ -74,3 +75,62 @@ export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = ()
   const listen = pick(usable(ls ? g.sitListen : g.listen, listener, has, scene), null, rnd) || pick(usable(ls ? FALLBACK.sitListen : FALLBACK.listen, listener, has, scene), null, rnd);
   return { mood, speak, listen };
 }
+
+/* The gesture lasts as long as the line (docs/CAST_MOTION.md, section 3, "Timing"; owner, 28 November 2026: the spoken word and the action start and stop
+   together). One per game, beside its story voice:
+
+     const cast = createLineCast({ voiceBusy: SV.busy });
+     cast.speak(ctl, clip, text)    the speaker starts the line's gesture; when the recorded line ends (or, with no recording or the sound off, after the time
+                                    the words take to read) they settle back to their idle
+     cast.hear(ctl, clip)           the listener's reaction, once
+     cast.stop()                    the talk is over: whoever is still gesturing settles now
+     cast.tick()                    each frame (it also runs itself with requestAnimationFrame where there is one)
+
+   voiceBusy() is true while a line's clip plays (engine/filmvoice.js active(): the clip and the breath after it). A clip that loops shorter than the line keeps
+   looping; a long one is cut back to the idle when the line ends (engine/anim.js rest() fades it). */
+export const readTime = (text) => Math.max(1.6, Math.min(6, String(text || '').trim().split(/\s+/).filter(Boolean).length * 0.32 + 0.6));   /* about three words a second for a child reading, never under 1.6 s */
+export function createLineCast({ voiceBusy = () => false, now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, raf = (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null) } = {}) {
+  let cur = null, looping = false;
+  const settle = () => { const c = cur; cur = null; if (c && c.ctl && c.ctl.rest) c.ctl.rest(); };
+  function tick() {
+    if (!cur) return; const t = now() - cur.t0, busy = !!voiceBusy();
+    if (busy) cur.heard = true;
+    if (t < 0.35) return;   /* the clip may take a moment to start */
+    if (cur.heard ? !busy : t >= cur.read) settle();
+  }
+  function loop() { looping = false; tick(); if (cur && raf) { looping = true; raf(loop); } }
+  return {
+    speak(ctl, clip, text) { if (cur && cur.ctl !== ctl) settle(); if (!ctl || !clip) { cur = null; return; } ctl.play(clip); cur = { ctl, t0: now(), read: readTime(text), heard: false }; if (raf && !looping) { looping = true; raf(loop); } },
+    hear(ctl, clip) { if (ctl && clip) ctl.play(clip, true); },
+    stop: settle,
+    tick,
+    speaking: () => !!cur,
+  };
+}
+
+/* The one dialogue model every game uses (owner, 28 November 2026: "a standardized model for the existing and all future games is important"). A game makes one,
+   beside its story voice, and calls it for every line its dialogue box shows; nothing about gestures is written in a game's own code:
+
+     const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
+     DC.line(line, { body, isMe })    line { who, text, mood?, anim? }; body: the person being talked with (their model); isMe: the player says this line
+     DC.end()                         the talk is over (the box closed): whoever still gestures settles
+
+   For the person's own lines it picks the gesture that fits the line's mood (its tag, the game's moods table keyed by the text, or the words), from the clips the
+   game ships, never the same clip twice running, and holds it as long as the recording (createLineCast). A line that names its own clip (anim) keeps it. For the
+   player's lines the person reacts as a listener. games/_template already makes one; tests/gesture.mjs fails a game that picks gestures any other way. */
+export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: u.anim, seated: !!(u.sits || u.seatAnchor), holds: !!(u.held || []).length, kid: !!(m && m.scale && m.scale.y < 0.88), silent: !!u.silent, uniform: !!u.uniform }; };
+export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...rest } = {}) {
+  const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
+  return {
+    line(line, { body, isMe = false } = {}) {
+      const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null;
+      const has = (c) => !!(ctl.get && ctl.get(c)), say = { say: line.text, mood: line.mood || moods[line.text] };
+      if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }
+      if (line.anim && has(line.anim)) { cast.speak(ctl, line.anim, line.text); last.set(ctl, line.anim); return { mood: say.mood, speak: line.anim, listen: null }; }
+      const g = chooseGesture(p, say, { has, last: last.get(ctl) || null }); if (g.speak) cast.speak(ctl, g.speak, line.text); last.set(ctl, g.speak); return g;
+    },
+    end() { cast.stop(); },
+    tick: cast.tick,
+  };
+}
+
