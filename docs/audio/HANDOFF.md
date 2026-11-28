@@ -19,13 +19,13 @@
 | Marcus Garvey | 84 lines, 16 voices, done; 48 story-told lines are the Narrator's; his sourced words (1921 record, 1919 and 1920 letters) are in the saved recreated voice | listen; his imagined lines are text only by the owner's rule |
 | Windrush | **Not cast.** About 95 `L(...)` lines. Needs UK-accented Black British voices the owner has not added | owner adds voices, then cast |
 | Kendal 1957 | **Not cast.** About 160 `who:`/`text:` lines | cast it |
-| The Emperor's Arrival | **Not cast.** About 51 `L(...)` lines. Haile Selassie I and Mortimo Planno have no invented words | cast it, leave those two silent |
+| The Emperor's Arrival | 40 lines, 5 voices, done (Ruth is the player and silent; recorded 28 November 2026) | listen to Uncle Levi's "Rastafari" line; lines 0 to 19 are a plainer pass (redo if flat) |
 | Air Jamaica | **Not cast.** About 84 `L(...)` lines. Chef Louis Bailey's words are imagined | cast it |
 | Eventide | 125 lines, 12 voices, done | listen |
 | Tivoli | **Not cast.** About 86 lines in `src/content.js`. Mature 13+ and the hardest subject: read `docs/games/tivoli.md` first | cast it with the owner |
 | Hurricane Melissa | **Not cast.** About 96 lines | cast it |
 
-Seven games have no character voices yet: Xaymaca, Windrush, Kendal, Selassie, Air Jamaica, Tivoli, Melissa. Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
+Six games have no character voices yet: Xaymaca, Windrush, Kendal, Air Jamaica, Tivoli, Melissa. **Delivery rule (owner, 28 November 2026): use credits sparingly and direct every line (emotion and pace) so the voices are alive, not flat: this is for children.** Ms lou is also usable as an old lady, and Faye Ellington should be replaced by other old-lady voices in some games. Cartesia now works through the MCP connector `Carteisa` (hosted; an API key through the environment proxy did not work). Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
 
 ## What else could be voiced
 
