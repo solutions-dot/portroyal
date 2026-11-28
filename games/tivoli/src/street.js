@@ -41,9 +41,10 @@ export function buildStreet(opts = {}) {
   /* ---- ground, pavements, kerbs, markings ---- */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 260), X.grass); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; g.add(ground);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(400, 9.2), X.asphalt); road.rotation.x = -Math.PI / 2; road.position.y = 0.0; g.add(road);
-  for (const sz of [-1, 1]) { box(X.paving, 400, 0.16, 3.6, 0, 0, sz * 6.3); box(X.kerb, 400, 0.2, 0.28, 0, 0, sz * 4.5); }
+  for (const sz of [-1, 1]) { box(X.paving, 400, 0.16, 3.46, 0, 0, sz * 6.37); box(X.kerb, 400, 0.2, 0.28, 0, 0, sz * 4.5);   /* the pavement starts where the kerb ends: they overlapped by 14 cm and a thin blue line showed along the kerb */ }
+  for (const sz of [-1, 1]) box(X.drain, 400, 0.06, 0.5, 0, -0.07, sz * 4.4);   /* a dark strip under the seam where the road meets the kerb: the sky showed through it as a thin blue line (owner, 28 November 2026) */
   for (let x = -60; x < 60; x += 5) box(X.mark, 2.4, 0.012, 0.16, x, 0.005, 0);                                    /* the dashed middle line */
-  for (const sz of [-1, 1]) box(X.mark, 400, 0.012, 0.1, 0, 0.005, sz * 4.2);                                      /* faded edge lines */
+  for (const sz of [-1, 1]) box(X.mark, 400, 0.03, 0.1, 0, 0.0, sz * 3.95);   /* faded edge lines, 3 cm thick and clear of the drains: a 1.2 cm strip flickered through the vans as a thin blue line */
   for (let z = -3.6; z <= 3.7; z += 0.9) box(X.mark, 3.2, 0.012, 0.42, 12, 0.006, z);                               /* a faded zebra crossing */
   for (const [x, z] of [[-6, 1.2], [8, -1.6], [-21, 0.4]]) cyl(X.drain, 0.45, 0.03, x, 0.002, z, 14);             /* manholes */
   for (let x = -40; x < 40; x += 9) for (const sz of [-1, 1]) { box(X.drain, 0.9, 0.04, 0.35, x + 2 * sz, 0.0, sz * 4.2); for (let k = 0; k < 4; k++) box(X.kerb, 0.04, 0.045, 0.3, x + 2 * sz - 0.3 + k * 0.2, 0.005, sz * 4.2); }   /* storm drains with grates */
@@ -123,9 +124,9 @@ export function buildStreet(opts = {}) {
   let car = null, van = null;
   if (inc) { car = sedan(0x4c6a5c); car.position.set(2, 0, 1.9); car.rotation.y = 0.04; g.add(car); spots.car = [[4.7, 2.9], [5.9, 1.7], [4.6, 0.5]];
     van = minibus(0xb9d0de, 0xb9d0de); van.position.set(-17, 0, -2.6); van.rotation.y = 0.1; g.add(van); spots.van = [[-14.3, -2.6], [-14.4, -3.8]]; }
-  const parked = sedan(0xb1b6ba); parked.position.set(-6, 0, 5.2); parked.rotation.y = Math.PI; g.add(parked);                       /* parked at the south kerb */
-  const parked2 = minibus(0xe2cf7a, 0xe2cf7a); parked2.position.set(17.6, 0, -5.4); parked2.rotation.y = Math.PI; g.add(parked2);         /* a second minibus at the north kerb */
-  const parked3 = sedan(0x8a2d2a); parked3.position.set(-34, 0, 5.4); parked3.rotation.y = Math.PI + 0.05; g.add(parked3);
+  const parked = sedan(0xb1b6ba); parked.position.set(-6, 0, 3.3); parked.rotation.y = Math.PI; g.add(parked);                       /* parked at the south kerb */
+  const parked2 = minibus(0xe2cf7a, 0xe2cf7a); parked2.position.set(17.6, 0, -3.3); parked2.rotation.y = Math.PI; g.add(parked2);         /* a second minibus at the north kerb */
+  const parked3 = sedan(0x8a2d2a); parked3.position.set(-34, 0, 3.3); parked3.rotation.y = Math.PI + 0.05; g.add(parked3);
   SO('shelter', -26, -22, 2.3, 4.2, 0, 2.7, 'busstop');
   box(X.zinc, 3.6, 0.1, 1.6, -24, 2.4, 3.2); for (const dx of [-1.7, 1.7]) box(X.pole, 0.1, 2.4, 0.1, -24 + dx, 0, 3.2); box(X.pole, 0.08, 2.7, 0.08, -24 + 2.2, 0, 3.2); box(X.frame, 0.06, 0.6, 0.5, -24 + 2.2, 2.1, 3.2);   /* bus shelter and a bus stop sign on its post */
 
@@ -142,11 +143,18 @@ export function buildStreet(opts = {}) {
   }
 
   /* ---- poles, wires, street lamps, trees, hills ---- */
-  const poles = [30, 14, -2, -18, -34, -50].map((x) => [x, -5.5]);
-  for (const [x, z] of poles) { SO('pole', x - 0.15, x + 0.15, z - 0.15, z + 0.15, 0, 8.4, 'pole@' + x); SO('pole', x - 1.1, x + 1.1, z - 0.1, z + 1.7, 6.2, 7.7, 'crossarm@' + x); box(X.pole, 0.24, 8.4, 0.24, x, 0, z); box(X.pole, 2.2, 0.14, 0.14, x, 7.4, z); for (const o of [-0.9, 0, 0.9]) cyl(X.insul, 0.06, 0.22, x + o, 7.5, z, 6); box(X.frame, 0.3, 0.5, 0.06, x, 3.2, z + 0.15); }
-  const wireMat = new THREE.LineBasicMaterial({ color: 0x1a1a1c });
-  for (let i = 0; i < poles.length - 1; i++) for (const o of [-0.9, 0, 0.9]) { const a = poles[i], b = poles[i + 1], pts = []; for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * u + o, 7.7 - Math.sin(u * Math.PI) * 0.7, a[1])); } lines.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat)); }
-  for (const [x, z] of poles) { box(X.pole, 0.08, 0.08, 1.6, x, 6.4, z + 0.8); box(X.lamp, 0.28, 0.14, 0.5, x, 6.26, z + 1.5); }   /* street lamps on arms from the utility poles */
+  /* utility poles on both sides of the street, staggered, one every 16 m on each side from far east to far west; each a crossarm across the street with three
+     insulators and three sagging wires to the next pole, a street lamp on an arm over the road, and every second pole a wire across to the other side
+     (owner, 28 November 2026: "tivoli street needs light posts and wires"; the wires had all run in one line, the crossarm lay along the street) */
+  const poles = [];
+  for (let x = 94; x >= -110; x -= 16) poles.push([x, -5.5]);
+  for (let x = 86; x >= -102; x -= 16) poles.push([x, 5.5]);
+  for (const [x, z] of poles) { const sd = Math.sign(z); SO('pole', x - 0.15, x + 0.15, z - 0.15, z + 0.15, 0, 8.4, 'pole@' + x + ',' + z); SO('pole', x - 0.1, x + 0.1, z - 1.1, z + 1.1, 6.2, 7.7, 'crossarm@' + x + ',' + z);
+    box(X.pole, 0.24, 8.4, 0.24, x, 0, z); box(X.pole, 0.14, 0.14, 2.2, x, 7.4, z); for (const o of [-0.9, 0, 0.9]) cyl(X.insul, 0.06, 0.22, x, 7.5, z + o, 6); box(X.frame, 0.06, 0.5, 0.3, x - 0.15, 3.2, z);
+    box(X.pole, 0.08, 0.08, 1.6, x, 6.4, z - sd * 0.8); box(X.lamp, 0.5, 0.14, 0.28, x, 6.26, z - sd * 1.5); }   /* the lamp's arm reaches over the road */
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x1a1a1c }), sag = (a, b, dip, oa = 0, ob = 0) => { const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * u, 7.62 - Math.sin(u * Math.PI) * dip, a[1] + oa + (b[1] + ob - a[1] - oa) * u)); } lines.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireMat)); };
+  for (const zs of [-5.5, 5.5]) { const row = poles.filter((p) => p[1] === zs); for (let i = 0; i < row.length - 1; i++) for (const o of [-0.9, 0, 0.9]) sag(row[i], row[i + 1], 0.7 + (o + 0.9) * 0.08, o, o); }
+  poles.filter((p, i) => p[1] < 0 && i % 2 === 0).forEach((a) => { const b = poles.find((p) => p[1] > 0 && Math.abs(p[0] - (a[0] - 8)) < 0.5); if (b) sag(a, b, 0.5, 0.9, -0.9); });   /* service wires across the street
   /* the trees are the engine's (engine/flora.js, 28 November 2026): they were green balls on a post and palms with nine flat boards for fronds */
   function mango(x, z, s = 1) { SO('tree', x - 3.3 * s, x + 3.3 * s, z - 2.6 * s, z + 2.6 * s, 1.9 * s, 7.2 * s, 'mango@' + x + ',' + z); SO('tree', x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, 3 * s, 'trunk@' + x); const t = floraMango(6.4 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1); t.position.set(x, 0, z); g.add(t); }
   function palm(x, z, s = 1) {   /* a coconut palm */
@@ -199,7 +207,7 @@ export function streetPlace(opts = {}) {
    x +-170. Each one brakes and waits for anyone in its lane ahead (you, the story people, the neighbours) and keeps its distance from the car in front, so
    nobody is driven through. tick(dt, people) takes a list of { x, z }. */
 export function addTraffic(group) {
-  const LANE = 2.2, END = 170, V = 7, cars = [];
+  const LANE = 1.35, END = 170, V = 7, cars = [];
   const kinds = [[sedan, 0x2f4f7a], [minibus, 0xe8e2d0, 0x2c5aa0], [sedan, 0xb4b8bc], [sedan, 0x6a2a2a], [minibus, 0xd9d3a4, 0xa02c2c], [sedan, 0x2e3a30]];
   kinds.forEach(([make, c1, c2], i) => {
     const m = make === minibus ? minibus(c1, c2) : sedan(c1), dir = i % 2 ? -1 : 1, z = dir > 0 ? -LANE : LANE;
