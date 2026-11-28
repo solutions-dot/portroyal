@@ -209,6 +209,12 @@ export function buildSlipe(g) {
     for (const px of [x - w / 2 + 0.2, x + w / 2 - 0.2]) { cyl(0.07, 0.07, 3.3, solid(0x6a5a46), px, 1.65, 5.6, g); wall(px - 0.2, 5.4, px + 0.2, 5.8); }
     box(w * 0.7, 0.6, 0.06, std(T.sign(name, 512, 96, '#f3ecd8', '#3a2a1e', '700 58px Georgia, serif')), x, 3.85, 7.57, g);
     door(g, 'shutter', { w: 1.6, h: 2.3 }, x, 0, 7.6, Math.PI);   /* the shop's steel roller shutter, rolled up for the day */
+    /* a real shop front (28 November 2026: the walls were bare boxes): a darker painted band at the foot, a cap along the top of the wall, a step at the
+       door, and a window each side with a wooden frame, dark glass, a sill and iron bars, as Kingston shops had by 1980 */
+    const dk = col.map((v) => v * 0.62 | 0), frame = solid(0xe9e2cf, 0.7), bars = solid(0x2a2c2e, 0.6, 0.4), glass = solid(0x1c2a30, 0.15, 0.3), off = Math.max(1.9, w / 4 + 0.3);
+    box(w + 0.02, 0.9, 0.05, std(T.plaster(dk, [w / 4, 0.3])), x, 0.45, 7.585, g); box(w + 0.18, 0.14, 0.34, solid(0xd9d2c0, 0.9), x, 4.27, 7.66, g); box(2.1, 0.12, 0.5, solid(0x9a968c, 1), x, 0.06, 7.36, g);
+    for (const sx of [-off, off]) { box(1.5, 1.3, 0.07, frame, x + sx, 1.8, 7.575, g); box(1.34, 1.14, 0.04, glass, x + sx, 1.8, 7.55, g); box(1.62, 0.07, 0.16, frame, x + sx, 1.13, 7.54, g);
+      for (let i = 0; i < 7; i++) box(0.022, 1.14, 0.022, bars, x + sx - 0.6 + i * 0.2, 1.8, 7.5, g); for (const y of [1.45, 2.15]) box(1.34, 0.022, 0.022, bars, x + sx, y, 7.5, g); }
   };
   shop(-38, 9, [214, 196, 160], 'GROCERY'); shop(-26, 8, [222, 214, 196], 'FURNITURE'); shop(-14, 11, [196, 214, 200], 'DRY GOODS'); shop(10, 10, [222, 200, 176], 'HARDWARE');
   shop(27, 9, [200, 206, 226], 'BAR'); shop(40, 7, [226, 210, 190], 'BARBER');
