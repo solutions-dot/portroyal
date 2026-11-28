@@ -19,13 +19,13 @@
 | Marcus Garvey | 84 lines, 16 voices, done; 48 story-told lines are the Narrator's; his sourced words (1921 record, 1919 and 1920 letters) are in the saved recreated voice | listen; his imagined lines are text only by the owner's rule |
 | Windrush | **Not cast.** About 95 `L(...)` lines. Needs UK-accented Black British voices the owner has not added | owner adds voices, then cast |
 | Kendal 1957 | **Not cast.** About 160 `who:`/`text:` lines | cast it |
-| The Emperor's Arrival | 40 lines, 5 voices, done (Ruth is the player and silent; recorded 28 November 2026) | listen to Uncle Levi's "Rastafari" line; lines 0 to 19 are a plainer pass (redo if flat) |
-| Air Jamaica | **55 of 64 lines recorded and checked** (Aunt Marcia "Ms lou", Mr Hines Winston Stona, Captain Ross "Man generic", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe, Mr Grant "Don topping"; every line directed). **Left: Mum 50 to 58 (9 lines), held until the owner chooses a replacement for "woman (middle aged)"; Mum 18 to 26 (9 lines) are in that voice and 23 and 26 also mis-heard ("chef" as "shift", "It is" as "This is"): re-record all Mum lines (18 in all) in the new voice** | pick Mum's voice, `node tools/audio/air-jamaica-cast.mjs --write`, record the 18, fetch, balance, check |
+| The Emperor's Arrival | 40 lines, 5 voices, done (Ruth is the player and silent; Mum is Shauna) | listen to Uncle Levi's "Rastafari" line; lines 0 to 19 are a plainer first pass (redo if flat) |
+| Air Jamaica | **64 lines, 7 voices, done** (Aunt Marcia "Ms lou", Mum Shauna, Mr Hines Winston Stona, Captain Ross "Man generic", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe, Mr Grant "Don topping"); every line directed | listen |
 | Eventide | 125 lines, 12 voices, done | listen |
 | Tivoli | **Not cast.** About 86 lines in `src/content.js`. Mature 13+ and the hardest subject: read `docs/games/tivoli.md` first | cast it with the owner |
 | Hurricane Melissa | **Not cast.** About 96 lines | cast it |
 
-Six games have no character voices yet: Xaymaca, Windrush, Kendal, Air Jamaica, Tivoli, Melissa. **Delivery rule (owner, 28 November 2026): use credits sparingly and direct every line (emotion and pace) so the voices are alive, not flat: this is for children.** Ms lou is also usable as an old lady, and Faye Ellington should be replaced by other old-lady voices in some games. **Do not record any more clips in "woman (middle aged)" (owner, 28 November 2026: the owner is replacing that voice).** Already recorded in it: Selassie Mum (12), Air Jamaica Mum 18 to 26, and older games; replace later. "Don topping" (`f8b95dbe-5d18-488f-acd3-e2fc7a993680`) is in use (Mr Grant). "dorraine samuels" sounds like a newscaster: use her very sparingly (owner, 28 November 2026). "Ms lou" can be an old lady. Cartesia now works through the MCP connector `Carteisa` (hosted; an API key through the environment proxy did not work). Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
+Five games have no character voices yet: Xaymaca, Windrush, Kendal, Tivoli, Melissa. **Delivery rule (owner, 28 November 2026): use credits sparingly and direct every line (emotion and pace) so the voices are alive, not flat: this is for children.** Ms lou is also usable as an old lady, and Faye Ellington should be replaced by other old-lady voices in some games. **"woman (middle aged)" is retired (owner, 28 November 2026): Shauna (middle aged woman) `ed788daa-b057-48f5-9b02-b2bd28179002` replaced it and all 137 lines were re-recorded, balanced and checked in 8 games.** `node tools/audio/recast-voice.mjs <voiceId> --write` re-voices one saved voice across games (it livens plain delivery and writes `voice-redo.json` per game to record; delete it after). "Don topping" (`f8b95dbe-5d18-488f-acd3-e2fc7a993680`) is in use (Mr Grant). "dorraine samuels" sounds like a newscaster: use her very sparingly (owner, 28 November 2026). "Ms lou" can be an old lady. Cartesia now works through the MCP connector `Carteisa` (hosted; an API key through the environment proxy did not work). Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
 
 ## What else could be voiced
 
@@ -43,21 +43,21 @@ Six games have no character voices yet: Xaymaca, Windrush, Kendal, Air Jamaica, 
 |---|---|---|
 | Narrator | 06d22dff-4250-4f54-be10-a82700f8d924 | every card, caption and story-told line |
 | Marcus Garvey (recreated) | 98b523a0-0957-49a4-a1a8-ff3e9205ef59 | only his sourced words |
-| Faye Ellington (older lady) | c6f27449-17f7-4ec6-afcc-fc4ea217b099 | Gran, Auntie Mimba, Cubba, Worker (Garvey) |
+| Faye Ellington (older lady) | c6f27449-17f7-4ec6-afcc-fc4ea217b099 | Gran, Auntie Mimba, Cubba, Worker (Garvey). Owner (28 Nov): replace her in some games; Ms lou also works as an old lady |
 | Winston Stona (older man) | e10a81c4-f597-4382-a675-5cb5d5db7170 | Deacon Clarke, Old Zeke, Older man, Cudjoe |
 | Bob Marley | 2bd626f2-4c0c-44f0-940b-034afd5701eb | Cubbenah, Mr Cato, Sailor |
 | Jimmy Cliff | 90543854-f1d7-4ed4-b265-44eeb96e4d80 | Quamin, Steward (said to sound flat) |
 | Rosie | dc27725f-d567-40fc-bbb7-ffd55445fe5d | Juba (trimmed -2.5 dB in `tools/audio/voice-trim.json`; said to be abrasive, avoid) |
 | Michael Sharpe | 5292be3e-f857-4a68-b239-e2f99c2bd93a | owner said not for the gateman; check before use |
 | Sizzla | 6d19c8ed-0ab5-465b-92fd-c6287c4fe82e | unused |
-| Man generic (two) | e09b6b48-9904-49ed-9c67-6d4def9deda0, d4cd9717-9a69-4127-87ba-3b8377b24ada | Sampson, firefighter, Pressman, conductor |
+| Man generic (two) | e09b6b48-9904-49ed-9c67-6d4def9deda0, d4cd9717-9a69-4127-87ba-3b8377b24ada | Sampson, firefighter, Pressman, conductor, Mr. Brown (Selassie), Captain Ross (Air Jamaica) |
 | generic male | 54e2eb56-f80c-488b-8035-ca63bb19ab1d | neighbour, Mr Bertie, Engineer |
-| Male generic / msn generic3 / Don topping | 0a97a9a1-2320-40a8-a867-7925ca0d48d2, 1f2d4cc3-5950-41a5-bfda-c9801fab8a75, f8b95dbe-5d18-488f-acd3-e2fc7a993680 | unused or older |
+| Male generic / msn generic3 / Don topping | 0a97a9a1-2320-40a8-a867-7925ca0d48d2, 1f2d4cc3-5950-41a5-bfda-c9801fab8a75, f8b95dbe-5d18-488f-acd3-e2fc7a993680 | Don topping: Mr Grant (Air Jamaica). The others unused |
 | Woman generic | aa188bb9-72e0-47ab-9fc8-6b927aaf45cd | Miss Hyacinth, Sister Reid, Miss Ada, Woman |
-| woman (middle aged) | 41f3f9c6-d6e2-438a-af5a-2069a61d62ba | Nurse Bell, Miss Bryan, Mama, Miss Grant, Traveller |
-| dorraine samuels | 74a89262-c877-4580-af34-28b50a665413 | Mrs Lindo, Guide (Garvey) |
+| Shauna (middle aged woman) | ed788daa-b057-48f5-9b02-b2bd28179002 | Nurse Bell, Miss Bryan, Mama (Nanny, Morant Bay), Miss Grant, Traveller, Mum (Air Jamaica, Selassie). **Replaced "woman (middle aged)" (41f3f9c6-...) on 28 November 2026; every clip in that old voice was re-recorded** |
+| dorraine samuels | 74a89262-c877-4580-af34-28b50a665413 | Mrs Lindo, Guide (Garvey). Sounds like a newscaster: use very sparingly (owner, 28 Nov) |
 | Shenseea (middle aged girl) | 04335f47-1c97-45ab-a42c-fab4145e52ef | retired nurse, Miss Ivy, Nurse (Garvey) |
-| Ms lou (older lady) | 91558192-531d-427d-84f4-51db27aa6b5c | Miss Maude |
+| Ms lou (older lady) | 91558192-531d-427d-84f4-51db27aa6b5c | Miss Maude, Aunt Marcia (Air Jamaica) |
 | Old Jamaican lady | 5ef0d4e8-2813-484b-b5c1-4327eaa74624 | Miss Iris, Gran (Morant Bay) |
 | Other old jamaican lady | 8a0755f0-e939-4228-bf16-81d141498320 | Miss Dora |
 | Buju Male (middle aged male) | 5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6 | Papa, Printer |
