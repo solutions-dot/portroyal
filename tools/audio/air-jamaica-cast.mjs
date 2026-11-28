@@ -1,12 +1,12 @@
 /* Air Jamaica's spoken lines and who says them: node tools/audio/air-jamaica-cast.mjs [--write] [--list]
    Writes games/air-jamaica/voice-cast.json: [{ key: "<who>|<text>", who, text, spoken, voice, emotion, speed, stem }]. The player ("You") is silent. Chef Louis Bailey's words are imagined (docs/games/air-jamaica.md).
-   Voices (28 November 2026, from the owner's saved Cartesia voices): Mum "woman (middle aged)", Aunt Marcia dorraine samuels, Mr Hines Winston Stona, Captain Ross "Man generic" (second), Mr Grant "generic male", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe.
+   Voices (28 November 2026, from the owner's saved Cartesia voices): Mum "woman (middle aged)", Aunt Marcia "Ms lou" (owner, 28 November 2026: dorraine samuels sounds like a newscaster, use her very sparingly), Mr Hines Winston Stona, Captain Ross "Man generic" (second), Mr Grant "Don topping", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe.
    Every line is directed (emotion and pace) because the games are for children (owner, 28 November 2026): see DIR. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/air-jamaica/", import.meta.url).pathname;
-const V = { mum: "41f3f9c6-d6e2-438a-af5a-2069a61d62ba", marcia: "74a89262-c877-4580-af34-28b50a665413", hines: "e10a81c4-f597-4382-a675-5cb5d5db7170", ross: "d4cd9717-9a69-4127-87ba-3b8377b24ada", grant: "54e2eb56-f80c-488b-8035-ca63bb19ab1d", chef: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", clarke: "5292be3e-f857-4a68-b239-e2f99c2bd93a" };
+const V = { mum: "41f3f9c6-d6e2-438a-af5a-2069a61d62ba", marcia: "91558192-531d-427d-84f4-51db27aa6b5c", hines: "e10a81c4-f597-4382-a675-5cb5d5db7170", ross: "d4cd9717-9a69-4127-87ba-3b8377b24ada", grant: "f8b95dbe-5d18-488f-acd3-e2fc7a993680", chef: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", clarke: "5292be3e-f857-4a68-b239-e2f99c2bd93a" };
 export const CAST = { Mum: ["mum", "content", 0.97], "Aunt Marcia": ["marcia", "content", 0.97], "Mr Hines": ["hines", "content", 0.97], "Captain Ross": ["ross", "content", 0.97], "Mr Grant": ["grant", "content", 0.95], "Chef Bailey": ["chef", "content", 0.97], "Mr Clarke": ["clarke", "content", 0.95] };
 const DIR = {
   "Dee! You came. Do I look all right?": ["excited", 1.03], "Yellow, pink and lime green. All the crew wear them.": ["excited", 1.0], "Fifty-eight of us start work today.": ["proud", 0.97], "Yes. It is a Douglas DC-8. A big jet.": ["proud", 0.97], "Air Jamaica is a Jamaican airline for Jamaican people.": ["proud", 0.95], "Mr Hines is by the steps. Say hello.": ["affectionate", 1.0],
