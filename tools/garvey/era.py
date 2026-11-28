@@ -1780,7 +1780,7 @@ if G.get('apron'):
             if R[0][i]<=0: R[0][i]=max(R[0]) or 0.14
         raw=[row[:] for row in R]
         for _ in range(3): R=[[max(raw[j][i],(R[j][max(0,i-1)]+2*R[j][i]+R[j][min(nu,i+1)]+R[max(0,j-1)][i]+R[min(nv,j+1)][i])/6) for i in range(nu+1)] for j in range(nv+1)]      # evened out, never inside what it lies on
-        rows=[[bm.verts.new(pt(A[i],Z[j],R[j][i]+0.007+(0.020 if 'skirt' in PART else 0.014)*min(1.0,j/9))) for i in range(nu+1)] for j in range(nv+1)]      # held close at the band, hanging 2 to 3 cm clear below it, so a thigh that swings forward in a stride stays behind it
+        rows=[[bm.verts.new(pt(A[i],Z[j],R[j][i]+0.007+(0.020 if 'skirt' in PART else G.get('apronclear',0.014))*min(1.0,j/9))) for i in range(nu+1)] for j in range(nv+1)]      # held close at the band, hanging 2 to 3 cm clear below it, so a thigh that swings forward in a stride stays behind it
         for j in range(nv):
             for i in range(nu): bm.faces.new((rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]))
     # the waistband and its ends
