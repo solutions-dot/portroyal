@@ -896,3 +896,7 @@ Owner, 28 November 2026: "Are we looking at appropriate lighting for scenes etc?
 Faces must still read (rule 9): none of these lowers the middle tones by more than a fifth.
 
 **The corner shading leaves cut-outs alone.** The ambient occlusion pass draws every mesh as its whole shape, so a card of leaves counted as a solid square and whole cards in a crown were shaded dark. Anything with `alphaTest` and a picture is now left out of that pass.
+
+## Wet ground (`engine/wet.js`)
+
+`wetGround(root, w)`, w from 0 (dry) to 1 (soaked): every surface under `root` that wears one of the engine's ground pictures goes darker and a little glossy, as wet earth and a wet road do (a road most, grass least). Each material's own colour and roughness are kept and put back at 0. Call it when the wetness changes, not every frame. Hurricane Melissa eases it up as rain falls and keeps the ground damp the morning after; its rain splashes and mist are in `games/melissa/src/storm.js`. Any other game with rain should use the same call.

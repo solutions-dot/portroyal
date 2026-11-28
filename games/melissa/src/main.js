@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
 import { makeHelicopter } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
@@ -515,7 +516,10 @@ const BEDS_BY = { calm: { wind: 0.12 }, rising: { wind: 0.35, howl: 0.15 }, gale
 /* the storm night's sound levels, from first groans to the peak (the sound test plays these same ones) */
 const SB_GROAN = { wind: 0.7, howl: 0.35, roar: 0.3, rattle: 0.3, rain: 0.3 }, SB_LIGHT = { wind: 0.9, howl: 0.5, roar: 0.5, rattle: 0.5, rain: 0.45 }, SB_PEAK = { wind: 1.5, howl: 0.95, roar: 0.8, rattle: 0.7, rain: 0.85 };
 let bedsKey = 'calm'; const setBedsFor = (k) => { bedsKey = k; };
-function weather(k, rain, env) { WIND.k = k; STORM.set({ rain: rain || 0, wind: WIND.dir, leaves: Math.min(1, k * 1.4), dens: 1 }); if (env) setEnv(env); }
+/* wet ground, splashes and mist go with the rain (engine/wet.js, storm.js; owner, 28 November 2026). WET.want is how wet the ground should be: it soaks
+   in the rain and stays damp the morning after (weather's fourth part: { wet, mist } for a scene that is wet or misty with no rain falling). */
+const WET = { want: 0, v: 0, drawn: -1 };
+function weather(k, rain, env, extra = {}) { WIND.k = k; WET.want = extra.wet !== undefined ? extra.wet : Math.min(1, (rain || 0) * 1.7); STORM.set({ rain: rain || 0, wind: WIND.dir, leaves: Math.min(1, k * 1.4), dens: 1, mist: extra.mist !== undefined ? extra.mist : (rain || 0) > 0.05 ? Math.min(0.7, 0.25 + (rain || 0) * 0.6) : k > 0.14 && k < 0.5 ? 0.2 : 0 }); if (env) setEnv(env); }
 function ease2(env, to, sec) { const a = env; return tween(sec, (k) => setEnv(mixEnv(a, to, ease(k)))); }
 
 /* ---------- chapters 1 and 2: Charlie, 1951 and Gilbert, 1988 (one shape, see BYGONE) ---------- */
@@ -663,7 +667,7 @@ function stormAfter(kind, fromRun) { endSceneWarning(); hideStormSkip?.();
 function torch(on) { handLamp.intensity = on ? 3.4 : 0; lampMesh.visible = on; }
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { weather(0.04, 0, ENV.after); setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
+ON[50] = () => { weather(0.04, 0, ENV.after, { wet: 0.6, mist: 0.45 });   /* the morning after: the ground still dark and wet, mist on the hills */ setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
 const FOLLOW = { pearlA: { gap: 1.6, side: 0.6, space: 0.9 } };   /* Mum walks home with you, a step behind and to one side (engine/follow.js) */
 ON[51] = () => { const m = byId('pearlA'); if (m) { m.ctl.play(null); follow(m, FOLLOW.pearlA); } };
 ON[52] = () => { };
@@ -782,6 +786,7 @@ function update(dt, now) {
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
+  WET.v += (WET.want - WET.v) * Math.min(1, dt * (WET.want > WET.v ? 0.25 : 0.05)); if (Math.abs(WET.v - WET.drawn) > 0.02 || (WET.v < 0.01 && WET.drawn > 0)) { WET.drawn = WET.v < 0.01 ? 0 : WET.v; wetGround(scene, WET.drawn); }   /* it soaks in over a few seconds and dries slowly */
   stormLight((WIND.k - 0.15) / 0.7); if (WIND.k > 0.7 && Math.random() < dt * 0.09 && lightning() && AU.on) setTimeout(() => { try { SFX.thunderRoll(); } catch (e) {} }, 900);   /* the harder it blows, the dimmer and greener the light; in the worst of it, lightning now and then, the thunder a moment after */
   if (P.tick) P.tick(dt, (now || 0) / 1000); lightTick(P, dt, (now || 0) / 1000); STORM.tick(dt, (now || 0) / 1000); if (P.sway) swayTick(P.sway, (now || 0) / 1000, WIND.k, WIND.dir);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
@@ -855,7 +860,8 @@ function devViews() {
   /* ?shot=cam&p=kingston88&c=x,y,z&l=x,y,z : the camera director's view, frozen. &dishk=0.4 puts the dish part way through its flight, &rain=1 adds weather. */
   if (shot === 'cam') go(q.get('p') || 'kingston88', 20, 0, 0, 0, 0).then((P) => {
     const n = (k, d) => (q.get(k) || d).split(',').map(Number); $('hud').hidden = true; DIR.on = true; DIR.t = 0; DIR.dur = 1e6; DIR.resolve = null; DIR.a = new THREE.Vector3(...n('c', '0,3,6')); DIR.b = DIR.a.clone(); DIR.la = new THREE.Vector3(...n('l', '0,2,0')); DIR.lb = DIR.la.clone();
-    if (q.has('rain')) { WIND.k = 0.85; STORM.set({ rain: +q.get('rain'), wind: [1.2, 0.4], leaves: 0.8 }); setEnv(ENV[q.get('sky') || 'gale']); }
+    if (q.has('rain')) { weather(0.85, +q.get('rain'), ENV[q.get('sky') || 'gale']); STORM.set({ wind: [1.2, 0.4], leaves: 0.8 }); WET.v = WET.want; STORM.settle(); }
+    if (q.has('wet')) { weather(0.04, 0, null, { wet: +q.get('wet'), mist: +(q.get('mist') || 0.45) }); WET.v = WET.want; STORM.settle(); }   /* &wet=0.6: the morning after's damp ground and mist, at once */
     if (q.has('dishk') && P.dish) dishAt(P.dish, P.dish.position.clone(), P.dish.rotation.clone(), +q.get('dishk'));
     if (q.has('sheets')) { STORM.throwSheet(new THREE.Vector3(4, 0.2, 9), new THREE.Vector3(14, 3, 1), 2.4); STORM.throwSheet(new THREE.Vector3(-9, 0.5, 14), new THREE.Vector3(1, 2.6, 6), 2.6); STORM.tick(1.1, 3); for (const f of [...STORM.sheets, ...STORM.dishes]) f.dur = 1e6; }
     for (let i = 0; i < 4; i++) update(0.05); P.sway && swayTick(P.sway, 2, WIND.k, [1.2, 0.4]); });

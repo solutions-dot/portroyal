@@ -233,7 +233,7 @@ const GradeShader = {
          (a white wall elsewhere does not), and it is off (shaft = 0, no samples taken) at night, on phones and when the sun is out of view. */
       if (shaft > 0.004) { vec2 stp = (sunUv - vUv) / 18.0; vec2 uv = vUv; float w = 1.0, acc = 0.0;
         for (int i = 0; i < 18; i++) { uv += stp; vec3 q = texture2D(tDiffuse, uv).rgb; float ql = dot(q, vec3(0.299, 0.587, 0.114)); vec2 dd = (uv - sunUv) * vec2(aspect, 1.0);
-          acc += smoothstep(0.62, 0.98, ql) * smoothstep(0.34, 0.02, length(dd)) * w; w *= 0.95; }
+          acc += smoothstep(0.5, 0.95, ql) * smoothstep(0.3, 0.02, length(dd)) * w; w *= 0.96; }
         vec2 d0 = (vUv - sunUv) * vec2(aspect, 1.0); c += shaftCol * (acc / 18.0) * shaft * smoothstep(1.1, 0.1, length(d0)) * (1.0 - 0.6 * dot(c, vec3(0.299, 0.587, 0.114))); }
       c = (c - 0.5) * contrast + 0.5;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, sat);
@@ -384,7 +384,7 @@ function composerFor(renderer, scene, camera, st) {
   }
   const u = st.grade.uniforms; u.gain.value.copy(MOOD.gain); u.lift.value.copy(MOOD.lift); u.sat.value = MOOD.sat; u.contrast.value = MOOD.contrast; u.vig.value = MOOD.vig;
   { const f = flashNow(); if (f > 0) { u.gain.value.x += 0.3 * f; u.gain.value.y += 0.32 * f; u.gain.value.z += 0.38 * f; u.lift.value.addScalar(0.06 * f); } }   /* lightning: a soft blue-white lift */
-  u.shaft.value = PHONE || Q.has('noshafts') ? 0 : (st.shaft || 0); if (st.shaftUv) u.sunUv.value.copy(st.shaftUv); u.aspect.value = size.x / Math.max(1, size.y); if (st.sun) u.shaftCol.value.set(st.sun.color.r, st.sun.color.g * 0.92, st.sun.color.b * 0.75);
+  u.shaft.value = PHONE || Q.has('noshafts') ? 0 : (st.shaft || 0); LOOK.shaftNow = u.shaft.value; LOOK.shaftAt = st.shaftUv ? [st.shaftUv.x, st.shaftUv.y] : null;   /* for a check */ if (st.shaftUv) u.sunUv.value.copy(st.shaftUv); u.aspect.value = size.x / Math.max(1, size.y); if (st.sun) u.shaftCol.value.set(st.sun.color.r, st.sun.color.g * 0.92, st.sun.color.b * 0.75);
   if (!LOOK.grading) { u.gain.value.set(1, 1, 1); u.lift.value.set(0, 0, 0); u.sat.value = 1; u.contrast.value = 1; u.vig.value = 0; }   /* the last pass always runs: it hands the picture to the screen */
   return st.comp;
 }
@@ -424,9 +424,9 @@ function skyGlow(scene, camera, st) {
   u.halo.value = moon ? 0 : 1 - 0.6 * night;
   u.low.value = (1 - night) * Math.min(1, Math.max(0, (0.45 - d.y) / 0.35)) * Math.min(1, warm / 0.3 + 0.2);
   /* where the sun stands in the picture, for its shafts: strongest when it is low, a little by day, none at night or when it is out of view */
-  _sp.copy(camera.position).addScaledVector(d, 1000).project(camera); st.shaftUv = (st.shaftUv || new THREE.Vector2()).set(_sp.x * 0.5 + 0.5, _sp.y * 0.5 + 0.5);
+  _sp.copy(camera.position).addScaledVector(d, Math.min(40, camera.far * 0.5)).project(camera);   /* a point well inside the far plane: at 1,000 m it lay beyond it and the sun never counted as in view */ st.shaftUv = (st.shaftUv || new THREE.Vector2()).set(_sp.x * 0.5 + 0.5, _sp.y * 0.5 + 0.5);
   const inView = _sp.z < 1 && u.disc.value > 0 ? Math.max(0, 1 - Math.max(0, Math.max(Math.abs(_sp.x), Math.abs(_sp.y)) - 0.9) / 0.5) : 0;
-  st.shaft = (1 - night) * inView * (0.3 + 0.7 * u.low.value) * 0.85; st.dust = (1 - night) * (0.25 + 0.75 * u.low.value) * (d.y > 0.02 ? 1 : 0);
+  st.shaft = (1 - night) * inView * (0.1 + 0.9 * u.low.value) * 2.4;   /* strong when the sun is low; by day only a trace (at 0.85 the dusk sun behind a tree gave a faint glow and no rays) */ st.dust = (1 - night) * (0.25 + 0.75 * u.low.value) * (d.y > 0.02 ? 1 : 0);
 }
 const _sp = new THREE.Vector3();
 /* dust in the light: a few dozen motes drifting round the camera, lit warm when the sun is low and all but gone at noon and at night. One draw of points. */
