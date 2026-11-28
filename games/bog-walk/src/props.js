@@ -1,5 +1,6 @@
 /* games/bog-walk/src/props.js (copied from games/kendal/src/props.js): plants, hills, houses, animals and the many small things that fill a scene.
    Each builder returns a THREE.Group sitting on y = 0 at its own origin. */
+import { bonnetLorry } from '../../../engine/roadcars.js';
 import * as THREE from 'three';
 import { makeSack } from '../../../engine/sack.js';
 import { makeDoor } from '../../../engine/door.js';
@@ -145,13 +146,9 @@ export function cart(L = 2.6, W = 1.4) {
 export function surveyPole(c = 0xc03a2a) { const g = grp(); for (let i = 0; i < 6; i++) cyl(0.035, 0.035, 0.34, i % 2 ? M.white : solid(c, 0.8), 0, 0.17 + i * 0.34, 0, g, 6); return g; }
 
 /* ---------- a truck with headlights, for the road above the crash site ---------- */
-export function truck(c = 0x2f5f6a) {
-  const g = grp(), m = solid(c, 0.6, 0.2); box(2.6, 0.9, 1.9, m, 0, 0.9, 0, g); box(1.3, 0.9, 1.8, m, 1.05, 1.6, 0, g); box(0.04, 0.5, 1.4, new THREE.MeshBasicMaterial({ color: 0x1a2630 }), 1.72, 1.65, 0, g); box(1.4, 0.4, 1.9, solid(0x4a4640, 0.9), -0.4, 1.55, 0, g).visible = false;
-  for (const x of [-0.9, 1.0]) for (const z of [-0.9, 0.9]) { const w = cyl(0.42, 0.42, 0.3, M.black, x, 0.42, z, g, 12); w.rotation.x = Math.PI / 2; }
-  for (const z of [-0.6, 0.6]) { box(0.08, 0.2, 0.3, M.lanternGlass, 1.76, 1.0, z, g); }
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, 9, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.z = -Math.PI / 2; beam.position.set(6.2, 1.0, 0); g.add(beam);
-  return g;
-}
+/* a country lorry: the engine's (engine/roadcars.js bonnetLorry: a long bonnet, rounded wings, a split windscreen, a wooden stake body). This
+   game's own copy of the older truck is gone (rule 10; 28 November 2026). It faces +x and keeps the old one's place: from x = -2.9 to 2.35. */
+export function truck(c = 0x2f5f6a) { const g = grp(), l = bonnetLorry({ colour: c }); l.position.x = -0.28; g.add(l); return g; }
 
 /* ---------- a stretcher: a door or board with a blanket, carried by two people (no one lies on it, and nothing is shown) ---------- */
 export function board(len = 1.9) { const g = grp(); box(len, 0.06, 0.62, M.wood, 0, 0.9, 0, g); box(len * 0.8, 0.05, 0.5, solid(0xb86a3c, 1), 0, 0.96, 0, g); return g; }
