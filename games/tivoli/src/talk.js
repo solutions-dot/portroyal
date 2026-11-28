@@ -90,8 +90,8 @@ function gesture(npc, me) {   /* a talk clip that changes with each line; while 
   const c = npc.body.userData.anim; if (!c) return; const l = (me ? ['Nod', 'Agree', npc.idles[0]] : npc.mood === 'sad' ? SAD_TALKS : TALKS[npc.sex]).filter((x) => has(npc, x));
   if (l.length) c.play(me && Math.random() < 0.5 ? npc.idles.find((x) => has(npc, x)) || l[0] : l[(Math.random() * l.length) | 0]);
 }
-function show() { const s = lines[step], me = s.who === 'You'; gesture(Talk.open, me); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
+function show() { const s = lines[step], me = s.who === 'You'; gesture(Talk.open, me); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (E.say) E.say(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js SV.line): a line with no clip, or your own, is silent */ if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
 export function next() { if (!Talk.open) return; E.uiSound('tap'); step++; if (step >= lines.length) { end(true); return; } show(); }
-function end(finished) { const n = Talk.open; $('dialogue').hidden = true; document.body.classList.remove('talking'); Talk.open = null; E.setBusy(false); n.idleT = 0; if (finished) { n.talked++; if (E.onTalked) E.onTalked(n); } if (E.onClose) E.onClose(); }
+function end(finished) { const n = Talk.open; if (E.stopVoice) E.stopVoice(); $('dialogue').hidden = true; document.body.classList.remove('talking'); Talk.open = null; E.setBusy(false); n.idleT = 0; if (finished) { n.talked++; if (E.onTalked) E.onTalked(n); } if (E.onClose) E.onClose(); }
 export function leave() { if (Talk.open) end(false); }
 export const talking = () => !!Talk.open;
