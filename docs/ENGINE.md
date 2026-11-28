@@ -147,7 +147,7 @@ The controller from `animate()` (`ctl`):
 - `ctl.rest()` goes back to the base clip.
 - `ctl.tick(dt)` is called each frame for the once-timers.
 
-Clips in the library: the full list is `tools/anims/clips.json` (126 clips on 15 November 2026), and `docs/PIPELINE.md` section 2 says what each new one shows. To add one, see PIPELINE.md.
+Clips in the library: the full list is `tools/anims/clips.json` (166 clips on 28 November 2026, 25 of them from ActionForge, retargeted from another skeleton by `tools/anims/retarget_gltf.py`), `docs/CAST_MOTION.md` lists every clip with what it shows (and the plan for gestures that match the words), and `docs/PIPELINE.md` section 2 says how to add one. To add one, see PIPELINE.md.
 
 ## engine/audio.js: sound made in code
 
