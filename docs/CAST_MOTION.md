@@ -78,6 +78,8 @@ Before any new clip is played by a game: add standing clips to `STANDING` in `en
 
 ## 5. The audit (a separate big check, to be built)
 
+**Step 0, done (28 November 2026): `tests/clips.mjs`**, a static check in `npm test` (no browser). It fails if a clip in a game's `anim-clips.json` is not in the library, if a game's player-facing source names a clip it does not ship (the person would silently stand on the Idle; today only Kendal's `Carry` and `CarryIdle`, listed as a known fault in the test), or if a new game grows its own `TALKS[talkN++ ...]` rotation (8 games still have one, also listed). Each list can only shrink: when you fix one, delete its entry. The runtime `?test=gesture` below is still to build.
+
 Build a gesture check in the engine and wire it into every game's dev build, as `?test=audit` is wired (rule 8), for example `?test=gesture`. It should report:
 
 - a spoken or captioned line whose speaker plays no talk clip, or plays the same clip as the line before for no reason (round-robin left in);
