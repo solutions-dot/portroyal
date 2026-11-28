@@ -44,7 +44,7 @@ test('no game grows its own talk rotation (the engine chooses gestures)', () => 
 
 /* a standing clip the gesture chooser can pick must have the standing fix in engine/anim.js (STANDING: straight legs, level stance; many ActionForge clips
    stand wide with bent knees) before a game ships it: rule 12, and docs/CAST_MOTION.md section 3. */
-const NOT_LEVELLED = { 'morant-bay': ['NervousLook'] };   /* known, 28 November 2026: Morant Bay plays NervousLook unlevelled; fixing it changes how its people stand, so it needs posture-probe and a full check of each person (rule 15) first */
+const NOT_LEVELLED = {};   /* none: Morant Bay's NervousLook got the standing fix on 28 November 2026 */
 test('every standing gesture clip a game ships has the standing fix in engine/anim.js', () => {
   const table = new Set(Object.values(GESTURES).flatMap((g) => [...g.speak, ...g.listen]));
   for (const g of games) {

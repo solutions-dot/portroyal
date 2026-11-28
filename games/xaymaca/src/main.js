@@ -16,6 +16,7 @@ import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { model, onLoadFail } from "../../../engine/loader.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
+import { chooseGesture } from "../../../engine/gesture.js";   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
 import { spreadArms, grip } from "../../../engine/grip.js";
 import { createAmbient } from "../../../engine/ambient.js";
 import { createLookAssist } from "../../../engine/lookassist.js";
@@ -551,7 +552,12 @@ function talk(n) {
   S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
   S.pitch = Math.atan2(0.15, Math.hypot(S.x - n.x, S.z - n.z));
   world().storyLife.hold(n, true);
-  n.ctl.play(n.m.userData.seatAnchor ? "SitTalk" : n.sex === "m" ? ["TalkM2", "TalkM1"][S.stage % 2] : ["Talk1", "Talk3"][S.stage % 2]);
+  /* the person's gesture follows each line: they speak with one that fits it, and when you speak they react to what you said (engine/gesture.js) */
+  const me = { seated: !!n.m.userData.seatAnchor, holds: !!(n.m.userData.held || []).length, kid: !!n.kid }, has = (c) => !!n.ctl.get(c); let last = null;
+  const eachLine = (l) => {
+    if (l.who === "You") { const g = chooseGesture({ silent: true }, { say: l.text, mood: l.mood }, { listener: me, has }); if (g.listen) n.ctl.play(g.listen, true); return; }
+    const g = chooseGesture(me, { say: l.text, mood: l.mood }, { has, last }); if (g.speak && g.speak !== last) n.ctl.play(g.speak); last = g.speak;
+  };
   dialogue(
     n.who,
     L,
@@ -568,6 +574,7 @@ function talk(n) {
       else n.ctl.rest();
       talking = null;
     },
+    eachLine,
   );
 }
 /* a thing to look at: it changes where you can see it (a cloth pulled back, a lid lifted), then a card says what you found */

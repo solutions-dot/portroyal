@@ -264,7 +264,9 @@ export function createMarks({ scene, camera, canvas, onTap }) {
 }
 
 /* ---------- talking: one line at a time; the player's own lines get their own colour; the x or Escape ends it ---------- */
-export function dialogue(who, L, done, cancel) {
+let onLine = null;   /* (line, index): called as each line shows, so the speaker's gesture matches it (engine/gesture.js) */
+export function dialogue(who, L, done, cancel, eachLine = null) {
+  onLine = eachLine;
   lines = L.map((l) => (typeof l === "string" ? { who, text: l } : l));
   for (const l of lines) {
     if (l.who !== "You") l.voice ||= LINE_VOICES[l.text];
@@ -288,6 +290,7 @@ window.addEventListener("pagehide", stopDialogueVoice);
 
 function drawLine() {
   const l = lines[li];
+  if (onLine) onLine(l, li);
   stopDialogueVoice();
   if (l.voice && AU.on) {
     playDialogue(l.voice);
