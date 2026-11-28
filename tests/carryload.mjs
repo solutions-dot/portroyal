@@ -2,8 +2,8 @@
    Real three.js objects: a person with hands that go down and forward and come back up like the PickUp clip, a basket carried on the head. Run with npm test. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Group, Bone, Mesh, BoxGeometry, Vector3 } from 'three';
-import { carryLoad } from '../engine/carryload.js';
+import { Group, Bone, Mesh, BoxGeometry, Vector3, AnimationClip, VectorKeyframeTrack } from 'three';
+import { carryLoad, handsLowAt } from '../engine/carryload.js';
 import { handsOn } from '../engine/grip.js';
 import { createAmbient, ambientCheck } from '../engine/ambient.js';
 
@@ -127,4 +127,24 @@ test('handsOn puts both palms on the two sides of a load, and weight 0 leaves th
   handsOn(m, item, 1); const L = wp(bones.Left.hand), R = wp(bones.Right.hand);
   assert.ok(L.distanceTo(new Vector3(0.22, 1.0, 0.42)) < 0.05, 'left palm on the left side: ' + L.toArray().map((v) => v.toFixed(2)));
   assert.ok(R.distanceTo(new Vector3(-0.22, 1.0, 0.42)) < 0.05, 'right palm on the right side: ' + R.toArray().map((v) => v.toFixed(2)));
+});
+
+test('handsLowAt finds when the hands are lowest in a clip, and leaves the body as it was', () => {
+  const c = carrier(), L = c.m.getObjectByName('mixamorigLeftHand'), R = c.m.getObjectByName('mixamorigRightHand'); L.name = 'mixamorigLeftHand'; R.name = 'mixamorigRightHand';
+  const ys = [1.0, 0.8, 0.3, 0.5, 0.9, 1.0], ts = [0, 0.8, 1.6, 2.4, 3.2, 4.0], vals = (x) => ys.flatMap((y) => [x, y, 0.2]);
+  const clip = new AnimationClip('Bend', 4, [new VectorKeyframeTrack('mixamorigLeftHand.position', ts, vals(-0.12)), new VectorKeyframeTrack('mixamorigRightHand.position', ts, vals(0.12))]);
+  c.pose(0); const before = L.position.clone(); const at = handsLowAt(c.m, clip);
+  assert.ok(Math.abs(at - 0.4) < 0.03, 'lowest at 40 % of the clip: ' + at); assert.ok(L.position.equals(before), 'the body is put back');
+  const flat = new AnimationClip('Flat', 4, [new VectorKeyframeTrack('mixamorigLeftHand.position', [0, 4], [0, 1, 0, 0, 0.2, 0])]); assert.equal(handsLowAt(c.m, flat), null, 'lowest at the end is no bend');
+});
+
+test('after the first trip the next load waits, full size, where it will be taken up (no load grows out of the ground)', () => {
+  const c = carrier(), rig = carryLoad({ obj: c.obj, make: basket }); rig.show(c.n, false); c.pose(0);
+  bend(c, rig, true);   /* the first take-up fixes the pick-up spot */
+  c.pose(0); bend(c, rig, false);   /* put it down: the next one now waits at the pick-up spot */
+  const waiting = c.host.children.filter((o) => o !== c.m && o.visible && !rig.pile().includes(o));
+  assert.equal(waiting.length, 1, 'one load waits to be taken up'); assert.ok(Math.abs(waiting[0].getWorldScale(new Vector3()).x - 0.9) < 1e-6, 'at full size');
+  const log = bend(c, rig, true); const sizes = frames(log).filter((l) => l.p < PB).map(() => waiting[0].scale.x);
+  assert.ok(sizes.every((x) => Math.abs(x - 0.9) < 1e-6), 'it is taken up as it is, without growing in');
+  assert.ok(frames(log).every((l) => l.count === 2), 'and one object shows it at every moment (the other is the load put down before)');
 });

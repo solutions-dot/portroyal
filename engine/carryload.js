@@ -30,10 +30,26 @@ const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _a = new THREE.Vector3(), _f = new THREE.Vector3(), _t = new THREE.Vector3(), _hd = new THREE.Vector3();
 const _cp = new THREE.Vector3(), _cs = new THREE.Vector3(), _cq = new THREE.Quaternion(), _gp = new THREE.Vector3(), _gs = new THREE.Vector3(), _gq = new THREE.Quaternion(), _q = new THREE.Quaternion();
 
+/* when, through a bend clip (0 to 1), the hands are lowest: read once per clip by posing the body at 41 moments and putting it back. The engine's own bend
+   point is the hips' lowest, which in PickUp comes late, as the knees bend to rise again: the basket was held out at waist height for four seconds and set
+   down as he straightened (Kendal, 28 November 2026). Null when the body has no hands or the clip no tracks. */
+const _low = new WeakMap();
+export function handsLowAt(m, clip) {
+  if (!clip || !clip.tracks) return null; if (_low.has(clip)) return _low.get(clip);
+  const L = m.getObjectByName('mixamorigLeftHand'), R = m.getObjectByName('mixamorigRightHand'); if (!L || !R) return null;
+  const tr = clip.tracks.map((t) => { const [bn, prop] = t.name.split('.'); const bone = m.getObjectByName(bn); return bone && (prop === 'quaternion' || prop === 'position') ? { bone, prop, it: t.createInterpolant() } : null; }).filter(Boolean);
+  if (!tr.length) { _low.set(clip, null); return null; }
+  const saved = tr.map((x) => x.bone[x.prop].clone()); let best = Infinity, at = null;
+  for (let i = 0; i <= 40; i++) { const t = (clip.duration * i) / 40; for (const x of tr) x.bone[x.prop].fromArray(x.it.evaluate(t)); m.updateMatrixWorld(true);
+    const y = L.getWorldPosition(_a).y + R.getWorldPosition(_t).y; if (y < best - 1e-4) { best = y; at = i / 40; } }
+  tr.forEach((x, i) => x.bone[x.prop].copy(saved[i])); m.updateMatrixWorld(true); if (at !== null && (at < 0.1 || at > 0.85)) at = null;   /* a clip that is lowest at an end is no bend */
+  _low.set(clip, at); return at;
+}
+
 export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows = 0.38, lift = 0, front = 0.5, pose = null }) {
   const rec = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() };   /* where the game put it, in the carrier's hands or on the head */
   const slots = {}, pile = [], stock = [];   /* slots: where copies lie, fixed from where the carrier first stood; pile: copies at the put-down end; stock: copies for the pick-up end */
-  let cursor = 0, ground = null, putting = false, active = false, landed = false, model = null;
+  let cursor = 0, ground = null, putting = false, active = false, landed = false, model = null, low = null, ready = null;   /* low: when the hands are lowest in this bend; ready: the next load, waiting at the pick-up spot */
   const start0 = { p: new THREE.Vector3(), q: new THREE.Quaternion() };   /* the load's place when the bend began */
   const reach = { item: null, w: 0 };   /* what the hands hold now, and how firmly (0 to 1): read by gripTick after the mixer */
 
@@ -73,35 +89,42 @@ export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows 
     start(n, carryingAfter) {
       if (!n.m || !n.m.parent || !obj.parent) { active = false; return; }
       active = true; landed = false; putting = !carryingAfter; hookHands(n.m); carryPlace(); start0.p.copy(_cp); start0.q.copy(_cq);
+      const c = n.m.userData.anim, cl = c && c.cur && c.cur.getClip && c.cur.getClip(); low = handsLowAt(n.m, cl);
       if (putting) { const k = spot(), fresh = !pile[k]; ground = copyAt(n, k, 'pile' + k, pile[k]); if (fresh) ground.visible = false; pile[k] = ground; obj.visible = true; reach.item = obj; }
-      else { ground = copyAt(n, 0, 'stock', stock.pop()); ground.visible = true; obj.visible = false; reach.item = ground; }
+      else { const waiting = ready; ready = null; ground = waiting || copyAt(n, 0, 'stock', stock.pop()); ground.userData.grown = !!waiting; ground.visible = true; obj.visible = false; reach.item = ground; }
       reach.w = 0;
     },
     /* during the bend: p of the clip gone (0 to about 0.95), pb where the body is lowest (0 to 1) */
     step(n, p, pb) {
-      if (!active || !ground) return; n.m.updateMatrixWorld(true); carryPlace(); worldOf(ground); const mid = pb > 0.05 ? pb : 0.5;
+      if (!active || !ground) return; const mid = low !== null ? low : pb > 0.05 ? pb : 0.5;
+      if (!landed && low !== null && p >= low) settle(n);   /* the hands are lowest now: set it down, or take it up */
+      n.m.updateMatrixWorld(true); carryPlace(); worldOf(ground);
       if (putting) {
         if (landed) { reach.item = ground; reach.w = 1 - ease((p - mid) / 0.1); return; }   /* down: the hands let go as they straighten */
         const s = clamp01(p / mid); infront(n, _a);
         _a.lerp(start0.p, 1 - ease(s / 0.2)).lerp(_gp, ease((s - 0.55) / 0.45));   /* off the head and forward before the head comes down (it brushed the hat brim when slower), held in front, then down onto its spot */
         _q.copy(start0.q).slerp(_gq, ease(s / 0.2)); setWorld(obj, _a, _q, _cs); reach.item = obj; reach.w = ease(s / 0.15);
       } else if (!landed) {   /* bending down: the load waits on the ground and grows in; the hands come to it */
-        ground.scale.setScalar(ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid)))); ground.updateMatrix(); reach.item = ground; reach.w = ease((p - (mid - 0.12)) / 0.12);
+        if (!ground.userData.grown) { ground.scale.setScalar(ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid)))); ground.updateMatrix(); }   /* only the very first time: after that the next load is already waiting */
+        reach.item = ground; reach.w = ease((p - (mid - 0.15)) / 0.15);
       } else {   /* rising: from the ground, up in front of the face, onto the head */
-        const s = clamp01((p - mid) / (0.95 - mid)); infront(n, _a);
+        const s = clamp01((p - mid) / (0.85 - mid)); infront(n, _a);   /* on the head by 0.85 of the clip, then the hands let go */
         _a.lerp(_gp, 1 - ease(s / 0.45)).lerp(_cp, ease((s - 0.65) / 0.35)); _q.copy(_gq).slerp(_cq, ease((s - 0.6) / 0.4)); setWorld(obj, _a, _q, _cs);
         reach.item = obj; reach.w = 1 - ease((p - 0.85) / 0.1);
       }
     },
-    /* the lowest point: put down, the copy takes over in the very place the load reached; taken up, the load leaves the ground and rises */
-    land(n, carryingAfter) {
-      if (!active || !ground) return; landed = true;
+    land(n, carryingAfter) { if (low === null) settle(n); },   /* the engine's lowest point (the hips'); the rig keeps its own (the hands') when it has one */
+    /* the bend is over: a load taken up is back exactly where the game first held it; a load put down is on the ground, and the next one waits at the other end */
+    end(n) { if (!active) return; if (!landed) settle(n); active = false; reach.w = 0; reach.item = null; restore(); obj.visible = !putting;
+      if (putting && slots.stock) { ready = copyAt(n, 0, 'stock', stock.pop()); ready.userData.grown = true; ready.visible = true; }   /* full size, where they will take it up */
+      ground = null; },
+  };
+  /* the lowest point: put down, the copy takes over in the very place the load reached; taken up, the load leaves the ground and rises */
+  function settle(n) {
+      if (!active || !ground || landed) return; landed = true;
       if (putting) { worldOf(ground); carryPlace(); setWorld(obj, _gp, _gq, _cs); ground.visible = true; obj.visible = false; restore(); reach.item = ground; return; }
       ground.scale.setScalar(ground.userData.size); ground.updateMatrix(); worldOf(ground); carryPlace(); _a.copy(_gp); _q.copy(_gq); setWorld(obj, _a, _q, _cs);
       ground.visible = false; stock.push(ground); obj.visible = true; reach.item = obj;
-    },
-    /* the bend is over: a load taken up is back exactly where the game first held it; a load put down is on the ground */
-    end(n) { if (!active) return; active = false; reach.w = 0; reach.item = null; restore(); obj.visible = !putting; ground = null; },
-  };
+  }
   return { show, put: putNow, hand, pile: () => pile.slice(), reach: () => ({ ...reach }) };
 }
