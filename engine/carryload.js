@@ -108,7 +108,7 @@ export function carryLoad({ obj, make, max = 6, ahead = 0.7, spread = 0.3, rows 
         if (!ground.userData.grown) { ground.scale.setScalar(ground.userData.size * (0.4 + 0.6 * ease(p / (0.6 * mid)))); ground.updateMatrix(); }   /* only the very first time: after that the next load is already waiting */
         reach.item = ground; reach.w = ease((p - (mid - 0.15)) / 0.15);
       } else {   /* rising: from the ground, up in front of the face, onto the head */
-        const s = clamp01((p - mid) / (0.85 - mid)); infront(n, _a);   /* on the head by 0.85 of the clip, then the hands let go */
+        const s = clamp01((p - mid) / (Math.min(0.85, mid + 0.3) - mid)); infront(n, _a);   /* onto the head as they come upright (held out at head height for four seconds when it waited for the clip's end); the hands keep it there, then let go */
         _a.lerp(_gp, 1 - ease(s / 0.45)).lerp(_cp, ease((s - 0.65) / 0.35)); _q.copy(_gq).slerp(_cq, ease((s - 0.6) / 0.4)); setWorld(obj, _a, _q, _cs);
         reach.item = obj; reach.w = 1 - ease((p - 0.85) / 0.1);
       }
