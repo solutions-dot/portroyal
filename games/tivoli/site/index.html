@@ -111,11 +111,11 @@ body:has(.card:not([hidden])) :is(#goal,#topr,#hint,#talk,#stick,.tbub),body:has
 @media(max-width:560px){#journal .book{height:calc(100dvh - 16px)}#journal .book>footer span{display:none}#journal .book>footer .btn{font-size:.85rem;padding:.55rem .65rem}#journal #jpage{padding:.85rem 1rem}}
 /* The quiet street introduces the story before any opted-in May 2010 scene. */
 #title{isolation:isolate;background:none}
-#title::before{content:"";position:fixed;inset:-3%;z-index:-2;background:url(../../../menu/tivoli.jpg) center/cover no-repeat;animation:tivoli-title-drift 26s ease-in-out infinite alternate;pointer-events:none}
+/* the street behind the words is drawn live by the game (main.js titleView), as in the other games */
 #title::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(16,34,43,0) 22%,rgba(16,34,43,.94) 70%);pointer-events:none}   /* clear at the top, dark under the words, as in the other games */
 @media(max-height:600px){#title::after{background:linear-gradient(180deg,rgba(16,34,43,.62),rgba(16,34,43,.94) 58%)}}   /* a short screen: the words start at the top over the bright sky, so the shade starts there too */
 @keyframes tivoli-title-drift{from{transform:scale(1) translateX(-.4%)}to{transform:scale(1.045) translateX(.4%)}}
-@media(prefers-reduced-motion:reduce){#title::before{animation:none}}
+
 </style>
 <link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="chapters.css">
