@@ -1,0 +1,371 @@
+{
+ "downloaded": "2026-11-28",
+ "from": "https://actionforge.app/assets/animation-library/animations/<id>.glb",
+ "library_generated": "2026-10-08T15:41:33.029Z",
+ "clips": {
+  "a_tpose": {
+   "label": "A Tpose",
+   "duration": 2.5,
+   "loops": true,
+   "category": null,
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_talking_loop": {
+   "label": "Idle Talking Loop",
+   "duration": 2.933,
+   "loops": true,
+   "category": "gestures",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "yes": {
+   "label": "Yes",
+   "duration": 2.5,
+   "loops": true,
+   "category": "locomotion",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_no_loop": {
+   "label": "Idle No Loop",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_foldarms_loop": {
+   "label": "Idle Foldarms Loop",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "sitting_talking_loop": {
+   "label": "Sitting Talking Loop",
+   "duration": 2.933,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "sitting_idle_loop": {
+   "label": "Sitting Idle Loop",
+   "duration": 1.667,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_lantern_loop": {
+   "label": "Idle Lantern Loop",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_torch_loop": {
+   "label": "Idle Torch Loop",
+   "duration": 1.267,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_rail_loop": {
+   "label": "Idle Rail Loop",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "idle_rail_call": {
+   "label": "Idle Rail Call",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "farm_harvest": {
+   "label": "Farm Harvest",
+   "duration": 2.5,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "farm_plantseed": {
+   "label": "Farm Plantseed",
+   "duration": 2.767,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "farm_watering": {
+   "label": "Farm Watering",
+   "duration": 3.8,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "treechopping_loop": {
+   "label": "Treechopping Loop",
+   "duration": 0.967,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "push_loop": {
+   "label": "Push Loop",
+   "duration": 2.667,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "fixing_kneeling": {
+   "label": "Fixing Kneeling",
+   "duration": 5.2,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "pickup_table": {
+   "label": "Pickup Table",
+   "duration": 0.833,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "chest_open": {
+   "label": "Chest Open",
+   "duration": 1.367,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "consume": {
+   "label": "Consume",
+   "duration": 1.333,
+   "loops": true,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "walk_formal_loop": {
+   "label": "Walk Formal Loop",
+   "duration": 1.333,
+   "loops": true,
+   "category": "locomotion",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "walk_carry_loop": {
+   "label": "Walk Carry Loop",
+   "duration": 2,
+   "loops": true,
+   "category": "locomotion",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "swim_fwd_loop": {
+   "label": "Swim Fwd Loop",
+   "duration": 1.333,
+   "loops": true,
+   "category": "locomotion",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "swim_idle_loop": {
+   "label": "Swim Idle Loop",
+   "duration": 3.333,
+   "loops": true,
+   "category": "locomotion",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "sitting_enter": {
+   "label": "Sitting Enter",
+   "duration": 1.3,
+   "loops": false,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  },
+  "sitting_exit": {
+   "label": "Sitting Exit",
+   "duration": 1.033,
+   "loops": false,
+   "category": "interaction",
+   "source": {
+    "origin": "quaternius",
+    "originalId": null,
+    "license": "CC0",
+    "url": "https://quaternius.com",
+    "chain": [],
+    "resaleAllowed": true
+   }
+  }
+ }
+}

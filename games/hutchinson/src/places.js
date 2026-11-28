@@ -256,7 +256,7 @@ function road() {
   shirt.userData.noBatch = true;
   inside.visible = false;
   stray.traverse((o) => (o.userData.noBatch = true));
-  solid1(Q, stray, -7, 3.6, 2.0, 0.9, Math.PI / 2);
+  solid1(Q, stray, -7, 4.25, 2.0, 0.9, Math.PI / 2);   /* its nose just short of the wall (whose stones reach z 2.55), not in it */
   Q.reveal.packmule = (seen) => {
     const u = span(K(seen), 0.05, 0.6);
     flap.rotation.z = 1.1 * u;
@@ -269,7 +269,7 @@ function road() {
      It sets off at 17 s, while the camera looks at the castle, so it is first seen on the road at 24 s, as the caption says, and it comes
      at a mule's steady walk (about 1.6 m/s, 24 m in 15 s); it walks by itself
      from how far it moves (engine/mule.js), so the film only sets where it is. */
-  const MULEWAY = [[-30, 5.8], [-11, 5.8], [-8.6, 3.7], [-7, 3.6]];
+  const MULEWAY = [[-30, 5.8], [-11, 5.8], [-8.6, 4.35], [-7, 4.25]];
   Q.films.opening = (t) => {
     const k = t < 0 ? 1 : (t - 17) / 15,
       p = along(MULEWAY, k);
@@ -296,7 +296,7 @@ function road() {
   crowd(Q, "hx_penman", 15.4, -11.2, face(15.4, -11.2, 14, -15), { kind: "watch", at: [14, -15], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [4, 8] });
   crowd(Q, "hx_penwoman", 10.2, -7.0, face(10.2, -7.0, 10.4, -8.2), { kind: "work", clips: ["Idle", "PickUp", "WipeSweat"], work: [5, 9], face: [10.4, -8.2] });
   point(Q, "boundary", -13.2, 4.6, "the boundary pole");
-  Q.keepOff = [{ at: [-6.6, 5.0], r: 1 }, { at: [-13.2, 4.6], r: 1 }, { at: [-8.2, -5.4], r: 1.2 }, { at: [5, -10.4], r: 1.2 }, { at: [10.6, -2.4], r: 1 }, { at: [2.6, 0.4], r: 1 }, { pts: [[13, 6.2], [-1, 5]], w: 1.2 }];
+  Q.keepOff = [{ at: [-6.1, 5.6], r: 1 }, { at: [-13.2, 4.6], r: 1 }, { at: [-8.2, -5.4], r: 1.2 }, { at: [5, -10.4], r: 1.2 }, { at: [10.6, -2.4], r: 1 }, { at: [2.6, 0.4], r: 1 }, { pts: [[13, 6.2], [-1, 5]], w: 1.2 }];
   return Q;
 }
 

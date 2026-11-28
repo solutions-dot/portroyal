@@ -3,6 +3,7 @@ import bpy, sys, json
 # retarget each Mixamo clip onto our rig by copying WORLD bone rotations (so A-pose vs T-pose rest doesn't matter), then bake
 clips=json.loads(open(sys.argv[-1]).read())
 import os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import retarget_gltf   # clips on other skeletons (.glb)
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath('shared/rig/char.blend'))   # Abba's rig: every character shares this skeleton
 ours=bpy.data.objects['Human.rig']
 for pb in ours.pose.bones: pb.matrix_basis.identity()
@@ -10,6 +11,13 @@ ours.animation_data_create(); ours.animation_data.action=None
 sc=bpy.context.scene; sc.render.fps=30
 for name,path in clips.items():
     path=path if os.path.isabs(path) else os.path.abspath(os.path.join('shared/anim-sources',path))   # clips.json lists file names in shared/anim-sources
+    if path.endswith('.glb'):   # a clip made on another skeleton (ActionForge, 28 November 2026): tools/anims/retarget_gltf.py
+        baked,f0,f1=retarget_gltf.bake(name,path,ours); baked.use_fake_user=True; ours.animation_data.action=None
+        tr=ours.animation_data.nla_tracks.new(); tr.name=name; st=tr.strips.new(name,f0,baked)
+        try:
+            if baked.slots: st.action_slot=baked.slots[0]
+        except Exception as e: print('SLOT',repr(e))
+        print('CLIP',name,f0,f1); continue
     before=set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=path,automatic_bone_orientation=False)
     new=[o for o in bpy.data.objects if o not in before]
