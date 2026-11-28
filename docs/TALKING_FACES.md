@@ -14,7 +14,7 @@ When a person speaks, their mouth moves with the words, so the spoken and writte
 
 ## 3. Ways to do it (easiest first)
 
-1. **Mouth opens with the loudness of the voice.** Give every body one "mouth open" shape (a jaw-open morph target kept through the builder and the packer), and in `engine/filmvoice.js` measure the voice's loudness as it plays (a Web Audio analyser) and drive that shape on whoever is speaking. Lines with no recording: either a gentle open and close timed to the time the words stay on screen, or the mouth stays closed. **That is the owner's choice: ask before building it.**
+1. **Mouth opens with the loudness of the voice.** Give every body one "mouth open" shape (a jaw-open morph target kept through the builder and the packer), and in `engine/filmvoice.js` measure the voice's loudness as it plays (a Web Audio analyser) and drive that shape on whoever is speaking. **Every line will have a recording** (owner, 28 November 2026): when the voice work is done, every spoken line has a recording except the player's own lines (the player is the reader, and their replies stay text-only, as `docs/AUDIO.md` says). So the mouth is driven only by a real recording: no made-up movement timed to text. The player's character never moves their mouth for their own replies. A non-player line still without a recording is unfinished voice work, not a case to animate around: the mouth stays closed and the audit reports the missing recording.
 2. **Real mouth shapes for the sounds** (closed on "m", "b" and "p", round on "oo", wide on "ee"): 6 to 8 mouth shapes per body, timed from the sounds in each line. The voice service the games use (Cartesia) may give word or sound timings with each recording; not checked yet. About twice the work of option 1, and much better in close shots.
 3. **Close shots only.** Do option 1 or 2 only for story people in the close talk camera (`engine/talk-cam.js`), and leave crowds and far-off people alone; on a phone a far mouth is a few pixels tall.
 
@@ -33,6 +33,7 @@ Suggested start: option 1 for story people (option 3), tried first on Port Royal
 A check in every game's dev build (for example `?test=mouth`) that reports:
 
 - a voiced line whose speaker's mouth does not move, or a mouth moving on someone who is not speaking;
+- a non-player line with no recording (missing voice work; every such line is to be recorded), and any mouth movement on the player's own text-only replies;
 - a mouth left open after a line ends, a skip, a mute or leaving;
 - a mouth moving on Nanny, or on invented words for Haile Selassie I, Mortimo Planno or Marcus Garvey;
 - a body in a game with no mouth shape (missed in the rebuild);

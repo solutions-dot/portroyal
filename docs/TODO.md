@@ -48,7 +48,7 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 The owner wants every person's talking gestures, idles, movements and actions to vary and to match the situation and what is said or written. Everything a session needs is in `docs/CAST_MOTION.md`: the goal, how things stand (talk gestures are picked by rotation, not by meaning), the plan (a shared gesture chooser and a mood on each line, in the engine), the audit to build, and every one of the 166 clips with what it shows and whether any game plays it. 26 clips were added on 28 November (`WalkCircle` and 25 from ActionForge); no game plays them yet.
 
-**A separate big project:** mouths that move with the voice, tied in with the gestures. Not started; plan, rules and audit in `docs/TALKING_FACES.md`. Ask the owner first what a line with no recording should do (mouth closed, or a gentle movement timed to the words).
+**A separate big project:** mouths that move with the voice, tied in with the gestures. Not started; plan, rules and audit in `docs/TALKING_FACES.md`. Decided (owner, 28 November 2026): every line will have a recording except the player's own replies, so mouths move only from real recordings, and the player's character never moves their mouth.
 
 ## Nanny Town (games/nanny)
 
