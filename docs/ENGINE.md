@@ -835,3 +835,15 @@ The owner: "the cars look like crap.. they could look better and more accurate".
 - **Still the old flat-sided kind:** the buses, the van, the lorries, Tivoli's minibus, Selassie's city bus and truck, and the `truck` in each game's props.
 
 **The audit and engine trees.** An engine tree's trunk mesh carries `userData.veg` and `userData.stem` (its radius), so `engine/audit.js` treats its wide box of limbs as a plant, not a wall, and still checks the stem itself for growing up through a roof.
+
+## Real models of real cars: `engine/carmodels.js` (28 November 2026)
+
+The owner, of the first hand-built cars: "did you check for models of some of these cars? and pics? some of the windshields dont look accurate". They had been drawn from memory. Two things followed.
+
+- **Photographs.** Reference photographs of each model were fetched from Wikimedia Commons and the code-built shapes corrected against them (the windscreen now sits between two pillars under a header rail, the door glass runs forward under the screen pillar, the Anglia's back window leans backward under its roof).
+- **Real models where a good one exists.** Sketchfab carries freely licensed (CC BY 4.0) models of several of these cars. The owner supplied an account token (saved on the environment for `api.sketchfab.com`; the download API needs it). The models used, with makers and links, are in `shared/sources/vehicles/LICENSE.md`: a Ford Anglia 105E, a Mini (Mk1), a Lada 1200 (VAZ-2101), and two Toyota Hiaces (the 2004 minibus and the 2013 van). `tools/vehicles/pack_cars.mjs` turns each to face +x, scales it to the real length, stands it on the ground, merges its plain colours into one "trim" material, keeps "paint" and "glass" apart, simplifies and shrinks pictures to 512 pixels, and writes `shared/models/car_<key>.js` (44 KB to 370 KB). `tools/build.mjs` copies them into every game; a game downloads only the ones it shows.
+- **How a game gets one.** Nothing to do: `car(key)` in `engine/cars.js` draws the code-built shape at once and calls `dressCar`, which swaps in the real model when it arrives (the car's group is `noBatch`, and Tivoli's `bake` keeps such groups whole). `?nocarmodels` to compare. `REAL` in `engine/carmodels.js` lists which keys have a model, whether its body takes a colour (`paint`) or its picture is washed with one (`tint`).
+- **Credit is required** (CC BY): each game that can show these cars names the makers in its Credits panel (The Emperor's Arrival, Tivoli, Eventide, Melissa, Windrush).
+- **Provenance matters.** Two candidates were refused because their material names suggest they were taken from commercial games, whatever licence their uploaders chose. Prefer a model whose maker says they made it.
+- **Still code-built** (no good free model found): Morris Minor, Austin A60 Cambridge, Volkswagen Beetle, Toyota Corolla E70 and E140, Toyota Probox, and all buses and lorries.
+- **Weight.** The Anglia is 18,000 triangles and the Hiace van 17,700: fine for a few parked cars, too heavy for a crowd of them on a phone. Simplify further if a place needs many.

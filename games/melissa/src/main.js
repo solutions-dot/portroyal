@@ -179,7 +179,11 @@ function ensurePlace(id) {   /* the place with its people: loads the bodies it n
   return (placeLoading[id] = (async () => {
     P.specs.extras = P.specs.extras.filter((e) => Math.hypot(e.x - P.start.x, e.z - P.start.z) > 2.6 || e.seated);
     spreadOut(P);
-    spreadBodies(P.specs.extras, (b) => FACE_VARIANTS[b] || 0, { near: 4, fixed: P.specs.people });   /* engine/faces.js: no two copies of one body with the same face within 4 m of each other */
+    /* the bodies of today (man2025, woman2025, the two elders, polo2025) have one face each: a place full of them (the shelter hall) showed the same person
+       several times, beside each other and beside the story people (the audit's twins). Until those bodies get more faces (tools/people/rebuild.mjs needs
+       Blender), a background person who would stand by their double wears another body of the same sex and age that has three faces. */
+    const ALT = { man2025: ['polo2025', 'man_shirt'], polo2025: ['man2025', 'man_shirt'], elderman2025: ['man_elder'], woman2025: ['guide2020'], elderwoman2025: ['woman_elder'] };   /* only bodies whose clothes fit 2025: a polo shirt, a plain shirt with no waistcoat, today's guide, the two elders */
+    spreadBodies(P.specs.extras, (b) => FACE_VARIANTS[b] || 0, { near: 4, fixed: P.specs.people, alts: (e) => ALT[e.base] || null, rebase: (e, base) => { if (e.hat && !(HATS[base] || []).includes(e.hat)) e.hat = (HATS[base] || [])[0] || false; if (/^man_/.test(base)) e.hide = [...new Set([...(e.hide || []), 'Waistcoat'])]; } });   /* engine/faces.js: no two copies of one body with the same face within 4 m of each other */
     for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = e.base;   /* people you talk to get the full body; background figures get a light copy */
     const bases = new Set([...P.specs.people, ...P.specs.extras].map((s) => s.bodyId)); await Promise.all([...bases].map(loadBase));
     const mk = (s, talk) => { const n = Object.assign(s, { talked: false, heard: 0, hx: s.x, hz: s.z, ry0: s.ry || 0, walking: false, wait: 1 + Math.random() * 2, i: 0, extra: !talk }); n.m = makeBody(s); n.m.visible = false; P.group.add(n.m); n.ctl = n.m.userData.anim; P.bodies.push(n.m); P.npcs.push(n); return n; };

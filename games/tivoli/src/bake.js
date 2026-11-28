@@ -7,8 +7,10 @@ import { settleFights } from '../../../engine/depthfight.js';
 export function bake(g, noShadow = []) {
   settleFights(g);   /* surfaces in one plane settled first, so nothing flickers (engine/depthfight.js, as engine/batch.js does for the other games) */
   const buckets = new Map(), keep = []; g.updateMatrixWorld(true);
+  const live = []; g.traverse((o) => { if (o.userData.liveSwap) live.push(o); });   /* a car whose real model arrives later (engine/carmodels.js) stays a group of its own */
+  const inLive = (o) => { for (let a = o; a; a = a.parent) if (a.userData.liveSwap) return true; return false; };
   g.traverse((o) => {
-    if (!o.isMesh) return; if (o.userData.floraPart || o.userData.hills || o.material.vertexColors || o.name === 'vehicleGlass') { keep.push(o); return; }   /* trees, hills and the engine's cars (engine/flora.js, engine/hills.js, engine/cars.js) keep their own shapes, colours and pictures */
+    if (!o.isMesh || inLive(o)) return; if (o.userData.floraPart || o.userData.hills || o.material.vertexColors || o.name === 'vehicleGlass') { keep.push(o); return; }   /* trees, hills and the engine's cars (engine/flora.js, engine/hills.js, engine/cars.js) keep their own shapes, colours and pictures */
     let ge = o.geometry.clone(); ge.applyMatrix4(o.matrixWorld);
     for (const k of Object.keys(ge.attributes)) if (!['position', 'normal', 'uv'].includes(k)) ge.deleteAttribute(k);
     if (ge.index) ge = ge.toNonIndexed(); const m = o.material;
@@ -20,6 +22,6 @@ export function bake(g, noShadow = []) {
   });
   const out = new THREE.Group();
   for (const [m, gs] of buckets) { const me = new THREE.Mesh(mergeGeometries(gs), m); me.castShadow = !noShadow.includes(m); me.receiveShadow = true; out.add(me); }
-  for (const o of keep) { out.attach(o); o.updateMatrixWorld(true); }
+  for (const o of [...keep, ...live]) { out.attach(o); o.updateMatrixWorld(true); }
   return out;
 }

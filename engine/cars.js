@@ -18,6 +18,7 @@
    Cost: one painted mesh and one glass mesh a car (the two shared materials of engine/roadcars.js), about 2,600 triangles. */
 import * as THREE from 'three';
 import { vehicleKit } from './roadcars.js';
+import { dressCar } from './carmodels.js';
 
 const TYRE = 0x151617, DARK = 0x1c1d20, CHROME = 0xc9ccd0, STEEL = 0x8f9499, LAMP = 0xf6f0d4, AMBER = 0xe08a1a, RED = 0xb01c16, PLATE = 0xe9e6da, BLACK = 0x0e0f11;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k, sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -28,13 +29,13 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + 
    lean: how far the side glass leans in at the roof (share of the half width). round: how soft the roof and wing shoulders are (smaller is rounder). */
 export const MODELS = {
   morrisMinor: { name: 'Morris Minor 1000', years: '1956 to 1971', L: 3.76, W: 1.55, H: 1.52, wb: 2.18, fx: 0.62, r: 0.3, belt: 0.93, doors: 2, plan: 5, nose: 0.2, tail: 0.24, lean: 0.2, round: 2.4,
-    top: [[0, 0.5], [0.07, 0.72], [0.3, 0.9], [0.8, 1.0], [1.22, 1.0], [1.62, 1.44], [2.1, 1.52], [2.6, 1.47], [3.05, 1.12], [3.4, 0.9], [3.68, 0.74], [3.76, 0.5]], screen: [1.24, 1.6], back: [2.66, 3.02],
+    top: [[0, 0.5], [0.06, 0.76], [0.28, 0.95], [0.8, 1.04], [1.2, 1.03], [1.5, 1.46], [1.95, 1.52], [2.5, 1.48], [2.95, 1.14], [3.35, 0.92], [3.68, 0.74], [3.76, 0.5]], screen: [1.2, 1.5], back: [2.52, 2.94],
     bumper: 'chrome', grille: { w: 0.62, h: 0.2, y: 0.6, bars: 6, chrome: true }, lamps: { kind: 'round', r: 0.085, y: 0.74, z: 0.56, pods: true }, tailLamps: { y: 0.72, h: 0.12, w: 0.07 }, split: false },
   austinCambridge: { name: 'Austin A60 Cambridge', years: '1961 to 1969', L: 4.43, W: 1.61, H: 1.47, wb: 2.54, fx: 0.76, r: 0.31, belt: 0.92, doors: 4, plan: 8, nose: 0.08, tail: 0.1, lean: 0.17, round: 3.6,
-    top: [[0, 0.52], [0.04, 0.84], [0.5, 0.93], [1.3, 0.95], [1.72, 1.4], [2.2, 1.47], [2.95, 1.44], [3.3, 0.98], [4.0, 0.97], [4.4, 0.93], [4.43, 0.55]], screen: [1.32, 1.7], back: [2.98, 3.28],
+    top: [[0, 0.52], [0.04, 0.86], [0.5, 0.95], [1.36, 0.97], [1.7, 1.42], [2.1, 1.47], [2.95, 1.44], [3.28, 0.99], [4.0, 0.98], [4.4, 0.96], [4.43, 0.55]], screen: [1.36, 1.7], back: [2.96, 3.27],
     bumper: 'chrome', grille: { w: 0.98, h: 0.2, y: 0.66, bars: 5, chrome: true }, lamps: { kind: 'round', r: 0.09, y: 0.74, z: 0.62 }, tailLamps: { y: 0.8, h: 0.24, w: 0.07, fins: true }, strip: true },
   fordAnglia: { name: 'Ford Anglia 105E', years: '1959 to 1967', L: 3.9, W: 1.46, H: 1.42, wb: 2.3, fx: 0.62, r: 0.29, belt: 0.9, doors: 2, plan: 7, nose: 0.12, tail: 0.1, lean: 0.16, round: 3.4,
-    top: [[0, 0.5], [0.05, 0.8], [0.4, 0.9], [1.2, 0.93], [1.6, 1.36], [2.0, 1.42], [2.82, 1.41], [2.86, 0.96], [3.5, 0.94], [3.86, 0.9], [3.9, 0.52]], screen: [1.22, 1.58], back: [2.83, 2.86],
+    top: [[0, 0.5], [0.05, 0.74], [0.3, 0.88], [1.16, 0.95], [1.62, 1.37], [1.95, 1.42], [2.7, 1.41], [2.74, 0.97], [3.5, 0.95], [3.86, 0.92], [3.9, 0.52]], screen: [1.16, 1.62], back: [2.71, 2.74], reverseRake: 0.17,
     bumper: 'chrome', grille: { w: 0.8, h: 0.13, y: 0.62, bars: 3, chrome: true }, lamps: { kind: 'round', r: 0.085, y: 0.78, z: 0.57, hooded: true }, tailLamps: { y: 0.78, h: 0.16, w: 0.07, fins: true } },
   vwBeetle: { name: 'Volkswagen Beetle 1200', years: '1960 to 1970', L: 4.07, W: 1.54, H: 1.5, wb: 2.4, fx: 0.66, r: 0.31, belt: 0.95, doors: 2, plan: 4, nose: 0.3, tail: 0.3, lean: 0.24, round: 2.2,
     top: [[0, 0.46], [0.1, 0.72], [0.5, 0.92], [1.0, 1.0], [1.28, 1.02], [1.62, 1.42], [2.1, 1.5], [2.6, 1.44], [3.1, 1.16], [3.6, 0.86], [3.95, 0.62], [4.07, 0.44]], screen: [1.3, 1.6], back: [2.7, 3.02],
@@ -55,6 +56,8 @@ export const MODELS = {
     top: [[0, 0.5], [0.05, 0.74], [0.5, 0.88], [1.14, 0.98], [1.8, 1.44], [2.2, 1.5], [3.98, 1.48], [4.16, 1.0], [4.2, 0.6]], screen: [1.16, 1.78], back: [4.0, 4.15],
     bumper: 'black', grille: { w: 0.9, h: 0.1, y: 0.68, bars: 2, low: true }, lamps: { kind: 'rect', w: 0.34, h: 0.15, y: 0.74, z: 0.62 }, tailLamps: { y: 0.92, h: 0.34, w: 0.1, wide: false, corner: true } },
 };
+MODELS.hiace = { ...MODELS.probox, name: 'Toyota Hiace (H200) minibus', years: '2004 to 2019', L: 4.84, W: 1.7, H: 1.98, wb: 2.57, fx: 0.9, belt: 1.1, top: [[0, 0.6], [0.05, 0.9], [0.3, 1.1], [0.95, 1.9], [1.3, 1.98], [4.7, 1.96], [4.82, 1.1], [4.84, 0.6]], screen: [0.32, 0.93], back: [4.72, 4.8] };
+MODELS.hiaceVan = { ...MODELS.hiace, name: 'Toyota Hiace (H200) van', L: 4.7 };
 /* the cars a street of that time would show (Jamaica took British cars into the 1970s, then Japanese ones and the Lada) */
 const BY_ERA = { '1950s': ['morrisMinor'], '1960s': ['morrisMinor', 'austinCambridge', 'fordAnglia', 'vwBeetle', 'mini'], '1970s': ['lada', 'austinCambridge', 'vwBeetle', 'mini'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010', 'probox'] };
 export function carFor(era = '1970s', seed = 0) { const list = BY_ERA[era] || BY_ERA['1970s']; return list[Math.abs(Math.round(seed)) % list.length]; }
@@ -69,6 +72,7 @@ function topLine(M) {
 }
 
 export function car(model = 'morrisMinor', o = {}) {
+  for (const [k, v] of Object.entries(MODELS)) v.key = k;
   const M = typeof model === 'string' ? (MODELS[model] || MODELS.morrisMinor) : model, K = vehicleKit(), c = o.colour !== undefined ? o.colour : 0x8a2a2a;
   const { L, W, H, r } = M, F = L / 2, top = topLine(M), xf = M.fx, xr = M.fx + M.wb, R = r + 0.055, clear = 0.19;
   const trim = M.bumper === 'chrome' ? CHROME : DARK;
@@ -88,9 +92,10 @@ export function car(model = 'morrisMinor', o = {}) {
   const a1 = M.screen[1], b1 = M.back[0], gy0 = M.belt + 0.035;
   const pillars = M.estate ? [lerp(a1, b1, 0.3), lerp(a1, b1, 0.6)] : M.doors === 4 ? [lerp(a1, b1, 0.5)] : [lerp(a1, b1, 0.56)];
   const spans = [], edges = [a1 + 0.02, ...pillars, b1 - 0.02]; for (let i = 0; i < edges.length - 1; i++) spans.push([edges[i] + (i ? 0.035 : 0), edges[i + 1] - (i < edges.length - 2 ? 0.035 : 0)]);
-  const scr = [M.screen[0] + 0.09, M.screen[1] - 0.05], bck = [M.back[0] + 0.06, M.back[1] - 0.09];
+  const scr = [M.screen[0] + 0.07, M.screen[1] - 0.07], bck = [M.back[0] + 0.08, M.back[1] - 0.09];
   for (const u of [0.012, 0.04, L - 0.04, L - 0.012, ...M.screen, ...M.back, ...scr, ...bck, ...spans.flat()]) us.add(+u.toFixed(4));
   for (const [p, q] of [scr, bck, ...spans]) for (let k = 1; k < 3; k++) us.add(+lerp(p, q, k / 3).toFixed(4));
+  for (const u of [scr[0] + (scr[1] - scr[0]) * 0.34, a1 + 0.02, b1 - 0.02, bck[0] + (bck[1] - bck[0]) * 0.6]) us.add(+u.toFixed(4));
   const U = [...us].filter((u) => u >= 0 && u <= L).sort((a, b) => a - b);
   /* each ring: bottom middle, out to the sill, up the side to the belt, over the shoulder to the top middle; then mirrored */
   const VS = [0.12, 0.26, 0.42, 0.58, 0.72, 0.84, 0.93, 0.98, 1], LS = [0, 0.045, 0.09, 0.3, 0.62, 1];
@@ -112,8 +117,15 @@ export function car(model = 'morrisMinor', o = {}) {
   const patch = (u0, u1, vLo, vHi, sides) => { for (let i = 0; i < U.length - 1; i++) { if (U[i] < u0 - EPS || U[i + 1] > u1 + EPS) continue; const A = ringOf(U[i]).map((p) => lift(p, U[i])), B = ringOf(U[i + 1]).map((p) => lift(p, U[i + 1])), xa = F - U[i], xb = F - U[i + 1];
     for (let j = jOf(vLo); j < jOf(vHi); j++) for (const sd of sides) K.pane([xa, A[j][1], sd * A[j][0]], [xa, A[j + 1][1], sd * A[j + 1][0]], [xb, B[j + 1][1], sd * B[j + 1][0]], [xb, B[j][1], sd * B[j][0]]); } };
   for (const [u0, u1] of spans) patch(u0, u1, 0.12, 0.72, [1, -1]);   /* the side windows, under the roof, between the pillars */
-  patch(scr[0], scr[1], 0.26, 1, [1, -1]);   /* the windscreen: the top of the body where it slopes up to the roof */
-  if (M.back[1] - M.back[0] > 0.2) patch(bck[0], bck[1], 0.26, 1, [1, -1]);
+  /* the front corner of the door glass runs forward under the screen pillar, and the back corner under the rear pillar, as on the real cars (checked
+     against photographs, 28 November 2026: the first version stopped the side glass at the roof and wrapped the windscreen right round the pillars) */
+  patch(scr[0] + (scr[1] - scr[0]) * 0.34, a1 + 0.02, 0.12, 0.42, [1, -1]);
+  if (M.back[1] - M.back[0] > 0.2) patch(b1 - 0.02, bck[0] + (bck[1] - bck[0]) * 0.6, 0.12, 0.42, [1, -1]);
+  patch(scr[0], scr[1], 0.72, 1, [1, -1]);   /* the windscreen: the middle of the body's top where it slopes up to the roof, between the two pillars, under a header rail */
+  if (M.back[1] - M.back[0] > 0.2) patch(bck[0], bck[1], 0.72, 1, [1, -1]);
+  else if (M.reverseRake) { const ub = M.back[0], yr = top(ub - 0.05), zr = half(ub - 0.05, yr - 0.12), ext = M.reverseRake, zb = half(M.back[1] + 0.03, M.belt + 0.05);   /* the Ford Anglia 105E: the roof runs on over a back window that leans backward at the top */
+    K.box(ext + 0.04, 0.035, zr * 2, F - ub - ext / 2 + 0.02, yr - 0.03, 0, c); for (const sd of [1, -1]) K.pane([F - ub - ext, yr - 0.045, sd * zr], [F - ub - ext, yr - 0.045, sd * (zr - 0.05)], [F - M.back[1] - 0.02, M.belt + 0.03, sd * (zb - 0.05)], [F - M.back[1] - 0.02, M.belt + 0.03, sd * zb], c);
+    for (let k = 0; k < 4; k++) { const a = lerp(-1, 1, k / 4), b = lerp(-1, 1, (k + 1) / 4), zt = (zr - 0.06), zl = (zb - 0.06); K.pane([F - ub - ext + 0.01, yr - 0.06, b * zt], [F - ub - ext + 0.01, yr - 0.06, a * zt], [F - M.back[1] - 0.03, M.belt + 0.05, a * zl], [F - M.back[1] - 0.03, M.belt + 0.05, b * zl]); } }
   else for (let k = 0; k < 4; k++) { const zw = half(M.back[1] + 0.02, M.belt + 0.2) * 0.8, z0 = lerp(-1, 1, k / 4) * zw, z1 = lerp(-1, 1, (k + 1) / 4) * zw, ux = F - M.back[1] - 0.014, y0 = M.belt + 0.07, y1 = top(M.back[0]) - 0.1; K.pane([ux, y0, z1], [ux, y0, z0], [ux + 0.02, y1, z0 * 0.92], [ux + 0.02, y1, z1 * 0.92]); }   /* an upright back window (Anglia, Mini, estate) */
   const strip = (u0, u1, yLo, yHi, side, hex, out = 0.007, n = 5) => {   /* a band on the side between two stations, its top and bottom edges given as functions of u */
     for (let i = 0; i < n; i++) { const ua = lerp(u0, u1, i / n), ub = lerp(u0, u1, (i + 1) / n), A = S(ua, yLo(ua), side, out), B = S(ub, yLo(ub), side, out), C2 = S(ub, yHi(ub), side, out), D2 = S(ua, yHi(ua), side, out); if (side > 0) K.pane(B, A, D2, C2, hex); else K.pane(A, B, C2, D2, hex); } };
@@ -151,9 +163,9 @@ export function car(model = 'morrisMinor', o = {}) {
   K.box(0.014, 0.1, 0.32, noseX(0.16, 0.42) + (M.bumper === 'chrome' ? 0.075 : 0.012), M.bumper === 'chrome' ? 0.34 : 0.44, 0, PLATE);
   K.box(0.014, 0.1, 0.32, -F - (M.bumper === 'chrome' ? 0.074 : 0.01), M.bumper === 'body' ? 0.62 : 0.5, 0, PLATE);
   if (M.seams) for (const z of [1, -1]) strip(0.1, L - 0.1, (u) => top(u) - 0.1, (u) => top(u) - 0.085, z, c, 0.014, 10);   /* the Mini's outside roof gutter */
-  for (const z of [0.3, -0.25]) { const u = M.screen[0] + 0.03; K.box(0.3, 0.012, 0.016, F - u + 0.1, top(u) + 0.012, z, BLACK, -Math.atan2(top(u + 0.1) - top(u), 0.1)); }   /* wipers */
+  for (const z of [0.3, -0.22]) { const u = scr[0] + 0.02, sl = Math.atan2(top(u + 0.16) - top(u), 0.16); K.box(0.26, 0.01, 0.014, F - u - 0.1 * Math.cos(sl), top(u) + 0.1 * Math.sin(sl) + 0.016, z, BLACK, sl); }   /* wipers, lying on the glass */
   K.cylX(0.02, 0.14, -F + 0.02, 0.24, -plan(L - 0.3) + 0.28, STEEL, 8);
-  const g = K.done(L, H, W); g.userData.model = M.name + ', ' + M.years; g.name = 'car'; return g;
+  const g = K.done(L, H, W); g.userData.model = M.name + ', ' + M.years; g.name = 'car'; return dressCar(g, typeof model === 'string' ? model : M.key, c);   /* a real model of this car takes the place of this shape when it arrives (engine/carmodels.js) */
 }
 /* the kit takes flat-shaded copies; the lofted body keeps its smooth normals */
 function keepNormals(geo) { const n = geo.toNonIndexed(); return n; }

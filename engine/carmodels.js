@@ -1,0 +1,47 @@
+/* engine/carmodels.js: real 3D models of real cars, where we have them (owner, 28 November 2026: "did you check for models of some of these cars? and
+   pics? some of the windshields dont look accurate"). A model made by someone who built that very car is more accurate than a shape drawn in code,
+   as the DC-8 is in Air Jamaica. The models are CC BY (credit required): shared/sources/vehicles/LICENSE.md names each maker, and every game that
+   shows one credits it. tools/vehicles/pack_cars.mjs packs them (true length, on the ground, nose along +x, three or four draws, 512 pixel pictures)
+   into shared/models/car_<key>.js, which tools/build.mjs copies into every game; a game only downloads the ones it shows.
+
+     REAL                         which of engine/cars.js MODELS have a real model, and what it may be asked to do (paint: its body takes a colour;
+                                  tint: its picture is multiplied by a colour, for a white van)
+     dressCar(group, key, colour) engine/cars.js calls this for every car it makes: the car is drawn at once as the shape made in code, and when
+                                  the real model has arrived it takes its place, in the same group. The group is marked noBatch so the swap can happen.
+     loadCars(keys)               fetch models early (optional). realCar(key, colour) gives a copy at once if the model is already here, else null.
+
+   If a model cannot be fetched the car made in code simply stays. */
+import * as THREE from 'three';
+import { model } from './loader.js';
+
+export const REAL = {
+  fordAnglia: { file: 'car_anglia', paint: true },
+  mini: { file: 'car_mini' },
+  lada: { file: 'car_lada' },
+  hiace: { file: 'car_hiace', tint: true },
+  hiaceVan: { file: 'car_hiacevan', paint: true },
+};
+const got = {}, waiting = {}, mats = new Map();
+const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+export function loadCars(keys = Object.keys(REAL)) { return Promise.all(keys.filter((k) => REAL[k]).map((k) => (waiting[k] ||= model(REAL[k].file).then((g) => { got[k] = prepare(g.scene || g, k); return got[k]; }).catch(() => null)))); }
+function prepare(root, key) {
+  root.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; const m = o.material; m.userData.noGrain = m.userData.noSurface = true;
+    if (m.name === 'trim') { m.vertexColors = true; m.metalness = 0.15; m.roughness = 0.55; }
+    if (m.name === 'glass') { m.color.setHex(0x18242c); m.roughness = 0.16; m.metalness = 0.45; }
+    if (m.map) { m.map.anisotropy = 4; m.metalness = 0; m.roughness = Math.max(0.5, m.roughness); } });
+  root.userData.key = key; return root;
+}
+/* a material in a colour: one per (material, colour), shared by every car of that colour */
+function coloured(m, hex, mode) { const k = m.uuid + ':' + hex + ':' + mode; if (!mats.has(k)) { const c = m.clone(); c.color.set(hex); if (mode === 'tint') c.color.lerp(new THREE.Color(0xffffff), 0.25); mats.set(k, c); } return mats.get(k); }
+export function realCar(key, colour) {
+  const src = got[key], R = REAL[key]; if (!src) return null; const g = src.clone(true);
+  if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && o.material.map) o.material = coloured(o.material, colour, 'tint'); });
+  g.name = 'car model'; return g;
+}
+export function dressCar(group, key, colour) {
+  if (!REAL[key] || Q.has('nocarmodels') || typeof document === 'undefined') return group;
+  group.userData.noBatch = true; group.userData.liveSwap = true;
+  const swap = () => { const r = realCar(key, colour); if (!r) return; for (const c of [...group.children]) { if (c.userData.keepOnSwap) continue; group.remove(c); } group.add(r); group.userData.real = true; };
+  if (got[key]) swap(); else loadCars([key]).then(swap);
+  return group;
+}

@@ -1,6 +1,7 @@
 /* games/bog-walk/src/detail.js (copied from games/kendal/src/detail.js): the small things that make a place feel lived in. Grass, flowers and stones are instanced (one draw call each);
    trees, fences and bushes are ordinary meshes that batchStatic merges. Everything is cheap on a phone. */
 import * as THREE from 'three';
+import { rockShape } from '../../../engine/rocks.js';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, cv } from './wgfx.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dugOut as dugOutCanoe } from '../../../engine/boats.js';
@@ -33,9 +34,9 @@ export function flowerField(parent, area, n, { seed = 2, clear = [], colors = [0
 }
 /* stones and boulders: lumpy rocks of a few greys */
 let _rock;
-export function rockField(parent, area, n, { seed = 3, clear = [], size = 0.5, tone = 0x8a867a, y = 0 } = {}) {
-  _rock = _rock || new THREE.DodecahedronGeometry(1, 0); const r = rng(seed), im = new THREE.InstancedMesh(_rock, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), n); let k = 0, tries = 0; const put = [];
-  while (k < n && tries++ < n * 6) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (inClear(x, z, clear)) continue; const sc = size * (0.3 + r() * r() * 1.6); if (put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (q[2] + sc) * 1.75)) continue; put.push([x, z, sc]);   /* stones lie apart: scattered blind, some sat inside each other (the audit, 17 November 2026) */ M4.compose(V.set(x, y + sc * 0.35, z), Q.setFromEuler(E.set(r() * 3, r() * 6, r() * 3)), S.set(sc * (1 + r() * 0.6), sc * (0.5 + r() * 0.4), sc * (1 + r() * 0.5))); im.setMatrixAt(k, M4); im.setColorAt(k, C.set(tone).offsetHSL(0, 0, (r() - 0.5) * 0.18)); k++; }
+export function rockField(parent, area, n, { seed = 3, clear = [], size = 0.5, tone = 0x8a867a, y = 0, skip = [] } = {}) {   /* skip: boxes [x0, z0, x1, z1] where a stone is left out without moving any other (a walker's path) */
+  _rock = _rock || rockShape(); const r = rng(seed), im = new THREE.InstancedMesh(_rock, new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true }), n);   /* a lumpy rounded stone (engine/rocks.js); it was a twelve-sided die */ let k = 0, tries = 0; const put = [];
+  while (k < n && tries++ < n * 6) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (inClear(x, z, clear)) continue; const sc = size * (0.3 + r() * r() * 1.6); if (put.some((q) => Math.hypot(q[0] - x, q[1] - z) < (q[2] + sc) * 1.75)) continue; put.push([x, z, sc]);   /* stones lie apart: scattered blind, some sat inside each other (the audit, 17 November 2026) */ M4.compose(V.set(x, y + sc * 0.35, z), Q.setFromEuler(E.set(r() * 3, r() * 6, r() * 3)), S.set(sc * (1 + r() * 0.6), sc * (0.5 + r() * 0.4), sc * (1 + r() * 0.5))); C.set(tone).offsetHSL(0, 0, (r() - 0.5) * 0.18); if (inClear(x, z, skip)) continue; im.setMatrixAt(k, M4); im.setColorAt(k, C); k++; }
   im.count = k; im.userData.noBatch = true; im.frustumCulled = false; parent.add(im); return im;
 }
 /* big soft patches of lighter and darker ground, to break up the repeating texture */

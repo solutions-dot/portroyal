@@ -68,6 +68,8 @@ Rule 3 covers how things look: a real vehicle is modelled on sources for that ve
 | Toyota Corolla (E140) | 2006 to 2013 | 2010 and after | the lamp shapes |
 | Toyota Probox | 2002 to 2014 | 2010 and after | the tailgate and lamps |
 
+**Then corrected from sources, the same day** (owner: "did you check for models of some of these cars? and pics? some of the windshields dont look accurate"): reference photographs from Wikimedia Commons were used to correct the code-built shapes, and real CC BY models from Sketchfab now stand in for the Ford Anglia, the Mini, the Lada and the Toyota Hiace minibus and van (`docs/ENGINE.md`, "Real models of real cars"; makers in `shared/sources/vehicles/LICENSE.md`). The table's other cars are still code-built and still to check.
+
 **Still open (vehicles):** the buses, vans and lorries (shared and per game), Tivoli's minibus and the Jamaica Omnibus Service bus of 1966 are still the flat-sided kind and need the same treatment from photographs. Free models of period Jamaican road vehicles were looked for and not found; the owner may prefer to supply models, as with the DC-8.
 
 ### Animals (owner: a common brown Jamaican dog, and others, roaming sparingly)

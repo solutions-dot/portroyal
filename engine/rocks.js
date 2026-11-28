@@ -20,6 +20,9 @@ function rockGeo(rad, variant) {
   const n = g.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
   g.computeBoundingBox(); g.computeBoundingSphere(); geos.set(key, g); return g;
 }
+/* one lumpy stone of radius 1, for a game that draws many at once as instances (rockField in each older game's detail.js): draw it with
+   a material with vertexColors and smooth shading, so each instance's own colour still applies */
+export const rockShape = (variant = 3) => rockGeo(1, variant);
 function rockMat(m) {
   const key = m.color.getHexString() + ':' + (m.roughness ?? 1); if (mats.has(key)) return mats.get(key);
   const out = new THREE.MeshStandardMaterial({ color: m.color.clone(), roughness: Math.max(0.9, m.roughness ?? 1), metalness: 0, vertexColors: true, flatShading: false }); out.name = 'rock'; out.userData.noGrain = true; mats.set(key, out); return out;
