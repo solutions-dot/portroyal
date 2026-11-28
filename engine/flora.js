@@ -172,13 +172,14 @@ function ball(acc, c, rad, col, sy = 1) {
    limbs: how many. rise: how steeply they climb (radians). tiles: which leaf sprays. tint: the crown's colour (the pictures are multiplied by it).
    dense: how thickly the cards are laid. cardS: a card's size in metres. bark: [r, g, b] multiplied into the bark picture. girth: trunk radius as a share of h. */
 const KINDS = {
-  broad:     { trunk: 0.40, wide: 0.56, tall: 0.30, lift: 0.74, limbs: 5, rise: 0.62, tiles: 'broad', tint: [0.80, 0.92, 0.72], dense: 1.0, cardS: 1.5, bark: [1.7, 1.5, 1.3], girth: 0.058 },
-  mango:     { trunk: 0.30, wide: 0.50, tall: 0.36, lift: 0.66, limbs: 5, rise: 0.75, tiles: 'long', tint: [0.62, 0.80, 0.60], dense: 1.25, cardS: 1.45, bark: [1.5, 1.3, 1.1], girth: 0.062, fruit: [0.92, 0.5, 0.12] },
-  poinciana: { trunk: 0.38, wide: 0.78, tall: 0.17, lift: 0.80, limbs: 6, rise: 0.38, tiles: 'fine', tint: [0.92, 1.0, 0.70], dense: 1.05, cardS: 1.6, bark: [1.9, 1.8, 1.6], girth: 0.055 },
-  cotton:    { trunk: 0.58, wide: 0.52, tall: 0.20, lift: 0.84, limbs: 6, rise: 0.22, tiles: 'broad', tint: [0.74, 0.88, 0.66], dense: 0.85, cardS: 2.3, bark: [2.1, 2.05, 1.95], girth: 0.05, buttress: true },
-  plane:     { trunk: 0.42, wide: 0.42, tall: 0.36, lift: 0.72, limbs: 5, rise: 0.85, tiles: 'broad', tint: [0.86, 0.98, 0.70], dense: 1.0, cardS: 1.5, bark: [2.3, 2.25, 2.0], girth: 0.045 },
+  broad:     { trunk: 0.40, wide: 0.56, tall: 0.30, lift: 0.74, limbs: 5, rise: 0.62, tiles: 'broad', tint: [0.80, 0.92, 0.72], dense: 1.0, cardS: 1.1, bark: [1.7, 1.5, 1.3], girth: 0.058 },
+  mango:     { trunk: 0.30, wide: 0.50, tall: 0.36, lift: 0.66, limbs: 5, rise: 0.75, tiles: 'long', tint: [0.62, 0.80, 0.60], dense: 1.25, cardS: 1.05, bark: [1.5, 1.3, 1.1], girth: 0.062, fruit: [0.92, 0.5, 0.12] },
+  poinciana: { trunk: 0.38, wide: 0.78, tall: 0.17, lift: 0.80, limbs: 6, rise: 0.38, tiles: 'fine', tint: [0.92, 1.0, 0.70], dense: 1.05, cardS: 1.15, bark: [1.9, 1.8, 1.6], girth: 0.055 },
+  cotton:    { trunk: 0.58, wide: 0.42, tall: 0.22, lift: 0.84, limbs: 6, rise: 0.3, tiles: 'broad', tint: [0.74, 0.88, 0.66], dense: 1.3, cardS: 1.25, bark: [2.1, 2.05, 1.95], girth: 0.05, buttress: true },
+  casuarina: { trunk: 0.3, wide: 0.24, tall: 0.42, lift: 0.62, limbs: 7, rise: 0.95, tiles: 'fine', tint: [0.58, 0.68, 0.5], dense: 1.4, cardS: 1.2, bark: [1.5, 1.4, 1.25], girth: 0.03 },   /* tall and narrow, fine grey-green needles in drooping sprays */
+  plane:     { trunk: 0.42, wide: 0.42, tall: 0.36, lift: 0.72, limbs: 5, rise: 0.85, tiles: 'broad', tint: [0.86, 0.98, 0.70], dense: 1.0, cardS: 1.1, bark: [2.3, 2.25, 2.0], girth: 0.045 },
 };
-const N_MAX = PHONE ? 110 : 170;
+const N_MAX = PHONE ? 150 : 260;   /* small cards close up read as leaves; big ones showed square edges (owner, 28 November 2026, the Mad Master cotton tree) */
 /* the games light a place more softly than a bare test scene, and leaves in shade went nearly black: every leaf colour is lifted by this (judge it in a game picture, as with skin) */
 const LEAF_LIGHT = 2.3, BARK_LIGHT = 1.25;
 
@@ -272,8 +273,9 @@ function bushParts({ s = 1, seed = 1 } = {}) {
    in place, a clump of leaf cards of the same size, so the piece keeps its name, place, parent and any animation. engine/batch.js calls it as each
    place is built, so no game sets anything up; a game that does not batch (Tivoli) calls it itself. Mark a mesh userData.noLeaf to leave it alone. */
 const clumps = new Map();
-function clumpGeo(rad, colour, variant) {
-  const key = Math.round(rad * 20) + ':' + colour.getHexString() + ':' + variant; if (clumps.has(key)) return clumps.get(key);
+function clumpGeo(rad, colour, bloomOrVariant, v2) {
+  const bloom = bloomOrVariant === 9, variant = bloom ? v2 : bloomOrVariant;
+  const key = Math.round(rad * 20) + ':' + colour.getHexString() + ':' + variant + ':' + bloom; if (clumps.has(key)) return clumps.get(key);
   const r = rngOf(variant * 977 + Math.round(rad * 100)), acc = new Acc(), mid = V(), f = V(), c = V(), small = rad < 0.75, tiles = small ? TILES.bush : TILES.broad;
   const lum = colour.r * 0.3 + colour.g * 0.6 + colour.b * 0.1, lift = clamp(Math.sqrt(lum / 0.1), 0.75, 1.3) * LEAF_LIGHT, warm = clamp((colour.r / (colour.g || 1) - 0.3) * 0.5, -0.08, 0.2);
   const s = clamp(rad * 1.15, 0.32, 1.9), n = Math.round(clamp(9 + rad * 7, 9, 22) * (PHONE ? 0.75 : 1));
@@ -281,19 +283,21 @@ function clumpGeo(rad, colour, variant) {
     const inner = i % 5 === 4; randUnit(r, c); const up = c.y * 0.5 + 0.5; c.multiplyScalar(rad * (inner ? 0.3 + r() * 0.3 : 0.72 + r() * 0.22));
     randUnit(r, f).multiplyScalar(0.9).addScaledVector(_a.copy(c).normalize(), 0.7).normalize();
     const k = lift * (0.62 + 0.38 * up) * (inner ? 0.78 : 1) * (0.9 + r() * 0.2);
-    card(acc, c, f, r() * 6.283, s * (0.85 + r() * 0.3), tiles[(r() * tiles.length) | 0], mid, [0.8 * k * (1 + warm), 0.92 * k, 0.72 * k * (1 - warm)]);
+    const fl = bloom && r() < 0.55, col = fl ? [Math.min(2.4, colour.r * 5) * k * 0.7, colour.g * 3 * k * 0.7 + 0.1, Math.min(2.4, colour.b * 5) * k * 0.7] : [0.8 * k * (1 + warm), 0.92 * k, 0.72 * k * (1 - warm)];   /* a flowering shrub: over half its sprays take the flower colour */
+    card(acc, c, f, r() * 6.283, s * (0.85 + r() * 0.3), tiles[(r() * tiles.length) | 0], mid, col);
   }
   const g = acc.geo(); clumps.set(key, g); return g;
 }
+const isBloom = (c) => c.r > c.g * 1.6 && c.r > 0.12 && (c.b > c.g * 0.9 || c.r > c.g * 3);   /* pink, magenta, red, orange flowering shrubs (bougainvillea, hibiscus): leaves with the flower colour through them */
 const isLeafGreen = (c) => c.g > c.r * 1.12 && c.g > c.b * 1.2 && c.g > 0.02;   /* linear colour: clearly green, not grey stone, not olive drab cloth */
 export function leafify(root) {
   if (!root || Q.has('noleafify')) return 0; let n = 0;
   root.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noLeaf || o.userData.leaves) return;
     const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return;
-    const rad = g.parameters?.radius || 0; if (rad < 0.17 || !isLeafGreen(m.color)) return;
+    const rad = g.parameters?.radius || 0, bloom = isBloom(m.color); if (rad < 0.17 || !(isLeafGreen(m.color) || bloom)) return;
     if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02) return;
-    o.userData.floraPart = o.userData.veg = true; o.geometry = clumpGeo(rad, m.color, 1 + ((Math.abs(Math.round(o.position.x * 31 + o.position.z * 17 + o.position.y * 7)) + n) % 5)); o.material = leafMat(); o.userData.leaves = true; o.receiveShadow = false; if (!o.name) o.name = 'leaves'; n++;
+    o.userData.floraPart = o.userData.veg = true; const vv = 1 + ((Math.abs(Math.round(o.position.x * 31 + o.position.z * 17 + o.position.y * 7)) + n) % 5); o.geometry = clumpGeo(rad, m.color, bloom ? 9 : vv, vv); o.material = leafMat(); o.userData.leaves = true; o.receiveShadow = false; if (!o.name) o.name = 'leaves'; n++;
   });
   return n;
 }
@@ -326,6 +330,7 @@ export const tree = (h = 5.5, seed = 1, tone = 0, opts = {}) => makeTree({ kind:
 export const mangoTree = (h = 6.5, seed = 1) => makeTree({ kind: 'mango', h, seed });
 export const poinciana = (h = 7, seed = 1) => makeTree({ kind: 'poinciana', h, seed });
 export const cottonTree = (h = 13, seed = 3, opts = {}) => makeTree({ kind: 'cotton', h, seed, ...opts });
+export const casuarina = (h = 13, seed = 1) => makeTree({ kind: 'casuarina', h, seed });
 export const planeTree = (h = 7, seed = 2) => makeTree({ kind: 'plane', h, seed });
 export const palm = (h = 6.5, seed = 1) => makeTree({ kind: 'palm', h, seed });
 export const bush = (seed = 1, s = 1) => makeTree({ kind: 'bush', h: s, seed });

@@ -12,6 +12,7 @@
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
 import * as THREE from 'three';
+import { casuarina as floraCasuarina } from '../../../engine/flora.js';
 import { T, cv, std, solid, flat, box, cyl, plane, grp, rng, mesh } from './gfx.js';
 import { woolMaterial } from './blanket.js';
 import { saloonCar, bus as townBus, van as panelVan, lorry } from '../../../engine/roadcars.js';
@@ -163,11 +164,7 @@ function limeWall(g, wall, x0, z0, x1, z1, h = 2.2) {   /* a whitewashed boundar
   box(len + 0.1, 0.1, 0.42, solid(0xe8e4d8, 0.9), cx, h + 0.05, cz, g).rotation.y = ang;
   wall(Math.min(x0, x1) - 0.25, Math.min(z0, z1) - 0.25, Math.max(x0, x1) + 0.25, Math.max(z0, z1) + 0.25);
 }
-function casuarina(h = 13, seed = 1) {   /* a tall, wispy casuarina, like the one by the gate in the photograph */
-  const r = rng(seed), g = grp(); cyl(0.16, 0.3, h * 0.8, solid(0x5e5246, 1), 0, h * 0.4, 0, g, 7);
-  for (let i = 0; i < 5; i++) { const c = mesh(new THREE.ConeGeometry(1.0 + r() * 0.9, 2.6 + r() * 1.4, 7), flat([0x3e5236, 0x4a5e3e, 0x36482f][i % 3]), (r() - 0.5) * 1.4, h * 0.5 + i * h * 0.11, (r() - 0.5) * 1.4, g); c.rotation.z = (r() - 0.5) * 0.3; }
-  return g;
-}
+function casuarina(h = 13, seed = 1) { return floraCasuarina(h, seed); }   /* the engine's (engine/flora.js): it was five stacked cones (owner, 28 November 2026: "this tree in eventide looks off") */
 /* the iron arch over the gate, with the words EVENTIDE HOME in cut-out letters (from the photograph), drawn on a see-through card */
 function gateArch(span, rise) {
   const W = span + 0.4, H = rise + 0.35, px = 142, cw = Math.round(W * px), ch = Math.round(H * px);

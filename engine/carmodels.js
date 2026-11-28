@@ -19,6 +19,7 @@ export const REAL = {
   mini: { file: 'car_mini' },
   lada: { file: 'car_lada' },
   hiace: { file: 'car_hiace', tint: true },
+  corolla2010: { file: 'car_corolla', paint: true },
   hiaceVan: { file: 'car_hiacevan', paint: true },
 };
 const got = {}, waiting = {}, mats = new Map();

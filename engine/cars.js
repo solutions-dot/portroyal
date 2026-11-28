@@ -59,7 +59,7 @@ export const MODELS = {
 MODELS.hiace = { ...MODELS.probox, name: 'Toyota Hiace (H200) minibus', years: '2004 to 2019', L: 4.84, W: 1.7, H: 1.98, wb: 2.57, fx: 0.9, belt: 1.1, top: [[0, 0.6], [0.05, 0.9], [0.3, 1.1], [0.95, 1.9], [1.3, 1.98], [4.7, 1.96], [4.82, 1.1], [4.84, 0.6]], screen: [0.32, 0.93], back: [4.72, 4.8] };
 MODELS.hiaceVan = { ...MODELS.hiace, name: 'Toyota Hiace (H200) van', L: 4.7 };
 /* the cars a street of that time would show (Jamaica took British cars into the 1970s, then Japanese ones and the Lada) */
-const BY_ERA = { '1950s': ['morrisMinor'], '1960s': ['morrisMinor', 'austinCambridge', 'fordAnglia', 'vwBeetle', 'mini'], '1970s': ['lada', 'austinCambridge', 'vwBeetle', 'mini'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010', 'probox'] };
+const BY_ERA = { '1950s': ['morrisMinor'], '1960s': ['morrisMinor', 'austinCambridge', 'fordAnglia', 'vwBeetle', 'mini'], '1970s': ['lada', 'austinCambridge', 'vwBeetle', 'mini'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010'] };   /* the Probox has no real model yet and its code-built shape read as a van (owner: "these vehicles in tivoli are off") */
 export function carFor(era = '1970s', seed = 0) { const list = BY_ERA[era] || BY_ERA['1970s']; return list[Math.abs(Math.round(seed)) % list.length]; }
 
 /* the top line as a smooth function of x (metres back from the nose): straight between the points, with the corners eased */

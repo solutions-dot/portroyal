@@ -17,6 +17,7 @@ export const CARS = {
   mini: { file: 'mini-cooper-mk1', L: 3.05, yaw: 180, paint: [], glass: [], tris: 11000 },
   lada: { file: 'vaz-2101', L: 4.07, yaw: 180, paint: [], glass: [], tris: 1500 },
   hiace: { file: 'toyota-hiace-2004', L: 4.84, yaw: 180, paint: [], glass: [], tris: 1500 },
+  corolla: { file: 'toyota-corolla-e140', L: 4.54, yaw: 180, paint: ['Material'], glass: [], tris: 9000 },
   hiacevan: { file: 'toyota-hiace-2013', L: 4.7, yaw: 0, paint: ['base'], glass: ['window'], tris: 9000 },
 };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
