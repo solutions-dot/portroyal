@@ -1,5 +1,7 @@
 # Kendal 1957: The Excursion Train (the game guide)
 
+> **Update, 28 November 2026:** the Watch / Read card ("opt-in card", "Read what happened instead") described in this page is **off in every game**, Tivoli included. Scenes play at once; the warning is the Mature 13+ label on the menu and the Mature profile (`CLAUDE.md` rule 4, `engine/scene-warning.js`, `SHOW_CARD = false`). Read the card text below as the earlier design.
+
 Read `CLAUDE.md` and `docs/NEW_GAME.md` first. This file is the story, the systems, the research and what is left to polish.
 
 - Code: `games/kendal/src/` (split into modules, see "Code map"). Page and styles: `games/kendal/site/index.html`.

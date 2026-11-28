@@ -1,5 +1,7 @@
 # The Shark Papers, 1799 (`games/shark-papers/`)
 
+> **Update, 28 November 2026:** the Watch / Read card ("opt-in card", "Read what happened instead") described in this page is **off in every game**, Tivoli included. Scenes play at once; the warning is the Mature 13+ label on the menu and the Mature profile (`CLAUDE.md` rule 4, `engine/scene-warning.js`, `SHOW_CARD = false`). Read the card text below as the earlier design.
+
 An all-ages mystery (owner, 22 November 2026: it takes Tivoli's place in the Kids lineup). Facts from a research pass on 22 November 2026.
 
 **Checked at source, 22 November 2026.** Fitton's own account was read at source: "Editor's Portfolio", The United Service Journal and Naval and Military Magazine, 1835, Part 1, February number, pages 276 to 278 (scan and OCR text at https://archive.org/details/in.ernet.dli.2015.21617 ; the passage begins "In the Admiralty Court at Jamaica"). What it says is under "Fitton's own account" below. Edgar K. Thompson, "Tale of the Nancy Brig", The Mariner's Mirror 56:1 (1970), pages 97 to 104 (https://doi.org/10.1080/00253359.1970.10658518) exists, but it is behind a paywall and could **not** be read; nothing in the game rests on it alone. The other facts below were first found in the podcast transcript https://poisonroom.com/transcripts/episode-6-the-shark-papers/ and the sources listed at the end. Frank Cundall's "Historic Jamaica" does not mention the story.

@@ -45,7 +45,7 @@ This is already how every game works. The About page says "Your choices do not r
 Tone for hard history:
 - A traveller is a witness, not a tourist. Never use words like "adventure", "mission" or "unlock" for a disaster.
 - The intro is calm and a little awed. It is never loud or jokey.
-- Tivoli keeps its own rules (`docs/games/tivoli.md`), including its opt-in card before the 2010 chapters.
+- Tivoli keeps its own rules (`docs/games/tivoli.md`), including its opt-in card before the 2010 chapters. (Update, 28 November 2026: the card is off in every game, see `CLAUDE.md` rule 4.)
 
 ## The credit
 

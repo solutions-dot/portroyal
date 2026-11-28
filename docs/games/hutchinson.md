@@ -1,5 +1,7 @@
 # The Mad Master of Edinburgh Castle, 1773 (`games/hutchinson/`)
 
+> **Update, 28 November 2026:** the Watch / Read card ("opt-in card", "Read what happened instead") described in this page is **off in every game**, Tivoli included. Scenes play at once; the warning is the Mature 13+ label on the menu and the Mature profile (`CLAUDE.md` rule 4, `engine/scene-warning.js`, `SHOW_CARD = false`). Read the card text below as the earlier design.
+
 A Mature 13+ story (owner, 22 November 2026). It plays like every other game, for an older audience. First built 22 November 2026; not yet reviewed by anyone outside.
 
 ## The Mature 13+ line (set by the owner, 22 November 2026)

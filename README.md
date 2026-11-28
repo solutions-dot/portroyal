@@ -49,7 +49,7 @@ Players move between games, so they all play alike (`docs/STANDARD.md`):
 
 - **Title screen**: Start (or Continue), Chapters, Exit.
 - **In play**: Exit sits to the right of the Journal button and asks "are you sure". Touch joystick, drag to look, tap a person to talk.
-- **Cinematics** (scenes you watch, such as the earthquake, the fire, the crash or the arrival): only a faded X to skip shows. The Journal, Exit and other buttons hide until the scene ends. Before each one, a card says what happens (and, if it may be scary, "It may be scary. Nobody is hurt on the screen.") with "Watch scene" and "Read what happened instead" (`engine/scene-warning.js`).
+- **Cinematics** (scenes you watch, such as the earthquake, the fire, the crash or the arrival): only a faded X to skip shows. The Journal, Exit and other buttons hide until the scene ends. Before each one, a card says what happens (and, if it may be scary, "It may be scary. Nobody is hurt on the screen.") with "Watch scene" and "Read what happened instead" (`engine/scene-warning.js`). (Update, 28 November 2026: the card is off in every game, see `CLAUDE.md` rule 4.)
 - **Talk signs**: one gold sign, only over the person the story needs now. Others still answer a tap.
 - **Things to do** have a button in the middle of the screen.
 - **Returning people come to you**: nobody sends you back across a place to someone you already talked to.
