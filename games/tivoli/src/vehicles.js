@@ -72,7 +72,7 @@ function wheel(g, r, x, z, kind) {   /* tyre, rim and the dark parts: three mesh
 /* ---------- the saloon cars of a West Kingston street in 2010 ----------
    The engine's named cars (engine/cars.js, 28 November 2026; owner: "the cars look like crap.. they could look better and more accurate"): a Toyota
    Corolla of 2006 to 2013 or a Toyota Probox, picked by colour so each car keeps its model. The old sedan here was a flat-sided car of no make. */
-export function sedan(color = 0x8a9aa0) { return engineCar(carFor('modern', (color >> 4) & 0xff), { colour: color }); }
+export function sedan(color = 0x8a9aa0) { return engineCar('hiace', { colour: color }); }   /* a Toyota Hiace, the van of every West Kingston street (owner, 28 November 2026: "instead of the corolla.. put a hiace") */
 
 /* ---------- the route minibus: a Toyota Hiace ----------
    A real model of the Hiace of 2004 on (engine/carmodels.js, CC BY: shared/sources/vehicles/LICENSE.md), its picture washed with the bus's colour.
