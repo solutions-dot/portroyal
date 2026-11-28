@@ -29,7 +29,7 @@ export function hillMat() {
 const MEAN = [0.12, 0.2, 0.065];
 function shadeHill(geo, tone, hMax, seed, fold) {
   const p = geo.attributes.position, col = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), up = clamp(y / (hMax || 1), 0, 1), patch = 0.82 + 0.36 * fbm(x * 0.035 + 7, z * 0.035 + 3, 3, seed + 5), k = 1.5 * (0.62 + 0.5 * up) * patch * (fold ? fold[i] : 1);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), up = clamp(y / (hMax || 1), 0, 1), patch = 0.82 + 0.36 * fbm(x * 0.035 + 7, z * 0.035 + 3, 3, seed + 5), k = 0.8 * (0.62 + 0.5 * up) * patch * (fold ? fold[i] : 1);   /* faces look up now and take the full sun: kept dark enough to read as forest */
     for (let j = 0; j < 3; j++) col[i * 3 + j] = clamp(tone[j] / MEAN[j], 0.2, 6) * k; }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
@@ -48,8 +48,8 @@ export function hillRange({ radius = 150, depth = 110, height = 50, seed = 3, to
       const prof = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8), x = cx * rad, z = sz * rad;
       const lump = (fbm(x * 0.05, z * 0.05, 3, seed + 67) - 0.5) * height * 0.22 * prof, rib = (spur - 0.5) * height * 0.16 * prof * (1 - prof) * 4;   /* crowns and hollows on the slopes */
       pos[q * 3] = x; pos[q * 3 + 1] = keep <= 0.001 ? -6 : crest * prof + (lump + rib) * keep - (1 - keep) * 4; pos[q * 3 + 2] = z;
-      uv[q * 2] = (x + pos[q * 3 + 1] * 0.45) / tile; uv[q * 2 + 1] = (z + pos[q * 3 + 1] * 0.6) / tile; fold[q] = 0.86 + 0.28 * spur;   /* the height is mixed in, so the picture does not smear down a steep side */
-      if (i < N && j < M) idx.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1);
+      uv[q * 2] = (i / N) * Math.PI * 2 * radius / tile; uv[q * 2 + 1] = (rad + pos[q * 3 + 1]) / tile; fold[q] = 0.86 + 0.28 * spur;   /* the picture runs along the range and up its slopes, so it never smears down a steep side */
+      if (i < N && j < M) idx.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2);   /* wound so each face looks up and out (it looked down: the near slopes were culled) */
     }
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
@@ -78,8 +78,8 @@ export function woodedHill(r = 30, h = 26, seed = 1, { tone = [0.27, 0.36, 0.19]
       const edge = sm(t * 1.7), lumps = (fbm(ux * 2.6 + p1, uz * 2.6 + p2, 3, seed + 9) - 0.5) * 0.2 * edge, ribs = (spur - 0.5) * 0.22 * edge * (1 - main);
       const yy = Math.max(main, side * (0.6 + 0.4 * main) + main * 0.35) * edge + lumps + ribs;
       const x0 = ux * r * long, z0 = uz * r, x = x0 * Math.cos(turn) - z0 * Math.sin(turn), z = x0 * Math.sin(turn) + z0 * Math.cos(turn);
-      pos[q * 3] = x; pos[q * 3 + 1] = Math.max(0, yy) * h - 0.6 * (1 - edge); pos[q * 3 + 2] = z; uv[q * 2] = x / tile; uv[q * 2 + 1] = z / tile; fold[q] = 0.84 + 0.3 * spur;
-      if (i < N && j < M) idx.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2);
+      pos[q * 3] = x; pos[q * 3 + 1] = Math.max(0, yy) * h - 0.6 * (1 - edge); pos[q * 3 + 2] = z; uv[q * 2] = x / tile; uv[q * 2 + 1] = z / tile; fold[q] = 0.84 + 0.3 * spur;   /* laid flat from above: a lone hill is never steeper than 0.42, so it does not smear */
+      if (i < N && j < M) idx.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1);   /* wound so each face looks up and out */
     }
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, (N + 1) * (M + 1) * 3), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv.subarray(0, (N + 1) * (M + 1) * 2), 2)); geo.setIndex(idx);

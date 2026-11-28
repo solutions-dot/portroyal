@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { script } from './loader.js';
 import { isPhone } from './perf.js';
+import { lookHaze } from './look.js';
 
 const HAS_DOC = typeof document !== 'undefined';
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -80,7 +81,8 @@ export function leafMat() {
   if (_leaf) return _leaf;
   _leaf = new THREE.MeshStandardMaterial({ map: tex('leaf'), alphaTest: 0.4, vertexColors: true, roughness: 0.9, metalness: 0 });
   _leaf.name = 'flora leaves'; _leaf.userData.noGrain = _leaf.userData.noSurface = true;
-  _leaf.onBeforeCompile = (sh) => {
+  _leaf.onBeforeCompile = (sh, r) => {
+    lookHaze(sh, r, _leaf);   /* the haze and the colour conversion every material gets from engine/look.js: an own onBeforeCompile replaces that hook */
     sh.uniforms.uFloraWind = WIND;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFloraWind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -131,8 +133,8 @@ function tube(acc, pts, sides, shade, { vLen = 1.7, uRep = 1, cap = true } = {})
     for (let k = 0; k <= sides; k++) { const a = k / sides * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), rr = p.r * (p.lobe ? 1 + p.lobe * Math.max(0, Math.cos(a * p.lobes + (p.turn || 0))) : 1);
       _a.copy(ref).multiplyScalar(ca).addScaledVector(_s, sa); _b.copy(p.p).addScaledVector(_a, rr); acc.v(_b, _a, k / sides * uRep, len / vLen, c); }
   }
-  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sides; k++) { const q = first + i * (sides + 1) + k, q2 = q + sides + 1; acc.idx.push(q, q2, q + 1, q + 1, q2, q2 + 1); }
-  if (cap) { const last = pts[pts.length - 1], c = shade(pts.length - 1, last), tip = acc.v(_b.copy(last.p).addScaledVector(_t, last.r * 0.6), _t, 0.5, len / vLen, c), q = first + (pts.length - 1) * (sides + 1); for (let k = 0; k < sides; k++) acc.idx.push(q + k, tip, q + k + 1); }
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sides; k++) { const q = first + i * (sides + 1) + k, q2 = q + sides + 1; acc.idx.push(q, q + 1, q2, q + 1, q2 + 1, q2); }   /* faces look outward (they looked in: trunks drew their far inside) */
+  if (cap) { const last = pts[pts.length - 1], c = shade(pts.length - 1, last), tip = acc.v(_b.copy(last.p).addScaledVector(_t, last.r * 0.6), _t, 0.5, len / vLen, c), q = first + (pts.length - 1) * (sides + 1); for (let k = 0; k < sides; k++) acc.idx.push(q + k, q + k + 1, tip); }
 }
 /* a bent path from a to b with n points, bowed by `bow` (a vector), radii r0 to r1 */
 function path(a, b, n, r0, r1, bow) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, p = V().lerpVectors(a, b, t); if (bow) p.addScaledVector(bow, Math.sin(t * Math.PI)); out.push({ p, r: lerp(r0, r1, Math.pow(t, 0.8)) }); } return out; }
