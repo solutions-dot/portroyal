@@ -869,3 +869,7 @@ spec.life.show = rig.show; spec.life.put = rig.put; spec.life.hand = rig.hand;
 - `ambientCheck` (`?test=ambient`) reports a carrier that switches a load with `spec.show` but has no `spec.hand` ("the load vanishes at the bottom of the bend").
 - `tests/carryload.mjs` checks all of it with real three.js objects. Kendal's basket and bunch carriers use it; the game's own pile code is gone (rule 10).
 
+
+## The yard dog: `engine/dogs.js` (28 November 2026)
+
+`yardDog({ points, seed, scale, coat })` is a lean brown mongrel that walks between hand-picked points and stands a while at each; push `dog.userData.tick` onto the place's tickers. The model is CC BY (MAXDESIGN-3D; `shared/sources/animals/LICENSE.md`), so each game that shows it names the maker in its Credits. One clip holds a walk and a pause: the walk loop is 5.7 s to 7.067 s, the standing part 1.6 s to 5.2 s (played back and forth), and the walk's speed is set from the stride so the paws do not slide. Use one dog in a yard or a lane, never in a scene of grief or threat. First used in Windrush's yards. Its route is not yet in the audit: choose open ground away from story people.

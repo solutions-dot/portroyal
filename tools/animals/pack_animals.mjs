@@ -20,3 +20,13 @@ for (const [name, src] of Object.entries(LIST)) {
   fs.writeFileSync(`shared/models/${name}.js`, `(window.__models=window.__models||{})["${name}"]="${Buffer.from(bytes).toString('base64')}";`);
   console.log(name, bytes.length, 'bytes,', doc.getRoot().listAnimations().map((a) => a.getName()).join(' '));
 }
+
+// The yard dog: "Dog animated" by MAXDESIGN-3D (Sketchfab, CC BY 4.0; shared/sources/animals/LICENSE.md). One clip, "Take 001": engine/dogs.js cuts
+// the walk loop and the standing part out of it. Its two 1024 pixel pictures are shrunk to 512.
+{ const { textureCompress } = await import('@gltf-transform/functions'); const sharp = (await import('sharp')).default;
+  const doc = await io.read('shared/sources/animals/maxdesign-dog.glb');
+  await doc.transform(resample(), weld(), prune({ keepLeaves: true }), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  const bytes = await io.writeBinary(doc);
+  fs.writeFileSync('shared/models/dog.js', `(window.__models=window.__models||{})["dog"]="${Buffer.from(bytes).toString('base64')}";`);
+  console.log('dog', bytes.length, 'bytes,', doc.getRoot().listAnimations().map((a) => a.getName()).join(' ')); }
+
