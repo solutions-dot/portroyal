@@ -1,0 +1,112 @@
+[
+ {
+  "key": "Miss Grant|Here we are, class. Bog Walk.",
+  "who": "Miss Grant",
+  "text": "Here we are, class. Bog Walk.",
+  "spoken": "Here we are, class. Bog Walk.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-92beb0ca"
+ },
+ {
+  "key": "Miss Grant|This is where the Tube came down to the power station.",
+  "who": "Miss Grant",
+  "text": "This is where the Tube came down to the power station.",
+  "spoken": "This is where the Tube came down to the power station.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-5e3ebce1"
+ },
+ {
+  "key": "Miss Grant|Those broken walls were the turbine house.",
+  "who": "Miss Grant",
+  "text": "Those broken walls were the turbine house.",
+  "spoken": "Those broken walls were the turbine house.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-3333bca5"
+ },
+ {
+  "key": "Miss Grant|Go and read the information board.",
+  "who": "Miss Grant",
+  "text": "Go and read the information board.",
+  "spoken": "Go and read the information board.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-1786e408"
+ },
+ {
+  "key": "Miss Grant|Good question. Let us sort what we know.",
+  "who": "Miss Grant",
+  "text": "Good question. Let us sort what we know.",
+  "spoken": "Good question. Let us sort what we know.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-0518475c"
+ },
+ {
+  "key": "Miss Grant|Now, what happened after that night?",
+  "who": "Miss Grant",
+  "text": "Now, what happened after that night?",
+  "spoken": "Now, what happened after that night?",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "curious",
+  "speed": 0.98,
+  "stem": "c-4ecc3ed7"
+ },
+ {
+  "key": "Miss Grant|Put the events in order.",
+  "who": "Miss Grant",
+  "text": "Put the events in order.",
+  "spoken": "Put the events in order.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-4a1c455e"
+ },
+ {
+  "key": "Miss Grant|That is true. The record does not tell us.",
+  "who": "Miss Grant",
+  "text": "That is true. The record does not tell us.",
+  "spoken": "That is true. The record does not tell us.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-4b61587f"
+ },
+ {
+  "key": "Miss Grant|Yes. Good history keeps asking.",
+  "who": "Miss Grant",
+  "text": "Yes. Good history keeps asking.",
+  "spoken": "Yes. Good history keeps asking.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-cc180f9c"
+ },
+ {
+  "key": "Miss Grant|Either way, we remember the men.",
+  "who": "Miss Grant",
+  "text": "Either way, we remember the men.",
+  "spoken": "Either way, we remember the men.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-f19fcf56"
+ }
+]

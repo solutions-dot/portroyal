@@ -1,0 +1,24 @@
+[
+ {
+  "key": "Traveller|I came by ship from far away. The trip took many days.",
+  "who": "Traveller",
+  "text": "I came by ship from far away. The trip took many days.",
+  "spoken": "I came by ship from far away. The trip took many days.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "traveller",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-4c65f7b0"
+ },
+ {
+  "key": "Traveller|I am. I need a seat before the meeting.",
+  "who": "Traveller",
+  "text": "I am. I need a seat before the meeting.",
+  "spoken": "I am. I need a seat before the meeting.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "traveller",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-47216a7a"
+ }
+]
