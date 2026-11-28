@@ -253,6 +253,10 @@ for n in h1 h2; do printf '(window.__models=window.__models||{})["%s"]="%s";' $n
 
 Only the `.js` files are loaded by the game. Check the arguments at the top of `tools/optimize_models.mjs` before you run it (it also has an older `--chars` mode for characters, which `pack.mjs` replaced).
 
+## 4b. Animals: `tools/animals/pack_animals.mjs` (27 November 2026)
+
+The mule, cow, bull and horse are the Quaternius "Ultimate Animated Animal Pack" (CC0), kept unchanged in `shared/sources/animals/` (with `LICENSE.md`). `node tools/animals/pack_animals.mjs` keeps the five clips a farm animal plays, compresses them and writes `shared/models/<name>.js`; `tools/build.mjs` copies those into every game (the copies are git-ignored). Smoothing, colours, sizes and tack are done in code, in `engine/beasts.js` and `engine/mule.js` (`docs/ENGINE.md`, "Rigged farm animals"). To add another animal from the pack, add it to `LIST` in the script and to `HEIGHT` and `SIZE` in `engine/beasts.js`, measured at the withers against a real one.
+
 ## 5. The clothes builder: `tools/garvey/era.py` (every game's people)
 
 `era.py` builds every body that is built from a recipe: Port Royal (`tools/people/*.json`), Marcus Garvey (`tools/garvey/people/`), Kendal 1957 (`tools/kendal/people/`, including the real child bodies `boy`, `girl` and `girl_small`), Tivoli (`tools/tivoli/people/`), and the recipes waiting to be built for Nanny Town (`tools/nanny/people/`) and Hurricane Melissa (`tools/melissa/people/`). Eventide's three 1980 bodies were built by its own copy, `tools/eventide/people.py`. The rules for every game are in `docs/PEOPLE.md`. Set up Blender, MPFB and MakeHuman as in `tools/garvey/README.md`.
