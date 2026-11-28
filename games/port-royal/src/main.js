@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries as mergeG } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rowBoat, rowStroke, dugOut } from '../../../engine/boats.js';
+import { chooseGesture } from '../../../engine/gesture.js';   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
 import { CL, mixers, grounded, HIPS_Y, setFallbackClip, loadClips, seamLoop, clipFor, animate, groundFeet, strideOf, lookBegin, lookEnd, tickVisible } from '../../../engine/anim.js';
 import { jointTurnLimiter } from '../../../engine/bone-pose.js';
 import { AU, soundPref, setSound, audioInit, out, gullCry, stepSound, crackle, chirp, cue, setG, tone, noiseHit, shipCreak, hammer, clink, uiSound, BED_RANGE, bedTest } from '../../../engine/audio.js';
@@ -535,16 +536,23 @@ function prep0(root) { root.traverse((o) => { if (o.isMesh) { const m = o.materi
 let mixer = null, idle = null, runA = null; const survivors = {}; let galdy = null, third = false, gWalk = false; const VIEW_SWITCH = false;   /* the first or third person button (see toggleView) */ const people = {};
 const MENU = { ok: true, url: '../../../menu/' };   /* Always available on the game collection, even if a menu fetch would fail. */
 const TICKS = [], EXTRA_IN = [];   /* Mixamo clips from anims.glb, shared by everyone (same skeleton) */
-const TALKS = ['Talk1', 'Talk2', 'Talk3']; let talkN = 0, speaker = null;
+let speaker = null;
 function speakerModel(who) { if (who === 'Abba') return abba; if (who === 'Hannah') return hannah; if (who === 'Kofi') return state.place === 'after' ? survivors.kofi : people.kofi; if (who === 'Emmanuel Heath') return people.heath;
   if (who === 'Sam') return state.place === 'after' ? survivors.sailor : people.sailor; if (who === 'Symon Benning') return state.place === 'after' ? survivors.benning : people.benning; return null; }
-function setSpeaker(who, gesture) {
+const bodyOf = (m) => ({ seated: !!m.userData.sits, holds: !!(m.userData.held || []).length }), hasClip = (c) => !!CL[c];
+function setSpeaker(who, gesture, line) {
   const m = speakerModel(who);
   if (speaker && speaker !== m && speaker.userData.anim) speaker.userData.anim.rest();
   speaker = m;
   if (!m?.userData.anim || m === people.heath) return;   /* the minister speaks from his kneeling pose */
-  if (gesture && CL[gesture]) m.userData.anim.play(gesture, true);
-  else if (CL.Talk1) m.userData.anim.play(m.userData.sits && CL.SitTalk ? 'SitTalk' : TALKS[talkN++ % 3]);
+  if (gesture && CL[gesture]) { m.userData.anim.play(gesture, true); return; }   /* a line that names its own clip keeps it */
+  const g = chooseGesture(bodyOf(m), { say: line && line.text, mood: line && line.mood }, { has: hasClip, last: m.userData.lastTalk });   /* engine/gesture.js: fits the line, never the same clip twice running */
+  if (g.speak && g.speak !== m.userData.lastTalk) m.userData.anim.play(g.speak); m.userData.lastTalk = g.speak;
+}
+/* when you (Lewis) speak, the person you are talking to reacts to what you said */
+function hearPlayer(line) {
+  const m = speaker; if (!m?.userData.anim || m === people.heath) return;
+  const g = chooseGesture({ silent: true }, { say: line.text, mood: line.mood }, { listener: bodyOf(m), has: hasClip }); if (g.listen) { m.userData.anim.play(g.listen, true); m.userData.lastTalk = null; }
 }
 function endTalk(wave) { if (speaker && speaker.userData.anim) { if (wave && CL.Wave && speaker !== people.heath) speaker.userData.anim.play('Wave', true); else speaker.userData.anim.rest(); } speaker = null; }
 const KP = { leg: 0, wait: 1.5, box: null };
@@ -700,7 +708,7 @@ function setGoal() {
 }
 let convo = TALK, convoEnd = null;
 function showStep() {
-  const s = convo[state.step], me = s.who === 'You' || s.who === 'Lewis'; if (!me) setSpeaker(s.who, s.anim); SV.line(s.who, s.text, me);   /* a character's recorded line, one voice at a time (owner rule 17) */ $('who').textContent = me ? 'You' : s.who; $('dialogue').classList.toggle('me', me);   /* your own lines look different from theirs */ $('line').textContent = s.text; const ch = $('choices'); ch.replaceChildren();
+  const s = convo[state.step], me = s.who === 'You' || s.who === 'Lewis'; if (!me) setSpeaker(s.who, s.anim, s); else hearPlayer(s); SV.line(s.who, s.text, me);   /* a character's recorded line, one voice at a time (owner rule 17) */ $('who').textContent = me ? 'You' : s.who; $('dialogue').classList.toggle('me', me);   /* your own lines look different from theirs */ $('line').textContent = s.text; const ch = $('choices'); ch.replaceChildren();
   if (s.choices) { $('next').hidden = true; for (const c of s.choices) { const o = typeof c === 'string' ? { t: c, ok: true } : c; const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = o.t;
       b.onclick = () => { if (showingRight()) return; if (o.ok) { advance(); return; }
         const opts = s.choices.map((c) => (typeof c === 'string' ? { t: c, ok: true } : c)), ri = opts.findIndex((c) => c.ok), right = ch.children[ri];
