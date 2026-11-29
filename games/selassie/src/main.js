@@ -1492,6 +1492,7 @@ function frame(now) {
   if (!Q) return;
   move(dt);
   const frozen = busy || (openPanel() && $("dialogue").hidden) || DIR.paused;
+  const lifeStill = (openPanel() && $("dialogue").hidden) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   // Behind the title the crowd is seen from the slowly drifting camera, not from Ruth, so detail (moving heads, every frame animated)
   // goes to the people near the camera. Not in the cinematic: its cuts would hand detail from one group to another in a frame, and
   // their heads would snap (the head check found it). There the welcome turns to follow the aircraft until it stands at the steps.
@@ -1499,28 +1500,28 @@ function frame(now) {
     cx = show ? camera.position.x : S.x,
     cz = show ? camera.position.z : S.z;
   if (Q.id === "airport") aimCrowd(Q);
-  Q.life.tick(frozen ? 0 : dt, {
+  Q.life.tick(lifeStill ? 0 : dt, {
     px: show ? cx : S.x,
     pz: show ? cz : S.z,
     talking,
     story: Q.people.filter((n) => story.marked(n.id)),
     view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw },
   });
-  Q.arrivalLife?.tick(frozen ? 0 : dt, {
+  Q.arrivalLife?.tick(lifeStill ? 0 : dt, {
     px: cx,
     pz: cz,
     watchTarget: DIR.on,
     story: [],
     view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw },
   });
-  Q.roofLife?.tick(frozen ? 0 : dt, {
+  Q.roofLife?.tick(lifeStill ? 0 : dt, {
     px: cx,
     pz: cz,
     story: [],
     view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw },
   });
   shadows(Q);
-  Q.familyLife.tick(frozen ? 0 : dt, {
+  Q.familyLife.tick(lifeStill ? 0 : dt, {
     px: S.x,
     pz: S.z,
     talking,

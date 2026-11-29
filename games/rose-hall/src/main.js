@@ -633,7 +633,9 @@ async function lookAt(id) {
      no pop-up card covers the thing (owner, 27 November 2026) */
   /* who does the thing ("Miss Bryan lifts her candle up the stair"): engine/lookshot.js cast, held from their own background life while they do it */
   const cast = (lk.cast || []).map((c) => { const n = personOf(c.who); return n && { body: n.m, clip: c.clip, line: c.line, hold: (on) => Q.storyLife.hold(n, on) }; }).filter(Boolean);
-  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k), cast });
+  /* firstOn: the look opens on that person doing it (a close shot from in front of them, engine/lookshot.js first), then glides to the thing */
+  const fp = lk.firstOn && personOf(lk.firstOn), first = fp && fp.m && { ...frameOf([fp.m.position.x + Math.sin(fp.m.rotation.y) * 2, fp.m.position.z + Math.cos(fp.m.rotation.y) * 2], [fp.m.position.x, 1.45, fp.m.position.z], { dist: 1.9, lift: 0.1, fov: 40 }), hold: 2.0, share: 0.3 };
+  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k), cast, ...(first ? { first } : {}) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -957,11 +959,12 @@ function tick(dt, now = performance.now()) {
   if (!Q) return;
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
+  const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
   if (!frozen) for (const f of Q.tickers) f(t, dt);
-  Q.life.tick(frozen ? 0 : dt, W);
-  Q.storyLife.tick(frozen ? 0 : dt, { ...W, story: [] });
+  Q.life.tick(lifeStill ? 0 : dt, W);
+  Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);

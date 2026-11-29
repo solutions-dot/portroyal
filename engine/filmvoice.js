@@ -25,7 +25,10 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
   const clips = new Map();
   let current = null, cue = null, score = null, endedAt = -1e9;
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  const busy = () => !!current || now() - endedAt < PAUSE * 1000;
+  /* blocked or suspended audio (a browser that has not been tapped yet, a phone that paused sound) never fires onended: a clip that has outlived its own
+     length by the clock counts as finished, so a caption, a fade or a look never waits for it for ever (owner rule 17: missing or blocked audio never stops play) */
+  const expired = () => { if (current && current.until && now() > current.until) { current = null; cue = null; endedAt = now(); AU.voiceOn = false; } };
+  const busy = () => { expired(); return !!current || now() - endedAt < PAUSE * 1000; };
   /* a caption's clip: its third field, or <film>-<second> (a dot in the second becomes an underscore) */
   const stemOf = (c, film) => c[2] || (film ? film + '-' + String(c[0]).replace('.', '_') : null);
   const path = (stem) => dir + prefix + stem + '.mp3';
@@ -59,7 +62,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
       const src = AU.ctx.createBufferSource();
       src.buffer = buf; req.source = src; src.connect(AU.master);
       src.onended = () => { src.disconnect(); if (current === req) { current = null; endedAt = now(); } duck(); };
-      src.start(0, Math.max(0, off));
+      src.start(0, Math.max(0, off)); req.until = now() + (buf.duration - Math.max(0, off)) * 1000 + 500;
     });
   }
   const api = {
@@ -73,7 +76,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
         const src = AU.ctx.createBufferSource();
         src.buffer = buf; req.source = src; src.connect(AU.master);
         src.onended = () => { src.disconnect(); if (current === req) { current = null; cue = null; endedAt = now(); } duck(); };
-        src.start(0); duck();
+        src.start(0); req.until = now() + buf.duration * 1000 + 500; duck();
       });
     },
     syncScore(film, elapsed) {
