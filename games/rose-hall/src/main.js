@@ -631,7 +631,9 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  /* who does the thing ("Miss Bryan lifts her candle up the stair"): engine/lookshot.js cast, held from their own background life while they do it */
+  const cast = (lk.cast || []).map((c) => { const n = personOf(c.who); return n && { body: n.m, clip: c.clip, line: c.line, hold: (on) => Q.storyLife.hold(n, on) }; }).filter(Boolean);
+  await LS.play({ view: viewOf(lk), act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k), cast });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

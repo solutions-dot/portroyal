@@ -29,7 +29,8 @@
    cast: [{ body, clip, line }]   who does the thing (29 November 2026; owner: "Actions are really done"): a person in the shot plays `clip` when the
                  action starts (or when story line number `line` shows), so "Grandmother lifts the cloth" is done by her, not by the cloth alone. They
                  settle back on their own idle when the camera has eased back (or on cancel). `body` is the person's model (userData.anim) or its
-                 controller; a clip the game does not ship is skipped. The autoplayer (quick) does not play it.
+                 controller; a clip the game does not ship is skipped. The autoplayer (quick) does not play it. hold(on): for a person
+                 run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -70,8 +71,8 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     return new THREE.Quaternion().setFromRotationMatrix(m);
   };
   const ctlOf = (c) => (c && (c.play ? c : c.userData && c.userData.anim)) || null;
-  const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
-  const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) c.k.rest(); c.done = false; c.k = null; } };
+  const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { c.hold?.(true); (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
+  const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) { c.k.rest(); c.hold?.(false); } c.done = false; c.k = null; } };
   L.play = (o) =>
     new Promise((resolve) => {
       if (quick()) {

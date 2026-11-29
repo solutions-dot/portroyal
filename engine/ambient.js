@@ -161,6 +161,10 @@ export function createAmbient(opts = {}) {
   /* change what someone does, where they stand now (the story moves a child from the yard to a hiding place: a wanderer left wandering walks
      back to the yard through walls and people, as Sammy did in Morant Bay, 23 November 2026). spec is merged over the old one. */
   life.respec = (n, spec = {}) => { const a = n.amb; if (!a) return; stand(n); a.kind = spec.kind || a.kind; a.spec = { ...a.spec, ...spec }; a.st = /^(wander|errand|play)$/.test(a.kind) ? 'pause' : 'start'; a.t = 0; a.face = undefined; a.turnTo = undefined; a.home = [n.x, n.z]; a.sx = n.x; a.sz = n.z; if (n.m) a.ry0 = n.m.rotation.y; };
+  /* the story cues a background person to do something now (29 November 2026, docs/CAST_MOTION.md: actions match the words; Air Jamaica's caption "The crew
+     wave."): they stop where they are, play the clip once, and take up their own life again when it ends. False when the body has no such clip. */
+  life.cue = (n, clip, { speed = 1 } = {}) => { const a = n.amb; if (!a || a.gone || a.held || !has(n, clip)) return false; stand(n); if (!play(n, clip, { once: true, speed })) return false;
+    a.st = 'pause'; a.t = ctlOf(n).get(clip).getClip().duration / speed; a.turnTo = undefined; return true; };
   life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
   life.mood = (m) => { if (m === undefined) return mood; if (!MOODS[m] || m === mood) return mood; mood = m; for (const n of people) n.amb.t = Math.min(n.amb.t, 0.5 + n.amb.rnd() * 1.5); for (const g of groups.values()) g.t = Math.min(g.t, 0.5); return mood; };   /* everyone changes within a second or two, not all in the same frame */
 
@@ -179,7 +183,8 @@ export function createAmbient(opts = {}) {
   function stand(n, clip) { const a = n.amb; a.walking = false; a.route = null; a.goal = null; if (clip) play(n, clip); else if (a.clip && !IDLE.test(a.clip) && /Walk|Run|Carry$/.test(a.clip)) play(n, idleFor(n)); }
   function idleFor(n) {
     const a = n.amb, s = a.spec, old = isOld(n); let list = mood === 'sad' ? avail(n, s.sadIdles || (old ? ['Sad1', 'OldIdle', 'Sad2', 'Idle'] : ['Sad1', 'Sad2', 'Idle'])) : avail(n, s.idles || (old ? ['OldIdle', 'Idle', 'LookAround', 'HeadTurn', 'LookOverShoulder'] : ['Idle', 'LookAround', 'HeadTurn', 'HappyIdle', 'LookOverShoulder', 'HappyIdle2']));   /* with no idles named, a mix (one Idle for ever looked like a statue; owner, 17 November 2026), and an old person's own idle for the old */
-    if (mood !== 'sad' && !s.fixedIdle && list.length && list.every((c) => PLAIN_IDLE.test(c))) list = widenIdles(n, list, old);   /* a game that named only the plain idles gets the variety too (below) */
+    const onDuty = a.kind === 'watch' && s.idles && s.idles.length === 1 && /^Idle/.test(s.idles[0]);   /* a watcher kept to one plain Idle on purpose (police on duty: B.watch) */
+    if (mood !== 'sad' && !s.fixedIdle && !onDuty && list.length && list.every((c) => PLAIN_IDLE.test(c))) list = widenIdles(n, list, old);   /* a game that named only the plain idles gets the variety too (below) */
     if (a.carrying || (a.carrying === undefined && s.carrying)) { const c = avail(n, [s.idle || 'CarryIdle']); if (c.length) list = c; }   /* hands full: the carrying idle */
     if (!list.length) list = avail(n, ['Idle']); if (!list.length) return null;
     a.iv = ((a.iv === undefined ? (a.rnd() * list.length) | 0 : a.iv + 1)) % list.length; return list[a.iv];   /* in turn, so two pauses in a row look different */

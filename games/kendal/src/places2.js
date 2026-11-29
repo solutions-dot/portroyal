@@ -121,7 +121,7 @@ export function buildBeach() {
   const castle = grp(g, -12, 0, -4); castle.userData.noBatch = true; const mound = mesh(new THREE.ConeGeometry(1.2, 1.0, 10), solid(0xd6c394, 1), 0, 0.5, 0, castle); mound.scale.set(0.01, 0.01, 0.01); castle.userData.mound = mound;
   const band = grp(g, 14, 0, 4); const box1 = box(0.5, 0.5, 0.5, TM.wood, 1.4, 0.25, 0.05, band); for (let i = 0; i < 4; i++) box(0.035, 0.012, 0.12, TM.steel, 1.25 + i * 0.1, 0.36, 0.33, band);   /* the rumba box: a wooden box you sit on, with metal keys on its front to pluck */
   walls.push([15.1, 3.75, 15.7, 4.35]);
-  people.push(person('gran4', 'gran', 'Gran', 0, 7.8, PI, { h: 1.7 }));   /* PI: she faces the sea (north, -z) */
+  people.push(person('gran4', 'gran', 'Gran', 0, 7.8, PI, { h: 1.7, anim: 'ListenMusic' }));   /* PI: she faces the sea (north, -z). ListenMusic: "Gran taps her foot in the sand" while the mento band plays (docs/CAST_MOTION.md, actions match the words) */
   const beachers = walkers(crowd57(14, 91, [-26, -14.5, 26, -9], { anims: ['Idle', 'Wave', 'Laugh', 'Cheer', 'Idle'], faceZ: PI, kids: 0.4 }), 4, [-34, -15.5, 34, 11], 0.7, 9); extras.push(...beachers);
   extras.push(...walkers(crowd57(10, 17, [-30, 2, 30, 12], { anims: ['Idle', 'Talk1', 'Laugh'], faceZ: PI * 0.5 }).filter(free(walls)), 6, [-34, -15.5, 34, 11], 0.7, 10));
   /* the mento band (a guitar, a banjo and a rumba box, its player sitting on it) is added in life.js with the clips they play */

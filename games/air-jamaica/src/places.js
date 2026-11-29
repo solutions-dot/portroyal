@@ -145,6 +145,8 @@ function scene(Q, { deck = false, later = false } = {}) {
     return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
   };
   Q.films.takeoff = (t) => {
+    /* "The crew wave." (the caption at 6.1 s): the crew on the line wave then, together, not at random (engine/ambient.js life.cue) */
+    if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line) Q.life.cue(n, "Wave"); }
     const [x, z, yaw, y, pitch] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0] : jetAt(t);
     jet.position.set(x, y, z);
     jet.rotation.set(0, yaw, pitch, "YXZ");
