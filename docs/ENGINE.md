@@ -921,3 +921,25 @@ DC.end();                        // when the talk closes
 - `tests/gesture.mjs` checks the rules and fails a game that calls `chooseGesture` or `createLineCast` itself; `tests/clips.mjs` lists the games still on their own talk rotation (to move over).
 - In use: Xaymaca (87 lines tagged), Port Royal (160 lines tagged; the town's Grace, Peter, Daniel Mendes and Constable Hart now gesture too), the template.
 
+
+
+## Added on 29 November 2026 (the environment chat's second pass)
+
+Each of these is one shared piece; the games call it, none keeps its own copy (rule 10).
+
+| Piece | Where | What it does | Used by |
+|---|---|---|---|
+| A tree with no leaves | `engine/flora.js` `makeTree({ ..., bare: true })` | trunk and limbs only, for trees stripped by a hurricane | Melissa's aftermath (`bareTree`, `fallenTree`, torn limbs) |
+| A hill with a level top | `engine/hills.js` `woodedHill(r, h, seed, { flat })` | a round level top `flat` metres across, for something standing on the hill; `userData.top` is its height | the Mad Master game's castle hill (the castle hung over a dome before) |
+| Headlands that slope into the sea | `engine/ridges.js` `makeRidges({ ends })` | a short arc (under 1.2 radians) now slopes down over 45 per cent of its length at each end by default, never a flat block ending in a cliff | Xaymaca, The Shark Papers |
+| Clay walls | `engine/house-detail.js` `daubTex(repeat)` | wattle and daub: even clay, grit, trowel marks, a damp foot; no bold marks that repeat into rows | Morant Bay, the Mad Master game |
+| A relaxed hand | `engine/grip.js` `relaxHand(model, side, curl)` | a free hand's fingers bend softly toward the palm (call after the mixer and after `reachTo`), for a hand carrying something over its arm | Air Jamaica's crew with their scarves |
+| The view comes back level | `engine/lookshot.js` / `engine/lookkit.js` `level` option; `engine/lookassist.js` | a look scene calls the game's `level()` as it eases out; the look assist eases a view it tilted back to level once nothing is in reach (unless the player turned it). Every game passes `level`; `tests/look-level.mjs` checks it | every game |
+| A look's action has its own clock | `engine/lookshot.js` | the thing acts in one smooth movement and is no longer held while a line is read aloud (Xaymaca's cassava froze mid-flip) | every game |
+| Film lines start from their first word | `engine/filmvoice.js` `play` | the starting point is measured when the caption appears, not when the clip arrives; only a line picked up after a pause joins part way | every film |
+| A bell for chapter changes | `engine/audio.js` `chapterChime`, `bell` | a soft hand bell made from numbers rings at every chapter end and every chapter title; `engine/storyvoice.js` no longer reads "Chapter finished" aloud | every game |
+| Imported loaders are called | `tests/model-loaders.mjs` | fails when a game imports `loadBeasts`, `loadMule`, `loadDog`, `loadCars` or `loadFlora` and never calls it (the Mad Master's mules were only their bags) | every game |
+| The corner shading leaves cut-outs alone | `engine/look.js` `SoftCorners` | anything with `alphaTest` and a picture is left out of the ambient occlusion pass (leaf cards shaded as dark squares) | every game |
+| Sun shafts | `engine/look.js` | the sun's place in the picture is measured from a point inside the far plane; it lay beyond it before, so the shafts never showed | every game |
+
+The yard dog (`engine/dogs.js`) now walks in the Windrush yards and on Eventide's Slipe Road (daytime chapters before the fire only).

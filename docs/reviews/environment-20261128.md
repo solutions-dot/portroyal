@@ -95,3 +95,17 @@ Undergrowth under trees (ferns, fallen leaves, wild flowers on the engine's shee
 ## 4. Per game notes
 
 (Filled from the pictures of each place; see the table at the end of the pull request for the audit results.)
+
+
+## 5. The second pass, 28 and 29 November 2026
+
+Done since the sections above were written (details in `docs/ENGINE.md`, "Added on 29 November 2026", and "Light that serves the story"):
+
+- **Sky**: one shared sky (section 3's "Sky" is done, but for Tivoli).
+- **Light**: deeper dusk, sun shafts (fixed so they show), dust, fire pools, storm light, soft lightning, dread scenes, film light changes.
+- **Weather**: wet ground in the rain, splashes, mist (Melissa).
+- **Vehicles**: four games' own trucks replaced by the engine's bonnet lorry. Buses and lorries are still flat-sided.
+- **Building fronts**: Eventide's shops, Morant Bay's court-house, the Port Royal churchyard; clay walls for wattle houses; hinged doors and shutters on the Mad Master huts; porch posts beside the door in every copy of the board house.
+- **Trees**: leaves no longer shade as dark squares; Windrush's breadfruit and ackee are engine trees; Melissa's stripped trees are bare engine trees.
+- **Places**: Melissa's aftermath from the photographs; Xaymaca's coast east of the bay, its terraces of cassava and the scrub on the slope, its headlands; the Mad Master's castle on its hill.
+- **Films reviewed**: every film of the seven story-kit games frame by frame, and the saved film views of the other nine. Faults found and fixed are in the commit history of pull request 190.

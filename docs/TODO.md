@@ -61,12 +61,18 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared and made from photographs (`docs/ENGINE.md`, "Trees, hills, ground and rocks for every game"). The audit and what is open: `docs/reviews/environment-20261128.md`. Next, in the owner's order of mention:
 
-- [ ] **Cars and other road vehicles**: "the cars look like crap.. they could look better and more accurate". One pass into `engine/roadcars.js`, each a named model of its year from photographs (rule 3).
-- [x] **A brown yard dog**: `engine/dogs.js` (`yardDog`), packed by `tools/animals/pack_animals.mjs` as `shared/models/dog.js`, credited. First placed in the Windrush yards of 1948 and 1962 (28 November 2026). Still to place, one each and sparingly: Melissa's yards, Kendal's road, the Kingston lane in The Emperor's Arrival, Stony Gut in its peaceful chapters only (not while it burns). Its route is hand-picked open ground; it is not yet in the audit's routes.
-- [ ] **Building fronts and yards**: eaves, steps, shutters, weathering, yard details.
-- [ ] **Sky**: one shared module, layered clouds, a sun disc.
+- [ ] **Buses, vans and lorries**: still flat-sided in `engine/roadcars.js` and Selassie's own `kingston-vehicles.js`. The saloon cars are named models (`engine/cars.js`, `engine/carmodels.js`); the Morris Minor, Cambridge, Beetle, Corolla E70 and Probox are code-built and still to check against photographs. No free period bus or lorry model was found: photographs to model from, or models from the owner.
+- [x] **One lorry**: Kendal, Bog Walk, Eventide and Melissa use the engine's bonnet lorry (29 November 2026).
+- [x] **A brown yard dog**: `engine/dogs.js`, in the Windrush yards and on Eventide's Slipe Road. Still to place: a Melissa yard, a Kendal roadside, a Selassie lane, Stony Gut's peaceful chapters (never in grief or threat).
+- [x] **Sky**: one shared `engine/sky.js` (three bands, two cloud layers, slow drift) in thirteen games. Tivoli still keeps its own `sky.js`.
+- [x] **Light that serves the story**: deeper dusk, sun shafts, dust, fire pools, storm light, soft lightning, a darker look for chosen dread scenes and light changes in three films (`docs/ENGINE.md`, "Light that serves the story"). Not yet watched in play: the three film light changes and the lightning.
+- [x] **Melissa's aftermath** rebuilt from the reports and the owner's photographs, with a film from above (`docs/games/melissa.md`). Its five lines have no recordings yet.
+- [ ] **Building fronts and yards**: done for Eventide's shops, Morant Bay's court-house and the Port Royal churchyard. The rest: eaves, steps, shutters, weathering, yard details.
 - [ ] **Interiors**: list the rooms that are still bare, game by game.
-- [ ] **More plants on the engine's sheet**: breadfruit, ackee, bamboo, sugar cane, tree ferns, undergrowth. Melissa's storm-stripped trees (`bareTree`, `snappedPalm`, `fallenTree` in `games/melissa/src/houses.js`) still have their own trunks.
+- [ ] **More plants on the engine's sheet**: breadfruit, ackee, bamboo, sugar cane, tree ferns, undergrowth. Melissa's aftermath bananas are still green.
+- [ ] **Air Jamaica**: the owner saw a sheet of sea in front of the line of crew; not yet found in play (where was it?).
+- [ ] **Morant Bay**: the empty gallows at dawn shows closer than the "far frame" its doc describes; the owner to decide.
+- [ ] **Melissa's church hall**: a seated man's hands come within 6 cm of something on his lap in about half the audit runs (likely from the cast-motion work).
 
 ## Nanny Town (games/nanny)
 
