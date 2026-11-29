@@ -33,7 +33,7 @@ const BOOL = ['transparent', 'flatShading', 'fog', 'toneMapped', 'depthTest', 'd
 
 /* hair is joined with hair only, except on a phone, where the strands are too fine to see and one more piece to draw per person is not worth it */
 const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
-const HAIR_APART = typeof window !== 'undefined' && !isPhone();   /* (with no screen, as in the node tests, hair joins as on a phone) */
+let hairApart = null; const HAIR_APART_NOW = () => (hairApart === null ? (hairApart = typeof window !== 'undefined' && !isPhone()) : hairApart);   /* asked when first needed, not as the file loads: engine/perf.js may load after this file (Tivoli would not start). With no screen, as in the node tests, hair joins as on a phone */
 /* can this piece be drawn as part of a joined mesh at all? */
 function joinable(o) {
   if (!o.isSkinnedMesh || isJoined(o) || Array.isArray(o.material)) return false;
@@ -48,7 +48,7 @@ function joinable(o) {
 /* everything about a material that must match for two pieces to be drawn as one (colour is baked into the points, so it is left out) */
 function sig(o) {
   const mt = o.material; let s = mt.type + '|' + o.parent.id + '|' + o.castShadow + o.receiveShadow + '|' + o.renderOrder + '|' + o.frustumCulled;
-  if (HAIR_APART && HAIR.test(mt.name || '')) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
+  if (HAIR.test(mt.name || '') && HAIR_APART_NOW()) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
   for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();
