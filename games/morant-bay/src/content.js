@@ -201,7 +201,7 @@ export const FILMS = {
     captions: [[0, "Morant Bay. Wednesday 11 October 1865."], [7, "The court-house, with its row of arches."], [13, "The vestry sits inside. Volunteers stand guard."], [19, "The market on the Parade, under the guinep tree."]],
     shots: [
       { t: 0, p: [8, 4, 30], look: [0, 3, -12] },
-      { t: 7, p: [4, 2.2, 6], look: [0, 3, -11] },
+      { t: 7, p: [4, 3.0, 6.6], look: [0, 2.8, -11] },   /* above the guard's head: the camera stood just behind it (film review, 29 November 2026) */
       { t: 13, p: [-2, 1.8, 0], look: [0, 1.8, -6.4] },
       { t: 19, p: [-6, 2, 9], look: [-14, 1.4, 3] },
       { t: 25, p: [-13.6, 1.7, 10.4], look: [-15, 1.3, 5] },
