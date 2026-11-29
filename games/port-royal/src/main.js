@@ -620,7 +620,8 @@ let busy = false;                     // true while a panel is open
 /* close-ups (owner rule 13, engine/lookshot.js): the bars come in, the camera eases to the thing, it does something with a sound, a short line from
    its journal page shows in the lower bar, the camera eases back, and then the page or card opens. The autoplayer and test views skip the camera. */
 const QUICK_LOOK = __DEV__ && /[?&](auto|test)=/.test(location.search), _lsq = new THREE.Quaternion(), _lse = new THREE.Euler();
-const LS = createLookShot({ ...SV.look, camera, fov: () => 68, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } },
+const LS = createLookShot({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  ...SV.look, camera, fov: () => 68, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } },
   bars: (on) => document.body.classList.toggle('cine', on), say: (t) => { $('cinesub').textContent = t; }, freeze: (on) => { busy = on; }, sound: lookSound, quick: () => QUICK_LOOK, reduced: reduceMotion,
   home: () => ({ pos: new THREE.Vector3(state.x, eyeY, state.z), quat: _lsq.setFromEuler(_lse.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
 let FINDG = {};

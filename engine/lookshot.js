@@ -17,7 +17,7 @@
    await LS.play({ view: { p: [x, y, z], look: [x, y, z], fov: 40 }, reveal: (k) => {}, lines: ['...'], sound: 'name' });
      eases in (about 0.8 s), then runs reveal(k) with k from 0 to 1 over `act` seconds (default 2.2) and plays the sound, shows each line in
      turn (`line` seconds each, default 2.4), and resolves while the camera still holds the close framing. reveal(1) is always the last call.
-   await LS.back();   the game's card has been read: bars out, the camera eases back to the player, input comes back
+   await LS.back();   the game's card has been read: bars out, the camera eases back to the player, level (level()), input comes back
    LS.cancel();       a change of step or place mid-shot: everything put back at once (reveal(1) is called)
    LS.paused = true   holds the moment where it is (a dev screenshot mid-action)
    LS.tick(dt)        every frame; returns true while it is driving the camera, so the game skips its own camera that frame
@@ -58,7 +58,7 @@ function scope(on) {
   scopeEl.style.opacity = on ? "1" : "0";
 }
 const BREATH = 0.5;   /* seconds of quiet after a spoken look line, on top of the voice channel's own 0.6 s pause (engine/filmvoice.js PAUSE) */
-export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home }) {
+export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
   const L = { on: false, paused: false };
   let S = null;
   const aim = (p, look) => {
@@ -92,6 +92,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     });
   L.back = () =>
     new Promise((resolve) => {
+      level?.();   /* the player's own view goes back to the standard height first; home() is read each frame, so the ease ends on it */
       if (!S || quick()) {
         L.cancel();
         resolve();
@@ -107,6 +108,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     const s = S;
     S = null;
     L.on = false;
+    level?.();
     s.o.reveal?.(1);
     bars(false);
     say("");

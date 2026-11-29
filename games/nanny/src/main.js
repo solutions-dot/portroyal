@@ -357,7 +357,8 @@ const bars = (on) => document.body.classList.toggle('cine', on);
 /* ---------- a close look (owner rule 13, engine/lookshot.js through engine/lookkit.js). lookOut() stays a scene of its own: it is two moving shots
    (over the valley, then down to the far path) with a horn call and a red line drawn, which one close framing would lose. ---------- */
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
-const LOOK = makeLooks({ camera, bars, say: (t) => say(t, 2800), freeze: (on) => { frozen = on; }, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  camera, bars, say: (t) => say(t, 2800), freeze: (on) => { frozen = on; }, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (innerWidth / innerHeight < 0.8 ? 76 : 66) * (FOV / 66), sounds: { cloth: () => { SFX.rustle(0.12, 0); setTimeout(() => SFX.rustle(0.08, 0.1), 700); } },
   eye: () => { const e = eyeNow(); return { x: e[0], y: e[1] - FX.low * 0.55, z: e[2], yaw: state.yaw, pitch: state.pitch }; } });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);

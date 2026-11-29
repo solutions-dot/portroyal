@@ -721,7 +721,8 @@ const LOOKSHOTS = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({
+const LS = createLookShot({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+ 
   camera,
   fov: () => (innerWidth / innerHeight < 0.8 ? 76 : 66),
   setFov: (f) => {
