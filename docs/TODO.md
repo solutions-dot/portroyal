@@ -70,8 +70,8 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [ ] **Building fronts and yards**: done for Eventide's shops, Morant Bay's court-house, the Port Royal churchyard and Melissa's 1988 Kingston street (breeze-block walls, bougainvillea, poles and wires, verges, neighbours). The rest: eaves, steps, shutters, weathering, yard details.
 - [ ] **Interiors**: list the rooms that are still bare, game by game.
 - [x] **Garden plants in the engine**: `engine/plants.js` (bamboo, hibiscus, croton, breadfruit, ackee); Melissa's aftermath bananas and torn limbs are dead brown (`dryLeafMat`). Still open: sugar cane (Morant Bay and Rose Hall keep their own `caneField`), tree ferns (Nanny Town's own), undergrowth.
-- [ ] **Air Jamaica**: the owner saw a sheet of sea in front of the line of crew; not yet found in play (where was it?).
-- [ ] **Morant Bay**: the empty gallows at dawn shows closer than the "far frame" its doc describes; the owner to decide.
+- [x] **Air Jamaica**: a sheet of sea in front of the line of crew, never found in play; the owner closed it (29 November 2026).
+- [x] **Morant Bay**: the empty gallows at dawn stays where it is (owner, 29 November 2026: "its fine where it is").
 - [ ] **Melissa's church hall**: a seated man's hands come within 6 cm of something on his lap in about half the audit runs (likely from the cast-motion work).
 
 ## Nanny Town (games/nanny)
