@@ -139,8 +139,8 @@ function road() {
   for (const z of [5.1, 6.9]) strip(Q, 150, 0.34, std(T.dirt([60, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
   hills(Q, 3, true, [0, Math.PI, Math.atan2(-60, -150)]);
   /* the castle, two miles off on its rise: you can see the towers from here */
-  add(Q, S.karstHill(34, 14, 9, [0.4, 0.42, 0.28], 0.2), -150, -60, -1);
-  const far = add(Q, S.farCastle(1.6), -150, -60, 12.6, 0.5);
+  const rise = add(Q, S.karstHill(34, 14, 9, [0.4, 0.42, 0.28], 12), -150, -60, -1);   /* a level top 12 m across the middle, where the castle stands */
+  const far = add(Q, S.farCastle(1.6), -150, -60, -1 + (rise.userData.top ?? 13.6) - 0.15, 0.5);   /* on the hill's top, a little into it (it hung in the air over a domed top: owner, 29 November 2026) */
   far.traverse((o) => (o.userData.far = true));
   /* the pen wall along the north side of the road, its gate standing open */
   fieldWall(Q, -18.5, 2.2, -2.4, 2.2, 1.25, 4);

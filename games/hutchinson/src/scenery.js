@@ -160,8 +160,8 @@ function forest(col, k, u, v, y, rock, seed, tone = null) {
   }
 }
 /* a hill standing alone: the engine's wooded hill (engine/hills.js, 28 November 2026). It was a green half ball, and the owner asked for the "mountain piles" to go. */
-export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24]) {
-  return woodedHill(r, h, seed, { tone: base });
+export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24], flat = 0) {
+  return woodedHill(r, h, seed, { tone: base, flat });
 }
 /* a cockpit hill of the Pedro district: Long (1774) speaks of "open, level savannahs, environed by rocky eminences, or with little cock-pits".
    Steep round-shouldered sides on a narrow foot, a domed top, a lumpy cover of trees (each bump a crown, dark and light in turn), and pale
