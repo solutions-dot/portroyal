@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PastPort game trailer overlay</title>
+<!-- tools/trailer/game-overlay.html: the words drawn over one game's short trailer, one frame at a time (tools/trailer/game.mjs).
+     window.render(t) draws second t; the page itself is see-through, so only the words are kept.
+     The stamp and the closing card match the platform trailer (overlay.html), drawn here at 1920x1080. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fraunces:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+  :root{--deep:#041B2A;--harbour:#06283D;--mango:#FFB627;--paper:#FFF7E8}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Inter,system-ui,sans-serif}
+  /* the passport stamp that names the game and its years */
+  .stamp{position:absolute;left:84px;bottom:96px;padding:18px 30px;border:6px solid currentColor;border-radius:21px;box-shadow:inset 0 0 0 10px currentColor;
+    color:var(--mango);background:rgba(4,27,42,.6);opacity:0;transform-origin:30% 60%}
+  .stamp .place{font-weight:800;font-size:29px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);padding:9px 9px 0;white-space:nowrap}
+  .stamp .year{font-family:Fraunces,serif;font-style:italic;font-weight:600;font-size:66px;line-height:1;padding:3px 9px 9px;white-space:nowrap}
+  /* the closing card */
+  #end{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#0b3a55 0%,var(--harbour) 45%,var(--deep) 100%);opacity:0}
+  #logo{position:absolute;left:50%;top:36%;width:690px;height:482px;margin:-241px 0 0 -345px}
+  #logo img{position:absolute;inset:0;width:100%;height:100%}
+  #name{position:absolute;left:0;right:0;top:63%;text-align:center;font-weight:800;font-size:76px;letter-spacing:-.035em;color:var(--paper)}
+  #say{position:absolute;left:0;right:0;top:75%;text-align:center;font-family:Fraunces,serif;font-style:italic;font-weight:600;font-size:44px;color:var(--paper)}
+  #go{position:absolute;left:0;right:0;top:85.5%;text-align:center;font-size:27px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mango)}
+  #black{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body>
+  <div class="stamp" id="stamp"><div class="place"></div><div class="year"></div></div>
+  <div id="end">
+    <div id="logo"><img src="../../menu/pastport-logo.webp" alt=""></div>
+    <div id="name"></div>
+    <div id="say"></div>
+    <div id="go">Play it now in your browser</div>
+  </div>
+  <div id="black"></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  let E = null;
+  window.setEdit = (e) => {
+    E = e;
+    const st = $('stamp'); st.style.color = e.colour || '#FFB627';
+    st.querySelector('.place').textContent = e.title; st.querySelector('.year').textContent = e.years;
+    $('name').textContent = e.title; $('say').textContent = e.say || '';
+  };
+  window.render = (t) => {
+    /* the stamp lands a moment after the film opens and lifts before the second shot is over */
+    const st = $('stamp'), t0 = 0.35, t1 = Math.min(3.4, E.footage - 0.5), k = (t - t0) / 0.32;
+    st.style.opacity = t < t0 || t >= t1 ? 0 : Math.min(clamp(k * 1.6), ease((t1 - t) / 0.3));
+    st.style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(k)})`;
+    /* the closing card: the logo lands, then the game's name, the line and where to play */
+    const e0 = E.footage, a = t - e0;
+    $('end').style.opacity = ease((a + 0.3) / 0.3);
+    const lk = (a - 0.05) / 0.45;
+    $('logo').style.opacity = clamp(lk * 2); $('logo').style.transform = `scale(${1.2 - 0.2 * out(lk)})`;
+    for (const [id, d] of [['name', 0.45], ['say', 0.8], ['go', 1.15]]) { $(id).style.opacity = ease((a - d) / 0.45); $(id).style.transform = `translateY(${(1 - ease((a - d) / 0.6)) * 14}px)`; }
+    $('black').style.opacity = ease((t - (E.total - 0.5)) / 0.5);
+  };
+</script>
+</body></html>
