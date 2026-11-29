@@ -51,10 +51,14 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     stop();
     if (!AU.on || !AU.ctx || !AU.master) return;
     const req = { source: null }; current = req; cue = stem;
+    /* where to start: measured now, when the caption appears, not when the clip arrives. A line that is just beginning plays from its first word however
+       long it took to download (the film waits for it at the caption's end: hold); only a line picked up again part way through (after a pause) is
+       joined where it was. It was measured after the download, so a slow clip lost its opening words (owner, 29 November 2026, Xaymaca's films). */
+    const at = elapsed(), from = at < 0.75 ? 0 : at;
     load(stem).then((buf) => {
       if (current !== req) return;
       if (!buf || !AU.on) { stop(); return; }
-      const off = elapsed();
+      const off = from;
       if (off >= buf.duration) { current = null; return; }
       const src = AU.ctx.createBufferSource();
       src.buffer = buf; req.source = src; src.connect(AU.master);
