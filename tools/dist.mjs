@@ -55,7 +55,8 @@ if (!testing && process.env.VERCEL === '1') {
         return `<script type="application/json" data-pastport-app="${src}"></script>`;
       });
       if (image && /^[\w.-]+$/.test(image) && existsSync(`${out}/${image}`)) {
-        startup += `<style>canvas { background: center / cover no-repeat url("/${image}"); }</style>`;
+        startup += `<style>#pp-startup-art { position: fixed; inset: 0; pointer-events: none; background: center / cover no-repeat url("/${image}"); }</style>`;
+        html = html.replace(/<\/canvas>/i, '$&<div id="pp-startup-art" aria-hidden="true"></div>');
       }
     }
     const feature = `${startup}<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
