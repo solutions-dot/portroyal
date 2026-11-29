@@ -643,6 +643,7 @@
     const failed = a.rows.filter((r) => (r.issues || []).some((i) => ['Startup failure', 'Asset load failure', 'Chapter load failure'].includes(i.kind))).length;
     const slow = a.plays.filter((r) => r.perf?.fps > 0 && r.perf.fps < 20);
     const loads = a.rows.filter((r) => r.game).map((r) => r.perf?.load).filter((v) => v > 0);
+    const firstFrames = a.plays.map((r) => r.perf?.startToFrame).filter((v) => typeof v === 'number' && v >= 0);
     kpis('health-kpis', [
       { label: 'Sittings without a problem', value: crashFree === null ? '–' : crashFree, format: (v) => typeof v === 'number' ? v.toFixed(1) + '%' : v, tone: crashFree !== null && crashFree < 95 ? 'warn' : '',
         before: previous.length && b.measured.length && crashFree !== null ? 100 * (1 - b.withIssues.length / b.measured.length) : undefined },
@@ -650,7 +651,8 @@
       { label: '3D view lost', value: lost, note: 'Often low memory on phones', tone: lost ? 'warn' : '', better: 'down' },
       { label: 'Failed to load', value: failed, note: 'Page opens', tone: failed ? 'warn' : '', better: 'down' },
       { label: 'Slow sittings', value: slow.length, note: 'Under 20 fps average', better: 'down' },
-      { label: 'Median load time', value: loads.length ? median(loads) / 1000 : '–', format: (v) => typeof v === 'number' ? v.toFixed(1) + ' s' : v, note: 'Until Start can be pressed' }
+      { label: 'Median load time', value: loads.length ? median(loads) / 1000 : '–', format: (v) => typeof v === 'number' ? v.toFixed(1) + ' s' : v, note: 'Until Start can be pressed' },
+      { label: 'Median Start to first frame', value: firstFrames.length ? median(firstFrames) / 1000 : '–', format: (v) => typeof v === 'number' ? v.toFixed(2) + ' s' : v, note: 'After tapping Start' }
     ]);
     const badge = $('health-badge');
     badge.hidden = !a.withIssues.length;
@@ -745,6 +747,7 @@
       else if (r.game) lines.push('Opened the title screen, did not press Start');
       if (r.reached?.length) lines.push('Reached ' + r.reached.map(([c, s]) => `chapter ${c} at ${duration(s)}`).join(', '));
       if (r.perf?.load) lines.push((r.game ? 'Ready to start after ' : 'Menu ready after ') + `${(r.perf.load / 1000).toFixed(1)} s`);
+      if (typeof r.perf?.startToFrame === 'number') lines.push(`First game frame ${(r.perf.startToFrame / 1000).toFixed(2)} s after Start`);
       if (r.perf?.fps) lines.push(`Frame rate ${r.perf.fps} fps on average, ${r.perf.fpsLow} fps in the slowest 10%, longest stall ${(r.perf.longest / 1000).toFixed(1)} s`);
       if (r.orientation) lines.push(`Orientation ${r.startOrientation} then ${r.orientation}, turned ${r.rotations} times`);
       lines.push('Left: ' + (screens[r.screen] || r.screen) + ' · ' + (exits[r.exit] || 'last seen ' + date(r.updatedAt)));
@@ -881,11 +884,11 @@
     const rows = kind === 'usage'
       ? [['Session', 'Player', 'First seen (UTC)', 'Opened (UTC)', 'Last seen (UTC)', 'Game', 'City', 'Country', 'Started', 'Active seconds', 'Chapter', 'Step', 'Chapters reached', 'Last screen', 'Exit',
           'Device', 'OS', 'OS version', 'Browser', 'Browser version', 'Screen', 'Window', 'Pixel ratio', 'Touch', 'Graphics', 'Memory GB', 'Cores', 'Connection', 'Language', 'Came from',
-          'Start orientation', 'Last orientation', 'Orientation changes', 'Load ms', 'Average fps', 'Slowest 10% fps', 'Longest stall ms', 'Build', 'Problems (JSON)'],
+          'Start orientation', 'Last orientation', 'Orientation changes', 'Load ms', 'Start to first frame ms', 'Average fps', 'Slowest 10% fps', 'Longest stall ms', 'Build', 'Problems (JSON)'],
         ...entries.map((r) => [r.visitor, r.user, iso(r.firstSeen), iso(r.startedAt), iso(r.updatedAt), title(r.game), r.city, r.country, r.played, r.seconds, r.chapter, r.step,
           (r.reached || []).map(([c, s]) => `${c}@${s}s`).join(' '), r.screen, r.exit, r.device, r.os, r.osVersion, r.browser, r.browserVersion,
           r.screenW ? `${r.screenW}x${r.screenH}` : '', r.viewW ? `${r.viewW}x${r.viewH}` : '', r.dpr, r.touch, r.gpu, r.memory, r.cores, r.net, r.lang, r.referrer,
-          r.startOrientation, r.orientation, r.rotations, r.perf?.load, r.perf?.fps, r.perf?.fpsLow, r.perf?.longest, r.build, r.issues && JSON.stringify(r.issues)])]
+          r.startOrientation, r.orientation, r.rotations, r.perf?.load, r.perf?.startToFrame, r.perf?.fps, r.perf?.fpsLow, r.perf?.longest, r.build, r.issues && JSON.stringify(r.issues)])]
       : kind === 'contact'
         ? [['Received (ISO UTC)', 'Name', 'Email', 'Role', 'Enquiry', 'Message'], ...entries.map((x) => [iso(x.receivedAt), x.name, x.email, x.role, x.enquiry, x.message])]
         : kind === 'newsletter'

@@ -15,7 +15,7 @@ import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
 import { rowBoat, rowStroke } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
-import { loadBuildingTex, buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
+import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 
 const base = (id, bounds, start) => ({
@@ -899,7 +899,6 @@ function quay() {
   /* ---- the dockyard behind the quay ---- */
   /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and clay tile).
      The town was rebuilt after 1692; the dockyard's buildings here are a general picture of brick storehouses of the time. */
-  loadBuildingTex();
   const BRICK = buildingMat("brick"),
     BRICK2 = buildingMat("brick", { tint: 0xe8d2bc }),   /* an older, weathered brick */
     STONE = buildingMat("stone", { tint: 0xf2ece0 }),
@@ -1221,7 +1220,6 @@ function court() {
   Q.light = { top: 0x8fb4c6, hor: 0xe6dcc0, fog: [0xd6d2c0, 40, 200], sun: [0xfff0d0, 1.3, 10, 30, 10], hemi: [0xfff8ea, 0x9a8f7a, 2.5], fill: 1.5 };
   Q.view = { pos: [4.6, 2.2, 3.6], look: [-1.2, 1.4, -3] };
   /* limewashed plaster walls and a board floor, in Port Royal's own surfaces (engine/building-tex.js) */
-  loadBuildingTex();
   const wallM = buildingMat("plaster", { tint: 0xfbf6ea, repeat: [3, 1.4] });
   wallM.normalScale.set(0.35, 0.35);   /* smooth limewash indoors, not rough render */
   Q.group.add(W.room({ x0: -X, z0: -Z, x1: X, z1: Z, h: H, floor: buildingMat("wood", { tint: 0x9a7656, repeat: [6, 4.5] }), ceiling: solid(0xe8e2d0, 1), beams: false }));

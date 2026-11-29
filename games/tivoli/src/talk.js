@@ -1,3 +1,5 @@
+import { touchFirst } from '../../../engine/device.js';
+import { modelVariant } from '../../../engine/loader.js';
 /* games/tivoli/src/talk.js: talking to people, for every walking chapter. One line at a time in the dialogue box (the HTML is in index.html); "You" lines get their own colour;
    the x, Escape or a tap outside ends the talk. The first talk tells the story; after that each person says one short line from their "later" list, in turn (docs/CONTENT.md).
    A line may carry unlock: 'page-id', which opens a journal page with a chime and a toast. Nobody here is real: every person you can talk to is fictional. */
@@ -33,7 +35,9 @@ const $ = (id) => document.getElementById(id);
 export function setupTalk(env) { E = env; $('next').onclick = next; $('dclose').onclick = leave; }
 
 export async function addNpc(def) {   /* def: { id, name, look, x, z, ry, anim, lines, later } */
-  await loadBase(bodyOf(LOOKS[def.look])); const body = makeBody({ ...LOOKS[def.look], x: def.x, z: def.z, ry: def.ry, anim: def.anim || 'Idle' });
+  const look = LOOKS[def.look], base = bodyOf(look);
+  const bodyId = touchFirst() ? modelVariant(base, '_lo') : base;
+  await loadBase(bodyId); const body = makeBody({ ...look, bodyId, x: def.x, z: def.z, ry: def.ry, anim: def.anim || 'Idle' });
   body.userData.ground = def.ground || 0;   /* the height of the surface they stand on (a pavement, a path), so groundFeet keeps their shoes on it */
   body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); E.scene.add(body); const npc = { ...def, body, home: def.ry, talked: 0, sex: SEX[def.look] || 'f', headYaw: 0 };
   npc.idles = (def.mood && MOOD_IDLES[def.mood] && def.look !== 'ivyGirl') ? MOOD_IDLES[def.mood] : (IDLES[def.look] || ['Idle']); npc.idleT = Math.random() * 3; Talk.npcs.push(npc); return npc;
@@ -90,7 +94,7 @@ export function start(npc) {
   lines = npc.talked === 0 ? npc.lines : [{ who: npc.name, text: npc.later[(npc.talked - 1) % npc.later.length] }];
   show();
 }
-function show() { const s = lines[step], me = s.who === 'You'; if (E.say) E.say(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js SV.line), started first so the gesture can last as long as the voice */ DC.line(s, { body: Talk.open.body, isMe: me, scene: Talk.open.mood === 'sad' ? 'sad' : null }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
+function show() { const s = lines[step], me = s.who === 'You'; DC.line(s, { body: Talk.open.body, isMe: me, scene: Talk.open.mood === 'sad' ? 'sad' : null }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); if (E.say) E.say(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js SV.line): a line with no clip, or your own, is silent */ if (s.unlock && E.onUnlock) E.onUnlock(s.unlock); }
 export function next() { if (!Talk.open) return; E.uiSound('tap'); step++; if (step >= lines.length) { end(true); return; } show(); }
 function end(finished) { DC.end(); const n = Talk.open; if (E.stopVoice) E.stopVoice(); $('dialogue').hidden = true; document.body.classList.remove('talking'); Talk.open = null; E.setBusy(false); n.idleT = 0; if (finished) { n.talked++; if (E.onTalked) E.onTalked(n); } if (E.onClose) E.onClose(); }
 export function leave() { if (Talk.open) end(false); }

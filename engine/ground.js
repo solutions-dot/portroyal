@@ -11,7 +11,7 @@
 
    A game's own T.grass(), T.dirt(), T.sand() and T.tuft() call these (rule 10: one place to change the ground for every game). */
 import * as THREE from 'three';
-import { script } from './loader.js';
+import { textureSource } from './loader.js';
 import { floraTex } from './flora.js';
 
 const HAS_DOC = typeof document !== 'undefined';
@@ -20,10 +20,9 @@ const FILE = 'tex_ground', SIZE = 512;
 const MEAN = { grass: [110, 96, 62], dirt: [99, 82, 63], sand: [165, 149, 111], drysand: [130, 114, 91], asphalt: [90, 89, 85], redsoil: [101, 62, 46], gravel: [147, 128, 107] };
 const SRC = { grass: 'lawn' };   /* the key in the file, where it differs */
 const made = new Map(), images = {};
-let loading = null;
 function photo(kind) {
   if (images[kind]) return images[kind];
-  return (images[kind] = (loading ||= script(FILE).catch(() => {})).then(() => new Promise((res) => { const src = window.__tex?.[SRC[kind] || kind]; if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })));
+  return (images[kind] = textureSource(FILE, SRC[kind] || kind).then((src) => new Promise((res) => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })));
 }
 export function groundTex(kind = 'grass', repeat = [30, 30], base = null, { ruts = false, detail = 1 } = {}) {
   if (!MEAN[kind]) kind = 'grass'; base = base || MEAN[kind];

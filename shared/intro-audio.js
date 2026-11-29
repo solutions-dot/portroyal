@@ -1,4 +1,4 @@
-/* Title narration. The Start button doubles as the game's ready signal. */
+/* Title narration can play while the opening scene loads. */
 (() => {
   const title = document.getElementById('title');
   const start = document.getElementById('start');
@@ -23,6 +23,7 @@
   utilities.prepend(toggle);
 
   const exits = '#start, #tchap, #chbtn, #allgames';
+  let allowed = !document.currentScript?.hasAttribute('data-pastport-intro-gated');
   let tryOnTap = true;
 
   function updateControl() {
@@ -31,7 +32,7 @@
   }
 
   function playIntro(onBlocked) {
-    if (!start.disabled && !title.hidden) audio.play().catch((error) => {
+    if (allowed && !title.hidden) audio.play().catch((error) => {
       updateControl();
       if (onBlocked && error && error.name === 'NotAllowedError') onBlocked();   /* the browser will not autoplay: it waits for a touch */
     });
@@ -55,8 +56,7 @@
     tryOnTap = false;
   });
 
-  toggle.hidden = false;
-  toggle.disabled = start.disabled;
+  toggle.hidden = !allowed;
   updateControl();
   toggle.addEventListener('click', () => {
     if (audio.paused) playIntro();
@@ -120,15 +120,14 @@
   audio.addEventListener('play', hideStamp);
   audio.addEventListener('error', hideStamp);
 
-  const ready = () => {
-    toggle.disabled = start.disabled;
-    if (start.disabled) return;
-    loading.disconnect();
-    if (tryOnTap) playIntro(showStamp);   /* the stamp shows only where the browser refused to start the narration by itself */
+  const startNarration = () => {
+    allowed = true;
+    if (audio.error) return;
+    toggle.hidden = false;
+    if (tryOnTap) playIntro(showStamp);
   };
-  const loading = new MutationObserver(ready);
-  loading.observe(start, { attributes: true, attributeFilter: ['disabled'] });
-  ready();
+  if (allowed) startNarration();
+  else window.addEventListener('pastport:game-allowed', startNarration, { once: true });
 
   new MutationObserver(() => {
     if (title.hidden) { stopIntro(); hideStamp(); }

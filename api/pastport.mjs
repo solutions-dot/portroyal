@@ -65,7 +65,7 @@ function environment(env) {
 
 function performanceOf(perf) {
   if (!perf || typeof perf !== 'object' || Array.isArray(perf)) return {};
-  return { load: whole(perf.load, 0, 600000), fps: whole(perf.fps, 0, 240), fpsLow: whole(perf.fpsLow, 0, 240),
+  return { load: whole(perf.load, 0, 600000), startToFrame: whole(perf.startToFrame, 0, 600000), fps: whole(perf.fps, 0, 240), fpsLow: whole(perf.fpsLow, 0, 240),
     longest: whole(perf.longest, 0, 60000), samples: whole(perf.samples, 0, 1e6) ?? 0, taps: whole(perf.taps, 0, 1e6) ?? 0 };
 }
 

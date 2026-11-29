@@ -372,6 +372,18 @@ test('a follower keeps out of your personal space, steps aside when you walk bac
   assert.deepEqual(w.lines(n, 'follower'), []);
 });
 
+test('game cards resolve real loading artwork, including Windrush after the noscript styles', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { readCards } = await import('../tools/seo.mjs');
+  const cards = readCards(readFileSync('menu/index.html', 'utf8'), 'menu');
+  assert.ok(cards.length > 0);
+  for (const { id, image } of cards) {
+    assert.notEqual(image, 'pastport-logo.webp', id);
+    assert.ok(existsSync(`menu/${image}`), id);
+  }
+  assert.equal(cards.find(({ id }) => id === 'windrush')?.image, 'windrush-kingston-quay.jpg');
+});
+
 test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   const { readFileSync, existsSync, readdirSync } = await import('node:fs');
   const page = readFileSync('menu/index.html', 'utf8'), html = page.slice(page.indexOf('<section class="games"'), page.indexOf('</section>', page.indexOf('<section class="games"'))), cards = [...html.matchAll(/<a class="game[^"]*"([^>]*)>/g)].map((m) => m[1]);

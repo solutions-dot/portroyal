@@ -35,6 +35,7 @@ import { walkRoute, segmentHitsWall } from './placement.js';
 import { groundFeet, strideOf, lookBegin, lookEnd, idleOK } from './anim.js';
 import { gripTick } from './grip.js';
 import { faceCheck } from './faces.js';
+import { PERF } from './perf.js';
 import { snapMeshes, auditSeated } from './audit.js';   /* dev checks only (ambientCheck): the public builds never call it, so the bundler leaves it out */
 
 /* ---------- settings ---------- */
@@ -425,6 +426,8 @@ export function createAmbient(opts = {}) {
   /* ---------- the tick ---------- */
   life.tick = (dt, world = {}) => {
     const pp = W; W = { px: 1e6, pz: 1e6, ...world }; if (!Number.isFinite(W.px)) W.px = 1e6; if (!Number.isFinite(W.pz)) W.pz = 1e6;   /* loading callers may explicitly pass undefined; never turn a body toward NaN */ if (pp.px !== undefined && pp.px < 1e5 && dt > 0) { W.vx = (W.px - pp.px) / dt; W.vz = (W.pz - pp.pz) / dt; } life.t += dt; life.ready(); frame++; lodT -= dt; if (lodT <= 0) { lodT = 0.25; levels(); for (const n of people) moodShow(n); }
+    const farEvery = O.phone && PERF.drops >= 2 && PERF.ms > 33
+      ? O.farEvery + 2 : O.farEvery;
     for (const n of people) {
       const a = n.amb; if (a.gone) continue;
       a.t -= dt; a.clipT += dt; if (a.glance && (a.glance.t -= dt) <= 0) a.glance = null;
@@ -433,7 +436,7 @@ export function createAmbient(opts = {}) {
       else { const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt); if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.6); }
       if (n.m) { if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; } if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
       /* the body: mixer, grips, head and feet, as often as the distance allows */
-      a.acc += dt; const every = a.level === 0 ? 1 : a.level === 1 ? O.midEvery : O.farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;
+      a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;
       const body = n.lo && n.lo.visible ? n.lo : n.m, c = body && body.userData.anim; if (!body) { a.acc = 0; continue; }
       if (O.mixers && c) { c.mx.update(a.acc); if (c.tick) c.tick(a.acc); }
       if (body.userData.grips) gripTick(body);

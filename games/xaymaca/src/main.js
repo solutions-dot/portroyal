@@ -13,7 +13,7 @@ import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from
 import { runQuiz } from "../../../engine/quiz.js";
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
-import { model, onLoadFail } from "../../../engine/loader.js";
+import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
 import { createDialogueCast } from "../../../engine/gesture.js";   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
@@ -181,11 +181,11 @@ function holdThing(m, kind) {
 }
 /* no hats are modelled in this game's code (the bodies' own hats come from their recipes) */
 function wearHat() {}
-function ensure(id) {
+function ensure(id, animationsReady) {
   return worlds[id]
     ? Promise.resolve(worlds[id])
     : worldLoads[id] ||
-        (worldLoads[id] = buildWorld(id).catch((e) => {
+        (worldLoads[id] = buildWorld(id, animationsReady).catch((e) => {
           delete worldLoads[id];
           for (const o of scene.children.filter((o) => o.name === id)) scene.remove(o);
           throw e;
@@ -195,7 +195,7 @@ function ensure(id) {
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
 const { nextPlace, prepare, releaseFar } = PLACES;
-async function buildWorld(id) {
+async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -208,9 +208,10 @@ async function buildWorld(id) {
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];
-  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: CAST[s.cast].base + (s.raw ? "" : "_focus") }));
+  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base + "_focus" }));
   const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.look + (s.raw ? "" : phone ? "_phone" : "_crowd") }));
-  await Promise.all([...new Set([...specs, ...extras].map((n) => n.bodyId || n.base))].map(loadBase));
+  const bodies = new Set([...specs, ...extras].map((n) => n.bodyId || n.base));
+  await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
   Q.life = createAmbient({ walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), keepOff: Q.keepOff, phone, seed: id.length * 91, mood: Q.mood || "calm" });
   Q.storyLife = createAmbient({ walls: Q.walls, bounds: Q.bounds, phone, seed: id.length * 137, mood: "calm" });
   for (const s of specs) {
@@ -1055,14 +1056,19 @@ onLoadFail(() => {
 });
 (async () => {
   try {
-    loadClips(await model("anims"));
-    loadClips(await model("anims_xa"));   /* this game's own clip: the paddling stroke (tools/xaymaca/pack_clips.mjs) */
-    $("bar").style.width = "25%";
-    const Q = await ensure(GAME.title.place);
-    current = GAME.title.place;
-    Q.group.visible = true;
-    cast(Q, STEPS[FIRST].place === Q.id ? STEPS[FIRST] : {});
-    light(Q);
+    const entryPlace = STEPS[saved?.stage]?.place || STEPS[FIRST].place;
+    const showTitleScene = !phone || entryPlace === GAME.title.place;
+    const animationsReady = Promise.all([model("anims"), model("anims_xa")]).then((packs) => {
+      for (const clips of packs) loadClips(clips);
+      $("bar").style.width = "25%";
+    });
+    const [Q] = await Promise.all([ensure(showTitleScene ? GAME.title.place : entryPlace, animationsReady), animationsReady]);
+    if (showTitleScene) {
+      current = Q.id;
+      Q.group.visible = true;
+      cast(Q, STEPS[FIRST].place === Q.id ? STEPS[FIRST] : {});
+      light(Q);
+    }
     $("bar").style.width = "100%";
     ready = true;
     $("start").disabled = false;
@@ -1073,7 +1079,7 @@ onLoadFail(() => {
     requestAnimationFrame(frame);
     /* engine/preload.js: the player is reading, not moving, while a panel (a conversation, a card, the journal), the chapter fade or the title is on screen */
     setQuiet(() => openPanel() || !$("fade").hidden || !$("title").hidden);
-    prepare(STEPS[saved?.stage]?.place || STEPS[FIRST].place);   /* the place Start opens, built behind the title */
+    if (showTitleScene) prepare(entryPlace);
     if (__DEV__) {
       const { dev } = await import("./dev.js");
       await dev({ q, S, story, worlds, ensure, world, go, start, action, talk, carry, where, blocked, save, DIR, DANGER, skip: () => (skipIntro = true), begin, renderer, camera, scene, body, loadBase, tick, frame, chapterState, resetSceneTasks, light, LS, lookAt });

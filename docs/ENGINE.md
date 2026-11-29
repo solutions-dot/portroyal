@@ -36,6 +36,8 @@ Four engine modules keep frames smooth on phones without changing the picture. E
 - **Slow frames.** It measures frames with its own `requestAnimationFrame`, so no game loop changes. If the average frame stays over `slow` ms for a few seconds, it lowers the ratio by 0.15, down to `floor` (0.9 on phones, 1 on computers). After ten seconds of frames under `quick` ms it climbs back by 0.1. Single frames over 120 ms (loading) and the first five seconds are left out.
 - `isPhone()` is a coarse pointer or a screen under 600 points on its short side.
 - Port Royal's own slow-frame drop moved here.
+- If a phone's resolution has already dropped twice and frame time still exceeds 33 ms, distant ambient characters update their animation less often. Speaking characters retain full update cadence.
+- Background texture uploads yield between short batches. Active play takes priority if it resumes during preparation.
 
 ### engine/joinbody.js: one mesh per look, not per piece of clothing
 
@@ -610,7 +612,7 @@ An errand can take `via: [x, z]`, a point to walk round by on both legs, so the 
 
 See [the audio production pipeline](AUDIO.md) for per-story casting, recording, mixing, and playback checks.
 
-`shared/intro-audio.js` is copied into each game by the build. It tries to play when Start becomes enabled. If playback is blocked, the first tap on the title background or description can start it. The speaker control plays and pauses, and Start, Chapters, and Exit stop the clip. The Mature 13+ profile filter is handled in the menu.
+`shared/intro-audio.js` is copied into each game by the build. It tries to play when the title is shown and the hosted access check allows the game, while Start can still be disabled. If playback is blocked, the first tap on the title background or description can start it. The speaker control plays and pauses, and Start, Chapters, and Exit stop the clip. The Mature 13+ profile filter is handled in the menu.
 
 ## engine/lookshot.js: looking at something is a close-up action (22 November 2026)
 
@@ -653,7 +655,7 @@ card(title, lines, [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(
 
 The owner asked that The Shark Papers' buildings match Port Royal's detail by borrowing its assets, not its town. `tools/subset_tex.py` copies the building surfaces out of Port Royal's town atlas (`games/port-royal/site/models/tex_town.js`: brick, plaster, cut stone, plank, clay tile and shingle, each with its normal map; brick made 512 pixels for phones) into `shared/textures/tex_1700.js`. A game that wants them lists `"tex_1700"` in `games/<game>/shared-tex.json`, and `tools/build.mjs` copies the file into that game's models (the copy is a built file, ignored by git).
 
-- `loadBuildingTex()` fetches the file; call it when a place is built. Safe to call more than once.
+- Building materials request only their own colour and normal maps. The build splits the shared building, ground and foliage packs into fingerprinted surface scripts.
 - `buildingMat(kind, { tint, rough, side, repeat })` gives a material in that surface. It can be made before the file arrives; the pictures appear when it does.
 - `worldUV(geo, tile)` lays one repeat per `tile` metres on every face of a box, so long and short walls show bricks of one size (Port Royal uses 1.6 m for brick and 1.2 m for stone).
 - `roofUV(geo, tile)` lays tiles or shingles in level rows on a roof made in code (a hip roof from `hipRoof`).

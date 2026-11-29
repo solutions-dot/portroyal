@@ -71,8 +71,10 @@
     const stored = document.querySelector('script[data-pastport-app]');
     if (!stored) return;
     const app = document.createElement('script');
+    if (stored.hasAttribute('data-pastport-module')) app.type = 'module';
     app.src = stored.dataset.pastportApp;
     app.addEventListener('error', () => accessMessage('Game did not load', 'Please try opening it again.'));
+    window.dispatchEvent(new Event('pastport:game-allowed'));
     stored.replaceWith(app);
   }
 
@@ -221,7 +223,7 @@
     const landscape = matchMedia('(orientation: landscape)');
     const orientation = () => landscape.matches ? 'Landscape' : 'Portrait';
     const startOrientation = orientation(), issues = [], reached = [];
-    let rotations = 0, issueTimer = 0, loadMs = null, interactions = 0;
+    let rotations = 0, issueTimer = 0, loadMs = null, startToFrame = null, startPressedAt = null, interactions = 0;
     let lastChapter = null;
 
     /* Frame rate while the game is visible and started: a histogram of one-second samples, plus the longest stall. */
@@ -281,7 +283,7 @@
         rotations, build: String(window.__BUILD || '').slice(0, 64), issues,
         user: user.id, firstSeen: user.first, opens: user.opens, referrer,
         env: { ...env, device: undefined, browser: undefined, viewW: innerWidth | 0, viewH: innerHeight | 0 },
-        perf: { load: loadMs, fps: fpsSamples ? Math.round(fpsTotal / fpsSamples) : null, fpsLow: fpsSamples ? fpsLow() : null,
+        perf: { load: loadMs, startToFrame, fps: fpsSamples ? Math.round(fpsTotal / fpsSamples) : null, fpsLow: fpsSamples ? fpsLow() : null,
           longest: Math.round(longestFrame), samples: fpsSamples, taps: interactions },
         reached
       });
@@ -336,6 +338,11 @@
     /* Load time: from the page request to the moment Start can be pressed. */
     const start = document.getElementById('start');
     if (game && start) {
+      start.addEventListener('click', () => { startPressedAt ??= performance.now(); }, { capture: true, signal });
+      addEventListener('pastport:first-game-frame', () => {
+        if (startPressedAt === null || startToFrame !== null) return;
+        startToFrame = Math.min(600_000, Math.round(performance.now() - startPressedAt));
+      }, { signal });
       const ready = () => {
         if (loadMs !== null || start.disabled) return;
         loadMs = Math.min(600_000, Math.round(performance.now()));

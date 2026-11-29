@@ -7,13 +7,28 @@ export const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
 let onFail = () => {}; export function onLoadFail(fn) { onFail = fn; }
 function fail(n) { onFail(n); }
 const MV = typeof __MODELV__ !== 'undefined' ? __MODELV__ : {};   /* set by tools/build.mjs: a fingerprint per model file, so a model is fetched again only when it has changed and can be cached for a long time */
-export const modelUrl = (n) => 'models/' + n + '.js' + (MV[n] ? '?v=' + MV[n] : '');
+const shared = typeof __SHAREDMODELS__ !== 'undefined' ? __SHAREDMODELS__ : {};
+export const modelUrl = (n) => Object.prototype.hasOwnProperty.call(shared, n)
+  ? '../../../shared-models/' + MV[n] + '/' + n + '.js'
+  : 'models/' + n + '.js' + (MV[n] ? '?v=' + MV[n] : '');
+/* Select the first packed variant available on this build. */
+export function modelVariant(base, ...suffixes) {
+  for (const suffix of suffixes) if (Object.prototype.hasOwnProperty.call(MV, base + suffix)) return base + suffix;
+  return base;
+}
 /* Ask the browser to fetch these models in the background, so they are already here when the next part of the game needs them. */
 export function prefetch(names) { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;   /* not on a slow or data-saving connection */
   for (const n of names) { if (document.querySelector('link[data-pf="' + n + '"]')) continue; const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = modelUrl(n); l.dataset.pf = n; document.head.appendChild(l); } }
 export function script(n, plain) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = plain ? 'models/' + n + '.js' : modelUrl(n); sc.onload = res;
   sc.onerror = () => { sc.remove(); if (!plain && MV[n]) script(n, true).then(res, rej); else { fail(n); rej(n); } };   /* a host that refuses "?v=..." still gets the plain file */
   document.head.appendChild(sc); }); }
+/* Each surface has its own URL in current builds. Older packs still work on their own. */
+const textureLoads = new Map();
+export function textureSource(pack, key) {
+  const name = modelVariant(pack, '_' + key);
+  if (!textureLoads.has(name)) textureLoads.set(name, script(name).catch(() => {}));
+  return textureLoads.get(name).then(() => window.__tex?.[key]);
+}
 /* base64 to bytes: the browser's own decoder where it has one (Chrome 140, Safari 18.2, Firefox 133), several times quicker than a loop on a phone */
 function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];

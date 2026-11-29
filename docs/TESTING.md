@@ -263,9 +263,13 @@ Phone size: run it at 390x800 (and 667x375) as for the layout test. `TABLES.budg
 | `menu` | clicks every game on the menu, checks it loads with no errors, its "Main Menu" links (`#allgames`, `#jhome`) go to the menu and load, and "Main Menu" really goes back | about 8 minutes for 8 games |
 | `errors` | loads each game (with `--auto`, runs `?auto=1&one`) and lists errors and files that fail to load | about 2 minutes a game |
 | `a11y` | the menu and each title screen at 390x800 (`--size 667x375`): tap targets, contrast, Tab order | about 1 to 2 minutes a game |
-| `size` | what each game downloads before Start is ready, against `budget.bytes` in `tools/checks/<game>.json` | about 1 to 2 minutes a game |
+| `size` | decoded asset bytes received before Start is ready, against `budget.startupBytes` in `tools/checks/<game>.json` | about 1 to 2 minutes a game |
 | `harness bog-walk` | `checkAll` on the live dev build through `tools/checks/adapters/bog-walk.js` (`--checks steps,map` for some) | about 14 minutes |
 | `fixtures` | `tests/checks.html`: the accessibility checks catch planted faults (title `PASS 7 accessibility fixtures`) | seconds |
+
+For the published layout, build with `npm run dist` and run `node tools/checks_browser.mjs size nanny selassie --dist --secs 45`. The initial startup budgets are 4 MB for Nanny Town and 6 MB for Selassie. The limits use decoded bytes so they stay comparable without HTTP compression. They are build regression checks.
+
+On a physical iPhone 12 and midrange Android, cold-load each game once on a comparable connection, then run through the first interaction and a crowded scene. Record time until Start, Start to the first game frame, and how long the first available movement input takes to move the camera after closing any story card. Use `?perf` during the route to record draw calls, triangles, and texture counts. Compare repeated runs using the dashboard's slowest 10% frame rate and longest stall. Use those handset results to set frame-time budgets by game.
 
 **On pull requests:** `.github/workflows/checks.yml` runs `npm test` (the regression tests and the content lint) on every pull request, in about a minute, with no secrets. The page checks are a separate job started by hand from the Actions tab (about 25 to 40 minutes).
 

@@ -28,7 +28,7 @@ import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on t
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, mixBeds, bedTest } from '../../../engine/audio.js';
-import { model, onLoadFail } from '../../../engine/loader.js';
+import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, spreadArms, steadyLoad } from '../../../engine/grip.js';
 import { auditReveals } from '../../../engine/audit-reveal.js';
 import { snapMeshes, auditPlace as auditPlaceE, auditHeld, auditHeldClip, auditCloth, auditBodies, hiddenWith } from '../../../engine/audit.js';
@@ -188,7 +188,7 @@ function ensurePlace(id) {   /* the place with its people: loads the bodies it n
   return (placeLoading[id] = (async () => {
     lifeFor(P); settle(P);   /* life.js: what each person does when the story does not need them (engine/ambient.js) */
     spreadBodies(P.specs.extras, (b) => FACE_VARIANTS[b] || 0, { near: 9, fixed: P.specs.people });   /* 9 m: people walk about and meet */   /* engine/faces.js: no two copies of one body with the same face within 4 m */
-    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = e.base;   /* people you talk to get the full body; background figures get a light copy */
+    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = (isTouch) ? modelVariant(e.base, '_lo') : e.base;
     const bases = new Set([...P.specs.people, ...P.specs.extras].map((s) => s.bodyId)); await Promise.all([...bases].map(loadBase));
     const mk = (s, talk) => { if (s.ground === undefined) s.ground = P.G.h(s.x, s.z); else s.fixedGround = true; const n = Object.assign(s, { talked: false, heard: 0, hx: s.x, hz: s.z, ry0: s.ry || 0, walking: false, wait: 1 + Math.random() * 2, i: 0, extra: !talk, cue: !!s.hiddenNow }); n.m = makeBody(s); if (!s.fixedGround) n.m.userData.groundAt = (gx, gz) => P.G.h(gx, gz);   /* everyone on the land stands on the ground under each foot (engine/anim.js groundFeet): on a slope a foot no longer sinks into the hill (owner, 17 November 2026) */ n.m.visible = false; P.group.add(n.m); n.ctl = n.m.userData.anim; P.bodies.push(n.m); P.npcs.push(n); return n; };
     P.people = P.specs.people.map((s) => mk(s, true)); P.extras = P.specs.extras.map((s) => mk(s, false)); P.people.forEach(addMark); makeLife(P);
@@ -818,9 +818,9 @@ function audioTick(t) {
 /* ---------- loading and starting ---------- */
 applySave(loadGame());
 { let done = 0; const total = 3, tick = () => { done++; $('bar').style.width = (done / total * 100) + '%'; };
-  buildPlace('watch'); enterPlace('watch', { env: ENV.dawn });   /* the watch rock at dawn, as the picture behind the title */
+  if (!isTouch) { buildPlace('watch'); enterPlace('watch', { env: ENV.dawn }); }   /* the watch rock at dawn, as the picture behind the title */
   const first = CH_PLACE[hasSave && stage >= 10 ? chapterOf(stage) : 0];
-  model('anims').then((an) => { loadClips(an); tick(); return Promise.all([ensurePlace(first), ensurePlace('watch')]); }).then(() => { prepareTitleScene(); tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
+  model('anims').then((an) => { loadClips(an); tick(); return isTouch ? ensurePlace(first) : Promise.all([ensurePlace(first), ensurePlace('watch')]); }).then(() => { if (!isTouch) prepareTitleScene(); tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
     if (__DEV__) devViews(); }); }
 /* The title borrows the watch scene without starting a chapter or changing the save: the red coats come up out of the mist in single file, stop, and look about. */
 const TITLE = { from: 100, to: 86, s: 100, t: 0 };
@@ -830,16 +830,13 @@ function prepareTitleScene() {
   camera.position.set(4, groundAt(0.2, 2.3) + EYE + 1.6, 6); camera.lookAt(9, -39, 65); camera.rotation.reorder('YXZ');
   P.titleView = { x: camera.position.x, y: camera.position.y, z: camera.position.z, pitch: camera.rotation.x, yaw: camera.rotation.y };
   FOV = 20; resize();
-  // On touch devices the static title image avoids iOS WebGL sky artifacts.
-  $('title').classList.add('live-scene');   /* live on phones too, as every game (owner, 28 November 2026: standardised); the still picture is gone */
+  $('title').classList.add('live-scene');
 }
-/* every place in the background, one at a time through engine/preload.js work(): the next chapter's place first, then the rest in the old order, each in a quiet moment */
-function backgroundLoad() { PLACES_KEEP.background(() => [...usedIn(chapterOf(stage) + 1), 'town', 'watch', 'newtown', 'estate'], 500); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
 function startGame(quiet) {
   if (state.started) return; FOV = 66; resize(); audioInit(); SFX.initBeds(); state.started = true; $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount();
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
 }
-$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10); setTimeout(backgroundLoad, 5000); };
+$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10); };
 
 /* ---------- the frame loop ---------- */
 let stepT = 0, frameN = 0, camY = 0;
@@ -884,7 +881,7 @@ function frame(t) {
   ridges.group.position.x = cp.x; ridges.group.position.z = cp.z; mist.group.position.x = cp.x; mist.group.position.z = cp.z; flies.tick(s, envNow.stars > 0.5 && !!P && !!P.night, cp.x, cp.y - 1.4, cp.z);
   if (__DEV__ && MV) { MV(); return; }
   // Leave the phone title on its stable image until gameplay begins.
-  if (!NORENDER && (state.started || !isTouch)) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
+  if (!NORENDER && P && (state.started || !isTouch)) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
 }
 let MV = null;   /* dev only: the model viewer (?shot=model) draws the picture itself */
 const STEPPED = { on: false };   /* dev only: a check that steps the frame loop itself pauses the browser's own frames */
