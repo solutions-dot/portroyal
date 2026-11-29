@@ -37,6 +37,8 @@ import { createLookShot, frameOf } from '../../../engine/lookshot.js';   /* look
 import { lookSound } from '../../../engine/look-sounds.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
+import { palm, tree, bush } from '../../../engine/flora.js';   /* the churchyard's trees (engine/flora.js) */
+import { groundTex } from '../../../engine/ground.js';
 import { batchStill } from '../../../engine/batch.js';   /* still scenery drawn in a few pieces (see still() below) */
 import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
@@ -1109,7 +1111,8 @@ function stayOrGo() { card('Stay, or go?', ['Your town is under the sea. Across 
    { t: 'Cross the harbour', go: () => card('Most people left', ['Most people crossed the water. Their new town became Kingston.', 'But the real Lewis Galdy stayed. He grew rich and helped build a new church.'], [{ t: 'Go to the church', go: toYard }]) }]); }
 function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(yardG); cur = yardG;
   const stone = new THREE.MeshStandardMaterial({ map: noiseTex([176, 172, 160], 26, 2), roughness: 0.9 }), roofM = new THREE.MeshStandardMaterial({ map: noiseTex([96, 84, 74], 30, 6), roughness: 0.95 }), dark = new THREE.MeshStandardMaterial({ color: 0x1b1a18, roughness: 0.9 }), tim = new THREE.MeshStandardMaterial({ map: plankTex([84, 62, 44], 4, 1, 1), roughness: 0.9 });
-  const gr = mk(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: noiseTex([126, 138, 92], 36, 10), roughness: 1 }), YX, 0.02, YZ - 4); gr.rotation.x = -Math.PI / 2;
+  const gr = mk(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: groundTex('grass', [8, 8], [118, 132, 84]), roughness: 1 }), YX, 0.02, YZ - 4); gr.rotation.x = -Math.PI / 2;   /* the engine's photographed grass (it was a flat noise picture: owner, 29 November 2026, "the port royal church scene doesnt look like it got the visual upgrade treatment") */
+  { const gv = new THREE.MeshStandardMaterial({ map: groundTex('dirt', [1, 6], [176, 164, 140]), roughness: 1 }); for (const [x, z, w, d] of [[YX - 4, YZ + 6, 1.8, 9], [YX + 2.2, YZ + 2.6, 11, 1.4]]) { const pth = mk(new THREE.PlaneGeometry(w, d), gv, x, 0.03, z); pth.rotation.x = -Math.PI / 2; } }   /* a gravel path from the west door, and one across to the tomb */
   const wall = brickM(16, 2.4); for (const [x, z, w, d] of [[YX, YZ - 19, 30, 0.5], [YX, YZ + 11, 30, 0.5], [YX - 15, YZ - 4, 0.5, 30], [YX + 15, YZ - 4, 0.5, 30]]) { mk(new THREE.BoxGeometry(w, 2.6, d), wall, x, 1.3, z); mk(new THREE.BoxGeometry(w + 0.2, 0.14, d + 0.2), stone, x, 2.67, z); }
   /* St Peter's (rebuilt 1725-26), as it stands today (owner's rule 3; sources in docs/games/port-royal.md, "St Peter's Church"): the brick walls are faced with
      cement marked to look like stone blocks (Jamaica National Heritage Trust), painted a pale cream, as photographs of 2024 show; a steep gable at each end
@@ -1128,7 +1131,7 @@ function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(y
     const gl = new THREE.Mesh(new THREE.ShapeGeometry(archShape(w, h), 14), glass); gl.position.z = 0.006; g.add(gl);   /* just in front of the wall face (on it, the wall showed through the glass in patches) */
     for (const yy of [h * 0.33, h * 0.62]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, 0.03), white); bar.position.set(0, yy, 0.025); g.add(bar); } const mul = new THREE.Mesh(new THREE.BoxGeometry(0.04, h - w / 2, 0.03), white); mul.position.set(0, (h - w / 2) / 2, 0.025); g.add(mul);
     const key = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.12), white); key.position.set(0, h + 0.06, 0.03); g.add(key); };
-  for (const z of [-5, -1.7, 1.6]) for (const s of [-1, 1]) win(cx + s * (nw / 2 + 0.02), 1.5, cz + z, s * Math.PI / 2, 1.3, 3.2);
+  for (const z of [-5, -1.7, 1.6]) for (const s of [-1, 1]) { if (s < 0 && z > -3) continue; win(cx + s * (nw / 2 + 0.02), 1.5, cz + z, s * Math.PI / 2, 1.3, 3.2); }   /* (the side wing covers the two western windows on the north side) */
   const slateM = new THREE.MeshStandardMaterial({ map: noiseTex([98, 102, 104], 22, 6), roughness: 0.8 });   /* grey slate, as in the photographs */
   const a = Math.atan2(3.2, nw / 2), sl = Math.hypot(nw / 2, 3.2) + 0.4; for (const s of [-1, 1]) { const r = mk(new THREE.BoxGeometry(sl, 0.14, nl + 0.6), slateM, cx + s * (nw / 4 + 0.1), nh + 1.55, cz); r.rotation.z = -s * a; }
   for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-nw / 2, 0); sh.lineTo(0, 3.2); sh.lineTo(nw / 2, 0); sh.closePath(); const gm = mk(new THREE.ShapeGeometry(sh), renderM(0.0533, 0.0287), cx, nh, cz + s * nl / 2 + s * 0.01); gm.material.side = THREE.DoubleSide;
@@ -1158,8 +1161,25 @@ function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(y
   const slab = mk(new THREE.BoxGeometry(1.25, 0.12, 2.55), [stone, stone, new THREE.MeshStandardMaterial({ map: ins, roughness: 0.85 }), stone, stone, stone], tx, 0.96, tzz);
   const rg = mk(new THREE.RingGeometry(1.75, 1.9, 40), new THREE.MeshBasicMaterial({ color: 0xd9a441, side: THREE.DoubleSide }), tx, 0.05, tzz); rg.rotation.x = -Math.PI / 2;
   for (const [x, z] of [[YX + 3, YZ - 9], [YX + 9.5, YZ - 7], [YX + 1.5, YZ + 3]]) { mk(new THREE.BoxGeometry(0.7, 1.0, 0.14), stone, x, 0.5, z).rotation.z = 0.06; }
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x4f7a3c, roughness: 0.9, side: THREE.DoubleSide }), trunk = new THREE.MeshStandardMaterial({ map: noiseTex([120, 100, 78], 30, 2), roughness: 1 });
-  for (const [x, z, h] of [[YX + 11, YZ - 13, 7], [YX + 12, YZ + 6, 6], [YX - 12, YZ + 7, 7.5]]) { const t = mk(new THREE.CylinderGeometry(0.16, 0.24, h, 8), trunk, x, h / 2, z); t.rotation.z = 0.06; for (let i = 0; i < 9; i++) { const f = mk(new THREE.PlaneGeometry(0.7, 3.4), leaf, x + 0.3, h, z); f.geometry.translate(0, 1.7, 0); f.rotation.set(1.15 + (i % 3) * 0.18, i * 0.7, 0, 'YXZ'); } }
+  /* the lower side wing with a hipped roof seen on the north side in the 2024 photographs (left out before), in the same render, with two windows */
+  { const wx = cx - nw / 2 - 1.75, wz = cz - 0.1, ww = 3.5, wl = 6.6, wh = 3.6;
+    mk(new THREE.BoxGeometry(ww, wh, wl), renderM(4.4, 2.6), wx, wh / 2, wz); mk(new THREE.BoxGeometry(ww + 0.3, 0.45, wl + 0.3), stone, wx, 0.22, wz); mk(new THREE.BoxGeometry(ww + 0.3, 0.24, wl + 0.3), white, wx, wh - 0.08, wz);
+    const hip = new THREE.ConeGeometry(1, 1, 4, 1); hip.rotateY(Math.PI / 4); const rf = mk(hip, slateM, wx, wh + 0.95, wz); rf.scale.set((ww / 2 + 0.35) * 1.414, 1.9, (wl / 2 + 0.35) * 1.414);
+    for (const z of [-1.5, 1.5]) win(wx - ww / 2 - 0.02, 1.0, wz + z, -Math.PI / 2, 1.0, 2.1); }
+  /* weathering: a darker band of damp and splashed earth at the foot of the walls, and a ridge cap along the roof */
+  { const dampM = new THREE.MeshStandardMaterial({ color: 0x8f8a76, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false });
+    for (const [x, z, w, d] of [[cx, cz + nl / 2 + 0.03, nw, 0.02], [cx, cz - nl / 2 - 0.03, nw, 0.02], [cx + nw / 2 + 0.03, cz, 0.02, nl]]) mk(new THREE.BoxGeometry(w, 0.55, d), dampM, x, 0.72, z);
+    mk(new THREE.BoxGeometry(0.34, 0.2, nl + 0.6), slateM, cx, nh + 3.22, cz); }
+  /* the churchyard: the engine's palms and shade trees along the walls, shrubs at their feet, and more graves, old and newer, kept clear of the paths */
+  { const trees = [[palm(7.5, 3), YX + 11.5, YZ - 15], [palm(6.4, 7), YX + 13.4, YZ + 7], [palm(8, 11), YX - 12, YZ + 8], [tree(6.5, 21), YX - 11, YZ - 15], [tree(5.5, 22), YX + 6, YZ + 8.5]];
+    for (const [o, x, z] of trees) { o.position.set(x, 0, z); o.rotation.y = x * 0.7; cur.add(o); }
+    for (const [x, z, k] of [[YX + 14, YZ - 10, 1.1], [YX + 14, YZ - 4, 0.9], [YX + 14, YZ + 2, 1.0], [YX + 9, YZ + 9.6, 0.9], [YX - 13.5, YZ - 2, 1.1], [YX - 13.5, YZ - 9, 0.9], [YX + 1, YZ + 9.8, 1.0], [YX - 10, YZ + 9.8, 0.8]]) { const b = bush((x * 3 + z) | 0, k); b.position.set(x, 0, z); cur.add(b); }
+    const grave = (x, z, ry, kind, k) => { if (kind === 'stone') { const h = 0.7 + k * 0.5; mk(new THREE.BoxGeometry(0.62, h, 0.13), stone, x, h / 2 - 0.05, z).rotation.set(0.04 * (k - 0.5), ry, 0.05 * (k - 0.5)); mk(new THREE.BoxGeometry(0.6, 0.06, 1.7), groundM, x, 0.05, z + 0.95 * Math.cos(ry)); }
+      else { mk(new THREE.BoxGeometry(1.0, 0.16, 2.1), stone, x, 0.08, z); mk(new THREE.BoxGeometry(0.85, 0.5, 1.95), stone, x, 0.4, z); mk(new THREE.BoxGeometry(0.95, 0.08, 2.05), white, x, 0.69, z); } };
+    const groundM = new THREE.MeshStandardMaterial({ color: 0x6f6a58, roughness: 1 });
+    for (const [x, z, ry, kind, k] of [[YX + 3.5, YZ + 6.5, 0, 'stone', 0.3], [YX + 5.2, YZ + 6.4, 0.05, 'stone', 0.8], [YX + 7.1, YZ + 6.6, -0.04, 'table', 0], [YX + 9.3, YZ + 6.5, 0, 'stone', 0.5], [YX + 11.2, YZ + 6.4, 0.06, 'stone', 0.2],
+      [YX + 2.5, YZ - 15.5, Math.PI, 'stone', 0.6], [YX + 4.6, YZ - 15.6, Math.PI, 'table', 0], [YX + 7, YZ - 15.4, Math.PI, 'stone', 0.9], [YX + 9, YZ - 15.6, Math.PI, 'stone', 0.4],
+      [YX - 10.5, YZ - 7, 0, 'stone', 0.7], [YX - 10.4, YZ - 10, 0, 'table', 0], [YX - 12.8, YZ + 3, 0, 'stone', 0.4]]) grave(x, z, ry, kind, k); }
   cur = scene; }
 function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); state.ch.after = true; saveGame(); buildYard(); resetWorld(); Q.on = true; Q.phase = 'yard'; for (const o of townObjs) o.m.visible = false; shipsM.merchant.visible = shipsM.sloop.visible = false; abba.visible = false; npcShow(false); yardG.visible = true;
   state.place = 'yard'; state.x = YX + 11; state.z = YZ + 3.5; state.yaw = 0.95; state.pitch = 0.06; ABBA.x = 9999; goalText = 'Find the tomb beside the church.'; showGoal(); toast('St Peter\u2019s Church, Port Royal'); }
