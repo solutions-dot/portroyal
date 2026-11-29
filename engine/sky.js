@@ -5,6 +5,7 @@
    are in two layers (small, flat, far ones low down; a few big soft ones higher), lit pale on top and greyer beneath by the hour's light, and they drift
    slowly round (still for people who ask for less motion, and in test views so a picture is the same every time). Stars and moon as before. */
 import * as THREE from 'three';
+import { roundDot } from './dot.js';
 import { cloudTexture } from './cloud-tex.js';
 
 const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
@@ -14,7 +15,7 @@ export function makeSky() {
   const dome = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -2; dome.frustumCulled = false; dome.name = 'sky';
   const sp = new Float32Array(500 * 3), r = rngOf(7); for (let i = 0; i < 500; i++) { const a = r() * Math.PI * 2, e = 0.08 + r() * 0.92, rr = Math.sqrt(1 - e * e) * (R - 20); sp[i * 3] = Math.cos(a) * rr; sp[i * 3 + 1] = e * (R - 20); sp[i * 3 + 2] = Math.sin(a) * rr; }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff6e0, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); stars.frustumCulled = false; stars.renderOrder = -1;
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xfff6e0, size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); stars.frustumCulled = false; stars.renderOrder = -1;
   /* the moon: a soft disc made from numbers, as the clouds are (a canvas picture speckles in Safari) */
   const mw = 64, mp = new Uint8Array(mw * mw * 4); for (let y = 0; y < mw; y++) for (let x = 0; x < mw; x++) { const d = Math.hypot(x - 31.5, y - 31.5) / 31.5, a = d < 0.24 ? 1 : d < 0.32 ? 1 - (d - 0.24) / 0.08 * 0.75 : Math.max(0, 0.25 * (1 - (d - 0.32) / 0.68)); mp.set([255, 248, 226, Math.round(a * 255)], (y * mw + x) * 4); }
   const mt = new THREE.DataTexture(mp, mw, mw, THREE.RGBAFormat); mt.colorSpace = THREE.SRGBColorSpace; mt.magFilter = mt.minFilter = THREE.LinearFilter; mt.needsUpdate = true;

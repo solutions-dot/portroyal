@@ -473,7 +473,7 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
-async function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
+async function chapterFade(title, sub, fn) { NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
   fading = true; hideHud(true); fadeTo('#000', 1, 800);
   await wait(0.9); fn(); caption(title, sub);

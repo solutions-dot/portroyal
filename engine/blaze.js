@@ -7,6 +7,7 @@
      B.userData.setLevel(1);    // 1 burning hard, about 0.4 the roof fallen in, about 0.1 smoke only; 0 out (nothing drawn)
    A game that wants the light to reach far off can raise B.userData.light.distance. */
 import * as THREE from 'three';
+import { roundDot } from './dot.js';
 import { fireCrackle } from './flame.js';
 
 let flameTex, puffTex;
@@ -28,7 +29,7 @@ export function blaze({ w = 10, d = 6, eave = 3.5, ridge = 5.5, seed = 7, flames
   for (let i = 0; i < smoke; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffMap(), color: 0x3a3634, transparent: true, opacity: 0.5, depthWrite: false })); s.userData = { x: (r() - 0.5) * w * 0.8, z: (r() - 0.5) * d * 0.6, t: r() * 14, sp: 0.7 + r() * 0.6 }; g.add(s); sm.push(s); }
   const pos = new Float32Array(sparks * 3), sd = []; for (let i = 0; i < sparks; i++) sd.push({ x: (r() - 0.5) * w, z: (r() - 0.5) * d * 0.6, t: r() * 5, sp: 1.5 + r() * 2.5, dx: (r() - 0.5) * 2 });
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const sp = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffc070, size: 0.16, transparent: true, depthWrite: false, fog: false })); sp.frustumCulled = false; g.add(sp);
+  const sp = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xffc070, size: 0.16, transparent: true, depthWrite: false, fog: false })); sp.frustumCulled = false; g.add(sp);
   g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });   /* light, glow and smoke: nothing to stand on or bump into */
   let level = 0, last = -1; const snd = fireCrackle(), wp = new THREE.Vector3(), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tick = (t, dt) => {

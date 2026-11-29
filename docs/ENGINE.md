@@ -951,3 +951,8 @@ The yard dog (`engine/dogs.js`) now walks in the Windrush yards and on Eventide'
 
 | Garden plants | `engine/plants.js` `bamboo`, `hibiscus`, `croton`, `breadfruit`, `ackee`, `bougainvillea` | bougainvillea(len, seed) grows over a garden wall top (y 0 the coping, +z the street), green leaves with lobes hanging down the street side and clusters of magenta bracts; bamboo as arching culms ringed at the nodes with long leaves; hibiscus with five-petal red and pink flowers; croton in gold, red and green; breadfruit and ackee with their fruit. They replace five games' own copies (green balls on sticks) | Kendal, Eventide, Melissa, Bog Walk, Windrush |
 | A dead leaf | `engine/flora.js` `dryLeafMat(kind)` | the photographed leaf drained of colour with a dry brown over its brightness (a tint cannot turn the green photo brown) | Melissa's aftermath: flattened bananas and torn limbs |
+
+## Chapter titles and point lights (29 November 2026)
+
+- **`N.title(text)`** (`engine/narrator.js`): every game's `chapterFade` reads its title with it. A title is held until it ends: a later line with no clip does not cut it, and a later line with a clip waits for it. The scene behind the title card starts at once, and its first step's line (often one with no clip, which stops the voice) cut the title off before a word was heard (owner, 29 November 2026, Nanny Town chapter 2). `N.stop()` still ends it.
+- **`roundDot()`** (`engine/dot.js`): the round soft dot for any `THREE.Points` (fireflies, sparks, stars). A PointsMaterial with no map draws squares (owner: "the fireflies in nanny town also look like little squares"). Used by `engine/life.js`, `engine/sky.js` stars, `engine/blaze.js` sparks, Eventide's sparks and Nanny's fireflies.

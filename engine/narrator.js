@@ -3,6 +3,7 @@
 
      const N = createNarrator();      // fetches voices/index.json once
      N.speak(text)                    // starts the clip for this text; true when there is one
+     N.title(text)                    // a chapter title: like speak, but a later line cannot cut it (one with a clip waits for it)
      N.stop()                         // advancing, closing, skipping, sound off, leaving
      N.preload()                      // decode every clip ahead (call when a chapter starts)
    Clips are made by tools/audio/voice-lines.mjs from the game's own text; see docs/AUDIO.md. */
@@ -10,16 +11,26 @@ import { sharedVoice } from './filmvoice.js';
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 export function createNarrator({ dir = './voices/' } = {}) {
   const FV = sharedVoice();
-  let map = {}, gen = 0, last = { f: '', t: 0 };
+  let map = {}, gen = 0, last = { f: '', t: 0 }, held = false, heldGen = 0, waitGen = 0;
   const ready = fetch(dir + 'index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((m) => { map = m || {}; return map; });
   return {
     ready,
     speak(text) {   /* the same text asked twice within 1.5 s (a game and the engine both asking) plays once */
-      const f = text && map[norm(text)]; if (!f) { FV.stopVoice(); return false; }
+      const f = text && map[norm(text)];
+      if (held) { if (f) { const q = ++waitGen; const go = () => { if (q !== waitGen) return; if (held) setTimeout(go, 200); else this.speak(text); }; go(); } return !!f; }   /* a chapter title is speaking: a line with no clip does not cut it, and one with a clip waits for it */
+      if (!f) { FV.stopVoice(); return false; }
       const now = Date.now(); if (f === last.f && now - last.t < 1500) return true; last = { f, t: now };
       FV.say('voices/' + f); return true;
     },
-    stop() { FV.stopVoice(); },
+    /* a chapter title: spoken like any line, but held until it ends. The scene behind the title card starts at once, and its first step's line (often one with
+       no clip, which stops the voice) cut the title off before a word was heard (owner, 29 November 2026, Nanny Town chapter 2). stop() still ends it. */
+    title(text) {
+      held = false; const ok = this.speak(text); if (!ok) return false;
+      held = true; const g = ++heldGen;
+      ready.then(() => new Promise((res) => setTimeout(res, 400))).then(() => this.done()).then(() => { if (g === heldGen) held = false; });
+      return true;
+    },
+    stop() { held = false; heldGen++; waitGen++; FV.stopVoice(); },
     /* run fn after ms, but never while the narrator is still speaking (owner, 27 November 2026: captions and cards must not go before the voice ends).
        A newer after() call replaces an older one. */
     /* a promise that resolves once nothing is speaking */

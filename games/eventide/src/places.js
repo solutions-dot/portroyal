@@ -13,6 +13,7 @@
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
 import { yardDog } from '../../../engine/dogs.js';
 import * as THREE from 'three';
+import { roundDot } from '../../../engine/dot.js';
 import { casuarina as floraCasuarina } from '../../../engine/flora.js';
 import { T, cv, std, solid, flat, box, cyl, plane, grp, rng, mesh } from './gfx.js';
 import { woolMaterial } from './blanket.js';
@@ -332,7 +333,7 @@ function makeFire(parent, toMy, my) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, y, z); s.userData = { y, k: 1.6 + r() * 2.2 + (roof ? 1.6 : 0), ph: r() * 6.28, low: !roof && i % 2 === 1 }; g.add(s); fl.push(s); }
   for (let i = 0; i < 16; i++) { const [x, z] = toMy((r() - 0.5) * my.L * 0.9, my.Z0 - 2 - r() * 6), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, color: 0x3a3634, transparent: true, opacity: 0.5, depthWrite: false })); s.userData = { x, z, t: r() * 14, sp: 0.6 + r() * 0.5 }; g.add(s); sm.push(s); }
   const N = 90, pos = new Float32Array(N * 3), sd = []; for (let i = 0; i < N; i++) { const [x, z] = toMy((r() - 0.5) * my.L, my.Z0 - r() * 8); sd.push({ x, z, t: r() * 5, sp: 1.5 + r() * 2.5, dx: (r() - 0.5) * 2 }); }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffc070, size: 0.18, transparent: true, depthWrite: false, fog: false })); sparks.frustumCulled = false; g.add(sparks);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xffc070, size: 0.18, transparent: true, depthWrite: false, fog: false })); sparks.frustumCulled = false; g.add(sparks);
   let surge = 0;
   return { light, setLevel(v) { level = v; }, get level() { return level; }, burst(k) { surge = Math.sin(Math.min(1, k) * Math.PI); },
     tick(dt, t, calm = false) { light.intensity = level * (calm ? 360 : 620 + Math.sin(t * 9) * 90 + Math.sin(t * 23) * 50);
