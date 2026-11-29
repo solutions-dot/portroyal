@@ -10,7 +10,7 @@
 |---|---|---|
 | Xaymaca 1503 | **All character lines voiced** (corrected 28 November 2026: the table was stale). Grandmother Faye Ellington, Cousin Bob Marley, the cacique Winston Stona, Miss Sharon Woman generic, the runner Sizzla, the interpreter Eduardo (a Spanish-native library voice speaking English, because he is a Taino man of Hispaniola; his 18 lines re-recorded 29 November 2026) and Diego Mendez Marcos (library voices); the seven lines of the later Diego and interpreter scene (`supporting-30` to `36`) recorded 28 November 2026 | Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them."; Xaymaca's voices are not directed line by line (recorded in the first session) |
 | Port Royal | 169 lines, 20 voices, done | listen on a device |
-| Nanny Town | 90 lines, 6 voices, done | listen; Beneba is on "young child" (not Kofee: retired) |
+| Nanny Town | 90 lines, 6 voices, done | listen; Beneba is Amira since 29 November 2026 (owner), re-recorded and directed line by line (11 lines); Phibba stays "Small girl child" |
 | The Mad Master | 57 lines, 7 voices, done | listen |
 | Shark Papers | 55 lines, 5 voices, done | listen to Mr Cato ("Morning, Jem..." and "There he lies...", Bob Marley accent) |
 | Rose Hall | 71 lines, 4 voices, done (Tia is "Kofee") | listen to "Miss Bryan points to the tomb." and Tia's "So the story mixed up two Missus Palmers?" |
@@ -68,8 +68,8 @@
 | young man (expressive) | 9e0fa051-eaef-4108-b0fb-aa134d35044e | Ben, Customer |
 | Young jamaican boy | bfbef678-1120-4061-84bc-46ed6033bec0 | Sammy, Kemar, Messenger |
 | Kofee (girl younger) | dac044c3-0e78-4d47-913b-6e47e80e8e3e | **do not use (owner, 28 November 2026: the voice does not sound good)**; currently unused (Kayla, Tia and the Garvey Student moved to Amira on 28 November 2026) |
-| Amira (young teenage girl) | dad7a35f-9f07-4f22-9834-5be3db014d36 | Kayla (Eventide), Tia (Rose Hall), Student (Garvey). Use for any teenage girl; small children keep "young child" and "Small girl child" |
-| young child / Small girl child | b883942d-facf-4719-917d-b164d2f3d93b, 7ea04cdd-1d37-49f1-b724-e07f36db60de | Beneba, Phibba |
+| Amira (young teenage girl) | dad7a35f-9f07-4f22-9834-5be3db014d36 | Kayla (Eventide), Tia (Rose Hall), Student (Garvey), Beneba (Nanny Town, 29 Nov 2026). Use for any teenage girl; small children keep "young child" and "Small girl child" |
+| young child / Small girl child | b883942d-facf-4719-917d-b164d2f3d93b, 7ea04cdd-1d37-49f1-b724-e07f36db60de | Phibba (Nanny Town, 2), Dawn (Kendal), Young Adina (Selassie); "young child" is free now that Beneba is Amira |
 
 Light-skinned characters use Cartesia library voices (for example Roy, Gary, Harrison, Martin, Hutton Benedict: ids in `tools/audio/hutchinson-cast.mjs` and `shark-papers-cast.mjs`); Black characters use the owner's saved voices. No two characters in one game share a voice.
 
