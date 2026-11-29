@@ -72,6 +72,7 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [x] **Garden plants in the engine**: `engine/plants.js` (bamboo, hibiscus, croton, breadfruit, ackee); Melissa's aftermath bananas and torn limbs are dead brown (`dryLeafMat`). Still open: sugar cane (Morant Bay and Rose Hall keep their own `caneField`), tree ferns (Nanny Town's own), undergrowth.
 - [x] **Air Jamaica**: a sheet of sea in front of the line of crew, never found in play; the owner closed it (29 November 2026).
 - [x] **Morant Bay**: the empty gallows at dawn stays where it is (owner, 29 November 2026: "its fine where it is").
+- [ ] **Xaymaca look-alikes**: the face check (`FACES` in `?test=audit`) reports pairs of background people with the same face 1 to 2 m apart in `maima` (7) and `night` (9 to 11), ambient numbers 5 to 11 against 17 to 23. Not yet traced: offsetting the canoe crews and the deck crews did not change it, so find which list those numbers are before changing faces.
 - [ ] **Melissa's church hall**: a seated man's hands come within 6 cm of something on his lap in about half the audit runs (likely from the cast-motion work).
 
 ## Nanny Town (games/nanny)
