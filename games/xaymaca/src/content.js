@@ -220,8 +220,8 @@ export const FILMS = {
     place: "maima", next: 64, journal: "rescue", title: "The ships sail",
     read: ["On 28 June 1504 the new ship sailed away, with every one of the strangers on board.", "The two old ships stayed on the sand, where they had been for a year."],
     captions: [[0,"28 June 1504.","full-leave-0"],[5,"The new ship lifts its sails.","leave-05"],[11,"Every stranger is on board.","full-leave-11"],[17,"The old ships stay on the sand.","leave-17"],[23,"The bay is quiet again.","leave-23"]],
-    shots: [{ t: 0, p: [0.5, 1.7, -9.4], look: [14, -33, -230] }, { t: 10, p: [0.5, 1.7, -9.4], look: [40, -33, -262] }, { t: 11.5, p: [0.5, 1.7, -9.4], look: [35.9, -40, -255.6] }, { t: 14, p: [0.55, 1.7, -9.35], look: [53.9, -40, -276.5] }, { t: 16.5, p: [0.6, 1.7, -9.3], look: [74, -40, -300] }, { t: 18, p: [0.6, 1.7, -9.3], look: [90, -33, -320] }, { t: 23, p: [0.5, 1.7, -9.4], look: [-6, -36, -192] }, { t: 29, p: [0, 2.5, -5], look: [0, -36, -192] }],
-    fov: [[0, 9], [10, 10], [11.5, 5.5], [16.5, 6], [18, 12], [23, 9], [29, 30]],   /* closer while "every stranger is on board", so the men along her rails show (owner, 29 November 2026) */
+    shots: [{ t: 0, p: [0.5, 1.7, -9.4], look: [14, -33, -230] }, { t: 10, p: [0.5, 1.7, -9.4], look: [40, -33, -262] }, { t: 11.5, p: [0.5, 1.7, -9.4], look: [37.5, -35.8, -255.6] }, { t: 14, p: [0.55, 1.7, -9.35], look: [55, -35.8, -276.5] }, { t: 16.5, p: [0.6, 1.7, -9.3], look: [74.8, -35.8, -300] }, { t: 18, p: [0.6, 1.7, -9.3], look: [90, -33, -320] }, { t: 23, p: [0.5, 1.7, -9.4], look: [-6, -36, -192] }, { t: 29, p: [0, 2.5, -5], look: [0, -36, -192] }],
+    fov: [[0, 9], [10, 10], [11.5, 7], [16.5, 7.5], [18, 12], [23, 9], [29, 30]],   /* closer while "every stranger is on board", so the men along her rails show (owner, 29 November 2026) */
     acts: [],
     sounds: [[0.3, "begin"], [6, "creak"], [14, "gull"]],
     duration: 29,
