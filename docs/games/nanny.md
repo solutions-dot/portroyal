@@ -240,3 +240,7 @@ The owner: the men's flared short breeches "look like horse jockey pants". They 
 - Sound: the beds sat under the shared range (wind about 0.013, voices 0.025 after `AMB`). The towns' voices are now 0.06 and the watch rock's wind 0.05, soft, never a rush; the crickets are the engine's bed (`AU.ch.cricket`, same level as before) and this game's copy in `sfx.js` is gone. `?test=beds`: BEDS 0.
 - Checks: `?test=audit` 0 (New Nanny Town), with `engine/audit-reveal.js` on the paper's cloth.
 Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screenshot (docs/ENGINE.md, engine/lookkit.js).
+
+## Character voices
+
+90 lines in the owner's saved Cartesia voices, made by `node tools/audio/nanny-cast.mjs --write` into `voice-cast.json` and wired through `SV.line`: Mama "Shauna", Quamin "Jimmy Cliff", Auntie Mimba "Faye Ellington", Cubbenah "Bob Marley", Beneba "Amira" (owner, 29 November 2026: a bright, bossy village girl; her 11 lines are directed one by one, from curious and proud to worried when she cannot find her sister), Phibba "Small girl child" (two frightened lines). Nanny never speaks. Name spellings such as "Beneba" and "Phibba" are heard a little differently by a speech-to-text check; that is not a fault.
