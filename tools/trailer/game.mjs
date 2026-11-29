@@ -1,9 +1,9 @@
 /* tools/trailer/game.mjs: the short trailer of one game (10 to 15 seconds), made the same way for every game.
-   It makes two films from one list of shots (tools/trailer/games/<game>.json):
+   It makes one film, in two sizes, from one list of shots (tools/trailer/games/<game>.json):
 
-     menu/trailers/<game>.mp4                 the card film: the shots alone, silent and small, played on the game's menu card (menu/trailers.js)
-     build/trailer/<game>/<game>-trailer.mp4  the full film for YouTube: 1920x1080, the same shots with the name and years stamped on,
+     build/trailer/<game>/<game>-trailer.mp4  the full film for YouTube: 1920x1080, the shots with the name and years stamped on,
                                               the game's own score under them and a closing card
+     menu/trailers/<game>.mp4                 the menu film: the same film at 1280x720, played when the card's Trailer button is pressed (menu/trailers.js)
 
      node tools/build.mjs <game> --dev                    (the shots come from the dev build)
      python3 -m http.server 8765                          (the repo root)
@@ -65,14 +65,7 @@ for (const s of E.shots) {
 const footage = n / fps, END = E.end == null ? 3 : E.end, total = footage + END;
 console.log(`shots: ${footage.toFixed(1)} s, with the closing card: ${total.toFixed(1)} s`);
 
-/* 2. the card film: the shots alone, small and silent */
-fs.mkdirSync('menu/trailers', { recursive: true });
-const card = `menu/trailers/${game}.mp4`;
-ff(['-framerate', String(fps), '-i', `${work}/seq/%05d.jpg`, '-vf', 'scale=640:360:flags=lanczos,fps=24,eq=contrast=1.04:saturation=1.06,format=yuv420p',
-  '-an', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(E.cardCrf || 28), '-profile:v', 'main', '-movflags', '+faststart', card]);
-console.log(`wrote ${card} (${Math.round(fs.statSync(card).size / 1024)} KB)`);
-
-/* 3. the full film: the words drawn over the shots one frame at a time, then the closing card */
+/* 2. the full film: the words drawn over the shots one frame at a time, then the closing card */
 const black = `${work}/black.jpg`;
 ff(['-f', 'lavfi', '-i', `color=black:s=${W}x${H}`, '-frames:v', '1', black]);
 const frames = Math.round(total * fps);
@@ -104,3 +97,10 @@ ff(['-framerate', String(fps), '-i', `${work}/seq/%05d.jpg`, '-framerate', Strin
   '-map', '[o]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k',
   '-t', String(total), full], { stdio: ['ignore', 'inherit', 'inherit'] });
 console.log(`wrote ${full} (${(fs.statSync(full).size / 1048576).toFixed(1)} MB)`);
+
+/* 3. the menu film: the same film at 1280x720, light enough to fetch when the Trailer button is pressed */
+fs.mkdirSync('menu/trailers', { recursive: true });
+const card = `menu/trailers/${game}.mp4`;
+ff(['-i', full, '-vf', 'scale=1280:720:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(E.menuCrf || 23), '-profile:v', 'high', '-maxrate', '3M', '-bufsize', '6M',
+  '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', card]);
+console.log(`wrote ${card} (${(fs.statSync(card).size / 1048576).toFixed(1)} MB)`);

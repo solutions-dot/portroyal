@@ -53,7 +53,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Working on The White Witch of Rose Hall | `docs/games/rose-hall.md` |
 | Working on The Shark Papers | `docs/games/shark-papers.md` |
 | Working on the menu, the intro, or the platform name and idea | `docs/PLATFORM.md` |
-| Making a game's short trailer (the film on its menu card, and the YouTube cut) | `docs/PLATFORM.md`, "Trailers on the cards" |
+| Making a game's short trailer (the Trailer button on its menu card, and the YouTube film) | `docs/PLATFORM.md`, "Trailers on the cards" |
 | Working on Hurricane Melissa | `docs/games/melissa.md` |
 | Working on Tivoli | `docs/games/tivoli.md` |
 | Working on Morant Bay, 1865 | `docs/games/morant-bay.md` and `docs/games/morant-bay/README.md` |

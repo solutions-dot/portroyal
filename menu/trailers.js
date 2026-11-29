@@ -1,87 +1,79 @@
-/* The short trailer on a game card: a silent moving preview, as a streaming library shows them (owner, 29 November 2026).
+/* The Trailer button on a game card (owner, 29 November 2026: a short trailer for each game, with a button beside "Go there" that says "Trailer",
+   in the sharp version and not a small preview).
    One way for every card, old and new: a card names its film with data-trailer="trailers/<game>.mp4" and this file does the rest.
    The films are made by tools/trailer/game.mjs (docs/PLATFORM.md, "Trailers on the cards").
 
-     with a mouse      rest the pointer on a card (or reach it with the keyboard) for a moment and its trailer fades in over the picture
-     on a touch screen the card resting nearest the middle of the screen plays, one card at a time
-     always            silent, no controls, the card's words stay on top, and a press still goes to the game
+     the button   "Trailer", beside "Go there" (above it where the card is narrow). Only a card with a film has one.
+     a press      opens the viewer: the film plays at once, with its music, large, with the browser's own controls. Nothing plays before a press.
+     the viewer   Close, Escape or a press outside it closes it and stops the film. "Go there" leaves for the game, as the card does.
 
-   Nothing plays for a visitor who asked for less motion or for less data, while the opening plays, or while a dialog is open.
-   The film is fetched only when it is about to play, and it plays twice and then gives the picture back.
-   If a film is missing or will not play, the card keeps its picture and nothing else changes. */
+   The film is fetched only when the button is pressed. A card is one big link, and a button may not sit inside a link, so the pill you see is drawn
+   inside the card and its press is caught here, and a real button for the keyboard and for screen readers follows the card (it lights the pill when it has the focus).
+   If the film is missing or will not play, the viewer says so and "Go there" still works. */
 (() => {
-  const cards = [...document.querySelectorAll('a.game[data-trailer]')];
-  if (!cards.length || !window.matchMedia || !('play' in document.createElement('video'))) return;
-  const conn = navigator.connection || {};
-  if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
-  const main = document.querySelector('main');
-  const REST = 450, REST_TOUCH = 700, PLAYS = 2;
-  let now = null, timer = 0;
+  const SOUND_KEY = 'platform-sound';   /* a saved "off" from the menu's sound setting starts the film silent; the controls can turn it up */
+  let box = null, video = null, from = null, card = null;
 
-  const free = () => !calm.matches && !document.hidden && !(main && main.inert) && !document.querySelector('dialog[open]');
-  const seen = (card) => !card.hidden && card.getClientRects().length > 0;
+  function build() {
+    box = document.createElement('dialog'); box.className = 'lib-dialog trailer-box'; box.setAttribute('aria-labelledby', 'trailer-name');
+    box.innerHTML = '<button class="lib-close" type="button" aria-label="Close the trailer">&times;</button><h2 id="trailer-name" tabindex="-1"></h2>' +
+      '<div class="trailer-screen"><video controls playsinline preload="none"></video><p class="trailer-note" hidden>This trailer could not be played.</p></div>' +
+      '<div class="lib-row"><button class="lib-main trailer-go" type="button">Go there</button><button class="lib-quiet trailer-shut" type="button">Close</button></div>';
+    document.body.appendChild(box);
+    video = box.querySelector('video');
+    const note = box.querySelector('.trailer-note');
+    video.addEventListener('error', () => { if (video.getAttribute('src')) note.hidden = false; });
+    box.querySelector('.lib-close').addEventListener('click', shut);
+    box.querySelector('.trailer-shut').addEventListener('click', shut);
+    box.querySelector('.trailer-go').addEventListener('click', () => { const c = card; shut(); if (c) c.click(); });   /* through the card, so the library's own rules for leaving apply */
+    box.addEventListener('click', (e) => { if (e.target === box) shut(); });   /* a press on the dark around the viewer */
+    box.addEventListener('close', quiet);
+    addEventListener('pagehide', quiet);
+  }
+  function quiet() {
+    if (!video) return;
+    try { video.pause(); } catch (e) { /* already stopped */ }
+    video.removeAttribute('src'); video.load();
+    const back = from; from = null; card = null;
+    if (back && back.isConnected) back.focus();
+  }
+  function shut() { if (box && box.open) { if (box.close) box.close(); else { box.removeAttribute('open'); quiet(); } } }
 
-  function stop() {
-    clearTimeout(timer);
-    const card = now; now = null;
-    if (!card) return;
-    const v = card.querySelector('video.trailer');
-    if (!v) return;
-    v.classList.remove('on');
-    setTimeout(() => { if (now !== card) { try { v.pause(); } catch (e) { /* already stopped */ } v.remove(); } }, 500);   /* after the fade; the browser keeps the file, so a second look starts at once */
+  function open(c, opener) {
+    if (!box) build();
+    card = c; from = opener || null;
+    const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
+    box.querySelector('#trailer-name').textContent = name;
+    box.querySelector('.trailer-note').hidden = true;
+    let off = false; try { off = localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) { /* storage shut: sound stays on */ }
+    video.muted = off; video.src = c.dataset.trailer;
+    if (!box.open) { if (box.showModal) box.showModal(); else box.setAttribute('open', ''); }
+    const p = video.play(); if (p && p.catch) p.catch(() => { /* the browser wants its own Play pressed: the controls are there */ });
   }
 
-  function play(card) {
-    if (now === card || !free() || !seen(card)) return;
-    stop(); now = card;
-    let v = card.querySelector('video.trailer'), left = PLAYS;
-    if (!v) {
-      v = document.createElement('video'); v.className = 'trailer';
-      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('disablepictureinpicture', '');
-      v.addEventListener('playing', () => { if (now === card) v.classList.add('on'); });
-      v.addEventListener('ended', () => { if (now !== card) return; if (--left > 0) { v.currentTime = 0; v.play().catch(() => {}); } else stop(); });
-      v.addEventListener('error', () => { if (now === card) stop(); });
-      v.addEventListener('timeupdate', () => { if (now === card && !free()) stop(); });   /* a dialog opened over it */
-      v.src = card.dataset.trailer;
-      card.appendChild(v);
+  function start() {
+    for (const c of document.querySelectorAll('a.game[data-trailer]')) {
+      const go = c.querySelector('.play'); if (!go || c.querySelector('.trailer-pill')) continue;
+      const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
+      /* the pill you see, beside Go there */
+      const acts = document.createElement('span'); acts.className = 'acts';
+      const pill = document.createElement('span'); pill.className = 'trailer-pill'; pill.setAttribute('aria-hidden', 'true'); pill.textContent = 'Trailer';
+      go.parentNode.insertBefore(acts, go); acts.appendChild(pill); acts.appendChild(go);
+      /* the real button, for the keyboard and for screen readers */
+      const key = document.createElement('button'); key.type = 'button'; key.className = 'lib-sr trailer-key'; key.textContent = 'Watch the trailer: ' + name;
+      c.after(key);
+      key.addEventListener('focus', () => c.classList.add('trailer-focus'));
+      key.addEventListener('blur', () => c.classList.remove('trailer-focus'));
+      key.addEventListener('click', () => open(c, key));
+      /* a press on the pill is not a press on the card: caught on the way down, before the card's own listeners and the link */
+      for (const press of ['click', 'auxclick']) c.addEventListener(press, (e) => {
+        if (!e.target.closest || !e.target.closest('.trailer-pill')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (press === 'click') open(c, key);
+      }, true);
     }
-    const p = v.play(); if (p && p.catch) p.catch(() => { if (now === card) stop(); });   /* a browser that will not play it: the picture stays */
   }
-
-  const soon = (card, ms) => { clearTimeout(timer); timer = setTimeout(() => play(card), ms); };
-
-  /* a mouse or a keyboard: the card you are on */
-  for (const card of cards) {
-    card.addEventListener('mouseenter', () => { if (mouse.matches) soon(card, REST); });
-    card.addEventListener('mouseleave', () => { if (mouse.matches) stop(); });
-    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) soon(card, REST); });
-    card.addEventListener('blur', () => { if (!mouse.matches || !card.matches(':hover')) stop(); });
-    card.addEventListener('click', () => stop());   /* leaving for the game */
-  }
-
-  /* a touch screen: the card resting nearest the middle of the screen, once the page has stopped moving */
-  function middle() {
-    if (mouse.matches || !free()) return;
-    const mid = innerHeight / 2; let best = null, bestD = Infinity;
-    for (const card of cards) {
-      if (!seen(card)) continue;
-      const r = card.getBoundingClientRect(), show = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-      if (show < Math.min(r.height, innerHeight) * 0.7) continue;   /* most of the card is on screen */
-      const d = Math.abs((r.top + r.bottom) / 2 - mid);
-      if (d < bestD) { bestD = d; best = card; }
-    }
-    if (best) play(best); else stop();
-  }
-  let rest = 0;
-  const moved = () => { if (mouse.matches) return; clearTimeout(rest); if (now) { const r = now.getBoundingClientRect(); if (r.bottom < innerHeight * 0.25 || r.top > innerHeight * 0.75) stop(); } rest = setTimeout(middle, REST_TOUCH); };
-  addEventListener('scroll', moved, { passive: true });
-  addEventListener('resize', moved, { passive: true });
-  addEventListener('load', () => setTimeout(moved, 1200));
-
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else moved(); });
-  addEventListener('pagehide', stop);
-  if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) stop(); });
-  window.PastPortTrailers = { stop, playing: () => now && now.dataset.game };   /* the opening and the dialogs can quiet a card; the tests read which one plays */
+  /* after the library has wrapped each card in its slot (it starts on the same event, and was loaded first) */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.PastPortTrailers = { open: (id) => { const c = document.querySelector('a.game[data-trailer][data-game="' + id + '"]'); if (c) open(c, null); }, shut, isOpen: () => !!(box && box.open) };   /* for the tests */
 })();
