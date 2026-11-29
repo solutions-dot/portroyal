@@ -22,3 +22,5 @@ export function allRecipes() {
 /* the recipe of a body called `name`, as game `game` uses it: that game's own recipe first, else any game's (bodies are copied between games) */
 export function recipeFor(name, game) { const list = allRecipes().filter((r) => r.name === name); return list.find((r) => r.game === game) || list[0] || null; }
 export function recipesFor(name) { return allRecipes().filter((r) => r.name === name); }
+/* someone who can be talked with, and so gets a face (tools/people/face.mjs, tools/people/pack.mjs): not a background body ("crowd": true) nor a face variant */
+export const storyPerson = (r) => !!r && !r.variant && !r.P.crowd;

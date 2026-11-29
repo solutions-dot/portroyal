@@ -7,6 +7,13 @@ import { weld, simplify, prune, meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import fs from 'fs';
 import { shadeDoc } from './shade.mjs';
+import { graftFace } from './facelib.mjs';
+import { recipeFor, storyPerson } from './recipes.mjs';
+/* the standard face (docs/TALKING_FACES.md): a story person built with a face field beside its body (<src>/<name>.face.json, written by tools/garvey/era.py)
+   is packed with its face shapes, teeth, lashes and eye shapes. --noface packs the body without them. */
+const FACE_STD = JSON.parse(fs.readFileSync('tools/people/face-shapes.json', 'utf8'));
+function faceFor(n) { if (A.includes('--noface')) return null; const base = n.replace(/_(lo|crowd|phone|focus|mid|far)$/, ''), f = `${SRC}/${base}.face.json`; if (!fs.existsSync(f)) return null;
+  const r = recipeFor(base); if (r && !storyPerson(r)) return null; return JSON.parse(fs.readFileSync(f, 'utf8')); }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
 const io = () => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
@@ -179,11 +186,12 @@ for (const n of names) {
       if (light) liftLayers(doc);
     }
     if (!A.includes('--noshade')) shadeDoc(doc);   /* corner shading baked into the colours (tools/people/shade.mjs, graphics step 1): every device, phones included */
+    const field = faceFor(n); let faceNote = ''; if (field) { const r = graftFace(doc, field, FACE_STD); faceNote = `; face ${r.shapes} shapes`; }
     const t1 = tris(doc); await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
-    return { bin: await io().writeBinary(doc), t0, t1 };
+    return { bin: await io().writeBinary(doc), t0, t1, faceNote };
   };
   const full = await make((t) => Math.min(1, MAX / t)); pack(n, full.bin);
-  let msg = `${n}: ${full.t0} -> ${full.t1} tris, ${(full.bin.length * 4 / 3 / 1024) | 0} KB`;
+  let msg = `${n}: ${full.t0} -> ${full.t1} tris, ${(full.bin.length * 4 / 3 / 1024) | 0} KB${full.faceNote}`;
   if (LO) { const lo = await make((t) => Math.min(1, +opt('--lomax', 5900) / t), true); pack(n + '_lo', lo.bin); msg += `; lo ${lo.t1} tris, ${(lo.bin.length * 4 / 3 / 1024) | 0} KB`; }
   console.log(msg);
 }

@@ -1,6 +1,8 @@
 /* Give packed bodies the standard face (docs/TALKING_FACES.md):
      node tools/people/face.mjs --game port-royal heath abba        the bodies games/port-royal/site/models/heath.js and abba.js, in place
-     node tools/people/face.mjs --game xaymaca --all                every person of that game (every copy: full, _focus, _crowd, _phone, _lo)
+     node tools/people/face.mjs --game xaymaca --all                every story person of that game, every copy (full, _focus, _crowd, _phone, _lo).
+                                                                    Background bodies (a recipe with "crowd": true, and the _b/_c/_d face variants)
+                                                                    never speak and keep no face; name one to give it one anyway
      ... --out build/facetest        write there instead of in place;  --shapes file.json   another shape list (for trying shapes out)
    Each body needs its face field, build/faces/<recipe>.face.json. It is made here when missing, from the body's recipe, by running the shared builder
    only as far as the bare head (FACE_ONLY=1, a few seconds; PYTHON=~/venv/bin/python3, MAKEHUMAN=~/mh/makehuman as for any build).
@@ -12,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { graftFace } from './facelib.mjs';
-import { recipeFor } from './recipes.mjs';
+import { recipeFor, storyPerson } from './recipes.mjs';
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = () => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
@@ -21,7 +23,7 @@ const standard = JSON.parse(fs.readFileSync(opt('--shapes', 'tools/people/face-s
 if (!DIR) { console.error('say which game: --game <name>'); process.exit(1); }
 const COPY = /_(lo|crowd|phone|focus|mid|far)$/;
 let names = A.filter((a, i) => !a.startsWith('--') && !['--game', '--dir', '--out', '--shapes', '--fields'].includes(A[i - 1]));
-if (A.includes('--all')) names = fs.readdirSync(DIR).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).filter((n) => recipeFor(n.replace(COPY, ''), GAME));
+if (A.includes('--all')) names = fs.readdirSync(DIR).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)).filter((n) => storyPerson(recipeFor(n.replace(COPY, ''), GAME)));
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(FIELDS, { recursive: true });
 const read = (f) => { const m = fs.readFileSync(f, 'utf8').match(/="([A-Za-z0-9+/=]+)";?\s*$/); if (!m) throw new Error('not a packed model: ' + f); return io().readBinary(new Uint8Array(Buffer.from(m[1], 'base64'))); };
 const write = async (name, doc) => fs.writeFileSync(`${OUT}/${name}.js`, `(window.__models=window.__models||{})["${name}"]="${Buffer.from(await io().writeBinary(doc)).toString('base64')}";`);
