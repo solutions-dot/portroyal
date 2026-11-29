@@ -26,14 +26,24 @@
     });
   const config = fetchConfig();
   window.PastPortSettings = config;
+  /* The settings server must never stop a game from loading (owner, 29 November 2026: "nothing seems to be loading").
+     If /api/pastport is slow or down, the page uses the last settings this device saw, or none: the page's own
+     built-in age (data-age) still keeps a Mature 13+ game behind its prompt. */
+  const lastKey = 'pastport-settings';
+  const lastSettings = () => { try { return { ...(JSON.parse(localStorage.getItem(lastKey)) || {}), fallback: true }; } catch { return { fallback: true }; } };
+  const effective = config.then((settings) => {
+    try { localStorage.setItem(lastKey, JSON.stringify({ games: settings.games || {} })); } catch { /* private mode */ }
+    return settings;
+  }, lastSettings);
   addEventListener('pageshow', async (event) => {
     if (!event.persisted) return;
     try {
-      const [before, after] = await Promise.all([config, fetchConfig()]);
-      if (JSON.stringify(before) !== JSON.stringify(after)) location.reload();
+      const [before, after] = await Promise.all([effective, fetchConfig()]);
+      /* a page loaded on fallback settings compares the games, the only part it used, so recovered settings still apply */
+      const same = before.fallback ? JSON.stringify(before.games || {}) === JSON.stringify(after.games || {}) : JSON.stringify(before) === JSON.stringify(after);
+      if (!same) location.reload();
     } catch { /* keep the current page if the connection is unavailable */ }
   });
-  config.catch(() => {});
 
   function panel(title, message) {
     const box = document.createElement('section');
@@ -250,8 +260,10 @@
       lastTick = now;
     };
     const active = () => { tick(); activeUntil = lastTick + 90_000; };
+    let lastSent = 0;
     const send = (reason = '') => {
       if (signal.aborted || !analyticsAllowed() || Date.now() - startedAt >= 86_400_000) return;
+      clearTimeout(pending); lastSent = Date.now();
       tick();
       const progress = checkpoint();
       const chapter = Number.isInteger(progress.chapter) ? progress.chapter : null;
@@ -367,15 +379,19 @@
     // Save the position as the reader moves through goals, plus a heartbeat for time and abrupt exits.
     const goal = document.getElementById('goal');
     if (goal) {
+      /* At most one send a minute for goals, but at once for a new chapter: each send is a server call and a storage write
+         (loading review, 29 November 2026). Leaving, hiding the tab, Exit and Start still send at once. */
       const observer = new MutationObserver(() => {
         if (!played) return;
         clearTimeout(pending);
-        pending = setTimeout(send, 600);
+        let chapter = null; try { chapter = window.PastPortProgress?.()?.chapter ?? null; } catch { /* no progress yet */ }
+        const wait = Number.isInteger(chapter) && chapter !== lastChapter ? 0 : lastSent + 60_000 - Date.now();
+        pending = setTimeout(send, Math.max(600, wait));
       });
       observer.observe(goal, { childList: true, characterData: true, subtree: true });
       observers.push(observer);
     }
-    const heartbeat = setInterval(() => { if (visible) send(); }, 30_000);
+    const heartbeat = setInterval(() => { if (visible && Date.now() - lastSent >= 170_000) send(); }, 180_000);   /* was every 30 s */
     if (!played) send();
     return () => {
       events.abort();
@@ -419,19 +435,8 @@
     sync();
   }
 
-  /* The settings server must never stop a game from loading (owner, 29 November 2026: "nothing seems to be loading").
-     If /api/pastport is slow or down, the game loads with the last settings this device saw, or with none: the page's
-     own built-in age (data-age) still keeps a Mature 13+ game behind its prompt. */
-  const lastKey = 'pastport-settings';
-  const lastSettings = () => { try { return JSON.parse(localStorage.getItem(lastKey)) || {}; } catch { return {}; } };
   document.addEventListener('DOMContentLoaded', async () => {
-    let settings;
-    try {
-      settings = await config;
-      try { localStorage.setItem(lastKey, JSON.stringify({ games: settings.games || {} })); } catch { /* private mode */ }
-    } catch {
-      settings = lastSettings();
-    }
+    const settings = await effective;
     if (game) allowGame(settings);
     if (settings.playtest) analyticsFooter();
   });

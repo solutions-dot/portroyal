@@ -213,7 +213,10 @@ export default {
     const url = new URL(request.url);
     const action = url.searchParams.get('action') || 'config';
     try {
-      if (request.method === 'GET' && action === 'config') return json(await publicSettings());
+      /* Vercel's edge keeps the settings for 60 s and serves the last good copy for up to 10 minutes while it refreshes,
+         so the function and Blob run about once a minute per region, not once per page open (loading review, 29 November 2026).
+         A game turned off in the dashboard is off for new visitors within a minute. Errors (503) are never cached. */
+      if (request.method === 'GET' && action === 'config') return Response.json(await publicSettings(), { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600', 'X-Content-Type-Options': 'nosniff' } });
       if (!['GET', 'POST'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
       if (request.method === 'POST' && (request.headers.get('origin') !== url.origin ||
           request.headers.get('sec-fetch-site') === 'cross-site')) return json({ error: 'This form must be sent from PastPort.' }, 403);
