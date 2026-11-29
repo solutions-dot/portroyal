@@ -667,7 +667,22 @@ function stormAfter(kind, fromRun) { endSceneWarning(); hideStormSkip?.();
 function torch(on) { handLamp.intensity = on ? 3.4 : 0; lampMesh.visible = on; }
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { weather(0.04, 0, ENV.after, { wet: 0.6, mist: 0.45 });   /* the morning after: the ground still dark and wet, mist on the hills */ setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
+/* the aftermath from above (owner, 28 November 2026: "is there any cinematics in it? of the aftermath? if not we need one.. perhaps top down to show").
+   The camera rises over Breadnut Corner and glides along the lane looking down, then comes lower over the flattened house, then low along the lane where
+   people are already clearing. Every line is something the reports of 29 October to 2 November 2025 describe (docs/games/melissa.md, "The aftermath").
+   It can be skipped, plays its quiet bed (rule 16), and its lines show as text; they have no recordings yet. */
+let hideAfterSkip;
+async function afterFilm() {
+  const ep = EP; let skipped = false; const live = () => ep === EP && !skipped, end = () => { endCut(); bars(false); frozen = false; say('', 0); hideAfterSkip?.(); hideAfterSkip = null; };
+  frozen = true; bars(true); nextCinematicBed('story'); hideAfterSkip = showCinematicSkip(() => { skipped = true; end(); });
+  say('Tuesday afternoon. The wind has gone.', 4200); cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
+  say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!live()) return;
+  say('Most roofs are gone. One board house lies flat.', 4600); cut([32, 15, 23], [40, 11, 21], [42, 0, 7], [46, 0.5, 10.6], 5.4); await wait(5500); if (!live()) return;
+  say('Trees and poles lean the way the wind blew.', 4400); cut([-22, 6, 6], [-10, 5, 5], [-30, 2.5, -4], [-14, 2.5, -4], 5.2); await wait(5300); if (!live()) return;
+  say('But people are out already, clearing the lane together.', 4600); cut([34, 5, 3.4], [26, 3.2, 2.6], [14, 1.2, 0], [8, 1.2, 0], 5.4); await wait(5500); if (!live()) return;
+  end();
+}
+ON[50] = () => { weather(0.04, 0, ENV.after, { wet: 0.6, mist: 0.45 }); afterFilm();   /* the morning after: the ground still dark and wet, mist on the hills */ setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
 const FOLLOW = { pearlA: { gap: 1.6, side: 0.6, space: 0.9 } };   /* Mum walks home with you, a step behind and to one side (engine/follow.js) */
 ON[51] = () => { const m = byId('pearlA'); if (m) { m.ctl.play(null); follow(m, FOLLOW.pearlA); } };
 ON[52] = () => { };
