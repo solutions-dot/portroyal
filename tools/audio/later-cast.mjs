@@ -62,6 +62,8 @@ export const TONE = {
   "Listen to that hum. That is the power.": "excited", "Sit a while. You are safe now.": "sympathetic", "Only what you saw. That is what I will print.": "serious", "God bless, little one.": "affectionate",
   "Say goodnight to all four, now.": "content", "We must do better.": "determined", "They knew you cared.": "sympathetic",
   /* Garvey */
+  "There is our ship. She is old, but she is ours.": "proud", "I must speak to the crowd now.": "determined", "I must speak with the delegates now.": "determined",
+  "Welcome, neighbours. Thank you for coming.": "grateful", "Welcome. You have come so far to be here.": "grateful", "Look. People are coming in.": "excited",
   "You spoke up. I will remember that.": "proud", "Mind the type!": "serious", "Mind the ink. It stains!": "serious", "Come and join us.": "excited", "I am glad I came.": "content",
   "Friend|I bought five shares. I hope you were right.": "anxious", "Words are easy.": "skeptical", "We shall see.": "skeptical", "Shares, five dollars each!": "excited", "She is old, but she floats.": "happy",
   "I miss the sea at home.": "wistful", "My legs are tired from the journey.": "sad", "Where could those sheets be?": "anxious", "Fair pay. That is all I ask.": "determined",
@@ -71,6 +73,7 @@ export const NEW_VOICES = {
   "melissa|Miss Bev": ["dorraine", "74a89262-c877-4580-af34-28b50a665413", 0.97], "melissa|Keisha": ["smallgirl", "7ea04cdd-1d37-49f1-b724-e07f36db60de", 1.0],
   "melissa|Marlon": ["aiden", "798de757-6d19-4033-af82-22b5805e7c2b", 1.0], "melissa|The soldier": ["msn3", "1f2d4cc3-5950-41a5-bfda-c9801fab8a75", 0.97],
   "garvey|Market seller": ["rosie", "dc27725f-d567-40fc-bbb7-ffd55445fe5d", 0.97], "garvey|Young man": ["malegeneric", "0a97a9a1-2320-40a8-a867-7925ca0d48d2", 1.0],
+  "garvey|Marcus Garvey": ["garvey", "98b523a0-0957-49a4-a1a8-ff3e9205ef59", 0.95],   /* his saved recreated voice (docs/games/garvey.md) */
 };
 /* the face's mood for a line that has none in its game (Port Royal's repeat lines, a few in Garvey) */
 export const MOOD = {
@@ -101,7 +104,11 @@ export async function laterLines(game) {
   } else if (game === "garvey") {
     for (const m of src.matchAll(/\/\*[\s\S]*?\*\/|^\s*'((?:\\.|[^'\\])*)':\s*'([a-z]+)',?\s*$/gm)) if (m[1]) moods[norm(m[1].replace(/\\'/g, "'"))] = m[2];
     for (const m of src.matchAll(/later:/g)) { const head = src.lastIndexOf("{ id: '", m.index), obj = src.slice(head, m.index), who = (obj.match(/who: '([^']+)'/) || [])[1], real = /real: true/.test(obj.slice(0, 200));
-      for (const t of strs(src.slice(m.index, src.indexOf("\n", m.index)))) if (prose(t)) found.push({ who: real ? "" : who, text: t, narrated: real }); }
+      let line = src.slice(m.index, src.indexOf("\n", m.index));
+      /* a real person's own imagined words ({ who: 'Marcus Garvey', imagined: true, text }) are theirs, spoken in their voice (owner, 29 November 2026) */
+      for (const x of line.matchAll(/\{ who: '([^']+)', imagined: true, text: '((?:\\.|[^'\\])*)'/g)) found.push({ who: x[1], text: x[2].replace(/\\'/g, "'") });
+      line = line.replace(/\{ who: '[^']+', imagined: true, text: '(?:\\.|[^'\\])*'[^}]*\}/g, "");
+      for (const t of strs(line)) if (prose(t)) found.push({ who: real ? "" : who, text: t, narrated: real }); }
   } else if (game === "port-royal") {
     for (const m of src.matchAll(/"((?:\\.|[^"\\])*)":\s*"([a-z]+)"/g)) moods[norm(m[1])] = m[2];
     const who = Object.fromEntries([...src.matchAll(/\{ *id: *'(\w+)'[^\n]*?who: *'([^']+)'/g)].map((x) => [x[1], x[2]])); Object.assign(who, { kofi: "Kofi", sailor: "Sam", benning: "Symon Benning" });
