@@ -2,7 +2,6 @@
      node tools/people/face.mjs --game port-royal heath abba        the bodies games/port-royal/site/models/heath.js and abba.js, in place
      node tools/people/face.mjs --game xaymaca --all                every person of that game (every copy: full, _focus, _crowd, _phone, _lo)
      ... --out build/facetest        write there instead of in place;  --shapes file.json   another shape list (for trying shapes out)
-     ... --strip                     take the face off again (the body as it was packed)
    Each body needs its face field, build/faces/<recipe>.face.json. It is made here when missing, from the body's recipe, by running the shared builder
    only as far as the bare head (FACE_ONLY=1, a few seconds; PYTHON=~/venv/bin/python3, MAKEHUMAN=~/mh/makehuman as for any build).
    The body is not rebuilt: nothing but the face's own skin is touched, and at rest no point of it moves. */
@@ -11,6 +10,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { graftFace } from './facelib.mjs';
 import { recipeFor } from './recipes.mjs';
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
@@ -26,10 +26,12 @@ fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(FIELDS, { recursive: true }
 const read = (f) => { const m = fs.readFileSync(f, 'utf8').match(/="([A-Za-z0-9+/=]+)";?\s*$/); if (!m) throw new Error('not a packed model: ' + f); return io().readBinary(new Uint8Array(Buffer.from(m[1], 'base64'))); };
 const write = async (name, doc) => fs.writeFileSync(`${OUT}/${name}.js`, `(window.__models=window.__models||{})["${name}"]="${Buffer.from(await io().writeBinary(doc)).toString('base64')}";`);
 function fieldOf(recipe) {
-  const f = `${FIELDS}/${recipe.name}.face.json`;
-  if (!fs.existsSync(f) || fs.statSync(f).mtimeMs < fs.statSync('tools/people/facefield.py').mtimeMs) {
+  /* the field is kept beside a note of what it was made from: the recipe as built, the face list and the two scripts. Any of them changed: made again */
+  const f = `${FIELDS}/${recipe.name}.face.json`, note = f + '.from', from = crypto.createHash('sha1').update(JSON.stringify(recipe.P)).update(fs.readFileSync('tools/people/faces.json')).update(fs.readFileSync('tools/people/facefield.py')).update(fs.readFileSync('tools/garvey/era.py', 'utf8').split('facefield.py')[0]).digest('hex');
+  if (!fs.existsSync(f) || !fs.existsSync(note) || fs.readFileSync(note, 'utf8') !== from) {
     const r = spawnSync(process.env.PYTHON || 'python3', ['tools/garvey/era.py', JSON.stringify(recipe.P)], { env: { ...process.env, FACE_ONLY: '1', NPC_OUT: FIELDS + '/', MAKEHUMAN: process.env.MAKEHUMAN || '/tmp/mh/makehuman' }, encoding: 'utf8', maxBuffer: 64e6 });
     if (r.status !== 0 || !fs.existsSync(f)) throw new Error('could not make the face field of ' + recipe.name + ': ' + ((r.stderr || '') + (r.stdout || '')).slice(-600));
+    fs.writeFileSync(note, from);
   }
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }
