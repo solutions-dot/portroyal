@@ -44,7 +44,7 @@ Clips checked: Xaymaca `NervousLook`, `Argue`; Port Royal `NervousLook`, `Nod`, 
 | xa_mendez | Breeches shows through Coat | Argue | 3 | 17.1 |
 
 Notes:
-- **The coat collar fault (`Body shows through CoatNeck`, 3 to 7 mm) is the common one**: Constable Hart, the gunner, Daniel Mendes, Henry Morgan, Diego Mendez. One builder change to how a coat's neck sits off the skin should fix them all; then rebuild those bodies and check each (rule 15).
+- **The coat collar fault (`Body shows through CoatNeck`, 3 to 7 mm) is the common one**: Constable Hart, the gunner, Daniel Mendes, Henry Morgan, Diego Mendez. **Fixed for the four Port Royal coats on 29 November 2026**: their recipes now use the builder's existing `necktuck` (the skin under a coat's neck facing and the cravat is set deeper and bound to that piece), and the bodies were rebuilt. Full check of all four (rule 15) in Idle, Walk, Talk1, Agree, Argue, NervousLook, Nod, Shrug and ShakeNo2, every cell looked at, phone copies included: no skin through the coat's neck any more (it was 27 to 63 points); what remains are single points of cloth on cloth under 1.5 mm at the collar, and the old single points at the coat hem (breeches, 14 to 17 mm) and the shirt cuff past the coat cuff, none visible. Diego Mendez (Xaymaca) already had `necktuck` and `neckmask` and keeps 2.7 mm at one point.
 - **Benning**: his shirt shows through his sleeveless coat at the shoulders on `Talk1` already (124 points); `Shrug` and `NervousLook` make it worse. He has no afraid lines, so in dialogue he only reaches `Shrug` (as a reaction to the player's questions) and `Nod`/`Agree`.
 - The single points (Kofi and buc1 on `Nod`, Gran's band on `Argue`, the sailor's cap on `Speech`) are small; look at them in the same pass.
 
