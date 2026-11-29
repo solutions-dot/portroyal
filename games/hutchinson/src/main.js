@@ -204,6 +204,7 @@ function ensure(id, animationsReady) {
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
+  await loadBeasts(["mule", "cow"]);   /* the rigged mule and cow, before any place is built (one download, cached): without it every mule was only its bags (owner, 29 November 2026; the call was lost in the startup work) */
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
