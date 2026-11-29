@@ -135,7 +135,10 @@ export function createFaces({ voice = null, level = null, lips = null, dir = './
         /* onto the body */
         for (const o of f.face) { const d = o.morphTargetDictionary, inf = o.morphTargetInfluences; for (const k of SHAPES) { const i = d[k]; if (i !== undefined) inf[i] = f.w[k] < 0.002 ? 0 : f.w[k]; } }
         for (const o of f.eyes) { const d = o.morphTargetDictionary, inf = o.morphTargetInfluences; inf[d.LookX] = f.gx; if (d.LookY !== undefined) inf[d.LookY] = f.gy; }
-        const open = Math.max(f.w.JawOpen, f.w.Part, f.w.LipUp, f.w.Round * 0.6, f.w.Smile * 0.5, f.w.Frown * 0.5) > 0.03; for (const o of f.teeth) o.visible = open;   /* the teeth are only drawn while they can be seen */
+        const open = Math.max(f.w.JawOpen, f.w.Part, f.w.LipUp, f.w.Round * 0.6, f.w.Smile * 0.5, f.w.Frown * 0.5) > 0.03; for (const o of f.teeth) o.visible = open;
+        /* the face audit's timed part (dev builds): a mouth left open for half a second on someone who is not speaking (window.__FACE_ISSUES) */
+        if (typeof __DEV__ !== 'undefined' && __DEV__ && typeof window !== 'undefined') { const gap = body !== speaker && Math.max(f.w.JawOpen, f.w.Part, f.w.LipUp) > 0.12; f.openT = gap ? (f.openT || 0) + dt : 0;
+          if (f.openT > 0.5 && !f.told) { f.told = true; (window.__FACE_ISSUES ||= []).push(`${body.userData.id || body.userData.who || body.name || 'someone'}: the mouth stayed open while not speaking`); } if (!gap) f.told = false; }   /* the teeth are only drawn while they can be seen */
         /* a face nobody is talking with goes back to sleep once everything has settled and it has blinked its eyes open */
         if (f.sleep && !on) { f.idle += dt; if (f.idle > 2.5 && f.blink < 0 && Math.abs(f.gx) < 0.02 && Math.abs(f.gy) < 0.02) { let still = true; for (const k of SHAPES) if (f.w[k] > 0.004) still = false; if (still) { for (const o of f.face) o.morphTargetInfluences.fill(0); for (const o of f.eyes) o.morphTargetInfluences.fill(0); for (const o of f.teeth) o.visible = false; awake.delete(body); } } }
       }
@@ -153,7 +156,6 @@ export function faceIssues(body, { speaking = false } = {}) {
   let drawn = 0, other = 0; body.traverse((o) => { if (!o.isMesh || p.face.includes(o) || p.eyes.includes(o) || p.teeth.includes(o)) return; other++; if (o.visible !== false && o.layers && o.layers.mask !== 0) drawn++; });
   if (p.face.length && other && !drawn) out.push('the face is drawn but none of the body is (a floating head)');
   const w = (k) => { let v = 0; for (const o of p.face) { const i = o.morphTargetDictionary[k]; if (i !== undefined) v = Math.max(v, o.morphTargetInfluences[i]); } return v; };
-  if (!speaking && p.face.length && Math.max(w('JawOpen'), w('Part'), w('LipUp')) > 0.12) out.push('the mouth is open on someone who is not speaking');
   for (const o of p.teeth) if (o.visible && Math.max(w('JawOpen'), w('Part'), w('LipUp'), w('Round') * 0.6, w('Smile') * 0.5, w('Frown') * 0.5) < 0.01) out.push('the teeth are drawn in a shut mouth');
   return out;
 }

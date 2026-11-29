@@ -66,7 +66,15 @@ function readField(field) {
   let seed = -1; for (const i of skin) { const p = field.pos[i]; if (lips.has(i) || Math.abs(p[0]) > hi[0] || p[1] < lo[1] - 0.008 || p[1] > hi[1] + 0.016 || p[2] > hi[2] - 0.012 || p[2] < hi[2] - 0.09) continue; if (seed < 0 || p[2] < field.pos[seed][2]) seed = i; }
   if (seed >= 0) { const all = new Set([seed]), q = [seed]; while (q.length) { const a = q.pop(); for (const b of adj[a]) if (!all.has(b) && !lips.has(b)) { all.add(b); q.push(b); } }
     if (all.size < n * 0.2) { let ring = [...all].filter((i) => adj[i].some((b) => lips.has(b))), dpt = 1; for (const i of ring) lining.set(i, 1); while (ring.length) { dpt++; const next = []; for (const a of ring) for (const b of adj[a]) if (all.has(b) && !lining.has(b)) { lining.set(b, dpt); next.push(b); } ring = next; } for (const i of all) if (!lining.has(i)) lining.set(i, 9); } }   /* a "lining" that is a fifth of the head is not one: the lips did not close it off */
-  return { ...field, n, units, skin, near, trisAt, lining, lipLow: field.lips.length ? Math.min(...field.lips.map((i) => field.pos[i][1])) : -Infinity };
+  /* how much of the lip colour each point takes: the lips themselves fully, their outer edge a little less, and the skin just outside them a touch, so the
+     colour fades in over a couple of millimetres instead of stopping at a line */
+  const lipW = new Map(); for (const i of lips) lipW.set(i, adj[i].some((b) => !lips.has(b) && !lining.has(b)) ? 0.7 : 1);
+  for (const i of lips) for (const b of adj[i]) if (!lips.has(b) && !lining.has(b) && !lipW.has(b)) lipW.set(b, 0.28);
+  /* the lower lip goes down with the jaw; the rest of the lips are the upper lip. Its top edge (the border with the skin) is the line the bow is drawn on. */
+  const open = units['mouth-open'], lower = new Set(); for (const i of lips) { const d = open && open.get(i); if (d && d[1] < -0.004 * (field.upscale || 1)) lower.add(i); }
+  const upperEdge = [...lips].filter((i) => !lower.has(i) && adj[i].some((b) => !lips.has(b) && !lining.has(b) && field.pos[b][1] > field.pos[i][1])).map((i) => field.pos[i]);
+  const lipHalf = Math.max(0.01, ...[...lips].map((i) => Math.abs(field.pos[i][0])));
+  return { ...field, n, units, skin, near, trisAt, lining, lipW, lowerLip: lower, upperEdge, lipK: lipHalf / 0.026, lipLow: field.lips.length ? Math.min(...field.lips.map((i) => field.pos[i][1])) : -Infinity };
 }
 /* what a standard shape moves a field point by: the sum of its units, each by its weight */
 function shapeAt(F, spec, i, out = [0, 0, 0]) { out[0] = out[1] = out[2] = 0; for (const [u, w] of spec) { const m = F.units[u]; if (!m) throw new Error('no expression unit called ' + u); const d = m.get(i); if (d) { out[0] += d[0] * w; out[1] += d[1] * w; out[2] += d[2] * w; } } return out; }
@@ -92,6 +100,7 @@ const FLOOR = 5e-5;   /* a point that moves less than a twentieth of a millimetr
    grown body. Finer steps only add noise to the file: the points themselves are stored no finer. */
 const STEP = 4, stored = (v) => Math.max(-32764, Math.min(32764, Math.round(v * 32767 / STEP) * STEP));
 const RIDES = /Moustache|Beard|Brow|Lash|Whisker|Stubble|Sideburn/i;   /* pieces that grow from the face's skin: they follow it from further off than a hat's edge does */
+const LIP_TINT = [0.88, 0.7, 0.7], LIP_LOWER = [0.95, 0.8, 0.78];   /* upper and lower lip: red kept, green and blue lowered; the lower lip lighter */   /* red kept, green and blue lowered: a warmer, slightly darker lip on any skin */
 const RIDE_FLOOR = 3e-4;   /* a piece rides the face only if some point of it would move a third of a millimetre */
 /* where a point that is not skin rides the skin: the nearest place on it, and how much of its movement the point takes (all of it close to, none at `reach`).
    Hair on the face (by the piece's name, or anything below the nose on a body with a beard or moustache) follows from 2 cm; anything else only from 5 mm. */
@@ -104,6 +113,24 @@ function rideSeat(F, p, name, noseY) {
   at.fade = Math.max(0, Math.min(1, (reach - at.d) / (reach * 0.45))); at.floor = hairy ? RIDE_FLOOR : 2.5e-3;   /* a hairline or a hat's edge is left alone unless the skin under it moves a good 2 mm (brows built as hair do) */ return at.fade > 0 ? at : null;
 }
 
+function shapeLip(F, s, q, used, C, store) {
+  if (!F.upperEdge.length) return; const k = F.lipK, mm = 0.001 * k, P = q.getAttribute('POSITION'), arr = P.getArray(), isInt = arr.constructor === Int16Array && P.getNormalized(), back = s.JM.map((m) => inv3(m)), el = [];
+  const edgeY = (x) => { let best = null, bd = Infinity; for (const e of F.upperEdge) { const d = Math.abs(e[0] - x); if (d < bd) { bd = d; best = e; } } return bd < 3 * mm ? best[1] : null; };
+  const g = (v, sd) => Math.exp(-(v * v) / (2 * sd * sd));
+  const top = Math.max(...F.upperEdge.map((e) => e[1])), z0 = Math.max(...F.upperEdge.map((e) => e[2]));
+  for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const fi = at.at[0][0]; if (F.lining.has(fi) || F.lowerLip.has(fi)) continue;
+    const p = F.pos[fi], n = F.nor[fi], x = p[0], ax = Math.abs(x); if (ax > 12 * mm || n[2] < 0.25 || p[2] < z0 - 9 * mm) continue;
+    const by = edgeY(x); if (by === null) continue; const dy = p[1] - by;   /* above the edge (skin) is positive, below it (the lip) negative */
+    const d = [0, 0, 0];
+    /* the bow: the edge comes down about a millimetre at the middle and rises half a millimetre at the two peaks, 5 mm out; felt for 2 mm either side of the edge */
+    const near = g(dy, 1.3 * mm), bow = (-0.95 * g(x, 1.8 * mm) + 0.5 * g(ax - 5.2 * mm, 2.0 * mm)) * mm * near; d[1] += bow;
+    /* the groove: from the edge up to about 11 mm, deepest just above the lip; 0.7 mm in at the middle, the two ridges 0.2 mm out at 3.6 mm */
+    let groove = 0; if (dy > -0.5 * mm && dy < 13 * mm && p[1] < top + 13 * mm) { const along = Math.min(1, Math.max(0, dy / (2 * mm))) * Math.max(0, 1 - Math.max(0, dy - 3 * mm) / (10 * mm)); groove = (-0.7 * g(x, 1.6 * mm) + 0.22 * g(ax - 3.6 * mm, 1.1 * mm)) * mm * along; for (let c = 0; c < 3; c++) d[c] += n[c] * groove; }
+    if (Math.hypot(d[0], d[1], d[2]) > 1e-6) { const l = td(back[s.main[i]], d); for (let c = 0; c < 3; c++) arr[o * 3 + c] = isInt ? Math.max(-32767, Math.min(32767, arr[o * 3 + c] + Math.round(l[c] * 32767))) : arr[o * 3 + c] + l[c]; }
+    /* the colour: the groove a shade darker, a faint darker line along the lip's edge */
+    if (C) { const shade = 1 + (groove < 0 ? groove / mm * 0.12 : 0) - 0.08 * g(dy + 0.25 * mm, 0.45 * mm) * (1 - 0.5 * g(x, 1.5 * mm)); if (Math.abs(shade - 1) > 0.002) { C.getElement(o, el); for (let c = 0; c < 3; c++) el[c] *= shade; C.setElement(o, el); } } }
+  P.setArray(arr); void store;
+}
 export function graftFace(doc, field, standard, { log = () => {}, teeth = true } = {}) {
   const root = doc.getRoot(), F = readField(field), names = Object.keys(standard.shapes), specs = names.map((s) => Object.entries(standard.shapes[s]));
   if (root.listNodes().some((n) => n.getName() === 'Face' && n.getMesh())) throw new Error('this body already has a face: start again from the body without one');
@@ -149,7 +176,16 @@ export function graftFace(doc, field, standard, { log = () => {}, teeth = true }
       q.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', doc.createAccessor(name).setType('VEC3').setArray(arr).setNormalized(isInt).setBuffer(buffer))); });
     /* the inside of the mouth is dark: it was skin-coloured, which nobody saw while the mouth could not open */
     { const C = q.getAttribute('COLOR_0'), store = storeColour(doc), el = []; if (C) for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const dpt = F.lining.get(at.at[0][0]); if (!dpt) continue;
-        const t = Math.min(1, (dpt - 1) / 2), c = [0.16 + (0.035 - 0.16) * t, 0.055 + (0.012 - 0.055) * t, 0.05 + (0.011 - 0.05) * t]; C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] = store(c[k]); C.setElement(o, el); } }
+        const t = Math.min(1, (dpt - 1) / 2), c = [0.16 + (0.035 - 0.16) * t, 0.055 + (0.012 - 0.055) * t, 0.05 + (0.011 - 0.05) * t]; C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] = store(c[k]); C.setElement(o, el); }
+      /* the lips a little warmer and darker than the skin round them (owner, 29 November 2026: "a little different colour for the lips for details"): each lip
+         takes its own skin's colour times LIP_TINT, so the change suits every skin tone */
+      if (C) for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const fi = at.at[0][0], w = F.lipW.get(fi); if (!w || F.lining.has(fi)) continue;
+        const tint = F.lowerLip.has(fi) ? LIP_LOWER : LIP_TINT;   /* the upper lip a little darker than the lower, as lips are (the owner's photograph) */
+        C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] *= 1 - w * (1 - tint[k]); C.setElement(o, el); }
+      /* the curve of the upper lip (owner, 29 November 2026: "a little cleft above the lip too.. not dramatic", "the top of the lip has a little cleft", and a
+         photograph of the curve): a soft groove from the nose to the lip (the philtrum), the lip's top edge drawn into two low peaks with a dip between them
+         (the bow), and a faint darker line along that edge. A fraction of a millimetre in the skin, a little in the colour. */
+      shapeLip(F, s, q, used, C, store); }
     faceMesh.addPrimitive(q); made.push({ q, n: used.size, t: face.length / 3, piece: s });
     /* the piece it came from keeps the rest, with the points it no longer uses dropped */
     const drop = (A) => { if (A && A.listParents().every((x) => x.propertyType === 'Root')) A.dispose(); };   /* a list of numbers nothing uses any more must not stay in the file */

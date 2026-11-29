@@ -9,6 +9,7 @@
 - **Eyes that live.** Every face in a talk blinks now and then (more often when afraid, slower and heavier when sad) and glances so nobody stares: down and away at the start of a sad line, quick when afraid, steady when calm. Looking down brings the top lid down.
 - **Teeth, tongue and a dark mouth.** Two rows of separate teeth with gums, a tongue that goes down with the jaw, and the mouth's own lining darkened. The teeth are drawn only while the mouth is open.
 - **Eyelashes**: a fine line on each lid that blinks with it.
+- **Lips with their own colour and shape** (owner, 29 November 2026, with a photograph for the curve): each lip takes its own skin's colour, warmer and a little darker, the upper lip a shade darker than the lower, fading in at the edge; a faint darker line along the top of the upper lip; the top edge drawn into two low peaks with a gentle dip between them (the bow); and a soft groove from the nose down to the lip (the philtrum). A fraction of a millimetre in the skin and a little in the colour: "not dramatic". `shapeLip`, `LIP_TINT` and `LIP_LOWER` in `tools/people/facelib.mjs`. These are the one place the face tool changes a body's rest face, at the owner's request.
 - **Nanny never speaks**, so her mouth never moves; her eyes and brows still live. Haile Selassie I, Mortimo Planno, Bogle and Gordon say only their sourced words, and Marcus Garvey's voice is only his real words, so their mouths move only on those clips.
 
 ## 2. The parts
@@ -27,7 +28,7 @@
 
 ## 3. Rules the face tool keeps
 
-- **The rest face is the body's own.** No point of a body moves when every shape is at 0; the tool refuses a body that does not fit its own field (another recipe's body).
+- **The rest face is the body's own**, apart from the lips' curve and groove (section 1). No other point moves when every shape is at 0; the tool refuses a body that does not fit its own field (another recipe's body).
 - **The teeth stay behind the lips in every face** (owner, 29 November 2026: "it makes the upper teeth look like it's coming out of their mouth"). `fitTeeth` in `tools/people/facelib.mjs` moves the skin and the teeth by each of a set of poses (open, half open, wide, smile, smile with parted lips, lip up, frown, round, press) and checks every tooth point against the lips and cheeks from the middle of the mouth; a row that comes through anywhere is drawn in and tried again. The face tool reports how far each row was drawn in, and any point still in front of the lips.
 - **Pieces with shape keys are never joined** (`engine/joinbody.js`), and the joiner does not watch them: the teeth shown and hidden on every syllable used to rebuild the body until the joiner gave up and left the body hidden, so only the face was drawn (the floating heads seen in Xaymaca and Morant Bay, 29 November 2026; `tests/joinbody-face.mjs`).
 
