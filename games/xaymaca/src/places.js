@@ -12,6 +12,8 @@ import { createSea, createStream, gulls } from "../../../engine/sea.js";
 import { rowBoat, rowStroke, waterRing } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, gullCry } from "../../../engine/audio.js";
 import { makeRidges } from "../../../engine/ridges.js";
+import { isPhone } from "../../../engine/perf.js";
+const phone = typeof window !== "undefined" && isPhone();   /* fewer cassava mounds and less scrub on a phone */
 
 
 const base = (id, bounds, start) => ({
@@ -435,12 +437,17 @@ function maima({ night = false } = {}) {
   }
   wall(Q, 0, -10.9, 30, 0.6);
   /* the lower terraces, stepping down; and the hillside below them to the beach */
-  const terr = solid(0x7a8a54, 1);
+  const terr = std(T.grass([10, 2], [104, 122, 70]), 1);   /* grass, not a flat colour: the two terraces read as plain green steps from the hill (film review, 29 November 2026) */
   for (const [z0, z1, y] of [[-11, -19, -2.4], [-19, -28, -5.0]]) {
     const t = plane(40, z0 - z1, terr, 0, y, (z0 + z1) / 2, Q.group);
     t.rotation.x = -Math.PI / 2;
     t.name = "terrain";
     box(40, Math.abs(y) - (z0 === -11 ? 0 : 2.4), 0.6, solid(0x9a8c6a, 1), 0, y / 2 - (z0 === -11 ? 0 : 1.2), z0, Q.group);
+  }
+  /* cassava in mounds on the terraces, in rows along them, as in the village's own garden (cassavaMound): the terraces are the village's fields */
+  for (const [zc, y, seed] of [[-15, -2.4, 30], [-23.5, -5.0, 60]]) {
+    const r = rng(seed);
+    for (let i = 0; i < (phone ? 12 : 22); i++) { const row = i % 2, x = -17 + (i >> 1) * 3.1 + (r() - 0.5) * 0.6, z = zc + (row ? 1.6 : -1.6) + (r() - 0.5) * 0.4; add(Q, X.cassavaMound(seed + i), x, z, y, r() * 6); }
   }
   /* the hillside: one sloping sheet from the lowest terrace down to the sand */
   {
@@ -470,6 +477,11 @@ function maima({ night = false } = {}) {
       if ((Math.abs(x + 6) < 14 && z < -150) || (x > -30 && x < 150 && z < -40)) continue;   /* keep the view open to the ships and to where the canoes cross the bay (the camera scenes look down past the lower slope) */
       const o = r() < 0.3 ? palm(6 + r() * 3, i) : tree(5 + r() * 3, i, r() * 0.4);
       add(Q, far(o), x, z, BAY.y + 1.2 + (-5 - BAY.y - 1.2) * Math.pow(1 - k, 1.6), r() * 6);
+    }
+    /* low scrub over the open slope the camera scenes look down across: it breaks up the bare green without hiding the bay (trees are kept off it) */
+    for (let i = 0; i < (phone ? 40 : 90); i++) {
+      const z = -30 - r() * 132, x = -40 + r() * 200, k = (-z - 28) / 140;
+      add(Q, far(bush(i + 300, 0.9 + r() * 1.1)), x, z, BAY.y + 1.2 + (-5 - BAY.y - 1.2) * Math.pow(1 - k, 1.6) - 0.1, r() * 6);
     }
   }
   /* the headlands either side of the bay, and the hills behind the village */
