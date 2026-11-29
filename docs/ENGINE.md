@@ -883,6 +883,7 @@ DC.end();                        // when the talk closes
 
 - **The mood decides the gesture.** A `mood` on the line wins; then the game's `LINE_MOOD` table, keyed by the line's text like the voice clips; then a careful guess from the words (a question mark, "yes", "no", "thank", a greeting). Moods: calm, explain, question, yes, no, happy, greet, thanks, angry, sad, afraid, speech, point (table `GESTURES`).
 - **Only right clips.** Never a rule 4 clip (`engine/rule4.js`), a clip the game does not ship, a standing clip for a seated person or the other way round, a hand gesture for someone holding something, a lively clip in a sad scene, or the same clip twice running when the mood has another. A salute only in uniform; a person marked `userData.silent` (Nanny) never gestures to speak.
+- **A laugh needs a line that laughs** (29 November 2026). A happy line plays Laugh only when it has "!" or "Ha"; a warm, quiet one ("The river sings here.", "In 1969 he was named a National Hero.") gets HappyIdle or Talk2 instead. Seen in play: Garvey's printer laughed at "Brave. Speaking up early takes courage."
 - **It lasts as long as the line.** The gesture starts with the line and the person settles back to their idle when the recording ends (`SV.busy()`), or after the time the words take to read when there is no recording or the sound is off.
 - **The listener reacts.** For the player's own lines the person reacts (a nod, a head turn, a sad look).
 - A line that names its own clip (`anim`) keeps it.

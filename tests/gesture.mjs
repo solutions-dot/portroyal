@@ -181,3 +181,15 @@ test('every spoken line has a mood: tagged in LINE_MOOD, or a mood or clip of it
     assert.deepEqual(missing, [], `${g}: spoken lines with no mood. Tag them in LINE_MOOD (or give the line a mood: field)`);
   }
 });
+
+test('a laugh needs a line that laughs: a warm, quiet happy line gets a warm gesture instead', () => {
+  const has = (c) => ['Laugh', 'HappyIdle', 'Talk2', 'Talk1', 'Talk3'].includes(c);
+  for (let i = 0; i < 40; i++) {
+    const r = seeded(i + 1);
+    assert.notEqual(chooseGesture({}, { say: 'The river sings here.', mood: 'happy' }, { has, rnd: r }).speak, 'Laugh');
+    assert.notEqual(chooseGesture({}, { say: 'In 1969 he was named a National Hero.', mood: 'happy' }, { has, rnd: r }).speak, 'Laugh');
+  }
+  const laughs = new Set(Array.from({ length: 40 }, (_, i) => chooseGesture({}, { say: 'Ha! Not every page, I think.', mood: 'happy' }, { has, rnd: seeded(i + 1) }).speak));
+  assert.ok(laughs.has('Laugh'), '"Ha!" may laugh');
+  assert.equal(chooseGesture({}, { say: 'The river sings here.', mood: 'happy' }, { has: (c) => c === 'Laugh' || c === 'Talk3' }).speak, 'Talk3', 'with no warm clip shipped, a calm talk, not a laugh');
+});

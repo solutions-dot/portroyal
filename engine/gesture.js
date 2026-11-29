@@ -71,7 +71,9 @@ function pick(list, last, rnd) {
 export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = () => true, last = null, rnd = Math.random, scene = null } = {}) {
   const mood = moodOf(line, scene), g = GESTURES[mood], ss = !!speaker.seated, ls = !!listener.seated;
   let speak = null;
-  if (!speaker.silent) speak = pick(usable(ss ? g.sitSpeak : g.speak, speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
+  const text = String((line && (line.say || line.text)) || ''), merry = /!|\bha\b/i.test(text);   /* a laugh needs a line that laughs: "Ha!" or an exclamation. "The river sings here." is warm, not funny */
+  const own = (list) => (mood === 'happy' && !merry ? list.filter((c) => c !== 'Laugh') : list);
+  if (!speaker.silent) speak = pick(usable(own(ss ? g.sitSpeak : g.speak), speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
   const listen = pick(usable(ls ? g.sitListen : g.listen, listener, has, scene), null, rnd) || pick(usable(ls ? FALLBACK.sitListen : FALLBACK.listen, listener, has, scene), null, rnd);
   return { mood, speak, listen };
 }
