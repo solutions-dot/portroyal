@@ -1,0 +1,60 @@
+{
+  "about": "The standard face: every body's face shapes, by name, each made of MakeHuman's expression units by these weights (docs/TALKING_FACES.md). tools/people/face.mjs puts them on a packed body; engine/face.js drives them by name. Change a weight here and run the face tool again on every body: nothing else needs to know. Never rename or reorder a shape without changing engine/face.js and bumping version.",
+  "version": 1,
+  "shapes": {
+    "JawOpen": {
+      "mouth-open": 0.6,
+      "mouth-elevation": 0.1
+    },
+    "Press": {
+      "mouth-compression": 1.0
+    },
+    "Round": {
+      "mouth-pursing": 1.0,
+      "mouth-protusion": 0.12
+    },
+    "Wide": {
+      "mouth-retraction": 1.0
+    },
+    "Part": {
+      "mouth-parling": 1.0
+    },
+    "LipUp": {
+      "mouth-elevation": 0.8
+    },
+    "Smile": {
+      "mouth-corner-puller": 0.9,
+      "mouth-upward-retraction": 0.2
+    },
+    "Frown": {
+      "mouth-depression-retraction": 0.5,
+      "mouth-compression": 0.45
+    },
+    "BrowUp": {
+      "eyebrows-left-up": 1.0,
+      "eyebrows-right-up": 1.0,
+      "eyebrows-left-extern-up": 0.3,
+      "eyebrows-right-extern-up": 0.3
+    },
+    "BrowSad": {
+      "eyebrows-left-inner-up": 1.0,
+      "eyebrows-right-inner-up": 1.0
+    },
+    "BrowDown": {
+      "eyebrows-left-down": 1.0,
+      "eyebrows-right-down": 1.0
+    },
+    "Blink": {
+      "eye-left-closure": 1.0,
+      "eye-right-closure": 1.0
+    },
+    "EyesWide": {
+      "eye-left-opened-up": 1.0,
+      "eye-right-opened-up": 1.0
+    },
+    "Squint": {
+      "eye-left-slit": 0.7,
+      "eye-right-slit": 0.7
+    }
+  }
+}

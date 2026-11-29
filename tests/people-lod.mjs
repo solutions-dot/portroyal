@@ -21,10 +21,9 @@ for (const [game, model, skin] of models) {
     const bounds = body.map((part) => asset.accessors[part.attributes.POSITION]);
     const bottom = Math.min(...bounds.map((part) => part.min[1]));
     const top = Math.max(...bounds.map((part) => part.max[1]));
-    assert.ok(body.some((part, i) =>
-      bounds[i].min[1] > bottom + (top - bottom) * 0.8 &&
-      asset.accessors[part.indices].count / 3 >= 1000
-    ), 'head needs its own geometry above the neck');
+    /* the head's own pieces, wholly above the neck: the head and, on a body with the standard face (docs/TALKING_FACES.md), its Face piece */
+    const headTris = body.reduce((sum, part, i) => sum + (bounds[i].min[1] > bottom + (top - bottom) * 0.8 ? asset.accessors[part.indices].count / 3 : 0), 0);
+    assert.ok(headTris >= 1000, 'head needs its own geometry above the neck: ' + headTris);
     const eyes = primitives.find((part) => asset.materials[part.material].name === 'Human.low-poly');
     assert.ok(eyes && eyes.attributes.TEXCOORD_0 !== undefined);
     assert.ok(asset.materials[eyes.material].pbrMetallicRoughness.baseColorTexture);
