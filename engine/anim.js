@@ -269,7 +269,7 @@ function fadeFraction(a, time) {
   return a.isScheduled() && a.enabled ? (a._weightInterpolant?.evaluate(time)[0] ?? 1) : 0;
 }
 export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
-  const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = Math.random() * clip.duration; base.timeScale = 0.92 + Math.random() * 0.16; }   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
+  const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
     get(n) { if (!acts[n]) { const c = clipFor(n); if (!c) return null; acts[n] = mx.clipAction(c); } return acts[n]; },
     cue(n, once, hold) { this.cued = n; try { this.play(n, once, hold); } finally { this.cued = null; } },   /* a clip from NOT_IDLE, played because the story asks for it */

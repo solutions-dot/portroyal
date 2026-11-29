@@ -16,7 +16,7 @@ import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { model, onLoadFail } from "../../../engine/loader.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
-import { chooseGesture } from "../../../engine/gesture.js";   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
+import { createDialogueCast } from "../../../engine/gesture.js";   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
 import { spreadArms, grip } from "../../../engine/grip.js";
 import { createAmbient } from "../../../engine/ambient.js";
 import { createLookAssist } from "../../../engine/lookassist.js";
@@ -33,7 +33,7 @@ import { buildPlace, mergePlace } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
 import { LINE_VOICES } from "./line-voices.js";
-import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ } from "./content.js";
+import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, LINE_MOOD } from "./content.js";
 import { $, openPanel, dialogue, stopDialogueVoice, card, SV, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import { playNarration, preloadNarration, stopNarration, preloadScore, stopScore, narrationActive } from "./narration.js";
@@ -543,6 +543,7 @@ async function waits(st) {
     if (!QUICK) playNarration("ending");
   }
 }
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture fits its mood and lasts as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const response = story.talk(n.id),
@@ -552,12 +553,7 @@ function talk(n) {
   S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
   S.pitch = Math.atan2(0.15, Math.hypot(S.x - n.x, S.z - n.z));
   world().storyLife.hold(n, true);
-  /* the person's gesture follows each line: they speak with one that fits it, and when you speak they react to what you said (engine/gesture.js) */
-  const me = { seated: !!n.m.userData.seatAnchor, holds: !!(n.m.userData.held || []).length, kid: !!n.kid }, has = (c) => !!n.ctl.get(c); let last = null;
-  const eachLine = (l) => {
-    if (l.who === "You") { const g = chooseGesture({ silent: true }, { say: l.text, mood: l.mood }, { listener: me, has }); if (g.listen) n.ctl.play(g.listen, true); return; }
-    const g = chooseGesture(me, { say: l.text, mood: l.mood }, { has, last }); if (g.speak && g.speak !== last) n.ctl.play(g.speak); last = g.speak;
-  };
+  const eachLine = (l) => DC.line(l, { body: n.m, isMe: l.who === "You" });   /* their gesture follows each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -569,6 +565,7 @@ function talk(n) {
       save();
     },
     () => {
+      DC.end();
       world().storyLife.hold(n, !!n.fol);
       if (n.m.userData.seatAnchor) n.ctl.play("SitIdle");
       else n.ctl.rest();

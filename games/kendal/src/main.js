@@ -39,7 +39,8 @@ import { makeSmoke, spin } from './trains.js';
 import { lantern, hamper, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
 import { buildRoad, buildStation45, buildRide45, buildHill } from './places1.js';
 import { buildKingston57, buildCoach, buildBeach, buildCrash, buildMemorial } from './places2.js';
-import { CHAPTERS, CHAPTER_END, TALK, LATER, JOURNAL } from './content.js';
+import { CHAPTERS, CHAPTER_END, TALK, LATER, JOURNAL, LINE_MOOD } from './content.js';
+import { createDialogueCast } from '../../../engine/gesture.js';
 import { STEPS, placeOfStage } from './steps.js';
 import { lifeFor, KEEP, settle } from './life.js';
 import * as SFX from './sfx.js';
@@ -62,6 +63,7 @@ import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the nex
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 
@@ -163,7 +165,6 @@ function makeBody(s) {
   const seated = isSeated(s.anim);
   if (!seated) { const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b); }
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; kPace(m, s, ctl);
-  const start = ctl.cur ? ctl.cur.time : 0; if (ctl.cur) ctl.cur.time = 0;   /* measure the grips on the clip's first frame, not the random moment animate() starts at: Miss Cleo's basket sat a little differently on every load, and on about half of them her right forearm cut into it (?test=held, 28 November 2026) */
   m.userData.held = []; ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   if (seated) m.userData.noGround = true;   /* a seated body is placed on its seat, so the per-frame foot grounding must leave it alone */
   if (s.seat !== undefined && seated) { m.userData.seatAnchor={top:s.seat, feetForward:s.feetForward}; m.updateMatrixWorld(true); const hb = m.getObjectByName('mixamorigHips'); if (hb) { m.position.y += s.seat + SIT_HIPS * (s.scale || 1) - hb.getWorldPosition(new THREE.Vector3()).y;
@@ -183,7 +184,6 @@ function makeBody(s) {
       hold(m, 'Head', w, { dy: top - hb.getWorldPosition(V3).y + 0.13, scale: 1 }); w.userData.steadyAt = { r: 0.15, dy: -0.02 };   /* the raised hand rests on the fruit beside the stalk, not out at the end of the bunch (engine/grip.js) */ steadyLoad(m, w);
       Object.assign(sheet, { obj: w, make: bunch, lift: w.userData.half, held: w.userData.half }); }   /* a copy lies on its side, its centre half a bunch's thickness above the ground, and the hands hold it by its middle */
     sheet.obj.visible = false; const rig = carryLoad(sheet); s.load = sheet.obj; s.life.show = rig.show; s.life.put = rig.put; s.life.hand = rig.hand; }
-  if (ctl.cur) { ctl.cur.time = start; ctl.mx.update(0); }   /* back to its own moment, so two people on one clip still move out of step */
   return m;
 }
 /* an instrument held across the body: its body at the strumming (right) hand, the neck toward the left hand, the face to the front. Measured on the posed body. */
@@ -458,7 +458,7 @@ function applySave(d) {
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && state.started) saveGame(); });
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
-let step = 0, lines = [], talkN = 0, talkFull = false, convoEnd = null, convoForced = false;   /* convoForced: a conversation that finishes something you already did (carrying the last bucket), so closing it early must not undo that */
+let step = 0, lines = [], talkFull = false, convoEnd = null, convoForced = false;   /* convoForced: a conversation that finishes something you already did (carrying the last bucket), so closing it early must not undo that */
 const ALIAS = () => ({ abel: stage === 33 ? 'abel2' : 'abel', gran5: stage === 42 ? 'granCoach' : 'gran5', lloyd5: stage === 42 ? 'lloydCoach' : 'lloyd5', gran6: stage === 66 ? 'gran66' : 'gran6', clive: stage === 66 ? 'clive2' : 'clive' });   /* the same person, a different conversation in a later step */
 const wantsTalk = (n) => !n.extra && !!STORY.marked(n.id);   /* only the step's story people move the story (engine/story.js) */
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
@@ -471,22 +471,17 @@ function startTalk(n) {
 }
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
 function openConvo(ls, onEnd, n) { document.body.classList.add('talking'); busy = true; talkWith = n || null; if (n) TC.begin(); lines = ls; convoEnd = onEnd; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; $('hint').hidden = true; $('toast').hidden = true; showLine(); }
-/* the speaker's gestures: men and women their own talk clips, seated men TalkM3 and others SitTalk; anyone holding something, kneeling, sitting on the ground or held in a pair keeps their pose */
-const KEEP_POSE = /^(Kneel|Comfort|PlayPiano|PlayGuitar|Sad|Cry|Hurt|CarryHead)/;
-function gestureFor(n) { const a = n.anim || 'Idle', held = (n.m.userData.held || []).length;
-  if (isSeated(a)) return n.sex === 'm' && !/^(boy|girl)/.test(n.base) && CL.TalkM3 ? 'TalkM3' : 'SitTalk'; if (KEEP_POSE.test(a) || held) return null;
-  const L = n.sex === 'm' && !/^(boy|girl)/.test(n.base) ? ['TalkM1', 'TalkM2', 'Talk2'] : ['Talk1', 'Talk2', 'Talk3']; return L[talkN++ % L.length]; }
 function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.give === 'lamp') { story.lamp = true; saveGame(); toast('Mass Ezra gives you his lamp.'); updateLamp(); }
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  const ac = talkWith && talkWith.ctl; if (ac) { const g = me ? null : gestureFor(talkWith); if (me || !g) { if (ac.cur !== ac.base && !isSeated(talkWith.anim)) ac.play(null); } else if (CL[g] || g === 'SitTalk') ac.play(g); }
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: isSeated(talkWith.anim || ''), pose: talkWith.anim });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; kneeling, crying, playing or carrying people keep their pose */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
+function endTalk(finished) { DC.end();
   SV.stop();
   document.body.classList.remove('talking'); const n = talkWith, cb = convoEnd; talkWith = null; TC.end(); convoEnd = null; $('dialogue').hidden = true; busy = panelsOpen(); if (n && n.ctl) n.ctl.play(null);
   if (n && n.amb && P_() && P_().life) P_().life.hold(n, false);

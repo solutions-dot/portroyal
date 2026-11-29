@@ -5,6 +5,7 @@ import { addRecap } from '../../../engine/recap.js';   /* three things you learn
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear } from '../../../engine/hud.js';
@@ -41,12 +42,13 @@ import { noiseHit, tone } from '../../../engine/audio.js';
 import { ENV, mixEnv, buildStation, buildYard, buildRuins, buildKingston, noticeTex, journeyIcon } from './places.js';
 import { lantern, hold, bucket } from './props.js';
 import { makeSmoke } from './trains.js';
-import { CHAPTERS, GOALS, TALK_TARGETS, TALK, LATER, SEEN, SEEN_GROUP, JOURNEY, REPORT, WHY, AFTER, CHOICE_NAMES, JOURNAL } from './content.js';
+import { CHAPTERS, GOALS, TALK_TARGETS, TALK, LATER, SEEN, SEEN_GROUP, JOURNEY, REPORT, WHY, AFTER, CHOICE_NAMES, JOURNAL, LINE_MOOD } from './content.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the next place is built in quiet moments, a place left behind gives back its memory */
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 
@@ -479,7 +481,7 @@ async function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub);
 }
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
-let step = 0, lines = [], talkN = 0, talkFull = false, convoEnd = null, convoForced = false; const TALKS = ['Talk1', 'Talk2', 'Talk3'];
+let step = 0, lines = [], talkFull = false, convoEnd = null, convoForced = false;
 const ALIAS = () => ({ zekeV: 'zekeValve', grant: stage >= 63 ? 'grant2' : 'grant', kemar: stage >= 64 ? 'kemar2' : 'kemar' });
 const wantsTalk = (n) => !n.extra && !n.see && !n.talked && (TALK_TARGETS[stage] || []).includes(n.id);
 function activate(t) { if (t.go) t.go(); else if (t.see) look(t); else startTalk(t); }
@@ -495,11 +497,11 @@ function showLine() {
   $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who); SV.line(s.who || '', s.text, me);
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus({ preventScroll: true }); } else $('next').focus({ preventScroll: true });
-  const ac = talkWith && talkWith.ctl; if (ac && !/^Sit/.test(talkWith.anim || '')) { if (me || !s.who) ac.play(null); else if (s.anim && CL[s.anim]) ac.play(s.anim, true); else if (CL.Talk1) ac.play(TALKS[talkN++ % 3]); }
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) { SV.stop();
+function endTalk(finished) { DC.end(); SV.stop();
   document.body.classList.remove('talk'); const n = talkWith, cb = convoEnd; talkWith = null; TC.end(); convoEnd = null; $('dialogue').hidden = true; if (n && n.ctl && !/^Sit/.test(n.anim || '')) n.ctl.play(null);
   const forced = convoForced; convoForced = false;
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(n); } if (cb && (finished || forced)) cb();

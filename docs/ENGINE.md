@@ -900,3 +900,22 @@ Faces must still read (rule 9): none of these lowers the middle tones by more th
 ## Wet ground (`engine/wet.js`)
 
 `wetGround(root, w)`, w from 0 (dry) to 1 (soaked): every surface under `root` that wears one of the engine's ground pictures goes darker and a little glossy, as wet earth and a wet road do (a road most, grass least). Each material's own colour and roughness are kept and put back at 0. Call it when the wetness changes, not every frame. Hurricane Melissa eases it up as rain falls and keeps the ground damp the morning after; its rain splashes and mist are in `games/melissa/src/storm.js`. Any other game with rain should use the same call.
+
+## Dialogue cast: gestures that match the words (`engine/gesture.js`, 28 November 2026)
+
+The one model for how people move while they talk, in every game and in `games/_template` (owner, 28 November 2026: "a standardized model for the existing and all future games is important"; the goal is in `docs/CAST_MOTION.md`).
+
+```js
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   // beside the story voice
+DC.line(line, { body, isMe });   // for every line the dialogue box shows: line { who, text, mood?, anim? }, body = the person's model
+DC.end();                        // when the talk closes
+```
+
+- **The mood decides the gesture.** A `mood` on the line wins; then the game's `LINE_MOOD` table, keyed by the line's text like the voice clips; then a careful guess from the words (a question mark, "yes", "no", "thank", a greeting). Moods: calm, explain, question, yes, no, happy, greet, thanks, angry, sad, afraid, speech, point (table `GESTURES`).
+- **Only right clips.** Never a rule 4 clip (`engine/rule4.js`), a clip the game does not ship, a standing clip for a seated person or the other way round, a hand gesture for someone holding something, a lively clip in a sad scene, or the same clip twice running when the mood has another. A salute only in uniform; a person marked `userData.silent` (Nanny) never gestures to speak.
+- **It lasts as long as the line.** The gesture starts with the line and the person settles back to their idle when the recording ends (`SV.busy()`), or after the time the words take to read when there is no recording or the sound is off.
+- **The listener reacts.** For the player's own lines the person reacts (a nod, a head turn, a sad look).
+- A line that names its own clip (`anim`) keeps it.
+- `tests/gesture.mjs` checks the rules and fails a game that calls `chooseGesture` or `createLineCast` itself; `tests/clips.mjs` lists the games still on their own talk rotation (to move over).
+- In use: Xaymaca (87 lines tagged), Port Royal (160 lines tagged; the town's Grace, Peter, Daniel Mendes and Constable Hart now gesture too), the template.
+

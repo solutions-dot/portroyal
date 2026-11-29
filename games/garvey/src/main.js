@@ -1,4 +1,5 @@
 import { playChapterFade } from '../../../engine/cine.js';
+import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -47,6 +48,224 @@ import { addExit } from '../../../engine/exit.js';
 import { createLookShot, frameOf, cineLayer, lookFrom } from '../../../engine/lookshot.js';   /* looking at a thing is a close-up action (owner rule 13) */
 import { lookSound } from '../../../engine/look-sounds.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are */
+const LINE_MOOD = {
+  /* the print shop, about 1908 */
+  'Come here. The printers have news.': 'point',
+  'Our union asked the owners for better working conditions.': 'explain',
+  'A union is workers standing up for each other.': 'explain',
+  'The owners said no. So we may stop work together.': 'sad',
+  'That is called a strike. Marcus Garvey is a union leader.': 'explain',
+  'There is a meeting. What would you do there?': 'question',
+  'Brave. Speaking up early takes courage.': 'happy',
+  'Wise. Listening is a strength too.': 'yes',
+  'Fair. A union is people deciding together.': 'yes',
+  'The strike lasted some weeks. It did not win.': 'sad',
+  'Marcus Garvey lost his job. Private firms would not hire him.': 'sad',
+  'But he did not stop. He had bigger plans.': 'happy',
+  'Mind the type. Every letter is made of metal.': 'explain',
+  'Why are the words all backwards?': 'question',
+  'We set type back to front. The press turns it round.': 'explain',
+  'So one page can reach many people?': 'question',
+  'Yes. That is the power of print.': 'yes',
+  'Marcus Garvey learned this trade, too.': 'calm',
+  'You spoke up. I will remember that.': 'happy',
+  'You waited and listened. That was wise.': 'yes',
+  'You asked the others. That was fair.': 'yes',
+  'The printers are in your thoughts.': 'calm',
+  'I hope the strike ends well for everyone.': 'calm',
+  'Mind the type!': 'explain',
+  'I have work to do. Come back soon.': 'greet',
+  'Good morning! Are my printed notices ready?': 'greet',
+  'I will wait. I like to watch the press.': 'happy',
+  'I will wait here, thank you.': 'thanks',
+  'What a busy shop!': 'happy',
+  /* the hall in Kingston, 1914 */
+  'Friends, we will help each other. We will be proud.': 'speech',
+  'What is starting here?': 'question',
+  'What will happen here?': 'question',
+  'We will start an association, to help people in need.': 'explain',
+  'It will build pride. One day, a trade school too.': 'happy',
+  'Your poster says LEARN. I never went to school.': 'sad',
+  'Your poster says WORK. I have worked all my life.': 'calm',
+  'Your poster says UNITY. We are strong together.': 'happy',
+  'LEARN? Good. I want my children to go to school.': 'yes',
+  'WORK? Fair pay for fair work, I say.': 'yes',
+  'UNITY? My neighbours and I help each other already.': 'happy',
+  'LEARN! Will there be books?': 'question',
+  'WORK! Will there be jobs for young people?': 'question',
+  'UNITY! I will bring my friends.': 'happy',
+  'Please come in. Everyone is welcome.': 'greet',
+  'Thank you! I will stand near the front.': 'thanks',
+  'Thank you. I will listen carefully.': 'thanks',
+  'I am glad I came.': 'happy',
+  'Will Mr Garvey speak soon?': 'question',
+  'I closed my stall early to come.': 'calm',
+  'What a good idea.': 'happy',
+  'I told my friends too.': 'happy',
+  'Can I help next time?': 'question',
+  /* the Harlem street, 1916 */
+  'Friends, every honest worker deserves fair pay.': 'speech',
+  'Friends, every child deserves a good school.': 'speech',
+  'Friends, be proud of who you are.': 'speech',
+  'Yes! Fair work is what I hope for.': 'yes',
+  'Yes! My son must go to school.': 'yes',
+  'Yes! I do feel proud.': 'happy',
+  'I work long hours. The pay is small.': 'sad',
+  'What do you hope for?': 'question',
+  'Fair pay, and a fair chance for my children.': 'calm',
+  'Fair pay. That is all I ask.': 'calm',
+  'I am listening.': 'calm',
+  'I came from Jamaica, hoping for a better life.': 'calm',
+  'Is it better here?': 'question',
+  'Some days. I miss home. I want my son to learn.': 'sad',
+  'That was a good speech.': 'happy',
+  'I miss the sea at home.': 'sad',
+  'I hope my son will go to school.': 'calm',
+  'Fine words. But you are new here.': 'no',
+  'Why should we trust him?': 'question',
+  'Fair. I will listen, and then decide.': 'yes',
+  'Good. What a man does matters most.': 'yes',
+  'Then I will. I have many!': 'happy',
+  'Not everyone will agree with him. That is fair.': 'calm',
+  'Another street speaker? I have heard many.': 'no',
+  'Do you disagree with them?': 'question',
+  'I want proof, not only words.': 'no',
+  'I will keep my eyes open.': 'calm',
+  'Words are easy.': 'no',
+  'We shall see.': 'calm',
+  /* the Negro World press room */
+  'Some places banned our paper.': 'sad',
+  'People still passed it from hand to hand.': 'happy',
+  'It did. We print again tomorrow.': 'yes',
+  'This is our press. Type goes in, paper comes out.': 'explain',
+  'What do we print?': 'question',
+  'A new weekly paper, the Negro World.': 'explain',
+  'The stone table is where we lock up each page.': 'point',
+  'The stone table is on the left. Lay out the page there.': 'point',
+  'The sailor is by the door. Talk to him.': 'point',
+  'Mind the ink. It stains!': 'explain',
+  'A newspaper can travel where I cannot.': 'explain',
+  'It comes out every week. It costs five cents.': 'explain',
+  'I am back! The paper travelled far.': 'greet',
+  'I took every bundle. At one port an officer took the biggest one. The rest were read by many.': 'calm',
+  'I shared the bundles with friends. One was taken. The others were read.': 'calm',
+  'I took only a few. None were taken. But only a few people read them.': 'calm',
+  'In some places the paper was not allowed at all.': 'sad',
+  'Why would anyone stop a newspaper?': 'question',
+  'Some leaders did not want people to read it.': 'explain',
+  'But the news still found its readers.': 'happy',
+  'Good day! I work on a ship. We visit many ports.': 'greet',
+  'Will you take some papers with you?': 'question',
+  'Gladly. People far away want news from Harlem.': 'yes',
+  'Some officers do not like this paper. How should I carry it?': 'question',
+  'Every bundle. Then many people can read it.': 'yes',
+  'Small bundles, shared out. Then not all are lost if one is found.': 'yes',
+  'A few. Safer for me, but fewer people will read it.': 'calm',
+  'I will take them to my ship tonight. Wish me luck!': 'greet',
+  'It is good to be home.': 'happy',
+  'My ship sails soon. Are the papers ready?': 'question',
+  /* the dock and the Black Star Line */
+  'The ship is old. It needs many repairs.': 'sad',
+  'Money is short. And people are waiting for a ship.': 'sad',
+  'Shares in the Black Star Line! Five dollars each.': 'speech',
+  'What is a share?': 'question',
+  'A small part of the company. Many people can afford one.': 'explain',
+  'If the company does well, the owners do well too.': 'explain',
+  'Shares, five dollars each!': 'speech',
+  'Come and join us.': 'greet',
+  'I look after the engine of this ship.': 'calm',
+  'Is she a good ship?': 'question',
+  'She is old. She has carried coal for years.': 'explain',
+  'Look her over yourself. Go up the gangway.': 'point',
+  'Mind the ropes.': 'explain',
+  'She is old, but she floats.': 'happy',
+  'I have saved a little money. I want to buy shares.': 'calm',
+  'You have seen the ship. What should I do?': 'question',
+  'Thank you for telling me. I will buy just one share.': 'thanks',
+  'Then I will buy five shares! Thank you!': 'happy',
+  'Good idea. I will wait and look again next month.': 'yes',
+  'I am thinking about buying a share.': 'calm',
+  'It is. My savings are small.': 'yes',
+  'I bought one share. I hope for the best.': 'calm',
+  'I bought five shares. I hope you were right.': 'afraid',
+  'I am waiting and watching the ship.': 'calm',
+  'Thank you.': 'thanks',
+  'I am still thinking.': 'calm',
+  /* Liberty Hall, 1920 */
+  'I am a Black Cross Nurse. We help with first aid.': 'explain',
+  'It is full of bandages.': 'explain',
+  'I must take it to the first aid room.': 'calm',
+  'The steward came to me soon after. All is well.': 'calm',
+  'Thank you for helping me first!': 'thanks',
+  'I must take this basket to the first aid room.': 'calm',
+  'I came by ship from far away. The trip took many days.': 'calm',
+  'I am. I need a seat before the meeting.': 'yes',
+  'The steward found me a seat soon after. Thank you.': 'thanks',
+  'My legs are tired from the journey.': 'sad',
+  'I carry messages around the hall.': 'explain',
+  'But I have lost the programme sheets!': 'afraid',
+  'When does the meeting start?': 'question',
+  'Very soon. What shall I do?': 'afraid',
+  'The steward helped me find them soon after. Thank you.': 'thanks',
+  'Where could those sheets be?': 'question',
+  'Three people need help. I can only help one at a time.': 'explain',
+  'Who should I help first?': 'question',
+  'The nurse first. Bandages must reach the first aid room.': 'yes',
+  'The traveller first. A long journey is hard.': 'yes',
+  'The messenger first. The meeting is about to begin.': 'yes',
+  'I will go to the others right after. Thank you.': 'thanks',
+  'Welcome to Liberty Hall. I look after our guests.': 'greet',
+  'The convention lasts all month. Guests come from many countries.': 'explain',
+  'Please say hello to our three visitors by the door.': 'point',
+  'Please talk to the three visitors first.': 'point',
+  'The Declaration is on the table by the door. Please read it.': 'point',
+  'A busy day, but a good one.': 'happy',
+  '“But, thank God, a new day has dawned': 'speech',
+  'and all black men of the twentieth century': 'speech',
+  'see themselves the equal of all men.”': 'speech',
+  'I told Mr Garvey you helped the nurse first.': 'happy',
+  'I told Mr Garvey you found the traveller a seat.': 'happy',
+  'I told Mr Garvey you helped the messenger first.': 'happy',
+  'I told Mr Garvey how you helped our guests.': 'happy',
+  'People who care for others deserve care.': 'calm',
+  'A long journey deserves a fair welcome.': 'calm',
+  'Small jobs keep a big meeting going.': 'calm',
+  'Thank you for your help.': 'thanks',
+  /* the Negro World office, Amy Jacques Garvey */
+  '“I repeat, you men of the world,': 'speech',
+  'there can be no turning back.”': 'speech',
+  '“If anything praiseworthy is to be done,': 'speech',
+  'it must be done through unity ...”': 'speech',
+  '“... what other men have done, Negroes can do.”': 'speech',
+  'How can I help?': 'question',
+  /* National Heroes Park today */
+  'Welcome to National Heroes Park in Kingston.': 'greet',
+  'This shrine is for Marcus Garvey.': 'point',
+  'In 1927 he came home to Jamaica.': 'explain',
+  'In 1929 he started a political party here.': 'explain',
+  'In 1935 he moved to London.': 'explain',
+  'In 1937 he gave a speech in Nova Scotia, in Canada.': 'explain',
+  'He said these real words there:': 'explain',
+  '“... none but ourselves can free the mind.”': 'calm',
+  'He died in London in 1940.': 'sad',
+  'In 1964 his remains came home, to this shrine.': 'calm',
+  'In 1969 he was named a National Hero.': 'happy',
+  'Try the timeline board on the left. I will help if you forget.': 'point',
+  'Take your time. There is no wrong answer.': 'calm',
+  'I like it here. It is quiet and green.': 'happy',
+  'You know a lot about Marcus Garvey now.': 'happy',
+  'People say he dreamed of pride, learning and working together.': 'explain',
+  'Has his dream come true?': 'question',
+  'Please answer it at the shrine, in your own words.': 'point',
+  'Hi! We learned about Marcus Garvey at school.': 'greet',
+  'I came here to think about it.': 'calm',
+  'The guide knows the whole story.': 'point',
+  'Thank you. I will think about your answer.': 'thanks',
+  'I have a big question for you soon.': 'calm',
+  'It is a good place to think.': 'calm',
+};
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game */
 const NARR = SV.narrator;   /* title cards and captions */
 
 const $ = (id) => document.getElementById(id);
@@ -558,7 +777,7 @@ $('reset').onclick = () => { if (fading) return; closeJournal();
     { t: 'Cancel', go: hideCard }]); };
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
-let step = 0, lines = [], talkN = 0, talkFull = false; const TALKS = ['Talk1', 'Talk2', 'Talk3'];
+let step = 0, lines = [], talkFull = false;
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
 function startTalk(n) {
   if (n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, true);   /* the game takes them while you talk */
@@ -571,7 +790,7 @@ function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  const ac = talkWith && talkWith.m && talkWith.m.userData.anim; if (ac) { if (talkWith.seated) ac.play(sitClip(!me)); else if (me) ac.play(null); else if (CL.Talk1) ac.play(TALKS[talkN++ % 3]); }
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
 }
 function choose(s, c) {   /* a choice: remember it, add the lines that answer it, and go on */
   uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || []));
@@ -579,6 +798,7 @@ function choose(s, c) {   /* a choice: remember it, add the lines that answer it
 }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
 function endTalk(finished) {
+  DC.end();
   const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (laterToast) { toast(laterToast); laterToast = null; } if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); }
 }
