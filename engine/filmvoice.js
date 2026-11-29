@@ -11,6 +11,7 @@
      FV.play(stem, elapsed) / FV.preloadClip(stem) / FV.preloadLine(file) / FV.stopVoice() / FV.stopScore()   single clips and channels, for an ending or a dialogue
      FV.stop()                                      on pause, skip, stop, mute or leaving the page (stops the voice and the score)
      FV.active()                                    a clip is speaking now
+     FV.playing() / FV.level()                      the clip speaking now and how far in ({ file, t, dur }), and its loudness: for the speaker's face (engine/face.js)
 
    The score plays at SCORE_GAIN and ducks to SCORE_DUCK while a voice speaks (Xaymaca's levels). A missing score or clip is simply silent.
    Used by every game with timed captions. Xaymaca's src/narration.js is a thin adapter over this module (moved 26 November 2026). */
@@ -71,7 +72,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
       const src = AU.ctx.createBufferSource();
       src.buffer = buf; req.source = src; src.connect(AU.master); tap(src);
       src.onended = () => { src.disconnect(); if (current === req) { current = null; endedAt = now(); } duck(); };
-      src.start(0, Math.max(0, off)); req.until = now() + (buf.duration - Math.max(0, off)) * 1000 + 500;
+      src.start(0, Math.max(0, off)); req.until = now() + (buf.duration - Math.max(0, off)) * 1000 + 500; req.file = path(stem); req.dur = buf.duration; req.t0 = AU.ctx.currentTime - Math.max(0, off);
     });
   }
   const api = {
@@ -85,7 +86,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
         const src = AU.ctx.createBufferSource();
         src.buffer = buf; req.source = src; src.connect(AU.master); tap(src);
         src.onended = () => { src.disconnect(); if (current === req) { current = null; cue = null; endedAt = now(); } duck(); };
-        src.start(0); req.until = now() + buf.duration * 1000 + 500; duck();
+        src.start(0); req.until = now() + buf.duration * 1000 + 500; req.file = file; req.dur = buf.duration; req.t0 = AU.ctx.currentTime; duck();
       });
     },
     syncScore(film, elapsed) {
@@ -124,7 +125,11 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     stopScore,
     stop() { stopVoice(); stopScore(); },
     active: busy,   /* speaking, or in the pause after a clip */
-    level,   /* the voice's loudness now, 0 to 1 (the mouth: engine/mouth.js) */
+    level,   /* the voice's loudness now, 0 to 1 (engine/face.js) */
+    /* the clip that is speaking now and how far into it the sound is: { file, t, dur } in seconds by the audio clock, or null. This is the one line
+       timeline (docs/CAST_MOTION.md, step 1): the speaker's lips read the clip's lip track at t (engine/face.js), so mouth and voice cannot drift apart.
+       While the audio is blocked or suspended the clock stands still and nothing is "playing", so no mouth moves to a voice nobody hears. */
+    playing() { expired(); const c = current; if (!c || !c.source || c.t0 === undefined || !AU.ctx || AU.ctx.state !== 'running') return null; const t = AU.ctx.currentTime - c.t0; return t <= c.dur + 0.05 ? { file: c.file, t, dur: c.dur } : null; },
   };
   addEventListener('pagehide', () => { stopVoice(); stopScore(); });
   return api;

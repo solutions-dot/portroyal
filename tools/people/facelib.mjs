@@ -347,7 +347,7 @@ function addTeeth(doc, F, names, specs, first, parent, buffer) {
     if (mv) for (let i = 0; i < n; i++) { if (!mv[i]) continue; const dl = td(back3, mv[i]); for (let q = 0; q < 3; q++) arr[i * 3 + q] = isInt ? stored(dl[q]) : dl[q]; }
     prim.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', acc(name, 'VEC3', arr, isInt))); });
   const mesh = doc.createMesh('Teeth').addPrimitive(prim).setExtras({ targetNames: names }).setWeights(names.map(() => 0));
-  parent.addChild(doc.createNode('Teeth').setMesh(mesh).setSkin(first.skin));
+  parent.addChild(doc.createNode('Teeth').setMesh(mesh).setSkin(first.skin).setExtras({ hidden: true }));   /* not drawn until the mouth opens (engine/loader.js, engine/face.js) */
   return { tris: T.idx.length / 3, clearMm: T.clear < 0 ? T.clear : +(T.clear * 1000).toFixed(1) };   /* a negative number: that many tooth points stand outside the skin */
 }
 /* a colour (linear light, 0 to 1) as this body stores its colours: an older body's are read through one more curve when it loads (engine/colours.js) */

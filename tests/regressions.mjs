@@ -359,7 +359,7 @@ import './gesture.mjs';
 import './lookshot-cast.mjs';
 import './filmvoice-blocked.mjs';
 import './stage-hooks.mjs';
-import './mouth.mjs';
+import './face.mjs';
 import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';
