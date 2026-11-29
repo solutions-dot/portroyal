@@ -2,7 +2,7 @@
 
 This repository holds a family of educational 3D history games for the web, built on one shared engine.
 
-All ten games are **live** (owner, 21 November 2026), so every change reaches real players. Since then five more have joined the menu (The Mad Master of Edinburgh Castle, The Shark Papers, The White Witch of Rose Hall, Morant Bay and Air Jamaica), so all fifteen are live. Where a game below is called new, read it as: newer, still being polished. `README.md` has the status of every game in one table.
+All ten games are **live** (owner, 21 November 2026), so every change reaches real players. Since then six more have joined the menu (The Mad Master of Edinburgh Castle, The Shark Papers, The White Witch of Rose Hall, Morant Bay, Air Jamaica and Xaymaca), so all sixteen are live. Where a game below is called new, read it as: newer, still being polished. `README.md` has the status of every game in one table.
 
 - **Port Royal 1690** (`games/port-royal/`) is finished and live. It follows Lewis Galdy through Port Royal, Jamaica, from 1690 to the 1692 earthquake.
 - **Marcus Garvey** (`games/garvey/`) has all eight chapters playable, from a Kingston print shop about 1908 to National Heroes Park today. It is new, so expect polish work. Read `docs/games/garvey.md` first.
