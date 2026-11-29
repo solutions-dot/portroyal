@@ -38,7 +38,10 @@ export function walkM() {   /* a steadier man's walk from the shared clip: damp 
     for (let i = 0; i < v.length; i += 4) { e.setFromQuaternion(q.set(v[i], v[i + 1], v[i + 2], v[i + 3])); e.set(avg.x + (e.x - avg.x) * kx, avg.y + (e.y - avg.y) * ky, avg.z + (e.z - avg.z) * kz); if (m[1] === 'Hips' || /Spine/.test(m[1])) e.x = avg.x * 0.4 + (e.x - avg.x);   /* less forward lean */
       q.setFromEuler(e); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; } }
   CL._wm = c; return c; }
-export const BOW = { '^Kneel': { Neck: 0.35, Head: 0.8, Spine2: 0.7, LeftShoulder: 0.3, RightShoulder: 0.3 } };   /* Kneel: keep 35% of the neck's bow, 80% of the head's and 70% of the upper chest's (a flat collar lies on the upper back; bowed fully, the neck pulled away and the collar stood up like a wing) */
+/* clips that tip the head down so far that the jaw goes into a shirt collar (the full check, 29 November 2026: Garvey 1916, the 1919 engineer, 11 to 28 mm in ShakeNo and NervousLook).
+   Only the forward tip of the neck and head is cut to this share of the clip's, measured from the Idle; the shake and the look round are kept whole. */
+export const CHIN_UP = { '^(ShakeNo|NervousLook)$': { Neck: 0.4, Head: 0.4 } };
+export const BOW = { '^Kneel': { Neck: 0.35, Head: 0.8, Spine2: 0.7, LeftShoulder: 0.3, RightShoulder: 0.3 }, '^ShakeNo$': { LeftShoulder: 0.35, RightShoulder: 0.35 } };   /* Kneel: keep 35% of the neck's bow, 80% of the head's and 70% of the upper chest's (a flat collar lies on the upper back; bowed fully, the neck pulled away and the collar stood up like a wing). ShakeNo: a third of its shrug (the full shrug pushed the throat and shoulder blades through a shirt by 12 to 16 mm, 29 November 2026) */
 /* Posture. From 16 to 21 November 2026 three trunk bones were turned by fixed amounts here for every clip (POSTURE), to undo a tipped ribcage. The real cause was that the
    clips force every body's bones to one skeleton's rest angles; fitRig() below now puts that right for every bone of every body, so POSTURE is no longer applied. It is kept
    only so a review can draw the old stance beside the new one: a dev page that sets globalThis.__noFit before the clips load gets the old behaviour (people-sheet g_noFit=1). */
@@ -154,6 +157,10 @@ export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() :
   const damp = BOW[Object.keys(BOW).find((k) => new RegExp(k).test(name)) || ''];   /* clips whose neck bows so far that a collar stands off the nape: the neck and head turn only part of the way from standing */
   if (damp && CL.Idle) for (const t of c.tracks) { const m = t.name.match(/mixamorig:?(\w+)\.quaternion$/); const k = m ? damp[m[1]] : undefined; if (k === undefined) continue; const it = CL.Idle.tracks.find((x) => x.name === t.name); if (!it) continue;
     const q0 = new THREE.Quaternion().fromArray(it.values, 0), q = new THREE.Quaternion(), v = t.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i); q0.clone().slerp(q, k).toArray(v, i); } }
+  const chin = CHIN_UP[Object.keys(CHIN_UP).find((k) => new RegExp(k).test(name)) || ''];
+  if (chin && CL.Idle) for (const t of c.tracks) { const m = t.name.match(/mixamorig:?(\w+)\.quaternion$/); const k = m ? chin[m[1]] : undefined; if (k === undefined) continue; const it = CL.Idle.tracks.find((x) => x.name === t.name); if (!it) continue;
+    const q0 = new THREE.Quaternion().fromArray(it.values, 0), i0 = q0.clone().invert(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), v = t.values;
+    for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i).premultiply(i0); e.setFromQuaternion(q); if (e.x > 0) e.x *= k; q.setFromEuler(e).premultiply(q0).toArray(v, i); } }   /* the delta from the Idle, its forward pitch (x) cut */
   if (SEATED.test(name)) { const t = c.tracks.find((k) => /Hips\.quaternion$/.test(k.name)); if (t) { const v = t.values, q0 = new THREE.Quaternion(v[0], v[1], v[2], v[3]), f = new THREE.Vector3(0, 0, 1).applyQuaternion(q0), fix = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(f.x, f.z)), q = new THREE.Quaternion();
     for (let i = 0; i < v.length; i += 4) { q.set(v[i], v[i + 1], v[i + 2], v[i + 3]).premultiply(fix); v[i] = q.x; v[i + 1] = q.y; v[i + 2] = q.z; v[i + 3] = q.w; } } }   /* seated clips face the way we set the person, not the way the clip turned */
   return c; }
