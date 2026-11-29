@@ -62,6 +62,7 @@ export const TONE = {
   "Listen to that hum. That is the power.": "excited", "Sit a while. You are safe now.": "sympathetic", "Only what you saw. That is what I will print.": "serious", "God bless, little one.": "affectionate",
   "Say goodnight to all four, now.": "content", "We must do better.": "determined", "They knew you cared.": "sympathetic",
   /* Garvey */
+  "Look, the neighbours are coming!": "excited", "We have begun. I am so glad.": "happy", "I am writing the names of the new members.": "proud",
   "There is our ship. She is old, but she is ours.": "proud", "I must speak to the crowd now.": "determined", "I must speak with the delegates now.": "determined",
   "Welcome, neighbours. Thank you for coming.": "grateful", "Welcome. You have come so far to be here.": "grateful", "Look. People are coming in.": "excited",
   "You spoke up. I will remember that.": "proud", "Mind the type!": "serious", "Mind the ink. It stains!": "serious", "Come and join us.": "excited", "I am glad I came.": "content",
@@ -73,6 +74,9 @@ export const NEW_VOICES = {
   "melissa|Miss Bev": ["dorraine", "74a89262-c877-4580-af34-28b50a665413", 0.97], "melissa|Keisha": ["smallgirl", "7ea04cdd-1d37-49f1-b724-e07f36db60de", 1.0],
   "melissa|Marlon": ["aiden", "798de757-6d19-4033-af82-22b5805e7c2b", 1.0], "melissa|The soldier": ["msn3", "1f2d4cc3-5950-41a5-bfda-c9801fab8a75", 0.97],
   "garvey|Market seller": ["rosie", "dc27725f-d567-40fc-bbb7-ffd55445fe5d", 0.97], "garvey|Young man": ["malegeneric", "0a97a9a1-2320-40a8-a867-7925ca0d48d2", 1.0],
+  /* owner, 29 November 2026: "give me a voice for amy and the other amy (one can be koffe).. no dorraine, no old lady", then "no shenssea" */
+  /* then: "amy ashwood should be Amira"; Amy Jacques Garvey stays Shauna ("no leave as is") */
+  "garvey|Amy Ashwood": ["amira", "dad7a35f-9f07-4f22-9834-5be3db014d36", 1.0], "garvey|Amy Jacques Garvey": ["shauna", "ed788daa-b057-48f5-9b02-b2bd28179002", 0.97],
   "garvey|Marcus Garvey": ["garvey", "98b523a0-0957-49a4-a1a8-ff3e9205ef59", 0.95],   /* his saved recreated voice (docs/games/garvey.md) */
 };
 /* the face's mood for a line that has none in its game (Port Royal's repeat lines, a few in Garvey) */
