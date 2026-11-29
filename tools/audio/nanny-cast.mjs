@@ -5,14 +5,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/nanny/", import.meta.url).pathname;
-const V = { mama: "ed788daa-b057-48f5-9b02-b2bd28179002", cubbenah: "2bd626f2-4c0c-44f0-940b-034afd5701eb", mimba: "c6f27449-17f7-4ec6-afcc-fc4ea217b099", quamin: "90543854-f1d7-4ed4-b265-44eeb96e4d80", beneba: "b883942d-facf-4719-917d-b164d2f3d93b", phibba: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
+const V = { mama: "ed788daa-b057-48f5-9b02-b2bd28179002", cubbenah: "2bd626f2-4c0c-44f0-940b-034afd5701eb", mimba: "c6f27449-17f7-4ec6-afcc-fc4ea217b099", quamin: "90543854-f1d7-4ed4-b265-44eeb96e4d80", beneba: "dad7a35f-9f07-4f22-9834-5be3db014d36", phibba: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
 export const CAST = { Mama: ["mama", "content", 0.95], Cubbenah: ["cubbenah", "content", 0.97], "Auntie Mimba": ["mimba", "content", 0.93], Quamin: ["quamin", "content", 0.97], Beneba: ["beneba", "content", 1.03], Phibba: ["phibba", "sad", 0.95] };
 /* the scene's mood, by the order lines appear in the file (see the numbered dump: node tools/audio/nanny-cast.mjs --list) */
 const MOOD = (who, i, t) => {
   if (who === "Mama") { if (i <= 4) return ["neutral", 0.9]; if (i >= 64 && i <= 68) return ["excited", 1.05]; if (i >= 67 && i <= 76 || i === 63) return ["sad", 0.9]; return null; }
   if (who === "Cubbenah") { if (i === 31) return ["excited", 1.03]; if (i >= 55 && i <= 57) return ["neutral", 0.93]; if (i === 60 || i >= 81 && i <= 84) return ["sad", 0.92]; return null; }
   if (who === "Quamin") { if (i >= 8 && i <= 10) return ["neutral", 0.9]; if (i === 44) return ["neutral", 0.95]; return null; }
-  if (who === "Beneba" && i === 69) return ["excited", 1.05];
+  if (who === "Beneba") {   /* Amira (a bright, bossy village girl), directed line by line (29 November 2026) */
+    const D = { "Are you new?": ["curious", 1.0], "I was born": ["proud", 1.0], "I will show you": ["excited", 1.05], "The gardens": ["content", 1.0], "I cannot find": ["anxious", 1.05], "She hides": ["affectionate", 0.97], "Phibba is taller": ["affectionate", 1.0], "A paper has come": ["curious", 0.97], "It lies on": ["content", 0.97], "Let us play": ["curious", 1.0], "Good!": ["proud", 1.0] };
+    const k = Object.keys(D).find((p) => t.startsWith(p));
+    return k ? D[k] : null;
+  }
   return null;
 };
 if (import.meta.url === `file://${process.argv[1]}`) {

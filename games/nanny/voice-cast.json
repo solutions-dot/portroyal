@@ -268,10 +268,10 @@
   "who": "Beneba",
   "text": "Are you new? I am Beneba.",
   "spoken": "Are you new? I am Beneba.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "curious",
+  "speed": 1,
   "stem": "c-cd838f61"
  },
  {
@@ -279,10 +279,10 @@
   "who": "Beneba",
   "text": "I was born on a Tuesday. That is my name.",
   "spoken": "I was born on a Tuesday. That is my name.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "proud",
+  "speed": 1,
   "stem": "c-76ad50dd"
  },
  {
@@ -290,10 +290,10 @@
   "who": "Beneba",
   "text": "I will show you everything!",
   "spoken": "I will show you everything!",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "excited",
+  "speed": 1.05,
   "stem": "c-0d0a5a8d"
  },
  {
@@ -301,10 +301,10 @@
   "who": "Beneba",
   "text": "The gardens, the big cotton tree, the high rock.",
   "spoken": "The gardens, the big cotton tree, the high rock.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
   "emotion": "content",
-  "speed": 1.03,
+  "speed": 1,
   "stem": "c-ee0e7cf5"
  },
  {
@@ -763,9 +763,9 @@
   "who": "Beneba",
   "text": "I cannot find Phibba! My little sister!",
   "spoken": "I cannot find Phibba! My little sister!",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "excited",
+  "emotion": "anxious",
   "speed": 1.05,
   "stem": "c-8fc2bc0c"
  },
@@ -774,10 +774,10 @@
   "who": "Beneba",
   "text": "She hides by the cotton tree when she is scared.",
   "spoken": "She hides by the cotton tree when she is scared.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "affectionate",
+  "speed": 0.97,
   "stem": "c-8498ae65"
  },
  {
@@ -939,10 +939,10 @@
   "who": "Beneba",
   "text": "Phibba is taller than me now!",
   "spoken": "Phibba is taller than me now!",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "affectionate",
+  "speed": 1,
   "stem": "c-72f4ae40"
  },
  {
@@ -950,10 +950,10 @@
   "who": "Beneba",
   "text": "A paper has come. It has Nanny’s name on it.",
   "spoken": "A paper has come. It has Nanny's name on it.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "curious",
+  "speed": 0.97,
   "stem": "c-719f5ce7"
  },
  {
@@ -961,10 +961,10 @@
   "who": "Beneba",
   "text": "It lies on the flat stone. Come and see.",
   "spoken": "It lies on the flat stone. Come and see.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
   "emotion": "content",
-  "speed": 1.03,
+  "speed": 0.97,
   "stem": "c-73099f74"
  },
  {
@@ -972,10 +972,10 @@
   "who": "Beneba",
   "text": "Let us play a game. How do we know things?",
   "spoken": "Let us play a game. How do we know things?",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "curious",
+  "speed": 1,
   "stem": "c-adc01567"
  },
  {
@@ -983,10 +983,10 @@
   "who": "Beneba",
   "text": "Good! Now you know how to ask.",
   "spoken": "Good! Now you know how to ask.",
-  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "beneba",
-  "emotion": "content",
-  "speed": 1.03,
+  "emotion": "proud",
+  "speed": 1,
   "stem": "c-06d2ed11"
  }
 ]
