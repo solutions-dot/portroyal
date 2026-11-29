@@ -28,3 +28,9 @@ footer .pp-analytics {
   cursor: pointer;
 }
 .pp-menu-loading .games { visibility: hidden; }
+
+#pp-startup-art.is-revealing { animation: pp-opening-reveal 420ms ease-out both; }
+@keyframes pp-opening-reveal { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #pp-startup-art.is-revealing { animation-duration: 1ms; }
+}
