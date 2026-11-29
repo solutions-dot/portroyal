@@ -32,11 +32,13 @@ import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.j
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, gullCry, chirp, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
+import { pushLoad } from '../../../engine/pushload.js';   /* a wheelbarrow pushed by a navvy: handles in the hands, wheel on the ground */
+import { loadProps, propModel } from '../../../engine/propmodels.js';
 import { carryLoad } from '../../../engine/carryload.js';   /* a carried load goes down on the ground and is taken up with the bend (docs/ENGINE.md, "Carried loads") */
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
 import { ENV, mixEnv, makeRig, TRACK_Y } from './common.js';
 import { makeSmoke, spin } from './trains.js';
-import { lantern, hamper, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
+import { lantern, hamper, earthHeap, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
 import { buildRoad, buildStation45, buildRide45, buildHill } from './places1.js';
 import { buildKingston57, buildCoach, buildBeach, buildCrash, buildMemorial } from './places2.js';
 import { CHAPTERS, CHAPTER_END, TALK, LATER, JOURNAL, LINE_MOOD } from './content.js';
@@ -174,6 +176,9 @@ function makeBody(s) {
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](); if (o.userData.instrument) { strap(m, o); continue; } carry(bone, o, GRIP[prop]); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) s._flame = o.userData.flame; }
   if (s.lamp) { const o = lantern(); carry('RightHand', o, GRIP.lantern); m.userData.held.push({ obj: o, bone: 'RightHand', label: 'lamp' }); s._flame = o.userData.flame; }
   if (!seated && !s.noSpread) spreadArms(m, /^(woman|girl|guide)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets (engine/grip.js) */
+  if (s.life && s.life.push) {   /* a pushed barrow (engine/pushload.js): its handles in the hands, its wheel on the ground, in every clip; earth in it on the way to the tip */
+    s.life.show = (n, on) => { m.userData.loadOn = on; if (m.userData.heap) m.userData.heap.visible = on; };   /* set now: engine/ambient.js copies the spec when the person is added */
+    loadProps([s.life.push]).then(() => { const b = propModel(s.life.push); if (!b) return; const heap = earthHeap(); b.add(heap); heap.visible = !!m.userData.loadOn; m.userData.heap = heap; pushLoad(m, b); }); }
   const load = s.life && s.life.load; if (load) {   /* a load carried by a background worker: engine/carryload.js moves it with the bend, so it is put down on the ground and taken up from it (owner, 28 November 2026) */
     const sheet = { obj: null, make: null, lift: 0, held: 0.15 }, bunch = () => { const w = new THREE.Group(), o = bananaBunch(0.9); o.rotation.z = PI / 2; w.add(o); w.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()); o.position.set(-c.x, -c.y, -c.z); w.userData.half = bb.getSize(new THREE.Vector3()).y / 2; return w; };   /* the bunch lies centred on the head, not hung out to one side from its stalk end (owner, 21 Nov 2026) */
     if (load === 'basket') { const o = hamper(0x9a7a48); o.userData.noBatch = true; hold(m, 'Head', o, GRIP.basket); steadyLoad(m, o); Object.assign(sheet, { obj: o, make: () => hamper(0x9a7a48) }); }
@@ -1110,7 +1115,7 @@ function devViews() {
   if (shot === 'card1') go('coach', 52, 2, 0, -PI / 2, 0, q.has('night') ? ENV.night : undefined).then((P) => { if (q.has('night')) { setRigTheme(P, 'night'); P.lamp.intensity = 9; RIDE.kind = 'diesel'; } crashIntro(); });   /* &night: the coach lit as at half past eleven (the trailer) */
   if (shot === 'journal1') go('road', 10, -27, 4.2, 0, 0).then(() => { for (const id of ['slowroad', 'higglers', 'free', 'cause']) unlock(id, true); openJournal('cause'); });
   if (shot === 'chap1') go('road', 10, -27, 4.2, 0, 0).then(() => { best = 35; modelsReady = true; openChapters(); });
-  if (shot === 'at') { const n = (k, d) => +(q.get(k) ?? d); go(q.get('p') || 'road', n('st', 10), n('x', 0), n('z', 0), n('yaw', 0), n('pitch', 0)); }   /* any spot in any place: ?shot=at&p=<place>&st=&x=&z=&yaw=&pitch= (used to look at the doors) */
+  if (shot === 'at') { const n = (k, d) => +(q.get(k) ?? d); go(q.get('p') || 'road', n('st', 10), n('x', 0), n('z', 0), n('yaw', 0), n('pitch', 0)).then(() => { const draw = renderer.render; renderer.render = () => {}; for (let i = 0, k = n('t', 0) * 20; i < k; i++) update(0.05); renderer.render = draw; document.title = 'AT ' + n('t', 0); }); }   /* &t=<seconds>: the place lives that long first (stepped, not drawn) */   /* any spot in any place: ?shot=at&p=<place>&st=&x=&z=&yaw=&pitch= (used to look at the doors) */
   if (V[shot]) go(...V[shot]).then((P) => {
     if (shot === 'st3') { /* the governor's end */ }
     if (shot === 'hill2' || /^loco/.test(shot)) { P.train.visible = true; P.train.position.x = 0; }

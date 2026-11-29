@@ -32,7 +32,7 @@ export function buildRoad() {
   for (let i = 0; i < 6; i++) box(5.6, 0.1, 0.12, TM.steel, 24, 0.1 + i * 0.12, -4.7 + (i % 2) * 0.2, g); for (let i = 0; i < 7; i++) box(2.6, 0.14, 0.22, solid(0x6b4a30, 0.95), 29, 0.1 + i * 0.15, -4.8, g);
   walls.push([21, -5.4, 27, -4]); walls.push([27.6, -5.6, 30.4, -4]);
   for (const x of [26, 32, 38]) { const p = surveyPole(); p.position.set(x, 0, -3.5); g.add(p); walls.push([x - 0.18, -3.68, x + 0.18, -3.32]); }   /* nobody walks through a pole */
-  const wb = grp(g, 36, 0, -6.6); box(0.9, 0.1, 0.5, TM.woodDark, 0, 0.45, 0, wb); cyl(0.2, 0.2, 0.06, TM.wood, 0.3, 0.2, 0.3, wb, 10).rotation.x = PI / 2;
+  /* the wheelbarrow is the real model now, pushed by a navvy along the bank (life.js, engine/pushload.js); the box-and-wheel stand-in that stood here is gone */
   /* the mule, her load and a heap of baskets by Mass Dudley */
   const bess = mule(); bess.userData.noBatch = true; bess.position.set(-26, 0, 2.8); bess.rotation.y = -0.15; g.add(bess); walls.push([-27, 1.9, -24.4, 3.7]);
   const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-28.2 + i * 1.15, 0, 5.2 + (i % 2) * 0.25); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); });   /* the three loads, waiting on the ground */

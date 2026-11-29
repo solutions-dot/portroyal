@@ -41,6 +41,7 @@ import { snapMeshes, auditSeated } from './audit.js';   /* dev checks only (ambi
 const PLAIN_IDLE = /^(Idle|IdleM|OldIdle)$/;   /* the plain standing idles (widenIdles) */
 /* ---------- settings ---------- */
 const DEF = {
+  afterTalk: [8, 12], afterTalkNear: 4.5,   /* after a talk: seconds a person keeps facing you while you stay within afterTalkNear metres */
   full: 14, mid: 30, far: 55, cull: Infinity,   /* metres from the player: full detail, every few frames, a light copy (n.lo) beyond far, hidden beyond cull */
   maxFull: 14, midEvery: 3, farEvery: 8,        /* at most maxFull people get full detail; the rest update their mixer every midEvery or farEvery frames */
   r: 0.24, kidR: 0.19,                          /* body radius for personal space */
@@ -279,6 +280,7 @@ export function createAmbient(opts = {}) {
       const atTo = Math.hypot(s.to[0] - n.x, s.to[1] - n.z) < Math.hypot(s.from[0] - n.x, s.from[1] - n.z); a.leg = atTo ? 0 : 1;   /* where they really are decides, and where they go next */
       const want = !atTo;   /* at spec.from they pick up, at spec.to they put down, never by flipping (owner, 21 Nov 2026: they picked the bunch up again at the wagon) */
       if (s.drop && a.carrying === want) { pause(n, ...(s.wait || [1, 3])); return; }   /* nothing to pick up or put down here: no bend */
+      if (s.drop && want && s.takeUp === false) { a.carrying = true; if (s.show) s.show(n, true); pause(n, ...(s.wait || [3, 8])); return; }   /* spec.takeUp false: the load is put in for them at this end (a barrow filled by the men digging), no bend; only the far end has the bend clip (BarrowDump) */
       const pk = s.pick || 'PickUp'; if (s.drop && has(n, pk)) { play(n, pk, { once: true, speed: 1 }); a.st = 'pick'; a.t = a.t0 = clipLen(n, pk) * 0.95; a.pL = clipLen(n, pk); a.pb = bendAt(n, pk); a.half = a.t - clipLen(n, pk) * a.pb; if (s.hand) s.hand.start(n, a.leg === 1);   /* spec.hand (engine/carryload.js): the load travels with the bend */   /* the load changes hands at the bottom of the bend, read from the clip itself (owner, 22 Nov 2026: the bunch reached the ground when they were already standing up again) */ a.swapped = false; stand(n); a.clip = pk; return; }
       if (s.drop) { a.carrying = a.leg === 1; if (s.show) s.show(n, a.carrying); if (!a.carrying && s.put) s.put(n); }
       pause(n, ...(s.wait || [3, 8])); return; }
@@ -449,9 +451,14 @@ export function createAmbient(opts = {}) {
     for (const n of people) {
       const a = n.amb; if (a.gone) continue;
       a.t -= dt; a.clipT += dt; if (a.glance && (a.glance.t -= dt) <= 0) a.glance = null;
+      const talkNow = W.talking === n; if (a.wasTalk && !talkNow) a.afterTalk = O.afterTalk[0] + a.rnd() * (O.afterTalk[1] - O.afterTalk[0]); a.wasTalk = talkNow;   /* a talk just ended: see afterTalk below */
       if (a.held || W.talking === n) { if (a.walking) stand(n, idleFor(n)); if (n.m && W.talking === n) { a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); turnStep(n, dt, 3); } }
       else if (a.st === 'aside' || makeWay(n, dt)) { if (walkStep(n, dt)) { if (onKeepOff(keepOff(), n.x, n.z, a.r)) { a.st = 'start'; a.t = 0; stand(n); } else pause(n, 0.8, 2); } if (a.st === 'stuck') pause(n, 0.5, 1); }   /* stepped aside onto a story path: walk on at once */
-      else { const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt); if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.6); }
+      else { const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
+        /* after a talk (owner, 29 November 2026: people "turn their back to you when they finish speaking.. that feels rude"): for a few seconds, while you are still close,
+           a person who stays where they are keeps facing you; one whose task takes them away simply walks off. Then they turn back to what they were doing, slowly. */
+        if (a.afterTalk > 0) { a.afterTalk -= dt; const dp = Math.hypot(W.px - n.x, W.pz - n.z); if (dp > O.afterTalkNear) a.afterTalk = 0; else if (!a.walking) a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); }
+        if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, a.afterTalk > 0 ? 3 : 1.2); }
       if (n.m) { if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; } if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;

@@ -196,3 +196,21 @@ test('life.cue: the story makes a background person do something now; they take 
   for (let f = 0; f < 30 * 12; f++) life.tick(1 / 30); assert.notEqual(n.amb.clip, null);
   assert.equal(life.cue(n, 'Fly'), false, 'a clip the body lacks is refused');
 });
+
+/* after a talk (owner, 29 November 2026): a watcher does not turn their back the moment the talk ends. While the player stays close they keep
+   facing the player for a while, then turn back slowly to what they were watching. */
+test('after a talk a person keeps facing you for a while, then turns back to their task', () => {
+  N = 0; const life = createAmbient({ bounds: PLACE.bounds, walls: [], seed: 3, stride: () => STRIDE });
+  const n = person(10, 10); life.add(n, { kind: 'watch', at: [10, 2], react: [] }); const P = { px: 10, pz: 11.4 };   /* they watch north (-z); you stand south of them */
+  const toYou = Math.atan2(P.px - n.x, P.pz - n.z), off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  for (let i = 0; i < 90; i++) life.tick(1 / 30, { ...P, talking: n });
+  assert.ok(off(n.m.rotation.y, toYou) < 0.2, 'facing you during the talk');
+  for (let i = 0; i < 150; i++) life.tick(1 / 30, P);   /* five seconds after the talk */
+  assert.ok(off(n.m.rotation.y, toYou) < 0.3, 'still facing you five seconds after the talk, not turned away');
+  for (let i = 0; i < 30 * 20; i++) life.tick(1 / 30, P);   /* twenty seconds on */
+  assert.ok(off(n.m.rotation.y, toYou) > 1.5, 'back to what they were watching in the end');
+  for (let i = 0; i < 90; i++) life.tick(1 / 30, { ...P, talking: n });
+  for (let i = 0; i < 60; i++) life.tick(1 / 30, { px: 10, pz: 18 });   /* talk again, then walk well away: the spell ends at once */
+  for (let i = 0; i < 30 * 6; i++) life.tick(1 / 30, { px: 10, pz: 18 });
+  assert.ok(off(n.m.rotation.y, Math.atan2(0, 18 - 10)) > 1.5, 'once you walk away they go back to their task');
+});

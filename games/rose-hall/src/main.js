@@ -1,3 +1,4 @@
+import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { touchFirst } from '../../../engine/device.js';
 import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
@@ -545,6 +546,7 @@ async function waits(st) {
     cue("end");
   }
 }
+const TC = createTalkCam();   /* engine/talk-cam.js: the view eases to the person talking and keeps their head clear of the dialogue box (a child standing close sat behind it: owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -552,8 +554,7 @@ function talk(n) {
     L = response?.kind === "story" ? TALK[S.stage]?.[n.id] : [response?.line || "I have no more to say."];
   if (!L?.length) return;
   talking = n;
-  S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
-  S.pitch = Math.atan2(0.15, Math.hypot(S.x - n.x, S.z - n.z));
+  TC.begin();
   world().storyLife.hold(n, true);
   const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
@@ -568,6 +569,7 @@ function talk(n) {
     },
     () => {
       DC.end();
+      TC.end();
       world().storyLife.hold(n, !!n.fol);
       if (n.m.userData.seatAnchor) n.ctl.play("SitIdle");
       else n.ctl.rest();
@@ -800,6 +802,7 @@ canvas.addEventListener("pointermove", (e) => {
     const dx = e.clientX - look.x,
       dy = e.clientY - look.y;
     look.moved += Math.abs(dx) + Math.abs(dy);
+    if (look.moved > 8) TC.cancel();   /* the player looks away during a talk: the player wins */
     S.yaw -= dx * 0.005;
     S.pitch = Math.max(-1.15, Math.min(1.15, S.pitch - dy * 0.004));
     look.x = e.clientX;
@@ -987,7 +990,9 @@ function tick(dt, now = performance.now()) {
     camera.position.set(T.pos[0] + Math.sin(k) * 0.6, T.pos[1] + Math.sin(k * 1.7) * 0.06, T.pos[2] + Math.sin(k * 0.8) * 0.35);
     camera.lookAt(...T.look);
   } else {
-    camera.position.set(S.x, GAME.eye, S.z);
+    const head = talking ? speakerHead(talking) : null;
+    camera.position.set(S.x, TC.eye(GAME.eye, head, dt), S.z);   /* down to a child's eye level while she talks, then back up (engine/talk-cam.js) */
+    if (talking && TC.on) TC.step(S, camera.position, head, dt);   /* engine/talk-cam.js */
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }
   ridges.group.position.set(camera.position.x, 0, camera.position.z);

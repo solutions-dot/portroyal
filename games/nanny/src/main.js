@@ -44,7 +44,7 @@ import { addRecap } from '../../../engine/recap.js';   /* three things you learn
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { HATS, LOOKS, KID } from './cast.js';
-import { musket, lantern, horn, leafCloak, beads, attach, basketOf, cockedHat } from './props.js';
+import { musket, lantern, horn, leafCloak, beads, sash, attach, basketOf, cockedHat } from './props.js';
 import { lifeFor, lifeKey, MOOD } from './life.js';
 import { animCheck } from './animcheck.js';   /* dev check only (?test=anim), dropped from the public build */
 import { checkAll, CHECKS } from '../../../engine/checks.js';   /* dev only: every shared check at once (?test=all) */
@@ -150,7 +150,7 @@ function makeBody(s) {
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](s), G = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.3, G.lift || 0), straighten: G.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) m.userData.flame = o.userData.flame; }
   if (s.lampLight) { const L = new THREE.PointLight(0xffc878, 5.5, 15, 1.6); L.position.set(0.35, 0.95, 0.35); m.add(L); m.userData.lamp = L; }
   if (s.cocked) cockedHat(m, (s.tint && s.tint.Hat) || 0x16141a, (s.tint && s.tint.Bands) || 0xd8d0b8);   /* the 1730s soldiers' three-cornered hat, in place of the builder's round felt hat (props.js) */
-  if (s.cloak) leafCloak(m, (s.x * 7 + s.z * 3) | 0); if (s.beads) attach(m, 'Neck', beads(), [0, 0.0, 0.015]);
+  if (s.cloak) leafCloak(m, (s.x * 7 + s.z * 3) | 0); if (s.beads) attach(m, 'Neck', beads(), [0, 0.0, 0.015]); if (s.sash) sash(m);
   if (s.life?.load === 'basket') {
     const basket = basketOf('yam');
     basket.scale.set(1.15, 0.8, 1.15);
@@ -228,7 +228,8 @@ function pathS(d, x, z) { let b = 1e9, s = 0, out = 0; for (let i = 1; i < d.len
 function blockedAt(P, x, z, r = 0.25) { if (!P.G.walkable(x, z, Math.min(0.15, r * 0.5))) return true; for (const s of P.solids) if (Math.hypot(s[0] - x, s[1] - z) < s[2] + r * 0.4) return true; return false; }
 /* what engine/follow.js needs to know each frame: where you are, what is solid, who else is about, and how a person stands on the land */
 function followWorld() { const P = P_(); return { px: state.x, pz: state.z, blocked: (x, z, r) => blockedAt(P, x, z, r), walls: P.solidBoxes, bounds: P.bounds, others: P.npcs.filter((o) => o.m && o.m.visible), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw }, place: (n) => stand(n, P.G) }; }
-function stand(n, G) { const m = n.m, g = G.h(n.x, n.z); m.position.x = n.x; m.position.z = n.z; m.position.y += g - (m.userData.ground || 0); m.userData.ground = g; }
+function stand(n, G) { const m = n.m, g = n.ground !== undefined ? n.ground : G.h(n.x, n.z);   /* someone given a height of their own (Nanny on the flat stone on top of the high rock) keeps it: the land under the rock is metres below her feet */
+  m.position.x = n.x; m.position.z = n.z; m.position.y += g - (m.userData.ground || 0); m.userData.ground = g; }
 /* ---------- background life (engine/ambient.js; who does what is in life.js). One life for each set of people who are in a place together (their `when`),
    one for the story people of that set, and one for far figures on open hillside. A life runs only while its people are in the scene. It moves, turns, animates
    and grounds the people it owns; npcTick and the loops in update() leave them alone. Whoever the story takes (a guide, a follower, a runner: n.fol) is taken
@@ -639,7 +640,7 @@ async function nannyScene() {   /* Nanny is seen once, far off on the high rock,
   lifeTick(P, 0); lifeHold(P, true); for (const e of P.extras) if (!e.hidden && !e.far && e.m) e.ry0 = Math.atan2(S.rock[0] - e.x, S.rock[2] - e.z); for (const e of P.npcs) if (e.m && !e.far) e.m.rotation.y = Math.atan2(S.rock[0] - e.x, S.rock[2] - e.z);   /* everyone stops and looks up at the rock */
   say(SAY.nanny1, 3600); const a = eyeNow(), rk = [S.rock[0], S.rock[1] + 1.2, S.rock[2]];
   await cut(a, [1, 1.5, 9], [0, 2, 0], rk, 3.5); if (ep !== EP) return; say(SAY.nanny2, 4200);
-  await cut([1, 1.5, 9], [-1.5, 1.7, 6.5], rk, rk, 5, 40); if (ep !== EP) return; say(SAY.nanny3, 4600); await wait(4200); if (ep !== EP) return;
+  await cut([1, 1.5, 9], [-1.5, 1.7, 6.5], rk, [S.rock[0], S.rock[1] + 0.95, S.rock[2]], 5, 7);   /* a long slow push in until she fills the middle of the picture on the flat stone (owner, 29 November 2026: at 40 degrees she was a speck against the trees) */ if (ep !== EP) return; say(SAY.nanny3, 4600); await wait(4200); if (ep !== EP) return;
   finish();
 }
 

@@ -21,7 +21,7 @@ import { showCinematicSkip } from '../../../engine/cine.js';
 import * as THREE from 'three';
 import { groundFeet } from '../../../engine/anim.js';
 import { LOOKS, BODIES, loadBase, makeBody } from './cast.js';
-import { arm, disarm, modeOf, PISTOL_CLIPS } from './weapons.js';
+import { arm, disarm, modeOf, weaponTick, PISTOL_CLIPS } from './weapons.js';
 import { pose, POSES } from './clips.js';
 import { pace, strideOf } from './walk.js';
 import { buildStreet } from './street.js';
@@ -213,7 +213,7 @@ function atCover(a, st, T, dt, camera) {
       const e = Math.abs(wrap(faceFor(a.bodyId, a.kind, restClip, a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y) - b.rotation.y)); a.low = a.low ? e > 0.08 : e > 0.25;
       const ya = a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y;   /* a raised pistol aims at the target itself */
       if (a.low) { play(a, 'CrouchIdle'); turnTo(a, faceFor(a.bodyId, a.kind, restClip, ya), dt, 3); } else { play(a, C.rest); aimAt(a, ya, dt); }
-    } else { play(a, C.rest); aimAt(a, y, dt); }   /* the chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
+    } else { play(a, C.rest); aimAt(a, y, dt, FIGHT.T - (a.downAt ?? -9) < 1 ? 4.5 : 3); }   /* just down from a burst: turn back from the side-on firing stance a little faster. The chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
     if (a.stT > 0) return;
     if (a.low) return;   /* still turning with the pistol down */
     if (T >= st.fight) { next(a); return; }   /* time to move on: only from a rest, never in the middle of a burst */
@@ -223,15 +223,21 @@ function atCover(a, st, T, dt, camera) {
   }
   const tp = a.target.b.position, yaw = Math.atan2(tp.x - p.x, tp.z - p.z), blocked = clearance(a, tp.x, tp.z) <= CLEAR || lineBlocked(a, tp.x, tp.z);
   if (a.st === 'rise') {   /* still crouched: turn until the fire clip will point at the target, then stand and fire */
-    play(a, C.rest); const err = aimAt(a, yaw, dt);   /* by the weapon if the rest holds it up, else by the chest: measured, not estimated from the fire clip */
-    if (blocked) { a.st = 'rest'; a.stT = rnd(1, 2); return; }
-    if (err < 0.1 || a.stT <= 0) { a.st = 'fire'; a.stT = rnd(1.6, 3.4); a.fireT = 0; a.shotT = rnd(0.35, 0.7); }
+    /* turn, still crouched, until the FIRE clip will point the weapon at the target (owner, 29 November 2026: "the policeman in front looks like he is firing
+       behind him"). Turning by the chest here, then standing after a one second timeout whatever the error, raised the weapon 65 to 70 degrees off (the fire
+       clip has its own twist) and swung it across the street, away from the gunmen, before it came round. Now the weapon only comes up once it will be
+       within about 6 degrees (20 after the second, longer wait); a rest that holds the weapon up turns by the weapon itself, as before. */
+    play(a, C.rest); if (blocked) { a.st = 'rest'; a.stT = rnd(1, 2); return; }   /* no clear line: stay down, facing the other side; turn into the stance only for a shot that can be taken */
+    const up = modeOf(a.b) === 'hands', err = up || !fireClip ? aimAt(a, yaw, dt) : turnTo(a, faceFor(a.bodyId, a.kind, fireClip, yaw), dt, 3);
+    if (err < 0.1 || (a.stT <= 0 && err < 0.35)) { a.st = 'fire'; a.stT = rnd(1.6, 3.4); a.fireT = 0; a.shotT = rnd(0.35, 0.7); }
+    else if (a.stT < -2) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = rnd(0.8, 1.6); }   /* could not come round (a wall, a car): stay down and choose again */
     return;
   }
   /* firing */
-  if (blocked) { a.st = 'rest'; a.stT = rnd(1.2, 2); play(a, C.rest); return; }   /* a friend in the way: lower at once, before this frame's raise */
+  if (blocked) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = rnd(1.2, 2); play(a, C.rest); return; }   /* a friend in the way: lower at once, before this frame's raise */
   play(a, C.fire); a.fireT += dt; const err = a.fireT > 0.35 ? aimAt(a, yaw, dt) : turnTo(a, faceFor(a.bodyId, a.kind, fireClip, yaw), dt, 3);   /* once the weapon is up, aim by the weapon itself */
-  if (blocked || a.stT <= 0) { a.st = 'rest'; a.stT = blocked ? rnd(1.2, 2) : rnd(1.4, 3.8); return; }   /* a friend in the way: stop at once */
+  if (a.fireT > 0.35 && err > 0.45) { a.st = 'rise'; a.stT = 1; play(a, C.rest); return; }   /* a raised weapon well off the target never stays up: lower it and turn first */
+  if (blocked || a.stT <= 0) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = blocked ? rnd(1.2, 2) : rnd(1.4, 3.8); return; }   /* a friend in the way: stop at once */
   if (err < 0.08 && a.fireT > 0.45 && endSoft > 0) { a.shotT -= dt; if (a.shotT <= 0) { fire(a, camera); a.shotT = rnd(0.25, 0.75) / Math.max(0.35, endSoft); } }
 }
 export function tick(dt) {
@@ -334,7 +340,10 @@ export function after(now) {
 }
 
 /* dev only (?scene=fight&at=22): jump the scene forward to a moment, playing it quickly, so a picture can be taken there */
-export function skip(to) { while (FIGHT.on && !FIGHT.freeze && !FIGHT.ended && FIGHT.T < to) { tick(0.05); for (const b of FIGHT.bodies) b.userData.anim.mx.update(0.05); } }
+/* jump the scene on (the player skips ahead, or a dev view): every step poses the bodies AND their weapons, as the frame loop does. Without weaponTick here
+   the aim (aimDir reads where the weapon points) was measured from weapons left where they were, so after a skip people faced 60 to 70 degrees off their
+   targets with their weapons raised (owner, 29 November 2026: "the policeman in front looks like he is firing behind him"). */
+export function skip(to) { while (FIGHT.on && !FIGHT.freeze && !FIGHT.ended && FIGHT.T < to) { tick(0.05); for (const b of FIGHT.bodies) { b.userData.anim.mx.update(0.05); if (b.visible) groundFeet(b); weaponTick(b); } } }
 
 /* for the place audit: every spot a person stands at (their start and the end of each walk or run, where they stop or take cover), and every walk and run as a route
    (auditPlace checks a body every 30 cm along each route, so nobody runs through a car or a wall) */

@@ -1,4 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
+import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { propSnap } from "../../../engine/audit-props.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -874,6 +875,7 @@ async function waits(st) {
     cue("end");
   }
 }
+const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -890,8 +892,7 @@ function talk(n) {
         : [response?.line || "It is good to have company."];
   if (!L?.length) return;
   talking = n;
-  S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
-  S.pitch = Math.atan2(0.15, Math.hypot(S.x - n.x, S.z - n.z));
+  TC.begin();
   world().familyLife.hold(n, true);
   const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
@@ -906,6 +907,7 @@ function talk(n) {
     },
     () => {
       DC.end();
+      TC.end();
       world().familyLife.hold(n, !!n.fol);
       if (n.m.userData.seatAnchor) n.ctl.play("SitIdle");
       else n.ctl.rest();
@@ -1092,6 +1094,7 @@ canvas.addEventListener("pointermove", (e) => {
     const dx = e.clientX - look.x,
       dy = e.clientY - look.y;
     look.moved += Math.abs(dx) + Math.abs(dy);
+    if (look.moved > 8) TC.cancel();   /* the player looks away during a talk: the player wins */
     S.yaw -= dx * 0.005;
     S.pitch = Math.max(-1.15, Math.min(1.15, S.pitch - dy * 0.004));
     look.x = e.clientX;
@@ -1314,7 +1317,9 @@ function tick(dt, now = performance.now()) {
       !(S.stage >= 64 && S.stage <= 68);
     const sea = Q.id === "deck48" && !reduced,
       tt = now / 1000;
-    camera.position.set(S.x, (adult ? 1.55 : 1.28) + (sea ? Math.sin(tt * 0.7) * 0.05 : 0), S.z);
+    const head = talking ? speakerHead(talking) : null;
+    camera.position.set(S.x, TC.eye((adult ? 1.55 : 1.28) + (sea ? Math.sin(tt * 0.7) * 0.05 : 0), head, dt), S.z);   /* down to a short speaker's eye level while they talk (engine/talk-cam.js) */
+    if (talking && TC.on) TC.step(S, camera.position, head, dt);
     camera.rotation.set(S.pitch + (sea ? Math.sin(tt * 0.52) * 0.006 : 0), S.yaw, sea ? Math.sin(tt * 0.41) * 0.018 : 0, "YXZ");
   }
   findNear();
