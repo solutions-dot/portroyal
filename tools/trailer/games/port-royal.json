@@ -1,0 +1,43 @@
+{
+ "title": "Port Royal Earthquake",
+ "years": "1690 to 1692",
+ "colour": "#FFB627",
+ "say": "Walk the town before the sea takes it.",
+ "score": "games/port-royal/site/scores/score-story.mp3",
+ "scoreFrom": 0,
+ "scoreThen": {
+  "file": "games/port-royal/site/scores/score-event.mp3",
+  "at": 4.4,
+  "from": 20
+ },
+ "clips": {
+  "pier": {
+   "url": "games/port-royal/site/index.html?shot=ships",
+   "secs": 5,
+   "keys": [
+    "KeyW"
+   ]
+  },
+  "street": {
+   "url": "games/port-royal/site/index.html?shot=thumb",
+   "secs": 5,
+   "keys": [
+    "KeyW"
+   ]
+  },
+  "quake": {
+   "url": "games/port-royal/site/index.html?shot=abbarun",
+   "secs": 8
+  },
+  "boat": {
+   "url": "games/port-royal/site/index.html?shot=quake3",
+   "secs": 6
+  }
+ },
+ "shots": [
+  { "clip": "pier", "from": 0.0, "dur": 2.4 },
+  { "clip": "street", "from": 0.0, "dur": 2.2 },
+  { "clip": "quake", "from": 1.4, "dur": 4.2 },
+  { "clip": "boat", "from": 0.3, "dur": 2.8 }
+ ]
+}

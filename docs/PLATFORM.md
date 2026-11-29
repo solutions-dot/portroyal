@@ -110,6 +110,44 @@ It trusts the browser, so it can be gamed: anyone can post any number, as often 
 
 **Checking it** (done for this version, repeat after changes): screenshots at 1280 by 720, 800 by 500, 414 by 706, 360 by 640 and 320 by 568 of the menu, a kind chosen, both steps of the profile dialog, a sheet with a rating, the strip after a visit and a rating, and (with two 13 cards added to the served page for the test only) the badge and the warning card. Also the keyboard alone, `?intro=1`, storage that throws, JavaScript off, and a fake ratings server.
 
+## Trailers on the cards
+
+Owner, 29 November 2026: a short trailer of 10 to 15 seconds for each game, "showing some scenes quickly" to interest the visitor, usable on YouTube too. The card has a button beside "Go there" that says **Trailer**, and it plays the sharp film ("the high quality looks better.. low quality not so great"). A first version played a small silent film on the card by itself; the owner did not like its quality, so it is gone.
+
+**First one made: Port Royal.** The other fifteen cards have no trailer yet (work to do, one shot list each).
+
+How the button works (`menu/trailers.js`, one way for every card; styles at the foot of `menu/library.css`):
+
+- A card names its film: `data-trailer="trailers/<game>.mp4"`. Nothing else is added to the card. A card with no film has no button.
+- **The button** says "Trailer", with a play mark. On a wide card it sits beside "Go there". On a narrow card it sits above it, the same width, so the title keeps its room. On a phone the two are side by side under the words, "Go there" first.
+- **A press** opens the viewer: the film plays at once with its music, with the browser's own controls (pause, sound, full screen). Nothing is fetched and nothing plays before a press.
+- **The viewer** has the game's name, "Go there" and "Close". Escape, the cross, or a press on the dark around it also closes it, and closing stops the film. "Go there" leaves through the card, so the library's rules (profile, visits) still apply.
+- A card is one big link, and a button may not sit inside a link. So the pill you see is drawn inside the card and its press is caught on the way down, and a real button for the keyboard and for screen readers ("Watch the trailer: <name>") follows the card and lights the pill when it has the focus.
+- A saved "sound off" (`platform-sound`) starts the film silent.
+- A missing or broken film shows "This trailer could not be played." and "Go there" still works.
+- A Mature 13+ card is hidden in the Kids profile, so its button is too. A trailer shows only what its game may show (`CLAUDE.md`, rule 4).
+
+How a trailer is made (`tools/trailer/game.mjs`, the same for every game):
+
+```bash
+node tools/build.mjs port-royal --dev
+python3 -m http.server 8765
+node tools/trailer/game.mjs port-royal record     # records the clips at 1920x1080 and draws a contact sheet of each
+node tools/trailer/game.mjs port-royal cut        # makes the film in its two sizes
+git checkout games/port-royal/site/app.js         # put the public build back where the game's app.js is tracked
+```
+
+- The shot list is `tools/trailer/games/<game>.json`: the clips to record (a dev view of the game, picture only) and the cut (`clip`, `from`, `dur`). Pick `from` by eye from `build/trailer/<game>/<clip>-sheet.jpg`, which shows a frame every half second.
+- The film: the shots, with the game's name and years stamped on at the start, the game's own score under them (`score`, and `scoreThen` to cross to a second score), and a three second closing card with the logo, the name, one line (`say`) and "Play it now in your browser". The music is the game's own original score, so nothing in it belongs to anyone else.
+- **The YouTube film**, `build/trailer/<game>/<game>-trailer.mp4` (not kept in the repository): 1920 by 1080.
+- **The menu film**, `menu/trailers/<game>.mp4`: the same film at 1280 by 720, under 6000 KB (`tests/menu-trailers.mjs` checks this). Port Royal's is 4.4 MB.
+- Software drawing is slow: about two seconds a frame at this size, so a full recording takes 15 to 30 minutes.
+- Checking it: look at every contact sheet, play the film, and look at the card and the open viewer at 1280 by 720 and at 390 by 800.
+
+The films are served from our own site, not streamed from YouTube (owner asked, 29 November 2026): a YouTube player on a children's site brings tracking, adverts and links away to other videos. YouTube is a second place to find the trailers, not the player.
+
+Next (owner, 29 November 2026): a tall cut for phones, "only after we get this version working". The platform trailer already has a tall cut (`edit-portrait.json`).
+
 ## The intro
 
 Files: `menu/intro.js`, `menu/intro.css`, the `#intro` markup and a few lines in the head of `menu/index.html`.

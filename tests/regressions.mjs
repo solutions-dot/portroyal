@@ -428,6 +428,7 @@ import './story-first.mjs';
 import './menu-library.mjs';
 import './model-loaders.mjs';
 import './look-level.mjs';
+import './menu-trailers.mjs';
 
 test('sun shadows: the phone stub answers every call the desktop version has (23 Nov 2026: a missing relight() stopped four games loading on phones)', async () => {
   const { sunShadow } = await import('../engine/sunshadow.js');
