@@ -608,7 +608,7 @@ function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...nextOf(i)]); }   /* 
 const chapterIn = (i) => { tidyPlaces(i); readyNext(i); };
 const ON = {};
 /* the goal says "Rudy is waving by the yard": he waves until you come to talk (docs/CAST_MOTION.md, actions match the words). Talking ends it: the dialogue model settles him on his idle. */
-ON[10] = () => { const wave = () => { const r = byId('rudy'); if (stage !== 10 || !r || r.talked) return; if (!r.ctl || !r.m || !r.m.visible) return void setTimeout(wave, 400); if (r.ctl.get('Wave')) r.ctl.play('Wave'); }; wave(); };
+const rudyWaves = () => { const wave = () => { const r = byId('rudy'); if (stage !== 10 || !r || r.talked) return; if (!r.ctl || !r.m || !r.m.visible) return void setTimeout(wave, 400); if (r.ctl.get('Wave')) r.ctl.play('Wave'); }; wave(); };   /* used by ON[10] below */
 function setStage(s) {
   stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; for (const P of Object.values(PL)) for (const n of P.people) n.talked = false;
   const di = DONE.indexOf(s); if (di >= 0) doneCh[di] = true; saveGame(); refreshGoal(); if (ON[s]) ON[s]();
@@ -681,7 +681,7 @@ function onTalked(n) {
 }
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
-ON[10] = () => { unlock('who', true); };
+ON[10] = () => { unlock('who', true); rudyWaves(); };
 ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
 function storyScene(finish) {
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
