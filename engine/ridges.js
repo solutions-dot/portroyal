@@ -20,7 +20,10 @@ export function vnoise(x, z, seed = 1) {
 export function fbm(x, z, oct = 4, seed = 1) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, z * f, seed + i * 17); n += a; a *= 0.5; f *= 2.03; } return s / n; }
 
 /* ---------- far ridges: rings of mountains that fade to blue. Each ring is a wall with a jagged top; farther rings are paler. ---------- */
-export function makeRidges({ layers, seed = 5, shape = null, arc = null, ends: endFrac = 0.12 } = {}) {   /* ends: the share of an arc over which each end slopes down into the sea (0.12 cut a short arc off in a cliff; a headland wants about 0.45) */
+export function makeRidges({ layers, seed = 5, shape = null, arc = null, ends = null } = {}) {
+  /* ends: the share of an arc over which each end slopes down into the sea. A short arc (a headland across the water) slopes over 45 per cent of its length;
+     at 12 per cent it ended in a sheer cliff under a flat top (owner, 29 November 2026: "this shape in the background is what i dont like"). A long arc keeps 12. */
+  const endFrac = ends ?? (arc && Math.abs(arc[1] - arc[0]) < 1.2 ? 0.45 : 0.12);   /* ends: the share of an arc over which each end slopes down into the sea (0.12 cut a short arc off in a cliff; a headland wants about 0.45) */
   const L = layers || [{ r: 196, base: 0, amp: 30, k: 0.16 }, { r: 232, base: 12, amp: 44, k: 0.3 }, { r: 276, base: 26, amp: 56, k: 0.44 }, { r: 330, base: 40, amp: 70, k: 0.6 }, { r: 396, base: 56, amp: 86, k: 0.75 }, { r: 468, base: 74, amp: 104, k: 0.88 }];
   const group = new THREE.Group(); group.userData.noBatch = true; const N = 200, list = [];
   L.forEach((ly, li) => {
