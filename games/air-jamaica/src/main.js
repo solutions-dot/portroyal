@@ -39,6 +39,7 @@ import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
 import { addExit, askExit } from '../../../engine/exit.js';
+import { createDialogueCast } from "../../../engine/gesture.js";
 
 const KEY = GAME.id + "-save-v1",
   q = new URLSearchParams(location.search),
@@ -541,6 +542,7 @@ async function waits(st) {
     cue("end");
   }
 }
+const DC = createDialogueCast({ voiceBusy: SV.busy });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const response = story.talk(n.id),
@@ -550,7 +552,7 @@ function talk(n) {
   S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
   S.pitch = Math.atan2(0.15, Math.hypot(S.x - n.x, S.z - n.z));
   world().storyLife.hold(n, true);
-  n.ctl.play(n.m.userData.seatAnchor ? "SitTalk" : n.sex === "m" ? ["TalkM2", "TalkM1"][S.stage % 2] : ["Talk1", "Talk3"][S.stage % 2]);
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -562,11 +564,13 @@ function talk(n) {
       save();
     },
     () => {
+      DC.end();
       world().storyLife.hold(n, !!n.fol);
       if (n.m.userData.seatAnchor) n.ctl.play("SitIdle");
       else n.ctl.rest();
       talking = null;
     },
+    eachLine,
   );
 }
 /* a thing to look at: it changes where you can see it (a cloth pulled back, a lid lifted), then a card says what you found */

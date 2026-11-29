@@ -260,7 +260,9 @@ export function createMarks({ scene, camera, canvas, onTap }) {
 }
 
 /* ---------- talking: one line at a time; the player's own lines get their own colour; the x or Escape ends it ---------- */
-export function dialogue(who, L, done, cancel) {
+let onLine = null;   /* (line, index, isMe): called as each line shows, so the speaker's gesture and face match it (engine/gesture.js) */
+export function dialogue(who, L, done, cancel, eachLine = null) {
+  onLine = eachLine;
   lines = L.map((l) => (typeof l === "string" ? { who, text: l } : l));
   li = 0;
   uiSound("tap");
@@ -277,6 +279,7 @@ function drawLine() {
   $("line").textContent = l.text;
   $("dialogue").classList.toggle("me", ME.includes(l.who));
   SV.line(l.who, l.text, ME.includes(l.who));
+  if (onLine) onLine(l, li, ME.includes(l.who));
 }
 $("next").onclick = () => {
   uiSound("tap");

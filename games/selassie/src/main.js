@@ -93,6 +93,7 @@ import { createDirector } from "./director.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
 import { addExit, askExit } from '../../../engine/exit.js';
+import { createDialogueCast } from "../../../engine/gesture.js";
 const KEY = "selassie-save-v1",
   q = new URLSearchParams(location.search),
   QUICK = __DEV__ && (q.has("auto") || q.has("test"));
@@ -1025,6 +1026,7 @@ const DIR = createDirector({
   read: readArrival,
   fast: QUICK,
 });
+const DC = createDialogueCast({ voiceBusy: SV.busy });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || n.historical) return;
   const response = story.talk(n.id),
@@ -1037,7 +1039,7 @@ function talk(n) {
   S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
   S.pitch = Math.atan2(0.2, Math.hypot(S.x - n.x, S.z - n.z));
   world().familyLife.hold(n, true);
-  n.ctl.play(n.sex === "m" ? "TalkM1" : "Talk1");
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who || PEOPLE[n.id],
     L,
@@ -1049,10 +1051,12 @@ function talk(n) {
       save();
     },
     () => {
+      DC.end();
       world().familyLife.hold(n, false);
       n.ctl.rest();
       talking = null;
     },
+    eachLine,
   );
 }
 function action(id) {
