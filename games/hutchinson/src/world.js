@@ -245,15 +245,15 @@ export function wallRun(parent, [ax, az, bx, bz], h, mat, gaps = [], t = 0.5) {
   return seg;
 }
 /* limestone rocks: karst boulders, pale and pitted. n lumps in a rough pile about s across */
-export function rocks(s = 1, seed = 1, n = 3) {
+export function rocks(s = 1, seed = 1, n = 3) {   /* a weathered limestone outcrop: one low main stone, smaller ones leaning on it, sunk into the ground (it was three pale blobs piled up: owner, 29 November 2026) */
   const g = grp(),
     r = rng(seed),
-    cols = [0xa8a294, 0x8f897c, 0xb5b0a2, 0x7f7a6e];
-  for (let i = 0; i < n; i++) {
-    const k = s * (0.45 + r() * 0.4),
-      o = mesh(new THREE.IcosahedronGeometry(k, 0), flat(cols[(r() * cols.length) | 0]), (r() - 0.5) * s * 0.9, k * 0.42, (r() - 0.5) * s * 0.9, g);
-    o.scale.set(1, 0.62 + r() * 0.3, 0.8 + r() * 0.4);
-    o.rotation.y = r() * 6;
+    cols = [0x8f8878, 0x7d776a, 0x9a9384, 0x6f6a5e];
+  for (let i = 0; i < n + 2; i++) {
+    const main = i === 0, k = s * (main ? 0.7 + r() * 0.15 : 0.22 + r() * 0.3), a = r() * 6.283, d = main ? 0 : s * (0.45 + r() * 0.35),
+      o = mesh(new THREE.IcosahedronGeometry(k, 0), flat(cols[(r() * cols.length) | 0]), Math.cos(a) * d, k * (main ? 0.2 : 0.15), Math.sin(a) * d * 0.8, g);
+    o.scale.set(1.15 + r() * 0.3, main ? 0.5 + r() * 0.12 : 0.45 + r() * 0.2, 0.85 + r() * 0.3);
+    o.rotation.set((r() - 0.5) * 0.3, r() * 6, (r() - 0.5) * 0.3);
   }
   return g;
 }

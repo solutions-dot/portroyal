@@ -629,6 +629,8 @@ export function farCastle(s = 1) {
     shut = solid(0x5a4632, 1);
   box(w * s, h * s, d * s, m, 0, (h / 2) * s, 0, g);
   box((w + 0.3) * s, 0.45 * s, (d + 0.3) * s, rim, 0, 0.225 * s, 0, g);   /* the plinth */
+  box((w + 0.3) * s, 3 * s, (d + 0.3) * s, rim, 0, -1.5 * s, 0, g);   /* the stone footing, running down into the hill so no edge hangs over a slope (owner, 29 November 2026) */
+  for (const [x, z] of [[w / 2, d / 2], [-w / 2, -d / 2]]) cyl((r + 0.05) * s, (r + 0.2) * s, 3 * s, mt, x * s, -1.5 * s, z * s, g, 16);   /* and under each tower */
   box((w + 0.5) * s, 0.22 * s, (d + 0.5) * s, rim, 0, (h + 0.1) * s, 0, g);   /* the cornice under the roof */
   for (const [x, z] of [[w / 2, d / 2], [-w / 2, -d / 2]]) {
     cyl(r * s, (r + 0.05) * s, (h + 1.3) * s, mt, x * s, ((h + 1.3) / 2) * s, z * s, g, 16);

@@ -139,8 +139,8 @@ function road() {
   for (const z of [5.1, 6.9]) strip(Q, 150, 0.34, std(T.dirt([60, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
   hills(Q, 3, true, [0, Math.PI, Math.atan2(-60, -150)]);
   /* the castle, two miles off on its rise: you can see the towers from here */
-  const rise = add(Q, S.karstHill(34, 14, 9, [0.4, 0.42, 0.28], 12), -150, -60, -1);   /* a level top 12 m across the middle, where the castle stands */
-  const far = add(Q, S.farCastle(1.6), -150, -60, -1 + (rise.userData.top ?? 13.6) - 0.15, 0.5);   /* on the hill's top, a little into it (it hung in the air over a domed top: owner, 29 November 2026) */
+  const rise = add(Q, S.karstHill(36, 14, 9, [0.4, 0.42, 0.28], 17), -150, -60, -1);   /* a level top 17 m round the middle, wider than the castle with its towers (it was 12 m and the corners hung over the slope) */
+  const far = add(Q, S.farCastle(1.6), -150, -60, -1 + (rise.userData.top ?? 13.6) - 0.3, 0.5);   /* on the hill's top, a little into it (it hung in the air over a domed top: owner, 29 November 2026) */
   far.traverse((o) => (o.userData.far = true));
   /* the pen wall along the north side of the road, its gate standing open */
   fieldWall(Q, -18.5, 2.2, -2.4, 2.2, 1.25, 4);
@@ -430,7 +430,7 @@ function castle() {
   const qs = add(Q, S.smoke(4, { rise: 2.6, spread: 0.5, size: 0.9 }), -40.2, -3.2, 0.4);
   Q.tickers.push((t) => qs.userData.tick(t * 1.4));
   for (const [x, z] of [[-34, 3], [-47, 4]]) add(Q, S.postRail(6, 1, 2), x, z, 0, 0.3);
-  add(Q, tree(7, 61, 1), -37, -11);
+  add(Q, tree(7, 61, 1), -35.5, -13);
   add(Q, tree(6, 62, 0), -50, -1);
   /* an old cart by the west wall, rocks and scrub outside the watched ground */
   solid1(Q, cart(2.4, 1.3), -19.5, 12.0, 2.9, 1.8, 0.2);
