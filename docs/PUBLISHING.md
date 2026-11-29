@@ -21,6 +21,7 @@ dist/games/<game>/site/...    each game: index.html, app.js, models/*.js
 - `git.deploymentEnabled.main` stays `true`, so every merge to `main` creates the production deployment;
 - `/port-royal` redirects to the game;
 - models are cached for a year (`immutable`), which is safe because the game asks for each one as `models/<name>.js?v=<fingerprint>`: a changed model has a new address. `app.js` is always checked for a newer copy, so a new build is picked up at once.
+- Distribution builds publish content-hashed JavaScript chunks under `/shared-code/`. Games reuse common engine code and Three.js through the browser cache. Standalone builds still produce one script.
 - The distribution build discovers identical model and texture scripts across game folders and gives them one fingerprinted URL under `/shared-models/`. The same name with different content keeps a separate URL. Animation subsets are shared only when the packed files match.
 - Hosted game pages use the menu artwork behind the loading screen and request the game bundle while access settings load. The bundle executes after the access check. Game pages can render with their fallback fonts while the external font stylesheet downloads.
 - Touch devices use lighter packed character variants where available. Newer games fetch the opening bodies alongside animations and prepare the actual entry chapter first when it differs from the desktop title scene.

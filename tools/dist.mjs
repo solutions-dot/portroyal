@@ -3,7 +3,7 @@
 //   then copies menu/ to the site root and each game's site/ folder to /games/<game>/site/.
 // Vercel runs this (see vercel.json and docs/PUBLISHING.md). Open dist/ with any static server to check it.
 import { execFileSync } from 'node:child_process';
-import { bundleGame, prepareGame } from './build.mjs';
+import { bundleDistribution, prepareGame } from './build.mjs';
 import { readCards, writeSeo } from './seo.mjs';
 import { cpSync, readdirSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 const testing=process.argv.includes('--testing'),out=testing?'dist-testing':'dist';
@@ -34,9 +34,13 @@ for (const game of games) {
     }
     shared[name] = true;
   }
-  await bundleGame(game, { dev: testing, shared });
-  cpSync(game.out, `${out}/${game.out}`, { recursive: true, filter: (src) => !/\.(glb|blend)$/.test(src) });
+  cpSync(game.out, `${out}/${game.out}`, { recursive: true, filter: (src) => src !== `${game.out}/app.js` && !/\.(glb|blend)$/.test(src) });
+  const page = `${out}/${game.out}/index.html`;
+  const manifest = JSON.stringify({ versions: game.versions, shared }).replace(/</g, '\\u003c');
+  const html = readFileSync(page, 'utf8').replace('</head>', `<script>window.__PASTPORT_MODELS=${manifest};</script></head>`);
+  writeFileSync(page, html);
 }
+await bundleDistribution(games, out, testing);
 cpSync('menu',out,{recursive:true});cpSync('menu',`${out}/menu`,{recursive:true});
 if(testing)for(const file of [`${out}/index.html`,`${out}/menu/index.html`])writeFileSync(file,readFileSync(file,'utf8').replace('</head>','<meta name="testing-build" content="true"></head>'));   /* the home page, and /menu/ too so the games' "All games" link works here and in the repo */
 /* Every published page carries the build's id, asks for app.js by that id (so no cache can hand back an old copy) and keeps itself up to date (engine/freshen.js).
@@ -44,7 +48,7 @@ if(testing)for(const file of [`${out}/index.html`,`${out}/menu/index.html`])writ
 { let sha=process.env.VERCEL_GIT_COMMIT_SHA||'';if(!sha)try{sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch(e){sha='local';}
   const id=sha.slice(0,10)+'-'+Date.now().toString(36),fresh=readFileSync('engine/freshen.js','utf8'),rate=readFileSync('engine/rate.js','utf8'),head=`<script>window.__BUILD=${JSON.stringify(id)};</script><script>${fresh}</script>`;
   const pages=[`${out}/index.html`,`${out}/menu/index.html`,...readdirSync(`${out}/games`).map((g)=>`${out}/games/${g}/site/index.html`)];let n=0;
-  for(const file of pages){if(!existsSync(file))continue;let h=readFileSync(file,'utf8');h=h.replace('</head>',head+(file.includes('/games/')?`<script>${rate}</script>`:'')+'</head>')   /* every game page also gets "Rate this story" on its title screen (engine/rate.js) */.replace(/<script src="app\.js"><\/script>/,`<script src="app.js?v=${id}"></script>`);writeFileSync(file,h);n++;}
+  for(const file of pages){if(!existsSync(file))continue;let h=readFileSync(file,'utf8');h=h.replace('</head>',head+(file.includes('/games/')?`<script>${rate}</script>`:'')+'</head>')   /* every game page also gets "Rate this story" on its title screen (engine/rate.js) */.replace(/<script src="app\.js"><\/script>/,`<script type="module" src="app.js?v=${id}"></script>`);writeFileSync(file,h);n++;}
   writeFileSync(`${out}/version.json`,JSON.stringify({id})+'\n');console.log('build id '+id+' in '+n+' pages');}
 if(!testing)writeSeo(out);   /* titles, descriptions, link previews, schema.org data, robots.txt and sitemap.xml (tools/seo.mjs) */
 console.log(out+'/ ready: '+readdirSync(`${out}/games`).join(', '));
@@ -60,6 +64,7 @@ if (!testing && process.env.VERCEL === '1') {
     category: /\bdata-age="13"/.test(card) ? 'teen' : 'kids'
   }));
   writeFileSync(`${out}/playtest-catalog.json`, JSON.stringify(catalog));
+  const { id: buildId } = JSON.parse(readFileSync(`${out}/version.json`, 'utf8'));
   const gamePages = readdirSync(`${out}/games`).map((game) => ({
     path: `${out}/games/${game}/site/index.html`, game,
     age: catalog.find((entry) => entry.id === game)?.category === 'teen' ? 13 : 6,
@@ -74,16 +79,16 @@ if (!testing && process.env.VERCEL === '1') {
       // A slow font stylesheet can hold up the classic startup scripts.
       html = html.replace(/<link\b(?=[^>]*href="https:\/\/fonts\.googleapis\.com\/css2?\?)(?=[^>]*rel="stylesheet")/g,
         `<link media="print" onload="this.media='all'"`);
-      html = html.replace(/<script src="(app\.js[^"]*)"><\/script>/, (_, src) => {
-        startup = `<link rel="preload" as="script" href="${src}">`;
-        return `<script type="application/json" data-pastport-app="${src}"></script>`;
+      html = html.replace(/<script type="module" src="(app\.js[^"]*)"><\/script>/, (_, src) => {
+        startup = `<link rel="modulepreload" href="${src}">`;
+        return `<script type="application/json" data-pastport-app="${src}" data-pastport-module></script>`;
       });
       if (image && /^[\w.-]+$/.test(image) && existsSync(`${out}/${image}`)) {
         startup += `<style>#pp-startup-art { position: fixed; inset: 0; pointer-events: none; background: center / cover no-repeat url("/${image}"); }</style>`;
         html = html.replace(/<\/canvas>/i, '$&<div id="pp-startup-art" aria-hidden="true"></div>');
       }
     }
-    const feature = `${startup}<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
+    const feature = `${startup}<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js?v=${buildId}" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
     html = html.replace('</head>', feature + '</head>');
     writeFileSync(path, html);
   }

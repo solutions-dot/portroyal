@@ -49,6 +49,19 @@ export async function bundleGame({ game, out, versions }, { dev = false, shared 
   console.log(`built ${out}/app.js${dev ? ' (dev)' : ''}`);
 }
 
+export async function bundleDistribution(games, out, dev) {
+  await build({
+    entryPoints: Object.fromEntries(games.map(({ game, out: site }) => [`${site}/app`, `games/${game}/src/main.js`])),
+    bundle: true, splitting: true, minify: true, format: 'esm', target: 'es2020',
+    define: {
+      __DEV__: String(dev),
+      __MODELV__: 'window.__PASTPORT_MODELS.versions',
+      __SHAREDMODELS__: 'window.__PASTPORT_MODELS.shared',
+    },
+    outdir: out, chunkNames: 'shared-code/[name]-[hash]', logLevel: 'warning',
+  });
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const game = process.argv[2];
   if (!game || !existsSync(`games/${game}/src/main.js`)) {
