@@ -157,7 +157,7 @@ There are no audio files. Everything is Web Audio noise and oscillators.
 
 | Name | Use |
 |---|---|
-| `soundPref('mygame-sound')` | Call once at startup; it remembers on/off per game. |
+| `soundPref('mygame-sound')` | Call once at startup; it remembers on/off per game. It also makes the sound ready on the player's **first tap or key, whatever button it is** (29 November 2026): a game that only called `audioInit()` from its Start button left a player who went to a chapter from the Chapters list with no audio context, so every recorded voice (dialogue, narration, film captions) was silent. Do not rely on a Start button alone. |
 | `audioInit()` | Call on the first user tap (browsers block sound before one). It creates the looping beds `AU.ch.sea`, `surf`, `wind`, `crowd`, `room`, `traffic` (a town's far traffic, a low hum that comes and goes) and `cricket` (night insects). |
 | `setG(AU.ch.sea, level)` | Fades a bed. A game's own `audioTick()` decides the levels per place every 0.1 s. |
 | `mixBeds(levels, { scale, duck, tc })` | Sets every bed in `BEDS` from one place's levels (`{ wind: 0.06, crowd: 0.1 }`), times the game's `scale`, times `BED_RANGE.duck` while `duck` is true (someone talks). Beds the place leaves out go to 0. |
