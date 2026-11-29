@@ -607,6 +607,8 @@ function readyNext(i) { PLACES_KEEP.ready(nextOf(i)); }   /* the places this cha
 function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...nextOf(i)]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
 const chapterIn = (i) => { tidyPlaces(i); readyNext(i); };
 const ON = {};
+/* the goal says "Rudy is waving by the yard": he waves until you come to talk (docs/CAST_MOTION.md, actions match the words). Talking ends it: the dialogue model settles him on his idle. */
+ON[10] = () => { const wave = () => { const r = byId('rudy'); if (stage !== 10 || !r || r.talked) return; if (!r.ctl || !r.m || !r.m.visible) return void setTimeout(wave, 400); if (r.ctl.get('Wave')) r.ctl.play('Wave'); }; wave(); };
 function setStage(s) {
   stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; for (const P of Object.values(PL)) for (const n of P.people) n.talked = false;
   const di = DONE.indexOf(s); if (di >= 0) doneCh[di] = true; saveGame(); refreshGoal(); if (ON[s]) ON[s]();

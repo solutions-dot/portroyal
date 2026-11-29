@@ -29,10 +29,20 @@ Commit in small steps (one engine piece, one game at a time) so each change can 
 - **Every spoken line has a mood.** The last untagged lines (Eventide's radio and letter lines, Kendal's lamp, Bog Walk's Zeke, Port Royal's Sam and Grace) are tagged, and `tests/gesture.mjs` now fails any spoken line with no mood (not in `LINE_MOOD`, no `mood:` or `anim:`; a line built with `${...}` needs `mood:`). The one listed exception is Port Royal's minister, who talks from his kneel.
 - **Narration that names an action makes the person do it**: a told line may carry `act: '<clip>'` (`docs/ENGINE.md`, "Dialogue cast"). Garvey's narrated scenes use it: he nods (three lines), greets the delegates at Liberty Hall, and gives a speech when he stands to speak. No film caption in any game names a gesture (scanned); films already time their actions with `acts`.
 
+**Done later on 29 November 2026**
+- **The gesture audit.** `moodClash` (`engine/gesture.js`) names a mood the words contradict; `tests/gesture.mjs` runs it on every line of every game (two lines retagged: Ned no longer laughs over the hanging of pirates, the interpreter's answer is not a question). `?test=ambient` now reports two people side by side moving in step: none found in the six games that run it.
+- **Varied idles.** Background people given only the plain idle now also turn their head, a man swaps `Idle` and `IdleM`, and a lively scene adds `HappyIdle2` (`widenIdles` in `engine/ambient.js`; `fixedIdle: true` keeps one pose). `ArmsFolded` was tried and left out: on our bodies the arms cross at the collarbone.
+- **Story actions: the engine hook.** A look scene names who does the thing: `cast: [{ body, clip, line }]` (`engine/lookshot.js`); they act when it starts or on their line, and settle when the camera is back. First fixes: Nanny Town's Cubbenah nods when the words say he nods (he pointed), Bog Walk's Rudy waves while the goal says he is waving.
+
+**Story actions still to do** (survey of all 16 games, 29 November 2026). Most actions the words name are not done by a body: the prop moves on its own while the person stands on Idle, or a `PickUp` with nothing in hand stands in for real work.
+- *Clips the library has but no game ships*: `Harvest`, `PlantSeed`, `WaterPlants`, `ChopWood`, `Push`, `Eat`, `PickUpTable` (handing over), `OpenChest`, `FixKneel`, `SitDown`, `RailLean`, `LanternIdle`, `TorchIdle2`. Each needs the standing fix check and a full check before a game ships it. Uses found: Nanny Town's Auntie Mimba planting (`PlantSeed`), Melissa's Mum on the rope and Mass Cyril hauling his canoe (`PullRope`, shipped only by The Shark Papers), Air Jamaica's ground crew pulling the steps away (`Push`), Kendal's Governor taking his seat (`SitDown`), Rose Hall's Miss Bryan lifting her candle (`LanternIdle`), Port Royal's Hannah handing over the stew and Kendal's water boy passing the bucket (`PickUpTable`), Windrush's Samuel mending (`FixKneel`), Xaymaca's sailors leaning over the side (`RailLean`).
+- *No clip in the library at all*: digging or hoeing (Kendal's navvies, the yam hills), hammering (Melissa's Mr Raymond on the roof), reading a paper or notes (Garvey, the Morant Bay deacon, the Shark Papers clerk), writing standing (Bog Walk's Mr Haggart), shaking hands (Garvey), climbing (Garvey onto the box, Xaymaca's men into the canoes), turning a windlass (Hutchinson's Juba), carrying a person (Kendal's helpers), throwing and aiming (the Morant Bay riot, rule 4 limits), singing (Eventide's hymn). These need new animation files: the owner's choice of source.
+- *Scene work with clips already shipped*: Selassie's Emperor walks down the steps (he jumps from top to foot), Xaymaca's Grandmother is at the cloth when "Grandmother lifts the cloth", Morant Bay's drilling men carry sticks, Air Jamaica's crew wave on the caption, the pilots work the controls on "the pilots slow the plane".
+
 **Next, in order**
-1. **Clothing faults**: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
-2. **Varied idles and story actions** with the unused clips (section 3, steps 4 and 5).
-3. **The runtime `?test=gesture` audit** (section 5), then **mouths** (`docs/TALKING_FACES.md`).
+1. **Story actions** from the list above, game by game, through `cast` and the shipped clips; new clips once the owner has chosen a source.
+2. **Clothing faults**: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
+3. **Mouths** (`docs/TALKING_FACES.md`).
 
 ## 1. The goal (owner, 27 and 28 November 2026)
 

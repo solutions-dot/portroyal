@@ -26,6 +26,10 @@
                  `hold` seconds while reveal runs from 0 to `share` (the glass lifts off the companion), then eases on to `view`, where reveal runs
                  from `share` to 1. Lines show in the main view.
      scope: true  a round eyepiece over the main view (a dark ring, the view seen through the glass); it fades in there and out on back().
+   cast: [{ body, clip, line }]   who does the thing (29 November 2026; owner: "Actions are really done"): a person in the shot plays `clip` when the
+                 action starts (or when story line number `line` shows), so "Grandmother lifts the cloth" is done by her, not by the cloth alone. They
+                 settle back on their own idle when the camera has eased back (or on cancel). `body` is the person's model (userData.anim) or its
+                 controller; a clip the game does not ship is skipped. The autoplayer (quick) does not play it.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -65,6 +69,9 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     const m = new THREE.Matrix4().lookAt(p, look, new THREE.Vector3(0, 1, 0));
     return new THREE.Quaternion().setFromRotationMatrix(m);
   };
+  const ctlOf = (c) => (c && (c.play ? c : c.userData && c.userData.anim)) || null;
+  const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
+  const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) c.k.rest(); c.done = false; c.k = null; } };
   L.play = (o) =>
     new Promise((resolve) => {
       if (quick()) {
@@ -108,6 +115,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     S = null;
     L.on = false;
     s.o.reveal?.(1);
+    castEnd(s.o);
     bars(false);
     say("");
     scope(false);
@@ -128,6 +136,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         s.phase = s.F ? "first" : "act";
         s.t = 0;
         if (s.o.sound) sound(s.o.sound);
+        castGo(s.o, -1);   /* who does the thing starts now */
         if (!s.F && s.o.scope) scope(true);
       }
     } else if (s.phase === "first") {
@@ -162,7 +171,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         const settled = !busy && s.quiet >= BREATH;
         if (s.said >= 0 && s.t >= (s.said + 1) * s.line - 0.001 && !settled) s.t = (s.said + 1) * s.line - 0.001;   /* held just short of the next line (held exactly on it, floor() below started the next line anyway: every look read over its own voice, owner, 28 November 2026) */
         const i = Math.min(s.lines.length - 1, Math.floor(s.t / s.line));
-        if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; }
+        if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i); }
         if (s.t >= s.act && s.t >= s.lines.length * s.line && settled) {
           s.o.reveal?.(1);
           s.phase = "hold";
@@ -178,6 +187,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       camera.quaternion.slerpQuaternions(s.q0, h.quat, k);
       setFov(s.f0 + (fov() - s.f0) * k);
       if (s.t >= s.outT) {
+        castEnd(s.o);
         S = null;
         L.on = false;
         freeze(false);
