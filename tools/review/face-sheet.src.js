@@ -20,7 +20,7 @@ scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x8a8068, +(q.get('hemi') || 1.25)
 const cam = new THREE.PerspectiveCamera(20, W / H, 0.02, 50);
 const dir = (id) => id.includes('/') ? id.slice(0, id.lastIndexOf('/') + 1) : `../../games/${game}/site/models/`, nameOf = (id) => id.slice(id.lastIndexOf('/') + 1);
 const label = (x, y, t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = `position:absolute;left:${x + 4}px;top:${y + 3}px;font:11px/1.2 sans-serif;color:#111;background:rgba(255,255,255,.72);padding:1px 4px;border-radius:3px;max-width:${W - 12}px`; document.body.appendChild(d); };
-const ANG = { face: 0, face34: 0.62, faceside: Math.PI / 2, face34l: -0.62, faceup: 0, facedown: 0 };
+const ANG = { faceback: Math.PI, faceback34: 2.5, face: 0, face34: 0.62, faceside: Math.PI / 2, face34l: -0.62, faceup: 0, facedown: 0 };
 (async () => {
   const clips = (await model(`../../games/${game}/site/models/`, q.get('anims') || 'anims')).animations; loadClips({ animations: clips }); const clip = clipFor(anim);
   const report = [];

@@ -12,6 +12,7 @@
    Off with ?nojoin (dev), per body with m.userData.noJoin = true, or for the whole game with setJoin(false). ?test=join checks the joined mesh
    lands on the pieces (auditJoin). See docs/ENGINE.md, "engine/joinbody.js". */
 import * as THREE from 'three';
+import { isPhone } from './perf.js';
 
 let ON = !(typeof location !== 'undefined' && /[?&]nojoin\b/.test(location.search));
 export function setJoin(on) { ON = !!on; }
@@ -30,6 +31,9 @@ const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emiss
 const NUM = ['roughness', 'metalness', 'emissiveIntensity', 'opacity', 'alphaTest', 'side', 'shadowSide', 'blending', 'envMapIntensity', 'clearcoat', 'clearcoatRoughness', 'sheen', 'sheenRoughness', 'transmission', 'thickness', 'ior', 'iridescence', 'specularIntensity', 'reflectivity', 'shininess', 'anisotropy', 'dispersion', 'polygonOffsetFactor', 'polygonOffsetUnits'];
 const BOOL = ['transparent', 'flatShading', 'fog', 'toneMapped', 'depthTest', 'depthWrite', 'colorWrite', 'polygonOffset', 'wireframe', 'visible', 'premultipliedAlpha', 'alphaToCoverage', 'dithering'];
 
+/* hair is joined with hair only, except on a phone, where the strands are too fine to see and one more piece to draw per person is not worth it */
+const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
+const HAIR_APART = typeof window !== 'undefined' && !isPhone();   /* (with no screen, as in the node tests, hair joins as on a phone) */
 /* can this piece be drawn as part of a joined mesh at all? */
 function joinable(o) {
   if (!o.isSkinnedMesh || isJoined(o) || Array.isArray(o.material)) return false;
@@ -44,6 +48,7 @@ function joinable(o) {
 /* everything about a material that must match for two pieces to be drawn as one (colour is baked into the points, so it is left out) */
 function sig(o) {
   const mt = o.material; let s = mt.type + '|' + o.parent.id + '|' + o.castShadow + o.receiveShadow + '|' + o.renderOrder + '|' + o.frustumCulled;
+  if (HAIR_APART && HAIR.test(mt.name || '')) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
   for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();

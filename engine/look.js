@@ -157,7 +157,11 @@ export function lookHaze(shader, r, mat) { if (shader.uniforms && 'fogColor' in 
    shows in close-ups and talk scenes and never shimmers far off. Matched by material name, on the full bodies only (the phone and crowd copies share one
    material). ?noweave to compare. */
 const WOOL = /^(Coat|Jacket|Waistcoat|Breeches|Cap|Cardigan|Vest|Facings|Lapels|Tam)$/, LINEN = /^(Shirt|Skirt|Apron|Bands|Wrap|Collar|Scarf|Sock|Pocket|ArmBand|Bonnet)$/;
-const clothKind = (m) => (Q.has('noweave') || !m || !m.isMeshStandardMaterial ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
+/* hair reads as hair, not a painted cap (owner, 29 November 2026: "can the hair have a bit more definition as well"): the same way the cloth gets its weave,
+   the hair (and a moustache or beard) gets fine strands and clumps, as small bumps that catch the light and a little unevenness of colour, a touch longer
+   down the head than across. It fades where it is finer than a pixel. Full bodies only, like the weave. ?nohair to compare. */
+const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
+const clothKind = (m) => (!m || !m.isMeshStandardMaterial ? 0 : HAIR.test(m.name) ? (Q.has('nohair') ? 0 : 3) : Q.has('noweave') ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
 const CLOTH_GLSL = `
 varying vec3 vClothPos;
 float cHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -174,7 +178,23 @@ vec3 cBump(vec3 pos, vec3 n, float h) {
   vec3 r1 = cross(dpy, n), r2 = cross(n, dpx); float det = dot(dpx, r1);
   vec3 g = sign(det) * (dhx * r1 + dhy * r2); return normalize(abs(det) * n - g);
 }`;
+function addHair(shader) {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+	float cFw = length(fwidth(vClothPos));
+	vec3 hP = vClothPos * vec3(1.0, 0.5, 1.0);      /* strands run down the head: the pattern is longer that way */
+	float hFine = mix(0.5, cNoise(hP / 0.0035), 1.0 - smoothstep(0.0012, 0.003, cFw));      /* curls and strands, only where they are a few pixels across */
+	float hClump = cNoise(vClothPos * vec3(1.0, 0.38, 1.0) / 0.0075) * 0.65 + cNoise(vClothPos / 0.022) * 0.35;      /* locks and the lie of the hair: these still show at talking distance */
+	float hMix = hFine * 0.34 + hClump * 0.66, hShow = 1.0 - smoothstep(0.008, 0.02, cFw);
+	diffuseColor.rgb *= 1.0 + 1.5 * (hMix - 0.5) * hShow;
+	diffuseColor.rgb += vec3(0.07, 0.065, 0.06) * smoothstep(0.52, 0.8, hMix) * hShow;      /* the tops of the locks catch a little light, so black hair is not one flat black */`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	{ float hAmp = (1.0 - smoothstep(0.0012, 0.003, cFw)) * 0.0009, hAmp2 = (1.0 - smoothstep(0.004, 0.01, cFw)) * 0.0022;
+	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, hAmp * hFine + hAmp2 * hClump); }`);
+}
 function addCloth(shader, kind) {
+  if (kind === 3) { addHair(shader); return; }
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
     .replace('#include <color_fragment>', `#include <color_fragment>
