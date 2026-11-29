@@ -37,6 +37,27 @@ with ov(h): bpy.ops.object.shape_key_remove(all=True,apply_mix=True)
 if P.get('upscale'):       # a child is built at a child's shape, then enlarged so the hips sit near an adult's height: every animation clip then fits, and the game shrinks the child back with its scale
     for v in h.data.vertices: v.co*=P['upscale']
     h.data.update()
+# A mouth that can open (docs/TALKING_FACES.md, 29 November 2026; a new key, "mouth": true, off by default so every other recipe builds as before). MakeHuman's
+# expression unit "mouth-open" is read here, on the finished face, blended by the body's own african/caucasian/asian weights, and only its movement is kept
+# (MOUTH_D, by point); the key itself is dropped again so nothing in the rest of the build has to cope with a shape key. Just before export the movement is put
+# back on the finished body as one shape key, "MouthOpen", matched to each point by where it lies (nearest original point within 3 mm), which the engine drives.
+MOUTH_D=None
+if P.get('mouth'):
+    _ub=os.path.join(os.path.dirname(os.path.dirname(TargetService.__module__ and __import__(TargetService.__module__,fromlist=['x']).__file__)),'data','targets','expression','units')
+    _bw=P['body']; _eth=[(e,max(0.0,float(_bw.get(e,0.0)))) for e in ('african','caucasian','asian')]; _tot=sum(w for _,w in _eth) or 1.0
+    _base=[v.co.copy() for v in h.data.vertices]; _d=[None]*len(_base)
+    for _e,_w in _eth:
+        if _w<=0: continue
+        TargetService.load_target(h,os.path.join(_ub,_e,'mouth-open.target.gz'),weight=1.0,name='MO_'+_e)
+        _kb=h.data.shape_keys.key_blocks['MO_'+_e]
+        for i,(b,k) in enumerate(zip(_base,_kb.data)):
+            dd=(k.co-b)*(_w/_tot)
+            if dd.length>1e-6: _d[i]=dd if _d[i] is None else _d[i]+dd
+        with ov(h): bpy.ops.object.shape_key_remove(all=True,apply_mix=False)
+    from mathutils.kdtree import KDTree as _KD
+    _zero=_base[0]*0.0; _idx=list(range(len(_base))); MOUTH_D=(_KD(len(_idx)),[(_base[i],_d[i] if _d[i] is not None else _zero) for i in _idx])   # still points too (no movement), so the field fades out at the edge of the jaw
+    for j,i in enumerate(_idx): MOUTH_D[0].insert(_base[i],j)
+    MOUTH_D[0].balance(); print('MOUTH points',sum(1 for dd in _d if dd is not None))
 eyes=HumanService.add_mhclo_asset(os.path.join(os.environ.get('MAKEHUMAN','/tmp/mh/makehuman'),'data/eyes/low-poly/low-poly.mhclo'),h,asset_type='Eyes',subdiv_levels=0)
 rig=HumanService.add_builtin_rig(h,'mixamo')
 if P.get('outfit'):      # a fitted garment (tools/people/outfit.py): fitted now, while the body is still MakeHuman's own mesh
@@ -2756,6 +2777,27 @@ for v in h.data.vertices:
 print('TRIS',sum(len(p.vertices)-2 for o in bpy.data.objects if o.type=='MESH' for p in o.data.polygons))
 os.makedirs('build/people',exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('build/people/'+P['name']+'.blend'))
 bpy.context.scene['vertexColorSpace'] = 'linear'
+if MOUTH_D is not None:      # the mouth's movement back on the finished body, as the shape key "MouthOpen" (see where MOUTH_D is made)
+    # a smooth field, not a point-for-point copy: later steps move and split the skin, and one-to-one matching left some chin points behind (a torn jaw,
+    # 29 November 2026). Each finished point takes the movement of the original points within 12 mm, weighted by nearness, so neighbours move together.
+    # every piece of skin gets it (the body leaves the build in several pieces, base, base.001 ...: keyed on one alone, the jaw tore where two pieces meet)
+    _kd,_pairs=MOUTH_D; _n=0
+    for _bo in [o for o in bpy.data.objects if o.type=='MESH' and (o==h or o.name.startswith('base'))]:
+        _mw=_bo.matrix_world; _hw=h.matrix_world.inverted()
+        _moved=[]
+        for v in _bo.data.vertices:
+            p=_hw@(_mw@v.co); near=_kd.find_range(p,0.012)
+            if not near: _moved.append(None); continue
+            sw=0.0; acc=p*0.0
+            for co,j,dist in near: w=1.0/(dist+0.002)**2; acc=acc+_pairs[j][1]*w; sw+=w
+            _moved.append(acc/sw)
+        if not any(m is not None and m.length>1e-5 for m in _moved): continue
+        if not _bo.data.shape_keys: _bo.shape_key_add(name='Basis',from_mix=False)
+        _mk=_bo.shape_key_add(name='MouthOpen',from_mix=False)
+        _inv=(_hw@_mw).inverted().to_3x3()
+        for v,k,m in zip(_bo.data.vertices,_mk.data,_moved):
+            if m is not None: k.co=v.co+_inv@m; _n+=1
+    print('MOUTH keyed',_n)
 bpy.ops.export_scene.gltf(export_extras=True,filepath=OUT+P['name']+'.glb',export_image_format='JPEG',export_apply=False,export_vertex_color='NAME',export_vertex_color_name='Col',export_skins=True,export_animations=False,export_rest_position_armature=False,export_attributes=True)
 # a copy for Mixamo: rest pose, with skin, so the user can pick animations for it
 if P.get('fbx'):

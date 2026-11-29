@@ -540,14 +540,14 @@ function gut() {
   };
   /* people. Story people (person) by the house, the chapel and the yard; the village (crowd) by the step that brings them. */
   person(Q, "gran", "gran", -4.2, 2.6, face(-4.2, 2.6, -3.8, 6.6), { kind: "watch", at: [-3.8, 6.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
-  person(Q, "mother", "mother", -2.4, 7.4, face(-2.4, 7.4, -3.8, 6.6), { kind: "work", clips: ["Idle", "PickUp", "WipeSweat"], work: [5, 9], face: [-3.8, 6.6] });
+  person(Q, "mother", "mother", -2.4, 7.4, face(-2.4, 7.4, -3.8, 6.6), { kind: "work", clips: ["DigPlant", "PickUp", "WipeSweat"], work: [5, 9], face: [-3.8, 6.6] });
   person(Q, "father", "father", -10.2, -0.4, face(-10.2, -0.4, -14, -4), { kind: "watch", at: [-14, -4], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
   person(Q, "brother", "brother", -2.4, 5.0, 0, { kind: "wander", area: [-5.6, 3.2, -1.6, 8.4], pause: [2, 5] });
   person(Q, "deacon", "deacon", 1.4, -4.7, face(1.4, -4.7, 2.4, -2.6), { kind: "watch", at: [2.4, -2.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
   person(Q, "bogle", "bogle", 13.2, -2.4, face(13.2, -2.4, 9, -2), { kind: "watch", at: [9, -2], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   person(Q, "constable", "constable", 4.4, 3.0, face(4.4, 3.0, 12, -2), { kind: "watch", at: [12, -2], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 9] });
   /* the village: neighbours at their work, children */
-  crowd(Q, "mb_woman", -19.7, -4.0, 0, { kind: "work", clips: ["Idle", "PickUp", "WipeSweat"], work: [5, 9], face: [-15, -3.4], when: [8, 49] });   /* at the far side of the yam hills, working toward you (owner, 23 November 2026: move her further back, behind the yam hills) */
+  crowd(Q, "mb_woman", -19.7, -4.0, 0, { kind: "work", clips: ["DigPlant", "PickUp", "WipeSweat"], work: [5, 9], face: [-15, -3.4], when: [8, 49] });   /* at the far side of the yam hills, working toward you (owner, 23 November 2026: move her further back, behind the yam hills) */
   crowd(Q, "mb_man", 5.6, 4.6, 0, { kind: "work", between: [[5.6, 4.6], [2.4, 3.2]], walk: "Walk", idle: "IdleM", when: [8, 29] });
   crowd(Q, "mb_oldman", 11.4, 7.0, face(11.4, 7, 9, 8.6), { kind: "watch", at: [9, 8.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9], when: [8, 49] });
   crowd(Q, "mb_woman", -2.0, -7.0, 0, { kind: "chat", group: "c", at: [-1.6, -7.4], when: [8, 29] });

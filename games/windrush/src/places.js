@@ -211,7 +211,7 @@ function yard(id) {
   // story people
   if (is48) {
     person(Q, "may", "may48", 3.6, 3.05, Math.PI, { kind: "work", clips: ["PickUp", "HappyIdle"], work: [5, 9], rest: [2, 4], face: [3.6, 2], react: ["WipeSweat"] });
-    person(Q, "sam", "sam48", -6.9, -0.6, face(-6.9, -0.6, -6, -1.4), { kind: "work", clips: ["Kneel"], work: [8, 14], rest: [2.5, 4], face: [-6, -1.4] });
+    person(Q, "sam", "sam48", -6.9, -0.6, face(-6.9, -0.6, -6, -1.4), { kind: "work", clips: ["FixKneel", "Kneel"], work: [8, 14], rest: [2.5, 4], face: [-6, -1.4] });
     person(Q, "pearl", "pearl48", 8.2, 5.2, face(8.2, 5.2, 7.5, 3.5), { kind: "watch", at: [7.5, 3.5], idles: ["Idle", "HappyIdle"], react: ["Laugh", "Nod"], every: [5, 9] });
   } else {
     person(Q, "pearl", "pearl62", 7.9, 5.4, face(7.9, 5.4, 7.5, 3.5), { kind: "watch", at: [5, 7], idles: ["HappyIdle", "Idle", "ListenMusic"], react: ["Laugh", "Nod"], every: [5, 9] });

@@ -183,7 +183,7 @@ export function strideOf(m, clip) {
   return (per[key] = on ? dist * N / on : 0); }
 /* Seated skirt (tools/garvey/era.py, SkirtSeat): a later skirt body carries a second skirt cut close round both thighs. It shows only while a seated or kneeling
    clip plays, and the standing skirt is hidden then, so a lap is covered without the standing skirt's flare tearing. Checked after each mixer update. */
-export const LOW_SKIRT = /^(Kneel|Crawl|Pray)/;
+export const LOW_SKIRT = /^(Kneel|Crawl|Pray|DigPlant|PlantPlant|FixKneel)/;   /* DigPlant, PlantPlant, FixKneel: kneeling work (29 November 2026, Codex review of PR 202) */
 const LAP = new WeakMap(), SEAT = new WeakMap();   /* kept outside userData: a game that clones a body copies userData as plain data, and bone references there became empty objects */
 export function seatSkirt(m) {
   if (SEAT.has(m)) return SEAT.get(m);
@@ -328,7 +328,7 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    - calmHands(m), which grip() calls, moves a body whose standing clip is one of those onto the Idle.
    Only for a thing that hangs below the hand (grip() works that out from the handle's height, or takes hangs: true or false). A flag or a palm frond held up by its stick is
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
-export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue)/;
+export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake)/;   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
 export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;
   a.reset().play(); a.time = Math.random() * a.getClip().duration; c.base.stop(); if (c.cur === c.base) c.cur = a; c.base = a; c.mx.update(0); }

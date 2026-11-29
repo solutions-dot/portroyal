@@ -197,7 +197,7 @@ export function createAmbient(opts = {}) {
   function widenIdles(n, list, old) {
     const holds = !!(n.amb.spec.prop || n.amb.spec.show || (n.m && ((n.m.userData.held || []).length || (n.props && n.props.length))));
     if (!old && n.sex === 'm') list = [...new Set([...list, ...avail(n, ['IdleM', 'Idle'])])];
-    const extra = avail(n, old ? ['HeadTurn'] : ['HeadTurn', ...(mood === 'lively' && !holds ? ['HappyIdle2'] : [])]);
+    const extra = avail(n, old ? ['HeadTurn'] : ['HeadTurn', 'WeightShift', ...(mood === 'lively' && !holds ? ['HappyIdle2'] : [])]);   /* WeightShift: a long, easy shift from foot to foot (Mixamo, 29 November 2026) */
     if (!extra.length) return list; const out = []; extra.forEach((e, i) => out.push(list[i % list.length], e)); return out;
   }
   function talkFor(n) { const s = n.amb.spec, l = avail(n, s.talks || (n.sex === 'm' ? TALKS_M : n.sex === 'f' ? TALKS_F : TALKS)); return l.length ? l[(n.amb.rnd() * l.length) | 0] : null; }

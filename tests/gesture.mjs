@@ -69,7 +69,7 @@ test('the same gesture does not come round on every line: a speaker gets a diffe
 test('the mood decides the gesture: a question is a question, a no is a shake of the head, thanks is a hand on the heart', () => {
   const has = () => true, rnd = () => 0;
   assert.equal(chooseGesture({}, { say: 'Where?' }, { has, rnd }).speak, 'Shrug');
-  assert.equal(chooseGesture({}, { say: 'No.' }, { has, rnd }).speak, 'ShakeNo');
+  assert.match(chooseGesture({}, { say: 'No.' }, { has, rnd }).speak, /^Shake/, 'a no shakes the head');
   assert.equal(chooseGesture({}, { say: 'Thank you.' }, { has, rnd }).speak, 'Thankful');
   assert.equal(chooseGesture({ seated: true }, { say: 'Where?' }, { has, rnd }).speak, 'AskQuestion');
   assert.equal(chooseGesture({}, { say: 'They are gone.', mood: 'sad' }, { listener: { seated: true }, has, rnd }).listen, 'SitDisbelief');

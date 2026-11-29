@@ -16,6 +16,8 @@
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
 import { isBanned } from './rule4.js';
+import { createMouth } from './mouth.js';
+import { sharedVoice } from './filmvoice.js';
 import { isSeated, HAND_TALK } from './anim.js';
 
 /* the mood table (docs/CAST_MOTION.md, section 3). speak / listen: standing; sitSpeak / sitListen: on a seat. First is the most fitting.
@@ -24,20 +26,20 @@ export const GESTURES = {
   calm:     { speak: ['Talk3', 'Talk1', 'TalkM2', 'TalkGesture'], listen: ['Nod', 'Idle', 'ArmsFolded'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
   explain:  { speak: ['Talk1', 'TalkGesture', 'Talk2'], listen: ['Nod', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
   question: { speak: ['Shrug', 'Talk1'], listen: ['HeadTurn', 'Shrug'], sitSpeak: ['AskQuestion', 'SitTalk'], sitListen: ['SitIdle', 'SitIdle2'] },
-  yes:      { speak: ['NodYes', 'Agree', 'Nod'], listen: ['Nod', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
-  no:       { speak: ['ShakeNo'], listen: ['Shrug', 'ArmsFolded'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
-  happy:    { speak: ['Laugh', 'HappyIdle', 'Talk2'], listen: ['Laugh', 'Clap'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  yes:      { speak: ['NodYes2', 'NodLong', 'Agree', 'Nod', 'NodYes'], listen: ['Nod', 'NodLong', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  no:       { speak: ['ShakeNo2', 'ShakeThink', 'ShakeNo'], listen: ['ShakeThink', 'Shrug'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  happy:    { speak: ['Laugh', 'HappyHands', 'HappyIdle', 'Talk2'], listen: ['Laugh', 'Clap'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
   greet:    { speak: ['Greet', 'Wave', 'WaveSlow', 'Salute'], listen: ['Wave', 'Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  thanks:   { speak: ['Thankful'], listen: ['Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  angry:    { speak: ['Argue', 'Angry', 'Yell'], listen: ['ArmsFolded', 'ShakeNo', 'Shrug'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  sad:      { speak: ['Talk3', 'Sad1', 'Sad2'], listen: ['Sad1', 'Sad2', 'Cry'], sitSpeak: ['SitDisbelief', 'SitTalk'], sitListen: ['SitDisbelief', 'SitIdle3', 'SitIdle'] },
+  thanks:   { speak: ['Thankful', 'ReliefSigh'], listen: ['Nod', 'NodLong'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
+  angry:    { speak: ['Argue', 'AngryGesture', 'Dismiss', 'Angry', 'Yell'], listen: ['ShakeAnnoyed', 'ShakeNo2', 'Shrug'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
+  sad:      { speak: ['Talk3', 'Sad1', 'Sad2'], listen: ['Sad1', 'Sad2', 'LookAway', 'Cry'], sitSpeak: ['SitDisbelief', 'SitTalk'], sitListen: ['SitDisbelief', 'SitIdle3', 'SitIdle'] },
   afraid:   { speak: ['NervousLook'], listen: ['NervousLook', 'HeadTurn'], sitSpeak: ['SitScared', 'SitTalk'], sitListen: ['SitScared', 'SitIdle'] },
   speech:   { speak: ['Speech'], listen: ['Clap', 'Cheer', 'Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
   point:    { speak: ['Point', 'ReachOut'], listen: ['HeadTurn'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
 };
 export const MOODS = Object.keys(GESTURES);
 /* clips too lively for a sad scene, whatever the line says (rule 4's spirit, rule 16: never comic over something sad) */
-export const LIVELY = new Set(['Laugh', 'HappyIdle', 'HappyIdle2', 'Cheer', 'Clap', 'Wave', 'Wave2', 'Yell', 'ListenMusic']);
+export const LIVELY = new Set(['Laugh', 'HappyHands', 'HappyIdle', 'HappyIdle2', 'Cheer', 'Clap', 'Wave', 'Wave2', 'Yell', 'ListenMusic']);
 /* the calm talk a speaker falls back on when nothing in their mood's list is shipped */
 const FALLBACK = { speak: ['Talk3', 'Talk1', 'Talk2', 'TalkM1', 'TalkM2'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], listen: ['Nod'], sitListen: [] };
 /* clips that say who someone is, not only what they feel: a salute is for a uniform, a crowd speech for an adult */
@@ -145,8 +147,10 @@ export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: 
 /* dev builds only: every line the dialogue model handles is listed in window.__DC_LOG (who, the text, its mood, the clip the person played and whether it was their
    own line or a reaction to yours), so a check can play a game with the autoplayer and read back what every person did on every line. Dropped from public builds. */
 const devLog = (e) => { if (typeof __DEV__ === 'undefined' || !__DEV__ || typeof window === 'undefined') return; (window.__DC_LOG ||= []).push(e); };
-export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...rest } = {}) {
+export function createDialogueCast({ voiceBusy = () => false, moods = {}, level = null, ...rest } = {}) {
   const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
+  /* the speaker's mouth follows their voice (engine/mouth.js): set for each line, closed for the player's own lines, told lines and the end of the talk */
+  const mouth = createMouth({ level: level || (() => { try { return sharedVoice().level(); } catch (e) { return 0; } }), raf: rest.raf === null ? null : undefined });
   const api = {
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
       const told = !!line && !line.who && !isMe;   /* a line the story tells (no speaker): nobody gestures to it, unless it names what the person does (act) */
@@ -160,11 +164,12 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
       if (line.anim && has(line.anim)) { cast.speak(ctl, line.anim, line.text); last.set(ctl, line.anim); return { mood: say.mood, speak: line.anim, listen: null }; }
       const g = chooseGesture(p, say, { has, last: last.get(ctl) || null, scene }); if (g.speak) cast.speak(ctl, g.speak, line.text); last.set(ctl, g.speak); return g;
     },
-    end() { cast.stop(); },
+    end() { cast.stop(); mouth.stop(); },
+    mouth,   /* the mouth driver, for checks */
     tick: cast.tick,
   };
   const line0 = api.line;
-  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
+  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.who && !o.isMe && o.body) mouth.speak(o.body); else mouth.stop(); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
   return api;
 }
 

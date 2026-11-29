@@ -49,6 +49,11 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     try { c && c.source && c.source.stop(); } catch (e) { /* already stopped */ }
   }
   const stop = stopVoice;
+  /* how loud the voice is right now, 0 to 1 (docs/TALKING_FACES.md: the speaker's mouth opens with it). One analyser on the voice channel; the score is not
+     fed to it, so music never moves a mouth. 0 when nothing is speaking or the audio is blocked. */
+  let analyser = null, buf = null;
+  const tap = (src) => { try { if (!analyser) { analyser = AU.ctx.createAnalyser(); analyser.fftSize = 512; buf = new Float32Array(analyser.fftSize); } src.connect(analyser); } catch (e) { /* no analyser: the mouth stays still */ } };
+  const level = () => { if (!analyser || !current || !current.source || !AU.ctx || AU.ctx.state !== 'running') return 0; analyser.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]; return Math.min(1, Math.sqrt(sum / buf.length) * 5); };
   const duck = () => { AU.voiceOn = !!current; if (score && score.gain) score.gain.gain.setTargetAtTime(current ? SCORE_DUCK : SCORE_GAIN, AU.ctx.currentTime, 0.09); };
   function play(stem, elapsed) {
     stop();
@@ -64,7 +69,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
       const off = from;
       if (off >= buf.duration) { current = null; return; }
       const src = AU.ctx.createBufferSource();
-      src.buffer = buf; req.source = src; src.connect(AU.master);
+      src.buffer = buf; req.source = src; src.connect(AU.master); tap(src);
       src.onended = () => { src.disconnect(); if (current === req) { current = null; endedAt = now(); } duck(); };
       src.start(0, Math.max(0, off)); req.until = now() + (buf.duration - Math.max(0, off)) * 1000 + 500;
     });
@@ -78,7 +83,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
         if (current !== req) return;
         if (!buf || !AU.on) { stop(); return; }
         const src = AU.ctx.createBufferSource();
-        src.buffer = buf; req.source = src; src.connect(AU.master);
+        src.buffer = buf; req.source = src; src.connect(AU.master); tap(src);
         src.onended = () => { src.disconnect(); if (current === req) { current = null; cue = null; endedAt = now(); } duck(); };
         src.start(0); req.until = now() + buf.duration * 1000 + 500; duck();
       });
@@ -119,6 +124,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     stopScore,
     stop() { stopVoice(); stopScore(); },
     active: busy,   /* speaking, or in the pause after a clip */
+    level,   /* the voice's loudness now, 0 to 1 (the mouth: engine/mouth.js) */
   };
   addEventListener('pagehide', () => { stopVoice(); stopScore(); });
   return api;

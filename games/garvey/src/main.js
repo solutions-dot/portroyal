@@ -784,7 +784,7 @@ function startTalk(n) {
   if (n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, true);   /* the game takes them while you talk */
   busy = true; talkWith = n; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; TC.begin(); document.body.classList.add('talking'); $('talk').hidden = true; $('hint').hidden = true;
   talkFull = wantsTalk(n);
-  if (talkFull) lines = [...(typeof n.lines === 'function' ? n.lines() : n.lines)]; else { const later = typeof n.later === 'function' ? n.later() : n.later; lines = [{ who: n.real ? NAR : n.who, text: later[n.heard++ % later.length] }]; }
+  if (talkFull) lines = [...(typeof n.lines === 'function' ? n.lines() : n.lines)]; else { const later = typeof n.later === 'function' ? n.later() : n.later; const l = later[n.heard++ % later.length]; lines = [typeof l === 'string' ? { who: n.real ? NAR : n.who, text: l } : { who: n.real ? NAR : n.who, ...l }]; }   /* a later line may be { text, act }: what the words say he does, he does */
   showLine();
 }
 function showLine() {
@@ -943,7 +943,7 @@ const HALL_PEOPLE = [
     lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey stands up to speak to the room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }, { who: NAR, text: 'It begins here, in Kingston.' }]
       : [{ who: NAR, text: 'This is Marcus Garvey. He has just come home from London.', unlock: 'garvey-home' }, { who: 'You', text: 'What will happen here?' }, { who: 'Marcus Garvey', imagined: true, text: 'We will start an association, to help people in need.' }, { who: 'Marcus Garvey', imagined: true, text: 'It will build pride. One day, a trade school too.' },
         { who: NAR, text: 'The first poster needs one big word. Which word?', choices: [word('LEARN'), word('WORK'), word('UNITY')] }],
-    later: () => ({ 10: ['Marcus Garvey is reading his notes.'], 11: ['Marcus Garvey is reading his notes.'], 12: ['Marcus Garvey watches the door as people arrive.'], 14: ['Marcus Garvey shakes hands with the neighbours.'] })[stage] || ['Marcus Garvey is busy getting ready.'] },
+    later: () => ({ 10: ['Marcus Garvey is reading his notes.'], 11: ['Marcus Garvey is reading his notes.'], 12: ['Marcus Garvey watches the door as people arrive.'], 14: [{ text: 'Marcus Garvey shakes hands with the neighbours.', act: 'Handshake' }] })[stage] || ['Marcus Garvey is busy getting ready.'] },
   { id: 'elder', model: 'nb_elder', who: 'Older man', label: 'Talk to the older man', x: -0.6, z: 6.5, ry: Math.PI, base: 'Idle', walkSpeed: 1.0, seat: [-1.9, 0.2], route: [[0, 3.4], [0, -0.5], [-1.9, -0.5]], lines: () => neighbourLines('elder'), later: () => ['I am glad I came.', 'Will Mr Garvey speak soon?'] },
   { id: 'seller', model: 'nb_seller', who: 'Market seller', label: 'Talk to the market seller', x: 0.6, z: 6.5, ry: Math.PI, base: 'Idle', seat: [1.9, 0.2], route: [[0, 3.4], [0, -0.5], [1.9, -0.5]], lines: () => neighbourLines('seller'), later: () => ['I closed my stall early to come.', 'What a good idea.'] },
   { id: 'youth', model: 'nb_youth', who: 'Young man', label: 'Talk to the young man', x: 0, z: 7.2, ry: Math.PI, base: 'Idle', seat: [-1.9, 1.4], route: [[0, 3.4], [0, 0.83], [-1.9, 0.83]], lines: () => neighbourLines('youth'), later: () => ['I told my friends too.', 'Can I help next time?'] },
