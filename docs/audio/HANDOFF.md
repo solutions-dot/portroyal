@@ -8,7 +8,7 @@
 
 | Game | Characters | Left to do |
 |---|---|---|
-| Xaymaca 1503 | **All character lines voiced** (corrected 28 November 2026: the table was stale). Grandmother Faye Ellington, Cousin Bob Marley, the cacique Winston Stona, Miss Sharon Woman generic, the runner Sizzla, the interpreter Daniel and Diego Mendez Marcos (library voices); the seven lines of the later Diego and interpreter scene (`supporting-30` to `36`) recorded 28 November 2026 | Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them."; Xaymaca's voices are not directed line by line (recorded in the first session) |
+| Xaymaca 1503 | **All character lines voiced** (corrected 28 November 2026: the table was stale). Grandmother Faye Ellington, Cousin Bob Marley, the cacique Winston Stona, Miss Sharon Woman generic, the runner Sizzla, the interpreter Eduardo (a Spanish-native library voice speaking English, because he is a Taino man of Hispaniola; his 18 lines re-recorded 29 November 2026) and Diego Mendez Marcos (library voices); the seven lines of the later Diego and interpreter scene (`supporting-30` to `36`) recorded 28 November 2026 | Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them."; Xaymaca's voices are not directed line by line (recorded in the first session) |
 | Port Royal | 169 lines, 20 voices, done | listen on a device |
 | Nanny Town | 90 lines, 6 voices, done | listen; Beneba is on "young child" (not Kofee: retired) |
 | The Mad Master | 57 lines, 7 voices, done | listen |
