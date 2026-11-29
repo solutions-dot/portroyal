@@ -119,7 +119,8 @@ function syncMat(mat) { const s = FROM.get(mat); if (!s) return;
   if (mat.emissive && s.emissive) mat.emissive.copy(s.emissive); for (const k of ['emissiveIntensity', 'roughness', 'metalness', 'opacity', 'envMapIntensity']) if (s[k] !== undefined) mat[k] = s[k];
   if (mat.visible !== s.visible) mat.visible = s.visible; }
 
-function unjoin(m, w) { if (!w) return; for (const j of w.meshes) { if (j.parent) j.parent.remove(j); j.skeleton.dispose(); if (FROM.has(j.material)) j.material.dispose(); }   /* free what this joined mesh owns (its bone texture, a baked material); the cached geometry and the pieces' own materials stay */ for (const o of w.pieces) if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } w.meshes = []; }
+function unjoin(m, w) { m && m.traverse && m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });   /* the pieces go back on the camera: a body that is given up on (noJoin) was left with every piece hidden and vanished (29 November 2026) */
+  if (!w) return; for (const j of w.meshes) { if (j.parent) j.parent.remove(j); j.skeleton.dispose(); if (FROM.has(j.material)) j.material.dispose(); }   /* free what this joined mesh owns (its bone texture, a baked material); the cached geometry and the pieces' own materials stay */ for (const o of w.pieces) if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } w.meshes = []; }
 
 /* draw this body's pieces as few meshes as the materials allow. Returns how many draw calls it saved. */
 export function joinBody(m) {
@@ -127,7 +128,9 @@ export function joinBody(m) {
   const old = WATCH.get(m); unjoin(m, old);
   m.traverse((o) => { if (isJoined(o) && o.parent) o.userData._drop = true; }); m.traverse((o) => { if (o.userData._drop) { o.parent.remove(o); } });   /* a body copied from a joined one: drop the copy's joined meshes */
   m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });
-  const pieces = []; m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o)) pieces.push(o); });
+  /* the pieces it watches: a piece with shape keys is never joined (the face, the teeth: engine/face.js shows the teeth only while the mouth is open), so
+     showing or hiding it changes nothing here; watching it rebuilt the body on every syllable until it gave up (29 November 2026) */
+  const pieces = []; m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o) && !(o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) pieces.push(o); });
   const w = { pieces, snap: snapInto(pieces, new Float64Array(pieces.length * SNAP_N)), meshes: [] }; WATCH.set(m, w);
   const groups = new Map(); for (const o of pieces) { if (!o.visible || !o.material || !o.material.visible || !joinable(o)) continue; const k = sig(o); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); }
   let saved = 0;
