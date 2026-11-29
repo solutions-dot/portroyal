@@ -83,3 +83,11 @@ Every body in the nine games with talk (and Morant Bay, whose NervousLook change
 **ShakeNo's stance**: everyone stands upright, but with the feet a little wide. Worth a look from the owner.
 
 Section 3 above (the clips the seven games could already reach before 29 November) still needs its full check.
+
+## 5. Varied idles and story actions (29 November 2026)
+
+Every body in the 13 games with background life was run through `full-check.mjs` in `HeadTurn` and `HappyIdle2` (the clips `widenIdles` now gives people who had only the plain idle; the plain idle is on every sheet). Both clips were already played in these games before, so most reports predate the change.
+- **Looked at, nothing to see**: the head-turn reports on shirt collars (the Selassie boy and Levi, Kendal's small girl, the Tivoli youth, the elders in Eventide, Kendal and Tivoli, Hutchinson's Hector): one to three points on bare neck above a collar that lies right, up to 29 mm at a single point. The militia's and redcoat's "shirt through coat" (29 mm) is the shirt cuff past the coat cuff, as in section 4.
+- **Still to look at by eye**: the Air Jamaica crew member `aj_dee04` (necklace chain through the collar in HeadTurn, 19 mm), the Emperor's tie and regalia in HeadTurn (14 mm), the Shark Papers judge's coat lining (25 mm), Windrush's lapels in HappyIdle2 (4 to 13 mm), and Nanny Town's Maroon man in HappyIdle2 (25 mm).
+
+Story actions, each body checked in its new clip: Kendal's Gran (`woman_elder`) in `ListenMusic`: no faults, upright, swaying. Rose Hall's Miss Bryan (`rh_guide`) in `LanternIdle`: upright after the standing fix, the right (lantern) arm lifted, no new faults. Nanny Town's Auntie Mimba (`maroon_elder_woman`) in `PickUp`: her skirt shows through the belt at the hip, up to 21 mm at about 10 points; `PlantSeed` was worse (a deep lunge, 30 mm, the skirt bunched) and was left out. The Air Jamaica crew's `Wave` is a clip they already played.
