@@ -124,7 +124,8 @@ export function buildStreet(opts = {}) {
   let car = null, van = null;
   if (inc) { car = sedan(0x4c6a5c); car.position.set(2, 0, 1.9); car.rotation.y = 0.04; g.add(car); spots.car = [[4.7, 2.9], [5.9, 1.7], [4.6, 0.5]];
     van = minibus(0xb9d0de, 0xb9d0de); van.position.set(-17, 0, -2.6); van.rotation.y = 0.1; g.add(van); spots.van = [[-14.3, -2.6], [-14.4, -3.8]]; }
-  const parked = sedan(0xb1b6ba); parked.position.set(-6, 0, 3.3); parked.rotation.y = Math.PI; g.add(parked);                       /* parked at the south kerb */
+  let parked = null;   /* the grey saloon at the south kerb (x -6) stood between the child's balcony and the soldiers' cover in the street scene: taken out (owner, 29 November 2026: "remove one of the vans"). Chapter 4's street has its traffic. */
+  if (!inc) { parked = sedan(0xb1b6ba); parked.position.set(-6, 0, 3.3); parked.rotation.y = Math.PI; g.add(parked); }
   const parked2 = minibus(0xe2cf7a, 0xe2cf7a); parked2.position.set(17.6, 0, -3.3); parked2.rotation.y = Math.PI; g.add(parked2);         /* a second minibus at the north kerb */
   const parked3 = sedan(0x8a2d2a); parked3.position.set(-34, 0, 3.3); parked3.rotation.y = Math.PI + 0.05; g.add(parked3);
   SO('shelter', -26, -22, 2.3, 4.2, 0, 2.7, 'busstop');

@@ -52,8 +52,10 @@ export async function sceneCheck({ FIGHT, begin, tick, strideOf, WALKS, CONTACT,
     for (const seed of seeds) {
       Math.random = seeded(seed); if (FIGHT.cleanup) FIGHT.cleanup(); FIGHT.cleanup = null; FIGHT.on = false; FIGHT.freeze = false;
       await begin(); FIGHT.freeze = false; const prev = new Map(), still = new Map(), slide = new Map(), off = new Map(); let nextAim = CONTACT;
+      FIGHT.shotLog = [];
       while (FIGHT.on && FIGHT.T < 43.5) {
-        tick(dt); for (const b of FIGHT.bodies) { b.userData.anim.mx.update(dt); if (b.visible) groundFeet(b); weaponTick(b); }
+        tick(dt); for (const sh of (FIGHT.shotLog || []).splice(0)) if (sh.through) add(seed, sh.a, 'through', 'fired a shot whose line passes through a vehicle (owner, 29 November 2026: nobody fires into a vehicle)');
+        for (const b of FIGHT.bodies) { b.userData.anim.mx.update(dt); if (b.visible) groundFeet(b); weaponTick(b); }
         for (const a of FIGHT.actors) {
           const b = a.b, p = prev.get(a); prev.set(a, [b.position.x, b.position.z]); if (!b.visible || !p) continue;
           const speed = Math.hypot(b.position.x - p[0], b.position.z - p[1]) / dt, act = dominant(b.userData.anim), clip = act.getClip().name, steps = footTravel(a.bodyId, clip) > STEPPING; a.chkStill = speed < 0.15 ? (a.chkStill || 0) + dt : 0;

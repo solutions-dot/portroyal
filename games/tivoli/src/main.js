@@ -198,7 +198,14 @@ function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard
     const C = CHAPTERS.find((c) => c.id === id); $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when;
     NARR.title(C.name + '. ' + C.when);
     return new Promise((res) => playChapterFade($('chfade'), () => { ch1Begin(id, opts).then(res); }, () => {}, [800, 3200, 3700, 4600]));
-  } if (id === 5) { ch1Leave(); saveProgress(5, []); fightOpen(); } return Promise.resolve(); }
+  } if (id === 5) {
+    ch1Leave(); saveProgress(5, []);
+    if (TESTRUN) { fightOpen(); return Promise.resolve(); }
+    $('title').hidden = true; onceWhenClear('tivoli-you', () => card('Who you are', YOU_LINES, [{ t: 'Begin', go: hideCard }]));
+    if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
+    const C = CHAPTERS.find((c) => c.id === 5); $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when; NARR.title(C.name + '. ' + C.when);   /* the same title card as every chapter, with the bell */
+    playChapterFade($('chfade'), () => fightOpen(), () => {}, [800, 3200, 3700, 4600]);
+  } return Promise.resolve(); }
 /* engine/preload.js: as a chapter starts, the next chapter's bodies are downloaded (ahead) and unpacked while the player reads (work, with the cached loadBase),
    so its loading card is shorter. What is known before its place is built: the background people's bodies (life.js LIFE; engine/faces.js may give some
    a second face, loaded then as now), the story people whose id names their look (all but Ivy and Gran Ivy), and chapter 5's street cast (fight.js load). */
@@ -238,7 +245,7 @@ setupTalk(talkEnv);
 setupCh1({ speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
 prepare(nextChapter());   /* the chapter Start opens: its bodies unpack behind the title */
-wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6) });
+wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6), chapters: () => openChapters(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), readCard: (t, p) => SV.card(t, p), stopVoice: () => SV.stop() });   /* the scene's spoken lines and its after card go through the story voice (engine/storyvoice.js) */
 const SEEN = { fightcard: !SHOW_CARD };   /* dev only: the autoplayer and ?test=all ask whether the opt-in card was answered before the street scene */
 $('fbegin').addEventListener('click', () => { SEEN.fightcard = true; });
 

@@ -5,7 +5,7 @@
      const H = makeHelicopter();  scene.add(H);  H.visible = true;
      spinRotors(H, dt);           // each frame: the main rotor and the tail rotor turn
      flyAlong(H, A, B, k);        // put it k (0 to 1) of the way from A to B, nose toward B, a little nose-down
-     const snd = rotorSound();    // a low rotor thump on soft noise (engine/audio.js); snd.level(0 to 1, seconds); snd.stop()
+     const snd = rotorSound();    // rotor thump, blade slap and whine (engine/audio.js); snd.at(position, camera, dt) places it (distance, pan, Doppler); snd.muffle(0 to 1); snd.level(0 to 1); snd.stop()
    The nose points toward -x in the model. */
 import * as THREE from 'three';
 import { AU, noiseSrc } from './audio.js';
@@ -38,12 +38,33 @@ export function flyAlong(H, A, B, k, bank = 0.08) {
 }
 /* a low rotor thump (about 10.5 beats a second) on soft brown noise. Returns { level(v, tc), stop() }; silent until level() is called. */
 export function rotorSound() {
-  const c = AU.ctx; if (!c) return { level() {}, stop() {} };
+  /* A helicopter you can place (owner, 29 November 2026: "We need that effect for depth"). Three layers: the low rotor thump (brown noise chopped at the blade
+     rate), the sharper blade slap (band-passed noise on the same chop, heard only when near), and a faint turbine whine. at(position, camera, dt) places it:
+     louder and brighter as it nears (the low-pass opens), panned to where it is on screen, and pitched up as it comes in and down as it goes (Doppler).
+     level(v) is still there for a sound with no place (it was the only control). */
+  const c = AU.ctx; if (!c) return { level() {}, at() {}, muffle() {}, stop() {} };
   const lp = c.createBiquadFilter(), am = c.createGain(), lv = c.createGain(), o = c.createOscillator(), og = c.createGain(), src = noiseSrc('brown');
+  const pan = c.createStereoPanner ? c.createStereoPanner() : null, out = c.createGain(), hush = c.createBiquadFilter();
   lp.type = 'lowpass'; lp.frequency.value = 420; am.gain.value = 0.5; lv.gain.value = 0; o.frequency.value = 10.5; og.gain.value = 0.5;
-  o.connect(og); og.connect(am.gain); o.start(); src.connect(lp); lp.connect(am); am.connect(lv); lv.connect(AU.master);
+  hush.type = 'lowpass'; hush.frequency.value = 18000;   /* muffle(): through a closed curtain or a wall */
+  o.connect(og); og.connect(am.gain); o.start(); src.connect(lp); lp.connect(am); am.connect(lv);
+  /* blade slap: white noise round 1.4 kHz, on the same chop, faded in when near */
+  const ws = noiseSrc('white'), bp = c.createBiquadFilter(), sam = c.createGain(), sg = c.createGain(), og2 = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 1.2;
+  sam.gain.value = 0.3; og2.gain.value = 0.7; o.connect(og2); og2.connect(sam.gain); ws.connect(bp); bp.connect(sam); sam.connect(sg); sg.gain.value = 0; sg.connect(lv);
+  /* turbine whine */
+  const wh = c.createOscillator(), wg = c.createGain(); wh.type = 'triangle'; wh.frequency.value = 1150; wg.gain.value = 0; wh.connect(wg); wg.connect(lv); wh.start();
+  lv.connect(hush); if (pan) { hush.connect(pan); pan.connect(out); } else hush.connect(out); out.connect(AU.master);
+  let lastD = null; const v = new THREE.Vector3(), r = new THREE.Vector3();
   return {
-    level(v, tc = 0.3) { lv.gain.setTargetAtTime(Math.max(0, v) * 0.45, c.currentTime, tc); },
-    stop() { lv.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { o.stop(); src.disconnect(); lv.disconnect(); } catch (e) { /* already stopped */ } }, 1500); },
+    level(x, tc = 0.3) { lv.gain.setTargetAtTime(Math.max(0, x) * 0.45, c.currentTime, tc); },
+    at(pos, cam, dt = 1 / 30, { far = 260, gain = 1 } = {}) {
+      const t = c.currentTime, d = cam.position.distanceTo(pos), near = Math.max(0, 1 - d / far), k = near * near;
+      lv.gain.setTargetAtTime(k * 0.55 * gain, t, 0.15); lp.frequency.setTargetAtTime(260 + 1100 * k, t, 0.2); sg.gain.setTargetAtTime(Math.pow(near, 3) * 0.5, t, 0.15); wg.gain.setTargetAtTime(Math.pow(near, 4) * 0.012, t, 0.2);
+      if (pan) { v.copy(pos).sub(cam.position).normalize(); r.set(1, 0, 0).applyQuaternion(cam.quaternion); pan.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, v.dot(r))), t, 0.1); }
+      const vr = lastD === null || dt <= 0 ? 0 : (d - lastD) / dt; lastD = d; const dop = Math.max(0.8, Math.min(1.25, 343 / (343 + vr)));   /* + going away, - coming in */
+      o.frequency.setTargetAtTime(10.5 * dop, t, 0.1); wh.frequency.setTargetAtTime(1150 * dop, t, 0.1); bp.frequency.setTargetAtTime(1400 * dop, t, 0.1);
+    },
+    muffle(k, tc = 0.4) { hush.frequency.setTargetAtTime(18000 - 17400 * Math.max(0, Math.min(1, k)), c.currentTime, tc); },
+    stop() { lv.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { o.stop(); wh.stop(); src.disconnect(); ws.disconnect(); out.disconnect(); } catch (e) { /* already stopped */ } }, 1500); },
   };
 }

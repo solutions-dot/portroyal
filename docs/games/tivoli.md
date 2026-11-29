@@ -531,3 +531,17 @@ The owner: "Tivoli needs a who you are card and opening dialogue like the others
 - Fifteen new Narrator clips (`site/voices/`, balanced to -19 LUFS): the card, seven titles, seven openings; numbers are said as words.
 - Test views and the autoplayer (`?test=`, `?auto=`, `?shot=`) skip the card and the title card, as before.
 - Checked: from Start, the card's voice (19.4 s), then the title (2.9 s), then the opening words (5.9 s), each to its end; pictures at 900x560 and 390x800; `?test=audit` 0, `?test=layout` 0 at 1280x720 and 390x800; `npm test` 323 pass.
+
+## The street scene made standard, and filmed closer (29 November 2026)
+
+The owner: shorten the That day card and fix it; "show a close up of the helicopter flying in.. something closer on ground to show the police and soldiers from street view. And only at the last part perhaps the pull back behind curtain scene"; "Don't want them shooting into the vehicle"; "If one of the vehicle is in the way, you can move them onto the sidewalk.. or remove one of the vans"; the helicopter sound "for depth"; "The other fixes should be done as well to standardize game play".
+
+- **The chapter title card** opens chapter 5 too (the bell, "May 2010: the day. Monday 24 May 2010" read aloud).
+- **Spoken lines, each on screen** (`CAPS` in `src/fight.js`, the caption bar `#fightcap`): "A street in West Kingston. It is made up. The day was real." (the title text), "A helicopter flies over Tivoli Gardens.", "Soldiers and police come down the street.", "Then the shooting starts. It is very loud.", "They fire from behind cars and walls.", "Gran Ivy pulls you back inside." Nothing in them goes beyond what the game and its sources already say.
+- **The camera** (`SHOTS`): the balcony; the helicopter close as it passes over; down on the south pavement as the soldiers and police come in; the balcony; low behind the green car where they took cover; the balcony twice more; and at the end the camera pulls back through the balcony door while Gran Ivy's printed curtains close across the view (`makeCurtain`). Nobody is hit in any shot, and the gunmen stay far off behind the barricade.
+- **Nobody fires through a vehicle** (`lineBlocked`): a target is only picked, and a shot only fired, when the line from the weapon to the target misses every car, van and minibus (street.js solids); the real muzzle is checked again as each shot is fired. `?test=scene` now fails on any shot through a vehicle: with the rule turned off it found 28, with it on 0. No new clip was needed: standing fire over cover and kneeling fire round a corner already exist (`clips.js`); a person with no clear line stays down.
+- **The grey saloon at the south kerb is gone from the street scene** (it stood between the balcony and the cover); chapter 4's street keeps it.
+- **The helicopter is placed in sound** (`engine/helicopter.js` `rotorSound().at`): louder and brighter as it nears, panned to where it is on screen, pitched up coming in and down going away, muffled as the curtains close.
+- **That day** is shorter (four lines), read aloud, rings the chapter-end bell, and offers Next chapter and Chapters (it said Back to the start).
+- Still to talk about with the owner: the walking chapters all happen round the community centre and its streets; more variety of places.
+- Checks: `?test=scene` 0, `?test=audit` 0, `?test=layout` 0, pictures at 900x560 and 390x800 of every new shot.
