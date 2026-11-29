@@ -11,7 +11,7 @@ import { airport, GALLERY, HANGAR } from "./airport.js";
 import { buildCockpit, SEATS } from "./cockpit.js";
 import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "./cabin.js";
 import { AU, noiseHit } from "../../../engine/audio.js";
-import { reachTo } from "../../../engine/grip.js";
+import { reachTo, relaxHand } from "../../../engine/grip.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -201,7 +201,10 @@ function apron() {
       if (!n.m || !n.m.visible) continue;
       let sc = scarves.get(n);
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
-      reachTo(n.m, "Left", n.m.localToWorld(_t.set(-0.03, 1.0, 0.2)));   /* the wrist in front of the waist, the forearm across her front */
+      reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)));   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
+                                                                         crossed over to her right side (owner: "the hands cross over"); at 0.11 it stuck straight out ("they are not holding it properly") */
+      relaxHand(n.m, "Left", 0.9);   /* the gloved fingers rest, bent, not held out flat (engine/grip.js) */
+      n.m.updateMatrixWorld(true);   /* the scarf is laid on the arm where it is now: read before this, it hung where the arm had been and floated (owner: "the scarfs float") */
       P.placeScarf(sc, n.m, "Left");
     }
   });
