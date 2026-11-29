@@ -3,6 +3,7 @@ import { addRecap } from '../../../engine/recap.js';
 import { makeHelicopter } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
@@ -32,7 +33,7 @@ import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
 import { ENV, mixEnv } from './common.js';
 import { lantern, hamper, bucket, attach, hold, PM } from './props.js';
 import { buildYard51, buildYard88, buildYard25, buildAfter, buildToday, buildRoom51, buildRoom88, buildHall, buildKingston88 } from './places.js';
-import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATER, JOURNAL, CHOICE_NAMES, LINES, KIT, STORMS } from './content.js';
+import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATER, JOURNAL, CHOICE_NAMES, LINES, KIT, STORMS, LINE_MOOD } from './content.js';
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { noiseHit, tone, shipCreak } from '../../../engine/audio.js';
@@ -49,6 +50,7 @@ import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the nex
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 
@@ -342,7 +344,7 @@ function applySave(d) {
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && state.started) saveGame(); });
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
-let step = 0, lines = [], talkN = 0, talkFull = false, convoEnd = null, convoForced = false;   /* convoForced: a conversation that finishes something you already did (carrying the last bucket), so closing it early must not undo that */ const TALKS = ['Talk1', 'Talk2', 'Talk3'];
+let step = 0, lines = [], talkFull = false, convoEnd = null, convoForced = false;   /* convoForced: a conversation that finishes something you already did (carrying the last bucket), so closing it early must not undo that */
 const ALIAS = () => ({ pearlH: stage === 44 ? 'pearlH2' : 'pearlH', pastor: stage === 44 ? 'pastor2' : 'pastor', dadR: stage === 25 ? 'dadR2' : 'dadR', pearlA: stage === 53 ? 'pearlA2' : 'pearlA' });
 const wantsTalk = (n) => !n.extra && !n.talked && (TALK_TARGETS[stage] || []).includes(n.id);
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
@@ -359,11 +361,11 @@ function showLine() {
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  const ac = talkWith && talkWith.ctl; if (ac && !/^Sit/.test(talkWith.anim || '')) { if (me) ac.play(null); else if (CL.Talk1) ac.play(TALKS[talkN++ % 3]); }
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
+function endTalk(finished) { DC.end();
   SV.stop();
   document.body.classList.remove('talking'); const n = talkWith, cb = convoEnd; talkWith = null; TC.end(); convoEnd = null; $('dialogue').hidden = true; busy = panelsOpen(); if (n && n.ctl && !/^Sit/.test(n.anim || '')) n.ctl.play(null);
   const forced = convoForced; convoForced = false;

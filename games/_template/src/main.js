@@ -18,6 +18,12 @@ import { createStoryVoice } from '../../../engine/storyvoice.js';
    SV.line(who, text, isMe) in the dialogue box, SV.card(title, paragraphs) in the card, ...SV.look and SV.lookLines(lk) for a look scene (createLookShot).
    Do not write your own copy of any of it (tests/story-voice.mjs). */
 const SV = createStoryVoice(); const NARR = SV.narrator;   /* NARR: title cards and captions */
+import { createDialogueCast } from '../../../engine/gesture.js';
+/* every person's gestures while talking go through ONE model too (engine/gesture.js, docs/CAST_MOTION.md): DC.line(line, { body, isMe }) for each line shown,
+   DC.end() when the talk closes. The gesture fits the line's mood (a `mood` on the line, or LINE_MOOD keyed by its text: calm, explain, question, yes, no,
+   happy, greet, thanks, angry, sad, afraid, speech, point) and lasts as long as its voice. Do not pick or time gestures in your own code (tests/gesture.mjs). */
+const LINE_MOOD = {};
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
 import { tunePixels } from '../../../engine/perf.js';
 
 const $ = (id) => document.getElementById(id);
@@ -79,18 +85,18 @@ canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('point
 let person = null, near = false;
 const PERSON = { x: 3, z: -2, who: 'Sam the sailor' };
 const TALK = [
-  { who: 'Sam the sailor', text: 'Hello! Welcome to town.' },
+  { who: 'Sam the sailor', text: 'Hello! Welcome to town.', mood: 'greet' },   // mood: the gesture that fits the line (engine/gesture.js)
   { who: 'You', text: 'Thank you. What is this place?' },
-  { who: 'Sam the sailor', text: 'This is your new game. Make it your own!' }];
+  { who: 'Sam the sailor', text: 'This is your new game. Make it your own!', mood: 'happy' }];
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function tapPerson(cx, cy) { if (!person) return false; ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(person, true).length > 0 && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 6; }
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
 let step = 0, goalDone = false;
-function startTalk() { busy = true; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; if (person && CL.Talk1) person.userData.anim.play('Talk1'); showLine(); }
-function showLine() { const s = TALK[step], me = s.who === 'You'; $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); }
+function startTalk() { busy = true; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine(); }
+function showLine() { const s = TALK[step], me = s.who === 'You'; SV.line(s.who, s.text, me); if (person) DC.line(s, { body: person, isMe: me }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); }
 function nextLine() { uiSound('tap'); step++; if (step >= TALK.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) { busy = false; $('dialogue').hidden = true; if (person) person.userData.anim.rest(); if (finished && !goalDone) { goalDone = true; setGoal('Well done! Now build your own story.'); uiSound('goal'); } }
+function endTalk(finished) { busy = false; $('dialogue').hidden = true; DC.end(); SV.stop(); if (finished && !goalDone) { goalDone = true; setGoal('Well done! Now build your own story.'); uiSound('goal'); } }
 function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }
 $('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = startTalk;
 function setGoal(t) { $('goal').textContent = t; }

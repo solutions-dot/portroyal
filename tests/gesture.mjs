@@ -74,3 +74,67 @@ test('the mood decides the gesture: a question is a question, a no is a shake of
   assert.equal(chooseGesture({ seated: true }, { say: 'Where?' }, { has, rnd }).speak, 'AskQuestion');
   assert.equal(chooseGesture({}, { say: 'They are gone.', mood: 'sad' }, { listener: { seated: true }, has, rnd }).listen, 'SitDisbelief');
 });
+
+test('the gesture lasts as long as the line: it ends with the recording, or after the reading time when there is none', async () => {
+  const { createLineCast, readTime } = await import('../engine/gesture.js');
+  let t = 0, busy = false; const log = [], ctl = { play: (c, once) => log.push((once ? 'once ' : 'play ') + c), rest: () => log.push('rest') };
+  const cast = createLineCast({ voiceBusy: () => busy, now: () => t, raf: null });
+  cast.speak(ctl, 'Talk3', 'The water is rising fast now.'); busy = true;
+  for (t = 0; t < 3; t += 0.1) cast.tick(); assert.deepEqual(log, ['play Talk3'], 'still talking while the voice speaks');
+  busy = false; t += 0.1; cast.tick(); assert.deepEqual(log, ['play Talk3', 'rest'], 'and settles the moment the recording ends');
+  log.length = 0; t = 10; cast.speak(ctl, 'Talk1', 'Yes.'); const r = readTime('Yes.');
+  for (let k = 0; k < 10; k++) { t += r / 10 - 0.001; cast.tick(); } assert.deepEqual(log, ['play Talk1'], 'with no recording it keeps the gesture for the reading time');
+  t += 0.05; cast.tick(); assert.deepEqual(log, ['play Talk1', 'rest']);
+  log.length = 0; cast.speak(ctl, 'Talk2', 'Hello there.'); cast.stop(); assert.deepEqual(log, ['play Talk2', 'rest'], 'closing the talk settles the speaker at once');
+  log.length = 0; const other = { play: (c) => log.push('other ' + c), rest: () => log.push('other rest') }; cast.speak(ctl, 'Talk1', 'One'); cast.speak(other, 'Talk2', 'Two'); assert.deepEqual(log, ['play Talk1', 'rest', 'other Talk2'], 'a new speaker: the last one settles first');
+  assert.ok(readTime('') >= 1.6 && readTime('word '.repeat(40)) <= 6);
+});
+
+test('the dialogue model: the person gestures for their own lines, reacts to the player\'s, keeps a line\'s own clip, and settles at the end', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ship = new Set(['Talk1', 'Talk2', 'Talk3', 'Nod', 'Sad1', 'Sad2', 'Point', 'Greet', 'Shrug']);
+  const ctl = { get: (c) => (ship.has(c) ? {} : null), play: (c, once) => log.push((once ? 'once ' : '') + c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ moods: { 'They are gone.': 'sad' }, raf: null, now: () => 0 });
+  assert.equal(DC.line({ who: 'Gran', text: 'They are gone.' }, { body }).mood, 'sad'); assert.match(log.at(-1), /^(Talk3|Sad1|Sad2)$/, 'the moods table gives a sad line a quiet gesture: ' + log.at(-1));
+  DC.line({ who: 'You', text: 'Where did they go?' }, { body, isMe: true }); assert.equal(log.at(-1), 'once Shrug', 'the person reacts to the player\'s question');
+  DC.line({ who: 'Gran', text: 'Look there.', anim: 'Point' }, { body }); assert.equal(log.at(-1), 'Point', 'a line that names its own clip keeps it');
+  DC.end(); assert.equal(log.at(-1), 'rest', 'and the talk ending settles them');
+  assert.equal(DC.line({ text: 'x' }, { body: { userData: {} } }), null, 'a body with no animation is left alone');
+});
+
+test('one standard model: no game picks or times gestures in its own code, and games that use it go through createDialogueCast', async () => {
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const games = readdirSync('games').filter((g) => existsSync(`games/${g}/src`)), files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
+  for (const g of games) for (const f of files(`games/${g}/src`)) {
+    const s = readFileSync(f, 'utf8');
+    assert.doesNotMatch(s, /\b(chooseGesture|createLineCast)\s*\(/, `${f}: use createDialogueCast (engine/gesture.js), not the pieces inside it`);
+  }
+  for (const g of ['_template', 'xaymaca', 'port-royal']) assert.match(files(`games/${g}/src`).map((f) => readFileSync(f, 'utf8')).join('\n'), /createDialogueCast\(/, `${g}: makes its dialogue cast`);
+});
+
+test('the dialogue model: a seated person gets a seated gesture when the game says so, and a narrated line settles the speaker', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ship = new Set(['Talk1', 'Talk2', 'Talk3', 'SitTalk', 'SitIdle']), ctl = { get: (c) => (ship.has(c) ? {} : null), play: (c) => log.push(c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ raf: null, now: () => 0 });
+  DC.line({ who: 'Gran', text: 'Sit with me.' }, { body, seated: true }); assert.equal(log.at(-1), 'SitTalk');
+  DC.line({ who: '', text: 'The rain stops.' }, { body }); assert.equal(log.at(-1), 'rest', 'narration: the speaker settles');
+});
+
+test('the dialogue model: someone kneeling, crying, playing or steadying a head load keeps that pose while they talk', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ctl = { get: () => ({}), play: (c) => log.push(c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ raf: null, now: () => 0 });
+  for (const pose of ['Kneel', 'Cry', 'PlayGuitar', 'CarryHeadIdle', 'ComfortGive']) { log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose }); assert.ok(!log.some((c) => /Talk|Greet|Wave/.test(c)), pose + ' keeps the pose: ' + log); }
+  log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose: 'Idle' }); assert.match(log.at(-1), /Greet|Wave|Talk/, 'a standing person still gestures');
+});
+
+test('review fixes: a seated person goes back to their seat, a reaction is not cut short, and a protected pose is kept when listening', async () => {
+  const { createLineCast, createDialogueCast } = await import('../engine/gesture.js');
+  let t = 0, busy = false; const log = [], acts = {}, mk = (n) => (acts[n] ||= { getClip: () => ({ name: n }) });
+  const ctl = { cur: mk('SitIdle'), base: mk('Idle'), get: () => ({}), play(c) { log.push(c); this.cur = mk(c); }, rest() { log.push('rest'); this.cur = this.base; } };
+  const cast = createLineCast({ voiceBusy: () => busy, now: () => t, raf: null });
+  cast.speak(ctl, 'SitTalk', 'Sit and listen.'); t = 10; cast.tick(); assert.equal(log.at(-1), 'SitIdle', 'back to the seat, not standing up');
+  log.length = 0; t = 20; cast.speak(ctl, 'Talk1', 'One two three.'); busy = true; t = 21; cast.tick(); cast.hear(ctl, 'Nod'); busy = false; t = 22; cast.tick(); assert.deepEqual(log, ['Talk1', 'Nod'], 'the reaction plays on: ' + log);
+  const DC = createDialogueCast({ raf: null, now: () => 0 }), log2 = [], c2 = { get: () => ({}), base: mk('CarryHeadIdle'), play: (c) => log2.push(c), rest: () => log2.push('rest') };
+  DC.line({ who: 'You', text: 'Do you sell at the market?' }, { body: { userData: { anim: c2 }, scale: { y: 1 } }, isMe: true }); assert.deepEqual(log2, [], 'she keeps steadying her basket');
+});

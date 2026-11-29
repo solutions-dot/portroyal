@@ -216,3 +216,30 @@ export const JOURNAL = [
     deeper: ['The trams ran again within days of the disaster. Buses began to take over in the 1930s, and the trams stopped in 1948. The power station closed in 1966.', 'A 2016 article describes the dam, the ruins of the turbine house, some concrete supports and "a shell of the pipe".', 'We found no memorial to the men. If you know of one, tell your teacher.', 'Miss Grant and Kemar are fictional. The information board in this game is ours, but its headline is the real 1904 one.'] },
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'], deeper: ['Every choice in this game is a fair one. None of them is wrong.', 'Sources: the Gleaner\'s retellings of the 1904 report (2021 and 2022), Rebecca Tortello\'s "Bog Walk Tube" in Pieces of the Past, Wikipedia\'s pages on Bog Walk and the Rio Cobre Dam, and a 2016 jamaicans.com article on the ruins. The original 1904 newspaper has not been read yet.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {
+  /* chapter 1: the station, Sunday evening */
+  "There you are! First night on the gang?": "greet", "Yes. My first Sunday night.": "yes", "Stay close to me. You will be fine.": "calm", "Go and see Bass Henry. He leads the gang.": "point",
+  "So you are the new one. Good.": "greet", "We go in when the last tram is done.": "explain", "Then the water is shut off. The Tube goes empty.": "explain", "We clean out the sand and the rust.": "explain", "Old Zeke is in the turbine house. Go and see.": "point",
+  "Come in, come in. Look at that wheel go!": "happy", "This water makes the light for all of Kingston.": "explain", "It turns the wheel. The wheel makes the power.": "explain", "The power runs down the wires to the trams.": "explain", "Go and look at the notice board by the door.": "point",
+  "Midnight. The last tram is done.": "calm", "Help me turn the wheel. Slow and steady.": "explain",
+  "Bass Henry is by the pipe.": "point", "It gets cold in the Tube at night.": "calm", "Zeke is in the turbine house.": "point", "When the last tram is done, we go in.": "explain",
+  "The board by the door shows the water's journey.": "point", "Listen to that hum. That is the power.": "happy",
+  /* chapter 2: Kingston, the first electric tram, 1899 */
+  "Morning, young man. This is my mule car.": "greet", "My mules pulled this car for years.": "calm", "Now the wires will do it.": "calm", "Are you sad?": "question", "A little. But I want to see it go!": "happy",
+  "They say it runs with no mule at all!": "happy", "Then what makes it go?": "question", "Look up. See the wire over the road?": "point", "A pole on the car touches the wire.": "explain",
+  "Mind the track. The car is coming out.": "explain", "Stand by the side of the road, please.": "point",
+  "Good mules, mine. Good mules.": "happy", "I cannot wait to ride it!": "happy", "Stand back now, please.": "explain",
+  /* chapter 5: the morning after (gentle: relief, worry and loss, never happy) */
+  "I am here. I made it.": "sad", "Many men are still in the pipe.": "sad", "People have come to help. Look.": "point", "Sit a while. You are safe now.": "calm",
+  "Good morning. I write for the Gleaner.": "greet", "What did you see in there?": "question", "People say many things this morning.": "calm", "Help me sort what you saw from what you heard.": "explain",
+  "Thank you. I will only print what you saw.": "thanks", "Only what you saw. That is what I will print.": "explain",
+  "Have you seen my father? Zeke?": "afraid", "He helped me find the wall.": "sad", "Thank you for telling me.": "thanks", "He was calm. He helped the young ones.": "sad", "Thank you. I will remember that.": "thanks", "Thank you.": "thanks",
+  /* chapter 6: the ruins today */
+  "Here we are, class. Bog Walk.": "speech", "This is where the Tube came down to the power station.": "explain", "Those broken walls were the turbine house.": "point", "Go and read the information board.": "point",
+  "Miss, why did the water come?": "question", "Good question. Let us sort what we know.": "explain", "Now, what happened after that night?": "question", "Put the events in order.": "explain",
+  "Who was to blame?": "question", "That is true. The record does not tell us.": "yes", "Yes. Good history keeps asking.": "yes", "Either way, we remember the men.": "sad",
+  "Take your time. Read everything.": "calm", "I want to know more about this place.": "calm",
+};

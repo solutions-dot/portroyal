@@ -316,3 +316,61 @@ export const JOURNAL = [
   { id: 'who', title: 'Real and made up', simple: ['The storms, the places, the government and the helpers are real.', 'Breadnut Corner and everyone who lives there are made up.'], deeper: ['Gilbert and Melissa are real storms. The numbers are from Jamaican government and news sources, listed in the credits.', 'The story of one village stands for many villages.'] },
   { id: 'journey', title: 'Your journey', simple: ['You finished the story.'], deeper: ['Every choice you made is listed here.'] },
 ];
+
+/* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): the gesture of the person you talk with, and their reaction to your lines, follow it.
+   Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {
+  /* chapter 1, 1951: the storm is coming */
+  'Hattie, the neighbours say a bad storm is coming.': 'afraid', 'How bad, Papa?': 'question', 'Nobody knows. But the sea looks strange today.': 'afraid', 'We must get ready, and quickly.': 'afraid',
+  'Hattie, bring your little brother here.': 'point', 'He is only one year old. Keep him close.': 'explain', 'Keep calm, and help your father.': 'explain',
+  'I am pulling my canoe up the beach.': 'explain', 'Why, Mass Cyril?': 'question', 'The sea will rise. A canoe left on the water is lost.': 'explain', 'Help me, child. Then go to Miss Ivy.': 'point',
+  'Hattie! Bring everyone here.': 'point', 'My house is made of block. It is stronger than board.': 'explain', 'Thank you, Miss Ivy.': 'thanks', 'Come in tonight. The storm is near.': 'afraid',
+  'Help Mass Cyril, then come back.': 'point', 'Stay close to your mother.': 'explain', 'Hold Winston tight.': 'explain', 'Fill every bucket you can find.': 'explain', 'Pull hard! Tie her to the palm.': 'explain', 'Come early. Do not wait for the rain.': 'explain',
+  /* the storm night and the morning after (1951 and 1988 share some lines) */
+  'Stay low, Hattie. Stay together.': 'afraid', 'Hush, Winston. We are safe in here.': 'calm', 'This house has stood a long time. It will stand tonight.': 'calm',
+  'Everyone is safe. Thank God.': 'thanks', 'Half of this roof is gone. Many people lost their homes tonight.': 'sad', 'Charlie was a very big storm. People will remember it for ever.': 'sad', 'I will remember it too.': 'sad',
+  /* chapter 2, 1988: Gilbert is coming */
+  'Pearl, the radio says a big storm is coming.': 'afraid', 'Is it a hurricane, Dad?': 'question', 'Yes. It is called Gilbert.': 'yes', 'We have not had a hurricane here for thirty-seven years.': 'explain',
+  'The last was Charlie. My big sister Hattie remembers it.': 'calm', 'Our roof is old. We must get ready today.': 'explain',
+  'Pearl, did you hear your father?': 'question', 'Yes, Mama. A hurricane.': 'yes', 'A hurricane is a huge spinning storm, with wild wind.': 'explain', 'We keep calm, and we help each other.': 'calm',
+  'Pearl, will the wind knock down the mango tree?': 'question', 'I hope the mangoes will be okay.': 'afraid', 'Can I help carry water?': 'question',
+  'Pearl! Tell your father to bring the family here.': 'point', 'My house is block. It is stronger than a board house.': 'explain', 'Thank you, Mass Clifford.': 'thanks', 'Come when the wind gets strong.': 'explain',
+  'Go and help your mother.': 'point', 'Take your time, but not too much.': 'calm', 'Stay close to me today.': 'explain', 'I am scared, but a little excited.': 'afraid', 'Is the mango tree okay?': 'question',
+  'Stay low, Pearl. Stay together.': 'afraid', 'Hush, Delroy. We are safe in here.': 'calm', 'The wind is so loud, Pearl.': 'afraid',
+  'Half of this roof is gone. Our own house may be worse.': 'sad', 'Gilbert was a very big storm. People will remember it for ever.': 'sad',
+  /* chapter 3, 2025: Melissa is coming */
+  'Good morning, love. Have you heard the news?': 'greet', 'No, Mum. What news?': 'question', 'A hurricane called Melissa is out at sea.': 'explain', 'It is very strong, and it is moving very slowly.': 'afraid',
+  'The radio says a hurricane warning is on.': 'explain', 'Like Gilbert?': 'question', 'I was twelve when Gilbert came. I remember it well.': 'calm', 'We do not wait, and we do not guess. We get ready.': 'explain',
+  'In 1988, I nailed boards over our windows.': 'calm', 'Now we have phones and news. But the work is the same.': 'explain', 'Water, food, light and a safe place.': 'explain', 'What is a safe place?': 'question', 'A strong building, away from the sea and the river.': 'explain',
+  'Good morning! My roof sheets are loose. Look.': 'greet', 'Wind gets under a loose sheet and lifts it off.': 'explain', 'My father nailed our roof well, back in Gilbert.': 'calm', 'Can you hand me the nails? I will fix the sheets down.': 'question',
+  'Have you got your jobs done?': 'question', 'Keep your phone charged, love.': 'explain', 'Good nails and a good plan. That is the secret.': 'explain', 'Do not touch the roof. That is a job for grown-ups.': 'no',
+  'Water and tins are going fast today!': 'explain', 'Everyone is buying early. That is wise.': 'calm', 'Careful on that ladder, now.': 'explain', 'Tight sheets, safe house.': 'explain',
+  'I will go to the church when the time comes.': 'calm', 'I remember Gilbert. Oh yes.': 'calm',
+  /* chapter 4: the church hall, before and after the storm */
+  'We are safe here. These walls are thick.': 'calm', 'Many families have come. Say hello, and help.': 'explain', 'Take this torch. Keep it close.': 'explain', 'Stay near me, and near Gran.': 'explain',
+  'Welcome. There is room for everyone.': 'greet', 'A shelter keeps people safe from the wind.': 'explain', 'We have water, bread and blankets. Please help share.': 'explain',
+  'I am a health aide. I look after anyone who feels unwell.': 'explain', 'Drink water, and try to rest.': 'explain', 'Tell me if you feel sick or hurt. Do not wait.': 'explain',
+  'Rest if you can.': 'calm', 'Stay close to the middle of the hall.': 'explain', 'We are in good hands.': 'calm', 'Please keep away from the windows.': 'explain', 'Drink some water.': 'explain', 'Slow breaths. In and out.': 'calm',
+  'The wind is so loud!': 'afraid', 'Will you stay with me?': 'afraid', 'I am not scared. Okay, a little.': 'afraid',
+  'Thank God. We are all together.': 'thanks', 'The wind is quieter now.': 'calm', 'Soon we will go and see what is left of home.': 'sad',
+  'The roof has a hole, but the hall stood.': 'calm', 'Let us thank God, and help each other.': 'thanks',
+  /* chapter 5: going home after the storm */
+  'The wind has gone, and the sun is out.': 'calm', 'Come. We must go and see our house.': 'point', 'Stay on the road. Keep away from wires.': 'explain',
+  'I will stay and help Pastor Gayle.': 'calm', 'You look after your mother, and your neighbours.': 'explain',
+  'Half our roof is gone. But we are here.': 'sad', 'Can we fix it?': 'question', 'Yes. Bit by bit. First, check on Miss Hyacinth.': 'yes', 'She is old, and she lives alone.': 'explain',
+  'Ah, child! I am glad to see you.': 'greet', 'The wind took my roof. I sat in a corner and prayed.': 'sad', 'Are you hurt, Miss Hyacinth?': 'question', 'Only wet. Tell your mother I am well.': 'calm', 'Thank you for coming. That is what neighbours are for.': 'thanks',
+  'Mind where you step.': 'explain', 'Keep away from wires.': 'explain', 'Go on, I am fine.': 'calm', 'Bless you, child.': 'thanks', 'I have my chair, and the sun on my face.': 'calm',
+  /* chapter 6: the days after */
+  'Good morning, neighbour. The sun is up, and there is work.': 'greet', 'The fallen tree blocks the lane. Trucks cannot get through.': 'explain', 'Your roof needs a tarp. Miss Hyacinth needs food.': 'explain', 'Where will you start?': 'question',
+  'Good. Roll the logs once I cut them.': 'explain', 'Good. Rain is the worry. Cover it quickly.': 'explain', 'Good. She will be glad to see you.': 'yes',
+  'Mind that wire. Do not touch it.': 'explain', 'We will clear the lane together.': 'calm', 'We bring water and food. Stay safe.': 'explain', 'We will check every house.': 'explain',
+  'The church has a satellite dish now. We can call out!': 'explain', 'Want to call someone?': 'question', 'Yes! Uncle Delroy, in Canada.': 'yes',
+  'Hello? Is it you? Thank God!': 'greet', 'I saw the storm on the news. I could not reach anyone.': 'afraid', 'We are safe, Uncle. The roof is half gone.': 'sad',
+  'We will send a barrel of food and tools.': 'explain', 'I remember Gilbert. We will rebuild again.': 'calm', 'The dish has signal only near the church.': 'explain', 'The line is slow, but it works.': 'calm',
+  /* chapter 7: today */
+  'Welcome to Ready Day at Breadnut Corner.': 'greet', 'Every year we remember Gilbert and Melissa. Then we get ready.': 'explain', 'Hurricanes are not new. One destroyed Savanna-la-Mar in 1780.': 'explain', 'Read the Ready Plan. Then help us pack a family kit.': 'point',
+  'Miss says Gilbert and Melissa were both huge storms.': 'calm', 'Why do we get ready, if we cannot stop a hurricane?': 'question',
+  'Yes. Safe families, safe village.': 'yes', 'Yes. Neighbours help neighbours.': 'yes', 'Yes. A ready village mends faster.': 'yes', 'Well said. Thank you for remembering.': 'thanks',
+  'Ready is better than sorry.': 'explain', 'Good job today.': 'happy', 'I want to be a weather scientist.': 'happy', 'Gilbert was before my parents were born.': 'calm',
+  'I still have the old nails.': 'calm', 'Mind the new roof. It is shiny.': 'happy', 'Stay close.': 'explain',
+};

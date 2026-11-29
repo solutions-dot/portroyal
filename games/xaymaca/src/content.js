@@ -62,6 +62,32 @@ export const TALK = {
   70: { guide: [L("Miss Sharon", "Welcome to Seville Heritage Park, St Ann's Bay."), L("Miss Sharon", "Before the Spanish town, there was a Taino village here."), L("Miss Sharon", "Archaeologists think it was Maima."), L(Y, "The village that fed Columbus's men?"), L("Miss Sharon", "For a whole year. Go and see the round house.")] },
   73: { guide: [L("Miss Sharon", "The Spanish came back in 1509 and built Sevilla la Nueva."), L("Miss Sharon", "It was hard for the Taino. Sickness, forced work and fighting."), L("Miss Sharon", "Within a few lifetimes, most of them had died."), L(Y, "So nobody remembers them?"), L("Miss Sharon", "We remember them. Some Jamaicans are proud of Taino roots."), L("Miss Sharon", "And every time you eat bammy, you eat their bread.")] },
 };
+/* the mood of each spoken line (engine/gesture.js): the speaker's gesture and the listener's reaction follow it (docs/CAST_MOTION.md; owner, 28 November 2026:
+   the spoken word must visually match the action). Keyed by the line's text, as the voice clips are. A line not listed is read from its words (a question
+   mark, "yes", "no", "thank", a greeting) or told calmly. */
+export const LINE_MOOD = {
+  "Did you see them? Two great canoes, with cloth wings.": "point", "Bigger than any canoe. And full of water, I think.": "explain", "They will need food. Everyone needs food.": "explain", "Come. Turn the bread for me first.": "explain",
+  "There you are! Have you seen the strangers?": "greet", "They ran the ships onto the sand. On purpose.": "explain", "Go and look from the rock. You can see them working.": "point",
+  "They are building roofs on their ships. Like houses!": "happy", "For a while. And they have nothing to eat.": "explain", "Tomorrow we take bread down to them. You can help.": "explain",
+  "The strangers stay on their ships. They do not come ashore.": "explain", "So we go out to them, in the canoe.": "explain", "Beads. Bells. Strange shining things.": "explain", "Bring the basket of bread to the canoe.": "point",
+  "Do not be afraid. I speak your words.": "greet", "I come from the big island to the east.": "point", "The Spanish call it Hispaniola. I sail with them.": "explain", "Their leader is the Admiral. He is old, and sick.": "explain", "Come. Diego Mendez wants to speak with your cousin.": "point",
+  "This is Diego Mendez. He is brave, they say.": "point", "Debo cruzar el mar hasta La Española, en canoa.": "explain", "He says: I must cross the sea to Hispaniola, in a canoe.": "explain", "He needs strong paddlers. Ten for each canoe.": "explain",
+  "That sea is wide. People die out there.": "afraid", "Lo sé. Por eso necesito a los mejores.": "explain", "He knows. That is why he needs the best.": "explain", "Pagaré bien a los remeros.": "explain", "He will pay the paddlers well.": "explain",
+  "I am the best paddler in Maima. Everyone knows it.": "happy", "Someone must. Or the strangers stay here for ever.": "explain", "Grandmother will be angry.": "afraid", "Grandmother will be proud. In the end.": "happy",
+  "Look at him. So sure of himself.": "point", "Will he come back, Grandmother?": "afraid", "The sea decides that. Not us.": "sad", "Take him his calabash of water. Fill it at the stream.": "point",
+  "Water and cassava. Now I have all I need.": "happy", "Come back soon.": "sad", "Watch the sea for me. I will watch the moon.": "greet",
+  "Did you hear the shouting? Half of them have gone.": "afraid", "They took ten canoes. Canoes our people made.": "angry", "East, where Cousin went. To cross the sea.": "point", "Pull our canoe up under the trees. Hide it well.": "afraid",
+  "The strangers eat and eat. Their bellies have no bottom.": "angry", "One of them eats as much as twenty of us.": "angry", "Our gardens are getting empty.": "sad", "Yes. So we will bring them less from now on.": "yes", "We have children to feed too.": "explain",
+  "I ran from the east. Two days without stopping.": "explain", "The men who left are taking food by force.": "afraid", "No. The waves sent them back.": "no", "They were cruel to the paddlers out there.": "sad", "And Cousin? Was he with them?": "afraid", "No. Your cousin went long before. With the first canoes.": "no",
+  "The Admiral called your leaders today. I spoke his words.": "explain", "He said his God is angry with you.": "afraid", "Because you bring less food.": "explain", "He said tonight the moon will show that anger.": "afraid", "He reads it in his books. That is all I know.": "question",
+  "Some of the leaders are afraid. Some are laughing.": "explain", "Who can make the moon angry? Not a man.": "no",
+  "I have seen the moon go dark before. Twice.": "explain", "But he said it would happen tonight.": "afraid", "That is the strange part. How did he know?": "question", "Come. It is rising.": "point",
+  "You see? It came back, as I said.": "happy", "Yes. They were frightened. I was too, a little.": "afraid", "Not of the moon. Of a man who knows it so well.": "afraid",
+  "The strangers fought each other on the hill. Here, by Maima.": "afraid", "No. We stood with our spears and watched.": "no", "We did not take a side. It was their quarrel.": "explain", "Now look. Another ship has come into the bay.": "point",
+  "They are gone. All of them.": "sad", "Cousin did not come back.": "sad", "No. Not yet.": "sad", "Maybe he stayed on the big island.": "sad", "We will keep watching the sea. Both of us.": "sad",
+  "Welcome to Seville Heritage Park, St Ann's Bay.": "greet", "Before the Spanish town, there was a Taino village here.": "explain", "Archaeologists think it was Maima.": "explain", "For a whole year. Go and see the round house.": "point",
+  "The Spanish came back in 1509 and built Sevilla la Nueva.": "explain", "It was hard for the Taino. Sickness, forced work and fighting.": "sad", "Within a few lifetimes, most of them had died.": "sad", "So nobody remembers them?": "sad", "We remember them. Some Jamaicans are proud of Taino roots.": "yes", "And every time you eat bammy, you eat their bread.": "happy",
+};
 export const FLAVOUR = {
   gran: ["Mind the fire, child.", "Bread does not make itself."],
   cousin: ["Strong arms, strong canoe!", "The sea is calm today."],

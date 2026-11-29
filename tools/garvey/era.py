@@ -300,7 +300,7 @@ def under_coat(c):   # the shirt sleeve between shoulder and cuff is hidden by t
     if not (G.get('coat') and G.get('coatsleeves',True)): return False
     t=side_arm(c); return t is not None and 0.1<t<G.get('coatsleeve',0.82)-G.get('sleevetuck',0.1)      # sleevetuck (Mendez, 28 November 2026): keep less shirt under the coat sleeve (0.03), so a bent arm in talk no longer pushes it through
 # untucked (2010 and later): a T-shirt hangs loose over the waistband to the top of the thigh
-parts.append(('shirt',piece('Shirt','helper-tights',lambda c:c.z>((HIP+0.095 if OLD else (HIP+0.090 if P.get('era',1915)<1940 else HIP+0.100)) if G.get('breeches') and not G.get('untucked') else HIP-((0.075 if G.get('shorts') else 0.04) if G.get('untucked') else 0.02)) and arm_ok(c,sleeve) and not under_coat(c),lambda c:0.003 if OLD and G.get('breeches') and c.z<HIP+0.13 else (0.012 if abs(c.x)>SX*0.8 else 0.008),'Shirt',shape=sleeve_tube(0.053,0.042,(sleeve-0.07,0.036 if OLD else 0.031) if sleeve>0.8 else None) if not G.get('woman') else (puff_tube(sleeve) if G.get('puff') else sleeve_tube(0.050,0.038,(sleeve-0.06,0.032 if OLD else 0.029) if sleeve>0.8 else None)),post=((lambda bm:smooth_edge(bm,ok=lambda c:not (c.y<0 and c.z>VZ-0.012 and abs(c.x)<0.075*s))) if G.get('woman') and CK=='camp' else smooth_edge if G.get('woman') else ((smooth_edge if OLD else None) if G.get('coat') else ((lambda bm:(drape_front(bm),smooth_edge(bm))) if G.get('smooth') else (drape_front if OLD else neck_edge)))),
+parts.append(('shirt',piece('Shirt','helper-tights',lambda c:c.z>((HIP+0.095 if OLD else (HIP+0.090 if P.get('era',1915)<1940 else HIP+0.100)) if G.get('breeches') and not G.get('untucked') else HIP-((0.075 if G.get('shorts') else 0.04) if G.get('untucked') else 0.02)) and arm_ok(c,sleeve) and not under_coat(c),lambda c:0.003 if OLD and G.get('breeches') and c.z<HIP+0.13 else (0.012 if abs(c.x)>SX*0.8 else 0.008),'Shirt',shape=sleeve_tube(0.053,0.042,(sleeve-0.07,0.036 if OLD else 0.031) if sleeve>0.8 else None,ease=G.get('sleeveease',0.005)) if not G.get('woman') else (puff_tube(sleeve) if G.get('puff') else sleeve_tube(0.050,0.038,(sleeve-0.06,0.032 if OLD else 0.029) if sleeve>0.8 else None)),post=((lambda bm:smooth_edge(bm,ok=lambda c:not (c.y<0 and c.z>VZ-0.012 and abs(c.x)<0.075*s))) if G.get('woman') and CK=='camp' else smooth_edge if G.get('woman') else ((smooth_edge if OLD else None) if G.get('coat') else ((lambda bm:(drape_front(bm),smooth_edge(bm))) if G.get('smooth') else (drape_front if OLD else neck_edge)))),
    cuts=[((0,0,NECK+0.005-(0.062*s if G.get('coat') and G.get('coatsleeves',True) else 0)),(0,0,1),None),((0,-0.1,NCUT),Vector((0,-0.5,0.87)),lambda c:c.y<0)]+([((0,0,VZ),Vector((-VK,0,1)).normalized(),lambda c:c.y<0 and c.x>0),((0,0,VZ),Vector((VK,0,1)).normalized(),lambda c:c.y<0 and c.x<0)] if CK=='camp' else [])+cuts_sleeve(sleeve))))   # under a coat the shirt stays below the coat's collar; a camp collar opens the front in a narrow V
 def smooth_shoulders(bm):      # the later coat: where the thin sleeve meets the thicker body cloth, a few points over the shoulder stood up as small fins; even them out
     vs=[v for v in bm.verts if SX*0.75<abs(v.co.x)<SX*1.15 and v.co.z>NECK-0.16*s]
@@ -583,6 +583,30 @@ for o in clothes:
     md=o.modifiers.new('wt','DATA_TRANSFER'); md.object=h; md.use_vert_data=True; md.data_types_verts={'VGROUP_WEIGHTS'}
     md.vert_mapping='POLYINTERP_NEAREST'; md.layers_vgroup_select_src='ALL'; md.layers_vgroup_select_dst='NAME'
     with ov(o): bpy.ops.object.modifier_move_to_index(modifier='wt',index=0); bpy.ops.object.modifier_apply(modifier='wt')
+if G.get('coatarmfree') and dict(parts).get('coat'):      # a coat with no sleeves does not follow the arms: points round its armholes took arm weights from the nearest skin, so when the hands went to the head the coat rose with them into a shell (Benning in SitDisbelief, 28 November 2026). Their arm weight goes to the shoulder.
+    _o=dict(parts)['coat']; _vg={g.index:g.name for g in _o.vertex_groups}; _moved=0
+    for v in _o.data.vertices:
+        took={}
+        for ge in list(v.groups):
+            nm=_vg[ge.group]
+            for side in ('Left','Right'):
+                if nm in ('mixamorig:'+side+'Arm','mixamorig:'+side+'ForeArm','mixamorig:'+side+'Hand') and ge.weight>0: took[side]=took.get(side,0.0)+ge.weight; _o.vertex_groups[nm].add([v.index],0.0,'REPLACE')
+        for side,w in took.items():
+            sg=_o.vertex_groups.get('mixamorig:'+side+'Shoulder') or _o.vertex_groups.new(name='mixamorig:'+side+'Shoulder'); ws=next((ge.weight for ge in v.groups if ge.group==sg.index),0.0); sg.add([v.index],ws+w,'REPLACE'); _moved+=1
+    print('SLEEVELESS COAT FREED FROM THE ARMS',_moved)
+if G.get('sleevebind') and dict(parts).get('shirt'):      # a sleeve point clearly on the arm follows the arm: copied from the nearest skin, points at the back of the upper arm took the torso's weights, so when the elbow rose the triceps came through the sleeve (Abba, Thankful and Greet, 28 November 2026)
+    _o=dict(parts)['shirt']; _vg={g.index:g.name for g in _o.vertex_groups}; _moved=0
+    for v in _o.data.vertices:
+        if abs(v.co.x)<SX*1.0 or side_arm(v.co) is None: continue
+        k=sstep(SX*1.0,SX*1.2,abs(v.co.x)); side='Left' if v.co.x>0 else 'Right'; arm=_o.vertex_groups.get('mixamorig:'+side+'Arm')
+        if arm is None or k<=0: continue
+        keep=('mixamorig:'+side+'Arm','mixamorig:'+side+'ForeArm','mixamorig:'+side+'Hand'); took=0.0
+        for ge in list(v.groups):
+            nm=_vg[ge.group]
+            if nm in keep: continue
+            d=ge.weight*k; took+=d; _o.vertex_groups[nm].add([v.index],ge.weight-d,'REPLACE')
+        if took>0: wa=next((ge.weight for ge in v.groups if ge.group==arm.index),0.0); arm.add([v.index],wa+took,'REPLACE'); _moved+=1
+    print('SLEEVE BOUND TO THE ARM',_moved)
 if EASE_OLD and G.get('breeches'):      # the shirt's tail inside the breeches is always hidden: trimmed below HIP+0.10, inside the waistband (seated, it bunched out through the front of the breeches); the shirt still overlaps the breeches up to the waistband
     _o=dict(parts)['shirt']; _b=bmesh.new(); _b.from_mesh(_o.data); bmesh.ops.delete(_b,geom=[f for f in _b.faces if cz(f).z<HIP+0.10 and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_b,geom=[v for v in _b.verts if not v.link_faces],context='VERTS'); _b.to_mesh(_o.data); _b.free()
 if EASE_OLD:      # 1690: only the shirt; it blouses out above the breeches' waistband (TUCK is above the band) and falls nearly straight from the chest
@@ -1739,7 +1763,8 @@ if G.get('apron'):
         d=Vector((math.sin(a),-math.cos(a),0)); o=Vector((0,_hy,z)); best=0.0
         for k_,t_ in _under:
             if k_ in ('shirt','waistcoat','jacket') and z<HIP+0.03: continue      # below the hips only what hangs there counts (a sleeve or a hand beside the thigh is not the apron's to lie on)
-            hit=t_.ray_cast(o+d*cap,-d,cap)[0]
+            c_=min(cap,0.28) if k_ in ('shirt','waistcoat','jacket') else cap      # the body's own cloth is looked for from 28 cm out, so a sleeve hanging beside the waist is never taken for it (Benning's apron was 88 cm wide, a stiff board, 28 November 2026)
+            hit=t_.ray_cast(o+d*c_,-d,c_)[0]
             if hit is not None: best=max(best,(hit-o).length)
         return best
     wide='skirt' in PART or OLD; ZA=HIP+(0.132 if 'skirt' in PART else 0.124)      # the band sits on the top edge of the trousers or skirt, over the join with the shirt (and over a bodice's bottom edge)
@@ -1779,7 +1804,7 @@ if G.get('apron'):
             if R[0][i]<=0: R[0][i]=max(R[0]) or 0.14
         raw=[row[:] for row in R]
         for _ in range(3): R=[[max(raw[j][i],(R[j][max(0,i-1)]+2*R[j][i]+R[j][min(nu,i+1)]+R[max(0,j-1)][i]+R[min(nv,j+1)][i])/6) for i in range(nu+1)] for j in range(nv+1)]      # evened out, never inside what it lies on
-        rows=[[bm.verts.new(pt(A[i],Z[j],R[j][i]+0.007+(0.020 if 'skirt' in PART else 0.014)*min(1.0,j/9))) for i in range(nu+1)] for j in range(nv+1)]      # held close at the band, hanging 2 to 3 cm clear below it, so a thigh that swings forward in a stride stays behind it
+        rows=[[bm.verts.new(pt(A[i],Z[j],R[j][i]+0.007+(0.0 if 'skirt' in PART else G.get('aprontop',0.0))+(0.020 if 'skirt' in PART else G.get('apronclear',0.014))*min(1.0,j/9))) for i in range(nu+1)] for j in range(nv+1)]      # held close at the band, hanging 2 to 3 cm clear below it, so a thigh that swings forward in a stride stays behind it
         for j in range(nv):
             for i in range(nu): bm.faces.new((rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]))
     # the waistband and its ends
@@ -1787,7 +1812,7 @@ if G.get('apron'):
     for _ in range(4): RB=[max(RB[k],(RB[k-1]+2*RB[k]+RB[(k+1)%NB])/4) for k in range(NB)]
     hh=max(0.013,globals().get('BELTH',0)) if BELTR else 0.009; ring=[]      # over a belt the band covers it top to bottom
     for k,a in enumerate(AB):
-        r=RB[k]+0.011+BELTR      # over the panel's top edge (and over the belt, when there is one)
+        r=RB[k]+0.011+BELTR+(0.0 if 'skirt' in PART else G.get('aprontop',0.0))      # over the panel's top edge (and over the belt, when there is one); aprontop moves a man's apron and its band out together (Benning seated, 28 November 2026)
         ring.append([bm.verts.new(pt(a,ZA-0.004+dz,r+dr)) for dz,dr in ((hh,0.0),(0.0,0.0025),(-hh,0.0),(-hh,-0.0045),(hh,-0.0045))])
     for k in range(NB):
         for m in range(5): bm.faces.new((ring[k][m],ring[(k+1)%NB][m],ring[(k+1)%NB][(m+1)%5],ring[k][(m+1)%5]))
