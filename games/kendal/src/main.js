@@ -7,7 +7,7 @@ import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { spreadBodies, reachOf, placeFaces } from '../../../engine/faces.js';
-import { hudTidy, onceWhenClear } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 const TC = createTalkCam();
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
@@ -401,7 +401,8 @@ function card(title, paras, btns, { col = false, dismiss } = {}) {
   CARD.dismiss = dismiss === undefined ? null : dismiss; $('card').hidden = false; busy = true; keys.clear(); $('talk').hidden = true; const f = bb.querySelector('button'); if (f) f.focus();
 }
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
-function chapterFade(title, sub, fn) { NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
+function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }

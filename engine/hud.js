@@ -55,11 +55,17 @@ function centreCard() {
   c.classList.add('youcard'); const mo = new MutationObserver(() => { if (c.hidden) { c.classList.remove('youcard'); mo.disconnect(); } }); mo.observe(c, { attributes: true, attributeFilter: ['hidden'] });
 }
 let pending = 0;   /* a "who you are" card still to come: the goal banner waits for it, so the card comes first */
+let youOpen = false; const afterYouQ = [];
+/* the chapter title waits for the "Who you are" card (owner, 29 November 2026: "the narration comes before the who you are card"): a game's chapterFade
+   calls afterYou(() => chapterFade(...)) and returns when it answers true. While a card is still to come or on screen, fn runs once it is closed. */
+export function afterYou(fn) { if (pending > 0 || youOpen) { afterYouQ.push(fn); return true; } return false; }
+function youClosed() { youOpen = false; const q = afterYouQ.splice(0); for (const f of q) f(); }
 export function onceWhenClear(key, fn) {
   try { if (localStorage.getItem(key)) return; } catch { /* storage blocked: show it */ }
   const q = new URLSearchParams(location.search); if (q.has('test') || q.has('shot') || q.has('auto')) return;
   pending++;
-  const tick = () => { if (screenBusy()) { setTimeout(tick, 300); return; } try { localStorage.setItem(key, '1'); } catch { /* ignore */ } pending--; fn(); centreCard(); };
+  const tick = () => { if (screenBusy()) { setTimeout(tick, 300); return; } try { localStorage.setItem(key, '1'); } catch { /* ignore */ } pending--; fn(); centreCard();
+    const c = document.getElementById('card'); if (c && !c.hidden) { youOpen = true; const mo = new MutationObserver(() => { if (c.hidden) { mo.disconnect(); youClosed(); } }); mo.observe(c, { attributes: true, attributeFilter: ['hidden'] }); } else youClosed(); };
   setTimeout(tick, 400);
 }
 

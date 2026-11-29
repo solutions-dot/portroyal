@@ -82,5 +82,12 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Before the suitcase. You are Iris, aged nine. Help your family in the yard. This family is fictional. Their setting is part of real history.",
+  "stem": "n-13d5e0c5",
+  "text": "Before the suitcase. You are Iris, aged nine. Help your family in the yard. This family is fictional. Their setting is part of real history.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

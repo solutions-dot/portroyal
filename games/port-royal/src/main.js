@@ -48,7 +48,7 @@ const SV = createStoryVoice();   /* every spoken line, card and look line goes t
 
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
-const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.speak(a + '. ' + b); return titleFade(f, a, b, done, q); };
+const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
 soundPref('portroyal-sound');
 onLoadFail((n) => { $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 

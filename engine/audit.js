@@ -105,6 +105,11 @@ export function auditPlace(place) {
   const plant = []; const builds = [...tops.entries()].filter(([, t]) => { const z = t.b.getSize(new THREE.Vector3()); return t.wall && Math.max(z.x, z.z) >= 3 && Math.min(z.x, z.z) >= 2.5 && z.y >= 2 && z.y < 14; });
   for (const [k, t] of tops) if (!t.wall) for (const tb of t.trunks) {   /* a building's own posts are not trees */ const c = tb.getCenter(new THREE.Vector3()); if (tb.min.y > 0.5) continue;
     for (const [k2, h] of builds) if (k2 !== k && h.bodies.some((bb) => tb.max.y > bb.max.y + 0.3 && c.x > bb.min.x - 0.6 && c.x < bb.max.x + 0.6 && c.z > bb.min.z - 0.6 && c.z < bb.max.z + 0.6)) {   /* inside it or under its eaves, and taller than its walls: it grows up through the roof (a pipe or a post inside a room stays inside) */   /* inside a solid body, not just inside the outline of a group of buildings or round a courtyard */ plant.push(`a tree or plant at (${c.x.toFixed(1)},${c.z.toFixed(1)}) grows up through a building${h.name ? ' (' + h.name + ')' : ''} at (${((h.b.min.x + h.b.max.x) / 2).toFixed(1)},${((h.b.min.z + h.b.max.z) / 2).toFixed(1)})`); break; } }
+  /* a ball of leaves left in a place: a faceted green or olive ball that engine/flora.js leafify did not turn into leaf cards (a dull olive, or a part kept out of
+     the batch). The owner's rule: never build leaves from balls (the Mad Master's scrub, 29 November 2026, was four olive balls that passed every check). */
+  const greenish = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return g > 38 && g > r * 1.02 && g > b * 1.15; };
+  for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.unlit || !m.col || !greenish(m.col)) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
+    stuck.push(`ball of leaves@(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) a faceted ${m.geo.replace('Geometry', '').toLowerCase()} ${m.col}: build leaves from engine/flora.js (leafCrownGeo, makeTree) or engine/plants.js`); }
   return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || []) };
 }
 
