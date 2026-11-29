@@ -1149,8 +1149,8 @@ function today() {
   drop.rotation.x = -Math.PI / 2 - 0.2;
   far(drop);
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: 0, seed: 8, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 120, base: 10, amp: 30, k: 0.35 }, { r: 260, base: 50, amp: 80, k: 0.7 }] });
-  woods(Q, [[-11, -8, "tree", 1.3], [-11.5, 3, "tree", 1.4], [11.5, -6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
-  for (const [x, z] of [[-11, -8], [-11.5, 3], [11.5, -6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
+  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [11.5, -6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
+  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [11.5, -6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });

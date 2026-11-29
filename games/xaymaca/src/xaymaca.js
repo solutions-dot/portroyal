@@ -238,8 +238,8 @@ export function basket(n = 4, r = 0.26) {
   rim.rotation.x = Math.PI / 2;
   for (let i = 0; i < n; i++) {
     const c = casabe(r * 0.72);
-    c.position.set(0, 0.011 + i * 0.019, 0);   /* stacked up from the basket's floor (they floated half way up: owner, 26 November 2026) */
-    c.rotation.set(0.05 * (i % 2 ? 1 : -1), i, 0);
+    c.position.set(0, 0.011 + i * 0.021, 0);   /* stacked up from the basket's floor (they floated half way up: owner, 26 November 2026) */
+    c.rotation.set(0.008 * (i % 2 ? 1 : -1), i, 0);   /* a hair of tilt only: at 0.05 the edges of two cakes cut into each other */
     g.add(c);
   }
   return g;
