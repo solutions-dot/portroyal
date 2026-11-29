@@ -63,3 +63,23 @@ Their talking people can now play these clips in dialogue (shipped by the game, 
 | Tivoli | Nod, Agree, HeadTurn, Laugh, HappyIdle, Clap, Greet, Thankful, Sad1, Sad2, SitDisbelief, Cheer, Point |
 
 How: `node tools/review/full-check.mjs <game> <body ids> anims=<those clips>` for every body that talks in that game, then look at every cell (rule 15).
+
+## 4. The mood clips added on 29 November 2026 (full check of every body)
+
+Every body in the nine games with talk (and Morant Bay, whose NervousLook changed) was run through `full-check.mjs` in the clips its game gained: ShakeNo, NervousLook, Nod, Point, Speech. Each fault was compared with the same person's Idle and Walk, and the new ones were looked at close up.
+
+**Fixed in the engine** (`engine/anim.js`):
+- ShakeNo leaned 11 cm forward on bent knees: it now has the standing fix (`STANDING`).
+- ShakeNo and NervousLook tipped the head down 15 and 22 degrees, so the jaw went into shirt collars (Garvey 1914 and 1916, the 1919 engineer, the Kingston critic: 11 to 28 mm). `CHIN_UP` keeps 40% of the forward tip only, so the shake and the look round stay whole.
+- ShakeNo's shoulder shrug pushed the throat and shoulder blades through shirts (the 2020 student, 15 mm): it keeps a third of the shrug (`BOW`).
+
+**Looked at, nothing to see** (the check reports points, the picture is right):
+- The suited men's collars in both clips (Garvey, the delegate, Kendal's and Eventide's man in a suit, Morant Bay's Gordon and deacon): one to three points under the collar edge, up to 24 mm deep at a single point; close up the collar lies flat and no skin shows.
+- Port Royal's long coats in ShakeNo (the constable, Galdy, Morgan, Mendes, the gunner, the soldier, Heath; Nanny Town's militia and redcoat): 22 to 30 mm of "shirt through coat" at the inner wrist, which is the pale shirt cuff showing past the coat cuff with the hands held in front, as it should.
+- Caps in ShakeNo (Port Royal's sailor and buccaneer, Nanny Town's Maroon man): one to three points of hair at the back edge of the cap, where hair already shows below the rim.
+
+**Still to look at by eye** (reported, not yet seen close up): the 1920 delegate's shoulder in Bog Walk's NervousLook (1 mm); Melissa's woman of 1988 in NervousLook (27 mm, one to three points at the neckline) and woman of 2025; Port Royal's Abba in ShakeNo (shirt through waistcoat, 22 mm) and Kofi (24 mm); Kendal's and Melissa's elder in ShakeNo (13 mm); the Tivoli soldier's belt straps in NervousLook (6 mm).
+
+**ShakeNo's stance**: everyone stands upright, but with the feet a little wide. Worth a look from the owner.
+
+Section 3 above (the clips the seven games could already reach before 29 November) still needs its full check.
