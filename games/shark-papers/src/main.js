@@ -216,7 +216,7 @@ async function buildWorld(id, animationsReady) {
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];
-  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base + "_focus" }));
+  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base }));   /* on a computer or tablet a story person is the full body, its pieces joined as it is drawn (engine/joinbody.js), as in every other game: so one engine change (the hair, the cloth weave) reaches all sixteen. Phones keep the lighter joined copy. */
   const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.look + (s.raw ? "" : phone ? "_phone" : "_crowd") }));
   const bodies = new Set([...specs, ...extras].map((n) => n.bodyId || n.base));
   await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
