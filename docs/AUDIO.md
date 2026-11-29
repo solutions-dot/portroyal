@@ -43,7 +43,7 @@ Deliver a dry voice preview for casting and a scene mix preview when reviewing m
 
 ## Casting background and number pronunciation
 
-Cast foreign characters with a suitable accent for their background. Diego Méndez in Xaymaca uses Marcos, a Spain-based library voice, for his English dialogue. The interpreter uses Daniel's neutral English delivery. His historical Taíno accent is unknown, so the voice is an English storytelling performance. Record the choice per game and review a sample in context.
+Cast foreign characters with a suitable accent for their background. Diego Méndez in Xaymaca uses Marcos, a Spain-based library voice, for his English dialogue. The interpreter uses Eduardo (a Spanish-native library voice speaking English, `3efb11f3-4c0e-43c2-bad5-85ab99e993e2`), because he is a Taíno man of Hispaniola who learned Spanish among the Spanish, so his English carries a Spanish accent (owner, 29 November 2026; Cartesia has no Caribbean Spanish accent, Mexican is the nearest, and a library voice such as Daniel cannot be localized). His own Taíno speech is unknown and not imitated. A Spanish-native voice speaking English text with `language: en` gives the accent; use that route for any foreign-accented English. Record the choice per game and review a sample in context.
 
 Write all numbers as words in the voice script only. On screen a number shows as it is written, as digits ("June 1503", "29 February 1504"): the caption text is never spelled the way it sounds (owner, 26 November 2026). A clip is chosen by its clip name, so the caption can differ from the spoken words. In Xaymaca, 1503 is “fifteen oh three”, and 29 February 1504 is “the twenty-ninth of February, fifteen oh four”. Check the actual spoken result.
 
@@ -51,7 +51,7 @@ The Xaymaca player uses the shared Web Audio master for dialogue and cinematic n
 
 ## Xaymaca full voice coverage
 
-All non-player story dialogue, character repeat lines, and cinematic captions have assigned recordings. Faye voices Grandmother, the approved Bob Marley voice voices Cousin, Winston voices the cacique, Sizzla voices the runner, Rosie voices Miss Sharon, Daniel voices the interpreter in neutral English, and Marcos voices Diego Méndez in English with a Spanish delivery. The player speaks through captions only. The production voice list is stored in Cartesia and the game's line-to-file map is in `src/line-voices.js`.
+All non-player story dialogue, character repeat lines, and cinematic captions have assigned recordings. Faye voices Grandmother, the approved Bob Marley voice voices Cousin, Winston voices the cacique, Sizzla voices the runner, Rosie voices Miss Sharon, Eduardo (Spanish accent) voices the interpreter, and Marcos voices Diego Méndez in English with a Spanish delivery. The player speaks through captions only. The production voice list is stored in Cartesia and the game's line-to-file map is in `src/line-voices.js`.
 
 Verify early scenes as well as dramatic later scenes before declaring a character voiced. A returning character must have coverage in every conversation. Cinematic narration waits for a spoken cue to finish before its caption changes. Missing audio must leave controls and text usable.
 
