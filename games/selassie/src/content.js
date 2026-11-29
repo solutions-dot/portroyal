@@ -509,3 +509,35 @@ export const ARRIVAL_CAPTIONS = [
   ["He comes down the steps.", 73],
   ["Grandma tightens her hand around yours.", 88],
 ];
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "I remember so many journeys.": "calm",
+  "My feet are old, but my heart is glad.": "happy",
+  "Stay close to the family.": "calm",
+  "What a busy few days.": "calm",
+  "Many people share this hope.": "explain",
+  "I like the quiet before a busy day.": "calm",
+  "The morning is bright.": "happy",
+  "There is plenty to read.": "explain",
+  "That cloud looks like a boat.": "happy",
+  "I can hear drums somewhere.": "happy",
+  "The breeze feels good.": "calm",
+  "What a day for our lane.": "happy",
+};
+export const LINE_TONE = {
+  "I remember so many journeys.": "nostalgic",
+  "My feet are old, but my heart is glad.": "happy",
+  "Stay close to the family.": "affectionate",
+  "What a busy few days.": "content",
+  "Many people share this hope.": "proud",
+  "I like the quiet before a busy day.": "calm",
+  "The morning is bright.": "happy",
+  "There is plenty to read.": "content",
+  "That cloud looks like a boat.": "curious",
+  "I can hear drums somewhere.": "excited",
+  "The breeze feels good.": "content",
+  "What a day for our lane.": "happy",
+};

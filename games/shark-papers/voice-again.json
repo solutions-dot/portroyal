@@ -1,0 +1,110 @@
+[
+ {
+  "key": "Mr Cato|Keep one hand for the ship, Jem.",
+  "who": "Mr Cato",
+  "text": "Keep one hand for the ship, Jem.",
+  "spoken": "Keep one hand for the ship, Jem.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voiceName": "cato",
+  "mood": "explain",
+  "emotion": "serious",
+  "speed": 1,
+  "stem": "c-fe50298d"
+ },
+ {
+  "key": "Mr Cato|A tidy deck is a safe deck.",
+  "who": "Mr Cato",
+  "text": "A tidy deck is a safe deck.",
+  "spoken": "A tidy deck is a safe deck.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voiceName": "cato",
+  "mood": "explain",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-81ab2ff4"
+ },
+ {
+  "key": "Mr Fitton|A sharp lookout, there.",
+  "who": "Mr Fitton",
+  "text": "A sharp lookout, there.",
+  "spoken": "A sharp lookout, there.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "voiceName": "fitton",
+  "mood": "point",
+  "emotion": "determined",
+  "speed": 1,
+  "stem": "c-5fb70c11"
+ },
+ {
+  "key": "Mr Fitton|Not a breath of wind.",
+  "who": "Mr Fitton",
+  "text": "Not a breath of wind.",
+  "spoken": "Not a breath of wind.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "voiceName": "fitton",
+  "mood": "calm",
+  "emotion": "neutral",
+  "speed": 1,
+  "stem": "c-32a05b5f"
+ },
+ {
+  "key": "Mr Wylie|A fine morning for it.",
+  "who": "Mr Wylie",
+  "text": "A fine morning for it.",
+  "spoken": "A fine morning for it.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "voiceName": "wylie",
+  "mood": "happy",
+  "emotion": "happy",
+  "speed": 1.04,
+  "stem": "c-35a49f51"
+ },
+ {
+  "key": "Ben|Heavy work, in this sun.",
+  "who": "Ben",
+  "text": "Heavy work, in this sun.",
+  "spoken": "Heavy work, in this sun.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voiceName": "ben",
+  "mood": "calm",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-1a46ae3b"
+ },
+ {
+  "key": "Ben|Ships come, ships go.",
+  "who": "Ben",
+  "text": "Ships come, ships go.",
+  "spoken": "Ships come, ships go.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voiceName": "ben",
+  "mood": "calm",
+  "emotion": "calm",
+  "speed": 0.98,
+  "stem": "c-8a5cbb06"
+ },
+ {
+  "key": "The clerk|Hush, now.",
+  "who": "The clerk",
+  "text": "Hush, now.",
+  "spoken": "Hush, now.",
+  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
+  "voiceName": "clerk",
+  "mood": "no",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-52b5e50e"
+ },
+ {
+  "key": "The clerk|Stand by the wall.",
+  "who": "The clerk",
+  "text": "Stand by the wall.",
+  "spoken": "Stand by the wall.",
+  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
+  "voiceName": "clerk",
+  "mood": "point",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-4f339147"
+ }
+]

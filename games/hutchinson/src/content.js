@@ -217,3 +217,39 @@ export const QUIZ = {
     { q: "How many people did he kill?", opts: [{ t: "Exactly forty-three" }, { t: "Nobody knows", ok: true }, { t: "One" }], why: "Every number you may hear is a guess." },
   ],
 };
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "Rain will come. It always has.": "calm",
+  "Mind the sun, child.": "calm",
+  "A mule knows a bad place before a man does.": "explain",
+  "I keep to the middle of the road.": "calm",
+  "I have letters to write.": "calm",
+  "Keep to your work.": "no",
+  "Quietly, now.": "afraid",
+  "Do not look up at the window.": "afraid",
+  "I am tired. But I am here.": "sad",
+  "Some things you only say once.": "sad",
+  "Keep clear of my men.": "no",
+  "Stay where I can see you.": "calm",
+  "The court will rise soon.": "explain",
+  "Mind the step.": "calm",
+};
+export const LINE_TONE = {
+  "Rain will come. It always has.": "content",
+  "Mind the sun, child.": "affectionate",
+  "A mule knows a bad place before a man does.": "serious",
+  "I keep to the middle of the road.": "serious",
+  "I have letters to write.": "neutral",
+  "Keep to your work.": "serious",
+  "Quietly, now.": "anxious",
+  "Do not look up at the window.": "scared",
+  "I am tired. But I am here.": "sad",
+  "Some things you only say once.": "sad",
+  "Keep clear of my men.": "serious",
+  "Stay where I can see you.": "serious",
+  "The court will rise soon.": "neutral",
+  "Mind the step.": "neutral",
+};

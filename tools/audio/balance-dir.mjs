@@ -17,7 +17,7 @@ let changed = 0, kept = 0;
 for (const g of games) {
   const d = `${root}${g}/site/voices/`; let files; try { files = readdirSync(d).filter((x) => x.endsWith(".mp3")); } catch { continue; }
   let gc = 0, trimOf = {};
-  try { for (const l of JSON.parse(readFileSync(`${root}${g}/voice-cast.json`))) trimOf[l.stem + ".mp3"] = TRIM[l.voice] || 0; } catch { /* no cast file */ }
+  for (const cf of ["voice-cast.json", "voice-again.json"]) try { for (const l of JSON.parse(readFileSync(`${root}${g}/${cf}`))) trimOf[l.stem + ".mp3"] = TRIM[l.voice] || 0; } catch { /* no such cast file */ }
   for (const f of files) {
     const T = T0 + (trimOf[f] || 0);
     const p = d + f, meas = integrated(p); if (meas === null) continue; const I = meas.I;

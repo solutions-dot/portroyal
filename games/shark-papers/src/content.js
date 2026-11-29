@@ -130,3 +130,29 @@ export const QUIZ = {
     { q: "Where are the papers today?", opts: [{ t: "At the bottom of the sea" }, { t: "In the National Library of Jamaica", ok: true }, { t: "Nobody knows" }], why: "They are kept in Kingston." },
   ],
 };
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "Keep one hand for the ship, Jem.": "explain",
+  "A tidy deck is a safe deck.": "explain",
+  "A sharp lookout, there.": "point",
+  "Not a breath of wind.": "calm",
+  "A fine morning for it.": "happy",
+  "Heavy work, in this sun.": "calm",
+  "Ships come, ships go.": "calm",
+  "Hush, now.": "no",
+  "Stand by the wall.": "point",
+};
+export const LINE_TONE = {
+  "Keep one hand for the ship, Jem.": "serious",
+  "A tidy deck is a safe deck.": "content",
+  "A sharp lookout, there.": "determined",
+  "Not a breath of wind.": "neutral",
+  "A fine morning for it.": "happy",
+  "Heavy work, in this sun.": "content",
+  "Ships come, ships go.": "calm",
+  "Hush, now.": "serious",
+  "Stand by the wall.": "serious",
+};
