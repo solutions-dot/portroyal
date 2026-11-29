@@ -430,8 +430,9 @@ export function draw(renderer, scene, camera) {
     if (artwork) {
       const remove = () => artwork.remove();
       artwork.addEventListener('animationend', remove, { once: true });
+      artwork.addEventListener('animationcancel', remove, { once: true });
       artwork.classList.add('is-revealing');
-      setTimeout(remove, 600);
+      if (getComputedStyle(artwork).animationName === 'none') remove();
     }
     st.startupArtCleared = true;
   }
