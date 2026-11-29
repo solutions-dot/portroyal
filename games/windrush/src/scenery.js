@@ -7,7 +7,7 @@ export { DR };
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { saloonCar } from "../../../engine/roadcars.js";
 import { shipLifeboat, paintKit } from "../../../engine/boats.js";
-import { buildingMat, loadBuildingTex, worldUV, roofUV } from "../../../engine/building-tex.js";
+import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { touchFirst } from "../../../engine/device.js";
 /* phones keep the rooms' warm glow in the lamp shades but skip the extra point lights (each one costs every lit surface in the place) */
 const ROOM_LIGHTS = !touchFirst();
@@ -961,7 +961,6 @@ export function calendar(year) {
   return g;
 }
 export function stiltHouse(w = 7, d = 4.5, { wall = [196, 176, 140], trim = 0xe8e0cc, shut = 0x2f6a3f, roof = [150, 154, 150], seed = 1, interior = false, year = 1948 } = {}) {
-  loadBuildingTex();
   const g = grp(),
     lift = 0.85,
     h = 2.6,

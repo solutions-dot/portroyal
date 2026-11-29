@@ -24,11 +24,20 @@ function idle(cb) { if (typeof requestIdleCallback === 'function') requestIdleCa
 const _cm = new Float64Array(16); let stillSince = 0;
 function cameraStill(now) { const c = VIEW.camera; if (!c) return true; const e = c.matrixWorld.elements; let moved = false;
   for (let i = 0; i < 16; i++) if (Math.abs(e[i] - _cm[i]) > 1e-3) { moved = true; _cm[i] = e[i]; } if (moved) stillSince = now; return now - stillSince > 1200; }
+function canWork() { return !document.hidden && (quietFn() || cameraStill(performance.now())); }
 function pump() {
   if (busy || !Q.length) return; clearTimeout(timer);
-  const now = performance.now(), job = Q[0];
-  if (!quietFn() && !cameraStill(now)) { timer = setTimeout(pump, 250); return; }   /* never while the player walks or turns: a job there made walking choppy (19 November 2026) */
-  busy = true; idle(async () => { Q.shift(); try { await job.fn(); } catch (e) { console.warn('preload', e); } PRELOAD.ran++; busy = false; setTimeout(pump, 30); });
+  if (!canWork()) { timer = setTimeout(pump, 250); return; }   /* never while the player walks or turns: a job there made walking choppy (19 November 2026) */
+  busy = true;
+  idle(async () => {
+    if (canWork()) {
+      const job = Q.shift();
+      try { await job.fn(); } catch (e) { console.warn('preload', e); }
+      PRELOAD.ran++;
+    }
+    busy = false;
+    setTimeout(pump, 30);
+  });
 }
 /* compile and upload a place before it is first drawn. Its hidden parts (the place itself, people not yet in the scene) are shown to the
    compiler only: three.js picks what to compile at the start of compileAsync, so everything is hidden again before the first await, and no
@@ -39,7 +48,18 @@ export async function warm(renderer, object, camera, scene) {
   let done = null; try { done = renderer.compileAsync ? renderer.compileAsync(object, camera, scene) : (renderer.compile(object, camera, scene), null); } catch (e) { /* a context that cannot compile ahead: the first frame will */ }
   for (const o of hidden) o.visible = false;
   if (done) try { await done; } catch (e) { /* as above */ }
-  const seen = new Set(); object.traverse((o) => { for (const m of mats(o)) for (const t of texs(m)) if (!seen.has(t)) { seen.add(t); try { renderer.initTexture(t); } catch (e) { /* a texture still loading */ } } });
+  const textures = new Set();
+  object.traverse((o) => { for (const m of mats(o)) for (const t of texs(m)) textures.add(t); });
+  let batchStart = performance.now(), uploads = 0;
+  for (const texture of textures) {
+    if (!canWork() || object.visible) return;
+    try { renderer.initTexture(texture); } catch { /* a texture still loading */ }
+    if (++uploads >= 3 || performance.now() - batchStart >= 4) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      batchStart = performance.now();
+      uploads = 0;
+    }
+  }
   PRELOAD.warmed++;
 }
 const mats = (o) => (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []);

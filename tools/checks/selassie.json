@@ -1,5 +1,6 @@
 {
  "about": "The Emperor's Arrival: fictional family, silent historical public figures. Game-specific runtime hooks are in games/selassie/src/checktables.js.",
+ "budget": { "startupBytes": 6000000 },
  "real": [
   "Haile Selassie I",
   "Mortimo Planno"

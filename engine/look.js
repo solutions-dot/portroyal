@@ -429,4 +429,8 @@ export function draw(renderer, scene, camera) {
     document.getElementById('pp-startup-art')?.remove();
     st.startupArtCleared = true;
   }
+  if (!st.firstGameFrame && !document.hidden && document.getElementById('title')?.hidden) {
+    st.firstGameFrame = true;
+    window.dispatchEvent(new Event('pastport:first-game-frame'));
+  }
 }

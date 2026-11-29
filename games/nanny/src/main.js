@@ -818,9 +818,9 @@ function audioTick(t) {
 /* ---------- loading and starting ---------- */
 applySave(loadGame());
 { let done = 0; const total = 3, tick = () => { done++; $('bar').style.width = (done / total * 100) + '%'; };
-  buildPlace('watch'); enterPlace('watch', { env: ENV.dawn });   /* the watch rock at dawn, as the picture behind the title */
+  if (!isTouch) { buildPlace('watch'); enterPlace('watch', { env: ENV.dawn }); }   /* the watch rock at dawn, as the picture behind the title */
   const first = CH_PLACE[hasSave && stage >= 10 ? chapterOf(stage) : 0];
-  model('anims').then((an) => { loadClips(an); tick(); return Promise.all([ensurePlace(first), ensurePlace('watch')]); }).then(() => { prepareTitleScene(); tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
+  model('anims').then((an) => { loadClips(an); tick(); return isTouch ? ensurePlace(first) : Promise.all([ensurePlace(first), ensurePlace('watch')]); }).then(() => { if (!isTouch) prepareTitleScene(); tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
     if (__DEV__) devViews(); }); }
 /* The title borrows the watch scene without starting a chapter or changing the save: the red coats come up out of the mist in single file, stop, and look about. */
 const TITLE = { from: 100, to: 86, s: 100, t: 0 };
@@ -830,16 +830,13 @@ function prepareTitleScene() {
   camera.position.set(4, groundAt(0.2, 2.3) + EYE + 1.6, 6); camera.lookAt(9, -39, 65); camera.rotation.reorder('YXZ');
   P.titleView = { x: camera.position.x, y: camera.position.y, z: camera.position.z, pitch: camera.rotation.x, yaw: camera.rotation.y };
   FOV = 20; resize();
-  // On touch devices the static title image avoids iOS WebGL sky artifacts.
-  $('title').classList.add('live-scene');   /* live on phones too, as every game (owner, 28 November 2026: standardised); the still picture is gone */
+  $('title').classList.add('live-scene');
 }
-/* every place in the background, one at a time through engine/preload.js work(): the next chapter's place first, then the rest in the old order, each in a quiet moment */
-function backgroundLoad() { PLACES_KEEP.background(() => [...usedIn(chapterOf(stage) + 1), 'town', 'watch', 'newtown', 'estate'], 500); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
 function startGame(quiet) {
   if (state.started) return; FOV = 66; resize(); audioInit(); SFX.initBeds(); state.started = true; $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount();
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
 }
-$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10); setTimeout(backgroundLoad, 5000); };
+$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10); };
 
 /* ---------- the frame loop ---------- */
 let stepT = 0, frameN = 0, camY = 0;
@@ -884,7 +881,7 @@ function frame(t) {
   ridges.group.position.x = cp.x; ridges.group.position.z = cp.z; mist.group.position.x = cp.x; mist.group.position.z = cp.z; flies.tick(s, envNow.stars > 0.5 && !!P && !!P.night, cp.x, cp.y - 1.4, cp.z);
   if (__DEV__ && MV) { MV(); return; }
   // Leave the phone title on its stable image until gameplay begins.
-  if (!NORENDER && (state.started || !isTouch)) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
+  if (!NORENDER && P && (state.started || !isTouch)) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
 }
 let MV = null;   /* dev only: the model viewer (?shot=model) draws the picture itself */
 const STEPPED = { on: false };   /* dev only: a check that steps the frame loop itself pauses the browser's own frames */
