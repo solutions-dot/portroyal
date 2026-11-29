@@ -42,7 +42,7 @@ Counts come from `node tools/audio/cue-inventory.mjs`.
 
 ## Checks
 
-- `node tools/xaymaca/voice-coverage.mjs` for Xaymaca. A generic version for every game comes with the first new voiced game.
+- `node tools/audio/coverage.mjs [game]` for every game (29 November 2026; it replaced the Xaymaca-only `tools/xaymaca/voice-coverage.mjs`), run by `tests/voice-coverage.mjs`.
 - Clip against script: transcribe each clip (a local model works) and compare. Xaymaca, 26 November 2026: 132 clips checked, 2 to listen to by ear ("Navassa" heard as "Nevada", and "Ten canoes. Our people made them." heard as "10 canoes are people made them"). The other differences were only digits or contractions.
 - Every clip must fit its caption window. Run the timing check from `docs/AUDIO.md` section 5.
 
