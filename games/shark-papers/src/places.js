@@ -376,6 +376,19 @@ function deck() {
   crew.traverse((o) => (o.userData.noBatch = true));
   Q.group.add(gig);
   const GIG = { p: 0.12, max: 0.3, from: [196, -40], to: [half(2.2) + 1.25, 2.2] };
+  /* her crew once she lies alongside: three seamen sitting on her thwarts (owner's film review, 29 November 2026: the boat came alongside empty, the
+     plain far-off shapes having been hidden). They are real people, shown only when she is there; far off, the plain shapes row her. */
+  const boatMen = [];
+  {
+    const pose = new THREE.Object3D(); pose.position.set(GIG.to[0], SEA - 0.16, GIG.to[1]); pose.rotation.y = Math.PI / 2; pose.updateMatrixWorld(true);
+    const th = gig.userData.thwarts || [-1.6, -0.5, 0.5, 1.6], top = SEA - 0.16 + (gig.userData.seatTop ?? 0.42), v = new THREE.Vector3();
+    [["sp_seaman", th[0]], ["sp_seaman2", th[1]], ["sp_seaman3", th[2]]].forEach(([look, x]) => {
+      v.set(x, 0, 0).applyMatrix4(pose.matrixWorld);
+      boatMen.push(Q.id + "-" + Q.ambient.length);
+      crowd(Q, look, v.x, v.z, 0, { kind: "sit", seat: { top, x: v.x, z: v.z, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
+    });
+  }
+  const showMen = (on) => { for (const n of Q.extras || []) if (boatMen.includes(n.id)) n.m.visible = on; };
   const placeGig = (t) => {
     const k = GIG.p,
       along = k >= 1,
@@ -384,6 +397,7 @@ function deck() {
     gig.position.set(x, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, z);
     gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]) + Math.PI;
     crew.visible = !along;
+    showMen(along);
     if (!along) rowStroke(gig, t * 2.4, true);
     else rowStroke(gig, 0, false);
   };
@@ -631,6 +645,7 @@ function deck() {
       return;
     }
     GIG.film = true;
+    if (t < 28.9) showMen(false);
     const row = sm(t / 24),
       k = 0.72 + 0.25 * row,
       ax = GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
@@ -640,6 +655,7 @@ function deck() {
     gig.position.set(ax + (GIG.to[0] - ax) * last, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az + (GIG.to[1] - az) * last);
     gig.rotation.y = heading + (Math.PI / 2 - heading) * last;
     crew.visible = t < 24;   /* the plain far-off rowers: seen only from afar */
+    showMen(t >= 28.9);   /* and once she lies alongside, her real crew on the thwarts */
     rowStroke(gig, t * 2.4, t < 29);
   };
   /* ---- people: each with something to do ---- */
