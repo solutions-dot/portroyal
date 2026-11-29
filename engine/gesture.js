@@ -24,20 +24,20 @@ export const GESTURES = {
   calm:     { speak: ['Talk3', 'Talk1', 'TalkM2', 'TalkGesture'], listen: ['Nod', 'Idle', 'ArmsFolded'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
   explain:  { speak: ['Talk1', 'TalkGesture', 'Talk2'], listen: ['Nod', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], sitListen: ['SitIdle', 'SitIdle2'] },
   question: { speak: ['Shrug', 'Talk1'], listen: ['HeadTurn', 'Shrug'], sitSpeak: ['AskQuestion', 'SitTalk'], sitListen: ['SitIdle', 'SitIdle2'] },
-  yes:      { speak: ['NodYes', 'Agree', 'Nod'], listen: ['Nod', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
-  no:       { speak: ['ShakeNo'], listen: ['Shrug', 'ArmsFolded'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
-  happy:    { speak: ['Laugh', 'HappyIdle', 'Talk2'], listen: ['Laugh', 'Clap'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  yes:      { speak: ['NodYes2', 'NodLong', 'Agree', 'Nod', 'NodYes'], listen: ['Nod', 'NodLong', 'Agree'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  no:       { speak: ['ShakeNo2', 'ShakeThink', 'ShakeNo'], listen: ['ShakeThink', 'Shrug'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
+  happy:    { speak: ['Laugh', 'HappyHands', 'HappyIdle', 'Talk2'], listen: ['Laugh', 'Clap'], sitSpeak: ['SitTalk', 'SitTalk2'], sitListen: ['SitIdle'] },
   greet:    { speak: ['Greet', 'Wave', 'WaveSlow', 'Salute'], listen: ['Wave', 'Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  thanks:   { speak: ['Thankful'], listen: ['Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  angry:    { speak: ['Argue', 'Angry', 'Yell'], listen: ['ArmsFolded', 'ShakeNo', 'Shrug'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
-  sad:      { speak: ['Talk3', 'Sad1', 'Sad2'], listen: ['Sad1', 'Sad2', 'Cry'], sitSpeak: ['SitDisbelief', 'SitTalk'], sitListen: ['SitDisbelief', 'SitIdle3', 'SitIdle'] },
+  thanks:   { speak: ['Thankful', 'ReliefSigh'], listen: ['Nod', 'NodLong'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
+  angry:    { speak: ['Argue', 'AngryGesture', 'Dismiss', 'Angry', 'Yell'], listen: ['ShakeAnnoyed', 'ShakeNo2', 'Shrug'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
+  sad:      { speak: ['Talk3', 'Sad1', 'Sad2'], listen: ['Sad1', 'Sad2', 'LookAway', 'Cry'], sitSpeak: ['SitDisbelief', 'SitTalk'], sitListen: ['SitDisbelief', 'SitIdle3', 'SitIdle'] },
   afraid:   { speak: ['NervousLook'], listen: ['NervousLook', 'HeadTurn'], sitSpeak: ['SitScared', 'SitTalk'], sitListen: ['SitScared', 'SitIdle'] },
   speech:   { speak: ['Speech'], listen: ['Clap', 'Cheer', 'Nod'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
   point:    { speak: ['Point', 'ReachOut'], listen: ['HeadTurn'], sitSpeak: ['SitTalk'], sitListen: ['SitIdle'] },
 };
 export const MOODS = Object.keys(GESTURES);
 /* clips too lively for a sad scene, whatever the line says (rule 4's spirit, rule 16: never comic over something sad) */
-export const LIVELY = new Set(['Laugh', 'HappyIdle', 'HappyIdle2', 'Cheer', 'Clap', 'Wave', 'Wave2', 'Yell', 'ListenMusic']);
+export const LIVELY = new Set(['Laugh', 'HappyHands', 'HappyIdle', 'HappyIdle2', 'Cheer', 'Clap', 'Wave', 'Wave2', 'Yell', 'ListenMusic']);
 /* the calm talk a speaker falls back on when nothing in their mood's list is shipped */
 const FALLBACK = { speak: ['Talk3', 'Talk1', 'Talk2', 'TalkM1', 'TalkM2'], sitSpeak: ['SitTalk', 'SitTalk2', 'TalkM3'], listen: ['Nod'], sitListen: [] };
 /* clips that say who someone is, not only what they feel: a salute is for a uniform, a crowd speech for an adult */

@@ -55,7 +55,7 @@ const PLACES = {
     for (const e of people) { if (!e.when || e.when[0] !== 20) continue; storyWatch(e, e.id === 'mimba' ? [-23, 5] : e.id === 'cubbenah' ? [0, 3] : [3, 9], e.id === 'beneba' ? ['Wave', 'Nod'] : ['Nod']); }
     const day = extras.filter((e) => e.when && e.when[0] === 20 && !e.id && !(e.base === 'maroon_elder_woman' && e.beads));
     const garden = day.filter((e) => e.x < -17), clearing = day.filter((e) => e.x >= -17);
-    garden.forEach((e, i) => set(e, 'work', { clips: i % 2 ? ['PickUp', 'Kneel'] : ['Kneel', 'PickUp'], work: [4, 8], rest: [2, 4], idles: idlesOf(e), face: [-23, 5] }));   /* digging and planting the yam hills */
+    garden.forEach((e, i) => set(e, 'work', { clips: i % 2 ? ['DigPlant', 'PickUp'] : ['PickUp', 'DigPlant'], work: [4, 8], rest: [2, 4], idles: idlesOf(e), face: [-23, 5] }));   /* digging and planting the yam hills */
     const tender = clearing.find((e) => !isKid(e) && !holds(e)); if (tender) { tender.x = -1.5; tender.z = 2.2; tender.placed = true; set(tender, 'work', { clips: ['Kneel', 'PickUp'], work: [5, 9], rest: [2, 4], idles: idlesOf(tender), face: [-3, 3] }); }   /* someone kneels by the cook fire */
     crowd(clearing, { id: 't2', seed: 21, area: A, watch: [-3, 3], chat: 0.5, wander: 0.55, carry: [[[-9.4, 7.6], [-14.2, 3.4]], [[8.4, 9.4], [3.2, 4.2]]] });
     /* the guide and Mama, once they are home (they lead and follow you up the path first) */
