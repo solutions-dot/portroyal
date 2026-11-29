@@ -11,6 +11,7 @@
    the cast is listed and left for the owner. */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
 import { speakText } from "./voice-script.mjs";
 const most = (a) => { const n = new Map(); for (const x of a) n.set(x, (n.get(x) || 0) + 1); return [...n].sort((p, q) => q[1] - p[1])[0][0]; };
 /* how a mood is said when the line has no tone of its own, and how a tone changes the speaker's usual pace */
@@ -20,14 +21,14 @@ const PACE = { sad: 0.95, wistful: 0.95, nostalgic: 0.96, sympathetic: 0.96, cal
 const FAMILY = [["content", "calm", "affectionate", "nostalgic", "grateful", "proud", "sympathetic", "neutral"], ["neutral", "serious", "determined"], ["excited", "happy", "curious"], ["sad", "wistful"], ["scared", "anxious"], ["angry"]];
 export const alike = (a, b) => a === b || FAMILY.some((f) => f.includes(a) && f.includes(b));
 export async function againLines(game) {
-  const root = new URL(`../../games/${game}/`, import.meta.url).pathname;
+  const root = resolve("games", game) + "/";
   const C = await import(root + "src/content.js"), cast = JSON.parse(readFileSync(root + "voice-cast.json", "utf8"));
   const index = existsSync(root + "site/voices/index.json") ? JSON.parse(readFileSync(root + "site/voices/index.json", "utf8")) : {};
   const made = existsSync(root + "voice-again.json") ? JSON.parse(readFileSync(root + "voice-again.json", "utf8")) : [];
   const name = (id) => { const p = C.PEOPLE && (Array.isArray(C.PEOPLE) ? C.PEOPLE.find((x) => x.id === id) : C.PEOPLE[id]); return typeof p === "string" ? p : p && (p.who || p.name) || null; };
   const by = {}; for (const c of cast) if (c.voice) (by[c.who] ||= []).push(c);
   /* a person with talk-again lines only has no line in voice-cast.json: their voice comes from the game's cast tool (its CAST and V) */
-  try { const T = await import(`./${game}-cast.mjs`); for (const [who, [v, , sp]] of Object.entries(T.CAST || {})) if (!by[who] && T.V && T.V[v]) by[who] = [{ voice: T.V[v], voiceName: v, speed: sp }]; } catch { /* no cast tool, or one that keeps its voices to itself */ }
+  try { const T = await import("file://" + resolve("tools/audio", `${game}-cast.mjs`)); for (const [who, [v, , sp]] of Object.entries(T.CAST || {})) if (!by[who] && T.V && T.V[v]) by[who] = [{ voice: T.V[v], voiceName: v, speed: sp }]; } catch { /* no cast tool, or one that keeps its voices to itself */ }
   const all = [], todo = [], redo = [], novoice = [], seen = new Set();
   for (const [id, lines] of Object.entries(C.FLAVOUR || {})) for (const raw of typeof lines === "function" ? lines() : lines) {
     const text = String(raw).replace(/\s+/g, " ").trim(), who = name(id), key = who + "|" + text;
@@ -42,7 +43,7 @@ export async function againLines(game) {
   }
   return { root, all, todo, redo, novoice };
 }
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (/again-cast\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
   const game = process.argv[2]; if (!game) { console.error("say which game: node tools/audio/again-cast.mjs <game> [--write]"); process.exit(1); }
   const { root, all, todo, redo, novoice } = await againLines(game), list = [...redo, ...todo];
   console.log(`${game}: ${all.length} talk-again lines; ${todo.length} to record, ${redo.length} to record again (the clip there is said the wrong way), ${novoice.length} whose speaker has no voice yet`);

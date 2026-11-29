@@ -363,6 +363,7 @@ import './face.mjs';
 import './lipsync.mjs';
 import './joinbody-face.mjs';
 import './nozoom.mjs';
+import './voice-coverage.mjs';
 import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';

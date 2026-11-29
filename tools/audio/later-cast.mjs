@@ -10,6 +10,7 @@
    - A line built from data at run time, or said by someone the player cannot talk to, is listed and skipped. */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
 import { speakText } from "./voice-script.mjs";
 import { TONE_OF } from "./again-cast.mjs";
 const NARRATOR = { voice: "06d22dff-4250-4f54-be10-a82700f8d924", voiceName: "narrator", speed: 0.95 };
@@ -93,7 +94,7 @@ function namesOf(game, src) {   /* id -> the name the game shows */
   return m;
 }
 export async function laterLines(game) {
-  const root = new URL(`../../games/${game}/`, import.meta.url).pathname, dir = root + "src/";
+  const root = resolve("games", game) + "/", dir = root + "src/";
   const src = readdirSync(dir).filter((f) => f.endsWith(".js")).map((f) => readFileSync(dir + f, "utf8")).join("\n");
   const cast = JSON.parse(readFileSync(root + "voice-cast.json", "utf8")), index = JSON.parse(readFileSync(root + "site/voices/index.json", "utf8"));
   const made = existsSync(root + "voice-again.json") ? JSON.parse(readFileSync(root + "voice-again.json", "utf8")) : [];
@@ -128,7 +129,7 @@ export async function laterLines(game) {
     if (was && index[key]) { all.push(was); continue; } all.push(o); todo.push(o); }
   return { root, all, todo, novoice, skipped };
 }
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (/later-cast\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
   const game = process.argv[2]; if (!game) { console.error("say which game: node tools/audio/later-cast.mjs <game> [--write]"); process.exit(1); }
   const { root, all, todo, novoice, skipped } = await laterLines(game);
   console.log(`${game}: ${all.length} repeat lines; ${todo.length} to record, ${novoice.length} whose speaker has no voice, ${skipped.length} skipped`);

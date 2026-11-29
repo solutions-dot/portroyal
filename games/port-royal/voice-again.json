@@ -250,5 +250,18 @@
   "emotion": "serious",
   "speed": 0.97,
   "stem": "c-3dac7d55"
+ },
+ {
+  "key": "Sam|Fine boat, isn’t she? Made of Jamaica cedar. Very fast!",
+  "who": "Sam",
+  "text": "Fine boat, isn’t she? Made of Jamaica cedar. Very fast!",
+  "spoken": "Fine boat, isn't she? Made of Jamaica cedar. Very fast!",
+  "voice": "3bf35adc-bcc4-464b-b834-c90c88cf6492",
+  "voiceName": "sam",
+  "mood": "point",
+  "emotion": "proud",
+  "speed": 1.03,
+  "note": "a story line the cast tool missed (an anim field before its words); found by tools/audio/coverage.mjs",
+  "stem": "c-d4211c96"
  }
 ]

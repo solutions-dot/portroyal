@@ -166,5 +166,18 @@
   "emotion": "affectionate",
   "speed": 1,
   "stem": "c-1bc38b10"
+ },
+ {
+  "key": "Samuel|I mend chairs, doors, and anything that needs another chance.",
+  "who": "Samuel",
+  "text": "I mend chairs, doors, and anything that needs another chance.",
+  "spoken": "I mend chairs, doors, and anything that needs another chance.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voiceName": "samuel",
+  "mood": "explain",
+  "emotion": "proud",
+  "speed": 0.95,
+  "note": "a story line written across several source lines, which tools/audio/windrush-cast.mjs reads one line at a time",
+  "stem": "c-81467351"
  }
 ]

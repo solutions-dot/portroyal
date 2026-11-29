@@ -6,8 +6,7 @@ import { liveHint } from '../../../engine/device.js';
    the journal with its tabs, the chapter list and the credits. */
 import * as THREE from "three";
 import { AU, uiSound } from "../../../engine/audio.js";
-import { stopNarration, preloadDialogue, playDialogue } from "./narration.js";
-import { LINE_VOICES } from "./line-voices.js";
+import { stopNarration } from "./narration.js";
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from "../../../engine/marks.js"; /* the talk mark sits the same gap over the real head or hat in every game */
 import { CHAPTERS, JOURNAL, SOURCES } from "./content.js";
 import { pickPerson } from "../../../engine/tap.js"; /* tap a person to talk to them */
@@ -268,10 +267,6 @@ let onLine = null;   /* (line, index): called as each line shows, so the speaker
 export function dialogue(who, L, done, cancel, eachLine = null) {
   onLine = eachLine;
   lines = L.map((l) => (typeof l === "string" ? { who, text: l } : l));
-  for (const l of lines) {
-    if (l.who !== "You") l.voice ||= LINE_VOICES[l.text];
-    if (l.voice) preloadDialogue(l.voice);
-  }
   li = 0;
   uiSound("tap");
   show("dialogue");
@@ -291,13 +286,10 @@ window.addEventListener("pagehide", stopDialogueVoice);
 function drawLine() {
   const l = lines[li];
   if (onLine) onLine(l, li);
-  stopDialogueVoice();
-  if (l.voice && AU.on) {
-    playDialogue(l.voice);
-  }
   $("who").textContent = l.who;
   $("line").textContent = l.text;
   $("dialogue").classList.toggle("me", ME.includes(l.who));
+  SV.line(l.who, l.text, ME.includes(l.who));   /* the character's recorded line, through the one story voice every game uses (engine/storyvoice.js; voices/index.json "who|words") */
 }
 $("next").onclick = () => {
   uiSound("tap");
