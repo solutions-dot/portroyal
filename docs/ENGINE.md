@@ -886,6 +886,7 @@ DC.end();                        // when the talk closes
 - **It lasts as long as the line.** The gesture starts with the line and the person settles back to their idle when the recording ends (`SV.busy()`), or after the time the words take to read when there is no recording or the sound is off.
 - **The listener reacts.** For the player's own lines the person reacts (a nod, a head turn, a sad look).
 - A line that names its own clip (`anim`) keeps it.
-- `tests/gesture.mjs` checks the rules and fails a game that calls `chooseGesture` or `createLineCast` itself; `tests/clips.mjs` lists the games still on their own talk rotation (to move over).
-- In use: Xaymaca (87 lines tagged), Port Royal (160 lines tagged; the town's Grace, Peter, Daniel Mendes and Constable Hart now gesture too), the template.
+- **Narration that names an action makes the person do it** (29 November 2026). A told line (no `who`) settles the person, unless it carries `act: '<clip>'`: `{ who: NAR, text: 'Marcus Garvey nods.', act: 'Nod' }` plays Nod on the person being talked with while the words show. The same guards apply: a clip the game ships, never rule 4, seated or standing as they are, a kneel or other protected pose kept, and no talking clip for someone who never speaks (a nod is allowed).
+- `tests/gesture.mjs` checks the rules, fails a game that calls `chooseGesture` or `createLineCast` itself, and fails a spoken line that has no mood (not in `LINE_MOOD` and no `mood:` or `anim:` of its own; a line built with `${...}` needs a `mood:` field). `tests/clips.mjs` fails a game that grows its own talk rotation.
+- In use: all nine games with talk (Xaymaca, Port Royal, Bog Walk, Eventide, Garvey, Kendal, Melissa, Nanny Town, Tivoli) and the template.
 

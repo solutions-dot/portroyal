@@ -116,7 +116,8 @@ export function createLineCast({ voiceBusy = () => false, now = () => (typeof pe
      const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
      DC.line(line, { body, isMe, seated })   line { who, text, mood?, anim? }; body: the person being talked with (their model); isMe: the player says this line;
                                       seated: true or false when the game knows it better than the body does (a Sit... clip); pose: the clip they rest on, when
-                                      the game knows it (a person in a KEEP_POSE pose keeps it). scene: 'sad' keeps lively clips out. A line with no `who` (narration) settles them
+                                      the game knows it (a person in a KEEP_POSE pose keeps it). scene: 'sad' keeps lively clips out. A line with no `who` (narration) settles them,
+                                      unless it carries act: '<clip>' for what the narration says the person does ({ who: NAR, text: 'Marcus Garvey nods.', act: 'Nod' })
      DC.end()                         the talk is over (the box closed): whoever still gestures settles
 
    For the person's own lines it picks the gesture that fits the line's mood (its tag, the game's moods table keyed by the text, or the words), from the clips the
@@ -133,8 +134,11 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
   const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
   const api = {
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
-      if (line && !line.who && !isMe) { cast.stop(); return null; }   /* a line the story tells (no speaker): nobody gestures to it */
-      const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null; if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
+      const told = !!line && !line.who && !isMe;   /* a line the story tells (no speaker): nobody gestures to it, unless it names what the person does (act) */
+      if (told && !line.act) { cast.stop(); return null; }
+      const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null;
+      if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
+      if (told) { const a = line.act, at0 = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (!ctl.get || !ctl.get(a) || KEEP_POSE.test(at0) || isBanned(a) || isSeated(a) !== !!p.seated || p.silent && /^(Talk|Speech|Yell|Argue)/.test(a)) { cast.stop(); return null; } cast.speak(ctl, a, line.text); last.set(ctl, a); return { mood: null, speak: a, listen: null }; }   /* "Marcus Garvey nods." with act: 'Nod': he nods while the words show (docs/CAST_MOTION.md, section 1) */
       const at = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (KEEP_POSE.test(at)) { if (!isMe) cast.stop(); return { mood: null, speak: null, listen: null }; }   /* both for their own lines and as a listener: a basket on the head, a kneel or an instrument is kept */
       const has = (c) => !!(ctl.get && ctl.get(c)), say = { say: line.text, mood: line.mood || moods[line.text] };
       if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has, scene }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }

@@ -242,4 +242,6 @@ export const LINE_MOOD = {
   "Miss, why did the water come?": "question", "Good question. Let us sort what we know.": "explain", "Now, what happened after that night?": "question", "Put the events in order.": "explain",
   "Who was to blame?": "question", "That is true. The record does not tell us.": "yes", "Yes. Good history keeps asking.": "yes", "Either way, we remember the men.": "sad",
   "Take your time. Read everything.": "calm", "I want to know more about this place.": "calm",
+  /* lines written in main.js */
+  "Now the Tube is empty. Our work can start.": "explain",
 };

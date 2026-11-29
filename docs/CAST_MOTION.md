@@ -16,7 +16,7 @@ This file also holds the goal in the owner's words, how things stand, the plan, 
 
 Commit in small steps (one engine piece, one game at a time) so each change can be checked, but treat the whole as one task with one goal.
 
-## Progress and where to pick up (paused 29 November 2026, at the owner's request)
+## Progress and where to pick up (29 November 2026)
 
 **Done**
 - **One dialogue model for every game** (`createDialogueCast` in `engine/gesture.js`; `docs/ENGINE.md`, "Dialogue cast"). All nine games with talk (Xaymaca, Port Royal, Bog Walk, Eventide, Garvey, Kendal, Melissa, Nanny Town, Tivoli) and `games/_template` call `DC.line(line, { body, isMe })` for each line and `DC.end()` at the end. The gesture fits the line's mood, lasts as long as its voice, the listener reacts to the player's lines, seated people get seated gestures, people kneeling, crying, playing or carrying keep their pose, sad scenes get no lively clip, Nanny is silent. No game rotates talk clips any more (`tests/clips.mjs`), and `tests/gesture.mjs` fails a game that picks gestures itself.
@@ -24,13 +24,15 @@ Commit in small steps (one engine piece, one game at a time) so each change can 
 - **Seen in play**: dev builds log every dialogue line, its mood and the clip played (`window.__DC_LOG`); the autoplayer (`?auto=1`) was run on each game and the logs checked (for example Kendal: "Yes. Bess and I walk..." plays Nod; Eventide: sad lines Sad1, thanks Thankful; Nanny Town: directions Point, the player's questions turn the listener's head).
 - **Carried loads** put down and taken up by hand (`engine/carryload.js`), bodies start on a fixed frame (`engine/anim.js`), and several body fixes (Benning's apron, Abba's sleeve, the Morant Bay constable's posture).
 
+**Done on 29 November 2026**
+- **No mood falls back to a calm talk any more.** Every mood a game's lines use now has a clip in that game: ShakeNo (Xaymaca, Port Royal, Garvey, Kendal, Melissa, Nanny Town), NervousLook (Bog Walk, Eventide, Garvey, Kendal, Melissa, Nanny Town, Tivoli), Nod (Bog Walk, Melissa), Point (Eventide), Speech (Bog Walk, Kendal). ShakeNo and NodYes have the standing fix (`STANDING` in `engine/anim.js`; ShakeNo measured with `posture-probe.mjs`: hips level, head within 1.5 cm of the rest pose). Every body in the nine games was put through `full-check.mjs` in its new clips; findings in `docs/reviews/cast-motion-cloth-20261128.md`, section 3.
+- **Every spoken line has a mood.** The last untagged lines (Eventide's radio and letter lines, Kendal's lamp, Bog Walk's Zeke, Port Royal's Sam and Grace) are tagged, and `tests/gesture.mjs` now fails any spoken line with no mood (not in `LINE_MOOD`, no `mood:` or `anim:`; a line built with `${...}` needs `mood:`). The one listed exception is Port Royal's minister, who talks from his kneel.
+- **Narration that names an action makes the person do it**: a told line may carry `act: '<clip>'` (`docs/ENGINE.md`, "Dialogue cast"). Garvey's narrated scenes use it: he nods (three lines), greets the delegates at Liberty Hall, and gives a speech when he stands to speak. No film caption in any game names a gesture (scanned); films already time their actions with `acts`.
+
 **Next, in order**
-1. **Clothing faults** from the new clips, and the full check (rule 15) still owed for the seven games' talking people: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
-2. **Clips for the moods some games lack**: lines tagged afraid, no or yes fall back to a calm talk clip where a game does not ship NervousLook, ShakeNo, NodYes or Agree. Add them to those games' `anim-clips.json` (with the standing fix check in `tests/clips.mjs` and a full check of each person who then plays them).
-3. A few spoken lines are written outside the mood tables (Eventide's lines in `main.js`, lines built with `${...}`); give them a `mood` field on the line itself.
-4. **Narration and film captions** (section 1, third point): when a caption says someone points, waves or kneels, that person does it then.
-5. **Varied idles and story actions** with the unused clips (section 3, steps 4 and 5).
-6. **The runtime `?test=gesture` audit** (section 5), then **mouths** (`docs/TALKING_FACES.md`).
+1. **Clothing faults**: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
+2. **Varied idles and story actions** with the unused clips (section 3, steps 4 and 5).
+3. **The runtime `?test=gesture` audit** (section 5), then **mouths** (`docs/TALKING_FACES.md`).
 
 ## 1. The goal (owner, 27 and 28 November 2026)
 
@@ -95,7 +97,7 @@ Before any new clip is played by a game: add standing clips to `STANDING` in `en
 
 ## 5. The audit (a separate big check, to be built)
 
-**Step 0, done (28 November 2026): `tests/clips.mjs`**, a static check in `npm test` (no browser). It fails if a clip in a game's `anim-clips.json` is not in the library, if a game's player-facing source names a clip it does not ship (the person would silently stand on the Idle; today only Kendal's `Carry` and `CarryIdle`, listed as a known fault in the test), or if a new game grows its own `TALKS[talkN++ ...]` rotation (8 games still have one, also listed). Each list can only shrink: when you fix one, delete its entry. The runtime `?test=gesture` below is still to build.
+**Step 0, done (28 November 2026): `tests/clips.mjs`**, a static check in `npm test` (no browser). It fails if a clip in a game's `anim-clips.json` is not in the library, if a game's player-facing source names a clip it does not ship (the person would silently stand on the Idle; none now), or if a game grows its own `TALKS[talkN++ ...]` rotation (none now: every game uses `createDialogueCast`). Each list can only shrink: when you fix one, delete its entry. The runtime `?test=gesture` below is still to build.
 
 Build a gesture check in the engine and wire it into every game's dev build, as `?test=audit` is wired (rule 8), for example `?test=gesture`. It should report:
 
