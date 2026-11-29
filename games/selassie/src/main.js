@@ -305,10 +305,10 @@ function body(spec) {
   return { m, ctl };
 }
 const worldLoads = {};
-function ensure(id) {
+function ensure(id, animationsReady) {
   if (worlds[id]) return Promise.resolve(worlds[id]);
   if (!worldLoads[id])
-    worldLoads[id] = buildWorld(id).catch((error) => {
+    worldLoads[id] = buildWorld(id, animationsReady).catch((error) => {
       delete worldLoads[id];
       for (const child of scene.children.filter((o) => o.name === id))
         scene.remove(child);
@@ -321,7 +321,7 @@ function ensure(id) {
    only waits as before. ahead() is not used: a place's people are known only once buildPlace has run, and the job downloads them itself. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
 const { nextPlace, prepare, releaseFar } = PLACES;   /* engine/preload.js: the next place built and warmed in quiet moments, far places let go */
-async function buildWorld(id) {
+async function buildWorld(id, animationsReady) {
   if (worlds[id]) return worlds[id];
   const Q = buildPlace(id);
   Q.bounds = {
@@ -428,13 +428,8 @@ async function buildWorld(id) {
     if (__DEV__ && /[?&]faces/.test(location.search))
       console.log("FACES " + Q.id + " left " + Q.facesLeft + " of " + SP.length + ": " + SP.map((p, i) => (p.faceLeft ? crowd[i].id + "=" + p.base + p.variant + " " + (p.life?.kind || "") : "")).filter(Boolean).join(" | ") + " ; bodies " + JSON.stringify(SP.reduce((o, p) => ((o[p.base] = (o[p.base] || 0) + 1), o), {})));
   }
-  await Promise.all(
-    [
-      ...new Set(
-        [...specs, ...extras, ...rooftops].map((s) => s.bodyId || s.base),
-      ),
-    ].map(loadBase),
-  );
+  const bodies = new Set([...specs, ...extras, ...rooftops].map((s) => s.bodyId || s.base));
+  await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
   for (const s of specs) {
     const n = { ...s, ...body(s) };
     Q.group.add(n.m);
@@ -1654,22 +1649,25 @@ onLoadFail((name) => {
 });
 (async () => {
   try {
-    const animsGltf = await model("anims");
-    loadClips(animsGltf);
-    // This game's own clips (the owner's salute and descending-stairs clips), packed apart from the shared library.
-    loadClips(await model("anims_selassie"));
-    // The salute's right hand stays as flat as it starts: as the arm came down, a curl of the fingers pinched the palm (cloth check).
-    for (const t of CL.SaluteHS?.tracks || [])
-      if (/RightHand(Index|Middle|Ring|Pinky|Thumb)\d\.quaternion$/.test(t.name))
-        for (let i = 4; i < t.values.length; i++) t.values[i] = t.values[i % 4];
-    raiseSalute(CL.SaluteHS, animsGltf.scene);
-    $("bar").style.width = "25%";
-    // Behind the title: the arrival at Palisadoes, the DC-6 at the steps, Haile Selassie I at the top and the welcome around them
-    // (owner's request, November 2026). The story itself begins in the yard when Start is pressed.
-    const Q = await ensure("airport");
-    current = "airport";
-    Q.group.visible = true;
-    titleScene(Q);
+    // Fetch both animation packs while the opening world builds and downloads its bodies.
+    const animationsReady = Promise.all([model("anims"), model("anims_selassie")]).then(([animsGltf, saluteGltf]) => {
+      loadClips(animsGltf);
+      loadClips(saluteGltf);
+      // Keep the salute's hand flat as the arm comes down.
+      for (const t of CL.SaluteHS?.tracks || [])
+        if (/RightHand(Index|Middle|Ring|Pinky|Thumb)\d\.quaternion$/.test(t.name))
+          for (let i = 4; i < t.values.length; i++) t.values[i] = t.values[i % 4];
+      raiseSalute(CL.SaluteHS, animsGltf.scene);
+      $("bar").style.width = "25%";
+    });
+    const entryPlace = STEPS[saved?.stage]?.place || STEPS[10].place;
+    // On touch devices, spend startup time on the place Start will actually open.
+    const [Q] = await Promise.all([ensure(phone ? entryPlace : "airport", animationsReady), animationsReady]);
+    if (!phone) {
+      current = "airport";
+      Q.group.visible = true;
+      titleScene(Q);
+    }
     $("bar").style.width = "100%";
     ready = true;
     $("start").disabled = false;
@@ -1680,7 +1678,7 @@ onLoadFail((name) => {
     requestAnimationFrame(frame);
     /* engine/preload.js: the player is reading, not moving, while a panel (a conversation, a card, the journal), the place fade or the title is on screen */
     setQuiet(() => openPanel() || !$("fade").hidden || !$("title").hidden);
-    prepare(STEPS[saved?.stage]?.place || STEPS[10].place); /* the place Start opens, built behind the title */
+    if (!phone) prepare(entryPlace); /* build the place Start opens behind the desktop title */
     if (__DEV__) {
       const { dev } = await import("./dev.js");
       await dev({

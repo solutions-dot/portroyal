@@ -3,13 +3,14 @@
 //   then copies menu/ to the site root and each game's site/ folder to /games/<game>/site/.
 // Vercel runs this (see vercel.json and docs/PUBLISHING.md). Open dist/ with any static server to check it.
 import { execFileSync } from 'node:child_process';
-import { writeSeo } from './seo.mjs';
+import { readCards, writeSeo } from './seo.mjs';
 import { cpSync, readdirSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 const testing=process.argv.includes('--testing'),out=testing?'dist-testing':'dist';
 rmSync(out,{recursive:true,force:true});mkdirSync(`${out}/games`,{recursive:true});
+const cards = readCards(readFileSync('menu/index.html', 'utf8'), 'menu');
 for (const g of readdirSync('games')) {
   if (g.startsWith('_') || !existsSync(`games/${g}/src/main.js`)) continue;
-  execFileSync(process.execPath, ['tools/build.mjs',g,...(testing?['--dev']:[])], { stdio: 'inherit' });
+  execFileSync(process.execPath, ['tools/build.mjs',g,`--shared-model-dir=${out}/shared-models`,...(testing?['--dev']:[])], { stdio: 'inherit' });
   cpSync(`games/${g}/site`, `${out}/games/${g}/site`, { recursive: true, filter: (src) => !/\.(glb|blend)$/.test(src) });   /* the game loads only the packed .js models */
 }
 cpSync('menu',out,{recursive:true});cpSync('menu',`${out}/menu`,{recursive:true});
@@ -37,15 +38,25 @@ if (!testing && process.env.VERCEL === '1') {
   writeFileSync(`${out}/playtest-catalog.json`, JSON.stringify(catalog));
   const gamePages = readdirSync(`${out}/games`).map((game) => ({
     path: `${out}/games/${game}/site/index.html`, game,
-    age: catalog.find((entry) => entry.id === game)?.category === 'teen' ? 13 : 6
+    age: catalog.find((entry) => entry.id === game)?.category === 'teen' ? 13 : 6,
+    image: cards.find((card) => card.id === game)?.image
   }));
-  for (const { path, game = '', age = 6, page = '' } of [{ path: `${out}/index.html` }, { path: `${out}/menu/index.html` },
+  for (const { path, game = '', age = 6, page = '', image } of [{ path: `${out}/index.html` }, { path: `${out}/menu/index.html` },
     { path: `${out}/about.html`, page: 'about' }, { path: `${out}/menu/about.html`, page: 'about' }, ...gamePages]) {
     if (!existsSync(path)) continue;
     let html = readFileSync(path, 'utf8');
-    const feature = `<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
+    let startup = '';
+    if (game) {
+      html = html.replace(/<script src="(app\.js[^"]*)"><\/script>/, (_, src) => {
+        startup = `<link rel="preload" as="script" href="${src}">`;
+        return `<script type="application/json" data-pastport-app="${src}"></script>`;
+      });
+      if (image && /^[\w.-]+$/.test(image) && existsSync(`${out}/${image}`)) {
+        startup += `<style>canvas { background: center / cover no-repeat url("/${image}"); }</style>`;
+      }
+    }
+    const feature = `${startup}<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
     html = html.replace('</head>', feature + '</head>');
-    if (game) html = html.replace(/<script src="(app\.js[^"]*)"><\/script>/, '<script type="application/json" data-pastport-app="$1"></script>');
     writeFileSync(path, html);
   }
 }
