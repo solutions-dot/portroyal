@@ -53,6 +53,7 @@ const PLACES = {
     if (w[2]) { w[2].x = 41; w[2].z = -4.3; at(w[2], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
     if (w[3]) { w[3].x = 42.1; w[3].z = -4.9; w[3].ground = 0; at(w[3], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
     extras.push(at({ ...LOOKS.worker45, x: 40.2, z: -2.4, ry: PI, anim: 'Idle', skin: 1.05 }, 'work', { clip: 'PickUp', once: true, work: [4, 6], rest: [2, 4], idles: ['IdleM'] }));
+    extras.push(at({ ...LOOKS.worker45, x: 31.6, z: -5.15, ry: PI / 2, anim: 'BarrowIdle', skin: 0.98 }, 'work', { between: [[31.6, -5.15], [40.0, -5.15]], walk: 'BarrowWalk', back: 'BarrowWalk', idle: 'BarrowIdle', idles: ['BarrowIdle'], fixedIdle: true, pick: 'BarrowDump', takeUp: false, push: 'barrow', prop: 'barrow', wait: [4, 7] }));   /* a navvy wheels earth from the digging along the bank and tips it out at the far end (owner, 29 November 2026), engine/pushload.js */
     const cleo = people.find((p) => p.id === 'cleo'); if (cleo) cleo.anim = 'CarryHeadIdle';   /* her basket rests on her head; her hand steadies it */
   },
   station45(P, people, extras) {   /* the first train: the town watches the engine, cheering now and then, not without end */

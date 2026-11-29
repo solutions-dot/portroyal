@@ -220,6 +220,20 @@ export function leafCloak(model, seed = 1) {
 export function steppingStones(dense, y, from = 0, to = 1) {
   const g = grp(), n = dense.length; for (let i = Math.floor(from * n); i < Math.floor(to * n); i++) { const p = dense[i], s = mesh(rockGeo(i + 2), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }), p[0] + ((i * 7) % 5 - 2) * 0.06, y - 0.16, p[1] + ((i * 3) % 5 - 2) * 0.06, g); s.scale.set(0.62, 0.3, 0.62); s.rotation.y = i; } g.userData.noBatch = true; return g;
 }
+/* a red sash at the waist (owner, 29 November 2026: Nanny in a red head wrap and sash, so she stands out on the rock). Made from the body's own fitted belt
+   (the caller colours it red, tint Belt): its lower edge is let down to about three belts deep and eased out a little over the hips, so it stays one piece
+   of cloth that follows her shape and her skin weights in every pose. A thin belt alone was a hair line from the watchers' place. Only this person's copy
+   of the belt changes (the geometry is cloned). */
+export function sash(model, deep = 2.4, flare = 0.15) {
+  let n = 0; const found = []; model.traverse((o) => { if (!o.isSkinnedMesh || o.material.name !== 'Belt') return; const g = o.geometry.clone(); g.computeBoundingBox();
+    const q = g.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { f[i * 3] = q.getX(i); f[i * 3 + 1] = q.getY(i); f[i * 3 + 2] = q.getZ(i); }
+    g.setAttribute('position', new THREE.BufferAttribute(f, 3));   /* the packed body stores positions as small whole numbers: letting the edge down would be clamped, so work in plain numbers */
+    const bb = g.boundingBox, h = bb.max.y - bb.min.y, cy = (bb.min.y + bb.max.y) / 2, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y >= cy) continue; const z = p.getZ(i), k = 1 + flare, kz = z < cz ? 1 + flare * 2.6 : k; p.setXYZ(i, cx + (p.getX(i) - cx) * k, y - h * deep, cz + (z - cz) * kz); }   /* more room behind: the skirt rounds out over the seat */
+    p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); found.push([o, g]); });
+  for (const [o, g] of found) { const mat = o.material.clone(); mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4; const m = new THREE.SkinnedMesh(g, mat);   /* drawn just in front of the skirt where the two touch, so the skirt never shows through its lower edge */ m.name = 'Sash'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.bind(o.skeleton, o.bindMatrix); o.parent.add(m); o.visible = false; n++; }   /* a new mesh in the belt's place (changing the belt's own geometry did not show) */
+  return n;
+}
 /* put a thing on a bone so it moves with the body: pos in metres in the bone's own directions */
 export function attach(model, boneName, obj, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1) {
   const b = model.getObjectByName('mixamorig' + boneName); if (!b) return null; model.updateMatrixWorld(true); const k = b.getWorldScale(new THREE.Vector3()).x || 1, wrap = new THREE.Group();

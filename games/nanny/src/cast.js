@@ -14,8 +14,9 @@ export const LOOKS = {
   mama: L('maroon_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.74 }),
   mamaOld: L('maroon_elder_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.72 }),
   mimba: L('maroon_elder_woman', { Shirt: 0xc9bb98, Skirt: 0x7a4a2e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.72 }),
-  /* Nanny: a pale head wrap, a plain light garment and a string of beads, after the best known picture of her (which was drawn long after her time). Seen far off only. */
-  nanny: L('maroon_elder_woman', { Shirt: 0xe6dcc4, Skirt: 0xd4c7a6, Hat: 0xf2ecdc }, { hat: 'Hat', h: 1.72, beads: true }),
+  /* Nanny: a head wrap, a plain light garment and a string of beads, after the best known picture of her (which was drawn long after her time). Seen far off only.
+     The wrap and a sash are red (owner, 29 November 2026): in pale cloth she was lost against the trees behind the rock. No source gives her colours. */
+  nanny: L('maroon_elder_woman', { Shirt: 0xe6dcc4, Skirt: 0xd4c7a6, Hat: 0xa8202a, Belt: 0xa8202a }, { hat: 'Hat', h: 1.72, beads: true, sash: true }),
   benebaGrown: L('maroon_woman', { Shirt: 0xe2d8c0, Skirt: 0xa8402e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.74 }),
   quamin: L('maroon_scout', { Shirt: 0xc9bb98, Breeches: 0x5a4636 }, { h: 1.8 }),
   cubbenah: L('maroon_man', { Shirt: 0xd8ccae, Breeches: 0x6a4a34, Hat: 0x4a3a2a }, { hat: 'Hat', h: 1.84 }),

@@ -172,6 +172,11 @@ export async function dev(A) {
       A.renderer.render = draw;
       A.LS.paused = true;
     }
+    if (q.has("talk")) {
+      /* &talk=<person id>&d=0.7: stand that close to them, open the talk and let the view settle (engine/talk-cam.js), for a picture of the framing */
+      const n = world().people.find((p) => p.id === q.get("talk")), d = Number(q.get("d") || 0.7);
+      if (n) { S.view = null; Object.assign(S, { x: n.x + Math.sin(n.m.rotation.y) * d, z: n.z + Math.cos(n.m.rotation.y) * d, yaw: 0, pitch: 0 }); A.talk(n); for (let i = 0; i < 60; i++) A.tick(1 / 30, performance.now() + i * 33); }
+    }
     if (id === "people") {
       world().group.visible = false;
       const list = q.has("b") ? q.get("b").split(",") : BASES;

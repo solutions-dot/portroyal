@@ -73,7 +73,7 @@ export async function sceneCheck({ FIGHT, begin, tick, strideOf, WALKS, CONTACT,
             if (d.by === 'weapon') { stats.aims++;
               const near = Math.min(...opp.map(ang)); if (near > AIM_OK) add(seed, a, 'aim', `aims ${(near * DEG).toFixed(0)} degrees away from everyone on the other side (clip ${clip})`);
               for (const o of own) { const x = o.b.position.x - p.x, z = o.b.position.z - p.z; if (x * d.x + z * d.z <= 0) continue; const g = ang(o); if (g < FRIEND) add(seed, a, 'friend' + FIGHT.actors.indexOf(o), `aims ${(g * DEG).toFixed(1)} degrees from ${nm(o)}, ${Math.hypot(x, z).toFixed(1)} m in front of them on their own side (clip ${clip})`); }
-            } else if ((a.chkStill || 0) > 0.8 && opp.length) {   /* a person who has just stopped is still turning round */
+            } else if ((a.chkStill || 0) > 0.8 && opp.length && a.st !== 'rise' && FIGHT.T - (a.downAt ?? -9) > 0.8) {   /* a person who has just stopped is still turning round; one in 'rise' is crouched, turned side-on into the stance the fire clip shoots from, so the weapon comes up on the target (fight.js, 29 November 2026): the aim checks above judge them once it is up. One just down from a burst gets 0.8 s to turn back from that stance (a.downAt). */
               let x = 0, z = 0; for (const o of opp) { x += o.b.position.x; z += o.b.position.z; } x /= opp.length; z /= opp.length;
               const g = Math.abs(wrap(Math.atan2(x - p.x, z - p.z) - Math.atan2(d.x, d.z))), lim = FACE_OK + (a.cover === 'guard' ? 60 / DEG : 0);
               if (g > lim) add(seed, a, 'face', `faces ${(g * DEG).toFixed(0)} degrees away from the other side (clip ${clip})`);

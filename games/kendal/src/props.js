@@ -134,6 +134,12 @@ export function crate(s = 0.6, c = 0x8a6a42) {   /* a slatted crate: boards with
 }
 export function sack(c = 0xb09a6a) { return makeSack({ material: solid(c, 1), seed: (c >> 4) & 7 }); }   /* the engine's cloth sack (engine/sack.js): it was a cylinder with a cap */
 /* a picnic hamper: a woven basket wider than it is deep, a flat woven lid with a strap, and a bail handle over the top. Its handle is 0.52 above the ground. */
+/* a load of red earth heaped in a wheelbarrow's tray (the same red as the railway bank), in the barrow's own frame (engine/propmodels.js 'barrow': long side along +x) */
+export function earthHeap() {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x9a5a38, roughness: 1, flatShading: true }), geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y < 0 ? y * 0.15 : y * (0.9 + 0.2 * Math.sin(i * 2.3))); }   /* flat below, lumpy on top */
+  geo.computeVertexNormals(); const h = new THREE.Mesh(geo, m); h.scale.set(0.3, 0.13, 0.13); h.position.set(-0.02, 0.4, 0); h.castShadow = true; g.add(h); g.userData.noBatch = true; return g;
+}
 export function hamper(c = 0xa8803c) {
   const g = grp(), wv = std(T.weave([3, 1]), 0.95, { color: new THREE.Color(c).multiplyScalar(1.5) }), rim = solid(new THREE.Color(c).multiplyScalar(0.7).getHex(), 1), b = cyl(0.3, 0.26, 0.3, wv, 0, 0.15, 0, g, 14); b.scale.z = 0.72;
   const r1 = mesh(new THREE.TorusGeometry(0.3, 0.016, 5, 16), rim, 0, 0.3, 0, g); r1.rotation.x = Math.PI / 2; r1.scale.y = 0.72; const lid = cyl(0.3, 0.305, 0.05, wv, 0, 0.325, 0, g, 14); lid.scale.z = 0.72; box(0.04, 0.012, 0.44, solid(0x5a3a22, 0.9), 0, 0.354, 0, g);

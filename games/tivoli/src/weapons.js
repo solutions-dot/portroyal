@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const RIFLE_CLIPS = /^(ShootRifle|FireStand|FireKneel|ProneFire|ProneTurnR)$/, PISTOL_CLIPS = /^(ShootPistol|Gunplay|PeekAim|PistolKneelIdle|PistolStand)$/;   /* PeekAim holds a pistol: the hands are 13 to 22 cm apart and the arms stretched out (?test=measure) */
-const MAT = new THREE.MeshStandardMaterial({ color: 0x1d1e1f, roughness: 0.55, metalness: 0.35 });
+const MAT = new THREE.MeshStandardMaterial({ color: 0x34373b, roughness: 0.6, metalness: 0.15 });   /* the anodised receiver: a dark grey, so its shape still reads (a near-black metal with nothing to reflect showed as a black cut-out) */
 const SUPPORT = new THREE.Vector3(0, 0.062, 0.3);   /* the handguard's middle, in the rifle's own frame (origin: the right hand on the grip) */
 const BUTT = new THREE.Vector3(0, 0.02, -0.33);      /* the middle of the butt plate, which sits in the shoulder pocket */
 const EYE = new THREE.Vector3(0, 0.145, -0.135);    /* where the aiming eye sits: just above the line of the sights, a hand's width behind the rear sight */
@@ -41,6 +41,65 @@ function rifleGeo() {   /* an M16A2, about 1 m: a side profile (stock, receiver,
 }
 function pistolGeo() {   /* a black semi-automatic pistol: slide and frame, grip, trigger guard. Origin: the hand on the grip. */
   return PISTOL_GEO || (PISTOL_GEO = mergeGeometries([box(0.03, 0.034, 0.19, 0, 0.045, 0.06), box(0.028, 0.105, 0.05, 0, -0.01, -0.005, -0.25), box(0.008, 0.01, 0.04, 0, 0.012, 0.05)]));
+}
+
+/* ---------- the finer parts (owner, 29 November 2026: "add more details to the firearms") ----------
+   Laid over the profiles above as children of the weapon, in the same frame (+z the muzzle, +y up, origin the gripping hand), merged into one
+   shape per finish so a crowd of armed people costs three draws each, not thirty. Three finishes, as on the real things: the anodised receiver
+   (MAT), black plastic furniture (FURN: the ribbed handguard, the butt plate, a pistol's frame) and dull grey steel (STEEL: barrel, sights,
+   flash hider, small parts). Rifle: an M16A2 (the rifle in the Gleaner photographs of May 2010); its parts are those of the A2 pattern:
+   a ribbed two-piece round handguard behind a delta ring, the front sight post on its tall base with the bayonet lug and front sling swivel
+   under it, the A2 "birdcage" flash hider (slots on top and sides, closed below), the A2 rear sight drum and aperture at the back of the carry
+   handle, the T charging handle below it, the forward assist knob and the brass deflector on the right, the ejection port cover, the takedown
+   pins, the magazine catch, the safety selector on the left, the trigger inside the guard, the butt plate and the rear swivel. Pistol: the
+   Glock 9 mm pattern (reports of Jamaican police service pistols: Jamaica Observer, 22 March 2020; 2022), with a square slide, rear slide
+   serrations, sights, the ejection port, the muzzle, the plastic frame with its squared trigger guard, the trigger and the magazine base.
+   None of this changes where the hands hold (SUPPORT, BUTT, EYE, the grip origin). */
+const FURN = new THREE.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.9, metalness: 0.0 });
+const STEEL = new THREE.MeshStandardMaterial({ color: 0x4a4d51, roughness: 0.5, metalness: 0.25 });
+const ring = (r, t, l, z, y = 0.062, seg = 14) => part(new THREE.CylinderGeometry(r, r, l, seg).rotateX(Math.PI / 2), 0, y, z);
+const across = (r, l, x, y, z) => part(new THREE.CylinderGeometry(r, r, l, 8).rotateZ(Math.PI / 2), x, y, z);   /* a pin or knob along x */
+const flat = (gs) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)));
+let DETAIL = {};
+function rifleDetail() {
+  if (DETAIL.rifle) return DETAIL.rifle;
+  const furn = [], steel = [], recv = [];
+  for (let i = 0; i < 11; i++) furn.push(ring(0.0262, 0, 0.007, 0.15 + i * 0.025));   /* the handguard's ribs */
+  furn.push(box(0.031, 0.135, 0.012, 0, 0.018, -0.334));   /* the butt plate */
+  recv.push(ring(0.0285, 0, 0.018, 0.125), ring(0.0235, 0, 0.012, 0.418));   /* the delta ring, and the handguard cap at the front */
+  steel.push(box(0.016, 0.03, 0.026, 0, 0.08, 0.455), box(0.004, 0.028, 0.004, 0, 0.11, 0.455));   /* the front sight base, and its post */
+  steel.push(box(0.009, 0.014, 0.03, 0, 0.044, 0.47));   /* the bayonet lug under the barrel */
+  steel.push(part(new THREE.TorusGeometry(0.009, 0.0018, 4, 10), 0, 0.034, 0.445), part(new THREE.TorusGeometry(0.01, 0.002, 4, 10), 0, -0.058, -0.31));   /* front and rear sling swivels */
+  for (const [x, y] of [[0, 0.0115], [0.011, 0], [-0.011, 0]]) for (let k = 0; k < 3; k++) steel.push(box(x ? 0.002 : 0.004, x ? 0.004 : 0.002, 0.009, x, 0.062 + y, 0.645 + k * 0.012));   /* the birdcage's slots, top and sides only */
+  steel.push(ring(0.0118, 0, 0.004, 0.68));   /* the flash hider's front rim */
+  recv.push(box(0.024, 0.024, 0.026, 0, 0.142, -0.05), across(0.009, 0.026, 0, 0.142, -0.05));   /* the A2 rear sight housing and its windage drum */
+  steel.push(box(0.004, 0.012, 0.004, 0, 0.158, -0.05));   /* the rear aperture */
+  recv.push(box(0.044, 0.008, 0.012, 0, 0.088, -0.076), box(0.01, 0.006, 0.05, 0, 0.088, -0.05));   /* the T charging handle */
+  recv.push(across(0.0075, 0.016, 0.018, 0.072, -0.03), box(0.008, 0.016, 0.012, 0.0165, 0.088, -0.015));   /* the forward assist, the brass deflector (right side) */
+  steel.push(box(0.002, 0.018, 0.05, 0.0148, 0.066, 0.025));   /* the ejection port cover (right side) */
+  steel.push(across(0.003, 0.033, 0, 0.033, 0.112), across(0.003, 0.033, 0, 0.04, -0.06));   /* the takedown and pivot pins */
+  steel.push(across(0.005, 0.006, 0.015, 0.012, 0.067), part(new THREE.BoxGeometry(0.003, 0.006, 0.016).rotateX(0.5), -0.0155, 0.028, -0.01));   /* the magazine catch (right), the selector (left) */
+  steel.push(part(new THREE.BoxGeometry(0.005, 0.024, 0.006).rotateX(-0.35), 0, -0.022, 0.024));   /* the trigger, inside the guard */
+  steel.push(box(0.022, 0.006, 0.038, 0, -0.131, 0.115).rotateX(0));   /* the magazine's floor plate */
+  return (DETAIL.rifle = { furn: flat(furn), steel: flat(steel), recv: flat(recv) });
+}
+function pistolDetail() {
+  if (DETAIL.pistol) return DETAIL.pistol;
+  const furn = [], steel = [], recv = [];
+  furn.push(box(0.026, 0.02, 0.15, 0, 0.022, 0.05));   /* the plastic frame and its dust cover, under the slide */
+  furn.push(box(0.006, 0.006, 0.042, 0, -0.004, 0.052), box(0.006, 0.026, 0.006, 0, 0.008, 0.071));   /* the squared trigger guard: its bottom bar and front */
+  furn.push(part(new THREE.BoxGeometry(0.029, 0.01, 0.052).rotateX(-0.25), 0, -0.066, 0.008));   /* the magazine base under the grip */
+  for (let k = 0; k < 6; k++) for (const x of [0.0155, -0.0155]) steel.push(box(0.002, 0.026, 0.003, x, 0.048, -0.025 + k * 0.006));   /* the rear slide serrations */
+  steel.push(box(0.004, 0.007, 0.006, 0, 0.066, 0.145), box(0.006, 0.007, 0.006, 0.006, 0.066, -0.025), box(0.006, 0.007, 0.006, -0.006, 0.066, -0.025));   /* the front sight, the rear sight's two sides */
+  steel.push(box(0.012, 0.004, 0.04, 0.004, 0.0635, 0.06));   /* the ejection port */
+  steel.push(part(new THREE.BoxGeometry(0.004, 0.018, 0.006).rotateX(-0.3), 0, 0.008, 0.052));   /* the trigger */
+  recv.push(ring(0.0055, 0, 0.004, 0.157, 0.05, 10));   /* the muzzle, a dark hole in the slide's face */
+  return (DETAIL.pistol = { furn: flat(furn), steel: flat(steel), recv: flat(recv) });
+}
+const HOLE = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1, metalness: 0 });
+function addDetail(mesh, kind) {
+  const D = kind === 'pistol' ? pistolDetail() : rifleDetail();
+  for (const [g, m] of [[D.furn, FURN], [D.steel, STEEL], [D.recv, kind === 'pistol' ? HOLE : MAT]]) { const c = new THREE.Mesh(g, m); c.castShadow = kind !== 'pistol'; c.frustumCulled = false; mesh.add(c); }
 }
 
 /* ---------- closing the fingers round the weapon (the same method as engine/grip.js, which is not changed here) ----------
@@ -112,7 +171,7 @@ function aimOf(R, pocket) {
 export const ARMED = [];
 export function arm(body, kind = 'rifle', scene = body.parent) {
   const mesh = new THREE.Mesh(kind === 'pistol' ? pistolGeo() : rifleGeo(), MAT); mesh.castShadow = true; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
-  (scene || body).add(mesh); body.userData.anim && body.userData.anim.mx.update(0);
+  addDetail(mesh, kind); (scene || body).add(mesh); body.userData.anim && body.userData.anim.mx.update(0);
   const fingers = [...closeHand(body, 'Right'), ...closeHand(body, 'Left')];   /* the left hand wraps the handguard, or the shooting hand in the two-handed pistol clips */
   body.userData.weapon = { kind, mesh, fingers, shut: false }; ARMED.push(body); return mesh;
 }
@@ -206,3 +265,5 @@ export function heldReport(body) {
     out.left = Math.max(0, Math.hypot(p.x, p.y - 0.062, p.z - z) - 0.026) * 100; }
   return out;
 }
+/* the weapon on its own, with its finer parts, for a close look (build/review previews); never handed to anyone */
+export function weaponModel(kind = 'rifle') { const m = new THREE.Mesh(kind === 'pistol' ? pistolGeo() : rifleGeo(), MAT); addDetail(m, kind); return m; }
