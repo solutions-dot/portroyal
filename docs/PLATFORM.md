@@ -110,6 +110,40 @@ It trusts the browser, so it can be gamed: anyone can post any number, as often 
 
 **Checking it** (done for this version, repeat after changes): screenshots at 1280 by 720, 800 by 500, 414 by 706, 360 by 640 and 320 by 568 of the menu, a kind chosen, both steps of the profile dialog, a sheet with a rating, the strip after a visit and a rating, and (with two 13 cards added to the served page for the test only) the badge and the warning card. Also the keyboard alone, `?intro=1`, storage that throws, JavaScript off, and a fake ratings server.
 
+## Trailers on the cards
+
+Owner, 29 November 2026: a short trailer of 10 to 15 seconds for each game, "showing some scenes quickly" to interest the visitor, shown on the game's card "like how Netflix shows them", and usable on YouTube.
+
+**First one made: Port Royal.** The other fifteen cards have no trailer yet (work to do, one shot list each).
+
+How a card plays it (`menu/trailers.js`, one way for every card; styles at the foot of `menu/library.css`):
+
+- A card names its film: `data-trailer="trailers/<game>.mp4"`. Nothing else is added to the card.
+- **With a mouse:** rest the pointer on the card for about half a second (or reach it with the keyboard) and the film fades in over the card's picture. Move away and the picture comes back.
+- **On a touch screen:** the card resting nearest the middle of the screen plays, one card at a time, once the page has stopped moving.
+- It is silent, has no controls, and sits under the card's dark gradient and words. A press still goes to the game.
+- It plays twice, then gives the picture back. The file is fetched only when it is about to play.
+- Nothing plays for a visitor who asked for less motion (`prefers-reduced-motion`) or less data (`Save-Data`, a 2G link), while the opening plays, or while a dialog is open.
+- A missing or broken film changes nothing: the card keeps its picture.
+- A Mature 13+ card is hidden in the Kids profile, so its trailer is too. A trailer shows only what its game may show (`CLAUDE.md`, rule 4).
+
+How a trailer is made (`tools/trailer/game.mjs`, the same for every game):
+
+```bash
+node tools/build.mjs port-royal --dev
+python3 -m http.server 8765
+node tools/trailer/game.mjs port-royal record     # records the clips at 1920x1080 and draws a contact sheet of each
+node tools/trailer/game.mjs port-royal cut        # makes the two films
+```
+
+- The shot list is `tools/trailer/games/<game>.json`: the clips to record (a dev view of the game, picture only) and the cut (`clip`, `from`, `dur`). Pick `from` by eye from `build/trailer/<game>/<clip>-sheet.jpg`, which shows a frame every half second.
+- **The card film**, `menu/trailers/<game>.mp4`: the shots alone, 640 by 360, no sound, under 1200 KB (`tests/menu-trailers.mjs` checks this).
+- **The YouTube film**, `build/trailer/<game>/<game>-trailer.mp4` (not kept in the repository): 1920 by 1080, the same shots with the game's name and years stamped on, the game's own score under them (`score`, and `scoreThen` to cross to a second score), and a three second closing card with the logo, the name, one line (`say`) and "Play it now in your browser". The music is the game's own original score, so nothing in it belongs to anyone else.
+- Software drawing is slow: about two seconds a frame at this size, so a full recording takes 15 to 30 minutes.
+- Checking it: look at every contact sheet, play both films, and look at the card at 1280 by 720 and at 390 by 800.
+
+Not done yet: a tall cut for YouTube Shorts (the platform trailer has one, `edit-portrait.json`), and sound on the card (a small speaker button would be needed; the card film is silent on purpose).
+
 ## The intro
 
 Files: `menu/intro.js`, `menu/intro.css`, the `#intro` markup and a few lines in the head of `menu/index.html`.

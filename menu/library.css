@@ -155,3 +155,8 @@ html.lib-embed .lib-dialog::backdrop{background:rgba(4,27,42,.35)}   /* light: t
 html.lib-embed #gamesheet.lib-here :is(.lib-banner,#sheetgenre,#sheetage,#sheetwarn,#sheettext,#sheetgo){display:none!important}
 html.lib-embed #gamesheet.lib-here #sheettitle{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* kept for screen readers as the pop-up's name */
 html.lib-embed #gamesheet.lib-here .lib-rate{margin-top:0;padding-top:0;border-top:0}
+
+/* ---------- the short trailer on a card (menu/trailers.js): it fades in over the card's picture, under the dark gradient and the words ---------- */
+.game video.trailer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:-2;opacity:0;transition:opacity .5s ease;pointer-events:none;background:transparent}
+.game video.trailer.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.game video.trailer{display:none}}
