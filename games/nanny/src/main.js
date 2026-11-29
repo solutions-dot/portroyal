@@ -563,7 +563,7 @@ addEventListener('keydown', (e) => { if ($('holdwrap').hidden) return; if (e.key
 const ACTIONS_FOR = {
   estate: () => [],
   town: (P) => [
-    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); toast(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play('Clap', true); if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
+    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); toast(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play(mi.ctl.get('PickUp') ? 'PickUp' : 'Clap', true);   /* she plants hers as you plant yours: "Help Auntie Mimba plant yams" (docs/CAST_MOTION.md; PlantSeed was tried: a deep lunge that tore her long skirt) */ if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
     { label: 'Learn the horn', st: 23, x: P.spots.horn[0] - 1.2, z: P.spots.horn[1] + 0.6, r: 2.6, on: () => stage === 23 && !HORN.on, go: () => hornLesson() },
     ...P.spots.doors.map((d, i) => ({ label: 'Knock on the door', st: 51, x: d[0], z: d[1], r: 2.3, on: () => stage === 51 && !ctr['d' + i], go: () => { ctr['d' + i] = 1; const n = ctr.door = (ctr.door || 0) + 1; SFX.knock(); toast(SAY.door[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(52); } })),
     { label: 'Go up the back trail', st: 54, x: P.spots.backGate[0] + 1.4, z: P.spots.backGate[1] + 1.4, r: 3.0, on: () => stage === 54 && !GUNS.on && !ctr.climb, go: () => gunsIntro() },
@@ -701,7 +701,7 @@ async function fightRun() {
   say(SAY.f3, 4200); SFX.trumpet(0.12, 0.3); SFX.drumMarch(3, 0.13, 0.3); await cut([4.6, h + 1.3, 6.2], eye, [8, -33, 56], [12, -26, 40], 5); if (!live()) return; endCut(); VIEW();
   if (!(await waitFor(() => F.sHead <= HALT + 0.01))) return; F.mode = 'halt';
   /* the first call: horns answer from every side, and nobody can be seen (Thicknesse, 1788: "not a man of them was to be seen") */
-  say(SAY.f4, 2800); const cb = byId('cubbenah3'); if (cb && cb.ctl) cb.ctl.play('Point', true); await wait(2400); if (!live()) return;
+  say(SAY.f4, 2800); const cb = byId('cubbenah3'); if (cb && cb.ctl) cb.ctl.play('Nod', true);   /* the line says he nods (docs/CAST_MOTION.md, actions match the words) */ await wait(2400); if (!live()) return;
   frozen = true; if (!(await hornGame(['now']))) return; frozen = false; if (!live()) return;
   say(SAY.f5, 5200); SFX.hornsAnswer(CALLS.now.notes, 6); await wait(4600); if (!live()) return;
   say(SAY.f6, 3800); for (const n of P.extras) if (n.column !== undefined && n.m.visible) { n.look = 'LookAround'; n.lookT = F.t + 5 + (n.column % 4) * 0.6; }   /* they look up into the trees, each a moment after the next */ await wait(3400); if (!live()) return;
@@ -710,7 +710,7 @@ async function fightRun() {
   F.firing = 1.8; SFX.rustle(0.14, -0.4); await cut(eyeNow(), [10, h + 3.5, 7], [8, -22, 32], [18, -26, 40], 7, 50); if (!live()) return; endCut(); VIEW();
   await wait(2600); if (!live()) return; F.firing = 0.5; $('holdwrap').hidden = true; FX.low = 0; leavesUI();
   /* the second call: the bush is cut away, and the hillside is full of people (Thicknesse and Dallas, on Quao's town in 1739) */
-  say(SAY.f8, 2800); if (cb && cb.ctl) cb.ctl.play('Point', true); await wait(2400); if (!live()) return;
+  say(SAY.f8, 2800); if (cb && cb.ctl) cb.ctl.play('Nod', true); await wait(2400); if (!live()) return;
   frozen = true; F.firing = 0; if (!(await hornGame(['all']))) return; frozen = false; if (!live()) return;
   SFX.chop(); say(SAY.f9, 5200); SFX.hornsAnswer(CALLS.all.notes, 4);
   tween(1.1, (k) => { for (const c of S.cover) { c.scale.y = 1 - 0.94 * ease(k); c.rotation.z = 0.5 * ease(k); } }).then(() => { for (const c of S.cover) c.visible = false; });

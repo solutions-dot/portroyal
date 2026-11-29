@@ -976,11 +976,12 @@ function tick(dt, now = performance.now()) {
   if (!Q) return;
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
+  const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
   if (!frozen) for (const f of Q.tickers) f(t, dt, camera);
-  Q.life.tick(frozen ? 0 : dt, W);
-  Q.storyLife.tick(frozen ? 0 : dt, { ...W, story: [] });
+  Q.life.tick(lifeStill ? 0 : dt, W);
+  Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);

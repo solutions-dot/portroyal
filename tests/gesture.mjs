@@ -138,3 +138,73 @@ test('review fixes: a seated person goes back to their seat, a reaction is not c
   const DC = createDialogueCast({ raf: null, now: () => 0 }), log2 = [], c2 = { get: () => ({}), base: mk('CarryHeadIdle'), play: (c) => log2.push(c), rest: () => log2.push('rest') };
   DC.line({ who: 'You', text: 'Do you sell at the market?' }, { body: { userData: { anim: c2 }, scale: { y: 1 } }, isMe: true }); assert.deepEqual(log2, [], 'she keeps steadying her basket');
 });
+
+test('the dialogue model: narration that says what the person does (act) makes them do it, but never a clip they cannot play', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const log = [], ship = new Set(['Talk1', 'Nod', 'Speech', 'SitTalk', 'Punch']), ctl = { get: (c) => (ship.has(c) ? {} : null), play: (c, once) => log.push(c), rest: () => log.push('rest') }, body = { userData: { anim: ctl }, scale: { y: 1 } };
+  const DC = createDialogueCast({ raf: null, now: () => 0 });
+  assert.equal(DC.line({ who: '', text: 'Marcus Garvey nods.', act: 'Nod' }, { body }).speak, 'Nod'); assert.equal(log.at(-1), 'Nod', 'he nods while the words show');
+  assert.equal(DC.line({ who: '', text: 'He waves.', act: 'Wave' }, { body }), null, 'a clip the game does not ship: he settles instead');
+  assert.equal(DC.line({ who: '', text: 'x', act: 'Punch' }, { body }), null, 'never a rule 4 clip');
+  assert.equal(DC.line({ who: '', text: 'x', act: 'Speech' }, { body, seated: true }), null, 'never a standing clip for someone seated');
+  assert.equal(DC.line({ who: '', text: 'x', act: 'Nod' }, { body, pose: 'Kneel' }), null, 'a kneel is kept');
+  const quiet = { userData: { anim: ctl, silent: true }, scale: { y: 1 } };
+  assert.equal(DC.line({ who: '', text: 'x', act: 'Speech' }, { body: quiet }), null, 'someone who never speaks makes no talking gesture');
+  assert.equal(DC.line({ who: '', text: 'Nanny nods.', act: 'Nod' }, { body: quiet }).speak, 'Nod', 'but may nod');
+});
+
+/* every spoken line of a game that uses the dialogue model has a mood: in its LINE_MOOD table, or a mood: or anim: of its own (docs/CAST_MOTION.md, "Next", step 3).
+   The player's lines (You), narration (NAR, the narrator) and test stubs in dev.js and checks.js are left out. A line built with ${...} cannot be keyed by its text: give it a mood: field. */
+const UNTAGGED_OK = {   /* lines that rightly have no mood, with the reason */
+  'port-royal': [
+    'I am Emmanuel Heath, the minister. My church fell down.', 'Now I sleep on a ship.', 'I come ashore to help the sick.',
+    'Some say God was angry with this town. Pray for us.', 'God keep you, Mr Galdy.',   /* the minister talks from his kneeling pose and makes no gesture (main.js, setSpeaker) */
+  ],
+};
+test('every spoken line has a mood: tagged in LINE_MOOD, or a mood or clip of its own', async () => {
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const unq = (q, s) => Function(`return ${q}${s}${q}`)();
+  const games = readdirSync('games').filter((g) => !g.startsWith('_') && existsSync(`games/${g}/src`));
+  for (const g of games) {
+    const src = readdirSync(`games/${g}/src`).filter((f) => f.endsWith('.js') && !/^(dev|checks)\.js$/.test(f)).map((f) => readFileSync(`games/${g}/src/${f}`, 'utf8')).join('\n');
+    if (!/createDialogueCast\(/.test(src) && !/\bLINE_MOOD\b/.test(src)) continue;
+    const table = src.match(/LINE_MOOD\s*=\s*\{([\s\S]*?)\n?\s*\};/), keys = new Set();
+    if (table) for (const k of table[1].matchAll(/(["'`])((?:\\.|(?!\1).)*)\1\s*:\s*["'][a-z]+["']/g)) keys.add(unq(k[1], k[2]));
+    const missing = [];
+    for (const k of src.matchAll(/\{\s*who:\s*([^,]+?),\s*(?:text|say):\s*(["'`])((?:\\.|(?!\2).)*)\2([^}]*)\}/g)) {
+      const who = k[1].trim(), quote = k[2], raw = k[3], rest = k[4];
+      if (/^(Y|YOU|NAR|NARR|['"`](You|x|)['"`])$/.test(who) || /\b(mood|anim):/.test(rest)) continue;
+      if (quote === '`' && raw.includes('${')) { missing.push(`${raw} (built with \${...}: give it a mood: field)`); continue; }
+      const text = unq(quote, raw);
+      if (!keys.has(text) && !(UNTAGGED_OK[g] || []).includes(text)) missing.push(text);
+    }
+    assert.deepEqual(missing, [], `${g}: spoken lines with no mood. Tag them in LINE_MOOD (or give the line a mood: field)`);
+  }
+});
+
+test('a laugh needs a line that laughs: a warm, quiet happy line gets a warm gesture instead', () => {
+  const has = (c) => ['Laugh', 'HappyIdle', 'Talk2', 'Talk1', 'Talk3'].includes(c);
+  for (let i = 0; i < 40; i++) {
+    const r = seeded(i + 1);
+    assert.notEqual(chooseGesture({}, { say: 'The river sings here.', mood: 'happy' }, { has, rnd: r }).speak, 'Laugh');
+    assert.notEqual(chooseGesture({}, { say: 'In 1969 he was named a National Hero.', mood: 'happy' }, { has, rnd: r }).speak, 'Laugh');
+  }
+  const laughs = new Set(Array.from({ length: 40 }, (_, i) => chooseGesture({}, { say: 'Ha! Not every page, I think.', mood: 'happy' }, { has, rnd: seeded(i + 1) }).speak));
+  assert.ok(laughs.has('Laugh'), '"Ha!" may laugh');
+  assert.equal(chooseGesture({}, { say: 'The river sings here.', mood: 'happy' }, { has: (c) => c === 'Laugh' || c === 'Talk3' }).speak, 'Talk3', 'with no warm clip shipped, a calm talk, not a laugh');
+});
+
+/* the gesture audit (docs/CAST_MOTION.md, section 5): no line's mood is contradicted by its own words, in any game */
+test('the gesture audit: no line is tagged with a mood its own words contradict', async () => {
+  const { moodClash } = await import('../engine/gesture.js');
+  assert.match(moodClash('He died two years ago.', 'happy'), /died/); assert.equal(moodClash('Do not be afraid.', 'greet'), '');
+  assert.match(moodClash('That is all I know.', 'question'), /asks nothing/); assert.match(moodClash('No. I am a free man.', 'yes'), /no/);
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs'), unq = (q, s) => Function(`return ${q}${s}${q}`)();
+  for (const g of readdirSync('games').filter((d) => !d.startsWith('_') && existsSync(`games/${d}/src`))) {
+    const src = readdirSync(`games/${g}/src`).filter((f) => f.endsWith('.js') && !/^(dev|checks)\.js$/.test(f)).map((f) => readFileSync(`games/${g}/src/${f}`, 'utf8')).join('\n');
+    const t = src.match(/LINE_MOOD\s*=\s*\{([\s\S]*?)\n?\s*\};/), bad = [];
+    if (t) for (const k of t[1].matchAll(/(["'`])((?:\\.|(?!\1).)*)\1\s*:\s*["']([a-z]+)["']/g)) { const why = moodClash(unq(k[1], k[2]), k[3]); if (why) bad.push(`${why}: ${unq(k[1], k[2])}`); }
+    for (const k of src.matchAll(/text:\s*(["'`])((?:\\.|(?!\1).)*)\1[^}]*?\bmood:\s*["']([a-z]+)["']/g)) { const why = moodClash(unq(k[1], k[2]), k[3]); if (why) bad.push(`${why}: ${unq(k[1], k[2])}`); }
+    assert.deepEqual(bad, [], `${g}: retag these lines in LINE_MOOD`);
+  }
+});

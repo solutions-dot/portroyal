@@ -59,6 +59,19 @@ function guess(text) {
   return 'calm';
 }
 
+/* The gesture audit (docs/CAST_MOTION.md, section 5): a mood that the line's own words contradict. tests/gesture.mjs runs it over every line of every game, and
+   dev builds note it in window.__DC_LOG. A cheerful or welcoming gesture on a line about death, slavery, fire or a hanging; a question tag on a line that asks nothing;
+   a nod on a "no" or a shake of the head on a "yes". Returns the reason, or '' when the mood fits. */
+const GRIEF = /\b(die[sd]?|dead|death|dying|kill(ed|s)?|drown(ed|s)?|grave|graves|buried|bury|funeral|enslaved|slavery|chains|whip(ped)?|flog(ged)?|hang(ed|s|ing)?|wounded|blood|burn(ed|t|ing))\b/i;
+export function moodClash(text, mood) {
+  const t = String(text || ''), w = t.trim().toLowerCase();
+  if ((mood === 'happy' || mood === 'greet') && GRIEF.test(t)) return `${mood} on a line about "${t.match(GRIEF)[0]}"`;
+  if (mood === 'question' && !/\?/.test(t)) return 'question on a line that asks nothing';
+  if (mood === 'yes' && /^(no|nope)\b/.test(w)) return 'yes on a "no"';
+  if (mood === 'no' && /^(yes|yeah|aye)\b/.test(w)) return 'no on a "yes"';
+  return '';
+}
+
 /* the clips a person may play for this list, in order: shipped, not banned, seated or standing as they are, hands free if they gesture, fitting who they are */
 function usable(list, person, has, scene) {
   return list.filter((c) => has(c) && !isBanned(c) && isSeated(c) === !!person.seated && !(person.holds && HAND_TALK.test(c)) && (!FOR[c] || FOR[c](person)) && !(scene === 'sad' && LIVELY.has(c)));
@@ -71,7 +84,9 @@ function pick(list, last, rnd) {
 export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = () => true, last = null, rnd = Math.random, scene = null } = {}) {
   const mood = moodOf(line, scene), g = GESTURES[mood], ss = !!speaker.seated, ls = !!listener.seated;
   let speak = null;
-  if (!speaker.silent) speak = pick(usable(ss ? g.sitSpeak : g.speak, speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
+  const text = String((line && (line.say || line.text)) || ''), merry = /!|\bha\b/i.test(text);   /* a laugh needs a line that laughs: "Ha!" or an exclamation. "The river sings here." is warm, not funny */
+  const own = (list) => (mood === 'happy' && !merry ? list.filter((c) => c !== 'Laugh') : list);
+  if (!speaker.silent) speak = pick(usable(own(ss ? g.sitSpeak : g.speak), speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
   const listen = pick(usable(ls ? g.sitListen : g.listen, listener, has, scene), null, rnd) || pick(usable(ls ? FALLBACK.sitListen : FALLBACK.listen, listener, has, scene), null, rnd);
   return { mood, speak, listen };
 }
@@ -116,7 +131,8 @@ export function createLineCast({ voiceBusy = () => false, now = () => (typeof pe
      const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
      DC.line(line, { body, isMe, seated })   line { who, text, mood?, anim? }; body: the person being talked with (their model); isMe: the player says this line;
                                       seated: true or false when the game knows it better than the body does (a Sit... clip); pose: the clip they rest on, when
-                                      the game knows it (a person in a KEEP_POSE pose keeps it). scene: 'sad' keeps lively clips out. A line with no `who` (narration) settles them
+                                      the game knows it (a person in a KEEP_POSE pose keeps it). scene: 'sad' keeps lively clips out. A line with no `who` (narration) settles them,
+                                      unless it carries act: '<clip>' for what the narration says the person does ({ who: NAR, text: 'Marcus Garvey nods.', act: 'Nod' })
      DC.end()                         the talk is over (the box closed): whoever still gestures settles
 
    For the person's own lines it picks the gesture that fits the line's mood (its tag, the game's moods table keyed by the text, or the words), from the clips the
@@ -133,8 +149,11 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
   const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
   const api = {
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
-      if (line && !line.who && !isMe) { cast.stop(); return null; }   /* a line the story tells (no speaker): nobody gestures to it */
-      const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null; if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
+      const told = !!line && !line.who && !isMe;   /* a line the story tells (no speaker): nobody gestures to it, unless it names what the person does (act) */
+      if (told && !line.act) { cast.stop(); return null; }
+      const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null;
+      if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
+      if (told) { const a = line.act, at0 = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (!ctl.get || !ctl.get(a) || KEEP_POSE.test(at0) || isBanned(a) || isSeated(a) !== !!p.seated || p.silent && /^(Talk|Speech|Yell|Argue)/.test(a)) { cast.stop(); return null; } cast.speak(ctl, a, line.text); last.set(ctl, a); return { mood: null, speak: a, listen: null }; }   /* "Marcus Garvey nods." with act: 'Nod': he nods while the words show (docs/CAST_MOTION.md, section 1) */
       const at = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (KEEP_POSE.test(at)) { if (!isMe) cast.stop(); return { mood: null, speak: null, listen: null }; }   /* both for their own lines and as a listener: a basket on the head, a kneel or an instrument is kept */
       const has = (c) => !!(ctl.get && ctl.get(c)), say = { say: line.text, mood: line.mood || moods[line.text] };
       if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has, scene }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }
@@ -145,7 +164,7 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
     tick: cast.tick,
   };
   const line0 = api.line;
-  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe }); return g; };
+  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
   return api;
 }
 

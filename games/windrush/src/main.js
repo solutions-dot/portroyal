@@ -1260,6 +1260,7 @@ function tick(dt, now = performance.now()) {
   if (!Q) return;
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
+  const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = {
     px: S.x,
     pz: S.z,
@@ -1282,10 +1283,10 @@ function tick(dt, now = performance.now()) {
       railFoot.set(n.x, n.deckY, n.z).applyMatrix4(ship.matrixWorld);
       n.m.userData.ground = railFoot.y;
     }
-    Q.shipLife.tick(frozen ? 0 : dt, { px: 1e4, pz: 1e4, story: [], view: W.view });
+    Q.shipLife.tick(lifeStill ? 0 : dt, { px: 1e4, pz: 1e4, story: [], view: W.view });
   }
-  Q.life.tick(frozen ? 0 : dt, W);
-  Q.familyLife.tick(frozen ? 0 : dt, { ...W, story: [] });
+  Q.life.tick(lifeStill ? 0 : dt, W);
+  Q.familyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people) {
     if (n.fol)
       followTick(n, frozen ? 0 : dt, {

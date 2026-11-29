@@ -609,4 +609,6 @@ export const LINE_MOOD = {
   "Take your time. There is no hurry here.": "calm",
   "My grandmother never talked much about that night. But she never forgot.": "sad",
   "I will tell my friends.": "calm",
+  /* written in main.js */
+  "Here. Take my lamp. It has seen many nights on the line.": "explain",
 };

@@ -1,7 +1,18 @@
 /* engine/audio.js: every sound is made in code with the Web Audio API, so games ship no audio files.
    Call soundPref(key) once, audioInit() on the first tap, then use the helpers. See docs/ENGINE.md. */
 export const AU = { ctx: null, master: null, on: true, ch: {}, crack: null };
-export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } }
+export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } hookFirstGesture(); }
+/* The sound is made ready on the player's first tap or key, whatever button it was (29 November 2026, owner: no spoken words in Xaymaca chapter 5).
+   A game used to call audioInit() only from its Start button, so a player who went to a chapter straight from the Chapters list had no audio context,
+   and every recorded voice (dialogue, narration, film captions) stayed silent. Now every game gets it here, once. */
+let gestureHooked = false;
+function hookFirstGesture() {
+  if (gestureHooked || typeof addEventListener !== 'function') return;
+  gestureHooked = true;
+  const evs = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
+  const go = () => { if (!AU.on) return; for (const e of evs) removeEventListener(e, go, true); audioInit(); };   /* a player with sound off is not woken: setSound(true) starts it */
+  for (const e of evs) addEventListener(e, go, { capture: true, passive: true });
+}
 let sceneAudioScale = 1;
 const masterLevel = () => AU.on ? 0.8 * sceneAudioScale : 0;
 export function setSceneAudioScale(scale) {

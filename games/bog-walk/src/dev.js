@@ -270,6 +270,7 @@ export function dev(D) {
     let lastKey = '', lastT = 0, skipped = false, quizWrongLogged = false; const stopAt = one ? first : night ? 3 : 5;
     log('plan: chapters ' + plan.join(', ')); D.beginChapter(plan[0]);   /* not awaited: the chapter's fade runs on the game's own clock, which this loop drives */
     for (let it = 0; it < 80000; it++) {
+      if (D.fading) { await sleep(40); step(1); lastT = simT; progressAt = simT; continue; }   /* a chapter fade waits for its title to be read (NARR.done, real time): give it real time, not game time, or 120 game seconds pass in a moment and it reads as a stall */
       if (it % 6 === 0) await sleep(0); step(6);
       const lk = D.stage + '|' + D.cur + '|' + N.phase + '|' + ($('card').hidden ? '' : $('ctitle').textContent), key = D.stage + '|' + D.cur + '|' + N.phase + '|' + D.unlocked.length + '|' + ($('card').hidden ? '' : $('ctitle').textContent) + '|' + ($('dialogue').hidden ? '' : $('line').textContent) + '|' + ($('puzzle').hidden ? '' : $('pzmsg').textContent);
       if (key !== lastKey) { lastKey = key; lastT = simT; } if (lk !== D.__lk) { D.__lk = lk; const ph = D.cur === 'tube' ? N.phase : D.cur; if (seen[seen.length - 1] !== ph) seen.push(ph); log(simT.toFixed(1) + 's s' + D.stage + ' ' + D.cur + ' ' + N.phase + ' pages=' + D.unlocked.length + ($('card').hidden ? '' : ' card="' + $('ctitle').textContent + '"') + ' goal="' + $('goal').textContent + '"'); }

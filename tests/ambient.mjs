@@ -175,3 +175,24 @@ test('a speaker remains finite while the player position is unavailable, then re
     }
   }
 });
+
+test('varied idles: someone given only the plain idle also turns their head (and a man swaps Idle and IdleM); fixedIdle keeps one pose', () => {
+  const more = { IdleM: 4.0, HeadTurn: 2.5, HappyIdle2: 2.9, BriefcaseIdle: 13.9 }; for (const [k, v] of Object.entries(more)) { DUR[k] = v; ALL.push(k); }   /* these bodies also have the idle clips (only in this test) */
+  try {
+  const run = (spec, sex) => { N = 0; const life = createAmbient({ bounds: PLACE.bounds, seed: 3, stride: () => STRIDE }); const p = person(12, 8, { sex }); life.add(p, { kind: 'wander', area: [8, 4, 16, 12], ...spec }); for (let i = 0; i < 30 * 120; i++) life.tick(1 / 30); return new Set(p.ctl.played); };
+  const man = run({ idles: ['IdleM'] }, 'm');
+  assert.ok(man.has('HeadTurn'), 'a turn of the head comes in: ' + [...man]); assert.ok(man.has('Idle') && man.has('IdleM'), 'a man swaps between the two plain idles: ' + [...man]);
+  assert.ok(!man.has('LookAround'), 'never a look round (NOT_IDLE)');
+  const fixed = run({ idles: ['IdleM'], fixedIdle: true }, 'm'); assert.ok(!fixed.has('HeadTurn'), 'fixedIdle holds the one pose: ' + [...fixed]);
+  const duty = run({ kind: 'watch', at: [12, 12], idles: ['IdleM'] }, 'm'); assert.ok(!duty.has('HappyIdle2') && !duty.has('Idle'), 'a watcher kept to one plain idle (on duty) is left alone: ' + [...duty]);
+  const brief = run({ idles: ['BriefcaseIdle'] }, 'm'); assert.ok(!brief.has('HappyIdle2'), 'a chosen idle (a briefcase) is left alone: ' + [...brief]);
+  } finally { for (const k of Object.keys(more)) { delete DUR[k]; ALL.splice(ALL.indexOf(k), 1); } }
+});
+
+test('life.cue: the story makes a background person do something now; they take up their own life after it', () => {
+  const { life, P } = yard(); for (let f = 0; f < 30; f++) life.tick(1 / 30); const n = P.watch;
+  assert.equal(life.cue(n, 'Clap'), true); assert.equal(n.ctl.cur.name, 'Clap', 'claps at once');
+  for (let f = 0; f < 30; f++) life.tick(1 / 30); assert.equal(n.ctl.cur.name, 'Clap', 'and is not cut short by their own idling');
+  for (let f = 0; f < 30 * 12; f++) life.tick(1 / 30); assert.notEqual(n.amb.clip, null);
+  assert.equal(life.cue(n, 'Fly'), false, 'a clip the body lacks is refused');
+});
