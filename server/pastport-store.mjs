@@ -28,23 +28,13 @@ export async function records(prefix, cursor, fresh) {
   return { rows: rows.filter(Boolean), cursor: page.hasMore ? page.cursor : null };
 }
 
+/* One visit's latest state: written straight over the last one, with no read first (loading review, 29 November 2026: it was a
+   Blob read and a Blob write per send). The path holds the random page id, the browser numbers its sends, and the page sends
+   at most about once a minute, so the newest send is the one kept. */
 export async function saveProgress(path, value, invite) {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const saved = await read(path, true);
-    if (saved && (saved.value.sequence >= value.sequence ||
-        saved.value.visitor !== value.visitor || saved.value.tester !== value.tester)) return;
-    try {
-      await write(path, {
-        ...value,
-        tester: saved ? saved.value.tester : invite,
-        country: saved ? saved.value.country : value.country,
-        city: saved ? saved.value.city : value.city
-      }, saved?.etag);
-      return;
-    } catch (error) {
-      if (!isWriteConflict(error) || attempt === 3) throw error;
-    }
-  }
+  await put(path, JSON.stringify({ ...value, tester: invite }), {
+    ...options(), contentType: 'application/json', cacheControlMaxAge: 60, allowOverwrite: true
+  });
 }
 
 /* Every record under a prefix (up to `max`), read a few at a time so a busy day stays within the function's time. */

@@ -56,6 +56,13 @@ Set up production on Vercel before sharing the public game link:
 3. Redeploy after changing the variables. Sign in at `/admin/`, send a test contact message, and submit a test newsletter address. Check that both arrive and download their CSVs. Open the ordinary game link, play a minute, return to the menu, and check that the visit appears under Overview and Sessions.
 4. Keep preview and development environments separate from the production store if enabling this feature there.
 
+The settings server never stops a game from loading (owner, 29 November 2026). If `/api/pastport` errors, cannot be reached or takes over 4.5 seconds, `engine/playtest.js` loads the game with the last settings that device saw (kept in localStorage as `pastport-settings`), or with none. So a game turned off stays off on a device that has seen that setting, and a Mature 13+ game still asks for the age, from the age built into its page (`data-age`).
+
+Keeping server calls and Blob use low (29 November 2026, from the loading review):
+- The settings reply is cached by Vercel's edge for 60 seconds (`s-maxage=60, stale-while-revalidate=600`), so a game turned off in the dashboard is off for new visitors within a minute.
+- Play analytics send at most once a minute while goals change, at once for a new chapter, Start, Exit, a hidden tab or leaving the page, and otherwise every 3 minutes (was every 30 seconds and on every goal).
+- Each send is one Blob write (`saveProgress` in `server/pastport-store.mjs`), with no read first.
+
 Game controls apply to new page loads, including direct game links. New visitors start in Teens and adults unless the dashboard default is changed to Kids. The Teens and adults profile shows Mature 13+ cards. Visitors still go through the age prompt before opening a mature story unless they previously selected the Teens and adults profile through that prompt. A saved profile choice takes precedence over the default. The host builds the game list from the menu cards.
 
 Play analytics start automatically on the hosted menu and game pages, for every visitor, with no tester links (owner, 26 November 2026: "I want everyone to just play the game"). The menu footer and About footer let a visitor turn analytics off or on for this browser (not the games' opening screens: owner, 27 November 2026; a game honours the choice), and a previous decline is respected. Embedded games do not report visits. `engine/playtest.js` sends one record per page open, at the start, when the goal changes, when the screen turns, when a problem happens, every 30 seconds and when the page closes. A record holds:
