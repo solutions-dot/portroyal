@@ -254,3 +254,8 @@ The owner remembers "buy for $1 or sell for $1". One site (ticker.com) says the 
 ## Character voices (28 November 2026)
 
 All 64 lines recorded, directed line by line (emotion and pace, because the game is for children) and checked by transcription; wired through `SV.line` in `src/ui.js`. `node tools/audio/air-jamaica-cast.mjs --write` makes `voice-cast.json`. Voices from the owner's saved Cartesia voices: Aunt Marcia "Ms lou", Mr Hines "Winston Stona", Captain Ross "Man generic" (second), Chef Louis Bailey "Buju Male" (his words are imagined), Mr Clarke "Michael Sharpe", Mr Grant "Don topping". The player ("You") is silent. Mum is "Shauna (middle aged woman)" (28 November 2026, replacing "woman (middle aged)").
+
+
+## The crew's scarves (29 November 2026)
+
+The owner: "the hands cross over and the scarfs float", "they are not holding it properly". Each stewardess's left forearm now comes across the front of her waist, the scarf is laid over it near the elbow where the arm really is, and the gloved fingers rest bent (`engine/grip.js` `relaxHand`). The white flight bags at their feet and the scarves themselves are meant (owner). The new colours' take-off film is filmed over the onlookers' heads and follows the plane. Still open: the owner saw a sheet of sea in front of the line of crew, not yet found in play.

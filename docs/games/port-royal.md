@@ -238,7 +238,9 @@ The church in the last chapter was drawn as red brick with a squat west tower an
 | No tower; the bells in a separate timber frame in the churchyard | Victorian Web, "Anglican churches in the West Indies": "It has no tower; the bells being rung from a separate frame in the churchyard." The 2024 photographs show no tower. |
 | A steep gable at each end with a white coping and a small cross at the top; a grey slate roof; round-headed windows with white glazing bars; the door under a round-headed fanlight in the west gable | The 2024 photographs. |
 
-Not from a source: the exact shape and place of the bell frame (no picture of it was found), and the lower side wing with a hipped roof seen in the photographs, which the game leaves out.
+Not from a source: the exact shape and place of the bell frame (no picture of it was found). The lower side wing with a hipped roof seen in the photographs is built on the north side (29 November 2026), on the side of the church the player cannot walk to.
+
+**The churchyard** (29 November 2026, owner: "the port royal church scene doesnt look like it got the visual upgrade treatment"): the engine's photographed grass, gravel paths to the west door and to Galdy's tomb, the engine's palms and shade trees with shrubs along the walls, twelve more graves (headstones and table tombs) kept off the paths, and a damp band at the foot of the walls.
 
 
 ## Performance (18 November 2026)

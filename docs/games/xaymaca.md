@@ -172,3 +172,15 @@ Bodies in `tools/xaymaca/people/` (`xa_`), built by the shared `tools/garvey/era
 ## The arrival film: the ships keep moving until they ground (28 November 2026)
 
 The owner: "when it says they were steering onto the sand.. the boats werent moving.. they were already on the sand". The two ships eased in so early that they had all but stopped by 23 seconds, when the caption "Watch. The sailors are steering them straight onto the sand" began. They now keep way on (`Q.films.arrival` in `places.js`) and take the sand at 28.5 seconds, just before "Side by side, and propped up with poles"; the creak sound moved from 24 to 28 seconds. Check with `?shot=film&key=arrival&at=23` (and 25, 27, 28.5, 30).
+
+
+## Fixes of 29 November 2026 (owner's play-through)
+
+- The camera after a look or a task comes back level (engine).
+- Film lines start from their first word (engine).
+- The cassava flip: one smooth movement, with the turning stick the words mention; the cake lands on the griddle, not inside it; the camera clear of Grandmother.
+- Storing the bread: the family house has an open doorway; you walk in and set the cake on the bread in a storage basket against the north wall.
+- The push-off: the two canoes leave one after the other on separate lanes; the trade's bread basket no longer floats; Cousin's calabash rides on his canoe's floor.
+- East along the coast: the beach and palms run on along the canoes' way; the aerial shot looks back at the land; the two points of the bay are wooded headlands that slope into the sea.
+- The rescue ship carries 23 men, and the camera follows her on "every stranger is on board".
+- The terraces under Maima are fields of cassava mounds; scrub covers the slope to the bay.

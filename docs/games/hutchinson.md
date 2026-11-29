@@ -193,3 +193,10 @@ Checks: `?auto=1` AUTO END 68, FLOW 0; `?test=audit` AUDIT 0 in all five places 
 - **Resume on a chapter's first step** (27 November 2026, `?test=resume`): a save made on the first step of chapter 1 or 3 (the title card before the `opening` or `towers` film, which have no warning card) came back straight into the film, one step on. It now comes back to the chapter's card, where it was saved. `?test=held`, `?test=ambient` and `?test=resume` report 0.
 - **The pack mule's head was in the wall** (owner, 27 November 2026): it stopped at z 3.6 facing the road wall, whose stones reach z 2.55, so its muzzle ended about 35 cm inside them. It now stops at z 4.25, nose just short of the capstones; the "Look in the pack" spot and camera moved with it. Checked frame by frame from a recording of the opening film (22 to 35 s): the walk changes pose with the ground covered, and it turns and stands at the wall.
 
+
+## 29 November 2026
+
+- The mules and cows have their bodies again: the startup work had removed the line that loads them (`tests/model-loaders.mjs` now catches that).
+- The far castle stands on its hill's level top (`engine/hills.js` `flat`); it hung over a domed hill.
+- The huts' doors hang on their jambs and their windows have hinged board shutters; their clay walls are `engine/house-detail.js` `daubTex`.
+- A darker look for the search, the hall and the sinkhole (stages 45 to 58) only.

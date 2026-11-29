@@ -188,3 +188,10 @@ All reference images are in `docs/games/morant-bay/images/` (see `INDEX.md` ther
 ## The mule (27 November 2026)
 
 The mule is the shared rigged mule (`engine/mule.js`, Quaternius, CC0); its footprint was turned to match it (it faces +x).
+
+
+## 29 November 2026
+
+- The court-house has frames, sills, and panelled doors and battened shutters opened back against the wall (they were black squares); the market film's camera clears the guard's head.
+- Stony Gut's clay walls are `engine/house-detail.js` `daubTex`; the cooking fires light the ground round them (`engine/flame.js` `firePool`).
+- A darker look for the night meeting (stages 30 to 34) only.
