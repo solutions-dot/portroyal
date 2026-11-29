@@ -22,7 +22,7 @@ dist/games/<game>/site/...    each game: index.html, app.js, models/*.js
 - `/port-royal` redirects to the game;
 - models are cached for a year (`immutable`), which is safe because the game asks for each one as `models/<name>.js?v=<fingerprint>`: a changed model has a new address. `app.js` is always checked for a newer copy, so a new build is picked up at once.
 - Identical shared models and textures use one fingerprinted URL under `/shared-models/` across games. Per-game animation subsets keep their own smaller files.
-- Hosted game pages use the menu artwork behind the loading screen and request the game bundle while access settings load. The bundle executes after the access check.
+- Hosted game pages use the menu artwork behind the loading screen and request the game bundle while access settings load. The bundle executes after the access check. Game pages can render with their fallback fonts while the external font stylesheet downloads.
 
 To set it up once:
 1. In Vercel, "Add New Project" and import the GitHub repo `solutions-dot/portroyal`.

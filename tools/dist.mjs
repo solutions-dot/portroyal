@@ -47,6 +47,9 @@ if (!testing && process.env.VERCEL === '1') {
     let html = readFileSync(path, 'utf8');
     let startup = '';
     if (game) {
+      // A slow font stylesheet can hold up the classic startup scripts.
+      html = html.replace(/<link\b(?=[^>]*href="https:\/\/fonts\.googleapis\.com\/css2?\?)(?=[^>]*rel="stylesheet")/g,
+        `<link media="print" onload="this.media='all'"`);
       html = html.replace(/<script src="(app\.js[^"]*)"><\/script>/, (_, src) => {
         startup = `<link rel="preload" as="script" href="${src}">`;
         return `<script type="application/json" data-pastport-app="${src}"></script>`;
