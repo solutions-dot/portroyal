@@ -109,6 +109,16 @@ export function barkMat(kind = 'bark') {
 }
 /* a banana plant's leaf: every game's banana() draws its leaves with this (they were unlit, a flat bright green that glowed in shade and at night) */
 let _banana = null;
+/* dryLeafMat(kind): a dead leaf, torn off and browned (a storm's aftermath). The photographed leaf ('leaf' or 'banana') with its colour drained and a
+   dry brown laid over its brightness: a tint alone cannot do it, the photo is so green that green x brown stays green (Melissa, 29 November 2026). */
+const _dry = {};
+export function dryLeafMat(kind = 'leaf') {
+  if (_dry[kind]) return _dry[kind];
+  const m = new THREE.MeshStandardMaterial({ map: tex(kind), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.95, metalness: 0, vertexColors: false }); m.name = 'flora dry ' + kind; m.userData.noGrain = m.userData.noSurface = true;
+  m.onBeforeCompile = (sh, r) => { lookHaze(sh, r, m); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{ float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(lum) * vec3(1.55, 1.12, 0.62); }'); };
+  m.customProgramCacheKey = () => 'flora-dry-' + kind;
+  return (_dry[kind] = m);
+}
 export function bananaLeafMat() { return _banana || (_banana = Object.assign(new THREE.MeshStandardMaterial({ map: tex('banana'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.75, metalness: 0, color: new THREE.Color(1.5, 1.5, 1.4) }), { name: 'flora banana leaf' })); }
 export function fruitMat() { return _fruit || (_fruit = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 }), { name: 'flora fruit' })); }
 

@@ -1140,18 +1140,7 @@ export function stiltHouse(w = 7, d = 4.5, { wall = [196, 176, 140], trim = 0xe8
   g.userData.tick = (time) => ticks.forEach((f) => f(time));
   return g;
 }
-/* a breadfruit tree: the engine's broad tree (a real trunk and limbs, pictured leaves) with green fruit hanging in the lower crown. It was a post, four boards and six dark balls (owner, 28 November 2026: "this tree is off") */
-export function breadfruit(h = 8, seed = 3) {
-  const g = makeTree({ kind: "broad", h, seed, tone: -0.06 }), r = rng(seed);
-  for (let i = 0; i < 8; i++) { const a = r() * Math.PI * 2, rr = h * (0.1 + r() * 0.16); mesh(new THREE.SphereGeometry(0.13, 10, 8), solid(0x8fa648, 0.8), Math.cos(a) * rr, h * (0.5 + r() * 0.1), Math.sin(a) * rr, g).scale.y = 1.15; }
-  return g;
-}
-/* an ackee tree: the engine's broad tree, smaller and rounder, with red pods showing in the leaves */
-export function ackee(h = 6, seed = 5) {
-  const g = makeTree({ kind: "broad", h, seed, tone: 0.05 }), r = rng(seed);
-  for (let i = 0; i < 18; i++) { const a = r() * Math.PI * 2, rr = h * (0.2 + r() * 0.14); mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0xc8402a, 0.7), Math.cos(a) * rr, h * (0.52 + r() * 0.28), Math.sin(a) * rr, g); }
-  return g;
-}
+export { breadfruit, ackee } from "../../../engine/plants.js";   /* moved to the engine (rule 10) */
 /* a hedge of crotons along a boundary, red, yellow and green leaves (a Jamaican yard's border), running along x from 0 to len */
 export function crotonHedge(len, seed = 2) {
   const g = grp(),

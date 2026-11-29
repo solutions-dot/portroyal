@@ -49,7 +49,7 @@ export const DECOR = {
   kingston57(g, P) {
     const f = grp(g, 0, TRACK_Y, 0); grassField(f, [-180, -90, 120, -5.4], 3600, { seed: 3, y: 0.02, h: 0.6 }); blotches(f, [-180, -80, 120, -6], 26, { seed: 2 }); grove(f, 40, [-180, -80, 120, -14], [[-180, -9, 120, -4.4], [26, -22, 70, -5]], 13); village(f, 14, [-150, -90, 110, -30], 5);
     wires(g, -100, 80, -10, TRACK_Y, 10, [28, 66]); grassField(g, [-60, 24, 80, 70], 1800, { seed: 4 }); grove(g, 14, [-80, 26, 90, 80], [[-50, 23, 50, 40]], 2);
-    for (const x of [-34, -14, 12, 34]) { const t = hibiscus(x); t.position.set(x, 0, 12.6); g.add(t); box(1.2, 0.4, 0.8, solid(0x6a5a46, 0.9), x, 0.2, 12.6, g); }
+    for (const x of [-34, -14, 12, 34]) { const t = hibiscus(x); t.position.set(x, 0.4, 12.6); t.scale.setScalar(0.8); g.add(t); box(1.2, 0.4, 0.8, solid(0x6a5a46, 0.9), x, 0.2, 12.6, g); }   /* planted in the box, on its soil (it stood on the street inside the box) */
     for (const [x, z] of [[-6, 11.4], [20, 11.2], [-38, 11]]) luggage(g, 3, [x - 1.5, z - 0.5, x + 1.5, z + 0.5], x, [], 0, P.keepOut);
     for (const x of [-30, -10, 10, 28]) { const p = plane(1.2, 1.6, std(T.sign('TRAINS', 128, 170, '#f1ead8', '#7a1e1e', '700 26px Georgia, serif'), 0.9), x, 2.4, 13.88, g); }
     const sig = grp(g, -22, TRACK_Y, -9); cyl(0.12, 0.14, 9, solid(0x8a8a86, 0.7), 0, 4.5, 0, sig, 8); const arm = box(1.6, 0.18, 0.06, solid(0xc03a2a, 0.8), 0.7, 8.6, 0.1, sig); arm.rotation.z = -0.3; box(0.3, 0.3, 0.1, solid(0xe8d8a0, 0.8), 0, 7.8, 0.1, sig);

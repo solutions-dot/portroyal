@@ -12,7 +12,7 @@ import { createSea } from '../../../engine/sea.js';
 import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { palm, tree, banana, bush, hillRing, scatter, pole, lantern, bucket, crate, barrel, sack } from './props.js';
 import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tarpMesh, bigDish, waterTruck, car, zincFence, flattenedHouse, WIND_LEAN, zincHeap } from './houses.js';
-import { makeTree } from '../../../engine/flora.js';
+import { makeTree, dryLeafMat } from '../../../engine/flora.js';
 import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
 import { swayable } from './storm.js';
 import { ENV, groundPlane } from './common.js';
@@ -80,7 +80,8 @@ function village({ id, year, phase }) {
     if (after) {
       if (k === 'palm') { const o = i % 2 ? snappedPalm(6, i) : bareTree(5, i); put(o, x, z, r() * 6); if (!(i % 2)) { o.rotation.y = WIND_LEAN.ry; o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); } if (i % 2) wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); else trunk(x, z, 0.45); }
       else if (k === 'tree') { const o = put(bareTree(5.5, i), x, z, WIND_LEAN.ry); o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); trunk(x, z, 0.5); }   /* stripped, and leaning the way the wind blew */
-      else { const b = banana(i, false); b.rotation.z = (i % 2 ? 1 : -1) * (1.2 + r() * 0.3); b.position.set(x, 0.3, z); b.rotation.y = r() * 6; g.add(b); }
+      else { const b = banana(i, false); b.userData.noBatch = true; b.traverse((o) => { o.userData.noBatch = true; if (o.isMesh && o.material && o.material.map) { const m0 = o.material; o.material = dryLeafMat('banana'); void m0;   /* torn and browned (engine/flora.js) */ } else if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color(0x7a6a3a), 0.88); }   /* the stalk too, yellowed and bruised */ });   /* (kept out of the merge, which put back the shared green leaf) */   /* torn and browned by the wind, not fresh green (the owner's photographs) */
+        b.rotation.z = (i % 2 ? 1 : -1) * (1.2 + r() * 0.3); b.position.set(x, 0.3, z); b.rotation.y = r() * 6; g.add(b); }
     } else {
       const o = k === 'palm' ? palm(6 + r() * 3, i) : k === 'tree' ? tree(5 + r() * 3, i) : banana(i, i % 3 === 0 && !today);
       if (today && k === 'banana') o.scale.setScalar(0.65); if (today && k === 'palm') o.scale.setScalar(0.85);

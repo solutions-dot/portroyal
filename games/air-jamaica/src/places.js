@@ -355,7 +355,7 @@ function cabin() {
   /* the walls: the two blocks of seats with the galley's side screens, the counter, the trolley */
   for (const sg of [-1, 1]) wall(Q, sg < 0 ? -CABIN.half : CABIN.aisle, CABIN.rows[0] - 0.65, sg < 0 ? -CABIN.aisle : CABIN.half, CABIN.rows[CABIN.rows.length - 1] + 0.35);
   wall(Q, -1.6, CABIN.counter.z0, 1.6, CABIN.counter.z1);
-  wall(Q, -0.42, CABIN.trolley.z - 0.17, 0.42, CABIN.trolley.z + 0.17);
+  wall(Q, CABIN.trolley.x - 0.42, CABIN.trolley.z - 0.17, CABIN.trolley.x + 0.42, CABIN.trolley.z + 0.17);   /* where the trolley is: it was left centred after the trolley moved left, and clipped the chef (layout test, 29 November 2026) */
   Q.view = { pos: [0, 1.5, 2.6], look: [0, 1.1, -3] };
   Q.keepOff = [];
   Q.lookViews = {

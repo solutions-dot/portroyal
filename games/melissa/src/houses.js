@@ -6,7 +6,7 @@ import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { candleFlame } from '../../../engine/flame.js';
 import { PM, pole } from './props.js';
 import { saloonCar, lorry } from '../../../engine/roadcars.js';
-import { makeTree, barkMat } from '../../../engine/flora.js';
+import { makeTree, barkMat, leafCrownGeo, dryLeafMat } from '../../../engine/flora.js';
 import * as DOORS from './doors.js';
 
 const PI = Math.PI;
@@ -141,7 +141,10 @@ export function zincSheet({ len = 2.4, curl = 0.4, seed = 1, rgb = [150, 154, 15
   const sk = mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), solid(0x6a5a4a, 1), 0, 0.06, -len * 0.3, g); sk.visible = true; return g;
 }
 export function plank(len = 1.6, seed = 1) { const r = rng(seed), g = grp(); const b = box(0.14, 0.04, len, RAW, 0, 0.04, 0, g); b.rotation.y = (r() - 0.5) * 3; b.rotation.z = (r() - 0.5) * 0.1; return g; }
-export function branch(len = 2.2, seed = 1) { const r = rng(seed), g = grp(); const c = cyl(0.05, 0.08, len, solid(0x6a4c33, 1), 0, 0.14, 0, g, 6); c.rotation.z = PI / 2; c.rotation.y = r() * 3; for (let i = 0; i < 3; i++) { const l = mesh(new THREE.IcosahedronGeometry(0.28 + r() * 0.18, 0), flat(0x5a6a38), (r() - 0.5) * len * 0.6, 0.2, (r() - 0.5) * 0.7, g); l.scale.y = 0.4; } return g; }
+export function branch(len = 2.2, seed = 1) {   /* a limb torn off by the wind, its leaves gone dry and brown (engine leaf cards, browned) */
+  const r = rng(seed), g = grp(); const c = cyl(0.05, 0.08, len, solid(0x6a4c33, 1), 0, 0.14, 0, g, 6); c.rotation.z = PI / 2; c.rotation.y = r() * 3;
+  const list = []; for (let i = 0; i < 3; i++) list.push([(r() - 0.5) * len * 0.6, 0.22, (r() - 0.5) * 0.7, 0.32 + r() * 0.16, 0.45]);
+  const lv = new THREE.Mesh(leafCrownGeo(list, { seed, tint: [1, 1, 1] }), dryLeafMat('leaf')); lv.userData.leaves = lv.userData.floraPart = lv.userData.veg = true; g.add(lv); return g; }
 export function mattress(c = 0xd8c8a0) { const g = grp(), m = box(1.9, 0.18, 0.95, solid(c, 1), 0, 0.12, 0, g); m.rotation.y = 0; box(1.9, 0.02, 0.95, solid(0x6a5a4a, 1), 0, 0.02, 0, g); return g; }
 /* the way the wind blew: every tree and pole that still stands leans this way (the Gleaner, 2 November 2025, of Black River: trees and light poles
    "stood frozen, tilted in the direction of the wind that broke them") */

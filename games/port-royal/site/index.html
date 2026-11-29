@@ -133,7 +133,7 @@ body.flash #c,body.flash canvas{filter:sepia(.55) saturate(.8) contrast(1.04) br
 @media (max-width:520px){#journal footer span{display:none}#jhome{margin-left:0}#journal footer{justify-content:flex-end}html,body{font-size:17px}#goal{font-size:.85rem}#hint{white-space:normal;text-align:center}body:has(#talk:not([hidden])) #hint{display:none}}
 /* Keep the camera and story controls inside the phone toolbar. */
 @media (max-width:520px){
-  #topr{gap:4px;left:8px;right:8px;justify-content:flex-end}
+  #topr{gap:4px;left:auto;right:8px;max-width:calc(100% - 72px);justify-content:flex-end}   /* only as wide as its buttons, clear of the goal icon at the left (pinned to both edges, its box ran under the icon: layout test, 29 November 2026) */
   #topr > button{flex-shrink:0}
   #topr :is(#view,#reset,#snd){width:44px}
   #topr #fbexit{flex-shrink:1;min-width:0;padding-inline:6px;font-size:.85rem}

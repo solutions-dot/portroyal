@@ -943,3 +943,6 @@ Each of these is one shared piece; the games call it, none keeps its own copy (r
 | Sun shafts | `engine/look.js` | the sun's place in the picture is measured from a point inside the far plane; it lay beyond it before, so the shafts never showed | every game |
 
 The yard dog (`engine/dogs.js`) now walks in the Windrush yards and on Eventide's Slipe Road (daytime chapters before the fire only).
+
+| Garden plants | `engine/plants.js` `bamboo`, `hibiscus`, `croton`, `breadfruit`, `ackee` | bamboo as arching culms ringed at the nodes with long leaves; hibiscus with five-petal red and pink flowers; croton in gold, red and green; breadfruit and ackee with their fruit. They replace five games' own copies (green balls on sticks) | Kendal, Eventide, Melissa, Bog Walk, Windrush |
+| A dead leaf | `engine/flora.js` `dryLeafMat(kind)` | the photographed leaf drained of colour with a dry brown over its brightness (a tint cannot turn the green photo brown) | Melissa's aftermath: flattened bananas and torn limbs |
