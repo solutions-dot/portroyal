@@ -7,45 +7,53 @@
 import { build } from 'esbuild';
 import { cpSync, readdirSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const game = process.argv[2], dev = process.argv.includes('--dev');
-if (!game || !existsSync(`games/${game}/src/main.js`)) { console.error('usage: node tools/build.mjs <game> [--dev]   (games: ' + readdirSync('games').join(', ') + ')'); process.exit(1); }
-const out = `games/${game}/site`; mkdirSync(`${out}/models`, { recursive: true });
-const sharedDir = process.argv.find((arg) => arg.startsWith('--shared-model-dir='))?.split('=', 2)[1];
-const sharedFiles = new Set();
-function copyShared(src, name) {
-  cpSync(src, `${out}/models/${name}`);
-  sharedFiles.add(name);
-}
-for (const f of readdirSync('shared/models')) copyShared(`shared/models/${f}`, f);
-/* Textures used by all games, plus any opt-in textures for this game. */
-const textureManifest = `games/${game}/shared-tex.json`;
-const textures = existsSync(textureManifest) ? JSON.parse(readFileSync(textureManifest, 'utf8')) : [];
-for (const n of new Set([...textures, 'tex_flora', 'tex_ground'])) {
-  const src = `shared/textures/${n}.js`;
-  if (existsSync(src)) copyShared(src, `${n}.js`);
-}
-if (existsSync(`games/${game}/anim-clips.json`)) {
-  const { subsetAnims } = await import('./anim_subset.mjs'), r = await subsetAnims(`${out}/models/anims.js`, JSON.parse(readFileSync(`games/${game}/anim-clips.json`, 'utf8')));
-  sharedFiles.delete('anims.js');
-  console.log(`anims.js for ${game}: ${r.kept} of ${r.of} clips, ${Math.round(r.before / 1024)} KB -> ${Math.round(r.after / 1024)} KB`);
-}
-cpSync('shared/title.css', `${out}/title.css`);
-cpSync('shared/intro-audio.js', `${out}/intro-audio.js`);
-cpSync('shared/chapters.css', `${out}/chapters.css`);
-const modelV = {}, sharedV = {};
-for (const f of readdirSync(`${out}/models`).sort()) {
-  if (!f.endsWith('.js')) continue;
-  const src = `${out}/models/${f}`;
-  const fingerprint = createHash('sha1').update(readFileSync(src)).digest('hex').slice(0, 10);
-  const name = f.slice(0, -3);
-  modelV[name] = fingerprint;
-  if (sharedDir && sharedFiles.has(f)) {
-    const dir = `${sharedDir}/${fingerprint}`;
-    mkdirSync(dir, { recursive: true });
-    const target = `${dir}/${f}`;
-    if (!existsSync(target)) cpSync(src, target);
-    sharedV[name] = true;
+import { pathToFileURL } from 'node:url';
+export async function prepareGame(game) {
+  const out = `games/${game}/site`;
+  mkdirSync(`${out}/models`, { recursive: true });
+  const sharedModels = new Set();
+  function copyShared(src, file) {
+    cpSync(src, `${out}/models/${file}`);
+    sharedModels.add(file.slice(0, -3));
   }
+  for (const f of readdirSync('shared/models')) copyShared(`shared/models/${f}`, f);
+  /* Textures used by all games, plus any opt-in textures for this game. */
+  const textureManifest = `games/${game}/shared-tex.json`;
+  const textures = existsSync(textureManifest) ? JSON.parse(readFileSync(textureManifest, 'utf8')) : [];
+  for (const n of new Set([...textures, 'tex_flora', 'tex_ground'])) {
+    const src = `shared/textures/${n}.js`;
+    if (existsSync(src)) copyShared(src, `${n}.js`);
+  }
+  if (existsSync(`games/${game}/anim-clips.json`)) {
+    const { subsetAnims } = await import('./anim_subset.mjs'), r = await subsetAnims(`${out}/models/anims.js`, JSON.parse(readFileSync(`games/${game}/anim-clips.json`, 'utf8')));
+    sharedModels.delete('anims');
+    console.log(`anims.js for ${game}: ${r.kept} of ${r.of} clips, ${Math.round(r.before / 1024)} KB -> ${Math.round(r.after / 1024)} KB`);
+  }
+  cpSync('shared/title.css', `${out}/title.css`);
+  cpSync('shared/intro-audio.js', `${out}/intro-audio.js`);
+  cpSync('shared/chapters.css', `${out}/chapters.css`);
+  const versions = {};
+  for (const file of readdirSync(`${out}/models`).sort()) {
+    if (!file.endsWith('.js')) continue;
+    versions[file.slice(0, -3)] = createHash('sha1').update(readFileSync(`${out}/models/${file}`)).digest('hex').slice(0, 10);
+  }
+  return { game, out, versions, sharedModels };
 }
-await build({ entryPoints: [`games/${game}/src/main.js`], bundle: true, minify: true, format: 'iife', target: 'es2020', define: { __DEV__: dev ? 'true' : 'false', __MODELV__: JSON.stringify(modelV), __SHAREDMODELS__: JSON.stringify(sharedV) }, outfile: `${out}/app.js`, logLevel: 'warning' });
-console.log(`built ${out}/app.js${dev ? ' (dev)' : ''}`);
+
+export async function bundleGame({ game, out, versions }, { dev = false, shared = {} } = {}) {
+  await build({
+    entryPoints: [`games/${game}/src/main.js`], bundle: true, minify: true, format: 'iife', target: 'es2020',
+    define: { __DEV__: String(dev), __MODELV__: JSON.stringify(versions), __SHAREDMODELS__: JSON.stringify(shared) },
+    outfile: `${out}/app.js`, logLevel: 'warning',
+  });
+  console.log(`built ${out}/app.js${dev ? ' (dev)' : ''}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const game = process.argv[2];
+  if (!game || !existsSync(`games/${game}/src/main.js`)) {
+    console.error('usage: node tools/build.mjs <game> [--dev]   (games: ' + readdirSync('games').join(', ') + ')');
+    process.exit(1);
+  }
+  await bundleGame(await prepareGame(game), { dev: process.argv.includes('--dev') });
+}

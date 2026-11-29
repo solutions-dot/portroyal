@@ -3,15 +3,39 @@
 //   then copies menu/ to the site root and each game's site/ folder to /games/<game>/site/.
 // Vercel runs this (see vercel.json and docs/PUBLISHING.md). Open dist/ with any static server to check it.
 import { execFileSync } from 'node:child_process';
+import { bundleGame, prepareGame } from './build.mjs';
 import { readCards, writeSeo } from './seo.mjs';
 import { cpSync, readdirSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 const testing=process.argv.includes('--testing'),out=testing?'dist-testing':'dist';
 rmSync(out,{recursive:true,force:true});mkdirSync(`${out}/games`,{recursive:true});
 const cards = readCards(readFileSync('menu/index.html', 'utf8'), 'menu');
-for (const g of readdirSync('games')) {
-  if (g.startsWith('_') || !existsSync(`games/${g}/src/main.js`)) continue;
-  execFileSync(process.execPath, ['tools/build.mjs',g,`--shared-model-dir=${out}/shared-models`,...(testing?['--dev']:[])], { stdio: 'inherit' });
-  cpSync(`games/${g}/site`, `${out}/games/${g}/site`, { recursive: true, filter: (src) => !/\.(glb|blend)$/.test(src) });   /* the game loads only the packed .js models */
+const games = [];
+for (const name of readdirSync('games')) {
+  if (!name.startsWith('_') && existsSync(`games/${name}/src/main.js`)) games.push(await prepareGame(name));
+}
+
+// Packed scripts register data under the model name. Share only a matching name and fingerprint.
+const counts = new Map();
+for (const { versions } of games) {
+  for (const [name, hash] of Object.entries(versions)) {
+    const key = `${hash}/${name}.js`;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+}
+for (const game of games) {
+  const shared = {};
+  for (const [name, hash] of Object.entries(game.versions)) {
+    const key = `${hash}/${name}.js`;
+    if (!game.sharedModels.has(name) && counts.get(key) < 2) continue;
+    const target = `${out}/shared-models/${key}`;
+    if (!existsSync(target)) {
+      mkdirSync(`${out}/shared-models/${hash}`, { recursive: true });
+      cpSync(`${game.out}/models/${name}.js`, target);
+    }
+    shared[name] = true;
+  }
+  await bundleGame(game, { dev: testing, shared });
+  cpSync(game.out, `${out}/${game.out}`, { recursive: true, filter: (src) => !/\.(glb|blend)$/.test(src) });
 }
 cpSync('menu',out,{recursive:true});cpSync('menu',`${out}/menu`,{recursive:true});
 if(testing)for(const file of [`${out}/index.html`,`${out}/menu/index.html`])writeFileSync(file,readFileSync(file,'utf8').replace('</head>','<meta name="testing-build" content="true"></head>'));   /* the home page, and /menu/ too so the games' "All games" link works here and in the repo */
