@@ -6,7 +6,7 @@ export const GAME = {
   id: "morant-bay",
   eye: 1.4,
   title: { place: "gut", pos: [4, 2.2, 14], look: [-4, 2.4, -2] },
-  fiction: "You are Hannah, fifteen, of Stony Gut. You and your family are fictional. Paul Bogle and George William Gordon were real.",
+  fiction: "Hannah and her family are fictional. Paul Bogle and George William Gordon were real.",
   mature: ["This story is about the Morant Bay rebellion of 1865 and the killing that followed it.", "It has fear, crowds with weapons, gunshots, fire and people falling far off. There is no blood."],
   recap: [
     { icon: "📜", label: "The names", page: "names", img: "recap/names.jpg" },
@@ -15,7 +15,7 @@ export const GAME = {
   ],
 };
 export const CHAPTERS = [
-  { id: "dry", name: "A dry year", year: "Stony Gut, August 1865", first: 8, last: 17, place: "gut", caption: "Stony Gut, St Thomas-in-the-East · August 1865", intro: "You are Hannah. You can read. In a dry year, that matters." },
+  { id: "dry", name: "A dry year", year: "Stony Gut, August 1865", first: 8, last: 17, place: "gut", caption: "Stony Gut, St Thomas-in-the-East · August 1865", intro: "You are Hannah, fifteen, of Stony Gut. You can read. In a dry year, that matters." },
   { id: "walk", name: "The long walk", year: "Spanish Town, August 1865", first: 20, last: 28, place: "town", caption: "Spanish Town, the capital · August 1865", intro: "Men from Stony Gut walked to the capital to see the Governor. Papa took you to read for them." },
   { id: "warrant", name: "The warrant", year: "Stony Gut, October 1865", first: 30, last: 39, place: "gut", caption: "Stony Gut · late September and 10 October 1865", intro: "The meetings move to the night. Then the police come up the hill." },
   { id: "eleventh", name: "The eleventh of October", year: "Morant Bay, 1865", first: 40, last: 49, place: "bay", caption: "The Parade, Morant Bay · Wednesday 11 October 1865", intro: "The vestry sits at the court-house today. The men of Stony Gut are coming down." },
