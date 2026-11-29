@@ -355,7 +355,7 @@ async function buildWorld(id, animationsReady) {
   const specs = Q.specs.map((s) => ({
     ...CAST[s.id],
     ...s,
-    bodyId: phone ? modelVariant(CAST[s.id].base, "_crowd", "_phone", "_focus") : CAST[s.id].base + "_focus",
+    bodyId: phone ? modelVariant(CAST[s.id].base, "_crowd", "_phone", "_focus") : CAST[s.id].base,   /* on a computer or tablet a story person is the full body, its pieces joined as it is drawn (engine/joinbody.js), as in every other game: so one engine change (the hair, the cloth weave) reaches all sixteen. Phones keep the lighter joined copy. */
   }));
   const tier = phone ? "_phone" : "_crowd";
   const rooftops = [

@@ -2,7 +2,7 @@
    of the line's mood comes and goes on speaker and listener, faces blink and glance, and every mouth is shut when nobody's recording plays. Run with npm test. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFaces, readTrack, soundAt, mouthAt, SHAPES, VISEMES, LOOKS } from '../engine/face.js';
+import { createFaces, readTrack, soundAt, mouthAt, faceIssues, SHAPES, VISEMES, LOOKS } from '../engine/face.js';
 import { createDialogueCast, MOODS } from '../engine/gesture.js';
 import fs from 'node:fs';
 
@@ -92,4 +92,12 @@ test('in the dialogue model: their own line moves their lips; the player\'s line
   DC.line({ who: '', text: 'The rain stops.' }, { body: p.body }); assert.equal(DC.faces.speaking(), null, 'a told line'); run(DC.faces, 4); assert.ok(p.w('Smile') < 0.05);
   DC.line({ who: 'Gran', text: 'No, child.' }, { body: p.body }); assert.equal(DC.faces.state(p.body).mood, 'no', 'the mood read from the words reaches the face');
   DC.end(); assert.equal(DC.faces.speaking(), null); run(DC.faces, 12); assert.ok(p.face.morphTargetInfluences.every((v) => v === 0), 'the talk ends: the face is at rest');
+});
+
+test('the face audit: a floating head, teeth in a shut mouth, a speaker with no face', () => {
+  const a = person(); const shirt = { isMesh: true, visible: true, layers: { mask: 1 } }; const body = { ...a.body, traverse: (f) => [a.face, a.teeth, a.eyes, shirt].forEach(f) };
+  assert.deepEqual(faceIssues(body, { speaking: true }), []);
+  shirt.layers.mask = 0; assert.match(faceIssues(body).join(), /floating head/); shirt.layers.mask = 1;
+  a.face.morphTargetInfluences.fill(0); a.teeth.visible = true; assert.match(faceIssues(body).join(), /teeth are drawn/);
+  const bare = { traverse: (f) => f({ isMesh: true, visible: true, layers: { mask: 1 } }) }; assert.match(faceIssues(bare, { speaking: true }).join(), /no face/);
 });

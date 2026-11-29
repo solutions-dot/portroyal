@@ -12,6 +12,7 @@
    Off with ?nojoin (dev), per body with m.userData.noJoin = true, or for the whole game with setJoin(false). ?test=join checks the joined mesh
    lands on the pieces (auditJoin). See docs/ENGINE.md, "engine/joinbody.js". */
 import * as THREE from 'three';
+import { isPhone } from './perf.js';
 
 let ON = !(typeof location !== 'undefined' && /[?&]nojoin\b/.test(location.search));
 export function setJoin(on) { ON = !!on; }
@@ -30,6 +31,9 @@ const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emiss
 const NUM = ['roughness', 'metalness', 'emissiveIntensity', 'opacity', 'alphaTest', 'side', 'shadowSide', 'blending', 'envMapIntensity', 'clearcoat', 'clearcoatRoughness', 'sheen', 'sheenRoughness', 'transmission', 'thickness', 'ior', 'iridescence', 'specularIntensity', 'reflectivity', 'shininess', 'anisotropy', 'dispersion', 'polygonOffsetFactor', 'polygonOffsetUnits'];
 const BOOL = ['transparent', 'flatShading', 'fog', 'toneMapped', 'depthTest', 'depthWrite', 'colorWrite', 'polygonOffset', 'wireframe', 'visible', 'premultipliedAlpha', 'alphaToCoverage', 'dithering'];
 
+/* hair is joined with hair only, except on a phone, where the strands are too fine to see and one more piece to draw per person is not worth it */
+const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
+let hairApart = null; const HAIR_APART_NOW = () => (hairApart === null ? (hairApart = typeof window !== 'undefined' && !isPhone()) : hairApart);   /* asked when first needed, not as the file loads: engine/perf.js may load after this file (Tivoli would not start). With no screen, as in the node tests, hair joins as on a phone */
 /* can this piece be drawn as part of a joined mesh at all? */
 function joinable(o) {
   if (!o.isSkinnedMesh || isJoined(o) || Array.isArray(o.material)) return false;
@@ -44,6 +48,7 @@ function joinable(o) {
 /* everything about a material that must match for two pieces to be drawn as one (colour is baked into the points, so it is left out) */
 function sig(o) {
   const mt = o.material; let s = mt.type + '|' + o.parent.id + '|' + o.castShadow + o.receiveShadow + '|' + o.renderOrder + '|' + o.frustumCulled;
+  if (HAIR.test(mt.name || '') && HAIR_APART_NOW()) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
   for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();
@@ -119,7 +124,8 @@ function syncMat(mat) { const s = FROM.get(mat); if (!s) return;
   if (mat.emissive && s.emissive) mat.emissive.copy(s.emissive); for (const k of ['emissiveIntensity', 'roughness', 'metalness', 'opacity', 'envMapIntensity']) if (s[k] !== undefined) mat[k] = s[k];
   if (mat.visible !== s.visible) mat.visible = s.visible; }
 
-function unjoin(m, w) { if (!w) return; for (const j of w.meshes) { if (j.parent) j.parent.remove(j); j.skeleton.dispose(); if (FROM.has(j.material)) j.material.dispose(); }   /* free what this joined mesh owns (its bone texture, a baked material); the cached geometry and the pieces' own materials stay */ for (const o of w.pieces) if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } w.meshes = []; }
+function unjoin(m, w) { m && m.traverse && m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });   /* the pieces go back on the camera: a body that is given up on (noJoin) was left with every piece hidden and vanished (29 November 2026) */
+  if (!w) return; for (const j of w.meshes) { if (j.parent) j.parent.remove(j); j.skeleton.dispose(); if (FROM.has(j.material)) j.material.dispose(); }   /* free what this joined mesh owns (its bone texture, a baked material); the cached geometry and the pieces' own materials stay */ for (const o of w.pieces) if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } w.meshes = []; }
 
 /* draw this body's pieces as few meshes as the materials allow. Returns how many draw calls it saved. */
 export function joinBody(m) {
@@ -127,7 +133,9 @@ export function joinBody(m) {
   const old = WATCH.get(m); unjoin(m, old);
   m.traverse((o) => { if (isJoined(o) && o.parent) o.userData._drop = true; }); m.traverse((o) => { if (o.userData._drop) { o.parent.remove(o); } });   /* a body copied from a joined one: drop the copy's joined meshes */
   m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });
-  const pieces = []; m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o)) pieces.push(o); });
+  /* the pieces it watches: a piece with shape keys is never joined (the face, the teeth: engine/face.js shows the teeth only while the mouth is open), so
+     showing or hiding it changes nothing here; watching it rebuilt the body on every syllable until it gave up (29 November 2026) */
+  const pieces = []; m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o) && !(o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) pieces.push(o); });
   const w = { pieces, snap: snapInto(pieces, new Float64Array(pieces.length * SNAP_N)), meshes: [] }; WATCH.set(m, w);
   const groups = new Map(); for (const o of pieces) { if (!o.visible || !o.material || !o.material.visible || !joinable(o)) continue; const k = sig(o); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); }
   let saved = 0;

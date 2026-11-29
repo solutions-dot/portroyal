@@ -361,6 +361,7 @@ import './filmvoice-blocked.mjs';
 import './stage-hooks.mjs';
 import './face.mjs';
 import './lipsync.mjs';
+import './joinbody-face.mjs';
 import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';

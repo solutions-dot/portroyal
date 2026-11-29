@@ -66,7 +66,15 @@ function readField(field) {
   let seed = -1; for (const i of skin) { const p = field.pos[i]; if (lips.has(i) || Math.abs(p[0]) > hi[0] || p[1] < lo[1] - 0.008 || p[1] > hi[1] + 0.016 || p[2] > hi[2] - 0.012 || p[2] < hi[2] - 0.09) continue; if (seed < 0 || p[2] < field.pos[seed][2]) seed = i; }
   if (seed >= 0) { const all = new Set([seed]), q = [seed]; while (q.length) { const a = q.pop(); for (const b of adj[a]) if (!all.has(b) && !lips.has(b)) { all.add(b); q.push(b); } }
     if (all.size < n * 0.2) { let ring = [...all].filter((i) => adj[i].some((b) => lips.has(b))), dpt = 1; for (const i of ring) lining.set(i, 1); while (ring.length) { dpt++; const next = []; for (const a of ring) for (const b of adj[a]) if (all.has(b) && !lining.has(b)) { lining.set(b, dpt); next.push(b); } ring = next; } for (const i of all) if (!lining.has(i)) lining.set(i, 9); } }   /* a "lining" that is a fifth of the head is not one: the lips did not close it off */
-  return { ...field, n, units, skin, near, trisAt, lining, lipLow: field.lips.length ? Math.min(...field.lips.map((i) => field.pos[i][1])) : -Infinity };
+  /* how much of the lip colour each point takes: the lips themselves fully, their outer edge a little less, and the skin just outside them a touch, so the
+     colour fades in over a couple of millimetres instead of stopping at a line */
+  const lipW = new Map(); for (const i of lips) lipW.set(i, adj[i].some((b) => !lips.has(b) && !lining.has(b)) ? 0.7 : 1);
+  for (const i of lips) for (const b of adj[i]) if (!lips.has(b) && !lining.has(b) && !lipW.has(b)) lipW.set(b, 0.28);
+  /* the lower lip goes down with the jaw; the rest of the lips are the upper lip. Its top edge (the border with the skin) is the line the bow is drawn on. */
+  const open = units['mouth-open'], lower = new Set(); for (const i of lips) { const d = open && open.get(i); if (d && d[1] < -0.004 * (field.upscale || 1)) lower.add(i); }
+  const upperEdge = [...lips].filter((i) => !lower.has(i) && adj[i].some((b) => !lips.has(b) && !lining.has(b) && field.pos[b][1] > field.pos[i][1])).map((i) => field.pos[i]);
+  const lipHalf = Math.max(0.01, ...[...lips].map((i) => Math.abs(field.pos[i][0])));
+  return { ...field, n, units, skin, near, trisAt, lining, lipW, lowerLip: lower, upperEdge, lipK: lipHalf / 0.026, lipLow: field.lips.length ? Math.min(...field.lips.map((i) => field.pos[i][1])) : -Infinity };
 }
 /* what a standard shape moves a field point by: the sum of its units, each by its weight */
 function shapeAt(F, spec, i, out = [0, 0, 0]) { out[0] = out[1] = out[2] = 0; for (const [u, w] of spec) { const m = F.units[u]; if (!m) throw new Error('no expression unit called ' + u); const d = m.get(i); if (d) { out[0] += d[0] * w; out[1] += d[1] * w; out[2] += d[2] * w; } } return out; }
@@ -92,6 +100,7 @@ const FLOOR = 5e-5;   /* a point that moves less than a twentieth of a millimetr
    grown body. Finer steps only add noise to the file: the points themselves are stored no finer. */
 const STEP = 4, stored = (v) => Math.max(-32764, Math.min(32764, Math.round(v * 32767 / STEP) * STEP));
 const RIDES = /Moustache|Beard|Brow|Lash|Whisker|Stubble|Sideburn/i;   /* pieces that grow from the face's skin: they follow it from further off than a hat's edge does */
+const LIP_TINT = [0.88, 0.7, 0.7], LIP_LOWER = [0.95, 0.8, 0.78];   /* upper and lower lip: red kept, green and blue lowered; the lower lip lighter */   /* red kept, green and blue lowered: a warmer, slightly darker lip on any skin */
 const RIDE_FLOOR = 3e-4;   /* a piece rides the face only if some point of it would move a third of a millimetre */
 /* where a point that is not skin rides the skin: the nearest place on it, and how much of its movement the point takes (all of it close to, none at `reach`).
    Hair on the face (by the piece's name, or anything below the nose on a body with a beard or moustache) follows from 2 cm; anything else only from 5 mm. */
@@ -104,6 +113,24 @@ function rideSeat(F, p, name, noseY) {
   at.fade = Math.max(0, Math.min(1, (reach - at.d) / (reach * 0.45))); at.floor = hairy ? RIDE_FLOOR : 2.5e-3;   /* a hairline or a hat's edge is left alone unless the skin under it moves a good 2 mm (brows built as hair do) */ return at.fade > 0 ? at : null;
 }
 
+function shapeLip(F, s, q, used, C, store) {
+  if (!F.upperEdge.length) return; const k = F.lipK, mm = 0.001 * k, P = q.getAttribute('POSITION'), arr = P.getArray(), isInt = arr.constructor === Int16Array && P.getNormalized(), back = s.JM.map((m) => inv3(m)), el = [];
+  const edgeY = (x) => { let best = null, bd = Infinity; for (const e of F.upperEdge) { const d = Math.abs(e[0] - x); if (d < bd) { bd = d; best = e; } } return bd < 3 * mm ? best[1] : null; };
+  const g = (v, sd) => Math.exp(-(v * v) / (2 * sd * sd));
+  const top = Math.max(...F.upperEdge.map((e) => e[1])), z0 = Math.max(...F.upperEdge.map((e) => e[2]));
+  for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const fi = at.at[0][0]; if (F.lining.has(fi) || F.lowerLip.has(fi)) continue;
+    const p = F.pos[fi], n = F.nor[fi], x = p[0], ax = Math.abs(x); if (ax > 12 * mm || n[2] < 0.25 || p[2] < z0 - 9 * mm) continue;
+    const by = edgeY(x); if (by === null) continue; const dy = p[1] - by;   /* above the edge (skin) is positive, below it (the lip) negative */
+    const d = [0, 0, 0];
+    /* the bow: the edge comes down about a millimetre at the middle and rises half a millimetre at the two peaks, 5 mm out; felt for 2 mm either side of the edge */
+    const near = g(dy, 1.3 * mm), bow = (-0.95 * g(x, 1.8 * mm) + 0.5 * g(ax - 5.2 * mm, 2.0 * mm)) * mm * near; d[1] += bow;
+    /* the groove: from the edge up to about 11 mm, deepest just above the lip; 0.7 mm in at the middle, the two ridges 0.2 mm out at 3.6 mm */
+    let groove = 0; if (dy > -0.5 * mm && dy < 13 * mm && p[1] < top + 13 * mm) { const along = Math.min(1, Math.max(0, dy / (2 * mm))) * Math.max(0, 1 - Math.max(0, dy - 3 * mm) / (10 * mm)); groove = (-0.7 * g(x, 1.6 * mm) + 0.22 * g(ax - 3.6 * mm, 1.1 * mm)) * mm * along; for (let c = 0; c < 3; c++) d[c] += n[c] * groove; }
+    if (Math.hypot(d[0], d[1], d[2]) > 1e-6) { const l = td(back[s.main[i]], d); for (let c = 0; c < 3; c++) arr[o * 3 + c] = isInt ? Math.max(-32767, Math.min(32767, arr[o * 3 + c] + Math.round(l[c] * 32767))) : arr[o * 3 + c] + l[c]; }
+    /* the colour: the groove a shade darker, a faint darker line along the lip's edge */
+    if (C) { const shade = 1 + (groove < 0 ? groove / mm * 0.12 : 0) - 0.08 * g(dy + 0.25 * mm, 0.45 * mm) * (1 - 0.5 * g(x, 1.5 * mm)); if (Math.abs(shade - 1) > 0.002) { C.getElement(o, el); for (let c = 0; c < 3; c++) el[c] *= shade; C.setElement(o, el); } } }
+  P.setArray(arr); void store;
+}
 export function graftFace(doc, field, standard, { log = () => {}, teeth = true } = {}) {
   const root = doc.getRoot(), F = readField(field), names = Object.keys(standard.shapes), specs = names.map((s) => Object.entries(standard.shapes[s]));
   if (root.listNodes().some((n) => n.getName() === 'Face' && n.getMesh())) throw new Error('this body already has a face: start again from the body without one');
@@ -149,7 +176,16 @@ export function graftFace(doc, field, standard, { log = () => {}, teeth = true }
       q.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', doc.createAccessor(name).setType('VEC3').setArray(arr).setNormalized(isInt).setBuffer(buffer))); });
     /* the inside of the mouth is dark: it was skin-coloured, which nobody saw while the mouth could not open */
     { const C = q.getAttribute('COLOR_0'), store = storeColour(doc), el = []; if (C) for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const dpt = F.lining.get(at.at[0][0]); if (!dpt) continue;
-        const t = Math.min(1, (dpt - 1) / 2), c = [0.16 + (0.035 - 0.16) * t, 0.055 + (0.012 - 0.055) * t, 0.05 + (0.011 - 0.05) * t]; C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] = store(c[k]); C.setElement(o, el); } }
+        const t = Math.min(1, (dpt - 1) / 2), c = [0.16 + (0.035 - 0.16) * t, 0.055 + (0.012 - 0.055) * t, 0.05 + (0.011 - 0.05) * t]; C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] = store(c[k]); C.setElement(o, el); }
+      /* the lips a little warmer and darker than the skin round them (owner, 29 November 2026: "a little different colour for the lips for details"): each lip
+         takes its own skin's colour times LIP_TINT, so the change suits every skin tone */
+      if (C) for (const [i, o] of used) { const at = s.seat[i]; if (!at || !at.exact) continue; const fi = at.at[0][0], w = F.lipW.get(fi); if (!w || F.lining.has(fi)) continue;
+        const tint = F.lowerLip.has(fi) ? LIP_LOWER : LIP_TINT;   /* the upper lip a little darker than the lower, as lips are (the owner's photograph) */
+        C.getElement(o, el); for (let k = 0; k < 3; k++) el[k] *= 1 - w * (1 - tint[k]); C.setElement(o, el); }
+      /* the curve of the upper lip (owner, 29 November 2026: "a little cleft above the lip too.. not dramatic", "the top of the lip has a little cleft", and a
+         photograph of the curve): a soft groove from the nose to the lip (the philtrum), the lip's top edge drawn into two low peaks with a dip between them
+         (the bow), and a faint darker line along that edge. A fraction of a millimetre in the skin, a little in the colour. */
+      shapeLip(F, s, q, used, C, store); }
     faceMesh.addPrimitive(q); made.push({ q, n: used.size, t: face.length / 3, piece: s });
     /* the piece it came from keeps the rest, with the points it no longer uses dropped */
     const drop = (A) => { if (A && A.listParents().every((x) => x.propertyType === 'Root')) A.dispose(); };   /* a list of numbers nothing uses any more must not stay in the file */
@@ -275,10 +311,10 @@ function archOf(F, list, z0, grow) {
     const tx = b[0] - a[0], tz = b[1] - a[1], tl = Math.hypot(tx, tz) || 1; return { x: a[0] + tx * u, z: a[1] + tz * u, nx: -tz / tl, nz: tx / tl }; };   /* (nx, nz) points out of the mouth, towards the lips and cheeks */
   return { at, half };
 }
-function buildTeeth(F, names, specs) {
+function buildTeeth(F, names, specs, fit = { up: 0, lo: 0 }) {   /* fit: how far each row is drawn in from its guide, metres (fitTeeth) */
   const up = [], lo = [], tongue = []; for (let i = 0; i < F.n; i++) { if (F.kind[i] === 1) up.push(i); else if (F.kind[i] === 2) lo.push(i); else if (F.kind[i] === 3) tongue.push(i); }
   if (up.length < 8 || lo.length < 8) return null;
-  const z0 = Math.min(...up.map((i) => F.pos[i][2])), archU = archOf(F, up, z0, 0.0008), k = Math.max(0.78, Math.min(1.18, archU.half / 0.0700)), mm = 0.001 * k;
+  const z0 = Math.min(...up.map((i) => F.pos[i][2])), archU0 = archOf(F, up, z0, 0.0008), k = Math.max(0.78, Math.min(1.18, archU0.half / 0.0700)), mm = 0.001 * k, archU = fit.up ? archOf(F, up, z0, 0.0008 - fit.up) : archU0;
   const jawSpec = Object.entries({ 'mouth-open': 1 }), d = [0, 0, 0];
   /* where the lips meet at the middle: the top of the lip that goes down with the jaw */
   let seam = -Infinity; for (const i of F.lips) { if (Math.abs(F.pos[i][0]) > 5 * mm) continue; shapeAt(F, jawSpec, i, d); if (d[1] < -0.008 * k) seam = Math.max(seam, F.pos[i][1]); }
@@ -292,7 +328,7 @@ function buildTeeth(F, names, specs) {
   const row = (T, arch, lower) => { const dir = lower ? -1 : 1, first = {};   /* an upper tooth hangs down from its gum, a lower one stands up from it */
     const strip = (a, b, flip) => { const Q = (p, q2, r, t) => (flip ? quad(p, q2, r, t) : quad(p, t, r, q2)); Q(a, b, b + 1, a + 1); Q(a + 1, b + 1, b + 2, a + 2); Q(a + 3, b + 3, b, a); Q(a + 4, b + 4, b + 3, a + 3); Q(a + 5, b + 5, b + 6, a + 6); };
     for (const side of [1, -1]) { let s = 0; const columns = [], flip = (side === 1) === !lower;
-      for (let t = 0; t < T.w.length; t++) { const w = T.w[t] * mm, h = T.h[t] * mm, s0 = s, s1 = s + w; s = s1; if (s1 > arch.half - 0.5 * mm) break;
+      for (let t = 0; t < T.w.length - (fit.drop || 0); t++) { const w = T.w[t] * mm, h = T.h[t] * mm, s0 = s, s1 = s + w; s = s1; if (s1 > arch.half - 0.5 * mm) break;
         const yEdge = (lower ? edge + 1.2 * mm * (t < 3 ? 1 : 0) : edge) + T.rise[t] * mm, yGum = yEdge + dir * h, yTop = yGum + dir * 5.5 * mm, deep = T.deep[t] * mm, front = t < 3;
         const U = [0.0, 0.2, 0.8, 1.0], inset = [0.95, 0, 0, 0.95], g = 0.12 * mm, jw = lower ? 1 : 0;
         const P = (u, y, back, col) => { const a = arch.at(side * (s0 + g + u * (w - 2 * g))); return put(a.x - a.nx * back, y, a.z - a.nz * back, col, jw); };
@@ -309,7 +345,7 @@ function buildTeeth(F, names, specs) {
       first[side] = columns[0]; }
     if (first[1] !== undefined && first[-1] !== undefined) strip(first[-1], first[1], !lower); };   /* the two middle teeth meet */
   row(UPPER, archU, false);
-  row(LOWER, archOf(F, up, z0, 0.0008 - 1.5 * mm), true);   /* the lower row stands just inside the upper, as teeth do when they close */
+  row(LOWER, archOf(F, up, z0, 0.0008 - 1.5 * mm - Math.max(fit.lo, fit.up)), true);   /* the lower row stands just inside the upper, as teeth do when they close */
   const teethPts = pts.length;
   /* the tongue: MakeHuman's own tongue shape, lying in the lower jaw and going with it */
   /* (the guide is a fat tongue that fills the mouth to the palate: here it is flattened to lie below the lower teeth's edge, and set back behind them) */
@@ -330,10 +366,45 @@ function buildTeeth(F, names, specs) {
     for (const t of outer) { const h = hitAt(p, dv, t); if (h > 0) { far = Math.max(far, h); nearest = Math.min(nearest, h); } }
     if (far < 0) outside++; else clear = Math.min(clear, far); }   /* the furthest meeting is the outside of the lip or cheek */
   if (outside) clear = -outside;
-  void names; return { pts, nor, cols, idx, moves, teethPts, clear };
+  void names; return { pts, nor, cols, idx, moves, teethPts, clear, jaw, z0, edge };
 }
+/* The teeth must stay behind the lips and cheeks in every face, not only at rest: a smile or a wide "ee" pulls the lips back over them, and a row placed
+   from the guides alone then stood in front of the lips (owner, 29 November 2026: "it makes the upper teeth look like it's coming out of their mouth").
+   For each pose below, the skin and the teeth are moved by the pose's shapes, and from the middle of the mouth a line is drawn out through every tooth
+   point: the first skin it meets (the lips or cheeks, not the mouth's own lining) must be at least MARGIN beyond the tooth. A row that fails anywhere is
+   drawn in a little and tried again. Returns the teeth and how many points still fail (0 when they fit). */
+const FIT_POSES = [{}, { JawOpen: 1 }, { JawOpen: 0.5 }, { Wide: 1 }, { Wide: 0.7, JawOpen: 0.35 }, { Smile: 1 }, { Smile: 0.8, Part: 0.8 }, { Smile: 0.6, JawOpen: 0.5 }, { Part: 1, Wide: 0.6 }, { LipUp: 1 }, { Frown: 1 }, { Round: 1 }, { Round: 0.8, JawOpen: 0.4 }, { Press: 1 }];
+const MARGIN = 0.0008;
+export function fitTeeth(F, names, specs) {
+  const byName = Object.fromEntries(names.map((n, k) => [n, k])), skinTris = F.tris.filter((t) => !F.kind[t[0]] && !F.kind[t[1]] && !F.kind[t[2]] && !(F.lining.has(t[0]) || F.lining.has(t[1]) || F.lining.has(t[2])));
+  /* when only the back-most teeth still come through (the corners of the mouth, where the cheek meets the lips), a row one tooth shorter is tried, then two:
+     the whole row drawn further in would put the front teeth too far back */
+  let best = null;
+  for (let drop = 0; drop <= 2; drop++) { const r = fitRows(F, names, specs, byName, skinTris, drop); if (!best || r.bad < best.bad || (r.bad === best.bad && r.fit.up + r.fit.lo < best.fit.up + best.fit.lo)) best = r; if (!r.bad) break; }
+  return best;
+}
+function fitRows(F, names, specs, byName, skinTris, drop) {
+  let fit = { up: 0, lo: 0, drop }, T = null, bad = 0, through = 0;   /* bad: within MARGIN of the lips (steers the fit); through: at or in front of them (reported) */
+  for (let round = 0; round < 12; round++) {
+    T = buildTeeth(F, names, specs, fit); if (!T) return { T: null, bad: 0, fit };
+    const near = skinTris.filter((t) => Math.abs(F.pos[t[0]][1] - T.edge) < 0.04 && F.pos[t[0]][2] > T.z0 - 0.04);
+    let worst = { up: 0, lo: 0 }; bad = 0; through = 0; const d = [0, 0, 0];
+    for (const pose of FIT_POSES) { const ws = Object.entries(pose).filter(([n]) => byName[n] !== undefined);
+      const posed = new Map(); const P = (i) => { let q = posed.get(i); if (q) return q; q = F.pos[i].slice(); for (const [n, w] of ws) { shapeAt(F, specs[byName[n]], i, d); q[0] += d[0] * w; q[1] += d[1] * w; q[2] += d[2] * w; } posed.set(i, q); return q; };
+      for (let i = 0; i < T.teethPts; i++) { const p = T.pts[i].slice(); for (const [n, w] of ws) { const mv = T.moves[byName[n]]; if (mv && mv[i]) for (let c = 0; c < 3; c++) p[c] += mv[i][c] * w; }
+        const o = [0, p[1], T.z0 - 0.012], dv0 = sub(p, o); dv0[1] = 0; const dist = len(dv0); if (dist < 1e-6) continue; const dv = dv0.map((v) => v / dist);
+        let hit = Infinity; for (const t of near) { const a = P(t[0]), b = P(t[1]), c = P(t[2]); if (Math.abs(a[1] - p[1]) > 0.012) continue; const e1 = sub(b, a), e2 = sub(c, a), pv = [dv[1] * e2[2] - dv[2] * e2[1], dv[2] * e2[0] - dv[0] * e2[2], dv[0] * e2[1] - dv[1] * e2[0]], det = dot(e1, pv); if (Math.abs(det) < 1e-12) continue;
+          const tv = sub(o, a), u = dot(tv, pv) / det; if (u < 0 || u > 1) continue; const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], v = dot(dv, qv) / det; if (v < 0 || u + v > 1) continue; const h = dot(e2, qv) / det; if (h > 0 && h < hit) hit = h; }
+        const over = dist + MARGIN - hit; if (dist + 0.0002 > hit) through++; if (over > 0) { bad++; const r = T.jaw[i] ? 'lo' : 'up'; worst[r] = Math.max(worst[r], Math.min(over, 0.004)); } } }
+    if (!bad) break;
+    if (fit.up + fit.lo > 0.009) break;   /* drawn in 9 mm and still not clear: leave it for a person to look at (reported) */
+    fit = { up: fit.up + (worst.up ? worst.up + 0.0002 : 0), lo: fit.lo + (worst.lo ? worst.lo + 0.0002 : 0), drop }; }
+  return { T, bad: through, fit };
+}
+const FIT_CACHE = new Map();   /* one fit per face field: every copy of a body shares it */
 function addTeeth(doc, F, names, specs, first, parent, buffer) {
-  const T = buildTeeth(F, names, specs); if (!T) return null;
+  const ck = (F.name || '') + '|' + names.join(','); let fr = FIT_CACHE.get(ck); if (!fr) { fr = fitTeeth(F, names, specs); FIT_CACHE.set(ck, fr); }
+  const T = fr.T; if (!T) return null;
   const P0 = first.prim.getAttribute('POSITION'), isInt = P0.getArray().constructor === Int16Array && P0.getNormalized(); if (!isInt && P0.getArray().constructor !== Float32Array) return null;
   const head = first.head >= 0 ? first.head : 0, M = first.JM[head], back = invAffine(M), back3 = inv3(M), n = T.pts.length;
   const pos = new (isInt ? Int16Array : Float32Array)(n * 3), nor = new Int8Array(n * 3), col = new Uint8Array(n * 4), jn = new Uint8Array(n * 4), wt = new Uint8Array(n * 4), store = storeColour(doc);
@@ -348,7 +419,7 @@ function addTeeth(doc, F, names, specs, first, parent, buffer) {
     prim.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', acc(name, 'VEC3', arr, isInt))); });
   const mesh = doc.createMesh('Teeth').addPrimitive(prim).setExtras({ targetNames: names }).setWeights(names.map(() => 0));
   parent.addChild(doc.createNode('Teeth').setMesh(mesh).setSkin(first.skin).setExtras({ hidden: true }));   /* not drawn until the mouth opens (engine/loader.js, engine/face.js) */
-  return { tris: T.idx.length / 3, clearMm: T.clear < 0 ? T.clear : +(T.clear * 1000).toFixed(1) };   /* a negative number: that many tooth points stand outside the skin */
+  return { tris: T.idx.length / 3, clearMm: T.clear < 0 ? T.clear : +(T.clear * 1000).toFixed(1), fitMm: [+(fr.fit.up * 1000).toFixed(1), +(fr.fit.lo * 1000).toFixed(1)], dropped: fr.fit.drop || 0, stillOut: fr.bad };   /* a negative number: that many tooth points stand outside the skin */
 }
 /* a colour (linear light, 0 to 1) as this body stores its colours: an older body's are read through one more curve when it loads (engine/colours.js) */
 function storeColour(doc) { const linear = (doc.getRoot().listScenes()[0]?.getExtras() || {}).vertexColorSpace === 'linear'; return (v) => (linear ? v : (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); }

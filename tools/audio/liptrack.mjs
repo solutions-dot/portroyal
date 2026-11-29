@@ -45,10 +45,10 @@ const COST = {
 const LIMITS = { v: [4, 48], s: [3, 20], z: [4, 26], f: [3, 20], n: [3, 20], l: [3, 20] };   /* the shortest and longest a sound may be, in steps */
 
 /* lay the sounds of `words` along the clip: returns [{ code, kind, a, b }] with a and b in steps */
-export function align(feat, words) {
+export function align(feat, words, { tight = false } = {}) {
   const { n, e, h } = feat, seq = [];   /* the row of states: optional silences round the words, the units inside */
   seq.push({ kind: 'x', code: 'X', min: 0, max: n, free: true });
-  words.forEach((w, wi) => { for (const u of w.units) seq.push({ ...u, min: LIMITS[u.kind][0], max: LIMITS[u.kind][1] }); seq.push({ kind: 'x', code: 'X', min: 0, max: n, free: wi === words.length - 1, pause: w.pause }); });
+  words.forEach((w, wi) => { for (const u of w.units) seq.push({ ...u, min: tight ? 1 : LIMITS[u.kind][0], max: tight ? n : LIMITS[u.kind][1] }); seq.push({ kind: 'x', code: 'X', min: 0, max: n, free: wi === words.length - 1, pause: w.pause }); });
   const kinds = Object.keys(COST), pre = {}; for (const k of kinds) { const p = new Float64Array(n + 1); for (let f = 0; f < n; f++) p[f + 1] = p[f] + COST[k](e[f], h[f]); pre[k] = p; }
   let speech = 0; for (let f = 0; f < n; f++) if (e[f] > 0.18) speech++;
   const total = seq.reduce((a, s) => a + (s.w || 0), 0) || 1, per = Math.max(2, speech / total);   /* steps for a sound of length 1 at this speaker's pace */
@@ -74,9 +74,32 @@ export function toTrack(segs, n) {
   let last = -1; const parts = []; for (const s of list) { const a = Math.max(s.a, last + 1); parts.push(s.code + a); last = a; }
   return parts.join('');
 }
-export function trackFor(file, text) {
+/* With word times from a speech recogniser (`anchors`: [[word, start, end], ...] in seconds, tools/audio/vosk_words.py), each word is laid only inside its
+   own time and only its sounds are placed by the clip's loudness and hiss; words the recogniser missed share the time between their neighbours. Checked
+   against Vosk on 93 clips from four games, 29 November 2026: without anchors the median word edge was 40 ms out and a quarter were over 100 ms out. */
+export function alignAnchored(feat, words, anchors) {
+  const key = (w) => w.toLowerCase().replace(/[^a-z']/g, ''), at = new Array(words.length).fill(null); let j = 0;
+  words.forEach((w, i) => { for (let q = j; q < Math.min(anchors.length, j + 3); q++) if (anchors[q][0] === key(w.word)) { at[i] = anchors[q]; j = q + 1; break; } });
+  if (!at.some(Boolean)) return align(feat, words);
+  const out = [], step = (t) => Math.max(0, Math.min(feat.n, Math.round(t * 100)));
+  let i = 0, from = 0;
+  while (i < words.length) {
+    let k = i; while (k < words.length && !at[k]) k++;   /* words i..k-1 have no time of their own; k (if any) has */
+    const end = k < words.length ? step(at[k][1]) : feat.n, group = words.slice(i, k);
+    if (group.length) { const part = slice(feat, from, Math.max(from + 1, end)), segs = align(part, group); if (!segs) return align(feat, words);   /* the words the recogniser missed do not fit the time it left them: lay the whole line from the clip instead */
+      for (const s of segs) out.push({ ...s, a: s.a + from, b: s.b + from }); }
+    if (k < words.length) { const a = step(at[k][1]), b = Math.max(a + 2, step(at[k][2])); if (a > from && !group.length) out.push({ code: 'X', kind: 'x', a: from, b: a });   /* silence only where no missed word was laid */
+      const segs = align(slice(feat, a, b), [{ ...words[k], pause: false }], { tight: true }); if (!segs) return align(feat, words);   /* a word shorter than its sounds can be: never a track with the word left out */
+      for (const s of segs) out.push({ ...s, a: s.a + a, b: s.b + a }); from = b; }
+    else from = feat.n;
+    i = k + 1; }
+  if (from < feat.n) out.push({ code: 'X', kind: 'x', a: from, b: feat.n });
+  return out.sort((x, y) => x.a - y.a);
+}
+const slice = (f, a, b) => ({ n: b - a, e: f.e.subarray(a, b), h: f.h.subarray(a, b) });
+export function trackFor(file, text, anchors = null) {
   const feat = features(decode(file)), words = soundsOf(text); if (!words.length) return 'X0';
-  const segs = align(feat, words); if (!segs) return null;
+  const segs = anchors && anchors.length ? alignAnchored(feat, words, anchors) : align(feat, words); if (!segs) return null;
   return toTrack(segs, feat.n);
 }
 
