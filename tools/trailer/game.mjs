@@ -15,7 +15,8 @@
        "score", "scoreFrom", "scoreThen",     the music: one of the game's own scores (CLAUDE.md rule 16) and the second to start from; scoreThen crosses to another
        "say",                                 one short line on the closing card
        "clips": { name: { url, wait, warm, secs, keys, js, css, pump, storage } },   as tools/trailer/record.mjs takes them; always 1920x1080, 30 a second, picture only
-       "shots": [ { "clip", "from", "dur" } ] }                                     the cut: dur seconds of a clip from its second `from`, one after another
+       "shots": [ { "clip", "from", "dur", "push" } ] }                             the cut: dur seconds of a clip from its second `from`, one after another;
+                                                                                    push: 0.06 slowly pushes in on a shot whose camera stands still
 
    Choose `from` by looking at build/trailer/<game>/<clip>-sheet.jpg (one small frame every half second, left to right, top to bottom).
    A trailer shows only what its game may show (CLAUDE.md rule 4), and never a spoiler card or an interface. */
@@ -56,10 +57,16 @@ if (step === 'record') {
 fs.rmSync(`${work}/seq`, { recursive: true, force: true }); fs.rmSync(`${work}/ov`, { recursive: true, force: true });
 fs.mkdirSync(`${work}/seq`); fs.mkdirSync(`${work}/ov`);
 let n = 0;
-for (const s of E.shots) {
-  const dir = `${work}/frames/${s.clip}`, files = fs.readdirSync(dir).filter((f) => f.endsWith('.jpg')).sort();
-  const a = Math.round(s.from * fps), k = Math.round(s.dur * fps);
+for (const [si, s] of E.shots.entries()) {
+  let dir = `${work}/frames/${s.clip}`, files = fs.readdirSync(dir).filter((f) => f.endsWith('.jpg')).sort(), a = Math.round(s.from * fps);
+  const k = Math.round(s.dur * fps);
   if (a + k > files.length) throw new Error(`${s.clip}: wants frames ${a} to ${a + k}, has ${files.length}`);
+  if (s.push) {   /* a slow push in on a shot whose camera stands still: the picture grows by `push` over the shot */
+    const out = `${work}/push${si}`; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
+    ff(['-start_number', String(a + 1), '-framerate', String(fps), '-i', `${dir}/f%05d.jpg`,
+      '-vf', `scale=${W * 2}:${H * 2}:flags=lanczos,zoompan=z='1+${s.push}*on/${k}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=${fps}`, '-frames:v', String(k), '-q:v', '2', `${out}/f%05d.jpg`]);
+    dir = out; files = fs.readdirSync(out).sort(); a = 0;
+  }
   for (let i = 0; i < k; i++) fs.symlinkSync(path.resolve(`${dir}/${files[a + i]}`), `${work}/seq/${String(++n).padStart(5, '0')}.jpg`);
 }
 const footage = n / fps, END = E.end == null ? 3 : E.end, total = footage + END;

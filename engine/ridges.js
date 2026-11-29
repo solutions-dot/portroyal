@@ -2,7 +2,7 @@
    The owner: "the mountains in these games dont look as good as the other games". Nanny Town's far ridges are rings of jagged walls,
    each paler than the one before, that follow the camera like a painted backdrop. makeRidges() returns { group, tone }: add the group to
    the scene, keep it centred on the camera each frame (group.position.set(cam.x, 0, cam.z)), and call tone(green, haze, light) whenever
-   the time of day changes. shape(x, z), optional, takes the unit direction of each point round the ring and gives 0 to 1: the ridge's height
+   the time of day changes (or toneBy(light, green, haze) with the place's own light, which knows night from day). shape(x, z), optional, takes the unit direction of each point round the ring and gives 0 to 1: the ridge's height
    is scaled by it, and at 0 it sinks out of sight (Rose Hall: no mountains across the sea to the north). arc: [from, to] in radians, optional
    (22 November 2026, The Shark Papers): only that part of the ring is drawn (angle 0 is +x, PI/2 is +z), its ends sinking away over the last
    12 per cent, for a coast seen across the water on one side only; a group with an arc is usually left in place, not centred on the camera. layers: [{ r, base, amp, k }] rings from near to far (k: how far into the haze). vnoise and fbm are the value
@@ -40,5 +40,17 @@ export function makeRidges({ layers, seed = 5, shape = null, arc = null, ends = 
       for (let i = 0; i < ly.col.length / 6; i++) { const yTop = ly.pos[i * 6 + 4], fold = vnoise(i * 0.21, ly.k * 40, 3), shade = (0.84 + 0.2 * ((yTop - ly.base) / (ly.amp || 1))) * (0.9 + 0.2 * fold); ly.col.set([C.r, C.g, C.b, A.r * shade, A.g * shade, A.b * shade], i * 6); }
       ly.m.geometry.attributes.color.needsUpdate = true; }
   }
-  return { group, tone };
+  /* The same, from a place's own light (the story kits' Q.light: { fog, hor, stars, haze, glow }), so far hills can never be left in daylight
+     colours at night (Xaymaca's eclipse night, 29 November 2026: the headland across the bay glowed pale green under the red moon, because
+     its place toned it once with a fixed light of 1; the owner, of a first fix that only dimmed the green: "so why do i still see this").
+     By day the hills go into `haze`. At night (stars) far land has no colour of its own: it is a dark shape, nearly the dark of the night's
+     fog, and each ring behind it is a little nearer the colour of the sky at the horizon. glow: the light to use, if the place wants its own. */
+  const NIGHT = new THREE.Color(), SKY = new THREE.Color(), DARK = new THREE.Color();
+  function toneBy(L, green, haze) {
+    if (!(L && L.stars)) return tone(green, haze, (L && L.glow) ?? 1);
+    SKY.set(L.haze ?? L.hor ?? (L.fog && L.fog[0]) ?? haze);
+    if (L.fog) DARK.set(L.fog[0]); else DARK.copy(SKY).multiplyScalar(0.45);
+    tone(NIGHT.set(green).lerp(DARK, 0.88), SKY, L.glow ?? 0.3);
+  }
+  return { group, tone, toneBy };
 }
