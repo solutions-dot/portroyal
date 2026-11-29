@@ -8,7 +8,7 @@
 
 | Game | Characters | Left to do |
 |---|---|---|
-| Xaymaca 1503 | **Not cast.** About 106 `L(...)` lines in `src/content.js` (Gran, Cousin and others), no `voice-cast.json`, no cast script | cast it (owner picks voices), write `tools/audio/xaymaca-cast.mjs`; the stream lines are done; Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them." |
+| Xaymaca 1503 | **All character lines voiced** (corrected 28 November 2026: the table was stale). Grandmother Faye Ellington, Cousin Bob Marley, the cacique Winston Stona, Miss Sharon Woman generic, the runner Sizzla, the interpreter Daniel and Diego Mendez Marcos (library voices); the seven lines of the later Diego and interpreter scene (`supporting-30` to `36`) recorded 28 November 2026 | Taino-heritage review; listen to "Navassa" and "Ten canoes. Our people made them."; Xaymaca's voices are not directed line by line (recorded in the first session) |
 | Port Royal | 169 lines, 20 voices, done | listen on a device |
 | Nanny Town | 90 lines, 6 voices, done | listen; Beneba is on "young child" (not Kofee: retired) |
 | The Mad Master | 57 lines, 7 voices, done | listen |
@@ -17,15 +17,15 @@
 | Morant Bay | 82 lines, 7 voices, done (Sammy is "Young jamaican boy") | listen to Gran's "Wood and thatch. We can build again." (may be slurred); "Governor Eyre" is said "Governor Air" in the voice script only |
 | Bog Walk | 62 lines, 11 voices, done; timed `say()` lines now speak | listen to Old Zeke's "Keep to the wall. Go on." (heard as "Gone"); the narrator quotes in `say('')` stay silent |
 | Marcus Garvey | 84 lines, 16 voices, done; 48 story-told lines are the Narrator's; his sourced words (1921 record, 1919 and 1920 letters) are in the saved recreated voice | listen; his imagined lines are text only by the owner's rule |
-| Windrush | **Not cast.** About 95 `L(...)` lines. Needs UK-accented Black British voices the owner has not added | owner adds voices, then cast |
-| Kendal 1957 | **Not cast.** About 160 `who:`/`text:` lines | cast it |
+| Windrush | **71 lines, 11 voices, done** (28 November 2026): May Shauna, Samuel Buju Male, Iris Ms lou, Pearl Old Jamaican lady, Lionel Michael Sharpe; library British voices: Mr Hart "Archie", Mr Gray "Roy", Celia "Julia", Anita "Saira", Asha "Courtney" (chosen by ear); every line directed | listen to Samuel's "ship" and "unfair" lines |
+| Kendal 1957 | **157 lines, 21 voices, done** (28 November 2026; every line directed; no library voices: no Kendal character is a white English person) | listen; The lady shares a voice with Miss Cleo and Ezra-the-boy with The boy |
 | The Emperor's Arrival | 40 lines, 5 voices, done (Ruth is the player and silent; Mum is Shauna) | listen to Uncle Levi's "Rastafari" line; lines 0 to 19 are a plainer first pass (redo if flat) |
 | Air Jamaica | **64 lines, 7 voices, done** (Aunt Marcia "Ms lou", Mum Shauna, Mr Hines Winston Stona, Captain Ross "Man generic", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe, Mr Grant "Don topping"); every line directed | listen |
 | Eventide | 125 lines, 12 voices, done | listen |
-| Tivoli | **Not cast.** About 86 lines in `src/content.js`. Mature 13+ and the hardest subject: read `docs/games/tivoli.md` first | cast it with the owner |
+| Tivoli | **86 lines, 11 voices, done** (28 November 2026; every line directed; Pastor Grant reads the PM's sourced apology; no real person speaks); the `talk.js` later-visit lines are not voiced | listen, especially the 2010 lines |
 | Hurricane Melissa | **96 lines, 17 voices, done** (28 November 2026; every line directed; the `LATER` short lines are not voiced) | listen |
 
-Four games have no character voices yet: Xaymaca, Windrush, Kendal, Tivoli. **Delivery rule (owner, 28 November 2026): use credits sparingly and direct every line (emotion and pace) so the voices are alive, not flat: this is for children.** Ms lou is also usable as an old lady, and Faye Ellington should be replaced by other old-lady voices in some games. **"woman (middle aged)" is retired (owner, 28 November 2026): Shauna (middle aged woman) `ed788daa-b057-48f5-9b02-b2bd28179002` replaced it and all 137 lines were re-recorded, balanced and checked in 8 games.** `node tools/audio/recast-voice.mjs <voiceId> --write` re-voices one saved voice across games (it livens plain delivery and writes `voice-redo.json` per game to record; delete it after). "Don topping" (`f8b95dbe-5d18-488f-acd3-e2fc7a993680`) is in use (Mr Grant). "dorraine samuels" sounds like a newscaster: use her very sparingly (owner, 28 November 2026). "Ms lou" can be an old lady. Cartesia now works through the MCP connector `Carteisa` (hosted; an API key through the environment proxy did not work). Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
+**All 16 games now have character voices** (28 November 2026). What is left is listening by ear, and the short revisit lines (`LATER`/`later`) that are plain strings in several games. **Delivery rule (owner, 28 November 2026): use credits sparingly and direct every line (emotion and pace) so the voices are alive, not flat: this is for children.** Ms lou is also usable as an old lady, and Faye Ellington should be replaced by other old-lady voices in some games. **"woman (middle aged)" is retired (owner, 28 November 2026): Shauna (middle aged woman) `ed788daa-b057-48f5-9b02-b2bd28179002` replaced it and all 137 lines were re-recorded, balanced and checked in 8 games.** `node tools/audio/recast-voice.mjs <voiceId> --write` re-voices one saved voice across games (it livens plain delivery and writes `voice-redo.json` per game to record; delete it after). "Don topping" (`f8b95dbe-5d18-488f-acd3-e2fc7a993680`) is in use (Mr Grant). "dorraine samuels" sounds like a newscaster: use her very sparingly (owner, 28 November 2026). "Ms lou" can be an old lady. Cartesia now works through the MCP connector `Carteisa` (hosted; an API key through the environment proxy did not work). Each is about 2,000 to 5,000 characters of dialogue, so one game costs a few hundred Cartesia credits and one to two hours of work. The owner chooses the voices for each game from the saved library below (this is the owner's rule: "we decide on the individual voices game by game"); propose a table (character, line count, suggested voice) and wait for a yes before recording.
 
 ## What else could be voiced
 
@@ -43,6 +43,7 @@ Four games have no character voices yet: Xaymaca, Windrush, Kendal, Tivoli. **De
 |---|---|---|
 | Narrator | 06d22dff-4250-4f54-be10-a82700f8d924 | every card, caption and story-told line |
 | Marcus Garvey (recreated) | 98b523a0-0957-49a4-a1a8-ff3e9205ef59 | only his sourced words |
+| Aiden / very young jamaican boy | 798de757-6d19-4033-af82-22b5805e7c2b / f90428c8-b94d-4c9f-8b36-53ece2d3fdb8 | Aiden is a teenager (Andre in Kendal); "very young jamaican boy" is Lloyd (Kendal) |
 | Faye Ellington (older lady) | c6f27449-17f7-4ec6-afcc-fc4ea217b099 | Gran, Auntie Mimba, Cubba, Worker (Garvey). Owner (28 Nov): replace her in some games; Ms lou also works as an old lady |
 | Winston Stona (older man) | e10a81c4-f597-4382-a675-5cb5d5db7170 | Deacon Clarke, Old Zeke, Older man, Cudjoe |
 | Bob Marley | 2bd626f2-4c0c-44f0-940b-034afd5701eb | Cubbenah, Mr Cato, Sailor |
@@ -109,7 +110,7 @@ The owner approved the delivery (26 November 2026: "the delivery sounds good, we
 |---|---|
 | Shark Papers | 27 |
 | Selassie | 8 |
-| Windrush | 8 |
+| Windrush | **71 lines, 11 voices, done** (28 November 2026): May Shauna, Samuel Buju Male, Iris Ms lou, Pearl Old Jamaican lady, Lionel Michael Sharpe; library British voices: Mr Hart "Archie", Mr Gray "Roy", Celia "Julia", Anita "Saira", Asha "Courtney" (chosen by ear); every line directed | listen to Samuel's "ship" and "unfair" lines |
 | The Mad Master | 1 (`warrant-32`) |
 | The eight no-caption games | 109 (not started; they use `voice-lines.json`, see below) |
 

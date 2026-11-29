@@ -215,3 +215,8 @@ The owner: "a quality pass in the windrush house for more detailed looks... deta
 
 Checks: `?auto=1` AUTO END 85, FLOW 0; `?test=audit` 0 in all nine places (a fridge cutting 5 cm into the kitchen wall was moved); `?test=layout` LAYOUT UI 0 at 390x800 and 667x375.
 
+## Character voices (28 November 2026)
+
+All 71 lines recorded, directed line by line (emotion and pace, because the game is for children), balanced to -19 LUFS and wired through `SV.line` in `src/ui.js`. `node tools/audio/windrush-cast.mjs --write` makes `voice-cast.json`. The player ("You") is silent. Voices: May "Shauna", Samuel "Buju Male", Iris (elderly, 2018) "Ms lou", Pearl "Old Jamaican lady", Lionel "Michael Sharpe" (the owner's saved voices); Mr Hart "Archie" and Mr Gray "Roy" (Cartesia library, British: the owner said both are white English men, so British accents). The three Black British women use Cartesia's British library voices, chosen by the owner by ear (28 November 2026: "julia and saira can work ... and courtney"): Celia "Julia", Anita "Saira", Asha "Courtney". The library does not label race, so these are British accents, not a confirmed Black British sound: say if any should change.
+
+Checked by transcription: every recorded line matches except Mr Hart's accent ("farther inland" heard as "Father Inland"). Samuel's "A ship can take us somewhere new." and "That is racism. It is unfair, and it hurts." were redone slower because the first takes were misheard ("ship" as a rude word, "unfair" as "on fear"); they now pass. **Listen to both**, since a children's game must not say the wrong word.
