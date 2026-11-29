@@ -26,6 +26,8 @@ export async function againLines(game) {
   const made = existsSync(root + "voice-again.json") ? JSON.parse(readFileSync(root + "voice-again.json", "utf8")) : [];
   const name = (id) => { const p = C.PEOPLE && (Array.isArray(C.PEOPLE) ? C.PEOPLE.find((x) => x.id === id) : C.PEOPLE[id]); return typeof p === "string" ? p : p && (p.who || p.name) || null; };
   const by = {}; for (const c of cast) if (c.voice) (by[c.who] ||= []).push(c);
+  /* a person with talk-again lines only has no line in voice-cast.json: their voice comes from the game's cast tool (its CAST and V) */
+  try { const T = await import(`./${game}-cast.mjs`); for (const [who, [v, , sp]] of Object.entries(T.CAST || {})) if (!by[who] && T.V && T.V[v]) by[who] = [{ voice: T.V[v], voiceName: v, speed: sp }]; } catch { /* no cast tool, or one that keeps its voices to itself */ }
   const all = [], todo = [], redo = [], novoice = [], seen = new Set();
   for (const [id, lines] of Object.entries(C.FLAVOUR || {})) for (const raw of typeof lines === "function" ? lines() : lines) {
     const text = String(raw).replace(/\s+/g, " ").trim(), who = name(id), key = who + "|" + text;

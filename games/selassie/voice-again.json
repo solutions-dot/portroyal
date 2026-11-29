@@ -94,5 +94,53 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-d47d5b41"
+ },
+ {
+  "key": "Teddy|That cloud looks like a boat.",
+  "who": "Teddy",
+  "text": "That cloud looks like a boat.",
+  "spoken": "That cloud looks like a boat.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voiceName": "teddy",
+  "mood": "happy",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-b437a316"
+ },
+ {
+  "key": "Teddy|I can hear drums somewhere.",
+  "who": "Teddy",
+  "text": "I can hear drums somewhere.",
+  "spoken": "I can hear drums somewhere.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voiceName": "teddy",
+  "mood": "happy",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-87851ecf"
+ },
+ {
+  "key": "Miss Pearl|The breeze feels good.",
+  "who": "Miss Pearl",
+  "text": "The breeze feels good.",
+  "spoken": "The breeze feels good.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "voiceName": "pearl",
+  "mood": "calm",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-cdc516ab"
+ },
+ {
+  "key": "Miss Pearl|What a day for our lane.",
+  "who": "Miss Pearl",
+  "text": "What a day for our lane.",
+  "spoken": "What a day for our lane.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "voiceName": "pearl",
+  "mood": "happy",
+  "emotion": "happy",
+  "speed": 0.96,
+  "stem": "c-d35fdd9a"
  }
 ]

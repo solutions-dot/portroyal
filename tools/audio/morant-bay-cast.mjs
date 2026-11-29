@@ -5,8 +5,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/morant-bay/", import.meta.url).pathname;
-const V = { gran: "5ef0d4e8-2813-484b-b5c1-4327eaa74624", mama: "ed788daa-b057-48f5-9b02-b2bd28179002", papa: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", deacon: "e10a81c4-f597-4382-a675-5cb5d5db7170", ada: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd", sammy: "bfbef678-1120-4061-84bc-46ed6033bec0", clerk: "df89f42f-f285-4613-adbf-14eedcec4c9e" };
-export const CAST = { Gran: ["gran", "content", 0.95], Mama: ["mama", "content", 0.97], Papa: ["papa", "content", 0.95], "Deacon Clarke": ["deacon", "neutral", 0.95], "Miss Ada": ["ada", "content", 1.0], Sammy: ["sammy", "content", 1.0], "The clerk": ["clerk", "neutral", 0.95] };
+export const V = { constable: "54e2eb56-f80c-488b-8035-ca63bb19ab1d", gran: "5ef0d4e8-2813-484b-b5c1-4327eaa74624", mama: "ed788daa-b057-48f5-9b02-b2bd28179002", papa: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", deacon: "e10a81c4-f597-4382-a675-5cb5d5db7170", ada: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd", sammy: "bfbef678-1120-4061-84bc-46ed6033bec0", clerk: "df89f42f-f285-4613-adbf-14eedcec4c9e" };
+/* owner, 29 November 2026: the constable is "generic male" (he has only talk-again lines, recorded by tools/audio/again-cast.mjs) */
+export const CAST = { "A constable": ["constable", "neutral", 0.97], Gran: ["gran", "content", 0.95], Mama: ["mama", "content", 0.97], Papa: ["papa", "content", 0.95], "Deacon Clarke": ["deacon", "neutral", 0.95], "Miss Ada": ["ada", "content", 1.0], Sammy: ["sammy", "content", 1.0], "The clerk": ["clerk", "neutral", 0.95] };
 const GRAVE = /\b(hanged|dead|died|killed|shot|hungry|hunger|afraid|fire|burn|burned|soldiers|blood|cry|crying|lost|no rain|no pay)\b/i;
 const MOOD = (who, i, t) => (who === "The clerk" ? null : GRAVE.test(t) ? ["sad", Math.min(CAST[who][2], 0.92)] : /!$/.test(t) ? ["excited", Math.max(CAST[who][2], 1.03)] : null);
 if (import.meta.url === `file://${process.argv[1]}`) {

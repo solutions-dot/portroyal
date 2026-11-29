@@ -69,6 +69,18 @@ Air Jamaica, The Mad Master, Morant Bay, Rose Hall, The Emperor's Arrival, Shark
 
 Checked: all 208 clips present, transcribed and compared (only digit and name spellings differ), build passes for all seven games, no page errors on load. **Not yet done**: a listening pass in a browser on phone and desktop (pause and resume, skip, Read instead, sound off).
 
+## Talk-again lines (29 November 2026)
+
+Owner: "I don't see Sampson speaking or moving his lip. No audio. Please do a sweep ... to ensure that no character is missed." And: "I need them to be expressive, and appropriate for the lines they are speaking and facial expressions."
+
+The short lines a person says when you talk to them again (a game's `FLAVOUR` list) are recorded too, in the speaker's own voice. One tool does it for every game: `node tools/audio/again-cast.mjs <game> [--write]`.
+
+- **One direction per line, for voice and face.** In the game's `content.js`, `LINE_MOOD` gives the line's mood (the face and gesture, `engine/gesture.js` and `engine/face.js`) and `LINE_TONE` how the voice says it (a Cartesia emotion). The game passes `moods: LINE_MOOD` to `createDialogueCast`, as the template does. A line with no tone takes its mood's usual one (`TONE_OF` in the tool).
+- `--write` makes `games/<game>/voice-again.json` (every such line and how it was said: the record) and `voice-again-todo.json` (what to record now, not kept in git). Record each line through the Cartesia MCP with its voice, emotion and speed, then `node tools/audio/fetch-lines.mjs <game> 0 voice-again-todo.json < ids`, `node tools/audio/balance-dir.mjs <game> --write`, and `node tools/audio/lipsync.mjs <game>`.
+- A clip whose recorded tone no longer suits the line's direction is listed "to record again".
+- A person with talk-again lines only gets their voice in the game's cast tool (`CAST` and `V`, exported). Owner, 29 November 2026: the constable in Morant Bay is "generic male", Teddy in The Emperor's Arrival is "Young jamaican boy", Miss Pearl is "Other old jamaican lady". The King's House clerk keeps the voice of his story lines (`VOICE_AS` in the game's `content.js`).
+- Done: all 97 lines in Air Jamaica, The Mad Master, Morant Bay, Rose Hall, The Emperor's Arrival, The Shark Papers and Windrush. Words checked by transcription (no wrong line). **Not yet done: a listen by a person, and the few unrecorded lines in the older games.**
+
 ## The music bed in the other seven games (26 November 2026, owner rule 16)
 
 Every film in Air Jamaica, The Mad Master, Morant Bay, Rose Hall, The Emperor's Arrival, Shark Papers and Windrush has an original score, 33 tracks in `games/<game>/site/scores/score-<film>.mp3`. They are synthesised by `python3 tools/audio/make-score.py <game>` (no samples, nothing licensed): slow chord pads, a low drone where the story is grave, and a few soft bells where it is gentle. Each game has its own key and mode; a film can change the mood.
