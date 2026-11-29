@@ -13,6 +13,8 @@ import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { palm, tree, banana, bush, hillRing, scatter, pole, lantern, bucket, crate, barrel, sack } from './props.js';
 import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tarpMesh, bigDish, waterTruck, car, zincFence, flattenedHouse, WIND_LEAN, zincHeap } from './houses.js';
 import { makeTree, dryLeafMat } from '../../../engine/flora.js';
+import { bougainvillea, breadfruit } from '../../../engine/plants.js';
+import { cv } from './gfx.js';
 import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
 import { swayable } from './storm.js';
 import { ENV, groundPlane } from './common.js';
@@ -252,6 +254,58 @@ export function buildHall() {
    North of the street (z < 0): a walled compound, a big concrete house with a tile roof, a lawn, a car and the ONE big satellite dish of the game (on its post in the garden).
    South of the street (z > 0): a zinc fence and rows of small board houses with zinc roofs, packed close together.
    Nobody walks here: the storm scene uses it as a cutaway (stormRun's kingstonCutaway), with the camera director. */
+const atPos = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+/* a pierced breeze-block band: each block a square with four round-cornered openings round a cross, cut out of the picture */
+let _breeze = null;
+function breezeMat() {
+  if (_breeze) return _breeze;
+  const t = cv(128, 128, (x, w, h) => { x.fillStyle = '#ece6d6'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-out';
+    for (const [cx, cy] of [[34, 34], [94, 34], [34, 94], [94, 94]]) { x.beginPath(); x.ellipse(cx, cy, 20, 20, 0, 0, 6.283); x.fill(); }
+    x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(90,84,70,0.55)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, h - 3); });
+  return (_breeze = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }));
+}
+function frontWall(g, cx, z, w, WL, h = 2.3) {
+  const BM = breezeMat(), band = 0.84, base = h - band - 0.08;
+  box(w, base, 0.3, WL, cx, base / 2, z, g);
+  const b = box(w, band, 0.2, BM.clone(), cx, base + band / 2, z, g); b.material.map = BM.map.clone(); b.material.map.repeat.set(w / 0.42, 2); b.material.map.needsUpdate = true;
+  box(w + 0.08, 0.08, 0.42, WL, cx, h - 0.04, z, g);
+  const n = Math.max(1, Math.round(w / 3.4)); for (let i = 0; i <= n; i++) { const x = cx - w / 2 + (w * i) / n; box(0.42, h + 0.12, 0.42, WL, x, (h + 0.12) / 2, z, g); box(0.52, 0.08, 0.52, WL, x, h + 0.16, z, g); }
+  box(w, 0.18, 0.31, solid(0x9a9282, 1), cx, 0.09, z, g);   /* rain splash at the foot */
+}
+/* the rest of Gilbert's street: a concrete verge on the uptown side, a dirt one downtown, poles and wires, and the neighbours on to the ends of the road */
+function streetEdges88(g, r, wall) {
+  const flat = (w, d, tex, x, z, y = 0.025) => { const m = mesh(new THREE.PlaneGeometry(w, d), std(tex, 1), x, y, z, g); m.rotation.x = -PI / 2; return m; };
+  flat(160, 1.2, T.concrete([60, 1], [176, 170, 158]), 0, -3.82);
+  box(160, 0.03, 0.14, solid(0xbab4a6, 0.95), 0, 0.03, -3.25, g);
+  flat(160, 1.25, T.dirt([60, 1], [138, 108, 78]), 0, 3.85, 0.02);
+  /* wooden poles on the downtown side, carrying three wires each way */
+  const xs = [-62, -46, -30, -14, 2, 18, 34, 50, 66], PZ = 4.15, PH = 7.4, tops = [];
+  for (const x of xs) { const p = pole(PH); p.rotation.y = PI / 2; p.position.set(x, 0, PZ); g.add(p); if (x > -36 && x < 32) wall(x - 0.18, PZ - 0.18, x + 0.18, PZ + 0.18); tops.push(x); }
+  const wm = solid(0x18181a, 0.6), segs = [];
+  for (let i = 0; i < tops.length - 1; i++) for (const dz of [-0.7, -0.25, 0.25]) {
+    const a = new THREE.Vector3(tops[i], PH - 0.22, PZ + dz), b = new THREE.Vector3(tops[i + 1], PH - 0.22, PZ + dz), m = a.clone().lerp(b, 0.5); m.y -= 0.45;
+    segs.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, 0.012, 3, false)); }
+  /* a service wire across the road to the big house, and one to a yard on this side */
+  for (const [a, b] of [[[2, PH - 0.3, PZ - 0.7], [-8.5, 3.2, -11]], [[-14, PH - 0.3, PZ + 0.25], [-11, 2.6, 6.9]]]) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), M = A.clone().lerp(B, 0.5); M.y -= 0.6; segs.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 10, 0.01, 3, false)); }
+  for (const t of segs) mesh(t, wm, 0, 0, 0, g);
+  /* the neighbours: more walled houses uptown, more board houses and zinc downtown, so the road does not end in an empty field */
+  const WC = [[236, 226, 200], [232, 214, 206], [222, 228, 214], [240, 232, 214]];
+  for (const [cx, w, k] of [[-46, 29, 0], [-71, 19, 1], [17.6, 28.4, 2], [43, 22, 3]]) {
+    const M = std(T.plaster(WC[k], [1, 1]), 0.9); frontWall(g, cx, -4.6, w, M);
+    const hz = -12 - r() * 3, hx = cx + (r() - 0.5) * w * 0.3;
+    const hh = house({ w: 9 + r() * 3, d: 6.5, h: 3.1, style: 'block', wall: WC[(k + 1) % 4], roofRgb: [[176, 84, 64], [120, 124, 128], [160, 96, 70], [150, 70, 60]][k], roof: 'on', shutters: 'open', seed: 60 + k, shutCol: [0x3a6a4a, 0x7a3a2a, 0x2a4a7a, 0x5a5a3a][k] });
+    hh.position.set(hx, 0, hz); g.add(hh);
+    const t = k % 2 ? breadfruit(8 + r() * 2, 10 + k) : mangoTree(8 + r() * 2, 20 + k); t.position.set(cx + w * 0.35 * (k % 2 ? -1 : 1), 0, -9 - r() * 3); g.add(t);
+    const p = palm(7 + r() * 1.5, 30 + k); p.position.set(cx - w * 0.3, 0, -7.5); g.add(p);
+    if (k === 1 || k === 2) g.add(atPos(bougainvillea(3 + r() * 2, 40 + k), cx + (r() - 0.5) * w * 0.5, 2.3, -4.6));
+  }
+  g.add(zincFence(-80, 4.6, -34, 4.6, 1.9, 11), zincFence(30, 4.6, 80, 4.6, 1.9, 12));
+  const tones = [[186, 152, 104], [198, 176, 130], [170, 150, 120], [200, 170, 140], [176, 160, 110], [150, 170, 160]];
+  [-42, -50, -58, -66, 34, 42, 50, 58].forEach((x, i) => { const hb = house({ w: 4.2, d: 3.2, h: 2.4, style: 'board', wall: tones[i % 6], roofRgb: [[150, 110, 90], [144, 142, 138], [160, 120, 96]][i % 3], roof: 'on', shutters: i % 2 ? 'closed' : 'open', porch: false, seed: 80 + i }); hb.position.set(x, 0, 8.4 + (i % 3) * 0.4); g.add(hb); });
+  for (const [x, z, k] of [[-38, 11, 0], [-10, 11.8, 1], [22, 11.5, 2], [44, 12, 3]]) { const t = k % 2 ? breadfruit(7.5, 50 + k) : mangoTree(7, 55 + k); t.position.set(x, 0, z); g.add(t); }
+  for (const [x, z] of [[-36, 6.2], [6, 6.0], [30.5, 6.3]]) { const b = bamboo(70 + x | 0); b.scale.setScalar(0.7); b.position.set(x, 0, z); g.add(b); }
+}
+
 export function buildKingston88() {
   const g = grp(), walls = [], people = [], extras = [], r = rng(1988), wall = (x0, z0, x1, z1) => walls.push([x0, z0, x1, z1]);
   const put = (o, x, z, ry = 0) => { o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
@@ -262,7 +316,9 @@ export function buildKingston88() {
   const lawn = mesh(new THREE.PlaneGeometry(33, 15), std(T.grass([14, 6], [112, 150, 70]), 1), -14, 0.03, -12.3, g); lawn.rotation.x = -PI / 2;
   const drive = box(4.2, 0.05, 6.0, std(T.concrete([2, 3]), 0.95), -14, 0.03, -7.6, g);   /* the drive stops at the front of the house (it ran 1.3 m under it) */
   const WL = std(T.plaster([240, 236, 224], [1, 1]), 0.9);
-  for (const [cx, w] of [[-24.4, 13.4], [-3.6, 13.4]]) { box(w, 2.3, 0.35, WL, cx, 1.15, -4.6, g); wall(cx - w / 2, -4.8, cx + w / 2, -4.4); }
+  /* the front wall as uptown Kingston built them in the 1980s: a plastered block base, a band of pierced breeze blocks, pillars and a coping (it was one plain slab) */
+  for (const [cx, w] of [[-24.4, 13.4], [-3.6, 13.4]]) { frontWall(g, cx, -4.6, w, WL); wall(cx - w / 2, -4.8, cx + w / 2, -4.4); }
+  g.add(atPos(bougainvillea(5.2, 3), -26.5, 2.3, -4.6), atPos(bougainvillea(3.6, 8), -1.2, 2.3, -4.6));
   for (const x of [-17.5, -10.5]) { box(0.75, 2.9, 0.75, WL, x, 1.45, -4.6, g); box(0.95, 0.12, 0.95, WL, x, 2.95, -4.6, g); }
   box(0.35, 2.3, 15.4, WL, -31.1, 1.15, -12.3, g); wall(-31.3, -20, -30.9, -4.6); box(0.35, 2.3, 15.4, WL, 3.1, 1.15, -12.3, g); wall(2.9, -20, 3.3, -4.6); box(34.2, 2.3, 0.35, WL, -14, 1.15, -19.9, g); wall(-31.2, -20.1, 3.2, -19.7);
   const villa = house({ w: 12, d: 7, h: 3.4, style: 'block', wall: [244, 236, 214], roofRgb: [176, 84, 64], roof: 'on', shutters: 'open', seed: 21, shutCol: 0x2a5a8a, door: ['villaDoors', { step: 0 }] });   /* the uptown house: a pair of carved hardwood doors behind a white grille */ put(villa, -14, -14.2); wall(-20.2, -17.9, -7.8, -10.3);
@@ -276,6 +332,7 @@ export function buildKingston88() {
   [[8.4, [-26, -18.5, -11, -3.5, 4, 11.5, 19, 26]], [14.8, [-22, -14, -6, 2, 10, 18, 25]]].forEach(([z, xs], row) => xs.forEach((x, i) => {
     const h = house({ w: 4.2, d: 3.2, h: 2.4, style: 'board', wall: tones[(i + row) % 5], roofRgb: roofs[(i * 3 + row) % 4], roof: 'on', shutters: i % 2 ? 'closed' : 'open', porch: false, seed: 40 + i + row * 9, door: ['boardDoor51', { color: [0x6e5236, 0x5a6e7a, 0x7a5a3a, 0x6a7a5a, 0x7a4a3a][(i * 2 + row) % 5], braced: i % 2 === 0, lock: i % 3 === 0 }] });   /* downtown yards: old board doors, some painted, some padlocked */ put(h, x, z, PI); wall(x - 2.2, z - 1.8, x + 2.2, z + 1.8); }));
   put(standpipeTap(), -1.6, 5.4); wall(-2.0, 5.0, -1.2, 5.8);
+  streetEdges88(g, r, wall);
   const cl = grp(g, 12.5, 0, 5.8); for (const x of [-2, 2]) box(0.08, 1.9, 0.08, WOOD, x, 0.95, 0, cl); box(4, 0.02, 0.02, solid(0xd8d0b8, 1), 0, 1.8, 0, cl); for (let k = 0; k < 4; k++) box(0.5, 0.6, 0.03, solid([0xe8505b, 0x3ba0a0, 0xf0c040, 0xf0ece0][k], 1), -1.4 + k * 0.9, 1.45, 0, cl); wall(10.4, 5.6, 14.6, 6.0);
   return { id: 'kingston88', group: g, walls, bounds: { x0: -34, x1: 30, z0: -3.6, z1: 3.6 }, start: { x: 0, z: 0, yaw: 0 }, people, extras, env: ENV.gale, eye: 1.5, spots: {}, dish, tick: () => {} };
 }

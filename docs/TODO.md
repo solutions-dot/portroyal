@@ -67,7 +67,7 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [x] **Sky**: one shared `engine/sky.js` (three bands, two cloud layers, slow drift) in thirteen games. Tivoli still keeps its own `sky.js`.
 - [x] **Light that serves the story**: deeper dusk, sun shafts, dust, fire pools, storm light, soft lightning, a darker look for chosen dread scenes and light changes in three films (`docs/ENGINE.md`, "Light that serves the story"). Not yet watched in play: the three film light changes and the lightning.
 - [x] **Melissa's aftermath** rebuilt from the reports and the owner's photographs, with a film from above (`docs/games/melissa.md`). Its five lines have no recordings yet.
-- [ ] **Building fronts and yards**: done for Eventide's shops, Morant Bay's court-house and the Port Royal churchyard. The rest: eaves, steps, shutters, weathering, yard details.
+- [ ] **Building fronts and yards**: done for Eventide's shops, Morant Bay's court-house, the Port Royal churchyard and Melissa's 1988 Kingston street (breeze-block walls, bougainvillea, poles and wires, verges, neighbours). The rest: eaves, steps, shutters, weathering, yard details.
 - [ ] **Interiors**: list the rooms that are still bare, game by game.
 - [x] **Garden plants in the engine**: `engine/plants.js` (bamboo, hibiscus, croton, breadfruit, ackee); Melissa's aftermath bananas and torn limbs are dead brown (`dryLeafMat`). Still open: sugar cane (Morant Bay and Rose Hall keep their own `caneField`), tree ferns (Nanny Town's own), undergrowth.
 - [ ] **Air Jamaica**: the owner saw a sheet of sea in front of the line of crew; not yet found in play (where was it?).

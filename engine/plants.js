@@ -5,8 +5,11 @@
      croton(seed)        a shrub about 1 m of leaves in the croton's yellows, reds and greens
      breadfruit(h, seed) the engine's broad tree, darker, with round green fruit hanging in the lower crown
      ackee(h, seed)      the engine's broad tree, smaller and lighter, with red pods in the leaves
+     bougainvillea(len, seed)  a vine grown over the top of a garden wall, len metres long: green leaves on the coping, lobes hanging down the street
+                         side, and clusters of magenta bracts (the papery "flowers") over them. Stand it on the wall top (y = 0 is the coping, +z the street side).
    Each returns a Group standing on y = 0. Leaves are one mesh in leafMat (it sways in the wind and takes the look's haze). */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeTree, leafCrownGeo, leafMat, barkMat } from './flora.js';
 
 const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
@@ -69,3 +72,34 @@ export function ackee(h = 6, seed = 5) {
   return g;
 }
 void barkMat;
+
+let _bract = null, _stem = null;
+export function bougainvillea(len = 3, seed = 1) {
+  const r = rngOf(seed * 977 + 3), g = new THREE.Group(); g.name = 'bougainvillea';
+  const list = [], lobes = [];
+  for (let x = -len / 2 + 0.3; x <= len / 2 - 0.2; x += 0.55 + r() * 0.2) {
+    list.push([x, 0.22 + r() * 0.18, 0.02 + r() * 0.1, 0.42 + r() * 0.14, 0.7]);
+    if (r() < 0.7) { const l = [x + (r() - 0.5) * 0.3, -0.3 - r() * 0.35, 0.32, 0.3 + r() * 0.1, 1.5]; list.push(l); lobes.push(l); }
+  }
+  g.add(leafMesh(leafCrownGeo(list, { seed, tint: [0.66, 0.86, 0.56] }), 'bougainvillea leaves'));
+  /* bracts: three papery petals round a pale centre, in loose clusters on the outside of the leaves and down the hanging lobes */
+  const q = new THREE.PlaneGeometry(0.06, 0.05), parts = [], cols = [[0.85, 0.12, 0.52], [0.9, 0.3, 0.62], [0.74, 0.08, 0.44]], tmp = new THREE.Object3D();
+  const n = Math.round(len * 150);
+  for (let i = 0; i < n; i++) {
+    const L = list[(r() * list.length) | 0], a = r() * 6.283, b = (r() - 0.3) * 2.4, rad = L[3] * (0.85 + r() * 0.2), sq = L[4];
+    const nx = Math.cos(b) * Math.cos(a), ny = Math.sin(b), nz = Math.cos(b) * Math.sin(a);
+    if (nz < -0.5) continue;   /* none on the garden side where nobody sees them */
+    const c = cols[(r() * 3) | 0];
+    for (let k = 0; k < 3; k++) {
+      const geo = q.clone(); tmp.position.set(L[0] + nx * rad + (r() - 0.5) * 0.06, L[1] + ny * rad * sq + (r() - 0.5) * 0.06, L[2] + nz * rad + (r() - 0.5) * 0.06);
+      tmp.lookAt(tmp.position.x + nx, tmp.position.y + ny, tmp.position.z + nz); tmp.rotateZ(k * 2.09 + r()); tmp.rotateX(0.5); tmp.updateMatrix(); geo.applyMatrix4(tmp.matrix);
+      const v = 0.85 + r() * 0.3, col = new Float32Array(geo.attributes.position.count * 3); for (let j = 0; j < col.length; j += 3) { col[j] = c[0] * v; col[j + 1] = c[1] * v; col[j + 2] = c[2] * v; }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); parts.push(geo);
+    }
+  }
+  _bract = _bract || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, side: THREE.DoubleSide, name: 'bougainvillea bracts' });
+  if (parts.length) { const m = new THREE.Mesh(mergeGeometries(parts), _bract); m.name = 'bougainvillea bracts'; m.userData.floraPart = m.userData.veg = true; g.add(m); }
+  /* the woody stems that carry it up from the garden side */
+  for (let x = -len / 2 + 0.6; x < len / 2; x += 1.4 + r() * 0.6) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.5, 5), _stem || (_stem = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.95 }))); st.position.set(x, 0.2, -0.1); st.rotation.x = 0.4; st.userData.floraPart = true; g.add(st); }
+  return g;
+}
