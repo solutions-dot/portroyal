@@ -124,9 +124,12 @@ export function createLineCast({ voiceBusy = () => false, now = () => (typeof pe
    crying, hurt, or steadying a load on the head. Their words still show and are read; only the talking gesture is left out. */
 export const KEEP_POSE = /^(Kneel|Comfort|SitComfort|PlayPiano|PlayGuitar|Sad|Cry|Hurt|CarryHead|Pray|Write|Tread|Swim)/;
 export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: u.anim, seated: !!(u.sits || u.seatAnchor), holds: !!(u.held || []).length, kid: !!(m && m.scale && m.scale.y < 0.88), silent: !!u.silent, uniform: !!u.uniform }; };
+/* dev builds only: every line the dialogue model handles is listed in window.__DC_LOG (who, the text, its mood, the clip the person played and whether it was their
+   own line or a reaction to yours), so a check can play a game with the autoplayer and read back what every person did on every line. Dropped from public builds. */
+const devLog = (e) => { if (typeof __DEV__ === 'undefined' || !__DEV__ || typeof window === 'undefined') return; (window.__DC_LOG ||= []).push(e); };
 export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...rest } = {}) {
   const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
-  return {
+  const api = {
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
       if (line && !line.who && !isMe) { cast.stop(); return null; }   /* a line the story tells (no speaker): nobody gestures to it */
       const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null; if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
@@ -139,5 +142,8 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
     end() { cast.stop(); },
     tick: cast.tick,
   };
+  const line0 = api.line;
+  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe }); return g; };
+  return api;
 }
 
