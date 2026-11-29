@@ -127,3 +127,14 @@ test('the dialogue model: someone kneeling, crying, playing or steadying a head 
   for (const pose of ['Kneel', 'Cry', 'PlayGuitar', 'CarryHeadIdle', 'ComfortGive']) { log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose }); assert.ok(!log.some((c) => /Talk|Greet|Wave/.test(c)), pose + ' keeps the pose: ' + log); }
   log.length = 0; DC.line({ who: 'A', text: 'Hello there.' }, { body, pose: 'Idle' }); assert.match(log.at(-1), /Greet|Wave|Talk/, 'a standing person still gestures');
 });
+
+test('review fixes: a seated person goes back to their seat, a reaction is not cut short, and a protected pose is kept when listening', async () => {
+  const { createLineCast, createDialogueCast } = await import('../engine/gesture.js');
+  let t = 0, busy = false; const log = [], acts = {}, mk = (n) => (acts[n] ||= { getClip: () => ({ name: n }) });
+  const ctl = { cur: mk('SitIdle'), base: mk('Idle'), get: () => ({}), play(c) { log.push(c); this.cur = mk(c); }, rest() { log.push('rest'); this.cur = this.base; } };
+  const cast = createLineCast({ voiceBusy: () => busy, now: () => t, raf: null });
+  cast.speak(ctl, 'SitTalk', 'Sit and listen.'); t = 10; cast.tick(); assert.equal(log.at(-1), 'SitIdle', 'back to the seat, not standing up');
+  log.length = 0; t = 20; cast.speak(ctl, 'Talk1', 'One two three.'); busy = true; t = 21; cast.tick(); cast.hear(ctl, 'Nod'); busy = false; t = 22; cast.tick(); assert.deepEqual(log, ['Talk1', 'Nod'], 'the reaction plays on: ' + log);
+  const DC = createDialogueCast({ raf: null, now: () => 0 }), log2 = [], c2 = { get: () => ({}), base: mk('CarryHeadIdle'), play: (c) => log2.push(c), rest: () => log2.push('rest') };
+  DC.line({ who: 'You', text: 'Do you sell at the market?' }, { body: { userData: { anim: c2 }, scale: { y: 1 } }, isMe: true }); assert.deepEqual(log2, [], 'she keeps steadying her basket');
+});

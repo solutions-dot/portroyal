@@ -91,7 +91,9 @@ export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = ()
 export const readTime = (text) => Math.max(1.6, Math.min(6, String(text || '').trim().split(/\s+/).filter(Boolean).length * 0.32 + 0.6));   /* about three words a second for a child reading, never under 1.6 s */
 export function createLineCast({ voiceBusy = () => false, now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, raf = (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null) } = {}) {
   let cur = null, looping = false;
-  const settle = () => { const c = cur; cur = null; if (c && c.ctl && c.ctl.rest) c.ctl.rest(); };
+  const home = new WeakMap();   /* the pose a person rested on before they started talking (a seat taken after they were built: Garvey's hall); settling goes back to it */
+  const settle = () => { const c = cur; cur = null; if (!c || !c.ctl) return; const h = home.get(c.ctl); if (h && c.ctl.play) c.ctl.play(h); else if (c.ctl.rest) c.ctl.rest(); };
+  const restOf = (ctl) => { const a = ctl && ctl.cur, n = a && a.getClip && a.getClip().name; return n && isSeated(n) && !/Talk|AskQuestion/.test(n) ? n : null; };
   function tick() {
     if (!cur) return; const t = now() - cur.t0, busy = !!voiceBusy();
     if (busy) cur.heard = true;
@@ -100,9 +102,9 @@ export function createLineCast({ voiceBusy = () => false, now = () => (typeof pe
   }
   function loop() { looping = false; tick(); if (cur && raf) { looping = true; raf(loop); } }
   return {
-    speak(ctl, clip, text) { if (cur && cur.ctl !== ctl) settle(); if (!ctl || !clip) { cur = null; return; } ctl.play(clip); cur = { ctl, t0: now(), read: readTime(text), heard: false }; if (raf && !looping) { looping = true; raf(loop); } },
-    hear(ctl, clip) { if (ctl && clip) ctl.play(clip, true); },
-    stop: settle,
+    speak(ctl, clip, text) { if (cur && cur.ctl !== ctl) settle(); if (!ctl || !clip) { cur = null; return; } if (!cur && !home.has(ctl)) { const r = restOf(ctl); if (r) home.set(ctl, r); } ctl.play(clip); cur = { ctl, t0: now(), read: readTime(text), heard: false }; if (raf && !looping) { looping = true; raf(loop); } },
+    hear(ctl, clip) { if (cur && cur.ctl === ctl) cur = null; else if (cur) settle(); if (ctl && clip) ctl.play(clip, true); },   /* the speaking timer of their last line is retired, or it would cut the reaction short when the voice stops */
+    stop() { settle(); },
     tick,
     speaking: () => !!cur,
   };
@@ -133,7 +135,7 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
       if (line && !line.who && !isMe) { cast.stop(); return null; }   /* a line the story tells (no speaker): nobody gestures to it */
       const p = bodyOf(body), ctl = p.ctl; if (!ctl || !line) return null; if (seated !== undefined) p.seated = !!seated;   /* a game that marks sitting by the clip (Sit...) says so here */
-      const at = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (!isMe && KEEP_POSE.test(at)) { cast.stop(); return { mood: null, speak: null, listen: null }; }
+      const at = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (KEEP_POSE.test(at)) { if (!isMe) cast.stop(); return { mood: null, speak: null, listen: null }; }   /* both for their own lines and as a listener: a basket on the head, a kneel or an instrument is kept */
       const has = (c) => !!(ctl.get && ctl.get(c)), say = { say: line.text, mood: line.mood || moods[line.text] };
       if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has, scene }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }
       if (line.anim && has(line.anim)) { cast.speak(ctl, line.anim, line.text); last.set(ctl, line.anim); return { mood: say.mood, speak: line.anim, listen: null }; }
