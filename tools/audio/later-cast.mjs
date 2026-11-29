@@ -75,7 +75,8 @@ export const NEW_VOICES = {
   "melissa|Marlon": ["aiden", "798de757-6d19-4033-af82-22b5805e7c2b", 1.0], "melissa|The soldier": ["msn3", "1f2d4cc3-5950-41a5-bfda-c9801fab8a75", 0.97],
   "garvey|Market seller": ["rosie", "dc27725f-d567-40fc-bbb7-ffd55445fe5d", 0.97], "garvey|Young man": ["malegeneric", "0a97a9a1-2320-40a8-a867-7925ca0d48d2", 1.0],
   /* owner, 29 November 2026: "give me a voice for amy and the other amy (one can be koffe).. no dorraine, no old lady", then "no shenssea" */
-  "garvey|Amy Ashwood": ["kofee", "dac044c3-0e78-4d47-913b-6e47e80e8e3e", 1.0], "garvey|Amy Jacques Garvey": ["shauna", "ed788daa-b057-48f5-9b02-b2bd28179002", 0.97],
+  /* then: "amy ashwood should be Amira"; Amy Jacques Garvey stays Shauna ("no leave as is") */
+  "garvey|Amy Ashwood": ["amira", "dad7a35f-9f07-4f22-9834-5be3db014d36", 1.0], "garvey|Amy Jacques Garvey": ["shauna", "ed788daa-b057-48f5-9b02-b2bd28179002", 0.97],
   "garvey|Marcus Garvey": ["garvey", "98b523a0-0957-49a4-a1a8-ff3e9205ef59", 0.95],   /* his saved recreated voice (docs/games/garvey.md) */
 };
 /* the face's mood for a line that has none in its game (Port Royal's repeat lines, a few in Garvey) */
