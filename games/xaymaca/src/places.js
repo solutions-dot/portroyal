@@ -105,7 +105,7 @@ function stand(Q, id, x, z, tx, tz) {
 }
 function ranges(Q, { centre, spread, layers, y, green, haze, seed }) {
   const R = makeRidges({ layers, seed, arc: [centre - spread / 2, centre + spread / 2] });
-  R.tone(green, haze, 1);
+  R.toneBy(Q.light, green, haze);   /* by the place's own light: at night the far land goes dark with the sky (engine/ridges.js) */
   R.group.position.y = y;
   R.group.traverse((o) => (o.userData.far = true));
   Q.group.add(R.group);

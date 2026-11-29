@@ -172,3 +172,10 @@ Bodies in `tools/xaymaca/people/` (`xa_`), built by the shared `tools/garvey/era
 ## The arrival film: the ships keep moving until they ground (28 November 2026)
 
 The owner: "when it says they were steering onto the sand.. the boats werent moving.. they were already on the sand". The two ships eased in so early that they had all but stopped by 23 seconds, when the caption "Watch. The sailors are steering them straight onto the sand" began. They now keep way on (`Q.films.arrival` in `places.js`) and take the sand at 28.5 seconds, just before "Side by side, and propped up with poles"; the creak sound moved from 24 to 28 seconds. Check with `?shot=film&key=arrival&at=23` (and 25, 27, 28.5, 30).
+
+## Changes of 29 November 2026
+
+- **Far land at night.** The owner, of the eclipse film: "what is that in the moon scene?" The headland across the bay and the hills behind Maima kept their daytime colour at night and glowed pale green. `ranges()` in `places.js` toned them once with a fixed daylight. It now calls `toneBy(Q.light, ...)` (`engine/ridges.js`, rule 10), so at night they are dark shapes against the sky. Looked at in the moon film at 2, 12 and 27 seconds and at step 50. The Shark Papers carries the same call (it has no night place, so nothing changes there).
+- **The trailer** (`tools/trailer/games/xaymaca.json`, `docs/PLATFORM.md`, "Trailers on the cards"): the village, the two ships coming in, Cousin paddling out to trade, the two canoes setting off, and the dark moon rising over the bay. All of it is footage of the game's own scenes; no zemi, no ceremony, nobody named. The music is the game's own arrival score.
+- **Seen and not changed:** the "stone to rest bread on" by the fire (`rest` in `places.js`) is a plain pale box, and the moon film's camera at 27 seconds stands right beside it. It should be a real stone shape. Work to do.
+

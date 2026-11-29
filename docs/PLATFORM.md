@@ -114,7 +114,7 @@ It trusts the browser, so it can be gamed: anyone can post any number, as often 
 
 Owner, 29 November 2026: a short trailer of 10 to 15 seconds for each game, "showing some scenes quickly" to interest the visitor, usable on YouTube too. The card has a button beside "Go there" that says **Trailer**, and it plays the sharp film ("the high quality looks better.. low quality not so great"). A first version played a small silent film on the card by itself; the owner did not like its quality, so it is gone.
 
-**First one made: Port Royal.** The other fifteen cards have no trailer yet (work to do, one shot list each).
+**Made so far: Port Royal and Xaymaca.** The other fourteen cards have no trailer yet (work to do, one shot list each).
 
 How the button works (`menu/trailers.js`, one way for every card; styles at the foot of `menu/library.css`):
 
@@ -138,6 +138,10 @@ git checkout games/port-royal/site/app.js         # put the public build back wh
 ```
 
 - The shot list is `tools/trailer/games/<game>.json`: the clips to record (a dev view of the game, picture only) and the cut (`clip`, `from`, `dur`). Pick `from` by eye from `build/trailer/<game>/<clip>-sheet.jpg`, which shows a frame every half second.
+- **Choosing moments first.** Take one small still of each scene every few seconds before recording anything (a page per still, `?shot=...`, 640 by 360), and pick from those. A wrong guess costs ten minutes of recording.
+- **A camera scene of a story-kit game** (Xaymaca, The Shark Papers and the games made from their kit): the clip's `url` is `?shot=film&key=<film>&at=<second>`, `ready` is `window.__SHOT === true`, and `js` is `window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false`. The dev view holds the film still and runs it thirty times too fast, so the clip turns the sound off (no narration to wait for), sets the true speed and lets it run.
+- **A shot whose camera stands still** can take `"push": 0.06`: the picture grows by that much over the shot.
+- **A trailer may show up a fault in the game.** Fix it in the game (and the engine, rule 10) before recording, never in the film. Xaymaca's trailer found the far headland glowing at night (`docs/games/xaymaca.md`, 29 November 2026).
 - The film: the shots, with the game's name and years stamped on at the start, the game's own score under them (`score`, and `scoreThen` to cross to a second score), and a three second closing card with the logo, the name, one line (`say`) and "Play it now in your browser". The music is the game's own original score, so nothing in it belongs to anyone else.
 - **The YouTube film**, `build/trailer/<game>/<game>-trailer.mp4` (not kept in the repository): 1920 by 1080.
 - **The menu film**, `menu/trailers/<game>.mp4`: the same film at 1280 by 720, under 6000 KB (`tests/menu-trailers.mjs` checks this). Port Royal's is 4.4 MB.

@@ -153,7 +153,7 @@ function cask(h = 0.9, r = 0.3, hoops = S.SM.iron, wood = 0x7a5a3c) {
    drawn only over an arc (centre: the direction they lie in, 0 is +x, PI/2 is +z), standing on the sea */
 function ranges(Q, { centre, spread, layers, y, green, haze, seed }) {
   const R = makeRidges({ layers, seed, arc: [centre - spread / 2, centre + spread / 2] });
-  R.tone(green, haze, 1);
+  R.toneBy(Q.light, green, haze);   /* by the place's own light: at night the far land goes dark with the sky (engine/ridges.js) */
   R.group.position.y = y;
   R.group.traverse((o) => (o.userData.far = true));
   Q.group.add(R.group);
