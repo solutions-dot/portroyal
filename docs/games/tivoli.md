@@ -474,7 +474,7 @@ The owner said Tivoli "does not play like the other games, has a different contr
 
 **Still different, or not done**
 - The journal uses Tivoli's book with page tabs (the shared book layout), not Kendal's ruled paper page; it reads the same way, and opens from the same Journal button.
-- Tivoli has no `#place` caption or fade title: the chapter start shows the date and words over the scene (`#scenetitle`), as before.
+- ~~Tivoli has no `#place` caption or fade title~~: done on 29 November 2026, see "A chapter starts like the other games" below.
 - `tests/tivoli-browser.mjs` still clicks `#jhud` and counts four `#dpad` arrows, the old controller. It needs `#jhud` changed to `#jbtn` and the arrow count replaced by a check for `#stick`; a scratch copy with those two changes passes (see the check results).
 - The bodies are still the borrowed Kendal and Garvey stand-ins (see "Characters").
 
@@ -519,3 +519,15 @@ The walking chapters were silent (the beds played only in the street scene). Eac
 86 lines recorded in 11 of the owner's saved Cartesia voices, every line directed (emotion and pace, because the game is for children; the 2010 lines are quiet and sad, never excited), balanced to -19 LUFS and wired through `SV.line` (the dialogue box in `src/talk.js` calls `E.say`, which `main.js` points at `SV.line`; Tivoli's talk code is its own, so this was added on 28 November 2026 and was missing before). `node tools/audio/tivoli-cast.mjs --write` makes `voice-cast.json`. The player ("You") is silent and **no real person speaks** (rule above). Pastor Grant reads the Prime Minister's real, sourced 2017 apology as a quotation, in his own voice. Voices: Gran Ivy "Ms lou", Miss Pearl "Old Jamaican lady" (the owner's changes), Mr Brown "Winston Stona", Ivy "Amira" (one voice for her at about ten and grown up), Mass Roy "Bob Marley", Pastor Grant "Buju Male", Mr Clarke "Michael Sharpe", Miss Dawn "Woman generic", Coach Davis "Jr cat", Andre "Aiden", Kemesha "Jessica" (a young woman, 29 November 2026). Not voiced: the short "later visit" lines in `talk.js` (plain strings).
 
 Checked by transcription: most differences are spelling, digits and how "Back-o-Wall" is heard ("back a wall"). Three lines were redone; Coach Davis's "Tivoli Gardens" now passes. **Listen to Ivy's "Gran says the Government owns this land."** (heard as "Grant says", which could sound like Pastor Grant) **and Mass Roy's "You remember me? From Back-o-Wall?"** (heard as "back a while"). If either is wrong, respell it in `tools/audio/voice-script.mjs` (never on screen) and re-record.
+
+## A chapter starts like the other games (29 November 2026)
+
+The owner: "Tivoli needs a who you are card and opening dialogue like the others.. it needs the chapters with the bell etc like the other games. It should be standard like the others."
+
+- **Who you are**: on a new game, before anything else, the shared card (`engine/hud.js` `onceWhenClear`, once per device): "You are Gran Ivy's grandchild, in Tivoli Gardens, West Kingston. Gran Ivy shares her memories with you, from Back-o-Wall to today. You, Gran Ivy and everyone you talk to are fictional. The events, the places and the findings are real." Read aloud. The chapter waits for it (`afterYou`), which now also knows Tivoli's card element, `#chcard`.
+- **The chapter title card**: each walking chapter (1, 2, 3, 4, 6, 7, 8) opens on the shared black card (`engine/cine.js` `playChapterFade`, the element `#chfade` in `site/index.html`) with the chapter's name and when, the bell, and the title read aloud (`NARR.title`, held until it ends). The place is built while the card shows. Chapter 5, the street scene, keeps its own opening.
+- **Opening words**: the lines Tivoli already showed over the scene (`#scenetitle`, `start` in `content.js`) are read aloud as every game's opening narration, and stay on screen until the voice ends (`src/ch1.js`).
+- **The end of a chapter** already rang the bell and offered Next chapter (`engine/chapter-end.js`).
+- Fifteen new Narrator clips (`site/voices/`, balanced to -19 LUFS): the card, seven titles, seven openings; numbers are said as words.
+- Test views and the autoplayer (`?test=`, `?auto=`, `?shot=`) skip the card and the title card, as before.
+- Checked: from Start, the card's voice (19.4 s), then the title (2.9 s), then the opening words (5.9 s), each to its end; pictures at 900x560 and 390x800; `?test=audit` 0, `?test=layout` 0 at 1280x720 and 390x800; `npm test` 323 pass.

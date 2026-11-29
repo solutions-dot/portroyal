@@ -2,10 +2,10 @@ import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
-import { renderFramed } from '../../../engine/cine.js';
+import { renderFramed, playChapterFade } from '../../../engine/cine.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
-import { hudTidy } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 const TC = createTalkCam();
 /* games/tivoli/src/main.js: Tivoli (West Kingston, from the 1960s to today, with May 2010 at the centre). Read docs/games/tivoli.md first.
@@ -50,6 +50,9 @@ import { addExit } from '../../../engine/exit.js';
 import { SHOW_CARD } from '../../../engine/scene-warning.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 const NARR = SV.narrator;   /* title cards and captions */
+const TESTRUN = /[?&](auto|test|shot)=/.test(location.search);   /* test views and the autoplayer skip the title card and the Who you are card */
+/* who you are, from the journal's own words (docs/games/tivoli.md, "The story") */
+const YOU_LINES = ['You are Gran Ivy’s grandchild, in Tivoli Gardens, West Kingston.', 'Gran Ivy shares her memories with you, from Back-o-Wall to today.', 'You, Gran Ivy and everyone you talk to are fictional. The events, the places and the findings are real.'];
 
 const $ = (id) => document.getElementById(id);
 soundPref('tivoli-sound');   // each game remembers its own sound setting
@@ -185,7 +188,17 @@ Promise.all(['anims', 'anims_tivoli'].map((name) => model(name).then((asset) => 
 const uiS = (k) => uiSound(k);
 function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard').hidden === false) hideCard(); if (!FIGHT.on) for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = true;   /* a walking chapter never opens under a card of the street scene */
   prepare(id + 1);
-  if ([1, 2, 3, 4, 6, 7, 8].includes(id)) return ch1Begin(id, opts); if (id === 5) { ch1Leave(); saveProgress(5, []); fightOpen(); } return Promise.resolve(); }
+  if ([1, 2, 3, 4, 6, 7, 8].includes(id)) {
+    if (TESTRUN) return ch1Begin(id, opts);
+    /* as in every game (owner, 29 November 2026: "Tivoli needs a who you are card and opening dialogue like the others.. the chapters with the bell"):
+       the Who you are card once, then the chapter's black title card with the bell and its name read aloud, then the place and its opening words */
+    $('title').hidden = true;
+    onceWhenClear('tivoli-you', () => card('Who you are', YOU_LINES, [{ t: 'Begin', go: hideCard }]));
+    if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
+    const C = CHAPTERS.find((c) => c.id === id); $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when;
+    NARR.title(C.name + '. ' + C.when);
+    return new Promise((res) => playChapterFade($('chfade'), () => { ch1Begin(id, opts).then(res); }, () => {}, [800, 3200, 3700, 4600]));
+  } if (id === 5) { ch1Leave(); saveProgress(5, []); fightOpen(); } return Promise.resolve(); }
 /* engine/preload.js: as a chapter starts, the next chapter's bodies are downloaded (ahead) and unpacked while the player reads (work, with the cached loadBase),
    so its loading card is shorter. What is known before its place is built: the background people's bodies (life.js LIFE; engine/faces.js may give some
    a second face, loaded then as now), the story people whose id names their look (all but Ivy and Gran Ivy), and chapter 5's street cast (fight.js load). */
@@ -222,7 +235,7 @@ function audioTick(t) {
 const FOOT = { 1: 'sand' };   /* Back-o-Wall's lanes are earth; everywhere else is paving */
 const talkEnv = { scene, camera, uiSound: uiS, setBusy, say: (who, text, me) => SV.line(who, text, me), stopVoice: () => SV.stop(), onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
 setupTalk(talkEnv);
-setupCh1({ scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
+setupCh1({ speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
 prepare(nextChapter());   /* the chapter Start opens: its bodies unpack behind the title */
 wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6) });

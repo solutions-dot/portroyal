@@ -65,7 +65,7 @@ export function onceWhenClear(key, fn) {
   const q = new URLSearchParams(location.search); if (q.has('test') || q.has('shot') || q.has('auto')) return;
   pending++;
   const tick = () => { if (screenBusy()) { setTimeout(tick, 300); return; } try { localStorage.setItem(key, '1'); } catch { /* ignore */ } pending--; fn(); centreCard();
-    const c = document.getElementById('card'); if (c && !c.hidden) { youOpen = true; const mo = new MutationObserver(() => { if (c.hidden) { mo.disconnect(); youClosed(); } }); mo.observe(c, { attributes: true, attributeFilter: ['hidden'] }); } else youClosed(); };
+    const c = ['card', 'chcard'].map((id) => document.getElementById(id)).find((e) => e && !e.hidden);   /* Tivoli's card is #chcard */ if (c) { youOpen = true; const mo = new MutationObserver(() => { if (c.hidden) { mo.disconnect(); youClosed(); } }); mo.observe(c, { attributes: true, attributeFilter: ['hidden'] }); } else youClosed(); };
   setTimeout(tick, 400);
 }
 
