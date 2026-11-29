@@ -229,6 +229,23 @@ A walk or swim needs adding to `WALKS` in `engine/anim.js` before a game paces i
 
 The owner's aim for these (27 November 2026): idles and talk gestures that vary more and suit the situation and the line being said. That choice belongs in the engine (rule 10): the default idle and talk lists in `engine/ambient.js` (`TALKS`, `TALKS_M`, `TALKS_F` and the idle mix in its idle chooser), the fidget list in `engine/anim.js`, and a mood on each dialogue line (calm talk, `Argue`, `Nod`, `Agree`, `Shrug`) picked up by the talk code. Any new standing clip goes in `STANDING` and is checked with `tools/review/posture-probe.mjs`.
 
+**Clips added on 29 November 2026.** Downloaded by the owner from mixamo.com (FBX, without skin; the Gestures Pack Basic, the Farming Pack, the Locomotion Pack, two handshakes and two climbs), for the story actions in `docs/CAST_MOTION.md`. Source and licence: Mixamo (Adobe), as above. Left out on purpose: "being cocky" and "sarcastic head nod" (too pointed for ages 6 and up), "acknowledging" (already `Nod`), the box and holding clips, kneeling idle, the plain walk, run and idle (we have them), the strafes, the jump, cow milking and the duplicate takes.
+
+| Clip | Source file | What it shows |
+|---|---|---|
+| `Handshake`, `Handshake2` | `Shaking_Hands_1.fbx`, `Shaking_Hands_2.fbx` | a hand held out and shaken (the two sides of one handshake, 4.4 s) |
+| `NodYes2`, `NodHard`, `NodLong` | `Head_Nod_Yes.fbx`, `Hard_Head_Nod.fbx`, `Lengthy_Head_Nod.fbx` | a clear nod yes; a firm nod; a long slow nod |
+| `ShakeNo2`, `ShakeAnnoyed`, `ShakeThink` | `Shaking_Head_No.fbx`, `Annoyed_Head_Shake.fbx`, `Thoughtful_Head_Shake.fbx` | a head shake no; an annoyed shake; a slow, thoughtful shake |
+| `AngryGesture`, `Dismiss`, `HappyHands` | `Angry_Gesture.fbx`, `Dismissing_Gesture.fbx`, `Happy_Hand_Gesture.fbx` | an angry hand gesture; a wave of dismissal; open, happy hands |
+| `ReliefSigh`, `LookAway`, `WeightShift` | `Relieved_Sigh.fbx`, `Look_Away_Gesture.fbx`, `Weight_Shift.fbx` | a sigh of relief; looking away; a long standing weight shift (9.2 s, an idle) |
+| `DigPlant`, `PlantPlant` | `Dig_And_Plant_Seeds.fbx`, `Plant_A_Plant.fbx` | kneeling on all fours, digging and planting by hand |
+| `PlantTree`, `PullPlant`, `PickFruit`, `Watering` | `Plant_Tree.fbx`, `Pull_Plant.fbx`, `Pick_Fruit.fbx`, `watering.fbx` | bending to plant (plays once); pulling a plant from the ground; reaching up to pick fruit (plays once); pouring water |
+| `BarrowWalk`, `BarrowIdle`, `BarrowDump` | `Wheelbarrow_Walk.fbx`, `Wheelbarrow_Idle.fbx`, `Wheelbarrow_Dump.fbx` | pushing a wheelbarrow (a walk: needs the barrow); holding it still; tipping it out |
+| `Climb2`, `Climb` | `Climbing_1.fbx`, `Climbing.fbx` | a step up onto something about 55 cm high (a box, a canoe's side); clambering up a 57 cm ledge |
+| `TurnLeft90`, `TurnRight90` | `Left_Turn_90.fbx`, `Right_Turn_90.fbx` | a quarter turn on the spot |
+
+How they went in: only these 27 were retargeted (`ANIMS_OUT=build/anims_new.glb ... retarget_clips.py new.json`) and added to the packed library with `tools/anims/add_clips.mjs`, which leaves every old clip as it was (`check_clips.mjs --vs` the old library: 166 clips, none more than 0.5 degrees apart). A full retarget was tried first and is not safe in this Blender: it read the oldest sources (the `abba_*` exports, saved with a skin) as a still pose, so every old clip came out frozen. The standing gestures have the standing fix (`STANDING` in `engine/anim.js`). No game ships them yet.
+
 **A new body for Mixamo.** Set top-level `"fbx": true` in a recipe and `era.py` also writes `build/people/<name>_for_mixamo.fbx`, a rest-pose copy with skin to upload to mixamo.com.
 
 ## 3. Buildings, ships, textures: `tools/blender/`
