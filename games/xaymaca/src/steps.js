@@ -38,7 +38,7 @@ export const STEPS = {
   40: w("maima", "Shouting down on the ships.", "film", 41, { film: "mutiny", show: ["gran", "cacique"] }),
   41: w("maima", "Shouting down on the ships.", "playing", 42, { film: "mutiny", show: ["gran", "cacique"] }),
   42: t("maima", "Talk to Grandmother.", ["gran"], 43, { show: ["gran", "cacique"], journal: "mutiny" }),
-  43: d("maima", "Carry the cassava bread into the house.", ["store"], 44, { show: ["gran", "cacique"] }),
+  43: d("maima", "Carry the cassava bread to the basket in the house.", ["store"], 44, { show: ["gran", "cacique"] }),
   44: t("maima", "Talk to the cacique.", ["cacique"], 45, { show: ["gran", "cacique", "runner"], journal: "cacique" }),
   45: t("maima", "A runner has come from the east. Talk to him.", ["runner"], 50, { show: ["gran", "cacique", "runner"] }),
   /* 5. The red moon (29 February 1504) */
@@ -67,7 +67,7 @@ export const TASKS = {
   basket: { place: "shore", item: "basket", start: [7.6, 0, 3.6, 0.3], from: [7.2, 3.0], to: [2.4, -1.6], at: [2.9, 0.32, -2.6], label: "Pick up the basket", put: "Put it in the canoe" },
   calabash: { place: "shore", item: "calabash", start: [12.2, 0.02, 2.4, 0.2], from: [11.6, 2.6], to: [-0.4, -1.4], at: [-0.9, 0.3, -2.7], label: "Fill the calabash at the stream", put: "Give it to Cousin",
     fill: { reveal: "fillCalabash", sound: "water", view: { p: [11.1, 0.75, 3.4], look: [12.35, 0.08, 2.4], fov: 36 }, lines: ["You dip the calabash into the cool stream.", "It fills with fresh water for the crossing."] } },
-  store: { place: "maima", item: "casabe2", start: [1.0, 0.552, -0.4, 0.2], from: [1.3, 0.4], to: [-6.3, 0.3], at: [-7.0, 0.0, -1.6], label: "Take the cassava bread", put: "Put it inside the house" },
+  store: { place: "maima", item: "casabe2", start: [1.0, 0.552, -0.4, 0.2], from: [1.3, 0.4], to: [-6.75, -3.65], at: [-6.25, 0.07, -4.35], label: "Take the cassava bread", put: "Put it in the storage basket" },   /* walk in at the door, set it on the bread in the basket */
 };
 /* Things the player looks at (owner rule 13: a close-up action, engine/lookshot.js). at: where you stand. view: the close framing the camera
    eases to (or the place's own Q.lookViews[id]). sound: LOOK_SFX in main.js. say: the short story line while the thing moves. lines: the card after. */

@@ -522,9 +522,16 @@ function maima({ night = false } = {}) {
   for (const [x, z, r, sd] of houses) {
     const house = add(Q, X.roundHouse(r, { seed: sd, hammock: sd !== 4 }), x, z, 0, 0);   /* (the zemi house keeps its floor clear for the close-up) */   /* the door on the west side (-x), away from the wind (Burley 2022) */
     if (sd === 4) house.add(zemiFig, zemiCloth);   /* part of the house, as its pot and hammock are */
-    wall(Q, x, z, r * 1.6, r * 1.6);
+    if (sd === 1) {   /* the family's house, where the bread is kept: you walk in at the door (owner, 29 November 2026: "you dont walk in anywhere"). Its wall is
+                         a ring of short pieces with the doorway open on the west; the centre pole stands in the middle */
+      for (let k = 0; k < 18; k++) { const a = Math.PI + 0.62 + (k / 17) * (Math.PI * 2 - 1.24); wall(Q, x + Math.cos(a) * r, z + Math.sin(a) * r, 0.5, 0.5); }
+      wall(Q, x, z, 0.3, 0.3);
+    } else wall(Q, x, z, r * 1.6, r * 1.6);
     Q.keepOff.push({ at: [x, z], r: r + 0.6 });
   }
+  /* inside it, against the north wall, the storage basket with the bread already made: you set today's cake on top (owner: "you dont put it down in a
+     basket or otherwise"). Casabe kept for months, so a house held a store of it (journal "casabe"). */
+  const store = add(Q, X.basket(3, 0.3), -6.25, -4.35, 0, 0.4); store.userData.surface = true;
   /* the cooking place, apart from the houses: the buren on its stones, a stone to rest bread on, pots, a mortar, a basket of roots */
   const bur = add(Q, dyn(X.buren()), 2.0, -1.0, 0, 0.3);
   wall(Q, 2.0, -1.0, 0.8, 0.8);
