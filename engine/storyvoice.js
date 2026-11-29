@@ -13,6 +13,7 @@
    Clips are made from tools/audio/card-text.mjs (cards and looks) and tools/audio/<game>-cast.mjs (characters). tests/story-voice.mjs checks every game uses this. */
 import { createNarrator } from './narrator.js';
 import { sharedVoice } from './filmvoice.js';
+import './device.js';   /* every game gets the phone zoom guard and the touch or keys words */
 
 let current = null;
 /* the title fade (engine/chapter-end.js titleFade) reads its own words through whichever game voice is running */

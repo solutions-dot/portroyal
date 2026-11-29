@@ -64,7 +64,7 @@ import {
   TALK,
   FLAVOUR,
   CARDS,
-  FILMS,
+  FILMS, LINE_MOOD
 } from "./content.js";
 import {
   $,
@@ -874,7 +874,7 @@ async function waits(st) {
     cue("end");
   }
 }
-const DC = createDialogueCast({ voiceBusy: SV.busy });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const row = STEPS[S.stage];

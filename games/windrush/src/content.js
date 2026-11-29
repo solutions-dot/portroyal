@@ -582,3 +582,39 @@ export const FILMS = {
     duration: 38,
   },
 };
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "There is always another small thing to do.": "calm",
+  "I am glad you are here.": "happy",
+  "A good repair takes patience.": "explain",
+  "These hands have learned many things.": "calm",
+  "Someone has put the kettle on.": "happy",
+  "A familiar voice can brighten a day.": "happy",
+  "There are many stories on this deck.": "explain",
+  "A shared table makes the room feel bigger.": "happy",
+  "I have nothing more to say.": "no",
+  "The river is busy today.": "calm",
+  "There is more to my life than one letter.": "no",
+  "I can remember the sea very clearly.": "calm",
+  "We can take this a little at a time.": "calm",
+  "We can make time to listen.": "calm",
+};
+export const LINE_TONE = {
+  "There is always another small thing to do.": "content",
+  "I am glad you are here.": "affectionate",
+  "A good repair takes patience.": "content",
+  "These hands have learned many things.": "proud",
+  "Someone has put the kettle on.": "content",
+  "A familiar voice can brighten a day.": "affectionate",
+  "There are many stories on this deck.": "curious",
+  "A shared table makes the room feel bigger.": "affectionate",
+  "I have nothing more to say.": "serious",
+  "The river is busy today.": "neutral",
+  "There is more to my life than one letter.": "determined",
+  "I can remember the sea very clearly.": "nostalgic",
+  "We can take this a little at a time.": "sympathetic",
+  "We can make time to listen.": "affectionate",
+};

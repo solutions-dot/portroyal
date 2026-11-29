@@ -21,3 +21,16 @@ if (typeof addEventListener !== 'undefined') {
   addEventListener('touchstart', () => use('touch'), { passive: true, capture: true });
   addEventListener('keydown', (e) => { if (/^(Key[WASD]|Arrow|Space|Enter|Shift)/.test(e.code)) use('keys'); }, { capture: true });
 }
+
+/* No zoom by accident on a phone (owner, 29 November 2026: "I am playing on mobile, but it zoomed the dialogue box"). A quick second tap on
+   Next, or two thumbs down at once, made the browser zoom the page, so the words ran off the side. Every game loads this file (through
+   engine/storyvoice.js), so the guard is here once: a double tap no longer zooms, two fingers no longer pinch the page, and a phone turned
+   on its side no longer blows the words up. One finger still scrolls the journal, and the game's own touch controls are untouched. */
+if (typeof document !== 'undefined' && document.head && document.createElement && typeof addEventListener !== 'undefined') {
+  const st = document.createElement('style'); st.id = 'nozoom';
+  st.textContent = 'html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}';
+  document.head.appendChild(st);
+  const stop = (e) => { if (e.cancelable) e.preventDefault(); };
+  addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) stop(e); }, { passive: false, capture: true });
+  for (const k of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(k, stop, { passive: false, capture: true });   /* Safari's own pinch */
+}

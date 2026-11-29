@@ -332,3 +332,45 @@ export const QUIZ = {
     { q: "Which of these is made up in this game?", opts: [{ t: "The court-house burning" }, { t: "Hannah and her family", ok: true }, { t: "Martial law" }], why: "Hannah and her family are fictional. The rest is in the record." },
   ],
 };
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "Mind the sun, child.": "calm",
+  "I have seen bad years. This is one.": "sad",
+  "Keep close, Hannah.": "calm",
+  "Watch your brother.": "calm",
+  "The ground is hard as a road.": "sad",
+  "Rain will come. It always has.": "calm",
+  "Can I come too?": "question",
+  "I'm hungry, Hannah.": "sad",
+  "Read, child. Reading is a door.": "explain",
+  "Keep your voice low.": "afraid",
+  "Mind my yams!": "no",
+  "Keep by the stall.": "calm",
+  "Move along. Go home.": "no",
+  "This is police business.": "no",
+  "Good day.": "calm",
+  "Stand back from the door.": "no",
+};
+export const LINE_TONE = {
+  "Mind the sun, child.": "affectionate",
+  "I have seen bad years. This is one.": "sad",
+  "Keep close, Hannah.": "affectionate",
+  "Watch your brother.": "content",
+  "The ground is hard as a road.": "sad",
+  "Rain will come. It always has.": "content",
+  "Can I come too?": "curious",
+  "I'm hungry, Hannah.": "sad",
+  "Read, child. Reading is a door.": "content",
+  "Keep your voice low.": "anxious",
+  "Mind my yams!": "determined",
+  "Keep by the stall.": "content",
+  "Move along. Go home.": "serious",
+  "This is police business.": "serious",
+  "Good day.": "neutral",
+  "Stand back from the door.": "serious",
+};
+/* a person whose talk-again name differs from the name on their story lines keeps the same voice */
+export const VOICE_AS = { "A clerk at King's House": "The clerk" };

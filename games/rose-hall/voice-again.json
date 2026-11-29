@@ -1,0 +1,86 @@
+[
+ {
+  "key": "Miss Bryan|Mind your step on the stairs.",
+  "who": "Miss Bryan",
+  "text": "Mind your step on the stairs.",
+  "spoken": "Mind your step on the stairs.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "bryan",
+  "mood": "calm",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-171135a1"
+ },
+ {
+  "key": "Miss Bryan|A good story is hard to put down.",
+  "who": "Miss Bryan",
+  "text": "A good story is hard to put down.",
+  "spoken": "A good story is hard to put down.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "bryan",
+  "mood": "happy",
+  "emotion": "happy",
+  "speed": 0.98,
+  "stem": "c-2dc3657b"
+ },
+ {
+  "key": "Tia|Did you hear that? Never mind.",
+  "who": "Tia",
+  "text": "Did you hear that? Never mind.",
+  "spoken": "Did you hear that? Never mind.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "tia",
+  "mood": "afraid",
+  "emotion": "anxious",
+  "speed": 1.03,
+  "stem": "c-691ba1e0"
+ },
+ {
+  "key": "Tia|I am not scared. You are scared.",
+  "who": "Tia",
+  "text": "I am not scared. You are scared.",
+  "spoken": "I am not scared. You are scared.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "tia",
+  "mood": "no",
+  "emotion": "determined",
+  "speed": 1.03,
+  "stem": "c-17075bcc"
+ },
+ {
+  "key": "Sister Reid|Take your time. The stone is not going anywhere.",
+  "who": "Sister Reid",
+  "text": "Take your time. The stone is not going anywhere.",
+  "spoken": "Take your time. The stone is not going anywhere.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "voiceName": "reid",
+  "mood": "calm",
+  "emotion": "calm",
+  "speed": 0.93,
+  "stem": "c-05f7eac0"
+ },
+ {
+  "key": "Mrs Lindo|Clean hands, please. Turn the pages slowly.",
+  "who": "Mrs Lindo",
+  "text": "Clean hands, please. Turn the pages slowly.",
+  "spoken": "Clean hands, please. Turn the pages slowly.",
+  "voice": "74a89262-c877-4580-af34-28b50a665413",
+  "voiceName": "lindo",
+  "mood": "explain",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-334b897b"
+ },
+ {
+  "key": "Mrs Lindo|Papers are patient.",
+  "who": "Mrs Lindo",
+  "text": "Papers are patient.",
+  "spoken": "Papers are patient.",
+  "voice": "74a89262-c877-4580-af34-28b50a665413",
+  "voiceName": "lindo",
+  "mood": "calm",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-487389fc"
+ }
+]

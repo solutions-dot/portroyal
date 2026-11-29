@@ -148,3 +148,25 @@ export const QUIZ = {
     { q: "Papers from Annie's time show which room was her bedroom.", opts: [{ t: "Legend", ok: true }, { t: "Record" }], why: "“Annie's bedroom” has no source from her time." },
   ],
 };
+
+/* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and
+   facial expressions"). LINE_MOOD is the face and the gesture (engine/gesture.js, engine/face.js); LINE_TONE is how the voice says the same line
+   (tools/audio/again-cast.mjs). One direction per line, so the voice and the face agree. */
+export const LINE_MOOD = {
+  "Mind your step on the stairs.": "calm",
+  "A good story is hard to put down.": "happy",
+  "Did you hear that? Never mind.": "afraid",
+  "I am not scared. You are scared.": "no",
+  "Take your time. The stone is not going anywhere.": "calm",
+  "Clean hands, please. Turn the pages slowly.": "explain",
+  "Papers are patient.": "calm",
+};
+export const LINE_TONE = {
+  "Mind your step on the stairs.": "content",
+  "A good story is hard to put down.": "happy",
+  "Did you hear that? Never mind.": "anxious",
+  "I am not scared. You are scared.": "determined",
+  "Take your time. The stone is not going anywhere.": "calm",
+  "Clean hands, please. Turn the pages slowly.": "serious",
+  "Papers are patient.": "content",
+};

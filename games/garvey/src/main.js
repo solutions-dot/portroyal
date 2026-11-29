@@ -50,6 +50,22 @@ import { lookSound } from '../../../engine/look-sounds.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 /* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are */
 const LINE_MOOD = {
+  /* his repeat lines, his own imagined words (owner, 29 November 2026) */
+  'Let me read my notes once more.': 'calm',
+  'Look. People are coming in.': 'happy',
+  'Welcome, neighbours. Thank you for coming.': 'greet',
+  'There is much to do before we begin.': 'explain',
+  'I must speak to the crowd now.': 'calm',
+  'Let us wait. More people are coming.': 'calm',
+  'I am reading this page before it is printed.': 'explain',
+  'I am writing for the next paper.': 'calm',
+  'The paper keeps me busy every day.': 'happy',
+  'There is our ship. She is old, but she is ours.': 'happy',
+  'I must read every one of the ship papers.': 'explain',
+  'There is much to do at the dock.': 'calm',
+  'Welcome. You have come so far to be here.': 'greet',
+  'I must speak with the delegates now.': 'calm',
+
   /* the print shop, about 1908 */
   'Come here. The printers have news.': 'point',
   'Our union asked the owners for better working conditions.': 'explain',
@@ -596,7 +612,7 @@ const JOURNAL = [
   { id: 'press', title: 'How a press works', simple: ['Printers set type: small metal letters.', 'Each metal letter is a mirror image.', 'The press inks the letters and presses paper onto them.', 'The words print the right way round.'],
     deeper: ['A page of type locked in an iron frame is called a forme.', 'Printers locked up formes on a flat table called an imposing stone.', 'Small jobbing presses were worked by a foot treadle, a hand lever, or a belt from an engine.'] },
   { id: 'garvey-home', title: 'Marcus Garvey comes home', simple: ['Marcus Garvey travelled to other countries as a young man.', 'He lived in London for about two years.', 'He came back to Jamaica in July 1914.'],
-    deeper: ['In Costa Rica he worked for a fruit company and wrote about the hard conditions of the workers.', 'In London he studied, and worked for a newspaper called the African Times and Orient Review.', 'Sources give different years for his travels in Central America, between 1909 and 1911.', 'Marcus Garvey\'s words in this game are imagined everyday words, shown only as text, except the sentences in quotation marks. Those are his own, and each page says where they come from.'] },
+    deeper: ['In Costa Rica he worked for a fruit company and wrote about the hard conditions of the workers.', 'In London he studied, and worked for a newspaper called the African Times and Orient Review.', 'Sources give different years for his travels in Central America, between 1909 and 1911.', 'Most of Marcus Garvey\'s words in this game are imagined everyday words. The sentences in quotation marks are his own, and each page says where they come from. The voice he speaks with in this game is a recreated voice, not his real one.'] },
   { id: 'amy', title: 'Amy Ashwood', simple: ['Amy Ashwood was one of the first members of the UNIA.', 'She worked with Marcus Garvey in the early years.', 'She later led its women\'s division.'],
     deeper: ['She was an early secretary of the UNIA.', 'Some writers call her a co-founder. The historian Tony Martin thought that was too strong. Records show she was an organiser and a secretary.', 'Amy Ashwood was a real person, so the game gives her no made-up words. It only tells what she did.', 'We still need to check this against the Marcus Garvey and UNIA Papers.'] },
   { id: 'harlem', title: 'Harlem in 1916', simple: ['Harlem is a part of New York City.', 'Many Black families came to Harlem.', 'Some came from the southern United States. Some came from Caribbean islands such as Jamaica.', 'Street corners were places where people gave speeches and listened.', 'The worker, the woman and the older man in this game are fictional.'],
@@ -788,7 +804,7 @@ function startTalk(n) {
   showLine();
 }
 function showLine() {
-  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
+  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
   if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
@@ -943,7 +959,7 @@ const HALL_PEOPLE = [
     lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey stands up to speak to the room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }, { who: NAR, text: 'It begins here, in Kingston.' }]
       : [{ who: NAR, text: 'This is Marcus Garvey. He has just come home from London.', unlock: 'garvey-home' }, { who: 'You', text: 'What will happen here?' }, { who: 'Marcus Garvey', imagined: true, text: 'We will start an association, to help people in need.' }, { who: 'Marcus Garvey', imagined: true, text: 'It will build pride. One day, a trade school too.' },
         { who: NAR, text: 'The first poster needs one big word. Which word?', choices: [word('LEARN'), word('WORK'), word('UNITY')] }],
-    later: () => ({ 10: ['Marcus Garvey is reading his notes.'], 11: ['Marcus Garvey is reading his notes.'], 12: ['Marcus Garvey watches the door as people arrive.'], 14: [{ text: 'Marcus Garvey shakes hands with the neighbours.', act: 'Handshake' }] })[stage] || ['Marcus Garvey is busy getting ready.'] },
+    later: () => ({ 10: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 11: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 12: [{ who: 'Marcus Garvey', imagined: true, text: 'Look. People are coming in.' }], 14: [{ who: 'Marcus Garvey', imagined: true, text: 'Welcome, neighbours. Thank you for coming.', act: 'Handshake' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'There is much to do before we begin.' }] },
   { id: 'elder', model: 'nb_elder', who: 'Older man', label: 'Talk to the older man', x: -0.6, z: 6.5, ry: Math.PI, base: 'Idle', walkSpeed: 1.0, seat: [-1.9, 0.2], route: [[0, 3.4], [0, -0.5], [-1.9, -0.5]], lines: () => neighbourLines('elder'), later: () => ['I am glad I came.', 'Will Mr Garvey speak soon?'] },
   { id: 'seller', model: 'nb_seller', who: 'Market seller', label: 'Talk to the market seller', x: 0.6, z: 6.5, ry: Math.PI, base: 'Idle', seat: [1.9, 0.2], route: [[0, 3.4], [0, -0.5], [1.9, -0.5]], lines: () => neighbourLines('seller'), later: () => ['I closed my stall early to come.', 'What a good idea.'] },
   { id: 'youth', model: 'nb_youth', who: 'Young man', label: 'Talk to the young man', x: 0, z: 7.2, ry: Math.PI, base: 'Idle', seat: [-1.9, 1.4], route: [[0, 3.4], [0, 0.83], [-1.9, 0.83]], lines: () => neighbourLines('youth'), later: () => ['I told my friends too.', 'Can I help next time?'] },
@@ -1042,7 +1058,7 @@ const answer = (id, t, reply) => ({ t, set: { answer: id }, then: [{ who: 'Older
 const STREET_PEOPLE = [
   { id: 'garvey3', model: 'garvey1916', real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: 0, z: 0.4, ry: 0, base: 'Idle', ground: 0.55,
     lines: () => [{ who: NAR, text: 'This is Marcus Garvey. He has just arrived in New York.', unlock: 'garvey-arrives' }, { who: 'You', text: 'People here have told me what they need.' }, { who: NAR, text: 'He listens carefully. What should he speak about?', choices: [theme('work', 'Fair work'), theme('learn', 'Good schools'), theme('pride', 'Pride in who we are')] }],
-    later: () => stage >= 22 ? ['Marcus Garvey is still speaking to the crowd.'] : ['Marcus Garvey waits for more people to gather.'] },
+    later: () => stage >= 22 ? [{ who: 'Marcus Garvey', imagined: true, text: 'I must speak to the crowd now.' }] : [{ who: 'Marcus Garvey', imagined: true, text: 'Let us wait. More people are coming.' }] },
   { id: 'worker', model: 'hl_worker', who: 'Worker', label: 'Talk to the worker', x: STREET_SPOTS.worker[0], z: STREET_SPOTS.worker[1], ry: faceToward(-2.3, 1.7, 0, 0.5), base: 'Idle',
     lines: () => [{ who: 'Worker', text: 'I work long hours. The pay is small.', unlock: 'harlem' }, { who: 'You', text: 'What do you hope for?' }, { who: 'Worker', text: 'Fair pay, and a fair chance for my children.' }],
     later: () => ['Fair pay. That is all I ask.', 'I am listening.'] },
@@ -1154,7 +1170,7 @@ const PRESS_PEOPLE = [
     later: () => ({ 31: ['The stone table is on the left. Lay out the page there.'], 32: ['The sailor is by the door. Talk to him.'] })[stage] || ['Mind the ink. It stains!'] },
   { id: 'garvey4', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: PRESS_SPOTS.garvey4[0], z: PRESS_SPOTS.garvey4[1], ry: 0, base: 'Idle', ground: 0,
     lines: () => [{ who: NAR, text: 'Marcus Garvey has started a new newspaper.' }, { who: NAR, text: 'It is called the Negro World.' }, { who: 'Marcus Garvey', imagined: true, text: 'A newspaper can travel where I cannot.' }, { who: 'Pressman', text: 'It comes out every week. It costs five cents.' }, { who: NAR, text: 'The first page needs a big headline. Which one?', choices: [headline('pride', HEADLINES.pride), headline('learn', HEADLINES.learn), headline('unity', HEADLINES.unity)] }],
-    later: () => ({ 31: ['Marcus Garvey is reading a page of type.'], 32: ['Marcus Garvey is writing at the table.'] })[stage] || ['Marcus Garvey is busy with the paper.'] },
+    later: () => ({ 31: [{ who: 'Marcus Garvey', imagined: true, text: 'I am reading this page before it is printed.' }], 32: [{ who: 'Marcus Garvey', imagined: true, text: 'I am writing for the next paper.' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'The paper keeps me busy every day.' }] },
   { id: 'sailor', model: 'seaman1919', who: 'Sailor', label: 'Talk to the sailor', x: PRESS_SPOTS.sailor[0], z: PRESS_SPOTS.sailor[1], ry: faceToward(2.7, 2.3, 0, 0), base: 'Idle',
     lines: () => stage === 33 ? [{ who: 'Sailor', text: 'I am back! The paper travelled far.' }, { who: 'Sailor', text: BACK[story.delivery] || BACK.all }, { who: 'Sailor', text: 'In some places the paper was not allowed at all.', unlock: 'ban' }, { who: 'You', text: 'Why would anyone stop a newspaper?' }, { who: 'Sailor', text: 'Some leaders did not want people to read it.' }, { who: 'Sailor', text: 'But the news still found its readers.' }]
       : [{ who: 'Sailor', text: 'Good day! I work on a ship. We visit many ports.' }, { who: 'You', text: 'Will you take some papers with you?' }, { who: 'Sailor', text: 'Gladly. People far away want news from Harlem.' }, { who: 'Sailor', text: 'Some officers do not like this paper. How should I carry it?', choices: [ship('all', 'Take every bundle', 'Every bundle. Then many people can read it.'), ship('split', 'Share them with your friends', 'Small bundles, shared out. Then not all are lost if one is found.'), ship('hold', 'Take only a few', 'A few. Safer for me, but fewer people will read it.')] }],
@@ -1349,7 +1365,7 @@ const DOCK_PEOPLE = [
   { id: 'garvey5', model: 'garvey1916', real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: DOCK_SPOTS.garvey5[0], z: DOCK_SPOTS.garvey5[1], ry: faceToward(1.4, -0.4, 0, 3), base: 'Idle', ground: 0,
     lines: () => stage === 42 ? [{ who: 'You', text: 'The ship is old. It needs many repairs.' }, { who: 'Marcus Garvey', imagined: true, text: 'Money is short. And people are waiting for a ship.' }, { who: NAR, text: 'Buy this ship now, or save for a better one?', choices: [plan('now', 'Buy it now', 'He agrees that people want a ship they can see.'), plan('wait', 'Save for a better ship', 'He listens, but a better ship would cost much more.')] }]
       : [{ who: NAR, text: 'This is Marcus Garvey. He is starting a shipping company.', unlock: 'bsl' }, { who: NAR, text: 'It is called the Black Star Line.' }, { who: NAR, text: 'People buy shares. The money will buy ships.' }, { who: NAR, text: 'He wants an honest look at the first ship.' }],
-    later: () => ({ 41: ['Marcus Garvey looks out at the old ship.'], 43: ['Marcus Garvey is reading the ship papers.'] })[stage] || ['Marcus Garvey is busy at the dock.'] },
+    later: () => ({ 41: [{ who: 'Marcus Garvey', imagined: true, text: 'There is our ship. She is old, but she is ours.' }], 43: [{ who: 'Marcus Garvey', imagined: true, text: 'I must read every one of the ship papers.' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'There is much to do at the dock.' }] },
   { id: 'clerk', model: 'clerk1919', who: 'Share clerk', label: 'Talk to the share clerk', x: DOCK_SPOTS.clerk[0], z: DOCK_SPOTS.clerk[1], ry: 0, base: 'Idle',
     lines: () => [{ who: 'Share clerk', text: 'Shares in the Black Star Line! Five dollars each.', unlock: 'shares' }, { who: 'You', text: 'What is a share?' }, { who: 'Share clerk', text: 'A small part of the company. Many people can afford one.' }, { who: 'Share clerk', text: 'If the company does well, the owners do well too.' }],
     later: () => ['Shares, five dollars each!', 'Come and join us.'] },
@@ -1448,7 +1464,7 @@ const LIB_PEOPLE = [
     later: () => ({ 50: ['Please talk to the three visitors first.'], 52: ['The Declaration is on the table by the door. Please read it.'] })[stage] || ['A busy day, but a good one.'] },
   { id: 'garvey6', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: 0, z: -4.5, ry: 0, base: 'Idle', ground: 0.4,
     lines: () => [{ who: NAR, text: 'Marcus Garvey welcomes the delegates to Liberty Hall.', unlock: 'convention', act: 'Greet' }, { who: NAR, text: 'They have come from many countries.' }, { who: NAR, text: 'This month they write down the rights they want.' }, { who: 'Marcus Garvey', sourced: true, text: '“But, thank God, a new day has dawned' }, { who: 'Marcus Garvey', sourced: true, text: 'and all black men of the twentieth century' }, { who: 'Marcus Garvey', sourced: true, text: 'see themselves the equal of all men.”' }, { who: 'Steward', text: ({ nurse: 'I told Mr Garvey you helped the nurse first.', delegate: 'I told Mr Garvey you found the traveller a seat.', messenger: 'I told Mr Garvey you helped the messenger first.' })[story.helped] || 'I told Mr Garvey how you helped our guests.' }, { who: 'Steward', text: ({ nurse: 'People who care for others deserve care.', delegate: 'A long journey deserves a fair welcome.', messenger: 'Small jobs keep a big meeting going.' })[story.helped] || 'Thank you for your help.' }, { who: NAR, text: 'Marcus Garvey nods to you and smiles.', act: 'Nod' }],
-    later: () => stage >= 54 ? ['Marcus Garvey greets the delegates one by one.'] : ['Marcus Garvey is talking with the delegates.'] },
+    later: () => stage >= 54 ? [{ who: 'Marcus Garvey', imagined: true, text: 'Welcome. You have come so far to be here.' }] : [{ who: 'Marcus Garvey', imagined: true, text: 'I must speak with the delegates now.' }] },
 ];
 for (const n of LIB_PEOPLE) initPerson(n);
 let libLoading = null;

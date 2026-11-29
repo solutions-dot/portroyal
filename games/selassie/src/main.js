@@ -68,7 +68,7 @@ import {
   TALK,
   FLAVOUR,
   CARDS,
-  PLACE_NAMES,
+  PLACE_NAMES, LINE_MOOD
 } from "./content.js";
 import {
   $,
@@ -1026,7 +1026,7 @@ const DIR = createDirector({
   read: readArrival,
   fast: QUICK,
 });
-const DC = createDialogueCast({ voiceBusy: SV.busy });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || n.historical) return;
   const response = story.talk(n.id),
