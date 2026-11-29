@@ -28,7 +28,7 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl } from '../../../engine/audio.js';
 import { collapse } from '../../../engine/collapse.js';   /* the ward falls in pieces, as Port Royal's houses do (engine/collapse.js) */
-import { model, onLoadFail } from '../../../engine/loader.js';
+import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { slideWalls, walkRoute, segmentHitsWall } from '../../../engine/placement.js';
 import { lead, stop as stopFollow, tick as followTick, isLeading, watch as followWatch, drive } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -263,7 +263,7 @@ async function loadScene(i) {   /* build the place and load the bodies this chap
   const light = (e) => /^(woman_|woman57$|man_|girl$|boy$)/.test(e.base) && !e.props;
   const MEN = ['man_shirt', 'man_work', 'man_elder'];   /* the crowd's men in shirtsleeves wear the same pieces, so one with no face left (he carries a case: a full body, one face) takes another body */
   spreadBodies(specs.extras, (b, e) => (light(e) && FACE_VARIANTS[b]) || 0, { near: 4, fixed: specs.people, alts: (e) => (MEN.includes(e.base) && (e.hide || []).includes('Waistcoat') && e.hat === false ? MEN : null) });   /* engine/faces.js: no two copies of one body with the same face within 4 m of each other */
-  for (const e of specs.extras) e.bodyId = light(e) ? e.base + (e.variant || '') + '_lo' : e.base; for (const e of specs.people) e.bodyId = e.base;   /* background figures get a light copy */
+  for (const e of specs.extras) e.bodyId = light(e) ? e.base + (e.variant || '') + '_lo' : e.base; for (const e of specs.people) e.bodyId = (isTouch) ? modelVariant(e.base, '_lo') : e.base;
   await Promise.all([...new Set([...specs.people, ...specs.extras].map((s) => s.bodyId))].map(loadBase)); return specs;
 }
 /* a chapter's bodies, unpacked ahead of time (startup, or engine/preload.js work() while the chapter before it is played). Each set is used once:

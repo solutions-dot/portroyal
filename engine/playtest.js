@@ -71,6 +71,7 @@
     const stored = document.querySelector('script[data-pastport-app]');
     if (!stored) return;
     const app = document.createElement('script');
+    if (stored.hasAttribute('data-pastport-module')) app.type = 'module';
     app.src = stored.dataset.pastportApp;
     app.addEventListener('error', () => accessMessage('Game did not load', 'Please try opening it again.'));
     stored.replaceWith(app);

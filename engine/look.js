@@ -424,4 +424,9 @@ export function draw(renderer, scene, camera) {
   } finally {
     if (h) { scene.environment = e0; scene.environmentIntensity = i0; h.intensity = hi0; }
   }
+  // The artwork covers the opaque canvas until a ready scene has actually drawn.
+  if (!st.startupArtCleared && !document.getElementById('start')?.disabled) {
+    document.getElementById('pp-startup-art')?.remove();
+    st.startupArtCleared = true;
+  }
 }
