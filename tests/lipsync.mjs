@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { soundsOf, wordUnits, numberWords } from '../tools/audio/sounds.mjs';
-import { align, toTrack, linesOf } from '../tools/audio/liptrack.mjs';
+import { align, alignAnchored, toTrack, linesOf } from '../tools/audio/liptrack.mjs';
 import { readTrack, VISEMES } from '../engine/face.js';
 
 const codes = (w) => wordUnits(w).map((u) => u.code).join('');
@@ -41,4 +41,11 @@ test('every game: each recorded character line has a lip track, and no track is 
     assert.ok(fs.existsSync(`${dir}/lips.json`), `${game}: no voices/lips.json (node tools/audio/lipsync.mjs ${game})`); const lips = JSON.parse(fs.readFileSync(`${dir}/lips.json`, 'utf8'));
     const missing = lines.filter((l) => !lips[l.file]).map((l) => l.file); assert.deepEqual(missing, [], `${game}: recorded lines with no lip track (node tools/audio/lipsync.mjs ${game})`);
     for (const [f, tr] of Object.entries(lips)) { assert.ok(fs.existsSync(`${dir}/${f}`), `${game}: a lip track for ${f}, which is not there`); assert.match(tr, /^[A-Z]0([A-Z]\d+)*$/, `${game}: ${f}`); for (const [, c] of readTrack(tr)) assert.ok(VISEMES[c], `${game}: ${f} uses a shape the face does not have`); } }
+});
+
+test('word times from the recogniser: a word that cannot fit, or a missed word, never loses its mouth movements', () => {
+  const voiced = clip([[90, 0.9, 0.05]]), words = soundsOf('a ship'), codes = (segs) => segs.filter((x) => x.kind !== 'x').map((x) => x.code).join('');
+  assert.match(codes(alignAnchored(voiced, words, [['a', 0, 0.3], ['ship', 0.3, 0.32]])), /C.*I.*P/, 'ship is still mouthed when its time is too short');
+  const bee = alignAnchored(clip([[80, 0.9, 0.05]]), soundsOf('a bee'), [['bee', 0.5, 0.8]]), first = bee.find((x) => x.code === 'E'), gap = bee.find((x) => x.kind === 'x' && x.a < 40 && x.b > 10);
+  assert.ok(first && first.b - first.a > 5, 'the missed word keeps its time'); assert.ok(!gap, 'no silence laid over it');
 });

@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 /* word times from Vosk (a free, offline speech recogniser) when it is set up: VOSK_PYTHON (a Python with the vosk package) and VOSK_MODEL (its English model
    folder), see docs/AUDIO.md. Without them the tracks are made from the clip alone. */
 const VP = process.env.VOSK_PYTHON, VM = process.env.VOSK_MODEL;
-function anchorsFor(items) { if (!VP || !VM || !items.length) return {}; const r = spawnSync(VP, ['tools/audio/vosk_words.py', VM], { input: JSON.stringify(items), maxBuffer: 256e6, encoding: 'utf8' }); if (r.status) { console.log('vosk failed: ' + r.stderr.slice(-300)); return {}; } return JSON.parse(r.stdout); }
+function anchorsFor(items) { if (!VP || !VM || !items.length) return {}; const r = spawnSync(VP, ['tools/audio/vosk_words.py', VM], { input: JSON.stringify(items), maxBuffer: 256e6, encoding: 'utf8' }); if (r.error || r.status !== 0) { console.log('vosk failed, the tracks are made from the clips alone: ' + (r.error ? r.error.message : String(r.stderr).slice(-300))); return {}; } try { return JSON.parse(r.stdout); } catch (e) { console.log('vosk gave no word times: ' + e.message); return {}; } }
   const A = process.argv.slice(2), opt = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
   const games = A.includes('--every') ? fs.readdirSync('games').filter((g) => !g.startsWith('_') && fs.existsSync(`games/${g}/site/voices`)) : A.filter((a, i) => !a.startsWith('--') && A[i - 1] !== '--only').slice(0, 1);
   if (!games.length) { console.error('say which game: node tools/audio/lipsync.mjs <game>'); process.exit(1); }

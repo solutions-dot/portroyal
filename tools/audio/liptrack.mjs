@@ -86,9 +86,11 @@ export function alignAnchored(feat, words, anchors) {
   while (i < words.length) {
     let k = i; while (k < words.length && !at[k]) k++;   /* words i..k-1 have no time of their own; k (if any) has */
     const end = k < words.length ? step(at[k][1]) : feat.n, group = words.slice(i, k);
-    if (group.length) { const part = slice(feat, from, Math.max(from + 1, end)), segs = align(part, group); if (segs) for (const s of segs) out.push({ ...s, a: s.a + from, b: s.b + from }); }
-    if (k < words.length) { const a = step(at[k][1]), b = Math.max(a + 2, step(at[k][2])); if (a > from) out.push({ code: 'X', kind: 'x', a: from, b: a });
-      const segs = align(slice(feat, a, b), [{ ...words[k], pause: false }], { tight: true }); if (segs) for (const s of segs) out.push({ ...s, a: s.a + a, b: s.b + a }); from = b; }
+    if (group.length) { const part = slice(feat, from, Math.max(from + 1, end)), segs = align(part, group); if (!segs) return align(feat, words);   /* the words the recogniser missed do not fit the time it left them: lay the whole line from the clip instead */
+      for (const s of segs) out.push({ ...s, a: s.a + from, b: s.b + from }); }
+    if (k < words.length) { const a = step(at[k][1]), b = Math.max(a + 2, step(at[k][2])); if (a > from && !group.length) out.push({ code: 'X', kind: 'x', a: from, b: a });   /* silence only where no missed word was laid */
+      const segs = align(slice(feat, a, b), [{ ...words[k], pause: false }], { tight: true }); if (!segs) return align(feat, words);   /* a word shorter than its sounds can be: never a track with the word left out */
+      for (const s of segs) out.push({ ...s, a: s.a + a, b: s.b + a }); from = b; }
     else from = feat.n;
     i = k + 1; }
   if (from < feat.n) out.push({ code: 'X', kind: 'x', a: from, b: feat.n });
