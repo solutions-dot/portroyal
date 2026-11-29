@@ -581,11 +581,19 @@ function maima({ night = false } = {}) {
   Q.group.add(moonLight);
   if (night) moon.material.uniforms.k.value = 0;
   /* the cake on the buren turns over (look-shot) */
+  /* a turning stick (the text says you flip it with a stick): it slides in under the cake's edge, lifts it over and draws back */
+  const stick = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.013, 0.62, 6), new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.9 })); m.rotation.z = Math.PI / 2; m.position.x = 0.31; stick.add(m); }
+  stick.visible = false; stick.userData.noBatch = true; bur.add(stick);
   Q.reveal.buren = (k) => {
-    k = Math.min(1, +k);
+    k = Math.max(0, Math.min(1, +k || 0));
     const c = bur.userData.cake, e = sm(k);
-    c.position.y = 0.33 + Math.sin(e * Math.PI) * 0.18;
+    /* up, over and down; turned over, it sits a cake's thickness higher, so it lies on the griddle and not inside it (it sank out of sight) */
+    c.position.y = 0.33 + Math.sin(e * Math.PI) * 0.18 + 0.018 * e;
     c.rotation.x = e * Math.PI;
+    const inn = Math.min(1, k / 0.18), out = Math.max(0, (k - 0.78) / 0.22);
+    stick.visible = k > 0.001 && k < 0.999;
+    stick.position.set(0.05 + 0.32 * (1 - inn) + 0.36 * out, 0.345 + Math.sin(e * Math.PI) * 0.16, 0.0);
+    stick.rotation.set(0, 0.25, -0.18 - Math.sin(e * Math.PI) * 0.35);
   };
   Q.lookViews = {
     lookout: { p: [0.2, 1.55, -9.5], look: [BAY.ships[0][0] + 3.3, BAY.y + 2.5, BAY.shipZ], fov: 8 },

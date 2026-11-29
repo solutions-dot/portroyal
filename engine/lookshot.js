@@ -81,7 +81,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         /* the camera creeps a little toward the thing while it acts, as a storybook page is leaned in to */
         push = p.clone().lerp(look, o.push ?? 0.12);
       S = {
-        o, t: 0, phase: "in", resolve,
+        o, t: 0, at: 0, phase: "in", resolve,
         p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: fov(),
         p, push, q: aim(p, look), qPush: aim(push, look), f1: o.view.fov || 40,
         inT: reduced ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
@@ -149,6 +149,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       if (s.t >= (reduced ? 0.01 : 0.9)) {
         s.phase = "act";
         s.t = 0;
+        s.at = 0;   /* the thing's own clock: it acts in one smooth movement, never held for a voice */
       }
     } else if (s.phase === "act" || s.phase === "hold") {
       const k = ease(s.t / Math.max(s.act, s.lines.length * s.line));
@@ -156,7 +157,10 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
       if (s.phase === "act") {
-        s.o.reveal?.(s.share + (1 - s.share) * Math.min(1, s.t / s.act));
+        /* the action runs on its own clock (s.at). It used the lines' clock, which is held while a line is read aloud, so a 2.2 s action froze part
+           way until the first line ended (owner, 29 November 2026: Xaymaca's cassava "gets interrupted in the flip") */
+        if (!L.paused) s.at = (s.at || 0) + Math.min(dt, 0.1);
+        s.o.reveal?.(s.share + (1 - s.share) * Math.min(1, s.at / s.act));
         /* each line waits for its narration, then a pause to breathe before the next line or the pull back (owner, 27 November 2026: the
            scenes cut through the voice with no space). BREATH seconds of quiet after every spoken line. */
         const busy = voiceBusy();
@@ -165,7 +169,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         if (s.said >= 0 && s.t >= (s.said + 1) * s.line - 0.001 && !settled) s.t = (s.said + 1) * s.line - 0.001;   /* held just short of the next line (held exactly on it, floor() below started the next line anyway: every look read over its own voice, owner, 28 November 2026) */
         const i = Math.min(s.lines.length - 1, Math.floor(s.t / s.line));
         if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; }
-        if (s.t >= s.act && s.t >= s.lines.length * s.line && settled) {
+        if (s.at >= s.act && s.t >= s.lines.length * s.line && settled) {
           s.o.reveal?.(1);
           s.phase = "hold";
           const r = s.resolve;
