@@ -29,7 +29,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.js';   /* background people who walk, chat, work and play (docs/STANDARD.md, "Ambient life") */
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, gullCry, chirp, mixBeds, bedTest } from '../../../engine/audio.js';
-import { model, onLoadFail } from '../../../engine/loader.js';
+import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
 import { carryLoad } from '../../../engine/carryload.js';   /* a carried load goes down on the ground and is taken up with the bend (docs/ENGINE.md, "Carried loads") */
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
@@ -260,7 +260,7 @@ function ensurePlace(id) {   /* the place with its people: loads the bodies it n
       settle: (e) => settle(P, e),
     });
     if (__DEV__ && /[?&]faces/.test(location.search)) console.log('FACES ' + P.id + ' ' + [...P.specs.people, ...P.specs.extras].filter((e) => new RegExp(new URLSearchParams(location.search).get('faces') || '.').test(e.base)).map((e) => `${e.id || e.name || ''}:${e.base}${e.variant || ''}${e.props ? '+props' : ''} ${e.life ? e.life.kind : ''}[${reachOf(e).map((v) => v.toFixed(0))}]`).join(' | '));   /* ?faces=woman57 : who got which face, and the box each one stays in */
-    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = e.base;   /* people you talk to get the full body; background figures get a light copy */
+    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = (isTouch) ? modelVariant(e.base, '_lo') : e.base;
     const bases = new Set([...P.specs.people, ...P.specs.extras].map((s) => s.bodyId)); await Promise.all([...bases].map(loadBase));
     const mk = (s, talk) => { const n = Object.assign(s, { talked: false, heard: 0, hx: s.x, hz: s.z, ry0: s.ry || 0, walking: false, wait: 1 + Math.random() * 2, i: 0, extra: !talk }); n.m = makeBody(s); n.m.visible = false; P.group.add(n.m); n.ctl = n.m.userData.anim; P.bodies.push(n.m); P.npcs.push(n); return n; };
     P.specs.extras.forEach((e, i) => { e.id = e.id || e.base + '#' + i; });   /* every background person has a name of their own in the checks' reports */

@@ -11,6 +11,11 @@ const shared = typeof __SHAREDMODELS__ !== 'undefined' ? __SHAREDMODELS__ : {};
 export const modelUrl = (n) => Object.prototype.hasOwnProperty.call(shared, n)
   ? '../../../shared-models/' + MV[n] + '/' + n + '.js'
   : 'models/' + n + '.js' + (MV[n] ? '?v=' + MV[n] : '');
+/* Select the first packed variant available on this build. */
+export function modelVariant(base, ...suffixes) {
+  for (const suffix of suffixes) if (Object.prototype.hasOwnProperty.call(MV, base + suffix)) return base + suffix;
+  return base;
+}
 /* Ask the browser to fetch these models in the background, so they are already here when the next part of the game needs them. */
 export function prefetch(names) { const c = navigator.connection; if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;   /* not on a slow or data-saving connection */
   for (const n of names) { if (document.querySelector('link[data-pf="' + n + '"]')) continue; const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = modelUrl(n); l.dataset.pf = n; document.head.appendChild(l); } }

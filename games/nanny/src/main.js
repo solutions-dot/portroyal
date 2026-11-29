@@ -28,7 +28,7 @@ import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on t
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, mixBeds, bedTest } from '../../../engine/audio.js';
-import { model, onLoadFail } from '../../../engine/loader.js';
+import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, spreadArms, steadyLoad } from '../../../engine/grip.js';
 import { auditReveals } from '../../../engine/audit-reveal.js';
 import { snapMeshes, auditPlace as auditPlaceE, auditHeld, auditHeldClip, auditCloth, auditBodies, hiddenWith } from '../../../engine/audit.js';
@@ -188,7 +188,7 @@ function ensurePlace(id) {   /* the place with its people: loads the bodies it n
   return (placeLoading[id] = (async () => {
     lifeFor(P); settle(P);   /* life.js: what each person does when the story does not need them (engine/ambient.js) */
     spreadBodies(P.specs.extras, (b) => FACE_VARIANTS[b] || 0, { near: 9, fixed: P.specs.people });   /* 9 m: people walk about and meet */   /* engine/faces.js: no two copies of one body with the same face within 4 m */
-    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = e.base;   /* people you talk to get the full body; background figures get a light copy */
+    for (const e of P.specs.extras) e.bodyId = e.base + (e.variant || '') + '_lo'; for (const e of P.specs.people) e.bodyId = (isTouch) ? modelVariant(e.base, '_lo') : e.base;
     const bases = new Set([...P.specs.people, ...P.specs.extras].map((s) => s.bodyId)); await Promise.all([...bases].map(loadBase));
     const mk = (s, talk) => { if (s.ground === undefined) s.ground = P.G.h(s.x, s.z); else s.fixedGround = true; const n = Object.assign(s, { talked: false, heard: 0, hx: s.x, hz: s.z, ry0: s.ry || 0, walking: false, wait: 1 + Math.random() * 2, i: 0, extra: !talk, cue: !!s.hiddenNow }); n.m = makeBody(s); if (!s.fixedGround) n.m.userData.groundAt = (gx, gz) => P.G.h(gx, gz);   /* everyone on the land stands on the ground under each foot (engine/anim.js groundFeet): on a slope a foot no longer sinks into the hill (owner, 17 November 2026) */ n.m.visible = false; P.group.add(n.m); n.ctl = n.m.userData.anim; P.bodies.push(n.m); P.npcs.push(n); return n; };
     P.people = P.specs.people.map((s) => mk(s, true)); P.extras = P.specs.extras.map((s) => mk(s, false)); P.people.forEach(addMark); makeLife(P);

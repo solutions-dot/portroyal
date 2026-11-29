@@ -13,7 +13,7 @@ import * as THREE from "three";
 import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
-import { model, onLoadFail } from "../../../engine/loader.js";
+import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
 import { grip, gripTick, spreadArms } from "../../../engine/grip.js";
 import { createAmbient, onKeepOff } from "../../../engine/ambient.js";
 import {
@@ -354,7 +354,7 @@ async function buildWorld(id, animationsReady) {
   const specs = Q.specs.map((s) => ({
     ...CAST[s.id],
     ...s,
-    bodyId: CAST[s.id].base + "_focus",
+    bodyId: phone ? modelVariant(CAST[s.id].base, "_crowd", "_phone", "_focus") : CAST[s.id].base + "_focus",
   }));
   const tier = phone ? "_phone" : "_crowd";
   const rooftops = [

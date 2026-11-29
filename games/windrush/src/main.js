@@ -12,7 +12,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
-import { model, onLoadFail } from "../../../engine/loader.js";
+import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
 import { steadyLoad, spreadArms, gripTick, grip } from "../../../engine/grip.js";
@@ -269,11 +269,11 @@ function holdThing(m, kind) {
   }
   m.userData.held = [{ obj, bone: "RightHand", label }];
 }
-function ensure(id) {
+function ensure(id, animationsReady) {
   return worlds[id]
     ? Promise.resolve(worlds[id])
     : worldLoads[id] ||
-        (worldLoads[id] = buildWorld(id).catch((e) => {
+        (worldLoads[id] = buildWorld(id, animationsReady).catch((e) => {
           delete worldLoads[id];
           for (const o of scene.children.filter((o) => o.name === id))
             scene.remove(o);
@@ -285,7 +285,7 @@ function ensure(id) {
    only waits as before. ahead() is not used: a place's people are known only once buildPlace has run, and the job downloads them itself. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
 const { nextPlace, prepare, releaseFar } = PLACES;   /* engine/preload.js: the next place built and warmed in quiet moments, far places let go */
-async function buildWorld(id) {
+async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -297,18 +297,15 @@ async function buildWorld(id) {
   const specs = Q.specs.map((s) => ({
     ...CAST[s.cast],
     ...s,
-    bodyId: CAST[s.cast].base + (s.raw ? "" : "_focus"),
+    bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base + "_focus",
   }));
   const extras = Q.ambient.map((s) => ({
     ...CROWD[s.look],
     ...s,
     base: s.look + (s.raw ? "" : phone ? "_phone" : "_crowd"),
   }));
-  await Promise.all(
-    [...new Set([...specs, ...extras].map((n) => n.bodyId || n.base))].map(
-      loadBase,
-    ),
-  );
+  const bodies = new Set([...specs, ...extras].map((n) => n.bodyId || n.base));
+  await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
   const keepOff = Q.keepOff;
   Q.life = createAmbient({
     walls: Q.walls,
@@ -1395,12 +1392,18 @@ onLoadFail(() => {
 });
 (async () => {
   try {
-    loadClips(await model("anims"));
-    $("bar").style.width = "25%";
-    const Q = await ensure("harbour48");
-    current = "harbour48";
-    Q.group.visible = true;
-    light(Q);
+    const entryPlace = STEPS[saved?.stage]?.place || STEPS[10].place;
+    const showTitleScene = !phone || entryPlace === "harbour48";
+    const animationsReady = model("anims").then((clips) => [clips]).then((packs) => {
+      for (const clips of packs) loadClips(clips);
+      $("bar").style.width = "25%";
+    });
+    const [Q] = await Promise.all([ensure(showTitleScene ? "harbour48" : entryPlace, animationsReady), animationsReady]);
+    if (showTitleScene) {
+      current = Q.id;
+      Q.group.visible = true;
+      light(Q);
+    }
     $("bar").style.width = "100%";
     ready = true;
     $("start").disabled = false;
@@ -1411,7 +1414,7 @@ onLoadFail(() => {
     requestAnimationFrame(frame);
     /* engine/preload.js: the player is reading, not moving, while a panel (a conversation, a card, the journal), the chapter fade or the title is on screen */
     setQuiet(() => openPanel() || !$("fade").hidden || !$("title").hidden);
-    prepare(STEPS[saved?.stage]?.place || STEPS[10].place); /* the place Start opens, built behind the title */
+    if (showTitleScene) prepare(entryPlace);
     if (__DEV__) {
       const { dev } = await import("./dev.js");
       await dev({
