@@ -419,13 +419,20 @@
     sync();
   }
 
+  /* The settings server must never stop a game from loading (owner, 29 November 2026: "nothing seems to be loading").
+     If /api/pastport is slow or down, the game loads with the last settings this device saw, or with none: the page's
+     own built-in age (data-age) still keeps a Mature 13+ game behind its prompt. */
+  const lastKey = 'pastport-settings';
+  const lastSettings = () => { try { return JSON.parse(localStorage.getItem(lastKey)) || {}; } catch { return {}; } };
   document.addEventListener('DOMContentLoaded', async () => {
+    let settings;
     try {
-      const settings = await config;
-      if (game) allowGame(settings);
-      if (settings.playtest) analyticsFooter();
+      settings = await config;
+      try { localStorage.setItem(lastKey, JSON.stringify({ games: settings.games || {} })); } catch { /* private mode */ }
     } catch {
-      if (game) accessMessage('Game settings could not load', 'Please return to the menu and try again.');
+      settings = lastSettings();
     }
+    if (game) allowGame(settings);
+    if (settings.playtest) analyticsFooter();
   });
 })();
