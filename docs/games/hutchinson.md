@@ -197,6 +197,6 @@ Checks: `?auto=1` AUTO END 68, FLOW 0; `?test=audit` AUDIT 0 in all five places 
 ## 29 November 2026
 
 - The mules and cows have their bodies again: the startup work had removed the line that loads them (`tests/model-loaders.mjs` now catches that).
-- The far castle stands on its hill's level top (`engine/hills.js` `flat`); it hung over a domed hill.
+- The far castle stands on its hill's level top (`engine/hills.js` `flat`, 17 m across) on a stone footing that runs down into the hill; it hung over a domed hill, then over the edges of a top that was too small (owner, 29 November 2026). The rocks (`W.rocks`) are a low limestone outcrop, not three pale blobs.
 - The huts' doors hang on their jambs and their windows have hinged board shutters; their clay walls are `engine/house-detail.js` `daubTex`.
 - A darker look for the search, the hall and the sinkhole (stages 45 to 58) only.
