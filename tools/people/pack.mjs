@@ -113,13 +113,21 @@ function splitFaces(doc, goal) {
       const out = [...face, ...top];
       const used = new Map(); for (const i of out) if (!used.has(i)) used.set(i, used.size);
       const q = doc.createPrimitive().setMaterial(p.getMaterial()).setMode(p.getMode());
-      for (const sem of p.listSemantics()) { const A = p.getAttribute(sem), B = A.clone(), size = A.getElementSize(), src = A.getArray(), dst = new src.constructor(used.size * size);
-        for (const [i, k] of used) for (let c = 0; c < size; c++) dst[k * size + c] = src[i * size + c]; q.setAttribute(sem, B.setArray(dst)); }
+      copyPart(doc, p, q, used);
       q.setIndices(doc.createAccessor().setType('SCALAR').setArray(Uint32Array.from(out, (i) => used.get(i))).setBuffer(p.getIndices().getBuffer()));
       p.setIndices(p.getIndices().clone().setArray(Uint32Array.from(rest))); mesh.addPrimitive(q); made.push(q);
     }
   }
   return made;
+}
+/* a piece cut out of a primitive (the face, the hands) keeps every point attribute and every shape key (morph target) of the points it uses, renumbered:
+   glTF wants every primitive of a mesh to carry the same shapes, and without its shape the face stayed shut while the rest of the jaw moved (MouthOpen,
+   docs/TALKING_FACES.md, 29 November 2026) */
+function copyPart(doc, p, q, used) {
+  const pick = (A) => { const B = A.clone(), size = A.getElementSize(), src = A.getArray(), dst = new src.constructor(used.size * size);
+    for (const [i, k] of used) for (let c = 0; c < size; c++) dst[k * size + c] = src[i * size + c]; return B.setArray(dst); };
+  for (const sem of p.listSemantics()) q.setAttribute(sem, pick(p.getAttribute(sem)));
+  for (const t of p.listTargets()) { const nt = doc.createPrimitiveTarget(t.getName()); for (const sem of t.listSemantics()) nt.setAttribute(sem, pick(t.getAttribute(sem))); q.addTarget(nt); }
 }
 /* the hands, like the face, are kept out of the general simplification (owner, 17 November 2026: "fingers ... we did it before ... this regression"). Since the face
    got its own share of triangles (splitFaces), the rest of the skin was cut harder and every finger collapsed into a long spike. Triangles bound wholly to hand and finger
@@ -137,7 +145,7 @@ function splitHands(doc, keepFrac) {
       if (target < out.length) { const pos = p.getAttribute('POSITION').getArray(); out = MeshoptSimplifier.simplify(out, pos instanceof Float32Array ? pos : Float32Array.from(pos), 3, target, 0.01, ['LockBorder'])[0]; }
       const used = new Map(); for (const i of out) if (!used.has(i)) used.set(i, used.size);
       const q = doc.createPrimitive().setMaterial(mat).setMode(p.getMode());
-      for (const sem of p.listSemantics()) { const A = p.getAttribute(sem), B = A.clone(), size = A.getElementSize(), src = A.getArray(), dst = new src.constructor(used.size * size); for (const [i, k] of used) for (let c = 0; c < size; c++) dst[k * size + c] = src[i * size + c]; q.setAttribute(sem, B.setArray(dst)); }
+      copyPart(doc, p, q, used);
       q.setIndices(doc.createAccessor().setType('SCALAR').setArray(Uint32Array.from(out, (i) => used.get(i))).setBuffer(p.getIndices().getBuffer()));
       p.setIndices(p.getIndices().clone().setArray(Uint32Array.from(rest))); mesh.addPrimitive(q); made.push(q); } }
   return made;
@@ -159,8 +167,9 @@ for (const n of names) {
       const sum = (k) => prims.filter((x) => x.kind === k).reduce((a, x) => a + x.n, 0);
       const only = async (kind, r, error) => {   /* simplify the pieces of one kind and put every other piece back as it was; edges of cloth (hems, cuffs, necklines) are never moved, so they stay clean */
         if (r >= 1) return;
-        const save = prims.filter((x) => x.kind !== kind).map((x) => ({ p: x.p, idx: x.p.getIndices().clone(), at: x.p.listSemantics().map((k) => [k, x.p.getAttribute(k).clone()]) }));
-        await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: r, error, lockBorder: true })); for (const k of save) { k.p.setIndices(k.idx); for (const [nm, at] of k.at) k.p.setAttribute(nm, at); } };
+        const save = prims.filter((x) => x.kind !== kind).map((x) => ({ p: x.p, idx: x.p.getIndices().clone(), at: x.p.listSemantics().map((k) => [k, x.p.getAttribute(k).clone()]),
+          tg: x.p.listTargets().map((t) => [t, t.listSemantics().map((k) => [k, t.getAttribute(k).clone()])]) }));   /* the shapes too (MouthOpen): restored with the points, or they no longer match them */
+        await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: r, error, lockBorder: true })); for (const k of save) { k.p.setIndices(k.idx); for (const [nm, at] of k.at) k.p.setAttribute(nm, at); for (const [t, list] of k.tg) for (const [nm, at] of list) t.setAttribute(nm, at); } };
       if (light) {   /* a light copy: the clothes keep more of their shape than the skin does (a shirt cut to a tenth crumples, and specks of it show through the waistcoat), and the body pays for it */
         const cl = sum('cloth'); if (cl) await only('cloth', Math.min(CLOTH_KEEP, 1900 / cl), 0.004);   /* at most about 1,900 triangles of cloth, so the face keeps its share and a body with a long full skirt stays light */
         const clNow = prims.filter((x) => x.kind === 'cloth').reduce((a, x) => a + x.p.getIndices().getCount() / 3, 0);

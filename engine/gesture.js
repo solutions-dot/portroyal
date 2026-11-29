@@ -16,6 +16,8 @@
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
 import { isBanned } from './rule4.js';
+import { createMouth } from './mouth.js';
+import { sharedVoice } from './filmvoice.js';
 import { isSeated, HAND_TALK } from './anim.js';
 
 /* the mood table (docs/CAST_MOTION.md, section 3). speak / listen: standing; sitSpeak / sitListen: on a seat. First is the most fitting.
@@ -145,8 +147,10 @@ export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: 
 /* dev builds only: every line the dialogue model handles is listed in window.__DC_LOG (who, the text, its mood, the clip the person played and whether it was their
    own line or a reaction to yours), so a check can play a game with the autoplayer and read back what every person did on every line. Dropped from public builds. */
 const devLog = (e) => { if (typeof __DEV__ === 'undefined' || !__DEV__ || typeof window === 'undefined') return; (window.__DC_LOG ||= []).push(e); };
-export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...rest } = {}) {
+export function createDialogueCast({ voiceBusy = () => false, moods = {}, level = null, ...rest } = {}) {
   const cast = createLineCast({ voiceBusy, ...rest }), last = new WeakMap();
+  /* the speaker's mouth follows their voice (engine/mouth.js): set for each line, closed for the player's own lines, told lines and the end of the talk */
+  const mouth = createMouth({ level: level || (() => { try { return sharedVoice().level(); } catch (e) { return 0; } }), raf: rest.raf === null ? null : undefined });
   const api = {
     line(line, { body, isMe = false, seated, pose, scene = null } = {}) {
       const told = !!line && !line.who && !isMe;   /* a line the story tells (no speaker): nobody gestures to it, unless it names what the person does (act) */
@@ -160,11 +164,12 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
       if (line.anim && has(line.anim)) { cast.speak(ctl, line.anim, line.text); last.set(ctl, line.anim); return { mood: say.mood, speak: line.anim, listen: null }; }
       const g = chooseGesture(p, say, { has, last: last.get(ctl) || null, scene }); if (g.speak) cast.speak(ctl, g.speak, line.text); last.set(ctl, g.speak); return g;
     },
-    end() { cast.stop(); },
+    end() { cast.stop(); mouth.stop(); },
+    mouth,   /* the mouth driver, for checks */
     tick: cast.tick,
   };
   const line0 = api.line;
-  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
+  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.who && !o.isMe && o.body) mouth.speak(o.body); else mouth.stop(); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
   return api;
 }
 

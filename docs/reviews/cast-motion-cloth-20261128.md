@@ -8,7 +8,7 @@ The speech work (`docs/CAST_MOTION.md`) gives people clips they did not play in 
 |---|---|---|---|
 | Symon Benning | Port Royal | In `SitDisbelief` (his main pose after the earthquake: hunched, head in hands) the back of his sleeveless coat stays as one rounded shell instead of following his back, and breeches show along the coat's front edge across his lap (`Breeches shows through Coat` 166 points, mostly behind the apron). | before this work (the committed body had it too) |
 | Abba | Port Royal | Seated (the boat): `SkirtSeat shows through ApronSeat`, 12 points, up to 5.3 mm. More lift (`apronseatlift`) made it worse; needs another approach. | before this work |
-| The interpreter (`xa_interp`) | Xaymaca | Skin shows through the shirt at the shoulder (12 to 19 mm), worse on `Sad1` and `Sad2`. | before this work (on `Idle` and `Talk1`) |
+| The interpreter (`xa_interp`) | Xaymaca | Skin shows through the shirt at the shoulder (12 to 19 mm), worse on `Sad1` and `Sad2`. Looked at close up on 29 November 2026: the points are in the armpit, hidden under the arm, and the shirt reads whole from every side; `sleevebind` was tried and changed nothing, so it was left out. Not visible: no fix needed now. | before this work (on `Idle` and `Talk1`) |
 | Diego Mendez (`xa_mendez`) | Xaymaca | 2.7 mm of neck through the coat collar in every pose. | before this work |
 | Constable (`mb_constable`) | Morant Bay | Cloth points on the trousers of the phone and crowd copies in `Idle` and `Walk`. | before this work |
 

@@ -39,6 +39,7 @@ const dir = (id) => id.includes('/') ? id.slice(0, id.lastIndexOf('/') + 1) : `.
       if (q.has('cloth')) { const marks = [], r = auditCloth(nameOf(ids[r0]), m, { poses: [[anim, f]], played: [anim], marks, after: gripTick, where: true }); document.body.dataset.cloth = (document.body.dataset.cloth || '') + 'CLOTH ' + nameOf(ids[r0]) + ' ' + anim + '@' + f + ' ' + r.lines.length + '\n' + r.lines.join('\n') + '\n';
         const dot = new THREE.MeshBasicMaterial({ color: 0xff0000, depthTest: false }), sg = new THREE.SphereGeometry(0.004, 8, 6); for (const [x, y, z] of marks) { const d = new THREE.Mesh(sg, dot); d.renderOrder = 9; d.position.set(x, y, z); scene.add(d); dots.push(d); } }
       pose(); }
+    if (q.has('mouth')) m.traverse((o) => { const d = o.morphTargetDictionary; if (d && d.MouthOpen !== undefined) o.morphTargetInfluences[d.MouthOpen] = +q.get('mouth'); });   /* mouth=0.6: the MouthOpen shape at that weight (docs/TALKING_FACES.md) */
     m.updateMatrixWorld(true);
     const bone = (n) => { let b = null; m.traverse((o) => { if (o.isBone && o.name.replace(/[:_]/g, '').toLowerCase() === 'mixamorig' + n) b = o; }); return b; };
     const head = bone('head').getWorldPosition(new THREE.Vector3()), hips = bone('hips').getWorldPosition(new THREE.Vector3()), top = bone('headtopend') ? bone('headtopend').getWorldPosition(new THREE.Vector3()) : head.clone().setY(head.y + 0.2);
