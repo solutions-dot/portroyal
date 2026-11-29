@@ -476,7 +476,9 @@ function resetTransient() { LOOK.cancel(); endSceneWarning(); hideFightSkip?.();
 async function beginChapter(i, st) {
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i]; hideCard(); closeJournal(); closeChapters(); $('dialogue').hidden = true; busy = false; talkWith = null;
   if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); await ensurePlace(CH_PLACE[i]);
-  chapterFade(C.title, C.sub, () => startScene(i, st));
+  const fade = () => chapterFade(C.title, C.sub, () => startScene(i, st));
+  if (i === 0 && st === CH_FIRST[0] && !story.metYou && !QUICK) { card(YOU.title, YOU.paras, [{ t: YOU.go, go: () => { hideCard(); story.metYou = true; saveGame(); fade(); } }]); return; }   /* who you are comes first, before the chapter title and its narration (owner, 29 November 2026: the narration came before the card) */
+  fade();
 }
 function startScene(i, st) {
   const id = CH_PLACE[i], P = PL[id]; enterPlace(id, { env: CH_ENV[i] }); state.started = true; resetScenery(P, i, st); setStage(st); showPlace(); leavesUI(); tidyPlaces(i); readyNext(i);
@@ -580,7 +582,7 @@ const ACTIONS_FOR = {
 
 /* ---------- chapter 1: the night road. Quamin leads, Mama follows; a watchman with a lantern walks the cart road. ---------- */
 ON[10] = () => { if (cur !== 'estate') return; const go = () => { say(SAY.start, 4200); SFX.owl(); };
-  if (story.metYou || QUICK) { go(); return; } card(YOU.title, YOU.paras, [{ t: YOU.go, go: () => { hideCard(); story.metYou = true; saveGame(); go(); } }]); };   /* who you are, once, before the first step */
+  go(); };   /* the who-you-are card was shown before the chapter title (beginChapter) */
 /* how each person walks with you (engine/follow.js): a guide keeps `ahead` metres in front along the trail and waits if you fall behind; a follower keeps `gap` metres
    behind (on the trail, or in your footsteps), never closer than `space`. The scenes and the place audit both read these numbers. */
 const FOLLOW = { quamin: { ahead: 4.6, side: 0.45 }, mama: { gap: 2.4, side: 0.5 }, quaminT: { ahead: 4.4 }, mamaT: { gap: 2.2, side: 0.5 }, mama5: { ahead: 3.6, side: 0.3 }, flee: (i) => ({ ahead: 7 + i * 3.2, side: i % 2 ? 0.3 : -0.3, wait: Infinity, wave: false }), phibba: { gap: 1.4, side: 0.55, space: 0.8 } };
