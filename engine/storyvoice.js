@@ -32,8 +32,10 @@ export function createStoryVoice(opts) {
     narrator,
     line(who, text, isMe) { if (!isMe && text) { seen('line', who + '|' + text); narrator.speak(who ? who + '|' + norm(text) : norm(text));   /* a line the story tells has no speaker: the Narrator clip is keyed by its plain text */ } else narrator.stop(); },
     card(title, paragraphs) {
-      /* "Chapter 3 is finished!" has a different number every time: one clip, "Chapter finished. Well done.", is read for all of them */
-      const head = /^Chapter \d+ is finished/i.test(title) ? 'Chapter finished' : title, text = head + '. ' + paragraphs.join(' ');
+      /* a chapter's end is a bell, not a voice (owner, 29 November 2026: "dont let it say \"Chapter finished\" in voice.. make it just make a sound of a
+         bell for all transitions"). The card's words still show on screen. */
+      if (/\bis finished!?\s*$/i.test(norm(title))) { narrator.stop(); return; }   /* the bell has already rung (engine/chapter-end.js chapterChime) */   /* "Chapter 3 is finished!", and Port Royal's "\u201cThe quay\u201d is finished!" */
+      const text = title + '. ' + paragraphs.join(' ');
       seen('card', text); narrator.speak(text);
     },
     stop() { narrator.stop(); },

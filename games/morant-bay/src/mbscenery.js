@@ -282,10 +282,21 @@ export function courthouse({ w = 22, d = 9, h = 4.6, arches = 7, state = "whole"
     sp.geometry.translate(0, 0, 0);
   }
   box(w + 0.5, 0.3, 0.6, trim, 0, 0.45 + h + 0.15, d / 2, g);   /* the cornice */
-  /* the doors and windows of the rooms inside the arcade, dark */
+  /* the doors and windows of the rooms inside the arcade: each opening has a plain frame, and its leaves stand open against the wall (panelled doors,
+     board shutters), with the dark room behind. They were flat black squares (owner, 29 November 2026, film review) */
+  const leafM = burnt ? CHAR : W.WM.wood, zf = d / 2 - D + 0.15;
   for (let i = 0; i < arches; i++) {
-    const x = -w / 2 + (i + 0.5) * span;
-    box(i % 2 ? 1.1 : 1.4, i % 2 ? 1.3 : 2.5, 0.05, W.WM.dark, x, 0.45 + (i % 2 ? 1.9 : 1.25), d / 2 - D + 0.17, g);
+    const x = -w / 2 + (i + 0.5) * span, door = !(i % 2), ow = door ? 1.4 : 1.1, oh = door ? 2.5 : 1.3, cy = 0.45 + (door ? 1.25 : 1.9);
+    box(ow, oh, 0.05, W.WM.dark, x, cy, zf, g);   /* the dark room beyond */
+    for (const sx of [-1, 1]) box(0.1, oh + 0.1, 0.09, trim, x + sx * (ow / 2 + 0.05), cy, zf + 0.04, g);   /* the frame */
+    box(ow + 0.3, 0.1, 0.09, trim, x, cy + oh / 2 + 0.05, zf + 0.04, g);
+    if (!door) box(ow + 0.24, 0.07, 0.16, trim, x, cy - oh / 2 - 0.03, zf + 0.07, g);   /* the sill */
+    for (const sx of [-1, 1]) {   /* the leaves, opened back against the wall either side */
+      const lf = box(ow / 2, oh - 0.04, 0.05, leafM, 0, 0, 0, g); lf.geometry.translate(-sx * ow / 4, 0, 0);
+      lf.position.set(x + sx * (ow / 2 + 0.1), cy, zf + 0.08); lf.rotation.y = Math.PI + sx * 0.22;   /* swung right round, lying back against the wall beside the opening */
+      if (door) for (const py of [-0.55, 0.45]) for (const pz of [0.03, -0.03]) box(ow / 2 - 0.16, 0.6, 0.02, trim, -sx * ow / 4, py, pz, lf);   /* two raised panels on each face of each door leaf */
+      else for (let k = 0; k < 4; k++) for (const pz of [0.03, -0.03]) box(ow / 2 - 0.08, 0.025, 0.02, trim, -sx * ow / 4, -oh / 2 + 0.2 + k * (oh - 0.4) / 3, pz, lf);   /* battens across each shutter */
+    }
   }
   /* arched end windows */
   for (const s of [-1, 1]) for (const z of [-d / 4, d / 8]) box(0.05, 1.8, 1.0, W.WM.dark, s * (w / 2 + 0.21), 2.2, z, g);

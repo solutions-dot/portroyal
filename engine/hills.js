@@ -65,17 +65,18 @@ export function hillRing(radius = 150, count = 18, hMax = 60, { seed = 3, base =
 }
 
 /* one hill standing alone. r: its foot's radius. h: its height. */
-export function woodedHill(r = 30, h = 26, seed = 1, { tone = [0.27, 0.36, 0.19], tile = 26 } = {}) {
+export function woodedHill(r = 30, h = 26, seed = 1, { tone = [0.27, 0.36, 0.19], tile = 26, flat = 0 } = {}) {   /* flat: the radius in metres of a level top in the middle, for something that stands on the hill (a castle); the hill's userData.top is its height */
   h = Math.min(h, r * 0.42);   /* never a steep pile: a hill standing alone is broad and low, with a soft foot */
   const rr = rngOf(seed * 131 + 7), N = 40, M = 12, pos = new Float32Array((N + 1) * (M + 1) * 3 + 3), uv = new Float32Array((N + 1) * (M + 1) * 2 + 2), fold = new Float32Array((N + 1) * (M + 1) + 1), idx = [];
-  const p1 = rr() * 6.28, p2 = rr() * 6.28, long = 0.75 + rr() * 0.6, turn = rr() * 3.14, ox = (rr() - 0.5) * 0.36, oz = (rr() - 0.5) * 0.36, sa = rr() * 6.28, sd = 0.42 + rr() * 0.2, sh = 0.45 + rr() * 0.3;   /* the summit sits off the middle; a shoulder stands to one side */
+  let p1 = rr() * 6.28, p2 = rr() * 6.28, long = 0.75 + rr() * 0.6, turn = rr() * 3.14, ox = (rr() - 0.5) * 0.36, oz = (rr() - 0.5) * 0.36, sa = rr() * 6.28, sd = 0.42 + rr() * 0.2, sh = 0.45 + rr() * 0.3;
+  const fr = flat > 0 ? Math.min(0.6, flat / r) : 0; if (fr) { long = 1; ox = oz = 0; sh = 0; }   /* a level top: the summit in the middle, round, no shoulder (a castle hung off the edge of the dome: owner, 29 November 2026) */   /* the summit sits off the middle; a shoulder stands to one side */
   for (let i = 0; i <= N; i++) {
     const a = (i % N) / N * Math.PI * 2, ca = Math.cos(a), sn = Math.sin(a), foot = 1 + 0.2 * Math.sin(a * 2 + p1) + 0.13 * Math.sin(a * 3 + p2) + 0.08 * Math.sin(a * 7 + p1 * 2) + 0.05 * Math.sin(a * 13 + p2), spur = vnoise(ca * 3.2 + p1, sn * 3.2 + p2, seed + 3);
     for (let j = 0; j <= M; j++) {
       const t = j / M, q = i * (M + 1) + j, rho = 1 - t, ux = ca * rho * foot, uz = sn * rho * foot;   /* j = 0 is the foot, j = M the middle */
-      const d0 = Math.hypot(ux - ox, uz - oz), main = Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d0 / (1 + Math.hypot(ox, oz) * 0.6)), 1.7)), 0.85);
+      const d0 = Math.hypot(ux - ox, uz - oz), dd = fr ? Math.max(0, (d0 - fr) / (1 - fr)) : d0, main = Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, dd / (1 + Math.hypot(ox, oz) * 0.6)), 1.7)), 0.85), onTop = fr ? sm((d0 - fr) / 0.12) : 1;
       const d1 = Math.hypot(ux - Math.cos(sa) * sd, uz - Math.sin(sa) * sd), side = sh * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d1 / 0.5), 2)), 1.2);
-      const edge = sm(t * 1.7), lumps = (fbm(ux * 2.6 + p1, uz * 2.6 + p2, 3, seed + 9) - 0.5) * 0.2 * edge, ribs = (spur - 0.5) * 0.22 * edge * (1 - main);
+      const edge = sm(t * 1.7), lumps = (fbm(ux * 2.6 + p1, uz * 2.6 + p2, 3, seed + 9) - 0.5) * 0.2 * edge * onTop, ribs = (spur - 0.5) * 0.22 * edge * (1 - main) * onTop;
       const yy = Math.max(main, side * (0.6 + 0.4 * main) + main * 0.35) * edge + lumps + ribs;
       const x0 = ux * r * long, z0 = uz * r, x = x0 * Math.cos(turn) - z0 * Math.sin(turn), z = x0 * Math.sin(turn) + z0 * Math.cos(turn);
       pos[q * 3] = x; pos[q * 3 + 1] = Math.max(0, yy) * h - 0.6 * (1 - edge); pos[q * 3 + 2] = z; uv[q * 2] = x / tile; uv[q * 2 + 1] = z / tile; fold[q] = 0.84 + 0.3 * spur;   /* laid flat from above: a lone hill is never steeper than 0.42, so it does not smear */
@@ -85,6 +86,6 @@ export function woodedHill(r = 30, h = 26, seed = 1, { tone = [0.27, 0.36, 0.19]
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, (N + 1) * (M + 1) * 3), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv.subarray(0, (N + 1) * (M + 1) * 2), 2)); geo.setIndex(idx);
   geo.computeVertexNormals(); const nr = geo.attributes.normal; for (let j = 0; j <= M; j++) { const a = j, b = N * (M + 1) + j, nx = nr.getX(a) + nr.getX(b), ny = nr.getY(a) + nr.getY(b), nz = nr.getZ(a) + nr.getZ(b), l = Math.hypot(nx, ny, nz) || 1; nr.setXYZ(a, nx / l, ny / l, nz / l); nr.setXYZ(b, nx / l, ny / l, nz / l); }
   shadeHill(geo, tone, h, seed, fold);
-  const m = new THREE.Mesh(geo, hillMat()); m.name = 'terrain'; m.userData.soft = true; m.userData.hills = true; m.castShadow = false; m.receiveShadow = true;   /* a hill is ground: trees and rocks on its slopes stand into it (engine/audit.js auditOverlap) */
+  const m = new THREE.Mesh(geo, hillMat()); m.name = 'terrain'; m.userData.soft = true; m.userData.hills = true; m.castShadow = false; m.receiveShadow = true; m.userData.top = h;   /* a hill is ground: trees and rocks on its slopes stand into it (engine/audit.js auditOverlap) */
   return m;
 }

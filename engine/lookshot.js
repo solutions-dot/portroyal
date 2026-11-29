@@ -17,7 +17,7 @@
    await LS.play({ view: { p: [x, y, z], look: [x, y, z], fov: 40 }, reveal: (k) => {}, lines: ['...'], sound: 'name' });
      eases in (about 0.8 s), then runs reveal(k) with k from 0 to 1 over `act` seconds (default 2.2) and plays the sound, shows each line in
      turn (`line` seconds each, default 2.4), and resolves while the camera still holds the close framing. reveal(1) is always the last call.
-   await LS.back();   the game's card has been read: bars out, the camera eases back to the player, input comes back
+   await LS.back();   the game's card has been read: bars out, the camera eases back to the player, level (level()), input comes back
    LS.cancel();       a change of step or place mid-shot: everything put back at once (reveal(1) is called)
    LS.paused = true   holds the moment where it is (a dev screenshot mid-action)
    LS.tick(dt)        every frame; returns true while it is driving the camera, so the game skips its own camera that frame
@@ -26,6 +26,11 @@
                  `hold` seconds while reveal runs from 0 to `share` (the glass lifts off the companion), then eases on to `view`, where reveal runs
                  from `share` to 1. Lines show in the main view.
      scope: true  a round eyepiece over the main view (a dark ring, the view seen through the glass); it fades in there and out on back().
+   cast: [{ body, clip, line }]   who does the thing (29 November 2026; owner: "Actions are really done"): a person in the shot plays `clip` when the
+                 action starts (or when story line number `line` shows), so "Grandmother lifts the cloth" is done by her, not by the cloth alone. They
+                 settle back on their own idle when the camera has eased back (or on cancel). `body` is the person's model (userData.anim) or its
+                 controller; a clip the game does not ship is skipped. The autoplayer (quick) does not play it. hold(on): for a person
+                 run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -58,13 +63,16 @@ function scope(on) {
   scopeEl.style.opacity = on ? "1" : "0";
 }
 const BREATH = 0.5;   /* seconds of quiet after a spoken look line, on top of the voice channel's own 0.6 s pause (engine/filmvoice.js PAUSE) */
-export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home }) {
+export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
   const L = { on: false, paused: false };
   let S = null;
   const aim = (p, look) => {
     const m = new THREE.Matrix4().lookAt(p, look, new THREE.Vector3(0, 1, 0));
     return new THREE.Quaternion().setFromRotationMatrix(m);
   };
+  const ctlOf = (c) => (c && (c.play ? c : c.userData && c.userData.anim)) || null;
+  const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { c.hold?.(true); (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
+  const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) { c.k.rest(); c.hold?.(false); } c.done = false; c.k = null; } };
   L.play = (o) =>
     new Promise((resolve) => {
       if (quick()) {
@@ -81,7 +89,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         /* the camera creeps a little toward the thing while it acts, as a storybook page is leaned in to */
         push = p.clone().lerp(look, o.push ?? 0.12);
       S = {
-        o, t: 0, phase: "in", resolve,
+        o, t: 0, at: 0, phase: "in", resolve,
         p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: fov(),
         p, push, q: aim(p, look), qPush: aim(push, look), f1: o.view.fov || 40,
         inT: reduced ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
@@ -92,6 +100,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     });
   L.back = () =>
     new Promise((resolve) => {
+      level?.();   /* the player's own view goes back to the standard height first; home() is read each frame, so the ease ends on it */
       if (!S || quick()) {
         L.cancel();
         resolve();
@@ -107,7 +116,9 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
     const s = S;
     S = null;
     L.on = false;
+    level?.();
     s.o.reveal?.(1);
+    castEnd(s.o);
     bars(false);
     say("");
     scope(false);
@@ -128,6 +139,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         s.phase = s.F ? "first" : "act";
         s.t = 0;
         if (s.o.sound) sound(s.o.sound);
+        castGo(s.o, -1);   /* who does the thing starts now */
         if (!s.F && s.o.scope) scope(true);
       }
     } else if (s.phase === "first") {
@@ -147,6 +159,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       if (s.t >= (reduced ? 0.01 : 0.9)) {
         s.phase = "act";
         s.t = 0;
+        s.at = 0;   /* the thing's own clock: it acts in one smooth movement, never held for a voice */
       }
     } else if (s.phase === "act" || s.phase === "hold") {
       const k = ease(s.t / Math.max(s.act, s.lines.length * s.line));
@@ -154,7 +167,10 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
       if (s.phase === "act") {
-        s.o.reveal?.(s.share + (1 - s.share) * Math.min(1, s.t / s.act));
+        /* the action runs on its own clock (s.at). It used the lines' clock, which is held while a line is read aloud, so a 2.2 s action froze part
+           way until the first line ended (owner, 29 November 2026: Xaymaca's cassava "gets interrupted in the flip") */
+        if (!L.paused) s.at = (s.at || 0) + Math.min(dt, 0.1);
+        s.o.reveal?.(s.share + (1 - s.share) * Math.min(1, s.at / s.act));
         /* each line waits for its narration, then a pause to breathe before the next line or the pull back (owner, 27 November 2026: the
            scenes cut through the voice with no space). BREATH seconds of quiet after every spoken line. */
         const busy = voiceBusy();
@@ -162,8 +178,8 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         const settled = !busy && s.quiet >= BREATH;
         if (s.said >= 0 && s.t >= (s.said + 1) * s.line - 0.001 && !settled) s.t = (s.said + 1) * s.line - 0.001;   /* held just short of the next line (held exactly on it, floor() below started the next line anyway: every look read over its own voice, owner, 28 November 2026) */
         const i = Math.min(s.lines.length - 1, Math.floor(s.t / s.line));
-        if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; }
-        if (s.t >= s.act && s.t >= s.lines.length * s.line && settled) {
+        if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i); }
+        if (s.at >= s.act && s.t >= s.lines.length * s.line && settled) {
           s.o.reveal?.(1);
           s.phase = "hold";
           const r = s.resolve;
@@ -178,6 +194,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       camera.quaternion.slerpQuaternions(s.q0, h.quat, k);
       setFov(s.f0 + (fov() - s.f0) * k);
       if (s.t >= s.outT) {
+        castEnd(s.o);
         S = null;
         L.on = false;
         freeze(false);

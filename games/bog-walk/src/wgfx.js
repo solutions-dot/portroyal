@@ -113,19 +113,7 @@ export const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
 /* ---------- the sky: a dome with a colour gradient, stars and a moon. setSky() recolours it for the time of day ---------- */
-export function makeSky() {
-  const R = 520, g = new THREE.SphereGeometry(R, 24, 14), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const dome = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); dome.renderOrder = -2; dome.frustumCulled = false;
-  const sp = new Float32Array(500 * 3), r = rng(7); for (let i = 0; i < 500; i++) { const a = r() * Math.PI * 2, e = 0.08 + r() * 0.92, rr = Math.sqrt(1 - e * e) * (R - 20); sp[i * 3] = Math.cos(a) * rr; sp[i * 3 + 1] = e * (R - 20); sp[i * 3 + 2] = Math.sin(a) * rr; }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff6e0, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false })); stars.frustumCulled = false; stars.renderOrder = -2;   /* drawn before the clouds, so a cloud covers them (owner, 21 Nov 2026: speckles in the clouds) */
-  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: cv(128, 128, (x) => { const gg = x.createRadialGradient(64, 64, 10, 64, 64, 62); gg.addColorStop(0, 'rgba(255,250,230,1)'); gg.addColorStop(0.22, 'rgba(255,248,225,0.95)'); gg.addColorStop(0.3, 'rgba(255,245,220,0.25)'); gg.addColorStop(1, 'rgba(255,245,220,0)'); x.fillStyle = gg; x.fillRect(0, 0, 128, 128); }, null, true), transparent: true, depthWrite: false, fog: false, opacity: 0 }));
-  moon.scale.set(60, 60, 1); moon.position.set(-190, 230, -380); moon.renderOrder = -1;
-  const clouds = new THREE.Group(), cr = rng(21); for (let i = 0; i < 22; i++) { const a = cr() * Math.PI * 2, e = 0.1 + cr() * 0.34, rr = R - 40, c = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.cloud(), transparent: true, depthWrite: false, fog: false, opacity: 0.8 })); c.position.set(Math.cos(a) * Math.cos(e) * rr, Math.sin(e) * rr, Math.sin(a) * Math.cos(e) * rr); const sc = 170 + cr() * 190; c.scale.set(sc, sc * 0.42, 1); c.renderOrder = -1; clouds.add(c); } clouds.frustumCulled = false;
-  const top = new THREE.Color(), hor = new THREE.Color(), c = new THREE.Color(); const pos = g.attributes.position, col = g.attributes.color;
-  function setSky(topHex, horHex, starsOn = 0, moonOn = 0, light = 1) { top.set(topHex); hor.set(horHex); for (let i = 0; i < n; i++) { const e = Math.max(0, pos.getY(i) / R); c.copy(hor).lerp(top, Math.pow(e, 0.55)); col.setXYZ(i, c.r, c.g, c.b); } col.needsUpdate = true; stars.material.opacity = starsOn * Math.max(0, Math.min(1, (0.06 - (0.2126 * top.r + 0.7152 * top.g + 0.0722 * top.b)) / 0.04));   /* top is in linear light: a night sky is about 0.01, a dusk sky 0.1 or more */   /* no stars while the sky is still light (dusk, dawn) */ moon.material.opacity = moonOn; for (const c of clouds.children) { c.material.color.copy(hor).lerp(new THREE.Color(0xffffff), 0.55).multiplyScalar(0.25 + 0.75 * light); c.material.opacity = 0.85 * (1 - starsOn * 0.75); } stars.visible = starsOn > 0.01; moon.visible = moonOn > 0.01; }
-  return { dome, stars, moon, clouds, setSky, objects: [dome, stars, moon, clouds] };
-}
+export { makeSky } from '../../../engine/sky.js';   /* one sky for every game (engine/sky.js, 28 November 2026) */
 
 /* batchStatic moved to the engine (engine/batch.js), so every game merges its scenery the same way (owner rule 10). */
 export { batchStatic } from '../../../engine/batch.js';

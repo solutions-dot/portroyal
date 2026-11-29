@@ -11,7 +11,10 @@ import { makeDoor } from '../../../engine/door.js';
 import { createSea } from '../../../engine/sea.js';
 import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { palm, tree, banana, bush, hillRing, scatter, pole, lantern, bucket, crate, barrel, sack } from './props.js';
-import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tarpMesh, bigDish, waterTruck, car, zincFence } from './houses.js';
+import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tarpMesh, bigDish, waterTruck, car, zincFence, flattenedHouse, WIND_LEAN, zincHeap } from './houses.js';
+import { makeTree, dryLeafMat } from '../../../engine/flora.js';
+import { bougainvillea, breadfruit } from '../../../engine/plants.js';
+import { cv } from './gfx.js';
 import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
 import { swayable } from './storm.js';
 import { ENV, groundPlane } from './common.js';
@@ -24,15 +27,21 @@ export const SPOT = { home: [-26, -8.5], hyacinth: [-4, 8.5], raymond: [16, -8.8
 const lane = (g, x0, x1, z, w, kind) => { const t = T.dirt([1, Math.abs(x1 - x0) / 5], kind === 'tar' ? [86, 88, 90] : [150, 98, 62]); const m = mesh(new THREE.PlaneGeometry(w, Math.abs(x1 - x0)), std(t, 1), 0, 0, 0); m.rotation.x = -PI / 2; const h = grp(g, (x0 + x1) / 2, 0.02, z); h.rotation.y = PI / 2; h.add(m); return h; };
 
 /* ============ the village ============ */
+/* a soft, uneven edge for water and mud lying on the ground: an alpha picture made from numbers (a plain disc is a hard oval laid on the grass) */
+let _soft = null;
+function softEdge() { if (_soft) return _soft; const n = 96, d = new Uint8Array(n * n * 4), h = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x - n / 2 + 0.5) / (n / 2), dy = (y - n / 2 + 0.5) / (n / 2), a = Math.atan2(dy, dx), rr = Math.hypot(dx, dy), edge = 0.74 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7 + 2) + 0.04 * (h(x, y) - 0.5), k = Math.max(0, Math.min(1, (edge - rr) / 0.16)); d.set([255, 255, 255, Math.round(k * k * (3 - 2 * k) * 255)], (y * n + x) * 4); }
+  _soft = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); _soft.magFilter = _soft.minFilter = THREE.LinearFilter; _soft.needsUpdate = true; return _soft; }
+const wetPatch = (hex, rough, metal, opacity) => { const m = solid(hex, rough, metal, { transparent: true, opacity }); m.map = softEdge(); m.depthWrite = false; return m; };
 function village({ id, year, phase }) {
   const g = grp(), walls = [], people = [], extras = [], y88 = year === 88, y51 = year === 51, old = y88 || y51, after = phase === 'after', today = phase === 'today', r = rng(y51 ? 51 : y88 ? 88 : after ? 7 : today ? 9 : 25);
   const wall = (x0, z0, x1, z1) => walls.push([x0, z0, x1, z1]), trunk = (x, z, rr = 0.55) => wall(x - rr, z - rr, x + rr, z + rr), swayAmp = after ? 0 : 1;
-  groundPlane(g, 0, 900, T.grass([200, 200], after ? [100, 108, 62] : today ? [84, 122, 56] : [78, 116, 54]));
+  groundPlane(g, 0, 900, T.grass([200, 200], after ? [118, 102, 70] :   /* brown and grey, not green: mud and dead leaf (the photographs) */ today ? [84, 122, 56] : [78, 116, 54]));
   lane(g, -70, 70, 0, 5.2, old ? 'dirt' : 'tar');
-  if (after) { blotches(g, [-46, -13, 52, 13], 46, { seed: 3, colors: [0x6a5a3a, 0x7a6a44, 0x5a4a30, 0x6a6040] }); for (const [x, z, s] of [[-18, 0.6, 3], [22, -1.2, 2.6], [36, 1.4, 3.2], [-34, -0.4, 2.4]]) { const m = mesh(new THREE.CircleGeometry(s * 0.6, 16), solid(0x6a5036, 0.4, 0, { transparent: true, opacity: 0.8 }), x, 0.03, z, g); m.rotation.x = -PI / 2; m.scale.y = 0.55; } }
+  if (after) { blotches(g, [-46, -13, 52, 13], 46, { seed: 3, colors: [0x6a5a3a, 0x7a6a44, 0x5a4a30, 0x6a6040] }); for (const [x, z, s] of [[-18, 0.6, 3], [22, -1.2, 2.6], [36, 1.4, 3.2], [-34, -0.4, 2.4], [-6, 1.7, 1.8], [8, -1.6, 2.2], [-26, 1.3, 1.6], [47, -0.9, 2]]) { const m = mesh(new THREE.CircleGeometry(s * 0.6, 20), wetPatch(0x9aa7b0, 0.05, 0.3, 0.8), x, 0.03, z, g);   /* still, muddy water that mirrors the sky (it was dull, and there were four) */ m.rotation.x = -PI / 2; m.scale.y = 0.55; } }
   else { grassField(g, [-46, -13, 52, 13], 1600, { seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7]], h: today ? 0.35 : 0.6 }); flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8]] }); }
   rockField(g, [-46, -13, 52, 13], 22, { seed: 6, clear: [[-70, -2.4, 70, 2.4], [34, -12, 54, -6], [24.8, -4.8, 27.2, -2.6]], size: 0.3, skip: [[21.9, 5.4, 23.7, 7.2]] });   /* skip: a neighbour's walk in the last chapter crossed a stone here (the audit) */   /* no stones in the road, in the houses along the far side or at the post (the audit found stones inside them) */
-  g.add(hillRing(150, 16, 52, { seed: 4, base: after ? [0.27, 0.34, 0.2] : [0.2, 0.42, 0.22], shape: y51 ? (x, z) => (-z - 0.13) * 5 : null }));   /* 1951: the hills stand only inland (z under -20), the other side is open */
+  g.add(hillRing(150, 16, 52, { seed: 4, base: after ? [0.4, 0.34, 0.24] :   /* the hills browned: the leaves are gone (NASA, "A Direct Hit on Jamaican Forests", 3 November 2025) */ [0.2, 0.42, 0.22], shape: y51 ? (x, z) => (-z - 0.13) * 5 : null }));   /* 1951: the hills stand only inland (z under -20), the other side is open */
   if (y51) {   /* the sea to the south: a strip of sand, then water */
     const sand = mesh(new THREE.PlaneGeometry(160, 5.5), std(T.sand([32, 1]), 1), 3, 0.015, 14.6, g); sand.rotation.x = -PI / 2;
     createSea(g, { kind: 'caribbean', y: 0.06, at: [0, 17.4 + 150], size: 300, farAt: [0, 17.4 + 3000], farDrop: 0.05, swell: 0.3 }); }   /* the engine's sea (engine/sea.js): moving, and out to the horizon. The yard's ground runs on under it at 0, so the swell is kept low enough that no trough reaches the grass */
@@ -59,7 +68,7 @@ function village({ id, year, phase }) {
 
   /* ---- the standpipe at the lane's edge, and the poles with wires ---- */
   { const sp = standpipeTap(); put(sp, SPOT.standpipe[0], SPOT.standpipe[1], 0); wall(SPOT.standpipe[0] - 0.4, SPOT.standpipe[1] - 0.35, SPOT.standpipe[0] + 0.4, SPOT.standpipe[1] + 0.35); }
-  const poleXs = y51 ? [] : [-44, -30, -16, -2, 12, 26, 40];   /* no poles or wires by the sea in 1951 */ poleXs.forEach((x, i) => { if (after && (i === 3 || i === 4)) return; const p = pole(7.2); put(p, x, -3.6, 0.1); p.rotation.y = PI / 2; wall(x - 0.2, -3.8, x + 0.2, -3.4); });
+  const poleXs = y51 ? [] : [-44, -30, -16, -2, 12, 26, 40];   /* no poles or wires by the sea in 1951 */ poleXs.forEach((x, i) => { if (after && (i === 3 || i === 4)) return; const p = pole(7.2); put(p, x, -3.6, 0.1); p.rotation.y = PI / 2; if (after) p.rotation.x = 0.1 + (i % 3) * 0.05;   /* the poles left standing lean the way the wind blew */ wall(x - 0.2, -3.8, x + 0.2, -3.4); });
   const wireM = solid(0x1a1a1c, 0.6);
   for (let i = 0; i < poleXs.length - 1; i++) { if (after && (i >= 2 && i <= 4)) continue; for (const dz of [-0.45, 0, 0.45]) { const L = poleXs[i + 1] - poleXs[i], w = box(L, 0.02, 0.02, wireM, (poleXs[i] + poleXs[i + 1]) / 2, 6.75, -3.6 + dz, g); } }
 
@@ -71,9 +80,10 @@ function village({ id, year, phase }) {
   const veg = [[-34, -9, 'palm'], [-33, 9, 'palm'], [8, -9, 'tree'], [22, 10, 'palm'], [-14, 10, 'tree'], [26, -9, 'palm'], [-40, 4, 'tree'], [35, -4.8, 'palm'], [47, 7, 'palm'], [2, 11, 'banana'], [3, -9, 'banana'], [-18, -9, 'banana'], [-20, 8, 'banana'], [11, 10, 'banana'], [-37, -8.5, 'banana'], [-38, -6.5, 'banana'], [34, -9, 'banana'], [49, -2, 'tree']];
   veg.forEach(([x, z, k], i) => {
     if (after) {
-      if (k === 'palm') { const o = i % 2 ? snappedPalm(6, i) : bareTree(5, i); put(o, x, z, r() * 6); if (i % 2) wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); else trunk(x, z, 0.45); }
-      else if (k === 'tree') { put(bareTree(5.5, i), x, z, r() * 6); trunk(x, z, 0.5); }
-      else { const b = banana(i, false); b.rotation.z = (i % 2 ? 1 : -1) * (1.2 + r() * 0.3); b.position.set(x, 0.3, z); b.rotation.y = r() * 6; g.add(b); }
+      if (k === 'palm') { const o = i % 2 ? snappedPalm(6, i) : bareTree(5, i); put(o, x, z, r() * 6); if (!(i % 2)) { o.rotation.y = WIND_LEAN.ry; o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); } if (i % 2) wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); else trunk(x, z, 0.45); }
+      else if (k === 'tree') { const o = put(bareTree(5.5, i), x, z, WIND_LEAN.ry); o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); trunk(x, z, 0.5); }   /* stripped, and leaning the way the wind blew */
+      else { const b = banana(i, false); b.userData.noBatch = true; b.traverse((o) => { o.userData.noBatch = true; if (o.isMesh && o.material && o.material.map) { const m0 = o.material; o.material = dryLeafMat('banana'); void m0;   /* torn and browned (engine/flora.js) */ } else if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color(0x7a6a3a), 0.88); }   /* the stalk too, yellowed and bruised */ });   /* (kept out of the merge, which put back the shared green leaf) */   /* torn and browned by the wind, not fresh green (the owner's photographs) */
+        b.rotation.z = (i % 2 ? 1 : -1) * (1.2 + r() * 0.3); b.position.set(x, 0.3, z); b.rotation.y = r() * 6; g.add(b); }
     } else {
       const o = k === 'palm' ? palm(6 + r() * 3, i) : k === 'tree' ? tree(5 + r() * 3, i) : banana(i, i % 3 === 0 && !today);
       if (today && k === 'banana') o.scale.setScalar(0.65); if (today && k === 'palm') o.scale.setScalar(0.85);
@@ -106,8 +116,17 @@ function village({ id, year, phase }) {
     /* wreckage: loose zinc, planks, branches, clothes, a mattress, a leaning pole with wires down */
     const keep = [[-30, -11, -22, -4.5], [-7, 4.7, -1, 10.8], [12.8, -11, 19.4, -4.5], [27, 5.6, 33, 11], [38, -14, 50, -4], [-13.4, -5.4, -10.6, 4.5], [-4.5, -4.2, 3.6, 3.2]];
     const free = (x, z) => !keep.some((k) => x > k[0] - 0.8 && x < k[2] + 0.8 && z > k[1] - 0.8 && z < k[3] + 0.8) && !walls.some((w) => x > w[0] - 0.7 && x < w[2] + 0.7 && z > w[1] - 0.7 && z < w[3] + 0.7);
-    let n = 0, tries = 0; while (n < 38 && tries++ < 400) { const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z)) continue; const k = r(); const o = k < 0.5 ? zincSheet({ len: 1.8 + r() * 1.6, curl: 0.1 + r() * 0.6, seed: n + 1, rgb: r() < 0.5 ? [150, 154, 150] : [160, 120, 100] }) : k < 0.78 ? plank(1 + r() * 1.5, n) : branch(1.6 + r() * 1.6, n); put(o, x, z, r() * 6); n++; }
+    let n = 0, tries = 0; while (n < 84 && tries++ < 900) {   /* wreckage everywhere, not a few pieces (it was 38) */ const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z)) continue; const k = r(); const o = k < 0.5 ? zincSheet({ len: 1.8 + r() * 1.6, curl: 0.1 + r() * 0.6, seed: n + 1, rgb: r() < 0.5 ? [150, 154, 150] : [160, 120, 100] }) : k < 0.78 ? plank(1 + r() * 1.5, n) : branch(1.6 + r() * 1.6, n); put(o, x, z, r() * 6); n++; }
     for (const [x, z] of [[-26.8, -3.0], [-31.8, -1.2], [35, 3.4], [-2.8, 5.5]]) { if (free(x, z) || true) put(clothes(), x, z, r() * 6); }
+    /* mud across the lane where the water ran (Black River's roads were "thick with mud": Gleaner, 2 November 2025), torn branches and leaves over
+       everything, and one board house flat on the ground beside its floor (Gleaner, 29 October 2025: "wooden houses had been flattened") */
+    for (const [x, z, sx, sz, ry] of [[-38, 0.4, 9, 3.6, 0.1], [-6, -0.6, 12, 4.2, -0.06], [15, 0.8, 8, 3.2, 0.12], [41, -0.3, 10, 4, -0.1], [-24, 1.6, 6, 2.6, 0.3]]) { const m = mesh(new THREE.CircleGeometry(0.5, 22), wetPatch(0x5c4630, 0.5, 0, 0.85), x, 0.026, z, g); m.rotation.x = -PI / 2; m.rotation.z = ry; m.scale.set(sx, sz, 1); m.userData.wets = true; }
+    const nearFolk = (x, z, d) => [[38.4, 1.4], [2.7, 5.4], [40.4, 5.1], [-16.3, 8.5], ...people.map((q) => [q.x, q.z])].some(([px, pz]) => Math.hypot(px - x, pz - z) < d);   /* nothing lies where people stand or walk (the audit, 29 November 2026) */
+    { let k = 0, t2 = 0; while (k < 54 && t2++ < 900) { const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z) || Math.abs(z) < 3.3 || nearFolk(x, z, 3.2)) continue; const br = makeTree({ kind: 'broad', h: 1.6 + r() * 1.6, seed: k + 40, bare: true }); br.position.set(x, 0.12, z); br.rotation.set((r() - 0.5) * 0.4, r() * 6, 1.35 + r() * 0.3); g.add(br); k++; } }   /* torn limbs lying where they fell, bare like the trees */
+    { let k = 0, t2 = 0; while (k < 16 && t2++ < 400) { const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z) || !free(x + 2.2, z) || !free(x - 2.2, z) || !free(x, z + 2.2) || !free(x, z - 2.2) || Math.abs(z) < 3.2 || nearFolk(x, z, 3) || veg.some((v) => Math.hypot(v[0] - x, v[1] - z) < 2.6)) continue; const hp = zincHeap({ seed: k + 3, n: 5 + (k % 4), spread: 1.4 + r() }); hp.position.set(x, 0, z); hp.rotation.y = r() * 6; g.add(hp); k++; } }   /* heaps of twisted zinc and broken timber */
+    /* brown water standing in the yards (the photographs show it among the houses for days): shallow sheets off the lane, to walk through */
+    for (const [x, z, sx, sz, ry] of [[-37, 8.5, 15, 7, 0.2], [20, -8.6, 16, 6.5, -0.1], [3, 9.6, 12, 5.5, 0.05], [-17, -9.4, 11, 5, 0.15], [45, -9.5, 10, 5, 0]]) { const m = mesh(new THREE.CircleGeometry(0.5, 28), wetPatch(0xa8a595, 0.04, 0.35, 0.94), x, 0.06, z, g); m.rotation.x = -PI / 2; m.rotation.z = ry; m.scale.set(sx, sz, 1); }
+    { const fh = flattenedHouse({ w: 4.6, d: 3.8, seed: 5 }); put(fh, 46, 10.6, 0.12); wall(42.8, 7.9, 49.2, 13.2); for (const [x, z] of [[43.4, 7.6], [48.2, 7.8]]) put(clothes(), x, z, r() * 6); }   /* clothes laid out to dry on the wreck (Gleaner: residents dried clothes on the rubble) */
     put(mattress(0xd8c8a0), -31.4, -2.4, 0.4); put(mattress(0xc8d8d0), 15, 4.2, -0.5);
     { const lp = leaningPole({ lean: 0.38, seed: 3 }); put(lp, -2, -3.6, 0); lp.rotation.y = 0; wall(-9.4, -4.0, 0.4, -3.0); }   /* the wire's side of the lane edge: it lies along the north verge */
     put(tarpOnGround(), 24.5, -6.7, 0.3);
@@ -235,6 +254,58 @@ export function buildHall() {
    North of the street (z < 0): a walled compound, a big concrete house with a tile roof, a lawn, a car and the ONE big satellite dish of the game (on its post in the garden).
    South of the street (z > 0): a zinc fence and rows of small board houses with zinc roofs, packed close together.
    Nobody walks here: the storm scene uses it as a cutaway (stormRun's kingstonCutaway), with the camera director. */
+const atPos = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+/* a pierced breeze-block band: each block a square with four round-cornered openings round a cross, cut out of the picture */
+let _breeze = null;
+function breezeMat() {
+  if (_breeze) return _breeze;
+  const t = cv(128, 128, (x, w, h) => { x.fillStyle = '#ece6d6'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-out';
+    for (const [cx, cy] of [[34, 34], [94, 34], [34, 94], [94, 94]]) { x.beginPath(); x.ellipse(cx, cy, 20, 20, 0, 0, 6.283); x.fill(); }
+    x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(90,84,70,0.55)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, h - 3); });
+  return (_breeze = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }));
+}
+function frontWall(g, cx, z, w, WL, h = 2.3) {
+  const BM = breezeMat(), band = 0.84, base = h - band - 0.08;
+  box(w, base, 0.3, WL, cx, base / 2, z, g);
+  const b = box(w, band, 0.2, BM.clone(), cx, base + band / 2, z, g); b.material.map = BM.map.clone(); b.material.map.repeat.set(w / 0.42, 2); b.material.map.needsUpdate = true;
+  box(w + 0.08, 0.08, 0.42, WL, cx, h - 0.04, z, g);
+  const n = Math.max(1, Math.round(w / 3.4)); for (let i = 0; i <= n; i++) { const x = cx - w / 2 + (w * i) / n; box(0.42, h + 0.12, 0.42, WL, x, (h + 0.12) / 2, z, g); box(0.52, 0.08, 0.52, WL, x, h + 0.16, z, g); }
+  box(w, 0.18, 0.31, solid(0x9a9282, 1), cx, 0.09, z, g);   /* rain splash at the foot */
+}
+/* the rest of Gilbert's street: a concrete verge on the uptown side, a dirt one downtown, poles and wires, and the neighbours on to the ends of the road */
+function streetEdges88(g, r, wall) {
+  const flat = (w, d, tex, x, z, y = 0.025) => { const m = mesh(new THREE.PlaneGeometry(w, d), std(tex, 1), x, y, z, g); m.rotation.x = -PI / 2; return m; };
+  flat(160, 1.2, T.concrete([60, 1], [176, 170, 158]), 0, -3.82);
+  box(160, 0.03, 0.14, solid(0xbab4a6, 0.95), 0, 0.03, -3.25, g);
+  flat(160, 1.25, T.dirt([60, 1], [138, 108, 78]), 0, 3.85, 0.02);
+  /* wooden poles on the downtown side, carrying three wires each way */
+  const xs = [-62, -46, -30, -14, 2, 18, 34, 50, 66], PZ = 4.15, PH = 7.4, tops = [];
+  for (const x of xs) { const p = pole(PH); p.rotation.y = PI / 2; p.position.set(x, 0, PZ); g.add(p); if (x > -36 && x < 32) wall(x - 0.18, PZ - 0.18, x + 0.18, PZ + 0.18); tops.push(x); }
+  const wm = solid(0x18181a, 0.6), segs = [];
+  for (let i = 0; i < tops.length - 1; i++) for (const dz of [-0.7, -0.25, 0.25]) {
+    const a = new THREE.Vector3(tops[i], PH - 0.22, PZ + dz), b = new THREE.Vector3(tops[i + 1], PH - 0.22, PZ + dz), m = a.clone().lerp(b, 0.5); m.y -= 0.45;
+    segs.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, 0.012, 3, false)); }
+  /* a service wire across the road to the big house, and one to a yard on this side */
+  for (const [a, b] of [[[2, PH - 0.3, PZ - 0.7], [-8.5, 3.2, -11]], [[-14, PH - 0.3, PZ + 0.25], [-11, 2.6, 6.9]]]) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), M = A.clone().lerp(B, 0.5); M.y -= 0.6; segs.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 10, 0.01, 3, false)); }
+  for (const t of segs) mesh(t, wm, 0, 0, 0, g);
+  /* the neighbours: more walled houses uptown, more board houses and zinc downtown, so the road does not end in an empty field */
+  const WC = [[236, 226, 200], [232, 214, 206], [222, 228, 214], [240, 232, 214]];
+  for (const [cx, w, k] of [[-46, 29, 0], [-71, 19, 1], [17.6, 28.4, 2], [43, 22, 3]]) {
+    const M = std(T.plaster(WC[k], [1, 1]), 0.9); frontWall(g, cx, -4.6, w, M);
+    const hz = -12 - r() * 3, hx = cx + (r() - 0.5) * w * 0.3;
+    const hh = house({ w: 9 + r() * 3, d: 6.5, h: 3.1, style: 'block', wall: WC[(k + 1) % 4], roofRgb: [[176, 84, 64], [120, 124, 128], [160, 96, 70], [150, 70, 60]][k], roof: 'on', shutters: 'open', seed: 60 + k, shutCol: [0x3a6a4a, 0x7a3a2a, 0x2a4a7a, 0x5a5a3a][k] });
+    hh.position.set(hx, 0, hz); g.add(hh);
+    const t = k % 2 ? breadfruit(8 + r() * 2, 10 + k) : mangoTree(8 + r() * 2, 20 + k); t.position.set(cx + w * 0.35 * (k % 2 ? -1 : 1), 0, -9 - r() * 3); g.add(t);
+    const p = palm(7 + r() * 1.5, 30 + k); p.position.set(cx - w * 0.3, 0, -7.5); g.add(p);
+    if (k === 1 || k === 2) g.add(atPos(bougainvillea(3 + r() * 2, 40 + k), cx + (r() - 0.5) * w * 0.5, 2.3, -4.6));
+  }
+  g.add(zincFence(-80, 4.6, -34, 4.6, 1.9, 11), zincFence(30, 4.6, 80, 4.6, 1.9, 12));
+  const tones = [[186, 152, 104], [198, 176, 130], [170, 150, 120], [200, 170, 140], [176, 160, 110], [150, 170, 160]];
+  [-42, -50, -58, -66, 34, 42, 50, 58].forEach((x, i) => { const hb = house({ w: 4.2, d: 3.2, h: 2.4, style: 'board', wall: tones[i % 6], roofRgb: [[150, 110, 90], [144, 142, 138], [160, 120, 96]][i % 3], roof: 'on', shutters: i % 2 ? 'closed' : 'open', porch: false, seed: 80 + i }); hb.position.set(x, 0, 8.4 + (i % 3) * 0.4); g.add(hb); });
+  for (const [x, z, k] of [[-38, 11, 0], [-10, 11.8, 1], [22, 11.5, 2], [44, 12, 3]]) { const t = k % 2 ? breadfruit(7.5, 50 + k) : mangoTree(7, 55 + k); t.position.set(x, 0, z); g.add(t); }
+  for (const [x, z] of [[-36, 6.2], [6, 6.0], [30.5, 6.3]]) { const b = bamboo(70 + x | 0); b.scale.setScalar(0.7); b.position.set(x, 0, z); g.add(b); }
+}
+
 export function buildKingston88() {
   const g = grp(), walls = [], people = [], extras = [], r = rng(1988), wall = (x0, z0, x1, z1) => walls.push([x0, z0, x1, z1]);
   const put = (o, x, z, ry = 0) => { o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
@@ -245,7 +316,9 @@ export function buildKingston88() {
   const lawn = mesh(new THREE.PlaneGeometry(33, 15), std(T.grass([14, 6], [112, 150, 70]), 1), -14, 0.03, -12.3, g); lawn.rotation.x = -PI / 2;
   const drive = box(4.2, 0.05, 6.0, std(T.concrete([2, 3]), 0.95), -14, 0.03, -7.6, g);   /* the drive stops at the front of the house (it ran 1.3 m under it) */
   const WL = std(T.plaster([240, 236, 224], [1, 1]), 0.9);
-  for (const [cx, w] of [[-24.4, 13.4], [-3.6, 13.4]]) { box(w, 2.3, 0.35, WL, cx, 1.15, -4.6, g); wall(cx - w / 2, -4.8, cx + w / 2, -4.4); }
+  /* the front wall as uptown Kingston built them in the 1980s: a plastered block base, a band of pierced breeze blocks, pillars and a coping (it was one plain slab) */
+  for (const [cx, w] of [[-24.4, 13.4], [-3.6, 13.4]]) { frontWall(g, cx, -4.6, w, WL); wall(cx - w / 2, -4.8, cx + w / 2, -4.4); }
+  g.add(atPos(bougainvillea(5.2, 3), -26.5, 2.3, -4.6), atPos(bougainvillea(3.6, 8), -1.2, 2.3, -4.6));
   for (const x of [-17.5, -10.5]) { box(0.75, 2.9, 0.75, WL, x, 1.45, -4.6, g); box(0.95, 0.12, 0.95, WL, x, 2.95, -4.6, g); }
   box(0.35, 2.3, 15.4, WL, -31.1, 1.15, -12.3, g); wall(-31.3, -20, -30.9, -4.6); box(0.35, 2.3, 15.4, WL, 3.1, 1.15, -12.3, g); wall(2.9, -20, 3.3, -4.6); box(34.2, 2.3, 0.35, WL, -14, 1.15, -19.9, g); wall(-31.2, -20.1, 3.2, -19.7);
   const villa = house({ w: 12, d: 7, h: 3.4, style: 'block', wall: [244, 236, 214], roofRgb: [176, 84, 64], roof: 'on', shutters: 'open', seed: 21, shutCol: 0x2a5a8a, door: ['villaDoors', { step: 0 }] });   /* the uptown house: a pair of carved hardwood doors behind a white grille */ put(villa, -14, -14.2); wall(-20.2, -17.9, -7.8, -10.3);
@@ -259,6 +332,7 @@ export function buildKingston88() {
   [[8.4, [-26, -18.5, -11, -3.5, 4, 11.5, 19, 26]], [14.8, [-22, -14, -6, 2, 10, 18, 25]]].forEach(([z, xs], row) => xs.forEach((x, i) => {
     const h = house({ w: 4.2, d: 3.2, h: 2.4, style: 'board', wall: tones[(i + row) % 5], roofRgb: roofs[(i * 3 + row) % 4], roof: 'on', shutters: i % 2 ? 'closed' : 'open', porch: false, seed: 40 + i + row * 9, door: ['boardDoor51', { color: [0x6e5236, 0x5a6e7a, 0x7a5a3a, 0x6a7a5a, 0x7a4a3a][(i * 2 + row) % 5], braced: i % 2 === 0, lock: i % 3 === 0 }] });   /* downtown yards: old board doors, some painted, some padlocked */ put(h, x, z, PI); wall(x - 2.2, z - 1.8, x + 2.2, z + 1.8); }));
   put(standpipeTap(), -1.6, 5.4); wall(-2.0, 5.0, -1.2, 5.8);
+  streetEdges88(g, r, wall);
   const cl = grp(g, 12.5, 0, 5.8); for (const x of [-2, 2]) box(0.08, 1.9, 0.08, WOOD, x, 0.95, 0, cl); box(4, 0.02, 0.02, solid(0xd8d0b8, 1), 0, 1.8, 0, cl); for (let k = 0; k < 4; k++) box(0.5, 0.6, 0.03, solid([0xe8505b, 0x3ba0a0, 0xf0c040, 0xf0ece0][k], 1), -1.4 + k * 0.9, 1.45, 0, cl); wall(10.4, 5.6, 14.6, 6.0);
   return { id: 'kingston88', group: g, walls, bounds: { x0: -34, x1: 30, z0: -3.6, z1: 3.6 }, start: { x: 0, z: 0, yaw: 0 }, people, extras, env: ENV.gale, eye: 1.5, spots: {}, dish, tick: () => {} };
 }

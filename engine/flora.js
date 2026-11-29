@@ -85,8 +85,20 @@ export function leafMat() {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         { vec4 fw = modelMatrix * vec4(position, 1.0); float fa = uFloraWind * 1.3 + fw.x * 0.83 + fw.z * 1.17 + fw.y * 0.6;
           transformed += vec3(sin(fa) * 0.035, sin(fa * 1.31 + 1.7) * 0.022, cos(fa * 0.87) * 0.035); }`);
+    /* light comes through leaves. A card facing away from a low sun was lit by nothing and drew as a black square against the dusk sky (seen at the
+       quarters in the Mad Master game, 28 November 2026). Each leaf now also takes a share of the sky's light as if it faced up, and a share of the
+       sun's as if it shone through, so the shaded side of a crown is dark green, never black. It follows the scene's own lights, so nothing glows at night. */
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 fl = ambientLightColor * 0.5;
+        #if NUM_HEMI_LIGHTS > 0
+          fl += getHemisphereLightIrradiance(hemisphereLights[0], normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)) * 0.5;
+        #endif
+        #if NUM_DIR_LIGHTS > 0
+          fl += directionalLights[0].color * 0.22;
+        #endif
+        reflectedLight.indirectDiffuse += fl * material.diffuseColor * RECIPROCAL_PI; }`);
   };
-  _leaf.customProgramCacheKey = () => 'flora-leaf';
+  _leaf.customProgramCacheKey = () => 'flora-leaf-2';
   startWind();
   return _leaf;
 }
@@ -97,6 +109,16 @@ export function barkMat(kind = 'bark') {
 }
 /* a banana plant's leaf: every game's banana() draws its leaves with this (they were unlit, a flat bright green that glowed in shade and at night) */
 let _banana = null;
+/* dryLeafMat(kind): a dead leaf, torn off and browned (a storm's aftermath). The photographed leaf ('leaf' or 'banana') with its colour drained and a
+   dry brown laid over its brightness: a tint alone cannot do it, the photo is so green that green x brown stays green (Melissa, 29 November 2026). */
+const _dry = {};
+export function dryLeafMat(kind = 'leaf') {
+  if (_dry[kind]) return _dry[kind];
+  const m = new THREE.MeshStandardMaterial({ map: tex(kind), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.95, metalness: 0, vertexColors: false }); m.name = 'flora dry ' + kind; m.userData.noGrain = m.userData.noSurface = true;
+  m.onBeforeCompile = (sh, r) => { lookHaze(sh, r, m); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n{ float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(lum) * vec3(1.55, 1.12, 0.62); }'); };
+  m.customProgramCacheKey = () => 'flora-dry-' + kind;
+  return (_dry[kind] = m);
+}
 export function bananaLeafMat() { return _banana || (_banana = Object.assign(new THREE.MeshStandardMaterial({ map: tex('banana'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.75, metalness: 0, color: new THREE.Color(1.5, 1.5, 1.4) }), { name: 'flora banana leaf' })); }
 export function fruitMat() { return _fruit || (_fruit = Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 }), { name: 'flora fruit' })); }
 
@@ -180,7 +202,7 @@ const N_MAX = PHONE ? 150 : 260;   /* small cards close up read as leaves; big o
 /* the games light a place more softly than a bare test scene, and leaves in shade went nearly black: every leaf colour is lifted by this (judge it in a game picture, as with skin) */
 const LEAF_LIGHT = 2.3, BARK_LIGHT = 1.25;
 
-export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1 } = {}) {   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
+export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1, bare = false } = {}) {   /* bare: no leaves at all, a tree stripped by a hurricane (the photographs of Hurricane Melissa's west show grey skeletons) */   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
   if (kind === 'palm') return palmParts({ h, seed });
   if (kind === 'bush') return bushParts({ s: h, seed });
   const K = KINDS[kind] || KINDS.broad, r = rngOf(seed * 7919 + 13), wood = new Acc(), leaves = new Acc(), fruit = new Acc();
@@ -208,7 +230,7 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
   { const top = V().set(mid.x + (r() - 0.5) * RW * 0.2, mid.y + RT * 0.55, mid.z + (r() - 0.5) * RW * 0.2); tube(wood, path(lean, top, 3, r0 * 0.5, 0.03, V().set((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), 6, () => bark(0.95), { cap: true }); tips.push(top); }   /* the leader: the stem carries on up through the crown */
   /* the leaves: a shell of cards over the crown, a few deeper in, and one at every twig's end so no limb ends bare */
   const area = 2 * Math.PI * RW * (RW + RT) * 0.5 + Math.PI * RW * RW * 0.5, want = area * 2.3 * K.dense * cards * (PHONE ? 0.75 : 1);
-  let s = K.cardS * (PHONE ? 1.12 : 1), n = Math.round(want / (s * s)); if (n > N_MAX) { n = N_MAX; s = Math.sqrt(want / n); } n = Math.max(12, n);
+  let s = K.cardS * (PHONE ? 1.12 : 1), n = Math.round(want / (s * s)); if (n > N_MAX) { n = N_MAX; s = Math.sqrt(want / n); } n = bare ? 0 : Math.max(12, n);
   const tiles = TILES[K.tiles], f = V(), c = V(), o = V(), warm = tone ? 0.1 : 0;
   const put = (at, inner, size) => {
     o.copy(at).sub(mid); o.x /= RW; o.y /= RT; o.z /= RW; const rad = o.length(), up = clamp(o.y * 0.5 + 0.5, 0, 1);
@@ -220,9 +242,9 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
     const inner = i % 4 === 3, y = inner ? r() * 0.8 - 0.25 : Math.pow(r(), 0.75) * 1.3 - 0.36, a = r() * 6.283, yy = clamp(y, -0.45, 1), ring = Math.sqrt(Math.max(0.05, 1 - yy * yy)) * (yy < 0 ? 1 - 0.5 * -yy : 1), rad = inner ? 0.35 + r() * 0.3 : 0.82 + r() * 0.2;
     c.set(mid.x + Math.cos(a) * ring * RW * rad, mid.y + yy * RT * rad, mid.z + Math.sin(a) * ring * RW * rad); put(c, inner, s);
   }
-  for (const t of tips) { c.copy(t); c.y += s * 0.12; put(c, false, s * 0.92); }
+  if (!bare) for (const t of tips) { c.copy(t); c.y += s * 0.12; put(c, false, s * 0.92); }
   if (K.fruit) for (let i = 0; i < 9; i++) { const a = r() * 6.283, rad = 0.35 + r() * 0.5; c.set(mid.x + Math.cos(a) * RW * rad, mid.y - RT * (0.25 + r() * 0.3) * Math.sqrt(1 - rad * rad * 0.8), mid.z + Math.sin(a) * RW * rad); ball(fruit, c, 0.075 + r() * 0.02, K.fruit, 1.3); }
-  return { wood: wood.geo(), leaves: leaves.geo(), fruit: fruit.geo(), barkKind: 'bark', height: H, crown: { mid, RW, RT } };
+  return { wood: wood.geo(), leaves: bare ? null : leaves.geo(), fruit: bare ? null : fruit.geo(), barkKind: 'bark', height: H, crown: { mid, RW, RT } };
 }
 
 /* a coconut palm. h: the height of the trunk. */

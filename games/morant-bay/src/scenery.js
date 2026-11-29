@@ -2,6 +2,8 @@
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
+import { firePool } from "../../../engine/flame.js";
+import { daubTex } from "../../../engine/house-detail.js";
 import { woodedHill } from "../../../engine/hills.js";
 import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
@@ -46,35 +48,8 @@ export const thatchTex = (repeat = [3, 2]) =>
       repeat,
     ),
   );
-/* wattle and daub: clay over woven sticks, cracked and patched */
-export const daubTex = (repeat = [2, 1]) =>
-  keep("daub" + repeat, () =>
-    cv(
-      128,
-      128,
-      (x, w, h) => {
-        x.fillStyle = "#b39a72";
-        x.fillRect(0, 0, w, h);
-        for (let i = 0; i < 26; i++) {
-          x.fillStyle = `rgba(${(120 + Math.random() * 70) | 0},${(100 + Math.random() * 50) | 0},${(70 + Math.random() * 40) | 0},0.25)`;
-          x.beginPath();
-          x.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 5 + Math.random() * 12, Math.random() * 3, 0, 7);
-          x.fill();
-        }
-        x.strokeStyle = "rgba(70,52,34,0.5)";
-        for (let i = 0; i < 9; i++) {
-          let px = Math.random() * w,
-            py = Math.random() * h;
-          x.beginPath();
-          x.moveTo(px, py);
-          for (let k = 0; k < 4; k++) x.lineTo((px += (Math.random() - 0.5) * 16), (py += 4 + Math.random() * 10));
-          x.stroke();
-        }
-        grain(x, w, h, 14);
-      },
-      repeat,
-    ),
-  );
+/* wattle and daub: clay over woven sticks (engine/house-detail.js daubTex; this game's own blotchy copy is gone, rule 10) */
+export { daubTex };
 /* brick in lime mortar, for the public buildings of Spanish Town */
 export const brickTex = (rgb = [156, 84, 62], repeat = [4, 4]) =>
   keep("brick" + rgb + repeat, () =>
@@ -356,6 +331,7 @@ export function cookFire(lit = false) {
     e.userData.noAudit = true;   /* the glow of embers */
     const f = hearthFire({ s: 0.55, bed: false }); f.position.y = 0.05; g.add(f);   /* flames under the pot (engine/flame.js) */
   }
+  if (lit) firePool(g, { intensity: 2.4, distance: 8 });   /* the fire lights the ground and the walls round it, and flickers (engine/flame.js) */
   return g;
 }
 /* a stack of cut Guinea grass on a low frame of poles: fodder for a dry month */

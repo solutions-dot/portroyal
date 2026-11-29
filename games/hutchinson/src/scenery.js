@@ -2,6 +2,8 @@
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
+import { firePool } from "../../../engine/flame.js";
+import { daubTex } from "../../../engine/house-detail.js";
 import { woodedHill } from "../../../engine/hills.js";
 import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
@@ -46,35 +48,8 @@ export const thatchTex = (repeat = [3, 2]) =>
       repeat,
     ),
   );
-/* wattle and daub: clay over woven sticks, cracked and patched */
-export const daubTex = (repeat = [2, 1]) =>
-  keep("daub" + repeat, () =>
-    cv(
-      128,
-      128,
-      (x, w, h) => {
-        x.fillStyle = "#b39a72";
-        x.fillRect(0, 0, w, h);
-        for (let i = 0; i < 26; i++) {
-          x.fillStyle = `rgba(${(120 + Math.random() * 70) | 0},${(100 + Math.random() * 50) | 0},${(70 + Math.random() * 40) | 0},0.25)`;
-          x.beginPath();
-          x.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 22, 5 + Math.random() * 12, Math.random() * 3, 0, 7);
-          x.fill();
-        }
-        x.strokeStyle = "rgba(70,52,34,0.5)";
-        for (let i = 0; i < 9; i++) {
-          let px = Math.random() * w,
-            py = Math.random() * h;
-          x.beginPath();
-          x.moveTo(px, py);
-          for (let k = 0; k < 4; k++) x.lineTo((px += (Math.random() - 0.5) * 16), (py += 4 + Math.random() * 10));
-          x.stroke();
-        }
-        grain(x, w, h, 14);
-      },
-      repeat,
-    ),
-  );
+/* wattle and daub: clay over woven sticks (engine/house-detail.js daubTex; this game's own blotchy copy is gone, rule 10) */
+export { daubTex };
 /* brick in lime mortar, for the public buildings of Spanish Town */
 export const brickTex = (rgb = [156, 84, 62], repeat = [4, 4]) =>
   keep("brick" + rgb + repeat, () =>
@@ -185,8 +160,8 @@ function forest(col, k, u, v, y, rock, seed, tone = null) {
   }
 }
 /* a hill standing alone: the engine's wooded hill (engine/hills.js, 28 November 2026). It was a green half ball, and the owner asked for the "mountain piles" to go. */
-export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24]) {
-  return woodedHill(r, h, seed, { tone: base });
+export function karstHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24], flat = 0) {
+  return woodedHill(r, h, seed, { tone: base, flat });
 }
 /* a cockpit hill of the Pedro district: Long (1774) speaks of "open, level savannahs, environed by rocky eminences, or with little cock-pits".
    Steep round-shouldered sides on a narrow foot, a domed top, a lumpy cover of trees (each bump a crown, dark and light in turn), and pale
@@ -335,10 +310,16 @@ export function thatchHut(w = 4.2, d = 3.2, { h = 1.9, door = true, seed = 1 } =
   roof.scale.set((w / 2 + 0.55) * 1.414, 1.5, (d / 2 + 0.55) * 1.414);
   if (door) {
     box(0.8, 1.6, 0.06, W.WM.dark, w * 0.16, 0.8, d / 2 + 0.01, g);
-    const leaf = box(0.78, 1.56, 0.04, W.WM.wood, w * 0.16 + 0.62, 0.8, d / 2 + 0.3, g);
-    leaf.rotation.y = 1.15;
+    /* the door hangs on its hinges at the right jamb and stands open, swung out; the window has a board shutter hinged at its left edge, pushed open
+       (owner, 28 November 2026: "the door doesnt open on hinge.. nor the window with a bar". The door stood loose beside its opening, and the shutter
+       was a thin strip across the middle of the window) */
+    const leaf = box(0.78, 1.56, 0.04, W.WM.wood, w * 0.16 + 0.4, 0.8, d / 2 + 0.04, g);
+    leaf.geometry.translate(0.39, 0, 0);
+    leaf.rotation.y = -(1.0 + r() * 0.3);
     box(0.36, 0.36, 0.06, W.WM.dark, -w * 0.26, 1.2, d / 2 + 0.01, g);
-    box(0.4, 0.4, 0.04, W.WM.wood, -w * 0.26, 1.2, d / 2 + 0.035, g).scale.x = 0.14 + r() * 0.1;
+    const shut = box(0.36, 0.36, 0.03, W.WM.wood, -w * 0.26 - 0.18, 1.2, d / 2 + 0.035, g);
+    shut.geometry.translate(-0.18, 0, 0);
+    shut.rotation.y = 0.35 + r() * 0.5;
   }
   return g;
 }
@@ -356,6 +337,7 @@ export function cookFire(lit = false) {
     e.userData.noAudit = true;   /* the glow of embers */
     const f = hearthFire({ s: 0.55, bed: false }); f.position.y = 0.05; g.add(f);   /* flames under the pot (engine/flame.js) */
   }
+  if (lit) firePool(g, { intensity: 2.4, distance: 8 });   /* the fire lights the ground and the walls round it, and flickers (engine/flame.js) */
   return g;
 }
 /* a stack of cut Guinea grass on a low frame of poles: fodder for a dry month */
@@ -647,6 +629,8 @@ export function farCastle(s = 1) {
     shut = solid(0x5a4632, 1);
   box(w * s, h * s, d * s, m, 0, (h / 2) * s, 0, g);
   box((w + 0.3) * s, 0.45 * s, (d + 0.3) * s, rim, 0, 0.225 * s, 0, g);   /* the plinth */
+  box((w + 0.3) * s, 3 * s, (d + 0.3) * s, rim, 0, -1.5 * s, 0, g);   /* the stone footing, running down into the hill so no edge hangs over a slope (owner, 29 November 2026) */
+  for (const [x, z] of [[w / 2, d / 2], [-w / 2, -d / 2]]) cyl((r + 0.05) * s, (r + 0.2) * s, 3 * s, mt, x * s, -1.5 * s, z * s, g, 16);   /* and under each tower */
   box((w + 0.5) * s, 0.22 * s, (d + 0.5) * s, rim, 0, (h + 0.1) * s, 0, g);   /* the cornice under the roof */
   for (const [x, z] of [[w / 2, d / 2], [-w / 2, -d / 2]]) {
     cyl(r * s, (r + 0.05) * s, (h + 1.3) * s, mt, x * s, ((h + 1.3) / 2) * s, z * s, g, 16);

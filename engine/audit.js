@@ -115,7 +115,7 @@ export function auditPlace(place) {
      Meshes added straight to the place's group, not inside an object of their own, are the place's own fabric (walls, beams, floors, steps, built in place to
      meet each other); two of those are not compared either, but each is compared with every object (a crate, a bench, a tree, a rock) that cuts into it.
    - Each drawn copy of an instanced shape (tree trunks, huts drawn many times at once) counts as its own object.
-   - Only shapes with a real inside are judged: boxes, cylinders, spheres, lathe shapes and rocks. Flat shapes (planes, signs, paper), leafy shapes (cones,
+   - Only shapes with a real inside are judged: boxes, cylinders (not open-ended ones: a basket's side, a pipe), spheres, lathe shapes and rocks. Flat shapes (planes, signs, paper), leafy shapes (cones,
      icosahedra: tree crowns, bushes), unlit ones (flames, glows), people (skinned meshes) and anything over 40 m (the ground) are left out.
    - Things that sit on or lean against each other touch only at the surface. A fault is a cut deeper than 4 cm: at least 3 points of one shape lie more than
      4 cm inside the other, tested with the other's own shape (a box exactly, a cylinder by its radius, anything else as the ball that fits inside its box,
@@ -132,7 +132,8 @@ function depthIn(e, p, v) {   /* how far point p lies inside e's shape, in metre
 }
 export function auditOverlap(snap, { deep = 0.04 } = {}) {
   const out = [], v = new THREE.Vector3(), sz = snap.map((m) => m.b.getSize(new THREE.Vector3()));
-  const ok = snap.map((m, i) => SOLID.has(m.geo) && !m.unlit && !m.skinned && !m.soft && m.top && SHAPE.has(m) &&   /* soft: loose stuff that lies over things (a drift of sand against a wall's bolts, a heap of ash): userData.soft on the mesh */ sz[i].x < 40 && sz[i].z < 40 && Math.min(sz[i].x, sz[i].y, sz[i].z) > deep);
+  const shell = (m) => m.geo === 'CylinderGeometry' && SHAPE.has(m) && shapeOf(m).geo.parameters?.openEnded;   /* an open-ended tube (a basket's side, a pipe) has no solid inside: a cake set in a basket is not cut into it (29 November 2026) */
+  const ok = snap.map((m, i) => SOLID.has(m.geo) && !shell(m) && !m.unlit && !m.skinned && !m.soft && m.top && SHAPE.has(m) &&   /* soft: loose stuff that lies over things (a drift of sand against a wall's bolts, a heap of ash): userData.soft on the mesh */ sz[i].x < 40 && sz[i].z < 40 && Math.min(sz[i].x, sz[i].y, sz[i].z) > deep);
   const cell = new Map(), key = (x, z) => ((x | 0) + 5000) * 20000 + ((z | 0) + 5000), seen = new Set();
   snap.forEach((m, i) => { if (!ok[i]) return; for (let x = Math.floor(m.b.min.x / 2); x <= Math.floor(m.b.max.x / 2); x++) for (let z = Math.floor(m.b.min.z / 2); z <= Math.floor(m.b.max.z / 2); z++) { const k = key(x, z); (cell.get(k) || cell.set(k, []).get(k)).push(i); } });
   const pairs = new Set(); for (const [, l] of cell) for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) { const i = l[a], j = l[b]; if (snap[i].top === snap[j].top || (snap[i].loose && snap[j].loose)) continue; const ib = snap[i].b.clone().intersect(snap[j].b), d = ib.isEmpty() ? null : ib.getSize(v); if (!d || d.x < deep || d.y < deep || d.z < deep) continue; pairs.add(i < j ? i * 1e6 + j : j * 1e6 + i); }

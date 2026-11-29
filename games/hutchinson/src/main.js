@@ -1,4 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
+import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
 /* A Mature 13+ story on the shared engine. It plays like every other game (walk, talk, do, watch a scene) for an older audience:
@@ -203,6 +204,7 @@ function ensure(id, animationsReady) {
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
+  await loadBeasts(["mule", "cow"]);   /* the rigged mule and cow, before any place is built (one download, cached): without it every mule was only its bags (owner, 29 November 2026; the call was lost in the startup work) */
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -616,7 +618,8 @@ const LOOK_SFX = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({
+const LS = createLookShot({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+ 
   camera,
   fov: playFov,
   setFov: (f) => {
@@ -979,14 +982,16 @@ function tick(dt, now = performance.now()) {
   if (!Q) return;
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
+  const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
   if (!frozen) for (const f of Q.tickers) f(t, dt);
-  Q.life.tick(frozen ? 0 : dt, W);
-  Q.storyLife.tick(frozen ? 0 : dt, { ...W, story: [] });
+  Q.life.tick(lifeStill ? 0 : dt, W);
+  Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);
+  matureLook(S.stage >= 45 && S.stage <= 58);   /* a darker look for the search of the castle, the hall and the sinkhole only, never the whole game (engine/look.js, "drama"; owner, 28 November 2026) */
   if (DIR.on) DIR.tick(dt);
   else if (LS.tick(dt)) {
     /* a look moment holds the camera */

@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -26,7 +27,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, cue, crackle, chirp, setG, AU, mixBeds, bedTest } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, cue, crackle, chirp, setG, AU, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
 const FACE_VARIANTS = { hl_worker: 2, nb_youth: 2, woman1914: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
@@ -134,7 +135,8 @@ const LOOK_SFX = {
   water: () => { for (let i = 0; i < 6; i++) setTimeout(() => drip(), 150 + i * 330); noiseHit(700, 0.8, 1.6, 0.04, 0, 0.3); },
   board: () => [0.5, 1.3, 2.1, 2.9].forEach((d) => tone(560, 560, 0.25, 'sine', 0.018, 0, d)),
 };
-const LOOK = makeLooks({ camera, bars, say: (t) => say('', t, 2800), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+const LOOK = makeLooks({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  camera, bars, say: (t) => say('', t, 2800), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (MODE === 'tube' ? 68 : camera.aspect < 0.8 ? 76 : 66), eye: () => ({ x: S.x, y: S.eye, z: S.z, yaw: S.yaw, pitch: S.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(q.get('k') || 0.5);
 function glanceDown(id) {   /* your eyes go down to the water at your boots: a close look that keeps the night's own words (the people talking) */
@@ -471,7 +473,7 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
-async function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub);
+async function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
   fading = true; hideHud(true); fadeTo('#000', 1, 800);
   await wait(0.9); fn(); caption(title, sub);
@@ -607,6 +609,8 @@ function readyNext(i) { PLACES_KEEP.ready(nextOf(i)); }   /* the places this cha
 function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...nextOf(i)]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
 const chapterIn = (i) => { tidyPlaces(i); readyNext(i); };
 const ON = {};
+/* the goal says "Rudy is waving by the yard": he waves until you come to talk (docs/CAST_MOTION.md, actions match the words). Talking ends it: the dialogue model settles him on his idle. */
+const rudyWaves = () => { const wave = () => { const r = byId('rudy'); if (stage !== 10 || !r || r.talked) return; if (!r.ctl || !r.m || !r.m.visible) return void setTimeout(wave, 400); if (r.ctl.get('Wave')) r.ctl.play('Wave'); }; wave(); };   /* used by ON[10] below */
 function setStage(s) {
   stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; for (const P of Object.values(PL)) for (const n of P.people) n.talked = false;
   const di = DONE.indexOf(s); if (di >= 0) doneCh[di] = true; saveGame(); refreshGoal(); if (ON[s]) ON[s]();
@@ -679,7 +683,7 @@ function onTalked(n) {
 }
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
-ON[10] = () => { unlock('who', true); };
+ON[10] = () => { unlock('who', true); rudyWaves(); };
 ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
 function storyScene(finish) {
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
@@ -705,7 +709,7 @@ function holdTick(dt) {   /* the valve wheel: hold the button and it turns; the 
   if ($('holdbox').hidden === show) $('holdbox').hidden = !show; if (!show) { HOLD.on = false; return; }
   if (HOLD.on) { HOLD.v = Math.min(1, HOLD.v + dt / D(5)); P.valve.rotation.z -= dt * 1.4; HOLD.creakT -= dt; if (HOLD.creakT <= 0) { HOLD.creakT = 0.7; valveTurn(); } }
   $('holdbar').firstElementChild.style.width = (HOLD.v * 100) + '%'; P.setPower(1 - HOLD.v);
-  if (HOLD.v >= 1) { HOLD.on = false; $('holdbox').hidden = true; frozen = true; say('', 'The hum fades. The lamps go dim. The yard is quiet.', 4200); run([[3.6, () => { frozen = false; convo([{ who: 'Old Zeke', text: 'Now the Tube is empty. Our work can start.' }], () => setStage(16), byId('zekeV')); }]]); }
+  if (HOLD.v >= 1) { HOLD.on = false; $('holdbox').hidden = true; frozen = true; say('', 'The hum fades. The lamps go dim. The yard is quiet.', 4200); lightBeat('dim', 3); setTimeout(() => lightBeat(null), 9000);   /* the whole picture dims with the lamps, then eases back (engine/look.js, "drama"; owner, 28 November 2026) */ run([[3.6, () => { frozen = false; convo([{ who: 'Old Zeke', text: 'Now the Tube is empty. Our work can start.' }], () => setStage(16), byId('zekeV')); }]]); }
 }
 
 /* ---------- chapter 1: Kingston, 31 March 1899 ---------- */

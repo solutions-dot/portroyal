@@ -26,7 +26,7 @@ import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl } from '../../../engine/audio.js';
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl, chapterChime } from '../../../engine/audio.js';
 import { collapse } from '../../../engine/collapse.js';   /* the ward falls in pieces, as Port Royal's houses do (engine/collapse.js) */
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { slideWalls, walkRoute, segmentHitsWall } from '../../../engine/placement.js';
@@ -358,7 +358,7 @@ function card(title, paras, btns, { col = false, dismiss } = {}) {
   CARD.dismiss = dismiss === undefined ? null : dismiss; $('card').hidden = false; busy = true; keys.clear(); $('talk').hidden = true; const f = bb.querySelector('button'); if (f) f.focus();
 }
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
-function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub);   /* fade to a black title card, change the scene while it is dark, fade back */
+function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }
@@ -373,7 +373,8 @@ const LOOK_SFX = {
   board: () => [0.4, 1.0, 1.6, 2.2, 2.8, 3.4].forEach((d) => tone(620, 620, 0.25, 'sine', 0.018, 0, d)),
   plaque: () => { noiseHit(1200, 0.5, 1.4, 0.03, 0.3, 0.2); for (let i = 0; i < 3; i++) chirp(); },
 };
-const LOOK = makeLooks({ camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => { const P = PL[cur]; return { x: state.x, y: (P ? P.groundAt(state.x, state.z) : 0) + EYE_NOW, z: state.z, yaw: state.yaw, pitch: state.pitch }; } });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 /* the letter for Miss Iris, in your hands: folded in three, it opens as you read */
@@ -488,7 +489,7 @@ async function beginChapter(i, st) {
 }
 function startScene(i, st, specs) {
   enterScene(i, specs); state.started = true; const P = SC.P;
-  if (P.id === 'slipe') { P.night.visible = i === 3; P.ruin.visible = false; P.bus2.visible = false; if (P.fall) P.fall.reset(); wardStill(P); P.myers.group.visible = true; P.fire.setLevel(0); P.lamps.forEach((l) => { l.visible = i === 2 || i === 3; }); wardLights(P, true); }
+  if (P.id === 'slipe') { if (P.dog) P.dog.visible = i <= 1;   /* the yard dog: the daytime chapters before the fire only */ P.night.visible = i === 3; P.ruin.visible = false; P.bus2.visible = false; if (P.fall) P.fall.reset(); wardStill(P); P.myers.group.visible = true; P.fire.setLevel(0); P.lamps.forEach((l) => { l.visible = i === 2 || i === 3; }); wardLights(P, true); }
   if (i === 1) { P.things.forEach((t, k) => { t.visible = true; t.position.set(-13.2 + k * 0.4, 0.81, 2.9); }); if (st >= 22) P.things.forEach((t, k) => placeThing(P, k)); }
   if (i === 3) nightSetup(P, st);
   if (i === 4) P.spray.visible = st >= 54 && story.part === 'flower';
@@ -735,6 +736,7 @@ function update(dt, now) {
   }
   const even = (frameN++ & 1) === 0; for (const n of SC.npcs) if (n.m.visible && !n.amb && (even || n.walker || n.walking)) groundFeet(n.m);   /* people on the move every frame, so their feet stay planted without a bob */
   if (P.fire && P.night.visible) P.fire.tick(dt, (now || 0) / 1000, sceneIsCalm());
+  if (P.dog && P.dog.visible) P.dog.userData.tick((now || 0) / 1000, dt);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
   if (now !== undefined) { audioTick(now / 1000); bubbleTick(now / 1000); stickUI(); nudgeTick(now); }
 }

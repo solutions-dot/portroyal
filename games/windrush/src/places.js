@@ -2,6 +2,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls and its moving things (Q.tickers).
    Story people: person(). Background people: crowd(), each a body made for that year and place (tools/windrush/people). */
 import * as THREE from "three";
+import { yardDog } from "../../../engine/dogs.js";
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { palm, tree, crate, lampPost, bench, banana, marketBasket, truck } from "./period-props.js";
 import * as P from "./props.js";
@@ -197,6 +198,8 @@ function yard(id) {
     add(Q, h, x, z, 0, s * 1.3);
     Q.tickers.push(h.userData.tick);
   }
+  /* a brown yard dog (engine/dogs.js): it ambles about the open middle of the yard and stands a while, clear of the shop, the pipe and the hens */
+  { const dog = yardDog({ points: [[1.5, 6.2], [-5.5, 7.6], [-3.5, 3.6], [4.2, 4.4]], seed: is48 ? 4 : 9 }); Q.group.add(dog); Q.tickers.push(dog.userData.tick); }
   solid1(Q, bench(1.8), -11.5, 6.6, 1.9, 0.7, Math.PI / 2);
   if (!is48) {
     for (const x of [-1.8, 12.4]) solid1(Q, S.powerPole(7), x, 13.7, 0.4, 0.4);

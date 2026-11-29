@@ -526,4 +526,8 @@ export const LINE_MOOD = {
   'Ask where a story comes from.': 'explain',
   'I will remember the names.': 'sad',
   'Thank you for telling me.': 'thanks',
+  /* lines written in main.js (the radio scene, the letter) */
+  "Trouble, trouble. Turn it down, child.": "no",
+  "Pauline! I made that dress in 1961.": "happy",
+  "Thank you, child. You read it beautifully.": "thanks",
 };

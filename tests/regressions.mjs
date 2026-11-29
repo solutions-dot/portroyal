@@ -356,6 +356,9 @@ import './final-two-ui.mjs';
 import './clips.mjs';
 import './carryload.mjs';
 import './gesture.mjs';
+import './lookshot-cast.mjs';
+import './filmvoice-blocked.mjs';
+import './stage-hooks.mjs';
 import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';
@@ -426,7 +429,10 @@ import './fit-rig.mjs';
 import './posture.mjs';
 import './story-first.mjs';
 import './menu-library.mjs';
+import './model-loaders.mjs';
+import './look-level.mjs';
 import './menu-trailers.mjs';
+import './ridges-night.mjs';
 
 test('sun shadows: the phone stub answers every call the desktop version has (23 Nov 2026: a missing relight() stopped four games loading on phones)', async () => {
   const { sunShadow } = await import('../engine/sunshadow.js');

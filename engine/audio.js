@@ -1,7 +1,18 @@
 /* engine/audio.js: every sound is made in code with the Web Audio API, so games ship no audio files.
    Call soundPref(key) once, audioInit() on the first tap, then use the helpers. See docs/ENGINE.md. */
 export const AU = { ctx: null, master: null, on: true, ch: {}, crack: null };
-export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } }
+export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } hookFirstGesture(); }
+/* The sound is made ready on the player's first tap or key, whatever button it was (29 November 2026, owner: no spoken words in Xaymaca chapter 5).
+   A game used to call audioInit() only from its Start button, so a player who went to a chapter straight from the Chapters list had no audio context,
+   and every recorded voice (dialogue, narration, film captions) stayed silent. Now every game gets it here, once. */
+let gestureHooked = false;
+function hookFirstGesture() {
+  if (gestureHooked || typeof addEventListener !== 'function') return;
+  gestureHooked = true;
+  const evs = ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'];
+  const go = () => { if (!AU.on) return; for (const e of evs) removeEventListener(e, go, true); audioInit(); };   /* a player with sound off is not woken: setSound(true) starts it */
+  for (const e of evs) addEventListener(e, go, { capture: true, passive: true });
+}
 let sceneAudioScale = 1;
 const masterLevel = () => AU.on ? 0.8 * sceneAudioScale : 0;
 export function setSceneAudioScale(scale) {
@@ -126,5 +137,16 @@ export function bedTest(table, { scale = 1, extra = null, lo, hi } = {}) {
 }
 
 /* A soft chime for a chapter title card and another for a chapter closer (owner, 26 November 2026: title cards and closers had no sound of their own). */
-export function chapterChime(kind) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const notes = kind === 'close' ? [[392, 0], [293.66, 0.45]] : [[293.66, 0], [440, 0.4]];
-  for (const [f, d] of notes) tone(f, f, 1.6, 'sine', 0.035, 0, d); }
+export function chapterChime(kind) { bell(kind === 'close' ? [[0, 659.25, 0.1], [0.45, 523.25, 0.085]] : [[0, 587.33, 0.1], [0.42, 783.99, 0.085]]); }   /* every chapter's end ('close') and every chapter title ('open') rings the hand bell below (owner, 29 November 2026) */
+
+/* a soft hand bell: the sound of every chapter change (owner, 29 November 2026: "dont let it say \"Chapter finished\" in voice.. make it just make a sound
+   of a bell for all transitions"). Struck twice, a little apart, with a bell's inharmonic partials and a long gentle ring. Made from numbers, so it needs no
+   file and works offline; silent when the sound is off. */
+export function bell(strikes = [[0, 784, 0.11], [0.42, 659.25, 0.09]]) {
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return;
+  const c = AU.ctx;
+  for (const [delay, f, vol] of strikes) {
+    const t0 = c.currentTime + 0.03 + delay, g = c.createGain(); g.connect(out(0)); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 2.6);
+    for (const [k, a] of [[1, 1], [2.0, 0.42], [2.76, 0.32], [5.4, 0.12], [8.9, 0.05]]) { const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = f * k; og.gain.value = a / (1 + k * 0.15); o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + 2.7); }
+  }
+}

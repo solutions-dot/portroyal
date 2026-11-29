@@ -78,7 +78,7 @@ The engine already has the mule, cow, bull and horse (`engine/beasts.js`, the Qu
 
 ### Sky
 
-Each game has its own `makeSky()` (a gradient dome and soft clouds from `engine/cloud-tex.js`); Tivoli has `sky.js`. They read well in daylight. Open: one shared sky module (rule 10), clouds with more than one layer and a little drift, a sun disc where the sun is in view, and a check of banding at dusk on phones.
+**Done (28 November 2026):** one sky for every game, `engine/sky.js` (`docs/ENGINE.md`, "One sky"). Thirteen games' own `makeSky()` copies are gone; each `gfx.js` passes the engine's on. The dome has three bands with a pale glow at the horizon, the clouds sit in two layers and drift slowly (still in test views and for people who ask for less motion). Tivoli keeps `sky.js` for now. Open: a sun disc where the sun is in view, Tivoli's sky, and a check of banding at dusk on phones.
 
 ### Building fronts and yards (owner: "look at external buildings as well")
 
@@ -95,3 +95,17 @@ Undergrowth under trees (ferns, fallen leaves, wild flowers on the engine's shee
 ## 4. Per game notes
 
 (Filled from the pictures of each place; see the table at the end of the pull request for the audit results.)
+
+
+## 5. The second pass, 28 and 29 November 2026
+
+Done since the sections above were written (details in `docs/ENGINE.md`, "Added on 29 November 2026", and "Light that serves the story"):
+
+- **Sky**: one shared sky (section 3's "Sky" is done, but for Tivoli).
+- **Light**: deeper dusk, sun shafts (fixed so they show), dust, fire pools, storm light, soft lightning, dread scenes, film light changes.
+- **Weather**: wet ground in the rain, splashes, mist (Melissa).
+- **Vehicles**: four games' own trucks replaced by the engine's bonnet lorry. Buses and lorries are still flat-sided.
+- **Building fronts**: Eventide's shops, Morant Bay's court-house, the Port Royal churchyard; clay walls for wattle houses; hinged doors and shutters on the Mad Master huts; porch posts beside the door in every copy of the board house.
+- **Trees**: leaves no longer shade as dark squares; Windrush's breadfruit and ackee are engine trees; Melissa's stripped trees are bare engine trees.
+- **Places**: Melissa's aftermath from the photographs; Xaymaca's coast east of the bay, its terraces of cassava and the scrub on the slope, its headlands; the Mad Master's castle on its hill.
+- **Films reviewed**: every film of the seven story-kit games frame by frame, and the saved film views of the other nine. Faults found and fixed are in the commit history of pull request 190.

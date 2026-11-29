@@ -179,3 +179,19 @@ function steadyContact(model, limbs, weight, at) {   /* at { r, dy }: for a load
     elbow.quaternion.slerp(elbowBefore, 1 - blend);
   }
 }
+
+/* relaxHand(model, side, curl): the fingers of a free hand bend softly toward the palm, as a hand rests when the arm carries something folded over it (a
+   scarf, a towel) rather than gripping it. A clip's open, flat hand read as a "stop" sign held out (owner, 29 November 2026, Air Jamaica: "they are not
+   holding it properly"). The axis is found from the hand as grip() finds it, so it works whichever way the hand is turned. Call it every frame after
+   the mixer (and after reachTo), as the clip resets the fingers. */
+export function relaxHand(model, side, curl = 0.5) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
+  if (!hand || !idx || !mid || !pky) return false;
+  model.updateMatrixWorld(true);
+  const wp = (b) => b.getWorldPosition(new THREE.Vector3()), M = wp(mid), f = M.clone().sub(wp(hand)).normalize(), w = wp(idx).sub(wp(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
+  if (th && n.dot(wp(th).sub(M)) < 0) n.negate();
+  const axis = new THREE.Vector3().crossVectors(f, n).normalize();
+  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [0.55, 0.8, 0.5].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b) turnWorld(b, axis, a * curl * (fn === 'Index' ? 0.8 : 1)); });
+  model.updateMatrixWorld(true);
+  return true;
+}

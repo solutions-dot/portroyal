@@ -1,4 +1,6 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { wetGround } from '../../../engine/wet.js';
+import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
 import { makeHelicopter } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -26,7 +28,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, bedTest, dogFar } from '../../../engine/audio.js';
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, bedTest, dogFar, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
@@ -65,7 +67,7 @@ const TS = QUICK ? 0.06 : 1;   /* time scale for scripted scenes in tests */
 const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace; G.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 800); scene.add(camera);
+const scene = new THREE.Scene(); if (__DEV__) window.__scene = scene; const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 800); scene.add(camera);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(10, 20, 10); scene.add(sun); scene.add(sun.target);
 const SHADOWS = !matchMedia('(pointer: coarse)').matches && !(__DEV__ && /[?&]noshadow/.test(location.search));   /* real shadows on computers; phones get soft blob shadows under people instead */
 renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 260; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; }
@@ -280,7 +282,7 @@ function card(title, paras, btns, { col = false, dismiss } = {}) {
   CARD.dismiss = dismiss === undefined ? null : dismiss; $('card').hidden = false; busy = true; keys.clear(); $('talk').hidden = true; const f = bb.querySelector('button'); if (f) f.focus();
 }
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
-function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub);   /* fade to a black title card, change the scene while it is dark, fade back */
+function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }
@@ -308,7 +310,8 @@ const LOOK_SFX = {
   plan: () => [0.6, 1.4, 2.2, 3.0, 3.8].forEach((d) => tone(660, 660, 0.25, 'sine', 0.02, 0, d)),
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
-const LOOK = makeLooks({ camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 const bump = (k) => Math.sin(Math.min(1, Math.max(0, k)) * PI);
@@ -516,7 +519,10 @@ const BEDS_BY = { calm: { wind: 0.12 }, rising: { wind: 0.35, howl: 0.15 }, gale
 /* the storm night's sound levels, from first groans to the peak (the sound test plays these same ones) */
 const SB_GROAN = { wind: 0.7, howl: 0.35, roar: 0.3, rattle: 0.3, rain: 0.3 }, SB_LIGHT = { wind: 0.9, howl: 0.5, roar: 0.5, rattle: 0.5, rain: 0.45 }, SB_PEAK = { wind: 1.5, howl: 0.95, roar: 0.8, rattle: 0.7, rain: 0.85 };
 let bedsKey = 'calm'; const setBedsFor = (k) => { bedsKey = k; };
-function weather(k, rain, env) { WIND.k = k; STORM.set({ rain: rain || 0, wind: WIND.dir, leaves: Math.min(1, k * 1.4), dens: 1 }); if (env) setEnv(env); }
+/* wet ground, splashes and mist go with the rain (engine/wet.js, storm.js; owner, 28 November 2026). WET.want is how wet the ground should be: it soaks
+   in the rain and stays damp the morning after (weather's fourth part: { wet, mist } for a scene that is wet or misty with no rain falling). */
+const WET = { want: 0, v: 0, drawn: -1 };
+function weather(k, rain, env, extra = {}) { WIND.k = k; WET.want = extra.wet !== undefined ? extra.wet : Math.min(1, (rain || 0) * 1.7); STORM.set({ rain: rain || 0, wind: WIND.dir, leaves: Math.min(1, k * 1.4), dens: 1, mist: extra.mist !== undefined ? extra.mist : (rain || 0) > 0.05 ? Math.min(0.7, 0.25 + (rain || 0) * 0.6) : k > 0.14 && k < 0.5 ? 0.2 : 0 }); if (env) setEnv(env); }
 function ease2(env, to, sec) { const a = env; return tween(sec, (k) => setEnv(mixEnv(a, to, ease(k)))); }
 
 /* ---------- chapters 1 and 2: Charlie, 1951 and Gilbert, 1988 (one shape, see BYGONE) ---------- */
@@ -664,7 +670,22 @@ function stormAfter(kind, fromRun) { endSceneWarning(); hideStormSkip?.();
 function torch(on) { handLamp.intensity = on ? 3.4 : 0; lampMesh.visible = on; }
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { weather(0.04, 0, ENV.after); setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
+/* the aftermath from above (owner, 28 November 2026: "is there any cinematics in it? of the aftermath? if not we need one.. perhaps top down to show").
+   The camera rises over Breadnut Corner and glides along the lane looking down, then comes lower over the flattened house, then low along the lane where
+   people are already clearing. Every line is something the reports of 29 October to 2 November 2025 describe (docs/games/melissa.md, "The aftermath").
+   It can be skipped, plays its quiet bed (rule 16), and its lines show as text; they have no recordings yet. */
+let hideAfterSkip;
+async function afterFilm() {
+  const ep = EP; let skipped = false; const live = () => ep === EP && !skipped, end = () => { endCut(); bars(false); frozen = false; say('', 0); hideAfterSkip?.(); hideAfterSkip = null; };
+  frozen = true; bars(true); nextCinematicBed('story'); hideAfterSkip = showCinematicSkip(() => { skipped = true; end(); });
+  say('Tuesday afternoon. The wind has gone.', 4200); cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
+  say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!live()) return;
+  say('Most roofs are gone. One board house lies flat.', 4600); cut([32, 15, 23], [40, 11, 21], [42, 0, 7], [46, 0.5, 10.6], 5.4); await wait(5500); if (!live()) return;
+  say('Trees and poles lean the way the wind blew.', 4400); cut([-22, 6, 6], [-10, 5, 5], [-30, 2.5, -4], [-14, 2.5, -4], 5.2); await wait(5300); if (!live()) return;
+  say('But people are out already, clearing the lane together.', 4600); cut([34, 5, 3.4], [26, 3.2, 2.6], [14, 1.2, 0], [8, 1.2, 0], 5.4); await wait(5500); if (!live()) return;
+  end();
+}
+ON[50] = () => { weather(0.04, 0, ENV.after, { wet: 0.6, mist: 0.45 }); afterFilm();   /* the morning after: the ground still dark and wet, mist on the hills */ setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; };
 const FOLLOW = { pearlA: { gap: 1.6, side: 0.6, space: 0.9 } };   /* Mum walks home with you, a step behind and to one side (engine/follow.js) */
 ON[51] = () => { const m = byId('pearlA'); if (m) { m.ctl.play(null); follow(m, FOLLOW.pearlA); } };
 ON[52] = () => { };
@@ -783,6 +804,8 @@ function update(dt, now) {
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
+  WET.v += (WET.want - WET.v) * Math.min(1, dt * (WET.want > WET.v ? 0.25 : 0.05)); if (Math.abs(WET.v - WET.drawn) > 0.02 || (WET.v < 0.01 && WET.drawn > 0)) { WET.drawn = WET.v < 0.01 ? 0 : WET.v; wetGround(scene, WET.drawn); }   /* it soaks in over a few seconds and dries slowly */
+  stormLight((WIND.k - 0.15) / 0.7); if (WIND.k > 0.7 && Math.random() < dt * 0.09 && lightning() && AU.on) setTimeout(() => { try { SFX.thunderRoll(); } catch (e) {} }, 900);   /* the harder it blows, the dimmer and greener the light; in the worst of it, lightning now and then, the thunder a moment after */
   if (P.tick) P.tick(dt, (now || 0) / 1000); lightTick(P, dt, (now || 0) / 1000); STORM.tick(dt, (now || 0) / 1000); if (P.sway) swayTick(P.sway, (now || 0) / 1000, WIND.k, WIND.dir);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
   if (cur === 'after' && stage === 51 && Math.hypot(state.x - P.spots.home[0], state.z - P.spots.home[1]) < 6.5) setStage(52);
@@ -855,7 +878,8 @@ function devViews() {
   /* ?shot=cam&p=kingston88&c=x,y,z&l=x,y,z : the camera director's view, frozen. &dishk=0.4 puts the dish part way through its flight, &rain=1 adds weather. */
   if (shot === 'cam') go(q.get('p') || 'kingston88', 20, 0, 0, 0, 0).then((P) => {
     const n = (k, d) => (q.get(k) || d).split(',').map(Number); $('hud').hidden = true; DIR.on = true; DIR.t = 0; DIR.dur = 1e6; DIR.resolve = null; DIR.a = new THREE.Vector3(...n('c', '0,3,6')); DIR.b = DIR.a.clone(); DIR.la = new THREE.Vector3(...n('l', '0,2,0')); DIR.lb = DIR.la.clone();
-    if (q.has('rain')) { WIND.k = 0.85; STORM.set({ rain: +q.get('rain'), wind: [1.2, 0.4], leaves: 0.8 }); setEnv(ENV[q.get('sky') || 'gale']); }
+    if (q.has('rain')) { weather(0.85, +q.get('rain'), ENV[q.get('sky') || 'gale']); STORM.set({ wind: [1.2, 0.4], leaves: 0.8 }); WET.v = WET.want; STORM.settle(); }
+    if (q.has('wet')) { weather(0.04, 0, null, { wet: +q.get('wet'), mist: +(q.get('mist') || 0.45) }); WET.v = WET.want; STORM.settle(); }   /* &wet=0.6: the morning after's damp ground and mist, at once */
     if (q.has('dishk') && P.dish) dishAt(P.dish, P.dish.position.clone(), P.dish.rotation.clone(), +q.get('dishk'));
     if (q.has('sheets')) { STORM.throwSheet(new THREE.Vector3(4, 0.2, 9), new THREE.Vector3(14, 3, 1), 2.4); STORM.throwSheet(new THREE.Vector3(-9, 0.5, 14), new THREE.Vector3(1, 2.6, 6), 2.6); STORM.tick(1.1, 3); for (const f of [...STORM.sheets, ...STORM.dishes]) f.dur = 1e6; }
     for (let i = 0; i < 4; i++) update(0.05); P.sway && swayTick(P.sway, 2, WIND.k, [1.2, 0.4]); });

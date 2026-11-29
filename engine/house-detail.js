@@ -171,3 +171,19 @@ export function sway(m, { amp = 0.05, speed = 1.3, seed = 1 } = {}) {
     p.needsUpdate = true;
   };
 }
+
+/* daubTex(repeat): a wattle and daub wall, clay plastered over woven sticks (28 November 2026; it was 26 see-through blobs on a flat colour, which read
+   as camouflage on the Stony Gut houses). An even clay colour with fine grit, soft level trowel marks, paler dry patches high up, a darker damp foot
+   where rain splashes, and a few hairline cracks. Nothing bold: the picture repeats along a wall, so any strong mark would become a row of dots. One picture is about 2.4 m by 2.4 m. */
+export function daubTex(repeat = [2, 1], { clay = [176, 150, 112], seed = 3 } = {}) {
+  const key = 'daub|' + repeat + '|' + clay + '|' + seed; if (cache.has(key)) return cache.get(key);
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rand(seed * 977 + 5);
+  x.fillStyle = rgb(clay); x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 70; i++) { const y = r() * S, k = (r() - 0.5) * 16; x.strokeStyle = `rgba(${k > 0 ? 255 : 60},${k > 0 ? 240 : 44},${k > 0 ? 210 : 26},${0.05 + r() * 0.06})`; x.lineWidth = 1 + r() * 3;   /* trowel marks: long, level, a little wavy; they wrap at the edges */
+    const x0 = r() * S, len = 40 + r() * 120; x.beginPath(); for (let t = 0; t <= len; t += 8) { const px = (x0 + t) % S, py = y + Math.sin((x0 + t) * 0.05 + i) * 1.5; if (t === 0 || px < 8) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke(); }
+  const im = x.getImageData(0, 0, S, S), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 22, y = ((i / 4) / S | 0) / S, foot = Math.max(0, (y - 0.8) / 0.2), dry = Math.max(0, (0.25 - y) / 0.25);   /* grit; the foot darker and damper; the top drier and paler */
+    const k = n - foot * 34 + dry * 8; d[i] += k; d[i + 1] += k * 0.96 - foot * 2; d[i + 2] += k * 0.86 - foot * 4; }
+  x.putImageData(im, 0, 0);
+  x.lineWidth = 0.8; for (let i = 0; i < 7; i++) { let px = r() * S, py = r() * S * 0.8; x.strokeStyle = `rgba(74,56,38,${0.3 + r() * 0.25})`; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) x.lineTo((px += (r() - 0.5) * 12), (py += 5 + r() * 10)); x.stroke(); }   /* hairline cracks running down */
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); cache.set(key, t); return t;
+}

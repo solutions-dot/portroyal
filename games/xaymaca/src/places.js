@@ -12,6 +12,8 @@ import { createSea, createStream, gulls } from "../../../engine/sea.js";
 import { rowBoat, rowStroke, waterRing } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, gullCry } from "../../../engine/audio.js";
 import { makeRidges } from "../../../engine/ridges.js";
+import { isPhone } from "../../../engine/perf.js";
+const phone = typeof window !== "undefined" && isPhone();   /* fewer cassava mounds and less scrub on a phone */
 
 
 const base = (id, bounds, start) => ({
@@ -103,9 +105,9 @@ function stand(Q, id, x, z, tx, tz) {
   n.m.rotation.y = ry;
   n.home = { x, z, ry };
 }
-function ranges(Q, { centre, spread, layers, y, green, haze, seed }) {
-  const R = makeRidges({ layers, seed, arc: [centre - spread / 2, centre + spread / 2] });
-  R.tone(green, haze, 1);
+function ranges(Q, { centre, spread, layers, y, green, haze, seed, ends }) {
+  const R = makeRidges({ layers, seed, arc: [centre - spread / 2, centre + spread / 2], ends });
+  R.toneBy(Q.light, green, haze);   /* by the place's own light: at night the far land goes dark with the sky (engine/ridges.js) */
   R.group.position.y = y;
   R.group.traverse((o) => (o.userData.far = true));
   Q.group.add(R.group);
@@ -435,12 +437,17 @@ function maima({ night = false } = {}) {
   }
   wall(Q, 0, -10.9, 30, 0.6);
   /* the lower terraces, stepping down; and the hillside below them to the beach */
-  const terr = solid(0x7a8a54, 1);
+  const terr = std(T.grass([10, 2], [104, 122, 70]), 1);   /* grass, not a flat colour: the two terraces read as plain green steps from the hill (film review, 29 November 2026) */
   for (const [z0, z1, y] of [[-11, -19, -2.4], [-19, -28, -5.0]]) {
     const t = plane(40, z0 - z1, terr, 0, y, (z0 + z1) / 2, Q.group);
     t.rotation.x = -Math.PI / 2;
     t.name = "terrain";
     box(40, Math.abs(y) - (z0 === -11 ? 0 : 2.4), 0.6, solid(0x9a8c6a, 1), 0, y / 2 - (z0 === -11 ? 0 : 1.2), z0, Q.group);
+  }
+  /* cassava in mounds on the terraces, in rows along them, as in the village's own garden (cassavaMound): the terraces are the village's fields */
+  for (const [zc, y, seed] of [[-15, -2.4, 30], [-23.5, -5.0, 60]]) {
+    const r = rng(seed);
+    for (let i = 0; i < (phone ? 12 : 22); i++) { const row = i % 2, x = -17 + (i >> 1) * 3.1 + (r() - 0.5) * 0.6, z = zc + (row ? 1.6 : -1.6) + (r() - 0.5) * 0.4; add(Q, X.cassavaMound(seed + i), x, z, y, r() * 6); }
   }
   /* the hillside: one sloping sheet from the lowest terrace down to the sand */
   {
@@ -471,6 +478,11 @@ function maima({ night = false } = {}) {
       const o = r() < 0.3 ? palm(6 + r() * 3, i) : tree(5 + r() * 3, i, r() * 0.4);
       add(Q, far(o), x, z, BAY.y + 1.2 + (-5 - BAY.y - 1.2) * Math.pow(1 - k, 1.6), r() * 6);
     }
+    /* low scrub over the open slope the camera scenes look down across: it breaks up the bare green without hiding the bay (trees are kept off it) */
+    for (let i = 0; i < (phone ? 40 : 90); i++) {
+      const z = -30 - r() * 132, x = -40 + r() * 200, k = (-z - 28) / 140;
+      add(Q, far(bush(i + 300, 0.9 + r() * 1.1)), x, z, BAY.y + 1.2 + (-5 - BAY.y - 1.2) * Math.pow(1 - k, 1.6) - 0.1, r() * 6);
+    }
   }
   /* the headlands either side of the bay, and the hills behind the village */
   ranges(Q, { centre: -Math.PI / 2 - 0.9, spread: 0.7, y: BAY.y, seed: 3, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 330, base: 4, amp: 26, k: 0.3 }] });
@@ -486,6 +498,9 @@ function maima({ night = false } = {}) {
   const rescue = add(Q, dyn(far(X.caravel({ aground: false, sails: true }))), 14, -230, BAY.y + 1.3, Math.PI * 0.55);
   shipWater(Q, rescue, { water: BAY.y, sea, foam: night ? 0x55607a : 0xffffff });
   rescue.visible = false;
+  /* her crew and the men going home, at the rails and down the deck (owner, 29 November 2026: "no men are on the boat in the new ship that is sent",
+     "show people on board the ships"): she came from Hispaniola and took off everyone left at Santa Gloria (Ferdinand Columbus) */
+  deckCrew(Q, rescue, [[0.14, 1, -Math.PI / 2, "LookAround"], [0.14, -1, Math.PI / 2, "IdleM"], [0.22, 1, -Math.PI / 2, "Point"], [0.22, -1, Math.PI / 2, "IdleM"], [0.3, 1, -Math.PI / 2, "HeadTurn"], [0.3, -1, Math.PI / 2, "IdleM"], [0.38, 1, -Math.PI / 2, "LookAround"], [0.38, -1, Math.PI / 2, "IdleM"], [0.46, 1, -Math.PI / 2, "LookAround"], [0.46, -1, Math.PI / 2, "IdleM"], [0.54, 1, -Math.PI / 2, "Point"], [0.54, -1, Math.PI / 2, "IdleM"], [0.62, 1, -Math.PI / 2, "HeadTurn"], [0.62, -1, Math.PI / 2, "IdleM"], [0.7, 1, -Math.PI / 2, "LookAround"], [0.7, -1, Math.PI / 2, "IdleM"], [0.78, 1, -Math.PI / 2, "LookAround"], [0.78, -1, Math.PI / 2, "IdleM"], [0.86, 1, -Math.PI / 2, "Point"], [0.86, -1, Math.PI / 2, "IdleM"], [0.26, 0, -0.4, "HeadTurn"], [0.5, 0, 0.4, "IdleM"], [0.74, 0, -0.4, "LookAround"]]);   /* "every stranger is on board": the rails lined both sides, more down the middle (about a hundred men sailed home; 23 stand for them) */
   /* the ten canoes of the mutiny, far off on the bay (chapter 4's camera scene) */
   const flotilla = [];
   for (let i = 0; i < 10; i++) {
@@ -522,9 +537,16 @@ function maima({ night = false } = {}) {
   for (const [x, z, r, sd] of houses) {
     const house = add(Q, X.roundHouse(r, { seed: sd, hammock: sd !== 4 }), x, z, 0, 0);   /* (the zemi house keeps its floor clear for the close-up) */   /* the door on the west side (-x), away from the wind (Burley 2022) */
     if (sd === 4) house.add(zemiFig, zemiCloth);   /* part of the house, as its pot and hammock are */
-    wall(Q, x, z, r * 1.6, r * 1.6);
+    if (sd === 1) {   /* the family's house, where the bread is kept: you walk in at the door (owner, 29 November 2026: "you dont walk in anywhere"). Its wall is
+                         a ring of short pieces with the doorway open on the west; the centre pole stands in the middle */
+      for (let k = 0; k < 18; k++) { const a = Math.PI + 0.62 + (k / 17) * (Math.PI * 2 - 1.24); wall(Q, x + Math.cos(a) * r, z + Math.sin(a) * r, 0.5, 0.5); }
+      wall(Q, x, z, 0.3, 0.3);
+    } else wall(Q, x, z, r * 1.6, r * 1.6);
     Q.keepOff.push({ at: [x, z], r: r + 0.6 });
   }
+  /* inside it, against the north wall, the storage basket with the bread already made: you set today's cake on top (owner: "you dont put it down in a
+     basket or otherwise"). Casabe kept for months, so a house held a store of it (journal "casabe"). */
+  const store = add(Q, X.basket(3, 0.3), -6.25, -4.35, 0, 0.4); store.userData.surface = true;
   /* the cooking place, apart from the houses: the buren on its stones, a stone to rest bread on, pots, a mortar, a basket of roots */
   const bur = add(Q, dyn(X.buren()), 2.0, -1.0, 0, 0.3);
   wall(Q, 2.0, -1.0, 0.8, 0.8);
@@ -581,11 +603,19 @@ function maima({ night = false } = {}) {
   Q.group.add(moonLight);
   if (night) moon.material.uniforms.k.value = 0;
   /* the cake on the buren turns over (look-shot) */
+  /* a turning stick (the text says you flip it with a stick): it slides in under the cake's edge, lifts it over and draws back */
+  const stick = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.013, 0.62, 6), new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.9 })); m.rotation.z = Math.PI / 2; m.position.x = 0.31; stick.add(m); }
+  stick.visible = false; stick.userData.noBatch = true; bur.add(stick);
   Q.reveal.buren = (k) => {
-    k = Math.min(1, +k);
+    k = Math.max(0, Math.min(1, +k || 0));
     const c = bur.userData.cake, e = sm(k);
-    c.position.y = 0.33 + Math.sin(e * Math.PI) * 0.18;
+    /* up, over and down; turned over, it sits a cake's thickness higher, so it lies on the griddle and not inside it (it sank out of sight) */
+    c.position.y = 0.33 + Math.sin(e * Math.PI) * 0.18 + 0.018 * e;
     c.rotation.x = e * Math.PI;
+    const inn = Math.min(1, k / 0.18), out = Math.max(0, (k - 0.78) / 0.22);
+    stick.visible = k > 0.001 && k < 0.999;
+    stick.position.set(0.05 + 0.32 * (1 - inn) + 0.36 * out, 0.345 + Math.sin(e * Math.PI) * 0.16, 0.0);
+    stick.rotation.set(0, 0.25, -0.18 - Math.sin(e * Math.PI) * 0.35);
   };
   Q.lookViews = {
     lookout: { p: [0.2, 1.55, -9.5], look: [BAY.ships[0][0] + 3.3, BAY.y + 2.5, BAY.shipZ], fov: 8 },
@@ -770,12 +800,12 @@ function shore() {
   Q.view = { pos: [9, 2.4, 7], look: [-4, 1, -30] };
   const SEA = -0.32;
   const sand = std(T.sand([40, 40]), 1);
-  ground(Q, sand, 300, 0, 145.5, -0.02);   /* the sand ends at the water's edge */
+  ground(Q, sand, 600, 100, 295.5, -0.02);   /* the sand ends at the water's edge; it runs on east along the coast the canoes follow */
   /* the wet sand at the water's edge */
   const wet = plane(300, 2.2, solid(0xc8b894, 1), 0, -0.012, -3.9, Q.group);
   wet.rotation.x = -Math.PI / 2;
   wet.name = "terrain";
-  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [0, -80], size: 200, swell: 0.3 });
+  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [80, -120], size: 520, swell: 0.3 });   /* out past where the canoes go east (the film looked past its edge) */
   Q.tickers.push((t) => sea.tick && sea.tick(t));
   Q.walls.push([-40, -40, 40, -3.6]);
   /* the reef, far out: a line of breaking white */
@@ -788,9 +818,14 @@ function shore() {
   for (let i = 0; i < 6; i++) add(Q, X.M.stone() && mesh(new THREE.DodecahedronGeometry(0.2 + (i % 3) * 0.05, 0), X.M.stone(), 0, 0.06, 0), 11.6 + (i % 2) * 2.0, -1 + i * 1.6);
   /* the hill of Maima behind, the woods along the back of the beach */
   ranges(Q, { centre: Math.PI / 2, spread: 2.8, y: 0, seed: 4, green: 0x4f7a40, haze: 0xcfd8d0, layers: [{ r: 40, base: 6, amp: 10, k: 0.2 }, { r: 90, base: 24, amp: 30, k: 0.45 }, { r: 200, base: 60, amp: 80, k: 0.75 }] });
-  ranges(Q, { centre: -Math.PI / 2 - 1.0, spread: 0.6, y: SEA, seed: 3, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 260, base: 4, amp: 20, k: 0.3 }] });
-  ranges(Q, { centre: -Math.PI / 2 + 1.05, spread: 0.6, y: SEA, seed: 5, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 280, base: 4, amp: 24, k: 0.35 }] });
+  /* the two points of the bay across the water: wooded headlands that rise from the sea and slope back down into it (owner, 29 November 2026: a flat-topped
+     block with a cliff at each end, "this shape in the background is what i dont like"). Wider arcs, long sloping ends, a little more haze. */
+  ranges(Q, { centre: -Math.PI / 2 - 1.0, spread: 0.85, y: SEA, seed: 3, green: SEA_GREEN, haze: 0xcfd8d0, ends: 0.48, layers: [{ r: 260, base: 0, amp: 30, k: 0.36 }] });
+  ranges(Q, { centre: -Math.PI / 2 + 1.05, spread: 0.85, y: SEA, seed: 5, green: SEA_GREEN, haze: 0xcfd8d0, ends: 0.48, layers: [{ r: 280, base: 0, amp: 34, k: 0.4 }] });
   woods(Q, [[-13, 11, "palm"], [-8, 12.5, "palm"], [-3, 11.5, "tree"], [2, 12.6, "palm"], [7, 11.4, "palm"], [11, 12.2, "tree"], [15, 10.5, "palm"], [-15.5, 6, "palm"], [16.5, 4, "tree"], [-11, 10.2, "bush"], [5, 10.4, "bush"], [15.4, 9.2, "bush"]], 6);   /* the last bush stood where a villager watches (audit, 26 November 2026) */
+  /* the coast to the east, along the canoes' way (owner, 29 November 2026: "the environment when the paddles sail east looks dull and uninspiring"):
+     the beach runs on, palms and trees along its top, the woods thickening up toward the hills (Ferdinand: they went along the coast to its east end) */
+  { const r = rng(41), pts = []; for (let x = 22; x < 240; x += 4.5 + r() * 3) { pts.push([x, 9 + r() * 6, r() < 0.62 ? "palm" : "tree"]); if (r() < 0.55) pts.push([x + 2, 16 + r() * 8, "tree"]); if (r() < 0.4) pts.push([x + 1, 8 + r() * 2, "bush"]); } woods(Q, pts, 42); }
   Q.walls.push([-40, 9.6, 40, 40]);
   /* the two caravels aground, bows to the beach, side by side; the water nearly to their decks */
   const ships = wrecks(Q, [(SHIPS[0][0] + SHIPS[1][0]) / 2, SHIPS[0][1]], SEA + 0.45, Math.PI - 0.35);
@@ -871,6 +906,19 @@ function shore() {
     drops.forEach((d, i) => { const t = ((k - 0.8) / 0.2 * 1.6 + i * 0.33) % 1; d.visible = k > 0.8 && k < 1; d.position.set(x0 + 0.02 - i * 0.03, 0.2 - t * 0.19, z0 + 0.02 * i); });
   };
   Q.lookViews = {};
+  /* every frame: the basket of bread went out to the ships in chapter 2 (it was left hanging at the trade canoe's old height after the canoe had gone),
+     and once Cousin has the calabash it lies on the floor of his canoe and goes where she goes (it was left in the air on the beach, sunk into her wood:
+     owner, 29 November 2026) */
+  let calLocal = null;
+  (Q.posers ||= []).push(() => {
+    const B = Q.items.basket; if (B && shoreStage >= 23) B.visible = false;
+    const C = Q.items.calabash; if (!C) return;
+    if (shoreStage >= 33) {
+      if (!calLocal) { bigA.updateMatrixWorld(true); calLocal = bigA.worldToLocal(new THREE.Vector3(-0.9, 0, -2.7)); calLocal.z = Math.max(-0.35, Math.min(0.35, calLocal.z)); calLocal.y = (bigA.userData.bottom ?? 0.08) + 0.005; }
+      if (C.parent !== bigA) bigA.add(C);
+      C.position.copy(calLocal); C.rotation.set(0, 0.6, 0); C.visible = true;
+    } else if (C.parent === bigA) Q.group.add(C);
+  });
   Q.enter = (stage) => {
     shoreStage = stage;
     gift.visible = stage >= 24 && stage < 30;
@@ -935,10 +983,12 @@ function shore() {
     for (const [i, c] of [bigA, bigB].entries()) {
       c.userData.manned = true;   /* all sixteen are aboard from the first frame, paddles up until she is pushed off */
       c.userData.ashore = t < 8.2;
-      c.userData.afloat = sm((t - 8.2 - i * 1.2) / 2.5);   /* drawn up on the sand, half in the water, until pushed off */   /* still on the sand: the paddlers hold their paddles up until she is pushed off */
+      const lag = i ? 0 : 2.6;   /* the eastern canoe (B) is pushed off first and leads; the western one (A) follows 2.6 s later on the inside lane, so A never
+                                    turns east across B while B is still pushing out (they met off the beach: owner, 29 November 2026) */
+      c.userData.afloat = sm((t - 8.2 - lag) / 2.5);   /* drawn up on the sand, half in the water, until pushed off */   /* still on the sand: the paddlers hold their paddles up until she is pushed off */
       /* pushed straight out from the sand first, then swinging east along the coast; the bow follows the course */
       const home = [i ? 4.0 : -1.4, i ? -6.5 : -6.1], beached = Math.PI / 2 + (i ? 0.03 : -0.04);
-      const posAt = (tt) => { const k = sm((tt - 11 - i * 1.6) / 20); return [home[0] + k * 150, home[1] - sm((tt - 8 - i * 0.8) / 6) * (i ? 13 : 5) - k * 10]; };   /* the second canoe goes further out before turning east, so the two travel side by side 8 m apart (they turned into one line and ran into each other: owner, 27 November 2026) */
+      const posAt = (tt) => { const k = sm((tt - 11 - lag * 1.3) / 20); return [home[0] + k * 150, home[1] - sm((tt - 8 - lag) / 6) * (i ? 13 : 5) - k * 10]; };   /* the second canoe goes further out before turning east, so the two travel side by side 8 m apart (they turned into one line and ran into each other: owner, 27 November 2026) */
       const p = posAt(t);
       c.position.set(p[0], -0.12, p[1]);
       c.rotation.y = courseAt(posAt, t, canoeHeading, t < 8 ? beached : c.rotation.y);
@@ -1099,8 +1149,8 @@ function today() {
   drop.rotation.x = -Math.PI / 2 - 0.2;
   far(drop);
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: 0, seed: 8, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 120, base: 10, amp: 30, k: 0.35 }, { r: 260, base: 50, amp: 80, k: 0.7 }] });
-  woods(Q, [[-11, -8, "tree", 1.3], [-11.5, 3, "tree", 1.4], [11.5, -6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
-  for (const [x, z] of [[-11, -8], [-11.5, 3], [11.5, -6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
+  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [11.5, -6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
+  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [11.5, -6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });

@@ -1,4 +1,5 @@
 import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed } from '../../../engine/cine.js';
@@ -481,6 +482,7 @@ async function devViews() {
 /* ---------- the frame loop: update(dt, now) moves everything; frame() also places the camera and draws. The tests step update() with their own clock. ---------- */
 let last = performance.now(), stepT = 0;
 function update(dt, now) {
+  matureLook(CH.on && state.started && CH.id >= 4 && CH.id <= 6);   /* a darker look for the May 2010 chapters only (engine/look.js, "drama"; owner, 28 November 2026) */
   if (Talk.open) { if (!TC.on) TC.begin(); TC.step(state, camera.position, speakerHead(Talk.open), dt); } else if (TC.on) TC.end();   /* engine/talk-cam.js */
   if (FIGHT.on) fightTick(dt);   // the street scene moves its own people and takes over the camera
   if (state.started && !busy && !FIGHT.on) {

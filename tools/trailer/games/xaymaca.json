@@ -1,0 +1,29 @@
+{
+ "title": "Xaymaca: Strangers Ashore",
+ "years": "1503 to 1504",
+ "colour": "#f2c46a",
+ "say": "Two broken ships, and a year of strangers on the shore.",
+ "score": "games/xaymaca/site/scores/score-arrival.mp3",
+ "scoreFrom": 2,
+ "scoreThen": {
+  "file": "games/xaymaca/site/scores/score-moon.mp3",
+  "at": 8.4,
+  "from": 6
+ },
+ "clips": {
+  "village": { "url": "games/xaymaca/site/index.html?shot=1&c=6.5,3.2,9.5&l=-14,-6,-60", "ready": "window.__SHOT === true", "wait": 3, "secs": 4 },
+  "arrival": { "url": "games/xaymaca/site/index.html?shot=film&key=arrival&at=20.5", "ready": "window.__SHOT === true", "wait": 3, "js": "window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false", "secs": 5 },
+  "trade": { "url": "games/xaymaca/site/index.html?shot=film&key=trade&at=4.5", "ready": "window.__SHOT === true", "wait": 3, "js": "window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false", "secs": 5 },
+  "depart": { "url": "games/xaymaca/site/index.html?shot=film&key=depart&at=5", "ready": "window.__SHOT === true", "wait": 3, "js": "window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false", "secs": 6 },
+  "moonrise": { "url": "games/xaymaca/site/index.html?shot=film&key=moon&at=1", "ready": "window.__SHOT === true", "wait": 3, "js": "window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false", "secs": 5 },
+  "redmoon": { "url": "games/xaymaca/site/index.html?shot=film&key=moon&at=19", "ready": "window.__SHOT === true", "wait": 3, "js": "window.__AU.on = false; window.__GAME.DIR.fast = false; window.__GAME.DIR.paused = false", "secs": 5 }
+ },
+ "shots": [
+  { "clip": "village", "from": 0.6, "dur": 2.0, "push": 0.05 },
+  { "clip": "arrival", "from": 0.2, "dur": 2.4 },
+  { "clip": "trade", "from": 0.3, "dur": 2.0 },
+  { "clip": "depart", "from": 0.2, "dur": 2.4 },
+  { "clip": "moonrise", "from": 2.0, "dur": 1.6 },
+  { "clip": "redmoon", "from": 0.5, "dur": 1.6, "push": 0.12 }
+ ]
+}

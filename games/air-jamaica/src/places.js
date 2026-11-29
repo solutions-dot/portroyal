@@ -11,7 +11,7 @@ import { airport, GALLERY, HANGAR } from "./airport.js";
 import { buildCockpit, SEATS } from "./cockpit.js";
 import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "./cabin.js";
 import { AU, noiseHit } from "../../../engine/audio.js";
-import { reachTo } from "../../../engine/grip.js";
+import { reachTo, relaxHand } from "../../../engine/grip.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -145,6 +145,8 @@ function scene(Q, { deck = false, later = false } = {}) {
     return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
   };
   Q.films.takeoff = (t) => {
+    /* "The crew wave." (the caption at 6.1 s): the crew on the line wave then, together, not at random (engine/ambient.js life.cue) */
+    if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line) Q.life.cue(n, "Wave"); }
     const [x, z, yaw, y, pitch] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0] : jetAt(t);
     jet.position.set(x, y, z);
     jet.rotation.set(0, yaw, pitch, "YXZ");
@@ -201,7 +203,10 @@ function apron() {
       if (!n.m || !n.m.visible) continue;
       let sc = scarves.get(n);
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
-      reachTo(n.m, "Left", n.m.localToWorld(_t.set(-0.03, 1.0, 0.2)));   /* the wrist in front of the waist, the forearm across her front */
+      reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)));   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
+                                                                         crossed over to her right side (owner: "the hands cross over"); at 0.11 it stuck straight out ("they are not holding it properly") */
+      relaxHand(n.m, "Left", 0.9);   /* the gloved fingers rest, bent, not held out flat (engine/grip.js) */
+      n.m.updateMatrixWorld(true);   /* the scarf is laid on the arm where it is now: read before this, it hung where the arm had been and floated (owner: "the scarfs float") */
       P.placeScarf(sc, n.m, "Left");
     }
   });
@@ -352,7 +357,7 @@ function cabin() {
   /* the walls: the two blocks of seats with the galley's side screens, the counter, the trolley */
   for (const sg of [-1, 1]) wall(Q, sg < 0 ? -CABIN.half : CABIN.aisle, CABIN.rows[0] - 0.65, sg < 0 ? -CABIN.aisle : CABIN.half, CABIN.rows[CABIN.rows.length - 1] + 0.35);
   wall(Q, -1.6, CABIN.counter.z0, 1.6, CABIN.counter.z1);
-  wall(Q, -0.42, CABIN.trolley.z - 0.17, 0.42, CABIN.trolley.z + 0.17);
+  wall(Q, CABIN.trolley.x - 0.42, CABIN.trolley.z - 0.17, CABIN.trolley.x + 0.42, CABIN.trolley.z + 0.17);   /* where the trolley is: it was left centred after the trolley moved left, and clipped the chef (layout test, 29 November 2026) */
   Q.view = { pos: [0, 1.5, 2.6], look: [0, 1.1, -3] };
   Q.keepOff = [];
   Q.lookViews = {

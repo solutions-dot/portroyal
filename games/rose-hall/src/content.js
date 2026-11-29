@@ -5,7 +5,7 @@ export const GAME = {
   id: "rose-hall",
   eye: 1.5,
   title: { place: "house", pos: [2.9, 1.7, -4.2], look: [-1.2, 1.5, 2.5] },
-  fiction: "You are Kayla, aged fifteen. You, your cousin and everyone you talk to are fictional. The papers you read are real.",
+  fiction: "Kayla, Tia and everyone you talk to are fictional. The papers you read are real.",
   mature: ["This is a ghost story about murder, and then the truth behind it.", "It talks about killing and about slavery. Nothing is shown close up."],
   recap: [
     { icon: "🕯️", label: "The legend", page: "legend", img: "recap/legend.jpg" },
@@ -14,7 +14,7 @@ export const GAME = {
   ],
 };
 export const CHAPTERS = [
-  { id: "tour", name: "The night tour", year: "Rose Hall, today", first: 8, last: 19, place: "house", caption: "Rose Hall Great House · a night tour, today", intro: "You are Kayla. Your cousin Tia has dragged you on the ghost tour." },
+  { id: "tour", name: "The night tour", year: "Rose Hall, today", first: 8, last: 19, place: "house", caption: "Rose Hall Great House · a night tour, today", intro: "You are Kayla, fifteen. Your cousin Tia has dragged you on the ghost tour." },
   { id: "legend", name: "The shadow show", year: "Rose Hall, tonight", first: 20, last: 29, place: "house", caption: "The drawing-room · the legend, in shadows", intro: "Now the guide tells the legend the old way: with shadows." },
   { id: "church", name: "The white monument", year: "Montego Bay, today", first: 30, last: 39, place: "church", caption: "St James Parish Church · Montego Bay", intro: "The old pamphlet points to a white monument in this church." },
   { id: "papers", name: "The papers", year: "Spanish Town, today", first: 40, last: 49, place: "archive", caption: "The Jamaica Archives · Spanish Town", intro: "If Annie Palmer was real, she left papers. So did the story." },

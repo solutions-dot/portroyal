@@ -393,7 +393,7 @@ export function boardHouse(
   }
   if (porch) {
     box(w + 0.4, 0.14, 1.6, M.woodDark, 0, 0.2, d / 2 + 0.8, g);
-    for (const x of [-w / 2, 0, w / 2])
+    for (const x of [-w / 2, -0.95, 0.95, w / 2])
       box(0.12, 2.4, 0.12, M.wood, x, 1.4, d / 2 + 1.5, g);
     const pz = box(w + 0.6, 0.06, 1.9, std(zt, 0.75), 0, 2.65, d / 2 + 0.9, g);
     pz.rotation.x = 0.12;

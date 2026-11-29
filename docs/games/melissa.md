@@ -194,3 +194,23 @@ Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screens
 96 lines recorded, directed line by line (emotion and pace, because the game is for children), balanced to -19 LUFS and wired through `SV.line` in `src/main.js` (`showLine`). `node tools/audio/melissa-cast.mjs --write` makes `voice-cast.json`. The player ("You": Hattie in 1951, Pearl in 1988, today's child) is silent. Voices, all from the owner's saved Cartesia voices, none shared inside the game: Papa "Buju Male", Mama (1951 and 1988) "Woman generic", Mass Cyril "Bob Marley", Miss Ivy "Ms lou", Dad "Michael Sharpe", Delroy "Young jamaican boy", Mass Clifford "Man generic", Mum "Shauna (middle aged woman)", Grandpa "Winston Stona" (baby Winston of 1951, grown old: the same family line as Dad), Mr. Raymond "Man generic" (the second one), Pastor Gayle "generic male", Nurse Simone "Shenseea", Miss Hyacinth "Other old jamaican lady", Jordan "Spragga", Uncle Delroy "Male generic", Miss Campbell "Faye Ellington", Andre "Young jamaican boy" (moved from "young man (expressive)" on 28 November 2026, which sounded American; Delroy of 1988 shares this voice, in another chapter). Not voiced: the short "later visit" lines in `LATER` (plain strings).
 
 Checked by transcription: 76 of 96 match exactly, the rest differ only in spelling, digits or "Miss" heard as "Ms."/"Mrs." Listen to Miss Hyacinth's "Only wet." (heard as "Only wait.") and Mr. Raymond's "Roll the logs" (heard as "lugs").
+
+## The aftermath, rebuilt from the reports and photographs (29 November 2026)
+
+The owner, of the morning-after scene: "the environment in those screenshots look simple and bare"; "definetly not after a hurricane.. look up actual images of the destruction of melissa"; and he supplied a sheet of news photographs (NPR, BBC, Bloomberg, the New York Times, the Guardian, CNN, ABC, UN News and others). What they and the written reports show, and what the place `after` now has:
+
+| What the sources show | Source | In the game |
+|---|---|---|
+| Trees completely bare, grey-brown skeletons; hills brown | the owner's photographs; NASA, "A Direct Hit on Jamaican Forests", 3 November 2025 | every standing tree is the engine's tree with no leaves (`bare: true`); the hills and the ground are brown |
+| Trees and light poles "tilted in the direction of the wind that broke them" | Gleaner, 2 November 2025 | standing trees and poles all lean one way (`WIND_LEAN`) |
+| "Wooden houses had been flattened"; most roofs gone | Gleaner, 29 October 2025; AP, 1 November 2025 | one board house lies flat beside its floor (`flattenedHouse`); the others keep their walls and have lost their roofs |
+| Heaps of twisted zinc and splintered timber everywhere | the owner's photographs | `zincHeap`, sixteen of them, and 84 loose pieces (it was 38) |
+| Roads "thick with mud"; brown water standing among the houses | Gleaner, 2 November 2025; the owner's photographs | mud across the lane, shallow brown water in five yards, puddles; all with soft edges |
+| Roads blocked by fallen trees and limbs | Gleaner, 29 October 2025 | the fallen tree across the lane is a real bare tree; torn limbs lie in the yards |
+| Residents dried clothes on the rubble | Gleaner, 2 November 2025 | clothes laid out on the flattened house |
+
+**A film of the aftermath from above** (`afterFilm` in `main.js`) plays when chapter 5 begins: the camera glides over the district looking down, then comes lower. Five lines, each from the table above. It can be skipped and has its quiet bed (rule 16). **Its five lines have no recordings yet** (they show as text): they are to be added with the other voices.
+
+**Still to do:** Breadnut Corner is a made-up district, so how deep the water stood there is not claimed. The reports of a storm surge are for Black River on the coast and are not shown here. The 1988 Kingston street was plain; on 29 November 2026 it got the uptown front walls of the time (a plastered base, a band of pierced breeze blocks, pillars and a coping), bougainvillea over them (`engine/plants.js`), a concrete verge uptown and a dirt verge downtown, wooden poles with sagging wires and service wires to a house on each side, and neighbours on to both ends of the road (walled houses with mango, breadfruit and palms uptown; board houses, zinc and bamboo downtown). View: `?shot=cam&p=kingston88&c=-14,2,2&l=10,2,-2`.
+
+**Weather:** the ground darkens and shines as rain falls and stays damp the morning after (`engine/wet.js`); small splashes where rain hits; low mist; the light dims and greens with the wind, with soft lightning and thunder at the worst (`engine/look.js`, "drama").

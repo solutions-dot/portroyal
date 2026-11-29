@@ -6,6 +6,7 @@ import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { candleFlame } from '../../../engine/flame.js';
 import { PM, pole } from './props.js';
 import { saloonCar, lorry } from '../../../engine/roadcars.js';
+import { makeTree, barkMat, leafCrownGeo, dryLeafMat } from '../../../engine/flora.js';
 import * as DOORS from './doors.js';
 
 const PI = Math.PI;
@@ -55,7 +56,7 @@ export function house({ w = 6, d = 4.4, h = 2.7, style = 'board', wall = [188, 1
   for (const [x, z] of [[-w / 2 + 0.2, -d / 2 + 0.2], [w / 2 - 0.2, -d / 2 + 0.2], [-w / 2 + 0.2, d / 2 - 0.2], [w / 2 - 0.2, d / 2 - 0.2]]) cyl(0.13, 0.16, 0.3, solid(0x9a968a, 1), x, 0.1, z, g, 8);   /* concrete piers */
   if (block) box(w + 0.06, 0.1, d + 0.06, solid(0xb6b2a6, 0.9), 0, 0.05, 0, g);
   if (porch) {
-    box(w + 0.4, 0.14, 1.6, WOODD, 0, 0.2, d / 2 + 0.8, g); for (const x of [-w / 2, 0, w / 2]) box(0.12, 2.4, 0.12, WOOD, x, 1.4, d / 2 + 1.5, g);
+    box(w + 0.4, 0.14, 1.6, WOODD, 0, 0.2, d / 2 + 0.8, g); for (const x of [-w / 2, -0.95, 0.95, w / 2]) box(0.12, 2.4, 0.12, WOOD, x, 1.4, d / 2 + 1.5, g);
     box(1.2, 0.18, 0.4, WOODD, 0, 0.09, d / 2 + 1.7, g);
     if (roof === 'on') { const pz = box(w + 0.6, 0.05, 1.9, zincMat(roofRgb), 0, 2.66, d / 2 + 0.9, g); pz.rotation.x = 0.1; }
     else { box(w + 0.5, 0.08, 0.1, WOODD, 0, 2.62, d / 2 + 1.5, g); box(w + 0.5, 0.08, 0.1, WOODD, 0, 2.62, d / 2 + 0.1, g); for (const x of [-w / 2, 0, w / 2]) { const rf = box(0.07, 0.1, 1.9, WOOD, x, 2.64, d / 2 + 0.8, g); rf.rotation.x = 0.1; } }
@@ -140,25 +141,27 @@ export function zincSheet({ len = 2.4, curl = 0.4, seed = 1, rgb = [150, 154, 15
   const sk = mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), solid(0x6a5a4a, 1), 0, 0.06, -len * 0.3, g); sk.visible = true; return g;
 }
 export function plank(len = 1.6, seed = 1) { const r = rng(seed), g = grp(); const b = box(0.14, 0.04, len, RAW, 0, 0.04, 0, g); b.rotation.y = (r() - 0.5) * 3; b.rotation.z = (r() - 0.5) * 0.1; return g; }
-export function branch(len = 2.2, seed = 1) { const r = rng(seed), g = grp(); const c = cyl(0.05, 0.08, len, solid(0x6a4c33, 1), 0, 0.14, 0, g, 6); c.rotation.z = PI / 2; c.rotation.y = r() * 3; for (let i = 0; i < 3; i++) { const l = mesh(new THREE.IcosahedronGeometry(0.28 + r() * 0.18, 0), flat(0x5a6a38), (r() - 0.5) * len * 0.6, 0.2, (r() - 0.5) * 0.7, g); l.scale.y = 0.4; } return g; }
+export function branch(len = 2.2, seed = 1) {   /* a limb torn off by the wind, its leaves gone dry and brown (engine leaf cards, browned) */
+  const r = rng(seed), g = grp(); const c = cyl(0.05, 0.08, len, solid(0x6a4c33, 1), 0, 0.14, 0, g, 6); c.rotation.z = PI / 2; c.rotation.y = r() * 3;
+  const list = []; for (let i = 0; i < 3; i++) list.push([(r() - 0.5) * len * 0.6, 0.22, (r() - 0.5) * 0.7, 0.32 + r() * 0.16, 0.45]);
+  const lv = new THREE.Mesh(leafCrownGeo(list, { seed, tint: [1, 1, 1] }), dryLeafMat('leaf')); lv.userData.leaves = lv.userData.floraPart = lv.userData.veg = true; g.add(lv); return g; }
 export function mattress(c = 0xd8c8a0) { const g = grp(), m = box(1.9, 0.18, 0.95, solid(c, 1), 0, 0.12, 0, g); m.rotation.y = 0; box(1.9, 0.02, 0.95, solid(0x6a5a4a, 1), 0, 0.02, 0, g); return g; }
-export function bareTree(h = 5.5, seed = 1) {   /* a tree stripped of its leaves by the wind: a trunk and bare limbs with a few torn twigs */
-  const r = rng(seed), g = grp(), M = solid(0x6a4c33, 1); cyl(0.26, 0.4, h * 0.55, M, 0, h * 0.275, 0, g, 8);
-  for (let i = 0; i < 5; i++) { const L = h * (0.28 + r() * 0.2), a = i / 5 * PI * 2 + r(), c = cyl(0.04, 0.12, L, M, Math.cos(a) * L * 0.3, h * 0.55 + L * 0.28, Math.sin(a) * L * 0.3, g, 6); c.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
-  for (let i = 0; i < 4; i++) mesh(new THREE.IcosahedronGeometry(0.3 + r() * 0.2, 0), flat(0x6a7a3a), (r() - 0.5) * 2.4, h * 0.7 + r() * h * 0.2, (r() - 0.5) * 2.4, g).scale.y = 0.6;
-  return g;
-}
+/* the way the wind blew: every tree and pole that still stands leans this way (the Gleaner, 2 November 2025, of Black River: trees and light poles
+   "stood frozen, tilted in the direction of the wind that broke them") */
+export const WIND_LEAN = { ry: 0.5, lean: 0.2 };
+/* a tree stripped by the wind: the engine's tree (a real trunk and bent limbs in bark) with no leaves at all, as the photographs of the west after Melissa show. It was a post and five sticks. */
+export function bareTree(h = 5.5, seed = 1) { const g = grp(), t = makeTree({ kind: 'broad', h, seed: seed + 3, bare: true }); g.add(t); return g; }
 export function snappedPalm(h = 6, seed = 1) {   /* a palm broken half way: a jagged stump and the top lying where it fell */
   const r = rng(seed), g = grp(), M = solid(0x8a7156, 1); const s = cyl(0.17, 0.26, h * 0.5, M, 0, h * 0.25, 0, g, 8); mesh(new THREE.ConeGeometry(0.2, 0.5, 5), solid(0xb89a70, 1), 0.05, h * 0.5 + 0.15, 0, g).rotation.z = 0.2;
   const top = grp(g, 0.8, 0.28, 0.3); top.rotation.y = r() * 6; const t = cyl(0.15, 0.17, h * 0.5, M, h * 0.25, 0, 0, top, 8); t.rotation.z = PI / 2;
   for (let i = 0; i < 6; i++) { const f = box(1.5 + r(), 0.02, 0.5, solid(0x5a6a2a, 1), h * 0.5 + 0.8, 0.12, (r() - 0.5) * 1.6, top); f.rotation.y = (r() - 0.5) * 1.4; } return g;
 }
 export function fallenTree({ len = 7.5, seed = 1 } = {}) {   /* a big tree on its side with the root plate standing up at one end. Its centre is the middle of the trunk; it lies along x. */
-  const r = rng(seed), g = grp(), M = solid(0x6a4c33, 1); const T0 = cyl(0.55, 0.8, len, M, 0, 0.62, 0, g, 10); T0.rotation.z = PI / 2;
-  const root = cyl(1.5, 1.4, 0.45, solid(0x6a4a30, 1), -len / 2 - 0.2, 1.5, 0, g, 12); root.rotation.z = PI / 2; mesh(new THREE.SphereGeometry(1.2, 8, 6), solid(0x5a3c28, 1), -len / 2 - 0.5, 1.4, 0, g).scale.set(0.35, 1, 1);
-  for (let i = 0; i < 9; i++) { const a = r() * PI * 2, rr = cyl(0.06, 0.12, 1.3, solid(0x5a3c28, 1), -len / 2 - 0.5, 1.5 + Math.cos(a) * 1.0, Math.sin(a) * 1.0, g, 5); rr.rotation.set(Math.sin(a) * 1.2, 0, PI / 2 + Math.cos(a) * 0.6); }
-  for (let i = 0; i < 4; i++) { const b = cyl(0.08, 0.16, 2.8, M, len * (0.1 + i * 0.1), 1.1, (i % 2 ? 1 : -1) * 0.5, g, 6); b.rotation.set(((i % 2) ? 1 : -1) * 0.7, 0, 0.5); }
-  for (let i = 0; i < 6; i++) mesh(new THREE.IcosahedronGeometry(0.6 + r() * 0.4, 0), flat(i % 2 ? 0x6a7a3a : 0x5a6a30), len * (0.2 + r() * 0.3), 0.7 + r() * 0.8, (r() - 0.5) * 2.6, g).scale.y = 0.6;
+  const r = rng(seed), g = grp(), bark = barkMat();
+  /* the engine's tree laid on its side: a real trunk and limbs, its crown torn thin (it was a plain log with sticks and green balls) */
+  const t = makeTree({ kind: 'broad', h: len * 1.25, seed: seed + 11, bare: true, spread: 0.75 }); t.rotation.z = -PI / 2; t.position.set(-len / 2, 0.55, 0); g.add(t);
+  const root = cyl(1.5, 1.4, 0.45, solid(0x5e4630, 1), -len / 2 - 0.2, 1.5, 0, g, 14); root.rotation.z = PI / 2; mesh(new THREE.SphereGeometry(1.2, 10, 8), solid(0x533a26, 1), -len / 2 - 0.5, 1.4, 0, g).scale.set(0.35, 1, 1);
+  for (let i = 0; i < 11; i++) { const a = r() * PI * 2, rr = cyl(0.05, 0.12, 1.2 + r() * 0.5, bark, -len / 2 - 0.5, 1.5 + Math.cos(a) * 1.0, Math.sin(a) * 1.0, g, 6); rr.rotation.set(Math.sin(a) * 1.2, 0, PI / 2 + Math.cos(a) * 0.6); }
   /* clods of wet earth still clinging to the root plate: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
   const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.11, 0), soil, -len / 2 - 0.47, 1.45 + dy, dz, g); c.userData.top = c.position.y; c.userData.bottom = 0.08; return c; });
   return g;
@@ -173,3 +176,24 @@ export function leaningPole({ lean = 0.35, seed = 1, wires = true } = {}) {
 export function tarpOnGround() { const g = grp(); const t = box(2.4, 0.04, 1.8, solid(0x2a6ab0, 0.7), 0, 0.03, 0, g); t.rotation.y = 0.3; return g; }
 export function clothes() { const g = grp(), cols = [0xe8505b, 0x3ba0a0, 0xf0c040, 0xf0ece0]; for (let i = 0; i < 4; i++) { const c = box(0.4, 0.02, 0.3, solid(cols[i], 1), (i - 1.5) * 0.35, 0.03 + i * 0.01, (i % 2) * 0.2, g); c.rotation.y = i * 0.9; } return g; }
 export function kerosene() { const g = grp(); cyl(0.07, 0.09, 0.12, solid(0x7a8088, 0.5, 0.5), 0, 0.06, 0, g, 10); cyl(0.05, 0.065, 0.2, solid(0xe8e0c8, 0.2, 0, { transparent: true, opacity: 0.55 }), 0, 0.22, 0, g, 10); mesh(new THREE.SphereGeometry(0.03, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd078 }), 0, 0.2, 0, g); return g; }
+
+/* a board house the wind flattened (Westmoreland's MP, Gleaner, 29 October 2025: "wooden houses had been flattened"; the Gleaner's pictures of Retirement
+   district show board houses flat). The floor still stands on its blocks; the walls lie outward as whole panels of boards, one propped on the floor's
+   edge; roof timbers and zinc lie across them; the door and a window frame are in the heap. w by d is the floor. */
+export function flattenedHouse({ w = 5, d = 4, wall = [196, 172, 128], seed = 1 } = {}) {
+  const r = rng(seed), g = grp(), boards = std(T.plank(wall, 7, [2, 1]), 0.9), dark = solid(0x4a3a2a, 1), timber = solid(0x7a5c3e, 1);
+  box(w, 0.14, d, std(T.plank([120, 92, 62], 8, [2, 2]), 0.95), 0, 0.42, 0, g); for (const x of [-w / 2 + 0.3, w / 2 - 0.3]) for (const z of [-d / 2 + 0.3, d / 2 - 0.3]) box(0.3, 0.36, 0.3, solid(0x8a8a84, 1), x, 0.18, z, g);   /* the floor on its blocks */
+  const panel = (len, x, z, ry, tilt, y = 0.08) => { const pnl = grp(g, x, y, z); pnl.rotation.y = ry; const m = box(len, 0.06, 2.3, boards, 0, 0, 1.15, pnl); pnl.rotation.x = tilt; for (const k of [-1, 1]) box(0.08, 0.08, 2.3, dark, k * (len / 2 - 0.1), 0.05, 1.15, pnl); return m; };
+  panel(w, 0, d / 2 + 0.1, 0, 0.06); panel(d, w / 2 + 0.1, 0, PI / 2, 0.1); panel(d, -w / 2 - 0.1, 0, -PI / 2, 0.04); panel(w, 0, -d / 2 + 0.2, PI, -0.55, 0.5);   /* three walls flat on the ground, the back one fallen in across the floor */
+  for (let i = 0; i < 6; i++) { const t = box(0.07, 0.1, 2.6 + r() * 1.2, timber, (r() - 0.5) * w * 1.1, 0.55 + r() * 0.35, (r() - 0.5) * d * 0.9, g); t.rotation.set((r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.3); }   /* rafters */
+  for (let i = 0; i < 5; i++) { const z = zincSheet({ len: 1.8 + r() * 0.8, curl: 0.15 + r() * 0.5, seed: seed * 7 + i, rgb: [150, 132, 118] }); z.position.set((r() - 0.5) * (w + 2.5), 0.3 + r() * 0.5, (r() - 0.5) * (d + 2.5)); z.rotation.set((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.4); g.add(z); }
+  return g;
+}
+
+/* a heap of roofing: twisted grey zinc sheets and splintered timber thrown together (the photographs show these heaps everywhere) */
+export function zincHeap({ seed = 1, n = 7, spread = 1.6 } = {}) {
+  const r = rng(seed), g = grp(), timber = solid(0x7a644a, 1);
+  for (let i = 0; i < n; i++) { const z = zincSheet({ len: 1.6 + r() * 1.4, curl: 0.35 + r() * 0.6, seed: seed * 13 + i, rgb: r() < 0.75 ? [150, 154, 152] : [128, 112, 100] }); z.position.set((r() - 0.5) * spread, 0.12 + i * 0.07, (r() - 0.5) * spread); z.rotation.set((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.6); g.add(z); }
+  for (let i = 0; i < n; i++) { const t = box(0.06, 0.09, 1.4 + r() * 1.8, timber, (r() - 0.5) * spread * 1.3, 0.1 + r() * 0.5, (r() - 0.5) * spread * 1.3, g); t.rotation.set((r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.5); }
+  return g;
+}

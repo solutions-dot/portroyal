@@ -27,7 +27,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, mixBeds, bedTest } from '../../../engine/audio.js';
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, spreadArms, steadyLoad } from '../../../engine/grip.js';
 import { auditReveals } from '../../../engine/audit-reveal.js';
@@ -348,7 +348,7 @@ function card(title, paras, btns, { col = false, dismiss } = {}) {
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
 const readCard = (c) => new Promise((res) => readWhatHappened(card, { what: c.paras, go: () => { hideCard(); res(true); } }));   /* the standard What happened card (engine/scene-warning.js) */
 const infoCard = (c, go) => new Promise((res) => card(c.title, c.paras, [{ t: c.go || 'Go on', go: () => { hideCard(); if (go) go(); res(true); } }], { col: true }));
-function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub);   /* fade to a black title card, change the scene while it is dark, fade back */
+function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }
@@ -357,7 +357,8 @@ const bars = (on) => document.body.classList.toggle('cine', on);
 /* ---------- a close look (owner rule 13, engine/lookshot.js through engine/lookkit.js). lookOut() stays a scene of its own: it is two moving shots
    (over the valley, then down to the far path) with a horn call and a red line drawn, which one close framing would lose. ---------- */
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
-const LOOK = makeLooks({ camera, bars, say: (t) => say(t, 2800), freeze: (on) => { frozen = on; }, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  camera, bars, say: (t) => say(t, 2800), freeze: (on) => { frozen = on; }, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (innerWidth / innerHeight < 0.8 ? 76 : 66) * (FOV / 66), sounds: { cloth: () => { SFX.rustle(0.12, 0); setTimeout(() => SFX.rustle(0.08, 0.1), 700); } },
   eye: () => { const e = eyeNow(); return { x: e[0], y: e[1] - FX.low * 0.55, z: e[2], yaw: state.yaw, pitch: state.pitch }; } });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -562,7 +563,7 @@ addEventListener('keydown', (e) => { if ($('holdwrap').hidden) return; if (e.key
 const ACTIONS_FOR = {
   estate: () => [],
   town: (P) => [
-    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); toast(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play('Clap', true); if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
+    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); toast(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play(mi.ctl.get('PickUp') ? 'PickUp' : 'Clap', true);   /* she plants hers as you plant yours: "Help Auntie Mimba plant yams" (docs/CAST_MOTION.md; PlantSeed was tried: a deep lunge that tore her long skirt) */ if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
     { label: 'Learn the horn', st: 23, x: P.spots.horn[0] - 1.2, z: P.spots.horn[1] + 0.6, r: 2.6, on: () => stage === 23 && !HORN.on, go: () => hornLesson() },
     ...P.spots.doors.map((d, i) => ({ label: 'Knock on the door', st: 51, x: d[0], z: d[1], r: 2.3, on: () => stage === 51 && !ctr['d' + i], go: () => { ctr['d' + i] = 1; const n = ctr.door = (ctr.door || 0) + 1; SFX.knock(); toast(SAY.door[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(52); } })),
     { label: 'Go up the back trail', st: 54, x: P.spots.backGate[0] + 1.4, z: P.spots.backGate[1] + 1.4, r: 3.0, on: () => stage === 54 && !GUNS.on && !ctr.climb, go: () => gunsIntro() },
@@ -700,7 +701,7 @@ async function fightRun() {
   say(SAY.f3, 4200); SFX.trumpet(0.12, 0.3); SFX.drumMarch(3, 0.13, 0.3); await cut([4.6, h + 1.3, 6.2], eye, [8, -33, 56], [12, -26, 40], 5); if (!live()) return; endCut(); VIEW();
   if (!(await waitFor(() => F.sHead <= HALT + 0.01))) return; F.mode = 'halt';
   /* the first call: horns answer from every side, and nobody can be seen (Thicknesse, 1788: "not a man of them was to be seen") */
-  say(SAY.f4, 2800); const cb = byId('cubbenah3'); if (cb && cb.ctl) cb.ctl.play('Point', true); await wait(2400); if (!live()) return;
+  say(SAY.f4, 2800); const cb = byId('cubbenah3'); if (cb && cb.ctl) cb.ctl.play('Nod', true);   /* the line says he nods (docs/CAST_MOTION.md, actions match the words) */ await wait(2400); if (!live()) return;
   frozen = true; if (!(await hornGame(['now']))) return; frozen = false; if (!live()) return;
   say(SAY.f5, 5200); SFX.hornsAnswer(CALLS.now.notes, 6); await wait(4600); if (!live()) return;
   say(SAY.f6, 3800); for (const n of P.extras) if (n.column !== undefined && n.m.visible) { n.look = 'LookAround'; n.lookT = F.t + 5 + (n.column % 4) * 0.6; }   /* they look up into the trees, each a moment after the next */ await wait(3400); if (!live()) return;
@@ -709,7 +710,7 @@ async function fightRun() {
   F.firing = 1.8; SFX.rustle(0.14, -0.4); await cut(eyeNow(), [10, h + 3.5, 7], [8, -22, 32], [18, -26, 40], 7, 50); if (!live()) return; endCut(); VIEW();
   await wait(2600); if (!live()) return; F.firing = 0.5; $('holdwrap').hidden = true; FX.low = 0; leavesUI();
   /* the second call: the bush is cut away, and the hillside is full of people (Thicknesse and Dallas, on Quao's town in 1739) */
-  say(SAY.f8, 2800); if (cb && cb.ctl) cb.ctl.play('Point', true); await wait(2400); if (!live()) return;
+  say(SAY.f8, 2800); if (cb && cb.ctl) cb.ctl.play('Nod', true); await wait(2400); if (!live()) return;
   frozen = true; F.firing = 0; if (!(await hornGame(['all']))) return; frozen = false; if (!live()) return;
   SFX.chop(); say(SAY.f9, 5200); SFX.hornsAnswer(CALLS.all.notes, 4);
   tween(1.1, (k) => { for (const c of S.cover) { c.scale.y = 1 - 0.94 * ease(k); c.rotation.z = 0.5 * ease(k); } }).then(() => { for (const c of S.cover) c.visible = false; });
