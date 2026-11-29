@@ -57,6 +57,21 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 **Story-first pass for all ten games (21 November 2026):** the full to-do list is in `docs/plans/story_first_plan.md`. Work from it, one phase at a time.
 
+## The environment (owner, 28 November 2026)
+
+First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared and made from photographs (`docs/ENGINE.md`, "Trees, hills, ground and rocks for every game"). The audit and what is open: `docs/reviews/environment-20261128.md`. Next, in the owner's order of mention:
+
+- [ ] **Cars and other road vehicles**: "the cars look like crap.. they could look better and more accurate". One pass into `engine/roadcars.js`, each a named model of its year from photographs (rule 3).
+- [ ] **A brown yard dog** (owner: "a dog you would have found common in jamaica (regular brown dog)", roaming sparingly in fitting places). The model is chosen and saved: `shared/sources/animals/maxdesign-dog.glb` (CC BY 4.0, maker in that folder's LICENSE.md; credit it in each game that shows it). What was measured on 28 November 2026, so the next session need not repeat it:
+  - One skinned mesh (39 bones, 3ds Max "Bip001" rig), 11,786 triangles, two 1024 px pictures, one clip "Take 001" of 8.13 s at 30 fps, no root motion.
+  - The clip holds a walk, then standing, then walking again. **Walk loop: 5.7 s to 7.0667 s** (a seamless loop, 1.367 s). **Standing: 1.6 s to 5.2 s** (only breathing; play it ping-pong to hide the seam). Cut them with `THREE.AnimationUtils.subclip`.
+  - It faces **+z**, its toes are at y = 0, its head about 0.97 model units up. Scale it so the shoulder is about 0.5 m (roughly 0.65 of the model's units). Each foot sweeps about 0.66 model units back while planted, so the dog covers about 0.66 x scale metres per walk loop: set the clip speed from that so the paws do not slide.
+  - Plan: pack it like the farm animals (`tools/animals/pack_animals.mjs`: resample, weld, meshopt, pictures to 512 px) as `shared/models/dog.js`; drive it from `engine/beasts.js` or a small `engine/dogs.js` (walk a short loop of points in open ground, stand for a while, never near a story person); add its route to each place's audit routes so `?test=audit` checks it. Places that fit: Stony Gut (Morant Bay), the Windrush yard of 1948, Melissa's yards, Kendal's road, the Kingston lane in The Emperor's Arrival. Not in a scene of grief or threat, and not in Xaymaca until its sources are read.
+- [ ] **Building fronts and yards**: eaves, steps, shutters, weathering, yard details.
+- [ ] **Sky**: one shared module, layered clouds, a sun disc.
+- [ ] **Interiors**: list the rooms that are still bare, game by game.
+- [ ] **More plants on the engine's sheet**: breadfruit, ackee, bamboo, sugar cane, tree ferns, undergrowth. Melissa's storm-stripped trees (`bareTree`, `snappedPalm`, `fallenTree` in `games/melissa/src/houses.js`) still have their own trunks.
+
 ## Nanny Town (games/nanny)
 
 - [x] **Audit after the waterfall came out.** The waterfall on the western hill of New Nanny Town (`buildNewTown` in `src/places.js`) was removed, and the place's `tick` that moved its water went with it. Run `?test=audit&p=newtown` and `?test=layout`. Expect 0 issues.

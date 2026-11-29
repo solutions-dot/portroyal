@@ -187,7 +187,7 @@ export function wattleFence(parent, x0, z0, x1, z1, y = 0, h = 0.8) {
   box(L, h, 0.06, std(wt, 1), 0, h / 2, 0, g); for (let i = 0; i <= Math.round(L / 1.4); i++) cyl(0.035, 0.04, h + 0.16, PM.woodDark, -L / 2 + i * (L / Math.round(L / 1.4)), (h + 0.16) / 2, 0, g, 5); return g;
 }
 /* a boulder; flatTop makes a slab you could stand on */
-export function boulder(s = 1, seed = 1, flatTop = false) { const m = mesh(rockGeo(seed), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 })); m.scale.set(s, s * (flatTop ? 0.45 : 0.9), s); m.userData.foot = s * 0.9; return m; }
+export function boulder(s = 1, seed = 1, flatTop = false) { const m = mesh(rockGeo(seed), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: 1 })); m.scale.set(s, s * (flatTop ? 0.45 : 0.9), s); m.userData.foot = s * 0.9; return m; }
 /* a flat stone with the paper laid on it, held down by two pebbles */
 export function paperStone() {
   const g = grp(), st = boulder(0.75, 4, true); st.position.y = 0.2; g.add(st); const top = 0.5;

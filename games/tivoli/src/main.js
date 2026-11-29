@@ -219,7 +219,7 @@ function audioTick(t) {
   if (t > onceAt) { onceAt = t + 7 + Math.random() * 7; if (S.once && AU.on && !Talk.open) S.once(); }
 }
 const FOOT = { 1: 'sand' };   /* Back-o-Wall's lanes are earth; everywhere else is paving */
-const talkEnv = { scene, camera, uiSound: uiS, setBusy, onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
+const talkEnv = { scene, camera, uiSound: uiS, setBusy, say: (who, text, me) => SV.line(who, text, me), stopVoice: () => SV.stop(), onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
 setupTalk(talkEnv);
 setupCh1({ scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
@@ -506,7 +506,23 @@ function frame(t) {
   renderFramed(renderer, scene, camera, FIGHT.on);
 }
 const STEPPED = { on: false };
-function place(t) { if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, state.camY || 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
+/* the title screen draws the quiet street live behind the words, as every other game draws its own place (owner, 28 November 2026: "i want these to be like
+   the others so its standardised"; it was a still picture, menu/tivoli.jpg). The same spot as the menu card, nobody in it, the camera drifting slowly;
+   gone the moment play starts. Not in test views. */
+const TQ = new URLSearchParams(location.search), TITLE = { group: null, lights: [] };
+if (!['shot', 'test', 'auto', 'chapter', 'scene', 'cam'].some((k) => TQ.has(k))) {
+  const st = buildStreet({ incursion: false, shadows: !matchMedia('(pointer: coarse)').matches }); TITLE.group = st.group; scene.add(st.group);
+  TITLE.bg = scene.background; TITLE.fog = scene.fog; scene.background = new THREE.Color(0xdbe6ea); scene.fog = new THREE.Fog(0xcfdde4, 70, 270); if (ground) ground.visible = false;
+  TITLE.lights = scene.children.filter((c) => c.isLight && c !== st.sun).map((l) => [l, l.intensity]); TITLE.lights.forEach(([l]) => (l.intensity = l.isDirectionalLight ? 0 : 1.9));   /* the street has its own sun */
+}
+const titleStill = matchMedia('(prefers-reduced-motion: reduce)');
+function titleView(t) {
+  if (!TITLE.group) return false;
+  if (state.started) { scene.remove(TITLE.group); TITLE.group = null; scene.background = TITLE.bg; scene.fog = TITLE.fog; if (ground) ground.visible = true; TITLE.lights.forEach(([l, i]) => (l.intensity = i)); return false; }
+  const s = titleStill.matches ? 0 : t / 1000, cx = -9.5 + Math.sin(s * 0.06) * 1.4, cz = 2.0;
+  camera.position.set(cx, 1.7, cz); camera.rotation.set(0.04, Math.atan2(-(16 - cx), -(-0.5 - cz)) + Math.sin(s * 0.045) * 0.04, 0, 'YXZ'); return true;
+}
+function place(t) { if (titleView(t)) return; if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, state.camY || 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
 /* The next-task helper: after 2.5 seconds of play, a gold arrow on the ground points the way (round the buildings, by engine/placement.js walkRoute),
    with a gold ring round the person or the place. Near them the talk bubble takes over. */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }; let GUIDE = null;

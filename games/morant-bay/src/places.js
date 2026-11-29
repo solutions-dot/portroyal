@@ -4,6 +4,7 @@
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, at Stony Gut in chapter 5, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/morant-bay/people). */
 import * as THREE from "three";
+import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
 import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana } from "./period-props.js";
@@ -100,17 +101,10 @@ function fieldWall(Q, x0, z0, x1, z1, h = 1.2, seed = 3) {
 function hills(Q, seed = 3, near = true, gaps = [0, Math.PI]) {
   /* the far hills are the engine's ridges (engine/ridges.js, made in main.js), going blue into the haze */
   if (!near) return;
-  const r = rng(seed * 7 + 1),
-    open = (a) => gaps.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.2);
-  for (const [R, n, r0, r1, h0, h1] of [[66, 15, 11, 17, 14, 22], [98, 19, 15, 22, 19, 28], [140, 21, 20, 30, 24, 34]])
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.25 + R * 0.01;
-      if (open(a)) continue;
-      const d = R + (r() - 0.5) * R * 0.2,
-        rad = r0 + r() * (r1 - r0),
-        tone = [0.2 + r() * 0.05, 0.36 + r() * 0.06, 0.17 + r() * 0.03];
-      add(Q, S.cockpitHill(rad, h0 + r() * (h1 - h0), seed * 50 + i + R, { tone, bare: 0.05 + r() * 0.06 }), Math.cos(a) * d, Math.sin(a) * d, -0.6);
-    }
+  /* three connected wooded ranges, each higher and farther than the one before (engine/hills.js). They were three rings of separate round hills, which
+     read as piles set down on the plain (owner, 28 November 2026). */
+  for (const [R, depth, height, k] of [[70, 40, 15, 0], [104, 52, 23, 1], [150, 70, 31, 2]])
+    add(Q, hillRange({ radius: R, depth, height, seed: seed * 50 + k * 17 + 3, tone: [0.22, 0.38, 0.18], gaps, gapWidth: 0.26, tile: 30 }), 0, 0, -0.6);
 }
 const DUST = [186, 168, 132],
   DRY = [150, 144, 96],

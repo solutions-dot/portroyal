@@ -1,6 +1,7 @@
 /* games/kendal/src/gfx.js: textures drawn in code (no image files), materials, small builders and the sky.
    Everything here is plain three.js. Textures are cached by key, so a place can ask for the same one again cheaply. */
 import * as THREE from "three";
+import { groundTex, tuftTex } from '../../../engine/ground.js';   /* the ground and the grass are photographs, shared by every game (28 November 2026) */
 import { cloudTexture, puffTexture } from "../../../engine/cloud-tex.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -75,89 +76,8 @@ export const T = {
       ),
     );
   },
-  grass(repeat = [30, 30], base = [74, 112, 52]) {
-    return once("grass" + repeat + base, () =>
-      cv(
-        256,
-        256,
-        (x, w, h) => {
-          x.fillStyle = rgbs(base);
-          x.fillRect(0, 0, w, h);
-          for (let i = 0; i < 700; i++) {
-            x.fillStyle = rgbs(base, (Math.random() - 0.5) * 60);
-            x.fillRect(
-              Math.random() * w,
-              Math.random() * h,
-              2 + Math.random() * 6,
-              2 + Math.random() * 5,
-            );
-          }
-          for (let i = 0; i < 30; i++) {
-            x.fillStyle = "rgba(210,190,90,0.18)";
-            x.beginPath();
-            x.ellipse(
-              Math.random() * w,
-              Math.random() * h,
-              8 + Math.random() * 20,
-              4 + Math.random() * 10,
-              Math.random() * 3,
-              0,
-              7,
-            );
-            x.fill();
-          }
-          grain(x, w, h, 10);
-        },
-        repeat,
-      ),
-    );
-  },
-  dirt(repeat = [4, 30], base = [150, 98, 62]) {
-    /* red-brown Jamaican earth with wheel ruts along the length (the texture's up and down) */
-    return once("dirt" + repeat + base, () =>
-      cv(
-        256,
-        256,
-        (x, w, h) => {
-          x.fillStyle = rgbs(base);
-          x.fillRect(0, 0, w, h);
-          for (let i = 0; i < 500; i++) {
-            x.fillStyle = rgbs(base, (Math.random() - 0.5) * 50);
-            x.fillRect(
-              Math.random() * w,
-              Math.random() * h,
-              1 + Math.random() * 5,
-              1 + Math.random() * 12,
-            );
-          }
-          for (const cx of [w * 0.28, w * 0.72]) {
-            const g = x.createLinearGradient(cx - 16, 0, cx + 16, 0);
-            g.addColorStop(0, "rgba(60,34,18,0)");
-            g.addColorStop(0.5, "rgba(60,34,18,0.38)");
-            g.addColorStop(1, "rgba(60,34,18,0)");
-            x.fillStyle = g;
-            x.fillRect(cx - 16, 0, 32, h);
-          }
-          for (let i = 0; i < 14; i++) {
-            x.fillStyle = "rgba(90,70,60,0.5)";
-            x.beginPath();
-            x.ellipse(
-              Math.random() * w,
-              Math.random() * h,
-              2 + Math.random() * 4,
-              2 + Math.random() * 3,
-              0,
-              0,
-              7,
-            );
-            x.fill();
-          }
-          grain(x, w, h, 12);
-        },
-        repeat,
-      ),
-    );
-  },
+  grass(repeat = [30, 30], base = [74, 112, 52]) { return groundTex('grass', repeat, base); },
+  dirt(repeat = [4, 30], base = [150, 98, 62]) { return groundTex('dirt', repeat, base, { ruts: true }); },
   ballast(repeat = [30, 2]) {
     return once("ballast" + repeat, () =>
       cv(
@@ -412,29 +332,7 @@ export const T = {
       );
     });
   },
-  sand(repeat = [20, 20]) {
-    return once("sand" + repeat, () =>
-      cv(
-        256,
-        256,
-        (x, w, h) => {
-          x.fillStyle = "#e4d3a8";
-          x.fillRect(0, 0, w, h);
-          for (let i = 0; i < 900; i++) {
-            x.fillStyle = `rgba(${(150 + Math.random() * 90) | 0},${(130 + Math.random() * 80) | 0},${(90 + Math.random() * 60) | 0},0.35)`;
-            x.fillRect(
-              Math.random() * w,
-              Math.random() * h,
-              1 + Math.random() * 2,
-              1 + Math.random() * 2,
-            );
-          }
-          grain(x, w, h, 10);
-        },
-        repeat,
-      ),
-    );
-  },
+  sand(repeat = [20, 20]) { return groundTex('sand', repeat, [228, 211, 168]); },
   water(repeat = [30, 30]) {
     /* sea: soft bands of light and shadow that scroll slowly */
     return once("water" + repeat, () =>
@@ -690,37 +588,7 @@ export const T = {
       ),
     );
   },
-  tuft() {
-    /* a clump of grass blades on a transparent card, for the instanced grass */
-    return once("tuft", () =>
-      cv(
-        128,
-        128,
-        (x, w, h) => {
-          x.clearRect(0, 0, w, h);
-          for (let i = 0; i < 22; i++) {
-            const bx = 10 + Math.random() * (w - 20),
-              bh = 40 + Math.random() * 80,
-              lean = (Math.random() - 0.5) * 36,
-              g = 160 + Math.random() * 90;
-            x.fillStyle = `rgb(${(g * 0.62) | 0},${g | 0},${(g * 0.38) | 0})`;
-            x.beginPath();
-            x.moveTo(bx - 3, h);
-            x.quadraticCurveTo(
-              bx + lean * 0.3,
-              h - bh * 0.6,
-              bx + lean,
-              h - bh,
-            );
-            x.quadraticCurveTo(bx + lean * 0.3 + 3, h - bh * 0.5, bx + 3, h);
-            x.fill();
-          }
-        },
-        [1, 1],
-        true,
-      ),
-    );
-  },
+  tuft() { return tuftTex(); },
   cloud() {
     return cloudTexture(); /* made from numbers, not a canvas: no Safari speckles (engine/cloud-tex.js) */
   },

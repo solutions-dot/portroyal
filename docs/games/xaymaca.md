@@ -167,3 +167,8 @@ Bodies in `tools/xaymaca/people/` (`xa_`), built by the shared `tools/garvey/era
 - **Mendez's sleeve and the chest band fixed** (see "Fixed 28 November 2026" above).
 - The title intro and the narration clips are the original recordings (a pause edit was tried and undone; the intros were fine).
 - Still open: a Taino-heritage review.
+
+
+## The arrival film: the ships keep moving until they ground (28 November 2026)
+
+The owner: "when it says they were steering onto the sand.. the boats werent moving.. they were already on the sand". The two ships eased in so early that they had all but stopped by 23 seconds, when the caption "Watch. The sailors are steering them straight onto the sand" began. They now keep way on (`Q.films.arrival` in `places.js`) and take the sand at 28.5 seconds, just before "Side by side, and propped up with poles"; the creak sound moved from 24 to 28 seconds. Check with `?shot=film&key=arrival&at=23` (and 25, 27, 28.5, 30).

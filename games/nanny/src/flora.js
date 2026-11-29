@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cv, rng, T } from './gfx.js';
 import { vnoise } from './land.js';
+import { leafCrownGeo, leafMat, barkMat as floraBark, treeParts } from '../../../engine/flora.js';
 
 const M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), C = new THREE.Color();
 
@@ -49,9 +50,21 @@ export function treeGeo(kind = 'broad', seed = 1) {
   const top = h * (tall ? 0.12 : 0.17); parts.push(blob(r, top, lean[0], h * (tall ? 0.93 : 0.8), lean[2], pick())); parts.push(blob(r, top * 0.7, lean[0] + top * 0.5, h * (tall ? 0.99 : 0.9), lean[2] - top * 0.3, pick(), 0.74, 0));
   return flatGeo(parts);
 }
+/* the forest's trees are the engine's (engine/flora.js, 28 November 2026): a real trunk and limbs in bark, a crown of real leaves. Each kind is two shapes
+   (wood, leaves) drawn at every spot. They were faceted green balls on sticks (treeGeo above, kept only for anything that still asks for it). */
+const SHAPES = { broad: { kind: 'broad', h: 8.6 }, tall: { kind: 'plane', h: 14.5 }, bush: { kind: 'bush', h: 1.7 } };
+export function plantTrees(parent, kind, seed, spots, opts = {}) {
+  const P = treeParts({ ...SHAPES[kind], seed, cards: LOW ? 0.8 : 1 }), out = [];
+  if (P.wood) out.push(plant(parent, P.wood, floraBark(P.barkKind), spots, { ...opts, vary: 0.06 }));
+  if (P.leaves) { const im = plant(parent, P.leaves, leafMat(), spots, { ...opts, name: (opts.name || kind) + ' leaves' }); if (im) im.userData.leaves = true; out.push(im); }
+  return out;
+}
 /* a rock: a lumpy grey stone with a little moss on top */
-export function rockGeo(seed = 1) { const g = new THREE.DodecahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.78 + vnoise(p.getX(i) * 2.2 + seed, p.getZ(i) * 2.2 + p.getY(i), 5) * 0.5; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.72, p.getZ(i) * k); }
-  const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); paint(q, (t, i) => { const m = t > 0.72 ? 0.5 : 0; return [0.44 - m * 0.2, 0.43 + m * 0.02, 0.40 - m * 0.22].map((c) => c * (0.8 + vnoise(i * 0.37, seed, 2) * 0.4)); }); q.computeVertexNormals(); return q; }
+export function rockGeo(seed = 1) { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.min(1.14, 0.76 + vnoise(p.getX(i) * 1.6 + seed, p.getZ(i) * 1.6 + p.getY(i), 5) * 0.36 + vnoise(p.getX(i) * 4.1 + seed, p.getZ(i) * 4.1 + p.getY(i) * 3, 8) * 0.06);   /* never wider than the room each rock was given (1.15 of its size: ?test=audit, open ground) */ p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.72, p.getZ(i) * k); }
+  const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); paint(q, (t, i) => { const m = t > 0.72 ? 0.5 : 0, x = q.attributes.position.getX(i), z = q.attributes.position.getZ(i), y = q.attributes.position.getY(i); return [0.44 - m * 0.2, 0.43 + m * 0.02, 0.40 - m * 0.22].map((c) => c * (0.72 + 0.2 * t + vnoise(x * 3 + seed, z * 3 + y * 2, 2) * 0.28)); });
+  /* smooth: each point's normal looks out from the middle (the corners of the faces are not shared, so computeVertexNormals would leave it faceted). It was a twelve-sided die (owner, 28 November 2026). */
+  const n = new Float32Array(q.attributes.position.count * 3), v = new THREE.Vector3(); for (let i = 0; i < n.length / 3; i++) { v.set(q.attributes.position.getX(i), q.attributes.position.getY(i) / 0.72, q.attributes.position.getZ(i)).normalize(); n[i * 3] = v.x; n[i * 3 + 1] = v.y; n[i * 3 + 2] = v.z; } q.setAttribute('normal', new THREE.BufferAttribute(n, 3)); return q; }
+let _rockM = null; export const rockMat = () => _rockM || (_rockM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));   /* smooth shading for stones (the trees' old material is flat-shaded) */
 
 /* a set of fronds leaving one point: each is a strip that rises at angle a0 and droops to a1. Used for tree ferns, plantains, palms and ground ferns. */
 export function frondGeo(n, L, W, a0, a1, seed = 1, y0 = 0, segs = 4) {
@@ -121,12 +134,12 @@ export function forest(parent, G, area, { seed = 11, trees = 120, tall = 40, bus
   const ok = offTrail(G), okk = (x, z, y) => ok(x, z, y) && keep(x, z) && keepTrees(x, z) && !G.walkable(x, z, -1.7), okFern = (x, z, y) => ok(x, z, y) && keep(x, z) && keepTrees(x, z) && !G.walkable(x, z, -0.5), okNear = (x, z, y) => G.trailness(x, z) < 0.02 && keep(x, z);
   const K = LOW ? 0.6 : 1; trees = Math.round(trees * K); tall = Math.round(tall * K); bushes = Math.round(bushes * K); ferns = Math.round(ferns * K); ground = Math.round(ground * K); grass = Math.round(grass * K);
   const A = spotsOn(G, trees, area, seed, okk, { smin: 0.75, smax: 1.5, room: 0.45 }), B = spotsOn(G, tall, area, seed + 1, okk, { smin: 0.8, smax: 1.3, room: 0.5 });
-  for (let v = 0; v < 3; v++) plant(parent, treeGeo('broad', seed + v * 5), treeMat(), A.filter((_, i) => i % 3 === v), { name: 'tree' }); plant(parent, treeGeo('tall', seed + 9), treeMat(), B.filter((_, i) => i % 2 === 0), { name: 'tall tree' }); plant(parent, treeGeo('tall', seed + 13), treeMat(), B.filter((_, i) => i % 2 === 1), { name: 'tall tree' });
-  plant(parent, treeGeo('bush', seed + 3), treeMat(), spotsOn(G, bushes, area, seed + 2, okNear, { smin: 0.7, smax: 1.7 }).filter((p) => !G.walkable(p.x, p.z, -1.5 * p.s)), { sink: 0.1, shadow: false, name: 'bush' });   /* a bush spreads about 1.5 m at its size: kept that far from ground you can walk on */
+  for (let v = 0; v < 3; v++) plantTrees(parent, 'broad', seed + v * 5, A.filter((_, i) => i % 3 === v), { name: 'tree' }); plantTrees(parent, 'tall', seed + 9, B.filter((_, i) => i % 2 === 0), { name: 'tall tree' }); plantTrees(parent, 'tall', seed + 13, B.filter((_, i) => i % 2 === 1), { name: 'tall tree' });
+  plantTrees(parent, 'bush', seed + 3, spotsOn(G, bushes, area, seed + 2, okNear, { smin: 0.7, smax: 1.7 }).filter((p) => !G.walkable(p.x, p.z, -1.5 * p.s)), { sink: 0.1, shadow: false, name: 'bush' });   /* a bush spreads about 1.5 m at its size: kept that far from ground you can walk on */
   plantTreeFerns(parent, spotsOn(G, ferns, area, seed + 3, okFern, { smin: 0.7, smax: 1.3, room: 0.16 }), seed);
   const nearArea = near || area; plantGroundFerns(parent, spotsOn(G, ground, nearArea, seed + 4, okNear, { smin: 0.7, smax: 1.5 }), seed);
   plantGrass(parent, spotsOn(G, grass, nearArea, seed + 5, (x, z) => G.trailness(x, z) < 0.5 && keep(x, z), { smin: 0.6, smax: 1.5 }));
-  plant(parent, rockGeo(seed), treeMat(), spotsOn(G, rocks, nearArea, seed + 6, (x, z) => G.trailness(x, z) < 0.3 && keep(x, z), { smin: 0.25, smax: 1.1, room: 1.15 }), { sink: 0.25, vary: 0.1, name: 'rock' });
+  plant(parent, rockGeo(seed), rockMat(), spotsOn(G, rocks, nearArea, seed + 6, (x, z) => G.trailness(x, z) < 0.3 && keep(x, z), { smin: 0.25, smax: 1.1, room: 1.15 }), { sink: 0.25, vary: 0.1, name: 'rock' });
   return A.concat(B);
 }
 
@@ -148,6 +161,7 @@ export function cottonTree(h = 24, seed = 2) {
       const k2 = (0.7 + 0.3 * Math.min(1, y / 5)) * (0.86 + vnoise(a * 5 + seed, y * 1.4, 3) * 0.26) * (1 - 0.16 * Math.min(1, wing / 1.5)), moss = Math.max(0, 0.5 - y / 4) * vnoise(a * 2, y * 2 + seed, 6); col.push(grey[0] * k2 * (1 - moss * 0.5), grey[1] * k2 * (1 + moss * 0.15), grey[2] * k2 * (1 - moss * 0.5)); }
     if (j < ROWS) for (let k = 0; k < RAD; k++) { const q = j * RAD + k, q2 = j * RAD + (k + 1) % RAD; idx.push(q, q + RAD, q2, q2, q + RAD, q2 + RAD); } }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); tg.setIndex(idx);
+  const clumpList = [], blob = (r_, s_, x, y, z, g_, squash = 0.78) => { clumpList.push([x, y, z, s_ * 1.25, squash]); return null; };   /* each lump of leaves is now a clump of real leaves (engine/flora.js leafCrownGeo), not a faceted ball */
   const wood = [tg], leaves = [], n = 7, a0 = r() * 6.28;
   { const cap = new THREE.SphereGeometry(0.78, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); cap.scale(1, 0.7, 1); cap.translate(0, TH - 0.3, 0); cap.deleteAttribute('uv'); cap.deleteAttribute('normal'); paint(cap, () => grey.map((c) => c * 0.95)); const ci = []; for (let i = 0; i < cap.attributes.position.count; i++) ci.push(i); cap.setIndex(ci); wood.push(cap); }
   for (let i = 0; i < n; i++) {   /* the great limbs: out, then up, each ending in clumps of leaves */
@@ -158,7 +172,7 @@ export function cottonTree(h = 24, seed = 2) {
   for (let i = 0; i < 4; i++) { const a = r() * 6.28, d = h * 0.12 * r(); leaves.push(blob(r, h * 0.1, Math.cos(a) * d, TH + h * (0.2 + r() * 0.08), Math.sin(a) * d, GREENS[(r() * GREENS.length) | 0], 0.6)); }
   wood.push(curveLimb([[0, TH - 1.5, 0], [0.3, TH + h * 0.1, 0.2], [0.1, TH + h * 0.2, -0.1]], 0.5, 0.12, seed + 31, grey));
   const wg = mergeGeometries(wood, false); wg.computeVertexNormals(); const wm = new THREE.Mesh(wg, barkMat()); wm.castShadow = true; wm.userData.noBatch = true; grp.add(wm);
-  const lm = new THREE.Mesh(flatGeo(leaves), treeMat()); lm.castShadow = true; lm.userData.noBatch = true; grp.add(lm); grp.userData.noBatch = true; grp.name = 'cotton tree';
+  const lm = new THREE.Mesh(leafCrownGeo(clumpList, { seed, tint: [0.74, 0.88, 0.66] }), leafMat()); lm.name = 'cotton tree leaves'; lm.castShadow = true; lm.userData.noBatch = true; grp.add(lm); grp.userData.noBatch = true; grp.name = 'cotton tree';
   grp.userData.reach = 1.47 + Math.max(...wingAt.map((w) => w.out * Math.pow(Math.max(0, 1 - 0.5 / w.up), 1.7))) + 0.15;   /* how far the buttress roots reach at shin height: nobody stands closer than this, or they stand between the roots (?test=audit, outline) */
   return grp;
 }

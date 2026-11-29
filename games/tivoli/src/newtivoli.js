@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
+import { hillRange } from '../../../engine/hills.js';
+import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
 import { makeDoor } from '../../../engine/door.js';
 
@@ -82,7 +84,7 @@ export function buildNewTivoli(opts = {}) {
   SO('building', 'clinic', kx - kw / 2 - 0.25, kx + kw / 2 + 0.25, -kd / 2 - 0.25, kd / 2 + 0.25, 0, 3.9); wall(kx - kw / 2 - 0.3, -kd / 2 - 0.3, kx + kw / 2 + 0.3, kd / 2 + 0.3);
 
   /* young trees in the courtyard (the estate is new) and benches, with a washing line between two posts by the south row */
-  const tree = (x, z, s) => { cyl(X.trunk, 0.12 * s, 2.4 * s, x, 0, z, 8, 0.15 * s); [[0, 3.0, 0, 1.3, X.leaf1], [0.7, 2.7, 0.3, 0.9, X.leaf2], [-0.7, 2.7, -0.2, 1.0, X.leaf3]].forEach(([dx, dy, dz, r, mm]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), mm); l.position.set(x + dx * s, dy * s, z + dz * s); g.add(l); });
+  const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t);
     wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'tree@' + x + ',' + z, x - 1.8 * s, x + 1.8 * s, z - 1.6 * s, z + 1.6 * s, 1.6 * s, 4.4 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 2.4 * s); };
   for (const [x, z, s] of [[-28, -5.5, 1], [-17, 5.5, 0.9], [-12, -5.6, 1], [6, 5.6, 1.1], [18, -5.5, 0.9], [24, 5.6, 1]]) tree(x, z, year >= 2010 ? Math.min(s * 1.3, 1.25) : old ? s * 1.15 : s);   /* young trees in the 1960s, grown by 2010 */
   const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
@@ -103,7 +105,7 @@ export function buildNewTivoli(opts = {}) {
   /* a low block wall round the estate: the edge you cannot pass */
   const edge = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) || 0.3, d = Math.abs(z1 - z0) || 0.3; box(X.plinth, w, 1.0, d, (x0 + x1) / 2, 0, (z0 + z1) / 2); wall(Math.min(x0, x1) - 0.3, Math.min(z0, z1) - 0.3, Math.max(x0, x1) + 0.3, Math.max(z0, z1) + 0.3); };
   edge(-46, -20, 46, -20); edge(-46, 20, 46, 20); edge(-46, -20, -46, 20); edge(46, -20, 46, 20);
-  for (const [x, z, r, hh] of [[-170, -20, 70, 40], [-120, -90, 80, 50], [150, -60, 80, 40], [60, -160, 100, 52], [-150, 70, 60, 34]]) { const h = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 9), X.hill); h.position.set(x, hh / 2 - 2, z); g.add(h); }
+  g.add(hillRange({ radius: 205, depth: 120, height: 46, seed: 23, tone: [0.13, 0.2, 0.12], shape: (x, z) => Math.max((0.3 - z) * 4, (-x - 0.5) * 4), y: -2 }));   /* the hills round Kingston as one hazy range (engine/hills.js); they were green cones */
 
   const npcs = opts.cast || [
     { id: 'ivy', name: 'Ivy', look: 'ivyGirl', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },

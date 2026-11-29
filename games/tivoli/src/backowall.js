@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
+import { hillRange } from '../../../engine/hills.js';
+import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
 
 const rngOf = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -69,10 +71,10 @@ export function buildBackOWall(opts = {}) {
   for (const [x, z, r] of [[8.9, 3.2, 0.2], [-4.4, 3.4, 0.5], [13.6, 2.6, 1]]) { SC('prop', 'crates@' + x, x, z, 0.45, 0.9); box(X.crate, 0.6, 0.5, 0.5, x, 0, z, r); box(X.crate, 0.5, 0.4, 0.45, x + 0.1, 0.5, z, r + 0.4); }
   SO('prop', 'handcart', 9.9, 11.7, 1.0, 2.2, 0, 0.8);
   box(X.crate, 1.0, 0.12, 0.6, 10.5, 0.45, 1.6, 0.3); for (const dz of [-0.35, 0.35]) cyl(X.wheel, 0.28, 0.08, 10.5, 0.0, 1.6 + dz, 14).rotation.x = Math.PI / 2; box(X.post, 0.9, 0.05, 0.05, 11.1, 0.7, 1.6, 0.3);   /* a handcart */
-  const tree = (x, z, s = 1) => { cyl(X.trunk, 0.26 * s, 3 * s, x, 0, z, 8, 0.32 * s); [[0, 4.4, 0, 2.6, X.leaf1], [1.6, 4.0, 0.6, 1.9, X.leaf2], [-1.5, 3.9, -0.5, 2.0, X.leaf3], [0.2, 5.4, -0.3, 1.8, X.leaf2]].forEach(([dx, dy, dz, r, mm]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), mm); l.position.set(x + dx * s, dy * s, z + dz * s); g.add(l); }); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); SO('tree', 'mango@' + x + ',' + z, x - 3.3 * s, x + 3.3 * s, z - 2.6 * s, z + 2.6 * s, 1.9 * s, 7.2 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, 3 * s); };
+  const tree = (x, z, s = 1) => { const t = floraMango(6.4 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1); t.position.set(x, 0, z); g.add(t); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); SO('tree', 'mango@' + x + ',' + z, x - 3.3 * s, x + 3.3 * s, z - 2.6 * s, z + 2.6 * s, 1.9 * s, 7.2 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, 3 * s); };
   tree(7, 6.0, 0.6); tree(21, -8, 1.0);
-  for (const [x, z, s, lean] of [[-26, 6, 1, 0.1], [20, 10, 1.1, -0.07]]) { const hgt = 7 * s; SO('tree', 'palm@' + x, x - 3.2 * s, x + 3.2 * s, z - 3.2 * s, z + 3.2 * s, hgt - 1, hgt + 0.2); SO('tree', 'palmtrunk@' + x, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, hgt); cyl(X.trunk, 0.14 * s, hgt, x, 0, z, 8, 0.2 * s); for (let i = 0; i < 9; i++) { const a = i * 0.698, f = box(M(0x5a8a3a), 0.8 * s, 0.04, 3.0 * s, x + Math.cos(a) * 1.3 * s, hgt - 0.1, z + Math.sin(a) * 1.3 * s); f.rotation.order = 'YXZ'; f.rotation.set(0.7, Math.PI / 2 - a, 0); } }
-  for (const [x, z, r, hh] of [[-170, -20, 70, 40], [-120, -90, 80, 50], [150, -60, 80, 40], [60, -160, 100, 52], [-150, 70, 60, 34]]) { const h = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 9), X.hill); h.position.set(x, hh / 2 - 2, z); g.add(h); }
+  for (const [x, z, s, lean] of [[-26, 6, 1, 0.1], [20, 10, 1.1, -0.07]]) { const hgt = 7 * s; SO('tree', 'palm@' + x, x - 3.2 * s, x + 3.2 * s, z - 3.2 * s, z + 3.2 * s, hgt - 1, hgt + 0.2); SO('tree', 'palmtrunk@' + x, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, hgt); const t = floraPalm(hgt, Math.round(Math.abs(x * 5 + z * 11)) + 1); t.position.set(x, 0, z); g.add(t); }
+  g.add(hillRange({ radius: 205, depth: 120, height: 46, seed: 23, tone: [0.13, 0.2, 0.12], shape: (x, z) => Math.max((0.3 - z) * 4, (-x - 0.5) * 4), y: -2 }));   /* the hills round Kingston as one hazy range (engine/hills.js); they were green cones */
 
   const out = bake(g, [X.dirt, X.grass]);
   const sun = addSky(out, rnd, { shadows: opts.shadows, target: [-2, 0, 2], extent: [34, 26] });

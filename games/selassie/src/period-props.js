@@ -19,6 +19,12 @@ import {
   cv,
 } from "./gfx.js";
 import { buildWaterTower } from "../../../engine/water-tower.js";
+/* trees, palms and bushes are the engine's (engine/flora.js, 28 November 2026): real leaves and bark, one builder for every game */
+import { tree, palm, bush, bananaLeafMat } from '../../../engine/flora.js';
+export { tree, palm, bush };
+/* the hills round a place are the engine's too (engine/hills.js): one connected wooded range, not a ring of half balls */
+import { hillRing } from '../../../engine/hills.js';
+export { hillRing };
 
 const M = {
   trunk: solid(0x6a4c33, 1),
@@ -53,75 +59,7 @@ const LM = () => (_leaf = _leaf || leafMat()),
   BLM = () =>
     (_bleaf =
       _bleaf ||
-      new THREE.MeshBasicMaterial({
-        map: T.bananaLeaf(),
-        transparent: true,
-        alphaTest: 0.35,
-        side: THREE.DoubleSide,
-      }));
-export function palm(h = 6.5, seed = 1) {
-  const r = rng(seed),
-    g = grp();
-  const lean = (r() - 0.5) * 0.35;
-  const trunk = cyl(
-    0.16,
-    0.26,
-    h,
-    M.palmTrunk,
-    (-Math.sin(lean) * h) / 2,
-    (Math.cos(lean) * h) / 2,
-    0,
-    g,
-    8,
-  );
-  trunk.rotation.z = lean;
-  const crown = grp(g, -Math.sin(lean) * h, Math.cos(lean) * h, 0);
-  for (let i = 0; i < 9; i++) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3.4, 1, 5), LM());
-    const p = f.geometry.attributes.position;
-    for (let k = 0; k < p.count; k++) {
-      const y = p.getY(k) + 1.7;
-      p.setZ(k, -(y * y) * 0.12);
-    }
-    f.geometry.computeVertexNormals();
-    f.geometry.translate(0, 1.6, 0);
-    f.rotation.order = "YXZ";
-    f.rotation.y = (i / 9) * Math.PI * 2 + r() * 0.3;
-    f.rotation.x = -0.35 - r() * 0.3;
-    crown.add(f);
-  }
-  for (let i = 0; i < 3; i++)
-    mesh(
-      new THREE.SphereGeometry(0.16, 8, 6),
-      solid(0x6b8a2a, 1),
-      (r() - 0.5) * 0.4,
-      -0.15,
-      (r() - 0.5) * 0.4,
-      crown,
-    );
-  return g;
-}
-export function tree(h = 5.5, seed = 1, tone = 0) {
-  /* a broad tree like a mango or a guango: a trunk and lumpy dark-green blobs */
-  const r = rng(seed),
-    g = grp();
-  cyl(0.28, 0.4, h * 0.55, M.trunk, 0, h * 0.275, 0, g, 8);
-  const cols = [0x2f6a35, 0x3a7a3a, 0x285d30, 0x3f8040];
-  if (tone) cols.push(0x5a7a30);
-  for (let i = 0; i < 5; i++) {
-    const s = h * (0.22 + r() * 0.16),
-      b = mesh(
-        new THREE.IcosahedronGeometry(s, 1),
-        flat(cols[(r() * cols.length) | 0]),
-        (r() - 0.5) * h * 0.4,
-        h * 0.62 + r() * h * 0.22,
-        (r() - 0.5) * h * 0.4,
-        g,
-      );
-    b.scale.y = 0.8;
-  }
-  return g;
-}
+      bananaLeafMat());
 export function banana(seed = 1, fruit = false) {
   /* a banana plant; with fruit = true it carries a hanging bunch and the purple flower bud */
   const r = rng(seed),
@@ -313,20 +251,6 @@ export function bananaBunch(scale = 1) {
   g.add(m);
   return g;
 }
-export function bush(seed = 1, s = 1) {
-  const r = rng(seed),
-    g = grp();
-  for (let i = 0; i < 3; i++)
-    mesh(
-      new THREE.IcosahedronGeometry(0.5 * s, 1),
-      flat([0x35703a, 0x4a8a3c, 0x2d6035][i]),
-      (r() - 0.5) * 0.6 * s,
-      0.35 * s,
-      (r() - 0.5) * 0.6 * s,
-      g,
-    );
-  return g;
-}
 export function flowers(seed = 1) {
   const r = rng(seed),
     g = grp();
@@ -379,38 +303,6 @@ const HILLM = new THREE.MeshStandardMaterial({
   roughness: 1,
   flatShading: true,
 });
-export function hillRing(
-  radius = 150,
-  count = 18,
-  hMax = 60,
-  { seed = 3, base = [0.2, 0.42, 0.22], far = 0 } = {},
-) {
-  const r = rng(seed),
-    g = grp();
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + r() * 0.2,
-      w = 60 + r() * 60,
-      h = hMax * (0.45 + r() * 0.55),
-      geo = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    const pos = geo.attributes.position,
-      col = new Float32Array(pos.count * 3);
-    for (let k = 0; k < pos.count; k++) {
-      const y = pos.getY(k),
-        v = 0.82 + 0.35 * y + (r() - 0.5) * 0.12;
-      col[k * 3] = base[0] * v;
-      col[k * 3 + 1] = base[1] * v;
-      col[k * 3 + 2] = base[2] * v;
-      pos.setY(k, y * (1 + (r() - 0.5) * 0.15));
-    }
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const m = new THREE.Mesh(geo, HILLM);
-    m.scale.set(w, h, w * (0.7 + r() * 0.4));
-    m.position.set(Math.cos(a) * radius, -2, Math.sin(a) * radius);
-    m.rotation.y = r() * 3;
-    g.add(m);
-  }
-  return g;
-}
 
 /* ---------- houses and sheds ---------- */
 const TM2 = solid(0x4a4c50, 0.6, 0.3);

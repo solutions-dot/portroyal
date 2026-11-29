@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { T, std, solid, flat, mesh, box, cyl, grp, rng } from './gfx.js';
 import { makeGround, landMesh, ribbon, trailMat, streamMesh, fbm, smooth, pathLength, pathAt, PALETTE, ENV, smoothPath } from './land.js';
-import { forest, spotsOn, plant, treeGeo, plantPlantains, plantPalms, plantCane, plantGrass, plantGroundFerns, plantTreeFerns, cottonTree, rockGeo, offTrail, taken } from './flora.js';
+import { bush as bushOf } from '../../../engine/flora.js';
+import { forest, spotsOn, plant, plantTrees, rockMat, treeGeo, plantPlantains, plantPalms, plantCane, plantGrass, plantGroundFerns, plantTreeFerns, cottonTree, rockGeo, offTrail, taken } from './flora.js';
 import { hut, hutGeo, cookFire, jerkFrame, yamHill, trench, forkStick, basket, basketOf, gourd, mortar, woodPile, stool, wattleFence, boulder, paperStone, swivelGun, steppingStones, PM } from './props.js';
 import { person, extra, villagers, fighter, LOOKS } from './cast.js';
 
@@ -65,10 +66,10 @@ export function buildEstate() {
   for (let i = 0; i < 5; i++) mesh(new THREE.PlaneGeometry(0.9, 1.5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffc870 : 0xe8a850 }), -7.51, 3.6, -3 + i * 1.5, gh).rotation.y = -PI / 2; gh.rotation.y = 0.25;
   /* palms and a few big trees on the low land; thick forest on the hill beyond the stream */
   plantPalms(g, spotsOn(G, 16, [-60, -6, 60, 9.5], 12, (x, z) => !nearTrail(x, z) && Math.abs(z - 8) > 4.2, { smin: 0.8, smax: 1.2, room: 0.3 }));
-  const shade = [{ x: -6.6, z: 14.6, s: 1.25, ry: 1, k: 0.4 }, { x: 3.4, z: 1.4, s: 1.3, ry: 2.2, k: 0.6 }, { x: -8.5, z: -3, s: 1.1, ry: 4, k: 0.5 }].map((p) => ({ ...p, y: G.h(p.x, p.z) })); plant(g, treeGeo('broad', 4), treeM, shade);
+  const shade = [{ x: -6.6, z: 14.6, s: 1.25, ry: 1, k: 0.4 }, { x: 3.4, z: 1.4, s: 1.3, ry: 2.2, k: 0.6 }, { x: -8.5, z: -3, s: 1.1, ry: 4, k: 0.5 }].map((p) => ({ ...p, y: G.h(p.x, p.z) })); plantTrees(g, 'broad', 4, shade);
   forest(g, G, [-75, -110, 75, -19], { seed: 21, trees: 130, tall: 46, bushes: 110, ferns: 46, ground: 200, grass: 500, rocks: 50, near: [-34, -72, 40, -19], keepTrees: (x, z) => !(z < -63.5 && z > -116 && Math.abs(x - 6) < 34) });
   plantGrass(g, spotsOn(G, 700, [-40, -8, 40, 10], 8, (x, z) => G.trailness(x, z) < 0.4 && Math.abs(z - 8) > 3 && Math.abs(z - streamZ(x)) > 3.2), { tint: 0x6c8a52 });
-  plant(g, rockGeo(5), treeM, spotsOn(G, 34, [-50, -19, 50, -9], 14, (x, z) => Math.abs(z - streamZ(x)) < 4.2 && !nearTrail(x, z), { smin: 0.3, smax: 1.0, room: 1.15 }), { sink: 0.2 });
+  plant(g, rockGeo(5), rockMat(), spotsOn(G, 34, [-50, -19, 50, -9], 14, (x, z) => Math.abs(z - streamZ(x)) < 4.2 && !nearTrail(x, z), { smin: 0.3, smax: 1.0, room: 1.15 }), { sink: 0.2 });
   const top = pathLength(trail.dense), sRoadS = sAt(trail.dense, (p) => p[1] < 12.6), sRoadN = sAt(trail.dense, (p) => p[1] < 3.4);
   const people = [person('mama', 'mama', 'Mama', 4.2, 42.6, face(4.2, 42.6, 2, 40)), person('quamin', 'quamin', 'Quamin', 0.2, 38.4, face(0.2, 38.4, 2, 41))];
   const extras = [extra('watchman', -24, 8, PI / 2, 'Idle', { id: 'watchman', path: [[-27, 8.2], [25, 8.2]], props: [['RightHand', 'lantern']], lampLight: true, speed: 1.15 })];
@@ -154,7 +155,7 @@ export function buildWatch() {
   forest(g, G, [-125, -125, 125, 130], { seed: 66, trees: 200, tall: 70, bushes: 170, ferns: 70, ground: 260, grass: 800, rocks: 80, keep: offRock, keepTrees: openView, near: [-45, -30, 50, 80] });
   /* bushes on the slope beside the path that hide the Maroons; at the signal they are cut away. Each is its own small mesh so it can fall. */
   const posts = [[2, 23.5], [9, 22.5], [16, 22.6], [24.5, 26.5], [28.5, 34.5], [28, 43], [18, 51], [7.5, 43], [15, 36], [19, 40.5], [4, 47.5], [-7, 35.5], [-1, 34.5], [-8, 57], [12, 31.5], [10, 39], [22, 47.5], [-2, 45], [11, 55.5], [-10, 44], [-4, 23], [3, 39.5]];
-  const cover = posts.map(([x, z], i) => { const c = grp(g, x, G.h(x, z), z); c.userData.noBatch = true; for (let k = 0; k < 3; k++) { const m = mesh(treeGeo('bush', i * 3 + k + 1), treeM, (k - 1) * 0.7, 0, (k % 2) * 0.5 - 0.25, c); m.scale.setScalar(1.25 + (k % 2) * 0.25); } return c; });
+  const cover = posts.map(([x, z], i) => { const c = grp(g, x, G.h(x, z), z); c.userData.noBatch = true; for (let k = 0; k < 3; k++) { const m = bushOf(i * 3 + k + 1, 1.7); m.position.set((k - 1) * 0.7, 0, (k % 2) * 0.5 - 0.25); c.add(m); m.scale.setScalar(1.25 + (k % 2) * 0.25); } return c; });
   const fighters = posts.map(([x, z], i) => { const [px, pz] = nearestOn(climb.dense, x, z); return { ...fighter(r, pick), x, z, ry: face(x, z, px, pz), anim: 'Idle', when: [40, 49], fighter: i, hiddenNow: true, far: true }; });
   /* the far spur where the soldiers are first seen: a low green ridge standing out of the mist, with a line of red coats on its back */
   const FS = { x: 50, z: 158, y: -56, a: 0.3, L: 62, H: 17 }, farSpur = mesh(new THREE.SphereGeometry(1, 22, 10, 0, PI * 2, 0, PI / 2), new THREE.MeshBasicMaterial({ color: 0x7c9c96, fog: false }), FS.x, FS.y, FS.z, g); farSpur.scale.set(FS.L, FS.H, 20); farSpur.rotation.y = FS.a; farSpur.userData.noBatch = true;
@@ -184,7 +185,7 @@ export function buildNewTown() {
   const G = makeGround({ base: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.04, z * 0.04, 3, 81) - 0.5) * 2.4 + smooth(34, 120, d) * (16 + fbm(x * 0.02, z * 0.02, 4, 83) * 46) * (x > 16 ? 0.55 : 1) - 1.9 * Math.exp(-Math.pow((x - riverX(z)) / 4.2, 2)); }, trails: [toRiver], flats: [main, knoll] });
   g.add(landMesh(G, { size: 360, seg: 150, seed: 18 })); trails(g, G);
   const rd = []; for (let z = -120; z <= 120; z += 6) rd.push([riverX(z), z, 0]); const water = streamMesh(smoothPath(rd, 2), 4.4, -1.15, { speed: 1.1 }); g.add(water);
-  plant(g, rockGeo(4), treeM, spotsOn(G, 46, [16, -60, 38, 60], 15, (x, z) => Math.abs(x - riverX(z)) < 5.5 && G.trailness(x, z) < 0.05, { smin: 0.3, smax: 1.2, room: 1.15 }), { sink: 0.2 });
+  plant(g, rockGeo(4), rockMat(), spotsOn(G, 46, [16, -60, 38, 60], 15, (x, z) => Math.abs(x - riverX(z)) < 5.5 && G.trailness(x, z) < 0.05, { smin: 0.3, smax: 1.2, room: 1.15 }), { sink: 0.2 });
   /* new houses round the clearing and across the valley floor */
   [35, 70, 105, 150, 205, 240, 300, 330].forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 16.6, z = Math.sin(t) * 16.6; putHut(g, G, 3.8 + (i % 2) * 0.4, 3.1, 2.05, i + 20, x, z, face(x, z, 0, 0), { solids }); });
   const far = farHuts(g, G, 46, [-70, -70, 20, 70], 27, (x, z, y) => { const d = Math.hypot(x, z); return d > 23 && d < 78 && G.trailness(x, z) < 0.01 && Math.abs(G.h(x + 2, z) - y) < 1.1 && Math.abs(G.h(x, z + 2) - y) < 1.1 && Math.hypot(x + 9, z + 37) > 11; });
