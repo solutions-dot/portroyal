@@ -1,0 +1,38 @@
+[
+ {
+  "key": "Miss Iris|Trouble, trouble. Turn it down, child.",
+  "who": "Miss Iris",
+  "text": "Trouble, trouble. Turn it down, child.",
+  "spoken": "Trouble, trouble. Turn it down, child.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "voiceName": "iris",
+  "mood": "no",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-8228e5c2"
+ },
+ {
+  "key": "Miss Iris|Pauline! I made that dress in 1961.",
+  "who": "Miss Iris",
+  "text": "Pauline! I made that dress in 1961.",
+  "spoken": "Pauline! I made that dress in nineteen sixty-one.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "voiceName": "iris",
+  "mood": "happy",
+  "emotion": "happy",
+  "speed": 0.96,
+  "stem": "c-ff14451b"
+ },
+ {
+  "key": "Miss Iris|Thank you, child. You read it beautifully.",
+  "who": "Miss Iris",
+  "text": "Thank you, child. You read it beautifully.",
+  "spoken": "Thank you, child. You read it beautifully.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "voiceName": "iris",
+  "mood": "thanks",
+  "emotion": "grateful",
+  "speed": 0.95,
+  "stem": "c-4de915e8"
+ }
+]
