@@ -426,7 +426,18 @@ export function draw(renderer, scene, camera) {
   }
   // The artwork covers the opaque canvas until a ready scene has actually drawn.
   if (!st.startupArtCleared && !document.getElementById('start')?.disabled) {
-    document.getElementById('pp-startup-art')?.remove();
+    const artwork = document.getElementById('pp-startup-art');
+    if (artwork) {
+      const remove = () => artwork.remove();
+      artwork.addEventListener('animationend', remove, { once: true });
+      artwork.addEventListener('animationcancel', remove, { once: true });
+      artwork.classList.add('is-revealing');
+      if (getComputedStyle(artwork).animationName === 'none') remove();
+    }
     st.startupArtCleared = true;
+  }
+  if (!st.firstGameFrame && !document.hidden && document.getElementById('title')?.hidden) {
+    st.firstGameFrame = true;
+    window.dispatchEvent(new Event('pastport:first-game-frame'));
   }
 }

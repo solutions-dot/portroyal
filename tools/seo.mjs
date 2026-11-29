@@ -17,7 +17,7 @@ export function siteUrl() {
 
 /* The game cards on the menu, in menu order. */
 export function readCards(menuHtml, menuDir) {
-  const css = menuHtml.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const css = Array.from(menuHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), ([, rules]) => rules).join('\n');
   return [...menuHtml.matchAll(/<a\b([^>]*\bdata-game="([a-z0-9-]+)"[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, id, inner]) => {
     const attr = (name) => attrs.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '';
     const classes = attr('class').split(/\s+/).filter((c) => c && c !== 'game');

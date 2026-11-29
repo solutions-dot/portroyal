@@ -10,7 +10,7 @@
    thickness (the ground, a road, a painted sign), and anything marked userData.noSurface (or a material marked userData.noSurface or noGrain).
    ?nosurf to compare. */
 import * as THREE from 'three';
-import { buildingMat, loadBuildingTex } from './building-tex.js';
+import { buildingMat } from './building-tex.js';
 import { lookHaze, lookKey } from './look.js';
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -92,7 +92,6 @@ function worldUVm(geo, mw, tile, roof = false) {
 export function dressSurfaces(root) {
   if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0;   /* only in a browser: Node tests batch scenes too */
   SURF.calls++; const why = (r) => { SURF.skip[r] = (SURF.skip[r] || 0) + 1; };
-  loadBuildingTex();
   root.updateMatrixWorld(true);
   const base = new THREE.Box3().setFromObject(root).min.y;   /* the place's lowest point: a slab more than 1.8 m above it is a ceiling */
   let n = 0;

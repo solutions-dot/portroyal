@@ -102,3 +102,8 @@ games/*/site/models/tex_ground.js
 
 # Real car models (engine/carmodels.js): tools/build.mjs copies shared/models/car_*.js into every game, so the copies are not tracked
 games/*/site/models/car_*.js
+
+# Surface scripts generated from the shared texture packs.
+/games/*/site/models/tex_ground_*.js
+/games/*/site/models/tex_flora_*.js
+/games/*/site/models/tex_1700_*.js

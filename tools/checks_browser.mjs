@@ -2,7 +2,7 @@
 //   menu      click through menu/index.html to every game, check each loads with no errors, then its "Main Menu" link back (and the journal's)
 //   errors    load each game (with --auto, run ?auto=1&one) and list script errors, console errors and files that fail to load
 //   a11y      each game's title screen and the menu at a phone size: tap targets under 44 px, text contrast under WCAG AA, Tab order (engine/ui-audit.js)
-//   size      what each game downloads before it can start, against the budget in tools/checks/<game>.json (budget.bytes)
+//   size      decoded public assets received before Start, against budget.startupBytes
 //   harness   bog-walk only for now: run engine/checks.js checkAll on the live dev build through a test adapter (tools/checks/adapters/bog-walk.js)
 //   fixtures  tests/checks.html: the accessibility checks catch planted faults
 //   all       menu, errors, a11y and size
@@ -25,9 +25,10 @@ const [W, H] = opt('--size', '390x800').split('x').map(Number), SECS = +opt('--s
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm' };
 function serve() {
   return new Promise((ok) => {
+    const distribution = argv.includes('--dist') ? join(ROOT, 'dist') : null;
     const s = createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-      const file = /^\/(games|engine|build|tests|shared|menu|tools)\//.test(p) ? join(ROOT, p) : join(ROOT, 'menu', p);
+      const file = distribution ? join(distribution, p) : /^\/(games|engine|build|tests|shared|menu|tools)\//.test(p) ? join(ROOT, p) : join(ROOT, 'menu', p);
       let f = normalize(file); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
       if (existsSync(f) && statSync(f).isDirectory()) { if (!p.endsWith('/')) { res.writeHead(301, { location: p + '/' }); return res.end(); } f = join(f, 'index.html'); }
       if (!existsSync(f) && existsSync(f + '.html')) f += '.html';   /* vercel cleanUrls */
@@ -46,13 +47,14 @@ async function browser() {
 }
 
 /* a page that records every error and every file that fails */
-async function openPage(B, url, { w = W, h = H } = {}) {
+async function openPage(B, url, { w = W, h = H, beforeNavigate } = {}) {
   const page = await B.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 700, isMobile: false }), errors = [], bytes = { n: 0 };
   page.on('pageerror', (e) => errors.push('error: ' + String(e.message).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console.error: ' + m.text().slice(0, 200)); });
   page.on('requestfailed', (r) => { if (!/fonts\.(googleapis|gstatic)|instagram/.test(r.url())) errors.push(`failed to load ${r.url().replace(/^https?:\/\/[^/]+/, '')} (${r.failure() && r.failure().errorText})`); });
   page.on('response', async (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} for ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); else if (r.url().startsWith('http://127.')) { const l = +(r.headers()['content-length'] || 0); bytes.n += l; } });
-  await page.goto(url, { waitUntil: 'load', timeout: 90000 });
+  if (beforeNavigate) await beforeNavigate(page);
+  await page.goto(url, { waitUntil: beforeNavigate ? 'domcontentloaded' : 'load', timeout: 90000 });
   return { page, errors, bytes };
 }
 const uiBundle = async () => { await build({ entryPoints: ['engine/checks.js'], bundle: true, format: 'iife', globalName: 'Checks', outfile: 'build/checks.iife.js', logLevel: 'warning' }); return readFileSync('build/checks.iife.js', 'utf8'); };
@@ -102,11 +104,28 @@ async function a11yCheck(B, base, g, js) {
 }
 
 async function sizeCheck(B, base, g) {
-  const { page, bytes } = await openPage(B, `${base}/games/${g}/site/index.html`); await page.waitForTimeout(SECS * 1000);
-  const timing = await page.evaluate(() => performance.getEntriesByType('resource').reduce((a, e) => a + (e.encodedBodySize || 0), 0) + (performance.getEntriesByType('navigation')[0]?.encodedBodySize || 0));
-  const ready = await page.evaluate(() => { const s = document.getElementById('start'); return s ? !s.disabled : null; });
-  await page.close(); const n = Math.max(bytes.n, timing), budget = (config(g).budget || {}).bytes || 30e6;
-  return { bytes: n, ready, lines: n > budget ? [`downloads ${(n / 1e6).toFixed(1)} MB before play (budget ${(budget / 1e6).toFixed(0)} MB)`] : [] };
+  const { page } = await openPage(B, `${base}/games/${g}/site/index.html`, {
+    beforeNavigate: (page) => page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        const start = document.getElementById('start');
+        if (!start || start.disabled) return;
+        observer.disconnect();
+        const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
+        window.__startupBytes = entries.reduce((n, e) => n + (e.decodedBodySize || 0), 0);
+      });
+      observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'] });
+    }),
+  });
+  try {
+    await page.waitForFunction(() => window.__startupBytes !== undefined, undefined, { timeout: SECS * 1000 });
+    const bytes = await page.evaluate(() => window.__startupBytes);
+    const budget = config(g).budget?.startupBytes ?? 30e6;
+    return { bytes, ready: true, lines: bytes > budget ? [`loads ${(bytes / 1e6).toFixed(1)} MB before Start (budget ${(budget / 1e6).toFixed(1)} MB)`] : [] };
+  } catch {
+    return { bytes: 0, ready: false, lines: [`Start unavailable after ${SECS} seconds of waiting`] };
+  } finally {
+    await page.close();
+  }
 }
 
 async function harness(B, base, g) {

@@ -76,6 +76,8 @@ if (!testing && process.env.VERCEL === '1') {
     let html = readFileSync(path, 'utf8');
     let startup = '';
     if (game) {
+      html = html.replace(/<script src="intro-audio\.js"><\/script>/,
+        `<script src="intro-audio.js?v=${buildId}" data-pastport-intro-gated></script>`);
       // A slow font stylesheet can hold up the classic startup scripts.
       html = html.replace(/<link\b(?=[^>]*href="https:\/\/fonts\.googleapis\.com\/css2?\?)(?=[^>]*rel="stylesheet")/g,
         `<link media="print" onload="this.media='all'"`);
@@ -83,12 +85,12 @@ if (!testing && process.env.VERCEL === '1') {
         startup = `<link rel="modulepreload" href="${src}">`;
         return `<script type="application/json" data-pastport-app="${src}" data-pastport-module></script>`;
       });
-      if (image && /^[\w.-]+$/.test(image) && existsSync(`${out}/${image}`)) {
+      if (image && image !== 'pastport-logo.webp' && /^[\w.-]+$/.test(image) && existsSync(`${out}/${image}`)) {
         startup += `<style>#pp-startup-art { position: fixed; inset: 0; pointer-events: none; background: center / cover no-repeat url("/${image}"); }</style>`;
         html = html.replace(/<\/canvas>/i, '$&<div id="pp-startup-art" aria-hidden="true"></div>');
       }
     }
-    const feature = `${startup}<link rel="stylesheet" href="/playtest.css"><script src="/playtest.js?v=${buildId}" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
+    const feature = `${startup}<link rel="stylesheet" href="/playtest.css?v=${buildId}"><script src="/playtest.js?v=${buildId}" data-game="${game}" data-age="${age}" data-page="${page}"></script>`;
     html = html.replace('</head>', feature + '</head>');
     writeFileSync(path, html);
   }

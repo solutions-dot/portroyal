@@ -22,6 +22,13 @@ export function prefetch(names) { const c = navigator.connection; if (c && (c.sa
 export function script(n, plain) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = plain ? 'models/' + n + '.js' : modelUrl(n); sc.onload = res;
   sc.onerror = () => { sc.remove(); if (!plain && MV[n]) script(n, true).then(res, rej); else { fail(n); rej(n); } };   /* a host that refuses "?v=..." still gets the plain file */
   document.head.appendChild(sc); }); }
+/* Each surface has its own URL in current builds. Older packs still work on their own. */
+const textureLoads = new Map();
+export function textureSource(pack, key) {
+  const name = modelVariant(pack, '_' + key);
+  if (!textureLoads.has(name)) textureLoads.set(name, script(name).catch(() => {}));
+  return textureLoads.get(name).then(() => window.__tex?.[key]);
+}
 /* base64 to bytes: the browser's own decoder where it has one (Chrome 140, Safari 18.2, Firefox 133), several times quicker than a loop on a phone */
 function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(s); const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];

@@ -16,7 +16,6 @@
      treeParts(opts)            the same as bare geometries { wood, leaves, fruit }, for a game that draws a forest as instances (Nanny Town)
      leafMat(), barkMat(kind), fruitMat()       the shared materials
      leafify(root)              turn every other faceted green ball of leaves in a place into a clump of leaf cards, in place (engine/batch.js calls it)
-     loadFlora()                fetch the pictures early (safe to call more than once; the materials also fetch them when first made)
 
    How a crown is lit: every card's normals point out from the middle of the crown, not along the card, so the crown takes light like one round mass and
    no card goes dark edge-on. Each triangle is wound both ways with the same normal, so both faces take the same light (a material's own double side
@@ -24,7 +23,7 @@
    The leaves stir a little in the wind (a few centimetres, done on the graphics card; off with ?nowind and for people who ask for less motion).
    Phones get three quarters of the cards, each a little bigger. */
 import * as THREE from 'three';
-import { script } from './loader.js';
+import { textureSource } from './loader.js';
 import { isPhone } from './perf.js';
 import { lookHaze } from './look.js';
 
@@ -36,13 +35,11 @@ const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imu
 /* ---------- the pictures ---------- */
 const FILE = 'tex_flora';
 const pics = {};   /* key -> { tex, image } */
-let loading = null;
-export function loadFlora() { return (loading ||= script(FILE).then(() => { for (const k of Object.keys(pics)) decode(k); }).catch(() => { for (const k of Object.keys(pics)) standIn(k); })); }
-function decode(key) {
-  const p = pics[key], src = typeof window !== 'undefined' ? window.__tex?.[key] : null;
-  if (!p || p.image) return; if (!src) { standIn(key); return; }
+function decode(key, src) {
+  const p = pics[key];
+  if (!src) { standIn(key); return; }
   p.image = 'loading'; const im = new Image();
-  im.onload = () => { p.image = im; p.tex.dispose(); p.tex.image = im; p.tex.needsUpdate = true; };   /* dispose: the 2-pixel stand-in's storage cannot take a bigger picture */
+  im.onload = () => { p.image = im; p.tex.dispose(); p.tex.image = im; p.tex.needsUpdate = true; };
   im.onerror = () => { p.image = null; standIn(key); };
   im.src = src;
 }
@@ -62,7 +59,7 @@ function tex(key) {
   if (key !== 'leaf' && key !== 'tuft' && key !== 'banana') t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (key === 'tuft' || key === 'banana') t.flipY = true;   /* the blades grow from the bottom of the picture, as a game's own canvas tuft did */
   pics[key] = { tex: t, image: null };
-  if (HAS_DOC) { if (window.__tex?.[key]) decode(key); else loadFlora(); }
+  if (HAS_DOC) textureSource(FILE, key).then((src) => decode(key, src));
   return t;
 }
 

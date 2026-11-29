@@ -5,7 +5,7 @@
 //      (models are cached for a year and asked for as models/<name>.js?v=<fingerprint>, so a changed model is fetched again)
 // --dev keeps the test views (?shot=...) and the autoplayer (?auto=N). See docs/TESTING.md.
 import { build } from 'esbuild';
-import { cpSync, readdirSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, readdirSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 export async function prepareGame(game) {
@@ -22,7 +22,17 @@ export async function prepareGame(game) {
   const textures = existsSync(textureManifest) ? JSON.parse(readFileSync(textureManifest, 'utf8')) : [];
   for (const n of new Set([...textures, 'tex_flora', 'tex_ground'])) {
     const src = `shared/textures/${n}.js`;
-    if (existsSync(src)) copyShared(src, `${n}.js`);
+    if (!existsSync(src)) continue;
+    copyShared(src, `${n}.js`);
+    if (!['tex_ground', 'tex_flora', 'tex_1700'].includes(n)) continue;
+    const packed = readFileSync(src, 'utf8').trim();
+    const prefix = 'Object.assign(window.__tex=window.__tex||{},';
+    if (!packed.startsWith(prefix) || !packed.endsWith(');')) throw new Error(`Unexpected texture pack: ${src}`);
+    for (const [key, value] of Object.entries(JSON.parse(packed.slice(prefix.length, -2)))) {
+      const name = `${n}_${key}`;
+      writeFileSync(`${out}/models/${name}.js`, prefix + JSON.stringify({ [key]: value }) + ');\n');
+      sharedModels.add(name);
+    }
   }
   if (existsSync(`games/${game}/anim-clips.json`)) {
     const { subsetAnims } = await import('./anim_subset.mjs'), r = await subsetAnims(`${out}/models/anims.js`, JSON.parse(readFileSync(`games/${game}/anim-clips.json`, 'utf8')));

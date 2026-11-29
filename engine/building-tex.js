@@ -4,7 +4,6 @@
    The pictures are a subset of Port Royal's town atlas (games/port-royal/site/models/tex_town.js), copied by tools/subset_tex.py into
    shared/textures/tex_1700.js. A game lists "tex_1700" in games/<game>/shared-tex.json and tools/build.mjs copies it into its models.
 
-   loadBuildingTex()            fetch the file (models/tex_1700.js); call it early, it is safe to call more than once
    buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle.
                                 opts: { tint (a colour multiplied in), rough, side, repeat: [x, y] for a surface with its own 0..1
                                 coordinates (a room's floor) }. It can be made before the file has loaded:
@@ -12,21 +11,19 @@
    worldUV(geo, tile)           texture coordinates in metres: one repeat of the picture per `tile` metres on every face, so a long
                                 wall and a short one show bricks of one size (as Port Royal's second street does). Returns a new geometry. */
 import * as THREE from 'three';
-import { script } from './loader.js';
+import { textureSource } from './loader.js';
 
 const FILE = 'tex_1700';
 const pics = {};   /* key -> { tex: [every texture made for it], image } */
-let loading = null;
-export function loadBuildingTex() {
-  return (loading ||= script(FILE).then(() => { for (const k of Object.keys(pics)) decode(k); }).catch(() => {}));
-}
 function decode(key) {
-  const p = pics[key], src = typeof window !== 'undefined' ? window.__tex?.[key] : null;
-  if (!p || p.image || !src) return;
+  const p = pics[key];
   p.image = 'loading';
-  const im = new Image();
-  im.onload = () => { p.image = im; for (const t of p.tex) { t.image = im; t.needsUpdate = true; } };
-  im.src = src;
+  textureSource(FILE, key).then((src) => {
+    if (!src) return;
+    const im = new Image();
+    im.onload = () => { p.image = im; for (const t of p.tex) { t.image = im; t.needsUpdate = true; } };
+    im.src = src;
+  });
 }
 /* until the pictures arrive, each shows as its own mean colour (a normal map as flat), so a surface is never drawn black while the file loads */
 const MEANC = { brick: [172, 99, 67], plaster: [209, 198, 173], stone: [171, 165, 149], wood: [105, 89, 73], clay: [115, 54, 33], shingle: [83, 77, 68] };
@@ -46,7 +43,7 @@ function tex(key, color) {
   t.anisotropy = 4;
   if (p.image && p.image !== 'loading') { t.image = p.image; t.needsUpdate = true; }
   p.tex.push(t);
-  if (!p.image) decode(key);
+  if (!p.image && typeof document !== 'undefined') decode(key);
   return t;
 }
 const ROUGH = { brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
