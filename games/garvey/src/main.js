@@ -6,7 +6,7 @@ import { addRecap } from '../../../engine/recap.js';   /* three things you learn
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls } from '../../../engine/placement.js';
-import { hudTidy, onceWhenClear } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { showRight, showingRight } from '../../../engine/quiz.js';   /* a wrong pick shows the right one, then carries on */   /* the view turns to the person talking */
 const TC = createTalkCam();
@@ -726,7 +726,8 @@ function card(title, paras, btns) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; document.body.classList.remove('carding'); busy = panelsOpen(); }
 const QUICK = __DEV__ && /[?&](shot|auto|test)=/.test(location.search);   /* test views skip the fade */
-function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
+function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   if (QUICK) { fn(); return; } if (fading) return; stopIntro(); fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [750, 2500, 2900, 3800]);
 }

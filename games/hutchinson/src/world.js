@@ -1,6 +1,7 @@
 /* Stone, timber and rock: the builders the places are made from. Each returns a THREE.Group standing on y = 0 at its own origin.
    What each is modelled on, and what is a general picture, is in docs/games/hutchinson.md ("Places"). */
 import * as THREE from "three";
+import { leafCrownGeo, leafMat } from "../../../engine/flora.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { makeDoor } from "../../../engine/door.js";
 
@@ -257,17 +258,16 @@ export function rocks(s = 1, seed = 1, n = 3) {   /* a weathered limestone outcr
   }
   return g;
 }
-/* dry scrub: logwood and thorn, grey-green, low */
+/* dry scrub: logwood and thorn, grey-green, low. Leaves from the engine's photographed leaf cards (it was four faceted green balls: rule "never build
+   leaves from balls", owner, 29 November 2026) */
 export function scrub(seed = 1, s = 1) {
   const g = grp(),
-    r = rng(seed),
-    cols = [0x5d6b3a, 0x6f7748, 0x4f5d33, 0x7a7a4a];
+    r = rng(seed);
   cyl(0.035, 0.06, 0.5 * s, solid(0x4a3a2a, 1), 0, 0.25 * s, 0, g, 5);
-  for (let i = 0; i < 4; i++) {
-    const k = s * (0.34 + r() * 0.22),
-      o = mesh(new THREE.IcosahedronGeometry(k, 0), flat(cols[(r() * cols.length) | 0]), (r() - 0.5) * s * 0.6, 0.5 * s + r() * 0.35 * s, (r() - 0.5) * s * 0.6, g);
-    o.scale.y = 0.7;
-  }
+  const list = [];
+  for (let i = 0; i < 4; i++) list.push([(r() - 0.5) * s * 0.6, 0.5 * s + r() * 0.35 * s, (r() - 0.5) * s * 0.6, s * (0.34 + r() * 0.22), 0.7]);
+  const m = new THREE.Mesh(leafCrownGeo(list, { seed, tint: [0.62, 0.7, 0.46] }), leafMat());
+  m.name = "scrub leaves"; m.castShadow = true; m.userData.leaves = m.userData.floraPart = m.userData.veg = true; g.add(m);
   return g;
 }
 export { makeDoor, cv, plane };

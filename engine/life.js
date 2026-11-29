@@ -8,15 +8,10 @@
    motes(parent, { n, box: [x0, y0, z0, x1, y1, z1], color, size, seed })   dust turning slowly in candle or lamp light; one Points draw call
    Nanny Town's fireflies (games/nanny/src/land.js) are its own copy, to move here when Nanny is next touched. */
 import * as THREE from 'three';
+import { roundDot } from './dot.js';
 
 function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
-let dotTex = null;
-function dot() {
-  if (dotTex) return dotTex;
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 32, 32); dotTex = new THREE.CanvasTexture(c); return dotTex;
-}
+const dot = roundDot;   /* engine/dot.js */
 const keep = (o) => { o.userData.noBatch = true; o.userData.noAudit = true; o.userData.guide = true; o.frustumCulled = false; return o; };   /* moving light and life: not scenery to merge or rest */
 
 export function flock(parent, { n = 8, at = [0, 0], h = 12, r = 14, color = 0x1a1612, size = 0.5, speed = 0.22, seed = 1 } = {}) {

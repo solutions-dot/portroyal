@@ -75,6 +75,13 @@
   #toast{position:fixed;left:50%;bottom:128px;transform:translateX(-50%);background:var(--paper);color:var(--paper-ink);padding:.5em 1em;border-radius:6px;font-weight:700;font-size:.9rem;max-width:calc(100% - 32px);text-align:center;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:25}
   @media (max-height:460px){#toast{bottom:118px}}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15}
+  /* the street scene's spoken captions, as every game's films have (rule 17: every spoken line is on screen) */
+  #fightcap{position:fixed;left:50%;bottom:max(7vh,56px);transform:translateX(-50%);z-index:14;margin:0;max-width:min(90vw,34rem);padding:.5rem .9rem;border-radius:10px;background:rgba(8,12,16,.72);color:#f3e6cc;font-family:Georgia,serif;font-style:italic;font-size:clamp(16px,2.6vw,21px);text-align:center;pointer-events:none}#fightcap[hidden]{display:none}
+  /* the chapter title card, as in every game (engine/cine.js playChapterFade): black, the chapter name and when, with the bell */
+  #chfade{position:fixed;inset:0;z-index:52;background:#0a0d12;opacity:0;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f3e6cc;text-align:center;pointer-events:none;padding:16px}#chfade.on{opacity:1;pointer-events:auto}#chfade[hidden]{display:none}
+  #chfadeT{font-family:var(--display);font-size:clamp(34px,7vw,64px);opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease}
+  #chfadeS{font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,2.8vw,24px);margin-top:10px;opacity:0;color:#e0c791;transition:opacity .8s ease .25s;max-width:30rem}
+  #chfade.txt #chfadeT{opacity:1;transform:none}#chfade.txt #chfadeS{opacity:.95}
 
 /* Tivoli: chapter and journal parity. */
 #chapters,#journal{justify-content:flex-start;padding:clamp(12px,4vw,28px);gap:.6rem}
@@ -187,6 +194,7 @@ body:has(.card:not([hidden])) :is(#goal,#topr,#hint,#talk,#stick,.tbub),body:has
     <li>Stabroek News (2010)</li>
   </ul>
   <p>The families and neighbours you meet in this game are fictional. Back-o-Wall, Tivoli Gardens, the operation of May 2010 and the Commission of Enquiry are real.</p>
+  <h3>3D models of the building site and the harbour</h3><p>Bulldozer: <a href="https://sketchfab.com/3d-models/bulldozer-dfb95eccec4d48ac93dd5ef58667d9d5" target="_blank" rel="noopener noreferrer">"Bulldozer"</a> by vsevolod2105. Concrete mixer: <a href="https://sketchfab.com/3d-models/old-concrete-mixer-low-poly-3d-model-760fdf4ad919488c8932c09ffd2961ef" target="_blank" rel="noopener noreferrer">"Old Concrete Mixer Low-poly 3D Model"</a> by silentsheri. Handcart: <a href="https://sketchfab.com/3d-models/wood-hand-cart-45f4b51584a84f5b8e33cf781a0ed854" target="_blank" rel="noopener noreferrer">"Wood Hand Cart"</a> by EldersCrawler. Wheelbarrow: <a href="https://sketchfab.com/3d-models/wooden-wheelbarrow-f649e24892bc4dfd88a719058f76dcac" target="_blank" rel="noopener noreferrer">"Wooden Wheelbarrow"</a> by Anna Rymarczyk. Cement bags: <a href="https://sketchfab.com/3d-models/cement-bags-low-poly-31a738878cac4b768addb44860d30da3" target="_blank" rel="noopener noreferrer">"Cement bags Low-poly"</a> by Dmytro Nikonov. Sand pile: <a href="https://sketchfab.com/3d-models/photoscan-low-poly-construction-sand-pile-7a7533e1ecab4b1d96da55cc3ad9ad98" target="_blank" rel="noopener noreferrer">"Photoscan Low-poly Construction Sand Pile"</a> by Martin Topolski. Cargo ship: <a href="https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c" target="_blank" rel="noopener noreferrer">"Low Poly Cargo Ship"</a> by Javier.Fernandez. All licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>; the ship's picture was changed (a company name painted out) and the bags' colours were muted.</p>
   <h3>3D models of cars</h3><p>Ford Anglia: <a href="https://sketchfab.com/3d-models/ef178a40d76a4d75875023d283afab2d" target="_blank" rel="noopener noreferrer">"car ford anglia"</a> by Grayson08. Mini: <a href="https://sketchfab.com/3d-models/0b032262d5a34360ae55390eb23b36f7" target="_blank" rel="noopener noreferrer">"Mini Cooper Mk1"</a> by Ivan_WSK. Lada: <a href="https://sketchfab.com/3d-models/8b432383935144049c9bf6f70a756a2d" target="_blank" rel="noopener noreferrer">"Vaz 2101 (LOW POLY)"</a> by Lertys245. Toyota Hiace: <a href="https://sketchfab.com/3d-models/0b7aa3f313e5469f83d6bf03a88299d1" target="_blank" rel="noopener noreferrer">"Toyota Hiace 2004"</a> (uploaded by Abdelrahman Elbaqsawi, made by TEMEY) and <a href="https://sketchfab.com/3d-models/f83b4ed4d8534efb81def77b6c1b642d" target="_blank" rel="noopener noreferrer">"Low Poly 2013 Toyota HiAce"</a> by Alvin.Woodly. Toyota Corolla: <a href="https://sketchfab.com/3d-models/15ae0098aa2b4d83814911b1c6d6a677" target="_blank" rel="noopener noreferrer">"TOYOTA COROLLA ALTIS"</a> by rmihir560. All from Sketchfab, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>; scaled, simplified and recoloured for these games.</p>
   <button id="creditsclose" class="btn ghost">Back to Chapters</button></div></div>
 <section id="journal" role="dialog" aria-modal="true" aria-labelledby="jtitle" hidden><div class="book">
@@ -213,18 +221,18 @@ body:has(.card:not([hidden])) :is(#goal,#topr,#hint,#talk,#stick,.tbub),body:has
 <div id="aftercard" class="card" hidden>
   <h2>That day</h2>
   <p>This street is made up. The day was real.</p>
-  <p>About 70 civilians died. Civilians are people who are not soldiers or police.</p>
-  <p>One soldier died too.</p>
-  <p>Soldiers and police said armed men fought them.</p>
-  <p>Many neighbours said they never saw armed men inside.</p>
-  <p>People still disagree. Later chapters look at what was found.</p>
-  <div class="row"><button id="fnext" class="btn">Next chapter</button><button id="fdone" class="btn ghost">Back to the start</button></div>
+  <p>About 70 people who were not soldiers or police died. One soldier died too.</p>
+  <p>Soldiers and police said armed men fought them. Many neighbours said they saw none.</p>
+  <p>Later chapters look at what was found.</p>
+  <div class="row"><button id="fnext" class="btn">Next chapter</button><button id="fdone" class="btn ghost">Chapters</button></div>
 </div>
 <div id="fightload" class="card" hidden><p>Loading the street.</p></div>
 <div id="windowframe" hidden></div>
 <div id="scenetitle" hidden></div>
 <div id="fighttitle" hidden><b>Monday 24 May 2010</b><p>A street in West Kingston. It is made up. The day was real.</p></div>
 <div id="fade" hidden></div>
+<p id="fightcap" hidden aria-live="polite"></p>
+<div id="chfade" hidden><div id="chfadeT"></div><div id="chfadeS"></div></div>
 <audio id="intro-audio" src="tivoli-intro.mp3" preload="metadata"></audio>
     <script src="intro-audio.js"></script>
 <script src="app.js"></script>

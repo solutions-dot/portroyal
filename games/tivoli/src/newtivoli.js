@@ -10,6 +10,7 @@ import { hillRange } from '../../../engine/hills.js';
 import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
 import { makeDoor } from '../../../engine/door.js';
+import { placeProp } from '../../../engine/propmodels.js';
 
 const rngOf = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -106,6 +107,23 @@ export function buildNewTivoli(opts = {}) {
   const edge = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) || 0.3, d = Math.abs(z1 - z0) || 0.3; box(X.plinth, w, 1.0, d, (x0 + x1) / 2, 0, (z0 + z1) / 2); wall(Math.min(x0, x1) - 0.3, Math.min(z0, z1) - 0.3, Math.max(x0, x1) + 0.3, Math.max(z0, z1) + 0.3); };
   edge(-46, -20, 46, -20); edge(-46, 20, 46, 20); edge(-46, -20, -46, 20); edge(46, -20, 46, 20);
   g.add(hillRange({ radius: 205, depth: 120, height: 46, seed: 23, tone: [0.13, 0.2, 0.12], shape: (x, z) => Math.max((0.3 - z) * 4, (-x - 0.5) * 4), y: -2 }));   /* the hills round Kingston as one hazy range (engine/hills.js); they were green cones */
+
+  /* moving day (chapter 2 only; owner, 29 November 2026): the estate is still being finished. Timber scaffolding on the front of the west north block,
+     a concrete mixer, a sand pile, cement bags, a wheelbarrow and a stack of planks by it; Ivy and her gran's handcart by the main path with their trunk
+     and bundle. The mixer, sand, bags, barrow and cart are real models (engine/propmodels.js, CC BY, credited); the scaffolding is built here. */
+  if (opts.moving) {
+    const pole = M(0x7a6244, 0.95), plank = M(0x9a7a52, 0.95), fz = -13 + 4.02 + 1.6;   /* outside the balconies (they reach z -7.7) */
+    for (let px = -24; px <= -17.5 + 0.01; px += 2.17) for (const dz of [0, 1.0]) cyl(pole, 0.05, 9.6, px, 0, fz + dz, 6);
+    for (let f = 1; f <= 3; f++) { box(plank, 6.9, 0.05, 1.2, -20.75, f * 3 - 0.2, fz + 0.5); for (const dz of [0, 1.0]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 6.9, 6), pole); r.rotation.z = Math.PI / 2; r.position.set(-20.75, f * 3 + 0.8, fz + dz); g.add(r); } }
+    for (const dz of [0, 1.0]) { const br = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 7.4, 6), pole); br.rotation.z = Math.atan2(6.9, 9) ; br.position.set(-20.75, 4.6, fz + dz + 0.04); g.add(br); }   /* a diagonal brace */
+    SO('building', 'scaffold', -24.1, -17.4, fz - 0.1, fz + 1.1, 0, 9.6); wall(-24.3, fz - 0.3, -17.2, fz + 1.3);
+    const prop = (key, x, z, ry, w, d) => { placeProp(g, key, x, z, ry); SO('prop', key, x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0, 1.6); wall(x - w / 2 - 0.2, z - d / 2 - 0.2, x + w / 2 + 0.2, z + d / 2 + 0.2); };
+    prop('mixer', -22.5, -4.6, 0.3, 1.8, 1.2); prop('sand', -15, -6.2, 0, 3.2, 3.2); prop('bags', -19, -5.2, 0.2, 1.4, 1.3); prop('barrow', -24.6, -5.2, 2.2, 1.5, 0.6);
+    for (let k = 0; k < 5; k++) box(plank, 2.4, 0.05, 0.22, -26.2, k * 0.055, -3.0 + (k % 2) * 0.03, 0.05 * (k % 2)); SO('prop', 'planks', -27.4, -25.0, -3.2, -2.8, 0, 0.3); wall(-27.6, -3.4, -24.8, -2.6);   /* in the open (by the bags they closed off a pocket of ground) */
+    prop('handcart', -1.9, -3.7, 0.25, 2.4, 1.5);
+    box(M(0x5a6a7a, 0.6, 0.3), 0.7, 0.42, 0.42, -0.2, 0, -4.6, 0.3); box(M(0xc84a3a, 1), 0.6, 0.32, 0.45, 0.6, 0, -3.9, -0.4); box(M(0xa83a2a, 1), 0.12, 0.1, 0.12, 0.6, 0.32, -3.9);   /* their tin trunk and a bundle tied in cloth */
+    SO('prop', 'trunk', -0.6, 0.2, -4.9, -4.3, 0, 0.42); SO('prop', 'bundle', 0.25, 0.95, -4.2, -3.6, 0, 0.42); wall(-0.8, -5.0, 1.1, -3.4);
+  }
 
   const npcs = opts.cast || [
     { id: 'ivy', name: 'Ivy', look: 'ivyGirl', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },

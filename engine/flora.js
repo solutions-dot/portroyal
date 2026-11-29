@@ -309,13 +309,18 @@ function clumpGeo(rad, colour, bloomOrVariant, v2) {
 }
 const isBloom = (c) => c.r > c.g * 1.6 && c.r > 0.12 && (c.b > c.g * 0.9 || c.r > c.g * 3);   /* pink, magenta, red, orange flowering shrubs (bougainvillea, hibiscus): leaves with the flower colour through them */
 const isLeafGreen = (c) => c.g > c.r * 1.12 && c.g > c.b * 1.2 && c.g > 0.02;   /* linear colour: clearly green, not grey stone, not olive drab cloth */
+/* would leafify turn this mesh into leaves? (the audit's ball-of-leaves check asks, as it looks at a place before engine/batch.js runs leafify) */
+export function leafable(o) {
+  if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noLeaf || o.userData.leaves) return false;
+  const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return false;
+  const rad = g.parameters?.radius || 0; if (rad < 0.17 || !(isLeafGreen(m.color) || isBloom(m.color))) return false;
+  return !(m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02);
+}
 export function leafify(root) {
   if (!root || Q.has('noleafify')) return 0; let n = 0;
   root.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noLeaf || o.userData.leaves) return;
-    const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return;
-    const rad = g.parameters?.radius || 0, bloom = isBloom(m.color); if (rad < 0.17 || !(isLeafGreen(m.color) || bloom)) return;
-    if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02) return;
+    if (!leafable(o)) return;
+    const g = o.geometry, m = o.material, rad = g.parameters?.radius || 0, bloom = isBloom(m.color);
     o.userData.floraPart = o.userData.veg = true; const vv = 1 + ((Math.abs(Math.round(o.position.x * 31 + o.position.z * 17 + o.position.y * 7)) + n) % 5); o.geometry = clumpGeo(rad, m.color, bloom ? 9 : vv, vv); o.material = leafMat(); o.userData.leaves = true; o.receiveShadow = false; if (!o.name) o.name = 'leaves'; n++;
   });
   return n;

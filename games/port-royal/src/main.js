@@ -48,7 +48,7 @@ const SV = createStoryVoice();   /* every spoken line, card and look line goes t
 
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
-const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.speak(a + '. ' + b); return titleFade(f, a, b, done, q); };
+const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
 soundPref('portroyal-sound');
 onLoadFail((n) => { $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 
@@ -1643,8 +1643,9 @@ function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g 
     for (let z = 14.8; z < 21.0; z += 0.8 + Math.random() * 0.9) spots.push([21.7 + Math.random() * 0.9, z]);   /* along the shore past the signpost */
     for (const [x, z] of spots) tuft(x, z, 0.45 + Math.random() * 0.5);
     const stoneM = new THREE.MeshStandardMaterial({ map: noiseTex([128, 120, 108], 30, 2), roughness: 0.95, flatShading: true }), stoneG = new THREE.DodecahedronGeometry(0.5, 0);
-    const stones = [[18.6, 8.1], [18.4, 10.6], [22.5, 7.6], [22.3, 9.9], [22.6, 11.8], [18.5, 12.4], [21.9, 16.2], [22.4, 18.4], [22.0, 20.2], [19.9, 9.0]];
-    for (const [x, z] of stones) for (let k = 0; k < 1 + (Math.random() * 3 | 0); k++) { const r = mk(stoneG, stoneM, x + (Math.random() - 0.5) * 0.5, 0.02, z + (Math.random() - 0.5) * 0.5, beach); const sc = 0.12 + Math.random() * 0.22; r.scale.set(sc * (1 + Math.random() * 0.5), sc * 0.55, sc); r.rotation.set(Math.random(), Math.random() * 6, Math.random()); } }
+    const stones = [[18.6, 8.1], [18.4, 10.6], [22.5, 7.6], [22.7, 9.4], [22.6, 11.8], [18.5, 12.4], [21.9, 16.2], [22.4, 18.4], [22.0, 20.2], [19.9, 9.0]];   /* (22.3, 9.9) stood on the net rack's post */
+    const rackPosts = [[SHORE - 0.7, 6.2], [SHORE - 0.7, 10.2]], clearOf = (x, z) => rackPosts.every(([px, pz]) => Math.hypot(x - px, z - pz) > 0.4);   /* a stone never leans into a rack post (the audit found one, 29 November 2026) */
+    for (const [x, z] of stones) for (let k = 0; k < 1 + (Math.random() * 3 | 0); k++) { const sx = x + (Math.random() - 0.5) * 0.5, sz = z + (Math.random() - 0.5) * 0.5; if (!clearOf(sx, sz)) continue; const r = mk(stoneG, stoneM, sx, 0.02, sz, beach); const sc = 0.12 + Math.random() * 0.22; r.scale.set(sc * (1 + Math.random() * 0.5), sc * 0.55, sc); r.rotation.set(Math.random(), Math.random() * 6, Math.random()); } }
   NS.crawl = crawl; cur = prev;
   /* each stall, building, the stocks, the signpost, the crawl's stakes and the beach strip are drawn in a few pieces; the turtles swim and the bell swings, so they stay as they are.
      The houses copied from the town's models are left whole (their pieces are shared with the other copies). The people are added after this, so they are never merged. */

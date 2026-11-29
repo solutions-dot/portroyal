@@ -8,7 +8,7 @@ import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBe
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
-import { hudTidy, onceWhenClear } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { runQuiz, quizOpen, closeQuiz } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
@@ -473,7 +473,8 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
-async function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
+async function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
   fading = true; hideHud(true); fadeTo('#000', 1, 800);
   await wait(0.9); fn(); caption(title, sub);

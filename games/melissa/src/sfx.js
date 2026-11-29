@@ -1,7 +1,7 @@
 /* games/melissa/src/sfx.js: the weather's and the village's sounds, made in code on top of engine/audio.js (no audio files).
    Beds (always running, we only turn them up and down): wind, a thin howl, a deep roar, rain, a rattling roof, a generator, a helicopter far off, a chainsaw, a hymn.
    One-shots: a zinc sheet banging, a tree cracking, a roof groaning, a gust, hammering, a radio being tuned, a phone, a bell. */
-import { AU, out, tone, noiseHit, chan, noiseSrc, setG } from '../../../engine/audio.js';
+import { AU, out, tone, noiseHit, chan, noiseSrc, setG, placeAt } from '../../../engine/audio.js';
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
 const B = {}, NAMES = ['wind', 'howl', 'roar', 'rain', 'rattle', 'gen', 'heli', 'saw', 'hymn', 'cricket'];
@@ -46,14 +46,15 @@ export function genPitch(f) { if (B.ok && B.genO) B.genO.frequency.setTargetAtTi
 /* ---------- one-shots ---------- */
 /* a sheet of zinc banging: loud but not painful (22 November 2026: every part was times 2.2; now the sharp top, the 1.9 kHz slap and the
    rattles, is times 1.4 and the body, the 900 Hz clang and the low thud, times 2.0, so it still stands out (5 dB) over the storm, ?test=sound) */
-export function zincBang(vol = 1) { if (!live()) return; const p = Math.random() * 1.4 - 0.7, hi = 1.4 * vol, k = 2.0 * vol; noiseHit(1900, 1.6, 0.6, 0.28 * hi, p); noiseHit(900, 2, 0.8, 0.2 * k, p, 0.03); tone(170, 70, 0.5, 'triangle', 0.18 * k, p); for (let i = 0; i < 4; i++) noiseHit(2400 + Math.random() * 1500, 4, 0.12, 0.08 * hi, p, 0.1 + i * 0.09); }
-export function treeCrack(vol = 1) { if (!live()) return; noiseHit(500, 0.8, 0.9, 0.3 * vol, -0.3); noiseHit(1800, 3, 0.15, 0.25 * vol, -0.3); tone(90, 28, 1.3, 'sine', 0.4 * vol, -0.3, 0.2); noiseHit(300, 1, 1.4, 0.22 * vol, -0.3, 0.5); }
+export function zincBang(vol = 1, at = null) { if (!live()) return; const P = at ? placeAt(at) : null; vol *= P ? P.vol : 1; const p = P ? P.pan : Math.random() * 1.4 - 0.7, hi = 1.4 * vol, k = 2.0 * vol;   /* at: where it happens, panned and heard from the camera (engine/audio.js placeAt) */ noiseHit(1900, 1.6, 0.6, 0.28 * hi, p); noiseHit(900, 2, 0.8, 0.2 * k, p, 0.03); tone(170, 70, 0.5, 'triangle', 0.18 * k, p); for (let i = 0; i < 4; i++) noiseHit(2400 + Math.random() * 1500, 4, 0.12, 0.08 * hi, p, 0.1 + i * 0.09); }
+export function treeCrack(vol = 1, at = null) { if (!live()) return; const P = at ? placeAt(at) : null, q = P ? P.pan : -0.3; vol *= P ? P.vol : 1; noiseHit(500, 0.8, 0.9, 0.3 * vol, q); noiseHit(1800, 3, 0.15, 0.25 * vol, q); tone(90, 28, 1.3, 'sine', 0.4 * vol, q, 0.2); noiseHit(300, 1, 1.4, 0.22 * vol, q, 0.5); }
 /* timber groaning: a low saw bent upward through a narrow band, with a fast shiver in its loudness. `at` is the delay in seconds. (engine shipCreak is too quiet to carry over a storm, so this one is our own.) */
 function creak(vol, at) { const c = AU.ctx, t0 = c.currentTime + 0.03 + at, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter(), d = out(0.5 + Math.random() * 0.4), dur = 0.7 + Math.random() * 0.7, f = 70 + Math.random() * 50, sh = c.createOscillator(), sg = c.createGain();
   o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * (1.15 + Math.random() * 0.3), t0 + dur); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 2.5; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   sh.frequency.value = 18 + Math.random() * 14; sg.gain.value = vol * 0.8; sh.connect(sg); sg.connect(g.gain); o.connect(bp); bp.connect(g); g.connect(d); o.start(t0); sh.start(t0); o.stop(t0 + dur + 0.05); sh.stop(t0 + dur + 0.05); }
 export function roofGroan() { if (!live()) return; creak(0.45, 0); creak(0.38, 0.4); }
-export function gust(vol = 1, dur = 2.4) { if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.02, src = c.createBufferSource(), len = c.sampleRate * dur, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), bp = c.createBiquadFilter(), g = c.createGain(), o = out(0);
+export function gust(vol = 1, dur = 2.4) { if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.02, src = c.createBufferSource(), len = c.sampleRate * dur, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), bp = c.createBiquadFilter(), g = c.createGain(), o = c.createGain(), sw = c.createStereoPanner ? c.createStereoPanner() : null, dir = Math.random() < 0.5 ? -1 : 1;
+  if (sw) { sw.pan.setValueAtTime(-0.7 * dir, t0); sw.pan.linearRampToValueAtTime(0.7 * dir, t0 + dur); o.connect(sw); sw.connect(AU.master); } else o.connect(AU.master);   /* a gust passes across, from one side to the other */
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5; src.buffer = b; bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(400, t0); bp.frequency.linearRampToValueAtTime(1100, t0 + dur * 0.5); bp.frequency.linearRampToValueAtTime(500, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.9 * vol, t0 + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); src.connect(bp); bp.connect(g); g.connect(o); src.start(t0); }
 export function thunderRoll() { if (!live()) return; tone(60, 30, 2.2, 'sine', 0.25, 0); noiseHit(260, 0.6, 2.4, 0.18, 0); }

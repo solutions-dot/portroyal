@@ -9,6 +9,7 @@
    - makeSun(), makeFireflies(), makeSmoke(), ENV (times of day) and mixEnv()
    Coordinates are metres; y is up; yaw 0 looks toward -z. */
 import * as THREE from 'three';
+import { roundDot } from '../../../engine/dot.js';
 import { cv, rng, std, T } from './gfx.js';
 
 import { vnoise, fbm } from '../../../engine/ridges.js';
@@ -142,7 +143,7 @@ export function makeSun() {
 export function makeFireflies(n = 54) {
   const group = new THREE.Group(); group.userData.noBatch = true; const sets = [], r = rng(31);
   for (let k = 0; k < 3; k++) { const p = new Float32Array(n / 3 * 3); for (let i = 0; i < n / 3; i++) p.set([(r() - 0.5) * 34, 0.3 + r() * 3.2, (r() - 0.5) * 34], i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xd8ff7a, size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; group.add(pts); sets.push({ pts, ph: k * 2.1, sp: 0.7 + k * 0.23 }); }
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: roundDot(), color: 0xd8ff7a, size: 7, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; group.add(pts); sets.push({ pts, ph: k * 2.1, sp: 0.7 + k * 0.23 }); }
   return { group, tick(t, on, x, y, z) { group.visible = on; if (!on) return; group.position.set(x, y, z); for (const s of sets) { s.pts.material.opacity = Math.max(0, Math.sin(t * s.sp + s.ph)) * 0.95; s.pts.position.set(Math.sin(t * 0.21 + s.ph) * 1.6, Math.sin(t * 0.33 + s.ph) * 0.3, Math.cos(t * 0.17 + s.ph) * 1.6); } } };
 }
 

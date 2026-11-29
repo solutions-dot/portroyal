@@ -29,7 +29,7 @@ import { release } from '../../../engine/preload.js';
 import { aimDir, faceFor, wrap } from './aim.js';
 import { FX, flash, puff, kick, updateFx, shakeOffset } from './fx.js';
 import * as SFX from './sfx.js';
-import { cue } from '../../../engine/audio.js';
+import { cue, chapterChime } from '../../../engine/audio.js';
 import { finishChapter } from './story.js';
 import { makeHelicopter, spinRotors, flyAlong, rotorSound } from '../../../engine/helicopter.js';
 
@@ -92,9 +92,9 @@ async function load() { await Promise.all([...BODIES, 'civilian2010'].flatMap((b
 export function wire(env) {
   FIGHT.env = env;
   $('fback').onclick = () => { show('fightcard'); openCard(); };
-  $('fdone').onclick = () => finish();
+  $('fdone').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.chapters) env.chapters(); else $('title').hidden = false; };   /* Chapters, as at the end of every other chapter (it was Back to the start) */
   $('freadexit').onclick = () => { $('readcard').hidden = true; $('title').hidden = false; };
-  $('fnext').onclick = () => { finish(); if (env.next) env.next(); };   /* Next chapter, as at the end of every other chapter */
+  $('fnext').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.next) env.next(); };   /* Next chapter, as at the end of every other chapter */
   $('freadnext').onclick = () => { $('readcard').hidden = true; if (env.next) env.next(); };
 }
 export async function begin() {
@@ -113,13 +113,14 @@ export async function begin() {
     b.visible = s.side !== 'gunmen';   /* the gunmen are not seen until the shooting starts; the soldiers and police walk in from behind the camera */
     FIGHT.actors.push({ s, b, bodyId, side: s.side, kind: s.kind, plan: s.plan, i: 0, t: 0, cur: null, cover: null, st: 'rest', stT: rnd(0.4, 2.2), shotT: rnd(0.15, 0.6), target: null, react: rnd(0.05, 0.7), speed: 0, wp: 0 });
   }
+  FIGHT.curtain = makeCurtain(); scene.add(FIGHT.curtain); FIGHT.said = -1;
   FIGHT.on = true; SFX.ambience(true, FX.calm); $('windowframe').hidden = false;
   const fade = $('fade'); fade.style.transition = 'none'; fade.style.opacity = 1; fade.hidden = false;
   fade.getBoundingClientRect();
   requestAnimationFrame(() => { if (FIGHT.on && !FIGHT.ended) { fade.style.transition = 'opacity 1.5s'; fade.style.opacity = 0; } });
   $('fighttitle').hidden = false; hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
   clearTimeout(titleTimer); titleTimer = setTimeout(() => { $('fighttitle').hidden = true; }, 4200);
-  FIGHT.cleanup = () => { hideSkip?.(); scene.remove(st.group, FX.group); for (const b of FIGHT.bodies) { disarm(b); scene.remove(b); } FIGHT.hidden.forEach((c) => (c.visible = true)); FIGHT.lights.forEach(([l, v]) => (l.intensity = v)); renderer.shadowMap.enabled = FIGHT.shadowWas; scene.fog = FIGHT.fog; scene.background = FIGHT.bg; camera.fov = previousFov; camera.updateProjectionMatrix(); FX.items.length = 0; FX.group.clear(); };
+  FIGHT.cleanup = () => { hideSkip?.(); scene.remove(st.group, FX.group, FIGHT.curtain); FIGHT.curtain = null; for (const b of FIGHT.bodies) { disarm(b); scene.remove(b); } FIGHT.hidden.forEach((c) => (c.visible = true)); FIGHT.lights.forEach(([l, v]) => (l.intensity = v)); renderer.shadowMap.enabled = FIGHT.shadowWas; scene.fog = FIGHT.fog; scene.background = FIGHT.bg; camera.fov = previousFov; camera.updateProjectionMatrix(); FX.items.length = 0; FX.group.clear(); };
 }
 function finish(showTitle = true) {
   clearTimeout(titleTimer); clearTimeout(endTimer);
@@ -127,14 +128,15 @@ function finish(showTitle = true) {
   if (FIGHT.heli) { FIGHT.heli.visible = false; FIGHT.heli.removeFromParent(); } if (FIGHT.rotor) { FIGHT.rotor.stop(); FIGHT.rotor = null; }
   const gone = FIGHT.cleanup ? [FIGHT.street.group, ...FIGHT.bodies] : [];
   if (FIGHT.cleanup) FIGHT.cleanup(); FIGHT.cleanup = null; for (const o of gone) release(o, FIGHT.env.scene);   /* engine/preload.js: the street and its people are built afresh next time, so their graphics memory is let go */ FIGHT.on = false;
-  for (const id of ['aftercard', 'windowframe', 'fighttitle', 'fade']) $(id).hidden = true;
+  for (const id of ['aftercard', 'windowframe', 'fighttitle', 'fade', 'fightcap']) $(id).hidden = true;
   $('title').hidden = !showTitle;
 }
 function complete() {
   if (!FIGHT.on) return;
   FIGHT.ended = true;
   finish(false);
-  show('aftercard'); finishChapter(5); cue('sad');   /* a soft, sad phrase under the after card (about 70 civilians and one soldier died) */
+  show('aftercard'); finishChapter(5); chapterChime('close'); cue('sad');   /* the bell every chapter end rings (engine/audio.js) */
+  const card = $('aftercard'); if (FIGHT.env.readCard) FIGHT.env.readCard(card.querySelector('h2').textContent, [...card.querySelectorAll('p')].map((p) => p.textContent));   /* read aloud, as every card is (engine/storyvoice.js) */   /* a soft, sad phrase under the after card (about 70 civilians and one soldier died) */
   $('fnext').focus();
 }
 
@@ -151,15 +153,26 @@ function clearance(a, x, z) {
   for (const o of others(a, a.side)) { const ox = o.b.position.x - p.x, oz = o.b.position.z - p.z, od = Math.hypot(ox, oz); if (od < 0.01 || od > d) continue; if (ox * dx + oz * dz <= 0) continue; best = Math.min(best, Math.abs(wrap(Math.atan2(ox, oz) - yaw))); }
   return best;
 }
+/* Nobody fires through a vehicle (owner, 29 November 2026: "Don't want them shooting into the vehicle"). The line from where the weapon is held (its height
+   in the cover's fire clip) to the target's chest must miss every car, van and minibus in the street (street.js solids, kind 'vehicle'). */
+const FIRE_H = { StandFire: 1.5, CrouchFire: 1.08, PistolKneelFire: 1.05, PistolFire: 1.42 }, _ray = new THREE.Ray(), _box = new THREE.Box3(), _hit = new THREE.Vector3();
+export function lineBlocked(a, x, z, from = null) {
+  const sol = FIGHT.street && FIGHT.street.solids; if (!sol) return false;
+  const p = a.b.position, C = COVER[a.cover], h = FIRE_H[C && C.fire] || 1.3, yaw = Math.atan2(x - p.x, z - p.z);
+  const o = from || new THREE.Vector3(p.x + Math.sin(yaw) * 0.45, h, p.z + Math.cos(yaw) * 0.45), t = new THREE.Vector3(x, 1.15, z), d = t.clone().sub(o), L = d.length(); d.normalize(); _ray.set(o, d);
+  for (const v of sol) { if (v.kind !== 'vehicle') continue; _box.min.set(v.x0 - 0.05, v.y0 ?? 0, v.z0 - 0.05); _box.max.set(v.x1 + 0.05, (v.y1 ?? 1.5) + 0.02, v.z1 + 0.05); if (_ray.intersectBox(_box, _hit) && _hit.distanceTo(o) < L) return true; }
+  return false;
+}
+const lineOK = (a, o) => clearance(a, o.b.position.x, o.b.position.z) > CLEAR && !lineBlocked(a, o.b.position.x, o.b.position.z);
 function pickTarget(a) {
-  const ok = targets(a).map((o) => ({ o, c: clearance(a, o.b.position.x, o.b.position.z) })).filter((t) => t.c > CLEAR);
+  const ok = targets(a).map((o) => ({ o, c: clearance(a, o.b.position.x, o.b.position.z) })).filter((t) => t.c > CLEAR && !lineBlocked(a, t.o.b.position.x, t.o.b.position.z));
   return ok.length ? ok[(Math.random() * ok.length) | 0].o : null;
 }
 /* the way a person at cover looks between bursts: toward the target on the other side with the clearest line (kept while it stays clear), or the guard's side street */
 function restYaw(a) {
   if (a.face !== undefined && a.cover === 'guard') return a.face;
   const p = a.b.position, opp = FIGHT.actors.filter((o) => o.side !== a.side); let mx = 0, mz = 0; for (const o of opp) { mx += o.b.position.x; mz += o.b.position.z; } mx /= opp.length || 1; mz /= opp.length || 1;
-  const mid = Math.atan2(mx - p.x, mz - p.z), dirTo = (o) => Math.atan2(o.b.position.x - p.x, o.b.position.z - p.z), inArc = (o) => Math.abs(wrap(dirTo(o) - mid)) < 60 / 57.3, clear = (o) => clearance(a, o.b.position.x, o.b.position.z) > CLEAR;
+  const mid = Math.atan2(mx - p.x, mz - p.z), dirTo = (o) => Math.atan2(o.b.position.x - p.x, o.b.position.z - p.z), inArc = (o) => Math.abs(wrap(dirTo(o) - mid)) < 60 / 57.3, clear = (o) => lineOK(a, o);
   /* the target: kept while its line stays clear and it stays within 60 degrees of the middle of the other side (people move up and the middle moves);
      otherwise the clearest line among those in that arc, or among all if none there is clear */
   let best = a.next && clear(a.next) && inArc(a.next) ? a.next : null;
@@ -181,6 +194,8 @@ function muzzle(a) {
   const w = a.b.userData.weapon; w.mesh.updateWorldMatrix(true, false); return new THREE.Vector3(0, w.kind === 'rifle' ? 0.062 : 0.045, w.kind === 'rifle' ? 0.69 : 0.18).applyMatrix4(w.mesh.matrixWorld);
 }
 function fire(a, camera) {
+  if (a.target && lineBlocked(a, a.target.b.position.x, a.target.b.position.z, muzzle(a))) { a.held = (a.held || 0) + 1; return; }   /* the last word: from the real muzzle, a shot that would pass through a vehicle is not fired */
+  if (a.target) (FIGHT.shotLog || (FIGHT.shotLog = [])).push({ a, T: FIGHT.T, through: lineBlocked(a, a.target.b.position.x, a.target.b.position.z, muzzle(a)) });   /* ?test=scene: checked again from the real muzzle, so the test still fails if the guard above is ever lost */
   const p = muzzle(a), d = p.distanceTo(camera.position), ndc = p.clone().project(camera), rifle = a.kind === 'rifle';
   flash(p, rifle ? 0.55 : 0.4); SFX.shot(Math.max(-0.9, Math.min(0.9, ndc.x * 0.8)), Math.min(1, d / 55), FX.calm, rifle ? 'rifle' : 'pistol'); kick(d < 25 ? 1 : 0.4);
   if (Math.random() < 0.45) { const sp = FIGHT.street.spots, set = a.side === 'gunmen' ? sp.dust : sp.dustFar, q = set[(Math.random() * set.length) | 0]; puff(new THREE.Vector3(q[0] + rnd(-0.3, 0.3), q[1], q[2] + rnd(-0.3, 0.3)), rnd(0.7, 1.3)); }
@@ -203,10 +218,10 @@ function atCover(a, st, T, dt, camera) {
     if (a.low) return;   /* still turning with the pistol down */
     if (T >= st.fight) { next(a); return; }   /* time to move on: only from a rest, never in the middle of a burst */
     if (!fireClip || endSoft <= 0.05) { a.stT = rnd(1, 2); return; }
-    const t = a.next; if (!t || clearance(a, t.b.position.x, t.b.position.z) <= CLEAR) { a.stT = rnd(0.8, 1.6); return; }   /* no clear line: stay down a little longer */
+    const t = a.next; if (!t || !lineOK(a, t)) { a.stT = rnd(0.8, 1.6); return; }   /* no clear line (a friend, or a vehicle, in the way): stay down a little longer */   /* no clear line: stay down a little longer */
     a.target = t; a.st = 'rise'; a.stT = 1; return;
   }
-  const tp = a.target.b.position, yaw = Math.atan2(tp.x - p.x, tp.z - p.z), blocked = clearance(a, tp.x, tp.z) <= CLEAR;
+  const tp = a.target.b.position, yaw = Math.atan2(tp.x - p.x, tp.z - p.z), blocked = clearance(a, tp.x, tp.z) <= CLEAR || lineBlocked(a, tp.x, tp.z);
   if (a.st === 'rise') {   /* still crouched: turn until the fire clip will point at the target, then stand and fire */
     play(a, C.rest); const err = aimAt(a, yaw, dt);   /* by the weapon if the rest holds it up, else by the chest: measured, not estimated from the fire clip */
     if (blocked) { a.st = 'rest'; a.stT = rnd(1, 2); return; }
@@ -222,6 +237,7 @@ function atCover(a, st, T, dt, camera) {
 export function tick(dt) {
   if (!FIGHT.on || FIGHT.freeze || FIGHT.ended) return; const { camera } = FIGHT.env; FIGHT.T += dt; const T = FIGHT.T;
   if (!FIGHT.contact) SFX.quietLife(dt, FX.calm);
+  narrate(T);
   if (!FIGHT.contact && T >= CONTACT) { FIGHT.contact = true; SFX.ambience(false); }   /* both sides open fire together: no one is shown firing first; the street's ordinary sounds stop */
   for (const a of FIGHT.actors) {
     const st = a.plan[a.i]; a.t += dt; const b = a.b;
@@ -230,7 +246,7 @@ export function tick(dt) {
     if (st.ready) { a.speed = 0; play(a, 'ReadyIdle'); turnTo(a, faceFor(a.bodyId, a.kind, pose('ReadyIdle'), W), dt, 2); if (FIGHT.contact) next(a); continue; }
     if (st.react) { a.speed = 0; if (a.t > a.react) next(a); continue; }   /* a moment's start before running (they keep the clip they had) */
     if (st.run) { if (moveAlong(a, st.run, 'RunLow', RUN_V, dt, camera)) { a.cover = st.cover; a.face = st.face; a.st = 'rest'; a.stT = rnd(0.8, 2.2); next(a); } continue; }
-    if (st.burst) { a.speed = 0; if (!a.target) a.target = pickTarget(a); if (!a.target || a.t > st.burst) { next(a); continue; } const fc = pose('StandFire'), p = b.position, tp = a.target.b.position; if (clearance(a, tp.x, tp.z) <= CLEAR) { play(a, 'ReadyIdle'); next(a); continue; } const err = turnTo(a, faceFor(a.bodyId, a.kind, fc, Math.atan2(tp.x - p.x, tp.z - p.z)), dt, 4); play(a, err < 0.15 ? 'StandFire' : 'ReadyIdle'); if (a.cur === pose('StandFire') && a.t > 0.75) aimAt(a, Math.atan2(tp.x - p.x, tp.z - p.z), dt, 4);   /* the rifle comes up only once he faces the target (it used to rise while he was still turning) */ if (clearance(a, tp.x, tp.z) <= CLEAR) { next(a); continue; } if (err < 0.08 && a.t > 0.4) { a.shotT -= dt; if (a.shotT <= 0) { fire(a, camera); a.shotT = rnd(0.25, 0.5); } } continue; }   /* the first shots, from where they stand, then they run for cover */
+    if (st.burst) { a.speed = 0; if (!a.target) a.target = pickTarget(a); if (!a.target || a.t > st.burst) { next(a); continue; } const fc = pose('StandFire'), p = b.position, tp = a.target.b.position; if (clearance(a, tp.x, tp.z) <= CLEAR || lineBlocked(a, tp.x, tp.z)) { play(a, 'ReadyIdle'); next(a); continue; } const err = turnTo(a, faceFor(a.bodyId, a.kind, fc, Math.atan2(tp.x - p.x, tp.z - p.z)), dt, 4); play(a, err < 0.15 ? 'StandFire' : 'ReadyIdle'); if (a.cur === pose('StandFire') && a.t > 0.75) aimAt(a, Math.atan2(tp.x - p.x, tp.z - p.z), dt, 4);   /* the rifle comes up only once he faces the target (it used to rise while he was still turning) */ if (clearance(a, tp.x, tp.z) <= CLEAR || lineBlocked(a, tp.x, tp.z)) { next(a); continue; } if (err < 0.08 && a.t > 0.4) { a.shotT -= dt; if (a.shotT <= 0) { fire(a, camera); a.shotT = rnd(0.25, 0.5); } } continue; }   /* the first shots, from where they stand, then they run for cover */
     if (st.cover) { b.visible = true; a.cover = st.cover; a.st = 'rest'; a.stT = rnd(0.2, 1.6); next(a); continue; }
     if (st.fight !== undefined) atCover(a, st, T, dt, camera);
   }
@@ -252,22 +268,69 @@ function heli(dt, T) {
   const H = FIGHT.heli; if (!H) return; const p = HELI.find((h) => T >= h.t0 && T <= h.t1);
   H.visible = !!p; let near = 0;
   if (p) { flyAlong(H, p.A, p.B, (T - p.t0) / (p.t1 - p.t0)); spinRotors(H, dt); near = Math.max(0, 1 - H.position.distanceTo(EAR) / 220); }
-  if (FIGHT.rotor) FIGHT.rotor.level(near * near * (FX.calm ? 0.35 : 1), 0.4);
+  if (FIGHT.rotor) { if (p) FIGHT.rotor.at(H.position, FIGHT.env.camera, dt, { gain: FX.calm ? 0.35 : 1 }); else FIGHT.rotor.level(0, 0.6);   /* placed where it is and heard from the camera: louder, brighter, panned and pitched as it passes (engine/helicopter.js) */
+    FIGHT.rotor.muffle(Math.max(0, Math.min(1, (T - 39.2) / 3.6))); }   /* muffled as the curtains close */
 }
 /* what runs after the mixers: feet on the ground, and the camera */
-const SHOTS = [   /* all from the child's window: the balcony of the second floor of the south flats (x 16.5, y 4.8, z 8.9), looking west along the street */
+/* The camera (owner, 29 November 2026: "show a close up of the helicopter flying in.. something closer on ground to show the police and soldiers from street
+   view. And only at the last part perhaps the pull back behind curtain scene"). It opens on the child's balcony (the first floor of the cream flats on the
+   south side, x 16.5, y 4.8, z 8.9, looking west), follows the helicopter in close, goes down to the pavement as the soldiers and police come in and again
+   behind the green car, returns to the balcony, and at the end pulls back through the balcony door as Gran Ivy's curtains close. Nobody is hit in any shot;
+   the gunmen stay far off behind the barricade. */
+const SHOTS = [
   { t: -4, pos: [16.5, 4.8, 8.9], look: [-12, 1.3, -0.6], fov: 58, drift: [-0.3, 0, -0.05] },
+  { t: 0, pos: [16.5, 4.8, 8.9], track: 'heli', fov: 13 },   /* the helicopter, close, as it passes over */
+  { t: 5, pos: [1.2, 1.4, 6.9], look: [18, 1.2, -2.6], fov: 44, drift: [0, 0, 0] },   /* the south pavement: the soldiers and police come down the street */
   { t: 12, pos: [16.5, 4.8, 8.9], look: [2, 0.9, -0.6], fov: 34, drift: [-0.2, 0.02, 0] },
+  { t: 18, pos: [10.5, 1.0, 3.6], look: [-12, 1.0, 0.5], fov: 42, drift: [-0.15, 0, 0] },   /* low, behind the green car where they took cover */
   { t: 24, pos: [16.5, 4.8, 8.9], look: [-8, 1.1, -0.4], fov: 26, drift: [-0.3, 0, -0.05] },
-  { t: 35, pos: [16.5, 4.8, 8.9], look: [-26, 1.5, 0], fov: 16, drift: [-0.3, 0, 0] },
-  { t: 42, pos: [16.5, 4.9, 9.0], look: [-12, 1.4, -0.5], fov: 60, drift: [0, 0, 0] },
+  { t: 31, pos: [16.5, 4.8, 8.9], look: [-26, 1.5, 0], fov: 16, drift: [-0.3, 0, 0] },
+  { t: 37, pos: [16.5, 4.75, 8.9], to: [16.6, 4.75, 9.95], dur: 4.5, look: [11, 2.4, -5], fov: 60 },   /* out through the doorway, so the curtains close across the view */   /* back through the door, the curtains close */
 ];
+/* the spoken lines, each also on screen (rule 17; engine/storyvoice.js through env.speak). From what the game and its sources already say. */
+const CAPS = [
+  [-3.5, 'A street in West Kingston. It is made up. The day was real.', 4.2, true],
+  [0.6, 'A helicopter flies over Tivoli Gardens.'],
+  [5.6, 'Soldiers and police come down the street.'],
+  [9.6, 'Then the shooting starts. It is very loud.'],
+  [19, 'They fire from behind cars and walls.'],
+  [37.4, 'Gran Ivy pulls you back inside.'],
+];
+let capTimer = null;
+function narrate(T) {
+  let k = -1; for (let i = 0; i < CAPS.length; i++) if (T >= CAPS[i][0]) k = i;
+  if (k === FIGHT.said || k < 0) return; FIGHT.said = k; const [, text, , titled] = CAPS[k];
+  if (FIGHT.env.speak) FIGHT.env.speak(text);
+  if (titled) return;   /* the first line is the title text already on screen (#fighttitle) */
+  const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(() => { c.hidden = true; }, 4200);
+}
+/* Gran Ivy's curtains in the balcony doorway: two printed cotton panels on a rail between two door posts. They are only shown for the last shot. */
+function makeCurtain() {
+  const g = new THREE.Group(); g.visible = false; const X0 = 16.6, Z = 9.45, Y0 = 3.18, H = 2.3;
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; const c = cv.getContext('2d');
+  c.fillStyle = '#e8dcc0'; c.fillRect(0, 0, 128, 256); for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 ? 16 : 0; x < 128; x += 32) { c.fillStyle = 'rgba(70,110,140,0.55)'; c.beginPath(); c.arc(x + 8, y + 12, 6, 0, 6.283); c.fill(); c.fillStyle = 'rgba(200,120,80,0.5)'; c.beginPath(); c.arc(x + 8, y + 12, 2.5, 0, 6.283); c.fill(); }
+  c.fillStyle = 'rgba(60,40,20,0.12)'; for (let x = 0; x < 128; x += 16) c.fillRect(x, 0, 6, 256);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 3);
+  const cloth = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.95 }), wood = new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.9 });
+  const panel = () => { const geo = new THREE.PlaneGeometry(1.0, H, 16, 4), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 18) * 0.04); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, cloth); m.position.set(X0, Y0 + H / 2, Z + 0.06); g.add(m); return m; };
+  g.userData.L = panel(); g.userData.R = panel(); g.userData.X0 = X0;
+  for (const dx of [-0.88, 0.88]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.1, H + 0.15, 0.12), wood); j.position.set(X0 + dx, Y0 + (H + 0.15) / 2, Z); g.add(j); }
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.4, 6), wood); rail.rotation.z = Math.PI / 2; rail.position.set(X0, Y0 + H + 0.02, Z + 0.06); g.add(rail);
+  g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+  return g;
+}
+const ease = (k) => k * k * (3 - 2 * k);
 export function after(now) {
   if (!FIGHT.on) return; const { camera } = FIGHT.env; for (const b of FIGHT.bodies) if (b.visible) groundFeet(b);
   let k = 0; for (let i = 0; i < SHOTS.length; i++) if (FIGHT.T >= SHOTS[i].t) k = i; const sh = SHOTS[k], u = FIGHT.T - sh.t;
   if (FIGHT.shot !== k) { FIGHT.shot = k; camera.fov = sh.fov; camera.updateProjectionMatrix(); }
-  const so = shakeOffset(now);
-  camera.position.set(sh.pos[0] + sh.drift[0] * u * 0.4 + so[0], sh.pos[1] + sh.drift[1] * u + so[1], sh.pos[2] + sh.drift[2] * u * 0.4 + so[2]); camera.lookAt(sh.look[0], sh.look[1], sh.look[2]);
+  const so = shakeOffset(now), H = FIGHT.heli;
+  if (sh.track === 'heli' && H && H.visible) { camera.position.set(sh.pos[0] + so[0], sh.pos[1] + so[1], sh.pos[2] + so[2]); camera.lookAt(H.position); }
+  else if (sh.to) { const e = ease(Math.min(1, Math.max(0, u / sh.dur))); camera.position.set(sh.pos[0] + (sh.to[0] - sh.pos[0]) * e + so[0], sh.pos[1] + (sh.to[1] - sh.pos[1]) * e + so[1], sh.pos[2] + (sh.to[2] - sh.pos[2]) * e + so[2]); camera.lookAt(sh.look[0], sh.look[1], sh.look[2]); }
+  else { const d = sh.drift || [0, 0, 0], L = sh.look || [-12, 1.3, -0.6]; camera.position.set(sh.pos[0] + d[0] * u * 0.4 + so[0], sh.pos[1] + d[1] * u + so[1], sh.pos[2] + d[2] * u * 0.4 + so[2]); camera.lookAt(L[0], L[1], L[2]); }
+  /* the curtains: open at first, drawn across from both sides as the camera comes back through the door */
+  const C = FIGHT.curtain; if (C) { C.visible = FIGHT.T >= 36.5; const c = ease(Math.min(1, Math.max(0, (FIGHT.T - 39.2) / 3.6))), gap = 1.5 * (1 - c), X0 = C.userData.X0;
+    C.userData.L.position.x = X0 - gap / 2 - 0.5; C.userData.R.position.x = X0 + gap / 2 + 0.5; const sw = Math.sin(now / 600) * 0.03; C.userData.L.rotation.y = sw; C.userData.R.rotation.y = -sw; }
 }
 
 /* dev only (?scene=fight&at=22): jump the scene forward to a moment, playing it quickly, so a picture can be taken there */

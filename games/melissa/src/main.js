@@ -9,7 +9,7 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
-import { hudTidy, onceWhenClear } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
@@ -28,7 +28,7 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, bedTest, dogFar, chapterChime } from '../../../engine/audio.js';
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, bedTest, dogFar, chapterChime, setListener } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
@@ -68,6 +68,7 @@ const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace; G.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene(); if (__DEV__) window.__scene = scene; const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 800); scene.add(camera);
+setListener(camera);   /* sounds with a place are heard from the camera (engine/audio.js placeAt) */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(10, 20, 10); scene.add(sun); scene.add(sun.target);
 const SHADOWS = !matchMedia('(pointer: coarse)').matches && !(__DEV__ && /[?&]noshadow/.test(location.search));   /* real shadows on computers; phones get soft blob shadows under people instead */
 renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 260; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; }
@@ -282,7 +283,8 @@ function card(title, paras, btns, { col = false, dismiss } = {}) {
   CARD.dismiss = dismiss === undefined ? null : dismiss; $('card').hidden = false; busy = true; keys.clear(); $('talk').hidden = true; const f = bb.querySelector('button'); if (f) f.focus();
 }
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
-function chapterFade(title, sub, fn) { NARR.speak(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
+function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }
@@ -596,7 +598,7 @@ const roofSheets = (P) => (P.group.userData.roof ? P.group.userData.roof.userDat
 const tornSet = (P, n) => { const sh = roofSheets(P), mid = sh.reduce((a, s) => a + s.i, 0) / (sh.length || 1); return sh.filter((s) => Math.abs(s.i - mid) <= n / 2).sort((a, b) => Math.abs(a.i - mid) - Math.abs(b.i - mid)); };
 function tearRoof(P, n = 5) {
   P.tornN = n; tornSet(P, n).forEach((s, j) => { const m = s.m, p0 = m.userData.p0, r0 = m.userData.r0, d = new THREE.Vector3((Math.random() - 0.2) * 4, 4 + Math.random() * 3, s.side * (2 + Math.random() * 4)), sp = (Math.random() - 0.5) * 3;
-    setTimeout(() => { if (!ST.on) { m.visible = false; return; } SFX.zincBang(0.8); tween(1.8, (k) => { m.position.set(p0.x + d.x * k, p0.y + d.y * k * k, p0.z + d.z * k); m.rotation.set(r0.x + sp * k * 1.5, r0.y + sp * k, r0.z + sp * k * 2); }).then(() => { m.visible = false; }); }, j * 300 * TS); });
+    setTimeout(() => { if (!ST.on) { m.visible = false; return; } SFX.zincBang(0.8, m.getWorldPosition(new THREE.Vector3())); tween(1.8, (k) => { m.position.set(p0.x + d.x * k, p0.y + d.y * k * k, p0.z + d.z * k); m.rotation.set(r0.x + sp * k * 1.5, r0.y + sp * k, r0.z + sp * k * 2); }).then(() => { m.visible = false; }); }, j * 300 * TS); });
 }
 function restoreRoof(P, torn, n = P.tornN || 5) { const hide = torn ? new Set(tornSet(P, n).map((s) => s.m)) : new Set(); for (const s of roofSheets(P)) { s.m.position.copy(s.m.userData.p0); s.m.rotation.copy(s.m.userData.r0); s.m.visible = !hide.has(s.m); } }
 /* what the wind throws across the gap in the roof: zinc sheets, and in 1988 the big satellite dishes torn off their posts */
@@ -617,7 +619,7 @@ async function kingstonCutaway() {
   say(K.b[0], 3800); cut([-8, 5.6, 3.4], [2, 5.8, 3.4], [-12, 2.6, -10], [6, 2.4, 8], 4.0); await wait(4100); if (!live()) return false;
   say(K.b[1], 3600); cut([-4, 4.6, 2.6], [-12, 4.8, 2.0], [-14, 2.8, -14], [-14, 3.0, -14], 3.8); await wait(3900); if (!live()) return false;
   say(K.b[2], 4800); cut([-27, 4.4, 0.6], [-26, 4.0, -0.6], [-24.5, 2.2, -10.2], [-23, 3.2, -10.2], 4.4); await wait(1500); if (!live()) return false;
-  SFX.zincBang(0.9); SFX.gust(1, 2.4); FX.shake = 0.3; tween(2.9, (k) => dishAt(d, p0, r0, k)); await wait(3000); if (!live()) return false;
+  SFX.zincBang(0.9, d.getWorldPosition(new THREE.Vector3())); SFX.gust(1, 2.4); FX.shake = 0.3; tween(2.9, (k) => dishAt(d, p0, r0, k));   /* the bang where the dish is (engine/audio.js placeAt) */ await wait(3000); if (!live()) return false;
   d.visible = false; FX.shake = 0.15; say(K.b[3], 4200);
   STORM.throwSheet(new THREE.Vector3(4, 0.2, 9), new THREE.Vector3(14, 3, 1), 2.4); STORM.throwSheet(new THREE.Vector3(-9, 0.5, 14), new THREE.Vector3(1, 2.6, 6), 2.6); setTimeout(() => STORM.throwSheet(new THREE.Vector3(21, 0.2, 8), new THREE.Vector3(8, 3, 0), 2.2), 900 * TS);
   cut([-5, 3.0, 1.8], [3, 3.2, 1.6], [2, 2.6, 9], [9, 3.4, 9], 4.2); await wait(4300); if (!live()) return false;
@@ -759,7 +761,7 @@ let GUIDE = null;
 /* ---------- sound: each place has its own mix, and now and then one small sound ---------- */
 let auNext = 0, onceAt = 6; const AMB = 0.6;   /* 22 November 2026: 0.4 left the rooms and the sea at 0.04 to 0.05; every place is now in the shared range (engine/audio.js BED_RANGE) */
 /* kingston88 is seen only in the storm's Kingston cutaway, under the storm beds (SB): no street crowd or traffic in a hurricane */
-const SOUNDSCAPE = { yard51: { sea: 0.12, surf: 0.05, once: () => (Math.random() < 0.5 ? gullCry() : chirp()) }, room51: { room: 0.1, sea: 0.03 }, kingston88: {}, yard88: { crowd: 0.04, once: chirp }, yard25: { crowd: 0.04, once: chirp }, hall: { crowd: 0.2 }, room88: { room: 0.1 }, after: { crowd: 0.09, once: () => (Math.random() < 0.5 ? dogFar() : chirp()) }, today: { crowd: 0.1, traffic: 0.04, once: chirp } };
+const SOUNDSCAPE = { yard51: { sea: 0.12, surf: 0.05, once: () => (Math.random() < 0.5 ? gullCry() : chirp()) }, room51: { room: 0.1, sea: 0.03 }, kingston88: {}, yard88: { crowd: 0.04, once: chirp }, yard25: { crowd: 0.04, once: chirp }, hall: { crowd: 0.2 }, room88: { room: 0.1 }, after: { crowd: 0.09, once: () => (Math.random() < 0.5 ? dogFar() : chirp()) }, today: { crowd: 0.13, traffic: 0.05, once: chirp } };
 if (__DEV__ && new URLSearchParams(location.search).get('test') === 'beds') bedTest(SOUNDSCAPE, { scale: AMB, extra: (k) => (k === 'kingston88' ? { storm: 0.7 * 0.5 } : { wind: (BEDS_BY[k === 'after' || k === 'today' ? 'after' : 'calm'].wind || 0) * 0.5 * (k === 'hall' || k === 'room88' || k === 'room51' ? 0 : 1) }) });   /* ?test=beds (the weather's wind from sfx.js at its scale; storms are measured by ?test=sound) */
 const FOOT = { yard51: 'sand', room51: 'wood', kingston88: 'stone', yard88: 'grass', yard25: 'grass', after: 'grass', today: 'grass', room88: 'wood', hall: 'stone' };
 function audioTick(t, now) {

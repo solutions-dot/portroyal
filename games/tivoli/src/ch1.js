@@ -33,7 +33,7 @@ export const WALKS = {
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'andre', name: 'Andre', look: 'andre', x: 2.5, z: -7.6, ry: Math.PI, anim: 'Idle' },
     { id: 'kemesha', name: 'Kemesha', look: 'kemesha', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH8, order: ['gran', 'andre', 'kemesha'], loading: 'Loading Tivoli Gardens today.', sky: [0xd4e4f0, 0xc8dbe8] },
-  2: { build: buildNewTivoli, text: CH2, order: ['ivy', 'pearl', 'clarke'], loading: 'Loading Tivoli Gardens.', sky: [0xd6e4ee, 0xcbdbe6] },
+  2: { build: (o) => buildNewTivoli({ ...o, moving: true }), text: CH2, order: ['ivy', 'pearl', 'clarke'], loading: 'Loading Tivoli Gardens.', sky: [0xd6e4ee, 0xcbdbe6] },
 };
 const $ = (id) => document.getElementById(id);
 let ORDER = WALKS[1].order, TXT = CH1;
@@ -62,7 +62,9 @@ export async function begin(id = 1, opts = {}) {
   state.x = pl.start.x; state.z = pl.start.z; state.yaw = pl.start.yaw; state.pitch = 0; state.camY = W.camY || 1.3; state.started = true; E.setBusy(false);
   $('hud').hidden = false; E.setGoal(goalNow());
   const t = $('scenetitle'); t.replaceChildren(); const b = document.createElement('b'); b.textContent = TXT.start[0]; t.append(b); for (const l of TXT.start.slice(1)) { const p = document.createElement('p'); p.textContent = l; t.append(p); }
-  t.hidden = false; titleTimer = setTimeout(hideIntro, 5200);
+  t.hidden = false;
+  /* the opening words are read aloud, as every game's opening narration is (owner, 29 November 2026), and stay until the voice has finished */
+  if (E.speak && E.speak(TXT.start.join(' '))) { const g = (titleTimer = setTimeout(() => {}, 0)); E.afterVoice(5200, () => { if (titleTimer === g) hideIntro(); }); } else titleTimer = setTimeout(hideIntro, 5200);
   CH.on = true; if (E.onStart) E.onStart(id);
 }
 export function guideTarget() {   /* where the helper arrow points: the next person to talk to, then the place where the walk ends */

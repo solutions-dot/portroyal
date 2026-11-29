@@ -4,6 +4,7 @@
    (1962) and of Ethiopia. Every builder returns a group standing on y = 0. Shop names are made up; no real business or brand is shown. */
 import * as THREE from "three";
 import { louvreDoor } from "./doors.js";
+import { croton } from "../../../engine/plants.js";
 import { T, cv, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 
 const IRON = solid(0x2b2d31, 0.6, 0.3),
@@ -557,8 +558,7 @@ export function tinPlant(seed = 1) {
   const g = grp(),
     r = rng(seed);
   cyl(0.16, 0.16, 0.34, solid(0xe6e0d0, 0.6, 0.2), 0, 0.17, 0, g, 4).rotation.y = Math.PI / 4;
-  for (let i = 0; i < 5; i++) {
-    const b = mesh(new THREE.IcosahedronGeometry(0.16 + r() * 0.06, 0), flat([0x3f7a3a, 0x2f6a35, 0x5a8a3a][i % 3]), (r() - 0.5) * 0.2, 0.46 + r() * 0.18, (r() - 0.5) * 0.2, g);
-  }
+  const c = croton(seed);   /* a croton from the engine's real leaves (it was five green balls: the audit's ball-of-leaves check, 29 November 2026) */
+  c.scale.setScalar(0.5 + r() * 0.1); c.position.y = 0.3; g.add(c);
   return g;
 }

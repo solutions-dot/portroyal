@@ -124,5 +124,12 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Meet Ruth. Kingston, April 1966. You are Ruth, aged ten. Ruth’s family and their conversations are fictional. Walk with the arrow. Talk to people with gold speech marks. Carry things in your hand and set them where they belong.",
+  "stem": "n-66cf67f9",
+  "text": "Meet Ruth. Kingston, April nineteen sixty-six. You are Ruth, aged ten. Ruth's family and their conversations are fictional. Walk with the arrow. Talk to people with gold speech marks. Carry things in your hand and set them where they belong.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]
