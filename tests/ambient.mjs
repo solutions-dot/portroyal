@@ -175,3 +175,15 @@ test('a speaker remains finite while the player position is unavailable, then re
     }
   }
 });
+
+test('varied idles: someone given only the plain idle also turns their head (and a man swaps Idle and IdleM); fixedIdle keeps one pose', () => {
+  const more = { IdleM: 4.0, HeadTurn: 2.5, HappyIdle2: 2.9, BriefcaseIdle: 13.9 }; for (const [k, v] of Object.entries(more)) { DUR[k] = v; ALL.push(k); }   /* these bodies also have the idle clips (only in this test) */
+  try {
+  const run = (spec, sex) => { N = 0; const life = createAmbient({ bounds: PLACE.bounds, seed: 3, stride: () => STRIDE }); const p = person(12, 8, { sex }); life.add(p, { kind: 'watch', at: [12, 12], ...spec }); for (let i = 0; i < 30 * 120; i++) life.tick(1 / 30); return new Set(p.ctl.played); };
+  const man = run({ idles: ['IdleM'] }, 'm');
+  assert.ok(man.has('HeadTurn'), 'a turn of the head comes in: ' + [...man]); assert.ok(man.has('Idle') && man.has('IdleM'), 'a man swaps between the two plain idles: ' + [...man]);
+  assert.ok(!man.has('LookAround'), 'never a look round (NOT_IDLE)');
+  const fixed = run({ idles: ['IdleM'], fixedIdle: true }, 'm'); assert.ok(!fixed.has('HeadTurn'), 'fixedIdle holds the one pose: ' + [...fixed]);
+  const brief = run({ idles: ['BriefcaseIdle'] }, 'm'); assert.ok(!brief.has('HappyIdle2'), 'a chosen idle (a briefcase) is left alone: ' + [...brief]);
+  } finally { for (const k of Object.keys(more)) { delete DUR[k]; ALL.splice(ALL.indexOf(k), 1); } }
+});

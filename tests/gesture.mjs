@@ -193,3 +193,18 @@ test('a laugh needs a line that laughs: a warm, quiet happy line gets a warm ges
   assert.ok(laughs.has('Laugh'), '"Ha!" may laugh');
   assert.equal(chooseGesture({}, { say: 'The river sings here.', mood: 'happy' }, { has: (c) => c === 'Laugh' || c === 'Talk3' }).speak, 'Talk3', 'with no warm clip shipped, a calm talk, not a laugh');
 });
+
+/* the gesture audit (docs/CAST_MOTION.md, section 5): no line's mood is contradicted by its own words, in any game */
+test('the gesture audit: no line is tagged with a mood its own words contradict', async () => {
+  const { moodClash } = await import('../engine/gesture.js');
+  assert.match(moodClash('He died two years ago.', 'happy'), /died/); assert.equal(moodClash('Do not be afraid.', 'greet'), '');
+  assert.match(moodClash('That is all I know.', 'question'), /asks nothing/); assert.match(moodClash('No. I am a free man.', 'yes'), /no/);
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs'), unq = (q, s) => Function(`return ${q}${s}${q}`)();
+  for (const g of readdirSync('games').filter((d) => !d.startsWith('_') && existsSync(`games/${d}/src`))) {
+    const src = readdirSync(`games/${g}/src`).filter((f) => f.endsWith('.js') && !/^(dev|checks)\.js$/.test(f)).map((f) => readFileSync(`games/${g}/src/${f}`, 'utf8')).join('\n');
+    const t = src.match(/LINE_MOOD\s*=\s*\{([\s\S]*?)\n?\s*\};/), bad = [];
+    if (t) for (const k of t[1].matchAll(/(["'`])((?:\\.|(?!\1).)*)\1\s*:\s*["']([a-z]+)["']/g)) { const why = moodClash(unq(k[1], k[2]), k[3]); if (why) bad.push(`${why}: ${unq(k[1], k[2])}`); }
+    for (const k of src.matchAll(/text:\s*(["'`])((?:\\.|(?!\1).)*)\1[^}]*?\bmood:\s*["']([a-z]+)["']/g)) { const why = moodClash(unq(k[1], k[2]), k[3]); if (why) bad.push(`${why}: ${unq(k[1], k[2])}`); }
+    assert.deepEqual(bad, [], `${g}: retag these lines in LINE_MOOD`);
+  }
+});

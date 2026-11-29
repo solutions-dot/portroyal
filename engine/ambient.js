@@ -38,6 +38,7 @@ import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
 import { snapMeshes, auditSeated } from './audit.js';   /* dev checks only (ambientCheck): the public builds never call it, so the bundler leaves it out */
 
+const PLAIN_IDLE = /^(Idle|IdleM|OldIdle)$/;   /* the plain standing idles (widenIdles) */
 /* ---------- settings ---------- */
 const DEF = {
   full: 14, mid: 30, far: 55, cull: Infinity,   /* metres from the player: full detail, every few frames, a light copy (n.lo) beyond far, hidden beyond cull */
@@ -178,9 +179,21 @@ export function createAmbient(opts = {}) {
   function stand(n, clip) { const a = n.amb; a.walking = false; a.route = null; a.goal = null; if (clip) play(n, clip); else if (a.clip && !IDLE.test(a.clip) && /Walk|Run|Carry$/.test(a.clip)) play(n, idleFor(n)); }
   function idleFor(n) {
     const a = n.amb, s = a.spec, old = isOld(n); let list = mood === 'sad' ? avail(n, s.sadIdles || (old ? ['Sad1', 'OldIdle', 'Sad2', 'Idle'] : ['Sad1', 'Sad2', 'Idle'])) : avail(n, s.idles || (old ? ['OldIdle', 'Idle', 'LookAround', 'HeadTurn', 'LookOverShoulder'] : ['Idle', 'LookAround', 'HeadTurn', 'HappyIdle', 'LookOverShoulder', 'HappyIdle2']));   /* with no idles named, a mix (one Idle for ever looked like a statue; owner, 17 November 2026), and an old person's own idle for the old */
+    if (mood !== 'sad' && !s.fixedIdle && list.length && list.every((c) => PLAIN_IDLE.test(c))) list = widenIdles(n, list, old);   /* a game that named only the plain idles gets the variety too (below) */
     if (a.carrying || (a.carrying === undefined && s.carrying)) { const c = avail(n, [s.idle || 'CarryIdle']); if (c.length) list = c; }   /* hands full: the carrying idle */
     if (!list.length) list = avail(n, ['Idle']); if (!list.length) return null;
     a.iv = ((a.iv === undefined ? (a.rnd() * list.length) | 0 : a.iv + 1)) % list.length; return list[a.iv];   /* in turn, so two pauses in a row look different */
+  }
+  /* Varied idles (docs/CAST_MOTION.md, section 3, step 4; owner, 28 November 2026: "the use of them become more varied"). 57 background people were given idles: ["IdleM"]
+     alone and stood like statues. When a game names only the plain idles, the person rests in turn on the plain one, a turn of the head, the plain one again, and in
+     a lively scene a light, cheerful idle; a man swaps between the two plain idles (Idle, IdleM). Only clips the game ships. Never a look round (NOT_IDLE: the owner, 19
+     November 2026, "looks silly"). The old keep their own idle with a turn of the head. Someone holding something gets no cheerful idle; a game that wants one pose
+     held writes fixedIdle: true. */
+  function widenIdles(n, list, old) {
+    const holds = !!(n.amb.spec.prop || n.amb.spec.show || (n.m && ((n.m.userData.held || []).length || (n.props && n.props.length))));
+    if (!old && n.sex === 'm') list = [...new Set([...list, ...avail(n, ['IdleM', 'Idle'])])];
+    const extra = avail(n, old ? ['HeadTurn'] : ['HeadTurn', ...(mood === 'lively' && !holds ? ['HappyIdle2'] : [])]);
+    if (!extra.length) return list; const out = []; extra.forEach((e, i) => out.push(list[i % list.length], e)); return out;
   }
   function talkFor(n) { const s = n.amb.spec, l = avail(n, s.talks || (n.sex === 'm' ? TALKS_M : n.sex === 'f' ? TALKS_F : TALKS)); return l.length ? l[(n.amb.rnd() * l.length) | 0] : null; }
   function walkClip(n) { const a = n.amb, s = a.spec; if (a.running) return avail(n, [s.run || 'Run'])[0] || null; return avail(n, [a.carrying === false ? (s.back || 'Walk') : (s.walk || (n.sex === 'm' ? 'WalkM' : 'Walk')), 'Walk'])[0] || null; }
@@ -494,6 +507,7 @@ export function ambientCheck(life, opts = {}) {
   for (const n of life.people) S.set(n, { x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0, clip: n.amb.clip, stillT: 0, stillWorst: 0, slideT: 0, slideWorst: 0, slideWhy: '', keepT: 0, moved: 0, walkT: 0, seen: 0 });
   const steps = Math.round(seconds / dt);
   const NEAR = new Map();   /* the nearest each two people came (for the look-alike check) */
+  const STEP = new Map();   /* how long each two people have moved in step */
   for (let f = 0; f < steps; f++) {
     if (route && ri < route.length) {   /* the player walks the route at 2 m/s, and stops at people (the game's collision) */
       if (wait > 0) wait -= dt; else { const t = route[ri], d = Math.hypot(t[0] - P[0], t[1] - P[1]), sp = Math.min(d, 2 * dt), x = P[0] + (t[0] - P[0]) / (d || 1) * sp, z = P[1] + (t[1] - P[1]) / (d || 1) * sp;
@@ -523,6 +537,11 @@ export function ambientCheck(life, opts = {}) {
     for (let i = 0; i < live.length; i++) { const p = live[i], pa = p.amb, sitA = pa.kind === 'sit';
       for (let j = i + 1; j < live.length; j++) { const q = live[j], need = (pa.r + q.amb.r) * (sitA && q.amb.kind === 'sit' ? 0.8 : 1), d = Math.hypot(p.x - q.x, p.z - q.z); { let M = NEAR.get(p); if (!M) NEAR.set(p, (M = new Map())); if (!(M.get(q) <= d)) M.set(q, d); } if (d < need - 0.02) lines.add(`overlap: ${name(p)} and ${name(q)} are ${(d * 100).toFixed(0)} cm apart at ${fmt(p.x, p.z)}`); }
       const dp = Math.hypot(P[0] - p.x, P[1] - p.z); if (dp < pa.r + 0.2) lines.add(`overlap: ${name(p)} walked into the player at ${fmt(p.x, p.z)}`); }
+    /* in step (docs/CAST_MOTION.md, section 5): two people within 2.5 m on the same clip at the same moment of it, for more than 3 s, move like one machine */
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) { const p = live[i], q = live[j], ap = (p.ctl || p.m.userData.anim || {}).cur, aq = (q.ctl || q.m.userData.anim || {}).cur, key = name(p) + '|' + name(q);
+      const near = Math.hypot(p.x - q.x, p.z - q.z) < 2.5, same = ap && aq && p.amb.clip && p.amb.clip === q.amb.clip && ap.getClip() === aq.getClip();
+      const dur = same ? ap.getClip().duration : 0, gap = same ? Math.abs(((ap.time - aq.time) % dur + dur * 1.5) % dur - dur * 0.5) : 1;
+      if (near && same && dur > 0.5 && gap < 0.12) { const t = (STEP.get(key) || 0) + dt; STEP.set(key, t); if (t > 3) lines.add(`in step: ${name(p)} and ${name(q)} play ${p.amb.clip} at the same moment, side by side, for over 3 s`); } else STEP.delete(key); }
   }
   const stats = [];
   for (const n of life.people) { const s = S.get(n), id = name(n);

@@ -59,6 +59,19 @@ function guess(text) {
   return 'calm';
 }
 
+/* The gesture audit (docs/CAST_MOTION.md, section 5): a mood that the line's own words contradict. tests/gesture.mjs runs it over every line of every game, and
+   dev builds note it in window.__DC_LOG. A cheerful or welcoming gesture on a line about death, slavery, fire or a hanging; a question tag on a line that asks nothing;
+   a nod on a "no" or a shake of the head on a "yes". Returns the reason, or '' when the mood fits. */
+const GRIEF = /\b(die[sd]?|dead|death|dying|kill(ed|s)?|drown(ed|s)?|grave|graves|buried|bury|funeral|enslaved|slavery|chains|whip(ped)?|flog(ged)?|hang(ed|s|ing)?|wounded|blood|burn(ed|t|ing))\b/i;
+export function moodClash(text, mood) {
+  const t = String(text || ''), w = t.trim().toLowerCase();
+  if ((mood === 'happy' || mood === 'greet') && GRIEF.test(t)) return `${mood} on a line about "${t.match(GRIEF)[0]}"`;
+  if (mood === 'question' && !/\?/.test(t)) return 'question on a line that asks nothing';
+  if (mood === 'yes' && /^(no|nope)\b/.test(w)) return 'yes on a "no"';
+  if (mood === 'no' && /^(yes|yeah|aye)\b/.test(w)) return 'no on a "yes"';
+  return '';
+}
+
 /* the clips a person may play for this list, in order: shipped, not banned, seated or standing as they are, hands free if they gesture, fitting who they are */
 function usable(list, person, has, scene) {
   return list.filter((c) => has(c) && !isBanned(c) && isSeated(c) === !!person.seated && !(person.holds && HAND_TALK.test(c)) && (!FOR[c] || FOR[c](person)) && !(scene === 'sad' && LIVELY.has(c)));
@@ -151,7 +164,7 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, ...res
     tick: cast.tick,
   };
   const line0 = api.line;
-  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe }); return g; };
+  api.line = (line, o = {}) => { const g = line0(line, o); if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
   return api;
 }
 
