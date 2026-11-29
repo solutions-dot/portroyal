@@ -10,7 +10,7 @@ This file also holds the goal in the owner's words, how things stand, the plan, 
 
 1. **One line timeline in the engine.** Extend `engine/filmvoice.js` (which already plays every voice, rule 17) so each spoken line tells the cast when it starts, how long it is, who speaks, who listens and its mood. Gestures (this document, section 3) and mouths (`docs/TALKING_FACES.md`, section 3) both follow it.
 2. **Gestures and listener reactions** from the line's mood (section 3 below), replacing each game's round-robin.
-3. **Mouths**: the body rebuild with a mouth shape, then driven by the voice through the same timeline.
+3. **Mouths and faces: done 29 November 2026** (`docs/TALKING_FACES.md`): every story person in every game has the standard face; lips follow each recording's lip track, and brows, eyes and smile follow the line's mood, through `createDialogueCast`.
 4. **Varied idles, actions the story names, and the unused clips put to work** (section 3, steps 4 and 5): go through each game's places, people and story steps and give the right clip to each person, using the "no game yet" clips wherever they fit better than what is there.
 5. **One combined audit** covering both lists (section 5 here and section 5 of `docs/TALKING_FACES.md`), wired into every game's dev build, then every game brought over one at a time, with every person fully checked (rule 15).
 
@@ -49,7 +49,7 @@ Commit in small steps (one engine piece, one game at a time) so each change can 
 **Next, in order**
 1. **Story actions** from the list above, game by game, through `cast` and the shipped clips; new clips once the owner has chosen a source.
 2. **Clothing faults**: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
-3. **Mouths** (`docs/TALKING_FACES.md`).
+3. **Mouths**: done (`docs/TALKING_FACES.md`); what is left is in its section 6.
 
 ## 1. The goal (owner, 27 and 28 November 2026)
 

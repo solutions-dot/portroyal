@@ -16,7 +16,7 @@
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
 import { isBanned } from './rule4.js';
-import { createFaces } from './face.js';
+import { createFaces, faceIssues } from './face.js';
 import { sharedVoice } from './filmvoice.js';
 import { isSeated, HAND_TALK } from './anim.js';
 
@@ -171,7 +171,7 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, level 
   };
   const line0 = api.line;
   api.line = (line, o = {}) => { const g = line0(line, o), mood = (g && g.mood) || (line && moodOf({ say: line.text, mood: line.mood || moods[line.text] }, o.scene)) || 'calm';
-    if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else faces.speak(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '' }); return g; };
+    if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else faces.speak(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '', face: o.body ? faceIssues(o.body, { speaking: !!(line.who && !o.isMe) }).join('; ') : '' }); return g; };
   return api;
 }
 

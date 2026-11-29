@@ -275,10 +275,10 @@ function archOf(F, list, z0, grow) {
     const tx = b[0] - a[0], tz = b[1] - a[1], tl = Math.hypot(tx, tz) || 1; return { x: a[0] + tx * u, z: a[1] + tz * u, nx: -tz / tl, nz: tx / tl }; };   /* (nx, nz) points out of the mouth, towards the lips and cheeks */
   return { at, half };
 }
-function buildTeeth(F, names, specs) {
+function buildTeeth(F, names, specs, fit = { up: 0, lo: 0 }) {   /* fit: how far each row is drawn in from its guide, metres (fitTeeth) */
   const up = [], lo = [], tongue = []; for (let i = 0; i < F.n; i++) { if (F.kind[i] === 1) up.push(i); else if (F.kind[i] === 2) lo.push(i); else if (F.kind[i] === 3) tongue.push(i); }
   if (up.length < 8 || lo.length < 8) return null;
-  const z0 = Math.min(...up.map((i) => F.pos[i][2])), archU = archOf(F, up, z0, 0.0008), k = Math.max(0.78, Math.min(1.18, archU.half / 0.0700)), mm = 0.001 * k;
+  const z0 = Math.min(...up.map((i) => F.pos[i][2])), archU0 = archOf(F, up, z0, 0.0008), k = Math.max(0.78, Math.min(1.18, archU0.half / 0.0700)), mm = 0.001 * k, archU = fit.up ? archOf(F, up, z0, 0.0008 - fit.up) : archU0;
   const jawSpec = Object.entries({ 'mouth-open': 1 }), d = [0, 0, 0];
   /* where the lips meet at the middle: the top of the lip that goes down with the jaw */
   let seam = -Infinity; for (const i of F.lips) { if (Math.abs(F.pos[i][0]) > 5 * mm) continue; shapeAt(F, jawSpec, i, d); if (d[1] < -0.008 * k) seam = Math.max(seam, F.pos[i][1]); }
@@ -309,7 +309,7 @@ function buildTeeth(F, names, specs) {
       first[side] = columns[0]; }
     if (first[1] !== undefined && first[-1] !== undefined) strip(first[-1], first[1], !lower); };   /* the two middle teeth meet */
   row(UPPER, archU, false);
-  row(LOWER, archOf(F, up, z0, 0.0008 - 1.5 * mm), true);   /* the lower row stands just inside the upper, as teeth do when they close */
+  row(LOWER, archOf(F, up, z0, 0.0008 - 1.5 * mm - Math.max(fit.lo, fit.up)), true);   /* the lower row stands just inside the upper, as teeth do when they close */
   const teethPts = pts.length;
   /* the tongue: MakeHuman's own tongue shape, lying in the lower jaw and going with it */
   /* (the guide is a fat tongue that fills the mouth to the palate: here it is flattened to lie below the lower teeth's edge, and set back behind them) */
@@ -330,10 +330,38 @@ function buildTeeth(F, names, specs) {
     for (const t of outer) { const h = hitAt(p, dv, t); if (h > 0) { far = Math.max(far, h); nearest = Math.min(nearest, h); } }
     if (far < 0) outside++; else clear = Math.min(clear, far); }   /* the furthest meeting is the outside of the lip or cheek */
   if (outside) clear = -outside;
-  void names; return { pts, nor, cols, idx, moves, teethPts, clear };
+  void names; return { pts, nor, cols, idx, moves, teethPts, clear, jaw, z0, edge };
 }
+/* The teeth must stay behind the lips and cheeks in every face, not only at rest: a smile or a wide "ee" pulls the lips back over them, and a row placed
+   from the guides alone then stood in front of the lips (owner, 29 November 2026: "it makes the upper teeth look like it's coming out of their mouth").
+   For each pose below, the skin and the teeth are moved by the pose's shapes, and from the middle of the mouth a line is drawn out through every tooth
+   point: the first skin it meets (the lips or cheeks, not the mouth's own lining) must be at least MARGIN beyond the tooth. A row that fails anywhere is
+   drawn in a little and tried again. Returns the teeth and how many points still fail (0 when they fit). */
+const FIT_POSES = [{}, { JawOpen: 1 }, { JawOpen: 0.5 }, { Wide: 1 }, { Wide: 0.7, JawOpen: 0.35 }, { Smile: 1 }, { Smile: 0.8, Part: 0.8 }, { Smile: 0.6, JawOpen: 0.5 }, { Part: 1, Wide: 0.6 }, { LipUp: 1 }, { Frown: 1 }, { Round: 1 }, { Round: 0.8, JawOpen: 0.4 }, { Press: 1 }];
+const MARGIN = 0.0008;
+export function fitTeeth(F, names, specs) {
+  const byName = Object.fromEntries(names.map((n, k) => [n, k])), skinTris = F.tris.filter((t) => !F.kind[t[0]] && !F.kind[t[1]] && !F.kind[t[2]] && !(F.lining.has(t[0]) || F.lining.has(t[1]) || F.lining.has(t[2])));
+  let fit = { up: 0, lo: 0 }, T = null, bad = 0;
+  for (let round = 0; round < 12; round++) {
+    T = buildTeeth(F, names, specs, fit); if (!T) return { T: null, bad: 0, fit };
+    const near = skinTris.filter((t) => Math.abs(F.pos[t[0]][1] - T.edge) < 0.04 && F.pos[t[0]][2] > T.z0 - 0.04);
+    let worst = { up: 0, lo: 0 }; bad = 0; const d = [0, 0, 0];
+    for (const pose of FIT_POSES) { const ws = Object.entries(pose).filter(([n]) => byName[n] !== undefined);
+      const posed = new Map(); const P = (i) => { let q = posed.get(i); if (q) return q; q = F.pos[i].slice(); for (const [n, w] of ws) { shapeAt(F, specs[byName[n]], i, d); q[0] += d[0] * w; q[1] += d[1] * w; q[2] += d[2] * w; } posed.set(i, q); return q; };
+      for (let i = 0; i < T.teethPts; i++) { const p = T.pts[i].slice(); for (const [n, w] of ws) { const mv = T.moves[byName[n]]; if (mv && mv[i]) for (let c = 0; c < 3; c++) p[c] += mv[i][c] * w; }
+        const o = [0, p[1], T.z0 - 0.012], dv0 = sub(p, o); dv0[1] = 0; const dist = len(dv0); if (dist < 1e-6) continue; const dv = dv0.map((v) => v / dist);
+        let hit = Infinity; for (const t of near) { const a = P(t[0]), b = P(t[1]), c = P(t[2]); if (Math.abs(a[1] - p[1]) > 0.012) continue; const e1 = sub(b, a), e2 = sub(c, a), pv = [dv[1] * e2[2] - dv[2] * e2[1], dv[2] * e2[0] - dv[0] * e2[2], dv[0] * e2[1] - dv[1] * e2[0]], det = dot(e1, pv); if (Math.abs(det) < 1e-12) continue;
+          const tv = sub(o, a), u = dot(tv, pv) / det; if (u < 0 || u > 1) continue; const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], v = dot(dv, qv) / det; if (v < 0 || u + v > 1) continue; const h = dot(e2, qv) / det; if (h > 0 && h < hit) hit = h; }
+        const over = dist + MARGIN - hit; if (over > 0) { bad++; const r = T.jaw[i] ? 'lo' : 'up'; worst[r] = Math.max(worst[r], Math.min(over, 0.004)); } } }
+    if (!bad) break;
+    if (fit.up + fit.lo > 0.009) break;   /* drawn in 9 mm and still not clear: leave it for a person to look at (reported) */
+    fit = { up: fit.up + (worst.up ? worst.up + 0.0002 : 0), lo: fit.lo + (worst.lo ? worst.lo + 0.0002 : 0) }; }
+  return { T, bad, fit };
+}
+const FIT_CACHE = new Map();   /* one fit per face field: every copy of a body shares it */
 function addTeeth(doc, F, names, specs, first, parent, buffer) {
-  const T = buildTeeth(F, names, specs); if (!T) return null;
+  const ck = (F.name || '') + '|' + names.join(','); let fr = FIT_CACHE.get(ck); if (!fr) { fr = fitTeeth(F, names, specs); FIT_CACHE.set(ck, fr); }
+  const T = fr.T; if (!T) return null;
   const P0 = first.prim.getAttribute('POSITION'), isInt = P0.getArray().constructor === Int16Array && P0.getNormalized(); if (!isInt && P0.getArray().constructor !== Float32Array) return null;
   const head = first.head >= 0 ? first.head : 0, M = first.JM[head], back = invAffine(M), back3 = inv3(M), n = T.pts.length;
   const pos = new (isInt ? Int16Array : Float32Array)(n * 3), nor = new Int8Array(n * 3), col = new Uint8Array(n * 4), jn = new Uint8Array(n * 4), wt = new Uint8Array(n * 4), store = storeColour(doc);
@@ -348,7 +376,7 @@ function addTeeth(doc, F, names, specs, first, parent, buffer) {
     prim.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', acc(name, 'VEC3', arr, isInt))); });
   const mesh = doc.createMesh('Teeth').addPrimitive(prim).setExtras({ targetNames: names }).setWeights(names.map(() => 0));
   parent.addChild(doc.createNode('Teeth').setMesh(mesh).setSkin(first.skin).setExtras({ hidden: true }));   /* not drawn until the mouth opens (engine/loader.js, engine/face.js) */
-  return { tris: T.idx.length / 3, clearMm: T.clear < 0 ? T.clear : +(T.clear * 1000).toFixed(1) };   /* a negative number: that many tooth points stand outside the skin */
+  return { tris: T.idx.length / 3, clearMm: T.clear < 0 ? T.clear : +(T.clear * 1000).toFixed(1), fitMm: [+(fr.fit.up * 1000).toFixed(1), +(fr.fit.lo * 1000).toFixed(1)], stillOut: fr.bad };   /* a negative number: that many tooth points stand outside the skin */
 }
 /* a colour (linear light, 0 to 1) as this body stores its colours: an older body's are read through one more curve when it loads (engine/colours.js) */
 function storeColour(doc) { const linear = (doc.getRoot().listScenes()[0]?.getExtras() || {}).vertexColorSpace === 'linear'; return (v) => (linear ? v : (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); }

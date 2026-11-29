@@ -144,3 +144,16 @@ export function createFaces({ voice = null, level = null, lips = null, dir = './
   if (raf) { const loop = () => { const t = now(), dt = Math.min(0.1, (t - last) / 1000); last = t; if (awake.size) F.tick(dt); raf(loop); }; raf(loop); }
   return F;
 }
+
+/* The face audit (docs/TALKING_FACES.md, section 6): what is wrong with a person's face and body right now. createDialogueCast notes it for every line in dev
+   builds (window.__DC_LOG, field face), so the autoplayer reads it back in every game with no code of the game's own. Returns a list of plain sentences. */
+export function faceIssues(body, { speaking = false } = {}) {
+  const out = []; if (!body || !body.traverse) return out; const p = pieces(body);
+  if (speaking && !p.face.length) out.push('speaks with no face');
+  let drawn = 0, other = 0; body.traverse((o) => { if (!o.isMesh || p.face.includes(o) || p.eyes.includes(o) || p.teeth.includes(o)) return; other++; if (o.visible !== false && o.layers && o.layers.mask !== 0) drawn++; });
+  if (p.face.length && other && !drawn) out.push('the face is drawn but none of the body is (a floating head)');
+  const w = (k) => { let v = 0; for (const o of p.face) { const i = o.morphTargetDictionary[k]; if (i !== undefined) v = Math.max(v, o.morphTargetInfluences[i]); } return v; };
+  if (!speaking && p.face.length && Math.max(w('JawOpen'), w('Part'), w('LipUp')) > 0.12) out.push('the mouth is open on someone who is not speaking');
+  for (const o of p.teeth) if (o.visible && Math.max(w('JawOpen'), w('Part'), w('LipUp'), w('Round') * 0.6, w('Smile') * 0.5, w('Frown') * 0.5) < 0.01) out.push('the teeth are drawn in a shut mouth');
+  return out;
+}

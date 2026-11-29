@@ -905,6 +905,10 @@ Faces must still read (rule 9): none of these lowers the middle tones by more th
 
 `wetGround(root, w)`, w from 0 (dry) to 1 (soaked): every surface under `root` that wears one of the engine's ground pictures goes darker and a little glossy, as wet earth and a wet road do (a road most, grass least). Each material's own colour and roughness are kept and put back at 0. Call it when the wetness changes, not every frame. Hurricane Melissa eases it up as rain falls and keeps the ground damp the morning after; its rain splashes and mist are in `games/melissa/src/storm.js`. Any other game with rain should use the same call.
 
+## Faces: lips, mood and eyes (`engine/face.js`, 29 November 2026)
+
+`createDialogueCast` makes one `createFaces({ voice: sharedVoice() })` and calls it for every line: `speak(body, { mood, scene })` for the person whose line it is, `listen(body, ...)` for a player's line, `quiet()` for a told line, `stop()` at the end of the talk. A game writes nothing of its own (rule 10). The speaker's lips read the clip's lip track (`voices/lips.json`) at `filmvoice.playing().t`; without a track they open with the voice's loudness. The look of each mood (`LOOKS`), the mouth for each sound (`VISEMES`) and the blink and glance timing are in the module. Bodies get their faces from `tools/people/face.mjs`; the whole system is described in `docs/TALKING_FACES.md`. A piece with shape keys (the face, the teeth) is never joined and not watched by `engine/joinbody.js`.
+
 ## Dialogue cast: gestures that match the words (`engine/gesture.js`, 28 November 2026)
 
 The one model for how people move while they talk, in every game and in `games/_template` (owner, 28 November 2026: "a standardized model for the existing and all future games is important"; the goal is in `docs/CAST_MOTION.md`).
