@@ -16,10 +16,21 @@ This file also holds the goal in the owner's words, how things stand, the plan, 
 
 Commit in small steps (one engine piece, one game at a time) so each change can be checked, but treat the whole as one task with one goal.
 
-## Progress (28 November 2026)
+## Progress and where to pick up (paused 29 November 2026, at the owner's request)
 
-- **Done:** the dialogue model in the engine (`createDialogueCast`, `docs/ENGINE.md` "Dialogue cast"): mood-matched gestures, held as long as the voice, listener reactions. Xaymaca and Port Royal use it with every line tagged; the template makes one. Seen in Xaymaca: the cacique argues on his angry lines, nods on "Yes", reacts sadly to "Our gardens are getting empty", and settles when each line ends.
-- **Next:** move the six games still on their own rotation (Bog Walk, Eventide, Garvey, Kendal, Melissa, Tivoli) and tag their lines; then the other games' dialogue; then narration and film captions (section 1, third point) and the runtime `?test=gesture` audit; then mouths (`docs/TALKING_FACES.md`).
+**Done**
+- **One dialogue model for every game** (`createDialogueCast` in `engine/gesture.js`; `docs/ENGINE.md`, "Dialogue cast"). All nine games with talk (Xaymaca, Port Royal, Bog Walk, Eventide, Garvey, Kendal, Melissa, Nanny Town, Tivoli) and `games/_template` call `DC.line(line, { body, isMe })` for each line and `DC.end()` at the end. The gesture fits the line's mood, lasts as long as its voice, the listener reacts to the player's lines, seated people get seated gestures, people kneeling, crying, playing or carrying keep their pose, sad scenes get no lively clip, Nanny is silent. No game rotates talk clips any more (`tests/clips.mjs`), and `tests/gesture.mjs` fails a game that picks gestures itself.
+- **Every dialogue line is tagged** with a mood in each game's `LINE_MOOD` table (keyed by the text, like the voice clips): Xaymaca 87, Port Royal 160, Bog Walk 66, Eventide 176, Garvey 206 (in `main.js`), Kendal 229, Melissa 163, Nanny Town 139, Tivoli 146. Untagged lines are read from their words.
+- **Seen in play**: dev builds log every dialogue line, its mood and the clip played (`window.__DC_LOG`); the autoplayer (`?auto=1`) was run on each game and the logs checked (for example Kendal: "Yes. Bess and I walk..." plays Nod; Eventide: sad lines Sad1, thanks Thankful; Nanny Town: directions Point, the player's questions turn the listener's head).
+- **Carried loads** put down and taken up by hand (`engine/carryload.js`), bodies start on a fixed frame (`engine/anim.js`), and several body fixes (Benning's apron, Abba's sleeve, the Morant Bay constable's posture).
+
+**Next, in order**
+1. **Clothing faults** from the new clips, and the full check (rule 15) still owed for the seven games' talking people: `docs/reviews/cast-motion-cloth-20261128.md`. One builder pass on coat collars should clear most of Port Royal's.
+2. **Clips for the moods some games lack**: lines tagged afraid, no or yes fall back to a calm talk clip where a game does not ship NervousLook, ShakeNo, NodYes or Agree. Add them to those games' `anim-clips.json` (with the standing fix check in `tests/clips.mjs` and a full check of each person who then plays them).
+3. A few spoken lines are written outside the mood tables (Eventide's lines in `main.js`, lines built with `${...}`); give them a `mood` field on the line itself.
+4. **Narration and film captions** (section 1, third point): when a caption says someone points, waves or kneels, that person does it then.
+5. **Varied idles and story actions** with the unused clips (section 3, steps 4 and 5).
+6. **The runtime `?test=gesture` audit** (section 5), then **mouths** (`docs/TALKING_FACES.md`).
 
 ## 1. The goal (owner, 27 and 28 November 2026)
 

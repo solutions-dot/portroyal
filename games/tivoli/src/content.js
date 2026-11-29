@@ -333,4 +333,40 @@ export const PAGES_FOR = (chapter) => JOURNAL.filter((p) => p.from === chapter).
 
 /* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are. A line not listed is read
    from its words (a question mark, "yes", "no", "thank", a greeting) or told calmly. */
-export const LINE_MOOD = {};
+export const LINE_MOOD = {
+  /* chapter 1: Back-o-Wall, with the clearing coming */
+  'Hello! I am Ivy. This is my yard.': 'greet', 'Hello Ivy. What is this place?': 'question', 'This is Back-o-Wall. Lots of families live here.': 'explain', 'Gran and I live in that house.': 'point', 'Gran says the Government owns this land.': 'explain',
+  'Mind the step, child. It is a crowded yard.': 'calm', 'We built this house ourselves, board by board.': 'explain', 'Is it hard to find a home?': 'question', 'Very hard. There are not enough homes in Kingston.': 'sad', 'Mind how you go, child.': 'greet',
+  'Have you heard? The Government wants this land.': 'afraid', 'They say they will clear Back-o-Wall.': 'sad', 'Where will everyone go?': 'question', 'Nobody knows. Nobody has told us.': 'sad', 'But we look after each other here.': 'calm',
+  'I hope Gran is not worried.': 'afraid', 'Gran is brave, but she is thinking hard.': 'calm', 'We have each other.': 'calm', 'Mind the step, child.': 'calm', 'Whatever happens, we stay together.': 'calm',
+  /* chapter 2: the new Tivoli */
+  'Look! We live here now.': 'happy', 'Where is this?': 'question', 'Tivoli Gardens. It is new.': 'explain', 'It was built where Back-o-Wall used to be.': 'explain', 'Our flat is upstairs. I can see the whole yard!': 'happy',
+  'Hello, child. Our new home is in this block.': 'greet', 'The Government built these flats.': 'explain', 'Did everyone from Back-o-Wall get a flat?': 'question', 'No. Some people say many families had nowhere to go.': 'sad', 'I think of our old neighbours every day.': 'sad',
+  'Welcome to the community centre!': 'greet', 'Here we have drama, singing and a steel band.': 'happy', 'What else is here?': 'question', 'A clinic, a crèche for babies, and schools.': 'explain', 'Come inside and hear the band practise.': 'point',
+  'Gran says I must be good in the new place.': 'calm', 'I like the trees. They are small now.': 'happy', 'It is a nice flat. But I miss the old yard.': 'sad', 'Mind the stairs, child.': 'calm', 'The door is just there.': 'point', 'Everyone is welcome here.': 'greet',
+  /* chapter 3: about 1980, politics and power */
+  'Hello again! I am all grown up now.': 'greet', 'There is football, dancing and music here.': 'happy', 'Is it a happy place?': 'question', 'Mostly. But election time can be frightening.': 'afraid', 'Some people fight over politics. Some get hurt.': 'sad',
+  'You remember me? From Back-o-Wall?': 'greet', 'Politics is very strong in this area.': 'explain', 'Some people call a place like this a garrison.': 'explain', 'What is a garrison?': 'question', 'A place where almost everyone backs one party.': 'explain', 'That can bring help. It can also bring trouble.': 'explain',
+  'Hello! We train for the next match today.': 'greet', 'Tivoli Gardens Football Club started in 1970.': 'explain', 'Can I play?': 'question', 'Of course. Sport keeps young people together.': 'yes', 'Come and watch the dance troupe too.': 'point',
+  'I want my children to grow up safe.': 'calm', 'Go and enjoy yourself.': 'greet', 'Keep your head, child.': 'calm', 'We have seen hard times before.': 'calm', 'Practise every day!': 'happy',
+  /* chapter 4: Sunday 23 May 2010, the day before (worried, never happy) */
+  'There you are! Stay close to me today.': 'afraid', 'Why, Gran?': 'question', 'The radio says there is a state of emergency.': 'afraid', 'Police and soldiers have extra powers now.': 'afraid', 'Soon we go inside and stay together.': 'afraid',
+  'Hello, darling. How is your Gran?': 'greet', 'She is worried. What is happening?': 'afraid', 'The United States wants a man from here.': 'afraid', 'Last week the Government agreed to send him.': 'afraid', 'I am closing the shop early. Take care.': 'afraid',
+  'Look down the road, youngster.': 'point', 'Barricades block the way in now.': 'afraid', 'Who put them there?': 'question', 'People will argue about that for years.': 'sad', 'Keep away from them. Stay with your Gran.': 'afraid',
+  'Not long now, then we go in.': 'afraid', 'Hold my hand when we cross.': 'afraid', 'Go on home, darling.': 'afraid', 'Tell your Gran I said hello.': 'greet', 'Keep away from the barricade.': 'afraid', 'Go home safe.': 'afraid',
+  /* chapter 6: a few days after (grief) */
+  'The noise has stopped now.': 'sad', 'Is everyone all right, Gran?': 'afraid', 'No, darling. Many people died.': 'sad', 'Some of them were our neighbours.': 'sad', 'We will remember them together.': 'sad',
+  'My son was taken away for questioning.': 'sad', 'Many people were held for days.': 'sad', 'Will he come home?': 'afraid', 'They say he will be let go soon.': 'sad', 'I am waiting here for news.': 'sad',
+  'Hello, child. We are helping families here.': 'greet', 'Some families are planning funerals.': 'sad', 'Will people find out what happened?': 'question', 'Families are asking for answers.': 'sad', 'Finding the truth can take a long time.': 'sad',
+  'Stay close, darling.': 'sad', 'We look after each other.': 'sad', 'I will wait as long as it takes.': 'sad', 'Thank you for asking, youngster.': 'thanks', 'Go in. There is food and water inside.': 'point', 'You are welcome here.': 'greet',
+  /* chapter 7: the report, 2016 and 2017 (both sides told plainly) */
+  'The Commission of Enquiry has finished its report.': 'explain', 'They listened to many people from here.': 'explain', 'What did it say?': 'question', 'It said some police may have killed people unlawfully.': 'sad', 'It said we should get an apology and money.': 'explain',
+  'Not everyone agrees with the report.': 'explain', 'A lawyer for the army said it should blame some residents too.': 'explain', 'Who is right?': 'question', 'People still disagree. Read it all and think.': 'explain', 'Later, a police review cleared the officers it named.': 'explain',
+  'In December 2017 there was more news.': 'calm', 'The Prime Minister said sorry in Parliament.': 'explain', 'His words were these.': 'calm', '“We are truly sorry for the pain and loss that occurred.”': 'sad', 'Does sorry help?': 'question', 'A little. Many families still want justice.': 'sad',
+  'Reading it brought it all back.': 'sad', 'We keep their names in our hearts.': 'sad', 'My son came home. Others did not.': 'sad', 'Keep asking questions, youngster.': 'calm', 'Come in. We are reading the report together.': 'point',
+  /* chapter 8: today */
+  'Look how much has changed, darling.': 'happy', 'I saw Back-o-Wall, the new flats, and May 2010.': 'calm', 'What do you hope for now?': 'question', 'That children here grow up safe and proud.': 'calm', 'And that we never forget the people we lost.': 'sad',
+  'Do you like the murals?': 'question', 'Artists began painting walls here in 2022.': 'explain', 'The pictures are about hope and new beginnings.': 'happy', 'Why paint here?': 'question', 'Bright walls make people smile on the way home.': 'happy',
+  'Hi! I dance with the Tivoli Dance Troupe.': 'greet', 'The troupe started in 1976!': 'happy', 'Is it hard?': 'question', 'Yes. But it makes me strong.': 'yes', 'And our football club is famous too!': 'happy',
+  'Walk with me a while.': 'calm', 'I am glad you came home.': 'happy', 'Come back when the next wall is done.': 'greet', 'Every wall tells a story.': 'calm', 'Come and see our show!': 'happy', 'Practise, practise, practise.': 'happy',
+};
