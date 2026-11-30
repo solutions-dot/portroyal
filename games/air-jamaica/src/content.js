@@ -472,9 +472,7 @@ FILMS.newflight = {
     { t: 33, p: [-12, 3.4, 12.6], look: [-34, 3.0, -83] },
     { t: 36, p: [-12, 3.4, 12.6], look: [3, 3.0, -83] },
     { t: 38, p: [-12, 3.4, 12.6], look: [73, 3.2, -83] },
-    { t: 40, p: [-12, 3.4, 12.6], look: [110, 3.6, -83] },
-    { t: 31, p: [-12, 3.0, 12.4], look: [-36, 2.6, -81] },
-    { t: 37, p: [-12, 3.3, 12.6], look: [22, 3.0, -83] },
+    { t: 40, p: [-12, 3.4, 12.6], look: [150, 8, -83] },   /* she is 7 m up and 150 m along at 40 s (places.js RUN) */
     { t: 41, p: [-12, 3.4, 12.6], look: [205, 15, -83] },
     { t: 46, p: [-12, 3.4, 12.6], look: [510, 76, -83] },
   ],
@@ -513,14 +511,13 @@ FILMS.lastlanding = {
   duration: 63,
 };
 /* One quiz, after the whole story (owner, 30 November 2026: the questions "feel more like a quiz in every chapter rather than an interactive story"):
-   five questions, about one from each part of the story, in the order the player met them. The chapters no longer end on a quiz. */
+   four questions (the shared quiz shows at most four, engine/quiz.js QUIZ_MAX), from across the story, in the order the player met them. The chapters no longer end on a quiz. */
 export const QUIZZES = {
   story: {
     title: "What did you learn?",
     items: [
       { q: "Which bird was on the tail?", opts: [{ t: "A parrot" }, { t: "The Doctor Bird", ok: true }, { t: "A pelican" }], why: "The Doctor Bird is Jamaica's national bird. The airline called it the Love Bird." },
       { q: "Where did the first flights go?", opts: [{ t: "London and Paris" }, { t: "New York and Miami", ok: true }, { t: "Toronto and Montreal" }], why: "They flew from Kingston and Montego Bay to New York and Miami." },
-      { q: "How many people flew a DC-8 up front?", opts: [{ t: "One" }, { t: "Three", ok: true }, { t: "Six" }], why: "The captain, the first officer and the flight engineer." },
       { q: "What did the flying chef do?", opts: [{ t: "Flew the plane" }, { t: "Served Jamaican food and asked how passengers liked it", ok: true }, { t: "Fixed the engines" }], why: "Chef Louis Bailey flew on several flights a week and asked passengers how they liked the food." },
       { q: "Which airline took over its planes and flights?", opts: [{ t: "Air Canada" }, { t: "Caribbean Airlines", ok: true }, { t: "BOAC" }], why: "Caribbean Airlines, from Trinidad and Tobago, took over on 1 May 2010." },
     ],
