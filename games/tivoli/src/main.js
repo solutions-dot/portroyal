@@ -224,7 +224,7 @@ function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard
     if (TESTRUN) { fightOpen(); return Promise.resolve(); }
     $('title').hidden = true; onceWhenClear('tivoli-you', () => card('Who you are', YOU_LINES, [{ t: 'Begin', go: hideCard }]));
     if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
-    const C = CHAPTERS.find((c) => c.id === 5); $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when; NARR.title(C.name + '. ' + C.when);   /* the same title card as every chapter, with the bell */
+    const C = CHAPTERS.find((c) => c.id === 5); cardWords(C, []);   /* the same title card as every chapter, with the bell; no opening words, and the last chapter's are cleared from the card */
     playChapterFade($('chfade'), () => fightOpen(), () => {}, [800, 3200, 3700, 4600]);
   } return Promise.resolve(); }
 /* engine/preload.js: as a chapter starts, the next chapter's bodies are downloaded (ahead) and unpacked while the player reads (work, with the cached loadBase),
