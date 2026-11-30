@@ -11,7 +11,7 @@ import { airport, GALLERY, HANGAR } from "./airport.js";
 import { buildCockpit, SEATS } from "./cockpit.js";
 import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "./cabin.js";
 import { AU, noiseHit } from "../../../engine/audio.js";
-import { reachTo, relaxHand } from "../../../engine/grip.js";
+import { reachTo, relaxHand, palmTo } from "../../../engine/grip.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -106,7 +106,7 @@ function scene(Q, { deck = false, later = false } = {}) {
   let steps = null;
   if (!later) {
     const small = dc9();
-    add(Q, small, 66, -12, 0, Math.PI);
+    add(Q, small, 128, -12, 0, Math.PI);   /* parked east, out of the gallery camera's line to the runway: at 66 m it stood in front of the take-off (owner, 30 November 2026) */
     P.dynamic(small);
     Q.props.plane2 = small;
     steps = P.airstairs({ top: DC8.doors[0].sill, run: 3.9, w: 1.25, treads: 10 });
@@ -119,8 +119,10 @@ function scene(Q, { deck = false, later = false } = {}) {
   const cart = P.powerCart();
   add(Q, cart, -17.5, -2.5, 0, 0.2);
   wall(Q, -18.4, -3.0, -16.6, -2.0);
-  for (const dx of [-0.5, 0.5]) add(Q, P.chock(), mainWX + dx * 1.3, APRON.plane.z + G0.mainZ + 0.9, 0, 0);
-  for (const [x, z] of [[6.0, 14.5], [17.0, 14.5], [-14.5, -1.4], [3.5, -2.2]]) add(Q, P.cone(), x, z, 0, 0);
+  const clutter = [cart];   /* what the ground crew clear away before the first flight rolls (Q.films.takeoff below): the power cart, the chocks and the cones */
+  for (const dx of [-0.5, 0.5]) clutter.push(add(Q, P.chock(), mainWX + dx * 1.3, APRON.plane.z + G0.mainZ + 0.9, 0, 0));
+  for (const [x, z] of [[6.0, 14.5], [17.0, 14.5], [-14.5, -1.4], [3.5, -2.2]]) clutter.push(add(Q, P.cone(), x, z, 0, 0));
+  for (const o of clutter) if (o) P.dynamic(o);   /* left unmarked, the place's merge would freeze them where they stand */
   /* the first flight (content.js FILMS.takeoff): the crew wave, the steps are pulled away, the DC-8 taxis west, turns out to the runway at
      z -83, rolls east and lifts off. keys: [time, x, z, yaw, height, pitch]; the plane's yaw is its heading (west is pi, north is pi/2, east is 0). */
   const smooth = (k) => k * k * (3 - 2 * k);
@@ -134,31 +136,61 @@ function scene(Q, { deck = false, later = false } = {}) {
     [30, -40, -80, Math.PI * 0.2, 0, 0],
     [32, -34, -83, 0, 0, 0],
     [34, -34, -83, 0, 0, 0],
-    [40, 110, -83, 0, 0, 0],
-    [42, 170, -83, 0, 0.5, 0.14],
-    [46, 330, -83, 0, 38, 0.2],
   ];
+  /* The take-off run (owner, 30 November 2026: "it says the nose lifts, it is flying, when it is still on the ground"). From 34 s she accelerates evenly
+     (a constant push, not an ease that slows her at each key), 45 m/s after 4 s. The nose rises about her main wheels from 36.8 s to 38 s, the wheels
+     leave the runway at 38 s, and she climbs and keeps accelerating. The captions follow (content.js: the nose at 37 s, "falls away below" at 41 s,
+     when she is 14 m up). */
+  const RUN = { t0: 34, lift: 4, rot: 2.8, accel: 11.25, x0: -34, z: -83, climb: 2.2, pitch0: 0.14, pitch1: 0.2 };
+  const mainX = S.gear.mainX;   /* the main wheels are this far along the body from its origin: the nose comes up about them */
+  const run = (t) => {
+    const tr = t - RUN.t0, ground = Math.min(tr, RUN.lift), d = Math.max(0, tr - RUN.lift);
+    let x = RUN.x0 + 0.5 * RUN.accel * ground * ground, y = 0, pitch = 0;
+    const rot = smooth(Math.max(0, Math.min(1, (tr - RUN.rot) / (RUN.lift - RUN.rot))));
+    pitch = RUN.pitch0 * rot + (RUN.pitch1 - RUN.pitch0) * smooth(Math.min(1, d / 4));
+    y = -mainX * Math.sin(pitch);   /* the origin sits above the wheels the nose turns about */
+    if (d > 0) { x += RUN.accel * RUN.lift * d + 1.5 * d * d; y += RUN.climb * Math.pow(d, 1.7); }
+    return [x, RUN.z, 0, y, pitch];
+  };
   const jetAt = (t) => {
+    if (t >= RUN.t0) return run(t);
     let i = 0;
     while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
     const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
     return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
   };
   Q.films.takeoff = (t) => {
-    /* "The crew wave." (the caption at 6.1 s): the crew on the line wave then, together, not at random (engine/ambient.js life.cue) */
-    if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line) Q.life.cue(n, "Wave"); }
+    /* "The families wave." (the caption at 6.1 s): the families along the gallery rail wave then, together, not at random (engine/ambient.js life.cue). The crew
+       are aboard by now, so they do not wave from the apron line (owner, 30 November 2026). */
+    if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line || Q.id === "gallery") Q.life.cue(n, "Wave"); }
     const [x, z, yaw, y, pitch] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0] : jetAt(t);
     jet.position.set(x, y, z);
     jet.rotation.set(0, yaw, pitch, "YXZ");
     if (shut) { const closed = t >= 5.5; if (closed && !shut.parent) Q.group.add(shut); if (!closed && shut.parent) shut.parent.remove(shut); shut.position.copy(jet.position); shut.rotation.copy(jet.rotation); shut.visible = closed; jet.visible = !closed; }
-    for (const sh of [...shadows, ...wheelShadows]) sh.visible = t < 0 || y < 0.3 || false;
+    for (const sh of [...shadows, ...wheelShadows]) sh.visible = t < 0 || y < 1.0;
     if (t >= 0) { shadows[0].position.set(x, 0.02, z); shadows[0].rotation.z = yaw; shadows[0].scale.setScalar(Math.max(0.05, 1 - y / 14)); wheelShadows.forEach((w) => (w.visible = false)); }
+    /* the ground crew clear the apron before she moves (owner, 30 November 2026: "the steps and other clutter moved from the scene"): the steps are towed
+       away across the apron, out from under the wing, then the power cart; the chocks and cones are picked up as her engines start. All come back
+       when the film stops (t < 0). */
     if (steps) {
-      /* the steps are rolled back from the door, well clear of the wing, and left standing there while she taxis away (they used to vanish at 5 s,
-         after moving only 3 m, so she seemed to leave with them still at the door) */
-      steps.visible = true;
-      steps.position.z = APRON.stairs.z + (t < 0 ? 0 : 7 * smooth(Math.max(0, Math.min(1, (t - 2) / 4))));
+      steps.position.z = APRON.stairs.z + (t < 0 ? 0 : 7 * smooth(Math.max(0, Math.min(1, (t - 2) / 4))) + 15 * smooth(Math.max(0, Math.min(1, (t - 6) / 4.5))));
+      steps.visible = t < 0 || t < 10.6;   /* gone from the apron by then; the camera has turned west by now */
     }
+    cart.position.z = -2.5 + (t < 0 ? 0 : 22 * smooth(Math.max(0, Math.min(1, (t - 1.5) / 4))));
+    for (const o of clutter) o.visible = t < 0 || (o === cart ? t < 5.6 : t < 6.2);
+  };
+  /* how hard her engines are pushing, 0 to 1, and how loud that is at the camera (engine/audio.js jetEngines; the director calls it every frame) */
+  const thrustAt = (t) => {
+    if (t < 5.5) return 0;
+    const [x0, z0] = jetAt(t - 0.1), [x1, z1] = jetAt(t + 0.1), v = Math.hypot(x1 - x0, z1 - z0) / 0.2;
+    if (t < 32) return 0.2 * smooth(Math.min(1, (t - 5.5) / 2)) + 0.2 * Math.min(1, v / 9);   /* starting up, then idling and taxiing */
+    if (t < RUN.t0) return 0.2 + 0.5 * smooth((t - 32) / 2);   /* lined up on the runway: the engines wind up */
+    return 0.7 + 0.3 * smooth(Math.min(1, (t - RUN.t0) / 3.5));   /* full power for the run and the climb */
+  };
+  Q.jetLevel = (t, cam) => {
+    if (t < 0) return 0;
+    const [x, z, , y] = jetAt(t), d = Math.hypot(cam.x - x, cam.z - z, cam.y - y);
+    return thrustAt(t) * Math.max(0.2, 1 - d / 650);
   };
   Q.jetPose = (x, z, yaw, y, pitch) => {   /* for a place's own camera scene: put the jet and its shadow somewhere */
     jet.position.set(x, y, z);
@@ -197,7 +229,7 @@ function apron() {
   Q.keepOff = [{ pts: [[-3, 24], [-3, 12], [-5, 2]], w: 1.4 }];
   /* every stewardess carries her printed scarf folded over her left forearm, the forearm bent forward at the waist (the 1969 advertisement); the right
      arm stays free for the wave. The engine's two-bone reach (engine/grip.js reachTo) holds the forearm after her clip has played each frame. */
-  const scarves = new Map(), _t = new THREE.Vector3();
+  const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {
       if (!n.m || !n.m.visible) continue;
@@ -205,6 +237,7 @@ function apron() {
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
       reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)));   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
                                                                          crossed over to her right side (owner: "the hands cross over"); at 0.11 it stuck straight out ("they are not holding it properly") */
+      palmTo(n.m, "Left", _d.set(-0.55, 0.85, 0.1).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the palm up and a little toward her body, as a hand rests under a cloth on the forearm, not twisted round by the clip (engine/grip.js palmTo) */
       relaxHand(n.m, "Left", 0.9);   /* the gloved fingers rest, bent, not held out flat (engine/grip.js) */
       n.m.updateMatrixWorld(true);   /* the scarf is laid on the arm where it is now: read before this, it hung where the arm had been and floated (owner: "the scarfs float") */
       P.placeScarf(sc, n.m, "Left");
@@ -300,12 +333,16 @@ function cockpit() {
   };
   /* the two pilots fly it: both hands on their control wheel's grips through the landing (owner, 25 November 2026: "they are not holding the controls").
      The engine's two-bone reach (engine/grip.js reachTo) sets each arm after the body's own clip has played this frame (the people tick before the film). */
-  const _g = new THREE.Vector3();
+  const _g = new THREE.Vector3(), _pd = new THREE.Vector3();
   const hold = () => {
     for (const [look, sx] of [["aj_ross", -0.7], ["aj_first", 0.7]]) {
       const n = Q.extras.find((e) => e.look === look);
       if (!n) continue;
-      for (const [side, dx] of [["Left", -0.17], ["Right", 0.17]]) reachTo(n.m, side, room.localToWorld(_g.set(sx + dx, 0.95, -1.08)));
+      for (const [side, dx] of [["Left", -0.17], ["Right", 0.17]]) {
+        reachTo(n.m, side, room.localToWorld(_g.set(sx + dx, 0.95, -1.08)));
+        palmTo(n.m, side, _pd.set(-Math.sign(dx), 0.15, 0));   /* the palm toward the other grip: a hand round an upright grip, not twisted */
+        relaxHand(n.m, side, 1.25);   /* and closed on it */
+      }
     }
   };
   Q.posers.push(hold);   /* the hands stay on the wheels whenever you are on the flight deck (the sweep, 26 November 2026: before the landing they hung in the air in front of the wheels) */
@@ -351,7 +388,7 @@ function cabin() {
   const seatAt = (x, z, clips = ["SitIdle"]) => ({ kind: "sit", seat: { top, x, z, ry: Math.PI }, clips });
   /* Mum in her seat near the back, beside Tia's empty aisle seat (row 4 on the left); she stood behind the seats with her head in the bins (owner, 25 November 2026) */
   person(Q, "dee2", "dee2", -X[1], R[3], Math.PI, seatAt(-X[1], R[3], ["SitIdle", "SitTalk"]));
-  person(Q, "chef", "chef", 0.46, -3.7, face(0.46, -3.7, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end: at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
+  person(Q, "chef", "chef", 0.44, -3.7, face(0.44, -3.7, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end: at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
   person(Q, "clarke", "clarke", X[0], R[1], Math.PI, seatAt(X[0], R[1]));
   crowd(Q, "aj_pass04", X[1], R[2], Math.PI, seatAt(X[1], R[2]));   /* moved across the aisle: Mum has his old seat; the middle seat, as in the window seat his arm went 6 cm into the wall (the sweep, 26 November 2026) */
   /* the walls: the two blocks of seats with the galley's side screens, the counter, the trolley */
@@ -384,10 +421,31 @@ function newlook() {
     nose: { p: [-9.5, 1.7, 3.2], look: [-3.4, 4.4, -6.1], fov: 46 },
   };
   /* the new look's first flight (FILMS.newflight): the same way out as in 1969, watched from the apron by the hangar */
-  Q.films.newflight = Q.films.takeoff;
+  /* "Everyone steps back from the plane." (the caption at 4.9 s): the people on the apron walk back out of the sweep of her wing before she moves
+     (owner, 30 November 2026: "people need to step back... that's dangerous"). Her wing tip reaches 13.6 m from her centre line as she turns and taxis
+     west, so each goes to at least 19 m back, 5 m clear, walking, then turns to watch. They are held while the film plays (engine/ambient.js life.hold)
+     and put back when it stops. */
+  const smooth = (k) => k * k * (3 - 2 * k), homes = new Map(), lifeOf = (n) => (Q.people.includes(n) ? Q.storyLife : Q.life), SAFE_Z = 19;
+  const takeoffRun = Q.films.takeoff;
+  Q.films.newflight = (t) => {
+    takeoffRun(t);
+    const folk = [...Q.people, ...Q.extras].filter((n) => n.m && n.m.visible && n.amb);
+    folk.forEach((n, i) => {
+      const m = n.m;
+      if (t < 0) {
+        const h = homes.get(n); if (h) { m.position.set(h.x, m.position.y, h.z); m.rotation.y = h.ry; lifeOf(n).hold(n, false); homes.delete(n); }
+        return;
+      }
+      if (!homes.has(n)) { homes.set(n, { x: m.position.x, z: m.position.z, ry: m.rotation.y }); lifeOf(n).hold(n, true); }
+      const h = homes.get(n), goalZ = Math.max(h.z, SAFE_Z + (i % 3) * 1.4), k = smooth(Math.max(0, Math.min(1, (t - 3.2) / 6)));   /* a walk of about 2 m a second */
+      m.position.x = h.x; m.position.z = h.z + (goalZ - h.z) * k;
+      if (k > 0 && k < 1) { m.rotation.y = 0; n.ctl?.play("Walk"); }   /* turns away and walks */
+      else { m.rotation.y = k >= 1 ? face(h.x, goalZ, APRON.plane.x, APRON.plane.z) : h.ry; if (k >= 1 || t < 3.2) n.ctl?.play("Idle"); }
+    });
+  };
   Q.films.reveal = () => {};   /* the plane stands still; the camera does the work (content.js FILMS.reveal) */
   Q.view = { pos: [-3, 1.6, 20], look: [6, 3.2, -8] };
-  Q.enter = () => Q.films.takeoff(-1);
+  Q.enter = () => Q.films.newflight(-1);
   return Q;
 }
 /* 6. Aunt Marcia's front room in Kingston, April 2010, in the evening: tiled floor, painted walls, a louvre window with a grille, a sofa, a low table
@@ -502,6 +560,13 @@ function arrival() {
   ]);
   Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch] = t < 0 ? [8, -8, Math.PI * 2, 0, 0] : pose(t); Q.jetPose(x, z, yaw, y, pitch); };
   Q.films.lastlanding(-1);
+  /* her engines: a landing's roar, reverse thrust on the runway, then the quiet taxi (engine/audio.js jetEngines); louder the nearer the camera */
+  Q.jetLevel = (t, cam) => {
+    if (t < 0) return 0;
+    const [x0, z0] = pose(Math.max(0, t - 0.1)), [x1, z1, , y] = pose(t + 0.1), v = Math.hypot(x1 - x0, z1 - z0) / 0.2, [x, z] = pose(t);
+    const power = 0.2 + 0.6 * Math.min(1, v / 60) ** 0.6 + (t > 17.2 && t < 24 ? 0.2 * Math.sin(((t - 17.2) / 6.8) * Math.PI) : 0);   /* the reversers on the runway */
+    return Math.min(1, power) * Math.max(0.2, 1 - Math.hypot(cam.x - x, cam.z - z, cam.y - y) / 650);
+  };
   Q.view = { pos: [-3, 1.6, 20], look: [6, 3.2, -8] };
   Q.enter = () => {};
   return Q;

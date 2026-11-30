@@ -1057,3 +1057,9 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 **Checked** (dev hook `canoe.userData.paddleCheck()`): 40 samples in each of several stretches of the crossing, the departure (waiting, the push-off, the stroke) and the trade. The result was no faults, and the centre of each fist within about 5 cm of the shaft. Just after the push-off, at about 10 s into the departure, a shaft occasionally grazes an upper arm by a centimetre or two. The film shows the canoes at middle distance there, and it is not visible. The Xaymaca audit reports 0 in all five places.
 
 **The Shark Papers' gig:** two oarsmen and a cox. Their hands close round the oar handles, they lean with the stroke, and the gig uses `rowBoat`'s water `mask`, so no sea shows inside her.
+
+
+## Hands, fingers and jets (30 November 2026, Air Jamaica)
+- `relaxHand(model, side, curl)` (`engine/grip.js`) curls the middle and tip joints of the four fingers from their rest pose, read once, on every call, so calling it each frame never piles the curl up (it used to, 40 degrees a frame). The palm's normal is kept in the hand's own frame (`palmNormal`).
+- `palmTo(model, side, dir)` turns the forearm about its length so the palm faces a world direction. Call it after `reachTo` and before `relaxHand`.
+- `jetEngines(level)` (`engine/audio.js`) is the continuous sound of jet engines, 0 to 1, called every frame by a film that has a jet in it and with 0 when it pauses or stops.

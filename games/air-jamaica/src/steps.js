@@ -22,13 +22,13 @@ export const STEPS = {
   15: t("gallery", "Join Mum in the waving gallery.", ["mum"], 16, { show: ["mum"], journal: "gallery" }),
   16: w("gallery", "The first flight leaves.", "film", 17, { film: "takeoff", show: ["mum"] }),
   17: w("gallery", "The first flight leaves.", "playing", 18, { film: "takeoff", show: ["mum"] }),
-  18: w("gallery", "What did you learn?", "quiz", 30, { journal: "today" }),
+  18: w("gallery", "Chapter finished.", "skip", 30, { journal: "today" }),   /* no quiz here: the questions come once, after the story (step 95) */
   /* 2. The view from the front: the flight deck of the DC-8, coming in to land */
   30: l("cockpit", "Look at the dials in front of the captain.", ["panel"], 31, { journal: "cockpit" }),
   31: l("cockpit", "Look at the four levers between the seats.", ["levers"], 32, { journal: "levers" }),
   32: w("cockpit", "The plane comes in to land.", "film", 33, { film: "landing" }),
   33: w("cockpit", "The plane comes in to land.", "playing", 34, { film: "landing" }),
-  34: w("cockpit", "What did you learn?", "quiz", 38, { quiz: "cockpit" }),
+  34: w("cockpit", "Chapter finished.", "skip", 38, {}),   /* no quiz here: the questions come once, after the story (step 95) */
   /* 3. New colours: first the new look shown off (FILMS.reveal) */
   38: w("newlook", "The new colours.", "film", 39, { film: "reveal", show: NEW_ALL }),
   39: w("newlook", "The new colours.", "playing", 40, { film: "reveal", show: NEW_ALL }),
@@ -41,7 +41,7 @@ export const STEPS = {
   43: l("newlook", "Look up at the new tail.", ["tail94"], 44, { show: NEW_ALL, journal: "newlook" }),
   44: w("newlook", "The new look takes off.", "film", 45, { film: "newflight", show: NEW_ALL }),
   45: w("newlook", "The new look takes off.", "playing", 46, { film: "newflight", show: NEW_ALL }),
-  46: w("newlook", "What did you learn?", "quiz", 50, { quiz: "newlook", show: NEW_ALL }),
+  46: w("newlook", "Chapter finished.", "skip", 50, { show: NEW_ALL }),   /* no quiz here: the questions come once, after the story (step 95) */
   /* 3. The flying chef: the cabin of a jet in the 2000s, flying to Toronto */
   50: t("cabin", "Talk to Mum in her seat near the back.", ["dee2"], 51, { show: CABIN_ALL, journal: "tia" }),
   51: l("cabin", "Look at the magazine in your seat pocket.", ["magazine"], 52, { show: CABIN_ALL, journal: "skywritings" }),
@@ -49,19 +49,19 @@ export const STEPS = {
   53: l("cabin", "Look at the chef's trolley.", ["trolley"], 54, { show: CABIN_ALL, journal: "menu" }),
   54: d("cabin", "Carry the ackee and saltfish to Mr Clarke.", ["plate"], 55, { show: CABIN_ALL }),
   55: t("cabin", "Talk to Mr Clarke.", ["clarke"], 56, { show: CABIN_ALL, journal: "taste" }),
-  56: w("cabin", "What did you learn?", "quiz", 70, { quiz: "chef", show: CABIN_ALL }),
+  56: w("cabin", "Chapter finished.", "skip", 70, { show: CABIN_ALL }),   /* no quiz here: the questions come once, after the story (step 95) */
   /* 5. The sale: Aunt Marcia's front room in Kingston, April 2010 */
   70: t("home", "Talk to Aunt Marcia.", ["marcia10"], 71, { show: HOME_ALL, journal: "sale" }),
   71: l("home", "Open Aunt Marcia's old box.", ["box"], 72, { show: HOME_ALL, journal: "keepsakes" }),
   72: t("home", "Talk to Mum by the door.", ["dee10"], 73, { show: HOME_ALL, journal: "tia14" }),
-  73: w("home", "What did you learn?", "quiz", 90, { quiz: "sale", show: HOME_ALL }),
+  73: w("home", "Chapter finished.", "skip", 90, { show: HOME_ALL }),   /* no quiz here: the questions come once, after the story (step 95) */
   /* 6. The last flight home: on board from Fort Lauderdale, 30 April 2010, and the landing at Kingston */
   90: t("lastflight", "Talk to Mum in the seat beside yours.", ["dee10s"], 91, { show: LAST_ALL, journal: "lastflight" }),
   91: t("lastflight", "Talk to Mr Grant across the aisle.", ["grant"], 92, { show: LAST_ALL, journal: "grant" }),
   92: l("lastflight", "Look out of the window.", ["window"], 93, { show: LAST_ALL }),
   93: w("lastflight", "The last flight comes home.", "film", 94, { film: "lastlanding", show: LAST_ALL }),
   94: w("arrival", "The last flight comes home.", "playing", 95, { film: "lastlanding" }),
-  95: w("arrival", "What did you learn?", "quiz", 96, { quiz: "last" }),
+  95: w("arrival", "What did you learn?", "quiz", 96, { quiz: "story" }),   /* one short quiz after the whole story (owner, 30 November 2026: "feels more like a quiz in every chapter rather than an interactive story") */
   96: w("arrival", "The last flight home.", "end", null, { end: true, journal: "kept" }),
 };
 export const TASKS = {

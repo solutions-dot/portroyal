@@ -812,10 +812,18 @@ export function makeJet(S, opts = {}) {
     g.add(t);
     }
     if (S.flag.onEngine) {
-      const E = S.engines, f = decal(0.6, 0.4, flag);
-      f.position.set(E.x + 0.6, S.Y0 + E.y + 0.12, s * (E.z + E.r + 0.012));
-      if (s < 0) f.rotation.y = Math.PI;
-      g.add(f);
+      /* the flag laid on the pod's curve itself, a grid that follows its tapering round side (owner, 30 November 2026: "the flag has issues"): as a flat
+         sheet tangent to the pod, its edges sank into the cowl and the right side was cut ragged */
+      const E = S.engines, fw = 0.6, fh = 0.4, fx0 = E.x + 0.6 - fw / 2, fdy0 = 0.12 - fh / 2, pos = [], uv = [], idx = [], NX = 12, NY = 8;
+      const podR = (x) => E.r * (1 - 0.1 * ((x - (E.x - E.len / 2)) / E.len));   /* pod(): the body runs from radius r at its tail to 0.9 r at its nose */
+      for (let i = 0; i <= NX; i++) for (let j = 0; j <= NY; j++) {
+        const x = fx0 + (fw * i) / NX, dy = fdy0 + (fh * j) / NY, r = podR(x), z = Math.sqrt(Math.max(0, r * r - dy * dy)) + 0.012;
+        pos.push(x, S.Y0 + E.y + dy, s * (E.z + z)); uv.push(s > 0 ? i / NX : 1 - i / NX, j / NY);
+      }
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const a0 = i * (NY + 1) + j, b0 = a0 + NY + 1; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+      const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); fgeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); fgeo.setIndex(idx);
+      const f = new THREE.Mesh(fgeo, new THREE.MeshBasicMaterial({ map: flag, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+      f.name = "flag"; g.add(f);
     } else {
       const fx = S.flag.x, fo = onSide(S, fx, S.flag.dy ?? 0.15, s), f = decal(0.7, 0.46, flag);
       f.position.set(fx, fo.y, fo.z + s * 0.025); f.rotation.set(s > 0 ? -fo.tilt : fo.tilt, s > 0 ? 0 : Math.PI, 0);

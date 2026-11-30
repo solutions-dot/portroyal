@@ -1,5 +1,27 @@
 # Air Jamaica: handoff for the next session (updated 25 November 2026, evening)
 
+## 30 November 2026: owner's review notes (one long session)
+
+**Done and looked at (screenshots, probes, audits at 0 in all eight places, `npm test` passing):**
+- **Stewardesses' hands and scarves.** The fist "spinning" was the engine's `relaxHand` curling the finger joints a second time every frame (joints 2 and 3 are driven by no clip, so the curl piled up: 40 degrees a frame). It now curls only joints 2 and 3, always from their rest pose read once, and the palm normal is fixed in the hand's own frame (`palmNormal`, `engine/grip.js`): the largest finger turn in a frame went from 70 to 5 degrees. New `palmTo(model, side, dir)` turns the forearm so the palm faces a direction (no twisted wrist); the stewardesses use it (palm up and toward the body) and the pilots at the wheel (palm toward the other grip, hand closed). The scarf's fold now lies on the forearm itself (it sat 2 cm above it, arch 5 cm; now 0 cm and 4.3 cm). **Still seen:** a one-frame jump of the left hand (about 37 degrees) when a waving stewardess's clip changes; the pilots' hands were not looked at after the change.
+- **First flight (`FILMS.takeoff`, `newflight`).** The run is a real acceleration from 34 s (not eased to a stop at each key); the nose rises about the main wheels at 36.8 s, the wheels leave at 38 s, the climb follows. Captions and cameras were moved to match ("The nose lifts" 37 s, "Jamaica falls away below" 41 s at 14 m up; the engines' caption at 32.5 s as she lines up; the new look's "lifts off" at 38.2 s). The steps are towed clear and hidden, the power cart is driven off, the chocks and cones are picked up, and the parked DC-9 stands 60 m further east, out of the gallery camera's line. In the new-look scene the onlookers walk back out of the wing's sweep (`life.hold`, 19 m or more back). The crew are aboard when the steps go, so the caption is "The families wave" (new voice clip), and it is the families on the gallery who wave.
+- **Engine sound.** A continuous jet sound (`jetEngines` in `engine/audio.js`: rumble, roar, hiss, turbine whine) follows each film's `Q.jetLevel(t, camera)` (takeoff, newflight, lastlanding), replacing the two short "jet" swells.
+- **Quiz.** The five quizzes at the end of chapters are gone (those steps now pass straight through, card `skip`); one five-question quiz runs after the whole story (step 95).
+- **Chapter 2** now says where you fly home from (New York; new narrator clip).
+- **Chef.** Moved and the trolley moved 8 cm so his hands clear the screen and the trolley; his six clips are re-recorded in the owner's "Man generic" voice (`tools/audio/air-jamaica-cast.mjs`).
+- **DC-9 flag** laid on the pod's curve (it sank into the cowl and was cut ragged).
+- **SkyWritings page** draws the real Love Bird (`drawBird`) in white on an orange roundel. **Not yet looked at in the game.**
+
+**Raised by the owner and NOT done yet (next session):**
+1. **Cockpit dials do not move.** The needles are painted into the panel picture (`dialsTexture`). Plan: leave them out of the picture, record each dial's position, add thin needle meshes over the panel, and drive them from the landing's height, speed, sink rate and thrust (the altimeter hand sweeping down, the engine rows rising at the reversers); the horizon as a disc that pitches and rolls; run them from `Q.posers` so they move during the looks too (the plane is already flying).
+2. **The panel look** frames the left pilot's six dials, but its line says "the row in the middle is for the four engines": re-aim it at the engine block (about x +0.14, y 0.56, z -1.8 in the cockpit's own space), or add a second shot.
+3. **The levers look wrong**: ball handles on thin bars, no slots, no quadrant plate, and they do not move. Rebuild as a throttle quadrant (four paddle handles in slots) that moves with thrust; add the gear lever that goes down at "Wheels down" (9 s) with its three green lights.
+4. **The landing sequence** (`FILMS.landing`) needs to match the words: no sense of descent or approach (the world only slides past a fixed camera), the centre line and runway do not read as moving. Start higher over open sea, add bank and pitch sway, a flare, a bump at 28.5 s, rollout braking at 34 s, and look shots that match the lines (the gear lever at 9 s, the throttles at 34 s). "Captain Ross: Welcome home to Jamaica" (41 s) was reported as not read: the clip exists (3 s, normal level) and the film holds for it, so the cause was not found; test with sound on in a browser.
+5. **Engine glow and exhaust** on the jets at take-off (nothing is drawn).
+6. **Flag placement** on the planes against the reference photos (the 727 photograph has it by the registration, low on the rear body; the DC-8's sits just under the pink line).
+7. **The memory box's props** (the folded dress is a plain slab, the gloves are blocks) and **the window view** in the last flight (flat horizon, a few lights) need better graphics.
+8. One clip in `voices` is still reported by `balance-dir.mjs` as off the standard (not looked into).
+
 Read first: `CLAUDE.md` (owner rules), `docs/games/air-jamaica.md` (all research, sources, what is general), this file.
 
 ## Where things are

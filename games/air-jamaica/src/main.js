@@ -535,6 +535,8 @@ async function waits(st) {
   else if (kind === "note") {
     const data = CARDS[row.note];
     card(data.title, data.lines, [[data.button || "Go on", () => advance(row.next)]]);
+  } else if (kind === "skip") {
+    advance(row.next);   /* a chapter that used to end on a quiz now ends on its last scene (steps.js) */
   } else if (kind === "quiz") {
     const qz = (row.quiz && QUIZZES[row.quiz]) || QUIZ;   /* each chapter may have its own quiz (steps.js: quiz) */
     runQuiz({ title: qz.title, items: qz.items, sound: uiSound, fast: QUICK, done: () => advance(row.next) });

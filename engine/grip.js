@@ -184,14 +184,52 @@ function steadyContact(model, limbs, weight, at) {   /* at { r, dy }: for a load
    scarf, a towel) rather than gripping it. A clip's open, flat hand read as a "stop" sign held out (owner, 29 November 2026, Air Jamaica: "they are not
    holding it properly"). The axis is found from the hand as grip() finds it, so it works whichever way the hand is turned. Call it every frame after
    the mixer (and after reachTo), as the clip resets the fingers. */
+const PALMS = new WeakMap();   /* model -> { Left, Right: the palm's outward normal in the hand bone's own frame } */
+/* The palm's outward normal, world space. Found once from the thumb (the side the fingers fold to) and then kept in the hand bone's own frame: deriving it from the
+   thumb every frame made it flip as the arm moved, and the fingers curled one way, then the other, 40 degrees a frame (owner, 30 November 2026: "the fist is doing a
+   weird spinning motion"). */
+function palmNormal(model, side) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
+  if (!hand || !idx || !mid || !pky) return null;
+  const hq = wq(hand); let rec = PALMS.get(model); if (!rec) PALMS.set(model, (rec = {}));
+  if (!rec[side]) {
+    const M = wp(mid), f = M.clone().sub(wp(hand)).normalize(), w = wp(idx).sub(wp(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
+    if (th && n.dot(wp(th).sub(M)) < 0) n.negate();
+    rec[side] = n.applyQuaternion(hq.clone().invert());
+  }
+  return rec[side].clone().applyQuaternion(hq);
+}
+const REST_J = new WeakMap();   /* a finger's middle or tip joint -> its rest pose, read once */
 export function relaxHand(model, side, curl = 0.5) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!hand || !idx || !mid || !pky) return false;
+  /* Repeatable, however often it is called (owner, 30 November 2026: "the fist is doing a weird spinning motion"). The curl is always made from the finger's
+     own rest pose, never from what it was left as: it used to be laid on top of the last frame's curl, a little more each frame, and spun. Only the middle and
+     tip joints (2 and 3) are curled: no clip drives them, and other code nudges them a little each frame, so each call sets them from their rest pose, read once.
+     The knuckle (joint 1) is left to the clip, which also sets it again each time it plays, so the bend is taken up by the two joints beyond it. */
+  const fingers = [];
+  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [0, 1.05, 0.75].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b && j > 0) fingers.push([b, a * curl * (fn === 'Index' ? 0.8 : 1)]); });
+  for (const [b] of fingers) { let q = REST_J.get(b); if (!q) REST_J.set(b, (q = b.quaternion.clone())); b.quaternion.copy(q); }
   model.updateMatrixWorld(true);
-  const wp = (b) => b.getWorldPosition(new THREE.Vector3()), M = wp(mid), f = M.clone().sub(wp(hand)).normalize(), w = wp(idx).sub(wp(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
-  if (th && n.dot(wp(th).sub(M)) < 0) n.negate();
+  const f = wp(mid).sub(wp(hand)).normalize(), n = palmNormal(model, side);
   const axis = new THREE.Vector3().crossVectors(f, n).normalize();
-  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [0.55, 0.8, 0.5].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b) turnWorld(b, axis, a * curl * (fn === 'Index' ? 0.8 : 1)); });
+  for (const [b, a] of fingers) turnWorld(b, axis, a);
+  model.updateMatrixWorld(true);
+  return true;
+}
+/* palmTo(model, side, dir): turn the forearm about its own length so the palm faces dir (a world direction), as far as the wrist can show it (owner, 30 November 2026:
+   "the hands are twisted"). reachTo puts the wrist where it should be but leaves the hand turned however the clip had it, which after a big move is a twisted
+   wrist. Call it after reachTo and before relaxHand. The palm is found as relaxHand finds it (the side the fingers fold to). */
+export function palmTo(model, side, dir) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), el = B('ForeArm'), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
+  if (!el || !hand || !idx || !mid || !pky) return false;
+  model.updateMatrixWorld(true);
+  const E = wp(el), H = wp(hand), a = H.clone().sub(E).normalize(), n = palmNormal(model, side);
+  const flat = (v) => v.clone().addScaledVector(a, -v.dot(a)), n1 = flat(n), t1 = flat(new THREE.Vector3().copy(dir));
+  if (n1.lengthSq() < 1e-8 || t1.lengthSq() < 1e-8) return false;
+  n1.normalize(); t1.normalize();
+  const ang = Math.atan2(a.dot(new THREE.Vector3().crossVectors(n1, t1)), n1.dot(t1));
+  rotW(el, new THREE.Quaternion().setFromAxisAngle(a, ang));
   model.updateMatrixWorld(true);
   return true;
 }

@@ -7,6 +7,7 @@
    Local axes: the nose is toward -z, the floor is y = 0, the aisle runs along x = 0. */
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
+import { drawBird } from "./planes.js";
 
 export const CABIN = {
   half: 1.95, // the side walls: 3.9 m across, a little wider than a real A320's 3.7 m, so the aisle can be wider (owner, 25 November 2026: "the cabin needs a bit more space to move")
@@ -16,7 +17,7 @@ export const CABIN = {
   seatTop: 0.48,
   front: -4.7, // the front wall of the galley
   back: 3.75, // the curtain at the back: 0.8 m more room behind the last row
-  trolley: { x: -0.24, z: -4.05 },   /* to the left of the opening (its left edge in line with the left-hand screen; owner, 26 November 2026: "move the cart over a little to the left"), so the chef stands clear at its handle end, in view from the aisle */
+  trolley: { x: -0.32, z: -4.05 },   /* to the left of the opening (its left edge in line with the left-hand screen; owner, 26 November 2026: "move the cart over a little to the left"), so the chef stands clear at its handle end, in view from the aisle */
   counter: { z0: -4.7, z1: -4.28, top: 1.0 },
 };
 const M = {
@@ -198,10 +199,9 @@ export const MAG = { page: [0.19, 0.25], tray: [-_X0, 0.852, _RZ + 0.42], pocket
 function magTexture(kind) {
   return cv(608, 800, (x, W, H) => {
     const text = (t, px, py, size, color = "#1d2a44", weight = "bold", align = "left", font = "Georgia, serif") => { x.fillStyle = color; x.font = weight + " " + size + "px " + font; x.textAlign = align; x.fillText(t, px, py); };
-    const bird = (cx, cy, r) => { /* the Love Bird in its ring: a ring, and a small bird with a long curling tail inside it */
-      x.strokeStyle = "#e0662b"; x.lineWidth = r * 0.16; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
-      x.fillStyle = "#e0662b"; x.beginPath(); x.ellipse(cx - r * 0.1, cy - r * 0.15, r * 0.32, r * 0.2, -0.4, 0, 7); x.fill();
-      x.lineWidth = r * 0.08; x.beginPath(); x.moveTo(cx + r * 0.1, cy - r * 0.05); x.quadraticCurveTo(cx + r * 0.6, cy + r * 0.2, cx + r * 0.1, cy + r * 0.6); x.stroke();
+    const bird = (cx, cy, r) => { /* the Love Bird as on the tails (owner, 30 November 2026: "the graphic needs to look like the love bird"): the airline's own drawing, the Doctor Bird with its two looping tail ribbons (planes.js drawBird), in white on an orange roundel */
+      x.fillStyle = "#e0662b"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      x.save(); x.translate(cx - r * 0.86, cy - r * 0.86); drawBird(x, r * 1.72, "#ffffff", "#e0662b", 11); x.restore();
     };
     if (kind === "cover") {
       /* laid out as on a real cover of July/August 2008, "Our Music Issue", that the owner sent (24 November 2026), the nearest in time to this chapter

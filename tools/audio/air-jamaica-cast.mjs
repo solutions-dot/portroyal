@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/air-jamaica/", import.meta.url).pathname;
-const V = { mum: "ed788daa-b057-48f5-9b02-b2bd28179002", marcia: "91558192-531d-427d-84f4-51db27aa6b5c", hines: "e10a81c4-f597-4382-a675-5cb5d5db7170", ross: "d4cd9717-9a69-4127-87ba-3b8377b24ada", grant: "f8b95dbe-5d18-488f-acd3-e2fc7a993680", chef: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", clarke: "5292be3e-f857-4a68-b239-e2f99c2bd93a" };
+const V = { mum: "ed788daa-b057-48f5-9b02-b2bd28179002", marcia: "91558192-531d-427d-84f4-51db27aa6b5c", hines: "e10a81c4-f597-4382-a675-5cb5d5db7170", ross: "d4cd9717-9a69-4127-87ba-3b8377b24ada", grant: "f8b95dbe-5d18-488f-acd3-e2fc7a993680", chef: "e09b6b48-9904-49ed-9c67-6d4def9deda0", clarke: "5292be3e-f857-4a68-b239-e2f99c2bd93a" };
 export const CAST = { Mum: ["mum", "content", 0.97], "Aunt Marcia": ["marcia", "content", 0.97], "Mr Hines": ["hines", "content", 0.97], "Captain Ross": ["ross", "content", 0.97], "Mr Grant": ["grant", "content", 0.95], "Chef Bailey": ["chef", "content", 0.97], "Mr Clarke": ["clarke", "content", 0.95] };
 const DIR = {
   "Dee! You came. Do I look all right?": ["excited", 1.03], "Yellow, pink and lime green. All the crew wear them.": ["excited", 1.0], "Fifty-eight of us start work today.": ["proud", 0.97], "Yes. It is a Douglas DC-8. A big jet.": ["proud", 0.97], "Air Jamaica is a Jamaican airline for Jamaican people.": ["proud", 0.95], "Mr Hines is by the steps. Say hello.": ["affectionate", 1.0],

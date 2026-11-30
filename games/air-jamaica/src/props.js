@@ -207,7 +207,7 @@ export function scarf(seed = 0) {
     }
     for (const y0 of [0, H - 26]) { x.fillStyle = "#b8301c"; x.fillRect(0, y0, W, 26); x.fillStyle = "#e8a21a"; x.fillRect(0, y0 + (y0 ? 4 : 18), W, 4); }
   });
-  const r = 0.05, front = 0.3, back = 0.42, w = 0.24, prof = [];   /* the cloth's line across the arm: down the front, over the top, down the back */
+  const r = 0.043, front = 0.3, back = 0.42, w = 0.24, prof = [];   /* the arch the cloth makes over a forearm, which is about 4 cm across here (it was 5 cm and set 2 cm above the arm, so it floated: owner, 30 November 2026) */   /* the cloth's line across the arm: down the front, over the top, down the back */
   for (let i = 0; i <= 8; i++) prof.push([r + 0.012 * (i / 8) ** 2, -front * (1 - i / 8)]);   /* front end, hanging, flaring a little at the bottom */
   for (let i = 1; i < 12; i++) { const a = (i / 12) * Math.PI; prof.push([r * Math.cos(a), r * Math.sin(a)]); }   /* over the forearm */
   for (let i = 0; i <= 10; i++) prof.push([-r - 0.016 * (i / 10) ** 2, -back * (i / 10)]);   /* back end */
@@ -230,7 +230,7 @@ export function placeScarf(sc, body, side = "Left") {
   el.getWorldPosition(_e); wr.getWorldPosition(_w);
   _x.copy(_w).sub(_e).setY(0); if (_x.lengthSq() < 1e-6) _x.set(0, 0, 1); _x.normalize(); _z.copy(_x).cross(_up).normalize();
   _m4.makeBasis(_x, _up, _z); sc.quaternion.setFromRotationMatrix(_m4);
-  sc.position.copy(_e).lerp(_w, 0.42); sc.position.y += 0.02;   /* nearer the elbow, so it lies over the forearm and the gloved hand shows beyond it (at 0.55 it hung off the hand) */
+  sc.position.copy(_e).lerp(_w, 0.42);   /* nearer the elbow, so it lies over the forearm and the gloved hand shows beyond it (at 0.55 it hung off the hand) */
   if (sc.parent) sc.parent.worldToLocal(sc.position);
 }
 /* a thing the player picks up and carries (steps.js TASKS): none yet in chapter 1 */

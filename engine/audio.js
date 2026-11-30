@@ -67,6 +67,32 @@ export function chirp() { const c = AU.ctx, t0 = c.currentTime + 0.02, o = out(M
 export function cue(kind) { if (!AU.ctx) return; const c = AU.ctx, t0 = c.currentTime + 0.05, notes = { begin: [[293.66, 0], [369.99, 0.35], [440, 0.7], [587.33, 1.05]], sad: [[293.66, 0], [349.23, 0.5], [440, 1.0], [392, 1.6]], end: [[440, 0], [369.99, 0.6], [329.63, 1.2], [293.66, 1.8]] }[kind];
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(AU.master);
   for (const [f, dt] of notes) for (const det of [0, 7]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.05, t0 + dt + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 2.4); o.connect(g); g.connect(lp); o.start(t0 + dt); o.stop(t0 + dt + 2.5); } }
+/* jetEngines(level): the continuous sound of jet engines, for any game with a jet in a scene (Air Jamaica's take-off; owner, 30 November 2026: "i dont hear
+   any engines roaring"). level 0 to 1 is how hard they push and how near they are: 0 is silent, about 0.2 an idle's low rumble, 1 the full roar of a take-off run.
+   Three parts that rise together: a low rumble (brown noise), a rushing roar (white noise whose band climbs with power), and a thin turbine whine. Call it
+   every frame while the scene plays, and jetEngines(0) when it pauses or stops. The parts are made once, on the first call with sound running. They go
+   through the bed bus, so they sit under voices like the other beds, and the shared master mutes them with Sound off. */
+const JET = { n: null };
+export function jetEngines(level = 0) {
+  if (!AU.ctx || AU.ctx.state !== 'running') return;
+  const L = Math.max(0, Math.min(1, level));
+  if (!JET.n) {
+    if (L <= 0) return;
+    const c = AU.ctx, out = c.createGain(); out.gain.value = 1; out.connect(bedBus());
+    const rumble = chan('brown', 'lowpass', 180), roar = chan('white', 'bandpass', 900, 0.5), hiss = chan('white', 'highpass', 3200);
+    for (const ch of [rumble, roar, hiss]) { ch.disconnect(); ch.connect(out); }
+    const whine = c.createOscillator(), wg = c.createGain(); whine.type = 'sawtooth'; whine.frequency.value = 420; wg.gain.value = 0; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; wf.Q.value = 3; whine.connect(wf); wf.connect(wg); wg.connect(out); whine.start();
+    JET.n = { out, rumble, roar, hiss, whine, wg, wf };
+  }
+  const j = JET.n, t = AU.ctx.currentTime;
+  j.rumble.gain.setTargetAtTime(0.7 * L, t, 0.25);
+  j.roar.gain.setTargetAtTime(0.5 * L * L, t, 0.25);
+  j.roar.f.frequency.setTargetAtTime(500 + 1500 * L, t, 0.25);
+  j.hiss.gain.setTargetAtTime(0.06 * L * L * L, t, 0.25);
+  j.whine.frequency.setTargetAtTime(380 + 900 * L, t, 0.25);
+  j.wf.frequency.setTargetAtTime(700 + 1400 * L, t, 0.25);
+  j.wg.gain.setTargetAtTime(0.012 * Math.min(1, L * 1.6), t, 0.25);
+}
 export function setG(g, v, tc) { g.gain.setTargetAtTime(v, AU.ctx.currentTime, tc || 0.5); }
 export function tone(f0, f1, dur, type, vol, pan, delay = 0) { const c = AU.ctx, t0 = c.currentTime + 0.02 + delay, o = c.createOscillator(), g = c.createGain(), d = out(pan || 0); o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + dur + 0.02); }
