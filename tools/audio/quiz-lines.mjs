@@ -4,14 +4,14 @@
      node tools/audio/quiz-lines.mjs [game ...] --shared   also copies the shared clips into each game that has a quiz (and its voices/index.json)
    The quiz data is found the same way for every game: any array of { q, opts } in its content.js, and the shared builders (engine/quiz.js sortItems,
    orderItems) over a game's sorting cards and steps. The lines are engine/quiz.js quizLines(), so this lists exactly what the quiz will say.
-   Shared clips: "Correct.", "Not that one." and the score lines are the same words in every game, recorded once in tools/audio/shared-quiz/ (index.json:
+   Shared clips: "Correct.", "Not that one." and the score lines are the same words in every game, recorded once in tools/audio/shared-voice/ (index.json:
    words -> file) and copied into each game. Game lines are recorded through the Cartesia MCP in the Narrator voice, then fetched, balanced
    (tools/audio/balance-dir.mjs) and listed in the game's voice-lines.json, as docs/AUDIO.md says. tools/audio/coverage.mjs counts them too. */
 import { readFileSync, writeFileSync, readdirSync, existsSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { quizLines, sortItems, orderItems, scoreLine, RIGHT, WRONG, QUIZ_MAX } from "../../engine/quiz.js";
 
-const ROOT = resolve("games") + "/", SHARED = resolve("tools/audio/shared-quiz") + "/";
+const ROOT = resolve("games") + "/", SHARED = resolve("tools/audio/shared-voice") + "/";
 const norm = (t) => String(t).replace(/\s+/g, " ").trim();
 /* the words every quiz can say, whatever its questions: the two openings and every score line for a quiz of 1 to 4 questions */
 export function sharedLines() { const out = [RIGHT, WRONG]; for (let of = 1; of <= QUIZ_MAX; of++) for (let r = 0; r <= of; r++) out.push(scoreLine(r, of)); return out; }

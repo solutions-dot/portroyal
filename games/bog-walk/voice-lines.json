@@ -313,5 +313,12 @@
   "text": "This is a guess too. Nobody proved it.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The End. In 1904, 33 men died in the Tube at Bog Walk. 28 got out. Nobody could say for sure why the water came. We remember the men. Thank you for playing. You can read your journey in the Journal.",
+  "stem": "n-9e7ca54a",
+  "text": "The End. In nineteen oh four, thirty-three men died in the Tube at Bog Walk. Twenty-eight got out. Nobody could say for sure why the water came. We remember the men. Thank you for playing. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

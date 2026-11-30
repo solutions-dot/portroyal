@@ -88,7 +88,7 @@ export const LINES = {
     skip: ['Melissa came ashore in the west of Jamaica just after midday. It was a Category 5 hurricane, the strongest kind.', 'In the church hall, the wind tore a part of the roof away. Rain poured in. Everyone moved together to the middle and stayed safe. Pastor Gayle led a hymn.'],
     b: ['The wind rises. Shutters bang, and the zinc roof sings.', 'The hall roof groans. Everyone goes quiet.', 'The lights go out. Mum switches on your torch.', 'The roar grows. Rain drives against the walls.', 'BANG! Part of the roof lifts away, and rain pours in!', 'Everyone moves to the middle. Mum holds you tight.', 'Pastor Gayle starts a hymn. The whole hall sings.', 'It goes on for hours. Someone keeps saying, "We are together."'],
     morning: 'The wind is quieter. Your family is safe.' },
-  end: ['Hurricane Melissa was one of the strongest storms ever to hit Jamaica.', 'Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding.', 'Thank you for remembering. Read your journey in the Journal.'],
+  end: ['Hurricane Melissa was one of the strongest storms ever to hit Jamaica.', 'Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding.', 'Thank you for remembering. You can read your journey in the Journal.'],
 };
 export const KIT = [
   { q: 'Water for the kit', note: 'Which is best?', opts: [{ t: 'One bottle for the whole family', ok: false, say: 'Not enough. The taps may be dry for days.' }, { t: 'Enough water for everyone, for several days', ok: true, say: 'Yes! Water first.' }] },

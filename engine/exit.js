@@ -45,3 +45,23 @@ export function askExit(url = '../../../menu/') {
   const ask = document.getElementById('exitask'); if (!ask) { location.href = url; return; }
   dispatchEvent(new Event('blur')); ask.hidden = false; ask.querySelector('.stay').focus();
 }
+
+/* askStartOver(onYes): the same kind of "are you sure" for starting the whole story again from the end screen (owner, 30 November 2026: "under Read your
+   journey, use Start The Story Over", "add the fourth button before Exit"). It says what is lost, because the save is wiped. */
+export function askStartOver(onYes) {
+  if (typeof document === 'undefined') return;
+  let ask = document.getElementById('startask');
+  if (!ask) {
+    const st = document.createElement('style'); st.textContent = CSS.replace(/#exitask/g, '#startask'); document.head.appendChild(st);
+    ask = document.createElement('div'); ask.id = 'startask'; ask.hidden = true; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'startq');
+    ask.innerHTML = '<div class="ex"><h2 id="startq">Start the story over?</h2><p>This starts again from the beginning and clears your journal.</p><div class="exb"><button class="stay" type="button">Keep my story</button><button class="go" type="button">Start over</button></div></div>';
+    document.body.appendChild(ask);
+    const close = () => { ask.hidden = true; };
+    ask.querySelector('.stay').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    ask.addEventListener('click', (e) => { if (e.target === ask) close(); });
+    ask.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
+    for (const t of ['pointerdown', 'touchstart']) ask.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
+  }
+  ask.querySelector('.go').onclick = (e) => { e.stopPropagation(); ask.hidden = true; onYes(); };
+  dispatchEvent(new Event('blur')); ask.hidden = false; ask.querySelector('.stay').focus();
+}

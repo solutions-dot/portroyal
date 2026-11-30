@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { againLines } from "./again-cast.mjs";
 import { laterLines } from "./later-cast.mjs";
 import { gameQuizLines, sharedLines, hasQuiz } from "./quiz-lines.mjs";
+import { END_LINE } from "../../engine/recap.js";
 import { resolve } from "node:path";
 const ROOT = resolve("games") + "/";   /* from the repository root, as every tool here is run (and as the bundled tests run) */
 const norm = (t) => String(t).replace(/\s+/g, " ").trim();
@@ -64,6 +65,7 @@ export async function coverage(game) {
   try { const C = await import(`${ROOT}${game}/src/content.js`); if (C.FLAVOUR) { const r = await againLines(game); for (const o of r.all) check(o.who, o.text, "repeat line"); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } } catch { /* not a FLAVOUR game */ }
   try { const r = await laterLines(game); for (const o of r.all) if (o.who) check(o.who, o.text, "repeat line"); else if (!keys.has(norm(o.text))) missing.push({ who: "(Narrator)", text: o.text, where: "repeat line" }); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } catch { /* not a LATER game */ }
   for (const c of await toldCaptions(game)) if (!seen.has(c.text)) { seen.add(c.text); if (keys.has(c.text)) voiced++; else missing.push({ who: "(Narrator)", text: c.text, where: c.where }); }
+  if (!keys.has(END_LINE)) missing.push({ who: "(Narrator)", text: END_LINE, where: "end screen (engine/recap.js; node tools/audio/shared-voice.mjs)" }); else voiced++;   /* every end screen closes on it */
   if (hasQuiz(game)) for (const t of [...await gameQuizLines(game), ...sharedLines()]) if (!seen.has(t)) { seen.add(t); if (keys.has(norm(t))) voiced++; else missing.push({ who: "(Narrator)", text: t, where: "quiz (tools/audio/quiz-lines.mjs)" }); }   /* every line the shared quiz reads aloud */
   return { game, voiced, missing };
 }

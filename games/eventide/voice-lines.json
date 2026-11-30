@@ -229,5 +229,12 @@
   "text": "May nineteen eighty-one: A court finds nobody can be blamed in law.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The End. For years the Eventide fire was a line at the bottom of the page. You have read past it. The women of Eventide were people, each with a name and a life. You can read your journey in the Journal.",
+  "stem": "n-11723d4f",
+  "text": "The End. For years the Eventide fire was a line at the bottom of the page. You have read past it. The women of Eventide were people, each with a name and a life. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

@@ -320,5 +320,12 @@
   "text": "Not this time. Port Royal had an earthquake in sixteen ninety-two.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The End. Hurricane Melissa was one of the strongest storms ever to hit Jamaica. Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding. Thank you for remembering. You can read your journey in the Journal.",
+  "stem": "n-bb3bea5c",
+  "text": "The End. Hurricane Melissa was one of the strongest storms ever to hit Jamaica. Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding. Thank you for remembering. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

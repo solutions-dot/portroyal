@@ -821,7 +821,8 @@ function closeChapters() { if ($('chapters').hidden) return; $('chapters').hidde
 function playChapter(c) { const keepStraight = !startCard(); navGen++; $('chapters').hidden = true; busy = false; fbReset(); if (!state.started) startGame(); if (keepStraight) goingStraight(); c.go(); startCard(); }
 $('chclose').onclick = closeChapters; $('tchap').onclick = openChapters; $('jchap').onclick = openChapters;
 $('chteacher').onclick = () => { state.ch.all = !state.ch.all; saveGame(); renderChapters();$('chteacher').focus(); };
-$('chreset').onclick = () => { if (!confirm('Restart and erase all saved progress?')) return; try { localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('pr-fresh', '1'); } catch (e) { /* ignore */ } location.reload(); };
+function eraseAll() { try { localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('pr-fresh', '1'); } catch (e) { /* ignore */ } location.reload(); }   /* the whole story again: the Reset button and the end screen's Start The Story Over */
+$('chreset').onclick = () => { if (!confirm('Restart and erase all saved progress?')) return; eraseAll(); };
 
 /* ---------- sound: made in the browser, no audio files ---------- */
 let stepDist = 0, lastStep = 0, camLift = 0;
@@ -1187,7 +1188,7 @@ function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(y
 function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); state.ch.after = true; saveGame(); buildYard(); resetWorld(); Q.on = true; Q.phase = 'yard'; for (const o of townObjs) o.m.visible = false; shipsM.merchant.visible = shipsM.sloop.visible = false; abba.visible = false; npcShow(false); yardG.visible = true;
   state.place = 'yard'; state.x = YX + 11; state.z = YZ + 3.5; state.yaw = 0.95; state.pitch = 0.06; ABBA.x = 9999; goalText = 'Find the tomb beside the church.'; showGoal(); toast('St Peter\u2019s Church, Port Royal'); }
 function readStone() { card('Here lies Lewis Galdy', ['\u201cHere Lyes the Body of LEWIS GALDY Esq. who departed this Life at Port Royal the 22d December 1739, Aged 80.', 'He was Born at Montpelier in France, but left that Country for his Religion, and came to settle in this Island, where he was swallowed up in the Great Earthquake in the Year 1692,', 'and By the Providence of God was by another Shock thrown into the Sea, and Miraculously saved by swimming until a Boat took him up.', 'He lived many Years after in great Reputation, Beloved by all that knew him, and much Lamented at his Death.\u201d'], [{ t: 'Go on', go: endStory }]); }
-function endStory() { cue('end'); unlock('fortune'); unlock('stone'); card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Two new pages are in your journal.'],
+function endStory() { cue('end'); unlock('fortune'); unlock('stone'); card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Thank you for playing. You can read your journey in the Journal.'],
   [{ t: 'Read the journal', go: () => { hideCard(); openJournal(); } }, { t: 'Credits', go: () => { hideCard(); $('credits').hidden = false; } }, { t: 'Go back to 1690', go: leaveQuake }]); }
 /* ---------- 1691: the warehouse ---------- */
 let wareG = null, wLamp = null; const WX0 = -262, WX1 = -248, W = { coins: false, talked: false }, wareMark = {}, WGOODS = { sugar: [-259.5, -2.6], cocoa: [-254.6, -2.9], logwood: [-250.4, -2.9] };
@@ -2357,7 +2358,7 @@ if (__DEV__) wireChecks({
   autoRun, prep, model, animate, skClone, GULLS,
 });
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83E\uDE99', label: 'Pieces of eight', page: 'coins', img: 'recap/coins.jpg' }, { icon: '\uD83C\uDF0A', label: 'The earthquake', page: 'quake', img: 'recap/quake.jpg' }, { icon: '\uD83E\uDEA6', label: 'The tombstone', page: 'stone', img: 'recap/stone.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'The End', unlocked: () => state.unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83E\uDE99', label: 'Pieces of eight', page: 'coins', img: 'recap/coins.jpg' }, { icon: '\uD83C\uDF0A', label: 'The earthquake', page: 'quake', img: 'recap/quake.jpg' }, { icon: '\uD83E\uDEA6', label: 'The tombstone', page: 'stone', img: 'recap/stone.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'The End', unlocked: () => state.unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterNow() + 1, step: null });
