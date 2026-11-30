@@ -549,8 +549,41 @@ function home() {
   const lampL = new THREE.PointLight(0xffd8a0, 2.2, 7, 1.4); lampL.position.set(-1.6, 2.0, -1.4); g.add(lampL);
   cyl(0.12, 0.16, 0.25, solid(0xf2e6c8, 0.8), -1.6, 2.45, -1.4, g, 12); /* the ceiling light's shade */
   cyl(0.012, 0.012, 0.12, solid(0x2a2a2a, 0.6), -1.6, 2.63, -1.4, g, 6); /* the flex it hangs from, up to the ceiling */
-  for (const [x, w, c] of [[-0.6, 0.5, 0x3a6a9a], [0.4, 0.35, 0x8a4a3a], [1.2, 0.45, 0x4a7a4a]]) { box(w + 0.06, w * 0.75 + 0.06, 0.02, wood, x, 1.75, R.z0 + 0.01, g); box(w, w * 0.75, 0.01, solid(c, 0.8), x, 1.75, R.z0 + 0.025, g); }
-  /* Aunt Marcia's old box on the table: a wooden box with a lid on hinges at the back. Inside: her yellow dress from 1969, folded; her white gloves; a
+  for (const [x, w, c] of [[-0.9, 0.5, 0x3a6a9a], [-0.2, 0.35, 0x8a4a3a], [0.5, 0.45, 0x4a7a4a]]) { box(w + 0.06, w * 0.75 + 0.06, 0.02, wood, x, 1.75, R.z0 + 0.01, g); box(w, w * 0.75, 0.01, solid(c, 0.8), x, 1.75, R.z0 + 0.025, g); }
+  /* the room furnished (owner, 30 November 2026: "inside the house.. more detail too.. why would someone be standing in the corner? perhaps they could be sitting"):
+     a rug under the table, an armchair and a stool, a sideboard with a lamp, photographs and a plant, a bookshelf, curtains, a ceiling fan, a doorway
+     with its door, a clock, a framed picture of the first jet, and cushions on the sofa. Mum and Aunt Marcia sit (below). */
+  { const rugTex = cv(128, 128, (x, Wd, Hd) => { x.fillStyle = "#8a3a30"; x.fillRect(0, 0, Wd, Hd); x.strokeStyle = "#e2c070"; x.lineWidth = 6; x.strokeRect(8, 8, Wd - 16, Hd - 16); x.lineWidth = 2; x.strokeStyle = "#d9d0b0"; x.strokeRect(20, 20, Wd - 40, Hd - 40);
+      x.fillStyle = "#3a5a7a"; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(32 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20); x.lineTo(52 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20 + 20); x.closePath(); x.fill(); } });
+    box(2.4, 0.012, 1.7, new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 }), 0.3, 0.006, -0.45, g);
+    for (const [x, y, z, c] of [[-0.6, 0.55, -1.7, 0xe0a030], [-0.2, 0.55, -1.72, 0x3a6a9a], [0.95, 0.55, -1.7, 0xb0463a]]) { const cu = box(0.38, 0.36, 0.12, solid(c, 0.95), x + 0.2, y, z, g); cu.rotation.x = -0.2; cu.rotation.z = (x > 0 ? -1 : 1) * 0.1; }   /* cushions on the sofa */
+    /* an armchair by the table, facing the sofa (Mum sits in it) and a stool */
+    const arm = grp(g, 1.35, 0, -0.15); arm.rotation.y = -Math.PI / 2 - 0.2;
+    box(0.78, 0.4, 0.78, solid(0x7a3a3a, 0.95), 0, 0.2, 0, arm); box(0.78, 0.55, 0.16, solid(0x7a3a3a, 0.95), 0, 0.62, -0.31, arm); for (const x of [-0.37, 0.37]) box(0.12, 0.52, 0.78, solid(0x6a3030, 0.95), x, 0.3, 0, arm);
+    for (const [x, z] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) box(0.05, 0.1, 0.05, wood, x, 0.05, z, arm);
+    wall(Q, 0.9, -0.6, 1.8, 0.32);
+    const stool = grp(g, -1.5, 0, 0.6); box(0.38, 0.05, 0.38, solid(0xcfa86a, 0.8), 0, 0.42, 0, stool); for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) box(0.03, 0.4, 0.03, wood, x, 0.2, z, stool); wall(Q, -1.72, 0.38, -1.28, 0.82);
+    /* a sideboard against the right wall by the television: a lamp with a shade, framed photographs, a plant in a pot */
+    const sb = grp(g, R.x1 - 0.3, 0, 1.55); box(0.45, 0.8, 1.2, wood, 0, 0.4, 0, sb); for (const z of [-0.3, 0.3]) box(0.01, 0.6, 0.5, solid(0x5a3a28, 0.6), -0.23, 0.42, z, sb);
+    cyl(0.04, 0.06, 0.28, solid(0xcfd8e0, 0.4), 0, 0.94, 0.4, sb, 10); cyl(0.12, 0.17, 0.2, new THREE.MeshBasicMaterial({ color: 0xf6e7c0 }), 0, 1.18, 0.4, sb, 14).userData.glow = true;
+    for (const [z, c] of [[-0.35, 0x9aa6b8], [-0.12, 0xb89a8a]]) { box(0.02, 0.2, 0.15, wood, 0, 0.9, z, sb).rotation.y = 0.5; box(0.01, 0.16, 0.11, solid(c, 0.8), -0.01, 0.9, z, sb).rotation.y = 0.5; }
+    const pot = cyl(0.1, 0.08, 0.16, solid(0xa4553a, 0.8), 0, 0.88, -0.45, sb, 12); void pot; for (let i = 0; i < 7; i++) { const lf = box(0.04, 0.3, 0.012, solid(0x3f7a3a, 0.85), 0, 1.1, -0.45, sb); lf.rotation.z = (i - 3) * 0.28; lf.rotation.y = i * 0.9; lf.position.y = 1.08; }
+    wall(Q, R.x1 - 0.6, 0.9, R.x1, 2.2);
+    /* a bookshelf on the back wall's right corner, with books in rows */
+    const bs = grp(g, 2.15, 0, R.z0 + 0.2); box(0.9, 1.7, 0.3, wood, 0, 0.85, 0, bs); for (let r = 0; r < 4; r++) { box(0.86, 0.02, 0.28, solid(0x5a3a28, 0.6), 0, 0.3 + r * 0.4, 0.01, bs); let bx0 = -0.4; for (let k = 0; k < 9; k++) { const w = 0.03 + ((k * 7 + r * 3) % 4) * 0.008, h = 0.24 + ((k * 5 + r) % 3) * 0.04; box(w, h, 0.2, solid([0x8a3a3a, 0x3a5a8a, 0x4a7a4a, 0xc89a3a, 0x6a4a7a][(k + r) % 5], 0.85), bx0 + w / 2, 0.32 + r * 0.4 + h / 2, 0.02, bs); bx0 += w + 0.012; } }
+    wall(Q, 1.7, R.z0, 2.6, R.z0 + 0.4);
+    /* curtains at the window, a ceiling fan, a clock, the first jet in a frame over the sofa */
+    for (const z of [-0.65, 1.05]) box(0.05, 1.5, 0.3, solid(0xc2a45a, 0.95), R.x0 + 0.12, 1.45, z + 0.2 + (z < 0 ? 0 : 0), g);
+    box(0.03, 0.03, 1.7, solid(0x3a3a3a, 0.5), R.x0 + 0.12, 2.22, 0.2, g);
+    const fan = grp(g, 0.5, R.h - 0.18, 0.6); cyl(0.03, 0.03, 0.18, dark, 0, 0.09, 0, fan, 8); cyl(0.12, 0.12, 0.08, dark, 0, 0, 0, fan, 12); for (let i = 0; i < 4; i++) { const bl = box(0.55, 0.012, 0.11, solid(0xb08a58, 0.7), 0.3, 0, 0, fan); const bg = grp(fan, 0, 0, 0); bg.rotation.y = i * Math.PI / 2; bg.add(bl); } fan.userData.spin = true; Q.tickers.push((t) => { fan.rotation.y = t * 1.2; });
+    const clk = cv(64, 64, (x) => { x.fillStyle = "#f6f0e0"; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.strokeStyle = "#3a2a20"; x.lineWidth = 3; x.stroke(); x.lineWidth = 3; x.beginPath(); x.moveTo(32, 32); x.lineTo(32, 12); x.moveTo(32, 32); x.lineTo(46, 36); x.stroke(); });
+    const cm = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), new THREE.MeshBasicMaterial({ map: clk })); cm.position.set(R.x1 - 0.01, 1.9, 0.2); cm.rotation.y = -Math.PI / 2; cm.userData.noGlow = true; g.add(cm);
+    const jetPic = cv(128, 80, (x, Wd, Hd) => { const sk = x.createLinearGradient(0, 0, 0, Hd); sk.addColorStop(0, "#5f9fdc"); sk.addColorStop(1, "#cfe3f3"); x.fillStyle = sk; x.fillRect(0, 0, Wd, Hd); x.fillStyle = "#f4f2ea"; x.fillRect(18, 36, 90, 9); x.fillStyle = "#f2c230"; x.fillRect(20, 37, 84, 2); x.fillStyle = "#e8742b"; x.fillRect(20, 40, 84, 2); x.beginPath(); x.moveTo(18, 36); x.lineTo(10, 18); x.lineTo(22, 18); x.lineTo(30, 36); x.fill(); x.fillStyle = "#d9531b"; x.beginPath(); x.arc(16, 24, 3, 0, 7); x.fill(); });
+    box(0.64, 0.44, 0.03, wood, 0.15, 1.75, R.z0 + 0.012, g); const jp = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.36), new THREE.MeshBasicMaterial({ map: jetPic })); jp.position.set(0.15, 1.75, R.z0 + 0.03); jp.userData.noGlow = true; g.add(jp);
+    /* the doorway on the front wall, where Mum comes in: a frame, the door standing open, a mat */
+    box(0.06, 2.1, 0.06, trim, -2.2, 1.05, R.z1 - 0.01, g); box(0.06, 2.1, 0.06, trim, -1.3, 1.05, R.z1 - 0.01, g); box(0.96, 0.06, 0.06, trim, -1.75, 2.1, R.z1 - 0.01, g);
+    const door = box(0.04, 2.0, 0.86, solid(0x8a5a38, 0.7), -2.2, 1.0, R.z1 - 0.5, g); door.rotation.y = 0; box(0.7, 0.012, 0.45, solid(0x3a4a3a, 0.98), -1.75, 0.007, R.z1 - 0.3, g); }
+    /* Aunt Marcia's old box on the table: a wooden box with a lid on hinges at the back. Inside: her yellow dress from 1969, folded; her white gloves; a
      photograph of the first crew in a line */
   const bx = grp(g, ...R.box);
   const boxW = 0.44, boxD = 0.3, boxH = 0.12;
@@ -609,8 +642,8 @@ function home() {
   P.dynamic(bx);   /* the box and its lid move with the look: left unmarked, the place's merge froze the lid shut (owner, 25 November 2026: "the lid never lift") */
   box(boxW, 0.008, 0.04, solid(0xb08a40, 0.4, 0.6), 0, boxH + 0.004, -boxD / 2, bx);   /* the brass hinge strip along the back edge, that the open lid stands on */
   Q.reveal.box = (k) => { k = Number(k); lid.rotation.x = -1.62 * k; };   /* opens to just past upright, resting on its hinges */
-  person(Q, "marcia10", "marcia10", -1.0, -0.2, face(-1.0, -0.2, 0.6, 0.9), { kind: "idle" });
-  person(Q, "dee10", "dee10", 1.5, 1.6, face(1.5, 1.6, 0.2, 0.6), { kind: "idle" });
+  person(Q, "marcia10", "marcia10", -0.1, -1.72, face(-0.1, -1.72, 0.4, -0.2), { kind: "sit", seat: { top: 0.42, x: -0.1, z: -1.72, ry: 0 }, clips: ["SitIdle", "SitTalk"] });   /* on the sofa, the box on the low table in front of her (she stood in the middle of the room) */
+  person(Q, "dee10", "dee10", 1.35, -0.15, -Math.PI / 2 - 0.2, { kind: "sit", seat: { top: 0.42, x: 1.35, z: -0.15, ry: -Math.PI / 2 - 0.2 }, clips: ["SitIdle", "SitTalk"] });   /* in the armchair by the table: she stood in the corner by the door */
   Q.lookViews = { box: { p: [0.75, 1.15, -0.05], look: [0.35, 0.5, -0.58], fov: 40 } };
   Q.view = { pos: [0.3, 1.5, 2.2], look: [-0.4, 0.9, -1.2] };   /* from the doorway, not right behind Mum */
   Q.enter = () => {};

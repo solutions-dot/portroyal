@@ -25,6 +25,14 @@
 9. **Memory box**: the dress folded with its collar, buttons and creases; real glove shapes laid on it; a faded photograph of the crew line before the jet.
 10. **The last flight's window**: an oval that fits its frame (the rectangle's corners showed as dark triangles), a sunset over the sea with lit cloud streaks, the sun's glitter path, the Blue Mountains and Kingston's lights, drifting slowly past.
 
+**Later again on 30 November 2026 (looked at in screenshots, audits 0 in all eight places, `npm test` passing):**
+- **Talk camera:** the player's eye is 1.27 m (was 1.15: "you are a midget and the cast is looking over you") and the grown-up who speaks leans a little toward you (`createTalkLean`, `engine/talk-cam.js`: spine, neck and head, up to 12 degrees, eased in and out). The lean first tipped the head right back during a talk (a leaning bone has to be put back exactly each frame, not turned back); fixed and checked: the head stays within 3 degrees of its clip.
+- **Look shots:** "Look at the tail" now opens on a low shot along the plane toward the tail ("You walk back along the plane") and then frames the bird in the middle (`Q.lookFirst`, the engine's `first` option); the crew, new tail, name, trolley and magazine looks were looked at and are fine.
+- **Cabin:** shaped, padded seats with head cloths, seams, arms, belts and pockets; patterned carpet with a runner and lit aisle strips; panelled side walls with rails and a window surround; reading lights, air nozzles and call buttons over every seat; a lit ceiling panel and signs; a daytime sky of banks of cloud over the sea that drifts past.
+- **SkyWritings** opens on a fuller two-page story: masthead, a picture of the first jet over the sea, a pull quote, the Love Bird, a timeline with a small picture for each entry, and a "Did you know?" box (the stewardesses' uniforms).
+- **Aunt Marcia's house:** furnished (rug, armchair, stool, sideboard with lamp, photographs and plant, bookshelf, curtains, ceiling fan, clock, the first jet in a frame, a doorway with its door). Aunt Marcia sits on the sofa and Mum in the armchair, talking across the table with the box on it, so nobody stands in the corner.
+- **Autoplayer:** run one chapter at a time in Playwright with drawing switched off (`auto2.mjs`-style: `?auto=N&one`), it did not finish chapter 1 in 15 minutes of software rendering; the documented `--virtual-time-budget` command returned an empty log. So the playthrough is **still not run**; the steps were reached by `?shot=` views, looks and talks, and the audits.
+
 **Still open:** the chef's new voice and the engine sound have not been listened to by a person; the autoplayer did not get past the first step in the headless browser here in 7 minutes (software rendering), so the full playthrough was not run this session.
 
 ## Where things are
