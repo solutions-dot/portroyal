@@ -352,9 +352,11 @@ export function caravel({ aground = true, sails = !aground, seed = 1, shores = [
   rope([0, mainTop - 1.2, mz], [0, foreTop - 0.4, fz + 0.4], 0.02, SM.tar, g);
   rope([0, foreTop - 1.0, fz], [0, deckY(1) + 2.3, F.z(1) - 4.6], 0.02, SM.tar, g);
   if (sails) {
-    sail([[-5.0, mainTop - 2.1, mz - 0.1], [5.0, mainTop - 2.1, mz - 0.1], [5.6, deckY(0.52) + 2.4, mz - 0.6], [-5.6, deckY(0.52) + 2.4, mz - 0.6]], 0.45, g, 6);
-    sail([[-3.6, foreTop - 1.7, fz - 0.1], [3.6, foreTop - 1.7, fz - 0.1], [4.0, deckY(0.8) + 2.2, fz - 0.5], [-4.0, deckY(0.8) + 2.2, fz - 0.5]], 0.4, g, 6);
-    sail([[0, mizTop + 1.3, zz - 3.7], [0, mizTop - 4.6, zz + 3.1], [0, deckY(0.2) + 2.6, zz - 0.4], [0, deckY(0.2) + 2.6, zz - 0.4]], 0.3, g, 5);
+    /* kept in g.userData.sails, so a film can furl and set them and let them breathe (Xaymaca's departure: places.js Q.films.leave) */
+    const main = sail([[-5.0, mainTop - 2.1, mz - 0.1], [5.0, mainTop - 2.1, mz - 0.1], [5.6, deckY(0.52) + 2.4, mz - 0.6], [-5.6, deckY(0.52) + 2.4, mz - 0.6]], 0.45, g, 6);
+    const fore = sail([[-3.6, foreTop - 1.7, fz - 0.1], [3.6, foreTop - 1.7, fz - 0.1], [4.0, deckY(0.8) + 2.2, fz - 0.5], [-4.0, deckY(0.8) + 2.2, fz - 0.5]], 0.4, g, 6);
+    const mizzen = sail([[0, mizTop + 1.3, zz - 3.7], [0, mizTop - 4.6, zz + 3.1], [0, deckY(0.2) + 2.6, zz - 0.4], [0, deckY(0.2) + 2.6, zz - 0.4]], 0.3, g, 5);
+    g.userData.sails = { main: { mesh: main, yard: [mainTop - 2.1, mz - 0.1] }, fore: { mesh: fore, yard: [foreTop - 1.7, fz - 0.1] }, mizzen: { mesh: mizzen } };
   } else if (torn) {
     /* sails gone; a strip of old canvas still bent to the main yard, torn */
     const t = mesh(new THREE.PlaneGeometry(3.2, 1.2, 6, 2), M.sailOld(), -1.2, mainTop - 2.7, mz + 0.05, g);

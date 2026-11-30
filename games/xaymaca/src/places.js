@@ -767,12 +767,23 @@ function maima({ night = false } = {}) {
       }
     }
   };
+  /* the new ship's sails (owner, 29 November 2026: "any sail animation for the cloths?"): before "The new ship lifts its sails." (5 s) the main and fore
+     sails are furled up against their yards; on the caption they drop and unfurl from the yard over 2.4 s, then fill, and breathe as she gathers way. The
+     mizzen's lateen stays set, as a caravel at anchor often kept it. Each square sail hangs from a pivot at its yard, so it opens downward from there. */
+  const setSails = (ship, t) => {
+    const S = ship.userData.sails; if (!S) return;
+    for (const key of ["main", "fore"]) { const s = S[key]; if (!s.pivot) { const [y, z] = s.yard; s.pivot = new THREE.Group(); s.pivot.position.set(0, y, z); s.mesh.parent.add(s.pivot); s.mesh.position.set(0, -y, -z); s.pivot.add(s.mesh); }
+      const open = sm((t - 5.2 - (key === "fore" ? 0.5 : 0)) / 2.4); s.pivot.scale.set(1, 0.06 + 0.94 * open, 0.35 + 0.65 * open); }
+    const fill = 0.04 + 0.12 * sm((t - 6.5) / 6);
+    S.main.mesh.userData.breathe?.(t, fill, 0); S.fore.mesh.userData.breathe?.(t, fill, 1.3); S.mizzen.mesh.userData.breathe?.(t, fill * 0.8, 2.1);
+  };
   /* the ships leave: the new ship sails out of the bay */
   Q.films.leave = (t) => {
     rescue.visible = t >= 0;
     if (t < 0) return;
     for (const sh of ships) sh.userData.manned = false;   /* they are all aboard the new ship now */
     const k = sm((t - 5.5) / 22);
+    setSails(rescue, t);
     rescue.position.set(14 + 120 * k, BAY.y + 1.3, -230 - 140 * k);
     rescue.rotation.y = turnTo(Math.PI * 0.55, shipHeading(120, -140), sm((t - 1) / 4.5));   /* swings onto her course at anchor, then sails bow first */
   };
