@@ -1010,5 +1010,16 @@
   "emotion": "calm",
   "speed": 0.97,
   "stem": "c-09bf6f12"
+ },
+ {
+  "key": "Beneba|First see Mama and Cubbenah. Then come to the stone.",
+  "who": "Beneba",
+  "text": "First see Mama and Cubbenah. Then come to the stone.",
+  "spoken": "First see Mama and Cubbenah. Then come to the stone.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "beneba",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-9179ab46"
  }
 ]

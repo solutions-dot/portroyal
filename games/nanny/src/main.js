@@ -87,7 +87,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun, the far ridges and th
   envNow = e; scene.fog.color.setHex(e.fog); scene.fog.near = e.fogN; scene.fog.far = e.fogF; scene.background = scene.fog.color;
   hemi.color.setHex(e.hemi[0]); hemi.groundColor.setHex(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.setHex(e.sun[0]); sun.intensity = e.sun[1]; sunDir.set(...e.sun[2]).normalize(); sun.castShadow = SHADOWS && e.sun[1] > 0.9;
   sky.setSky(e.top, e.hor, e.stars, e.moon, Math.min(1, e.hemi[2] / 1.8)); ridges.tone(e.green, e.haze, e.light);
-  const P = PL[cur]; mist.set(P && P.backdrop ? P.backdrop.mist : -200, e.mist[0], e.mist[1]); if (P && P.toned) for (const m of P.toned) m.mat.color.setHex(e.green).multiplyScalar(0.4 + 0.6 * e.light).lerp(_tc.setHex(e.haze), m.k);   /* far land that is not part of the ridge rings takes the same haze */ ridges.group.position.y = P && P.backdrop ? P.backdrop.lift : 0;
+  const P = PL[cur]; if (P && mist.groundFor !== P) { mist.groundFor = P; mist.ground((x, z) => P.G.h(x, z)); }   /* the mist thins where the land rises into it (engine/mist.js) */ mist.set(P && P.backdrop ? P.backdrop.mist : -200, e.mist[0], e.mist[1]); if (P && P.toned) for (const m of P.toned) m.mat.color.setHex(e.green).multiplyScalar(0.4 + 0.6 * e.light).lerp(_tc.setHex(e.haze), m.k);   /* far land that is not part of the ridge rings takes the same haze */ ridges.group.position.y = P && P.backdrop ? P.backdrop.lift : 0;
   nightFill.intensity = 3.4 * clamp01((e.stars - 0.3) / 0.5);
   sunDisc.material.color.setHex(e.sun[0]); sunDisc.material.opacity = e.stars > 0.5 ? 0 : Math.min(1, e.light * 1.2); sunDisc.visible = sunDisc.material.opacity > 0.02;
 }
@@ -409,7 +409,8 @@ const wantsTalk = (n) => !n.extra && !n.talked && !n.hidden && (TALK_TARGETS[sta
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
 function startTalk(n) {
   if (busy || frozen || HORN.on) return; talkFull = wantsTalk(n); const id = ALIAS()[n.id] || n.id;
-  if (talkFull) lines = [...TALK[id](story)]; else { const later = (LATER[id] || LATER[n.id] || (() => ['...']))(story); lines = [{ who: n.who, text: later[n.heard++ % later.length] }]; }
+  const ctx = { others: (TALK_TARGETS[stage] || []).filter((x) => x !== n.id).every((x) => byId(x)?.talked) };   /* has the player seen everyone else this step asks for? */
+  if (talkFull) lines = [...TALK[id](story, ctx)]; else { const later = (LATER[id] || LATER[n.id] || (() => ['...']))(story, ctx); lines = [{ who: n.who, text: later[n.heard++ % later.length] }]; }
   convoForced = false; openConvo(lines, null, n);
 }
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }

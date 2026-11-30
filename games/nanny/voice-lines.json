@@ -418,5 +418,12 @@
   "text": "Today, the town is called Moore Town.",
   "emotion": "neutral",
   "speed": 0.93
+ },
+ {
+  "key": "The paper. \"granted unto Nanny a free Negroe and the people under command her & their heirs & Assigns for ever a parcell of land containing 500 acres in the parish of Portland.\" These are the real words, from a clerk’s short copy. The spelling is his.",
+  "stem": "n-23e6c413",
+  "text": "The paper. Granted unto Nanny, a free Negro, and the people under command her, and their heirs and assigns for ever, a parcel of land containing five hundred acres in the parish of Portland. These are the real words, from a clerk's short copy. The spelling is his.",
+  "emotion": "calm",
+  "speed": 0.9
  }
 ]
