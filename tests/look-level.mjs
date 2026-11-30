@@ -22,7 +22,7 @@ test('every game tells its look scene how to level the view', () => {
   for (const g of readdirSync('games').filter((d) => !d.startsWith('_'))) {
     let src; try { src = readFileSync(`games/${g}/src/main.js`, 'utf8'); } catch { continue; }
     const m = src.match(/(createLookShot|makeLooks)\(\{/); if (!m) continue;
-    if (!/level:\s*\(\)\s*=>/.test(src.slice(m.index, m.index + 3000))) bad.push(`${g}: ${m[1]} has no level()`);
+    if (!/level:\s*\(\s*\w*\s*\)\s*=>/.test(src.slice(m.index, m.index + 3000))) bad.push(`${g}: ${m[1]} has no level()`);
   }
   assert.deepEqual(bad, []);
 });
