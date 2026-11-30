@@ -729,8 +729,7 @@ ON[65] = () => { unlock('recovery'); unlock('help'); unlock('compare'); };
 /* ---------- chapter 6: today ---------- */
 ON[70] = () => { weather(0.05, 0, ENV.day); setBedsFor('after'); };
 function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong pick shows the right answer and why, a pause, then the next question */
-  const items = list.slice(round).map((R) => ({ q: R.q, note: R.note, opts: R.opts, why: (R.opts.find((o) => o.ok) || {}).say }));
-  runQuiz({ title, items, sound: uiSound, fast: QUICK }).then(() => done());
+  runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
 }
 function kitQuiz(round) {
   quiz(KIT, round, () => { unlock('kit'); card('A good kit', ['You packed well: water, food that keeps, a torch, a radio, a charged phone, medicine and papers in a bag.', 'A kit is small, but it helps a lot.'], [{ t: 'Next', go: () => { hideCard(); quiz(STORMS, 0, () => { unlock('storms'); card('Jamaica\'s storms', ['Hurricanes are not new to Jamaica. They come, and people get ready and rebuild.', 'Read about the earlier storms in your Journal.'], [{ t: 'Done', go: () => { hideCard(); setStage(73); } }], { col: true }); }); } }], { col: true }); });

@@ -334,5 +334,61 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "What was Lewis Hutchinson tried for?",
+  "stem": "n-2dda724e",
+  "text": "What was Lewis Hutchinson tried for?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The court tried him for the one killing its witnesses had seen.",
+  "stem": "n-23f15635",
+  "text": "The court tried him for the one killing its witnesses had seen.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why were Juba and Cudjoe not heard in court?",
+  "stem": "n-c5caac34",
+  "text": "Why were Juba and Cudjoe not heard in court?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The law shut out the people who knew most.",
+  "stem": "n-53b99250",
+  "text": "The law shut out the people who knew most.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which of these was printed in 1773, the year he died?",
+  "stem": "n-a2d7ae52",
+  "text": "Which of these was printed in seventeen seventy-three, the year he died?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The watches first appear in a book of 1828. The travellers were never named.",
+  "stem": "n-8cfef1ad",
+  "text": "The watches first appear in a book of eighteen twenty-eight. The travellers were never named.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "How many people did he kill?",
+  "stem": "n-5377ae85",
+  "text": "How many people did he kill?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Every number you may hear is a guess.",
+  "stem": "n-cc902348",
+  "text": "Every number you may hear is a guess.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

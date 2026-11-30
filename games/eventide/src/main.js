@@ -20,7 +20,7 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
-import { runQuiz, quizOpen, closeQuiz } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
+import { runQuiz, quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
@@ -523,15 +523,11 @@ $('reset').onclick = () => { if (fading || frozen) return; closeJournal(); reset
 /* ---------- things to do. ACTIONS[chapter](P) makes that chapter's list. A thing shows as a button when you stand at it. ---------- */
 function placeThing(P, k) { const [x, z] = P.beds[TIDY[k].where]; P.things[k].position.set(x, 0.64, z); }
 function sortCards(k = 0) {   /* chapter 6: fact, opinion or rumour (engine/quiz.js). Four cards: one of each kind first; the other two stay in the journal. */
-  const items = [0, 1, 5, 3].slice(k).map((i) => SORT[i]).map((c) => ({ q: c.text, note: 'Is this a fact, an opinion or a rumour?', opts: SORT_KINDS.map((t, j) => ({ t, ok: j === c.kind })), why: c.why }));
+  const items = sortItems({ prompt: 'Is this a fact, an opinion or a rumour?', bins: SORT_KINDS.map((t, j) => [j, t]), cards: SORT.map((c) => [c.text, c.kind, c.why]), pick: [0, 1, 5, 3].slice(k) });   /* the shared builder (engine/quiz.js) */
   runQuiz({ title: 'Fact, opinion or rumour?', items, sound: uiSound, fast: QUICK }).then(() => { unlock('facts'); setStage(62); });
 }
-function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a time (engine/quiz.js); four steps, each answer gives its year */
-  const items = [];
-  for (let i = k; i < Math.min(TIMELINE.length - 2, k + 4); i++) {
-    const opts = [i, i + 1, i + 2].filter((j) => j < TIMELINE.length), order = i % 2 ? opts.slice().reverse() : opts.length > 2 ? [opts[1], opts[0], opts[2]] : opts;
-    items.push({ q: i ? 'What came next?' : 'What came first?', note: i ? 'So far: ' + TIMELINE[i - 1].year + '. ' + TIMELINE[i - 1].text : 'Tap the thing that happened first.', opts: order.map((j) => ({ t: TIMELINE[j].text, ok: j === i })), why: TIMELINE[i].year + ': ' + TIMELINE[i].text });
-  }
+function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a time, four steps, each answer gives its year (engine/quiz.js orderItems) */
+  const items = orderItems(TIMELINE, { from: k, count: 4 });
   runQuiz({ title: 'The story in order', items, sound: uiSound, fast: QUICK }).then(() => setStage(72));
 }
 /* the looks: what the camera frames, what moves, and the words (a card or a talk keeps only what the picture cannot say) */

@@ -131,5 +131,103 @@
   "text": "Who you are. You are a child who lives near Slipe Pen Road, in Kingston. Gran visits her friend at the Eventide Home. You go with her. You and Gran are fictional. The Home and the fire are real.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "\"The fire began just after one in the morning.\"",
+  "stem": "n-3f5c9581",
+  "text": "The fire began just after one in the morning.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A fact. Witnesses and the police said so at the time.",
+  "stem": "n-c6d6c4ee",
+  "text": "A fact. Witnesses and the police said so at the time.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"I think that old ward should have been replaced long ago.\"",
+  "stem": "n-644f455e",
+  "text": "I think that old ward should have been replaced long ago.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "An opinion. It is what one person thinks.",
+  "stem": "n-4f2feadd",
+  "text": "An opinion. It is what one person thinks.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"Somebody told me they know who did it.\"",
+  "stem": "n-dc7d7714",
+  "text": "Somebody told me they know who did it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A rumour. Nobody has ever proved who, or if, anyone did it.",
+  "stem": "n-bf144c2f",
+  "text": "A rumour. Nobody has ever proved who, or if, anyone did it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"More than 140 women died.\"",
+  "stem": "n-a6de320b",
+  "text": "More than one hundred and forty women died.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A fact. Reports give numbers from 144 to 157.",
+  "stem": "n-efdabd7d",
+  "text": "A fact. Reports give numbers from one hundred and forty-four to one hundred and fifty-seven.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What came first?",
+  "stem": "n-3d7585e7",
+  "text": "What came first?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "1870: The Home opens on Slipe Pen Road.",
+  "stem": "n-78692610",
+  "text": "Eighteen seventy: The Home opens on Slipe Pen Road.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What came next?",
+  "stem": "n-80fd5a8d",
+  "text": "What came next?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "20 May 1980: The Myers Ward burns in the night.",
+  "stem": "n-974db9cb",
+  "text": "The twentieth of May nineteen eighty: The Myers Ward burns in the night.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "26 May 1980: A day of national mourning. One grave in the park.",
+  "stem": "n-69bd2808",
+  "text": "The twenty-sixth of May nineteen eighty: A day of national mourning. One grave in the park.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "May 1981: A court finds nobody can be blamed in law.",
+  "stem": "n-147b288d",
+  "text": "May nineteen eighty-one: A court finds nobody can be blamed in law.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

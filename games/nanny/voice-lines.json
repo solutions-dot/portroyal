@@ -425,5 +425,61 @@
   "text": "The paper. Granted unto Nanny, a free Negro, and the people under command her, and their heirs and assigns for ever, a parcel of land containing five hundred acres in the parish of Portland. These are the real words, from a clerk's short copy. The spelling is his.",
   "emotion": "calm",
   "speed": 0.9
+ },
+ {
+  "key": "A paper gave Nanny 500 acres. How do we know?",
+  "stem": "n-99974617",
+  "text": "A paper gave Nanny five hundred acres. How do we know?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A paper from 1740 says so. It was written down.",
+  "stem": "n-207805a2",
+  "text": "A paper from seventeen forty says so. It was written down.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Nanny caught bullets and sent them back. How do we know?",
+  "stem": "n-d9d11901",
+  "text": "Nanny caught bullets and sent them back. How do we know?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Maroon families tell this story. It is not in the old papers.",
+  "stem": "n-e78fb929",
+  "text": "Maroon families tell this story. It is not in the old papers.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You led Phibba up the back trail. How do we know?",
+  "stem": "n-b249d81e",
+  "text": "You led Phibba up the back trail. How do we know?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You and Phibba were made up for this game.",
+  "stem": "n-c8ea9660",
+  "text": "You and Phibba were made up for this game.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The path was too narrow for two people. How do we know?",
+  "stem": "n-f8347452",
+  "text": "The path was too narrow for two people. How do we know?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A planter wrote it in a book in 1793.",
+  "stem": "n-f7a3a01f",
+  "text": "A planter wrote it in a book in seventeen ninety-three.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

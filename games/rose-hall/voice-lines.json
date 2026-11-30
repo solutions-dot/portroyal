@@ -817,5 +817,61 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Annie Palmer had three husbands.",
+  "stem": "n-3e09b425",
+  "text": "Annie Palmer had three husbands.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The records show one husband, John Rose Palmer.",
+  "stem": "n-86dd1f3b",
+  "text": "The records show one husband, John Rose Palmer.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Annie Palmer was buried in Montego Bay in July 1846.",
+  "stem": "n-4dfcb7df",
+  "text": "Annie Palmer was buried in Montego Bay in July eighteen forty-six.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The burial is in the church records.",
+  "stem": "n-a83a5eb2",
+  "text": "The burial is in the church records.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A man named Takoo killed her in 1831.",
+  "stem": "n-56fec7ef",
+  "text": "A man named Takoo killed her in eighteen thirty-one.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Takoo comes from a novel of 1929.",
+  "stem": "n-c96cbb52",
+  "text": "Takoo comes from a novel of nineteen twenty-nine.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The white monument in the church is to Rosa Palmer.",
+  "stem": "n-144d812c",
+  "text": "The white monument in the church is to Rosa Palmer.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Its words name Mrs Rosa Palmer, who died in 1790.",
+  "stem": "n-f8392475",
+  "text": "Its words name Missus Rosa Palmer, who died in seventeen ninety.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

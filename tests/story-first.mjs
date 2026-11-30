@@ -1,7 +1,7 @@
 /* the story-first engine pieces (docs/STANDARD.md, "Story first"; docs/plans/story_first_plan.md, Phase 1) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTime, judge, trimQuiz, scoreLine, QUIZ_MAX } from '../engine/quiz.js';
+import { readTime, judge, trimQuiz, scoreLine, QUIZ_MAX, replyClips, quizLines, sortItems, orderItems } from '../engine/quiz.js';
 import { yawTo, angleDiff, easeAngle, talkAim, createTalkCam, speakerHead } from '../engine/talk-cam.js';
 import { recapItems, RECAP_MAX } from '../engine/recap.js';
 import { bannerWanted, BANNER_MS, BUSY_IDS } from '../engine/hud.js';
@@ -12,7 +12,24 @@ test('quiz: a wrong pick names the right answer and says why; a right pick says 
   const w = judge(item, 0); assert.equal(w.ok, false); assert.equal(w.right, 1); assert.match(w.line, /Gilbert was in 1988\. The 1780 storm came first\./);
   const w2 = judge(item, 2); assert.match(w2.line, /^Not that one\. The 1780 storm came first\.$/);
   const noWhy = { ...item, why: undefined }; assert.match(judge(noWhy, 2).line, /The answer is: The 1780 storm\./, 'with no why, the line still names the right answer');
-  const r = judge(item, 1); assert.equal(r.ok, true); assert.equal(r.line, 'The 1780 storm came first.');
+  const r = judge(item, 1); assert.equal(r.ok, true); assert.equal(r.line, 'Correct. The 1780 storm came first.');
+});
+
+test('quiz: every reply is read as two clips, its opening then the line; quizLines lists all a quiz can say', () => {
+  assert.deepEqual(replyClips(item, 1), ['Correct.', 'The 1780 storm came first.']);
+  assert.deepEqual(replyClips(item, 0), ['Gilbert was in 1988.', 'The 1780 storm came first.']);
+  assert.deepEqual(replyClips(item, 2), ['Not that one.', 'The 1780 storm came first.']);
+  const kit = { q: 'Which goes in the kit?', opts: [{ t: 'A torch', ok: true, say: 'Yes! A torch works when the power is off.' }, { t: 'A TV', say: 'Not quite. A TV needs power.' }] };
+  assert.deepEqual(replyClips(kit, 0), ['Correct.', 'A torch works when the power is off.'], 'the reason can sit on the right option; a leading Yes! is not said twice');
+  assert.deepEqual(replyClips(kit, 1), ['Not quite. A TV needs power.', 'A torch works when the power is off.']);
+  const L = quizLines([item]); for (const t of ['Which storm came first?', 'Correct.', 'Not that one.', 'Gilbert was in 1988.', 'The 1780 storm came first.', 'You got all 1. Well done!', 'You got 0 of 1. Well done for trying!']) assert.ok(L.includes(t), t);
+});
+
+test('quiz: the shared builders make sorting and ordering quizzes', () => {
+  const s = sortItems({ prompt: 'Saw or heard?', bins: [['saw', 'I saw it'], ['heard', 'I heard it']], cards: [['Water', 'saw', 'You saw it.'], ['A rumour', 'heard', 'You heard it.']], pick: [1] });
+  assert.equal(s.length, 1); assert.equal(s[0].q, 'A rumour'); assert.equal(s[0].opts.findIndex((o) => o.ok), 1); assert.equal(s[0].why, 'You heard it.');
+  const steps = [1, 2, 3, 4, 5].map((n) => ({ year: String(1900 + n), text: 'Step ' + n }));
+  const o = orderItems(steps); assert.equal(o.length, 3); assert.equal(o[0].q, 'What came first?'); for (const [i, it] of o.entries()) assert.equal(it.opts.find((x) => x.ok).t, 'Step ' + (i + 1));
 });
 
 test('quiz: 3 or 4 questions at most, a reading pause long enough for a young reader, a kind score line', () => {

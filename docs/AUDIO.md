@@ -106,6 +106,10 @@ Stems are `n-<sha1 of the words, 8>` for the Narrator and `c-<sha1 of "who|words
 
 `tools/audio/coverage.mjs` now also finds both kinds, so `tests/voice-coverage.mjs` fails on them: both branches of a two-way line, and every story caption (`toldCaptions`: a game's `SAY` table, and words written into `say('...')` or Bog Walk's `say('', '...')`; a string followed by another string is Bog Walk's speaker; a game's own layout self-test, a `say()` on a line that also calls `check()`, is not play). All sixteen games report 0 without a recording. Info cards are read too (every `CARDS` entry in every game has a clip; Nanny Town's two old warning cards do not, and do not show, since warning cards are off).
 
+## Quizzes read aloud (30 November 2026)
+
+Every quiz in the ten games with the quiz panel is read by the Narrator (`06d22dff-...`, speed 0.95; questions curious, lines calm): 136 game lines (each question and each reply line, the first four questions of each quiz, as `runQuiz` asks them) and 16 shared clips ("Correct.", "Not that one.", and "You got N of M." with "Well done!" or "Well done for trying!" for quizzes of 1 to 4 questions), recorded once into `tools/audio/shared-quiz/` and copied into each game by `node tools/audio/quiz-lines.mjs --shared`. Spoken respellings: "DC-9s" is said "DC-nines", Takoo "Tah-koo". All levelled to -19 LUFS; lengths checked against the words. How the quiz plays them: `docs/ENGINE.md`, "The quiz reads itself aloud".
+
 ## The "Mom" voice (29 November 2026)
 
 The owner added a new saved voice, "Mom" (an older lady, 70s to 80s, Cartesia `94c16693-c1c0-4321-a4bb-70a41729cd0d`), so the grandmothers do not all sound the same: "Old Jamaican lady" had six of them. Kendal's Gran (32 lines) and Eventide's Miss Iris (20 lines) now speak in it, story and repeat lines alike (`tools/audio/kendal-cast.mjs`, `tools/audio/eventide-cast.mjs`, then `tools/audio/recast-voice.mjs`). Still on "Old Jamaican lady": Morant Bay's Gran, Grandma Adina, Windrush's Pearl and Tivoli's Miss Pearl.

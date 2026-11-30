@@ -208,5 +208,110 @@
   "text": "A special train came at ten to twelve. It brought coffins for the men.",
   "emotion": "neutral",
   "speed": 0.93
+ },
+ {
+  "key": "Water at my boots",
+  "stem": "n-36e26303",
+  "text": "Water at my boots",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You saw this yourself.",
+  "stem": "n-88dcaea9",
+  "text": "You saw this yourself.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"80 men are dead\"",
+  "stem": "n-dca231bb",
+  "text": "Eighty men are dead",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You heard this. The first reports were wrong.",
+  "stem": "n-87e8c65b",
+  "text": "You heard this. The first reports were wrong.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The torches going out",
+  "stem": "n-946c06c8",
+  "text": "The torches going out",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"A board was taken off at the dam\"",
+  "stem": "n-46c66ebf",
+  "text": "A board was taken off at the dam",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You heard this. It is a guess, not a fact.",
+  "stem": "n-ed573860",
+  "text": "You heard this. It is a guess, not a fact.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "33 men died.",
+  "stem": "n-b77a86e1",
+  "text": "Thirty-three men died.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "We know this. The newspaper counted them.",
+  "stem": "n-06714313",
+  "text": "We know this. The newspaper counted them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Someone opened a gate at the dam.",
+  "stem": "n-e458e153",
+  "text": "Someone opened a gate at the dam.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "This is a guess. Nobody proved it.",
+  "stem": "n-df365524",
+  "text": "This is a guess. Nobody proved it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why the water really came.",
+  "stem": "n-39f94d95",
+  "text": "Why the water really came.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Nobody knows. Even the newspaper in 1904 said so.",
+  "stem": "n-b2b89cba",
+  "text": "Nobody knows. Even the newspaper in nineteen oh four said so.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Sand piled up, then broke, and let the water in.",
+  "stem": "n-ea2abc32",
+  "text": "Sand piled up, then broke, and let the water in.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "This is a guess too. Nobody proved it.",
+  "stem": "n-7882d88c",
+  "text": "This is a guess too. Nobody proved it.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

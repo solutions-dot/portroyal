@@ -10,7 +10,7 @@ import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { runQuiz, quizOpen, closeQuiz } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/bog-walk/src/main.js: Bog Walk 1904: The Tube. The script is docs/games/bog-walk.md, "The build script (agreed with the owner, 13 Nov 2026)".
@@ -539,7 +539,7 @@ function pickOrder(b) {
   if (PZ.i >= PZ.items.length) { $('pzmsg').textContent = PZ.years ? 'Yes! That is the order it happened.' : 'Yes! That is the journey of the water.'; $('pzdone').hidden = false; $('pzdone').focus({ preventScroll: true }); } else $('pzmsg').textContent = PZ.years ? 'Good. What came next?' : 'Good. ' + it[1] + ' What comes next?';
 }
 function openSort(set, done) {   /* set: { title, prompt, bins: [[key, label]], cards: [[text, key, reply]], pick } in the shared quiz (engine/quiz.js): four cards, a wrong pick shows the right one */
-  keys.clear(); const items = (set.pick || [0, 1, 2, 3]).map((i) => set.cards[i]).filter(Boolean).map(([text, key, reply]) => ({ q: text, note: set.prompt, opts: set.bins.map(([k, label]) => ({ t: label, ok: k === key })), why: reply }));
+  keys.clear(); const items = sortItems({ ...set, pick: set.pick || [0, 1, 2, 3] });   /* the shared builder (engine/quiz.js) */
   runQuiz({ title: set.title, items, sound: uiSound, fast: QUICK }).then(() => { if (done) done(); });
 }
 function closePuzzle(done) { if ($('puzzle').hidden) return; $('puzzle').hidden = true; $('pztray').hidden = false; if (done && PZ.done) { const f = PZ.done; PZ.done = null; f(); } }

@@ -123,7 +123,7 @@ Each game is a story a child takes part in, and it must never feel tedious. Task
 10. **A chapter takes about 5 to 8 minutes.** Time it before and after a change. Trim what does not teach first.
 11. **Nothing may make a game longer** without the owner. The end-of-game recap sits on the final card only.
 
-**Quizzes** use `engine/quiz.js`: 3 or 4 questions, a wrong pick shows the right answer with one short line why, a short pause, then the next. Never a fail screen.
+**Quizzes** use `engine/quiz.js`: 3 or 4 questions, a wrong pick shows the right answer with one short line why, a short pause, then the next. Everything is read aloud (the question, "Correct." or "Not that one." and the line, the score), and sorting or ordering quizzes are built with `sortItems` and `orderItems`, never by the game (`docs/ENGINE.md`). Never a fail screen.
 
 **Sources.** A fact added to a game must be in that game's facts doc (`docs/games/<game>.md`) with its source, or be marked fictional or general on its journal page. What could not be checked is listed in `docs/plans/story_first_plan.md`, section 5.
 
