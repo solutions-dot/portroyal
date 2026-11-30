@@ -3,6 +3,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships, their gear and the shark are built in ships.js.
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/shark-papers/people). */
+import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { writtenPage } from "../../../engine/page.js";
@@ -365,41 +366,35 @@ function deck() {
   sparrow.position.set(205, SEA + 1.5, -46);
   sparrow.rotation.y = -1.9;
   Q.group.add(sparrow);
-  const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rudder: true, gear: false });
+  /* the Sparrow's gig pulling over (owner, 30 November 2026: the crew were "blocks", the boat came stern first, and alongside the men sat with the oars
+     loose): two oarsmen, each pulling his own pair, facing the stern as rowers do, their hands on the oars' grips through every stroke, and a seaman
+     at the tiller facing the bow. Real people the whole way, riding in the boat; she comes bow first. */
+  const gigTh = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "none", rudder: true, gear: false }).userData.thwarts || [-1.6, -0.5, 0.5, 1.6];
+  const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rowAt: [gigTh[1], gigTh[2]], rudder: true, gear: false, mask: true });   /* the sea stays out of her (owner, 30 November 2026: "water looks like its in the boat") */
   dyn(gig);
-  /* her crew, seen far off: four at the oars and Mr Wylie in the stern. Plain shapes; they are hidden when the boat is near. */
-  const crew = grp(gig);
-  for (const [x, c] of [[-1.5, 0x26345a], [-0.5, 0xb8a888], [0.3, 0x9a4a3c], [1.1, 0xb8a888], [1.7, 0x5a6a80]]) {
-    box(0.4, 0.5, 0.28, solid(c, 1), x, 0.82, 0, crew);
-    mesh(new THREE.SphereGeometry(0.11, 8, 6), solid(x < -1 ? 0x18181a : 0xa87856, 1), x, 1.2, 0, crew);
-  }
-  crew.traverse((o) => (o.userData.noBatch = true));
   Q.group.add(gig);
   const GIG = { p: 0.12, max: 0.3, from: [196, -40], to: [half(2.2) + 1.25, 2.2] };
-  /* her crew once she lies alongside: three seamen sitting on her thwarts (owner's film review, 29 November 2026: the boat came alongside empty, the
-     plain far-off shapes having been hidden). They are real people, shown only when she is there; far off, the plain shapes row her. */
-  const boatMen = [];
-  {
-    const pose = new THREE.Object3D(); pose.position.set(GIG.to[0], SEA - 0.16, GIG.to[1]); pose.rotation.y = Math.PI / 2; pose.updateMatrixWorld(true);
-    const th = gig.userData.thwarts || [-1.6, -0.5, 0.5, 1.6], top = SEA - 0.16 + (gig.userData.seatTop ?? 0.42), v = new THREE.Vector3();
-    [["sp_seaman", th[0]], ["sp_seaman2", th[1]], ["sp_seaman3", th[2]]].forEach(([look, x]) => {
-      v.set(x, 0, 0).applyMatrix4(pose.matrixWorld);
-      boatMen.push(Q.id + "-" + Q.ambient.length);
-      crowd(Q, look, v.x, v.z, 0, { kind: "sit", seat: { top, x: v.x, z: v.z, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
-    });
-  }
-  const showMen = (on) => { for (const n of Q.extras || []) if (boatMen.includes(n.id)) n.m.visible = on; };
+  const seatTop = gig.userData.seatTop ?? 0.42, crewIds = [];
+  gig.userData.rowers.forEach((r, i) => { crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, i ? "sp_seaman2" : "sp_seaman", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: r.seat, z: 0, ry: -Math.PI / 2 }, clip: "SitIdle", rows: i }); });
+  crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, "sp_seaman3", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: gigTh[0], z: 0, ry: Math.PI / 2 }, clip: "SitIdle" });
+  let crewLast = null;
+  const crewTick = (t, pulling = true) => {   /* their clips, their seats, and each oarsman rowing: both hands on his grips, his body leaning into the stroke (engine/oarhands.js) */
+    const dt = crewLast === null ? 0 : Math.max(0, Math.min(0.1, t - crewLast)); crewLast = t;
+    for (const n of Q.extras || []) { if (!crewIds.includes(n.id) || !n.m.parent) continue; n.ctl.mx.update(dt); n.ctl.tick?.(dt);
+      const r = n.rows !== undefined ? gig.userData.rowers[n.rows] : null; if (!r) continue; n.m.updateMatrixWorld(true);
+      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0, dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
+      n.m.updateMatrixWorld(true); }
+  };
   const placeGig = (t) => {
     const k = GIG.p,
       along = k >= 1,
       x = along ? GIG.to[0] : GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
       z = along ? GIG.to[1] : GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k;
     gig.position.set(x, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, z);
-    gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]) + Math.PI;
-    crew.visible = !along;
-    showMen(along);
+    gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]);   /* bow first (the bow is the boat's +x) */
     if (!along) rowStroke(gig, t * 2.4, true);
     else rowStroke(gig, 0, false);
+    crewTick(t, !along);
   };
   Q.tickers.push((t, dt) => {
     if (GIG.film) return;   /* the camera scene "alongside" moves her itself */
@@ -547,7 +542,7 @@ function deck() {
     _nose = new THREE.Vector3();
   const sm = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
   Q.films.catch = (t) => {
-    const hands = [Q.people.find((n) => n.id === "fitton"), Q.people.find((n) => n.id === "cato"), ...Q.extras.slice(0, 3)].filter(Boolean);
+    const hands = [Q.people.find((n) => n.id === "fitton"), Q.people.find((n) => n.id === "cato"), ...Q.extras.filter((n) => !n.riding).slice(0, 3)].filter(Boolean);
     if (t < 0) {
       if (film.homes)
         hands.forEach((n, i) => {
@@ -645,18 +640,15 @@ function deck() {
       return;
     }
     GIG.film = true;
-    if (t < 28.9) showMen(false);
     const row = sm(t / 24),
       k = 0.72 + 0.25 * row,
       ax = GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
       az = GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k,
-      heading = Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]) + Math.PI,
+      heading = Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]),
       last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she turns and lays herself along the side */
     gig.position.set(ax + (GIG.to[0] - ax) * last, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az + (GIG.to[1] - az) * last);
     gig.rotation.y = heading + (Math.PI / 2 - heading) * last;
-    crew.visible = t < 24;   /* the plain far-off rowers: seen only from afar */
-    showMen(t >= 28.9);   /* and once she lies alongside, her real crew on the thwarts */
-    rowStroke(gig, t * 2.4, t < 29);
+    rowStroke(gig, t * 2.4, t < 29); crewTick(t, t < 29);
   };
   /* ---- people: each with something to do ---- */
   person(Q, "cato", "cato", -1.5, 1.6, face(-1.5, 1.6, 1.6, 3.6), { kind: "watch", at: [-40, 40], idles: ["IdleM"], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });
@@ -889,7 +881,7 @@ function quay() {
   hulk.position.set(120, SEA + 4.2, -130);
   hulk.rotation.y = -0.7;
   Q.group.add(hulk);
-  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false });
+  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
   Q.tickers.push((t) => {
@@ -898,7 +890,7 @@ function quay() {
     wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
     rowStroke(wherry, t * 2.2, true);
   });
-  const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true });
+  const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
   stepsBoat.position.set(-10.2, SEA - 0.16, -3.7);
   Q.group.add(dyn(stepsBoat));
   Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));

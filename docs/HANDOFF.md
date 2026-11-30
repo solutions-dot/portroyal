@@ -1,3 +1,79 @@
+# Handoff: where the work stopped (30 November 2026)
+
+PR 210 was merged to `main` on 30 November 2026 at the owner's request, so the owner could test it. The work below was not in it. Read `CLAUDE.md` first (all 19 rules), then this list. Work on a new branch from `main`, open a PR, and merge only when the owner asks.
+
+## 0. Rowing crew and oar hands: checked and finished on 30 November 2026 (docs/ENGINE.md, "Rowing and paddling"). It was saved earlier as "WIP: rowing crew and oar hands, not yet checked".
+
+- `engine/boats.js`: `rowBoat({ oars: 'rowing', rowAt: [x1, x2] })` now gives one pair of oars to each rowing seat, with `userData.rowers` (seat, pin, oars) and a grip point on each oar (`userData.grip`, along the oar's local z).
+- `games/shark-papers/src/main.js`: an extra with `ride` sits in a boat (`ride.add(model)`, on the seat, `SitIdle`).
+- `games/shark-papers/src/places.js`: the gig has real seated rowers on two thwarts, not box figures. `crewTick(t)` puts each hand on the nearest oar grip with `reachTo` (`engine/grip.js`). The extra `+ Math.PI` on the gig's heading is gone (the owner: "boat is also turned the wrong way"), in `placeGig` and in `films.alongside`.
+- `engine/oarhands.js` (new, used by nothing yet): `pull(model, points, { lean })` leans the spine and puts each hand on the nearest grip; `strokeLean(phase)`.
+- It builds. No screenshot has been taken yet.
+
+## 1. Next, in this order
+
+1. Done (30 November 2026): **Rowing and paddling as one engine standard** (owner, 30 November 2026: "if that row effect fixes Xamaca.. that would be good as they dont grip and move with both arms for the oars", "we dont have a rowing clip.. but its not great").
+   - Use `engine/oarhands.js` `pull()` in the Shark Papers `crewTick` (instead of its own `reachTo` loop), with `lean: strokeLean(t * 2.4)` to match `rowStroke`.
+   - Use it in Xaymaca's canoe crew ticker (`games/xaymaca/src/places.js`, about lines 238 to 280). The grips are the paddle's top (local 0, 0, 0) and the lower shaft (about 0, -0.45, 0); `paddle()` is at about line 184. Both hands must hold the paddle, and the body leans with the stroke.
+   - Check the arms do not twist or pass through the body. Check the lean does not trip the posture test (`tests/posture*.mjs`, `tools/review/posture-probe.mjs`).
+   - Screenshots: Shark Papers `?shot=film&key=alongside&at=4,14,22,30`, plus the gig at the steps; Xaymaca's canoe film. Confirm the boat goes bow first.
+   - Document it in `docs/ENGINE.md` and `docs/CAST_MOTION.md`.
+2. **Shark Papers, the owner's reports** (the owner: "this game needs a careful review"):
+   - The view through the spyglass needs a much better picture.
+   - The flags scene (the hoist) is incomplete.
+   - Mr Cato's and Ben's shirts have jagged sleeve edges and speckles. The owner saw the same in Port Royal. Run `tools/review/full-check.mjs` (rule 15).
+   - The boat "still needs work" (item 0 and 1.1).
+3. **Shark Papers review findings** (a read-only review, 30 November 2026):
+   - **The steps can't be seen.**
+     - The goal says "Carry Mr Fitton's box to the boat at the steps." (`steps.js:37`, `content.js:33`).
+     - The steps and boat at x -10.2 (`places.js:901-906`) sit under the Nancy's bow. The Nancy is 23.5 m long, centred at (0, -6.35), so the boat's far half is inside her hull.
+     - The box is put down out of sight (`steps.js:55`), and the quay rail blocks the way down (`places.js:712`).
+     - Move the steps and boat to about x -20, clear of the bow and bowsprit.
+     - Then add audit checks for a model inside another and for a goal target that cannot be seen (rule 8).
+   - **"The hatch" (chapter 2) is under the stowed boat** (`places.js:298-306`). The letter is laid half under its stern (`steps.js:48-54`).
+     - Lay the sheets on the open deck, and say "on the deck" (Fitton's own account says "dried on deck").
+     - Change the words in `steps.js:26`, `content.js:28,30,71,102,103`.
+   - **A quiz wrong answer is partly true.** "In the captain's cabin" (`content.js:127`) is marked wrong, but the court page (`content.js:64`) says papers were hidden there. Use a plainly false answer such as "In a bottle", and record its clip.
+   - **The salt pork** (`steps.js:18`, on the pin rail at `steps.js:50`): put it on the harness cask (`places.js:311`), or have Fitton say where it is.
+   - **"Take my glass"** (`content.js:26`): the glass lies on the companion (`places.js:354`). A clearer line: "My glass is on the companion."
+   - **Hard words with no explanation:**
+     - "boatswain" (`steps.js:14`);
+     - "bullock" (`content.js:25`);
+     - "halyard" and "hoist" (`steps.js:67`);
+     - "supercargo" (`steps.js:70`);
+     - "neutral" (`steps.js:69`, `content.js:34`).
+     - Add a plain journal line for each, or use simpler words.
+   - **Lines too long:**
+     - `steps.js:70` has 24 words. Use "One letter began: 'The bearer hereof...'", with the full quote in Dig deeper.
+     - `steps.js:69` and the dawn and catch cards (`content.js:69-70`) have 13 words each.
+   - **The Ferret is not at Port Royal**, but chapter 3 says "The Ferret is home." (`content.js:18`). Add her at a mooring, or drop the line.
+   - **History check:** Ben says "Americans are not in it." (`content.js:32`), but in 1799 the US was in the Quasi-War with France. Consider "Americans are not at war with Britain."
+   - **Doc fixes in `docs/games/shark-papers.md`:**
+     - line 133 says no judge is shown, but one is built;
+     - line 51's "landing steps with a boat" is true only in code.
+   - Any changed line needs a new recording (`docs/AUDIO.md`; `tools/audio/coverage.mjs shark-papers` must report 0 missing).
+4. **Nanny Town**:
+   - The triangle budget is still over (450,000): town about 657k, estate 608k, lookout 503k, New Nanny Town 473k. The town has 395 draw calls against 220.
+   - In the town, people are most of the cost; in the estate, the nearby trees.
+   - Faces have not been re-checked since the skin glow (`engine/skin.js`). Run the face check at night.
+5. **Older open items:**
+   - Garvey's two films (the Yarmouth, 1919; the deportation voyage, 1927).
+   - A test that every cinematic has the skip X.
+   - Tivoli: the front policeman fires behind himself (gunman 12), and cinematic movement is missing in the live game.
+   - The Windrush test hang.
+   - The Xaymaca look-alike faces (`docs/TODO.md`).
+
+## Tools that help
+
+- Build: `node tools/build.mjs <game> --dev`, then serve the repo root (`python3 -m http.server 8765`).
+- Shark Papers dev hooks: `window.__GAME` (`go`, `world`, `talk(n)`; pass a `world().people` entry to talk).
+- Nanny dev hooks: `window.__scene`, `__camera`, `__renderer`.
+- Audio: Cartesia Narrator voice `06d22dff-4250-4f54-be10-a82700f8d924`, then `tools/audio/balance-dir.mjs --write`, `tools/audio/coverage.mjs`, `tools/audio/quiz-lines.mjs`.
+- Bodies: `tools/models/slim-pieces.mjs` thins over-dense wraps.
+- Port Royal's `site/app.js` is tracked: commit only a public build.
+
+---
+
 # Handoff: where the work stopped (22 November 2026, evening)
 
 The owner ran out of usage and asked for everything to be saved on the branch with instructions for the next session. Read `CLAUDE.md` first (rules 1 to 14 all apply; 13 and 14 are new today), then this page.

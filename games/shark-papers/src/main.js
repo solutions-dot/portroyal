@@ -236,6 +236,10 @@ async function buildWorld(id, animationsReady) {
   }
   for (const s of extras) {
     const n = { ...s, ...body(s) };
+    if (s.ride) {   /* someone who rides in a moving thing (a boat's crew on its thwarts): fixed to its seat in that thing's own frame, animated by the place */
+      s.ride.add(n.m); n.m.userData.seatAnchor = { ...s.seat }; n.m.position.set(s.seat.x, s.seat.top, s.seat.z || 0); n.m.rotation.y = s.seat.ry || 0;
+      n.ctl.play(s.clip || "SitIdle"); n.riding = true; Q.extras.push(n); continue;
+    }
     Q.group.add(n.m);
     Q.extras.push(n);
     Q.life.add(n, { walk: n.sex === "m" ? "WalkM" : "Walk", idles: [n.idle || "Idle"], ...s.behaviour });
