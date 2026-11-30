@@ -51,7 +51,7 @@ The Xaymaca player uses the shared Web Audio master for dialogue and cinematic n
 
 ## Xaymaca full voice coverage
 
-All non-player story dialogue, character repeat lines, and cinematic captions have assigned recordings. Faye voices Grandmother, the approved Bob Marley voice voices Cousin, Winston voices the cacique, Sizzla voices the runner, Rosie voices Miss Sharon, Eduardo (Spanish accent) voices the interpreter, and Marcos voices Diego Méndez in English with a Spanish delivery. The player speaks through captions only. The production voice list is stored in Cartesia and the game's line-to-file map is in `src/line-voices.js`.
+All non-player story dialogue, character repeat lines, and cinematic captions have assigned recordings. Faye voices Grandmother, the approved Bob Marley voice voices Cousin, Winston voices the cacique, Sizzla voices the runner, Jessica (the owner's own Cartesia voice "Jessica (young lady)", `eb7ec554-c757-4377-8078-dd4617c5e99c`; re-recorded 29 November 2026 at the owner's request, replacing Rosie) voices Miss Sharon, Eduardo (Spanish accent) voices the interpreter, and Marcos voices Diego Méndez in English with a Spanish delivery. The player speaks through captions only. The production voice list is stored in Cartesia and the game's line-to-file map is in `src/line-voices.js`.
 
 Verify early scenes as well as dramatic later scenes before declaring a character voiced. A returning character must have coverage in every conversation. Cinematic narration waits for a spoken cue to finish before its caption changes. Missing audio must leave controls and text usable.
 
