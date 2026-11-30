@@ -150,7 +150,7 @@ function yard(id) {
   }
   // Plant in the wider gaps and along the back of the plots, clear of neighbouring eaves.
   for (const [x, z, height] of [
-    [-42, 33, 6.8], [-26, 41, 5.5], [-3, 46, 5.5], [18, 48, 5.7], [43, 34, 6.8],   /* -26, -4 and 18 moved back from the houses' eaves (the yard check, 30 November 2026) */
+    [-42, 33, 6.8], [-27, 44, 5.5], [-3, 46, 5.5], [18, 48, 5.7], [43, 34, 6.8],   /* -26, -4 and 18 moved back from the houses' eaves (the yard check, 30 November 2026) */
     [-34, 48, 6.4], [-17, 49, 6.8], [8, 48, 6.2], [30, 49, 6.6],
   ]) add(Q, tree(height, 180 + x), x, z).name = "yard tree";
   // the house on its posts, the outdoor kitchen, the drum of water
