@@ -454,11 +454,15 @@ export function createAmbient(opts = {}) {
       const talkNow = W.talking === n; if (a.wasTalk && !talkNow) a.afterTalk = O.afterTalk[0] + a.rnd() * (O.afterTalk[1] - O.afterTalk[0]); a.wasTalk = talkNow;   /* a talk just ended: see afterTalk below */
       if (a.held || W.talking === n) { if (a.walking) stand(n, idleFor(n)); if (n.m && W.talking === n) { a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); turnStep(n, dt, 3); } }
       else if (a.st === 'aside' || makeWay(n, dt)) { if (walkStep(n, dt)) { if (onKeepOff(keepOff(), n.x, n.z, a.r)) { a.st = 'start'; a.t = 0; stand(n); } else pause(n, 0.8, 2); } if (a.st === 'stuck') pause(n, 0.5, 1); }   /* stepped aside onto a story path: walk on at once */
-      else { const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
-        /* after a talk (owner, 29 November 2026: people "turn their back to you when they finish speaking.. that feels rude"): for a few seconds, while you are still close,
-           a person who stays where they are keeps facing you; one whose task takes them away simply walks off. Then they turn back to what they were doing, slowly. */
-        if (a.afterTalk > 0) { a.afterTalk -= dt; const dp = Math.hypot(W.px - n.x, W.pz - n.z); if (dp > O.afterTalkNear) a.afterTalk = 0; else if (!a.walking) a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); }
-        if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, a.afterTalk > 0 ? 3 : 1.2); }
+      else if (a.afterTalk > 0 && Math.hypot(W.px - n.x, W.pz - n.z) <= O.afterTalkNear) {
+        /* after a talk (owner, 29 November 2026: people "turn their back to you when they finish speaking.. that feels rude", and "it should not initiate
+           that animation at all to turn around (outside of our designated time)"): for afterTalk seconds, while you are still close, their task is
+           suspended altogether: no turn on the spot, no walk, no turning toward what they watch. They stand in their idle and keep facing you. */
+        a.afterTalk -= dt; if (a.walking) stand(n, idleFor(n)); a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); turnStep(n, dt, 3);
+        if (a.afterTalk <= 0) { a.t = Math.max(a.t, 1.5); a.st = a.st === 'turn' ? 'start' : a.st; }   /* the spell is over: back to the task after a moment, from where it was */
+      }
+      else { a.afterTalk = 0; const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
+        if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.2); }   /* turning back to the task after a talk, or to what they watch: slowly */
       if (n.m) { if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; } if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;

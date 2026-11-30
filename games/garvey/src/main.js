@@ -1901,7 +1901,7 @@ let last = performance.now(), stepT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt, t);
-  if (!state.started && modelsReady && !QUICK) titleCam(dt); else { camera.position.set(state.x, state.eyeY || EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); if (!fading && INTRO.t < INTRO.dur) introCam(dt); } if (LS) LS.tick(dt);   /* a close-up holds the camera */   /* eyeY: dev face views only */
+  if (!state.started && modelsReady && !QUICK) titleCam(dt); else { camera.position.set(state.x, TC.eye(state.eyeY || EYE, talkWith && TC.on ? speakerHead(talkWith) : null), state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); if (!fading && INTRO.t < INTRO.dur) introCam(dt); } if (LS) LS.tick(dt);   /* a close-up holds the camera */   /* eyeY: dev face views only */
   SH.tick(scene, camera);
   draw(renderer, scene, camera);
 }

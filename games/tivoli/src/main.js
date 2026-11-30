@@ -557,7 +557,7 @@ function titleView(t) {
   const s = titleStill.matches ? 0 : t / 1000, cx = -9.5 + Math.sin(s * 0.06) * 1.4, cz = 2.0;
   camera.position.set(cx, 1.7, cz); camera.rotation.set(0.04, Math.atan2(-(16 - cx), -(-0.5 - cz)) + Math.sin(s * 0.045) * 0.04, 0, 'YXZ'); return true;
 }
-function place(t) { if (titleView(t)) return; if (FILM.on) { filmAfter(); return; } if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, state.camY || 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
+function place(t) { if (titleView(t)) return; if (FILM.on) { filmAfter(); return; } if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, TC.eye(state.camY || 1.6, Talk.open && TC.on ? speakerHead(Talk.open) : null), state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
 /* The next-task helper: after 2.5 seconds of play, a gold arrow on the ground points the way (round the buildings, by engine/placement.js walkRoute),
    with a gold ring round the person or the place. Near them the talk bubble takes over. */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }; let GUIDE = null;

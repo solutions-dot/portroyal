@@ -190,7 +190,7 @@ export async function dev(A) {
       const lk = LOOKS[q.get("key")],
         v = lk.view || world().lookViews?.[q.get("key")];
       S.view = null;
-      Object.assign(S, { x: lk.at[0], z: lk.at[1], yaw: Math.atan2(lk.at[0] - v.look[0], lk.at[1] - v.look[2]), pitch: -0.2 });
+      Object.assign(S, { x: lk.at[0], z: lk.at[1], yaw: Math.atan2(lk.at[0] - v.look[0], lk.at[1] - v.look[2]) + Number(q.get("yaw") || 0), pitch: -0.2 });   /* &yaw=<radians>: start turned that far from the thing (a player who taps the button facing away) */
       S.lookShot = true;
       A.lookAt(q.get("key"));
       const draw = A.renderer.render;

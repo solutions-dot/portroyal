@@ -27,8 +27,13 @@ test('talk camera: turns the short way to the speaker and aims a little below th
   assert.ok(Math.abs(yawTo(0, 0, -5, 0) - Math.PI / 2) < 1e-9, 'to the left (-x) is +90 degrees');
   assert.ok(Math.abs(angleDiff(3.0, -3.0) - (2 * Math.PI - 6)) < 1e-9, 'across the back, the short way');
   assert.ok(Math.abs(easeAngle(3.0, -3.0, 1) - (3.0 + 2 * Math.PI - 6)) < 1e-9);
-  const a = talkAim({ x: 0, y: 1.32, z: 0 }, { x: 0, y: 1.6, z: -2 }, { lift: 0.1 });
-  assert.ok(Math.abs(a.yaw) < 1e-9); assert.ok(a.pitch < Math.atan2(0.28, 2), 'below the head, so the head shows above the dialogue box');
+  const a = talkAim({ x: 0, y: 1.32, z: 0 }, { x: 0, y: 1.6, z: -2 });
+  assert.ok(Math.abs(a.yaw) < 1e-9); assert.ok(a.pitch < Math.atan2(0.28, 2) - 0.1, 'aimed at the upper chest, well below the head, so the hands show above the dialogue box');
+  const T2 = createTalkCam(), hd = { x: 0, y: 1.5, z: -1.4 }; T2.eye(1.6, null, 0.016); T2.begin(); for (let i = 0; i < 90; i++) T2.eye(1.6, hd, 1 / 60);
+  assert.ok(Math.abs(T2.eye(1.6, hd, 1 / 60) - (1.5 - 0.14)) < 0.02, 'during a talk the camera comes down to just below the speaker\'s eyes');
+  T2.end(); const y1 = T2.eye(1.6, null, 1 / 60); let y = y1; for (let i = 0; i < 60; i++) y = T2.eye(1.6, null, 1 / 60);
+  assert.ok(y - y1 < 0.17 && y < 1.6 - 0.02, 'after it, the way back up is slow: still on its way after a second');
+  for (let i = 0; i < 240; i++) y = T2.eye(1.6, null, 1 / 60); assert.ok(Math.abs(y - 1.6) < 0.01, 'and back at standing height within a few seconds');
   assert.equal(talkAim({ x: 0, z: 0 }, { x: 1, z: 1 }).pitch, null, 'no heights: pitch is left alone');
 });
 

@@ -12,6 +12,14 @@ const HUD_CSS = '#nudge svg path{fill:#ffd65c;stroke:#fff6dc;stroke-width:2.5}#n
 export const JOURNAL_CSS = '#jbtn{padding:.35em .75em!important;font-size:.92rem!important;min-height:44px!important;gap:0!important}'
   + '#jcount{position:absolute;top:-9px;right:-9px;min-width:1.55em;height:1.55em;padding:0 .3em;font-size:.72rem!important;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}';
 if (typeof document !== 'undefined' && !document.getElementById('hudJournalCss')) { const st = document.createElement('style'); st.id = 'hudJournalCss'; st.textContent = JOURNAL_CSS; (document.head || document.documentElement).appendChild(st); }
+/* The caption in a cinematic's lower bar, one rule for every game, now and later (owner, 29 November 2026: "some lines cut into two lines too soon. We
+   need to increase the width", "it needs to be standard across all games and changed in one place", and "for phones.. we also want the maximum that
+   looks good before wrapping"). Each game had its own cap (800 px, 44rem, 36rem, 34rem), so a line that fits across a desktop bar broke in two.
+   Now the caption is as wide as its words, up to the screen less a 16 px margin each side (phones: the whole width that still reads well) and never
+   wider than 72rem (about 70 characters at the bar's largest type, the most an eye takes in comfortably). A line that must wrap is balanced, so it
+   never leaves one word alone on the second line. The ids: #sub in the letterboxed (body.cine) state, #cinesub (Port Royal), #fightcap (Tivoli). */
+export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;box-sizing:border-box;margin-left:auto;margin-right:auto;text-wrap:balance}';
+if (typeof document !== 'undefined' && !document.getElementById('hudCineCaptionCss')) { const st = document.createElement('style'); st.id = 'hudCineCaptionCss'; st.textContent = CINE_CAPTION_CSS; (document.head || document.documentElement).appendChild(st); }
 /* the badge is placed against the button itself: engine/exit.js puts the button in a row and makes it static, so make it relative again */
 function journalBadge() { const jb = document.getElementById('jbtn'); if (jb && getComputedStyle(jb).position === 'static') { jb.style.position = 'relative'; jb.style.top = jb.style.right = jb.style.bottom = jb.style.left = 'auto'; } }   /* relative with the game's own top and right would shift it */
 

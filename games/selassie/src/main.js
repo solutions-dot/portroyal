@@ -1,4 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
+import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { propSnap } from "../../../engine/audit-props.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -1026,6 +1027,7 @@ const DIR = createDirector({
   read: readArrival,
   fast: QUICK,
 });
+const TC = createTalkCam();   /* engine/talk-cam.js: the view turns to the speaker, aims at their upper chest so the hands show above the box, and comes back up gently after (every game) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || n.historical) return;
@@ -1036,8 +1038,7 @@ function talk(n) {
         : [response?.line || "What a day."];
   if (!L?.length) return;
   talking = n;
-  S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
-  S.pitch = Math.atan2(0.2, Math.hypot(S.x - n.x, S.z - n.z));
+  TC.begin();
   world().familyLife.hold(n, true);
   const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
@@ -1052,6 +1053,7 @@ function talk(n) {
     },
     () => {
       DC.end();
+      TC.end();
       world().familyLife.hold(n, false);
       n.ctl.rest();
       talking = null;
@@ -1264,6 +1266,7 @@ canvas.addEventListener("pointermove", (e) => {
     const dx = e.clientX - look.x,
       dy = e.clientY - look.y;
     look.moved += Math.abs(dx) + Math.abs(dy);
+    if (look.moved > 8) TC.cancel();   /* the player looks away during a talk: the player wins */
     S.yaw -= dx * 0.005;
     S.pitch = Math.max(-1.15, Math.min(1.15, S.pitch - dy * 0.004));
     look.x = e.clientX;
@@ -1567,11 +1570,13 @@ function frame(now) {
       camera.lookAt(-2, 1, -2);
     }
   } else {
+    const head = talking ? speakerHead(talking) : null;
     camera.position.set(
       S.x,
-      1.28 + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),
+      TC.eye(1.28, head) + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),   /* engine/talk-cam.js: never above Ruth's own eye; it eases back after a talk */
       S.z,
     );
+    if (talking && TC.on) TC.step(S, camera.position, head);
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }
   findNear();
