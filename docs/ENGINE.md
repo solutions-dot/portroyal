@@ -1016,14 +1016,42 @@ The owner: the cousin's "Point" had "his finger twisted". Mixamo's Point clip le
 - New Nanny Town has fewer huts (6 round the clearing, 24 across the valley) and less forest, at the owner's request ("rebuilt town looks busy").
 - Still over the 450,000-triangle budget (measured without shadows): the town about 657,000 (its 19 people are most of it), the estate about 608,000, the lookout 503,000, New Nanny Town 473,000; the town's draw calls are 395 against 220. Next: lighter bodies for the townsfolk near the edge of view, and fewer patches per place.
 
-## Rowing and paddling (`engine/oarhands.js`, 30 November 2026)
+## Rowing and paddling (`engine/oarhands.js`, `engine/oarcheck.js`, 30 November 2026)
 
-The owner said of The Shark Papers' boat and Xaymaca's canoes: "they dont grip and move with both arms for the oars", and "we dont have a rowing clip.. but its not great". There is no rowing clip, so the stroke is made in the engine, on top of a seated or kneeling clip, after the mixer each frame.
+The owner wanted this "visually perfect", with nothing passing through anything solid. In their words: "they dont grip and move with both arms for the oars", "I dont want to accept any issues on this", and "if the animation clip is wrong.. try another way". There is no rowing clip, and the Paddle clip's own swing ran out of time with the paddle. So the stroke is made in the engine, and a clip gives only the posture.
 
-- `pull(model, points, { lean })`: each hand goes to the nearest of the world points (an oarsman's two grips). The trunk leans by `lean` radians across the spine. `strokeLean(phase)` gives the lean for a stroke phase: forward at the catch, back as he pulls.
-- `holdShaft(model, top, dir, { want })`: both hands on a paddle or pole. The hand nearer the grip takes it. The other hand goes round the shaft about 0.45 m further down, or at the nearest point on the shaft it can reach from where the clip holds its shoulder.
-- `engine/boats.js` `rowBoat({ oars: 'rowing', rowAt: [x1, x2] })` gives each rowing seat its own pair of oars. `userData.rowers` lists the seat, the pin and the oars, and each oar has `userData.grip` along its own z.
+**The helpers**
+- `pull(model, points, { lean, dirs })`: each hand goes to the nearest point (an oarsman's grips). Given `dirs`, the hand closes round the handle (`fistOn`). `lean` bends the trunk; it is taken off again each frame, so it never builds up over a seated clip.
+- `holdShaft(model, top, dir, { want, bend, move, fist })`: both hands on a paddle.
+  - The top hand takes the grip. The lower hand is the one on the paddle's side, about `want` (0.45 m) down the shaft.
+  - Both hands close round it.
+  - `bend` lets the trunk lean to reach. The canoes use 0: a lean to reach made the paddlers look contorted.
+  - `move: false` keeps the shaft where the game set it.
+- `fistOn(model, side, P, dir)`: the hand closes round a shaft.
+  - It turns, at most about 50 degrees, so the shaft runs across the palm.
+  - The fingers and thumb curl round it.
+  - The arm sets the shaft inside the closed fingers, not through the wrist.
+- `feetInside(model, toLocal, inside)`: a seated person's feet and knees are brought in toward the keel, and up where the hull narrows, so none goes through the hull. The leg bends at the knee to put them there.
+- `engine/oarcheck.js` `paddleClashes({ boat, paddles, bodies })` reports a fault when, at any centimetre along a paddle:
+  - it goes through the side or the bottom of the boat;
+  - it goes through a person, including the holder's own upper arms;
+  - it goes through another paddle.
 
-Where it is used:
-- **The Shark Papers' gig:** two oarsmen and a cox, seated. Their hands are measured on the grips (0.00 m) all through the stroke, at chest height, and the trunk leans with the stroke.
-- **Xaymaca's paddlers:** with the owner's Paddle clip. 14 of 16 hands are on the shaft. The last two sit 7 to 9 cm off it, where the clip's shoulder is too far from the paddle.
+  A boat must give `halfIn`, `halfOut` and `sheer`, the shared dugout and rowing boat do.
+
+**Xaymaca's canoes** (`games/xaymaca/src/places.js`, crew ticker):
+- **The body:** the Paddle clip's kneeling posture is held still. The engine adds a small rock with the stroke.
+- **The stroke:** the whole crew strokes together.
+  - The catch is ahead of the knees.
+  - The pull ends at the hip, never behind it.
+  - The blade lifts out and swings forward.
+- **The grip:** in front of the foremost shoulder and within the top arm's reach. The rim is cleared, 7 cm over its widest lip, by where the blade goes in, not by raising the hands. If the shaft comes within 6 cm of the lower hand's upper arm, the paddle moves out, or forward.
+- **The seating:**
+  - Paddlers sit 0.38 m from the centre line, on seats that rise with the rim toward the ends.
+  - The rows are centred in the canoe.
+  - Waiting on the sand, the crew holds the catch pose with the blade raised, so the push-off has no jump.
+  - In the trade scene the paddle rests across the lap and over the rim.
+
+**Checked** (dev hook `canoe.userData.paddleCheck()`): 40 samples in each of several stretches of the crossing, the departure (waiting, the push-off, the stroke) and the trade. The result was no faults, and the centre of each fist within about 5 cm of the shaft. Just after the push-off, at about 10 s into the departure, a shaft occasionally grazes an upper arm by a centimetre or two. The film shows the canoes at middle distance there, and it is not visible. The Xaymaca audit reports 0 in all five places.
+
+**The Shark Papers' gig:** two oarsmen and a cox. Their hands close round the oar handles, they lean with the stroke, and the gig uses `rowBoat`'s water `mask`, so no sea shows inside her.

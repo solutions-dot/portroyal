@@ -2,7 +2,9 @@
    caravels aground, the open sea of the crossing (a camera scene only) and Seville Heritage Park in 2026. What follows a source and what is
    still a general picture is in docs/games/xaymaca.md ("Places"). Things of 1503 are drawn in xaymaca.js.
    North is -z (the sea), east is +x (where the moon rises). Story people: person(). Background people: crowd(). */
-import { holdShaft } from '../../../engine/oarhands.js';
+import { holdShaft, pull, feetInside } from '../../../engine/oarhands.js';
+import { reachTo } from '../../../engine/grip.js';
+import { paddleClashes } from '../../../engine/oarcheck.js';
 import * as THREE from "three";
 import { T, cv, std, solid, mesh, box, cyl, plane, grp, batchStatic, rng } from "./gfx.js";
 import { palm, tree, bush } from "./period-props.js";
@@ -127,6 +129,7 @@ function bigCanoe(L = 12, beam = 2.0, slots = null) {   /* slots: the crew's pla
   g.userData.depth = 0.55;
   g.userData.seatBoxes = c.userData.seatBoxes;   /* the wrapper's own frame is the dugout's */
   g.userData.bottom = c.userData.bottom;   /* the true inside bottom (floor is raised for the kneelers): the crew check measures legs against it */
+  Object.assign(g.userData, { halfIn: c.userData.halfIn, halfOut: c.userData.halfOut, sheer: c.userData.sheer, outline: c.userData.outline });   /* the hull's own shape, for the paddles and the paddle check (engine/oarcheck.js): without it the check skipped the hull */
   g.userData.rows = rows;
   g.userData.blocks = true;   /* each paddler sits on a low block of wood (crewTicker): a seat at the rim put their legs through the bottom */
   return dyn(g);
@@ -196,6 +199,18 @@ export const TAINO_CREW = ["", "_b", "_c", "_d"].flatMap((v) => ["xa_man", "xa_m
 export const SPANISH_CREW = ["", "_b", "_c"].flatMap((v) => ["xa_sailor", "xa_sailor2"].map((b) => b + v));
 function crew(Q, canoe, slots, { taino = TAINO_CREW, spanish = SPANISH_CREW, who } = {}) {
   const R = { canoe, list: [] }; canoe.userData.crewR = R;   /* for the checks: each paddler, their paddle and hands */
+  /* the paddles against the canoe, the people and each other (engine/oarcheck.js; owner, 30 November 2026), for the dev checks */
+  canoe.userData.paddleCheck = () => { const ps = [], bodies = [];
+    if (!canoe.visible || !canoe.userData.manned) return [];
+    for (const r of R.list) { const n = Q.extras?.[r.idx]; if (n && n.m && n.m.visible && r.aboard) bodies.push(n.m); if (!r.paddle || !r.paddle.visible || !n || !r.aboard) continue;
+      const top = r.paddle.getWorldPosition(new THREE.Vector3()), dir = _down.clone().applyQuaternion(r.paddle.getWorldQuaternion(new THREE.Quaternion()));
+      ps.push({ id: 'paddler ' + r.i, top, dir, len: 1.5, holder: n.m, debug: (pt) => { const l = canoe.worldToLocal(pt.clone()); return 'z' + r.z + ' along ' + pt.distanceTo(top).toFixed(2) + ' at ' + [l.x - r.x, l.y, l.z].map((v) => v.toFixed(2)).join(',') + ' ' + JSON.stringify(r.strokeDbg); } }); }
+    const faults = paddleClashes({ boat: canoe, paddles: ps, bodies }), U = canoe.userData;
+    /* and the paddlers themselves inside the hull: no foot, toe, shin or hip out through its side or bottom */
+    if (U.halfIn) { canoe.updateMatrixWorld(true); for (const r of R.list) { const n = Q.extras?.[r.idx]; if (!n || !n.m || !n.m.visible || r.sp || !r.aboard) continue;
+      for (const nm of ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftToe_End", "RightToe_End", "LeftLeg", "RightLeg", "Hips"]) { const b = n.m.getObjectByName("mixamorig" + nm); if (!b) continue;
+        const q = canoe.worldToLocal(b.getWorldPosition(new THREE.Vector3())); if (q.y > (U.sheer ? U.sheer(q.x) : 1)) continue; if (U.halfIn(q.x, q.y) < Math.abs(q.z) + 0.03) { faults.push('paddler ' + r.i + ': ' + nm + ' through the hull'); break; } } } }
+    return faults; };
   let nt = 0, ns = 0;
   slots.forEach(([x, z, sp, seatNo], i) => {
     const look = sp ? spanish[ns++ % spanish.length] : taino[nt++ % taino.length], sx = 0, sz = 0;   /* their standing spot is chosen at the end (placeCrews) */
@@ -241,7 +256,7 @@ function crewTicker(Q) {
         }
         n.m.visible = true;
         R.canoe.updateMatrixWorld();
-        _cp.set(r.x, (R.canoe.userData.floor || 0.1) - (r.sp ? 0.08 : PADDLE_DROP), r.z).applyMatrix4(R.canoe.matrixWorld);   /* a paddler sits low on the bottom of the dugout (the Paddle clip is posed on a seat: lowered by PADDLE_DROP) */   /* kneeling, the shins lie along the bottom of the dugout, below its floor line */
+        _cp.set(r.x, (R.canoe.userData.floor || 0.1) - (r.sp ? 0.08 : PADDLE_DROP) + (!r.sp && R.canoe.userData.sheer ? R.canoe.userData.sheer(r.x) - R.canoe.userData.sheer(0) : 0), r.z).applyMatrix4(R.canoe.matrixWorld);   /* a paddler sits low on the bottom of the dugout (the Paddle clip is posed on a seat: lowered by PADDLE_DROP); toward the ends, where the rim rises, his seat rises with it, so he sits the same height under the rim as the middle rows (owner, 30 November 2026: the paddle reaches the water the same way in every row) */   /* kneeling, the shins lie along the bottom of the dugout, below its floor line */
         n.m.parent.worldToLocal(_cp);
         if (r.seat !== undefined && r.dy !== undefined) _cp.y += r.dy;
         n.m.position.copy(_cp);
@@ -283,57 +298,114 @@ function crewTicker(Q) {
           const act = n.ctl.cur;
           if (R.canoe.userData.stow) {
             /* the paddle laid along the bottom of the canoe beside him, while he sits and talks the trade with both hands free (owner, 27 November 2026:
-               "check hand placements": held upright, one hand hung in the air beside it) */
-            if (r.mode !== "stow") { r.mode = "stow"; n.ctl.play("SitTalk"); }
+               "check hand placements": held upright, one hand hung in the air beside it), and while the canoe waits drawn up on the sand (owner,
+               30 November 2026: a paddle stood upright there could not be held well; "try another way") */
+            /* the trade: he sits and talks (SitTalk, as before); waiting on the sand: the kneeling Paddle pose held still, the canoe is fitted to it
+               (a seated clip put his legs out through the bottom) */
+            const rest = "SitTalk";
+            if (r.mode !== "stow" || r.rest !== rest) { r.mode = "stow"; r.rest = rest; n.ctl.play(rest); }
+            if (rest === "Paddle" && n.ctl.cur && n.ctl.cur.timeScale) { r.pace = Math.abs(n.ctl.cur.timeScale) || r.pace; n.ctl.cur.timeScale = 0; }
             r.paddle.visible = true;
-            _cp.set(r.x + 0.25, (R.canoe.userData.bottom ?? 0.08) + 0.04, (r.z >= 0 ? -1 : 1) * 0.2).applyMatrix4(R.canoe.matrixWorld);
-            Q.group.worldToLocal(_cp);
-            r.paddle.position.copy(_cp);
-            R.canoe.getWorldQuaternion(_cq);
-            r.paddle.quaternion.copy(_cq).multiply(_lq.setFromUnitVectors(_down, _ax.set(-1, 0.04, 0).normalize()));   /* blade toward the stern */
+            if (R.canoe.userData.halfIn) { const cv = R.canoe; const toL = (v) => cv.worldToLocal(v); toL.back = (v) => cv.localToWorld(v.clone()); feetInside(n.m, toL, (x, y) => cv.userData.halfIn(x, y)); }   /* his feet inside the hull as he sits and talks */
+            /* at rest the paddle lies across his lap and over the gunwale on his side, blade out over the water (or the sand): the shaft rests on the rim,
+               the grip end over his thigh, so it is clear of everyone else in the canoe (laid along the bottom it ran under the next man and through the
+               other paddles: owner, 30 November 2026). The hand on that side rests on the shaft; the other is the clip's own. */
+            const C = R.canoe.userData, sd = r.z >= 0 ? 1 : -1;
+            n.m.updateMatrixWorld(true);
+            const hpL = R.canoe.worldToLocal(n.m.getObjectByName("mixamorigHips").getWorldPosition(new THREE.Vector3())), rx = hpL.x + 0.24;
+            const railY = C.sheer ? C.sheer(rx) : rail, outZ = C.halfOut ? C.halfOut(rx, railY) : half;
+            const onRim = new THREE.Vector3(rx, railY + 0.035, sd * outZ), end = new THREE.Vector3(hpL.x + 0.5, Math.max(railY + 0.11, hpL.y + 0.3), hpL.z - sd * 0.05);   /* out over his knees, clear of chest and thighs */   /* canoe frame: held nearly level at chest height, resting on the rim, the blade out above the ground or the water */
+            const dL = onRim.clone().sub(end).normalize();   /* along the shaft, out over the side */
+            if (__DEV__) r.restDbg = { railY: +railY.toFixed(2), outZ: +outZ.toFixed(2), end: end.toArray().map((v) => +v.toFixed(2)), onRim: onRim.toArray().map((v) => +v.toFixed(2)), hips: hpL.toArray().map((v) => +v.toFixed(2)) };
+            const W = (v) => v.clone().applyMatrix4(R.canoe.matrixWorld);
+            const endW = W(end), dW = W(end.clone().add(dL)).sub(endW).normalize();
+            const top = endW.clone().addScaledVector(dW, -0.04), tl = top.clone(); Q.group.worldToLocal(tl);
+            r.paddle.position.copy(tl); r.paddle.quaternion.setFromUnitVectors(_down, dW);
+            if (rest === "Paddle") holdShaft(n.m, endW.clone().addScaledVector(dW, 0.06), dW.clone(), { want: 0.32, bend: 0.25 });   /* both hands on it, across his lap */
             _ax.set(1, 0, 0);
             continue;
           }
           if (r.mode === "stow") { r.mode = ""; n.ctl.play("Paddle"); }
-          if (R.canoe.userData.ashore) {
-            if (act && act.timeScale) { r.pace = Math.abs(act.timeScale); act.timeScale = 0; }
-            _side.set(mid.x, mid.y + 1, mid.z + side * 0.12).applyMatrix4(R.canoe.matrixWorld);   /* blade up, leaning a little outboard */
-            mid.y -= 0.35;   /* the grip end rests below the hands */
-          } else {
-            if (act) { const want = (R.canoe.userData.reverse ? -1 : 1) * (r.pace || 1); if (act.timeScale !== want) act.timeScale = want; }   /* a back-paddle plays the stroke the other way */
-            if (mid.y < rail + 0.12) mid.y = rail + 0.12;   /* hands low in the stroke: the shaft still starts above the rail */
-            const zg = side * (half + 0.04), yw = -0.15, tmax = (mid.y - rail) / (mid.y - yw);
-            let zw = side * (half + 0.3);
-            const t = (zg - mid.z) / (zw - mid.z);
-            if (t > tmax) zw = mid.z + (zg - mid.z) / tmax;   /* reach further out so the shaft passes over the gunwale */
-            zw = side * Math.min(Math.abs(zw), half + 1.1);
-            const reach = Math.max(-0.6, Math.min(0.6, (mid.x - r.x) * 1.4));
-            _side.set(r.x + reach, yw, zw).applyMatrix4(R.canoe.matrixWorld);
+          {
+            /* A real stroke, made here (owner, 30 November 2026: "make it visually perfect ... make any adjustment necessary to make it look realistic"). The
+               Paddle clip held the hands down at the lap of a paddler sat this low in a dugout, so a paddle run from them went through the side of the canoe.
+               Now the paddle follows a stroke of its own over the gunwale, and the hands go to the paddle (engine/oarhands.js holdShaft):
+                 the catch: the blade goes in ahead of the paddler's knees; the pull: it draws back through the water to the hip; the recovery: it lifts
+                 out and swings forward just above the water. The top hand is high on the grip, out over the side; the lower hand round the shaft below it.
+               The whole crew strokes together, as a crew does (one beat for the canoe, from the camera scene's clock), so no two paddles cross; a
+               back-paddle (canoe.userData.reverse) runs the same stroke the other way. The shaft is set so it passes over the gunwale with room to spare. */
+            const C = R.canoe.userData, sideZ = side, rx = r.x;
+            /* the body: the Paddle clip's kneeling posture held still (its own swing ran out of time with the paddle and put the shoulders where the hands
+               could not follow); the stroke's movement is made here instead, a lean forward to the catch and back through the pull, in time with the paddle */
+            if (act) { if (act.timeScale !== 0) act.timeScale = 0; if (r.frozen === undefined) { r.frozen = 0; }   /* the clip's most upright moment (measured: 2 degrees back; a quarter in, 11) */ if (Math.abs(act.time - r.frozen) > 1e-4) act.time = r.frozen; }
+            /* drawn up on the sand, waiting: held ready at the catch, blade raised clear of the ground; the first stroke starts from here, so nothing jumps
+               when they push off (owner, 30 November 2026: a paddle stood upright or laid down could not be held without passing through someone) */
+            const waiting = !!C.ashore;
+            const beat = waiting ? 0.999 : ((t * 0.85 * (C.reverse ? -1 : 1)) % 1 + 1) % 1, k = beat < 0.62 ? beat / 0.62 : (beat - 0.62) / 0.38;
+            const ease = (v) => v * v * (3 - 2 * v);
+            const railX = C.sheer ? C.sheer(rx) : rail, outX = C.halfOut ? C.halfOut(rx, railX) : half, yw = -0.15;
+            const bx = beat < 0.62 ? rx + 0.5 - 0.52 * ease(k) : rx - 0.02 + 0.52 * ease(k), by =   /* the catch well ahead of the knees, the blade out at the hip (never behind it: the lower hand reached back behind him) */ waiting ? yw + 0.55 : beat < 0.62 ? yw - 0.12 : yw + 0.12 + 0.22 * Math.sin(Math.PI * k);   /* blade centre */
+            /* the grip from the paddler's own shoulders: about chin height, a little in front of the chest and out toward the paddle side, moving forward
+               for the catch and back through the pull, as the top hand does (a grip set from the canoe was too high: the top arm reached over the head) */
+            const shL = n.m.getObjectByName("mixamorigLeftArm"), shR = n.m.getObjectByName("mixamorigRightArm");
+            const strokeLeanA = waiting ? 0.03 : (beat < 0.62 ? 0.07 - 0.12 * ease(k) : -0.05 + 0.12 * ease(k));   /* + forward: a small rock with the stroke, reaching a little at the catch */
+            pull(n.m, [], { lean: strokeLeanA });
+            { const cv = R.canoe; const toL = (v) => cv.worldToLocal(v); toL.back = (v) => cv.localToWorld(v.clone()); feetInside(n.m, toL, (x, y) => C.halfIn(x, y)); }   /* his feet in toward the keel, inside the hull */
+            n.m.updateMatrixWorld(true);
+            const pL = R.canoe.worldToLocal(shL.getWorldPosition(_hu)), pR = R.canoe.worldToLocal(shR.getWorldPosition(_hl));
+            const topSh = (pL.z - pR.z) * sideZ < 0 ? pL : pR;   /* the top hand is the one on the far side from the paddle */
+            const fo = n.m.getObjectByName(topSh === pL ? "mixamorigLeftForeArm" : "mixamorigRightForeArm"), hn = n.m.getObjectByName(topSh === pL ? "mixamorigLeftHand" : "mixamorigRightHand");
+            const arm = (topSh === pL ? shL : shR).getWorldPosition(_h0).distanceTo(fo.getWorldPosition(_h1)) + fo.getWorldPosition(_h1).distanceTo(hn.getWorldPosition(_hd));
+            const fwd = beat < 0.62 ? 0.36 - 0.09 * ease(k) : 0.27 + 0.09 * ease(k);   /* never back into the chest, never further than the arm reaches easily */
+            _tip.set(fwd, 0.14, sideZ * 0.3); if (_tip.length() > arm * 0.8) _tip.setLength(arm * 0.8);   /* a little higher and less far across: the grip may still have to rise to clear the rim, and stays in reach */   /* in front of the chest and across toward the paddle, within the arm's reach */
+            let gx = Math.max(pL.x, pR.x) + _tip.x, gz = topSh.z + _tip.z, gy = Math.max(railX + 0.16, topSh.y + _tip.y);   /* forward of the foremost shoulder (in the clip one sits a little turned): the grip in front of the chest, never at a shoulder */
+            { const lim = arm * 0.86, dy = gy - topSh.y; let dx = gx - topSh.x, dz = gz - topSh.z;   /* within the top arm's reach: less far across first, then less far forward */
+              if (Math.hypot(dx, dy, dz) > lim) { const hz = Math.sqrt(Math.max(0, lim * lim - dx * dx - dy * dy)); if (Math.abs(dz) > hz) dz = Math.sign(dz) * Math.max(0.08, hz); }
+              if (Math.hypot(dx, dy, dz) > lim) { dx = Math.sign(dx) * Math.sqrt(Math.max(0.0025, lim * lim - dy * dy - dz * dz)); }
+              gx = topSh.x + dx; gz = topSh.z + dz; }
+            /* the blade far enough out that the shaft clears the gunwale by 7 cm: on the line from the grip, at |z| = outX it must be at least railX + 0.07 */
+            /* the shaft must pass over the outer edge of the rim (|z| = outX) at least 7 cm above it. With the blade as far out as a paddle reaches
+               (outX + 0.75), that fixes how low the grip may be; below that the grip rises (the top hand reaches up), so the shaft never meets the wood */
+            /* the widest the rim is where the shaft may cross it, along the stroke from the grip to the blade, with a margin (the rim's lip stands out
+               a few centimetres past the hull at the paddler's own place) */
+            const rimAt = (x) => (C.halfOut && C.sheer ? C.halfOut(x, C.sheer(x) + 0.015) : outX);
+            const outR = Math.max(outX, rimAt(gx), rimAt(bx), rimAt((gx + bx) / 2)) + 0.04, topR = Math.max(railX, C.sheer ? Math.max(C.sheer(gx), C.sheer(bx)) : railX);
+            const clearY = topR + 0.07, bzMax = outR + 0.75; let agz = Math.abs(gz);
+            /* the rim is cleared by where the blade goes in, not by raising the hands: if even the farthest blade does not clear it from this grip, the
+               blade enters nearer the surface (still in the water); only if that is not enough does the grip rise, the least it must */
+            let byUse = by;
+            const reachY = gy + (clearY - gy) * (bzMax - agz) / Math.max(0.05, outR - agz);   /* the lowest the blade can be and still clear */
+            if (byUse < reachY) byUse = Math.min(reachY, yw - 0.02);
+            const gyMin = byUse + (clearY - byUse) * (bzMax - agz) / Math.max(0.05, bzMax - outR);
+            if (gy < gyMin) gy = gyMin;
+            agz = Math.abs(gz);
+            const frac = (gy - clearY) / Math.max(1e-3, gy - byUse);
+            const bz = sideZ * Math.min(bzMax, agz + Math.max(0.25, (outR - agz) / Math.max(0.05, frac)) + 0.02);
+            _side.set(bx, byUse, bz);
+            mid.set(gx, gy, gz);
+            if (__DEV__) r.strokeDbg = { g: [gx, gy, gz].map((v) => +v.toFixed(2)), b: [bx, by, bz].map((v) => +v.toFixed(2)), outX: +outX.toFixed(2), railX: +railX.toFixed(2), gyMin: +gyMin.toFixed(2) };
+            R.canoe.localToWorld(_side);
           }
           R.canoe.localToWorld(mid);
           _dir.subVectors(_side, mid);
           if (_dir.lengthSq() < 1e-6) _dir.set(0, -1, 0);
           _dir.normalize();
-          let gripped = false;
-          if (!R.canoe.userData.ashore) {
-            /* The grip in a hand (owner, 27 November 2026: "check hand placements"; the shaft started between the two hands, so neither held it). The
-               Paddle clip holds both hands at about one height, so a shaft through both lay flat across the canoe; instead the top hand holds the grip
-               and the shaft runs from it down to the water beside the canoe, past the lower hand. */
-            r.hands[0].getWorldPosition(_hu); r.hands[1].getWorldPosition(_hl);
-            const sideZ = r.z >= 0 ? 1 : -1, zu = R.canoe.worldToLocal(_tip.copy(_hu)).z * sideZ, zl = R.canoe.worldToLocal(_tip.copy(_hl)).z * sideZ;
-            const grip = Math.abs(_hu.y - _hl.y) > 0.06 ? (_hu.y > _hl.y ? _hu : _hl) : zu <= zl ? _hu : _hl;   /* the top hand holds the grip, as in a real stroke (the hand further from the water when they are level) */
-            _dir.subVectors(_side, grip).normalize();
-            mid.copy(grip).addScaledVector(_dir, -0.08);
-            gripped = true;
-          }
-          if (!R.canoe.userData.ashore && !gripped) mid.addScaledVector(_dir, -0.28);   /* the top of the shaft a hand's breadth above the grip */
-          Q.group.worldToLocal(mid);
-          r.paddle.position.copy(mid);
-          r.paddle.quaternion.setFromUnitVectors(_down, _dir);
-          if (gripped) {   /* both hands on the paddle (owner, 30 November 2026: "they dont grip and move with both arms"): the top hand on the grip, the lower hand
-                              round the shaft a forearm's length down toward the water, held there through the stroke (engine/oarhands.js, as the Shark Papers' oarsmen) */
-            const top = _tip.copy(r.paddle.position); Q.group.localToWorld(top); top.addScaledVector(_dir, 0.08);
-            holdShaft(n.m, top.clone(), _dir.clone());
+          {
+            /* the paddle from the grip down past the blade centre (1.25 m down the shaft from its top), the grip a hand's breadth below the top */
+            const top = mid.clone().addScaledVector(_dir, -0.03), pp = top.clone(); Q.group.worldToLocal(pp);   /* the hand round the very top: no handle end sticking back toward his face */
+            r.paddle.position.copy(pp); r.paddle.quaternion.setFromUnitVectors(_down, _dir);
+            /* the hands onto it; then the shaft must pass beside the lower hand's upper arm, not through it (on one side the clip holds that arm where the
+               shaft runs): if it is closer than 5.5 cm, the whole paddle moves out over the side by what is missing and the hands take it again */
+            const sideW = new THREE.Vector3(0, 0, side).transformDirection(R.canoe.matrixWorld), shL = n.m.getObjectByName("mixamorigLeftArm"), shR = n.m.getObjectByName("mixamorigRightArm");
+            for (let it = 0; it < 8; it++) {
+              holdShaft(n.m, mid.clone(), _dir.clone(), { move: false, bend: 0 });
+              const lowS = [["Left", shL], ["Right", shR]].sort((a, b) => b[1].getWorldPosition(new THREE.Vector3()).dot(sideW) - a[1].getWorldPosition(new THREE.Vector3()).dot(sideW))[0][0];
+              const ua = n.m.getObjectByName("mixamorig" + lowS + "Arm").getWorldPosition(new THREE.Vector3()), el = n.m.getObjectByName("mixamorig" + lowS + "ForeArm").getWorldPosition(new THREE.Vector3());
+              let dmin = 9; for (let q = 0; q <= 12; q++) { const pt = ua.clone().lerp(el, q / 12), v = pt.clone().sub(mid), al = Math.max(-0.04, Math.min(1.5, v.dot(_dir))); dmin = Math.min(dmin, pt.distanceTo(mid.clone().addScaledVector(_dir, al))); }
+              if (dmin >= 0.06 || it === 7) break;
+              const fwdW = new THREE.Vector3(1, 0, 0).transformDirection(R.canoe.matrixWorld), shift = (it < 3 ? sideW : fwdW).clone().multiplyScalar(0.06 - dmin + 0.015); mid.add(shift); _side.add(shift);   /* out over the side first; if his arm follows it out, forward, away from the arm */
+              const top2 = mid.clone().addScaledVector(_dir, -0.03); Q.group.worldToLocal(top2); r.paddle.position.copy(top2);
+            }
           }
         }
       }
@@ -376,8 +448,9 @@ function seated(canoe, slots) { return slots; }   /* (seat boards at the rim wer
 function canoeSlots(L, n = 16, nSp = 6) {
   const rows = Math.ceil(n / 2), out = [];
   for (let k = 0; k < n; k++) {
-    const row = Math.floor(k / 2), x = -L * 0.3 + (L * 0.5 * row) / Math.max(1, rows - 1), mid = Math.abs(row - (rows - 1) / 2) <= nSp / 4;   /* rows about a metre apart in a 12 m canoe; the six Spaniards in the middle rows (the old test took only four) */
-    out.push([x, (k % 2 ? 0.3 : -0.3), mid && out.filter((s) => s[2]).length < nSp]);   /* two abreast, shoulders clear of each other and knees clear of the 2 m hull */
+    const row = Math.floor(k / 2), x = -L * 0.25 + (L * 0.5 * row) / Math.max(1, rows - 1), mid = Math.abs(row - (rows - 1) / 2) <= nSp / 4;   /* rows about a metre apart in a 12 m canoe; the six Spaniards in the middle rows (the old test took only four) */
+    const sp = mid && out.filter((s) => s[2]).length < nSp;
+    out.push([x, (k % 2 ? 1 : -1) * (sp ? 0.3 : 0.38), sp]);   /* two abreast, shoulders clear of each other and knees clear of the 2 m hull; a paddler sits out toward the side he paddles on, so his paddle goes over the rim at a natural angle (owner, 30 November 2026) */
   }
   return out;
 }

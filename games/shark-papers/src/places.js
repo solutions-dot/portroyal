@@ -382,7 +382,7 @@ function deck() {
     const dt = crewLast === null ? 0 : Math.max(0, Math.min(0.1, t - crewLast)); crewLast = t;
     for (const n of Q.extras || []) { if (!crewIds.includes(n.id) || !n.m.parent) continue; n.ctl.mx.update(dt); n.ctl.tick?.(dt);
       const r = n.rows !== undefined ? gig.userData.rowers[n.rows] : null; if (!r) continue; n.m.updateMatrixWorld(true);
-      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0 });
+      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0, dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
       n.m.updateMatrixWorld(true); }
   };
   const placeGig = (t) => {

@@ -12,7 +12,7 @@ import { reachTo } from './grip.js';
 
 export const strokeLean = (phase, k = 0.32) => k * Math.cos(phase);
 const SPINE = ['mixamorigSpine', 'mixamorigSpine1', 'mixamorigSpine2'];
-export function pull(model, points, { lean = 0 } = {}) {
+export function pull(model, points, { lean = 0, dirs = null } = {}) {   /* dirs: the shaft's direction at each point (an oar's handle): the hand closes round it (fistOn) */
   if (!model) return;
   /* lean on top of the clip. A clip that does not move the spine (a seated idle) leaves it as we left it last frame, so the last lean is taken off first,
      or it builds up frame by frame until the rower folds over his knees (seen in the gig, 30 November 2026) */
@@ -25,26 +25,131 @@ export function pull(model, points, { lean = 0 } = {}) {
     const hand = model.getObjectByName('mixamorig' + side + 'Hand'); if (!hand) continue;
     const h = hand.getWorldPosition(hand.position.clone()); let best = null, bd = 1e9;
     for (const p of points) { if (!p || used.has(p)) continue; const d = p.distanceTo(h); if (d < bd) { bd = d; best = p; } }
-    if (best) { used.add(best); reachTo(model, side, best); model.updateMatrixWorld(true); }
+    if (best) { used.add(best); const d = dirs && dirs[points.indexOf(best)]; if (d) fistOn(model, side, best, d); else reachTo(model, side, best); model.updateMatrixWorld(true); }
   }
 }
 
-/* holdShaft(model, top, dir, { want }): both hands on a paddle or pole, for every game. top: the world point of the grip; dir: the unit direction down the
-   shaft. The hand nearer the grip takes it; the other goes round the shaft `want` metres further down (0.45: a forearm and a hand), or, when that is out of
-   its reach from where the clip holds the shoulder, the nearest point on the shaft it can reach (between 0.2 and 0.75 m down). Call after the mixer. */
-const _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Vector3(), _hh = new THREE.Vector3();
-export function holdShaft(model, top, dir, { want = 0.45 } = {}) {
-  if (!model) return;
-  model.updateMatrixWorld(true);
-  const hand = (s) => model.getObjectByName('mixamorig' + s + 'Hand'), sides = ['Left', 'Right'].filter((s) => hand(s));
-  if (sides.length < 2) return pull(model, [top]);
-  const d = (s) => hand(s).getWorldPosition(_hh).distanceTo(top), upper = d('Left') <= d('Right') ? 'Left' : 'Right', lower = upper === 'Left' ? 'Right' : 'Left';
-  reachTo(model, upper, top); model.updateMatrixWorld(true);
+/* holdShaft(model, top, dir, { want, bend }): both hands on a paddle or pole, for every game. top: the world point of the grip; dir: the unit direction
+   down the shaft (the game keeps the shaft clear of its boat). The hand nearer the grip takes the grip; the other goes round the shaft `want` metres
+   further down (0.45: a forearm and a hand), or the nearest point on it, between 0.2 and 0.85 m down, that the arm can reach. When none is in reach from
+   where the clip holds the shoulder, the paddler leans the trunk toward the paddle (up to `bend` radians, over the spine), as a paddler leans out over
+   the side, until the hand closes on the shaft. Returns the gap left in metres (0 when both hands hold it; owner, 30 November 2026: "I dont want to
+   accept any issues on this"). move: false keeps the paddle where the game put it (a shaft set to clear a boat's side). Call after the mixer, every frame. */
+const _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Vector3(), _hh = new THREE.Vector3(), _q = new THREE.Vector3(), _b = new THREE.Vector3();
+const _m4 = new THREE.Matrix4(), _dq = new THREE.Quaternion();
+const BEND = ['mixamorigSpine1', 'mixamorigSpine2'];
+function unbend(model) { for (const n of BEND) { const b = model.getObjectByName(n); if (!b) continue; const u = b.userData; if (u.bendQ && b.quaternion.angleTo(u.bendQ) < 1e-5) b.quaternion.premultiply(u.bendD.clone().invert()); u.bendQ = null; } }
+function bendToward(model, from, to, angle) {   /* turn the upper body about the spine so `from` (a shoulder) swings toward `to` */
+  const sp = model.getObjectByName('mixamorigSpine1'); if (!sp) return; sp.getWorldPosition(_b);
+  const ax = new THREE.Vector3().crossVectors(_q.copy(from).sub(_b), _e.copy(to).sub(_b)); if (ax.lengthSq() < 1e-8) return; ax.normalize();
+  for (const n of BEND) { const b = model.getObjectByName(n); if (!b) continue; _m4.copy(b.parent.matrixWorld).invert(); const la = ax.clone().transformDirection(_m4);
+    const d = _dq.setFromAxisAngle(la, angle / BEND.length).clone(), u = b.userData, same = u.bendQ && b.quaternion.angleTo(u.bendQ) < 1e-5;
+    b.quaternion.premultiply(d); u.bendD = same && u.bendD ? d.multiply(u.bendD) : d; u.bendQ = b.quaternion.clone(); b.updateMatrixWorld(true); }   /* bends in one frame add up, and unbend() takes them all off together */
+}
+export function holdShaft(model, top, dir, { want = 0.45, bend = 0.7, move = true, fist = true } = {}) {
+  if (!model) return 1;
+  unbend(model); model.updateMatrixWorld(true);
+  const hand = (s) => model.getObjectByName('mixamorig' + s + 'Hand');
+  if (!hand('Left') || !hand('Right')) { pull(model, [top]); return 1; }
+  /* the lower hand is the one on the paddle's side of the body: the shoulder nearer the blade (a paddler on the right side holds the grip with the left hand) */
+  const blade = _q.copy(top).addScaledVector(dir, 1.1).clone(), sd = (s) => model.getObjectByName('mixamorig' + s + 'Arm').getWorldPosition(_hh).distanceTo(blade);
+  const lower = sd('Left') < sd('Right') ? 'Left' : 'Right', upper = lower === 'Left' ? 'Right' : 'Left';
   const sh = model.getObjectByName('mixamorig' + lower + 'Arm'), el = model.getObjectByName('mixamorig' + lower + 'ForeArm'), hd = hand(lower);
   sh.getWorldPosition(_s); el.getWorldPosition(_e); hd.getWorldPosition(_hh);
-  const reach = (_s.distanceTo(_e) + _e.distanceTo(_hh)) * 0.96;
-  let best = null;
-  for (const t of [want, want - 0.08, want + 0.08, want - 0.16, want + 0.16, 0.3, 0.6, 0.2, 0.75]) { _p.copy(top).addScaledVector(dir, t); if (_p.distanceTo(_s) <= reach) { best = _p.clone(); break; } }
-  if (!best) { const t = Math.max(0.2, Math.min(0.75, _s.clone().sub(top).dot(dir))); best = top.clone().addScaledVector(dir, t); }   /* the point on the shaft nearest the shoulder */
-  reachTo(model, lower, best); model.updateMatrixWorld(true);
+  const armLen = _s.distanceTo(_e) + _e.distanceTo(_hh); let reach = armLen * 0.95;   /* a little short of straight: a locked arm looks wrong */
+  const pick = () => { sh.getWorldPosition(_s); for (const t of [want, want - 0.08, want + 0.08, want - 0.16, want + 0.16, want + 0.25, want + 0.4, 0.2]) { _p.copy(top).addScaledVector(dir, t); if (_p.distanceTo(_s) <= reach) return true; }
+    _p.copy(top).addScaledVector(dir, Math.max(0.2, Math.min(0.85, _q.copy(_s).sub(top).dot(dir)))); return false; };
+  /* the top hand first: if the grip is beyond its reach (a grip set high to clear a boat's side), the paddler leans toward it */
+  const shU = model.getObjectByName('mixamorig' + upper + 'Arm'), elU = model.getObjectByName('mixamorig' + upper + 'ForeArm'), hdU = hand(upper);
+  const reachU = (shU.getWorldPosition(_q).distanceTo(elU.getWorldPosition(_e)) + _e.distanceTo(hdU.getWorldPosition(_hh))) * 0.98;
+  let leanedU = 0;
+  for (let k = 0; k < 6 && shU.getWorldPosition(_q).distanceTo(top) > reachU && leanedU < bend * 0.6 - 1e-3; k++) {
+    const sp = model.getObjectByName('mixamorigSpine1'); sp.getWorldPosition(_b); const armB = _q.distanceTo(_b) || 0.4, gapU = _q.distanceTo(top) - reachU;
+    const a = Math.min(bend * 0.6 - leanedU, Math.max(0.03, Math.asin(Math.min(1, (gapU + 0.02) / armB)))); leanedU += a; bendToward(model, _q.clone(), top.clone(), a); model.updateMatrixWorld(true);
+  }
+  /* lean toward the paddle, a step at a time, until the shoulder is within reach of the shaft (at most `bend` in all) */
+  let leaned = leanedU;   /* one lean in all, shared by the two hands (at most `bend`) */ const s0 = (sh.getWorldPosition(new THREE.Vector3()));
+  for (let k = 0; k < 6 && !pick() && leaned < bend - 1e-3; k++) {
+    const sp = model.getObjectByName('mixamorigSpine1'); sp.getWorldPosition(_b); const arm = _s.distanceTo(_b) || 0.4, gap = _s.distanceTo(_p) - reach;
+    const a = Math.min(bend - leaned, Math.max(0.03, Math.asin(Math.min(1, (gap + 0.025) / arm)))); leaned += a; bendToward(model, _s.clone(), _p.clone(), a); model.updateMatrixWorld(true);
+  }
+  if (!pick()) { reach = armLen * 0.995; }   /* the lower arm of a paddler in the pull is near straight: let it straighten rather than miss */
+  const picked = pick();
+  /* still a little out of reach at the full lean: the paddle comes the last few centimetres to the hand (the whole paddle, its angle kept, so the top hand
+     follows it); `top` is moved in place, so the game draws the paddle from it */
+  if (!picked && move) { sh.getWorldPosition(_s); const need = _s.distanceTo(_p) - reach; if (need > 0) { const mv = _q.copy(_s).sub(_p).setLength(Math.min(need + 0.005, 0.25)); top.add(mv); _p.add(mv); } } model.__shaftDbg = { moved: +sh.getWorldPosition(new THREE.Vector3()).distanceTo(s0).toFixed(3), sp1: !!model.getObjectByName('mixamorigSpine1'), sp2: !!model.getObjectByName('mixamorigSpine2'), leaned: +leaned.toFixed(2), picked, reach: +reach.toFixed(2), dist: +_p.distanceTo(_s).toFixed(2) };
+  const P = _p.clone();
+  for (let k = 0; k < 3; k++) { reachTo(model, upper, top); model.updateMatrixWorld(true); reachTo(model, lower, P); model.updateMatrixWorld(true); }   /* a second pass settles a bent elbow */
+  if (fist) { fistOn(model, upper, top, dir); fistOn(model, lower, P, dir); }   /* both hands closed round the shaft */
+  model.__shaftGap = hd.getWorldPosition(_hh).distanceTo(P);
+  return model.__shaftGap;
+}
+
+/* fistOn(model, side, P, dir): the hand closes round a shaft (owner, 30 November 2026: "ensure the hand grips correctly on it.. and looks correct").
+   The hand turns so the shaft runs across the palm, from the index knuckle to the little finger's; the fingers and thumb curl round it; then the arm
+   moves the hand so the shaft passes through the middle of the closed fingers, not the wrist. P: a world point on the shaft; dir: the shaft's direction.
+   Fingers are curled from the clip's own pose each frame (a finger left curled from the last frame is not curled again). */
+const _f1 = new THREE.Vector3(), _f2 = new THREE.Vector3(), _f3 = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fp = new THREE.Quaternion();
+const wpos = (b, v = new THREE.Vector3()) => b.getWorldPosition(v);
+function turnW(bone, q) { bone.parent.getWorldQuaternion(_fp); const l = _fp.clone().invert().multiply(q).multiply(_fp); bone.quaternion.premultiply(l); bone.updateMatrixWorld(true); }
+export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9 } = {}) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), tip = B('HandMiddle3');
+  if (!hand || !idx || !mid || !pky) return reachTo(model, side, P);
+  for (let it = 0; it < 3; it++) {
+    reachTo(model, side, it === 0 ? P : _f3.clone()); model.updateMatrixWorld(true);
+    /* turn the hand: the line of the knuckles along the shaft (whichever way round turns the wrist less) */
+    const w = wpos(idx, _f1).sub(wpos(pky, _f2)).normalize(), want = dir.clone().normalize(); if (w.dot(want) < 0) want.negate();
+    if (it === 0) { const full = new THREE.Quaternion().setFromUnitVectors(w, want), ang = 2 * Math.acos(Math.min(1, Math.abs(full.w))); turnW(hand, ang > maxTurn ? new THREE.Quaternion().slerp(full, maxTurn / ang) : full); }   /* a wrist turns only so far */
+    /* the fingers round it, from the clip's pose (as engine/grip.js grip() closes a fist) */
+    const H = wpos(hand, new THREE.Vector3()), M = wpos(mid, new THREE.Vector3()), f = M.clone().sub(H).normalize(), w2 = wpos(idx, _f1).sub(wpos(pky, _f2)).normalize();
+    const th = B('HandThumb2') || B('HandThumb1'); let n = new THREE.Vector3().crossVectors(w2, f).normalize(); if (th && n.dot(wpos(th, _f2).sub(M)) < 0) n.negate();
+    const axis = new THREE.Vector3().crossVectors(f, n).normalize();
+    for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [1.0, 1.35, 0.9].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (!b) return; const u = b.userData;
+      if (u.fistQ && b.quaternion.angleTo(u.fistQ) < 1e-5) return;   /* still curled from before: the clip did not reset it */
+      turnW(b, _fq.setFromAxisAngle(axis, a * curl)); u.fistQ = b.quaternion.clone(); });
+    const t1 = B('HandThumb1'), t3 = B('HandThumb3'), i2 = B('HandIndex2');
+    if (t1 && t3 && i2 && !(t1.userData.fistQ && t1.quaternion.angleTo(t1.userData.fistQ) < 1e-5)) { const td = wpos(t3, _f1).sub(wpos(t1, _f2)).normalize(), tw = wpos(i2, new THREE.Vector3()).sub(wpos(t1, _f2)).normalize(), ax = new THREE.Vector3().crossVectors(td, tw);
+      if (ax.lengthSq() > 1e-6) turnW(t1, _fq.setFromAxisAngle(ax.normalize(), Math.min(0.7, td.angleTo(tw) * 0.8))); t1.userData.fistQ = t1.quaternion.clone(); }
+    model.updateMatrixWorld(true);
+    /* the shaft through the middle of the fist: half way from the middle knuckle to the curled middle finger's tip */
+    const gc = tip ? wpos(mid, new THREE.Vector3()).lerp(wpos(tip, new THREE.Vector3()), 0.5) : wpos(mid, new THREE.Vector3());
+    const off = P.clone().sub(gc); off.sub(want.clone().multiplyScalar(off.dot(want)));   /* only across the shaft: along it the hand may slide */
+    if (off.length() < 0.004) break;
+    _f3.copy(wpos(hand, new THREE.Vector3())).add(off);   /* the wrist moves by the same: next pass reaches it there */
+  }
+  model.updateMatrixWorld(true);
+}
+
+/* feetInside(model, toLocal, inside): a seated person's feet brought in to where they fit, for every game's boats (owner, 30 November 2026: nothing through
+   anything solid). A dugout narrows toward its bottom; the feet of a paddler sat near its side went out through the hull. toLocal(v) turns a world point into
+   the boat's frame and back (toLocal.back); inside(x, y) is the half width the inside of the hull has at that height. Each foot out of that width (with a
+   margin) is moved in toward the keel at its own height, and the leg bends to put it there (two-bone reach at the knee). Call after the mixer. */
+const _l0 = new THREE.Vector3(), _l1 = new THREE.Vector3(), _l2 = new THREE.Vector3();
+function twoBone(up, mid, end, T) {
+  up.updateMatrixWorld(true);
+  const S = up.getWorldPosition(_l0), E = mid.getWorldPosition(_l1), W = end.getWorldPosition(_l2), a = S.distanceTo(E), b = E.distanceTo(W), c0 = S.distanceTo(W), c1 = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, S.distanceTo(T)));
+  const ang = (c) => Math.acos(Math.min(1, Math.max(-1, (a * a + b * b - c * c) / (2 * a * b))));
+  const ax = E.clone().sub(S).cross(W.clone().sub(E)); if (ax.lengthSq() > 1e-10) { ax.normalize(); turnW(mid, _fq.setFromAxisAngle(ax, -(ang(c1) - ang(c0)))); }
+  const W2 = end.getWorldPosition(new THREE.Vector3()); turnW(up, _fq.setFromUnitVectors(W2.sub(S).normalize(), T.clone().sub(S).normalize()));
+}
+export function feetInside(model, toLocal, inside, { margin = 0.07 } = {}) {
+  if (!model) return 0; model.updateMatrixWorld(true); let worst = 0;
+  for (const side of ['Left', 'Right']) {
+    const up = model.getObjectByName('mixamorig' + side + 'UpLeg'), mid = model.getObjectByName('mixamorig' + side + 'Leg'), foot = model.getObjectByName('mixamorig' + side + 'Foot'); if (!up || !mid || !foot) continue;
+    const toe = model.getObjectByName('mixamorig' + side + 'ToeBase');
+    for (let it = 0; it < 3; it++) {
+      let need = 0, T = null;
+      let lift = 0;
+      for (const b of [foot, toe, mid].filter(Boolean)) { const q = toLocal(b.getWorldPosition(new THREE.Vector3())), w = inside(q.x, q.y) - margin;
+        if (Math.abs(q.z) > w) { need = Math.max(need, Math.abs(q.z) - Math.max(0.04, w), 0.004);   /* out to the side, or (on the keel line) too low */
+          let y = q.y; for (let k = 0; k < 30 && inside(q.x, y) < Math.min(Math.abs(q.z), 0.04) + margin; k++) y += 0.015; lift = Math.max(lift, y - q.y); } }
+      if (need < 0.003) break;
+      const fq = toLocal(foot.getWorldPosition(new THREE.Vector3())), sz = Math.sign(fq.z) || 1;
+      fq.z -= sz * Math.min(Math.abs(fq.z), Math.max(0, need - 0.004) + 0.01); fq.y += lift;
+      for (let k = 0; k < 30 && inside(fq.x, fq.y) < Math.abs(fq.z) + margin * 0.7; k++) fq.y += 0.015;   /* below the inside of the bottom (where the hull narrows to its keel): up as well as in */
+      T = toLocal.back(fq);
+      twoBone(up, mid, foot, T); model.updateMatrixWorld(true); worst = Math.max(worst, need);
+    }
+  }
+  return worst;
 }

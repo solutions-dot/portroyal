@@ -216,6 +216,7 @@ export function dugOut(o = {}) {
   const group = new THREE.Group(), hull = new THREE.Mesh(hullG, wood); hull.name = 'canoeHull'; group.add(hull);
   const floor = TH * 1.6, K = paintKit(), V = (x, y, z) => new THREE.Vector3(x, y, z), seats = o.seats || [-0.16 * L, 0.18 * L];
   const halfIn = (x, y) => { const s = x / L + 0.5; let best = 0; for (let j = 0; j <= NT; j++) { const [z, yy] = inner(s, j / NT); if (yy <= y) best = Math.max(best, z); } return best; };
+  const halfOut = (x, y) => { const s = x / L + 0.5; let best = 0; for (let j = 0; j <= NT; j++) { const [z, yy] = sect(s, j / NT); if (yy <= y) best = Math.max(best, z); } return best; };   /* the outside of the log at height y (engine/oarcheck.js) */
   /* seat boards across the top, each resting in two shallow notches, with a peg at either end */
   const lift = o.seatLift || 0;   /* o.seatLift: boards set higher than the rim notches (a deep canoe whose sitters' feet reached through the bottom) */
   for (const x of seats) { const s = x / L + 0.5, w = half(s) * 2 + 0.04, y = sheer(s) - 0.035 + lift; K.box(0.2, 0.03, w, x, y, 0, 0x9a7a54); for (const side of [1, -1]) K.cyl(0.012, 0.012, 0.06, x, y + 0.02, side * (half(s) - 0.01), 0x5a4430, 5); }
@@ -239,7 +240,7 @@ export function dugOut(o = {}) {
   /* outline(y): the hull's outer edge where it crosses height y, as [x, z] points from the stern to the bow on the +z side (empty where the bottom curves above y).
      waterRing (below) draws the splash round a boat from it. */
   const outline = (y) => { const out = []; for (let i = 0; i <= NS; i++) { const s = i / NS; let z = null, prev = null; for (let j = 0; j <= NT; j++) { const [zz, yy] = sect(s, j / NT); if (prev && prev[1] <= y && yy >= y) { const k = (y - prev[1]) / Math.max(1e-6, yy - prev[1]); z = prev[0] + (zz - prev[0]) * k; break; } prev = [zz, yy]; } if (z !== null && z > 0.02) out.push([xOf(s), z]); } return out; };
-  Object.assign(group.userData, { outline, L, beam, depth: D, floor, halfIn, sheer: (x) => sheer(x / L + 0.5), bow: 'x', seatBoxes, bottom: floor });   /* bottom: the true inside bottom (a game may raise .floor to seat people higher) */   /* bow: which local axis the bow points along (engine/audit-course.js) */
+  Object.assign(group.userData, { outline, L, beam, depth: D, floor, halfIn, halfOut, sheer: (x) => sheer(x / L + 0.5), bow: 'x', seatBoxes, bottom: floor });   /* bottom: the true inside bottom (a game may raise .floor to seat people higher) */   /* bow: which local axis the bow points along (engine/audit-course.js) */
   return group;
 }
 let DUGWOOD = null;
