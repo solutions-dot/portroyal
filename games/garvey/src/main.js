@@ -672,8 +672,7 @@ const JOURNAL = [
 const unlocked = []; let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); }
 function showCount() { $('jcount').textContent = unlocked.length; $('jcount').hidden = !unlocked.length; }
-let laterToast = null;   /* a journal page found while someone is talking: the count shows at once, the note waits until the dialogue box closes (it never covers it) */
-function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); const msg = 'Journal: ' + JOURNAL.find((p) => p.id === id).title; if (!$('dialogue').hidden) laterToast = msg; else toast(msg); } }
+function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); toast('Journal: ' + JOURNAL.find((p) => p.id === id).title); } }   /* during a talk the engine drops the note and the Journal button glows (engine/hud.js journalQuietInTalk) */
 function renderJournal(sel) {
   refreshJourney();   /* "Your journey" always shows the choices as they are now, even after a chapter is replayed */
   const tabs = $('jtabs'); tabs.replaceChildren(); const open = sel || unlocked[unlocked.length - 1];
@@ -828,7 +827,7 @@ function choose(s, c) {   /* a choice: remember it, add the lines that answer it
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
 function endTalk(finished) {
   DC.end();
-  const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (laterToast) { toast(laterToast); laterToast = null; } if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
+  const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); }
 }
 function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }

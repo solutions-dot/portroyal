@@ -998,6 +998,7 @@ Real models found and downloaded the way the cars were (Sketchfab, CC BY 4.0, cr
 - **The chapter title card** (`CHAPTER_CARD_CSS`): one font and one size in all 16 games, bigger than before and centred: the title in Alfa Slab One, `clamp(46px, 9vw, 104px)`; the line under it in IM Fell English italic, `clamp(21px, 3.4vw, 36px)`, with room for a whole sentence on one line on a desktop (80rem). The rule loads both fonts itself. Ids: `#fadeT`/`#fadeS`, Tivoli `#chfadeT`/`#chfadeS`.
 - **No flash before the chapter card** (`engine/cine.js` `playChapterFade`): the card is opaque from its first frame (it faded in over 0.7 s, so the new place showed through first); it still fades out gently.
 
+- **No journal notice during a talk** (`hudTidy` → `journalQuietInTalk`, 30 November 2026): a "Journal: ..." notice that comes up while the dialogue box is open sat behind the box in every game (each game puts its notice 128 px up, where the box is), and the owner asked whether both were needed ("feels like a lot of reading"). Now, while the box is open, a notice whose words start with "Journal" is dropped and the Journal button glows twice (`glowJournal`, `JOURNAL_GLOW_CSS`); its count has already gone up. Other notices, such as a wrong answer's "Not that one. Try again.", still show, and journal notices outside a talk are unchanged. It watches the game's own notice, so no game needs code for it; Garvey's own copy (it held the note until the talk closed, `laterToast`) was removed.
 
 ## A pointing hand points (`engine/anim.js`, 29 November 2026)
 

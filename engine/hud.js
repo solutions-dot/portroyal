@@ -148,8 +148,21 @@ function oneAtATime(toastId) {
   const tick = () => { const b = document.getElementById('goalbanner'), on = shown(document.getElementById(toastId)) || (!!b && !b.hidden && b.classList.contains('on')); document.body.classList.toggle('pp-noticing', on); };
   setInterval(tick, 150);
 }
+/* A journal page found during a talk (owner, 30 November 2026: the "Journal: ..." notice sat behind the dialogue box, and "are both necessary? feels
+   like a lot of reading"): no notice while the dialogue box is open. The Journal button glows once instead, and its count has already gone up. Other
+   notices (a wrong answer's "Try again") still show. Watched here on the game's own notice, so no game needs code of its own. */
+export const JOURNAL_GLOW_CSS = '@keyframes jglow{0%{box-shadow:0 0 0 0 rgba(255,214,92,.95)}55%{box-shadow:0 0 0 12px rgba(255,214,92,0)}100%{box-shadow:0 0 0 0 rgba(255,214,92,0)}}'
+  + '#jbtn.jglow{animation:jglow .8s ease-out 2}';
+export const isJournalNote = (text) => /^\s*journal\b/i.test(String(text || ''));
+export function glowJournal() { const jb = document.getElementById('jbtn'); if (!jb) return; jb.classList.remove('jglow'); void jb.offsetWidth; jb.classList.add('jglow'); clearTimeout(glowJournal.t); glowJournal.t = setTimeout(() => jb.classList.remove('jglow'), 1800); }
+function journalQuietInTalk(toastId) {
+  const t = document.getElementById(toastId); if (!t || t.dataset.jquiet) return; t.dataset.jquiet = '1';
+  if (!document.getElementById('hudJournalGlowCss')) { const st = document.createElement('style'); st.id = 'hudJournalGlowCss'; st.textContent = JOURNAL_GLOW_CSS; document.head.appendChild(st); }
+  const talking = () => { const d = document.getElementById('dialogue'); return !!d && !d.hidden && getComputedStyle(d).display !== 'none'; };
+  new MutationObserver(() => { if (!t.hidden && talking() && isJournalNote(t.textContent)) { t.hidden = true; glowJournal(); } }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+}
 export function hudTidy({ toast = 'toast', button = 'talk', gap = 10, goal = 'goal' } = {}) {
-  goalBanner(goal); journalBadge(); oneAtATime(toast);
+  goalBanner(goal); journalBadge(); oneAtATime(toast); journalQuietInTalk(toast);
   if (!document.getElementById('hudTidyCss')) { const s = document.createElement('style'); s.id = 'hudTidyCss'; s.textContent = HUD_CSS; document.head.appendChild(s); }
   const t = document.getElementById(toast); if (!t || t.dataset.tidy) return; t.dataset.tidy = '1';
   Object.assign(t.style, { whiteSpace: 'normal', width: 'max-content', lineHeight: '1.3', overflow: 'visible', textOverflow: 'clip' });
