@@ -14,7 +14,11 @@ export const strokeLean = (phase, k = 0.32) => k * Math.cos(phase);
 const SPINE = ['mixamorigSpine', 'mixamorigSpine1', 'mixamorigSpine2'];
 export function pull(model, points, { lean = 0 } = {}) {
   if (!model) return;
-  if (lean) for (const n of SPINE) { const b = model.getObjectByName(n); if (b) b.rotateX(lean / SPINE.length); }   /* the clip set the spine this frame: lean on top of it */
+  /* lean on top of the clip. A clip that does not move the spine (a seated idle) leaves it as we left it last frame, so the last lean is taken off first,
+     or it builds up frame by frame until the rower folds over his knees (seen in the gig, 30 November 2026) */
+  for (const n of SPINE) { const b = model.getObjectByName(n); if (!b) continue; const u = b.userData;
+    if (u.leanQ && b.quaternion.angleTo(u.leanQ) < 1e-5) b.rotateX(-(u.leanD || 0));
+    const d = lean / SPINE.length; if (d) b.rotateX(d); u.leanD = d; (u.leanQ || (u.leanQ = b.quaternion.clone())).copy(b.quaternion); }
   model.updateMatrixWorld(true);
   const used = new Set();
   for (const side of ['Left', 'Right']) {

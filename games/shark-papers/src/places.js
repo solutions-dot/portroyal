@@ -370,7 +370,7 @@ function deck() {
      loose): two oarsmen, each pulling his own pair, facing the stern as rowers do, their hands on the oars' grips through every stroke, and a seaman
      at the tiller facing the bow. Real people the whole way, riding in the boat; she comes bow first. */
   const gigTh = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "none", rudder: true, gear: false }).userData.thwarts || [-1.6, -0.5, 0.5, 1.6];
-  const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rowAt: [gigTh[1], gigTh[2]], rudder: true, gear: false });
+  const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rowAt: [gigTh[1], gigTh[2]], rudder: true, gear: false, mask: true });   /* the sea stays out of her (owner, 30 November 2026: "water looks like its in the boat") */
   dyn(gig);
   Q.group.add(gig);
   const GIG = { p: 0.12, max: 0.3, from: [196, -40], to: [half(2.2) + 1.25, 2.2] };
@@ -881,7 +881,7 @@ function quay() {
   hulk.position.set(120, SEA + 4.2, -130);
   hulk.rotation.y = -0.7;
   Q.group.add(hulk);
-  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false });
+  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
   Q.tickers.push((t) => {
@@ -890,7 +890,7 @@ function quay() {
     wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
     rowStroke(wherry, t * 2.2, true);
   });
-  const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true });
+  const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
   stepsBoat.position.set(-10.2, SEA - 0.16, -3.7);
   Q.group.add(dyn(stepsBoat));
   Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));
