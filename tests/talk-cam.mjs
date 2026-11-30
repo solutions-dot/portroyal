@@ -10,3 +10,16 @@ test('the talk camera turns to whoever says the line, and forgets them when the 
   assert.ok(Math.abs(S.yaw + Math.PI / 2) < 0.1, `turned to the speaker on the right (yaw ${S.yaw.toFixed(2)})`);
   T.end(); assert.equal(talkFocus(), null);
 });
+
+test('after a talk the view eases back to its pitch, unless you looked away yourself (review of PR 213)', async () => {
+  const { createTalkCam } = await import('../engine/talk-cam.js');
+  const run = (drag) => {
+    const T = createTalkCam(), st = { yaw: 0, pitch: 0.1 }, eye = { x: 0, y: 1.6, z: 0 }, head = { x: 0, y: 1.0, z: -1.2 };
+    T.begin(); for (let i = 0; i < 60; i++) T.step(st, eye, head, 1 / 60);
+    if (drag) { T.cancel(); st.pitch = 0.5; }
+    T.end(); for (let i = 0; i < 180; i++) T.eye(1.6, null, 1 / 60);
+    return st.pitch;
+  };
+  assert.ok(Math.abs(run(false) - 0.1) < 0.01, 'eased back to 0.1');
+  assert.equal(run(true), 0.5);
+});

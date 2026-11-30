@@ -152,7 +152,8 @@ resize();
 let saved = null;
 try {
   saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved && { 11: 13, 12: 13, 14: 15, 22: 23, 31: 33, 32: 33, 40: 41, 53: 55, 54: 55, 61: 62, 65: 67, 66: 67, 71: 72, 81: 82 }[saved.stage]) saved.stage = { 11: 13, 12: 13, 14: 15, 22: 23, 31: 33, 32: 33, 40: 41, 53: 55, 54: 55, 61: 62, 65: 67, 66: 67, 71: 72, 81: 82 }[saved.stage];   /* steps cut as busy work (owner rule 14): a save made there carries on from the next */
+  const CUT = { 11: 13, 12: 13, 14: 15, 22: 23, 31: 33, 32: 33, 40: 41, 53: 55, 54: 55, 61: 62, 65: 67, 66: 67, 71: 72, 81: 82 };   /* steps cut as busy work (owner rule 14; 30 November 2026): a save there goes on to the next step */
+  if (saved && CUT[saved.stage]) { saved.stage = CUT[saved.stage]; delete saved.story; saved.hand = null; }   /* the story's own record was of the cut step: it starts fresh at the new one (review of PR 213) */
   if (saved?.version !== 1 || !STEPS[saved.stage]) saved = null;
 } catch {}
 const S = {
@@ -601,7 +602,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
       pitch: 0,
     });
   if (restore) {
-    story.restore(restore.story);
+    if (restore.story) story.restore(restore.story); else story.sync(stage);
     Object.assign(S, {
       x: restore.x,
       z: restore.z,

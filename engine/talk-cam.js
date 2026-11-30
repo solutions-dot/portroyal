@@ -56,7 +56,7 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
   T.begin = () => { T.on = true; T.held = false; FOCUS = null; T.pitch0 = null; T.relax = 0; };
-  T.end = () => { T.on = false; T.held = false; FOCUS = null; if (T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.state.pitch; } };
+  T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.lastStep === undefined ? 0 : Math.min(0.1, now - T.lastStep); T.lastStep = now; }   /* no step given: the engine's own clock */
@@ -82,7 +82,7 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
     if (FOCUS) { const fh = focusHead(FOCUS, null, head); if (fh) head = fh; }
     if (T.relax > 0 && !T.on && T.state) {
       if (Math.abs(T.state.pitch - T.set) > 1e-4) T.relax = 0;   /* the view was moved by something else: leave it */
-      else { T.relax -= Math.max(0, Math.min(dt, 0.1)); const k = 1 - Math.exp(-UP * 1.6 * Math.max(0, Math.min(dt, 0.1))); T.state.pitch += (T.pitch0 - T.state.pitch) * k; if (Math.abs(T.state.pitch - T.pitch0) < 0.002 || T.relax <= 0) { T.state.pitch = T.relax > 0 ? T.pitch0 : T.state.pitch; T.relax = 0; } T.set = T.state.pitch; }
+      else { T.relax = Math.max(0, T.relax - Math.max(0, Math.min(dt, 0.1))); const u = 1 - T.relax / RELAX, k = u * u * (3 - 2 * u); T.state.pitch = T.p1 + (T.pitch0 - T.p1) * k; T.set = T.state.pitch; }   /* a smooth ease that ends exactly on the old pitch */
     }
     const talking = T.on && !T.held && head && Number.isFinite(head.y), want = talking ? Math.min(0, Math.max(0.85, head.y - BELOW) - eyeY) : 0;
     const k = 1 - Math.exp(-(want < (T.off || 0) ? DOWN : UP) * Math.max(0, Math.min(dt, 0.1)));
