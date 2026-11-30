@@ -89,20 +89,25 @@ export function rowBoat(o = {}) {
   for (let j = -2; j <= 2; j++) { const z = j * (slat + 0.022); let s0 = null, s1 = null; for (let i = 0; i <= 60; i++) { const s = 0.1 + 0.74 * i / 60, x = xOf(s); if (keel(s) < boards - 0.06 && halfAt(x, boards) > Math.abs(z) + slat / 2 + 0.01) { if (s0 === null) s0 = s; s1 = s; } }
     if (s0 !== null && s1 - s0 > 0.1) boxAt((s1 - s0) * L, 0.022, slat, xOf((s0 + s1) / 2), boards - 0.011, z); }
   /* thole pins: two pegs in a pad on the gunwale for each oar */
-  const rowAt = o.rowAt !== undefined ? o.rowAt : thw[Math.min(1, thw.length - 1)], face = o.rowFace || -1, pinX = rowAt + face * (o.pinGap || 0.32);
-  const pinsAt = [pinX, ...thw.filter((x) => Math.abs(x - rowAt) > 0.5 && Math.abs(x) < 0.3 * L).slice(0, 1).map((x) => x + face * (o.pinGap || 0.32))];
+  /* o.rowAt may be a list of seats: a pulling boat of several oarsmen (The Shark Papers, the Sparrow's gig, owner 30 November 2026), each with his pins and pair */
+  const seats = Array.isArray(o.rowAt) ? o.rowAt : [o.rowAt !== undefined ? o.rowAt : thw[Math.min(1, thw.length - 1)]], rowAt = seats[0], face = o.rowFace || -1, pinX = rowAt + face * (o.pinGap || 0.32);
+  const pinsAt = Array.isArray(o.rowAt) ? seats.map((x) => x + face * (o.pinGap || 0.32)) : [pinX, ...thw.filter((x) => Math.abs(x - rowAt) > 0.5 && Math.abs(x) < 0.3 * L).slice(0, 1).map((x) => x + face * (o.pinGap || 0.32))];
   for (const x of pinsAt) for (const side of [1, -1]) { const s = x / L + 0.5, y = sheer(s) + 0.03, z = side * (half(s) + 0.004); boxAt(0.26, 0.022, 0.07, x, y + 0.008, z);
     for (const dx of [-0.045, 0.045]) { const g = new THREE.CylinderGeometry(0.011, 0.014, 0.11, 6); g.translate(x + dx, y + 0.07, z); T.push(g); } }
   /* an oar: a round loom with a grip, and a flat blade. Built along +z from the pin (z = 0): the grip inboard at -IN, the blade tip at OUT */
-  const OL = o.oarLen || Math.min(3.1, Math.max(2.3, beam * 1.72)), IN = Math.min(0.72, half(pinX / L + 0.5) - 0.1), OUT = OL - IN;
-  const oarGeo = () => { const loom = new THREE.CylinderGeometry(0.02, 0.024, OL - 0.75, 7); loom.rotateX(Math.PI / 2); loom.translate(0, 0, (OUT - 0.75 - IN) / 2);
+  const OL = o.oarLen || Math.min(3.1, Math.max(2.3, beam * 1.72)), inOf = (px) => Math.min(0.72, half(px / L + 0.5) - 0.1), IN0 = inOf(pinX);
+  const oarGeo = (IN = IN0) => { const OUT = OL - IN; const loom = new THREE.CylinderGeometry(0.02, 0.024, OL - 0.75, 7); loom.rotateX(Math.PI / 2); loom.translate(0, 0, (OUT - 0.75 - IN) / 2);
     const grip = new THREE.CylinderGeometry(0.016, 0.016, 0.16, 6); grip.rotateX(Math.PI / 2); grip.translate(0, 0, -IN + 0.06);
     const blade = new THREE.BoxGeometry(0.11, 0.016, 0.8, 1, 1, 3), bp = blade.attributes.position; for (let i = 0; i < bp.count; i++) { const t = (bp.getZ(i) + 0.4) / 0.8; bp.setX(i, bp.getX(i) * (0.45 + 0.55 * Math.min(1, t * 1.6))); } blade.translate(0, 0, OUT - 0.4); blade.computeVertexNormals();
     return mergeGeometries([loom, grip, blade]); };
   const group = new THREE.Group(), oars = [];
-  if (o.oars === 'rowing') { const g = oarGeo(), s = pinX / L + 0.5; for (const side of [1, -1]) { const m = new THREE.Mesh(g, o.timber); m.rotation.order = 'YXZ'; m.position.set(pinX, sheer(s) + 0.062, side * (half(s) + 0.004)); m.userData.side = side; group.add(m); oars.push(m); } rowStroke({ userData: { oars } }, 0, false); }
+  const rowers = [];
+  if (o.oars === 'rowing') { for (const [i, seat] of seats.entries()) { const px = pinsAt[i], IN = inOf(px), g = oarGeo(IN), s = px / L + 0.5, pair = [];
+      for (const side of [1, -1]) { const m = new THREE.Mesh(g, o.timber); m.rotation.order = 'YXZ'; m.position.set(px, sheer(s) + 0.062, side * (half(s) + 0.004)); m.userData.side = side; m.userData.grip = -IN + 0.06; group.add(m); oars.push(m); pair.push(m); }
+      rowers.push({ seat, pinX: px, oars: pair }); }
+    rowStroke({ userData: { oars } }, 0, false); }
   else if (o.oars !== 'none') { /* shipped: lying on the thwarts, blades toward the bow */
-    for (const side of [1, -1]) { const g = oarGeo(); g.rotateY(Math.PI / 2); g.rotateZ(0.012); g.translate(thw[0] - 0.25 + IN, seatTop + 0.024, side * Math.min(0.2, halfAt(thw[0], seatTop) - 0.12)); T.push(g); } }
+    for (const side of [1, -1]) { const g = oarGeo(); g.rotateY(Math.PI / 2); g.rotateZ(0.012); g.translate(thw[0] - 0.25 + IN0, seatTop + 0.024, side * Math.min(0.2, halfAt(thw[0], seatTop) - 0.12)); T.push(g); } }
   /* the rudder: a board hung on the stern post by two iron straps, with a tiller over the transom */
   if (o.rudder !== false) { const x = -L / 2 - 0.065, top = sheer(0) + 0.1, bot = keel(0) - 0.06, sh = new THREE.Shape(); sh.moveTo(0, top); sh.lineTo(-0.075, top); sh.lineTo(-0.085, bot + 0.3); sh.lineTo(-0.3, bot + 0.1); sh.lineTo(-0.3, bot); sh.lineTo(0, bot); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); g.translate(x, 0, -0.015); T.push(g);
@@ -128,7 +133,7 @@ export function rowBoat(o = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
     const m = new THREE.Mesh(g, MASK || (MASK = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }))); m.name = 'boatWaterMask'; m.renderOrder = 1; group.add(m); group.userData.mask = m; }
   for (const g of T) g.dispose(); for (const g of bits) g.dispose();
-  Object.assign(group.userData, { seatTop, thwarts: thw, oars, halfAt, boards, sheer: (x) => sheer(x / L + 0.5), rowAt, pinX, bow: 'x' });   /* bow: the course check (engine/audit-course.js) can follow this boat in any game's camera scenes */
+  Object.assign(group.userData, { seatTop, thwarts: thw, oars, rowers, halfAt, boards, sheer: (x) => sheer(x / L + 0.5), rowAt, pinX, bow: 'x' });   /* bow: the course check (engine/audit-course.js) can follow this boat in any game's camera scenes */
   return group;
 }
 let BITS = null, MASK = null;
