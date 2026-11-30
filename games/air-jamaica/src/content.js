@@ -3,7 +3,7 @@
 export const TITLE = "Air Jamaica: Our Own Wings";
 export const GAME = {
   id: "air-jamaica",
-  eye: 1.15,
+  eye: 1.27,   /* a child's eye, as in the other games with a child as the player (1.25 to 1.32); at 1.15 the grown-ups towered over you (owner, 30 November 2026) */
   title: { place: "apron", pos: [-3, 1.6, 20], look: [-6, 3.2, -8] },
   fiction: "You are Dee, aged nine. You are fictional. The airline, its planes and its first day were real.",
   recap: [

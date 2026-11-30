@@ -1,5 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
-import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
+import { createTalkCam, speakerHead, createTalkLean } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
 /* A true story for all ages on the shared engine. It plays like every other game (walk, talk, do, watch a scene). Everything that differs from one mature game
@@ -547,6 +547,7 @@ async function waits(st) {
     cue("end");
   }
 }
+const LEAN = createTalkLean().use(THREE);   /* the grown-up speaking to you leans a little toward you (engine/talk-cam.js) */
 const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
@@ -961,6 +962,7 @@ function tick(dt, now = performance.now()) {
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   for (const f of Q.posers || []) f(t, dt);   /* arms the engine reaches with (places.js Q.posers), after the clips have played */
+  LEAN.tick(dt, talking && talking.m, camera.position);
   shadows(Q);
   if (DIR.on) DIR.tick(dt);
   else if (LS.tick(dt)) {
