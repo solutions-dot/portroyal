@@ -7,6 +7,7 @@
        points  world positions the hands may hold (an oarsman: his two oars' grips; a paddler: the top of the shaft and a point lower down); each hand takes
                the nearest one, so the same call serves a right- or left-sided paddler
    strokeLean(phase, k)   the lean for a stroke phase in radians (forward at the catch, back at the finish), k its size */
+import * as THREE from 'three';
 import { reachTo } from './grip.js';
 
 export const strokeLean = (phase, k = 0.32) => k * Math.cos(phase);
@@ -22,4 +23,24 @@ export function pull(model, points, { lean = 0 } = {}) {
     for (const p of points) { if (!p || used.has(p)) continue; const d = p.distanceTo(h); if (d < bd) { bd = d; best = p; } }
     if (best) { used.add(best); reachTo(model, side, best); model.updateMatrixWorld(true); }
   }
+}
+
+/* holdShaft(model, top, dir, { want }): both hands on a paddle or pole, for every game. top: the world point of the grip; dir: the unit direction down the
+   shaft. The hand nearer the grip takes it; the other goes round the shaft `want` metres further down (0.45: a forearm and a hand), or, when that is out of
+   its reach from where the clip holds the shoulder, the nearest point on the shaft it can reach (between 0.2 and 0.75 m down). Call after the mixer. */
+const _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Vector3(), _hh = new THREE.Vector3();
+export function holdShaft(model, top, dir, { want = 0.45 } = {}) {
+  if (!model) return;
+  model.updateMatrixWorld(true);
+  const hand = (s) => model.getObjectByName('mixamorig' + s + 'Hand'), sides = ['Left', 'Right'].filter((s) => hand(s));
+  if (sides.length < 2) return pull(model, [top]);
+  const d = (s) => hand(s).getWorldPosition(_hh).distanceTo(top), upper = d('Left') <= d('Right') ? 'Left' : 'Right', lower = upper === 'Left' ? 'Right' : 'Left';
+  reachTo(model, upper, top); model.updateMatrixWorld(true);
+  const sh = model.getObjectByName('mixamorig' + lower + 'Arm'), el = model.getObjectByName('mixamorig' + lower + 'ForeArm'), hd = hand(lower);
+  sh.getWorldPosition(_s); el.getWorldPosition(_e); hd.getWorldPosition(_hh);
+  const reach = (_s.distanceTo(_e) + _e.distanceTo(_hh)) * 0.96;
+  let best = null;
+  for (const t of [want, want - 0.08, want + 0.08, want - 0.16, want + 0.16, 0.3, 0.6, 0.2, 0.75]) { _p.copy(top).addScaledVector(dir, t); if (_p.distanceTo(_s) <= reach) { best = _p.clone(); break; } }
+  if (!best) { const t = Math.max(0.2, Math.min(0.75, _s.clone().sub(top).dot(dir))); best = top.clone().addScaledVector(dir, t); }   /* the point on the shaft nearest the shoulder */
+  reachTo(model, lower, best); model.updateMatrixWorld(true);
 }

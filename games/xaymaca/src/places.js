@@ -2,6 +2,7 @@
    caravels aground, the open sea of the crossing (a camera scene only) and Seville Heritage Park in 2026. What follows a source and what is
    still a general picture is in docs/games/xaymaca.md ("Places"). Things of 1503 are drawn in xaymaca.js.
    North is -z (the sea), east is +x (where the moon rises). Story people: person(). Background people: crowd(). */
+import { holdShaft } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { T, cv, std, solid, mesh, box, cyl, plane, grp, batchStatic, rng } from "./gfx.js";
 import { palm, tree, bush } from "./period-props.js";
@@ -194,7 +195,7 @@ function paddle() {
 export const TAINO_CREW = ["", "_b", "_c", "_d"].flatMap((v) => ["xa_man", "xa_man2", "xa_runner"].map((b) => b + v));
 export const SPANISH_CREW = ["", "_b", "_c"].flatMap((v) => ["xa_sailor", "xa_sailor2"].map((b) => b + v));
 function crew(Q, canoe, slots, { taino = TAINO_CREW, spanish = SPANISH_CREW, who } = {}) {
-  const R = { canoe, list: [] };
+  const R = { canoe, list: [] }; canoe.userData.crewR = R;   /* for the checks: each paddler, their paddle and hands */
   let nt = 0, ns = 0;
   slots.forEach(([x, z, sp, seatNo], i) => {
     const look = sp ? spanish[ns++ % spanish.length] : taino[nt++ % taino.length], sx = 0, sz = 0;   /* their standing spot is chosen at the end (placeCrews) */
@@ -329,6 +330,11 @@ function crewTicker(Q) {
           Q.group.worldToLocal(mid);
           r.paddle.position.copy(mid);
           r.paddle.quaternion.setFromUnitVectors(_down, _dir);
+          if (gripped) {   /* both hands on the paddle (owner, 30 November 2026: "they dont grip and move with both arms"): the top hand on the grip, the lower hand
+                              round the shaft a forearm's length down toward the water, held there through the stroke (engine/oarhands.js, as the Shark Papers' oarsmen) */
+            const top = _tip.copy(r.paddle.position); Q.group.localToWorld(top); top.addScaledVector(_dir, 0.08);
+            holdShaft(n.m, top.clone(), _dir.clone());
+          }
         }
       }
     }

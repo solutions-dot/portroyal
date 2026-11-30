@@ -3,7 +3,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships, their gear and the shark are built in ships.js.
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/shark-papers/people). */
-import { reachTo } from '../../../engine/grip.js';
+import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { writtenPage } from "../../../engine/page.js";
@@ -377,15 +377,12 @@ function deck() {
   const seatTop = gig.userData.seatTop ?? 0.42, crewIds = [];
   gig.userData.rowers.forEach((r, i) => { crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, i ? "sp_seaman2" : "sp_seaman", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: r.seat, z: 0, ry: -Math.PI / 2 }, clip: "SitIdle", rows: i }); });
   crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, "sp_seaman3", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: gigTh[0], z: 0, ry: Math.PI / 2 }, clip: "SitIdle" });
-  const _g = new THREE.Vector3(), _h = new THREE.Vector3();
   let crewLast = null;
-  const crewTick = (t) => {   /* their clips, their seats, and each oarsman's hands on his grips (engine/grip.js reachTo) */
+  const crewTick = (t, pulling = true) => {   /* their clips, their seats, and each oarsman rowing: both hands on his grips, his body leaning into the stroke (engine/oarhands.js) */
     const dt = crewLast === null ? 0 : Math.max(0, Math.min(0.1, t - crewLast)); crewLast = t;
     for (const n of Q.extras || []) { if (!crewIds.includes(n.id) || !n.m.parent) continue; n.ctl.mx.update(dt); n.ctl.tick?.(dt);
       const r = n.rows !== undefined ? gig.userData.rowers[n.rows] : null; if (!r) continue; n.m.updateMatrixWorld(true);
-      for (const side of ["Left", "Right"]) { const hand = n.m.getObjectByName("mixamorig" + side + "Hand"); if (!hand) continue; hand.getWorldPosition(_h);
-        let best = null, bd = 1e9; for (const o of r.oars) { o.localToWorld(_g.set(0, 0, o.userData.grip)); const d = _g.distanceTo(_h); if (d < bd) { bd = d; best = _g.clone(); } }
-        if (best) reachTo(n.m, side, best); }
+      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0 });
       n.m.updateMatrixWorld(true); }
   };
   const placeGig = (t) => {
@@ -397,7 +394,7 @@ function deck() {
     gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]);   /* bow first (the bow is the boat's +x) */
     if (!along) rowStroke(gig, t * 2.4, true);
     else rowStroke(gig, 0, false);
-    crewTick(t);
+    crewTick(t, !along);
   };
   Q.tickers.push((t, dt) => {
     if (GIG.film) return;   /* the camera scene "alongside" moves her itself */
@@ -651,7 +648,7 @@ function deck() {
       last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she turns and lays herself along the side */
     gig.position.set(ax + (GIG.to[0] - ax) * last, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az + (GIG.to[1] - az) * last);
     gig.rotation.y = heading + (Math.PI / 2 - heading) * last;
-    rowStroke(gig, t * 2.4, t < 29); crewTick(t);
+    rowStroke(gig, t * 2.4, t < 29); crewTick(t, t < 29);
   };
   /* ---- people: each with something to do ---- */
   person(Q, "cato", "cato", -1.5, 1.6, face(-1.5, 1.6, 1.6, 3.6), { kind: "watch", at: [-40, 40], idles: ["IdleM"], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });

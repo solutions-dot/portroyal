@@ -1015,3 +1015,15 @@ The owner: the cousin's "Point" had "his finger twisted". Mixamo's Point clip le
 - **Lighter clothing pieces** (`tools/models/slim-pieces.mjs`): head wraps came out of the body builder at 11,000 to 15,000 triangles (it subdivides the wrap); they are simplified to a quarter with meshoptimizer in every game (55 bodies), and in the light bodies (`_lo`) wraps, caps, hats and teeth go to about 600 (95 bodies). Checked by eye on Nanny Town's woman (front, three-quarter, side), a Xaymaca sailor and the light man and woman. Run it again after bodies are rebuilt.
 - New Nanny Town has fewer huts (6 round the clearing, 24 across the valley) and less forest, at the owner's request ("rebuilt town looks busy").
 - Still over the 450,000-triangle budget (measured without shadows): the town about 657,000 (its 19 people are most of it), the estate about 608,000, the lookout 503,000, New Nanny Town 473,000; the town's draw calls are 395 against 220. Next: lighter bodies for the townsfolk near the edge of view, and fewer patches per place.
+
+## Rowing and paddling (`engine/oarhands.js`, 30 November 2026)
+
+The owner said of The Shark Papers' boat and Xaymaca's canoes: "they dont grip and move with both arms for the oars", and "we dont have a rowing clip.. but its not great". There is no rowing clip, so the stroke is made in the engine, on top of a seated or kneeling clip, after the mixer each frame.
+
+- `pull(model, points, { lean })`: each hand goes to the nearest of the world points (an oarsman's two grips). The trunk leans by `lean` radians across the spine. `strokeLean(phase)` gives the lean for a stroke phase: forward at the catch, back as he pulls.
+- `holdShaft(model, top, dir, { want })`: both hands on a paddle or pole. The hand nearer the grip takes it. The other hand goes round the shaft about 0.45 m further down, or at the nearest point on the shaft it can reach from where the clip holds its shoulder.
+- `engine/boats.js` `rowBoat({ oars: 'rowing', rowAt: [x1, x2] })` gives each rowing seat its own pair of oars. `userData.rowers` lists the seat, the pin and the oars, and each oar has `userData.grip` along its own z.
+
+Where it is used:
+- **The Shark Papers' gig:** two oarsmen and a cox, seated. Their hands are measured on the grips (0.00 m) all through the stroke, at chest height, and the trunk leans with the stroke.
+- **Xaymaca's paddlers:** with the owner's Paddle clip. 14 of 16 hands are on the shaft. The last two sit 7 to 9 cm off it, where the clip's shoulder is too far from the paddle.

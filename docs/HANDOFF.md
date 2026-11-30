@@ -2,7 +2,7 @@
 
 PR 210 was merged to `main` on 30 November 2026 at the owner's request, so the owner could test it. The work below was not in it. Read `CLAUDE.md` first (all 19 rules), then this list. Work on a new branch from `main`, open a PR, and merge only when the owner asks.
 
-## 0. Saved but NOT checked (commit "WIP: rowing crew and oar hands, not yet checked")
+## 0. Rowing crew and oar hands: checked and finished on 30 November 2026 (docs/ENGINE.md, "Rowing and paddling"). It was saved earlier as "WIP: rowing crew and oar hands, not yet checked".
 
 - `engine/boats.js`: `rowBoat({ oars: 'rowing', rowAt: [x1, x2] })` now gives one pair of oars to each rowing seat, with `userData.rowers` (seat, pin, oars) and a grip point on each oar (`userData.grip`, along the oar's local z).
 - `games/shark-papers/src/main.js`: an extra with `ride` sits in a boat (`ride.add(model)`, on the seat, `SitIdle`).
@@ -12,7 +12,7 @@ PR 210 was merged to `main` on 30 November 2026 at the owner's request, so the o
 
 ## 1. Next, in this order
 
-1. **Rowing and paddling as one engine standard** (owner, 30 November 2026: "if that row effect fixes Xamaca.. that would be good as they dont grip and move with both arms for the oars", "we dont have a rowing clip.. but its not great").
+1. Done (30 November 2026): **Rowing and paddling as one engine standard** (owner, 30 November 2026: "if that row effect fixes Xamaca.. that would be good as they dont grip and move with both arms for the oars", "we dont have a rowing clip.. but its not great").
    - Use `engine/oarhands.js` `pull()` in the Shark Papers `crewTick` (instead of its own `reachTo` loop), with `lean: strokeLean(t * 2.4)` to match `rowStroke`.
    - Use it in Xaymaca's canoe crew ticker (`games/xaymaca/src/places.js`, about lines 238 to 280). The grips are the paddle's top (local 0, 0, 0) and the lower shaft (about 0, -0.45, 0); `paddle()` is at about line 184. Both hands must hold the paddle, and the body leans with the stroke.
    - Check the arms do not twist or pass through the body. Check the lean does not trip the posture test (`tests/posture*.mjs`, `tools/review/posture-probe.mjs`).
