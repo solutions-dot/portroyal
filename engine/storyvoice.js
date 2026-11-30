@@ -36,6 +36,9 @@ export function createStoryVoice(opts) {
       /* a chapter's end is a bell, not a voice (owner, 29 November 2026: "dont let it say \"Chapter finished\" in voice.. make it just make a sound of a
          bell for all transitions"). The card's words still show on screen. */
       if (/\bis finished!?\s*$/i.test(norm(title))) { narrator.stop(); return; }   /* the bell has already rung (engine/chapter-end.js chapterChime) */   /* "Chapter 3 is finished!", and Port Royal's "\u201cThe quay\u201d is finished!" */
+      /* the What happened card after a skipped scene is read silently (owner, 29 November 2026: "the What happened cards can be silent. If they wanted
+         to hear what happened, they would have let the cinematic play"). Its words show on screen as usual. */
+      if (norm(title) === 'What happened') { narrator.stop(); return; }
       const text = title + '. ' + paragraphs.join(' ');
       seen('card', text); narrator.speak(text);
     },

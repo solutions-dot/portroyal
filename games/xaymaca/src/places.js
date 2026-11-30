@@ -608,7 +608,7 @@ function maima({ night = false } = {}) {
   }
   /* ---- the moon (night): rises out of the sea to the north-east; the eclipse is staged by the camera scene ---- */
   const moon = X.eclipseMoon(9);
-  const MOON_FROM = [260, BAY.y + 6, -420], MOON_TO = [230, 160, -400];
+  const MOON_FROM = [260, BAY.y + 14, -420], MOON_TO = [230, 160, -400];   /* starts just clear of the sea: at BAY.y + 6 the disc (radius 9) dipped 3 m below the waterline and was drawn over the water, so it looked as if it was in the sea (owner, 29 November 2026) */
   moon.position.set(...MOON_FROM);
   moon.visible = night;
   Q.group.add(moon);
