@@ -33,13 +33,28 @@ export function speakerHead(n, { height = 1.62 } = {}) {
   return { x: p.x, y: (p.y || 0) + h * 0.93, z: p.z };
 }
 
+/* the speaker of the line now showing (owner, 30 November 2026, The Shark Papers: Mr Fitton and Mr Wylie talk together, "camera not switching between
+   them properly"): engine/gesture.js sets it for every line said by someone with a body; the talk camera turns to them, and back to the person you
+   tapped when the line is theirs. Your own lines leave it where it is. */
+let FOCUS = null;
+export const setTalkFocus = (body) => { FOCUS = body || null; };
+export const talkFocus = () => FOCUS;
+/* where to look for the focused speaker: their head, or, when they stand with their back to you (talking to the person you tapped), the point between
+   the two heads, so the shot holds both and the listener's face, not the back of a head */
+function focusHead(body, eye, tapped) {
+  const h = speakerHead(body); if (!h || !eye || !tapped || !body.rotation) return h;
+  const fx = Math.sin(body.rotation.y), fz = Math.cos(body.rotation.y), tx = eye.x - h.x, tz = eye.z - h.z, d = Math.hypot(tx, tz) || 1;
+  if ((fx * tx + fz * tz) / d > -0.3) return h;
+  return { x: (h.x + tapped.x) / 2, y: (h.y + (tapped.y ?? h.y)) / 2, z: (h.z + tapped.z) / 2 };
+}
 export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) {
   const T = { on: false, held: false };
-  T.begin = () => { T.on = true; T.held = false; };
-  T.end = () => { T.on = false; T.held = false; };
+  T.begin = () => { T.on = true; T.held = false; FOCUS = null; };
+  T.end = () => { T.on = false; T.held = false; FOCUS = null; };
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.lastStep === undefined ? 0 : Math.min(0.1, now - T.lastStep); T.lastStep = now; }   /* no step given: the engine's own clock */
+    if (FOCUS) { const fh = focusHead(FOCUS, eye, head); if (fh) head = fh; }   /* the line's speaker, when it is not the person you tapped */
     if (!T.on || T.held || !state || !eye || !head) return false;
     const a = talkAim(eye, head, { drop }); if (a.d < minDist) return false;
     const k = 1 - Math.exp(-rate * Math.max(0, Math.min(dt, 0.1)));
@@ -57,6 +72,7 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
   T.eye = (eyeY, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.last === undefined ? 0 : Math.min(0.1, now - T.last); T.last = now; }   /* a frame(t) with no step: the engine keeps its own clock */
     /* only the talk's offset below your own eye is eased; the eye itself (it follows the ground on a hill, a seat, a ship's deck) passes straight through */
+    if (FOCUS) { const fh = focusHead(FOCUS, null, head); if (fh) head = fh; }
     const talking = T.on && !T.held && head && Number.isFinite(head.y), want = talking ? Math.min(0, Math.max(0.85, head.y - BELOW) - eyeY) : 0;
     const k = 1 - Math.exp(-(want < (T.off || 0) ? DOWN : UP) * Math.max(0, Math.min(dt, 0.1)));
     T.off = (T.off || 0) + (want - (T.off || 0)) * k; if (Math.abs(T.off - want) < 0.001) T.off = want; return eyeY + T.off;
