@@ -26,31 +26,31 @@ export const PEOPLE = { guide: "Miss Bryan", archivist: "Mrs Lindo", warden: "Si
 const L = (who, text) => ({ who, text });
 export const TALK = {
   /* 1. The night tour */
-  10: { guide: [L("Miss Bryan", "Welcome to Rose Hall. Mind the candle."), L("Miss Bryan", "Tonight you hear the story they tell here."), L("Miss Bryan", "They say Annie Palmer ruled this house."), L("You", "They say. Who says?"), L("Miss Bryan", "Good question. Most visitors never ask it."), L("Miss Bryan", "Look at the great stair first. Then follow me.")] },
-  13: { guide: [L("Miss Bryan", "This is the eating-room, left of the hall."), L("Miss Bryan", "The tour says a husband died at this table."), L("You", "Is that written down anywhere?"), L("Miss Bryan", "Look at the cup, and read the card.")] },
-  15: { guide: [L("Miss Bryan", "The drawing-room, on the right of the hall."), L("Miss Bryan", "The tour calls these paintings her husbands."), L("Miss Bryan", "Hold the candle up. Look closely.")] },
+  10: { guide: [L("Miss Bryan", "They say Annie Palmer ruled this house."), L("You", "They say. Who says?"), L("Miss Bryan", "Good question. Most visitors never ask it."), L("Miss Bryan", "Look at the great stair first. Then follow me.")] },
+  13: { guide: [L("Miss Bryan", "The tour says a husband died at this table."), L("You", "Is that written down anywhere?"), L("Miss Bryan", "Look at the cup, and read the card.")] },
+  15: { guide: [L("Miss Bryan", "The tour calls these paintings her husbands."), L("Miss Bryan", "Hold the candle up. Look closely.")] },
   17: { cousin: [L("Tia", "Three husbands! Poison, and then worse..."), L("You", "Tia. How do they know?"), L("Tia", "Everybody knows. It is on the tour."), L("You", "That is not the same as knowing."), L("Tia", "Fine. Watch the shadow show first. Then spoil it.")] },
   /* 2. The shadow show */
-  20: { guide: [L("Miss Bryan", "Now the old way to tell it. With shadows."), L("Miss Bryan", "Every shape you see is only a shadow."), L("Miss Bryan", "Help me put out the candles first."), L("You", "All of them?"), L("Miss Bryan", "All but one. Shadows need one small flame.")] },
-  22: { cousin: [L("Tia", "I am holding your arm. Do not laugh."), L("You", "They are only shapes on a wall."), L("Tia", "Shapes can still be scary."), L("You", "Scary, yes. True? We will see.")] },
+  20: { guide: [L("Miss Bryan", "Every shape you see is only a shadow."), L("Miss Bryan", "Help me put out the candles first."), L("You", "All of them?"), L("Miss Bryan", "All but one. Shadows need one small flame.")] },
+  22: { cousin: [L("Tia", "I am holding your arm. Do not laugh."), L("Tia", "Shapes can still be scary."), L("You", "Scary, yes. True? We will see.")] },
   25: { guide: [L("Miss Bryan", "That is the legend, as the tour tells it."), L("You", "Did any of it really happen?"), L("Miss Bryan", "Every guide adds a bit. Some add poison."), L("Miss Bryan", "Some add a face in the mirror."), L("Miss Bryan", "None of that is in the old papers.")] },
   27: { cousin: [L("Tia", "I saw her shadow. I did."), L("You", "You saw a candle and a cut-out, Tia."), L("Tia", "Then where does the real story start?"), L("You", "The old pamphlet names a monument in Montego Bay."), L("Tia", "A church in daylight. Good. I am coming.")] },
   /* 3. The white monument */
   32: { warden: [L("Sister Reid", "You came for the Palmer monument."), L("You", "The pamphlet says it marks the wicked Mrs Palmer."), L("Sister Reid", "It marks Rosa Palmer. She died in 1790."), L("Sister Reid", "Annie Palmer was not even born then."), L("You", "So the story has the wrong woman."), L("Sister Reid", "Read the stone and judge for yourself.")] },
-  35: { cousin: [L("Tia", "Four husbands, and her stone praises her!"), L("You", "And Annie was born twelve years after she died."), L("Tia", "So the story mixed up two Mrs Palmers?"), L("You", "It seems so. Maybe the paintings helped."), L("Tia", "Then we need Annie's own papers.")] },
-  36: { warden: [L("Sister Reid", "Did the stone answer you?"), L("You", "It belongs to a different woman."), L("Sister Reid", "Annie was buried in Montego Bay, in July 1846."), L("Sister Reid", "No tombstone of hers has survived."), L("Sister Reid", "Her papers are in the archives in Spanish Town.")] },
+  35: { cousin: [L("You", "And Annie was born twelve years after she died."), L("Tia", "So the story mixed up two Mrs Palmers?"), L("You", "It seems so. Maybe the paintings helped.")] },
+  36: { warden: [L("Sister Reid", "Annie was buried in Montego Bay, in July 1846."), L("Sister Reid", "Her papers are in the archives in Spanish Town.")] },
   /* 4. The papers */
-  40: { archivist: [L("Mrs Lindo", "Annie Palmer? Yes. She was a real person."), L("Mrs Lindo", "Born 1802. Married John Rose Palmer in 1820."), L("You", "And the other two husbands?"), L("Mrs Lindo", "There were none. One husband."), L("Mrs Lindo", "Four papers are on the long table. Read them in order.")] },
-  43: { cousin: [L("Tia", "One husband. He died in 1827. Then she sold up."), L("You", "And she lived until 1846."), L("Tia", "So who wrote down the murders?"), L("You", "Two books on the other table. Let us see.")] },
+  40: { archivist: [L("Mrs Lindo", "Annie Palmer? Yes. She was a real person."), L("You", "And the other two husbands?"), L("Mrs Lindo", "There were none. One husband."), L("Mrs Lindo", "Four papers are on the long table. Read them in order.")] },
+  43: { cousin: [L("Tia", "So who wrote down the murders?"), L("You", "Two books on the other table. Let us see.")] },
   45: { archivist: [L("You", "So a real woman was called a murderer. By a story."), L("Mrs Lindo", "Yes. A man checked it all in the 1960s."), L("Mrs Lindo", "He wrote: no murder, no motive and no evidence."), L("You", "Then why is the story still told?"), L("Mrs Lindo", "Ask who the story leaves out."), L("Mrs Lindo", "I brought one more book up from the stacks.")] },
-  48: { archivist: [L("Mrs Lindo", "That book is why Rose Hall matters."), L("Mrs Lindo", "Not a witch. The people written in it."), L("Mrs Lindo", "The historian Celia Naylor read it all."), L("Mrs Lindo", "Go back to Rose Hall by day. Read their names.")] },
+  48: { archivist: [L("Mrs Lindo", "That book is why Rose Hall matters."), L("Mrs Lindo", "Not a witch. The people written in it."), L("Mrs Lindo", "The historian Celia Naylor read it all.")] },
   /* 5. The names */
-  50: { guide: [L("Miss Bryan", "You came back. In daylight, too."), L("You", "I read the papers. She did not do it."), L("Miss Bryan", "No. But real cruelty did happen on this land."), L("Miss Bryan", "The estate book names everyone held here."), L("Miss Bryan", "Some names are on that board, and on the stones.")] },
+  50: { guide: [L("You", "I read the papers. She did not do it."), L("Miss Bryan", "No. But real cruelty did happen on this land."), L("Miss Bryan", "Some names are on that board, and on the stones.")] },
   55: { guide: [L("Miss Bryan", "Now you have met some of them."), L("You", "The book gives each one only a few words."), L("Miss Bryan", "Yes. Written by the men who held them."), L("Miss Bryan", "So read it carefully. It is one side only."), L("You", "Running away twenty-six times says a lot, though."), L("Miss Bryan", "It does. Hercules never stopped trying.")] },
   56: { cousin: [L("Tia", "So there is no witch."), L("You", "There was slavery. That was the horror."), L("Tia", "The night tour never said their names."), L("You", "Dorinda. Celia. Hercules. Archey."), L("Tia", "Say them again. I want to remember.")] },
   /* 6. Legend or record */
-  60: { guide: [L("Miss Bryan", "One last stop. The tour always ends here."), L("Miss Bryan", "They call this Annie Palmer's tomb."), L("You", "But she was buried in Montego Bay."), L("Miss Bryan", "Read the card, then decide for yourself.")] },
-  63: { guide: [L("Miss Bryan", "So. Legend or record?"), L("You", "Mostly legend. But the house and the people are real."), L("Miss Bryan", "You can still enjoy a ghost story."), L("Miss Bryan", "Just know which part is which.")] },
+  60: { guide: [L("Miss Bryan", "They call this Annie Palmer's tomb."), L("You", "But she was buried in Montego Bay."), L("Miss Bryan", "Read the card, then decide for yourself.")] },
+  63: { guide: [L("Miss Bryan", "So. Legend or record?"), L("You", "Mostly legend. But the house and the people are real.")] },
   64: { cousin: [L("Tia", "My turn. I will test you."), L("Tia", "Legend or record? Answer fast."), L("You", "Ready. Go.")] },
 };
 export const FLAVOUR = {
@@ -107,7 +107,7 @@ export const FILMS = {
   arrive: {
     place: "estate", next: 10, journal: "house", title: "Rose Hall at night",
     read: ["Rose Hall stands on a hill near Montego Bay, over the sea. A visitor about 1820 wrote of its double flight of stone steps and its sea view.", "In 1830 a preacher found it empty. It was in ruins by 1915, and restored by 1971. Tonight the guide tells the ghost story; then you check it."],
-    captions: [[0, "Rose Hall, near Montego Bay. A night tour, today."], [6.5, "A book of 1825 shows this gate, and the house on its hill."], [13, "“A double flight of stone steps leads to an open portico.”"], [20, "The house looks north, over the sea."], [26.5, "By 1830 it stood empty. By 1915 it was a ruin."], [33.5, "It was restored, and finished in 1971."], [40, "Tonight the guide tells the ghost story. Then you check it."]],
+    captions: [[0, "Rose Hall, near Montego Bay. A night tour, today."], [6.5, "A book of 1825 shows this gate, and the house on its hill."], [13, "“A double flight of stone steps leads to an open portico.”"], [26.5, "By 1830 it stood empty. By 1915 it was a ruin."], [40, "Tonight the guide tells the ghost story. Then you check it."]],
     shots: [{ t: 0, p: [0.4, 0.75, 27], look: [0, 4, -40] }, { t: 9, p: [0, 1.6, 20.5], look: [0, 8, -87] }, { t: 18, p: [-0.5, 1.7, 8], look: [0, 10, -87] }, { t: 27, p: [0.4, 2.2, -8], look: [0, 12, -87] }, { t: 36, p: [0, 3.4, -24], look: [0, 14, -87] }, { t: 46, p: [0, 6.5, -38], look: [0, 16.5, -87] }],
     fov: [[0, 46], [18, 44], [36, 40], [46, 44]],
     acts: [],
@@ -117,7 +117,7 @@ export const FILMS = {
   aisle: {
     place: "church", next: 32, journal: "rosa", title: "The white monument",
     read: ["St James Parish Church, Montego Bay, was begun in 1774, of white limestone. The 1868 pamphlet points to a white monument here.", "It is Rosa Palmer's, by John Bacon, 1794: “Near this place are deposited the Remains of Mrs Rosa Palmer, who died on the first day of May 1790. Her manners were open, cheerful and agreeable.”"],
-    captions: [[0, "St James Parish Church, Montego Bay. Begun in 1774."], [6.5, "White limestone, cut in neat blocks."], [12.5, "The 1868 pamphlet points to a white monument here."], [19, "By the altar: white marble, by John Bacon, 1794."], [25.5, "“Near this place are deposited the Remains of Mrs Rosa Palmer,”"], [31.5, "“who died on the first day of May 1790.”"], [36.5, "“Her manners were open, cheerful and agreeable.”"], [41.5, "Rosa Palmer. Not Annie. Who was she?"]],
+    captions: [[0, "St James Parish Church, Montego Bay. Begun in 1774."], [6.5, "White limestone, cut in neat blocks."], [19, "By the altar: white marble, by John Bacon, 1794."], [25.5, "“Near this place are deposited the Remains of Mrs Rosa Palmer,”"], [31.5, "“who died on the first day of May 1790.”"], [36.5, "“Her manners were open, cheerful and agreeable.”"], [41.5, "Rosa Palmer. Not Annie. Who was she?"]],
     shots: [{ t: 0, p: [0, 1.6, 8.2], look: [0, 2.4, -10] }, { t: 10, p: [0, 1.65, 2.5], look: [-1.5, 2.6, -10.5] }, { t: 19, p: [-0.6, 1.6, -5.6], look: [-3.6, 2.2, -10.8] }, { t: 25, p: [-2.8, 1.45, -7.6], look: [-4.0, 1.3, -10.6] }, { t: 33, p: [-3.6, 1.25, -8.3], look: [-4.0, 0.8, -10.4] }, { t: 40, p: [-4.2, 1.25, -8.4], look: [-4.0, 0.8, -10.4] }, { t: 46, p: [-2.6, 1.7, -7.4], look: [-4.0, 2.0, -10.8] }],
     fov: [[0, 52], [19, 46], [25, 40], [33, 36], [40, 36], [46, 44]],
     acts: [],
@@ -127,7 +127,7 @@ export const FILMS = {
   pages: {
     place: "archive", next: 48, journal: "journal", title: "The estate's own book",
     read: ["The Rose Hall Journal, 1817 to 1832, is in the Jamaica Archives. It names 208 people held in slavery at Rose Hall. Over 90 died in fourteen years.", "It gives Celia as “Grasscutter”, Dorinda as “Hospital Attendant and Midwife”, George Stennet as “Head Driver”. Dorinda ran in April 1830. Archey was “transported” in 1826. Hercules ran away at least 26 times, Doshy 16. There is no Takoo in it, and no Millicent."],
-    captions: [[0, "RECORD. The Rose Hall Journal: the estate's own book."], [5.5, "It runs from 1817 to 1832. It names 208 people."], [12.3, "Celia: “Grasscutter”. The book says “weakly”.", "pages-11"], [16.3, "Dorinda: “Hospital Attendant and Midwife”.", "pages-16"], [21, "George Stennet: “Head Driver”. Aaron: “Head Penkeeper”."], [26.5, "21 April 1830. Dorinda “thot proper to abscond”. She ran."], [33, "Archey: “sent to Falmouth Workhouse for punishment”, 1823.", "pages-32"], [38.3, "Hercules ran away at least 26 times. Doshy, 16.", "pages-37"], [43.5, "Over 90 people died here in fourteen years.", "pages-42"], [47.2, "No Takoo. No Millicent. The book names all 208.", "pages-46_5"]],
+    captions: [[0, "RECORD. The Rose Hall Journal: the estate's own book."], [5.5, "It runs from 1817 to 1832. It names 208 people."], [12.3, "Celia: “Grasscutter”. The book says “weakly”.", "pages-11"], [16.3, "Dorinda: “Hospital Attendant and Midwife”.", "pages-16"], [21, "George Stennet: “Head Driver”. Aaron: “Head Penkeeper”."], [26.5, "21 April 1830. Dorinda “thot proper to abscond”. She ran."], [33, "Archey: “sent to Falmouth Workhouse for punishment”, 1823.", "pages-32"], [43.5, "Over 90 people died here in fourteen years.", "pages-42"]],
     shots: [{ t: 0, p: [1.9, 1.7, 1.4], look: [0.5, 0.8, -0.7] }, { t: 8, p: [0.9, 1.45, 0.1], look: [0.5, 0.78, -0.7] }, { t: 18, p: [0.6, 1.3, -0.2], look: [0.5, 0.78, -0.72] }, { t: 30, p: [0.35, 1.3, -0.2], look: [0.48, 0.78, -0.72] }, { t: 42, p: [0.7, 1.4, 0.0], look: [0.5, 0.78, -0.7] }, { t: 51, p: [2.2, 1.9, 1.6], look: [0.3, 0.9, -0.8] }],
     fov: [[0, 46], [8, 40], [18, 36], [42, 38], [51, 46]],
     acts: [],

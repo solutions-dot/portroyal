@@ -828,7 +828,6 @@ async function waits(st) {
       "Room at the table",
       [
         "The room is crowded. The welcome matters.",
-        "The family’s life will include work, joy, friendship and unfairness.",
       ],
       [["Continue", () => advance(row.next)]],
     );
@@ -837,7 +836,6 @@ async function waits(st) {
       "Across the sea, in Jamaica",
       [
         "You are Naomi, Iris’s cousin, aged twelve.",
-        "You and Pearl will open the letter together.",
       ],
       [["Read the letter", () => go(64)]],
     );
@@ -846,7 +844,6 @@ async function waits(st) {
       "The years keep moving",
       [
         "Iris grows older. Her children have children.",
-        "Now it is 2018. You are Maya, Iris’s granddaughter.",
         "This next part talks about unfair treatment and worry.",
       ],
       [
@@ -867,7 +864,6 @@ async function waits(st) {
       "Go together",
       [
         "Iris has asked her family to come with her.",
-        "The adviser will listen and help challenge what happened.",
       ],
       [["Continue", () => advance(80)]],
     );

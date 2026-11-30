@@ -126,7 +126,7 @@ export const FLAT = {
   shots: [
     { t: 0, pos: [1.85, 1.45, 1.9], look: [-0.6, 1.0, -0.8], fov: 56, to: [1.65, 1.4, 1.7] },              /* the room: Gran Ivy by the table, the lamp, the radio */
     { t: 5.8, pos: [1.6, 1.3, 1.2], look: [-0.9, 1.2, -1.0], fov: 46 },                                     /* the lamp goes down */
-    { t: 10.8, pos: [0.6, 1.5, 1.6], look: [0.2, 1.5, -1.95], fov: 50, to: [0.5, 1.5, 1.2] },              /* the window and the curtain */
+    { t: 10.8, pos: [0.6, 1.5, 1.6], look: [-0.1, 1.45, -1.95], fov: 58, to: [0.5, 1.5, 1.2] },              /* the window and the curtain */
   ],
   async build() {
     const g = new THREE.Group(), wallM = M(0xd8c8a4, 0.95), floorM = M(0x6a4a32, 0.85), dark = M(0x2a2420, 0.8);

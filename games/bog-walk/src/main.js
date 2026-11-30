@@ -215,7 +215,6 @@ function endIntro() { if (!N.intro) return; hideIntroSkip?.(); N.intro = false; 
 function skipIntro() { if (N.intro) endIntro(); }
 function startWork(keep) {
   if (!keep) resetNight(); N.hintT = 0; setPhase('work'); setClock('1 a.m.'); setGoal(scrapeGoal(), true);
-  say('Bass Henry', 'Scrape the plates clean. Take your time.', 5200);
   at([[7, () => setGoal('Walk down the pipe. Look for the rust patches.', true)]]);
 }
 /* chapter 2's last moment: water reaches your boots, and you choose what to do. Either way Mr Douparrouzel's own line follows (from his report). */
@@ -250,7 +249,7 @@ function startRise() {
 function startDark() {
   setPhase('dark'); bars(true); N.handHissed = false; N.hbT = D(1.0); N.order = T.torches.slice().sort((a, b) => Math.abs(b.pos.z - S.z) - Math.abs(a.pos.z - S.z));   /* the far torches go first */
   setGoal('Go on. Head for the pale light.', true); say('Old Zeke', 'Go on, lad. Keep going.'); turnToLight();
-  at([[7, () => say('Rudy', 'I can see the light! This way!')], [14, () => say('', 'Keep your hand on the wall.', 3800)]]);
+  at([[7, () => say('Rudy', 'I can see the light! This way!')]]);
 }
 function startOut(skipped) {
   hideNightSkip?.(); N.skipped = !!skipped; N.fast = !!skipped; setPhase('out'); $('skip').hidden = true; $('act').hidden = true; setGoal(skipped ? 'You are out.' : 'A hand reaches down. You are out.', true);
@@ -688,7 +687,7 @@ function onTalked(n) {
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
 ON[10] = () => { unlock('who', true); rudyWaves(); };
-ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
+ON[12] = () => { };
 function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
   hideStorySkip = showCinematicSkip(() => {
@@ -717,7 +716,7 @@ function holdTick(dt) {   /* the valve wheel: hold the button and it turns; the 
 }
 
 /* ---------- chapter 1: Kingston, 31 March 1899 ---------- */
-ON[20] = () => { setClock(''); say('Old Zeke', 'Let me tell you about the day the trams changed.', 4600); };
+ON[20] = () => { setClock(''); };
 const RIDE = { on: false, v: 0 };
 ON[21] = async () => {   /* the first electric car glides out of the depot, with a hum and a bell, and the crowd cheers */
   const P = PL.kingston; if (cur !== 'kingston') return; frozen = true; bars(true); const car = P.car, ep = EP;

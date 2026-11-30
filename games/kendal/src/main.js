@@ -678,7 +678,7 @@ const REVEALS = {
 const bump = (k) => Math.sin(Math.min(1, Math.max(0, k)) * PI);
 async function lookEngine(P) {
   const ep = EP, s = P.smokers[0], base = s.rate; unlock('projector');
-  await LOOK.look({ id: 'engine', view: { p: [-5.6, 1.75, 1.6], look: [-10.6, 1.9, -3], fov: 46 }, act: 3.4, sound: 'steam', lines: ['The driver opens the steam. She hisses and puffs.', 'Built in Manchester, England, in 1844.'],
+  await LOOK.look({ id: 'engine', view: { p: [-5.6, 1.75, 1.6], look: [-10.6, 1.9, -3], fov: 46 }, act: 3.4, sound: 'steam', lines: ['The driver opens the steam. She hisses and puffs.'],
     reveal: (k) => { s.rate = base * (1 + 5 * bump(k)); s.v = 0.8 + 1.4 * bump(k); } }); s.rate = base; s.v = 0.8; if (ep !== EP) return;
   card('The Projector', ['Boiling water makes steam. The steam pushes pistons, and the pistons turn the big wheels.', 'She can pull a whole train at up to 30 miles an hour. That was very fast in 1845!'], [{ t: 'Good!', go: async () => { hideCard(); await LOOK.back(); STORY.done('engine'); } }]);
 }

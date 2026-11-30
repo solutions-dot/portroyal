@@ -120,8 +120,6 @@ export const TALK = {
   10: {
     may: [
       L("May", "Good morning, Iris. Samuel and Pearl have news."),
-      L("You", "I like the smell of clean sheets."),
-      L("May", "So do I. This yard holds our whole day."),
     ],
   },
   13: {
@@ -136,8 +134,6 @@ export const TALK = {
     pearl: [
       L("Pearl", "The last big hurricane damaged many homes here."),
       L("Pearl", "We kept helping each other after the storm."),
-      L("You", "You always help us, Aunt Pearl."),
-      L("Pearl", "That is what family is for."),
     ],
   },
   20: {
@@ -167,7 +163,6 @@ export const TALK = {
       L("Lionel", "I served with the RAF during the war."),
       L("You", "Have you been to Britain before?"),
       L("Lionel", "Yes. Now I am going back to find work."),
-      L("Lionel", "People on this ship have many different stories."),
     ],
     may: [
       L("May", "Some people feel excited. Some feel lonely."),
@@ -188,7 +183,6 @@ export const TALK = {
       L("Mr Hart", "The train is this way. Keep your bags beside you."),
       L("You", "Is this London?"),
       L("Mr Hart", "This is Tilbury, in Essex. London is farther inland."),
-      L("May", "We will find Celia when we reach Brixton."),
     ],
   },
   50: {
@@ -248,7 +242,6 @@ export const TALK = {
   },
   67: {
     pearl: [
-      L("Pearl", "Letters and money help us care across the sea."),
       L("You", "I will write about my new school book."),
       L("Pearl", "Tell Iris the little things. They are part of life."),
     ],
@@ -258,17 +251,14 @@ export const TALK = {
       L("Iris", "Maya, may I show you something?"),
       L("You", "Of course, Grandma."),
       L("Iris", "A letter came today. It has made me worried."),
-      L("Iris", "I want us to read it together."),
     ],
   },
   72: {
     iris: [
-      L("Iris", "They want papers to show my right to be here."),
       L("You", "But you came here when you were nine."),
       L("Iris", "I came on my mother’s passport. This is my home."),
       L("Iris", "I worked here. I raised my family here."),
       L("Iris", "They turned me away when I asked for care."),
-      L("You", "That is not fair."),
       L("You", "You should not have to face this alone."),
       L("Iris", "No. And I have done nothing wrong."),
     ],
@@ -285,13 +275,11 @@ export const TALK = {
     asha: [
       L("Asha", "Iris, how would you like us to help?"),
       L("Iris", "I want someone to listen, and help challenge this."),
-      L("Asha", "We will work through it with you."),
       L("Asha", "You do not have to do this alone."),
     ],
     iris: [
       L("Iris", "I will tell my own story, in my own words."),
       L("You", "I will listen, Grandma."),
-      L("Iris", "Thank you. That matters too."),
     ],
   },
   82: {
@@ -537,8 +525,6 @@ export const FILMS = {
     captions: [
       [0, "Kingston, Jamaica. A family says goodbye."],
       [9, "Pearl waves from the quay."],
-      [19, "There are people, hopes and stories on this ship."],
-      [29, "The Atlantic lies ahead."],
     ],
     shots: [
       { t: 0, p: [-62, 2.2, -1], look: [0, 8, -16] },
@@ -566,7 +552,6 @@ export const FILMS = {
       [0, "Tilbury, Essex. 22 June 1948."],
       [10, "Passengers come ashore from Empire Windrush."],
       [20, "A new place, with unfamiliar sounds and streets."],
-      [30, "The family’s journey does not end at the dock."],
     ],
     shots: [
       { t: 0, p: [-42, 3, -58], look: [50, 8, -36] },

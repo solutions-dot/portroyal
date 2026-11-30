@@ -680,7 +680,7 @@ let hideAfterSkip;
 async function afterFilm() {
   const ep = EP; let skipped = false; const live = () => ep === EP && !skipped, end = () => { endCut(); bars(false); frozen = false; say('', 0); hideAfterSkip?.(); hideAfterSkip = null; };
   frozen = true; bars(true); nextCinematicBed('story'); hideAfterSkip = showCinematicSkip(() => { skipped = true; end(); });
-  say('Tuesday afternoon. The wind has gone.', 4200); cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
+  cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
   say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!live()) return;
   say('Most roofs are gone. One board house lies flat.', 4600); cut([32, 15, 23], [40, 11, 21], [42, 0, 7], [46, 0.5, 10.6], 5.4); await wait(5500); if (!live()) return;
   say('Trees and poles lean the way the wind blew.', 4400); cut([-22, 6, 6], [-10, 5, 5], [-30, 2.5, -4], [-14, 2.5, -4], 5.2); await wait(5300); if (!live()) return;
@@ -732,7 +732,7 @@ function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong 
   runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
 }
 function kitQuiz(round) {
-  quiz(KIT, round, () => { unlock('kit'); card('A good kit', ['You packed well: water, food that keeps, a torch, a radio, a charged phone, medicine and papers in a bag.', 'A kit is small, but it helps a lot.'], [{ t: 'Next', go: () => { hideCard(); quiz(STORMS, 0, () => { unlock('storms'); card('Jamaica\'s storms', ['Hurricanes are not new to Jamaica. They come, and people get ready and rebuild.', 'Read about the earlier storms in your Journal.'], [{ t: 'Done', go: () => { hideCard(); setStage(73); } }], { col: true }); }); } }], { col: true }); });
+  quiz(KIT, round, () => { unlock('kit'); quiz(STORMS, 0, () => { unlock('storms'); setStage(73); }); });
 }
 ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
 

@@ -110,5 +110,54 @@
   "text": "Today. Tivoli Gardens is still home to many families. People remember May twenty ten. Some families say they still wait for justice. Artists, dancers and footballers show another side of Tivoli. Gran Ivy and her family are made up. Their history is real. Thank you for playing. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "Gran Ivy remembers Back-o-Wall, when she was a girl.",
+  "stem": "n-c29a28b2",
+  "text": "Gran Ivy remembers Back-o-Wall, when she was a girl.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ivy and her gran have a new home in Tivoli Gardens.",
+  "stem": "n-f7f390e7",
+  "text": "Ivy and her gran have a new home in Tivoli Gardens.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ivy is grown up now, and Tivoli Gardens is her home.",
+  "stem": "n-d85513b3",
+  "text": "Ivy is grown up now, and Tivoli Gardens is her home.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You live in Tivoli Gardens with Gran Ivy.",
+  "stem": "n-e014af4f",
+  "text": "You live in Tivoli Gardens with Gran Ivy.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A few days later, Tivoli Gardens is quiet again.",
+  "stem": "n-023b441a",
+  "text": "A few days later, Tivoli Gardens is quiet again.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Six years after May 2010, a report about what happened is out at last.",
+  "stem": "n-1bd3f5f4",
+  "text": "Six years after May 2010, a report about what happened is out at last.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You are grown up now, and you come home to visit Gran Ivy.",
+  "stem": "n-233395ad",
+  "text": "You are grown up now, and you come home to visit Gran Ivy.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

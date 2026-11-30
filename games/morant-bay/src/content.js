@@ -26,28 +26,28 @@ export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage 
 export const PEOPLE = { mother: "Mama", gran: "Gran", father: "Papa", brother: "Sammy", deacon: "Deacon Clarke", ada: "Miss Ada", bogle: "Paul Bogle", constable: "A constable", secretary: "A clerk at King's House" };
 const L = (who, text) => ({ who, text });
 export const TALK = {
-  10: { gran: [L("Gran", "Hannah. Come out of the sun, child."), L("You", "Gran, the spring is nearly dry."), L("Gran", "Two years now, not enough rain."), L("Gran", "I was born a slave. I remember hungry years."), L("You", "We are free now, Gran."), L("Gran", "Free, yes. Free to be hungry too."), L("Gran", "Go and try the yams. Then fetch me water.")] },
-  13: { father: [L("Papa", "Small yams again. And the rent still due."), L("You", "Papa, why do we pay rent here?"), L("Papa", "Some say this land is the Queen's land."), L("Papa", "Some say it is a rich man's. The court decides."), L("Papa", "And the court is the rich man's friends."), L("Papa", "Bring me the old list from the tin box.")] },
-  15: { deacon: [L("Deacon Clarke", "Hannah. You read well, they tell me."), L("You", "Mama taught me. And the chapel school."), L("Deacon Clarke", "This paper came up from the Bay."), L("Deacon Clarke", "They call it the Queen's Advice."), L("Deacon Clarke", "Read it out. Let everybody hear.")] },
+  10: { gran: [L("Gran", "Hannah. Come out of the sun, child."), L("You", "Gran, the spring is nearly dry."), L("Gran", "I was born a slave. I remember hungry years."), L("You", "We are free now, Gran."), L("Gran", "Free, yes. Free to be hungry too.")] },
+  13: { father: [L("Papa", "Small yams again. And the rent still due."), L("You", "Papa, why do we pay rent here?"), L("Papa", "Some say this land is the Queen's land."), L("Papa", "Some say it is a rich man's. The court decides."), L("Papa", "And the court is the rich man's friends.")] },
+  15: { deacon: [L("Deacon Clarke", "Hannah. You read well, they tell me."), L("You", "Mama taught me. And the chapel school."), L("Deacon Clarke", "This paper came up from the Bay."), L("Deacon Clarke", "They call it the Queen's Advice.")] },
   17: { mother: [L("Mama", "Well? What did the Queen say?"), L("You", "Work hard for wages. Then things will be better."), L("Mama", "We work. There is no rain. There is no pay."), L("Mama", "Your Papa is walking to Spanish Town."), L("Mama", "He wants you to go. You can read for them.")] },
-  22: { father: [L("Papa", "Two days on the road. My feet are done."), L("You", "Is that the Governor's house?"), L("Papa", "King's House. Governor Eyre lives there."), L("Papa", "We only want him to hear us. About the land."), L("Papa", "Come. Walk with me to the door.")] },
-  24: { secretary: [L("The clerk", "You are the people from St Thomas?"), L("You", "Yes, sir. We walked here to see the Governor."), L("The clerk", "The Governor will not see you."), L("The clerk", "Take your complaints to your own magistrates."), L("You", "The magistrates are who we complain about."), L("The clerk", "That is all. Good day.")] },
+  22: { father: [L("You", "Is that the Governor's house?"), L("Papa", "King's House. Governor Eyre lives there."), L("Papa", "We only want him to hear us. About the land.")] },
+  24: { secretary: [L("The clerk", "The Governor will not see you."), L("The clerk", "Take your complaints to your own magistrates."), L("You", "The magistrates are who we complain about.")] },
   26: { father: [L("Papa", "Two days to walk here. Two minutes at the door."), L("You", "What do we do now, Papa?"), L("Papa", "We walk home. We tell them what you saw."), L("Papa", "You read the door, Hannah. Tell it true.")] },
-  32: { deacon: [L("Deacon Clarke", "Come in, child. Speak low."), L("Deacon Clarke", "The men want their names written down."), L("You", "Why, Deacon?"), L("Deacon Clarke", "They are making a promise to stand together."), L("Deacon Clarke", "You write. I will read the names to you.")] },
+  32: { deacon: [L("Deacon Clarke", "The men want their names written down."), L("You", "Why, Deacon?"), L("Deacon Clarke", "They are making a promise to stand together.")] },
   34: { father: [L("Papa", "You wrote my name too?"), L("You", "Yes, Papa. Near the top. Like before."), L("Papa", "Then I am in it, whatever comes."), L("You", "What did they promise?"), L("Papa", "Not for you to carry. Go home to bed.")] },
   37: {
-    mother: [L("Mama", "Stay in, Hannah. Police at Mr Bogle's yard."), L("Mama", "They came with a paper. A warrant, to take him."), L("You", "What happened?"), L("Mama", "The men came out of the chapel and the cane."), L("Mama", "Now the police are the ones held. Stay in.")],
-    gran: [L("Gran", "Hear that drum? I have heard drums before."), L("You", "Where is Papa?"), L("Gran", "In the yard with the others. They made him go."), L("Gran", "Every man must go, they say. Or else."), L("Gran", "Go and look, then come straight back to me.")],
+    mother: [L("Mama", "Stay in, Hannah. Police at Mr Bogle's yard.")],
+    gran: [L("Gran", "Hear that drum? I have heard drums before."), L("You", "Where is Papa?"), L("Gran", "In the yard with the others. They made him go."), L("Gran", "Every man must go, they say. Or else.")],
   },
-  42: { ada: [L("Miss Ada", "Hannah! You came down with your Mama?"), L("You", "Yes, Miss Ada. To sell, and to find Papa."), L("Miss Ada", "The vestry sits today. The gentlemen are inside."), L("Miss Ada", "The Volunteers are out, with their guns."), L("Miss Ada", "Bring your Mama's basket to my stall. Quick.")] },
-  48: { ada: [L("Miss Ada", "Hannah. Hannah, look at me. Breathe."), L("You", "The court-house is burning."), L("Miss Ada", "Don't look at the steps. Look at me."), L("You", "Where is Papa? I didn't see Papa."), L("Miss Ada", "Your Mama is by the boats. Go to her."), L("Miss Ada", "Then home, by the bush path. Not the road.")] },
-  49: { mother: [L("Mama", "Hannah! Oh, Hannah. Come here."), L("You", "Mama, I saw them fire. People fell."), L("Mama", "I know, child. I know. Hold my hand."), L("Mama", "We go home by the bush. Keep close."), L("You", "And Papa?"), L("Mama", "Papa will find his way home. He always does.")] },
-  52: { gran: [L("Gran", "Soldiers in the yard. Many of them."), L("Gran", "They took the village yesterday. Now they search."), L("You", "Where is Mama?"), L("Gran", "Gone to the Bay to look for your Papa."), L("Gran", "Take Sammy's hand. We go to the cave."), L("Gran", "Through the cane. When he looks, you lie still.")] },
+  42: { ada: [L("Miss Ada", "Hannah! You came down with your Mama?"), L("You", "Yes, Miss Ada. To sell, and to find Papa."), L("Miss Ada", "The Volunteers are out, with their guns.")] },
+  48: { ada: [L("Miss Ada", "Hannah. Hannah, look at me. Breathe."), L("Miss Ada", "Don't look at the steps. Look at me."), L("You", "Where is Papa? I didn't see Papa."), L("Miss Ada", "Your Mama is by the boats. Go to her."), L("Miss Ada", "Then home, by the bush path. Not the road.")] },
+  49: { mother: [L("Mama", "Hannah! Oh, Hannah. Come here."), L("You", "Mama, I saw them fire. People fell."), L("Mama", "I know, child. I know. Hold my hand."), L("You", "And Papa?"), L("Mama", "Papa will find his way home. He always does.")] },
+  52: { gran: [L("Gran", "They took the village yesterday. Now they search."), L("You", "Where is Mama?"), L("Gran", "Gone to the Bay to look for your Papa."), L("Gran", "Take Sammy's hand. We go to the cave."), L("Gran", "Through the cane. When he looks, you lie still.")] },
   55: { brother: [L("Sammy", "Hannah, I'm hungry. I want Mama."), L("You", "Shh, Sammy. Not one sound now."), L("Sammy", "Why are the soldiers here?"), L("You", "Hand over your mouth. Like this. Good boy."), L("Sammy", "I'm scared, Hannah."), L("You", "Me too. Hold on to me.")] },
-  58: { gran: [L("Gran", "Don't look, Hannah. Look at me."), L("You", "That is our house, Gran. And the chapel."), L("Gran", "Wood and thatch. We can build again."), L("Gran", "A soldier made a woman carry the fire-stick."), L("You", "Did she want to?"), L("Gran", "No, child. She was too frightened to say no.")] },
-  59: { brother: [L("Sammy", "Hannah, there are lights on the path."), L("You", "Lanterns. Soldiers. Keep down."), L("Sammy", "They have Papa. I saw his hat."), L("You", "Shh. I saw too."), L("Sammy", "Where are they taking him?"), L("You", "I don't know, Sammy. I don't know.")] },
-  62: { mother: [L("Mama", "Hannah. Stay close by me here."), L("Mama", "That shed is the court now. The soldiers' court."), L("You", "Is Papa in there?"), L("Mama", "They will not tell me. I have asked and asked."), L("Mama", "Read me that paper on the pole, child.")] },
-  64: { deacon: [L("Deacon Clarke", "They hanged Mr Gordon here, on Monday."), L("You", "Mr Gordon was not even here on the eleventh."), L("Deacon Clarke", "No. He was in Kingston. They brought him here."), L("Deacon Clarke", "Here, the army judges. Not the court."), L("Deacon Clarke", "And Paul Bogle is taken. Hush now.")] },
+  58: { gran: [L("Gran", "Don't look, Hannah. Look at me."), L("Gran", "Wood and thatch. We can build again."), L("Gran", "A soldier made a woman carry the fire-stick."), L("You", "Did she want to?"), L("Gran", "No, child. She was too frightened to say no.")] },
+  59: { brother: [L("Sammy", "They have Papa. I saw his hat."), L("You", "Shh. I saw too."), L("Sammy", "Where are they taking him?"), L("You", "I don't know, Sammy. I don't know.")] },
+  62: { mother: [L("Mama", "Hannah. Stay close by me here."), L("You", "Is Papa in there?"), L("Mama", "They will not tell me. I have asked and asked."), L("Mama", "Read me that paper on the pole, child.")] },
+  64: { deacon: [L("Deacon Clarke", "They hanged Mr Gordon here, on Monday."), L("You", "Mr Gordon was not even here on the eleventh."), L("Deacon Clarke", "No. He was in Kingston. They brought him here."), L("Deacon Clarke", "And Paul Bogle is taken. Hush now.")] },
   67: { gran: [L("Gran", "Months of quiet. And then the men from England."), L("You", "A Commission, Gran. To ask what happened."), L("Gran", "Will they write down what happened to us?"), L("You", "They will. I will read it to you."), L("Gran", "Read it all. And keep the names, Hannah.")] },
 };
 export const FLAVOUR = {
@@ -116,7 +116,7 @@ export const FILMS = {
   dry: {
     place: "gut", next: 10, journal: "you", title: "A dry year",
     read: ["Stony Gut was a village in the hills of St Thomas, about five or six miles from Morant Bay.", "In 1865 there had been too little rain for two years. Food was short."],
-    captions: [[0, "St Thomas-in-the-East, Jamaica. August 1865."], [6, "Stony Gut, in the hills above Morant Bay."], [12, "No rain for two years. The yams are small."], [18, "Paul Bogle's yard. He is a deacon here."], [24, "The chapel, thatched, where the village meets."], [30, "Your house. Your family. You are Hannah."]],
+    captions: [[6, "Stony Gut, in the hills above Morant Bay."], [12, "No rain for two years. The yams are small."], [18, "Paul Bogle's yard. He is a deacon here."], [24, "The chapel, thatched, where the village meets."]],
     shots: [
       { t: 0, p: [18, 9, 18], look: [0, 1, -4] },
       { t: 6, p: [9, 4.5, 14], look: [-2, 1.4, 0] },
@@ -151,7 +151,7 @@ export const FILMS = {
   home: {
     place: "town", next: 30, journal: "eyre", title: "The road home",
     read: ["The Governor did not see them. They walked home.", "In St Thomas, people grew angrier."],
-    captions: [[0, "The door stays shut."], [6, "Two days' walk home, with nothing."], [12, "In St Thomas, people talk of nothing else."]],
+    captions: [[6, "Two days' walk home, with nothing."], [12, "In St Thomas, people talk of nothing else."]],
     shots: [
       { t: 0, p: [-21.6, 1.8, 3], look: [-27.2, 2.2, 0] },
       { t: 6, p: [-14, 2.4, 10], look: [-4, 1.6, 16] },
@@ -165,7 +165,7 @@ export const FILMS = {
   meeting: {
     place: "gut", next: 32, journal: "names", title: "A night in late September",
     read: ["Two or three weeks before 11 October there were night meetings near Morant Bay.", "An oath was given and the names of the people sworn were written down. Nobody knows the words of the oath."],
-    captions: [[0, "A night in late September."], [6, "One by one, men come up the path to the chapel."], [13, "A lantern inside. The men speak low."], [18, "Deacon Clarke has sent for you. You can write."]],
+    captions: [[6, "One by one, men come up the path to the chapel."], [13, "A lantern inside. The men speak low."], [18, "Deacon Clarke has sent for you. You can write."]],
     shots: [
       { t: 0, p: [-2, 5, 10], look: [6, 1.6, -6] },
       { t: 6, p: [2.6, 1.6, 0.4], look: [6, 1.4, -4] },
@@ -180,7 +180,7 @@ export const FILMS = {
   warrant: {
     place: "gut", next: 37, journal: "warrant", title: "The tenth of October",
     read: ["On 10 October police came to Stony Gut with a warrant for Paul Bogle. He would not go.", "Between 300 and 500 men came from the chapel and the cane. The police were held for hours, and let go only after they swore an oath."],
-    captions: [[0, "Tuesday 10 October 1865. Early morning."], [5, "Police come up the track with a warrant."], [11, "They have come to take Paul Bogle."], [16, "A shell blows. A drum."], [21, "Men come out of the chapel, out of the cane."], [27, "Now the police are the ones who are held."]],
+    captions: [[5, "Police come up the track with a warrant."], [11, "They have come to take Paul Bogle."], [16, "A shell blows. A drum."], [21, "Men come out of the chapel, out of the cane."], [27, "Now the police are the ones who are held."]],
     shots: [
       { t: 0, p: [0, 6, 16], look: [4, 1, 0] },
       { t: 5, p: [3.4, 1.8, 3.0], look: [0.4, 1.4, 13] },
@@ -198,7 +198,7 @@ export const FILMS = {
   bay: {
     place: "bay", next: 42, journal: "bay", title: "Morant Bay",
     read: ["Morant Bay is the chief town of St Thomas. On Wednesday 11 October 1865 the vestry met at the court-house.", "Volunteers with guns stood guard outside."],
-    captions: [[0, "Morant Bay. Wednesday 11 October 1865."], [7, "The court-house, with its row of arches."], [13, "The vestry sits inside. Volunteers stand guard."], [19, "The market on the Parade, under the guinep tree."]],
+    captions: [[7, "The court-house, with its row of arches."], [19, "The market on the Parade, under the guinep tree."]],
     shots: [
       { t: 0, p: [8, 4, 30], look: [0, 3, -12] },
       { t: 7, p: [4, 3.0, 6.6], look: [0, 2.8, -11] },   /* above the guard's head: the camera stood just behind it (film review, 29 November 2026) */
@@ -214,7 +214,7 @@ export const FILMS = {
   riot: {
     place: "bay", next: 48, journal: "eleventh", title: "The eleventh of October",
     read: ["Between three and four o'clock a crowd came to the court-house with sticks, cutlasses and guns, blowing shells and beating drums.", "The Custos called \"Peace, peace\" and was answered \"War\". Stones were thrown, the Volunteers fired, and people fell. The school-house was set alight and the fire spread to the court-house. It grew dark."],
-    captions: [[0, "Behind the stall. Between three and four o'clock."], [4, "Shells and drums, from the east road."], [10, "Hundreds of people come onto the Parade."], [17, "The Custos calls out: \"Peace, peace.\""], [20.5, "The crowd answers: \"War.\"", "riot-20"], [23.1, "He begins to read the Riot Act. Stones fly.", "riot-23"], [27.5, "The Volunteers fire."], [29.5, "People fall.", "riot-28_4"], [31, "You hide your eyes. People run.", "riot-29_9"], [34, "The crowd rushes the steps."], [39, "Someone sets the school-house alight."], [45, "The fire spreads to the court-house. It grows dark."]],
+    captions: [[10, "Hundreds of people come onto the Parade."], [17, "The Custos calls out: \"Peace, peace.\""], [20.5, "The crowd answers: \"War.\"", "riot-20"], [23.1, "He begins to read the Riot Act. Stones fly.", "riot-23"], [27.5, "The Volunteers fire."], [29.5, "People fall.", "riot-28_4"], [31, "You hide your eyes. People run.", "riot-29_9"], [34, "The crowd rushes the steps."], [39, "Someone sets the school-house alight."], [45, "The fire spreads to the court-house. It grows dark."]],
     shots: [
       { t: 0, p: [-9.0, 0.78, 4.4], look: [6, 1.0, 1] },
       { t: 4, p: [-9.0, 0.78, 4.4], look: [24, 1.3, 0] },
@@ -238,7 +238,7 @@ export const FILMS = {
   soldiers: {
     place: "gut", next: 52, journal: "martial", title: "The eighteenth of October",
     read: ["On 18 October about 90 soldiers and others took Stony Gut.", "People ran into the cane and the hills."],
-    captions: [[0, "Wednesday 18 October 1865."], [5, "Soldiers march up the track."], [11, "People run for the cane and the hills."], [17, "Gran pulls you behind the house."]],
+    captions: [[5, "Soldiers march up the track."], [11, "People run for the cane and the hills."], [17, "Gran pulls you behind the house."]],
     shots: [
       { t: 0, p: [1.4, 3.4, 22], look: [0.4, 1.4, 10] },
       { t: 5, p: [-3.6, 1.4, 6.6], look: [0.2, 1.5, 12] },
@@ -253,7 +253,7 @@ export const FILMS = {
   burning: {
     place: "gut", next: 58, journal: "firestick", title: "From the cave mouth",
     read: ["On 19 October the soldiers burned the chapel at Stony Gut and about eight houses.", "Men were taken away. Many families never knew what happened to them."],
-    captions: [[0, "Thursday 19 October. From the cave mouth."], [4.4, "Smoke over the chapel.", "burning-3_5"], [8, "The chapel roof falls in."], [11.5, "Then Mr Bogle's house. Then yours."], [23, "Night. Lanterns on the path."], [27, "Soldiers lead men away. One wears a hat like Papa's."]],
+    captions: [[4.4, "Smoke over the chapel.", "burning-3_5"], [8, "The chapel roof falls in."], [11.5, "Then Mr Bogle's house. Then yours."], [23, "Night. Lanterns on the path."], [27, "Soldiers lead men away. One wears a hat like Papa's."]],
     /* the chapel is already alight as the scene opens (owner: the cave view showed nothing happening); real cuts to your house and to the
        night path, not a swoop through the roofs (engine/shotpath.js) */
     shots: [
@@ -276,7 +276,7 @@ export const FILMS = {
   courts: {
     place: "bay", next: 62, journal: "courtsmartial", title: "Under martial law",
     read: ["Under martial law officers tried prisoners in a temporary court-house, an open shed. Many were put to death. At least 600 were flogged.", "A man is tied to a post to be flogged. This game cuts away before the whip comes down."],
-    captions: [[0, "Morant Bay, late October 1865."], [6, "The court-house is a burnt shell. A shed is the court now."], [13, "Officers judge. Prisoners wait on the benches."], [19, "Behind the shed, a man is tied to a post."], [22.6, "Mama turns your face away. You hear it.", "courts-22"]],
+    captions: [[6, "The court-house is a burnt shell. A shed is the court now."], [13, "Officers judge. Prisoners wait on the benches."], [19, "Behind the shed, a man is tied to a post."], [22.6, "Mama turns your face away. You hear it.", "courts-22"]],
     shots: [
       { t: 0, p: [-2, 6, 18], look: [4, 2, -4] },
       { t: 6, p: [-4, 2, 2], look: [0, 3, -11] },
@@ -293,7 +293,7 @@ export const FILMS = {
   dawn: {
     place: "bay", next: 67, journal: "gordon", title: "Dawn",
     read: ["George William Gordon was hanged at Morant Bay on 23 October 1865. Paul Bogle was hanged there too; the sources do not agree on the day.", "This game shows only a far shape at dawn. You do not see a hanging."],
-    captions: [[0, "Dawn over the bay."], [7, "Far along the shore, a frame of dark timber."], [14, "At Morant Bay, George William Gordon was hanged on 23 October."], [20, "Paul Bogle was hanged at Morant Bay too."], [26, "Both are National Heroes of Jamaica today."]],
+    captions: [[0, "Dawn over the bay."], [7, "Far along the shore, a frame of dark timber."], [14, "At Morant Bay, George William Gordon was hanged on 23 October."], [20, "Paul Bogle was hanged at Morant Bay too."]],
     shots: [
       { t: 0, p: [-6, 2, 12], look: [30, 4, 40] },
       { t: 7, p: [14, 1.8, 11.6], look: [44, 3, 14] },

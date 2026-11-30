@@ -596,9 +596,9 @@ ON[10] = () => { if (cur !== 'estate') return; const go = () => { say(SAY.start,
 /* how each person walks with you (engine/follow.js): a guide keeps `ahead` metres in front along the trail and waits if you fall behind; a follower keeps `gap` metres
    behind (on the trail, or in your footsteps), never closer than `space`. The scenes and the place audit both read these numbers. */
 const FOLLOW = { quamin: { ahead: 4.6, side: 0.45 }, mama: { gap: 2.4, side: 0.5 }, quaminT: { ahead: 4.4 }, mamaT: { gap: 2.2, side: 0.5 }, mama5: { ahead: 3.6, side: 0.3 }, flee: (i) => ({ ahead: 7 + i * 3.2, side: i % 2 ? 0.3 : -0.3, wait: Infinity, wave: false }), phibba: { gap: 1.4, side: 0.55, space: 0.8 } };
-ON[11] = () => { const P = PL.estate, S = P.spots, q = byId('quamin'), m = byId('mama'); lead(q, S.trail.dense, { ...FOLLOW.quamin, max: S.sRoadS - 1.2 }); follow(m, FOLLOW.mama); say(SAY.follow, 3800); SFX.owl(); };
+ON[11] = () => { const P = PL.estate, S = P.spots, q = byId('quamin'), m = byId('mama'); lead(q, S.trail.dense, { ...FOLLOW.quamin, max: S.sRoadS - 1.2 }); follow(m, FOLLOW.mama); SFX.owl(); };
 ON[12] = () => { say(SAY.road, 3600); ctr.t = 0; };
-ON[13] = () => { const S = PL.estate.spots, q = byId('quamin'); if (q && q.fol) { q.fol.max = S.top - 2.2; q.fol.min = 0; } say(SAY.roadDone, 3200); $('glow').style.opacity = 0; SFX.whistle(); };
+ON[13] = () => { const S = PL.estate.spots, q = byId('quamin'); if (q && q.fol) { q.fol.max = S.top - 2.2; q.fol.min = 0; } $('glow').style.opacity = 0; SFX.whistle(); };
 function estateTick(dt) {
   const P = P_(), S = P.spots, sP = pathS(S.trail.dense, state.x, state.z), w = byId('watchman'); if (w && w.m.userData.flame) w.m.userData.flame.scale.setScalar(0.6 + Math.random() * 0.2);
   /* you cannot run on ahead of the story: before you have talked, and before the road, the trail stops you */
@@ -630,7 +630,7 @@ ON[14] = async () => {
 };
 
 /* ---------- chapter 2: the hill town ---------- */
-ON[20] = () => { const P = PL.town, S = P.spots, q = byId('quaminT'), m = byId('mamaT'); if (!q || !m) return; const [qx, qz] = pathAt(S.pathIn.dense, 5); q.x = qx; q.z = qz; m.x = P.start.x + 0.7; m.z = P.start.z + 1.3; lead(q, S.pathIn.dense, FOLLOW.quaminT); follow(m, FOLLOW.mamaT);   /* Quamin starts ahead of you, Mama behind you */ say(SAY.pathUp, 4200); };
+ON[20] = () => { const P = PL.town, S = P.spots, q = byId('quaminT'), m = byId('mamaT'); if (!q || !m) return; const [qx, qz] = pathAt(S.pathIn.dense, 5); q.x = qx; q.z = qz; m.x = P.start.x + 0.7; m.z = P.start.z + 1.3; lead(q, S.pathIn.dense, FOLLOW.quaminT); follow(m, FOLLOW.mamaT);   /* Quamin starts ahead of you, Mama behind you */ };
 ON[21] = () => { const q = byId('quaminT'), m = byId('mamaT'); for (const n of [q, m]) if (n && n.fol) goTo(n, n.hx, n.hz, { face: n.ry0 });   /* home round the fire and the stools, not through them */ if (cur === 'town') say(SAY.townIn, 4200); };
 function townTick(dt, t) {
   const P = P_(), S = P.spots; if (P.fire.userData.flame) P.fire.userData.flame.scale.set(0.9 + Math.sin(t * 11) * 0.08, 1.1 + Math.sin(t * 7.3) * 0.14, 1); if (S.hearth.intensity > 0) S.hearth.intensity = 2.2 + Math.sin(t * 13) * 0.3 + Math.sin(t * 5.1) * 0.3;
@@ -740,7 +740,7 @@ function fightAfter() { FIGHT.on = false; moveLock = false; frozen = false; bars
 
 /* ---------- chapter 5: 1734, the guns in the night. You wake the row, find Phibba, and climb the back trail while the small cannon fire far behind you. ---------- */
 const GUNS = { on: false, t: 0, next: 0, n: 0 };
-ON[50] = () => { if (cur !== 'town') return; say(SAY.n1, 3600); SFX.hornCall('SSS', { far: 0.35, pan: -0.3, pitch: 330 }); setTimeout(() => SFX.hornCall('SSS', { far: 0.6, pan: 0.5, pitch: 300 }), 2200 * TS); };
+ON[50] = () => { if (cur !== 'town') return; SFX.hornCall('SSS', { far: 0.35, pan: -0.3, pitch: 330 }); setTimeout(() => SFX.hornCall('SSS', { far: 0.6, pan: 0.5, pitch: 300 }), 2200 * TS); };
 ON[54] = () => { const p = byId('phibba'); if (!p) return; p.ctl.base = p.ctl.get('Idle') || p.ctl.base; p.ctl.play(null); follow(p, FOLLOW.phibba); };   /* she stops crying and comes with you: a step behind and to one side, never pressed against you (engine/follow.js) */
 function gunsIntro() { const c = CARDS.guns; sceneWarning(card, { title: c.title, what: c.paras, watch: () => { CARDSEEN.add('guns'); hideCard(); gunsRun(); }, read: () => { hideCard(); readCard(CARDS.gunsRead).then(() => ridgeDawn(true)); } }); }
 function gunsRun() {
@@ -774,15 +774,14 @@ async function ridgeDawn(skipped) {   /* the top of the back trail: the sun come
 function arriveRidge(quiet) { const P = PL.town, S = P.spots; state.x = S.ridge[0] + 1.6; state.z = S.ridge[2] + 1.4; state.yaw = -2.2; state.pitch = -0.12; S.burn.forEach((b) => { b.visible = true; }); S.hearth.intensity = 0; if (P.fire.userData.flame) P.fire.userData.flame.visible = false; if (quiet) { setEnv(ENV.dawn); S.fireLight.intensity = 0; } }
 
 /* ---------- chapter 6: the paper, and today ---------- */
-ON[60] = () => { if (cur === 'newtown') say(SAY.t1, 4200); };
 ON[63] = async () => {
   const ep = EP; if (cur !== 'newtown') return; frozen = true; busy = false; bars(true);
   const finish = storyScene(async () => {
     setEnv(ENV.gold); const current = EP;
     unlock('hero'); unlock('mooretown'); await infoCard(CARDS.today); if (current !== EP) return;
     const c = CARDS.why; card(c.title, c.paras, c.choices.map(([k, t]) => ({ t, go: () => { story.why = k; saveGame(); hideCard(); frozen = false; setStage(64); } })), { col: true });
-  }, [SAY.t2]);
-  say(SAY.t2, 4600); const e1 = envTo(ENV.gold, 6), a = eyeNow(), h = a[1];
+  }, []);
+  const e1 = envTo(ENV.gold, 6), a = eyeNow(), h = a[1];
   await cut(a, [4, h + 5, 14], [0, 1, 0], [-9, 6, -37], 7); if (ep !== EP) return; await e1; if (ep === EP) finish();
 };
 ON[64] = () => { unlock('hero'); unlock('mooretown'); unlock('journey'); const c = CARDS.end; setTimeout(() => { card(c.title, c.paras, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); cue('end'); };

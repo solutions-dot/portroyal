@@ -79,20 +79,20 @@ export const LOOKS = {
   crew: {
     place: "apron", at: [-16.0, 1.6], label: "Look along the line", title: "The crew",
     sound: "cheer",
-    say: ["The crew stand in a long bright line.", "Yellow, pink and green, side by side."],
-    lines: ["Yellow, hot pink and lime green dresses, one after another.", "They wear white gloves. A white flight bag stands at each one's feet.", "Marguerite Kirkpatrick, a former Miss Jamaica, designed the uniforms."],
+    say: ["The crew stand in a long bright line."],
+    lines: ["They wear white gloves. A white flight bag stands at each one's feet.", "Marguerite Kirkpatrick, a former Miss Jamaica, designed the uniforms."],
   },
 };
 LOOKS.panel = {
   place: "cockpit", at: [-0.3, 0.8], label: "Look at the dials", title: "The instrument panel",
   sound: "click",
-  say: ["You lean in between the seats.", "Dials, dials, and more dials."],
+  say: ["You lean in between the seats."],
   lines: ["The round dials tell the pilots how high they are, how fast they fly and which way they point.", "The one with blue above and brown below is the horizon.", "The row in the middle is for the four engines."],
 };
 LOOKS.levers = {
   place: "cockpit", at: [0.1, 0.8], label: "Look at the levers", title: "The throttles",
   sound: "click",
-  say: ["Between the two seats there are four levers."],
+  say: [],
   lines: ["Each lever with a black knob is for one engine.", "Push them forward and the engines push harder.", "The red knob is for the speed brake."],
 };
 export const ITEMS = ["plate"];
@@ -101,24 +101,24 @@ LOOKS.trolley = {
   place: "cabin", at: [0.05, -3.3], label: "Look at the trolley", title: "The flying chef's menu",
   sound: "lid",
   say: ["The silver lids come off, one by one.", "It smells like home."],
-  lines: ["Ackee and saltfish, Jamaica's national dish.", "Calaloo and saltfish, and run dung: fish in coconut sauce.", "Festival, a sweet fried dumpling, and jerk chicken.", "The chef asks you to take the ackee and saltfish to Mr Clarke."],
+  lines: ["Ackee and saltfish, Jamaica's national dish.", "Calaloo and saltfish, and run dung: fish in coconut sauce.", "Festival, a sweet fried dumpling, and jerk chicken."],
 };
 LOOKS.magazine = {
   place: "cabin", at: [-0.22, 1.25], label: "Look at the magazine", title: "SkyWritings",
   sound: "page",
   say: ["You pull the magazine from the seat pocket.", "It opens on a story about the airline."],
-  lines: ["SkyWritings is Air Jamaica's own magazine.", "Air Jamaica first flew on 1 April 1969.", "The Doctor Bird on the tail is called the Love Bird.", "In 1994 new owners gave the planes new colours.", "The page says a chef flies on some flights now.", "Go and meet him at the front."],
+  lines: ["SkyWritings is Air Jamaica's own magazine.", "The page says a chef flies on some flights now."],
 };
 LOOKS.tail94 = {
   place: "newlook", at: [24.5, 6.5], label: "Look at the tail", title: "The new tail",
   sound: "engine",
-  say: ["You walk back along the new plane.", "The tail is dark blue now."],
-  lines: ["The bird is still on the tail, yellow on dark blue.", "Pink and purple bars run across the top.", "Yellow, orange and pink bands sweep up from the body."],
+  say: ["You walk back along the new plane."],
+  lines: ["The bird is still on the tail, yellow on dark blue.", "Pink and purple bars run across the top."],
 };
 LOOKS.nose = {
   place: "newlook", at: [-8.6, 2.4], label: "Look at the name", title: "The name and the flag",
   sound: "cheer",
-  say: ["You walk round to the front of the plane.", "Big round letters, pink and blue."],
+  say: ["You walk round to the front of the plane."],
   lines: ["The name reads air in pink and Jamaica in dark blue.", "The Jamaican flag sits under the cockpit windows.", "People called these some of the prettiest planes in the sky."],
 };
 LOOKS.box = {
@@ -131,5 +131,5 @@ LOOKS.window = {
   place: "lastflight", at: [-0.3, 0.75], label: "Look out of the window", title: "Nearly home",
   sound: "engine",
   say: ["You lift the window blind.", "The sky is pink and gold over the sea."],
-  lines: ["The sun is going down.", "Lights shine along the coast of Jamaica.", "The plane starts to come down toward Kingston."],
+  lines: ["The sun is going down.", "Lights shine along the coast of Jamaica."],
 };

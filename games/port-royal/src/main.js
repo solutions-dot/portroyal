@@ -176,11 +176,10 @@ const COINS = [
 const WARE1 = [
   { who: 'Abba', text: 'Good day, Lewis. I need a cask of wine for The Turtle.' },
   { who: 'You', text: 'Take the one by the door. You can pay me on Friday.' },
-  { who: 'Abba', text: 'There is a letter on your desk.' }, { who: 'Abba', text: 'It is from the captain of a slave ship.' },
+  { who: 'Abba', text: 'There is a letter on your desk.' },
   { who: 'Abba', text: 'My mother was sold on that wharf. Read the letter. Then decide.', unlock: 'market' },
   { who: 'You', text: 'Abba, wait. I have not said yes.' },
   { who: 'Abba', text: 'I know. That is why I came.' },
-  { who: 'Abba', text: 'Good day, Lewis.' },
 ];
 const NPCS = [
   { id: 'kofi', label: 'Talk to the dockworker', who: 'Kofi', x: 19.95, z: 1.95, ry: Math.PI + 0.5, route: [[19.95, 1.95], [19.95, -0.85], [31, -0.85]], talk: [
@@ -222,11 +221,10 @@ const HEATH_TALK = [
   { who: 'Emmanuel Heath', text: 'Some say God was angry with this town. Pray for us.', unlock: 'heath' }];
 const AFTER1 = [
   { who: 'Abba', text: 'You are alive! I pulled so many from the water.' },
-  { who: 'Abba', text: 'It has been three days.' }, { who: 'Abba', text: 'There is little food, and people are sick.', unlock: 'after' },
-  { who: 'Abba', text: 'Look around. Then come back to me.' },
+  { who: 'Abba', text: 'There is little food, and people are sick.', unlock: 'after' },
 ];
 const AFTER2 = [
-  { who: 'Abba', text: 'Most people are leaving.' }, { who: 'Abba', text: 'They will build a new town across the water.' },
+  { who: 'Abba', text: 'Most people are leaving.' },
   { who: 'Abba', text: 'You will be rich again, Lewis. But think about what you sell.' },
 ];
 const TALK = [
@@ -234,9 +232,9 @@ const TALK = [
     choices: ['Yes. I just got off the ship.', 'Is it that easy to tell?'] },
   { who: 'Abba', text: 'Everyone here came from somewhere else. Where is home?' },
   { who: 'You', text: 'France. We had to leave because of the way we pray.', unlock: 'galdy' },
-  { who: 'Abba', text: 'Lots of people here are starting again.' }, { who: 'Abba', text: 'I am Abba. This is my tavern.', unlock: 'people' },
+  { who: 'Abba', text: 'I am Abba. This is my tavern.', unlock: 'people' },
   { who: 'Abba', text: 'Money here is silver coins. They are called pieces of eight.', unlock: 'coins' },
-  { who: 'Abba', text: 'Come inside when you are hungry.' }, { who: 'Abba', text: 'My turtle stew is the best in town!', unlock: 'town' },
+  { who: 'Abba', text: 'My turtle stew is the best in town!', unlock: 'town' },
 ];
 
 const STEW = [   /* inside, Hannah serves: Abba is out at the door (owner, 21 Nov 2026: Abba cannot be at the door and inside at once) */
@@ -246,7 +244,6 @@ const STEW = [   /* inside, Hannah serves: Abba is out at the door (owner, 21 No
   { who: 'Hannah', text: 'A piece of eight is eight reales. The stew is two.' }, { who: 'Hannah', text: 'How much change do I give you?',
     choices: [{ t: 'Four reales' }, { t: 'Six reales', ok: true }, { t: 'Eight reales' }], hint: 'Not quite. Start with eight and take away two.' },
   { who: 'Hannah', text: 'Six! Here is your change, and your stew.', unlock: 'change' },
-  { who: 'Hannah', text: 'Look around while you eat. Most things here came on a ship.' },
 ];
 const HANNAH_AFTER = [{ who: 'Hannah', text: 'Take your time. Look around.' }];
 const AFTER = [{ who: 'Abba', text: 'Take your time. Look around.' }];
@@ -1876,8 +1873,8 @@ function fbBuild() { if (FBG.group) return; const g = new THREE.Group(); g.visib
   const mo = people.morgan; mo.position.set(FBP.morgan[0], 0.06, FBP.morgan[1]); mo.rotation.y = FBP.morgan[2]; g.add(mo); mo.visible = true; cutlass(mo);
   FBG.box = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.34), new THREE.MeshStandardMaterial({ map: plankTex([150, 118, 80], 3, 1, 2), roughness: 0.9 })); g.add(FBG.box); }
 const FB_TALK = [
-  { who: 'Henry Morgan', text: 'You, boy! Are you the new ship’s boy?' }, { who: 'Henry Morgan', text: 'Good. Stay out of the way.' },
-  { who: 'Henry Morgan', text: 'I am Admiral Henry Morgan. I have papers to fight Spain.' }, { who: 'Henry Morgan', text: 'So I am a privateer, not a pirate.' },
+  { who: 'Henry Morgan', text: 'You, boy! Are you the new ship’s boy?' },
+  { who: 'Henry Morgan', text: 'I am Admiral Henry Morgan. I have papers to fight Spain.' },
   { who: 'You', text: 'Where are we going, Admiral?' },
   { who: 'Henry Morgan', text: 'Somewhere rich! Every man gets a share of what we take.', anim: 'Point' },
   { who: 'Henry Morgan', text: 'Now go and watch the sword drill. Then help load the ships.', unlock: 'morgan' }];
@@ -1955,7 +1952,6 @@ const EXQ_TALK = [
   { who: 'Exquemelin', text: 'Ha! Not every page, I think.', unlock: 'exquemelin' }];
 const MUSTER = [
   { who: 'Henry Morgan', text: 'Men! The ships are loaded. We sail in the morning!', anim: 'Point' },
-  { who: 'Henry Morgan', text: 'Every man gets his share. Every hurt man is paid first.' },
   { who: 'Henry Morgan', text: 'Stay together, and we will do great things!' }];
 FBP.exq = [SHORE - 6.6, 3.75, Math.PI]; FBP.qm = [SHORE - 3.65, -1.9, Math.PI / 2];   /* clear of the harbour's casks and crates (?test=audit) */
 const _fbBuild = fbBuild; fbBuild = () => { const first = !FBG.group; _fbBuild(); if (!first) return; const g = FBG.group, prev = cur; cur = g;
@@ -2168,8 +2164,8 @@ function dressSpit(g, stone, wood, dark) {
 FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 2.2, -Math.PI / 2];
 ACTIONS.forEach((a) => { if (a.label === 'Talk to the gunner') a.where = () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]]; });
 GUNNER.splice(0, GUNNER.length,
-  { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' }, { who: 'The gunner', text: 'No ship gets past our guns.' },
-  { who: 'The gunner', text: 'We have 36 big guns.' }, { who: 'The gunner', text: 'The round tower holds the gunpowder, so no fire near it!' },
+  { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' },
+  { who: 'The gunner', text: 'We have 36 big guns.' },
   { who: 'The gunner', text: 'Five more forts guard the town.' },
   { who: 'You', text: 'Have the guns ever been fired?' },
   { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns for him.' }, { who: 'The gunner', text: 'Climb the ramp and watch the sea!', unlock: 'forts' });

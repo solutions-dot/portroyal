@@ -64,7 +64,6 @@ export const TALK = {
     { who: Y, text: 'Where are we going, Mama?' },
     { who: MA, text: 'Up to the mountains. To people who live free.' },
     { who: MA, text: 'Here we are enslaved. We are forced to work.', unlock: 'enslaved' },
-    { who: MA, text: 'We are not free to leave. So we go at night.' },
     { who: MA, text: 'Stay close to me. Stay quiet.' },
   ],
   quamin: () => [
@@ -77,7 +76,6 @@ export const TALK = {
     { who: QU, text: 'Follow me. Walk where I walk.' },
   ],
   quaminTop: () => [
-    { who: QU, text: 'Look. Morning is coming.' },
     { who: QU, text: 'Those are the Blue Mountains.', unlock: 'mountains' },
     { who: Y, text: 'They are so high!' },
     { who: QU, text: 'High and steep. That keeps us safe.' },
@@ -85,12 +83,10 @@ export const TALK = {
   ],
   /* ===== chapter 2: Nanny Town, about 1730 ===== */
   mimba: () => [
-    { who: MI, text: 'Welcome, child. You walked a long way.' },
     { who: MI, text: 'This is Nanny Town.', unlock: 'town' },
     { who: Y, text: 'There are so many houses!' },
     { who: MI, text: 'More than one hundred and forty.' },
     { who: MI, text: 'Here nobody owns you. Here everybody works.' },
-    { who: MI, text: 'Come and help me plant, later.' },
   ],
   cubbenah: () => [
     { who: CU, text: 'You climbed the path. Good legs!' },
@@ -103,13 +99,10 @@ export const TALK = {
     { who: BE, text: 'Are you new? I am Beneba.' },
     { who: BE, text: 'I was born on a Tuesday. That is my name.', unlock: 'names' },
     { who: Y, text: 'I came with my Mama, at night.' },
-    { who: BE, text: 'I will show you everything!' },
-    { who: BE, text: 'The gardens, the big cotton tree, the high rock.' },
   ],
   mimbaYam: () => [
     { who: MI, text: 'Good work. Yams feed us for many months.', unlock: 'food' },
     { who: MI, text: 'We grow plantains too. The hunters bring wild hog.' },
-    { who: MI, text: 'Now go and find Cubbenah. He has the horn.' },
   ],
   cubHorn: () => [
     { who: CU, text: 'Well blown! The horn talks across the valleys.', unlock: 'horn' },
@@ -120,7 +113,6 @@ export const TALK = {
     { who: MI, text: 'That was Nanny. She leads this town.', unlock: 'nanny' },
     { who: Y, text: 'Everybody stopped to look.' },
     { who: MI, text: 'We trust her. She keeps us free.' },
-    { who: MI, text: 'In this town, everyone has work.' },
     { who: MI, text: 'What work would you like, child?', choices: [
       { t: 'Watch from the high rock.', set: { job: 'watch' }, then: [{ who: MI, text: 'Good. Sharp eyes keep us safe.' }] },
       { t: 'Help in the gardens.', set: { job: 'garden' }, then: [{ who: MI, text: 'Good. Full bellies keep us strong.' }] },
@@ -128,7 +120,6 @@ export const TALK = {
   ],
   /* ===== chapter 3: the watch rock, about 1731 ===== */
   quamin3: () => [
-    { who: QU, text: 'From here we see the whole valley.' },
     { who: QU, text: 'Our lookouts sit far below, by the trails.' },
     { who: QU, text: 'They give us hours of warning.', unlock: 'sentries' },
     { who: Y, text: 'Warning of what?' },
@@ -136,13 +127,10 @@ export const TALK = {
   ],
   cubbenah3: (s) => [
     { who: CU, text: s.job === 'watch' ? 'You chose the watch. I am glad.' : 'Today you watch with me.' },
-    { who: CU, text: 'Keep the horn ready, little one.' },
     { who: CU, text: 'If a call comes, we pass it on.' },
     { who: CU, text: 'Go to the edge. Look out over the valley.' },
   ],
   cubRelay: () => [
-    { who: CU, text: 'Hear them? The whole mountain knows now.' },
-    { who: CU, text: 'The soldiers are still hours away.' },
     { who: CU, text: 'Take forked sticks down to the trenches.', unlock: 'trenches' },
   ],
   mama3: () => [
@@ -154,12 +142,10 @@ export const TALK = {
   ],
   /* ===== chapter 4: the narrow path, about 1731 ===== */
   cub4: () => [
-    { who: CU, text: 'They are on the path now.' },
     { who: CU, text: 'Do not be afraid. We know this mountain.' },
     { who: CU, text: 'When I nod, blow the call.' },
   ],
   cub4b: () => [
-    { who: CU, text: 'They have gone back down the mountain.' },
     { who: CU, text: 'You blew that horn well.' },
     { who: Y, text: 'Will they come again?' },
     { who: CU, text: 'Yes. They will come again.', unlock: 'attacks' },
@@ -193,7 +179,6 @@ export const TALK = {
   mama5b: () => [
     { who: MA, text: 'Look back, child. Only once.' },
     { who: Y, text: 'Our house is burning.' },
-    { who: MA, text: 'Houses can be built again.' },
     { who: MA, text: 'We are alive. We are together.' },
     { who: Y, text: 'Where will we go?' },
     { who: MA, text: 'Deeper into the mountains. Then we build.', unlock: 'rebuilt' },
@@ -201,13 +186,11 @@ export const TALK = {
   /* ===== chapter 6: New Nanny Town, 5 August 1740 ===== */
   mama6: () => [
     { who: MA, text: 'Six years since the old town. You have grown!' },
-    { who: MA, text: 'We built again, here by the river.' },
     { who: Y, text: 'Is the fighting over?' },
     { who: MA, text: 'Yes. Peace was made last year.', unlock: 'treaty' },
   ],
   cub6: () => [
     { who: CU, text: 'Now my horn calls people to meet.' },
-    { who: CU, text: 'The peace has rules. Some are hard.' },
     { who: CU, text: 'We must send back people who escape to us.' },
     { who: Y, text: 'What happens to them?' },
     { who: CU, text: 'They are taken back to the estates.' },
@@ -223,10 +206,9 @@ export const TALK = {
   sort: () => [
     { who: BE, text: 'Let us play a game. How do we know things?', unlock: 'sources' },
     { quiz: 'know', unlock: 'stories' },
-    { who: BE, text: 'Good! Now you know how to ask.' },
   ],
 };
-/* Beneba's game (engine/quiz.js): four questions, the best first. A wrong pick shows the right answer and why, then the next question.
+/* Beneba's game (engine/quiz.js): three questions, the best first. A wrong pick shows the right answer and why, then the next question.
    Each "why" says where the fact comes from (docs/games/nanny.md, rule 5). */
 const KNOW = (right) => [{ t: 'It was written down.', ok: right === 'paper' }, { t: 'Maroon families tell it.', ok: right === 'told' }, { t: 'It is fictional, for this game.', ok: right === 'game' }];
 export const QUIZ = {
@@ -234,7 +216,6 @@ export const QUIZ = {
     { q: 'A paper gave Nanny 500 acres. How do we know?', opts: KNOW('paper'), why: 'A paper from 1740 says so. It was written down.' },
     { q: 'Nanny caught bullets and sent them back. How do we know?', opts: KNOW('told'), why: 'Maroon families tell this story. It is not in the old papers.' },
     { q: 'You led Phibba up the back trail. How do we know?', opts: KNOW('game'), why: 'You and Phibba were made up for this game.' },
-    { q: 'The path was too narrow for two people. How do we know?', opts: KNOW('paper'), why: 'A planter wrote it in a book in 1793.' },
   ] },
 };
 
@@ -263,20 +244,17 @@ export const SAY = {
   start: 'Night on the estate. The cane stands taller than you.',
   notYet: 'Talk to Mama and Quamin first.',
   stay: 'Not yet. People here still need you.',
-  follow: 'Quamin moves like a shadow. Follow him.',
   road: 'The cart road. A lantern swings in the dark.',
   roadWait: 'Wait in the shadows. Let the light pass.',
   roadGo: 'Now! Cross while the light is far.',
   roadSeen: 'Too close! Back into the shadows.',
-  roadDone: 'Across. The cane is behind you now.',
   stream: 'Cold water. Step from stone to stone.',
   climb: 'The trail climbs into the forest. Fireflies blink.',
   dawn1: 'The sky turns from black to rose.',
   dawn2: 'Mountain after mountain, as far as you can see.',
   dawn3: 'Far above, a horn calls.',
-  pathUp: 'One path. Steep, and no wider than you.',
   townIn: 'Smoke from cook fires. Voices. A town in the sky.',
-  yam: ['You press a yam top into the mound.', 'Two planted. One more.', 'Three yam hills, ready to grow.'],
+  yam: ['You press a yam top into the mound.', '', 'Three yam hills, ready to grow.'],
   nanny1: 'Everyone turns toward the high rock.',
   nanny2: 'A woman stands there, looking over the valley.',
   nanny3: 'That is Nanny. Her people call her Granny Nanny.',
@@ -285,7 +263,7 @@ export const SAY = {
   look3: 'Soldiers. A far horn has seen them too.',
   relay: 'Listen to the call. Then blow it back.',
   answer: 'Horns answer from every ridge.',
-  fork: ['A forked stick, to rest a gun on.', 'Two set. One more.', 'Three trenches ready.'],
+  fork: ['A forked stick, to rest a gun on.', '', 'Three trenches ready.'],
   cloak: 'Leaves on your back. You look like a bush.',
   f1: 'The forest is still. Not a leaf moves.',
   f2: 'They come up the path, one by one.',
@@ -298,16 +276,13 @@ export const SAY = {
   f9: 'The bush falls away. The hillside is full of people.',
   f10: 'The soldiers turn. They go back down the mountain.',
   f11: 'The path is empty. Birds begin to sing.',
-  n1: 'The horn again. Close, and fast.',
-  door: ['A voice answers. "We are coming!"', 'Feet on the floor. A door opens.', 'The last house is awake.'],
+  door: ['A voice answers. "We are coming!"', '', 'The last house is awake.'],
   n2: 'A boom shakes the hill. Then another.',
   n3: 'Go! Up the back trail!',
   n4: 'Behind you, the night glows orange.',
   n5: 'People climb in a long line, quiet and quick.',
   n6: 'The sun comes up over the ridge.',
   n7: 'Far below, soldiers stand in an empty town.',
-  t1: 'Six years later. A new town, by a river.',
-  t2: 'Today, the town is called Moore Town.',
 };
 
 /* ---------- cards ---------- */

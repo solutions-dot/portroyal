@@ -25,24 +25,24 @@ export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage 
 export const PEOPLE = { hutton: "Dr Hutton", callendar: "John Callendar", officer: "Captain Reid", clerk: "The clerk", cudjoe: "Cudjoe", carter: "Sampson", juba: "Juba", cubba: "Cubba", hector: "Hector", sick: "A sick man" };
 const L = (who, text) => ({ who, text });
 export const TALK = {
-  10: { cubba: [L("Cubba", "Quaco. Look at this trough. Dust."), L("You", "The pond is dry too, Cubba."), L("Cubba", "Go and try it. Then feed the cattle."), L("Cubba", "Every pond for miles is dry. The castle well still gives."), L("You", "The doctor will send me there."), L("Cubba", "He will. People who stop there do not always come back.")] },
+  10: { cubba: [L("Cubba", "Quaco. Look at this trough. Dust."), L("Cubba", "Every pond for miles is dry. The castle well still gives."), L("You", "The doctor will send me there."), L("Cubba", "He will. People who stop there do not always come back.")] },
   13: { carter: [L("Sampson", "You belong to the doctor's pen, boy?"), L("You", "Yes. He says a man owns me. I am Quaco."), L("Sampson", "I am Sampson. Free, with my own mule and cart."), L("Sampson", "I passed the castle at first light. I did not stop."), L("Sampson", "A pack mule followed me down. No rider. See it there.")] },
-  15: { hutton: [L("You", "Doctor. A mule came down alone. Its pack is full."), L("Dr Hutton", "From the castle road?"), L("You", "Sampson says so."), L("Dr Hutton", "Not the first. I have written to the magistrates."), L("Dr Hutton", "They want a witness. A dead man is no witness.")] },
-  21: { hutton: [L("Dr Hutton", "This pole marks my land. He says it is his."), L("Dr Hutton", "My cattle stray over. They do not stray back."), L("Dr Hutton", "He took my sword from my own servant's hands."), L("You", "People say he struck you with it."), L("Dr Hutton", "He did. He will answer for it."), L("Dr Hutton", "Somebody has pulled up my peg again. Put it back.")] },
-  23: { carter: [L("Sampson", "The doctor wants water. I am to take you."), L("You", "To the castle well?"), L("Sampson", "It still gives. Nobody likes to fetch from it."), L("Sampson", "One more cask stands by the gate. Hand it up.")] },
+  15: { hutton: [L("You", "Doctor. A mule came down alone. Its pack is full."), L("Dr Hutton", "Not the first. I have written to the magistrates."), L("Dr Hutton", "They want a witness. A dead man is no witness.")] },
+  21: { hutton: [L("Dr Hutton", "This pole marks my land. He says it is his."), L("Dr Hutton", "My cattle stray over. They do not stray back."), L("Dr Hutton", "He took my sword from my own servant's hands."), L("You", "People say he struck you with it."), L("Dr Hutton", "He did. He will answer for it.")] },
+  23: { carter: [L("Sampson", "The doctor wants water. I am to take you.")] },
   30: { carter: [L("Sampson", "There. The well is past the big cotton tree."), L("Sampson", "See the upper window? The one with shutters."), L("Sampson", "Shut, you move. Open, you are behind something."), L("You", "And if I am slow?"), L("Sampson", "Do not be slow. I will hold the mule.")] },
-  35: { juba: [L("Juba", "Hush. Keep the well between you and the house."), L("You", "I came for water. Who are you?"), L("Juba", "Juba. He says he owns me. I draw his water."), L("Juba", "When the shutter opens, he has the long gun."), L("You", "Have you seen what he does?"), L("Juba", "I have seen. And carried. Help me with the rope.")] },
+  35: { juba: [L("You", "I came for water. Who are you?"), L("Juba", "Juba. He says he owns me. I draw his water."), L("Juba", "When the shutter opens, he has the long gun."), L("You", "Have you seen what he does?"), L("Juba", "I have seen. And carried. Help me with the rope.")] },
   38: { carter: [L("Sampson", "You are shaking. Sit by the wheel."), L("You", "She said she has carried. Carried what?"), L("Sampson", "You know what. Everyone on this road knows."), L("Sampson", "Knowing is not proof. Not in their court.")] },
-  40: { carter: [L("Sampson", "Stay behind this wall, Quaco."), L("Sampson", "That is Mr Callendar. His land joins the castle's."), L("Sampson", "His jackass strayed. He means to ask for it back."), L("You", "Alone? There is a gun at that window."), L("Sampson", "I told him so. He would not wait.")] },
-  50: { officer: [L("Captain Reid", "A sick man lay on that cot. He slipped out and told."), L("Captain Reid", "A Navy officer, Mr Turnbull, took him. He is in gaol."), L("Captain Reid", "Now we search his house. Touch nothing. Look at everything."), L("You", "What are you looking for?"), L("Captain Reid", "What he kept. Start with that box.")] },
+  40: { carter: [L("Sampson", "Stay behind this wall, Quaco."), L("Sampson", "That is Mr Callendar. His land joins the castle's."), L("You", "Alone? There is a gun at that window."), L("Sampson", "I told him so. He would not wait.")] },
+  50: { officer: [L("Captain Reid", "A Navy officer, Mr Turnbull, took him. He is in gaol."), L("Captain Reid", "Now we search his house. Touch nothing. Look at everything."), L("You", "What are you looking for?"), L("Captain Reid", "What he kept. Start with that box.")] },
   54: {
     juba: [L("Juba", "Those coats came off the road. So did the watches."), L("You", "Will you tell the judge?"), L("Juba", "I may not. We cannot swear against a white man."), L("Juba", "The law will not hear us. So I am telling you.")],
-    cudjoe: [L("Cudjoe", "He made us carry them. At night. To the hole."), L("You", "How many, Cudjoe?"), L("Cudjoe", "I stopped counting. Counting did not help them."), L("Cudjoe", "Hector is showing the captain. Come. See it once.")],
+    cudjoe: [L("Cudjoe", "He made us carry them. At night. To the hole."), L("You", "How many, Cudjoe?"), L("Cudjoe", "I stopped counting. Counting did not help them.")],
   },
-  58: { cudjoe: [L("You", "I did not hear it land."), L("Cudjoe", "No. Nobody has seen the bottom."), L("Cudjoe", "Some had people waiting for them. They never knew."), L("You", "Somebody should say their names."), L("Cudjoe", "We never learned their names. Remember that they had them.")] },
+  58: { cudjoe: [L("Cudjoe", "Some had people waiting for them. They never knew."), L("You", "Somebody should say their names."), L("Cudjoe", "We never learned their names. Remember that they had them.")] },
   61: { clerk: [L("The clerk", "Stand back from the door. The court is sitting."), L("You", "Is he tried for the people on the road?"), L("The clerk", "For one man. John Callendar. A free man saw that."), L("You", "Juba and Cudjoe saw the rest."), L("The clerk", "Slaves cannot give evidence against a white man. That is the law.")] },
   64: {
-    hutton: [L("Dr Hutton", "Guilty. He hangs on the sixteenth of March."), L("Dr Hutton", "He is not sorry. He has written his own epitaph."), L("Dr Hutton", "He left a hundred pounds to carve it in stone."), L("You", "Will they carve it?"), L("Dr Hutton", "I think not.")],
+    hutton: [L("Dr Hutton", "Guilty. He hangs on the sixteenth of March."), L("Dr Hutton", "He is not sorry. He has written his own epitaph."), L("Dr Hutton", "He left a hundred pounds to carve it in stone.")],
     cubba: [L("Cubba", "So. They will hang him for the neighbour."), L("You", "And for nobody else."), L("Cubba", "The paper will say one. We will say many."), L("Cubba", "Keep both in your head, Quaco. That is how to remember.")],
   },
 };
@@ -103,7 +103,7 @@ export const FILMS = {
   opening: {
     place: "road", next: 10, journal: "road", title: "The dry road",
     read: ["St Ann was cattle country. In this story the ponds have dried to mud.", "A pack mule came down the castle road with no rider. People said travellers went missing up there."],
-    captions: [[0, "St Ann, Jamaica, 1772. In this story, a dry season."], [6.7, "Dr Hutton’s cattle pen. The pond is cracked mud.", "opening-6"], [12, "The road runs west over the dry limestone hills."], [17, "Two miles off, on a rise: Edinburgh Castle."], [24, "A pack mule comes down that road. No rider."], [32, "People say travellers go missing up there."]],
+    captions: [[0, "St Ann, Jamaica, 1772. In this story, a dry season."], [12, "The road runs west over the dry limestone hills."], [17, "Two miles off, on a rise: Edinburgh Castle."], [24, "A pack mule comes down that road. No rider."], [32, "People say travellers go missing up there."]],
     shots: [
       { t: 0, p: [16, 5.5, -5], look: [0, 1, -12] },
       { t: 6, p: [-9.0, 2.4, -3.0], look: [-10.4, 0, -7.6] },
@@ -122,7 +122,7 @@ export const FILMS = {
   towers: {
     place: "castle", next: 30, journal: "castle", title: "Under the towers",
     read: ["Edinburgh Castle was a small stone house of two storeys, with a round tower at two opposite corners.", "It stood on rising ground over the road. Its walls had small loopholes. In this story its well still gave water."],
-    captions: [[0, "Dusk. Sampson’s cart comes up the castle road."], [6, "Edinburgh Castle stands on its rise over the road."], [12, "Two storeys of rough stone. A round tower at two corners."], [19, "Small square loopholes in the walls. Holes to shoot through."], [26, "One upper window has shutters. Tonight they are shut."], [31, "Below the house, the well still gives water."], [37, "Sampson stops behind the long wall."]],
+    captions: [[6, "Edinburgh Castle stands on its rise over the road."], [12, "Two storeys of rough stone. A round tower at two corners."], [19, "Small square loopholes in the walls. Holes to shoot through."], [26, "One upper window has shutters. Tonight they are shut."]],
     shots: [
       { t: 0, p: [36, 1.9, 12.6], look: [10, 3, -8] },
       { t: 6, p: [26, 2.0, 12.6], look: [0, 4, -12] },
@@ -142,7 +142,7 @@ export const FILMS = {
   search: {
     place: "castle", next: 50, journal: "capture", title: "Afterwards",
     read: ["In this story Sampson’s cart took John Callendar home, under a sheet.", "Days later, searchers came to the house. Hutchinson had run. A Navy officer, George Turnbull, caught him."],
-    captions: [[0, "Later that morning. The house is silent."], [4, "Sampson’s cart takes John Callendar home."], [9, "He lies still, under a sheet."], [15, "Nobody from the house comes out."], [22.5, "Days later, Captain Reid comes up the road."], [27.5, "Hector, enslaved here, goes down to meet him."], [33.5, "The east door stands open."], [38.5, "The house is empty. He has run."]],
+    captions: [[0, "Later that morning. The house is silent."], [4, "Sampson’s cart takes John Callendar home."], [9, "He lies still, under a sheet."], [15, "Nobody from the house comes out."], [22.5, "Days later, Captain Reid comes up the road."], [27.5, "Hector, enslaved here, goes down to meet him."], [33.5, "The east door stands open."]],
     shots: [
       { t: 0, p: [17, 2.4, 14.6], look: [0, 4.4, -12] },
       { t: 4, p: [8.6, 2.0, 15.6], look: [13, 1.0, 13.6] },
@@ -166,7 +166,7 @@ export const FILMS = {
   warrant: {
     place: "castle", next: 45, journal: "callendar", title: "The neighbour",
     read: ["John Callendar came to the house about a strayed jackass. Hutchinson shot him, and he died.", "A sick man lying in the house slipped out and told. Hutchinson was taken."],
-    captions: [[0, "Morning. The house stands on its rise over the road."], [4.1, "John Callendar walks up the track.", "warrant-4"], [12, "His jackass is in the castle yard. He calls out. Nobody answers."], [19.5, "The upper shutter swings open."], [22.5, "One shot. The birds go up from the cotton tree."], [28, "A hat lies on the track."], [32, "A sick man in the house has seen. He slips out by the east door to tell."]],
+    captions: [[4.1, "John Callendar walks up the track.", "warrant-4"], [12, "His jackass is in the castle yard. He calls out. Nobody answers."], [19.5, "The upper shutter swings open."], [22.5, "One shot. The birds go up from the cotton tree."], [28, "A hat lies on the track."], [32, "A sick man in the house has seen. He slips out by the east door to tell."]],
     shots: [
       { t: 0, p: [17, 2.4, 14.6], look: [0, 4.4, -12] },
       { t: 5, p: [11, 1.7, 13.2], look: [3, 1.5, 9] },
@@ -191,7 +191,7 @@ export const FILMS = {
   morning: {
     place: "town", next: 67, journal: "epitaph", title: "The sixteenth of March, 1773",
     read: ["Lewis Hutchinson was hanged in Spanish Town on the morning of 16 March 1773.", "He was not sorry. He left two lines for his tombstone. The stone was never made."],
-    captions: [[0, "Spanish Town. The sixteenth morning of March, 1773."], [7, "King’s House is dark. The square is full before the sun is up."], [14, "Everyone looks one way, down the street."], [20, "At its end, a frame of timber."], [27, "“Their sentence, pride, and malice I defy, / Despise their power and like a Roman die.”"], [34.8, "His words. His stone was never made.", "morning-34"], [38.1, "The court tried him for one killing. No other was ever tried.", "morning-38"]],
+    captions: [[0, "Spanish Town. The sixteenth morning of March, 1773."], [7, "King’s House is dark. The square is full before the sun is up."], [14, "Everyone looks one way, down the street."], [20, "At its end, a frame of timber."], [27, "“Their sentence, pride, and malice I defy, / Despise their power and like a Roman die.”"], [34.8, "His words. His stone was never made.", "morning-34"]],
     shots: [
       { t: 0, p: [-17.5, 1.8, -9], look: [-30, 6.5, 0] },
       { t: 7, p: [-14.6, 3.1, -7.5], look: [-9, 1.6, 0] },   /* over the railing's pillars, not behind them */

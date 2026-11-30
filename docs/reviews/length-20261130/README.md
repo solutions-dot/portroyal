@@ -44,3 +44,9 @@ Seconds are words / 2.6. "Sure" cuts are whole-line deletions that carry no unlo
 - Bog Walk: row 17 removes "The words in this chapter are gentle. Nobody is shown hurt.", which works as a warning card (owner rule 4); the game doc wrote it on purpose, so the owner should decide.
 - Melissa: the storm-night and Kingston captions have no recordings, so cutting them only saves screen time, and only if the matching `wait()` in `stormRun` goes too. The Ready Plan card (28 s read aloud) is the biggest single cut left, and the only place the five steps are spoken.
 - Cutting "You can read your journey in the Journal." saves nothing: `engine/recap.js` adds it back from a shared clip.
+
+## Applied (30 November 2026)
+
+The owner asked for the sure cuts and the biggest wins in every game. They are applied as whole-line deletions (nothing reworded); each game's log is `<game>-applied.md` here. Totals: Air Jamaica 150 s, Hutchinson 67, Morant Bay 111, Rose Hall 172, Shark Papers 73, Xaymaca 84, Kendal 140, Garvey 95, Port Royal 39, Eventide 104, Windrush 56, Selassie 31, Nanny Town 77, Melissa 94, Bog Walk 42 (about 22 minutes of speech and over 300 fewer taps in all). Skipped, for the owner to decide: every card edit (a card is one voice clip, so it needs re-recording), film timing and waits, the judgement rows, Rose Hall's quoted-wording rows (29 s), Bog Walk row 17 and Melissa's Ready Plan card. Voice clips for deleted lines stay in place, unused.
+
+Playthroughs (`?auto=1`) reach their done marker in every game except Air Jamaica as committed on the stacked base (see below); Air Jamaica's cuts were checked with that bug patched out for one run.

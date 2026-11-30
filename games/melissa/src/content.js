@@ -100,7 +100,6 @@ export const KIT = [
 export const STORMS = [
   { q: 'Which storm came first?', note: 'Pick the oldest one.', opts: [{ t: 'Hurricane Gilbert', ok: false, say: 'Gilbert was in 1988. Something older came first.' }, { t: 'The 1780 storm that destroyed Savanna-la-Mar', ok: true, say: 'Yes! That was in 1780, a very long time ago.' }, { t: 'Hurricane Charlie', ok: false, say: 'Charlie was in 1951. There was an older one.' }] },
   { q: 'In the 1900s, which storm killed the most people in Jamaica?', note: 'It was in 1951.', opts: [{ t: 'Hurricane Gilbert', ok: false, say: 'Gilbert took about 45 lives in Jamaica. Another storm took more.' }, { t: 'Hurricane Charlie', ok: true, say: 'Yes. More than 150 people died in Jamaica in Charlie.' }] },
-  { q: 'Melissa came ashore in Westmoreland. A storm in 1780 destroyed a town there too.', note: 'Which town was it?', opts: [{ t: 'Savanna-la-Mar', ok: true, say: 'Yes! The same part of the island, 245 years apart.' }, { t: 'Port Royal', ok: false, say: 'Not this time. Port Royal had an earthquake in 1692.' }] },
 ];
 
 /* ---------- conversations: TALK[id](story) gives the first, full conversation; LATER[id](story) gives short lines for later visits ---------- */
@@ -111,13 +110,11 @@ export const TALK = {
     { who: 'Papa', text: 'Hattie, the neighbours say a bad storm is coming.' },
     { who: Y, text: 'How bad, Papa?' },
     { who: 'Papa', text: 'Nobody knows. But the sea looks strange today.', unlock: 'hurricanes' },
-    { who: 'Papa', text: 'We must get ready, and quickly.' },
   ],
   mama51: () => [
     { who: 'Mama', text: 'Hattie, bring your little brother here.' },
     { who: Y, text: 'Winston is so heavy, Mama!' },
     { who: 'Mama', text: 'He is only one year old. Keep him close.' },
-    { who: 'Mama', text: 'Keep calm, and help your father.' },
   ],
   cyril: () => [
     { who: 'Mass Cyril', text: 'I am pulling my canoe up the beach.' },
@@ -126,13 +123,11 @@ export const TALK = {
     { who: 'Mass Cyril', text: 'Help me, child. Then go to Miss Ivy.' },
   ],
   ivy: () => [
-    { who: 'Miss Ivy', text: 'Hattie! Bring everyone here.' },
     { who: 'Miss Ivy', text: 'My house is made of block. It is stronger than board.' },
     { who: Y, text: 'Thank you, Miss Ivy.' },
     { who: 'Miss Ivy', text: 'Come in tonight. The storm is near.' },
   ],
   papaR51: () => [
-    { who: 'Papa', text: 'Everyone is safe. Thank God.' },
     { who: 'Papa', text: 'Half of this roof is gone. Many people lost their homes tonight.' },
     { who: 'Papa', text: 'Charlie was a very big storm. People will remember it for ever.' },
     { who: Y, text: 'I will remember it too.' },
@@ -147,36 +142,26 @@ export const TALK = {
     { who: 'Dad', text: 'Our roof is old. We must get ready today.' },
   ],
   mama: () => [
-    { who: 'Mama', text: 'Pearl, did you hear your father?' },
-    { who: Y, text: 'Yes, Mama. A hurricane.' },
     { who: 'Mama', text: 'A hurricane is a huge spinning storm, with wild wind.' },
     { who: 'Mama', text: 'We keep calm, and we help each other.' },
   ],
   delroy: () => [
     { who: 'Delroy', text: 'Pearl, will the wind knock down the mango tree?' },
     { who: Y, text: 'I do not know. Maybe.' },
-    { who: 'Delroy', text: 'I hope the mangoes will be okay.' },
     { who: 'Delroy', text: 'Can I help carry water?' },
   ],
   clifford: () => [
     { who: 'Mass Clifford', text: 'Pearl! Tell your father to bring the family here.' },
-    { who: 'Mass Clifford', text: 'My house is block. It is stronger than a board house.' },
     { who: Y, text: 'Thank you, Mass Clifford.' },
     { who: 'Mass Clifford', text: 'Come when the wind gets strong.' },
   ],
   dadR2: () => [
-    { who: 'Dad', text: 'Everyone is safe. Thank God.' },
     { who: 'Dad', text: 'Half of this roof is gone. Our own house may be worse.' },
-    { who: 'Dad', text: 'Gilbert was a very big storm. People will remember it for ever.' },
-    { who: Y, text: 'I will remember it too.' },
   ],
   /* ===== chapter 2: Melissa is coming. You are a child of eleven. ===== */
   pearl: () => [
-    { who: 'Mum', text: 'Good morning, love. Have you heard the news?' },
-    { who: Y, text: 'No, Mum. What news?' },
     { who: 'Mum', text: 'A hurricane called Melissa is out at sea.' },
     { who: 'Mum', text: 'It is very strong, and it is moving very slowly.' },
-    { who: 'Mum', text: 'The radio says a hurricane warning is on.' },
     { who: Y, text: 'Like Gilbert?' },
     { who: 'Mum', text: 'I was twelve when Gilbert came. I remember it well.' },
     { who: 'Mum', text: 'We do not wait, and we do not guess. We get ready.' },
@@ -202,18 +187,14 @@ export const TALK = {
     { who: 'Mum', text: 'Stay near me, and near Gran.' },
   ],
   pastor: () => [
-    { who: 'Pastor Gayle', text: 'Welcome. There is room for everyone.' },
     { who: 'Pastor Gayle', text: 'A shelter keeps people safe from the wind.' },
     { who: 'Pastor Gayle', text: 'We have water, bread and blankets. Please help share.' },
   ],
   simone: () => [
     { who: 'Nurse Simone', text: 'I am a health aide. I look after anyone who feels unwell.' },
     { who: 'Nurse Simone', text: 'Drink water, and try to rest.' },
-    { who: 'Nurse Simone', text: 'Tell me if you feel sick or hurt. Do not wait.' },
   ],
   pearlH2: () => [
-    { who: 'Mum', text: 'Thank God. We are all together.' },
-    { who: 'Mum', text: 'The wind is quieter now.' },
     { who: 'Mum', text: 'Soon we will go and see what is left of home.' },
   ],
   pastor2: () => [
@@ -222,7 +203,6 @@ export const TALK = {
   ],
   /* ===== chapter 4: after the storm ===== */
   pearlA: () => [
-    { who: 'Mum', text: 'The wind has gone, and the sun is out.' },
     { who: 'Mum', text: 'Come. We must go and see our house.' },
     { who: 'Mum', text: 'Stay on the road. Keep away from wires.' },
   ],
@@ -237,7 +217,6 @@ export const TALK = {
     { who: 'Mum', text: 'She is old, and she lives alone.' },
   ],
   hyacinthA: () => [
-    { who: 'Miss Hyacinth', text: 'Ah, child! I am glad to see you.' },
     { who: 'Miss Hyacinth', text: 'The wind took my roof. I sat in a corner and prayed.' },
     { who: Y, text: 'Are you hurt, Miss Hyacinth?' },
     { who: 'Miss Hyacinth', text: 'Only wet. Tell your mother I am well.' },
@@ -245,7 +224,6 @@ export const TALK = {
   ],
   /* ===== chapter 5: the days after ===== */
   raymondA: () => [
-    { who: 'Mr. Raymond', text: 'Good morning, neighbour. The sun is up, and there is work.' },
     { who: 'Mr. Raymond', text: 'The fallen tree blocks the lane. Trucks cannot get through.' },
     { who: 'Mr. Raymond', text: 'Your roof needs a tarp. Miss Hyacinth needs food.' },
     { who: 'Mr. Raymond', text: 'Where will you start?', choices: [
@@ -265,18 +243,15 @@ export const TALK = {
   ],
   /* ===== chapter 6: today ===== */
   teacher: () => [
-    { who: 'Miss Campbell', text: 'Welcome to Ready Day at Breadnut Corner.' },
     { who: 'Miss Campbell', text: 'Every year we remember Gilbert and Melissa. Then we get ready.' },
     { who: 'Miss Campbell', text: 'Hurricanes are not new. One destroyed Savanna-la-Mar in 1780.' },
     { who: 'Miss Campbell', text: 'Read the Ready Plan. Then help us pack a family kit.' },
   ],
   student: () => [
-    { who: 'Andre', text: 'Miss says Gilbert and Melissa were both huge storms.' },
     { who: 'Andre', text: 'Why do we get ready, if we cannot stop a hurricane?', choices: [
       { t: 'To keep our families safe', set: { why: 'safe' }, then: [{ who: 'Andre', text: 'Yes. Safe families, safe village.' }] },
       { t: 'So we can help each other', set: { why: 'help' }, then: [{ who: 'Andre', text: 'Yes. Neighbours help neighbours.' }] },
       { t: 'So we can mend faster', set: { why: 'mend' }, then: [{ who: 'Andre', text: 'Yes. A ready village mends faster.' }] }] },
-    { who: 'Miss Campbell', text: 'Well said. Thank you for remembering.' },
   ],
 };
 const first = (...a) => () => a;

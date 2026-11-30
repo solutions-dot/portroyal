@@ -533,7 +533,7 @@ function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a t
 /* the looks: what the camera frames, what moves, and the words (a card or a talk keeps only what the picture cannot say) */
 async function readLetter(P, then) {   /* the letter comes out folded in three and opens in your hands, Miss Iris watching */
   const ep = EP, I = P.spots.iris; LETTER_HELD.visible = true; LETTER_HELD.userData.open(0);
-  await LOOK.look({ id: 'letter', at: [I.x, (I.ground || 0) + 1.35, I.z], dist: 2.1, lift: 0.05, fov: 46, act: 2.6, sound: 'paper', lines: ['You unfold the letter. It came all the way from Port Antonio.'], reveal: (k) => LETTER_HELD.userData.open(Math.min(1, k * 1.3)) }); if (ep !== EP) return;
+  await LOOK.look({ id: 'letter', at: [I.x, (I.ground || 0) + 1.35, I.z], dist: 2.1, lift: 0.05, fov: 46, act: 2.6, sound: 'paper', lines: [], reveal: (k) => LETTER_HELD.userData.open(Math.min(1, k * 1.3)) }); if (ep !== EP) return;
   card('A letter for Miss Iris', LETTER, [{ t: 'Finish reading', go: async () => { hideCard(); LETTER_HELD.visible = false; await LOOK.back(); then(); } }]);
 }
 function radioState(P, k) { const R = P.myers.radio; R.knob.userData.fixed = true; R.aerial.scale.y = 0.45 + 0.55 * Math.min(1, k * 2.5); R.knob.rotation.y = k * 2.4; R.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; }
@@ -544,7 +544,7 @@ async function listenRadio(P) {   /* Miss Iris's radio on its little table: the 
   convo(RADIO.map((text) => ({ who: 'The radio', text })).concat([{ who: 'Miss Iris', text: 'Trouble, trouble. Turn it down, child.' }]), async () => { await LOOK.back(); wardStill(P); setStage(31); });
 }
 async function lookBoard(P) {   /* the story as a line of dates on the board: each lights in turn, then you put the story in order */
-  const ep = EP; await LOOK.look({ id: 'board', view: { p: [5.2, 1.55, 8.4], look: [5.2, 1.5, 5.25], fov: 40 }, push: 0.06, act: 3.8, sound: 'board', lines: ['Six dates on one line.', 'Can you put the story in order?'], reveal: (k) => P.boardLit(k) }); if (ep !== EP) return;
+  const ep = EP; await LOOK.look({ id: 'board', view: { p: [5.2, 1.55, 8.4], look: [5.2, 1.5, 5.25], fov: 40 }, push: 0.06, act: 3.8, sound: 'board', lines: ['Six dates on one line.'], reveal: (k) => P.boardLit(k) }); if (ep !== EP) return;
   await LOOK.back(); timeline(0);
 }
 async function readPlaque(P) {   /* the sun finds each line of the real words in turn */
@@ -552,7 +552,7 @@ async function readPlaque(P) {   /* the sun finds each line of the real words in
   await LOOK.back(); setStage(74);
 }
 const ACTIONS = {
-  0: (P) => [{ label: 'Read the letter to Miss Iris', x: P.spots.iris.x - 0.9, z: P.spots.iris.z, r: 2.4, on: () => stage === 13, look: 'letter', go: () => readLetter(P, () => convo([{ who: 'Miss Iris', text: 'Pauline! I made that dress in 1961.' }, { who: 'Miss Iris', text: 'Thank you, child. You read it beautifully.' }], () => setStage(14), byId('iris1'))) }],
+  0: (P) => [{ label: 'Read the letter to Miss Iris', x: P.spots.iris.x - 0.9, z: P.spots.iris.z, r: 2.4, on: () => stage === 13, look: 'letter', go: () => readLetter(P, () => convo([{ who: 'Miss Iris', text: 'Pauline! I made that dress in 1961.' }], () => setStage(14), byId('iris1'))) }],
   1: (P) => [
     { label: 'Pick up the next thing', x: P.spots.table[0], z: P.spots.table[1], r: 1.9, on: () => stage === 21 && !ctr.holding, go: () => { const k = ctr.tidy || 0; ctr.holding = true; P.things[k].visible = false; pickUp(0.3); toast(TIDY[k].text, 4000); } },
     ...TIDY.map((t, k) => ({ label: t.label, x: P.spots[t.where][0], z: P.spots[t.where][1], r: 1.9, on: () => stage === 21 && ctr.holding && (ctr.tidy || 0) === k, go: () => { ctr.holding = false; ctr.tidy = k + 1; P.things[k].visible = true; placeThing(P, k); putDown(0.3); uiSound('goal'); unlock(t.page); refreshGoal(true); if (ctr.tidy >= 4) setStage(22); else toast('Put back: ' + ctr.tidy + ' of 4'); } }))],
@@ -596,7 +596,7 @@ async function holdGate(P) {
     endCut(); state.x = -3.4; state.z = -5.6; state.yaw = 1.2; state.pitch = 0; frozen = false; setStage(43);
   };
   skippableScene(finish, ['You hold the gate. Firefighters lead the children out, one by one.']);
-  bars(true); say('You hold the gate. Firefighters lead the children out, one by one.', 7000);
+  bars(true);
   cut([-2.3, 1.3, -7.2], [-3.4, 1.35, -5.4], [0, 1.2, -20], [-0.5, 1.0, -12], 9);   /* from the gate: the children come down the avenue, the fire behind them */
   await Promise.all(kids.map((n, i) => (async () => { await wait(i * 1100); if (ep !== EP) return; n.m.visible = true; n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN); const end = [-5 - i * 1.25, -5.2], pts = path.concat([end]);   /* they run (owner, 17 November 2026: "the children aren't running, they are walking") */
     for (let s = 0; s < pts.length - 1; s++) { const a = pts[s], b = pts[s + 1]; n.m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); await tween(Math.hypot(b[0] - a[0], b[1] - a[1]) / KID_RUN, (k) => { n.m.position.x = n.x = a[0] + (b[0] - a[0]) * k; n.m.position.z = n.z = a[1] + (b[1] - a[1]) * k; n.m.userData.ground = n.ground = P.groundAt(n.x, n.z); }); if (ep !== EP) return; }
@@ -621,12 +621,12 @@ async function roofFalls(P) {
   };
   let aftermathShown = false;
   const reveal = () => { if (!aftermathShown) { aftermathShown = true; wardLights(P, false); showAftermath(); } };
-  skippableScene(() => { reveal(); finish(); }, ['The old ward cannot stand. The roof falls in.', 'Some of the ladies got out. They wait by the road in blankets.', 'Sparks fly up. The crowd goes quiet.']);
+  skippableScene(() => { reveal(); finish(); }, ['The old ward cannot stand. The roof falls in.', 'Some of the ladies got out. They wait by the road in blankets.']);
   cut([-1.0, 1.4, -8.6], [-1.6, 1.5, -8.2], [8, 6, -34], [10, 3, -36], 8);   /* from the rope: one long look up the avenue */
   await wait(1500); if (ep !== EP) return; FX.shake = 0.3; const F = wardFall(P); F.start();
   TICKS.push((dt) => { if (ep !== EP) return true; F.tick(dt / TS); FX.shake *= 0.95; return F.done; });
   await tween(5.5, (k) => { P.fire.setLevel(1 - 0.6 * k); P.fire.burst(k); }); if (ep !== EP) return;
-  say('Sparks fly up. The crowd goes quiet.', 5000); sadOnce(); await wait(3600); if (ep !== EP) return;
+  sadOnce(); await wait(3600); if (ep !== EP) return;
   reveal();
   await cut([4, 1.4, -2.2], [5.5, 1.35, -3.0], [10, 1.1, -5.2], [10.4, 1.1, -5.2], 4.5); if (ep !== EP) return;   /* then down to the road: two of your friends, safe */
   finish();

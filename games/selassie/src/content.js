@@ -92,7 +92,6 @@ export const TALK = {
       L("Grandma Adina", "There is something I want to show you."),
       L("Ruth", "What is in the tin?"),
       L("Grandma Adina", "A picture I have kept for many years."),
-      L("Grandma Adina", "Bring it here. We can look together."),
     ],
   },
   15: {
@@ -101,12 +100,10 @@ export const TALK = {
       L("Young Adina", "Where is Ethiopia?"),
       L("Mr. Brown", "In Africa. The map shows you where."),
       L("Young Adina", "He looks like people I know."),
-      L("Mr. Brown", "Keep asking questions, child. There is much to learn."),
     ],
   },
   20: {
     mum: [
-      L("Mum", "The whole street is getting ready for tomorrow."),
       L("Mum", "This visit means different things to different people."),
       L("Ruth", "What does it mean to you?"),
       L("Mum", "An emperor from Africa is coming here. I feel proud."),
@@ -123,8 +120,6 @@ export const TALK = {
   24: {
     adina: [
       L("Grandma Adina", "Thank you, child. Look, the visit is in the paper."),
-      L("Ruth", "Did you always keep that picture?"),
-      L("Grandma Adina", "Through moves, hard years, and good years."),
       L("Grandma Adina", "Tomorrow is a holiday, so everyone can go."),
       L("Ruth", "Now you will see him here."),
       L("Grandma Adina", "Yes. We need food and water for the day."),
@@ -134,7 +129,6 @@ export const TALK = {
     mum: [
       L("Mum", "Remember this meeting place, by the striped post."),
       L("Ruth", "We can find each other here."),
-      L("Mum", "Stay beside us. We have plenty of time."),
     ],
   },
   40: {
@@ -167,8 +161,6 @@ export const TALK = {
   },
   60: {
     mum: [
-      L("Mum", "What a day we have had."),
-      L("Ruth", "The whole lane is talking about it."),
       L("Ruth", "You do not believe everything Uncle Levi believes."),
       L("Mum", "No. But I can listen."),
       L("Mum", "Today I understood why this mattered to him."),
@@ -500,10 +492,8 @@ export const SOURCES = {
 };
 export const ARRIVAL_CAPTIONS = [
   ["A sound reaches you before the aircraft appears.", 0],
-  ["People turn toward the same patch of sky.", 5],
   ["The aircraft reaches the airport.", 10],
   ["A great welcome gathers around it.", 24],
-  ["Steps are rolled up to the door.", 40],
   ["Mortimo Planno helps the arrival proceed.", 48],
   ["The Emperor appears at the aircraft steps.", 60],
   ["He comes down the steps.", 73],

@@ -52,11 +52,9 @@ export const TALK = {
   rudy: () => [
     { who: 'Rudy', anim: 'Wave', text: 'There you are! First night on the gang?' },
     { who: 'You', text: 'Yes. My first Sunday night.' },
-    { who: 'Rudy', text: 'Stay close to me. You will be fine.' },
     { who: 'Rudy', text: 'Go and see Bass Henry. He leads the gang.' },
   ],
   henry: () => [
-    { who: 'Bass Henry', text: 'So you are the new one. Good.' },
     { who: 'Bass Henry', text: 'We go in when the last tram is done.' },
     { who: 'Bass Henry', text: 'Then the water is shut off. The Tube goes empty.', unlock: 'sunday' },
     { who: 'Bass Henry', text: 'We clean out the sand and the rust.' },
@@ -64,18 +62,14 @@ export const TALK = {
   ],
   zeke: () => [
     { who: 'Old Zeke', text: 'Come in, come in. Look at that wheel go!' },
-    { who: 'Old Zeke', text: 'This water makes the light for all of Kingston.' },
     { who: 'Old Zeke', text: 'It turns the wheel. The wheel makes the power.', unlock: 'station' },
-    { who: 'Old Zeke', text: 'The power runs down the wires to the trams.' },
     { who: 'Old Zeke', text: 'Go and look at the notice board by the door.' },
   ],
   zekeValve: () => [
-    { who: 'Old Zeke', text: 'Midnight. The last tram is done.' },
     { who: 'Old Zeke', text: 'Help me turn the wheel. Slow and steady.' },
   ],
   bertie: () => [
     { who: 'Mr Bertie', text: 'Morning, young man. This is my mule car.' },
-    { who: 'Mr Bertie', text: 'My mules pulled this car for years.' },
     { who: 'Mr Bertie', text: 'Now the wires will do it.', unlock: 'trams' },
     { who: 'You', text: 'Are you sad?' },
     { who: 'Mr Bertie', text: 'A little. But I want to see it go!' },
@@ -88,17 +82,14 @@ export const TALK = {
   ],
   conductor: () => [
     { who: 'The conductor', text: 'Mind the track. The car is coming out.' },
-    { who: 'The conductor', text: 'Stand by the side of the road, please.' },
   ],
   rudy4: () => [
     { who: 'Rudy', text: 'I am here. I made it.' },
     { who: 'You', text: 'So did I.' },
-    { who: 'Rudy', text: 'Many men are still in the pipe.' },
     { who: 'Rudy', text: 'People have come to help. Look.' },
   ],
   reporter: () => [
     { who: 'The man from the Gleaner', text: 'Good morning. I write for the Gleaner.' },
-    { who: 'The man from the Gleaner', text: 'What did you see in there?' },
     { who: 'The man from the Gleaner', text: 'People say many things this morning.' },
     { who: 'The man from the Gleaner', text: 'Help me sort what you saw from what you heard.' },
   ],
@@ -112,7 +103,6 @@ export const TALK = {
     ] },
   ],
   grant: () => [
-    { who: 'Miss Grant', text: 'Here we are, class. Bog Walk.' },
     { who: 'Miss Grant', text: 'This is where the Tube came down to the power station.' },
     { who: 'Miss Grant', text: 'Those broken walls were the turbine house.' },
     { who: 'Miss Grant', text: 'Go and read the information board.' },
@@ -131,7 +121,6 @@ export const TALK = {
       { t: 'Nobody can say for sure.', set: { blame: 'unsure' }, then: [{ who: 'Miss Grant', text: 'That is true. The record does not tell us.' }] },
       { t: 'We should keep asking questions.', set: { blame: 'ask' }, then: [{ who: 'Miss Grant', text: 'Yes. Good history keeps asking.' }] },
     ] },
-    { who: 'Miss Grant', text: 'Either way, we remember the men.' },
   ],
 };
 /* what people say on a later visit, one line at a time */
