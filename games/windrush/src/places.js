@@ -150,7 +150,7 @@ function yard(id) {
   }
   // Plant in the wider gaps and along the back of the plots, clear of neighbouring eaves.
   for (const [x, z, height] of [
-    [-42, 33, 6.8], [-26, 35, 5.5], [-4, 42, 5.5], [18, 44, 5.7], [43, 34, 6.8],
+    [-42, 33, 6.8], [-26, 41, 5.5], [-3, 46, 5.5], [18, 48, 5.7], [43, 34, 6.8],   /* -26, -4 and 18 moved back from the houses' eaves (the yard check, 30 November 2026) */
     [-34, 48, 6.4], [-17, 49, 6.8], [8, 48, 6.2], [30, 49, 6.6],
   ]) add(Q, tree(height, 180 + x), x, z).name = "yard tree";
   // the house on its posts, the outdoor kitchen, the drum of water
@@ -175,9 +175,9 @@ function yard(id) {
   if (is48) add(Q, marketBasket(), 7.5, 3.5, 0.835);
   else add(Q, P.radio(), 7.5, 3.5, 0.835);
   // trees and plants: breadfruit, ackee, a coconut palm, bananas; a hedge of crotons along the road with a gap for the path
-  solid1(Q, S.breadfruit(is48 ? 8 : 9, 3), -12.3, 4.5, 1.0, 1.0).name = "yard tree";
+  solid1(Q, S.breadfruit(is48 ? 8 : 9, 3), -13.6, 6.8, 1.0, 1.0).name = "yard tree";
   solid1(Q, S.ackee(is48 ? 6 : 6.8, 5), 12.6, 1.2, 0.8, 0.8).name = "yard tree";
-  solid1(Q, palm(8.5, 33), 3.5, -9.3, 0.6, 0.6).name = "yard tree";
+  solid1(Q, palm(8.5, 33), 2.6, -11.2, 0.6, 0.6).name = "yard tree";
   for (const [x, z, s] of [[0.8, -8.8, 1], [13.8, -8.4, 2], [-14.2, 1.5, 3]]) solid1(Q, banana(s, s === 2), x, z, 0.8, 0.8).name = "yard tree";
   add(Q, S.crotonHedge(13.4, 2), -15, 14.3);
   wall(Q, -8.3, 14.3, 13.4, 0.7);
