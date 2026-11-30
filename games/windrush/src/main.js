@@ -1,5 +1,6 @@
 import { touchFirst } from '../../../engine/device.js';
-import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
+import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
+import { coSpeakers, besideSpot } from '../../../engine/cospeak.js';   /* everyone who speaks in a talk stands with the person you talk to */   /* the view turns to the person talking (every game) */
 import { propSnap } from "../../../engine/audit-props.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -151,7 +152,7 @@ resize();
 let saved = null;
 try {
   saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved && { 12: 13, 14: 15, 22: 23, 31: 32, 54: 55, 61: 62, 65: 66 }[saved.stage]) saved.stage = { 12: 13, 14: 15, 22: 23, 31: 32, 54: 55, 61: 62, 65: 66 }[saved.stage];   /* steps cut as busy work (owner rule 14): a save made there carries on from the next */
+  if (saved && { 11: 13, 12: 13, 14: 15, 22: 23, 31: 33, 32: 33, 40: 41, 53: 55, 54: 55, 61: 62, 65: 67, 66: 67, 71: 72, 81: 82 }[saved.stage]) saved.stage = { 11: 13, 12: 13, 14: 15, 22: 23, 31: 33, 32: 33, 40: 41, 53: 55, 54: 55, 61: 62, 65: 67, 66: 67, 71: 72, 81: 82 }[saved.stage];   /* steps cut as busy work (owner rule 14): a save made there carries on from the next */
   if (saved?.version !== 1 || !STEPS[saved.stage]) saved = null;
 } catch {}
 const S = {
@@ -219,7 +220,7 @@ function body(spec) {
   m.traverse((o) => {
     if (!o.isMesh) return;
     if (o.userData.measureOnly || /^SkirtSeat/.test(o.name)) o.visible = false;
-    o.frustumCulled = true;
+    o.frustumCulled = !o.isSkinnedMesh;   /* a skinned body's bounds are taken once, in the pose it had then (Iris seated): culled by them, her body vanished close up and only her face drew (owner, 30 November 2026: "grandma goes invisible"). Bodies are drawn always, as in every other game */
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
     if (o.material.name === "Skin") o.material.color.setScalar(1.55);
@@ -614,6 +615,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
     else S.hand = null;
   }
   visuals();
+  gatherSpeakers(Q, stage);
   if (Q.id === "brixton62" && (S.hand === "envelope" || S.placed.post))
     bundle(Q);
   light(Q);
@@ -632,6 +634,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
     delete n.m.userData.seatAnchor;
     n.m.position.y = 0;
     n.ctl.play("OldIdle");
+    leadLook = 4.5;   /* the view turns to keep her in sight as she sets off (she walks past you to the door) */
     lead(n, Q.leadPath, {
       walk: 0.85,
       side: 0,
@@ -677,6 +680,25 @@ function callBackReturn(st) {
       comeOver(n, { px: S.x, pz: S.z, goTo, talk: () => { if (S.stage !== st || busy || openPanel() || DIR.on) return; stopFollow(n); S.yaw = Math.atan2(-(n.x - S.x), -(n.z - S.z)); talk(n); } });   /* they walk up to you, then talk */
     },
   });
+}
+/* a talk in this step where someone else speaks too (May beside Celia, Mr Gray, the porter, Pearl): they stand with the person you talk to for the step,
+   so the talk camera turns a little between them, never out through a wall (engine/cospeak.js) */
+function gatherSpeakers(Q, stage) {
+  for (const id of STEPS[stage]?.needs?.talk || []) {
+    const partner = Q.people.find((n) => n.id === id && n.m && n.m.visible); if (!partner) continue;
+    const r = partner.m.rotation.y, near = Math.hypot(S.x - partner.x, S.z - partner.z), toYou = near < 12 && near > 0.5;
+    const vx = partner.x + (toYou ? (S.x - partner.x) / near : Math.sin(r)) * 2, vz = partner.z + (toYou ? (S.z - partner.z) / near : Math.cos(r)) * 2;   /* where you will talk from: toward you if you are close, else in front of them */
+    const seen = (x, z) => { for (let k = 1; k < 12; k++) { const t = k / 12; if (blocked(Q, vx + (x - vx) * t, vz + (z - vz) * t, 0.04)) return false; } return true; };   /* in sight from there */
+    coSpeakers(TALK[stage]?.[id], partner.who).forEach((who, i) => {
+      const n = Q.people.find((p) => p.who === who && p !== partner && p.m && p.m.visible); if (!n || n.fol) return;
+      if (Math.hypot(n.x - partner.x, n.z - partner.z) < 2.2 && seen(n.x, n.z)) return;   /* already with them, and in sight */
+      const free = (x, z) => !blocked(Q, x, z, 0.3) && !Q.people.some((o) => o !== n && o.m && o.m.visible && Math.hypot(o.x - x, o.z - z) < 0.6);
+      const spot = besideSpot(partner, { x: vx, z: vz }, i, (x, z) => free(x, z) && seen(x, z)) || besideSpot(partner, { x: vx, z: vz }, i, free); if (!spot) return;
+      n.x = spot.x; n.z = spot.z; n.m.position.x = spot.x; n.m.position.z = spot.z; n.m.rotation.y = spot.ry; if (n.home) Object.assign(n.home, { x: spot.x, z: spot.z, ry: spot.ry });
+      delete n.m.userData.seatAnchor;
+      if (n.amb) Q.familyLife.respec(n, n.amb.spec && n.amb.spec.at ? { at: [vx, vz] } : {});   /* their routine starts again from the new spot, watching where you stand (engine/ambient.js) */
+    });
+  }
 }
 async function advance(next) {
   unlock(STEPS[S.stage].journal);
@@ -876,6 +898,7 @@ async function waits(st) {
     cue("end");
   }
 }
+let leadLook = 0;   /* seconds left of easing the view toward someone who has just started to lead you */
 const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
@@ -1095,7 +1118,7 @@ canvas.addEventListener("pointermove", (e) => {
     const dx = e.clientX - look.x,
       dy = e.clientY - look.y;
     look.moved += Math.abs(dx) + Math.abs(dy);
-    if (look.moved > 8) TC.cancel();   /* the player looks away during a talk: the player wins */
+    if (look.moved > 8) { TC.cancel(); leadLook = 0; }   /* the player looks away during a talk: the player wins */
     S.yaw -= dx * 0.005;
     S.pitch = Math.max(-1.15, Math.min(1.15, S.pitch - dy * 0.004));
     look.x = e.clientX;
@@ -1318,6 +1341,10 @@ function tick(dt, now = performance.now()) {
       !(S.stage >= 64 && S.stage <= 68);
     const sea = Q.id === "deck48" && !reduced,
       tt = now / 1000;
+    if (leadLook > 0 && !talking) {   /* Iris sets off to the front gate: ease the view to her, as the talk camera would (owner, 30 November 2026) */
+      leadLook -= dt; const g = Q.people.find((p) => p.id === "iris" && p.fol);
+      if (!g) leadLook = 0; else { const want = Math.atan2(-(g.x - S.x), -(g.z - S.z)); let e = want - S.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); S.yaw += e * Math.min(1, dt * 2.2); S.pitch += (0 - S.pitch) * Math.min(1, dt * 2); }
+    }
     const head = talking ? speakerHead(talking) : null;
     camera.position.set(S.x, TC.eye((adult ? 1.55 : 1.28) + (sea ? Math.sin(tt * 0.7) * 0.05 : 0), head, dt), S.z);   /* down to a short speaker's eye level while they talk (engine/talk-cam.js) */
     if (talking && TC.on) TC.step(S, camera.position, head, dt);
