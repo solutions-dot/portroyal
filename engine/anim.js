@@ -23,9 +23,12 @@ export const idleOK = (k) => !NOT_IDLE.has(k);
 export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
 export const MAX_WALK_RATE = 1.9;
 const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
-export function seamLoop(c) {   /* make a looping clip end exactly where it starts, spreading the gap over the cycle so it never snaps */
+/* the idles, talks and seated loops are joined too (owner, 30 November 2026, The Shark Papers: Mr Fitton's idle "has a glitch in the loop": IdleM
+   ended 14 degrees from where it began at the left leg, so the leg snapped back every four seconds). Every game, every such clip. */
+const IDLE_SEAM = /^(Idle|IdleM\d?|OldIdle|HappyIdle|Sad\d|Cry|SitIdle\d*|SitTalk\d?|Talk\d|TalkM\d?|Carry(Head|Bag)?Idle|BarrowIdle|Listen\d?|Thinking|Bored)$/;
+export function seamLoop(c, only = null) {   /* make a looping clip end exactly where it starts, spreading the gap over the cycle so it never snaps; only: a RegExp of the tracks to join (all if none) */
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), err = new THREE.Quaternion(), part = new THREE.Quaternion(), id = new THREE.Quaternion();
-  for (const t of c.tracks) { const v = t.values, tm = t.times, n = tm.length; if (!n) continue; const T0 = tm[0], T = tm[n - 1] - T0 || 1;
+  for (const t of c.tracks) { if (only && !only.test(t.name)) continue; const v = t.values, tm = t.times, n = tm.length; if (!n) continue; const T0 = tm[0], T = tm[n - 1] - T0 || 1;
     if (/quaternion$/.test(t.name)) { qa.fromArray(v, 0).normalize(); qb.fromArray(v, (n - 1) * 4).normalize(); err.copy(qb).invert().premultiply(qa).normalize(); qa.toArray(v, 0);   /* err * last = first */
       for (let i = 1; i < n; i++) { part.copy(id).slerp(err, (tm[i] - T0) / T); qb.fromArray(v, i * 4).normalize().premultiply(part).normalize(); qb.toArray(v, i * 4); } }
     else { const k = v.length / n; for (let j = 0; j < k; j++) { const d = v[j] - v[(n - 1) * k + j]; for (let i = 1; i < n; i++) v[i * k + j] += d * (tm[i] - T0) / T; } } }
@@ -154,6 +157,7 @@ export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() :
   if (STANDING.test(name) && name !== 'Idle' && !GRIPS.test(name)) relaxHands(c);
   if (!GRIPS.test(name) && !SEATED.test(name)) restFingers(c);   /* the knuckles gently bent and the fingers together (below) */   /* seated clips keep the pose they were tuned in: their hands rest on the lap, and moving the chest pushed the fingers into the thighs (the cloth check, Garvey, 16 November 2026) */
   if (SEAM.test(name)) seamLoop(c);
+  if (IDLE_SEAM.test(name) && !SEATED.test(name)) { seamLoop(c, /^(?!.*(Hips|Spine\d?)\.).*quaternion$/); }   /* the leg rest, posture and hands above are set frame by frame and can part the ends again: join every bone once more but the levelled hips and spine */
   const damp = BOW[Object.keys(BOW).find((k) => new RegExp(k).test(name)) || ''];   /* clips whose neck bows so far that a collar stands off the nape: the neck and head turn only part of the way from standing */
   if (damp && CL.Idle) for (const t of c.tracks) { const m = t.name.match(/mixamorig:?(\w+)\.quaternion$/); const k = m ? damp[m[1]] : undefined; if (k === undefined) continue; const it = CL.Idle.tracks.find((x) => x.name === t.name); if (!it) continue;
     const q0 = new THREE.Quaternion().fromArray(it.values, 0), q = new THREE.Quaternion(), v = t.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i); q0.clone().slerp(q, k).toArray(v, i); } }
