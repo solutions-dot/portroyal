@@ -208,3 +208,19 @@ test('the gesture audit: no line is tagged with a mood its own words contradict'
     assert.deepEqual(bad, [], `${g}: retag these lines in LINE_MOOD`);
   }
 });
+
+/* owner, 29 November 2026: "Diego Mendez mouth is moving to the words said by the interpreter". A line by someone else in the scene is spoken by THEIR
+   body, and the person you tapped only listens; a line by a voice with no body here gives the person you tapped no talking gesture. */
+test('the dialogue model: each line plays on its own speaker, not on the person you tapped', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const mk = () => { const log = [], ctl = { get: () => ({}), play: (c) => log.push(c), rest: () => log.push('rest') }; return { log, body: { userData: { anim: ctl }, scale: { y: 1 } } }; };
+  const mendez = mk(), interp = mk(), DC = createDialogueCast({ raf: null, now: () => 0 });
+  const speakers = (who) => (who === 'Diego Mendez' ? mendez.body : who === 'The interpreter' ? interp.body : null);
+  DC.line({ who: 'The interpreter', text: 'Mendez. He is brave, they say.' }, { body: mendez.body, speakers });
+  assert.ok(interp.log.some((c) => /Talk|Greet|Wave|Point|Speech|Nod|Shrug|Explain|Argue|Yes|No/i.test(c)), 'the interpreter gestures his own line: ' + interp.log);
+  assert.ok(!mendez.log.some((c) => /^Talk|Speech|Argue|Explain/.test(c)), 'Diego Mendez does not talk on the interpreter\'s line: ' + mendez.log);
+  mendez.log.length = 0; DC.line({ who: 'A voice', text: 'Look over there.' }, { body: mendez.body, speakers });
+  assert.ok(!mendez.log.some((c) => /^Talk|Speech|Argue|Explain/.test(c)), 'a voice with no body: nobody here talks: ' + mendez.log);
+  mendez.log.length = 0; DC.line({ who: 'Diego Mendez', text: 'I will go in the canoe.' }, { body: mendez.body, speakers });
+  assert.ok(mendez.log.length > 0, 'his own line: he speaks it');
+});

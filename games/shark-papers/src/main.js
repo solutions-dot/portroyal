@@ -557,7 +557,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
