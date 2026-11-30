@@ -565,7 +565,7 @@ if (!['shot', 'test', 'auto', 'chapter', 'scene', 'cam'].some((k) => TQ.has(k)))
 const titleStill = matchMedia('(prefers-reduced-motion: reduce)');
 function titleView(t) {
   if (!TITLE.group) return false;
-  if (state.started) { scene.remove(TITLE.group); TITLE.group = null; scene.background = TITLE.bg; scene.fog = TITLE.fog; /* the title's own ground plane stays hidden: a chapter has its ground, and switching this plane on laid a flat cream sheet over the chapter's grass (found 30 November 2026; it only happened in real play, never under ?test=) */ TITLE.lights.forEach(([l, i]) => (l.intensity = i)); return false; }
+  if (state.started) { scene.remove(TITLE.group); TITLE.group = null; scene.background = TITLE.bg; scene.fog = TITLE.fog; /* the title's own ground plane stays hidden: a chapter has its ground, and switching this plane on laid a flat cream sheet over the chapter's grass (found 30 November 2026; it only happened in real play, never under ?test=) */ /* and the title's lights are NOT put back: a chapter sets its own (hemisphere 1.9, no scene sun: the place has its own), and putting the title's originals back over them on the first frame (hemisphere 1.6 plus a 2.2 sun) made real play about twice as bright as every test and screenshot (owner, 30 November 2026: back to the original lighting) */ return false; }
   const s = titleStill.matches ? 0 : t / 1000, cx = -9.5 + Math.sin(s * 0.06) * 1.4, cz = 2.0;
   camera.position.set(cx, 1.7, cz); camera.rotation.set(0.04, Math.atan2(-(16 - cx), -(-0.5 - cz)) + Math.sin(s * 0.045) * 0.04, 0, 'YXZ'); return true;
 }

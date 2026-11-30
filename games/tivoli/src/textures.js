@@ -63,7 +63,7 @@ export function paving(seed = 13) {
     speckle(g, s, r, 1500);
   }, 256, seed);
 }
-export function grass(seed = 17) { void seed; return groundTex('grass', [1, 1], [90, 98, 52]); }   /* darker than the colour wanted on screen: in real play the title's lights are put back over the chapter's (main.js titleView: hemisphere 1.6 and a 2.2 sun, not the 1.9 and 0 a chapter sets), which is about twice as bright */   /* a photograph of grass, tinted to the courtyard's colour; one repeat is TILE.grass metres (bake.js maps it by metres) */
+export function grass(seed = 17) { void seed; return groundTex('grass', [1, 1], [124, 134, 72]); }   /* a photograph of grass, tinted to the courtyard's colour; one repeat is TILE.grass metres (bake.js maps it by metres) */
 /* a shop sign: painted board with letters, drawn to a canvas texture (not tiled) */
 export function sign(text, bg = 0xd8c02a, fg = '#1b1b1b') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = hex(bg); g.fillRect(0, 0, 512, 128); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116);
@@ -84,7 +84,7 @@ export function boards(colour, seed = 19) {
   }, 256, seed);
 }
 /* packed earth: tan and brown patches, pebbles, dry cracks and worn tracks */
-export function dirt(seed = 23) { void seed; return groundTex('dirt', [1, 1], [124, 98, 69]); }   /* packed earth, from the same photographs */
+export function dirt(seed = 23) { void seed; return groundTex('dirt', [1, 1], [172, 136, 96]); }   /* packed earth, from the same photographs */
 
 /* White-painted cast-block fence panels, as seen on the residential lanes in Gleaner photographs of 22 to 27 May 2010 (a repeating pattern of round openings in a white-washed panel, a little grubby at the foot). General look only, not a copy of any one fence. */
 export function fenceBlock(seed = 31) {

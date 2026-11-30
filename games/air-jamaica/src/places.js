@@ -720,22 +720,6 @@ function arrival() {
   Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch] = t < 0 ? [8, -8, Math.PI * 2, 0, 0] : pose(t); Q.jetPose(x, z, yaw, y, pitch); };
   Q.films.lastlanding(-1);
   /* her engines: a landing's roar, reverse thrust on the runway, then the quiet taxi (engine/audio.js jetEngines); louder the nearer the camera */
-  /* the exhaust behind each engine (engine/exhaust.js): the DC-8's dark smoke at take-off power; the A320 only a faint haze. Each engine's tail pipe is
-     found from the aircraft's own layout (planes.js: engines, wing), as the walls above are. */
-  const EX = jetExhaust(later ? { colour: 0xa9aba6, strength: 0.18 } : { colour: 0x4b4945, strength: 1 });
-  Q.group.add(EX.group);
-  const nozzles = [];
-  for (const lz of S.engines.z) for (const sd of [-1, 1]) nozzles.push(new THREE.Vector3(lead(lz) + 0.5 + (S.engines.fwd || 0) - S.engines.len / 2 - 0.5, S.engines.y + (S.wing.tilt || 0.04) * lz, sd * lz));
-  let lastT = -1;
-  const _np = new THREE.Vector3(), _nb = new THREE.Vector3();
-  const exhaust = (t) => {
-    if (t < 0) { EX.clear(); lastT = -1; return; }
-    const dt = lastT >= 0 && t > lastT && t - lastT < 0.5 ? t - lastT : 0; lastT = t;
-    const body = shut && shut.visible ? shut : jet, lv = thrustAt(t);
-    body.updateMatrixWorld(true); _nb.set(-1, 0, 0).transformDirection(body.matrixWorld);
-    for (const n of nozzles) EX.emit(body.localToWorld(_np.copy(n)), _nb, lv, dt);
-    EX.tick(dt);
-  };
   Q.jetLevel = (t, cam) => {
     if (t < 0) return 0;
     const [x0, z0] = pose(Math.max(0, t - 0.1)), [x1, z1, , y] = pose(t + 0.1), v = Math.hypot(x1 - x0, z1 - z0) / 0.2, [x, z] = pose(t);
