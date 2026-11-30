@@ -75,6 +75,8 @@ export function tick(n, dt, W) {
   if (f.mode === 'follow') (f.path ? followPath : followFree)(n, f, dt, W); else if (f.mode === 'lead') leadTick(n, f, dt, W); else goTick(n, f, dt, W);
   place(n, W);
 }
+/* the fastest this body's walk looks right: its stride, at the fastest the walk clip may play (engine/anim.js MAX_WALK_RATE) */
+function walkMax(n) { const m = n.m, ac = m && m.userData.anim, a = ac && ac.get && ac.get('Walk'), c = a && a.getClip(); if (c) { const st = strideOf(m, c); if (st > 0.05) return st * MAX_WALK_RATE / c.duration; } return 1.7 * Math.sqrt((m && m.scale.y) || 1); }
 const speedFor = (n, f, lag) => { const k = Math.sqrt((n.m && n.m.scale.y) || 1); return Math.max(0.55 * k, Math.min(5.2, f.walk * k * (0.85 + Math.max(0, lag) * 0.45))); };
 const clipFor = (n, f, v) => (f.run && v > (n.running ? 2.0 : 2.4) * Math.sqrt((n.m && n.m.scale.y) || 1) && hasRun(n) ? 'Run' : 'Walk');
 /* someone who comes with you, anywhere you walk */
@@ -152,7 +154,8 @@ function leadTick(n, f, dt, W) {
 }
 function pathMove(n, f, diff, gap, dt, W, sp) {
   const go = f.moving ? gap > 0.1 : gap > 0.9; if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
-  const v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1), run = f.run && hasRun(n) && (v > 3.0 || (n.clip === 'Run' && n.walking && v > 2.5));
+  let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); const wmax = walkMax(n), run = f.run && hasRun(n) && (v > Math.min(3.0, wmax) || (n.clip === 'Run' && n.walking && v > 2.5));
+  if (!run && v > wmax) v = wmax;   /* a walk no faster than its own stride can carry: past that a follower who may run runs, one who may not keeps to a walk (Nanny Town's back trail, 30 November 2026: a girl at 2.4 m/s on a walk paced for 1.75, feet sliding) */
   let s = f.s + Math.sign(diff) * Math.min(gap, v * dt); const [x, z, hd] = pathPoint(f.path, s, f.side);
   if (f.mode === 'follow' && Math.hypot(x - W.px, z - W.pz) < f.space && diff > 0) { f.moving = false; gait(n, null); facePlayer(n, W, dt); return; }   /* a follower never walks into you */
   if (f.keepAhead && Math.hypot(x - W.px, z - W.pz) < f.space && Math.hypot(x - W.px, z - W.pz) < Math.hypot(n.x - W.px, n.z - W.pz)) { f.moving = false; gait(n, null); return; }

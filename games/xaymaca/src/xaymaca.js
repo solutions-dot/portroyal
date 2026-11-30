@@ -352,9 +352,11 @@ export function caravel({ aground = true, sails = !aground, seed = 1, shores = [
   rope([0, mainTop - 1.2, mz], [0, foreTop - 0.4, fz + 0.4], 0.02, SM.tar, g);
   rope([0, foreTop - 1.0, fz], [0, deckY(1) + 2.3, F.z(1) - 4.6], 0.02, SM.tar, g);
   if (sails) {
-    sail([[-5.0, mainTop - 2.1, mz - 0.1], [5.0, mainTop - 2.1, mz - 0.1], [5.6, deckY(0.52) + 2.4, mz - 0.6], [-5.6, deckY(0.52) + 2.4, mz - 0.6]], 0.45, g, 6);
-    sail([[-3.6, foreTop - 1.7, fz - 0.1], [3.6, foreTop - 1.7, fz - 0.1], [4.0, deckY(0.8) + 2.2, fz - 0.5], [-4.0, deckY(0.8) + 2.2, fz - 0.5]], 0.4, g, 6);
-    sail([[0, mizTop + 1.3, zz - 3.7], [0, mizTop - 4.6, zz + 3.1], [0, deckY(0.2) + 2.6, zz - 0.4], [0, deckY(0.2) + 2.6, zz - 0.4]], 0.3, g, 5);
+    /* kept in g.userData.sails, so a film can furl and set them and let them breathe (Xaymaca's departure: places.js Q.films.leave) */
+    const main = sail([[-5.0, mainTop - 2.1, mz - 0.1], [5.0, mainTop - 2.1, mz - 0.1], [5.6, deckY(0.52) + 2.4, mz - 0.6], [-5.6, deckY(0.52) + 2.4, mz - 0.6]], 0.45, g, 6);
+    const fore = sail([[-3.6, foreTop - 1.7, fz - 0.1], [3.6, foreTop - 1.7, fz - 0.1], [4.0, deckY(0.8) + 2.2, fz - 0.5], [-4.0, deckY(0.8) + 2.2, fz - 0.5]], 0.4, g, 6);
+    const mizzen = sail([[0, mizTop + 1.3, zz - 3.7], [0, mizTop - 4.6, zz + 3.1], [0, deckY(0.2) + 2.6, zz - 0.4], [0, deckY(0.2) + 2.6, zz - 0.4]], 0.3, g, 5);
+    g.userData.sails = { main: { mesh: main, yard: [mainTop - 2.1, mz - 0.1] }, fore: { mesh: fore, yard: [foreTop - 1.7, fz - 0.1] }, mizzen: { mesh: mizzen } };
   } else if (torn) {
     /* sails gone; a strip of old canvas still bent to the main yard, torn */
     const t = mesh(new THREE.PlaneGeometry(3.2, 1.2, 6, 2), M.sailOld(), -1.2, mainTop - 2.7, mz + 0.05, g);
@@ -558,29 +560,37 @@ const greyThatchTex = () =>
 export function replicaHut(r = 1.5, { h = 1.85, seed = 1, window = true } = {}) {
   const g = grp(), rand = rng(seed * 31 + 7), poles = [];
   const door = 0.42, win = window ? [Math.PI * 0.62, 0.32] : null;   /* half-angles of the door (on -x) and window gaps */
-  const n = Math.round((2 * Math.PI * r) / 0.085);
+  const n = Math.round((2 * Math.PI * r) / 0.062);   /* poles nearly touching (they stood 8.5 cm apart, 5 to 7 cm thick, and daylight showed between them: owner, 29 November 2026) */
+  const tones = [[0.66, 0.6, 0.53], [0.58, 0.52, 0.45], [0.71, 0.66, 0.58], [0.52, 0.47, 0.41]], tint = (geo) => { const c = tones[(rand() * tones.length) | 0], k = 0.94 + rand() * 0.12, col = new Float32Array(geo.attributes.position.count * 3); for (let q = 0; q < col.length; q += 3) { col[q] = c[0] * k; col[q + 1] = c[1] * k; col[q + 2] = c[2] * k; } geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); return geo; };   /* each pole its own weathered tone */
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const fromDoor = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI)));
     if (fromDoor < door) continue;
-    const ph = h * (0.94 + rand() * 0.1), rad = 0.024 + rand() * 0.014;
+    const ph = h * (0.94 + rand() * 0.1), rad = 0.028 + rand() * 0.008;
     if (win && Math.abs(Math.atan2(Math.sin(a - win[0]), Math.cos(a - win[0]))) < win[1]) {
       /* under the window, the poles stop short; above it, a short stub to the rail at the top */
-      const c = new THREE.CylinderGeometry(rad, rad * 1.1, h * 0.5, 5); c.translate(Math.cos(a) * r, h * 0.25, Math.sin(a) * r); poles.push(c);
-      const t = new THREE.CylinderGeometry(rad, rad, h * 0.12, 5); t.translate(Math.cos(a) * r, h * 0.94, Math.sin(a) * r); poles.push(t);
+      const c = tint(new THREE.CylinderGeometry(rad, rad * 1.1, h * 0.5, 7)); c.translate(Math.cos(a) * r, h * 0.25, Math.sin(a) * r); poles.push(c);
+      const t = tint(new THREE.CylinderGeometry(rad, rad, h * 0.12, 7)); t.translate(Math.cos(a) * r, h * 0.94, Math.sin(a) * r); poles.push(t);
       continue;
     }
-    const c = new THREE.CylinderGeometry(rad, rad * 1.1, ph, 5);
+    const c = tint(new THREE.CylinderGeometry(rad, rad * 1.1, ph, 7));
     c.rotateZ((rand() - 0.5) * 0.05);
     c.translate(Math.cos(a) * (r + (rand() - 0.5) * 0.02), ph / 2, Math.sin(a) * (r + (rand() - 0.5) * 0.02));
     poles.push(c);
   }
-  const pale = keep("m-replica-pole", () => solid(0xa49c90, 0.95));
+  const pale = keep("m-replica-pole2", () => { const m = solid(0xffffff, 0.95); m.vertexColors = true; return m; });
   mesh(mergeGeometries(poles), pale, 0, 0, 0, g);
+  /* a dark inner wall just inside the poles (the house's shaded inside), so no light shows between them; open at the door and the window */
+  { const dark = keep("m-replica-inner", () => { const m = solid(0x2e2620, 1); m.side = THREE.DoubleSide; return m; }), gaps = [[Math.PI, door]].concat(win ? [[win[0], win[1]]] : []), cuts = [];
+    let a0 = 0; const ranges = []; const marks = gaps.map(([c, w]) => [c - w, c + w]).sort((x, y) => x[0] - y[0]);
+    for (const [lo, hi] of marks) { if (lo > a0) ranges.push([a0, lo]); a0 = Math.max(a0, hi); } if (a0 < Math.PI * 2) ranges.push([a0, Math.PI * 2]);
+    for (const [lo, hi] of ranges) { const geo = new THREE.CylinderGeometry(r - 0.035, r - 0.035, h * 0.96, Math.max(4, Math.round((hi - lo) * 10)), 1, true, Math.PI / 2 - hi, hi - lo); geo.translate(0, h * 0.48, 0); cuts.push(geo); }   /* three's cylinder angle t sits at (sin t, cos t): a pole angle a is t = pi/2 - a */
+    if (win) { const under = new THREE.CylinderGeometry(r - 0.035, r - 0.035, h * 0.5, 6, 1, true, Math.PI / 2 - (win[0] + win[1]), win[1] * 2); under.translate(0, h * 0.25, 0); cuts.push(under); }
+    mesh(mergeGeometries(cuts), dark, 0, 0, 0, g); }
   /* the two rails, just outside the poles, and the door posts */
   const railM = keep("m-replica-rail", () => solid(0x7a6a58, 0.9));
   for (const y of [0.18, h * 0.55]) {
-    const t = new THREE.TorusGeometry(r + 0.035, 0.022, 4, 40, Math.PI * 2 - door * 2);
+    const t = new THREE.TorusGeometry(r + 0.04, 0.026, 8, 96, Math.PI * 2 - door * 2);   /* round in section and smooth round the house (4 by 40 read as a broken chain up close) */
     const rail = mesh(t, railM, 0, y, 0, g);
     rail.rotation.set(Math.PI / 2, 0, door);   /* the open part of the ring at the door (-x) */
   }

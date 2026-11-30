@@ -15,6 +15,7 @@
    It never returns a rule 4 clip (engine/rule4.js), a clip the game does not ship, a standing clip for a seated person or the other way round, or a clip
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
+import { setTalkFocus } from './talk-cam.js';
 import { isBanned } from './rule4.js';
 import { createFaces, faceIssues } from './face.js';
 import { sharedVoice } from './filmvoice.js';
@@ -170,8 +171,19 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, level 
     tick: cast.tick,
   };
   const line0 = api.line;
-  api.line = (line, o = {}) => { const g = line0(line, o), mood = (g && g.mood) || (line && moodOf({ say: line.text, mood: line.mood || moods[line.text] }, o.scene)) || 'calm';
-    if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else faces.speak(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '', face: o.body ? faceIssues(o.body, { speaking: !!(line.who && !o.isMe) }).join('; ') : '' }); return g; };
+  /* speakers(who): the body of whoever says a line (owner, 29 November 2026: "Diego Mendez mouth is moving to the words said by the interpreter").
+     A talk gave every line to the person you tapped. With speakers, a line by someone else in the scene is spoken by THEIR body (mouth and gesture)
+     while the person you tapped listens; a line by a voice with no body here (null) moves no mouth, and the person you tapped listens. */
+  const line1 = (line, o) => {
+    if (!line || !line.who || o.isMe || !o.speakers) return line0(line, o);
+    const sp = o.speakers(line.who); if (sp === undefined || sp === o.body) return line0(line, o);
+    if (!sp) { const g = line0(line, { ...o, isMe: true }); return g ? { ...g, other: true } : g; }   /* a voice with no body: they listen */
+    return line0(line, { ...o, body: sp });
+  };
+  api.line = (line, o = {}) => { const g = line1(line, o), sp = line && line.who && !o.isMe && o.speakers ? o.speakers(line.who) : undefined,
+    who = sp !== undefined && sp !== o.body ? sp : o.body, listener = sp !== undefined && sp !== o.body ? o.body : null, mood = (g && g.mood) || (line && moodOf({ say: line.text, mood: line.mood || moods[line.text] }, o.scene)) || 'calm';
+    if (line && line.who && !o.isMe) setTalkFocus(who || null);   /* the talk camera turns to whoever says this line (engine/talk-cam.js) */
+    if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else if (who) { faces.speak(who, { mood, scene: o.scene }); if (listener) faces.listen(listener, { mood, scene: o.scene }); } else faces.listen(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '', face: o.body ? faceIssues(o.body, { speaking: !!(line.who && !o.isMe) }).join('; ') : '' }); return g; };
   return api;
 }
 

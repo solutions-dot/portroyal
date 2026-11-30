@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { lightBeat } from '../../../engine/look.js';
 import { loadBeasts } from "../../../engine/beasts.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -439,7 +439,7 @@ const LOOK_SFX = {
   brush: () => { [0.2, 0.7, 1.2].forEach((d) => noiseHit(2400, 0.6, 0.3, 0.05, 0, d)); setTimeout(() => SFX.churchBell(1), 1900); },
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
-const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -484,7 +484,7 @@ function showLine() {
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: isSeated(talkWith.anim || ''), pose: talkWith.anim });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; kneeling, crying, playing or carrying people keep their pose */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : (P_()?.npcs || []).find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: isSeated(talkWith.anim || ''), pose: talkWith.anim });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; kneeling, crying, playing or carrying people keep their pose */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
@@ -740,9 +740,9 @@ function loadItem(P, item, n) {
 function resetMule(P) { const mu = P.mule; for (const it of P.goods) { if (it.parent !== P.group) P.group.attach(it); it.position.copy(it.userData.home); it.scale.setScalar(1); } mu.userData.dip = 0; P.loading = false; }
 
 let hideStorySkip;
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); endCut(); bars(false); finish(); };
-  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); done(); });
+  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); endCut(); bars(false); skipWhat(card, what, done, hideCard); });
   return done;
 }
 
@@ -752,7 +752,7 @@ ON[23] = async () => {
   const P = P_(); RIDE45.busy = false; if (HAND.holding()) HAND.drop(); rideBucket.visible = false;
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
-  });
+  }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Slowly at first, past the houses.', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
   if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; say('Slowly at first, past the houses.', 3200); }], [4200, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }]])) finish();
 };
 async function resumeFirstTrain() {
@@ -762,7 +762,7 @@ async function resumeFirstTrain() {
     unlock('first-train');
     if (!(await transition('station45', { after: () => { RIDE.on = false; bars(false); state.x = 8; state.z = 5; state.yaw = 0.3; } }))) return;
     setStage(25);
-  });
+  }, ['Off again! Spanish Town is not far.', 'Cheers all along the line.', 'Spanish Town, about an hour after leaving Kingston.', 'The ride back is fast. About 30 miles an hour!', 'Faster than any mule. Faster than any horse.', 'Back in Kingston in about forty minutes.']);
   if (await run([[300, () => { say('Off again! Spanish Town is not far.', 3200); SFX.whistleSteam(0.7); RIDE.target = 9; }], [4200, () => { RIDE.target = 12; say('Cheers all along the line.', 3000); SFX.fanfare(); }], [5000, () => { RIDE.target = 0; say('Spanish Town, about an hour after leaving Kingston.', 4200); unlock('first-train'); }], [4600, () => { setStage(24); RIDE.target = 18; SFX.whistleSteam(0.6); say('The ride back is fast. About 30 miles an hour!', 4000); }], [4800, () => { RIDE.target = 20; say('Faster than any mule. Faster than any horse.', 3800); }], [4500, () => { RIDE.target = 0; say('Back in Kingston in about forty minutes.', 3600); }]])) finish();
 }
 ON[21] = () => { /* nothing: the engine card is an action */ };
@@ -773,7 +773,7 @@ ON[34] = () => { const P = PL.hill; if (P) for (const L of P.levers) { L.userDat
 ON[32] = async () => {
   const P = P_(); if (cur !== 'hill') return; frozen = true; busy = false; bars(true); say('Listen! A train is coming up the hill.', 3600); const tr = P.train; tr.visible = true; tr.position.x = 100;
   const ep = EP;
-  const finish = storyScene(() => { tween.said = tween.s2 = false; tr.position.x = 0; frozen = false; setStage(33); });
+  const finish = storyScene(() => { tween.said = tween.s2 = false; tr.position.x = 0; frozen = false; setStage(33); }, ['Listen! A train is coming up the hill.', 'The engine works hard on the steep slope.', 'The fireman waves. The train has arrived.']);
   const cam = [3, 1.6, 6.5]; await cut(cam, cam, [60, 2.4, -3], [20, 2.4, -3], 3);
   if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(18, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = 100 * (1 - e) - 0.0; const dx = px - nx; px = nx; tr.position.x = Math.max(0, nx); spin(tr, dx); DIR.lb.set(lerp(20, -4, k), 2.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } });
   tween.said = tween.s2 = false; if (!ok) return; tr.position.x = 0; await wait(900); if (ep !== EP) return; say('The fireman waves. The train has arrived.', 3200); SFX.whistleSteam(0.7); await wait(2600); if (ep === EP) finish();
@@ -787,7 +787,7 @@ ON[42] = async () => {
   const finish = storyScene(async () => {
     unlock('greenvale');
     const transitionEpoch = EP; await ensurePlace('beach'); if (transitionEpoch !== EP || !(await transition('beach', { env: ENV.day, after: () => { RIDE.on = false; bars(false); } }))) return; story.beach = null; showPlace('Montego Bay, afternoon'); setStage(43);
-  });
+  }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Off we go! The platform slides away.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
   const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; say('Off we go! The platform slides away.', 3400); }], [3800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); bars(false); }]]);
   if (!ok) return; goalText = 'Enjoy the ride with Gran and Lloyd.'; showGoal();
   if (!(await run([[7000, () => { setRigTheme(P, 'hills'); say('Now the hills. The engines work hard.', 3600); RIDE.target = 9; }], [7000, () => { say('Greenvale, the highest station on the line.', 3600); unlock('greenvale'); }], [6500, () => { setRigTheme(P, 'coast'); RIDE.target = 14; say('Down toward the sea, in the bright afternoon.', 3600); }], [6500, () => { RIDE.target = 4; say('Montego Bay! The sea!', 3200); SFX.hornDiesel(1.0); }]]))) return;
@@ -863,7 +863,7 @@ ON[65] = async () => {
     setEnv(ENV.morning); for (const L of P.lights) L.userData.k = 0.3;
     P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false;
     frozen = false; handLamp.intensity = 0; lampMesh.visible = false; setStage(66);
-  }); say('The night is long. The helpers work and work.', 4200);
+  }, ['The night is long. The helpers work and work.', 'Slowly, the sky turns from black to blue.', 'Birds start to sing. It is nearly morning.', 'In the morning light, you see all of it.']); say('The night is long. The helpers work and work.', 4200);
   await wait(4200); if (ep !== EP) return; say('Slowly, the sky turns from black to blue.', 3800); const a = envNow;
   const t1 = tween(14, (k) => { setEnv(mixEnv(a, ENV.dawn, ease(k))); const f = 1 - 0.7 * k; for (const L of P.lights) L.userData.k = f; handLamp.intensity = 3.6 * (1 - k * 0.8); });
   await wait(4500); if (ep !== EP) return; say('Birds start to sing. It is nearly morning.', 3600); chirp();
@@ -970,7 +970,7 @@ function frame(t) {
   if (LOOK.tick(dt)) { /* a close look drives the camera */ }
   else if (DIR.on) { const k = ease(Math.min(1, DIR.t / DIR.dur)); camera.position.lerpVectors(DIR.a, DIR.b, k); _v.lerpVectors(DIR.la, DIR.lb, k); camera.lookAt(_v); }
   else if (!state.started && P_() && P_().titleView) { const tv = P_().titleView, s = t / 1000; camera.position.set(tv.x - Math.sin(s * 0.08) * 3, tv.y, tv.z); camera.rotation.set(tv.pitch, tv.yaw + Math.sin(s * 0.05) * 0.04, 0, 'YXZ'); }
-  else { camera.position.set(state.x, EYE - (sitting ? 0.35 : 0) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
+  else { camera.position.set(state.x, TC.eye(EYE - (sitting ? 0.35 : 0), talkWith && TC.on ? speakerHead(talkWith) : null) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.07; camera.position.y += (Math.random() - 0.5) * k * 0.07; camera.position.z += (Math.random() - 0.5) * k * 0.07; camera.rotation.z += (Math.random() - 0.5) * k * 0.035; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); birds.tick(t / 1000, !!(P_() && envNow.stars < 0.3 && !P_().ride && P_().id !== 'crash'), camera.position.x, camera.position.z);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
@@ -1255,7 +1255,7 @@ function devViews() {
   }
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83D\uDE82', label: '21 November 1845', page: 'first-train', img: 'recap/first-train.jpg' }, { icon: '\uD83D\uDED1', label: 'Why brakes matter', page: 'brakes', img: 'recap/brakes.jpg' }, { icon: '\uD83E\uDD1D', label: 'The helpers of Kendal', page: 'helpers', img: 'recap/helpers.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDE82', label: '21 November 1845', page: 'first-train', img: 'recap/first-train.jpg' }, { icon: '\uD83D\uDED1', label: 'Why brakes matter', page: 'brakes', img: 'recap/brakes.jpg' }, { icon: '\uD83E\uDD1D', label: 'The helpers of Kendal', page: 'helpers', img: 'recap/helpers.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });

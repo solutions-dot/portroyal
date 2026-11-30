@@ -557,7 +557,7 @@ function titleView(t) {
   const s = titleStill.matches ? 0 : t / 1000, cx = -9.5 + Math.sin(s * 0.06) * 1.4, cz = 2.0;
   camera.position.set(cx, 1.7, cz); camera.rotation.set(0.04, Math.atan2(-(16 - cx), -(-0.5 - cz)) + Math.sin(s * 0.045) * 0.04, 0, 'YXZ'); return true;
 }
-function place(t) { if (titleView(t)) return; if (FILM.on) { filmAfter(); return; } if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, state.camY || 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
+function place(t) { if (titleView(t)) return; if (FILM.on) { filmAfter(); return; } if (FIGHT.on) fightAfter(t / 1000); else { camera.position.set(state.x, TC.eye(state.camY || 1.6, Talk.open && TC.on ? speakerHead(Talk.open) : null), state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); } }
 /* The next-task helper: after 2.5 seconds of play, a gold arrow on the ground points the way (round the buildings, by engine/placement.js walkRoute),
    with a gold ring round the person or the place. Near them the talk bubble takes over. */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }; let GUIDE = null;
@@ -579,7 +579,7 @@ requestAnimationFrame(frame);
 
 if (__DEV__) window.__T = { state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/' });
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: stepNow_() === 50 ? 5 : CH.on ? CH.id : null, step: stepNow_() });

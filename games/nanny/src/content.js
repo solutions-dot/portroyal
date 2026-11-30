@@ -30,7 +30,7 @@ export const GOALS = {
   30: () => 'Talk to Quamin and Cubbenah at the watch rock.',
   31: () => 'Look out over the valley from the rock.',
   32: () => 'Pass the horn call on.',
-  33: (P) => `Set forked sticks by the trenches: ${P.fork || 0} of 3.`,
+  33: (P) => P.carry ? 'Carry the stick to a trench.' : `Pick up a forked stick: ${P.fork || 0} of 3 set.`,
   34: () => 'Talk to Mama at the top of the path.',
   35: () => 'Well done! Next, the narrow path.',
   40: () => 'Talk to Cubbenah behind the rock.',
@@ -213,10 +213,12 @@ export const TALK = {
     { who: CU, text: 'They are taken back to the estates.' },
     { who: CU, text: 'It is a hard rule. People still argue about it.' },
   ],
-  beneba6: () => [
+  /* the paper opens only once Mama and Cubbenah have been seen (stage 60 to 61), so Beneba does not send you to it before then (owner, 30 November 2026:
+     "they send you to look at the paper.. but that is not the action.. i need to go and talk to the man with the abeng") */
+  beneba6: (s, c = {}) => [
     { who: BE, text: 'Phibba is taller than me now!' },
     { who: BE, text: 'A paper has come. It has Nanny’s name on it.' },
-    { who: BE, text: 'It lies on the flat stone. Come and see.' },
+    { who: BE, text: c.others === false ? 'First see Mama and Cubbenah. Then come to the stone.' : 'It lies on the flat stone. Come and see.' },
   ],
   sort: () => [
     { who: BE, text: 'Let us play a game. How do we know things?', unlock: 'sources' },
@@ -253,7 +255,7 @@ export const LATER = {
   mama5b: () => ['Houses can be built again.', 'We walk at first light.'],
   mama6: () => ['A new town. The same people.', 'The river sings here.'],
   cub6: () => ['Peace has rules. Some are hard.', 'I still keep the horn.'],
-  beneba6: () => ['Come and see the paper!', 'Do you want to play again? Ask me.'],
+  beneba6: (s, c = {}) => c.others === false ? ['First see Mama and Cubbenah. Then come to the stone.'] : ['Come and see the paper!', 'Do you want to play again? Ask me.'],
 };
 
 /* ---------- narration: short lines shown during scenes ---------- */

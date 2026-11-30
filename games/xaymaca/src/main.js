@@ -140,7 +140,7 @@ function body(spec) {
   const m = skClone(bases[spec.bodyId || spec.base].scene);
   m.traverse((o) => {
     if (!o.isMesh) return;
-    if (o.userData.measureOnly || /^SkirtSeat/.test(o.name)) o.visible = false;
+    if (o.userData.measureOnly || /^SkirtSeat/.test(o.name) || (spec.hide && spec.hide.includes(o.material && o.material.name))) o.visible = false;   /* spec.hide: parts left off this person (the park visitor's cap, owner, 29 November 2026) */
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
@@ -554,7 +554,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l) => DC.line(l, { body: n.m, isMe: l.who === "You" });   /* their gesture follows each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l) => DC.line(l, { body: n.m, isMe: l.who === "You", speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture follows each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -587,7 +587,8 @@ const LOOK_SFX = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+   level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
   fov: playFov,
@@ -1096,7 +1097,7 @@ onLoadFail(() => {
   }
 })();
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => save() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(S.stage) + 1, step: S.stage });

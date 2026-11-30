@@ -236,5 +236,61 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "What did the biggest shark take from the hook?",
+  "stem": "n-ce5fe302",
+  "text": "What did the biggest shark take from the hook?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Fitton tried beef first. The shark would not take it.",
+  "stem": "n-36811246",
+  "text": "Fitton tried beef first. The shark would not take it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where were the Nancy's real papers found?",
+  "stem": "n-aa6dde10",
+  "text": "Where were the Nancy's real papers found?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "They had been thrown into the sea, and a shark swallowed them.",
+  "stem": "n-7af90e5d",
+  "text": "They had been thrown into the sea, and a shark swallowed them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What did the papers show?",
+  "stem": "n-1ebf79c9",
+  "text": "What did the papers show?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "So the Nancy was not a neutral ship after all.",
+  "stem": "n-bb3d2893",
+  "text": "So the Nancy was not a neutral ship after all.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where did the court sit?",
+  "stem": "n-6ad3597e",
+  "text": "Where did the court sit?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Court of Vice-Admiralty sat in Kingston.",
+  "stem": "n-b258cd47",
+  "text": "The Court of Vice-Admiralty sat in Kingston.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

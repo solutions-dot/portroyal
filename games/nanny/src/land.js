@@ -124,14 +124,8 @@ export function streamMesh(dense, w, y, { speed = 0.5 } = {}) {
 /* far ridges: moved to engine/ridges.js (makeRidges), shared by every game */
 export { makeRidges } from '../../../engine/ridges.js';
 
-/* ---------- mist: soft cloud lying in the valleys. Three thin sheets with holes in them, sliding slowly, and banks of cloud standing up out of them. ---------- */
-export function makeMist({ seed = 4 } = {}) {
-  const r = rng(seed), tex = () => cv(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h); for (let i = 0; i < 70; i++) { const cx = r() * w, cy = r() * h, rad = 26 + r() * 110, a = 0.16 + r() * 0.3; for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) { const g = x.createRadialGradient(cx + ox, cy + oy, 2, cx + ox, cy + oy, rad); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx + ox - rad, cy + oy - rad, rad * 2, rad * 2); } } }, [1, 1]);
-  const group = new THREE.Group(); group.userData.noBatch = true; const sheets = [], puffs = [];
-  for (let i = 0; i < 3; i++) { const t = tex(); t.repeat.set(3 + i * 2, 3 + i * 2); const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = -i * 3; m.renderOrder = 2 + i; m.frustumCulled = false; group.add(m); sheets.push({ m, t, vx: 0.003 + i * 0.002, vz: 0.0015 - i * 0.0015 }); }
-  const pt = T.cloud(); for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, d = 60 + r() * 150, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, depthWrite: false, fog: false })), sc = 70 + r() * 110; s.position.set(Math.cos(a) * d, 2 + r() * 9, Math.sin(a) * d); s.scale.set(sc, sc * 0.36, 1); s.renderOrder = 5; group.add(s); puffs.push(s); }
-  return { group, set(y, color, opacity) { group.visible = opacity > 0.01 && y > -150; group.position.y = y; for (const s of sheets) { s.m.material.color.set(color); s.m.material.opacity = opacity * 0.78; } for (const p of puffs) { p.material.color.set(color); p.material.opacity = opacity * 0.5; } }, tick(dt) { for (const s of sheets) { s.t.offset.x += s.vx * dt; s.t.offset.y += s.vz * dt; } } };
-}
+/* ---------- mist: moved to engine/mist.js (makeValleyMist, 30 November 2026), shared by every game: thin stacked sheets that drift and billow, and cloud banks that drift and breathe ---------- */
+export { makeValleyMist as makeMist } from '../../../engine/mist.js';
 
 /* ---------- the sun (a soft disc with a glow) ---------- */
 export function makeSun() {

@@ -1,4 +1,5 @@
 import { playChapterFade } from '../../../engine/cine.js';
+import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
@@ -671,8 +672,7 @@ const JOURNAL = [
 const unlocked = []; let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); }
 function showCount() { $('jcount').textContent = unlocked.length; $('jcount').hidden = !unlocked.length; }
-let laterToast = null;   /* a journal page found while someone is talking: the count shows at once, the note waits until the dialogue box closes (it never covers it) */
-function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); const msg = 'Journal: ' + JOURNAL.find((p) => p.id === id).title; if (!$('dialogue').hidden) laterToast = msg; else toast(msg); } }
+function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); toast('Journal: ' + JOURNAL.find((p) => p.id === id).title); } }   /* during a talk the engine drops the note and the Journal button glows (engine/hud.js journalQuietInTalk) */
 function renderJournal(sel) {
   refreshJourney();   /* "Your journey" always shows the choices as they are now, even after a chapter is replayed */
   const tabs = $('jtabs'); tabs.replaceChildren(); const open = sel || unlocked[unlocked.length - 1];
@@ -818,7 +818,7 @@ function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
 }
 function choose(s, c) {   /* a choice: remember it, add the lines that answer it, and go on */
   uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || []));
@@ -827,7 +827,7 @@ function choose(s, c) {   /* a choice: remember it, add the lines that answer it
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
 function endTalk(finished) {
   DC.end();
-  const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (laterToast) { toast(laterToast); laterToast = null; } if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
+  const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); }
 }
 function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }
@@ -1339,7 +1339,8 @@ const _lsq = new THREE.Quaternion(), _lse = new THREE.Euler();
 let LS = null, SEE_LOOK = false;   /* SEE_LOOK: a dev view that wants to see the close-up although the test speed-up is on */
 function lookShot() {
   if (LS) return LS; const C = cineLayer();
-  LS = createLookShot({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   ...SV.look, camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { busy = on; if (on) keys.clear(); },
     sound: lookSound, quick: () => QUICK && !SEE_LOOK, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, home: () => ({ pos: new THREE.Vector3(state.x, EYE, state.z), quat: _lsq.setFromEuler(_lse.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
   return LS;
@@ -1662,7 +1663,7 @@ function refreshJourney() {
 }
 const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp(frameOf([state.x, state.z], [-5.0, 1.5, 1.4], { dist: 1.8, lift: 0.1, fov: 44 }), { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
   { id: 'answer', label: 'Answer at the shrine', x: 0, z: -0.3, r: 1.7, on: () => stage === 73, go: () => openAnswer(() => { story.final = ansText(); unlock('shrine'); unlock('pardon'); refreshJourney(); unlock('journey'); setStage(74); uiSound('goal'); endCard(); }) }];
-function endCard() { cue('end'); card('The End', ['Thank you for walking through this story. Your journey, with all your choices, is in the Journal.', 'Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]); }
+function endCard() { cue('end'); card('The End', ['Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.', 'Thank you for walking through this story. You can read your journey in the Journal.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]); }
 const PARK_PEOPLE = [
   { id: 'guide', model: 'guide2020', who: 'Guide', label: 'Talk to the guide', x: -1.8, z: 2.2, ry: faceToward(-1.8, 2.2, 0, -3), base: 'Idle',
     lines: () => [{ who: 'Guide', text: 'Welcome to National Heroes Park in Kingston.' }, { who: 'Guide', text: 'This shrine is for Marcus Garvey.', unlock: 'shrine' }, { who: 'Guide', text: 'In 1927 he came home to Jamaica.', unlock: 'later' }, { who: 'Guide', text: 'In 1929 he started a political party here.' }, { who: 'Guide', text: 'In 1935 he moved to London.' }, { who: 'Guide', text: 'In 1937 he gave a speech in Nova Scotia, in Canada.' }, { who: 'Guide', text: 'He said these real words there:', unlock: 'mind' }, { who: 'Guide', text: '“... none but ourselves can free the mind.”' }, { who: 'Guide', text: 'He died in London in 1940.' }, { who: 'Guide', text: 'In 1964 his remains came home, to this shrine.' }, { who: 'Guide', text: 'In 1969 he was named a National Hero.' }],
@@ -1901,7 +1902,7 @@ let last = performance.now(), stepT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt, t);
-  if (!state.started && modelsReady && !QUICK) titleCam(dt); else { camera.position.set(state.x, state.eyeY || EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); if (!fading && INTRO.t < INTRO.dur) introCam(dt); } if (LS) LS.tick(dt);   /* a close-up holds the camera */   /* eyeY: dev face views only */
+  if (!state.started && modelsReady && !QUICK) titleCam(dt); else { camera.position.set(state.x, TC.eye(state.eyeY || EYE, talkWith && TC.on ? speakerHead(talkWith) : null), state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); if (!fading && INTRO.t < INTRO.dur) introCam(dt); } if (LS) LS.tick(dt);   /* a close-up holds the camera */   /* eyeY: dev face views only */
   SH.tick(scene, camera);
   draw(renderer, scene, camera);
 }
@@ -2164,7 +2165,7 @@ function devChecks(q) {
     card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: Math.floor(stage / 10) + 1, step: stage });

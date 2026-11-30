@@ -1,4 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
+import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { propSnap } from "../../../engine/audit-props.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -981,7 +982,8 @@ const LOOKSHOTS = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+   level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
   fov: () => (innerWidth / innerHeight < 0.8 ? 76 : 66),
@@ -1026,6 +1028,7 @@ const DIR = createDirector({
   read: readArrival,
   fast: QUICK,
 });
+const TC = createTalkCam();   /* engine/talk-cam.js: the view turns to the speaker, aims at their upper chest so the hands show above the box, and comes back up gently after (every game) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || n.historical) return;
@@ -1036,10 +1039,9 @@ function talk(n) {
         : [response?.line || "What a day."];
   if (!L?.length) return;
   talking = n;
-  S.yaw = Math.atan2(S.x - n.x, S.z - n.z);
-  S.pitch = Math.atan2(0.2, Math.hypot(S.x - n.x, S.z - n.z));
+  TC.begin();
   world().familyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who || PEOPLE[n.id],
     L,
@@ -1052,6 +1054,7 @@ function talk(n) {
     },
     () => {
       DC.end();
+      TC.end();
       world().familyLife.hold(n, false);
       n.ctl.rest();
       talking = null;
@@ -1264,6 +1267,7 @@ canvas.addEventListener("pointermove", (e) => {
     const dx = e.clientX - look.x,
       dy = e.clientY - look.y;
     look.moved += Math.abs(dx) + Math.abs(dy);
+    if (look.moved > 8) TC.cancel();   /* the player looks away during a talk: the player wins */
     S.yaw -= dx * 0.005;
     S.pitch = Math.max(-1.15, Math.min(1.15, S.pitch - dy * 0.004));
     look.x = e.clientX;
@@ -1567,11 +1571,13 @@ function frame(now) {
       camera.lookAt(-2, 1, -2);
     }
   } else {
+    const head = talking ? speakerHead(talking) : null;
     camera.position.set(
       S.x,
-      1.28 + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),
+      TC.eye(1.28, head) + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),   /* engine/talk-cam.js: never above Ruth's own eye; it eases back after a talk */
       S.z,
     );
+    if (talking && TC.on) TC.step(S, camera.position, head);
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }
   findNear();
@@ -1727,7 +1733,7 @@ onLoadFail((name) => {
   }
 })();
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83D\uDC51', label: 'A king in Ethiopia', page: 'coronation', img: 'recap/coronation.jpg' }, { icon: '\u2708\uFE0F', label: 'Palisadoes Airport', page: 'airport', img: 'recap/airport.jpg' }, { icon: '\uD83D\uDCC5', label: 'Remembering the day', page: 'grounation', img: 'recap/grounation.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'A new memory in the tin', unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDC51', label: 'A king in Ethiopia', page: 'coronation', img: 'recap/coronation.jpg' }, { icon: '\u2708\uFE0F', label: 'Palisadoes Airport', page: 'airport', img: 'recap/airport.jpg' }, { icon: '\uD83D\uDCC5', label: 'Remembering the day', page: 'grounation', img: 'recap/grounation.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'A new memory in the tin', unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => save() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(S.stage) + 1, step: S.stage });

@@ -221,13 +221,16 @@ export function createAmbient(opts = {}) {
     return null;
   }
   function go(n, g, route, { run = false } = {}) {
-    const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; } a.running = run; a.st = 'walk'; a.blockedT = 0;
+    const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; }
+    { let L = 0, px = n.x, pz = n.z; for (const [x, z] of a.route) { L += Math.hypot(x - px, z - pz); px = x; pz = z; } if (L < 0.4) { a.route = null; a.goal = null; return false; } }   /* a trip of a step or less is not a walk: no walking clip for it (a girl in New Nanny Town walked in place, sent to where she stood, 30 November 2026) */
+    a.running = run; a.st = 'walk'; a.blockedT = 0; a.waitT = 0;
     const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z); if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
     a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true;
   }
   /* one frame of walking along the route: slow on sharp turns, yield to the right, wait, then find another way */
   function walkStep(n, dt) {
     const a = n.amb, s = a.spec, m = n.m, to = a.route && a.route[0]; if (!to) return true;
+    if (a.waitT > 0) { a.waitT -= dt; a.blockedT += dt; if (a.walking) { a.walking = false; play(n, idleFor(n)); } if (a.blockedT > 1.4) { a.blockedT = 0; a.waitT = 0; if (!backOff(n)) { a.route = null; a.goal = null; a.st = 'stuck'; } } return false; }   /* blocked a moment ago: wait on the idle before trying again, never flicker between walk and idle (a child in New Nanny Town walked in place, 30 November 2026) */
     const dx = to[0] - n.x, dz = to[1] - n.z, d = Math.hypot(dx, dz); if (d < 0.05) { a.route.shift(); return !a.route.length; }
     const dp = Math.hypot(W.px - n.x, W.pz - n.z); let v = (a.running ? O.run : (s.speed || O.walk)) * a.sk * M().speed;
     if (dp < 4) v *= a.running ? 0.6 : 0.8; if (a.running && (dp < 5 || !M().play)) { a.running = false; play(n, walkClip(n)); }   /* near you a running child slows to a walk */
@@ -241,7 +244,7 @@ export function createAmbient(opts = {}) {
       if (m) { const e2 = wrap(Math.atan2(ux, uz) - m.rotation.y); m.rotation.y += e2 * Math.min(1, dt * 5); }
       return false;
     }
-    a.blockedT += dt; if (a.walking) { a.walking = false; play(n, idleFor(n)); }   /* wait for the way to clear */
+    a.blockedT += dt; a.waitT = 0.5; if (a.walking) { a.walking = false; play(n, idleFor(n)); }   /* wait for the way to clear */
     if (a.blockedT > (onKeepOff(keepOff(), n.x, n.z, a.r) ? 0.4 : 1.4)) { a.blockedT = 0;   /* never wait on a story path: step off it at once */ if (!backOff(n)) { a.route = null; a.goal = null; a.st = 'stuck'; } }
     return false;
   }
@@ -257,7 +260,7 @@ export function createAmbient(opts = {}) {
       a.resume = a.st; a.route = [[x, z]]; startWalk(n); a.st = 'aside'; return true; }
     return false;
   }
-  function startWalk(n) { const a = n.amb; a.st = 'walk'; a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); }
+  function startWalk(n) { const a = n.amb; a.st = 'walk'; a.turnTo = undefined; a.waitT = 0; a.walking = true; play(n, walkClip(n)); }
   /* a turn on the spot before setting off: done when facing the way, and never longer than 2.5 s (then it finishes at once) */
   function turnGo(n, dt, k) { const a = n.amb; a.turnT = (a.turnT || 0) + dt; if (turnStep(n, dt, k)) return true; if (a.turnT < 2.5) return false; if (n.m && a.turnTo !== undefined) n.m.rotation.y = a.turnTo; return true; }
   function turnStep(n, dt, k = 2.2) { const m = n.m, a = n.amb; if (!m || a.turnTo === undefined) return true; const e = wrap(a.turnTo - m.rotation.y); m.rotation.y += Math.sign(e) * Math.min(Math.abs(e), dt * k); return Math.abs(e) < 0.08; }
@@ -454,11 +457,15 @@ export function createAmbient(opts = {}) {
       const talkNow = W.talking === n; if (a.wasTalk && !talkNow) a.afterTalk = O.afterTalk[0] + a.rnd() * (O.afterTalk[1] - O.afterTalk[0]); a.wasTalk = talkNow;   /* a talk just ended: see afterTalk below */
       if (a.held || W.talking === n) { if (a.walking) stand(n, idleFor(n)); if (n.m && W.talking === n) { a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); turnStep(n, dt, 3); } }
       else if (a.st === 'aside' || makeWay(n, dt)) { if (walkStep(n, dt)) { if (onKeepOff(keepOff(), n.x, n.z, a.r)) { a.st = 'start'; a.t = 0; stand(n); } else pause(n, 0.8, 2); } if (a.st === 'stuck') pause(n, 0.5, 1); }   /* stepped aside onto a story path: walk on at once */
-      else { const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
-        /* after a talk (owner, 29 November 2026: people "turn their back to you when they finish speaking.. that feels rude"): for a few seconds, while you are still close,
-           a person who stays where they are keeps facing you; one whose task takes them away simply walks off. Then they turn back to what they were doing, slowly. */
-        if (a.afterTalk > 0) { a.afterTalk -= dt; const dp = Math.hypot(W.px - n.x, W.pz - n.z); if (dp > O.afterTalkNear) a.afterTalk = 0; else if (!a.walking) a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); }
-        if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, a.afterTalk > 0 ? 3 : 1.2); }
+      else if (a.afterTalk > 0 && Math.hypot(W.px - n.x, W.pz - n.z) <= O.afterTalkNear) {
+        /* after a talk (owner, 29 November 2026: people "turn their back to you when they finish speaking.. that feels rude", and "it should not initiate
+           that animation at all to turn around (outside of our designated time)"): for afterTalk seconds, while you are still close, their task is
+           suspended altogether: no turn on the spot, no walk, no turning toward what they watch. They stand in their idle and keep facing you. */
+        a.afterTalk -= dt; if (a.walking) stand(n, idleFor(n)); a.turnTo = Math.atan2(W.px - n.x, W.pz - n.z); turnStep(n, dt, 3);
+        if (a.afterTalk <= 0) { a.t = Math.max(a.t, 1.5); a.st = a.st === 'turn' ? 'start' : a.st; }   /* the spell is over: back to the task after a moment, from where it was */
+      }
+      else { a.afterTalk = 0; const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
+        if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.2); }   /* turning back to the task after a talk, or to what they watch: slowly */
       if (n.m) { if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; } if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;

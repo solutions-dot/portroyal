@@ -425,5 +425,285 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Which bird was on the tail?",
+  "stem": "n-dac6c048",
+  "text": "Which bird was on the tail?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Doctor Bird is Jamaica's national bird. The airline called it the Love Bird.",
+  "stem": "n-ceb2b655",
+  "text": "The Doctor Bird is Jamaica's national bird. The airline called it the Love Bird.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What colours were the first crew dresses?",
+  "stem": "n-c2cb2071",
+  "text": "What colours were the first crew dresses?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The bright dresses were designed by Marguerite Kirkpatrick.",
+  "stem": "n-d6754a78",
+  "text": "The bright dresses were designed by Marguerite Kirkpatrick.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "How many jets did the airline start with?",
+  "stem": "n-b2affb71",
+  "text": "How many jets did the airline start with?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "It started with one DC-8 and three DC-9s.",
+  "stem": "n-0846f6da",
+  "text": "It started with one DC-eight and three DC-nines.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where did the first flights go?",
+  "stem": "n-6a15f1d6",
+  "text": "Where did the first flights go?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "They flew from Kingston and Montego Bay to New York and Miami.",
+  "stem": "n-dfbbc49d",
+  "text": "They flew from Kingston and Montego Bay to New York and Miami.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "How many people flew a DC-8 up front?",
+  "stem": "n-dde3c5a7",
+  "text": "How many people flew a DC-eight up front?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The captain, the first officer and the flight engineer.",
+  "stem": "n-d3113a4a",
+  "text": "The captain, the first officer and the flight engineer.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where does the captain sit?",
+  "stem": "n-207139f7",
+  "text": "Where does the captain sit?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The captain sits on the left. The first officer sits on the right.",
+  "stem": "n-5d387994",
+  "text": "The captain sits on the left. The first officer sits on the right.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What do the four levers do?",
+  "stem": "n-b45bb256",
+  "text": "What do the four levers do?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Each lever is for one engine.",
+  "stem": "n-cdd6ef16",
+  "text": "Each lever is for one engine.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What did the flying chef do?",
+  "stem": "n-cf36d77e",
+  "text": "What did the flying chef do?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Chef Louis Bailey flew on several flights a week and asked passengers how they liked the food.",
+  "stem": "n-8caabee2",
+  "text": "Chef Louis Bailey flew on several flights a week and asked passengers how they liked the food.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which dish is Jamaica's national dish?",
+  "stem": "n-3fa1a72b",
+  "text": "Which dish is Jamaica's national dish?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ackee and saltfish was on the menu for the Toronto flights.",
+  "stem": "n-a8ef8785",
+  "text": "Ackee and saltfish was on the menu for the Toronto flights.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What was SkyWritings?",
+  "stem": "n-e7409521",
+  "text": "What was SkyWritings?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Passengers read it on the plane. It told stories about the places the airline flew to.",
+  "stem": "n-046211d1",
+  "text": "Passengers read it on the plane. It told stories about the places the airline flew to.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What is festival?",
+  "stem": "n-1a2c848d",
+  "text": "What is festival?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Festival is long, golden and a little sweet.",
+  "stem": "n-f7bee6f0",
+  "text": "Festival is long, golden and a little sweet.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What happened to Air Jamaica in 1994?",
+  "stem": "n-3404d582",
+  "text": "What happened to Air Jamaica in nineteen ninety-four?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A group of new owners took over most of the airline. The government kept a smaller part.",
+  "stem": "n-a3e0c5ee",
+  "text": "A group of new owners took over most of the airline. The government kept a smaller part.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What colour was the new tail?",
+  "stem": "n-b6041548",
+  "text": "What colour was the new tail?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Dark blue, with pink and purple bars and the yellow bird.",
+  "stem": "n-1994d70b",
+  "text": "Dark blue, with pink and purple bars and the yellow bird.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "How many engines does the Airbus A320 have?",
+  "stem": "n-f81c05b5",
+  "text": "How many engines does the Airbus A320 have?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "One under each wing.",
+  "stem": "n-d26dd3a3",
+  "text": "One under each wing.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why was Air Jamaica sold?",
+  "stem": "n-3d871a56",
+  "text": "Why was Air Jamaica sold?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "It lost money for many years, and Jamaica could not keep paying for it.",
+  "stem": "n-9697f86c",
+  "text": "It lost money for many years, and Jamaica could not keep paying for it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which airline took over its planes and flights?",
+  "stem": "n-8a11701e",
+  "text": "Which airline took over its planes and flights?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Caribbean Airlines, from Trinidad and Tobago, took over on 1 May 2010.",
+  "stem": "n-9736bf68",
+  "text": "Caribbean Airlines, from Trinidad and Tobago, took over on the first of May twenty ten.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What did Aunt Marcia keep in her box?",
+  "stem": "n-ac230149",
+  "text": "What did Aunt Marcia keep in her box?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Her dress from the first day, her white gloves and a photo of the crew.",
+  "stem": "n-aeadcd7d",
+  "text": "Her dress from the first day, her white gloves and a photo of the crew.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "When was the last Air Jamaica flight home?",
+  "stem": "n-646ae8f1",
+  "text": "When was the last Air Jamaica flight home?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The next day, 1 May 2010, Caribbean Airlines took over.",
+  "stem": "n-e6b87831",
+  "text": "The next day, the first of May twenty ten, Caribbean Airlines took over.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where did the last flight come from?",
+  "stem": "n-3f2bb318",
+  "text": "Where did the last flight come from?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "It flew from Fort Lauderdale to Kingston.",
+  "stem": "n-f9121687",
+  "text": "It flew from Fort Lauderdale to Kingston.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which bird flew on every Air Jamaica tail?",
+  "stem": "n-47adc6f8",
+  "text": "Which bird flew on every Air Jamaica tail?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Jamaica's national bird. The airline called it the Love Bird.",
+  "stem": "n-7c5e5ea4",
+  "text": "Jamaica's national bird. The airline called it the Love Bird.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 /* games/eventide/src/main.js: Eventide 1980, The Home on Slipe Pen Road (the plan is docs/games/eventide.md).
@@ -20,7 +20,7 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
-import { runQuiz, quizOpen, closeQuiz } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
+import { runQuiz, quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
@@ -374,7 +374,7 @@ const LOOK_SFX = {
   board: () => [0.4, 1.0, 1.6, 2.2, 2.8, 3.4].forEach((d) => tone(620, 620, 0.25, 'sine', 0.018, 0, d)),
   plaque: () => { noiseHit(1200, 0.5, 1.4, 0.03, 0.3, 0.2); for (let i = 0; i < 3; i++) chirp(); },
 };
-const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => { const P = PL[cur]; return { x: state.x, y: (P ? P.groundAt(state.x, state.z) : 0) + EYE_NOW, z: state.z, yaw: state.yaw, pitch: state.pitch }; } });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -397,11 +397,11 @@ const DIR = { on: false, t: 0, dur: 1, a: null, b: null, la: null, lb: null, res
 function cut(a, b, la, lb, dur) { return new Promise((res) => { Object.assign(DIR, { on: true, t: 0, dur: Math.max(0.05, dur * TS), a: new THREE.Vector3(...a), b: new THREE.Vector3(...b), la: new THREE.Vector3(...la), lb: new THREE.Vector3(...lb), resolve: res }); }); }
 let hideSceneSkip;
 function endCut() { DIR.on = false; hideSceneSkip?.(); bars(false); }
-function skippableScene(finish) {
+function skippableScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   hideSceneSkip = showCinematicSkip(() => {
     EP++;
     const resolve = DIR.resolve; DIR.resolve = null; resolve?.(false);
-    say('', 0); finish();
+    say('', 0); skipWhat(card, what, finish, hideCard);
   });
 }
 
@@ -441,7 +441,7 @@ function showLine() {
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : (SC?.npcs || []).find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
@@ -523,15 +523,11 @@ $('reset').onclick = () => { if (fading || frozen) return; closeJournal(); reset
 /* ---------- things to do. ACTIONS[chapter](P) makes that chapter's list. A thing shows as a button when you stand at it. ---------- */
 function placeThing(P, k) { const [x, z] = P.beds[TIDY[k].where]; P.things[k].position.set(x, 0.64, z); }
 function sortCards(k = 0) {   /* chapter 6: fact, opinion or rumour (engine/quiz.js). Four cards: one of each kind first; the other two stay in the journal. */
-  const items = [0, 1, 5, 3].slice(k).map((i) => SORT[i]).map((c) => ({ q: c.text, note: 'Is this a fact, an opinion or a rumour?', opts: SORT_KINDS.map((t, j) => ({ t, ok: j === c.kind })), why: c.why }));
+  const items = sortItems({ prompt: 'Is this a fact, an opinion or a rumour?', bins: SORT_KINDS.map((t, j) => [j, t]), cards: SORT.map((c) => [c.text, c.kind, c.why]), pick: [0, 1, 5, 3].slice(k) });   /* the shared builder (engine/quiz.js) */
   runQuiz({ title: 'Fact, opinion or rumour?', items, sound: uiSound, fast: QUICK }).then(() => { unlock('facts'); setStage(62); });
 }
-function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a time (engine/quiz.js); four steps, each answer gives its year */
-  const items = [];
-  for (let i = k; i < Math.min(TIMELINE.length - 2, k + 4); i++) {
-    const opts = [i, i + 1, i + 2].filter((j) => j < TIMELINE.length), order = i % 2 ? opts.slice().reverse() : opts.length > 2 ? [opts[1], opts[0], opts[2]] : opts;
-    items.push({ q: i ? 'What came next?' : 'What came first?', note: i ? 'So far: ' + TIMELINE[i - 1].year + '. ' + TIMELINE[i - 1].text : 'Tap the thing that happened first.', opts: order.map((j) => ({ t: TIMELINE[j].text, ok: j === i })), why: TIMELINE[i].year + ': ' + TIMELINE[i].text });
-  }
+function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a time, four steps, each answer gives its year (engine/quiz.js orderItems) */
+  const items = orderItems(TIMELINE, { from: k, count: 4 });
   runQuiz({ title: 'The story in order', items, sound: uiSound, fast: QUICK }).then(() => setStage(72));
 }
 /* the looks: what the camera frames, what moves, and the words (a card or a talk keeps only what the picture cannot say) */
@@ -575,7 +571,7 @@ const ACTIONS = {
     { label: 'Lay a flower', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 72, go: () => { const k = ctr.flower || 0; P.laid[k].visible = true; ctr.flower = k + 1; putDown(0); uiSound('goal'); say(k ? 'A flower for Miss Dora, who sang.' : 'A flower for Miss Iris, the dressmaker.'); refreshGoal(true); if (ctr.flower >= 2) setStage(73); } },
     { label: 'Read the words', look: 'plaque', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 73, go: () => readPlaque(P) }],
 };
-ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'Your journal has a page about your journey.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }); } }, 1800); };
+ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }); } }, 1800); };
 
 /* ---------- chapter 4: the night. Seen from behind the rope, with slow camera moves for the big moments. Nothing you do changes what happened. ---------- */
 let SIREN = 0;
@@ -586,7 +582,7 @@ function nightSetup(P, st) {
   P.lamps.forEach((l) => { l.visible = !dawn; }); wardLights(P, !after); pileShow(P, st); HELD_BLANKET.visible = false;
   if (dawn) { for (const n of SC.extras) if (n.z > -4.6 && n.z < 4.6) n.m.visible = false;   /* morning: the neighbours have gone home or stepped back onto the pavement, out of the road */
     state.x = DAWN.x; state.z = DAWN.z; state.yaw = DAWN.yaw; setEnv(ENV.dawn); busPass(P); }
-  else if (st === 40) (async () => { const ep = EP; frozen = true; bars(true); skippableScene(() => { endCut(); frozen = false; }); say('Sirens wake you. The sky over the Home is orange.', 6500);   /* an opening shot: from the dark road, up to the burning ward behind the wall */
+  else if (st === 40) (async () => { const ep = EP; frozen = true; bars(true); skippableScene(() => { endCut(); frozen = false; }, ['Sirens wake you. The sky over the Home is orange.']); say('Sirens wake you. The sky over the Home is orange.', 6500);   /* an opening shot: from the dark road, up to the burning ward behind the wall */
     await cut([-16, 1.5, 3.2], [-9, 1.4, -2.5], [-6, 3, -8], [6, 7, -34], 7); if (ep !== EP) return; endCut(); frozen = false; })();
 }
 function kidTo(n, x, z) { n.x = x; n.z = z; n.ground = SC.P.groundAt(x, z); n.m.position.set(x, n.ground, z); n.m.userData.ground = n.ground; n.m.rotation.y = 0; }   /* on the pavement, not sunk into it */
@@ -599,7 +595,7 @@ async function holdGate(P) {
     for (const [i, n] of kids.entries()) { n.m.visible = true; n.ctl.play(null); n.walking = false; kidTo(n, -5 - i * 1.25, -5.2); }
     endCut(); state.x = -3.4; state.z = -5.6; state.yaw = 1.2; state.pitch = 0; frozen = false; setStage(43);
   };
-  skippableScene(finish);
+  skippableScene(finish, ['You hold the gate. Firefighters lead the children out, one by one.']);
   bars(true); say('You hold the gate. Firefighters lead the children out, one by one.', 7000);
   cut([-2.3, 1.3, -7.2], [-3.4, 1.35, -5.4], [0, 1.2, -20], [-0.5, 1.0, -12], 9);   /* from the gate: the children come down the avenue, the fire behind them */
   await Promise.all(kids.map((n, i) => (async () => { await wait(i * 1100); if (ep !== EP) return; n.m.visible = true; n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN); const end = [-5 - i * 1.25, -5.2], pts = path.concat([end]);   /* they run (owner, 17 November 2026: "the children aren't running, they are walking") */
@@ -625,7 +621,7 @@ async function roofFalls(P) {
   };
   let aftermathShown = false;
   const reveal = () => { if (!aftermathShown) { aftermathShown = true; wardLights(P, false); showAftermath(); } };
-  skippableScene(() => { reveal(); finish(); });
+  skippableScene(() => { reveal(); finish(); }, ['The old ward cannot stand. The roof falls in.', 'Some of the ladies got out. They wait by the road in blankets.', 'Sparks fly up. The crowd goes quiet.']);
   cut([-1.0, 1.4, -8.6], [-1.6, 1.5, -8.2], [8, 6, -34], [10, 3, -36], 8);   /* from the rope: one long look up the avenue */
   await wait(1500); if (ep !== EP) return; FX.shake = 0.3; const F = wardFall(P); F.start();
   TICKS.push((dt) => { if (ep !== EP) return true; F.tick(dt / TS); FX.shake *= 0.95; return F.done; });
@@ -635,7 +631,7 @@ async function roofFalls(P) {
   await cut([4, 1.4, -2.2], [5.5, 1.35, -3.0], [10, 1.1, -5.2], [10.4, 1.1, -5.2], 4.5); if (ep !== EP) return;   /* then down to the road: two of your friends, safe */
   finish();
 }
-ON[45] = () => { endSceneWarning(); const P = SC.P; if (envNow === ENV.dawn) return; (async () => { const ep = EP; frozen = true; fadeBlack(true, 900); await wait(1300); if (ep !== EP) return; nightSetup(P, 45); skippableScene(() => { endCut(); frozen = false; }); state.x = DAWN.x; state.z = DAWN.z; state.yaw = DAWN.yaw; fadeBlack(false, 1400); bars(true); sadOnce(); say('Morning. Smoke hangs over Slipe Pen Road.', 6000);
+ON[45] = () => { endSceneWarning(); const P = SC.P; if (envNow === ENV.dawn) return; (async () => { const ep = EP; frozen = true; fadeBlack(true, 900); await wait(1300); if (ep !== EP) return; nightSetup(P, 45); skippableScene(() => { endCut(); frozen = false; }, ['Morning. Smoke hangs over Slipe Pen Road.']); state.x = DAWN.x; state.z = DAWN.z; state.yaw = DAWN.yaw; fadeBlack(false, 1400); bars(true); sadOnce(); say('Morning. Smoke hangs over Slipe Pen Road.', 6000);
   await cut([-14, 1.6, 2.5], [-9, 1.4, -2.5], [20, 2, -1], [4, 3, -30], 7); if (ep !== EP) return; endCut(); frozen = false; })(); };   /* the bus goes by, as it did that morning (Gleaner, 2020) */
 const DAWN = { x: -9, z: -5.4, yaw: -1.1 };   /* where you stand at dawn: on the pavement, out of the road */
 /* the bus at dawn drives along its lane (P.vehicles) at about 28 km/h, and stops and waits while anyone, you included, is in the road just ahead of it or beside it */
@@ -771,7 +767,7 @@ function frame(t) {
   else if (LOOK.tick(dt)) { /* a close look drives the camera */ }
   else if (DIR.on) { const k = ease(Math.min(1, DIR.t / DIR.dur)); camera.position.lerpVectors(DIR.a, DIR.b, k); _v.lerpVectors(DIR.la, DIR.lb, k); camera.lookAt(_v); }
   else if (!SC) { const s = t / 1000; camera.position.set(0.3 + Math.sin(s * 0.1) * 0.8, 1.7, 2.6); camera.rotation.set(0.16, Math.sin(s * 0.07) * 0.05, 0, 'YXZ'); }
-  else { const P = PL[cur]; camera.position.set(state.x, (P ? P.groundAt(state.x, state.z) : 0) + EYE_NOW, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
+  else { const P = PL[cur]; camera.position.set(state.x, TC.eye((P ? P.groundAt(state.x, state.z) : 0) + EYE_NOW, talkWith && TC.on ? speakerHead(talkWith) : null), state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.06; camera.position.y += (Math.random() - 0.5) * k * 0.06; camera.rotation.z += (Math.random() - 0.5) * k * 0.02; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
@@ -953,7 +949,7 @@ function devViews() {
   }
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83C\uDFE0', label: 'The Eventide Home', page: 'home', img: 'recap/home.jpg' }, { icon: '\uD83E\uDD1D', label: 'The helpers', page: 'helpers', img: 'recap/helpers.jpg' }, { icon: '\uD83D\uDD6F\uFE0F', label: 'The monument', page: 'remember', img: 'recap/remember.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFE0', label: 'The Eventide Home', page: 'home', img: 'recap/home.jpg' }, { icon: '\uD83E\uDD1D', label: 'The helpers', page: 'helpers', img: 'recap/helpers.jpg' }, { icon: '\uD83D\uDD6F\uFE0F', label: 'The monument', page: 'remember', img: 'recap/remember.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });

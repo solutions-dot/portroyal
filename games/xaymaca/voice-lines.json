@@ -77,9 +77,9 @@
   "speed": 0.95
  },
  {
-  "key": "Grandmother lifts the cloth. The zemi looks back at you.",
-  "stem": "n-c585a6f8",
-  "text": "Grandmother lifts the cloth. The zemi looks back at you.",
+  "key": "You lift the cloth. The zemi looks back at you.",
+  "stem": "n-5fc7106d",
+  "text": "You lift the cloth. The zemi looks back at you.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -283,6 +283,62 @@
   "key": "Canoe, hammock and hurricane come from Taino words too.",
   "stem": "n-3aae9fb3",
   "text": "Canoe, hammock and hurricane come from Taino words too.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why did Columbus run his ships onto the sand?",
+  "stem": "n-fb676d7c",
+  "text": "Why did Columbus run his ships onto the sand?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Shipworms had eaten holes in them.",
+  "stem": "n-b9963981",
+  "text": "Shipworms had eaten holes in them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What did the Taino trade for glass beads?",
+  "stem": "n-ab34e63c",
+  "text": "What did the Taino trade for glass beads?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Two or three beads bought a cake of cassava bread.",
+  "stem": "n-34d560ef",
+  "text": "Two or three beads bought a cake of cassava bread.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "How many Taino paddlers went in each canoe?",
+  "stem": "n-be308f4f",
+  "text": "How many Taino paddlers went in each canoe?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ten paddlers and six Spaniards in each canoe.",
+  "stem": "n-8589f5ed",
+  "text": "Ten paddlers and six Spaniards in each canoe.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why did the moon turn red?",
+  "stem": "n-b50c6b8d",
+  "text": "Why did the moon turn red?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Columbus only knew it was coming from a book of tables.",
+  "stem": "n-5fbdf01d",
+  "text": "Columbus only knew it was coming from a book of tables.",
   "emotion": "neutral",
   "speed": 0.95
  }

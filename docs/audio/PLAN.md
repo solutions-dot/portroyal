@@ -11,7 +11,7 @@ Voice platform: **Cartesia**, through the hosted MCP server `https://mcp.cartesi
 | Winston Stona | `e10a81c4-f597-4382-a675-5cb5d5db7170` | Older man. Xaymaca: the cacique. |
 | Bob Marley | `2bd626f2-4c0c-44f0-940b-034afd5701eb` | Xaymaca: Cousin. |
 | Sizzla | `6d19c8ed-0ab5-465b-92fd-c6287c4fe82e` | Xaymaca: the runner. |
-| Rosie | `dc27725f-d567-40fc-bbb7-ffd55445fe5d` | Xaymaca: Miss Sharon. |
+| Jessica (young lady), the owner's own | `eb7ec554-c757-4377-8078-dd4617c5e99c` | Xaymaca: Miss Sharon (from 29 November 2026; Rosie, then "Woman generic", before). |
 | Jimmy Cliff | `90543854-f1d7-4ed4-b265-44eeb96e4d80` | Not yet cast. |
 | Michael Sharpe | `5292be3e-f857-4a68-b239-e2f99c2bd93a` | Not yet cast. |
 

@@ -205,6 +205,10 @@ The bodies are this game's own, built from the recipes in `tools/nanny/people/` 
 
 Skin (owner rule 9): recipes sit inside Marcus Garvey's range; `SKIN_LIGHT = 1.55` as in Kendal (the British soldiers, `pale: true`, are drawn as built), plus a soft light that goes with you at night (`nightFill`) so faces near you can be read in the dark. Hair keeps its own colour. Check faces in game screenshots after any change to the times of day.
 
+## Voice (30 November 2026)
+
+Every story caption (`SAY` in `src/content.js`, 45 lines) is read by the Narrator, and both ways of Cubbenah's watch line have his voice; until this date they showed silently (details in `docs/AUDIO.md`, "Story captions and two-way lines recorded"). Info cards are read; the What happened card after a skip is silent by the owner's rule. A journal page found during a talk shows no notice; the Journal button glows instead (`engine/hud.js`).
+
 ## What is left (polish list)
 
 1. **Maroon review.** Rule 7 above. Nothing else matters as much.

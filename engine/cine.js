@@ -34,7 +34,7 @@ export const nextCinematicBed = (name) => { bedOnce = name; };
    Pause / Read instead bar hide while it plays (body.cine-on), and the X is faded so it does not pull the eye, brighter when touched or focused. Chapter title cards have no X at all. */
 
 /* A scene owns its button until it finishes or a new scene replaces it. */
-export function showCinematicSkip(onSkip, { bottom = false, left = false, bed } = {}) {
+export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, noBed = false } = {}) {   /* noBed: a scene with no music of its own (a look close-up) shows the X without starting one */
   if (!skipButton) {
     skipButton = document.createElement('button');
     skipButton.type = 'button';
@@ -83,7 +83,7 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed } 
     document.body.classList.remove('cine-on');
     if (bedOn) sharedVoice().stopScore();
   };
-  const useBed = bed || bedOnce || bedDefault; bedOnce = null;
+  const useBed = noBed ? null : bed || bedOnce || bedDefault; if (!noBed) bedOnce = null;
   const bedOn = !!useBed;
   dismissSkip = dismiss;
   if (bedOn) sharedVoice().syncScore(useBed, () => 0);
@@ -109,7 +109,9 @@ export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, en
     apply();
     onDone();
   };
-  fade.hidden = false;
+  /* the card covers the screen at once, with no fade in (owner, 29 November 2026: "ensure the scene doesnt flash before this chapter text"): faded in over
+     0.7 s from clear, the new place showed through first. It still fades out gently at the end. */
+  fade.hidden = false; fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
   const frame = requestAnimationFrame(() => fade.classList.add('on'));
   /* The card stays until the narrator has finished (owner, 27 November 2026: the screen came off before the narration was complete).
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */

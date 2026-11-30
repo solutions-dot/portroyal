@@ -79,6 +79,14 @@ export function sceneWarning(card, { title, what, scary = true, hurt = false, wa
    `what` one paragraph of a few sentences that belong together (not one big block, not one line each), and one button, Go on. go() does what the game needs next (it hides the card itself if the game's card does not). */
 export const READ_TITLE = 'What happened';
 export const GO_ON = 'Go on';
+/* skipWhat(card, what, done, close): a story scene the player skipped shows what it would have said, on the silent What happened card, then goes on
+   (owner, 29 November 2026: the Xaymaca pop-up after a skip is to be "standard as well"). what: the scene's own caption lines; with none it goes straight on.
+   close: the game's hideCard. Every game's story-scene helper calls this from its skip X. */
+export function skipWhat(card, what, done, close) {
+  const lines = [].concat(what || []).filter((t) => typeof t === 'string' && t.trim());
+  if (!lines.length || typeof card !== 'function') { done(); return; }
+  readWhatHappened(card, { what: lines, go: () => { close?.(); done(); } });
+}
 export function readWhatHappened(card, { what, go, pairs = false }) {
   card(READ_TITLE, [].concat(what || []), pairs ? [[GO_ON, go]] : [{ t: GO_ON, go }], { col: true });
   centre(document.getElementById('cbtns')?.closest('#card,.card,[role=dialog]'));

@@ -205,8 +205,8 @@ test('after a talk a person keeps facing you for a while, then turns back to the
   const toYou = Math.atan2(P.px - n.x, P.pz - n.z), off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   for (let i = 0; i < 90; i++) life.tick(1 / 30, { ...P, talking: n });
   assert.ok(off(n.m.rotation.y, toYou) < 0.2, 'facing you during the talk');
-  for (let i = 0; i < 150; i++) life.tick(1 / 30, P);   /* five seconds after the talk */
-  assert.ok(off(n.m.rotation.y, toYou) < 0.3, 'still facing you five seconds after the talk, not turned away');
+  let worst = 0; for (let i = 0; i < 210; i++) { life.tick(1 / 30, P); worst = Math.max(worst, off(n.m.rotation.y, toYou)); }   /* the first seven seconds after the talk */
+  assert.ok(worst < 0.2, `no turn away at any moment after the talk, not even one that comes back (worst ${worst.toFixed(2)} rad)`);
   for (let i = 0; i < 30 * 20; i++) life.tick(1 / 30, P);   /* twenty seconds on */
   assert.ok(off(n.m.rotation.y, toYou) > 1.5, 'back to what they were watching in the end');
   for (let i = 0; i < 90; i++) life.tick(1 / 30, { ...P, talking: n });

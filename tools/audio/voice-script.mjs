@@ -13,7 +13,8 @@ const ORD = { 1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "
 const ordinal = (n) => ORD[n] || (n < 100 ? TENS[Math.floor(n / 10)] + "-" + ORD[n % 10] : String(n));
 const MONTH = "January|February|March|April|May|June|July|August|September|October|November|December";
 // the model says the same respelling differently by context (owner, 26 November 2026): the opening line of Air Jamaica is right with "pal-e-say-doze", the others with "Palesaydoze"
-const RESPELL = [[/gallery, Palisadoes/g, "gallery, pal-e-say-doze"], [/There it is\. Palisadoes\./g, "There it is. The airport, pal-e-say-doze."], [/Palisadoes/g, "Palesaydoze"], [/\bGovernor Eyre\b/g, "Governor Air"], [/\bthot\b/g, "thought"]];
+/* Palisadoes: "Pal-ih-SAY-dohz" (owner, 29 November 2026, chosen by ear from three takes; the earlier pal-e-say-doze and Palesaydoze still came out wrong). Clips already recorded with those keep them until re-recorded. */
+const RESPELL = [[/There it is\. Palisadoes\./g, "There it is. The airport, Pal-ih-SAY-dohz."], [/Palisadoes/g, "Pal-ih-SAY-dohz"], [/\bGovernor Eyre\b/g, "Governor Air"], [/\bthot\b/g, "thought"]];   /* Xaymaca is written as it is: the model says it right that way (owner, 29 November 2026) */
 export function speak(s) {
   let t = s.replace(/[“”"]/g, "").replace(/’/g, "'").replace(/…/g, "...").replace(/\.\.\./g, ", ").replace(/ — | – /g, ", ").replace(/\bLEGEND\.\s*/g, "Legend. ").replace(/\bMr\b\.?/g, "Mister").replace(/\bMrs\b\.?/g, "Missus").replace(/\bDr\b\.?/g, "Doctor").replace(/\bSt\b\.?(?=\s)/g, "Saint").replace(/\bCapt\b\.?/g, "Captain").replace(/\bLieut\b\.?/g, "Lieutenant").replace(/ \/ /g, " ");
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTH})\\b`, "g"), (_, d, m) => "the " + ordinal(+d) + " of " + m);

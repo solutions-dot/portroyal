@@ -152,5 +152,180 @@
   "text": "Who you are. In this story you are a made-up child. The family is made up too. In nineteen fifty-one you are Hattie, aged ten. In nineteen eighty-eight you are Pearl, aged twelve. In twenty twenty-five you are Pearl's child. The storms are real. The family is not.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Tuesday afternoon. The wind has gone.",
+  "stem": "n-13df3deb",
+  "text": "Tuesday afternoon. The wind has gone.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "The land is brown. The trees are bare. Water stands in the yards.",
+  "stem": "n-e46cce38",
+  "text": "The land is brown. The trees are bare. Water stands in the yards.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "Most roofs are gone. One board house lies flat.",
+  "stem": "n-8456a3f9",
+  "text": "Most roofs are gone. One board house lies flat.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "Trees and poles lean the way the wind blew.",
+  "stem": "n-075b0034",
+  "text": "Trees and poles lean the way the wind blew.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "But people are out already, clearing the lane together.",
+  "stem": "n-95cafe93",
+  "text": "But people are out already, clearing the lane together.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "Water for the kit",
+  "stem": "n-077b5bed",
+  "text": "Water for the kit",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Not enough. The taps may be dry for days.",
+  "stem": "n-004f99df",
+  "text": "Not enough. The taps may be dry for days.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Water first.",
+  "stem": "n-67b9db20",
+  "text": "Water first.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Light at night",
+  "stem": "n-877ef084",
+  "text": "Light at night",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A candle can start a fire. Not this one.",
+  "stem": "n-506fa391",
+  "text": "A candle can start a fire. Not this one.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A torch is safe and bright.",
+  "stem": "n-55218b9e",
+  "text": "A torch is safe and bright.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Papers and medicine",
+  "stem": "n-d1fcdd30",
+  "text": "Papers and medicine",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Rain and wind could spoil them.",
+  "stem": "n-2f98aee5",
+  "text": "Rain and wind could spoil them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Dry and ready to go.",
+  "stem": "n-2eb57d80",
+  "text": "Dry and ready to go.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which storm came first?",
+  "stem": "n-3a4a6694",
+  "text": "Which storm came first?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Gilbert was in 1988. Something older came first.",
+  "stem": "n-8551ccc0",
+  "text": "Gilbert was in nineteen eighty-eight. Something older came first.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "That was in 1780, a very long time ago.",
+  "stem": "n-d512829c",
+  "text": "That was in seventeen eighty, a very long time ago.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Charlie was in 1951. There was an older one.",
+  "stem": "n-44bc0fb2",
+  "text": "Charlie was in nineteen fifty-one. There was an older one.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "In the 1900s, which storm killed the most people in Jamaica?",
+  "stem": "n-12acf2fe",
+  "text": "In the nineteen hundreds, which storm killed the most people in Jamaica?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Gilbert took about 45 lives in Jamaica. Another storm took more.",
+  "stem": "n-1f32a03d",
+  "text": "Gilbert took about forty-five lives in Jamaica. Another storm took more.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "More than 150 people died in Jamaica in Charlie.",
+  "stem": "n-172951ff",
+  "text": "More than one hundred and fifty people died in Jamaica in Charlie.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Melissa came ashore in Westmoreland. A storm in 1780 destroyed a town there too.",
+  "stem": "n-6a7a8e3c",
+  "text": "Melissa came ashore in Westmoreland. A storm in seventeen eighty destroyed a town there too.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The same part of the island, 245 years apart.",
+  "stem": "n-bfb6228d",
+  "text": "The same part of the island, two hundred and forty-five years apart.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Not this time. Port Royal had an earthquake in 1692.",
+  "stem": "n-4771c1cc",
+  "text": "Not this time. Port Royal had an earthquake in sixteen ninety-two.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The End. Hurricane Melissa was one of the strongest storms ever to hit Jamaica. Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding. Thank you for remembering. You can read your journey in the Journal.",
+  "stem": "n-bb3bea5c",
+  "text": "The End. Hurricane Melissa was one of the strongest storms ever to hit Jamaica. Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding. Thank you for remembering. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

@@ -24,3 +24,13 @@ test('a cancelled look puts the cast back too', () => {
   const LS = rig(), gran = ctl(['PickUp']); LS.play({ view: { p: [0, 1, 2], look: [0, 1, 0] }, lines: ['x'], cast: [{ body: gran, clip: 'PickUp' }] }); run(LS, 1.2); LS.cancel();
   assert.deepEqual(gran.log, ['PickUp', 'rest']);
 });
+
+/* owner, 29 November 2026: the zemi look "seems to be spinning me around". A look eased back to wherever the player faced before it; now the player is
+   turned to face the thing they looked at, so the camera comes straight back. */
+test('after a look the player faces the thing they looked at', async () => {
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100); let got = null;
+  const LS = createLookShot({ camera, fov: () => 50, setFov: () => {}, level: (face) => { got = face; }, home: () => ({ pos: new THREE.Vector3(0, 1.6, 0), quat: new THREE.Quaternion() }) });
+  const done = LS.play({ view: { p: [3, 1.4, -3], look: [5, 0.5, -5] }, lines: [] }); run(LS, 4); await done;
+  const back = LS.back(); run(LS, 2); await back;
+  assert.ok(got && Math.abs(got.yaw - Math.atan2(-5, 5)) < 1e-9, 'yaw toward (5, -5) from (0, 0): ' + (got && got.yaw));
+});

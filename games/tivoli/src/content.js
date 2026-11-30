@@ -293,7 +293,7 @@ export const CH8 = {
   },
   end: {
     title: 'Today',
-    lines: ['Tivoli Gardens is still home to many families.', 'People remember May 2010. Some families say they still wait for justice.', 'Artists, dancers and footballers show another side of Tivoli.', 'Gran Ivy and her family are made up. Their history is real.', 'Thank you for playing.'],
+    lines: ['Tivoli Gardens is still home to many families.', 'People remember May 2010. Some families say they still wait for justice.', 'Artists, dancers and footballers show another side of Tivoli.', 'Gran Ivy and her family are made up. Their history is real.', 'Thank you for playing. You can read your journey in the Journal.'],
   },
 };
 

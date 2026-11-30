@@ -988,5 +988,38 @@
   "emotion": "proud",
   "speed": 1,
   "stem": "c-06d2ed11"
+ },
+ {
+  "key": "Cubbenah|You chose the watch. I am glad.",
+  "who": "Cubbenah",
+  "text": "You chose the watch. I am glad.",
+  "spoken": "You chose the watch. I am glad.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voiceName": "cubbenah",
+  "emotion": "happy",
+  "speed": 0.97,
+  "stem": "c-015c1677"
+ },
+ {
+  "key": "Cubbenah|Today you watch with me.",
+  "who": "Cubbenah",
+  "text": "Today you watch with me.",
+  "spoken": "Today you watch with me.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voiceName": "cubbenah",
+  "emotion": "calm",
+  "speed": 0.97,
+  "stem": "c-09bf6f12"
+ },
+ {
+  "key": "Beneba|First see Mama and Cubbenah. Then come to the stone.",
+  "who": "Beneba",
+  "text": "First see Mama and Cubbenah. Then come to the stone.",
+  "spoken": "First see Mama and Cubbenah. Then come to the stone.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "beneba",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-9179ab46"
  }
 ]

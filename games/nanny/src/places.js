@@ -8,6 +8,7 @@
    What is real: the town's height, its 140 houses, the one narrow path, the trenches and forked sticks (seen at a Windward town in 1739), yams and plantains, the horn.
    What is our own picture: the layout of every place, the huts, the plants. See docs/games/nanny.md. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T, std, solid, flat, mesh, box, cyl, grp, rng } from './gfx.js';
 import { makeGround, landMesh, ribbon, trailMat, streamMesh, fbm, smooth, pathLength, pathAt, PALETTE, ENV, smoothPath } from './land.js';
 import { bush as bushOf } from '../../../engine/flora.js';
@@ -158,9 +159,26 @@ export function buildWatch() {
   const cover = posts.map(([x, z], i) => { const c = grp(g, x, G.h(x, z), z); c.userData.noBatch = true; for (let k = 0; k < 3; k++) { const m = bushOf(i * 3 + k + 1, 1.7); m.position.set((k - 1) * 0.7, 0, (k % 2) * 0.5 - 0.25); c.add(m); m.scale.setScalar(1.25 + (k % 2) * 0.25); } return c; });
   const fighters = posts.map(([x, z], i) => { const [px, pz] = nearestOn(climb.dense, x, z); return { ...fighter(r, pick), x, z, ry: face(x, z, px, pz), anim: 'Idle', when: [40, 49], fighter: i, hiddenNow: true, far: true }; });
   /* the far spur where the soldiers are first seen: a low green ridge standing out of the mist, with a line of red coats on its back */
-  const FS = { x: 50, z: 158, y: -56, a: 0.3, L: 62, H: 17 }, farSpur = mesh(new THREE.SphereGeometry(1, 22, 10, 0, PI * 2, 0, PI / 2), new THREE.MeshBasicMaterial({ color: 0x7c9c96, fog: false }), FS.x, FS.y, FS.z, g); farSpur.scale.set(FS.L, FS.H, 20); farSpur.rotation.y = FS.a; farSpur.userData.noBatch = true;
-  const redline = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 1.5, 0.42), new THREE.MeshBasicMaterial({ color: 0xb8362a, fog: false }), 16); redline.userData.noBatch = true; redline.frustumCulled = false; redline.visible = false; g.add(redline);
-  const M = new THREE.Matrix4(), lineTick = (t) => { for (let i = 0; i < 16; i++) { const u = (((t * 0.012 + i * 0.026 + (i % 3) * 0.004) % 0.7) - 0.35) * 2 * 44; M.makeTranslation(FS.x + Math.cos(FS.a) * u, FS.y + FS.H * Math.sqrt(Math.max(0, 1 - (u / FS.L) * (u / FS.L))) + 0.6, FS.z - Math.sin(FS.a) * u); redline.setMatrixAt(i, M); } redline.instanceMatrix.needsUpdate = true; };
+  /* the far spur where the soldiers come: a hill that takes the light and the fog, its flanks gently uneven, its ridge line (where the red line walks) kept
+     true (owner, 30 November 2026: it read as a flat oval with a hard rim, one colour and no fog). farH(x, z) is its height, so the mist thins softly where
+     it rises through (engine/mist.js ground). */
+  const FS = { x: 50, z: 158, y: -56, a: 0.3, L: 62, H: 17, W: 20 }, spurGeo = new THREE.SphereGeometry(1, 64, 20, 0, PI * 2, 0, PI / 2);
+  { const q = spurGeo.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), ridge = Math.min(1, Math.abs(z) * 2.2), bump = (fbm(x * 3.1 + 7, z * 3.1 + 3, 3, 23) - 0.5) * 0.22 * ridge * (0.3 + y);
+    q.setXYZ(i, x * (1 + bump * 0.4), y * (1 + bump), z * (1 + bump * 0.6)); } spurGeo.computeVertexNormals(); }
+  const farSpur = mesh(spurGeo, new THREE.MeshLambertMaterial({ color: 0x7c9c96, fog: false }), FS.x, FS.y, FS.z, g); farSpur.scale.set(FS.L, FS.H, FS.W); farSpur.rotation.y = FS.a; farSpur.userData.noBatch = true;
+  const farH = (x, z) => { const dx = x - FS.x, dz = z - FS.z, c = Math.cos(FS.a), sn = Math.sin(FS.a), u = (dx * c - dz * sn) / FS.L, w = (dx * sn + dz * c) / FS.W, r = u * u + w * w; return r < 1 ? FS.y + FS.H * Math.sqrt(1 - r) : -1e4; };
+  /* the soldiers far off: each a small figure, not a box (owner, 30 November 2026: "make those red soldier dots just a little better than squares"):
+     white breeches, a red coat with its skirts, white cross-belts, a face, a black three-cornered hat and a musket on the shoulder, the British
+     infantry of the 1730s; at this distance that is all the eye reads */
+  const soldierGeo = (() => { const parts = [], add = (geo, col, x, y, z, rx = 0, rz = 0) => { geo.rotateX(rx); geo.rotateZ(rz); geo.translate(x, y, z); const q = geo.index ? geo.toNonIndexed() : geo; q.deleteAttribute('uv'); const c = new THREE.Color(col), n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } q.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(q); };
+    for (const x of [-0.09, 0.09]) add(new THREE.BoxGeometry(0.13, 0.74, 0.14), 0xe2ddcf, x, 0.37, 0);
+    add(new THREE.CylinderGeometry(0.2, 0.26, 0.26, 8), 0xb8362a, 0, 0.78, 0); add(new THREE.CylinderGeometry(0.17, 0.2, 0.5, 8), 0xb8362a, 0, 1.13, 0);
+    add(new THREE.BoxGeometry(0.06, 0.62, 0.03), 0xf0ece0, 0, 1.12, 0.18, 0, 0.62); add(new THREE.BoxGeometry(0.06, 0.62, 0.03), 0xf0ece0, 0, 1.12, 0.18, 0, -0.62);
+    add(new THREE.SphereGeometry(0.11, 8, 6), 0x9a6a4c, 0, 1.5, 0); add(new THREE.CylinderGeometry(0.19, 0.17, 0.09, 3), 0x1b1a18, 0, 1.6, 0);
+    add(new THREE.BoxGeometry(0.035, 1.15, 0.035), 0x3a2a1c, 0.2, 1.42, -0.04, 0.12, -0.12);
+    return mergeGeometries(parts); })();
+  const redline = new THREE.InstancedMesh(soldierGeo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), 16); redline.userData.noBatch = true; redline.frustumCulled = false; redline.visible = false; g.add(redline);
+  const M = new THREE.Matrix4(), lineTick = (t) => { for (let i = 0; i < 16; i++) { const u = (((t * 0.012 + i * 0.026 + (i % 3) * 0.004) % 0.7) - 0.35) * 2 * 44; M.makeRotationY(Math.atan2(Math.cos(FS.a), -Math.sin(FS.a))).setPosition(FS.x + Math.cos(FS.a) * u, FS.y + FS.H * Math.sqrt(Math.max(0, 1 - (u / FS.L) * (u / FS.L))) + 0.04 * Math.abs(Math.sin(t * 4 + i * 1.7)), FS.z - Math.sin(FS.a) * u);   /* facing the way the line walks, with a small step */ redline.setMatrixAt(i, M); } redline.instanceMatrix.needsUpdate = true; };
   /* the soldiers: a column that climbs the path. They are placed by the fight (main.js). */
   const column = []; for (let i = 0; i < 13; i++) column.push({ ...LOOKS[i === 0 ? 'officer' : i % 5 === 4 ? 'militia' : 'soldier'], x: 34 + i * 0.9, z: 96 + i, ry: 0, anim: 'Idle', when: [40, 49], column: i, props: i === 1 ? undefined : [['RightHand', 'musket']], hiddenNow: true, far: true });
   const people = [
@@ -170,7 +188,7 @@ export function buildWatch() {
   const extras = [...fighters, ...column, ...TR.map((t) => ({ ...fighter(r, pick), x: t.fx, z: t.fz, ry: face(t.fx, t.fz, 10, 40), anim: 'Idle', when: [34, 49], far: true, fixed: true }))];
   return { id: 'watch', group: g, G, solids, start: { x: -1.2, z: -2.6, yaw: PI }, env: ENV.haze, backdrop: { lift: -18, mist: -46 }, people, extras, tick: (dt, t) => { if (redline.visible) lineTick(t); },
     titleView: { x: -1, y: 2.5, z: -6.5, yaw: PI + 0.12, pitch: -0.1, env: ENV.dawn }, toned: [{ mat: farSpur.material, k: 0.5 }],
-    spots: { spur, climb, sClimb: pathLength(climb.dense), look: [0, 3.5], place: [0.2, 4.0], trenches: TR, sticks, cover, redline, farSpur, far: [FS.x, FS.y + FS.H, FS.z], posts } };
+    spots: { spur, climb, sClimb: pathLength(climb.dense), look: [0, 3.5], place: [0.2, 4.0], trenches: TR, sticks, cover, redline, farSpur, far: [FS.x, FS.y + FS.H, FS.z], posts }, farH };
 }
 function distToPath(d, x, z) { let b = 1e9; for (let i = 1; i < d.length; i++) { const ax = d[i - 1][0], az = d[i - 1][1], dx = d[i][0] - ax, dz = d[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; }
 function nearestOn(d, x, z) { let b = 1e9, o = [x, z]; for (let i = 1; i < d.length; i++) { const ax = d[i - 1][0], az = d[i - 1][1], dx = d[i][0] - ax, dz = d[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), k = Math.hypot(x - ax - dx * t, z - az - dz * t); if (k < b) { b = k; o = [ax + dx * t, az + dz * t]; } } return o; }
@@ -187,15 +205,16 @@ export function buildNewTown() {
   const rd = []; for (let z = -120; z <= 120; z += 6) rd.push([riverX(z), z, 0]); const water = streamMesh(smoothPath(rd, 2), 4.4, -1.15, { speed: 1.1 }); g.add(water);
   plant(g, rockGeo(4), rockMat(), spotsOn(G, 46, [16, -60, 38, 60], 15, (x, z) => Math.abs(x - riverX(z)) < 5.5 && G.trailness(x, z) < 0.05, { smin: 0.3, smax: 1.2, room: 1.15 }), { sink: 0.2 });
   /* new houses round the clearing and across the valley floor */
-  [35, 70, 105, 150, 205, 240, 300, 330].forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 16.6, z = Math.sin(t) * 16.6; putHut(g, G, 3.8 + (i % 2) * 0.4, 3.1, 2.05, i + 20, x, z, face(x, z, 0, 0), { solids }); });
-  const far = farHuts(g, G, 46, [-70, -70, 20, 70], 27, (x, z, y) => { const d = Math.hypot(x, z); return d > 23 && d < 78 && G.trailness(x, z) < 0.01 && Math.abs(G.h(x + 2, z) - y) < 1.1 && Math.abs(G.h(x, z + 2) - y) < 1.1 && Math.hypot(x + 9, z + 37) > 11; });
+  /* fewer, so the rebuilt town reads calmly (owner, 30 November 2026: "reduce some huts and foliage from the town then (rebuilt town looks busy)") */
+  [35, 105, 150, 205, 300, 330].forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 16.6, z = Math.sin(t) * 16.6; putHut(g, G, 3.8 + (i % 2) * 0.4, 3.1, 2.05, i + 20, x, z, face(x, z, 0, 0), { solids }); });
+  const far = farHuts(g, G, 24, [-70, -70, 20, 70], 27, (x, z, y) => { const d = Math.hypot(x, z); return d > 23 && d < 78 && G.trailness(x, z) < 0.01 && Math.abs(G.h(x + 2, z) - y) < 1.1 && Math.abs(G.h(x, z + 2) - y) < 1.1 && Math.hypot(x + 9, z + 37) > 11; });
   /* the meeting tree on its knoll, the paper on its stone, cook fire, gardens */
   const mt = cottonTree(21, 8); put(g, G, mt, -11.5, -39.5, 1.2, { solids, r: mt.userData.reach });   /* the meeting tree: its footprint is its whole root spread, so the people round Nanny stand clear of the roots */
   const stone = put(g, G, paperStone(), 3.6, -4.6, 0.3, { solids, r: 0.95 });
   put(g, G, cookFire(true), -5, 5.4, 0, { solids }); put(g, G, stool(), -3.4, 6.6, 0, { solids, r: 0.35 }); put(g, G, mortar(), -7.2, 3.4, 0, { solids, r: 0.5 }); put(g, G, basketOf('plantain'), -6.4, 7.6, 0, { solids, r: 0.4 }); put(g, G, woodPile(7), 7.6, 8.6, 1.1, { solids });
   for (const [x, z] of [[-20, 12], [-22.4, 14.6], [-19.6, 16.4], [-24, 11], [-17.4, 13.6], [-21.8, 18]]) put(g, G, yamHill(1, x | 0), x, z, x);
   plantPlantains(g, spotsOn(G, 30, [-34, 4, 18, 30], 9, (x, z) => { const d = Math.hypot(x, z); return d > 17 && d < 30 && G.trailness(x, z) < 0.05 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4); }, { smin: 0.8, smax: 1.25, room: 0.16 }));
-  forest(g, G, [-115, -115, 110, 115], { seed: 88, trees: 170, tall: 50, bushes: 130, ferns: 50, ground: 220, grass: 900, rocks: 40, keep: (x, z) => Math.hypot(x, z) > 21 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2) && Math.abs(x - riverX(z)) > 5 && Math.hypot(x + 9, z + 37) > 8, near: [-45, -50, 40, 45] });
+  forest(g, G, [-115, -115, 110, 115], { seed: 88, trees: 100, tall: 30, bushes: 70, ferns: 30, ground: 140, grass: 500, rocks: 30, keep: (x, z) => Math.hypot(x, z) > 21 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2) && Math.abs(x - riverX(z)) > 5 && Math.hypot(x + 9, z + 37) > 8, near: [-45, -50, 40, 45] });
   plantGrass(g, spotsOn(G, 420, [-18, -18, 18, 18], 5, (x, z) => { const d = Math.hypot(x, z); return d > 11.5 && d < 18 && G.trailness(x, z) < 0.75; }));
   const hearth = new THREE.PointLight(0xffa050, 0, 14, 1.6); hearth.position.set(-5, 1.0, 5.4); g.add(hearth);
   const people = [person('mama6', 'mamaOld', 'Mama', -3.4, 3.2, face(-3.4, 3.2, 1, 0)), person('cub6', 'cubbenah', 'Cubbenah', 6.2, 4.4, face(6.2, 4.4, 1, 0), { props: [['RightHand', 'horn']] }), person('beneba6', 'benebaGrown', 'Beneba', 1.4, -3.2, face(1.4, -3.2, 2, 1))];

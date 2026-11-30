@@ -103,5 +103,222 @@
   "text": "Who you are. You are made up. You stand for the young men who worked in the Tube. Some people in this game are real. Some are made up for the story.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "From the river to the tram.",
+  "stem": "n-9e1111ca",
+  "text": "From the river to the tram.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Bass Henry nods. \"Keep your eyes open.\"",
+  "stem": "n-e78c1a99",
+  "text": "Bass Henry nods. Keep your eyes open.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "You keep scraping. Somebody coughs far off.",
+  "stem": "n-09055d0e",
+  "text": "You keep scraping. Somebody coughs far off.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Far off, a low roar.",
+  "stem": "n-c68fa42e",
+  "text": "Far off, a low roar.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Keep your hand on the wall.",
+  "stem": "n-aaa3d16b",
+  "text": "Keep your hand on the wall.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The turbine house hums. Its windows glow.",
+  "stem": "n-08768e3a",
+  "text": "The turbine house hums. Its windows glow.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Midnight. In Kingston, the last tram is done for the night.",
+  "stem": "n-207606fd",
+  "text": "Midnight. In Kingston, the last tram is done for the night.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The hum fades. The lamps go dim. The yard is quiet.",
+  "stem": "n-d0d08101",
+  "text": "The hum fades. The lamps go dim. The yard is quiet.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A hum. A bell. The doors open wide.",
+  "stem": "n-21a2c905",
+  "text": "A hum. A bell. The doors open wide.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The car rolls out by itself. No mules! The crowd cheers.",
+  "stem": "n-45f59d85",
+  "text": "The car rolls out by itself. No mules! The crowd cheers.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Ding, ding! Off we go.",
+  "stem": "n-65dbbd28",
+  "text": "Ding, ding! Off we go.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The car glides down the street. People wave.",
+  "stem": "n-b5abaf53",
+  "text": "The car glides down the street. People wave.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "On toward the foot of King Street.",
+  "stem": "n-89f5cd24",
+  "text": "On toward the foot of King Street.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A train whistle.",
+  "stem": "n-ed69a704",
+  "text": "A train whistle.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A special train came at ten to twelve. It brought coffins for the men.",
+  "stem": "n-05397858",
+  "text": "A special train came at ten to twelve. It brought coffins for the men.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Water at my boots",
+  "stem": "n-36e26303",
+  "text": "Water at my boots",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You saw this yourself.",
+  "stem": "n-88dcaea9",
+  "text": "You saw this yourself.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"80 men are dead\"",
+  "stem": "n-dca231bb",
+  "text": "Eighty men are dead",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You heard this. The first reports were wrong.",
+  "stem": "n-87e8c65b",
+  "text": "You heard this. The first reports were wrong.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The torches going out",
+  "stem": "n-946c06c8",
+  "text": "The torches going out",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "\"A board was taken off at the dam\"",
+  "stem": "n-46c66ebf",
+  "text": "A board was taken off at the dam",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You heard this. It is a guess, not a fact.",
+  "stem": "n-ed573860",
+  "text": "You heard this. It is a guess, not a fact.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "33 men died.",
+  "stem": "n-b77a86e1",
+  "text": "Thirty-three men died.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "We know this. The newspaper counted them.",
+  "stem": "n-06714313",
+  "text": "We know this. The newspaper counted them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Someone opened a gate at the dam.",
+  "stem": "n-e458e153",
+  "text": "Someone opened a gate at the dam.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "This is a guess. Nobody proved it.",
+  "stem": "n-df365524",
+  "text": "This is a guess. Nobody proved it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Why the water really came.",
+  "stem": "n-39f94d95",
+  "text": "Why the water really came.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Nobody knows. Even the newspaper in 1904 said so.",
+  "stem": "n-b2b89cba",
+  "text": "Nobody knows. Even the newspaper in nineteen oh four said so.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Sand piled up, then broke, and let the water in.",
+  "stem": "n-ea2abc32",
+  "text": "Sand piled up, then broke, and let the water in.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "This is a guess too. Nobody proved it.",
+  "stem": "n-7882d88c",
+  "text": "This is a guess too. Nobody proved it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The End. In 1904, 33 men died in the Tube at Bog Walk. 28 got out. Nobody could say for sure why the water came. We remember the men. Thank you for playing. You can read your journey in the Journal.",
+  "stem": "n-9e7ca54a",
+  "text": "The End. In nineteen oh four, thirty-three men died in the Tube at Bog Walk. Twenty-eight got out. Nobody could say for sure why the water came. We remember the men. Thank you for playing. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

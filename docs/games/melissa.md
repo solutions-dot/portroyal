@@ -189,6 +189,10 @@ Every look is now a close-up moment (owner rule 13, `engine/lookshot.js` through
 - Checks: `?test=audit` 0 (yard25, after, today), with `engine/audit-reveal.js` on the radio, the tree's clods and the hanging zinc.
 Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screenshot (docs/ENGINE.md, engine/lookkit.js).
 
+## The morning after, read aloud (30 November 2026)
+
+The five captions over the morning after the storm ("Tuesday afternoon. The wind has gone." to "But people are out already, clearing the lane together.") had no clip and showed silently; they are now read by the Narrator, sympathetic (`docs/AUDIO.md`, "Story captions and two-way lines recorded").
+
 ## Character voices (28 November 2026)
 
 96 lines recorded, directed line by line (emotion and pace, because the game is for children), balanced to -19 LUFS and wired through `SV.line` in `src/main.js` (`showLine`). `node tools/audio/melissa-cast.mjs --write` makes `voice-cast.json`. The player ("You": Hattie in 1951, Pearl in 1988, today's child) is silent. Voices, all from the owner's saved Cartesia voices, none shared inside the game: Papa "Buju Male", Mama (1951 and 1988) "Woman generic", Mass Cyril "Bob Marley", Miss Ivy "Ms lou", Dad "Michael Sharpe", Delroy "Young jamaican boy", Mass Clifford "Man generic", Mum "Shauna (middle aged woman)", Grandpa "Winston Stona" (baby Winston of 1951, grown old: the same family line as Dad), Mr. Raymond "Man generic" (the second one), Pastor Gayle "generic male", Nurse Simone "Shenseea", Miss Hyacinth "Other old jamaican lady", Jordan "Spragga", Uncle Delroy "Male generic", Miss Campbell "Faye Ellington", Andre "Young jamaican boy" (moved from "young man (expressive)" on 28 November 2026, which sounded American; Delroy of 1988 shares this voice, in another chapter). Not voiced: the short "later visit" lines in `LATER` (plain strings).

@@ -229,5 +229,61 @@
   "text": "Chapter finished. Well done.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Why were people in St Thomas angry in 1865?",
+  "stem": "n-6f16a76f",
+  "text": "Why were people in Saint Thomas angry in eighteen sixty-five?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A dry year, low wages, land and courts they did not trust: the Commission heard about all of these.",
+  "stem": "n-e313851e",
+  "text": "A dry year, low wages, land and courts they did not trust: the Commission heard about all of these.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What did the Royal Commission say about the burning of 1,000 houses?",
+  "stem": "n-d09ca9df",
+  "text": "What did the Royal Commission say about the burning of one thousand houses?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Its report of 1866 says so in its last pages.",
+  "stem": "n-94e34710",
+  "text": "Its report of eighteen sixty-six says so in its last pages.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Where was George William Gordon on 11 October 1865?",
+  "stem": "n-8a0c7b58",
+  "text": "Where was George William Gordon on the eleventh of October eighteen sixty-five?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "He was arrested in Kingston, taken to Morant Bay and tried by the soldiers' court.",
+  "stem": "n-c251907f",
+  "text": "He was arrested in Kingston, taken to Morant Bay and tried by the soldiers' court.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Which of these is made up in this game?",
+  "stem": "n-af3682fb",
+  "text": "Which of these is made up in this game?",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Hannah and her family are fictional. The rest is in the record.",
+  "stem": "n-e143a959",
+  "text": "Hannah and her family are fictional. The rest is in the record.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

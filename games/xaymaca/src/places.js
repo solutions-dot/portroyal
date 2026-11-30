@@ -223,7 +223,7 @@ function crewTicker(Q) {
           continue;
         }
         if (r.stand) {   /* a sailor standing on a ship's deck (deckCrew): placed in the ship's own frame, turned as the slot asks */
-          if (!r.aboard) { r.aboard = true; Q.life.hold(n, true); n.ctl.play(r.clip || "IdleM"); }
+          if (!r.aboard) { r.aboard = true; Q.life.hold(n, true); (n.ctl.snap || n.ctl.play).call(n.ctl, r.clip || "IdleM"); }
           n.m.visible = true;
           R.canoe.updateMatrixWorld();
           _cp.set(r.x, r.y, r.z).applyMatrix4(R.canoe.matrixWorld);
@@ -235,7 +235,7 @@ function crewTicker(Q) {
           continue;
         }
         if (!r.aboard) {
-          r.aboard = true; Q.life.hold(n, true); n.ctl.play(r.sp ? "Kneel" : "Paddle");   /* on a loop (a second argument would play it once, then stand) */
+          r.aboard = true; Q.life.hold(n, true); (n.ctl.snap || n.ctl.play).call(n.ctl, r.sp ? "Kneel" : "Paddle");   /* on a loop (a second argument would play it once, then stand); snapped, not blended, so nobody is seen dropping into the canoe (owner, 29 November 2026) */
           if (!r.paddle && !r.sp) { r.paddle = paddle(); Q.group.add(r.paddle); r.hands = [n.m.getObjectByName("mixamorigLeftHand"), n.m.getObjectByName("mixamorigRightHand")]; }
         }
         n.m.visible = true;
@@ -526,12 +526,26 @@ function maima({ night = false } = {}) {
   const zemiCloth = dyn(grp());
   zemiCloth.userData.cover = true;   /* draped over the zemi: it holds nothing up */
   zemiCloth.position.set(zemiAt[0], 0, zemiAt[1]);
-  { const c = mesh(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), X.M.cotton(), 0, 0.12, 0, zemiCloth); c.scale.set(0.9, 1.9, 0.9); c.material.side = THREE.DoubleSide; }
+  /* the cloth hangs over the zemi: flat across the disc on its head, over the disc's rim, then falling in soft folds to the stone (owner, 29 November 2026:
+     "the zemi also has the top band of its head poking through the cloth looking like a ring around it"; the old stretched dome was 9 cm wide where the
+     13 cm disc is, so the disc's rim cut through it). Profile from the top down, a little outside the zemi everywhere (disc rim 0.13 m at 0.655 m). */
+  { /* sized from the zemi itself: at each height the widest point of the carving (in the zemi's own frame, its turn included) plus 2.5 cm of ease, and
+       never narrower lower down, as cloth hangs; flat across the top, 1.2 cm above the disc */
+    zemiFig.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(zemiFig.parent ? zemiFig.parent.matrixWorld : new THREE.Matrix4()).invert(), v = new THREE.Vector3(), pts = [];
+    zemiFig.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.position) return; const pa = o.geometry.attributes.position; o.updateMatrixWorld(true);
+      for (let k = 0; k < pa.count; k++) { v.fromBufferAttribute(pa, k).applyMatrix4(o.matrixWorld).applyMatrix4(inv); pts.push([Math.hypot(v.x - zemiAt[0], v.z - zemiAt[1]), v.y]); } });
+    const body = pts.filter((q) => q[1] > 0.125), top = Math.max(...body.map((q) => q[1])) + 0.012, prof = [];
+    for (let y = top; y > 0.02; y -= 0.035) { const band = body.filter((q) => Math.abs(q[1] - y) < 0.03); prof.push([band.length ? Math.max(...band.map((q) => q[0])) + 0.025 : 0, y]); }
+    for (let k = 1; k < prof.length; k++) prof[k][0] = Math.max(prof[k][0], prof[k - 1][0]);   /* it never comes back in below a wider part */
+    prof.push([prof[prof.length - 1][0] + 0.02, 0.01]); prof.unshift([0, top + 0.002]);
+    const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)).reverse(), 18), pos = geo.attributes.position;
+    for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), z = pos.getZ(k), y = pos.getY(k), a = Math.atan2(z, x), f = 1 + 0.07 * Math.max(0, Math.sin(a * 5 + 0.7)) * Math.max(0, (top - 0.08 - y) / top); pos.setX(k, x * f); pos.setZ(k, z * f); }   /* folds that open toward the hem, only outward */
+    geo.computeVertexNormals(); const c = mesh(geo, X.M.cotton(), 0, 0, 0, zemiCloth); c.material.side = THREE.DoubleSide; }
   if (!night) Q.reveal.zemi = (k) => {
     k = Math.min(1, +k);
     const e = sm(k);
     zemiCloth.visible = e < 0.97;
-    zemiCloth.position.set(zemiAt[0] - e * 0.5, e * 0.9, zemiAt[1]);   /* Grandmother lifts the cloth up and away, toward the door */
+    zemiCloth.position.set(zemiAt[0] - e * 0.5, e * 0.9, zemiAt[1]);   /* the cloth comes up and away, toward the door: you lift it (owner, 29 November 2026: Grandmother is not in the room) */
     zemiCloth.scale.setScalar(1 - e * 0.35);
   };
   for (const [x, z, r, sd] of houses) {
@@ -594,7 +608,7 @@ function maima({ night = false } = {}) {
   }
   /* ---- the moon (night): rises out of the sea to the north-east; the eclipse is staged by the camera scene ---- */
   const moon = X.eclipseMoon(9);
-  const MOON_FROM = [260, BAY.y + 6, -420], MOON_TO = [230, 160, -400];
+  const MOON_FROM = [260, BAY.y + 14, -420], MOON_TO = [230, 160, -400];   /* starts just clear of the sea: at BAY.y + 6 the disc (radius 9) dipped 3 m below the waterline and was drawn over the water, so it looked as if it was in the sea (owner, 29 November 2026) */
   moon.position.set(...MOON_FROM);
   moon.visible = night;
   Q.group.add(moon);
@@ -753,12 +767,23 @@ function maima({ night = false } = {}) {
       }
     }
   };
+  /* the new ship's sails (owner, 29 November 2026: "any sail animation for the cloths?"): before "The new ship lifts its sails." (5 s) the main and fore
+     sails are furled up against their yards; on the caption they drop and unfurl from the yard over 2.4 s, then fill, and breathe as she gathers way. The
+     mizzen's lateen stays set, as a caravel at anchor often kept it. Each square sail hangs from a pivot at its yard, so it opens downward from there. */
+  const setSails = (ship, t) => {
+    const S = ship.userData.sails; if (!S) return;
+    for (const key of ["main", "fore"]) { const s = S[key]; if (!s.pivot) { const [y, z] = s.yard; s.pivot = new THREE.Group(); s.pivot.position.set(0, y, z); s.mesh.parent.add(s.pivot); s.mesh.position.set(0, -y, -z); s.pivot.add(s.mesh); }
+      const open = sm((t - 5.2 - (key === "fore" ? 0.5 : 0)) / 2.4); s.pivot.scale.set(1, 0.06 + 0.94 * open, 0.35 + 0.65 * open); }
+    const fill = 0.04 + 0.12 * sm((t - 6.5) / 6);
+    S.main.mesh.userData.breathe?.(t, fill, 0); S.fore.mesh.userData.breathe?.(t, fill, 1.3); S.mizzen.mesh.userData.breathe?.(t, fill * 0.8, 2.1);
+  };
   /* the ships leave: the new ship sails out of the bay */
   Q.films.leave = (t) => {
     rescue.visible = t >= 0;
     if (t < 0) return;
     for (const sh of ships) sh.userData.manned = false;   /* they are all aboard the new ship now */
     const k = sm((t - 5.5) / 22);
+    setSails(rescue, t);
     rescue.position.set(14 + 120 * k, BAY.y + 1.3, -230 - 140 * k);
     rescue.rotation.y = turnTo(Math.PI * 0.55, shipHeading(120, -140), sm((t - 1) / 4.5));   /* swings onto her course at anchor, then sails bow first */
   };
@@ -1154,8 +1179,10 @@ function today() {
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });
-  crowd(Q, "xa_visitor", -2.6, -1.6, face(-2.6, -1.6, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });
-  crowd(Q, "xa_girl", -1.6, -2.4, face(-1.6, -2.4, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });   /* beside the visitor, looking at the house (not running about: the girl-stride fault, docs/TODO.md) */
+  /* a visitor and his daughter look at the round house from its south side, off the line from the path to the house: at (-2.6, -1.6) he stood right in
+     front of the house close-up's camera (owner, 29 November 2026: "this man is blocking the house view") */
+  crowd(Q, "xa_visitor", -3.7, -6.0, face(-3.7, -6.0, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] }, { raw: true });   /* the full body (the crowd copy merges the cap into one material, so it could not be left off) */
+  crowd(Q, "xa_girl", -3.0, -6.6, face(-3.0, -6.6, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });   /* beside the visitor, looking at the house (not running about: the girl-stride fault, docs/TODO.md) */
   Q.keepOff.push({ at: [-3.6, -2.4], r: 0.9 }, { at: [3.6, -4.2], r: 0.9 });
   return Q;
 }

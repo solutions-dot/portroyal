@@ -12,6 +12,20 @@ const HUD_CSS = '#nudge svg path{fill:#ffd65c;stroke:#fff6dc;stroke-width:2.5}#n
 export const JOURNAL_CSS = '#jbtn{padding:.35em .75em!important;font-size:.92rem!important;min-height:44px!important;gap:0!important}'
   + '#jcount{position:absolute;top:-9px;right:-9px;min-width:1.55em;height:1.55em;padding:0 .3em;font-size:.72rem!important;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}';
 if (typeof document !== 'undefined' && !document.getElementById('hudJournalCss')) { const st = document.createElement('style'); st.id = 'hudJournalCss'; st.textContent = JOURNAL_CSS; (document.head || document.documentElement).appendChild(st); }
+/* The caption in a cinematic's lower bar, one rule for every game, now and later (owner, 29 November 2026: "some lines cut into two lines too soon. We
+   need to increase the width", "it needs to be standard across all games and changed in one place", and "for phones.. we also want the maximum that
+   looks good before wrapping"). Each game had its own cap (800 px, 44rem, 36rem, 34rem), so a line that fits across a desktop bar broke in two.
+   Now the caption is as wide as its words, up to the screen less a 16 px margin each side (phones: the whole width that still reads well) and never
+   wider than 72rem (about 70 characters at the bar's largest type, the most an eye takes in comfortably). A line that must wrap is balanced, so it
+   never leaves one word alone on the second line. The ids: #sub in the letterboxed (body.cine) state, #cinesub (Port Royal), #fightcap (Tivoli). */
+export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;box-sizing:border-box;margin-left:auto;margin-right:auto;text-wrap:balance}';
+if (typeof document !== 'undefined' && !document.getElementById('hudCineCaptionCss')) { const st = document.createElement('style'); st.id = 'hudCineCaptionCss'; st.textContent = CINE_CAPTION_CSS; (document.head || document.documentElement).appendChild(st); }
+/* The chapter title card, one font and one size in every game (owner, 29 November 2026: "make it bigger and a standard size across all games", "make
+   headings bigger and subheadings too.. they are all the same font and size across all 16 games"): bigger than any game had it, centred. Ids: #fadeT/#fadeS, and Tivoli's #chfadeT/#chfadeS. */
+export const CHAPTER_CARD_CSS = "@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=IM+Fell+English:ital@0;1&display=swap');"   /* the two card fonts, for a game that does not load them itself */
+  + '#fadeT,#chfadeT{font-family:"Alfa Slab One","Rockwell",Georgia,serif!important;font-weight:400!important;font-style:normal!important;font-size:clamp(46px,9vw,104px)!important;line-height:1.05!important;max-width:min(94vw,64rem);margin-left:auto!important;margin-right:auto!important;text-align:center!important;text-wrap:balance}'
+  + '#fadeS,#chfadeS{font-family:"IM Fell English",Georgia,"Times New Roman",serif!important;font-style:italic!important;font-weight:400!important;font-size:clamp(21px,3.4vw,36px)!important;line-height:1.3!important;max-width:min(94vw,80rem)!important;margin-top:14px!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;text-wrap:balance}';   /* room for a whole sentence on one line on a desktop (owner: "the subtitle needs not be cut into two lines"); it wraps, balanced, only on a narrow screen */
+if (typeof document !== 'undefined' && !document.getElementById('hudChapterCardCss')) { const st = document.createElement('style'); st.id = 'hudChapterCardCss'; st.textContent = CHAPTER_CARD_CSS; (document.head || document.documentElement).appendChild(st); }
 /* the badge is placed against the button itself: engine/exit.js puts the button in a row and makes it static, so make it relative again */
 function journalBadge() { const jb = document.getElementById('jbtn'); if (jb && getComputedStyle(jb).position === 'static') { jb.style.position = 'relative'; jb.style.top = jb.style.right = jb.style.bottom = jb.style.left = 'auto'; } }   /* relative with the game's own top and right would shift it */
 
@@ -134,8 +148,21 @@ function oneAtATime(toastId) {
   const tick = () => { const b = document.getElementById('goalbanner'), on = shown(document.getElementById(toastId)) || (!!b && !b.hidden && b.classList.contains('on')); document.body.classList.toggle('pp-noticing', on); };
   setInterval(tick, 150);
 }
+/* A journal page found during a talk (owner, 30 November 2026: the "Journal: ..." notice sat behind the dialogue box, and "are both necessary? feels
+   like a lot of reading"): no notice while the dialogue box is open. The Journal button glows once instead, and its count has already gone up. Other
+   notices (a wrong answer's "Try again") still show. Watched here on the game's own notice, so no game needs code of its own. */
+export const JOURNAL_GLOW_CSS = '@keyframes jglow{0%{box-shadow:0 0 0 0 rgba(255,214,92,.95)}55%{box-shadow:0 0 0 12px rgba(255,214,92,0)}100%{box-shadow:0 0 0 0 rgba(255,214,92,0)}}'
+  + '#jbtn.jglow{animation:jglow .8s ease-out 2}';
+export const isJournalNote = (text) => /^\s*journal\b/i.test(String(text || ''));
+export function glowJournal() { const jb = document.getElementById('jbtn'); if (!jb) return; jb.classList.remove('jglow'); void jb.offsetWidth; jb.classList.add('jglow'); clearTimeout(glowJournal.t); glowJournal.t = setTimeout(() => jb.classList.remove('jglow'), 1800); }
+function journalQuietInTalk(toastId) {
+  const t = document.getElementById(toastId); if (!t || t.dataset.jquiet) return; t.dataset.jquiet = '1';
+  if (!document.getElementById('hudJournalGlowCss')) { const st = document.createElement('style'); st.id = 'hudJournalGlowCss'; st.textContent = JOURNAL_GLOW_CSS; document.head.appendChild(st); }
+  const talking = () => { const d = document.getElementById('dialogue'); return !!d && !d.hidden && getComputedStyle(d).display !== 'none'; };
+  new MutationObserver(() => { if (!t.hidden && talking() && isJournalNote(t.textContent)) { t.hidden = true; glowJournal(); } }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+}
 export function hudTidy({ toast = 'toast', button = 'talk', gap = 10, goal = 'goal' } = {}) {
-  goalBanner(goal); journalBadge(); oneAtATime(toast);
+  goalBanner(goal); journalBadge(); oneAtATime(toast); journalQuietInTalk(toast);
   if (!document.getElementById('hudTidyCss')) { const s = document.createElement('style'); s.id = 'hudTidyCss'; s.textContent = HUD_CSS; document.head.appendChild(s); }
   const t = document.getElementById(toast); if (!t || t.dataset.tidy) return; t.dataset.tidy = '1';
   Object.assign(t.style, { whiteSpace: 'normal', width: 'max-content', lineHeight: '1.3', overflow: 'visible', textOverflow: 'clip' });

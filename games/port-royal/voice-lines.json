@@ -243,5 +243,12 @@
   "text": "An old stone, its letters worn by the sea air.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The End. Lewis Galdy lived 47 more years. His stone does not say what he sold to get rich. Abba would tell it another way. Thank you for playing. You can read your journey in the Journal.",
+  "stem": "n-ec030ee5",
+  "text": "The End. Lewis Galdy lived forty-seven more years. His stone does not say what he sold to get rich. Abba would tell it another way. Thank you for playing. You can read your journey in the Journal.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

@@ -1,7 +1,7 @@
 /* the story-first engine pieces (docs/STANDARD.md, "Story first"; docs/plans/story_first_plan.md, Phase 1) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTime, judge, trimQuiz, scoreLine, QUIZ_MAX } from '../engine/quiz.js';
+import { readTime, judge, trimQuiz, scoreLine, QUIZ_MAX, replyClips, quizLines, sortItems, orderItems } from '../engine/quiz.js';
 import { yawTo, angleDiff, easeAngle, talkAim, createTalkCam, speakerHead } from '../engine/talk-cam.js';
 import { recapItems, RECAP_MAX } from '../engine/recap.js';
 import { bannerWanted, BANNER_MS, BUSY_IDS } from '../engine/hud.js';
@@ -12,7 +12,24 @@ test('quiz: a wrong pick names the right answer and says why; a right pick says 
   const w = judge(item, 0); assert.equal(w.ok, false); assert.equal(w.right, 1); assert.match(w.line, /Gilbert was in 1988\. The 1780 storm came first\./);
   const w2 = judge(item, 2); assert.match(w2.line, /^Not that one\. The 1780 storm came first\.$/);
   const noWhy = { ...item, why: undefined }; assert.match(judge(noWhy, 2).line, /The answer is: The 1780 storm\./, 'with no why, the line still names the right answer');
-  const r = judge(item, 1); assert.equal(r.ok, true); assert.equal(r.line, 'The 1780 storm came first.');
+  const r = judge(item, 1); assert.equal(r.ok, true); assert.equal(r.line, 'Correct. The 1780 storm came first.');
+});
+
+test('quiz: every reply is read as two clips, its opening then the line; quizLines lists all a quiz can say', () => {
+  assert.deepEqual(replyClips(item, 1), ['Correct.', 'The 1780 storm came first.']);
+  assert.deepEqual(replyClips(item, 0), ['Gilbert was in 1988.', 'The 1780 storm came first.']);
+  assert.deepEqual(replyClips(item, 2), ['Not that one.', 'The 1780 storm came first.']);
+  const kit = { q: 'Which goes in the kit?', opts: [{ t: 'A torch', ok: true, say: 'Yes! A torch works when the power is off.' }, { t: 'A TV', say: 'Not quite. A TV needs power.' }] };
+  assert.deepEqual(replyClips(kit, 0), ['Correct.', 'A torch works when the power is off.'], 'the reason can sit on the right option; a leading Yes! is not said twice');
+  assert.deepEqual(replyClips(kit, 1), ['Not quite. A TV needs power.', 'A torch works when the power is off.']);
+  const L = quizLines([item]); for (const t of ['Which storm came first?', 'Correct.', 'Not that one.', 'Gilbert was in 1988.', 'The 1780 storm came first.', 'You got all 1. Well done!', 'You got 0 of 1. Well done for trying!']) assert.ok(L.includes(t), t);
+});
+
+test('quiz: the shared builders make sorting and ordering quizzes', () => {
+  const s = sortItems({ prompt: 'Saw or heard?', bins: [['saw', 'I saw it'], ['heard', 'I heard it']], cards: [['Water', 'saw', 'You saw it.'], ['A rumour', 'heard', 'You heard it.']], pick: [1] });
+  assert.equal(s.length, 1); assert.equal(s[0].q, 'A rumour'); assert.equal(s[0].opts.findIndex((o) => o.ok), 1); assert.equal(s[0].why, 'You heard it.');
+  const steps = [1, 2, 3, 4, 5].map((n) => ({ year: String(1900 + n), text: 'Step ' + n }));
+  const o = orderItems(steps); assert.equal(o.length, 3); assert.equal(o[0].q, 'What came first?'); for (const [i, it] of o.entries()) assert.equal(it.opts.find((x) => x.ok).t, 'Step ' + (i + 1));
 });
 
 test('quiz: 3 or 4 questions at most, a reading pause long enough for a young reader, a kind score line', () => {
@@ -27,8 +44,15 @@ test('talk camera: turns the short way to the speaker and aims a little below th
   assert.ok(Math.abs(yawTo(0, 0, -5, 0) - Math.PI / 2) < 1e-9, 'to the left (-x) is +90 degrees');
   assert.ok(Math.abs(angleDiff(3.0, -3.0) - (2 * Math.PI - 6)) < 1e-9, 'across the back, the short way');
   assert.ok(Math.abs(easeAngle(3.0, -3.0, 1) - (3.0 + 2 * Math.PI - 6)) < 1e-9);
-  const a = talkAim({ x: 0, y: 1.32, z: 0 }, { x: 0, y: 1.6, z: -2 }, { lift: 0.1 });
-  assert.ok(Math.abs(a.yaw) < 1e-9); assert.ok(a.pitch < Math.atan2(0.28, 2), 'below the head, so the head shows above the dialogue box');
+  const a = talkAim({ x: 0, y: 1.32, z: 0 }, { x: 0, y: 1.6, z: -2 });
+  assert.ok(Math.abs(a.yaw) < 1e-9); assert.ok(a.pitch < Math.atan2(0.28, 2) - 0.1, 'aimed at the upper chest, well below the head, so the hands show above the dialogue box');
+  const T2 = createTalkCam(), hd = { x: 0, y: 1.5, z: -1.4 }; T2.eye(1.6, null, 0.016); T2.begin(); for (let i = 0; i < 90; i++) T2.eye(1.6, hd, 1 / 60);
+  assert.ok(Math.abs(T2.eye(1.6, hd, 1 / 60) - (1.5 - 0.14)) < 0.02, 'during a talk the camera comes down to just below the speaker\'s eyes');
+  const model = { isObject3D: true, position: { x: 2, y: 0.5, z: -3 }, scale: { y: 1 } }, mh = speakerHead(model);
+  assert.ok(mh && mh.x === 2 && Math.abs(mh.y - (0.5 + 1.62 * 0.93)) < 1e-9, 'a model passed directly (Port Royal) gives its head');
+  T2.end(); const y1 = T2.eye(1.6, null, 1 / 60); let y = y1; for (let i = 0; i < 60; i++) y = T2.eye(1.6, null, 1 / 60);
+  assert.ok(y - y1 < 0.17 && y < 1.6 - 0.02, 'after it, the way back up is slow: still on its way after a second');
+  for (let i = 0; i < 240; i++) y = T2.eye(1.6, null, 1 / 60); assert.ok(Math.abs(y - 1.6) < 0.01, 'and back at standing height within a few seconds');
   assert.equal(talkAim({ x: 0, z: 0 }, { x: 1, z: 1 }).pitch, null, 'no heights: pitch is left alone');
 });
 

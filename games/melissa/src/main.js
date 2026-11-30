@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
@@ -312,7 +312,7 @@ const LOOK_SFX = {
   plan: () => [0.6, 1.4, 2.2, 3.0, 3.8].forEach((d) => tone(660, 660, 0.25, 'sine', 0.02, 0, d)),
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
-const LOOK = makeLooks({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -366,7 +366,7 @@ function showLine() {
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : (P_()?.npcs || []).find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
@@ -569,14 +569,14 @@ async function planLook(P) {   /* the five lines of the plan light one by one */
 ON[40] = () => { weather(0, 0, ENV.room); setBedsFor('room'); const P = P_(); P.lights.forEach((l) => { l.userData.k = 1; }); };
 ON[41] = () => { };
 let hideStorySkip;
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); frozen = false; finish(); };
-  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); done(); });
+  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard); });
   return done;
 }
 ON[42] = async () => {
   const P = P_(), ep = EP; frozen = true; busy = false; bars(true); goalText = '';
-  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
+  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.']); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
   say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (ep !== EP) return;
   fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
   $('fade').classList.remove('txt'); fadeBlack(false, 1600); await wait(1500); if (ep !== EP) return; finish();
@@ -711,7 +711,7 @@ ON[62] = () => { setBedsFor('after'); };
 const helicopter = () => makeHelicopter();
 ON[63] = async () => {   /* "Listen. Something is coming.": you look up as the helicopter comes in low over the hills and passes over the lane */
   const ep = EP, P = P_(); frozen = true; busy = false; bars(true); const H = P.heli || (P.heli = helicopter()); if (!H.parent) scene.add(H);
-  const finish = storyScene(() => { H.visible = false; setBedsFor('after'); endCut(); setStage(64); });
+  const finish = storyScene(() => { H.visible = false; setBedsFor('after'); endCut(); setStage(64); }, ['A helicopter flies over, low and loud.', 'It is carrying food and water.', 'The soldiers and the volunteers come from many places.']);
   const E = [state.x, EYE, state.z], A = new THREE.Vector3(state.x + 120, 55, state.z - 70), B = new THREE.Vector3(state.x - 140, 38, state.z + 30); H.visible = true; H.position.copy(A); H.lookAt(B); H.rotateY(PI / 2); H.rotateZ(0.12);   /* nose toward B, a little nose-down */
   setBedsFor('heli'); say('A helicopter flies over, low and loud.', 4200);
   const fly = tween(9.5, (k) => { H.position.lerpVectors(A, B, k); H.userData.rotor.rotation.y += 0.9; H.userData.tail.rotation.z += 1.3; });
@@ -729,8 +729,7 @@ ON[65] = () => { unlock('recovery'); unlock('help'); unlock('compare'); };
 /* ---------- chapter 6: today ---------- */
 ON[70] = () => { weather(0.05, 0, ENV.day); setBedsFor('after'); };
 function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong pick shows the right answer and why, a pause, then the next question */
-  const items = list.slice(round).map((R) => ({ q: R.q, note: R.note, opts: R.opts, why: (R.opts.find((o) => o.ok) || {}).say }));
-  runQuiz({ title, items, sound: uiSound, fast: QUICK }).then(() => done());
+  runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
 }
 function kitQuiz(round) {
   quiz(KIT, round, () => { unlock('kit'); card('A good kit', ['You packed well: water, food that keeps, a torch, a radio, a charged phone, medicine and papers in a bag.', 'A kit is small, but it helps a lot.'], [{ t: 'Next', go: () => { hideCard(); quiz(STORMS, 0, () => { unlock('storms'); card('Jamaica\'s storms', ['Hurricanes are not new to Jamaica. They come, and people get ready and rebuild.', 'Read about the earlier storms in your Journal.'], [{ t: 'Done', go: () => { hideCard(); setStage(73); } }], { col: true }); }); } }], { col: true }); });
@@ -819,7 +818,7 @@ function frame(t) {
   if (LOOK.tick(dt)) { /* a close look drives the camera */ }
   else if (DIR.on) { const k = ease(Math.min(1, DIR.t / DIR.dur)); camera.position.lerpVectors(DIR.a, DIR.b, k); _v.lerpVectors(DIR.la, DIR.lb, k); camera.lookAt(_v); }
   else if (!state.started && P_() && P_().titleView) { const tv = P_().titleView, s = t / 1000; camera.position.set(tv.x - Math.sin(s * 0.08) * 3, tv.y, tv.z); camera.rotation.set(tv.pitch, tv.yaw + Math.sin(s * 0.05) * 0.04, 0, 'YXZ'); }
-  else { camera.position.set(state.x, EYE - (sitting ? 0.35 : 0) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
+  else { camera.position.set(state.x, TC.eye(EYE - (sitting ? 0.35 : 0), talkWith && TC.on ? speakerHead(talkWith) : null) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.07; camera.position.y += (Math.random() - 0.5) * k * 0.07; camera.position.z += (Math.random() - 0.5) * k * 0.07; camera.rotation.z += (Math.random() - 0.5) * k * 0.035; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); birds.tick(t / 1000, !!(P_() && envNow.stars < 0.3 && cur !== 'hall' && cur !== 'room88' && !ST.on && WIND.k < 0.3), camera.position.x, camera.position.z);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
@@ -1032,7 +1031,7 @@ function devViews() {
   }
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83C\uDF00', label: 'What is a hurricane?', page: 'hurricanes', img: 'recap/hurricanes.jpg' }, { icon: '\uD83C\uDF92', label: 'Getting ready', page: 'ready', img: 'recap/ready.jpg' }, { icon: '\uD83E\uDD1D', label: 'Neighbours', page: 'neighbours', img: 'recap/neighbours.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDF00', label: 'What is a hurricane?', page: 'hurricanes', img: 'recap/hurricanes.jpg' }, { icon: '\uD83C\uDF92', label: 'Getting ready', page: 'ready', img: 'recap/ready.jpg' }, { icon: '\uD83E\uDD1D', label: 'Neighbours', page: 'neighbours', img: 'recap/neighbours.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });

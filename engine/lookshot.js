@@ -18,6 +18,7 @@
      eases in (about 0.8 s), then runs reveal(k) with k from 0 to 1 over `act` seconds (default 2.2) and plays the sound, shows each line in
      turn (`line` seconds each, default 2.4), and resolves while the camera still holds the close framing. reveal(1) is always the last call.
    await LS.back();   the game's card has been read: bars out, the camera eases back to the player, level (level()), input comes back
+   read(lines, done)  optional: the game's What happened card for a skipped look (the X shows on every look; only a skip opens the card)
    LS.cancel();       a change of step or place mid-shot: everything put back at once (reveal(1) is called)
    LS.paused = true   holds the moment where it is (a dev screenshot mid-action)
    LS.tick(dt)        every frame; returns true while it is driving the camera, so the game skips its own camera that frame
@@ -39,6 +40,9 @@
    3. let the place's reveal take a number: Q.reveal[id](k) with k from 0 (as found) to 1 (changed), so the thing moves, not just shows;
    4. in lookAt: await LS.play(...), then the card, and LS.back() on its button; call LS.cancel() wherever the game changes step. */
 import * as THREE from "three";
+import { showCinematicSkip } from "./cine.js";   /* the skip X every cinematic shows (owner, 29 November 2026) */
+import { sharedVoice } from "./filmvoice.js";
+const stopVoice = () => { try { sharedVoice().stopVoice(); } catch (e) { /* no audio: nothing to stop */ } };
 
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 export function frameOf(stand, focus, { dist = 1.5, lift = 0.35, fov = 42 } = {}) {
@@ -63,7 +67,7 @@ function scope(on) {
   scopeEl.style.opacity = on ? "1" : "0";
 }
 const BREATH = 0.5;   /* seconds of quiet after a spoken look line, on top of the voice channel's own 0.6 s pause (engine/filmvoice.js PAUSE) */
-export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
+export function createLookShot({ camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
   const L = { on: false, paused: false };
   let S = null;
   const aim = (p, look) => {
@@ -97,23 +101,42 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
       };
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
       L.on = true;
+      /* the skip X, as on every cinematic (owner, 29 November 2026: the Look action "should also use the X to close with a pop up showing what it was
+         (only if it was skipped)"). It goes when the look ends by itself. */
+      if (typeof document !== "undefined") S.hideX = showCinematicSkip(() => L.skip(), { noBed: true });
     });
   L.back = () =>
     new Promise((resolve) => {
-      level?.();   /* the player's own view goes back to the standard height first; home() is read each frame, so the ease ends on it */
+      /* the player comes back facing the thing they looked at (owner, 29 November 2026: the zemi look was "spinning me around"): the look eased back to
+         wherever the player had faced before it, half a turn when they tapped facing away. level(face) sets the view level and, with face.yaw, turned to it. */
+      { const h = home(), lk = S && S.o.view && S.o.view.look; level?.(lk && h ? { yaw: Math.atan2(-(lk[0] - h.pos.x), -(lk[2] - h.pos.z)) } : undefined); }
       if (!S || quick()) {
         L.cancel();
         resolve();
         return;
       }
+      S.hideX?.(); S.hideX = null;
       bars(false);
       say("");
       scope(false);
       Object.assign(S, { phase: "out", t: 0, resolve, p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: camera.fov, outT: reduced ? 0.01 : S.o.ease ?? 0.8 });
     });
+  /* the X: the look ends at once. The thing finishes its change, the line stops, and, only because it was skipped, the game's What happened card
+     shows the look's lines (read(lines, done): the game's own card through engine/scene-warning.js readWhatHappened). When it is closed the look
+     resolves as if it had ended by itself, and the game eases the camera back as usual. A look with no lines, or a game with no read, just ends. */
+  L.skip = () => {
+    const s = S; if (!s || !s.resolve || s.phase === "out") return;
+    s.hideX?.(); s.hideX = null; stopVoice(); say("");
+    s.o.reveal?.(1); castGo(s.o, -1);
+    const m = s.main; if (s.phase === "in" || s.phase === "first" || s.phase === "on") { camera.position.copy(m.p); camera.quaternion.copy(m.q); setFov(m.f); }
+    Object.assign(s, { phase: "hold", p: m.p, q: m.q, f1: m.f, push: m.p.clone(), qPush: m.q.clone(), t: 0, at: s.act });
+    const r = s.resolve; s.resolve = null; s.skipped = true;
+    if (read && s.lines.length) { bars(false); read(s.lines.slice(), () => r()); } else r();   /* the letterbox goes first: in cinematic mode the games hide their cards */
+  };
   L.cancel = () => {
     if (!S) return;
     const s = S;
+    s.hideX?.();
     S = null;
     L.on = false;
     level?.();
@@ -182,6 +205,7 @@ export function createLookShot({ camera, fov, setFov, bars = () => {}, say = () 
         if (s.at >= s.act && s.t >= s.lines.length * s.line && settled) {
           s.o.reveal?.(1);
           s.phase = "hold";
+          s.hideX?.(); s.hideX = null;
           const r = s.resolve;
           s.resolve = null;
           r();

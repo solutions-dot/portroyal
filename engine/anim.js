@@ -23,9 +23,12 @@ export const idleOK = (k) => !NOT_IDLE.has(k);
 export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
 export const MAX_WALK_RATE = 1.9;
 const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
-export function seamLoop(c) {   /* make a looping clip end exactly where it starts, spreading the gap over the cycle so it never snaps */
+/* the idles, talks and seated loops are joined too (owner, 30 November 2026, The Shark Papers: Mr Fitton's idle "has a glitch in the loop": IdleM
+   ended 14 degrees from where it began at the left leg, so the leg snapped back every four seconds). Every game, every such clip. */
+const IDLE_SEAM = /^(Idle|IdleM\d?|OldIdle|HappyIdle|Sad\d|Cry|SitIdle\d*|SitTalk\d?|Talk\d|TalkM\d?|Carry(Head|Bag)?Idle|BarrowIdle|Listen\d?|Thinking|Bored)$/;
+export function seamLoop(c, only = null) {   /* make a looping clip end exactly where it starts, spreading the gap over the cycle so it never snaps; only: a RegExp of the tracks to join (all if none) */
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), err = new THREE.Quaternion(), part = new THREE.Quaternion(), id = new THREE.Quaternion();
-  for (const t of c.tracks) { const v = t.values, tm = t.times, n = tm.length; if (!n) continue; const T0 = tm[0], T = tm[n - 1] - T0 || 1;
+  for (const t of c.tracks) { if (only && !only.test(t.name)) continue; const v = t.values, tm = t.times, n = tm.length; if (!n) continue; const T0 = tm[0], T = tm[n - 1] - T0 || 1;
     if (/quaternion$/.test(t.name)) { qa.fromArray(v, 0).normalize(); qb.fromArray(v, (n - 1) * 4).normalize(); err.copy(qb).invert().premultiply(qa).normalize(); qa.toArray(v, 0);   /* err * last = first */
       for (let i = 1; i < n; i++) { part.copy(id).slerp(err, (tm[i] - T0) / T); qb.fromArray(v, i * 4).normalize().premultiply(part).normalize(); qb.toArray(v, i * 4); } }
     else { const k = v.length / n; for (let j = 0; j < k; j++) { const d = v[j] - v[(n - 1) * k + j]; for (let i = 1; i < n; i++) v[i * k + j] += d * (tm[i] - T0) / T; } } }
@@ -154,6 +157,7 @@ export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() :
   if (STANDING.test(name) && name !== 'Idle' && !GRIPS.test(name)) relaxHands(c);
   if (!GRIPS.test(name) && !SEATED.test(name)) restFingers(c);   /* the knuckles gently bent and the fingers together (below) */   /* seated clips keep the pose they were tuned in: their hands rest on the lap, and moving the chest pushed the fingers into the thighs (the cloth check, Garvey, 16 November 2026) */
   if (SEAM.test(name)) seamLoop(c);
+  if (IDLE_SEAM.test(name) && !SEATED.test(name)) { seamLoop(c, /^(?!.*(Hips|Spine\d?)\.).*quaternion$/); }   /* the leg rest, posture and hands above are set frame by frame and can part the ends again: join every bone once more but the levelled hips and spine */
   const damp = BOW[Object.keys(BOW).find((k) => new RegExp(k).test(name)) || ''];   /* clips whose neck bows so far that a collar stands off the nape: the neck and head turn only part of the way from standing */
   if (damp && CL.Idle) for (const t of c.tracks) { const m = t.name.match(/mixamorig:?(\w+)\.quaternion$/); const k = m ? damp[m[1]] : undefined; if (k === undefined) continue; const it = CL.Idle.tracks.find((x) => x.name === t.name); if (!it) continue;
     const q0 = new THREE.Quaternion().fromArray(it.values, 0), q = new THREE.Quaternion(), v = t.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i); q0.clone().slerp(q, k).toArray(v, i); } }
@@ -275,6 +279,65 @@ export function fitRig(m) { if (globalThis.__noFit) return false;
 function fadeFraction(a, time) {
   return a.isScheduled() && a.enabled ? (a._weightInterpolant?.evaluate(time)[0] ?? 1) : 0;
 }
+/* A pointing hand (29 November 2026; owner: the cousin's "Point" has "his finger twisted"). Mixamo's Point clip leaves all four fingers loosely curled, so
+   the hand read as a half-closed, twisted fist. While a Point clip plays, the pointing hand (the one farther from the chest) has its index finger straight,
+   as the body's bind pose has it, blended by the clip's own weight so it eases in and out with the clip. Every game, through ctl.tick. */
+const POINT = /^Point/, _pa = new THREE.Vector3(), _pb = new THREE.Vector3(), _pc = new THREE.Vector3(), _pq = new THREE.Quaternion();
+/* No clip drives finger joints 2 and 3 (they keep the gentle curl curlFingers gave them once), so the mixer never puts them back: they are set from their
+   own rest every frame, and given back their rest when the pointing stops. The rest is read the first time a body points, after animate() has curled it. */
+const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'], PREST = new WeakMap();
+function pointRest(m) {
+  if (PREST.has(m)) return PREST.get(m);
+  const out = {}; for (const side of ['Left', 'Right']) { const f = {}; for (const n of FINGERS) { const js = [1, 2, 3].map((k) => m.getObjectByName('mixamorig' + side + 'Hand' + n + k)); if (js.every(Boolean)) f[n] = js.map((b) => [b, b.quaternion.clone()]); } if (f.Index) out[side] = f; }
+  const r = Object.keys(out).length ? { hands: out, bent: false } : null; PREST.set(m, r); return r;
+}
+function unpoint(R) { for (const side in R.hands) for (const n in R.hands[side]) for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); b.scale.setScalar(1); } R.bent = false; }
+function pointHand(m, w) {
+  const R = pointRest(m); if (!R) return; if (w <= 0.01) { if (R.bent) { unpoint(R); m.updateMatrixWorld(true); } return; }
+  const chest = m.getObjectByName('mixamorigSpine2') || m.getObjectByName('mixamorigSpine'); if (!chest) return;
+  unpoint(R); m.updateMatrixWorld(true); chest.getWorldPosition(_pc);
+  let best = null, far = -1; for (const side of ['Left', 'Right']) { const h = m.getObjectByName('mixamorig' + side + 'Hand'); if (!h || !R.hands[side]) continue; const d = h.getWorldPosition(_pa).distanceTo(_pc); if (d > far) { far = d; best = side; } }
+  if (!best) return; const F = R.hands[best], hand = m.getObjectByName('mixamorig' + best + 'Hand'), k = Math.min(1, w); R.bent = true;
+  curlPoint(F, hand, k); m.updateMatrixWorld(true);
+}
+/* the other three fingers of a pointing hand fold firmly into the palm (owner, 30 November 2026: "fingers looks odd"). The clip left them half bent, each
+   at its own angle, so they hung loose under the straight index finger. The fold axis is the hand's own: the way its relaxed fingers already bend
+   (knuckle to middle joint), so it is right for either hand and any body. Each joint is set to a fixed bend from the joint before it, from the
+   wrist-to-knuckle line: about 83, 97 and 57 degrees, tips tucked into the palm, as a real pointing hand has them (the owner's reference photograph,
+   30 November 2026). The thumb is laid across the folded middle finger, out of the index finger's way: lying along the index it read from behind as a
+   second, stubby finger ("it looks malformed"). */
+const CURL = [1.45, 1.7, 1.0], THUMB_OUT = 0.022, _ca = new THREE.Vector3(), _cd = new THREE.Vector3(), _ce = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cr = new THREE.Quaternion();
+const boneDir = (b, out) => out.set(0, 1, 0).transformDirection(b.matrixWorld).normalize();
+/* The index finger points straight, on the line from the wrist to the knuckle, in line with the back of the hand (the reference photograph), and its two
+   outer segments are drawn at POINT_LEN of their length (owner, 30 November 2026: "the finger looks too long.. shorten it"). */
+const POINT_BEND = [0, 0.04, 0.03], POINT_LEN = 0.86, _ct = new THREE.Vector3();
+function curlPoint(F, hand, k) {
+  const fingers = ['Middle', 'Ring', 'Pinky'].filter((n) => F[n]).map((n) => F[n].map(([b]) => b)); if (!hand || !fingers.length || !F.Index) return;
+  _ca.set(0, 0, 0); for (const [a, b, c] of fingers) { _ca.add(_cd.crossVectors(boneDir(a, _cd), boneDir(b, _ce))); _ca.add(_cd.crossVectors(boneDir(b, _cd), boneDir(c, _ce))); }
+  if (_ca.lengthSq() < 1e-6) return; _ca.normalize();   /* the fold axis: a joint's direction turned about it by a positive angle bends toward the palm */
+  const idx = F.Index.map(([b]) => b); idx[1].scale.setScalar(1 + (POINT_LEN - 1) * k);
+  for (const js of [idx, ...fingers]) {
+    const base = js[0].getWorldPosition(_cd).sub(hand.getWorldPosition(_ce)).normalize().clone(), A = js === idx ? POINT_BEND : CURL;
+    for (let j = 0; j < 3; j++) {
+      const b = js[j], want = base.applyAxisAngle(_ca, A[j]), cur = boneDir(b, _ce);
+      const turn = _cq.setFromUnitVectors(cur, want), pq = b.parent.getWorldQuaternion(_cr), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(b.quaternion);
+      b.quaternion.slerp(local, k); b.updateMatrixWorld(true); boneDir(b, base);
+    }
+  }
+  /* the thumb lies across the outside of the folded middle finger: its joints aim at a point just outside that finger's middle segment, on the palm
+     side, so it rests on the fingers rather than sinking into them (a target inside the fold left only a knob of thumb showing) */
+  const th = F.Thumb && F.Thumb.map(([b]) => b), mid = F.Middle && F.Middle.map(([b]) => b); if (!th || !mid) return;
+  const hd = mid[0].getWorldPosition(_ct).sub(hand.getWorldPosition(_cd)).normalize().clone(), palm = new THREE.Vector3().crossVectors(_ca, hd).normalize();
+  if (palm.dot(mid[2].getWorldPosition(_cd).sub(mid[0].getWorldPosition(_ce))) < 0) palm.negate();   /* the side the fingers fold to */
+  mid[1].getWorldPosition(_ct).lerp(mid[2].getWorldPosition(_cd), 0.6).addScaledVector(palm, THUMB_OUT * (mid[0].getWorldPosition(_ce).distanceTo(hand.getWorldPosition(_cd)) / 0.09));
+  th.forEach((b, j) => {
+    const from = b.getWorldPosition(_cd), want = _ce.copy(_ct).sub(from); if (want.lengthSq() < 1e-6) return; want.normalize();
+    const cur = boneDir(b, _pb), turn = _cq.setFromUnitVectors(cur, want), pq = b.parent.getWorldQuaternion(_cr), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(b.quaternion);
+    b.quaternion.slerp(local, k * (j === 0 ? 0.7 : 1)); b.updateMatrixWorld(true);   /* the base of the thumb goes most of the way; its two joints follow */
+  });
+}
+/* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
+export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); }
 export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
@@ -305,8 +368,11 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
       return restarting;
     },
     rest() { return this.play(null); },
+    /* snap(n): straight into a clip, no blend (29 November 2026). For someone put straight into a pose they are already in, such as a paddler seated in a
+       canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
+    snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
     pace(v, lo = 0.55, hi = MAX_WALK_RATE) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
-    tick(dt) { anchorSeat(m); if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
+    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */
       else fidget(this, m, dt); } };
   lapSetup(m); if (LAP.get(m)) { (mx._laps || (mx._laps = [])).push(m); if (!mx._lapHook) { const up2 = mx.update.bind(mx); mx.update = (dt) => { const r = up2(dt); for (const s of mx._laps) { const a = s.userData.anim; let best = null, bw = 0; if (a) for (const x of mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } } if (best) lapHands(s, best.getClip().name); } return r; }; mx._lapHook = true; } }

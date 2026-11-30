@@ -12,7 +12,7 @@ import { sceneWarning } from '../../../engine/scene-warning.js';
 import * as THREE from 'three';
 import { snapMeshes, auditPlace, auditWalk, headWatch } from '../../../engine/audit.js';
 import { faceCheck, skinShape } from '../../../engine/faces.js';
-import { checkAll } from '../../../engine/checks.js';
+import { checkAll, hipRatio } from '../../../engine/checks.js';
 import { CL, isSeated, strideOf, WALKS } from '../../../engine/anim.js';
 import { footWatch } from '../../../engine/foot-watch.js';
 import { AU, setSound } from '../../../engine/audio.js';
@@ -272,7 +272,7 @@ export function makeAdapter(A) {
     camera: () => ({ x: A.camera.position.x, y: A.camera.position.y, z: A.camera.position.z }),
     clips: () => { const cam = A.camera, fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       return peopleHere(A).map((m) => { const a = actionOf(m), p = m.getWorldPosition(new THREE.Vector3()), hips = m.getObjectByName('mixamorigHips'); let h;
-        if (hips) { const hy = hips.getWorldPosition(new THREE.Vector3()).y - (m.userData.ground || 0); if (!m.userData.hip0) m.userData.hip0 = 0.95 * (m.scale.y || 1); h = hy / m.userData.hip0; }
+        if (hips) { if (!m.userData.hip0) m.userData.hip0 = 0.95 * (m.scale.y || 1); h = hipRatio(m, m.userData.hip0); }   /* engine/checks.js */
         return { id: idOf(A, m), clip: a ? a.getClip().name : '', t: a ? (a.time % a.getClip().duration) / a.getClip().duration : 0, dist: Math.hypot(p.x - cam.position.x, p.z - cam.position.z), inView: fr.containsPoint(p.clone().setY(p.y + 1)), hips: h }; }); },
     audio: () => AU, setSound: (on) => setSound(on), talking: () => !$('dialogue').hidden,
   };

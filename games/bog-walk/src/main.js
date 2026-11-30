@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -10,7 +10,7 @@ import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { runQuiz, quizOpen, closeQuiz } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/bog-walk/src/main.js: Bog Walk 1904: The Tube. The script is docs/games/bog-walk.md, "The build script (agreed with the owner, 13 Nov 2026)".
@@ -117,8 +117,10 @@ $('goal').onclick = () => setGoal(goalText, true);
 function setClock(t) { $('clock').hidden = !t; $('clock').textContent = t || ''; }
 function say(who, text, ms = 4200) {   /* a line shown as a subtitle; in the Tube the speaker is heard, not seen, and in the water the voices come from the direction of the light */
   const el = $('sub'); el.textContent = who ? who + ': ' + text : text; el.classList.toggle('dim', !text); clearTimeout(subTimer); subTimer = setTimeout(() => el.classList.add('dim'), ms * (QUICK ? 0.4 : 1));
-  /* a named speaker is heard through the one story-voice path (engine/storyvoice.js); only the player's own lines keep the old murmur, and nothing is said for a narrator quote (who is empty) */
-  if (who && who !== 'You') SV.line(who, text, false);
+  /* a named speaker is heard through the one story-voice path (engine/storyvoice.js), and so is a line the story tells (who is empty), in the Narrator voice
+     keyed by its plain words (owner, 30 November 2026: "these cinematics arent read either"; they were left silent). Only the player's own lines keep the old murmur. */
+  if (!who) SV.line('', text, false);
+  else if (who !== 'You') SV.line(who, text, false);
   else if (MODE === 'tube' && who) voice(['rise', 'dark'].includes(N.phase) ? Math.max(-0.9, Math.min(0.9, -Math.sin(bearingToLight()) * 0.9)) : Math.random() * 1.2 - 0.6, true);
 }
 let toastTimer = 0;
@@ -135,7 +137,7 @@ const LOOK_SFX = {
   water: () => { for (let i = 0; i < 6; i++) setTimeout(() => drip(), 150 + i * 330); noiseHit(700, 0.8, 1.6, 0.04, 0, 0.3); },
   board: () => [0.5, 1.3, 2.1, 2.9].forEach((d) => tone(560, 560, 0.25, 'sine', 0.018, 0, d)),
 };
-const LOOK = makeLooks({ level: () => { S.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say('', t, 2800), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (MODE === 'tube' ? 68 : camera.aspect < 0.8 ? 76 : 66), eye: () => ({ x: S.x, y: S.eye, z: S.z, yaw: S.yaw, pitch: S.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(q.get('k') || 0.5);
@@ -499,7 +501,7 @@ function showLine() {
   $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who); SV.line(s.who || '', s.text, me);
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus({ preventScroll: true }); } else $('next').focus({ preventScroll: true });
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : (P_()?.npcs || []).find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: /^Sit/.test(talkWith.anim || '') });   /* the one dialogue model (engine/gesture.js): the gesture fits the line's mood and lasts as long as its voice; they react to yours */
 }
 function choose(s, c) { uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || [])); step++; if (step >= lines.length) endTalk(true); else showLine(); }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
@@ -537,7 +539,7 @@ function pickOrder(b) {
   if (PZ.i >= PZ.items.length) { $('pzmsg').textContent = PZ.years ? 'Yes! That is the order it happened.' : 'Yes! That is the journey of the water.'; $('pzdone').hidden = false; $('pzdone').focus({ preventScroll: true }); } else $('pzmsg').textContent = PZ.years ? 'Good. What came next?' : 'Good. ' + it[1] + ' What comes next?';
 }
 function openSort(set, done) {   /* set: { title, prompt, bins: [[key, label]], cards: [[text, key, reply]], pick } in the shared quiz (engine/quiz.js): four cards, a wrong pick shows the right one */
-  keys.clear(); const items = (set.pick || [0, 1, 2, 3]).map((i) => set.cards[i]).filter(Boolean).map(([text, key, reply]) => ({ q: text, note: set.prompt, opts: set.bins.map(([k, label]) => ({ t: label, ok: k === key })), why: reply }));
+  keys.clear(); const items = sortItems({ ...set, pick: set.pick || [0, 1, 2, 3] });   /* the shared builder (engine/quiz.js) */
   runQuiz({ title: set.title, items, sound: uiSound, fast: QUICK }).then(() => { if (done) done(); });
 }
 function closePuzzle(done) { if ($('puzzle').hidden) return; $('puzzle').hidden = true; $('pztray').hidden = false; if (done && PZ.done) { const f = PZ.done; PZ.done = null; f(); } }
@@ -686,16 +688,16 @@ function onTalked(n) {
 /* ---------- chapter 0: the station on Sunday evening ---------- */
 ON[10] = () => { unlock('who', true); rudyWaves(); };
 ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
   hideStorySkip = showCinematicSkip(() => {
-    EP++; N.turn = null; say('', '', 0); done();
+    EP++; N.turn = null; say('', '', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard);
   });
   return done;
 }
 ON[14] = async () => {   /* midnight: the sky goes dark, the last tram is done in Kingston, and Zeke goes to the valve */
   const P = PL.station; if (cur !== 'station') return; frozen = true; bars(true); setClock('Midnight'); const a = envNow, ep = EP;
-  const finish = storyScene(() => { setEnv(ENV.night); showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); frozen = false; refreshGoal(); });
+  const finish = storyScene(() => { setEnv(ENV.night); showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); frozen = false; refreshGoal(); }, ['Midnight. In Kingston, the last tram is done for the night.']);
   say('', 'Midnight. In Kingston, the last tram is done for the night.', 4600);
   const ok = await tween(5, (k) => setEnv(mixEnv(a, ENV.night, ease(k)))); if (!ok) return;
   showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); await wait(0.6); if (ep === EP) finish();
@@ -718,7 +720,7 @@ ON[20] = () => { setClock(''); say('Old Zeke', 'Let me tell you about the day th
 const RIDE = { on: false, v: 0 };
 ON[21] = async () => {   /* the first electric car glides out of the depot, with a hum and a bell, and the crowd cheers */
   const P = PL.kingston; if (cur !== 'kingston') return; frozen = true; bars(true); const car = P.car, ep = EP;
-  const finish = storyScene(() => { ON[21].c = 0; car.position.x = -20; setWorld({ motor: 0 }); frozen = false; setStage(22); });
+  const finish = storyScene(() => { ON[21].c = 0; car.position.x = -20; setWorld({ motor: 0 }); frozen = false; setStage(22); }, ['A hum. A bell. The doors open wide.', 'The car rolls out by itself. No mules! The crowd cheers.']);
   if (Math.abs(S.z) < 1.8) S.z = S.z < 0 ? -2.6 : 2.6; turnTo(-30, 0, 1.6);
   say('', 'A hum. A bell. The doors open wide.', 3400); bell(2); setWorld({ motor: 0.05 });
   await wait(1.4); if (ep !== EP) return; let x0 = car.position.x; const ok = await tween(9, (k) => { car.position.x = -46 + 26 * (1 - Math.pow(1 - k, 2)); const v = (car.position.x - x0) / Math.max(1e-3, 1 / 30); x0 = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= 0.08 * Math.sign(v + 1e-6); setMotor(Math.min(6, Math.abs(v))); if (k > 0.25 && !ON[21].c) { ON[21].c = 1; cheer(16); for (const n of P.extras) if (n.ctl && CL.Cheer) n.ctl.play(['Cheer', 'Clap', 'Wave'][(n.x * 10 | 0) % 3]); say('', 'The car rolls out by itself. No mules! The crowd cheers.', 4200); } if (!N.turn) S.yaw += (wrapA(Math.atan2(-(car.position.x - S.x), -(0 - S.z)) - S.yaw)) * 0.04; });
@@ -729,7 +731,7 @@ ON[23] = async () => {   /* the ride: on the front platform, down the street tow
   const finish = storyScene(() => {
     ON[23].a = ON[23].b = 0; car.position.x = 80; setWorld({}); RIDE.on = false; unlock('trams');
     captionOff(); hideHud(false); fadeTo('#000', 0, 600); S.eye = P.eye; S.x = car.position.x - 5.5; S.z = 3; setStage(24);
-  });
+  }, ['Ding, ding! Off we go.', 'The car glides down the street. People wave.', 'On toward the foot of King Street.']);
   const put = () => { S.x = car.position.x + 3.0; S.z = 0.05; S.eye = fl + 1.5; };   /* on the front platform, beside the motorman's controller, looking down the street */ put(); S.yaw = -PI / 2; S.pitch = 0; bell(2); setWorld({ motor: 0.06 });
   say('', 'Ding, ding! Off we go.', 3000); let lastX = car.position.x;
   const ok = await tween(20, (k, dt) => { car.position.x = -20 + 100 * ease(k); const v = (car.position.x - lastX) / Math.max(1e-3, dt); lastX = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= v * dt / 0.38; setMotor(Math.min(8, v)); put();
@@ -750,7 +752,7 @@ ON[54] = async () => {   /* a whistle: the special train comes in at ten to twel
   const finish = storyScene(() => {
     tr.position.z = P.spots.trainStop; setEnv(ENV.day); frozen = false; fadeTo('#000', 0, 0); unlock('paper', true); cue('sad');
     card('The morning after', ['The company paid for the burials and helped families.', 'Many people still felt someone had made a mistake.'], [{ t: 'Go on', go: () => { hideCard(); setStage(55); } }]);
-  });
+  }, ['A train whistle.', 'A special train came at ten to twelve. It brought coffins for the men.']);
   await wait(1.0); if (ep !== EP) return; say('', 'A train whistle.', 2600);
   const ok = await tween(10, (k, dt) => { tr.position.z = P.spots.trainStart + (P.spots.trainStop - P.spots.trainStart) * (1 - Math.pow(1 - k, 2)); setEnv(mixEnv(a, ENV.day, k)); if (Math.random() < dt * 4) { const c = new THREE.Vector3(); (tr.children[0].userData.chimney || tr).getWorldPosition(c); smoke.emit(c, new THREE.Vector3(0.3, 1.4, 0.2), { size: 0.8, grow: 3, life: 3, opacity: 0.45 }); } });
   if (!ok) return; whistle(0.6); say('', 'A special train came at ten to twelve. It brought coffins for the men.', 6000); await wait(6.2); if (ep !== EP) return;
@@ -760,7 +762,7 @@ ON[55] = () => endOffer(55, () => card('Chapter 5 is finished', ['Next, the same
 
 /* ---------- chapter 5: the ruins today ---------- */
 /* readBoard: see the close looks near bars() above */
-ON[65] = () => { unlock('journey', true); unlock('why', true); cue('end'); run([[1.4, () => card('The End', ['In 1904, 33 men died in the Tube at Bog Walk. 28 got out.', 'Nobody could say for sure why the water came. We remember the men.', 'Thank you for playing. Your journey is in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true })]]); };   /* no credit line on The end (owner, 21 Nov 2026): it is on the Credits page */
+ON[65] = () => { unlock('journey', true); unlock('why', true); cue('end'); run([[1.4, () => card('The End', ['In 1904, 33 men died in the Tube at Bog Walk. 28 got out.', 'Nobody could say for sure why the water came. We remember the men.', 'Thank you for playing. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true })]]); };   /* no credit line on The end (owner, 21 Nov 2026): it is on the Credits page */
 
 /* ---------- movement: keys, touch (left half is a stick, right half looks) and mouse drag to look ---------- */
 const solids = T.solids;
@@ -879,7 +881,7 @@ function tick(dt, clockDt = dt) {
     { const csT = N.cine ? 1 : 0; if (Math.abs(hand.cs - csT) > 0.002) hand.setCine(hand.cs + (csT - hand.cs) * Math.min(1, dt * 3)); } }   /* the torch shrinks a little while the bars are in */
   else { const fov = camera.aspect < 0.8 ? 76 : 66; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }
   if (!S.started && !RIDE.on && P_() && P_().titleView) { const tv = P_().titleView; camera.position.set(tv.x - Math.sin(ft * 0.08) * 2, tv.y, tv.z); camera.rotation.set(tv.pitch, tv.yaw + Math.sin(ft * 0.05) * 0.04, 0, 'YXZ'); }
-  else if (!LOOK.tick(dt)) { camera.position.set(S.x + Math.sin(ft * 43) * shake, S.eye + bob + Math.sin(ft * 57 + 1) * shake * 0.7, S.z); camera.rotation.set(S.pitch, S.yaw, Math.sin(ft * 31) * shake * 1.6, 'YXZ'); }
+  else if (!LOOK.tick(dt)) { camera.position.set(S.x + Math.sin(ft * 43) * shake, TC.eye(S.eye, talkWith && TC.on ? speakerHead(talkWith) : null, dt) + bob + Math.sin(ft * 57 + 1) * shake * 0.7, S.z); camera.rotation.set(S.pitch, S.yaw, Math.sin(ft * 31) * shake * 1.6, 'YXZ'); }
   if (MODE === 'tube') hand.keepLightInside(lightInside);
   if (MODE === 'tube') { const nearP = !locked() && !!nearPatch(); if (N.phase !== 'shot') { if ($('act').hidden === nearP) $('act').hidden = !nearP; if (nearP && $('act').textContent !== 'Scrape') $('act').textContent = 'Scrape'; } }   /* test views and checks set the Scrape button themselves */
   else { sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); for (const o of [sky.dome, sky.stars, sky.clouds]) o.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380); bubbleTick(time); }
@@ -914,7 +916,7 @@ const DEV = __DEV__ ? { THREE, q, $, S, N, T, PL, hand, keys, camera, scene, ren
   ensurePlace, enterPlace, enterTube, showNudgeAt, placeNudge, NUDGE, beginChapter, setStage, setEnv, showPerson, byId, startTalk, convo, leaveTalk, activate, look, openOrder, openSort, closePuzzle, closeQuiz, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeChapters2: closeChapters, closeCredits, unlock, saveGame, loadGame, applySave, panelsOpen, locked,
   auditPlace, auditHeld, auditSeated, snapMeshes, placeFaces, groundFeet, LANE, ZM, ZMIN, ZMAX, R, SAND, ENV, audioState: () => (AU.ctx ? AU.ctx.state : 'none'), wantsTalk, get modelsReady() { return modelsReady; }, ON, noticeTex } : null;
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
-addRecap({ items: [{ icon: '\uD83D\uDE8B', label: 'The first electric trams', page: 'trams', img: 'recap/trams.jpg' }, { icon: '\uD83D\uDCA7', label: 'The Tube', page: 'tube', img: 'recap/tube.jpg' }, { icon: '\uD83D\uDCF0', label: 'What the newspaper said', page: 'paper', img: 'recap/paper.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
+addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDE8B', label: 'The first electric trams', page: 'trams', img: 'recap/trams.jpg' }, { icon: '\uD83D\uDCA7', label: 'The Tube', page: 'tube', img: 'recap/tube.jpg' }, { icon: '\uD83D\uDCF0', label: 'What the newspaper said', page: 'paper', img: 'recap/paper.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });
