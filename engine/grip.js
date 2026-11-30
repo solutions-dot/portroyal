@@ -219,7 +219,7 @@ function palmNormal(model, side) {
   return rec[side].clone().applyQuaternion(hq);
 }
 const REST_J = new WeakMap(), WRIST = new WeakMap();   /* the hand bone -> its rest angle at the wrist */   /* a finger's middle or tip joint -> its rest pose, read once */
-export function relaxHand(model, side, curl = 0.5) {
+export function relaxHand(model, side, curl = 0.5, { fist = false } = {}) {   /* fist: close all three joints and the thumb round a handle (a pilot's wheel), every joint from its rest pose */
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!hand || !idx || !mid || !pky) return false;
   /* Repeatable, however often it is called (owner, 30 November 2026: "the fist is doing a weird spinning motion"). The curl is always made from the finger's
@@ -227,12 +227,15 @@ export function relaxHand(model, side, curl = 0.5) {
      tip joints (2 and 3) are curled: no clip drives them, and other code nudges them a little each frame, so each call sets them from their rest pose, read once.
      The knuckle (joint 1) is left to the clip, which also sets it again each time it plays, so the bend is taken up by the two joints beyond it. */
   const fingers = [];
-  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [0, 1.05, 0.75].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b && j > 0) fingers.push([b, a * curl * (fn === 'Index' ? 0.8 : 1)]); });
+  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) (fist ? [0.95, 1.15, 0.7] : [0, 1.05, 0.75]).forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b && (j > 0 || fist)) fingers.push([b, a * curl * (fn === 'Index' && !fist ? 0.8 : 1)]); });
   for (const [b] of fingers) { let q = REST_J.get(b); if (!q) REST_J.set(b, (q = b.quaternion.clone())); b.quaternion.copy(q); }
   model.updateMatrixWorld(true);
   const f = wp(mid).sub(wp(hand)).normalize(), n = palmNormal(model, side);
   const axis = new THREE.Vector3().crossVectors(f, n).normalize();
   for (const [b, a] of fingers) turnWorld(b, axis, a);
+  if (fist) {   /* the thumb closes across the front of the fingers: its joints turn about the hand's length, toward the palm */
+    for (const [k, ang] of [[2, 0.5], [3, 0.45]]) { const b = B('HandThumb' + k); if (!b) continue; let q = REST_J.get(b); if (!q) REST_J.set(b, (q = b.quaternion.clone())); b.quaternion.copy(q); b.updateMatrixWorld(true); turnWorld(b, f, side === 'Left' ? -ang : ang); }
+  }
   model.updateMatrixWorld(true);
   return true;
 }

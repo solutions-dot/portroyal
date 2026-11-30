@@ -61,7 +61,7 @@ export const DC8 = {
   finBox: [-23.3, 1.85, -13.0, 8.55], /* the model fin's extent in side view (x0, H0, x1, H1 above Y0), for its painted picture */ /* where the stripes climb the fin and end in the roundel, near the top of the fin's front (ref-1969-crew-and-dc8) */
   stripeEnd: 17.6, roofEnd: 18.3, /* both begin just behind the forward door, the cockpit area all white (photograph of 6Y-JGB, 25 November 2026; they ran on round the windscreen). Earlier: where the orange stripe and the yellow roof band stop; the nose beyond is white (photograph 6Y-JIJ, Airliners Gallery image 102905) */
   title: { x: 8.4, w: 6.2 },
-  flag: { x: -5.0 },
+  flag: { x: -14.5, dy: -0.3 },   /* low on the rear body, in the white under the window stripe, aft of the wing, where the registration goes (the 727 photograph 6Y-JMO and the 1969 postcard; owner, 30 November 2026: "flag placement is off"). It sat mid-body against the pink line */
   cockpit: { x: 19.45, front: 20.95, n: 0, painted: false }, /* the glass and its frames are the model's own (parts) */ /* the glass 2.0 to 3.5 m behind the tip, 0.57 to 1.14 m above the body's centre line, its front edge leaning back (the model) */ /* as on the DC-9: just ahead of the door, high on the nose */ /* side panes and the windscreen block: high on the nose, above the window line (photograph 6Y-JIJ) */
 };
 export const DC9 = {

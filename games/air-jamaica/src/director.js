@@ -23,7 +23,7 @@ function sampleKeys(keys, t) {
   }
   return keys[keys.length - 1].slice(1);
 }
-export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66 }) {
+export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66, onCaption = null }) {   /* onCaption(caption): a new caption shows (main.js: the speaker's lips, engine/gesture.js filmLine) */
   const D = { on: false, paused: false, time: 0, key: null, fast };
   const FV = sharedVoice();   /* the narrator: engine/filmvoice.js */
   let rumble = null,
@@ -68,6 +68,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   D.hideSkip = () => hideSkip?.();
   D.stop = () => {
     FV.stop();
+    if (D.caption) { D.caption = null; onCaption?.(null, D.key); }
     D.hideSkip();
     const Q = world && world();
     if (D.on && Q) Q.films?.[D.key]?.(-1, Q);   // put the place back as play expects it
@@ -120,6 +121,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       }
     const caption = [...F.captions].reverse().find((c) => t >= c[0]);
     $("sub").textContent = caption?.[1] || "";
+    if (caption !== D.caption) { D.caption = caption; onCaption?.(caption || null, D.key); }
     if (!D.fast) {
       FV.syncScore(D.key, () => D.time);
       FV.sync(caption, () => Math.max(0, D.time - caption[0]), D.key);

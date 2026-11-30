@@ -25,7 +25,7 @@ const M = {
   glassIn: (() => { const m = new THREE.MeshStandardMaterial({ color: 0x9fb8c4, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false }); m.userData.noGlow = true; return m; })(),
 };
 /* the instrument panel's picture: left pilot's six main dials, the engine strip in the middle (four columns for four engines), the right pilot's six */
-function dialsTexture(kind = "pilot") {
+function dialsTexture(kind = "pilot", meta = []) {   /* meta: each dial's place in the picture, for the moving needles laid over it (buildCockpit) */
   return cv(1024, 360, (x, W, H) => {
     x.fillStyle = "#3b4044"; x.fillRect(0, 0, W, H); /* mid grey, as in the photographs (it was nearly black) */
     const dial = (cx, cy, r, label, needle = 0.3, style = "plain") => {
@@ -37,7 +37,7 @@ function dialsTexture(kind = "pilot") {
         x.fillStyle = "#7a5a3a"; x.fillRect(cx - r, cy, r * 2, r);
         x.strokeStyle = "#f4f4f0"; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.stroke();
         x.restore();
-        x.strokeStyle = "#f1c232"; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - r * 0.5, cy); x.lineTo(cx - r * 0.15, cy); x.lineTo(cx, cy + r * 0.12); x.lineTo(cx + r * 0.15, cy); x.lineTo(cx + r * 0.5, cy); x.stroke();
+        meta.push({ cx, cy, r, label: "HORIZON" });
         return;
       }
       x.strokeStyle = "#e8e6dc"; x.lineWidth = 2;
@@ -45,9 +45,8 @@ function dialsTexture(kind = "pilot") {
         const a = (i / 12) * Math.PI * 2;
         x.beginPath(); x.moveTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); x.lineTo(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * r * 0.92); x.stroke();
       }
-      x.strokeStyle = "#f4f2e8"; x.lineWidth = 4;
-      const a = needle * Math.PI * 2 - Math.PI / 2;
-      x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7); x.stroke();
+      meta.push({ cx, cy, r, label });   /* the needle is a part of its own, so it can move (owner, 30 November 2026: "there is no dial movement") */
+      void needle;
       x.fillStyle = "#e8e6dc"; x.font = "bold " + Math.round(r * 0.26) + "px sans-serif"; x.textAlign = "center"; x.fillText(label, cx, cy + r * 0.52);
     };
     const R = 56, top = 100, bot = 250;
@@ -163,6 +162,58 @@ function overheadTexture() {
   });
 }
 const PILOT_Z = -0.5;   /* the pilots' seats along the room (it was -0.15) */
+/* The panel's moving parts (owner, 30 November 2026: "there is no dial movement even though you would already be flying"): a needle over each dial, the
+   horizon as a disc that tilts and slides, the landing gear lever and its three green lights. set({ alt (m), kt, fpm, hdg (deg), roll, pitch (rad), thrust
+   [4 values 0 to 1], gear 0 (up) to 1 (down), t }) moves them. The panel picture is 1024 by 360 for 2.3 by 0.82 m. */
+function instruments(pan, meta) {
+  const U = (px) => (px / 1024 - 0.5) * 2.3, V = (py) => (0.5 - py / 360) * 0.82, K = 2.3 / 1024;
+  const cream = new THREE.MeshBasicMaterial({ color: 0xf4f2e8, side: THREE.DoubleSide }); cream.userData.noGlow = true;
+  const needles = [], horizon = [];
+  const hTex = cv(64, 256, (x, W, H) => { x.fillStyle = "#4b86c9"; x.fillRect(0, 0, W, H / 2); x.fillStyle = "#7a5a3a"; x.fillRect(0, H / 2, W, H / 2); x.fillStyle = "#f4f4f0"; x.fillRect(0, H / 2 - 2, W, 4); for (const d of [-40, -20, 20, 40]) { x.fillRect(W * 0.35, H / 2 + d - 1, W * 0.3, 2); } });
+  hTex.repeat.set(1, 0.5); hTex.wrapS = hTex.wrapT = THREE.ClampToEdgeWrapping;
+  const chev = cv(128, 64, (x, W, H) => { x.clearRect(0, 0, W, H); x.strokeStyle = "#f1c232"; x.lineWidth = 6; x.beginPath(); x.moveTo(8, H / 2); x.lineTo(44, H / 2); x.lineTo(W / 2, H / 2 + 12); x.lineTo(W - 44, H / 2); x.lineTo(W - 8, H / 2); x.stroke(); });
+  /* the right-hand pilot's group is drawn first and then partly covered by the engine block (x 452 to 698) and the gear panel (x 706 to 798, down to 244):
+     a dial under them gets no moving parts, or they showed through on top */
+  const ENGINE_ROWS = /^(EPR|N1|EGT|N2|FF)$/, covered = (d) => (!ENGINE_ROWS.test(d.label) && d.cx > 452 - d.r * 0.3 && d.cx < 698 + d.r * 0.3) || (d.cx > 706 && d.cx < 798 && d.cy < 244);
+  meta.filter((d) => !covered(d)).forEach((d, i) => {
+    const r = d.r * K, at = (m, z) => { m.position.set(U(d.cx), V(d.cy), z); pan.add(m); return m; };
+    if (d.label === "HORIZON") {
+      const disc = at(new THREE.Mesh(new THREE.CircleGeometry(r * 0.92, 28), new THREE.MeshBasicMaterial({ map: hTex })), 0.003); disc.material.userData.noGlow = true;
+      at(new THREE.Mesh(new THREE.PlaneGeometry(r * 1.3, r * 0.65), new THREE.MeshBasicMaterial({ map: chev, transparent: true, depthWrite: false })), 0.006);
+      horizon.push(disc); return;
+    }
+    const len = r * 0.72, geo = new THREE.PlaneGeometry(Math.max(0.004, r * 0.08), len); geo.translate(0, len / 2, 0);
+    const n = at(new THREE.Mesh(geo, cream), 0.004);
+    at(new THREE.Mesh(new THREE.CircleGeometry(r * 0.1, 10), new THREE.MeshBasicMaterial({ color: 0x2a2c2d })), 0.005);
+    const col = d.cx > 452 && d.cx < 698 ? Math.round((d.cx - 483) / 61) : -1;
+    needles.push({ m: n, label: d.label, col, side: d.cx < 512 ? 0 : 1, seed: i * 1.7 });
+  });
+  /* the gear lever: a wheel-shaped knob in its slot (UP at the top, DN at the bottom), and the three lights beside it */
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 14), new THREE.MeshStandardMaterial({ color: 0xe9e7df, roughness: 0.5 })); knob.rotation.x = Math.PI / 2; pan.add(knob);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0x9aa0a0, metalness: 0.5 })); pan.add(stem);
+  const lights = [0, 1, 2].map((k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(14 * K, 18 * K), new THREE.MeshBasicMaterial({ color: 0x1f4a2a })); m.position.set(U(783), V(69 + k * 30), 0.003); pan.add(m); return m; });
+  const ROW = { EPR: [0.12, 0.55], N1: [0.15, 0.55], EGT: [0.16, 0.45], N2: [0.3, 0.42], FF: [0.06, 0.55] };
+  const set = (S) => {
+    const t = S.t || 0;
+    for (const n of needles) {
+      let turn = 0;
+      if (n.col >= 0) { const [b, sp] = ROW[n.label] || [0.2, 0.5], th = (S.thrust || [0.4, 0.4, 0.4, 0.4])[n.col]; turn = b + sp * th + 0.004 * Math.sin(t * 2.1 + n.seed); }
+      else if (n.label === "SPEED") turn = 0.06 + 0.84 * Math.min(380, Math.max(0, S.kt || 0)) / 400 + 0.003 * Math.sin(t * 1.3 + n.seed);
+      else if (n.label === "ALT") turn = (((S.alt || 0) * 3.281) % 1000) / 1000;   /* one turn for every thousand feet */
+      else if (n.label === "VERT") turn = 0.75 + 0.25 * Math.max(-1, Math.min(1, (S.fpm || 0) / 3000));   /* level at nine o'clock, down below it */
+      else if (n.label === "HDG") turn = ((S.hdg ?? 120) % 360) / 360;
+      else if (n.label === "TURN") turn = 0.5 - (S.roll || 0) * 1.2;
+      n.m.rotation.z = -turn * Math.PI * 2;
+    }
+    for (const h of horizon) { h.rotation.z = -(S.roll || 0); hTex.offset.y = 0.25 + Math.max(-0.2, Math.min(0.2, (S.pitch || 0) * 1.6)); }
+    const gk = Math.max(0, Math.min(1, S.gear || 0)), gy = V(64 + 116 * gk);
+    knob.position.set(U(752), gy, 0.03); stem.position.set(U(752), gy, 0.012);
+    const on = gk >= 1 && (S.gearT ?? 99) > 1.6;   /* the lights come on when the wheels are down and locked */
+    for (const l of lights) l.material.color.setHex(on ? 0x3cff6a : 0x1f4a2a), (l.userData.glow = on);
+  };
+  set({ alt: 230, kt: 190, fpm: -1200, roll: 0, pitch: -0.05, thrust: [0.4, 0.4, 0.4, 0.4], gear: 0 });
+  return { set };
+}
 export function buildCockpit() {
   const g = grp();
   /* the shell: floor, ceiling, back wall with the door; the nose and its windscreen, the side walls with their windows */
@@ -215,26 +266,36 @@ export function buildCockpit() {
   for (let i = 0; i < 6; i++) cyl(0.018, 0.02, 0.03, M.knob, -0.25 + i * 0.1, 1.08, -1.84, g, 10).rotation.x = Math.PI / 2;
   for (const s of [-1, 1]) for (const [dx, c] of [[0, 0xff3a2a], [0.07, 0xffb020]]) { const l = box(0.05, 0.035, 0.02, new THREE.MeshBasicMaterial({ color: c }), s * (0.82 + dx), 1.05, -1.86, g); l.userData.glow = true; }
   /* the main panel: flat across the front, tilted back, the pilots' dials either side and the engine dials in a block of four columns in the middle */
-  const dialTex = dialsTexture();
+  const dialMeta = [], dialTex = dialsTexture("pilot", dialMeta);
   const pan = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.82), new THREE.MeshStandardMaterial({ map: dialTex, roughness: 0.6, emissive: 0xffffff, emissiveMap: dialTex, emissiveIntensity: 0.16 }));
   pan.position.set(0, 0.56, -1.8);
   pan.rotation.x = -0.22;
   g.add(pan);
+  g.userData.instruments = instruments(pan, dialMeta);
   box(2.34, 0.92, 0.3, M.panel, 0, 0.5, -2.12, g); /* behind the tilted dial face, so its top row is not buried */
   /* the centre pedestal, wide and long, running back between the seats: the four throttle levers with black knobs at its front, the flap lever, the red
      speed-brake lever, then the radio panels with rows of knobs further back (as in the photograph) */
   box(0.62, 0.62, 1.5, M.panelLight, 0, 0.31, -0.98, g);
   const top = box(0.58, 0.04, 1.46, M.panel, 0, 0.63, -0.98, g); top.rotation.x = 0.06;
+  /* the throttle quadrant (owner, 30 November 2026: "the levers dont look correct"): a raised, curved plate at the front of the pedestal with four slots, and in
+     each a throttle lever, pivoted under the plate, with a black paddle handle and its engine's number. They move with the engines' power (setThrottles):
+     forward for power, back for idle. Beside them the flap lever (a white knob) and the red speed-brake lever. */
+  const quad = grp(g, 0, 0.66, -1.42);
+  { const sh = new THREE.Shape(); sh.moveTo(-0.24, 0); sh.lineTo(0.24, 0); sh.lineTo(0.24, 0.05); sh.lineTo(-0.24, 0.05); sh.closePath();
+    const arc = box(0.42, 0.06, 0.3, M.panel, 0, 0.03, 0, quad); arc.rotation.x = 0.0; void sh;
+    for (let i = 0; i < 4; i++) box(0.018, 0.004, 0.24, solid(0x050606, 0.9), -0.15 + i * 0.1, 0.062, 0, quad);   /* the slots */
+    for (let i = 0; i < 4; i++) { const tag = box(0.03, 0.003, 0.02, solid(0xe8e6dc, 0.6), -0.15 + i * 0.1 + 0.03, 0.062, 0.13, quad); void tag; } }
+  const throttles = [];
   for (let i = 0; i < 4; i++) {
-    const x = -0.15 + i * 0.1;
-    const l = box(0.025, 0.025, 0.34, M.metal, x, 0.76, -1.42, g);
-    l.rotation.x = -0.5;
-    mesh(new THREE.SphereGeometry(0.035, 10, 8), M.knob, x, 0.86, -1.28, g);
+    const pv = grp(quad, -0.15 + i * 0.1, 0.02, 0);   /* the pivot, inside the quadrant */
+    box(0.014, 0.2, 0.014, M.metal, 0, 0.1, 0, pv);   /* the lever */
+    box(0.05, 0.028, 0.032, M.knob, 0, 0.205, 0.0, pv);   /* the paddle handle, black */
+    box(0.054, 0.006, 0.036, solid(0x2a2c2d, 0.5), 0, 0.22, 0.0, pv);
+    pv.rotation.x = -0.25; throttles.push(pv);
   }
-  const fl = box(0.025, 0.025, 0.3, M.metal, 0.25, 0.74, -1.22, g); fl.rotation.x = -0.35;
-  mesh(new THREE.SphereGeometry(0.03, 8, 6), M.knob, 0.25, 0.82, -1.1, g);
-  const sb = box(0.025, 0.025, 0.28, M.metal, -0.25, 0.74, -1.12, g); sb.rotation.x = -0.3;
-  mesh(new THREE.SphereGeometry(0.032, 8, 6), M.red, -0.25, 0.81, -1.0, g);
+  const flap = grp(quad, 0.27, 0.02, 0.06); box(0.014, 0.16, 0.014, M.metal, 0, 0.08, 0, flap); mesh(new THREE.SphereGeometry(0.022, 10, 8), solid(0xe8e6dc, 0.5), 0, 0.17, 0, flap); flap.rotation.x = 0.2;
+  const sbk = grp(quad, -0.27, 0.02, 0.08); box(0.014, 0.15, 0.014, M.metal, 0, 0.075, 0, sbk); mesh(new THREE.SphereGeometry(0.024, 10, 8), M.red, 0, 0.16, 0, sbk); sbk.rotation.x = 0.25;
+  g.userData.setThrottles = (k, brake = 0) => { for (const t of throttles) t.rotation.x = -0.05 - 0.55 * k; sbk.rotation.x = 0.25 + 0.6 * brake; };   /* k: 0 idle (back) to 1 full power (forward) */
   for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) cyl(0.017, 0.017, 0.02, M.knob, -0.2 + c * 0.1, 0.66 + r * 0.008, -0.86 + r * 0.14, g, 8);
   const tw = cyl(0.07, 0.07, 0.03, M.trim, 0.31, 0.62, -0.7, g, 14); tw.rotation.z = Math.PI / 2;
   /* control columns, a wheel on each; rudder pedals under the panel; seats; the overhead panel */

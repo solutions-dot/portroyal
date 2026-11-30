@@ -38,8 +38,36 @@ const M = {
 };
 /* the sky outside each window: bright blue going pale at the bottom, with a few clouds below */
 function skyTexture(dusk) {
-  if (dusk) /* evening over the sea near Kingston: a deep blue sky going gold and pink at the horizon, the sea dark below, a line of lights along the coast */
-    return cv(128, 192, (x, W, H) => {
+  if (dusk) /* evening over the sea near Kingston (owner, 30 November 2026: "better visuals out the window"): a deep blue sky going violet, pink and gold to
+     the horizon, long cloud streaks lit from below, the sun low over the sea with its glittering path, the Blue Mountains dark against the glow with the
+     lights of Kingston and the coast at their foot, the sea darkening toward the plane. It wraps left to right, so it can drift past the window. */
+    return cv(512, 512, (x, W, H) => {
+      const HZ = H * 0.6, wrap = (fn) => { for (const dx of [0, -W, W]) { x.save(); x.translate(dx, 0); fn(); x.restore(); } };
+      const g = x.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, "#1c2a55"); g.addColorStop(0.45, "#5a4f86"); g.addColorStop(0.75, "#d07c78"); g.addColorStop(0.93, "#f4b15c"); g.addColorStop(1, "#fbd08a");
+      x.fillStyle = g; x.fillRect(0, 0, W, HZ);
+      const sx = W * 0.28, sy = HZ - 10;   /* the sun, half down into the haze */
+      wrap(() => { const sg = x.createRadialGradient(sx, sy, 2, sx, sy, 120); sg.addColorStop(0, "rgba(255,240,200,1)"); sg.addColorStop(0.12, "rgba(255,214,140,.9)"); sg.addColorStop(0.4, "rgba(250,170,100,.35)"); sg.addColorStop(1, "rgba(250,150,100,0)"); x.fillStyle = sg; x.fillRect(sx - 130, sy - 130, 260, 260); });
+      let r = 11; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      for (let k = 0; k < 26; k++) {   /* cloud streaks: long, thin, lit pink and gold on their undersides */
+        const cx = R() * W, cy = H * 0.12 + R() * HZ * 0.7, len = 60 + R() * 160, th = 3 + R() * 7, warm = cy / HZ;
+        wrap(() => { const cg = x.createLinearGradient(0, cy - th, 0, cy + th); cg.addColorStop(0, `rgba(${Math.round(90 + 120 * warm)},${Math.round(80 + 70 * warm)},${Math.round(130 - 30 * warm)},.55)`); cg.addColorStop(1, `rgba(255,${Math.round(150 + 60 * warm)},${Math.round(120 + 20 * warm)},.75)`);
+          x.fillStyle = cg; x.beginPath(); x.ellipse(cx, cy, len, th, 0, 0, Math.PI * 2); x.fill(); });
+      }
+      /* the Blue Mountains along the horizon, layered: a far pale ridge and a nearer dark one */
+      for (const [base, amp, col, seed] of [[HZ - 2, 34, "#6a4f6e", 3], [HZ + 1, 22, "#2f2840", 7]]) {
+        x.fillStyle = col; x.beginPath(); x.moveTo(0, HZ + 4);
+        for (let px = 0; px <= W; px += 4) { const t = (px / W) * Math.PI * 2, h = amp * (0.55 + 0.25 * Math.sin(t * 2 + seed) + 0.15 * Math.sin(t * 5 + seed * 2) + 0.05 * Math.sin(t * 13 + seed)) * (px > W * 0.42 ? 1 : 0.25 + 0.75 * (px / (W * 0.42))); x.lineTo(px, base - h); }
+        x.lineTo(W, HZ + 4); x.closePath(); x.fill();
+      }
+      /* the sea: dark blue going darker toward the plane, a glitter path under the sun */
+      const sg2 = x.createLinearGradient(0, HZ, 0, H); sg2.addColorStop(0, "#3c3d5c"); sg2.addColorStop(0.3, "#23284a"); sg2.addColorStop(1, "#0f1428"); x.fillStyle = sg2; x.fillRect(0, HZ + 2, W, H - HZ);
+      for (let k = 0; k < 160; k++) { const y = HZ + 4 + Math.pow(R(), 1.6) * (H - HZ) * 0.8, spread = 6 + (y - HZ) * 0.35, px = sx + (R() - 0.5) * 2 * spread, w = 3 + R() * 10 * (1 - (y - HZ) / H);
+        wrap(() => { x.fillStyle = `rgba(255,${Math.round(190 + R() * 50)},140,${(0.25 + R() * 0.5) * (1 - (y - HZ) / (H - HZ))})`; x.fillRect(px - w / 2, y, w, 1.5); }); }
+      /* the lights of Kingston and the coast at the mountains' foot: warm points with a soft glow, in clusters, the city the brightest */
+      for (let k = 0; k < 120; k++) { const cl = R(), px = W * (0.5 + 0.45 * cl) + (R() - 0.5) * 30, py = HZ + 1 + R() * 3, a = cl > 0.6 ? 0.95 : 0.7;
+        wrap(() => { const lg = x.createRadialGradient(px, py, 0, px, py, 4); lg.addColorStop(0, `rgba(255,226,150,${a})`); lg.addColorStop(1, "rgba(255,200,120,0)"); x.fillStyle = lg; x.fillRect(px - 4, py - 4, 8, 8); }); }
+    });
+  return cv(128, 192, (x, W, H) => {
       const g = x.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, "#28386a"); g.addColorStop(0.45, "#c77a74"); g.addColorStop(0.58, "#f3b25e"); g.addColorStop(0.6, "#2c3150"); g.addColorStop(1, "#151a2c");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -111,7 +139,8 @@ export function buildCabin(opts = {}) {
   const H = CABIN.half, L = CABIN.front, B = CABIN.back + 0.05, len = B - L, mid = (B + L) / 2;
   box(H * 2, 0.04, len, M.floor, 0, -0.02, mid, g);
   /* the side walls: a lower panel, the window belt, and the curve up to the bins */
-  const sky = new THREE.MeshBasicMaterial({ map: skyTexture(opts.dusk) }), blinds = {};
+  const skyTex = skyTexture(opts.dusk); skyTex.wrapS = THREE.RepeatWrapping; skyTex.repeat.set(opts.dusk ? 0.5 : 1, 1);
+  const sky = new THREE.MeshBasicMaterial({ map: skyTex }), blinds = {};
   sky.userData.noGlow = true;
   for (const s of [-1, 1]) {
     box(0.06, 2.18, len, M.wall, s * H, 1.09, mid, g);
@@ -119,7 +148,7 @@ export function buildCabin(opts = {}) {
       /* each window beside the seated passenger's head, forward of his seat back and above the one in front: they sat behind the seat backs, at their
          height, so the seats hid every window (owner, 25 November 2026: "no windows") */
       const WY = 1.18, WZ = z - 0.08;
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.34), sky);
+      const w = new THREE.Mesh(new THREE.CircleGeometry(0.135, 28), sky); w.scale.y = 1.35;   /* an oval that fits inside the frame: a rectangle's corners stood out past it as dark triangles */
       w.position.set(s * (H - 0.032), WY, WZ);
       w.rotation.y = -s * Math.PI / 2;
       g.add(w);
@@ -154,6 +183,7 @@ export function buildCabin(opts = {}) {
   void ct;
   const plates = {}, lids = {};
   g.userData.parts = { plates, lids, blinds };
+  g.userData.sky = opts.dusk ? skyTex : null;   /* the evening view drifts slowly past the windows (places.js lastflight): the plane is moving */
   if (opts.trolley !== false) {
   /* the chef's trolley: a steel cart with a white cloth on top, the five dishes of the menu, each under a silver dome */
   const T = CABIN.trolley, cart = grp(g, T.x, 0, T.z);

@@ -365,6 +365,8 @@ JOURNAL.push(
     source: "worldbank",
   },
 );
+/* who says a film's named lines, by the body that plays them (main.js filmSpeaker): their lips follow the clip, which is recorded in their own voice */
+export const FILM_SPEAKERS = { "Captain Ross": "aj_ross", "The first officer": "aj_first" };
 export const CARDS = {
   takeoff: { title: "The first flight leaves", lines: ["The ground crew pull the steps away.", "The plane rolls out to the runway and takes off."], scary: false },
   landing: { title: "Coming in to land", lines: ["The DC-8 comes down over the sea to the runway at Kingston.", "You watch from the flight deck."], scary: false },
@@ -417,17 +419,25 @@ FILMS.landing = {
     [34, "The pilots slow the plane."],
     [41, "Captain Ross: “Welcome home to Jamaica.”"],
   ],
+  /* the camera follows the words (owner, 30 November 2026: "the entire landing sequence needs to be visually fixed and match the spoken word"): out of the
+     windscreen at the sea and the strip of land, down to the gear lever as it goes down ("Wheels down", the three green lights), back out to the runway
+     growing, and down to the throttles as the pilots pull them back and the reversers roar ("The pilots slow the plane") */
   shots: [
     { t: 0, p: [0.0, 1.4, 0.55], look: [0.0, 1.25, -4] },
-    { t: 7, p: [0.15, 1.35, 0.3], look: [0.0, 1.25, -5] },
+    { t: 7.5, p: [0.12, 1.36, 0.3], look: [0.0, 1.24, -5] },
+    { t: 9.6, p: [0.3, 1.28, -0.2], look: [0.52, 0.72, -1.8] },
+    { t: 12, p: [0.3, 1.28, -0.2], look: [0.52, 0.72, -1.8] },
+    { t: 14, p: [0.05, 1.36, 0.3], look: [0.0, 1.22, -5] },
     { t: 22, p: [0.0, 1.35, 0.3], look: [0.0, 1.2, -6] },
     { t: 30, p: [0.0, 1.38, 0.3], look: [0.0, 1.15, -6] },
-    { t: 38, p: [-0.15, 1.4, 0.35], look: [-0.5, 1.2, -4] },
+    { t: 33.5, p: [0.12, 1.25, -0.45], look: [0.0, 0.8, -1.42] },
+    { t: 37, p: [0.12, 1.25, -0.45], look: [0.0, 0.8, -1.42] },
+    { t: 40, p: [-0.15, 1.4, 0.35], look: [-0.5, 1.2, -4] },
     { t: 46, p: [-0.15, 1.4, 0.35], look: [-0.3, 1.2, -4] },
   ],
-  fov: [[0, 62], [22, 64], [46, 62]],
+  fov: [[0, 62], [7.5, 62], [9.6, 48], [12, 48], [14, 62], [22, 64], [30, 62], [33.5, 52], [37, 52], [40, 62], [46, 62]],
   acts: [],
-  sounds: [[0.3, "begin"], [9, "drum"], [28.3, "drum"], [29, "jet"], [34, "jet"]],
+  sounds: [[0.3, "begin"], [9.4, "drum"], [28.3, "drum"]],   /* the gear going down, the bump; the engines are a continuous sound (places.js Q.jetLevel) */
   duration: 46,
 };
 /* the new colours, shown off at the start of chapter 3 (owner, 25 November 2026: "a brief cinematic entrance of the new plane look"): the camera

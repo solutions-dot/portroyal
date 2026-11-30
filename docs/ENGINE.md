@@ -1065,3 +1065,6 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 - `jetEngines(level)` (`engine/audio.js`) is the continuous sound of jet engines, 0 to 1, called every frame by a film that has a jet in it and with 0 when it pauses or stops.
 - `reachTo(model, side, T, pole)`: with a pole (a world direction for the elbow) the elbow is placed on the pole's side, so it bends the same way whatever the clip left; without one it behaves as before.
 - `steadyBones(model, names, maxDeg)`: no listed bone turns more than maxDeg in a frame. Call it last. Air Jamaica's stewardesses use it on the hips, spine, left shoulder, arm, hand and fingers, so a clip's hard cut (a wave) never snaps the hand; the neck and head stay free for glances and blinks.
+- `relaxHand(model, side, curl, { fist: true })` closes all three joints and the thumb round a handle.
+- `jetExhaust()` (`engine/exhaust.js`): the trail of smoke or haze behind jet engines at work; `emit(pos, back, level, dt)` per engine each frame, then `tick(dt)`.
+- `DC.filmLine(text, find)` (`engine/gesture.js`): a film caption that names its speaker moves that person's face and lips with the clip; call it when the caption changes.

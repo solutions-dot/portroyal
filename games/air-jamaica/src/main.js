@@ -32,7 +32,7 @@ import { buildPlace, mergePlace, PLACE_BEDS } from "./places.js";
 import { setPlaneParts } from "./planes.js";   /* the DC-8 parts taken from the owner's model */
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
-import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, QUIZZES, LINE_MOOD } from "./content.js";
+import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, QUIZZES, LINE_MOOD, FILM_SPEAKERS } from "./content.js";
 import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import * as P from "./props.js";
@@ -520,7 +520,9 @@ function filmRead(key) {
   DIR.stop();
   readWhatHappened(card, { what: FILMS[key].read, go: () => filmEnd(key), pairs: true });   /* the standard What happened card (engine/scene-warning.js) */
 }
-const DIR = createDirector({ camera, world: () => world(), fast: QUICK, reduced, finish: filmEnd, read: filmRead, fov: playFov });
+/* a film caption with a speaker moves that person's lips (engine/gesture.js filmLine; content.js FILM_SPEAKERS says which body is whose) */
+const filmSpeaker = (name) => { const look = FILM_SPEAKERS[name], Q = world(); const n = look && Q && [...Q.people, ...Q.extras].find((e) => e.look === look || e.id === look); return (n && n.m && n.m.visible && n.m) || null; };
+const DIR = createDirector({ camera, world: () => world(), fast: QUICK, reduced, finish: filmEnd, read: filmRead, fov: playFov, onCaption: (c) => DC.filmLine(c ? c[1] : null, filmSpeaker) });
 /* a step that is a card, a scene or the quiz, not something to walk to */
 async function waits(st) {
   const row = STEPS[st],

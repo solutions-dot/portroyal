@@ -184,6 +184,15 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, level 
     who = sp !== undefined && sp !== o.body ? sp : o.body, listener = sp !== undefined && sp !== o.body ? o.body : null, mood = (g && g.mood) || (line && moodOf({ say: line.text, mood: line.mood || moods[line.text] }, o.scene)) || 'calm';
     if (line && line.who && !o.isMe) setTalkFocus(who || null);   /* the talk camera turns to whoever says this line (engine/talk-cam.js) */
     if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else if (who) { faces.speak(who, { mood, scene: o.scene }); if (listener) faces.listen(listener, { mood, scene: o.scene }); } else faces.listen(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '', face: o.body ? faceIssues(o.body, { speaking: !!(line.who && !o.isMe) }).join('; ') : '' }); return g; };
+  /* filmLine(text, find): a film's caption (owner, 30 November 2026: "ensure all the narration by cast members is lips synced too"). A caption that names its
+     speaker ("Captain Ross: “Welcome home.”") makes that person's face speak, so their lips follow the clip that plays (its lip track, engine/face.js);
+     find(name) gives their body, or null when they are not in the scene. Any other caption, or none, leaves every face resting. Call it when the caption changes. */
+  api.filmLine = (text, find) => {
+    const m = typeof text === 'string' && text.match(/^([^:“"]{2,40}):\s*[“"]?(.*?)[”"]?\s*$/), body = m && find ? find(m[1].trim()) : null;
+    if (!body) { faces.quiet(); return null; }
+    faces.speak(body, { mood: moodOf({ say: m[2], mood: moods[m[2]] }) || 'calm' });
+    return body;
+  };
   return api;
 }
 
