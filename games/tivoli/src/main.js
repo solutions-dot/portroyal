@@ -1,4 +1,4 @@
-import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
 import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -33,11 +33,11 @@ import { initStory, nextChapter, unlock as unlockPage, hasSave, saveProgress, op
 import { CHAPTERS, JOURNAL } from './content.js';
 import { headTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';
 import { walkRoute } from '../../../engine/placement.js';
-import { hideIntro, WALKS, CH, setupCh1, begin as ch1Begin, leaveChapter as ch1Leave, tick as ch1Tick, onTalked as ch1Talked, devSkip as ch1Skip, lifeTick, guideTarget, talkedNow, orderNow, storyNeeds } from './ch1.js';
+import { reveal as ch1Reveal, WALKS, CH, setupCh1, begin as ch1Begin, leaveChapter as ch1Leave, tick as ch1Tick, onTalked as ch1Talked, devSkip as ch1Skip, lifeTick, guideTarget, talkedNow, orderNow, storyNeeds } from './ch1.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { lifeTest, lifeBodies, LIFE } from './life.js';   // dev only: ?test=ambient (LIFE: whose bodies the next chapter needs)
 import { FILM, playFilm, filmTick, filmAfter, MOVING, FLAT, WATERFRONT } from './film.js';   /* the short films (moving day, the flat at night, the waterfront) */
-import { FIGHT, CONTACT, positions as fightPositions, routes as fightRoutes, wire as wireFight, openCard as fightOpen, tick as fightTick, after as fightAfter, skip as fightSkip, begin as fightBegin } from './fight.js';   // the May 2010 street scene
+import { FIGHT, CONTACT, positions as fightPositions, routes as fightRoutes, wire as wireFight, openCard as fightOpen, tick as fightTick, after as fightAfter, skip as fightSkip, begin as fightBegin, leave as fightLeave } from './fight.js';   // the May 2010 street scene
 import { clipInfo, sceneCheck } from './scenecheck.js';
 import { strideOf, pace as gamePace, WALKS as WALK_CLIPS } from './walk.js';   // dev only: the street scene checks (?test=scene, ?test=clipinfo)
 import { auditCloth, auditWalk, skinProbe, overlapSolids, sinkCheck, CLOTH_SKIP } from './checks.js';
@@ -149,8 +149,10 @@ function chapterEnd(id, end) {   /* chapter 4 ends that night in Gran Ivy's flat
 }
 function chapterEndCard(id, end) {   /* the end of a walking chapter: what happened, then Next chapter (as in every game), after a short pause on a clear screen and with no "Stay here" (engine/chapter-end.js) */
   const nx = CHAPTERS.find((c) => c.id === id + 1 && c.playable); if (!nx) cue('end');   /* the last chapter: the closing phrase */
-  offerNextChapter({ clear: () => !panelOpen() && $('chcard').hidden && $('dialogue').hidden, show: () => card(end.title, end.lines, nx ? [{ t: 'Next chapter', go: () => { hideCard(); startChapter(nx.id); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }]
-    : [{ t: 'Chapters', go: () => { hideCard(); openChapters(); } }, { t: 'Exit', href: MENU_URL }]) });
+  /* the same end card as every game (engine/chapter-end.js; owner, 30 November 2026): "Chapter N is finished!", "Well done." and one Next chapter button. What this chapter's end card used to say (the facts, and that the people
+     are made up) is on the chapter's journal pages; Chapters is in the Journal. Only the last chapter's card is its own: the closing words and the end screen's buttons (engine/recap.js). */
+  offerNextChapter({ clear: () => !panelOpen() && $('chcard').hidden && $('dialogue').hidden, show: () => (nx ? card('Chapter ' + id + ' is finished!', nextLines(nx), [{ t: 'Next chapter', go: () => { hideCard(); startChapter(nx.id); } }])
+    : card(end.title, end.lines, [{ t: 'Chapters', go: () => { hideCard(); openChapters(); } }, { t: 'Exit', href: MENU_URL }])) });
 }
 $('reset').onclick = () => {
   if (FIGHT.on || !CH.on) return; closeJournal(); const C = CHAPTERS.find((c) => c.id === CH.id);
@@ -193,6 +195,16 @@ Promise.all(['anims', 'anims_tivoli'].map((name) => model(name).then((asset) => 
 });
 
 const uiS = (k) => uiSound(k);
+/* The words on a chapter's title card: its name and date (read as the title), then its opening lines, shown and read after them. cardWords() returns the card's hold: true until the
+   lines have been heard (or, with no voice, long enough to read), so the card never closes on them (engine/cine.js playChapterFade). */
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+function cardWords(C, lines) {
+  $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when; const body = $('chfadeB'); body.classList.remove('show'); body.replaceChildren();
+  for (const l of lines) { const p = document.createElement('p'); p.textContent = l; body.append(p); }
+  const spoke = NARR.title(C.name + '. ' + C.when), minAt = Date.now() + 2600 + 1500 * lines.length; let over = !lines.length;
+  if (lines.length) (async () => { if (spoke) { await NARR.done(); await nap(350); } body.classList.add('show'); const said = NARR.speak(lines.join(' ')); if (said) { await nap(600); await NARR.done(); } over = true; })();
+  return () => !over || Date.now() < minAt;
+}
 function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard').hidden === false) hideCard(); if (!FIGHT.on) for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = true;   /* a walking chapter never opens under a card of the street scene */
   prepare(id + 1);
   if ([1, 2, 3, 4, 6, 7, 8].includes(id)) {
@@ -202,10 +214,11 @@ function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard
     $('title').hidden = true;
     onceWhenClear('tivoli-you', () => card('Who you are', YOU_LINES, [{ t: 'Begin', go: hideCard }]));
     if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
-    const C = CHAPTERS.find((c) => c.id === id); $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when;
-    NARR.title(C.name + '. ' + C.when);
-    const go = () => (id === 2 && !(opts && opts.talked && opts.talked.length) ? runFilm(MOVING) : Promise.resolve()).then(() => ch1Begin(id, opts));   /* chapter 2 opens on moving day (film.js MOVING) */
-    return new Promise((res) => playChapterFade($('chfade'), () => { go().then(res); }, () => {}, [800, 3200, 3700, 4600]));
+    /* the name and date, then the chapter's opening words, all on the black card and read aloud (owner, 30 November 2026: words written over the scene are not how the games
+       tell the story, and the goal showed on the same screen as the title). The place is built under the card; the goal, the buttons and the tip come when it has gone. */
+    const C = CHAPTERS.find((c) => c.id === id), hold = cardWords(C, WALKS[id].text.start), film = id === 2 && !(opts && opts.talked && opts.talked.length);   /* chapter 2 then opens on moving day (film.js MOVING) */
+    let built = null; const mine = { ...opts, defer: true };
+    return new Promise((res) => playChapterFade($('chfade'), () => { built = ch1Begin(id, mine); }, () => { Promise.resolve(built).then(() => (film ? runFilm(MOVING) : null)).then(() => { ch1Reveal(); res(); }); }, [800, 3200, 3700, 4600], hold));
   } if (id === 5) {
     ch1Leave(); saveProgress(5, []);
     if (TESTRUN) { fightOpen(); return Promise.resolve(); }
@@ -270,7 +283,7 @@ async function beginStep(s) {   /* start the chapter of step s with the first k 
   if (ch === 5) { await startChapter(5); return; }
   await startChapter(ch, { talked: WALKS[ch].order.slice(0, k) });
 }
-function fightFinish() { if (!$('aftercard').hidden || FIGHT.on) { const b = $('fdone'); if (FIGHT.on) { FIGHT.ended = true; } b.click(); } for (const id of ['fightcard', 'readcard', 'aftercard', 'fightload']) $(id).hidden = true; }
+function fightFinish() { if (!$('aftercard').hidden || FIGHT.on) { if (FIGHT.on) { FIGHT.ended = true; } fightLeave(); } for (const id of ['fightcard', 'readcard', 'aftercard', 'fightload']) $(id).hidden = true; }
 /* ?auto=N (&one): play from chapter N to the end, as a player would: talk to each person through every line, walk to the end spot, press Next chapter;
    in chapter 5 answer the opt-in card with Begin and watch the street scene to its after card. Logs each change; says STALL if nothing changes for 30 s. */
 async function autoPlay(N = 1, one = false, L = () => {}) {
@@ -388,7 +401,7 @@ async function devViews() {
   if (test === 'clips') { document.title = 'stand-ins: ' + (standIns().join(',') || 'none'); console.log('tivoli stand-in poses still in use:', standIns()); }
   if (['1', '2', '3', '4', '6', '7', '8'].includes(q.get('chapter'))) {   /* ?chapter=N (&at=talked|end) (&cam=x,z,yaw,pitch,height: stand there for a picture) */
     await ch1Begin(+q.get('chapter')); if (q.get('at')) ch1Skip(q.get('at'));
-    if (q.get('cam')) { const [x, z, yaw, pitch, h] = q.get('cam').split(',').map(Number); Object.assign(state, { x, z, yaw, pitch: pitch || 0 }); if (h) state.camY = h; hideIntro(); setTimeout(() => { document.title = 'CAM'; }, +(q.get('wait') || 6000)); }
+    if (q.get('cam')) { const [x, z, yaw, pitch, h] = q.get('cam').split(',').map(Number); Object.assign(state, { x, z, yaw, pitch: pitch || 0 }); if (h) state.camY = h; setTimeout(() => { document.title = 'CAM'; }, +(q.get('wait') || 6000)); }
     return;
   }
   if (shot === 'poster') {   /* ?shot=poster&cx=&cy=&cz=&tx=&ty=&tz=: the quiet street with nobody in it, for the menu picture (menu/tivoli.jpg) */
@@ -444,14 +457,13 @@ async function devViews() {
   }
   if (test === 'layout') {   /* ?test=layout: show each card and title state and check that no two bits of text overlap, nothing is off the sides of the screen, and every button is big enough to touch (44 px). Run at 390x800, 320x568, 667x375, 800x500, 1280x720. */
     const out = [], W = innerWidth, Hh = innerHeight, st2 = document.createElement('style'); st2.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st2);
-    const ALL = ['title', 'fightcard', 'readcard', 'aftercard', 'fightload', 'scenetitle', 'fighttitle', 'windowframe', 'hud', 'chcard', 'journal', 'chapters', 'toast'], frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    for (const [name, show] of [['title', ['title']], ['opt-in card', ['fightcard']], ['read card', ['readcard']], ['after card', ['aftercard']], ['loading', ['fightload']], ['scene title over the window', ['fighttitle', 'windowframe']], ['chapter title over the goal and buttons', ['scenetitle', 'hud']], ['chapter end card', ['chcard']], ['reset card', ['chcard']], ['play: goal, buttons, tip, toast', ['hud', 'toast']], ['play: talking', ['hud', 'dialogue']], ['journal', ['journal']], ['chapters', ['chapters']]]) {
+    const ALL = ['title', 'fightcard', 'readcard', 'aftercard', 'fightload', 'chfade', 'fighttitle', 'windowframe', 'hud', 'chcard', 'journal', 'chapters', 'toast'], frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (const [name, show] of [['title', ['title']], ['opt-in card', ['fightcard']], ['read card', ['readcard']], ['after card', ['aftercard']], ['loading', ['fightload']], ['scene title over the window', ['fighttitle', 'windowframe']], ['chapter title card with its opening words', ['chfade']], ['chapter end card', ['chcard']], ['reset card', ['chcard']], ['play: goal, buttons, tip, toast', ['hud', 'toast']], ['play: talking', ['hud', 'dialogue']], ['journal', ['journal']], ['chapters', ['chapters']]]) {
       if (name === 'reset card') { $('chcardt').textContent = 'Reset'; $('chcardl').replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Start this chapter again, or start the whole story again.' })); $('chcardb').replaceChildren(...['Restart “May 2010: before”', 'Start the whole story again', 'Cancel'].map((t, i) => Object.assign(document.createElement('button'), { className: 'btn' + (i ? ' ghost' : ''), textContent: t }))); }
-      if (name.startsWith('play')) { $('scenetitle').hidden = true; $('goal').textContent = 'Talk to Pastor Grant by the clinic.'; $('hint').hidden = false; liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.'); $('jcount').hidden = false; $('jcount').textContent = '2'; $('jbtn').classList.add('glow'); $('toast').textContent = 'New journal page: What people disagree about'; $('dialogue').hidden = true;
+      if (name.startsWith('play')) { $('goal').textContent = 'Talk to Pastor Grant by the clinic.'; $('hint').hidden = false; liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.'); $('jcount').hidden = false; $('jcount').textContent = '2'; $('jbtn').classList.add('glow'); $('toast').textContent = 'New journal page: What people disagree about'; $('dialogue').hidden = true;
         if (show.includes('dialogue')) { document.body.classList.add('talking'); $('dialogue').hidden = false; $('who').textContent = 'Pastor Grant'; $('line').textContent = 'Finding the truth can take a long time.'; } else document.body.classList.remove('talking'); }
-      if (show.includes('hud')) { const t = $('scenetitle'); t.replaceChildren(); const b = document.createElement('b'); b.textContent = 'Sunday 23 May 2010.'; t.append(b); for (const l of ['You live in Tivoli Gardens with Gran Ivy.', 'The girl from Back-o-Wall is a grandmother now.']) { const p = document.createElement('p'); p.textContent = l; t.append(p); } $('goal').textContent = 'Talk to Mr Clarke by the community centre.'; }
-      if (name === 'chapter end card') { $('chcardb').replaceChildren(...['Next chapter', 'Chapters'].map((t, i) => Object.assign(document.createElement('button'), { className: 'btn' + (i ? ' ghost' : ''), textContent: t }))); }
-      if (name === 'chapter end card') { $('chcardt').textContent = 'May 2010: before'; $('chcardl').replaceChildren(...['On 23 May 2010 the Government declared a state of emergency.', 'Barricades blocked the roads into Tivoli Gardens.', 'The next day, soldiers and police went in.', 'Gran Ivy, Miss Dawn and Mr Brown are made up.'].map((x) => { const p = document.createElement('p'); p.textContent = x; return p; })); }
+      if (show.includes('chfade')) { $('chfadeT').textContent = 'May 2010: before'; $('chfadeS').textContent = 'Sunday 23 May 2010'; const b = $('chfadeB'); b.replaceChildren(...['You live in Tivoli Gardens with Gran Ivy.', 'The girl from Back-o-Wall is a grandmother now.'].map((l) => Object.assign(document.createElement('p'), { textContent: l }))); b.classList.add('show'); $('chfade').classList.add('on', 'txt'); } else $('chfade').classList.remove('on', 'txt');
+      if (name === 'chapter end card') { $('chcardt').textContent = 'Chapter 4 is finished!'; $('chcardl').replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Well done.' })); $('chcardb').replaceChildren(...['Next chapter'].map((t, i) => Object.assign(document.createElement('button'), { className: 'btn' + (i ? ' ghost' : ''), textContent: t }))); }
       for (const id of ALL) $(id).hidden = !show.includes(id); await frames();
       const els = show.flatMap((id) => [$(id), ...$(id).querySelectorAll('h1,h2,p,label,button,a,b')]).filter((e) => e.matches('h1,h2,p,label,button,a,b') && !e.closest('[hidden]') && getComputedStyle(e).visibility !== 'hidden' && contentRects(e).length);
       for (const e of els) { for (const r of contentRects(e)) if (r.left < -1 || r.right > W + 1) out.push(`${W}x${Hh} ${name}: "${(e.textContent || '').slice(0, 30)}" is off the side of the screen`); if (e.matches('button,a.btn') && e.getBoundingClientRect().height < 44) out.push(`${W}x${Hh} ${name}: button "${e.textContent.slice(0, 24)}" is under 44 px tall`); }

@@ -9,6 +9,7 @@ import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
 import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
+import { hangLine, garment, LAUNDRY_COLOURS, bundle, tinTrunk } from '../../../engine/laundry.js';   /* washing that looks like washing */
 import { makeDoor } from '../../../engine/door.js';
 import { placeProp } from '../../../engine/propmodels.js';
 
@@ -54,7 +55,7 @@ export function buildNewTivoli(opts = {}) {
         const wx = x - w / 2 + (c + 0.5) * (w / cols), wy = y0 + 1.0;
         box(X.frame, 1.4, 1.5, 0.08, wx, wy - 0.1, fz); box(X.win, 1.2, 1.3, 0.1, wx, wy, fz + facing * 0.01);
         for (let s = 0; s < 4; s++) box(X.slat, 1.15, 0.05, 0.05, wx, wy + 0.15 + s * 0.28, fz + facing * 0.07);
-        if (f && rnd() < 0.25) for (let k = 0; k < 3; k++) box(X.cloth[(rnd() * 4) | 0], 0.4, 0.5, 0.02, wx - 0.5 + k * 0.5, y0 + 0.3, fz + facing * 1.25);   /* washing on the balcony rail */
+        if (f && rnd() < 0.25) for (let k = 0; k < 3; k++) { const c = (rnd() * 4) | 0, gm = garment(['shirt', 'towel', 'trousers'][k], LAUNDRY_COLOURS[c], c * 5 + k); gm.position.set(wx - 0.6 + k * 0.6, y0 + 0.88, fz + facing * 1.29); g.add(gm); }   /* washing on the balcony rail */
       }
     }
     door({ w: 1.0, h: 2.15, kind: 'flush', color: 0x6a4a30, frame: 0xf0ece2, handle: 'lever' }, x, z + facing * d / 2, facing > 0 ? 0 : Math.PI);   /* the door at the foot of a block's stair: a plain flush timber door (a stand-in: docs/games/tivoli.md) */
@@ -90,7 +91,7 @@ export function buildNewTivoli(opts = {}) {
   for (const [x, z, s] of [[-28, -5.5, 1], [-17, 5.5, 0.9], [-12, -5.6, 1], [6, 5.6, 1.1], [18, -5.5, 0.9], [24, 5.6, 1]]) tree(x, z, year >= 2010 ? Math.min(s * 1.3, 1.25) : old ? s * 1.15 : s);   /* young trees in the 1960s, grown by 2010 */
   const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
   bench(-20, -3.4); bench(2, 3.4); bench(20, -3.4);
-  for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); for (let k = 0; k < 6; k++) box(X.cloth[k % 4], 0.45, 0.65, 0.02, -29.2 + k * 1.2, 1.35, 6.5);
+  for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); hangLine(g, { x: -29.9, y: 1.99, z: 6.5, length: 7.8, seed: 41 });
   SO('prop', 'line', -30.1, -21.9, 6.4, 6.6, 1.3, 2.2); wall(-30.2, 6.3, -29.8, 6.7); wall(-22.2, 6.3, -21.8, 6.7);
 
   /* lamp posts along the main path: a pole, an arm and a lamp under it */
@@ -121,7 +122,7 @@ export function buildNewTivoli(opts = {}) {
     prop('mixer', -22.5, -4.6, 0.3, 1.8, 1.2); prop('sand', -15, -6.2, 0, 3.2, 3.2); prop('bags', -19, -5.2, 0.2, 1.4, 1.3); prop('barrow', -24.6, -5.2, 2.2, 1.5, 0.6);
     for (let k = 0; k < 5; k++) box(plank, 2.4, 0.05, 0.22, -26.2, k * 0.055, -3.0 + (k % 2) * 0.03, 0.05 * (k % 2)); SO('prop', 'planks', -27.4, -25.0, -3.2, -2.8, 0, 0.3); wall(-27.6, -3.4, -24.8, -2.6);   /* in the open (by the bags they closed off a pocket of ground) */
     prop('handcart', -1.9, -3.7, 0.25, 2.4, 1.5);
-    box(M(0x5a6a7a, 0.6, 0.3), 0.7, 0.42, 0.42, -0.2, 0, -4.6, 0.3); box(M(0xc84a3a, 1), 0.6, 0.32, 0.45, 0.6, 0, -3.9, -0.4); box(M(0xa83a2a, 1), 0.12, 0.1, 0.12, 0.6, 0.32, -3.9);   /* their tin trunk and a bundle tied in cloth */
+    const tt = tinTrunk(); tt.position.set(-0.2, 0, -4.6); tt.rotation.y = 0.3; g.add(tt); const bn = bundle(0xc84a3a, 5); bn.position.set(0.6, 0, -3.9); bn.rotation.y = -0.4; g.add(bn);   /* their tin trunk and a bundle tied in cloth */
     SO('prop', 'trunk', -0.6, 0.2, -4.9, -4.3, 0, 0.42); SO('prop', 'bundle', 0.25, 0.95, -4.2, -3.6, 0, 0.42); wall(-0.8, -5.0, 1.1, -3.4);
   }
 

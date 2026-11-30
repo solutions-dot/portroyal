@@ -1,3 +1,4 @@
+import { cineBars } from '../../../engine/cinebars.js';
 import { SHOW_CARD, addSceneWarningOptions, sceneIsCalm, endSceneWarning, centreCard } from '../../../engine/scene-warning.js';
 import { showCinematicSkip } from '../../../engine/cine.js';
 /* games/tivoli/src/fight.js: the May 2010 street scene (chapter 5, "the days"), a directed scene like the Kendal crash. CLAUDE.md rule 4 allows it for Tivoli only, with these limits,
@@ -85,6 +86,8 @@ export function openCard() {
     show('readcard'); centreCard($('readcard')); finishChapter(5); $('freadnext').focus();   /* the standard What happened card: short paragraphs, Go on (engine/scene-warning.js) */
   });
 }
+/* leaving the scene from outside (a chapter change, the dev views): the voice stops, the street goes, no title */
+export function leave() { if (FIGHT.env && FIGHT.env.stopVoice) FIGHT.env.stopVoice(); finish(false); }
 function show(id) { for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = c !== id; }
 
 /* ---------- running it ---------- */
@@ -92,7 +95,6 @@ async function load() { await Promise.all([...BODIES, 'civilian2010'].flatMap((b
 export function wire(env) {
   FIGHT.env = env;
   $('fback').onclick = () => { show('fightcard'); openCard(); };
-  $('fdone').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.chapters) env.chapters(); else $('title').hidden = false; };   /* Chapters, as at the end of every other chapter (it was Back to the start) */
   $('freadexit').onclick = () => { $('readcard').hidden = true; $('title').hidden = false; };
   $('fnext').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.next) env.next(); };   /* Next chapter, as at the end of every other chapter */
   $('freadnext').onclick = () => { $('readcard').hidden = true; if (env.next) env.next(); };
@@ -118,12 +120,12 @@ export async function begin() {
   const fade = $('fade'); fade.style.transition = 'none'; fade.style.opacity = 1; fade.hidden = false;
   fade.getBoundingClientRect();
   requestAnimationFrame(() => { if (FIGHT.on && !FIGHT.ended) { fade.style.transition = 'opacity 1.5s'; fade.style.opacity = 0; } });
-  $('fighttitle').hidden = false; hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
+  $('fighttitle').hidden = false; cineBars(true); hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
   clearTimeout(titleTimer); titleTimer = setTimeout(() => { $('fighttitle').hidden = true; }, 4200);
   FIGHT.cleanup = () => { hideSkip?.(); scene.remove(st.group, FX.group, FIGHT.curtain); FIGHT.curtain = null; for (const b of FIGHT.bodies) { disarm(b); scene.remove(b); } FIGHT.hidden.forEach((c) => (c.visible = true)); FIGHT.lights.forEach(([l, v]) => (l.intensity = v)); renderer.shadowMap.enabled = FIGHT.shadowWas; scene.fog = FIGHT.fog; scene.background = FIGHT.bg; camera.fov = previousFov; camera.updateProjectionMatrix(); FX.items.length = 0; FX.group.clear(); };
 }
 function finish(showTitle = true) {
-  clearTimeout(titleTimer); clearTimeout(endTimer);
+  clearTimeout(titleTimer); clearTimeout(endTimer); cineBars(false);
   SFX.ambience(false); endSceneWarning();
   if (FIGHT.heli) { FIGHT.heli.visible = false; FIGHT.heli.removeFromParent(); } if (FIGHT.rotor) { FIGHT.rotor.stop(); FIGHT.rotor = null; }
   const gone = FIGHT.cleanup ? [FIGHT.street.group, ...FIGHT.bodies] : [];

@@ -37,7 +37,7 @@ export const WALKS = {
 };
 const $ = (id) => document.getElementById(id);
 let ORDER = WALKS[1].order, TXT = CH1;
-let E = null, saved = null, titleTimer = null;
+let E = null, saved = null;
 
 export function setupCh1(env) {
   E = env;
@@ -59,13 +59,15 @@ export async function begin(id = 1, opts = {}) {
   CH.life = await addLife(id, pl, scene, { phone: matchMedia('(pointer: coarse)').matches || /[?&]noshadow/.test(location.search) });   /* &noshadow: measure as a phone (?test=all budget) */   /* the neighbours who are not in the story (life.js) */
   CH.story = Talk.npcs.map((n) => ({ x: n.x, z: n.z, m: n.body }));
   $('fightload').hidden = true;
-  state.x = pl.start.x; state.z = pl.start.z; state.yaw = pl.start.yaw; state.pitch = 0; state.camY = W.camY || 1.3; state.started = true; E.setBusy(false);
-  $('hud').hidden = false; E.setGoal(goalNow());
-  const t = $('scenetitle'); t.replaceChildren(); const b = document.createElement('b'); b.textContent = TXT.start[0]; t.append(b); for (const l of TXT.start.slice(1)) { const p = document.createElement('p'); p.textContent = l; t.append(p); }
-  t.hidden = false;
-  /* the opening words are read aloud, as every game's opening narration is (owner, 29 November 2026), and stay until the voice has finished */
-  if (E.speak && E.speak(TXT.start.join(' '))) { const g = (titleTimer = setTimeout(() => {}, 0)); E.afterVoice(5200, () => { if (titleTimer === g) hideIntro(); }); } else titleTimer = setTimeout(hideIntro, 5200);
-  CH.on = true; if (E.onStart) E.onStart(id);
+  state.x = pl.start.x; state.z = pl.start.z; state.yaw = pl.start.yaw; state.pitch = 0; state.camY = W.camY || 1.3; state.started = true; E.setBusy(!!opts.defer);   /* held still under the title card until reveal() */
+  CH.on = true;
+  if (!opts.defer) reveal();   /* a chapter that came in under its title card (main.js startChapter) is revealed when the card has gone */
+}
+/* The chapter's opening words are on its black title card (main.js), read after the name and date, as in every game: nothing is written over the scene.
+   The goal, the buttons and the tip come only when the card has gone, so the goal never shows on the same screen as the chapter title (owner, 30 November 2026). */
+export function reveal() {
+  if (!CH.on) return; E.setBusy(false);
+  $('hud').hidden = false; E.setGoal(goalNow()); if (E.onStart) E.onStart(CH.id);
 }
 export function guideTarget() {   /* where the helper arrow points: the next person to talk to, then the place where the walk ends */
   if (!CH.on || CH.ended) return null; const id = ORDER.find((k) => !CH.talked[k]);
@@ -82,14 +84,9 @@ function endChapter() {
   CH.ended = true; finishChapter(CH.id); E.uiSound('goal'); E.setGoal('');
   E.chapterEnd(CH.id, TXT.end);   /* the end card with Next chapter (main.js), as in every game */
 }
-export function hideIntro() {
-  clearTimeout(titleTimer); titleTimer = null;
-  $('scenetitle').hidden = true;
-}
 
 export function leaveChapter() {
   if (!CH.on) return;
-  hideIntro();
   const { scene, state, WALLS, renderer } = E, gone = [CH.place.group, ...Talk.npcs.map((n) => n.body), ...(CH.life ? CH.life.people.map((n) => n.m) : [])];
   $('chcard').hidden = true; clearNpcs(); if (CH.life) CH.life.clear(); CH.life = null; scene.remove(CH.place.group); CH.on = false; CH.place = null;
   for (const o of gone) release(o, scene);   /* engine/preload.js: the place and its people are built afresh next time, so their graphics memory is let go now (phones reload the page when it runs out) */
