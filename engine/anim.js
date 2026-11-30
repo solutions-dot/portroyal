@@ -305,6 +305,9 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
       return restarting;
     },
     rest() { return this.play(null); },
+    /* snap(n): straight into a clip, no blend (29 November 2026). For someone put straight into a pose they are already in, such as a paddler seated in a
+       canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
+    snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
     pace(v, lo = 0.55, hi = MAX_WALK_RATE) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
     tick(dt) { anchorSeat(m); if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */

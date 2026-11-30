@@ -223,7 +223,7 @@ function crewTicker(Q) {
           continue;
         }
         if (r.stand) {   /* a sailor standing on a ship's deck (deckCrew): placed in the ship's own frame, turned as the slot asks */
-          if (!r.aboard) { r.aboard = true; Q.life.hold(n, true); n.ctl.play(r.clip || "IdleM"); }
+          if (!r.aboard) { r.aboard = true; Q.life.hold(n, true); (n.ctl.snap || n.ctl.play).call(n.ctl, r.clip || "IdleM"); }
           n.m.visible = true;
           R.canoe.updateMatrixWorld();
           _cp.set(r.x, r.y, r.z).applyMatrix4(R.canoe.matrixWorld);
@@ -235,7 +235,7 @@ function crewTicker(Q) {
           continue;
         }
         if (!r.aboard) {
-          r.aboard = true; Q.life.hold(n, true); n.ctl.play(r.sp ? "Kneel" : "Paddle");   /* on a loop (a second argument would play it once, then stand) */
+          r.aboard = true; Q.life.hold(n, true); (n.ctl.snap || n.ctl.play).call(n.ctl, r.sp ? "Kneel" : "Paddle");   /* on a loop (a second argument would play it once, then stand); snapped, not blended, so nobody is seen dropping into the canoe (owner, 29 November 2026) */
           if (!r.paddle && !r.sp) { r.paddle = paddle(); Q.group.add(r.paddle); r.hands = [n.m.getObjectByName("mixamorigLeftHand"), n.m.getObjectByName("mixamorigRightHand")]; }
         }
         n.m.visible = true;

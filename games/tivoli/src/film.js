@@ -5,7 +5,7 @@
 
      MOVING     chapter 2 opens on it: Back-o-Wall being cleared (a bulldozer in the lane), the new flats going up beyond it, Ivy and her gran with their handcart.
                 Sources (docs/games/tivoli.md, "Back-o-Wall and the clearance"): cleared from 1963, the last part bulldozed on 12 July 1966; about 2,300 huts
-                bulldozed between 1963 and 1966 (Hutton); new homes built where it stood; people still disagree about it. No one is shown hurt or forced.
+                bulldozed between 1963 and 1966 (Hutton); new homes built where it stood; people still disagree about it. Nobody is hurt or forced on screen.
      FLAT       chapter 4 ends on it: that night in Gran Ivy's flat, the radio, the lamp turned low, the curtain drawn (the state of emergency was declared on
                 23 May 2010, the evening before the street scene of chapter 5).
      WATERFRONT chapter 8, the last chapter, ends on it: Gran Ivy and you by Kingston Harbour at sunset.
