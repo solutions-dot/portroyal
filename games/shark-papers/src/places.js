@@ -545,7 +545,7 @@ function deck() {
     _nose = new THREE.Vector3();
   const sm = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
   Q.films.catch = (t) => {
-    const hands = [Q.people.find((n) => n.id === "fitton"), Q.people.find((n) => n.id === "cato"), ...Q.extras.slice(0, 3)].filter(Boolean);
+    const hands = [Q.people.find((n) => n.id === "fitton"), Q.people.find((n) => n.id === "cato"), ...Q.extras.filter((n) => !n.riding).slice(0, 3)].filter(Boolean);
     if (t < 0) {
       if (film.homes)
         hands.forEach((n, i) => {

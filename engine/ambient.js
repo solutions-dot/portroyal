@@ -166,7 +166,7 @@ export function createAmbient(opts = {}) {
      wave."): they stop where they are, play the clip once, and take up their own life again when it ends. False when the body has no such clip. */
   life.cue = (n, clip, { speed = 1 } = {}) => { const a = n.amb; if (!a || a.gone || a.held || !has(n, clip)) return false; stand(n); if (!play(n, clip, { once: true, speed })) return false;
     a.st = 'pause'; a.t = ctlOf(n).get(clip).getClip().duration / speed; a.turnTo = undefined; return true; };
-  life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
+  life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on && n.amb) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
   life.mood = (m) => { if (m === undefined) return mood; if (!MOODS[m] || m === mood) return mood; mood = m; for (const n of people) n.amb.t = Math.min(n.amb.t, 0.5 + n.amb.rnd() * 1.5); for (const g of groups.values()) g.t = Math.min(g.t, 0.5); return mood; };   /* everyone changes within a second or two, not all in the same frame */
 
   /* lay a chat group out in a small ring round spec.at (or round where they stand), each facing the middle */
