@@ -13,8 +13,12 @@
 import * as THREE from 'three';
 import { AU } from './audio.js';
 import { createLookShot, frameOf } from './lookshot.js';
+import { sharedVoice } from './filmvoice.js';
 
-export function makeLooks({ camera, eye, bars, say, freeze, sounds = {}, quick = () => false, reduced = false, fov = null, level = null }) {
+/* voiceBusy: each look line waits for its narration to finish (and a breath) before the next. These games speak a look line inside their own say()
+   through engine/storyvoice.js, which plays on the shared voice channel, so the default asks that channel (review of PR 212, 30 November 2026: the
+   look moved on every 2.4 s and cut each recording off) */
+export function makeLooks({ camera, eye, bars, say, freeze, sounds = {}, quick = () => false, reduced = false, fov = null, level = null, voiceBusy = () => sharedVoice().active() }) {
   const q = new THREE.Quaternion(), e = new THREE.Euler();
   const playFov = fov || (() => (innerWidth / innerHeight < 0.8 ? 76 : 66));
   const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
@@ -22,7 +26,7 @@ export function makeLooks({ camera, eye, bars, say, freeze, sounds = {}, quick =
   if (typeof document !== 'undefined' && !document.getElementById('lookkit-style')) { const st = document.createElement('style'); st.id = 'lookkit-style';
     st.textContent = 'body.look-on #jbtn,body.look-on #exitbtn,body.look-on #jrow,body.look-on #snd,body.look-on #reset,body.look-on #view,body.look-on #topr,body.look-on #topright,body.look-on #goal,body.look-on #hint,body.look-on #talk,body.look-on #stick,body.look-on .tbub{visibility:hidden!important}'; document.head.append(st); }
   const LS = createLookShot({
-    camera, fov: playFov, say, freeze, quick, reduced, level,
+    camera, fov: playFov, say, freeze, quick, reduced, level, voiceBusy,
     bars: (on) => { bars(on); document.body.classList.toggle('look-on', on); },
     setFov: (f) => { if (Math.abs(camera.fov - f) < 0.01) return; camera.fov = f; camera.updateProjectionMatrix(); },
     sound: (n) => { if (!live()) return; const f = typeof n === 'function' ? n : sounds[n]; if (f) f(); },

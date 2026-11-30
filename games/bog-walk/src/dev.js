@@ -158,7 +158,7 @@ export function dev(D) {
   if (['journal', 'chapters', 'credits', 'reset', 'order', 'sort', 'final'].includes(shot)) goWorld('station', 13, -2, 13, 0.25, 0.02).then(() => {
     for (const p of D.JOURNAL) D.unlock(p.id, true); D.story.boots = 'tell'; D.story.ivy = 'saw'; D.story.blame = 'ask'; D.story.story = 'heard'; for (let i = 0; i < 6; i++) D.doneCh[i] = i < 4;
     if (shot === 'journal') D.openJournal(q.get('page') || 'journey'); if (shot === 'chapters') D.openChapters(); if (shot === 'credits') D.openCredits(); if (shot === 'reset') $('reset').click();
-    if (shot === 'order') D.openOrder('The journey of the water', D.JOURNEY, 'Tap the pictures in order, from the river to the tram.', () => {});
+    if (shot === 'order') D.openOrder('What happened next?', D.AFTER, 'Tap them in order, first to last.', () => {}, { years: true });
     if (shot === 'sort') { D.openSort(D.REPORT, () => {}); if (q.has('a')) setTimeout(() => document.querySelector('#quizopts button').click(), 300); }
     if (shot === 'final') D.ON[65]();
     for (let i = 0; i < 4; i++) D.tick(0.05); });
@@ -210,9 +210,6 @@ export function dev(D) {
     /* cards and puzzles */
     reset(); D.stage = 13; $('reset').click(); await settle(); panel('the reset card', '#card'); check('the reset card'); D.hideCard();
     reset(); D.card('Chapter 1 is finished', ['The water is shut off. The Tube is empty.', 'Before the gang goes in, Zeke has a story to tell.'], [{ t: 'Go into the Tube', go: () => {} }, { t: 'Hear Zeke\'s story', go: () => {} }]); await settle(); panel('a chapter card', '#card'); D.hideCard();
-    reset(); D.openOrder('The journey of the water', D.JOURNEY, 'Tap the pictures in order, from the river to the tram.', () => {}); await settle(); panel('the notice board, at the start', '#puzzle');
-    for (let i = 0; i < 3; i++) $('pztray').querySelector(`[data-i="${i}"]`).click(); await settle(); panel('the notice board, half done', '#puzzle');
-    for (let i = 3; i < 6; i++) $('pztray').querySelector(`[data-i="${i}"]`).click(); await settle(); panel('the notice board, done', '#puzzle'); D.closePuzzle(false);
     reset(); D.openOrder('What happened next?', D.AFTER, 'Tap them in order, first to last.', () => {}, { years: true }); for (let i = 0; i < 5; i++) $('pztray').querySelector(`[data-i="${i}"]`).click(); await settle(); panel('what came after, done', '#puzzle'); D.closePuzzle(false);
     reset(); D.openSort(D.WHY, () => {}); await settle(); panel('Kemar\'s cards', '#quizpanel'); document.querySelector('#quizopts button:nth-child(2)').click(); await settle(); panel('Kemar\'s cards, a wrong answer shows the right one', '#quizpanel'); D.closeQuiz();
     reset(); D.openSort(D.REPORT, () => {}); await settle(); panel('the reporter\'s cards', '#quizpanel'); D.closeQuiz();
