@@ -263,8 +263,10 @@ function apron() {
       P.placeScarf(sc, n.m, "Left");
     }
   });
+  /* a first shot before the main view (engine/lookshot.js `first`): "You walk back along the plane", the camera low beside the fuselage looking along it toward the tail, so the move matches the words */
+  Q.lookFirst = { tail: { p: [15.0, 1.45, 5.2], look: [29.0, 3.4, -8.0], fov: 50, hold: 1.7, share: 0 } };
   Q.lookViews = {
-    tail: { p: [23.5, 2.4, 5.5], look: [23.6, DC8_Y0() + 6.8, -7.9], fov: 38 },
+    tail: { p: [26.6, 2.0, 6.4], look: [29.8, DC8_Y0() + 7.0, -7.9], fov: 38 },   /* the bird in the middle of the frame (it sat in the right third, the tail cut off at the left: owner, 30 November 2026) */
     crew: { p: [-8.0, 1.55, -0.6], look: [2.0, 1.1, lineZ - 0.2], fov: 46 },   /* along the long line past the steps (from the far end, the steps and Captain Ross filled the front of the shot) */
   };
   Q.enter = () => {};
@@ -421,6 +423,7 @@ function cabin() {
   Q.indoor = true;
   Q.beds = { ...PLACE_BEDS.cabin };
   const room = buildCabin();
+  Q.posers.push((t) => { if (room.userData.sky) room.userData.sky.offset.x = (t * 0.005) % 1; });   /* the clouds slide slowly past the windows */
   P.dynamic(room);
   Q.group.add(room);
   const { plates, lids } = room.userData.parts;
