@@ -281,45 +281,56 @@ function fadeFraction(a, time) {
 const POINT = /^Point/, _pa = new THREE.Vector3(), _pb = new THREE.Vector3(), _pc = new THREE.Vector3(), _pq = new THREE.Quaternion();
 /* No clip drives finger joints 2 and 3 (they keep the gentle curl curlFingers gave them once), so the mixer never puts them back: they are set from their
    own rest every frame, and given back their rest when the pointing stops. The rest is read the first time a body points, after animate() has curled it. */
-const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'], PREST = new WeakMap();
+const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'], PREST = new WeakMap();
 function pointRest(m) {
   if (PREST.has(m)) return PREST.get(m);
   const out = {}; for (const side of ['Left', 'Right']) { const f = {}; for (const n of FINGERS) { const js = [1, 2, 3].map((k) => m.getObjectByName('mixamorig' + side + 'Hand' + n + k)); if (js.every(Boolean)) f[n] = js.map((b) => [b, b.quaternion.clone()]); } if (f.Index) out[side] = f; }
   const r = Object.keys(out).length ? { hands: out, bent: false } : null; PREST.set(m, r); return r;
 }
-function unpoint(R) { for (const side in R.hands) for (const n in R.hands[side]) for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); } R.bent = false; }
+function unpoint(R) { for (const side in R.hands) for (const n in R.hands[side]) for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); b.scale.setScalar(1); } R.bent = false; }
 function pointHand(m, w) {
   const R = pointRest(m); if (!R) return; if (w <= 0.01) { if (R.bent) { unpoint(R); m.updateMatrixWorld(true); } return; }
   const chest = m.getObjectByName('mixamorigSpine2') || m.getObjectByName('mixamorigSpine'); if (!chest) return;
   unpoint(R); m.updateMatrixWorld(true); chest.getWorldPosition(_pc);
   let best = null, far = -1; for (const side of ['Left', 'Right']) { const h = m.getObjectByName('mixamorig' + side + 'Hand'); if (!h || !R.hands[side]) continue; const d = h.getWorldPosition(_pa).distanceTo(_pc); if (d > far) { far = d; best = side; } }
-  if (!best) return; const F = R.hands[best], [[i1], [i2], [i3]] = F.Index, hand = m.getObjectByName('mixamorig' + best + 'Hand'), k = Math.min(1, w); R.bent = true;
-  /* straight: the two outer joints line up with the joint before them (a joint's own Y runs along the bone, so no turn is straight), and the first joint
-     lines up with the line from the wrist to the knuckle. The bind pose itself has relaxed, curled fingers, so going back to it was not enough. */
-  if (hand) { const want = i1.getWorldPosition(_pa).sub(hand.getWorldPosition(_pb)).normalize(), cur = _pc.set(0, 1, 0).transformDirection(i1.matrixWorld).normalize();
-    const turn = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = i1.parent.getWorldQuaternion(new THREE.Quaternion()), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(i1.quaternion);
-    i1.quaternion.slerp(local, k); }
-  for (const b of [i2, i3]) b.quaternion.slerp(_pq.identity(), k);
+  if (!best) return; const F = R.hands[best], hand = m.getObjectByName('mixamorig' + best + 'Hand'), k = Math.min(1, w); R.bent = true;
   curlPoint(F, hand, k); m.updateMatrixWorld(true);
 }
 /* the other three fingers of a pointing hand fold firmly into the palm (owner, 30 November 2026: "fingers looks odd"). The clip left them half bent, each
    at its own angle, so they hung loose under the straight index finger. The fold axis is the hand's own: the way its relaxed fingers already bend
    (knuckle to middle joint), so it is right for either hand and any body. Each joint is set to a fixed bend from the joint before it, from the
-   wrist-to-knuckle line: about 80, 95 and 50 degrees, a loose fist that does not cut into the palm. */
-const CURL = [1.38, 1.62, 0.85], _ca = new THREE.Vector3(), _cd = new THREE.Vector3(), _ce = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cr = new THREE.Quaternion();
+   wrist-to-knuckle line: about 83, 97 and 57 degrees, tips tucked into the palm, as a real pointing hand has them (the owner's reference photograph,
+   30 November 2026). The thumb is laid across the folded middle finger, out of the index finger's way: lying along the index it read from behind as a
+   second, stubby finger ("it looks malformed"). */
+const CURL = [1.45, 1.7, 1.0], THUMB_OUT = 0.022, _ca = new THREE.Vector3(), _cd = new THREE.Vector3(), _ce = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cr = new THREE.Quaternion();
 const boneDir = (b, out) => out.set(0, 1, 0).transformDirection(b.matrixWorld).normalize();
+/* The index finger points straight, on the line from the wrist to the knuckle, in line with the back of the hand (the reference photograph), and its two
+   outer segments are drawn at POINT_LEN of their length (owner, 30 November 2026: "the finger looks too long.. shorten it"). */
+const POINT_BEND = [0, 0.04, 0.03], POINT_LEN = 0.86, _ct = new THREE.Vector3();
 function curlPoint(F, hand, k) {
-  const fingers = ['Middle', 'Ring', 'Pinky'].filter((n) => F[n]).map((n) => F[n].map(([b]) => b)); if (!hand || !fingers.length) return;
+  const fingers = ['Middle', 'Ring', 'Pinky'].filter((n) => F[n]).map((n) => F[n].map(([b]) => b)); if (!hand || !fingers.length || !F.Index) return;
   _ca.set(0, 0, 0); for (const [a, b, c] of fingers) { _ca.add(_cd.crossVectors(boneDir(a, _cd), boneDir(b, _ce))); _ca.add(_cd.crossVectors(boneDir(b, _cd), boneDir(c, _ce))); }
   if (_ca.lengthSq() < 1e-6) return; _ca.normalize();   /* the fold axis: a joint's direction turned about it by a positive angle bends toward the palm */
-  for (const js of fingers) {
-    const base = js[0].getWorldPosition(_cd).sub(hand.getWorldPosition(_ce)).normalize().clone();
+  const idx = F.Index.map(([b]) => b); idx[1].scale.setScalar(1 + (POINT_LEN - 1) * k);
+  for (const js of [idx, ...fingers]) {
+    const base = js[0].getWorldPosition(_cd).sub(hand.getWorldPosition(_ce)).normalize().clone(), A = js === idx ? POINT_BEND : CURL;
     for (let j = 0; j < 3; j++) {
-      const b = js[j], want = base.applyAxisAngle(_ca, CURL[j]), cur = boneDir(b, _ce);
+      const b = js[j], want = base.applyAxisAngle(_ca, A[j]), cur = boneDir(b, _ce);
       const turn = _cq.setFromUnitVectors(cur, want), pq = b.parent.getWorldQuaternion(_cr), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(b.quaternion);
       b.quaternion.slerp(local, k); b.updateMatrixWorld(true); boneDir(b, base);
     }
   }
+  /* the thumb lies across the outside of the folded middle finger: its joints aim at a point just outside that finger's middle segment, on the palm
+     side, so it rests on the fingers rather than sinking into them (a target inside the fold left only a knob of thumb showing) */
+  const th = F.Thumb && F.Thumb.map(([b]) => b), mid = F.Middle && F.Middle.map(([b]) => b); if (!th || !mid) return;
+  const hd = mid[0].getWorldPosition(_ct).sub(hand.getWorldPosition(_cd)).normalize().clone(), palm = new THREE.Vector3().crossVectors(_ca, hd).normalize();
+  if (palm.dot(mid[2].getWorldPosition(_cd).sub(mid[0].getWorldPosition(_ce))) < 0) palm.negate();   /* the side the fingers fold to */
+  mid[1].getWorldPosition(_ct).lerp(mid[2].getWorldPosition(_cd), 0.6).addScaledVector(palm, THUMB_OUT * (mid[0].getWorldPosition(_ce).distanceTo(hand.getWorldPosition(_cd)) / 0.09));
+  th.forEach((b, j) => {
+    const from = b.getWorldPosition(_cd), want = _ce.copy(_ct).sub(from); if (want.lengthSq() < 1e-6) return; want.normalize();
+    const cur = boneDir(b, _pb), turn = _cq.setFromUnitVectors(cur, want), pq = b.parent.getWorldQuaternion(_cr), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(b.quaternion);
+    b.quaternion.slerp(local, k * (j === 0 ? 0.7 : 1)); b.updateMatrixWorld(true);   /* the base of the thumb goes most of the way; its two joints follow */
+  });
 }
 /* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
 export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); }
