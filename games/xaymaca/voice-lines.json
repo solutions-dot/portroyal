@@ -77,9 +77,9 @@
   "speed": 0.95
  },
  {
-  "key": "Grandmother lifts the cloth. The zemi looks back at you.",
-  "stem": "n-c585a6f8",
-  "text": "Grandmother lifts the cloth. The zemi looks back at you.",
+  "key": "You lift the cloth. The zemi looks back at you.",
+  "stem": "n-5fc7106d",
+  "text": "You lift the cloth. The zemi looks back at you.",
   "emotion": "neutral",
   "speed": 0.95
  },

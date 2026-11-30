@@ -526,12 +526,26 @@ function maima({ night = false } = {}) {
   const zemiCloth = dyn(grp());
   zemiCloth.userData.cover = true;   /* draped over the zemi: it holds nothing up */
   zemiCloth.position.set(zemiAt[0], 0, zemiAt[1]);
-  { const c = mesh(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), X.M.cotton(), 0, 0.12, 0, zemiCloth); c.scale.set(0.9, 1.9, 0.9); c.material.side = THREE.DoubleSide; }
+  /* the cloth hangs over the zemi: flat across the disc on its head, over the disc's rim, then falling in soft folds to the stone (owner, 29 November 2026:
+     "the zemi also has the top band of its head poking through the cloth looking like a ring around it"; the old stretched dome was 9 cm wide where the
+     13 cm disc is, so the disc's rim cut through it). Profile from the top down, a little outside the zemi everywhere (disc rim 0.13 m at 0.655 m). */
+  { /* sized from the zemi itself: at each height the widest point of the carving (in the zemi's own frame, its turn included) plus 2.5 cm of ease, and
+       never narrower lower down, as cloth hangs; flat across the top, 1.2 cm above the disc */
+    zemiFig.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(zemiFig.parent ? zemiFig.parent.matrixWorld : new THREE.Matrix4()).invert(), v = new THREE.Vector3(), pts = [];
+    zemiFig.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.position) return; const pa = o.geometry.attributes.position; o.updateMatrixWorld(true);
+      for (let k = 0; k < pa.count; k++) { v.fromBufferAttribute(pa, k).applyMatrix4(o.matrixWorld).applyMatrix4(inv); pts.push([Math.hypot(v.x - zemiAt[0], v.z - zemiAt[1]), v.y]); } });
+    const body = pts.filter((q) => q[1] > 0.125), top = Math.max(...body.map((q) => q[1])) + 0.012, prof = [];
+    for (let y = top; y > 0.02; y -= 0.035) { const band = body.filter((q) => Math.abs(q[1] - y) < 0.03); prof.push([band.length ? Math.max(...band.map((q) => q[0])) + 0.025 : 0, y]); }
+    for (let k = 1; k < prof.length; k++) prof[k][0] = Math.max(prof[k][0], prof[k - 1][0]);   /* it never comes back in below a wider part */
+    prof.push([prof[prof.length - 1][0] + 0.02, 0.01]); prof.unshift([0, top + 0.002]);
+    const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)).reverse(), 18), pos = geo.attributes.position;
+    for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), z = pos.getZ(k), y = pos.getY(k), a = Math.atan2(z, x), f = 1 + 0.07 * Math.max(0, Math.sin(a * 5 + 0.7)) * Math.max(0, (top - 0.08 - y) / top); pos.setX(k, x * f); pos.setZ(k, z * f); }   /* folds that open toward the hem, only outward */
+    geo.computeVertexNormals(); const c = mesh(geo, X.M.cotton(), 0, 0, 0, zemiCloth); c.material.side = THREE.DoubleSide; }
   if (!night) Q.reveal.zemi = (k) => {
     k = Math.min(1, +k);
     const e = sm(k);
     zemiCloth.visible = e < 0.97;
-    zemiCloth.position.set(zemiAt[0] - e * 0.5, e * 0.9, zemiAt[1]);   /* Grandmother lifts the cloth up and away, toward the door */
+    zemiCloth.position.set(zemiAt[0] - e * 0.5, e * 0.9, zemiAt[1]);   /* the cloth comes up and away, toward the door: you lift it (owner, 29 November 2026: Grandmother is not in the room) */
     zemiCloth.scale.setScalar(1 - e * 0.35);
   };
   for (const [x, z, r, sd] of houses) {
