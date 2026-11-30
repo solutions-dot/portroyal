@@ -41,7 +41,7 @@ export const CHAPTERS = [
     id: "tilbury",
     name: "The other shore",
     year: "22 June 1948",
-    first: 40,
+    first: 41,
     last: 43,
     place: "tilbury48",
     caption: "Tilbury, Essex · 22 June 1948",
@@ -119,7 +119,7 @@ const L = (who, text) => ({ who, text });
 export const TALK = {
   10: {
     may: [
-      L("May", "Please bring some water for the washing, Iris."),
+      L("May", "Good morning, Iris. Samuel and Pearl have news."),
       L("You", "I like the smell of clean sheets."),
       L("May", "So do I. This yard holds our whole day."),
     ],
@@ -544,7 +544,7 @@ export const FILMS = {
       { t: 0, p: [-62, 2.2, -1], look: [0, 8, -16] },
       { t: 8, p: [-22, 3, 17], look: [2, 4.5, 2] },
       { t: 15, p: [6.4, 2.7, 3.4], look: [8.4, 1.4, 8.2] },
-      { t: 22, p: [16, 2.4, 11], look: [2, 9.5, -14] },
+      { t: 22, p: [24, 3.4, 15], look: [0, 6.5, -16] },   /* back from the hull: the whole ship along the quay, as she makes ready (owner, 30 November 2026: "not angled well") */
       { t: 30, p: [4, 9, 24], look: [-30, 7, -30] },
       { t: 40, p: [12, 3.2, 7], look: [-80, 8, -60] },
     ],
@@ -556,7 +556,7 @@ export const FILMS = {
   },
   arrival: {
     place: "tilbury48",
-    next: 40,
+    next: 41,
     title: "Tilbury, 22 June 1948",
     read: [
       "After arrival on 21 June, passengers come ashore on 22 June. Tilbury is in Essex. The family will travel on to London.",
@@ -571,9 +571,9 @@ export const FILMS = {
     shots: [
       { t: 0, p: [-42, 3, -58], look: [50, 8, -36] },
       { t: 9, p: [-6, 12, 25], look: [22, 6, -18] },
-      { t: 18, p: [20, 2.2, 6.5], look: [-4, 7, -16] },
+      { t: 18, p: [27, 3, 17], look: [-2, 6.5, -16] },   /* back from the hull: she comes alongside, the whole ship in view (owner, 30 November 2026) */
       { t: 26, p: [16.5, 1.8, 12.5], look: [10.8, 4.2, 0] },
-      { t: 38, p: [-15, 4.2, 23], look: [3, 2.6, 8] },
+      { t: 38, p: [-13, 4.2, 12.5], look: [6, 3.2, -10] },   /* clear of the baggage hall: it began inside its wall */
     ],
     fov: [[0, 40], [9, 46], [26, 40], [38, 46]],
     ship: [[0, 70, -42, Math.PI - 0.22], [20, 10, -19, Math.PI - 0.02], [27, 0, -16, Math.PI]],

@@ -156,7 +156,18 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
   const go = f.moving ? gap > 0.1 : gap > 0.9; if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
   let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); const wmax = walkMax(n), run = f.run && hasRun(n) && (v > Math.min(3.0, wmax) || (n.clip === 'Run' && n.walking && v > 2.5));
   if (!run && v > wmax) v = wmax;   /* a walk no faster than its own stride can carry: past that a follower who may run runs, one who may not keeps to a walk (Nanny Town's back trail, 30 November 2026: a girl at 2.4 m/s on a walk paced for 1.75, feet sliding) */
-  let s = f.s + Math.sign(diff) * Math.min(gap, v * dt); const [x, z, hd] = pathPoint(f.path, s, f.side);
+  let s = f.s + Math.sign(diff) * Math.min(gap, v * dt); let [x, z, hd] = pathPoint(f.path, s, f.side);
+  if (f.mode === 'lead') {   /* a leader whose path runs past you walks round you, never through you or so close the camera cuts them in half (Windrush, 30 November 2026: "grandma goes invisible when she asks person to follow her") */
+    const R = 0.9, ox = x - W.px, oz = z - W.pz, od = Math.hypot(ox, oz);
+    if (od < R) {   /* the path point is inside your space: step along the circle round you, from where they stand, and hold the path until they are round */
+      const cx = n.x - W.px, cz = n.z - W.pz, ca = Math.atan2(cz, cx), ta = od > 1e-3 ? Math.atan2(oz, ox) : ca + Math.PI / 2;
+      let da = ta - ca; da = Math.atan2(Math.sin(da), Math.cos(da)); const maxA = (v * dt) / R;
+      if (Math.abs(da) > maxA) { const na = ca + Math.sign(da) * maxA; x = W.px + Math.cos(na) * R; z = W.pz + Math.sin(na) * R; s = f.s; hd = Math.atan2(x - n.x, z - n.z); }
+      else { x = W.px + Math.cos(ta) * R; z = W.pz + Math.sin(ta) * R; }
+      if (!freeAt(W, x, z, 0, n)) { f.moving = false; gait(n, null); facePlayer(n, W, dt); return; }
+    }
+  }
+
   if (f.mode === 'follow' && Math.hypot(x - W.px, z - W.pz) < f.space && diff > 0) { f.moving = false; gait(n, null); facePlayer(n, W, dt); return; }   /* a follower never walks into you */
   if (f.keepAhead && Math.hypot(x - W.px, z - W.pz) < f.space && Math.hypot(x - W.px, z - W.pz) < Math.hypot(n.x - W.px, n.z - W.pz)) { f.moving = false; gait(n, null); return; }
   if (!freeAt(W, x, z, 0, n) && freeAt(W, n.x, n.z, 0, n)) { gait(n, null); return; }   /* someone is in the way on the path: wait for them */

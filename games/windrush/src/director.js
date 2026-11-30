@@ -121,7 +121,12 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       const s = Q.props.ship;
       s.position.x = x;
       s.position.z = z;
-      s.rotation.y = ry;
+      /* her bow follows her course while she moves (owner, 30 November 2026: "the ship docking and redocking is not angled well": the keyed headings
+         turned her the opposite way to her track, so she slid sideways out of Kingston and into Tilbury). The bow is +x (ship.js), so the heading of a
+         course (dx, dz) is atan2(-dz, dx). Near the berth, slow, the keyed heading holds, so she lies along the quay. */
+      const course = Math.atan2(-(z2 - z), x2 - x), w = Math.min(1, Math.max(0, (speed - 0.15) / 1.2));
+      let dr = course - ry; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+      s.rotation.y = ry + (Math.abs(dr) < Math.PI / 2 ? dr * w : 0);   /* going astern, she keeps the keyed heading */
       s.position.y = (Q.sea ? Q.sea.level : -2.1) + Math.sin(t * 0.8) * 0.05;
       s.rotation.z = Math.sin(t * 0.45) * 0.004;
       if (Q.props.wake) Q.props.wake.userData.tick(t, Math.min(1, speed / 3));
