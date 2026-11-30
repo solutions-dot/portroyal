@@ -19,6 +19,14 @@ import { skinProbe } from './skinprobe.js';
 import { BANNED } from './rule4.js';   /* the list lives in engine/rule4.js so runtime code (engine/gesture.js) can read it without this dev-only runner */
 export { BANNED };
 export const SWORD2_FALL = 0.62;   /* the part of Sword2 after which the swordsman goes down (measure with ?shot=sheet&clip=Sword2 before changing) */
+/* hipRatio(m, standing): hip height over the body's own feet, as a share of its standing hip height, for the "looks fallen" test. Measured from where the
+   body stands now (its world position), not from the ground it started on: on a hill the old way read a person walking down to a stream as lying on the
+   floor (Nanny Town, owner, 30 November 2026: "could this be when they are walking up the mountain"). Every game's sampler uses this. */
+const _hipA = { x: 0, y: 0, z: 0 };
+export function hipRatio(m, standing) {
+  const h = m && m.getObjectByName && m.getObjectByName('mixamorigHips'); if (!h || !standing) return undefined;
+  m.updateMatrixWorld(true); const feet = m.matrixWorld.elements[13], hy = h.matrixWorld.elements[13] - feet; return hy / standing;
+}
 /* clips where low hips are expected, so the "looks fallen" test leaves them alone */
 export const LOW_OK = /^(Sit|Kneel|Crawl|Pray|Duck|Scared|SitScared|Tread|PlayPiano|AskQuestion|Crouch|RifleCrouch|Pray[234])|Sit/;
 

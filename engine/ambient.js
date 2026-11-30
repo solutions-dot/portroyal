@@ -221,13 +221,16 @@ export function createAmbient(opts = {}) {
     return null;
   }
   function go(n, g, route, { run = false } = {}) {
-    const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; } a.running = run; a.st = 'walk'; a.blockedT = 0;
+    const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; }
+    { let L = 0, px = n.x, pz = n.z; for (const [x, z] of a.route) { L += Math.hypot(x - px, z - pz); px = x; pz = z; } if (L < 0.4) { a.route = null; a.goal = null; return false; } }   /* a trip of a step or less is not a walk: no walking clip for it (a girl in New Nanny Town walked in place, sent to where she stood, 30 November 2026) */
+    a.running = run; a.st = 'walk'; a.blockedT = 0; a.waitT = 0;
     const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z); if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
     a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true;
   }
   /* one frame of walking along the route: slow on sharp turns, yield to the right, wait, then find another way */
   function walkStep(n, dt) {
     const a = n.amb, s = a.spec, m = n.m, to = a.route && a.route[0]; if (!to) return true;
+    if (a.waitT > 0) { a.waitT -= dt; a.blockedT += dt; if (a.walking) { a.walking = false; play(n, idleFor(n)); } if (a.blockedT > 1.4) { a.blockedT = 0; a.waitT = 0; if (!backOff(n)) { a.route = null; a.goal = null; a.st = 'stuck'; } } return false; }   /* blocked a moment ago: wait on the idle before trying again, never flicker between walk and idle (a child in New Nanny Town walked in place, 30 November 2026) */
     const dx = to[0] - n.x, dz = to[1] - n.z, d = Math.hypot(dx, dz); if (d < 0.05) { a.route.shift(); return !a.route.length; }
     const dp = Math.hypot(W.px - n.x, W.pz - n.z); let v = (a.running ? O.run : (s.speed || O.walk)) * a.sk * M().speed;
     if (dp < 4) v *= a.running ? 0.6 : 0.8; if (a.running && (dp < 5 || !M().play)) { a.running = false; play(n, walkClip(n)); }   /* near you a running child slows to a walk */
@@ -241,7 +244,7 @@ export function createAmbient(opts = {}) {
       if (m) { const e2 = wrap(Math.atan2(ux, uz) - m.rotation.y); m.rotation.y += e2 * Math.min(1, dt * 5); }
       return false;
     }
-    a.blockedT += dt; if (a.walking) { a.walking = false; play(n, idleFor(n)); }   /* wait for the way to clear */
+    a.blockedT += dt; a.waitT = 0.5; if (a.walking) { a.walking = false; play(n, idleFor(n)); }   /* wait for the way to clear */
     if (a.blockedT > (onKeepOff(keepOff(), n.x, n.z, a.r) ? 0.4 : 1.4)) { a.blockedT = 0;   /* never wait on a story path: step off it at once */ if (!backOff(n)) { a.route = null; a.goal = null; a.st = 'stuck'; } }
     return false;
   }
@@ -257,7 +260,7 @@ export function createAmbient(opts = {}) {
       a.resume = a.st; a.route = [[x, z]]; startWalk(n); a.st = 'aside'; return true; }
     return false;
   }
-  function startWalk(n) { const a = n.amb; a.st = 'walk'; a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); }
+  function startWalk(n) { const a = n.amb; a.st = 'walk'; a.turnTo = undefined; a.waitT = 0; a.walking = true; play(n, walkClip(n)); }
   /* a turn on the spot before setting off: done when facing the way, and never longer than 2.5 s (then it finishes at once) */
   function turnGo(n, dt, k) { const a = n.amb; a.turnT = (a.turnT || 0) + dt; if (turnStep(n, dt, k)) return true; if (a.turnT < 2.5) return false; if (n.m && a.turnTo !== undefined) n.m.rotation.y = a.turnTo; return true; }
   function turnStep(n, dt, k = 2.2) { const m = n.m, a = n.amb; if (!m || a.turnTo === undefined) return true; const e = wrap(a.turnTo - m.rotation.y); m.rotation.y += Math.sign(e) * Math.min(Math.abs(e), dt * k); return Math.abs(e) < 0.08; }

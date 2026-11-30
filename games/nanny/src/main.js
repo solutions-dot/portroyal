@@ -47,7 +47,8 @@ import { HATS, LOOKS, KID } from './cast.js';
 import { musket, lantern, horn, leafCloak, beads, sash, attach, basketOf, cockedHat, forkStick } from './props.js';
 import { lifeFor, lifeKey, MOOD } from './life.js';
 import { animCheck } from './animcheck.js';   /* dev check only (?test=anim), dropped from the public build */
-import { checkAll, CHECKS } from '../../../engine/checks.js';   /* dev only: every shared check at once (?test=all) */
+import { checkAll, CHECKS, hipRatio } from '../../../engine/checks.js';   /* dev only: every shared check at once (?test=all) */
+import { lightSkin } from '../../../engine/skin.js';   /* skin that reads in every light (owner rule 9) */
 import { makeAdapter, CHECK_TABLES } from './checktables.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the next place is built in quiet moments, a place left behind gives back its memory */
@@ -69,7 +70,7 @@ const TS = QUICK ? 0.06 : 1;   /* time scale for scripted scenes in tests */
 const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace; GFX.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900); scene.add(camera); if (__DEV__) { window.__scene = scene; window.__camera = camera; }
+const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900); scene.add(camera); if (__DEV__) { window.__scene = scene; window.__camera = camera; queueMicrotask(() => { window.__renderer = renderer; }); }
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(10, 20, 10); scene.add(sun); scene.add(sun.target);
 const SHADOWS = !matchMedia('(pointer: coarse)').matches && !(__DEV__ && /[?&]noshadow/.test(location.search));   /* real shadows on computers; phones get soft blob shadows under people instead */
 renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = -44; sc.right = 44; sc.top = 44; sc.bottom = -44; sc.near = 1; sc.far = 300; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.08; }
@@ -134,7 +135,6 @@ function loadBase(id) { return BASES[id] ? Promise.resolve(BASES[id]) : (basePro
 const PROPS = { musket: (s) => musket(!s.fixed && !s.fine), lantern: () => lantern(), horn: () => horn() };   /* people far off carry the plain musket; the ones you can walk up to carry the full one */
 /* how each thing is carried (engine/grip.js): scale is its size, lift how far the arm is held out from the body. After changing these run ?test=held. */
 const GRIP = { musket: { scale: 1, lift: 0.3, straighten: 0.9 }, lantern: { scale: 1.1, lift: 0.5 }, horn: { scale: 1, lift: 0.45 } };
-const SKIN_LIGHT = 1.55;   /* owner rule 9: Skin is built inside Marcus Garvey's range, then lightened here so faces read in every light (as in Kendal). The British soldiers (pale: true) are drawn as built. Check with ?test=skin */
 function makeBody(s) {
   const m = skClone(BASES[s.bodyId || s.base].scene);
   const offHats = (HATS[s.base] || []).filter((h) => h !== s.hat);   /* a body carries several hats; show the one this person wears (s.hat), or none */
@@ -142,7 +142,7 @@ function makeBody(s) {
     if ((s.hide && s.hide.includes(nm)) || hiddenWith(nm, offHats)) { o.visible = false; return; }
     o.material = mat.clone(); const t = nm === 'Hair' ? undefined : s.tint && s.tint[nm];   /* hair keeps its own painted colours */
     if (t !== undefined) { o.material.vertexColors = false; o.material.color.setHex(t); o.material.needsUpdate = true; }
-    else if (nm === 'Skin') o.material.color.setScalar((s.skin || 1) * (s.pale ? 1 : SKIN_LIGHT)); else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour; only skin is lightened */
+    else if (nm === 'Skin') lightSkin(o.material, { skin: s.skin || 1, pale: !!s.pale, owner: o });   /* engine/skin.js: lightened, with a glow that follows the light */ else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour; only skin is lightened */
   m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.06; b.renderOrder = 1; m.add(b);
@@ -1203,8 +1203,8 @@ function devViews() {
       autoplay: async () => { const keep = NORENDER; NORENDER = true; try { return await autoRun(1, false, () => {}); } finally { NORENDER = keep; } },
       clips: () => { const P = P_(), out = [], fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), hp = new THREE.Vector3();
         for (const n of P.npcs) { if (!n.m || !n.m.visible || !n.ctl) continue; const d = Math.hypot(n.x - state.x, n.z - state.z); if (d > 60) continue; let best = n.ctl.cur, bw = 0; for (const x of n.ctl.mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } }
-          const hips = n.m.getObjectByName('mixamorigHips'); if (n.hip0 === undefined && hips) n.hip0 = 0.53 * tallOf(n); const hy = hips ? hips.getWorldPosition(hp).y - (n.m.userData.ground || 0) : 1;
-          out.push({ id: n.id || n.base, clip: best.getClip().name, t: (best.time / best.getClip().duration) % 1, dist: d, inView: fr.containsPoint(hp.set(n.x, (n.m.userData.ground || 0) + 1, n.z)), hips: n.hip0 ? hy / n.hip0 : undefined }); }
+          const hips = n.m.getObjectByName('mixamorigHips'); if (n.hip0 === undefined && hips) n.hip0 = 0.53 * tallOf(n); const hr = hipRatio(n.m, n.hip0);   /* engine/checks.js: from the feet, wherever they stand now */
+          out.push({ id: n.id || n.base, clip: best.getClip().name, t: (best.time / best.getClip().duration) % 1, dist: d, inView: fr.containsPoint(hp.set(n.x, (n.m.userData.ground || 0) + 1, n.z)), hips: hr }); }
         return out; },
       screens: () => ({
         play: async () => { closeAll(); await begin(1, 21); },

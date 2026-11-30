@@ -205,15 +205,16 @@ export function buildNewTown() {
   const rd = []; for (let z = -120; z <= 120; z += 6) rd.push([riverX(z), z, 0]); const water = streamMesh(smoothPath(rd, 2), 4.4, -1.15, { speed: 1.1 }); g.add(water);
   plant(g, rockGeo(4), rockMat(), spotsOn(G, 46, [16, -60, 38, 60], 15, (x, z) => Math.abs(x - riverX(z)) < 5.5 && G.trailness(x, z) < 0.05, { smin: 0.3, smax: 1.2, room: 1.15 }), { sink: 0.2 });
   /* new houses round the clearing and across the valley floor */
-  [35, 70, 105, 150, 205, 240, 300, 330].forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 16.6, z = Math.sin(t) * 16.6; putHut(g, G, 3.8 + (i % 2) * 0.4, 3.1, 2.05, i + 20, x, z, face(x, z, 0, 0), { solids }); });
-  const far = farHuts(g, G, 46, [-70, -70, 20, 70], 27, (x, z, y) => { const d = Math.hypot(x, z); return d > 23 && d < 78 && G.trailness(x, z) < 0.01 && Math.abs(G.h(x + 2, z) - y) < 1.1 && Math.abs(G.h(x, z + 2) - y) < 1.1 && Math.hypot(x + 9, z + 37) > 11; });
+  /* fewer, so the rebuilt town reads calmly (owner, 30 November 2026: "reduce some huts and foliage from the town then (rebuilt town looks busy)") */
+  [35, 105, 150, 205, 300, 330].forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 16.6, z = Math.sin(t) * 16.6; putHut(g, G, 3.8 + (i % 2) * 0.4, 3.1, 2.05, i + 20, x, z, face(x, z, 0, 0), { solids }); });
+  const far = farHuts(g, G, 24, [-70, -70, 20, 70], 27, (x, z, y) => { const d = Math.hypot(x, z); return d > 23 && d < 78 && G.trailness(x, z) < 0.01 && Math.abs(G.h(x + 2, z) - y) < 1.1 && Math.abs(G.h(x, z + 2) - y) < 1.1 && Math.hypot(x + 9, z + 37) > 11; });
   /* the meeting tree on its knoll, the paper on its stone, cook fire, gardens */
   const mt = cottonTree(21, 8); put(g, G, mt, -11.5, -39.5, 1.2, { solids, r: mt.userData.reach });   /* the meeting tree: its footprint is its whole root spread, so the people round Nanny stand clear of the roots */
   const stone = put(g, G, paperStone(), 3.6, -4.6, 0.3, { solids, r: 0.95 });
   put(g, G, cookFire(true), -5, 5.4, 0, { solids }); put(g, G, stool(), -3.4, 6.6, 0, { solids, r: 0.35 }); put(g, G, mortar(), -7.2, 3.4, 0, { solids, r: 0.5 }); put(g, G, basketOf('plantain'), -6.4, 7.6, 0, { solids, r: 0.4 }); put(g, G, woodPile(7), 7.6, 8.6, 1.1, { solids });
   for (const [x, z] of [[-20, 12], [-22.4, 14.6], [-19.6, 16.4], [-24, 11], [-17.4, 13.6], [-21.8, 18]]) put(g, G, yamHill(1, x | 0), x, z, x);
   plantPlantains(g, spotsOn(G, 30, [-34, 4, 18, 30], 9, (x, z) => { const d = Math.hypot(x, z); return d > 17 && d < 30 && G.trailness(x, z) < 0.05 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4); }, { smin: 0.8, smax: 1.25, room: 0.16 }));
-  forest(g, G, [-115, -115, 110, 115], { seed: 88, trees: 170, tall: 50, bushes: 130, ferns: 50, ground: 220, grass: 900, rocks: 40, keep: (x, z) => Math.hypot(x, z) > 21 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2) && Math.abs(x - riverX(z)) > 5 && Math.hypot(x + 9, z + 37) > 8, near: [-45, -50, 40, 45] });
+  forest(g, G, [-115, -115, 110, 115], { seed: 88, trees: 100, tall: 30, bushes: 70, ferns: 30, ground: 140, grass: 500, rocks: 30, keep: (x, z) => Math.hypot(x, z) > 21 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2) && Math.abs(x - riverX(z)) > 5 && Math.hypot(x + 9, z + 37) > 8, near: [-45, -50, 40, 45] });
   plantGrass(g, spotsOn(G, 420, [-18, -18, 18, 18], 5, (x, z) => { const d = Math.hypot(x, z); return d > 11.5 && d < 18 && G.trailness(x, z) < 0.75; }));
   const hearth = new THREE.PointLight(0xffa050, 0, 14, 1.6); hearth.position.set(-5, 1.0, 5.4); g.add(hearth);
   const people = [person('mama6', 'mamaOld', 'Mama', -3.4, 3.2, face(-3.4, 3.2, 1, 0)), person('cub6', 'cubbenah', 'Cubbenah', 6.2, 4.4, face(6.2, 4.4, 1, 0), { props: [['RightHand', 'horn']] }), person('beneba6', 'benebaGrown', 'Beneba', 1.4, -3.2, face(1.4, -3.2, 2, 1))];

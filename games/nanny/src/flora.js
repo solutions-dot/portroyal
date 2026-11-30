@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cv, rng, T } from './gfx.js';
 import { vnoise } from './land.js';
 import { leafCrownGeo, leafMat, barkMat as floraBark, treeParts } from '../../../engine/flora.js';
+import { instanceForest } from '../../../engine/forest.js';
 
 const M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), C = new THREE.Color();
 
@@ -53,10 +54,19 @@ export function treeGeo(kind = 'broad', seed = 1) {
 /* the forest's trees are the engine's (engine/flora.js, 28 November 2026): a real trunk and limbs in bark, a crown of real leaves. Each kind is two shapes
    (wood, leaves) drawn at every spot. They were faceted green balls on sticks (treeGeo above, kept only for anything that still asks for it). */
 const SHAPES = { broad: { kind: 'broad', h: 8.6 }, tall: { kind: 'plane', h: 14.5 }, bush: { kind: 'bush', h: 1.7 } };
+/* drawn by patches with a lighter tree from FAR metres on (engine/forest.js, 30 November 2026): about a third of the leaf cards far off, and a patch out of
+   view is not drawn, so the town keeps inside the triangle budget (it drew 1.2 million, every tree counted whether in view or not) */
+const FAR = 35, CELL = 70;
 export function plantTrees(parent, kind, seed, spots, opts = {}) {
-  const P = treeParts({ ...SHAPES[kind], seed, cards: LOW ? 0.8 : 1 }), out = [];
-  if (P.wood) out.push(plant(parent, P.wood, floraBark(P.barkKind), spots, { ...opts, vary: 0.06 }));
-  if (P.leaves) { const im = plant(parent, P.leaves, leafMat(), spots, { ...opts, name: (opts.name || kind) + ' leaves' }); if (im) im.userData.leaves = true; out.push(im); }
+  if (!spots.length) return [];
+  const P = treeParts({ ...SHAPES[kind], seed, cards: LOW ? 0.8 : 1 }), L = kind === 'bush' ? P : treeParts({ ...SHAPES[kind], seed, cards: 0.3 }), nm = opts.name || kind;
+  const { sink = 0.15, sy = 1, shadow = true, tint } = opts;
+  const place = (vary) => (p, M, C) => { M.compose(V.set(p.x, p.y - sink * p.s, p.z), Q.setFromEuler(E.set(0, p.ry, 0)), S.set(p.s, p.s * sy * (0.9 + p.k * 0.25), p.s)); C.set(tint || 0xffffff).offsetHSL((p.k - 0.5) * 0.05, 0, (p.k - 0.5) * vary * 2); };
+  const out = [];
+  const wood = P.wood && instanceForest(parent, [{ dist: 0, parts: [{ geo: P.wood, mat: floraBark(P.barkKind), name: nm }] }, { dist: FAR, parts: [{ geo: L.wood || P.wood, mat: floraBark(P.barkKind), name: nm }] }], spots, { name: nm, shadow, place: place(0.06), cell: CELL });
+  if (wood) out.push(...wood.meshes);
+  const leaves = P.leaves && instanceForest(parent, [{ dist: 0, parts: [{ geo: P.leaves, mat: leafMat(), name: nm + ' leaves' }] }, { dist: FAR, parts: [{ geo: L.leaves || P.leaves, mat: leafMat(), name: nm + ' leaves' }] }], spots, { name: nm + ' leaves', shadow, place: place(0.14), cell: CELL });
+  if (leaves) { for (const im of leaves.meshes) im.userData.leaves = true; out.push(...leaves.meshes); }
   return out;
 }
 /* a rock: a lumpy grey stone with a little moss on top */
