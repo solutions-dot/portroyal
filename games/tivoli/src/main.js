@@ -565,7 +565,7 @@ if (!['shot', 'test', 'auto', 'chapter', 'scene', 'cam'].some((k) => TQ.has(k)))
 const titleStill = matchMedia('(prefers-reduced-motion: reduce)');
 function titleView(t) {
   if (!TITLE.group) return false;
-  if (state.started) { scene.remove(TITLE.group); TITLE.group = null; scene.background = TITLE.bg; scene.fog = TITLE.fog; if (ground) ground.visible = true; TITLE.lights.forEach(([l, i]) => (l.intensity = i)); return false; }
+  if (state.started) { scene.remove(TITLE.group); TITLE.group = null; scene.background = TITLE.bg; scene.fog = TITLE.fog; /* the title's own ground plane stays hidden: a chapter has its ground, and switching this plane on laid a flat cream sheet over the chapter's grass (found 30 November 2026; it only happened in real play, never under ?test=) */ TITLE.lights.forEach(([l, i]) => (l.intensity = i)); return false; }
   const s = titleStill.matches ? 0 : t / 1000, cx = -9.5 + Math.sin(s * 0.06) * 1.4, cz = 2.0;
   camera.position.set(cx, 1.7, cz); camera.rotation.set(0.04, Math.atan2(-(16 - cx), -(-0.5 - cz)) + Math.sin(s * 0.045) * 0.04, 0, 'YXZ'); return true;
 }
@@ -589,7 +589,7 @@ function guideTick(now) {
 }
 requestAnimationFrame(frame);
 
-if (__DEV__) window.__T = { FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
+if (__DEV__) window.__T = { scene, FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/' });

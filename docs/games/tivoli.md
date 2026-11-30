@@ -589,3 +589,8 @@ The owner, playing the live game, found Tivoli doing things the other fifteen do
 ### The street scene skipped straight to from Chapters (30 November 2026)
 
 Opening chapter 5 from the Chapters list on a fresh load left the title screen's slow camera running (`titleView` in `src/main.js` returns true while the title's street is still there and no walking chapter has started), so the scene played but its own camera never ran: no helicopter close-up, no street angles, no curtains. `place()` now ignores the title view while a film or the street scene is on. Checked by loading fresh, calling `startChapter(5)` and reading the camera: it is on shot 1 at the balcony (16.5, 4.8, 8.9, lens 13) as the shot list says; before, it stayed at the title position with `shot: -1`.
+
+### The title's ground plane and lights in real play (30 November 2026)
+
+- **Fixed:** in real play (never under `?test=`) the first frame of a chapter switched the title's own ground plane back on (`titleView` in `src/main.js`), laying a flat cream sheet over the chapter's grass; the new photographic grass was hidden under it. That line is gone.
+- **Open, owner's call:** the same restore puts the title's lights back over the chapter's: a hemisphere of 1.6 and a scene sun of 2.2, on top of the place's own sun, instead of the 1.9 and 0 a chapter sets (and every test and screenshot used). Real play is therefore brighter than the tested look. Changing it would change how every walking chapter looks, so it was left. The grass and earth base colours (`src/textures.js`) are set darker to suit real play; under `?test=` they look dark.
