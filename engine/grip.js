@@ -117,6 +117,7 @@ export function reachTo(model, side, T, pole) {
   if (pole) {
     const B = (n) => model.getObjectByName('mixamorig' + side + n), up = B('Arm'), el = B('ForeArm'), wr = B('Hand'); if (!up || !el || !wr) return false;
     model.updateMatrixWorld(true);
+    palmNormal(model, side);   /* read the palm's side once from the clip's own natural pose, before the arm is moved: read after, from an unusual pose, the thumb could put it on the wrong side and the fingers curled backward */
     const S = wp(up), E = wp(el), W = wp(wr), a = S.distanceTo(E), b = E.distanceTo(W), D = S.distanceTo(T), d = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, D));
     const dir = _pd.copy(T).sub(S).normalize(), along = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - along * along));
     const perp = _pp.copy(pole).addScaledVector(dir, -pole.dot(dir)); if (perp.lengthSq() < 1e-8) perp.set(0, -1, 0).addScaledVector(dir, dir.y); perp.normalize();
@@ -252,4 +253,20 @@ export function palmTo(model, side, dir) {
   rotW(el, new THREE.Quaternion().setFromAxisAngle(a, ang));
   model.updateMatrixWorld(true);
   return true;
+}
+
+/* steadyBones(model, names, maxDeg): no bone in the list turns more than maxDeg in one frame (owner, 30 November 2026: "the hands should not be spinning at all").
+   A clip that starts or ends with a hard cut (a wave) snapped the shoulder and the knuckles in one frame, and an arm set by reachTo and palmTo followed it. Call it
+   last, after every other pose step, each frame. names: bone names without the "mixamorig" prefix. */
+const STEADY = new WeakMap();
+export function steadyBones(model, names, maxDeg = 2.5) {
+  let prev = STEADY.get(model); if (!prev) STEADY.set(model, (prev = new Map()));
+  const lim = (maxDeg * Math.PI) / 180;
+  for (const nm of names) {
+    const b = model.getObjectByName('mixamorig' + nm); if (!b) continue;
+    const p = prev.get(b);
+    if (p) { const ang = p.angleTo(b.quaternion); if (ang > lim) b.quaternion.copy(p.clone().slerp(b.quaternion, lim / ang)); }
+    prev.set(b, b.quaternion.clone());
+  }
+  model.updateMatrixWorld(true);
 }

@@ -11,7 +11,7 @@ import { airport, GALLERY, HANGAR } from "./airport.js";
 import { buildCockpit, SEATS } from "./cockpit.js";
 import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "./cabin.js";
 import { AU, noiseHit } from "../../../engine/audio.js";
-import { reachTo, relaxHand, palmTo } from "../../../engine/grip.js";
+import { reachTo, relaxHand, palmTo, steadyBones } from "../../../engine/grip.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -229,6 +229,7 @@ function apron() {
   Q.keepOff = [{ pts: [[-3, 24], [-3, 12], [-5, 2]], w: 1.4 }];
   /* every stewardess carries her printed scarf folded over her left forearm, the forearm bent forward at the waist (the 1969 advertisement); the right
      arm stays free for the wave. The engine's two-bone reach (engine/grip.js reachTo) holds the forearm after her clip has played each frame. */
+  const STEADY_ARM = ["Hips", "Spine", "Spine1", "Spine2", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", ...["Index", "Middle", "Ring", "Pinky", "Thumb"].flatMap((f) => [1, 2, 3].map((k) => "LeftHand" + f + k))];
   const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _po = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {
@@ -239,6 +240,7 @@ function apron() {
                                                                          crossed over to her right side (owner: "the hands cross over"); at 0.11 it stuck straight out ("they are not holding it properly") */
       palmTo(n.m, "Left", _d.set(-0.9, -0.25, 0.1).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the palm toward her body and a little down, thumb up, as a hand rests beside a cloth on the forearm, not turned up like a tray or twisted round by the clip (engine/grip.js palmTo) */
       relaxHand(n.m, "Left", 0.9);   /* the gloved fingers rest, bent, not held out flat (engine/grip.js) */
+      steadyBones(n.m, STEADY_ARM, 2.5);   /* and nothing in the arm or hand jumps when her clip changes (engine/grip.js) */
       n.m.updateMatrixWorld(true);   /* the scarf is laid on the arm where it is now: read before this, it hung where the arm had been and floated (owner: "the scarfs float") */
       P.placeScarf(sc, n.m, "Left");
     }
