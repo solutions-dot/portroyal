@@ -247,7 +247,7 @@ function apron() {
   Q.keepOff = [{ pts: [[-3, 24], [-3, 12], [-5, 2]], w: 1.4 }];
   /* every stewardess carries her printed scarf folded over her left forearm, the forearm bent forward at the waist (the 1969 advertisement); the right
      arm stays free for the wave. The engine's two-bone reach (engine/grip.js reachTo) holds the forearm after her clip has played each frame. */
-  const STEADY_ARM = ["Hips", "Spine", "Spine1", "Spine2", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", ...["Index", "Middle", "Ring", "Pinky", "Thumb"].flatMap((f) => [1, 2, 3].map((k) => "LeftHand" + f + k))];
+  const STEADY_ARM = ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", ...["Index", "Middle", "Ring", "Pinky", "Thumb"].flatMap((f) => [1, 2, 3].map((k) => "LeftHand" + f + k))];
   const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _po = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {

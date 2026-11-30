@@ -96,10 +96,13 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
    head turn forward over the hips, a few degrees each, more the bigger the difference in height, never more than about 12 degrees in all; it eases in when
    the talk starts and back out when it ends, so they stand straight again (rule 12). The hips and legs are left alone.
      const L = createTalkLean();
-     every frame, after the clips: L.tick(dt, speakingModelOrNull, eye)   (eye: the listener's eye, { x, y, z }) */
-export function createTalkLean({ max = 0.21, from = 0.28, per = 0.5 } = {}) {
+     every frame, first: L.undo(); then after the clips: L.tick(dt, speakingModelOrNull, eye)   (eye: the listener's eye, { x, y, z }) */
+export function createTalkLean({ max = 0.21, from = 0.1, per = 0.6 } = {}) {
   const now = new Map();   /* model -> its lean now, radians */
-  const turn = (bone, axis, a, Q) => { const pq = bone.parent.getWorldQuaternion(Q.a), r = Q.b.setFromAxisAngle(axis, a); bone.quaternion.premultiply(pq.clone().invert().multiply(r).multiply(pq)); bone.updateMatrixWorld(true); };
+  /* each turn is kept, and taken off again at the start of the next frame (undo), before the clips play: the spine, neck and head are not set by the clip
+     on every frame, so a turn laid on the last one piled up and tipped the head right back (found 30 November 2026) */
+  const applied = [];   /* [bone, its exact quaternion before the lean]: put back whole, never "turned back", so the head-look code (engine/ambient.js lookBegin) sees the pose it left */
+  const turn = (bone, axis, a, Q) => { const was = bone.quaternion.clone(), pq = bone.parent.getWorldQuaternion(Q.a), r = Q.b.setFromAxisAngle(axis, a); bone.quaternion.premultiply(pq.clone().invert().multiply(r).multiply(pq)); bone.updateMatrixWorld(true); applied.push([bone, was]); };
   let T = null;
   return {
     tick(dt, model, eye) {
@@ -110,11 +113,12 @@ export function createTalkLean({ max = 0.21, from = 0.28, per = 0.5 } = {}) {
         let want = 0;
         if (m === model && eye) { const head = m.getObjectByName('mixamorigHead'); if (head) { const hp = head.getWorldPosition(T.v); want = Math.min(max, Math.max(0, (hp.y - eye.y - from) * per)); } }
         const a1 = a + (want - a) * k; now.set(m, a1);
-        if (a1 < 0.002 && m !== model) { now.delete(m); continue; }
+        if (a1 < 0.002) { if (m !== model) now.delete(m); continue; }   /* no lean to lay on: the bones are not touched at all */
         const axis = T.ax.set(1, 0, 0).applyQuaternion(m.getWorldQuaternion(T.q)).normalize();
         for (const [name, share] of [['mixamorigSpine2', 0.4], ['mixamorigNeck', 0.3], ['mixamorigHead', 0.3]]) { const b = m.getObjectByName(name); if (b) turn(b, axis, a1 * share, T.Q); }
       }
     },
+    undo() { for (let i = applied.length - 1; i >= 0; i--) applied[i][0].quaternion.copy(applied[i][1]); applied.length = 0; },   /* call at the start of each frame, before the clips */
     use(THREE) { T = { v: new THREE.Vector3(), ax: new THREE.Vector3(), q: new THREE.Quaternion(), Q: { a: new THREE.Quaternion(), b: new THREE.Quaternion() } }; return this; },
   };
 }

@@ -951,6 +951,7 @@ function hint(now) {
 function tick(dt, now = performance.now()) {
   const Q = world();
   if (!Q) return;
+  LEAN.undo();   /* last frame's lean comes off before the clips play (engine/talk-cam.js) */
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
