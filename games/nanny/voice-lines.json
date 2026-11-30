@@ -481,5 +481,68 @@
   "text": "A planter wrote it in a book in seventeen ninety-three.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "You press a yam top into the mound.",
+  "stem": "n-9f7ba63b",
+  "text": "You press a yam top into the mound.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "Two planted. One more.",
+  "stem": "n-108a463a",
+  "text": "Two planted. One more.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "Three yam hills, ready to grow.",
+  "stem": "n-54840805",
+  "text": "Three yam hills, ready to grow.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "A forked stick, to rest a gun on.",
+  "stem": "n-f4e2dea1",
+  "text": "A forked stick, to rest a gun on.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "Two set. One more.",
+  "stem": "n-28e36d38",
+  "text": "Two set. One more.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "Three trenches ready.",
+  "stem": "n-3202da5c",
+  "text": "Three trenches ready.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "A voice answers. \"We are coming!\"",
+  "stem": "n-5138b73b",
+  "text": "A voice answers. We are coming!",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "Feet on the floor. A door opens.",
+  "stem": "n-4109370e",
+  "text": "Feet on the floor. A door opens.",
+  "emotion": "calm",
+  "speed": 0.93
+ },
+ {
+  "key": "The last house is awake.",
+  "stem": "n-a4d3196e",
+  "text": "The last house is awake.",
+  "emotion": "calm",
+  "speed": 0.93
  }
 ]

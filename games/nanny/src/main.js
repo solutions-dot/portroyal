@@ -44,7 +44,7 @@ import { addRecap } from '../../../engine/recap.js';   /* three things you learn
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { HATS, LOOKS, KID } from './cast.js';
-import { musket, lantern, horn, leafCloak, beads, sash, attach, basketOf, cockedHat } from './props.js';
+import { musket, lantern, horn, leafCloak, beads, sash, attach, basketOf, cockedHat, forkStick } from './props.js';
 import { lifeFor, lifeKey, MOOD } from './life.js';
 import { animCheck } from './animcheck.js';   /* dev check only (?test=anim), dropped from the public build */
 import { checkAll, CHECKS } from '../../../engine/checks.js';   /* dev only: every shared check at once (?test=all) */
@@ -69,7 +69,7 @@ const TS = QUICK ? 0.06 : 1;   /* time scale for scripted scenes in tests */
 const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace; GFX.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900); scene.add(camera);
+const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900); scene.add(camera); if (__DEV__) { window.__scene = scene; window.__camera = camera; }
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(10, 20, 10); scene.add(sun); scene.add(sun.target);
 const SHADOWS = !matchMedia('(pointer: coarse)').matches && !(__DEV__ && /[?&]noshadow/.test(location.search));   /* real shadows on computers; phones get soft blob shadows under people instead */
 renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = -44; sc.right = 44; sc.top = 44; sc.bottom = -44; sc.near = 1; sc.far = 300; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.08; }
@@ -87,7 +87,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun, the far ridges and th
   envNow = e; scene.fog.color.setHex(e.fog); scene.fog.near = e.fogN; scene.fog.far = e.fogF; scene.background = scene.fog.color;
   hemi.color.setHex(e.hemi[0]); hemi.groundColor.setHex(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.setHex(e.sun[0]); sun.intensity = e.sun[1]; sunDir.set(...e.sun[2]).normalize(); sun.castShadow = SHADOWS && e.sun[1] > 0.9;
   sky.setSky(e.top, e.hor, e.stars, e.moon, Math.min(1, e.hemi[2] / 1.8)); ridges.tone(e.green, e.haze, e.light);
-  const P = PL[cur]; if (P && mist.groundFor !== P) { mist.groundFor = P; mist.ground((x, z) => P.G.h(x, z)); }   /* the mist thins where the land rises into it (engine/mist.js) */ mist.set(P && P.backdrop ? P.backdrop.mist : -200, e.mist[0], e.mist[1]); if (P && P.toned) for (const m of P.toned) m.mat.color.setHex(e.green).multiplyScalar(0.4 + 0.6 * e.light).lerp(_tc.setHex(e.haze), m.k);   /* far land that is not part of the ridge rings takes the same haze */ ridges.group.position.y = P && P.backdrop ? P.backdrop.lift : 0;
+  const P = PL[cur]; if (P && mist.groundFor !== P) { mist.groundFor = P; mist.ground((x, z) => Math.max(P.G.h(x, z), P.farH ? P.farH(x, z) : -1e4), P.farH ? { size: 520 } : undefined); }   /* the far hill too, so the mist meets it softly */   /* the mist thins where the land rises into it (engine/mist.js) */ mist.set(P && P.backdrop ? P.backdrop.mist : -200, e.mist[0], e.mist[1]); if (P && P.toned) for (const m of P.toned) m.mat.color.setHex(e.green).multiplyScalar(0.4 + 0.6 * e.light).lerp(_tc.setHex(e.haze), m.k);   /* far land that is not part of the ridge rings takes the same haze */ ridges.group.position.y = P && P.backdrop ? P.backdrop.lift : 0;
   nightFill.intensity = 3.4 * clamp01((e.stars - 0.3) / 0.5);
   sunDisc.material.color.setHex(e.sun[0]); sunDisc.material.opacity = e.stars > 0.5 ? 0 : Math.min(1, e.light * 1.2); sunDisc.visible = sunDisc.material.opacity > 0.02;
 }
@@ -421,7 +421,7 @@ function showLine() {
     runQuiz({ title: Q.title, items: Q.items, sound: uiSound, fast: QUICK }).then(() => { if (ep !== EP) return; $('dialogue').hidden = false; nextLine(); });
     return;
   }
-  const s = lines[step], me = s.who === 'You'; if (s.unlock) unlock(s.unlock); if (s.give === 'cloak') { story.cloak = true; saveGame(); toast(SAY.cloak, 3200); SFX.rustle(); }
+  const s = lines[step], me = s.who === 'You'; if (s.unlock) unlock(s.unlock); if (s.give === 'cloak') { story.cloak = true; saveGame(); SFX.rustle(); cloakLine = true; }   /* said by the Narrator once the talk closes, not as a notice behind the dialogue box (owner, 30 November 2026) */
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (voices/index.json, owner rule 17) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
@@ -438,7 +438,12 @@ function endTalk(finished) { DC.end();
   document.body.classList.remove('talking'); const n = talkWith, cb = convoEnd; talkWith = null; TC.end(); convoEnd = null; $('dialogue').hidden = true; busy = panelsOpen(); if (n && n.ctl) n.ctl.play(null);
   const forced = convoForced; convoForced = false;
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); } if (cb && (finished || forced)) cb();
+  if (cloakLine) { cloakLine = false; setTimeout(() => say(SAY.cloak, 3600), 350); }
 }
+let cloakLine = false;
+/* the forked stick you are carrying, low in front of you (camera space), so you can see it in your hands on the way to the trench */
+let HELD = null;
+function heldStick(on) { if (on && !HELD) { HELD = forkStick(1.05); HELD.scale.setScalar(0.38); HELD.position.set(0.16, -0.25, -0.62); HELD.rotation.set(-0.5, 0.35, 1.05); HELD.traverse((o) => { if (o.isMesh) { o.renderOrder = 10; o.frustumCulled = false; } }); camera.add(HELD); } if (HELD) HELD.visible = !!on; }
 function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }
 $('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = () => { if (near && !busy) activate(near); };
 function onTalked() { const t = TALK_TARGETS[stage]; if (t && t.every((id) => { const n = byId(id); return n && n.talked; })) setStage(NEXT_AFTER_TALK[stage]); else refreshGoal(true); }   /* the count goes up */
@@ -456,7 +461,7 @@ function readyNext(i) { PLACES_KEEP.ready(usedIn(i + 1)); }   /* the places this
 function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...usedIn(i + 1)]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
 const ON = {}, TICKS = [];   /* ON[stage]: what happens when a stage begins. TICKS: per-frame jobs from tween(). */
 function setStage(s) {
-  stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; for (const n of allPeople()) n.talked = false; saveGame(); refreshCast(); refreshGoal(); if (ON[s]) ON[s]();
+  stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; heldStick(false); if (s === 33 && PL.watch && PL.watch.spots.sticks) { PL.watch.spots.sticks.visible = true; for (const k of PL.watch.spots.sticks.children) k.visible = true; }   /* nothing carried into another step; the pile is full again when the step starts */ for (const n of allPeople()) n.talked = false; saveGame(); refreshCast(); refreshGoal(); if (ON[s]) ON[s]();
   if (!QUICK && s in CHAPTER_END) nextCard(CHAPTER_END[s], s);
   callBackReturn(s);
 }
@@ -567,14 +572,17 @@ addEventListener('keydown', (e) => { if ($('holdwrap').hidden) return; if (e.key
 const ACTIONS_FOR = {
   estate: () => [],
   town: (P) => [
-    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); toast(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play(mi.ctl.get('DigPlant') ? 'DigPlant' : 'PickUp', true);   /* she kneels and plants hers as you plant yours: "Help Auntie Mimba plant yams" (docs/CAST_MOTION.md; DigPlant, Mixamo; PlantSeed was tried: a deep lunge that tore her long skirt) */ if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
+    ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); say(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play(mi.ctl.get('DigPlant') ? 'DigPlant' : 'PickUp', true);   /* she kneels and plants hers as you plant yours: "Help Auntie Mimba plant yams" (docs/CAST_MOTION.md; DigPlant, Mixamo; PlantSeed was tried: a deep lunge that tore her long skirt) */ if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
     { label: 'Learn the horn', st: 23, x: P.spots.horn[0] - 1.2, z: P.spots.horn[1] + 0.6, r: 2.6, on: () => stage === 23 && !HORN.on, go: () => hornLesson() },
-    ...P.spots.doors.map((d, i) => ({ label: 'Knock on the door', st: 51, x: d[0], z: d[1], r: 2.3, on: () => stage === 51 && !ctr['d' + i], go: () => { ctr['d' + i] = 1; const n = ctr.door = (ctr.door || 0) + 1; SFX.knock(); toast(SAY.door[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(52); } })),
+    ...P.spots.doors.map((d, i) => ({ label: 'Knock on the door', st: 51, x: d[0], z: d[1], r: 2.3, on: () => stage === 51 && !ctr['d' + i], go: () => { ctr['d' + i] = 1; const n = ctr.door = (ctr.door || 0) + 1; SFX.knock(); say(SAY.door[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(52); } })),
     { label: 'Go up the back trail', st: 54, x: P.spots.backGate[0] + 1.4, z: P.spots.backGate[1] + 1.4, r: 3.0, on: () => stage === 54 && !GUNS.on && !ctr.climb, go: () => gunsIntro() },
   ],
   watch: (P) => [
     { label: 'Look out over the valley', st: 31, x: P.spots.look[0], z: P.spots.look[1], r: 2.0, on: () => stage === 31, go: () => lookOut() },
-    ...P.spots.trenches.map((t, i) => ({ label: 'Set a forked stick', st: 33, x: t.ax, z: t.az, r: 2.2, on: () => stage === 33 && !ctr['f' + i], go: () => { ctr['f' + i] = 1; const n = ctr.fork = (ctr.fork || 0) + 1; t.t.userData.stick.visible = true; P.spots.sticks.visible = n < 3; SFX.dig(0.14); toast(SAY.fork[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(34); } })),
+    /* forked sticks: pick one up from the pile, carry it (it shows in your hands), set it by a trench; three times (owner, 30 November 2026: "We dont
+       actually pickup and carry the forked sticks") */
+    { label: 'Pick up a forked stick', st: 33, x: P.spots.sticks.position.x + 0.9, z: P.spots.sticks.position.z + 0.9, r: 2.2, on: () => stage === 33 && !ctr.carry && (ctr.fork || 0) < 3, go: () => { ctr.carry = 1; const k = P.spots.sticks.children[ctr.fork || 0]; if (k) k.visible = false; heldStick(true); SFX.rustle(); refreshGoal(true); } },
+    ...P.spots.trenches.map((t, i) => ({ label: 'Set the forked stick', st: 33, x: t.ax, z: t.az, r: 2.2, on: () => stage === 33 && ctr.carry && !ctr['f' + i], go: () => { ctr['f' + i] = 1; ctr.carry = 0; heldStick(false); const n = ctr.fork = (ctr.fork || 0) + 1; t.t.userData.stick.visible = true; P.spots.sticks.visible = n < 3; SFX.dig(0.14); say(SAY.fork[n - 1], 3200); refreshGoal(true); if (n >= 3) setStage(34); } })),
     { label: 'Take your place', st: 41, x: P.spots.place[0], z: P.spots.place[1], r: 2.0, on: () => stage === 41 && !FIGHT.on, go: () => fightIntro() },
   ],
   newtown: (P) => [
@@ -962,6 +970,8 @@ function devViews() {
   if (shot === 'talk1') go('estate', 10, 2, 40.2, 0.6, 0).then(() => { startTalk(byId('mama')); });
   if (shot === 'talk2') go('newtown', 62, 0.6, -1.4, -0.4, 0).then(() => { startTalk(byId('beneba6')); nextLine(); });
   if (shot === 'card1') go('watch', 41, 0.2, 2.3, PI, -0.3).then(() => { fightIntro(); });
+  if (shot === 'stick') go('watch', 33, 0, 0, 0, 0).then((P) => { const S = P.spots, px = S.sticks.position.x + 0.9, pz = S.sticks.position.z + 0.9; state.x = px; state.z = pz; P.actions.find((x) => x.label === 'Pick up a forked stick').go(); const t = S.trenches[0]; state.yaw = Math.atan2(-(t.ax - px), -(t.az - pz)); state.pitch = -0.3;
+    if (q.has('set')) { state.x = t.ax; state.z = t.az + 1.6; state.yaw = 0; P.actions.find((x) => x.label === 'Set the forked stick' && x.on()).go(); } });   /* ?shot=stick : a forked stick picked up and carried (&set=1: set by the first trench) */
   if (shot === 'paper') go('newtown', 61, 2.6, -2.2, -0.35, -0.5).then((P) => { P.actions[0].go(); });
   if (shot === 'quiz') go('newtown', 62, 2.6, 2.2, 0, 0).then(() => { runQuiz({ title: QUIZ.know.title, items: QUIZ.know.items, sound: uiSound }); });   /* ?shot=quiz : Beneba's game in the shared quiz (engine/quiz.js) */
   if (shot === 'journal1') go('town', 21, 5, 9.5, 0.6, 0).then(() => { for (const id of ['town', 'path', 'nanny', 'patent']) unlock(id, true); openJournal('patent'); });

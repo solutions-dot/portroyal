@@ -44,7 +44,7 @@ export function storyLines(game) {
    arent read either"). A game's own layout self-test (a say() on a line that also calls check()) is not play. */
 export async function toldCaptions(game) {
   const dir = `${ROOT}${game}/src/`, out = []; if (!existsSync(dir)) return out;
-  try { const C = await import(`${ROOT}${game}/src/content.js`); for (const [k, v] of Object.entries(C.SAY || {})) if (typeof v === "string" && norm(v).length > 3) out.push({ text: norm(v), where: "SAY." + k }); } catch { /* no content module */ }
+  try { const C = await import(`${ROOT}${game}/src/content.js`); for (const [k, v] of Object.entries(C.SAY || {})) for (const t of [].concat(v)) if (typeof t === "string" && norm(t).length > 3) out.push({ text: norm(t), where: "SAY." + k });   /* a list of lines too (Nanny Town's yams, sticks and doors, 30 November 2026) */ } catch { /* no content module */ }
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".js") && !SKIP_FILES.test(f))) { const src = readFileSync(dir + f, "utf8");
     for (const x of src.matchAll(new RegExp(String.raw`\bsay\(\s*(?:''\s*,\s*)?(?:'((?:\\.|[^'\\])+)'|"((?:\\.|[^"\\])+)")\s*(?:\)|,(?!\s*['"\x60]))`, "g"))) {   /* a string followed by another string is Bog Walk's speaker, not the words */
       const ln = src.slice(src.lastIndexOf("\n", x.index) + 1, src.indexOf("\n", x.index)); if (/\bcheck\(/.test(ln)) continue;
