@@ -1,5 +1,5 @@
 import { touchFirst } from '../../../engine/device.js';
-import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
+import { createTalkCam, speakerHead, createTalkLean } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
 /* A true story for all ages on the shared engine. It plays like every other game (walk, talk, do, watch a scene). Everything that differs from one mature game
@@ -32,7 +32,7 @@ import { buildPlace, mergePlace, PLACE_BEDS } from "./places.js";
 import { setPlaneParts } from "./planes.js";   /* the DC-8 parts taken from the owner's model */
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
-import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, QUIZZES, LINE_MOOD } from "./content.js";
+import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, QUIZZES, LINE_MOOD, FILM_SPEAKERS } from "./content.js";
 import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import * as P from "./props.js";
@@ -520,7 +520,9 @@ function filmRead(key) {
   DIR.stop();
   readWhatHappened(card, { what: FILMS[key].read, go: () => filmEnd(key), pairs: true });   /* the standard What happened card (engine/scene-warning.js) */
 }
-const DIR = createDirector({ camera, world: () => world(), fast: QUICK, reduced, finish: filmEnd, read: filmRead, fov: playFov });
+/* a film caption with a speaker moves that person's lips (engine/gesture.js filmLine; content.js FILM_SPEAKERS says which body is whose) */
+const filmSpeaker = (name) => { const look = FILM_SPEAKERS[name], Q = world(); const n = look && Q && [...Q.people, ...Q.extras].find((e) => e.look === look || e.id === look); return (n && n.m && n.m.visible && n.m) || null; };
+const DIR = createDirector({ camera, world: () => world(), fast: QUICK, reduced, finish: filmEnd, read: filmRead, fov: playFov, onCaption: (c) => DC.filmLine(c ? c[1] : null, filmSpeaker) });
 /* a step that is a card, a scene or the quiz, not something to walk to */
 async function waits(st) {
   const row = STEPS[st],
@@ -535,6 +537,8 @@ async function waits(st) {
   else if (kind === "note") {
     const data = CARDS[row.note];
     card(data.title, data.lines, [[data.button || "Go on", () => advance(row.next)]]);
+  } else if (kind === "skip") {
+    advance(row.next);   /* a chapter that used to end on a quiz now ends on its last scene (steps.js) */
   } else if (kind === "quiz") {
     const qz = (row.quiz && QUIZZES[row.quiz]) || QUIZ;   /* each chapter may have its own quiz (steps.js: quiz) */
     runQuiz({ title: qz.title, items: qz.items, sound: uiSound, fast: QUICK, done: () => advance(row.next) });
@@ -543,6 +547,7 @@ async function waits(st) {
     cue("end");
   }
 }
+const LEAN = createTalkLean().use(THREE);   /* the grown-up speaking to you leans a little toward you (engine/talk-cam.js) */
 const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
@@ -623,7 +628,7 @@ async function lookAt(id) {
       save();
     };
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], act: lk.act, sound: lk.sound, line: 1.6, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], act: lk.act, sound: lk.sound, line: 1.6, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -946,6 +951,7 @@ function hint(now) {
 function tick(dt, now = performance.now()) {
   const Q = world();
   if (!Q) return;
+  LEAN.undo();   /* last frame's lean comes off before the clips play (engine/talk-cam.js) */
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
@@ -957,6 +963,7 @@ function tick(dt, now = performance.now()) {
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   for (const f of Q.posers || []) f(t, dt);   /* arms the engine reaches with (places.js Q.posers), after the clips have played */
+  LEAN.tick(dt, talking && talking.m, camera.position);
   shadows(Q);
   if (DIR.on) DIR.tick(dt);
   else if (LS.tick(dt)) {

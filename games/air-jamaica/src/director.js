@@ -6,7 +6,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    the road, a shutter that opens, a lamp that goes out) and once with t = -1 when the film stops, to put the place back as play expects it.
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
-import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, crowdCheer } from "../../../engine/audio.js";
+import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, crowdCheer, jetEngines } from "../../../engine/audio.js";
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -23,7 +23,7 @@ function sampleKeys(keys, t) {
   }
   return keys[keys.length - 1].slice(1);
 }
-export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66 }) {
+export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66, onCaption = null }) {   /* onCaption(caption): a new caption shows (main.js: the speaker's lips, engine/gesture.js filmLine) */
   const D = { on: false, paused: false, time: 0, key: null, fast };
   const FV = sharedVoice();   /* the narrator: engine/filmvoice.js */
   let rumble = null,
@@ -68,6 +68,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   D.hideSkip = () => hideSkip?.();
   D.stop = () => {
     FV.stop();
+    if (D.caption) { D.caption = null; onCaption?.(null, D.key); }
     D.hideSkip();
     const Q = world && world();
     if (D.on && Q) Q.films?.[D.key]?.(-1, Q);   // put the place back as play expects it
@@ -80,6 +81,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     camera.fov = playFov();
     camera.updateProjectionMatrix();
     if (rumble) setG(rumble, 0, 0.2);
+    jetEngines(0);
   };
   $("pauseCine").onclick = () => {
     D.paused = !D.paused;
@@ -87,6 +89,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     $("pauseCine").textContent = D.paused ? "Continue" : "Pause";
     $("pauseCine").setAttribute("aria-pressed", D.paused);
     if (D.paused && rumble) setG(rumble, 0, 0.1);
+    if (D.paused) jetEngines(0);
   };
   $("readCine").onclick = () => {
     const key = D.key;
@@ -118,6 +121,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       }
     const caption = [...F.captions].reverse().find((c) => t >= c[0]);
     $("sub").textContent = caption?.[1] || "";
+    if (caption !== D.caption) { D.caption = caption; onCaption?.(caption || null, D.key); }
     if (!D.fast) {
       FV.syncScore(D.key, () => D.time);
       FV.sync(caption, () => Math.max(0, D.time - caption[0]), D.key);
@@ -126,6 +130,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   D.tick = (dt) => {
     if (!D.on || D.paused) return;
     const F = FILMS[D.key],
+      Q = world && world(),
       before = D.time;
     D.time += dt * (D.fast ? 30 : 1);
     if (!D.fast) D.time = FV.hold(before, D.time, F.captions, F.duration);
@@ -134,6 +139,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (AU.ctx && AU.on && AU.ctx.state === "running") {
       if (!rumble) rumble = chan("brown", "lowpass", 150, 1);
       setG(rumble, 0.014, 0.4);
+      jetEngines(Q && D.on ? Q.jetLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0);   /* a jet in the scene: its engines, as loud as they are hard and near (places.js Q.jetLevel) */
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
           if (what === "shot") {

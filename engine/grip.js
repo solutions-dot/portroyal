@@ -108,7 +108,26 @@ export function gripTick(model) {
    engine/audit.js (auditHeld) checks it: on a head-carry clip a raised hand must touch the load. */
 const _s = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _sq = new THREE.Quaternion(), _sb = new THREE.Box3();
 function rotW(bone, q) { const pq = wq(bone.parent); bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); bone.updateMatrixWorld(true); }
-export function reachTo(model, side, T) {   /* two-bone reach: shoulder, elbow, wrist; bends the elbow so the wrist can reach T, then swings the upper arm onto it */
+const _pe = new THREE.Vector3(), _pd = new THREE.Vector3(), _pp = new THREE.Vector3(), _pq = new THREE.Quaternion();
+/* reachTo(model, side, T, pole): with a pole (a world direction the elbow should point toward, such as down and back) the elbow is placed on the circle of
+   positions that reach T, on the pole's side, so it bends the same way whatever the clip left (without it the bend plane comes from the arm's current
+   pose, which is undefined for a nearly straight arm and swung the forearm to any side for a frame: owner, 30 November 2026, "the hands should not be spinning
+   at all"). */
+export function reachTo(model, side, T, pole) {
+  if (pole) {
+    const B = (n) => model.getObjectByName('mixamorig' + side + n), up = B('Arm'), el = B('ForeArm'), wr = B('Hand'); if (!up || !el || !wr) return false;
+    model.updateMatrixWorld(true);
+    palmNormal(model, side);   /* read the palm's side once from the clip's own natural pose, before the arm is moved: read after, from an unusual pose, the thumb could put it on the wrong side and the fingers curled backward */
+    const S = wp(up), E = wp(el), W = wp(wr), a = S.distanceTo(E), b = E.distanceTo(W), D = S.distanceTo(T), d = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, D));
+    const dir = _pd.copy(T).sub(S).normalize(), along = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - along * along));
+    const perp = _pp.copy(pole).addScaledVector(dir, -pole.dot(dir)); if (perp.lengthSq() < 1e-8) perp.set(0, -1, 0).addScaledVector(dir, dir.y); perp.normalize();
+    const En = _pe.copy(S).addScaledVector(dir, along).addScaledVector(perp, h), Wn = S.clone().addScaledVector(dir, d);
+    rotW(up, _pq.setFromUnitVectors(E.clone().sub(S).normalize(), En.clone().sub(S).normalize()));
+    const W2 = wp(wr), E2 = wp(el);
+    rotW(el, _pq.setFromUnitVectors(W2.sub(E2).normalize(), Wn.clone().sub(E2).normalize()));
+    model.updateMatrixWorld(true);
+    return true;
+  }   /* two-bone reach: shoulder, elbow, wrist; bends the elbow so the wrist can reach T, then swings the upper arm onto it */
   const B = (n) => model.getObjectByName('mixamorig' + side + n), up = B('Arm'), el = B('ForeArm'), wr = B('Hand'); if (!up || !el || !wr) return false;
   model.updateMatrixWorld(true); const S = up.getWorldPosition(_s[0]), E = el.getWorldPosition(_s[1]), W = wr.getWorldPosition(_s[2]), a = S.distanceTo(E), b = E.distanceTo(W), c0 = S.distanceTo(W), c1 = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, S.distanceTo(T)));
   const ang = (c) => Math.acos(Math.min(1, Math.max(-1, (a * a + b * b - c * c) / (2 * a * b))));
@@ -184,14 +203,73 @@ function steadyContact(model, limbs, weight, at) {   /* at { r, dy }: for a load
    scarf, a towel) rather than gripping it. A clip's open, flat hand read as a "stop" sign held out (owner, 29 November 2026, Air Jamaica: "they are not
    holding it properly"). The axis is found from the hand as grip() finds it, so it works whichever way the hand is turned. Call it every frame after
    the mixer (and after reachTo), as the clip resets the fingers. */
-export function relaxHand(model, side, curl = 0.5) {
+const PALMS = new WeakMap();   /* model -> { Left, Right: the palm's outward normal in the hand bone's own frame } */
+/* The palm's outward normal, world space. Found once from the thumb (the side the fingers fold to) and then kept in the hand bone's own frame: deriving it from the
+   thumb every frame made it flip as the arm moved, and the fingers curled one way, then the other, 40 degrees a frame (owner, 30 November 2026: "the fist is doing a
+   weird spinning motion"). */
+function palmNormal(model, side) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
+  if (!hand || !idx || !mid || !pky) return null;
+  const hq = wq(hand); let rec = PALMS.get(model); if (!rec) PALMS.set(model, (rec = {}));
+  if (!rec[side]) {
+    const M = wp(mid), f = M.clone().sub(wp(hand)).normalize(), w = wp(idx).sub(wp(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
+    if (th && n.dot(wp(th).sub(M)) < 0) n.negate();
+    rec[side] = n.applyQuaternion(hq.clone().invert());
+  }
+  return rec[side].clone().applyQuaternion(hq);
+}
+const REST_J = new WeakMap(), WRIST = new WeakMap();   /* the hand bone -> its rest angle at the wrist */   /* a finger's middle or tip joint -> its rest pose, read once */
+export function relaxHand(model, side, curl = 0.5, { fist = false } = {}) {   /* fist: close all three joints and the thumb round a handle (a pilot's wheel), every joint from its rest pose */
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!hand || !idx || !mid || !pky) return false;
+  /* Repeatable, however often it is called (owner, 30 November 2026: "the fist is doing a weird spinning motion"). The curl is always made from the finger's
+     own rest pose, never from what it was left as: it used to be laid on top of the last frame's curl, a little more each frame, and spun. Only the middle and
+     tip joints (2 and 3) are curled: no clip drives them, and other code nudges them a little each frame, so each call sets them from their rest pose, read once.
+     The knuckle (joint 1) is left to the clip, which also sets it again each time it plays, so the bend is taken up by the two joints beyond it. */
+  const fingers = [];
+  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) (fist ? [0.95, 1.15, 0.7] : [0, 1.05, 0.75]).forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b && (j > 0 || fist)) fingers.push([b, a * curl * (fn === 'Index' && !fist ? 0.8 : 1)]); });
+  for (const [b] of fingers) { let q = REST_J.get(b); if (!q) REST_J.set(b, (q = b.quaternion.clone())); b.quaternion.copy(q); }
   model.updateMatrixWorld(true);
-  const wp = (b) => b.getWorldPosition(new THREE.Vector3()), M = wp(mid), f = M.clone().sub(wp(hand)).normalize(), w = wp(idx).sub(wp(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
-  if (th && n.dot(wp(th).sub(M)) < 0) n.negate();
+  const f = wp(mid).sub(wp(hand)).normalize(), n = palmNormal(model, side);
   const axis = new THREE.Vector3().crossVectors(f, n).normalize();
-  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [0.55, 0.8, 0.5].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b) turnWorld(b, axis, a * curl * (fn === 'Index' ? 0.8 : 1)); });
+  for (const [b, a] of fingers) turnWorld(b, axis, a);
+  if (fist) {   /* the thumb closes across the front of the fingers: its joints turn about the hand's length, toward the palm */
+    for (const [k, ang] of [[2, 0.5], [3, 0.45]]) { const b = B('HandThumb' + k); if (!b) continue; let q = REST_J.get(b); if (!q) REST_J.set(b, (q = b.quaternion.clone())); b.quaternion.copy(q); b.updateMatrixWorld(true); turnWorld(b, f, side === 'Left' ? -ang : ang); }
+  }
   model.updateMatrixWorld(true);
   return true;
+}
+/* palmTo(model, side, dir): turn the forearm about its own length so the palm faces dir (a world direction), as far as the wrist can show it (owner, 30 November 2026:
+   "the hands are twisted"). reachTo puts the wrist where it should be but leaves the hand turned however the clip had it, which after a big move is a twisted
+   wrist. Call it after reachTo and before relaxHand. The palm is found as relaxHand finds it (the side the fingers fold to). */
+export function palmTo(model, side, dir) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), el = B('ForeArm'), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
+  if (!el || !hand || !idx || !mid || !pky) return false;
+  /* the wrist is held at the angle it had at rest, whatever the clip does: a clip that starts or ends (a wave) turned the hand 30 degrees in one frame */
+  let wr = WRIST.get(hand); if (!wr) WRIST.set(hand, (wr = hand.quaternion.clone())); hand.quaternion.copy(wr);
+  model.updateMatrixWorld(true);
+  const E = wp(el), H = wp(hand), a = H.clone().sub(E).normalize(), n = palmNormal(model, side);
+  const flat = (v) => v.clone().addScaledVector(a, -v.dot(a)), n1 = flat(n), t1 = flat(new THREE.Vector3().copy(dir));
+  if (n1.lengthSq() < 1e-8 || t1.lengthSq() < 1e-8) return false;
+  n1.normalize(); t1.normalize();
+  const ang = Math.atan2(a.dot(new THREE.Vector3().crossVectors(n1, t1)), n1.dot(t1));
+  rotW(el, new THREE.Quaternion().setFromAxisAngle(a, ang));
+  model.updateMatrixWorld(true);
+  return true;
+}
+
+/* steadyBones(model, names, maxDeg): no bone in the list turns more than maxDeg in one frame (owner, 30 November 2026: "the hands should not be spinning at all").
+   A clip that starts or ends with a hard cut (a wave) snapped the shoulder and the knuckles in one frame, and an arm set by reachTo and palmTo followed it. Call it
+   last, after every other pose step, each frame. names: bone names without the "mixamorig" prefix. */
+const STEADY = new WeakMap();
+export function steadyBones(model, names, maxDeg = 2.5) {
+  let prev = STEADY.get(model); if (!prev) STEADY.set(model, (prev = new Map()));
+  const lim = (maxDeg * Math.PI) / 180;
+  for (const nm of names) {
+    const b = model.getObjectByName('mixamorig' + nm); if (!b) continue;
+    const p = prev.get(b);
+    if (p) { const ang = p.angleTo(b.quaternion); if (ang > lim) b.quaternion.copy(p.clone().slerp(b.quaternion, lim / ang)); }
+    prev.set(b, b.quaternion.clone());
+  }
+  model.updateMatrixWorld(true);
 }

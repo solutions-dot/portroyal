@@ -1055,3 +1055,14 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 **Checked** (dev hook `canoe.userData.paddleCheck()`, 40 samples each): the crossing, the departure (waiting and under way) and the trade. No faults; every hand within about 6 cm of its grip. Close-ups from the side and behind were looked at through the stroke.
 
 **The Shark Papers' gig:** two oarsmen and a cox. Their hands close round the oar handles, they lean with the stroke, and the gig uses `rowBoat`'s water `mask`, so no sea shows inside her.
+
+
+## Hands, fingers and jets (30 November 2026, Air Jamaica)
+- `relaxHand(model, side, curl)` (`engine/grip.js`) curls the middle and tip joints of the four fingers from their rest pose, read once, on every call, so calling it each frame never piles the curl up (it used to, 40 degrees a frame). The palm's normal is kept in the hand's own frame (`palmNormal`).
+- `palmTo(model, side, dir)` turns the forearm about its length so the palm faces a world direction. Call it after `reachTo` and before `relaxHand`.
+- `jetEngines(level)` (`engine/audio.js`) is the continuous sound of jet engines, 0 to 1, called every frame by a film that has a jet in it and with 0 when it pauses or stops.
+- `reachTo(model, side, T, pole)`: with a pole (a world direction for the elbow) the elbow is placed on the pole's side, so it bends the same way whatever the clip left; without one it behaves as before.
+- `steadyBones(model, names, maxDeg)`: no listed bone turns more than maxDeg in a frame. Call it last. Air Jamaica's stewardesses use it on the hips, spine, left shoulder, arm, hand and fingers, so a clip's hard cut (a wave) never snaps the hand; the neck and head stay free for glances and blinks.
+- `relaxHand(model, side, curl, { fist: true })` closes all three joints and the thumb round a handle.
+- `jetExhaust()` (`engine/exhaust.js`): the trail of smoke or haze behind jet engines at work; `emit(pos, back, level, dt)` per engine each frame, then `tick(dt)`.
+- `DC.filmLine(text, find)` (`engine/gesture.js`): a film caption that names its speaker moves that person's face and lips with the clip; call it when the caption changes.

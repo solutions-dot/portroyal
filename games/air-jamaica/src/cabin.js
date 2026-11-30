@@ -7,6 +7,7 @@
    Local axes: the nose is toward -z, the floor is y = 0, the aisle runs along x = 0. */
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
+import { drawBird } from "./planes.js";
 
 export const CABIN = {
   half: 1.95, // the side walls: 3.9 m across, a little wider than a real A320's 3.7 m, so the aisle can be wider (owner, 25 November 2026: "the cabin needs a bit more space to move")
@@ -16,7 +17,7 @@ export const CABIN = {
   seatTop: 0.48,
   front: -4.7, // the front wall of the galley
   back: 3.75, // the curtain at the back: 0.8 m more room behind the last row
-  trolley: { x: -0.24, z: -4.05 },   /* to the left of the opening (its left edge in line with the left-hand screen; owner, 26 November 2026: "move the cart over a little to the left"), so the chef stands clear at its handle end, in view from the aisle */
+  trolley: { x: -0.32, z: -4.05 },   /* to the left of the opening (its left edge in line with the left-hand screen; owner, 26 November 2026: "move the cart over a little to the left"), so the chef stands clear at its handle end, in view from the aisle */
   counter: { z0: -4.7, z1: -4.28, top: 1.0 },
 };
 const M = {
@@ -37,37 +38,84 @@ const M = {
 };
 /* the sky outside each window: bright blue going pale at the bottom, with a few clouds below */
 function skyTexture(dusk) {
-  if (dusk) /* evening over the sea near Kingston: a deep blue sky going gold and pink at the horizon, the sea dark below, a line of lights along the coast */
-    return cv(128, 192, (x, W, H) => {
-      const g = x.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#28386a"); g.addColorStop(0.45, "#c77a74"); g.addColorStop(0.58, "#f3b25e"); g.addColorStop(0.6, "#2c3150"); g.addColorStop(1, "#151a2c");
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      x.fillStyle = "#ffd89a"; for (let i = 0; i < 26; i++) x.fillRect(((i * 37) % W), 120 + ((i * 13) % 9), 2, 2);
+  if (dusk) /* evening over the sea near Kingston (owner, 30 November 2026: "better visuals out the window"): a deep blue sky going violet, pink and gold to
+     the horizon, long cloud streaks lit from below, the sun low over the sea with its glittering path, the Blue Mountains dark against the glow with the
+     lights of Kingston and the coast at their foot, the sea darkening toward the plane. It wraps left to right, so it can drift past the window. */
+    return cv(512, 512, (x, W, H) => {
+      const HZ = H * 0.6, wrap = (fn) => { for (const dx of [0, -W, W]) { x.save(); x.translate(dx, 0); fn(); x.restore(); } };
+      const g = x.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, "#1c2a55"); g.addColorStop(0.45, "#5a4f86"); g.addColorStop(0.75, "#d07c78"); g.addColorStop(0.93, "#f4b15c"); g.addColorStop(1, "#fbd08a");
+      x.fillStyle = g; x.fillRect(0, 0, W, HZ);
+      const sx = W * 0.28, sy = HZ - 10;   /* the sun, half down into the haze */
+      wrap(() => { const sg = x.createRadialGradient(sx, sy, 2, sx, sy, 120); sg.addColorStop(0, "rgba(255,240,200,1)"); sg.addColorStop(0.12, "rgba(255,214,140,.9)"); sg.addColorStop(0.4, "rgba(250,170,100,.35)"); sg.addColorStop(1, "rgba(250,150,100,0)"); x.fillStyle = sg; x.fillRect(sx - 130, sy - 130, 260, 260); });
+      let r = 11; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      for (let k = 0; k < 26; k++) {   /* cloud streaks: long, thin, lit pink and gold on their undersides */
+        const cx = R() * W, cy = H * 0.12 + R() * HZ * 0.7, len = 60 + R() * 160, th = 3 + R() * 7, warm = cy / HZ;
+        wrap(() => { const cg = x.createLinearGradient(0, cy - th, 0, cy + th); cg.addColorStop(0, `rgba(${Math.round(90 + 120 * warm)},${Math.round(80 + 70 * warm)},${Math.round(130 - 30 * warm)},.55)`); cg.addColorStop(1, `rgba(255,${Math.round(150 + 60 * warm)},${Math.round(120 + 20 * warm)},.75)`);
+          x.fillStyle = cg; x.beginPath(); x.ellipse(cx, cy, len, th, 0, 0, Math.PI * 2); x.fill(); });
+      }
+      /* the Blue Mountains along the horizon, layered: a far pale ridge and a nearer dark one */
+      for (const [base, amp, col, seed] of [[HZ - 2, 34, "#6a4f6e", 3], [HZ + 1, 22, "#2f2840", 7]]) {
+        x.fillStyle = col; x.beginPath(); x.moveTo(0, HZ + 4);
+        for (let px = 0; px <= W; px += 4) { const t = (px / W) * Math.PI * 2, h = amp * (0.55 + 0.25 * Math.sin(t * 2 + seed) + 0.15 * Math.sin(t * 5 + seed * 2) + 0.05 * Math.sin(t * 13 + seed)) * (px > W * 0.42 ? 1 : 0.25 + 0.75 * (px / (W * 0.42))); x.lineTo(px, base - h); }
+        x.lineTo(W, HZ + 4); x.closePath(); x.fill();
+      }
+      /* the sea: dark blue going darker toward the plane, a glitter path under the sun */
+      const sg2 = x.createLinearGradient(0, HZ, 0, H); sg2.addColorStop(0, "#3c3d5c"); sg2.addColorStop(0.3, "#23284a"); sg2.addColorStop(1, "#0f1428"); x.fillStyle = sg2; x.fillRect(0, HZ + 2, W, H - HZ);
+      for (let k = 0; k < 160; k++) { const y = HZ + 4 + Math.pow(R(), 1.6) * (H - HZ) * 0.8, spread = 6 + (y - HZ) * 0.35, px = sx + (R() - 0.5) * 2 * spread, w = 3 + R() * 10 * (1 - (y - HZ) / H);
+        wrap(() => { x.fillStyle = `rgba(255,${Math.round(190 + R() * 50)},140,${(0.25 + R() * 0.5) * (1 - (y - HZ) / (H - HZ))})`; x.fillRect(px - w / 2, y, w, 1.5); }); }
+      /* the lights of Kingston and the coast at the mountains' foot: warm points with a soft glow, in clusters, the city the brightest */
+      for (let k = 0; k < 120; k++) { const cl = R(), px = W * (0.5 + 0.45 * cl) + (R() - 0.5) * 30, py = HZ + 1 + R() * 3, a = cl > 0.6 ? 0.95 : 0.7;
+        wrap(() => { const lg = x.createRadialGradient(px, py, 0, px, py, 4); lg.addColorStop(0, `rgba(255,226,150,${a})`); lg.addColorStop(1, "rgba(255,200,120,0)"); x.fillStyle = lg; x.fillRect(px - 4, py - 4, 8, 8); }); }
     });
-  return cv(128, 192, (x, W, H) => {
-    const g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#5f9fdc");
-    g.addColorStop(0.55, "#a9cdee");
-    g.addColorStop(0.75, "#f4f6f8");
-    g.addColorStop(1, "#dfe8ef");
-    x.fillStyle = g;
-    x.fillRect(0, 0, W, H);
-    x.fillStyle = "rgba(255,255,255,0.85)";
-    for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(10 + i * 24, 150 + (i % 2) * 10, 22, 8, 0, 0, 7); x.fill(); }
+  /* by day, high over the sea on the way to Toronto: deep blue overhead, pale at the horizon, a soft haze, the sea far below, and banks of cloud at several heights,
+     brighter on top and grey-blue underneath; it wraps left to right so it can drift past like the evening one */
+  return cv(512, 512, (x, W, H) => {
+    const HZ = H * 0.55, wrap = (fn) => { for (const dx of [0, -W, W]) { x.save(); x.translate(dx, 0); fn(); x.restore(); } };
+    const g = x.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, "#2f6fc2"); g.addColorStop(0.6, "#6fa8e0"); g.addColorStop(1, "#cfe3f3"); x.fillStyle = g; x.fillRect(0, 0, W, HZ);
+    const sea = x.createLinearGradient(0, HZ, 0, H); sea.addColorStop(0, "#9ec0d8"); sea.addColorStop(0.3, "#3d7fa6"); sea.addColorStop(1, "#1e5a82"); x.fillStyle = sea; x.fillRect(0, HZ, W, H - HZ);
+    let r = 5; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    for (let k = 0; k < 46; k++) {   /* clouds: flat-bottomed puffs, lit on top, shaded underneath; the lower ones are bigger and nearer */
+      const cy = HZ - 10 + R() * (H - HZ) * 0.9, cx = R() * W, sc = 0.5 + ((cy - HZ) / (H - HZ)) * 1.6;
+      wrap(() => { for (let b = 0; b < 6; b++) { const bx = cx + (b - 2.5) * 16 * sc + (R() - 0.5) * 10, by = cy - R() * 8 * sc, br = (9 + R() * 10) * sc;
+        const cg = x.createRadialGradient(bx, by - br * 0.3, br * 0.2, bx, by, br); cg.addColorStop(0, "rgba(255,255,255,.95)"); cg.addColorStop(0.7, "rgba(232,240,248,.85)"); cg.addColorStop(1, "rgba(190,206,224,0)"); x.fillStyle = cg; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); }
+        x.fillStyle = "rgba(150,170,196,.35)"; x.fillRect(cx - 50 * sc, cy + 2 * sc, 100 * sc, 3 * sc); });
+    }
+    const hz = x.createLinearGradient(0, HZ - 14, 0, HZ + 10); hz.addColorStop(0, "rgba(255,255,255,0)"); hz.addColorStop(0.5, "rgba(255,255,255,.55)"); hz.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = hz; x.fillRect(0, HZ - 14, W, 24);
   });
 }
 /* one seat: a cushion, a back with a pale head cover, arms between, and a fold-down tray on the back */
+/* a rounded, padded block: the corners eased and the edges bevelled, so a seat reads as upholstery and not a box (owner, 30 November 2026: "make the
+   interior of the plane look detailed as well.. more polished") */
+const _pad = new Map();
+function padGeo(w, h, d, r = 0.03) {
+  const key = [w, h, d, r].join(","); if (_pad.has(key)) return _pad.get(key);
+  const sh = new THREE.Shape(), a = w / 2, b = h / 2;
+  sh.moveTo(-a + r, -b); sh.lineTo(a - r, -b); sh.quadraticCurveTo(a, -b, a, -b + r); sh.lineTo(a, b - r); sh.quadraticCurveTo(a, b, a - r, b); sh.lineTo(-a + r, b); sh.quadraticCurveTo(-a, b, -a, b - r); sh.lineTo(-a, -b + r); sh.quadraticCurveTo(-a, -b, -a + r, -b);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.005, d - 0.024), bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 4 }); geo.translate(0, 0, -(d - 0.024) / 2);
+  _pad.set(key, geo); return geo;
+}
+const pad = (parent, w, h, d, mat, x, y, z, r) => { const m = new THREE.Mesh(padGeo(w, h, d, r), mat); m.position.set(x, y, z); parent.add(m); return m; };
+const cloth = solid(0xf3f1ea, 0.95), seamMat = solid(0x14264e, 0.9);
 function seat(g, x, z, trayDown = false) {
   const s = grp(g, x, 0, z);
-  box(0.44, 0.12, 0.46, M.seat, 0, CABIN.seatTop - 0.06, 0, s);
-  const back = box(0.44, 0.74, 0.07, M.seat, 0, 0.84, 0.25, s);
-  back.rotation.x = -0.12;
-  const hc = box(0.4, 0.2, 0.012, M.head, 0, 1.08, 0.18, s);
-  hc.rotation.x = -0.12;
-  box(0.36, 0.42, 0.11, M.seatDark, 0, 0.21, 0.02, s);
-  box(0.36, 0.24, 0.012, M.seatDark, 0, 0.5, 0.345, s); /* the seat pocket on the back, where the magazine is kept */
-  if (trayDown) box(0.38, 0.02, 0.26, M.tray, 0, 0.84, 0.42, s); /* 84 cm up: over the thighs and the hands resting on them, with room (at 70 cm it lay in the passenger's lap) */ /* the tray, down, for the passenger behind */
-  else { const t = box(0.34, 0.26, 0.02, M.tray, 0, 0.9, 0.31, s); t.rotation.x = -0.12; }
+  const cush = pad(s, 0.44, 0.46, 0.12, M.seat, 0, CABIN.seatTop - 0.06, 0, 0.05); cush.rotation.x = Math.PI / 2;   /* the cushion, its front edge rolled */
+  const back = pad(s, 0.44, 0.72, 0.09, M.seat, 0, 0.84, 0.25, 0.08); back.rotation.x = -0.12;   /* the back, its top corners rounded */
+  const hr = pad(s, 0.34, 0.2, 0.075, M.seat, 0, 1.12, 0.215, 0.07); hr.rotation.x = -0.12;   /* a headrest, standing a little proud of the back */
+  const hc = pad(s, 0.38, 0.22, 0.012, cloth, 0, 1.12, 0.176, 0.02); hc.rotation.x = -0.12;   /* the white head cloth */
+  box(0.006, 0.6, 0.004, seamMat, 0, 0.8, 0.205, s).rotation.x = -0.12;   /* the seam down the back's middle */
+  for (const t of [-0.12, 0.12]) box(0.006, 0.5, 0.004, seamMat, t, 0.82, 0.2, s).rotation.x = -0.12;
+  for (const sx of [-1, 1]) {   /* a padded arm each side, on its post: the seats in a row share the arm between them, drawn for each so the end ones have both */
+    const arm = pad(s, 0.06, 0.4, 0.05, M.seatDark, sx * 0.235, CABIN.seatTop + 0.14, 0.04, 0.02); arm.rotation.x = Math.PI / 2;
+    box(0.04, 0.2, 0.05, M.dark, sx * 0.235, CABIN.seatTop + 0.02, 0.06, s);
+  }
+  box(0.36, 0.42, 0.11, M.seatDark, 0, 0.21, 0.02, s);   /* the pedestal under the cushion */
+  box(0.4, 0.04, 0.34, M.dark, 0, 0.02, 0.02, s);   /* its foot on the floor rails */
+  const belt = box(0.05, 0.012, 0.3, solid(0x6a7488, 0.6), -0.1, CABIN.seatTop + 0.005, -0.02, s); belt.rotation.y = 0.15;   /* the seat belt lying across the cushion */
+  box(0.05, 0.016, 0.07, M.metal, 0.1, CABIN.seatTop + 0.008, -0.1, s);   /* its buckle */
+  box(0.36, 0.24, 0.012, M.seatDark, 0, 0.5, 0.345, s);   /* the seat pocket on the back, where the magazine is kept */
+  box(0.36, 0.012, 0.05, M.seatDark, 0, 0.385, 0.325, s);
+  if (trayDown) { box(0.38, 0.02, 0.26, M.tray, 0, 0.84, 0.42, s); box(0.38, 0.022, 0.012, M.metal, 0, 0.84, 0.552, s); }   /* 84 cm up: over the thighs and the hands resting on them, with room; a bright rim at its edge */
+  else { const t = box(0.34, 0.26, 0.02, M.tray, 0, 0.9, 0.31, s); t.rotation.x = -0.12; box(0.05, 0.02, 0.012, M.metal, 0, 1.0, 0.322, s).rotation.x = -0.12; }   /* the stowed tray and its latch */
   return s;
 }
 /* a plate of food: a white plate and the dish on it, made of small soft pieces in the dish's colours */
@@ -108,20 +156,36 @@ export const DISHES = ["ackee", "calaloo", "rundung", "festival", "jerk"];
 export function buildCabin(opts = {}) {
   const g = grp();
   const H = CABIN.half, L = CABIN.front, B = CABIN.back + 0.05, len = B - L, mid = (B + L) / 2;
-  box(H * 2, 0.04, len, M.floor, 0, -0.02, mid, g);
+  /* the floor: carpet with a pattern (small diamonds in two blues, a darker runner down the aisle), and a lit strip along each side of the aisle */
+  { const ct = cv(256, 256, (x, W, Hh) => { x.fillStyle = "#4c5a78"; x.fillRect(0, 0, W, Hh); x.strokeStyle = "#5b6b8c"; x.lineWidth = 3;
+      for (let a = -Hh; a < W + Hh; a += 32) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a + Hh, Hh); x.stroke(); x.beginPath(); x.moveTo(a + Hh, 0); x.lineTo(a, Hh); x.stroke(); }
+      x.fillStyle = "#3d4b69"; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.beginPath(); x.moveTo(i * 32 + 16, j * 32 + 10); x.lineTo(i * 32 + 22, j * 32 + 16); x.lineTo(i * 32 + 16, j * 32 + 22); x.lineTo(i * 32 + 10, j * 32 + 16); x.closePath(); x.fill(); } });
+    ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(H * 2, len);
+    const carpet = new THREE.MeshStandardMaterial({ map: ct, roughness: 0.98 }); carpet.userData.noGrain = true;
+    box(H * 2, 0.04, len, carpet, 0, -0.02, mid, g);
+    box(CABIN.aisle * 2 - 0.12, 0.006, len - 0.1, solid(0x2c3858, 0.98), 0, 0.002, mid, g);
+    for (const sg of [-1, 1]) { const strip = box(0.018, 0.012, len - 0.3, new THREE.MeshBasicMaterial({ color: 0xffe2a0 }), sg * (CABIN.aisle - 0.04), 0.012, mid, g); strip.userData.glow = true; strip.userData.noGlow = false; } }
   /* the side walls: a lower panel, the window belt, and the curve up to the bins */
-  const sky = new THREE.MeshBasicMaterial({ map: skyTexture(opts.dusk) }), blinds = {};
+  const skyTex = skyTexture(opts.dusk); skyTex.wrapS = THREE.RepeatWrapping; skyTex.repeat.set(0.5, 1);
+  const sky = new THREE.MeshBasicMaterial({ map: skyTex }), blinds = {};
   sky.userData.noGlow = true;
   for (const s of [-1, 1]) {
     box(0.06, 2.18, len, M.wall, s * H, 1.09, mid, g);
+    /* the side wall dressed: a darker kick panel along the foot, a pale rail above it, a soft vertical seam between each pair of windows, and a lining
+       above the windows that curves in toward the bins */
+    box(0.02, 0.5, len, solid(0x8a8f98, 0.8), s * (H - 0.04), 0.27, mid, g);
+    box(0.03, 0.04, len, M.metal, s * (H - 0.045), 0.54, mid, g);
+    for (let r2 = 0; r2 <= CABIN.rows.length; r2++) box(0.012, 1.0, 0.012, solid(0xc4c2ba, 0.8), s * (H - 0.034), 1.1, (r2 === 0 ? CABIN.rows[0] - 0.6 : CABIN.rows[r2 - 1] + 0.55), g);
+    box(0.05, 0.3, len, M.wall, s * (H - 0.06), 1.62, mid, g).rotation.z = s * 0.35;
     for (const [r, z] of CABIN.rows.entries()) {
       /* each window beside the seated passenger's head, forward of his seat back and above the one in front: they sat behind the seat backs, at their
          height, so the seats hid every window (owner, 25 November 2026: "no windows") */
       const WY = 1.18, WZ = z - 0.08;
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.34), sky);
+      const w = new THREE.Mesh(new THREE.CircleGeometry(0.135, 28), sky); w.scale.y = 1.35;   /* an oval that fits inside the frame: a rectangle's corners stood out past it as dark triangles */
       w.position.set(s * (H - 0.032), WY, WZ);
       w.rotation.y = -s * Math.PI / 2;
       g.add(w);
+      const rim = new THREE.Mesh(new THREE.RingGeometry(0.155, 0.19, 28), solid(0xc9c7bf, 0.7)); rim.scale.y = 1.35; rim.position.set(s * (H - 0.037), WY, WZ); rim.rotation.y = -s * Math.PI / 2; g.add(rim);   /* the outer surround, a second step out from the frame */
       const fr = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.16, 24), M.bin);
       fr.scale.y = 1.35;
       fr.position.set(s * (H - 0.034), WY, WZ);
@@ -132,9 +196,22 @@ export function buildCabin(opts = {}) {
     /* the overhead bins: a deep box over the seats with a curved door; a reading-light strip under them */
     box(0.82, 0.42, len - 1.6, M.bin, s * (H - 0.41), 1.83, mid + 0.4, g);
     box(0.5, 0.05, len - 1.6, M.dark, s * (H - 0.62), 1.6, mid + 0.4, g);
-    for (const z of CABIN.rows) { box(0.04, 0.02, 0.02, solid(0xfff3c8, 0.5), s * 1.0, 1.575, z, g); }
+    /* the passenger service unit over each seat: a reading light, an air nozzle and a call button, on a pale strip under the bin; and a lit seat-number plate on the bin edge */
+    for (const z of CABIN.rows) for (const sx of CABIN.seatX) {
+      const px = s * sx;
+      box(0.2, 0.012, 0.3, M.wall, px, 1.595, z, g);
+      const lamp = cyl(0.016, 0.016, 0.01, new THREE.MeshBasicMaterial({ color: 0xfff3c8 }), px - 0.05, 1.59, z - 0.05, g, 10); lamp.userData.glow = true;
+      cyl(0.012, 0.014, 0.025, M.metal, px + 0.04, 1.585, z - 0.06, g, 10);
+      cyl(0.008, 0.008, 0.008, new THREE.MeshBasicMaterial({ color: 0xe8e6dc }), px + 0.05, 1.59, z + 0.06, g, 8);
+    }
   }
   box(H * 2, 0.06, len, M.ceiling, 0, 2.18, mid, g);
+  /* the ceiling's centre: a long lit panel with a seam either side, and the overhead signs lit over the aisle (a seat-belt sign and an exit sign) */
+  { const panel = box(0.34, 0.012, len - 0.8, new THREE.MeshBasicMaterial({ color: 0xd8d1bd }), 0, 2.145, mid, g); panel.userData.noGlow = true;
+    for (const sg of [-1, 1]) box(0.02, 0.014, len - 0.6, solid(0xb9b7af, 0.8), sg * 0.22, 2.147, mid, g);
+    for (const z of [CABIN.rows[0] - 0.4, CABIN.rows[2], CABIN.rows[4] + 0.2]) { box(0.34, 0.1, 0.08, M.dark, 0, 2.08, z, g);
+      const sign = cv(128, 40, (x, W, Hh) => { x.fillStyle = "#101214"; x.fillRect(0, 0, W, Hh); x.fillStyle = "#ffcf5a"; x.font = "bold 13px sans-serif"; x.textAlign = "center"; x.fillText("FASTEN SEAT BELT", W / 2, 17); x.fillStyle = "#7fe08a"; x.fillText("EXIT  ←  →", W / 2, 34); });
+      const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.08), new THREE.MeshBasicMaterial({ map: sign })); sp.position.set(0, 2.08, z + 0.042); g.add(sp); sp.userData.noGlow = true; } }
   /* the seats: five rows, three each side; the tray is down in front of Mr Clarke (row 2, aisle seat on the right), for his plate, and in front of Tia's seat (row 5, aisle seat on the left), for the magazine */
   for (const [r, z] of CABIN.rows.entries())
     for (const s of [-1, 1]) for (const x of CABIN.seatX) seat(g, s * x, z, x === CABIN.seatX[0] && ((r === 0 && s === 1) || (r === 3 && s === -1))); /* trays down: Mr Clarke's, and Tia's (the magazine is read on it) */
@@ -153,6 +230,7 @@ export function buildCabin(opts = {}) {
   void ct;
   const plates = {}, lids = {};
   g.userData.parts = { plates, lids, blinds };
+  g.userData.sky = skyTex;   /* the view drifts slowly past the windows (places.js): the plane is moving */
   if (opts.trolley !== false) {
   /* the chef's trolley: a steel cart with a white cloth on top, the five dishes of the menu, each under a silver dome */
   const T = CABIN.trolley, cart = grp(g, T.x, 0, T.z);
@@ -198,10 +276,9 @@ export const MAG = { page: [0.19, 0.25], tray: [-_X0, 0.852, _RZ + 0.42], pocket
 function magTexture(kind) {
   return cv(608, 800, (x, W, H) => {
     const text = (t, px, py, size, color = "#1d2a44", weight = "bold", align = "left", font = "Georgia, serif") => { x.fillStyle = color; x.font = weight + " " + size + "px " + font; x.textAlign = align; x.fillText(t, px, py); };
-    const bird = (cx, cy, r) => { /* the Love Bird in its ring: a ring, and a small bird with a long curling tail inside it */
-      x.strokeStyle = "#e0662b"; x.lineWidth = r * 0.16; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
-      x.fillStyle = "#e0662b"; x.beginPath(); x.ellipse(cx - r * 0.1, cy - r * 0.15, r * 0.32, r * 0.2, -0.4, 0, 7); x.fill();
-      x.lineWidth = r * 0.08; x.beginPath(); x.moveTo(cx + r * 0.1, cy - r * 0.05); x.quadraticCurveTo(cx + r * 0.6, cy + r * 0.2, cx + r * 0.1, cy + r * 0.6); x.stroke();
+    const bird = (cx, cy, r) => { /* the Love Bird as on the tails (owner, 30 November 2026: "the graphic needs to look like the love bird"): the airline's own drawing, the Doctor Bird with its two looping tail ribbons (planes.js drawBird), in white on an orange roundel */
+      x.fillStyle = "#e0662b"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      x.save(); x.translate(cx - r * 0.86, cy - r * 0.86); drawBird(x, r * 1.72, "#ffffff", "#e0662b", 11); x.restore();
     };
     if (kind === "cover") {
       /* laid out as on a real cover of July/August 2008, "Our Music Issue", that the owner sent (24 November 2026), the nearest in time to this chapter
@@ -239,30 +316,70 @@ function magTexture(kind) {
       x.font = "bold 50px Arial, sans-serif"; x.strokeText("Our Own Wings", 36, H - 110); x.fillStyle = "#ffd23f"; x.fillText("Our Own Wings", 36, H - 110);
       x.font = "bold 36px Arial, sans-serif"; x.strokeText("From 1969 to the flying chef", 36, H - 58); x.fillStyle = "#ff7fbf"; x.fillText("From 1969 to the flying chef", 36, H - 58);
     } else if (kind === "left") {
+      /* the left page of the two-page story (owner, 30 November 2026: "give the sky writing magazine a bit more detail"): a masthead, the title, a picture of the
+         first jet over the sea, a pull quote, the Love Bird roundel with its caption, and a folio. Facts are the game's own (docs/games/air-jamaica.md). */
       x.fillStyle = "#fbf8ef"; x.fillRect(0, 0, W, H);
+      x.fillStyle = "#e0662b"; x.fillRect(0, 0, W, 6);
       text("SKYWRITINGS", 40, 50, 20, "#e0662b", "bold", "left", "Arial, sans-serif");
-      text("Our Own", 40, 170, 96);
-      text("Wings", 40, 270, 96);
-      text("The story of Air Jamaica", 44, 320, 30, "#5a6478", "italic");
-      bird(W / 2, 520, 130);
-      text("The Love Bird", W / 2, 720, 30, "#5a6478", "italic", "center");
+      text("AIR JAMAICA'S IN-FLIGHT MAGAZINE", 40, 74, 12, "#8a8f9c", "normal", "left", "Arial, sans-serif");
+      text("Our Own", 40, 170, 90); text("Wings", 40, 256, 90);
+      text("The story of Air Jamaica", 44, 296, 28, "#5a6478", "italic");
+      x.fillStyle = "#e0662b"; x.fillRect(44, 312, 70, 4);
+      /* the picture: sea and sky, the sun low, the first jet climbing away with its yellow and orange bands and the roundel on its tail */
+      { const px = 40, py = 334, pw = W - 80, ph = 200;
+        x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip();
+        const sk = x.createLinearGradient(0, py, 0, py + ph * 0.66); sk.addColorStop(0, "#5f9fdc"); sk.addColorStop(0.7, "#f6d9a0"); sk.addColorStop(1, "#fbe7b8"); x.fillStyle = sk; x.fillRect(px, py, pw, ph * 0.66);
+        const sea = x.createLinearGradient(0, py + ph * 0.66, 0, py + ph); sea.addColorStop(0, "#3d86a8"); sea.addColorStop(1, "#1f5d84"); x.fillStyle = sea; x.fillRect(px, py + ph * 0.66, pw, ph * 0.34);
+        x.fillStyle = "rgba(255,246,214,.9)"; x.beginPath(); x.arc(px + pw * 0.78, py + ph * 0.6, 22, 0, 7); x.fill();
+        x.fillStyle = "rgba(255,255,255,.8)"; for (const [cx, cy, r] of [[0.2, 0.3, 18], [0.34, 0.26, 24], [0.46, 0.31, 16], [0.62, 0.2, 20], [0.7, 0.26, 26]]) { x.beginPath(); x.ellipse(px + pw * cx, py + ph * cy, r * 1.8, r * 0.7, 0, 0, 7); x.fill(); }
+        x.translate(px + pw * 0.5, py + ph * 0.42); x.rotate(-0.16);   /* the jet, nose up */
+        x.fillStyle = "#f4f2ea"; x.beginPath(); x.moveTo(-150, 6); x.quadraticCurveTo(-150, -10, -128, -12); x.lineTo(110, -12); x.quadraticCurveTo(160, -10, 168, 4); x.quadraticCurveTo(150, 16, 110, 16); x.lineTo(-128, 16); x.quadraticCurveTo(-150, 16, -150, 6); x.fill();
+        x.fillStyle = "#f2c230"; x.fillRect(-130, -12, 240, 6); x.fillStyle = "#e8742b"; x.fillRect(-130, -5, 240, 6); x.fillStyle = "#d94a52"; x.fillRect(-130, 2, 240, 2);
+        x.fillStyle = "#f4f2ea"; x.beginPath(); x.moveTo(-140, -10); x.lineTo(-166, -62); x.lineTo(-138, -62); x.lineTo(-100, -10); x.fill();   /* the tail */
+        x.fillStyle = "#d9531b"; x.beginPath(); x.arc(-146, -42, 9, 0, 7); x.fill();
+        x.fillStyle = "#c9c7bf"; x.beginPath(); x.moveTo(-30, 12); x.lineTo(40, 46); x.lineTo(66, 46); x.lineTo(30, 12); x.fill();   /* the wing */
+        x.fillStyle = "#b8bcbc"; x.beginPath(); x.ellipse(8, 32, 22, 8, 0.4, 0, 7); x.fill();   /* an engine */
+        x.fillStyle = "#1e3566"; for (let k = 0; k < 14; k++) x.fillRect(-100 + k * 14, -9, 5, 5);   /* the windows */
+        x.restore(); x.strokeStyle = "#d8d3c4"; x.lineWidth = 2; x.strokeRect(px, py, pw, ph); }
+      text("Air Jamaica's first jet leaves Kingston, 1 April 1969.", 40, 556, 15, "#5a6478", "italic");
+      /* a pull quote and the Love Bird */
+      x.fillStyle = "#e0662b"; x.fillRect(40, 590, 5, 70);
+      text("A little bit of Jamaica", 58, 616, 30, "#1d2a44", "italic"); text("in a whole lot of plane.", 58, 652, 30, "#1d2a44", "italic");
+      text("from a 1969 Air Jamaica advertisement", 58, 676, 13, "#8a8f9c", "italic");
+      bird(120, 735, 44); text("The Love Bird: the Doctor Bird,", 186, 722, 16, "#5a6478", "italic"); text("Jamaica's national bird.", 186, 744, 16, "#5a6478", "italic");
+      text("14", 40, 786, 14, "#8a8f9c", "normal", "left", "Arial, sans-serif");
     } else {
       x.fillStyle = "#fbf8ef"; x.fillRect(0, 0, W, H);
+      x.fillStyle = "#e0662b"; x.fillRect(0, 0, W, 6);
       text("SKYWRITINGS", W - 40, 50, 20, "#e0662b", "bold", "right", "Arial, sans-serif");
+      text("FROM 1969 TO TODAY", W - 40, 74, 12, "#8a8f9c", "normal", "right", "Arial, sans-serif");
+      /* the timeline: a year in a tab, a small picture for each, two lines of words */
       const rows = [
-        ["1969", "Air Jamaica first flies,", "on 1 April."],
-        ["Jets", "One DC-8 and", "three DC-9s."],
-        ["Bird", "The Doctor Bird on the", "tail is our Love Bird."],
-        ["1994", "New owners, and new", "colours on the planes."],
-        ["Now", "Jamaican food, served", "by our flying chef."],
+        ["1969", "Air Jamaica first flies,", "on 1 April.", "jet"],
+        ["Jets", "One DC-8 and", "three DC-9s.", "wing"],
+        ["Bird", "The Doctor Bird on the", "tail is our Love Bird.", "bird"],
+        ["1994", "New owners, and new", "colours on the planes.", "colours"],
+        ["Now", "Jamaican food, served", "by our flying chef.", "hat"],
       ];
-      rows.forEach(([h, a, b], i) => {
-        const y = 140 + i * 128;
-        x.fillStyle = "#e0662b"; x.fillRect(40, y - 40, 8, 96);
-        text(h, 66, y, 40, "#e0662b");
-        text(a, 66, y + 40, 32, "#1d2a44", "normal");
-        text(b, 66, y + 78, 32, "#1d2a44", "normal");
+      x.strokeStyle = "#e0662b"; x.lineWidth = 3; x.beginPath(); x.moveTo(44, 110); x.lineTo(44, 540); x.stroke();
+      rows.forEach(([h, a, b, ic], i) => {
+        const y = 140 + i * 88;
+        x.fillStyle = "#e0662b"; x.beginPath(); x.arc(44, y - 10, 9, 0, 7); x.fill(); x.fillStyle = "#fbf8ef"; x.beginPath(); x.arc(44, y - 10, 4, 0, 7); x.fill();
+        text(h, 66, y, 34, "#e0662b"); text(a, 66, y + 28, 22, "#1d2a44", "normal"); text(b, 66, y + 54, 22, "#1d2a44", "normal");
+        const ix = W - 86, iy = y - 18; x.save(); x.translate(ix, iy);   /* the little picture */
+        x.fillStyle = "#f1ece0"; x.beginPath(); x.arc(0, 0, 32, 0, 7); x.fill(); x.strokeStyle = "#e0d8c4"; x.lineWidth = 2; x.stroke();
+        if (ic === "jet") { x.fillStyle = "#f4f2ea"; x.strokeStyle = "#9aa0a8"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-22, 2); x.lineTo(20, -4); x.lineTo(24, 0); x.lineTo(-22, 6); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#f2c230"; x.fillRect(-20, -1, 36, 3); x.fillStyle = "#e8742b"; x.fillRect(-20, 2, 36, 2); }
+        if (ic === "wing") { x.fillStyle = "#f4f2ea"; x.strokeStyle = "#9aa0a8"; x.lineWidth = 1.5; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(-18, -14 + k * 9); x.lineTo(16, -17 + k * 9); x.lineTo(18, -13 + k * 9); x.lineTo(-18, -10 + k * 9); x.closePath(); x.fill(); x.stroke(); } }
+        if (ic === "bird") { x.fillStyle = "#e0662b"; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.fill(); x.save(); x.translate(-17, -17); drawBird(x, 34, "#ffffff", "#e0662b", 11); x.restore(); }
+        if (ic === "colours") { ["#f2c230", "#e8742b", "#e0457f", "#2a3a8a"].forEach((c, k) => { x.fillStyle = c; x.fillRect(-22, -16 + k * 9, 44, 8); }); }
+        if (ic === "hat") { x.fillStyle = "#ffffff"; x.strokeStyle = "#9aa0a8"; x.lineWidth = 1.5; x.beginPath(); x.arc(-8, -8, 9, 0, 7); x.arc(0, -12, 10, 0, 7); x.arc(8, -8, 9, 0, 7); x.fill(); x.stroke(); x.fillRect(-12, -4, 24, 16); x.strokeRect(-12, -4, 24, 16); }
+        x.restore();
       });
+      /* a sidebar: did you know? */
+      x.fillStyle = "#f6ecd8"; x.fillRect(40, 580, W - 80, 170); x.strokeStyle = "#e0662b"; x.lineWidth = 2; x.strokeRect(40, 580, W - 80, 170);
+      text("DID YOU KNOW?", 60, 612, 16, "#e0662b", "bold", "left", "Arial, sans-serif");
+      text("Fifty-eight stewardesses started work", 60, 646, 19, "#1d2a44", "normal"); text("on the first day, in yellow, hot pink and", 60, 672, 19, "#1d2a44", "normal"); text("lime green. A former Miss Jamaica,", 60, 698, 19, "#1d2a44", "normal"); text("Marguerite Kirkpatrick, designed them.", 60, 724, 19, "#1d2a44", "normal");
+      text("15", W - 40, 786, 14, "#8a8f9c", "normal", "right", "Arial, sans-serif");
     }
   });
 }

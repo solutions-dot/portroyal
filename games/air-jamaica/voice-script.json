@@ -8,8 +8,8 @@
   "speed": 1
  },
  "takeoff-3_5": {
-  "text": "The crew wave. The steps are pulled away.",
-  "caption": "The crew wave. The steps are pulled away.",
+  "text": "The families wave. The steps are pulled away.",
+  "caption": "The families wave. The steps are pulled away.",
   "film": "takeoff",
   "t": 3.5,
   "emotion": "content",
@@ -64,20 +64,24 @@
   "speed": 0.97
  },
  "landing-4": {
-  "text": "Captain Ross: There it is. The airport, pal-e-say-doze. Home.",
+  "text": "There it is. The airport, Pal-ih-SAY-dohz. Home.",
   "caption": "Captain Ross: “There it is. Palisadoes. Home.”",
   "film": "landing",
   "t": 4,
   "emotion": "content",
-  "speed": 0.97
+  "speed": 0.97,
+  "speaker": "Captain Ross",
+  "voice": "d4cd9717-9a69-4127-87ba-3b8377b24ada"
  },
  "landing-9": {
-  "text": "The first officer: Wheels down.",
+  "text": "Wheels down.",
   "caption": "The first officer: “Wheels down.”",
   "film": "landing",
   "t": 9,
   "emotion": "content",
-  "speed": 0.97
+  "speed": 0.97,
+  "speaker": "The first officer",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2"
  },
  "landing-14": {
   "text": "The thin strip of land grows bigger.",
@@ -88,12 +92,14 @@
   "speed": 0.97
  },
  "landing-20": {
-  "text": "The first officer: Nice and steady.",
+  "text": "Nice and steady.",
   "caption": "The first officer: “Nice and steady.”",
   "film": "landing",
   "t": 20,
   "emotion": "content",
-  "speed": 0.97
+  "speed": 0.97,
+  "speaker": "The first officer",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2"
  },
  "landing-25": {
   "text": "The runway comes up to meet the plane.",
@@ -120,12 +126,14 @@
   "speed": 0.97
  },
  "landing-41": {
-  "text": "Captain Ross: Welcome home to Jamaica.",
+  "text": "Welcome home to Jamaica.",
   "caption": "Captain Ross: “Welcome home to Jamaica.”",
   "film": "landing",
   "t": 41,
   "emotion": "content",
-  "speed": 0.97
+  "speed": 0.97,
+  "speaker": "Captain Ross",
+  "voice": "d4cd9717-9a69-4127-87ba-3b8377b24ada"
  },
  "reveal-0": {
   "text": "December nineteen ninety-four. Kingston.",

@@ -3,7 +3,7 @@
 export const TITLE = "Air Jamaica: Our Own Wings";
 export const GAME = {
   id: "air-jamaica",
-  eye: 1.15,
+  eye: 1.27,   /* a child's eye, as in the other games with a child as the player (1.25 to 1.32); at 1.15 the grown-ups towered over you (owner, 30 November 2026) */
   title: { place: "apron", pos: [-3, 1.6, 20], look: [-6, 3.2, -8] },
   fiction: "You are Dee, aged nine. You are fictional. The airline, its planes and its first day were real.",
   recap: [
@@ -22,7 +22,7 @@ export const CHAPTERS = [
   {
     id: "cockpit", name: "The view from the front", year: "The 1970s", first: 30, last: 34, place: "cockpit",
     caption: "The flight deck of a DC-8 · coming in to Kingston",
-    intro: "Years later, you fly home. Aunt Marcia takes you up to the flight deck.",
+    intro: "Years later, you fly home from New York. Aunt Marcia takes you up to the flight deck.",
   },
   {
     id: "newlook", name: "New colours", year: "December 1994", first: 38, last: 46, place: "newlook",
@@ -365,6 +365,8 @@ JOURNAL.push(
     source: "worldbank",
   },
 );
+/* who says a film's named lines, by the body that plays them (main.js filmSpeaker): their lips follow the clip, which is recorded in their own voice */
+export const FILM_SPEAKERS = { "Captain Ross": "aj_ross", "The first officer": "aj_first" };
 export const CARDS = {
   takeoff: { title: "The first flight leaves", lines: ["The ground crew pull the steps away.", "The plane rolls out to the runway and takes off."], scary: false },
   landing: { title: "Coming in to land", lines: ["The DC-8 comes down over the sea to the runway at Kingston.", "You watch from the flight deck."], scary: false },
@@ -378,11 +380,11 @@ export const FILMS = {
     read: ["On 1 April 1969 Air Jamaica began flying its own jets from Kingston and Montego Bay to New York and Miami.", "The ground crew pulled away the steps, the DC-8 taxied to the runway, and then it took off."],
     captions: [
       [0, "The waving gallery, Palisadoes Airport. 1 April 1969."],
-      [6.1, "The crew wave. The steps are pulled away.", "takeoff-3_5"],
+      [6.1, "The families wave. The steps are pulled away.", "takeoff-3_5"],   /* the crew are aboard by now: it is the families along the gallery rail who wave (owner, 30 November 2026) */
       [9.6, "The first Air Jamaica jet starts to roll.", "takeoff-8"],
       [17, "It turns out onto the runway."],
-      [26, "The engines roar. Faster and faster!"],
-      [36, "The nose lifts. It is flying!"],
+      [32.5, "The engines roar. Faster and faster!", "takeoff-26"],   /* as she lines up on the runway (it was at 26 s, while she was still turning off the apron) */
+      [37, "The nose lifts. It is flying!", "takeoff-36"],   /* the nose comes up at 36.8 s and the wheels leave the runway at 38 s (places.js jetAt) */
       [41, "Jamaica falls away below."],
     ],
     /* at the rail and above the families' heads (1.3 m up and 1.2 m back, the camera looked through their heads and backs: the sweep, 26 November 2026) */
@@ -393,13 +395,13 @@ export const FILMS = {
       { t: 19, p: [37.0, 6.9, 29.4], look: [-44, 2.8, -20] },
       { t: 26, p: [36.6, 6.9, 29.4], look: [-46, 2.6, -60] },
       { t: 31, p: [36.2, 6.9, 29.4], look: [-36, 2.6, -81] },
-      { t: 37, p: [36.0, 6.9, 29.4], look: [60, 3.0, -83] },
-      { t: 41, p: [36.0, 6.9, 29.4], look: [150, 8, -83] },
-      { t: 46, p: [36.0, 6.9, 29.4], look: [300, 36, -83] },
+      { t: 37, p: [36.0, 6.9, 29.4], look: [22, 3.0, -83] },
+      { t: 41, p: [36.0, 6.9, 29.4], look: [205, 15, -83] },   /* aimed where she is: 14 m up and 205 m along the runway at 41 s */
+      { t: 46, p: [36.0, 6.9, 29.4], look: [510, 76, -83] },
     ],
     fov: [[0, 36], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
     acts: [],
-    sounds: [[0.3, "begin"], [8, "drum"], [26, "jet"], [33, "jet"]],
+    sounds: [[0.3, "begin"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
     duration: 46,
   },
 };
@@ -417,17 +419,25 @@ FILMS.landing = {
     [34, "The pilots slow the plane."],
     [41, "Captain Ross: “Welcome home to Jamaica.”"],
   ],
+  /* the camera follows the words (owner, 30 November 2026: "the entire landing sequence needs to be visually fixed and match the spoken word"): out of the
+     windscreen at the sea and the strip of land, down to the gear lever as it goes down ("Wheels down", the three green lights), back out to the runway
+     growing, and down to the throttles as the pilots pull them back and the reversers roar ("The pilots slow the plane") */
   shots: [
     { t: 0, p: [0.0, 1.4, 0.55], look: [0.0, 1.25, -4] },
-    { t: 7, p: [0.15, 1.35, 0.3], look: [0.0, 1.25, -5] },
+    { t: 7.5, p: [0.12, 1.36, 0.3], look: [0.0, 1.24, -5] },
+    { t: 9.6, p: [0.3, 1.28, -0.2], look: [0.52, 0.72, -1.8] },
+    { t: 12, p: [0.3, 1.28, -0.2], look: [0.52, 0.72, -1.8] },
+    { t: 14, p: [0.05, 1.36, 0.3], look: [0.0, 1.22, -5] },
     { t: 22, p: [0.0, 1.35, 0.3], look: [0.0, 1.2, -6] },
     { t: 30, p: [0.0, 1.38, 0.3], look: [0.0, 1.15, -6] },
-    { t: 38, p: [-0.15, 1.4, 0.35], look: [-0.5, 1.2, -4] },
+    { t: 33.5, p: [0.12, 1.25, -0.45], look: [0.0, 0.8, -1.42] },
+    { t: 37, p: [0.12, 1.25, -0.45], look: [0.0, 0.8, -1.42] },
+    { t: 40, p: [-0.15, 1.4, 0.35], look: [-0.5, 1.2, -4] },
     { t: 46, p: [-0.15, 1.4, 0.35], look: [-0.3, 1.2, -4] },
   ],
-  fov: [[0, 62], [22, 64], [46, 62]],
+  fov: [[0, 62], [7.5, 62], [9.6, 48], [12, 48], [14, 62], [22, 64], [30, 62], [33.5, 52], [37, 52], [40, 62], [46, 62]],
   acts: [],
-  sounds: [[0.3, "begin"], [9, "drum"], [28.3, "drum"], [29, "jet"], [34, "jet"]],
+  sounds: [[0.3, "begin"], [9.4, "drum"], [28.3, "drum"]],   /* the gear going down, the bump; the engines are a continuous sound (places.js Q.jetLevel) */
   duration: 46,
 };
 /* the new colours, shown off at the start of chapter 3 (owner, 25 November 2026: "a brief cinematic entrance of the new plane look"): the camera
@@ -458,8 +468,8 @@ FILMS.newflight = {
     [4.9, "Everyone steps back from the plane.", "newflight-3_5"],
     [8, "The new look starts to roll."],
     [17, "It turns out onto the runway."],
-    [26, "The engines roar. Faster and faster!"],
-    [36, "It lifts off over the sea."],
+    [32.5, "The engines roar. Faster and faster!", "newflight-26"],
+    [38.2, "It lifts off over the sea.", "newflight-36"],   /* her wheels leave the runway at 38 s */
   ],
   shots: [
     { t: 0, p: [-6, 1.7, 12], look: [6, 3.6, -8] },
@@ -467,19 +477,18 @@ FILMS.newflight = {
     { t: 15, p: [-10, 1.8, 12], look: [-40, 3.0, -16] },
     { t: 22, p: [-12, 2.6, 12], look: [-46, 3.0, -60] },
     /* up over the onlookers' heads (at 1.9 m behind them their heads hid the plane), and aimed where the plane really is on its way out: the camera ran
-       about 100 m ahead of it, so "It lifts off over the sea" showed an empty sky (film review, 29 November 2026). She leaves the ground at about 42 s. */
+       about 100 m ahead of it, so "It lifts off over the sea" showed an empty sky (film review, 29 November 2026). She leaves the ground at 38 s. */
     { t: 30, p: [-12, 3.4, 12.6], look: [-40, 3.0, -80] },
     { t: 33, p: [-12, 3.4, 12.6], look: [-34, 3.0, -83] },
     { t: 36, p: [-12, 3.4, 12.6], look: [3, 3.0, -83] },
     { t: 38, p: [-12, 3.4, 12.6], look: [73, 3.2, -83] },
-    { t: 40, p: [-12, 3.4, 12.6], look: [110, 3.6, -83] },
-    { t: 42, p: [-12, 3.4, 12.6], look: [170, 6, -83] },
-    { t: 44, p: [-12, 3.4, 12.6], look: [250, 22, -83] },
-    { t: 46, p: [-12, 3.4, 12.6], look: [330, 40, -83] },
+    { t: 40, p: [-12, 3.4, 12.6], look: [150, 8, -83] },   /* she is 7 m up and 150 m along at 40 s (places.js RUN) */
+    { t: 41, p: [-12, 3.4, 12.6], look: [205, 15, -83] },
+    { t: 46, p: [-12, 3.4, 12.6], look: [510, 76, -83] },
   ],
   fov: [[0, 50], [15, 40], [26, 30], [36, 22], [46, 16]],
   acts: [],
-  sounds: [[0.3, "begin"], [8, "drum"], [26, "jet"], [33, "jet"]],
+  sounds: [[0.3, "begin"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
   duration: 46,
 };
 FILMS.lastlanding = {
@@ -511,46 +520,16 @@ FILMS.lastlanding = {
   sounds: [[0.3, "begin"], [10, "jet"], [16, "drum"], [17, "jet"], [56, "drum"]],   /* the ending music plays on the end card only (it played here, before the last quiz: owner, 25 November 2026) */
   duration: 63,
 };
+/* One quiz, after the whole story (owner, 30 November 2026: the questions "feel more like a quiz in every chapter rather than an interactive story"):
+   four questions (the shared quiz shows at most four, engine/quiz.js QUIZ_MAX), from across the story, in the order the player met them. The chapters no longer end on a quiz. */
 export const QUIZZES = {
-  cockpit: {
+  story: {
     title: "What did you learn?",
     items: [
-      { q: "How many people flew a DC-8 up front?", opts: [{ t: "One" }, { t: "Three", ok: true }, { t: "Six" }], why: "The captain, the first officer and the flight engineer." },
-      { q: "Where does the captain sit?", opts: [{ t: "On the left", ok: true }, { t: "On the right" }, { t: "At the back" }], why: "The captain sits on the left. The first officer sits on the right." },
-      { q: "What do the four levers do?", opts: [{ t: "Open the doors" }, { t: "Make the engines push harder", ok: true }, { t: "Turn on the lights" }], why: "Each lever is for one engine." },
-    ],
-  },
-  chef: {
-    title: "What did you learn?",
-    items: [
+      { q: "Which bird was on the tail?", opts: [{ t: "A parrot" }, { t: "The Doctor Bird", ok: true }, { t: "A pelican" }], why: "The Doctor Bird is Jamaica's national bird. The airline called it the Love Bird." },
+      { q: "Where did the first flights go?", opts: [{ t: "London and Paris" }, { t: "New York and Miami", ok: true }, { t: "Toronto and Montreal" }], why: "They flew from Kingston and Montego Bay to New York and Miami." },
       { q: "What did the flying chef do?", opts: [{ t: "Flew the plane" }, { t: "Served Jamaican food and asked how passengers liked it", ok: true }, { t: "Fixed the engines" }], why: "Chef Louis Bailey flew on several flights a week and asked passengers how they liked the food." },
-      { q: "Which dish is Jamaica's national dish?", opts: [{ t: "Ackee and saltfish", ok: true }, { t: "Pizza" }, { t: "Fish and chips" }], why: "Ackee and saltfish was on the menu for the Toronto flights." },
-      { q: "What was SkyWritings?", opts: [{ t: "Air Jamaica's magazine", ok: true }, { t: "A kind of plane" }, { t: "A song" }], why: "Passengers read it on the plane. It told stories about the places the airline flew to." },
-      { q: "What is festival?", opts: [{ t: "A sweet fried dumpling", ok: true }, { t: "A kind of fish" }, { t: "A drink" }], why: "Festival is long, golden and a little sweet." },
-    ],
-  },
-  newlook: {
-    title: "What did you learn?",
-    items: [
-      { q: "What happened to Air Jamaica in 1994?", opts: [{ t: "New owners took over", ok: true }, { t: "It stopped flying" }, { t: "It moved to Canada" }], why: "A group of new owners took over most of the airline. The government kept a smaller part." },
-      { q: "What colour was the new tail?", opts: [{ t: "Orange" }, { t: "Dark blue", ok: true }, { t: "Green" }], why: "Dark blue, with pink and purple bars and the yellow bird." },
-      { q: "How many engines does the Airbus A320 have?", opts: [{ t: "Two", ok: true }, { t: "Four" }, { t: "Six" }], why: "One under each wing." },
-    ],
-  },
-  sale: {
-    title: "What did you learn?",
-    items: [
-      { q: "Why was Air Jamaica sold?", opts: [{ t: "Its planes were too slow" }, { t: "It owed a lot of money", ok: true }, { t: "Nobody flew on it" }], why: "It lost money for many years, and Jamaica could not keep paying for it." },
       { q: "Which airline took over its planes and flights?", opts: [{ t: "Air Canada" }, { t: "Caribbean Airlines", ok: true }, { t: "BOAC" }], why: "Caribbean Airlines, from Trinidad and Tobago, took over on 1 May 2010." },
-      { q: "What did Aunt Marcia keep in her box?", opts: [{ t: "Her yellow dress from 1969", ok: true }, { t: "A plane ticket" }, { t: "A chef's hat" }], why: "Her dress from the first day, her white gloves and a photo of the crew." },
-    ],
-  },
-  last: {
-    title: "What did you learn?",
-    items: [
-      { q: "When was the last Air Jamaica flight home?", opts: [{ t: "1 April 1969" }, { t: "30 April 2010", ok: true }, { t: "December 1994" }], why: "The next day, 1 May 2010, Caribbean Airlines took over." },
-      { q: "Where did the last flight come from?", opts: [{ t: "Fort Lauderdale, in Florida", ok: true }, { t: "London" }, { t: "Toronto" }], why: "It flew from Fort Lauderdale to Kingston." },
-      { q: "Which bird flew on every Air Jamaica tail?", opts: [{ t: "The Doctor Bird", ok: true }, { t: "A pelican" }, { t: "A parrot" }], why: "Jamaica's national bird. The airline called it the Love Bird." },
     ],
   },
 };
