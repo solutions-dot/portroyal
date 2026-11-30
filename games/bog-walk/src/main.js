@@ -146,11 +146,11 @@ function glanceDown(id) {   /* your eyes go down to the water at your boots: a c
   return LOOK.look({ id, view: { p: [S.x + fx * 0.05, S.eye - 0.5, S.z + fz * 0.05], look: [S.x + fx * 0.75, feet, S.z + fz * 0.75], fov: 54 }, push: 0.18, act: 2.4, sound: 'water', lines: [] }).then(() => LOOK.back());
 }
 function noticeLift(P, k) { const n = P.notice; n.userData.fixed = true; n.rotation.x = -0.35 * Math.sin(Math.min(1, k) * PI) * (1 - k * 0.3); n.position.z = -0.02 + 0.06 * Math.sin(Math.min(1, k) * PI); }   /* pinned to its board: the breeze lifts it and it settles back */
-async function readNotice(P) {   /* the notice by the turbine house door: the breeze lifts its corner, you smooth it flat, then put the water's journey in order */
+async function readNotice(P) {   /* the notice by the turbine house door: the breeze lifts its corner, then you read the water's journey, step by step (owner, 30 November 2026: no puzzle here, "just let the player read the words") */
   if (reading) return; reading = true; const ep = EP, n = P.notice, at = n.getWorldPosition(new THREE.Vector3());
-  await LOOK.look({ id: 'notice', view: { p: [at.x, at.y + 0.08, at.z + 2.9], look: [at.x, at.y - 0.02, at.z], fov: 40 }, push: 0.08, act: 2.2, sound: 'pin', lines: ['A notice by the door: the journey of the water.'], reveal: (k) => P.reveal.notice(k) }); reading = false; if (ep !== EP) return;
-  n.rotation.x = 0; n.position.z = -0.02;
-  openOrder('The journey of the water', JOURNEY, 'Tap the pictures in order, from the river to the tram.', async () => { P.notice.material.map = noticeTex(true); P.notice.material.needsUpdate = true; unlock('tube'); say('', 'From the river to the tram.', 2400); if (!QUICK || LOOKDEV) await new Promise((r) => setTimeout(r, 1600)); await LOOK.back(); setStage(14); });
+  n.material.map = noticeTex(true); n.material.needsUpdate = true;
+  await LOOK.look({ id: 'notice', view: { p: [at.x, at.y + 0.08, at.z + 2.9], look: [at.x, at.y - 0.02, at.z], fov: 40 }, push: 0.08, act: 2.2, sound: 'pin', lines: ['A notice by the door: the journey of the water.', ...JOURNEY.map((e) => e[1]), 'From the river to the tram.'], reveal: (k) => P.reveal.notice(k) }); reading = false; if (ep !== EP) return;
+  n.rotation.x = 0; n.position.z = -0.02; unlock('tube'); await LOOK.back(); setStage(14);
 }
 let reading = false;   /* one look at a time: a second tap while the first is still opening would put a second card over the first (the autoplayer found it at the end card) */
 async function readBoard(P) {   /* the information board at the ruins: the old Gleaner headlines light one by one */
@@ -559,6 +559,7 @@ function nudgeTarget() {
   // Required conversations take precedence over optional leftover actions (ruins stages 62-65).
   let bt = null, bd = 1e9; for (const n of P.people) if (n.m && n.m.visible && markWanted(n)) { const d = Math.hypot(S.x - n.x, S.z - n.z); if (d < bd) { bd = d; bt = [n.x, n.z, headTop(n) + 0.75]; } }
   if (bt) return bt;
+  if (cur === 'station' && stage === 15) return [P.spots.valve[0], P.spots.valve[1], 1.7];   /* the valve wheel has no person and no button until you are close: the arrow shows the way (owner, 30 November 2026: "no directional arrows.. game is stuck") */
   const a = P.actions.find((x) => x.on()); return a ? [a.x, a.z, 1.7] : null;
 }
 function placeNudge(x, y, cls, label, fresh) {   /* show the arrow near (x, y) on the screen, moved to the nearest spot that covers no word or button */
@@ -708,7 +709,7 @@ const HOLD = { on: false, v: 0, creakT: 0 };
 for (const ev of ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) $('hold').addEventListener(ev, (e) => { HOLD.on = ev === 'pointerdown'; $('hold').classList.toggle('on', HOLD.on); e.preventDefault(); });
 addEventListener('keydown', (e) => { if (!$('holdbox').hidden && (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e')) HOLD.on = true; }); addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e') HOLD.on = false; });
 function holdTick(dt) {   /* the valve wheel: hold the button and it turns; the hum fades, the lamps dim, the yard goes quiet */
-  const P = PL.station, show = cur === 'station' && stage === 15 && !locked() && Math.hypot(S.x - P.spots.valve[0], S.z - P.spots.valve[1]) < 2.0;
+  const P = PL.station, show = cur === 'station' && stage === 15 && !locked() && Math.hypot(S.x - P.spots.valve[0], S.z - P.spots.valve[1]) < 3.4;   /* wide enough that the talk with Zeke beside it (up to 2.6 m from him) always ends in reach */
   if ($('holdbox').hidden === show) $('holdbox').hidden = !show; if (!show) { HOLD.on = false; return; }
   if (HOLD.on) { HOLD.v = Math.min(1, HOLD.v + dt / D(5)); P.valve.rotation.z -= dt * 1.4; HOLD.creakT -= dt; if (HOLD.creakT <= 0) { HOLD.creakT = 0.7; valveTurn(); } }
   $('holdbar').firstElementChild.style.width = (HOLD.v * 100) + '%'; P.setPower(1 - HOLD.v);

@@ -320,5 +320,68 @@
   "text": "The End. In nineteen oh four, thirty-three men died in the Tube at Bog Walk. Twenty-eight got out. Nobody could say for sure why the water came. We remember the men. Thank you for playing. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "A notice by the door: the journey of the water.",
+  "stem": "n-93909df3",
+  "text": "A notice by the door: the journey of the water.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The Rio Cobre runs down from the hills.",
+  "stem": "n-a6a995f2",
+  "text": "The Rio Cobre runs down from the hills.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A dam holds the river water back.",
+  "stem": "n-673e86dc",
+  "text": "A dam holds the river water back.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The water runs down the huge pipe.",
+  "stem": "n-bdd7b329",
+  "text": "The water runs down the huge pipe.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The water turns the wheel. The wheel makes the power.",
+  "stem": "n-8a3051c2",
+  "text": "The water turns the wheel. The wheel makes the power.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The power runs along wires to Kingston.",
+  "stem": "n-b5f5b367",
+  "text": "The power runs along wires to Kingston.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The power makes the trams go.",
+  "stem": "n-93189f3f",
+  "text": "The power makes the trams go.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The Gleaner, 28 June 1904.",
+  "stem": "n-885c32a0",
+  "text": "The Gleaner, the twenty-eighth of June, nineteen oh four.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "\"Fearful Catastrophe At Bog Walk.\"",
+  "stem": "n-84a83e91",
+  "text": "Fearful Catastrophe At Bog Walk.",
+  "emotion": "sad",
+  "speed": 0.93
  }
 ]
