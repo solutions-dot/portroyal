@@ -34,7 +34,7 @@ export const nextCinematicBed = (name) => { bedOnce = name; };
    Pause / Read instead bar hide while it plays (body.cine-on), and the X is faded so it does not pull the eye, brighter when touched or focused. Chapter title cards have no X at all. */
 
 /* A scene owns its button until it finishes or a new scene replaces it. */
-export function showCinematicSkip(onSkip, { bottom = false, left = false, bed } = {}) {
+export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, noBed = false } = {}) {   /* noBed: a scene with no music of its own (a look close-up) shows the X without starting one */
   if (!skipButton) {
     skipButton = document.createElement('button');
     skipButton.type = 'button';
@@ -83,7 +83,7 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed } 
     document.body.classList.remove('cine-on');
     if (bedOn) sharedVoice().stopScore();
   };
-  const useBed = bed || bedOnce || bedDefault; bedOnce = null;
+  const useBed = noBed ? null : bed || bedOnce || bedDefault; if (!noBed) bedOnce = null;
   const bedOn = !!useBed;
   dismissSkip = dismiss;
   if (bedOn) sharedVoice().syncScore(useBed, () => 0);

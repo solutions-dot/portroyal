@@ -1,4 +1,5 @@
 import { playChapterFade } from '../../../engine/cine.js';
+import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
@@ -1339,7 +1340,8 @@ const _lsq = new THREE.Quaternion(), _lse = new THREE.Euler();
 let LS = null, SEE_LOOK = false;   /* SEE_LOOK: a dev view that wants to see the close-up although the test speed-up is on */
 function lookShot() {
   if (LS) return LS; const C = cineLayer();
-  LS = createLookShot({ level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+  LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+   level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
   ...SV.look, camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { busy = on; if (on) keys.clear(); },
     sound: lookSound, quick: () => QUICK && !SEE_LOOK, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, home: () => ({ pos: new THREE.Vector3(state.x, EYE, state.z), quat: _lsq.setFromEuler(_lse.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
   return LS;
