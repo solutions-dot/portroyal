@@ -109,7 +109,9 @@ export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, en
     apply();
     onDone();
   };
-  fade.hidden = false;
+  /* the card covers the screen at once, with no fade in (owner, 29 November 2026: "ensure the scene doesnt flash before this chapter text"): faded in over
+     0.7 s from clear, the new place showed through first. It still fades out gently at the end. */
+  fade.hidden = false; fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
   const frame = requestAnimationFrame(() => fade.classList.add('on'));
   /* The card stays until the narrator has finished (owner, 27 November 2026: the screen came off before the narration was complete).
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */
