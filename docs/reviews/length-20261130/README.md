@@ -20,9 +20,9 @@ Seconds are words / 2.6. "Sure" cuts are whole-line deletions that carry no unlo
 | Eventide | `eventide.md` | 109 s | |
 | Windrush | `windrush.md` | 61 s | |
 | Selassie | `selassie.md` | 60 s | |
-| Nanny Town | `nanny.md` | see report | |
-| Hurricane Melissa | `melissa.md` | see report | |
-| Bog Walk | `bog-walk.md` | see report | |
+| Nanny Town | `nanny.md` | 90 s (80 s of whole-line deletes, 10 s of card edits that need a new clip) | |
+| Hurricane Melissa | `melissa.md` | 94 s (all whole-line deletes) | |
+| Bog Walk | `bog-walk.md` | 46 s (one card edit needs a new clip) | |
 
 ## Patterns that repeat across games (the ones worth deciding once, in the engine)
 
@@ -40,3 +40,7 @@ Seconds are words / 2.6. "Sure" cuts are whole-line deletions that carry no unlo
 - Windrush: the "years keep moving" card is a warning card with a Read option (against the 27 November no-warning-card rule).
 - Port Royal: dead text that is never played (Ned lines 5 to 8, the first gunner block).
 - Selassie: `CARDS.waiting` is never shown.
+- Nanny Town: `SAY.n7` ("soldiers stand in an empty town") presents one of the contested 1734 accounts as fact.
+- Bog Walk: row 17 removes "The words in this chapter are gentle. Nobody is shown hurt.", which works as a warning card (owner rule 4); the game doc wrote it on purpose, so the owner should decide.
+- Melissa: the storm-night and Kingston captions have no recordings, so cutting them only saves screen time, and only if the matching `wait()` in `stormRun` goes too. The Ready Plan card (28 s read aloud) is the biggest single cut left, and the only place the five steps are spoken.
+- Cutting "You can read your journey in the Journal." saves nothing: `engine/recap.js` adds it back from a shared clip.
