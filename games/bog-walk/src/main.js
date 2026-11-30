@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -686,16 +686,16 @@ function onTalked(n) {
 /* ---------- chapter 0: the station on Sunday evening ---------- */
 ON[10] = () => { unlock('who', true); rudyWaves(); };
 ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
   hideStorySkip = showCinematicSkip(() => {
-    EP++; N.turn = null; say('', '', 0); done();
+    EP++; N.turn = null; say('', '', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard);
   });
   return done;
 }
 ON[14] = async () => {   /* midnight: the sky goes dark, the last tram is done in Kingston, and Zeke goes to the valve */
   const P = PL.station; if (cur !== 'station') return; frozen = true; bars(true); setClock('Midnight'); const a = envNow, ep = EP;
-  const finish = storyScene(() => { setEnv(ENV.night); showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); frozen = false; refreshGoal(); });
+  const finish = storyScene(() => { setEnv(ENV.night); showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); frozen = false; refreshGoal(); }, ['Midnight. In Kingston, the last tram is done for the night.']);
   say('', 'Midnight. In Kingston, the last tram is done for the night.', 4600);
   const ok = await tween(5, (k) => setEnv(mixEnv(a, ENV.night, ease(k)))); if (!ok) return;
   showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); await wait(0.6); if (ep === EP) finish();
@@ -718,7 +718,7 @@ ON[20] = () => { setClock(''); say('Old Zeke', 'Let me tell you about the day th
 const RIDE = { on: false, v: 0 };
 ON[21] = async () => {   /* the first electric car glides out of the depot, with a hum and a bell, and the crowd cheers */
   const P = PL.kingston; if (cur !== 'kingston') return; frozen = true; bars(true); const car = P.car, ep = EP;
-  const finish = storyScene(() => { ON[21].c = 0; car.position.x = -20; setWorld({ motor: 0 }); frozen = false; setStage(22); });
+  const finish = storyScene(() => { ON[21].c = 0; car.position.x = -20; setWorld({ motor: 0 }); frozen = false; setStage(22); }, ['A hum. A bell. The doors open wide.', 'The car rolls out by itself. No mules! The crowd cheers.']);
   if (Math.abs(S.z) < 1.8) S.z = S.z < 0 ? -2.6 : 2.6; turnTo(-30, 0, 1.6);
   say('', 'A hum. A bell. The doors open wide.', 3400); bell(2); setWorld({ motor: 0.05 });
   await wait(1.4); if (ep !== EP) return; let x0 = car.position.x; const ok = await tween(9, (k) => { car.position.x = -46 + 26 * (1 - Math.pow(1 - k, 2)); const v = (car.position.x - x0) / Math.max(1e-3, 1 / 30); x0 = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= 0.08 * Math.sign(v + 1e-6); setMotor(Math.min(6, Math.abs(v))); if (k > 0.25 && !ON[21].c) { ON[21].c = 1; cheer(16); for (const n of P.extras) if (n.ctl && CL.Cheer) n.ctl.play(['Cheer', 'Clap', 'Wave'][(n.x * 10 | 0) % 3]); say('', 'The car rolls out by itself. No mules! The crowd cheers.', 4200); } if (!N.turn) S.yaw += (wrapA(Math.atan2(-(car.position.x - S.x), -(0 - S.z)) - S.yaw)) * 0.04; });
@@ -729,7 +729,7 @@ ON[23] = async () => {   /* the ride: on the front platform, down the street tow
   const finish = storyScene(() => {
     ON[23].a = ON[23].b = 0; car.position.x = 80; setWorld({}); RIDE.on = false; unlock('trams');
     captionOff(); hideHud(false); fadeTo('#000', 0, 600); S.eye = P.eye; S.x = car.position.x - 5.5; S.z = 3; setStage(24);
-  });
+  }, ['Ding, ding! Off we go.', 'The car glides down the street. People wave.', 'On toward the foot of King Street.']);
   const put = () => { S.x = car.position.x + 3.0; S.z = 0.05; S.eye = fl + 1.5; };   /* on the front platform, beside the motorman's controller, looking down the street */ put(); S.yaw = -PI / 2; S.pitch = 0; bell(2); setWorld({ motor: 0.06 });
   say('', 'Ding, ding! Off we go.', 3000); let lastX = car.position.x;
   const ok = await tween(20, (k, dt) => { car.position.x = -20 + 100 * ease(k); const v = (car.position.x - lastX) / Math.max(1e-3, dt); lastX = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= v * dt / 0.38; setMotor(Math.min(8, v)); put();
@@ -750,7 +750,7 @@ ON[54] = async () => {   /* a whistle: the special train comes in at ten to twel
   const finish = storyScene(() => {
     tr.position.z = P.spots.trainStop; setEnv(ENV.day); frozen = false; fadeTo('#000', 0, 0); unlock('paper', true); cue('sad');
     card('The morning after', ['The company paid for the burials and helped families.', 'Many people still felt someone had made a mistake.'], [{ t: 'Go on', go: () => { hideCard(); setStage(55); } }]);
-  });
+  }, ['A train whistle.', 'A special train came at ten to twelve. It brought coffins for the men.']);
   await wait(1.0); if (ep !== EP) return; say('', 'A train whistle.', 2600);
   const ok = await tween(10, (k, dt) => { tr.position.z = P.spots.trainStart + (P.spots.trainStop - P.spots.trainStart) * (1 - Math.pow(1 - k, 2)); setEnv(mixEnv(a, ENV.day, k)); if (Math.random() < dt * 4) { const c = new THREE.Vector3(); (tr.children[0].userData.chimney || tr).getWorldPosition(c); smoke.emit(c, new THREE.Vector3(0.3, 1.4, 0.2), { size: 0.8, grow: 3, life: 3, opacity: 0.45 }); } });
   if (!ok) return; whistle(0.6); say('', 'A special train came at ten to twelve. It brought coffins for the men.', 6000); await wait(6.2); if (ep !== EP) return;

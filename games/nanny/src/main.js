@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
@@ -605,14 +605,14 @@ function estateTick(dt) {
   else if (stage === 13) { if (!ctr.s1 && state.z < -9.5) { ctr.s1 = 1; say(SAY.stream, 3400); } if (!ctr.s2 && state.z < -24) { ctr.s2 = 1; say(SAY.climb, 3800); SFX.whistle(); } if (sP >= S.top - 4.6) setStage(14); }
 }
 let hideStorySkip;
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); endCut(); bars(false); finish(); };
-  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); done(); });
+  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); endCut(); bars(false); skipWhat(card, what, done, hideCard); });
   return done;
 }
 ON[14] = async () => {
   const ep = EP, P = PL.estate; if (cur !== 'estate') return; frozen = true; bars(true); const q = byId('quamin'), m = byId('mama'); if (q && q.fol) q.fol.max = P.spots.top - 1.0; if (m && m.fol) m.fol.gap = 1.9;
-  const finish = storyScene(() => { setEnv(ENV.dawn); frozen = false; state.yaw = 0.4; state.pitch = 0.08; showGoal(true); });
+  const finish = storyScene(() => { setEnv(ENV.dawn); frozen = false; state.yaw = 0.4; state.pitch = 0.08; showGoal(true); }, [SAY.dawn1, SAY.dawn2, SAY.dawn3]);
   say(SAY.dawn1, 4200); const e1 = envTo(ENV.predawn, 5); const a = eyeNow(), h = a[1];
   await cut(a, [a[0] - 0.4, h + 0.5, a[2] - 1.5], [a[0] - 30, h + 6, a[2] - 60], [a[0] - 60, h + 16, a[2] - 90], 6); if (ep !== EP) return; await e1;
   say(SAY.dawn2, 4600); const e2 = envTo(ENV.dawn, 7); await cut([a[0] - 0.4, h + 0.5, a[2] - 1.5], [a[0] + 2.5, h + 2.2, a[2] - 4], [a[0] - 60, h + 16, a[2] - 90], [a[0] + 70, h + 18, a[2] - 90], 8); if (ep !== EP) return; await e2;
@@ -636,7 +636,7 @@ async function hornLesson() {
 }
 async function nannyScene() {   /* Nanny is seen once, far off on the high rock, against the sky. She does not speak. */
   const ep = EP, P = PL.town, S = P.spots, n = byId('nanny'); stage = 24; best = Math.max(best, 24); refreshCast(); frozen = true; bars(true); goalText = ''; $('goal').textContent = '';
-  const finish = storyScene(() => { frozen = false; lifeHold(P, false); state.x = 0.5; state.z = 6.5; state.yaw = 0; state.pitch = 0.12; setStage(24); });
+  const finish = storyScene(() => { frozen = false; lifeHold(P, false); state.x = 0.5; state.z = 6.5; state.yaw = 0; state.pitch = 0.12; setStage(24); }, [SAY.nanny1, SAY.nanny2, SAY.nanny3]);
   lifeTick(P, 0); lifeHold(P, true); for (const e of P.extras) if (!e.hidden && !e.far && e.m) e.ry0 = Math.atan2(S.rock[0] - e.x, S.rock[2] - e.z); for (const e of P.npcs) if (e.m && !e.far) e.m.rotation.y = Math.atan2(S.rock[0] - e.x, S.rock[2] - e.z);   /* everyone stops and looks up at the rock */
   say(SAY.nanny1, 3600); const a = eyeNow(), rk = [S.rock[0], S.rock[1] + 1.2, S.rock[2]];
   await cut(a, [1, 1.5, 9], [0, 2, 0], rk, 3.5); if (ep !== EP) return; say(SAY.nanny2, 4200);
@@ -647,7 +647,7 @@ async function nannyScene() {   /* Nanny is seen once, far off on the high rock,
 /* ---------- chapter 3: the watchers ---------- */
 async function lookOut() {
   const ep = EP, P = P_(), S = P.spots; frozen = true; busy = false; bars(true); goalText = ''; $('goal').textContent = ''; S.redline.visible = true; say(SAY.look1, 4200);
-  const finish = storyScene(() => { state.yaw = PI - 0.3; state.pitch = -0.25; setStage(32); });
+  const finish = storyScene(() => { state.yaw = PI - 0.3; state.pitch = -0.25; setStage(32); }, [SAY.look1, SAY.look2, SAY.look3]);
   const a = eyeNow(), h = a[1], fs = S.far; await cut(a, [0.2, h + 0.5, 4.3], [-70, h - 34, 90], [30, h - 30, 120], 6); if (ep !== EP) return;
   say(SAY.look2, 4400); await cut([0.2, h + 0.5, 4.3], [0.4, h + 0.6, 4.5], [30, h - 30, 120], [fs[0], fs[1] - 3, fs[2]], 5, 21); if (ep !== EP) return;
   say(SAY.look3, 4200); SFX.hornCall(CALLS.danger.notes, { far: 0.85, pan: 0.5, pitch: 300 }); await wait(4200); if (ep !== EP) return;
@@ -756,7 +756,7 @@ async function ridgeDawn(skipped) {   /* the top of the back trail: the sun come
   const finish = storyScene(async () => {
     setEnv(ENV.dawn); S.fireLight.intensity = 0; const current = EP;
     await infoCard(CARDS.real1734); if (current !== EP) return; frozen = false; setStage(55);
-  });
+  }, [SAY.n6, SAY.n7]);
   say(SAY.n6, 4600); const e1 = envTo(ENV.dawn, 9), a = eyeNow(), h = a[1];
   await cut(a, [a[0] + 1.5, h + 1.2, a[2] + 1], [a[0] - 40, h + 20, a[2] - 40], [a[0] + 30, h - 6, a[2] + 20], 7); if (ep !== EP) return;
   say(SAY.n7, 5000); await cut([a[0] + 1.5, h + 1.2, a[2] + 1], [a[0] + 4, h + 2.4, a[2] + 3.5], [a[0] + 30, h - 6, a[2] + 20], [0, 2, 0], 7, 34); if (ep !== EP) return; await e1; await wait(1200); if (ep !== EP) return;
@@ -772,7 +772,7 @@ ON[63] = async () => {
     setEnv(ENV.gold); const current = EP;
     unlock('hero'); unlock('mooretown'); await infoCard(CARDS.today); if (current !== EP) return;
     const c = CARDS.why; card(c.title, c.paras, c.choices.map(([k, t]) => ({ t, go: () => { story.why = k; saveGame(); hideCard(); frozen = false; setStage(64); } })), { col: true });
-  });
+  }, [SAY.t2]);
   say(SAY.t2, 4600); const e1 = envTo(ENV.gold, 6), a = eyeNow(), h = a[1];
   await cut(a, [4, h + 5, 14], [0, 1, 0], [-9, 6, -37], 7); if (ep !== EP) return; await e1; if (ep === EP) finish();
 };

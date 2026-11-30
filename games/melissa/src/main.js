@@ -1,4 +1,4 @@
-import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
+import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
@@ -569,14 +569,14 @@ async function planLook(P) {   /* the five lines of the plan light one by one */
 ON[40] = () => { weather(0, 0, ENV.room); setBedsFor('room'); const P = P_(); P.lights.forEach((l) => { l.userData.k = 1; }); };
 ON[41] = () => { };
 let hideStorySkip;
-function storyScene(finish) {
+function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); frozen = false; finish(); };
-  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); done(); });
+  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard); });
   return done;
 }
 ON[42] = async () => {
   const P = P_(), ep = EP; frozen = true; busy = false; bars(true); goalText = '';
-  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
+  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.']); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
   say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (ep !== EP) return;
   fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
   $('fade').classList.remove('txt'); fadeBlack(false, 1600); await wait(1500); if (ep !== EP) return; finish();
@@ -711,7 +711,7 @@ ON[62] = () => { setBedsFor('after'); };
 const helicopter = () => makeHelicopter();
 ON[63] = async () => {   /* "Listen. Something is coming.": you look up as the helicopter comes in low over the hills and passes over the lane */
   const ep = EP, P = P_(); frozen = true; busy = false; bars(true); const H = P.heli || (P.heli = helicopter()); if (!H.parent) scene.add(H);
-  const finish = storyScene(() => { H.visible = false; setBedsFor('after'); endCut(); setStage(64); });
+  const finish = storyScene(() => { H.visible = false; setBedsFor('after'); endCut(); setStage(64); }, ['A helicopter flies over, low and loud.', 'It is carrying food and water.', 'The soldiers and the volunteers come from many places.']);
   const E = [state.x, EYE, state.z], A = new THREE.Vector3(state.x + 120, 55, state.z - 70), B = new THREE.Vector3(state.x - 140, 38, state.z + 30); H.visible = true; H.position.copy(A); H.lookAt(B); H.rotateY(PI / 2); H.rotateZ(0.12);   /* nose toward B, a little nose-down */
   setBedsFor('heli'); say('A helicopter flies over, low and loud.', 4200);
   const fly = tween(9.5, (k) => { H.position.lerpVectors(A, B, k); H.userData.rotor.rotation.y += 0.9; H.userData.tail.rotation.z += 1.3; });
