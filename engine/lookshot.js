@@ -107,7 +107,9 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
     });
   L.back = () =>
     new Promise((resolve) => {
-      level?.();   /* the player's own view goes back to the standard height first; home() is read each frame, so the ease ends on it */
+      /* the player comes back facing the thing they looked at (owner, 29 November 2026: the zemi look was "spinning me around"): the look eased back to
+         wherever the player had faced before it, half a turn when they tapped facing away. level(face) sets the view level and, with face.yaw, turned to it. */
+      { const h = home(), lk = S && S.o.view && S.o.view.look; level?.(lk && h ? { yaw: Math.atan2(-(lk[0] - h.pos.x), -(lk[2] - h.pos.z)) } : undefined); }
       if (!S || quick()) {
         L.cancel();
         resolve();

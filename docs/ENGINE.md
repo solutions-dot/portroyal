@@ -623,6 +623,8 @@ See [the audio production pipeline](AUDIO.md) for per-story casting, recording, 
 
 ## engine/lookshot.js: looking at something is a close-up action (22 November 2026)
 
+**You come back facing it (29 November 2026).** As a look ends, `level(face)` gets `face.yaw`, the yaw from where you stand to the thing you looked at, and every game sets its own yaw from it, so the camera comes straight back instead of swinging round to wherever you faced before (owner: the zemi look was "spinning me around"). `tests/lookshot-cast.mjs` checks it.
+
 **The X and a skipped look (29 November 2026).** Every look shows the skip X (no music bed). `LS.skip()` ends the look at once: the thing finishes its change (`reveal(1)`), the voice stops, the letterbox lifts, and, only because it was skipped, the game's `read(lines, done)` shows the look's lines on the What happened card; `done` resolves the look as if it had ended by itself, and the game eases the camera back as usual. A look with no lines, or a game with no `read`, just ends. The ten games with looks pass `read: (what, go) => readWhatHappened(card, { what, go, ... })`.
 
 Owner rule 13 ("If we are sent to look at something in games, then it needs to be a close up action for camera etc"; "It must feel like a cinematic story / story book"). Before this, a look flipped the thing to its changed state and a card covered the screen a moment later. Now, as in Nanny Town's `lookOut()`: input is held, the letterbox bars come in, the camera eases (about 0.8 s, with a change of lens) from the player's eye to a close framing, the thing moves over two or three seconds with its sound and a short story line in the lower bar, the game's card says what it means, and on its button the camera eases back.

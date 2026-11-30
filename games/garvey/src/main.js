@@ -1341,7 +1341,7 @@ let LS = null, SEE_LOOK = false;   /* SEE_LOOK: a dev view that wants to see the
 function lookShot() {
   if (LS) return LS; const C = cineLayer();
   LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
-   level: () => { state.pitch = 0; },   /* the view comes back level after a look (engine/lookshot.js) */
+   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   ...SV.look, camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { busy = on; if (on) keys.clear(); },
     sound: lookSound, quick: () => QUICK && !SEE_LOOK, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, home: () => ({ pos: new THREE.Vector3(state.x, EYE, state.z), quat: _lsq.setFromEuler(_lse.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
   return LS;
