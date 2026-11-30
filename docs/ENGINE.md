@@ -1066,3 +1066,10 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 - `relaxHand(model, side, curl, { fist: true })` closes all three joints and the thumb round a handle.
 - `jetExhaust()` (`engine/exhaust.js`): the trail of smoke or haze behind jet engines at work; `emit(pos, back, level, dt)` per engine each frame, then `tick(dt)`.
 - `DC.filmLine(text, find)` (`engine/gesture.js`): a film caption that names its speaker moves that person's face and lips with the clip; call it when the caption changes.
+
+## Tivoli brought into line: shared pieces (30 November 2026)
+
+- **`engine/laundry.js`**: `garment(kind, colour, seed)` (shirt, trousers, dress, towel, sheet: a cut-cloth sheet with folds, weave, pegs and the details that say what it is), `hangLine(parent, { x, y, z, length, along, seed })`, `bundle(colour)` (clothes tied in a cloth), `tinTrunk()`. Any game's washing line, balcony rail or handcart takes these; build no more flat coloured boxes for washing.
+- **`engine/cinebars.js`**: `cineBars(true|false)` puts in the shared letterbox bars (13%) and sets the caption (`#fightcap`, `#cinesub`) inside the lower bar. Kendal, Garvey, Nanny Town, Melissa, Eventide, Bog Walk and Port Royal each still carry their own copy of the same CSS in their page: move them over when you touch them.
+- **The goal banner** (`engine/hud.js` `BANNER_CSS`) is at 78% of the screen's height, not 30%, in every game, so it does not cover the faces of people you walk up to.
+- **`playChapterFade(..., hold)`** (`engine/cine.js`): a fifth argument, `() => true` while the card should stay (a game that reads the chapter's opening words on the card after the title).

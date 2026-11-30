@@ -83,7 +83,8 @@ export function hangLine(parent, { x = 0, y = 2, z = 0, length = 4, along = 'x',
   while (true) {
     const kind = kinds[(i + Math.floor(r() * kinds.length)) % kinds.length], w = D[kind].w;
     if (at + w > length + 0.001) break;
-    const g = garment(kind, colours[(i * 5 + Math.floor(r() * colours.length)) % colours.length], seed * 31 + i);
+    const colour = kind === 'sheet' ? [0xf0ece0, 0xe8dcc0, 0xf4e8c8][i % 3] : colours[(i * 5 + Math.floor(r() * colours.length)) % colours.length];   /* a sheet is pale */
+    const g = garment(kind, colour, seed * 31 + i);
     const s = at + w / 2; g.position.set(along === 'x' ? x + s : x, y, along === 'x' ? z : z + s); if (along === 'z') g.rotation.y += Math.PI / 2;
     parent.add(g); at += w + gap + r() * 0.1; n++; i++;
   }

@@ -263,7 +263,7 @@ function audioTick(t) {
 const FOOT = { 1: 'sand' };   /* Back-o-Wall's lanes are earth; everywhere else is paving */
 const talkEnv = { scene, camera, uiSound: uiS, setBusy, say: (who, text, me) => SV.line(who, text, me), stopVoice: () => SV.stop(), onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
 setupTalk(talkEnv);
-setupCh1({ speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
+setupCh1({ summon: TESTRUN ? null : (n) => { state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); state.pitch = 0; talkStart(n); }, clear: () => !busy && $('chcard').hidden && $('dialogue').hidden && !panelOpen(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
 prepare(nextChapter());   /* the chapter Start opens: its bodies unpack behind the title */
 wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6), chapters: () => openChapters(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), readCard: (t, p) => SV.card(t, p), stopVoice: () => SV.stop() });   /* the scene's spoken lines and its after card go through the story voice (engine/storyvoice.js) */
@@ -589,7 +589,7 @@ function guideTick(now) {
 }
 requestAnimationFrame(frame);
 
-if (__DEV__) window.__T = { state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
+if (__DEV__) window.__T = { FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/' });

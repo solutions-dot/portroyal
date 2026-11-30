@@ -39,7 +39,7 @@ export async function addNpc(def) {   /* def: { id, name, look, x, z, ry, anim, 
   const bodyId = touchFirst() ? modelVariant(base, '_lo') : base;
   await loadBase(bodyId); const body = makeBody({ ...look, bodyId, x: def.x, z: def.z, ry: def.ry, anim: def.anim || 'Idle' });
   body.userData.ground = def.ground || 0;   /* the height of the surface they stand on (a pavement, a path), so groundFeet keeps their shoes on it */
-  body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); E.scene.add(body); const npc = { ...def, body, home: def.ry, talked: 0, sex: SEX[def.look] || 'f', headYaw: 0 };
+  body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); E.scene.add(body); const npc = { ...def, body, m: body, home: def.ry, talked: 0, sex: SEX[def.look] || 'f', headYaw: 0 };
   npc.idles = (def.mood && MOOD_IDLES[def.mood] && def.look !== 'ivyGirl') ? MOOD_IDLES[def.mood] : (IDLES[def.look] || ['Idle']); npc.idleT = Math.random() * 3; Talk.npcs.push(npc); return npc;
 }
 export function clearNpcs() { for (const n of Talk.npcs) { E.scene.remove(n.body); if (n.mark) E.scene.remove(n.mark); } Talk.npcs.length = 0; Talk.near = null; Talk.open = null; $('dialogue').hidden = true; document.body.classList.remove('talking'); $('talk').hidden = true; E.setBusy(false); }
@@ -51,9 +51,9 @@ export function tapNpc(cx, cy, player, headY) {   /* a tap (not a drag) on someo
 export function updateTalk(dt, player, active) {   /* who is near; turn people to face you */
   let best = null, bd = TALK_R; for (const n of Talk.npcs) { const d = Math.hypot(player.x - n.x, player.z - n.z); if (d < bd) { bd = d; best = n; } }
   Talk.near = active && !Talk.open ? best : (Talk.open || null);
-  for (const n of Talk.npcs) { const face = n === Talk.near || n === Talk.open; let want = face ? Math.atan2(player.x - n.x, player.z - n.z) : n.home, e = want - n.body.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e));
+  for (const n of Talk.npcs) { if (n.fol) continue; const face = n === Talk.near || n === Talk.open; let want = face ? Math.atan2(player.x - n.x, player.z - n.z) : n.home, e = want - n.body.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e));
     const lim = TURN_RATE * dt; n.body.rotation.y = wrap(n.body.rotation.y + Math.max(-lim, Math.min(lim, e * Math.min(1, dt * 5)))); }   /* the short way round, never faster than a person turns, and the angle kept in -PI..PI */
-  for (const n of Talk.npcs) if (n !== Talk.open && (n.idleT -= dt) <= 0) idleNext(n);   /* a new idle every few seconds */
+  for (const n of Talk.npcs) if (n !== Talk.open && !n.fol && (n.idleT -= dt) <= 0) idleNext(n);   /* a new idle every few seconds */
 }
 /* after the mixer: heads turn toward you when you are near and in front of them.
    The head spun round (owner, 17 November 2026): the mixer writes a bone only when its clip value changes, and a clip whose neck and head tracks

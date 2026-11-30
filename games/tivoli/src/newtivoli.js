@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
-import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
+import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify, leafCrownGeo, leafMat } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
 import { hangLine, garment, LAUNDRY_COLOURS, bundle, tinTrunk } from '../../../engine/laundry.js';   /* washing that looks like washing */
 import { makeDoor } from '../../../engine/door.js';
@@ -20,7 +20,7 @@ const W = (map, tile, r = 0.95, bright = 1.15) => { const m = new THREE.MeshStan
 export function buildNewTivoli(opts = {}) {
   const year = opts.year || 1965, old = year >= 1980 && year < 2016;   /* the same courtyard in later chapters: about 1980 (chapter 3) and 2010 (6) with older paint; 2016 (7) and today (8) are cared-for paint, grown trees and murals today.
      The walls of 2016 and today are never shown stained or cracked (owner, 22 November 2026: "in modern tivoli today, dont make the buildings look so weathered, the residents may find that offensive"; "fix 2016 as well") */
-  const rnd = rngOf(19650101), g = new THREE.Group(), walls = [];
+  const rnd = rngOf(19650101), g = new THREE.Group(), walls = [], green = [], warm = [];   /* green, warm: clumps for the flower beds' bushes (one mesh each, below) */
   const solids = [], SO = (kind, name, x0, x1, z0, z1, y0, y1) => solids.push({ kind, name, x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), y0, y1 });
   const X = {
     grass: W(TX.grass(), TX.TILE.grass), paving: W(TX.paving(), TX.TILE.paving, 0.95, 1.2),
@@ -47,7 +47,9 @@ export function buildNewTivoli(opts = {}) {
     box(mat, w, h, d, x, 0, z); box(X.plinth, w + 0.05, 0.6, d + 0.05, x, 0, z); box(X.roofc, w + 0.3, 0.25, d + 0.3, x, h, z);
     for (let f = 1; f < floors; f++) box(X.band, w + 0.06, 0.18, d + 0.06, x, f * 3 - 0.2, z);   /* a white band at each floor */
     for (const sx of [-1, 1]) box(X.pipe, 0.1, h, 0.1, x + sx * (w / 2 - 0.25), 0, fz + facing * 0.06);   /* downpipes at the corners */
-    for (let k = 0; k < Math.floor(w / 2.2); k++) { const bx = x - w / 2 + 1.1 + k * 2.2; if (Math.abs(bx - x) < 1.3) continue; box(X.bed, 1.8, 0.25, 0.7, bx, 0, fz + facing * 0.37); for (let p = 0; p < 6; p++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17 + rnd() * 0.06, 1), p % 3 === 2 ? X.croton[(k + p) % 2] : X.croton[2]); l.position.set(bx - 0.65 + p * 0.26, 0.36 + (p % 2) * 0.1, fz + facing * (0.25 + (p % 2) * 0.2)); l.scale.y = 1.3; g.add(l); } }   /* flower beds with crotons along the front */
+    for (let k = 0; k < Math.floor(w / 2.2); k++) { const bx = x - w / 2 + 1.1 + k * 2.2; if (Math.abs(bx - x) < 1.3) continue; box(X.bed, 1.8, 0.25, 0.7, bx, 0, fz + facing * 0.37);
+      for (let p = 0; p < 3; p++) green.push([bx - 0.55 + p * 0.55, 0.52 + (p % 2) * 0.08, fz + facing * (0.3 + (p % 2) * 0.1), 0.3 + rnd() * 0.08, 0.9]);   /* a flower bed along the front: bush crowns made of leaf cards (engine/flora.js), not coloured balls */
+      for (let p = 0; p < 2; p++) warm.push([bx - 0.3 + p * 0.65, 0.5, fz + facing * 0.4, 0.2 + rnd() * 0.05, 0.9]); }   /* and crotons, in warm colours */
     for (let f = 0; f < floors; f++) {
       const y0 = f * 3;
       if (f) { box(X.frame, w, 0.16, 1.3, x, y0 - 0.08, fz + facing * 0.65); box(X.rail, w, 0.05, 0.05, x, y0 + 0.9, fz + facing * 1.26); for (let b = 0; b <= w / 1.5; b++) box(X.rail, 0.04, 0.9, 0.04, x - w / 2 + 0.05 + b * 1.5, y0, fz + facing * 1.26); }
@@ -86,7 +88,7 @@ export function buildNewTivoli(opts = {}) {
   SO('building', 'clinic', kx - kw / 2 - 0.25, kx + kw / 2 + 0.25, -kd / 2 - 0.25, kd / 2 + 0.25, 0, 3.9); wall(kx - kw / 2 - 0.3, -kd / 2 - 0.3, kx + kw / 2 + 0.3, kd / 2 + 0.3);
 
   /* young trees in the courtyard (the estate is new) and benches, with a washing line between two posts by the south row */
-  const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t);
+  const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t); green.push([x + 0.9 * s, 0.38, z + 0.7 * s, 0.45 * s, 0.8], [x - 0.8 * s, 0.34, z - 0.9 * s, 0.4 * s, 0.8]);   /* shrubs at its foot */
     wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'tree@' + x + ',' + z, x - 1.8 * s, x + 1.8 * s, z - 1.6 * s, z + 1.6 * s, 1.6 * s, 4.4 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 2.4 * s); };
   for (const [x, z, s] of [[-28, -5.5, 1], [-17, 5.5, 0.9], [-12, -5.6, 1], [6, 5.6, 1.1], [18, -5.5, 0.9], [24, 5.6, 1]]) tree(x, z, year >= 2010 ? Math.min(s * 1.3, 1.25) : old ? s * 1.15 : s);   /* young trees in the 1960s, grown by 2010 */
   const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
@@ -135,6 +137,8 @@ export function buildNewTivoli(opts = {}) {
   const f0 = npcs[0], start = { x: f0.x - 3.5, z: 1.2, yaw: Math.atan2(-3.5, -(f0.z - 1.2)) };   /* facing the first person in the cast */
   SO('person', 'start', start.x - 0.3, start.x + 0.3, start.z - 0.3, start.z + 0.3, 0, 1.7);
 
+  /* the flower beds' bushes and the shrubs at the trees' feet: one mesh of leaf cards for the green ones and one for the crotons (engine/flora.js leafCrownGeo), so every bed costs no extra draw */
+  { const m1 = new THREE.Mesh(leafCrownGeo(green, { seed: 3 }), leafMat()), m2 = new THREE.Mesh(leafCrownGeo(warm, { seed: 5, tint: [1.0, 0.62, 0.34] }), leafMat()); for (const m of [m1, m2]) { m.userData.floraPart = true; m.userData.noAudit = true; g.add(m); } }
   const out = bake(g, [X.grass]);
   const sun = addSky(out, rnd, { shadows: opts.shadows, target: [0, 0, 0], extent: [48, 22] });
   const DOORS = [-24, -6, 12];   /* door paths run from each block door to the main path */

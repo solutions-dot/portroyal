@@ -215,7 +215,7 @@ function atCover(a, st, T, dt, camera) {
       const e = Math.abs(wrap(faceFor(a.bodyId, a.kind, restClip, a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y) - b.rotation.y)); a.low = a.low ? e > 0.08 : e > 0.25;
       const ya = a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y;   /* a raised pistol aims at the target itself */
       if (a.low) { play(a, 'CrouchIdle'); turnTo(a, faceFor(a.bodyId, a.kind, restClip, ya), dt, 3); } else { play(a, C.rest); aimAt(a, ya, dt); }
-    } else { play(a, C.rest); aimAt(a, y, dt, FIGHT.T - (a.downAt ?? -9) < 1 ? 4.5 : 3); }   /* just down from a burst: turn back from the side-on firing stance a little faster. The chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
+    } else { play(a, C.rest); aimAt(a, y, dt, FIGHT.T - (a.downAt ?? -9) < 1 ? 4.0 : 3); }   /* 4.0 rad/s is 229 degrees a second: under the 240 on-the-spot limit (it was 4.5, 258: ?test=heads found ten crouching people spinning faster than that) */   /* just down from a burst: turn back from the side-on firing stance a little faster. The chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
     if (a.stT > 0) return;
     if (a.low) return;   /* still turning with the pistol down */
     if (T >= st.fight) { next(a); return; }   /* time to move on: only from a rest, never in the middle of a burst */
@@ -301,7 +301,6 @@ const CAPS = [
   [0.6, 'A helicopter flies over Tivoli Gardens.'],
   [5.6, 'Soldiers and police come down the street.'],
   [9.6, 'Then the shooting starts. It is very loud.'],
-  [19, 'They fire from behind cars and walls.'],
   [37.4, 'Gran Ivy pulls you back inside.'],
 ];
 let capTimer = null;

@@ -3,6 +3,7 @@
    stucco(colour): painted render with stains, damp at the bottom, hairline cracks and speckle. block(colour): painted concrete block with mortar lines.
    zinc(): corrugated zinc roofing with rust. asphalt(): worn road with patches, cracks and oil. paving(): concrete pavement slabs. grass(): dry grass with bare earth. */
 import * as THREE from 'three';
+import { groundTex } from '../../../engine/ground.js';   /* the grass and the earth are photographs, the same in every game (owner, 30 November 2026: the courtyard needed the upgrade) */
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -62,14 +63,7 @@ export function paving(seed = 13) {
     speckle(g, s, r, 1500);
   }, 256, seed);
 }
-export function grass(seed = 17) {
-  return tex((g, s, r) => {
-    g.fillStyle = '#8a8a52'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${90 + r() * 50},${96 + r() * 40},${40},0.35)`; const w = 12 + r() * 40, h = 12 + r() * 40; wrapped(g, s, r() * s, r() * s, w, h, (x, y) => g.fillRect(x, y, w, h)); }
-    for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(150,120,80,0.4)'; const w = 10 + r() * 30, h = 6 + r() * 16; wrapped(g, s, r() * s, r() * s, w, h, (x, y) => g.fillRect(x, y, w, h)); }   /* bare earth */
-    speckle(g, s, r, 2000, 0.1);
-  }, 256, seed);
-}
+export function grass(seed = 17) { void seed; return groundTex('grass', [1, 1], [124, 134, 72]); }   /* a photograph of grass, tinted to the courtyard's colour; one repeat is TILE.grass metres (bake.js maps it by metres) */
 /* a shop sign: painted board with letters, drawn to a canvas texture (not tiled) */
 export function sign(text, bg = 0xd8c02a, fg = '#1b1b1b') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = hex(bg); g.fillRect(0, 0, 512, 128); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116);
@@ -90,15 +84,7 @@ export function boards(colour, seed = 19) {
   }, 256, seed);
 }
 /* packed earth: tan and brown patches, pebbles, dry cracks and worn tracks */
-export function dirt(seed = 23) {
-  return tex((g, s, r) => {
-    g.fillStyle = '#a58a62'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 46; i++) { const v = 0.82 + r() * 0.34; g.fillStyle = `rgba(${165 * v},${138 * v},${98 * v},0.5)`; const w = 16 + r() * 60, h = 16 + r() * 60; wrapped(g, s, r() * s, r() * s, w, h, (x, y) => g.fillRect(x, y, w, h)); }
-    for (let i = 0; i < 140; i++) { const v = r() < 0.5 ? 0.6 : 1.3; g.fillStyle = `rgba(${150 * v},${126 * v},${96 * v},0.7)`; g.fillRect(r() * s, r() * s, 1 + r() * 3, 1 + r() * 2); }   /* pebbles */
-    g.strokeStyle = 'rgba(70,52,34,0.35)'; g.lineWidth = 1; for (let i = 0; i < 8; i++) { let x = r() * s, y = r() * s; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (r() - 0.5) * 22; y += (r() - 0.5) * 22; g.lineTo(x, y); } g.stroke(); }
-    speckle(g, s, r, 2200, 0.1);
-  }, 256, seed);
-}
+export function dirt(seed = 23) { void seed; return groundTex('dirt', [1, 1], [172, 136, 96]); }   /* packed earth, from the same photographs */
 
 /* White-painted cast-block fence panels, as seen on the residential lanes in Gleaner photographs of 22 to 27 May 2010 (a repeating pattern of round openings in a white-washed panel, a little grubby at the foot). General look only, not a copy of any one fence. */
 export function fenceBlock(seed = 31) {
