@@ -27,7 +27,7 @@ export const WALKS = {
   6: { build: (o) => buildNewTivoli({ ...o, year: 2010, cast: [
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'brown', name: 'Mr Brown', look: 'brown', x: 12, z: 7.6, ry: Math.PI, anim: 'Idle' },
-    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0], camY: 1.25 },
+    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, look: { after: 'brown', view: { p: [6.6, 1.5, -1.0], look: [10.3, 1.1, -4.7], fov: 42 }, lines: ['Neighbours stand close and talk low.'] }, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0], camY: 1.25 },
   3: { build: (o) => buildHall({ ...o, year: 1980, cast: [   /* about 1980, inside the community centre: the dance troupe and the football club (hall.js) */
     { id: 'ivy', name: 'Ivy', look: 'ivyMum', x: -4.4, z: 1.4, ry: 0, anim: 'Idle' },
     { id: 'roy', name: 'Mass Roy', look: 'roy', x: -0.6, z: -0.9, ry: Math.PI, anim: 'Idle' },
@@ -39,7 +39,7 @@ export const WALKS = {
   8: { build: (o) => buildNewTivoli({ ...o, year: 2025, cast: [
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'andre', name: 'Andre', look: 'andre', x: 2.5, z: -7.6, ry: Math.PI, anim: 'Idle' },
-    { id: 'kemesha', name: 'Kemesha', look: 'kemesha', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH8, order: ['gran', 'andre', 'kemesha'], loading: 'Loading Tivoli Gardens today.', sky: [0xd4e4f0, 0xc8dbe8] },
+    { id: 'kemesha', name: 'Kemesha', look: 'kemesha', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH8, look: { after: 'andre', view: { p: [3.6, 1.6, -6.0], look: [1.0, 4.6, -13.0], fov: 50 }, lines: ['A sunrise is painted across the wall.'] }, order: ['gran', 'andre', 'kemesha'], loading: 'Loading Tivoli Gardens today.', sky: [0xd4e4f0, 0xc8dbe8] },
   2: { build: (o) => buildNewTivoli({ ...o, moving: true }), text: CH2, order: ['ivy', 'pearl', 'clarke'], loading: 'Loading Tivoli Gardens.', sky: [0xd6e4ee, 0xcbdbe6] },
 };
 const $ = (id) => document.getElementById(id);
@@ -82,7 +82,9 @@ export function guideTarget() {   /* where the helper arrow points: the next per
   if (!id) { const e = CH.place.endSpot; return [e.x, e.z]; } const n = Talk.npcs.find((x) => x.id === id); return n ? [n.x, n.z] : null;
 }
 export function onTalked(npc) {   /* each finished talk moves the goal on */
-  CH.talked[npc.id] = true; saveProgress(CH.id, Object.keys(CH.talked)); E.setGoal(goalNow()); callNext();
+  CH.talked[npc.id] = true; saveProgress(CH.id, Object.keys(CH.talked)); E.setGoal(goalNow());
+  const L = WALKS[CH.id].look; if (L && L.after === npc.id && E.look) E.look(L);   /* a look moment after this talk (main.js playLook) */
+  callNext();
 }
 /* The second person comes to you (owner, 30 November 2026: "too repetitive going back and forth between people, and the rule about them coming to you doesn't seem to be used
    here"). When the next person in the story is across the place, they walk up to you and the talk starts where you stand (engine/return-talk.js comeOver, engine/follow.js

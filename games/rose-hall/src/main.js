@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { touchFirst } from '../../../engine/device.js';
 import { matureLook } from "../../../engine/look.js";

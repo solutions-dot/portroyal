@@ -6,6 +6,7 @@ import { bake } from "../../../engine/beasts.js";
    Coordinates are metres; x runs east, yaw 0 looks toward -z (north, where the river and the hills are).
    The turbine house, the valve wheel, the switchboard and the trams are a general picture: the record does not say how they looked or where the valve was. */
 import * as THREE from 'three';
+import { hangLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { T, cv, grain, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from './wgfx.js';
 import { palm, tree, banana, bush, boardHouse, hillRing, scatter, mule, bench, lampPost, crate, barrel, bucket, sack, lantern, cart } from './props.js';
 import { grassField, flowerField, rockField, blotches, fence, mangoTree, bamboo, flameTree, hibiscus, croton, stump } from './detail.js';
@@ -510,8 +511,7 @@ function yardLife(g, P) {
   blotches(g, [-20, -3, 34, 16], 16, { seed: 9, colors: [0x7a5a3a, 0x9a7a54, 0x6a4a30, 0xa88a60] });
   /* a washing line behind the house gate side: two forked poles, a line with sheets and shirts */
   { const ax = 13.4, bx = 19.2, z = 11.2; for (const x of [ax, bx]) { cyl(0.05, 0.07, 2.4, M.woodDark, x, 1.2, z, g, 6); box(0.28, 0.05, 0.05, M.woodDark, x, 2.35, z, g); } P.walls.push([ax - 0.2, z - 0.2, ax + 0.2, z + 0.2], [bx - 0.2, z - 0.2, bx + 0.2, z + 0.2]);
-    box(bx - ax, 0.012, 0.012, solid(0xc8c0a8, 1), (ax + bx) / 2, 2.3, z, g); const cols = [0xf0ece0, 0xc8d4e0, 0xe8dcc0, 0xd8b8a8, 0xf0ece0];
-    cols.forEach((c, i) => { const m = solid(c, 1, 0, { side: THREE.DoubleSide }), w = 0.7 + (i % 2) * 0.35, x = ax + 0.6 + i * 1.1; const sh = plane(w, 0.9 - (i % 2) * 0.2, m, x, 2.3 - (0.9 - (i % 2) * 0.2) / 2, z, g); sh.rotation.y = 0.05 * i; }); }
+    box(bx - ax, 0.012, 0.012, solid(0xc8c0a8, 1), (ax + bx) / 2, 2.3, z, g); hangLine(g, { x: ax + 0.15, y: 2.28, z, length: bx - ax - 0.3, seed: 5 }); }
   /* water butts under the house roof, hooped, with a downpipe */
   for (const [x, z] of [[16.0, 9.2], [16.0, -0.2]]) { const b = cyl(0.42, 0.34, 0.9, solid(0x5a4630, 0.9), x, 0.45, z, g, 14); for (const y of [0.2, 0.7]) cyl(0.43 - y * 0.05, 0.43 - y * 0.05, 0.04, M.iron, x, y, z, g, 14); cyl(0.4, 0.4, 0.03, solid(0x1a2a30, 0.2), x, 0.9, z, g, 14); const dp = cyl(0.04, 0.04, 2.8, M.iron, x, 2.3, z + (z > 4 ? -0.28 : 0.28), g, 6); P.walls.push([x - 0.5, z - 0.5, x + 0.5, z + 0.5]); }
   /* a handcart left near the gate, planks on trestles, and a tarpaulin over a heap of stores */

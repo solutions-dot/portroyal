@@ -20,14 +20,14 @@ export const Talk = { npcs: [], near: null, open: null };
    Their head turns toward you when you come near (after the mixer, eased, at most 70 degrees from the chest and about 150 degrees a second).
    Their body turns to face you the short way round, at most 200 degrees a second (Kendal's turn limit). */
 const SEX = { ivyGirl: 'f', pearl: 'f', ivyGran: 'f', dawn: 'f', ivyMum: 'f', kemesha: 'f', roy: 'm', clarke: 'm', brown: 'm', pastor: 'm', coach: 'm', andre: 'm' };
-const IDLES = {
-  ivyGirl: ['HappyIdle', 'Idle', 'LookAround'], kemesha: ['HappyIdle', 'Idle', 'LookAround'], pearl: ['OldIdle', 'Idle', 'WipeSweat'], roy: ['OldIdle', 'IdleM', 'LookAround'],
-  clarke: ['IdleM', 'Idle', 'LookAround'], ivyGran: ['Idle', 'OldIdle', 'LookAround'], ivyMum: ['HappyIdle', 'Idle', 'LookAround'], dawn: ['Idle', 'LookAround', 'WipeSweat'],
-  brown: ['IdleM', 'Idle', 'LookAround'], pastor: ['IdleM', 'Idle'], coach: ['IdleM', 'HappyIdle', 'LookAround'], andre: ['IdleM', 'LookAround', 'WipeSweat'],
+const IDLES = {   /* more than two or three: the same person no longer cycles the same two poses (owner, 30 November 2026: "variety of movements if needed") */
+  ivyGirl: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], kemesha: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], pearl: ['OldIdle', 'Idle', 'WipeSweat', 'WeightShift', 'HeadTurn'], roy: ['OldIdle', 'IdleM', 'LookAround', 'WeightShift', 'HeadTurn'],
+  clarke: ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], ivyGran: ['Idle', 'OldIdle', 'LookAround', 'WeightShift', 'HeadTurn'], ivyMum: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], dawn: ['Idle', 'LookAround', 'WipeSweat', 'WeightShift', 'HeadTurn'],
+  brown: ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], pastor: ['IdleM', 'Idle', 'WeightShift', 'LookAround', 'HeadTurn'], coach: ['IdleM', 'HappyIdle', 'LookAround', 'WeightShift', 'HeadTurn'], andre: ['IdleM', 'LookAround', 'WipeSweat', 'WeightShift', 'HeadTurn'],
 };
-const MOOD_IDLES = { sad: ['Sad1', 'Sad2', 'Idle'], calm: ['Idle', 'LookAround', 'HeadTurn'] };
+const MOOD_IDLES = { sad: ['Sad1', 'Sad2', 'Idle', 'LookAway', 'WeightShift'], calm: ['Idle', 'LookAround', 'HeadTurn', 'WeightShift'] };
 const has = (n, c) => !!(n.body.userData.anim && n.body.userData.anim.get(c));
-function idleNext(n) { const l = n.idles.filter((c) => has(n, c)); if (!l.length) return; n.iv = (n.iv === undefined ? (Math.random() * l.length) | 0 : n.iv + 1) % l.length; n.body.userData.anim.play(l[n.iv]); n.idleT = 5 + Math.random() * 6; }
+function idleNext(n) { const l = n.idles.filter((c) => has(n, c)); if (!l.length) return; let k = (Math.random() * l.length) | 0; if (l.length > 1 && k === n.iv) k = (k + 1 + ((Math.random() * (l.length - 1)) | 0)) % l.length; n.iv = k; n.body.userData.anim.play(l[k]); n.idleT = 4 + Math.random() * 5; }   /* a different one each time, at random */
 let E = null, step = 0, lines = [];
 const $ = (id) => document.getElementById(id);
 

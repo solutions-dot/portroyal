@@ -7,6 +7,7 @@
    plus two rooms: room88 (Mass Clifford's block house, where the family shelters from Gilbert) and hall (the church hall used as a shelter in 2025).
    Each builder returns the group, walking bounds, walls, people, background figures and the spots the game's actions use. */
 import * as THREE from 'three';
+import { hangLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { makeDoor } from '../../../engine/door.js';
 import { createSea } from '../../../engine/sea.js';
 import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
@@ -110,7 +111,7 @@ function village({ id, year, phase }) {
     const bag = goBag(); bag.userData.noBatch = true; put(bag, -22.7, -4.35); g.userData.bag = bag; { const rd = radio(); rd.position.set(-25.2, 0.28, -5.4); rd.rotation.y = 0.3; g.add(rd); g.userData.radio = rd; }
     }
     if (y51) { const cn = dugOut(); cn.userData.noBatch = true; put(cn, 10, 13.4, 0); g.userData.canoe = cn; }   /* a canoe on the sand, to be hauled up the beach */
-    if (y88) { const cl = grp(g, -20, 0, -9); for (const x of [-1.6, 1.6]) box(0.08, 2.0, 0.08, WOOD, x, 1.0, 0, cl); box(3.2, 0.02, 0.02, solid(0xd8d0b8, 1), 0, 1.9, 0, cl); const rag = grp(cl); rag.userData.noBatch = true; for (let k = 0; k < 4; k++) box(0.5, 0.6, 0.03, solid([0xe8505b, 0x3ba0a0, 0xf0c040, 0xf0ece0][k], 1), -1.2 + k * 0.8, 1.55, 0, rag); g.userData.washing = rag; wall(-21.8, -9.3, -18.2, -8.7); }
+    if (y88) { const cl = grp(g, -20, 0, -9); for (const x of [-1.6, 1.6]) box(0.08, 2.0, 0.08, WOOD, x, 1.0, 0, cl); box(3.2, 0.02, 0.02, solid(0xd8d0b8, 1), 0, 1.9, 0, cl); const rag = grp(cl); rag.userData.noBatch = true; hangLine(rag, { x: -1.5, y: 1.88, z: 0, length: 3.0, seed: 7 }); g.userData.washing = rag; wall(-21.8, -9.3, -18.2, -8.7); }
   }
   if (after) {
     /* wreckage: loose zinc, planks, branches, clothes, a mattress, a leaning pole with wires down */

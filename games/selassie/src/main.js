@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { propSnap } from "../../../engine/audit-props.js";

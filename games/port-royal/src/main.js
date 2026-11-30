@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */

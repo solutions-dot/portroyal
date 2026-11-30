@@ -6,6 +6,8 @@ import { renderFramed, playChapterFade } from '../../../engine/cine.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
+import { createLookShot, cineLayer } from '../../../engine/lookshot.js';   /* a close look: bars, the camera glides in, a line or two, then back (owner rule 13) */
+import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 const TC = createTalkCam();
 /* games/tivoli/src/main.js: Tivoli (West Kingston, from the 1960s to today, with May 2010 at the centre). Read docs/games/tivoli.md first.
@@ -56,6 +58,20 @@ const TESTRUN = /[?&](auto|test|shot)=/.test(location.search);   /* test views a
 const YOU_LINES = ['You are Gran Ivy’s grandchild, in Tivoli Gardens, West Kingston.', 'Gran Ivy shares her memories with you, from Back-o-Wall to today.', 'You, Gran Ivy and everyone you talk to are fictional. The events, the places and the findings are real.'];
 /* a short film (film.js): the place, the HUD and play are hidden while it runs, and come back after */
 function runFilm(spec) { $('hud').hidden = true; setBusy(true); return playFilm({ scene, camera, speak: (t) => NARR.speak(t) }, spec).then(() => { setBusy(false); }); }
+
+/* A look moment after a talk (owner rule 13, 30 November 2026: "chapters 6 and 8 still three conversations"; the same close-up pattern as the other games, engine/lookshot.js):
+   when a talk ends and the chapter has a `look` for that person (ch1.js WALKS), the bars come in, the camera glides to the thing, one or two lines show and are read, and the camera comes back. */
+let LS = null; const _lq = new THREE.Quaternion(), _le = new THREE.Euler(0, 0, 0, 'YXZ');
+function lookShot() {
+  if (LS) return LS; const C = cineLayer();
+  LS = createLookShot({ ...SV.look, read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),
+    level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
+    camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { setBusy(on); if (on) keys.clear(); },
+    sound: () => {}, quick: () => TESTRUN, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    home: () => ({ pos: new THREE.Vector3(state.x, TC.eye(state.camY || 1.6, null), state.z), quat: _lq.setFromEuler(_le.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
+  return LS;
+}
+async function playLook(L) { if (TESTRUN) return; const ls = lookShot(); await ls.play({ view: L.view, lines: L.lines, act: 2.4, line: 3.2 }); await ls.back(); }
 
 const $ = (id) => document.getElementById(id);
 soundPref('tivoli-sound');   // each game remembers its own sound setting
@@ -263,7 +279,7 @@ function audioTick(t) {
 const FOOT = { 1: 'sand' };   /* Back-o-Wall's lanes are earth; everywhere else is paving */
 const talkEnv = { scene, camera, uiSound: uiS, setBusy, say: (who, text, me) => SV.line(who, text, me), stopVoice: () => SV.stop(), onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
 setupTalk(talkEnv);
-setupCh1({ summon: TESTRUN ? null : (n) => { state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); state.pitch = 0; talkStart(n); }, clear: () => !busy && $('chcard').hidden && $('dialogue').hidden && !panelOpen(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
+setupCh1({ look: playLook, summon: TESTRUN ? null : (n) => { state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); state.pitch = 0; talkStart(n); }, clear: () => !busy && $('chcard').hidden && $('dialogue').hidden && !panelOpen(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
 prepare(nextChapter());   /* the chapter Start opens: its bodies unpack behind the title */
 wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6), chapters: () => openChapters(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), readCard: (t, p) => SV.card(t, p), stopVoice: () => SV.stop() });   /* the scene's spoken lines and its after card go through the story voice (engine/storyvoice.js) */
@@ -549,8 +565,8 @@ function update(dt, now) {
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000); last = t; if (STEPPED.on) return;   /* a test is stepping the clock itself */
-  update(dt, t); place(t);
-  renderFramed(renderer, scene, camera, FIGHT.on || FILM.on);
+  update(dt, t); if (!(LS && LS.tick(dt))) place(t);   /* a look drives the camera while it runs */
+  renderFramed(renderer, scene, camera, FIGHT.on || FILM.on || !!(LS && LS.on));
 }
 const STEPPED = { on: false };
 /* the title screen draws the quiet street live behind the words, as every other game draws its own place (owner, 28 November 2026: "i want these to be like

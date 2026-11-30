@@ -103,13 +103,8 @@ button{font:inherit;color:inherit}
 #fade.txt #fadeT{opacity:1;transform:none}#fade.txt #fadeS{opacity:.95}
 #flash{position:fixed;inset:0;z-index:50;background:#fff;opacity:0;pointer-events:none}
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:44;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 30%,rgba(0,0,0,.92) 100%)}
-#bars{position:fixed;inset:0;pointer-events:none;z-index:46}
-#bars::before,#bars::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;transition:height 1s ease}
-#bars::before{top:0}#bars::after{bottom:0}
-body.cine #bars::before,body.cine #bars::after{height:13vh}
 body.cine #goal,body.cine #hint,body.cine #toast{opacity:.0;pointer-events:none}
 body.cine #dialogue{bottom:calc(13vh + 12px)}body.cine #talk{bottom:calc(13vh + 20px)}
-body.cine #sub{bottom:0;height:13vh;display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,2.6vw,1.5rem)}   /* the narration sits inside the lower black bar */
 body.subbing #hint,body.subbing #toast{opacity:0;pointer-events:none}   /* the hint and the toast wait while narration shows */
 body.talking #sub{opacity:0!important;visibility:hidden}
 body.talking #goal,body.talking #hint{visibility:hidden}   /* while someone is speaking, the goal and the hint step aside */   /* narration waits while someone is speaking, so the two never overlap */

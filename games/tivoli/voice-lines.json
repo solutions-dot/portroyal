@@ -159,5 +159,19 @@
   "text": "You are grown up now, and you come home to visit Gran Ivy.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "A sunrise is painted across the wall.",
+  "stem": "n-01e54568",
+  "text": "A sunrise is painted across the wall.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Neighbours stand close and talk low.",
+  "stem": "n-f466f88e",
+  "text": "Neighbours stand close and talk low.",
+  "emotion": "sympathetic",
+  "speed": 0.92
  }
 ]

@@ -28,7 +28,7 @@ const P = {
   woman: (Shirt, Skirt) => ({ base: 'guide2020', sex: 'f', tint: { Shirt, Skirt } }),
 };
 const BENCH = (x, z, side, ry) => ({ top: 0.45, x: x + side * 0.45, z: z + (ry ? 0 : .08), ry, feetForward: true });   /* newtivoli.js benches: 1.8 m long, seat top 45 cm; two people sit 90 cm apart */
-const IDL_M = ['IdleM', 'Idle', 'LookAround'], IDL_F = ['Idle', 'HappyIdle', 'LookAround'], IDL_OLD = ['OldIdle', 'Idle', 'LookAround'], IDL_KID = ['HappyIdle', 'Idle'];
+const IDL_M = ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], IDL_F = ['Idle', 'HappyIdle', 'HappyIdle2', 'LookAround', 'WeightShift'], IDL_OLD = ['OldIdle', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], IDL_KID = ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround'];   /* five poses a person, not two (30 November 2026, "variety of movements") */
 
 /* who is in each chapter, and what they do. at: [x, z]; spec: the engine behaviour (docs/ENGINE.md, engine/ambient.js) */
 export const LIFE = {

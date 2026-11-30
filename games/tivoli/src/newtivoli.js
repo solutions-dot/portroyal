@@ -28,7 +28,7 @@ export function buildNewTivoli(opts = {}) {
     white: old ? W(TX.stucco(0xe8e4d8, 64), TX.TILE.stucco, 0.95, 1.15) : W(TX.fresh(0xf4f0e6, 64), TX.TILE.stucco, 0.9, 1.05), band: M(0xfaf8f0, 0.8), pipe: M(0x8a8a84, 0.5, 0.3), bed: M(0x6a5038, 1), croton: [M(0xc8502a), M(0xd8b030), M(0x3e7e3a)], lamp: new THREE.MeshStandardMaterial({ color: 0xf4f0dc, emissive: 0x3a3a30 }), roofc: W(TX.stucco(0x9a9a94, 65), TX.TILE.stucco), plinth: W(TX.block(0xb4b0a4, 66), TX.TILE.block),
     frame: M(0xf0ece2), win: M(0x3a4650, 0.5), slat: M(0x9aaab4, 0.35, 0.1), rail: M(0x2e3a44, 0.6, 0.3), door: M(0x6a4a30), kerb: M(0xc0bcb0),
     trunk: M(0x5d4a35), leaf1: M(0x5a8a40), leaf2: M(0x6c9a48), leaf3: M(0x4a7a3a), hill: M(0x5d7a5a, 1), bench: M(0x7a5a3a), post: M(0x5a5a5a, 0.6, 0.4), rope: M(0x2a2a2a),
-    cloth: [M(0xd04a3a), M(0x3a6ac0), M(0xf0ece0), M(0xe0c030)],
+    cloth: [M(0xd04a3a), M(0x3a6ac0), M(0xf0ece0), M(0xe0c030)], tank: M(0x20262a, 0.5, 0.3),
   };
   const door = (o, x, z, ry) => { const d = makeDoor(o); d.position.set(x, 0.05, z); d.rotation.y = ry; g.add(d); return d; };   /* engine/door.js: framed, panelled, with a handle */
   const box = (mat, w, h, d, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.rotation.y = ry; g.add(m); return m; };
@@ -46,6 +46,7 @@ export function buildNewTivoli(opts = {}) {
     const floors = 3, h = floors * 3, fz = z + facing * (d / 2 + 0.02), cols = Math.floor(w / 3);
     box(mat, w, h, d, x, 0, z); box(X.plinth, w + 0.05, 0.6, d + 0.05, x, 0, z); box(X.roofc, w + 0.3, 0.25, d + 0.3, x, h, z);
     for (let f = 1; f < floors; f++) box(X.band, w + 0.06, 0.18, d + 0.06, x, f * 3 - 0.2, z);   /* a white band at each floor */
+    { const n = 1 + ((x * 3 + z * 7 + w) % 2 > 0.9 ? 1 : 0); for (let t = 0; t < n; t++) { const tx = x - w / 4 + t * (w / 2), tz = z - facing * (d / 4); cyl(X.tank, 0.62, 1.05, tx, h + 0.25, tz, 12); box(X.pipe, 0.5, 0.25, 0.5, tx, h + 0.25, tz); } }   /* black roof water tanks on a stand (Kingston roofs have them: street.js too); no dishes in this game */
     for (const sx of [-1, 1]) box(X.pipe, 0.1, h, 0.1, x + sx * (w / 2 - 0.25), 0, fz + facing * 0.06);   /* downpipes at the corners */
     for (let k = 0; k < Math.floor(w / 2.2); k++) { const bx = x - w / 2 + 1.1 + k * 2.2; if (Math.abs(bx - x) < 1.3) continue; box(X.bed, 1.8, 0.25, 0.7, bx, 0, fz + facing * 0.37);
       for (let p = 0; p < 3; p++) green.push([bx - 0.55 + p * 0.55, 0.52 + (p % 2) * 0.08, fz + facing * (0.3 + (p % 2) * 0.1), 0.3 + rnd() * 0.08, 0.9]);   /* a flower bed along the front: bush crowns made of leaf cards (engine/flora.js), not coloured balls */
@@ -91,7 +92,10 @@ export function buildNewTivoli(opts = {}) {
   const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t); green.push([x + 0.9 * s, 0.38, z + 0.7 * s, 0.45 * s, 0.8], [x - 0.8 * s, 0.34, z - 0.9 * s, 0.4 * s, 0.8]);   /* shrubs at its foot */
     wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'tree@' + x + ',' + z, x - 1.8 * s, x + 1.8 * s, z - 1.6 * s, z + 1.6 * s, 1.6 * s, 4.4 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 2.4 * s); };
   for (const [x, z, s] of [[-28, -5.5, 1], [-17, 5.5, 0.9], [-12, -5.6, 1], [6, 5.6, 1.1], [18, -5.5, 0.9], [24, 5.6, 1]]) tree(x, z, year >= 2010 ? Math.min(s * 1.3, 1.25) : old ? s * 1.15 : s);   /* young trees in the 1960s, grown by 2010 */
-  const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
+
+  /* coconut and royal palms at the two ends of the courtyard, a mango by the benches: more kinds than one young tree, as a Kingston estate has (engine/flora.js; sizes are real: a palm 7 to 10 m) */
+  const palmAt = (x, z, h, seed) => { const t = floraPalm(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 3.0); SO('tree', 'palm@' + x + ',' + z, x - 1.6, x + 1.6, z - 1.6, z + 1.6, 4.0, h); };
+  for (const [x, z, h, sd] of year >= 2010 ? [[-34, -6.8, 9, 3], [-34, 6.8, 8, 4]] : [[-34, -6.8, 6.5, 3], [-34, 6.8, 6, 4]]) palmAt(x, z, h, sd);  const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
   bench(-20, -3.4); bench(2, 3.4); bench(20, -3.4);
   for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); hangLine(g, { x: -29.9, y: 1.99, z: 6.5, length: 7.8, seed: 41 });
   SO('prop', 'line', -30.1, -21.9, 6.4, 6.6, 1.3, 2.2); wall(-30.2, 6.3, -29.8, 6.7); wall(-22.2, 6.3, -21.8, 6.7);
