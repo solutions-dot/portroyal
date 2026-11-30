@@ -62,6 +62,29 @@ function crowd(Q, look, x, z, ry, life, opts = {}) {
   Q.ambient.push({ id: Q.id + "-" + Q.ambient.length, look, x, z, ry, behaviour: life, ...opts });
 }
 const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
+/* The light of a film (owner, 30 November 2026: "did you check lighting for scenes, for dramatic effect"). Every place had one fixed midday light; a film
+   now eases its place's light toward a warmer, lower sun and puts it back when it stops, so the first flight and the landing have a late-afternoon glow
+   that deepens as the plane lifts off or comes down (the game's choice of hour: the real times of day are not recorded; the arrival scene says the same of
+   its evening). `to` is a target light in Q.light's own form; `curve(t)` gives how far toward it, 0 to 1. It calls Q.relight (main.js) only when the
+   light has moved a little, so the sun's shadows are not rebuilt every frame. */
+const _lc1 = new THREE.Color(), _lc2 = new THREE.Color();
+const mixHex = (a, b, k) => _lc1.set(a).lerp(_lc2.set(b), k).getHex(), mixNum = (a, b, k) => a + (b - a) * k;
+function gradeLight(Q, to, curve) {
+  let base = null, last = -1;
+  return (t) => {
+    if (!Q.light) return;
+    if (!base) base = JSON.parse(JSON.stringify(Q.light));
+    const k = t < 0 ? 0 : curve(t);
+    if (Math.abs(k - last) < 0.01 && !(k === 0 && last !== 0)) return;
+    last = k; const b = base;
+    Q.light = { ...b, top: mixHex(b.top, to.top, k), hor: mixHex(b.hor, to.hor, k),
+      fog: [mixHex(b.fog[0], to.fog[0], k), b.fog[1], b.fog[2]],
+      sun: [mixHex(b.sun[0], to.sun[0], k), mixNum(b.sun[1], to.sun[1], k), mixNum(b.sun[2], to.sun[2], k), mixNum(b.sun[3], to.sun[3], k), mixNum(b.sun[4], to.sun[4], k)],
+      hemi: [mixHex(b.hemi[0], to.hemi[0], k), mixHex(b.hemi[1], to.hemi[1], k), mixNum(b.hemi[2], to.hemi[2], k)] };
+    Q.relight?.();
+  };
+}
+const ease01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 /* where everything stands (world metres; +z is toward the terminal): the plane's origin and the door it opens */
 export const APRON = {
@@ -160,7 +183,10 @@ function scene(Q, { deck = false, later = false } = {}) {
     const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
     return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
   };
+  /* the sun sinks toward the west behind the jet as she rolls: low, warm, and in the camera's eye along the runway, so she is lit from behind as she lifts off */
+  const warm = gradeLight(Q, { top: 0x3a6fb5, hor: 0xffb066, fog: [0xf2c89a], sun: [0xffa550, 2.7, -70, 14, -25], hemi: [0xffe0c0, 0xa08a7c, 2.9] }, (t) => 0.35 + 0.65 * ease01(t / 38));
   Q.films.takeoff = (t) => {
+    warm(t);
     /* "The families wave." (the caption at 6.1 s): the families along the gallery rail wave then, together, not at random (engine/ambient.js life.cue). The crew
        are aboard by now, so they do not wave from the apron line (owner, 30 November 2026). */
     if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line || Q.id === "gallery") Q.life.cue(n, "Wave"); }
@@ -398,7 +424,10 @@ function cockpit() {
   });
   /* the engines heard from the flight deck: muffled, rising with the reversers */
   Q.jetLevel = (t) => (t < 0 ? 0 : 0.18 + 0.32 * flight(t).power);
+  /* the landing is flown into a low late-afternoon sun ahead, through the windscreen: the sky warms and the glare rises as she comes down */
+  const warmL = gradeLight(Q, { top: 0x3f78c0, hor: 0xf8c68e, fog: [0xf0d8b8], sun: [0xffb468, 2.9, -45, 16, -80], hemi: [0xffe0bc, 0x8a7a70, 2.3] }, (t) => 0.9 * ease01(t / 30) + 0.1 * ease01((t - 30) / 16));
   Q.films.landing = (t) => {
+    warmL(t);
     Q.dialT = t < 0 ? -1 : t;
     const [ax, ay, pitch0] = t < 0 ? [-250, 0, 0] : at(t), F = t < 0 ? null : flight(t);
     /* the bump at touchdown: the nose drops and the whole flight deck jolts, settling over a second; a light shake on the runway as she brakes */

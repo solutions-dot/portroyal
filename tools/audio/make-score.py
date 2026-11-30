@@ -9,7 +9,16 @@ MODES = {"major": [0, 2, 4, 7, 9], "minor": [0, 3, 5, 7, 10], "dorian": [0, 2, 3
 # game: default palette; films: per-film overrides. root in Hz, chords as scale-degree stacks, bell: sparse motif, dark: low drone weight, tremolo: tension, pace: seconds per chord
 P = {
  "air-jamaica": dict(root=196.0, mode="major", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.2, pace=7.0, tremolo=0.0,
-     films={"lastlanding": dict(mode="dorian", pace=9.0, dark=0.4), "reveal": dict(pace=4.0), "newflight": dict(root=220.0)}),
+     films={"lastlanding": dict(mode="dorian", pace=9.0, dark=0.4), "reveal": dict(pace=4.0),
+            # a score shaped to its scene (owner, 30 November 2026): env is the pad's loudness over the film, [seconds, gain]; riser a rising tone [from, to, f0 Hz, f1 Hz, gain];
+            # hits soft low drums and a bell flourish [seconds, Hz, gain, decay seconds]. The first flight builds to the wheels leaving the runway at 38 s and opens out.
+            "takeoff": dict(pace=6.0, env=[[0, .6], [16, .62], [26, .75], [34, .92], [38, 1.0], [42, .8], [48, .55]], riser=[[26, 37.6, 196.0, 588.0, .22]],
+                            hits=[[8.0, 98.0, .3, 1.6], [37.8, 98.0, .55, 2.6], [38.0, 392.0, .45, 2.2], [38.4, 588.0, .35, 2.2], [39.0, 784.0, .28, 2.4]]),
+            "newflight": dict(root=220.0, pace=6.0, env=[[0, .6], [16, .62], [26, .75], [34, .92], [38.2, 1.0], [42, .8], [48, .55]], riser=[[26, 37.8, 220.0, 660.0, .22]],
+                            hits=[[8.0, 110.0, .3, 1.6], [38.0, 110.0, .55, 2.6], [38.2, 440.0, .45, 2.2], [38.6, 660.0, .35, 2.2], [39.2, 880.0, .28, 2.4]]),
+            # the landing: calm over the sea, gathering toward the runway, a soft thump at touchdown (28.5 s), then settling as the pilots brake
+            "landing": dict(pace=8.0, env=[[0, .6], [18, .62], [25, .85], [28.5, 1.0], [31, .85], [36, .65], [48, .5]], riser=[[20, 28.3, 196.0, 392.0, .14]],
+                            hits=[[28.5, 82.0, .6, 1.6], [28.55, 55.0, .5, 2.2]])}),
  "hutchinson": dict(root=110.0, mode="phrygian", chords=[[0, 2, 4], [0, 1, 4], [0, 2, 3]], bell=False, dark=0.9, pace=9.0, tremolo=0.15, films={"morning": dict(pace=11.0, dark=1.0)}),
  "morant-bay": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.1,
      films={"riot": dict(dark=1.0, tremolo=0.35, pace=6.0), "burning": dict(dark=1.0, tremolo=0.25), "courts": dict(dark=0.9), "dawn": dict(dark=0.5, bell=True, pace=10.0), "today": dict(mode="major", dark=0.3, bell=True),
@@ -63,13 +72,27 @@ def make(game, film, duration):
         end = min(n, a + seg); out[a:end] += y[:end - a]; t0 += pace; k += 1
     if p["tremolo"]:
         tt = np.arange(n) / SR; out *= 1 - p["tremolo"] * (0.5 + 0.5 * np.sin(2 * np.pi * 0.23 * tt))
+    if p.get("env"):   # the pad follows the scene: normalised first, then shaped
+        out = out / (np.abs(out).max() + 1e-9); ts, gs = zip(*p["env"]); out *= np.interp(np.arange(n) / SR, ts, gs)
     if p["bell"]:
         t = 3.0; sc = MODES[p["mode"]]; degs = [4, 2, 3, 1, 2, 0, 1, 4]; i = 0
         while t < duration - 1:
             f = note(p["root"] * 2, p["mode"], degs[i % len(degs)]); L = int(2.6 * SR); tt = np.arange(L) / SR
             b = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * f * 2.76 * tt)) * np.exp(-tt / 0.9) * 0.16
             a = int(t * SR); end = min(n, a + L); out[a:end] += b[:end - a]; t += rng.choice([4.0, 5.5, 7.0]); i += 1
+    for t0, t1, f0, f1, g in p.get("riser", []):   # a tone climbing, soft at both ends (the plane gathering speed, the ground coming up)
+        a, b = int(t0 * SR), min(n, int(t1 * SR)); L = b - a
+        if L <= 0: continue
+        tt = np.arange(L) / SR; ph = 2 * np.pi * np.cumsum(f0 * (f1 / f0) ** (np.arange(L) / L)) / SR
+        sh = np.sin(np.pi * np.arange(L) / L) ** 1.5; out[a:b] += g * sh * (np.sin(ph) + 0.4 * np.sin(2 * ph))
+    for t0, f, g, dec in p.get("hits", []):   # a soft low drum (below 150 Hz) or a bell
+        a = int(t0 * SR); L = int(min(dec * 3, 4.0) * SR); tt = np.arange(L) / SR
+        if a >= n: continue
+        env = np.exp(-tt / dec); tone = np.sin(2 * np.pi * f * tt * (1 + (0.6 * np.exp(-tt * 6) if f < 150 else 0))) + (0.25 * np.sin(2 * np.pi * f * 2.76 * tt) if f >= 150 else 0)
+        end = min(n, a + L); out[a:end] += g * (tone * env)[:end - a] * min(1.0, tt[:end - a].size and 1.0)
     out = reverb(out, rng)
+    if p.get("env"):   # a shaped score has peaks (drum, flourish): a soft limit keeps them from pulling the whole bed down once it is set to the standard peak
+        out = np.tanh(2.2 * out / (np.abs(out).max() + 1e-9))
     fi, fo = int(1.8 * SR), int(min(4.0, duration * 0.2 + 1.5) * SR); out[:fi] *= np.linspace(0, 1, fi); out[-fo:] *= np.linspace(1, 0, fo)
     return out / (np.abs(out).max() + 1e-9) * 0.23
 if __name__ == "__main__":

@@ -84,7 +84,7 @@ export function jetEngines(level = 0) {
     const whine = c.createOscillator(), wg = c.createGain(); whine.type = 'sawtooth'; whine.frequency.value = 420; wg.gain.value = 0; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; wf.Q.value = 3; whine.connect(wf); wf.connect(wg); wg.connect(out); whine.start();
     JET.n = { out, rumble, roar, hiss, whine, wg, wf };
   }
-  const j = JET.n, t = AU.ctx.currentTime;
+  const j = JET.n, t = AU.ctx.currentTime; j.out.gain.setTargetAtTime(0.6, t, 0.2);   /* the whole engine sound sits 4 dB under its parts' own levels: at full power it was about 9 dB over a film's score and only 8 under the narrator */
   j.rumble.gain.setTargetAtTime(0.7 * L, t, 0.25);
   j.roar.gain.setTargetAtTime(0.5 * L * L, t, 0.25);
   j.roar.f.frequency.setTargetAtTime(500 + 1500 * L, t, 0.25);
