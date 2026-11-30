@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { repairLegacyVertexColours } from '../../engine/colours.js';
-import { loadClips, clipFor, animate } from '../../engine/anim.js';   /* the game's own way of playing a clip (no bone positions, the posture correction), so the sheet shows the stance the game shows */
+import { loadClips, clipFor, animate, handPose } from '../../engine/anim.js';   /* the game's own way of playing a clip (no bone positions, the posture correction), so the sheet shows the stance the game shows */
 import { auditCloth } from '../../engine/audit.js';   /* cloth=1: the cloth check's own points, drawn as red dots */
 import { gripTick } from '../../engine/grip.js';
 import '../../engine/look.js';   /* the games' own material changes (cloth weave, the sky's sheen), so a sheet shows the clothes as the games draw them; noweave=1 to compare */
@@ -35,7 +35,7 @@ const dir = (id) => id.includes('/') ? id.slice(0, id.lastIndexOf('/') + 1) : `.
     m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; const nm = o.material.name || ''; if (hide.includes(nm) || hide.includes(o.name)) o.visible = false; if (nm === 'Skin') { o.material = o.material.clone(); o.material.color.multiplyScalar(skinK); } if (q.has('pieces')) { let hsh = 0; for (const ch of o.name) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0; o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL((hsh % 360) / 360, 0.7, 0.55), side: q.get('pieces') === 'front' ? THREE.FrontSide : THREE.DoubleSide }); } });   /* &pieces=front shows only front faces;: each piece in its own flat colour, to see which piece is which */
     if (clip) { const ctl = animate(m, anim); m.userData.anim = ctl; ctl.base.time = 0; ctl.mx.update(+(q.get('at') || 0.4)); }   /* the engine's own player, so a seated skirt and hands kept clear of the lap show as they do in the game */
     if (clip && (q.get('frac') || q.has('cloth'))) {   /* frac=0.4: the clip at that share of its length, as ?test=cloth poses it; cloth: also a red dot on every point ?test=cloth reports in that pose (engine/audit.js auditCloth) */
-      const ctl = m.userData.anim, f = +(q.get('frac') || 0.4), pose = () => { const act = ctl.get(anim); ctl.mx.stopAllAction(); act.reset().play(); act.time = f * act.getClip().duration; ctl.mx.update(0); gripTick(m); m.updateMatrixWorld(true); };
+      const ctl = m.userData.anim, f = +(q.get('frac') || 0.4), pose = () => { const act = ctl.get(anim); ctl.mx.stopAllAction(); act.reset().play(); act.time = f * act.getClip().duration; ctl.mx.update(0); handPose(m, anim, 1); gripTick(m); m.updateMatrixWorld(true); };
       if (q.has('cloth')) { const marks = [], r = auditCloth(nameOf(ids[r0]), m, { poses: [[anim, f]], played: [anim], marks, after: gripTick, where: true }); document.body.dataset.cloth = (document.body.dataset.cloth || '') + 'CLOTH ' + nameOf(ids[r0]) + ' ' + anim + '@' + f + ' ' + r.lines.length + '\n' + r.lines.join('\n') + '\n';
         const dot = new THREE.MeshBasicMaterial({ color: 0xff0000, depthTest: false }), sg = new THREE.SphereGeometry(0.004, 8, 6); for (const [x, y, z] of marks) { const d = new THREE.Mesh(sg, dot); d.renderOrder = 9; d.position.set(x, y, z); scene.add(d); dots.push(d); } }
       pose(); }

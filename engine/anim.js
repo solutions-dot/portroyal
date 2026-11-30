@@ -275,7 +275,31 @@ export function fitRig(m) { if (globalThis.__noFit) return false;
 function fadeFraction(a, time) {
   return a.isScheduled() && a.enabled ? (a._weightInterpolant?.evaluate(time)[0] ?? 1) : 0;
 }
-export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
+/* A pointing hand (29 November 2026; owner: the cousin's "Point" has "his finger twisted"). Mixamo's Point clip leaves all four fingers loosely curled, so
+   the hand read as a half-closed, twisted fist. While a Point clip plays, the pointing hand (the one farther from the chest) has its index finger straight,
+   as the body's bind pose has it, blended by the clip's own weight so it eases in and out with the clip. Every game, through ctl.tick. */
+const POINT = /^Point/, _pa = new THREE.Vector3(), _pb = new THREE.Vector3(), _pc = new THREE.Vector3(), _pq = new THREE.Quaternion();
+function pointRest(m) {
+  if (m.userData.pointRest !== undefined) return m.userData.pointRest;
+  const out = {}; for (const side of ['Left', 'Right']) { const js = [1, 2, 3].map((k) => m.getObjectByName('mixamorig' + side + 'HandIndex' + k)).filter(Boolean); if (js.length) out[side] = js.map((b) => [b, b.quaternion.clone()]); }
+  return (m.userData.pointRest = Object.keys(out).length ? out : null);
+}
+function pointHand(m, w) {
+  const R = m.userData.pointRest; if (!R || w <= 0.01) return;
+  const chest = m.getObjectByName('mixamorigSpine2') || m.getObjectByName('mixamorigSpine'); if (!chest) return;
+  m.updateMatrixWorld(true); chest.getWorldPosition(_pc);
+  let best = null, far = -1; for (const side of ['Left', 'Right']) { const h = m.getObjectByName('mixamorig' + side + 'Hand'); if (!h || !R[side]) continue; const d = h.getWorldPosition(_pa).distanceTo(_pc); if (d > far) { far = d; best = side; } }
+  if (!best) return; const [[i1], [i2], [i3]] = R[best], hand = m.getObjectByName('mixamorig' + best + 'Hand'), k = Math.min(1, w);
+  /* straight: the two outer joints line up with the joint before them (a joint's own Y runs along the bone, so no turn is straight), and the first joint
+     lines up with the line from the wrist to the knuckle. The bind pose itself has relaxed, curled fingers, so going back to it was not enough. */
+  if (i1 && hand) { m.updateMatrixWorld(true); const want = i1.getWorldPosition(_pa).sub(hand.getWorldPosition(_pb)).normalize(), cur = _pc.set(0, 1, 0).transformDirection(i1.matrixWorld).normalize();
+    const turn = new THREE.Quaternion().setFromUnitVectors(cur, want), pq = i1.parent.getWorldQuaternion(new THREE.Quaternion()), local = pq.clone().invert().multiply(turn).multiply(pq).multiply(i1.quaternion);
+    i1.quaternion.slerp(local, k); }
+  for (const b of [i2, i3]) if (b) b.quaternion.slerp(_pq.identity(), k);
+}
+/* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
+export function handPose(m, clipName, w = 1) { pointRest(m); if (POINT.test(clipName || '')) pointHand(m, w); }
+export function animate(m, name, mixerIn, baseAct) { fitRig(m); pointRest(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
     get(n) { if (!acts[n]) { const c = clipFor(n); if (!c) return null; acts[n] = mx.clipAction(c); } return acts[n]; },
@@ -309,7 +333,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
        canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
     snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
     pace(v, lo = 0.55, hi = MAX_WALK_RATE) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
-    tick(dt) { anchorSeat(m); if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
+    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */
       else fidget(this, m, dt); } };
   lapSetup(m); if (LAP.get(m)) { (mx._laps || (mx._laps = [])).push(m); if (!mx._lapHook) { const up2 = mx.update.bind(mx); mx.update = (dt) => { const r = up2(dt); for (const s of mx._laps) { const a = s.userData.anim; let best = null, bw = 0; if (a) for (const x of mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } } if (best) lapHands(s, best.getClip().name); } return r; }; mx._lapHook = true; } }
