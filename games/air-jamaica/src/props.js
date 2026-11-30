@@ -230,7 +230,7 @@ export function placeScarf(sc, body, side = "Left") {
   el.getWorldPosition(_e); wr.getWorldPosition(_w);
   _x.copy(_w).sub(_e).setY(0); if (_x.lengthSq() < 1e-6) _x.set(0, 0, 1); _x.normalize(); _z.copy(_x).cross(_up).normalize();
   _m4.makeBasis(_x, _up, _z); sc.quaternion.setFromRotationMatrix(_m4);
-  sc.position.copy(_e).lerp(_w, 0.42);   /* nearer the elbow, so it lies over the forearm and the gloved hand shows beyond it (at 0.55 it hung off the hand) */
+  sc.position.copy(_e).lerp(_w, 0.5);   /* nearer the elbow, so it lies over the forearm and the gloved hand shows beyond it (at 0.55 it hung off the hand) */
   if (sc.parent) sc.parent.worldToLocal(sc.position);
 }
 /* a thing the player picks up and carries (steps.js TASKS): none yet in chapter 1 */

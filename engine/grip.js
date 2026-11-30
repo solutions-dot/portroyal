@@ -108,7 +108,25 @@ export function gripTick(model) {
    engine/audit.js (auditHeld) checks it: on a head-carry clip a raised hand must touch the load. */
 const _s = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _sq = new THREE.Quaternion(), _sb = new THREE.Box3();
 function rotW(bone, q) { const pq = wq(bone.parent); bone.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); bone.updateMatrixWorld(true); }
-export function reachTo(model, side, T) {   /* two-bone reach: shoulder, elbow, wrist; bends the elbow so the wrist can reach T, then swings the upper arm onto it */
+const _pe = new THREE.Vector3(), _pd = new THREE.Vector3(), _pp = new THREE.Vector3(), _pq = new THREE.Quaternion();
+/* reachTo(model, side, T, pole): with a pole (a world direction the elbow should point toward, such as down and back) the elbow is placed on the circle of
+   positions that reach T, on the pole's side, so it bends the same way whatever the clip left (without it the bend plane comes from the arm's current
+   pose, which is undefined for a nearly straight arm and swung the forearm to any side for a frame: owner, 30 November 2026, "the hands should not be spinning
+   at all"). */
+export function reachTo(model, side, T, pole) {
+  if (pole) {
+    const B = (n) => model.getObjectByName('mixamorig' + side + n), up = B('Arm'), el = B('ForeArm'), wr = B('Hand'); if (!up || !el || !wr) return false;
+    model.updateMatrixWorld(true);
+    const S = wp(up), E = wp(el), W = wp(wr), a = S.distanceTo(E), b = E.distanceTo(W), D = S.distanceTo(T), d = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, D));
+    const dir = _pd.copy(T).sub(S).normalize(), along = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - along * along));
+    const perp = _pp.copy(pole).addScaledVector(dir, -pole.dot(dir)); if (perp.lengthSq() < 1e-8) perp.set(0, -1, 0).addScaledVector(dir, dir.y); perp.normalize();
+    const En = _pe.copy(S).addScaledVector(dir, along).addScaledVector(perp, h), Wn = S.clone().addScaledVector(dir, d);
+    rotW(up, _pq.setFromUnitVectors(E.clone().sub(S).normalize(), En.clone().sub(S).normalize()));
+    const W2 = wp(wr), E2 = wp(el);
+    rotW(el, _pq.setFromUnitVectors(W2.sub(E2).normalize(), Wn.clone().sub(E2).normalize()));
+    model.updateMatrixWorld(true);
+    return true;
+  }   /* two-bone reach: shoulder, elbow, wrist; bends the elbow so the wrist can reach T, then swings the upper arm onto it */
   const B = (n) => model.getObjectByName('mixamorig' + side + n), up = B('Arm'), el = B('ForeArm'), wr = B('Hand'); if (!up || !el || !wr) return false;
   model.updateMatrixWorld(true); const S = up.getWorldPosition(_s[0]), E = el.getWorldPosition(_s[1]), W = wr.getWorldPosition(_s[2]), a = S.distanceTo(E), b = E.distanceTo(W), c0 = S.distanceTo(W), c1 = Math.min(a + b - 1e-3, Math.max(Math.abs(a - b) + 1e-3, S.distanceTo(T)));
   const ang = (c) => Math.acos(Math.min(1, Math.max(-1, (a * a + b * b - c * c) / (2 * a * b))));
@@ -199,7 +217,7 @@ function palmNormal(model, side) {
   }
   return rec[side].clone().applyQuaternion(hq);
 }
-const REST_J = new WeakMap();   /* a finger's middle or tip joint -> its rest pose, read once */
+const REST_J = new WeakMap(), WRIST = new WeakMap();   /* the hand bone -> its rest angle at the wrist */   /* a finger's middle or tip joint -> its rest pose, read once */
 export function relaxHand(model, side, curl = 0.5) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!hand || !idx || !mid || !pky) return false;
@@ -223,6 +241,8 @@ export function relaxHand(model, side, curl = 0.5) {
 export function palmTo(model, side, dir) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), el = B('ForeArm'), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!el || !hand || !idx || !mid || !pky) return false;
+  /* the wrist is held at the angle it had at rest, whatever the clip does: a clip that starts or ends (a wave) turned the hand 30 degrees in one frame */
+  let wr = WRIST.get(hand); if (!wr) WRIST.set(hand, (wr = hand.quaternion.clone())); hand.quaternion.copy(wr);
   model.updateMatrixWorld(true);
   const E = wp(el), H = wp(hand), a = H.clone().sub(E).normalize(), n = palmNormal(model, side);
   const flat = (v) => v.clone().addScaledVector(a, -v.dot(a)), n1 = flat(n), t1 = flat(new THREE.Vector3().copy(dir));

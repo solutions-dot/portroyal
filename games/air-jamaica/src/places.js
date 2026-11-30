@@ -229,15 +229,15 @@ function apron() {
   Q.keepOff = [{ pts: [[-3, 24], [-3, 12], [-5, 2]], w: 1.4 }];
   /* every stewardess carries her printed scarf folded over her left forearm, the forearm bent forward at the waist (the 1969 advertisement); the right
      arm stays free for the wave. The engine's two-bone reach (engine/grip.js reachTo) holds the forearm after her clip has played each frame. */
-  const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
+  const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _po = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {
       if (!n.m || !n.m.visible) continue;
       let sc = scarves.get(n);
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
-      reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)));   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
+      reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)), _po.set(0.45, -1, -0.45).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the elbow down, back and a little out (engine/grip.js pole) */   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
                                                                          crossed over to her right side (owner: "the hands cross over"); at 0.11 it stuck straight out ("they are not holding it properly") */
-      palmTo(n.m, "Left", _d.set(-0.55, 0.85, 0.1).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the palm up and a little toward her body, as a hand rests under a cloth on the forearm, not twisted round by the clip (engine/grip.js palmTo) */
+      palmTo(n.m, "Left", _d.set(-0.9, -0.25, 0.1).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the palm toward her body and a little down, thumb up, as a hand rests beside a cloth on the forearm, not turned up like a tray or twisted round by the clip (engine/grip.js palmTo) */
       relaxHand(n.m, "Left", 0.9);   /* the gloved fingers rest, bent, not held out flat (engine/grip.js) */
       n.m.updateMatrixWorld(true);   /* the scarf is laid on the arm where it is now: read before this, it hung where the arm had been and floated (owner: "the scarfs float") */
       P.placeScarf(sc, n.m, "Left");
@@ -333,13 +333,13 @@ function cockpit() {
   };
   /* the two pilots fly it: both hands on their control wheel's grips through the landing (owner, 25 November 2026: "they are not holding the controls").
      The engine's two-bone reach (engine/grip.js reachTo) sets each arm after the body's own clip has played this frame (the people tick before the film). */
-  const _g = new THREE.Vector3(), _pd = new THREE.Vector3();
+  const _g = new THREE.Vector3(), _pd = new THREE.Vector3(), _pl = new THREE.Vector3();
   const hold = () => {
     for (const [look, sx] of [["aj_ross", -0.7], ["aj_first", 0.7]]) {
       const n = Q.extras.find((e) => e.look === look);
       if (!n) continue;
       for (const [side, dx] of [["Left", -0.17], ["Right", 0.17]]) {
-        reachTo(n.m, side, room.localToWorld(_g.set(sx + dx, 0.95, -1.08)));
+        reachTo(n.m, side, room.localToWorld(_g.set(sx + dx, 0.95, -1.08)), _pl.set(Math.sign(dx) * 0.5, -1, 0.3));   /* elbows down and out */
         palmTo(n.m, side, _pd.set(-Math.sign(dx), 0.15, 0));   /* the palm toward the other grip: a hand round an upright grip, not twisted */
         relaxHand(n.m, side, 1.25);   /* and closed on it */
       }
@@ -350,6 +350,7 @@ function cockpit() {
     const [ax, ay, pitch] = t < 0 ? [-250, 0, 0] : at(t);
     const az = -83; /* the runway's centre line */
     ext.position.set(-az, -(ay + 3.8), ax);
+    if (X.props.ridges) X.props.ridges.position.x = ax * 0.97;   /* the far mountains keep nearly level with the aircraft: they are miles away, not 700 m */
     pivot.rotation.x = -pitch;
     if (t >= 0 && t < 44) hold();
   };

@@ -10,6 +10,7 @@
    z 30 down to the plane, the runway at z -83, the sea beyond it. */
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
+import { makeRidges } from "../../../engine/ridges.js";
 import { terminalDoors } from "./terminal-doors.js";
 import { createSea } from "../../../engine/sea.js";
 import { grp, box, cyl, mesh, plane, solid, std, T, flat, cv } from "./gfx.js";
@@ -219,6 +220,15 @@ export function airport(Q, { deck = false, later = false } = {}) {
     Q.walls.push([x - 1, z - 1, x + 1, z + 1]);
   }
   g.add(hillRange({ radius: 215, depth: 90, height: 36, seed: 12, tone: [0.2, 0.27, 0.21], shape: (x, z) => (z - 0.5) * 5, y: -3 }));   /* the hills across the water as one range (engine/hills.js); they were twelve grey-green balls */
+  /* the Blue Mountains: Kingston lies between the airport's harbour side and the range, so they stand beyond the terminal, to the north (docs/games/air-jamaica.md, "Where the
+     runway, terminal and water lie"). Far ridges that fade into the haze (engine/ridges.js, as in Shark Papers), three rows, each paler and bluer; kept inside the fog's reach
+     (it ends at 1,400 m) and made tall for it, so they read as a backdrop (the owner, 30 November 2026: "the area looks dull... aren't there mountains in the background?").
+     Q.props.ridges is the group: the cockpit moves it with the aircraft so it does not rush past the windscreen. */
+  { const R = makeRidges({ seed: 31, arc: [-0.12, Math.PI + 0.12], layers: [{ r: 760, base: 10, amp: 150, k: 0.45 }, { r: 1050, base: 30, amp: 280, k: 0.65 }, { r: 1380, base: 50, amp: 430, k: 0.82 }] });
+    R.toneBy(Q.light, 0x3f6a4a, Q.light.fog[0]); R.group.traverse((o) => (o.userData.far = true)); g.add(R.group); Q.props.ridges = R.group;
+    /* and the foothills that run down toward the coast to the east, which the take-off looks along */
+    const E = makeRidges({ seed: 47, arc: [-0.5, 0.75], ends: 0.45, layers: [{ r: 1000, base: 6, amp: 110, k: 0.5 }, { r: 1320, base: 14, amp: 200, k: 0.75 }] });
+    E.toneBy(Q.light, 0x3f6a4a, Q.light.fog[0]); E.group.traverse((o) => (o.userData.far = true)); R.group.add(E.group); }
   for (let i = 0; i < 8; i++) {
     const tree = palm(6.5, i + 91);
     if (later && -54 + i * 16 > HANGAR.x0 - 3 && -54 + i * 16 < HANGAR.x1 + 3) continue; /* no palm inside the hangar */
