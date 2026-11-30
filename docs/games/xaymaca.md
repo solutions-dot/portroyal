@@ -191,3 +191,13 @@ The owner: "when it says they were steering onto the sand.. the boats werent mov
 - **The trailer** (`tools/trailer/games/xaymaca.json`, `docs/PLATFORM.md`, "Trailers on the cards"): the village, the two ships coming in, Cousin paddling out to trade, the two canoes setting off, and the dark moon rising over the bay. All of it is footage of the game's own scenes; no zemi, no ceremony, nobody named. The music is the game's own arrival score.
 - **Seen and not changed:** the "stone to rest bread on" by the fire (`rest` in `places.js`) is a plain pale box, and the moon film's camera at 27 seconds stands right beside it. It should be a real stone shape. Work to do.
 
+
+## Owner's fixes, 29 November 2026
+
+- **The zemi's cloth** is sized from the zemi itself (`places.js`): at each height the widest point of the carving plus ease, never narrower lower down, flat over the head disc, so the disc no longer rings through the cloth. **You lift the cloth**: the look line is "You lift the cloth. The zemi looks back at you." (Grandmother is not in the room), recorded in the Narrator voice.
+- **Grandmother's "Now. Bed."** after the red moon is gone; she goes straight on to "Mind the fire, child."
+- **The moon** starts its rise with the whole disc above the waterline (`MOON_FROM`, BAY.y + 14); at BAY.y + 6 it sat 3 m under the sea line and looked as if it was in the water.
+- **Diego Mendez** no longer mouths the interpreter's words: each line plays on its real speaker (`engine/gesture.js` `speakers`).
+- **The park** (chapter 7): the replica round houses have a solid pole wall (poles nearly touching, varied tones, a dark inner wall) and smooth round rails; the visitor and his daughter watch from the south side, off the house close-up's line, and the visitor wears no cap (his full body, `raw`, with `hide: ["Hat", "HatPeak"]`; the crowd copy merges the cap into one material). Miss Sharon is voiced by the owner's Cartesia voice "Jessica (young lady)" (`eb7ec554-...`), all eleven lines, lip tracks remade.
+- **The title narration** was re-recorded in the Narrator voice with "Xaymaca" written as it is (the respellings tried came out wrong; owner, by ear).
+- **Still open:** the zemi look's camera turns the player round on the way in and back (to fix in `engine/lookshot.js` for every game); the cousin's pointing finger twists in Point; the men drop into the canoe at the start of the crossing film; the departure film's sails do not move (`ships.js` `sail().userData.breathe` exists, unused there).
