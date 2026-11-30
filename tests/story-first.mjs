@@ -31,6 +31,8 @@ test('talk camera: turns the short way to the speaker and aims a little below th
   assert.ok(Math.abs(a.yaw) < 1e-9); assert.ok(a.pitch < Math.atan2(0.28, 2) - 0.1, 'aimed at the upper chest, well below the head, so the hands show above the dialogue box');
   const T2 = createTalkCam(), hd = { x: 0, y: 1.5, z: -1.4 }; T2.eye(1.6, null, 0.016); T2.begin(); for (let i = 0; i < 90; i++) T2.eye(1.6, hd, 1 / 60);
   assert.ok(Math.abs(T2.eye(1.6, hd, 1 / 60) - (1.5 - 0.14)) < 0.02, 'during a talk the camera comes down to just below the speaker\'s eyes');
+  const model = { isObject3D: true, position: { x: 2, y: 0.5, z: -3 }, scale: { y: 1 } }, mh = speakerHead(model);
+  assert.ok(mh && mh.x === 2 && Math.abs(mh.y - (0.5 + 1.62 * 0.93)) < 1e-9, 'a model passed directly (Port Royal) gives its head');
   T2.end(); const y1 = T2.eye(1.6, null, 1 / 60); let y = y1; for (let i = 0; i < 60; i++) y = T2.eye(1.6, null, 1 / 60);
   assert.ok(y - y1 < 0.17 && y < 1.6 - 0.02, 'after it, the way back up is slow: still on its way after a second');
   for (let i = 0; i < 240; i++) y = T2.eye(1.6, null, 1 / 60); assert.ok(Math.abs(y - 1.6) < 0.01, 'and back at standing height within a few seconds');
