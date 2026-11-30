@@ -585,3 +585,7 @@ The owner, playing the live game, found Tivoli doing things the other fifteen do
 - **Films**: moving day 30 s to 25 s (the "People still disagree" line and the shot of neighbours; the journal and the talks carry it), Gran Ivy's flat 22 s to 16 s (the radio close-up and its line), the waterfront 24 s to 18 s (the harbour shot and "The sea is calm"). The street scene lost "They fire from behind cars and walls." (the picture says it).
 - **End of a chapter**: from four or five lines and two buttons to "Chapter N is finished!", "Well done.", Next chapter.
 - The other fifteen games are reviewed in `docs/reviews/length-20261130/` (proposals only: those games are live and a cut changes what players hear).
+
+### The street scene skipped straight to from Chapters (30 November 2026)
+
+Opening chapter 5 from the Chapters list on a fresh load left the title screen's slow camera running (`titleView` in `src/main.js` returns true while the title's street is still there and no walking chapter has started), so the scene played but its own camera never ran: no helicopter close-up, no street angles, no curtains. `place()` now ignores the title view while a film or the street scene is on. Checked by loading fresh, calling `startChapter(5)` and reading the camera: it is on shot 1 at the balcony (16.5, 4.8, 8.9, lens 13) as the shot list says; before, it stayed at the title position with `shot: -1`.
