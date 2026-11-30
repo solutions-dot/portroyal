@@ -164,23 +164,25 @@ export const FILMS = {
   depart: {
     place: "shore", next: 36, journal: "paddlers", title: "The canoes set off",
     read: ["In July 1503 two canoes left St Ann's Bay. Each had six Spaniards and ten Taino paddlers.", "They went east along the coast to the end of the island, to wait for a calm sea."],
-    captions: [[0,"Dawn. The two canoes are ready.","full-depart-0"],[5,"Six Spaniards and ten paddlers in each.","depart-05"],[11,"They push off from the sand.","depart-11"],[17,"East along the coast, to the end of the island.","full-depart-17"],[23,"Cousin does not look back.","depart-23"]],
-    shots: [{ t: 0, p: [2, 1.6, 3], look: [1, 0.3, -4.5] }, { t: 6, p: [-3, 1.8, 1], look: [2, 0, -5] }, { t: 12, p: [8, 2, -1], look: [2.5, 0, -12] }, { t: 17.9, p: [12, 2.5, 0], look: [36, 0, -15] }, { t: 18, cut: true, p: [36, 0.45, -8.4], look: [46, 0.7, -14] }, { t: 22.9, p: [70, 0.5, -9.2], look: [80, 0.7, -16] }, { t: 23, cut: true, p: [86, 13, -52], look: [104, 1, -14] }, { t: 29, p: [118, 16, -56], look: [134, 2, -16] }],
-    fov: [[0, 46], [6, 46], [12, 40], [17.9, 32], [17.95, 40], [22.9, 38], [22.95, 34], [29, 30]],
+    /* opens with the canoes already on the water (owner, 30 November 2026: the beach launch looked wrong; places.js DEPART_SKIP) */
+    captions: [[0,"Six Spaniards and ten paddlers in each.","depart-05"],[5,"East along the coast, to the end of the island.","full-depart-17"],[10,"Cousin does not look back.","depart-23"]],
+    shots: [{ t: 0, p: [16, 0.8, -24], look: [2, 0.6, -12] }, { t: 3.9, p: [20, 0.8, -26], look: [8, 0.6, -14] }, { t: 4, cut: true, p: [36, 0.45, -8.4], look: [46, 0.7, -14] }, { t: 8.9, p: [70, 0.5, -9.2], look: [80, 0.7, -16] }, { t: 9, cut: true, p: [70, 2.5, -14], look: [110, 0.5, -30] }, { t: 15, p: [95, 3, -16], look: [140, 0.5, -34] }],   /* every shot over the water: from the land the place's far edge and backdrop showed (owner, 30 November 2026) */
+    fov: [[0, 38], [3.9, 32], [3.95, 40], [8.9, 38], [8.95, 34], [15, 30]],
     acts: [],
-    sounds: [[0.3, "begin"], [9, "oars"], [11, "oars"], [13, "oars"], [15, "gull"], [17, "oars"]],
-    duration: 29,
+    sounds: [[0.3, "begin"], [0.6, "oars"], [1.5, "gull"], [3, "oars"], [6, "oars"]],
+    duration: 15,
   },
   /* Ferdinand, from Mendez's letter: heat, thirst, the second night, the moon rising behind Navassa "in the nature of an eclipse". */
   crossing: {
     place: "crossing", next: 40, journal: "navassa", title: "What Mendez wrote",
     read: ["Out on the open sea it was very hot. The paddlers jumped in the water to cool off. Soon the drinking water was gone.", "On the second night the moon rose behind a tiny island. It was Navassa. There they found rainwater in the rocks."],
-    captions: [[0,"This is what Diego Mendez later wrote.","full-crossing-0"],[5,"Diego Méndez later wrote that their drinking water ran out.","crossing-01"],[10,"So hot. The water is gone too soon.","full-crossing-10"],[16,"The second night. Everyone is weak.","full-crossing-16"],[22,"On the second night, the moon rose behind a little island.","crossing-02"],[28,"Navassa.","crossing-03"],[34,"Did Cousin reach it? Nobody wrote it down.","crossing-04"]],
-    shots: [{ t: 0, p: [5, 1.4, 9], look: [0, 0.2, 4] }, { t: 8, p: [-4, 1, 8], look: [0, 0.2, 4] }, { t: 15, p: [3.4, 1.0, 10.2], look: [0, 0.3, 3] }, { t: 20, p: [1, 1.2, 10], look: [0, 4, -600] }, { t: 30, p: [1, 1.2, 10], look: [0, 12, -800] }, { t: 36, p: [3, 1.6, 9], look: [0, 10, -800] }, { t: 40, p: [6, 2, 12], look: [0, 3, -300] }],
-    fov: [[0, 46], [8, 46], [15, 40], [20, 22], [30, 16], [36, 26], [40, 40]],
+    /* shorter (owner, 30 November 2026: "the second night" was said twice, and "later wrote" twice: one line of each kept) */
+    captions: [[0,"Diego Méndez later wrote that their drinking water ran out.","crossing-01"],[6,"So hot. The water is gone too soon.","full-crossing-10"],[12,"On the second night, the moon rose behind a little island.","crossing-02"],[18,"Navassa.","crossing-03"],[22,"Did Cousin reach it? Nobody wrote it down.","crossing-04"]],
+    shots: [{ t: 0, p: [5, 1.4, 9], look: [0, 0.2, 4] }, { t: 5, p: [-4, 1, 8], look: [0, 0.2, 4] }, { t: 8.5, p: [3.4, 1.0, 10.2], look: [0, 0.3, 3] }, { t: 11, p: [1, 1.2, 10], look: [0, 4, -600] }, { t: 19, p: [1, 1.2, 10], look: [0, 12, -800] }, { t: 23, p: [3, 1.6, 9], look: [0, 10, -800] }, { t: 28, p: [6, 2, 12], look: [0, 3, -300] }],
+    fov: [[0, 46], [5, 46], [8.5, 40], [11, 22], [19, 16], [23, 26], [28, 40]],
     acts: [],
-    sounds: [[0.3, "begin"], [3, "oars"], [6, "oars"], [9, "splash"], [13, "oars"], [26, "oars"]],
-    duration: 40,
+    sounds: [[0.3, "begin"], [2, "oars"], [4.5, "splash"], [7, "oars"], [16, "oars"]],
+    duration: 28,
   },
   /* Ferdinand: 2 January 1504, 48 men under the Porras brothers seize ten canoes and go east. Seen far off, from the hill. */
   mutiny: {

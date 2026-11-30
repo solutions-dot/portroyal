@@ -1023,13 +1023,14 @@ The owner: the cousin's "Point" had "his finger twisted". Mixamo's Point clip le
 The owner wanted this "visually perfect", with nothing passing through anything solid. In their words: "they dont grip and move with both arms for the oars", "I dont want to accept any issues on this", and "if the animation clip is wrong.. try another way". There is no rowing clip, and the Paddle clip's own swing ran out of time with the paddle. So the stroke is made in the engine, and a clip gives only the posture.
 
 **The helpers**
-- `pull(model, points, { lean, dirs })`: each hand goes to the nearest point (an oarsman's grips). Given `dirs`, the hand closes round the handle (`fistOn`). `lean` bends the trunk; it is taken off again each frame, so it never builds up over a seated clip.
+- `pull(model, points, { lean, twist, tilt, dirs })`: each hand goes to the nearest point (an oarsman's grips). Given `dirs`, the hand closes round the handle (`fistOn`). `lean` bends the trunk forward, `twist` turns it about the spine and `tilt` bends it to the side; all are taken off again each frame, so they never build up over a seated clip.
 - `holdShaft(model, top, dir, { want, bend, move, fist })`: both hands on a paddle.
   - The top hand takes the grip. The lower hand is the one on the paddle's side, about `want` (0.45 m) down the shaft.
   - Both hands close round it.
   - `bend` lets the trunk lean to reach. The canoes use 0: a lean to reach made the paddlers look contorted.
   - `move: false` keeps the shaft where the game set it.
-- `fistOn(model, side, P, dir)`: the hand closes round a shaft.
+- `armTo(model, side, T, pole)`: a two-bone arm with the elbow aimed toward `pole`, a world direction. Each bone turns the least it can.
+- `fistOn(model, side, P, dir, { pole })`: the hand closes round a shaft (with `pole`, the arm reaches by `armTo`).
   - It turns, at most about 50 degrees, so the shaft runs across the palm.
   - The fingers and thumb curl round it.
   - The arm sets the shaft inside the closed fingers, not through the wrist.
@@ -1041,19 +1042,16 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 
   A boat must give `halfIn`, `halfOut` and `sheer`, the shared dugout and rowing boat do.
 
-**Xaymaca's canoes** (`games/xaymaca/src/places.js`, crew ticker):
-- **The body:** the Paddle clip's kneeling posture is held still. The engine adds a small rock with the stroke.
-- **The stroke:** the whole crew strokes together.
-  - The catch is ahead of the knees.
-  - The pull ends at the hip, never behind it.
-  - The blade lifts out and swings forward.
-- **The grip:** in front of the foremost shoulder and within the top arm's reach. The rim is cleared, 7 cm over its widest lip, by where the blade goes in, not by raising the hands. If the shaft comes within 6 cm of the lower hand's upper arm, the paddle moves out, or forward.
-- **The seating:**
-  - Paddlers sit 0.38 m from the centre line, on seats that rise with the rim toward the ends.
-  - The rows are centred in the canoe.
-  - Waiting on the sand, the crew holds the catch pose with the blade raised, so the push-off has no jump.
-  - In the trade scene the paddle rests across the lap and over the rim.
+**Xaymaca's canoes** (`games/xaymaca/src/places.js`, crew ticker), rebuilt on 30 November 2026 (owner: "find a better rowing animation and reference to fix this once and for all"). No free single-blade paddling clip exists: Mixamo has none, and the canoe packs on the Unity and Unreal stores are paid. The old base pose, the owner's kneeling Paddle clip held still, turned the shoulders about 60 degrees round, and it sat the paddlers low in the middle of the dugout. A shaft that had to clear the rim from there lay out at a slant, the blade stayed above the water, and the arms twisted to hold it. Now:
+- **The seat and the canoe:** each paddler sits upright (SitIdle, held still) on a block at the side he paddles on, his hips a little above the rim (`zUse`: at most 0.6 m out, 0.2 m inside the hull's inner side). The big canoes ride loaded, "the gunwale not a span above water" (Ferdinand): `userData.draught` puts the rim about 0.2 m above the sea, and an unseen lid at the rim keeps the sea from being drawn inside (`canoeWaterMask`, as `rowBoat`'s `mask`).
+- **The stroke**, as paddling coaches teach the forward stroke:
+  - The blade goes in near the feet, draws straight back close beside the hull, and comes out at the hip.
+  - The top hand stays at about shoulder height, ahead of the blade, out beyond the paddler's own shoulder. The shaft therefore stands nearly upright beside his head, never across his face.
+  - The trunk winds toward the paddle at the catch and unwinds through the pull, and leans a little out over the side (`pull`'s `twist` and `tilt`).
+  - The whole crew strokes together.
+- **The paddle:** it has a short crossbar at the top. Oviedo's 1535 print of a canoe paddler shows one hand on the top bar and the other on the shaft. The blade's face pushes the water back. The top hand closes round the bar and the lower hand round the shaft, with the elbows aimed: `armTo(model, side, T, pole)`, a two-bone arm whose elbow lies toward `pole`. Through `fistOn(..., { pole })`, the top elbow goes out to the paddler's own side and down, and the lower elbow down and back.
+- Waiting on the sand, the crew holds the catch pose with the blade raised. In the trade scene the paddle rests across the lap and over the rim.
 
-**Checked** (dev hook `canoe.userData.paddleCheck()`): 40 samples in each of several stretches of the crossing, the departure (waiting, the push-off, the stroke) and the trade. The result was no faults, and the centre of each fist within about 5 cm of the shaft. Just after the push-off, at about 10 s into the departure, a shaft occasionally grazes an upper arm by a centimetre or two. The film shows the canoes at middle distance there, and it is not visible. The Xaymaca audit reports 0 in all five places.
+**Checked** (dev hook `canoe.userData.paddleCheck()`, 40 samples each): the crossing, the departure (waiting and under way) and the trade. No faults; every hand within about 6 cm of its grip. Close-ups from the side and behind were looked at through the stroke.
 
 **The Shark Papers' gig:** two oarsmen and a cox. Their hands close round the oar handles, they lean with the stroke, and the gig uses `rowBoat`'s water `mask`, so no sea shows inside her.
