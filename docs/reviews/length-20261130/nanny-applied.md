@@ -66,3 +66,41 @@ Row numbers are the report's. Seconds are the report's estimates.
 ## Playthrough result
 
 `http://localhost:8765/games/nanny/site/index.html?auto=1` (headless Chrome, 390x800): all six chapters done (stages 15, 25, 35, 44, 56, 64) and the log ends `ALLDONE`, in 105 s. No script errors. The only console errors were two "404 File not found" for resources the page asks for on every load (the same two appear in the other games' runs; the favicon is one, and `/favicon.ico` returns 404 on the server).
+
+# Round 2 (30 November 2026)
+
+Applied from `nanny.md`, the rest of what round 1 skipped. Only `games/nanny/src/content.js` was changed (no `main.js` change was needed). Nanny still never speaks. New clips are to be recorded for the two edited cards and for SAY.n7.
+
+## Changed cards (exact final text, title then paragraphs, as the clip is read: title, a full stop, the paragraphs joined by a space)
+
+1. **The soldiers went back** (`CARDS.fightEnd`, row 30, report estimate 4.2 s saved)
+   - The soldiers went back.
+   - This fight is fictional. It shows how a fight on the path may have gone.
+   - In this war people were hurt and killed, on both sides. We do not show that.
+   - Deleted: "Soldiers really did attack Nanny Town in 1730, 1731 and 1732." (the journal page "The attacks" says it). Both required statements stay.
+2. **What really happened in 1734?** (`CARDS.real1734`, row 31, 6.2 s saved)
+   - What really happened in 1734?
+   - Soldiers took Nanny Town in 1734. That is sure.
+   - A planter wrote, almost 60 years later, that many people were killed.
+   - One historian has argued that fewer than ten died. Another account says the town was already empty.
+   - Deleted: "We do not know what happened to every family. We do know the people built again." (the journal pages "The town is taken" and "They built again" carry both sentences; the three accounts that disagree stay.)
+
+## Changed caption (a new clip is to be recorded)
+
+- `SAY.n7` (content.js): "Far below, soldiers stand in an empty town." is now "Far below, soldiers stand in the town." It no longer states one contested 1734 account as fact (the card after it says the accounts differ). The old clip is unused. Seconds: about 0.4 s shorter.
+
+## Deleted talk lines (content.js)
+
+| Row | Talk | Exact text deleted | s |
+|---|---|---|---|
+| 5 | cubbenah (first talk) | Cubbenah: You climbed the path. Good legs! and the player's reply You: It is so narrow. (deleted together). The talk now opens on "Two people cannot walk it side by side." (the `path` unlock line) and keeps 3 lines. The mood-map entry for the deleted line was left (harmless). | 2.3 (plus one tap) |
+
+## Skipped, and why
+
+- Second-tier rows: the report has no numbered row beyond 1 to 31. The "Seen and left alone" items are not whole-line cuts of an unlocked-free kind (the "Who you are" card carries the required "fictional" statement and was asked for by the owner; Mimba's "That was Nanny" carries the `nanny` unlock; chapter end cards and the End card belong to the engine; the `LATER` revisit lines are heard only on a second tap), so none was applied.
+
+## Checks
+
+- `node tools/build.mjs nanny --dev`: builds.
+- `npm test`: 358 pass, 1 fail, and the one failure is expected until the new clip exists: "nanny: every character line has a recording" lists `(Narrator): "Far below, soldiers stand in the town." (SAY.n7)`. It goes green once the clip for that exact sentence is added to `voice-lines.json` (the owner said a new clip will be recorded). Everything else passes (359 tests in all).
+- Playthrough `?auto=1` from chapter 1 (headless Chrome, 390x800): all six chapters done, log ends `ALLDONE`, 57 s, no script errors. The Cubbenah talk, both edited cards and the end card played through.

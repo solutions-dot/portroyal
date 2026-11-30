@@ -390,5 +390,19 @@
   "text": "Every number you may hear is a guess.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The pen needs water. Dr Hutton sends you with Sampson's cart, to the one well that still gives.",
+  "stem": "n-a24c1a56",
+  "text": "The pen needs water. Doctor Hutton sends you with Sampson's cart, to the one well that still gives.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What we really know. The record: one killing, one trial, one hanging. The story: many more deaths, never counted, first printed years later.",
+  "stem": "n-24435f08",
+  "text": "What we really know. The record: one killing, one trial, one hanging. The story: many more deaths, never counted, first printed years later.",
+  "emotion": "sad",
+  "speed": 0.92
  }
 ]

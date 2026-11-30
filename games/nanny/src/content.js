@@ -89,8 +89,6 @@ export const TALK = {
     { who: MI, text: 'Here nobody owns you. Here everybody works.' },
   ],
   cubbenah: () => [
-    { who: CU, text: 'You climbed the path. Good legs!' },
-    { who: Y, text: 'It is so narrow.' },
     { who: CU, text: 'Two people cannot walk it side by side.', unlock: 'path' },
     { who: CU, text: 'That is why the town is here.' },
     { who: CU, text: 'I keep the horn. I will teach you.' },
@@ -282,17 +280,17 @@ export const SAY = {
   n4: 'Behind you, the night glows orange.',
   n5: 'People climb in a long line, quiet and quick.',
   n6: 'The sun comes up over the ridge.',
-  n7: 'Far below, soldiers stand in an empty town.',
+  n7: 'Far below, soldiers stand in the town.',
 };
 
 /* ---------- cards ---------- */
 export const CARDS = {
   fight: { title: 'The narrow path', paras: ['The next part is loud.', 'It shows a fight from far away.'], go: 'Begin', skip: 'Read what happened instead' },
   fightRead: { title: 'What happened', paras: ['Soldiers climbed the narrow path in a single line. Horns called from every side, but nobody could be seen.', 'Guns fired from the bush. Then the hillside filled with people. The soldiers went back down the mountain.'], go: 'Go on' },
-  fightEnd: { title: 'The soldiers went back', paras: ['This fight is fictional. It shows how a fight on the path may have gone.', 'Soldiers really did attack Nanny Town in 1730, 1731 and 1732.', 'In this war people were hurt and killed, on both sides. We do not show that.'], go: 'Go on' },
+  fightEnd: { title: 'The soldiers went back', paras: ['This fight is fictional. It shows how a fight on the path may have gone.', 'In this war people were hurt and killed, on both sides. We do not show that.'], go: 'Go on' },
   guns: { title: 'The guns in the night', paras: ['The next part is loud.', 'You will hear cannon and see fire far away.'], go: 'Begin', skip: 'Read what happened instead' },
   gunsRead: { title: 'What happened', paras: ['In 1734 soldiers dragged small cannon up the narrow path. They fired on the town and burnt many houses.', 'In this game, your family climbs the back trail and gets away.'], go: 'Go on' },
-  real1734: { title: 'What really happened in 1734?', paras: ['Soldiers took Nanny Town in 1734. That is sure.', 'A planter wrote, almost 60 years later, that many people were killed.', 'One historian has argued that fewer than ten died. Another account says the town was already empty.', 'We do not know what happened to every family. We do know the people built again.'], go: 'Go on' },
+  real1734: { title: 'What really happened in 1734?', paras: ['Soldiers took Nanny Town in 1734. That is sure.', 'A planter wrote, almost 60 years later, that many people were killed.', 'One historian has argued that fewer than ten died. Another account says the town was already empty.'], go: 'Go on' },
   paper: { title: 'The paper', paras: ['Letters patent dated 5 August 1740', '"granted unto Nanny a free Negroe and the people under command her & their heirs & Assigns for ever a parcell of land containing 500 acres in the parish of Portland."', 'These are the real words, from a clerk’s short copy. The spelling is his.'], go: 'Close' },
   today: { title: 'Today', paras: ['Nanny is a National Hero of Jamaica. She is the only woman among the seven.', 'Her people’s town is now called Moore Town. Maroons still live there.', 'Nobody knows what she looked like. But her name is not forgotten.'], go: 'Go on' },
   why: { title: 'Why do we remember Nanny?', paras: ['There is no wrong answer. Choose the one you feel most.'], choices: [['lead', 'She led her people.'], ['free', 'She helped keep them free.'], ['story', 'Her people kept her story.']] },

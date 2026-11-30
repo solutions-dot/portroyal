@@ -59,3 +59,67 @@ File names are in the report; each row below is the exact text deleted from the 
 - Build: `node tools/build.mjs hutchinson --dev` builds with no errors.
 - `npm test` at the repo root: **359 pass, 0 fail**, lint 0 new findings (run after all three games were edited).
 - Scripted playthrough (`?auto=1`, all chapters, in headless Chromium with software GL): reached `AUTO END 68` and the final step "The story is told.", about 277 s, with no page errors or console errors.
+
+## Round 2 (30 November 2026)
+
+The owner said to do the rest too, and that new voice clips will be recorded where needed. Files changed: `games/hutchinson/src/content.js`, `steps.js` and `places.js` (one constant, see "Films retimed"). Only whole lines, captions, look items and card paragraphs were deleted. Nothing was reworded. No commit was made.
+
+### Judgement rows applied: 12 of 13 (about 39 s, of which 1.9 s is one of your own lines)
+
+| # | Where | Exact text deleted | Seconds |
+|---|---|---|---|
+| 1 | content.js, FILMS.opening, caption at 12 s | "The road runs west over the dry limestone hills." | 3.5 |
+| 2 | content.js, TALK 21 (Dr Hutton) | "This pole marks my land. He says it is his." | 3.8 |
+| 4 | content.js, TALK 38 (Sampson) | "You are shaking. Sit by the wheel." | 2.7 |
+| 5 | steps.js, LOOKS.hat say[0] | "Something lies between the roots. A hat." (the look's only say line, so `say: []`; its card of two lines stays) | 2.7 |
+| 6 | steps.js, LOOKS.pond lines[1] | "A hand deep, and still no wet." | 2.7 |
+| 7 | content.js, TALK 50 (Captain Reid) | "Now we search his house. Touch nothing. Look at everything." | 3.8 |
+| 8 | content.js, TALK 50 (You) | "What are you looking for?" (your line) | 1.9 |
+| 9 | content.js, TALK 50 (Captain Reid) | "What he kept. Start with that box." | 2.7 |
+| 10 | steps.js, LOOKS.watches lines[1] | "One man does not need forty-three watches." | 2.7 |
+| 11 | steps.js, LOOKS.loophole lines[1] | "Through it the whole road lies open. There is nowhere to hide." (the 1828 line stays) | 4.6 |
+| 12 | content.js, TALK 54 (Juba) | "The law will not hear us. So I am telling you." | 4.2 |
+| 13 | content.js, TALK 61 (The clerk) | "Stand back from the door. The court is sitting." | 3.5 |
+
+Talks after the cuts: TALK 50 keeps one line ("A Navy officer, Mr Turnbull, took him. He is in gaol."), TALK 61 now opens on your own line, TALK 21 keeps four, TALK 38 keeps three, TALK 54 keeps three for Juba and three for Cudjoe.
+
+### Judgement row skipped
+
+- Row 3, TALK 30, Sampson: "See the upper window? The one with shutters." The next line, "Shut, you move. Open, you are behind something.", only makes sense with it ("Shut" means the shutter), so the cut would leave the talk confusing. Left in. (About 3 s.)
+
+### Cards changed (each needs one new clip)
+
+CARDS.water (the note card between chapters 2 and 3), 3.1 s saved. Deleted paragraph: "It stands under the towers of Edinburgh Castle." Final text to record (title, a full stop, then the paragraphs): 
+
+- Title: `The pen needs water`
+- Paragraph 1: `Dr Hutton sends you with Sampson's cart, to the one well that still gives.`
+- Button (not read): `Go`
+
+Read aloud as: "The pen needs water. Dr Hutton sends you with Sampson's cart, to the one well that still gives."
+
+CARDS.end (the final card), 7.7 s saved. Deleted paragraphs: "The people who knew most were not allowed to speak." and "Now you know. That is a kind of record too." Final text to record:
+
+- Title: `What we really know`
+- Paragraph 1: `The record: one killing, one trial, one hanging.`
+- Paragraph 2: `The story: many more deaths, never counted, first printed years later.`
+
+Read aloud as: "What we really know. The record: one killing, one trial, one hanging. The story: many more deaths, never counted, first printed years later."
+
+### Films retimed (clean data, or the one clock constant read and shifted with them)
+
+The records-versus-story captions ("In this story, a dry season.", the cot, loophole and "Later accounts" lines) and Hutchinson's couplet were not touched. Caption text and recorded clips are unchanged; a retimed caption keeps its old clip key (`opening-17`, `opening-24`, `opening-32`) so its voice still plays.
+
+| Film | Change | Old | New |
+|---|---|---|---|
+| opening | After the 12 s caption went, 3.5 s of travelling between the pen and the castle came out. Shots from the road view on, captions, hoof sounds and the mule's start (the only clock constants in `Q.films.opening`, `places.js`: `(t - 17) / 15` became `(t - 13.5) / 15`, with its comment) all moved together. | captions 0, 17, 24, 32; shots 0, 6, 11.5, 16.5, 22, 24, 31, 36; hoofs 21, 24, 27, 30; duration 38 | captions 0, 13.5, 20.5, 28.5; shots 0, 6, 9, 13, 18.5, 20.5, 27.5, 32.5; hoofs 17.5, 20.5, 23.5, 26.5; duration 34.5 |
+| towers | Its captions at 0, 31 and 37 s are all gone, so the last glide to the cart was 11 s with no words. `Q.films.towers` only resets the place, so the film is plain data. | last shot 37, duration 41 | last shot 35, duration 37 |
+| search | Its caption at 38.5 s is gone. All of its movement (Sampson, the cart, the captain, Hector, the east door at 31 s) ends by 37.6 s and is untouched; only the quiet pull-back at the end is shorter. | last shot 43, duration 45 | last shot 41, duration 42 |
+| morning | The caption at 38.1 s is gone; `Q.films.morning` only switches to dawn light. The last pull-up is shorter. | last shot 40, duration 44 | last shot 38, duration 41 |
+
+Total film time saved: 3.5 + 4 + 3 + 3 = 13.5 s. FILMS.warrant (42 s) was not changed (nothing new was cut from it, and its movement runs on many clock constants). The scores are unchanged and are cut earlier with the film. Looked at with `?shot=film&key=opening&at=22&ui=1`: the mule is on the road at "A pack mule comes down that road. No rider.", no errors.
+
+### Checks
+
+- `node tools/build.mjs hutchinson --dev`: builds, no errors.
+- `?auto=1` (all chapters): reached `AUTO END 68` ("The story is told.") in about 90 s, no page errors, no console errors.
+- `npm test` at the repo root: 359 tests, 358 pass, 1 fail. The one failure is `nanny: every character line has a recording` (`SAY.n7`, "Far below, soldiers stand in the town."), from another agent's work on Nanny Town. No Air Jamaica, Hutchinson or Morant Bay test failed. Lint: 0 new findings.

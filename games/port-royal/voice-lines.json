@@ -250,5 +250,40 @@
   "text": "The End. Lewis Galdy lived forty-seven more years. His stone does not say what he sold to get rich. Abba would tell it another way. Thank you for playing. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "Who you are. You are Lewis Galdy. He was a real person, born in France in 1659.",
+  "stem": "n-fcce74d2",
+  "text": "Who you are. You are Lewis Galdy. He was a real person, born in France in sixteen fifty-nine.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ned’s story. In his story, you are young Ned.",
+  "stem": "n-7a690331",
+  "text": "Ned's story. In his story, you are young Ned.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What happened next. The ships sailed. Morgan’s men took the city of Panama, and it burned. Later the King made Morgan a knight. He came back to help rule Jamaica, and hanged pirates. He died in 1688. In 1692 the earthquake took his grave into the sea.",
+  "stem": "n-0c08352c",
+  "text": "What happened next. The ships sailed. Morgan's men took the city of Panama, and it burned. Later the King made Morgan a knight. He came back to help rule Jamaica, and hanged pirates. He died in sixteen eighty-eight. In sixteen ninety-two the earthquake took his grave into the sea.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Saved. Hands pull you over the side of the boat. You are alive. Behind you, most of Port Royal is under the sea.",
+  "stem": "n-4f5d0f71",
+  "text": "Saved. Hands pull you over the side of the boat. You are alive. Behind you, most of Port Royal is under the sea.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Stay, or go?. What will you do?",
+  "stem": "n-0b45d24b",
+  "text": "Stay, or go?. What will you do?",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

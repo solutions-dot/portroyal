@@ -94,3 +94,68 @@ File names are in the report; each row below is the exact text deleted from the 
 
 The block in `arrival()` is dead code: its `exhaust` function is never called there (`scene()` already wires the exhaust, at line 207). For the check above I deleted lines 723 to 738 of `places.js` for one test run, saw `AUTO END 96` with no errors, then put `places.js` back exactly as committed (`git diff` shows it unchanged) and rebuilt. I did not fix it, because it is outside these cuts and outside the files I was asked to touch. The fix for the owner or the Air Jamaica session is to delete that duplicate block in `arrival()`.
 
+
+## Round 2 (30 November 2026)
+
+The owner said to do the rest too, and that new voice clips will be recorded where needed. Files changed: `games/air-jamaica/src/content.js` and `steps.js`. `places.js` was not touched. Nothing was reworded: every cut is a whole line, caption, look item or card paragraph. No commit was made.
+
+### Judgement rows applied: 14 of 14 (34 s voiced, 3 s of your own lines)
+
+| # | Where | Exact text deleted | Seconds |
+|---|---|---|---|
+| 1 | content.js, TALK 13 (Captain Ross) | "Jamaican pilots fly with us too." | 2.3 |
+| 2 | content.js, TALK 10 (Aunt Marcia) | "Fifty-eight of us start work today." | 2.3 |
+| 3 | content.js, FILMS.landing, caption at 14 s | "The thin strip of land grows bigger." | 2.7 |
+| 4 | content.js, FILMS.reveal, caption at 2.9 s | "New colours for Air Jamaica." | 1.9 |
+| 5 | content.js, TALK 40 (You) | "Is the bird still on the tail?" (your line) | 2.7 |
+| 6 | content.js, TALK 40 (Aunt Marcia) | "You will see. Say hello to Mr Hines first." | 3.5 |
+| 7 | steps.js, LOOKS.trolley say[1] | "It smells like home." | 1.5 |
+| 8 | steps.js, LOOKS.magazine say[1] | "It opens on a story about the airline." | 3.1 |
+| 9 | steps.js, LOOKS.panel lines[2] | "The row in the middle is for the four engines." | 3.8 |
+| 10 | content.js, TALK 55 (Mr Clarke) | "I am going to Toronto to see my daughter." | 3.5 |
+| 11 | content.js, TALK 90 (Mum) | "Tia, this is it. The last Air Jamaica flight home." | 3.8 |
+| 12 | content.js, TALK 91 (Mr Grant) | "I waved from the waving gallery." | 2.3 |
+| 13 | steps.js, LOOKS.window lines[0] | "The sun is going down." | 1.9 |
+| 14 | content.js, FILMS.lastlanding, caption at 24 s | "The plane slows down." | 1.5 |
+
+Talks after the cuts, each with at least one line: TALK 13 keeps two, TALK 10 keeps five, TALK 40 keeps two, TALK 55 keeps three, TALK 90 now opens on your own line "It feels so quiet." and keeps Mum's "I wanted to fly on the Love Bird one more time.", TALK 91 keeps three. Looks: every look keeps its card (the panel keeps two card lines, the window keeps "Lights shine along the coast of Jamaica.", the trolley and the magazine keep their opening story line).
+
+### Card changed (needs one new clip): CARDS.end, 8.8 s saved
+
+Deleted paragraphs: "A bird on the tail, food that tasted like home, and a warm welcome." and "The planes went to another airline. The memories stayed." (both are in the last journal page "What Jamaica kept").
+
+Exact final text, to record (title, a full stop, then the paragraphs joined by a space):
+
+- Title: `The last flight home`
+- Paragraph 1: `Air Jamaica flew its own jets from 1969 to 2010.`
+- Paragraph 2: `What would you keep?`
+
+Read aloud as one clip: "The last flight home. Air Jamaica flew its own jets from 1969 to 2010. What would you keep?" No other card was changed.
+
+### Film retimed: FILMS.reveal (10 s to 9 s)
+
+`Q.films.reveal` in places.js is an empty function (the plane stands still), so the film is plain data. With its opening caption (2.9 s) and the 0 s caption (round 1) both gone, it opened on 5.2 s with no words. Everything from the second shot on moved 1.0 s earlier and the first glide is 1.6 s instead of 2.6 s.
+
+| | Old | New |
+|---|---|---|
+| captions | 2.9 (cut), 5.2 "Yellow, orange, pink and blue.", 7.8 "And on the tail, the bird." | 4.2 and 6.8 (same text, same clip keys `reveal-5_4` and `reveal-7_8`, so the recorded clips still play) |
+| shots | 0, 2.6, 5.2, 7.8, 10 | 0, 1.6, 4.2, 6.8, 9 |
+| fov | 0, 5.2, 7.8, 10 | 0, 4.2, 6.8, 9 |
+| sounds | begin 0.4, cheer 7.8 | begin 0.4, cheer 6.8 |
+| duration | 10 | 9 |
+
+Looked at with `?shot=film&key=reveal&at=5&ui=1`: the tail and the caption "Yellow, orange, pink and blue." show together, no errors. Its score (`scores/score-reveal.mp3`) is unchanged and is simply cut a second earlier.
+
+### Films skipped, and why
+
+- FILMS.takeoff (46 s), FILMS.newflight (46 s), FILMS.landing (46 s) and FILMS.lastlanding (63 s) were not retimed. Each is driven by clock constants in `places.js` (`RUN.t0`, `RUN.lift`, `jetAt(t)`, `flight(t)`, `Q.jetKeys` key times, the touchdown bump at 28.5 s), and I was told not to touch `places.js`. They stay as long as they were, so cut captions only make them quieter. FILMS.takeoff now opens on 6.1 s with no caption, the new-look take-off on 4.9 s.
+
+### Skipped
+
+- Nothing in the judgement table or the card list was skipped. Quoted fictional statements and the "Chef Bailey is a real person" note were not touched (journal and first card).
+
+### Checks
+
+- `node tools/build.mjs air-jamaica --dev`: builds, no errors.
+- `?auto=1` (all six chapters): reached `AUTO END 96` ("The last flight home.") in about 2 minutes with no page errors and no console errors (a clean run with the `places.js` fix in place).
+- `npm test`: 359 tests, 358 pass, 1 fail, and the one failure is `nanny: every character line has a recording` (`SAY.n7`), from another agent's work on Nanny Town, not from these three games.

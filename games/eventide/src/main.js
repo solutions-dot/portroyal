@@ -696,7 +696,7 @@ applySave(loadGame());
   const first = hasSave && stage >= 10 ? chapterOf(stage) : 0;
   model('anims').then((an) => { loadClips(an); tick(); return sceneReady(first); }).then(() => { modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick(); if (__DEV__) devViews(); }); }
 function startGame(quiet) {
-  if (GO) return; GO = true; audioInit(); $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('eventide-you', () => card('Who you are', ["You are a child who lives near Slipe Pen Road, in Kingston.", "Gran visits her friend at the Eventide Home. You go with her.", "You and Gran are fictional. The Home and the fire are real."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
+  if (GO) return; GO = true; audioInit(); $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('eventide-you', () => card('Who you are', ["You are a child who lives near Slipe Pen Road, in Kingston.", "You and Gran are fictional. The Home and the fire are real."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
 }
 let GO = false;

@@ -87,7 +87,7 @@ LOOKS.panel = {
   place: "cockpit", at: [-0.3, 0.8], label: "Look at the dials", title: "The instrument panel",
   sound: "click",
   say: ["You lean in between the seats."],
-  lines: ["The round dials tell the pilots how high they are, how fast they fly and which way they point.", "The one with blue above and brown below is the horizon.", "The row in the middle is for the four engines."],
+  lines: ["The round dials tell the pilots how high they are, how fast they fly and which way they point.", "The one with blue above and brown below is the horizon."],
 };
 LOOKS.levers = {
   place: "cockpit", at: [0.1, 0.8], label: "Look at the levers", title: "The throttles",
@@ -100,13 +100,13 @@ export const TASK_IDS = ["plate"];
 LOOKS.trolley = {
   place: "cabin", at: [0.05, -3.3], label: "Look at the trolley", title: "The flying chef's menu",
   sound: "lid",
-  say: ["The silver lids come off, one by one.", "It smells like home."],
+  say: ["The silver lids come off, one by one."],
   lines: ["Ackee and saltfish, Jamaica's national dish.", "Calaloo and saltfish, and run dung: fish in coconut sauce.", "Festival, a sweet fried dumpling, and jerk chicken."],
 };
 LOOKS.magazine = {
   place: "cabin", at: [-0.22, 1.25], label: "Look at the magazine", title: "SkyWritings",
   sound: "page",
-  say: ["You pull the magazine from the seat pocket.", "It opens on a story about the airline."],
+  say: ["You pull the magazine from the seat pocket."],
   lines: ["SkyWritings is Air Jamaica's own magazine.", "The page says a chef flies on some flights now."],
 };
 LOOKS.tail94 = {
@@ -131,5 +131,5 @@ LOOKS.window = {
   place: "lastflight", at: [-0.3, 0.75], label: "Look out of the window", title: "Nearly home",
   sound: "engine",
   say: ["You lift the window blind.", "The sky is pink and gold over the sea."],
-  lines: ["The sun is going down.", "Lights shine along the coast of Jamaica."],
+  lines: ["Lights shine along the coast of Jamaica."],
 };

@@ -78,3 +78,66 @@ File names are in the report; each row below is the exact text deleted from the 
 - Build: `node tools/build.mjs morant-bay --dev` builds with no errors.
 - `npm test` at the repo root: **359 pass, 0 fail**, lint 0 new findings (run after all three games were edited).
 - Scripted playthrough (`?auto=1`, all chapters, in headless Chromium with software GL): reached `AUTO END 71` and the final step "The story is told.", about 311 s, with no page errors or console errors.
+
+## Round 2 (30 November 2026)
+
+The owner said to do the rest too, and that new voice clips will be recorded where needed. Files changed: `games/morant-bay/src/content.js` only (no look rows were in this round). Only whole lines, captions and one card paragraph were deleted. Nothing was reworded. No commit was made.
+
+### Judgement rows applied: 14 of 16 (about 39 s)
+
+| # | Where | Exact text deleted | Seconds |
+|---|---|---|---|
+| 1 | TALK 15 (Deacon Clarke) | "Hannah. You read well, they tell me." | 2.7 |
+| 2 | TALK 15 (You) | "Mama taught me. And the chapel school." (your line) | 2.7 |
+| 3 | TALK 17 (Mama) | "Well? What did the Queen say?" | 2.3 |
+| 4 | TALK 17 (You) | "Work hard for wages. Then things will be better." (your line) | 3.5 |
+| 5 | FILMS.home, caption at 6 s | "Two days' walk home, with nothing." | 2.3 |
+| 6 | FILMS.walk, caption at 20 s | "They want only to be heard." | 2.3 |
+| 7 | TALK 37 (Gran) | "Hear that drum? I have heard drums before." | 3.1 |
+| 8 | FILMS.warrant, caption at 5 s | "Police come up the track with a warrant." | 3.1 |
+| 9 | TALK 52 (Gran) | "Take Sammy's hand. We go to the cave." | 3.1 |
+| 10 | TALK 55 (You) | "Hand over your mouth. Like this. Good boy." (your line) | 3.1 |
+| 13 | FILMS.burning, caption at 4.4 s (clip key `burning-3_5`) | "Smoke over the chapel." | 1.5 |
+| 14 | TALK 62 (Mama) | "Read me that paper on the pole, child." | 3.1 |
+| 15 | TALK 64 (Deacon Clarke) | "They hanged Mr Gordon here, on Monday." | 2.7 |
+| 16 | TALK 67 (You) | "They will. I will read it to you." (your line) | 3.1 |
+
+Total about 38.6 s (of which 12.4 s is your own lines, which are shown and not voiced). Talks after the cuts all keep at least one line: TALK 15 two, TALK 17 three, TALK 37 (Gran) three, TALK 52 four, TALK 55 five, TALK 62 three, TALK 64 three (it now opens on your line "Mr Gordon was not even here on the eleventh."), TALK 67 four. The three captions kept for the cut-away safety lines were not touched.
+
+### Judgement rows skipped
+
+- Rows 11 and 12, TALK 59: Sammy's "They have Papa. I saw his hat." and your "Shh. I saw too." (about 4.2 s). Without "They have Papa" the next line, Sammy's "Where are they taking him?", has no "him", and the talk would be two lines with no point. Left in.
+
+### Card changed (needs one new clip): CARDS.end, 2.3 s saved
+
+Deleted paragraph: "Many who suffered had done nothing." (the last line, the required "made up" statement, stays). Final text to record (title, a full stop, then the paragraphs):
+
+- Title: `What we really know`
+- Paragraph 1: `The record: a rising on 11 October 1865, and a month of martial law after it.`
+- Paragraph 2: `439 people killed. 1,000 homes burned. At least 600 flogged.`
+- Paragraph 3: `Hannah and her family are made up. The names on the lists are not.`
+
+Read aloud as: "What we really know. The record: a rising on 11 October 1865, and a month of martial law after it. 439 people killed. 1,000 homes burned. At least 600 flogged. Hannah and her family are made up. The names on the lists are not."
+
+### Films retimed (all four are clean data: no `Q.films` function for dry, walk or home; dawn only switches the light)
+
+Caption text and times are unchanged except in `home`; where a caption moved it keeps its old clip key (`home-12`), so its recorded voice still plays.
+
+| Film | Change | Old | New |
+|---|---|---|---|
+| dry | The caption at 30 s ("Your house...") went in round 1, leaving 9 s after the last caption. The last two shots and Mama's PickUp moved earlier. | shots 30, 35; Mama PickUp 30; duration 37 | shots 28.5, 32; PickUp 28.5; duration 34 |
+| walk | Its last caption (20 s) is gone. The last two shots moved earlier. | shots 20, 25; duration 27 | shots 17, 21; duration 23 |
+| home | Both its captions are now gone but one. It opened 12 s with no words. Shots, caption and the steps sound moved earlier. | caption 12; shots 0, 6, 12; sounds sad 1, steps 6; duration 16 | caption 7 (key `home-12`); shots 0, 3.5, 7; sounds sad 1, steps 3.5; duration 11 |
+| dawn | The caption at 26 s went in round 1. The last shot moved earlier. | last shot 26; duration 30 | last shot 24; duration 27 |
+
+Total film time saved: 3 + 4 + 5 + 3 = 15 s. Looked at with `?shot=film&key=home&at=7&ui=1`: the square, Papa's door scene and the caption "In St Thomas, people talk of nothing else." show together, no errors.
+
+### Films not retimed, and why
+
+FILMS.warrant (32 s, now opens 11 s before its first caption), FILMS.riot (55 s, opens 10 s before its first caption), FILMS.burning (32 s, first caption at 8 s), FILMS.soldiers and FILMS.today were not retimed. Each has a `Q.films` function in `places.js` that moves police, soldiers, a crowd, fire or the light by film time with many constants (for example the warrant walk at `(t - 4) / 9`, the men rising from 21 s, the riot shot list with its cut-away at 29.9 s). They were not clean data edits, so they keep their length; the cut captions only make them quieter, and their sounds (steps, shells, drums, crowd) still play. FILMS.meeting, FILMS.bay and FILMS.courts were left as they are (the first caption is at 6 or 7 s and the tails are short).
+
+### Checks
+
+- `node tools/build.mjs morant-bay --dev`: builds, no errors.
+- `?auto=1` (all chapters): reached `AUTO END 71` ("The story is told.") within the 520 s limit I set, no page errors, no console errors.
+- `npm test` at the repo root: 359 tests, 358 pass, 1 fail. The one failure is `nanny: every character line has a recording` (`SAY.n7`), from another agent's work on Nanny Town. No Morant Bay, Hutchinson or Air Jamaica test failed. Lint: 0 new findings.

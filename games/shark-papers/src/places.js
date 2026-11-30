@@ -629,7 +629,7 @@ function deck() {
   /* ---- dawn, as a camera scene: the ship becalmed, the sharks at the bullock, the Sparrow in shore; Mr Fitton points to her at the end ---- */
   const toward = (n, x, z) => n && n.m.rotation.set(0, face(n.x, n.z, x, z), 0);
   Q.films.dawn = filmHold(Q, ["fitton"], (t, [fitton]) => {
-    if (t >= 27.5) toward(fitton, 205, -46);
+    if (t >= 20) toward(fitton, 205, -46);
   });
   /* ---- the boat in the calm, as a camera scene: the Sparrow's boat pulls across and comes in under the starboard side ---- */
   Q.films.alongside = (t) => {

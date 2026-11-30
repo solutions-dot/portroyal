@@ -236,5 +236,12 @@
   "text": "The End. For years the Eventide fire was a line at the bottom of the page. You have read past it. The women of Eventide were people, each with a name and a life. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "Who you are. You are a child who lives near Slipe Pen Road, in Kingston. You and Gran are fictional. The Home and the fire are real.",
+  "stem": "n-c4a7ec96",
+  "text": "Who you are. You are a child who lives near Slipe Pen Road, in Kingston. You and Gran are fictional. The Home and the fire are real.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

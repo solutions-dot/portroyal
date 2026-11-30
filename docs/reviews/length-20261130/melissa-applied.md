@@ -59,3 +59,37 @@ About 93.7 s of voiced speech saved (59.5 s of character lines, 2.3 s caption, 3
 ## Playthrough result
 
 `http://localhost:8765/games/melissa/site/index.html?auto=1` (headless Chrome, 390x800): all seven chapters done (stage 74, "The End" card) and the log ends `ALLDONE`, in 80 s. The storms quiz and the chapter 7 flow still go from the kit quiz to the storms quiz to Andre's talk with no stall. No script errors. The only console errors were two "404 File not found" for resources the page asks for on every load (`/favicon.ico` returns 404 on the server).
+
+# Round 2 (30 November 2026)
+
+Applied from `melissa.md`, the rest of what round 1 skipped. Files changed: `games/melissa/src/content.js` and `games/melissa/src/main.js`. New clips are to be recorded for the Ready Plan card.
+
+## Changed card (exact final text, as the clip is read: title, a full stop, the paragraphs joined by a space)
+
+**Breadnut Corner Ready Plan** (`planLook` in main.js; about 28 s of voice before, about 9 s now, so about 19 s saved)
+- Breadnut Corner Ready Plan.
+- 1. Know your risk.
+- 2. Make a family plan.
+- 3. Keep a kit.
+- 4. Fix the roof early.
+- 5. Listen to the official warnings, and leave early if you are told to.
+
+Old text for reference: each of steps 1 to 4 had its extra sentences ("Is your home safe in a hurricane? Is it near water?", "Where will we go? Who will we call?", "Water, food, a torch, a radio, medicine and papers.", "Strong straps and nails help it stay on."). They were deleted whole. The board in the close shot already lights the five step names, the kit quiz right after teaches the kit's contents, and the journal page "The Ready Plan" carries the five lines. Step 5 is untouched (its words are not on the board in full). The five steps are still spoken once. No words were added or reworded.
+
+## Film retimed: "Rain pours in through the open roof!" (row 23)
+
+- `LINES.c51.b[5]` and `LINES.g88.b[5]` (content.js) are now `''` (the 1951 and 1988 storm nights). The hall night (`m25`) keeps its own `b[5]` ("Everyone moves to the middle. Mum holds you tight.").
+- `stormRun` (main.js): the line `say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); ...` is now `if (L.b[5]) { say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; }` so an empty caption skips both the caption and its 4.4 s wait. The roof-lift bang (b[4]) holds 3.6 s as before, then the film goes straight on to b[6] ("Papa pulls a table over you all...").
+- Old and new: each of the 1951 and 1988 nights runs 4.4 s shorter (about 41 s down to about 36.6 s; 8.8 s over the two nights). The hall night is unchanged. All the sound beds, the shake, the roof and the fade out run on the same code path as before; only that one hold is gone. The skip button, the score and the title card after the film are unchanged.
+
+## Skipped, and why
+
+- Gilbert's night cut to four captions, and any trim of the Kingston cutaway captions or the evening captions: not numbered rows in the report. The Kingston captions each show a different picture ("Fine: each caption is different"), and in the storm nights each caption is tied to an effect (roof groan, lamp out, wind gust, the hold-on button, the roof tearing), so dropping one means re-timing a build-up of effects, not plain data. The hall night's captions are all new lines. None was changed.
+- Chapter end cards (engine, owner rule 10) and the End card (the engine adds its last line itself): not touched.
+- Second-tier rows: the report has none beyond rows 1 to 26 (all done in round 1 apart from row 23, now done).
+
+## Checks
+
+- `node tools/build.mjs melissa --dev`: builds.
+- `npm test`: 358 pass, 1 fail, and the failure is not in Melissa: it is Nanny's SAY.n7 recording check (see `nanny-applied.md`, Round 2). Melissa's tests all pass.
+- Playthrough `?auto=1` from chapter 1: all seven chapters done, log ends `ALLDONE`, 40 s, no script errors; the Ready Plan card showed with the new text and the game went on to the kit quiz. The autoplayer skips the storm film (it takes the read-instead path), so the retimed `stormRun` was checked by reading the code and the build, not by watching it play.

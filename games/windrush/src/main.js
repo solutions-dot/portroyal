@@ -844,20 +844,8 @@ async function waits(st) {
       "The years keep moving",
       [
         "Iris grows older. Her children have children.",
-        "This next part talks about unfair treatment and worry.",
       ],
-      [
-        ["Continue with the family", () => advance(70)],
-        [
-          "Read what happens",
-          () => {
-            unlock("scandal");
-            unlock("support");
-            chapterState(80);
-            go(80);
-          },
-        ],
-      ],
+      [["Continue", () => advance(70)]],
     );
   else if (kind === "centre")
     card(

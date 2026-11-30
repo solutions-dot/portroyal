@@ -557,8 +557,8 @@ function house({ phone } = {}) {
     SH.cup.userData.set(span(t, 8.5, 10.5, 13.5, 15.6), fl);
     SH.bed.userData.set(span(t, 16.5, 18.5, 21.5, 23.6), fl);
     SH.hat.userData.set(span(t, 24.5, 26.5, 29, 31), fl);
-    SH.tall.userData.set(span(t, 33, 37, 45, 47.5), fl * 1.4);
-    SH.tall.position.x = -10.6 + ramp(t, 39, 45) * 2.6;
+    SH.tall.userData.set(span(t, 33, 37, 38.5, 41), fl * 1.4);
+    SH.tall.position.x = -10.6 + ramp(t, 34, 39) * 2.6;
     if (lamp) lamp.intensity = 9 + fl * 2.2;
   };
   Q.tickers.push((t) => {
@@ -711,8 +711,8 @@ function church() {
       lampGlow.material.opacity = 0.35;
       return;
     }
-    lampGlow.visible = t > 18;
-    lampGlow.material.opacity = 0.35 * Math.min(1, Math.max(0, (t - 18) / 3));
+    lampGlow.visible = t > 10;
+    lampGlow.material.opacity = 0.35 * Math.min(1, Math.max(0, (t - 10) / 3));
   };
   Q.enter = staging(Q, {}, { cousin: [30, 39] });
   return Q;
@@ -826,7 +826,7 @@ function archive() {
     0.766,
   );
   ledger.visible = false;
-  const TURNS = [14.5, 24.5, 35, 44];
+  const TURNS = [3.5, 7.5, 11.5, 15.5];
   let jrWas = null;
   Q.films.pages = (t) => {
     if (t < 0) {

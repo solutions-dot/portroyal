@@ -193,7 +193,6 @@ export const CARDS = {
   memory: {
     title: "Kingston, 1930",
     lines: [
-      "Before Ruth was born, Adina was a child too.",
       "For this short memory, you see through young Adina’s eyes.",
       "The family and this memory are fictional. The coronation was real.",
     ],
@@ -202,31 +201,19 @@ export const CARDS = {
     title: "Back in 1966",
     lines: [
       "The street fades into the family yard.",
-      "Grandma still holds the picture. Ruth has more questions.",
     ],
   },
   ready: {
     title: "Ready for tomorrow",
     lines: [
-      "The flags are made. Grandma has the paper.",
       "Water, bread and oranges are packed for the day.",
     ],
   },
   road: {
     title: "On the bus",
     lines: [
-      "The bus leaves the Parade for Palisadoes.",
       "The road fills up. People walk, cycle and ride.",
-      "The bus stops in the traffic, so the family walks on.",
       "The bus and this family journey are a general reconstruction.",
-    ],
-  },
-  waiting: {
-    title: "Many reasons to be here",
-    lines: [
-      "People had begun gathering before the arrival day.",
-      "Some came for faith. Others came from pride or curiosity.",
-      "You are here with your family.",
     ],
   },
   arrival: {
@@ -247,7 +234,6 @@ export const CARDS = {
     title: "A new memory in the tin",
     lines: [
       "Grandma puts the picture away. Ruth adds the bus ticket.",
-      "The family has a new memory to carry forward.",
       "The visit is remembered each year on Grounation Day.",
       "Ruth, her family, and their conversations are fictional.",
     ],

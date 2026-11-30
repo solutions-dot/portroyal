@@ -89,5 +89,12 @@
   "text": "Before the suitcase. You are Iris, aged nine. Help your family in the yard. This family is fictional. Their setting is part of real history.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "A life is more than papers. Her case is still being worked on. The game does not promise a result. This family is fictional. The history and harm are real. People have kept working for recognition, repair and justice.",
+  "stem": "n-d66a145b",
+  "text": "A life is more than papers. Her case is still being worked on. The game does not promise a result. This family is fictional. The history and harm are real. People have kept working for recognition, repair and justice.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

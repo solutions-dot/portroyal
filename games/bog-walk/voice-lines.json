@@ -383,5 +383,12 @@
   "text": "Fearful Catastrophe At Bog Walk.",
   "emotion": "sad",
   "speed": 0.93
+ },
+ {
+  "key": "The morning after. Of about 61 men in the Tube, 28 came out. 33 did not.",
+  "stem": "n-cbbf64a8",
+  "text": "The morning after. Of about sixty-one men in the Tube, twenty-eight came out. Thirty-three did not.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

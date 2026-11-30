@@ -28,19 +28,19 @@ export const TALK = {
   10: { cubba: [L("Cubba", "Quaco. Look at this trough. Dust."), L("Cubba", "Every pond for miles is dry. The castle well still gives."), L("You", "The doctor will send me there."), L("Cubba", "He will. People who stop there do not always come back.")] },
   13: { carter: [L("Sampson", "You belong to the doctor's pen, boy?"), L("You", "Yes. He says a man owns me. I am Quaco."), L("Sampson", "I am Sampson. Free, with my own mule and cart."), L("Sampson", "I passed the castle at first light. I did not stop."), L("Sampson", "A pack mule followed me down. No rider. See it there.")] },
   15: { hutton: [L("You", "Doctor. A mule came down alone. Its pack is full."), L("Dr Hutton", "Not the first. I have written to the magistrates."), L("Dr Hutton", "They want a witness. A dead man is no witness.")] },
-  21: { hutton: [L("Dr Hutton", "This pole marks my land. He says it is his."), L("Dr Hutton", "My cattle stray over. They do not stray back."), L("Dr Hutton", "He took my sword from my own servant's hands."), L("You", "People say he struck you with it."), L("Dr Hutton", "He did. He will answer for it.")] },
+  21: { hutton: [L("Dr Hutton", "My cattle stray over. They do not stray back."), L("Dr Hutton", "He took my sword from my own servant's hands."), L("You", "People say he struck you with it."), L("Dr Hutton", "He did. He will answer for it.")] },
   23: { carter: [L("Sampson", "The doctor wants water. I am to take you.")] },
   30: { carter: [L("Sampson", "There. The well is past the big cotton tree."), L("Sampson", "See the upper window? The one with shutters."), L("Sampson", "Shut, you move. Open, you are behind something."), L("You", "And if I am slow?"), L("Sampson", "Do not be slow. I will hold the mule.")] },
   35: { juba: [L("You", "I came for water. Who are you?"), L("Juba", "Juba. He says he owns me. I draw his water."), L("Juba", "When the shutter opens, he has the long gun."), L("You", "Have you seen what he does?"), L("Juba", "I have seen. And carried. Help me with the rope.")] },
-  38: { carter: [L("Sampson", "You are shaking. Sit by the wheel."), L("You", "She said she has carried. Carried what?"), L("Sampson", "You know what. Everyone on this road knows."), L("Sampson", "Knowing is not proof. Not in their court.")] },
+  38: { carter: [L("You", "She said she has carried. Carried what?"), L("Sampson", "You know what. Everyone on this road knows."), L("Sampson", "Knowing is not proof. Not in their court.")] },
   40: { carter: [L("Sampson", "Stay behind this wall, Quaco."), L("Sampson", "That is Mr Callendar. His land joins the castle's."), L("You", "Alone? There is a gun at that window."), L("Sampson", "I told him so. He would not wait.")] },
-  50: { officer: [L("Captain Reid", "A Navy officer, Mr Turnbull, took him. He is in gaol."), L("Captain Reid", "Now we search his house. Touch nothing. Look at everything."), L("You", "What are you looking for?"), L("Captain Reid", "What he kept. Start with that box.")] },
+  50: { officer: [L("Captain Reid", "A Navy officer, Mr Turnbull, took him. He is in gaol.")] },
   54: {
-    juba: [L("Juba", "Those coats came off the road. So did the watches."), L("You", "Will you tell the judge?"), L("Juba", "I may not. We cannot swear against a white man."), L("Juba", "The law will not hear us. So I am telling you.")],
+    juba: [L("Juba", "Those coats came off the road. So did the watches."), L("You", "Will you tell the judge?"), L("Juba", "I may not. We cannot swear against a white man.")],
     cudjoe: [L("Cudjoe", "He made us carry them. At night. To the hole."), L("You", "How many, Cudjoe?"), L("Cudjoe", "I stopped counting. Counting did not help them.")],
   },
   58: { cudjoe: [L("Cudjoe", "Some had people waiting for them. They never knew."), L("You", "Somebody should say their names."), L("Cudjoe", "We never learned their names. Remember that they had them.")] },
-  61: { clerk: [L("The clerk", "Stand back from the door. The court is sitting."), L("You", "Is he tried for the people on the road?"), L("The clerk", "For one man. John Callendar. A free man saw that."), L("You", "Juba and Cudjoe saw the rest."), L("The clerk", "Slaves cannot give evidence against a white man. That is the law.")] },
+  61: { clerk: [L("You", "Is he tried for the people on the road?"), L("The clerk", "For one man. John Callendar. A free man saw that."), L("You", "Juba and Cudjoe saw the rest."), L("The clerk", "Slaves cannot give evidence against a white man. That is the law.")] },
   64: {
     hutton: [L("Dr Hutton", "Guilty. He hangs on the sixteenth of March."), L("Dr Hutton", "He is not sorry. He has written his own epitaph."), L("Dr Hutton", "He left a hundred pounds to carve it in stone.")],
     cubba: [L("Cubba", "So. They will hang him for the neighbour."), L("You", "And for nobody else."), L("Cubba", "The paper will say one. We will say many."), L("Cubba", "Keep both in your head, Quaco. That is how to remember.")],
@@ -94,30 +94,30 @@ export const CARDS = {
   opening: { title: "The dry road", lines: ["The road by Dr Hutton’s cattle pen, in a dry season.", "Far up the road stands a stone house with two towers."], scary: false },
   towers: { title: "Under the towers", lines: ["Sampson’s cart comes up the castle road at dusk."], scary: false },
   search: { title: "Afterwards", lines: ["John Callendar is carried home under a sheet. You see only the cart.", "Days later, men come to the house."] },
-  water: { title: "The pen needs water", lines: ["Dr Hutton sends you with Sampson's cart, to the one well that still gives.", "It stands under the towers of Edinburgh Castle."], button: "Go" },
+  water: { title: "The pen needs water", lines: ["Dr Hutton sends you with Sampson's cart, to the one well that still gives."], button: "Go" },
   warrant: { title: "The neighbour", lines: ["John Callendar walks up to the house to ask for his animal. A window opens. There is one gunshot.", "The camera turns away at the shot. You do not see him fall."] },
   morning: { title: "The sixteenth of March", lines: ["Lewis Hutchinson is hanged in Spanish Town. You see the crowd and the shape of the gallows, far off, at dawn.", "You do not see him."] },
-  end: { title: "What we really know", lines: ["The record: one killing, one trial, one hanging.", "The story: many more deaths, never counted, first printed years later.", "The people who knew most were not allowed to speak.", "Now you know. That is a kind of record too."] },
+  end: { title: "What we really know", lines: ["The record: one killing, one trial, one hanging.", "The story: many more deaths, never counted, first printed years later."] },
 };
 export const FILMS = {
   opening: {
     place: "road", next: 10, journal: "road", title: "The dry road",
     read: ["St Ann was cattle country. In this story the ponds have dried to mud.", "A pack mule came down the castle road with no rider. People said travellers went missing up there."],
-    captions: [[0, "St Ann, Jamaica, 1772. In this story, a dry season."], [12, "The road runs west over the dry limestone hills."], [17, "Two miles off, on a rise: Edinburgh Castle."], [24, "A pack mule comes down that road. No rider."], [32, "People say travellers go missing up there."]],
+    captions: [[0, "St Ann, Jamaica, 1772. In this story, a dry season."], [13.5, "Two miles off, on a rise: Edinburgh Castle.", "opening-17"], [20.5, "A pack mule comes down that road. No rider.", "opening-24"], [28.5, "People say travellers go missing up there.", "opening-32"]],
     shots: [
       { t: 0, p: [16, 5.5, -5], look: [0, 1, -12] },
       { t: 6, p: [-9.0, 2.4, -3.0], look: [-10.4, 0, -7.6] },
-      { t: 11.5, p: [-8.5, 2.2, 8.6], look: [-40, 2, 5.5] },
-      { t: 16.5, p: [-9.5, 2.3, 8.4], look: [-150, 13, -60] },
-      { t: 22, p: [-9.5, 2.0, 8.8], look: [-150, 13, -60] },
-      { t: 24, p: [-12, 1.8, 9.6], look: [-26, 1.2, 5.8] },
-      { t: 31, p: [-3.6, 1.7, 8.6], look: [-8, 1.0, 4.4] },
-      { t: 36, p: [5, 3.2, 10.4], look: [-6, 1.2, 2.5] },
+      { t: 9, p: [-8.5, 2.2, 8.6], look: [-40, 2, 5.5] },
+      { t: 13, p: [-9.5, 2.3, 8.4], look: [-150, 13, -60] },
+      { t: 18.5, p: [-9.5, 2.0, 8.8], look: [-150, 13, -60] },
+      { t: 20.5, p: [-12, 1.8, 9.6], look: [-26, 1.2, 5.8] },
+      { t: 27.5, p: [-3.6, 1.7, 8.6], look: [-8, 1.0, 4.4] },
+      { t: 32.5, p: [5, 3.2, 10.4], look: [-6, 1.2, 2.5] },
     ],
-    fov: [[0, 50], [6, 42], [11.5, 44], [16.5, 14], [22, 14], [24, 40], [31, 42], [36, 50]],
+    fov: [[0, 50], [6, 42], [9, 44], [13, 14], [18.5, 14], [20.5, 40], [27.5, 42], [32.5, 50]],
     acts: [],
-    sounds: [[1, "begin"], [7, "wind"], [21, "hoof"], [24, "hoof"], [27, "hoof"], [30, "hoof"]],
-    duration: 38,
+    sounds: [[1, "begin"], [7, "wind"], [17.5, "hoof"], [20.5, "hoof"], [23.5, "hoof"], [26.5, "hoof"]],
+    duration: 34.5,   /* was 38 s: everything from the road view on moved 3.5 s earlier (length cuts round 2, 30 November 2026), with the mule in places.js */
   },
   towers: {
     place: "castle", next: 30, journal: "castle", title: "Under the towers",
@@ -132,12 +132,12 @@ export const FILMS = {
       { t: 29.5, p: [5.1, 1.6, 4.8], look: [-1.7, 5.8, -9.5] },   /* held on the shuttered window through its caption */
       { t: 30.6, p: [1.5, 2.4, 9.6], look: [-8, 1.5, 9.4] },   /* then round the road side of the cotton tree (at -0.8, 4.2), not across its trunk */
       { t: 31.6, p: [-4, 2.4, 8.6], look: [-13.5, 1, 1] },
-      { t: 37, p: [9.4, 1.9, 14.3], look: [14.5, 1.3, 11.4] },
+      { t: 35, p: [9.4, 1.9, 14.3], look: [14.5, 1.3, 11.4] },
     ],
-    fov: [[0, 46], [6, 42], [12, 34], [19, 28], [25.5, 24], [29.5, 25], [31.6, 40], [37, 50]],
+    fov: [[0, 46], [6, 42], [12, 34], [19, 28], [25.5, 24], [29.5, 25], [31.6, 40], [35, 50]],
     acts: [],
     sounds: [[1, "begin"], [2, "hoof"], [5, "hoof"], [8, "hoof"], [11, "hoof"], [29, "creak"]],
-    duration: 41,
+    duration: 37,   /* was 41 s: the last glide to the cart is 2 s shorter, now that its captions at 31 s and 37 s are cut (length cuts, 30 November 2026) */
   },
   search: {
     place: "castle", next: 50, journal: "capture", title: "Afterwards",
@@ -156,12 +156,12 @@ export const FILMS = {
       { t: 34.5, p: [12.6, 2.3, -12.4], look: [5.8, 2.0, -12.4] },
       { t: 37, p: [12.2, 2.3, -12.1], look: [5.8, 2.0, -12.4] },
       { t: 39, p: [4.2, 2.3, 7.6], look: [3.0, 2.0, -6] },   /* clear of the cotton tree's trunk (at -0.8, 4.2) and the outcrop */
-      { t: 43, p: [4.4, 3.4, 9.8], look: [2.9, 2.6, -8] },
+      { t: 41, p: [4.4, 3.4, 9.8], look: [2.9, 2.6, -8] },
     ],
-    fov: [[0, 48], [4, 40], [10, 40], [15, 36], [22, 30], [22.6, 40], [26, 40], [29.5, 42], [31.5, 44], [34.5, 40], [37, 38], [39, 38], [43, 46]],
+    fov: [[0, 48], [4, 40], [10, 40], [15, 36], [22, 30], [22.6, 40], [26, 40], [29.5, 42], [31.5, 44], [34.5, 40], [37, 38], [39, 38], [41, 46]],
     acts: [],
     sounds: [[1, "sad"], [11, "hoof"], [13, "hoof"], [15, "hoof"], [23, "steps"], [26, "steps"], [30, "steps"], [34, "creak"]],
-    duration: 45,
+    duration: 42,   /* was 45 s: the quiet pull-back after "The east door stands open" is 2 s shorter (length cuts, 30 November 2026) */
   },
   warrant: {
     place: "castle", next: 45, journal: "callendar", title: "The neighbour",
@@ -200,12 +200,12 @@ export const FILMS = {
       { t: 27, p: [-8.6, 2, 9], look: [-9, 3.4, 56] },
       { t: 32, p: [-9.4, 2.4, 9.5], look: [-9, 4, 40] },
       { t: 34, p: [-13, 6, 6], look: [5, 3, -6] },
-      { t: 40, p: [-18, 11, 3], look: [6, 2.5, -4] },
+      { t: 38, p: [-18, 11, 3], look: [6, 2.5, -4] },
     ],
-    fov: [[0, 46], [7, 44], [13, 46], [19, 30], [27, 24], [32, 30], [34, 44], [40, 50]],
+    fov: [[0, 46], [7, 44], [13, 46], [19, 30], [27, 24], [32, 30], [34, 44], [38, 50]],
     acts: [],
     sounds: [[1, "drum"], [3, "drum"], [5, "drum"], [14, "drum"], [16, "drum"], [20, "bell"], [27, "sad"]],
-    duration: 44,
+    duration: 41,   /* was 44 s: the last pull-up is 2 s shorter, now that the caption at 38.1 s is cut (length cuts, 30 November 2026) */
   },
 };
 export const QUIZ = {

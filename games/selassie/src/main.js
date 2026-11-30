@@ -1613,8 +1613,6 @@ async function start() {
         [
           "Kingston, April 1966. You are Ruth, aged ten.",
           "Ruth’s family and their conversations are fictional.",
-          "Walk with the arrow. Talk to people with gold speech marks.",
-          "Carry things in your hand and set them where they belong.",
         ],
         [["Begin", () => {}]],
       );

@@ -562,7 +562,7 @@ async function treeLook(P) {   /* the root plate of the mango tree, standing up 
 async function planLook(P) {   /* the five lines of the plan light one by one */
   const ep = EP; ctr.plan = 1; unlock('plan'); const [bx, bz] = P.group.userData.planBoard;
   await LOOK.look({ id: 'plan', view: { p: [bx, 1.45, bz - 2.6], look: [bx, 1.35, bz - 0.08], fov: 40 }, push: 0.06, act: 5.0, line: 2.5, sound: 'plan', lines: ['The Breadnut Corner Ready Plan.', 'Five things a family can do before a storm.'], reveal: (k) => P.group.userData.planLit?.(k) }); if (ep !== EP) return;
-  card('Breadnut Corner Ready Plan', ['1. Know your risk. Is your home safe in a hurricane? Is it near water?', '2. Make a family plan. Where will we go? Who will we call?', '3. Keep a kit. Water, food, a torch, a radio, medicine and papers.', '4. Fix the roof early. Strong straps and nails help it stay on.', '5. Listen to the official warnings, and leave early if you are told to.'], [{ t: 'Good!', go: async () => { hideCard(); await LOOK.back(); setStage(72); } }], { col: true });
+  card('Breadnut Corner Ready Plan', ['1. Know your risk.', '2. Make a family plan.', '3. Keep a kit.', '4. Fix the roof early.', '5. Listen to the official warnings, and leave early if you are told to.'], [{ t: 'Good!', go: async () => { hideCard(); await LOOK.back(); setStage(72); } }], { col: true });
 }
 
 /* ---------- chapter 3: the storm ---------- */
@@ -655,8 +655,7 @@ async function stormRun(kind) {
   SFX.treeCrack(1.2); FX.shake = 0.9; SB = SB_PEAK; flash(0.6, 40, '#ffffff'); setTimeout(() => flash(0, 260, '#ffffff'), 80);
   panic('Terrified'); tearRoof(P, kind === 'm25' ? 6 : 5); WIND.k = 1; skyDebris(kind); STORM.mask(P.group.position.x + 0, P.group.position.z + 0, kind === 'm25' ? 5 : 3); STORM.set({ rain: 0.9, wind: [1.2, 0.5], leaves: 0.9 }); say(L.b[4], 4200);
   const camA = [state.x, EYE, state.z]; cut(camA, camA, [state.x + 1, EYE + 0.3, state.z], [state.x + 0.4, EYE + 5, state.z - 0.4], 2.6).then(() => {});
-  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; say(L.b[5], 4200); 
-  if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
+  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; if (L.b[5]) { say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; } say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
   say(L.b[7], 3600); SB = { wind: 0.7, howl: 0.3, roar: 0.4, rain: 0.6, hymn: hall ? 0.6 : 0 }; FX.shake = 0.15; await wait(3800); if (!live()) return;
   panic(null); fadeBlack(true, 1800); await wait(2000); if (!live()) return;
   $('fadeT').textContent = L.title; $('fadeS').textContent = L.sub; $('fade').classList.add('txt'); unlock(L.page); unlock(L.page2); await wait(5400); if (!live()) return; $('fade').classList.remove('txt'); await wait(700); if (!live()) return;

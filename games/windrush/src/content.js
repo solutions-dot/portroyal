@@ -506,7 +506,6 @@ export const CARDS = {
   end: {
     title: "A life is more than papers",
     lines: [
-      "Iris has told her story. Her family and adviser stand beside her.",
       "Her case is still being worked on. The game does not promise a result.",
       "This family is fictional. The history and harm are real.",
       "People have kept working for recognition, repair and justice.",

@@ -273,7 +273,7 @@ export const LATER = {
   clive2: () => [`Go well, child.`],
   gran66: () => [`Hold on to what we still have.`],
   joy: () => [`Take your time. There is no hurry here.`, `My grandmother never talked much about that night. But she never forgot.`],
-  andre: () => [`I will tell my friends.`],
+  andre: (S) => (S && S.stage < 73 ? [`I came with my class. Our teacher said, remember.`] : [`I will tell my friends.`]),   /* before his question (step 73) he is only met once; the conversation plays then, not at step 70 */
 };
 
 /* ---------- the journal: pages open as you play. Fictional people are named as such. ---------- */

@@ -544,5 +544,26 @@
   "text": "The last house is awake.",
   "emotion": "calm",
   "speed": 0.93
+ },
+ {
+  "key": "The soldiers went back. This fight is fictional. It shows how a fight on the path may have gone. In this war people were hurt and killed, on both sides. We do not show that.",
+  "stem": "n-3dd049c0",
+  "text": "The soldiers went back. This fight is fictional. It shows how a fight on the path may have gone. In this war people were hurt and killed, on both sides. We do not show that.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What really happened in 1734?. Soldiers took Nanny Town in 1734. That is sure. A planter wrote, almost 60 years later, that many people were killed. One historian has argued that fewer than ten died. Another account says the town was already empty.",
+  "stem": "n-6740454a",
+  "text": "What really happened in seventeen thirty-four?. Soldiers took Nanny Town in seventeen thirty-four. That is sure. A planter wrote, almost sixty years later, that many people were killed. One historian has argued that fewer than ten died. Another account says the town was already empty.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Far below, soldiers stand in the town.",
+  "stem": "n-9806cebc",
+  "text": "Far below, soldiers stand in the town.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

@@ -35,28 +35,28 @@ const G = "Grandmother",
   Y = "You";
 export const TALK = {
   /* 1. Ships on the bay */
-  10: { gran: [L(G, "Did you see them? Two great canoes, with cloth wings.", "voices/grandmother-01.mp3"), L(Y, "Are they canoes, Grandmother?"), L(G, "Bigger than any canoe. And full of water, I think.", "voices/grandmother-02.mp3"), L(G, "Come. Turn the bread for me first.", "voices/grandmother-04.mp3")] },
-  12: { cousin: [L(C, "There you are! Have you seen the strangers?"), L(Y, "From up here. They look tired, like their ships."), L(C, "Go and look from the rock. You can see them working.")] },
+  10: { gran: [L(G, "Did you see them? Two great canoes, with cloth wings.", "voices/grandmother-01.mp3"), L(Y, "Are they canoes, Grandmother?"), L(G, "Bigger than any canoe. And full of water, I think.", "voices/grandmother-02.mp3")] },
+  12: { cousin: [L(C, "There you are! Have you seen the strangers?"), L(Y, "From up here. They look tired, like their ships.")] },
   15: { cousin: [L(Y, "So they are staying."), L(C, "For a while. And they have nothing to eat."), L(C, "Tomorrow we take bread down to them. You can help.")] },
   /* 2. Bread for bells */
-  20: { cousin: [L(C, "So we go out to them, in the canoe."), L(Y, "What will they give us for bread?"), L(C, "Beads. Bells. Strange shining things."), L(C, "Bring the basket of bread to the canoe.")] },
-  25: { interp: [L(I, "Do not be afraid. I speak your words."), L(Y, "You look like us. But you came on their ship."), L(I, "I come from the big island to the east."), L(I, "The Spanish call it Hispaniola. I sail with them."), L(I, "Their leader is the Admiral. He is old, and sick."), L(I, "Come. Diego Mendez wants to speak with your cousin.")] },
-  26: { mendez: [L(I, "This is Diego Mendez. He is brave, they say."), L(M, "Debo cruzar el mar hasta La Española, en canoa."), L(I, "He says: I must cross the sea to Hispaniola, in a canoe."), L(I, "He needs strong paddlers. Ten for each canoe."), L(Y, "That sea is wide. People die out there."), L(M, "Lo sé. Por eso necesito a los mejores."), L(I, "He knows. That is why he needs the best."), L(M, "Pagaré bien a los remeros."), L(I, "He will pay the paddlers well.")] },
+  20: { cousin: [L(C, "So we go out to them, in the canoe."), L(Y, "What will they give us for bread?"), L(C, "Beads. Bells. Strange shining things.")] },
+  25: { interp: [L(Y, "You look like us. But you came on their ship."), L(I, "I come from the big island to the east."), L(I, "The Spanish call it Hispaniola. I sail with them."), L(I, "Their leader is the Admiral. He is old, and sick."), L(I, "Come. Diego Mendez wants to speak with your cousin.")] },
+  26: { mendez: [L(I, "This is Diego Mendez. He is brave, they say."), L(M, "Debo cruzar el mar hasta La Española, en canoa."), L(I, "He says: I must cross the sea to Hispaniola, in a canoe."), L(I, "He needs strong paddlers. Ten for each canoe."), L(Y, "That sea is wide. People die out there."), L(M, "Lo sé. Por eso necesito a los mejores."), L(I, "He knows. That is why he needs the best.")] },
   27: { cousin: [L(C, "I am the best paddler in Maima. Everyone knows it.", "voices/cousin-01.mp3"), L(Y, "You are going with them?"), L(C, "Someone must. Or the strangers stay here for ever.", "voices/cousin-02.mp3"), L(Y, "Grandmother will be angry."), L(C, "Grandmother will be proud. In the end.", "voices/cousin-03.mp3")] },
   /* 3. The paddlers */
-  30: { gran: [L(G, "Look at him. So sure of himself."), L(G, "His grandfather was the same."), L(Y, "Will he come back, Grandmother?"), L(G, "The sea decides that. Not us."), L(G, "Take him his calabash of water. Fill it at the stream.")] },
-  33: { cousin: [L(C, "Water and cassava. Now I have all I need.", "voices/cousin-04.mp3"), L(Y, "Come back soon."), L(C, "Watch the sea for me. I will watch the moon.", "voices/cousin-05.mp3")] },
+  30: { gran: [L(G, "Look at him. So sure of himself."), L(G, "His grandfather was the same."), L(Y, "Will he come back, Grandmother?"), L(G, "The sea decides that. Not us.")] },
+  33: { cousin: [L(Y, "Come back soon."), L(C, "Watch the sea for me. I will watch the moon.", "voices/cousin-05.mp3")] },
   /* 4. The ten canoes */
-  42: { gran: [L(G, "Did you hear the shouting? Half of them have gone."), L(Y, "Where are they going?"), L(G, "East, where Cousin went. To cross the sea."), L(G, "Pull our canoe up under the trees. Hide it well.")] },
+  42: { gran: [L(G, "Did you hear the shouting? Half of them have gone."), L(G, "Pull our canoe up under the trees. Hide it well.")] },
   44: { cacique: [L(K, "One of them eats as much as twenty of us.", "voices/cacique-02.mp3"), L(Y, "Our gardens are getting empty."), L(K, "Yes. So we will bring them less from now on.", "voices/cacique-03.mp3"), L(K, "We have children to feed too.", "voices/cacique-04.mp3")] },
-  45: { runner: [L("A runner", "I ran from the east. Two days without stopping."), L("A runner", "The men who left are taking food by force."), L(Y, "Did they cross the sea?"), L("A runner", "No. The waves sent them back."), L("A runner", "They were cruel to the paddlers out there."), L(Y, "And Cousin? Was he with them?"), L("A runner", "No. Your cousin went long before. With the first canoes.")] },
+  45: { runner: [L("A runner", "The men who left are taking food by force."), L(Y, "Did they cross the sea?"), L("A runner", "No. The waves sent them back."), L("A runner", "They were cruel to the paddlers out there."), L(Y, "And Cousin? Was he with them?"), L("A runner", "No. Your cousin went long before. With the first canoes.")] },
   /* 5. The red moon */
   50: { interp: [L(I, "He said his God is angry with you."), L(I, "Because you bring less food."), L(I, "He said tonight the moon will show that anger."), L(Y, "How can he know what the moon will do?"), L(I, "He reads it in his books. That is all I know.")] },
   51: { cacique: [L(K, "Some of the leaders are afraid. Some are laughing."), L(K, "Who can make the moon angry? Not a man."), L(K, "We will watch. And we will see.")] },
-  52: { gran: [L(G, "I have seen the moon go dark before. Twice."), L(G, "It comes back. It always comes back."), L(Y, "But he said it would happen tonight."), L(G, "That is the strange part. How did he know?"), L(G, "Come. It is rising.")] },
-  55: { gran: [L(G, "You see? It came back, as I said."), L(Y, "Everyone ran down with food."), L(G, "Yes. They were frightened. I was too, a little."), L(G, "Not of the moon. Of a man who knows it so well.")] },
+  52: { gran: [L(G, "I have seen the moon go dark before. Twice."), L(G, "It comes back. It always comes back."), L(Y, "But he said it would happen tonight."), L(G, "That is the strange part. How did he know?")] },
+  55: { gran: [L(Y, "Everyone ran down with food."), L(G, "Yes. They were frightened. I was too, a little."), L(G, "Not of the moon. Of a man who knows it so well.")] },
   /* 6. When the ships left */
-  60: { gran: [L(G, "The strangers fought each other on the hill. Here, by Maima."), L(Y, "Did our people fight too?"), L(G, "No. We stood with our spears and watched."), L(G, "We did not take a side. It was their quarrel.")] },
+  60: { gran: [L(G, "The strangers fought each other on the hill. Here, by Maima."), L(Y, "Did our people fight too?"), L(G, "No. We stood with our spears and watched.")] },
   64: { gran: [L(Y, "Cousin did not come back."), L(G, "No. Not yet.", "voices/grandmother-farewell-02.mp3"), L(G, "Maybe he stayed on the big island.", "voices/grandmother-farewell-03.mp3"), L(G, "Maybe he is paddling home right now.", "voices/grandmother-farewell-04.mp3"), L(G, "We will keep watching the sea. Both of us.", "voices/grandmother-farewell-05.mp3")] },
   /* 7. Back in 2026 */
   70: { guide: [L("Miss Sharon", "Before the Spanish town, there was a Taino village here."), L("Miss Sharon", "Archaeologists think it was Maima."), L(Y, "The village that fed Columbus's men?"), L("Miss Sharon", "For a whole year. Go and see the round house.")] },
@@ -134,7 +134,7 @@ export const CARDS = {
   mutiny: { title: "Shouting on the ships", lines: ["Far below, men shout on the ships.", "They take ten canoes and paddle away east.", "Nobody is hurt in this scene."], scary: false },
   moon: { title: "The red moon", lines: ["The full moon rises dark, and turns deep red.", "People are frightened. Nobody is hurt."], scary: false },
   leave: { title: "The ships sail", lines: ["The new ship sails away with all the strangers.", "The old wrecks stay on the sand."], scary: false },
-  end: { title: "Xaymaca", lines: ["For a year, the people of Maima fed the strangers on those ships.","The written accounts we have come from the Spanish.","Here in Jamaica, part of the story is still with us.","Every time we eat bammy, we taste something the Taíno passed down."] },
+  end: { title: "Xaymaca", lines: ["For a year, the people of Maima fed the strangers on those ships.","The written accounts we have come from the Spanish.","Every time we eat bammy, we taste something the Taíno passed down."] },
 };
 export const FILMS = {
   /* Ferdinand: 25 or 26 June 1503, from Puerto Bueno to Santa Gloria; the ships run ashore "board and board", shored up on both sides,
@@ -142,12 +142,12 @@ export const FILMS = {
   arrival: {
     place: "maima", next: 10, journal: "ships", title: "Two ships",
     read: ["In June 1503 two worm-eaten ships came slowly into the bay below Maima. They were sinking.", "Their crews ran them onto the sand, side by side, and propped them up so they could not fall over."],
-    captions: [[11,"Two ships. Their sails are torn, and they’re riding low in the water.","arrival-02"],[23,"Watch. The sailors are steering them straight onto the sand.","arrival-03"],[29,"Side by side, and propped up with poles.","full-arrival-29"]],
-    shots: [{ t: 0, p: [3, 2.2, -8], look: [-60, -30, -250] }, { t: 10, p: [1, 1.8, -9.3], look: [-50, -36, -232] }, { t: 20, p: [0.5, 1.7, -9.6], look: [-14, -37, -198] }, { t: 28, p: [0.3, 1.6, -9.6], look: [-6, -36, -192] }, { t: 35, p: [-1.5, 2.2, -6], look: [-6, -34, -192] }],
-    fov: [[0, 40], [10, 22], [20, 12], [28, 9], [33, 30]],
+    captions: [[4,"Two ships. Their sails are torn, and they’re riding low in the water.","arrival-02"],[16,"Watch. The sailors are steering them straight onto the sand.","arrival-03"],[22,"Side by side, and propped up with poles.","full-arrival-29"]],
+    shots: [{ t: 0, p: [1.7, 1.9, -8.9], look: [-53.3, -34.0, -238] }, { t: 3, p: [1, 1.8, -9.3], look: [-50, -36, -232] }, { t: 13, p: [0.5, 1.7, -9.6], look: [-14, -37, -198] }, { t: 21, p: [0.3, 1.6, -9.6], look: [-6, -36, -192] }, { t: 28, p: [-1.5, 2.2, -6], look: [-6, -34, -192] }],
+    fov: [[0, 26], [3, 22], [13, 12], [21, 9], [26, 30]],
     acts: [],
-    sounds: [[0.3, "begin"], [8, "gull"], [28, "creak"]],
-    duration: 35,
+    sounds: [[0.3, "begin"], [1, "gull"], [21, "creak"]],
+    duration: 28,
   },
   /* Ferdinand: the Taino "came in their canoes to sell provisions"; two men appointed to buy; prices in tin, beads and hawk's bells. */
   trade: {
@@ -165,7 +165,7 @@ export const FILMS = {
     place: "shore", next: 36, journal: "paddlers", title: "The canoes set off",
     read: ["In July 1503 two canoes left St Ann's Bay. Each had six Spaniards and ten Taino paddlers.", "They went east along the coast to the end of the island, to wait for a calm sea."],
     /* opens with the canoes already on the water (owner, 30 November 2026: the beach launch looked wrong; places.js DEPART_SKIP) */
-    captions: [[0,"Six Spaniards and ten paddlers in each.","depart-05"],[5,"East along the coast, to the end of the island.","full-depart-17"],[10,"Cousin does not look back.","depart-23"]],
+    captions: [[5,"East along the coast, to the end of the island.","full-depart-17"],[10,"Cousin does not look back.","depart-23"]],
     shots: [{ t: 0, p: [16, 0.8, -24], look: [2, 0.6, -12] }, { t: 3.9, p: [20, 0.8, -26], look: [8, 0.6, -14] }, { t: 4, cut: true, p: [36, 0.45, -8.4], look: [46, 0.7, -14] }, { t: 8.9, p: [70, 0.5, -9.2], look: [80, 0.7, -16] }, { t: 9, cut: true, p: [70, 2.5, -14], look: [110, 0.5, -30] }, { t: 15, p: [95, 3, -16], look: [140, 0.5, -34] }],   /* every shot over the water: from the land the place's far edge and backdrop showed (owner, 30 November 2026) */
     fov: [[0, 38], [3.9, 32], [3.95, 40], [8.9, 38], [8.95, 34], [15, 30]],
     acts: [],
@@ -200,7 +200,7 @@ export const FILMS = {
   moon: {
     place: "night", next: 55, journal: "eclipse", title: "The red moon",
     read: ["That evening the full moon rose already darkened. As it climbed, the shadow grew, until the moon was a dull red.", "People hurried down to the ships with food. Later the shadow slid away, and the moon was white again."],
-    captions: [[5,"The moon is rising. Something is wrong with it.","full-moon-5"],[11,"Look at the edge of the moon. The shadow is growing.","red-moon-01"],[23,"Now it’s red. Red as a coal.","red-moon-02"],[29,"People run down the path with food.","full-moon-29"],[36,"And slowly, slowly, the shadow slides away.","full-moon-36"]],
+    captions: [[5,"The moon is rising. Something is wrong with it.","full-moon-5"],[11,"Look at the edge of the moon. The shadow is growing.","red-moon-01"],[23,"Now it’s red. Red as a coal.","red-moon-02"],[36,"And slowly, slowly, the shadow slides away.","full-moon-36"]],
     /* The camera follows the moon as it climbs (the looks are the moon's own place at each time: places.js MOON_FROM to MOON_TO, eased over 20 s; the
        old looks lagged behind it, so in the long lens it sat at the edge of the picture or out of it: owner, 27 November 2026, "out of focus for most of
        the shot"), and cuts to the people: they point, step back, stare; at the red, some run home, and then down the path to the ships with food. */
@@ -221,21 +221,18 @@ export const FILMS = {
   leave: {
     place: "maima", next: 64, journal: "rescue", title: "The ships sail",
     read: ["On 28 June 1504 the new ship sailed away, with every one of the strangers on board.", "The two old ships stayed on the sand, where they had been for a year."],
-    captions: [[5,"The new ship lifts its sails.","leave-05"],[11,"Every stranger is on board.","full-leave-11"],[17,"The old ships stay on the sand.","leave-17"],[23,"The bay is quiet again.","leave-23"]],
-    shots: [{ t: 0, p: [0.5, 1.7, -9.4], look: [14, -33, -230] }, { t: 10, p: [0.5, 1.7, -9.4], look: [40, -33, -262] }, { t: 11.5, p: [0.5, 1.7, -9.4], look: [37.5, -35.8, -255.6] }, { t: 14, p: [0.55, 1.7, -9.35], look: [55, -35.8, -276.5] }, { t: 16.5, p: [0.6, 1.7, -9.3], look: [74.8, -35.8, -300] }, { t: 18, p: [0.6, 1.7, -9.3], look: [90, -33, -320] }, { t: 23, p: [0.5, 1.7, -9.4], look: [-6, -36, -192] }, { t: 29, p: [0, 2.5, -5], look: [0, -36, -192] }],
-    fov: [[0, 9], [10, 10], [11.5, 7], [16.5, 7.5], [18, 12], [23, 9], [29, 30]],   /* closer while "every stranger is on board", so the men along her rails show (owner, 29 November 2026) */
+    captions: [[5,"The new ship lifts its sails.","leave-05"],[11,"Every stranger is on board.","full-leave-11"],[17,"The old ships stay on the sand.","leave-17"]],
+    shots: [{ t: 0, p: [0.5, 1.7, -9.4], look: [14, -33, -230] }, { t: 10, p: [0.5, 1.7, -9.4], look: [40, -33, -262] }, { t: 11.5, p: [0.5, 1.7, -9.4], look: [37.5, -35.8, -255.6] }, { t: 14, p: [0.55, 1.7, -9.35], look: [55, -35.8, -276.5] }, { t: 16.5, p: [0.6, 1.7, -9.3], look: [74.8, -35.8, -300] }, { t: 18, p: [0.6, 1.7, -9.3], look: [90, -33, -320] }, { t: 23, p: [0.5, 1.7, -9.4], look: [-6, -36, -192] }, { t: 26, p: [0, 2.5, -5], look: [0, -36, -192] }],
+    fov: [[0, 9], [10, 10], [11.5, 7], [16.5, 7.5], [18, 12], [23, 9], [26, 30]],   /* closer while "every stranger is on board", so the men along her rails show (owner, 29 November 2026) */
     acts: [],
     sounds: [[0.3, "begin"], [6, "creak"], [14, "gull"]],
-    duration: 29,
+    duration: 26,
   },
 };
 export const QUIZ = {
   title: "What do you remember?",
   items: [
     { q: "Why did Columbus run his ships onto the sand?", opts: [{ t: "They were sinking", ok: true }, { t: "He wanted to build a town" }, { t: "A storm threw them there" }], why: "Shipworms had eaten holes in them." },
-    { q: "What did the Taino trade for glass beads?", opts: [{ t: "Gold" }, { t: "Cassava bread", ok: true }, { t: "Horses" }], why: "Two or three beads bought a cake of cassava bread." },
-    { q: "How many Taino paddlers went in each canoe?", opts: [{ t: "Two" }, { t: "Ten", ok: true }, { t: "Fifty" }], why: "Ten paddlers and six Spaniards in each canoe." },
     { q: "Why did the moon turn red?", opts: [{ t: "It was an eclipse", ok: true }, { t: "Columbus made it" }, { t: "A fire on the hill" }], why: "Columbus only knew it was coming from a book of tables." },
-    { q: "What Jamaican food comes from Taino cassava bread?", opts: [{ t: "Ackee" }, { t: "Bammy", ok: true }, { t: "Patty" }], why: "Bammy is cassava bread, as the Taino made it." },
   ],
 };

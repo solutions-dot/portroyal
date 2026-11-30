@@ -201,14 +201,10 @@ try {
   await closeCard(page);
   mark("Cinematic pause, sound, read alternative and next chapter");
   await page.evaluate(() => window.__WIND.go(68));
-  await page
-    .getByRole("button", { name: "Read what happens", exact: true })
-    .click();
-  await page.waitForFunction(() => window.__WIND.S.stage === 80);
-  await closeCard(page);
-  const s = await state(page);
-  assert(s.journal.includes("scandal") && s.journal.includes("support"));
-  mark("Calm reading path preserves the later family story");
+  /* "The years keep moving" is a plain bridge card now (30 November 2026: no warning card, no Read option that skips ahead): Continue goes on to stage 70 */
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.waitForFunction(() => window.__WIND.S.stage === 70);
+  mark("The years keep moving: Continue goes on to the next stage");
   // Teacher access and game-only reset must persist independently of other games.
   await page.locator("#jbtn").click();
   await page.locator("#jchap").click();

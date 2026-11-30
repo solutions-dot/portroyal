@@ -71,18 +71,19 @@ export const CHOICE_NAMES = {
   why: { safe: 'You said we get ready to keep our families safe.', help: 'You said we get ready so we can help each other.', mend: 'You said we get ready so we can mend faster.' },
 };
 
+/* an empty caption in b is skipped, with its wait (the 1951 and 1988 nights: the picture shows the rain, 30 November 2026) */
 /* the storm scenes: a card first, the narration in order, a title card after, and the same story in plain pages for anyone who skips the scene */
 export const LINES = {
   c51: { cardTitle: 'Friday 17 August 1951', page: 'charlie', page2: 'hurricanes', title: 'Saturday morning', sub: '18 August 1951',
     skip: ["Charlie came ashore on the night of 17 August 1951, just south of Kingston. In Miss Ivy's house, the wind lifted part of the roof. Everyone stayed low and together.", 'Your family was safe. Many people along the coast were not so lucky.'],
-    b: ['It is night. The wind rises, and the rain falls hard.', 'The sea roars close by. Miss Ivy checks the door.', 'The lamp goes out. Mama holds baby Winston close.', 'The wind screams. The whole house shakes.', 'A loud bang! The roof sheets lift off.', 'Rain pours in through the open roof!', 'Papa pulls a table over you all. "Stay low. Stay together."', 'Mama hums to Winston. The storm goes on for hours.'],
+    b: ['It is night. The wind rises, and the rain falls hard.', 'The sea roars close by. Miss Ivy checks the door.', 'The lamp goes out. Mama holds baby Winston close.', 'The wind screams. The whole house shakes.', 'A loud bang! The roof sheets lift off.', '', 'Papa pulls a table over you all. "Stay low. Stay together."', 'Mama hums to Winston. The storm goes on for hours.'],
     morning: 'The wind has dropped. Your family is safe.' },
   /* a cutaway at the start of Gilbert's storm scene: Kingston at midday, uptown and downtown across one street */
   kingston: { title: 'Kingston', sub: 'About midday, Monday 12 September 1988',
     b: ['Midday in Kingston. The eye of Gilbert passes over.', 'Uptown, a family shelters in a big house behind a high wall.', 'A satellite dish tears off its post and sails over the wall!', 'Downtown, in crowded yards, zinc roofs lift off and fly.', 'Gilbert hit big houses and small houses alike.'] },
   g88: { cardTitle: 'Monday 12 September 1988', page: 'gilbert', page2: 'hurricanes', title: 'Later that day', sub: '12 September 1988',
     skip: ['Around midday, the eye of Gilbert passed over Kingston. Gilbert hit big houses and small houses alike.', "In this story, an uptown garden loses its dish. Downtown, zinc roofs fly. Later, Mass Clifford's roof lifted off. Everyone stayed together."],
-    b: ['The wind rises. Zinc roofs rattle all over the village.', 'Mass Clifford checks the door. The lamp flickers.', 'The lamp goes out. Mama holds Delroy close.', 'The wind roars like a train. The whole house shakes.', 'A loud bang! The roof sheets lift off.', 'Rain pours in through the open roof!', 'Dad pulls the mattress over you all. "Stay low. Stay together."', 'Mama sings softly to Delroy. The storm goes on for hours.'],
+    b: ['The wind rises. Zinc roofs rattle all over the village.', 'Mass Clifford checks the door. The lamp flickers.', 'The lamp goes out. Mama holds Delroy close.', 'The wind roars like a train. The whole house shakes.', 'A loud bang! The roof sheets lift off.', '', 'Dad pulls the mattress over you all. "Stay low. Stay together."', 'Mama sings softly to Delroy. The storm goes on for hours.'],
     morning: 'The wind has dropped. Your family is safe.' },
   m25: { cardTitle: 'Tuesday 28 October 2025', page: 'melissa', page2: 'wind', title: 'Tuesday afternoon', sub: '28 October 2025',
     skip: ['Melissa came ashore in the west of Jamaica just after midday. It was a Category 5 hurricane, the strongest kind.', 'In the church hall, the wind tore a part of the roof away. Rain poured in. Everyone moved together to the middle and stayed safe. Pastor Gayle led a hymn.'],

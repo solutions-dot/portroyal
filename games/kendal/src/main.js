@@ -685,7 +685,7 @@ async function lookEngine(P) {
 async function lookBrake(P, i) {   /* the handle is pulled down over its ratchet and a white tag hung on it */
   const ep = EP, L = P.levers[i], at = L.getWorldPosition(new THREE.Vector3()); P.lever = L;
   const dir = L.scale.x < 0 ? -1 : 1;   /* the lever points along the side toward the middle: frame its whole sweep, from a little above and out */
-  await LOOK.look({ id: 'b' + i, view: { p: [at.x + dir * 0.45, at.y + 0.75, at.z + 1.55], look: [at.x + dir * 0.42, at.y + 0.12, at.z], fov: 44 }, fill: 2.2, act: 2.2, line: 2.2, sound: 'brake', lines: [['The tender brake is tight. Good.', 'The carriage brake handle holds. Good.', 'The wagon brake block is firm. Good.'][i]],
+  await LOOK.look({ id: 'b' + i, view: { p: [at.x + dir * 0.45, at.y + 0.75, at.z + 1.55], look: [at.x + dir * 0.42, at.y + 0.12, at.z], fov: 44 }, fill: 2.2, act: 2.2, line: 2.2, sound: 'brake', lines: i === 0 ? ['The tender brake is tight. Good.'] : [],
     reveal: (k) => P.reveal['b' + i](k) }); if (ep !== EP) return;
   await LOOK.back(); uiSound('goal'); STORY.done('b' + i);
 }
@@ -709,7 +709,7 @@ async function lookBoard(P) {   /* each line of the board lights as you read it 
 async function lookMonument(P) {   /* you brush the dry leaves off the step and read the plaque */
   const ep = EP; await LOOK.look({ id: 'mn', view: { p: [4.2, 1.25, -5.3], look: [4.0, 0.75, -9.2], fov: 42 }, act: 3.4, sound: 'brush', lines: ['You brush the leaves from the stone.', 'Kendal, 1 September 1957. We remember them.'],
     reveal: (k) => P.reveal.mn(k) }); if (ep !== EP) return;
-  card('The monument', ['The real monument has the names of 177 people. It also thanks the helpers and remembers the survivors.', 'We do not know its real words, so these are our own.'], [{ t: 'Close', go: async () => { hideCard(); await LOOK.back(); STORY.done('mn'); } }]);
+  card('The monument', ['We do not know its real words, so these are our own.'], [{ t: 'Close', go: async () => { hideCard(); await LOOK.back(); STORY.done('mn'); } }]);
 }
 const RIDE45 = { busy: false };
 /* the 1845 water stop: the water boy hands you the bucket, you pass it on to the next passenger along the carriage */
@@ -752,8 +752,8 @@ ON[23] = async () => {
   const P = P_(); RIDE45.busy = false; if (HAND.holding()) HAND.drop(); rideBucket.visible = false;
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
-  }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Slowly at first, past the houses.', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
-  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; say('Slowly at first, past the houses.', 3200); }], [4200, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }]])) finish();
+  }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
+  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }]])) finish();
 };
 async function resumeFirstTrain() {
   if (!(await waitFor(() => stage === 23.6))) return;
@@ -762,8 +762,8 @@ async function resumeFirstTrain() {
     unlock('first-train');
     if (!(await transition('station45', { after: () => { RIDE.on = false; bars(false); state.x = 8; state.z = 5; state.yaw = 0.3; } }))) return;
     setStage(25);
-  }, ['Off again! Spanish Town is not far.', 'Cheers all along the line.', 'Spanish Town, about an hour after leaving Kingston.', 'The ride back is fast. About 30 miles an hour!', 'Faster than any mule. Faster than any horse.', 'Back in Kingston in about forty minutes.']);
-  if (await run([[300, () => { say('Off again! Spanish Town is not far.', 3200); SFX.whistleSteam(0.7); RIDE.target = 9; }], [4200, () => { RIDE.target = 12; say('Cheers all along the line.', 3000); SFX.fanfare(); }], [5000, () => { RIDE.target = 0; say('Spanish Town, about an hour after leaving Kingston.', 4200); unlock('first-train'); }], [4600, () => { setStage(24); RIDE.target = 18; SFX.whistleSteam(0.6); say('The ride back is fast. About 30 miles an hour!', 4000); }], [4800, () => { RIDE.target = 20; say('Faster than any mule. Faster than any horse.', 3800); }], [4500, () => { RIDE.target = 0; say('Back in Kingston in about forty minutes.', 3600); }]])) finish();
+  }, ['Off again! Spanish Town is not far.', 'Spanish Town, about an hour after leaving Kingston.', 'The ride back is fast. About 30 miles an hour!', 'Back in Kingston in about forty minutes.']);
+  if (await run([[300, () => { say('Off again! Spanish Town is not far.', 3200); SFX.whistleSteam(0.7); RIDE.target = 9; }], [3400, () => { RIDE.target = 12; SFX.fanfare(); }], [1600, () => { RIDE.target = 0; say('Spanish Town, about an hour after leaving Kingston.', 4200); unlock('first-train'); }], [4600, () => { setStage(24); RIDE.target = 18; SFX.whistleSteam(0.6); say('The ride back is fast. About 30 miles an hour!', 4000); }], [4000, () => { RIDE.target = 20; }], [1500, () => { RIDE.target = 0; say('Back in Kingston in about forty minutes.', 3600); }]])) finish();
 }
 ON[21] = () => { /* nothing: the engine card is an action */ };
 
@@ -775,7 +775,7 @@ ON[32] = async () => {
   const ep = EP;
   const finish = storyScene(() => { tween.said = tween.s2 = false; tr.position.x = 0; frozen = false; setStage(33); }, ['Listen! A train is coming up the hill.', 'The engine works hard on the steep slope.', 'The fireman waves. The train has arrived.']);
   const cam = [3, 1.6, 6.5]; await cut(cam, cam, [60, 2.4, -3], [20, 2.4, -3], 3);
-  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(18, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = 100 * (1 - e) - 0.0; const dx = px - nx; px = nx; tr.position.x = Math.max(0, nx); spin(tr, dx); DIR.lb.set(lerp(20, -4, k), 2.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } });
+  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(10, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = 100 * (1 - e) - 0.0; const dx = px - nx; px = nx; tr.position.x = Math.max(0, nx); spin(tr, dx); DIR.lb.set(lerp(20, -4, k), 2.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } });
   tween.said = tween.s2 = false; if (!ok) return; tr.position.x = 0; await wait(900); if (ep !== EP) return; say('The fireman waves. The train has arrived.', 3200); SFX.whistleSteam(0.7); await wait(2600); if (ep === EP) finish();
 };
 
@@ -787,8 +787,8 @@ ON[42] = async () => {
   const finish = storyScene(async () => {
     unlock('greenvale');
     const transitionEpoch = EP; await ensurePlace('beach'); if (transitionEpoch !== EP || !(await transition('beach', { env: ENV.day, after: () => { RIDE.on = false; bars(false); } }))) return; story.beach = null; showPlace('Montego Bay, afternoon'); setStage(43);
-  }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Off we go! The platform slides away.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
-  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; say('Off we go! The platform slides away.', 3400); }], [3800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); bars(false); }]]);
+  }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
+  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); bars(false); }]]);
   if (!ok) return; goalText = 'Enjoy the ride with Gran and Lloyd.'; showGoal();
   if (!(await run([[7000, () => { setRigTheme(P, 'hills'); say('Now the hills. The engines work hard.', 3600); RIDE.target = 9; }], [7000, () => { say('Greenvale, the highest station on the line.', 3600); unlock('greenvale'); }], [6500, () => { setRigTheme(P, 'coast'); RIDE.target = 14; say('Down toward the sea, in the bright afternoon.', 3600); }], [6500, () => { RIDE.target = 4; say('Montego Bay! The sea!', 3200); SFX.hornDiesel(1.0); }]]))) return;
   bars(true); await wait(1600); if (ep === EP) finish();
@@ -874,7 +874,7 @@ ON[65] = async () => {
 };
 function finishCh6() {
   unlock('cause'); unlock('helpers'); unlock('toll'); unlock('mourning');
-  card('The morning after', ['By morning, close to 200 people had died, and about 700 were hurt.', 'Hundreds of people from Kendal and nearby helped through the night.', 'Friday 8 September was a National Day of Mourning. The railway later replaced all its wooden coaches with metal ones.', 'Four new pages are in your journal.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(6); } }], { col: true });
+  card('The morning after', ['By morning, close to 200 people had died, and about 700 were hurt.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(6); } }], { col: true });
 }
 ON[67] = finishCh6;
 

@@ -60,3 +60,87 @@ Applied from `xaymaca.md`: every first-tier ("sure") row. Only whole lines were 
 - The bell look now has one spoken line, "Nobody here has heard a sound like it." (after the "Ting-ting-ting!" line). The two cut lines were said by the trade film just before.
 - Stage 64 (Grandmother) now opens with the player's line "Cousin did not come back.", right after the leave film's "Every stranger is on board."; stage 15 (Cousin) opens with "So they are staying.". Read both once in the game.
 - Unused voice clips are left in place.
+
+---
+
+## Round 2 (30 November 2026): the rest of the report
+
+The owner said to do the rest and that new voice clips will be recorded where needed. Applied here: all 22 second-tier rows (75.0 s), including the final card's line 3, and film retiming where a film was plain data or every clock constant could be shifted. Files touched: `games/xaymaca/src/content.js`, `games/xaymaca/src/steps.js` and `games/xaymaca/src/places.js` (one new constant for the arrival film). Whole lines, captions and quiz questions were deleted; nothing was reworded. No engine, voice or index file was touched.
+
+### 1. Changed card (needs one new clip)
+
+The card is read as one clip: the title, a full stop, then the paragraphs joined by a space. Line 3 was deleted whole. Nothing was reworded; the three remaining paragraphs make sense together.
+
+**Card `end` (the final card), final text:**
+
+- Title: `Xaymaca`
+- Paragraph 1: `For a year, the people of Maima fed the strangers on those ships.`
+- Paragraph 2: `The written accounts we have come from the Spanish.`
+- Paragraph 3: `Every time we eat bammy, we taste something the Taíno passed down.`
+
+Read aloud as: "Xaymaca. For a year, the people of Maima fed the strangers on those ships. The written accounts we have come from the Spanish. Every time we eat bammy, we taste something the Taíno passed down."
+
+Deleted: `Here in Jamaica, part of the story is still with us.` (4.2 s).
+
+No other card was changed.
+
+### 2. Second-tier rows applied (22 rows, 75.0 s)
+
+| where | exact text deleted | secs |
+|---|---|---|
+| content.js talk 10 gran line 5 | Grandmother: Come. Turn the bread for me first. (`voices/grandmother-04.mp3` now unused) | 2.7 |
+| content.js talk 12 cousin line 4 | Cousin: Go and look from the rock. You can see them working. | 4.2 |
+| steps.js look `lookout` line 1 (the `say` key) | Far below, men are busy on the ships. | 3.1 |
+| steps.js look `zemi` line 2 | It is carved from very hard, dark wood. (the lines that give the zemi's meaning, "Its eyes and teeth are made of shell.", "The Taino believed a zemi held a spirit." and "Grandmother keeps it safe while the strangers are here.", are untouched) | 3.1 |
+| content.js talk 20 cousin line 5 | Cousin: Bring the basket of bread to the canoe. | 3.1 |
+| content.js talk 25 interp line 1 | The interpreter: Do not be afraid. I speak your words. | 3.1 |
+| content.js talk 26 mendez line 9 | Diego Mendez: Pagaré bien a los remeros. | 1.9 |
+| content.js talk 26 mendez line 10 | The interpreter: He will pay the paddlers well. | 2.3 |
+| content.js talk 30 gran line 5 | Grandmother: Take him his calabash of water. Fill it at the stream. | 4.2 |
+| content.js talk 33 cousin line 1 | Cousin: Water and cassava. Now I have all I need. (`voices/cousin-04.mp3` now unused) | 3.5 |
+| content.js film `depart` caption 1 (t=0) | Six Spaniards and ten paddlers in each. | 2.7 |
+| content.js talk 42 gran line 3 | You: Where are they going? | 1.5 |
+| content.js talk 42 gran line 4 | Grandmother: East, where Cousin went. To cross the sea. | 3.1 |
+| content.js talk 45 runner line 1 | A runner: I ran from the east. Two days without stopping. | 3.5 |
+| content.js talk 52 gran line 5 | Grandmother: Come. It is rising. | 1.5 |
+| content.js talk 55 gran line 1 | Grandmother: You see? It came back, as I said. | 3.1 |
+| content.js film `moon` caption (t=29) | People run down the path with food. | 2.7 |
+| content.js talk 60 gran line 4 | Grandmother: We did not take a side. It was their quarrel. | 3.8 |
+| content.js film `leave` caption (t=23) | The bay is quiet again. | 1.9 |
+| content.js card `end` line 3 | Here in Jamaica, part of the story is still with us. | 4.2 |
+| content.js quiz 2 | What did the Taino trade for glass beads? (Gold / Cassava bread / Horses) Why: Two or three beads bought a cake of cassava bread. | 8.5 |
+| content.js quiz 3 | How many Taino paddlers went in each canoe? (Two / Ten / Fifty) Why: Ten paddlers and six Spaniards in each canoe. | 7.3 |
+
+Conversations after the cuts (none is empty): stage 10 has 3 lines, 12 has 2, 20 has 4, 25 has 5, 26 has 7 (the first and second Spanish pairs, imagined, are kept), 30 has 4, 33 has 2, 42 has 2, 45 has 6, 52 has 4, 55 has 3, 60 has 3. The Columbus words through the interpreter at stage 50, the cacique's real line, Miss Sharon's account at stage 73 and the sacred-object lines were not touched.
+
+Quiz: the engine plays only the first four questions (`QUIZ_MAX = 4`) and this quiz had five. With questions 2 and 3 cut, the never-played fifth ("What Jamaican food comes from Taino cassava bread?", the bammy question) would have moved into play, and the repo test `every character line has a recording` fails for it because it has no clips. So it was removed too, and the quiz is now two questions: why the ships were run onto the sand, and why the moon turned red. No new quiz clip is needed (the "You got all 2" lines already exist). To get a three-question quiz again, record the bammy question (its question line and "Bammy is cassava bread, as the Taino made it.") and put it back as the last item.
+
+### 3. Films retimed
+
+Checked with `?shot=film` poses (arrival at 0.5 s and 4 s); no page errors. Moved captions keep their existing clip names, so **no clip needs recording**.
+
+| film | old | new | what moved |
+|---|---|---|---|
+| `arrival` (Two ships) | 35 s | **28 s** | The film now starts 7 s into the old sailing (`ARRIVE_SKIP = 7` in `places.js`, the way the depart film's `DEPART_SKIP` works), so the first caption comes at 4 s instead of 11 s. Every old time ≥ 7 s was moved 7 s earlier. Captions 11, 23, 29 became 4, 16, 22 (clips `arrival-02`, `arrival-03`, `full-arrival-29`). The first shot is the old camera pose at 7 s (position 1.7, 1.9, -8.9; look -53.3, -34.0, -238; lens 26); old shots 10, 20, 28, 35 became 3, 13, 21, 28; lens keys 10, 20, 28, 33 became 3, 13, 21, 26. Sounds: gull 8 to 1, creak 28 to 21. The ships' clock constants (come in from 4 s to 28.5 s, keels take the sand at 25 s to 28.8 s) are unchanged: the function adds `ARRIVE_SKIP` to the film time and then reads them as before. The ships are in view from the first frame. |
+| `leave` (The ships sail) | 29 s | **26 s** | Caption (t=23) cut. The last shot and lens key moved from 29 to 26 and the duration with them. The ship's sailing (`k = sm((t - 5.5) / 22)`) is not touched and has reached 99% by 26 s. The first caption is still at 5 s. |
+
+Film picture time is **10 s shorter in all**.
+
+Not retimed, and why:
+
+- `moon` (The red moon): the caption (t=29) is cut, which leaves 23 s to 36 s with no caption while the camera cuts to the crowd. The moon's rise (`t / 20`), its colour (`t < 22`, `t - 34`) and the crowd's movements (`moonCrowd(t)`) are clock constants, and the 18 shots are timed to them. Not a clean data edit; left.
+- `depart` (The canoes set off): the first caption is now at 5 s. The launch timeline is driven by clock constants (8, 8.2, 11, 20 s) plus `DEPART_SKIP`, and the shot cuts at 4 and 9 s are timed to them. The owner changed this film earlier today; left.
+- `trade`, `crossing`, `mutiny`: no second-tier caption cut, nothing to close.
+
+Not done to the score: `scores/score-arrival.mp3` and `score-leave.mp3` are the old lengths and now stop where the film ends. `python3 tools/audio/make-score.py xaymaca arrival leave` makes them again (not run: it writes under `site/`).
+
+### 4. Checks
+
+- Build: `node tools/build.mjs xaymaca --dev` built without errors.
+- `npm test`: 358 pass, 1 fail. The one failure is `nanny: every character line has a recording` (a Nanny Town line, `SAY.n7`), from another game being edited in the same tree; Xaymaca's own line check passes (after the quiz change above) and its content lint has 0 findings.
+- Scripted playthrough, `?auto=1` (Chromium, software GL): reached `AUTO END 75`, no page errors, no console errors, `FLOW 0`, no STALL. The autoplayer skips film and look animations and speech, so the retimed arrival film was looked at by pose (0.5 s: the ships in view at the right of the bay), not played in real time or heard.
+
+### 5. Notes for the owner
+
+- Talk 12 now ends on the player's line "From up here. They look tired, like their ships." and talk 33 opens on "Come back soon." Both lean on what the player has just done. Read them once in the game.
+- The unused voice clips are left in place: `grandmother-04`, `cousin-04` and the cut captions' clips.

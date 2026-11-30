@@ -98,3 +98,85 @@ The eight skipped rows delete a direct quotation of real source wording (the chu
 - Unused voice clips are left in `voice-lines.json` and the audio folder; a later sweep can drop them.
 - With the note cards gone, the line that sends the player on between chapters is the next chapter's introduction. After the Annie papers chapter the player is no longer told "Go back to Rose Hall by day" by Mrs Lindo or the card; the chapter 5 introduction says "Back at Rose Hall, in daylight. The book had names in it."
 - The mirror look now has one line left. It reads "Some guides say her face shows in a mirror at night." The point that no old paper says it is made by Miss Bryan in the talk before it and by the journal page "How a ghost story is told".
+
+---
+
+## Round 2 (30 November 2026): the rest of the report
+
+The owner said to do the rest and that new voice clips will be recorded where needed. Applied here: the second-tier rows, the 8 quotation rows round 1 skipped, and film retiming where the film is plain data or every clock constant could be shifted. Files touched: `games/rose-hall/src/content.js`, `games/rose-hall/src/steps.js` and `games/rose-hall/src/places.js` (only the clock constants of the films that were retimed). Whole lines or captions were deleted; nothing was reworded. No card was changed, so **no card clip needs recording** for this game. No engine, voice or index file was touched.
+
+### 1. The 8 quotation rows (confirmed in the source before cutting)
+
+| row | where the same wording is still shown or read | cut |
+|---|---|---|
+| Rosa Palmer inscription, look `monument` lines 2 and 3 | The film "The white monument" reads it in three captions (t=25.5, 31.5, 36.5: "Near this place are deposited the Remains of Mrs Rosa Palmer,", "who died on the first day of May 1790.", "Her manners were open, cheerful and agreeable."), and the journal page "Rosa Palmer" (deeper) carries it whole. | yes |
+| Waddell "rats, bats, and owls", look `window` line 4 | Journal page "Rose Hall Great House" (deeper): "In August 1830 Hope Waddell preached in the house, “unoccupied, save by rats, bats, and owls”." The film "Rose Hall at night" says it stood empty by 1830. | yes |
+| film `pages` captions 3 to 7 (t=12.3, 16.3, 21, 26.5, 33) | Chapter 5 looks: `celia` ("Grasscutter", "weakly"), `dorinda` ("Hospital Attendant and Midwife", "thot proper to abscond", 21 April 1830), `heads` ("Head Driver", "Head Penkeeper"), `archey` ("sent to Falmouth Workhouse for punishment", 1823). Each is read aloud at its stone. | yes |
+
+Nothing had to be kept. 29.2 s.
+
+Exact text deleted:
+
+- steps.js `monument` lines: “Near this place are deposited the Remains of Mrs Rosa Palmer, who died on the first day of May 1790.” (7.7 s) and “Her manners were open, cheerful and agreeable.” (2.7 s). The look now opens on "Rosa Palmer was the first lady of Rose Hall. Her stone praises her."
+- steps.js `window` lines: `"In 1830 a preacher found it empty, " + Q("save by rats, bats, and owls") + "."` (5.0 s)
+- content.js film `pages` captions: `[12.3, "Celia: “Grasscutter”. The book says “weakly”.", "pages-11"]` (2.3), `[16.3, "Dorinda: “Hospital Attendant and Midwife”.", "pages-16"]` (1.9), `[21, "George Stennet: “Head Driver”. Aaron: “Head Penkeeper”."]` (2.7), `[26.5, "21 April 1830. Dorinda “thot proper to abscond”. She ran."]` (3.8), `[33, "Archey: “sent to Falmouth Workhouse for punishment”, 1823.", "pages-32"]` (3.1)
+
+### 2. Second-tier rows applied (21 rows, 64.6 s)
+
+| where | exact text deleted | secs |
+|---|---|---|
+| content.js talk 13 guide line 4 | Miss Bryan: Look at the cup, and read the card. | 3.1 |
+| content.js talk 15 guide line 3 | Miss Bryan: Hold the candle up. Look closely. | 2.3 |
+| content.js talk 25 guide line 1 | Miss Bryan: That is the legend, as the tour tells it. | 3.5 |
+| steps.js look `bedroom` line 4 | Like the “dungeon”, it belongs to the tour, not the record. | 4.2 |
+| content.js film `legend` caption 6 (t=41) | LEGEND. Who says? Nobody wrote it down at the time. | 3.8 |
+| content.js film `aisle` caption 2 (t=6.5) | White limestone, cut in neat blocks. | 2.3 |
+| content.js talk 32 warden line 6 | Sister Reid: Read the stone and judge for yourself. | 2.7 |
+| content.js talk 36 warden line 3 | Sister Reid: Annie was buried in Montego Bay, in July 1846. | 3.5 |
+| content.js talk 40 archivist line 5 | Mrs Lindo: Four papers are on the long table. Read them in order. | 4.2 |
+| content.js talk 43 cousin line 4 | You: Two books on the other table. Let us see. | 3.5 |
+| content.js talk 55 guide line 1 | Miss Bryan: Now you have met some of them. | 2.7 |
+| content.js talk 55 guide line 5 | You: Running away twenty-six times says a lot, though. | 3.1 |
+| content.js talk 55 guide line 6 | Miss Bryan: It does. Hercules never stopped trying. | 2.3 |
+| content.js talk 56 cousin line 1 | Tia: So there is no witch. | 1.9 |
+| content.js talk 60 guide line 4 | Miss Bryan: Read the card, then decide for yourself. | 2.7 |
+| content.js talk 64 cousin line 2 | Tia: Legend or record? Answer fast. | 1.9 |
+| steps.js look `tomb` line 3 | She was buried in Montego Bay churchyard on 9 July 1846. | 4.2 |
+| steps.js look `names` line 1 (the `say` key) | Miss Bryan points to the names. | 2.3 |
+| steps.js look `clothes` line 1 (the `say` key) | Miss Bryan points to the card. | 2.3 |
+| steps.js look `tomb` line 1 (the `say` key) | Miss Bryan points to the tomb. | 2.3 |
+| steps.js look `built` line 1 (the `say` key) | Miss Bryan points from the card to the house. | 3.5 |
+| steps.js look `freedom` line 1 (the `say` key) | Miss Bryan points to the card. | 2.3 |
+
+Conversations after the cuts (none is empty): stage 13 has 2 lines, 15 has 1, 25 has 4, 32 has 5, 36 has 1, 40 has 3, 43 has 1, 55 has 3, 56 has 4, 60 has 2, 64 has 2. The looks `tomb` and `monument` keep their card (the tomb look has one line, "No tombstone of hers has survived. Nobody knows when this tomb was built.").
+
+### 3. Second-tier rows skipped (3 rows, 23.1 s): quiz 4, 5 and 7
+
+The engine plays only the first four quiz questions (`QUIZ_MAX = 4`, `engine/quiz.js` `trimQuiz`). Questions 5 and 7 are never played, so cutting them saves nothing. Cutting question 4 (the Rosa Palmer monument) would only swap in question 6 (the 208 names) and so save about 1 s, and it would need new clips for the swapped-in question and its replies. Not worth a re-recording. The quiz is unchanged. If the owner wants a shorter quiz, lower the number of questions in the engine, for every game.
+
+### 4. Films retimed (shots, captions, sound cues, lens keys and the place's own clock constants moved together)
+
+The three films below were checked by `?shot=film&key=<film>&at=<seconds>` at the moments named; the page had no errors. Moved captions keep their old voice clip by naming it as the third field (the `retime-captions.mjs` convention), so **no clip needs recording**.
+
+| film | old | new | what moved |
+|---|---|---|---|
+| `legend` (The shadow show) | 48 s | **42 s** | Caption (t=41) cut. Last two shots 36 and 48 became 34 and 42; lens keys the same. In `places.js` the tall shadow (the last one, at t 33 to 47.5) now fades 38.5 to 41 (was 45 to 47.5) and walks across during 34 to 39 (was 39 to 45). The other shadows (t 1 to 31) are unchanged. |
+| `arrive` (Rose Hall at night) | 46 s | **38 s** | Captions: 26.5 to 21 (clip `arrive-26_5`), 40 to 32 (clip `arrive-40`); 0, 6.5, 13 unchanged. Shots 0, 9, 18, 27, 36, 46 became 0, 7.5, 15, 22.5, 30, 38. Lens keys 0, 18, 36, 46 became 0, 15, 30, 38. Sounds: begin 1, owl 4, steps 12 to 10, steps 19 to 16, owl 24 to 20, steps 30 to 25, sad 41 to 34. The place has no clock constants (night switch only). |
+| `aisle` (The white monument) | 46 s | **39 s** | Caption (t=6.5) cut, and round 1 had cut t=12.5. Captions: 19 to 11 (clip `aisle-19`), 25.5 to 17.5, 31.5 to 23.5, 36.5 to 28.5, 41.5 to 33.5 (clips `aisle-25_5`, `aisle-31_5`, `aisle-36_5`, `aisle-41_5`). Shots 0, 10, 19, 25, 33, 40, 46 became 0, 6, 11, 17, 25, 32, 39; lens keys 0, 19, 25, 33, 40, 46 became 0, 11, 17, 25, 32, 39. Sounds: door 0.5, steps 3, 6, 9, bell 13, sad 29. In `places.js` the monument lamp glow now starts at t 10 and ramps over 3 s (was 18 and 3 s). |
+| `pages` (The estate's own book) | 53 s | **19 s** | Captions 3 to 7 cut (see 1), and round 1 had cut t=38.3 and t=47.2. Left: t=0, t=5.5, and "Over 90 people died here in fourteen years." moved from 43.5 to 13.5 (clip `pages-42`). Shots 0, 8, 18, 30, 42, 51 became 0, 3, 6.5, 10.5, 15, 18.5; lens keys 0, 8, 18, 42, 51 became 0, 3, 6.5, 15, 18.5. Sounds: begin 0.5, leaf 3, 7, 11, 15, sad 15.5. In `places.js` the four page turns (`TURNS`) moved from 14.5, 24.5, 35, 44 to 3.5, 7.5, 11.5, 15.5. |
+
+Film picture time is **55 s shorter in all** (legend 6, arrive 8, aisle 7, pages 34). The caption clips keep 0.6 s of breath after each other as before; the narrator clips are 3 to 6.6 s long and the closest caption gap is 4.9 s, so nothing waits on speech.
+
+Not done to the score: `scores/score-<film>.mp3` for these four films are still the old lengths and now stop where the film ends. `python3 tools/audio/make-score.py rose-hall legend arrive aisle pages` makes them again at the new lengths (it was not run: it writes under `site/`).
+
+### 5. Checks
+
+- Build: `node tools/build.mjs rose-hall --dev` built without errors.
+- `npm test`: 358 pass, 1 fail. The one failure is `nanny: every character line has a recording` (a Nanny Town line, `SAY.n7`), from another game being edited in the same tree; Rose Hall's own line check passes and its content lint has 0 findings.
+- Scripted playthrough, `?auto=1` (Chromium, software GL, 64 s): reached `AUTO END 66`, no page errors, no console errors, `FLOW 0`, no STALL. The autoplayer skips film and look animations, so the retimed films were looked at by `?shot=film` poses (aisle at 14 s, legend at 40 s, pages at 12 s) and not played in real time or heard.
+
+### 6. Notes for the owner
+
+- Talk 15 (Miss Bryan in the drawing-room), 36 (Sister Reid) and 43 (Tia) are now one line each. Talk 13 now ends on the player's question "Is that written down anywhere?", and the coffee look that follows answers it. Read them once in the game.
+- The monument look no longer reads the inscription aloud; the film just before it does. The look's card is still there, and the inscription is on the journal's Rosa Palmer page.
+- The film "The estate's own book" now has three captions and runs 19 s. Chapter 5 reads each entry at its stone.
