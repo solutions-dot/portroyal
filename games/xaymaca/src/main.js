@@ -140,7 +140,7 @@ function body(spec) {
   const m = skClone(bases[spec.bodyId || spec.base].scene);
   m.traverse((o) => {
     if (!o.isMesh) return;
-    if (o.userData.measureOnly || /^SkirtSeat/.test(o.name)) o.visible = false;
+    if (o.userData.measureOnly || /^SkirtSeat/.test(o.name) || (spec.hide && spec.hide.includes(o.material && o.material.name))) o.visible = false;   /* spec.hide: parts left off this person (the park visitor's cap, owner, 29 November 2026) */
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;

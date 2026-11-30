@@ -1168,8 +1168,10 @@ function today() {
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });
-  crowd(Q, "xa_visitor", -2.6, -1.6, face(-2.6, -1.6, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });
-  crowd(Q, "xa_girl", -1.6, -2.4, face(-1.6, -2.4, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });   /* beside the visitor, looking at the house (not running about: the girl-stride fault, docs/TODO.md) */
+  /* a visitor and his daughter look at the round house from its south side, off the line from the path to the house: at (-2.6, -1.6) he stood right in
+     front of the house close-up's camera (owner, 29 November 2026: "this man is blocking the house view") */
+  crowd(Q, "xa_visitor", -3.7, -6.0, face(-3.7, -6.0, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] }, { raw: true });   /* the full body (the crowd copy merges the cap into one material, so it could not be left off) */
+  crowd(Q, "xa_girl", -3.0, -6.6, face(-3.0, -6.6, -6, -4), { kind: "watch", at: [-6, -4], react: ["Point", "HeadTurn"], every: [5, 9] });   /* beside the visitor, looking at the house (not running about: the girl-stride fault, docs/TODO.md) */
   Q.keepOff.push({ at: [-3.6, -2.4], r: 0.9 }, { at: [3.6, -4.2], r: 0.9 });
   return Q;
 }
