@@ -377,3 +377,7 @@ The nineteen findings were one thing: the Journal button's count badge hangs ove
 ## The mule (27 November 2026)
 
 The mule car's two mules are the shared rigged mule (`engine/mule.js`, Quaternius, CC0) with no pack saddle; their harness (collar, hames, back band, breeching, traces) was refitted to its body and rides on its spine (`userData.back`), joined into one mesh per material (`bake`).
+
+## Story lines read aloud (30 November 2026)
+
+`say(who, text)` used to read only named speakers; a line the story tells (who is empty: "Midnight. In Kingston, the last tram is done for the night.", "A special train came at ten to twelve. It brought coffins for the men.") showed with no voice. It now goes through `SV.line('', text)` in the Narrator voice, and its 15 told lines were recorded (`docs/AUDIO.md`, "Story captions and two-way lines recorded"). The player's own lines still keep the murmur.

@@ -103,5 +103,320 @@
   "text": "Who you are. You are a child on a sugar estate in Jamaica, about seventeen thirty. You and your Mama are enslaved. Tonight you walk to freedom. You, Mama and the people you meet are fictional.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Night on the estate. The cane stands taller than you.",
+  "stem": "n-b8121b63",
+  "text": "Night on the estate. The cane stands taller than you.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Talk to Mama and Quamin first.",
+  "stem": "n-ad1eccc7",
+  "text": "Talk to Mama and Quamin first.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Not yet. People here still need you.",
+  "stem": "n-9eaaaff4",
+  "text": "Not yet. People here still need you.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Quamin moves like a shadow. Follow him.",
+  "stem": "n-986ea981",
+  "text": "Quamin moves like a shadow. Follow him.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The cart road. A lantern swings in the dark.",
+  "stem": "n-52e64432",
+  "text": "The cart road. A lantern swings in the dark.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Wait in the shadows. Let the light pass.",
+  "stem": "n-fe41d197",
+  "text": "Wait in the shadows. Let the light pass.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Now! Cross while the light is far.",
+  "stem": "n-c9308aaf",
+  "text": "Now! Cross while the light is far.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Too close! Back into the shadows.",
+  "stem": "n-7c4950cd",
+  "text": "Too close! Back into the shadows.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Across. The cane is behind you now.",
+  "stem": "n-cc6ec9d6",
+  "text": "Across. The cane is behind you now.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Cold water. Step from stone to stone.",
+  "stem": "n-ece7309e",
+  "text": "Cold water. Step from stone to stone.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The trail climbs into the forest. Fireflies blink.",
+  "stem": "n-9ac9dba2",
+  "text": "The trail climbs into the forest. Fireflies blink.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The sky turns from black to rose.",
+  "stem": "n-14589cee",
+  "text": "The sky turns from black to rose.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Mountain after mountain, as far as you can see.",
+  "stem": "n-5665ef63",
+  "text": "Mountain after mountain, as far as you can see.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Far above, a horn calls.",
+  "stem": "n-a3fe2270",
+  "text": "Far above, a horn calls.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "One path. Steep, and no wider than you.",
+  "stem": "n-304991b8",
+  "text": "One path. Steep, and no wider than you.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Smoke from cook fires. Voices. A town in the sky.",
+  "stem": "n-bcaa7782",
+  "text": "Smoke from cook fires. Voices. A town in the sky.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Everyone turns toward the high rock.",
+  "stem": "n-e26a5062",
+  "text": "Everyone turns toward the high rock.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A woman stands there, looking over the valley.",
+  "stem": "n-00b37c4e",
+  "text": "A woman stands there, looking over the valley.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "That is Nanny. Her people call her Granny Nanny.",
+  "stem": "n-2e1230e0",
+  "text": "That is Nanny. Her people call her Granny Nanny.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Mist fills the valley like a white sea.",
+  "stem": "n-e7008b36",
+  "text": "Mist fills the valley like a white sea.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Far down, something moves. A thin red line.",
+  "stem": "n-352510c1",
+  "text": "Far down, something moves. A thin red line.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Soldiers. A far horn has seen them too.",
+  "stem": "n-ba5826b5",
+  "text": "Soldiers. A far horn has seen them too.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Listen to the call. Then blow it back.",
+  "stem": "n-71f1abb5",
+  "text": "Listen to the call. Then blow it back.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Horns answer from every ridge.",
+  "stem": "n-e810e20b",
+  "text": "Horns answer from every ridge.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Leaves on your back. You look like a bush.",
+  "stem": "n-3ce636f5",
+  "text": "Leaves on your back. You look like a bush.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The forest is still. Not a leaf moves.",
+  "stem": "n-39a39bb8",
+  "text": "The forest is still. Not a leaf moves.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "They come up the path, one by one.",
+  "stem": "n-86d7f908",
+  "text": "They come up the path, one by one.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A drum taps. A trumpet calls.",
+  "stem": "n-4f626225",
+  "text": "A drum taps. A trumpet calls.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Cubbenah nods.",
+  "stem": "n-2d6145d1",
+  "text": "Cubbenah nods.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Horns answer from every side. Not a person can be seen.",
+  "stem": "n-a88855c6",
+  "text": "Horns answer from every side. Not a person can be seen.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The soldiers stop. They look up into the trees.",
+  "stem": "n-935551a3",
+  "text": "The soldiers stop. They look up into the trees.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Smoke and thunder. Stay low!",
+  "stem": "n-0cdc76bb",
+  "text": "Smoke and thunder. Stay low!",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Cubbenah nods again.",
+  "stem": "n-aba10f19",
+  "text": "Cubbenah nods again.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The bush falls away. The hillside is full of people.",
+  "stem": "n-dae68ae7",
+  "text": "The bush falls away. The hillside is full of people.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The soldiers turn. They go back down the mountain.",
+  "stem": "n-f7027261",
+  "text": "The soldiers turn. They go back down the mountain.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The path is empty. Birds begin to sing.",
+  "stem": "n-4839787b",
+  "text": "The path is empty. Birds begin to sing.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The horn again. Close, and fast.",
+  "stem": "n-bcf639bf",
+  "text": "The horn again. Close, and fast.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "A boom shakes the hill. Then another.",
+  "stem": "n-5c06bd7b",
+  "text": "A boom shakes the hill. Then another.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Go! Up the back trail!",
+  "stem": "n-3777d025",
+  "text": "Go! Up the back trail!",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Behind you, the night glows orange.",
+  "stem": "n-e22e5c9a",
+  "text": "Behind you, the night glows orange.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "People climb in a long line, quiet and quick.",
+  "stem": "n-626d789d",
+  "text": "People climb in a long line, quiet and quick.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "The sun comes up over the ridge.",
+  "stem": "n-5c2e8cc2",
+  "text": "The sun comes up over the ridge.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Far below, soldiers stand in an empty town.",
+  "stem": "n-2553ee3e",
+  "text": "Far below, soldiers stand in an empty town.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Six years later. A new town, by a river.",
+  "stem": "n-5cb9f856",
+  "text": "Six years later. A new town, by a river.",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "key": "Today, the town is called Moore Town.",
+  "stem": "n-05e83117",
+  "text": "Today, the town is called Moore Town.",
+  "emotion": "neutral",
+  "speed": 0.93
  }
 ]

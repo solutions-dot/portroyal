@@ -27,10 +27,26 @@ export function storyLines(game) {
     /* { who: 'X', ..., text: '...' } with who first, on one line or several */
     for (const x of src.matchAll(new RegExp(String.raw`who:\s*(?:${STR}|([A-Z][A-Z0-9_]*))\s*,(?:\s*[a-z]+:\s*(?:true|false|\d+|'[^']*'|"[^"]*"),)*?\s*text:\s*(?:${STR})`, "g"))) {
       const w = who(x[1], x[2], x[3], x[4]); if (w === undefined) continue; out.push({ who: w, text: norm(unq(x[5] ?? x[6] ?? x[7] ?? "")), file: f, line: src.slice(0, x.index).split("\n").length, dynamic: x[7] !== undefined && /\$\{/.test(x[0]), sourced: /sourced:\s*true/.test(x[0]) }); }
+    /* { who: 'X', text: cond ? '...' : '...' }: a line the story picks one of two ways; both need a clip (Nanny Town's Cubbenah, 30 November 2026: "this line wasnt read") */
+    for (const x of src.matchAll(new RegExp(String.raw`who:\s*(?:${STR}|([A-Z][A-Z0-9_]*))\s*,\s*text:\s*[^?{}\n]{1,80}\?\s*(?:${STR})\s*:\s*(?:${STR})`, "g"))) {
+      const w = who(x[1], x[2], x[3], x[4]); if (w === undefined) continue; const line = src.slice(0, x.index).split("\n").length;
+      for (const t of [x[5] ?? x[6] ?? x[7], x[8] ?? x[9] ?? x[10]]) if (t !== undefined) out.push({ who: w, text: norm(unq(t)), file: f, line, dynamic: /\$\{/.test(t) }); }
     /* L("X", "...") across lines */
     for (const x of src.matchAll(new RegExp(String.raw`\bL\(\s*(?:${STR}|([A-Z][A-Z0-9_]*))\s*,\s*(?:${STR})`, "g"))) {
       const w = who(x[1], x[2], x[3], x[4]); if (w === undefined) continue; out.push({ who: w, text: norm(unq(x[5] ?? x[6] ?? x[7] ?? "")), file: f, line: src.slice(0, x.index).split("\n").length }); }
   }
+  return out;
+}
+/* Captions the story tells, shown by a game's say(): its SAY table in content.js, and words written into say('...') or Bog Walk's say('', '...'). Each is read
+   by the Narrator from its plain words, so each needs a clip (owner, 30 November 2026: Nanny Town's and Bog Walk's story captions had none, "these cinematics
+   arent read either"). A game's own layout self-test (a say() on a line that also calls check()) is not play. */
+export async function toldCaptions(game) {
+  const dir = `${ROOT}${game}/src/`, out = []; if (!existsSync(dir)) return out;
+  try { const C = await import(`${ROOT}${game}/src/content.js`); for (const [k, v] of Object.entries(C.SAY || {})) if (typeof v === "string" && norm(v).length > 3) out.push({ text: norm(v), where: "SAY." + k }); } catch { /* no content module */ }
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".js") && !SKIP_FILES.test(f))) { const src = readFileSync(dir + f, "utf8");
+    for (const x of src.matchAll(new RegExp(String.raw`\bsay\(\s*(?:''\s*,\s*)?(?:'((?:\\.|[^'\\])+)'|"((?:\\.|[^"\\])+)")\s*(?:\)|,(?!\s*['"\x60]))`, "g"))) {   /* a string followed by another string is Bog Walk's speaker, not the words */
+      const ln = src.slice(src.lastIndexOf("\n", x.index) + 1, src.indexOf("\n", x.index)); if (/\bcheck\(/.test(ln)) continue;
+      const t = norm(unq(x[1] ?? x[2])); if (t.length > 3 && /[a-z]/i.test(t)) out.push({ text: t, where: `${f}:${src.slice(0, x.index).split("\n").length}` }); } }
   return out;
 }
 function playerNames(game) { const n = new Set(NEVER); const dir = `${ROOT}${game}/src/`; if (!existsSync(dir)) return n;
@@ -46,6 +62,7 @@ export async function coverage(game) {
   for (const l of storyLines(game)) if (!l.dynamic) check(l.who, l.text, `${l.file}:${l.line}`, l.sourced);
   try { const C = await import(`${ROOT}${game}/src/content.js`); if (C.FLAVOUR) { const r = await againLines(game); for (const o of r.all) check(o.who, o.text, "repeat line"); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } } catch { /* not a FLAVOUR game */ }
   try { const r = await laterLines(game); for (const o of r.all) if (o.who) check(o.who, o.text, "repeat line"); else if (!keys.has(norm(o.text))) missing.push({ who: "(Narrator)", text: o.text, where: "repeat line" }); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } catch { /* not a LATER game */ }
+  for (const c of await toldCaptions(game)) if (!seen.has(c.text)) { seen.add(c.text); if (keys.has(c.text)) voiced++; else missing.push({ who: "(Narrator)", text: c.text, where: c.where }); }
   return { game, voiced, missing };
 }
 if (/coverage\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */

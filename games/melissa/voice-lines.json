@@ -152,5 +152,40 @@
   "text": "Who you are. In this story you are a made-up child. The family is made up too. In nineteen fifty-one you are Hattie, aged ten. In nineteen eighty-eight you are Pearl, aged twelve. In twenty twenty-five you are Pearl's child. The storms are real. The family is not.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Tuesday afternoon. The wind has gone.",
+  "stem": "n-13df3deb",
+  "text": "Tuesday afternoon. The wind has gone.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "The land is brown. The trees are bare. Water stands in the yards.",
+  "stem": "n-e46cce38",
+  "text": "The land is brown. The trees are bare. Water stands in the yards.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "Most roofs are gone. One board house lies flat.",
+  "stem": "n-8456a3f9",
+  "text": "Most roofs are gone. One board house lies flat.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "Trees and poles lean the way the wind blew.",
+  "stem": "n-075b0034",
+  "text": "Trees and poles lean the way the wind blew.",
+  "emotion": "sympathetic",
+  "speed": 0.93
+ },
+ {
+  "key": "But people are out already, clearing the lane together.",
+  "stem": "n-95cafe93",
+  "text": "But people are out already, clearing the lane together.",
+  "emotion": "sympathetic",
+  "speed": 0.93
  }
 ]

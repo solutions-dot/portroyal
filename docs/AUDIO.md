@@ -92,6 +92,20 @@ Owner: "please fix those discrepancies.. we need a unified platform". Each game'
 - **Every game uses `voices/index.json` with `"who|words"` keys.** Xaymaca now does too: its 97 clips are indexed that way, its dialogue calls `SV.line`, and `line-voices.js` and `tools/xaymaca/voice-coverage.mjs` are gone. Its lip tracks now cover 19 clips that had none.
 - To voice a new line: record it, add it to the game's `voice-again.json` (or its cast), `fetch-lines.mjs`, `balance-dir.mjs`, `lipsync.mjs`, then `coverage.mjs` must show 0.
 
+## Story captions and two-way lines recorded (30 November 2026)
+
+The owner found lines shown with no voice: Cubbenah's "You chose the watch. I am glad." in Nanny Town ("this line wasnt read"), and Nanny Town's story captions ("these cinematics arent read either"). The check above missed both kinds:
+- **A line written as a choice** (`text: s.job === 'watch' ? '...' : '...'`) was skipped by the line collectors, so neither branch was recorded.
+- **Story captions shown by a game's `say()`** were not counted at all: `tools/audio/voice-lines.mjs` never read Nanny Town's `SAY` table, so none of its 45 captions had a clip; Melissa's five after-the-storm captions had none; and Bog Walk's `say()` never voiced a line with no speaker (its 15 told lines were silent by design).
+
+Recorded the same day, through the Cartesia MCP, mono 64 kbps 44.1 kHz, then `balance-dir.mjs --write` (-19 LUFS) and, for the character lines, `lipsync.mjs`:
+- Nanny Town: all 45 `SAY` captions in the Narrator voice (`06d22dff-...`, speed 0.93, calm; urgent lines such as "Now! Cross while the light is far." with anticipation), and both Cubbenah lines in his own voice (`2bd626f2-4c0c-44f0-940b-034afd5701eb`, speed 0.97: "You chose the watch. I am glad." happy, "Today you watch with me." calm).
+- Melissa: the five after-the-storm captions ("Tuesday afternoon. The wind has gone." and the four after it), Narrator, sympathetic.
+- Bog Walk: its 15 told lines, Narrator; its `say()` now reads a line with no speaker through `SV.line('', text)`.
+Stems are `n-<sha1 of the words, 8>` for the Narrator and `c-<sha1 of "who|words", 8>` for a character, listed in each game's `voice-lines.json` and `voice-cast.json`. Words were checked against clip length (every clip 0.25 to 0.8 s a word); no offline speech model was available to transcribe them.
+
+`tools/audio/coverage.mjs` now also finds both kinds, so `tests/voice-coverage.mjs` fails on them: both branches of a two-way line, and every story caption (`toldCaptions`: a game's `SAY` table, and words written into `say('...')` or Bog Walk's `say('', '...')`; a string followed by another string is Bog Walk's speaker; a game's own layout self-test, a `say()` on a line that also calls `check()`, is not play). All sixteen games report 0 without a recording. Info cards are read too (every `CARDS` entry in every game has a clip; Nanny Town's two old warning cards do not, and do not show, since warning cards are off).
+
 ## The "Mom" voice (29 November 2026)
 
 The owner added a new saved voice, "Mom" (an older lady, 70s to 80s, Cartesia `94c16693-c1c0-4321-a4bb-70a41729cd0d`), so the grandmothers do not all sound the same: "Old Jamaican lady" had six of them. Kendal's Gran (32 lines) and Eventide's Miss Iris (20 lines) now speak in it, story and repeat lines alike (`tools/audio/kendal-cast.mjs`, `tools/audio/eventide-cast.mjs`, then `tools/audio/recast-voice.mjs`). Still on "Old Jamaican lady": Morant Bay's Gran, Grandma Adina, Windrush's Pearl and Tivoli's Miss Pearl.
