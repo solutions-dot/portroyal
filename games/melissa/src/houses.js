@@ -104,7 +104,20 @@ export function tankOnStand() {
   cyl(0.62, 0.62, 1.15, m, 0, 2.15, 0, g, 18); cyl(0.5, 0.58, 0.12, m, 0, 2.78, 0, g, 18); cyl(0.14, 0.14, 0.08, solid(0x1a1c20, 0.5), 0, 2.88, 0, g, 10);
   cyl(0.04, 0.04, 0.5, solid(0x4a6a8a, 0.5), 0.62, 1.72, 0, g, 6).rotation.z = PI / 2; return g;
 }
-export function waterDrum(c = 0x2a6ab0) { const g = grp(); cyl(0.3, 0.3, 0.88, solid(c, 0.55), 0, 0.44, 0, g, 14); cyl(0.31, 0.31, 0.06, solid(0x1a2a4a, 0.6), 0, 0.9, 0, g, 14); cyl(0.31, 0.31, 0.05, solid(0x1a2a4a, 0.6), 0, 0.05, 0, g, 14); for (const y of [0.3, 0.6]) cyl(0.31, 0.31, 0.03, solid(0x1a2a4a, 0.6), 0, y, 0, g, 14); cyl(0.025, 0.025, 0.14, solid(0xb0b0b0, 0.4, 0.6), 0.34, 0.2, 0, g, 6).rotation.z = PI / 2; return g; }
+export function waterDrum(c = 0x2a6ab0, open = false) { const g = grp();
+  if (open) {
+    const body = solid(c, 0.55, 0, { side: THREE.DoubleSide });
+    mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.88, 20, 1, true), body, 0, 0.44, 0, g);
+    cyl(0.29, 0.29, 0.025, body, 0, 0.017, 0, g, 20);
+    const rim = mesh(new THREE.TorusGeometry(0.3, 0.015, 6, 20), body, 0, 0.88, 0, g);
+    rim.rotation.x = Math.PI / 2;
+    const water = cyl(0.288, 0.288, 0.006, solid(0x6294a5, 0.3), 0, 0.05, 0, g, 20);
+    water.visible = false;
+    g.userData.water = water;
+  } else {
+    cyl(0.3, 0.3, 0.88, solid(c, 0.55), 0, 0.44, 0, g, 14);
+    cyl(0.31, 0.31, 0.06, solid(0x1a2a4a, 0.6), 0, 0.9, 0, g, 14);
+  } cyl(0.31, 0.31, 0.05, solid(0x1a2a4a, 0.6), 0, 0.05, 0, g, 14); for (const y of [0.3, 0.6]) cyl(0.31, 0.31, 0.03, solid(0x1a2a4a, 0.6), 0, y, 0, g, 14); cyl(0.025, 0.025, 0.14, solid(0xb0b0b0, 0.4, 0.6), 0.34, 0.2, 0, g, 6).rotation.z = PI / 2; return g; }
 export function jug(c = 0x6ab4e8) { const g = grp(); box(0.22, 0.3, 0.16, solid(c, 0.4, 0, { transparent: true, opacity: 0.85 }), 0, 0.15, 0, g); cyl(0.04, 0.04, 0.05, solid(0x2a6ab0, 0.5), 0, 0.325, 0, g, 8); return g; }
 export function standpipeTap() { const g = grp(); cyl(0.06, 0.07, 0.95, solid(0x3a4a5a, 0.5, 0.4), 0, 0.48, 0, g, 8); box(0.2, 0.07, 0.07, solid(0x3a4a5a, 0.5, 0.4), 0.06, 0.92, 0, g); cyl(0.02, 0.02, 0.14, solid(0xb8b8b8, 0.4, 0.6), 0.14, 0.82, 0, g, 6); box(0.7, 0.1, 0.6, solid(0x8a8a82, 0.95), 0, 0.05, 0, g); return g; }
 

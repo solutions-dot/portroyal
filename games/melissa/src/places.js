@@ -12,8 +12,8 @@ import { makeDoor } from '../../../engine/door.js';
 import { createSea } from '../../../engine/sea.js';
 import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { palm, tree, banana, bush, hillRing, scatter, pole, lantern, bucket, crate, barrel, sack } from './props.js';
-import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tarpMesh, bigDish, waterTruck, car, zincFence, flattenedHouse, WIND_LEAN, zincHeap } from './houses.js';
-import { makeTree, dryLeafMat } from '../../../engine/flora.js';
+import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, snappedPalm, fallenTree, cutLogs, leaningPole, tarpOnGround, clothes, kerosene, tankOnStand, waterDrum, jug, standpipeTap, plywood, goBag, radio, roofOf, bread, tins, tarpMesh, bigDish, waterTruck, car, zincFence, flattenedHouse, WIND_LEAN, zincHeap } from './houses.js';
+import { makeTree, barkMat, dryLeafMat } from '../../../engine/flora.js';
 import { bougainvillea, breadfruit } from '../../../engine/plants.js';
 import { cv } from './gfx.js';
 import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
@@ -34,13 +34,39 @@ function softEdge() { if (_soft) return _soft; const n = 96, d = new Uint8Array(
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x - n / 2 + 0.5) / (n / 2), dy = (y - n / 2 + 0.5) / (n / 2), a = Math.atan2(dy, dx), rr = Math.hypot(dx, dy), edge = 0.74 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7 + 2) + 0.04 * (h(x, y) - 0.5), k = Math.max(0, Math.min(1, (edge - rr) / 0.16)); d.set([255, 255, 255, Math.round(k * k * (3 - 2 * k) * 255)], (y * n + x) * 4); }
   _soft = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); _soft.magFilter = _soft.minFilter = THREE.LinearFilter; _soft.needsUpdate = true; return _soft; }
 const wetPatch = (hex, rough, metal, opacity) => { const m = solid(hex, rough, metal, { transparent: true, opacity }); m.map = softEdge(); m.depthWrite = false; return m; };
+export function makeMeal() {
+  const plate = grp();
+  cyl(0.16, 0.124, 0.024, solid(0xe7dfc5, 0.35), 0, 0.012, 0, plate, 20);
+  const food = [[-0.048, -0.025, 0xd6b98a], [0.055, -0.026, 0x8b502e], [0, 0.063, 0x537b40]];
+  for (const [x, z, colour] of food) mesh(new THREE.SphereGeometry(0.057, 8, 6), solid(colour), x, 0.035, z, plate).scale.y = 0.4;
+  return plate;
+}
+
+function bucketStation(parent, x, y, z, count, base = 0) {
+  const group = grp(parent, x, base, z);
+  group.userData.noBatch = true;
+  group.userData.soft = true;
+  const buckets = Array.from({ length: count }, (_, i) => {
+    const pail = bucket();
+    pail.position.x = i * 0.52;
+    pail.userData.handle.rotation.x = -Math.PI / 2;
+    pail.userData.water.visible = false;
+    group.add(pail);
+    return pail;
+  });
+  const stream = cyl(0.017, 0.022, 1, solid(0x91bdce, 0.3), 0, 0, 0, group, 8);
+  stream.visible = false;
+  return { group, buckets, stream, spout: y - base };
+}
+
 function village({ id, year, phase }) {
   const g = grp(), walls = [], people = [], extras = [], y88 = year === 88, y51 = year === 51, old = y88 || y51, after = phase === 'after', today = phase === 'today', r = rng(y51 ? 51 : y88 ? 88 : after ? 7 : today ? 9 : 25);
   const wall = (x0, z0, x1, z1) => walls.push([x0, z0, x1, z1]), trunk = (x, z, rr = 0.55) => wall(x - rr, z - rr, x + rr, z + rr), swayAmp = after ? 0 : 1;
   groundPlane(g, 0, 900, T.grass([200, 200], after ? [118, 102, 70] :   /* brown and grey, not green: mud and dead leaf (the photographs) */ today ? [84, 122, 56] : [78, 116, 54]));
   lane(g, -70, 70, 0, 5.2, old ? 'dirt' : 'tar');
+  const stationClear = !after && !today ? [[5.8, 2.65, 10.3, 4.7]] : [];
   if (after) { blotches(g, [-46, -13, 52, 13], 46, { seed: 3, colors: [0x6a5a3a, 0x7a6a44, 0x5a4a30, 0x6a6040] }); for (const [x, z, s] of [[-18, 0.6, 3], [22, -1.2, 2.6], [36, 1.4, 3.2], [-34, -0.4, 2.4], [-6, 1.7, 1.8], [8, -1.6, 2.2], [-26, 1.3, 1.6], [47, -0.9, 2]]) { const m = mesh(new THREE.CircleGeometry(s * 0.6, 20), wetPatch(0x9aa7b0, 0.05, 0.3, 0.8), x, 0.03, z, g);   /* still, muddy water that mirrors the sky (it was dull, and there were four) */ m.rotation.x = -PI / 2; m.scale.y = 0.55; } }
-  else { grassField(g, [-46, -13, 52, 13], 1600, { seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7]], h: today ? 0.35 : 0.6 }); flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8]] }); }
+  else { grassField(g, [-46, -13, 52, 13], 1600, { seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7], ...stationClear], h: today ? 0.35 : 0.6 }); flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8], ...stationClear] }); }
   rockField(g, [-46, -13, 52, 13], 22, { seed: 6, clear: [[-70, -2.4, 70, 2.4], [34, -12, 54, -6], [24.8, -4.8, 27.2, -2.6]], size: 0.3, skip: [[21.9, 5.4, 23.7, 7.2]] });   /* skip: a neighbour's walk in the last chapter crossed a stone here (the audit) */   /* no stones in the road, in the houses along the far side or at the post (the audit found stones inside them) */
   g.add(hillRing(150, 16, 52, { seed: 4, base: after ? [0.4, 0.34, 0.24] :   /* the hills browned: the leaves are gone (NASA, "A Direct Hit on Jamaican Forests", 3 November 2025) */ [0.2, 0.42, 0.22], shape: y51 ? (x, z) => (-z - 0.13) * 5 : null }));   /* 1951: the hills stand only inland (z under -20), the other side is open */
   if (y51) {   /* the sea to the south: a strip of sand, then water */
@@ -68,6 +94,10 @@ function village({ id, year, phase }) {
   { const s = plane(3.4, 0.95, std(T.sign(y51 ? 'BAY CHURCH' : 'BREADNUT CORNER\nCOMMUNITY CHURCH', 1024, 286, '#f3ecd8', '#1c2a40', '700 84px Georgia, serif'), 0.9), 44, 4.13, -6.45, g);   /* the long name on two lines (on one line it ran off both ends of the board) */ s.rotation.y = 0; s.material = s.material.clone(); s.material.side = THREE.DoubleSide; box(0.06, 0.4, 0.06, WOODD, 43, 3.6, -6.5, g); box(0.06, 0.4, 0.06, WOODD, 45, 3.6, -6.5, g); }
 
   /* ---- the standpipe at the lane's edge, and the poles with wires ---- */
+  if (!old && !after && !today) {
+    box(3.12, 0.102, 0.63, solid(0x8a8a82), SPOT.standpipe[0] - 0.1, 0.051, SPOT.standpipe[1], g);
+    g.userData.bucketStation = bucketStation(g, SPOT.standpipe[0] + 0.14, 0.75, SPOT.standpipe[1], 3, 0.102);
+  }
   { const sp = standpipeTap(); put(sp, SPOT.standpipe[0], SPOT.standpipe[1], 0); wall(SPOT.standpipe[0] - 0.4, SPOT.standpipe[1] - 0.35, SPOT.standpipe[0] + 0.4, SPOT.standpipe[1] + 0.35); }
   const poleXs = y51 ? [] : [-44, -30, -16, -2, 12, 26, 40];   /* no poles or wires by the sea in 1951 */ poleXs.forEach((x, i) => { if (after && (i === 3 || i === 4)) return; const p = pole(7.2); put(p, x, -3.6, 0.1); p.rotation.y = PI / 2; if (after) p.rotation.x = 0.1 + (i % 3) * 0.05;   /* the poles left standing lean the way the wind blew */ wall(x - 0.2, -3.8, x + 0.2, -3.4); });
   const wireM = solid(0x1a1a1c, 0.6);
@@ -75,7 +105,37 @@ function village({ id, year, phase }) {
 
   /* ---- trees and plants ---- */
   const mango = after ? fallenTree({ len: 8.5, seed: 4 }) : mangoTree(6.6, 3);
-  if (after) { mango.rotation.y = PI / 2; mango.position.set(SPOT.mango[0], 0, SPOT.mango[1] + 1.0); mango.userData.noBatch = true; g.add(mango); wall(-13.2, -5.3, -10.8, 4.4); g.userData.fallen = mango; g.userData.treeWall = walls[walls.length - 1]; const lg = cutLogs({ seed: 3 }); lg.position.set(-12, 0, 4.6); lg.visible = false; lg.userData.noBatch = true; lg.userData.soft = true;   /* the logs take the fallen tree's place: the two are never seen together (engine/audit.js) */ g.add(lg); g.userData.logs = lg; }
+  if (after) {
+    mango.rotation.y = PI / 2;
+    mango.position.set(SPOT.mango[0], 0, SPOT.mango[1] + 1);
+    mango.userData.noBatch = true;
+    g.add(mango);
+    wall(-13.2, -5.3, -10.8, 4.4);
+    const treeWall = walls.at(-1);
+    wall(-13.55, 3.7, -10.35, 5.76);
+    Object.assign(g.userData, { fallen: mango, treeWall, treeRootWall: walls.at(-1) });
+
+    const logs = cutLogs({ seed: 3 });
+    logs.position.set(-14, 0, 5.6);
+    Object.assign(logs.userData, { noBatch: true, soft: true });
+    logs.visible = false;
+    g.add(logs);
+
+    const log = grp(g, -11.6, 0.27, 0.8);
+    const radius = 0.27;
+    const wood = solid(0xc8a070, 1);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, 1.55, 16),
+      [barkMat(), wood, wood],
+    );
+    trunk.rotation.z = PI / 2;
+    log.add(trunk);
+    // A rough strip of bark makes the rotation legible as the log rolls.
+    box(1.34, 0.04, 0.09, solid(0x463122, 1), 0, radius, 0, log);
+    Object.assign(log.userData, { noBatch: true, soft: true });
+    log.visible = false;
+    Object.assign(g.userData, { logs, roadLog: log, roadLogRadius: radius, roadLogWall: [-12.42, 0.5, -10.78, 1.1] });
+  }
   else { sw(put(mango, SPOT.mango[0], SPOT.mango[1] - 3.2), swayAmp); trunk(SPOT.mango[0], SPOT.mango[1] - 3.2, 0.5); }
   if (today && !after) { const st = stump(); put(st, -12, -0.5); }
   const veg = [[-34, -9, 'palm'], [-33, 9, 'palm'], [8, -9, 'tree'], [22, 10, 'palm'], [-14, 10, 'tree'], [26, -9, 'palm'], [-40, 4, 'tree'], [35, -4.8, 'palm'], [47, 7, 'palm'], [2, 11, 'banana'], [3, -9, 'banana'], [-18, -9, 'banana'], [-20, 8, 'banana'], [11, 10, 'banana'], [-37, -8.5, 'banana'], [-38, -6.5, 'banana'], [34, -9, 'banana'], [49, -2, 'tree']];
@@ -91,7 +151,7 @@ function village({ id, year, phase }) {
       put(sw(o, k === 'banana' ? 2.2 : 1), x, z, r() * 6); if (k !== 'banana') trunk(x, z, 0.4); }
   });
   const bushKeep = [];
-  scatter(g, (i) => { const b = bush(i, 1.0); return b; }, after ? 6 : 28, [-46, -13, 52, 13], [[-70, -3.4, 70, 3.4], [-30, -11, -22, -4], [12, -11, 20, -4], [-7, 4, -1, 11], [26, 5, 33, 11], [37, -14, 51, -4], [-14, -6, -10, 4]], 9).forEach((b) => bushKeep.push([b.position.x, b.position.z, 0.85]));   /* each bush is about 0.8 m round: its footprint keeps the crowd and anyone following you out of it (P.keepOut; ?test=audit, auditBodies) */
+  scatter(g, (i) => { const b = bush(i, 1.0); return b; }, after ? 6 : 28, [-46, -13, 52, 13], [[-70, -3.4, 70, 3.4], [-30, -11, -22, -4], [12, -11, 20, -4], [-7, 4, -1, 11], [26, 5, 33, 11], [37, -14, 51, -4], [-14, -6, -10, 4], ...stationClear], 9).forEach((b) => bushKeep.push([b.position.x, b.position.z, 0.85]));   /* each bush is about 0.8 m round: its footprint keeps the crowd and anyone following you out of it (P.keepOut; ?test=audit, auditBodies) */
   if (!after) for (const [x, z, s] of [[-16.5, -11.5, 1], [24, 11.5, 2], [-1.5, -10, 3]]) put(hibiscus(s), x, z);
   if (!after && !today) put(flameTree(6.5, 5), 4, -11.5);
   if (!old || after) for (let i = 0; i < 2; i++) put(croton(i + 1), -31 + i * 1.5, -4.6 + i * 0.2);
@@ -102,13 +162,83 @@ function village({ id, year, phase }) {
   /* ---- things people do or find, by chapter ---- */
   if (!after) {
     /* the standpipe's drums and the plywood for the windows: shown in the 'before' places only */
-    const drum = waterDrum(); drum.userData.noBatch = true; put(drum, SPOT.standpipe[0] + 1.0, SPOT.standpipe[1] + 0.1); wall(SPOT.standpipe[0] + 0.62, SPOT.standpipe[1] - 0.2, SPOT.standpipe[0] + 1.38, SPOT.standpipe[1] + 0.4); g.userData.drum = drum;
-    const ply = grp(g); const pw = [-27.9, -24.1].map((x) => { const pg = grp(ply, x, 0, SPOT.home[1] + 2.28); pg.visible = false; pg.userData.noBatch = true; const p = plywood(1.25, 1.05); p.position.set(0, 0.77, 0); pg.add(p); box(1.3, 0.06, 0.04, WOOD, 0, 0.82, 0.03, pg); return pg; });
-    ply.userData.noBatch = true; g.userData.boards = pw; const lean = plywood(1.2, 2.2); lean.position.set(-31.2, 0, -5.6); lean.rotation.set(-0.3, 0.5, 0); g.add(lean); wall(-31.9, -6.0, -30.5, -5.0);
+    const drum = waterDrum(undefined, old);
+    drum.userData.noBatch = true;
+    const drumX = SPOT.standpipe[0] + (g.userData.bucketStation ? 1.95 : 1);
+    const drumZ = SPOT.standpipe[1] + (g.userData.bucketStation ? 0.48 : 0.1);
+    put(drum, drumX, drumZ);
+    wall(drumX - 0.38, drumZ - 0.3, drumX + 0.38, drumZ + 0.3);
+    g.userData.drum = drum;
+    if (old) {
+      // A hose feeds the open drum from the standpipe.
+      const hoseCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(SPOT.standpipe[0] + 0.14, 0.75, SPOT.standpipe[1]),
+        new THREE.Vector3(drumX - 0.6, 0.66, drumZ - 0.03),
+        new THREE.Vector3(drumX - 0.22, 1.04, drumZ),
+        new THREE.Vector3(drumX, 1.01, drumZ),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 16, 0.025, 8, false), solid(0x34423d)));
+      const stream = cyl(0.015, 0.018, 1, solid(0x91bdce, 0.25), 0, 0, 0, drum, 8);
+      stream.visible = false;
+      drum.userData.stream = stream;
+    }
+    const ply = grp(g);
+    ply.userData.noBatch = true;
+    g.userData.boards = [-27.92, -24.08].map((x) => {
+      const board = grp(ply, x, 1.62, SPOT.home[1] + 2.34);
+      board.visible = false;
+      board.userData.noBatch = true;
+      const panel = plywood(1.25, 1.12);
+      panel.position.y = 0;
+      board.add(panel);
+      box(1.28, 0.07, 0.04, WOOD, 0, 0, 0.04, board);
+      box(0.025, 0.025, 0.012, solid(0x424449), 0.35, 0, 0.063, board);
+      return board;
+    });
+    const lean = plywood(1.2, 2.2);
+    lean.position.set(-31.2, 0, -5.6);
+    lean.rotation.set(-0.3, 0.5, 0);
+    g.add(lean);
+    wall(-31.9, -6.0, -30.5, -5.0);
     if (!old) {
     const ladder = grp(g, SPOT.raymond[0] - 1.3, 0, SPOT.raymond[1] + 2.3); for (const s of [-0.22, 0.22]) { const rl = box(0.05, 3.4, 0.05, WOOD, s, 1.55, 0.7, ladder); rl.rotation.x = -0.28; } for (let k = 0; k < 7; k++) box(0.44, 0.04, 0.04, WOOD, 0, 0.35 + k * 0.42, 0.7 - (0.35 + k * 0.42) * 0.28 + 0.06, ladder);
     wall(SPOT.raymond[0] - 1.6, SPOT.raymond[1] + 2.4, SPOT.raymond[0] - 1.0, SPOT.raymond[1] + 3.1);
-    const bag = goBag(); bag.userData.noBatch = true; put(bag, -22.7, -4.35); g.userData.bag = bag; { const rd = radio(); rd.position.set(-25.2, 0.28, -5.4); rd.rotation.y = 0.3; g.add(rd); g.userData.radio = rd; }
+    const bag = goBag(); bag.userData.noBatch = true; put(bag, -22.7, -4.35); g.userData.bag = bag;
+    const radioStand = grp(g, 34, 0, -3.25);
+    box(0.85, 0.07, 0.52, WOOD, 0, 0.86, 0, radioStand);
+    for (const x of [-0.34, 0.34]) for (const z of [-0.2, 0.2]) box(0.06, 0.85, 0.06, WOODD, x, 0.425, z, radioStand);
+    wall(33.53, -3.57, 34.47, -2.94);
+    const rd = radio();
+    rd.position.set(0, 0.9, 0);
+    radioStand.add(rd);
+    g.userData.radio = rd;
+
+    const roof = bl.userData.roof;
+    const sheet = roof.userData.sheets.find((entry) => entry.side > 0 && entry.i === 2).m;
+    sheet.userData.noBatch = true;
+    const work = grp(sheet.parent, sheet.position.x, 0, 0.89);
+    work.userData.noBatch = true;
+    const nail = cyl(0.013, 0.013, 0.17, solid(0x454d52, 0.45, 0.45), 0, 0.105, 0, work, 8);
+    cyl(0.029, 0.029, 0.015, nail.material, 0, 0.083, 0, nail, 8);
+    nail.visible = false;
+    const hammer = grp(work, 0.22, 0.36, 0);
+    box(0.41, 0.045, 0.045, WOOD, 0, 0, 0, hammer);
+    box(0.11, 0.12, 0.105, nail.material, -0.22, 0, 0, hammer);
+    hammer.visible = false;
+    // Keep both hands in the small work area so the nail reads as a handoff.
+    const hands = [1, -1].map((side) => {
+      const hand = grp(work);
+      const skin = solid(side > 0 ? 0x865e46 : 0x78523e);
+      const palm = mesh(new THREE.SphereGeometry(1, 10, 7), skin, 0, 0, 0, hand);
+      palm.scale.set(0.061, 0.035, 0.049);
+      const thumb = mesh(new THREE.SphereGeometry(1, 8, 6), skin, -side * 0.04, 0.022, 0, hand);
+      thumb.scale.set(0.034, 0.023, 0.027);
+      const sleeve = cyl(0.043, 0.052, 0.79, solid(side > 0 ? 0x3f617a : 0x835747), side * 0.43, 0, 0.008, hand, 10);
+      sleeve.rotation.z = -side * Math.PI / 2;
+      hand.visible = false;
+      return hand;
+    });
+    g.userData.roofRepair = { sheet, work, nail, hammer, hands };
     }
     if (y51) { const cn = dugOut(); cn.userData.noBatch = true; put(cn, 10, 13.4, 0); g.userData.canoe = cn; }   /* a canoe on the sand, to be hauled up the beach */
     if (y88) { const cl = grp(g, -20, 0, -9); for (const x of [-1.6, 1.6]) box(0.08, 2.0, 0.08, WOOD, x, 1.0, 0, cl); box(3.2, 0.02, 0.02, solid(0xd8d0b8, 1), 0, 1.9, 0, cl); const rag = grp(cl); rag.userData.noBatch = true; hangLine(rag, { x: -1.5, y: 1.88, z: 0, length: 3.0, seed: 7 }); g.userData.washing = rag; wall(-21.8, -9.3, -18.2, -8.7); }
@@ -117,24 +247,94 @@ function village({ id, year, phase }) {
     /* wreckage: loose zinc, planks, branches, clothes, a mattress, a leaning pole with wires down */
     const keep = [[-30, -11, -22, -4.5], [-7, 4.7, -1, 10.8], [12.8, -11, 19.4, -4.5], [27, 5.6, 33, 11], [38, -14, 50, -4], [-13.4, -5.4, -10.6, 4.5], [-4.5, -4.2, 3.6, 3.2]];
     const free = (x, z) => !keep.some((k) => x > k[0] - 0.8 && x < k[2] + 0.8 && z > k[1] - 0.8 && z < k[3] + 0.8) && !walls.some((w) => x > w[0] - 0.7 && x < w[2] + 0.7 && z > w[1] - 0.7 && z < w[3] + 0.7);
-    let n = 0, tries = 0; while (n < 84 && tries++ < 900) {   /* wreckage everywhere, not a few pieces (it was 38) */ const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z)) continue; const k = r(); const o = k < 0.5 ? zincSheet({ len: 1.8 + r() * 1.6, curl: 0.1 + r() * 0.6, seed: n + 1, rgb: r() < 0.5 ? [150, 154, 150] : [160, 120, 100] }) : k < 0.78 ? plank(1 + r() * 1.5, n) : branch(1.6 + r() * 1.6, n); put(o, x, z, r() * 6); n++; }
-    for (const [x, z] of [[-26.8, -3.0], [-31.8, -1.2], [35, 3.4], [-2.8, 5.5]]) { if (free(x, z) || true) put(clothes(), x, z, r() * 6); }
+    const laneDebris = [
+      { item: grp(g), early: true, count: 0 },
+      { item: grp(g), early: false, count: 0 },
+    ];
+    const roadMud = [];
+    const placeDebris = (item, x, z, yaw) => {
+      put(item, x, z, yaw);
+      if (Math.abs(z) < 3.1) {
+        const batch = laneDebris[Math.abs(z) < 1.05 ? 0 : 1];
+        batch.item.add(item);
+        batch.count++;
+      }
+    };
+    let n = 0, tries = 0;
+    while (n < 84 && tries++ < 900) {
+      const x = -44 + r() * 94, z = -12.5 + r() * 25;
+      if (!free(x, z)) continue;
+      const k = r();
+      const item = k < 0.5
+        ? zincSheet({ len: 1.8 + r() * 1.6, curl: 0.1 + r() * 0.6, seed: n + 1, rgb: r() < 0.5 ? [150, 154, 150] : [160, 160, 100] })
+        : k < 0.78 ? plank(1 + r() * 1.5, n) : branch(1.6 + r() * 1.6, n);
+      placeDebris(item, x, z, r() * 6);
+      n++;
+    }
+    for (const [x, z] of [[-26.8, -3], [-31.8, -1.2], [35, 3.4], [-2.8, 5.5]]) placeDebris(clothes(), x, z, r() * 6);
+
+    // Hand-placed scraps make the cleanup visible from the log and along the player's route.
+    placeDebris(branch(1.85, 11), -8.1, 0.2, 0.4);
+    placeDebris(zincSheet({ len: 1.45, curl: 0.14, seed: 31 }), -14.9, 1.9, 0.45);
+    placeDebris(plank(1.7, 18), -16.6, 0.7, 0.86);
+    placeDebris(zincSheet({ len: 1.6, curl: 0.12, seed: 51 }), 9.4, -0.9, 0.58);
+    const piles = grp(g);
+    piles.userData.soft = true;
+    piles.visible = false;
+    for (const [x, z, seed] of [[-17.6, 5.1, 9], [5, 5.2, 12]]) {
+      const pile = zincHeap({ seed, n: 7, spread: 0.95 });
+      pile.position.set(x, 0, z);
+      piles.add(pile);
+    }
+    Object.assign(g.userData, { laneDebris, roadMud, cleanupPiles: piles });
     /* mud across the lane where the water ran (Black River's roads were "thick with mud": Gleaner, 2 November 2025), torn branches and leaves over
        everything, and one board house flat on the ground beside its floor (Gleaner, 29 October 2025: "wooden houses had been flattened") */
-    for (const [x, z, sx, sz, ry] of [[-38, 0.4, 9, 3.6, 0.1], [-6, -0.6, 12, 4.2, -0.06], [15, 0.8, 8, 3.2, 0.12], [41, -0.3, 10, 4, -0.1], [-24, 1.6, 6, 2.6, 0.3]]) { const m = mesh(new THREE.CircleGeometry(0.5, 22), wetPatch(0x5c4630, 0.5, 0, 0.85), x, 0.026, z, g); m.rotation.x = -PI / 2; m.rotation.z = ry; m.scale.set(sx, sz, 1); m.userData.wets = true; }
+    for (const [x, z, sx, sz, ry] of [[-38, 0.4, 9, 3.6, 0.1], [-6, -0.6, 12, 4.2, -0.06], [15, 0.8, 8, 3.2, 0.12], [41, -0.3, 10, 4, -0.1], [-24, 1.6, 6, 2.6, 0.3]]) { const m = mesh(new THREE.CircleGeometry(0.5, 22), wetPatch(0x5c4630, 0.5, 0, 0.85), x, 0.026, z, g); m.rotation.x = -PI / 2; m.rotation.z = ry; m.scale.set(sx, sz, 1); m.userData.wets = true; m.userData.noBatch = true; roadMud.push({ patch: m, width: sx, length: sz }); }
     const nearFolk = (x, z, d) => [[38.4, 1.4], [2.7, 5.4], [40.4, 5.1], [-16.3, 8.5], ...people.map((q) => [q.x, q.z])].some(([px, pz]) => Math.hypot(px - x, pz - z) < d);   /* nothing lies where people stand or walk (the audit, 29 November 2026) */
     { let k = 0, t2 = 0; while (k < 54 && t2++ < 900) { const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z) || Math.abs(z) < 3.3 || nearFolk(x, z, 3.2)) continue; const br = makeTree({ kind: 'broad', h: 1.6 + r() * 1.6, seed: k + 40, bare: true }); br.position.set(x, 0.12, z); br.rotation.set((r() - 0.5) * 0.4, r() * 6, 1.35 + r() * 0.3); g.add(br); k++; } }   /* torn limbs lying where they fell, bare like the trees */
     { let k = 0, t2 = 0; while (k < 16 && t2++ < 400) { const x = -44 + r() * 94, z = -12.5 + r() * 25; if (!free(x, z) || !free(x + 2.2, z) || !free(x - 2.2, z) || !free(x, z + 2.2) || !free(x, z - 2.2) || Math.abs(z) < 3.2 || nearFolk(x, z, 3) || veg.some((v) => Math.hypot(v[0] - x, v[1] - z) < 2.6)) continue; const hp = zincHeap({ seed: k + 3, n: 5 + (k % 4), spread: 1.4 + r() }); hp.position.set(x, 0, z); hp.rotation.y = r() * 6; g.add(hp); k++; } }   /* heaps of twisted zinc and broken timber */
     /* brown water standing in the yards (the photographs show it among the houses for days): shallow sheets off the lane, to walk through */
     for (const [x, z, sx, sz, ry] of [[-37, 8.5, 15, 7, 0.2], [20, -8.6, 16, 6.5, -0.1], [3, 9.6, 12, 5.5, 0.05], [-17, -9.4, 11, 5, 0.15], [45, -9.5, 10, 5, 0]]) { const m = mesh(new THREE.CircleGeometry(0.5, 28), wetPatch(0xa8a595, 0.04, 0.35, 0.94), x, 0.06, z, g); m.rotation.x = -PI / 2; m.rotation.z = ry; m.scale.set(sx, sz, 1); }
     { const fh = flattenedHouse({ w: 4.6, d: 3.8, seed: 5 }); put(fh, 46, 10.6, 0.12); wall(42.8, 7.9, 49.2, 13.2); for (const [x, z] of [[43.4, 7.6], [48.2, 7.8]]) put(clothes(), x, z, r() * 6); }   /* clothes laid out to dry on the wreck (Gleaner: residents dried clothes on the rubble) */
-    put(mattress(0xd8c8a0), -31.4, -2.4, 0.4); put(mattress(0xc8d8d0), 15, 4.2, -0.5);
+    placeDebris(mattress(0xd8c8a0), -31.4, -2.4, 0.4); put(mattress(0xc8d8d0), 15, 4.2, -0.5);
     { const lp = leaningPole({ lean: 0.38, seed: 3 }); put(lp, -2, -3.6, 0); lp.rotation.y = 0; wall(-9.4, -4.0, 0.4, -3.0); }   /* the wire's side of the lane edge: it lies along the north verge */
     put(tarpOnGround(), 24.5, -6.7, 0.3);
     { const tm = tarpMesh(6.4, 4.4, 2.7, 1.25); tm.position.set(SPOT.home[0], 0, SPOT.home[1]); tm.visible = false; tm.userData.noBatch = true; g.add(tm); g.userData.tarpHome = tm; }
     { const hang = grp(g, SPOT.home[0] + 1.6, 2.74, SPOT.home[1] + 2.42); hang.userData.noBatch = true; const zs = zincSheet({ len: 1.1, curl: 0.12, seed: 7 }); zs.rotation.x = PI / 2; zs.position.set(0, -0.62, 0.02); hang.add(zs); hang.rotation.x = 0.12; g.userData.hang = hang; }   /* a sheet of zinc torn loose, hanging from the front eave by its last nail: it swings when you look at the house */
     { const hl = new THREE.PointLight(0xffd08a, 0, 9, 1.7); hl.position.set(SPOT.home[0], 2.0, SPOT.home[1] + 3.6); hl.visible = false; g.add(hl); g.userData.homeLamp = hl; }
-    { const tk = waterTruck(); tk.position.set(26, 0, 1.1); g.add(tk); wall(22.5, -0.1, 29.5, 2.3); }
+    // Root and trunk footprints interrupt the south-side detour around the fallen tree.
+    wall(0.22, -5.68, 2.78, -3.58);
+    trunk(-7.3, -7.3, 0.65);
+    wall(-8.72, 3.05, -7.05, 5.05);
+    wall(-16.65, -6, -13.55, -3.44);
+    const foodDrop = grp(g, -4.8, 0.78, 3.6);
+    box(0.52, 0.06, 0.48, WOOD, 0, -0.05, 0, foodDrop);
+    for (const x of [-0.19, 0.19]) for (const z of [-0.16, 0.16]) box(0.055, 0.7, 0.055, WOODD, x, -0.43, z, foodDrop);
+    wall(-5.12, 3.3, -4.48, 3.9);
+    const delivered = makeMeal();
+    delivered.visible = false;
+    delivered.userData.noBatch = true;
+    foodDrop.add(delivered);
+    const foodSource = grp(g, 44.75, 0.82, -3.54);
+    box(0.65, 0.055, 0.55, WOOD, 0, -0.025, 0, foodSource);
+    for (const x of [-0.26, 0.26]) for (const z of [-0.2, 0.2]) box(0.06, 0.8, 0.06, WOODD, x, -0.42, z, foodSource);
+    wall(44.4, -3.85, 45.1, -3.24);
+    const available = makeMeal();
+    available.userData.noBatch = true;
+    foodSource.add(available);
+    g.userData.meal = { available, delivered };
+    const tk = waterTruck();
+    tk.position.set(26, 0, 1.1);
+    g.add(tk);
+    wall(22.5, -0.1, 29.5, 2.3);
+    const outlet = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(22.64, 1.22, 0.8),
+      new THREE.Vector3(22.23, 1.19, 0.8),
+      new THREE.Vector3(21.92, 0.95, 0.8),
+      new THREE.Vector3(21.92, 0.71, 0.8),
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(outlet, 12, 0.04, 8, false), solid(0x303538)));
+    g.userData.bucketStation = bucketStation(g, 21.92, 0.71, 0.8, 2);
   }
   if (today) { const bd = grp(g, 36, 0, 3.4); box(0.12, 1.6, 0.12, WOODD, -0.9, 0.8, 0, bd); box(0.12, 1.6, 0.12, WOODD, 0.9, 0.8, 0, bd); const PLAN = ['1  Know your risk', '2  Make a family plan', '3  Keep a kit', '4  Fix the roof early', '5  Listen, and leave early'], pc = document.createElement('canvas'); pc.width = 512; pc.height = 270;
     const drawPlan = (lit) => { const x = pc.getContext('2d'); x.fillStyle = '#f3ecd8'; x.fillRect(0, 0, 512, 270); x.strokeStyle = '#1c2a40'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 260); x.fillStyle = '#1c2a40'; x.textAlign = 'center'; x.font = '700 34px Georgia, serif'; x.fillText('BREADNUT CORNER READY PLAN', 256, 48); x.textAlign = 'left'; x.font = '600 30px Georgia, serif';
@@ -159,16 +359,39 @@ function village({ id, year, phase }) {
     const fl = folk(5, 41, [-8, 4.2, 40, 5.4], { kids: 0.2 }); extras.push(...walkers(fl, 6, [-40, 3.8, 46, 6.4], 0.55, 6));
   } else if (after) {
     people.push(person('pearlA', 'pearl', 'Mum', 33.6, -1.4, PI * 0.5, { h: 1.75 }), person('winstonA', 'winston', 'Grandpa', 38.4, 1.4, -PI * 0.5, { h: 1.7 }), person('hyacinthA', 'hyacinth', 'Miss Hyacinth', -3.8, 4.2, PI, { h: 1.6 }), person('raymondA', 'raymond', 'Mr. Raymond', 17.5, -3.4, 0.3, { h: 1.84 }),
-      person('soldier', 'soldier', 'The soldier', 27.8, -2.2, 0.3, { h: 1.8, hidden: true, stage5: true }), person('youth', 'youth', 'Jordan', 41.4, 2.6, -0.4, { h: 1.65, hidden: true, stage5: true }));
+      person('soldier', 'soldier', 'The soldier', 27.8, -2.2, 0.3, { h: 1.8, hidden: true, stage5: true }), person('youth', 'youth', 'Jordan', -2.3, 1.2, -0.4, { h: 1.65, hidden: true, stage5: true }));
     extras.push(...walkers(folk(6, 51, [-10, 4.2, 46, 6.2], { kids: 0.15, anims: ['Idle', 'Talk1', 'Sad1', 'Idle'] }), 8, [-8, 3.9, 46, 6.4], 0.5, 5));
-    extras.push(extra('sawman', -14.6, 5.2, 0.2, 'Idle'), extra('lineman', 4.8, -2.4, PI * 0.5, 'Idle'), extra('soldier', 25.6, 3.4, PI, 'Talk2', { skin: 1.1 }));
+    extras.push(extra('lineman', 4.8, -2.4, PI * 0.5, 'Idle'), extra('soldier', 25.6, 3.4, PI, 'Talk2', { skin: 1.1 }));
   } else {
+    const kit = grp(g, 31, 0.85, 3.1);
+    kit.userData.noBatch = true;
+    box(1.65, 0.08, 0.72, WOOD, 0, -0.04, 0, kit);
+    for (const x of [-0.72, 0.72]) for (const z of [-0.28, 0.28]) box(0.07, 0.8, 0.07, WOODD, x, -0.45, z, kit);
+    wall(30.1, 2.68, 31.9, 3.5);
+    const bag = goBag();
+    bag.position.set(-0.54, 0, -0.06);
+    kit.add(bag);
+    const contents = grp(kit);
+    contents.visible = false;
+    const torch = grp();
+    cyl(0.038, 0.037, 0.22, solid(0x263541), 0, 0.02, 0, torch, 10).rotation.x = Math.PI / 2;
+    cyl(0.058, 0.046, 0.045, solid(0x526170), 0, 0.02, 0.115, torch, 12).rotation.x = Math.PI / 2;
+    const items = [jug(), tins(3), torch, radio()];
+    items.forEach((item, index) => {
+      item.position.set(-0.19 + index * 0.25, 0, -0.13);
+      item.scale.setScalar(0.72);
+      contents.add(item);
+    });
+    box(0.23, 0.035, 0.14, solid(0xe2dbc3), 0.24, 0.02, 0.19, contents);
+    box(0.065, 0.025, 0.12, solid(0x222b35), 0.51, 0.018, 0.18, contents);
+    box(0.085, 0.07, 0.08, solid(0xefe8dc), -0.015, 0.035, 0.18, contents);
+    g.userData.familyKit = { kit, contents };
     people.push(person('teacher', 'teacher', 'Miss Campbell', 33.4, 4.4, PI, { h: 1.7 }), person('student', 'student', 'Andre', 38.6, 4.3, PI * 1.2, { h: 1.55 }), person('winstonT', 'winston', 'Grandpa', -23.2, -3.0, -0.3, { h: 1.7 }));
     extras.push(...walkers(folk(6, 61, [-10, 4.2, 40, 6.2], { kids: 0.25 }), 9, [-8, 3.9, 40, 6.4], 0.55, 6));
   }
   const env = after ? ENV.after : today ? ENV.day : y88 ? ENV.calm : ENV.calm;
   return { id, keepOut: bushKeep, group: g, tarpHome: g.userData.tarpHome, homeLamp: g.userData.homeLamp, walls, bounds: { x0: -46, x1: 51, z0: -12.6, z1: 12.4 }, start: { x: !after ? -35 : 36, z: 0.4, yaw: -PI / 2 }, people, extras, env, eye: 1.32,
-    spots: { standpipe: [SPOT.standpipe[0], SPOT.standpipe[1] - 1.1], shop: [SPOT.shop[0], SPOT.shop[1] - 3.2], boards: [-26, -3.7], bag: [-22.7, -3.6], ladder: [SPOT.raymond[0] - 1.3, SPOT.raymond[1] + 3.6], washing: [-20, -7.6], home: [-26, -3.4], hyacinth: [-4, 4.4], clifford: [SPOT.raymond[0], -3.6], church: [44, -3.8], wire: [-4, -2.0], tree: [-12, 5.0], tarp: [-26, -3.6], truck: [24, 2.2], plan: [36, 2.2], canoe: [10, 10.4] },
+    spots: { standpipe: [SPOT.standpipe[0], SPOT.standpipe[1] - 1.1], shop: [SPOT.shop[0], SPOT.shop[1] - 3.2], boards: [-26, -3.7], bag: [-22.7, -3.6], ladder: [SPOT.raymond[0] - 1.3, SPOT.raymond[1] + 3.6], washing: [-20, -7.6], home: [-26, -3.4], hyacinth: [-4.2, 2.4], clifford: [SPOT.raymond[0], -3.6], church: [44, -3.8], radio: [34, -2.35], wire: [-4, -2.0], tree: [-12, 5.0], tarp: [-26, -3.6], truck: [21.5, -0.45], plan: [36, 2.2], canoe: [10, 10.4] },
     titleView: { x: -33, y: 1.5, z: 3, pitch: 0.02, yaw: -PI / 2 + 0.15 }, tick: () => {} };
 }
 export const buildYard51 = () => village({ id: 'yard51', year: 51, phase: 'before' });
@@ -227,7 +450,32 @@ export function buildHall() {
   box(2.2, 0.35, D - 1.2, WOOD, W / 2 - 1.4, 0.175, 0, g); walls.push([W / 2 - 2.5, -D / 2 + 0.6, W / 2, D / 2 - 0.6]);
   const lec = grp(g, W / 2 - 1.0, 0.35, 0); box(0.7, 1.0, 0.5, WOODD, 0, 0.5, 0, lec); const cross = grp(g, W / 2 - 0.12, 2.3, 0); box(0.1, 1.2, 0.5, WOODD, 0, 0, 0, cross); box(0.1, 0.5, 1.0, WOODD, 0, 0.2, 0, cross);
   const tableX = 3.15, tableZ = -D / 2 + 0.85;
-  const tbl = grp(g, tableX, 0, tableZ); box(1.8, 0.07, 0.8, WOOD, 0, 0.78, 0, tbl); for (const x of [-0.8, 0.8]) for (const z of [-0.32, 0.32]) box(0.07, 0.76, 0.07, WOODD, x, 0.38, z, tbl); const brd = bread(); brd.position.set(-0.58, 0.815, 0); tbl.add(brd); for (let i = 0; i < 3; i++) { const j = jug(); j.position.set(-0.2 + i * 0.25, 0.815, 0.05); tbl.add(j); } const kt = grp(tbl, 0.63, 0.815, 0); cyl(0.14, 0.17, 0.26, solid(0xc8c8c0, 0.4, 0.5), 0, 0.13, 0, kt, 10); walls.push([tableX - .95, tableZ - .45, tableX + .95, tableZ + .45]);
+  const tbl = grp(g, tableX, 0, tableZ); box(1.8, 0.07, 0.8, WOOD, 0, 0.78, 0, tbl); for (const x of [-0.8, 0.8]) for (const z of [-0.32, 0.32]) box(0.07, 0.76, 0.07, WOODD, x, 0.38, z, tbl); const brd = bread(); brd.position.set(-0.28, 0.815, -0.21); tbl.add(brd); for (let i = 0; i < 3; i++) { const j = jug(); j.position.set(-0.2 + i * 0.25, 0.815, 0.05); tbl.add(j); } const kt = grp(tbl, 0.63, 0.815, 0); cyl(0.14, 0.17, 0.26, solid(0xc8c8c0, 0.4, 0.5), 0, 0.13, 0, kt, 10); walls.push([tableX - .95, tableZ - .45, tableX + .95, tableZ + .45]);
+  const supplies = grp(g, tableX, 0.815, tableZ);
+  supplies.userData.noBatch = true;
+  const blanket = grp(supplies, -0.65, 0, -0.21);
+  box(0.37, 0.065, 0.27, solid(0x9f5345), 0, 0.0325, 0, blanket);
+  box(0.34, 0.055, 0.25, solid(0x456274), 0, 0.0925, 0, blanket);
+  const cups = [-0.1, 0.13].map((x) => {
+    const cup = grp(supplies, x, 0, 0.26);
+    const tin = solid(0x999da1, 0.52, 0.35, { side: THREE.DoubleSide });
+    mesh(new THREE.CylinderGeometry(0.074, 0.057, 0.13, 12, 1, true), tin, 0, 0.065, 0, cup);
+    cyl(0.057, 0.057, 0.012, tin, 0, 0.006, 0, cup, 12);
+    const water = cyl(0.066, 0.066, 0.004, solid(0x6ca2b7, 0.28), 0, 0.015, 0, cup, 12);
+    water.visible = false;
+    return water;
+  });
+  const stream = cyl(0.011, 0.015, 1, solid(0x91bdce, 0.3), 0, 0, 0.26, supplies, 8);
+  stream.visible = false;
+  const pitcher = grp();
+  const enamel = solid(0xd3dcd2, 0.45, 0.12, { side: THREE.DoubleSide });
+  mesh(new THREE.CylinderGeometry(0.095, 0.068, 0.25, 14, 1, true), enamel, 0, 0.125, 0, pitcher);
+  cyl(0.068, 0.068, 0.012, enamel, 0, 0.006, 0, pitcher, 14);
+  const handle = mesh(new THREE.TorusGeometry(0.059, 0.012, 6, 14), enamel, 0.09, 0.135, 0, pitcher);
+  handle.scale.x = 0.65;
+  pitcher.position.set(0.57, 0, 0.25);
+  supplies.add(pitcher);
+  g.userData.hallSupplies = { supplies, blanket, cups, stream, pitcher };
   const dr = waterDrum(); dr.position.set(3.87, 0, -1.75); g.add(dr); walls.push([3.52, -2.10, 4.22, -1.4]);
   /* the pews: rows of benches facing the platform. Each pew is a bench with a back; people sit on it at the heights the audit expects. */
   const pew = (x, z, n) => { const p = grp(g, x, 0, z); p.rotation.y = PI / 2; const L = n * 0.78 + 0.2; for (const zz of [-0.17, 0, 0.17]) box(L, 0.06, 0.16, WOOD, 0, seat - 0.03, zz, p); box(L, 0.4, 0.05, WOOD, 0, seat + 0.3, -0.25, p); for (const sx of [-L / 2 + 0.1, L / 2 - 0.1]) { box(0.07, seat, 0.5, WOODD, sx, seat / 2, 0, p); box(0.07, 0.62, 0.06, WOODD, sx, seat + 0.2, -0.26, p); } return { x, z, n }; };
@@ -242,7 +490,7 @@ export function buildHall() {
   const place = (who, look, label, x, z, extra2 = {}) => person(who, look, label, x, z, PI / 2, { h: 1.7, ...extra2 });
   const sat = (i, who, look, label, o = {}) => { const s = seats[i]; s.taken = true; return person(who, look, label, s.x, s.z, PI / 2, { anim: 'SitIdle', seat, h: 1.35, ...o }); };
   people.push(sat(2, 'gloria', 'gloria', 'Gran', { h: 1.4 }), sat(4, 'winstonH', 'winston', 'Grandpa', { h: 1.4 }), sat(7, 'hyacinthH', 'hyacinth', 'Miss Hyacinth', { h: 1.3 }),
-    person('pearlH', 'pearl', 'Mum', -3.2, 0.3, PI / 2, { h: 1.75 }), person('pastor', 'pastor', 'Pastor Gayle', W / 2 - 3.2, 1.4, -PI / 2, { h: 1.85 }), person('simone', 'simone', 'Nurse Simone', 3.4, 3.1, PI, { h: 1.72 }),
+    person('pearlH', 'pearl', 'Mum', -3.2, 0.3, PI / 2, { h: 1.75 }), person('pastor', 'pastor', 'Pastor Gayle', -4.65, -0.45, PI / 2, { h: 1.85 }), person('simone', 'simone', 'Nurse Simone', -2.05, -0.72, 0.5, { h: 1.72 }),
     person('keisha', 'keisha', 'Keisha', -4.6, 0.4, PI / 2, { h: 1.0, anim: 'Idle' }), person('marlonH', 'marlon', 'Marlon', -4.4, -0.7, PI * 0.5, { h: 1.45 }));
   const crowd = folk(26, 77, [0, 0, 1, 1], { anims: ['SitIdle', 'SitTalk'], kids: 0, elders: 0.28 }); let ci = 0;
   for (let i = 0; i < seats.length && ci < crowd.length; i++) { if (seats[i].taken || i % 4 === 1) continue; const e = crowd[ci++]; Object.assign(e, { x: seats[i].x, z: seats[i].z, ry: PI / 2, anim: ['SitIdle', 'SitTalk'][i % 2], seated: true, seat, props: undefined }); extras.push(e); }

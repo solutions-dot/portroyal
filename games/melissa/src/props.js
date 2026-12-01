@@ -135,7 +135,7 @@ export function suitcase(c = 0x6b4a30) {
 export function bucket(c = 0x9aa09a) {
   const g = grp(), m = solid(c, 0.4, 0.5, { side: THREE.DoubleSide }); mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.3, 14, 1, true), m, 0, 0.15, 0, g); cyl(0.15, 0.15, 0.012, solid(c, 0.4, 0.5), 0, 0.006, 0, g, 14);
   const rim = mesh(new THREE.TorusGeometry(0.2, 0.01, 5, 16), solid(c, 0.4, 0.5), 0, 0.3, 0, g); rim.rotation.x = Math.PI / 2; const wl = mesh(new THREE.CircleGeometry(0.19, 14), solid(0x4a6a78, 0.2, 0.1), 0, 0.25, 0, g); wl.rotation.x = -Math.PI / 2;   /* water near the top */
-  for (const s of [-1, 1]) box(0.012, 0.05, 0.04, M.iron, s * 0.205, 0.28, 0, g); bail(g, 0.29, 0.205, 0.2, M.iron, M.wood); g.userData.handleY = 0.49; return g;
+  for (const s of [-1, 1]) box(0.012, 0.05, 0.04, M.iron, s * 0.205, 0.28, 0, g); g.userData.handle = bail(g, 0.29, 0.205, 0.2, M.iron, M.wood); g.userData.handleY = 0.49; g.userData.water = wl; return g;
 }
 /* a hurricane lamp: a tank for the oil, a burner, a glass globe in a wire guard, a cap with a chimney, two side tubes and a wire bail to carry it by.
    Its handle is 0.32 above the ground. userData.flame is the glow. */

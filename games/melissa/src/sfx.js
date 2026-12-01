@@ -1,10 +1,10 @@
 /* games/melissa/src/sfx.js: the weather's and the village's sounds, made in code on top of engine/audio.js (no audio files).
-   Beds (always running, we only turn them up and down): wind, a thin howl, a deep roar, rain, a rattling roof, a generator, a helicopter far off, a chainsaw, a hymn.
+   Beds (always running, we only turn them up and down): wind, a thin howl, a deep roar, rain, a rattling roof, a generator, a helicopter far off, a hymn.
    One-shots: a zinc sheet banging, a tree cracking, a roof groaning, a gust, hammering, a radio being tuned, a phone, a bell. */
 import { AU, out, tone, noiseHit, chan, noiseSrc, setG, placeAt } from '../../../engine/audio.js';
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
-const B = {}, NAMES = ['wind', 'howl', 'roar', 'rain', 'rattle', 'gen', 'heli', 'saw', 'hymn', 'cricket'];
+const B = {}, NAMES = ['wind', 'howl', 'roar', 'rain', 'rattle', 'gen', 'heli', 'hymn', 'cricket'];
 
 /* a slow wobble on any parameter: an oscillator through a gain onto the param */
 function lfo(param, hz, depth, type = 'sine') { const c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = hz; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); return o; }
@@ -25,18 +25,16 @@ export function initBeds() {
   { const o = c.createOscillator(), lp = c.createBiquadFilter(), am = c.createGain(), lv = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 58; lp.type = 'lowpass'; lp.frequency.value = 420; am.gain.value = 0.6; lv.gain.value = 0; lfo(am.gain, 24, 0.4); o.connect(lp); lp.connect(am); am.connect(lv); lv.connect(AU.master); o.start(); B.gen = lv; B.genO = o; }
   /* a helicopter, far off: a low thump at about 11 beats a second on soft noise */
   { const lp = c.createBiquadFilter(), am = c.createGain(), lv = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 420; am.gain.value = 0.5; lv.gain.value = 0; lfo(am.gain, 10.5, 0.5); noiseSrc('brown').connect(lp); lp.connect(am); am.connect(lv); lv.connect(AU.master); B.heli = lv; }
-  /* a chainsaw: a buzzing saw that revs and eases */
-  { const o = c.createOscillator(), bp = c.createBiquadFilter(), am = c.createGain(), lv = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 118; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.2; am.gain.value = 0.55; lv.gain.value = 0; lfo(o.frequency, 0.4, 26); lfo(am.gain, 33, 0.45, 'square'); o.connect(bp); bp.connect(am); am.connect(lv); lv.connect(AU.master); o.start(); B.saw = lv; }
   /* a hymn: slow chords of soft waves */
   { const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.value = 0; lp.connect(g); g.connect(AU.master); const oscs = [];
     for (const f of [146.8, 220, 293.7, 369.99]) for (const det of [-5, 6]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; const og = c.createGain(); og.gain.value = 0.2; o.connect(og); og.connect(lp); o.start(); oscs.push(o); }
     B.hymn = g; B.hymnOscs = oscs; B.hymnT = 0; }
   /* crickets: the engine's bed (engine/audio.js AU.ch.cricket); this game's own copy was never turned up */
-  B.levels = {}; B.scale = { wind: 0.5, howl: 0.09, roar: 0.9, rain: 0.16, rain2: 0.2, rattle: 0.12, gen: 0.06, heli: 0.45, saw: 0.15, hymn: 0.05 };
+  B.levels = {}; B.scale = { wind: 0.5, howl: 0.09, roar: 0.9, rain: 0.16, rain2: 0.2, rattle: 0.12, gen: 0.06, heli: 0.45, hymn: 0.05 };
 }
 export function setBeds(l, tc = 0.4) {
   if (!AU.ctx || !B.ok) return; const lv = { ...l }; if (lv.rain !== undefined && lv.rain2 === undefined) lv.rain2 = lv.rain;
-  for (const k of ['wind', 'howl', 'roar', 'rain', 'rain2', 'rattle', 'gen', 'heli', 'saw', 'hymn']) { const v = (lv[k] || 0) * (B.scale[k] || 1); if (B.levels[k] !== v) { B.levels[k] = v; setG(B[k], v, tc); } }
+  for (const k of ['wind', 'howl', 'roar', 'rain', 'rain2', 'rattle', 'gen', 'heli', 'hymn']) { const v = (lv[k] || 0) * (B.scale[k] || 1); if (B.levels[k] !== v) { B.levels[k] = v; setG(B[k], v, tc); } }
 }
 export function hush(tc = 0.15) { setBeds({}, tc); for (const k of ['sea', 'surf', 'wind', 'crowd', 'room', 'traffic', 'cricket']) if (AU.ch[k]) setG(AU.ch[k], 0, tc); }
 /* the hymn walks slowly through four chords; call from the loop while it plays */
@@ -67,7 +65,6 @@ export function radioTune() { if (!live()) return; for (let i = 0; i < 5; i++) {
 export function phoneRing(n = 2) { if (!live()) return; for (let i = 0; i < n; i++) { for (const d of [0, 0.16, 0.32]) { tone(1100, 1100, 0.1, 'sine', 0.05, 0, i * 1.2 + d); tone(1450, 1450, 0.1, 'sine', 0.04, 0, i * 1.2 + d); } } }
 export function chime(f = 660) { if (!live()) return; tone(f, f, 0.5, 'sine', 0.06, 0); tone(f * 1.5, f * 1.5, 0.7, 'sine', 0.04, 0, 0.14); }
 export function churchBell(n = 3) { if (!live()) return; for (let i = 0; i < n; i++) for (const [m, v] of [[1, 0.1], [2.0, 0.05], [2.76, 0.035], [4.1, 0.02]]) tone(196 * m, 196 * m * 0.998, 3.2, 'sine', v, 0, i * 2.2); }
-export function sawStart() { if (!live()) return; for (let i = 0; i < 3; i++) { tone(90 + i * 20, 160 + i * 30, 0.3, 'sawtooth', 0.05, 0.3, i * 0.35); noiseHit(1200, 1, 0.25, 0.07, 0.3, i * 0.35); } }
 export function thump(vol = 0.16) { if (!live()) return; tone(110, 70, 0.22, 'sine', vol, -0.2); noiseHit(180, 1.5, 0.08, vol * 0.4, -0.2); }
 export function creakDoor() { if (!live()) return; tone(180, 320, 0.5, 'sawtooth', 0.025, 0.2); tone(300, 190, 0.4, 'triangle', 0.02, 0.2, 0.45); }
 export function bellTap() { if (!live()) return; tone(784, 784, 0.4, 'sine', 0.05, 0); }

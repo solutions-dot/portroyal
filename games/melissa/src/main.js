@@ -29,13 +29,13 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, bedTest, dogFar, chapterChime, setListener } from '../../../engine/audio.js';
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, gullCry, mixBeds, BED_RANGE, bedTest, dogFar, setListener } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
-import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
+import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic, box, grp, solid } from './gfx.js';
 import { ENV, mixEnv } from './common.js';
 import { lantern, hamper, bucket, attach, hold, PM } from './props.js';
-import { buildYard51, buildYard88, buildYard25, buildAfter, buildToday, buildRoom51, buildRoom88, buildHall, buildKingston88 } from './places.js';
+import { makeMeal, buildYard51, buildYard88, buildYard25, buildAfter, buildToday, buildRoom51, buildRoom88, buildHall, buildKingston88 } from './places.js';
 import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATER, JOURNAL, CHOICE_NAMES, LINES, KIT, STORMS, LINE_MOOD } from './content.js';
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
@@ -91,7 +91,7 @@ const state = { x: 0, z: 0, yaw: 0, pitch: 0, started: false };
 let EYE = 1.32; const FX = { shake: 0, roll: 0, bob: 0, tilt: 0 };   /* EYE: a child's eye height; FX: camera shake and sway */
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const STORM = makeStorm(scene, camera, { count: isTouch ? 900 : 1700, leaves: isTouch ? 140 : 260 });   /* rain, blown leaves and flying zinc (storm.js) */
-const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, near = null;
+const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, hallSpeaker = null, near = null;
 const PANELS = ['dialogue', 'journal', 'chapters', 'credits', 'card'];
 const panelsOpen = () => PANELS.some((id) => !$(id).hidden);
 addEventListener('keydown', (e) => {
@@ -160,7 +160,15 @@ let modelsReady = false; const placeLoading = {};
 function buildPlace(id) {   /* the geometry only: quick, and enough for a title backdrop. People come later (populate). */
   if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P; P.keepOut = P.keepOut || [];
   P.sway = collectSway(P.group); const roof = P.group.userData.roof; if (roof) for (const s of roof.userData.sheets) { s.m.userData.p0 = s.m.position.clone(); s.m.userData.r0 = s.m.rotation.clone(); }   /* each roof sheet remembers its place, so a storm can tear it off and a chapter can be played again */
-  if (__DEV__) P.snap = snapMeshes(P.group); if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
+  if (__DEV__) P.snap = snapMeshes(P.group);
+  if (id === 'after') {
+    const { laneDebris, cleanupPiles } = P.group.userData;
+    for (const group of [...laneDebris.map(({ item }) => item), cleanupPiles]) {
+      batchStatic(group);
+      group.userData.noBatch = true;
+    }
+  }
+  if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0)) { o.castShadow = o.receiveShadow = true; } else if (o.isMesh && Array.isArray(o.material)) { o.castShadow = o.receiveShadow = true; } });
   if (ACTIONS_FOR[id]) P.actions = ACTIONS_FOR[id](P); P.reveal = REVEALS[id] ? REVEALS[id](P) : {}; return P;
 }
@@ -280,12 +288,13 @@ const CARD = { dismiss: null };
 function card(title, paras, btns, { col = false, dismiss } = {}) {
   SV.card(title, paras);   /* read aloud (engine/storyvoice.js) */
   $('ctitle').textContent = title; const b = $('cbody'); b.replaceChildren(); for (const t of paras) { const p = document.createElement('p'); p.textContent = t; b.appendChild(p); }
+  $('card').classList.toggle('card-info', btns.length === 1);
   const bb = $('cbtns'); bb.replaceChildren(); bb.classList.toggle('col', col); btns.forEach((x, i) => { const el = document.createElement('button'); el.className = 'btn' + (i ? ' ghost' : ''); el.textContent = x.t; el.onclick = x.go; bb.appendChild(el); });
   CARD.dismiss = dismiss === undefined ? null : dismiss; $('card').hidden = false; busy = true; keys.clear(); $('talk').hidden = true; const f = bb.querySelector('button'); if (f) f.focus();
 }
 function hideCard() { SV.stop(); $('card').hidden = true; CARD.dismiss = null; busy = panelsOpen(); }
 function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
-  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
+  NARR.title(title + '. ' + sub);
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
   playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600]);
 }
@@ -331,19 +340,33 @@ const REVEALS = {
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
 function showGoal(withControls) { const el = $('goal'); if (el.textContent !== goalText && state.started) uiSound('goal'); el.textContent = goalText; el.classList.remove('folded'); el.setAttribute('aria-expanded', 'true'); clearTimeout(goalTimer); /* Keep the next task visible until the player completes it. */ if (withControls) showHint(); }
 function showHint() { $('hint').hidden = false; clearTimeout(hintTimer); hintTimer = setTimeout(() => { $('hint').hidden = true; }, 6000); }
-function refreshGoal(quiet) { const g = GOALS[stage], tt = TALK_TARGETS[stage] || []; goalText = goalWithCount(g ? g(ctr) : '', tt.filter((id) => byId(id)?.talked).length, tt.length, ctr); if (quiet) { $('goal').textContent = goalText; return; } showGoal(true); }
+const JOB_TOTALS = { 11: 3, 21: 3, 31: 4, 61: 4 };
+function nextGoalAction(P) {
+  const available = P?.actions.filter((action) => action.on()) || [];
+  const key = stage === 61 && (ctr.plate && !ctr.foodDone ? 'deliver' : !ctr.jobs ? story.first : null);
+  return (key && available.find((action) => action.recovery === key)) || available[0];
+}
+function refreshGoal(quiet) {
+  const g = GOALS[stage], tt = TALK_TARGETS[stage] || [];
+  const total = JOB_TOTALS[stage], action = total && nextGoalAction(P_());
+  const label = action ? action.label + ' (' + (ctr.jobs || 0) + ' of ' + total + ' jobs)' : g ? g(ctr) : '';
+  goalText = goalWithCount(label, tt.filter((id) => byId(id)?.talked).length, tt.length, ctr);
+  if (quiet) $('goal').textContent = goalText;
+  else showGoal(true);
+}
 $('goal').onclick = () => showGoal(true);
 function showSound() { const b = $('snd'); b.setAttribute('aria-pressed', AU.on ? 'true' : 'false'); b.setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').style.display = AU.on ? '' : 'none'; $('sndoff').style.display = AU.on ? 'none' : ''; }
 $('snd').onclick = () => { setSound(!AU.on); showSound(); }; showSound();
 
 /* ---------- saving: kept in this browser only ---------- */
-const SAVE_KEY = 'melissa-save-v1'; let hasSave = false, erasing = false;
-function saveGame() { if (erasing) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, unlocked, stage, best, story, talked: allPeople().filter((p) => p.talked).map((p) => p.id) })); } catch (e) { /* storage may be blocked; the game still plays */ } }
+const SAVE_KEY = 'melissa-save-v1'; let hasSave = false, erasing = false, resumeLaneCleared = false;
+function saveGame() { if (erasing) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, unlocked, stage, best, story, laneCleared: stage === 61 && !!ctr.logDone, talked: allPeople().filter((p) => p.talked).map((p) => p.id) })); } catch (e) { /* storage may be blocked; the game still plays */ } }
 function loadGame() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 /* Saves are versioned. Version 1 (before the Charlie chapter was added at the front) numbered its stages ten lower: Gilbert was 10 to 16, Today was 60 to 64. Moving a version 1 save up by ten keeps the player where they were. 0 (no progress) stays 0. */
 const migrateStage = (n, v) => (v === 2 || !Number.isInteger(n) || n < 10 ? n : n + 10);
 function applySave(d) {
   if (!d || !Array.isArray(d.unlocked)) return; const v = d.v === 2 ? 2 : 1; d = { ...d, stage: migrateStage(d.stage, v), best: migrateStage(d.best, v) };
+  resumeLaneCleared = v === 2 && d.stage === 61 && d.laneCleared === true;
   for (const id of d.unlocked) if (JOURNAL.some((p) => p.id === id) && !unlocked.includes(id)) unlocked.push(id);
   if (d.story && typeof d.story === 'object') Object.assign(story, d.story); stage = Number.isInteger(d.stage) && d.stage in GOALS ? d.stage : 0; best = Number.isInteger(d.best) ? Math.max(d.best, stage) : stage; hasSave = unlocked.length > 1 || stage > 0 || best > 0;
 }
@@ -356,13 +379,20 @@ const wantsTalk = (n) => !n.extra && !n.talked && (TALK_TARGETS[stage] || []).in
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
 function startTalk(n) {
   if (busy || frozen) return; talkFull = wantsTalk(n); const id = ALIAS()[n.id] || n.id;
-  if (talkFull) lines = [...TALK[id](story)]; else { const later = (LATER[id] || LATER[n.id] || (() => ['...']))(story); lines = [{ who: n.who, text: later[n.heard++ % later.length] }]; }
+  if (talkFull) {
+    lines = [...TALK[id](story)];
+    if (id === 'pearlH') lines.push(...TALK.pastor(story), ...TALK.simone(story));
+    if (id === 'pearlH2') lines.push(...TALK.pastor2(story));
+  } else { const later = (LATER[id] || LATER[n.id] || (() => ['...']))(story); lines = [{ who: n.who, text: later[n.heard++ % later.length] }]; }
   convoForced = false; openConvo(lines, null, n);
 }
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
 function openConvo(ls, onEnd, n) { document.body.classList.add('talking'); busy = true; talkWith = n || null; if (n) TC.begin(); lines = ls; convoEnd = onEnd; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; $('hint').hidden = true; showLine(); }
 function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.give === 'torch') { story.torch = true; saveGame(); toast('Mum gives you a torch.'); }
+  hallSpeaker = talkWith && (stage === 40 || stage === 44)
+    ? P_().people.find((person) => person.who === s.who && person.m?.visible)
+    : null;
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
@@ -385,7 +415,7 @@ const lampMesh = (() => { const g = new THREE.Group(), b = new THREE.Mesh(new TH
 /* ---------- chapters, stages and the story machine ---------- */
 const CH_PLACE = ['yard51', 'yard88', 'yard25', 'hall', 'after', 'after', 'today'], CH_FIRST = [10, 20, 30, 40, 50, 60, 70], DONE = [16, 26, 36, 45, 55, 65, 74];
 const PRELOAD = { 0: ['room51'], 1: ['room88', 'kingston88'], 2: ['hall'], 3: ['after'], 4: [], 5: [] };
-const SAFE = { 42: 41, 63: 62 };   /* a saved game never resumes in the middle of a scripted scene */
+const SAFE = { 42: 43, 63: 62 };   /* a saved game never resumes in the middle of a scripted scene */
 /* engine/preload.js: the player is not moving while a panel, a card or the chapter title is up, or on the title screen; heavy loading waits for those moments */
 setQuiet(() => !state.started || panelsOpen() || fading);
 const USE = [['yard51', 'room51'], ['yard88', 'room88', 'kingston88'], ['yard25'], ['hall'], ['after'], ['after'], ['today']];   /* every place a chapter goes to: the yard, the room you shelter in, the Kingston cutaway */
@@ -400,8 +430,12 @@ const BYGONE = { c51: { base: 10, ch: 0, yard: 'yard51', room: 'room51' }, g88: 
 const bygoneOf = (i) => (i === 0 ? BYGONE.c51 : i === 1 ? BYGONE.g88 : null);
 const ON = {}, TICKS = [];   /* ON[stage]: what happens when a stage begins. TICKS: per-frame jobs from tween(). */
 let hasLoaded = false;
-function setStage(s) {
-  stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; for (const n of allPeople()) n.talked = false; saveGame(); refreshGoal(); if (ON[s]) ON[s]();
+function setStage(s, laneCleared = false) {
+  stage = s;
+  best = Math.max(best, s);
+  for (const k of Object.keys(ctr)) delete ctr[k];
+  if (s === 61 && laneCleared) { ctr.logDone = true; ctr.jobs = 1; }
+  for (const n of allPeople()) n.talked = false; saveGame(); refreshGoal(); if (ON[s]) ON[s]();
   if (!QUICK && s in CHAPTER_END) nextCard(CHAPTER_END[s], s);
   callBackReturn(s);
 }
@@ -421,19 +455,38 @@ function resetTransient() { LOOK.cancel(); endSceneWarning(); hideStormSkip?.();
   SFX.setBeds({}, 0.1); TICKS.length = 0; STORM.clear(); STORM.mask(0, 0, 1e5); WIND.k = 0.06; torch(false); if (cur && PL[cur]) PL[cur].group.rotation.set(0, 0, 0); sitting = false; document.body.classList.remove('flashing');
 }
 let moveLock = false;
-async function beginChapter(i, st) {
+async function beginChapter(i, st, laneCleared = false) {
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i]; hideCard(); closeJournal(); closeChapters(); $('dialogue').hidden = true; busy = false; talkWith = null;
   const B = bygoneOf(i), first = B && st >= B.base + 4 ? B.room : CH_PLACE[i]; if (!PL[first] || !PL[first].populated) toast('Loading', 4000); await ensurePlace(first); for (const id of PRELOAD[i] || []) ensurePlace(id);
-  chapterFade(C.title, C.sub, () => startScene(i, st));
+  chapterFade(C.title, C.sub, () => startScene(i, st, laneCleared));
 }
-function startScene(i, st) {
+function startScene(i, st, laneCleared) {
   const ep = EP, B = bygoneOf(i), id = B && st >= B.base + 4 ? B.room : CH_PLACE[i], P = PL[id], torn = (B && st >= B.base + 5) || (id === 'hall' && st >= 44);
   if ((B && id === B.room) || id === 'hall') { restoreRoof(P, torn); for (const l of id === 'hall' ? P.lights : [P.lampLight]) l.userData.k = torn ? 0 : 1; }
   const JOBS_AT = { yard51: 12, yard88: 22, yard25: 32 };
   if (JOBS_AT[id]) { const done = st >= JOBS_AT[id], ud = P.group.userData; for (const b of ud.boards) b.visible = done; if (ud.washing) ud.washing.visible = !done; if (ud.canoe) ud.canoe.position.z = done ? 11.6 : 13.4; }   /* a chapter started again, or resumed, shows its jobs as done or not done */
   if (id === 'after') { for (const n of P.people) if (n.stage5) n.hidden = i !== 5;   /* chapter 6's people are there from its first stage, even in a saved game resumed half way */
-    P.group.userData.homeLamp.visible = false; const fallen = P.group.userData.fallen, logs = P.group.userData.logs; if (fallen) { fallen.visible = true; logs.visible = false; const tw = P.group.userData.treeWall; if (tw && !P.walls.includes(tw)) P.walls.push(tw); } if (i === 5 && st >= 62) clearTree(P, true); P.tarpHome.visible = i === 5 && st >= 62; }
-  enterPlace(id); state.started = true; setStage(st); showPlace(); tidyPlaces(i); readyNext(i);
+    P.group.userData.homeLamp.visible = false;
+    setLane(P, i !== 5 || st === 60 ? 'fallen' : st === 61 && !laneCleared ? 'cut' : 'clear');
+    P.tarpHome.visible = i === 5 && st >= 62;
+  }
+  const station = P.group.userData.bucketStation;
+  if (station) poseBucketStation(station, st >= (id === 'after' ? 62 : 32) ? 1 : 0);
+  heldMeal.visible = false;
+  const ud = P.group.userData;
+  if (ud.roofRepair) poseRoofRepair(ud.roofRepair, st >= 34 ? 1 : 0);
+  if (ud.drum?.userData.water) poseDrum(ud.drum, st >= JOBS_AT[id] ? 1 : 0);
+  if (ud.meal) {
+    ud.meal.available.visible = st < 62;
+    ud.meal.delivered.visible = st >= 62;
+    ud.meal.delivered.position.set(0, 0, 0);
+  }
+  if (ud.familyKit) {
+    ud.familyKit.contents.visible = st >= 73;
+    for (const item of ud.familyKit.contents.children) item.visible = true;
+  }
+  if (id === 'hall') poseHallSupplies(P.group.userData.hallSupplies, st >= 42 ? 1 : 0);
+  enterPlace(id); state.started = true; setStage(st, laneCleared); showPlace(); tidyPlaces(i); readyNext(i);
   if (torn) setEnv(mixEnv(ENV.after, ENV.room, 0.5));
 }
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
@@ -473,29 +526,259 @@ function tapJob(key, n, msgs, total) {
   refreshGoal(true); return c >= n;
 }
 const jobsDone = (total, next) => { if ((ctr.jobs || 0) >= total) { uiSound('goal'); setStage(next); return true; } return false; };
+function poseBucketStation({ buckets, stream, spout }, k) {
+  stream.visible = false;
+  buckets.forEach((pail, i) => {
+    const step = clamp01(k * buckets.length - i);
+    const fill = clamp01((step - 0.18) / 0.59);
+    const water = pail.userData.water;
+    water.visible = fill > 0;
+    water.position.y = lerp(0.025, 0.26, fill);
+    water.scale.setScalar(lerp(0.81, 1, fill));
+    pail.position.x = step < 0.77
+      ? lerp(i * 0.52, 0, ease(step / 0.18))
+      : lerp(0, -(buckets.length - i) * 0.52, ease((step - 0.77) / 0.23));
+    if (step > 0.18 && step < 0.77) {
+      stream.visible = true;
+      stream.scale.y = spout - water.position.y;
+      stream.position.y = (spout + water.position.y) / 2;
+    }
+  });
+}
+async function fillBuckets(P, key, summary, next) {
+  if (frozen || ctr[key + 'Done']) return;
+  const ep = EP, station = P.group.userData.bucketStation;
+  const { x, y, z } = station.group.position;
+  let lastPour = -1;
+  await LOOK.look({
+    id: 'buckets',
+    view: { p: [x - 0.95, y + 1.48, z - 2.5], look: [x - 0.25, y + 0.37, z], fov: 62 },
+    act: 1.65 * station.buckets.length,
+    reveal(k) {
+      poseBucketStation(station, k);
+      const current = Math.floor(k * station.buckets.length);
+      if (station.stream.visible && current !== lastPour) {
+        lastPour = current;
+        SFX.pourWater();
+      }
+    },
+  });
+  if (ep !== EP) return;
+  await LOOK.back();
+  if (ep !== EP) return;
+  tapJob(key, 1, [summary]);
+  jobsDone(4, next);
+}
+async function boardWindow(P, total, next) {
+  const board = P.group.userData.boards[ctr.board || 0];
+  if (!board || frozen) return;
+  const ep = EP, rest = board.position.clone();
+  const hammer = grp(P.group, rest.x + 0.66, rest.y, rest.z + 0.165);
+  const steel = solid(0x363b3e, 0.45, 0.55);
+  const handle = box(0.43, 0.047, 0.053, solid(0x8a502a), -0.13, -0.1, 0, hammer);
+  handle.rotation.z = -0.5;
+  box(0.105, 0.09, 0.15, steel, -0.31, 0, 0.022, hammer);
+  box(0.13, 0.103, 0.045, steel, -0.31, 0, -0.073, hammer);
+  hammer.visible = false;
+  let strikes = 0;
+  await LOOK.look({
+    id: 'board', view: {
+      p: [rest.x + 0.65, rest.y + 0.15, rest.z + 2.2],
+      look: [rest.x + 0.15, rest.y - 0.08, rest.z + 0.2], fov: 57,
+    },
+    act: 2.3,
+    reveal(k) {
+      const lift = ease(k / 0.38);
+      board.visible = true;
+      board.position.set(rest.x, rest.y - 0.43 * (1 - lift), rest.z + 0.55 * (1 - lift));
+      if (k >= 1) {
+        if (hammer.parent) {
+          hammer.removeFromParent();
+          for (const part of hammer.children) part.geometry.dispose();
+        }
+        return;
+      }
+      hammer.visible = k >= 0.38;
+      const swing = clamp01((k - 0.38) / 0.56) * 3;
+      hammer.rotation.y = 0.95 * (1 - Math.sin(Math.PI * (swing % 1)));
+      const hits = Math.floor(swing + 0.5);
+      if (hits > strikes) { strikes = hits; SFX.hammerTap(1); }
+    },
+  });
+  if (ep !== EP) return;
+  await LOOK.back();
+  if (ep !== EP) return;
+  tapJob('board', 2, ['One window is covered.', 'Both windows are covered.']);
+  jobsDone(total, next);
+}
+function poseHallSupplies({ blanket, cups, stream, pitcher }, k) {
+  blanket.position.z = lerp(-0.21, 0.17, ease(k / 0.24));
+  stream.visible = false;
+  pitcher.position.set(0.57, 0, 0.25);
+  pitcher.rotation.z = 0;
+  cups.forEach((water, i) => {
+    const pour = clamp01((k - 0.24 - i * 0.36) / 0.36);
+    const fill = clamp01((pour - 0.2) / 0.6);
+    water.visible = fill > 0;
+    water.position.y = lerp(0.015, 0.103, fill);
+    if (pour <= 0 || pour >= 1) return;
+    const lift = Math.sin(Math.PI * pour), x = water.parent.position.x;
+    const tilt = lift * 1.3;
+    const lipX = -0.095 * Math.cos(tilt) - 0.25 * Math.sin(tilt);
+    const lipY = -0.095 * Math.sin(tilt) + 0.25 * Math.cos(tilt);
+    pitcher.position.set(lerp(0.57, x - lipX, Math.min(lift * 1.8, 1)), lift * 0.36, 0.26);
+    pitcher.rotation.z = tilt;
+    if (pour > 0.2 && pour < 0.8) {
+      const top = pitcher.position.y + lipY;
+      stream.visible = true;
+      stream.position.set(x, (top + water.position.y) / 2, 0.26);
+      stream.scale.y = top - water.position.y;
+    }
+  });
+}
+async function prepareHallSupplies(P) {
+  if (frozen || stage !== 41) return;
+  const ep = EP, props = P.group.userData.hallSupplies;
+  const { x, y, z } = props.supplies.position;
+  let prior = false;
+  await LOOK.look({
+    id: 'supplies', view: { p: [x - 0.52, y + 0.95, z + 1.8], look: [x - 0.12, y + 0.1, z + 0.14], fov: 56 },
+    act: 3.2,
+    reveal(k) {
+      poseHallSupplies(props, k);
+      if (props.stream.visible && !prior) SFX.pourWater();
+      prior = props.stream.visible;
+    },
+  });
+  if (ep !== EP) return;
+  await LOOK.back();
+  if (ep === EP && stage === 41) setStage(42);
+}
+function poseRoofRepair({ sheet, nail, hammer, hands }, progress) {
+  const fastening = ease((progress - 0.42) / 0.58);
+  sheet.rotation.x = -0.075 * (1 - fastening);
+  nail.visible = progress > 0;
+  const handoff = ease(progress / 0.42);
+  nail.position.z = lerp(0.57, 0, handoff);
+  nail.position.y = lerp(0.32, lerp(0.26, 0.027, fastening), handoff);
+  const transfer = ease((progress - 0.13) / 0.15);
+  hands[0].visible = progress > 0 && progress < 0.3;
+  hands[1].visible = progress > 0.12 && progress < 0.42;
+  hands[0].position.set(0.063 + 0.22 * transfer, nail.position.y, nail.position.z);
+  hands[1].position.set(-0.062 - 0.16 * (1 - transfer), nail.position.y, nail.position.z - 0.016);
+  hammer.visible = progress >= 0.42 && progress < 1;
+  const hit = Math.sin(Math.PI * clamp01((progress - 0.42) / 0.58));
+  hammer.position.y = nail.position.y + 0.25 - 0.12 * hit;
+  hammer.rotation.z = -0.58 * (1 - hit);
+}
+async function secureRoof(P) {
+  if (frozen || stage !== 33) return;
+  const ep = EP, repair = P.group.userData.roofRepair;
+  const at = repair.work.getWorldPosition(new THREE.Vector3());
+  let hit = false;
+  await LOOK.look({
+    id: 'roof',
+    view: { p: [at.x + 0.62, at.y + 1.05, at.z + 1.65], look: [at.x, at.y + 0.12, at.z], fov: 50 },
+    act: 2.45,
+    reveal(k) {
+      poseRoofRepair(repair, k);
+      if (!hit && k >= 0.7 && k < 1) { hit = true; SFX.hammerTap(1); }
+    },
+  });
+  if (ep !== EP) return;
+  await LOOK.back();
+  if (ep !== EP) return;
+  setStage(34);
+  toast('The roof sheet is secured.');
+}
+function poseDrum(drum, progress) {
+  const { water, stream } = drum.userData;
+  water.visible = progress > 0;
+  water.position.y = lerp(0.06, 0.8, progress);
+  stream.visible = progress > 0 && progress < 1;
+  stream.position.y = (1.01 + water.position.y) / 2;
+  stream.scale.y = 1.01 - water.position.y;
+}
+async function fillDrum(P, next) {
+  if (frozen || ctr.drumDone) return;
+  const ep = EP, drum = P.group.userData.drum;
+  const { x, z } = drum.position;
+  let pouring = false;
+  await LOOK.look({
+    id: 'drum', view: { p: [x + 0.55, 1.8, z - 1.6], look: [x - 0.17, 0.64, z], fov: 53 },
+    act: 2.8,
+    reveal(k) {
+      poseDrum(drum, k);
+      if (!pouring && k > 0 && k < 1) { pouring = true; SFX.pourWater(); }
+    },
+  });
+  if (ep !== EP) return;
+  await LOOK.back();
+  if (ep !== EP) return;
+  tapJob('drum', 1, ['The drum is full. We will need water.']);
+  jobsDone(3, next);
+}
+const heldMeal = makeMeal();
+heldMeal.visible = false;
+heldMeal.position.set(0.05, -0.34, -0.73);
+// The pail and other first-person props use the same camera space.
+const mealSkin = solid(0x865e46, 0.88);
+for (const side of [-1, 1]) {
+  const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), mealSkin);
+  palm.position.set(side * 0.132, -0.028, 0.028);
+  palm.scale.set(0.045, 0.03, 0.074);
+  heldMeal.add(palm);
+  const forearm = box(0.063, 0.06, 0.19, solid(0x3f617a), side * 0.145, -0.076, 0.139, heldMeal);
+  forearm.rotation.x = 0.38;
+}
+camera.add(heldMeal);
+function takeMeal(P) {
+  ctr.plate = 1;
+  P.group.userData.meal.available.visible = false;
+  heldMeal.visible = true;
+  SFX.clink();
+  toast('Take the plate to Miss Hyacinth.');
+  refreshGoal(true);
+}
+async function deliverMeal(P) {
+  if (frozen || ctr.foodDone) return;
+  const ep = EP, plate = P.group.userData.meal.delivered;
+  const at = plate.getWorldPosition(new THREE.Vector3());
+  heldMeal.visible = false;
+  await LOOK.look({
+    id: 'meal', view: { p: [at.x - 0.8, 1.64, at.z - 1.8], look: [at.x + 0.35, 1.22, at.z + 0.2], fov: 55 },
+    act: 1.55,
+    reveal(k) { plate.visible = true; plate.position.set(-0.2 * (1 - k), 0.1 * (1 - k), -0.48 * (1 - k)); },
+  });
+  if (ep !== EP) return;
+  SFX.clink();
+  await LOOK.back();
+  if (ep !== EP) return;
+  tapJob('food', 1, ['You leave the plate with Miss Hyacinth.']);
+  jobsDone(4, 62);
+}
 const ACTIONS_FOR = {
   yard51: (P) => bygoneYard(P, 'c51'), yard88: (P) => bygoneYard(P, 'g88'), room51: (P) => bygoneRoom(P, 'c51'), room88: (P) => bygoneRoom(P, 'g88'),
   yard25: (P) => [
     { label: 'Buy water and tins', x: P.spots.shop[0], z: P.spots.shop[1], r: 2.6, on: () => stage === 31 && !ctr.shopDone, go: () => { SFX.clink(); tapJob('shop', 2, ['Six bottles of water. Good.', 'Tins of food and bread. Good.']); jobsDone(4, 32); } },
-    { label: 'Fill the buckets', x: P.spots.standpipe[0], z: P.spots.standpipe[1], r: 2.6, on: () => stage === 31 && !ctr.stdDone, go: () => { SFX.pourWater(); tapJob('std', 3, ['The first bucket is full.', 'The second bucket is full.', 'Three full buckets. Water for washing and flushing.']); jobsDone(4, 32); } },
-    { label: 'Board up the window', x: P.spots.boards[0], z: P.spots.boards[1], r: 3.0, on: () => stage === 31 && !ctr.boardDone, go: () => { SFX.hammerTap(3); const b = P.group.userData.boards[ctr.board || 0]; if (b) b.visible = true; tapJob('board', 2, ['One window is covered.', 'Both windows are covered. Glass can break in the wind.']); jobsDone(4, 32); } },
+    { label: 'Fill the buckets', x: P.spots.standpipe[0], z: P.spots.standpipe[1], r: 2.6, on: () => stage === 31 && !ctr.stdDone, look: 'buckets', go: () => fillBuckets(P, 'std', 'Three full buckets. Water for washing and flushing.', 32) },
+    { label: 'Board up the window', x: P.spots.boards[0], z: P.spots.boards[1], r: 3.0, on: () => stage === 31 && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 4, 32) },
     { label: 'Pack the go-bag', x: P.spots.bag[0], z: P.spots.bag[1], r: 2.4, on: () => stage === 31 && !ctr.bagDone, go: () => { SFX.bag(); tapJob('bag', 3, ['Papers go in a plastic bag, to keep them dry.', 'A torch and spare batteries.', 'The phone and its charger. The radio too.']); jobsDone(4, 32); } },
-    { label: 'Hand up the nails', x: P.spots.ladder[0], z: P.spots.ladder[1], r: 2.8, on: () => stage === 33 && !ctr.nailDone, go: () => { SFX.hammerTap(3); tapJob('nail', 3, ['Mr. Raymond nails a sheet down. Tap, tap, tap.', 'Another sheet is fixed to its rafter.', 'The last sheet is tight.']); if (ctr.nailDone) setStage(34); } },
-    { label: 'Listen to the radio', look: 'radio', x: P.spots.home[0], z: P.spots.home[1], r: 3.0, on: () => stage === 34, go: () => radioCard() },
+    { label: 'Hand up the nails', x: P.spots.ladder[0], z: P.spots.ladder[1], r: 2.8, on: () => stage === 33 && !ctr.nailDone, look: 'roof', go: () => secureRoof(P) },
+    { label: 'Listen to the radio', look: 'radio', x: P.spots.radio[0], z: P.spots.radio[1], r: 3.0, on: () => stage === 34, go: () => radioCard() },
     { label: 'Walk to the church hall', x: P.spots.church[0], z: P.spots.church[1], r: 3.2, on: () => stage === 35, go: () => setStage(36) } ],
   hall: (P) => [
-    { label: 'Hand out a blanket', x: P.spots.blankets[0], z: P.spots.blankets[1], r: 2.6, on: () => stage === 41 && !ctr.blkDone, go: () => { SFX.bag(); tapJob('blk', 2, ['A blanket for a little girl.', 'A blanket for Miss Hyacinth.']); jobsDone(2, 42); } },
-    { label: 'Pour water for people', x: P.spots.table[0], z: P.spots.table[1], r: 2.4, on: () => stage === 41 && !ctr.watDone, go: () => { SFX.pourWater(); tapJob('wat', 2, ['A cup for Gran.', 'A cup for the nurse.']); jobsDone(2, 42); } },
+    { label: 'Set out water and blankets', look: 'supplies', x: P.spots.table[0], z: P.spots.table[1], r: 2.4, on: () => stage === 41, go: () => prepareHallSupplies(P) },
     { label: 'Sit down with Mum and Gran', x: P.spots.seat[0], z: P.spots.seat[1], r: 3.2, on: () => stage === 43 && !ST.on, go: () => stormIntro('m25') } ],
   after: (P) => [
     { label: 'Look at the fallen tree', look: 'tree', x: P.spots.tree[0], z: P.spots.tree[1], r: 3.0, on: () => (stage === 51 || stage === 53) && !unlocked.includes('trees'), go: () => treeLook(P) },
     { label: 'Keep away from the wire', x: P.spots.wire[0], z: P.spots.wire[1], r: 3.4, on: () => (stage === 51 || stage === 53 || stage === 54) && !unlocked.includes('wires'), go: () => { ctr.wire = 1; unlock('wires'); card('Fallen wires', ['A pole fell, and its wires are on the ground.', 'Never touch a fallen wire. It might still carry power, even if the lights are out.', 'Keep away. Tell a grown-up, and call the light company.'], [{ t: 'I will keep away', go: hideCard }]); } },
     { label: 'Look at the house', look: 'house', x: P.spots.home[0], z: P.spots.home[1], r: 3.2, on: () => stage === 52, go: () => houseLook() },
-    { label: 'Help move the logs', x: P.spots.tree[0], z: P.spots.tree[1], r: 3.0, on: () => stage === 61 && !ctr.logDone, go: () => { SFX.thump(0.2); tapJob('log', 3, ['Mr. Raymond cuts the trunk. You roll a log.', 'Another log rolls to the side.', 'The lane is open again.']); if (ctr.logDone) clearTree(P); refreshGoal(true); jobsDone(4, 62); } },
-    { label: 'Fill a bucket at the truck', x: P.spots.truck[0], z: P.spots.truck[1], r: 3.0, on: () => stage === 61 && !ctr.truckDone, go: () => { SFX.pourWater(); tapJob('truck', 2, ['A full bucket for home.', 'A full bucket for Miss Hyacinth.']); jobsDone(4, 62); } },
-    { label: 'Hold the tarp rope', x: P.spots.tarp[0], z: P.spots.tarp[1], r: 3.0, on: () => stage === 61 && !ctr.tarpDone, go: () => { SFX.bag(); tapJob('tarp', 3, ['You hold the rope. Mum pulls.', 'The blue tarp goes over the bare roof.', 'Tied down. Rain cannot get in now.']); if (ctr.tarpDone) P.tarpHome.visible = true; jobsDone(4, 62); } },
-    { label: 'Take a plate of food', x: P.spots.church[0], z: P.spots.church[1], r: 3.2, on: () => stage === 61 && !ctr.plate && !ctr.foodDone, go: () => { ctr.plate = 1; SFX.clink(); toast('A hot plate from the church kitchen. Take it to Miss Hyacinth.'); } },
-    { label: 'Give food to Miss Hyacinth', x: P.spots.hyacinth[0], z: P.spots.hyacinth[1], r: 3.0, on: () => stage === 61 && ctr.plate && !ctr.foodDone, go: () => { SFX.clink(); ctr.foodDone = true; ctr.jobs = (ctr.jobs || 0) + 1; toast('Miss Hyacinth smiles. "Bless you, child."'); refreshGoal(true); jobsDone(4, 62); } },
+    { recovery: 'lane', label: 'Roll the log off the lane', x: -11.6, z: -0.6, r: 2.4, look: 'log', on: () => stage === 61 && !ctr.logDone, go: () => rollLaneLog(P) },
+    { label: 'Fill the buckets at the truck', x: P.spots.truck[0], z: P.spots.truck[1], r: 3.0, on: () => stage === 61 && !ctr.truckDone, look: 'buckets', go: () => fillBuckets(P, 'truck', 'Two full buckets. One for home and one for Miss Hyacinth.', 62) },
+    { recovery: 'roof', label: 'Hold the tarp rope', x: P.spots.tarp[0], z: P.spots.tarp[1], r: 3.0, on: () => stage === 61 && !ctr.tarpDone, go: () => { SFX.bag(); tapJob('tarp', 3, ['You hold the rope. Mum pulls.', 'The blue tarp goes over the bare roof.', 'Tied down. Rain cannot get in now.']); if (ctr.tarpDone) P.tarpHome.visible = true; jobsDone(4, 62); } },
+    { recovery: 'food', label: 'Take a plate of food', x: P.spots.church[0], z: P.spots.church[1], r: 3.2, on: () => stage === 61 && !ctr.plate && !ctr.foodDone, go: () => takeMeal(P) },
+    { recovery: 'deliver', label: 'Give food to Miss Hyacinth', x: P.spots.hyacinth[0], z: P.spots.hyacinth[1], r: 3.0, on: () => stage === 61 && ctr.plate && !ctr.foodDone, look: 'meal', go: () => deliverMeal(P) },
     { label: 'Switch on the light', x: P.spots.home[0], z: P.spots.home[1], r: 3.2, on: () => stage === 64, go: () => lightsBack() } ],
   today: (P) => [
     { label: 'Read the Ready Plan', look: 'plan', x: P.spots.plan[0], z: P.spots.plan[1], r: 2.8, on: () => stage === 71 && !ctr.plan, go: () => planLook(P) },
@@ -506,8 +789,8 @@ const ACTIONS_FOR = {
 function bygoneYard(P, k) {
   const B = BYGONE[k], b = B.base, j = b + 1, sp = P.spots, c51 = k === 'c51', finish = () => jobsDone(3, b + 2);
   const acts = [
-    { label: 'Fill the water drum', x: sp.standpipe[0], z: sp.standpipe[1], r: 2.6, on: () => stage === j && !ctr.drumDone, go: () => { SFX.pourWater(); tapJob('drum', 3, ['The drum is a third full.', 'Two thirds full.', 'The drum is full. We will need water.']); finish(); } },
-    { label: 'Nail a board over the window', x: sp.boards[0], z: sp.boards[1], r: 3.0, on: () => stage === j && !ctr.boardDone, go: () => { SFX.hammerTap(3); const bd = P.group.userData.boards[ctr.board || 0]; if (bd) bd.visible = true; tapJob('board', 2, ['One window is covered. Bang, bang, bang.', 'Both windows are covered.']); finish(); } } ];
+    { label: 'Fill the water drum', x: sp.standpipe[0], z: sp.standpipe[1], r: 2.6, on: () => stage === j && !ctr.drumDone, look: 'drum', go: () => fillDrum(P, b + 2) },
+    { label: 'Nail a board over the window', x: sp.boards[0], z: sp.boards[1], r: 3.0, on: () => stage === j && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 3, b + 2) } ];
   if (c51) acts.push({ label: 'Haul the canoe up the beach', x: sp.canoe[0], z: sp.canoe[1], r: 2.8, on: () => stage === j && !ctr.canoeDone, go: () => { SFX.thump(0.2); P.group.userData.canoe.position.z = 13.4 - 0.6 * ((ctr.canoe || 0) + 1); tapJob('canoe', 3, ['The canoe slides up the sand.', 'Higher, away from the waves.', 'Tied to a palm. It is safe.']); finish(); } });
   else acts.push({ label: 'Take in the washing', x: sp.washing[0], z: sp.washing[1], r: 2.8, on: () => stage === j && !ctr.washDone, go: () => { SFX.bag(); P.group.userData.washing.visible = false; ctr.washDone = true; ctr.jobs = (ctr.jobs || 0) + 1; toast('The washing is in. The wind would take it.'); refreshGoal(true); finish(); } });
   acts.push({ label: 'Go inside with your family', x: sp.clifford[0], z: sp.clifford[1], r: 3.0, on: () => stage === b + 3, go: () => { setStage(b + 4); transition(B.room, { env: ENV.room, after: () => { WIND.k = 0.45; setBedsFor('room'); showPlace(CHAPTERS[B.ch].caption2); } }); } });
@@ -518,7 +801,7 @@ function bygoneRoom(P, k) { const b = BYGONE[k].base; return [{ label: 'Sit down
 /* ---------- weather in a scene, and the storm's sounds ---------- */
 const WIND = { k: 0.06, dir: [0.6, 0.2] }; let SB = null;   /* WIND.k is how hard the wind blows (0 still, 1 a hurricane); SB: the storm's sound levels while a storm scene runs */
 const ST = { on: false };
-const BEDS_BY = { calm: { wind: 0.12 }, rising: { wind: 0.35, howl: 0.15 }, gale: { wind: 0.6, howl: 0.35, rain: 0.25 }, room: { wind: 0.55, howl: 0.25, roar: 0.1, rain: 0.2, rattle: 0.1 }, after: { wind: 0.08 }, saw: { wind: 0.06, saw: 0.9 }, heli: { wind: 0.06, heli: 1 }, quiet: {} };
+const BEDS_BY = { calm: { wind: 0.12 }, rising: { wind: 0.35, howl: 0.15 }, gale: { wind: 0.6, howl: 0.35, rain: 0.25 }, room: { wind: 0.55, howl: 0.25, roar: 0.1, rain: 0.2, rattle: 0.1 }, after: { wind: 0.08 }, heli: { wind: 0.06, heli: 1 }, quiet: {} };
 /* the storm night's sound levels, from first groans to the peak (the sound test plays these same ones) */
 const SB_GROAN = { wind: 0.7, howl: 0.35, roar: 0.3, rattle: 0.3, rain: 0.3 }, SB_LIGHT = { wind: 0.9, howl: 0.5, roar: 0.5, rattle: 0.5, rain: 0.45 }, SB_PEAK = { wind: 1.5, howl: 0.95, roar: 0.8, rattle: 0.7, rain: 0.85 };
 let bedsKey = 'calm'; const setBedsFor = (k) => { bedsKey = k; };
@@ -543,7 +826,7 @@ for (const k of Object.keys(BYGONE)) { const b = BYGONE[k].base;
 ON[30] = () => { weather(0.07, 0, ENV.calm); setBedsFor('calm'); };
 ON[31] = () => { weather(0.1, 0, null); ease2(envNow, ENV.hazy, 20); };
 ON[32] = () => { weather(0.18, 0, null); };
-ON[33] = () => { weather(0.3, 0.1, null); ease2(envNow, ENV.overcast, 10); setBedsFor('rising'); };
+ON[33] = () => { poseRoofRepair(P_().group.userData.roofRepair, 0); weather(0.3, 0.1, null); ease2(envNow, ENV.overcast, 10); setBedsFor('rising'); };
 ON[34] = () => { weather(0.4, 0.2, null); ease2(envNow, ENV.gale, 10); setBedsFor('gale'); showPlace('Breadnut Corner, Monday 27 October 2025'); };
 ON[35] = () => { };
 ON[36] = () => { unlock('shelter'); };
@@ -552,7 +835,7 @@ async function radioCard() {   /* the aerial goes up, the dial lights and the kn
   const at = rd ? rd.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(state.x, 0.4, state.z - 1);
   await LOOK.look({ id: 'radio', at: [at.x, at.y + 0.18, at.z], dist: 0.9, lift: 0.22, fov: 40, act: 3.4, sound: 'radio', lines: ['Monday morning. A radio voice reads the news.', 'Melissa is now a Category 5 hurricane, the strongest kind.'],
     reveal: (k) => P_().reveal.radio?.(k) }); if (ep !== EP) return;
-  card('The radio', ['It is still moving very slowly. Listen for the warnings, and go to a shelter early if your home is not strong.', 'Mum looks at Grandpa. "We will go to the church hall," she says.'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); setStage(35); } }], { col: true });
+  card('The radio', ['It is still moving very slowly. Listen for the warnings, and go to a shelter early if your home is not strong.'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); if (EP === ep) setStage(35); } }], { col: true });
 }
 async function treeLook(P) {   /* the root plate of the mango tree, standing up out of the lane: the trunk settles and the last clods of earth drop off */
   const ep = EP, t = P.group.userData.fallen; ctr.tree = 1; unlock('trees'); const root = t ? t.localToWorld(new THREE.Vector3(-4.75, 1.4, 0)) : new THREE.Vector3(state.x, 1.4, state.z);
@@ -570,14 +853,14 @@ async function planLook(P) {   /* the five lines of the plan light one by one */
 ON[40] = () => { weather(0, 0, ENV.room); setBedsFor('room'); const P = P_(); P.lights.forEach((l) => { l.userData.k = 1; }); };
 ON[41] = () => { };
 let hideStorySkip;
-function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
+function storyScene(finish, what, music) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); frozen = false; finish(); };
-  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard); });
+  hideStorySkip = showCinematicSkip(() => { EP++; say('', 0); hideStorySkip?.(); bars(false); skipWhat(card, what, done, hideCard); }, music);
   return done;
 }
 ON[42] = async () => {
   const P = P_(), ep = EP; frozen = true; busy = false; bars(true); goalText = '';
-  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.']); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
+  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.'], { noBed: true }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
   say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (ep !== EP) return;
   fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
   $('fade').classList.remove('txt'); fadeBlack(false, 1600); await wait(1500); if (ep !== EP) return; finish();
@@ -701,9 +984,60 @@ ON[53] = () => { };
 ON[55] = () => { unlock('neighbours'); unlock('afterhouse'); };
 
 /* ---------- chapter 5: the days after ---------- */
-function clearTree(P, quiet) { const tw = P.group.userData.treeWall; if (tw) { const i = P.walls.indexOf(tw); if (i >= 0) P.walls.splice(i, 1); } if (P.group.userData.fallen) P.group.userData.fallen.visible = false; if (P.group.userData.logs) P.group.userData.logs.visible = true; if (!quiet) SFX.sawStart(); }
+const LOG_START = 0.8, LOG_END = 4.15;
+function poseLaneLog(P, k) {
+  const { roadLog, roadLogRadius } = P.group.userData;
+  const distance = ease(k) * (LOG_END - LOG_START);
+  roadLog.position.z = LOG_START + distance;
+  roadLog.rotation.x = distance / roadLogRadius;
+}
+function setLane(P, phase) {
+  const { fallen, logs, treeWall, treeRootWall, roadLog, roadLogWall, laneDebris, roadMud, cleanupPiles } = P.group.userData;
+  for (const { item, early } of laneDebris) item.visible = phase === 'fallen' || (phase === 'cut' && !early);
+  cleanupPiles.visible = phase !== 'fallen';
+  const mud = phase === 'fallen' ? 1 : phase === 'cut' ? 0.82 : 0.5;
+  for (const { patch, width, length } of roadMud) patch.scale.set(width * mud, length * mud, 1);
+  fallen.visible = phase === 'fallen';
+  logs.visible = roadLog.visible = !fallen.visible;
+  poseLaneLog(P, phase === 'clear' ? 1 : 0);
+  for (const [wall, needed] of [[treeWall, fallen.visible], [treeRootWall, fallen.visible], [roadLogWall, phase === 'cut']]) {
+    const i = P.walls.indexOf(wall);
+    if (needed && i < 0) P.walls.push(wall);
+    if (!needed && i >= 0) P.walls.splice(i, 1);
+  }
+}
+async function rollLaneLog(P) {
+  if (frozen || ctr.logDone || stage !== 61) return;
+  const ep = EP;
+  let landed = false;
+  await LOOK.look({
+    id: 'log', view: { p: [-8.65, 1.85, 0.15], look: [-11.6, 0.3, 2.5], fov: 60 },
+    act: 1.8,
+    reveal: (k) => {
+      poseLaneLog(P, k);
+      if (k >= 1 && !landed && EP === ep) {
+        landed = true;
+        SFX.thump(0.11);
+      }
+    },
+  });
+  if (ep !== EP) return;
+  setLane(P, 'clear');
+  await LOOK.back();
+  if (ep !== EP || stage !== 61 || ctr.logDone) return;
+  ctr.logDone = true;
+  ctr.jobs = (ctr.jobs || 0) + 1;
+  saveGame();
+  toast('The lane is clear. The debris is off the road.');
+  refreshGoal(true);
+  jobsDone(4, 62);
+}
 ON[60] = () => { weather(0.05, 0, ENV.overcast); setBedsFor('after'); const P = P_(); P.tarpHome.visible = false; for (const n of P.people) { if (n.stage5) n.hidden = false; n.m.visible = !n.hidden && cur === 'after'; } };
-ON[61] = () => { setBedsFor('saw'); };
+ON[61] = () => {
+  setLane(P_(), ctr.logDone ? 'clear' : 'cut');
+  setBedsFor('after');
+  if (!ctr.logDone) toast('Mr. Raymond has cut the trunk.');
+};
 ON[62] = () => { setBedsFor('after'); };
 /* a Jamaica Defence Force helicopter on a relief flight (the JDF flew food drops from Up Park Camp after Melissa: journal "Help from far away").
    The shared model (engine/helicopter.js, also used by Tivoli): a general shape of the Air Wing's twin-engine helicopters (they fly Bell 412s and
@@ -732,7 +1066,24 @@ function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong 
   runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
 }
 function kitQuiz(round) {
-  quiz(KIT, round, () => { unlock('kit'); quiz(STORMS, 0, () => { unlock('storms'); setStage(73); }); });
+  const ep = EP, { kit, contents } = P_().group.userData.familyKit;
+  quiz(KIT, round, async () => {
+    if (ep !== EP) return;
+    const { x, y, z } = kit.position;
+    await LOOK.look({
+      id: 'kit', view: { p: [x - 0.3, y + 1.1, z - 1.75], look: [x, y + 0.08, z], fov: 51 },
+      act: 1.5,
+      reveal(k) {
+        contents.visible = true;
+        for (const [i, item] of contents.children.entries()) item.visible = k >= (i + 1) / contents.children.length;
+      },
+    });
+    if (ep !== EP) return;
+    await LOOK.back();
+    if (ep !== EP) return;
+    unlock('kit');
+    quiz(STORMS, 0, () => { if (ep === EP) { unlock('storms'); setStage(73); } });
+  });
 }
 ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
 
@@ -741,7 +1092,7 @@ const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }, _nv = n
 const NUDGE_EXTRA = { 51: () => [-26, -3.4] };
 function nudgeTarget() {
   const P = P_(); if (!P) return null; if (NUDGE_EXTRA[stage]) return NUDGE_EXTRA[stage](); let bestT = null, bd = 1e9; for (const n of P.people) if (n.m && n.m.visible && wantsTalk(n)) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (d < bd) { bd = d; bestT = [n.x, n.z]; } } if (bestT) return bestT;
-  const a = P.actions.find((x) => x.on()); return a ? [a.x, a.z] : null;
+  const a = nextGoalAction(P); return a ? [a.x, a.z] : null;
 }
 function nudgeTick(now) {
   const el = $('nudge'); if (!el) return; const quiet = state.started && !busy && !frozen && !DIR.on && !ST.on && $('holdwrap').hidden && $('dialogue').hidden && $('card').hidden && $('place').style.opacity !== '1' && !document.body.classList.contains('subbing') && goalText && !fading;
@@ -766,8 +1117,20 @@ const FOOT = { yard51: 'sand', room51: 'wood', kingston88: 'stone', yard88: 'gra
 function audioTick(t, now) {
   if (!AU.ctx) return; SFX.hymnTick(t); if (t < auNext) return; auNext = t + 0.1; const S = SOUNDSCAPE[cur] || {};
   mixBeds(SB ? {} : S, { scale: AMB, duck: !!talkWith, tc: 0.4 });
-  const B = SB || BEDS_BY[bedsKey] || {}, indoor = cur === 'hall' || cur === 'room88' || cur === 'room51', wk = SB ? 1 : indoor ? 0.6 : 1;
-  SFX.setBeds({ wind: (B.wind || 0) * wk, howl: B.howl, roar: B.roar, rain: B.rain, rattle: B.rattle, hymn: B.hymn, saw: B.saw, heli: B.heli, gen: B.gen }, 0.4);
+  const bed = SB || BEDS_BY[bedsKey] || {};
+  const voiceSpace = AU.voiceOn || talkWith ? BED_RANGE.duck : 1;
+  const indoor = cur === 'hall' || cur === 'room88' || cur === 'room51';
+  const windSpace = !SB && indoor ? 0.6 : 1;
+  SFX.setBeds({
+    wind: (bed.wind || 0) * windSpace * voiceSpace,
+    howl: (bed.howl || 0) * voiceSpace,
+    roar: (bed.roar || 0) * voiceSpace,
+    rain: (bed.rain || 0) * voiceSpace,
+    rattle: (bed.rattle || 0) * voiceSpace,
+    hymn: (bed.hymn || 0) * voiceSpace,
+    heli: (bed.heli || 0) * voiceSpace,
+    gen: (bed.gen || 0) * voiceSpace,
+  });
   if (t > onceAt) { onceAt = t + 6 + Math.random() * 6; if (S.once && AU.on && state.started && !SB && WIND.k < 0.25) S.once(); }
 }
 
@@ -784,12 +1147,12 @@ function startGame(quiet) {
   if (state.started) return; audioInit(); SFX.initBeds(); state.started = true; $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('melissa-you', () => card('Who you are', ["In this story you are a made-up child. The family is made up too.", "In 1951 you are Hattie, aged ten. In 1988 you are Pearl, aged twelve. In 2025 you are Pearl's child.", "The storms are real. The family is not."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
 }
-$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10); setTimeout(backgroundLoad, 4000); };
+$('start').onclick = () => { startGame(); const st = stage >= 10 ? (SAFE[stage] || stage) : 10; beginChapter(hasSave && stage >= 10 ? chapterOf(stage) : 0, hasSave && stage >= 10 ? st : 10, resumeLaneCleared); setTimeout(backgroundLoad, 4000); };
 
 /* ---------- the frame loop ---------- */
 let stepT = 0, frameN = 0;
 function update(dt, now) {
-  if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(talkWith), dt);   /* engine/talk-cam.js */
+  if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(hallSpeaker || talkWith), dt);   /* engine/talk-cam.js */
   const P = P_(); if (!P) return;
   if (DIR.on) { DIR.t += dt; if (DIR.t >= DIR.dur && DIR.resolve) { const r = DIR.resolve; DIR.resolve = null; r(true); } }
   if (state.started && !busy && !frozen && !DIR.on) {
@@ -802,6 +1165,7 @@ function update(dt, now) {
   if ((frameN & 7) === 0) for (const n of P.extras) { const d = Math.hypot(state.x - n.x, state.z - n.z); n.m.visible = d < 75 && !n.hidden; }
   for (const n of P.npcs) npcTick(n, dt);
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
+  heldMeal.visible = cur === 'after' && stage === 61 && !!ctr.plate && !ctr.foodDone && !frozen && !busy;
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
@@ -818,7 +1182,7 @@ function frame(t) {
   if (LOOK.tick(dt)) { /* a close look drives the camera */ }
   else if (DIR.on) { const k = ease(Math.min(1, DIR.t / DIR.dur)); camera.position.lerpVectors(DIR.a, DIR.b, k); _v.lerpVectors(DIR.la, DIR.lb, k); camera.lookAt(_v); }
   else if (!state.started && P_() && P_().titleView) { const tv = P_().titleView, s = t / 1000; camera.position.set(tv.x - Math.sin(s * 0.08) * 3, tv.y, tv.z); camera.rotation.set(tv.pitch, tv.yaw + Math.sin(s * 0.05) * 0.04, 0, 'YXZ'); }
-  else { camera.position.set(state.x, TC.eye(EYE - (sitting ? 0.35 : 0), talkWith && TC.on ? speakerHead(talkWith) : null) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
+  else { camera.position.set(state.x, TC.eye(EYE - (sitting ? 0.35 : 0), talkWith && TC.on ? speakerHead(hallSpeaker || talkWith) : null) + (sceneIsCalm() ? 0 : FX.bob), state.z); camera.rotation.set(state.pitch, state.yaw, sceneIsCalm() ? 0 : FX.roll + FX.tilt, 'YXZ'); }
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.07; camera.position.y += (Math.random() - 0.5) * k * 0.07; camera.position.z += (Math.random() - 0.5) * k * 0.07; camera.rotation.z += (Math.random() - 0.5) * k * 0.035; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); birds.tick(t / 1000, !!(P_() && envNow.stars < 0.3 && cur !== 'hall' && cur !== 'room88' && !ST.on && WIND.k < 0.3), camera.position.x, camera.position.z);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
@@ -826,7 +1190,7 @@ function frame(t) {
   if (!NORENDER) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
 }
 let MV = null;   /* dev only: the model viewer (?shot=model) draws the picture itself */
-const NORENDER = __DEV__ && /[?&]auto=/.test(location.search);   /* the scripted playthrough does not need pictures, and software drawing is slow */
+const NORENDER = __DEV__ && /[?&](auto=|test=resume(?:&|$))/.test(location.search);   /* state probes do not need to render frames */
 requestAnimationFrame(frame);
 /* the lights of a room: a base brightness, k (0 off to 1 on) and a little flicker. userData.k is set by the story (the storm switches them off). */
 function lightTick(P, dt, t) { const Ls = P.lights || (P.lampLight ? [P.lampLight] : null); if (!Ls) return; Ls.forEach((l, i) => { if (l.userData.base === undefined) l.userData.base = l.intensity || 6; const k = l.userData.k === undefined ? 1 : l.userData.k; l.intensity = l.userData.base * k * (1 + Math.sin(t * 7 + i * 2) * 0.03 + (ST.on && k > 0 ? Math.sin(t * 31 + i) * 0.07 : 0)); }); }
@@ -842,7 +1206,7 @@ const auditPlaceBase = (P) => auditPlaceE({ id: P.id, snap: P.snap, npcs: P.npcs
 
 /* ---------- test views and scripted playthroughs: dev builds only (node tools/build.mjs melissa --dev) ---------- */
 function devViews() {
-  { const q = new URLSearchParams(location.search); if (LOOKDEV) (async () => {   /* ?look=<radio|tree|house|plan>&at=<chapter>,<stage>&k=0.5 : plays that look and holds it part way, for a screenshot ("LOOK <id>" in the title) */
+  { const q = new URLSearchParams(location.search); if (LOOKDEV) (async () => {   /* ?look=<radio|tree|house|plan|board>&at=<chapter>,<stage>&k=0.5 : plays that look and holds it part way, for a screenshot ("LOOK <id>" in the title) */
     const [ch, st] = (q.get('at') || '0,10').split(',').map(Number); startGame(true); await beginChapter(ch, st); await waitFor(() => !fading); for (let i = 0; i < 15; i++) { if (!$('card').hidden) hideCard(); await new Promise((r) => setTimeout(r, 100)); }
     if (LOOKDEV === 'heli') { setStage(63); setTimeout(() => { document.title = 'LOOK heli'; }, (+(q.get('k') || 0.5)) * 9000); return; }   /* the helicopter scene, k of the way through its flight */
     const a = P_().actions.find((x) => x.look === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } state.x = a.x; state.z = a.z; LOOK.id = LOOKDEV; a.go(); })(); }
@@ -854,6 +1218,11 @@ function devViews() {
   const V = {
     y88a: ['yard88', 20, -35, 0.4, -PI / 2, 0], y88b: ['yard88', 21, -22, 1.6, -PI / 2 + 0.7, 0], y88c: ['yard88', 22, 8, 1.2, -PI / 2, 0.02], y88d: ['yard88', 23, 14, -0.8, -PI / 2 + 0.2, 0],
     y25a: ['yard25', 30, -35, 0.4, -PI / 2, 0], y25b: ['yard25', 31, -24, 1.6, -0.3, 0.03], y25c: ['yard25', 31, 24, 2.4, -PI / 2 - 0.6, 0.02], y25d: ['yard25', 33, 10, -0.6, -PI / 2 + 0.5, 0.1], y25e: ['yard25', 35, 38, 0.2, -PI / 2 + 0.2, 0],
+    mealCarry: ['after', 61, 9, 0, -PI / 2, -0.18],
+    readyKit: ['today', 73, 30.8, 0.9, PI, -0.24],
+    cleanupBefore: ['after', 50, -18.4, -0.15, -PI / 2, -0.085],
+    cleanupDuring: ['after', 61, -18.4, -0.15, -PI / 2, -0.085],
+    cleanupAfter: ['after', 62, -18.4, -0.15, -PI / 2, -0.085],
     aft1: ['after', 50, 36, 0.4, PI / 2, 0], aft2: ['after', 51, -6, 3.4, PI / 2 + 0.4, 0], aft3: ['after', 52, -26, -1.8, 0, 0.12], aft4: ['after', 53, -14, 5.5, -PI / 2 - 0.3, 0.02], aft5: ['after', 54, 4, 3, PI / 2 - 0.2, 0.05], aft6: ['after', 61, 20, 2.2, -PI / 2 - 0.4, 0],
     tdy1: ['today', 70, -30, 0.4, -PI / 2, 0], tdy2: ['today', 71, 30, 1.8, -PI / 2 + 0.3, 0], tdy3: ['today', 70, -10, 3.6, PI / 2, 0.02],
     room1: ['room88', 24, 0, 1.4, 0, 0], room2: ['room88', 24, 1.8, 1.6, 0.9, 0], room3: ['room88', 24, -1.5, -1.0, 2.5, 0.35],
@@ -907,6 +1276,9 @@ function devViews() {
     if (q.has('k')) { WIND.k = +q.get('k'); STORM.set({ rain: +(q.get('rain') || 0), wind: [1.2, 0.5], leaves: Math.min(1, WIND.k * 1.2) }); if (q.has('env')) setEnv(ENV[q.get('env')]); }
     if (q.has('sky')) setEnv(ENV[q.get('sky')]);
     if (/^hall4/.test(shot)) restoreRoof(P, false);
+    if (shot === 'mealCarry') { setLane(P, 'cut'); ctr.plate = 1; refreshGoal(true); }
+    if (shot === 'readyKit') P.group.userData.familyKit.contents.visible = true;
+    if (shot.startsWith('cleanup')) setLane(P, { cleanupBefore: 'fallen', cleanupDuring: 'cut', cleanupAfter: 'clear' }[shot]);
     if (shot === 'aft6') { P.tarpHome.visible = true; for (const n of P.people) if (n.stage5) { n.hidden = false; n.m.visible = true; } }
     if (shot === 'room3' || shot === 'hall4') torch(true);
     for (let i = 0; i < 6; i++) update(0.05);
@@ -951,7 +1323,9 @@ function devViews() {
       state.x = n.x + 1.0; state.z = n.z + 0.6; update(dt); setStage(51);
       const leg = (to, stops = []) => { const r = walkRoute([state.x, state.z], to, Wl(), 0.3, P.bounds); drive({ from: [state.x, state.z], route: r.length ? r : [to], stops, move, step, people: [n], w, blocked }); };
       leg([24, 0.4], [0]); leg([28, 0.2]); leg([8, 0.6], [0]); leg([-18, -1.6]);
-      const lines = w.lines(n, 'Mum walks home with you').concat(auditBodies(P.snap.concat(P.snap.inst || []), w.spots(n).map(([x, z]) => ({ id: 'Mum walks home with you', x, z, ground: n.m.userData.ground || 0, h: 1.65, r: 0.18, what: 'walks' }))));
+      const hidden = new Set(P.group.children.filter((item) => !item.visible).map((item) => item.uuid));
+      const visibleScenery = P.snap.concat(P.snap.inst || []).filter((item) => !hidden.has(item.top));
+      const lines = w.lines(n, 'Mum walks home with you').concat(auditBodies(visibleScenery, w.spots(n).map(([x, z]) => ({ id: 'Mum walks home with you', x, z, ground: n.m.userData.ground || 0, h: 1.65, r: 0.18, what: 'walks' }))));
       out.push('Mum walks home with you: ' + w.stats(n) + (lines.length ? '' : ', ok')); if (q.has('trace')) out.push(...w.trace(n)); for (const l of lines) out.push('  ' + l); bad += lines.length;
       out.unshift('follow: ' + bad + ' problems'); document.title = 'FOLLOW ' + bad; const el = $('autolog'); if (el) el.textContent = out.join('\n'); })();
   }
@@ -960,8 +1334,45 @@ function devViews() {
       await beginChapter(0, 14); out.push('c1@14 place=' + cur + ' stage=' + stage + ' roofWhole=' + whole()); await beginChapter(0, 15); out.push('c1@15 place=' + cur + ' torn=' + torn()); await beginChapter(0, 12); out.push('c1@12 place=' + cur + ' canoeUp=' + (P_().group.userData.canoe.position.z < 12.5));
       await beginChapter(1, 24); out.push('c2@24 place=' + cur + ' roofWhole=' + whole()); await beginChapter(1, 25); out.push('c2@25 place=' + cur + ' torn=' + torn()); await beginChapter(1, 21); out.push('c2@21 place=' + cur);
       await beginChapter(3, 43); out.push('c4@43 place=' + cur + ' roofWhole=' + whole()); await beginChapter(3, 44); out.push('c4@44 place=' + cur + ' torn=' + torn());
-      await beginChapter(4, 51); out.push('c5@51 place=' + cur + ' youthHidden=' + !youth().m.visible); await beginChapter(5, 61); out.push('c6@61 place=' + cur + ' fallen=' + P_().group.userData.fallen.visible + ' youthVisible=' + youth().m.visible); await beginChapter(5, 62); out.push('c6@62 youthVisible=' + youth().m.visible + ' fallen=' + P_().group.userData.fallen.visible + ' tarp=' + P_().tarpHome.visible);
-      await beginChapter(2, 31); { const bo = P_().actions.find((a) => a.label === 'Board up the window'), nb = () => P_().group.userData.boards.filter((b) => b.visible).length; bo.go(); const a1 = (ctr.boardDone ? 'done' : 'open') + nb(); bo.go(); out.push('boards: after 1 tap ' + a1 + ', after 2 taps ' + (ctr.boardDone ? 'done' : 'open') + nb()); }
+      await beginChapter(4, 51);
+      const debrisCount = () => P_().group.userData.laneDebris.reduce((n, { item, count }) => n + (item.visible ? count : 0), 0);
+      const initialDebris = debrisCount();
+      out.push('c5@51 place=' + cur + ' youthHidden=' + !youth().m.visible);
+      await beginChapter(5, 61);
+      const lane = P_(), ud = lane.group.userData, pos = () => ud.roadLog.position.z;
+      const started = !ud.fallen.visible && ud.roadLog.visible && pos() === LOG_START && lane.walls.includes(ud.roadLogWall);
+      const logGoal = goalText.startsWith('Roll the log');
+      const workDebris = debrisCount();
+      await rollLaneLog(lane);
+      await rollLaneLog(lane);
+      out.push('cleanup: before=' + initialDebris + ' underway=' + workDebris + ' clear=' + debrisCount() + ' roadside piles=' + ud.cleanupPiles.visible);
+      out.push('log task: ready=' + started + ' moved=' + (pos() === LOG_END) + ' laneClear=' + !lane.walls.includes(ud.roadLogWall) + ' jobs=' + ctr.jobs + ' goalMatched=' + logGoal + ' retargeted=' + goalText.startsWith('Fill the buckets at the truck'));
+      const savedLane = loadGame();
+      applySave(savedLane);
+      await beginChapter(5, 61, resumeLaneCleared);
+      out.push('cleanup resume: visible debris=' + debrisCount() + ' jobs=' + ctr.jobs + ' next=' + goalText);
+      lane.actions.find((action) => action.recovery === 'food').go();
+      const delivery = nextGoalAction(lane);
+      out.push('food pickup: goalMatched=' + goalText.startsWith(delivery.label) + ' arrowMatched=' + (nudgeTarget()[0] === delivery.x && nudgeTarget()[1] === delivery.z));
+      const truck = lane.actions.find((action) => action.label === 'Fill the buckets at the truck');
+      await truck.go();
+      await truck.go();
+      const wet = (P) => P.group.userData.bucketStation.buckets.filter((pail) => pail.userData.water.visible).length;
+      out.push('truck: full=' + wet(lane) + ' jobs=' + ctr.jobs);
+      await beginChapter(5, 62);
+      out.push('truck resume: full=' + wet(lane) + ' lane debris=' + debrisCount());
+      await beginChapter(5, 61);
+      out.push('truck replay: full=' + wet(lane));
+      await beginChapter(5, 62);
+      out.push('c6@62 youthVisible=' + youth().m.visible + ' logParked=' + (pos() === LOG_END) + ' tarp=' + lane.tarpHome.visible);
+      await beginChapter(4, 51);
+      out.push('c5 replay: lane debris=' + debrisCount() + ' tree restored=' + (ud.fallen.visible && !ud.roadLog.visible && lane.walls.includes(ud.treeWall)));
+      await beginChapter(2, 31); { const bo = P_().actions.find((a) => a.label === 'Board up the window'), nb = () => P_().group.userData.boards.filter((b) => b.visible).length; await bo.go(); const a1 = (ctr.boardDone ? 'done' : 'open') + nb(); await bo.go(); out.push('boards: after 1 tap ' + a1 + ', after 2 taps ' + (ctr.boardDone ? 'done' : 'open') + nb()); }
+      const yard = P_(), standpipe = yard.actions.find((action) => action.label === 'Fill the buckets');
+      await standpipe.go();
+      out.push('standpipe: full=' + wet(yard) + ' jobs=' + ctr.jobs + ' next=' + goalText);
+      await beginChapter(2, 32);
+      out.push('standpipe resume: full=' + wet(yard));
       await beginChapter(6, 71); out.push('c7@71 place=' + cur);
       { const keep = [stage, best, hasSave]; const check = (d) => { stage = 0; best = 0; applySave(d); return stage + '/' + best; };
         out.push('saves: v1 60/64 -> ' + check({ v: 1, unlocked: ['you'], stage: 60, best: 64, story: {} }) + ', v1 0 -> ' + check({ v: 1, unlocked: ['you'], stage: 0, best: 0, story: {} }) + ', v1 64/64 -> ' + check({ v: 1, unlocked: ['you'], stage: 64, best: 64, story: {} }) + ', v2 74/74 -> ' + check({ v: 2, unlocked: ['you'], stage: 74, best: 74, story: {} })); [stage, best, hasSave] = keep; }
@@ -977,7 +1388,7 @@ function devViews() {
       bed('silence', 'kingston88', 'quiet'); bed('yard51 calm (sea)', 'yard51', 'calm'); bed('room51 night', 'room51', 'room'); bed('yard88 calm', 'yard88', 'calm'); bed('yard88 rising', 'yard88', 'rising'); bed('yard88 gale', 'yard88', 'gale'); bed('room88 night', 'room88', 'room');
       bed('storm: kingston', 'kingston88', 'quiet', { wind: 0.7, howl: 0.35, roar: 0.25, rain: 0.4, rattle: 0.2 }); bed('storm: first gusts', 'yard88', 'quiet', { wind: 0.5, howl: 0.2, roar: 0.15, rattle: 0.15 });
       bed('storm: roof groans', 'yard88', 'quiet', SB_GROAN); bed('storm: the light goes', 'yard88', 'quiet', SB_LIGHT); bed('storm: the peak', 'yard88', 'quiet', SB_PEAK); bed('storm: the hall hymn', 'hall', 'quiet', { wind: 0.7, howl: 0.3, roar: 0.4, rain: 0.6, hymn: 0.6 });
-      bed('after the storm', 'after', 'after'); bed('chainsaw', 'after', 'saw'); bed('helicopter', 'after', 'heli'); bed('today', 'today', 'after');
+      bed('after the storm', 'after', 'after'); bed('helicopter', 'after', 'heli'); bed('today', 'today', 'after');
       shot('zinc bang (0.9)', () => SFX.zincBang(0.9), 'storm: roof groans', 4, 5); shot('roof groan', () => SFX.roofGroan(), 'storm: roof groans', 4, 3); shot('dish bang + gust', () => { SFX.zincBang(0.9); SFX.gust(1, 2.4); }, 'storm: kingston', 4, 5);
       shot('tree crack (1.2)', () => SFX.treeCrack(1.2), 'storm: the light goes', 4, 5); shot('gust', () => SFX.gust(1, 3), 'storm: the light goes', 4, 3); shot('worst case: crack + bang + gust on the peak', () => { SFX.treeCrack(1.2); SFX.zincBang(0.9); SFX.gust(1, 3); }, 'storm: the peak', 4, 0);
       for (const [n, f, l] of [['hammering', () => SFX.hammerTap(3)], ['pouring water', () => SFX.pourWater()], ['scoop', () => SFX.scoop()], ['bag', () => SFX.bag()], ['radio', () => SFX.radioTune()], ['church bell', () => SFX.churchBell(2), 8], ['thump', () => SFX.thump()], ['chime', () => SFX.chime()]]) shot(n, f, 'yard88 calm', l);
@@ -1016,13 +1427,13 @@ function devViews() {
         const key = stage + '|' + cur + '|' + unlocked.length + '|' + ($('card').hidden ? '' : $('ctitle').textContent) + '|' + (DIR.on ? 'cut' : '') + (ST.on ? 'storm' : '');
         if (key !== lastKey) { lastKey = key; lastT = now; L('s' + stage + ' ' + cur + ' pages=' + unlocked.length + ($('card').hidden ? '' : ' card="' + $('ctitle').textContent + '"') + ' goal="' + $('goal').textContent + '"'); }
         if (now - lastT > 30000) { L('STALL at stage ' + stage + ' in ' + cur + ' busy=' + busy + ' frozen=' + frozen + ' fading=' + fading); break; }
+        if (finished()) { L('chapter ' + (ch + 1) + ' DONE at stage ' + stage); if (one || ch >= 6) { L('ALLDONE'); break; } ch++; L('next ch' + (ch + 1)); await beginChapter(ch); lastT = performance.now(); continue; }
         if (quizOpen()) { const b = document.querySelector('#quizopts button:not(:disabled)') || document.querySelector('#quiznext:not([hidden])'); if (b) b.click(); continue; }   /* engine/quiz.js */
         if (!$('card').hidden) { const bs = $('cbtns').querySelectorAll('button'); if (bs.length) bs[(qi++) % bs.length].click(); continue; }
         if (!$('dialogue').hidden) { const c = $('choices').firstChild; if (c) c.click(); else $('next').click(); continue; }
         if (!$('holdwrap').hidden) { HOLD.on = true; continue; }
-        if (finished()) { L('chapter ' + (ch + 1) + ' DONE at stage ' + stage); if (one || ch >= 6) { L('ALLDONE'); break; } ch++; L('next ch' + (ch + 1)); await beginChapter(ch); lastT = performance.now(); continue; }
         if (busy || frozen || DIR.on || fading || ST.on) continue;
-        const P = P_(); if (!P) continue; const a = P.actions.find((x) => x.on());
+        const P = P_(); if (!P) continue; const a = nextGoalAction(P);
         if (a) { state.x = a.x; state.z = a.z; update(0.016); a.go(); continue; }
         const n = P.people.find((p) => wantsTalk(p)); if (n) { state.x = n.x + 1.1; state.z = n.z + 0.4; update(0.016); startTalk(n); continue; }
         if (cur === 'after' && stage === 51) { state.x = P.spots.home[0]; state.z = P.spots.home[1]; update(0.016); }

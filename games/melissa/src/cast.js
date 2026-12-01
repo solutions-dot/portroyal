@@ -32,7 +32,7 @@ export const LOOKS = {
   winston: L('elderman2025', { Hat: STRAW, Shirt: 0xe4e0d0, Collar: 0xe4e0d0, Breeches: 0x4a4a46 }, { hat: 'Hat' }),   /* Grandpa, 75 */
   gloria: L('elderwoman2025', { Wrap: 0x7a4a8a, Shirt: 0xf0eee4 }, { hat: 'Wrap', hide: ['Hair'] }),                              /* Gran, 72 */
   bev: L('woman2025', { Shirt: 0xe8a62a, Breeches: 0x26262a }, { hat: false }),                                         /* the shop */
-  raymond: L('man2025', { Cap: 0x2a2a30, Shirt: 0xa04a3a }, { hat: 'Cap' }),             /* a neighbour with a chainsaw later */
+  raymond: L('man2025', { Cap: 0x2a2a30, Shirt: 0xa04a3a }, { hat: 'Cap' }),
   hyacinth: L('elderwoman2025', { Hat: 0xe8dcc0, Shirt: 0x86b0c8, Breeches: 0x5a4a3a }, { hat: 'Hat' }),                               /* the oldest neighbour */
   pastor: L('man_shirt', { Shirt: 0xf6f4ee, Breeches: BLACK, Tie: 0x6a2a3a, Shoes: 0x15110e }, { hat: false, hide: ['Waistcoat'] }),
   simone: L('woman2025', { Shirt: 0x3ba0a0, Breeches: 0x2a3a5a }, { hat: false }),                                                                                       /* the health aide with the first-aid kit */
@@ -40,7 +40,6 @@ export const LOOKS = {
   marlon: L('boy', { Shirt: 0x2a6ad9, Breeches: 0x2a3040, Shoes: 0xe8e4dc }, { hat: false, scale: 0.84 }),                                          /* a cousin a little older than you */
   soldier: L('man_work', { Cap: OLIVE, Shirt: OLIVE, Breeches: OLIVE, Shoes: BLACK }, { hat: 'Cap', hide: ['Waistcoat'] }),                         /* a Jamaica Defence Force soldier: general olive clothes */
   lineman: L('man2025', { Cap: 0xf0c820, Shirt: 0xe8781a, Breeches: 0x3a3a40, Shoes: BLACK, Sole: BLACK }, { hat: 'Cap', hide: ['Chain'] }),                /* a line crew worker: bright shirt, yellow cap */
-  sawman: L('man2025', { Cap: 0x3a3a40, Shirt: 0x3a6a4a, Breeches: 0x3a3a40, Shoes: BLACK, Sole: BLACK }, { hat: 'Cap', hide: ['Chain'] }),
   youth: L('polo2025', {}, { hat: 'Cap', scale: 0.95 }),                                                              /* a teenager with a phone */
   teacher: L('woman2025', { Shirt: 0x3a7ab0, Breeches: 0x2a2a30 }, { hat: false, hide: ['Chain'] }),
   student: L('student2020', { Shirt: 0xe0b030, Breeches: 0x2a3a5a }, { scale: 0.85 }),

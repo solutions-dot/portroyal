@@ -13,7 +13,7 @@ for (const game of ['garvey','bog-walk','nanny','melissa','eventide']) {
     const end = source.indexOf('\nfunction ', start + 10);
     const block = source.slice(start, end < 0 ? undefined : end);
     const person = block.search(/wantsTalk\(n\)|markWanted\(n\)/);
-    const action = block.indexOf('.actions.find(') >= 0 ? block.indexOf('.actions.find(') : block.indexOf('ACTIONS.find(');
+    const action = block.search(/\.actions\.find\(|ACTIONS\.find\(|nextGoalAction\(/);
     assert.ok(person >= 0 && action > person, 'required-person targeting must come before action fallback');
   });
 }
