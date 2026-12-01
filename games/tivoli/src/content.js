@@ -7,8 +7,8 @@ export const CHAPTERS = [
   { id: 1, name: 'Back-o-Wall', when: 'Before the 1960s', line: 'A crowded part of West Kingston, through Ivy’s eyes.', playable: true },
   { id: 2, name: 'The new Tivoli', when: 'The 1960s', line: 'New homes are built where Back-o-Wall stood.', playable: true },
   { id: 3, name: 'Politics and power', when: 'About 1980, and after', line: 'Football, dance, and politics that turned rough.', playable: true },
-  { id: 4, name: 'May 2010: before', when: 'Sunday 23 May 2010', line: 'Barricades, a state of emergency, and a family waiting.', playable: true },
-  { id: 5, name: 'May 2010: the day', when: 'Monday 24 May 2010', line: 'A loud day. You watch from a window.', playable: true },
+  { id: 4, name: 'The day before', when: 'Sunday 23 May 2010', line: 'Barricades, a state of emergency, and a family waiting.', playable: true },
+  { id: 5, name: 'The day', when: 'Monday 24 May 2010', line: 'A loud day. You watch from a window.', playable: true },
   { id: 6, name: 'After', when: 'May 2010 and after', line: 'Finding people. Funerals. The inquiries.', playable: true },
   { id: 7, name: 'The report', when: '2016 and 2017', line: 'What the Commission found, and the disagreement.', playable: true },
   { id: 8, name: 'Today', when: 'Now', line: 'Murals, dance and football. And remembering.', playable: true },
@@ -123,7 +123,7 @@ export const CH4 = {
     brown: ['Keep away from the barricade.', 'Go home safe.'],
   },
   end: {
-    title: 'May 2010: before',
+    title: 'The day before',
     lines: ['On 23 May 2010 the Government declared a state of emergency.', 'Barricades blocked the roads into Tivoli Gardens.', 'The next day, soldiers and police went in.', 'Gran Ivy, Miss Dawn and Mr Brown are made up.'],
   },
 };
@@ -133,7 +133,7 @@ export const CH4 = {
    some for up to a week); the Government later paid grants for burials and damage; a Commission of Enquiry looked at what happened. Told gently: nobody is shown hurt. ---------- */
 export const CH6 = {
   start: ['A few days later, Tivoli Gardens is quiet again.'],
-  goals: ['Talk to Gran Ivy on the path.', 'Talk to Mr Brown by the flats.', 'Talk to Pastor Grant by the community centre.', 'Go into the community centre.'],
+  goals: ['Talk to Gran Ivy on the path.', 'Talk to Mr Brown by the flats.', 'Talk to Pastor Grant by the community centre.', 'Walk to the community centre door.'],
   talk: {
     gran: [
       { who: 'Gran Ivy', text: 'The noise has stopped now.' },
@@ -158,7 +158,7 @@ export const CH6 = {
   later: {
     gran: ['Stay close, darling.', 'We look after each other.'],
     brown: ['I will wait as long as it takes.', 'Thank you for asking, youngster.'],
-    pastor: ['Go in. There is food and water inside.', 'You are welcome here.'],
+    pastor: ['Sit a while. There is food and water here.', 'You are welcome here.'],
   },
   end: {
     title: 'After',
@@ -255,7 +255,7 @@ export const CH7 = {
    times (Wikipedia); in 2020 the Public Defender said nobody in the police or the army had been held to account (Gleaner, 24 May 2020). ---------- */
 export const CH8 = {
   start: ['You are grown up now, and you come home to visit Gran Ivy.'],
-  goals: ['Talk to Gran Ivy on the path.', 'Talk to Andre by the murals.', 'Talk to Kemesha by the community centre.', 'Walk to the community centre.'],
+  goals: ['Talk to Gran Ivy on the path.', 'Talk to Andre by the murals.', 'Talk to Kemesha by the community centre.', 'Walk to the community centre door.'],
   talk: {
     gran: [
       { who: 'Gran Ivy', text: 'Look how much has changed, darling.' },
@@ -284,7 +284,7 @@ export const CH8 = {
   },
   end: {
     title: 'Today',
-    lines: ['Tivoli Gardens is still home to many families.', 'People remember May 2010. Some families say they still wait for justice.', 'Artists, dancers and footballers show another side of Tivoli.', 'Gran Ivy and her family are made up. Their history is real.', 'Thank you for playing. You can read your journey in the Journal.'],
+    lines: ['Tivoli Gardens is still home to many families, and to artists, dancers and footballers.', 'People remember May 2010. Some families say they still wait for justice.', 'Gran Ivy and her family are made up, but their history is real. Thank you for playing.'],
   },
 };
 
@@ -349,7 +349,7 @@ export const LINE_MOOD = {
   'The noise has stopped now.': 'sad', 'Is everyone all right, Gran?': 'afraid', 'No, darling. Many people died.': 'sad', 'Some of them were our neighbours.': 'sad', 'We will remember them together.': 'sad',
   'My son was taken away for questioning.': 'sad', 'Many people were held for days.': 'sad', 'Will he come home?': 'afraid', 'They say he will be let go soon.': 'sad', 'I am waiting here for news.': 'sad',
   'Hello, child. We are helping families here.': 'greet', 'Some families are planning funerals.': 'sad', 'Will people find out what happened?': 'question', 'Families are asking for answers.': 'sad', 'Finding the truth can take a long time.': 'sad',
-  'Stay close, darling.': 'sad', 'We look after each other.': 'sad', 'I will wait as long as it takes.': 'sad', 'Thank you for asking, youngster.': 'thanks', 'Go in. There is food and water inside.': 'point', 'You are welcome here.': 'greet',
+  'Stay close, darling.': 'sad', 'We look after each other.': 'sad', 'I will wait as long as it takes.': 'sad', 'Thank you for asking, youngster.': 'thanks', 'Sit a while. There is food and water here.': 'point', 'You are welcome here.': 'greet',
   /* chapter 7: the report, 2016 and 2017 (both sides told plainly) */
   'The Commission of Enquiry has finished its report.': 'explain', 'They listened to many people from here.': 'explain', 'What did it say?': 'question', 'It said some police may have killed people unlawfully.': 'sad', 'It said we should get an apology and money.': 'explain',
   'Not everyone agrees with the report.': 'explain', 'A lawyer for the army said it should blame some residents too.': 'explain', 'Who is right?': 'question', 'People still disagree. Read it all and think.': 'explain', 'Later, a police review cleared the officers it named.': 'explain',

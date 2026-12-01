@@ -18,7 +18,8 @@ const CSS = `.recaprow{display:flex;gap:10px;justify-content:center;flex-wrap:wr
 .recaprow .rc .ri{font-size:1.7rem;line-height:1}
 .recaprow .rc .rimg{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:rgba(0,0,0,.25)}
 .recaprow .rc{width:7.6rem}
-#card.recapcard,#chcard.recapcard{text-align:center}#card.recapcard #ctitle,#chcard.recapcard #chcardt{text-align:center}#card.recapcard #cbtns,#chcard.recapcard #chcardb{justify-content:center}
+#card.recapcard,#chcard.recapcard{text-align:center;justify-content:safe center}   /* safe: a tall card on a phone scrolls from its top, the title is never cut off */#card.recapcard #ctitle,#chcard.recapcard #chcardt{text-align:center}#card.recapcard #cbtns,#chcard.recapcard #chcardb{justify-content:center}
+.recapcard p{margin-left:auto!important;margin-right:auto!important;text-align:center}   /* the card's sentences sit in the middle, under the title, not in a box at the left (owner, 1 December 2026) */
 .recaprow .rc:focus-visible{outline:3px solid #ffd65c;outline-offset:2px}
 .recaphead{margin:.6em 0 0;font-weight:700;text-align:center}
 .endbtns{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:10px!important;width:100%;max-width:26rem;margin:1em auto 0!important}

@@ -84,7 +84,20 @@ export function guideTarget() {   /* where the helper arrow points: the next per
 export function onTalked(npc) {   /* each finished talk moves the goal on */
   CH.talked[npc.id] = true; saveProgress(CH.id, Object.keys(CH.talked)); E.setGoal(goalNow());
   const L = WALKS[CH.id].look; if (L && L.after === npc.id && E.look) E.look(L);   /* a look moment after this talk (main.js playLook) */
-  callNext();
+  sendHome(npc); callNext();
+}
+/* After the talk, whoever came over to you walks back to where they were (owner, 1 December 2026: "after he finished speaking he can go back to where he was coming from").
+   A moment later, so they stand facing you for a while first (engine/ambient.js afterTalk), by the same walk as coming over (engine/follow.js goTo, round walls, never into you). */
+function sendHome(n) {
+  const h = n.cameFrom, ch = CH.id; if (!h || !E.summon || n.fol) return; n.cameFrom = null;
+  const go = (tries = 0) => {
+    if (!CH.on || CH.id !== ch || CH.ended) return;
+    if (Talk.open || !E.clear()) { if (tries < 60) setTimeout(() => go(tries + 1), 1000); return; }   /* another talk or a card is open: wait for it, then walk home (a review finding: it gave up for good) */
+    if (Math.hypot(n.x - h.x, n.z - h.z) < 0.8) { if (n.amb) n.amb.held = false; return; }
+    if (n.amb) n.amb.held = true;
+    goTo(n, h.x, h.z, { speed: 1.2, space: 0, face: h.ry, done: () => { stopFollow(n); if (n.amb) n.amb.held = false; } });
+  };
+  setTimeout(go, 2600);
 }
 /* The second person comes to you (owner, 30 November 2026: "too repetitive going back and forth between people, and the rule about them coming to you doesn't seem to be used
    here"). When the next person in the story is across the place, they walk up to you and the talk starts where you stand (engine/return-talk.js comeOver, engine/follow.js
@@ -96,12 +109,13 @@ function callNext() {
   const n = Talk.npcs.find((x) => x.id === ORDER[i]), { state } = E, ch = CH.id; if (!n || n.talked || Math.hypot(state.x - n.x, state.z - n.z) < FAR) return;
   E.setGoal(n.name + ' is coming over to talk to you.');
   const blocked = (x, z, r) => CH.place.walls.some((w) => x + r > w[0] && x - r < w[2] && z + r > w[1] && z - r < w[3]);
+  if (!n.cameFrom) n.cameFrom = { x: n.x, z: n.z, ry: n.body.rotation.y };   /* where they came from: they walk back after the talk (sendHome) */
   const bring = () => comeOver(n, { px: state.x, pz: state.z, goTo: (m, x, z, o) => goTo(m, x, z, { ...o, speed: 1.5 }), talk: () => { stopFollow(n); if (!CH.on || CH.id !== ch || n.talked) return; if (Math.hypot(state.x - n.x, state.z - n.z) > 3.6) { bring(); return; } E.summon(n); } });
   CH.world = { blocked }; callBack({ still: () => CH.on && CH.id === ch && !CH.ended && !n.talked, clear: () => !Talk.open && E.clear(), talk: bring });
 }
 function walkers(dt) {   /* whoever is walking over to you (engine/follow.js): kept out of walls, stopped while a card or a talk is open */
   const { state } = E, blocked = CH.world && CH.world.blocked; if (!blocked) return;
-  for (const n of Talk.npcs) if (n.fol) followTick(n, E.clear() ? dt : 0, { px: state.x, pz: state.z, walls: CH.place.walls, bounds: CH.place.bounds, blocked, others: [...Talk.npcs, ...(CH.life ? CH.life.people : [])], talking: Talk.open, place: (p) => { p.body.position.x = p.x; p.body.position.z = p.z; } });
+  for (const n of Talk.npcs) if (n.fol) followTick(n, E.clear() ? dt : 0, { px: state.x, pz: state.z, walls: CH.place.walls, bounds: CH.place.bounds, blocked, others: [...Talk.npcs, ...(CH.life ? CH.life.people : [])], talking: Talk.open, place: (p) => { p.body.position.x = p.x; p.body.position.z = p.z; p.body.userData.ground = CH.place.groundAt ? CH.place.groundAt(p.x, p.z) : 0; } });   /* the ground under them as they walk: without it Andre sank into the kerb (owner, 1 Dec 2026) */
 }
 export function tick(dt) {
   if (CH.on) walkers(dt);
