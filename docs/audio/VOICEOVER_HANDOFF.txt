@@ -1,0 +1,96 @@
+VOICEOVER HANDOFF
+
+Use the existing Cartesia Narrator voice for all entries.
+Voice ID: 06d22dff-4250-4f54-be10-a82700f8d924
+Language: English | Format: MP3, 44.1 kHz, 64 kbps | Speed: 0.95
+Match the existing narrator delivery. Keep the storm reading steady and clear. Deliver one MP3 per unique line.
+
+DOWNLOAD FIRST — FOUR CHAPTER INTRODUCTIONS ALREADY GENERATED
+Use the private voiceover handoff to retrieve these files from the same Cartesia account. Only regenerate if the existing file cannot be recovered.
+
+kendal / The slow road
+Transcript: About 1844. How people travelled before the trains.
+Save as: games/kendal/site/voices/n-9947a82b.mp3
+
+hutchinson / Under the towers
+Transcript: Under the towers. In this story the castle well still gives water. Someone watches from the upper window.
+Save as: games/hutchinson/site/voices/n-3318ee6e.mp3
+
+morant-bay / Martial law
+Transcript: Martial law. Soldiers are coming up the hill. Gran is waiting behind the house.
+Save as: games/morant-bay/site/voices/n-3748308f.mp3
+
+windrush / The other shore
+Transcript: The other shore. You have come ashore with your family. A porter can tell you where to go next.
+Save as: games/windrush/site/voices/n-6782c461.mp3
+
+RECORD AND DOWNLOAD — MELISSA STORM CINEMATICS
+26 unique recordings for 27 caption cues. The shared roof-sheets line is recorded once.
+Scene source: games/melissa/src/content.js, export LINES. Cue numbers are the human-readable positions in each b array.
+All files below go in games/melissa/site/voices/.
+
+Hurricane Charlie (1951), Miss Ivy’s house — LINES.c51.b
+Cue 1 | n-a51616d5.mp3
+It is night. The wind rises, and the rain falls hard.
+Cue 2 | n-62aace91.mp3
+The sea roars close by. Miss Ivy checks the door.
+Cue 3 | n-b9cd7c38.mp3
+The lamp goes out. Mama holds baby Winston close.
+Cue 4 | n-7e86343f.mp3
+The wind screams. The whole house shakes.
+Cue 5 | n-8bc916c6.mp3
+A loud bang! The roof sheets lift off.
+Cue 7 | n-34c5e326.mp3
+Papa pulls a table over you all. "Stay low. Stay together."
+Cue 8 | n-44ae9f80.mp3
+Mama hums to Winston. The storm goes on for hours.
+
+Hurricane Gilbert (1988), Kingston cutaway — LINES.kingston.b
+Cue 1 | n-6e0870ba.mp3
+Midday in Kingston. The eye of Gilbert passes over.
+Cue 2 | n-d7904447.mp3
+Uptown, a family shelters in a big house behind a high wall.
+Cue 3 | n-a0dc52a6.mp3
+A satellite dish tears off its post and sails over the wall!
+Cue 4 | n-3d8ebc8e.mp3
+Downtown, in crowded yards, zinc roofs lift off and fly.
+Cue 5 | n-1aa0aaf5.mp3
+Gilbert hit big houses and small houses alike.
+
+Hurricane Gilbert (1988), Mass Clifford’s house — LINES.g88.b
+Cue 1 | n-e7811b5a.mp3
+The wind rises. Zinc roofs rattle all over the village.
+Cue 2 | n-c8bab051.mp3
+Mass Clifford checks the door. The lamp flickers.
+Cue 3 | n-35b61399.mp3
+The lamp goes out. Mama holds Delroy close.
+Cue 4 | n-4513aae8.mp3
+The wind roars like a train. The whole house shakes.
+Cue 5 | n-8bc916c6.mp3 (reuse from LINES.c51.b, cue 5)
+A loud bang! The roof sheets lift off.
+Cue 7 | n-72a128c5.mp3
+Dad pulls the mattress over you all. "Stay low. Stay together."
+Cue 8 | n-019bb49f.mp3
+Mama sings softly to Delroy. The storm goes on for hours.
+
+Hurricane Melissa (2025), church hall — LINES.m25.b
+Cue 1 | n-b5b6707c.mp3
+The wind rises. Shutters bang, and the zinc roof sings.
+Cue 2 | n-45469e80.mp3
+The hall roof groans. Everyone goes quiet.
+Cue 3 | n-b34f783e.mp3
+The lights go out. Mum switches on your torch.
+Cue 4 | n-cac9ff51.mp3
+The roar grows. Rain drives against the walls.
+Cue 5 | n-4408318e.mp3
+BANG! Part of the roof lifts away, and rain pours in!
+Cue 6 | n-fc8f5312.mp3
+Everyone moves to the middle. Mum holds you tight.
+Cue 7 | n-bab99a64.mp3
+Pastor Gayle starts a hymn. The whole hall sings.
+Cue 8 | n-4552d49e.mp3
+It goes on for hours. Someone keeps saying, "We are together."
+
+INTEGRATION
+For each delivered file, add the exact transcript as a key in games/<game>/site/voices/index.json, with the assigned MP3 basename as the value. For the four chapter intros, update the matching chapter subtitle or intro in games/<game>/src/content.js at the same time as adding the recording. Keep the existing title and match the full title-plus-intro transcript above. For Melissa, the captions are already in the source.
+Return the MP3 files using these filenames, ideally zipped with the games/<game>/site/voices/ folder structure.

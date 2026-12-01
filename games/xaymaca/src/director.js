@@ -1,3 +1,4 @@
+import { advanceFilmTime } from "../../../engine/filmvoice.js";
 import { shotPath } from "../../../engine/shotpath.js";
 import { showCinematicSkip } from "../../../engine/cine.js";
 /* Camera scenes. Each is a reconstruction, and says so on its card.
@@ -134,10 +135,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     const F = FILMS[D.key],
       before = D.time;
     let nextTime = D.time + dt * (D.fast ? 30 : 1);
-    if (!D.fast && AU.on && narrationActive()) {
-      const boundary = F.captions.find(([at]) => at > D.time)?.[0] ?? F.duration;
-      nextTime = Math.min(nextTime, boundary - 0.0001);
-    }
+    if (!D.fast) nextTime = advanceFilmTime(before, nextTime, F.captions, F.duration, AU.on && narrationActive());
     D.time = nextTime;
     const t = D.time;
     D.apply(Math.min(t, F.duration));

@@ -72,7 +72,7 @@ export const STEPS = {
   /* 40 "Bring the suitcase to your family" was cut (owner, 30 November 2026): a 20 m carry along the landing stage before the porter */
   41: t(
     "tilbury48",
-    "Ask the porter about the way onward.",
+    "Stay with your family and ask the porter where to go.",
     ["porter"],
     42,
     "passage",

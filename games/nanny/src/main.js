@@ -6,7 +6,7 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
-import { hudTidy } from '../../../engine/hud.js';
+import { hudTidy, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
 import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
@@ -708,7 +708,7 @@ async function fightRun() {
     bars(false); say('', 0); fightSkip();
   });
   const VIEW = () => { state.yaw = PI - 0.3; state.pitch = -0.62; }; state.x = S.place[0]; state.z = S.place[1]; VIEW(); unlock('trenches');
-  say(SAY.f1, 4200); const eye = eyeNow(), h = eye[1]; await wait(3600); if (!live()) return;
+  say(SAY.f1, 4200); const eye = eyeNow(), h = eye[1]; await wait(3600); if (!QUICK && live()) await NARR.done(); if (!live()) return;
   /* shot 1: down the path, as the red coats come out of the mist in single file */
   say(SAY.f2, 4600); SFX.drumMarch(4, 0.1, 0.3); await cut([3, h + 2.2, 5.4], [4.6, h + 1.3, 6.2], [14, -41, 76], [8, -33, 56], 10, 30); if (!live()) return;
   say(SAY.f3, 4200); SFX.trumpet(0.12, 0.3); SFX.drumMarch(3, 0.13, 0.3); await cut([4.6, h + 1.3, 6.2], eye, [8, -33, 56], [12, -26, 40], 5); if (!live()) return; endCut(); VIEW();
@@ -717,9 +717,9 @@ async function fightRun() {
   say(SAY.f4, 2800); const cb = byId('cubbenah3'); if (cb && cb.ctl) cb.ctl.play('Nod', true);   /* the line says he nods (docs/CAST_MOTION.md, actions match the words) */ await wait(2400); if (!live()) return;
   frozen = true; if (!(await hornGame(['now']))) return; frozen = false; if (!live()) return;
   say(SAY.f5, 5200); SFX.hornsAnswer(CALLS.now.notes, 6); await wait(4600); if (!live()) return;
-  say(SAY.f6, 3800); for (const n of P.extras) if (n.column !== undefined && n.m.visible) { n.look = 'LookAround'; n.lookT = F.t + 5 + (n.column % 4) * 0.6; }   /* they look up into the trees, each a moment after the next */ await wait(3400); if (!live()) return;
+  say(SAY.f6, 3800); for (const n of P.extras) if (n.column !== undefined && n.m.visible) { n.look = 'LookAround'; n.lookT = F.t + 5 + (n.column % 4) * 0.6; }   /* they look up into the trees, each a moment after the next */ await wait(3400); if (!QUICK && live()) await NARR.done(); if (!live()) return;
   /* smoke and thunder: guns from the bush, the soldiers fire back at nothing. You may stay low behind the rock. */
-  say(SAY.f7, 4600); F.firing = 1; $('holdwrap').hidden = false; $('hold').textContent = 'Stay low!'; ctr.goal = 'Stay low behind the rock.'; refreshGoal(); await wait(5200); if (!live()) return;
+  say(SAY.f7, 4600); F.firing = 1; $('holdwrap').hidden = false; $('hold').textContent = 'Stay low behind the rock'; ctr.goal = 'Stay low behind the rock.'; refreshGoal(); goalAnnounced(); await wait(5200); if (!live()) return;
   F.firing = 1.8; SFX.rustle(0.14, -0.4); await cut(eyeNow(), [10, h + 3.5, 7], [8, -22, 32], [18, -26, 40], 7, 50); if (!live()) return; endCut(); VIEW();
   await wait(2600); if (!live()) return; F.firing = 0.5; $('holdwrap').hidden = true; FX.low = 0; leavesUI();
   /* the second call: the bush is cut away, and the hillside is full of people (Thicknesse and Dallas, on Quao's town in 1739) */

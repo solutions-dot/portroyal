@@ -791,7 +791,7 @@ function bygoneYard(P, k) {
   const acts = [
     { label: 'Fill the water drum', x: sp.standpipe[0], z: sp.standpipe[1], r: 2.6, on: () => stage === j && !ctr.drumDone, look: 'drum', go: () => fillDrum(P, b + 2) },
     { label: 'Nail a board over the window', x: sp.boards[0], z: sp.boards[1], r: 3.0, on: () => stage === j && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 3, b + 2) } ];
-  if (c51) acts.push({ label: 'Haul the canoe up the beach', x: sp.canoe[0], z: sp.canoe[1], r: 2.8, on: () => stage === j && !ctr.canoeDone, go: () => { SFX.thump(0.2); P.group.userData.canoe.position.z = 13.4 - 0.6 * ((ctr.canoe || 0) + 1); tapJob('canoe', 3, ['The canoe slides up the sand.', 'Higher, away from the waves.', 'Tied to a palm. It is safe.']); finish(); } });
+  if (c51) acts.unshift({ label: 'Haul the canoe up the beach', x: sp.canoe[0], z: sp.canoe[1], r: 2.8, on: () => stage === j && !ctr.canoeDone, go: () => { SFX.thump(0.2); P.group.userData.canoe.position.z = 13.4 - 0.6 * ((ctr.canoe || 0) + 1); tapJob('canoe', 3, ['The canoe slides up the sand.', 'Higher, away from the waves.', 'Tied to a palm. It is safe.']); finish(); } });
   else acts.push({ label: 'Take in the washing', x: sp.washing[0], z: sp.washing[1], r: 2.8, on: () => stage === j && !ctr.washDone, go: () => { SFX.bag(); P.group.userData.washing.visible = false; ctr.washDone = true; ctr.jobs = (ctr.jobs || 0) + 1; toast('The washing is in. The wind would take it.'); refreshGoal(true); finish(); } });
   acts.push({ label: 'Go inside with your family', x: sp.clifford[0], z: sp.clifford[1], r: 3.0, on: () => stage === b + 3, go: () => { setStage(b + 4); transition(B.room, { env: ENV.room, after: () => { WIND.k = 0.45; setBedsFor('room'); showPlace(CHAPTERS[B.ch].caption2); } }); } });
   return acts;
@@ -860,8 +860,8 @@ function storyScene(finish, what, music) {   /* what: the scene's caption lines,
 }
 ON[42] = async () => {
   const P = P_(), ep = EP; frozen = true; busy = false; bars(true); goalText = '';
-  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.'], { noBed: true }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (ep !== EP) return;
-  say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (ep !== EP) return;
+  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.'], { noBed: true }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (!QUICK && ep === EP) await NARR.done(); if (ep !== EP) return;
+  say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (!QUICK && ep === EP) await NARR.done(); if (ep !== EP) return;
   fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
   $('fade').classList.remove('txt'); fadeBlack(false, 1600); await wait(1500); if (ep !== EP) return; finish();
 };
@@ -964,7 +964,7 @@ async function afterFilm() {
   const ep = EP; let skipped = false; const live = () => ep === EP && !skipped, end = () => { endCut(); bars(false); frozen = false; say('', 0); hideAfterSkip?.(); hideAfterSkip = null; };
   frozen = true; bars(true); nextCinematicBed('story'); hideAfterSkip = showCinematicSkip(() => { skipped = true; end(); });
   cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
-  say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!live()) return;
+  say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!QUICK && live()) await NARR.done(); if (!live()) return;
   say('Most roofs are gone. One board house lies flat.', 4600); cut([32, 15, 23], [40, 11, 21], [42, 0, 7], [46, 0.5, 10.6], 5.4); await wait(5500); if (!live()) return;
   say('Trees and poles lean the way the wind blew.', 4400); cut([-22, 6, 6], [-10, 5, 5], [-30, 2.5, -4], [-14, 2.5, -4], 5.2); await wait(5300); if (!live()) return;
   say('But people are out already, clearing the lane together.', 4600); cut([34, 5, 3.4], [26, 3.2, 2.6], [14, 1.2, 0], [8, 1.2, 0], 5.4); await wait(5500); if (!live()) return;

@@ -8,8 +8,8 @@ const w = (place, goal, card, next, extra = {}) => ({ place, goal, wait: true, c
 const FAM = ["gran", "cousin"];
 export const STEPS = {
   /* 1. Ships on the bay (June 1503) */
-  8: w("maima", "Something is coming into the bay.", "film", 9, { film: "arrival", show: FAM }),
-  9: w("maima", "Something is coming into the bay.", "playing", 10, { film: "arrival", show: FAM }),
+  8: w("maima", "", "film", 9, { film: "arrival", show: FAM }),
+  9: w("maima", "", "playing", 10, { film: "arrival", show: FAM }),
   10: t("maima", "Talk to Grandmother at the fire.", ["gran"], 11, { show: FAM, journal: "you" }),
   11: l("maima", "Turn the cassava bread on the griddle.", ["buren"], 12, { show: FAM, journal: "casabe" }),
   12: t("maima", "Find Cousin at the edge of the hill.", ["cousin"], 13, { show: FAM, journal: "cousin" }),

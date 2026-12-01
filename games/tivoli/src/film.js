@@ -14,6 +14,7 @@
    by the game's frame loop while FILM.on. The bulldozer, the handcart and the building-site things are real models (engine/propmodels.js, CC BY, credited). */
 import * as THREE from 'three';
 import { showCinematicSkip } from '../../../engine/cine.js';
+import { advanceFilmTime, sharedVoice } from '../../../engine/filmvoice.js';
 import { cineBars } from '../../../engine/cinebars.js';   /* the shared letterbox bars and caption bar */
 import { createSea } from '../../../engine/sea.js';
 import { palm as floraPalm } from '../../../engine/flora.js';
@@ -42,7 +43,7 @@ export function playFilm(e, s) {
     saved.lights.forEach(([l]) => (l.intensity = l.isDirectionalLight ? 0 : (set.ambient ?? 1.9)));
     scene.add(set.group); scene.background = new THREE.Color(set.sky[0]); scene.fog = new THREE.Fog(set.sky[1], set.fog ? set.fog[0] : 40, set.fog ? set.fog[1] : 260);
     FILM.T = 0; FILM.said = -1; FILM.shot = -1; FILM.on = true; FILM.set = set;
-    cineBars(true); hideSkip = showCinematicSkip(finish, { bed: s.bed || 'story' });
+    cineBars(true); hideSkip = showCinematicSkip(() => { sharedVoice().stopVoice(); finish(); }, { bed: s.bed || 'story' });
   });
 }
 function finish() {
@@ -53,9 +54,12 @@ function finish() {
   set = null; const r = resolveDone; resolveDone = null; if (r) r();
 }
 export function filmTick(dt) {
-  if (!FILM.on || !set || FILM.freeze) return; FILM.T += dt; const T = FILM.T;
+  if (!FILM.on || !set || FILM.freeze) return;
+  const voice = sharedVoice();
+  FILM.T = advanceFilmTime(FILM.T, FILM.T + dt, spec.caps, spec.dur, voice.active());
+  const T = FILM.T;
   let k = -1; for (let i = 0; i < spec.caps.length; i++) if (T >= spec.caps[i][0]) k = i;
-  if (k >= 0 && k !== FILM.said) { FILM.said = k; const text = spec.caps[k][1]; if (env.speak) env.speak(text); const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(() => { c.hidden = true; }, 4600); }
+  if (k >= 0 && k !== FILM.said) { FILM.said = k; const text = spec.caps[k][1]; if (env.speak) env.speak(text); const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(function hideWhenQuiet() { if (voice.active()) capTimer = setTimeout(hideWhenQuiet, 100); else c.hidden = true; }, 4600); }
   if (set.tick) set.tick(T, dt);
   if (T >= spec.dur) finish();
 }

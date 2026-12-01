@@ -30,7 +30,7 @@ export const STEPS = {
   15: talk("memory", "Talk to Mr. Brown.", ["vendor"], 16, "coronation"),
   16: wait("yard", "Remember the picture together."),
   // chapter 2: downtown Kingston, the day before the visit
-  20: talk("downtown", "Hear why the visit matters.", ["mum", "levi"], 21, "faith"),
+  20: talk("downtown", "Talk to Mum and Levi about the visit.", ["mum", "levi"], 21, "faith"),
   21: task("downtown", "Carry the flags to Uncle Levi's cart.", "flags", 22, "flags", "ready"),
   22: task("downtown", "Buy a newspaper from the newsboy.", "gleaner", 23, "gleaner"),
   23: task("downtown", "Give Grandma the newspaper.", "paperGran", 24, "gleaner", "gleaner"),

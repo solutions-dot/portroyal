@@ -9,8 +9,8 @@ const CREW = ["cato", "fitton"],
   ALL = ["cato", "fitton", "wylie"];
 export const STEPS = {
   /* 1. Off Jacmel */
-  8: w("deck", "Dawn at sea.", "film", 9, { film: "dawn", show: CREW }),
-  9: w("deck", "Dawn at sea.", "playing", 10, { film: "dawn", show: CREW }),
+  8: w("deck", "", "film", 9, { film: "dawn", show: CREW }),
+  9: w("deck", "", "playing", 10, { film: "dawn", show: CREW }),
   10: t("deck", "Talk to Mr Cato, the boatswain.", ["cato"], 12, { show: CREW, journal: "you" }),
   12: l("deck", "Ring the ship's bell.", ["bell"], 13, { show: CREW }),
   13: t("deck", "Talk to Mr Fitton at the stern.", ["fitton"], 14, { show: CREW, journal: "fitton" }),

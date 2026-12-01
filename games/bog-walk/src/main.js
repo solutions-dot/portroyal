@@ -8,7 +8,7 @@ import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBe
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
-import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
+import { hudTidy, onceWhenClear, afterYou, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
@@ -116,7 +116,15 @@ function setGoal(t, quiet) { goalText = t; const el = $('goal'); el.hidden = !t;
 $('goal').onclick = () => setGoal(goalText, true);
 function setClock(t) { $('clock').hidden = !t; $('clock').textContent = t || ''; }
 function say(who, text, ms = 4200) {   /* a line shown as a subtitle; in the Tube the speaker is heard, not seen, and in the water the voices come from the direction of the light */
-  const el = $('sub'); el.textContent = who ? who + ': ' + text : text; el.classList.toggle('dim', !text); clearTimeout(subTimer); subTimer = setTimeout(() => el.classList.add('dim'), ms * (QUICK ? 0.4 : 1));
+  const el = $('sub');
+  el.textContent = who ? who + ': ' + text : text;
+  el.classList.toggle('dim', !text);
+  document.body.classList.toggle('subbing', !!text);
+  clearTimeout(subTimer);
+  subTimer = setTimeout(() => {
+    el.classList.add('dim');
+    document.body.classList.remove('subbing');
+  }, ms * (QUICK ? 0.4 : 1));
   /* a named speaker is heard through the one story-voice path (engine/storyvoice.js), and so is a line the story tells (who is empty), in the Narrator voice
      keyed by its plain words (owner, 30 November 2026: "these cinematics arent read either"; they were left silent). Only the player's own lines keep the old murmur. */
   if (!who) SV.line('', text, false);
@@ -243,7 +251,7 @@ function startTrickle() {
 }
 function startRise() {
   setPhase('rise'); setClock('4 a.m.'); setGoal('Turn around. Go to the manhole. Follow the voices.'); boom(); turnToLight();
-  say('Bass Henry', 'Out, all of you! Go to the manhole!');
+  say('Bass Henry', 'Out, all of you! Go to the manhole!'); goalAnnounced();
   at([[6, () => say('Rudy', 'This way! Hurry!')], [15, () => say('Old Zeke', 'Keep to the wall. Go on.')]]);
 }
 function startDark() {
@@ -648,7 +656,7 @@ $('reset').onclick = () => { if (fading || !S.started) return; closeJournal(); l
 $('exit').onclick = () => { if (locked()) return; card('Leave Zeke\'s story?', ['You can come back to it from the Chapters list.'], [{ t: 'Yes, go into the Tube', go: () => { hideCard(); beginChapter(2); } }, { t: 'No, stay here', go: hideCard }]); };
 
 function resetTransient() { endSceneWarning(); hideIntroSkip?.(); hideNightSkip?.(); hideStorySkip?.();   /* leave anything running: scripted scenes, a ride, the night's timers, the cinematic layer */
-  LOOK.cancel(); EP++; TICKS.length = 0; frozen = false; RIDE.on = false; bars(false); hideHud(false); captionOff(); fadeTo('#000', 0, 0); $('sub').classList.add('dim'); $('holdbox').hidden = true; $('pick').hidden = true; $('nudge').hidden = true; NUDGE.on = false; $('exit').hidden = true; $('skip').hidden = true; $('way').hidden = true; $('act').hidden = true; $('vig').style.opacity = 0;
+  LOOK.cancel(); EP++; TICKS.length = 0; frozen = false; RIDE.on = false; bars(false); hideHud(false); captionOff(); fadeTo('#000', 0, 0); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdbox').hidden = true; $('pick').hidden = true; $('nudge').hidden = true; NUDGE.on = false; $('exit').hidden = true; $('skip').hidden = true; $('way').hidden = true; $('act').hidden = true; $('vig').style.opacity = 0;
   N.q = []; N.intro = false; N.turn = null; $('skiphint').hidden = true; setClock(''); HOLD.v = 0; HOLD.on = false; setWorld({}, 0.1); setBeds({}, 0.1); smoke.clear(); leaveTalk(); closePuzzle(false); closeJournal(); closeChapters(); closeCredits(); hideCard();
 }
 async function beginChapter(i, st) {

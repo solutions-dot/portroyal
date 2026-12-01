@@ -753,9 +753,9 @@ function card(title, paras, btns) {
 function hideCard() { SV.stop(); $('card').hidden = true; document.body.classList.remove('carding'); busy = panelsOpen(); }
 const QUICK = __DEV__ && /[?&](shot|auto|test)=/.test(location.search);   /* test views skip the fade */
 function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
-  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
+  chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   if (QUICK) { fn(); return; } if (fading) return; stopIntro(); fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
-  playChapterFade(f, fn, () => { fading = false; }, [750, 2500, 2900, 3800]);
+  playChapterFade(f, () => { fn(); NARR.title(title + '. ' + sub); }, () => { fading = false; }, [750, 2500, 2900, 3800]);
 }
 function resetChapter() {   /* the print shop again: people go home, the goal starts over, the journal is kept */
   talkWith = null; NARR.stop(); NARR.endBed(); $('dialogue').hidden = true; busy = false; closeType(false); enterPlace('shop');
