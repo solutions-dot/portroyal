@@ -16,7 +16,7 @@ export const GAME = {
 export const CHAPTERS = [
   { id: "road", name: "The dry road", year: "St Ann, 1772", first: 8, last: 15, place: "road", caption: "The road by Dr Hutton’s pen \u00b7 St Ann, 1772", intro: "You are Quaco, fourteen, enslaved on Dr Hutton’s cattle pen. The ponds are dry." },
   { id: "quarrel", name: "The doctor’s quarrel", year: "St Ann, 1772", first: 20, last: 25, place: "road", caption: "The boundary \u00b7 St Ann, 1772", intro: "Two men claim the same strip of land. One of them owns the castle." },
-  { id: "towers", name: "Under the towers", year: "Edinburgh Castle, 1772", first: 28, last: 38, place: "castle", caption: "Edinburgh Castle · dusk", intro: "In this story the castle well still gives water. Someone watches from the upper window. When the shutter opens, be behind something." },
+  { id: "towers", name: "Under the towers", year: "Edinburgh Castle, 1772", first: 28, last: 38, place: "castle", caption: "Edinburgh Castle · dusk", intro: "In this story the castle well still gives water. Someone watches from the upper window." },
   { id: "warrant", name: "The neighbour", year: "Edinburgh Castle, 1772", first: 40, last: 46, place: "castle", caption: "Edinburgh Castle · morning", intro: "A neighbour has come up the road about a lost animal." },
   { id: "house", name: "What the house held", year: "Edinburgh Castle, 1773", first: 50, last: 58, place: "hall", caption: "Inside the castle · 1773", intro: "He has run. For the first time, people walk into his house and look." },
   { id: "town", name: "Spanish Town", year: "March 1773", first: 60, last: 68, place: "town", caption: "Spanish Town, the capital · March 1773", intro: "The trial is in the capital. Dr Hutton has brought you and Cubba with him." },

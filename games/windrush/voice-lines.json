@@ -21,9 +21,9 @@
   "speed": 0.95
  },
  {
-  "key": "The other shore. You have come ashore. Stay beside your family.",
-  "stem": "n-b516c3b2",
-  "text": "The other shore. You have come ashore. Stay beside your family.",
+  "key": "The other shore. You have come ashore with your family. A porter can tell you where to go next.",
+  "stem": "n-6782c461",
+  "text": "The other shore. You have come ashore with your family. A porter can tell you where to go next.",
   "emotion": "neutral",
   "speed": 0.95
  },
