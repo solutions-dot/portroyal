@@ -158,13 +158,12 @@ function oneAtATime(toastId) {
    notices (a wrong answer's "Try again") still show. Watched here on the game's own notice, so no game needs code of its own. */
 export const JOURNAL_GLOW_CSS = '@keyframes jglow{0%{box-shadow:0 0 0 0 rgba(255,214,92,.95)}55%{box-shadow:0 0 0 12px rgba(255,214,92,0)}100%{box-shadow:0 0 0 0 rgba(255,214,92,0)}}'
   + '#jbtn.jglow{animation:jglow .8s ease-out 2}';
-export const isJournalNote = (text) => /^\s*journal\b/i.test(String(text || ''));
+export const isJournalNote = (text) => /^\s*(new )?journal\b/i.test(String(text || ''));
 export function glowJournal() { const jb = document.getElementById('jbtn'); if (!jb) return; jb.classList.remove('jglow'); void jb.offsetWidth; jb.classList.add('jglow'); clearTimeout(glowJournal.t); glowJournal.t = setTimeout(() => jb.classList.remove('jglow'), 1800); }
 function journalQuietInTalk(toastId) {
   const t = document.getElementById(toastId); if (!t || t.dataset.jquiet) return; t.dataset.jquiet = '1';
   if (!document.getElementById('hudJournalGlowCss')) { const st = document.createElement('style'); st.id = 'hudJournalGlowCss'; st.textContent = JOURNAL_GLOW_CSS; document.head.appendChild(st); }
-  const talking = () => { const d = document.getElementById('dialogue'); return !!d && !d.hidden && getComputedStyle(d).display !== 'none'; };
-  new MutationObserver(() => { if (!t.hidden && talking() && isJournalNote(t.textContent)) { t.hidden = true; glowJournal(); } }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (!t.hidden && isJournalNote(t.textContent)) { t.hidden = true; glowJournal(); }   /* never a notice for a journal page, in a talk or out of it (owner, 1 December 2026: the Journal button already glows, and its count goes up) */ }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 }
 export function hudTidy({ toast = 'toast', button = 'talk', gap = 10, goal = 'goal' } = {}) {
   goalBanner(goal); journalBadge(); oneAtATime(toast); journalQuietInTalk(toast);

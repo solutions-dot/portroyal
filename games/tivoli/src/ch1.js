@@ -90,12 +90,14 @@ export function onTalked(npc) {   /* each finished talk moves the goal on */
    A moment later, so they stand facing you for a while first (engine/ambient.js afterTalk), by the same walk as coming over (engine/follow.js goTo, round walls, never into you). */
 function sendHome(n) {
   const h = n.cameFrom, ch = CH.id; if (!h || !E.summon || n.fol) return; n.cameFrom = null;
-  setTimeout(() => {
-    if (!CH.on || CH.id !== ch || CH.ended || Talk.open) return;
+  const go = (tries = 0) => {
+    if (!CH.on || CH.id !== ch || CH.ended) return;
+    if (Talk.open || !E.clear()) { if (tries < 60) setTimeout(() => go(tries + 1), 1000); return; }   /* another talk or a card is open: wait for it, then walk home (a review finding: it gave up for good) */
     if (Math.hypot(n.x - h.x, n.z - h.z) < 0.8) { if (n.amb) n.amb.held = false; return; }
     if (n.amb) n.amb.held = true;
     goTo(n, h.x, h.z, { speed: 1.2, space: 0, face: h.ry, done: () => { stopFollow(n); if (n.amb) n.amb.held = false; } });
-  }, 2600);
+  };
+  setTimeout(go, 2600);
 }
 /* The second person comes to you (owner, 30 November 2026: "too repetitive going back and forth between people, and the rule about them coming to you doesn't seem to be used
    here"). When the next person in the story is across the place, they walk up to you and the talk starts where you stand (engine/return-talk.js comeOver, engine/follow.js
