@@ -14,6 +14,7 @@
    by the game's frame loop while FILM.on. The bulldozer, the handcart and the building-site things are real models (engine/propmodels.js, CC BY, credited). */
 import * as THREE from 'three';
 import { showCinematicSkip } from '../../../engine/cine.js';
+import { cineBars } from '../../../engine/cinebars.js';   /* the shared letterbox bars and caption bar */
 import { createSea } from '../../../engine/sea.js';
 import { palm as floraPalm } from '../../../engine/flora.js';
 import { hillRange } from '../../../engine/hills.js';
@@ -23,6 +24,7 @@ import { roundDot } from '../../../engine/dot.js';
 import { LOOKS, loadBase, makeBody, bodyOf } from './cast.js';
 import { buildBackOWall } from './backowall.js';
 import { pace } from './walk.js';
+import { bundle, tinTrunk } from '../../../engine/laundry.js';
 
 export const FILM = { on: false, T: 0 };
 const $ = (id) => document.getElementById(id);
@@ -40,12 +42,12 @@ export function playFilm(e, s) {
     saved.lights.forEach(([l]) => (l.intensity = l.isDirectionalLight ? 0 : (set.ambient ?? 1.9)));
     scene.add(set.group); scene.background = new THREE.Color(set.sky[0]); scene.fog = new THREE.Fog(set.sky[1], set.fog ? set.fog[0] : 40, set.fog ? set.fog[1] : 260);
     FILM.T = 0; FILM.said = -1; FILM.shot = -1; FILM.on = true; FILM.set = set;
-    hideSkip = showCinematicSkip(finish, { bed: s.bed || 'story' });
+    cineBars(true); hideSkip = showCinematicSkip(finish, { bed: s.bed || 'story' });
   });
 }
 function finish() {
   if (!FILM.on) return; FILM.on = false; const { scene, camera } = env;
-  if (hideSkip) hideSkip(); hideSkip = null; clearTimeout(capTimer); $('fightcap').hidden = true;
+  cineBars(false); if (hideSkip) hideSkip(); hideSkip = null; clearTimeout(capTimer); $('fightcap').hidden = true;
   if (set.stop) set.stop(); scene.remove(set.group);
   saved.hidden.forEach((c) => (c.visible = true)); saved.lights.forEach(([l, v]) => (l.intensity = v)); scene.background = saved.bg; scene.fog = saved.fog; camera.fov = saved.fov; camera.updateProjectionMatrix();
   set = null; const r = resolveDone; resolveDone = null; if (r) r();
@@ -89,14 +91,13 @@ const camEnv = () => env;
 
 /* ---------- MOVING: chapter 2 opens on Back-o-Wall being cleared ---------- */
 export const MOVING = {
-  bed: 'story', dur: 30,
-  caps: [[0.6, 'In the 1960s, Back-o-Wall was cleared.'], [6.6, 'Bulldozers knocked down the huts.'], [12.6, 'New flats went up where it stood.'], [18.6, 'People still disagree about it.'], [24.2, 'It is moving day for Ivy and her gran.']],
+  bed: 'story', dur: 25,
+  caps: [[0.6, 'In the 1960s, Back-o-Wall was cleared.'], [6.6, 'Bulldozers knocked down the huts.'], [12.6, 'New flats went up where it stood.'], [18.4, 'It is moving day for Ivy and her gran.']],
   shots: [
     { t: 0, pos: [4, 2.2, 2.6], look: [-30, 1.6, 0], fov: 52, to: [2, 2.0, 2.2] },                       /* along the lane to the west, the bulldozer at the far end */
     { t: 6, pos: [-13, 1.5, 1.6], look: [-32, 1.2, 0.4], fov: 40, to: [-15, 1.5, 1.4] },   /* closer, down the open lane end: the bulldozer pushing, dust */                  /* closer, from the side: the bulldozer pushing, dust */
     { t: 12, pos: [-6, 3.5, 3], look: [-44, 6, -2], fov: 40, lookTo: [-48, 4.5, 4] },                      /* up and beyond: the new flats with scaffolding */
-    { t: 18, pos: [10, 2.2, 1.0], look: [-20, 1.4, 1.0], fov: 48, to: [8.5, 2.1, 1.0] },                     /* the lane, people watching from their yards */
-    { t: 23.8, pos: [7.6, 1.5, 4.4], look: [4.7, 1.0, 1.9], fov: 46, to: [6.8, 1.4, 4.0] },   /* aimed on them, so a phone held upright keeps them in the middle */                /* close: Ivy and her gran with the handcart */
+    { t: 18, pos: [1.6, 1.45, -1.9], look: [4.7, 1.1, 1.7], fov: 46, to: [2.6, 1.4, -1.4] },   /* from across the lane, in front of them: Ivy, her gran, the handcart, the trunk and bundle (the washing-line post no longer stands in the shot) */
   ],
   async build() {
     await loadProps(['dozer', 'handcart', 'barrow']);
@@ -110,8 +111,8 @@ export const MOVING = {
     const watch = await person('roy', -9.6, 1.2, -Math.PI / 2 - 0.2);
     g.add(gran, ivy, watch);
     /* a few belongings beside the cart: a tin trunk and a cloth bundle */
-    const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.42), M(0x5a6a7a, 0.6, 0.3)); trunk.position.set(3.0, 0.21, 2.2); g.add(trunk);
-    const bundle = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.32, 0.45), M(0xc84a3a, 1)); bundle.position.set(3.7, 0.16, 2.6); bundle.rotation.y = 0.4; g.add(bundle); const knot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), M(0xa83a2a, 1)); knot.position.set(3.7, 0.37, 2.6); g.add(knot);   /* a bundle tied in cloth */
+    const trunk = tinTrunk(); trunk.position.set(3.0, 0, 2.2); trunk.rotation.y = 0.15; g.add(trunk);   /* their tin trunk */
+    const bun = bundle(0xc84a3a, 5); bun.position.set(3.75, 0, 2.7); bun.rotation.y = 0.4; g.add(bun);   /* clothes tied up in a cloth */
     let dT = 0;
     return { group: g, sky: [0xdbe6ea, 0xcfdde4], ambient: 1.9,
       tick(T, dt) { const k = Math.min(1, T / 22); dozer.position.x = -42 + 16 * k; dT -= dt; if (dT <= 0 && k < 1) { dT = 0.25; dust.emit(dozer.position.x + 2.8, 0.4, dozer.position.z); } dust.tick(dt); for (const b of [gran, ivy, watch]) groundFeet(b); } };
@@ -120,13 +121,12 @@ export const MOVING = {
 
 /* ---------- FLAT: chapter 4 ends that night in Gran Ivy's flat ---------- */
 export const FLAT = {
-  bed: 'story', dur: 22,
-  caps: [[0.6, 'That night, you stay inside with Gran Ivy.'], [5.6, 'The radio talks about the state of emergency.'], [11.2, 'Gran Ivy turns the lamp down low.'], [16.2, 'She draws the curtain across the window.']],
+  bed: 'story', dur: 16.4,
+  caps: [[0.6, 'That night, you stay inside with Gran Ivy.'], [6.0, 'Gran Ivy turns the lamp down low.'], [11.0, 'She draws the curtain across the window.']],
   shots: [
     { t: 0, pos: [1.85, 1.45, 1.9], look: [-0.6, 1.0, -0.8], fov: 56, to: [1.65, 1.4, 1.7] },              /* the room: Gran Ivy by the table, the lamp, the radio */
-    { t: 5.4, pos: [0.4, 1.05, 0.2], look: [-0.6, 0.85, -0.9], fov: 40, to: [0.2, 1.0, 0.0] },           /* close on the radio, its dial lit */
-    { t: 11, pos: [1.6, 1.3, 1.2], look: [-0.9, 1.2, -1.0], fov: 46 },                                     /* the lamp goes down */
-    { t: 16, pos: [0.6, 1.5, 1.6], look: [0.2, 1.5, -1.95], fov: 50, to: [0.5, 1.5, 1.2] },              /* the window and the curtain */
+    { t: 5.8, pos: [1.6, 1.3, 1.2], look: [-0.9, 1.2, -1.0], fov: 46 },                                     /* the lamp goes down */
+    { t: 10.8, pos: [0.6, 1.5, 1.6], look: [-0.1, 1.45, -1.95], fov: 58, to: [0.5, 1.5, 1.2] },              /* the window and the curtain */
   ],
   async build() {
     const g = new THREE.Group(), wallM = M(0xd8c8a4, 0.95), floorM = M(0x6a4a32, 0.85), dark = M(0x2a2420, 0.8);
@@ -157,20 +157,19 @@ export const FLAT = {
     const L = panel(-1.05), R = panel(1.05); box(dark, 2.6, 0.03, 0.03, 0, 2.2, -1.97);
     const gran = await person('ivyGran', -1.6, -0.5, Math.PI * 0.75); g.add(gran);
     return { group: g, sky: [0x0e1626, 0x0e1626], fog: [30, 60], ambient: 0.15,
-      tick(T) { const lo = ease(Math.min(1, Math.max(0, (T - 11.6) / 2.2))); lamp.intensity = 3.2 - 2.2 * lo; shade.material.emissiveIntensity = 0.8 - 0.55 * lo;
-        const k = ease(Math.min(1, Math.max(0, (T - 16.8) / 3.2))); L.position.x = -1.05 + 0.65 * k; R.position.x = 1.05 - 0.65 * k; dial.material.color.setHex(T > 5.4 ? 0xffd090 : 0xffb060); groundFeet(gran); } };
+      tick(T) { const lo = ease(Math.min(1, Math.max(0, (T - 6.4) / 2.2))); lamp.intensity = 3.2 - 2.2 * lo; shade.material.emissiveIntensity = 0.8 - 0.55 * lo;
+        const k = ease(Math.min(1, Math.max(0, (T - 11.6) / 3.2))); L.position.x = -1.05 + 0.65 * k; R.position.x = 1.05 - 0.65 * k; dial.material.color.setHex(T > 3 ? 0xffd090 : 0xffb060); groundFeet(gran); } };
   },
 };
 
 /* ---------- WATERFRONT: the last chapter ends by Kingston Harbour at sunset ---------- */
 export const WATERFRONT = {
-  bed: 'story', dur: 24,
-  caps: [[0.6, 'Later, you and Gran Ivy walk down to the waterfront.'], [6.4, 'The sea is calm. Ships wait in the harbour.'], [12.2, 'Gran Ivy remembers Back-o-Wall, and May 2010.'], [18, 'Then she smiles. This is still home.']],
+  bed: 'story', dur: 18,
+  caps: [[0.6, 'Later, you and Gran Ivy walk down to the waterfront.'], [6.2, 'Gran Ivy remembers Back-o-Wall, and May 2010.'], [12, 'Then she smiles. This is still home.']],
   shots: [
     { t: 0, pos: [-8, 2.4, 6], look: [6, 1.2, -10], fov: 50, to: [-5, 2.2, 5] },                           /* along the promenade to the sea, palms and benches */
-    { t: 6.2, pos: [2, 3.2, 1], look: [20, 1, -80], fov: 34, lookTo: [-10, 1, -80] },                       /* out over the harbour: ships at anchor, the long spit of land */
-    { t: 12, pos: [1.6, 1.6, 3.4], look: [0.2, 1.45, 0.4], fov: 42, to: [1.2, 1.6, 3.0] },                  /* Gran Ivy at the rail */
-    { t: 17.8, pos: [0.2, 1.7, 5.5], look: [0, 1.6, -30], fov: 52, to: [0.2, 2.6, 9] },                    /* behind her, the sea and the sun going down; the camera draws back */
+    { t: 6, pos: [1.6, 1.6, 3.4], look: [0.2, 1.45, 0.4], fov: 42, to: [1.2, 1.6, 3.0] },                  /* Gran Ivy at the rail */
+    { t: 11.8, pos: [0.2, 1.7, 5.5], look: [0, 1.6, -30], fov: 52, to: [0.2, 2.6, 9] },                    /* behind her, the sea and the sun going down; the camera draws back */
   ],
   async build() {
     const g = new THREE.Group(), pave = M(0xc8bca4, 0.95), rail = M(0x2a3a44, 0.5, 0.4);

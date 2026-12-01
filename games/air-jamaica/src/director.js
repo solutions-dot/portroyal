@@ -139,7 +139,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (AU.ctx && AU.on && AU.ctx.state === "running") {
       if (!rumble) rumble = chan("brown", "lowpass", 150, 1);
       setG(rumble, 0.014, 0.4);
-      jetEngines(Q && D.on ? Q.jetLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0);   /* a jet in the scene: its engines, as loud as they are hard and near (places.js Q.jetLevel) */
+      jetEngines((Q && D.on ? Q.jetLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0) * (!D.fast && FV.active() ? 0.5 : 1));   /* and half as loud under any voice, as the score is: speech is never covered (rule 16) */   /* a jet in the scene: its engines, as loud as they are hard and near (places.js Q.jetLevel) */
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
           if (what === "shot") {

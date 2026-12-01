@@ -11,6 +11,7 @@ import { hillRange } from '../../../engine/hills.js';
 import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import * as TX from './textures.js';
 import { addSky } from './sky.js';
+import { hangLine, garment, LAUNDRY_COLOURS } from '../../../engine/laundry.js';   /* washing that looks like washing */
 import { sedan, minibus, overturned } from './vehicles.js';
 
 const rngOf = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -65,7 +66,7 @@ export function buildStreet(opts = {}) {
         for (let s = 0; s < 4; s++) box(X.slat, 1.3, 0.05, 0.05, wx, wy + 0.18 + s * 0.3, fz + facing * 0.08);   /* louvres */
         if (f < 2 && tall) { for (let b = 0; b < 6; b++) box(X.bar, 0.025, 1.6, 0.025, wx - 0.6 + b * 0.24, wy - 0.1, fz + facing * 0.16); box(X.bar, 1.4, 0.03, 0.03, wx, wy + 0.4, fz + facing * 0.16); box(X.bar, 1.4, 0.03, 0.03, wx, wy - 0.4, fz + facing * 0.16); }   /* burglar bars */
         if (rnd() < 0.22) box(X.ac, 0.7, 0.45, 0.4, wx + 0.5, wy - 0.5, fz + facing * 0.3);                          /* a window air conditioner */
-        if (f && rnd() < 0.2) { const lm = [X.laundry1, X.laundry2, X.laundry3, X.laundry4]; for (let k = 0; k < 3; k++) box(lm[(rnd() * 4) | 0], 0.4, 0.55, 0.02, wx - 0.5 + k * 0.5, y0 + 0.2, fz + facing * 1.25); }   /* laundry on the balcony rail */
+        if (f && rnd() < 0.2) { const lm = [X.laundry1, X.laundry2, X.laundry3, X.laundry4]; for (let k = 0; k < 3; k++) { const c = (rnd() * 4) | 0, gm = garment(['shirt', 'towel', 'trousers'][k], LAUNDRY_COLOURS[c], c * 5 + k + 7); gm.position.set(wx - 0.6 + k * 0.6, y0 + 0.88, fz + facing * 1.29); g.add(gm); } }   /* laundry on the balcony rail */
         if (f) rnd();   /* keeps the random draws in step, so the street looks the same (there are no satellite dishes in this game) */
       }
     }

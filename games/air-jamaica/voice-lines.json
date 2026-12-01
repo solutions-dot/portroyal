@@ -705,5 +705,12 @@
   "text": "Jamaica's national bird. The airline called it the Love Bird.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The last flight home. Air Jamaica flew its own jets from 1969 to 2010. What would you keep?",
+  "stem": "n-78ac71b3",
+  "text": "The last flight home. Air Jamaica flew its own jets from nineteen sixty-nine to twenty ten. What would you keep?",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

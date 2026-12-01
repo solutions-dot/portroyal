@@ -20,14 +20,14 @@ export const Talk = { npcs: [], near: null, open: null };
    Their head turns toward you when you come near (after the mixer, eased, at most 70 degrees from the chest and about 150 degrees a second).
    Their body turns to face you the short way round, at most 200 degrees a second (Kendal's turn limit). */
 const SEX = { ivyGirl: 'f', pearl: 'f', ivyGran: 'f', dawn: 'f', ivyMum: 'f', kemesha: 'f', roy: 'm', clarke: 'm', brown: 'm', pastor: 'm', coach: 'm', andre: 'm' };
-const IDLES = {
-  ivyGirl: ['HappyIdle', 'Idle', 'LookAround'], kemesha: ['HappyIdle', 'Idle', 'LookAround'], pearl: ['OldIdle', 'Idle', 'WipeSweat'], roy: ['OldIdle', 'IdleM', 'LookAround'],
-  clarke: ['IdleM', 'Idle', 'LookAround'], ivyGran: ['Idle', 'OldIdle', 'LookAround'], ivyMum: ['HappyIdle', 'Idle', 'LookAround'], dawn: ['Idle', 'LookAround', 'WipeSweat'],
-  brown: ['IdleM', 'Idle', 'LookAround'], pastor: ['IdleM', 'Idle'], coach: ['IdleM', 'HappyIdle', 'LookAround'], andre: ['IdleM', 'LookAround', 'WipeSweat'],
+const IDLES = {   /* more than two or three: the same person no longer cycles the same two poses (owner, 30 November 2026: "variety of movements if needed") */
+  ivyGirl: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], kemesha: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], pearl: ['OldIdle', 'Idle', 'WipeSweat', 'WeightShift', 'HeadTurn'], roy: ['OldIdle', 'IdleM', 'LookAround', 'WeightShift', 'HeadTurn'],
+  clarke: ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], ivyGran: ['Idle', 'OldIdle', 'LookAround', 'WeightShift', 'HeadTurn'], ivyMum: ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround', 'WeightShift'], dawn: ['Idle', 'LookAround', 'WipeSweat', 'WeightShift', 'HeadTurn'],
+  brown: ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], pastor: ['IdleM', 'Idle', 'WeightShift', 'LookAround', 'HeadTurn'], coach: ['IdleM', 'HappyIdle', 'LookAround', 'WeightShift', 'HeadTurn'], andre: ['IdleM', 'LookAround', 'WipeSweat', 'WeightShift', 'HeadTurn'],
 };
-const MOOD_IDLES = { sad: ['Sad1', 'Sad2', 'Idle'], calm: ['Idle', 'LookAround', 'HeadTurn'] };
+const MOOD_IDLES = { sad: ['Sad1', 'Sad2', 'Idle', 'LookAway', 'WeightShift'], calm: ['Idle', 'LookAround', 'HeadTurn', 'WeightShift'] };
 const has = (n, c) => !!(n.body.userData.anim && n.body.userData.anim.get(c));
-function idleNext(n) { const l = n.idles.filter((c) => has(n, c)); if (!l.length) return; n.iv = (n.iv === undefined ? (Math.random() * l.length) | 0 : n.iv + 1) % l.length; n.body.userData.anim.play(l[n.iv]); n.idleT = 5 + Math.random() * 6; }
+function idleNext(n) { const l = n.idles.filter((c) => has(n, c)); if (!l.length) return; let k = (Math.random() * l.length) | 0; if (l.length > 1 && k === n.iv) k = (k + 1 + ((Math.random() * (l.length - 1)) | 0)) % l.length; n.iv = k; n.body.userData.anim.play(l[k]); n.idleT = 4 + Math.random() * 5; }   /* a different one each time, at random */
 let E = null, step = 0, lines = [];
 const $ = (id) => document.getElementById(id);
 
@@ -39,7 +39,7 @@ export async function addNpc(def) {   /* def: { id, name, look, x, z, ry, anim, 
   const bodyId = touchFirst() ? modelVariant(base, '_lo') : base;
   await loadBase(bodyId); const body = makeBody({ ...look, bodyId, x: def.x, z: def.z, ry: def.ry, anim: def.anim || 'Idle' });
   body.userData.ground = def.ground || 0;   /* the height of the surface they stand on (a pavement, a path), so groundFeet keeps their shoes on it */
-  body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); E.scene.add(body); const npc = { ...def, body, home: def.ry, talked: 0, sex: SEX[def.look] || 'f', headYaw: 0 };
+  body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); E.scene.add(body); const npc = { ...def, body, m: body, home: def.ry, talked: 0, sex: SEX[def.look] || 'f', headYaw: 0 };
   npc.idles = (def.mood && MOOD_IDLES[def.mood] && def.look !== 'ivyGirl') ? MOOD_IDLES[def.mood] : (IDLES[def.look] || ['Idle']); npc.idleT = Math.random() * 3; Talk.npcs.push(npc); return npc;
 }
 export function clearNpcs() { for (const n of Talk.npcs) { E.scene.remove(n.body); if (n.mark) E.scene.remove(n.mark); } Talk.npcs.length = 0; Talk.near = null; Talk.open = null; $('dialogue').hidden = true; document.body.classList.remove('talking'); $('talk').hidden = true; E.setBusy(false); }
@@ -51,9 +51,9 @@ export function tapNpc(cx, cy, player, headY) {   /* a tap (not a drag) on someo
 export function updateTalk(dt, player, active) {   /* who is near; turn people to face you */
   let best = null, bd = TALK_R; for (const n of Talk.npcs) { const d = Math.hypot(player.x - n.x, player.z - n.z); if (d < bd) { bd = d; best = n; } }
   Talk.near = active && !Talk.open ? best : (Talk.open || null);
-  for (const n of Talk.npcs) { const face = n === Talk.near || n === Talk.open; let want = face ? Math.atan2(player.x - n.x, player.z - n.z) : n.home, e = want - n.body.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e));
+  for (const n of Talk.npcs) { if (n.fol) continue; const face = n === Talk.near || n === Talk.open; let want = face ? Math.atan2(player.x - n.x, player.z - n.z) : n.home, e = want - n.body.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e));
     const lim = TURN_RATE * dt; n.body.rotation.y = wrap(n.body.rotation.y + Math.max(-lim, Math.min(lim, e * Math.min(1, dt * 5)))); }   /* the short way round, never faster than a person turns, and the angle kept in -PI..PI */
-  for (const n of Talk.npcs) if (n !== Talk.open && (n.idleT -= dt) <= 0) idleNext(n);   /* a new idle every few seconds */
+  for (const n of Talk.npcs) if (n !== Talk.open && !n.fol && (n.idleT -= dt) <= 0) idleNext(n);   /* a new idle every few seconds */
 }
 /* after the mixer: heads turn toward you when you are near and in front of them.
    The head spun round (owner, 17 November 2026): the mixer writes a bone only when its clip value changes, and a clip whose neck and head tracks

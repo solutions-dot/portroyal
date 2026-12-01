@@ -327,5 +327,12 @@
   "text": "The End. Hurricane Melissa was one of the strongest storms ever to hit Jamaica. Many people lost their homes, and some people died. Neighbours helped each other, and Jamaica is still rebuilding. Thank you for remembering. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "Breadnut Corner Ready Plan. 1. Know your risk. 2. Make a family plan. 3. Keep a kit. 4. Fix the roof early. 5. Listen to the official warnings, and leave early if you are told to.",
+  "stem": "n-159e2907",
+  "text": "Breadnut Corner Ready Plan. One. Know your risk. Two. Make a family plan. Three. Keep a kit. Four. Fix the roof early. Five. Listen to the official warnings, and leave early if you are told to.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

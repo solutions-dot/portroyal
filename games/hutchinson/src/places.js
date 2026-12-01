@@ -260,12 +260,12 @@ function road() {
     inside.position.y = mix(0.06, 0.16, span(K(seen), 0.4, 0.9));
   };
   /* the opening camera scene: the pack mule comes down the road from the castle alone, and stops by the wall where Sampson will tie it.
-     It sets off at 17 s, while the camera looks at the castle, so it is first seen on the road at 24 s, as the caption says, and it comes
+     It sets off at 13.5 s, while the camera looks at the castle, so it is first seen on the road at 20.5 s, as the caption says, and it comes
      at a mule's steady walk (about 1.6 m/s, 24 m in 15 s); it walks by itself
      from how far it moves (engine/mule.js), so the film only sets where it is. */
   const MULEWAY = [[-30, 5.8], [-11, 5.8], [-8.6, 4.35], [-7, 4.25]];
   Q.films.opening = (t) => {
-    const k = t < 0 ? 1 : (t - 17) / 15,
+    const k = t < 0 ? 1 : (t - 13.5) / 15,
       p = along(MULEWAY, k);
     stray.position.set(p[0], 0, p[1]);
     /* along() gives the heading of a body that faces +z; the mule faces +x, so a quarter turn less. Over the last steps it turns

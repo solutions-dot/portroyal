@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
@@ -562,7 +563,7 @@ async function treeLook(P) {   /* the root plate of the mango tree, standing up 
 async function planLook(P) {   /* the five lines of the plan light one by one */
   const ep = EP; ctr.plan = 1; unlock('plan'); const [bx, bz] = P.group.userData.planBoard;
   await LOOK.look({ id: 'plan', view: { p: [bx, 1.45, bz - 2.6], look: [bx, 1.35, bz - 0.08], fov: 40 }, push: 0.06, act: 5.0, line: 2.5, sound: 'plan', lines: ['The Breadnut Corner Ready Plan.', 'Five things a family can do before a storm.'], reveal: (k) => P.group.userData.planLit?.(k) }); if (ep !== EP) return;
-  card('Breadnut Corner Ready Plan', ['1. Know your risk. Is your home safe in a hurricane? Is it near water?', '2. Make a family plan. Where will we go? Who will we call?', '3. Keep a kit. Water, food, a torch, a radio, medicine and papers.', '4. Fix the roof early. Strong straps and nails help it stay on.', '5. Listen to the official warnings, and leave early if you are told to.'], [{ t: 'Good!', go: async () => { hideCard(); await LOOK.back(); setStage(72); } }], { col: true });
+  card('Breadnut Corner Ready Plan', ['1. Know your risk.', '2. Make a family plan.', '3. Keep a kit.', '4. Fix the roof early.', '5. Listen to the official warnings, and leave early if you are told to.'], [{ t: 'Good!', go: async () => { hideCard(); await LOOK.back(); setStage(72); } }], { col: true });
 }
 
 /* ---------- chapter 3: the storm ---------- */
@@ -655,8 +656,7 @@ async function stormRun(kind) {
   SFX.treeCrack(1.2); FX.shake = 0.9; SB = SB_PEAK; flash(0.6, 40, '#ffffff'); setTimeout(() => flash(0, 260, '#ffffff'), 80);
   panic('Terrified'); tearRoof(P, kind === 'm25' ? 6 : 5); WIND.k = 1; skyDebris(kind); STORM.mask(P.group.position.x + 0, P.group.position.z + 0, kind === 'm25' ? 5 : 3); STORM.set({ rain: 0.9, wind: [1.2, 0.5], leaves: 0.9 }); say(L.b[4], 4200);
   const camA = [state.x, EYE, state.z]; cut(camA, camA, [state.x + 1, EYE + 0.3, state.z], [state.x + 0.4, EYE + 5, state.z - 0.4], 2.6).then(() => {});
-  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; say(L.b[5], 4200); 
-  if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
+  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; if (L.b[5]) { say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; } say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
   say(L.b[7], 3600); SB = { wind: 0.7, howl: 0.3, roar: 0.4, rain: 0.6, hymn: hall ? 0.6 : 0 }; FX.shake = 0.15; await wait(3800); if (!live()) return;
   panic(null); fadeBlack(true, 1800); await wait(2000); if (!live()) return;
   $('fadeT').textContent = L.title; $('fadeS').textContent = L.sub; $('fade').classList.add('txt'); unlock(L.page); unlock(L.page2); await wait(5400); if (!live()) return; $('fade').classList.remove('txt'); await wait(700); if (!live()) return;
@@ -680,7 +680,7 @@ let hideAfterSkip;
 async function afterFilm() {
   const ep = EP; let skipped = false; const live = () => ep === EP && !skipped, end = () => { endCut(); bars(false); frozen = false; say('', 0); hideAfterSkip?.(); hideAfterSkip = null; };
   frozen = true; bars(true); nextCinematicBed('story'); hideAfterSkip = showCinematicSkip(() => { skipped = true; end(); });
-  say('Tuesday afternoon. The wind has gone.', 4200); cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
+  cut([-34, 40, 7], [-8, 40, 7], [-34, 0, 0], [-8, 0, 0], 5.2); await wait(5300); if (!live()) return;
   say('The land is brown. The trees are bare. Water stands in the yards.', 4800); cut([-8, 40, 7], [26, 34, 8], [-8, 0, 0], [26, 0, 0], 5.6); await wait(5700); if (!live()) return;
   say('Most roofs are gone. One board house lies flat.', 4600); cut([32, 15, 23], [40, 11, 21], [42, 0, 7], [46, 0.5, 10.6], 5.4); await wait(5500); if (!live()) return;
   say('Trees and poles lean the way the wind blew.', 4400); cut([-22, 6, 6], [-10, 5, 5], [-30, 2.5, -4], [-14, 2.5, -4], 5.2); await wait(5300); if (!live()) return;
@@ -732,7 +732,7 @@ function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong 
   runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
 }
 function kitQuiz(round) {
-  quiz(KIT, round, () => { unlock('kit'); card('A good kit', ['You packed well: water, food that keeps, a torch, a radio, a charged phone, medicine and papers in a bag.', 'A kit is small, but it helps a lot.'], [{ t: 'Next', go: () => { hideCard(); quiz(STORMS, 0, () => { unlock('storms'); card('Jamaica\'s storms', ['Hurricanes are not new to Jamaica. They come, and people get ready and rebuild.', 'Read about the earlier storms in your Journal.'], [{ t: 'Done', go: () => { hideCard(); setStage(73); } }], { col: true }); }); } }], { col: true }); });
+  quiz(KIT, round, () => { unlock('kit'); quiz(STORMS, 0, () => { unlock('storms'); setStage(73); }); });
 }
 ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
 

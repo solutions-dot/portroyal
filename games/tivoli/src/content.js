@@ -16,14 +16,13 @@ export const CHAPTERS = [
 
 /* ---------- Chapter 1: Back-o-Wall. All three people are fictional. The place is imagined (we have no photographs or oral histories yet); the journal says so. ---------- */
 export const CH1 = {
-  start: ['Gran Ivy remembers.', 'Walk through her memory of Back-o-Wall.', 'Ivy was a girl then.'],
+  start: ['Gran Ivy remembers Back-o-Wall, when she was a girl.'],
   goals: ['Talk to Ivy in the yard.', 'Talk to Ivy’s gran.', 'Talk to Mass Roy in the lane.', 'Walk to the end of the lane.'],
   talk: {
     ivy: [
       { who: 'Ivy', text: 'Hello! I am Ivy. This is my yard.' },
       { who: 'You', text: 'Hello Ivy. What is this place?' },
       { who: 'Ivy', text: 'This is Back-o-Wall. Lots of families live here.' },
-      { who: 'Ivy', text: 'Gran and I live in that house.' },
       { who: 'Ivy', text: 'Gran says the Government owns this land.', unlock: 'backowall' },
     ],
     pearl: [
@@ -31,7 +30,6 @@ export const CH1 = {
       { who: 'Miss Pearl', text: 'We built this house ourselves, board by board.' },
       { who: 'You', text: 'Is it hard to find a home?' },
       { who: 'Miss Pearl', text: 'Very hard. There are not enough homes in Kingston.' },
-      { who: 'Miss Pearl', text: 'Mind how you go, child.' },
     ],
     roy: [
       { who: 'Mass Roy', text: 'Have you heard? The Government wants this land.' },
@@ -56,7 +54,7 @@ export const CH1 = {
    Facts (docs/games/tivoli.md, Research): built in the 1960s where Back-o-Wall stood; homes by the Ministry of Housing; the West Kingston Trust paid for a clinic, a creche,
    schools and a community centre with drama, singing and a steel band; some say the clearing left many families homeless. Every talk works in any order. ---------- */
 export const CH2 = {
-  start: ['Gran Ivy remembers.', 'A few years later. A new place called Tivoli Gardens.', 'Ivy and her gran have a new home.'],
+  start: ['Ivy and her gran have a new home in Tivoli Gardens.'],
   goals: ['Talk to Ivy on the path.', 'Talk to Ivy’s gran by the flats.', 'Talk to Mr Clarke by the community centre.', 'Go to the community centre door.'],
   talk: {
     ivy: [
@@ -71,7 +69,6 @@ export const CH2 = {
       { who: 'Miss Pearl', text: 'The Government built these flats.' },
       { who: 'You', text: 'Did everyone from Back-o-Wall get a flat?' },
       { who: 'Miss Pearl', text: 'No. Some people say many families had nowhere to go.' },
-      { who: 'Miss Pearl', text: 'I think of our old neighbours every day.' },
     ],
     clarke: [
       { who: 'Mr Clarke', text: 'Welcome to the community centre!' },
@@ -96,7 +93,7 @@ export const CH2 = {
    Facts (journal pages "The man the US wanted" and "Monday 24 May 2010"): the US asked for Christopher Coke in 2009; the Government agreed on 18 May 2010;
    a state of emergency was declared on 23 May 2010; barricades blocked the entrances before the operation. Who built the barricades is not stated: our sources do not say. ---------- */
 export const CH4 = {
-  start: ['Sunday 23 May 2010.', 'You live in Tivoli Gardens with Gran Ivy.', 'The girl from Back-o-Wall is a grandmother now.'],
+  start: ['You live in Tivoli Gardens with Gran Ivy.'],
   goals: ['Talk to Mr Brown near the bus stop.', 'Talk to Miss Dawn at the shop.', 'Talk to Gran Ivy by the gate.', 'Go home through the gate.'],
   talk: {
     gran: [
@@ -118,7 +115,6 @@ export const CH4 = {
       { who: 'Mr Brown', text: 'Barricades block the way in now.' },
       { who: 'You', text: 'Who put them there?' },
       { who: 'Mr Brown', text: 'People will argue about that for years.' },
-      { who: 'Mr Brown', text: 'Keep away from them. Stay with your Gran.' },
     ],
   },
   later: {
@@ -136,7 +132,7 @@ export const CH4 = {
    Facts (journal pages "Monday 24 May 2010" and "After"): about 70 civilians and one soldier died; many people were held for days (the Public Defender said over 10,000,
    some for up to a week); the Government later paid grants for burials and damage; a Commission of Enquiry looked at what happened. Told gently: nobody is shown hurt. ---------- */
 export const CH6 = {
-  start: ['A few days later.', 'Tivoli Gardens is quiet again.', 'Gran Ivy takes you to the community centre.'],
+  start: ['A few days later, Tivoli Gardens is quiet again.'],
   goals: ['Talk to Gran Ivy on the path.', 'Talk to Mr Brown by the flats.', 'Talk to Pastor Grant by the community centre.', 'Go into the community centre.'],
   talk: {
     gran: [
@@ -144,14 +140,12 @@ export const CH6 = {
       { who: 'You', text: 'Is everyone all right, Gran?' },
       { who: 'Gran Ivy', text: 'No, darling. Many people died.' },
       { who: 'Gran Ivy', text: 'Some of them were our neighbours.', unlock: 'day' },
-      { who: 'Gran Ivy', text: 'We will remember them together.' },
     ],
     brown: [
       { who: 'Mr Brown', text: 'My son was taken away for questioning.' },
       { who: 'Mr Brown', text: 'Many people were held for days.' },
       { who: 'You', text: 'Will he come home?' },
       { who: 'Mr Brown', text: 'They say he will be let go soon.' },
-      { who: 'Mr Brown', text: 'I am waiting here for news.' },
     ],
     pastor: [
       { who: 'Pastor Grant', text: 'Hello, child. We are helping families here.' },
@@ -172,13 +166,13 @@ export const CH6 = {
   },
 };
 
-/* ---------- Chapter 3: about 1980, the same courtyard. Ivy (grown up), Mass Roy (older now) and Coach Davis are fictional.
+/* ---------- Chapter 3: about 1980, inside the community centre hall (hall.js: the dance troupe and the football club use it). Ivy (grown up), Mass Roy (older now) and Coach Davis are fictional.
    Facts (Research): Edward Seaga said Tivoli thrived for about four years and that violence over politics changed it from the mid-1970s, and that gangs took hold in the
    late 1990s (his own account, attributed); a "garrison" is a political stronghold controlled by one party (Gleaner), and a critic calls Tivoli the first;
    Tivoli Gardens Football Club started in 1970 and the Tivoli Dance Troupe in 1976; the US asked for Christopher Coke in 2009. ---------- */
 export const CH3 = {
-  start: ['Gran Ivy remembers.', 'About 1980. Ivy is grown up now.', 'Tivoli Gardens is her home.'],
-  goals: ['Talk to Ivy on the path.', 'Talk to Mass Roy by the flats.', 'Talk to Coach Davis by the community centre.', 'Go to the community centre door.'],
+  start: ['Ivy is grown up now, and Tivoli Gardens is her home.'],
+  goals: ['Talk to Ivy by the stage.', 'Talk to Mass Roy in the middle of the hall.', 'Talk to Coach Davis by the chairs.', 'Go to the door of the hall.'],
   talk: {
     ivy: [
       { who: 'Ivy', text: 'Hello again! I am all grown up now.' },
@@ -214,17 +208,16 @@ export const CH3 = {
   },
 };
 
-/* ---------- Chapter 7: June 2016, the same courtyard. Gran Ivy, Mr Brown and Pastor Grant are fictional.
+/* ---------- Chapter 7: June 2016, inside the community centre hall, set out to read the report together (hall.js). Gran Ivy, Mr Brown and Pastor Grant are fictional.
    Facts (Research, "The Commission"): the report was given to Parliament on 15 June 2016, about 900 pages, 51 recommendations; it found police may have killed people
    unlawfully and said residents should get an apology and compensation; a Defence Force lawyer said it should have held some residents to blame; a police review in 2017
    cleared the five officers it named; the Prime Minister apologised in Parliament in December 2017 ("We are truly sorry for the pain and loss that occurred"). ---------- */
 export const CH7 = {
-  start: ['June 2016.', 'Six years after May 2010.', 'A report about what happened is out at last.'],
-  goals: ['Talk to Gran Ivy on the path.', 'Talk to Mr Brown by the flats.', 'Talk to Pastor Grant by the community centre.', 'Go into the community centre.'],
+  start: ['Six years after May 2010, a report about what happened is out at last.'],
+  goals: ['Talk to Gran Ivy by the long table.', 'Talk to Mr Brown between the chairs.', 'Talk to Pastor Grant by the door side.', 'Go to the door of the hall.'],
   talk: {
     gran: [
       { who: 'Gran Ivy', text: 'The Commission of Enquiry has finished its report.' },
-      { who: 'Gran Ivy', text: 'They listened to many people from here.' },
       { who: 'You', text: 'What did it say?' },
       { who: 'Gran Ivy', text: 'It said some police may have killed people unlawfully.' },
       { who: 'Gran Ivy', text: 'It said we should get an apology and money.', unlock: 'dispute' },
@@ -261,12 +254,11 @@ export const CH7 = {
    linked to Tivoli Gardens High School, began in 1976 (Observer, 27 June 2024); Tivoli Gardens Football Club began in 1970 and has won Jamaica's top league several
    times (Wikipedia); in 2020 the Public Defender said nobody in the police or the army had been held to account (Gleaner, 24 May 2020). ---------- */
 export const CH8 = {
-  start: ['Today.', 'You are grown up now.', 'You come home to visit Gran Ivy.'],
+  start: ['You are grown up now, and you come home to visit Gran Ivy.'],
   goals: ['Talk to Gran Ivy on the path.', 'Talk to Andre by the murals.', 'Talk to Kemesha by the community centre.', 'Walk to the community centre.'],
   talk: {
     gran: [
       { who: 'Gran Ivy', text: 'Look how much has changed, darling.' },
-      { who: 'Gran Ivy', text: 'I saw Back-o-Wall, the new flats, and May 2010.' },
       { who: 'You', text: 'What do you hope for now?' },
       { who: 'Gran Ivy', text: 'That children here grow up safe and proud.' },
       { who: 'Gran Ivy', text: 'And that we never forget the people we lost.', unlock: 'today' },
@@ -283,7 +275,6 @@ export const CH8 = {
       { who: 'Kemesha', text: 'The troupe started in 1976!' },
       { who: 'You', text: 'Is it hard?' },
       { who: 'Kemesha', text: 'Yes. But it makes me strong.' },
-      { who: 'Kemesha', text: 'And our football club is famous too!' },
     ],
   },
   later: {
@@ -322,7 +313,7 @@ export const JOURNAL = [
     deeper: ['Some people say civilians were killed after the soldiers had control. The commanders said they knew of none.', 'The army fired 37 mortar rounds into three open spaces. The Commission called that “a serious error of judgement”. A former army chief disagreed.', 'The Public Defender looked at 44 deaths as possible unlawful killings.', 'The Commission found strong evidence that some police took part in unlawful killings. The police’s own review in 2017 cleared the five officers it had criticised.'] },
   { id: 'after', title: 'After', from: 5,
     simple: ['A Commission of Enquiry looked at what happened.', 'It said the people of Tivoli Gardens should get an apology and money.', 'In 2017 the Prime Minister said sorry in Parliament.'],
-    deeper: ['The Commission was led by Sir David Simmons. Its report came out on 15 June 2016.', 'It made 51 recommendations, including counselling for people who suffered.', 'The Government paid grants for burials and damage, and over J$300 million by 2020.', 'The Public Defender said in 2020 that nobody in the police or the army had been held to account.', 'Miss Dawn, Mr Brown and Pastor Grant in this game are fictional.'] },
+    deeper: ['The Commission was led by Sir David Simmons. Its report came out on 15 June 2016.', 'It made 51 recommendations, including counselling for people who suffered.', 'The Government paid grants for burials and damage, and over J$300 million by 2020.', 'The Public Defender said in 2020 that nobody in the police or the army had been held to account.', 'Gran Ivy, Miss Dawn, Mr Brown and Pastor Grant in this game are fictional.'] },
   { id: 'today', title: 'Tivoli Gardens today', from: 8,
     simple: ['Tivoli Gardens is still home to many families.', 'Since 2022 artists have painted big murals on its walls.', 'The Tivoli Dance Troupe started in 1976.', 'Tivoli Gardens Football Club started in 1970.'],
     deeper: ['The murals are about hope and new beginnings. Some walls still show marks from 2010.', 'The dance troupe is linked to Tivoli Gardens High School.', 'The football club has won Jamaica’s top league several times.', 'In 2020 the Public Defender said nobody in the police or the army had been held to account.', 'The murals in this game are our own designs, not copies of the real ones.', 'Gran Ivy, Andre and Kemesha in this game are fictional.'] },

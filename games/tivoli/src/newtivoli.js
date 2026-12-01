@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
-import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
+import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify, leafCrownGeo, leafMat } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
+import { hangLine, garment, LAUNDRY_COLOURS, bundle, tinTrunk } from '../../../engine/laundry.js';   /* washing that looks like washing */
 import { makeDoor } from '../../../engine/door.js';
 import { placeProp } from '../../../engine/propmodels.js';
 
@@ -19,7 +20,7 @@ const W = (map, tile, r = 0.95, bright = 1.15) => { const m = new THREE.MeshStan
 export function buildNewTivoli(opts = {}) {
   const year = opts.year || 1965, old = year >= 1980 && year < 2016;   /* the same courtyard in later chapters: about 1980 (chapter 3) and 2010 (6) with older paint; 2016 (7) and today (8) are cared-for paint, grown trees and murals today.
      The walls of 2016 and today are never shown stained or cracked (owner, 22 November 2026: "in modern tivoli today, dont make the buildings look so weathered, the residents may find that offensive"; "fix 2016 as well") */
-  const rnd = rngOf(19650101), g = new THREE.Group(), walls = [];
+  const rnd = rngOf(19650101), g = new THREE.Group(), walls = [], green = [], warm = [];   /* green, warm: clumps for the flower beds' bushes (one mesh each, below) */
   const solids = [], SO = (kind, name, x0, x1, z0, z1, y0, y1) => solids.push({ kind, name, x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), y0, y1 });
   const X = {
     grass: W(TX.grass(), TX.TILE.grass), paving: W(TX.paving(), TX.TILE.paving, 0.95, 1.2),
@@ -27,7 +28,7 @@ export function buildNewTivoli(opts = {}) {
     white: old ? W(TX.stucco(0xe8e4d8, 64), TX.TILE.stucco, 0.95, 1.15) : W(TX.fresh(0xf4f0e6, 64), TX.TILE.stucco, 0.9, 1.05), band: M(0xfaf8f0, 0.8), pipe: M(0x8a8a84, 0.5, 0.3), bed: M(0x6a5038, 1), croton: [M(0xc8502a), M(0xd8b030), M(0x3e7e3a)], lamp: new THREE.MeshStandardMaterial({ color: 0xf4f0dc, emissive: 0x3a3a30 }), roofc: W(TX.stucco(0x9a9a94, 65), TX.TILE.stucco), plinth: W(TX.block(0xb4b0a4, 66), TX.TILE.block),
     frame: M(0xf0ece2), win: M(0x3a4650, 0.5), slat: M(0x9aaab4, 0.35, 0.1), rail: M(0x2e3a44, 0.6, 0.3), door: M(0x6a4a30), kerb: M(0xc0bcb0),
     trunk: M(0x5d4a35), leaf1: M(0x5a8a40), leaf2: M(0x6c9a48), leaf3: M(0x4a7a3a), hill: M(0x5d7a5a, 1), bench: M(0x7a5a3a), post: M(0x5a5a5a, 0.6, 0.4), rope: M(0x2a2a2a),
-    cloth: [M(0xd04a3a), M(0x3a6ac0), M(0xf0ece0), M(0xe0c030)],
+    cloth: [M(0xd04a3a), M(0x3a6ac0), M(0xf0ece0), M(0xe0c030)], tank: M(0x20262a, 0.5, 0.3),
   };
   const door = (o, x, z, ry) => { const d = makeDoor(o); d.position.set(x, 0.05, z); d.rotation.y = ry; g.add(d); return d; };   /* engine/door.js: framed, panelled, with a handle */
   const box = (mat, w, h, d, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.rotation.y = ry; g.add(m); return m; };
@@ -45,8 +46,11 @@ export function buildNewTivoli(opts = {}) {
     const floors = 3, h = floors * 3, fz = z + facing * (d / 2 + 0.02), cols = Math.floor(w / 3);
     box(mat, w, h, d, x, 0, z); box(X.plinth, w + 0.05, 0.6, d + 0.05, x, 0, z); box(X.roofc, w + 0.3, 0.25, d + 0.3, x, h, z);
     for (let f = 1; f < floors; f++) box(X.band, w + 0.06, 0.18, d + 0.06, x, f * 3 - 0.2, z);   /* a white band at each floor */
+    { const n = 1 + ((x * 3 + z * 7 + w) % 2 > 0.9 ? 1 : 0); for (let t = 0; t < n; t++) { const tx = x - w / 4 + t * (w / 2), tz = z - facing * (d / 4); cyl(X.tank, 0.62, 1.05, tx, h + 0.25, tz, 12); box(X.pipe, 0.5, 0.25, 0.5, tx, h + 0.25, tz); } }   /* black roof water tanks on a stand (Kingston roofs have them: street.js too); no dishes in this game */
     for (const sx of [-1, 1]) box(X.pipe, 0.1, h, 0.1, x + sx * (w / 2 - 0.25), 0, fz + facing * 0.06);   /* downpipes at the corners */
-    for (let k = 0; k < Math.floor(w / 2.2); k++) { const bx = x - w / 2 + 1.1 + k * 2.2; if (Math.abs(bx - x) < 1.3) continue; box(X.bed, 1.8, 0.25, 0.7, bx, 0, fz + facing * 0.37); for (let p = 0; p < 6; p++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17 + rnd() * 0.06, 1), p % 3 === 2 ? X.croton[(k + p) % 2] : X.croton[2]); l.position.set(bx - 0.65 + p * 0.26, 0.36 + (p % 2) * 0.1, fz + facing * (0.25 + (p % 2) * 0.2)); l.scale.y = 1.3; g.add(l); } }   /* flower beds with crotons along the front */
+    for (let k = 0; k < Math.floor(w / 2.2); k++) { const bx = x - w / 2 + 1.1 + k * 2.2; if (Math.abs(bx - x) < 1.3) continue; box(X.bed, 1.8, 0.25, 0.7, bx, 0, fz + facing * 0.37);
+      for (let p = 0; p < 3; p++) green.push([bx - 0.55 + p * 0.55, 0.52 + (p % 2) * 0.08, fz + facing * (0.3 + (p % 2) * 0.1), 0.3 + rnd() * 0.08, 0.9]);   /* a flower bed along the front: bush crowns made of leaf cards (engine/flora.js), not coloured balls */
+      for (let p = 0; p < 2; p++) warm.push([bx - 0.3 + p * 0.65, 0.5, fz + facing * 0.4, 0.2 + rnd() * 0.05, 0.9]); }   /* and crotons, in warm colours */
     for (let f = 0; f < floors; f++) {
       const y0 = f * 3;
       if (f) { box(X.frame, w, 0.16, 1.3, x, y0 - 0.08, fz + facing * 0.65); box(X.rail, w, 0.05, 0.05, x, y0 + 0.9, fz + facing * 1.26); for (let b = 0; b <= w / 1.5; b++) box(X.rail, 0.04, 0.9, 0.04, x - w / 2 + 0.05 + b * 1.5, y0, fz + facing * 1.26); }
@@ -54,7 +58,7 @@ export function buildNewTivoli(opts = {}) {
         const wx = x - w / 2 + (c + 0.5) * (w / cols), wy = y0 + 1.0;
         box(X.frame, 1.4, 1.5, 0.08, wx, wy - 0.1, fz); box(X.win, 1.2, 1.3, 0.1, wx, wy, fz + facing * 0.01);
         for (let s = 0; s < 4; s++) box(X.slat, 1.15, 0.05, 0.05, wx, wy + 0.15 + s * 0.28, fz + facing * 0.07);
-        if (f && rnd() < 0.25) for (let k = 0; k < 3; k++) box(X.cloth[(rnd() * 4) | 0], 0.4, 0.5, 0.02, wx - 0.5 + k * 0.5, y0 + 0.3, fz + facing * 1.25);   /* washing on the balcony rail */
+        if (f && rnd() < 0.25) for (let k = 0; k < 3; k++) { const c = (rnd() * 4) | 0, gm = garment(['shirt', 'towel', 'trousers'][k], LAUNDRY_COLOURS[c], c * 5 + k); gm.position.set(wx - 0.6 + k * 0.6, y0 + 0.88, fz + facing * 1.29); g.add(gm); }   /* washing on the balcony rail */
       }
     }
     door({ w: 1.0, h: 2.15, kind: 'flush', color: 0x6a4a30, frame: 0xf0ece2, handle: 'lever' }, x, z + facing * d / 2, facing > 0 ? 0 : Math.PI);   /* the door at the foot of a block's stair: a plain flush timber door (a stand-in: docs/games/tivoli.md) */
@@ -85,12 +89,15 @@ export function buildNewTivoli(opts = {}) {
   SO('building', 'clinic', kx - kw / 2 - 0.25, kx + kw / 2 + 0.25, -kd / 2 - 0.25, kd / 2 + 0.25, 0, 3.9); wall(kx - kw / 2 - 0.3, -kd / 2 - 0.3, kx + kw / 2 + 0.3, kd / 2 + 0.3);
 
   /* young trees in the courtyard (the estate is new) and benches, with a washing line between two posts by the south row */
-  const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t);
+  const tree = (x, z, s) => { const t = floraTree(4.1 * s, Math.round(Math.abs(x * 7 + z * 3)) + 1, 0, { spread: 0.8 }); t.position.set(x, 0, z); g.add(t); green.push([x + 0.9 * s, 0.38, z + 0.7 * s, 0.45 * s, 0.8], [x - 0.8 * s, 0.34, z - 0.9 * s, 0.4 * s, 0.8]);   /* shrubs at its foot */
     wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'tree@' + x + ',' + z, x - 1.8 * s, x + 1.8 * s, z - 1.6 * s, z + 1.6 * s, 1.6 * s, 4.4 * s); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 2.4 * s); };
   for (const [x, z, s] of [[-28, -5.5, 1], [-17, 5.5, 0.9], [-12, -5.6, 1], [6, 5.6, 1.1], [18, -5.5, 0.9], [24, 5.6, 1]]) tree(x, z, year >= 2010 ? Math.min(s * 1.3, 1.25) : old ? s * 1.15 : s);   /* young trees in the 1960s, grown by 2010 */
-  const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
+
+  /* coconut and royal palms at the two ends of the courtyard, a mango by the benches: more kinds than one young tree, as a Kingston estate has (engine/flora.js; sizes are real: a palm 7 to 10 m) */
+  const palmAt = (x, z, h, seed) => { const t = floraPalm(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 3.0); SO('tree', 'palm@' + x + ',' + z, x - 1.6, x + 1.6, z - 1.6, z + 1.6, 4.0, h); };
+  for (const [x, z, h, sd] of year >= 2010 ? [[-34, -6.8, 9, 3], [-34, 6.8, 8, 4]] : [[-34, -6.8, 6.5, 3], [-34, 6.8, 6, 4]]) palmAt(x, z, h, sd);  const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
   bench(-20, -3.4); bench(2, 3.4); bench(20, -3.4);
-  for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); for (let k = 0; k < 6; k++) box(X.cloth[k % 4], 0.45, 0.65, 0.02, -29.2 + k * 1.2, 1.35, 6.5);
+  for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); hangLine(g, { x: -29.9, y: 1.99, z: 6.5, length: 7.8, seed: 41 });
   SO('prop', 'line', -30.1, -21.9, 6.4, 6.6, 1.3, 2.2); wall(-30.2, 6.3, -29.8, 6.7); wall(-22.2, 6.3, -21.8, 6.7);
 
   /* lamp posts along the main path: a pole, an arm and a lamp under it */
@@ -121,7 +128,7 @@ export function buildNewTivoli(opts = {}) {
     prop('mixer', -22.5, -4.6, 0.3, 1.8, 1.2); prop('sand', -15, -6.2, 0, 3.2, 3.2); prop('bags', -19, -5.2, 0.2, 1.4, 1.3); prop('barrow', -24.6, -5.2, 2.2, 1.5, 0.6);
     for (let k = 0; k < 5; k++) box(plank, 2.4, 0.05, 0.22, -26.2, k * 0.055, -3.0 + (k % 2) * 0.03, 0.05 * (k % 2)); SO('prop', 'planks', -27.4, -25.0, -3.2, -2.8, 0, 0.3); wall(-27.6, -3.4, -24.8, -2.6);   /* in the open (by the bags they closed off a pocket of ground) */
     prop('handcart', -1.9, -3.7, 0.25, 2.4, 1.5);
-    box(M(0x5a6a7a, 0.6, 0.3), 0.7, 0.42, 0.42, -0.2, 0, -4.6, 0.3); box(M(0xc84a3a, 1), 0.6, 0.32, 0.45, 0.6, 0, -3.9, -0.4); box(M(0xa83a2a, 1), 0.12, 0.1, 0.12, 0.6, 0.32, -3.9);   /* their tin trunk and a bundle tied in cloth */
+    const tt = tinTrunk(); tt.position.set(-0.2, 0, -4.6); tt.rotation.y = 0.3; g.add(tt); const bn = bundle(0xc84a3a, 5); bn.position.set(0.6, 0, -3.9); bn.rotation.y = -0.4; g.add(bn);   /* their tin trunk and a bundle tied in cloth */
     SO('prop', 'trunk', -0.6, 0.2, -4.9, -4.3, 0, 0.42); SO('prop', 'bundle', 0.25, 0.95, -4.2, -3.6, 0, 0.42); wall(-0.8, -5.0, 1.1, -3.4);
   }
 
@@ -134,6 +141,8 @@ export function buildNewTivoli(opts = {}) {
   const f0 = npcs[0], start = { x: f0.x - 3.5, z: 1.2, yaw: Math.atan2(-3.5, -(f0.z - 1.2)) };   /* facing the first person in the cast */
   SO('person', 'start', start.x - 0.3, start.x + 0.3, start.z - 0.3, start.z + 0.3, 0, 1.7);
 
+  /* the flower beds' bushes and the shrubs at the trees' feet: one mesh of leaf cards for the green ones and one for the crotons (engine/flora.js leafCrownGeo), so every bed costs no extra draw */
+  { const m1 = new THREE.Mesh(leafCrownGeo(green, { seed: 3 }), leafMat()), m2 = new THREE.Mesh(leafCrownGeo(warm, { seed: 5, tint: [1.0, 0.62, 0.34] }), leafMat()); for (const m of [m1, m2]) { m.userData.floraPart = true; m.userData.noAudit = true; g.add(m); } }
   const out = bake(g, [X.grass]);
   const sun = addSky(out, rnd, { shadows: opts.shadows, target: [0, 0, 0], extent: [48, 22] });
   const DOORS = [-24, -6, 12];   /* door paths run from each block door to the main path */

@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { propSnap } from "../../../engine/audit-props.js";
@@ -976,7 +977,7 @@ function readArrival() {
 /* the look moments (owner rule 13, engine/lookshot.js): the bars come in, the camera eases to the thing, the place moves it (Q.reveal[id](k))
    with a sound and a short line or two, then the camera eases back. view: where the camera goes; act: how long the thing moves. */
 const LOOKSHOTS = {
-  openTin: { view: { p: [-5.0, 1.72, -1.55], look: [-5.0, 0.84, -2.02], fov: 40 }, act: 2.4, sound: "lid", say: ["The lid comes up with a squeak.", "Inside lies a small picture, kept for years."] },
+  openTin: { view: { p: [-5.0, 1.72, -1.55], look: [-5.0, 0.84, -2.02], fov: 40 }, act: 2.4, sound: "lid", say: ["The lid comes up with a squeak."] },
   lookout: { view: { p: [-5.1, 1.7, -14.4], look: [-60, 3, -30], fov: 30 }, act: 4, sound: "water", say: ["Across the harbour lies Kingston, under the mountains.", "A fishing canoe runs before the wind."] },
   horizon: { view: { p: [-2.9, 1.6, 7.6], look: [5, 6, -60], fov: 20 }, act: 3.4, sound: "wind", say: ["It rained an hour ago. The clouds are moving off.", "The windsock lifts. Everyone looks the same way."] },
 };
@@ -1613,8 +1614,6 @@ async function start() {
         [
           "Kingston, April 1966. You are Ruth, aged ten.",
           "Ruth’s family and their conversations are fictional.",
-          "Walk with the arrow. Talk to people with gold speech marks.",
-          "Carry things in your hand and set them where they belong.",
         ],
         [["Begin", () => {}]],
       );

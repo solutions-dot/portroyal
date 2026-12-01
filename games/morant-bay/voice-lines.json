@@ -285,5 +285,12 @@
   "text": "Hannah and her family are fictional. The rest is in the record.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "What we really know. The record: a rising on 11 October 1865, and a month of martial law after it. 439 people killed. 1,000 homes burned. At least 600 flogged. Hannah and her family are made up. The names on the lists are not.",
+  "stem": "n-233068be",
+  "text": "What we really know. The record: a rising on the eleventh of October eighteen sixty-five, and a month of martial law after it. Four hundred and thirty-nine people killed. One thousand homes burned. At least six hundred flogged. Hannah and her family are made up. The names on the lists are not.",
+  "emotion": "sad",
+  "speed": 0.93
  }
 ]

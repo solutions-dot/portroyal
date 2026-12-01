@@ -29,7 +29,8 @@ if (typeof document !== 'undefined' && !document.getElementById('hudChapterCardC
 /* the badge is placed against the button itself: engine/exit.js puts the button in a row and makes it static, so make it relative again */
 function journalBadge() { const jb = document.getElementById('jbtn'); if (jb && getComputedStyle(jb).position === 'static') { jb.style.position = 'relative'; jb.style.top = jb.style.right = jb.style.bottom = jb.style.left = 'auto'; } }   /* relative with the game's own top and right would shift it */
 
-/* The goal banner (owner, 21 November 2026: "The goal can be missed on the top left... put it centred on screen, even for a moment, then an anchor
+/* Low on the screen, over the ground and not over the faces (owner, 30 November 2026: the goal "seems too high as well as it seems to cover character faces"; it sat at 30%, where a person you walk up to has their face). The same in every game.
+   The goal banner (owner, 21 November 2026: "The goal can be missed on the top left... put it centred on screen, even for a moment, then an anchor
    to open it again"; 22 November: "the flag should be a permanent button like Journal; only the goal should hide and show when you toggle the flag").
    The goal box is a flag button that is always there. When the goal's words change, they show large in the middle of the screen for a few seconds,
    then shrink into the flag, which flashes. Tapping the flag shows the goal in the middle; tapping it again hides it. It waits while a card, a talk, the journal or the title is open, and never blocks a tap. */
@@ -38,10 +39,11 @@ export const BUSY_IDS = ['title', 'card', 'dialogue', 'journal', 'chapters', 'pu
 /* should a change of goal words show the banner? Not when empty, not the same words again, not a "Well done" line that ends a chapter */
 export function bannerWanted(text, last) { const t = String(text || '').trim(); return !!t && t !== last && t.length <= 160; }
 const FLAG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 21V3' stroke='%23ffd65c' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M7 3.6h11.2l-2.6 4.2 2.6 4.2H7z' fill='%23ffd65c'/%3E%3C/svg%3E";
-const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:60;max-width:min(30rem,calc(100% - 32px));width:max-content;'
+const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%);z-index:60;max-width:min(30rem,calc(100% - 32px));width:max-content;'
   + 'background:rgba(16,34,43,.94);color:#fff6dc;border:2px solid #ffd65c;border-radius:12px;padding:.7em 1.1em;font-size:clamp(1.05rem,3.6vw,1.45rem);font-weight:700;'
   + 'line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .45s ease,transform .5s ease}'
   + '#goalbanner.on{opacity:1}#goalbanner.off{opacity:0}#goalbanner[hidden]{display:none}body.cine #goalbanner,body.cine-on #goalbanner{visibility:hidden}'   /* a camera scene or a look moment (engine/lookshot.js) keeps the picture clear */
+  + '@media (max-height:520px) and (orientation:landscape){#goalbanner{max-width:calc(100vw - 312px)}}'   /* the joystick is bottom left (28 to 140 px) and the action buttons right: a wide banner in a short landscape screen keeps clear of both */
   + '#goalbanner small{display:block;font-size:.62em;font-weight:600;opacity:.8;letter-spacing:.04em;margin-bottom:.15em}'
   + '@media (prefers-reduced-motion: reduce){#goalbanner,#goalbanner.off{transition:opacity .2s}#goal.goalicon.fresh{animation:none!important;box-shadow:0 0 0 4px rgba(255,214,92,.7)!important}}'
   /* the goal box becomes a round flag icon (owner, 22 November 2026: "an icon they can click on at any time to see the goal, that flashes when there
@@ -97,7 +99,9 @@ function goalBanner(goalId) {
     const r = row.getBoundingClientRect(); if (!r.height) return;   /* not on screen yet (the title is up): tried again below */
     lined = true;
     const par = cs.position === 'fixed' ? { top: 0 } : (g.offsetParent || document.body).getBoundingClientRect();
-    g.style.top = Math.round(r.top - par.top + (r.height - size) / 2) + 'px'; g.style.bottom = 'auto';
+    /* on a very narrow screen the Exit, sound, reset and Journal buttons reach the flag's side (320 px: the reset button starts at 24 px): the flag then sits just under the row instead of on top of the first button */
+    const grp = jb && jb.parentElement, kids = grp && grp !== document.body ? [...grp.children].filter((e) => e !== g && e.getBoundingClientRect().width > 4 && getComputedStyle(e).visibility !== 'hidden') : [], left = kids.length > 1 ? Math.min(...kids.map((e) => e.getBoundingClientRect().left)) : Infinity, cl = g.getBoundingClientRect().left || 16;
+    g.style.top = Math.round((left < cl + size + 6 ? r.bottom + 8 : r.top + (r.height - size) / 2) - par.top) + 'px'; g.style.bottom = 'auto';
   };
   addEventListener('resize', align); new MutationObserver(align).observe(g, { attributes: true, attributeFilter: ['hidden'] });
   /* the Exit row is built after us, and in games whose top bar is hidden behind the title the buttons have no size until play starts: keep trying

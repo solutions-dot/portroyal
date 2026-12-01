@@ -744,11 +744,13 @@ function maima({ night = false } = {}) {
   /* the arrival: the two ships sail slowly in round the point and are run aground side by side */
   let stageNow = 0;   /* the stage Q.enter last saw */
   const S_STAGE = () => stageNow;
+  const ARRIVE_SKIP = 7;
   Q.films.arrival = (t) => {
     if (t < 0) {
       ships.forEach((s, i) => { s.position.copy(shipHome[i][0]); s.rotation.y = shipHome[i][1]; s.visible = S_STAGE() >= 10; });
       return;
     }
+    t += ARRIVE_SKIP;   /* the film starts ARRIVE_SKIP seconds into the sailing (owner, 30 November 2026: the opening seconds had no words); content.js arrival data is the old timeline minus this */
     ships.forEach((s, i) => {
       s.visible = t >= 3.5;   /* they come round the point after "Something is coming around the point" begins, not before the scene's first words */
       /* they come in bow first along the course they end on, and run aground side by side (they slid in sideways before) */

@@ -1,3 +1,4 @@
+import { cineBars } from '../../../engine/cinebars.js';
 import { SHOW_CARD, addSceneWarningOptions, sceneIsCalm, endSceneWarning, centreCard } from '../../../engine/scene-warning.js';
 import { showCinematicSkip } from '../../../engine/cine.js';
 /* games/tivoli/src/fight.js: the May 2010 street scene (chapter 5, "the days"), a directed scene like the Kendal crash. CLAUDE.md rule 4 allows it for Tivoli only, with these limits,
@@ -85,6 +86,8 @@ export function openCard() {
     show('readcard'); centreCard($('readcard')); finishChapter(5); $('freadnext').focus();   /* the standard What happened card: short paragraphs, Go on (engine/scene-warning.js) */
   });
 }
+/* leaving the scene from outside (a chapter change, the dev views): the voice stops, the street goes, no title */
+export function leave() { if (FIGHT.env && FIGHT.env.stopVoice) FIGHT.env.stopVoice(); finish(false); }
 function show(id) { for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = c !== id; }
 
 /* ---------- running it ---------- */
@@ -92,7 +95,6 @@ async function load() { await Promise.all([...BODIES, 'civilian2010'].flatMap((b
 export function wire(env) {
   FIGHT.env = env;
   $('fback').onclick = () => { show('fightcard'); openCard(); };
-  $('fdone').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.chapters) env.chapters(); else $('title').hidden = false; };   /* Chapters, as at the end of every other chapter (it was Back to the start) */
   $('freadexit').onclick = () => { $('readcard').hidden = true; $('title').hidden = false; };
   $('fnext').onclick = () => { if (env.stopVoice) env.stopVoice(); finish(false); if (env.next) env.next(); };   /* Next chapter, as at the end of every other chapter */
   $('freadnext').onclick = () => { $('readcard').hidden = true; if (env.next) env.next(); };
@@ -118,12 +120,12 @@ export async function begin() {
   const fade = $('fade'); fade.style.transition = 'none'; fade.style.opacity = 1; fade.hidden = false;
   fade.getBoundingClientRect();
   requestAnimationFrame(() => { if (FIGHT.on && !FIGHT.ended) { fade.style.transition = 'opacity 1.5s'; fade.style.opacity = 0; } });
-  $('fighttitle').hidden = false; hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
+  $('fighttitle').hidden = false; cineBars(true); hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
   clearTimeout(titleTimer); titleTimer = setTimeout(() => { $('fighttitle').hidden = true; }, 4200);
   FIGHT.cleanup = () => { hideSkip?.(); scene.remove(st.group, FX.group, FIGHT.curtain); FIGHT.curtain = null; for (const b of FIGHT.bodies) { disarm(b); scene.remove(b); } FIGHT.hidden.forEach((c) => (c.visible = true)); FIGHT.lights.forEach(([l, v]) => (l.intensity = v)); renderer.shadowMap.enabled = FIGHT.shadowWas; scene.fog = FIGHT.fog; scene.background = FIGHT.bg; camera.fov = previousFov; camera.updateProjectionMatrix(); FX.items.length = 0; FX.group.clear(); };
 }
 function finish(showTitle = true) {
-  clearTimeout(titleTimer); clearTimeout(endTimer);
+  clearTimeout(titleTimer); clearTimeout(endTimer); cineBars(false);
   SFX.ambience(false); endSceneWarning();
   if (FIGHT.heli) { FIGHT.heli.visible = false; FIGHT.heli.removeFromParent(); } if (FIGHT.rotor) { FIGHT.rotor.stop(); FIGHT.rotor = null; }
   const gone = FIGHT.cleanup ? [FIGHT.street.group, ...FIGHT.bodies] : [];
@@ -213,7 +215,7 @@ function atCover(a, st, T, dt, camera) {
       const e = Math.abs(wrap(faceFor(a.bodyId, a.kind, restClip, a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y) - b.rotation.y)); a.low = a.low ? e > 0.08 : e > 0.25;
       const ya = a.next ? Math.atan2(a.next.b.position.x - p.x, a.next.b.position.z - p.z) : y;   /* a raised pistol aims at the target itself */
       if (a.low) { play(a, 'CrouchIdle'); turnTo(a, faceFor(a.bodyId, a.kind, restClip, ya), dt, 3); } else { play(a, C.rest); aimAt(a, ya, dt); }
-    } else { play(a, C.rest); aimAt(a, y, dt, FIGHT.T - (a.downAt ?? -9) < 1 ? 4.5 : 3); }   /* just down from a burst: turn back from the side-on firing stance a little faster. The chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
+    } else { play(a, C.rest); aimAt(a, y, dt, FIGHT.T - (a.downAt ?? -9) < 1 ? 4.0 : 3); }   /* 4.0 rad/s is 229 degrees a second: under the 240 on-the-spot limit (it was 4.5, 258: ?test=heads found ten crouching people spinning faster than that) */   /* just down from a burst: turn back from the side-on firing stance a little faster. The chest faces where they look, measured (it was half way to the fire clip's facing, which could leave it 75 degrees off) */   /* a rest that holds the weapon up (the kneeling pistol) points it straight at the target; otherwise half way between the rest clip's facing and the fire clip's, so the chest faces the other side and the feet swivel little when they rise */
     if (a.stT > 0) return;
     if (a.low) return;   /* still turning with the pistol down */
     if (T >= st.fight) { next(a); return; }   /* time to move on: only from a rest, never in the middle of a burst */
@@ -299,7 +301,6 @@ const CAPS = [
   [0.6, 'A helicopter flies over Tivoli Gardens.'],
   [5.6, 'Soldiers and police come down the street.'],
   [9.6, 'Then the shooting starts. It is very loud.'],
-  [19, 'They fire from behind cars and walls.'],
   [37.4, 'Gran Ivy pulls you back inside.'],
 ];
 let capTimer = null;

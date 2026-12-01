@@ -97,7 +97,7 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, n
 
 /* A chapter title card is short and has no skip X (owner, 21 November 2026: the X to close should not be on the chapter text screens, in any game).
    The chapter setup runs once. */
-export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, end]) {
+export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, end], hold = null) {   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
   chapterChime('open');   /* a soft chime under the title card */
   let applied = false;
   const apply = () => { if (!applied) { applied = true; setup(); } };
@@ -117,7 +117,7 @@ export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, en
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */
   const timers = [];
   const after = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
-  const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() ? after(150, tick) : fn()); tick(); };
+  const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() || (hold && hold()) ? after(150, tick) : fn()); tick(); };
   after(open, () => { apply(); fade.classList.add('txt');
     after(Math.max(0, textOff - open), () => whenQuiet(() => { after(300, () => { fade.classList.remove('txt');
       after(Math.max(0, fadeOut - textOff), () => { fade.classList.remove('on');

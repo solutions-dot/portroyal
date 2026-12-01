@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
@@ -176,11 +177,10 @@ const COINS = [
 const WARE1 = [
   { who: 'Abba', text: 'Good day, Lewis. I need a cask of wine for The Turtle.' },
   { who: 'You', text: 'Take the one by the door. You can pay me on Friday.' },
-  { who: 'Abba', text: 'There is a letter on your desk.' }, { who: 'Abba', text: 'It is from the captain of a slave ship.' },
+  { who: 'Abba', text: 'There is a letter on your desk.' },
   { who: 'Abba', text: 'My mother was sold on that wharf. Read the letter. Then decide.', unlock: 'market' },
   { who: 'You', text: 'Abba, wait. I have not said yes.' },
   { who: 'Abba', text: 'I know. That is why I came.' },
-  { who: 'Abba', text: 'Good day, Lewis.' },
 ];
 const NPCS = [
   { id: 'kofi', label: 'Talk to the dockworker', who: 'Kofi', x: 19.95, z: 1.95, ry: Math.PI + 0.5, route: [[19.95, 1.95], [19.95, -0.85], [31, -0.85]], talk: [
@@ -222,11 +222,10 @@ const HEATH_TALK = [
   { who: 'Emmanuel Heath', text: 'Some say God was angry with this town. Pray for us.', unlock: 'heath' }];
 const AFTER1 = [
   { who: 'Abba', text: 'You are alive! I pulled so many from the water.' },
-  { who: 'Abba', text: 'It has been three days.' }, { who: 'Abba', text: 'There is little food, and people are sick.', unlock: 'after' },
-  { who: 'Abba', text: 'Look around. Then come back to me.' },
+  { who: 'Abba', text: 'There is little food, and people are sick.', unlock: 'after' },
 ];
 const AFTER2 = [
-  { who: 'Abba', text: 'Most people are leaving.' }, { who: 'Abba', text: 'They will build a new town across the water.' },
+  { who: 'Abba', text: 'Most people are leaving.' },
   { who: 'Abba', text: 'You will be rich again, Lewis. But think about what you sell.' },
 ];
 const TALK = [
@@ -234,9 +233,9 @@ const TALK = [
     choices: ['Yes. I just got off the ship.', 'Is it that easy to tell?'] },
   { who: 'Abba', text: 'Everyone here came from somewhere else. Where is home?' },
   { who: 'You', text: 'France. We had to leave because of the way we pray.', unlock: 'galdy' },
-  { who: 'Abba', text: 'Lots of people here are starting again.' }, { who: 'Abba', text: 'I am Abba. This is my tavern.', unlock: 'people' },
+  { who: 'Abba', text: 'I am Abba. This is my tavern.', unlock: 'people' },
   { who: 'Abba', text: 'Money here is silver coins. They are called pieces of eight.', unlock: 'coins' },
-  { who: 'Abba', text: 'Come inside when you are hungry.' }, { who: 'Abba', text: 'My turtle stew is the best in town!', unlock: 'town' },
+  { who: 'Abba', text: 'My turtle stew is the best in town!', unlock: 'town' },
 ];
 
 const STEW = [   /* inside, Hannah serves: Abba is out at the door (owner, 21 Nov 2026: Abba cannot be at the door and inside at once) */
@@ -246,7 +245,6 @@ const STEW = [   /* inside, Hannah serves: Abba is out at the door (owner, 21 No
   { who: 'Hannah', text: 'A piece of eight is eight reales. The stew is two.' }, { who: 'Hannah', text: 'How much change do I give you?',
     choices: [{ t: 'Four reales' }, { t: 'Six reales', ok: true }, { t: 'Eight reales' }], hint: 'Not quite. Start with eight and take away two.' },
   { who: 'Hannah', text: 'Six! Here is your change, and your stew.', unlock: 'change' },
-  { who: 'Hannah', text: 'Look around while you eat. Most things here came on a ship.' },
 ];
 const HANNAH_AFTER = [{ who: 'Hannah', text: 'Take your time. Look around.' }];
 const AFTER = [{ who: 'Abba', text: 'Take your time. Look around.' }];
@@ -777,7 +775,7 @@ function renderJournal(sel) {
 function openJournal() { if (!$('dialogue').hidden) return; busy = true; keys.clear(); renderJournal(); $('journal').hidden = false; $('jclose').focus(); }
 function closeJournal() { if ($('journal').hidden) return; $('journal').hidden = true; busy = false; }
 $('jbtn').onclick = openJournal; $('jclose').onclick = closeJournal;
-function startGame() { audioInit(); state.started = true; $('title').hidden = true; $('hud').hidden = false; onceWhenClear('port-royal-you', () => card('Who you are', ["You are Lewis Galdy. He was a real person, born in France in 1659.", "His family were Huguenots, French Protestants. France punished them for their faith, so Lewis sailed to Jamaica."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */ if (state.unlocked.length) { $('jcount').textContent = state.unlocked.length; $('jcount').hidden = false; }
+function startGame() { audioInit(); state.started = true; $('title').hidden = true; $('hud').hidden = false; onceWhenClear('port-royal-you', () => card('Who you are', ["You are Lewis Galdy. He was a real person, born in France in 1659."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */ if (state.unlocked.length) { $('jcount').textContent = state.unlocked.length; $('jcount').hidden = false; }
   setGoal(); liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); }
 $('start').onclick = () => { startGame(); cue('begin'); };
 
@@ -1049,7 +1047,7 @@ function toSea() { hideCard(); buildSeaProps(); Q.ruin = true; sinkTown(0, 1); s
   goalText = 'Swim to the boat with the gold marker!'; showGoal(); toast('A second shock throws you into the sea.'); }
 function finishQuake(skipped) { endSceneWarning(); hideQuakeSkip?.(); $('vig').style.opacity = 0; for (const id of ['quake', 'sand', 'watch', 'tomb']) unlock(id); Q.shake = 0; if (Q.gain) Q.gain.gain.value = 0; Q.phase = 'end';
   if (skipped) { readWhatHappened(card, { what: ['Just before noon, an earthquake shook Port Royal. The wet sand under the town turned to liquid, and most of the town sank into the sea.', 'Lewis Galdy was swallowed by the ground, thrown out into the sea by a second shock, and saved by a boat.', 'Four new pages are in your journal.'], go: beginAfter }); return; }   /* the standard What happened card (engine/scene-warning.js) */
-  card('Saved', ['Hands pull you over the side of the boat. You are alive.', 'Behind you, most of Port Royal is under the sea.', 'Four new pages are in your journal.'],
+  card('Saved', ['Hands pull you over the side of the boat. You are alive.', 'Behind you, most of Port Royal is under the sea.'],
     [{ t: 'Go on: the days after', go: beginAfter }, { t: 'Play the earthquake again', go: beginQuake }, { t: 'Go back to 1690', go: leaveQuake }]); }
 function leaveQuake() { hideCard(); resetWorld(); Q.on = false; state.place = 'out'; state.x = 17; state.z = 0.4; state.yaw = Math.PI / 2; state.pitch = 0; setGoal(); goalText = ''; setGoal(); }
 function quakeTick(dt, time) { Q.t += dt; const t = Q.t;
@@ -1110,7 +1108,7 @@ function beginAfter() { cue('sad'); hideCard(); buildAfter(); buildSeaProps(); i
   scene.fog.color.copy(DUST); scene.fog.near = 35; scene.fog.far = 420; sky.material.color.set(0xe2d8c2);
   state.place = 'after'; state.x = -1.6; state.z = 0; state.yaw = Math.PI / 2; state.pitch = 0; ABBA.x = -8.9; ABBA.z = 0.7; delete abba.userData.sits; for (const p of streetProps) p.visible = false; abba.position.set(ABBA.x, 0, ABBA.z); abba.visible = true; if (ring) ring.visible = false;
   npcShow(false); afterGoal(); toast('Three days later'); }
-function stayOrGo() { card('Stay, or go?', ['Your town is under the sea. Across the water, people are starting again.', 'What will you do?'],
+function stayOrGo() { card('Stay, or go?', ['What will you do?'],
   [{ t: 'Stay and build again', go: () => card('He stayed', ['The real Lewis Galdy stayed. He grew rich and helped build a new church.'], [{ t: 'Go to the church', go: toYard }]) },
    { t: 'Cross the harbour', go: () => card('Most people left', ['Most people crossed the water. Their new town became Kingston.', 'But the real Lewis Galdy stayed. He grew rich and helped build a new church.'], [{ t: 'Go to the church', go: toYard }]) }]); }
 function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(yardG); cur = yardG;
@@ -1799,7 +1797,7 @@ ACTIONS.push(
   { label: 'Talk to old Ned', r: 2.4, where: () => state.place === 'in' && people.ned && people.ned.parent && [TAV.ned[0], TAV.ned[1]], go: () => {
       if (state.unlocked.includes('morgan')) { startConvo(NED_AGAIN, setGoal); return; }
       let chose = 'yes'; const c = NED.map((st) => st.choices ? { ...st, choices: [{ t: 'Tell me the story', ok: true }, { t: 'Maybe another time', ok: true }] } : st);
-      startConvo(c.slice(0, 4), () => card('Ned’s story', ['Ned will tell you about the summer Morgan’s ships got ready to sail.', 'In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbStart(); } }, { t: 'Another time', go: hideCard }])); } });
+      startConvo(c.slice(0, 4), () => card('Ned’s story', ['In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbStart(); } }, { t: 'Another time', go: hideCard }])); } });
 speakerModel = ((orig) => (who) => who === 'Ned' ? people.ned : who === 'Will' ? people.buc1 : who === 'Jack' ? people.buc2 : who === 'Henry Morgan' ? people.morgan : who === 'The gunner' ? people.gunner : orig(who))(speakerModel);
 
 /* ---------- Fort Charles ---------- */
@@ -1876,8 +1874,8 @@ function fbBuild() { if (FBG.group) return; const g = new THREE.Group(); g.visib
   const mo = people.morgan; mo.position.set(FBP.morgan[0], 0.06, FBP.morgan[1]); mo.rotation.y = FBP.morgan[2]; g.add(mo); mo.visible = true; cutlass(mo);
   FBG.box = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.34), new THREE.MeshStandardMaterial({ map: plankTex([150, 118, 80], 3, 1, 2), roughness: 0.9 })); g.add(FBG.box); }
 const FB_TALK = [
-  { who: 'Henry Morgan', text: 'You, boy! Are you the new ship’s boy?' }, { who: 'Henry Morgan', text: 'Good. Stay out of the way.' },
-  { who: 'Henry Morgan', text: 'I am Admiral Henry Morgan. I have papers to fight Spain.' }, { who: 'Henry Morgan', text: 'So I am a privateer, not a pirate.' },
+  { who: 'Henry Morgan', text: 'You, boy! Are you the new ship’s boy?' },
+  { who: 'Henry Morgan', text: 'I am Admiral Henry Morgan. I have papers to fight Spain.' },
   { who: 'You', text: 'Where are we going, Admiral?' },
   { who: 'Henry Morgan', text: 'Somewhere rich! Every man gets a share of what we take.', anim: 'Point' },
   { who: 'Henry Morgan', text: 'Now go and watch the sword drill. Then help load the ships.', unlock: 'morgan' }];
@@ -1887,7 +1885,7 @@ function fbReset() {   /* put 1690 back: whatever started the next chapter, the 
 function fbStart() { fbBuild(); FB.on = true; FB.step = 0; FB.met = false; FB.drill = false; FB.asked.clear(); if (people.morgan) { people.morgan.position.set(FBP.morgan[0], 0.06, FBP.morgan[1]); people.morgan.rotation.y = FBP.morgan[2]; } for (const m of FBG.cast) if (m.userData.sword) m.userData.sword.visible = true; FB.wasThird = third; third = false; setPlace('out'); npcShow(false); abba.visible = false; ABBA.x = 9999; if (KP.box) KP.box.visible = false; if (galdy) galdy.visible = false;
   state.x = SHORE + 15; state.z = 0; state.yaw = Math.PI / 2; state.pitch = 0; FBG.group.visible = true; document.body.classList.add('flash');
   goalText = 'Find Admiral Morgan, in the red coat, on the pier.'; showGoal(); toast('Port Royal, August 1670'); }
-function fbEnd() { card('What happened next', ['The ships sailed. Morgan’s men took the city of Panama, and it burned.', 'About 1,200 men marched with him.', 'Later the King made Morgan a knight. He came back to help rule Jamaica, and hanged pirates.', 'He died in 1688. In 1692 the earthquake took his grave into the sea.'], [{ t: 'Back to the tavern', go: fbLeave }]); }
+function fbEnd() { card('What happened next', ['The ships sailed. Morgan’s men took the city of Panama, and it burned.', 'Later the King made Morgan a knight. He came back to help rule Jamaica, and hanged pirates.', 'He died in 1688. In 1692 the earthquake took his grave into the sea.'], [{ t: 'Back to the tavern', go: fbLeave }]); }
 function fbLeave(early) { hideCard(); FB.on = false; document.body.classList.remove('flash'); FBG.group.visible = false; people.morgan.visible = false; npcShow(true); third = !!FB.wasThird; if (early !== true) { unlock('panama'); state.ch.ned = true; if (state.done) { const g = navGen; setTimeout(() => nextChapterCard(1, 0, g), 5200); } }   /* heard again after finishing the first part: offer the next chapter */ state.talked = true; if (!state.unlocked.includes('harbour')) state.unlocked.push('harbour'); saveGame();   /* you come back inside the tavern, so the arrival goals are behind you */
   setPlace('in'); state.x = -200.4; state.z = 2.4; state.yaw = Math.PI - 0.4; state.pitch = 0; setGoal(); toast(early === true ? 'Ned: “Another time, then.”' : 'Ned: “And that is how it was. Now, who is buying?”'); }
 $('fbexit').onclick = () => { if (!FB.on || busy) return; card('Leave Ned’s story?', ['You can hear it again from the Chapters menu.'], [{ t: 'Leave the story', go: () => fbLeave(true) }, { t: 'Stay', go: hideCard }]); };
@@ -1955,7 +1953,6 @@ const EXQ_TALK = [
   { who: 'Exquemelin', text: 'Ha! Not every page, I think.', unlock: 'exquemelin' }];
 const MUSTER = [
   { who: 'Henry Morgan', text: 'Men! The ships are loaded. We sail in the morning!', anim: 'Point' },
-  { who: 'Henry Morgan', text: 'Every man gets his share. Every hurt man is paid first.' },
   { who: 'Henry Morgan', text: 'Stay together, and we will do great things!' }];
 FBP.exq = [SHORE - 6.6, 3.75, Math.PI]; FBP.qm = [SHORE - 3.65, -1.9, Math.PI / 2];   /* clear of the harbour's casks and crates (?test=audit) */
 const _fbBuild = fbBuild; fbBuild = () => { const first = !FBG.group; _fbBuild(); if (!first) return; const g = FBG.group, prev = cur; cur = g;
@@ -2168,8 +2165,8 @@ function dressSpit(g, stone, wood, dark) {
 FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 2.2, -Math.PI / 2];
 ACTIONS.forEach((a) => { if (a.label === 'Talk to the gunner') a.where = () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]]; });
 GUNNER.splice(0, GUNNER.length,
-  { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' }, { who: 'The gunner', text: 'No ship gets past our guns.' },
-  { who: 'The gunner', text: 'We have 36 big guns.' }, { who: 'The gunner', text: 'The round tower holds the gunpowder, so no fire near it!' },
+  { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' },
+  { who: 'The gunner', text: 'We have 36 big guns.' },
   { who: 'The gunner', text: 'Five more forts guard the town.' },
   { who: 'You', text: 'Have the guns ever been fired?' },
   { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns for him.' }, { who: 'The gunner', text: 'Climb the ramp and watch the sea!', unlock: 'forts' });

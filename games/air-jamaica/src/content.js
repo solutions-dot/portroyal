@@ -54,35 +54,20 @@ export const TALK = {
       L("Aunt Marcia", "Dee! You came. Do I look all right?"),
       L("You", "Aunt Marcia, your dress is so bright!"),
       L("Aunt Marcia", "Yellow, pink and lime green. All the crew wear them."),
-      L("Aunt Marcia", "Fifty-eight of us start work today."),
       L("You", "Is that the new plane?"),
       L("Aunt Marcia", "Yes. It is a Douglas DC-8. A big jet."),
-      L("Aunt Marcia", "Air Jamaica is a Jamaican airline for Jamaican people."),
-      L("Aunt Marcia", "Mr Hines is by the steps. Say hello."),
     ],
   },
   11: {
     hines: [
       L("Mr Hines", "Mind the steps, young lady. They are new."),
-      L("You", "Why are they blue and white?"),
-      L("Mr Hines", "Blue and white, with the airline's name on them."),
       L("Mr Hines", "Today planes fly from here to Miami and New York."),
-      L("You", "What do you do, Mr Hines?"),
-      L("Mr Hines", "I work on the ground. I put out the steps."),
-      L("Mr Hines", "Now look along the line of crew. What a sight!"),
     ],
   },
   13: {
     ross: [
-      L("Captain Ross", "Good morning, young lady. Come to see us off?"),
-      L("You", "Are you the pilot, sir?"),
       L("Captain Ross", "I am the captain. I fly this jet."),
       L("Captain Ross", "Air Canada lends the new airline some captains."),
-      L("Captain Ross", "Jamaican pilots fly with us too."),
-      L("You", "Where is the plane going?"),
-      L("Captain Ross", "Up over the sea, and then north."),
-      L("Captain Ross", "Look at the bird on our tail on your way."),
-      L("Captain Ross", "Then go up to your Mum in the waving gallery."),
     ],
   },
 };
@@ -91,7 +76,6 @@ TALK[15] = {
     L("Mum", "Dee, up here! Come to the rail."),
     L("You", "Mum, what is this place?"),
     L("Mum", "The waving gallery. Families come to wave."),
-    L("Mum", "We stand up high and watch the planes leave."),
     L("You", "Can Aunt Marcia see us?"),
     L("Mum", "Maybe. Wave anyway. Here she goes!"),
   ],
@@ -101,38 +85,27 @@ TALK[50] = {
     L("Mum", "Tia, this is your first big flight!"),
     L("You", "Mum, something smells so good."),
     L("Mum", "Some Air Jamaica flights have a chef."),
-    L("Mum", "He serves Jamaican food, up in the sky."),
     L("You", "A real chef, on a plane?"),
     L("Mum", "Yes! Read about it in the magazine."),
-    L("Mum", "It is in the pocket in front of your seat."),
   ],
 };
 TALK[52] = {
   chef: [
     L("Chef Bailey", "Welcome, young lady. I am the flying chef."),
-    L("You", "Are you on every flight?"),
-    L("Chef Bailey", "Only some. Today I am on yours!"),
     L("Chef Bailey", "I ask the passengers how they like it."),
-    L("Chef Bailey", "Come and see what is on my trolley."),
   ],
 };
 TALK[55] = {
   clarke: [
     L("Mr Clarke", "Ackee and saltfish? Thank you, little miss."),
-    L("You", "Chef Bailey is on the plane with us."),
     L("Mr Clarke", "Mmm. It tastes like my mother's kitchen."),
-    L("Mr Clarke", "I am going to Toronto to see my daughter."),
     L("Mr Clarke", "Now I take a little Jamaica with me."),
   ],
 };
 TALK[40] = {
   marcia94: [
     L("Aunt Marcia", "Dee! Look at her. Isn't she lovely?"),
-    L("You", "Aunt Marcia, the colours are all new!"),
     L("Aunt Marcia", "New owners took over the airline this year."),
-    L("Aunt Marcia", "They gave the planes a whole new look."),
-    L("You", "Is the bird still on the tail?"),
-    L("Aunt Marcia", "You will see. Say hello to Mr Hines first."),
   ],
 };
 TALK[41] = {
@@ -141,8 +114,6 @@ TALK[41] = {
     L("You", "Mr Hines! You still work here?"),
     L("Mr Hines", "Twenty-five years. I look after the engines now."),
     L("Mr Hines", "This is an Airbus. It has two engines."),
-    L("Mr Hines", "The new owners want every flight on time."),
-    L("Mr Hines", "Go round the front and read her name."),
   ],
 };
 TALK[70] = {
@@ -150,11 +121,9 @@ TALK[70] = {
     L("Aunt Marcia", "Tia, come and sit with me. I have news."),
     L("You", "Is it about Air Jamaica?"),
     L("Aunt Marcia", "Yes. The airline owed a lot of money."),
-    L("Aunt Marcia", "Jamaica could not keep paying for it."),
     L("Aunt Marcia", "So another airline will take over the planes."),
     L("You", "Which airline?"),
     L("Aunt Marcia", "Caribbean Airlines, from Trinidad and Tobago."),
-    L("Aunt Marcia", "Open my old box on the table. I kept something."),
   ],
 };
 TALK[72] = {
@@ -163,27 +132,19 @@ TALK[72] = {
     L("Mum", "We are going to Florida to see Auntie Joy."),
     L("Mum", "We fly home on the thirtieth of April."),
     L("Mum", "It is the last Air Jamaica flight home."),
-    L("You", "The very last one?"),
-    L("Mum", "Yes. Aunt Marcia flew on the first day."),
-    L("Mum", "We fly on the last."),
   ],
 };
 TALK[90] = {
   dee10s: [
-    L("Mum", "Tia, this is it. The last Air Jamaica flight home."),
     L("You", "It feels so quiet."),
     L("Mum", "I wanted to fly on the Love Bird one more time."),
-    L("Mum", "Say hello to Mr Grant across the aisle."),
   ],
 };
 TALK[91] = {
   grant: [
-    L("Mr Grant", "Good evening, young lady."),
     L("Mr Grant", "In 1969 I watched the first jet leave."),
-    L("Mr Grant", "I waved from the waving gallery."),
     L("You", "My Aunt Marcia was on that plane!"),
     L("Mr Grant", "Then your family saw the first and the last."),
-    L("Mr Grant", "Look out of the window. We are nearly home."),
   ],
 };
 export const FLAVOUR = {
@@ -372,14 +333,13 @@ export const CARDS = {
   landing: { title: "Coming in to land", lines: ["The DC-8 comes down over the sea to the runway at Kingston.", "You watch from the flight deck."], scary: false },
   newflight: { title: "The new look takes off", lines: ["The plane in its new colours rolls out to the runway.", "Then it takes off over the sea."], scary: false },
   lastlanding: { title: "The last flight comes home", lines: ["The plane comes down over the sea to Kingston.", "It lands and rolls to a stop."], scary: false },
-  end: { title: "The last flight home", lines: ["Air Jamaica flew its own jets from 1969 to 2010.", "A bird on the tail, food that tasted like home, and a warm welcome.", "The planes went to another airline. The memories stayed.", "What would you keep?"] },
+  end: { title: "The last flight home", lines: ["Air Jamaica flew its own jets from 1969 to 2010.", "What would you keep?"] },
 };
 export const FILMS = {
   takeoff: {
     place: "gallery", next: 18, journal: "plane", title: "The first flight leaves",
     read: ["On 1 April 1969 Air Jamaica began flying its own jets from Kingston and Montego Bay to New York and Miami.", "The ground crew pulled away the steps, the DC-8 taxied to the runway, and then it took off."],
     captions: [
-      [0, "The waving gallery, Palisadoes Airport. 1 April 1969."],
       [6.1, "The families wave. The steps are pulled away.", "takeoff-3_5"],   /* the crew are aboard by now: it is the families along the gallery rail who wave (owner, 30 November 2026) */
       [9.6, "The first Air Jamaica jet starts to roll.", "takeoff-8"],
       [17, "It turns out onto the runway."],
@@ -409,10 +369,8 @@ FILMS.landing = {
   place: "cockpit", next: 34, journal: "cockpit", title: "Coming in to land",
   read: ["The DC-8 came down toward Palisadoes over the sea. The captain and the first officer flew it, and the flight engineer watched the engines.", "The wheels touched the runway, and the pilots slowed the plane."],
   captions: [
-    [0, "On the flight deck, high over the sea."],
     [4, "Captain Ross: “There it is. Palisadoes. Home.”"],
     [9, "The first officer: “Wheels down.”"],
-    [14, "The thin strip of land grows bigger."],
     [20, "The first officer: “Nice and steady.”"],
     [25, "The runway comes up to meet the plane."],
     [28.5, "Bump! The wheels touch the runway."],
@@ -447,28 +405,25 @@ FILMS.landing = {
 FILMS.reveal = {
   place: "newlook", next: 40, journal: "newlook", title: "New colours",
   read: ["In December 1994 Air Jamaica showed off its new colours at Norman Manley Airport in Kingston, before the new look's first flight."],
-  captions: [[0, "December 1994. Kingston."], [2.9, "New colours for Air Jamaica.", "reveal-2_6"], [5.2, "Yellow, orange, pink and blue.", "reveal-5_4"], [7.8, "And on the tail, the bird.", "reveal-7_8"]],
+  captions: [[4.2, "Yellow, orange, pink and blue.", "reveal-5_4"], [6.8, "And on the tail, the bird.", "reveal-7_8"]],   /* retimed 1.0 s earlier with the shots (length cuts round 2, 30 November 2026: the opening caption was cut) */
   shots: [
     { t: 0, p: [-28, 1.6, 9], look: [-9, 4, -8] },
-    { t: 2.6, p: [-15, 2.6, 7], look: [0, 4.2, -8] },
-    { t: 5.2, p: [8, 4.5, 9], look: [22, 7, -8] },
-    { t: 7.8, p: [19, 7.5, 7], look: [24.5, 9, -8] },
-    { t: 10, p: [20.5, 8, 6.5], look: [24.5, 9.2, -8] },
+    { t: 1.6, p: [-15, 2.6, 7], look: [0, 4.2, -8] },
+    { t: 4.2, p: [8, 4.5, 9], look: [22, 7, -8] },
+    { t: 6.8, p: [19, 7.5, 7], look: [24.5, 9, -8] },
+    { t: 9, p: [20.5, 8, 6.5], look: [24.5, 9.2, -8] },
   ],
-  fov: [[0, 46], [5.2, 44], [7.8, 38], [10, 36]],
+  fov: [[0, 46], [4.2, 44], [6.8, 38], [9, 36]],
   acts: [],
-  sounds: [[0.4, "begin"], [7.8, "cheer"]],
-  duration: 10,   /* owner, 25 November 2026: ten seconds */
+  sounds: [[0.4, "begin"], [6.8, "cheer"]],
+  duration: 9,   /* was 10 s (owner, 25 November 2026); 9 s after the opening caption was cut */
 };
 FILMS.newflight = {
   place: "newlook", next: 46, journal: "newlook", title: "The new look takes off",
   read: ["In December 1994 the first Air Jamaica plane in the new colours flew from Kingston.", "Guests and staff watched it roll out to the runway and take off."],
   captions: [
-    [0, "Norman Manley Airport, Kingston. December 1994."],
     [4.9, "Everyone steps back from the plane.", "newflight-3_5"],
     [8, "The new look starts to roll."],
-    [17, "It turns out onto the runway."],
-    [32.5, "The engines roar. Faster and faster!", "newflight-26"],
     [38.2, "It lifts off over the sea.", "newflight-36"],   /* her wheels leave the runway at 38 s */
   ],
   shots: [
@@ -498,7 +453,6 @@ FILMS.lastlanding = {
     [0, "Kingston, 30 April 2010."],
     [4, "The last Air Jamaica flight comes in over the sea."],
     [16, "The wheels touch the runway."],
-    [24, "The plane slows down."],
     [36, "It rolls back to the apron."],
     [50, "It stops. The engines go quiet."],
     [56, "The Love Bird on the tail, one last time."],

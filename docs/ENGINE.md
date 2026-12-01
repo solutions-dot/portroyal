@@ -1066,3 +1066,13 @@ The owner wanted this "visually perfect", with nothing passing through anything 
 - `relaxHand(model, side, curl, { fist: true })` closes all three joints and the thumb round a handle.
 - `jetExhaust()` (`engine/exhaust.js`): the trail of smoke or haze behind jet engines at work; `emit(pos, back, level, dt)` per engine each frame, then `tick(dt)`.
 - `DC.filmLine(text, find)` (`engine/gesture.js`): a film caption that names its speaker moves that person's face and lips with the clip; call it when the caption changes.
+
+## Tivoli brought into line: shared pieces (30 November 2026)
+
+- **`engine/laundry.js`**: `garment(kind, colour, seed)` (shirt, trousers, dress, towel, sheet: a cut-cloth sheet with folds, weave, pegs and the details that say what it is), `hangLine(parent, { x, y, z, length, along, seed })`, `bundle(colour)` (clothes tied in a cloth), `tinTrunk()`. Any game's washing line, balcony rail or handcart takes these; build no more flat coloured boxes for washing.
+- **`engine/cinebars.js`**: `cineBars(true|false)` puts in the shared letterbox bars (13%) and sets the caption (`#fightcap`, `#cinesub`) inside the lower bar. Kendal, Garvey, Nanny Town, Melissa, Eventide, Bog Walk and Port Royal each still carry their own copy of the same CSS in their page: move them over when you touch them.
+- **The goal banner** (`engine/hud.js` `BANNER_CSS`) is at 66% of the screen's height, not 30%, in every game, so it does not cover the faces (78% sat on the phone joystick in Kendal, Garvey, Nanny Town, Eventide and Melissa; on a short landscape phone its width is also kept clear of the joystick) of people you walk up to.
+- **`playChapterFade(..., hold)`** (`engine/cine.js`): a fifth argument, `() => true` while the card should stay (a game that reads the chapter's opening words on the card after the title).
+
+- **Letterbox CSS is one copy now** (30 November 2026): `engine/cinebars.js` injects the `#bars` rules and the `body.cine #sub` caption rule when a game imports it (one size, `clamp(1.1rem, min(3.4vw, 4.6vh), 2rem)`), and thirteen games dropped their own copies from their pages (Garvey and Bog Walk have their own layers and do not import it). Port Royal's tracked public build (`games/port-royal/site/app.js`) was rebuilt with it.
+- **Washing in the games**: `engine/laundry.js` `hangLine` now draws the washing in Bog Walk's yard, Eventide's clotheslines, Selassie's washing line and Melissa's 1988 line (their flat coloured planes and boxes are gone).

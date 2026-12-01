@@ -131,5 +131,47 @@
   "text": "Meet Ruth. Kingston, April nineteen sixty-six. You are Ruth, aged ten. Ruth's family and their conversations are fictional. Walk with the arrow. Talk to people with gold speech marks. Carry things in your hand and set them where they belong.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Kingston, 1930. For this short memory, you see through young Adina’s eyes. The family and this memory are fictional. The coronation was real.",
+  "stem": "n-31658d5c",
+  "text": "Kingston, nineteen thirty. For this short memory, you see through young Adina's eyes. The family and this memory are fictional. The coronation was real.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Back in 1966. The street fades into the family yard.",
+  "stem": "n-acd3896f",
+  "text": "Back in nineteen sixty-six. The street fades into the family yard.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ready for tomorrow. Water, bread and oranges are packed for the day.",
+  "stem": "n-68e74552",
+  "text": "Ready for tomorrow. Water, bread and oranges are packed for the day.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "On the bus. The road fills up. People walk, cycle and ride. The bus and this family journey are a general reconstruction.",
+  "stem": "n-507022a9",
+  "text": "On the bus. The road fills up. People walk, cycle and ride. The bus and this family journey are a general reconstruction.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A new memory in the tin. Grandma puts the picture away. Ruth adds the bus ticket. The visit is remembered each year on Grounation Day. Ruth, her family, and their conversations are fictional.",
+  "stem": "n-08a4bc76",
+  "text": "A new memory in the tin. Grandma puts the picture away. Ruth adds the bus ticket. The visit is remembered each year on Grounation Day. Ruth, her family, and their conversations are fictional.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Meet Ruth. Kingston, April 1966. You are Ruth, aged ten. Ruth’s family and their conversations are fictional.",
+  "stem": "n-77e7fa60",
+  "text": "Meet Ruth. Kingston, April nineteen sixty-six. You are Ruth, aged ten. Ruth's family and their conversations are fictional.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

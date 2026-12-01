@@ -1,5 +1,13 @@
 # Air Jamaica: handoff for the next session (updated 25 November 2026, evening)
 
+## 30 November 2026 (evening): film lighting and scene-shaped music
+
+The owner asked whether the scenes' lighting and the cinematics' music beds had been looked at. Both were checked and improved:
+- **Lighting.** Every place had one fixed midday light. A film now eases its place's light toward a warm low sun and puts it back when it stops (`gradeLight` in `places.js`, through `Q.relight` in `main.js`): the first flight (and the new-look flight, which shares it) goes from a bright afternoon to an orange sun low behind the jet at lift-off, the landing is flown into a late-afternoon sun in the windscreen with a golden touchdown. **The hour is the game's choice** (the real times of day are not recorded; the arrival scene says the same of its evening). The sky fill was raised so the plane's underside stays readable against the sunset. Not graded: the new colours reveal, the cabins, the house (indoor), and the arrival (already dusk).
+- **Music.** All five films already had a score at the standard level (peak about -13 dB, mono, 32 kbps). Three were remade to fit their scenes (`tools/audio/make-score.py`, the `air-jamaica` palette: `env` the pad's loudness over the film, `riser` a climbing tone, `hits` soft drums and a bell): the take-off and the new-look take-off build to the wheels leaving the runway (38 s, 38.2 s) with a low drum and a bell flourish, then open out; the landing is calm over the sea, gathers toward touchdown and has a soft low thump at 28.5 s, then settles as the pilots brake. Their average loudness matches the old ones (about -25 dB). The music is still made from original synthesis, as before; no samples.
+- **Engine sound under the mix.** The engine roar (`jetEngines`) is now 4 dB lower and half as loud again under any narrator clip, as the score already is, so it neither covers the music's swell nor speech (rule 16). **Not listened to by a person** (no audio output here): the owner should hear the first flight and the landing and say if the roar or the music is too loud or too quiet. The numbers behind the change are calculated from the filter settings and the clips' levels, not measured in a browser.
+- The scores for the new colours reveal (12 s) and the last landing (63 s) were not remade.
+
 ## 30 November 2026: owner's review notes (one long session)
 
 **Done and looked at (screenshots, probes, audits at 0 in all eight places, `npm test` passing):**

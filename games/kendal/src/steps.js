@@ -48,7 +48,7 @@ export const STEPS = {
   66: { goal: 'The sun is up: talk to Gran and Mr. Clive.', needs: { talk: ['gran6', 'clive'] }, next: 67 },
   67: { goal: 'Well done! The next chapter is in Chapters.', wait: true },
   /* ===== chapter 7: Kendal today ===== */
-  70: { goal: 'Meet Miss Joy and Andre at the memorial.', needs: { talk: ['joy', 'andre'] }, next: 71 },
+  70: { goal: 'Meet Miss Joy at the memorial.', needs: { talk: ['joy'] }, next: 71 },
   71: { goal: 'Look at the storyboard and the monument.', needs: { do: ['sb', 'mn'] }, explore: true, next: 72 },
   72: { goal: 'Leave a flower at the monument.', needs: { do: ['flower'] }, next: 73 },
   73: { goal: 'Talk to Andre, who has a question.', needs: { talk: ['andre'] }, next: 74 },

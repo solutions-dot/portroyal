@@ -1,3 +1,4 @@
+import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { coSpeakers, besideSpot } from '../../../engine/cospeak.js';   /* everyone who speaks in a talk stands with the person you talk to */   /* the view turns to the person talking (every game) */
@@ -828,7 +829,6 @@ async function waits(st) {
       "Room at the table",
       [
         "The room is crowded. The welcome matters.",
-        "The family’s life will include work, joy, friendship and unfairness.",
       ],
       [["Continue", () => advance(row.next)]],
     );
@@ -837,7 +837,6 @@ async function waits(st) {
       "Across the sea, in Jamaica",
       [
         "You are Naomi, Iris’s cousin, aged twelve.",
-        "You and Pearl will open the letter together.",
       ],
       [["Read the letter", () => go(64)]],
     );
@@ -846,28 +845,14 @@ async function waits(st) {
       "The years keep moving",
       [
         "Iris grows older. Her children have children.",
-        "Now it is 2018. You are Maya, Iris’s granddaughter.",
-        "This next part talks about unfair treatment and worry.",
       ],
-      [
-        ["Continue with the family", () => advance(70)],
-        [
-          "Read what happens",
-          () => {
-            unlock("scandal");
-            unlock("support");
-            chapterState(80);
-            go(80);
-          },
-        ],
-      ],
+      [["Continue", () => advance(70)]],
     );
   else if (kind === "centre")
     card(
       "Go together",
       [
         "Iris has asked her family to come with her.",
-        "The adviser will listen and help challenge what happened.",
       ],
       [["Continue", () => advance(80)]],
     );

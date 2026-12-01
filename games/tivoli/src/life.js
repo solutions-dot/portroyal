@@ -28,7 +28,7 @@ const P = {
   woman: (Shirt, Skirt) => ({ base: 'guide2020', sex: 'f', tint: { Shirt, Skirt } }),
 };
 const BENCH = (x, z, side, ry) => ({ top: 0.45, x: x + side * 0.45, z: z + (ry ? 0 : .08), ry, feetForward: true });   /* newtivoli.js benches: 1.8 m long, seat top 45 cm; two people sit 90 cm apart */
-const IDL_M = ['IdleM', 'Idle', 'LookAround'], IDL_F = ['Idle', 'HappyIdle', 'LookAround'], IDL_OLD = ['OldIdle', 'Idle', 'LookAround'], IDL_KID = ['HappyIdle', 'Idle'];
+const IDL_M = ['IdleM', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], IDL_F = ['Idle', 'HappyIdle', 'HappyIdle2', 'LookAround', 'WeightShift'], IDL_OLD = ['OldIdle', 'Idle', 'LookAround', 'WeightShift', 'HeadTurn'], IDL_KID = ['HappyIdle', 'HappyIdle2', 'Idle', 'LookAround'];   /* five poses a person, not two (30 November 2026, "variety of movements") */
 
 /* who is in each chapter, and what they do. at: [x, z]; spec: the engine behaviour (docs/ENGINE.md, engine/ambient.js) */
 export const LIFE = {
@@ -51,16 +51,13 @@ export const LIFE = {
     { id: 'chat2', look: P.man60(0xf0ece2, 0x4a3a2a, 0x3a3a3a), at: [10.8, -4.6], spec: { kind: 'chat', group: 'c1', idles: IDL_M } },
     { id: 'walker', look: P.man60(0xc8d0c0, 0x2e2e34), at: [-30, -0.8], spec: { kind: 'wander', pts: [[-30, -0.8], [-14, -0.9], [8, -0.9], [24, -0.8]], pause: [3, 7], idles: IDL_M } },
   ] },
-  3: { mood: 'lively', people: [   /* the same courtyard about 1980: older paint, the football club and the dance troupe are new; children kick about on the grass */
-    { id: 'kid1', look: P.child(0x1f7a3a, 0xf0ece2, 0.78), at: [-14, 4.8], spec: { kind: 'play', area: [-15, 3, -4, 7.6], chase: 'kid2' } },
-    { id: 'kid2', look: P.child(0xf0ece2, 0x1f7a3a, 0.74), at: [-7, 5.8], spec: { kind: 'play', area: [-15, 3, -4, 7.6], chase: 'kid3' } },
-    { id: 'kid3', look: P.child(0xe0c030, 0x2a2a3a, 0.72), at: [-10, 3.6], spec: { kind: 'play', area: [-15, 3, -4, 7.6], chase: 'kid1' } },
-    { id: 'fan1', look: P.man(0x8a3a2a, 0x3a3e48), at: [-3.6, 4.6], spec: { kind: 'watch', at: [-10, 5.5], react: ['Clap', 'Cheer'], idles: IDL_M } },
-    { id: 'bench1', look: P.woman(0xe0a03a, 0x3a3a5a), at: [19.55, -3.4], spec: { kind: 'sit', group: 'b1', seat: BENCH(20, -3.4, -1, 0), clips: ['SitIdle', 'SitIdle2'] } },
-    { id: 'bench2', look: P.man(0xd8d0c0, 0x2e2e34), at: [20.45, -3.4], spec: { kind: 'sit', group: 'b1', seat: BENCH(20, -3.4, 1, 0), clips: ['SitIdle', 'SitIdle2'] } },
-    { id: 'chat1', look: P.woman(0x3a8a8a, 0x2e2e3a), at: [9.6, -4.6], spec: { kind: 'chat', group: 'c1', at: [10.2, -4.8], idles: IDL_F } },
-    { id: 'chat2', look: P.man(0xe8e4d8, 0x4a3a2a), at: [10.8, -4.6], spec: { kind: 'chat', group: 'c1', idles: IDL_M } },
-    { id: 'walker', look: P.woman(0xc84a6a, 0x3a3a3a), at: [24, -0.8], spec: { kind: 'wander', pts: [[24, -0.8], [8, -0.9], [-14, -0.9], [-30, -0.8]], pause: [3, 7], idles: IDL_F } },
+  3: { mood: 'lively', people: [   /* inside the community centre hall about 1980 (hall.js): the dance troupe warms up on the floor, two football players talk by the door, someone watches from a chair */
+    { id: 'dance1', look: P.woman(0xe0a03a, 0x3a3a5a), at: [-3.4, -3.4], ry: Math.PI / 2, spec: { kind: 'work', clips: ['Clap', 'HappyHands', 'Cheer'], face: [-2.2, -3.4], work: [6, 12], rest: [1, 2.5], stay: true, idles: IDL_F } },
+    { id: 'dance2', look: P.woman(0x3a8a8a, 0x2e2e3a), at: [-1.9, -3.4], ry: -Math.PI / 2, spec: { kind: 'work', clips: ['HappyHands', 'Clap'], face: [-3.4, -3.4], work: [6, 12], rest: [1, 2.5], stay: true, idles: IDL_F } },
+    { id: 'dance3', look: P.child(0xf0ece2, 0x1f7a3a, 0.8), at: [-2.6, -4.6], ry: 0, spec: { kind: 'watch', at: [-2.6, -3.4], react: ['Clap', 'Cheer'], idles: IDL_KID } },
+    { id: 'fan1', look: P.man(0x8a3a2a, 0x3a3e48), at: [0.4, 5.55], ry: Math.PI, spec: { kind: 'sit', group: 'w1', seat: { top: 0.45, x: 0.4, z: 5.55, ry: Math.PI, feetForward: true }, clips: ['SitIdle', 'SitIdle2'] } },
+    { id: 'player1', look: P.man(0xe8e4d8, 0x4a3a2a), at: [8.0, 3.2], ry: 0, spec: { kind: 'chat', group: 'c1', at: [8.7, 3.2], idles: IDL_M } },
+    { id: 'player2', look: P.man(0x1f7a3a, 0x2e2e34), at: [9.4, 3.2], ry: 0, spec: { kind: 'chat', group: 'c1', idles: IDL_M } },
   ] },
   4: { mood: 'calm', people: [   /* the street, Sunday 23 May 2010, the day before: few people out, talking low, looking down the street (west, toward the entrances, where the barricades were) */
     { id: 'look1', look: P.youth(0x4a5a7a, 0x2e2e34), at: [-4, -6.2], spec: { kind: 'watch', at: [-27, 0], every: [5, 9], idles: ['IdleM', 'LookAround', 'Idle'] } },
@@ -78,13 +75,13 @@ export const LIFE = {
     { id: 'chat2', look: P.woman(0x2e3a4a, 0x2a2a30), at: [-12.4, 4.4], spec: { kind: 'chat', group: 'c1', stay: true } },
     { id: 'child', look: P.child(0x6a7a8a, 0x2a2a3a, 0.74), at: [-14.2, 5.4], spec: { kind: 'watch', at: [-13, 4.6], every: [5, 9], stay: true, sadIdles: ['Sad1', 'Idle'] } },
   ] },
-  7: { mood: 'calm', people: [   /* June 2016, the report: people sit and talk it over */
-    { id: 'bench1', look: P.man(0x6a5a48, 0x2e2e34), at: [19.55, -3.4], spec: { kind: 'sit', group: 'b1', seat: BENCH(20, -3.4, -1, 0), clips: ['SitIdle', 'SitIdle2'] } },
-    { id: 'bench2', look: P.man(0xd8d0c0, 0x3a3e48), at: [20.45, -3.4], spec: { kind: 'sit', group: 'b1', seat: BENCH(20, -3.4, 1, 0), clips: ['SitIdle', 'SitIdle2'] } },
-    { id: 'chat1', look: P.woman(0x8a4a3a, 0x2e2e3a), at: [-13.6, 4.4], spec: { kind: 'chat', group: 'c1', at: [-13, 4.6], idles: IDL_F } },
-    { id: 'chat2', look: P.woman60(0xe6d8b8, 0x3a4a6a, 0x2f6a8a), at: [-12.4, 4.4], spec: { kind: 'chat', group: 'c1', idles: IDL_OLD } },
-    { id: 'chat3', look: P.man10(0x3a5a3a, 0x3a3a40), at: [-13, 3.7], spec: { kind: 'chat', group: 'c1', idles: IDL_M } },
-    { id: 'kid1', look: P.child(0xf0ece2, 0x3a4a6a, 0.78), at: [-26, -1.0], spec: { kind: 'wander', pts: [[-26, -1.0], [-6, -1.0], [8, -0.9]], pause: [2, 5], idles: IDL_KID } },
+  7: { mood: 'calm', people: [   /* inside the community centre hall, June 2016 (hall.js): people sit in rows and read the report, two talk it over by the door */
+    { id: 'read1', look: P.man(0x6a5a48, 0x2e2e34), at: [-2.4, 3.0], ry: -Math.PI / 2, spec: { kind: 'sit', group: 'r1', seat: { top: 0.45, x: -2.4, z: 3.0, ry: -Math.PI / 2, feetForward: true }, clips: ['SitIdle', 'SitIdle2'] } },
+    { id: 'read2', look: P.woman(0x8a4a3a, 0x2e2e3a), at: [-1.5, 3.8], ry: -Math.PI / 2, spec: { kind: 'sit', group: 'r2', seat: { top: 0.45, x: -1.5, z: 3.8, ry: -Math.PI / 2, feetForward: true }, clips: ['SitIdle', 'SitIdle2'] } },
+    { id: 'read3', look: P.woman60(0xe6d8b8, 0x3a4a6a, 0x2f6a8a), at: [-2.4, -3.8], ry: -Math.PI / 2, spec: { kind: 'sit', group: 'r3', seat: { top: 0.45, x: -2.4, z: -3.8, ry: -Math.PI / 2, feetForward: true }, clips: ['SitIdle', 'SitIdle2'] } },
+    { id: 'read4', look: P.man10(0x3a5a3a, 0x3a3a40), at: [-0.6, -3.0], ry: -Math.PI / 2, spec: { kind: 'sit', group: 'r4', seat: { top: 0.45, x: -0.6, z: -3.0, ry: -Math.PI / 2, feetForward: true }, clips: ['SitIdle', 'SitIdle2'] } },
+    { id: 'chat1', look: P.woman(0xd8c8a8, 0x5a3a3a), at: [7.6, 3.4], ry: 0, spec: { kind: 'chat', group: 'c1', at: [8.2, 3.4], idles: IDL_F } },
+    { id: 'chat2', look: P.man10(0x6a7a8a, 0x3a3e48), at: [8.9, 3.4], ry: 0, spec: { kind: 'chat', group: 'c1', idles: IDL_M } },
   ] },
   8: { mood: 'lively', people: [   /* today: murals on the walls, children play, people stop to look at the murals */
     { id: 'kid1', look: P.child(0xd0402a, 0x111111, 0.76), at: [-12, 4.6], spec: { kind: 'play', area: [-15, 3, -5, 7.6], chase: 'kid2' } },

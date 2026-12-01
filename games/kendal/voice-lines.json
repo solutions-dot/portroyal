@@ -369,5 +369,19 @@
   "text": "Who you are. You are a child in Jamaica. You are fictional. Gran, Lloyd, Mass Ezra and the other people you meet are fictional too. The railway, the Kendal crash and the helpers of Kendal are real.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The morning after. By morning, close to 200 people had died, and about 700 were hurt.",
+  "stem": "n-4264f78b",
+  "text": "The morning after. By morning, close to two hundred people had died, and about seven hundred were hurt.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The monument. We do not know its real words, so these are our own.",
+  "stem": "n-f5da7196",
+  "text": "The monument. We do not know its real words, so these are our own.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

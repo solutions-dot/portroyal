@@ -215,7 +215,6 @@ function endIntro() { if (!N.intro) return; hideIntroSkip?.(); N.intro = false; 
 function skipIntro() { if (N.intro) endIntro(); }
 function startWork(keep) {
   if (!keep) resetNight(); N.hintT = 0; setPhase('work'); setClock('1 a.m.'); setGoal(scrapeGoal(), true);
-  say('Bass Henry', 'Scrape the plates clean. Take your time.', 5200);
   at([[7, () => setGoal('Walk down the pipe. Look for the rust patches.', true)]]);
 }
 /* chapter 2's last moment: water reaches your boots, and you choose what to do. Either way Mr Douparrouzel's own line follows (from his report). */
@@ -250,7 +249,7 @@ function startRise() {
 function startDark() {
   setPhase('dark'); bars(true); N.handHissed = false; N.hbT = D(1.0); N.order = T.torches.slice().sort((a, b) => Math.abs(b.pos.z - S.z) - Math.abs(a.pos.z - S.z));   /* the far torches go first */
   setGoal('Go on. Head for the pale light.', true); say('Old Zeke', 'Go on, lad. Keep going.'); turnToLight();
-  at([[7, () => say('Rudy', 'I can see the light! This way!')], [14, () => say('', 'Keep your hand on the wall.', 3800)]]);
+  at([[7, () => say('Rudy', 'I can see the light! This way!')]]);
 }
 function startOut(skipped) {
   hideNightSkip?.(); N.skipped = !!skipped; N.fast = !!skipped; setPhase('out'); $('skip').hidden = true; $('act').hidden = true; setGoal(skipped ? 'You are out.' : 'A hand reaches down. You are out.', true);
@@ -655,7 +654,7 @@ function resetTransient() { endSceneWarning(); hideIntroSkip?.(); hideNightSkip?
 async function beginChapter(i, st) {
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i];
   if (CH_PLACE[i] !== 'tube') { if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); await ensurePlace(CH_PLACE[i]); }
-  if (i === 2) { resetNight(); enterTube(); chapterIn(2); setStage(30); N.phase = 'intro'; startIntro([['Inside the Tube', 'Monday 27 June 1904, about 1 a.m.'], ['The last tram has gone.', 'The water in the pipe is shut off.']], () => { startWork(true); showHint(); }); return; }
+  if (i === 2) { resetNight(); enterTube(); chapterIn(2); setStage(30); N.phase = 'intro'; startIntro([['Inside the Tube', 'Monday 27 June 1904, about 1 a.m.']], () => { startWork(true); showHint(); }); return; }
   if (i === 3) { enterTube(); chapterIn(3); startCh3(false); return; }
   await chapterFade(C.title, C.sub, () => startScene(i, st));
 }
@@ -688,7 +687,7 @@ function onTalked(n) {
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
 ON[10] = () => { unlock('who', true); rudyWaves(); };
-ON[12] = () => { say('', 'The turbine house hums. Its windows glow.', 3600); };
+ON[12] = () => { };
 function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
   const done = () => { hideStorySkip?.(); bars(false); finish(); };
   hideStorySkip = showCinematicSkip(() => {
@@ -704,7 +703,7 @@ ON[14] = async () => {   /* midnight: the sky goes dark, the last tram is done i
   showPerson(byId('zeke'), false); showPerson(byId('zekeV'), true); await wait(0.6); if (ep === EP) finish();
 };
 ON[15] = () => { HOLD.v = 0; };
-ON[16] = () => { setClock('Midnight'); run([[1.0, () => card('Chapter 1 is finished', ['The water is shut off. The Tube is empty.', 'Before the gang goes in, Zeke has a story to tell.'], [{ t: 'Go into the Tube', go: () => { story.story = 'skip'; saveGame(); hideCard(); beginChapter(2); } }, { t: 'Hear Zeke\'s story', go: () => { story.story = 'heard'; saveGame(); hideCard(); beginChapter(1); } }])]]); };
+ON[16] = () => { setClock('Midnight'); run([[1.0, () => card('Chapter 1 is finished', ['Before the gang goes in, Zeke has a story to tell.'], [{ t: 'Go into the Tube', go: () => { story.story = 'skip'; saveGame(); hideCard(); beginChapter(2); } }, { t: 'Hear Zeke\'s story', go: () => { story.story = 'heard'; saveGame(); hideCard(); beginChapter(1); } }])]]); };
 const HOLD = { on: false, v: 0, creakT: 0 };
 for (const ev of ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) $('hold').addEventListener(ev, (e) => { HOLD.on = ev === 'pointerdown'; $('hold').classList.toggle('on', HOLD.on); e.preventDefault(); });
 addEventListener('keydown', (e) => { if (!$('holdbox').hidden && (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e')) HOLD.on = true; }); addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e') HOLD.on = false; });
@@ -717,7 +716,7 @@ function holdTick(dt) {   /* the valve wheel: hold the button and it turns; the 
 }
 
 /* ---------- chapter 1: Kingston, 31 March 1899 ---------- */
-ON[20] = () => { setClock(''); say('Old Zeke', 'Let me tell you about the day the trams changed.', 4600); };
+ON[20] = () => { setClock(''); };
 const RIDE = { on: false, v: 0 };
 ON[21] = async () => {   /* the first electric car glides out of the depot, with a hum and a bell, and the crowd cheers */
   const P = PL.kingston; if (cur !== 'kingston') return; frozen = true; bars(true); const car = P.car, ep = EP;
@@ -738,14 +737,14 @@ ON[23] = async () => {   /* the ride: on the front platform, down the street tow
   const ok = await tween(20, (k, dt) => { car.position.x = -20 + 100 * ease(k); const v = (car.position.x - lastX) / Math.max(1e-3, dt); lastX = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= v * dt / 0.38; setMotor(Math.min(8, v)); put();
     if (k > 0.2 && !ON[23].a) { ON[23].a = 1; say('', 'The car glides down the street. People wave.', 3800); cheer(10); } if (k > 0.55 && !ON[23].b) { ON[23].b = 1; say('', 'On toward the foot of King Street.', 3800); } });
   ON[23].a = ON[23].b = 0; if (!ok) return; bell(1); setWorld({}); RIDE.on = false; unlock('trams');
-  fadeTo('#000', 1, 900); await wait(1.0); if (ep !== EP) return; hideHud(true); caption('The power for these trams came from Bog Walk.', 'Kingston, 1899'); await wait(3.6); if (ep !== EP) return; captionOff(); await wait(0.8); if (ep === EP) finish();
+  fadeTo('#000', 1, 900); await wait(1.0); if (ep === EP) finish();
 };
 /* a finished chapter: the card waits for a clear screen and a short pause, and has no "Stay here" (engine/chapter-end.js) */
 const endOffer = (s, show) => offerNextChapter({ still: () => stage === s, clear: () => !fading && !frozen && PANELS.every((id) => $(id).hidden), show });
 ON[24] = () => endOffer(24, () => card('Chapter 2 is finished', ['That was the first electric tram. Its power came from the Tube at Bog Walk.', 'Now, back to Sunday night, 1904.'], [{ t: 'Into the Tube', go: () => { hideCard(); beginChapter(2); } }]));
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { unlock('morning', true); card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.', 'The words in this chapter are gentle. Nobody is shown hurt.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }]); };
+ON[50] = () => { unlock('morning', true); card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }]); };
 ON[52] = () => { const a = envNow; tween(8, (k) => setEnv(mixEnv(a, ENV.morning, ease(k)))); };
 ON[53] = () => { showPerson(byId('ivy'), true); };
 ON[54] = async () => {   /* a whistle: the special train comes in at ten to twelve with coffins for the men; the scene fades */
@@ -759,7 +758,7 @@ ON[54] = async () => {   /* a whistle: the special train comes in at ten to twel
   if (!ok) return; whistle(0.6); say('', 'A special train came at ten to twelve. It brought coffins for the men.', 6000); await wait(6.2); if (ep !== EP) return;
   fadeTo('#000', 1, 1600); await wait(1.8); if (ep === EP) finish();
 };
-ON[55] = () => endOffer(55, () => card('Chapter 5 is finished', ['Next, the same place today.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(5); } }]));
+ON[55] = () => endOffer(55, () => card('Chapter 5 is finished', ['Well done.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(5); } }]));
 
 /* ---------- chapter 5: the ruins today ---------- */
 /* readBoard: see the close looks near bars() above */
@@ -837,7 +836,7 @@ function startGame() {
   if (S.started) return; audioInit(); initTubeSound(); initWorldSound(); $('title').hidden = true; $('hud').hidden = false; S.started = true; unlock('who', true); showCount(); onceWhenClear('bog-walk-you', () => card('Who you are', ["You are made up. You stand for the young men who worked in the Tube.", "Some people in this game are real. Some are made up for the story."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */ canvas.focus();
 }
 function begin(skipIntroCards) {   /* the night only (dev views and the night's own checks): start the game straight into the Tube */
-  startGame(); enterTube(); resetNight(); stage = 30; showHint(); if (skipIntroCards) startWork(); else startIntro([['Inside the Tube', 'Monday 27 June 1904, about 1 a.m.'], ['The last tram has gone.', 'The water in the pipe is shut off.']], () => startWork(true));
+  startGame(); enterTube(); resetNight(); stage = 30; showHint(); if (skipIntroCards) startWork(); else startIntro([['Inside the Tube', 'Monday 27 June 1904, about 1 a.m.']], () => startWork(true));
 }
 let modelsReady = false;
 applySave(loadGame());

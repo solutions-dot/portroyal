@@ -92,7 +92,6 @@ export const TALK = {
       L("Grandma Adina", "There is something I want to show you."),
       L("Ruth", "What is in the tin?"),
       L("Grandma Adina", "A picture I have kept for many years."),
-      L("Grandma Adina", "Bring it here. We can look together."),
     ],
   },
   15: {
@@ -101,12 +100,10 @@ export const TALK = {
       L("Young Adina", "Where is Ethiopia?"),
       L("Mr. Brown", "In Africa. The map shows you where."),
       L("Young Adina", "He looks like people I know."),
-      L("Mr. Brown", "Keep asking questions, child. There is much to learn."),
     ],
   },
   20: {
     mum: [
-      L("Mum", "The whole street is getting ready for tomorrow."),
       L("Mum", "This visit means different things to different people."),
       L("Ruth", "What does it mean to you?"),
       L("Mum", "An emperor from Africa is coming here. I feel proud."),
@@ -123,8 +120,6 @@ export const TALK = {
   24: {
     adina: [
       L("Grandma Adina", "Thank you, child. Look, the visit is in the paper."),
-      L("Ruth", "Did you always keep that picture?"),
-      L("Grandma Adina", "Through moves, hard years, and good years."),
       L("Grandma Adina", "Tomorrow is a holiday, so everyone can go."),
       L("Ruth", "Now you will see him here."),
       L("Grandma Adina", "Yes. We need food and water for the day."),
@@ -134,7 +129,6 @@ export const TALK = {
     mum: [
       L("Mum", "Remember this meeting place, by the striped post."),
       L("Ruth", "We can find each other here."),
-      L("Mum", "Stay beside us. We have plenty of time."),
     ],
   },
   40: {
@@ -167,8 +161,6 @@ export const TALK = {
   },
   60: {
     mum: [
-      L("Mum", "What a day we have had."),
-      L("Ruth", "The whole lane is talking about it."),
       L("Ruth", "You do not believe everything Uncle Levi believes."),
       L("Mum", "No. But I can listen."),
       L("Mum", "Today I understood why this mattered to him."),
@@ -201,7 +193,6 @@ export const CARDS = {
   memory: {
     title: "Kingston, 1930",
     lines: [
-      "Before Ruth was born, Adina was a child too.",
       "For this short memory, you see through young Adina’s eyes.",
       "The family and this memory are fictional. The coronation was real.",
     ],
@@ -210,31 +201,19 @@ export const CARDS = {
     title: "Back in 1966",
     lines: [
       "The street fades into the family yard.",
-      "Grandma still holds the picture. Ruth has more questions.",
     ],
   },
   ready: {
     title: "Ready for tomorrow",
     lines: [
-      "The flags are made. Grandma has the paper.",
       "Water, bread and oranges are packed for the day.",
     ],
   },
   road: {
     title: "On the bus",
     lines: [
-      "The bus leaves the Parade for Palisadoes.",
       "The road fills up. People walk, cycle and ride.",
-      "The bus stops in the traffic, so the family walks on.",
       "The bus and this family journey are a general reconstruction.",
-    ],
-  },
-  waiting: {
-    title: "Many reasons to be here",
-    lines: [
-      "People had begun gathering before the arrival day.",
-      "Some came for faith. Others came from pride or curiosity.",
-      "You are here with your family.",
     ],
   },
   arrival: {
@@ -255,7 +234,6 @@ export const CARDS = {
     title: "A new memory in the tin",
     lines: [
       "Grandma puts the picture away. Ruth adds the bus ticket.",
-      "The family has a new memory to carry forward.",
       "The visit is remembered each year on Grounation Day.",
       "Ruth, her family, and their conversations are fictional.",
     ],
@@ -500,10 +478,8 @@ export const SOURCES = {
 };
 export const ARRIVAL_CAPTIONS = [
   ["A sound reaches you before the aircraft appears.", 0],
-  ["People turn toward the same patch of sky.", 5],
   ["The aircraft reaches the airport.", 10],
   ["A great welcome gathers around it.", 24],
-  ["Steps are rolled up to the door.", 40],
   ["Mortimo Planno helps the arrival proceed.", 48],
   ["The Emperor appears at the aircraft steps.", 60],
   ["He comes down the steps.", 73],

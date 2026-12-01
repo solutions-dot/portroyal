@@ -66,36 +66,28 @@ const you = (text) => ({ who: 'You', text });
 export const TALK = {
   /* chapter 1 */
   gran1: () => [
-    { who: 'Gran', text: 'Here we are, child. Slipe Pen Road.' },
     { who: 'Gran', text: 'My friend Miss Iris lives in the Home across the road.', unlock: 'home' },
     { who: 'Gran', text: 'She has no family to mind her now.' },
     { who: 'Gran', text: 'What shall we bring her today?', choices: [
       { t: 'Sweet mangoes', set: { gift: 'mango' }, then: [{ who: 'Gran', text: 'Hold them in both hands. Mind the juice!' }] },
       { t: 'Batteries for her radio', set: { gift: 'battery' }, then: [{ who: 'Gran', text: 'Good thinking. She loves her radio.' }] },
-      { t: 'A song I learned at school', set: { gift: 'song' }, then: [{ who: 'Gran', text: 'A song costs nothing and means a lot.' }] }] },
-    { who: 'Gran', text: 'Come. The gate is just there, under the arch.' }],
+      { t: 'A song I learned at school', set: { gift: 'song' }, then: [{ who: 'Gran', text: 'A song costs nothing and means a lot.' }] }] }],
   gateman: () => [
-    { who: 'The gateman', text: 'Good afternoon! Visitors for the Home?' },
-    you('Yes, sir. We came to see Miss Iris.'),
     { who: 'The gateman', text: 'Myers Ward. The old wooden one, on the right.' },
-    { who: 'The gateman', text: 'About seven hundred people live here.', unlock: 'who' },
-    { who: 'The gateman', text: 'Old ladies, old men, and children too. Go right up.' }],
+    { who: 'The gateman', text: 'About seven hundred people live here.', unlock: 'who' }],
   iris1: (s) => [
     { who: 'Miss Iris', text: 'I cannot see you, child. But I know your footsteps.', unlock: 'iris' },
     you('Good afternoon, Miss Iris. We brought you ' + GIFT[s.gift || 'mango'] + '.'),
     { who: 'Miss Iris', text: s.gift === 'song' ? 'A song! Sing it for me before you go.' : s.gift === 'battery' ? 'Batteries! Now I can hear the news again.' : 'Mangoes! I can smell them from here.' },
     { who: 'Miss Iris', text: 'I was a dressmaker, you know. Forty years.' },
-    { who: 'Miss Iris', text: 'My eyes got tired. My hands still remember.' },
     { who: 'Miss Iris', text: 'A letter came for me. Will you read it?' }],
   /* chapter 2 */
   hyacinth2: () => [
     { who: 'Miss Hyacinth', text: 'Come in, come in! Mind the beds, they are close.', unlock: 'crowded' },
     { who: 'Miss Hyacinth', text: 'Thirty years I sold yam in the market.', unlock: 'hyacinth' },
-    { who: 'Miss Hyacinth', text: 'My feet remember every single morning.' },
     { who: 'Miss Hyacinth', text: 'Somebody moved my photograph again. Can you find it?' }],
   maude2: () => [
     { who: 'Miss Maude', text: 'Stand up straight, child. I was a teacher.', unlock: 'maude' },
-    { who: 'Miss Maude', text: 'I taught half this street to read.' },
     { who: 'Miss Maude', text: 'Ask me a sum some day. Any sum!' },
     { who: 'Miss Maude', text: 'I cannot find my Bible. It has my name inside.' }],
   dora2: () => [
@@ -106,7 +98,6 @@ export const TALK = {
   nurse2: () => [
     { who: 'Nurse Bell', text: 'Thank you for helping. They like their things just so.' },
     { who: 'Nurse Bell', text: 'We have more ladies than beds.', unlock: 'staff' },
-    { who: 'Nurse Bell', text: 'We do our best with what we have.' },
     { who: 'Nurse Bell', text: 'Whose story will you sit and hear before you go?', choices: [
       { t: 'Miss Iris, the dressmaker', set: { sit: 'iris' }, then: [{ who: 'Nurse Bell', text: 'She will tell you about every dress she made.' }] },
       { t: 'Miss Hyacinth, from the market', set: { sit: 'hyacinth' }, then: [{ who: 'Nurse Bell', text: 'She will tell you the price of everything!' }] },
@@ -114,12 +105,9 @@ export const TALK = {
       { t: 'Miss Dora, who sings', set: { sit: 'dora' }, then: [{ who: 'Nurse Bell', text: 'She will teach you a hymn, I am sure.' }] }] }],
   /* chapter 3 */
   nurse3: () => [
-    { who: 'Nurse Bell', text: 'Good evening. You came after school today?' },
-    you('Yes, Nurse. Gran said we could say goodnight.'),
     { who: 'Nurse Bell', text: 'The city is troubled this year. People are worried.', unlock: 'year' },
     { who: 'Nurse Bell', text: 'But here it is quiet. Go and say goodnight.' }],
   iris3: (s) => [
-    { who: 'Miss Iris', text: 'Is that my reader? Come close.' },
     { who: 'Miss Iris', text: s.sit === 'iris' ? 'You sat with me so long on Saturday. Thank you.' : 'Did you hear the news on the radio?' },
     { who: 'Miss Iris', text: 'Will you come again soon?', choices: [
       { t: 'I will come on Saturday.', set: { promise: 'saturday' }, then: [{ who: 'Miss Iris', text: 'Saturday. I will listen for your footsteps.' }] },
@@ -138,7 +126,6 @@ export const TALK = {
     { who: 'Miss Dora', text: 'Goodnight, little one. God bless.' }],
   /* chapter 4 */
   gran4: (s, stage) => (stage >= 45 ? [
-    { who: 'Gran', text: 'It is morning, child. The fire is out.' },
     you('Gran, why did they not go in for them?'),
     { who: 'Gran', text: 'They could not get in, child. It was too fast.', unlock: 'night' },
     { who: 'Gran', text: 'Nobody could have stopped it. Not you. Not anyone.' },
@@ -154,7 +141,6 @@ export const TALK = {
     { who: 'The firefighter', text: 'You, child. Can you hold this gate wide open?' },
     you('Yes, sir. I can do that.')],
   nurse4: () => [
-    { who: 'Nurse Bell', text: 'You are here. Thank God somebody is here.' },
     you('Nurse, where is Miss Iris? And Miss Dora?'),
     { who: 'Nurse Bell', text: 'We are checking every name. Please be patient.' },
     { who: 'Nurse Bell', text: 'Miss Hyacinth and Miss Maude are just there. Go to them.' }],
@@ -168,28 +154,23 @@ export const TALK = {
   gran5: () => [
     { who: 'Gran', text: 'Today the whole country is in mourning.', unlock: 'mourning' },
     { who: 'Gran', text: 'Mourning means being sad together.' },
-    { who: 'Gran', text: 'Thousands of people came. Look at them all.' },
-    { who: 'Gran', text: 'Listen to the people. Then find Nurse Bell.' }],
+    { who: 'Gran', text: 'Thousands of people came. Look at them all.' }],
   mourner1: () => [
     { who: 'A retired nurse', text: 'I worked with old people all my life.' },
-    { who: 'A retired nurse', text: 'They were somebody\'s mother. Somebody\'s teacher.' },
-    { who: 'A retired nurse', text: 'We must do better for the ones still here.' }],
+    { who: 'A retired nurse', text: 'They were somebody\'s mother. Somebody\'s teacher.' }],
   mourner2: () => [
     { who: 'A neighbour', text: 'I live on Slipe Pen Road. I saw the sky that night.' },
-    { who: 'A neighbour', text: 'The radio station started a fund to rebuild.', unlock: 'fund' },
-    { who: 'A neighbour', text: 'I gave what I could. Plenty people did.' }],
+    { who: 'A neighbour', text: 'The radio station started a fund to rebuild.', unlock: 'fund' }],
   mourner3: () => [
     { who: 'A man in a dark suit', text: 'My aunt lived at the Home. Aunt Vie.' },
     { who: 'A man in a dark suit', text: 'I should have visited more. I know that now.' },
     { who: 'A man in a dark suit', text: 'Visit your old people, child. While you can.' }],
   nurse5: (s) => [
-    { who: 'Nurse Bell', text: 'I have to tell you something hard.' },
     { who: 'Nurse Bell', text: 'Miss Iris and Miss Dora did not get out.' },
     you('...'),
     { who: 'Nurse Bell', text: 'I am so sorry. They were your friends.' },
     { who: 'Nurse Bell', text: s.promise === 'song' ? 'Miss Iris told everyone you promised her a song.' : s.promise === 'letter' ? 'Miss Iris said you would read to her again.' : 'Miss Iris was waiting for Saturday. She told me so.' },
-    { who: 'Nurse Bell', text: 'They knew you cared. That is a real thing.', unlock: 'friends' },
-    { who: 'Nurse Bell', text: 'Go to the rail with Gran. Say goodbye your own way.' }],
+    { who: 'Nurse Bell', text: 'They knew you cared. That is a real thing.', unlock: 'friends' }],
   /* chapter 6 */
   hyacinth6: (s) => [
     { who: 'Miss Hyacinth', text: 'Look how you have grown! Come, come.', unlock: 'golden' },
@@ -197,7 +178,6 @@ export const TALK = {
     { who: 'Miss Hyacinth', text: s.sit === 'hyacinth' ? 'You sat with me that Saturday. I never forgot.' : 'I grow callaloo by my door now.' },
     { who: 'Miss Hyacinth', text: 'I still miss Iris and Dora every day.' }],
   maude6: (s, stage) => (stage >= 62 ? [
-    { who: 'Miss Maude', text: 'Well sorted! Now, a harder lesson.' },
     { who: 'Miss Maude', text: 'A court met in May 1981 about the fire.', unlock: 'inquest' },
     { who: 'Miss Maude', text: 'It found that nobody could be blamed in law.' },
     { who: 'Miss Maude', text: 'People still ask what started it. Which question is fair?', choices: [
@@ -206,25 +186,18 @@ export const TALK = {
       { t: 'What can we do so it never happens again?', set: { ask: 'never' }, then: [{ who: 'Miss Maude', text: 'A fair question, and the kindest one.' }] }] },
     { who: 'Miss Maude', text: 'Nobody has proved what started the fire.', unlock: 'cause' },
     { who: 'Miss Maude', text: 'So we do not guess. We remember, and we take care.' }] : [
-    { who: 'Miss Maude', text: 'There you are. Still reading before bed, I hope?' },
-    you('Yes, Miss Maude.'),
-    { who: 'Miss Maude', text: 'People say many things about the fire.' },
     { who: 'Miss Maude', text: 'Some are facts. Some are opinions. Some are only rumours.' },
     { who: 'Miss Maude', text: 'I made cards. Sort them at the table for me.' }]),
   /* chapter 7 */
   kayla: (s, stage) => (stage >= 74 ? [
-    { who: 'Kayla', text: 'You knew them. You really knew them.' },
     { who: 'Kayla', text: 'Why do we still remember them, after so long?', choices: [
       { t: 'Because each one was a person, with a name.', set: { why: 'name' }, then: [{ who: 'Kayla', text: 'Miss Iris. Miss Dora. I will remember the names.' }] },
       { t: 'So we take better care of old people.', set: { why: 'care' }, then: [{ who: 'Kayla', text: 'I will visit my grandfather this week.' }] },
       { t: 'So it never happens again.', set: { why: 'never' }, then: [{ who: 'Kayla', text: 'Then I will tell my class what you told me.' }] }] },
     { who: 'Kayla', text: 'Thank you for telling me who they were.', unlock: 'journey' }] : [
-    { who: 'Kayla', text: 'Excuse me. Why are all these people here today?' },
-    you('Today is the 20th of May. A day to remember.'),
     { who: 'Kayla', text: 'Who is in the big grave?', unlock: 'remember' },
     you('Old ladies from a home called Eventide. I knew some of them.'),
-    { who: 'Kayla', text: 'You knew them? Tell me what happened!' },
-    you('Come to the board. We will put the story in order.')]),
+    { who: 'Kayla', text: 'You knew them? Tell me what happened!' }]),
 };
 
 /* ---------- later visits: one short line each time, taken in turn ---------- */
@@ -261,7 +234,7 @@ export const TIDY = [
   { label: 'Put the radio by Miss Iris\'s bed', where: 'irisbed', text: 'A small radio. Miss Iris listens to the news every night.', page: 'iris' }];
 
 /* ---------- chapter 3: what the radio says. The voice is fictional; it gives no detail that is not in the sources. ---------- */
-export const RADIO = ['This is the evening news.', 'There was more trouble in the city today.', 'Leaders have asked everyone to keep calm.', 'And now, the weather. A warm, dry night.'];
+export const RADIO = ['There was more trouble in the city today.', 'Leaders have asked everyone to keep calm.'];
 
 /* ---------- chapter 6: fact, opinion or rumour. kind: 0 fact, 1 opinion, 2 rumour. ---------- */
 export const SORT_KINDS = ['Fact', 'Opinion', 'Rumour'];
