@@ -410,7 +410,17 @@ function skippableScene(finish, what) {   /* what: the scene's caption lines, sh
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
 function showGoal(withControls) { const el = $('goal'); if (el.textContent !== goalText && state.started) uiSound('goal'); el.textContent = goalText; el.classList.remove('folded'); el.setAttribute('aria-expanded', 'true'); clearTimeout(goalTimer); /* Keep the next task visible until the player completes it. */ if (withControls) showHint(); }
 function showHint() { $('hint').hidden = false; clearTimeout(hintTimer); hintTimer = setTimeout(() => { $('hint').hidden = true; }, 6000); }
-function refreshGoal(quiet) { const g = GOALS[stage], tt = TALK_TARGETS[stage] || []; goalText = goalWithCount(g ? g(ctr) : '', tt.filter((id) => byId(id)?.talked).length, tt.length, ctr); if (quiet) { $('goal').textContent = goalText; return; } showGoal(true); }
+function refreshGoal(quiet) {
+  const g = GOALS[stage], targets = TALK_TARGETS[stage] || [];
+  const placed = ctr.tidy || 0;
+  const item = stage === 21 && TIDY[placed];
+  const instruction = item
+    ? (ctr.holding ? item.label : 'Pick up the next item from the table') + ' (' + placed + ' of 4)'
+    : g ? g(ctr) : '';
+  goalText = goalWithCount(instruction, targets.filter((id) => byId(id)?.talked).length, targets.length, ctr);
+  if (quiet) { $('goal').textContent = goalText; return; }
+  showGoal(true);
+}
 $('goal').onclick = () => showGoal(true);
 function showSound() { const b = $('snd'); b.setAttribute('aria-pressed', AU.on ? 'true' : 'false'); b.setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').style.display = AU.on ? '' : 'none'; $('sndoff').style.display = AU.on ? 'none' : ''; }
 $('snd').onclick = () => { setSound(!AU.on); showSound(); }; showSound();
@@ -555,7 +565,7 @@ async function readPlaque(P) {   /* the sun finds each line of the real words in
 const ACTIONS = {
   0: (P) => [{ label: 'Read the letter to Miss Iris', x: P.spots.iris.x - 0.9, z: P.spots.iris.z, r: 2.4, on: () => stage === 13, look: 'letter', go: () => readLetter(P, () => convo([{ who: 'Miss Iris', text: 'Pauline! I made that dress in 1961.' }], () => setStage(14), byId('iris1'))) }],
   1: (P) => [
-    { label: 'Pick up the next thing', x: P.spots.table[0], z: P.spots.table[1], r: 1.9, on: () => stage === 21 && !ctr.holding, go: () => { const k = ctr.tidy || 0; ctr.holding = true; P.things[k].visible = false; pickUp(0.3); toast(TIDY[k].text, 4000); } },
+    { label: 'Pick up the next thing', x: P.spots.table[0], z: P.spots.table[1], r: 1.9, on: () => stage === 21 && !ctr.holding, go: () => { const k = ctr.tidy || 0; ctr.holding = true; P.things[k].visible = false; pickUp(0.3); toast(TIDY[k].text, 4000); refreshGoal(true); } },
     ...TIDY.map((t, k) => ({ label: t.label, x: P.spots[t.where][0], z: P.spots[t.where][1], r: 1.9, on: () => stage === 21 && ctr.holding && (ctr.tidy || 0) === k, go: () => { ctr.holding = false; ctr.tidy = k + 1; P.things[k].visible = true; placeThing(P, k); putDown(0.3); uiSound('goal'); unlock(t.page); refreshGoal(true); if (ctr.tidy >= 4) setStage(22); else toast('Put back: ' + ctr.tidy + ' of 4'); } }))],
   2: (P) => [{ label: 'Listen to the radio', look: 'radio', x: P.spots.radio[0], z: P.spots.radio[1], r: 2.0, on: () => stage === 30, go: () => listenRadio(P) }],
   3: (P) => [

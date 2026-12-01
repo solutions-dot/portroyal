@@ -22,9 +22,18 @@ export const SCORE_GAIN = 0.4, SCORE_DUCK = 0.17;
    clip ends by itself, so a film's next caption, a look's next line or a card waits for it; one that was due long after the last clip ends is not delayed */
 export const PAUSE = 0.6;
 
+// Visit each cue boundary even after a long frame. While a voice is pending
+// or playing, stop just short of the next cue or the end of the film.
+export function advanceFilmTime(time, nextTime, captions, end, speaking) {
+  const next = captions.find(([at]) => at > time)?.[0];
+  if (speaking) return Math.max(time, Math.min(nextTime, (next ?? end) - 0.0001));
+  return next === undefined ? nextTime : Math.min(nextTime, next);
+}
+
 export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', scoreDir = './scores/' } = {}) {
   const clips = new Map();
   let current = null, cue = null, score = null, endedAt = -1e9;
+  const pendingVoice = () => ({ source: null, until: now() + 15000 });
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   /* blocked or suspended audio (a browser that has not been tapped yet, a phone that paused sound) never fires onended: a clip that has outlived its own
      length by the clock counts as finished, so a caption, a fade or a look never waits for it for ever (owner rule 17: missing or blocked audio never stops play) */
@@ -59,7 +68,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
   function play(stem, elapsed) {
     stop();
     if (!AU.on || !AU.ctx || !AU.master) return;
-    const req = { source: null }; current = req; cue = stem;
+    const req = pendingVoice(); current = req; cue = stem;
     /* where to start: measured now, when the caption appears, not when the clip arrives. A line that is just beginning plays from its first word however
        long it took to download (the film waits for it at the caption's end: hold); only a line picked up again part way through (after a pause) is
        joined where it was. It was measured after the download, so a slow clip lost its opening words (owner, 29 November 2026, Xaymaca's films). */
@@ -79,7 +88,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     say(file) {
       stop();
       if (!AU.on || !AU.ctx || !AU.master) return;
-      const req = { source: null }; current = req; cue = file;
+      const req = pendingVoice(); current = req; cue = file;
       load('./' + file, true).then((buf) => {
         if (current !== req) return;
         if (!buf || !AU.on) { stop(); return; }
@@ -114,9 +123,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
       duck();
     },
     hold(time, nextTime, captions, end) {
-      if (!AU.on || !busy()) return nextTime;
-      const next = (captions.find((c) => c[0] > time) || [end])[0];
-      return Math.min(nextTime, next - 0.0001);
+      return advanceFilmTime(time, nextTime, captions, end, AU.on && busy());
     },
     play(stem, elapsed = () => 0) { play(stem, elapsed); duck(); },   // a named clip at once (e.g. an ending), on the voice channel
     preloadClip(stem) { if (AU.ctx) load(stem); },

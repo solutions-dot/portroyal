@@ -61,7 +61,7 @@ export const STEPS = {
   /* 5. Martial law (Stony Gut, 18 and 19 October) */
   50: w("gut", "The eighteenth of October.", "film", 52, { film: "soldiers", show: HIDE }),
   51: w("gut", "Watch from the house.", "playing", 52, { film: "soldiers", show: HIDE }),
-  52: t("gut", "Talk to Gran behind the house.", ["gran"], 53, { show: HIDE, journal: "martial" }),
+  52: t("gut", "Find Gran behind the house before heading to the cave.", ["gran"], 53, { show: HIDE, journal: "martial" }),
   53: g("gut", "Reach the cane without the soldier seeing you.", "cane", 54, { show: HIDE, danger: "yard" }),
   54: g("gut", "Reach the cave, cover to cover.", "cave", 55, { show: HIDE, danger: "yard" }),
   55: t("gut", "Keep Sammy quiet.", ["brother"], 56, { show: HIDE, journal: "hiding" }),

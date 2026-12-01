@@ -73,6 +73,9 @@ test('recap: three items at most, the ones whose pages the player has', () => {
 
 test('goal banner: new words only, never empty, waits for every modal the games use', () => {
   assert.equal(bannerWanted('Plant three yams.', ''), true); assert.equal(bannerWanted('Plant three yams.', 'Plant three yams.'), false);
+  assert.equal(bannerWanted('Talk to Gran: 1 of 2.', 'Talk to Gran: 0 of 2.'), false);
+  assert.equal(bannerWanted('Carry the bucket (1 of 3 jobs)', 'Fill the drum (0 of 3 jobs)'), true);
+  assert.equal(bannerWanted('Well done! Chapter 2 is finished.', 'Talk to Gran.'), false);
   assert.equal(bannerWanted('   ', ''), false); assert.ok(BANNER_MS >= 2500 && BANNER_MS <= 4000);
   for (const id of ['title', 'card', 'dialogue', 'journal', 'chapters', 'quizpanel']) assert.ok(BUSY_IDS.includes(id), id);
 });

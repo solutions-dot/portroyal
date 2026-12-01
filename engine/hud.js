@@ -37,13 +37,23 @@ function journalBadge() { const jb = document.getElementById('jbtn'); if (jb && 
 export const BANNER_MS = 2800;
 export const BUSY_IDS = ['title', 'card', 'dialogue', 'journal', 'chapters', 'puzzle', 'decl', 'quizpanel', 'exitask', 'chcard', 'aftercard'];
 /* should a change of goal words show the banner? Not when empty, not the same words again, not a "Well done" line that ends a chapter */
-export function bannerWanted(text, last) { const t = String(text || '').trim(); return !!t && t !== last && t.length <= 160; }
+const objective = (text) => String(text || '').trim().toLowerCase()
+  .replace(/\b\d+\s+(?:of|out of)\s+\d+\b/g, '#');
+export function bannerWanted(text, last) {
+  const t = String(text || '').trim();
+  return !!t && t.length <= 160 && !/^(well done\b|chapter finished\b|the end\b|you finished the story\b)/i.test(t) && objective(t) !== objective(last);
+}
+
+// Call after setting a goal already delivered by dialogue, narration or an action control.
+export function goalAnnounced(id = 'goal') {
+  document.getElementById(id)?.dispatchEvent(new Event('goalannounced'));
+}
 const FLAG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 21V3' stroke='%23ffd65c' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M7 3.6h11.2l-2.6 4.2 2.6 4.2H7z' fill='%23ffd65c'/%3E%3C/svg%3E";
-const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%);z-index:60;max-width:min(30rem,calc(100% - 32px));width:max-content;'
+const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%);z-index:60;max-width:min(30rem,calc(100% - 32px));width:max-content;box-sizing:border-box;overflow-wrap:anywhere;'
   + 'background:rgba(16,34,43,.94);color:#fff6dc;border:2px solid #ffd65c;border-radius:12px;padding:.7em 1.1em;font-size:clamp(1.05rem,3.6vw,1.45rem);font-weight:700;'
   + 'line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .45s ease,transform .5s ease}'
-  + '#goalbanner.on{opacity:1}#goalbanner.off{opacity:0}#goalbanner[hidden]{display:none}body.cine #goalbanner,body.cine-on #goalbanner{visibility:hidden}'   /* a camera scene or a look moment (engine/lookshot.js) keeps the picture clear */
-  + '@media (max-height:520px) and (orientation:landscape){#goalbanner{max-width:calc(100vw - 312px)}}'   /* the joystick is bottom left (28 to 140 px) and the action buttons right: a wide banner in a short landscape screen keeps clear of both */
+  + '#goalbanner.on{opacity:1}#goalbanner.off{opacity:0}#goalbanner[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalbanner,body:has([data-tidy]:not([hidden])) #goalbanner{visibility:hidden}'   /* a camera scene or a look moment (engine/lookshot.js) keeps the picture clear */
+  + '@media (max-height:520px) and (orientation:landscape){#goalbanner{max-width:min(30rem,calc(100vw - 32px),max(16rem,100vw - 312px));font-size:1rem;padding:.45em .75em}}'   /* the joystick is bottom left (28 to 140 px) and the action buttons right: a wide banner in a short landscape screen keeps clear of both */
   + '#goalbanner small{display:block;font-size:.62em;font-weight:600;opacity:.8;letter-spacing:.04em;margin-bottom:.15em}'
   + '@media (prefers-reduced-motion: reduce){#goalbanner,#goalbanner.off{transition:opacity .2s}#goal.goalicon.fresh{animation:none!important;box-shadow:0 0 0 4px rgba(255,214,92,.7)!important}}'
   /* the goal box becomes a round flag icon (owner, 22 November 2026: "an icon they can click on at any time to see the goal, that flashes when there
@@ -85,7 +95,7 @@ export function onceWhenClear(key, fn) {
   setTimeout(tick, 400);
 }
 
-function goalBanner(goalId) {
+function goalBanner(goalId, toastId, buttonId) {
   const g = document.getElementById(goalId); if (!g || g.dataset.banner) return; g.dataset.banner = '1';
   const st = document.createElement('style'); st.textContent = BANNER_CSS; document.head.appendChild(st);
   g.classList.add('goalicon');
@@ -112,37 +122,104 @@ function goalBanner(goalId) {
   const q = new URLSearchParams(location.search); if ((q.has('test') || q.has('shot') || q.has('auto')) && !q.has('banner')) return;   /* test views and screenshots keep a still screen: no banner */
   const b = document.createElement('div'); b.id = 'goalbanner'; b.hidden = true; b.setAttribute('aria-hidden', 'true');   /* the goal box itself is what a screen reader reads */
   document.body.appendChild(b);
-  let last = '', timer = 0, wait = 0;
+  let last = '', current = '', timer = 0, wait = 0;
   /* one thing at a time (owner, 22 November 2026: "2 things shouldnt show on screen at the same time as it can be confusing for the reader.. the
      journal notice seems to do that in some games"): a notice (#toast: a new journal page, a thing picked up) has the screen while it shows; the
-     banner waits for it, and if a notice comes up while the banner is out, the banner steps aside and comes back when the notice has gone. */
-  const notice = () => shown(document.getElementById('toast'));
-  const busy = () => screenBusy() || pending > 0 || notice();
+     banner waits for it. A banner already shown yields to a new notice. */
+  const blocked = () => screenBusy() || pending > 0;
+  const notice = () => shown(document.getElementById(toastId)) ||
+    document.body.matches('.subbing,.cine,.cine-on');
+  const busy = () => blocked() || notice();
   let fresh = false;
   g.addEventListener('animationend', () => g.classList.remove('fresh'));
   let stay = false;
-  const hide = (now = false) => { clearTimeout(wait); clearTimeout(timer); stay = false; if (b.hidden) return; if (now) { b.classList.remove('on'); b.classList.add('off'); b.hidden = true; return; }   /* now: a notice or card takes the spot, so the banner goes at once instead of fading over it for half a second (owner, 1 December 2026: the goal and a notice showed in the same spot, one over the other) */
+  let guard = 0;
+  const hide = (now = false) => { clearTimeout(wait); clearTimeout(timer); clearInterval(guard); stay = false; if (b.hidden) return; if (now) { b.classList.remove('on'); b.classList.add('off'); b.hidden = true; return; }   /* now: a notice or card takes the spot, so the banner goes at once instead of fading over it for half a second (owner, 1 December 2026: the goal and a notice showed in the same spot, one over the other) */
     b.classList.add('off'); b.classList.remove('on'); timer = setTimeout(() => { b.hidden = true; }, 450); };
-  const show = (text, tries = 0) => {
-    clearTimeout(wait); clearTimeout(timer);
-    if ((g.textContent || '').trim() !== text) { b.hidden = true; return; }   /* the goal moved on while we waited */
-    if (busy()) { wait = setTimeout(() => show(text, tries + 1), 400); return; }   /* wait for the title, a card or a talk to close, however long */
+  const actionControl = () => [buttonId, 'act', 'hold']
+    .map((id) => document.getElementById(id))
+    .find((el) => shown(el) && el.getClientRects().length);
+  const actionAlreadySays = (text) => {
+    const label = actionControl()?.textContent;
+    const instruction = (value) => objective(value).replace(/(?:[\s:]+#|\s*\(#(?: jobs)?\))[.!?]*$|[.!?]+$/g, '');
+    return !!label && instruction(label) === instruction(text);
+  };
+  const place = () => {
+    const action = actionControl()?.getBoundingClientRect();
+    b.style.maxHeight = '';
+    b.style.overflowY = '';
+    b.style.pointerEvents = '';
+    const banner = b.getBoundingClientRect();
+    const safeTop = 12;
+    const limit = action && banner.left < action.right && banner.right > action.left
+      ? Math.max(safeTop, action.top - 8) : innerHeight - 12;
+    const center = Math.min(innerHeight * .66, limit - banner.height / 2);
+    if (center - banner.height / 2 < safeTop) {
+      const below = action && action.bottom + 8 + banner.height <= innerHeight - 12;
+      if (!below) {
+        if (!stay) return false;
+        const height = limit - safeTop;
+        b.style.maxHeight = `${height}px`;
+        b.style.overflowY = 'auto';
+        b.style.pointerEvents = 'auto';
+        b.style.top = `${safeTop + height / 2}px`;
+        return true;
+      }
+      b.style.top = `${action.bottom + 8 + banner.height / 2}px`;
+      return true;
+    }
+    b.style.top = `${center}px`;
+    return true;
+  };
+  const show = (key) => {
+    clearTimeout(wait); clearTimeout(timer); clearInterval(guard);
+    const text = (g.textContent || '').trim();
+    if (objective(text) !== key) { b.hidden = true; return; }   /* the goal moved on while we waited */
+    if (busy()) { b.hidden = true; wait = setTimeout(() => show(key), 400); return; }   /* wait for the title, a card or a talk to close, however long */
+    if (!stay && actionAlreadySays(text)) { hide(true); return; }
     b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; b.append(sm, document.createTextNode(text));
-    b.style.transform = ''; b.hidden = false; b.classList.remove('off'); void b.offsetWidth; b.classList.add('on');
-    if (stay) { const watch = () => { if (b.hidden) return; if (busy() || (g.textContent || '').trim() !== text) { hide(true); return; } timer = setTimeout(watch, 400); }; timer = setTimeout(watch, 400); return; }   /* opened with the flag: stays until the flag is tapped again, a talk or card opens, or the goal changes */
-    /* a card, a talk or a chapter title that opens while the banner is up takes the screen: the banner goes at once, never on top of it
-       (owner, 22 November 2026: the goal showed over the card before a scene) */
-    const guard = setInterval(() => { if (b.hidden || !b.classList.contains('on')) { clearInterval(guard); return; } if (busy()) { clearInterval(guard); const back = notice() && !screenBusy() && !stay; hide(true); if (back) wait = setTimeout(() => show(text), 500); } }, 120);   /* a notice only borrows the screen: the banner comes back after it */
+    b.style.transform = ''; b.hidden = false; b.classList.remove('off');
+    if (!place()) { hide(true); g.classList.add('fresh'); return; }
+    void b.offsetWidth;
+    b.classList.add('on');
+    if (stay) { const watch = () => { if (b.hidden) return; if (busy() || objective(g.textContent) !== key || !place()) { hide(true); return; } timer = setTimeout(watch, 400); }; timer = setTimeout(watch, 400); return; }   /* opened with the flag: stays until the flag is tapped again, a talk or card opens, or the goal changes */
+    guard = setInterval(() => {
+      if (!busy() && (!b.classList.contains('on') || (place() && !actionAlreadySays(g.textContent)))) return;
+      hide(true);
+    }, 120);
     timer = setTimeout(() => {
       const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();   /* the banner shrinks into the goal box, then the box comes back */
       if (gr.width > 0) b.style.transform = `translate(calc(-50% + ${(gr.left + gr.width / 2) - (br.left + br.width / 2)}px), calc(-50% + ${(gr.top + gr.height / 2) - (br.top + br.height / 2)}px)) scale(.45)`;
       b.classList.add('off'); b.classList.remove('on');
-      timer = setTimeout(() => { b.hidden = true; if (fresh) { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); } }, 500);   /* a new goal: the icon flashes a few times */
+      timer = setTimeout(() => { b.hidden = true; clearInterval(guard); if (fresh) { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); } }, 500);   /* a new goal: the icon flashes a few times */
     }, BANNER_MS);
   };
-  const check = () => { const t = (g.textContent || '').trim(); if (!bannerWanted(t, last)) { if (!t) last = ''; return; } last = t; fresh = true; stay = false; show(t); };
+  const check = () => {
+    const text = (g.textContent || '').trim();
+    if (text === current) return;
+    current = text;
+    const announce = bannerWanted(text, last);
+    if (objective(text) === objective(last)) {
+      if (!b.hidden) b.lastChild.textContent = text;
+      return;
+    }
+    last = text;
+    if (!announce) { hide(true); return; }
+    fresh = true;
+    stay = false;
+    show(objective(text));
+  };
   new MutationObserver(check).observe(g, { childList: true, characterData: true, subtree: true });
-  g.addEventListener('click', () => { const t = (g.textContent || '').trim(); g.classList.remove('fresh'); if (!b.hidden && b.classList.contains('on')) { hide(); return; } if (t) { fresh = false; stay = true; show(t); } });   /* the flag is a toggle: tap to show the goal, tap again to hide it */
+  g.addEventListener('goalannounced', () => {
+    last = current = (g.textContent || '').trim();
+    hide(true);
+  });
+  g.addEventListener('click', () => {
+    const text = (g.textContent || '').trim();
+    g.classList.remove('fresh');
+    if (!b.hidden && b.classList.contains('on')) { hide(); return; }
+    if (text) { fresh = false; stay = true; show(objective(text)); }
+  });
   setTimeout(check, 0);
 }
 
@@ -150,7 +227,7 @@ function goalBanner(goalId) {
 function oneAtATime(toastId) {
   if (document.getElementById('oneAtATimeCss')) return;
   const st = document.createElement('style'); st.id = 'oneAtATimeCss'; st.textContent = 'body.pp-noticing #hint{visibility:hidden!important}'; document.head.appendChild(st);
-  const tick = () => { const b = document.getElementById('goalbanner'), on = shown(document.getElementById(toastId)) || (!!b && !b.hidden && b.classList.contains('on')); document.body.classList.toggle('pp-noticing', on); if (b && !b.hidden && shown(document.getElementById(toastId))) { b.classList.remove('on'); b.classList.add('off'); b.hidden = true; } };   /* a notice and the goal banner never share the screen, even while the banner is fading or shrinking away */
+  const tick = () => { const b = document.getElementById('goalbanner'); document.body.classList.toggle('pp-noticing', shown(document.getElementById(toastId)) || (!!b && !b.hidden)); };
   setInterval(tick, 150);
 }
 /* A journal page found during a talk (owner, 30 November 2026: the "Journal: ..." notice sat behind the dialogue box, and "are both necessary? feels
@@ -166,7 +243,7 @@ function journalQuietInTalk(toastId) {
   new MutationObserver(() => { if (!t.hidden && isJournalNote(t.textContent)) { t.hidden = true; glowJournal(); }   /* never a notice for a journal page, in a talk or out of it (owner, 1 December 2026: the Journal button already glows, and its count goes up) */ }).observe(t, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 }
 export function hudTidy({ toast = 'toast', button = 'talk', gap = 10, goal = 'goal' } = {}) {
-  goalBanner(goal); journalBadge(); oneAtATime(toast); journalQuietInTalk(toast);
+  goalBanner(goal, toast, button); journalBadge(); oneAtATime(toast); journalQuietInTalk(toast);
   if (!document.getElementById('hudTidyCss')) { const s = document.createElement('style'); s.id = 'hudTidyCss'; s.textContent = HUD_CSS; document.head.appendChild(s); }
   const t = document.getElementById(toast); if (!t || t.dataset.tidy) return; t.dataset.tidy = '1';
   Object.assign(t.style, { whiteSpace: 'normal', width: 'max-content', lineHeight: '1.3', overflow: 'visible', textOverflow: 'clip' });

@@ -121,7 +121,6 @@ export const TALK = {
     { who: 'Mass Cyril', text: 'I am pulling my canoe up the beach.' },
     { who: Y, text: 'Why, Mass Cyril?' },
     { who: 'Mass Cyril', text: 'The sea will rise. A canoe left on the water is lost.' },
-    { who: 'Mass Cyril', text: 'Help me, child. Then go to Miss Ivy.' },
   ],
   ivy: () => [
     { who: 'Miss Ivy', text: 'My house is made of block. It is stronger than board.' },
@@ -299,7 +298,7 @@ export const LINE_MOOD = {
   /* chapter 1, 1951: the storm is coming */
   'Hattie, the neighbours say a bad storm is coming.': 'afraid', 'How bad, Papa?': 'question', 'Nobody knows. But the sea looks strange today.': 'afraid', 'We must get ready, and quickly.': 'afraid',
   'Hattie, bring your little brother here.': 'point', 'He is only one year old. Keep him close.': 'explain', 'Keep calm, and help your father.': 'explain',
-  'I am pulling my canoe up the beach.': 'explain', 'Why, Mass Cyril?': 'question', 'The sea will rise. A canoe left on the water is lost.': 'explain', 'Help me, child. Then go to Miss Ivy.': 'point',
+  'I am pulling my canoe up the beach.': 'explain', 'Why, Mass Cyril?': 'question', 'The sea will rise. A canoe left on the water is lost.': 'explain',
   'Hattie! Bring everyone here.': 'point', 'My house is made of block. It is stronger than board.': 'explain', 'Thank you, Miss Ivy.': 'thanks', 'Come in tonight. The storm is near.': 'afraid',
   'Help Mass Cyril, then come back.': 'point', 'Stay close to your mother.': 'explain', 'Hold Winston tight.': 'explain', 'Fill every bucket you can find.': 'explain', 'Pull hard! Tie her to the palm.': 'explain', 'Come early. Do not wait for the rain.': 'explain',
   /* the storm night and the morning after (1951 and 1988 share some lines) */

@@ -35,7 +35,7 @@ export const STEPS = {
   /* 3. Under the towers */
   28: w("castle", "Edinburgh Castle at dusk.", "film", 30, { film: "towers", show: DUSK }),
   29: w("castle", "Watch from the cart.", "playing", 30, { film: "towers", show: DUSK }),
-  30: t("castle", "Talk to Sampson behind the long wall.", ["carter"], 31, { show: DUSK, journal: "castle" }),
+  30: t("castle", "Find Sampson behind the long wall before going to the well.", ["carter"], 31, { show: DUSK, journal: "castle" }),
   31: g("castle", "Reach the big cotton tree unseen.", "cotton", 32, { show: DUSK, danger: "tower" }),
   32: l("castle", "Look at what lies between the roots.", ["hat"], 33, { show: DUSK, danger: "tower" }),
   33: g("castle", "Creep to the tumbled wall while the shutter is shut.", "tumbled", 34, { show: DUSK, danger: "tower" }),

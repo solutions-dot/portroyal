@@ -13,13 +13,18 @@ export function recapItems(items, unlocked = null) {
   return (have.length ? have : list).slice(0, RECAP_MAX);
 }
 
-const CSS = `.recaprow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:.6em 0 .2em}
-.recaprow .rc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:5.6rem;max-width:8rem;min-height:44px;padding:.5em .6em;border-radius:10px;font:inherit;font-size:.9rem;line-height:1.2;cursor:pointer;background:rgba(255,255,255,.08);border:2px solid currentColor;color:inherit}
+const CSS = `.recaprow{display:flex;gap:clamp(6px,1.3vw,12px);justify-content:center;flex-wrap:nowrap;margin:.6em 0 .2em}
+.recaprow .rc{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 1 8rem;min-width:0;min-height:44px;box-sizing:border-box;overflow-wrap:anywhere;padding:.5em .6em;border-radius:10px;font:inherit;font-size:.9rem;line-height:1.2;cursor:pointer;background:rgba(255,255,255,.08);border:2px solid currentColor;color:inherit}
 .recaprow .rc .ri{font-size:1.7rem;line-height:1}
 .recaprow .rc .rimg{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:rgba(0,0,0,.25)}
-.recaprow .rc{width:7.6rem}
-#card.recapcard,#chcard.recapcard{text-align:center;justify-content:safe center}   /* safe: a tall card on a phone scrolls from its top, the title is never cut off */#card.recapcard #ctitle,#chcard.recapcard #chcardt{text-align:center}#card.recapcard #cbtns,#chcard.recapcard #chcardb{justify-content:center}
-.recapcard p{margin-left:auto!important;margin-right:auto!important;text-align:center}   /* the card's sentences sit in the middle, under the title, not in a box at the left (owner, 1 December 2026) */
+@media(max-width:400px){.recaprow .rc{padding:6px 4px;font-size:.8rem}}
+.recapcard{overflow:auto;text-align:center}
+#card.recapcard{grid-template-columns:minmax(0,1fr);align-items:safe center}
+.recapcard:is(#card,#chcard){justify-content:safe center}
+#card.recapcard > div{width:min(56rem,100%);max-width:100%;box-sizing:border-box;margin-inline:auto}
+.recapcard :is(#cbody,#chcardl) p{max-width:65ch;margin-inline:auto;text-align:center;font-size:clamp(1rem,2vw,1.25rem);line-height:1.45}
+.recapcard :is(#ctitle,#chcardt){text-align:center;padding-inline:0}
+.recapcard :is(#cbtns,#chcardb){justify-content:center}
 .recaprow .rc:focus-visible{outline:3px solid #ffd65c;outline-offset:2px}
 .recaphead{margin:.6em 0 0;font-weight:700;text-align:center}
 .endbtns{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:10px!important;width:100%;max-width:26rem;margin:1em auto 0!important}
@@ -87,9 +92,11 @@ export function addRecap({ items, open, title, unlocked = null, card = 'card', t
     if (!ok) { c.classList.remove('recapcard'); c.querySelectorAll('.endbtns').forEach((r) => r.classList.remove('endbtns')); return; }   /* the same card shows other cards later: they keep the game's own buttons */
     { const row = c.querySelector('#cbtns, #chcardb, [id$="btns"]'); if (row && [...row.querySelectorAll('button')].some((x) => !x.dataset.endb)) standardEnd(row, open, restart); }   /* the last card always offers Exit to the menu (owner, 23 November 2026), in the standard order */
     if (b) closingLine(b);
-    if (!b || b.querySelector('.recapwrap')) return;
+    if (!b) return;
+    c.classList.add('recapcard');
+    if (b.querySelector('.recapwrap')) return;
     const w = recapRow(items, (pg) => { const it = items.find((x) => x.page === pg); open(pg); setTimeout(() => pick(it), 80); }, { unlocked: typeof unlocked === 'function' ? unlocked() : unlocked });
-    w.classList.add('recapwrap'); b.appendChild(w); c.classList.add('recapcard');   /* the final card is centred, like the Who you are card */
+    w.classList.add('recapwrap'); b.appendChild(w);
   };
   const mo = new MutationObserver(check); mo.observe(c, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true, characterData: true });
   return mo;

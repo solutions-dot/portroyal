@@ -1,3 +1,4 @@
+import { advanceFilmTime, sharedVoice } from '../../../engine/filmvoice.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { SHOW_CARD, addSceneWarningOptions, sceneIsCalm, endSceneWarning, centreCard } from '../../../engine/scene-warning.js';
 import { showCinematicSkip } from '../../../engine/cine.js';
@@ -120,12 +121,12 @@ export async function begin() {
   const fade = $('fade'); fade.style.transition = 'none'; fade.style.opacity = 1; fade.hidden = false;
   fade.getBoundingClientRect();
   requestAnimationFrame(() => { if (FIGHT.on && !FIGHT.ended) { fade.style.transition = 'opacity 1.5s'; fade.style.opacity = 0; } });
-  $('fighttitle').hidden = false; cineBars(true); hideSkip = showCinematicSkip(complete, { bed: 'event' }); $('hud').hidden = true;
-  clearTimeout(titleTimer); titleTimer = setTimeout(() => { $('fighttitle').hidden = true; }, 4200);
+  $('fighttitle').hidden = false; cineBars(true); hideSkip = showCinematicSkip(() => { sharedVoice().stopVoice(); complete(); }, { bed: 'event' }); $('hud').hidden = true;
+  clearTimeout(titleTimer); titleTimer = setTimeout(function hideTitleWhenQuiet() { if (sharedVoice().active()) titleTimer = setTimeout(hideTitleWhenQuiet, 100); else $('fighttitle').hidden = true; }, 4200);
   FIGHT.cleanup = () => { hideSkip?.(); scene.remove(st.group, FX.group, FIGHT.curtain); FIGHT.curtain = null; for (const b of FIGHT.bodies) { disarm(b); scene.remove(b); } FIGHT.hidden.forEach((c) => (c.visible = true)); FIGHT.lights.forEach(([l, v]) => (l.intensity = v)); renderer.shadowMap.enabled = FIGHT.shadowWas; scene.fog = FIGHT.fog; scene.background = FIGHT.bg; camera.fov = previousFov; camera.updateProjectionMatrix(); FX.items.length = 0; FX.group.clear(); };
 }
 function finish(showTitle = true) {
-  clearTimeout(titleTimer); clearTimeout(endTimer); cineBars(false);
+  clearTimeout(titleTimer); clearTimeout(endTimer); clearTimeout(capTimer); cineBars(false);
   SFX.ambience(false); endSceneWarning();
   if (FIGHT.heli) { FIGHT.heli.visible = false; FIGHT.heli.removeFromParent(); } if (FIGHT.rotor) { FIGHT.rotor.stop(); FIGHT.rotor = null; }
   const gone = FIGHT.cleanup ? [FIGHT.street.group, ...FIGHT.bodies] : [];
@@ -242,8 +243,8 @@ function atCover(a, st, T, dt, camera) {
   if (blocked || a.stT <= 0) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = blocked ? rnd(1.2, 2) : (T > 30 ? rnd(0.9, 2.4) : rnd(1.4, 3.8)); return; }   /* the last ten seconds are busier: shorter rests between bursts */   /* a friend in the way: stop at once */
   if (err < 0.08 && a.fireT > 0.45 && endSoft > 0) { a.shotT -= dt; if (a.shotT <= 0) { fire(a, camera); a.shotT = rnd(0.25, 0.75) / Math.max(0.35, endSoft); } }
 }
-export function tick(dt) {
-  if (!FIGHT.on || FIGHT.freeze || FIGHT.ended) return; const { camera } = FIGHT.env; FIGHT.T += dt; const T = FIGHT.T;
+export function tick(dt, holdVoice = true) {
+  if (!FIGHT.on || FIGHT.freeze || FIGHT.ended) return; const { camera } = FIGHT.env; FIGHT.T = advanceFilmTime(FIGHT.T, FIGHT.T + dt, CAPS, END - 2, holdVoice && sharedVoice().active()); const T = FIGHT.T;
   if (!FIGHT.contact) SFX.quietLife(dt, FX.calm);
   narrate(T);
   if (!FIGHT.contact && T >= CONTACT) { FIGHT.contact = true; SFX.ambience(false); }   /* both sides open fire together: no one is shown firing first; the street's ordinary sounds stop */
@@ -309,7 +310,7 @@ function narrate(T) {
   if (k === FIGHT.said || k < 0) return; FIGHT.said = k; const [, text, , titled] = CAPS[k];
   if (FIGHT.env.speak) FIGHT.env.speak(text);
   if (titled) return;   /* the first line is the title text already on screen (#fighttitle) */
-  const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(() => { c.hidden = true; }, 4200);
+  const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(function hideWhenQuiet() { if (sharedVoice().active()) capTimer = setTimeout(hideWhenQuiet, 100); else c.hidden = true; }, 4200);
 }
 /* Gran Ivy's curtains in the balcony doorway: two printed cotton panels on a rail between two door posts. They are only shown for the last shot. */
 function makeCurtain() {
@@ -344,7 +345,7 @@ export function after(now) {
 /* jump the scene on (the player skips ahead, or a dev view): every step poses the bodies AND their weapons, as the frame loop does. Without weaponTick here
    the aim (aimDir reads where the weapon points) was measured from weapons left where they were, so after a skip people faced 60 to 70 degrees off their
    targets with their weapons raised (owner, 29 November 2026: "the policeman in front looks like he is firing behind him"). */
-export function skip(to) { while (FIGHT.on && !FIGHT.freeze && !FIGHT.ended && FIGHT.T < to) { tick(0.05); for (const b of FIGHT.bodies) { b.userData.anim.mx.update(0.05); if (b.visible) groundFeet(b); weaponTick(b); } } }
+export function skip(to) { while (FIGHT.on && !FIGHT.freeze && !FIGHT.ended && FIGHT.T < to) { tick(0.05, false); for (const b of FIGHT.bodies) { b.userData.anim.mx.update(0.05); if (b.visible) groundFeet(b); weaponTick(b); } } }
 
 /* for the place audit: every spot a person stands at (their start and the end of each walk or run, where they stop or take cover), and every walk and run as a route
    (auditPlace checks a body every 30 cm along each route, so nobody runs through a car or a wall) */
