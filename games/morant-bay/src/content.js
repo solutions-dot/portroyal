@@ -19,7 +19,7 @@ export const CHAPTERS = [
   { id: "walk", name: "The long walk", year: "Spanish Town, August 1865", first: 20, last: 28, place: "town", caption: "Spanish Town, the capital · August 1865", intro: "Men from Stony Gut walked to the capital to see the Governor. Papa took you to read for them." },
   { id: "warrant", name: "The warrant", year: "Stony Gut, October 1865", first: 30, last: 39, place: "gut", caption: "Stony Gut · late September and 10 October 1865", intro: "The meetings move to the night. Then the police come up the hill." },
   { id: "eleventh", name: "The eleventh of October", year: "Morant Bay, 1865", first: 40, last: 49, place: "bay", caption: "The Parade, Morant Bay · Wednesday 11 October 1865", intro: "The vestry sits at the court-house today. The men of Stony Gut are coming down." },
-  { id: "martial", name: "Martial law", year: "Stony Gut, October 1865", first: 50, last: 59, place: "gut", caption: "Stony Gut · 18 and 19 October 1865", intro: "Soldiers are coming up the hill. Gran says: the cave." },
+  { id: "martial", name: "Martial law", year: "Stony Gut, October 1865", first: 50, last: 59, place: "gut", caption: "Stony Gut · 18 and 19 October 1865", intro: "Soldiers are coming up the hill. Gran is waiting behind the house." },
   { id: "after", name: "After", year: "Morant Bay, 1865 to today", first: 60, last: 71, place: "bay", caption: "Morant Bay · late October 1865", intro: "The army rules St Thomas now. Mama is looking for Papa." },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));

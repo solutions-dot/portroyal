@@ -47,7 +47,7 @@ export const CHAPTERS = [
     caption: "Tilbury, Essex · 22 June 1948",
     player: "Iris",
     age: 9,
-    intro: "You have come ashore. Stay beside your family.",
+    intro: "You have come ashore with your family. A porter can tell you where to go next.",
   },
   {
     id: "room",

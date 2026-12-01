@@ -4,7 +4,7 @@
 
 /* ---------- chapters: the title card and the place caption of each ---------- */
 export const CHAPTERS = [
-  { year: 'About 1844', name: 'The slow road', title: 'About 1844', sub: 'Mass Ezra tells how people travelled, before the trains.', caption: 'The Spanish Town road, about 1844' },
+  { year: 'About 1844', name: 'The slow road', title: 'About 1844', sub: 'How people travelled before the trains.', caption: 'The Spanish Town road, about 1844' },
   { year: '21 November 1845', name: 'The iron horse', title: '21 November 1845', sub: 'The first train in Jamaica.', caption: 'Kingston, 21 November 1845' },
   { year: 'The 1890s', name: 'Up into the hills', title: 'The 1890s', sub: 'The railway climbs the mountains.', caption: 'A hill station on the line, 1890s' },
   { year: '1 September 1957', name: 'The Sunday excursion', title: 'Sunday, 1 September 1957', sub: 'A day at the sea.', caption: 'Kingston Railway Station, 1957' },
