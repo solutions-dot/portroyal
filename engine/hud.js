@@ -121,17 +121,18 @@ function goalBanner(goalId) {
   let fresh = false;
   g.addEventListener('animationend', () => g.classList.remove('fresh'));
   let stay = false;
-  const hide = () => { clearTimeout(wait); clearTimeout(timer); stay = false; if (b.hidden) return; b.classList.add('off'); b.classList.remove('on'); timer = setTimeout(() => { b.hidden = true; }, 450); };
+  const hide = (now = false) => { clearTimeout(wait); clearTimeout(timer); stay = false; if (b.hidden) return; if (now) { b.classList.remove('on'); b.classList.add('off'); b.hidden = true; return; }   /* now: a notice or card takes the spot, so the banner goes at once instead of fading over it for half a second (owner, 1 December 2026: the goal and a notice showed in the same spot, one over the other) */
+    b.classList.add('off'); b.classList.remove('on'); timer = setTimeout(() => { b.hidden = true; }, 450); };
   const show = (text, tries = 0) => {
     clearTimeout(wait); clearTimeout(timer);
     if ((g.textContent || '').trim() !== text) { b.hidden = true; return; }   /* the goal moved on while we waited */
     if (busy()) { wait = setTimeout(() => show(text, tries + 1), 400); return; }   /* wait for the title, a card or a talk to close, however long */
     b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; b.append(sm, document.createTextNode(text));
     b.style.transform = ''; b.hidden = false; b.classList.remove('off'); void b.offsetWidth; b.classList.add('on');
-    if (stay) { const watch = () => { if (b.hidden) return; if (busy() || (g.textContent || '').trim() !== text) { hide(); return; } timer = setTimeout(watch, 400); }; timer = setTimeout(watch, 400); return; }   /* opened with the flag: stays until the flag is tapped again, a talk or card opens, or the goal changes */
+    if (stay) { const watch = () => { if (b.hidden) return; if (busy() || (g.textContent || '').trim() !== text) { hide(true); return; } timer = setTimeout(watch, 400); }; timer = setTimeout(watch, 400); return; }   /* opened with the flag: stays until the flag is tapped again, a talk or card opens, or the goal changes */
     /* a card, a talk or a chapter title that opens while the banner is up takes the screen: the banner goes at once, never on top of it
        (owner, 22 November 2026: the goal showed over the card before a scene) */
-    const guard = setInterval(() => { if (b.hidden || !b.classList.contains('on')) { clearInterval(guard); return; } if (busy()) { clearInterval(guard); const back = notice() && !screenBusy() && !stay; hide(); if (back) wait = setTimeout(() => show(text), 500); } }, 120);   /* a notice only borrows the screen: the banner comes back after it */
+    const guard = setInterval(() => { if (b.hidden || !b.classList.contains('on')) { clearInterval(guard); return; } if (busy()) { clearInterval(guard); const back = notice() && !screenBusy() && !stay; hide(true); if (back) wait = setTimeout(() => show(text), 500); } }, 120);   /* a notice only borrows the screen: the banner comes back after it */
     timer = setTimeout(() => {
       const gr = g.getBoundingClientRect(), br = b.getBoundingClientRect();   /* the banner shrinks into the goal box, then the box comes back */
       if (gr.width > 0) b.style.transform = `translate(calc(-50% + ${(gr.left + gr.width / 2) - (br.left + br.width / 2)}px), calc(-50% + ${(gr.top + gr.height / 2) - (br.top + br.height / 2)}px)) scale(.45)`;
@@ -149,7 +150,7 @@ function goalBanner(goalId) {
 function oneAtATime(toastId) {
   if (document.getElementById('oneAtATimeCss')) return;
   const st = document.createElement('style'); st.id = 'oneAtATimeCss'; st.textContent = 'body.pp-noticing #hint{visibility:hidden!important}'; document.head.appendChild(st);
-  const tick = () => { const b = document.getElementById('goalbanner'), on = shown(document.getElementById(toastId)) || (!!b && !b.hidden && b.classList.contains('on')); document.body.classList.toggle('pp-noticing', on); };
+  const tick = () => { const b = document.getElementById('goalbanner'), on = shown(document.getElementById(toastId)) || (!!b && !b.hidden && b.classList.contains('on')); document.body.classList.toggle('pp-noticing', on); if (b && !b.hidden && shown(document.getElementById(toastId))) { b.classList.remove('on'); b.classList.add('off'); b.hidden = true; } };   /* a notice and the goal banner never share the screen, even while the banner is fading or shrinking away */
   setInterval(tick, 150);
 }
 /* A journal page found during a talk (owner, 30 November 2026: the "Journal: ..." notice sat behind the dialogue box, and "are both necessary? feels
