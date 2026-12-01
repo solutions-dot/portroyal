@@ -88,12 +88,16 @@ export function afterYou(fn) { if (pending > 0 || youOpen) { afterYouQ.push(fn);
 function youClosed() { youOpen = false; const q = afterYouQ.splice(0); for (const f of q) f(); }
 /* "Who you are" is the start of the story, so it belongs to chapter 1 (owner, 1 December 2026: jumping straight to a Marcus Garvey chapter showed it, and
    it describes chapter 1). A chapter picked from the Chapters list, other than the first, is a jump: the card is not shown and not marked as seen, so
-   starting from chapter 1 later still shows it once. One listener serves every game (each game's list is #chlist); it also covers the teacher unlock. */
+   starting from chapter 1 later still shows it once. The jump holds until chapter 1 is picked or Start is pressed, not just for the click: Tivoli asks for
+   the card at the start of every chapter, so going on to the next chapter after a jump must not bring it up (review of PR 221). One listener serves
+   every game (each game's list is #chlist, its Start button #start); it also covers the teacher unlock. */
 let jumped = false;
 if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
-  const list = document.getElementById('chlist'), t = e.target && e.target.closest ? e.target.closest('#chlist > *') : null;
+  const el = e.target && e.target.closest ? e.target : null; if (!el) return;
+  if (el.closest('#start')) { jumped = false; return; }   /* Start begins the story at chapter 1 */
+  const list = document.getElementById('chlist'), t = el.closest('#chlist > *');
   if (!list || !t || !list.contains(t)) return;
-  jumped = [...list.children].indexOf(t) > 0; setTimeout(() => { jumped = false; }, 0);   /* the game's own click handler runs in this same task */
+  jumped = [...list.children].indexOf(t) > 0;
 }, true);
 export function onceWhenClear(key, fn) {
   if (jumped) return;
