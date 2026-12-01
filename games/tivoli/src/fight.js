@@ -32,7 +32,7 @@ import { FX, flash, puff, kick, updateFx, shakeOffset } from './fx.js';
 import * as SFX from './sfx.js';
 import { cue, chapterChime } from '../../../engine/audio.js';
 import { finishChapter } from './story.js';
-import { makeHelicopter, spinRotors, flyAlong, rotorSound } from '../../../engine/helicopter.js';
+import { makeHelicopter, loadHelicopter, spinRotors, flyAlong, rotorSound } from '../../../engine/helicopter.js';
 
 export const FIGHT = { on: false, T: 0, contact: false, bodies: [], actors: [], hidden: [], env: null, street: null, cleanup: null };
 const END = 46, W = -Math.PI / 2, E = Math.PI / 2;   /* the clock runs from -4 (the quiet start) to 46 s; a body faces +z, so facing west (-x) is -pi/2 */
@@ -101,10 +101,10 @@ export function wire(env) {
 }
 export async function begin() {
   const { scene, audioInit, renderer, camera } = FIGHT.env; const previousFov = camera.fov; audioInit(); show('none'); $('title').hidden = true; $('fightcard').hidden = true; $('fightload').hidden = false; await load(); $('fightload').hidden = true;
-  FX.calm = sceneIsCalm(); FX.shake = 0;
+  FX.calm = sceneIsCalm(); FX.shake = 0; await loadHelicopter();   /* the real helicopter model, fetched before the street is built */
   FIGHT.hidden = scene.children.filter((c) => c.visible && !c.isLight); FIGHT.hidden.forEach((c) => (c.visible = false));
   FIGHT.fog = scene.fog; FIGHT.bg = scene.background; scene.background = new THREE.Color(0xdbe6ea); scene.fog = new THREE.Fog(0xcfdde4, 70, 270);
-  const shadows = !matchMedia('(pointer: coarse)').matches, st = buildStreet({ shadows }); FIGHT.street = st; scene.add(st.group, FX.group); const H = FIGHT.heli || (FIGHT.heli = makeHelicopter()); H.visible = false; scene.add(H); FIGHT.rotor = rotorSound();   /* a helicopter overhead (heli() below) */
+  const shadows = !matchMedia('(pointer: coarse)').matches, st = buildStreet({ shadows }); FIGHT.street = st; scene.add(st.group, FX.group); const H = FIGHT.heli || (FIGHT.heli = makeHelicopter({ model: true })); H.visible = false; scene.add(H); FIGHT.rotor = rotorSound();   /* a helicopter overhead (heli() below) */
   FIGHT.lights = scene.children.filter((c) => c.isLight && c !== st.sun).map((l) => [l, l.intensity]); FIGHT.lights.forEach(([l]) => (l.intensity = l.isDirectionalLight ? 0 : 1.9));   /* the street has its own sun */
   FIGHT.shadowWas = renderer.shadowMap.enabled; if (shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
   FIGHT.actors = []; FIGHT.bodies = []; FIGHT.contact = false; FIGHT.T = -4; FIGHT.shot = -1; FIGHT.ended = false;
@@ -207,7 +207,7 @@ function fire(a, camera) {
 function aimAt(a, yaw, dt, rate = 3) { const b = a.b, d = aimDir(b); return turnTo(a, wrap(b.rotation.y + wrap(yaw - Math.atan2(d.x, d.z))), dt, rate); }
 /* resting and firing at a cover spot: rest (crouched, facing the clearest target) -> rise (turn the last bit until the weapon will point at it) -> fire (a burst) -> rest */
 function atCover(a, st, T, dt, camera) {
-  const C = COVER[a.cover], endSoft = T > 40 ? Math.max(0, 1 - (T - 40) / 4) : 1, b = a.b, p = b.position; a.speed = 0; a.stT -= dt;
+  const C = COVER[a.cover], endSoft = T > 43 ? Math.max(0, 1 - (T - 43) / 1.5) : 1, b = a.b, p = b.position; a.speed = 0; a.stT -= dt;
   const fireClip = C.fire ? pose(C.fire) : null, restClip = pose(C.rest);
   if (a.st === 'rest') {
     const y = restYaw(a), yr = faceFor(a.bodyId, a.kind, restClip, y), yf = fireClip ? faceFor(a.bodyId, a.kind, fireClip, y) : yr;
@@ -239,7 +239,7 @@ function atCover(a, st, T, dt, camera) {
   if (blocked) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = rnd(1.2, 2); play(a, C.rest); return; }   /* a friend in the way: lower at once, before this frame's raise */
   play(a, C.fire); a.fireT += dt; const err = a.fireT > 0.35 ? aimAt(a, yaw, dt) : turnTo(a, faceFor(a.bodyId, a.kind, fireClip, yaw), dt, 3);   /* once the weapon is up, aim by the weapon itself */
   if (a.fireT > 0.35 && err > 0.45) { a.st = 'rise'; a.stT = 1; play(a, C.rest); return; }   /* a raised weapon well off the target never stays up: lower it and turn first */
-  if (blocked || a.stT <= 0) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = blocked ? rnd(1.2, 2) : rnd(1.4, 3.8); return; }   /* a friend in the way: stop at once */
+  if (blocked || a.stT <= 0) { a.st = 'rest'; a.downAt = FIGHT.T; a.stT = blocked ? rnd(1.2, 2) : (T > 30 ? rnd(0.9, 2.4) : rnd(1.4, 3.8)); return; }   /* the last ten seconds are busier: shorter rests between bursts */   /* a friend in the way: stop at once */
   if (err < 0.08 && a.fireT > 0.45 && endSoft > 0) { a.shotT -= dt; if (a.shotT <= 0) { fire(a, camera); a.shotT = rnd(0.25, 0.75) / Math.max(0.35, endSoft); } }
 }
 export function tick(dt) {

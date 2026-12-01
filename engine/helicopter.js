@@ -9,9 +9,14 @@
    The nose points toward -x in the model. */
 import * as THREE from 'three';
 import { AU, noiseSrc } from './audio.js';
+import { loadProps, propModel } from './propmodels.js';
 
 const PI = Math.PI;
 export function makeHelicopter({ body: bodyCol = 0x4d5638, band = 0xc9c2a2 } = {}) {
+  /* { model: true }: a real Bell 412 (the Jamaica Defence Force Air Wing flew them; CC BY 4.0 model, shared/sources/construction/LICENSE.md, packed as shared/models/prop_heli.js,
+     12.9 m, nose toward -x like the stand-in). Its rotors turn in code over the model's hub. Call loadHelicopter() first (a game that does not wait still gets the model once it arrives).
+     Tivoli uses it (owner, 1 December 2026: "helicopter looks like crap, find a real model"); Melissa keeps the stand-in shape until it asks for the model. */
+  if (arguments[0] && arguments[0].model) return makeModelHelicopter();
   const g = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.3, metalness: 0.4 }), pale = new THREE.MeshStandardMaterial({ color: band, roughness: 0.7 });
   const M = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
   M(new THREE.SphereGeometry(1, 16, 10), body, 0, 0, 0).scale.set(3.0, 1.15, 1.2); M(new THREE.SphereGeometry(1, 12, 8), dark, -2.2, 0.25, 0).scale.set(1.0, 0.7, 1.0);   /* the cabin and its windscreen (nose toward -x) */
@@ -28,6 +33,21 @@ export function makeHelicopter({ body: bodyCol = 0x4d5638, band = 0xc9c2a2 } = {
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.noBatch = true; } });
   g.name = 'helicopter'; g.visible = false; return g;
 }
+export const loadHelicopter = () => loadProps(['heli']);
+/* the Bell 412 model (nose -x, skids at y = -1.6, hub at the top of the mast) with the two rotors as groups the existing spinRotors turns */
+function makeModelHelicopter() {
+  const g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.3, metalness: 0.4 });
+  const hold = new THREE.Group(); hold.position.y = -1.6; g.add(hold);
+  const fill = () => { const m = propModel('heli'); if (m) hold.add(m); }; if (!propModel('heli')) loadProps(['heli']).then(fill); else fill();
+  const rotor = new THREE.Group(); rotor.position.set(HUB[0], HUB[1] - 1.6, 0); g.add(rotor);
+  for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.04, 0.34), dark); b.position.x = 3.45; const a = new THREE.Group(); a.rotation.y = i * PI / 2; a.add(b); rotor.add(a); }
+  const tail = new THREE.Group(); tail.position.set(TAIL[0], TAIL[1] - 1.6, TAIL[2]); g.add(tail);
+  for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.04), dark); b.rotation.x = i * PI / 2; tail.add(b); }
+  g.userData = { rotor, tail, helicopter: true };
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.noBatch = true; } });
+  g.name = 'helicopter'; g.visible = false; return g;
+}
+const HUB = [-2.3, 3.62], TAIL = [6.1, 3.6, 0.3];   /* measured on the packed model: the top of the mast, and the tail rotor's centre (metres from the model's middle) */
 /* the rotors turn at a steady rate, whatever the frame rate */
 export function spinRotors(H, dt) { H.userData.rotor.rotation.y += 54 * dt; H.userData.tail.rotation.z += 78 * dt; }
 const _v = new THREE.Vector3();

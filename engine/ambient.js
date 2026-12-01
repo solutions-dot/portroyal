@@ -466,7 +466,10 @@ export function createAmbient(opts = {}) {
       }
       else { a.afterTalk = 0; const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
         if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.2); }   /* turning back to the task after a talk, or to what they watch: slowly */
-      if (n.m) { if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; } if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
+      if (n.m) { const seated = n.m.userData.seatAnchor && a.kind === 'sit', sx = n.m.position.x, sz = n.m.position.z;
+        if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; }
+        if (seated) { n.m.position.x = sx; n.m.position.z = sz; }   /* a sitter is put on the seat by the body step (anchorSeat), which beyond the nearest tier only runs every few frames: putting them back on their standing spot in between made a bench pair shake from a distance (owner, 1 December 2026) */
+        if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;
       const body = n.lo && n.lo.visible ? n.lo : n.m, c = body && body.userData.anim; if (!body) { a.acc = 0; continue; }

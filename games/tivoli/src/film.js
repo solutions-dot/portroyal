@@ -174,8 +174,8 @@ export const WATERFRONT = {
   async build() {
     const g = new THREE.Group(), pave = M(0xc8bca4, 0.95), rail = M(0x2a3a44, 0.5, 0.4);
     const box = (mat, w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); g.add(m); return m; };
-    box(pave, 80, 0.4, 14, 0, -0.4, 6); box(M(0x8a8478, 1), 80, 1.2, 0.5, 0, -1.2, -0.95);   /* the promenade and its sea wall; the water is to the north (-z) */
-    for (let x = -36; x <= 36; x += 2) box(rail, 0.05, 1.0, 0.05, x, 0, -0.6); box(rail, 80, 0.05, 0.05, 0, 1.0, -0.6); box(rail, 80, 0.04, 0.04, 0, 0.55, -0.6);
+    box(pave, 200, 0.4, 13.7, 0, -0.4, 6.15); box(M(0x8a8478, 1), 200, 1.2, 0.5, 0, -1.2, -0.95);   /* the deck stops where the wall begins (z -0.7): both tops at 0 over the same strip flickered at the pier's edge, owner 1 Dec 2026 */   /* the promenade and its sea wall; the water is to the north (-z) */
+    for (let x = -100; x <= 100; x += 2) box(rail, 0.05, 1.0, 0.05, x, 0, -0.6); box(rail, 200, 0.05, 0.05, 0, 1.0, -0.6); box(rail, 200, 0.04, 0.04, 0, 0.55, -0.6);   /* a rail with a post at each end, longer than anything the camera sees */
     for (const x of [-12, 6, 20]) { box(M(0x7a5a3a, 0.8), 1.8, 0.06, 0.45, x, 0.42, 1.6); for (const dx of [-0.75, 0.75]) box(M(0x3a3a3a, 0.6, 0.3), 0.06, 0.42, 0.4, x + dx, 0, 1.6); }
     for (const [x, z, s] of [[-18, 4, 1], [-4, 4.5, 2], [10, 4, 3], [26, 4.5, 4]]) { const p = floraPalm(7 + s * 0.4, s + 11); p.position.set(x, 0, z); g.add(p); }
     for (const x of [-24, -8, 8, 24]) { box(rail, 0.08, 4.2, 0.08, x, 0, 2.2); const gl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 })); gl.position.set(x, 4.25, 2.2); g.add(gl); }

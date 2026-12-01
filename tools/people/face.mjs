@@ -2,7 +2,8 @@
      node tools/people/face.mjs --game port-royal heath abba        the bodies games/port-royal/site/models/heath.js and abba.js, in place
      node tools/people/face.mjs --game xaymaca --all                every story person of that game, every copy (full, _focus, _crowd, _phone, _lo).
                                                                     Background bodies (a recipe with "crowd": true, and the _b/_c/_d face variants)
-                                                                    never speak and keep no face; name one to give it one anyway
+                                                                    never speak and keep no face; name one to give it one anyway. A STORY person who uses a variant body (Tivoli's Pastor Grant is man_elder_c) must be named,
+                                                                    with its _lo copy: --all skips it, and the person talks with a closed mouth (tests/story-faces.mjs checks Tivoli's)
      ... --out build/facetest        write there instead of in place;  --shapes file.json   another shape list (for trying shapes out)
    Each body needs its face field, build/faces/<recipe>.face.json. It is made here when missing, from the body's recipe, by running the shared builder
    only as far as the bare head (FACE_ONLY=1, a few seconds; PYTHON=~/venv/bin/python3, MAKEHUMAN=~/mh/makehuman as for any build).
