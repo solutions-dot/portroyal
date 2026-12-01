@@ -1121,15 +1121,37 @@ function buildPress() {
     const w = 1.2, h = 1.9, sill = 1.0, y = sill + h / 2, gg = new THREE.Group(); gg.position.set(wx, 0, wz); gg.rotation.y = ry; g.add(gg);
     mesh(new THREE.PlaneGeometry(w, h), viewM, 0, y, 0.012, gg); for (const dx of [-w / 2, w / 2]) box(0.09, h + 0.12, 0.12, beam, dx, y, 0.05, gg); for (const dy of [sill - 0.03, sill + h + 0.03]) box(w + 0.2, 0.09, 0.12, beam, 0, dy, 0.05, gg); box(0.05, h, 0.06, beam, 0, y, 0.04, gg); box(w, 0.04, 0.06, beam, 0, y + h * 0.1, 0.04, gg);
     for (const dx of [-(w / 2 + w / 4 + 0.05), w / 2 + w / 4 + 0.05]) mesh(new THREE.PlaneGeometry(w / 2, h), louverM, dx, y, 0.02, gg); }
-  /* the press: an iron flatbed press against the right wall, with a flywheel */
-  box(2.6, 0.7, 1.3, iron, 3.55, 0.35, -1.9, g); box(2.2, 0.5, 1.0, iron, 3.55, 0.95, -1.9, g); cyl(0.42, 0.42, 1.15, iron, 3.3, 1.45, -1.9, g, 20).rotation.x = Math.PI / 2;
-  cyl(0.62, 0.62, 0.12, iron, 4.2, 1.15, -1.2, g, 26).rotation.x = Math.PI / 2; cyl(0.14, 0.14, 0.18, brass, 4.2, 1.15, -1.17, g, 12).rotation.x = Math.PI / 2; box(0.62, 0.02, 0.46, paper, 2.7, 1.22, -1.9, g);
+  /* the press: a cast-iron cylinder flatbed press against the right wall, with a flywheel. A stand-in in the shape of its kind (docs/games/garvey.md): the
+     Negro World's own press is not described in a source we have read. Parts, not blocks: side frames, the bed with bright rails and a locked-up forme, the
+     impression cylinder with its gears, inking rollers on a slab, a feed board with paper, a red spoked flywheel and a brass maker's plate. */
+  { const px = 3.55, pz = -1.9, cast = solid(0x5a5f68, 0.5, 0.25), steel = solid(0xa7adb5, 0.32, 0.7), red = solid(0x8c2f26, 0.5, 0.1), inkM = solid(0x1a1b20, 0.35, 0.3), formeM = solid(0xbfc2c6, 0.4, 0.5);
+    for (const sx of [-1, 1]) { box(0.22, 0.78, 1.2, cast, px + sx * 1.1, 0.39, pz, g); box(0.4, 0.08, 1.36, steel, px + sx * 1.1, 0.04, pz, g); box(0.3, 0.1, 1.28, steel, px + sx * 1.1, 0.83, pz, g); }   /* the two side frames, with feet and caps */
+    for (const dz of [-0.46, 0.46]) box(2.0, 0.12, 0.18, cast, px, 0.32, pz + dz, g);   /* stretchers between them */
+    box(2.4, 0.2, 1.12, cast, px, 0.98, pz, g); for (const dz of [-0.52, 0.52]) box(2.4, 0.05, 0.09, steel, px, 1.09, pz + dz, g);   /* the bed, with a bright rail each side */
+    box(1.0, 0.05, 0.66, formeM, px - 0.45, 1.1, pz, g); for (const [dx, dz] of [[-0.45, -0.2], [-0.45, 0.2]]) box(0.86, 0.015, 0.012, inkM, px + dx, 1.14, pz + dz, g);   /* the forme of type locked up on the bed */
+    for (const dz of [-0.62, 0.62]) { box(0.2, 0.62, 0.16, cast, px + 0.5, 1.4, pz + dz, g); cyl(0.2, 0.2, 0.06, steel, px + 0.5, 1.55, pz + dz * 1.07, g, 20).rotation.x = Math.PI / 2; }   /* the cylinder's uprights and its two drive gears */
+    cyl(0.36, 0.36, 1.06, cast, px + 0.5, 1.55, pz, g, 26).rotation.x = Math.PI / 2; cyl(0.07, 0.07, 1.5, steel, px + 0.5, 1.55, pz, g, 10).rotation.x = Math.PI / 2;   /* the impression cylinder on its axle */
+    box(0.62, 0.02, 0.46, paper, px - 0.85, 1.12, pz, g); box(0.05, 0.02, 0.46, inkM, px - 0.55, 1.125, pz, g);   /* a printed sheet on the bed */
+    box(0.9, 0.05, 0.8, wood, px - 0.9, 1.42, pz, g).rotation.z = 0.32; box(0.5, 0.09, 0.62, paper, px - 1.0, 1.5, pz, g).rotation.z = 0.32;   /* the feed board, with a stack of paper */
+    box(0.55, 0.05, 0.8, inkM, px - 0.15, 1.2, pz, g); for (const [i, dy] of [[0, 1.3], [1, 1.42], [2, 1.54]]) cyl(0.06, 0.06, 0.74, i === 1 ? steel : inkM, px - 0.15 + (i - 1) * 0.02, dy, pz, g, 10).rotation.x = Math.PI / 2;   /* the ink slab and three inking rollers */
+    const wx = px + 0.65, wy = 1.15, wz = pz + 0.7;   /* the flywheel at the front end: a red rim, six spokes, a brass hub and a handle */
+    mesh(new THREE.TorusGeometry(0.58, 0.06, 10, 36), red, wx, wy, wz, g); for (let k = 0; k < 3; k++) { const sp = box(0.05, 1.12, 0.05, red, wx, wy, wz, g); sp.rotation.z = k * Math.PI / 3; }
+    cyl(0.12, 0.12, 0.14, brass, wx, wy, wz, g, 14).rotation.x = Math.PI / 2; cyl(0.03, 0.03, 0.18, steel, wx + 0.5, wy + 0.28, wz + 0.1, g, 8).rotation.x = Math.PI / 2; cyl(0.05, 0.05, 0.05, brass, wx + 0.5, wy + 0.28, wz + 0.2, g, 10);
+    box(0.34, 0.1, 0.02, brass, px - 1.1, 0.6, pz + 0.62, g); }   /* the maker's plate on the front frame */
   PRESS_WALLS.push([2.2, -2.6, 4.9, -1.1]);
   /* the stone table where a page is locked up, with a forme on it */
-  box(2.4, 0.9, 1.1, woodDark, -1.4, 0.45, -1.2, g); mesh(new THREE.PlaneGeometry(2.5, 1.2), std(stoneTex(), 0.7), -1.4, 0.92, -1.2, g).rotation.x = -Math.PI / 2;
+  { const tx = -1.4, tz = -1.2, stone = solid(0x8f9094, 0.75, 0.05);   /* a wooden frame on four legs and a lower shelf, under a thick slab of stone with a pale edge */
+    for (const [dx, dz] of [[-1.12, -0.48], [1.12, -0.48], [-1.12, 0.48], [1.12, 0.48]]) box(0.12, 0.8, 0.12, woodDark, tx + dx, 0.4, tz + dz, g);
+    box(2.4, 0.12, 1.04, woodDark, tx, 0.74, tz, g); box(2.3, 0.04, 0.94, wood, tx, 0.2, tz, g); box(2.4, 0.06, 0.06, woodDark, tx, 0.3, tz - 0.48, g);
+    box(2.5, 0.1, 1.2, stone, tx, 0.85, tz, g); box(2.52, 0.025, 1.22, solid(0xb4b3ac, 0.8), tx, 0.9, tz, g);
+    box(0.04, 0.04, 0.2, brass, tx + 0.6, 0.94, tz + 0.1, g); box(0.5, 0.04, 0.1, woodDark, tx + 0.2, 0.94, tz + 0.4, g);   /* a quoin key and a planer block on the slab */
+    box(0.22, 0.06, 0.07, woodDark, tx - 0.4, 0.95, tz + 0.42, g); cyl(0.018, 0.018, 0.24, wood, tx - 0.4, 0.97, tz + 0.42, g, 6).rotation.z = Math.PI / 2; }   /* and a mallet */
+  mesh(new THREE.PlaneGeometry(2.5, 1.2), std(stoneTex(), 0.7), -1.4, 0.926, -1.2, g).rotation.x = -Math.PI / 2;
   mesh(new THREE.PlaneGeometry(0.9, 0.68), std(formeTex(), 0.6), -1.7, 0.93, -1.2, g).rotation.x = -Math.PI / 2; box(0.3, 0.05, 0.22, paper, -0.7, 0.95, -1.0, g); PRESS_WALLS.push([-2.7, -1.85, -0.1, -0.55]);
   /* type cases along the left wall */
-  for (const z of [-2.6, -1.3, 0.0]) { box(0.7, 0.95, 1.1, woodDark, -4.55, 0.475, z, g); mesh(new THREE.PlaneGeometry(0.62, 1.0), std(caseTex(), 0.6), -4.55, 0.97, z, g).rotation.x = -Math.PI / 2; } PRESS_WALLS.push([-4.95, -3.2, -4.15, 0.6]);
+  for (const z of [-2.6, -1.3, 0.0]) { box(0.7, 0.95, 1.1, woodDark, -4.55, 0.475, z, g); mesh(new THREE.PlaneGeometry(0.62, 1.0), std(caseTex(), 0.6), -4.55, 0.97, z, g).rotation.x = -Math.PI / 2;
+    box(0.74, 0.05, 1.14, wood, -4.55, 0.95, z, g); for (const dz of [-0.5, 0.5]) box(0.7, 0.05, 0.05, wood, -4.55, 0.99, z + dz, g);   /* a rim round the case top */
+    for (const [dy, i] of [[0.2, 0], [0.45, 1], [0.7, 2]]) { box(0.02, 0.2, 0.98, wood, -4.19, dy, z, g); cyl(0.03, 0.03, 0.03, brass, -4.17, dy, z, g, 10).rotation.z = Math.PI / 2; }   /* three drawer fronts, each with a brass pull */ } PRESS_WALLS.push([-4.95, -3.2, -4.15, 0.6]);
   /* printed sheets hung up to dry along the back wall */
   cyl(0.01, 0.01, 8.4, solid(0x222222), 0, 2.75, -3.55, g, 4).rotation.z = Math.PI / 2; for (const sx of [-1, 1]) box(0.03, 0.03, 0.47, iron, sx * 4.2, 2.75, -3.77, g);   /* a drying line on two hooks from the back wall */ const dry = new THREE.MeshStandardMaterial({ map: sheetTex('NEWS'), roughness: 1, side: THREE.DoubleSide });
   for (let i = 0; i < 9; i++) mesh(new THREE.PlaneGeometry(0.4, 0.55), dry, -3.6 + i * 0.9, 2.45, -3.55, g).rotation.z = (i % 3 - 1) * 0.04;
@@ -1699,6 +1721,11 @@ function dTree(g, x, z, h = 3.2, r = 1.1) {   /* a street or park tree: the engi
   const hh = (h + r * 0.9) / 1.08, t = floraTree(hh, Math.round(Math.abs(x * 13 + z * 7)) + 1, 0, { spread: Math.min(1.1, (r * 1.45) / (0.56 * hh)) }); t.position.set(x, 0, z); g.add(t);
 }
 function dBarrel(g, x, y, z, sc = 1, mat = woodDark) { cyl(0.27 * sc, 0.27 * sc, 0.78 * sc, mat, x, y + 0.39 * sc, z, g, 14); for (const dy of [0.2, 0.58]) cyl(0.285 * sc, 0.285 * sc, 0.035 * sc, iron, x, y + dy * sc, z, g, 14); }
+function dDrum(g, x, z) {   /* a drum of printer's ink: blue-grey steel, rolled hoops, a paper label with a red band, a lid with a brass bung */
+  const body = solid(0x34495e, 0.42, 0.35), hoop = solid(0x9aa1a9, 0.35, 0.6);
+  cyl(0.27, 0.27, 0.78, body, x, 0.39, z, g, 20); for (const dy of [0.05, 0.22, 0.56, 0.73]) cyl(0.285, 0.285, 0.035, hoop, x, dy, z, g, 20);
+  cyl(0.276, 0.276, 0.2, paper, x, 0.39, z, g, 20); cyl(0.279, 0.279, 0.045, solid(0x8c2f26, 0.7), x, 0.39, z, g, 20); cyl(0.255, 0.255, 0.03, hoop, x, 0.79, z, g, 20); cyl(0.04, 0.04, 0.05, brass, x + 0.1, 0.83, z + 0.06, g, 10);
+}
 function dCrate(g, x, y, z, s = 0.6, ry = 0) { const b = box(s, s, s, wood, x, y + s / 2, z, g); b.rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.2, z, g).rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.8, z, g).rotation.y = ry; }
 function dClock(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k);   /* the face sits clear of the wooden back (0.03) and gets a depth offset, so it never flickers (z-fights) as you walk about */
   mesh(new THREE.CircleGeometry(0.21, 28), new THREE.MeshStandardMaterial({ map: clockTex(), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 0, 0.045, k); mesh(new THREE.TorusGeometry(0.215, 0.025, 8, 28), brass, 0, 0, 0.04, k); cyl(0.23, 0.23, 0.05, woodDark, 0, 0, 0.005, k, 20).rotation.x = Math.PI / 2; }
@@ -1749,7 +1776,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
   }; }
 { const b = buildPress; buildPress = () => { const first = !pressBuilt; b(); if (!first) return; const g = pressG;
     dStove(g, -4.2, 2.9, PRESS.h); PRESS_WALLS.push([-4.6, 2.5, -3.8, 3.3]);
-    dBarrel(g, 4.2, 0, -3.3, 1, solid(0x1d1e22, 0.5, 0.2)); dBarrel(g, 3.35, 0, -3.45, 1, solid(0x1d1e22, 0.5, 0.2)); PRESS_WALLS.push([3.0, -3.8, 4.6, -3.0]);   /* drums of ink */
+    dDrum(g, 4.2, -3.3); dDrum(g, 3.35, -3.45); PRESS_WALLS.push([3.0, -3.8, 4.6, -3.0]);   /* drums of ink */
     for (const [ry, rz] of [[0.24, 0.6], [0.24, 1.06], [0.62, 0.83]]) cyl(0.22, 0.22, 0.8, solid(0xe2d8bd, 0.95), 4.2, ry, rz, g, 18).rotation.z = Math.PI / 2; PRESS_WALLS.push([3.7, 0.3, 4.7, 1.4]);   /* reels of newsprint */
     dClock(g, 0.6, 3.3, PRESS.z0 + 0.03, 0); dPegs(g, PRESS.x1 - 0.04, 1.75, 2.7, -Math.PI / 2, 3);
     cyl(0.17, 0.17, 0.05, wood, -2.9, 0.58, 0.6, g, 14); for (const [dx, dz] of [[-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]]) cyl(0.015, 0.02, 0.56, woodDark, -2.9 + dx, 0.28, 0.6 + dz, g, 6); PRESS_WALLS.push([-3.1, 0.4, -2.7, 0.8]);   /* a stool */
@@ -1869,7 +1896,7 @@ $('start').onclick = () => { startGame(); cue('begin'); };
 
 /* ---------- the frame loop ---------- */
 function update(dt, now) {
-  if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(talkWith), dt); else if (TC.on && !talkWith) TC.end();   /* engine/talk-cam.js */
+  if (talkWith && TC.on && !POSTER) TC.step(state, camera.position, speakerHead(talkWith), dt); else if (TC.on && !talkWith) TC.end();   /* engine/talk-cam.js */
   if (state.started && !busy) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
     let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
@@ -1884,10 +1911,6 @@ function update(dt, now) {
     const arriving = HALL_PEOPLE.some(n => n.fol && n.m?.visible && n.z > HALL.z1 - 1.4);
     swingDoor(hallLeaves, arriving, dt, { angle: 1.55, rate: 3.8 });   /* the doors swing in for the neighbours, with a latch, a creak and a thud (engine/door.js) */
   }
-  if (talkWith && talkWith.m && !POSTER) {   /* in a talk the view turns gently to the person, their face above the dialogue box */
-    const n = talkWith, dx = n.x - state.x, dz = n.z - state.z, d = Math.max(0.6, Math.hypot(dx, dz)), hy = (n.m.userData.ground || 0) + (n.seated ? 1.12 : 1.5) * n.m.scale.y;
-    let e = Math.atan2(-dx, -dz) - state.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); const k = Math.min(1, dt * 3.2);
-    state.yaw += e * k; state.pitch += (Math.atan2(hy - 0.22 - EYE, d) - state.pitch) * k; }
   near = null; if (state.started && !busy) { let best = 2.6; for (const n of PEOPLE) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < best) { best = d; near = n; } }
     for (const a of ACTIONS) { const ad = Math.hypot(state.x - a.x, state.z - a.z); if (a.exit && !exitReady(a.id, ad, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (a.on() && ad < a.r) near = a; } }   /* standing at a thing to do beats a person nearby */
   const talkBtn = $('talk'); talkBtn.hidden = !(near && near.go); if (near && near.go) talkBtn.textContent = near.label;   /* people get the bubble; things to do get this button */
@@ -1968,6 +1991,7 @@ function devViews() {
   if (shot === 'letter') { story.advice = 'cheer'; inOff(63, 3.0, 0.0, -1.3, 0).then(() => { openLetter(); $('lebtns').children[0].click(); }); }
   if (shot === 'offchat') inOff(62, 0.9, 0.2, 0.15, 0.05).then(() => startTalk(byId('amyj')));
   if (shot === 'soapbox1') inStreet(21, 0, 2.3, 0, -0.38);   /* Garvey on the soapbox, from the front, from the side and from behind (close, looking down at his feet) */
+  if (shot === 'soapboxtalk') inStreet(21, +(q.get('x') || -0.3), +(q.get('z') || 2.3), 0, -0.05).then(() => { const t = setInterval(() => { const n = byId('garvey3'); if (n.m && CL.Idle) { clearInterval(t); startTalk(n); lines = [{ who: NAR, text: 'Marcus Garvey climbs onto the box.' }, { who: NAR, text: 'People stop to listen.' }]; step = +(q.get('step') || 1); showLine(); } }, 150); });   /* the talk at the soapbox, on the second story line (?step=0 for the first) */
   if (shot === 'soapbox2') inStreet(21, 2.2, 0.5, Math.PI / 2, -0.38);
   for (const k of [1, 2, 3]) if (shot === 'soapboxT' + k) inStreet(21, 0, +(q.get('cz') || 2.6), 0, +(q.get('cp') || -0.3))   /* &cz= &cp= move the camera back and tilt it (the trailer) */.then(() => { const t = setInterval(() => { if (CL['Talk' + k]) { byId('garvey3').m.userData.anim.play('Talk' + k); clearInterval(t); } }, 100); });
   if (shot === 'soapbox3') inStreet(21, 0, -1.3, Math.PI, -0.38);
@@ -1998,6 +2022,7 @@ function devViews() {
   if (shot === 'pagebuild') inPress(31, -1.4, -0.1, 1.5, 0).then(() => openPage());
   if (shot === 'pagedone') inPress(31, -1.4, -0.1, 1.5, 0).then(() => { openPage(); for (const k of ['title', 'head', 'pic', 'price']) { $('pgtray').querySelector('[data-k="' + k + '"]').click(); $('pgpage').querySelector('[data-k="' + k + '"]').click(); } $('pgpress').click(); });
   if (shot === 'pressback') { story.delivery = 'split'; story.headline = 'learn'; inPress(33, 0.4, 0.2, 0.55, -0.02); }
+  if (shot === 'presstalk') inPress(31, +(q.get('x') || -0.2), +(q.get('z') || -0.6), +(q.get('yaw') || 0), 0).then(() => { const t = setInterval(() => { const n = byId('garvey4'); if (n.m && CL.Idle) { clearInterval(t); startTalk(n); lines = [...n.lines()]; step = +(q.get('step') || 2); showLine(); } }, 150); });   /* Garvey's talk in the press room; the Pressman answers on the third line (?step=2) */
   if (shot === 'presschat') inPress(32, 2.4, 0.5, -2.98, 0.05).then(() => startTalk(byId('sailor')));
   if (shot === 'street1') inStreet(20, -7, 2.6, -1.25, 0.02);
   if (shot === 'street2') inStreet(21, 4.5, 1.2, 1.35, 0.03);

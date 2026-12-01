@@ -18,10 +18,19 @@ export const easeAngle = (a, b, k) => a + angleDiff(a, b) * k;
    more of them into focus by bringing the camera height down.. there is space above the head.. but the narration card hides their hand expressions").
    Aimed at the head (less a fixed angle) the head sat near the middle and the dialogue box covered the hands; aimed at the chest the head sits high,
    in the empty space, and the hands show above the box. */
-export function talkAim(eye, head, { drop = 0.42, maxPitch = 0.85 } = {}) {   /* maxPitch 0.85: looking down at a child close by needs about 0.8 */
+export function talkAim(eye, head, { drop = 0.42, maxPitch = 0.85, vfov = 1.1 } = {}) {   /* maxPitch 0.85: looking down at a child close by needs about 0.8 */
   const dx = head.x - eye.x, dz = head.z - eye.z, d = Math.hypot(dx, dz);
   const yaw = yawTo(eye.x, eye.z, head.x, head.z);
-  const pitch = (eye.y === undefined || head.y === undefined) ? null : Math.max(-maxPitch, Math.min(maxPitch, Math.atan2(head.y - drop - eye.y, Math.max(0.5, d))));
+  let pitch = null;
+  if (eye.y !== undefined && head.y !== undefined) {
+    const run = Math.max(0.5, d);
+    const chest = Math.atan2(head.y - drop - eye.y, run);
+    /* Close up, aimed at the chest, the head left the top of the frame (owner, 1 December 2026, Marcus Garvey: "the camera position needs work",
+       a view of a jacket and a tie from 0.7 m). The head must stay in view: the top of it sits no higher than the upper part of the frame, which
+       raises the aim only when the speaker is near. At a normal talking distance the chest aim is the larger and nothing changes. */
+    const headTop = Math.atan2(head.y + 0.24 - eye.y, run) - 0.68 * (vfov / 2);
+    pitch = Math.max(-maxPitch, Math.min(maxPitch, Math.max(chest, headTop)));
+  }
   return { yaw, pitch, d };
 }
 
@@ -42,12 +51,22 @@ export const talkFocus = () => FOCUS;
 /* where to look for the focused speaker: their head, or, when they stand with their back to you (talking to the person you tapped), the point between
    the two heads, so the shot holds both and the listener's face, not the back of a head */
 export const FOCUS_FAR = 4.5;   /* a line's speaker further than this from the person you tapped is not swung to: they are not in the scene (engine/cospeak.js) */
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* A hard "facing them or not" test made the view jump: a speaker who turns on the spot (they turn to face you while they speak) crossed the threshold
+   and the shot flipped between their head and the midpoint, again and again (owner, 1 December 2026, Marcus Garvey's press room: "the camera glitches
+   continuously"). The two are now blended: the midpoint only while their back is to us (smooth over the turn), and only while both heads fit the
+   frame together. Two people far apart (the midpoint is empty wall between them) are never averaged: the view goes to the one who speaks. */
+const MID_SEP = [0.55, 0.9];   /* radians between the two heads, seen from the eye: fully the midpoint below the first, not at all above the second */
 function focusHead(body, eye, tapped) {
   const h = speakerHead(body); if (h && tapped && Math.hypot(h.x - tapped.x, h.z - tapped.z) > FOCUS_FAR) return tapped;
   if (!h || !eye || !tapped || !body.rotation) return h;
   const fx = Math.sin(body.rotation.y), fz = Math.cos(body.rotation.y), tx = eye.x - h.x, tz = eye.z - h.z, d = Math.hypot(tx, tz) || 1;
-  if ((fx * tx + fz * tz) / d > -0.3) return h;
-  return { x: (h.x + tapped.x) / 2, y: (h.y + (tapped.y ?? h.y)) / 2, z: (h.z + tapped.z) / 2 };
+  const away = 1 - smooth(-0.45, -0.15, (fx * tx + fz * tz) / d);   /* 1 with their back to us, 0 facing us, eased between */
+  const sep = Math.abs(angleDiff(yawTo(eye.x, eye.z, h.x, h.z), yawTo(eye.x, eye.z, tapped.x, tapped.z)));
+  const k = away * (1 - smooth(MID_SEP[0], MID_SEP[1], sep));   /* how much of the midpoint */
+  if (k <= 0.001) return h;
+  const ty = tapped.y ?? h.y;
+  return { x: h.x + ((h.x + tapped.x) / 2 - h.x) * k, y: h.y + ((h.y + ty) / 2 - h.y) * k, z: h.z + ((h.z + tapped.z) / 2 - h.z) * k };
 }
 export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) {
   const T = { on: false, held: false };
@@ -75,7 +94,7 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
      quickly as the talk opens, and comes back up slowly after it, easing out over about three seconds (owner: "moving it back to standard height
      should be smooth and barely noticeable"). Call it every frame with your normal eye height and use the result for camera.position.y; step()
      then aims from there. */
-  const BELOW = 0.14, DOWN = 3.2, UP = 1.1;
+  const BELOW = 0.14, DOWN = 3.2, UP = 1.1, CLOSE = [0.9, 1.7];   /* metres: fully level with their eyes at or under the first, the usual lowering from the second */
   T.eye = (eyeY, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.last === undefined ? 0 : Math.min(0.1, now - T.last); T.last = now; }   /* a frame(t) with no step: the engine keeps its own clock */
     /* only the talk's offset below your own eye is eased; the eye itself (it follows the ground on a hill, a seat, a ship's deck) passes straight through */
@@ -84,7 +103,11 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
       if (Math.abs(T.state.pitch - T.set) > 1e-4) T.relax = 0;   /* the view was moved by something else: leave it */
       else { T.relax = Math.max(0, T.relax - Math.max(0, Math.min(dt, 0.1))); const u = 1 - T.relax / RELAX, k = u * u * (3 - 2 * u); T.state.pitch = T.p1 + (T.pitch0 - T.p1) * k; T.set = T.state.pitch; }   /* a smooth ease that ends exactly on the old pitch */
     }
-    const talking = T.on && !T.held && head && Number.isFinite(head.y), want = talking ? Math.min(0, Math.max(0.85, head.y - BELOW) - eyeY) : 0;
+    const talking = T.on && !T.held && head && Number.isFinite(head.y);
+    /* standing close, the view is not lowered below their eyes: from 0.7 m that looks up under the chin (owner, 1 December 2026: "the camera position needs work").
+       Within CLOSE metres it comes back to their eye level, so a close talk is a level one; at a talking distance nothing changes. */
+    const st = T.state, dist = talking && st && Number.isFinite(st.x) && Number.isFinite(head.x) ? Math.hypot(head.x - st.x, head.z - st.z) : 99, near = 1 - Math.max(0, Math.min(1, (dist - CLOSE[0]) / (CLOSE[1] - CLOSE[0]))),
+      want = talking ? Math.min(0, Math.max(0.85, head.y - BELOW * (1 - near)) - eyeY) : 0;
     const k = 1 - Math.exp(-(want < (T.off || 0) ? DOWN : UP) * Math.max(0, Math.min(dt, 0.1)));
     T.off = (T.off || 0) + (want - (T.off || 0)) * k; if (Math.abs(T.off - want) < 0.001) T.off = want; return eyeY + T.off;
   };
