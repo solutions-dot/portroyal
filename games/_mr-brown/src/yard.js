@@ -13,6 +13,7 @@ import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
+import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
@@ -66,6 +67,8 @@ export function makeFlier() {
   return crow;
 }
 
+let flagG = null;
+export const flagWave = (t) => { if (flagG) flagG.userData.wave(t); };
 export function buildYard(root) {
   const scene = new THREE.Group(); root.add(scene);   /* the whole place in one group, so the audits can snapshot it without the people */
   const WALLS = [];
@@ -88,12 +91,17 @@ export function buildYard(root) {
   const blk = box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream); blk.geometry = worldUV(blk.geometry, 2.4);
   wall(-15.3, -17.3, 9.3, -9.7);
   const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07; roof.geometry = roofUV(roof.geometry, 0.8, 1.2);
-  for (let i = 0; i < 6; i++) {
-    const x = -12 + i * 4;
-    box(scene, 1.5, 1.2, 0.12, x, 2.0, -9.94, green);              /* louvre shutter, closed */
-    box(scene, 1.6, 0.1, 0.3, x, 1.35, -9.85, mat(0xe0d8bd));      /* sill */
-  }
-  box(scene, 1.4, 2.3, 0.12, 2.8, 1.15, -9.94, green);              /* the classroom door */
+  for (let i = 0; i < 6; i++) { const x = -12 + i * 4; if (x === 4) continue; const lw = louvreWindow(1.5, 1.1); lw.position.set(x, 2.0, -9.9); scene.add(lw); }   /* real louvre windows (engine/house-detail.js) */
+  const sdoor = panelDoor(1.3, 2.3, 0x3f6b4a); sdoor.position.set(2.8, 1.15, -9.92); scene.add(sdoor);   /* the classroom door: four panels, a frame, a knob */
+  /* a covered veranda along the front: a lower zinc roof on posts with a fretwork valance, a concrete floor strip, and a gutter along the main eave */
+  const vroof = box(scene, 25, 0.1, 2.0, -3, 3.08, -9.0, zinc); vroof.geometry = roofUV(vroof.geometry, 0.8, 1.2);
+  for (const px of [-13.4, -9.6, -5.8, -2.0, 6.4, 9.8]) { box(scene, 0.17, 3.04, 0.17, px, 1.52, -8.1, mat(0xece3c8)); wall(px - 0.1, -8.2, px + 0.1, -8.0); }
+  const val = fretValance(24, '#f1ead6'); val.position.set(-3, 2.88, -8.05); scene.add(val);
+  box(scene, 25, 0.06, 2.0, -3, 0.03, -9.0, mat(0xb9b2a0, 0.95));   /* the veranda floor */
+  const gut = gutter(25.4, 0.01, { x: -3, y: 3.6, z: -9.13 }); scene.add(gut);
+  /* the flag of Jamaica on a pole in the yard (the national flag since 1962), with the water drums by the school's east end */
+  const flagPole = jamaicaFlag(6.4, 1.3); flagPole.position.set(-8.5, 0, -5.2); scene.add(flagPole); wall(-8.65, -5.35, -8.35, -5.05); flagG = flagPole.userData.flag;
+  for (const [dx, dz, col] of [[10.9, -8.9, 0x2f5f86], [11.6, -8.5, 0x7a2f2a]]) { const dr = waterDrum(col); dr.position.set(dx, 0, dz); scene.add(dr); wall(dx - 0.3, dz - 0.3, dx + 0.3, dz + 0.3); }
   for (let i = 0; i < 3; i++) box(scene, 3.4, 0.16, 0.5, 2.8, 0.08 + i * 0.16, -9.4 + (2 - i) * 0.5 - 0.5, mat(0xc4baa0));   /* steps */
 
   /* the fence along the road: zinc sheets with a gate gap at x -1.8 to 3.0 */

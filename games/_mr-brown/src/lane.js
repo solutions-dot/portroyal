@@ -9,6 +9,7 @@ import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { hangLine } from '../../../engine/laundry.js';
 import { radioHolder, bikeHolder } from './props.js';
+import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
   const g = new THREE.Group(); root.add(g);
@@ -23,7 +24,16 @@ export function buildLane(root) {
     const bd = box(w, h, 5.6, x, h / 2, z, c); bd.geometry = worldUV(bd.geometry, 7 * 0.15); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
     const r = box(w + 0.6, 0.18, 6.4, x, h + 0.1, z, zinc); r.rotation.x = side * 0.06; r.geometry = roofUV(r.geometry, 0.8, 1.2);
     const fz = z - side * 2.8;   /* the face toward the lane */
-    box(1.0, 2.1, 0.1, x - w * 0.2, 1.05, fz - side * 0.02, door); box(1.1, 0.9, 0.1, x + w * 0.22, 1.7, fz - side * 0.02, door);
+    const dcol = [0x3f6b4a, 0x7a3a2f, 0x2f4f73, 0x3f6b4a, 0x8a6a2f][i % 5], dr = panelDoor(0.95, 2.1, dcol), wn = louvreWindow(1.0, 0.9, { frame: dcol }), ry = side > 0 ? Math.PI : 0;
+    dr.position.set(x - w * 0.2, 1.05, fz - side * 0.06); dr.rotation.y = ry; g.add(dr); wn.position.set(x + w * 0.22, 1.7, fz - side * 0.05); wn.rotation.y = ry; g.add(wn);
+    box(1.3, 0.16, 0.5, x - w * 0.2, 0.08, fz - side * 0.3, mat(0xb9b2a0, 0.95));   /* a concrete step at the door */
+    if (side < 0 && x !== 0.5) {   /* the north houses have a small porch: a zinc roof on two posts with fretwork */
+      const px = x - w * 0.2, pz = fz + 1.05, proof = box(1.9, 0.07, 1.25, px, 2.55, pz - 0.05, zinc); proof.geometry = roofUV(proof.geometry, 0.8, 1.2);
+      for (const dx of [-0.85, 0.85]) { box(0.1, 2.5, 0.1, px + dx, 1.25, pz + 0.5, mat(0xece3c8)); }
+      const fv = fretValance(1.8, '#f1ead6', 'cross'); fv.position.set(px, 2.38, pz + 0.55); g.add(fv);
+    }
+    if (i % 2 === 0) { const wd = waterDrum(i % 4 === 0 ? 0x2f5f86 : 0x7a2f2a); wd.position.set(x + w * 0.4, 0, fz - side * 0.42); g.add(wd); }
+    const gu = gutter(w + 0.6, 0.01, { x, y: h - 0.02, z: fz - side * 0.35 }); g.add(gu);
   };
   [[-15.5, 1], [-7.5, 1], [0.5, 1], [8.5, 1], [16.5, 1]].forEach(([x, s], i) => house(x, -1, 7, i));
   [[-15.5], [-7.5], [0.5], [8.5], [16.5]].forEach(([x], i) => house(x, 1, 7, i + 2));
@@ -31,6 +41,9 @@ export function buildLane(root) {
   for (const [x, z, h, seed] of [[-12, -13.5, 8, 2], [4.2, -14, 7.2, 7], [20, 12.5, 7, 4], [-4, 13.5, 7.5, 9]]) { const t = mangoTree(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); }
   for (const [x, z, seed] of [[-23, -2.2, 3], [23, 2.4, 5]]) { const t = palm(8, seed); t.position.set(x, 0, z); g.add(t); }
   for (const [x, z, i] of [[-11.6, 3.9, 2], [4.4, -3.9, 3], [12.4, 3.9, 4]]) { const bh = bush(i, 1.1); bh.position.set(x, 0, z); g.add(bh); }
+  /* utility poles along the north side of the lane with three wires between them (the wires are thin lines; no mesh) */
+  const poles = [-20, -11.5, -3.5, 4.5, 12.5, 20.5].map((px) => { const pl = utilityPole(8.6); pl.position.set(px, 0, -3.0); pl.rotation.y = Math.PI / 2; g.add(pl); wall(px - 0.18, -3.2, px + 0.18, -2.8); pl.updateMatrixWorld(true); return pl; });
+  for (let k = 0; k < poles.length - 1; k++) for (let w = 0; w < 3; w++) wire(g, poles[k].localToWorld(poles[k].userData.pts[w].clone()), poles[k + 1].localToWorld(poles[k + 1].userData.pts[w].clone()), 0.4);
   /* a standpipe against the north wall of the house at x -7.5 and a shop counter at the front of the house at x 0.5 */
   const post = box(0.16, 1.1, 0.16, -4.2, 0.55, -3.1, mat(0x5b5b5e)); wall(-4.3, -3.2, -4.1, -3.0); box(0.3, 0.1, 0.1, -4.2, 1.1, -3.05, mat(0x5b5b5e));
   box(3.0, 0.9, 0.7, 0.5, 0.45, -3.3, mat(0x7a5c3a)); wall(-1.1, -3.7, 2.1, -2.9); box(3.4, 0.08, 1.0, 0.5, 0.94, -3.3, mat(0x8a6c48));

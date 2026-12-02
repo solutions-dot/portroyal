@@ -171,6 +171,16 @@ Done with the shared engine modules, not our own copies (rule 10):
 
 **Pass 6, the shared picture and shadows (2 December 2026):** the game now draws through `renderFramed` (`engine/cine.js`, the shared graded look, soft corner shading, glow, light shafts and dust from `engine/look.js`) and has real sun shadows on computers (`engine/sunshadow.js`; a phone keeps the blob shadows and pays nothing). The dusk road now has a real sunset glow, a sun at the horizon and long shadows. The newspaper crate is hidden until Chapter 5 and is not a wall before then. **Dev only:** `?fast` skips shadows and the graded picture, because the automated runs use a browser with no graphics card (about 6 frames a second there, so every timed look runs slowly); the drives' waits were lengthened. Audit 0 in all six chapters, flow 0, layout 0 at four sizes; chapters 1, 3, 4, 5 and 6 driven end to end again with no script errors.
 
+## Environmental polish, pass 8: buildings and street detail (2 December 2026)
+
+The owner said the buildings and environment needed more detail. New file `games/_mr-brown/src/details.js` (small builders, game-only for now; the shared ones, `engine/house-detail.js`, are already used):
+
+- **School (yard):** real louvre windows with frames and sills, a four-panel classroom door, a veranda (zinc roof on posts, fretwork valance, concrete floor), a gutter along the eave, the Jamaican flag on a pole with a gentle wave, two water drums.
+- **Lane:** every house has a panel door in its own colour, a louvre window, a concrete step, a gutter and, on every second house, a water drum. North houses (except the shop at x 0.5) have a small porch with fretwork. Six utility poles stand in the gaps between houses with three wires sagging between them.
+- **Parade:** ribbed roll shutters (some half up), blank sign boards (no shop names are invented), shop windows with goods on shelves, louvre windows, utility poles with wires along both kerbs.
+
+Checks after this pass: audit 0 in all six chapters (the first audit run found insulators floating above the cross arm and the poles overlapping doors and roof edges; both fixed), flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors. Still plain: the lane's back fences, the shop interiors, and the 1970 look of signs (no photograph checked yet).
+
 ## Checks still open, and what the cloth check found (2 December 2026)
 
 **`?test=cloth` is now wired** (`auditCloth` in `engine/audit.js`, every person and every background person, in Idle, two Walk poses and a talk pose). It reports **CLOTH 65** (499 points), so cloth is **not clean**:

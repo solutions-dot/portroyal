@@ -32,7 +32,7 @@ import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, n
 import { buildYard } from './yard.js';
 import { buildLane } from './lane.js';
 import { buildParade } from './parade.js';
-import { setCrowModel } from './yard.js';
+import { setCrowModel, flagWave } from './yard.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
@@ -488,6 +488,7 @@ function frame(t) {
   }
   if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
+  if (place === 'yard') flagWave(t / 1000);   /* the flag stirs in the breeze */
   if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
