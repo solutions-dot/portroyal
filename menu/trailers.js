@@ -21,8 +21,9 @@
   /* View stats (owner, 2 December 2026: "i need view stats for the trailers as well"). Each opening of the viewer is one view:
      the game, how far into the film it got (seconds), its length, whether it played to the end, and whether "Go there" was pressed
      from the viewer. engine/playtest.js sends this list with the page's visit record, under the same analytics switch as the rest;
-     the admin dashboard's Trailers tab adds them up. At most 20 views a page. */
-  const views = window.PastPortTrailerViews = [];
+     the admin dashboard's Trailers tab adds them up. At most 20 views a page.
+     The list belongs to the tracker: engine/playtest.js makes window.PastPortTrailerViews when play analytics start and removes it when they stop,
+     so nothing is recorded while analytics are off, and views from an earlier tracking period are never sent again under a new page id. */
   let view = null;
   const report = () => { try { dispatchEvent(new Event('pastport:trailer')); } catch (e) { /* old browser: sent with the next visit save */ } };
 
@@ -41,12 +42,12 @@
     box.querySelector('.trailer-shut').addEventListener('click', shut);
     box.querySelector('.trailer-go').addEventListener('click', () => { const c = card; if (view) view.go = true; shut(); if (c) c.click(); });   /* through the card, so the library's own rules for leaving apply */
     box.addEventListener('click', (e) => { if (e.target === box) shut(); });   /* a press on the dark around the viewer */
-    box.addEventListener('close', quiet);
-    addEventListener('pagehide', quiet);
+    box.addEventListener('close', () => quiet(true));
+    addEventListener('pagehide', () => quiet(false));   /* leaving: the tracker's own pagehide send carries the view and the exit reason, so no second send here */
   }
-  function quiet() {
+  function quiet(announce) {
     if (!video) return;
-    if (view) { view = null; report(); }   /* the view is over: send it now */
+    if (view) { view = null; if (announce) report(); }   /* the view is over: send it now */
     try { video.pause(); } catch (e) { /* already stopped */ }
     video.removeAttribute('src'); video.load();
     const back = from; from = null; card = null;
@@ -57,7 +58,8 @@
   function open(c, opener) {
     if (!box) build();
     card = c; from = opener || null;
-    if (views.length < 20) { view = { game: c.dataset.game, seconds: 0, length: 0, done: false, go: false }; views.push(view); } else view = null;
+    const views = window.PastPortTrailerViews;   /* only while play analytics are on */
+    if (Array.isArray(views) && views.length < 20) { view = { game: c.dataset.game, seconds: 0, length: 0, done: false, go: false }; views.push(view); } else view = null;
     const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
     box.querySelector('#trailer-name').textContent = name;
     box.querySelector('.trailer-note').hidden = true;

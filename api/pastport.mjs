@@ -229,7 +229,7 @@ export default {
       if (!storageReady()) return json({ error: 'This service is not available yet.' }, 503);
       if (action === 'admin') return await admin(request, url);
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
-      const body = await payload(request, action === 'progress' ? 8192 : 20_000);
+      const body = await payload(request, action === 'progress' ? 12_288 : 20_000);
       if (!body) return json({ error: 'Invalid submission.' }, 400);
       if (action === 'progress') return await progress(request, body);
       if (['newsletter', 'contact'].includes(action)) return await submission(body, action);
