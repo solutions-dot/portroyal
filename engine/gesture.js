@@ -15,7 +15,8 @@
    It never returns a rule 4 clip (engine/rule4.js), a clip the game does not ship, a standing clip for a seated person or the other way round, or a clip
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
-import { setTalkFocus } from './talk-cam.js';
+import { setTalkFocus, talkEye, FOCUS_FAR } from './talk-cam.js';
+import { besideSpot } from './cospeak.js';
 import { isBanned } from './rule4.js';
 import { createFaces, faceIssues } from './face.js';
 import { sharedVoice } from './filmvoice.js';
@@ -180,7 +181,26 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, level 
     if (!sp) { const g = line0(line, { ...o, isMe: true }); return g ? { ...g, other: true } : g; }   /* a voice with no body: they listen */
     return line0(line, { ...o, body: sp });
   };
-  api.line = (line, o = {}) => { const g = line1(line, o), sp = line && line.who && !o.isMe && o.speakers ? o.speakers(line.who) : undefined,
+  /* Other speakers stand with the person you tapped (owner, 1 December 2026: "making that one engine call for every game is the proper fix"). A line by someone
+     who stands more than GATHER_NEAR metres from the person you tapped, and still in the scene (FOCUS_FAR), brings them to a free spot beside that person, in
+     sight of where you stand, the first time they speak; when the talk ends they are put back. So the talk camera never swings 90 degrees across a room, in
+     every game, with no game code: a game only says where its walls are (o.walls, [x0, z0, x1, z1] boxes) so the spot is clear of them. A seated person stays seated. */
+  const gathered = [], GATHER_NEAR = 2.2;
+  const gather = (sp, partner, o) => {
+    if (!sp || !partner || sp === partner || !sp.position || !partner.position || !sp.rotation || !partner.rotation || o.gather === false) return;
+    if (gathered.some((g) => g.body === sp) || (sp.userData && (sp.userData.seatAnchor || sp.userData.sits))) return;
+    const d = Math.hypot(sp.position.x - partner.position.x, sp.position.z - partner.position.z); if (d < GATHER_NEAR || d > FOCUS_FAR) return;   /* already with them, or not in the scene */
+    const walls = o.walls || [], r = 0.3, spot0 = { x: partner.position.x, z: partner.position.z, ry: partner.rotation.y };
+    const free = (x, z) => !walls.some((w) => x > w[0] - r && x < w[2] + r && z > w[1] - r && z < w[3] + r) && !gathered.some((g) => Math.hypot(g.body.position.x - x, g.body.position.z - z) < 0.6) && Math.hypot(partner.position.x - x, partner.position.z - z) > 0.6 && (!o.free || o.free(x, z, sp));
+    const spot = besideSpot(spot0, talkEye() || o.toward || null, gathered.length, free); if (!spot) return;
+    const rec = sp.userData && sp.userData.ambPerson, life = sp.userData && sp.userData.ambLife;   /* a person whose routine the ambient crowd runs (engine/ambient.js): it would walk them back, so it is told */
+    gathered.push({ body: sp, x: sp.position.x, z: sp.position.z, ry: sp.rotation.y, rec, life });
+    sp.position.x = spot.x; sp.position.z = spot.z; sp.rotation.y = spot.ry;
+    if (rec) { rec.x = spot.x; rec.z = spot.z; if (life) { life.respec(rec, {}); life.hold(rec, true); } }   /* their routine starts from the new spot, and they stay while the talk lasts */
+  };
+  const putBack = () => { for (const g of gathered.splice(0)) { g.body.position.x = g.x; g.body.position.z = g.z; g.body.rotation.y = g.ry; if (g.rec) { g.rec.x = g.x; g.rec.z = g.z; if (g.life) { g.life.hold(g.rec, false); g.life.respec(g.rec, {}); } } } };
+  const end0 = api.end; api.end = () => { putBack(); end0(); };
+  api.line = (line, o = {}) => { if (line && line.who && !o.isMe && o.speakers && o.body) gather(o.speakers(line.who), o.body, o); const g = line1(line, o), sp = line && line.who && !o.isMe && o.speakers ? o.speakers(line.who) : undefined,
     who = sp !== undefined && sp !== o.body ? sp : o.body, listener = sp !== undefined && sp !== o.body ? o.body : null, mood = (g && g.mood) || (line && moodOf({ say: line.text, mood: line.mood || moods[line.text] }, o.scene)) || 'calm';
     if (line && line.who && !o.isMe) setTalkFocus(who || null);   /* the talk camera turns to whoever says this line (engine/talk-cam.js) */
     if (line && line.who && o.body) { if (o.isMe) faces.listen(o.body, { mood, scene: o.scene }); else if (who) { faces.speak(who, { mood, scene: o.scene }); if (listener) faces.listen(listener, { mood, scene: o.scene }); } else faces.listen(o.body, { mood, scene: o.scene }); } else faces.quiet();   /* their line: they speak it; yours: they listen; a told line: every mouth is shut */ if (line && line.text) devLog({ who: line.who || '', text: line.text, mood: g ? g.mood : null, clip: g ? (o.isMe ? g.listen : g.speak) : null, me: !!o.isMe, clash: g && g.mood ? moodClash(line.text, g.mood) : '', face: o.body ? faceIssues(o.body, { speaking: !!(line.who && !o.isMe) }).join('; ') : '' }); return g; };

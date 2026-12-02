@@ -145,7 +145,7 @@ export function createAmbient(opts = {}) {
   /* ---------- adding people ---------- */
   life.add = (n, spec = {}) => {
     if (typeof spec === 'string') spec = { kind: spec };
-    if (n.m) { n.m.userData.ambOwned = true; if (isOld(n)) n.m.userData.elder = true; }   /* the crowd code runs this person's idles (engine/anim.js fidget leaves them alone) */
+    if (n.m) { n.m.userData.ambOwned = true; n.m.userData.ambPerson = n; n.m.userData.ambLife = life; if (isOld(n)) n.m.userData.elder = true; }   /* the dialogue engine finds the person and their routine from the model (engine/gesture.js gathers a co-speaker) */   /* the crowd code runs this person's idles (engine/anim.js fidget leaves them alone) */
     const id = n.id || n.base || people.length, r0 = rng(hash(id) ^ (O.seed || 1) ^ Math.imul(people.length + 1, 2654435761));
     const kid = spec.kid !== undefined ? spec.kid : !!(n.kid || (n.m && n.m.scale.y < 0.88));
     n.amb = { kind: spec.kind || 'wander', spec, rnd: r0, kid, r: spec.r || (kid ? O.kidR : O.r), sk: Math.sqrt((n.m && n.m.scale.y) || 1) * span(r0, [0.9, 1.1]),

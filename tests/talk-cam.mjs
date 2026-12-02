@@ -23,3 +23,45 @@ test('after a talk the view eases back to its pitch, unless you looked away your
   assert.ok(Math.abs(run(false) - 0.1) < 0.01, 'eased back to 0.1');
   assert.equal(run(true), 0.5);
 });
+
+test('close up, the head stays in the frame (owner, 1 December 2026: "the camera position needs work")', async () => {
+  const { talkAim } = await import('../engine/talk-cam.js');
+  const vfov = 68 * Math.PI / 180, eye = { x: 0, y: 1.6, z: 0 }, head = { x: 0, y: 1.5, z: -0.7 };
+  const a = talkAim(eye, head, { vfov }), top = Math.atan2(head.y + 0.16 - eye.y, 0.7);
+  assert.ok(top < a.pitch + vfov / 2 * 0.85, `the top of the head is inside the frame (pitch ${a.pitch.toFixed(2)}, top ${top.toFixed(2)})`);
+  const far = talkAim(eye, { x: 0, y: 1.5, z: -2.5 }, { vfov });
+  assert.ok(Math.abs(far.pitch - Math.atan2(1.5 - 0.42 - 1.6, 2.5)) < 1e-9, 'at a normal distance the chest aim is unchanged');
+});
+
+test('a speaker far from the person you tapped gets the view, not the empty wall between them', async () => {
+  const { createTalkCam, setTalkFocus } = await import('../engine/talk-cam.js');
+  const T = createTalkCam(), S = { yaw: 0, pitch: 0 }, eye = { x: 0, y: 1.6, z: 0 }, tapped = { x: 0, y: 1.5, z: -2.2 };
+  T.begin(); const other = { isObject3D: true, position: { x: 2.2, y: 0, z: 0.2 }, scale: { y: 1 }, rotation: { y: Math.PI / 2 } };   /* 90 degrees to the right, back to us */
+  setTalkFocus(other); for (let i = 0; i < 240; i++) T.step(S, eye, tapped, 1 / 60);
+  assert.ok(S.yaw < -1.3, `turned to the speaker, not the midpoint (yaw ${S.yaw.toFixed(2)})`);
+  T.end();
+});
+
+test('a speaker who turns on the spot does not make the view flip (owner, 1 December 2026: "the camera glitches continuously")', async () => {
+  const { createTalkCam, setTalkFocus } = await import('../engine/talk-cam.js');
+  const T = createTalkCam(), S = { yaw: 0, pitch: 0 }, eye = { x: 0, y: 1.6, z: 0 }, tapped = { x: 0.3, y: 1.5, z: -2.0 };
+  T.begin(); const other = { isObject3D: true, position: { x: 1.2, y: 0, z: -1.6 }, scale: { y: 1 }, rotation: { y: 0 } };
+  setTalkFocus(other); let worst = 0, prev = null;
+  for (let i = 0; i < 360; i++) { other.rotation.y = i * 0.02; T.step(S, eye, tapped, 1 / 60); if (prev !== null && i > 100) worst = Math.max(worst, Math.abs(S.yaw - prev)); prev = S.yaw; }
+  assert.ok(worst < 0.03, `the view moves smoothly as they turn (largest step ${worst.toFixed(3)})`);
+  T.end();
+});
+
+test('eye() is safe when nobody is talking: no head, no state (a frame outside a talk must never throw)', async () => {
+  const { createTalkCam } = await import('../engine/talk-cam.js');
+  const T = createTalkCam();
+  assert.equal(T.eye(1.6, null, 1 / 60), 1.6);
+  T.begin(); T.step({ x: 0, z: 0, yaw: 0, pitch: 0 }, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.5, z: -2 }, 1 / 60); T.end();
+  assert.doesNotThrow(() => T.eye(1.6, null, 1 / 60));
+});
+
+test('close talks bring the view up to their eye level, and it eases back at a talking distance', async () => {
+  const { createTalkCam } = await import('../engine/talk-cam.js');
+  const at = (z) => { const T = createTalkCam(), st = { x: 0, z: 0, yaw: 0, pitch: 0 }; T.begin(); T.step(st, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.5, z: z }, 1 / 60); let y = 1.6; for (let i = 0; i < 300; i++) y = T.eye(1.6, { x: 0, y: 1.5, z }, 1 / 60); return y; };
+  assert.ok(at(-0.7) > at(-2.5) + 0.05, `closer is higher (${at(-0.7).toFixed(2)} vs ${at(-2.5).toFixed(2)})`);
+});

@@ -23,6 +23,8 @@ import { refresh as refreshLifeOf, lifeFor, EXTRAS } from './life.js';   /* what
    The two people and their lines are placeholders for testing the pipeline. Both are fictional. */
 import * as THREE from 'three';
 import { tree as floraTree, palm as floraPalm } from '../../../engine/flora.js';
+import { croton } from '../../../engine/plants.js';
+import { lightSkin } from '../../../engine/skin.js';   /* skin that reads in every light (owner rule 9) */
 import { hillRange } from '../../../engine/hills.js';
 import { steamer, sideWheeler, steamYacht } from '../../../engine/boats.js';
 import { makeDoor, swingDoor } from '../../../engine/door.js';   /* a framed, panelled door for every building (owner, 17 November 2026) */
@@ -308,7 +310,7 @@ const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2118);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 100);
 const hemi = new THREE.HemisphereLight(0xfff4e0, 0x7a6048, 1.25); scene.add(hemi);
-const SKIN_K = 1.9;   /* the one skin factor for this game (owner rule 9, docs/PIPELINE.md "Skin"): Skin only, a little above Kendal's 1.55 because these rooms are lit softly, so faces still read indoors, by lamplight and in shade. Measured with ?test=skin and the faces check in ?test=all */
+/* skin is lightened by the engine, one way for every game (engine/skin.js lightSkin, owner rule 9 and 1 December 2026: "I want my game standardised, not everyone having individual code"): no factor of this game's own, and no boost for any one body */
 const sun = new THREE.DirectionalLight(0xfff0d0, 1.7); sun.position.set(6, 7, 5); scene.add(sun);
 const SH = sunShadow(renderer, sun, { phone: touchFirst() });   /* real sun shadows outdoors on desktop (engine/sunshadow.js, automatic: SH.tick before drawing); rooms have none */
 const lampLight = new THREE.PointLight(0xffcf8a, 7, 9, 2); lampLight.position.set(0.2, 2.9, -0.3); scene.add(lampLight);
@@ -412,7 +414,7 @@ for (const [w, cx, cz, ry] of [[W, 0, Z0, 0], [D, X0, 0, Math.PI / 2], [D, X1, 0
 mesh(new THREE.PlaneGeometry(16, 5.6), new THREE.MeshBasicMaterial({ map: streetTex() }), DOOR.x, 2.3, Z1 + 3.4).rotation.y = Math.PI;
 mesh(new THREE.PlaneGeometry(16, 3.4), new THREE.MeshBasicMaterial({ color: 0xcdb98a }), DOOR.x, 0.01, Z1 + 1.7).rotation.x = -Math.PI / 2;
 /* windows: bright views with louvred shutters folded back, and a patch of sun on the floor */
-const viewM = new THREE.MeshBasicMaterial({ map: windowViewTex() }), louverM = new THREE.MeshBasicMaterial({ map: louverTex() }), patchM = new THREE.MeshBasicMaterial({ map: patchTex(), transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+const viewM = Object.assign(new THREE.MeshBasicMaterial({ map: windowViewTex() }), { name: 'Window view' }), louverM = Object.assign(new THREE.MeshBasicMaterial({ map: louverTex() }), { name: 'Window shutter' }), patchM = new THREE.MeshBasicMaterial({ map: patchTex(), transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
 function windowOn(side, pos, sill, w, h) {   /* side: 'L' left wall, 'R' right wall, 'B' back wall */
   const g = new THREE.Group(); const ry = side === 'L' ? Math.PI / 2 : side === 'R' ? -Math.PI / 2 : 0;
   g.position.set(side === 'L' ? X0 : side === 'R' ? X1 : pos, 0, side === 'B' ? Z0 : pos); g.rotation.y = ry; room.add(g);
@@ -817,7 +819,7 @@ function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, walls: curWalls, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
 }
 function choose(s, c) {   /* a choice: remember it, add the lines that answer it, and go on */
   uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || []));
@@ -1006,7 +1008,7 @@ function bodyOf(name) { return (BODY[name] = BODY[name] || model(name)).then((gl
   m.traverse((o) => { if (o.material) o.material = Array.isArray(o.material) ? o.material.map(mine) : mine(o.material); }); return { ...gl, scene: m }; }); }
 function loadPerson(n) {
   if (n.loading) return n.loading;
-  n.loading = bodyOf(n.model).then((gl) => { const m = gl.scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') o.material.color.setScalar(SKIN_K * ({ garvey1914: 1.65, garvey1916: 1.65, nurse1920: 1.18, hl_worker: 1.08 }[n.model] || 1)); if (n.noHat && /^Hat/.test(o.material.name)) o.visible = false; } });   /* noHat: indoors a man takes his hat off */ m.position.set(n.x, 0, n.z); m.rotation.y = n.ry;   /* Garvey's face sits deeper in shade (heavy brows and moustache), so his skin is drawn a little lighter (owner rule 9: judged in game) */ if (n.scale) m.scale.setScalar(n.scale);   /* a child's body is stored enlarged and shrunk here (see docs/PEOPLE.md, children) */ m.userData.ground = n.ground || 0; m.visible = false; scene.add(m); animate(m, n.base); if (!/^Sit/.test(n.base || '')) { m.userData.anim.mx.update(0); spreadArms(m, /amy|woman|seller|nurse|guide/.test(n.model) ? 0.15 : /garvey|delegate|critic|steward/.test(n.model) ? 0.11 : 0.05); }   /* arms hang clear of skirts and jackets */ grounded.push(m); n.m = m; fitPace(m, n.model); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); if (n.model === 'nurse1920') nurseCap(m, bb.max.y); n.h = Math.max(1.1, Math.min(2.3, bb.max.y - bb.min.y)); addMark(n); });   /* n.h: how tall this person is, so the speech mark can sit just above the head or hat */
+  n.loading = bodyOf(n.model).then((gl) => { const m = gl.scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') lightSkin(o.material, { owner: o }); if (n.noHat && /^Hat/.test(o.material.name)) o.visible = false; } });   /* noHat: indoors a man takes his hat off */ m.position.set(n.x, 0, n.z); m.rotation.y = n.ry;   /* Garvey's face sits deeper in shade (heavy brows and moustache), so his skin is drawn a little lighter (owner rule 9: judged in game) */ if (n.scale) m.scale.setScalar(n.scale);   /* a child's body is stored enlarged and shrunk here (see docs/PEOPLE.md, children) */ m.userData.ground = n.ground || 0; m.visible = false; scene.add(m); animate(m, n.base); if (!/^Sit/.test(n.base || '')) { m.userData.anim.mx.update(0); spreadArms(m, /amy|woman|seller|nurse|guide/.test(n.model) ? 0.15 : /garvey|delegate|critic|steward/.test(n.model) ? 0.11 : 0.05); }   /* arms hang clear of skirts and jackets */ grounded.push(m); n.m = m; fitPace(m, n.model); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); if (n.model === 'nurse1920') nurseCap(m, bb.max.y); n.h = Math.max(1.1, Math.min(2.3, bb.max.y - bb.min.y)); addMark(n); });   /* n.h: how tall this person is, so the speech mark can sit just above the head or hat */
   return n.loading;
 }
 let shopLoading = null;
@@ -1121,15 +1123,37 @@ function buildPress() {
     const w = 1.2, h = 1.9, sill = 1.0, y = sill + h / 2, gg = new THREE.Group(); gg.position.set(wx, 0, wz); gg.rotation.y = ry; g.add(gg);
     mesh(new THREE.PlaneGeometry(w, h), viewM, 0, y, 0.012, gg); for (const dx of [-w / 2, w / 2]) box(0.09, h + 0.12, 0.12, beam, dx, y, 0.05, gg); for (const dy of [sill - 0.03, sill + h + 0.03]) box(w + 0.2, 0.09, 0.12, beam, 0, dy, 0.05, gg); box(0.05, h, 0.06, beam, 0, y, 0.04, gg); box(w, 0.04, 0.06, beam, 0, y + h * 0.1, 0.04, gg);
     for (const dx of [-(w / 2 + w / 4 + 0.05), w / 2 + w / 4 + 0.05]) mesh(new THREE.PlaneGeometry(w / 2, h), louverM, dx, y, 0.02, gg); }
-  /* the press: an iron flatbed press against the right wall, with a flywheel */
-  box(2.6, 0.7, 1.3, iron, 3.55, 0.35, -1.9, g); box(2.2, 0.5, 1.0, iron, 3.55, 0.95, -1.9, g); cyl(0.42, 0.42, 1.15, iron, 3.3, 1.45, -1.9, g, 20).rotation.x = Math.PI / 2;
-  cyl(0.62, 0.62, 0.12, iron, 4.2, 1.15, -1.2, g, 26).rotation.x = Math.PI / 2; cyl(0.14, 0.14, 0.18, brass, 4.2, 1.15, -1.17, g, 12).rotation.x = Math.PI / 2; box(0.62, 0.02, 0.46, paper, 2.7, 1.22, -1.9, g);
+  /* the press: a cast-iron cylinder flatbed press against the right wall, with a flywheel. A stand-in in the shape of its kind (docs/games/garvey.md): the
+     Negro World's own press is not described in a source we have read. Parts, not blocks: side frames, the bed with bright rails and a locked-up forme, the
+     impression cylinder with its gears, inking rollers on a slab, a feed board with paper, a red spoked flywheel and a brass maker's plate. */
+  { const px = 3.55, pz = -1.9, cast = solid(0x5a5f68, 0.5, 0.25), steel = solid(0xa7adb5, 0.32, 0.7), red = solid(0x8c2f26, 0.5, 0.1), inkM = solid(0x1a1b20, 0.35, 0.3), formeM = solid(0xbfc2c6, 0.4, 0.5);
+    for (const sx of [-1, 1]) { box(0.22, 0.78, 1.2, cast, px + sx * 1.1, 0.39, pz, g); box(0.4, 0.08, 1.36, steel, px + sx * 1.1, 0.04, pz, g); box(0.3, 0.1, 1.28, steel, px + sx * 1.1, 0.83, pz, g); }   /* the two side frames, with feet and caps */
+    for (const dz of [-0.46, 0.46]) box(2.0, 0.12, 0.18, cast, px, 0.32, pz + dz, g);   /* stretchers between them */
+    box(2.4, 0.2, 1.12, cast, px, 0.98, pz, g); for (const dz of [-0.52, 0.52]) box(2.4, 0.05, 0.09, steel, px, 1.09, pz + dz, g);   /* the bed, with a bright rail each side */
+    box(1.0, 0.05, 0.66, formeM, px - 0.45, 1.1, pz, g); for (const [dx, dz] of [[-0.45, -0.2], [-0.45, 0.2]]) box(0.86, 0.015, 0.012, inkM, px + dx, 1.14, pz + dz, g);   /* the forme of type locked up on the bed */
+    for (const dz of [-0.62, 0.62]) { box(0.2, 0.62, 0.16, cast, px + 0.5, 1.4, pz + dz, g); cyl(0.2, 0.2, 0.06, steel, px + 0.5, 1.55, pz + dz * 1.07, g, 20).rotation.x = Math.PI / 2; }   /* the cylinder's uprights and its two drive gears */
+    cyl(0.36, 0.36, 1.06, cast, px + 0.5, 1.55, pz, g, 26).rotation.x = Math.PI / 2; cyl(0.07, 0.07, 1.5, steel, px + 0.5, 1.55, pz, g, 10).rotation.x = Math.PI / 2;   /* the impression cylinder on its axle */
+    box(0.62, 0.02, 0.46, paper, px - 0.85, 1.12, pz, g); box(0.05, 0.02, 0.46, inkM, px - 0.55, 1.125, pz, g);   /* a printed sheet on the bed */
+    box(0.9, 0.05, 0.8, wood, px - 0.9, 1.42, pz, g).rotation.z = 0.32; box(0.5, 0.09, 0.62, paper, px - 1.0, 1.5, pz, g).rotation.z = 0.32;   /* the feed board, with a stack of paper */
+    box(0.55, 0.05, 0.8, inkM, px - 0.15, 1.2, pz, g); for (const [i, dy] of [[0, 1.3], [1, 1.42], [2, 1.54]]) cyl(0.06, 0.06, 0.74, i === 1 ? steel : inkM, px - 0.15 + (i - 1) * 0.02, dy, pz, g, 10).rotation.x = Math.PI / 2;   /* the ink slab and three inking rollers */
+    const wx = px + 0.65, wy = 1.15, wz = pz + 0.7;   /* the flywheel at the front end: a red rim, six spokes, a brass hub and a handle */
+    mesh(new THREE.TorusGeometry(0.58, 0.06, 10, 36), red, wx, wy, wz, g); for (let k = 0; k < 3; k++) { const sp = box(0.05, 1.12, 0.05, red, wx, wy, wz, g); sp.rotation.z = k * Math.PI / 3; }
+    cyl(0.12, 0.12, 0.14, brass, wx, wy, wz, g, 14).rotation.x = Math.PI / 2; cyl(0.03, 0.03, 0.18, steel, wx + 0.5, wy + 0.28, wz + 0.1, g, 8).rotation.x = Math.PI / 2; cyl(0.05, 0.05, 0.05, brass, wx + 0.5, wy + 0.28, wz + 0.2, g, 10);
+    box(0.34, 0.1, 0.02, brass, px - 1.1, 0.6, pz + 0.62, g); }   /* the maker's plate on the front frame */
   PRESS_WALLS.push([2.2, -2.6, 4.9, -1.1]);
   /* the stone table where a page is locked up, with a forme on it */
-  box(2.4, 0.9, 1.1, woodDark, -1.4, 0.45, -1.2, g); mesh(new THREE.PlaneGeometry(2.5, 1.2), std(stoneTex(), 0.7), -1.4, 0.92, -1.2, g).rotation.x = -Math.PI / 2;
+  { const tx = -1.4, tz = -1.2, stone = solid(0x8f9094, 0.75, 0.05);   /* a wooden frame on four legs and a lower shelf, under a thick slab of stone with a pale edge */
+    for (const [dx, dz] of [[-1.12, -0.48], [1.12, -0.48], [-1.12, 0.48], [1.12, 0.48]]) box(0.12, 0.8, 0.12, woodDark, tx + dx, 0.4, tz + dz, g);
+    box(2.4, 0.12, 1.04, woodDark, tx, 0.74, tz, g); box(2.3, 0.04, 0.94, wood, tx, 0.2, tz, g); box(2.4, 0.06, 0.06, woodDark, tx, 0.3, tz - 0.48, g);
+    box(2.5, 0.1, 1.2, stone, tx, 0.85, tz, g); box(2.52, 0.025, 1.22, solid(0xb4b3ac, 0.8), tx, 0.9, tz, g);
+    box(0.04, 0.04, 0.2, brass, tx + 0.6, 0.94, tz + 0.1, g); box(0.5, 0.04, 0.1, woodDark, tx + 0.2, 0.94, tz + 0.4, g);   /* a quoin key and a planer block on the slab */
+    box(0.22, 0.06, 0.07, woodDark, tx - 0.4, 0.95, tz + 0.42, g); cyl(0.018, 0.018, 0.24, wood, tx - 0.4, 0.97, tz + 0.42, g, 6).rotation.z = Math.PI / 2; }   /* and a mallet */
+  mesh(new THREE.PlaneGeometry(2.5, 1.2), std(stoneTex(), 0.7), -1.4, 0.926, -1.2, g).rotation.x = -Math.PI / 2;
   mesh(new THREE.PlaneGeometry(0.9, 0.68), std(formeTex(), 0.6), -1.7, 0.93, -1.2, g).rotation.x = -Math.PI / 2; box(0.3, 0.05, 0.22, paper, -0.7, 0.95, -1.0, g); PRESS_WALLS.push([-2.7, -1.85, -0.1, -0.55]);
   /* type cases along the left wall */
-  for (const z of [-2.6, -1.3, 0.0]) { box(0.7, 0.95, 1.1, woodDark, -4.55, 0.475, z, g); mesh(new THREE.PlaneGeometry(0.62, 1.0), std(caseTex(), 0.6), -4.55, 0.97, z, g).rotation.x = -Math.PI / 2; } PRESS_WALLS.push([-4.95, -3.2, -4.15, 0.6]);
+  for (const z of [-2.6, -1.3, 0.0]) { box(0.7, 0.95, 1.1, woodDark, -4.55, 0.475, z, g); mesh(new THREE.PlaneGeometry(0.62, 1.0), std(caseTex(), 0.6), -4.55, 0.97, z, g).rotation.x = -Math.PI / 2;
+    box(0.74, 0.05, 1.14, wood, -4.55, 0.95, z, g); for (const dz of [-0.5, 0.5]) box(0.7, 0.05, 0.05, wood, -4.55, 0.99, z + dz, g);   /* a rim round the case top */
+    for (const [dy, i] of [[0.2, 0], [0.45, 1], [0.7, 2]]) { box(0.02, 0.2, 0.98, wood, -4.19, dy, z, g); cyl(0.03, 0.03, 0.03, brass, -4.17, dy, z, g, 10).rotation.z = Math.PI / 2; }   /* three drawer fronts, each with a brass pull */ } PRESS_WALLS.push([-4.95, -3.2, -4.15, 0.6]);
   /* printed sheets hung up to dry along the back wall */
   cyl(0.01, 0.01, 8.4, solid(0x222222), 0, 2.75, -3.55, g, 4).rotation.z = Math.PI / 2; for (const sx of [-1, 1]) box(0.03, 0.03, 0.47, iron, sx * 4.2, 2.75, -3.77, g);   /* a drying line on two hooks from the back wall */ const dry = new THREE.MeshStandardMaterial({ map: sheetTex('NEWS'), roughness: 1, side: THREE.DoubleSide });
   for (let i = 0; i < 9; i++) mesh(new THREE.PlaneGeometry(0.4, 0.55), dry, -3.6 + i * 0.9, 2.45, -3.55, g).rotation.z = (i % 3 - 1) * 0.04;
@@ -1141,7 +1165,10 @@ function buildPress() {
   still(g, [wallPage, ...bundles]);   /* the still scenery drawn merged (engine/batch.js): the pinned page and the bundles are shown and hidden by stage */
 }
 function showWallPage() { if (!wallPage) return; wallPage.material.map = frontPageTex(HEADLINES[story.headline] || HEADLINES.pride); wallPage.material.needsUpdate = true; wallPage.visible = stage >= 32; }
-const PRESS_SPOTS = { pressman: [2.0, -0.4], garvey4: [-0.2, -2.8], sailor: [2.7, 2.3] }, SAILOR_BACK = [0.9, 2.2];
+/* the plan of the room: the stone table where you lay out the page is on the left, the press on the right, and Garvey and the Pressman stand together in the aisle
+   between them, facing each other, so the scene reads from the door and the talk camera holds both (owner, 1 December 2026: "the plan in the room for the pressman
+   scene needs to be upgraded"; before, Garvey stood alone at the back wall 3 m from the Pressman, who stood at the press) */
+const PRESS_SPOTS = { pressman: [1.9, -0.6], garvey4: [0.65, -1.0], sailor: [2.7, 2.3] }, SAILOR_BACK = [0.9, 2.2];
 function arrangePress() {   /* what the room shows at this stage: the page, the bundles and where the sailor stands */
   const sa = byId('sailor'), back = stage >= 33; sa.x = (back ? SAILOR_BACK : PRESS_SPOTS.sailor)[0]; sa.z = (back ? SAILOR_BACK : PRESS_SPOTS.sailor)[1]; sa.ry = faceToward(sa.x, sa.z, 0, 0); if (sa.m) { sa.m.position.set(sa.x, 0, sa.z); sa.m.rotation.y = sa.ry; }
   const left = stage < 32 ? 0 : stage < 33 ? 6 : ({ all: 0, split: 3, hold: 4 })[story.delivery] ?? 0; bundles.forEach((b, i) => { b.visible = i < left; }); showWallPage();
@@ -1174,11 +1201,11 @@ const headline = (id, t) => ({ t, set: { headline: id }, then: [{ who: NAR, text
 const ship = (id, t, reply) => ({ t, set: { delivery: id }, then: [{ who: 'Sailor', text: reply }] });
 const BACK = { all: 'I took every bundle. At one port an officer took the biggest one. The rest were read by many.', split: 'I shared the bundles with friends. One was taken. The others were read.', hold: 'I took only a few. None were taken. But only a few people read them.' };
 const PRESS_PEOPLE = [
-  { id: 'pressman', model: 'hl_pressman', who: 'Pressman', label: 'Talk to the pressman', x: PRESS_SPOTS.pressman[0], z: PRESS_SPOTS.pressman[1], ry: faceToward(2.0, -0.4, -1.4, -1.0), base: 'Idle',
+  { id: 'pressman', model: 'hl_pressman', who: 'Pressman', label: 'Talk to the pressman', x: PRESS_SPOTS.pressman[0], z: PRESS_SPOTS.pressman[1], ry: faceToward(PRESS_SPOTS.pressman[0], PRESS_SPOTS.pressman[1], PRESS_SPOTS.garvey4[0], PRESS_SPOTS.garvey4[1]), base: 'Idle',
     lines: () => stage === 33 ? [{ who: 'Pressman', text: 'Some places banned our paper.' }, { who: 'Pressman', text: 'People still passed it from hand to hand.' }]
       : [{ who: 'Pressman', text: 'This is our press. Type goes in, paper comes out.' }, { who: 'You', text: 'What do we print?' }, { who: 'Pressman', text: 'A new weekly paper, the Negro World.', unlock: 'negro-world' }],
     later: () => ({ 31: ['The stone table is on the left. Lay out the page there.'], 32: ['The sailor is by the door. Talk to him.'] })[stage] || ['Mind the ink. It stains!'] },
-  { id: 'garvey4', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: PRESS_SPOTS.garvey4[0], z: PRESS_SPOTS.garvey4[1], ry: 0, base: 'Idle', ground: 0,
+  { id: 'garvey4', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: PRESS_SPOTS.garvey4[0], z: PRESS_SPOTS.garvey4[1], ry: faceToward(PRESS_SPOTS.garvey4[0], PRESS_SPOTS.garvey4[1], PRESS_SPOTS.pressman[0], PRESS_SPOTS.pressman[1]), base: 'Idle', ground: 0,
     lines: () => [{ who: NAR, text: 'Marcus Garvey has started a new newspaper.' }, { who: 'Marcus Garvey', imagined: true, text: 'A newspaper can travel where I cannot.' }, { who: 'Pressman', text: 'It comes out every week. It costs five cents.' }, { who: NAR, text: 'The first page needs a big headline. Which one?', choices: [headline('pride', HEADLINES.pride), headline('learn', HEADLINES.learn), headline('unity', HEADLINES.unity)] }],
     later: () => ({ 31: [{ who: 'Marcus Garvey', imagined: true, text: 'I am reading this page before it is printed.' }], 32: [{ who: 'Marcus Garvey', imagined: true, text: 'I am writing for the next paper.' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'The paper keeps me busy every day.' }] },
   { id: 'sailor', model: 'seaman1919', who: 'Sailor', label: 'Talk to the sailor', x: PRESS_SPOTS.sailor[0], z: PRESS_SPOTS.sailor[1], ry: faceToward(2.7, 2.3, 0, 0), base: 'Idle',
@@ -1691,25 +1718,36 @@ const stripeTex = memo((a, b) => cv(64, 64, (x, w, h) => { for (let i = 0; i < 8
 const rugTex = memo(() => cv(128, 96, (x, w, h) => { x.fillStyle = '#7a2e2a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d6b45c'; x.lineWidth = 3; x.strokeRect(6, 6, w - 12, h - 12); x.strokeStyle = '#2f3f5c'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28); x.fillStyle = '#d6b45c'; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(24 + i * 20, h / 2); x.lineTo(34 + i * 20, h / 2 - 9); x.lineTo(44 + i * 20, h / 2); x.lineTo(34 + i * 20, h / 2 + 9); x.fill(); } grain(x, w, h, 14); }));
 const flagJamTex = memo(() => cv(150, 90, (x, w, h) => { x.fillStyle = '#009b3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#000'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w / 2, h / 2); x.lineTo(0, h); x.fill(); x.beginPath(); x.moveTo(w, 0); x.lineTo(w / 2, h / 2); x.lineTo(w, h); x.fill(); x.strokeStyle = '#fed100'; x.lineWidth = 14; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(0, h); x.lineTo(w, 0); x.stroke(); }));
 const hillTex = memo(() => cv(256, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6f93a0'); g.addColorStop(1, '#4f7a6e'); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
-function dPlant(g, x, z, sc = 1, y = 0) {   /* a potted palm or fern */
-  cyl(0.2 * sc, 0.14 * sc, 0.3 * sc, POTM, x, y + 0.15 * sc, z, g, 12);
-  for (let i = 0; i < 10; i++) { const l = mesh(LEAFG, i % 2 ? LEAFA : LEAFB, x, y + 0.3 * sc, z, g); l.scale.set(sc, sc * (0.75 + (i % 3) * 0.22), sc); l.rotation.order = 'YXZ'; l.rotation.y = i * 0.63; l.rotation.x = -(0.3 + (i % 3) * 0.22); }
+const POT_GEO = new THREE.LatheGeometry([[0.0, 0.0], [0.15, 0.0], [0.16, 0.012], [0.22, 0.33], [0.248, 0.338], [0.252, 0.362], [0.236, 0.378], [0.214, 0.366], [0.2, 0.352], [0.19, 0.3]].map(([r, h]) => new THREE.Vector2(r, h)), 24);   /* a clay pot turned on a lathe: tapered wall, a rolled rim, and an inside wall going down to the soil, so the opening shows */
+const POT_MAT = new THREE.MeshStandardMaterial({ color: 0xa65a3a, roughness: 0.9, side: THREE.DoubleSide });
+function dPlant(g, x, z, sc = 1, y = 0) {   /* a potted croton: the engine's plant (engine/plants.js, photographed leaves in the croton's yellows, reds and greens) in a hollow clay pot with soil showing, on a saucer, the leaves held above the rim on stems so the opening is not covered. It was ten flat green cards. */
+  const soil = solid(0x2e2118, 1), stem = solid(0x6a4a2a, 0.9);
+  cyl(0.21 * sc, 0.2 * sc, 0.03 * sc, POTM, x, y + 0.015 * sc, z, g, 20);   /* the saucer */
+  const pot = mesh(POT_GEO, POT_MAT, x, y + 0.03 * sc, z, g); pot.scale.setScalar(sc);
+  cyl(0.19 * sc, 0.19 * sc, 0.01 * sc, soil, x, y + 0.03 * sc + 0.3 * sc, z, g, 16);   /* the soil, a little below the rim */
+  for (const [dx, dz] of [[-0.05, 0.02], [0.04, -0.04], [0.02, 0.05]]) cyl(0.011 * sc, 0.014 * sc, 0.4 * sc, stem, x + dx * sc, y + 0.03 * sc + 0.5 * sc, z + dz * sc, g, 6);   /* three stems out of the soil */
+  const c = croton(Math.round(Math.abs(x * 13 + z * 7)) + 1); c.position.set(x, y + 0.03 * sc + 0.52 * sc, z); c.scale.setScalar(0.6 * sc); g.add(c);
 }
 function dTree(g, x, z, h = 3.2, r = 1.1) {   /* a street or park tree: the engine's (engine/flora.js, 28 November 2026). It was a post and five green balls. */
   const hh = (h + r * 0.9) / 1.08, t = floraTree(hh, Math.round(Math.abs(x * 13 + z * 7)) + 1, 0, { spread: Math.min(1.1, (r * 1.45) / (0.56 * hh)) }); t.position.set(x, 0, z); g.add(t);
 }
 function dBarrel(g, x, y, z, sc = 1, mat = woodDark) { cyl(0.27 * sc, 0.27 * sc, 0.78 * sc, mat, x, y + 0.39 * sc, z, g, 14); for (const dy of [0.2, 0.58]) cyl(0.285 * sc, 0.285 * sc, 0.035 * sc, iron, x, y + dy * sc, z, g, 14); }
+function dDrum(g, x, z) {   /* a drum of printer's ink: blue-grey steel, rolled hoops, a paper label with a red band, a lid with a brass bung */
+  const body = solid(0x34495e, 0.42, 0.35), hoop = solid(0x9aa1a9, 0.35, 0.6);
+  cyl(0.27, 0.27, 0.78, body, x, 0.39, z, g, 20); for (const dy of [0.05, 0.22, 0.56, 0.73]) cyl(0.285, 0.285, 0.035, hoop, x, dy, z, g, 20);
+  cyl(0.276, 0.276, 0.2, paper, x, 0.39, z, g, 20); cyl(0.279, 0.279, 0.045, solid(0x8c2f26, 0.7), x, 0.39, z, g, 20); cyl(0.255, 0.255, 0.03, hoop, x, 0.79, z, g, 20); cyl(0.04, 0.04, 0.05, brass, x + 0.1, 0.83, z + 0.06, g, 10);
+}
 function dCrate(g, x, y, z, s = 0.6, ry = 0) { const b = box(s, s, s, wood, x, y + s / 2, z, g); b.rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.2, z, g).rotation.y = ry; box(s + 0.02, 0.05, s + 0.02, woodDark, x, y + s * 0.8, z, g).rotation.y = ry; }
-function dClock(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k);   /* the face sits clear of the wooden back (0.03) and gets a depth offset, so it never flickers (z-fights) as you walk about */
+function dClock(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k); k.userData.wallItem = true;   /* the face sits clear of the wooden back (0.03) and gets a depth offset, so it never flickers (z-fights) as you walk about */
   mesh(new THREE.CircleGeometry(0.21, 28), new THREE.MeshStandardMaterial({ map: clockTex(), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 0, 0.045, k); mesh(new THREE.TorusGeometry(0.215, 0.025, 8, 28), brass, 0, 0, 0.04, k); cyl(0.23, 0.23, 0.05, woodDark, 0, 0, 0.005, k, 20).rotation.x = Math.PI / 2; }
 function dPegs(g, x, y, z, ry, n = 4) {   /* a coat board with pegs, and two hats hung on them: each peg goes up inside the crown, the brim close to the board, the hat tipped a little (owner, 16 November 2026: hats floated beside the rack) */
-  const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k); box(0.2 + n * 0.22, 0.12, 0.03, woodDark, 0, 0, 0.015, k);
+  const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; k.userData.wallItem = true; g.add(k); box(0.2 + n * 0.22, 0.12, 0.03, woodDark, 0, 0, 0.015, k);
   for (let i = 0; i < n; i++) { const px = (i - (n - 1) / 2) * 0.22, peg = cyl(0.012, 0.012, 0.08, brass, px, 0, 0.07, k, 6); peg.rotation.x = Math.PI / 2; peg.userData.peg = true;
     if (i === 0 || i === n - 2) { const hc = solid(i === 0 ? 0x2c2a2a : 0x6b5a45, 0.9), hat = new THREE.Group(); hat.position.set(px, 0, 0); hat.rotation.z = i === 0 ? 0.12 : -0.1; k.add(hat);
       const brim = cyl(0.12, 0.12, 0.012, hc, 0, -0.055, 0.042, hat, 16); brim.rotation.x = Math.PI / 2; brim.userData.hung = 'hat';
       const crown = cyl(0.075, 0.085, 0.09, hc, 0, -0.055, 0.093, hat, 14); crown.rotation.x = Math.PI / 2; crown.userData.hung = 'hat'; } } }   /* the peg (y 0) lies inside the crown (centre 5.5 cm lower, radius 7.5 cm), touching its top */
 function dStove(g, x, z, h) { box(0.7, 0.06, 0.7, iron, x, 0.03, z, g); cyl(0.27, 0.3, 0.8, solid(0x25262a, 0.6, 0.2), x, 0.46, z, g, 16); cyl(0.2, 0.27, 0.12, solid(0x25262a, 0.6, 0.2), x, 0.92, z, g, 16); cyl(0.055, 0.055, h - 1.0, solid(0x2a2b2f, 0.6, 0.2), x, 1.0 + (h - 1.0) / 2, z, g, 10); box(0.18, 0.2, 0.02, solid(0x3a1a12, 0.5), x, 0.5, z + 0.3, g); }
-function dWallLamp(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k); box(0.05, 0.22, 0.04, iron, 0, 0, 0.02, k); box(0.04, 0.04, 0.2, iron, 0, -0.05, 0.1, k); cyl(0.07, 0.06, 0.2, GLOWM, 0, 0.02, 0.2, k, 10); cyl(0.09, 0.05, 0.04, brass, 0, 0.14, 0.2, k, 10); }
+function dWallLamp(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k); k.userData.wallItem = true; box(0.05, 0.22, 0.04, iron, 0, 0, 0.02, k); box(0.04, 0.04, 0.2, iron, 0, -0.05, 0.1, k); cyl(0.07, 0.06, 0.2, GLOWM, 0, 0.02, 0.2, k, 10); cyl(0.09, 0.05, 0.04, brass, 0, 0.14, 0.2, k, 10); }
 function dHydrant(g, x, z) { cyl(0.11, 0.13, 0.6, solid(0xb02a24, 0.6), x, 0.3, z, g, 10); mesh(new THREE.SphereGeometry(0.115, 10, 6, 0, 7, 0, Math.PI / 2), solid(0xb02a24, 0.6), x, 0.6, z, g); for (const sx of [-1, 1]) cyl(0.05, 0.05, 0.12, solid(0xd2d0c8, 0.4, 0.4), x + sx * 0.14, 0.38, z, g, 8).rotation.z = Math.PI / 2; }
 function dBin(g, x, z) { cyl(0.2, 0.17, 0.5, TIN, x, 0.25, z, g, 12); cyl(0.215, 0.215, 0.03, TIN, x, 0.52, z, g, 12); cyl(0.03, 0.03, 0.04, iron, x, 0.56, z, g, 6); }
 function dGull(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, y, z); k.rotation.y = ry; g.add(k); const w = solid(0xf2f1ea, 0.8); const body = mesh(BLOB, w, 0, 0.1, 0, k); body.scale.set(0.09, 0.08, 0.15); mesh(BLOB, w, 0, 0.2, 0.12, k).scale.set(0.05, 0.05, 0.05); const beak = cyl(0.01, 0.025, 0.06, solid(0xe0a830, 0.6), 0, 0.2, 0.19, k, 6); beak.rotation.x = Math.PI / 2; const wing = box(0.16, 0.02, 0.18, solid(0x9aa0a6, 0.8), 0, 0.15, -0.02, k); wing.rotation.z = 0.0; }
@@ -1734,7 +1772,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
 { const b = buildHall; buildHall = () => { const first = !hallBuilt; b(); if (!first) return; const g = hallG;
     dClock(g, -3.3, 2.95, HALL.z0 + 0.03, 0);
     dPlant(g, -3.9, -3.5, 1.3, 0.25); dPlant(g, 3.9, -3.5, 1.3, 0.25); dPegs(g, -3.2, 1.75, HALL.z1 - 0.04, Math.PI, 5);
-    for (const z of [-1.0, 1.3]) dWallLamp(g, HALL.x0 + 0.02, 2.4, z, Math.PI / 2); dWallLamp(g, HALL.x1 - 0.02, 2.4, 1.3, -Math.PI / 2);
+    for (const z of [-1.0, 1.3]) dWallLamp(g, HALL.x0 + 0.02, 3.3, z, Math.PI / 2); dWallLamp(g, HALL.x1 - 0.02, 3.3, 1.3, -Math.PI / 2);   /* above the windows' line: at 2.4 they sat in the 20 cm gaps between the shutters and hid their edges (engine/audit.js auditWindowCover) */
     box(0.5, 0.5, 0.5, woodDark, -4.15, 0.25, 3.2, g); cyl(0.2, 0.2, 0.55, TIN, -4.15, 0.78, 3.2, g, 14); cyl(0.02, 0.02, 0.1, brass, -3.93, 0.62, 3.2, g, 6).rotation.z = Math.PI / 2; HALL_WALLS.push([-4.5, 2.9, -3.8, 3.5]);   /* a water cooler by the door */
     for (const [x, z] of [[-1.0, 3.3], [1.0, 3.3]]) cyl(0.03, 0.03, 0.9, brass, x, 0.45, z, g, 6);   /* brass posts either side of the door */
   }; }
@@ -1749,11 +1787,11 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
   }; }
 { const b = buildPress; buildPress = () => { const first = !pressBuilt; b(); if (!first) return; const g = pressG;
     dStove(g, -4.2, 2.9, PRESS.h); PRESS_WALLS.push([-4.6, 2.5, -3.8, 3.3]);
-    dBarrel(g, 4.2, 0, -3.3, 1, solid(0x1d1e22, 0.5, 0.2)); dBarrel(g, 3.35, 0, -3.45, 1, solid(0x1d1e22, 0.5, 0.2)); PRESS_WALLS.push([3.0, -3.8, 4.6, -3.0]);   /* drums of ink */
+    dDrum(g, 4.2, -3.3); dDrum(g, 3.35, -3.45); PRESS_WALLS.push([3.0, -3.8, 4.6, -3.0]);   /* drums of ink */
     for (const [ry, rz] of [[0.24, 0.6], [0.24, 1.06], [0.62, 0.83]]) cyl(0.22, 0.22, 0.8, solid(0xe2d8bd, 0.95), 4.2, ry, rz, g, 18).rotation.z = Math.PI / 2; PRESS_WALLS.push([3.7, 0.3, 4.7, 1.4]);   /* reels of newsprint */
-    dClock(g, 0.6, 3.3, PRESS.z0 + 0.03, 0); dPegs(g, PRESS.x1 - 0.04, 1.75, 2.7, -Math.PI / 2, 3);
+    dClock(g, 0.6, 3.3, PRESS.z0 + 0.03, 0); dPegs(g, PRESS.x1 - 0.04, 2.1, 3.45, -Math.PI / 2, 3);   /* clear of the window and its shutter on this wall (the shutter reaches z 2.65; at 2.7 the rack hid half of it: owner, 2 December 2026) */
     cyl(0.17, 0.17, 0.05, wood, -2.9, 0.58, 0.6, g, 14); for (const [dx, dz] of [[-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]]) cyl(0.015, 0.02, 0.56, woodDark, -2.9 + dx, 0.28, 0.6 + dz, g, 6); PRESS_WALLS.push([-3.1, 0.4, -2.7, 0.8]);   /* a stool */
-    dPlant(g, 4.2, 3.0, 0.9); dWallLamp(g, PRESS.x0 + 0.02, 2.4, 2.5, Math.PI / 2); dWallLamp(g, PRESS.x1 - 0.02, 2.4, -0.3, -Math.PI / 2);
+    dPlant(g, 4.55, 2.9, 0.9); dWallLamp(g, PRESS.x0 + 0.02, 2.4, 3.3, Math.PI / 2);   /* the plant clear of the paper bundles; the lamp clear of the left window's shutter (it reaches z 2.65) */ dWallLamp(g, PRESS.x1 - 0.02, 2.4, -0.3, -Math.PI / 2);
   }; }
 { const b = buildDock; buildDock = () => { const first = !dockBuilt; b(); if (!first) return; const g = dockG;
     for (const i of [2, 6, 10]) dGull(g, -9.6 + i * 1.5, 0.0, 4.4, 0.6 + i * 0.4);   /* gulls on the posts */
@@ -1853,7 +1891,7 @@ let modelsReady = false;
   let done = 0; const total = 1 + (needShop ? SHOP_PEOPLE.length : 0), tick = (x) => { done++; $('bar').style.width = (done / total * 100) + '%'; return x; };
   Promise.all([model('anims').then(tick), ...(needShop ? SHOP_PEOPLE.map((n) => model(n.model).then(tick)) : [])]).then(([anims, ...gl]) => {
     loadClips(anims);
-    if (needShop) SHOP_PEOPLE.forEach((n, i) => { const m = gl[i].scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') o.material.color.setScalar(SKIN_K); } });
+    if (needShop) SHOP_PEOPLE.forEach((n, i) => { const m = gl[i].scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') lightSkin(o.material, { owner: o }); } });
       m.position.set(n.x, 0, n.z); m.rotation.y = n.ry; m.userData.ground = 0; scene.add(m); animate(m, n.base); if (!/^Sit/.test(n.base || '')) { m.userData.anim.mx.update(0); spreadArms(m, /amy|woman|seller|nurse|guide/.test(n.model) ? 0.15 : /garvey|delegate|critic|steward/.test(n.model) ? 0.11 : 0.05); }   /* arms hang clear of skirts and jackets */ grounded.push(m); n.m = m; });
     (stage >= 70 ? ensurePark() : stage >= 60 ? ensureOffice() : stage >= 50 ? ensureLiberty() : stage >= 40 ? ensureDock() : stage >= 30 ? ensurePress() : stage >= 20 ? ensureStreet() : stage >= 10 ? ensureHall() : Promise.resolve()).then(() => { enterPlace(stage >= 70 ? 'park' : stage >= 60 ? 'office' : stage >= 50 ? 'liberty' : stage >= 40 ? 'dock' : stage >= 30 ? 'press' : stage >= 20 ? 'street' : stage >= 10 ? 'hall' : 'shop'); showPoster(); if (__DEV__) devViews(); });
     modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave;
@@ -1869,7 +1907,7 @@ $('start').onclick = () => { startGame(); cue('begin'); };
 
 /* ---------- the frame loop ---------- */
 function update(dt, now) {
-  if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(talkWith), dt); else if (TC.on && !talkWith) TC.end();   /* engine/talk-cam.js */
+  if (talkWith && TC.on && !POSTER) TC.step(state, camera.position, speakerHead(talkWith), dt); else if (TC.on && !talkWith) TC.end();   /* engine/talk-cam.js */
   if (state.started && !busy) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
     let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
@@ -1884,10 +1922,6 @@ function update(dt, now) {
     const arriving = HALL_PEOPLE.some(n => n.fol && n.m?.visible && n.z > HALL.z1 - 1.4);
     swingDoor(hallLeaves, arriving, dt, { angle: 1.55, rate: 3.8 });   /* the doors swing in for the neighbours, with a latch, a creak and a thud (engine/door.js) */
   }
-  if (talkWith && talkWith.m && !POSTER) {   /* in a talk the view turns gently to the person, their face above the dialogue box */
-    const n = talkWith, dx = n.x - state.x, dz = n.z - state.z, d = Math.max(0.6, Math.hypot(dx, dz)), hy = (n.m.userData.ground || 0) + (n.seated ? 1.12 : 1.5) * n.m.scale.y;
-    let e = Math.atan2(-dx, -dz) - state.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); const k = Math.min(1, dt * 3.2);
-    state.yaw += e * k; state.pitch += (Math.atan2(hy - 0.22 - EYE, d) - state.pitch) * k; }
   near = null; if (state.started && !busy) { let best = 2.6; for (const n of PEOPLE) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < best) { best = d; near = n; } }
     for (const a of ACTIONS) { const ad = Math.hypot(state.x - a.x, state.z - a.z); if (a.exit && !exitReady(a.id, ad, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (a.on() && ad < a.r) near = a; } }   /* standing at a thing to do beats a person nearby */
   const talkBtn = $('talk'); talkBtn.hidden = !(near && near.go); if (near && near.go) talkBtn.textContent = near.label;   /* people get the bubble; things to do get this button */
@@ -1968,6 +2002,7 @@ function devViews() {
   if (shot === 'letter') { story.advice = 'cheer'; inOff(63, 3.0, 0.0, -1.3, 0).then(() => { openLetter(); $('lebtns').children[0].click(); }); }
   if (shot === 'offchat') inOff(62, 0.9, 0.2, 0.15, 0.05).then(() => startTalk(byId('amyj')));
   if (shot === 'soapbox1') inStreet(21, 0, 2.3, 0, -0.38);   /* Garvey on the soapbox, from the front, from the side and from behind (close, looking down at his feet) */
+  if (shot === 'soapboxtalk') inStreet(21, +(q.get('x') || -0.3), +(q.get('z') || 2.3), 0, -0.05).then(() => { const t = setInterval(() => { const n = byId('garvey3'); if (n.m && CL.Idle) { clearInterval(t); startTalk(n); lines = [{ who: NAR, text: 'Marcus Garvey climbs onto the box.' }, { who: NAR, text: 'People stop to listen.' }]; step = +(q.get('step') || 1); showLine(); } }, 150); });   /* the talk at the soapbox, on the second story line (?step=0 for the first) */
   if (shot === 'soapbox2') inStreet(21, 2.2, 0.5, Math.PI / 2, -0.38);
   for (const k of [1, 2, 3]) if (shot === 'soapboxT' + k) inStreet(21, 0, +(q.get('cz') || 2.6), 0, +(q.get('cp') || -0.3))   /* &cz= &cp= move the camera back and tilt it (the trailer) */.then(() => { const t = setInterval(() => { if (CL['Talk' + k]) { byId('garvey3').m.userData.anim.play('Talk' + k); clearInterval(t); } }, 100); });
   if (shot === 'soapbox3') inStreet(21, 0, -1.3, Math.PI, -0.38);
@@ -1998,6 +2033,8 @@ function devViews() {
   if (shot === 'pagebuild') inPress(31, -1.4, -0.1, 1.5, 0).then(() => openPage());
   if (shot === 'pagedone') inPress(31, -1.4, -0.1, 1.5, 0).then(() => { openPage(); for (const k of ['title', 'head', 'pic', 'price']) { $('pgtray').querySelector('[data-k="' + k + '"]').click(); $('pgpage').querySelector('[data-k="' + k + '"]').click(); } $('pgpress').click(); });
   if (shot === 'pressback') { story.delivery = 'split'; story.headline = 'learn'; inPress(33, 0.4, 0.2, 0.55, -0.02); }
+  if (shot === 'presstalk') inPress(31, +(q.get('x') || -0.2), +(q.get('z') || -0.6), +(q.get('yaw') || 0), 0).then(() => { const t = setInterval(() => { const n = byId('garvey4'); if (n.m && CL.Idle) { clearInterval(t); startTalk(n); lines = [...n.lines()]; step = +(q.get('step') || 2); showLine(); } }, 150); });   /* Garvey's talk in the press room; the Pressman answers on the third line (?step=2) */
+  if (shot === 'pressplant') inPress(30, +(q.get('x') || 2.6), +(q.get('z') || 1.0), +(q.get('yaw') || -2.4), +(q.get('pitch') || -0.15));   /* the potted plant by the door; &x= &z= &yaw= &pitch= to come closer */
   if (shot === 'presschat') inPress(32, 2.4, 0.5, -2.98, 0.05).then(() => startTalk(byId('sailor')));
   if (shot === 'street1') inStreet(20, -7, 2.6, -1.25, 0.02);
   if (shot === 'street2') inStreet(21, 4.5, 1.2, 1.35, 0.03);
@@ -2018,13 +2055,13 @@ function devViews() {
   if (q.get('test') === 'skin') {   /* ?test=skin : how dark each face really looks in this game's light (engine/skinprobe.js), every body */
     (async () => { const out = []; while (!CL.Idle) await new Promise((r) => setTimeout(r, 100));
       const names = (q.get('b') || 'amy1914,amyj1925,clerk1919,delegate1920,engineer1919,garvey1914,garvey1916,guide2020,hl_critic,hl_pressman,hl_woman,hl_worker,nb_elder,nb_seller,nb_youth,nurse1920,printer1907,seaman1919,steward1920,student2020,woman1914').split(',');
-      for (const nm of names) { const m = (await model(nm)).scene; m.traverse((o) => { if (o.isSkinnedMesh && o.material.name === 'Skin') o.material.color.setScalar(SKIN_K); }); m.position.set(400, 0, 400); scene.add(m); animate(m, 'Idle'); m.userData.anim.mx.update(0.3); const li = [hemi.intensity, sun.intensity, sun.position.clone()]; hemi.intensity = 1.25; sun.intensity = 1.7; sun.position.set(6, 7, 5); const r = skinProbe(renderer, scene, m); hemi.intensity = 2.3; sun.intensity = 2.2; sun.position.set(-5, 9, 4); const r2 = skinProbe(renderer, scene, m); hemi.intensity = li[0]; sun.intensity = li[1]; sun.position.copy(li[2]); scene.remove(m);   /* indoor light, then outdoor light (see the place setter) */
+      for (const nm of names) { const m = (await model(nm)).scene; m.traverse((o) => { if (o.isSkinnedMesh && o.material.name === 'Skin') lightSkin(o.material, { owner: o }); }); m.position.set(400, 0, 400); scene.add(m); animate(m, 'Idle'); m.userData.anim.mx.update(0.3); const li = [hemi.intensity, sun.intensity, sun.position.clone()]; hemi.intensity = 1.25; sun.intensity = 1.7; sun.position.set(6, 7, 5); const r = skinProbe(renderer, scene, m); hemi.intensity = 2.3; sun.intensity = 2.2; sun.position.set(-5, 9, 4); const r2 = skinProbe(renderer, scene, m); hemi.intensity = li[0]; sun.intensity = li[1]; sun.position.copy(li[2]); scene.remove(m);   /* indoor light, then outdoor light (see the place setter) */
         out.push(nm + ': indoors mean ' + r.rgb.join(',') + ' (darkest ' + r.lo.join(',') + ', lightest ' + r.hi.join(',') + ')  outdoors mean ' + r2.rgb.join(',') + ' (darkest ' + r2.lo.join(',') + ', lightest ' + r2.hi.join(',') + ')'); }
       let el = $('autolog'); if (!el) { el = document.createElement('pre'); el.id = 'autolog'; el.hidden = true; document.body.appendChild(el); } el.textContent = out.join('\n'); document.title = 'SKIN ' + out.length; })(); }
   if (q.get('test') === 'cloth') {   /* ?test=cloth : does an under layer show through its cover (skin through a shirt, a shirt through a jacket)? Every Garvey body, standing, walking, talking, waving and seated. &b=garvey1914,amy1914 picks bodies, &where adds the spot of the worst point. */
     (async () => { const out = []; let bad = 0, pts = 0; while (!CL.Idle) await new Promise((r) => setTimeout(r, 100));
       const POSES = [['Idle', 0.3], ['Walk', 0.25], ['Walk', 0.75], ['Talk1', 0.4], ['Wave', 0.5], ['SitIdle', 0.3]], names = (q.get('b') || 'amy1914,amyj1925,clerk1919,delegate1920,engineer1919,garvey1914,garvey1916,guide2020,hl_critic,hl_pressman,hl_woman,hl_worker,nb_elder,nb_seller,nb_youth,nurse1920,printer1907,seaman1919,steward1920,student2020,woman1914').split(',');
-      for (const nm of names) { const gl = await model(nm), m = gl.scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') o.material.color.setScalar(SKIN_K); } }); scene.add(m); m.userData.ground = 0; animate(m, 'Idle'); m.userData.anim.mx.update(0);
+      for (const nm of names) { const gl = await model(nm), m = gl.scene; m.traverse((o) => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.material.name === 'Skin') lightSkin(o.material, { owner: o }); } }); scene.add(m); m.userData.ground = 0; animate(m, 'Idle'); m.userData.anim.mx.update(0);
         const r = auditCloth(nm, m, { poses: POSES, after: gripTick, where: q.has('where') }); out.push(nm + ': ' + r.lines.length + ' faults, ' + r.points + ' points, worst ' + r.worst.toFixed(1) + ' mm'); for (const l of r.lines) out.push('  ' + l); bad += r.lines.length; pts += r.points; scene.remove(m); await new Promise((res) => setTimeout(res, 0)); }
       out.unshift('cloth: ' + bad + ' issues (' + pts + ' points)'); let el = $('autolog'); if (!el) { el = document.createElement('pre'); el.id = 'autolog'; el.hidden = true; document.body.appendChild(el); } el.textContent = out.join('\n'); document.title = 'CLOTH ' + bad; })(); }
   if (['overlap','collision','seating'].includes(q.get('test'))) {   /* is anyone standing or walking inside furniture? Checks every place's people against its walls (furniture rectangles) */
@@ -2158,7 +2195,7 @@ function devChecks(q) {
   const E0 = { shop: ensureShop, hall: ensureHall, street: ensureStreet, press: ensurePress, dock: ensureDock, liberty: ensureLiberty, office: ensureOffice, park: ensurePark, deck: () => ensureDock().then(buildDeck) }, ENSURE = {};
   for (const [k, f] of Object.entries(E0)) ENSURE[k] = () => f().then(() => loadExtras(k));
   const RESET = { shop: resetChapter, hall: resetChapter2, street: resetChapter3, press: resetChapter4, dock: resetChapter5, liberty: resetChapter6, office: resetChapter7, park: resetChapter8, deck: () => { resetChapter5(); stage = 41; best = Math.max(best, 41); buildDeck(); enterPlace('deck'); const s = PLACES.deck.start; state.x = s.x; state.z = s.z; state.yaw = s.yaw; setGoal(); } };   /* deck: dev checks only, the ship's deck as it is in the middle of chapter 5 */
-  devRun({ q, PLACES, PLACE_ORDER, ENSURE, RESET, enterPlace, update, state, scene, camera, renderer, hemi, sun, $, story, unlocked, JOURNAL, GOALS, TALK_TARGETS, CHAPTERS, SAVE_KEY, SKIN_K, CL, model, mixers,
+  devRun({ q, PLACES, PLACE_ORDER, ENSURE, RESET, enterPlace, update, state, scene, camera, renderer, hemi, sun, $, story, unlocked, JOURNAL, GOALS, TALK_TARGETS, CHAPTERS, SAVE_KEY,  CL, model, mixers,
     get stage() { return stage; }, set stage(v) { stage = v; }, get best() { return best; }, set best(v) { best = v; }, get place() { return place; }, get talkWith() { return talkWith; }, get busy() { return busy; },
     setStage, setGoal, refreshLife, startTalk, endTalk, leaveTalk, allPeople, byId, wantsTalk, clampPos, startGame, showGoal, showHint, toast, showPlace, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeCredits,
     card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
