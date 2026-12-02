@@ -1,0 +1,32 @@
+/* The lane (Chapter 2, "Pass the Word"): a Kingston lane between two rows of small houses with zinc roofs, a shop front, a standpipe and a
+   washing line. A first stand-in built from boxes, NOT modelled on a real lane or a 1970 photograph (CLAUDE.md rule 3); docs/games/mr-brown.md
+   lists that as work to do. Nothing political: no slogans, no party colours. x east, z south, y up. */
+import * as THREE from 'three';
+const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
+export function buildLane(root) {
+  const g = new THREE.Group(); root.add(g);
+  const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), mat(0xc9b389, 1)); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(44, 7), mat(0xb9a47c, 1)); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; g.add(lane);
+  const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), door = mat(0x3f7a4f);
+  const colours = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6];
+  const house = (x, side, w, i) => {
+    const z = side * 6.4, h = 3.0, c = mat(colours[i % colours.length]);
+    box(w, h, 5.6, x, h / 2, z, c); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
+    const r = box(w + 0.6, 0.18, 6.4, x, h + 0.1, z, zinc); r.rotation.x = side * 0.06;
+    const fz = z - side * 2.8;   /* the face toward the lane */
+    box(1.0, 2.1, 0.1, x - w * 0.2, 1.05, fz - side * 0.02, door); box(1.1, 0.9, 0.1, x + w * 0.22, 1.7, fz - side * 0.02, door);
+  };
+  [[-15.5, 1], [-7.5, 1], [0.5, 1], [8.5, 1], [16.5, 1]].forEach(([x, s], i) => house(x, -1, 7, i));
+  [[-15.5], [-7.5], [0.5], [8.5], [16.5]].forEach(([x], i) => house(x, 1, 7, i + 2));
+  /* a standpipe against the north wall of the house at x -7.5 and a shop counter at the front of the house at x 0.5 */
+  const post = box(0.16, 1.1, 0.16, -4.2, 0.55, -3.1, mat(0x5b5b5e)); wall(-4.3, -3.2, -4.1, -3.0); box(0.3, 0.1, 0.1, -4.2, 1.1, -3.05, mat(0x5b5b5e));
+  box(3.0, 0.9, 0.7, 0.5, 0.45, -3.3, mat(0x7a5c3a)); wall(-1.1, -3.7, 2.1, -2.9); box(3.4, 0.08, 1.0, 0.5, 0.94, -3.3, mat(0x8a6c48));
+  /* a washing line between two poles across the lane's west end, with a few cloths */
+  box(0.12, 2.6, 0.12, -11, 1.3, -2.6, mat(0x5b4a38)); wall(-11.1, -2.7, -10.9, -2.5); box(0.12, 2.6, 0.12, -11, 1.3, 2.6, mat(0x5b4a38)); wall(-11.1, 2.5, -10.9, 2.7);
+  box(0.02, 0.02, 5.2, -11, 2.5, 0, mat(0xdddddd));
+  [[-1.5, 0xe8e4d8], [-0.4, 0x9fb5c6], [0.8, 0xc8a24a], [1.9, 0xb0362e]].forEach(([dz, c]) => box(0.02, 0.7, 0.5, -11, 2.12, dz, mat(c, 1)));
+  const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };
+  return { group: g, ground, WALLS, spots };
+}

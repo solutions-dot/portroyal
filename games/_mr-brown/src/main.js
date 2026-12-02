@@ -23,7 +23,8 @@ import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
-import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL } from './content.js';
+import { buildLane } from './lane.js';
+import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -49,8 +50,20 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 /* ---------- the place ---------- */
-const Y = buildYard(scene);
-const WALLS = Y.WALLS;
+const Y = buildYard(scene), LANE = buildLane(scene); LANE.group.visible = false;
+let WALLS = Y.WALLS, place = 'yard';   /* two places in one scene: the school yard (chapter 1) and the lane (chapter 2); only one shows */
+const claims = [];   /* what the Rumour board shows: one line for each person you have passed the word to */
+function renderBoard() {
+  const b = $('rboard'); b.hidden = place !== 'lane'; if (b.hidden) return;
+  b.replaceChildren(); const h = document.createElement('b'); h.textContent = 'What people say now'; b.append(h);
+  const first = document.createElement('p'); first.textContent = 'Three John Crows. A coffin. Three wheels.'; b.append(first);
+  for (const c of claims) { const p = document.createElement('p'); p.textContent = c; b.append(p); }
+}
+function setPlace(name) {
+  place = name; Y.group.visible = name === 'yard'; LANE.group.visible = name === 'lane'; WALLS = name === 'yard' ? Y.WALLS : LANE.WALLS;
+  for (const p of Object.values(P)) p.m.visible = p.place === name;
+  scene.background.set(0x9fd0ea); renderBoard();
+}
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
@@ -100,7 +113,7 @@ function makeBody(sc) {
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(gltf.scene);
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
-  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0 };
+  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: c.place || 'yard' }; m.visible = P[id].place === place;
   MARKS.add(P[id]);
 }
 
@@ -108,7 +121,7 @@ function addPerson(id, gltf) {
 let stage = 0;
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
-  where: (id) => (P[id] ? [P[id].x, P[id].z] : id === 'crow' ? [6.4, 9.2] : null),
+  where: (id) => (P[id] ? (P[id].place === place ? [P[id].x, P[id].z] : null) : id === 'crow' && place === 'yard' ? [6.4, 9.2] : null),
   player: () => [state.x, state.z],
   advance: (n) => setStage(n), onGoal: setGoal,
 });
@@ -118,6 +131,7 @@ function setStage(n) {
   if (n === 10) unlock('joy');
   if (n === 13) setTimeout(ringBell, 600);
   if (n === 14) { unlock('passing'); chapterEnd(); }
+  if (n === 22) { unlock('chain'); chapterEnd2(); }
 }
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
@@ -152,7 +166,7 @@ function startTalk(n) {
   if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
-  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock('horse'); STORY.done(id); } },
+  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock('horse'); if (CLAIMS[id]) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); } },
     () => { talking = null; busy = false; TC.end(); DC.end(); },
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
@@ -161,9 +175,15 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-function showChapters() { chapters({ best: 0, done: () => stage >= 14, teacher: false, choose: () => { closeAll(); }, toggle: () => {}, erase }); }
+function showChapters() { chapters({ best: stage >= 14 ? 1 : 0, done: (i) => (i === 0 ? stage >= 14 : stage >= 22), teacher: false, choose: (c) => { closeAll(); if (c.id === 'lane') startChapter2(); }, toggle: () => {}, erase }); }
+function startChapter2() {
+  closeAll(); setPlace('lane'); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
+}
+function chapterEnd2() {
+  setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Chapter 3 is still being made.'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+}
 function chapterEnd() {
-  setTimeout(() => card('Chapter 1 is finished!', ['This is the first part of Mr Brown, 1970.', 'The next chapters are still being made.'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => card('Chapter 1 is finished!', ['The word is out, and it is already running down the road.', 'Now you help it travel.'], [['Chapter 2: Pass the Word', startChapter2], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
 $('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
@@ -179,7 +199,7 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, startChapter2, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
@@ -190,16 +210,15 @@ async function devTests() {
   const W = innerWidth, Hh = innerHeight;
   if (test === 'audit' || all) {
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
-    const people = Object.values(P).map(pp);
-    const r = auditPlace({
-      passage: false, props: false, id: 'yard', snap: snapMeshes(Y.group), npcs: people, people, walls: WALLS, groundAt: () => 0,
-      bounds: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: { x: Y.spots.start[0], z: Y.spots.start[1] },
-      actions: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }, ...Object.values(P).map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))],
-    });
-    const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT yard ' + errs.length, ...errs);
+    const spec = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [] } };
+    for (const [name, sp] of Object.entries(spec)) {
+      const people = Object.values(P).filter((p) => p.place === name).map(pp);
+      const r = auditPlace({ passage: false, props: false, id: name, snap: snapMeshes(sp.g), npcs: people, people, walls: sp.walls, groundAt: () => 0, bounds: sp.b, start: { x: sp.start[0], z: sp.start[1] }, actions: [...sp.acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+      const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT ' + name + ' ' + errs.length, ...errs);
+    }
   }
   if (test === 'flow' || all) {
-    const r = flowTest(STORY, { place: () => {}, start: () => [Y.spots.start[0], Y.spots.start[1]] }); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
+    const r = flowTest(STORY, { place: (st) => setPlace(st >= 20 ? 'lane' : 'yard'), start: (st) => (st >= 20 ? LANE.spots.start : Y.spots.start) }); setPlace('yard'); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
   }
   /* held items: this chapter has nothing to carry, so there is nothing to check yet */
   if (test === 'held' || all) out.push('HELD 0 (nothing is carried in Chapter 1)');
@@ -209,15 +228,16 @@ async function devTests() {
   if (test === 'layout' || all) {   /* open each UI state and check no two visible things overlap, nothing is cut off or off the screen (docs/TESTING.md). Run at 390x800, 667x375, 800x500 and 1280x720. */
     const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
     $('title').hidden = true; $('hud').hidden = false; state.started = true;
-    const IDS = ['goal', 'topr', 'talk', 'act', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place'];
+    const IDS = ['goal', 'topr', 'talk', 'act', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place', 'rboard'];
     const rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { id, r, e } : null; };
     const found = [];
     const check = (name) => { const L = IDS.map(rect).filter(Boolean);
       for (const a of L) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) found.push(`${W}x${Hh} ${name}: ${a.id} is off the screen`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') found.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
       for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) found.push(`${W}x${Hh} ${name}: ${L[i].id} overlaps ${L[j].id} by ${ox | 0}x${oy | 0}`); } };
-    const reset = () => { closeAll(); for (const id of ['talk', 'act', 'toast']) $(id).hidden = true; $('hint').hidden = true; cineBars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('sub').textContent = ''; };
+    const reset = () => { closeAll(); for (const id of ['talk', 'act', 'toast', 'rboard']) $(id).hidden = true; $('hint').hidden = true; cineBars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('sub').textContent = ''; };
     const settle = () => new Promise((r) => setTimeout(r, 600));
     reset(); setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 1 of 3.'); showHint(); toast('New journal page: The Three-Foot Horse'); $('act').hidden = false; $('act').textContent = LOOKS.crow.label; await settle(); check('play: goal, hint, toast, look button');
+    reset(); setPlace('lane'); claims.splice(0, claims.length, ...Object.values(CLAIMS).slice(0, 4)); renderBoard(); setGoal('Tell five people the word: 4 of 5.'); showHint(); toast('New journal page: How the story changed'); await settle(); check('lane: board, goal, hint, toast'); claims.length = 0; setPlace('yard');
     reset(); $('talk').hidden = false; $('talk').textContent = 'Talk to Granny Ivy'; setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 2 of 3.'); showHint(); await settle(); check('play: talk button and hint');
     reset(); dialogue('Granny Ivy', [{ who: 'Granny Ivy', text: 'True is for the newspaper. Stories are for the night, child, and they do change.' }], () => {}, () => {}); await settle(); check('dialogue');
     reset(); cineBars(true); $('sub').textContent = 'The school bell rings. Every head turns to the road.'; $('sub').classList.remove('dim'); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('look inside the bars');
@@ -251,7 +271,7 @@ function frame(t) {
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */
   nearP = null; let nd = 2.6;
-  if (quiet) for (const p of Object.values(P)) { const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearP = p; } }
+  if (quiet) for (const p of Object.values(P)) { if (!p.m.visible) continue; const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearP = p; } }
   /* people turn to face the player when near or talking, and are grounded; their clips advance */
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z);

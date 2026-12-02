@@ -94,6 +94,18 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks wired (2 December 2026, dev build):** `?test=audit` (place audit) reports 0 for the yard after three real faults were fixed (a floating board, a bell hanging inside its post, a flavour line naming another person); `?test=flow` reports FLOW 0; `?test=layout` reports 0 at 390x800, 667x375, 800x500 and 1280x720 (play, dialogue, look bars, card, and the Journal, Chapters and credits panels on top); `?test=held` has nothing to check yet. `?test=skin` prints the face colours in the game's light: Winnie mean 119,78,51; Miss Lyn 117,79,54; Granny Ivy 114,75,51 (skin factor 1.55). **Not yet compared with the target in `docs/PIPELINE.md` ("Skin")**, so skin is not signed off. **Not wired yet:** `cloth`, `walkers`, `resume`, and the autoplayer.
 
+## Chapter 2, "Pass the Word" (first slice, 2 December 2026)
+
+**Playable:** a second place, the lane (`src/lane.js`: houses with zinc roofs, a standpipe, a shop counter, a washing line, all boxes, **not modelled on a real lane or a 1970 photograph**), and five people who each take your word and pass it on with a change: Auntie Dell (four crows, for Mr Brown), Mr Hinds (a hearse), Cecil (a policeman shot at it), Dawn (a little crow in a red coat said sorry) and Winnie (six wheels, and you saw it). Each change goes on the on-screen **Rumour board** (the order does not matter). Then stage 22 and a chapter card. A journal page, "How the story changed", unlocks with its source. The Chapters list now has two chapters; the Chapter 1 end card offers Chapter 2.
+
+**Where the changes come from:** the red-coated crow that said sorry and the policeman shot at in Spanish Town are claims reported by the Gleaner in 2024 (the police denied the shooting). The others (four crows, a hearse, six wheels, "Joy saw it") are the game's own imagined retellings, and the journal says people's words are imagined. Auntie Dell, Mr Hinds, Cecil, Dawn and Winnie are fictional.
+
+**Checks after Chapter 2 was added:** `?test=audit` 0 for the yard and the lane; `?test=flow` 0 (both chapters); `?test=layout` 0 at all four sizes (a hint overlapping the board on a phone was found and fixed). Driven end to end in a browser, no script errors.
+
+**Bodies for Chapter 2 are reused and not yet looked at in full:** Auntie Dell `aj_mum` and Mr Hinds `aj_hines` (Air Jamaica 1969), Cecil `sel_levi66`, Dawn `sel_girl66` and Winnie `sel_boy66` (Selassie 1966). They have **not had the full character check (rule 15)**, and `aj_mum` and `aj_hines` need a look for airline clothing, as Air Jamaica's Marcia had.
+
+**Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
+
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do
