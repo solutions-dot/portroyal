@@ -8,6 +8,8 @@
      reveal.shoe(k)   a shoe left in the road rolls to a stop
    The coffin and the crows are only what the crowd imagines (CLAUDE.md rule 4, Folklore): they are hidden until the tale look plays. */
 import * as THREE from 'three';
+import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
+import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { makeCrow } from './yard.js';
@@ -21,12 +23,12 @@ export function buildParade(root) {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
-  const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), cols = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6, 0xd6c3b0], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
+  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0e6c8, 0xe2d3b0, 0xd2dcc6, 0xe8d6ae, 0xdccab8], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* shop fronts: two rows of low buildings, each with a shutter door, an awning and a zinc roof */
   for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
     const x = -36 + i * 9.5, z = side * 8.6, w = 9;
-    box(w, 4.2, 6.5, x, 2.1, z, mat(cols[(i + (side > 0 ? 2 : 0)) % cols.length])); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
-    const r = box(w + 0.5, 0.2, 7.2, x, 4.3, z, zinc); r.rotation.x = side * 0.05;
+    const sb = box(w, 4.2, 6.5, x, 2.1, z, buildingMat('plaster', { tint: cols[(i + (side > 0 ? 2 : 0)) % cols.length] })); sb.geometry = worldUV(sb.geometry, 2.4); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
+    const r = box(w + 0.5, 0.2, 7.2, x, 4.3, z, zinc); r.rotation.x = side * 0.05; r.geometry = roofUV(r.geometry, 0.8, 1.2);
     const fz = z - side * 3.25;   /* the face toward the road */
     box(3.2, 2.5, 0.12, x - 1.6, 1.25, fz - side * 0.04, shut);
     const a = box(4.2, 0.12, 1.3, x - 1.6, 2.9, fz - side * 0.62, mat(awn[(i + (side > 0 ? 1 : 0)) % awn.length])); a.rotation.x = side * 0.16;

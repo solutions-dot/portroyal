@@ -156,7 +156,9 @@ Done with the shared engine modules, not our own copies (rule 10):
 
 **Checks after this pass:** audit found two trees growing up through the last shops on the road (moved); then 0 in all six chapters; flow 0; layout 0 at all four sizes. Looked at by eye: the yard (two views), the lane, the road and the dusk road.
 
-**Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
+**Pass 2, surfaces (2 December 2026):** the school block and the road's shops are dressed in the shared plaster picture (`engine/building-tex.js`), the lane's board houses in weathered painted boards (`engine/house-detail.js` `paintedBoards`), and every roof and the yard fence in weathered corrugated zinc with ridges and rust (`weatherZinc`). `shared-tex.json` lists `tex_1700`. Audit, flow and layout still 0.
+
+**Still plain, to do in the next passes (the fence and walls are now done):** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
 
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
 

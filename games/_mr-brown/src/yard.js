@@ -9,6 +9,8 @@
      bell   the bell Group (swings for the Bell film)
      crow   a John Crow, perched, as an Object3D (its parts are plain meshes) */
 import * as THREE from 'three';
+import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
+import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 
@@ -58,10 +60,10 @@ export function buildYard(root) {
   line.rotation.x = -Math.PI / 2; line.position.set(0, 0.02, 16.5); scene.add(line);
 
   /* the classroom block along the north side: cream walls, green louvre doors and shutters, a zinc roof, three steps */
-  const cream = mat(0xece3c8), green = mat(0x3f7a4f), zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 });
-  box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream);
+  const cream = buildingMat('plaster', { tint: 0xf3e8cc }), green = mat(0x3f7a4f), zinc = weatherZinc({ tint: [162, 166, 162], rust: 0.4, seed: 2 });   /* plaster from the shared building pictures, weathered corrugated zinc (engine/building-tex.js, engine/house-detail.js) */
+  const blk = box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream); blk.geometry = worldUV(blk.geometry, 2.4);
   wall(-15.3, -17.3, 9.3, -9.7);
-  const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07;
+  const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07; roof.geometry = roofUV(roof.geometry, 0.8, 1.2);
   for (let i = 0; i < 6; i++) {
     const x = -12 + i * 4;
     box(scene, 1.5, 1.2, 0.12, x, 2.0, -9.94, green);              /* louvre shutter, closed */
@@ -71,12 +73,12 @@ export function buildYard(root) {
   for (let i = 0; i < 3; i++) box(scene, 3.4, 0.16, 0.5, 2.8, 0.08 + i * 0.16, -9.4 + (2 - i) * 0.5 - 0.5, mat(0xc4baa0));   /* steps */
 
   /* the fence along the road: zinc sheets with a gate gap at x -1.8 to 3.0 */
-  const sheet = mat(0xbcc5c7, 0.65, { metalness: 0.05 });
-  const fenceRun = (x0, x1) => { const w = x1 - x0; box(scene, w, 1.9, 0.1, (x0 + x1) / 2, 0.95, 10, sheet); wall(x0, 9.9, x1, 10.1); for (let x = x0; x <= x1; x += 2.5) box(scene, 0.14, 2.1, 0.14, x, 1.05, 10, mat(0x5b4a38)); };
+  const sheet = weatherZinc({ tint: [170, 174, 170], rust: 0.55, seed: 5 });
+  const fenceRun = (x0, x1) => { const w = x1 - x0; const fs = box(scene, w, 1.9, 0.1, (x0 + x1) / 2, 0.95, 10, sheet); fs.geometry = worldUV(fs.geometry, 0.8); wall(x0, 9.9, x1, 10.1); for (let x = x0; x <= x1; x += 2.5) box(scene, 0.14, 2.1, 0.14, x, 1.05, 10, mat(0x5b4a38)); };
   fenceRun(-19, -1.8); fenceRun(3.0, 19);
   box(scene, 0.16, 2.4, 0.16, -1.8, 1.2, 10, mat(0x4a3a2a)); box(scene, 0.16, 2.4, 0.16, 3.0, 1.2, 10, mat(0x4a3a2a));   /* gate posts */
-  box(scene, 0.1, 1.9, 24, -19, 0.95, -2, sheet); wall(-19.1, -14, -18.9, 10);                                       /* side fences */
-  box(scene, 0.1, 1.9, 24, 19, 0.95, -2, sheet); wall(18.9, -14, 19.1, 10);
+  { const f1 = box(scene, 0.1, 1.9, 24, -19, 0.95, -2, sheet); f1.geometry = worldUV(f1.geometry, 0.8); } wall(-19.1, -14, -18.9, 10);                                       /* side fences */
+  { const f2 = box(scene, 0.1, 1.9, 24, 19, 0.95, -2, sheet); f2.geometry = worldUV(f2.geometry, 0.8); } wall(18.9, -14, 19.1, 10);
 
   /* a low hedge inside the fence, from the shared engine's leafy bush (engine/flora.js). Hibiscus flowers are still to do. */
   for (let x = -17.5, i = 1; x < 18; x += 1.9, i++) { if (x > -2.9 && x < 4.2) continue; const bh = bush(i, 1.0 + 0.35 * Math.abs(Math.sin(x * 1.7))); bh.position.set(x, 0, 9.1); scene.add(bh); }

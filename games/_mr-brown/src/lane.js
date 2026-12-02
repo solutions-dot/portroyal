@@ -2,6 +2,8 @@
    washing line. A first stand-in built from boxes, NOT modelled on a real lane or a 1970 photograph (CLAUDE.md rule 3); docs/games/mr-brown.md
    lists that as work to do. Nothing political: no slogans, no party colours. x east, z south, y up. */
 import * as THREE from 'three';
+import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
+import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -11,12 +13,12 @@ export function buildLane(root) {
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [24, 12], [201, 179, 137]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(44, 7), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [9, 1.5], [196, 172, 126], { ruts: true }), roughness: 1 })); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; g.add(lane);
-  const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), door = mat(0x3f7a4f);
-  const colours = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6];
+  const zinc = weatherZinc({ tint: [156, 160, 156], rust: 0.6, seed: 3 }), door = mat(0x3f7a4f);
+  const PAINTS = [[226, 214, 184], [206, 190, 150], [186, 205, 184], [220, 196, 150], [200, 214, 214]];   /* wooden board houses, painted and weathered (engine/house-detail.js paintedBoards) */
   const house = (x, side, w, i) => {
-    const z = side * 6.4, h = 3.0, c = mat(colours[i % colours.length]);
-    box(w, h, 5.6, x, h / 2, z, c); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
-    const r = box(w + 0.6, 0.18, 6.4, x, h + 0.1, z, zinc); r.rotation.x = side * 0.06;
+    const z = side * 6.4, h = 3.0, c = paintedBoards({ paint: PAINTS[i % PAINTS.length], boards: 7, wear: 0.5, seed: i + 1 });
+    const bd = box(w, h, 5.6, x, h / 2, z, c); bd.geometry = worldUV(bd.geometry, 7 * 0.15); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
+    const r = box(w + 0.6, 0.18, 6.4, x, h + 0.1, z, zinc); r.rotation.x = side * 0.06; r.geometry = roofUV(r.geometry, 0.8, 1.2);
     const fz = z - side * 2.8;   /* the face toward the lane */
     box(1.0, 2.1, 0.1, x - w * 0.2, 1.05, fz - side * 0.02, door); box(1.1, 0.9, 0.1, x + w * 0.22, 1.7, fz - side * 0.02, door);
   };
