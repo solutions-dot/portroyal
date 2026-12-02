@@ -30,7 +30,7 @@ export function buildYard(scene) {
   line.rotation.x = -Math.PI / 2; line.position.set(0, 0.02, 16.5); scene.add(line);
 
   /* the classroom block along the north side: cream walls, green louvre doors and shutters, a zinc roof, three steps */
-  const cream = mat(0xece3c8), green = mat(0x3f7a4f), zinc = mat(0x9aa6ab, 0.55, { metalness: 0.35 });
+  const cream = mat(0xece3c8), green = mat(0x3f7a4f), zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 });
   box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream);
   wall(-15.3, -17.3, 9.3, -9.7);
   const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07;
@@ -44,7 +44,7 @@ export function buildYard(scene) {
   box(scene, 8, 0.12, 0.12, -9, 2.9, -9.7, mat(0x6b5a40));          /* a painted board, blank: no words yet */
 
   /* the fence along the road: zinc sheets with a gate gap at x -1.8 to 3.0 */
-  const sheet = mat(0xa7b0b3, 0.6, { metalness: 0.3 });
+  const sheet = mat(0xbcc5c7, 0.65, { metalness: 0.05 });
   const fenceRun = (x0, x1) => { const w = x1 - x0; box(scene, w, 1.9, 0.1, (x0 + x1) / 2, 0.95, 10, sheet); wall(x0, 9.9, x1, 10.1); for (let x = x0; x <= x1; x += 2.5) box(scene, 0.14, 2.1, 0.14, x, 1.05, 10, mat(0x5b4a38)); };
   fenceRun(-19, -1.8); fenceRun(3.0, 19);
   box(scene, 0.16, 2.4, 0.16, -1.8, 1.2, 10, mat(0x4a3a2a)); box(scene, 0.16, 2.4, 0.16, 3.0, 1.2, 10, mat(0x4a3a2a));   /* gate posts */
@@ -84,11 +84,18 @@ export function buildYard(scene) {
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin); head.position.set(0, 0.58, -0.3); head.name = 'head'; crow.add(head);
   const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), beak); bk.rotation.x = -Math.PI / 2 - 0.35; bk.position.set(0, 0.55, -0.4); crow.add(bk);
   const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.34), black); tail.position.set(0, 0.07, 0.4); tail.rotation.x = 0.2; crow.add(tail);
-  crow.position.set(6.4, 2.1, 10); crow.rotation.y = Math.PI * 0.85; scene.add(crow);
+  crow.position.set(6.4, 2.1, 10); crow.rotation.y = Math.PI * 0.12; scene.add(crow);
 
+  /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
+     the bell swings on its post and settles */
+  const headM = crow.getObjectByName('head'), wL = crow.getObjectByName('wingL'), wR = crow.getObjectByName('wingR');
+  const reveal = {
+    crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); headM.rotation.y = -0.9 * Math.min(1, k * 1.4); headM.rotation.z = 0.25 * e; wL.rotation.z = 0.18 + 0.7 * e; wR.rotation.z = -0.18 - 0.7 * e; },
+    bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
+  };
   const spots = {
     start: [0.6, 8.0], gate: [0.6, 7.2], steps: [2.8, -7.4], bench: [7.2, -6.6],
     bell: [-1.5, -2], crowPost: [6.4, 10],
   };
-  return { ground, WALLS, spots, bell, crow };
+  return { ground, WALLS, spots, bell, crow, reveal };
 }

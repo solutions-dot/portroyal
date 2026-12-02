@@ -71,7 +71,7 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 
 Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/_mr-brown/` (the underscore keeps it out of the live build). It is not a finished chapter.
 
-**Done:** a school yard and road built from boxes (`src/yard.js`), three people (`src/content.js`), their talks in standard English, the story table through `engine/story.js` (talk to three people, count on screen, then stage 12), the gold ground arrow (`engine/guide.js`), first-person movement with touch and keys, tap a person to talk, `engine/storyvoice.js` and `engine/gesture.js` wired. Driven end to end in a browser (3 of 3 talks, goal updates, no script errors; the only 404 is the voice index, because no voices are recorded yet).
+**Done:** a school yard and road built from boxes (`src/yard.js`), three people (`src/content.js`), their talks in standard English, the story table through `engine/story.js` (talk to three people, count on screen, then stage 12), the gold ground arrow (`engine/guide.js`), first-person movement with touch and keys, tap a person to talk, `engine/storyvoice.js` and `engine/gesture.js` wired. Added on 2 December 2026 (second pass): the talk camera (`engine/talk-cam.js`, chest framing), the gold talk marks over the people the step needs, the **John Crow look** (a close-up with bars, the skip X, a rustle sound and a short story line, `engine/lookshot.js`) and **the Bell** (the school bell swings and rings, every head turns to the road, a low rumble is named in the caption), then the chapter's last stage. Driven end to end in a browser (3 of 3 talks, the look, the bell, the final stage 14, no script errors; the only 404 is the voice index, because no voices are recorded yet).
 
 **Bodies are reused, none are new** (no Blender or MakeHuman setup was in this environment when the slice was built; `bpy` 5.3.0 and the MakeHuman data have since been installed, MPFB not yet):
 
@@ -85,12 +85,14 @@ Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/_mr-b
 These are 1966 recipes standing in for October 1970. **Stand-in, to be checked** against 1970 photographs (rule 3) and looked at fully with `node tools/review/full-check.mjs` (rule 15) before this is called done.
 
 **Faults seen by eye in the first slice (not yet fixed):**
-- The talk box covers the speaker's body: the talk camera (`engine/talk-cam.js`, rule 19) is not wired.
+- The talk box still hides the speaker's lower body (the chest and hands show above it, as the standard intends).
+- **The John Crow is a stand-in** made of boxes, spheres and a cylinder neck (`src/yard.js`): it must be modelled on photographs of a real turkey vulture (rule 3) and rigged.
+- **The Bell is a look, not yet a full film:** it has no music bed (rule 16), no real rumble sound, and its skip shows no What happened card (`read` is not wired).
 - The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
 - The fence reads as a dark grey wall in the distance.
-- No gold talk marks (`engine/marks.js`), no Journal, Chapters or Exit buttons (rule 11), no voices.
+- No Journal, Chapters or Exit buttons (rule 11), no voices.
 
-**Still to do for Chapter 1:** the John Crow look (rule 13, `engine/lookshot.js`), the Bell film with its score (rule 16), the journal pages, voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
+**Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), the journal pages, voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do
 

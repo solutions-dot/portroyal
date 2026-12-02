@@ -13,10 +13,14 @@ import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
-import { yawTo, angleDiff } from '../../../engine/talk-cam.js';
+import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
+import { headTop, markAt, showTalkMark } from '../../../engine/marks.js';
+import { createLookShot } from '../../../engine/lookshot.js';
+import { cineBars } from '../../../engine/cinebars.js';
+import { lookSound } from '../../../engine/look-sounds.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { buildYard } from './yard.js';
-import { CAST, TALKS, FLAVOUR, STEPS, NAMES } from './content.js';
+import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS } from './content.js';
 
 /* every spoken line, card and look line goes through ONE module (engine/storyvoice.js; tests/story-voice.mjs) */
 const SV = createStoryVoice();
@@ -102,11 +106,39 @@ let stage = 0, nearId = null;
 function setGoal(t) { $('goal').textContent = t || ''; }
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
-  where: (id) => (P[id] ? [P[id].x, P[id].z] : null),
+  where: (id) => (P[id] ? [P[id].x, P[id].z] : id === 'crow' ? [6.4, 9.2] : null),
   player: () => [state.x, state.z],
   advance: (n) => setStage(n), onGoal: setGoal,
 });
-function setStage(n) { stage = n; STORY.sync(n); if (n === 12) { uiSound('goal'); } }
+STORY.shows('crow', () => Y.reveal.crow(1));   /* the visible change of the look (also on restore) */
+function setStage(n) { stage = n; STORY.sync(n); if (n === 13) setTimeout(ringBell, 600); }
+const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
+const markTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8b23a'; g.strokeStyle = '#fff3c4'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(32, 4); g.lineTo(54, 32); g.lineTo(32, 60); g.lineTo(10, 32); g.closePath(); g.fill(); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const MARK_K = 0.34, marks = {};
+function markFor(id) { return marks[id] || (marks[id] = (() => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex, transparent: true, depthWrite: false, fog: false })); m.scale.set(MARK_K, MARK_K, 1); m.visible = false; scene.add(m); return m; })()); }
+/* the looks: a close-up action with bars, sound and short story lines (engine/lookshot.js, rule 13) */
+const sub = $('cinesub');
+const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
+const LS = createLookShot({
+  camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
+  bars: (on) => { cineBars(on); if (!on) { sub.hidden = true; } }, say: (t) => { sub.textContent = t || ''; sub.hidden = !t; },
+  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  sound: (n) => lookSound(n), quick: () => false, reduced: false, home: homeEye,
+  level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
+});
+async function lookAt(id) {
+  const L = LOOKS[id]; $('act').hidden = true;
+  await LS.play({ view: L.view, reveal: (k) => Y.reveal[id](k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
+  await LS.back(); STORY.done(id);
+}
+let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
+async function ringBell() {
+  const L = LOOKS.bell; turnRoad = true;
+  await LS.play({ view: L.view, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
+  await LS.back(); turnRoad = false; setStage(14);
+}
+$('act').onclick = () => lookAt('crow');
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
 /* ---------- talking: one line at a time; 'You' is Joy; the x, Escape or a tap outside ends it ---------- */
@@ -116,7 +148,7 @@ function startTalk(id) {
   let lines, story = false;
   if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
-  talk = { id, lines, i: 0, story }; busy = true; keys.clear(); uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine();
+  talk = { id, lines, i: 0, story }; TC.begin(); busy = true; keys.clear(); uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine();
 }
 function showLine() {
   const s = talk.lines[talk.i], me = s.who === 'You'; SV.line(s.who, s.text, me);
@@ -125,7 +157,7 @@ function showLine() {
 }
 function nextLine() { uiSound('tap'); talk.i++; if (talk.i >= talk.lines.length) { endTalk(true); return; } showLine(); }
 function endTalk(finished) {
-  const t = talk; busy = false; talk = null; $('dialogue').hidden = true; DC.end(); SV.stop();
+  const t = talk; TC.end(); busy = false; talk = null; $('dialogue').hidden = true; DC.end(); SV.stop();
   if (t && finished && t.story) STORY.done(t.id);
 }
 function leaveTalk() { if (talk && !$('dialogue').hidden) endTalk(false); }
@@ -166,16 +198,21 @@ function frame(t) {
   /* people turn to face the player when near or talking, and are grounded; their clips advance */
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z), near = (nearId === p.id) || (talk && talk.id === p.id);
-    if (near) { let e = angleDiff(p.obj.rotation.y, want); p.obj.rotation.y += e * Math.min(1, dt * 5); }
+    if (turnRoad) p.obj.rotation.y += angleDiff(p.obj.rotation.y, 0) * Math.min(1, dt * 2.2);
+    else if (near) { let e = angleDiff(p.obj.rotation.y, want); p.obj.rotation.y += e * Math.min(1, dt * 5); }
     groundFeet(p.obj); if (p.obj.userData.anim) p.obj.userData.anim.tick(dt);
   }
   for (const mx of mixers) mx.update(dt);
   /* while you talk the camera eases to face the speaker */
-  if (talk) { const p = P[talk.id], want = yawTo(state.x, state.z, p.x, p.z); state.yaw += angleDiff(state.yaw, want) * Math.min(1, dt * 4); state.pitch *= 1 - Math.min(1, dt * 3); }
+  const sh = talk ? speakerHead(P[talk.id].obj) : null, camY = TC.eye(1.6, sh, dt);
+  if (talk) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
+  for (const p of Object.values(P)) { const m = markFor(p.id), on = showTalkMark(STORY.marked(p.id), nearId === p.id) && !busy; m.visible = on; if (on) m.position.set(p.x, markAt(headTop(p.obj) || 1.9, MARK_K), p.z); }
+  const nearCrow = state.started && !busy && STORY.needs('crow') && Math.hypot(state.x - 6.4, state.z - 9.2) < 3.4; $('act').hidden = !nearCrow; if (nearCrow) $('act').textContent = LOOKS.crow.label;
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, !busy && state.started);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
-  camera.position.set(state.x, 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
+  if (LS.tick(dt)) { renderer.render(scene, camera); return; }   /* a look drives the camera */
+  camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);

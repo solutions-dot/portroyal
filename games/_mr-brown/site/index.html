@@ -27,6 +27,7 @@
   #goal{position:absolute;left:16px;top:16px;max-width:min(24rem,calc(100% - 170px));background:rgba(16,34,43,.86);padding:.55em .85em;border-left:4px solid var(--brass);border-radius:0 6px 6px 0;margin:0}
   #sound{position:absolute;right:16px;top:16px}
   #talk{position:absolute;right:16px;bottom:24px}
+  #act{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;max-width:calc(100% - 32px)}
   #dialogue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(40rem,calc(100% - 32px));background:rgba(16,34,43,.95);border-top:4px solid var(--brass);border-radius:6px;padding:1rem 1.15rem;display:flex;flex-direction:column;gap:.7rem}
   #who{font-family:var(--display);color:var(--brass);margin:0;font-size:1.2rem;padding-right:40px}
   #line{margin:0;font-size:1.1rem}
@@ -53,6 +54,7 @@
   <p id="goal"></p>
   <button id="sound" class="btn ghost">Sound on</button>
   <button id="talk" class="btn" hidden>Talk</button>
+  <button id="act" class="btn" hidden></button>
   <div id="dialogue" role="dialog" aria-labelledby="who" hidden>
     <button id="dclose" aria-label="Stop talking">&times;</button>
     <p id="who"></p>
@@ -60,6 +62,7 @@
     <button id="next" class="btn">Next</button>
   </div>
 </div>
+<div id="cinesub" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>
