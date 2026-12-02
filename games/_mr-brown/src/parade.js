@@ -14,7 +14,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 import { car } from '../../../engine/cars.js';
-import { makeCrow } from './yard.js';
+import { makeCrow, makeFlier } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -76,15 +76,15 @@ export function buildParade(root) {
   const crows = [];
   /* a mourner's coat for a crow (the bird is 0.62 m tall, faces +z; its head and bill stand out of the collar, its legs below the hem): a lathed cloak, a white collar, two lapels and three brass buttons */
   const coatFor = (colour) => {
-    const c = new THREE.Group(), cm = mat(colour, 0.85), prof = [[0.12, 0.15], [0.2, 0.16], [0.3, 0.2], [0.38, 0.19], [0.46, 0.14], [0.52, 0.085], [0.52, 0.0]].map(([y, r]) => new THREE.Vector2(r, y));
-    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), cm); body.scale.set(1.0, 1, 1.18); body.position.set(0, 0, -0.01); c.add(body);
+    const c = new THREE.Group(), cm = mat(colour, 0.85), prof = [[0.13, 0.135], [0.22, 0.15], [0.31, 0.172], [0.39, 0.16], [0.46, 0.12], [0.515, 0.08], [0.515, 0.0]].map(([y, r]) => new THREE.Vector2(r, y));
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), cm); body.scale.set(1.0, 1, 1.1); body.position.set(0, 0, -0.01); c.add(body);
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), mat(0xeeeadf, 0.7)); collar.scale.z = 1.1; collar.position.set(0, 0.51, 0.0); c.add(collar);
-    for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.012), mat(colour === 0xb0362e ? 0x7d2018 : 0x14171f, 0.7)); lap.position.set(0.05 * sx, 0.37, 0.215); lap.rotation.set(-0.12, 0, -0.35 * sx); c.add(lap); }
-    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xc9a43a, 0.3, { metalness: 0.8 })); bt.position.set(0, 0.33 - i * 0.07, 0.238 - i * 0.008); c.add(bt); }
+    for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.012), mat(colour === 0xb0362e ? 0x7d2018 : 0x14171f, 0.7)); lap.position.set(0.05 * sx, 0.37, 0.19); lap.rotation.set(-0.12, 0, -0.35 * sx); c.add(lap); }
+    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xc9a43a, 0.3, { metalness: 0.8 })); bt.position.set(0, 0.33 - i * 0.07, 0.205 - i * 0.004); c.add(bt); }
     return c;
   };
-  for (const [cx, big, coat] of [[-0.55, 1.7, 0x1f2430], [0.55, 1.7, 0x1f2430], [0, 1.2, 0xb0362e]]) {
-    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, 0); c.rotation.y = -Math.PI / 2;   /* facing the way the coffin rolls, west (-x) */
+  for (const [cx, big, coat, ry] of [[-0.55, 1.7, 0x1f2430, -0.75], [0.55, 1.7, 0x1f2430, -0.45], [0, 1.2, 0xb0362e, 0.05]]) {
+    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, cx === 0 ? 0.08 : 0); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from: the bare red heads, collars and buttons face you */
     c.add(coatFor(coat));
     if (big > 1.5) { const top = new THREE.Group(), hm = mat(0x111116, 0.5); const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), hm); cyl.position.y = 0.055; const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), hm); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.059, 0.059, 0.02, 14), mat(0x6b6b74, 0.6)); band.position.y = 0.012; top.add(cyl, brim, band); top.position.set(0, 0.6, 0.1); top.rotation.x = -0.25; c.add(top); }
     coffin.add(c); crows.push(c);
@@ -93,7 +93,7 @@ export function buildParade(root) {
   const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), mat(0x14141a)); hat.position.set(0, 0.66, 0.1); hat.rotation.x = -0.25; crows[2].add(hat);
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
-  const shoe = new THREE.Group(); const sole = box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), shoe); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), shoe); shoe.position.set(22, 0, 1.5); g.add(shoe);
+  const shoe = new THREE.Group(); shoe.position.set(22, 0, 1.5); g.add(shoe);
   const barrow = new THREE.Group(), bwood = mat(0x7a5c3a), bmetal = mat(0x3d4a52, 0.5, { metalness: 0.5 });   /* an upturned market barrow: a deep tray, two long handles, two legs and an iron-tyred wheel */
   const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 0.34, 4, 1), bmetal); tray.rotation.y = Math.PI / 4; tray.scale.set(1.0, 1, 0.78); tray.position.set(0.05, 0.52, 0); barrow.add(tray);
   for (const sz of [-0.2, 0.2]) { box(1.5, 0.045, 0.045, -0.55, 0.34, sz, bwood, barrow); box(0.05, 0.34, 0.05, -1.25, 0.17, sz, bwood, barrow); }
@@ -105,20 +105,30 @@ export function buildParade(root) {
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
   for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, 0.02, z); const m = box(len, 0.01, 0.07, len / 2, 0, 0, mat(0x2a2926, 1), pivot); tracks.add(pivot); strips.push({ pivot, len }); }
-  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = makeCrow(); c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow(), fl = makeFlier(); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
   /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
+  /* a man's leather shoe: a rounded sole, a heel, a rounded upper with a dark opening and laces */
+  const shoeMesh = (col = 0x4a3322) => { const sh = new THREE.Group(), lea = mat(col, 0.55), sol = mat(0x1e1712, 0.8);
+    const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 14), sol); sole.scale.set(2.7, 1, 1); sole.position.y = 0.01; sh.add(sole);
+    box(0.06, 0.03, 0.09, -0.12, 0.025, 0, sol, sh);   /* the heel */
+    const up = new THREE.Mesh(new THREE.SphereGeometry(0.06, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), lea); up.scale.set(1.55, 1.15, 0.92); up.position.set(0.055, 0.02, 0); sh.add(up);   /* the toe and vamp */
+    const qt = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.055, 0.075, 16, 1, true), lea); qt.scale.set(1.35, 1, 1); qt.position.set(-0.075, 0.057, 0); sh.add(qt);   /* the quarter round the heel */
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.01, 12), mat(0x0d0a08, 1)); hole.scale.set(1.75, 1, 1.25); hole.position.set(-0.075, 0.09, 0); sh.add(hole);
+    for (let i = 0; i < 3; i++) box(0.006, 0.006, 0.05, 0.0 + i * 0.02, 0.088 - i * 0.008, 0, mat(0xd8cfb8, 0.8), sh);   /* laces */
+    return sh; };
+  shoe.add(shoeMesh(0x5a3a22));   /* the shoe you look at in Chapter 3 */
   const litter = [];
   const drop = (m, x, z, ry = 0) => { m.position.set(x, m.position.y, z); m.rotation.y = ry; m.visible = false; g.add(m); litter.push({ m, x }); };
-  for (const [x, z, ry] of [[24, -1.4, 0.4], [21, 2.2, 2.0], [17.5, -0.4, 4.1], [14.2, 1.1, 1.2], [11.6, -2.3, 5.2], [9.4, 2.6, 0.2]]) { const sh = new THREE.Group(); box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), sh); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), sh); drop(sh, x, z, ry); }
+  for (const [x, z, ry] of [[24, -1.4, 0.4], [23.6, 2.7, 2.0], [17.5, -0.4, 4.1], [14.2, 1.1, 1.2], [11.6, -2.3, 5.2], [9.4, 2.6, 0.2]]) { drop(shoeMesh([0x4a3322, 0x1c1a18, 0x6b3a22][Math.round(x) % 3]), x, z, ry); }
   for (const [x, z] of [[18.6, 1.8], [12.8, -1.7]]) { const hat = new THREE.Group(); const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 16), mat(0x8a7a5a)); brim.position.y = 0.01; hat.add(brim); const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.12, 14), mat(0x8a7a5a)); crown.position.y = 0.08; hat.add(crown); drop(hat, x, z); }
-  { const bag = new THREE.Group(); box(0.3, 0.2, 0.1, 0, 0.1, 0, mat(0x6a2a2a), bag); drop(bag, 15.8, -1.2, 0.8); }
+  { const bag = new THREE.Group(); box(0.3, 0.2, 0.1, 0, 0.1, 0, mat(0x6a2a2a, 0.7), bag); const hdl = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.008, 6, 14, Math.PI), mat(0x3a1a12)); hdl.position.y = 0.2; bag.add(hdl); box(0.31, 0.02, 0.105, 0, 0.17, 0, mat(0x4a1c1c, 0.7), bag); drop(bag, 15.8, -1.2, 0.8); }
   for (const [x, z] of [[19.2, -1.9], [19.5, -1.5], [19.8, -2.0]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); o.scale.y = 0.95; o.position.y = 0.09; drop(o, x, z); }
   const crowdRoot = new THREE.Group(); g.add(crowdRoot);   /* the game puts the running crowd in here */
   const reveal = {
     tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, 0, -0.4); coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
       { const hd = crows[2].getObjectByName('head'); if (hd) hd.rotation.z = Math.sin(k * Math.PI * 3) * 0.3; } hat.visible = k < 0.55 || k > 0.8; },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
-    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; const h = c.getObjectByName('head'); if (h) h.rotation.y = i === 1 ? Math.max(0, k - 0.6) * -4.5 : 0; }); },
+    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; c.userData.fl.visible = t < 0.999; c.userData.real.visible = t >= 0.999; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (i === 1) c.rotation.y = Math.PI + 1.3 * (1 - Math.max(0, Math.min(1, (k - 0.6) * 3)));   /* the middle one looks along the roof, then turns its whole body to look at you */ }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);

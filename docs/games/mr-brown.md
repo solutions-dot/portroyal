@@ -185,6 +185,34 @@ Checks after this pass: audit 0 in all six chapters (the first audit run found i
 
 The owner asked for more detail on the John Crows and the coffin. In the crowd's tale the three crows are now seen at mourner size (1.7 and 1.2 times the real bird) in a lathed coat with a white collar, lapels and brass buttons: two black coats and top hats, and the Little Crow in red (its hat still comes off for the nod). The coat stops above the feet, so the real turkey vulture's legs and feet show on the lid. The coffin sits on three cart wheels (iron tyre, hub, eight wooden spokes: one at the front under a fork and tongue, two behind) instead of the old thick discs. The overturned barrow is now a deep iron tray on two handles and legs with a tyred wheel. Audit 0, flow 0, layout 0 at four sizes, chapter 3 driven end to end.
 
+## Pass 10: a second review of every model (2 December 2026)
+
+A fresh look at each model in its own close-up, and what was fixed:
+
+- **Crows in the tale** faced away from the camera, so only grey backs and coats like sacks showed. They now turn toward the pavement the tale is watched from (the Little Crow looks straight out), in slimmer coats, so the bare red heads, white collars, lapels and buttons show.
+- **The newspaper close-up was broken**: the camera looked level over the crate at the empty gate. It now looks down at the crate, and the page rises into the middle of the frame.
+- **Shoes** (the one you look at and the ones the crowd drops) were two brown boxes. Each is now a leather shoe: rounded sole, heel, toe, a quarter round the heel, an opening and laces. A dropped shoe stood between the camera and the one you look at; it was moved.
+- **Dusk crows** had no wings to move (the real model is one solid mesh), so they dropped out of the sky stiff. They now come down as a winged bird and settle as the real one, and the middle one turns its whole body to look at you, as the line says. The camera was raised so the roof edge shows.
+- **The sky flock** was big and close and flapped fast. John Crows soar, so the flock is now higher and smaller and the wings only teeter.
+- **Lane porches** had a fretwork pattern that read like a barcode; now the same lace edge as the school.
+- **The market bag** has a flap and a handle.
+
+Still plain: the winged flier is built from simple solids (boxy wings close up), the coffin model's wood is pale, the awnings are flat slabs, and the shop signs are blank on purpose. Audit 0, flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors.
+
+## Engine stride: what was measured (2 December 2026, work paused, nothing in the engine changed yet)
+
+Swept the clip speed for each walker and found the speed where the feet stop sliding (the true stride), then compared it with `strideOf` in `engine/anim.js`:
+
+| Body | Clip | strideOf | true stride |
+|---|---|---|---|
+| Tiny, Winnie (boy, 0.8) | Walk | 1.31 | 1.29 to 1.34 (right) |
+| Hinds, Lyn, Wint, Ivy | Walk | 1.33 to 1.65 | within 3 cm (right) |
+| Dawn (girl, 0.8, skirt) | Walk | 0.96 | 0.74 |
+| Hinds, Cecil, Tiny | Run | 3.03, 2.77, 2.27 | 2.54, 2.20, 1.83 (about 0.8 of it) |
+| Dell, Lyn (skirt) | Run | 2.81, 2.40 | 1.83, 1.57 (about 0.65) |
+
+So the fault is not a child-only fault: `strideOf` is about 20% long for **every** Run, in every game, and longer still for skirt wearers (the knee hold in a stride is not in the measure). The clips carry no hips position track, so that is not the cause. Next: sample the real posed body (with the knee hold and the foot turns of `groundFeet`) in `strideOf`, then re-run every game's `?test=walkers` before and after.
+
 ## Checks still open, and what the cloth check found (2 December 2026)
 
 **`?test=cloth` is now wired** (`auditCloth` in `engine/audit.js`, every person and every background person, in Idle, two Walk poses and a talk pose). It reports **CLOTH 65** (499 points), so cloth is **not clean**:

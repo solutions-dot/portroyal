@@ -30,7 +30,7 @@ export function buildLane(root) {
     if (side < 0 && x !== 0.5) {   /* the north houses have a small porch: a zinc roof on two posts with fretwork */
       const px = x - w * 0.2, pz = fz + 1.05, proof = box(1.9, 0.07, 1.25, px, 2.55, pz - 0.05, zinc); proof.geometry = roofUV(proof.geometry, 0.8, 1.2);
       for (const dx of [-0.85, 0.85]) { box(0.1, 2.5, 0.1, px + dx, 1.25, pz + 0.5, mat(0xece3c8)); }
-      const fv = fretValance(1.8, '#f1ead6', 'cross'); fv.position.set(px, 2.38, pz + 0.55); g.add(fv);
+      const fv = fretValance(1.8, '#f1ead6'); fv.position.set(px, 2.38, pz + 0.55); g.add(fv);
     }
     if (i % 2 === 0) { const wd = waterDrum(i % 4 === 0 ? 0x2f5f86 : 0x7a2f2a); wd.position.set(x + w * 0.4, 0, fz - side * 0.42); g.add(wd); }
     const gu = gutter(w + 0.6, 0.01, { x, y: h - 0.02, z: fz - side * 0.35 }); g.add(gu);

@@ -152,13 +152,13 @@ export function buildYard(root) {
   const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ map: pageTexture(), roughness: 1 }));
   const pivot = new THREE.Group(); pivot.position.set(-0.6, 0, 4.4); pivot.rotation.y = Math.PI; pivot.add(paperSheet); news.add(pivot);   /* turned to face the yard (north), so the page reads the right way round for the camera in front of it */
   const flock = new THREE.Group(); flock.visible = false; scene.add(flock);
-  const birds = []; for (let i = 0; i < 7; i++) { const c = makeFlier(); c.scale.setScalar(1.6); flock.add(c); birds.push(c); }
+  const birds = []; for (let i = 0; i < 7; i++) { const c = makeFlier(); c.scale.setScalar(1.15); flock.add(c); birds.push(c); }
   /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
      the bell swings on its post and settles */
   const reveal = {
     crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); crow.rotation.y = Math.PI * 1.12 + 0.5 * Math.min(1, k * 1.4); crow.rotation.z = 0.06 * e; crow.position.y = 2.0 + 0.03 * e; },   /* it turns to look at you and ruffles up a little (the model is one piece) */
     paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.55 * u, 0.25 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); },
-    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 5 + (i % 3) * 2.2; c.position.set(r * Math.cos(a), 9 + (i % 4) * 0.9, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; const f = Math.sin(k * 60 + i) * 0.5; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = -0.12 + f * 0.8; if (wr) wr.rotation.z = -0.12 + f * 0.8; }); },
+    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 7 + (i % 3) * 2.8; c.position.set(r * Math.cos(a), 14 + (i % 4) * 1.4, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; c.rotation.z = 0.12 * Math.sin(k * 9 + i); const f = Math.sin(k * 7 + i * 1.7) * 0.07;   /* John Crows soar and hardly flap: the wings stay out and only teeter */ const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = -0.12 + f * 0.8; if (wr) wr.rotation.z = -0.12 + f * 0.8; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };
   const spots = {
