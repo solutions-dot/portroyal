@@ -5,11 +5,10 @@ Ideas the owner has seen and chosen, parked or started. Facts here are leads, no
 ## Started
 
 - **Morant Bay, 1865** (Mature 13+): chosen by the owner on 23 November 2026. See `docs/games/morant-bay.md`.
-- **Down the Straight: Horse Racing in Jamaica** (working title, all ages): chosen by the owner on 2 December 2026. Design and research only. See `docs/games/horse-racing.md`.
-- **Mother Seacole** (working title, Mature 13+): chosen by the owner on 2 December 2026. Design and research only. See `docs/games/seacole.md`.
-- Sketchfab leads for both: `docs/plans/new-games-models.md`.
 
 ## Pinned (owner: "stick a pin there")
+
+**Down the Straight: Horse Racing in Jamaica** (working title, all ages) and **Mother Seacole** (working title, Mature 13+), both pinned by the owner on 2 December 2026 after the research and design pages were written, six chapters each. Read `docs/games/horse-racing.md` and `docs/games/seacole.md`. Eight CC BY props are already in `shared/sources/sketchfab/` (`docs/plans/new-games-models.md`). Nothing is built.
 
 **Xaymaca, 1503 to 1504** (working title, all ages). A Taino child watches Columbus's broken ships beached at St Ann's Bay. JIS says Xaymaca means "land of wood and water".
 
@@ -30,3 +29,15 @@ Shape proposed: the child's older cousin is one of the twenty paddlers. The ques
 - **Frome and the labour uprising, 1938.**
 - **Independence night, 1962.**
 - **Tacky's Rebellion, 1760.**
+
+## Candidates offered on 2 December 2026 (lesser-known, with cinematic and play)
+
+The owner asked for "more exciting lesser known stories about Jamaican history ... must have opportunity for cinematic pieces and gameplay". A first search checked the core fact of each; everything else is a lead, not a checked claim. Sources for the core facts: Olympics.com and Olympedia (the 1952 relay), Wikipedia and the National Archives blog (Rackham, Bonny and Read), Wikipedia, the Gleaner and 1907 newspapers (the Kingston earthquake), the Gleaner, the Observer and Wikipedia (Bedward), the Gleaner, Red Bull and 99% Invisible (sound systems).
+
+1. **Gold in Helsinki, 1952** (all ages). Jamaica's 4x400 m relay team (Arthur Wint, Leslie Laing, Herb McKenley, George Rhoden) beat the USA in a world record, about 3:03.9 by hand timing. Leg splits reported: Wint 46.8, Laing 47.0, McKenley 44.6, Rhoden 45.5; Rhoden held off Mal Whitfield on the last leg. Cinematic: the Helsinki stadium finish, the journey, the 1948 near miss. Play: baton hand-offs by rhythm, pacing a leg, picking the running order. To check: the 1948 story, the 3:04.04 electronic time, the team's journey, who is still alive.
+2. **The Pirates of Negril, 1720** (all ages, gentle). Jonathan Barnet, a privateer under Governor Lawes's commission, took Calico Jack Rackham's sloop on 22 October 1720 (some accounts say November), with Anne Bonny and Mary Read aboard; the trial was at Spanish Town in November; Rackham was hanged at Port Royal; the two women "pleaded their bellies". Told through a fictional ship's boy or court clerk. Cinematic: the night attack, the court. Play: sail and signal at night, the trial as a papers puzzle. The best-known account (Johnson, 1724) is unreliable, so the game keeps the court record apart from the legend (as Rose Hall does). No hanging shown (rule 4).
+3. **The Great Shaking, Kingston, 14 January 1907** (Mature 13+). The earthquake and the days of fire that followed, the Race Course tent camp, and the quarrel between Governor Swettenham and the American Admiral Davis over help. Deaths: estimates differ widely (about 600 buried per the governor; early police figure 1,200). Cinematic: the shaking, the fire across the harbour, the camp. Play: find and reunite families, carry water, set up the camp. Bodies still, covered or far (rule 4, Mature 13+). Shares a place with the horse racing game's chapter 2.
+4. **Bedward's Flight, 1920 to 1921** (all ages with care, or Mature 13+). Alexander Bedward, preacher of August Town, said he would rise to heaven on 31 December 1920; on 27 April 1921 about 700 followers marched into Kingston and he was arrested, then held in Bellevue, where he died in 1930. Historians dispute whether a flight was ever tried. Told as legend, then checked against the papers, as Rose Hall does. Cinematic: the Hope River baptisms, the march, the crowd. Play: follow the march, sort what was said from what was recorded. Care: religion and mental illness, and a Bedwardite or August Town reviewer. Birth year given as 1848 or 1859.
+5. **The Sound Clash, Kingston, 1950s to 1963** (all ages). Sound systems (Duke Reid "the Trojan", Coxsone Dodd, King Edwards and others) battled for crowds in Kingston's yards and lanes; Dodd's operation became Studio One and Reid's Treasure Isle. Dates differ (Dodd's system 1950, 1952 or 1954). Cinematic: the night a sound is wheeled out, the dance lit by lamps, a first recording day. Play: carry and wire up the speakers, find the rare record, mix a crowd (a rhythm game with original music: no copyrighted songs). To check: "Tom the Great Sebastian" (one source only), any claim about sabotage or violence, the label-scratching story. A music-history reviewer.
+
+Also considered: the 1891 Kingston Exhibition (a glass and wood Moorish hall, 27 January to 2 May 1891; the site is disputed), the arrival of indentured Indian workers in 1845, Three-Fingered Jack (an outlaw of the 1780s: mostly legend, and violent), Sligoville, the first free village (1835).
