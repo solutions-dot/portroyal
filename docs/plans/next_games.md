@@ -6,6 +6,11 @@ Ideas the owner has seen and chosen, parked or started. Facts here are leads, no
 
 - **Morant Bay, 1865** (Mature 13+): chosen by the owner on 23 November 2026. See `docs/games/morant-bay.md`.
 
+## Started (design only, owner, 2 December 2026: "Lets do both of these")
+
+- **Gold in Helsinki, 1952** (working title, all ages): `docs/games/helsinki-1952.md`. **Correction:** in 1948 Jamaica did not win relay silver; the pages say Wint pulled a muscle and the team did not finish.
+- **The Pirates of Negril, 1720** (working title, all ages, gentle): `docs/games/pirates-negril.md`. Owner steer: "I want to have fun with the pirates, pirate ships, outfits etc since Port Royal does not touch on pirates in detail at all". Both primary sources (the 1721 trial record and Johnson, 1724) are saved in its `sources/`.
+
 ## Pinned (owner: "stick a pin there")
 
 **Down the Straight: Horse Racing in Jamaica** (working title, all ages) and **Mother Seacole** (working title, Mature 13+), both pinned by the owner on 2 December 2026 after the research and design pages were written, six chapters each. Read `docs/games/horse-racing.md` and `docs/games/seacole.md`. Eight CC BY props are already in `shared/sources/sketchfab/` (`docs/plans/new-games-models.md`). Nothing is built.

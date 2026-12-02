@@ -1,0 +1,69 @@
+# Gold in Helsinki, 1952 (working title) (`games/helsinki-1952/`, design only)
+
+An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for the new games: "fun, yet informative, rich and visually stunning"). It tells how four Jamaican runners, Arthur Wint, Leslie Laing, Herb McKenley and George Rhoden, won the 4x400 m relay at the Helsinki Olympic Games on 27 July 1952 in a world record, four years after a London final in which Wint pulled a muscle and the team did not finish.
+
+**Status (2 December 2026): research and design only. No code, folder or menu card yet.** Build it in `games/_helsinki-1952/` (the leading `_` keeps it off the deploy, `docs/NEW_GAME.md` step 3).
+
+## Start here
+
+1. Read `CLAUDE.md`, `docs/STANDARD.md` and `docs/games/kendal.md` or `docs/games/windrush.md` (a real-history story with a fictional thread).
+2. The facts, race by race, with sources and the places pages disagree: `docs/games/helsinki-1952/notes/record.md`. **Nothing in it has been checked against a printed or archival source yet**: it was read from web pages.
+3. **Correction (2 December 2026):** an earlier note in `docs/plans/next_games.md` and the chat said the 1948 team won silver in the relay. The pages say instead that Wint pulled a muscle in the 1948 final and **Jamaica did not finish** (the athletes' tables say "Did not finish in the final"). The game uses that.
+
+## The story (real event, a fictional frame)
+
+**The player follows a fictional Kingston schoolchild** (first person, a child's eye height) who loves running and listens, learns and trains while the four men's story unfolds, so the player can carry the baton in the game's relay scenes. (The record says nothing about how the news reached Jamaica in 1952: **to check** whether a live radio report existed. Until found, the child does not hear the race live.) The child, their family and school are fictional and the journal says so.
+
+The question that runs through it: **can four men who train on three continents and pay their own way become a team?** The record shows exactly that: Wint a medical student in London (RAF pilot before), McKenley at Illinois, Rhoden at Morgan State, Laing at Fresno State (all from the pages read: **to check**). And 1948 hangs over it: Wint's injury, McKenley's silver behind Wint in the 400 m, the relay that Jamaica was favoured to win.
+
+## The race (from Olympedia and Wikipedia, hand times)
+
+Final, 27 July 1952, Helsinki Olympic Stadium, about 17:20, about 70,000 spectators including the Duke of Edinburgh (AP, via the Gleaner). Heats the day before: Jamaica 3:12.1, first in heat 1.
+- **Leg 1, Arthur Wint, 46.8.** Ollie Matson (USA) 46.7 gave the US "a slim lead" over Wint.
+- **Leg 2, Leslie Laing, 47.0.** Exchange 1:33.8 (2nd); the US's Gene Cole 45.5, exchange 1:32.2.
+- **Leg 3, Herb McKenley, 44.6, the fastest leg, the first under 45 s in a relay leg (Olympedia).** He took the baton "over 10 metres in arrears" and handed on first at 2:18.4 (USA 2:18.5).
+- **Leg 4, George Rhoden, 45.5.** Mal Whitfield (USA, the 800 m champion) "ran on Rhoden's shoulder for the entire last lap, but could never quite pull even or pass him."
+- **Result:** Jamaica **3:03.9 by hand** (3:04.04 automatic), a world record, 4.3 seconds under the old 3:08.2 (USA, 1932). USA 3:04.0 hand (3:04.21 automatic), Germany 3:06.6. The margin was one tenth of a second by hand (0.17 s automatic).
+- After the race the four "hugged each other in the middle of the track"; the team sent cigars to the composer Sibelius, with the message "As a small token of our good wishes to you and these precious people of Finland" (AP, 28 July 1952, via the Gleaner).
+- The same Games: Rhoden won the individual 400 m (46.09); McKenley won two silvers (100 m and 400 m); Wint was flag bearer (Wikipedia).
+
+## Chapters (proposed, six)
+
+1. **Four Roads to the Track** (Jamaica, 1920s to 1940s, years to check). A school sports day with the fictional child, then four short vignettes of where the men came from: Plowden in Manchester, Pleasant Valley in Clarendon, Linstead, Kingston. **Play:** a school race: start, pace and finish.
+2. **London, 1948.** Wembley. Wint wins the 400 m (46.2), Jamaica's first Olympic gold, with McKenley second; then the relay final and Wint's pulled muscle. **Cinematic:** the 400 m finish and the pull-up. Told gently, no one is hurt in a way that is shown (rule 4): the cost is the lost chance.
+3. **Four Years, Three Continents** (1948 to 1952). They train apart: McKenley at Illinois, Rhoden at Morgan State (400 m world record 45.8 on 22 August 1950 at Eskilstuna), Laing at Fresno State, Wint studying medicine in London. "In those days you had to pay all your expenses" (Fennell, Observer 2021). **Play:** training minigames: starts, bends, endurance; and finding the money (the Games' costs). To check: how the team met and who coached and managed it (not stated in any page read).
+4. **Helsinki Village** (July 1952). The team, eight Jamaicans in all and still under colonial rule, the flag question (to check), the heats on 26 July, Rhoden's 400 m gold and McKenley's silver. **Play:** pick the running order and see why the real one (Wint, Laing, McKenley, Rhoden) worked, with each runner's strength from the record. The Jamaican team's Byron LaBeach did not run the final (Olympedia).
+5. **The Last Lap** (27 July 1952). The relay. **Cinematic:** the stadium, the crowd, the baton exchanges, the finish. **Play:** the baton exchange zone by rhythm on each leg, a pacing game on McKenley's leg (ten metres to make up, then hold), and a final straight against Whitfield. Whether the player wins or not, the real result plays out as the cinematic at the end. Nobody is shoved or tripped.
+6. **Home, and the Flag** (1952 to now). Jamaica was still a colony: independence came in 1962 (to check against a source). What the four did next: Wint a doctor in Hanover and later High Commissioner in London (Wikipedia: to check), McKenley a coach of the national team from 1954 to 1973, Rhoden in the US, Laing in Florida. Jamaican sprinting today as a light closing touch. The quiz.
+
+## Making it fun and rich
+
+- **Play with real skill:** a rhythm-timed baton hand-off (call "hand", reach back, grip) is the game's heart; a two-button pace bar for a 400 m (the first 200 and the "death" bend); a start-block reaction; a "who runs where?" picker for the order. No one is hurt; the child never harms anyone.
+- **Look:** the Helsinki Olympic Stadium with its tower (modelled on photographs, rule 3), the cinder track of 1952 (**to check**), 1952 kit (vests, shorts, spikes, the team's colours: **to check** against photographs, the National Library of Jamaica's relay pictures at items 602, 6978 and 600 are leads, "NLJ charges a usage fee" so they are reference only), a 1950s crowd in Helsinki, London's Wembley of 1948, a Kingston school ground. Light: a Nordic summer evening at about 17:20, long gold light and the crowd's roar. **Weather on the day: not stated in any page read.**
+- **People:** runners in period kit as new recipes in `tools/helsinki-1952/people/`, built by the shared builder (`docs/PEOPLE.md`), each checked from four sides standing, running and crouched (rule 15). A running and a baton-pass clip are needed: the shared run clip exists, a **crouch start and a hand-back baton pass** are new and must go in the shared library (rule 10, `docs/CAST_MOTION.md`).
+- **Music (rule 16):** a quiet bed for each film; a drum-and-brass fanfare for the stadium, an original piece only. No copyrighted music.
+
+## Rules for this game
+
+1. **All ages, no warning card** (rule 4). No injury is shown close up; Wint's pull is a stagger and a stop.
+2. **The runners are real and spoke.** The pages read give **no quotation from any of the four**. They may say imagined everyday words only where needed, flagged on their journal pages (owner's rule, 16 November 2026). The one real text used is the team's note to Sibelius.
+3. **Figures from the records, with the disagreement said:** 3:03.9 by hand and 3:04.04 automatic; McKenley's leg 44.6 (Olympedia, Observer) or 45.1 (the 1952 AP report); the journal says why they differ.
+4. **Jamaica in 1952 was a British colony** that competed as "Jamaica" with its own Olympic association (Wikipedia). The Observer says the team competed "under the British flag"; the Wikipedia medal table shows the colonial flag of 1906 to 1957. **To check** what flag and anthem the podium had.
+5. **The child and family are fictional** and said so. The four men's later lives and deaths (Wint 1992, McKenley 2007, Laing 2021, Rhoden 2024, from Wikipedia: to check) are told with care; their families are not shown.
+6. Plain words for ages 6+, no em dashes (rules 1 and 2). Phones work (rule 5). Skin in range (rule 9).
+
+## Decisions for the owner
+
+1. **Name.** "Gold in Helsinki, 1952" is a working title. Others: "Four Laps", "The Baton".
+2. **The thread.** A fictional schoolchild (as drafted), or the game plays only the four runners in turn.
+3. **Whether the player can win the relay** in the playable version or the real result always stands (proposed: the real result always stands, so the history is not rewritten).
+4. **Reviewer:** the Jamaica Olympic Association, a Calabar or Jamaica College historian, or the athletes' families, as the owner chooses.
+5. **Pictures:** photographs of the 1952 team kit, the Helsinki stadium and a Jamaican school sports day.
+
+## Models
+
+Sketchfab leads: `docs/plans/new-games-models.md`. Nothing downloaded fits yet; a stadium, a stopwatch and a baton are worth a search once the game folder exists.
+
+## Wiring and checks (before any PR)
+
+`?test=audit`, `?test=held` (baton in hand), `?test=layout`, `?test=cloth`, `?test=walkers`, `?test=skin`, the controls test (`npm test`), the story-voice test, the autoplayer, the phone layout, full sheets for every runner standing, crouched and running (rule 15). Menu card, thumbnail and cast at the end.
