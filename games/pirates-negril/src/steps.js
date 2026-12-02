@@ -62,7 +62,7 @@ export const TASKS = {
   box: { place: "quay", item: "box", start: [6.5, 0, 4.7, 0.3], from: [6.0, 4.1], to: [-9.0, -1.0], at: [-10.0, -0.98, -3.7], label: "Pick up the box", put: "Put the box in the boat" },
   punch: { place: "deck", item: "bowl", start: [0.55, 1.0, 5.3, 0], from: [0.6, 4.9], to: [-1.6, 1.0], at: [-1.15, 0.86, 0.9], label: "Take the bowl of punch", put: "Set the bowl by the turtlers" },
   lantern: { place: "night", item: "lantern", start: [-1.0, 0.0, 2.2, 0], from: [-1.0, 1.8], to: [0.3, 7.2], at: [0.9, 0.98, 8.6], label: "Take the lantern", put: "Hang the lantern at the stern" },
-  adze: { place: "quay", item: "adze", start: [3.4, 0.0, 3.8, 0.4], from: [3.0, 3.4], to: [-6.0, 7.2], at: [-6.9, 0.9, 8.1], label: "Pick up the adze", put: "Put the adze in the shed" },
+  adze: { place: "quay", item: "adze", start: [7.0, 0.0, 6.0, 0.4], from: [7.0, 5.6], to: [-2.4, 6.3], at: [-2.4, 0.92, 7.95], label: "Pick up the adze", put: "Put the adze in the shed" },
 };
 const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
