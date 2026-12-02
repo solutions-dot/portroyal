@@ -1,0 +1,84 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.5,
+  "muscle": 0.55,
+  "weight": 0.5,
+  "height": 0.56
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.04,
+  "breeches": true,
+  "breechkind": "plain",
+  "shoes": true,
+  "stockings": true,
+  "bands": true,
+  "hairvol": 0.45,
+  "necktuck": true,
+  "shoetuck": true,
+  "hat": [
+   [
+    "cocked",
+    "Hat"
+   ]
+  ],
+  "belt": true
+ },
+ "colors": {
+  "Skin": [
+   210,
+   162,
+   132
+  ],
+  "Shirt": [
+   232,
+   226,
+   212
+  ],
+  "Coat": [
+   34,
+   50,
+   84
+  ],
+  "Breeches": [
+   60,
+   54,
+   50
+  ],
+  "Stockings": [
+   214,
+   208,
+   194
+  ],
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Hat": [
+   28,
+   26,
+   30
+  ],
+  "Hair": [
+   90,
+   70,
+   52
+  ],
+  "Bands": [
+   236,
+   232,
+   222
+  ]
+ },
+ "face": "strong",
+ "name": "pn_barnet"
+}

@@ -1,0 +1,74 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 0.0,
+  "proportions": 0.55,
+  "cupsize": 0.35,
+  "firmness": 0.6,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.34,
+  "muscle": 0.55,
+  "weight": 0.45,
+  "height": 0.46
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.25,
+  "trousers": true,
+  "shoes": false,
+  "bands": true,
+  "hairvol": 0.6,
+  "hat": [
+   [
+    "wrap",
+    "Hat"
+   ]
+  ],
+  "necktuck": true,
+  "belt": false
+ },
+ "colors": {
+  "Skin": [
+   228,
+   190,
+   164
+  ],
+  "Shirt": [
+   222,
+   214,
+   194
+  ],
+  "Coat": [
+   58,
+   74,
+   112
+  ],
+  "Breeches": [
+   176,
+   154,
+   120
+  ],
+  "Hat": [
+   176,
+   40,
+   40
+  ],
+  "Hair": [
+   150,
+   76,
+   40
+  ],
+  "Bands": [
+   196,
+   60,
+   52
+  ]
+ },
+ "face": "heart",
+ "smile": 0.3,
+ "name": "pn_bonny"
+}

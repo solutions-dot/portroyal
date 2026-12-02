@@ -1,0 +1,58 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.46,
+  "muscle": 0.6,
+  "weight": 0.46,
+  "height": 0.52
+ },
+ "garments": {
+  "sleeve": 0.6,
+  "breeches": true,
+  "breechkind": "slops",
+  "collar": false,
+  "hairvol": 0.3,
+  "shoes": false,
+  "hat": [
+   [
+    "straw",
+    "Hat"
+   ]
+  ],
+  "brim": 0.8
+ },
+ "colors": {
+  "Skin": [
+   190,
+   140,
+   108
+  ],
+  "Shirt": [
+   200,
+   190,
+   164
+  ],
+  "Breeches": [
+   150,
+   128,
+   98
+  ],
+  "Hat": [
+   206,
+   184,
+   122
+  ],
+  "Hair": [
+   80,
+   60,
+   40
+  ]
+ },
+ "face": "round",
+ "name": "pn_eaton"
+}

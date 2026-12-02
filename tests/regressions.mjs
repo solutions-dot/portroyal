@@ -401,7 +401,7 @@ test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   assert.deepEqual(years, [...years].sort((a, b) => a - b), 'menu cards out of order: ' + years.join(', '));
   const menuGames = cards.map((a) => a.match(/data-game="([a-z0-9-]+)"/)[1]);
   const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.equal(playableGames.length, 16, 'expected the ten first games, The Mad Master of Edinburgh Castle, The Shark Papers, The White Witch of Rose Hall, Morant Bay, 1865, Air Jamaica and Xaymaca');
+  assert.equal(playableGames.length, 17, 'expected the ten first games, The Mad Master of Edinburgh Castle, The Shark Papers, The White Witch of Rose Hall, Morant Bay, 1865, Air Jamaica, Xaymaca and The Pirates of Negril');
   assert.deepEqual([...menuGames].sort(), playableGames, 'every playable game must have exactly one main menu card');
 });
 
@@ -465,4 +465,16 @@ test('a talk box opens with Next focused, so the x must be chosen on purpose (ow
     assert.ok(/\$\('next'\)\.focus\(/.test(readFileSync(`games/${g}/src/main.js`, 'utf8')), `${g}: a talk line must focus #next`);
   }
   assert.ok(/\$\('next'\)\.focus\(\)/.test(readFileSync('games/tivoli/src/talk.js', 'utf8')), 'tivoli: a talk line must focus #next');
+});
+
+test('every game file that builds a cask imports the engine cask (engine/cask.js: owner, 2 December 2026)', async () => {
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  let used = 0;
+  for (const g of readdirSync('games').filter((n) => existsSync(`games/${n}/src`))) for (const f of readdirSync(`games/${g}/src`).filter((n) => n.endsWith('.js'))) {
+    const s = readFileSync(`games/${g}/src/${f}`, 'utf8');
+    if (!/\bbuildCask\(/.test(s)) continue;
+    used++;
+    assert.match(s, /import\s*\{\s*buildCask\s*\}\s*from\s*["']\.\.\/\.\.\/\.\.\/engine\/cask\.js["']/, `games/${g}/src/${f} calls buildCask without importing it (a bundler does not report an undefined name)`);
+  }
+  assert.ok(used >= 17, 'expected at least seventeen files to use the engine cask, found ' + used);
 });

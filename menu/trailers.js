@@ -11,8 +11,21 @@
    inside the card and its press is caught here, and a real button for the keyboard and for screen readers follows the card (it lights the pill when it has the focus).
    If the film is missing or will not play, the viewer says so and "Go there" still works. */
 (() => {
+  /* An owner setting, off by default (owner, 2 December 2026: "add it as a setting, with it off by default, in the admin section").
+     The admin Settings tab saves `trailers: true` or `false` with the site settings (/api/pastport); the menu shows the Trailer button
+     only when the settings arrive and say true. No settings (offline, slow, local server) means no button. The films and each
+     card's data-trailer stay either way. */
+  let SHOW_TRAILERS = false;
   const SOUND_KEY = 'platform-sound';   /* a saved "off" from the menu's sound setting starts the film silent; the controls can turn it up */
   let box = null, video = null, from = null, card = null;
+  /* View stats (owner, 2 December 2026: "i need view stats for the trailers as well"). Each opening of the viewer is one view:
+     the game, how far into the film it got (seconds), its length, whether it played to the end, and whether "Go there" was pressed
+     from the viewer. engine/playtest.js sends this list with the page's visit record, under the same analytics switch as the rest;
+     the admin dashboard's Trailers tab adds them up. At most 20 views a page.
+     The list belongs to the tracker: engine/playtest.js makes window.PastPortTrailerViews when play analytics start and removes it when they stop,
+     so nothing is recorded while analytics are off, and views from an earlier tracking period are never sent again under a new page id. */
+  let view = null;
+  const report = () => { try { dispatchEvent(new Event('pastport:trailer')); } catch (e) { /* old browser: sent with the next visit save */ } };
 
   function build() {
     box = document.createElement('dialog'); box.className = 'lib-dialog trailer-box'; box.setAttribute('aria-labelledby', 'trailer-name');
@@ -23,15 +36,18 @@
     video = box.querySelector('video');
     const note = box.querySelector('.trailer-note');
     video.addEventListener('error', () => { if (video.getAttribute('src')) note.hidden = false; });
+    video.addEventListener('timeupdate', () => { if (view && video.getAttribute('src')) { view.seconds = Math.max(view.seconds, Math.floor(video.currentTime || 0)); if (video.duration > 0) view.length = Math.round(video.duration); } });
+    video.addEventListener('ended', () => { if (view) { view.done = true; if (video.duration > 0) view.seconds = Math.round(video.duration); } });
     box.querySelector('.lib-close').addEventListener('click', shut);
     box.querySelector('.trailer-shut').addEventListener('click', shut);
-    box.querySelector('.trailer-go').addEventListener('click', () => { const c = card; shut(); if (c) c.click(); });   /* through the card, so the library's own rules for leaving apply */
+    box.querySelector('.trailer-go').addEventListener('click', () => { const c = card; if (view) view.go = true; shut(); if (c) c.click(); });   /* through the card, so the library's own rules for leaving apply */
     box.addEventListener('click', (e) => { if (e.target === box) shut(); });   /* a press on the dark around the viewer */
-    box.addEventListener('close', quiet);
-    addEventListener('pagehide', quiet);
+    box.addEventListener('close', () => quiet(true));
+    addEventListener('pagehide', () => quiet(false));   /* leaving: the tracker's own pagehide send carries the view and the exit reason, so no second send here */
   }
-  function quiet() {
+  function quiet(announce) {
     if (!video) return;
+    if (view) { view = null; if (announce) report(); }   /* the view is over: send it now */
     try { video.pause(); } catch (e) { /* already stopped */ }
     video.removeAttribute('src'); video.load();
     const back = from; from = null; card = null;
@@ -42,6 +58,8 @@
   function open(c, opener) {
     if (!box) build();
     card = c; from = opener || null;
+    const views = window.PastPortTrailerViews;   /* only while play analytics are on */
+    if (Array.isArray(views) && views.length < 20) { view = { game: c.dataset.game, seconds: 0, length: 0, done: false, go: false }; views.push(view); } else view = null;
     const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
     box.querySelector('#trailer-name').textContent = name;
     box.querySelector('.trailer-note').hidden = true;
@@ -52,6 +70,7 @@
   }
 
   function start() {
+    if (!SHOW_TRAILERS) return;
     for (const c of document.querySelectorAll('a.game[data-trailer]')) {
       const go = c.querySelector('.play'); if (!go || c.querySelector('.trailer-pill')) continue;
       const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
@@ -74,6 +93,10 @@
     }
   }
   /* after the library has wrapped each card in its slot (it starts on the same event, and was loaded first) */
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.PastPortTrailers = { open: (id) => { const c = document.querySelector('a.game[data-trailer][data-game="' + id + '"]'); if (c) open(c, null); }, shut, isOpen: () => !!(box && box.open) };   /* for the tests */
+  async function begin() {
+    try { SHOW_TRAILERS = (await window.PastPortSettings || {}).trailers === true; } catch (e) { SHOW_TRAILERS = false; }
+    start();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();
+  window.PastPortTrailers = { open: (id) => { if (!SHOW_TRAILERS) return; const c = document.querySelector('a.game[data-trailer][data-game="' + id + '"]'); if (c) open(c, null); }, shut, isOpen: () => !!(box && box.open) };   /* for the tests */
 })();

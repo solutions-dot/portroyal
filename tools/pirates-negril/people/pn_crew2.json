@@ -1,0 +1,72 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.48,
+  "muscle": 0.62,
+  "weight": 0.55,
+  "height": 0.54
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.2,
+  "breeches": true,
+  "breechkind": "slops",
+  "hairvol": 0.35,
+  "hat": [
+   [
+    "cap",
+    "Hat"
+   ]
+  ],
+  "shoes": false,
+  "belt": false,
+  "bands": true
+ },
+ "colors": {
+  "Skin": [
+   200,
+   152,
+   122
+  ],
+  "Shirt": [
+   222,
+   214,
+   196
+  ],
+  "Coat": [
+   68,
+   86,
+   70
+  ],
+  "Breeches": [
+   150,
+   130,
+   100
+  ],
+  "Hat": [
+   60,
+   58,
+   70
+  ],
+  "Hair": [
+   92,
+   64,
+   40
+  ],
+  "Bands": [
+   176,
+   160,
+   132
+  ]
+ },
+ "face": "broad",
+ "crowd": true,
+ "name": "pn_crew2"
+}

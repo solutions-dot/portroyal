@@ -26,6 +26,7 @@ import { tree, palm, bush, bananaLeafMat } from '../../../engine/flora.js';
 export { tree, palm, bush };
 /* the hills round a place are the engine's too (engine/hills.js): one connected wooded range, not a ring of half balls */
 import { hillRing } from '../../../engine/hills.js';
+import { buildCask } from "../../../engine/cask.js";
 export { hillRing };
 
 const M = {
@@ -723,10 +724,7 @@ export function standpipe() {
 }
 export function waterTower(o) { return buildWaterTower({ grp, cyl, box, solid, M }, o); }   /* one water tower for every game (engine/water-tower.js) */
 export function barrel() {
-  const g = grp();
-  cyl(0.3, 0.3, 0.8, solid(0x7a5a3c, 0.9), 0, 0.4, 0, g, 12);
-  for (const y of [0.15, 0.65]) cyl(0.315, 0.315, 0.04, M.iron, 0, y, 0, g, 12);
-  return g;
+  return buildCask({ h: 0.8, r: 0.3, hoops: M.iron });   /* one cask for every game (engine/cask.js) */
 }
 
 const PI2 = Math.PI / 2;

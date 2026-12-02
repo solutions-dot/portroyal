@@ -79,7 +79,7 @@ Files: `menu/library.js`, `menu/library.css`, and in `menu/index.html` the `data
 
 | Attribute | What it is |
 |---|---|
-| `data-genres` | Kinds of story, with spaces between. The first is the main one, shown above the title. The ids are `mystery` Mystery, `disasters` Disasters, `freedom` Freedom and rights, `leaders` Leaders, `family` Family stories, `battles` Battles (the list is `GENRES` in `library.js`). |
+| `data-genres` | Kinds of story, with spaces between. The first is the main one, shown above the title. The ids are `mystery` Mystery, `folklore` Folklore, `disasters` Disasters, `freedom` Freedom and rights, `leaders` Leaders, `family` Family stories, `battles` Battles (the list is `GENRES` in `library.js`). |
 | `data-tags` | Plain words used only to match games for "For you" and "More like this". |
 | `data-age` | `6`, or `13` for a Mature 13+ game. |
 | `data-warn` | For a 13 card only, and it must have one: the content note in plain words, shown on the warning card and on the sheet. |
@@ -111,6 +111,10 @@ It trusts the browser, so it can be gamed: anyone can post any number, as often 
 **Checking it** (done for this version, repeat after changes): screenshots at 1280 by 720, 800 by 500, 414 by 706, 360 by 640 and 320 by 568 of the menu, a kind chosen, both steps of the profile dialog, a sheet with a rating, the strip after a visit and a rating, and (with two 13 cards added to the served page for the test only) the badge and the warning card. Also the keyboard alone, `?intro=1`, storage that throws, JavaScript off, and a fake ratings server.
 
 ## Trailers on the cards
+
+**An admin setting, off by default** (owner, 2 December 2026). The admin dashboard's Settings tab has "Show the Trailer button on the menu cards". It is saved with the other site settings (`trailers` in `pastport/settings/catalog.json`, served by `/api/pastport`), and `menu/trailers.js` shows the button only when those settings arrive and say `true`. If the settings cannot be loaded, or on a local server, there is no button. The films in `menu/trailers/` and each card's `data-trailer` stay either way. New page loads pick up a change within about a minute (the settings are cached at the edge for 60 seconds).
+
+**View stats** (owner, 2 December 2026). Each opening of a trailer is one view: the game, how many seconds were watched, the film's length, whether it played to the end, and whether "Go there" was pressed in the viewer. `menu/trailers.js` keeps the list (`window.PastPortTrailerViews`, at most 20 a page), `engine/playtest.js` sends it with the menu's visit record (and at once when a viewer closes), and `api/pastport.mjs` cleans it. The admin dashboard's **Trailers** tab shows views, viewers, average watched, the share watched to the end and the share that went to the game, by day, by device and by game; the usage CSV has a "Trailer views (JSON)" column. Views are counted only under the same play analytics switch as everything else, and only while the Trailer button is on.
 
 Owner, 29 November 2026: a short trailer of 10 to 15 seconds for each game, "showing some scenes quickly" to interest the visitor, usable on YouTube too. The card has a button beside "Go there" that says **Trailer**, and it plays the sharp film ("the high quality looks better.. low quality not so great"). A first version played a small silent film on the card by itself; the owner did not like its quality, so it is gone.
 

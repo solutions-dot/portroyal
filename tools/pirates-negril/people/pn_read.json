@@ -1,0 +1,75 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 0.0,
+  "proportions": 0.55,
+  "cupsize": 0.35,
+  "firmness": 0.6,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.4,
+  "muscle": 0.6,
+  "weight": 0.5,
+  "height": 0.5
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.25,
+  "trousers": true,
+  "shoes": false,
+  "bands": true,
+  "hairvol": 0.5,
+  "hat": [
+   [
+    "wrap",
+    "Hat"
+   ]
+  ],
+  "necktuck": true,
+  "belt": false
+ },
+ "colors": {
+  "Skin": [
+   224,
+   184,
+   156
+  ],
+  "Shirt": [
+   214,
+   206,
+   184
+  ],
+  "Coat": [
+   100,
+   78,
+   54
+  ],
+  "Breeches": [
+   64,
+   58,
+   52
+  ],
+  "Hat": [
+   218,
+   208,
+   182
+  ],
+  "Hair": [
+   56,
+   40,
+   30
+  ],
+  "Bands": [
+   206,
+   196,
+   172
+  ]
+ },
+ "face": "soft",
+ "smile": 0.2,
+ "crowd": true,
+ "name": "pn_read"
+}

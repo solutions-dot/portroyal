@@ -1,0 +1,83 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.4,
+  "muscle": 0.62,
+  "weight": 0.5,
+  "height": 0.54
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.04,
+  "breeches": true,
+  "breechkind": "plain",
+  "shoes": true,
+  "stockings": true,
+  "bands": true,
+  "hairvol": 0.5,
+  "hat": [
+   [
+    "cocked",
+    "Hat"
+   ]
+  ],
+  "necktuck": true,
+  "shoetuck": true
+ },
+ "colors": {
+  "Skin": [
+   212,
+   166,
+   136
+  ],
+  "Shirt": [
+   228,
+   222,
+   206
+  ],
+  "Coat": [
+   128,
+   52,
+   44
+  ],
+  "Breeches": [
+   188,
+   170,
+   140
+  ],
+  "Stockings": [
+   200,
+   194,
+   178
+  ],
+  "Shoes": [
+   34,
+   28,
+   24
+  ],
+  "Hat": [
+   40,
+   34,
+   32
+  ],
+  "Hair": [
+   44,
+   32,
+   26
+  ],
+  "Bands": [
+   236,
+   232,
+   222
+  ]
+ },
+ "face": "strong",
+ "name": "pn_rackam"
+}

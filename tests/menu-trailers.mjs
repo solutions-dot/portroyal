@@ -40,3 +40,33 @@ test('menu trailers: a film plays only after a press on Trailer, in a viewer tha
   for (const need of [/createElement\('dialog'\)/, /<video controls playsinline/, /createElement\('button'\)/, /stopImmediatePropagation/, /removeAttribute\('src'\)/]) assert.match(js, need);
   for (const need of [/\.trailer-pill\{/, /\.trailer-box\{/, /\.game\.trailer-focus \.trailer-pill/]) assert.match(css, need);
 });
+
+test('menu trailers: an admin setting, off by default', () => {
+  const js = readFileSync('menu/trailers.js', 'utf8'), api = readFileSync('api/pastport.mjs', 'utf8');
+  const form = readFileSync('admin/index.html', 'utf8'), dash = readFileSync('admin/dashboard.js', 'utf8');
+  assert.match(js, /let SHOW_TRAILERS = false;/, 'the menu starts with trailers off');
+  assert.match(js, /\.trailers === true/, 'only a saved true turns them on');
+  assert.match(js, /if \(!SHOW_TRAILERS\) return;\s*for/, 'start() honours the setting');
+  assert.match(api, /DEFAULTS = \{[^}]*trailers: false/, 'the server default is off');
+  assert.match(api, /trailers: body\.trailers === true/, 'the server saves only true or false');
+  assert.match(form, /<input type="checkbox" name="trailers">/, 'the admin Settings tab has the switch');
+  assert.match(dash, /trailers: settingsForm\.elements\.trailers\.checked/, 'the admin form saves it');
+});
+
+test('menu trailers: views are counted and shown on the dashboard', () => {
+  const js = readFileSync('menu/trailers.js', 'utf8'), pt = readFileSync('engine/playtest.js', 'utf8'), api = readFileSync('api/pastport.mjs', 'utf8');
+  const form = readFileSync('admin/index.html', 'utf8'), dash = readFileSync('admin/dashboard.js', 'utf8');
+  assert.doesNotMatch(js, /window\.PastPortTrailerViews = /, 'the list belongs to the tracker, not the menu');
+  assert.match(js, /Array\.isArray\(views\)/, 'a view is recorded only while the tracker has made the list');
+  assert.match(pt, /window\.PastPortTrailerViews = \[\]/, 'the tracker starts a fresh list');
+  assert.match(pt, /delete window\.PastPortTrailerViews/, 'and removes it when analytics stop');
+  assert.match(js, /addEventListener\('pagehide', \(\) => quiet\(false\)\)/, 'leaving the page sends no second, reason-less save');
+  assert.match(api, /'progress' \? 12_288/, 'room in the progress request for the trailer views');
+  assert.match(js, /pastport:trailer/, 'closing a trailer asks for a send');
+  assert.match(pt, /trailers: Array\.isArray\(window\.PastPortTrailerViews\)/, 'the visit record carries the views');
+  assert.match(pt, /addEventListener\('pastport:trailer'/, 'the visit is sent when a trailer closes');
+  assert.match(api, /const trailers = Array\.isArray\(body\.trailers\)/, 'the server cleans the views');
+  assert.match(form, /data-tab="trailers"/, 'the dashboard has a Trailers tab');
+  assert.match(dash, /function drawTrailers\(/, 'the dashboard draws it');
+});
+
