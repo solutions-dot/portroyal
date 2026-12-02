@@ -466,3 +466,15 @@ test('a talk box opens with Next focused, so the x must be chosen on purpose (ow
   }
   assert.ok(/\$\('next'\)\.focus\(\)/.test(readFileSync('games/tivoli/src/talk.js', 'utf8')), 'tivoli: a talk line must focus #next');
 });
+
+test('every game file that builds a cask imports the engine cask (engine/cask.js: owner, 2 December 2026)', async () => {
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  let used = 0;
+  for (const g of readdirSync('games').filter((n) => existsSync(`games/${n}/src`))) for (const f of readdirSync(`games/${g}/src`).filter((n) => n.endsWith('.js'))) {
+    const s = readFileSync(`games/${g}/src/${f}`, 'utf8');
+    if (!/\bbuildCask\(/.test(s)) continue;
+    used++;
+    assert.match(s, /import\s*\{\s*buildCask\s*\}\s*from\s*["']\.\.\/\.\.\/\.\.\/engine\/cask\.js["']/, `games/${g}/src/${f} calls buildCask without importing it (a bundler does not report an undefined name)`);
+  }
+  assert.ok(used >= 17, 'expected at least seventeen files to use the engine cask, found ' + used);
+});

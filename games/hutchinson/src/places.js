@@ -165,7 +165,7 @@ function road() {
   const cs = add(Q, S.smoke(4, { rise: 2.2, spread: 0.4, size: 0.7 }), 10.4, -8.2, 0.5);
   solid1(Q, S.grassStack(1), 10.6, -3.6, 1.9, 1.5, 0.2);
   solid1(Q, W.bench(1.5), 12.2, -9.6, 1.6, 0.5, 0.3);
-  solid1(Q, barrel(), 12.4, -3.9, 0.7, 0.7);
+  solid1(Q, barrel(), 12.0, -3.5, 0.7, 0.7);   /* 0.4 m clear of the post: the engine cask has a belly (engine/cask.js) */
   for (const [x, z] of [[11.9, -7.6], [12.2, -5.0]]) add(Q, sack(0xa8946a), x, z);
   wall(Q, 12.05, -6.3, 0.7, 3.2);
   /* the pond, dry: cracked mud in a pale rim. You test it with a stick. */

@@ -12,6 +12,7 @@ const FILM = {
   "rose-hall": { legend: N(0.9), arrive: C(0.97), aisle: S(0.93), pages: N(0.95) },
   selassie: { arrival: C(1) },
   "shark-papers": { dawn: C(0.97), catch: X(1.03), alongside: C(0.98), verdict: N(0.95) },
+  "pirates-negril": { yard: C(0.98), drybay: C(0.97), negril: N(0.93), sentence: N(0.95) },
   windrush: { departure: S(0.93), arrival: C(0.98) },
 };
 const LINES = {

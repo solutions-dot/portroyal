@@ -111,7 +111,7 @@ export const FILMS = {
   yard: {
     place: "quay", next: 10, journal: "you", title: "The sloop-yard",
     read: ["Port Royal's yard rang with mallets and adzes. Jamaican cedar was cut and shaped into narrow, fast sloops.", "In October 1720 a trading sloop, the Mary, was ready to sail for Jamaica's north coast."],
-    captions: [[0.5, "Morning at the Port Royal yard."], [6, "Cedar sloops are built here: narrow, and fast."], [12.5, "Today the trading sloop Mary sails for the north coast."]],
+    captions: [[0.5, "Morning at the Port Royal yard.", "yard-0_5"], [6, "Cedar sloops are built here: narrow, and fast.", "yard-6"], [12.5, "Today the trading sloop Mary sails for the north coast.", "yard-12_5"]],
     shots: [{ t: 0, p: [14, 2.4, 9.5], look: [0, 3, -7] }, { t: 6, p: [4, 1.9, 7.5], look: [-8, 2.5, -6] }, { t: 12, p: [-6, 2.0, 4.5], look: [3, 3, -6] }, { t: 18, p: [8, 1.7, 5], look: [0, 3.2, -6.4] }],
     fov: [[0, 46], [6, 42], [12, 44], [18, 40]],
     acts: [],
@@ -123,7 +123,7 @@ export const FILMS = {
   drybay: {
     place: "deck", next: 24, journal: "drybay", title: "Dry Harbour",
     read: ["At Dry Harbour Bay on about the 20th of October 1720, a strange sloop came in and fired a gun at Captain Dillon's sloop.", "Captain Dillon and his men went ashore to defend themselves. The pirates called that they were English pirates, and need not be afraid."],
-    captions: [[0.5, "At dusk a strange sloop comes into the bay."], [9, "Captain Dillon and his men go ashore."], [14.5, "She fires a gun."], [20, "“...they were English pirates, and ... need not be afraid.”"], [25, "The pirates lie alongside the Mary."]],
+    captions: [[0.5, "At dusk a strange sloop comes into the bay.", "drybay-0_5"], [9, "Captain Dillon and his men go ashore.", "drybay-9"], [14.5, "She fires a gun.", "drybay-14_5"], [20, "“That they were English pirates, and that they need not be afraid.”", "drybay-20"], [25, "The pirates lie alongside the Mary.", "drybay-25"]],
     shots: [{ t: 0, p: [1.6, 1.7, 5.8], look: [60, 1.0, -14] }, { t: 5, p: [1.6, 1.7, 5.8], look: [205, 2.2, -46] }, { t: 10, p: [1.7, 1.8, 4.5], look: [150, 2.2, -36] }, { t: 15, p: [1.8, 1.9, 3.0], look: [80, 2.4, -19] }, { t: 20, p: [2.0, 2.0, 2.5], look: [20, 3.0, -5] }, { t: 25, p: [1.8, 1.7, 4.8], look: [6.9, 1.6, -0.6] }],
     fov: [[0, 40], [5, 14], [10, 16], [15, 26], [20, 40], [25, 36], [28, 36]],
     acts: [],
@@ -136,7 +136,7 @@ export const FILMS = {
   negril: {
     place: "night", next: 45, journal: "negril", title: "Night off Negril",
     read: ["At about ten at night on 22 October 1720, Captain Barnet's sloop came up with a sloop near Negril Point and hailed her.", "Someone answered: John Rackam from Cuba. Barnet told them to strike. They fired a swivel gun. He fired a broadside, which carried away their boom, and they called for quarter."],
-    captions: [[2, "It is about ten at night. A sloop comes up in the dark and hails."], [8.5, "“John Rackam from Cuba.”"], [12.5, "“Strike, in the King's name!” Someone answers: “We shall strike no strike.”"], [17, "A swivel gun fires. Barnet's broadside carries away their boom."], [22, "They call for quarter, and he gives it."]],
+    captions: [[2, "It is about ten at night. A sloop comes up in the dark and hails.", "negril-2"], [8.5, "“John Rackam from Cuba.”", "negril-8_5"], [12.5, "“Strike, in the King's name!” Someone answers: “We shall strike no strike.”", "negril-12_5"], [17, "A swivel gun fires. Barnet's broadside carries away their boom.", "negril-17"], [22, "They call for quarter, and he gives it.", "negril-22"]],
     shots: [{ t: 0, p: [-1.7, 1.8, 6.6], look: [-30, 2.0, 35] }, { t: 6, p: [-1.7, 1.8, 6.4], look: [-48, 2.2, 56] }, { t: 12, p: [-1.7, 1.8, 5.8], look: [-24, 2.4, 27] }, { t: 16, p: [-1.7, 1.8, 5.0], look: [-9, 2.6, 8] }, { t: 19, p: [-1.7, 1.8, 3.0], look: [-9.5, 3.0, -14] }, { t: 24, p: [-1.7, 1.8, 5.5], look: [-5, 2.5, 4] }],
     fov: [[0, 46], [6, 38], [12, 34], [16, 40], [19, 36], [24, 44], [27, 44]],
     acts: [],
@@ -147,7 +147,7 @@ export const FILMS = {
   sentence: {
     place: "court", next: 57, journal: "women", title: "The court gives its sentence",
     read: ["On 28 November 1720 the court found Mary Read and Anne Bonny guilty of piracy, and sentenced them to be hanged.", "After judgment both told the court they were with child. The court put off the sentence until an inspection could be made."],
-    captions: [[6, "The court finds the prisoners guilty."], [11, "The Governor reads the sentence."], [16, "Both women tell the court they are with child."], [21, "The court puts off the sentence."]],
+    captions: [[6, "The court finds the prisoners guilty.", "sentence-6"], [11, "The Governor reads the sentence.", "sentence-11"], [16, "Both women tell the court they are with child.", "sentence-16"], [21, "The court puts off the sentence.", "sentence-21"]],
     shots: [{ t: 0, p: [0, 2.7, 4.0], look: [0, 1.9, -3.3] }, { t: 2, p: [0.3, 2.0, 2.3], look: [0, 0.9, 0] }, { t: 3.5, p: [1.0, 1.35, 1.25], look: [0.3, 0.83, 0.1] }, { t: 5, p: [-1.4, 1.7, 1.2], look: [-3.6, 1.45, -0.5] }, { t: 6, p: [-1.8, 1.65, 0.9], look: [-3.6, 1.45, -0.5] }, { t: 10, p: [0.25, 1.95, -0.7], look: [0, 1.5, -4.2] }, { t: 15.5, p: [-3.4, 1.65, 1.35], look: [-5.85, 1.3, 1] }, { t: 24, p: [-4.4, 1.5, 1.15], look: [-5.85, 1.25, 1] }],
     fov: [[0, 46], [2, 44], [3.5, 38], [5, 42], [6, 40], [10, 46], [15.5, 40], [24, 36]],
     acts: [[5.5, "clerk", "TalkM1"], [9, "clerk", "IdleM"]],

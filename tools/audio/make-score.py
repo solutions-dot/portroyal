@@ -19,6 +19,13 @@ P = {
             # the landing: calm over the sea, gathering toward the runway, a soft thump at touchdown (28.5 s), then settling as the pilots brake
             "landing": dict(pace=8.0, env=[[0, .6], [18, .62], [25, .85], [28.5, 1.0], [31, .85], [36, .65], [48, .5]], riser=[[20, 28.3, 196.0, 392.0, .14]],
                             hits=[[28.5, 82.0, .6, 1.6], [28.55, 55.0, .5, 2.2]])}),
+ "pirates-negril": dict(root=164.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4], [4, 6, 8]], bell=True, dark=0.3, pace=8.0, tremolo=0.0,
+     films={"yard": dict(mode="mixo", pace=7.0, dark=0.15),
+            "drybay": dict(pace=9.0, dark=0.4),
+            # the night off Negril (a calm bed for dread, never a tune over a fight, rule 16): the pad grows toward the guns at 17 and 18.1 s, soft low drums only, then settles
+            "negril": dict(mode="phrygian", pace=6.0, dark=0.8, tremolo=0.12, bell=False, env=[[0, .55], [12, .65], [16, .85], [18, 1.0], [22, .7], [27, .45]],
+                           hits=[[17.0, 82.0, .3, 1.6], [18.1, 73.4, .45, 2.4], [18.25, 82.0, .3, 2.0], [18.4, 73.4, .3, 2.0]]),
+            "sentence": dict(mode="dorian", pace=9.0, dark=0.7, bell=False)}),
  "hutchinson": dict(root=110.0, mode="phrygian", chords=[[0, 2, 4], [0, 1, 4], [0, 2, 3]], bell=False, dark=0.9, pace=9.0, tremolo=0.15, films={"morning": dict(pace=11.0, dark=1.0)}),
  "morant-bay": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.1,
      films={"riot": dict(dark=1.0, tremolo=0.35, pace=6.0), "burning": dict(dark=1.0, tremolo=0.25), "courts": dict(dark=0.9), "dawn": dict(dark=0.5, bell=True, pace=10.0), "today": dict(mode="major", dark=0.3, bell=True),

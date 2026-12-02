@@ -12,6 +12,7 @@ import { tree, palm, bush, bananaLeafMat } from '../../../engine/flora.js';
 export { tree, palm, bush };
 /* the hills round a place are the engine's too (engine/hills.js): one connected wooded range, not a ring of half balls */
 import { hillRing } from '../../../engine/hills.js';
+import { buildCask } from "../../../engine/cask.js";
 export { hillRing };
 
 const M = {
@@ -181,7 +182,9 @@ export function signBoard(text, w = 2.2, h = 0.6, opts = {}) { const g = grp(); 
 export function milestone(text) { const g = grp(); const m = mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.9, 3), solid(0xcfc9b6, 0.9), 0, 0.45, 0, g); m.rotation.y = 0.3; plane(0.5, 0.5, std(T.sign(text, 256, 256, '#cfc9b6', '#2a2a2a', '700 54px Georgia, serif', false), 0.9), 0, 0.5, 0.2, g); return g; }
 export function standpipe() { const g = grp(); cyl(0.1, 0.12, 1.1, M.iron, 0, 0.55, 0, g, 8); box(0.3, 0.1, 0.1, M.iron, 0.12, 1.0, 0, g); cyl(0.04, 0.04, 0.3, M.iron, 0.26, 0.9, 0, g, 6); box(0.7, 0.14, 0.7, solid(0x888274, 0.9), 0, 0.07, 0, g); return g; }
 export function waterTower(o) { return buildWaterTower({ grp, cyl, box, solid, M }, o); }   /* one water tower for every game (engine/water-tower.js) */
-export function barrel() { const g = grp(); cyl(0.3, 0.3, 0.8, solid(0x7a5a3c, 0.9), 0, 0.4, 0, g, 12); for (const y of [0.15, 0.65]) cyl(0.315, 0.315, 0.04, M.iron, 0, y, 0, g, 12); return g; }
+export function barrel() {
+  return buildCask({ h: 0.8, r: 0.3, hoops: M.iron });   /* one cask for every game (engine/cask.js) */
+}
 
 const PI2 = Math.PI / 2;
 /* things to load: a basket of yams, a sack of provisions, a bunch of bananas bound with rope */
