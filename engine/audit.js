@@ -703,5 +703,18 @@ export function headWatch({ limit = HEAD_LIMIT, own = null } = {}) {
     stats: () => ({ people: S.size, samples }),
   };
 }
+/* A wall item (a hat rack, a clock, a lamp) hiding a window or its shutters (owner, 2 December 2026: Garvey's press room hat rack covered half a shutter).
+   A game names its window materials 'Window view' (the glass) and 'Window shutter', and sets userData.wallItem = true on each wall item's group; each
+   item is then checked against every window and shutter on its wall. Returns one line per item. */
+export function auditWindowCover(group) {
+  group.updateMatrixWorld(true); const wins = [], items = [], out = [];
+  const tagged = (o) => { for (let a = o; a && a !== group.parent; a = a.parent) if (a.userData && a.userData.wallItem) return a; return null; };
+  group.traverse((o) => { if (!o.isMesh || !o.visible) return; const n = o.material && o.material.name;
+    if (n === 'Window view' || n === 'Window shutter') wins.push(new THREE.Box3().setFromObject(o)); else { const w = tagged(o); if (w) items.push([w, new THREE.Box3().setFromObject(o)]); } });
+  const seen = new Set();
+  for (const [w, b] of items) { if (seen.has(w) || !isFinite(b.min.x)) continue;
+    if (wins.some((x) => x.clone().expandByScalar(0.1).intersectsBox(b))) { seen.add(w); const c = b.getCenter(new THREE.Vector3()); out.push(`wallitem@(${c.x.toFixed(2)},${c.y.toFixed(2)},${c.z.toFixed(2)}): hides a window or its shutter`); } }
+  return out;
+}
 /* for tools/review/people-seen: the pieces of a body as the cloth check names them, and their layer (0 skin ... 12 hats; -1 not listed) */
 export { clParts as clothParts, clRank as clothRank };

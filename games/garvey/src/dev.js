@@ -10,7 +10,7 @@
                      sliding on a standing clip. Expect ANIM 0.
    &p=hall,street picks places. Results go to #autolog and the page title. */
 import { checkAll, CHECKS } from '../../../engine/checks.js';
-import { auditPlace, auditHeld, auditHeldClip, auditWalk, snapMeshes } from '../../../engine/audit.js';
+import { auditPlace, auditHeld, auditHeldClip, auditWalk, auditWindowCover, snapMeshes } from '../../../engine/audit.js';
 import { faceCheck } from '../../../engine/faces.js';
 import { ambientTest } from '../../../engine/ambient.js';
 import { slideWalls, walkRoute } from '../../../engine/placement.js';
@@ -175,7 +175,7 @@ export function devRun(A) {
         /* look-alikes (engine/faces.js faceCheck): the story people and the background people of the place, each with the body it is drawn with. Marcus Garvey in two
            suits is one man (who) */
         const twins = faceCheck([...Q.people, ...(Q.extras || [])].filter((n) => n.m && n.m.visible).map((n) => ({ id: n.id, face: n.model, m: n.m, x: n.x, z: n.z, who: /^garvey/.test(n.id) ? 'garvey' : n.who2, life: n.amb && n.amb.spec, path: n.path, story: !n.bg })));
-        const all = [...r.floating, ...r.inside, ...r.stuck, ...twins];
+        const all = [...r.floating, ...r.inside, ...r.stuck, ...twins, ...auditWindowCover(Q.group)];   /* a hat rack, clock or lamp hiding a window or its shutter (engine/audit.js) */
         if (id === 'office') {
           const papers = Q.group.getObjectsByProperty('name', 'Loose paper').map(p => new THREE.Box3().setFromObject(p, true));
           for (const name of ['Telephone', 'Typewriter', 'Gramophone']) {
