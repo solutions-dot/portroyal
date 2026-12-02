@@ -125,3 +125,7 @@ games/pirates-negril/site/models/cow.js
 games/pirates-negril/site/models/dog.js
 games/pirates-negril/site/models/horse.js
 games/pirates-negril/site/models/mule.js
+
+# Mr Brown (in progress): built files are made by tools/build.mjs, so they are not tracked
+games/_mr-brown/site/app.js
+games/_mr-brown/site/models/anims.js

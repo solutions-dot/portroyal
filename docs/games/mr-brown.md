@@ -1,8 +1,8 @@
 # Mr Brown (working title): research notes
 
-**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
+**Status, 2 December 2026: research done, script drafted, game scaffolded in `games/_mr-brown/` (template stand-ins only, not built out yet).** This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
 
-Category rules and the full standard checklist: `docs/games/folklore.md`.
+Category rules and the full standard checklist: `docs/games/folklore.md`. Story script (draft 1): `docs/games/mr-brown/script.md`.
 
 The story is the rumour of **the three-wheeled coffin and the John Crows asking for Mr Brown**, which swept Kingston in late October 1970. Its strength is that it is a **datable, real event** with a trail in the newspaper, where the contradictions are part of the story.
 
