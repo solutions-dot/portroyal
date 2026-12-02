@@ -199,7 +199,7 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, startChapter2, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, setPlace, startChapter2, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
@@ -276,7 +276,7 @@ function frame(t) {
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z);
     if (turnRoad) p.m.rotation.y += angleDiff(p.m.rotation.y, 0) * Math.min(1, dt * 2.2);
-    else if (nearP === p || talking === p) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    else if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   for (const mx of mixers) mx.update(dt);

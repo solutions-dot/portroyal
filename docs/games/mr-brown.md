@@ -102,7 +102,13 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks after Chapter 2 was added:** `?test=audit` 0 for the yard and the lane; `?test=flow` 0 (both chapters); `?test=layout` 0 at all four sizes (a hint overlapping the board on a phone was found and fixed). Driven end to end in a browser, no script errors.
 
-**Bodies for Chapter 2 are reused and not yet looked at in full:** Auntie Dell `aj_mum` and Mr Hinds `aj_hines` (Air Jamaica 1969), Cecil `sel_levi66`, Dawn `sel_girl66` and Winnie `sel_boy66` (Selassie 1966). They have **not had the full character check (rule 15)**, and `aj_mum` and `aj_hines` need a look for airline clothing, as Air Jamaica's Marcia had.
+**Bodies for Chapter 2 are reused and not yet looked at in full:** Auntie Dell `aj_mum` and Mr Hinds `aj_hines` (Air Jamaica 1969), Cecil `sel_crowdman66`, Dawn `sel_girl66` and Winnie `sel_boy66` (Selassie 1966). They have **not had the full character check (rule 15)**, and `aj_mum` and `aj_hines` need a look for airline clothing, as Air Jamaica's Marcia had.
+
+**Character review (2 December 2026, rule 15, done inside the game because `tools/review/full-check.mjs` needs a sheet view this game does not have yet).** Each of the seven bodies was photographed in the game's own light, standing, from the front, three-quarter, side and back (whole body), plus the torso from the front and back and the neck from the front and back, at a phone-sized view. **Looked at:** Winnie, Miss Lyn, Granny Ivy, Auntie Dell, Mr Hinds, Cecil, Dawn (Winnie in the lane is the same body as Winnie in the yard).
+- **Found and fixed:** Cecil's first body (`sel_levi66`) has locs and a beard, a Rastafari look that is not what a bicycle courier here should imply. Swapped for `sel_crowdman66` (brown felt hat, pale shirt, dark trousers), then looked at again from all four sides, torso and neck.
+- **No airline clothing** on Auntie Dell (plain blue dress) or Mr Hinds (white short-sleeved shirt, green trousers). No torn cloth, no skin showing through a shirt, and plain round necklines (Mr Hinds has a small open collar) on any of the seven.
+- **Faults still visible:** the back of the skirt shows a lumpy crease at the hips on Auntie Dell and Miss Lyn (the shared skirt builder, not fixed); Granny Ivy's idle clip holds her hands bunched at her chest, which looks odd close up; in the four whole-body views of Winnie and Cecil the goal box covers their legs, so their feet were not seen there (feet were seen on the other five).
+- **Not looked at:** walking or talking poses, any pose seated, the phone and crowd copies of each body, and a pale-colour test. This is **not** a full rule-15 pass: it covers standing only.
 
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
 

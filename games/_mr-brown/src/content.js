@@ -8,7 +8,7 @@ export const CAST = {
   /* Chapter 2, the lane: five people who each pass the rumour on with a change. Bodies reused from Selassie 1966 and Air Jamaica 1969. */
   dell: { place: 'lane', who: 'Auntie Dell', base: 'aj_mum', at: [-9.2, 1.4], face: Math.PI * 0.5, idle: 'Idle', scale: 1, sex: 'f' },
   hinds: { place: 'lane', who: 'Mr Hinds', base: 'aj_hines', at: [-1.6, -1.6], face: Math.PI * 0.1, idle: 'IdleM', scale: 1, sex: 'm' },
-  cecil: { place: 'lane', who: 'Cecil', base: 'sel_levi66', at: [4.2, 1.4], face: -Math.PI * 0.6, idle: 'IdleM', scale: 1, sex: 'm' },
+  cecil: { place: 'lane', who: 'Cecil', base: 'sel_crowdman66', at: [4.2, 1.4], face: -Math.PI * 0.6, idle: 'IdleM', scale: 1, sex: 'm' },
   dawn: { place: 'lane', who: 'Dawn', base: 'sel_girl66', at: [9.4, -1.0], face: Math.PI * 0.8, idle: 'Idle', scale: 0.8, sex: 'f' },
   winnie2: { place: 'lane', who: 'Winnie', base: 'sel_boy66', at: [13.4, 1.0], face: -Math.PI * 0.5, idle: 'Idle', scale: 0.8, sex: 'm' },
   winnie: { who: 'Winnie', base: 'sel_boy66', at: [-1.4, 4.6], face: Math.PI * 0.9, idle: 'Idle', scale: 0.8, sex: 'm' },
