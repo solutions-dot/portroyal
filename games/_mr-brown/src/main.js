@@ -25,7 +25,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace, auditCloth } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
@@ -175,6 +175,7 @@ function addPerson(id, gltf) {
 
 /* ---------- the story (engine/story.js): who moves it, the goal with its count, the gold arrow ---------- */
 let stage = 0;
+const WINNIE_RUN = 2.8;   /* m/s: a boy of 0.8 scale runs this fast with the shared Run clip paced to it, so his feet do not slide */
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
   where: (id) => (P[id] ? (P[id].place === place ? [P[id].x, P[id].z] : null) : ACTS[id] && ACTS[id].place === place ? ACTS[id].at : id === 'parade' && place === 'parade' ? [27, 0] : null),
@@ -232,7 +233,7 @@ function makeCrowd(byBase) {
     const TN = [[1, 1, 1], [0.78, 0.88, 1.18], [1.18, 1.0, 0.78], [0.84, 1.1, 0.86], [1.12, 0.84, 1.0], [0.92, 0.92, 0.92]][i % 6];   /* a different cloth colour for each runner (the same body in a different tint) */
     m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(TN[0], TN[1], TN[2]); } });
     m.scale.setScalar(0.9 + rnd(i, 2) * 0.14); const x0 = 14 + i * 1.3 + rnd(i, 3) * 1.5, z0 = -3 + rnd(i, 4) * 6; m.userData.run = { x0, z0, sp: 0.9 + rnd(i, 5) * 0.25, wob: rnd(i, 6) * 6 }; m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
-    PAR.crowdRoot.add(m); animate(m, 'Run'); crowd.push(m);
+    PAR.crowdRoot.add(m); animate(m, 'Run'); if (m.userData.anim && m.userData.anim.pace) m.userData.anim.pace(6 * m.userData.run.sp); crowd.push(m);
   }
 }
 let litterOn = false;
@@ -403,6 +404,16 @@ async function devTests() {
     }
     n += bad; out.push('CLOTH ' + bad + ' (' + pts + ' points)', ...lines);
   }
+  if (test === 'walkers' || all) {   /* every full body walks whole loops at the speed the game moves it: feet must not slide, sink or float (engine/audit.js auditWalk). The light crowd copies are left out: their shoes are not a separate material, so the audit cannot measure them. */
+    let bad = 0; const lines = [];
+    for (const p of Object.values(P)) {
+      const run = p.id === 'winnie3', was = p.m.visible; p.m.visible = true; animate(p.m, run ? 'Run' : 'Walk');
+      const sp = run ? WINNIE_RUN : p.scale < 0.9 ? 1.0 : 1.3, r = auditWalk(p.id, p.m, sp); bad += r.lines.length;   /* a child walks slower than an adult */
+      lines.push(p.id + (run ? ' (running at ' + WINNIE_RUN + ' m/s)' : '') + ': stride ' + r.stride.toFixed(2) + ' m, slide ' + r.slide.toFixed(1) + ' cm, sink ' + r.sink.toFixed(1) + ' cm, float ' + r.float.toFixed(1) + ' cm', ...r.lines.map((l) => '  ' + l));
+      animate(p.m, 'Idle'); p.m.visible = was;
+    }
+    n += bad; out.push('WALKERS ' + bad, ...lines);
+  }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
     for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
   }
@@ -480,7 +491,7 @@ function frame(t) {
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
-  if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += 4.8 * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); } if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
+  if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
   hintTick(quiet); ambientSound(t / 1000, dt);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);

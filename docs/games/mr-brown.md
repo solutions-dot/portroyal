@@ -180,7 +180,9 @@ Done with the shared engine modules, not our own copies (rule 10):
 - Auntie Dell and Mr Hinds report 0.
 - **Cause:** these are the shared bodies' clothes from `tools/garvey/era.py`, built for Selassie and Air Jamaica. Fixing it means changing the shared builder or rebuilding the bodies (`bpy` 5.3.0 and the MakeHuman data are installed in the working environment, MPFB is not), which touches every game, so it needs the owner's go-ahead (rule 10 and the 5 pose checks of rule 15). **No claim of "no tears" is made for any person here.**
 
-**Not wired:** `?test=walkers`, `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
+**`?test=walkers` is now wired** (every full body walks whole loops; the light crowd copies are left out because the audit cannot measure their shoes). It reports **WALKERS 2**: **Winnie running** (Chapter 3, the boy body at 0.8 scale, the shared Run clip, 2.8 m/s) slides his feet **25.7 cm** in each loop, and **Dawn** walking (the girl body at 0.8 scale) slides **22.9 cm** in each loop. The slide does not change with speed, so it is the engine's stride measure for child bodies (`engine/anim.js` `strideOf`, `ctl.pace`) and not a speed the game chose; it needs an engine fix (rule 10), not a game fix. Adults slide 0 to 2.7 cm (good is under 3 cm). Sink and float are within 2.2 cm for everyone. A first version of Winnie's run was unpaced and slid 130 cm a loop; the run is now paced to its speed (`WINNIE_RUN`) and the crowd's runners likewise.
+
+**Not wired:** `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
 
 **Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
 
