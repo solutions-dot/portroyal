@@ -19,6 +19,8 @@ import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
+import { makeSky } from '../../../engine/sky.js';
+import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
@@ -45,16 +47,21 @@ function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(
 const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 40, 120);
-const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 500);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 70, 430);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 900);   /* the sky dome is 520 m across */
+const sky = makeSky(); scene.add(...sky.objects);   /* one sky for every game (engine/sky.js): a dome, soft clouds, stars and moon for the hour */
+/* wooded hills round Kingston: the Blue Mountains rise behind the city (engine/hills.js). A general backdrop, not a surveyed skyline. */
+scene.add(hillRange({ radius: 190, depth: 90, height: 62, seed: 4 }));
 const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
 /* dusk (Chapter 4): a low orange sun, a darker rose-blue sky, softer light on the faces (engine/look.js has the shared graded looks; this is the simple version) */
 function setLight(mode) {
   const L = { noon: [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.6, [-14, 34, 10], 0x9fd0ea, 0xd6e6e8], dusk: [0xc9b8d8, 0x6a4a3a, 1.05, 0xff9a55, 1.5, [40, 9, -4], 0xd98c6a, 0xc99a82], morning: [0xfff0d8, 0xa88a60, 1.35, 0xffd9a0, 2.2, [30, 14, 8], 0xbcd9ea, 0xe6dcc8] }[mode];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]); scene.background.set(L[6]); scene.fog.color.set(L[7]);
+  const K = { noon: [0x3f86c9, 0xcfe3ee, 0, 0, 1], morning: [0x6aa5d6, 0xf3dfc4, 0, 0, 1], dusk: [0x3d3a6a, 0xf0a273, 0.25, 0.3, 0.7] }[mode]; sky.setSky(...K);
 }
 const setDusk = (on) => setLight(on ? 'dusk' : 'noon');
+setLight('noon');
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 

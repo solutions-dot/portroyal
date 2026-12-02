@@ -2,13 +2,15 @@
    washing line. A first stand-in built from boxes, NOT modelled on a real lane or a 1970 photograph (CLAUDE.md rule 3); docs/games/mr-brown.md
    lists that as work to do. Nothing political: no slogans, no party colours. x east, z south, y up. */
 import * as THREE from 'three';
+import { groundTex } from '../../../engine/ground.js';
+import { mangoTree, palm, bush } from '../../../engine/flora.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
   const g = new THREE.Group(); root.add(g);
   const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), mat(0xc9b389, 1)); ground.rotation.x = -Math.PI / 2; g.add(ground);
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(44, 7), mat(0xb9a47c, 1)); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; g.add(lane);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [24, 12], [201, 179, 137]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(44, 7), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [9, 1.5], [196, 172, 126], { ruts: true }), roughness: 1 })); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; g.add(lane);
   const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), door = mat(0x3f7a4f);
   const colours = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6];
   const house = (x, side, w, i) => {
@@ -20,6 +22,10 @@ export function buildLane(root) {
   };
   [[-15.5, 1], [-7.5, 1], [0.5, 1], [8.5, 1], [16.5, 1]].forEach(([x, s], i) => house(x, -1, 7, i));
   [[-15.5], [-7.5], [0.5], [8.5], [16.5]].forEach(([x], i) => house(x, 1, 7, i + 2));
+  /* trees and bushes behind and between the houses, from the shared engine: mangoes rise above the roofs, a few palms stand at the lane's ends */
+  for (const [x, z, h, seed] of [[-12, -13.5, 8, 2], [4.2, -14, 7.2, 7], [20, 12.5, 7, 4], [-4, 13.5, 7.5, 9]]) { const t = mangoTree(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); }
+  for (const [x, z, seed] of [[-23, -2.2, 3], [23, 2.4, 5]]) { const t = palm(8, seed); t.position.set(x, 0, z); g.add(t); }
+  for (const [x, z, i] of [[-11.6, 3.9, 2], [4.4, -3.9, 3], [12.4, 3.9, 4]]) { const bh = bush(i, 1.1); bh.position.set(x, 0, z); g.add(bh); }
   /* a standpipe against the north wall of the house at x -7.5 and a shop counter at the front of the house at x 0.5 */
   const post = box(0.16, 1.1, 0.16, -4.2, 0.55, -3.1, mat(0x5b5b5e)); wall(-4.3, -3.2, -4.1, -3.0); box(0.3, 0.1, 0.1, -4.2, 1.1, -3.05, mat(0x5b5b5e));
   box(3.0, 0.9, 0.7, 0.5, 0.45, -3.3, mat(0x7a5c3a)); wall(-1.1, -3.7, 2.1, -2.9); box(3.4, 0.08, 1.0, 0.5, 0.94, -3.3, mat(0x8a6c48));

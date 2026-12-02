@@ -146,6 +146,18 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Stand-ins and faults, not fixed:** the crows are crude shapes (the flock in "The Sky" reads as dark boxes); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
 
+## Environmental polish, pass 1: ground, sky, light, trees and hills (2 December 2026)
+
+Done with the shared engine modules, not our own copies (rule 10):
+- **Sky** (`engine/sky.js` `makeSky`): a dome with soft clouds, stars and a moon, set for each hour: noon, morning and dusk (`setLight` in `src/main.js`). At dusk the sky runs rose to violet with a few stars and a low moon.
+- **Ground** (`engine/ground.js` `groundTex`): photographs of earth for the yard and the lane (with ruts), cracked asphalt for the roads, gravel for Parade.
+- **Trees and bushes** (`engine/flora.js`): mango trees with fruit in the yard (7.5 m and 6.8 m) and behind the lane, coconut palms along the road, a plane tree and palms round Parade, and a leafy bush hedge in place of the old green boxes. Trunks are solid. **The red hibiscus flowers on the hedge are gone and still to do.**
+- **Hills** (`engine/hills.js` `hillRange`): wooded hills rise behind every place, as the Blue Mountains rise behind Kingston. A general backdrop, not a surveyed skyline.
+
+**Checks after this pass:** audit found two trees growing up through the last shops on the road (moved); then 0 in all six chapters; flow 0; layout 0 at all four sizes. Looked at by eye: the yard (two views), the lane, the road and the dusk road.
+
+**Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
+
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
 
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.

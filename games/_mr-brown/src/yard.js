@@ -9,6 +9,8 @@
      bell   the bell Group (swings for the Bell film)
      crow   a John Crow, perched, as an Object3D (its parts are plain meshes) */
 import * as THREE from 'three';
+import { groundTex } from '../../../engine/ground.js';
+import { mangoTree, palm, bush } from '../../../engine/flora.js';
 
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
@@ -44,12 +46,12 @@ export function buildYard(root) {
   const wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
 
   /* ground: dry packed earth in the yard, grass edges, asphalt road beyond the fence */
-  const earth = mat(0xcdb98f, 1);
+  const earth = new THREE.MeshStandardMaterial({ map: groundTex('dirt', [28, 28], [205, 185, 143]), roughness: 1 });   /* photographs of earth and asphalt from the shared engine (engine/ground.js) */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), earth);
   ground.rotation.x = -Math.PI / 2; scene.add(ground);
-  const yard = new THREE.Mesh(new THREE.PlaneGeometry(36, 24), mat(0xd9c8a0, 1));
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(36, 24), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [9, 6], [221, 203, 163]), roughness: 1 }));
   yard.rotation.x = -Math.PI / 2; yard.position.set(0, 0.01, -2); scene.add(yard);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(140, 7), mat(0x3b3b3d, 0.9));
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(140, 7), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [28, 1.4], [74, 74, 78]), roughness: 0.95 }));
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0.012, 16.5); scene.add(road);
   box(scene, 140, 0.18, 0.4, 0, 0.09, 12.9, mat(0xb8b2a4));   /* kerb */
   const line = new THREE.Mesh(new THREE.PlaneGeometry(140, 0.14), mat(0xe9e2c8));
@@ -76,16 +78,13 @@ export function buildYard(root) {
   box(scene, 0.1, 1.9, 24, -19, 0.95, -2, sheet); wall(-19.1, -14, -18.9, 10);                                       /* side fences */
   box(scene, 0.1, 1.9, 24, 19, 0.95, -2, sheet); wall(18.9, -14, 19.1, 10);
 
-  /* a low hibiscus hedge inside the fence, with red flowers */
-  const leaf = mat(0x3d7a38), bloom = mat(0xc4281f);
-  for (let x = -17.5; x < 18; x += 1.1) {
-    if (x > -2.6 && x < 3.8) continue;
-    const h = 0.9 + 0.35 * Math.abs(Math.sin(x * 1.7));
-    box(scene, 1.0, h, 0.8, x, h / 2, 9.1, leaf);
-    if (Math.sin(x * 3.1) > 0.15) box(scene, 0.22, 0.2, 0.1, x + 0.2, h + 0.02, 8.7, bloom);
-  }
+  /* a low hedge inside the fence, from the shared engine's leafy bush (engine/flora.js). Hibiscus flowers are still to do. */
+  for (let x = -17.5, i = 1; x < 18; x += 1.9, i++) { if (x > -2.9 && x < 4.2) continue; const bh = bush(i, 1.0 + 0.35 * Math.abs(Math.sin(x * 1.7))); bh.position.set(x, 0, 9.1); scene.add(bh); }
   wall(-17.9, 8.6, -2.6, 9.6); wall(3.8, 8.6, 17.9, 9.6);
 
+  /* shade trees: two mangoes in the yard (a mango is 6 to 9 m) and coconut palms along the far side of the road. Trunks are solid. */
+  for (const [x, z, h, seed] of [[-13.5, -3.5, 7.5, 3], [14.5, -2.5, 6.8, 5]]) { const t = mangoTree(h, seed); t.position.set(x, 0, z); scene.add(t); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); }
+  for (const [x, seed] of [[-17, 2], [-6, 4], [9, 6], [19, 8]]) { const t = palm(8 + (seed % 3), seed); t.position.set(x, 0, 21.5); scene.add(t); }
   /* the school bell: a post with a brass bell, swung by hand or by a rope */
   const post = box(scene, 0.2, 3.0, 0.2, -1.5, 1.5, -2, mat(0x5b4a38)); wall(-1.7, -2.2, -1.3, -1.8);
   box(scene, 1.3, 0.14, 0.14, -1.5, 3.0, -2, mat(0x5b4a38));

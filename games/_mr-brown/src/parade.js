@@ -8,6 +8,8 @@
      reveal.shoe(k)   a shoe left in the road rolls to a stop
    The coffin and the crows are only what the crowd imagines (CLAUDE.md rule 4, Folklore): they are hidden until the tale look plays. */
 import * as THREE from 'three';
+import { groundTex } from '../../../engine/ground.js';
+import { palm, planeTree } from '../../../engine/flora.js';
 import { makeCrow } from './yard.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -15,9 +17,9 @@ export function buildParade(root) {
   const g = new THREE.Group(); root.add(g);
   const box = (w, h, d, x, y, z, m, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), mat(0xc9b389, 1)); ground.rotation.x = -Math.PI / 2; g.add(ground);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), mat(0x3b3b3d, 0.9)); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
-  const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), mat(0xd3c29b, 1)); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [32, 18], [201, 179, 137]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
+  const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
   const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), cols = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6, 0xd6c3b0], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* shop fronts: two rows of low buildings, each with a shutter door, an awning and a zinc roof */
@@ -31,6 +33,8 @@ export function buildParade(root) {
     box(0.12, 2.9, 0.12, x - 3.6, 1.45, fz - side * 1.2, mat(0x5b4a38)); box(0.12, 2.9, 0.12, x + 0.4, 1.45, fz - side * 1.2, mat(0x5b4a38));   /* awning posts */
     box(2.0, 1.3, 0.1, x + 2.4, 1.6, fz - side * 0.04, shut);
   }
+  /* trees in Parade, from the shared engine: shade trees and palms round the square (which trees stood there in 1970 is still to be checked) */
+  for (const [x, z, seed] of [[29.5, -10.8, 2], [38, -9, 4], [38, 9, 6], [29.5, 10.8, 8]]) { const t = seed % 4 === 2 ? planeTree(7, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* a bench and two lamp posts in Parade */
   const wood = mat(0x7a5c3a); box(2.4, 0.1, 0.5, 33, 0.5, -6, wood); box(2.4, 0.5, 0.08, 33, 0.8, -6.3, wood); box(0.1, 0.5, 0.45, 32, 0.25, -6, wood); box(0.1, 0.5, 0.45, 34, 0.25, -6, wood); wall(31.8, -6.5, 34.2, -5.5);
   for (const lz of [-9, 9]) { box(0.16, 4.2, 0.16, 28, 2.1, lz, mat(0x4a4a4e)); box(0.5, 0.18, 0.3, 28, 4.25, lz, mat(0x4a4a4e)); wall(27.9, lz - 0.1, 28.1, lz + 0.1); }
