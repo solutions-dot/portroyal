@@ -5,6 +5,9 @@ Ideas the owner has seen and chosen, parked or started. Facts here are leads, no
 ## Started
 
 - **Morant Bay, 1865** (Mature 13+): chosen by the owner on 23 November 2026. See `docs/games/morant-bay.md`.
+- **Down the Straight: Horse Racing in Jamaica** (working title, all ages): chosen by the owner on 2 December 2026. Design and research only. See `docs/games/horse-racing.md`.
+- **Mother Seacole** (working title, Mature 13+): chosen by the owner on 2 December 2026. Design and research only. See `docs/games/seacole.md`.
+- Sketchfab leads for both: `docs/plans/new-games-models.md`.
 
 ## Pinned (owner: "stick a pin there")
 
