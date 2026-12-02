@@ -171,6 +171,25 @@ Done with the shared engine modules, not our own copies (rule 10):
 
 **Pass 6, the shared picture and shadows (2 December 2026):** the game now draws through `renderFramed` (`engine/cine.js`, the shared graded look, soft corner shading, glow, light shafts and dust from `engine/look.js`) and has real sun shadows on computers (`engine/sunshadow.js`; a phone keeps the blob shadows and pays nothing). The dusk road now has a real sunset glow, a sun at the horizon and long shadows. The newspaper crate is hidden until Chapter 5 and is not a wall before then. **Dev only:** `?fast` skips shadows and the graded picture, because the automated runs use a browser with no graphics card (about 6 frames a second there, so every timed look runs slowly); the drives' waits were lengthened. Audit 0 in all six chapters, flow 0, layout 0 at four sizes; chapters 1, 3, 4, 5 and 6 driven end to end again with no script errors.
 
+## Checks still open, and what the cloth check found (2 December 2026)
+
+**`?test=cloth` is now wired** (`auditCloth` in `engine/audit.js`, every person and every background person, in Idle, two Walk poses and a talk pose). It reports **CLOTH 65** (499 points), so cloth is **not clean**:
+- **Body shows through shirt:** the Selassie boy body (Winnie in the yard, the lane and the road, and Tiny) shows the body through the shirt at three points, worst **25.7 mm**, in the Idle pose. Cecil (`sel_crowdman66`) shows it at up to 13.5 mm in Idle and Walk; Miss Lyn 8.4 mm in one Walk pose.
+- **Skirt shows through belt:** Mrs Wint, Dawn, Miss Lyn and Granny Ivy, up to 7.5 mm in Walk poses.
+- **Background copies** (the light crowd bodies): jagged hems on the girls and women, up to 10.7 mm, and the men's trousers show through the base layer at up to 7.4 mm.
+- Auntie Dell and Mr Hinds report 0.
+- **Cause:** these are the shared bodies' clothes from `tools/garvey/era.py`, built for Selassie and Air Jamaica. Fixing it means changing the shared builder or rebuilding the bodies (`bpy` 5.3.0 and the MakeHuman data are installed in the working environment, MPFB is not), which touches every game, so it needs the owner's go-ahead (rule 10 and the 5 pose checks of rule 15). **No claim of "no tears" is made for any person here.**
+
+**Not wired:** `?test=walkers`, `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
+
+**Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
+
+**Menu and release (not done, owner's word):** the game is in `games/_mr-brown/` (the underscore keeps it out of the live build). To release: rename the folder to `games/mr-brown/` (and the `soundPref` key if wanted), add a card to `menu/index.html` with `data-genres="folklore"`, `data-age="13"` and a `data-warn` note ("This story is about a rumour that ran through Kingston in 1970. It has some fear and a crowd running, and a ghost story told as a tale. No one is hurt on screen."), add a thumbnail (`menu/mr-brown.jpg`; two screenshots are saved in `docs/games/mr-brown/images/`), a trailer later, and a row in `README.md`. Credits for the Anglia, Mini and dog are already in the game's Credits panel.
+
+## Research for the 1970 look (so far)
+
+The National Library of Jamaica's digital collection has street photographs to model from (searched 2 December 2026; **the pictures themselves have not been looked at yet**): King Street looking south about 1965 (https://nljdigital.nlj.gov.jm/items/show/1713), a police officer in a kiosk directing traffic at King and Harbour Streets about 1965 (item 884), a commercial building at King and Barry Streets with cars and people, undated (item 6973), and other King Street views (items 1105, 1009, 533, 6766, 9029). **No 1970 photograph was found.** For school dress: a Jamaica Observer opinion piece recalls that boys wore khaki nationwide while girls' uniforms varied by school; a Gleaner item shows free primary school uniforms were announced in May 1974 (so not 1970). **The game's children are in plain clothes, not uniform: that is a stand-in to fix** (boys in khaki, girls in a school's own colour, not a real school's).
+
 **Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
 
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.

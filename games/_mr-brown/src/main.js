@@ -25,7 +25,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, auditCloth } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
@@ -395,6 +395,14 @@ async function devTests() {
   }
   /* held items: this chapter has nothing to carry, so there is nothing to check yet */
   if (test === 'held' || all) out.push('HELD 0 (nothing is carried in Chapter 1)');
+  if (test === 'cloth' || all) {   /* an under layer showing through its cover, jagged edges, fingers in the body: each person in the poses they play (engine/audit.js auditCloth) */
+    let bad = 0, pts = 0; const lines = []; for (const p of Object.values(P)) p.m.visible = true;   /* a hidden body is skipped by the audit, so show everyone for this run */
+    for (const p of [...Object.values(P), ...Object.values(LIFE).flatMap((l) => l.people)]) {
+      const male = (CAST[p.id] ? CAST[p.id].sex : p.sex) === 'm', poses = [['Idle', 0.3], ['Walk', 0.25], ['Walk', 0.75], [male ? 'TalkM1' : 'Talk1', 0.4]];
+      const r = auditCloth(p.id, p.m, { poses, played: poses.map((q) => q[0]) }); bad += r.lines.length; pts += r.points; lines.push(p.id + ': ' + r.lines.length + ' faults, ' + r.points + ' points, worst ' + r.worst.toFixed(1) + ' mm', ...r.lines.map((l) => '  ' + l));
+    }
+    n += bad; out.push('CLOTH ' + bad + ' (' + pts + ' points)', ...lines);
+  }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
     for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
   }
