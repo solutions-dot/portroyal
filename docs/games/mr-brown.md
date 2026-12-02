@@ -1,0 +1,81 @@
+# Mr Brown (working title): research notes
+
+**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is not yet in `menu/library.js`.
+
+Category rules and the full standard checklist: `docs/games/folklore.md`.
+
+The story is the rumour of **the three-wheeled coffin and the John Crows asking for Mr Brown**, which swept Kingston in late October 1970. Its strength is that it is a **datable, real event** with a trail in the newspaper, where the contradictions are part of the story.
+
+## What was read, and what was not
+
+| Source | Read? | Notes |
+|---|---|---|
+| Paul H. Williams, "The John crows, the coffin, Mr Brown and The Wailers", *Gleaner*, 22 Nov 2024 | **Yes, full text** | The best account. It quotes the *Daily Gleaner* of 28 to 29 Oct 1970. |
+| *Daily Gleaner*, 28 and 29 October 1970 (the original reports) | **No.** Not available online to us. | **Top item to chase** (National Library of Jamaica, Gleaner Archive). Everything below from 1970 comes through Williams. |
+| Wikipedia, "Mr. Brown (song)" | Yes | Secondary. Cites Katz. |
+| David Katz, *People Funny Boy* (2006), pp. 117 to 118 | **No** | Cited for how Glen Adams wrote the song. |
+| Glenn Woodley, "Jamaican Rumor", jamaicans.com (posted 17 Mar 2004) | Yes | A later recollection: "late sixties", Parade. Not a dated source. |
+| Jamaica Observer, "10 'unsolved' Jamaican mysteries" (28 Oct 2021) | Yes | "Late 1960s and 1970s", several towns. |
+| Lance Neita, *Gleaner* column, 26 May 2011, and Observer, 30 Dec 2018 | 2018 yes, 2011 only as quoted by Williams | Parade, the courthouse steps, "mid-1960s" (wrong, see below). |
+| Atlas Shifted blog ("Delaurence") | Search summary only | Unverified folk explanation. |
+
+## What the record says
+
+| Claim | Where it comes from | Status |
+|---|---|---|
+| The *Daily Gleaner* first mentioned it on **29 Oct 1970**, and reported the sighting of **28 Oct 1970** | Williams (2024) | **Dated.** Williams says "some sources claim" the 1960s, but the earliest mention he found is 1970. |
+| The Wailers recorded "Mr. Brown" in **1970** at Randy's, produced by Lee Perry, lyrics by Glen Adams after hearing the story | Wikipedia, citing Katz | Consistent with a late-1970 rumour. Some sources say a 1971 release or the *Soul Revolution* album: unresolved. |
+| Three John Crows: two big ones in black coats at the ends, a small one in a red coat in the middle | Williams, quoting a witness | A tale detail. Other tellers say two (Neita 2018), three (Observer 2021), four (Woodley). |
+| The coffin had three wheels, two at the back, one at the front, with no one guiding it | Williams, witnesses | A tale detail. Woodley does not mention wheels. |
+| The small crow asked a teacher at St Peter Claver Primary whether she knew **"John Brown"**; she fainted. A wheel ran over a little boy's foot; he fainted; the crow apologised. | Williams, from a 16-year-old witness | A claim. The school's principal said nothing like it happened at her school. |
+| Crowds chased it along King, Orange and Beckford Streets; thousands blocked Spanish Town Road near May Pen Cemetery; large crowds at Maxfield Park School and the bottom of St Joseph Road; also Mandeville | Williams, quoting the *Daily Gleaner* | Reported crowds. |
+| Shops closed and traffic stopped at Parade; people swore they saw it climb courthouse steps | Neita, via Williams | A later recollection, not from 1970. |
+| A rumour said a policeman shot at it in Spanish Town and was taken to hospital | Williams | **Denied by the Spanish Town police.** |
+| Hunts Bay police took a witness's report | Williams | Reported. |
+| "There have been no official reports of the coffin being sighted." | Observer 2021 | Fine as the closing fact. |
+| Mr Brown is never identified | All sources | Leave unanswered. |
+| A man named Delaurence sent his coffin after a debtor | Atlas Shifted blog | **Unverified. Do not use.** |
+
+Williams puts the rumour in a time when talk of witchcraft was everywhere and calls it a "bizarre prank/rumour". He does not name a cause.
+
+## What the research lets the game say
+
+- **It happened, and its edges are fuzzy.** Late October 1970. Crowds really gathered. What anyone saw is unknown.
+- **The rumour contradicts itself, and that is the lesson.** The crow count changes. The wheels change. The school denies it. The police deny the shooting. The game can let the player collect these and see a rumour grow, with no one needing to be a liar.
+- **The song is the real ending.** A musician heard the story and made a record of it within weeks (Adams, Perry, the Wailers). Say so plainly in the journal. **Do not quote the lyrics or use the recording** (rights): make an original score.
+- **Dating:** say "October 1970". Neita's "mid-1960s" in the 2018 column is contradicted by the *Gleaner* record, and the game should not repeat it.
+
+## Rules for this game (proposed, for the owner to confirm)
+
+1. **A fictional child witness.** Do not use Murnell Byfield, the named 16-year-old, or Pearline Reid, the principal. They are private people in a newspaper from 1970 and may be living. The real streets and places stay.
+2. The coffin and the crows are shown only as what people say they saw: a distant glimpse, a rumour passed on, never confirmed on screen. The game never says there was a coffin.
+3. **No harm shown.** The real crowd had people trampled (Woodley) and a boy's foot run over (a witness claim). Keep it to running, shouting, dropped shoes and overturned barrows, and no one hurt.
+4. **Avoid the Tivoli Gardens detail** in the chase list. That is a sensitive place in another game, and nothing is gained by using it here.
+5. No obeah or witchcraft shown. The 1970 mood can be said in a line.
+6. No lyrics, no copy of the recording.
+
+## The standard, applied (proposed sketch, `docs/games/folklore.md` has the full checklist)
+
+A full game of about six chapters, each 5 to 8 minutes, with a fictional child as the player's guide. This is a plan for the owner to shape, not a built thing.
+
+| Part | How it could look here |
+|---|---|
+| **Dialogue** | A friend, a teacher, a shopkeeper, a bicycle clerk, a taxi man, each giving one short, different version of the same rumour. About 6 lines for a first talk. |
+| **Tasks** | **Pass the word:** you tell the rumour to someone, and their next version shows in a speech icon, changed (crows go from two to four, wheels appear). Each person you tell changes something you can see. Teaches how a rumour grows, which a line cannot. Later: **Check it** (is it true?) by asking who actually saw it, which leads nowhere, and that is the point. |
+| **Cinematic scenes** | The street goes quiet, then the crowd surges down the road (shoes dropped, barrows over, no one hurt). The coffin is never shown on screen. A closing film: the next day's paper, then a musician hears the story and makes a record (told with an original score, never the real song). |
+| **Close-up looks** | The newspaper page; the empty street where the coffin "was"; a school gate. Each eases in, does something (a page turns, a shoe rolls), with sound. |
+| **History** | Journal pages for Kingston in 1970, the Gleaner, John Crows (real birds, cleaners of the town), the song and its makers. A "We know it / A guess / Nobody knows" sort: the date and the crowds are known, the crow count is a guess, who Mr Brown is is unknown. The coffin stays a story. |
+| **Effects** | Late-afternoon light, dust, crowd sound swelling and falling, wheeling John Crow shadows overhead, a distant rumble that may be wheels or may be a lorry. |
+
+## Still to do
+
+- [ ] The *Daily Gleaner*, 28 and 29 October 1970 (and the days after), at source.
+- [ ] Katz, *People Funny Boy*, pp. 117 to 118.
+- [ ] Other 1970 papers (the *Star*, the *Sunday Gleaner*) for how it ended.
+- [ ] When the "John Brown" and "Mr Brown" names split, and whether "Brown" has any known meaning.
+- [ ] Release date of the single (1970 or 1971) and credits (Peter Tosh credit is unverified).
+- [ ] A Jamaican reader who remembers 1970 to read the draft.
+
+## Folklore chip
+
+Same as `docs/games/golden-table.md`.
