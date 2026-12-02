@@ -1,0 +1,57 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0,
+  "age": 0.4,
+  "muscle": 0.66,
+  "weight": 0.5,
+  "height": 0.56
+ },
+ "garments": {
+  "sleeve": 0.6,
+  "breeches": true,
+  "breechkind": "slops",
+  "collar": false,
+  "hairvol": 0.3,
+  "shoes": false,
+  "hat": [
+   [
+    "wrap",
+    "Hat"
+   ]
+  ]
+ },
+ "colors": {
+  "Skin": [
+   146,
+   98,
+   72
+  ],
+  "Shirt": [
+   196,
+   186,
+   160
+  ],
+  "Breeches": [
+   88,
+   98,
+   116
+  ],
+  "Hat": [
+   206,
+   198,
+   176
+  ],
+  "Hair": [
+   22,
+   18,
+   16
+  ]
+ },
+ "face": "strong",
+ "name": "pn_hosea"
+}

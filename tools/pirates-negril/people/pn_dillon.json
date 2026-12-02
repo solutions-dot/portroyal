@@ -1,0 +1,84 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.52,
+  "muscle": 0.55,
+  "weight": 0.56,
+  "height": 0.52
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.04,
+  "breeches": true,
+  "breechkind": "plain",
+  "shoes": true,
+  "stockings": true,
+  "bands": true,
+  "hairvol": 0.45,
+  "necktuck": true,
+  "shoetuck": true,
+  "hat": [
+   [
+    "felt",
+    "Hat"
+   ]
+  ],
+  "brim": 0.7
+ },
+ "colors": {
+  "Skin": [
+   214,
+   168,
+   138
+  ],
+  "Shirt": [
+   228,
+   222,
+   206
+  ],
+  "Coat": [
+   104,
+   80,
+   56
+  ],
+  "Breeches": [
+   84,
+   72,
+   60
+  ],
+  "Stockings": [
+   196,
+   190,
+   176
+  ],
+  "Shoes": [
+   32,
+   26,
+   22
+  ],
+  "Hat": [
+   52,
+   44,
+   38
+  ],
+  "Hair": [
+   120,
+   96,
+   70
+  ],
+  "Bands": [
+   232,
+   226,
+   212
+  ]
+ },
+ "face": "round",
+ "name": "pn_dillon"
+}
