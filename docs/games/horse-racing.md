@@ -37,21 +37,22 @@ Full list with sources, quotations and where the sources disagree: `notes/resear
 1. **Freedom and Race Day** (1 August 1838 and 10 December 1844). The Kingston Race Course on the first full day of freedom: a groom's child, a procession, horses led through the green. Then a race day six years on, modelled on the National Library's 10 December 1844 view: crowd, carriages, a purse race, the first ride.
 2. **Tents on the Old Course** (14 January 1907). The earthquake. The old Race Course shelters families, while the new Knutsford Park has begun to race. Told gently (rule 4): no bodies, no wounds.
 3. **Knutsford Park Saturdays** (1930s to 1950s, years to check). The grass track, the paddock, the grooms' day from before dawn, racing colours. 1953: the old course gets a king's name.
-4. **The Last Race and the First** (August 1959). Roman Road, the move to Caymanas, the new sand track, and Knutsford Park turning into New Kingston. The tote window.
-5. **Five Classics** (1988 to 1992). Gilbert stops racing, simulcast and the tote arrive, Fanna Griffiths wins every classic in 1992. A race the player rides.
+4. **The Last Race and the First** (August 1959). Roman Road, the move to Caymanas, the new sand track, and Knutsford Park turning into New Kingston. A close-up look at the tote window.
+5. **Five Classics** (1988 to 1992). Gilbert stops racing, simulcast and the tote arrive, Fanna Griffiths wins every classic in 1992. A race told as a cinematic.
 6. **Racing Today** (2026). Caymanas Park, the stands, the debate about its future (told fairly, both sides), National Heroes Park and New Kingston as they look now. The quiz.
 
-## Making it fun (the games to play)
+## Making it fun (story tasks)
 
-Every task earns its place (rule 14). Ideas, each one a real thing a racing family did:
+**Tasks are story steps, not added games** (owner, 2 December 2026: "the other 16 games give tasks that form part of the story ... I don't want to add actual games to them as that does not follow the established pattern"). Every task is one of the four step types of the story table (`engine/story.js`, as in `games/xaymaca/src/steps.js`): **talk** to a person, **carry** something and put it down, **look at or do** something as a close-up that changes what you see (rule 13), or a **cinematic** (a camera scene or card). No score, timer, rhythm game, builder, puzzle screen or drive is added. A race, a fight or a voyage is a cinematic. Each step earns its place (rule 14).
 
-- **A groom's morning:** wake the horse, brush, pick the feet, bridle. Each is a close-up look (rule 13) with a sound and a result, not a button.
-- **Walk the paddock:** read the horses by what you see (coat, legs, the way it walks) and the owner's colours on a jockey.
-- **Design the silks:** pick the colours and pattern for the family's jockey (the Observer names a designer of owners' colours for over five decades).
-- **Ride the race:** a pace game. Hold to gallop, ease to save the horse's strength for the straight. No whip, no horse hurt, and no one is harmed (rule 4). The player's horse never falls.
-- **The photo finish:** freeze the finish and decide who won, with the 1959 first race as the teaching case.
-- **The tote window (chapters 4 and 5):** shows how a totalizator shares the pool, with play counters only. **No betting by the player, and no money, in any chapter** (design choice for children, owner to confirm).
-- **Find it again:** a "then and now" lookout from the same spot on the old course, Knutsford Park and today's New Kingston.
+Ideas, each a real thing a racing family did, written as steps:
+
+- **Look closely (a groom's morning):** brush the mare's coat, lift a hoof and pick it out, put the bridle on: each a close-up with a sound and a result (rule 13).
+- **Carry:** the saddle and the water bucket to the stall; the family's silks (the jockey's colours) to the weighing room.
+- **Talk:** the groom, the trainer, the jockey, the starter, the old race-goer at the rail, each with one idea.
+- **Look closely (the paddock):** the horse's legs and coat as the trainer reads them; the owner's colours on a jockey (the Observer names a designer of owners' colours for over five decades); the 1959 finish photograph on a desk; the tote board and a clerk's window (shows how a totalizator shares a pool; **no betting by the player, no money, in any chapter**: a design choice for children, owner to confirm).
+- **Cinematic:** each race is a camera scene, with the horse and rider seen from beside the rail and from the saddle; the horse never falls and nobody is harmed (rule 4).
+- **Look closely (then and now):** the same view from the old course, from Knutsford Park and from New Kingston.
 
 ## Making it look stunning
 
