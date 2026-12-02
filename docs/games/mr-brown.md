@@ -197,7 +197,11 @@ A fresh look at each model in its own close-up, and what was fixed:
 - **Lane porches** had a fretwork pattern that read like a barcode; now the same lace edge as the school.
 - **The market bag** has a flap and a handle.
 
-Still plain: the winged flier is built from simple solids (boxy wings close up), the coffin model's wood is pale, the awnings are flat slabs, and the shop signs are blank on purpose. Audit 0, flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors.
+Then the four things left plain (owner: "fix these"):
+- **Wings:** the gliding crows have shaped wings: dark coverts along the front, silvery flight feathers behind with a ragged trailing edge, and six fingered primaries spread at the tip (the two-tone underwing a John Crow shows in the sky).
+- **Coffin:** the model's pale pine is stained a dark varnished mahogany.
+- **Awnings:** corrugated zinc sloping out from the wall, with a painted front board and tie rods back to the wall, on two posts.
+- **Signs:** painted boards that name a trade only (Dry Goods, Hardware, Barber, Bakery, Tailor, Shoe Repair, Grocery, Pharmacy, Watch Repair, Haberdashery, Furniture, Patty Shop, Records, Fish & Meat). No business names are invented and no real brands are shown (rule 3). Which trades stood on this road in 1970 is still to be checked against a photograph. Audit 0, flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors.
 
 ## Engine stride: what was measured (2 December 2026, work paused, nothing in the engine changed yet)
 

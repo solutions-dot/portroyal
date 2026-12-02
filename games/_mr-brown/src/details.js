@@ -91,3 +91,25 @@ export function shopWindow(w = 2.0, h = 1.3) {
   for (let i = 0; i < 5; i++) bx(0.18, 0.18 + (i % 2) * 0.1, 0.18, solid([0xb0362e, 0xd8b04a, 0x56805a, 0x46557a, 0xe8e0c8][i], 0.7), -w * 0.4 + i * w * 0.2, -h * 0.15 + 0.12 + (i % 2) * 0.05, -0.1, g);   /* tins and boxes */
   return g;
 }
+
+/* a painted shop sign: a trade word only (no business names are invented and no real brands are shown), hand-painted letters on a coloured board with a border */
+export function tradeSign(w, h, color, word) {
+  const g = new THREE.Group(); const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.round(512 * h / w); const c = cv.getContext('2d');
+  const hex = '#' + color.toString(16).padStart(6, '0'); c.fillStyle = hex; c.fillRect(0, 0, cv.width, cv.height);
+  c.strokeStyle = '#2a2018'; c.lineWidth = 10; c.strokeRect(9, 9, cv.width - 18, cv.height - 18); c.lineWidth = 3; c.strokeRect(22, 22, cv.width - 44, cv.height - 44);
+  const fs = Math.round(cv.height * 0.5); c.font = `bold ${fs}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillText(word, cv.width / 2 + 3, cv.height / 2 + 4); c.fillStyle = '#231a12'; c.fillText(word, cv.width / 2, cv.height / 2 + 1, cv.width - 70);
+  for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`; c.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2 + Math.random() * 6, 1 + Math.random() * 2); }   /* sun-faded paint */
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  bx(w, h, 0.06, solid(0x3b2e22, 0.8), 0, 0, 0, g); const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.06, h - 0.06), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); face.position.z = 0.032; g.add(face); return g;
+}
+/* a shop awning: a sloping corrugated zinc sheet with a painted fascia board along its front edge and timber brackets back to the wall; faces +z, the wall is at z 0 */
+export function zincAwning(w, depth, color, zincMat) {
+  const g = new THREE.Group(), drop = depth * 0.2, slope = Math.atan2(drop, depth);
+  const n = Math.round(w / 0.076), parts = []; for (let i = 0; i < n; i++) { const b = new THREE.CylinderGeometry(0.02, 0.02, depth + 0.05, 6, 1, true, 0, Math.PI); b.rotateZ(Math.PI / 2); b.rotateY(Math.PI / 2); b.translate(-w / 2 + (i + 0.5) * (w / n), 0, 0); parts.push(b); }
+  const sheet = new THREE.Mesh(mergeGeometries(parts), zincMat); const flat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, depth + 0.05), zincMat);
+  const tilt = new THREE.Group(); tilt.rotation.x = slope; tilt.position.set(0, -drop / 2, depth / 2); tilt.add(sheet, flat); g.add(tilt);
+  bx(w + 0.04, 0.2, 0.04, solid(color, 0.75), 0, -drop - 0.08, depth + 0.02, g);   /* the fascia board */
+  for (const sx of [-w / 2 + 0.15, 0, w / 2 - 0.15]) { const br = bx(0.06, 0.06, Math.hypot(depth * 0.55, 0.55), solid(0x5b4a38, 0.85), sx, -0.32, depth * 0.27, g); br.rotation.x = -Math.atan2(0.55, depth * 0.55); }   /* brackets back to the wall */
+  return g;
+}

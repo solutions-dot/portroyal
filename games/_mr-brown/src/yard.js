@@ -44,7 +44,7 @@ export function makeFlier() {
      along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids (no photograph or model has been used yet: rule 3, to do).
      Parts the scenes move: 'head', 'neck', 'wingL', 'wingR' (each wing is hinged at the shoulder and extends outward; rotation.z -1.25 is folded, about -0.1 spread). */
   const crow = new THREE.Group();
-  const plume = mat(0x1f1915, 0.9), plume2 = mat(0x2c241e, 0.9), flight = mat(0x6e6a66, 0.8), skin = mat(0xb04a3c, 0.8), nape = mat(0x8c8a88, 0.8), beak = mat(0xefe6cf, 0.6), leg = mat(0xc9a19a, 0.8), dark = mat(0x0b0b0b, 0.5);
+  const plume = mat(0x1f1915, 0.9), plume2 = mat(0x2c241e, 0.9), flight = mat(0x8a8580, 0.8), skin = mat(0xb04a3c, 0.8), nape = mat(0x8c8a88, 0.8), beak = mat(0xefe6cf, 0.6), leg = mat(0xc9a19a, 0.8), dark = mat(0x0b0b0b, 0.5);
   const ell = (r, sx, sy, sz, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); parent.add(o); return o; };
   const bx = (w, h, d, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
   ell(0.2, 1.0, 0.95, 1.7, plume, 0, 0.3, 0.02); ell(0.16, 0.95, 0.8, 1.2, plume2, 0, 0.26, -0.12);   /* the body and the breast */
@@ -59,11 +59,17 @@ export function makeFlier() {
   for (const sx of [-1, 1]) ell(0.011, 1, 1, 1, dark, 0.034 * sx, 0.012, -0.045, head);   /* the eyes */
   for (const s2 of [-1, 1]) {   /* the wings: coverts, then the silvery flight feathers, each hinged at the shoulder */
     const w = new THREE.Group(); w.name = s2 < 0 ? 'wingL' : 'wingR'; w.position.set(0.17 * s2, 0.36, -0.02); w.scale.x = s2; w.rotation.z = -1.25; crow.add(w);
-    bx(0.62, 0.035, 0.3, plume, 0.31, 0, 0, w); bx(0.5, 0.02, 0.2, flight, 0.4, -0.015, 0.2, w);   /* coverts; flight feathers behind them */
-    for (let i = 0; i < 5; i++) { const f = bx(0.16, 0.012, 0.045, flight, 0.62 + i * 0.012, -0.012, 0.1 - i * 0.07, w); f.rotation.y = (i - 2) * 0.1; }   /* the fingered tips */
+    /* a shaped wing, drawn flat (x out from the shoulder, y forward) and laid in the wing's plane: dark coverts along the leading edge over silvery flight feathers
+       with a ragged trailing edge, and six long fingered primaries at the tip, spread like a soaring John Crow's (the two-tone underwing is how it is told apart in the sky) */
+    const flat = (pts) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const [px, py] of pts.slice(1)) sh.lineTo(px, py); const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); return geo; };
+    const trail = []; for (let j = 0; j <= 12; j++) { const tx = 0.62 - j * 0.052; trail.push([tx, -0.2 + 0.04 * (tx / 0.62) - (j % 2 ? 0.025 : 0)]); }
+    const fl = new THREE.Mesh(flat([[0, 0.05], [0.64, 0.04], [0.66, -0.14], ...trail, [0, -0.17]]), flight); fl.position.y = -0.006; w.add(fl);
+    const cov = new THREE.Mesh(flat([[0, 0.08], [0.68, 0.075], [0.63, -0.02], [0.45, -0.05], [0.2, -0.07], [0, -0.06]]), plume); w.add(cov);
+    for (let i = 0; i < 6; i++) { const a0 = 0.06 - i * 0.038, len = 0.3 - Math.abs(i - 2) * 0.03, sp = (i - 2.5) * 0.11; const pf = new THREE.Mesh(flat([[0, 0.018], [len * 0.7, 0.014], [len, 0], [len * 0.7, -0.014], [0, -0.018]]), i < 2 ? plume : flight); pf.position.set(0.6, -0.003, -a0); pf.rotation.y = -sp; w.add(pf); }
     const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.2, 6), leg); lg.position.set(0.07 * s2, 0.08, 0.04); lg.rotation.z = s2 * 0.05; crow.add(lg);   /* the leg */
     bx(0.06, 0.012, 0.11, leg, 0.075 * s2, -0.012, -0.015);
   }
+  plume.side = THREE.DoubleSide; flight.side = THREE.DoubleSide;
   return crow;
 }
 

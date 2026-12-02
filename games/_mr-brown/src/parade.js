@@ -12,7 +12,7 @@ import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
-import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
+import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
@@ -34,9 +34,10 @@ export function buildParade(root) {
     const r = box(w + 0.5, 0.2, 7.2, x, 4.3, z, zinc); r.rotation.x = side * 0.05; r.geometry = roofUV(r.geometry, 0.8, 1.2);
     const fz = z - side * 3.25;   /* the face toward the road */
     const ry = side > 0 ? Math.PI : 0, sh = rollShutter(3.2, 2.5, [1, 0.55, 1, 0.8, 1, 0.4, 1][i % 7]); sh.position.set(x - 1.6, 1.25 + 0.0, fz - side * 0.12); sh.rotation.y = ry; g.add(sh);   /* a ribbed metal roll shutter, some half up */
-    const sg = shopSign(3.4, 0.55, [0xd9c27a, 0x9fb9a6, 0xc98a7a, 0x8fa6c4][(i + (side > 0 ? 1 : 0)) % 4]); sg.position.set(x - 1.6, 3.6, fz - side * 0.06); sg.rotation.y = ry; g.add(sg);   /* a blank painted sign board: no shop names are invented */
-    const a = box(4.2, 0.12, 1.3, x - 1.6, 2.9, fz - side * 0.62, mat(awn[(i + (side > 0 ? 1 : 0)) % awn.length])); a.rotation.x = side * 0.16;
-    box(0.12, 2.9, 0.12, x - 3.6, 1.45, fz - side * 1.2, mat(0x5b4a38)); box(0.12, 2.9, 0.12, x + 0.4, 1.45, fz - side * 1.2, mat(0x5b4a38));   /* awning posts */
+    const k2 = i * 2 + (side > 0 ? 1 : 0), TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
+    const sg = tradeSign(3.4, 0.6, [0xd9c27a, 0x9fb9a6, 0xc98a7a, 0x8fa6c4, 0xe6dcc0][k2 % 5], TRADES[k2 % TRADES.length]); sg.position.set(x - 1.6, 3.6, fz - side * 0.06); sg.rotation.y = ry; g.add(sg);   /* a painted sign naming the trade only: no business names are invented, no real brands */
+    const aw = zincAwning(4.2, 1.3, awn[(i + (side > 0 ? 1 : 0)) % awn.length], zinc); aw.position.set(x - 1.6, 3.05, fz); aw.rotation.y = ry; g.add(aw);   /* a corrugated zinc awning on brackets with a painted fascia */
+    box(0.1, 2.78, 0.1, x - 3.6, 1.39, fz - side * 1.2, mat(0x5b4a38)); box(0.1, 2.78, 0.1, x + 0.4, 1.39, fz - side * 1.2, mat(0x5b4a38));   /* awning posts */
     const sw = (i + (side > 0 ? 1 : 0)) % 2 ? shopWindow(2.0, 1.3) : louvreWindow(1.6, 1.1, { frame: 0x3f6b4a }); sw.position.set(x + 2.4, 1.6, fz - side * 0.08); sw.rotation.y = ry; g.add(sw);
   }
   /* utility poles with wires along both sides of the road (outside the kerb) */
