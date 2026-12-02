@@ -33,7 +33,7 @@ Shape proposed: the child's older cousin is one of the twenty paddlers. The ques
 - **Sam Sharpe's strike and the Christmas Rebellion, 1831:** only a card in Rose Hall today.
 - **Frome and the labour uprising, 1938.**
 - **Independence night, 1962.**
-- **Tacky's Rebellion, 1760.**
+- **Tacky's Rebellion, 1760.** Chosen by the owner on 2 December 2026 and planned in `docs/games/tacky.md` (Mature 13+, its own line).
 
 ## Candidates offered on 2 December 2026 (lesser-known, with cinematic and play)
 

@@ -22,7 +22,7 @@ Educational 3D history games for the web, for children aged 6 and up and for adu
 | **Tivoli** (Mature 13+): Tivoli Gardens, West Kingston, from the 1960s to today, with May 2010 at the centre | `games/tivoli/` | live; early, some stand-in poses; the hardest subject here | `docs/games/tivoli.md` |
 | **Hurricane Melissa**: a fictional family through Charlie (1951), Gilbert (1988) and Melissa (2025), seven chapters | `games/melissa/` | live; stand-in bodies | `docs/games/melissa.md` |
 
-All sixteen games are on the menu, in date order (status at 29 November 2026). The Mature 13+ games are hidden in the Kids profile. Ideas with no game yet (the 1655 capture, Tacky's Rebellion 1760, Sam Sharpe 1831, Frome 1938, Independence night 1962) are in `docs/plans/next_games.md`.
+All sixteen games are on the menu, in date order (status at 29 November 2026). The Mature 13+ games are hidden in the Kids profile. Ideas with no game yet (the 1655 capture, Tacky's Rebellion 1760 (planned, `docs/games/tacky.md`), Sam Sharpe 1831, Frome 1938, Independence night 1962) are in `docs/plans/next_games.md`.
 
 A new game starts from `games/_template/` (`docs/NEW_GAME.md`).
 
