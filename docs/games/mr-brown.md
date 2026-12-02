@@ -122,6 +122,18 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Still to do for Chapter 3:** a real coffin and crows modelled from sources, a convincing crowd (varied clothes, panic and stumbling poses, things dropped), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
 
+## Chapter 4, "Nobody Saw It" (first slice, 2 December 2026)
+
+**Playable:** the downtown road at dusk (a low orange sun, a rose sky, softer light; `setDusk` in `src/main.js`), empty and quiet. The four people from the lane (Auntie Dell, Mr Hinds, Cecil, Dawn) now stand on the road, each with a **different story of what they saw** (nobody saw it; `TALKS4` in `src/content.js`). Then **"Let's sort what we know"**: four cards sorted into We know it / A guess / Nobody knows, through the shared quiz (`engine/quiz.js` `sortItems`, the same as Bog Walk's), with a short reason for each and no fail screen. Then a short card, **"Why did it spread so fast?"**, with the game's own twist: Auntie Dell, Cecil, Mr Hinds and Winnie each know a Mr Brown, so a rumour about someone you know travels fast. **The card says this is the game's own guess** and nobody has shown why this rumour ran so far. Then a look at wheel marks in the road dust (one line, then three, then none; they could be a cart, a bicycle, a barrow), then a dusk look: three ordinary John Crows settle on an awning and one turns to look at you, saying nothing. Two journal pages unlock: "What the record says" and "Who was Mr Brown?". The Chapter 3 end card now offers Chapter 4.
+
+**Sources:** the Spanish Town police denial and the principal's denial come from the Gleaner (Williams, 2024); the principal is not named and "my teacher says nothing happened at school" is Dawn's imagined line. The song details come from Wikipedia citing Katz. The Mr Brown twist is the game's guess and is labelled as one.
+
+**Checks, four chapters:** `?test=audit` 0 for the yard, the lane, the road and the road with the four people on it (the audit now leaves out hidden parts with `shown: true`, since the dusk crows wait above the road until their look plays); `?test=flow` 0; `?test=layout` 0 at all four sizes. Driven end to end in a browser (talks, the sort quiz, the twist card, both looks, final stage), no script errors. The dusk shot first showed only the crows' heads over a roof edge, so they were moved to an awning and the camera re-aimed.
+
+**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the crows are the same crude shapes; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
+
+**Still to do for Chapter 4:** a believable dusk (graded sky, lit windows, long shadows), a real radio sound, the dusk look with a proper score, and voices.
+
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
 
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.

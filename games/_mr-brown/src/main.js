@@ -7,7 +7,8 @@ import { hudTidy } from '../../../engine/hud.js';
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, AU } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, AU } from '../../../engine/audio.js';
+import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
@@ -26,7 +27,7 @@ import { buildYard } from './yard.js';
 import { buildLane } from './lane.js';
 import { buildParade } from './parade.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
-import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
+import { CAST, TALKS, TALKS4, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -46,8 +47,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 40, 120);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5));
+const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
+/* dusk (Chapter 4): a low orange sun, a darker rose-blue sky, softer light on the faces (engine/look.js has the shared graded looks; this is the simple version) */
+function setDusk(on) { hemi.color.set(on ? 0xc9b8d8 : 0xeaf4ff); hemi.groundColor.set(on ? 0x6a4a3a : 0x9a8458); hemi.intensity = on ? 1.05 : 1.5; sun.color.set(on ? 0xff9a55 : 0xfff0d0); sun.intensity = on ? 1.5 : 2.6; sun.position.set(on ? 40 : -14, on ? 9 : 34, on ? -4 : 10); const sky = on ? 0xd98c6a : 0x9fd0ea; scene.background.set(sky); scene.fog.color.set(on ? 0xc99a82 : 0xd6e6e8); }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
@@ -64,7 +67,7 @@ function renderBoard() {
 function setPlace(name) {
   place = name; Y.group.visible = name === 'yard'; LANE.group.visible = name === 'lane'; PAR.group.visible = name === 'parade'; WALLS = name === 'yard' ? Y.WALLS : name === 'lane' ? LANE.WALLS : PAR.WALLS;
   for (const p of Object.values(P)) p.m.visible = p.place === name;
-  scene.background.set(0x9fd0ea); renderBoard();
+  renderBoard();
 }
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
 const keys = new Set(); let busy = false, nearP = null;
@@ -128,7 +131,8 @@ const STORY = createStory({
   advance: (n) => setStage(n), onGoal: setGoal,
 });
 STORY.shows('crow', () => Y.reveal.crow(1));
-STORY.shows('shoe', () => PAR.reveal.shoe(1));   /* the visible change of the look (also on restore) */
+STORY.shows('shoe', () => PAR.reveal.shoe(1));
+STORY.shows('tracks', () => PAR.reveal.tracks(1));   /* the visible change of the look (also on restore) */
 function setStage(n) {
   stage = n; STORY.sync(n);
   if (n === 10) unlock('joy');
@@ -137,6 +141,9 @@ function setStage(n) {
   if (n === 22) { unlock('chain'); chapterEnd2(); }
   if (n === 31) setTimeout(surgeThenTale, 500);
   if (n === 36) { unlock('parade'); chapterEnd3(); }
+  if (n === 41) setTimeout(runSort, 600);
+  if (n === 43) setTimeout(duskLook, 600);
+  if (n === 44) { unlock('brown'); chapterEnd4(); }
 }
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
@@ -151,14 +158,14 @@ const LS = createLookShot({
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 /* what each look moves (0 as found, 1 changed): the yard's crow and bell, the road's coffin and shoe */
-const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe };
+const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe, tracks: PAR.reveal.tracks, dusk: PAR.reveal.dusk };
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
   await LS.play({ view: L.view, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
   await LS.back(); unlock(L.page || 'crows'); STORY.done(id);
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
-const ACTS = { crow: { place: 'yard', at: [6.4, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 } };
+const ACTS = { crow: { place: 'yard', at: [6.4, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 } };
 let crowd = null;   /* the running crowd (clones of the crowd bodies), created when the models load */
 function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
@@ -191,10 +198,10 @@ let talking = null;   /* the person now talking */
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
-  if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
+  if (t && t.kind === 'story') { lines = (stage >= 40 && TALKS4[id]) || TALKS[id]; story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
-  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock('horse'); if (CLAIMS[id]) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); } },
+  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock('horse'); if (CLAIMS[id] && stage < 40) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); } },
     () => { talking = null; busy = false; TC.end(); DC.end(); },
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
@@ -203,15 +210,37 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-function showChapters() { chapters({ best: stage >= 22 ? 2 : stage >= 14 ? 1 : 0, done: (i) => stage >= [14, 22, 36][i], teacher: false, choose: (c) => { closeAll(); if (c.id === 'lane') startChapter2(); if (c.id === 'chase') startChapter3(); }, toggle: () => {}, erase }); }
+function showChapters() { chapters({ best: stage >= 36 ? 3 : stage >= 22 ? 2 : stage >= 14 ? 1 : 0, done: (i) => stage >= [14, 22, 36, 44][i], teacher: false, choose: (c) => { closeAll(); if (c.id === 'lane') startChapter2(); if (c.id === 'chase') startChapter3(); if (c.id === 'nobody') startChapter4(); }, toggle: () => {}, erase }); }
 function startChapter2() {
-  closeAll(); setPlace('lane'); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
+  closeAll(); placeFour('lane'); setDusk(false); setPlace('lane'); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
+}
+/* the four people of the lane are on the quiet road in Chapter 4, and back in the lane for Chapter 2 */
+const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [16, 2.8] };
+function placeFour(where) {
+  for (const id of Object.keys(ROAD4)) { const p = P[id]; if (!p) continue; const at = where === 'parade' ? ROAD4[id] : CAST[id].at; p.place = where === 'parade' ? 'parade' : 'lane'; p.x = at[0]; p.z = at[1]; p.m.position.set(at[0], 0, at[1]); p.m.rotation.y = where === 'parade' ? Math.PI * (id === 'hinds' ? 0.9 : id === 'dawn' ? 1.1 : 0.1) : CAST[id].face; }
+}
+function startChapter4() {
+  closeAll(); placeFour('parade'); setPlace('parade'); setDusk(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
+}
+function runSort() {
+  keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
+  runQuiz({ title: WHY.title, items, sound: uiSound, fast: false }).then(() => {
+    card('Why did it spread so fast?', ['Auntie Dell has a Mr Brown at number nine. Cecil, Mr Hinds and Winnie each know one too.', 'A rumour about someone you know travels quickly.', 'This is the game\'s own guess. Nobody has ever shown why this one ran so far.'], [['Go on', () => setStage(42)]]);
+  });
+}
+async function duskLook() {
+  const L = LOOKS.dusk; busy = true;
+  await LS.play({ view: L.view, reveal: PAR.reveal.dusk, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); setStage(44);
+}
+function chapterEnd4() {
+  setTimeout(() => card('Chapter 4 is finished!', ['Nobody saw it. Everybody has a story.', 'Chapter 5 is still being made.'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function startChapter3() {
-  closeAll(); setPlace('parade'); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
+  closeAll(); placeFour('lane'); setDusk(false); setPlace('parade'); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
 }
 function chapterEnd3() {
-  setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Chapter 4 is still being made.'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Now you find out what people really saw.'], [['Chapter 4: Nobody Saw It', startChapter4], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd2() {
   setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Chapter 3 is still being made.'], [['Chapter 3: The Chase', startChapter3], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -234,7 +263,7 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, setPlace, startChapter2, startChapter3, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, setPlace, startChapter2, startChapter3, startChapter4, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
@@ -245,15 +274,21 @@ async function devTests() {
   const W = innerWidth, Hh = innerHeight;
   if (test === 'audit' || all) {
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
-    const spec = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [] }, parade: { g: PAR.group, walls: PAR.WALLS, b: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: PAR.spots.start, acts: [{ label: 'shoe look', x: 21.6, z: 1.5, r: 3.4 }] } };
+    const spec = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [] }, parade: { g: PAR.group, walls: PAR.WALLS, b: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: PAR.spots.start, acts: [{ label: 'shoe look', x: 21.6, z: 1.5, r: 3.4 }, { label: 'tracks look', x: 10, z: 1.6, r: 3.4 }] } };
     for (const [name, sp] of Object.entries(spec)) {
       const people = Object.values(P).filter((p) => p.place === name).map(pp);
-      const r = auditPlace({ passage: false, props: false, id: name, snap: snapMeshes(sp.g), npcs: people, people, walls: sp.walls, groundAt: () => 0, bounds: sp.b, start: { x: sp.start[0], z: sp.start[1] }, actions: [...sp.acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+      const r = auditPlace({ passage: false, props: false, id: name, snap: snapMeshes(sp.g, { shown: true }), npcs: people, people, walls: sp.walls, groundAt: () => 0, bounds: sp.b, start: { x: sp.start[0], z: sp.start[1] }, actions: [...sp.acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
       const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT ' + name + ' ' + errs.length, ...errs);
     }
   }
+  if (test === 'audit' || all) {   /* Chapter 4: the four people stand on the quiet road at dusk, so audit that arrangement too */
+    placeFour('parade'); setPlace('parade'); setDusk(true);
+    const people4 = Object.values(P).filter((p) => p.place === 'parade').map((p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 }));
+    const r4 = auditPlace({ passage: false, props: false, id: 'parade4', snap: snapMeshes(PAR.group, { shown: true }), npcs: people4, people: people4, walls: PAR.WALLS, groundAt: () => 0, bounds: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: { x: -8, z: 0 }, actions: [{ label: 'tracks look', x: 10, z: 1.6, r: 3.4 }, ...people4.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+    const e4 = [...r4.floating, ...r4.inside, ...r4.stuck]; n += e4.length; out.push('AUDIT parade (chapter 4) ' + e4.length, ...e4); placeFour('lane'); setDusk(false); setPlace('yard');
+  }
   if (test === 'flow' || all) {
-    const r = flowTest(STORY, { place: (st) => setPlace(st >= 30 ? 'parade' : st >= 20 ? 'lane' : 'yard'), start: (st) => (st >= 30 ? PAR.spots.start : st >= 20 ? LANE.spots.start : Y.spots.start) }); setPlace('yard'); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
+    const r = flowTest(STORY, { place: (st) => { placeFour(st >= 40 ? 'parade' : 'lane'); setPlace(st >= 30 ? 'parade' : st >= 20 ? 'lane' : 'yard'); }, start: (st) => (st >= 40 ? [-8, 0] : st >= 30 ? PAR.spots.start : st >= 20 ? LANE.spots.start : Y.spots.start) }); placeFour('lane'); setPlace('yard'); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
   }
   /* held items: this chapter has nothing to carry, so there is nothing to check yet */
   if (test === 'held' || all) out.push('HELD 0 (nothing is carried in Chapter 1)');

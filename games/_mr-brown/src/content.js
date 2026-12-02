@@ -94,6 +94,38 @@ Object.assign(TALKS, {
     { who: 'Winnie', text: 'I am just fast.', mood: 'yes' },
   ],
 });
+/* Chapter 4: the same four people, on the quiet road at dusk, each with a different story of what they saw (nobody saw it) */
+export const TALKS4 = {
+  dell: [
+    { who: 'You', text: 'Auntie Dell, did you see the coffin?' },
+    { who: 'Auntie Dell', text: 'Me? No. But Mrs Gray\'s cousin saw it.', mood: 'explain' },
+    { who: 'You', text: 'How many crows were there?' },
+    { who: 'Auntie Dell', text: 'Two. Or four. Someone was counting.', mood: 'question' },
+  ],
+  hinds: [
+    { who: 'You', text: 'Mr Hinds, did the hearse come by?' },
+    { who: 'Mr Hinds', text: 'A hearse? I said coffin. Or did I?', mood: 'question' },
+    { who: 'Mr Hinds', text: 'I closed my shutters. I saw nothing at all.', mood: 'no' },
+  ],
+  cecil: [
+    { who: 'You', text: 'Cecil, where did you see it?' },
+    { who: 'Cecil', text: 'By the school. Or the gate. Or a lamp post.', mood: 'question' },
+    { who: 'Cecil', text: 'The man on the bicycle saw it better.', mood: 'yes' },
+  ],
+  dawn: [
+    { who: 'You', text: 'Dawn, was the coffin there?' },
+    { who: 'Dawn', text: 'The crowd was there. The coffin was behind it.', mood: 'explain' },
+    { who: 'Dawn', text: 'My teacher says nothing happened at school at all.', mood: 'question' },
+  ],
+};
+export const WHY = { pick: [0, 2, 3, 4], title: "Let's sort what we know", prompt: 'Do we know it, is it a guess, or does nobody know?', bins: [['know', 'We know it'], ['guess', 'A guess'], ['none', 'Nobody knows']], cards: [
+  ['Many people ran along the road looking for a coffin.', 'know', 'We know this. The newspaper reported crowds.'],
+  ['The crowds blocked roads.', 'know', 'We know this. The Gleaner said thousands filled one road.'],
+  ['There really was a coffin.', 'guess', 'This is a guess. Nobody ever showed there was one.'],
+  ['There were three John Crows.', 'guess', 'This is a guess. People said two, three or four.'],
+  ['Who Mr Brown is.', 'none', 'Nobody knows. Nobody has ever said.'],
+  ['Who started the rumour.', 'none', 'Nobody knows that either.'],
+] };
 export const FLAVOUR = {
   winnie3: ['Fast. Not afraid. Fast.', 'Did you see its coat?'],
   dell: ['Mr Brown at number nine. Lord.', 'Everyone knows a Mr Brown.'],
@@ -119,12 +151,22 @@ export const STEPS = {
   33: { goal: 'Talk to Winnie.', needs: { talk: ['winnie3'] }, next: 34 },
   34: { goal: 'Look at the shoe in the road.', needs: { do: ['shoe'] }, next: 36 },
   36: { goal: 'To be continued: the road goes quiet.', wait: true, end: true },
+  /* Chapter 4, "Nobody Saw It" */
+  40: { goal: 'Ask four people what they saw.', needs: { talk: ['dell', 'hinds', 'cecil', 'dawn'] }, next: 41 },
+  41: { goal: 'Let us sort what we know.', wait: true, next: 42 },     /* the sort card plays, then the twist card, then stage 42 */
+  42: { goal: 'Look at the wheel marks in the dust.', needs: { do: ['tracks'] }, next: 43 },
+  43: { goal: 'Dusk comes down.', wait: true, next: 44 },
+  44: { goal: 'To be continued: the morning paper.', wait: true, end: true },
   13: { goal: 'The school bell rings.', wait: true, next: 14 },     /* a short film plays (the Bell look), then stage 14 */
   14: { goal: 'To be continued: chapter 1 goes on to the lane.', wait: true, end: true },
 };
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the
    thing moves; lines: what it means. The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
 export const LOOKS = {
+  tracks: { label: 'Look at the wheel marks', sound: 'wind', view: { p: [8.6, 1.0, 2.3], look: [10.6, 0.05, 0], fov: 42 }, act: 3.2, line: 3,
+    say: ['In the dust of the road there are wheel marks.', 'One line. Then three. Then none.'], lines: ['Wheel marks in a road can mean many things. A cart, a bicycle, a barrow.'], page: 'record' },
+  dusk: { sound: 'wind', view: { p: [9.9, 1.5, 0.3], look: [9.9, 3.4, 4.7], fov: 46 }, act: 5, line: 3.2,
+    say: ['By dusk the road is quiet. The John Crows settle on a roof, very ordinary.', 'One of them turns and looks at you. It does not say a word.'], lines: [] },
   surge: { sound: 'steps', view: { p: [6, 1.3, 4.7], look: [-1, 1.3, -0.5], fov: 52 }, act: 4.5, line: 2.6,
     say: ['The whole crowd turns at once.', 'Down the road it rolls like water: shoes, hats, a barrow, a laughing bus conductor.', 'Then, for a moment, everything goes quiet.'], lines: [] },
   tale: { sound: 'wind', view: { p: [14, 1.5, 4.6], look: [14, 1.1, -0.4], fov: 46 }, act: 7, line: 3.2,
@@ -145,6 +187,7 @@ export const CHAPTERS = [
   { id: 'gate', name: 'The Word at the Gate', year: 'October 1970', first: 10, last: 14, caption: 'A school in Kingston · October 1970', intro: 'It is a hot morning. A boy comes running through the school gate.' },
   { id: 'lane', name: 'Pass the Word', year: 'October 1970', first: 20, last: 22, caption: 'A lane in Kingston · October 1970', intro: 'The word is out. Now you help it travel.' },
   { id: 'chase', name: 'The Chase', year: 'October 1970', first: 30, last: 36, caption: 'Downtown Kingston · October 1970', intro: 'The crowd is running. So are you.' },
+  { id: 'nobody', name: 'Nobody Saw It', year: 'October 1970', first: 40, last: 44, caption: 'Downtown Kingston · that evening, October 1970', intro: 'The road is empty. Everyone has a story, and none of them match.' },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
 export const SOURCES = {
@@ -163,4 +206,6 @@ export const JOURNAL = [
   { id: 'chain', title: 'How the story changed', simple: ['Each person you told changed the story a little.', 'Four crows. A hearse. A policeman. A crow that said sorry. Six wheels.'], deeper: ['Real tellings differed too: two, three or four crows, and a coffin on three wheels or none.', 'A crow in a red coat that said sorry after a wheel ran over a boy\'s foot was a witness claim reported in 2024. A rumour that a policeman was shot at in Spanish Town was denied by the Spanish Town police.', 'Auntie Dell, Mr Hinds, Cecil, Dawn and Winnie are fictional. What they say is imagined.'], source: 'gleaner' },
   { id: 'parade', title: 'The streets downtown', simple: ['Parade is a big square in downtown Kingston.', 'In 1970 people ran along the streets near it, looking for a coffin.'], deeper: ['The Daily Gleaner reported crowds chasing the coffin along King Street, Orange Street and Beckford Street, and thousands blocking Spanish Town Road near May Pen Cemetery (Williams, 2024).', 'A later column says shops closed and traffic stopped at Parade. It was written years afterwards, so treat it as a memory.', 'The road and shops in this game are a general picture, not those streets.'], source: 'gleaner' },
   { id: 'crowd', title: 'Why a crowd runs', simple: ['When many people run, others run too, even when they do not know why.', 'People dropped shoes. Fruit barrows tipped over.'], deeper: ['One writer who remembered the day called it a momentary mass hallucination, with overturned barrows of fruit and odd lonely shoes left behind (Woodley, 2004).', 'Nobody has shown that anything real was chasing the crowd. The coffin you saw in the tale was the crowd\'s picture, not a record.'], source: 'woodley' },
+  { id: 'record', title: 'What the record says', simple: ['The Gleaner printed reports of crowds looking for the coffin.', 'It did not print any proof that a coffin was there.'], deeper: ['The Spanish Town police said a rumour that an officer was shot at there was not true.', 'A school principal said nothing like the story happened at her school.', 'So the crowds are on the record. The coffin is not.'], source: 'gleaner' },
+  { id: 'brown', title: 'Who was Mr Brown?', simple: ['Nobody knows who Mr Brown was.', 'In the rumour, the crows only ever asked for him.'], deeper: ['The game\'s idea that everyone knows a Mr Brown, so the rumour felt close to everyone, is a guess. It is not a finding.', 'The Wailers recorded a song about the rumour in 1970. Glen Adams wrote the words and Lee Perry produced it (Wikipedia, citing Katz).'], source: 'song' },
 ];
