@@ -2,7 +2,11 @@
 
 Owner, 2 December 2026: "please check sketchfab for models if needed."
 
-## What I could and could not do
+## Update (2 December 2026, later): downloaded
+
+The owner signed in to Sketchfab and the token was saved through the secure form, so the download API now works. I looked at every shortlist thumbnail and **downloaded the eight that fit** (stable, binoculars, trophy goblets, two mortars and pestles, two oil lamps, field cannon) into `shared/sources/sketchfab/`, with their credits in `shared/sources/sketchfab/CREDITS.md`. The rest were rejected after looking (see that file). Anything still wanted can be fetched the same way.
+
+## What I could and could not do (before the token)
 
 - I searched Sketchfab's public search API for **downloadable** models and kept only **CC0, CC BY and CC BY-SA** (never NC or ND, because the build changes models). I also dropped anything over 150,000 faces, because performance matters on phones (rule 5; `docs/PIPELINE.md`).
 - **I cannot download from Sketchfab.** The download API answers 401 without a logged-in account token, and none is set up here. So these are leads. **The owner downloads a model (glTF or GLB) and puts it in the repo**, as was done for the Air Jamaica DC-8 (`docs/games/air-jamaica.md`, manilov.ap, CC BY 4.0). Tell me which, and I will measure, clean, scale, re-colour, pack and credit it, with the credit in the game's credits, as for the DC-8.
