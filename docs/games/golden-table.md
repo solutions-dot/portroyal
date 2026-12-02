@@ -1,6 +1,6 @@
 # The Golden Table (working title): research notes
 
-**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is not yet in `menu/library.js` (see "Folklore chip" at the end).
+**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
 
 Category rules and the full standard checklist: `docs/games/folklore.md`.
 
@@ -89,4 +89,4 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 
 ## Folklore chip
 
-Add `['folklore', 'Folklore']` to `GENRES` in `menu/library.js`, to `tests/menu-library.mjs` and to `docs/PLATFORM.md` when the first Folklore game is on the menu.
+Already added. Give this game `data-genres="folklore"` (all-ages) on its menu card.

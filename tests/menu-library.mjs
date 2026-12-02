@@ -11,7 +11,7 @@ const attr = (a, name) => (a.match(new RegExp('data-' + name + '="([^"]*)"')) ||
 
 test('menu library: every card names its kinds of story, its tags and its age; a 13 card has a warning note', () => {
   const known = lib.GENRES.map((g) => g[0]);
-  assert.deepEqual(known, ['mystery', 'disasters', 'freedom', 'leaders', 'family', 'battles']);
+  assert.deepEqual(known, ['mystery', 'folklore', 'disasters', 'freedom', 'leaders', 'family', 'battles']);
   assert.ok(cards.length >= 10);
   for (const a of cards) {
     const id = attr(a, 'game'), genres = lib.words(attr(a, 'genres')), tags = lib.words(attr(a, 'tags')), age = attr(a, 'age');
@@ -58,6 +58,16 @@ test('menu library: Kids never see a 13 game; Teens and adults see everything', 
   assert.ok(!lib.genresInUse(lib.visibleGames(noLetter, 'kids')).includes('mystery'), 'no Mystery chip for Kids while its only games are hidden');
   assert.deepEqual(lib.genresInUse(lib.visibleGames(noLetter, 'teen')), ['mystery', 'disasters', 'freedom', 'leaders']);
   assert.deepEqual(ids(lib.byGenre(lib.visibleGames(CATALOG, 'kids'), 'disasters')), ['port-royal', 'kendal']);
+});
+
+test('menu library: the Folklore chip shows only when a game this profile can see carries it', () => {
+  const rose = game('rose-hall', 'The White Witch of Rose Hall', 'mystery folklore', 'legend ghost-story', 13);
+  const brown = game('mr-brown', 'Mr Brown', 'folklore', 'rumour kingston 1970');
+  assert.ok(lib.GENRES.some((g) => g[0] === 'folklore' && g[1] === 'Folklore'));
+  assert.ok(!lib.genresInUse(lib.visibleGames([rose], 'kids')).includes('folklore'), 'no Folklore chip for Kids while its only game is Mature 13+');
+  assert.ok(lib.genresInUse(lib.visibleGames([rose], 'teen')).includes('folklore'));
+  assert.ok(lib.genresInUse(lib.visibleGames([rose, brown], 'kids')).includes('folklore'), 'an all-ages Folklore game brings the chip to Kids');
+  assert.deepEqual(ids(lib.byGenre(lib.visibleGames([rose, brown], 'teen'), 'folklore')), ['rose-hall', 'mr-brown']);
 });
 
 test('menu library: the year of birth opens Teens and adults only from 13', () => {

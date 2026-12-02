@@ -4,7 +4,8 @@
 
 ## The category
 
-- A new genre chip, `['folklore', 'Folklore']`, in `GENRES` in `menu/library.js`, plus `tests/menu-library.mjs` and `docs/PLATFORM.md` (the `data-genres` table). A chip shows only when a game the profile can see carries it, so the first Folklore game on the menu makes it appear.
+- **Done (2 December 2026):** the genre chip `['folklore', 'Folklore']` is in `GENRES` in `menu/library.js`, with `tests/menu-library.mjs` and `docs/PLATFORM.md` updated. A chip shows only when a game the profile can see carries it.
+- **The White Witch of Rose Hall is a Folklore story too** (owner, 2 December 2026): its card is `data-genres="mystery folklore"` (Mystery stays the main label shown on the card; swap the order to make Folklore the main one). It is Mature 13+, so the chip shows only in the Teens and adults profile until an all-ages Folklore game (Mr Brown) joins it.
 - All-ages unless the owner says otherwise: no Mature 13+ label is needed for either of the first two.
 - New games start from `games/_template/` (`docs/NEW_GAME.md`), with a card, a trailer later (`docs/PLATFORM.md`), and a row in `README.md`.
 
@@ -34,6 +35,17 @@
 | **Navigation and controls** | Title: Start, Chapters, Exit. Exit beside the Journal. Same touch and key words. Tap a person to talk. Works on phones. | `docs/STANDARD.md`; rules 5, 11; `tests/controls.mjs` |
 | **Checks** | `?test=audit`, `held`, `layout` (four sizes), `cloth`, `walkers`, `skin`, `flow`, `resume`, all 0 before work is called done; the autoplayer on every chapter; screenshots of the changes. | `docs/TESTING.md`, section 5; rules 6, 8 |
 | **Docs and menu** | `docs/games/<game>.md` with sources, checks and what is left; a menu card and a `README.md` row. | `docs/PLATFORM.md`; `docs/NEW_GAME.md` |
+
+## The entertainment bar (owner, 2 December 2026)
+
+"We want dramatic scenes, great special effects and an entertaining story." A Folklore story is a thrill first and a lesson second, never the other way round. Each one must have:
+
+- **A real hook in the first minute**, a spooky or funny moment that makes a child want to know what happens (a rumour racing down the street, a gold shape under the water).
+- **Dramatic scenes** built like short films: tension, a held breath, a payoff, a cut. At least one per chapter, with the camera, light and sound all doing work. Scares are the kind a child enjoys: suspense, a chill, a shadow, a sudden sound, then relief or a laugh.
+- **Special effects that earn their place:** light that changes with the mood (noon glare, dusk, lantern, storm), dust, water, mist, wheeling John Crow shadows, sound that swells and drops, small slow-motion beats at the peak. Check each by eye (rule 14); an effect that hides the story is cut.
+- **Surprises and humour.** Duppy stories are told for fun. Let the storyteller joke, let the rumour get ridiculous, let a character be wrong in a funny way, and keep a twist for the end.
+- **Still inside the rules:** nothing graphic, no one hurt on screen, no ceremonies, no spirit with a face or a body (the rules above). The drama comes from what is *not* shown. Rule 14 still holds: no busy work, and every task has something real to see or do.
+- **The check:** play each chapter and ask whether a child would want the next one. Time it (5 to 8 minutes) and note any flat stretch.
 
 ## Open choices for the owner
 
