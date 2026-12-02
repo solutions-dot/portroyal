@@ -203,7 +203,7 @@ Then the four things left plain (owner: "fix these"):
 - **Awnings:** corrugated zinc sloping out from the wall, with a painted front board and tie rods back to the wall, on two posts.
 - **Signs:** painted boards that name a trade only (Dry Goods, Hardware, Barber, Bakery, Tailor, Shoe Repair, Grocery, Pharmacy, Watch Repair, Haberdashery, Furniture, Patty Shop, Records, Fish & Meat). No business names are invented and no real brands are shown (rule 3). Which trades stood on this road in 1970 is still to be checked against a photograph. Audit 0, flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors.
 
-## Engine stride: what was measured (2 December 2026, work paused, nothing in the engine changed yet)
+## Engine stride: what was measured, and the fix (2 December 2026)
 
 Swept the clip speed for each walker and found the speed where the feet stop sliding (the true stride), then compared it with `strideOf` in `engine/anim.js`:
 
@@ -215,7 +215,7 @@ Swept the clip speed for each walker and found the speed where the feet stop sli
 | Hinds, Cecil, Tiny | Run | 3.03, 2.77, 2.27 | 2.54, 2.20, 1.83 (about 0.8 of it) |
 | Dell, Lyn (skirt) | Run | 2.81, 2.40 | 1.83, 1.57 (about 0.65) |
 
-So the fault is not a child-only fault: `strideOf` is about 20% long for **every** Run, in every game, and longer still for skirt wearers (the knee hold in a stride is not in the measure). The clips carry no hips position track, so that is not the cause. Next: sample the real posed body (with the knee hold and the foot turns of `groundFeet`) in `strideOf`, then re-run every game's `?test=walkers` before and after.
+So the fault is not a child-only fault: `strideOf` is about 20% long for **every** Run, in every game, and longer still for skirt wearers (the knee hold in a stride is not in the measure). The clips carry no hips position track, so that is not the cause. The cause: `strideOf` counted only a planted foot's backward travel, but a foot that is down also slips forward a little as it lands and pushes off; the walking check counts both. It is now a signed sum at 96 samples a loop, and a standing skirt is measured in its real pose (knee hold included). Mr Brown's walkers went from 2 faults to 0 (Winnie's run 25.7 to 1.3 cm, Dawn's walk 22.9 to 0). Every other game's `?test=walkers` was run before and after: Port Royal 3 to 1, Kendal 2 to 2 (both left are clip speed limits, Kendal's girl factors were taken out), Garvey 0 to 0, Nanny 3 to 3 (unchanged); `npm test` 366 of 366 pass. Details in `docs/TODO.md`.
 
 ## Checks still open, and what the cloth check found (2 December 2026)
 

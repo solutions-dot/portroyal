@@ -170,21 +170,35 @@ export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() :
   return c; }
 /* strideOf(model, clip): how many metres of ground one loop of a walking clip covers on THIS body (its leg length and its scale are included).
    Worked out from the clip itself: the foot that is lower is the one on the ground, and how far it travels backwards under the hips is how far the body goes forwards.
-   A walker whose ground speed is v must play the clip at v * duration / stride, or the feet slide. ctl.pace(v) below does that. */
+   A walker whose ground speed is v must play the clip at v * duration / stride, or the feet slide. ctl.pace(v) below does that.
+   The foot's travel is a signed sum (2 December 2026): a foot that is down also slips forward a little as it lands and pushes off, and counting only its backward
+   travel made every Run stride about 20% too long, so runners' feet slid 25 to 45 cm a loop in every game. Sampled 96 times a loop, as auditWalk does. */
 const STRIDES = new WeakMap(), _q = [0, 1, 2, 3].map(() => new THREE.Quaternion()), _qb = new THREE.Quaternion(), _p = new THREE.Vector3(), _m3 = new THREE.Matrix3(), _fw = new THREE.Vector3(), _wq = new THREE.Quaternion();
 function sampleQ(track, t, out) { const tm = track.times, v = track.values; let i = 1; while (i < tm.length - 1 && tm[i] < t) i++; const a = (t - tm[i - 1]) / ((tm[i] - tm[i - 1]) || 1); out.fromArray(v, (i - 1) * 4); _qb.fromArray(v, i * 4); return out.slerp(_qb, Math.max(0, Math.min(1, a))); }
+function stridePosed(m, clip) {   /* the same measure, read off the body really posed by the clip on a mixer of its own, with the knee hold a standing skirt puts on a stride; every bone is put back afterwards */
+  const keep = []; m.traverse((o) => { if (o.isBone) keep.push([o, o.position.clone(), o.quaternion.clone()]); });
+  const B = (n) => m.getObjectByName('mixamorig' + n), feet = [B('LeftFoot'), B('RightFoot')]; if (feet.some((f) => !f)) return 0;
+  const mx2 = new THREE.AnimationMixer(m), act = mx2.clipAction(clip); act.play(); const S = SEAT.get(m), skirt = S && STRIDE.test(clip.name);
+  m.updateMatrixWorld(true); const o0 = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())).normalize(), P = new THREE.Vector3();
+  const N = 96, D = clip.duration, pos = [[], []];
+  for (let i = 0; i <= N; i++) { act.time = D * i / N; mx2.update(0); if (skirt) kneeHold(m, S); m.updateMatrixWorld(true); feet.forEach((f, k) => { f.getWorldPosition(P).sub(o0); pos[k].push([P.dot(fw), P.y]); }); }
+  act.stop(); mx2.uncacheRoot(m); for (const [b, p, q] of keep) { b.position.copy(p); b.quaternion.copy(q); } m.updateMatrixWorld(true);
+  let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = /Run/.test(clip.name) ? lo + (hi - lo) * 0.2 : 1e9;
+  for (let i = 0; i < N; i++) { const k = (pos[0][i][1] + pos[0][i + 1][1] < pos[1][i][1] + pos[1][i + 1][1]) ? 0 : 1; if (pos[k][i][1] > band || pos[k][i + 1][1] > band) continue; dist += pos[k][i][0] - pos[k][i + 1][0]; on++; }
+  return on ? dist * N / on : 0; }
 export function strideOf(m, clip) {
   fitRig(m);   /* the joint offsets below must be the fitted ones: measured on a body that had not been animated yet, the stride came out wrong (79 cm for a woman) and her feet slid */
   let per = STRIDES.get(m); if (!per) STRIDES.set(m, per = {}); const key = clip.name + '|' + m.scale.y.toFixed(3); if (per[key] !== undefined) return per[key];
   const B = (n) => m.getObjectByName('mixamorig' + n), T = (n) => clip.tracks.find((t) => t.name === 'mixamorig' + n + '.quaternion'), hips = B('Hips'), tH = T('Hips'); if (!hips || !tH) return (per[key] = 0);
+  if (SEAT.get(m) && STRIDE.test(clip.name)) return (per[key] = stridePosed(m, clip));   /* a standing skirt holds the knee in a stride, which shortens it: measure the real pose */
   m.updateMatrixWorld(true); _m3.setFromMatrix4(hips.parent.matrixWorld); _fw.set(0, 0, 1).applyQuaternion(m.getWorldQuaternion(_wq)).normalize();
   const legs = ['Left', 'Right'].map((s) => ({ b: [B(s + 'UpLeg'), B(s + 'Leg'), B(s + 'Foot')], t: [T(s + 'UpLeg'), T(s + 'Leg')] })); if (legs.some((l) => l.b.some((b) => !b) || l.t.some((t) => !t))) return (per[key] = 0);
-  const N = 64, D = clip.duration, pos = legs.map(() => []);
+  const N = 96, D = clip.duration, pos = legs.map(() => []);
   for (let i = 0; i <= N; i++) { const t = D * i / N; sampleQ(tH, t, _q[0]);
     legs.forEach((l, k) => { sampleQ(l.t[0], t, _q[1]); sampleQ(l.t[1], t, _q[2]); _p.copy(l.b[2].position).applyQuaternion(_q[2]).add(l.b[1].position).applyQuaternion(_q[1]).add(l.b[0].position).applyQuaternion(_q[0]).applyMatrix3(_m3); pos[k].push([_p.dot(_fw), _p.y]); }); }
   let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = /Run/.test(clip.name) ? lo + (hi - lo) * 0.2 : 1e9;   /* a run has moments with both feet in the air: count a foot only while it is down */
-  for (let i = 0; i < N; i++) { const k = (pos[0][i][1] + pos[0][i + 1][1] < pos[1][i][1] + pos[1][i + 1][1]) ? 0 : 1; if (pos[k][i][1] > band || pos[k][i + 1][1] > band) continue; dist += Math.max(0, pos[k][i][0] - pos[k][i + 1][0]); on++; }
-  return (per[key] = on ? dist * N / on : 0); }
+  for (let i = 0; i < N; i++) { const k = (pos[0][i][1] + pos[0][i + 1][1] < pos[1][i][1] + pos[1][i + 1][1]) ? 0 : 1; if (pos[k][i][1] > band || pos[k][i + 1][1] > band) continue; dist += pos[k][i][0] - pos[k][i + 1][0]; on++; }
+  return (per[key] = on ? Math.max(0, dist * N / on) : 0); }
 /* Seated skirt (tools/garvey/era.py, SkirtSeat): a later skirt body carries a second skirt cut close round both thighs. It shows only while a seated or kneeling
    clip plays, and the standing skirt is hidden then, so a lap is covered without the standing skirt's flare tearing. Checked after each mixer update. */
 export const LOW_SKIRT = /^(Kneel|Crawl|Pray|DigPlant|PlantPlant|FixKneel)/;   /* DigPlant, PlantPlant, FixKneel: kneeling work (29 November 2026, Codex review of PR 202) */
