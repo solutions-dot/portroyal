@@ -67,6 +67,31 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 | **History** | Journal pages for Kingston in 1970, the Gleaner, John Crows (real birds, cleaners of the town), the song and its makers. A "We know it / A guess / Nobody knows" sort: the date and the crowds are known, the crow count is a guess, who Mr Brown is is unknown. The coffin stays a story. |
 | **Effects** | Late-afternoon light, dust, crowd sound swelling and falling, wheeling John Crow shadows overhead, a distant rumble that may be wheels or may be a lorry. |
 
+## Build status (2 December 2026)
+
+Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/_mr-brown/` (the underscore keeps it out of the live build). It is not a finished chapter.
+
+**Done:** a school yard and road built from boxes (`src/yard.js`), three people (`src/content.js`), their talks in standard English, the story table through `engine/story.js` (talk to three people, count on screen, then stage 12), the gold ground arrow (`engine/guide.js`), first-person movement with touch and keys, tap a person to talk, `engine/storyvoice.js` and `engine/gesture.js` wired. Driven end to end in a browser (3 of 3 talks, goal updates, no script errors; the only 404 is the voice index, because no voices are recorded yet).
+
+**Bodies are reused, none are new** (no Blender or MakeHuman setup was in this environment when the slice was built; `bpy` 5.3.0 and the MakeHuman data have since been installed, MPFB not yet):
+
+| Person | Body | From |
+|---|---|---|
+| Winnie | `sel_boy66` | Selassie 1966 (child body, scale 0.8) |
+| Miss Lyn | `sel_mum66` | Selassie 1966 (ordinary blouse and skirt; Air Jamaica's Marcia was tried first and dropped: white gloves and an airline dress) |
+| Granny Ivy | `sel_adina66` | Selassie 1966 (older woman) |
+| Joy | not shown yet | `sel_girl66` (copied in for the films) |
+
+These are 1966 recipes standing in for October 1970. **Stand-in, to be checked** against 1970 photographs (rule 3) and looked at fully with `node tools/review/full-check.mjs` (rule 15) before this is called done.
+
+**Faults seen by eye in the first slice (not yet fixed):**
+- The talk box covers the speaker's body: the talk camera (`engine/talk-cam.js`, rule 19) is not wired.
+- The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
+- The fence reads as a dark grey wall in the distance.
+- No gold talk marks (`engine/marks.js`), no Journal, Chapters or Exit buttons (rule 11), no voices.
+
+**Still to do for Chapter 1:** the John Crow look (rule 13, `engine/lookshot.js`), the Bell film with its score (rule 16), the journal pages, voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
+
 ## Still to do
 
 - [ ] The *Daily Gleaner*, 28 and 29 October 1970 (and the days after), at source.

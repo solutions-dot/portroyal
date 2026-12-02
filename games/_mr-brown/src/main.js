@@ -1,72 +1,66 @@
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
-/* games/_template/src/main.js: the smallest working game on the shared engine.
-   Copy this folder to games/<your-game>/ and grow it (see docs/NEW_GAME.md).
-   It shows: a scene, first-person movement (keys, touch joystick, drag to look, gamepad-free),
-   simple collisions, one person who plays shared animations, talking with a dialogue box,
-   a goal line, footsteps and UI sounds, and a link back to the game menu.
-   RULE for every game (CLAUDE.md rule 8): before the first PR, wire the automatic audits from engine/audit.js (floating objects, people in solids,
-   unreachable spots, held items, overlapping people) and a layout test into the dev build, and fix everything they report.
-   See docs/TESTING.md section 5 and games/kendal/src/main.js ("the place audit"). */
+/* games/_mr-brown/src/main.js: Mr Brown, 1970 (a Folklore story, Mature 13+). First slice: Chapter 1, "The Word at the Gate".
+   Script and rules: docs/games/mr-brown/script.md, docs/games/folklore.md. Built from games/_template/.
+   STILL TO DO before this is a game (see docs/games/mr-brown.md, "Status"): the journal and Chapters button, the look at the John Crow, the Bell
+   film with its score, voices, the gold talk marks, the layout and cloth and walker audits (CLAUDE.md rule 8), and chapters 2 to 6. */
 import * as THREE from 'three';
-import { CL, mixers, loadClips, animate } from '../../../engine/anim.js';
+import { CL, mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, AU } from '../../../engine/audio.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
-/* every spoken line, card and look line goes through ONE module (engine/storyvoice.js, docs/ENGINE.md "Story voice"):
-   SV.line(who, text, isMe) in the dialogue box, SV.card(title, paragraphs) in the card, ...SV.look and SV.lookLines(lk) for a look scene (createLookShot).
-   Do not write your own copy of any of it (tests/story-voice.mjs). */
-const SV = createStoryVoice(); const NARR = SV.narrator;   /* NARR: title cards and captions */
 import { createDialogueCast } from '../../../engine/gesture.js';
-/* every person's gestures while talking go through ONE model too (engine/gesture.js, docs/CAST_MOTION.md): DC.line(line, { body, isMe }) for each line shown,
-   DC.end() when the talk closes. The gesture fits the line's mood (a `mood` on the line, or LINE_MOOD keyed by its text: calm, explain, question, yes, no,
-   happy, greet, thanks, angry, sad, afraid, speech, point) and lasts as long as its voice. Do not pick or time gestures in your own code (tests/gesture.mjs). */
-const LINE_MOOD = {};
-const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
+import { createStory } from '../../../engine/story.js';
+import { createGuide } from '../../../engine/guide.js';
+import { yawTo, angleDiff } from '../../../engine/talk-cam.js';
 import { tunePixels } from '../../../engine/perf.js';
+import { buildYard } from './yard.js';
+import { CAST, TALKS, FLAVOUR, STEPS, NAMES } from './content.js';
+
+/* every spoken line, card and look line goes through ONE module (engine/storyvoice.js; tests/story-voice.mjs) */
+const SV = createStoryVoice();
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
+const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
 
 const $ = (id) => document.getElementById(id);
-soundPref('mr-brown-sound');   // change the key for your game so each game remembers its own sound setting
+soundPref('mr-brown-sound');
 onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '. Please reload the page.'; });
 
-/* ---------- renderer, camera, light ---------- */
+/* ---------- renderer, camera, light: a bright, hot noon ---------- */
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbcd6e0); scene.fog = new THREE.Fog(0xbcd6e0, 30, 90);
+tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 40, 120);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x8a7a5a, 1.6));
-const sun = new THREE.DirectionalLight(0xfff2dc, 2.2); sun.position.set(20, 30, 10); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5));
+const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-/* ---------- the world: ground and a few buildings (each building is also a wall you cannot walk through) ---------- */
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xd8c8a0, roughness: 1 }));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
-const WALLS = [];   // [x0, z0, x1, z1] boxes the player cannot enter
-function building(x, z, w, d, h, color) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.9 })); b.position.set(x, h / 2, z); scene.add(b);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.75, 1.6, 4), new THREE.MeshStandardMaterial({ color: 0x8a4a32 })); roof.position.set(x, h + 0.8, z); roof.rotation.y = Math.PI / 4; roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d)); scene.add(roof);
-  WALLS.push([x - w / 2 - 0.3, z - d / 2 - 0.3, x + w / 2 + 0.3, z + d / 2 + 0.3]);
-}
-building(-6, -8, 5, 4, 4, 0xb86a4a); building(1, -8, 5, 4, 5, 0xe0d4b8); building(8, -8, 5, 4, 4, 0x9a6a4a); building(-6, 8, 5, 4, 4, 0xe0d4b8); building(6, 8, 6, 4, 4.5, 0xb86a4a);
-
-/* ---------- player state and movement ---------- */
-const state = { x: 0, z: 4, yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
-const keys = new Set(); let busy = false;   // busy: a talk is open, so do not move
-addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); keys.add(k); if (k === 'escape') leaveTalk(); useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && near) { startTalk(); return; } return false; }); });
+/* ---------- the place ---------- */
+const Y = buildYard(scene);
+const WALLS = Y.WALLS;
+const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
+const keys = new Set(); let busy = false;
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase(); keys.add(k); if (k === 'escape') leaveTalk();
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && nearId) { startTalk(nearId); return; } return false; });
+});
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
-function clampPos(x, z) {   // keep inside the map and out of buildings (slide along walls)
-  x = Math.max(-35, Math.min(35, x)); z = Math.max(-35, Math.min(35, z));
-  for (const [x0, z0, x1, z1] of WALLS) if (x > x0 && x < x1 && z > z0 && z < z1) { const dl = x - x0, dr = x1 - x, dt = z - z0, db = z1 - z, m = Math.min(dl, dr, dt, db); if (m === dl) x = x0; else if (m === dr) x = x1; else if (m === dt) z = z0; else z = z1; }
+function clampPos(x, z) {   /* inside the map and out of solid boxes (slide along walls) */
+  x = Math.max(-34, Math.min(34, x)); z = Math.max(-30, Math.min(32, z));
+  for (const [x0, z0, x1, z1] of WALLS) if (x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3) {
+    const dl = x - (x0 - 0.3), dr = x1 + 0.3 - x, dt = z - (z0 - 0.3), db = z1 + 0.3 - z, m = Math.min(dl, dr, dt, db);
+    if (m === dl) x = x0 - 0.3; else if (m === dr) x = x1 + 0.3; else if (m === dt) z = z0 - 0.3; else z = z1 + 0.3;
+  }
   return [x, z];
 }
-/* touch: left half of the screen is a joystick, right half drags to look; mouse drags to look */
-const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, look = { id: null, x: 0, y: 0 };
+/* touch: left half of the screen is a joystick, right half drags to look; a tap on a person talks */
+const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, look = { id: null, x: 0, y: 0, moved: 0 };
 releaseOnBlur(keys, [stick, look]);
 canvas.addEventListener('pointerdown', (e) => {
-  if (busy) { leaveTalk(); return; }   // tapping the world while talking ends the talk
+  if (busy) { leaveTalk(); return; }
   if (e.pointerType === 'touch' && e.clientX < innerWidth / 2 && stick.id === null) { stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = stick.dy = 0; }
   else { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.moved = 0; }
   canvas.setPointerCapture(e.pointerId);
@@ -77,37 +71,76 @@ canvas.addEventListener('pointermove', (e) => {
 });
 const endPointer = (e) => {
   if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; }
-  if (e.pointerId === look.id) { if (look.moved < 8 && tapPerson(e.clientX, e.clientY)) startTalk(); look.id = null; }   // a tap (not a drag) on a person starts a talk
+  if (e.pointerId === look.id) { if (look.moved < 8) { const id = tapPerson(e.clientX, e.clientY); if (id) startTalk(id); } look.id = null; }
 };
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 
-/* ---------- a person to talk to ---------- */
-let person = null, near = false;
-const PERSON = { x: 3, z: -2, who: 'Sam the sailor' };
-const TALK = [
-  { who: 'Sam the sailor', text: 'Hello! Welcome to town.', mood: 'greet' },   // mood: the gesture that fits the line (engine/gesture.js)
-  { who: 'You', text: 'Thank you. What is this place?' },
-  { who: 'Sam the sailor', text: 'This is your new game. Make it your own!', mood: 'happy' }];
+/* ---------- people: bodies reused from Selassie 1966 and Air Jamaica 1969 (recipes in tools/selassie and tools/air-jamaica) ---------- */
+const SKIN_LIGHT = 1.55;   /* faces must read in every light (CLAUDE.md rule 9); checked with ?test=skin once wired */
+const P = {};               /* id -> { id, obj, x, z, who } */
+function makeBody(sc) {
+  sc.traverse((o) => {
+    if (o.isSkinnedMesh) o.frustumCulled = false;
+    if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); }
+  });
+  return sc;
+}
+function addPerson(id, gltf) {
+  const c = CAST[id], obj = makeBody(gltf.scene);
+  obj.scale.setScalar(c.scale || 1); obj.position.set(c.at[0], 0, c.at[1]); obj.rotation.y = c.face || 0; scene.add(obj);
+  animate(obj, c.idle || 'Idle'); P[id] = { id, obj, x: c.at[0], z: c.at[1], who: c.who, face: c.face || 0 };
+}
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function tapPerson(cx, cy) { if (!person) return false; ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(person, true).length > 0 && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 6; }
+function tapPerson(cx, cy) {
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  for (const p of Object.values(P)) if (Math.hypot(state.x - p.x, state.z - p.z) < 6 && ray.intersectObject(p.obj, true).length) return p.id;
+  return null;
+}
 
-/* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
-let step = 0, goalDone = false;
-function startTalk() { busy = true; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine(); }
-function showLine() { const s = TALK[step], me = s.who === 'You'; SV.line(s.who, s.text, me); if (person) DC.line(s, { body: person, isMe: me }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); }
-function nextLine() { uiSound('tap'); step++; if (step >= TALK.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) { busy = false; $('dialogue').hidden = true; DC.end(); SV.stop(); if (finished && !goalDone) { goalDone = true; setGoal('Well done! Now build your own story.'); uiSound('goal'); } }
-function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }
-$('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = startTalk;
-function setGoal(t) { $('goal').textContent = t; }
+/* ---------- the story (engine/story.js): who moves it, the goal with its count, the gold arrow ---------- */
+let stage = 0, nearId = null;
+function setGoal(t) { $('goal').textContent = t || ''; }
+const STORY = createStory({
+  steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
+  where: (id) => (P[id] ? [P[id].x, P[id].z] : null),
+  player: () => [state.x, state.z],
+  advance: (n) => setStage(n), onGoal: setGoal,
+});
+function setStage(n) { stage = n; STORY.sync(n); if (n === 12) { uiSound('goal'); } }
+const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
+
+/* ---------- talking: one line at a time; 'You' is Joy; the x, Escape or a tap outside ends it ---------- */
+let talk = null;   /* { id, lines, i, story } */
+function startTalk(id) {
+  const t = STORY.talk(id), c = CAST[id]; if (!c) return;
+  let lines, story = false;
+  if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
+  else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
+  talk = { id, lines, i: 0, story }; busy = true; keys.clear(); uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine();
+}
+function showLine() {
+  const s = talk.lines[talk.i], me = s.who === 'You'; SV.line(s.who, s.text, me);
+  DC.line(s, { body: P[talk.id].obj, isMe: me });
+  $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus();
+}
+function nextLine() { uiSound('tap'); talk.i++; if (talk.i >= talk.lines.length) { endTalk(true); return; } showLine(); }
+function endTalk(finished) {
+  const t = talk; busy = false; talk = null; $('dialogue').hidden = true; DC.end(); SV.stop();
+  if (t && finished && t.story) STORY.done(t.id);
+}
+function leaveTalk() { if (talk && !$('dialogue').hidden) endTalk(false); }
+$('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = () => { if (nearId) startTalk(nearId); };
 
 /* ---------- loading ---------- */
-Promise.all([model('anims'), model('sailor')]).then(([anims, sailor]) => {
+const BASES = [...new Set(Object.values(CAST).map((c) => c.base))];
+Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
   loadClips(anims);
-  person = sailor.scene; person.position.set(PERSON.x, 0, PERSON.z); scene.add(person); animate(person, 'Idle');
+  const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
+  for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = '';
+  if (DEV) window.__mb = { state, STORY, P, startTalk, setStage, get stage() { return stage; }, guide };
 });
-$('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; setGoal('Walk to the sailor and talk to him.'); canvas.focus(); };
+$('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; setStage(10); canvas.focus(); };
 $('sound').onclick = () => { setSound(!AU.on); $('sound').textContent = AU.on ? 'Sound on' : 'Sound off'; };
 
 /* ---------- the frame loop ---------- */
@@ -120,13 +153,28 @@ function frame(t) {
     let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
     if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1;
     const len = Math.hypot(f, r);
-    if (len > 0.05) { const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
+    if (len > 0.05) {
+      const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); } }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); }
+    }
   }
-  near = state.started && !busy && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 2.6; $('talk').hidden = !near;
-  if (person) { const want = Math.atan2(state.x - PERSON.x, state.z - PERSON.z); let e = want - person.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (near || busy) person.rotation.y += e * Math.min(1, dt * 5); }   // turn to face you
-  for (const mx of mixers) mx.update(dt); if (person && person.userData.anim) person.userData.anim.tick(dt);
+  /* the nearest person you can talk to; the talk button shows beside them */
+  nearId = null; let nd = 2.6;
+  if (state.started && !busy) for (const p of Object.values(P)) { const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearId = p.id; } }
+  $('talk').hidden = !nearId;
+  /* people turn to face the player when near or talking, and are grounded; their clips advance */
+  for (const p of Object.values(P)) {
+    const want = Math.atan2(state.x - p.x, state.z - p.z), near = (nearId === p.id) || (talk && talk.id === p.id);
+    if (near) { let e = angleDiff(p.obj.rotation.y, want); p.obj.rotation.y += e * Math.min(1, dt * 5); }
+    groundFeet(p.obj); if (p.obj.userData.anim) p.obj.userData.anim.tick(dt);
+  }
+  for (const mx of mixers) mx.update(dt);
+  /* while you talk the camera eases to face the speaker */
+  if (talk) { const p = P[talk.id], want = yawTo(state.x, state.z, p.x, p.z); state.yaw += angleDiff(state.yaw, want) * Math.min(1, dt * 4); state.pitch *= 1 - Math.min(1, dt * 3); }
+  /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
+  const a = STORY.tick(t, !busy && state.started);
+  if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   camera.position.set(state.x, 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
   renderer.render(scene, camera);
 }
