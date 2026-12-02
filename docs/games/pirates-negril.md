@@ -79,3 +79,8 @@ Sketchfab leads: `docs/plans/new-games-models.md`. The downloaded cannon (`share
 ## Wiring and checks (before any PR)
 
 `?test=audit`, `?test=held`, `?test=layout`, `?test=cloth`, `?test=walkers`, `?test=skin`, the controls test (`npm test`), the story-voice test, the autoplayer, the phone layout, full character sheets for every body (rule 15). Menu card, thumbnail and cast at the end.
+
+## Narrator clips and film scores (2 December 2026)
+
+- The 17 film captions, the chapter and end cards and the look lines are read by the Narrator voice (`voices/narrator-<film>-<t>.mp3`, `voices/n-*.mp3`), balanced to -19 LUFS, with lip tracks. A whisper check flagged 13 clips, mostly name and word spellings (Rackam, Negril, cay, gibbet, pennant). Still to listen to by ear: the two "Mary" lines in the sentence film and "A trader like the Mary was no warship".
+- Each film has a quiet original score (`site/scores/score-<film>.mp3`), made by `python3 tools/audio/make-score.py pirates-negril`. Yard is light, the dry bay is dusk, Negril is dark with a slow tremolo and soft low drums near the guns (17 s and 18.1 s), the sentence is slow and dark. No tune cheers over a death (rule 16). The music is original and synthesised, no samples.

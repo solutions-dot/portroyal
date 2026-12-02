@@ -1,0 +1,138 @@
+{
+ "yard-0_5": {
+  "text": "Morning at the Port Royal yard.",
+  "caption": "Morning at the Port Royal yard.",
+  "film": "yard",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.98
+ },
+ "yard-6": {
+  "text": "Cedar sloops are built here: narrow, and fast.",
+  "caption": "Cedar sloops are built here: narrow, and fast.",
+  "film": "yard",
+  "t": 6,
+  "emotion": "content",
+  "speed": 0.98
+ },
+ "yard-12_5": {
+  "text": "Today the trading sloop Mary sails for the north coast.",
+  "caption": "Today the trading sloop Mary sails for the north coast.",
+  "film": "yard",
+  "t": 12.5,
+  "emotion": "content",
+  "speed": 0.98
+ },
+ "drybay-0_5": {
+  "text": "At dusk a strange sloop comes into the bay.",
+  "caption": "At dusk a strange sloop comes into the bay.",
+  "film": "drybay",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.97
+ },
+ "drybay-9": {
+  "text": "Captain Dillon and his men go ashore.",
+  "caption": "Captain Dillon and his men go ashore.",
+  "film": "drybay",
+  "t": 9,
+  "emotion": "content",
+  "speed": 0.97
+ },
+ "drybay-14_5": {
+  "text": "She fires a gun.",
+  "caption": "She fires a gun.",
+  "film": "drybay",
+  "t": 14.5,
+  "emotion": "content",
+  "speed": 0.97
+ },
+ "drybay-20": {
+  "text": "That they were English pirates, and that they need not be afraid.",
+  "caption": "“That they were English pirates, and that they need not be afraid.”",
+  "film": "drybay",
+  "t": 20,
+  "emotion": "content",
+  "speed": 0.97
+ },
+ "drybay-25": {
+  "text": "The pirates lie alongside the Mary.",
+  "caption": "The pirates lie alongside the Mary.",
+  "film": "drybay",
+  "t": 25,
+  "emotion": "content",
+  "speed": 0.97
+ },
+ "negril-2": {
+  "text": "It is about ten at night. A sloop comes up in the dark and hails.",
+  "caption": "It is about ten at night. A sloop comes up in the dark and hails.",
+  "film": "negril",
+  "t": 2,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "negril-8_5": {
+  "text": "John Rackam from Cuba.",
+  "caption": "“John Rackam from Cuba.”",
+  "film": "negril",
+  "t": 8.5,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "negril-12_5": {
+  "text": "Strike, in the King's name! Someone answers: We shall strike no strike.",
+  "caption": "“Strike, in the King's name!” Someone answers: “We shall strike no strike.”",
+  "film": "negril",
+  "t": 12.5,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "negril-17": {
+  "text": "A swivel gun fires. Barnet's broadside carries away their boom.",
+  "caption": "A swivel gun fires. Barnet's broadside carries away their boom.",
+  "film": "negril",
+  "t": 17,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "negril-22": {
+  "text": "They call for quarter, and he gives it.",
+  "caption": "They call for quarter, and he gives it.",
+  "film": "negril",
+  "t": 22,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "sentence-6": {
+  "text": "The court finds the prisoners guilty.",
+  "caption": "The court finds the prisoners guilty.",
+  "film": "sentence",
+  "t": 6,
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ "sentence-11": {
+  "text": "The Governor reads the sentence.",
+  "caption": "The Governor reads the sentence.",
+  "film": "sentence",
+  "t": 11,
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ "sentence-16": {
+  "text": "Both women tell the court they are with child.",
+  "caption": "Both women tell the court they are with child.",
+  "film": "sentence",
+  "t": 16,
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ "sentence-21": {
+  "text": "The court puts off the sentence.",
+  "caption": "The court puts off the sentence.",
+  "film": "sentence",
+  "t": 21,
+  "emotion": "neutral",
+  "speed": 0.95
+ }
+}
