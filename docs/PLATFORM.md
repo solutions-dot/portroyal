@@ -79,7 +79,7 @@ Files: `menu/library.js`, `menu/library.css`, and in `menu/index.html` the `data
 
 | Attribute | What it is |
 |---|---|
-| `data-genres` | Kinds of story, with spaces between. The first is the main one, shown above the title. The ids are `mystery` Mystery, `disasters` Disasters, `freedom` Freedom and rights, `leaders` Leaders, `family` Family stories, `battles` Battles (the list is `GENRES` in `library.js`). |
+| `data-genres` | Kinds of story, with spaces between. The first is the main one, shown above the title. The ids are `mystery` Mystery, `folklore` Folklore, `disasters` Disasters, `freedom` Freedom and rights, `leaders` Leaders, `family` Family stories, `battles` Battles (the list is `GENRES` in `library.js`). |
 | `data-tags` | Plain words used only to match games for "For you" and "More like this". |
 | `data-age` | `6`, or `13` for a Mature 13+ game. |
 | `data-warn` | For a 13 card only, and it must have one: the content note in plain words, shown on the warning card and on the sheet. |

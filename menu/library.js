@@ -18,7 +18,7 @@ const RATINGS_URL = '';
 /* ---------- the thinking: no page needed, so the tests in tests/menu-library.mjs can run it in Node ---------- */
 const PastPortLibrary = (() => {
   /* The kinds of story, in the order of the chips. A chip shows only when a game you can see has that kind. */
-  const GENRES = [['mystery', 'Mystery'], ['disasters', 'Disasters'], ['freedom', 'Freedom and rights'], ['leaders', 'Leaders'], ['family', 'Family stories'], ['battles', 'Battles']];
+  const GENRES = [['mystery', 'Mystery'], ['folklore', 'Folklore'], ['disasters', 'Disasters'], ['freedom', 'Freedom and rights'], ['leaders', 'Leaders'], ['family', 'Family stories'], ['battles', 'Battles']];
   const genreName = (id) => { const g = GENRES.find((x) => x[0] === id); return g ? g[1] : ''; };
   const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
   const shared = (a, b) => a.filter((x) => b.includes(x)).length;
