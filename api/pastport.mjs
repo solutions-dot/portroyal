@@ -5,7 +5,7 @@ const DAY = 86_400_000;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const uuid = (value) => typeof value === 'string' && UUID.test(value);
 const GAME = /^[a-z0-9-]{1,40}$/;
-const DEFAULTS = { defaultProfile: 'teen', games: {} };
+const DEFAULTS = { defaultProfile: 'teen', trailers: false, games: {} };   /* trailers: the Trailer button on the menu cards, off unless the owner turns it on (2 December 2026) */
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (body, status = 200) => Response.json(body, { status, headers });
 const ownerSecret = () => process.env.PASTPORT_ADMIN_PASSWORD || '';
@@ -87,7 +87,12 @@ function diagnostics(body, now) {
   }
   const reached = Array.isArray(body.reached) ? body.reached.slice(0, 40)
     .filter((pair) => Array.isArray(pair) && integer(pair[0], 1, 100) && integer(pair[1], 0, 86400)).map(([c, s]) => [c, s]) : [];
+  /* trailer views on the menu (menu/trailers.js): cleaned one by one, a bad entry is dropped, never the visit */
+  const trailers = Array.isArray(body.trailers) ? body.trailers.slice(0, 20)
+    .filter((t) => t && typeof t.game === 'string' && GAME.test(t.game))
+    .map((t) => ({ game: t.game, seconds: whole(t.seconds, 0, 3600) ?? 0, length: whole(t.length, 0, 3600) ?? 0, done: t.done === true, go: t.go === true })) : [];
   return {
+    trailers,
     device:body.device,browser:body.browser,orientation:body.orientation,startOrientation:body.startOrientation,
     rotations:body.rotations,build:body.build,issues,
     user: uuid(body.user) ? body.user : '',
@@ -148,14 +153,15 @@ async function submission(body, kind) {
 
 function validateSettings(body) {
   if (!['kids', 'teen'].includes(body.defaultProfile) || !body.games ||
-      typeof body.games !== 'object' || Array.isArray(body.games) || Object.keys(body.games).length > 100) return null;
+      typeof body.games !== 'object' || Array.isArray(body.games) || Object.keys(body.games).length > 100 ||
+      !(body.trailers === undefined || typeof body.trailers === 'boolean')) return null;
   const games = {};
   for (const [id, setting] of Object.entries(body.games)) {
     if (!GAME.test(id) || !setting || typeof setting.enabled !== 'boolean' ||
         !['kids', 'teen'].includes(setting.category)) return null;
     games[id] = { enabled: setting.enabled, category: setting.category };
   }
-  return { defaultProfile: body.defaultProfile, games };
+  return { defaultProfile: body.defaultProfile, trailers: body.trailers === true, games };
 }
 
 async function admin(request, url) {

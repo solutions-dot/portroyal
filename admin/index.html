@@ -29,6 +29,7 @@
     <nav aria-label="Dashboard sections" class="tabs">
       <button type="button" data-tab="overview">Overview</button>
       <button type="button" data-tab="games">Games</button>
+      <button type="button" data-tab="trailers">Trailers</button>
       <button type="button" data-tab="players">Players</button>
       <button type="button" data-tab="devices">Devices</button>
       <button type="button" data-tab="health">Crashes and speed <b id="health-badge" class="badge" hidden></b></button>
@@ -84,6 +85,21 @@
           <article class="panel"><header><h3>Starts by day</h3></header><div id="game-trend" class="chart"></div></article>
         </div>
       </div>
+    </section>
+
+    <section id="trailers" aria-labelledby="trailers-title" hidden>
+      <h2 id="trailers-title">Trailers</h2>
+      <p class="note">One view is one opening of a trailer on the menu. Counted only while the Trailer button is on (Settings) and the visitor allows play statistics.</p>
+      <div id="trailer-kpis" class="kpis"></div>
+      <div class="grid two">
+        <article class="panel wide"><header><h3>Trailer views by day</h3><div class="legend" id="trailer-legend"></div></header><div id="trailer-trend" class="chart"></div></article>
+        <article class="panel"><header><h3>How far people watch</h3><p class="note">Views by the share of the film seen</p></header><div id="trailer-depth"></div></article>
+        <article class="panel"><header><h3>Views by device</h3></header><div id="trailer-devices"></div></article>
+      </div>
+      <div class="table-wrap"><table class="sortable">
+        <thead><tr><th>Game</th><th>Views</th><th>Viewers</th><th>Average watched</th><th>Watched to the end</th><th>Went to the game</th></tr></thead>
+        <tbody id="trailer-table"></tbody>
+      </table></div>
     </section>
 
     <section id="players" aria-labelledby="players-title" hidden>
@@ -157,6 +173,7 @@
         <label>Default profile for new visitors
           <select name="defaultProfile"><option value="kids">Kids</option><option value="teen" selected>Teens and adults</option></select>
         </label>
+        <label class="check"><input type="checkbox" name="trailers"> Show the Trailer button on the menu cards</label>
         <div class="table-wrap"><table>
           <thead><tr><th scope="col">Game</th><th scope="col">Enabled</th><th scope="col">Category</th></tr></thead>
           <tbody id="game-rows"></tbody>

@@ -285,7 +285,7 @@
         env: { ...env, device: undefined, browser: undefined, viewW: innerWidth | 0, viewH: innerHeight | 0 },
         perf: { load: loadMs, startToFrame, fps: fpsSamples ? Math.round(fpsTotal / fpsSamples) : null, fpsLow: fpsSamples ? fpsLow() : null,
           longest: Math.round(longestFrame), samples: fpsSamples, taps: interactions },
-        reached
+        reached, trailers: Array.isArray(window.PastPortTrailerViews) ? window.PastPortTrailerViews.slice(0, 20) : []
       });
       fetch('/api/pastport?action=progress', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -363,6 +363,7 @@
       if (!visible) send();
     }, { signal });
     addEventListener('pagehide', () => send('left-page'), { signal });
+    addEventListener('pastport:trailer', () => send(), { signal });   /* a trailer viewer closed on the menu (menu/trailers.js) */
     addEventListener('pageshow', (event) => { if (event.persisted) { exit = ''; active(); send(); } }, { signal });
     addEventListener('click', (event) => {
       const target = event.target.closest?.('a, #exitask .go');

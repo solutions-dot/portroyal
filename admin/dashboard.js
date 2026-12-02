@@ -388,6 +388,7 @@
     drawLive();
     drawOverview(now, then);
     drawGames(now);
+    drawTrailers();
     drawPlayers(now, then);
     drawDevices(now);
     drawHealth(now, then);
@@ -487,6 +488,54 @@
     if (!stats.length) row(table, ['No game starts in this period']);
     if (!stats.some((g) => g.id === selectedGame)) selectedGame = stats[0]?.id || '';
     drawGameDetail(a, stats);
+  }
+  /* ---------- trailer views (menu/trailers.js records them on the menu's own visit record) ---------- */
+  function trailerViews(rows) {
+    /* menu rows carry the views, so the game filter applies to the trailer's game, not the page's; device and country as usual */
+    const game = $('f-game').value, device = $('f-device').value, country = $('f-country').value;
+    const out = [];
+    for (const r of rows) {
+      if ((device && r.device !== device) || (country && r.country !== country)) continue;
+      for (const t of r.trailers || []) if (!game || t.game === game) out.push({ ...t, user: userOf(r), day: jmDay(r.startedAt), device: r.device || 'Unknown' });
+    }
+    return out;
+  }
+  function drawTrailers() {
+    const now = trailerViews(all), then = trailerViews(previous), comparable = previous.length > 0;
+    const share = (list, test) => list.length ? 100 * list.filter(test).length / list.length : 0;
+    const percent = (v) => typeof v === 'number' ? Math.round(v) + '%' : v;
+    kpis('trailer-kpis', [
+      { label: 'Trailer views', value: now.length, before: comparable ? then.length : undefined },
+      { label: 'Viewers', value: new Set(now.map((t) => t.user)).size, before: comparable ? new Set(then.map((t) => t.user)).size : undefined },
+      { label: 'Average watched', value: now.length ? mean(now.map((t) => t.seconds)) : 0, before: comparable && then.length ? mean(then.map((t) => t.seconds)) : undefined, format: duration },
+      { label: 'Watched to the end', value: now.length ? share(now, (t) => t.done) : '–', before: comparable && then.length && now.length ? share(then, (t) => t.done) : undefined, format: percent },
+      { label: 'Went to the game', value: now.length ? share(now, (t) => t.go) : '–', before: comparable && then.length && now.length ? share(then, (t) => t.go) : undefined, format: percent, note: 'Pressed Go there in the trailer' }
+    ]);
+    const byDay = new Map(days.map((d) => [d, 0])), endDay = new Map(days.map((d) => [d, 0]));
+    for (const t of now) if (byDay.has(t.day)) { count(byDay, t.day); if (t.done) count(endDay, t.day); }
+    legend('trailer-legend', ['Views', 'Watched to the end']);
+    lineChart('trailer-trend', days, [{ name: 'Views', values: days.map((d) => byDay.get(d)) }, { name: 'Watched to the end', values: days.map((d) => endDay.get(d)) }]);
+    const depth = new Map([['Under a quarter', 0], ['A quarter to half', 0], ['Half to most', 0], ['To the end', 0]]);
+    for (const t of now) {
+      const part = t.done ? 1 : t.length ? t.seconds / t.length : 0;
+      count(depth, t.done || part >= 0.95 ? 'To the end' : part >= 0.5 ? 'Half to most' : part >= 0.25 ? 'A quarter to half' : 'Under a quarter');
+    }
+    bars('trailer-depth', [...depth], { sort: false, format: (v) => plural(v, 'view') });
+    const devices = new Map();
+    for (const t of now) count(devices, t.device);
+    bars('trailer-devices', [...devices], { format: (v) => plural(v, 'view') });
+    const games = new Map();
+    for (const t of now) { if (!games.has(t.game)) games.set(t.game, []); games.get(t.game).push(t); }
+    const table = $('trailer-table');
+    table.replaceChildren();
+    for (const [id, list] of [...games].sort((x, y) => y[1].length - x[1].length)) {
+      const viewers = new Set(list.map((t) => t.user)).size, avg = mean(list.map((t) => t.seconds));
+      const done = share(list, (t) => t.done), go = share(list, (t) => t.go);
+      row(table, [title(id), sortCell(n(list.length), list.length), sortCell(n(viewers), viewers), sortCell(duration(avg), avg),
+        sortCell(percent(done), done), sortCell(percent(go), go)]);
+    }
+    fillSortValues(table);
+    if (!games.size) row(table, ['No trailer views in this period']);
   }
   function drawGameDetail(a, stats) {
     const g = stats.find((x) => x.id === selectedGame);
@@ -768,6 +817,7 @@
   function showSettings(saved) {
     revision = saved.revision;
     settingsForm.elements.defaultProfile.value = saved.settings.defaultProfile;
+    settingsForm.elements.trailers.checked = saved.settings.trailers === true;   // off unless turned on
     const table = $('game-rows');
     table.replaceChildren();
     for (const game of catalog) {
@@ -808,7 +858,7 @@
     drawList(kind);
   }
 
-  const reportTabs = ['overview', 'games', 'players', 'devices', 'health', 'sessions'];
+  const reportTabs = ['overview', 'games', 'trailers', 'players', 'devices', 'health', 'sessions'];
   function showTab(tab) {
     activeTab = tab;
     for (const button of tabs) {
@@ -868,7 +918,7 @@
         enabled: settingsForm.elements[game.id + '-enabled'].checked,
         category: settingsForm.elements[game.id + '-category'].value
       };
-      const saved = await api({ kind: 'catalog' }, { defaultProfile: settingsForm.elements.defaultProfile.value, games, revision });
+      const saved = await api({ kind: 'catalog' }, { defaultProfile: settingsForm.elements.defaultProfile.value, trailers: settingsForm.elements.trailers.checked, games, revision });
       showSettings(saved);
       say('Saved. New page loads will use these settings.');
     });
@@ -884,11 +934,11 @@
     const rows = kind === 'usage'
       ? [['Session', 'Player', 'First seen (UTC)', 'Opened (UTC)', 'Last seen (UTC)', 'Game', 'City', 'Country', 'Started', 'Active seconds', 'Chapter', 'Step', 'Chapters reached', 'Last screen', 'Exit',
           'Device', 'OS', 'OS version', 'Browser', 'Browser version', 'Screen', 'Window', 'Pixel ratio', 'Touch', 'Graphics', 'Memory GB', 'Cores', 'Connection', 'Language', 'Came from',
-          'Start orientation', 'Last orientation', 'Orientation changes', 'Load ms', 'Start to first frame ms', 'Average fps', 'Slowest 10% fps', 'Longest stall ms', 'Build', 'Problems (JSON)'],
+          'Start orientation', 'Last orientation', 'Orientation changes', 'Load ms', 'Start to first frame ms', 'Average fps', 'Slowest 10% fps', 'Longest stall ms', 'Build', 'Problems (JSON)', 'Trailer views (JSON)'],
         ...entries.map((r) => [r.visitor, r.user, iso(r.firstSeen), iso(r.startedAt), iso(r.updatedAt), title(r.game), r.city, r.country, r.played, r.seconds, r.chapter, r.step,
           (r.reached || []).map(([c, s]) => `${c}@${s}s`).join(' '), r.screen, r.exit, r.device, r.os, r.osVersion, r.browser, r.browserVersion,
           r.screenW ? `${r.screenW}x${r.screenH}` : '', r.viewW ? `${r.viewW}x${r.viewH}` : '', r.dpr, r.touch, r.gpu, r.memory, r.cores, r.net, r.lang, r.referrer,
-          r.startOrientation, r.orientation, r.rotations, r.perf?.load, r.perf?.startToFrame, r.perf?.fps, r.perf?.fpsLow, r.perf?.longest, r.build, r.issues && JSON.stringify(r.issues)])]
+          r.startOrientation, r.orientation, r.rotations, r.perf?.load, r.perf?.startToFrame, r.perf?.fps, r.perf?.fpsLow, r.perf?.longest, r.build, r.issues && JSON.stringify(r.issues), (r.trailers || []).length ? JSON.stringify(r.trailers) : ''])]
       : kind === 'contact'
         ? [['Received (ISO UTC)', 'Name', 'Email', 'Role', 'Enquiry', 'Message'], ...entries.map((x) => [iso(x.receivedAt), x.name, x.email, x.role, x.enquiry, x.message])]
         : kind === 'newsletter'
