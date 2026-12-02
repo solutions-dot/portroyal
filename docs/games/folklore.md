@@ -6,7 +6,7 @@
 
 - **Done (2 December 2026):** the genre chip `['folklore', 'Folklore']` is in `GENRES` in `menu/library.js`, with `tests/menu-library.mjs` and `docs/PLATFORM.md` updated. A chip shows only when a game the profile can see carries it.
 - **The White Witch of Rose Hall is a Folklore story too** (owner, 2 December 2026): its card is `data-genres="folklore"` only (owner: Folklore only, no Mystery label). It is Mature 13+, so the chip shows only in the Teens and adults profile until an all-ages Folklore game (Mr Brown) joins it.
-- All-ages unless the owner says otherwise: no Mature 13+ label is needed for either of the first two.
+- **Every Folklore story is Mature 13+** (owner, 2 December 2026): hidden from the Kids profile, with the dark Mature 13+ card and a `data-warn` note, as Rose Hall is. That includes Mr Brown, so the Folklore chip shows only in Teens and adults.
 - New games start from `games/_template/` (`docs/NEW_GAME.md`), with a card, a trailer later (`docs/PLATFORM.md`), and a row in `README.md`.
 
 ## The rules every Folklore story follows
@@ -14,8 +14,8 @@
 1. **Told as folklore, checked against the record.** What people say is never shown as fact. Each story has a "what people say" half and a "what the record says" half, as Rose Hall does. Say what is unknown.
 2. **Real sources, read.** Every fact is in the game's doc with its source, or marked fictional or general (`docs/STANDARD.md`, "Sources"). What was not read is listed.
 3. **Fictional characters are labelled** in their journal page. Private people named in old newspapers are not used.
-4. **No ceremonies shown** (Nanny and Xaymaca rule). No sacrifice, no obeah or myal rites, no spirit shown as a face or a body. A duppy is a chill, a shadow, a sound or a lantern.
-5. **Difficult history is gentle** (`CLAUDE.md` rule 4): no one falls dead, nothing graphic, cut away before harm.
+4. **Spirits and ceremonies may be shown** (owner, 2 December 2026, lifting the earlier "no ceremonies, no spirit faces" line for Folklore only). Duppies, River Mumma, the Rolling Calf, the John Crows and the rest may be full characters with faces and forms, and rites such as a nine night, myal or an offering at a river may be played on screen. **Still true:** a rite is shown with its **sourced meaning and nothing invented** (as for sacred objects in Nanny and Xaymaca), it is shown with respect, never as a joke or a spell that works, and a living practice is read by a Jamaican reviewer before release. A spirit is told as what people say, never as fact (rule 1).
+5. **Fear and violence up to the Mature 13+ line** (`CLAUDE.md` rule 4, "Bodies, no wounds"): dread, threat, a violent act up to the moment it happens and then a cut away, aftermath, a dead or wounded person seen still, covered or at a distance, and a little blood (a stain, a cloth). **Never** open wounds, gore, a close look at a body or the moment of a killing, and the player never harms anyone. Real enslaved people are never props: a drowning in a legend is told as a legend, not as spectacle. The owner did not lift this limit.
 6. **Plain words for ages 6+** (rule 2): lines of about 12 words or fewer. Any Jamaican Patois in dialogue is a decision for the owner, and each phrase is checked against a source, never invented.
 7. **Music and sound under every cinematic** (rule 16): an original score, no recording of any real song.
 
@@ -41,14 +41,13 @@
 "We want dramatic scenes, great special effects and an entertaining story." A Folklore story is a thrill first and a lesson second, never the other way round. Each one must have:
 
 - **A real hook in the first minute**, a spooky or funny moment that makes a child want to know what happens (a rumour racing down the street, a gold shape under the water).
-- **Dramatic scenes** built like short films: tension, a held breath, a payoff, a cut. At least one per chapter, with the camera, light and sound all doing work. Scares are the kind a child enjoys: suspense, a chill, a shadow, a sudden sound, then relief or a laugh.
+- **Dramatic scenes** built like short films: tension, a held breath, a payoff, a cut. At least one per chapter, with the camera, light and sound all doing work. With spirits, rites and fear all allowed (rules 4 and 5), these can be properly frightening for a teenage audience: a duppy seen, a rite heard through a wall, a thing in the water, then relief or a laugh.
 - **Special effects that earn their place:** light that changes with the mood (noon glare, dusk, lantern, storm), dust, water, mist, wheeling John Crow shadows, sound that swells and drops, small slow-motion beats at the peak. Check each by eye (rule 14); an effect that hides the story is cut.
 - **Surprises and humour.** Duppy stories are told for fun. Let the storyteller joke, let the rumour get ridiculous, let a character be wrong in a funny way, and keep a twist for the end.
-- **Still inside the rules:** nothing graphic, no one hurt on screen, no ceremonies, no spirit with a face or a body (the rules above). The drama comes from what is *not* shown. Rule 14 still holds: no busy work, and every task has something real to see or do.
+- **Still inside the rules:** the Mature 13+ line in rule 5, rites with sourced meaning only (rule 4). Rule 14 still holds: no busy work, and every task has something real to see or do.
 - **The check:** play each chapter and ask whether a child would want the next one. Time it (5 to 8 minutes) and note any flat stretch.
 
 ## Open choices for the owner
 
 - Patois in dialogue (how much, and which phrases are sourced).
 - Whether the storytellers are voiced, and by what cast (`docs/audio/HANDOFF.md`).
-- The age label (all-ages assumed).

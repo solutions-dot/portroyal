@@ -48,10 +48,10 @@ Williams puts the rumour in a time when talk of witchcraft was everywhere and ca
 ## Rules for this game (proposed, for the owner to confirm)
 
 1. **A fictional child witness.** Do not use Murnell Byfield, the named 16-year-old, or Pearline Reid, the principal. They are private people in a newspaper from 1970 and may be living. The real streets and places stay.
-2. The coffin and the crows are shown only as what people say they saw: a distant glimpse, a rumour passed on, never confirmed on screen. The game never says there was a coffin.
-3. **No harm shown.** The real crowd had people trampled (Woodley) and a boy's foot run over (a witness claim). Keep it to running, shouting, dropped shoes and overturned barrows, and no one hurt.
+2. **The coffin and the crows may now be shown** (owner, 2 December 2026: spirits with faces and forms are allowed in Folklore), but as what people say they saw, in tale-light, in the rumour's own scenes. The game never says there was a coffin: the real-world scenes stay plain, and the contradictions stay.
+3. **Fear up to the Mature 13+ line** (`docs/games/folklore.md`, rule 5). The real crowd had people trampled (Woodley) and a boy's foot run over (a witness claim). A trampling can be shown as panic and a cut away, with no injury shown close. The player never harms anyone.
 4. **Avoid the Tivoli Gardens detail** in the chase list. That is a sensitive place in another game, and nothing is gained by using it here.
-5. No obeah or witchcraft shown. The 1970 mood can be said in a line.
+5. Obeah and witchcraft, if shown, follow rule 4 of `docs/games/folklore.md`: sourced meaning only, nothing invented, respectful, and read by a Jamaican reviewer. Williams (2024) says only that talk of witchcraft was everywhere in 1970; no source ties it to this rumour, so the game must not either.
 6. No lyrics, no copy of the recording.
 
 ## The standard, applied (proposed sketch, `docs/games/folklore.md` has the full checklist)
@@ -78,4 +78,4 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 
 ## Folklore chip
 
-Already added. Give this game `data-genres="folklore"` (all-ages) on its menu card.
+Already added. Give this game `data-genres="folklore"`, `data-age="13"` and a `data-warn` note on its menu card (every Folklore story is Mature 13+).

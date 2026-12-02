@@ -60,8 +60,8 @@ Neita (Observer, 2018), citing Clinton Black: the Golden Table "resurfaces" in t
 ## Rules for this game (proposed, for the owner to confirm)
 
 1. The table is told as a tale in a teller's voice, and shown in tale-light. The "record" half is the river, the Spanish and plantation eras, and the people who really worked there, told plainly.
-2. Enslaved people are in the Rio Cobre telling only as a legend. They are never shown dragged under: cut away before it happens (rule 4). Keep it all-ages.
-3. No sacrifice or myal rites on screen (Nanny and Xaymaca rule: no ceremonies). River Mumma may appear only as "what some tellers say", sourced to Beckwith.
+2. Enslaved people are in the Rio Cobre telling only as a legend, and never as props. The pull-under can be shown at the Mature 13+ line (threat, then a cut away at the moment it happens, aftermath still and at a distance). No open wounds, no close look at a body (`docs/games/folklore.md`, rule 5).
+3. **Rites and River Mumma may now be shown** (owner, 2 December 2026), with sourced meaning only. Beckwith's informants report offerings and oxen sacrificed to the "rubba muma", and Myal dances at the pools: these are reported practice of unknown age, so show them as what the informants said, not as proven history, and have a Jamaican reviewer read them. River Mumma may appear with a face and a form, as what some tellers say.
 4. No named real planter or estate as the owner. The Caymanas Estates idea is speculation and stays out.
 5. Real wording only for quotes. Short Beckwith extracts are fine (1929 book).
 
