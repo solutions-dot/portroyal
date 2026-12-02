@@ -1,0 +1,70 @@
+/* Downtown Kingston, Chapter 3 ("The Chase"): a long road between shop fronts, running east to Parade, a wide square. A first stand-in built from
+   boxes: NOT modelled on King Street, Orange Street, Beckford Street or Parade as they were in 1970 (CLAUDE.md rule 3); docs/games/mr-brown.md lists
+   that as work to do. No shop names, no slogans, nothing political. x east, z south, y up.
+
+   buildParade(root) returns { group, WALLS, spots, reveal, coffin, crowdRoot, shoe }:
+     reveal.surge(k)  moves the crowd the game has put in `crowdRoot` across the road (k 0 to 1); the game plays their Run clip
+     reveal.tale(k)   the coffin of the crowd's telling rolls along the road, its wheels turning, the three crows on it
+     reveal.shoe(k)   a shoe left in the road rolls to a stop
+   The coffin and the crows are only what the crowd imagines (CLAUDE.md rule 4, Folklore): they are hidden until the tale look plays. */
+import * as THREE from 'three';
+import { makeCrow } from './yard.js';
+
+const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
+export function buildParade(root) {
+  const g = new THREE.Group(); root.add(g);
+  const box = (w, h, d, x, y, z, m, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
+  const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), mat(0xc9b389, 1)); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), mat(0x3b3b3d, 0.9)); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
+  const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), mat(0xd3c29b, 1)); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
+  box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
+  const zinc = mat(0xaab4b8, 0.6, { metalness: 0.05 }), cols = [0xe6dcc0, 0xd9c9a3, 0xc9d6c0, 0xe0cfa6, 0xd6c3b0], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
+  /* shop fronts: two rows of low buildings, each with a shutter door, an awning and a zinc roof */
+  for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
+    const x = -36 + i * 9.5, z = side * 8.6, w = 9;
+    box(w, 4.2, 6.5, x, 2.1, z, mat(cols[(i + (side > 0 ? 2 : 0)) % cols.length])); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
+    const r = box(w + 0.5, 0.2, 7.2, x, 4.3, z, zinc); r.rotation.x = side * 0.05;
+    const fz = z - side * 3.25;   /* the face toward the road */
+    box(3.2, 2.5, 0.12, x - 1.6, 1.25, fz - side * 0.04, shut);
+    const a = box(4.2, 0.12, 1.3, x - 1.6, 2.9, fz - side * 0.62, mat(awn[(i + (side > 0 ? 1 : 0)) % awn.length])); a.rotation.x = side * 0.16;
+    box(0.12, 2.9, 0.12, x - 3.6, 1.45, fz - side * 1.2, mat(0x5b4a38)); box(0.12, 2.9, 0.12, x + 0.4, 1.45, fz - side * 1.2, mat(0x5b4a38));   /* awning posts */
+    box(2.0, 1.3, 0.1, x + 2.4, 1.6, fz - side * 0.04, shut);
+  }
+  /* a bench and two lamp posts in Parade */
+  const wood = mat(0x7a5c3a); box(2.4, 0.1, 0.5, 33, 0.5, -6, wood); box(2.4, 0.5, 0.08, 33, 0.8, -6.3, wood); box(0.1, 0.5, 0.45, 32, 0.25, -6, wood); box(0.1, 0.5, 0.45, 34, 0.25, -6, wood); wall(31.8, -6.5, 34.2, -5.5);
+  for (const lz of [-9, 9]) { box(0.16, 4.2, 0.16, 28, 2.1, lz, mat(0x4a4a4e)); box(0.5, 0.18, 0.3, 28, 4.25, lz, mat(0x4a4a4e)); wall(27.9, lz - 0.1, 28.1, lz + 0.1); }
+
+  /* the crowd's coffin: dark wood, a paler lid, brass handles, three wheels (one at the front, two at the back), and on it three John Crows in coats.
+     Hidden until the tale look plays. The wheels turn as it rolls. */
+  const coffin = new THREE.Group(); coffin.visible = false; g.add(coffin);
+  box(1.9, 0.5, 0.7, 0, 0.55, 0, mat(0x2a1c14, 0.7), coffin); box(1.95, 0.08, 0.75, 0, 0.84, 0, mat(0x3a281c, 0.6), coffin);
+  for (const hx of [-0.5, 0.5]) box(0.28, 0.05, 0.06, hx, 0.62, 0.37, mat(0xb08a2c, 0.35, { metalness: 0.6 }), coffin);
+  const wheels = [];
+  for (const [wx, wz] of [[0.75, 0.38], [-0.75, 0.38], [-0.75, -0.38]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 18), mat(0x1c1c1e, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.26, wz); coffin.add(w); wheels.push(w); }
+  box(0.1, 0.1, 0.1, 0.75, 0.26, 0, mat(0x1c1c1e), coffin);   /* the front wheel's axle, so a lone wheel is held */
+  const crows = [];
+  for (const [cx, big, coat] of [[-0.55, 1, 0x1f2430], [0.55, 1, 0x1f2430], [0, 0.7, 0xb0362e]]) {
+    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.88, 0); c.rotation.y = -Math.PI / 2;   /* facing the way the coffin rolls, west (-x) */
+    box(0.3, 0.3, 0.32, 0, 0.18, 0.02, mat(coat, 0.8), c);   /* the coat, over the shoulders */
+    coffin.add(c); crows.push(c);
+  }
+  /* the Little Crow (red coat, in the middle) takes off its hat and nods, the others turn to look */
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), mat(0x14141a)); hat.position.set(0, 0.7, -0.3); crows[2].add(hat);
+
+  /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
+  const shoe = new THREE.Group(); const sole = box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), shoe); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), shoe); shoe.position.set(22, 0, 1.5); g.add(shoe);
+  const barrow = new THREE.Group(); box(1.1, 0.5, 0.7, 0, 0.35, 0, mat(0x7a5c3a), barrow); const bw = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14), mat(0x1c1c1e)); bw.rotation.x = Math.PI / 2; bw.position.set(0.7, 0.22, 0); barrow.add(bw);
+  barrow.rotation.z = 0.3; barrow.position.set(19.5, 0, -2.4); g.add(barrow);
+  for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
+
+  const crowdRoot = new THREE.Group(); g.add(crowdRoot);   /* the game puts the running crowd in here */
+  const reveal = {
+    tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, 0, -0.4); coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
+      crows[2].children.find((c) => c.name === 'head') && (crows[2].children.find((c) => c.name === 'head').rotation.z = Math.sin(k * Math.PI * 3) * 0.3); hat.visible = k < 0.55 || k > 0.8; },
+    shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
+  };
+  reveal.shoe(0);
+  const spots = { start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5] };
+  return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe };
+}

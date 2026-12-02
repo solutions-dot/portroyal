@@ -13,6 +13,19 @@ import * as THREE from 'three';
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
 
+/* a John Crow (turkey vulture): black body, bare red-grey head, pale beak. A stand-in made of simple shapes, shared by the yard and the tale. */
+export function makeCrow() {
+  const crow = new THREE.Group();
+  const black = mat(0x1a1a1c, 0.85), skin = mat(0xa6564a, 0.8), beak = mat(0xe9dfc8, 0.7);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), black); body.scale.set(1, 1.15, 1.7); body.rotation.x = -0.45; body.position.set(0, 0.2, 0); crow.add(body);
+  for (const s of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.62), black); wing.position.set(0.16 * s, 0.22, 0.02); wing.rotation.set(-0.45, 0, -0.18 * s); wing.name = s < 0 ? 'wingL' : 'wingR'; crow.add(wing); }
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.26, 8), skin); neck.position.set(0, 0.46, -0.2); neck.rotation.x = 0.55; crow.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin); head.position.set(0, 0.58, -0.3); head.name = 'head'; crow.add(head);
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), beak); bk.rotation.x = -Math.PI / 2 - 0.35; bk.position.set(0, 0.55, -0.4); crow.add(bk);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.34), black); tail.position.set(0, 0.07, 0.4); tail.rotation.x = 0.2; crow.add(tail);
+  return crow;
+}
+
 export function buildYard(root) {
   const scene = new THREE.Group(); root.add(scene);   /* the whole place in one group, so the audits can snapshot it without the people */
   const WALLS = [];
@@ -76,14 +89,7 @@ export function buildYard(root) {
   wall(5.8, -8.1, 8.6, -7.1);
 
   /* a John Crow (turkey vulture) perched on a fence post: black body, bare red-grey head, pale beak. A stand-in made of simple shapes. */
-  const crow = new THREE.Group();
-  const black = mat(0x1a1a1c, 0.85), skin = mat(0xa6564a, 0.8), beak = mat(0xe9dfc8, 0.7);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), black); body.scale.set(1, 1.15, 1.7); body.rotation.x = -0.45; body.position.set(0, 0.2, 0); crow.add(body);
-  for (const s of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.62), black); wing.position.set(0.16 * s, 0.22, 0.02); wing.rotation.set(-0.45, 0, -0.18 * s); wing.name = s < 0 ? 'wingL' : 'wingR'; crow.add(wing); }
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.26, 8), skin); neck.position.set(0, 0.46, -0.2); neck.rotation.x = 0.55; crow.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin); head.position.set(0, 0.58, -0.3); head.name = 'head'; crow.add(head);
-  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), beak); bk.rotation.x = -Math.PI / 2 - 0.35; bk.position.set(0, 0.55, -0.4); crow.add(bk);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.34), black); tail.position.set(0, 0.07, 0.4); tail.rotation.x = 0.2; crow.add(tail);
+  const crow = makeCrow();
   crow.position.set(6.4, 2.1, 10); crow.rotation.y = Math.PI * 0.12; scene.add(crow);
 
   /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
