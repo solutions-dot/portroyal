@@ -57,3 +57,25 @@ export const LOOKS = {
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },
 };
 export const NAMES = { winnie: 'Winnie', lyn: 'Miss Lyn', ivy: 'Granny Ivy' };
+
+/* ---------- what ui.js shows: the title, chapters, journal and sources (the same shapes as every game) ---------- */
+export const TITLE = 'Mr Brown, 1970';
+export const GAME = { id: 'mr-brown', fiction: 'You are Joy Clarke, twelve. You are fictional, and so are your friends and family. The rumour of the coffin was real.' };
+export const CHAPTERS = [
+  { id: 'gate', name: 'The Word at the Gate', year: 'October 1970', first: 10, last: 14, caption: 'A school in Kingston · October 1970', intro: 'It is a hot morning. A boy comes running through the school gate.' },
+];
+export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
+export const SOURCES = {
+  gleaner: { name: 'Paul H. Williams, "The John crows, the coffin, Mr Brown and The Wailers", Gleaner, 22 November 2024', url: 'http://past.jamaica-gleaner.com/article/news/20241122/john-crows-coffin-mr-brown-and-wailers' },
+  woodley: { name: 'Glenn Woodley, "Jamaican Rumor", jamaicans.com (2004)', url: 'https://jamaicans.com/truestory/' },
+  beckwith: { name: 'Martha Warren Beckwith, Black Roadways (1929), on duppies and the Three-foot Horse', url: 'https://archive.org/details/blackroadwaysstu03beck' },
+  song: { name: 'Wikipedia, "Mr. Brown (song)", citing David Katz, People Funny Boy', url: 'https://en.wikipedia.org/wiki/Mr._Brown_(song)' },
+};
+/* journal pages: simple (short sentences) and deeper ("Dig deeper"). Fictional people are named as fictional (CLAUDE.md rule 3). */
+export const JOURNAL = [
+  { id: 'joy', title: 'Joy and her friends', simple: ['You are Joy Clarke, twelve, a schoolgirl in Kingston.', 'Winnie is your cousin. He loves a big story.'], deeper: ['Joy, Winnie, Miss Lyn and Granny Ivy are fictional.', 'The school yard in this game is a general picture of a Kingston school, not a real school.', 'The words the people say are made up. The rumour they talk about was real.'] },
+  { id: 'rumour', title: 'The rumour', simple: ['In late October 1970 a rumour ran through Kingston.', 'People said a coffin with three wheels was rolling about, with John Crows on it.', 'The crows were asking for a Mr Brown.'], deeper: ['The Daily Gleaner printed reports of crowds looking for the coffin on 28 and 29 October 1970.', 'Some writers say it happened in the 1960s. The earliest newspaper mention found is October 1970 (Williams, 2024).', 'Nobody has ever shown that the coffin was real. No one knows who Mr Brown was.'], source: 'gleaner' },
+  { id: 'crows', title: 'John Crows', simple: ['John Crows are real birds. In English they are turkey vultures.', 'They eat dead animals, so they keep towns clean.', 'In the rumour, John Crows ride the coffin.'], deeper: ['The number of crows changes with who tells it: two, three or four.', 'One witness story had one crow in a red coat and two big ones in black coats. That is a story people told, not something anyone proved.'], source: 'gleaner' },
+  { id: 'horse', title: 'The Three-Foot Horse', simple: ['Duppies are spirits in Jamaican stories.', 'The Three-Foot Horse is one of the duppies people told about long ago.'], deeper: ['The folklorist Martha Beckwith wrote about the Three-foot Horse and other duppies in her book Black Roadways (1929).', 'Granny Ivy is fictional. What she says about her mother is imagined.'], source: 'beckwith' },
+  { id: 'passing', title: 'A rumour of a rumour', simple: ['A rumour is a story people pass on without proof.', 'Each person who passes it on can change it a little.'], deeper: ['One writer who remembered the day described it as a rumour, "or maybe even a rumour of a rumour" (Woodley, 2004).'], source: 'woodley' },
+];

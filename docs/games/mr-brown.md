@@ -90,9 +90,9 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 - **The Bell is a look, not yet a full film:** it has no music bed (rule 16), no real rumble sound, and its skip shows no What happened card (`read` is not wired).
 - The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
 - The fence reads as a dark grey wall in the distance.
-- No Journal, Chapters or Exit buttons (rule 11), no voices.
+- No voices yet. (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
 
-**Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), the journal pages, voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
+**Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do
 

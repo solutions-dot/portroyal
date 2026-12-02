@@ -1,38 +1,41 @@
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
-/* games/_mr-brown/src/main.js: Mr Brown, 1970 (a Folklore story, Mature 13+). First slice: Chapter 1, "The Word at the Gate".
-   Script and rules: docs/games/mr-brown/script.md, docs/games/folklore.md. Built from games/_template/.
-   STILL TO DO before this is a game (see docs/games/mr-brown.md, "Status"): the journal and Chapters button, the look at the John Crow, the Bell
-   film with its score, voices, the gold talk marks, the layout and cloth and walker audits (CLAUDE.md rule 8), and chapters 2 to 6. */
+/* games/_mr-brown/src/main.js: Mr Brown, 1970 (a Folklore story, Mature 13+). Chapter 1, "The Word at the Gate", first slice.
+   Script and rules: docs/games/mr-brown/script.md, docs/games/folklore.md. Page and panels are the shared ones every game uses (site/index.html and
+   src/ui.js, copied from The Shark Papers: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
+   STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
-import { CL, mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, AU } from '../../../engine/audio.js';
+import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
+import { soundPref, setSound, audioInit, stepSound, AU } from '../../../engine/audio.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
-import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
 import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
-import { headTop, markAt, showTalkMark } from '../../../engine/marks.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
+import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
+import { $, SV, dialogue, card, journal, chapters, closeAll, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
-import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS } from './content.js';
+import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL } from './content.js';
 
-/* every spoken line, card and look line goes through ONE module (engine/storyvoice.js; tests/story-voice.mjs) */
-const SV = createStoryVoice();
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
-
-const $ = (id) => document.getElementById(id);
 soundPref('mr-brown-sound');
 onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '. Please reload the page.'; });
 
+/* ---------- the save: the journal pages found, kept on this device ---------- */
+const SAVE = 'mr-brown-save';
+const S = { journal: [], seen: 0 };
+try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal })); } catch (e) { /* ignore */ } };
+function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
+
 /* ---------- renderer, camera, light: a bright, hot noon ---------- */
-const canvas = $('c');
+const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 40, 120);
@@ -46,10 +49,11 @@ addEventListener('resize', resize); resize();
 const Y = buildYard(scene);
 const WALLS = Y.WALLS;
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
-const keys = new Set(); let busy = false;
+const keys = new Set(); let busy = false, nearP = null;
+const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
-  const k = e.key.toLowerCase(); keys.add(k); if (k === 'escape') leaveTalk();
-  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && nearId) { startTalk(nearId); return; } return false; });
+  const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (nearP) { startTalk(nearP); return; } if (!$('act').hidden) { $('act').click(); return; } } return false; });
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {   /* inside the map and out of solid boxes (slide along walls) */
@@ -64,7 +68,7 @@ function clampPos(x, z) {   /* inside the map and out of solid boxes (slide alon
 const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, look = { id: null, x: 0, y: 0, moved: 0 };
 releaseOnBlur(keys, [stick, look]);
 canvas.addEventListener('pointerdown', (e) => {
-  if (busy) { leaveTalk(); return; }
+  if (busy || openPanel()) return;
   if (e.pointerType === 'touch' && e.clientX < innerWidth / 2 && stick.id === null) { stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = stick.dy = 0; }
   else { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.moved = 0; }
   canvas.setPointerCapture(e.pointerId);
@@ -75,13 +79,14 @@ canvas.addEventListener('pointermove', (e) => {
 });
 const endPointer = (e) => {
   if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; }
-  if (e.pointerId === look.id) { if (look.moved < 8) { const id = tapPerson(e.clientX, e.clientY); if (id) startTalk(id); } look.id = null; }
+  if (e.pointerId === look.id) { if (look.moved < 8) { const n = MARKS.tap(e.clientX, e.clientY, Object.values(P), state.x, state.z, 6); if (n) startTalk(n); } look.id = null; }
 };
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 
-/* ---------- people: bodies reused from Selassie 1966 and Air Jamaica 1969 (recipes in tools/selassie and tools/air-jamaica) ---------- */
+/* ---------- people: bodies reused from Selassie 1966 (recipes in tools/selassie/people), see docs/games/mr-brown.md ---------- */
 const SKIN_LIGHT = 1.55;   /* faces must read in every light (CLAUDE.md rule 9); checked with ?test=skin once wired */
-const P = {};               /* id -> { id, obj, x, z, who } */
+const P = {};               /* id -> { id, m (the body), x, z, who, scale } */
+const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) });
 function makeBody(sc) {
   sc.traverse((o) => {
     if (o.isSkinnedMesh) o.frustumCulled = false;
@@ -90,20 +95,14 @@ function makeBody(sc) {
   return sc;
 }
 function addPerson(id, gltf) {
-  const c = CAST[id], obj = makeBody(gltf.scene);
-  obj.scale.setScalar(c.scale || 1); obj.position.set(c.at[0], 0, c.at[1]); obj.rotation.y = c.face || 0; scene.add(obj);
-  animate(obj, c.idle || 'Idle'); P[id] = { id, obj, x: c.at[0], z: c.at[1], who: c.who, face: c.face || 0 };
-}
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function tapPerson(cx, cy) {
-  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  for (const p of Object.values(P)) if (Math.hypot(state.x - p.x, state.z - p.z) < 6 && ray.intersectObject(p.obj, true).length) return p.id;
-  return null;
+  const c = CAST[id], m = makeBody(gltf.scene);
+  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0 };
+  MARKS.add(P[id]);
 }
 
 /* ---------- the story (engine/story.js): who moves it, the goal with its count, the gold arrow ---------- */
-let stage = 0, nearId = null;
-function setGoal(t) { $('goal').textContent = t || ''; }
+let stage = 0;
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
   where: (id) => (P[id] ? [P[id].x, P[id].z] : id === 'crow' ? [6.4, 9.2] : null),
@@ -111,18 +110,20 @@ const STORY = createStory({
   advance: (n) => setStage(n), onGoal: setGoal,
 });
 STORY.shows('crow', () => Y.reveal.crow(1));   /* the visible change of the look (also on restore) */
-function setStage(n) { stage = n; STORY.sync(n); if (n === 13) setTimeout(ringBell, 600); }
-const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
-const markTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#e8b23a'; g.strokeStyle = '#fff3c4'; g.lineWidth = 4;
-  g.beginPath(); g.moveTo(32, 4); g.lineTo(54, 32); g.lineTo(32, 60); g.lineTo(10, 32); g.closePath(); g.fill(); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const MARK_K = 0.34, marks = {};
-function markFor(id) { return marks[id] || (marks[id] = (() => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex, transparent: true, depthWrite: false, fog: false })); m.scale.set(MARK_K, MARK_K, 1); m.visible = false; scene.add(m); return m; })()); }
-/* the looks: a close-up action with bars, sound and short story lines (engine/lookshot.js, rule 13) */
-const sub = $('cinesub');
+function setStage(n) {
+  stage = n; STORY.sync(n);
+  if (n === 10) unlock('joy');
+  if (n === 13) setTimeout(ringBell, 600);
+  if (n === 14) { unlock('passing'); chapterEnd(); }
+}
+const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
+
+/* ---------- the looks: a close-up action with bars, sound and short story lines (engine/lookshot.js, rule 13) ---------- */
 const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
 const LS = createLookShot({
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
-  bars: (on) => { cineBars(on); if (!on) { sub.hidden = true; } }, say: (t) => { sub.textContent = t || ''; sub.hidden = !t; },
+  bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
+  say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
   speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => lookSound(n), quick: () => false, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
@@ -130,38 +131,43 @@ const LS = createLookShot({
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
   await LS.play({ view: L.view, reveal: (k) => Y.reveal[id](k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
-  await LS.back(); STORY.done(id);
+  await LS.back(); unlock('crows'); STORY.done(id);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
   const L = LOOKS.bell; turnRoad = true;
   await LS.play({ view: L.view, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
-  await LS.back(); turnRoad = false; setStage(14);
+  await LS.back(); turnRoad = false; unlock('rumour'); setStage(14);
 }
 $('act').onclick = () => lookAt('crow');
-const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
-/* ---------- talking: one line at a time; 'You' is Joy; the x, Escape or a tap outside ends it ---------- */
-let talk = null;   /* { id, lines, i, story } */
-function startTalk(id) {
-  const t = STORY.talk(id), c = CAST[id]; if (!c) return;
+/* ---------- talking (src/ui.js dialogue box; engine/gesture.js gestures; engine/talk-cam.js camera) ---------- */
+let talking = null;   /* the person now talking */
+function startTalk(n) {
+  const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
   if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
-  talk = { id, lines, i: 0, story }; TC.begin(); busy = true; keys.clear(); uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine();
+  talking = n; busy = true; keys.clear(); TC.begin();
+  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock('horse'); STORY.done(id); } },
+    () => { talking = null; busy = false; TC.end(); DC.end(); },
+    (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
-function showLine() {
-  const s = talk.lines[talk.i], me = s.who === 'You'; SV.line(s.who, s.text, me);
-  DC.line(s, { body: P[talk.id].obj, isMe: me });
-  $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus();
+$('talk').onclick = () => { if (nearP) startTalk(nearP); };
+
+/* ---------- the Journal, Chapters and the end of the chapter ---------- */
+function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
+const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
+function showChapters() { chapters({ best: 0, done: () => stage >= 14, teacher: false, choose: () => { closeAll(); }, toggle: () => {}, erase }); }
+function chapterEnd() {
+  setTimeout(() => card('Chapter 1 is finished!', ['This is the first part of Mr Brown, 1970.', 'The next chapters are still being made.'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
-function nextLine() { uiSound('tap'); talk.i++; if (talk.i >= talk.lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
-  const t = talk; TC.end(); busy = false; talk = null; $('dialogue').hidden = true; DC.end(); SV.stop();
-  if (t && finished && t.story) STORY.done(t.id);
-}
-function leaveTalk() { if (talk && !$('dialogue').hidden) endTalk(false); }
-$('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = () => { if (nearId) startTalk(nearId); };
+$('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
+$('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
+function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
+$('snd').onclick = () => { setSound(!AU.on); syncSound(); };
+goalSetup({ started: () => state.started && !busy, tap: null });
+addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading ---------- */
 const BASES = [...new Set(Object.values(CAST).map((c) => c.base))];
@@ -169,18 +175,18 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
-  $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = '';
-  if (DEV) window.__mb = { state, STORY, P, startTalk, setStage, get stage() { return stage; }, guide };
+  $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  if (DEV) window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, get stage() { return stage; }, guide, S };
 });
-$('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; setStage(10); canvas.focus(); };
-$('sound').onclick = () => { setSound(!AU.on); $('sound').textContent = AU.on ? 'Sound on' : 'Sound off'; };
+$('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000); last = t;
-  if (state.started && !busy) {
+  const quiet = state.started && !busy && !openPanel() && !LS.on;
+  if (quiet) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
     let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
     if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1;
@@ -191,25 +197,24 @@ function frame(t) {
       stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); }
     }
   }
-  /* the nearest person you can talk to; the talk button shows beside them */
-  nearId = null; let nd = 2.6;
-  if (state.started && !busy) for (const p of Object.values(P)) { const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearId = p.id; } }
-  $('talk').hidden = !nearId;
+  /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */
+  nearP = null; let nd = 2.6;
+  if (quiet) for (const p of Object.values(P)) { const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearP = p; } }
   /* people turn to face the player when near or talking, and are grounded; their clips advance */
   for (const p of Object.values(P)) {
-    const want = Math.atan2(state.x - p.x, state.z - p.z), near = (nearId === p.id) || (talk && talk.id === p.id);
-    if (turnRoad) p.obj.rotation.y += angleDiff(p.obj.rotation.y, 0) * Math.min(1, dt * 2.2);
-    else if (near) { let e = angleDiff(p.obj.rotation.y, want); p.obj.rotation.y += e * Math.min(1, dt * 5); }
-    groundFeet(p.obj); if (p.obj.userData.anim) p.obj.userData.anim.tick(dt);
+    const want = Math.atan2(state.x - p.x, state.z - p.z);
+    if (turnRoad) p.m.rotation.y += angleDiff(p.m.rotation.y, 0) * Math.min(1, dt * 2.2);
+    else if (nearP === p || talking === p) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   for (const mx of mixers) mx.update(dt);
-  /* while you talk the camera eases to face the speaker */
-  const sh = talk ? speakerHead(P[talk.id].obj) : null, camY = TC.eye(1.6, sh, dt);
-  if (talk) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
-  for (const p of Object.values(P)) { const m = markFor(p.id), on = showTalkMark(STORY.marked(p.id), nearId === p.id) && !busy; m.visible = on; if (on) m.position.set(p.x, markAt(headTop(p.obj) || 1.9, MARK_K), p.z); }
-  const nearCrow = state.started && !busy && STORY.needs('crow') && Math.hypot(state.x - 6.4, state.z - 9.2) < 3.4; $('act').hidden = !nearCrow; if (nearCrow) $('act').textContent = LOOKS.crow.label;
+  const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
+  if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
+  MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
+  const nearCrow = quiet && STORY.needs('crow') && Math.hypot(state.x - 6.4, state.z - 9.2) < 3.4; $('act').hidden = !nearCrow; if (nearCrow) $('act').textContent = LOOKS.crow.label;
+  hintTick(quiet);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
-  const a = STORY.tick(t, !busy && state.started);
+  const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   if (LS.tick(dt)) { renderer.render(scene, camera); return; }   /* a look drives the camera */
   camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
