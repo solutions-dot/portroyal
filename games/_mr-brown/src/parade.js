@@ -12,6 +12,7 @@ import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
+import { car } from '../../../engine/cars.js';
 import { makeCrow } from './yard.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -37,6 +38,11 @@ export function buildParade(root) {
   }
   /* trees in Parade, from the shared engine: shade trees and palms round the square (which trees stood there in 1970 is still to be checked) */
   for (const [x, z, seed] of [[29.5, -10.8, 2], [38, -9, 4], [38, 9, 6], [29.5, 10.8, 8]]) { const t = seed % 4 === 2 ? planeTree(7, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
+  /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
+     has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
+  for (const [model, x, z, ry, colour] of [['fordAnglia', -17, 2.95, Math.PI, 0x6b8f9a], ['mini', 3, -2.95, 0, 0x9c2f2a], ['morrisMinor', -8, -2.95, 0, 0x4a5b3f], ['mini', 14.5, 2.95, Math.PI, 0xd8cfae]]) {
+    const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
+  }
   /* a bench and two lamp posts in Parade */
   const wood = mat(0x7a5c3a); box(2.4, 0.1, 0.5, 33, 0.5, -6, wood); box(2.4, 0.5, 0.08, 33, 0.8, -6.3, wood); box(0.1, 0.5, 0.45, 32, 0.25, -6, wood); box(0.1, 0.5, 0.45, 34, 0.25, -6, wood); wall(31.8, -6.5, 34.2, -5.5);
   for (const lz of [-9, 9]) { box(0.16, 4.2, 0.16, 28, 2.1, lz, mat(0x4a4a4e)); box(0.5, 0.18, 0.3, 28, 4.25, lz, mat(0x4a4a4e)); wall(27.9, lz - 0.1, 28.1, lz + 0.1); }

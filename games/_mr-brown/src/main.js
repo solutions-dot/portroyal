@@ -233,7 +233,7 @@ function startChapter2() {
   closeAll(); setCast(2); setLight('noon'); setPlace('lane'); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
-const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [16, 2.8] };
+const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [19.4, 2.2] };
 const SPOT6 = { hinds: [[2.4, -2.3], Math.PI * 1.1], dawn: [[2.6, 0.7], -Math.PI * 0.55] };
 const CH = { 1: { winnie: 'yard', lyn: 'yard', ivy: 'yard' }, 2: { dell: 'lane', hinds: 'lane', cecil: 'lane', dawn: 'lane', winnie2: 'lane' }, 3: { winnie3: 'parade' }, 4: { dell: 'parade', hinds: 'parade', cecil: 'parade', dawn: 'parade' }, 5: { tiny: 'yard', wint: 'yard', ivy: 'yard', lyn: 'yard' }, 6: { hinds: 'lane', dawn: 'lane' } };
 const chapterOfStage = (st) => (st >= 60 ? 6 : st >= 50 ? 5 : st >= 40 ? 4 : st >= 30 ? 3 : st >= 20 ? 2 : 1);
@@ -403,6 +403,7 @@ function frame(t) {
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   for (const mx of mixers) mx.update(dt);
+  if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });

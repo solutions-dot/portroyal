@@ -6,6 +6,7 @@ import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
+import { yardDog } from '../../../engine/dogs.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
   const g = new THREE.Group(); root.add(g);
@@ -43,7 +44,9 @@ export function buildLane(root) {
   const dial = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.02), dialMat); dial.position.set(0.14, 0.2, 0.11); radio.add(dial);
   const aerial = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), mat(0xb8b8b8, 0.4)); aerial.position.set(0.22, 0.54, -0.05); aerial.rotation.z = -0.25; radio.add(aerial);
   const reveal = { radio: (k) => { dialMat.emissiveIntensity = 2.2 * Math.min(1, k * 3); radio.rotation.z = Math.sin(k * 40) * 0.004 * Math.min(1, k * 3); } };
+  /* one brown yard dog that wanders the east end of the lane (engine/dogs.js; the model needs a credit, in the Credits panel) */
+  const dog = yardDog({ points: [[16, 2.3], [19, 1.4], [17.5, -1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };
   reveal.radio(0);
-  return { group: g, ground, WALLS, spots, reveal };
+  return { group: g, ground, WALLS, spots, reveal, dog };
 }
