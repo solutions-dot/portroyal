@@ -7,6 +7,7 @@ import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
+import { hangLine } from '../../../engine/laundry.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
   const g = new THREE.Group(); root.add(g);
@@ -35,7 +36,7 @@ export function buildLane(root) {
   /* a washing line between two poles across the lane's west end, with a few cloths */
   box(0.12, 2.6, 0.12, -11, 1.3, -2.6, mat(0x5b4a38)); wall(-11.1, -2.7, -10.9, -2.5); box(0.12, 2.6, 0.12, -11, 1.3, 2.6, mat(0x5b4a38)); wall(-11.1, 2.5, -10.9, 2.7);
   box(0.02, 0.02, 5.2, -11, 2.5, 0, mat(0xdddddd));
-  [[-1.5, 0xe8e4d8], [-0.4, 0x9fb5c6], [0.8, 0xc8a24a], [1.9, 0xb0362e]].forEach(([dz, c]) => box(0.02, 0.7, 0.5, -11, 2.12, dz, mat(c, 1)));
+  hangLine(g, { x: -11, y: 2.46, z: -2.3, length: 4.6, along: 'z', seed: 3 });   /* real washing, from the shared builder (engine/laundry.js) */
   /* the shop radio on the counter: a wooden box with a round speaker, a dial that glows when it plays, and an aerial */
   const radio = new THREE.Group(); radio.position.set(0.5, 0.98, -3.3); g.add(radio);
   const rb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.2), mat(0x6a4a2a, 0.7)); rb.position.y = 0.16; radio.add(rb);

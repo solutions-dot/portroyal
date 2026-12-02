@@ -20,6 +20,7 @@ import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
+import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
@@ -76,6 +77,36 @@ function renderBoard() {
   b.replaceChildren(); const h = document.createElement('b'); h.textContent = 'What people say now'; b.append(h);
   const first = document.createElement('p'); first.textContent = 'Three John Crows. A coffin. Three wheels.'; b.append(first);
   for (const c of claims) { const p = document.createElement('p'); p.textContent = c; b.append(p); }
+}
+/* ---------- background life (engine/ambient.js): people who are not in the story, each doing something. Children play in the yard, two neighbours chat in the lane,
+   and two people watch the road from their shop fronts. They keep clear of the story's people and paths. ---------- */
+const LIFE = {};   /* place -> { life, people } */
+const BG_SPEC = {
+  yard: { bounds: { x0: -17, x1: 17, z0: -15, z1: 8.5 }, walls: () => Y.WALLS, who: [
+    { id: 'kid1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [-12, 1.5], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
+    { id: 'kid2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-9, 4], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
+    { id: 'kid3', base: 'sel_girl66_b_crowd', sex: 'f', scale: 0.76, at: [-14, -1], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Laugh', 'Clap'] } },
+    { id: 'kid4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.76, at: [11, 3], spec: { kind: 'play', area: [8, -1, 16, 6], joy: ['Cheer', 'Laugh'] } },
+  ] },
+  lane: { bounds: { x0: -22, x1: 22, z0: -3.4, z1: 3.4 }, walls: () => LANE.WALLS, who: [
+    { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-4.6, 1.2], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
+    { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-3.5, 1.8], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
+  ] },
+  parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
+    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-14, 4.1], spec: { kind: 'watch', at: [-14, 0], react: ['Point'] } },
+    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [7, -4.1], spec: { kind: 'watch', at: [7, 0], react: ['Point'] } },
+  ] },
+};
+function makeLife(byBase) {
+  for (const [pl, sp] of Object.entries(BG_SPEC)) {
+    const life = createAmbient({ walls: sp.walls(), bounds: sp.bounds, blocked: () => false, keepOff: () => [], seed: pl.length * 7 + 3, phone: false }), people = [];
+    for (const w of sp.who) {
+      const m = makeBody(cloneBody(byBase[w.base].scene)); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]);
+      const grp = pl === 'yard' ? Y.group : pl === 'lane' ? LANE.group : PAR.group; grp.add(m); animate(m, 'Idle');
+      const n = { id: w.id, x: w.at[0], z: w.at[1], m, ctl: m.userData.anim, sex: w.sex, scale: w.scale, who: 'someone', place: pl }; life.add(n, w.spec); people.push(n);
+    }
+    LIFE[pl] = { life, people };
+  }
 }
 function setPlace(name) {
   place = name; Y.group.visible = name === 'yard'; LANE.group.visible = name === 'lane'; PAR.group.visible = name === 'parade'; WALLS = name === 'yard' ? Y.WALLS : name === 'lane' ? LANE.WALLS : PAR.WALLS;
@@ -323,13 +354,14 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading ---------- */
+const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];
 const CROWD_BASES = ['sel_crowdman66_crowd', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdwoman66_crowd', 'sel_crowdwoman66_b_crowd', 'sel_crowdwoman66_c_crowd', 'sel_crowdwoman66_d_crowd'];   /* eight different people from Selassie's crowd, each with their own clothes */
-const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES])];
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES, ...BG_KIDS])];
 Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
-  makeCrowd(byBase);
+  makeCrowd(byBase); makeLife(byBase);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
 });
@@ -426,6 +458,7 @@ function frame(t) {
     else if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
+  if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
   if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);

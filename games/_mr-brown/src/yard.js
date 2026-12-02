@@ -97,7 +97,11 @@ export function buildYard(root) {
   { const f2 = box(scene, 0.1, 1.9, 24, 19, 0.95, -2, sheet); f2.geometry = worldUV(f2.geometry, 0.8); } wall(18.9, -14, 19.1, 10);
 
   /* a low hedge inside the fence, from the shared engine's leafy bush (engine/flora.js). Hibiscus flowers are still to do. */
-  for (let x = -17.5, i = 1; x < 18; x += 1.9, i++) { if (x > -2.9 && x < 4.2) continue; const bh = bush(i, 1.0 + 0.35 * Math.abs(Math.sin(x * 1.7))); bh.position.set(x, 0, 9.1); scene.add(bh); }
+  const blooms = []; let seedF = 11; const rf = () => { seedF = (seedF * 16807) % 2147483647; return seedF / 2147483647; };
+  for (let x = -17.5, i = 1; x < 18; x += 1.9, i++) { if (x > -2.9 && x < 4.2) continue; const hh = 1.0 + 0.35 * Math.abs(Math.sin(x * 1.7)), bh = bush(i, hh); bh.position.set(x, 0, 9.1); scene.add(bh); [[-0.55, 0.7], [-0.28, 0.95], [0, 0.62], [0.28, 0.9], [0.55, 0.72]].forEach(([dx, fy], k) => blooms.push([x + dx, hh * fy, 8.75 + (k % 2) * 0.08, 0.85 + rf() * 0.2])); }   /* five blooms spaced so none touch */
+  /* red hibiscus flowers on the hedge: one instanced mesh of small blooms (yard side) */
+  const flowers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshStandardMaterial({ color: 0xc4281f, roughness: 0.7 }), blooms.length), fm = new THREE.Matrix4();
+  blooms.forEach((b, i) => { fm.makeScale(b[3], b[3] * 0.7, b[3]).setPosition(b[0], b[1], b[2]); flowers.setMatrixAt(i, fm); }); flowers.instanceMatrix.needsUpdate = true; scene.add(flowers);
   wall(-17.9, 8.6, -2.6, 9.6); wall(3.8, 8.6, 17.9, 9.6);
 
   /* shade trees: two mangoes in the yard (a mango is 6 to 9 m) and coconut palms along the far side of the road. Trunks are solid. */
