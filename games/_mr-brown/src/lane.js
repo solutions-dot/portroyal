@@ -27,6 +27,15 @@ export function buildLane(root) {
   box(0.12, 2.6, 0.12, -11, 1.3, -2.6, mat(0x5b4a38)); wall(-11.1, -2.7, -10.9, -2.5); box(0.12, 2.6, 0.12, -11, 1.3, 2.6, mat(0x5b4a38)); wall(-11.1, 2.5, -10.9, 2.7);
   box(0.02, 0.02, 5.2, -11, 2.5, 0, mat(0xdddddd));
   [[-1.5, 0xe8e4d8], [-0.4, 0x9fb5c6], [0.8, 0xc8a24a], [1.9, 0xb0362e]].forEach(([dz, c]) => box(0.02, 0.7, 0.5, -11, 2.12, dz, mat(c, 1)));
+  /* the shop radio on the counter: a wooden box with a round speaker, a dial that glows when it plays, and an aerial */
+  const radio = new THREE.Group(); radio.position.set(0.5, 0.98, -3.3); g.add(radio);
+  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.2), mat(0x6a4a2a, 0.7)); rb.position.y = 0.16; radio.add(rb);
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 20), mat(0x2a2220, 1)); sp.rotation.x = Math.PI / 2; sp.position.set(-0.12, 0.16, 0.11); radio.add(sp);
+  const dialMat = new THREE.MeshStandardMaterial({ color: 0x7a6a3a, emissive: 0xffc860, emissiveIntensity: 0, roughness: 0.6 });
+  const dial = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.02), dialMat); dial.position.set(0.14, 0.2, 0.11); radio.add(dial);
+  const aerial = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), mat(0xb8b8b8, 0.4)); aerial.position.set(0.22, 0.54, -0.05); aerial.rotation.z = -0.25; radio.add(aerial);
+  const reveal = { radio: (k) => { dialMat.emissiveIntensity = 2.2 * Math.min(1, k * 3); radio.rotation.z = Math.sin(k * 40) * 0.004 * Math.min(1, k * 3); } };
   const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };
-  return { group: g, ground, WALLS, spots };
+  reveal.radio(0);
+  return { group: g, ground, WALLS, spots, reveal };
 }

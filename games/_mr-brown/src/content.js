@@ -5,6 +5,9 @@
 /* the people in this chapter: base is the packed body (reused from Selassie 1966 and Air Jamaica 1969, see docs/games/mr-brown.md "Bodies"),
    at is where they stand [x, z], face is the yaw they face, idle the clip they stand in, scale the body scale */
 export const CAST = {
+  /* Chapter 5, the school yard next morning, and Chapter 6, the lane weeks later. Everyone is fictional. */
+  tiny: { place: 'none', who: 'Tiny', base: 'sel_boy66', at: [-2.4, 5.2], face: Math.PI * 0.6, idle: 'Idle', scale: 0.8, sex: 'm' },
+  wint: { place: 'none', who: 'Mrs Wint', base: 'sel_crowdwoman66', at: [-4.8, -6.6], face: Math.PI * 0.1, idle: 'Idle', scale: 1, sex: 'f' },
   /* Chapter 3, Parade: Winnie runs ahead of you and waits at the square. */
   winnie3: { place: 'parade', who: 'Winnie', base: 'sel_boy66', at: [-24, 0.5], face: Math.PI / 2, idle: 'Idle', scale: 0.8, sex: 'm' },
   /* Chapter 2, the lane: five people who each pass the rumour on with a change. Bodies reused from Selassie 1966 and Air Jamaica 1969. */
@@ -126,7 +129,39 @@ export const WHY = { pick: [0, 2, 3, 4], title: "Let's sort what we know", promp
   ['Who Mr Brown is.', 'none', 'Nobody knows. Nobody has ever said.'],
   ['Who started the rumour.', 'none', 'Nobody knows that either.'],
 ] };
+/* Chapter 5, the morning after (Tiny the newsboy, Mrs Wint the principal, Granny Ivy with an older tale) and Chapter 6 (the little girl at the end) */
+export const TALKS5 = {
+  tiny: [
+    { who: 'Tiny', text: 'Paper! Morning paper! The coffin chase!', mood: 'happy' },
+    { who: 'You', text: 'Is the coffin story true, Tiny?' },
+    { who: 'Tiny', text: 'It is in the paper. So it is true.', mood: 'yes' },
+    { who: 'Tiny', text: 'Have a look. The first one is free.', mood: 'happy' },
+  ],
+  wint: [
+    { who: 'Mrs Wint', text: 'Joy Clarke. Nothing happened at my school yesterday.', mood: 'no' },
+    { who: 'You', text: 'But the crowd came to the gate.' },
+    { who: 'Mrs Wint', text: 'Nothing. Happened. At my school.', mood: 'no' },
+    { who: 'Mrs Wint', text: 'Now, class is about to begin.', mood: 'calm' },
+  ],
+  ivy: [
+    { who: 'Granny Ivy', text: 'So the newspaper has a coffin now. Hm.', mood: 'calm' },
+    { who: 'Granny Ivy', text: 'My mother told me of the Rolling Calf.', mood: 'explain' },
+    { who: 'Granny Ivy', text: 'It follows the sugar wagons. It loves molasses.', mood: 'explain' },
+    { who: 'Granny Ivy', text: 'And it is afraid of the moon.', mood: 'happy' },
+    { who: 'Granny Ivy', text: 'A coffin is new. The Rolling Calf is old.', mood: 'calm' },
+  ],
+};
+export const TALKS6 = {
+  dawn: [
+    { who: 'Dawn', text: 'Joy! Tell the coffin story again!', mood: 'happy' },
+    { who: 'You', text: 'Three crows. Three wheels. And a Mr Brown.' },
+    { who: 'Dawn', text: 'But who was Mr Brown?', mood: 'question' },
+    { who: 'You', text: 'Nobody knows.' },
+  ],
+};
 export const FLAVOUR = {
+  tiny: ['Paper! Free for you, Joy.', 'It is in the paper.'],
+  wint: ['Your seat, please, Joy.', 'Nothing at all happened.'],
   winnie3: ['Fast. Not afraid. Fast.', 'Did you see its coat?'],
   dell: ['Mr Brown at number nine. Lord.', 'Everyone knows a Mr Brown.'],
   hinds: ['Shutters up, child.', 'Hearse, coffin. Same trouble.'],
@@ -157,12 +192,29 @@ export const STEPS = {
   42: { goal: 'Look at the wheel marks in the dust.', needs: { do: ['tracks'] }, next: 43 },
   43: { goal: 'Dusk comes down.', wait: true, next: 44 },
   44: { goal: 'To be continued: the morning paper.', wait: true, end: true },
+  /* Chapter 5, "The Morning Paper" */
+  50: { goal: 'Talk to Tiny, the newsboy.', needs: { talk: ['tiny'] }, next: 51 },
+  51: { goal: 'Read the paper.', needs: { do: ['paper'] }, next: 52 },
+  52: { goal: 'Talk to Mrs Wint and Granny Ivy.', needs: { talk: ['wint', 'ivy'] }, next: 53 },
+  53: { goal: 'The day begins.', wait: true, next: 54 },
+  54: { goal: 'To be continued: the last chapter.', wait: true, end: true },
+  /* Chapter 6, "The Record" */
+  60: { goal: 'Listen to the shop radio.', needs: { do: ['radio'] }, next: 61 },
+  61: { goal: 'A song is made.', wait: true, next: 62 },
+  62: { goal: 'Talk to Dawn.', needs: { talk: ['dawn'] }, next: 63 },
+  63: { goal: 'The story is told.', wait: true, end: true },
   13: { goal: 'The school bell rings.', wait: true, next: 14 },     /* a short film plays (the Bell look), then stage 14 */
   14: { goal: 'To be continued: chapter 1 goes on to the lane.', wait: true, end: true },
 };
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the
    thing moves; lines: what it means. The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
 export const LOOKS = {
+  paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.2, 3.1], look: [-0.6, 1.2, 4.15], fov: 38 }, act: 2.6, line: 3,
+    say: ['Tiny holds out the morning paper. The ink is still fresh.', 'THOUSANDS HUNT A COFFIN THAT NOBODY SAW.'], lines: ['This newspaper is made up for the game. The real reports are in the journal.'], page: 'paper' },
+  sky: { sound: 'wind', view: { p: [0, 1.6, 4.5], look: [0, 9.6, -2.5], fov: 58 }, act: 6, line: 3.4,
+    say: ['The school day begins. Overhead, John Crows turn slowly over Kingston.', 'They are only birds. They are always only birds.'], lines: [] },
+  radio: { label: 'Listen to the radio', sound: 'riff', view: { p: [-0.4, 1.55, -0.2], look: [0.5, 1.15, -3.3], fov: 34 }, act: 7, line: 3.4,
+    say: ['Weeks later, a shop radio crackles. A bass line walks in, and a drum.', 'A musician heard the story and wrote a song about it.'], lines: [], page: 'song' },
   tracks: { label: 'Look at the wheel marks', sound: 'wind', view: { p: [8.6, 1.0, 2.3], look: [10.6, 0.05, 0], fov: 42 }, act: 3.2, line: 3,
     say: ['In the dust of the road there are wheel marks.', 'One line. Then three. Then none.'], lines: ['Wheel marks in a road can mean many things. A cart, a bicycle, a barrow.'], page: 'record' },
   dusk: { sound: 'wind', view: { p: [9.9, 1.5, 0.3], look: [9.9, 3.4, 4.7], fov: 46 }, act: 5, line: 3.2,
@@ -178,7 +230,7 @@ export const LOOKS = {
   bell: { sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },
 };
-export const NAMES = { winnie3: 'Winnie', winnie: 'Winnie', lyn: 'Miss Lyn', ivy: 'Granny Ivy', dell: 'Auntie Dell', hinds: 'Mr Hinds', cecil: 'Cecil', dawn: 'Dawn', winnie2: 'Winnie' };
+export const NAMES = { tiny: 'Tiny', wint: 'Mrs Wint', winnie3: 'Winnie', winnie: 'Winnie', lyn: 'Miss Lyn', ivy: 'Granny Ivy', dell: 'Auntie Dell', hinds: 'Mr Hinds', cecil: 'Cecil', dawn: 'Dawn', winnie2: 'Winnie' };
 
 /* ---------- what ui.js shows: the title, chapters, journal and sources (the same shapes as every game) ---------- */
 export const TITLE = 'Mr Brown, 1970';
@@ -188,6 +240,8 @@ export const CHAPTERS = [
   { id: 'lane', name: 'Pass the Word', year: 'October 1970', first: 20, last: 22, caption: 'A lane in Kingston · October 1970', intro: 'The word is out. Now you help it travel.' },
   { id: 'chase', name: 'The Chase', year: 'October 1970', first: 30, last: 36, caption: 'Downtown Kingston · October 1970', intro: 'The crowd is running. So are you.' },
   { id: 'nobody', name: 'Nobody Saw It', year: 'October 1970', first: 40, last: 44, caption: 'Downtown Kingston · that evening, October 1970', intro: 'The road is empty. Everyone has a story, and none of them match.' },
+  { id: 'morning', name: 'The Morning Paper', year: 'October 1970', first: 50, last: 54, caption: 'A school in Kingston · the next morning', intro: 'The newsboy is at the gate, and the story is in print.' },
+  { id: 'song', name: 'The Record', year: 'November 1970', first: 60, last: 63, caption: 'A lane in Kingston · weeks later', intro: 'The rumour has become a song.' },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
 export const SOURCES = {
@@ -208,4 +262,7 @@ export const JOURNAL = [
   { id: 'crowd', title: 'Why a crowd runs', simple: ['When many people run, others run too, even when they do not know why.', 'People dropped shoes. Fruit barrows tipped over.'], deeper: ['One writer who remembered the day called it a momentary mass hallucination, with overturned barrows of fruit and odd lonely shoes left behind (Woodley, 2004).', 'Nobody has shown that anything real was chasing the crowd. The coffin you saw in the tale was the crowd\'s picture, not a record.'], source: 'woodley' },
   { id: 'record', title: 'What the record says', simple: ['The Gleaner printed reports of crowds looking for the coffin.', 'It did not print any proof that a coffin was there.'], deeper: ['The Spanish Town police said a rumour that an officer was shot at there was not true.', 'A school principal said nothing like the story happened at her school.', 'So the crowds are on the record. The coffin is not.'], source: 'gleaner' },
   { id: 'brown', title: 'Who was Mr Brown?', simple: ['Nobody knows who Mr Brown was.', 'In the rumour, the crows only ever asked for him.'], deeper: ['The game\'s idea that everyone knows a Mr Brown, so the rumour felt close to everyone, is a guess. It is not a finding.', 'The Wailers recorded a song about the rumour in 1970. Glen Adams wrote the words and Lee Perry produced it (Wikipedia, citing Katz).'], source: 'song' },
+  { id: 'paper', title: 'The newspaper', simple: ['The newspaper page you read is made up for the game.', 'It is called The Morning Post. It is not a real newspaper.'], deeper: ['The real Daily Gleaner printed reports on 28 and 29 October 1970. The game has not yet read those front pages, so it shows a made-up one rather than guess at real words.', 'Newspapers can print what people said without proving it was true.'], source: 'gleaner' },
+  { id: 'calf', title: 'The Rolling Calf', simple: ['The Rolling Calf is a duppy in old Jamaican stories.', 'It follows the sugar wagons because it loves molasses.', 'It is afraid of the moon.'], deeper: ['Martha Beckwith wrote about the Rolling-calf in Black Roadways (1929): an animal form taken by especially dangerous duppies, drawn to the sugar wains for the molasses, and afraid of the moon.', 'Granny Ivy is fictional. What she says about her mother is imagined.'], source: 'beckwith' },
+  { id: 'song', title: 'The song', simple: ['A musician heard the story of the coffin and wrote a song.', 'The song is called Mr. Brown.'], deeper: ['Glen Adams wrote it after hearing the story, Lee Perry produced it, and The Wailers recorded it at Randy\'s in 1970 (Wikipedia, citing David Katz). It sold about 15,000 copies in Jamaica.', 'The music you hear in this game is original. It is not the real song.'], source: 'song' },
 ];

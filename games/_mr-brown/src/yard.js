@@ -13,6 +13,18 @@ import * as THREE from 'three';
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
 
+/* the front page of the made-up newspaper, drawn on a canvas */
+function pageTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 724; const g = c.getContext('2d');
+  g.fillStyle = '#eee6cf'; g.fillRect(0, 0, 512, 724); g.fillStyle = '#2a2418'; g.textAlign = 'center';
+  g.font = 'bold 46px Georgia, serif'; g.fillText('THE MORNING POST', 256, 62); g.fillRect(24, 78, 464, 4);
+  g.font = 'italic 17px Georgia, serif'; g.fillText('A newspaper made up for this game', 256, 106);
+  g.font = 'bold 40px Georgia, serif'; ['THOUSANDS HUNT', 'A COFFIN THAT', 'NOBODY SAW'].forEach((t, i) => g.fillText(t, 256, 170 + i * 46));
+  g.fillStyle = '#6a655a'; for (let col = 0; col < 3; col++) for (let r = 0; r < 20; r++) g.fillRect(28 + col * 156, 330 + r * 17, 134 - (r % 5) * 9, 6);
+  g.strokeStyle = '#2a2418'; g.lineWidth = 3; g.strokeRect(24, 640, 464, 56); g.fillStyle = '#2a2418'; g.font = 'italic 22px Georgia, serif'; g.fillText('Who is Mr Brown? Nobody knows.', 256, 676);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 /* a John Crow (turkey vulture): black body, bare red-grey head, pale beak. A stand-in made of simple shapes, shared by the yard and the tale. */
 export function makeCrow() {
   const crow = new THREE.Group();
@@ -92,16 +104,28 @@ export function buildYard(root) {
   const crow = makeCrow();
   crow.position.set(6.4, 2.1, 10); crow.rotation.y = Math.PI * 0.12; scene.add(crow);
 
+  /* Chapter 5: a newsboy's crate by the gate with a stack of papers. The page is a MADE-UP newspaper, "The Morning Post" (it is not the Gleaner and
+     its headline is not a real one: the real 1970 front pages have not been read yet, docs/games/mr-brown.md). A flock of John Crows circles high above
+     the yard for "The Sky"; hidden until that look plays. */
+  const crate = box(scene, 0.9, 0.6, 0.6, -0.6, 0.3, 4.4, mat(0x7a5c3a)); wall(-1.1, 4.0, -0.1, 4.8);
+  box(scene, 0.55, 0.06, 0.4, -0.6, 0.63, 4.4, mat(0xe8e0c8, 1));   /* the stack */
+  const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ map: pageTexture(), roughness: 1 }));
+  const pivot = new THREE.Group(); pivot.position.set(-0.6, 0, 4.4); pivot.rotation.y = Math.PI; pivot.add(paperSheet); scene.add(pivot);   /* turned to face the yard (north), so the page reads the right way round for the camera in front of it */
+  const flock = new THREE.Group(); flock.visible = false; scene.add(flock);
+  const birds = []; for (let i = 0; i < 7; i++) { const c = makeCrow(); c.scale.setScalar(1.6); flock.add(c); birds.push(c); }
   /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
      the bell swings on its post and settles */
   const headM = crow.getObjectByName('head'), wL = crow.getObjectByName('wingL'), wR = crow.getObjectByName('wingR');
   const reveal = {
     crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); headM.rotation.y = -0.9 * Math.min(1, k * 1.4); headM.rotation.z = 0.25 * e; wL.rotation.z = 0.18 + 0.7 * e; wR.rotation.z = -0.18 - 0.7 * e; },
+    paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.55 * u, 0.25 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); },
+    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 5 + (i % 3) * 2.2; c.position.set(r * Math.cos(a), 9 + (i % 4) * 0.9, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; const f = Math.sin(k * 60 + i) * 0.5; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = 0.5 + f; if (wr) wr.rotation.z = -0.5 - f; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };
   const spots = {
-    start: [0.6, 8.0], gate: [0.6, 7.2], steps: [2.8, -7.4], bench: [7.2, -6.6],
+    start: [0.6, 8.0], gate: [0.6, 7.2], paper: [-0.6, 3.2], steps: [2.8, -7.4], bench: [7.2, -6.6],
     bell: [-0.95, -2], crowPost: [6.4, 10],
   };
+  reveal.paper(0); reveal.sky(0);
   return { ground, WALLS, spots, bell, crow, reveal, group: scene };
 }

@@ -134,6 +134,18 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Still to do for Chapter 4:** a believable dusk (graded sky, lit windows, long shadows), a real radio sound, the dusk look with a proper score, and voices.
 
+## Chapters 5 and 6 (first slices, 2 December 2026): all six chapters now play
+
+**Chapter 5, "The Morning Paper" (next morning, the school yard in morning light).** Tiny the newsboy at the gate, a crate of papers, and a close-up **look at the front page** (the page lifts and turns to face you). **The newspaper is made up:** it is called "The Morning Post", the page says "A newspaper made up for this game", and the journal page says the real *Daily Gleaner* front pages of 28 and 29 October 1970 have not been read, so the game does not guess at their words. Mrs Wint the principal says nothing happened at her school (fictional; the real principal in the 2024 Gleaner piece is not used). Granny Ivy tells the Rolling Calf from Beckwith (1929): it follows the sugar wagons for the molasses and is afraid of the moon (journal page "The Rolling Calf"). Then **"The Sky"**: a look up as a flock of John Crows turns slowly over Kingston, "They are only birds. They are always only birds."
+
+**Chapter 6, "The Record" (the lane, weeks later).** A close-up **look at the shop radio**: the dial glows, and an **original** short reggae-style riff plays (a bass walk, offbeat chops and a soft drum, made in code in `riff()` in `src/main.js`; it is **not** the real song and not made from it). A card then says Glen Adams wrote the song after hearing the story, Lee Perry produced it and The Wailers recorded it at Randy's in 1970, selling about 15,000 copies (Wikipedia, citing Katz), and that the music heard is original. Then Dawn asks, "But who was Mr Brown?" and Joy answers, "Nobody knows." A final card, "Mr Brown, 1970 is finished!", asks "What do you think the crows wanted?" and offers the journal, Chapters and Start again. Journal pages: "The newspaper", "The Rolling Calf", "The song".
+
+**Bug found and fixed along the way (none of the automatic checks could see it):** Winnie is in three places (yard, lane, road) and all three were the same body object, so he would sit in only one of them. Every person is now a clone of the packed body. The dev audit now also runs every chapter's place with that chapter's people standing where they stand in it (a person standing 63 cm from another was found and moved).
+
+**Checks, six chapters:** `?test=audit` 0 for all six; `?test=flow` 0 (all six chapters); `?test=layout` 0 at all four sizes. Chapters 5 and 6 driven end to end in a browser, no script errors. The newspaper page first faced the wrong way (the camera saw its back) and Mr Hinds stood in front of the radio; both fixed.
+
+**Stand-ins and faults, not fixed:** the crows are crude shapes (the flock in "The Sky" reads as dark boxes); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
+
 **Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
 
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
