@@ -61,25 +61,45 @@ export function buildParade(root) {
      Hidden until the tale look plays. The wheels turn as it rolls. */
   const coffin = new THREE.Group(); coffin.visible = false; g.add(coffin);
   coffinHolder(coffin);   /* the real wooden coffin (a CC BY model) goes in here when it has loaded; until then a plain box stands in */
-  box(1.6, 0.06, 0.6, 0, 0.3, 0, mat(0x2a2420, 0.8), coffin);   /* the frame the three wheels carry */
-  const wheels = [];
-  for (const [wx, wz] of [[0.75, 0.38], [-0.75, 0.38], [-0.75, -0.38]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 18), mat(0x1c1c1e, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.26, wz); coffin.add(w); wheels.push(w);
-    for (const [sx, sz] of [[0.5, 0.05], [0.05, 0.5]]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.12, sz), mat(0x8a8478, 0.7)); w.add(sp); }   /* spokes, so the turning shows */
+  box(1.3, 0.06, 0.6, -0.15, 0.3, 0, mat(0x2a2420, 0.8), coffin);   /* the frame the wheels carry */
+  const wheels = [], spokeWood = mat(0x6b4a2a, 0.85), iron = mat(0x1c1c1e, 0.6, { metalness: 0.5 });
+  /* three real-looking cart wheels (an iron tyre, a hub and eight wooden spokes): one at the front under a fork, two at the back; they turn about the axle */
+  for (const [wx, wz] of [[0.78, 0], [-0.75, 0.39], [-0.75, -0.39]]) {
+    const w = new THREE.Group(); w.position.set(wx, 0.26, wz); w.rotation.x = Math.PI / 2; coffin.add(w); wheels.push(w);
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.026, 8, 28), iron); tyre.rotation.x = Math.PI / 2; w.add(tyre);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), spokeWood); w.add(hub);
+    for (let k = 0; k < 4; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.03), spokeWood); sp.rotation.y = k * Math.PI / 4; w.add(sp); }
   }
-  box(0.1, 0.1, 0.1, 0.75, 0.26, 0, mat(0x1c1c1e), coffin);   /* the front wheel's axle, so a lone wheel is held */
+  /* the front fork and the tongue that joins it to the frame */
+  for (const sz of [-0.08, 0.08]) box(0.05, 0.34, 0.025, 0.78, 0.38, sz, spokeWood, coffin);
+  box(0.62, 0.05, 0.16, 0.46, 0.55, 0, spokeWood, coffin);
   const crows = [];
-  for (const [cx, big, coat] of [[-0.55, 1, 0x1f2430], [0.55, 1, 0x1f2430], [0, 0.7, 0xb0362e]]) {
+  /* a mourner's coat for a crow (the bird is 0.62 m tall, faces +z; its head and bill stand out of the collar, its legs below the hem): a lathed cloak, a white collar, two lapels and three brass buttons */
+  const coatFor = (colour) => {
+    const c = new THREE.Group(), cm = mat(colour, 0.85), prof = [[0.12, 0.15], [0.2, 0.16], [0.3, 0.2], [0.38, 0.19], [0.46, 0.14], [0.52, 0.085], [0.52, 0.0]].map(([y, r]) => new THREE.Vector2(r, y));
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), cm); body.scale.set(1.0, 1, 1.18); body.position.set(0, 0, -0.01); c.add(body);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), mat(0xeeeadf, 0.7)); collar.scale.z = 1.1; collar.position.set(0, 0.51, 0.0); c.add(collar);
+    for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.012), mat(colour === 0xb0362e ? 0x7d2018 : 0x14171f, 0.7)); lap.position.set(0.05 * sx, 0.37, 0.215); lap.rotation.set(-0.12, 0, -0.35 * sx); c.add(lap); }
+    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xc9a43a, 0.3, { metalness: 0.8 })); bt.position.set(0, 0.33 - i * 0.07, 0.238 - i * 0.008); c.add(bt); }
+    return c;
+  };
+  for (const [cx, big, coat] of [[-0.55, 1.7, 0x1f2430], [0.55, 1.7, 0x1f2430], [0, 1.2, 0xb0362e]]) {
     const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, 0); c.rotation.y = -Math.PI / 2;   /* facing the way the coffin rolls, west (-x) */
-    { const cm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(coat, 0.85)); cm.scale.set(0.85, 0.8, 1.0); cm.position.set(0, 0.27, 0.0); c.add(cm); }   /* the coat, round the body (the bird's head, bill and feet show) */
+    c.add(coatFor(coat));
+    if (big > 1.5) { const top = new THREE.Group(), hm = mat(0x111116, 0.5); const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), hm); cyl.position.y = 0.055; const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), hm); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.059, 0.059, 0.02, 14), mat(0x6b6b74, 0.6)); band.position.y = 0.012; top.add(cyl, brim, band); top.position.set(0, 0.6, 0.1); top.rotation.x = -0.25; c.add(top); }
     coffin.add(c); crows.push(c);
   }
   /* the Little Crow (red coat, in the middle) takes off its hat and nods, the others turn to look */
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), mat(0x14141a)); hat.position.set(0, 0.7, 0.2); crows[2].add(hat);
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), mat(0x14141a)); hat.position.set(0, 0.66, 0.1); hat.rotation.x = -0.25; crows[2].add(hat);
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
   const shoe = new THREE.Group(); const sole = box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), shoe); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), shoe); shoe.position.set(22, 0, 1.5); g.add(shoe);
-  const barrow = new THREE.Group(); box(1.1, 0.5, 0.7, 0, 0.35, 0, mat(0x7a5c3a), barrow); const bw = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 14), mat(0x1c1c1e)); bw.rotation.x = Math.PI / 2; bw.position.set(0.7, 0.22, 0); barrow.add(bw);
-  barrow.rotation.z = 0.3; barrow.position.set(19.5, 0, -2.4); g.add(barrow);
+  const barrow = new THREE.Group(), bwood = mat(0x7a5c3a), bmetal = mat(0x3d4a52, 0.5, { metalness: 0.5 });   /* an upturned market barrow: a deep tray, two long handles, two legs and an iron-tyred wheel */
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 0.34, 4, 1), bmetal); tray.rotation.y = Math.PI / 4; tray.scale.set(1.0, 1, 0.78); tray.position.set(0.05, 0.52, 0); barrow.add(tray);
+  for (const sz of [-0.2, 0.2]) { box(1.5, 0.045, 0.045, -0.55, 0.34, sz, bwood, barrow); box(0.05, 0.34, 0.05, -1.25, 0.17, sz, bwood, barrow); }
+  const bw = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 8, 18), mat(0x1c1c1e)); bw.position.set(0.78, 0.23, 0); barrow.add(bw);
+  box(0.04, 0.04, 0.44, 0.78, 0.23, 0, bmetal, barrow);
+  barrow.rotation.y = 0.5; barrow.position.set(19.3, 0, -2.4); g.add(barrow);
   for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
 
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */

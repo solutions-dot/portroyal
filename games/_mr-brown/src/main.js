@@ -373,7 +373,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, PAR, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 

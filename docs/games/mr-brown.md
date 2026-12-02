@@ -181,6 +181,10 @@ The owner said the buildings and environment needed more detail. New file `games
 
 Checks after this pass: audit 0 in all six chapters (the first audit run found insulators floating above the cross arm and the poles overlapping doors and roof edges; both fixed), flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors. Still plain: the lane's back fences, the shop interiors, and the 1970 look of signs (no photograph checked yet).
 
+## Pass 9: the crows in coats, the coffin cart and the barrow (2 December 2026)
+
+The owner asked for more detail on the John Crows and the coffin. In the crowd's tale the three crows are now seen at mourner size (1.7 and 1.2 times the real bird) in a lathed coat with a white collar, lapels and brass buttons: two black coats and top hats, and the Little Crow in red (its hat still comes off for the nod). The coat stops above the feet, so the real turkey vulture's legs and feet show on the lid. The coffin sits on three cart wheels (iron tyre, hub, eight wooden spokes: one at the front under a fork and tongue, two behind) instead of the old thick discs. The overturned barrow is now a deep iron tray on two handles and legs with a tyred wheel. Audit 0, flow 0, layout 0 at four sizes, chapter 3 driven end to end.
+
 ## Checks still open, and what the cloth check found (2 December 2026)
 
 **`?test=cloth` is now wired** (`auditCloth` in `engine/audit.js`, every person and every background person, in Idle, two Walk poses and a talk pose). It reports **CLOTH 65** (499 points), so cloth is **not clean**:
