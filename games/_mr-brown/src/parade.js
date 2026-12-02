@@ -14,6 +14,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { car } from '../../../engine/cars.js';
 import { makeCrow } from './yard.js';
+import { coffinHolder, bikeHolder } from './props.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildParade(root) {
@@ -43,6 +44,8 @@ export function buildParade(root) {
   for (const [model, x, z, ry, colour] of [['fordAnglia', -17, 2.95, Math.PI, 0x6b8f9a], ['mini', 3, -2.95, 0, 0x9c2f2a], ['morrisMinor', -8, -2.95, 0, 0x4a5b3f], ['mini', -2.5, 2.95, Math.PI, 0xd8cfae]]) {
     const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
   }
+  /* Cecil's bicycle on the road in Chapter 4, by where he stands (a real roadster model, CC BY) */
+  bikeHolder(g, 12.9, -3.5, Math.PI / 2); wall(12.0, -3.75, 13.8, -3.25);
   /* a bench and two lamp posts in Parade */
   const wood = mat(0x7a5c3a); box(2.4, 0.1, 0.5, 33, 0.5, -6, wood); box(2.4, 0.5, 0.08, 33, 0.8, -6.3, wood); box(0.1, 0.5, 0.45, 32, 0.25, -6, wood); box(0.1, 0.5, 0.45, 34, 0.25, -6, wood); wall(31.8, -6.5, 34.2, -5.5);
   for (const lz of [-9, 9]) { box(0.16, 4.2, 0.16, 28, 2.1, lz, mat(0x4a4a4e)); box(0.5, 0.18, 0.3, 28, 4.25, lz, mat(0x4a4a4e)); wall(27.9, lz - 0.1, 28.1, lz + 0.1); }
@@ -50,8 +53,8 @@ export function buildParade(root) {
   /* the crowd's coffin: dark wood, a paler lid, brass handles, three wheels (one at the front, two at the back), and on it three John Crows in coats.
      Hidden until the tale look plays. The wheels turn as it rolls. */
   const coffin = new THREE.Group(); coffin.visible = false; g.add(coffin);
-  box(1.9, 0.5, 0.7, 0, 0.55, 0, mat(0x2a1c14, 0.7), coffin); box(1.95, 0.08, 0.75, 0, 0.84, 0, mat(0x3a281c, 0.6), coffin);
-  for (const hx of [-0.5, 0.5]) box(0.28, 0.05, 0.06, hx, 0.62, 0.37, mat(0xb08a2c, 0.35, { metalness: 0.6 }), coffin);
+  coffinHolder(coffin);   /* the real wooden coffin (a CC BY model) goes in here when it has loaded; until then a plain box stands in */
+  box(1.6, 0.06, 0.6, 0, 0.3, 0, mat(0x2a2420, 0.8), coffin);   /* the frame the three wheels carry */
   const wheels = [];
   for (const [wx, wz] of [[0.75, 0.38], [-0.75, 0.38], [-0.75, -0.38]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 18), mat(0x1c1c1e, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.26, wz); coffin.add(w); wheels.push(w);
     for (const [sx, sz] of [[0.5, 0.05], [0.05, 0.5]]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.12, sz), mat(0x8a8478, 0.7)); w.add(sp); }   /* spokes, so the turning shows */
@@ -59,12 +62,12 @@ export function buildParade(root) {
   box(0.1, 0.1, 0.1, 0.75, 0.26, 0, mat(0x1c1c1e), coffin);   /* the front wheel's axle, so a lone wheel is held */
   const crows = [];
   for (const [cx, big, coat] of [[-0.55, 1, 0x1f2430], [0.55, 1, 0x1f2430], [0, 0.7, 0xb0362e]]) {
-    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.88, 0); c.rotation.y = -Math.PI / 2;   /* facing the way the coffin rolls, west (-x) */
-    box(0.3, 0.3, 0.32, 0, 0.18, 0.02, mat(coat, 0.8), c);   /* the coat, over the shoulders */
+    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, 0); c.rotation.y = -Math.PI / 2;   /* facing the way the coffin rolls, west (-x) */
+    { const cm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(coat, 0.85)); cm.scale.set(0.85, 0.8, 1.0); cm.position.set(0, 0.27, 0.0); c.add(cm); }   /* the coat, round the body (the bird's head, bill and feet show) */
     coffin.add(c); crows.push(c);
   }
   /* the Little Crow (red coat, in the middle) takes off its hat and nods, the others turn to look */
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), mat(0x14141a)); hat.position.set(0, 0.7, -0.3); crows[2].add(hat);
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), mat(0x14141a)); hat.position.set(0, 0.7, 0.2); crows[2].add(hat);
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
   const shoe = new THREE.Group(); const sole = box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), shoe); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), shoe); shoe.position.set(22, 0, 1.5); g.add(shoe);
@@ -75,7 +78,7 @@ export function buildParade(root) {
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
   for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, 0.02, z); const m = box(len, 0.01, 0.07, len / 2, 0, 0, mat(0x2a2926, 1), pivot); tracks.add(pivot); strips.push({ pivot, len }); }
-  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = makeCrow(); c.position.set(x, 3.14, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = makeCrow(); c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
   /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
   const litter = [];
   const drop = (m, x, z, ry = 0) => { m.position.set(x, m.position.y, z); m.rotation.y = ry; m.visible = false; g.add(m); litter.push({ m, x }); };
@@ -88,7 +91,7 @@ export function buildParade(root) {
     tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, 0, -0.4); coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
       { const hd = crows[2].getObjectByName('head'); if (hd) hd.rotation.z = Math.sin(k * Math.PI * 3) * 0.3; } hat.visible = k < 0.55 || k > 0.8; },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
-    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.14 + (1 - t) * 2.2; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; const h = c.getObjectByName('head'); if (h) h.rotation.y = i === 1 ? Math.max(0, k - 0.6) * -4.5 : 0; }); },
+    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; const h = c.getObjectByName('head'); if (h) h.rotation.y = i === 1 ? Math.max(0, k - 0.6) * -4.5 : 0; }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);

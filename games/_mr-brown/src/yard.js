@@ -30,7 +30,15 @@ function pageTexture() {
 }
 
 /* a John Crow (turkey vulture): black body, bare red-grey head, pale beak. A stand-in made of simple shapes, shared by the yard and the tale. */
-export function makeCrow() {
+/* The John Crow is a museum specimen scan of a turkey vulture (Carnegie Museum of Natural History, CC BY 4.0: shared/sources/mr-brown/LICENSE.md), packed by
+   tools/mrbrown/pack_props.mjs. makeCrow() hands back a Group; the real bird is put into every one as soon as the model has loaded (setCrowModel). It faces +z.
+   The model is one solid mesh: a scene turns or tilts the whole bird, it has no wings to move. makeFlier() below is the old built-from-solids bird, kept only
+   for the high, far silhouettes in "The Sky". */
+const crowGroups = []; let crowTpl = null;
+const fillCrow = (g) => { if (!g.userData.filled && crowTpl) { g.userData.filled = true; g.add(crowTpl.clone(true)); } };
+export function makeCrow() { const g = new THREE.Group(); g.name = 'john crow'; crowGroups.push(g); fillCrow(g); return g; }
+export function setCrowModel(scene) { crowTpl = scene; for (const g of crowGroups) fillCrow(g); }
+export function makeFlier() {
   /* A turkey vulture, the Jamaican John Crow: a small bare red head with a grey nape, a pale hooked bill, dark brown-black plumage, silvery flight feathers
      along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids (no photograph or model has been used yet: rule 3, to do).
      Parts the scenes move: 'head', 'neck', 'wingL', 'wingR' (each wing is hinged at the shoulder and extends outward; rotation.z -1.25 is folded, about -0.1 spread). */
@@ -123,7 +131,7 @@ export function buildYard(root) {
 
   /* a John Crow (turkey vulture) perched on a fence post: black body, bare red-grey head, pale beak. A stand-in made of simple shapes. */
   const crow = makeCrow();
-  crow.position.set(6.4, 2.1, 10); crow.rotation.y = Math.PI * 0.12; scene.add(crow);
+  crow.position.set(5.5, 2.0, 10);   /* on the fence post at x 5.5 */ crow.rotation.y = Math.PI * 1.12; scene.add(crow);
 
   /* Chapter 5: a newsboy's crate by the gate with a stack of papers. The page is a MADE-UP newspaper, "The Morning Post" (it is not the Gleaner and
      its headline is not a real one: the real 1970 front pages have not been read yet, docs/games/mr-brown.md). A flock of John Crows circles high above
@@ -136,19 +144,18 @@ export function buildYard(root) {
   const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ map: pageTexture(), roughness: 1 }));
   const pivot = new THREE.Group(); pivot.position.set(-0.6, 0, 4.4); pivot.rotation.y = Math.PI; pivot.add(paperSheet); news.add(pivot);   /* turned to face the yard (north), so the page reads the right way round for the camera in front of it */
   const flock = new THREE.Group(); flock.visible = false; scene.add(flock);
-  const birds = []; for (let i = 0; i < 7; i++) { const c = makeCrow(); c.scale.setScalar(1.6); flock.add(c); birds.push(c); }
+  const birds = []; for (let i = 0; i < 7; i++) { const c = makeFlier(); c.scale.setScalar(1.6); flock.add(c); birds.push(c); }
   /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
      the bell swings on its post and settles */
-  const headM = crow.getObjectByName('head'), wL = crow.getObjectByName('wingL'), wR = crow.getObjectByName('wingR');
   const reveal = {
-    crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); headM.rotation.y = -0.9 * Math.min(1, k * 1.4); headM.rotation.z = 0.25 * e; wL.rotation.z = -1.25 + 0.9 * e; wR.rotation.z = -1.25 + 0.9 * e; },
+    crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); crow.rotation.y = Math.PI * 1.12 + 0.5 * Math.min(1, k * 1.4); crow.rotation.z = 0.06 * e; crow.position.y = 2.0 + 0.03 * e; },   /* it turns to look at you and ruffles up a little (the model is one piece) */
     paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.55 * u, 0.25 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); },
     sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 5 + (i % 3) * 2.2; c.position.set(r * Math.cos(a), 9 + (i % 4) * 0.9, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; const f = Math.sin(k * 60 + i) * 0.5; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = -0.12 + f * 0.8; if (wr) wr.rotation.z = -0.12 + f * 0.8; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };
   const spots = {
     start: [0.6, 8.0], gate: [0.6, 7.2], paper: [-0.6, 3.2], steps: [2.8, -7.4], bench: [7.2, -6.6],
-    bell: [-0.95, -2], crowPost: [6.4, 10],
+    bell: [-0.95, -2], crowPost: [5.5, 10],
   };
   reveal.paper(0); reveal.sky(0);
   return { ground, WALLS, spots, bell, crow, reveal, group: scene, setNews };

@@ -225,7 +225,7 @@ export const LOOKS = {
     say: ['This is how the crowd tells it.', 'A coffin on three wheels. Three John Crows in coats.', 'The little crow in red takes off his hat. "Excuse me. Do you know Mr Brown?"', 'A wheel rolls over a boy\'s foot. "Oh! So sorry."', 'Then the colour comes back. It is only a road.'], lines: [] },
   shoe: { label: 'Look at the shoe', sound: 'cloth', view: { p: [20.6, 0.9, 3.4], look: [21.6, 0.1, 1.5], fov: 40 }, act: 2.6,
     say: ['A single shoe lies in the road. Nobody came back for it.'], lines: ['Where the crowd went, it left shoes and a barrow of oranges.'], page: 'crowd' },
-  crow: { label: 'Look at the John Crow', sound: 'cloth', view: { p: [5.5, 2.75, 7.9], look: [6.4, 2.55, 10], fov: 32 }, act: 2.6,
+  crow: { label: 'Look at the John Crow', sound: 'cloth', view: { p: [4.7, 2.75, 7.9], look: [5.5, 2.55, 10], fov: 32 }, act: 2.6,
     say: ['A John Crow sits on the fence. It has been listening too.'], lines: ['John Crows are real birds. They keep towns clean.'] },
   bell: { sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },

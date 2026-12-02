@@ -8,6 +8,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { hangLine } from '../../../engine/laundry.js';
+import { radioHolder, bikeHolder } from './props.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
   const g = new THREE.Group(); root.add(g);
@@ -37,14 +38,14 @@ export function buildLane(root) {
   box(0.12, 2.6, 0.12, -11, 1.3, -2.6, mat(0x5b4a38)); wall(-11.1, -2.7, -10.9, -2.5); box(0.12, 2.6, 0.12, -11, 1.3, 2.6, mat(0x5b4a38)); wall(-11.1, 2.5, -10.9, 2.7);
   box(0.02, 0.02, 5.2, -11, 2.5, 0, mat(0xdddddd));
   hangLine(g, { x: -11, y: 2.46, z: -2.3, length: 4.6, along: 'z', seed: 3 });   /* real washing, from the shared builder (engine/laundry.js) */
-  /* the shop radio on the counter: a wooden box with a round speaker, a dial that glows when it plays, and an aerial */
+  /* the shop radio on the counter: a real 1950s wooden radio (a CC BY model, src/props.js); its dial glows when it plays */
   const radio = new THREE.Group(); radio.position.set(0.5, 0.98, -3.3); g.add(radio);
-  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.2), mat(0x6a4a2a, 0.7)); rb.position.y = 0.16; radio.add(rb);
-  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 20), mat(0x2a2220, 1)); sp.rotation.x = Math.PI / 2; sp.position.set(-0.12, 0.16, 0.11); radio.add(sp);
-  const dialMat = new THREE.MeshStandardMaterial({ color: 0x7a6a3a, emissive: 0xffc860, emissiveIntensity: 0, roughness: 0.6 });
-  const dial = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.02), dialMat); dial.position.set(0.14, 0.2, 0.11); radio.add(dial);
-  const aerial = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), mat(0xb8b8b8, 0.4)); aerial.position.set(0.22, 0.54, -0.05); aerial.rotation.z = -0.25; radio.add(aerial);
-  const reveal = { radio: (k) => { dialMat.emissiveIntensity = 2.2 * Math.min(1, k * 3); radio.rotation.z = Math.sin(k * 40) * 0.004 * Math.min(1, k * 3); } };
+  const glow = []; const light = new THREE.PointLight(0xffc060, 0, 1.6); light.position.set(0.1, 0.2, 0.3); radio.add(light);
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.22, 0.2), mat(0x6a4a2a, 0.7)); stand.position.y = 0.11; radio.add(stand);   /* a plain box until the model arrives */
+  radioHolder(radio, (o) => { stand.visible = false; o.traverse((m) => { if (m.isMesh && m.material && m.material.map) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(0xffd890); m.material.emissiveMap = m.material.map; m.material.emissiveIntensity = 0; glow.push(m.material); } }); });
+  const reveal = { radio: (k) => { const u = Math.min(1, k * 3); for (const m of glow) m.emissiveIntensity = 0.55 * u; light.intensity = 1.4 * u; radio.rotation.z = Math.sin(k * 40) * 0.004 * u; } };
+  /* Cecil's bicycle, a real roadster (a CC BY model), leaning at the south wall of the lane near where he stands; Cecil is a bicycle courier */
+  bikeHolder(g, 6.4, 3.05, Math.PI / 2); wall(5.5, 2.85, 7.3, 3.25);
   /* one brown yard dog that wanders the east end of the lane (engine/dogs.js; the model needs a credit, in the Credits panel) */
   const dog = yardDog({ points: [[16, 2.3], [19, 1.4], [17.5, -1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };

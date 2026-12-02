@@ -32,6 +32,8 @@ import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, n
 import { buildYard } from './yard.js';
 import { buildLane } from './lane.js';
 import { buildParade } from './parade.js';
+import { setCrowModel } from './yard.js';
+import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
 
@@ -223,7 +225,7 @@ async function lookAt(id) {
   await LS.back(); unlock(L.page || 'crows'); STORY.done(id);
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
-const ACTS = { crow: { place: 'yard', at: [6.4, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 } };
+const ACTS = { crow: { place: 'yard', at: [5.5, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 } };
 let crowd = null;   /* the running crowd (clones of the crowd bodies), created when the models load */
 function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
@@ -364,7 +366,8 @@ addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button
 const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];
 const CROWD_BASES = ['sel_crowdman66_crowd', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdwoman66_crowd', 'sel_crowdwoman66_b_crowd', 'sel_crowdwoman66_c_crowd', 'sel_crowdwoman66_d_crowd'];   /* eight different people from Selassie's crowd, each with their own clothes */
 const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES, ...BG_KIDS])];
-Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
+Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_radio'), model('mb_bike'), ...BASES.map((b) => model(b))]).then(([anims, vult, cof, rad, bik, ...bodies]) => {
+  setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
@@ -381,7 +384,7 @@ async function devTests() {
   const W = innerWidth, Hh = innerHeight;
   if (test === 'audit' || all) {   /* every chapter's place with that chapter's people standing where they stand in it */
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
-    const PL = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }, { label: 'paper look', x: -0.6, z: 3.4, r: 3.2 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [{ label: 'radio look', x: -0.4, z: -0.2, r: 3.4 }] }, parade: { g: PAR.group, walls: PAR.WALLS, b: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: PAR.spots.start, acts: [{ label: 'shoe look', x: 21.6, z: 1.5, r: 3.4 }, { label: 'tracks look', x: 10, z: 1.6, r: 3.4 }] } };
+    const PL = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 5.5, z: 9.2, r: 3.4 }, { label: 'paper look', x: -0.6, z: 3.4, r: 3.2 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [{ label: 'radio look', x: -0.4, z: -0.2, r: 3.4 }] }, parade: { g: PAR.group, walls: PAR.WALLS, b: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: PAR.spots.start, acts: [{ label: 'shoe look', x: 21.6, z: 1.5, r: 3.4 }, { label: 'tracks look', x: 10, z: 1.6, r: 3.4 }] } };
     const PLACE_OF = { 1: 'yard', 2: 'lane', 3: 'parade', 4: 'parade', 5: 'yard', 6: 'lane' };
     for (const ch of [1, 2, 3, 4, 5, 6]) {
       setCast(ch); Y.setNews(ch === 5); const name = PLACE_OF[ch], sp = PL[name]; setPlace(name);
