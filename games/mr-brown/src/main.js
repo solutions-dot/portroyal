@@ -1,7 +1,7 @@
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
-/* games/_mr-brown/src/main.js: Mr Brown, 1970 (a Folklore story, Mature 13+). Chapter 1, "The Word at the Gate", first slice.
+/* games/mr-brown/src/main.js: Mr Brown, 1970 (a Folklore story, Mature 13+). Chapter 1, "The Word at the Gate", first slice.
    Script and rules: docs/games/mr-brown/script.md, docs/games/folklore.md. Page and panels are the shared ones every game uses (site/index.html and
    src/ui.js, copied from The Shark Papers: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
@@ -36,6 +36,7 @@ import { setCrowModel, flagWave } from './yard.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
+const TALK_MAP = new Map(Object.entries(TALKS)), TALKS1 = (id) => TALK_MAP.get(id);   /* the story talks of chapters 1 to 3, by person */
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -267,7 +268,7 @@ let talking = null;   /* the person now talking */
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
-  if (t && t.kind === 'story') { lines = (stage >= 60 && TALKS6[id]) || (stage >= 50 && TALKS5[id]) || (stage >= 40 && TALKS4[id]) || TALKS[id]; story = true; }
+  if (t && t.kind === 'story') { lines = (stage >= 60 && TALKS6[id]) || (stage >= 50 && TALKS5[id]) || (stage >= 40 && TALKS4[id]) || TALKS1(id); story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock(stage >= 50 ? 'calf' : 'horse'); if (CLAIMS[id] && stage < 40) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); } },
@@ -434,7 +435,7 @@ async function devTests() {
     reset(); setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 1 of 3.'); showHint(); toast('New journal page: The Three-Foot Horse'); $('act').hidden = false; $('act').textContent = LOOKS.crow.label; await settle(); check('play: goal, hint, toast, look button');
     reset(); setPlace('lane'); claims.splice(0, claims.length, ...Object.values(CLAIMS).slice(0, 4)); renderBoard(); setGoal('Tell five people the word: 4 of 5.'); showHint(); toast('New journal page: How the story changed'); await settle(); check('lane: board, goal, hint, toast'); claims.length = 0; setPlace('yard');
     reset(); $('talk').hidden = false; $('talk').textContent = 'Talk to Granny Ivy'; setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 2 of 3.'); showHint(); await settle(); check('play: talk button and hint');
-    reset(); dialogue('Granny Ivy', [{ who: 'Granny Ivy', text: 'True is for the newspaper. Stories are for the night, child, and they do change.' }], () => {}, () => {}); await settle(); check('dialogue');
+    reset(); dialogue('Granny Ivy', [{ who: 'Granny Ivy', text: 'True is for the newspaper. Stories are for the night.', mood: 'explain' }], () => {}, () => {}); await settle(); check('dialogue');
     reset(); cineBars(true); $('sub').textContent = 'The school bell rings. Every head turns to the road.'; $('sub').classList.remove('dim'); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('look inside the bars');
     reset(); card('Chapter 1 is finished!', ['This is the first part of Mr Brown, 1970.', 'The next chapters are still being made.'], [['Read the journal', () => {}], ['Chapters', () => {}], ['Keep looking around', () => {}]]); await settle(); check('card');
     const covered = (name, panel, ids) => { for (const id of ids) { const e = $(id), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !$(panel).contains(t)) found.push(`${W}x${Hh} ${name}: ${id} is covered by ${t ? (t.id || t.className || t.tagName) : 'nothing'}`); } };

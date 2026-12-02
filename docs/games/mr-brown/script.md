@@ -2,7 +2,7 @@
 
 **Approved by the owner, 2 December 2026:** the script as written, standard English in all dialogue (no Patois, as in the other games), and Joy Clarke as the player's character.
 
-For the owner to approve or change **before** the heavy build. Research and sources: `docs/games/mr-brown.md`. Category rules and the standard: `docs/games/folklore.md`. The game folder is `games/_mr-brown/` (the underscore keeps it out of the live build, `docs/NEW_GAME.md`; rename it to `games/mr-brown/` at release).
+For the owner to approve or change **before** the heavy build. Research and sources: `docs/games/mr-brown.md`. Category rules and the standard: `docs/games/folklore.md`. The game folder is `games/mr-brown/` (the underscore keeps it out of the live build, `docs/NEW_GAME.md`; rename it to `games/mr-brown/` at release).
 
 **Mature 13+, Folklore** (owner, 2 December 2026). Spirits may be shown with faces and forms, fear goes up to the "Bodies, no wounds" line, the player never harms anyone. Entertaining first: a hook in the first minute, a drama scene in every chapter, a twist at the end.
 
@@ -129,9 +129,9 @@ A radio in a shop plays the **sound of a studio door and a bass line (original, 
 
 ## The build plan, in order
 
-1. **This step (done 2 December 2026):** the folder `games/_mr-brown/`, built from the template, builds and loads. Title and sound key set. It still uses the template's stand-in sailor and boxes (`site/models/sailor.js`): **a stand-in, to be replaced** (rule 3).
+1. **This step (done 2 December 2026):** the folder `games/mr-brown/`, built from the template, builds and loads. Title and sound key set. It still uses the template's stand-in sailor and boxes (`site/models/sailor.js`): **a stand-in, to be replaced** (rule 3).
 2. Owner approves or changes this script. **Approved 2 December 2026.**
 3. Chapter 1, fully: a school yard and lane built from period sources, the bodies (Joy, Winnie, Miss Lyn, Granny Ivy) with recipes, the step table through `engine/story.js`, journal, the Bell film with score, the autoplayer. Then every check at 0.
 4. Chapters 2 to 6 one at a time, each checked the same way.
 5. Voices, the menu card (`data-genres="folklore"`, `data-age="13"`, a `data-warn` note) and a trailer.
-6. Rename `games/_mr-brown/` to `games/mr-brown/` and publish at the owner's word.
+6. Rename `games/mr-brown/` to `games/mr-brown/` and publish at the owner's word.

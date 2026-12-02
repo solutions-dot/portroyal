@@ -1,4 +1,4 @@
-// Pack the real prop models for Mr Brown, 1970 (each CC BY: shared/sources/mr-brown/LICENSE.md) into games/_mr-brown/site/models/mb_<name>.js.
+// Pack the real prop models for Mr Brown, 1970 (each CC BY: shared/sources/mr-brown/LICENSE.md) into games/mr-brown/site/models/mb_<name>.js.
 // Each is turned (yaw, degrees, about y), scaled so its longest side (or its height) is the real size, stood on y = 0 and centred on x and z; an optional cut removes
 // everything below a height (the museum's display stump under the vulture); triangles are simplified to a budget, pictures shrunk to 512 pixels, then meshopt-compressed.
 // Sources are downloaded from Sketchfab (uid in LICENSE.md) into build/mb-src/<name>.glb; they are large and are not kept in the repository.
@@ -57,7 +57,7 @@ for (const [name, C] of Object.entries(PROPS)) {
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }), prune({ keepLeaves: false }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   b = getBounds(root.getDefaultScene() || root.listScenes()[0]);
   const bytes = await io.writeBinary(doc);
-  fs.writeFileSync(`games/_mr-brown/site/models/mb_${name}.js`, `(window.__models=window.__models||{})["mb_${name}"]="${Buffer.from(bytes).toString('base64')}";`);
+  fs.writeFileSync(`games/mr-brown/site/models/mb_${name}.js`, `(window.__models=window.__models||{})["mb_${name}"]="${Buffer.from(bytes).toString('base64')}";`);
   fs.mkdirSync('build/mb-out', { recursive: true }); fs.writeFileSync(`build/mb-out/mb_${name}.glb`, bytes);
   console.log(name, bytes.length, 'bytes,', tris, 'triangles, size', b.max.map((v, i) => (v - b.min[i]).toFixed(3)).join(' x '));
 }

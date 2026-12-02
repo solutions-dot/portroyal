@@ -103,7 +103,7 @@ export const TALKS4 = {
     { who: 'You', text: 'Auntie Dell, did you see the coffin?' },
     { who: 'Auntie Dell', text: 'Me? No. But Mrs Gray\'s cousin saw it.', mood: 'explain' },
     { who: 'You', text: 'How many crows were there?' },
-    { who: 'Auntie Dell', text: 'Two. Or four. Someone was counting.', mood: 'question' },
+    { who: 'Auntie Dell', text: 'Two. Or four. Someone was counting.', mood: 'explain' },
   ],
   hinds: [
     { who: 'You', text: 'Mr Hinds, did the hearse come by?' },
@@ -112,13 +112,13 @@ export const TALKS4 = {
   ],
   cecil: [
     { who: 'You', text: 'Cecil, where did you see it?' },
-    { who: 'Cecil', text: 'By the school. Or the gate. Or a lamp post.', mood: 'question' },
+    { who: 'Cecil', text: 'By the school. Or the gate. Or a lamp post.', mood: 'explain' },
     { who: 'Cecil', text: 'The man on the bicycle saw it better.', mood: 'yes' },
   ],
   dawn: [
     { who: 'You', text: 'Dawn, was the coffin there?' },
     { who: 'Dawn', text: 'The crowd was there. The coffin was behind it.', mood: 'explain' },
-    { who: 'Dawn', text: 'My teacher says nothing happened at school at all.', mood: 'question' },
+    { who: 'Dawn', text: 'My teacher says nothing happened at school at all.', mood: 'no' },
   ],
 };
 export const WHY = { pick: [0, 2, 3, 4], title: "Let's sort what we know", prompt: 'Do we know it, is it a guess, or does nobody know?', bins: [['know', 'We know it'], ['guess', 'A guess'], ['none', 'Nobody knows']], cards: [
@@ -179,7 +179,7 @@ export const STEPS = {
   11: { goal: 'Look at the John Crow on the fence.', needs: { do: ['crow'] }, next: 13 },
   /* Chapter 2, "Pass the Word" */
   20: { goal: 'Tell five people the word.', needs: { talk: ['dell', 'hinds', 'cecil', 'dawn', 'winnie2'] }, next: 22 },
-  22: { goal: 'Winnie runs for Parade. To be continued.', wait: true, end: true },
+  22: { goal: 'To be continued: Winnie runs for Parade.', wait: true, end: true },
   /* Chapter 3, "The Chase" */
   30: { goal: 'Follow Winnie to Parade.', needs: { go: ['parade'] }, next: 31 },
   31: { goal: 'The crowd is coming.', wait: true, next: 33 },     /* two films play: the Surge, then the crowd's tale, then stage 33 */
@@ -252,7 +252,7 @@ export const SOURCES = {
 };
 /* journal pages: simple (short sentences) and deeper ("Dig deeper"). Fictional people are named as fictional (CLAUDE.md rule 3). */
 export const JOURNAL = [
-  { id: 'joy', title: 'Joy and her friends', simple: ['You are Joy Clarke, twelve, a schoolgirl in Kingston.', 'Winnie is your cousin. He loves a big story.'], deeper: ['Joy, Winnie, Miss Lyn and Granny Ivy are fictional.', 'The school yard in this game is a general picture of a Kingston school, not a real school.', 'The words the people say are made up. The rumour they talk about was real.'] },
+  { id: 'joy', title: 'Joy and her friends', simple: ['You are Joy Clarke, twelve, a schoolgirl in Kingston.', 'Winnie is your cousin. He loves a big story.'], deeper: ['Joy, Winnie, Miss Lyn and Granny Ivy are fictional.', 'Tiny the newsboy and Mrs Wint the neighbour are fictional too.', 'The school yard in this game is a general picture of a Kingston school, not a real school.', 'The words the people say are made up. The rumour they talk about was real.'] },
   { id: 'rumour', title: 'The rumour', simple: ['In late October 1970 a rumour ran through Kingston.', 'People said a coffin with three wheels was rolling about, with John Crows on it.', 'The crows were asking for a Mr Brown.'], deeper: ['The Daily Gleaner printed reports of crowds looking for the coffin on 28 and 29 October 1970.', 'Some writers say it happened in the 1960s. The earliest newspaper mention found is October 1970 (Williams, 2024).', 'Nobody has ever shown that the coffin was real. No one knows who Mr Brown was.'], source: 'gleaner' },
   { id: 'crows', title: 'John Crows', simple: ['John Crows are real birds. In English they are turkey vultures.', 'They eat dead animals, so they keep towns clean.', 'In the rumour, John Crows ride the coffin.'], deeper: ['The number of crows changes with who tells it: two, three or four.', 'One witness story had one crow in a red coat and two big ones in black coats. That is a story people told, not something anyone proved.'], source: 'gleaner' },
   { id: 'horse', title: 'The Three-Foot Horse', simple: ['Duppies are spirits in Jamaican stories.', 'The Three-Foot Horse is one of the duppies people told about long ago.'], deeper: ['The folklorist Martha Beckwith wrote about the Three-foot Horse and other duppies in her book Black Roadways (1929).', 'Granny Ivy is fictional. What she says about her mother is imagined.'], source: 'beckwith' },

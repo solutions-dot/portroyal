@@ -1,6 +1,6 @@
 # Mr Brown (working title): research notes
 
-**Status, 2 December 2026: research done, script drafted, game scaffolded in `games/_mr-brown/` (template stand-ins only, not built out yet).** This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
+**Status, 2 December 2026: research done, script drafted, game scaffolded in `games/mr-brown/` (template stand-ins only, not built out yet).** This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
 
 Category rules and the full standard checklist: `docs/games/folklore.md`. Story script (draft 1): `docs/games/mr-brown/script.md`.
 
@@ -69,7 +69,7 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 
 ## Build status (2 December 2026)
 
-Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/_mr-brown/` (the underscore keeps it out of the live build). It is not a finished chapter.
+Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/mr-brown/` (the underscore keeps it out of the live build). It is not a finished chapter.
 
 **Done:** a school yard and road built from boxes (`src/yard.js`), three people (`src/content.js`), their talks in standard English, the story table through `engine/story.js` (talk to three people, count on screen, then stage 12), the gold ground arrow (`engine/guide.js`), first-person movement with touch and keys, tap a person to talk, `engine/storyvoice.js` and `engine/gesture.js` wired. Added on 2 December 2026 (second pass): the talk camera (`engine/talk-cam.js`, chest framing), the gold talk marks over the people the step needs, the **John Crow look** (a close-up with bars, the skip X, a rustle sound and a short story line, `engine/lookshot.js`) and **the Bell** (the school bell swings and rings, every head turns to the road, a low rumble is named in the caption), then the chapter's last stage. Driven end to end in a browser (3 of 3 talks, the look, the bell, the final stage 14, no script errors; the only 404 is the voice index, because no voices are recorded yet).
 
@@ -173,7 +173,7 @@ Done with the shared engine modules, not our own copies (rule 10):
 
 ## Environmental polish, pass 8: buildings and street detail (2 December 2026)
 
-The owner said the buildings and environment needed more detail. New file `games/_mr-brown/src/details.js` (small builders, game-only for now; the shared ones, `engine/house-detail.js`, are already used):
+The owner said the buildings and environment needed more detail. New file `games/mr-brown/src/details.js` (small builders, game-only for now; the shared ones, `engine/house-detail.js`, are already used):
 
 - **School (yard):** real louvre windows with frames and sills, a four-panel classroom door, a veranda (zinc roof on posts, fretwork valance, concrete floor), a gutter along the eave, the Jamaican flag on a pole with a gentle wave, two water drums.
 - **Lane:** every house has a panel door in its own colour, a louvre window, a concrete step, a gutter and, on every second house, a water drum. North houses (except the shop at x 0.5) have a small porch with fretwork. Six utility poles stand in the gaps between houses with three wires sagging between them.
@@ -232,7 +232,7 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 **Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
 
-**Menu and release (not done, owner's word):** the game is in `games/_mr-brown/` (the underscore keeps it out of the live build). To release: rename the folder to `games/mr-brown/` (and the `soundPref` key if wanted), add a card to `menu/index.html` with `data-genres="folklore"`, `data-age="13"` and a `data-warn` note ("This story is about a rumour that ran through Kingston in 1970. It has some fear and a crowd running, and a ghost story told as a tale. No one is hurt on screen."), add a thumbnail (`menu/mr-brown.jpg`; two screenshots are saved in `docs/games/mr-brown/images/`), a trailer later, and a row in `README.md`. Credits for the Anglia, Mini and dog are already in the game's Credits panel.
+**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Still to do: a trailer, voices and a score (rules 16 to 18), and the autoplayer.
 
 ## Research for the 1970 look (so far)
 
