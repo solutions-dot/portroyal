@@ -5,7 +5,7 @@
 ## The category
 
 - **Done (2 December 2026):** the genre chip `['folklore', 'Folklore']` is in `GENRES` in `menu/library.js`, with `tests/menu-library.mjs` and `docs/PLATFORM.md` updated. A chip shows only when a game the profile can see carries it.
-- **The White Witch of Rose Hall is a Folklore story too** (owner, 2 December 2026): its card is `data-genres="mystery folklore"` (Mystery stays the main label shown on the card; swap the order to make Folklore the main one). It is Mature 13+, so the chip shows only in the Teens and adults profile until an all-ages Folklore game (Mr Brown) joins it.
+- **The White Witch of Rose Hall is a Folklore story too** (owner, 2 December 2026): its card is `data-genres="folklore"` only (owner: Folklore only, no Mystery label). It is Mature 13+, so the chip shows only in the Teens and adults profile until an all-ages Folklore game (Mr Brown) joins it.
 - All-ages unless the owner says otherwise: no Mature 13+ label is needed for either of the first two.
 - New games start from `games/_template/` (`docs/NEW_GAME.md`), with a card, a trailer later (`docs/PLATFORM.md`), and a row in `README.md`.
 

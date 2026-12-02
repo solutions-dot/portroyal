@@ -61,7 +61,7 @@ test('menu library: Kids never see a 13 game; Teens and adults see everything', 
 });
 
 test('menu library: the Folklore chip shows only when a game this profile can see carries it', () => {
-  const rose = game('rose-hall', 'The White Witch of Rose Hall', 'mystery folklore', 'legend ghost-story', 13);
+  const rose = game('rose-hall', 'The White Witch of Rose Hall', 'folklore', 'legend ghost-story', 13);
   const brown = game('mr-brown', 'Mr Brown', 'folklore', 'rumour kingston 1970');
   assert.ok(lib.GENRES.some((g) => g[0] === 'folklore' && g[1] === 'Folklore'));
   assert.ok(!lib.genresInUse(lib.visibleGames([rose], 'kids')).includes('folklore'), 'no Folklore chip for Kids while its only game is Mature 13+');
