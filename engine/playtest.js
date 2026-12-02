@@ -204,6 +204,7 @@
   }
 
   function startTracking() {
+    window.PastPortTrailerViews = [];   /* menu/trailers.js records into this only while tracking runs (analytics on) */
     const events = new AbortController();
     const { signal } = events;
     const observers = [];
@@ -403,6 +404,7 @@
     if (!played) send();
     return () => {
       events.abort();
+      delete window.PastPortTrailerViews;   /* switched off: nothing more is recorded, and a later start begins with an empty list */
       clearInterval(heartbeat);
       clearTimeout(issueTimer);
       clearTimeout(pending);

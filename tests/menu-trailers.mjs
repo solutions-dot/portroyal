@@ -56,7 +56,12 @@ test('menu trailers: an admin setting, off by default', () => {
 test('menu trailers: views are counted and shown on the dashboard', () => {
   const js = readFileSync('menu/trailers.js', 'utf8'), pt = readFileSync('engine/playtest.js', 'utf8'), api = readFileSync('api/pastport.mjs', 'utf8');
   const form = readFileSync('admin/index.html', 'utf8'), dash = readFileSync('admin/dashboard.js', 'utf8');
-  assert.match(js, /window\.PastPortTrailerViews = \[\]/, 'the menu keeps a list of views');
+  assert.doesNotMatch(js, /window\.PastPortTrailerViews = /, 'the list belongs to the tracker, not the menu');
+  assert.match(js, /Array\.isArray\(views\)/, 'a view is recorded only while the tracker has made the list');
+  assert.match(pt, /window\.PastPortTrailerViews = \[\]/, 'the tracker starts a fresh list');
+  assert.match(pt, /delete window\.PastPortTrailerViews/, 'and removes it when analytics stop');
+  assert.match(js, /addEventListener\('pagehide', \(\) => quiet\(false\)\)/, 'leaving the page sends no second, reason-less save');
+  assert.match(api, /'progress' \? 12_288/, 'room in the progress request for the trailer views');
   assert.match(js, /pastport:trailer/, 'closing a trailer asks for a send');
   assert.match(pt, /trailers: Array\.isArray\(window\.PastPortTrailerViews\)/, 'the visit record carries the views');
   assert.match(pt, /addEventListener\('pastport:trailer'/, 'the visit is sent when a trailer closes');
