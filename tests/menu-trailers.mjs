@@ -40,3 +40,9 @@ test('menu trailers: a film plays only after a press on Trailer, in a viewer tha
   for (const need of [/createElement\('dialog'\)/, /<video controls playsinline/, /createElement\('button'\)/, /stopImmediatePropagation/, /removeAttribute\('src'\)/]) assert.match(js, need);
   for (const need of [/\.trailer-pill\{/, /\.trailer-box\{/, /\.game\.trailer-focus \.trailer-pill/]) assert.match(css, need);
 });
+
+test('menu trailers: the one switch is there (off since 2 December 2026, owner)', () => {
+  const js = readFileSync('menu/trailers.js', 'utf8');
+  assert.match(js, /const SHOW_TRAILERS = (true|false);/, 'menu/trailers.js has one SHOW_TRAILERS switch');
+  assert.match(js, /if \(!SHOW_TRAILERS\) return;\s*for/, 'start() honours the switch');
+});

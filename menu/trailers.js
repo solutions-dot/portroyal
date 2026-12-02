@@ -11,6 +11,9 @@
    inside the card and its press is caught here, and a real button for the keyboard and for screen readers follows the card (it lights the pill when it has the focus).
    If the film is missing or will not play, the viewer says so and "Go there" still works. */
 (() => {
+  /* Off for now on every card (owner, 2 December 2026: "lets disable them for now on all"). The films and each card's data-trailer stay,
+     so turning them back on is this one word: true. While off, no card shows the Trailer pill and nothing is fetched. */
+  const SHOW_TRAILERS = false;
   const SOUND_KEY = 'platform-sound';   /* a saved "off" from the menu's sound setting starts the film silent; the controls can turn it up */
   let box = null, video = null, from = null, card = null;
 
@@ -52,6 +55,7 @@
   }
 
   function start() {
+    if (!SHOW_TRAILERS) return;
     for (const c of document.querySelectorAll('a.game[data-trailer]')) {
       const go = c.querySelector('.play'); if (!go || c.querySelector('.trailer-pill')) continue;
       const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
@@ -75,5 +79,5 @@
   }
   /* after the library has wrapped each card in its slot (it starts on the same event, and was loaded first) */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.PastPortTrailers = { open: (id) => { const c = document.querySelector('a.game[data-trailer][data-game="' + id + '"]'); if (c) open(c, null); }, shut, isOpen: () => !!(box && box.open) };   /* for the tests */
+  window.PastPortTrailers = { open: (id) => { if (!SHOW_TRAILERS) return; const c = document.querySelector('a.game[data-trailer][data-game="' + id + '"]'); if (c) open(c, null); }, shut, isOpen: () => !!(box && box.open) };   /* for the tests */
 })();

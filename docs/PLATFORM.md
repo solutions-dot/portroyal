@@ -112,6 +112,8 @@ It trusts the browser, so it can be gamed: anyone can post any number, as often 
 
 ## Trailers on the cards
 
+**Off for now** (owner, 2 December 2026: "lets disable them for now on all"). `SHOW_TRAILERS = false` at the top of `menu/trailers.js` hides the Trailer button on every card. The films in `menu/trailers/` and each card's `data-trailer` stay, so setting it back to `true` brings them all back.
+
 Owner, 29 November 2026: a short trailer of 10 to 15 seconds for each game, "showing some scenes quickly" to interest the visitor, usable on YouTube too. The card has a button beside "Go there" that says **Trailer**, and it plays the sharp film ("the high quality looks better.. low quality not so great"). A first version played a small silent film on the card by itself; the owner did not like its quality, so it is gone.
 
 **Made so far: Port Royal and Xaymaca.** The other fourteen cards have no trailer yet (work to do, one shot list each).
