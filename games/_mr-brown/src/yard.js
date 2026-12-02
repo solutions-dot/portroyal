@@ -128,10 +128,13 @@ export function buildYard(root) {
   /* Chapter 5: a newsboy's crate by the gate with a stack of papers. The page is a MADE-UP newspaper, "The Morning Post" (it is not the Gleaner and
      its headline is not a real one: the real 1970 front pages have not been read yet, docs/games/mr-brown.md). A flock of John Crows circles high above
      the yard for "The Sky"; hidden until that look plays. */
-  const crate = box(scene, 0.9, 0.6, 0.6, -0.6, 0.3, 4.4, mat(0x7a5c3a)); wall(-1.1, 4.0, -0.1, 4.8);
-  box(scene, 0.55, 0.06, 0.4, -0.6, 0.63, 4.4, mat(0xe8e0c8, 1));   /* the stack */
+  const news = new THREE.Group(); news.visible = false; scene.add(news);   /* the newsboy's crate belongs to Chapter 5 only: hidden (and not a wall) before then */
+  const newsWall = [-1.1, 4.0, -0.1, 4.8];
+  const setNews = (on) => { news.visible = on; const i = WALLS.indexOf(newsWall); if (on && i < 0) WALLS.push(newsWall); if (!on && i >= 0) WALLS.splice(i, 1); };
+  box(news, 0.9, 0.6, 0.6, -0.6, 0.3, 4.4, mat(0x7a5c3a));
+  box(news, 0.55, 0.06, 0.4, -0.6, 0.63, 4.4, mat(0xe8e0c8, 1));   /* the stack */
   const paperSheet = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshStandardMaterial({ map: pageTexture(), roughness: 1 }));
-  const pivot = new THREE.Group(); pivot.position.set(-0.6, 0, 4.4); pivot.rotation.y = Math.PI; pivot.add(paperSheet); scene.add(pivot);   /* turned to face the yard (north), so the page reads the right way round for the camera in front of it */
+  const pivot = new THREE.Group(); pivot.position.set(-0.6, 0, 4.4); pivot.rotation.y = Math.PI; pivot.add(paperSheet); news.add(pivot);   /* turned to face the yard (north), so the page reads the right way round for the camera in front of it */
   const flock = new THREE.Group(); flock.visible = false; scene.add(flock);
   const birds = []; for (let i = 0; i < 7; i++) { const c = makeCrow(); c.scale.setScalar(1.6); flock.add(c); birds.push(c); }
   /* what the looks move (engine/lookshot.js: k runs 0 as found to 1 changed): the crow turns its bare head toward you and shakes out its wings,
@@ -148,5 +151,5 @@ export function buildYard(root) {
     bell: [-0.95, -2], crowPost: [6.4, 10],
   };
   reveal.paper(0); reveal.sky(0);
-  return { ground, WALLS, spots, bell, crow, reveal, group: scene };
+  return { ground, WALLS, spots, bell, crow, reveal, group: scene, setNews };
 }

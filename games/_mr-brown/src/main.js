@@ -20,6 +20,9 @@ import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
+import { renderFramed } from '../../../engine/cine.js';
+import { sunShadow } from '../../../engine/sunshadow.js';
+import { touchFirst } from '../../../engine/device.js';
 import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
@@ -55,12 +58,15 @@ const sky = makeSky(); scene.add(...sky.objects);   /* one sky for every game (e
 scene.add(hillRange({ radius: 190, depth: 90, height: 62, seed: 4 }));
 const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
+const FAST = typeof __DEV__ !== 'undefined' && __DEV__ && new URLSearchParams(location.search).has('fast');   /* dev only: ?fast skips shadows and the graded picture, for the automated runs in a browser with no graphics card */
+const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });   /* real sun shadows on computers; a phone pays nothing (engine/sunshadow.js) */
 /* dusk (Chapter 4): a low orange sun, a darker rose-blue sky, softer light on the faces (engine/look.js has the shared graded looks; this is the simple version) */
 let lightMode = 'noon';
 function setLight(mode) {
   lightMode = mode;
   const L = { noon: [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.6, [-14, 34, 10], 0x9fd0ea, 0xd6e6e8], dusk: [0xc9b8d8, 0x6a4a3a, 1.05, 0xff9a55, 1.5, [40, 9, -4], 0xd98c6a, 0xc99a82], morning: [0xfff0d8, 0xa88a60, 1.35, 0xffd9a0, 2.2, [30, 14, 8], 0xbcd9ea, 0xe6dcc8] }[mode];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]); scene.background.set(L[6]); scene.fog.color.set(L[7]);
+  SH.relight();
   const K = { noon: [0x3f86c9, 0xcfe3ee, 0, 0, 1], morning: [0x6aa5d6, 0xf3dfc4, 0, 0, 1], dusk: [0x3d3a6a, 0xf0a273, 0.25, 0.3, 0.7] }[mode]; sky.setSky(...K);
 }
 const setDusk = (on) => setLight(on ? 'dusk' : 'noon');
@@ -289,10 +295,10 @@ function setCast(ch) {
 /* put everyone back where the cast list first has them (dev tests use this after trying each chapter) */
 function resetCast() { for (const p of Object.values(P)) { const c = CAST[p.id]; p.place = c.place || 'yard'; p.x = c.at[0]; p.z = c.at[1]; p.m.position.set(c.at[0], 0, c.at[1]); p.m.rotation.y = c.face || 0; } }
 function startChapter5() {
-  closeAll(); setCast(5); setLight('morning'); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50);
+  closeAll(); setCast(5); setLight('morning'); Y.setNews(true); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50);
 }
 function startChapter6() {
-  closeAll(); setCast(6); setLight('noon'); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); setStage(60);
+  closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); setStage(60);
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
 function riff() {
@@ -361,7 +367,7 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
-  makeCrowd(byBase); makeLife(byBase);
+  makeCrowd(byBase); makeLife(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
 });
@@ -377,12 +383,12 @@ async function devTests() {
     const PL = { yard: { g: Y.group, walls: Y.WALLS, b: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: Y.spots.start, acts: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }, { label: 'paper look', x: -0.6, z: 3.4, r: 3.2 }] }, lane: { g: LANE.group, walls: LANE.WALLS, b: { x0: -22, x1: 22, z0: -3.5, z1: 3.5 }, start: LANE.spots.start, acts: [{ label: 'radio look', x: -0.4, z: -0.2, r: 3.4 }] }, parade: { g: PAR.group, walls: PAR.WALLS, b: { x0: -40, x1: 42, z0: -4, z1: 4 }, start: PAR.spots.start, acts: [{ label: 'shoe look', x: 21.6, z: 1.5, r: 3.4 }, { label: 'tracks look', x: 10, z: 1.6, r: 3.4 }] } };
     const PLACE_OF = { 1: 'yard', 2: 'lane', 3: 'parade', 4: 'parade', 5: 'yard', 6: 'lane' };
     for (const ch of [1, 2, 3, 4, 5, 6]) {
-      setCast(ch); const name = PLACE_OF[ch], sp = PL[name]; setPlace(name);
+      setCast(ch); Y.setNews(ch === 5); const name = PLACE_OF[ch], sp = PL[name]; setPlace(name);
       const people = Object.values(P).filter((p) => p.place === name).map(pp);
       const r = auditPlace({ passage: false, props: false, id: name, snap: snapMeshes(sp.g, { shown: true }), npcs: people, people, walls: sp.walls, groundAt: () => 0, bounds: sp.b, start: { x: sp.start[0], z: sp.start[1] }, actions: [...sp.acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
       const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT chapter ' + ch + ' (' + name + ') ' + errs.length, ...errs);
     }
-    resetCast(); setPlace('yard');
+    resetCast(); Y.setNews(false); setPlace('yard');
   }
   if (test === 'flow' || all) {
     const r = flowTest(STORY, { place: (st) => { setCast(chapterOfStage(st)); setPlace(st >= 60 ? 'lane' : st >= 50 ? 'yard' : st >= 30 ? 'parade' : st >= 20 ? 'lane' : 'yard'); }, start: (st) => (st >= 60 ? [LANE.spots.start[0] + 12, 0] : st >= 50 ? Y.spots.start : st >= 40 ? [-8, 0] : st >= 30 ? PAR.spots.start : st >= 20 ? LANE.spots.start : Y.spots.start) }); resetCast(); setPlace('yard'); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
@@ -471,9 +477,9 @@ function frame(t) {
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
-  if (LS.tick(dt)) { renderer.render(scene, camera); return; }   /* a look drives the camera */
+  if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }   /* a look drives the camera */
   camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
-  renderer.render(scene, camera);
+  SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);   /* the shared graded picture (engine/look.js) through the shared frame draw */
 }
 requestAnimationFrame(frame);
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
