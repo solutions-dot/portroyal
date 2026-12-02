@@ -427,10 +427,10 @@ function deck({ night = false } = {}) {
   person(Q, "bonny", "bonny", -1.9, 2.2, face(-1.9, 2.2, 0, 3), { kind: "watch", at: [-20, 10], idles: ["Idle"], react: ["HeadTurn", "Shrug"], every: [6, 10] });
   person(Q, "eaton", "eaton", -1.7, 0.6, face(-1.7, 0.6, 0, 1), { kind: "watch", at: [0, 1], idles: ["IdleM"], react: ["HeadTurn", "Shrug"], every: [6, 10] });
   person(Q, "barnet", "barnet", -1.9, 6.3, face(-1.9, 6.3, 0.5, 4), { kind: "watch", at: [0, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
-  crowd(Q, "sp_seaman", -1.2, -5.6, face(-1.2, -5.6, 8, -30), { kind: "watch", at: [10, -60], react: ["HeadTurn", "LookAround"], every: [5, 9] });
-  crowd(Q, "sp_seaman3", 0.9, -4.3, face(0.9, -4.3, 2.4, -4.5), { kind: "work", clips: ["PickUp", "IdleM", "WipeSweat"], work: [5, 9], face: [2.4, -4.5] });
+  crowd(Q, "pn_crew1", -1.2, -5.6, face(-1.2, -5.6, 8, -30), { kind: "watch", at: [10, -60], react: ["HeadTurn", "LookAround"], every: [5, 9] });
+  crowd(Q, "pn_crew2", 0.9, -4.3, face(0.9, -4.3, 2.4, -4.5), { kind: "work", clips: ["PickUp", "IdleM", "WipeSweat"], work: [5, 9], face: [2.4, -4.5] });
   crowd(Q, "sp_docker2", -1.0, 5.6, Math.PI, { kind: "work", between: [[-1.0, 5.6], [-1.0, 3.9]], walk: "Walk", idle: "IdleM" });
-  crowd(Q, "hx_townwoman", 1.8, -3.6, face(1.8, -3.6, 1.0, -2.5), { kind: "watch", at: [0, 1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
+  crowd(Q, "pn_read", 1.8, -3.6, face(1.8, -3.6, 1.0, -2.5), { kind: "watch", at: [0, 1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
   Q.keepOff = [{ at: [0.35, 6.2], r: 0.8 }, { at: [1.25, 1.1], r: 0.8 }, { at: [-1.2, 8.2], r: 0.8 }, { at: [1.4, -1.0], r: 0.8 }, { at: [0.6, 5.0], r: 0.7 }];
   return Q;
 }

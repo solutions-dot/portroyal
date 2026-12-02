@@ -1,6 +1,6 @@
-/* The people of 1720. STAND-IN BODIES (docs/games/pirates-negril.md, "Making it fun"): no body of 1720 has been built yet, so each person wears the
-   closest body already made: the men of 1799 (tools/shark-papers/people) and the women of 1773 and the 1830s (Hutchinson, Rose Hall). The pirate women
-   in men's jackets, long trousers and head handkerchiefs (Dorothy Thomas, 1721 record) are the first bodies to build.
+/* The people of 1720. OWN BODIES (tools/pirates-negril/people, `pn_`): Anne Bonny and Mary Read in men's jackets, long trousers and head handkerchiefs (Dorothy Thomas, 1721
+   record), Captain Rackam, and two of his crew. STAND-INS, still to build: everyone else wears the men of 1799 (tools/shark-papers/people) and Dorothy Thomas the
+   woman of 1773 (Hutchinson's hx_juba).
    Real: Captain Thomas Dillon, John Rackam, George Fetherston, Anne Bonny, John Eaton, Captain Jonathan Barnet, Dorothy Thomas, William Norris (the court's
    Register) and Mary Read. Fictional: Uncle Abel the shipwright, Hosea the mate, Tam (you) and everyone in the background. */
 export const CAST = {
@@ -8,8 +8,8 @@ export const CAST = {
   dillon: { base: "sp_merchant", sex: "m", who: "Captain Dillon", idle: "IdleM" },
   hosea: { base: "sp_ben", sex: "m", who: "Hosea", idle: "IdleM" },
   fetherston: { base: "sp_seaman2", sex: "m", who: "Mr Fetherston", idle: "IdleM" },
-  rackam: { base: "sp_cato", sex: "m", who: "Captain Rackam", idle: "IdleM" },
-  bonny: { base: "rh_cousin", sex: "f", who: "Anne Bonny" },
+  rackam: { base: "pn_rackam", sex: "m", who: "Captain Rackam", idle: "IdleM" },
+  bonny: { base: "pn_bonny", sex: "f", who: "Anne Bonny" },
   eaton: { base: "sp_seaman4", sex: "m", who: "John Eaton", idle: "IdleM" },
   barnet: { base: "sp_briggs", sex: "m", who: "Captain Barnet", idle: "IdleM" },
   clerk: { base: "sp_clerk", sex: "m", who: "Mr Norris", idle: "IdleM" },
@@ -26,6 +26,8 @@ export const CROWD = {
   sp_merchant: { sex: "m", idle: "IdleM" },
   sp_merchant2: { sex: "m", idle: "IdleM" },
   sp_briggs: { sex: "m", idle: "IdleM" },
-  hx_townwoman: { sex: "f" },
+  pn_read: { sex: "f" },
+  pn_crew1: { sex: "m", idle: "IdleM" },
+  pn_crew2: { sex: "m", idle: "IdleM" },
 };
 export const BASES = [...new Set([...Object.values(CAST).map((x) => x.base), ...Object.keys(CROWD)])];
