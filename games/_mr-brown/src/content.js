@@ -219,7 +219,7 @@ export const LOOKS = {
     say: ['In the dust of the road there are wheel marks.', 'One line. Then three. Then none.'], lines: ['Wheel marks in a road can mean many things. A cart, a bicycle, a barrow.'], page: 'record' },
   dusk: { sound: 'wind', view: { p: [9.9, 1.5, 0.3], look: [9.9, 3.4, 4.7], fov: 46 }, act: 5, line: 3.2,
     say: ['By dusk the road is quiet. The John Crows settle on a roof, very ordinary.', 'One of them turns and looks at you. It does not say a word.'], lines: [] },
-  surge: { sound: 'steps', view: { p: [6, 1.3, 4.7], look: [-1, 1.3, -0.5], fov: 52 }, act: 4.5, line: 2.6,
+  surge: { sound: 'steps', view: { p: [6, 1.3, 4.7], look: [-1, 1.3, -0.5], fov: 52 }, act: 4.5, line: 2.2,
     say: ['The whole crowd turns at once.', 'Down the road it rolls like water: shoes, hats, a barrow, a laughing bus conductor.', 'Then, for a moment, everything goes quiet.'], lines: [] },
   tale: { sound: 'wind', view: { p: [14, 1.5, 4.6], look: [14, 1.1, -0.4], fov: 46 }, act: 7, line: 3.2,
     say: ['This is how the crowd tells it.', 'A coffin on three wheels. Three John Crows in coats.', 'The little crow in red takes off his hat. "Excuse me. Do you know Mr Brown?"', 'A wheel rolls over a boy\'s foot. "Oh! So sorry."', 'Then the colour comes back. It is only a road.'], lines: [] },

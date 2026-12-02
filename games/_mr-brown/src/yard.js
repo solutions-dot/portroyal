@@ -31,14 +31,30 @@ function pageTexture() {
 
 /* a John Crow (turkey vulture): black body, bare red-grey head, pale beak. A stand-in made of simple shapes, shared by the yard and the tale. */
 export function makeCrow() {
+  /* A turkey vulture, the Jamaican John Crow: a small bare red head with a grey nape, a pale hooked bill, dark brown-black plumage, silvery flight feathers
+     along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids (no photograph or model has been used yet: rule 3, to do).
+     Parts the scenes move: 'head', 'neck', 'wingL', 'wingR' (each wing is hinged at the shoulder and extends outward; rotation.z -1.25 is folded, about -0.1 spread). */
   const crow = new THREE.Group();
-  const black = mat(0x1a1a1c, 0.85), skin = mat(0xa6564a, 0.8), beak = mat(0xe9dfc8, 0.7);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), black); body.scale.set(1, 1.15, 1.7); body.rotation.x = -0.45; body.position.set(0, 0.2, 0); crow.add(body);
-  for (const s of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.62), black); wing.position.set(0.16 * s, 0.22, 0.02); wing.rotation.set(-0.45, 0, -0.18 * s); wing.name = s < 0 ? 'wingL' : 'wingR'; crow.add(wing); }
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.26, 8), skin); neck.position.set(0, 0.46, -0.2); neck.rotation.x = 0.55; crow.add(neck);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin); head.position.set(0, 0.58, -0.3); head.name = 'head'; crow.add(head);
-  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), beak); bk.rotation.x = -Math.PI / 2 - 0.35; bk.position.set(0, 0.55, -0.4); crow.add(bk);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.34), black); tail.position.set(0, 0.07, 0.4); tail.rotation.x = 0.2; crow.add(tail);
+  const plume = mat(0x1f1915, 0.9), plume2 = mat(0x2c241e, 0.9), flight = mat(0x6e6a66, 0.8), skin = mat(0xb04a3c, 0.8), nape = mat(0x8c8a88, 0.8), beak = mat(0xefe6cf, 0.6), leg = mat(0xc9a19a, 0.8), dark = mat(0x0b0b0b, 0.5);
+  const ell = (r, sx, sy, sz, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); parent.add(o); return o; };
+  const bx = (w, h, d, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
+  ell(0.2, 1.0, 0.95, 1.7, plume, 0, 0.3, 0.02); ell(0.16, 0.95, 0.8, 1.2, plume2, 0, 0.26, -0.12);   /* the body and the breast */
+  ell(0.1, 1.5, 0.9, 1.0, plume2, 0, 0.4, -0.27);   /* the ruff of dark feathers at the base of the neck */
+  for (let i = -2; i <= 2; i++) { const f = bx(0.055, 0.015, 0.3, i % 2 ? plume : plume2, i * 0.045, 0.2, 0.46); f.rotation.y = i * 0.09; f.rotation.x = 0.12; }   /* the tail, a fan of five feathers */
+  const neck = new THREE.Group(); neck.name = 'neck'; neck.position.set(0, 0.42, -0.3); crow.add(neck);
+  const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.22, 10), nape); nk.position.set(0, 0.09, -0.04); nk.rotation.x = 0.5; neck.add(nk);
+  const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.2, -0.1); neck.add(head);
+  ell(0.055, 0.9, 0.95, 1.25, skin, 0, 0, 0, head);   /* the small bare head */
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.11, 8), beak); bk.rotation.x = -Math.PI / 2 - 0.1; bk.position.set(0, -0.012, -0.095); head.add(bk);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.035, 6), beak); tip.rotation.x = -Math.PI / 2 + 0.8; tip.position.set(0, -0.03, -0.15); head.add(tip);   /* the hook */
+  for (const sx of [-1, 1]) ell(0.011, 1, 1, 1, dark, 0.034 * sx, 0.012, -0.045, head);   /* the eyes */
+  for (const s2 of [-1, 1]) {   /* the wings: coverts, then the silvery flight feathers, each hinged at the shoulder */
+    const w = new THREE.Group(); w.name = s2 < 0 ? 'wingL' : 'wingR'; w.position.set(0.17 * s2, 0.36, -0.02); w.scale.x = s2; w.rotation.z = -1.25; crow.add(w);
+    bx(0.62, 0.035, 0.3, plume, 0.31, 0, 0, w); bx(0.5, 0.02, 0.2, flight, 0.4, -0.015, 0.2, w);   /* coverts; flight feathers behind them */
+    for (let i = 0; i < 5; i++) { const f = bx(0.16, 0.012, 0.045, flight, 0.62 + i * 0.012, -0.012, 0.1 - i * 0.07, w); f.rotation.y = (i - 2) * 0.1; }   /* the fingered tips */
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.2, 6), leg); lg.position.set(0.07 * s2, 0.08, 0.04); lg.rotation.z = s2 * 0.05; crow.add(lg);   /* the leg */
+    bx(0.06, 0.012, 0.11, leg, 0.075 * s2, -0.012, -0.015);
+  }
   return crow;
 }
 
@@ -118,9 +134,9 @@ export function buildYard(root) {
      the bell swings on its post and settles */
   const headM = crow.getObjectByName('head'), wL = crow.getObjectByName('wingL'), wR = crow.getObjectByName('wingR');
   const reveal = {
-    crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); headM.rotation.y = -0.9 * Math.min(1, k * 1.4); headM.rotation.z = 0.25 * e; wL.rotation.z = 0.18 + 0.7 * e; wR.rotation.z = -0.18 - 0.7 * e; },
+    crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); headM.rotation.y = -0.9 * Math.min(1, k * 1.4); headM.rotation.z = 0.25 * e; wL.rotation.z = -1.25 + 0.9 * e; wR.rotation.z = -1.25 + 0.9 * e; },
     paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.55 * u, 0.25 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); },
-    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 5 + (i % 3) * 2.2; c.position.set(r * Math.cos(a), 9 + (i % 4) * 0.9, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; const f = Math.sin(k * 60 + i) * 0.5; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = 0.5 + f; if (wr) wr.rotation.z = -0.5 - f; }); },
+    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 5 + (i % 3) * 2.2; c.position.set(r * Math.cos(a), 9 + (i % 4) * 0.9, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; const f = Math.sin(k * 60 + i) * 0.5; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = -0.12 + f * 0.8; if (wr) wr.rotation.z = -0.12 + f * 0.8; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };
   const spots = {

@@ -7,7 +7,7 @@ import { hudTidy } from '../../../engine/hud.js';
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, AU } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
@@ -55,7 +55,9 @@ scene.add(hillRange({ radius: 190, depth: 90, height: 62, seed: 4 }));
 const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
 /* dusk (Chapter 4): a low orange sun, a darker rose-blue sky, softer light on the faces (engine/look.js has the shared graded looks; this is the simple version) */
+let lightMode = 'noon';
 function setLight(mode) {
+  lightMode = mode;
   const L = { noon: [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.6, [-14, 34, 10], 0x9fd0ea, 0xd6e6e8], dusk: [0xc9b8d8, 0x6a4a3a, 1.05, 0xff9a55, 1.5, [40, 9, -4], 0xd98c6a, 0xc99a82], morning: [0xfff0d8, 0xa88a60, 1.35, 0xffd9a0, 2.2, [30, 14, 8], 0xbcd9ea, 0xe6dcc8] }[mode];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]); scene.background.set(L[6]); scene.fog.color.set(L[7]);
   const K = { noon: [0x3f86c9, 0xcfe3ee, 0, 0, 1], morning: [0x6aa5d6, 0xf3dfc4, 0, 0, 1], dusk: [0x3d3a6a, 0xf0a273, 0.25, 0.3, 0.7] }[mode]; sky.setSky(...K);
@@ -189,16 +191,25 @@ function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   for (let i = 0; i < 16; i++) {
-    const base = rnd(i, 1) < 0.5 ? 'sel_crowdman66_crowd' : 'sel_crowdwoman66_crowd', m = makeBody(cloneBody(byBase[base].scene));
-    m.scale.setScalar(0.9 + rnd(i, 2) * 0.14); const x0 = 14 + i * 1.3 + rnd(i, 3) * 1.5, z0 = -3 + rnd(i, 4) * 6; m.userData.run = { x0, z0 }; m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
+    const base = CROWD_BASES[Math.floor(rnd(i, 1) * CROWD_BASES.length) % CROWD_BASES.length], m = makeBody(cloneBody(byBase[base].scene));
+    const TN = [[1, 1, 1], [0.78, 0.88, 1.18], [1.18, 1.0, 0.78], [0.84, 1.1, 0.86], [1.12, 0.84, 1.0], [0.92, 0.92, 0.92]][i % 6];   /* a different cloth colour for each runner (the same body in a different tint) */
+    m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(TN[0], TN[1], TN[2]); } });
+    m.scale.setScalar(0.9 + rnd(i, 2) * 0.14); const x0 = 14 + i * 1.3 + rnd(i, 3) * 1.5, z0 = -3 + rnd(i, 4) * 6; m.userData.run = { x0, z0, sp: 0.9 + rnd(i, 5) * 0.25, wob: rnd(i, 6) * 6 }; m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
     PAR.crowdRoot.add(m); animate(m, 'Run'); crowd.push(m);
   }
 }
-const surgeAt = (k) => { PAR.crowdRoot.visible = k > 0.005 && k < 0.995; for (const m of crowd || []) { const r = m.userData.run; m.position.set(r.x0 - 44 * k, 0, r.z0); } };
+let litterOn = false;
+const showLitter = (on) => { litterOn = on; for (const it of PAR.litter) it.m.visible = on; };
+const surgeAt = (k) => {
+  const kk = Math.max(0, Math.min(1, (k - 0.06) / 0.5)); let front = 99;   /* the crowd runs past in a quick burst early in the scene (about 6 m a second), then the road is quiet */
+  PAR.crowdRoot.visible = kk > 0.002 && kk < 0.998;
+  for (const m of crowd || []) { const r = m.userData.run, x = r.x0 - 70 * kk * r.sp; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x); }
+  for (const it of PAR.litter) it.m.visible = kk >= 0.998 || (kk > 0.002 && it.x > front - 1.0 && it.x < 36);   /* each thing is dropped as the crowd passes it */
+};
 async function surgeThenTale() {
-  const S1 = LOOKS.surge, T = LOOKS.tale; busy = true;
+  const S1 = LOOKS.surge, T = LOOKS.tale; busy = true; surging = true;
   await LS.play({ view: S1.view, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
-  await LS.back(); PAR.crowdRoot.visible = false;
+  await LS.back(); PAR.crowdRoot.visible = false; surging = false; showLitter(true);
   canvas.style.filter = 'sepia(.75) saturate(.55) contrast(1.08) brightness(.95)';   /* the crowd's tale is told in grey-gold light, so you always know it is the telling (docs/games/folklore.md) */
   await LS.play({ view: T.view, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
   canvas.style.filter = ''; await LS.back(); unlock('crowd'); setStage(33);
@@ -276,7 +287,7 @@ function chapterEnd6() {
   setTimeout(() => card('Mr Brown, 1970 is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
 }
 function startChapter4() {
-  closeAll(); setCast(4); setPlace('parade'); setDusk(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
+  closeAll(); setCast(4); setPlace('parade'); setDusk(true); showLitter(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
 }
 function runSort() {
   keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
@@ -293,7 +304,7 @@ function chapterEnd4() {
   setTimeout(() => card('Chapter 4 is finished!', ['Nobody saw it. Everybody has a story.', 'Now it is morning, and the story is in print.'], [['Chapter 5: The Morning Paper', startChapter5], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function startChapter3() {
-  closeAll(); setCast(3); setLight('noon'); setPlace('parade'); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
+  closeAll(); setCast(3); setLight('noon'); setPlace('parade'); showLitter(false); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
 }
 function chapterEnd3() {
   setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Now you find out what people really saw.'], [['Chapter 4: Nobody Saw It', startChapter4], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -312,14 +323,15 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading ---------- */
-const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), 'sel_crowdman66_crowd', 'sel_crowdwoman66_crowd'])];
+const CROWD_BASES = ['sel_crowdman66_crowd', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdwoman66_crowd', 'sel_crowdwoman66_b_crowd', 'sel_crowdwoman66_c_crowd', 'sel_crowdwoman66_d_crowd'];   /* eight different people from Selassie's crowd, each with their own clothes */
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES])];
 Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
@@ -375,6 +387,18 @@ async function devTests() {
   const el = $('autolog'); el.hidden = false; el.textContent = (el.textContent ? el.textContent + '\n' : '') + out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
 }
 
+/* ---------- sound with a place (engine/audio.js beds and one-shots, rule: every place has sound under it) ---------- */
+/* each place and hour has its own steady bed (wind, traffic, crowd, crickets) and now and then a far-off sound: birds by day, a dog or a car or a horn, crickets at dusk */
+const BEDS_BY = { yard: { wind: 0.14, traffic: 0.08 }, lane: { wind: 0.1, traffic: 0.07, crowd: 0.04 }, parade: { traffic: 0.2, crowd: 0.1, wind: 0.06 } };
+let nextSound = 4, bedT = 0;
+function ambientSound(now, dt) {
+  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
+  if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
+  const r = Math.random();
+  if (lightMode !== 'dusk' && r < 0.45) chirp(); else if (place === 'lane' && r < 0.7) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
+}
+let surging = false;   /* true while the Surge look plays: the crowd bed swells */
+
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;
 function frame(t) {
@@ -410,7 +434,7 @@ function frame(t) {
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
   if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += 4.8 * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); } if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
-  hintTick(quiet);
+  hintTick(quiet); ambientSound(t / 1000, dt);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);

@@ -40,7 +40,7 @@ export function buildParade(root) {
   for (const [x, z, seed] of [[29.5, -10.8, 2], [38, -9, 4], [38, 9, 6], [29.5, 10.8, 8]]) { const t = seed % 4 === 2 ? planeTree(7, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
-  for (const [model, x, z, ry, colour] of [['fordAnglia', -17, 2.95, Math.PI, 0x6b8f9a], ['mini', 3, -2.95, 0, 0x9c2f2a], ['morrisMinor', -8, -2.95, 0, 0x4a5b3f], ['mini', 14.5, 2.95, Math.PI, 0xd8cfae]]) {
+  for (const [model, x, z, ry, colour] of [['fordAnglia', -17, 2.95, Math.PI, 0x6b8f9a], ['mini', 3, -2.95, 0, 0x9c2f2a], ['morrisMinor', -8, -2.95, 0, 0x4a5b3f], ['mini', -2.5, 2.95, Math.PI, 0xd8cfae]]) {
     const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
   }
   /* a bench and two lamp posts in Parade */
@@ -53,7 +53,9 @@ export function buildParade(root) {
   box(1.9, 0.5, 0.7, 0, 0.55, 0, mat(0x2a1c14, 0.7), coffin); box(1.95, 0.08, 0.75, 0, 0.84, 0, mat(0x3a281c, 0.6), coffin);
   for (const hx of [-0.5, 0.5]) box(0.28, 0.05, 0.06, hx, 0.62, 0.37, mat(0xb08a2c, 0.35, { metalness: 0.6 }), coffin);
   const wheels = [];
-  for (const [wx, wz] of [[0.75, 0.38], [-0.75, 0.38], [-0.75, -0.38]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 18), mat(0x1c1c1e, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.26, wz); coffin.add(w); wheels.push(w); }
+  for (const [wx, wz] of [[0.75, 0.38], [-0.75, 0.38], [-0.75, -0.38]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.1, 18), mat(0x1c1c1e, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(wx, 0.26, wz); coffin.add(w); wheels.push(w);
+    for (const [sx, sz] of [[0.5, 0.05], [0.05, 0.5]]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.12, sz), mat(0x8a8478, 0.7)); w.add(sp); }   /* spokes, so the turning shows */
+  }
   box(0.1, 0.1, 0.1, 0.75, 0.26, 0, mat(0x1c1c1e), coffin);   /* the front wheel's axle, so a lone wheel is held */
   const crows = [];
   for (const [cx, big, coat] of [[-0.55, 1, 0x1f2430], [0.55, 1, 0x1f2430], [0, 0.7, 0xb0362e]]) {
@@ -74,15 +76,22 @@ export function buildParade(root) {
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
   for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, 0.02, z); const m = box(len, 0.01, 0.07, len / 2, 0, 0, mat(0x2a2926, 1), pivot); tracks.add(pivot); strips.push({ pivot, len }); }
   const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = makeCrow(); c.position.set(x, 3.14, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
+  const litter = [];
+  const drop = (m, x, z, ry = 0) => { m.position.set(x, m.position.y, z); m.rotation.y = ry; m.visible = false; g.add(m); litter.push({ m, x }); };
+  for (const [x, z, ry] of [[24, -1.4, 0.4], [21, 2.2, 2.0], [17.5, -0.4, 4.1], [14.2, 1.1, 1.2], [11.6, -2.3, 5.2], [9.4, 2.6, 0.2]]) { const sh = new THREE.Group(); box(0.3, 0.05, 0.12, 0, 0.025, 0, mat(0x2a2018), sh); box(0.22, 0.1, 0.11, -0.03, 0.1, 0, mat(0x4a3322), sh); drop(sh, x, z, ry); }
+  for (const [x, z] of [[18.6, 1.8], [12.8, -1.7]]) { const hat = new THREE.Group(); const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 16), mat(0x8a7a5a)); brim.position.y = 0.01; hat.add(brim); const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.12, 14), mat(0x8a7a5a)); crown.position.y = 0.08; hat.add(crown); drop(hat, x, z); }
+  { const bag = new THREE.Group(); box(0.3, 0.2, 0.1, 0, 0.1, 0, mat(0x6a2a2a), bag); drop(bag, 15.8, -1.2, 0.8); }
+  for (const [x, z] of [[19.2, -1.9], [19.5, -1.5], [19.8, -2.0]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); o.scale.y = 0.95; o.position.y = 0.09; drop(o, x, z); }
   const crowdRoot = new THREE.Group(); g.add(crowdRoot);   /* the game puts the running crowd in here */
   const reveal = {
     tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, 0, -0.4); coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
-      crows[2].children.find((c) => c.name === 'head') && (crows[2].children.find((c) => c.name === 'head').rotation.z = Math.sin(k * Math.PI * 3) * 0.3); hat.visible = k < 0.55 || k > 0.8; },
+      { const hd = crows[2].getObjectByName('head'); if (hd) hd.rotation.z = Math.sin(k * Math.PI * 3) * 0.3; } hat.visible = k < 0.55 || k > 0.8; },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
-    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.14 + (1 - t) * 2.2; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = 0.18 + fl; if (wr) wr.rotation.z = -0.18 - fl; const h = c.getObjectByName('head'); if (h) h.rotation.y = i === 1 ? Math.max(0, k - 0.6) * -4.5 : 0; }); },
+    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.14 + (1 - t) * 2.2; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; const h = c.getObjectByName('head'); if (h) h.rotation.y = i === 1 ? Math.max(0, k - 0.6) * -4.5 : 0; }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
   };
-  reveal.shoe(0); reveal.tracks(1); reveal.dusk(0);
+  reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);
   const spots = { start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
-  return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe };
+  return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe, litter };
 }
