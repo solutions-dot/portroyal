@@ -18,6 +18,8 @@ import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
+import { snapMeshes, auditPlace } from '../../../engine/audit.js';
+import { flowTest } from '../../../engine/story.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
 import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL } from './content.js';
@@ -176,9 +178,29 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, get stage() { return stage; }, guide, S };
+  if (DEV) { window.__mb = { state, STORY, P, startTalk: (id) => startTalk(P[id]), setStage, get stage() { return stage; }, guide, S }; devTests(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
+
+/* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
+function devTests() {
+  const test = new URLSearchParams(location.search).get('test'); if (!test) return;
+  const out = []; let n = 0;
+  if (test === 'audit' || test === 'all') {
+    const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
+    const people = Object.values(P).map(pp);
+    const r = auditPlace({
+      passage: false, props: false, id: 'yard', snap: snapMeshes(Y.group), npcs: people, people, walls: WALLS, groundAt: () => 0,
+      bounds: { x0: -34, x1: 34, z0: -30, z1: 32 }, start: { x: Y.spots.start[0], z: Y.spots.start[1] },
+      actions: [{ label: 'crow look', x: 6.4, z: 9.2, r: 3.4 }, ...Object.values(P).map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))],
+    });
+    const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT yard ' + errs.length, ...errs);
+  }
+  if (test === 'flow' || test === 'all') {
+    const r = flowTest(STORY, { place: () => {}, start: () => [Y.spots.start[0], Y.spots.start[1]] }); n += r.issues ? r.issues.length : 0; out.push('FLOW ' + (r.issues ? r.issues.length : '?'));
+  }
+  let el = $('autolog'); el.hidden = false; el.textContent = (el.textContent ? el.textContent + '\n' : '') + out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
+}
 
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;

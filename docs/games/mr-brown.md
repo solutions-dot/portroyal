@@ -92,6 +92,8 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 - The fence reads as a dark grey wall in the distance.
 - No voices yet. (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
 
+**Checks wired (2 December 2026, dev build):** `?test=audit` (place audit) reports 0 for the yard after three real faults were fixed (a floating board, a bell hanging inside its post, a flavour line naming another person); `?test=flow` reports FLOW 0. **Not wired yet:** `?test=held`, `layout` (four sizes), `cloth`, `walkers`, `skin`, `resume`, and the autoplayer.
+
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do

@@ -36,7 +36,7 @@ export const TALKS = {
 
 /* short lines for anyone you have already heard, or who is not needed now: they never send you anywhere (docs/STANDARD.md, "Story flow") */
 export const FLAVOUR = {
-  winnie: ['Three! I counted!', 'Do not tell Miss Lyn I said so.'],
+  winnie: ['Three! I counted!', 'Do not tell the teacher I said so.'],
   lyn: ['Mm. Your seat, please.', 'The bell rings soon.'],
   ivy: ['Sit, child. The shade is free.', 'Stories do change.'],
 };
@@ -53,7 +53,7 @@ export const STEPS = {
 export const LOOKS = {
   crow: { label: 'Look at the John Crow', sound: 'cloth', view: { p: [5.5, 2.75, 7.9], look: [6.4, 2.55, 10], fov: 32 }, act: 2.6,
     say: ['A John Crow sits on the fence. It has been listening too.'], lines: ['John Crows are real birds. They keep towns clean.'] },
-  bell: { sound: 'bell', view: { p: [-3.4, 2.6, 0.6], look: [-1.5, 2.55, -2], fov: 40 }, act: 3.4,
+  bell: { sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },
 };
 export const NAMES = { winnie: 'Winnie', lyn: 'Miss Lyn', ivy: 'Granny Ivy' };

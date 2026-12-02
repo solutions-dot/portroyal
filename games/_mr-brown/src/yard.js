@@ -13,7 +13,8 @@ import * as THREE from 'three';
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
 
-export function buildYard(scene) {
+export function buildYard(root) {
+  const scene = new THREE.Group(); root.add(scene);   /* the whole place in one group, so the audits can snapshot it without the people */
   const WALLS = [];
   const wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
 
@@ -41,7 +42,6 @@ export function buildYard(scene) {
   }
   box(scene, 1.4, 2.3, 0.12, 2.8, 1.15, -9.94, green);              /* the classroom door */
   for (let i = 0; i < 3; i++) box(scene, 3.4, 0.16, 0.5, 2.8, 0.08 + i * 0.16, -9.4 + (2 - i) * 0.5 - 0.5, mat(0xc4baa0));   /* steps */
-  box(scene, 8, 0.12, 0.12, -9, 2.9, -9.7, mat(0x6b5a40));          /* a painted board, blank: no words yet */
 
   /* the fence along the road: zinc sheets with a gate gap at x -1.8 to 3.0 */
   const sheet = mat(0xbcc5c7, 0.65, { metalness: 0.05 });
@@ -64,10 +64,10 @@ export function buildYard(scene) {
   /* the school bell: a post with a brass bell, swung by hand or by a rope */
   const post = box(scene, 0.2, 3.0, 0.2, -1.5, 1.5, -2, mat(0x5b4a38)); wall(-1.7, -2.2, -1.3, -1.8);
   box(scene, 1.3, 0.14, 0.14, -1.5, 3.0, -2, mat(0x5b4a38));
-  const bell = new THREE.Group(); bell.position.set(-1.5, 2.9, -2); scene.add(bell);
+  const bell = new THREE.Group(); bell.position.set(-0.95, 2.93, -2); scene.add(bell);   /* hangs from the crossbeam, clear of the post */
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.32, 0.42, 20, 1, true), mat(0xb08a2c, 0.35, { metalness: 0.8, side: THREE.DoubleSide }));
-  cup.position.y = -0.25; bell.add(cup);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(0x7a5f1c, 0.4, { metalness: 0.7 })); knob.position.y = -0.03; bell.add(knob);
+  cup.position.y = -0.3; bell.add(cup);
+  const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), mat(0x6a5a3a, 0.6)); yoke.position.y = -0.04; bell.add(yoke);   /* the bracket the bell hangs from, from the crossbeam to its top */
 
   /* a long bench in the shade of the block, where Granny Ivy sits */
   const wood = mat(0x7a5c3a);
@@ -95,7 +95,7 @@ export function buildYard(scene) {
   };
   const spots = {
     start: [0.6, 8.0], gate: [0.6, 7.2], steps: [2.8, -7.4], bench: [7.2, -6.6],
-    bell: [-1.5, -2], crowPost: [6.4, 10],
+    bell: [-0.95, -2], crowPost: [6.4, 10],
   };
-  return { ground, WALLS, spots, bell, crow, reveal };
+  return { ground, WALLS, spots, bell, crow, reveal, group: scene };
 }
