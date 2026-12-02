@@ -817,7 +817,7 @@ function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
-  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
+  if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, walls: curWalls, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
 }
 function choose(s, c) {   /* a choice: remember it, add the lines that answer it, and go on */
   uiSound('tap'); if (c.set) Object.assign(story, c.set); saveGame(); lines.splice(step + 1, 0, ...(c.then || []));
@@ -1163,7 +1163,10 @@ function buildPress() {
   still(g, [wallPage, ...bundles]);   /* the still scenery drawn merged (engine/batch.js): the pinned page and the bundles are shown and hidden by stage */
 }
 function showWallPage() { if (!wallPage) return; wallPage.material.map = frontPageTex(HEADLINES[story.headline] || HEADLINES.pride); wallPage.material.needsUpdate = true; wallPage.visible = stage >= 32; }
-const PRESS_SPOTS = { pressman: [2.0, -0.4], garvey4: [-0.2, -2.8], sailor: [2.7, 2.3] }, SAILOR_BACK = [0.9, 2.2];
+/* the plan of the room: the stone table where you lay out the page is on the left, the press on the right, and Garvey and the Pressman stand together in the aisle
+   between them, facing each other, so the scene reads from the door and the talk camera holds both (owner, 1 December 2026: "the plan in the room for the pressman
+   scene needs to be upgraded"; before, Garvey stood alone at the back wall 3 m from the Pressman, who stood at the press) */
+const PRESS_SPOTS = { pressman: [1.9, -0.6], garvey4: [0.65, -1.0], sailor: [2.7, 2.3] }, SAILOR_BACK = [0.9, 2.2];
 function arrangePress() {   /* what the room shows at this stage: the page, the bundles and where the sailor stands */
   const sa = byId('sailor'), back = stage >= 33; sa.x = (back ? SAILOR_BACK : PRESS_SPOTS.sailor)[0]; sa.z = (back ? SAILOR_BACK : PRESS_SPOTS.sailor)[1]; sa.ry = faceToward(sa.x, sa.z, 0, 0); if (sa.m) { sa.m.position.set(sa.x, 0, sa.z); sa.m.rotation.y = sa.ry; }
   const left = stage < 32 ? 0 : stage < 33 ? 6 : ({ all: 0, split: 3, hold: 4 })[story.delivery] ?? 0; bundles.forEach((b, i) => { b.visible = i < left; }); showWallPage();
@@ -1196,11 +1199,11 @@ const headline = (id, t) => ({ t, set: { headline: id }, then: [{ who: NAR, text
 const ship = (id, t, reply) => ({ t, set: { delivery: id }, then: [{ who: 'Sailor', text: reply }] });
 const BACK = { all: 'I took every bundle. At one port an officer took the biggest one. The rest were read by many.', split: 'I shared the bundles with friends. One was taken. The others were read.', hold: 'I took only a few. None were taken. But only a few people read them.' };
 const PRESS_PEOPLE = [
-  { id: 'pressman', model: 'hl_pressman', who: 'Pressman', label: 'Talk to the pressman', x: PRESS_SPOTS.pressman[0], z: PRESS_SPOTS.pressman[1], ry: faceToward(2.0, -0.4, -1.4, -1.0), base: 'Idle',
+  { id: 'pressman', model: 'hl_pressman', who: 'Pressman', label: 'Talk to the pressman', x: PRESS_SPOTS.pressman[0], z: PRESS_SPOTS.pressman[1], ry: faceToward(PRESS_SPOTS.pressman[0], PRESS_SPOTS.pressman[1], PRESS_SPOTS.garvey4[0], PRESS_SPOTS.garvey4[1]), base: 'Idle',
     lines: () => stage === 33 ? [{ who: 'Pressman', text: 'Some places banned our paper.' }, { who: 'Pressman', text: 'People still passed it from hand to hand.' }]
       : [{ who: 'Pressman', text: 'This is our press. Type goes in, paper comes out.' }, { who: 'You', text: 'What do we print?' }, { who: 'Pressman', text: 'A new weekly paper, the Negro World.', unlock: 'negro-world' }],
     later: () => ({ 31: ['The stone table is on the left. Lay out the page there.'], 32: ['The sailor is by the door. Talk to him.'] })[stage] || ['Mind the ink. It stains!'] },
-  { id: 'garvey4', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: PRESS_SPOTS.garvey4[0], z: PRESS_SPOTS.garvey4[1], ry: 0, base: 'Idle', ground: 0,
+  { id: 'garvey4', model: 'garvey1916', noHat: true, real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: PRESS_SPOTS.garvey4[0], z: PRESS_SPOTS.garvey4[1], ry: faceToward(PRESS_SPOTS.garvey4[0], PRESS_SPOTS.garvey4[1], PRESS_SPOTS.pressman[0], PRESS_SPOTS.pressman[1]), base: 'Idle', ground: 0,
     lines: () => [{ who: NAR, text: 'Marcus Garvey has started a new newspaper.' }, { who: 'Marcus Garvey', imagined: true, text: 'A newspaper can travel where I cannot.' }, { who: 'Pressman', text: 'It comes out every week. It costs five cents.' }, { who: NAR, text: 'The first page needs a big headline. Which one?', choices: [headline('pride', HEADLINES.pride), headline('learn', HEADLINES.learn), headline('unity', HEADLINES.unity)] }],
     later: () => ({ 31: [{ who: 'Marcus Garvey', imagined: true, text: 'I am reading this page before it is printed.' }], 32: [{ who: 'Marcus Garvey', imagined: true, text: 'I am writing for the next paper.' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'The paper keeps me busy every day.' }] },
   { id: 'sailor', model: 'seaman1919', who: 'Sailor', label: 'Talk to the sailor', x: PRESS_SPOTS.sailor[0], z: PRESS_SPOTS.sailor[1], ry: faceToward(2.7, 2.3, 0, 0), base: 'Idle',

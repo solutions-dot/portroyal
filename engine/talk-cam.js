@@ -47,6 +47,8 @@ export function speakerHead(n, { height = 1.62 } = {}) {
    tapped when the line is theirs. Your own lines leave it where it is. */
 let FOCUS = null;
 export const setTalkFocus = (body) => { FOCUS = body || null; };
+let EYE = null;   /* where you stand in this talk, once the camera has stepped: engine/gesture.js places the other speakers in sight of it */
+export const talkEye = () => EYE;
 export const talkFocus = () => FOCUS;
 /* where to look for the focused speaker: their head, or, when they stand with their back to you (talking to the person you tapped), the point between
    the two heads, so the shot holds both and the listener's face, not the back of a head */
@@ -74,13 +76,14 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) 
      normal view must be observed as well"): the pitch the first step found is kept, and for RELAX seconds after end() eye() eases the same state
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
-  T.begin = () => { T.on = true; T.held = false; FOCUS = null; T.pitch0 = null; T.relax = 0; };
+  T.begin = () => { T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; };
   T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.lastStep === undefined ? 0 : Math.min(0.1, now - T.lastStep); T.lastStep = now; }   /* no step given: the engine's own clock */
     if (FOCUS) { const fh = focusHead(FOCUS, eye, head); if (fh) head = fh; }   /* the line's speaker, when it is not the person you tapped */
     if (!T.on || T.held || !state || !eye || !head) return false;
+    if (Number.isFinite(eye.x) && Number.isFinite(eye.z)) EYE = { x: eye.x, z: eye.z };
     if (T.pitch0 === null || T.pitch0 === undefined) { T.pitch0 = typeof state.pitch === 'number' ? state.pitch : null; T.state = state; }
     const a = talkAim(eye, head, { drop }); if (a.d < minDist) return false;
     const k = 1 - Math.exp(-rate * Math.max(0, Math.min(dt, 0.1)));

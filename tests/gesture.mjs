@@ -224,3 +224,37 @@ test('the dialogue model: each line plays on its own speaker, not on the person 
   mendez.log.length = 0; DC.line({ who: 'Diego Mendez', text: 'I will go in the canoe.' }, { body: mendez.body, speakers });
   assert.ok(mendez.log.length > 0, 'his own line: he speaks it');
 });
+
+test('another speaker is brought beside the person you tapped, once, and put back when the talk ends (owner, 1 December 2026)', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const body = (x, z, ry = 0) => ({ position: { x, y: 0, z }, rotation: { y: ry }, userData: {} });
+  const DC = createDialogueCast({ raf: null });
+  const garvey = body(-0.2, -2.8), pressman = body(2.0, -0.4, 1.5), bystander = body(-6, -0.4);
+  const o = { body: garvey, speakers: (who) => ({ Pressman: pressman, Bystander: bystander, Garvey: garvey })[who] || null, walls: [] };
+  DC.line({ who: 'Garvey', text: 'Hello.' }, o);
+  assert.equal(pressman.position.x, 2.0, 'nobody moves for the tapped person\'s own line');
+  DC.line({ who: 'Pressman', text: 'Five cents.' }, o);
+  assert.ok(Math.hypot(pressman.position.x - garvey.position.x, pressman.position.z - garvey.position.z) < 1.6, 'the Pressman now stands beside Garvey');
+  const at = { x: pressman.position.x, z: pressman.position.z };
+  DC.line({ who: 'Pressman', text: 'Again.' }, o);
+  assert.deepEqual({ x: pressman.position.x, z: pressman.position.z }, at, 'placed once for the talk');
+  DC.line({ who: 'Bystander', text: 'Hi.' }, o);
+  assert.equal(bystander.position.x, -6, 'a speaker out of the scene (over FOCUS_FAR away) is not moved');
+  DC.end();
+  assert.deepEqual([pressman.position.x, pressman.position.z, pressman.rotation.y], [2.0, -0.4, 1.5], 'put back when the talk ends');
+});
+
+test('a spot inside a wall is never chosen, and a seated speaker stays seated', async () => {
+  const { createDialogueCast } = await import('../engine/gesture.js');
+  const body = (x, z, u = {}) => ({ position: { x, y: 0, z }, rotation: { y: 0 }, userData: u });
+  const DC = createDialogueCast({ raf: null });
+  const garvey = body(0, 0), far = body(3, 0), sitter = body(3, 1, { seatAnchor: {} });
+  const walls = [[-1.6, -1.6, 1.6, 0.4]];   /* the nearest spots round Garvey are blocked */
+  const o = { body: garvey, speakers: (who) => ({ Far: far, Sitter: sitter })[who], walls };
+  DC.line({ who: 'Far', text: 'Hi.' }, o);
+  const x = far.position.x, z = far.position.z;
+  if (x !== 3 || z !== 0) assert.ok(!walls.some((w) => x > w[0] && x < w[2] && z > w[1] && z < w[3]), `not placed inside the wall (${x.toFixed(2)}, ${z.toFixed(2)})`);
+  DC.line({ who: 'Sitter', text: 'Hi.' }, o);
+  assert.deepEqual([sitter.position.x, sitter.position.z], [3, 1], 'a seated person is not moved');
+  DC.end();
+});
