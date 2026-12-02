@@ -32,15 +32,14 @@ Full list with sources, quotations and where the sources disagree: `notes/resear
 - **One made-up horse line**, a mare in 1844 and her descendants, so a horse can come back in each chapter. Famous real horses (Roman Road) are shown only as the record gives them.
 - **Real people** (Barrington Smith, Kingsley Rose, Winston Griffiths, Charlie Hussey and others) appear only as the sources describe them, with imagined everyday words only if the journal says so (owner's rule, 16 November 2026). Anyone living at the time of the game's release speaks no invented words until the owner agrees.
 
-## Chapters (proposed, seven)
+## Chapters (proposed, six; owner, 2 December 2026: "shorten the chapters to around 6 each")
 
-1. **Freedom on the Course** (1 August 1838). The Race Course on the first full day of freedom. A groom's child, a procession, a grandstand-less green, horses led through. Sets the place and the horse.
-2. **Race Day, 1844** (modelled on the National Library's 10 December 1844 view). Crowd, carriages, a purse race. First ride.
-3. **Tents on the Old Course** (14 January 1907). The earthquake. The Race Course shelters families. Told gently (rule 4): no bodies, no wounds. Also the new Knutsford Park beginning to race.
-4. **Knutsford Park Saturdays** (1930s to 1950s, years to check). The grass track, the paddock, the grooms' day from before dawn, racing colours. 1953: the old course gets a king's name.
-5. **The Last Race and the First** (August 1959). Roman Road, the move to Caymanas, the new sand track, and the old track turning into New Kingston.
-6. **Five Classics** (1988 to 1992). Gilbert stops racing, simulcast and the tote arrive, Fanna Griffiths wins every classic in 1992. A race the player rides.
-7. **Racing Today** (2026). Caymanas Park, the stands, the debate about its future (told fairly, both sides), National Heroes Park and New Kingston as they look now. The quiz.
+1. **Freedom and Race Day** (1 August 1838 and 10 December 1844). The Kingston Race Course on the first full day of freedom: a groom's child, a procession, horses led through the green. Then a race day six years on, modelled on the National Library's 10 December 1844 view: crowd, carriages, a purse race, the first ride.
+2. **Tents on the Old Course** (14 January 1907). The earthquake. The old Race Course shelters families, while the new Knutsford Park has begun to race. Told gently (rule 4): no bodies, no wounds.
+3. **Knutsford Park Saturdays** (1930s to 1950s, years to check). The grass track, the paddock, the grooms' day from before dawn, racing colours. 1953: the old course gets a king's name.
+4. **The Last Race and the First** (August 1959). Roman Road, the move to Caymanas, the new sand track, and Knutsford Park turning into New Kingston. The tote window.
+5. **Five Classics** (1988 to 1992). Gilbert stops racing, simulcast and the tote arrive, Fanna Griffiths wins every classic in 1992. A race the player rides.
+6. **Racing Today** (2026). Caymanas Park, the stands, the debate about its future (told fairly, both sides), National Heroes Park and New Kingston as they look now. The quiz.
 
 ## Making it fun (the games to play)
 
@@ -51,7 +50,7 @@ Every task earns its place (rule 14). Ideas, each one a real thing a racing fami
 - **Design the silks:** pick the colours and pattern for the family's jockey (the Observer names a designer of owners' colours for over five decades).
 - **Ride the race:** a pace game. Hold to gallop, ease to save the horse's strength for the straight. No whip, no horse hurt, and no one is harmed (rule 4). The player's horse never falls.
 - **The photo finish:** freeze the finish and decide who won, with the 1959 first race as the teaching case.
-- **The tote window (chapters 5 and 6):** shows how a totalizator shares the pool, with play counters only. **No betting by the player, and no money, in any chapter** (design choice for children, owner to confirm).
+- **The tote window (chapters 4 and 5):** shows how a totalizator shares the pool, with play counters only. **No betting by the player, and no money, in any chapter** (design choice for children, owner to confirm).
 - **Find it again:** a "then and now" lookout from the same spot on the old course, Knutsford Park and today's New Kingston.
 
 ## Making it look stunning
