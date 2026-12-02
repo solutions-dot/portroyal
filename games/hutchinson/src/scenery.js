@@ -288,6 +288,7 @@ export const mudTex = (repeat = [3, 3]) =>
 
 /* ---------- cattle: the shared rigged cow (engine/beasts.js; owner, 27 November 2026: "we need a cow to match") ---------- */
 export { cow, COATS } from "../../../engine/beasts.js";
+import { buildCask } from "../../../engine/cask.js";
 const HIDE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });   /* vertex-coloured loft shapes (the cotton tree) */
 
 /* ---------- the pen ---------- */
@@ -369,19 +370,7 @@ export function feedRack(len = 2.6) {
 }
 /* a water cask on its side in a cradle, or standing empty */
 export function cask(up = true) {
-  const g = grp(),
-    st = solid(0x7a5a3c, 0.9),
-    b = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.56, 12), st, 0, 0.28, 0, g);
-  const pos = b.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i) / 0.28,
-      k = Math.abs(y) < 0.5 ? 1.16 : 1;
-    pos.setX(i, pos.getX(i) * k);
-    pos.setZ(i, pos.getZ(i) * k);
-  }
-  for (const y of [0.08, 0.48]) cyl(0.215, 0.215, 0.03, W.WM.iron, 0, y, 0, g, 12);
-  if (!up) g.rotation.z = Math.PI / 2;
-  return g;
+  return buildCask({ h: 0.56, r: 0.2, hoops: W.WM.iron, up });   /* the engine's cask (engine/cask.js) */
 }
 /* Dr Hutton's house, seen across the pasture: a planter's house of the time, stone below and timber above, shingled, with a front stair.
    A general picture of a pen house (no drawing of Hutton Bonvil was found). The front faces +z. */

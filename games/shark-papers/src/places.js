@@ -18,6 +18,7 @@ import { rowBoat, rowStroke } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
+import { buildCask } from "../../../engine/cask.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -142,12 +143,7 @@ const BOATW = () => std(T.plank([150, 138, 112], 6, [1, 1]), 0.9),
   BOATT = () => solid(0x6a5038, 0.9);
 /* a cask: staves with a belly and iron hoops (a water cask, a harness cask for salt meat, a cask of stores) */
 function cask(h = 0.9, r = 0.3, hoops = S.SM.iron, wood = 0x7a5a3c) {
-  const g = grp(),
-    pr = [[r * 0.8, 0], [r * 0.93, h * 0.2], [r, h * 0.5], [r * 0.93, h * 0.8], [r * 0.8, h]];
-  mesh(new THREE.LatheGeometry(pr.map((p) => new THREE.Vector2(p[0], p[1])), 12), solid(wood, 0.9), 0, 0, 0, g);
-  cyl(r * 0.78, r * 0.78, 0.02, solid(0x5e442e, 0.9), 0, h - 0.02, 0, g, 12);
-  for (const [k, rr] of [[0.06, 0.845], [0.22, 0.945], [0.78, 0.945], [0.94, 0.845]]) cyl(r * rr + 0.006, r * rr + 0.006, h * 0.045, hoops, 0, h * k, 0, g, 12);
-  return g;
+  return buildCask({ h, r, hoops, wood });   /* the engine's cask (engine/cask.js) */
 }
 /* far hills in soft layers: each row paler and bluer than the one in front of it. rows: [[distance, height, radius, count, [r, g, b]]] toward `dir` (radians) */
 /* far mountains seen across the water on one side (engine/ridges.js, Nanny Town's ridges): rings of jagged walls, each paler than the last,

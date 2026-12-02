@@ -29,7 +29,7 @@ export const DECOR = {
     for (const [x, z, s] of [[-14, 8.4, 1], [-3, -8.2, 2], [28, 9.4, 3], [18, -14, 4]]) { const o = flameTree(7, s); o.position.set(x, 0, z); g.add(o); }
     for (const [x, z] of [[38, 12], [41, 13.6]]) { const o = bamboo(x); o.position.set(x, 0, z); g.add(o); }
     for (const [x, z, k] of [[-17.5, -6.3, 0], [-26.4, -6.4, 1], [9.4, 7.6, 2], [14.6, 7.8, 3]]) { const o = k % 2 ? hibiscus(k) : croton(k); o.position.set(x, 0, z); g.add(o); }
-    for (const [x, z] of [[-20, -6.4], [-24.6, -7.0]]) { const b = barrel(); b.position.set(x, 0, z); g.add(b); } const st = stump(); st.position.set(6, 0, -5); g.add(st);
+    for (const [x, z] of [[-20, -5.8], [-24.6, -5.8]]) { const b = barrel(); b.position.set(x, 0, z); g.add(b); } const st = stump(); st.position.set(6, 0, -5); g.add(st);
     const pud = new THREE.MeshStandardMaterial({ color: 0x6a5444, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.5 }); for (const [x, z, s] of [[-12, 1.2, 1.4], [8, -1.4, 1.0], [-30, -1.6, 1.2], [20, 1.6, 0.9]]) { const p = mesh(new THREE.CircleGeometry(s, 14), pud, x, 0.035, z, g); p.rotation.x = -PI / 2; p.scale.y = 0.45; }
   },
   station45(g, P) {

@@ -19,6 +19,7 @@ import { rowBoat, rowStroke } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
+import { buildCask } from "../../../engine/cask.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -142,13 +143,9 @@ const PLANK = () => std(T.plank([156, 126, 90], 10, [1, 1]), 0.9);
 const BOATW = () => std(T.plank([150, 138, 112], 6, [1, 1]), 0.9),
   BOATT = () => solid(0x6a5038, 0.9);
 /* a cask: staves with a belly and iron hoops (a water cask, a harness cask for salt meat, a cask of stores) */
+/* a cask (water cask, harness cask for salt meat, cask of stores or pitch): the engine's, with curved staves, six hoops, a plank head and a bung (engine/cask.js) */
 function cask(h = 0.9, r = 0.3, hoops = S.SM.iron, wood = 0x7a5a3c) {
-  const g = grp(),
-    pr = [[r * 0.8, 0], [r * 0.93, h * 0.2], [r, h * 0.5], [r * 0.93, h * 0.8], [r * 0.8, h]];
-  mesh(new THREE.LatheGeometry(pr.map((p) => new THREE.Vector2(p[0], p[1])), 12), solid(wood, 0.9), 0, 0, 0, g);
-  cyl(r * 0.78, r * 0.78, 0.02, solid(0x5e442e, 0.9), 0, h - 0.02, 0, g, 12);
-  for (const [k, rr] of [[0.06, 0.845], [0.22, 0.945], [0.78, 0.945], [0.94, 0.845]]) cyl(r * rr + 0.006, r * rr + 0.006, h * 0.045, hoops, 0, h * k, 0, g, 12);
-  return g;
+  return buildCask({ h, r, hoops, wood });
 }
 /* far hills in soft layers: each row paler and bluer than the one in front of it. rows: [[distance, height, radius, count, [r, g, b]]] toward `dir` (radians) */
 /* far mountains seen across the water on one side (engine/ridges.js, Nanny Town's ridges): rings of jagged walls, each paler than the last,
@@ -160,6 +157,42 @@ function ranges(Q, { centre, spread, layers, y, green, haze, seed }) {
   R.group.traverse((o) => (o.userData.far = true));
   Q.group.add(R.group);
   return R;
+}
+
+/* A gun going off, for a camera scene: a bright flash that dies in a quarter of a second, a ring of sparks, and a drift of grey-white powder smoke that swells,
+   rises and thins over some seconds. Nobody is hit and nothing is shown flying (rule 4). shots: [{ t0, at: () => Vector3, size, dir: [x, z] }]. */
+function gunFx(Q, shots) {
+  const g = grp();
+  g.visible = false;
+  Q.group.add(g);
+  const soft = cv(64, 64, (x, W, H) => {   /* a soft round puff: bright in the middle, clear at the edge */
+    const gr = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(0.45, "rgba(255,255,255,0.55)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = gr;
+    x.fillRect(0, 0, W, H);
+  });
+  const spr = (color, add) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity: 0, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !add })); m.userData.noBatch = true; m.visible = false; m.renderOrder = 10; g.add(m); return m; };
+  const items = shots.map((sh) => ({ sh, flash: spr(0xffc860, true), core: spr(0xffffff, true), puffs: Array.from({ length: 8 }, () => spr(0xd2cdc2, false)), p: new THREE.Vector3(), fired: false }));
+  return (t) => {
+    g.visible = t >= 0;
+    for (const it of items) {
+      const dt = t - it.sh.t0, size = it.sh.size || 1, show = dt >= 0 && dt < 8, all = [it.flash, it.core, ...it.puffs];
+      for (const o of all) o.visible = show;
+      if (!show) { it.fired = false; continue; }
+      if (!it.fired) { it.p.copy(it.sh.at()); it.fired = true; }   /* where the muzzle was when it fired */
+      const [dx, dz] = it.sh.dir || [0, 0], f = Math.max(0, 1 - dt / 0.35);
+      it.flash.position.copy(it.p); it.flash.scale.setScalar(size * (2.6 + dt * 9)); it.flash.material.opacity = f;
+      it.core.position.copy(it.p); it.core.scale.setScalar(size * (1.1 + dt * 4)); it.core.material.opacity = f;
+      it.puffs.forEach((m, i) => {
+        const a = i * 2.4 + 0.7, d = Math.max(0, dt - i * 0.05), spread = d * (0.25 + (i % 4) * 0.08);
+        m.position.set(it.p.x + dx * d * 1.1 + Math.cos(a) * spread * size, it.p.y + 0.1 + d * (0.2 + (i % 3) * 0.08), it.p.z + dz * d * 1.1 + Math.sin(a) * spread * size);
+        m.scale.setScalar(Math.min(size * 4.2, size * (0.9 + d * 1.0)));
+        m.material.opacity = Math.max(0, 0.42 * Math.min(1, d * 5) * (1 - d / 6));
+      });
+    }
+  };
 }
 
 /* ---------- 1. The deck of the trading sloop Mary: Dry Harbour at dusk (id "deck"), and off Negril Point at night (id "night"), October 1720 ---------- */
@@ -384,6 +417,13 @@ function deck({ night = false } = {}) {
   const ALONG = [6.9, SEA + 1.0, -0.6, 0];
   const place = (o, p) => { o.position.set(p[0], p[1], p[2]); o.rotation.y = p[3]; };
   Q.sloops = { rackam, barnet, SLOOP_FAR, ALONG, SEA, place };
+  const _v = new THREE.Vector3();
+  const bowOf = (o, x, y, z) => () => { o.updateMatrixWorld(true); return o.localToWorld(_v.set(x, y, z)).clone(); };
+  /* Dry Harbour: the strange sloop fires one gun as she comes in (Dillon: "which fired a gun"); at the night off Negril: Rackam's crew fire a swivel gun, then
+     Barnet's broadside (three guns along his side) carries away their boom (Barnet's statement, 1721) */
+  const fx = night
+    ? gunFx(Q, [{ t0: 17.0, at: bowOf(rackam, 0.4, 1.5, -4.2), size: 0.8, dir: [-0.5, 0.2] }, { t0: 18.1, at: bowOf(barnet, 1.7, 1.2, -5.0), size: 1.0, dir: [0.15, -1] }, { t0: 18.25, at: bowOf(barnet, 1.7, 1.2, -3.8), size: 1.0, dir: [0.15, -1] }, { t0: 18.4, at: bowOf(barnet, 1.7, 1.2, -2.6), size: 1.0, dir: [0.15, -1] }])
+    : gunFx(Q, [{ t0: 14.5, at: bowOf(rackam, 0.2, 1.4, -4.6), size: 2.6, dir: [-0.6, 0.4] }]);
   if (night) {
     place(rackam, [-9.5, SEA + 1.0, -14, 0.25]);
     /* where you look for the lights: Rackam's two, and the one coming */
@@ -411,14 +451,16 @@ function deck({ night = false } = {}) {
   /* ---- the camera scene: Rackam's sloop comes in, fires a gun, and lies alongside ---- */
   const sm = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
   Q.films.drybay = (t) => {
-    if (t < 0) { place(rackam, ALONG); return; }
+    if (t < 0) { place(rackam, ALONG); fx(-1); return; }
     const k = sm(t / 24);
     place(rackam, [SLOOP_FAR[0] + (ALONG[0] - SLOOP_FAR[0]) * k, SEA + 1.0 + Math.sin(t * 0.9) * 0.05, SLOOP_FAR[2] + (ALONG[2] - SLOOP_FAR[2]) * k, SLOOP_FAR[3] + (ALONG[3] - SLOOP_FAR[3]) * k]);
+    fx(t);
   };
   Q.films.negril = (t) => {
-    if (t < 0) { place(barnet, [-5.2, SEA + 1.0, 4.0, 0.15]); return; }
+    if (t < 0) { place(barnet, [-5.2, SEA + 1.0, 4.0, 0.15]); fx(-1); return; }
     const k = sm(t / 20);
     place(barnet, [-60 + 54.8 * k, SEA + 1.0 + Math.sin(t * 0.9) * 0.05, 70 - 66 * k, 0.9 - 0.75 * k]);
+    fx(t);
   };
   /* ---- people: each with something to do ---- */
   person(Q, "hosea", "hosea", 0.6, 5.0, face(0.6, 5.0, 1.5, 2.5), { kind: "watch", at: [20, -20], idles: ["IdleM"], react: ["HeadTurn", "LookAround"], every: [5, 9] });
