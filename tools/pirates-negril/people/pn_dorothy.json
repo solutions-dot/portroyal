@@ -20,7 +20,6 @@
   "hem": 0.04,
   "flare": 1.3,
   "pleats": 9,
-  "waistcoat": true,
   "apron": true,
   "shoes": true,
   "lowshoes": true,
@@ -41,9 +40,9 @@
    70
   ],
   "Shirt": [
-   214,
-   205,
-   184
+   196,
+   170,
+   126
   ],
   "Waistcoat": [
    70,

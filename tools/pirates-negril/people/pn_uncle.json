@@ -18,13 +18,14 @@
   "collar": false,
   "hairvol": 0.2,
   "shoes": false,
-  "apron": true,
+  "apron": false,
   "hat": [
    [
     "cap",
     "Hat"
    ]
-  ]
+  ],
+  "belt": true
  },
  "colors": {
   "Skin": [
@@ -38,14 +39,9 @@
    160
   ],
   "Breeches": [
-   100,
-   88,
-   70
-  ],
-  "Apron": [
-   120,
-   84,
-   52
+   96,
+   78,
+   56
   ],
   "Hat": [
    70,

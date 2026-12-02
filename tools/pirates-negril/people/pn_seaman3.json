@@ -1,0 +1,58 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.5,
+  "muscle": 0.55,
+  "weight": 0.55,
+  "height": 0.52
+ },
+ "garments": {
+  "sleeve": 0.6,
+  "breeches": true,
+  "breechkind": "slops",
+  "collar": false,
+  "hairvol": 0.3,
+  "shoes": false,
+  "hat": [
+   [
+    "cap",
+    "Hat"
+   ]
+  ]
+ },
+ "colors": {
+  "Skin": [
+   196,
+   148,
+   118
+  ],
+  "Shirt": [
+   208,
+   198,
+   176
+  ],
+  "Breeches": [
+   140,
+   120,
+   92
+  ],
+  "Hat": [
+   56,
+   60,
+   78
+  ],
+  "Hair": [
+   100,
+   70,
+   44
+  ]
+ },
+ "face": "broad",
+ "name": "pn_seaman3",
+ "crowd": true
+}

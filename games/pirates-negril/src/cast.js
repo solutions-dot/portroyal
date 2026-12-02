@@ -1,4 +1,4 @@
-/* The people of 1720. OWN BODIES (tools/pirates-negril/people, `pn_`): every named person, built for 1720 as far as the builder allows (the coats are the 1690 cut, a stand-in). STAND-INS, still to build: the crowd wears the men of 1799 from Shark Papers (`sp_`) and the judge his 1799 gown.
+/* The people of 1720. OWN BODIES (tools/pirates-negril/people, `pn_`): every named person, built for 1720 as far as the builder allows (the coats are the 1690 cut, a stand-in). STAND-INS, still to build: the 1690 coat cut stands in for 1720, and the judge wears a scarlet coat and white hair for his robe and wig.
    Real: Captain Thomas Dillon, John Rackam, George Fetherston, Anne Bonny, John Eaton, Captain Jonathan Barnet, Dorothy Thomas, William Norris (the court's
    Register) and Mary Read. Fictional: Uncle Abel the shipwright, Hosea the mate, Tam (you) and everyone in the background. */
 export const CAST = {
@@ -14,17 +14,17 @@ export const CAST = {
   dorothy: { base: "pn_dorothy", sex: "f", who: "Dorothy Thomas" },
 };
 export const CROWD = {
-  sp_judge: { sex: "m", idle: "IdleM" },
-  sp_seaman: { sex: "m", idle: "IdleM" },
-  sp_seaman2: { sex: "m", idle: "IdleM" },
-  sp_seaman3: { sex: "m", idle: "IdleM" },
-  sp_seaman4: { sex: "m", idle: "IdleM" },
-  sp_docker2: { sex: "m", idle: "IdleM" },
-  sp_merchant: { sex: "m", idle: "IdleM" },
-  sp_merchant2: { sex: "m", idle: "IdleM" },
-  sp_briggs: { sex: "m", idle: "IdleM" },
-  pn_read: { sex: "f" },
+  pn_judge: { sex: "m", idle: "IdleM" },
+  pn_seaman1: { sex: "m", idle: "IdleM" },
+  pn_seaman2: { sex: "m", idle: "IdleM" },
+  pn_seaman3: { sex: "m", idle: "IdleM" },
+  pn_seaman4: { sex: "m", idle: "IdleM" },
+  pn_docker: { sex: "m", idle: "IdleM" },
+  pn_merchant1: { sex: "m", idle: "IdleM" },
+  pn_merchant2: { sex: "m", idle: "IdleM" },
+  pn_merchant3: { sex: "m", idle: "IdleM" },
   pn_crew1: { sex: "m", idle: "IdleM" },
   pn_crew2: { sex: "m", idle: "IdleM" },
+  pn_read: { sex: "f" },
 };
 export const BASES = [...new Set([...Object.values(CAST).map((x) => x.base), ...Object.keys(CROWD)])];

@@ -429,7 +429,7 @@ function deck({ night = false } = {}) {
   person(Q, "barnet", "barnet", -1.9, 6.3, face(-1.9, 6.3, 0.5, 4), { kind: "watch", at: [0, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   crowd(Q, "pn_crew1", -1.2, -5.6, face(-1.2, -5.6, 8, -30), { kind: "watch", at: [10, -60], react: ["HeadTurn", "LookAround"], every: [5, 9] });
   crowd(Q, "pn_crew2", 0.9, -4.3, face(0.9, -4.3, 2.4, -4.5), { kind: "work", clips: ["PickUp", "IdleM", "WipeSweat"], work: [5, 9], face: [2.4, -4.5] });
-  crowd(Q, "sp_docker2", -1.0, 5.6, Math.PI, { kind: "work", between: [[-1.0, 5.6], [-1.0, 3.9]], walk: "Walk", idle: "IdleM" });
+  crowd(Q, "pn_docker", -1.0, 5.6, Math.PI, { kind: "work", between: [[-1.0, 5.6], [-1.0, 3.9]], walk: "Walk", idle: "IdleM" });
   crowd(Q, "pn_read", 1.8, -3.6, face(1.8, -3.6, 1.0, -2.5), { kind: "watch", at: [0, 1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
   Q.keepOff = [{ at: [0.35, 6.2], r: 0.8 }, { at: [1.25, 1.1], r: 0.8 }, { at: [-1.2, 8.2], r: 0.8 }, { at: [1.4, -1.0], r: 0.8 }, { at: [0.6, 5.0], r: 0.7 }];
   return Q;
@@ -831,11 +831,11 @@ function quay() {
   /* people */
   person(Q, "uncle", "uncle", 7.6, 4.8, face(7.6, 4.8, 11, 7.6), { kind: "watch", at: [0, -6], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
   person(Q, "dillon", "dillon", 5.6, 5.3, face(5.6, 5.3, 2, 2), { kind: "watch", at: [-60, -120], idles: ["IdleM"], react: ["HeadTurn", "LookAround"], every: [6, 10] }, );
-  crowd(Q, "sp_docker2", 10.9, 3.0, face(10.9, 3.0, 9.2, 2.2), { kind: "work", clips: ["PickUp", "WipeSweat", "IdleM"], work: [5, 9], face: [9.2, 2.2] });
-  crowd(Q, "sp_seaman2", 7.9, 3.4, face(7.9, 3.4, 9.2, 2.2), { kind: "work", clips: ["IdleM", "PickUp", "LookAround"], work: [6, 10], face: [9.2, 2.2] });
-  crowd(Q, "sp_briggs", -3.6, 2.9, face(-3.6, 2.9, -2, -6), { kind: "chat", group: "claim", at: [-3.1, 2.4] });
-  crowd(Q, "sp_merchant", -2.6, 2.1, face(-2.6, 2.1, -3.6, 2.9), { kind: "chat", group: "claim" });
-  crowd(Q, "sp_seaman", -12.2, 1.2, face(-12.2, 1.2, -60, -120), { kind: "watch", at: [-60, -120], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });
+  crowd(Q, "pn_docker", 10.9, 3.0, face(10.9, 3.0, 9.2, 2.2), { kind: "work", clips: ["PickUp", "WipeSweat", "IdleM"], work: [5, 9], face: [9.2, 2.2] });
+  crowd(Q, "pn_seaman2", 7.9, 3.4, face(7.9, 3.4, 9.2, 2.2), { kind: "work", clips: ["IdleM", "PickUp", "LookAround"], work: [6, 10], face: [9.2, 2.2] });
+  crowd(Q, "pn_merchant3", -3.6, 2.9, face(-3.6, 2.9, -2, -6), { kind: "chat", group: "claim", at: [-3.1, 2.4] });
+  crowd(Q, "pn_merchant1", -2.6, 2.1, face(-2.6, 2.1, -3.6, 2.9), { kind: "chat", group: "claim" });
+  crowd(Q, "pn_seaman1", -12.2, 1.2, face(-12.2, 1.2, -60, -120), { kind: "watch", at: [-60, -120], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });
   Q.keepOff = [{ at: [-1.5, -1.2], r: 1 }, { at: [0.8, -1.2], r: 1 }, { at: [-11.6, -0.9], r: 1 }, { at: [-9.0, -1.0], r: 1 }, { pts: [[10, 6.4], [3.2, 3.4]], w: 1.2 }, { at: [6.2, 5.0], r: 0.9 }];
   return Q;
 }
@@ -1225,13 +1225,13 @@ function court() {
   person(Q, "dillon", "dillon", 3.5, -0.6, face(3.5, -0.6, 0, 1), { kind: "watch", at: [0, 0.1], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   /* the judge (unnamed in every source found; no words), seated on the bench in a black gown with white bands and a powdered wig. The gown
      and the wig are stand-ins: a knee-length black coat and white powdered hair, until the builder makes a gown and a wig (docs/games/shark-papers.md) */
-  crowd(Q, "sp_judge", 0, -Z + 1.2 - 0.34, 0, { kind: "sit", seat: { top: 0.94, x: 0, z: -Z + 1.2 - 0.34, ry: 0 }, clips: ["SitIdle"] });   /* SitIdle2 pressed his fingers into his thighs (rule 15 check) */
+  crowd(Q, "pn_judge", 0, -Z + 1.2 - 0.34, 0, { kind: "sit", seat: { top: 0.94, x: 0, z: -Z + 1.2 - 0.34, ry: 0 }, clips: ["SitIdle"] });   /* SitIdle2 pressed his fingers into his thighs (rule 15 check) */
   const sit = (look, bi, dx) => crowd(Q, look, BEN[bi][0] + dx, BEN[bi][1], Math.PI, { kind: "sit", seat: { top: 0.475, x: BEN[bi][0] + dx, z: BEN[bi][1], ry: Math.PI }, clips: ["SitIdle", "SitIdle2"], group: "pub" + bi });
-  sit("sp_merchant", 0, 0.9);
-  sit("sp_merchant2", 0, -0.2);
-  sit("sp_seaman4", 3, -0.6);
-  crowd(Q, "sp_seaman", 5.2, -1.9, face(5.2, -1.9, 0, 0.1), { kind: "watch", at: [0, 0.1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
-  crowd(Q, "sp_seaman3", -5.65, 2.25, face(-5.65, 2.25, -5.9, 1.0), { kind: "watch", at: [-5.9, 1.0], react: ["HeadTurn", "Point", "Shrug"], every: [6, 10] });
+  sit("pn_merchant1", 0, 0.9);
+  sit("pn_merchant2", 0, -0.2);
+  sit("pn_seaman4", 3, -0.6);
+  crowd(Q, "pn_seaman1", 5.2, -1.9, face(5.2, -1.9, 0, 0.1), { kind: "watch", at: [0, 0.1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
+  crowd(Q, "pn_seaman3", -5.65, 2.25, face(-5.65, 2.25, -5.9, 1.0), { kind: "watch", at: [-5.9, 1.0], react: ["HeadTurn", "Point", "Shrug"], every: [6, 10] });
   person(Q, "dorothy", "dorothy", 2.8, -1.9, face(2.8, -1.9, 0, 0.5), { kind: "watch", at: [0, 0.1], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 10] });
   Q.keepOff = [{ at: [-1.2, 0.95], r: 0.8 }, { at: [1.2, 0.95], r: 0.8 }, { at: [-5.0, 1.0], r: 0.8 }, { at: [3.8, 1.2], r: 0.7 }, { pts: [[0.6, 3.7], [0, 1.75], [-3.0, 0.4]], w: 0.8 }];
   return Q;

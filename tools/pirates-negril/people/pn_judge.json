@@ -1,0 +1,74 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.72,
+  "muscle": 0.35,
+  "weight": 0.6,
+  "height": 0.52
+ },
+ "garments": {
+  "sleeve": 0.86,
+  "coat": true,
+  "coatsleeve": 0.84,
+  "coathem": 0.04,
+  "breeches": true,
+  "breechkind": "plain",
+  "shoes": true,
+  "stockings": true,
+  "bands": true,
+  "hairvol": 0.8,
+  "necktuck": true,
+  "shoetuck": true,
+  "hat": []
+ },
+ "colors": {
+  "Skin": [
+   214,
+   170,
+   146
+  ],
+  "Shirt": [
+   232,
+   226,
+   212
+  ],
+  "Coat": [
+   104,
+   28,
+   32
+  ],
+  "Breeches": [
+   40,
+   34,
+   36
+  ],
+  "Stockings": [
+   60,
+   58,
+   62
+  ],
+  "Shoes": [
+   24,
+   20,
+   18
+  ],
+  "Hair": [
+   228,
+   226,
+   218
+  ],
+  "Bands": [
+   242,
+   240,
+   232
+  ]
+ },
+ "face": "elder",
+ "name": "pn_judge",
+ "crowd": true
+}
