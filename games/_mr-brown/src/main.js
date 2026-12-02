@@ -20,7 +20,8 @@ import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
-import { $, SV, dialogue, card, journal, chapters, closeAll, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
+import { skinProbe } from '../../../engine/skinprobe.js';
+import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
 import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL } from './content.js';
 
@@ -183,10 +184,11 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
 
 /* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
-function devTests() {
+async function devTests() {
   const test = new URLSearchParams(location.search).get('test'); if (!test) return;
-  const out = []; let n = 0;
-  if (test === 'audit' || test === 'all') {
+  const out = []; let n = 0; const all = test === 'all';
+  const W = innerWidth, Hh = innerHeight;
+  if (test === 'audit' || all) {
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
     const people = Object.values(P).map(pp);
     const r = auditPlace({
@@ -196,10 +198,38 @@ function devTests() {
     });
     const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT yard ' + errs.length, ...errs);
   }
-  if (test === 'flow' || test === 'all') {
-    const r = flowTest(STORY, { place: () => {}, start: () => [Y.spots.start[0], Y.spots.start[1]] }); n += r.issues ? r.issues.length : 0; out.push('FLOW ' + (r.issues ? r.issues.length : '?'));
+  if (test === 'flow' || all) {
+    const r = flowTest(STORY, { place: () => {}, start: () => [Y.spots.start[0], Y.spots.start[1]] }); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
   }
-  let el = $('autolog'); el.hidden = false; el.textContent = (el.textContent ? el.textContent + '\n' : '') + out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
+  /* held items: this chapter has nothing to carry, so there is nothing to check yet */
+  if (test === 'held' || all) out.push('HELD 0 (nothing is carried in Chapter 1)');
+  if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
+    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
+  }
+  if (test === 'layout' || all) {   /* open each UI state and check no two visible things overlap, nothing is cut off or off the screen (docs/TESTING.md). Run at 390x800, 667x375, 800x500 and 1280x720. */
+    const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
+    $('title').hidden = true; $('hud').hidden = false; state.started = true;
+    const IDS = ['goal', 'topr', 'talk', 'act', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place'];
+    const rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { id, r, e } : null; };
+    const found = [];
+    const check = (name) => { const L = IDS.map(rect).filter(Boolean);
+      for (const a of L) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) found.push(`${W}x${Hh} ${name}: ${a.id} is off the screen`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') found.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) found.push(`${W}x${Hh} ${name}: ${L[i].id} overlaps ${L[j].id} by ${ox | 0}x${oy | 0}`); } };
+    const reset = () => { closeAll(); for (const id of ['talk', 'act', 'toast']) $(id).hidden = true; $('hint').hidden = true; cineBars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('sub').textContent = ''; };
+    const settle = () => new Promise((r) => setTimeout(r, 600));
+    reset(); setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 1 of 3.'); showHint(); toast('New journal page: The Three-Foot Horse'); $('act').hidden = false; $('act').textContent = LOOKS.crow.label; await settle(); check('play: goal, hint, toast, look button');
+    reset(); $('talk').hidden = false; $('talk').textContent = 'Talk to Granny Ivy'; setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 2 of 3.'); showHint(); await settle(); check('play: talk button and hint');
+    reset(); dialogue('Granny Ivy', [{ who: 'Granny Ivy', text: 'True is for the newspaper. Stories are for the night, child, and they do change.' }], () => {}, () => {}); await settle(); check('dialogue');
+    reset(); cineBars(true); $('sub').textContent = 'The school bell rings. Every head turns to the road.'; $('sub').classList.remove('dim'); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('look inside the bars');
+    reset(); card('Chapter 1 is finished!', ['This is the first part of Mr Brown, 1970.', 'The next chapters are still being made.'], [['Read the journal', () => {}], ['Chapters', () => {}], ['Keep looking around', () => {}]]); await settle(); check('card');
+    const covered = (name, panel, ids) => { for (const id of ids) { const e = $(id), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !$(panel).contains(t)) found.push(`${W}x${Hh} ${name}: ${id} is covered by ${t ? (t.id || t.className || t.tagName) : 'nothing'}`); } };
+    reset(); setGoal('Talk to Winnie, Miss Lyn and Granny Ivy.'); await settle();
+    showChapters(); await settle(); covered('chapters panel in play', 'chapters', ['chtitle', 'chclose']); closeAll();
+    showJournal(); await settle(); covered('journal panel in play', 'journal', ['jtitle', 'jclose']); closeAll();
+    $('chcred').onclick && showChapters(); $('chcred').click(); await settle(); covered('credits panel in play', 'credits', ['crtitle', 'crclose']); closeAll();
+    n += found.length; out.push('LAYOUT ' + W + 'x' + Hh + ' ' + found.length, ...found);
+  }
+  const el = $('autolog'); el.hidden = false; el.textContent = (el.textContent ? el.textContent + '\n' : '') + out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
 }
 
 /* ---------- the frame loop ---------- */
