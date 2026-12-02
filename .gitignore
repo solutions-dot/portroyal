@@ -110,3 +110,18 @@ games/*/site/models/dog.js
 /games/*/site/models/tex_flora_*.js
 /games/*/site/models/tex_1700_*.js
 voice-again-todo.json
+
+# The Pirates of Negril (not live yet, so the folder starts with _): built by tools/build.mjs
+games/_pirates-negril/site/app.js
+games/_pirates-negril/site/title.css
+games/_pirates-negril/site/chapters.css
+games/_pirates-negril/site/intro-audio.js
+games/_pirates-negril/site/models/anims.js
+games/_pirates-negril/site/models/tex_*.js
+games/_pirates-negril/site/models/car_*.js
+games/_pirates-negril/site/models/prop_*.js
+games/_pirates-negril/site/models/bull.js
+games/_pirates-negril/site/models/cow.js
+games/_pirates-negril/site/models/dog.js
+games/_pirates-negril/site/models/horse.js
+games/_pirates-negril/site/models/mule.js
