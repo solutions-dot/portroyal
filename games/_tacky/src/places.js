@@ -683,7 +683,7 @@ function monument() {
   pl.name = "plaque";
   /* two wreaths at the foot: one teal with black and white ribbon, one yellow (the owner's photograph) */
   for (const [x, c, rb] of [[-0.8, 0x2a7a72, 0x202020], [0.9, 0xe4c230, 0xe8d880]]) {
-    const w = mesh(new THREE.TorusGeometry(0.28, 0.07, 6, 18), solid(c, 0.9), x, 0.55, 1.16, g);
+    const w = mesh(new THREE.TorusGeometry(0.21, 0.05, 6, 20), solid(c, 0.9), x, 0.55, 1.16, g);
     w.rotation.x = -0.25;
     box(0.06, 0.3, 0.01, solid(rb, 1), x + 0.12, 0.3, 1.24, g);
   }
