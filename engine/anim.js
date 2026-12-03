@@ -285,7 +285,13 @@ export function lapHands(m, name) { const L = LAP.get(m); if (!L) return; if (!L
    (no Hips, or a skeleton that rests far from ours) is left alone and listed in fitRig.unknown for the audit. */
 const FITTED = new WeakSet(), _fm = new THREE.Matrix4(), _fq = new THREE.Quaternion();
 const DRIVEN = (n) => RIG_REST[n] && !/Hand(Thumb|Index|Middle|Ring|Pinky)[234]$/.test(n);
-export function fitRig(m) { if (globalThis.__noFit) return false;
+/* The measuring copies of a skirt or trousers that a crowd or phone body carries (named ...Measure, userData.measureOnly: every game's finish_person.py keeps them
+   so hand clearance and the cloth checks still find the garment after the visible pieces are joined into one). They were written as "invisible" but nothing hid
+   them, so every crowd and phone person drew its skirt or trousers twice, the second copy a full-detail one poking through the simplified hem (the audit's
+   "Skirt shows through base" and "base shows through BreechesMeasure"), and paid for it in draw calls and triangles (3 December 2026). They stay in the body
+   for every check and are kept off the camera, as engine/joinbody.js does for the pieces it joins. Safe to call on every body, every time. */
+export function hideMeasure(m) { m.traverse((o) => { if (o.isMesh && (o.userData.measureOnly || /Measure$/.test(o.name)) && o.layers.mask !== 0) { o.layers.mask = 0; o.castShadow = false; } }); }
+export function fitRig(m) { hideMeasure(m); if (globalThis.__noFit) return false;
   let hips = null; const skels = new Set(); m.traverse((o) => { if (o.isBone && !hips && /^mixamorig:?Hips$/.test(o.name)) hips = o; if (o.isSkinnedMesh && o.skeleton) skels.add(o.skeleton); });
   if (!hips || !skels.size || FITTED.has(hips)) return false; FITTED.add(hips);
   /* each bone's rest rotation, read from an inverse bind matrix: true in any pose, and whatever box a packed piece was squeezed into (its columns are scaled, never skewed) */
