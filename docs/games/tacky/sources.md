@@ -119,9 +119,21 @@ Treaty bound (1738-39). The Understanding Slavery page says they got a reward fo
 - Tacky is not a National Hero. A Gleaner piece of 22 October 2024 asks "Should Tacky be elevated to national hero status?" (**to read**). In October 2024 the Prime Minister proposed a separate Order of National Icon for figures such as Bob Marley and Miss Lou, and critics and the opposition argued for the Hero honour instead (Gleaner, Observer, Global Voices). Dutty Boukman is paired with Tacky in the Reddit title; **no source on a formal proposal for either was found**.
 - The game therefore says only: many Jamaicans say Tacky should be named; he has not been; the question is open. It takes no side and quotes no one.
 
+## The Tacky monument at Port Maria (the owner's photograph, 3 December 2026)
+
+- **A real monument with a real plaque**, in a park by the sea (Wikipedia names Claude Stuart Park). A sloping block of rough pale stone with an inset plaque, wreaths at its foot. The plaque's words are in `images/INDEX.md` and must be used exactly in the 2026 scene.
+- **Signed "Jamaica National Trust Commission"**, a body that was later succeeded by the Jamaica National Heritage Trust (**my understanding, not checked**, as is the year the plaque was put up; both are still to find).
+- **What the plaque says that other sources put differently:**
+  - **"On Easter Sunday ... in this Parish"**, where most accounts say Easter Monday, 7 April. These fit: Long says the rebels marched **"on the night preceding Easter-Monday"** (II, 448), which is Easter Sunday night, so the rising began in the night of 6 to 7 April. The game says "the night before Easter Monday", which agrees with Long and the plaque. Zinn's "Easter Sunday, April 7" mixes the two.
+  - **"They raided the English garrison at Fort Haldane"**: Long says the fort had **no garrison** ("at that time unprovided with a garrison") and the letter says a sentinel; Wikipedia and the plaque speak of a garrison. The game says "the fort", "the guard", and does not say "garrison".
+  - **"Frontier, Trinity, Ballard's Valley, Esher, among others"**: matches Long and the letter.
+  - **"The brave Tacky lost his own life but he had struck a blow for freedom that helped to hasten the end of bondage."** This is the monument's own claim, a commemoration and not a record. The journal says whose words they are and does not repeat them as history.
+- **The plaque says "our ancestors"**: a Jamaican voice speaking about its own history, in the same breath as "the slave owners".
+- **Still to find:** who raised the monument and when; whether it is on the Jamaica National Heritage Trust's list of sites (jnht.com); whether the photograph shows the monument as it is in 2026.
+
 ## The commemoration
 
-- A monument to Tacky stands in Claude Stuart Park, Port Maria, and Tacky Falls can be reached by sea (Wikipedia). I found no source for who put the monument up or when.
+- A monument to Tacky stands in Claude Stuart Park, Port Maria, and Tacky Falls can be reached by sea (Wikipedia). The plaque is signed Jamaica National Trust Commission; no source found yet for the year (see "The Tacky monument at Port Maria").
 - Tacky is not a National Hero. The Gleaner says "many believe he should be". Chang (Observer, 18 October 2021) argues Tacky, Apongo and Sam Sharpe are under-taught and calls for a national committee, public memorials and curriculum change. McLean (Observer, 4 April 2021) argues the rising should have a place in the national story.
 - Robert Fujitani's "Attack on Fort Haldane", from the graphic history *The Story of Jamaica* (Kingston, 1962, courtesy of the Gleaner Company), is on Brown's jacket and as his figure 0.1. Brown says it "helped to define the insurrection for generations of Jamaicans". It is a modern drawing, not a likeness and not a source for how anything looked in 1760. Rights are the Gleaner's: reference only, never a texture.
 
