@@ -460,6 +460,7 @@ function frontier() {
     hanged.children.forEach((c, i) => { if (i > 1) c.rotation.z = Math.sin(K(seen) * 6 + i) * 0.04; });
   };
   Q.enter = (stage) => {
+    if (titleWalk) { titleWalk = false; for (const n of titleWalkers()) { n.amb.held = false; n.m.visible = false; } }
     const night = stage === 26 || (stage >= 30 && stage <= 33),
       dusk = stage >= 20 && stage <= 25,
       dawn = stage === 34 || stage === 35,
@@ -505,19 +506,24 @@ function frontier() {
     }
   };
   Q.cover = cover;
-  /* the title picture and the menu card: dusk, the sun low behind the works, and Tacky in the foreground seen from behind as a dark figure looking at the estate.
-     No picture of Tacky is known, so he has no face here; a figure with his back turned is the honest picture. The game's first step puts everything back (Q.enter). */
-  const TITLE = { ...DUSK, top: 0x3a4478, hor: 0xffa050, stars: 0.3, sun: [0xff8438, 3.4, 8, 8, -70], hemi: [0xffd8b8, 0x7a5a48, 2.3], fill: 1.5, glow: 0.9 };
+  /* the title picture and the menu card (owner, 4 December 2026: the title must be the moving version of the card picture): the cane track on Easter Monday night under the
+     moon, the line of people walking toward the camera in a loop, faces too small and dark to be anyone. No Tacky, no picture of him is known. The first step puts everything back (Q.enter). */
+  let titleWalk = false;
+  const titleWalkers = () => [...(Q.extras || [])].filter((e) => e.film === "torches").sort((a, b) => a.fi - b.fi);
   Q.titleScene = () => {
-    Q.light = TITLE;
-    const n = Q.people?.find((p) => p.id === "tacky");
-    if (n) {
-      n.x = 5.0; n.z = 9.2;
-      n.m.position.set(5.0, 0, 9.2);
-      n.m.rotation.y = face(5.0, 9.2, 9, -8);
-      n.m.visible = true;
-    }
+    Q.light = { ...NIGHT, sun: [0xb8ccf4, 2.4, -20, 60, 30], hemi: [0x8ea4d4, 0x34343c, 2.8], fill: 3.6 };
+    titleWalk = true;
   };
+  Q.tickers.push((t) => {
+    if (!titleWalk) return;
+    for (const n of titleWalkers()) {
+      n.amb.held = true;
+      const k = (((t / 34 - n.fi * 0.0715) % 1) + 1) % 1,
+        x = 26 - k * 52;
+      n.m.visible = x > -1.6;
+      place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk");
+    }
+  });
   /* detail: a provision ground beyond the west fence (yam hills and plantains: both are grown on the island in 1760), cattle on the east pasture, a mule and a cart by the
      works, the gate and its fence, a great house far off on the rise (a stand-in: Frontier's great house is not pictured), grass and ferns and the worn ground round the works */
   add(Q, yamHills(24, [-44, -10, -29, 10], { seed: 5, dry: false }));

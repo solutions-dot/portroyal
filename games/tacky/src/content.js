@@ -6,7 +6,7 @@ export const TITLE = "Easter Monday, 1760: Tacky's War";
 export const GAME = {
   id: "tacky",
   eye: 1.4,
-  title: { place: "frontier", pos: [4.4, 0.8, 11.6], look: [5.0, 2.0, -6] },
+  title: { place: "frontier", pos: [-4.2, 1.45, -19.3], look: [9, 1.55, -15.8] },
   fiction: "Abena and her family are fictional. Tacky was real, and the few words he says are imagined.",
   mature: ["This story is about the rising of Easter 1760 in St Mary, Jamaica, and what the planters did after it.", "It has fear, fighting, killing, hangings, iron cages and a burning at a stake, seen far off or as shadows. There is no blood."],
   recap: [
