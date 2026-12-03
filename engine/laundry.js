@@ -5,7 +5,7 @@
                                    kind: 'shirt' | 'trousers' | 'dress' | 'towel' | 'sheet'
      hangLine(parent, { x, y, z, length, along = 'x', seed, colours, kinds, gap })
                                    garments side by side along a rope at height y, from x (or z) for `length`; returns how many were hung
-     clothesLine(parent, { x, z, length, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed, hang = [0, 2], kinds, colours })
+     clothesLine(parent, { x, z, length, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed, hang = [0, 2], kinds, colours, wood = false })
                                    a Jamaican yard line (owner, 3 December 2026: "our clothes lines are usual metal T and wire", "the line should have a little
                                    bend in it"): a galvanised pipe T-post at each end set in the ground, `wires` wires strung between the crossbars, each sagging
                                    `sag` metres at the middle, and washing pegged along the wires named in `hang` (it follows the sag). x, z is the first post;
@@ -100,16 +100,16 @@ export function hangLine(parent, { x = 0, y = 2, z = 0, length = 4, along = 'x',
 }
 
 let METAL = null;
-export function clothesLine(parent, { x = 0, z = 0, length = 5, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed = 1, hang = [0, 2], kinds = MIX, colours = LAUNDRY_COLOURS } = {}) {
+export function clothesLine(parent, { x = 0, z = 0, length = 5, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed = 1, hang = [0, 2], kinds = MIX, colours = LAUNDRY_COLOURS, wood = false } = {}) {
   if (!METAL) METAL = { pipe: new THREE.MeshStandardMaterial({ color: 0x8e9498, roughness: 0.5, metalness: 0.55 }), wire: new THREE.MeshStandardMaterial({ color: 0xb4b8ba, roughness: 0.45, metalness: 0.6 }) };
   const g = new THREE.Group(); parent.add(g);
   const AX = along === 'x', at = (s, o, y) => (AX ? new THREE.Vector3(x + s, y, z + o) : new THREE.Vector3(x + o, y, z + s));
-  const posts = [];
+  const posts = [], WD = wood ? new THREE.MeshStandardMaterial({ color: 0x6a5238, roughness: 0.95 }) : null;   /* wood: forked wooden posts, for a period before galvanised pipe was common (Bog Walk, 1904) */
   for (const s of [0, length]) {   /* a pipe post (about 5 cm) set in a small concrete foot, a crossbar of the same pipe welded across its top */
     const p = at(s, 0, 0); posts.push([p.x, p.z]);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, height + 0.04, 10), METAL.pipe); post.position.set(p.x, (height + 0.04) / 2, p.z); g.add(post);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, height + 0.04, 10), WD || METAL.pipe); post.position.set(p.x, (height + 0.04) / 2, p.z); g.add(post);
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0xa8a297, roughness: 0.95 })); foot.position.set(p.x, 0.03, p.z); g.add(foot);
-    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, bar, 10), METAL.pipe); cross.position.set(p.x, height, p.z); cross.rotation.set(AX ? Math.PI / 2 : 0, 0, AX ? 0 : Math.PI / 2); g.add(cross);
+    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, bar, 10), WD || METAL.pipe); cross.position.set(p.x, height, p.z); cross.rotation.set(AX ? Math.PI / 2 : 0, 0, AX ? 0 : Math.PI / 2); g.add(cross);
     for (const e of [-bar / 2, bar / 2]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), METAL.pipe); cap.position.copy(at(s, e, height)); g.add(cap); }
   }
   const offs = wires === 1 ? [0] : Array.from({ length: wires }, (_, w) => -bar / 2 + 0.06 + (bar - 0.12) * w / (wires - 1));

@@ -9,7 +9,7 @@ import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
 import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
-import { hangLine, garment, LAUNDRY_COLOURS } from '../../../engine/laundry.js';   /* washing that looks like washing */
+import { clothesLine, garment, LAUNDRY_COLOURS } from '../../../engine/laundry.js';   /* washing that looks like washing */
 
 const rngOf = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const M = (c, r = 0.9, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -60,10 +60,9 @@ export function buildBackOWall(opts = {}) {
   /* the lane's western end is open (the end of the lane, where the chapter finishes) */
 
   /* yard and lane details: laundry lines, buckets, basins, a drum, a pot on three stones, crates, a handcart, a mango tree */
-  const post = (x, z) => box(X.post, 0.1, 2.3, 0.1, x, 0, z);
   SO('prop', 'line1', -0.1, 5.1, 3.1, 3.3, 1.2, 2.15); SO('prop', 'line2', -14.1, -5.9, 1.8, 2.0, 1.2, 2.25);
-  post(0, 3.2); post(5, 3.2); box(X.rope, 5, 0.02, 0.02, 2.5, 2.1, 3.2); hangLine(g, { x: 0.2, y: 2.09, z: 3.2, length: 4.6, seed: 11 });
-  post(-14, 1.9); post(-6, 1.9); box(X.rope, 8, 0.02, 0.02, -10, 2.2, 1.9); hangLine(g, { x: -13.8, y: 2.19, z: 1.9, length: 7.6, seed: 23 });
+  clothesLine(g, { x: 0, z: 3.2, length: 5, along: 'x', height: 2.2, sag: 0.1, wires: 1, bar: 0.3, hang: [0], seed: 11 });
+  clothesLine(g, { x: -14, z: 1.9, length: 8, along: 'x', height: 2.3, sag: 0.14, wires: 1, bar: 0.3, hang: [0], seed: 23 });
   for (const [x, z] of [[8.6, 8.6], [4.2, 8.2], [-1.4, -1.9], [-15.6, 2.3], [10.4, 4.6]]) { SC('prop', 'bucket@' + x + ',' + z, x, z, 0.2, 0.3); cyl(X.bucket, 0.17, 0.3, x, 0, z, 10, 0.22); }
   for (const [x, z] of [[2.1, 9.4], [-9.6, 2.4]]) SC('prop', 'basin@' + x, x, z, 0.4, 0.15), cyl(X.basin, 0.4, 0.14, x, 0, z, 14, 0.46);
   SC('prop', 'drum1', 9.9, 8.8, 0.3, 0.9); SC('prop', 'drum2', -4.8, -1.9, 0.3, 0.9); SC('prop', 'pot', 3.2, 10.2, 0.3, 0.5);
