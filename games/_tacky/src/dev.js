@@ -352,7 +352,7 @@ export async function dev(A) {
         passage: false, props: false,   /* run below with this game's own look and task spots */
         id: Q.id,
         snap: Q.snap,
-        npcs: [...Q.people, ...Q.extras].map(pp),
+        npcs: [...Q.people, ...Q.extras].filter((n) => !(n.film || n.amb?.spec?.film)).map(pp),   /* people a film places each frame are parked off stage until then */
         walls: Q.walls,
         bounds: Q.bounds,
         start: Q.start,
@@ -361,7 +361,7 @@ export async function dev(A) {
           ...Object.entries(TASKS).filter(([, t]) => t.place === Q.id).flatMap(([id, t]) => [{ label: id + " pick", x: t.from[0], z: t.from[1], r: 1 }, { label: id + " place", x: t.to[0], z: t.to[1], r: 1 }]),
           ...Object.entries(LOOKS).filter(([, l]) => l.place === Q.id).map(([id, l]) => ({ label: id + " look", x: l.at[0], z: l.at[1], r: 1 })),
         ],
-        people: Q.people.map(pp),
+        people: Q.people.filter((n) => !(n.film || n.amb?.spec?.film)).map(pp),
         routes: Q.routes,
       });
       // look-alikes: two people with one body and face within 2.5 m, the family and the crowd (engine/faces.js)

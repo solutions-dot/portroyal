@@ -252,7 +252,7 @@ function frontier() {
   const smk = add(Q, dyn(S.smoke(4, { rise: 2.2, spread: 0.4, size: 0.7 })), -8, 9, 0.5);
   Q.tickers.push((t) => smk.userData.tick(t));
   solid1(Q, stand(1.4, 0.5, 0.5), -7.4, 10.2, 1.5, 0.6);   /* the bread is set on it: y 0.5 */
-  for (const [x, z] of [[-10.6, 9.4], [-5.6, 11.6]]) add(Q, sack(0xa8946a), x, z);
+  for (const [x, z] of [[-10.6, 9.4], [-7.2, 10.6]]) add(Q, sack(0xa8946a), x, z);
   /* the stool by Mama's door, where the basket stands */
   solid1(Q, stand(0.6, 0.6, 0.7), -11.6, 5.6, 0.7, 0.7);
   /* the water stand at the yard's edge, where the gourd lies */
@@ -320,13 +320,13 @@ function frontier() {
   /* the old man at the edge of the cane (chapter 2): one far shape, in the dusk, who takes the basket. He is the same man as in chapter 4: never close, no words. */
   crowd(Q, "mb_oldman", -20.6, -11.8, face(-20.6, -11.8, -18, -9.6), { kind: "watch", at: [-18, -9.6], idles: ["OldIdle"], react: [], every: [8, 12], when: [22, 24] });
   /* people: the story people are placed by step (Q.enter); background people have their own hours */
-  person(Q, "yaa", "yaa", -7.2, 10.6, face(-7.2, 10.6, -8, 9), { kind: "watch", at: [-8, 9], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
+  person(Q, "yaa", "yaa", -4.8, 9.6, face(-4.8, 9.6, -8, 9), { kind: "watch", at: [-8, 9], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
   person(Q, "kofi", "kofi", 15.4, -4.6, face(15.4, -4.6, 12, -7), { kind: "watch", at: [12, -7], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
   person(Q, "mother", "mother", -11.4, 6.2, face(-11.4, 6.2, -12.4, 4), { kind: "watch", at: [-12.4, 4], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "kwabena", "kwabena", 2.4, 10.8, face(2.4, 10.8, 0, 8), { kind: "wander", area: [0.4, 8.6, 3.4, 11.6], pause: [2, 5] });
   person(Q, "tacky", "tacky", -0.8, -11.4, face(-0.8, -11.4, -0.8, -8), { kind: "watch", at: [-0.8, -8], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   /* the men by the cane (chapter 1): they lean in when he speaks */
-  for (const [x, z, look] of [[-3.4, -11.4, "mb_man"], [1.6, -11.8, "mb_man2"], [2.8, -10.4, "mb_oldman"]]) crowd(Q, look, x, z, face(x, z, -0.8, -11.4), { kind: "watch", at: [-0.8, -11.4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [15, 17] });
+  for (const [x, z, look] of [[-3.4, -11.4, "mb_man"], [1.6, -11.8, "mb_woman2"], [2.8, -10.4, "mb_oldman"]]) crowd(Q, look, x, z, face(x, z, -0.8, -11.4), { kind: "watch", at: [-0.8, -11.4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [15, 17] });
   /* the works: two at the pans while the work goes on; then, in chapter 4, the people sheltering */
   crowd(Q, "mb_man", 11.2, -4.6, face(11.2, -4.6, 11.2, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [11.2, -8], when: [8, 17] });
   crowd(Q, "mb_woman", 7.8, -5, face(7.8, -5, 9, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [9, -8], when: [8, 17] });
@@ -482,7 +482,7 @@ function frontier() {
       if (n.amb?.spec) n.amb.spec.at = [tx, tz];
     };
     if (stage <= 17) {
-      at("yaa", -7.2, 10.6, -8, 9);
+      at("yaa", -4.8, 9.6, -8, 9);
       at("kofi", 15.4, -4.6, 12, -7);
       at("mother", -11.4, 6.2, -12.4, 4);
       at("tacky", -0.8, -11.4, -0.8, -8);
@@ -546,7 +546,7 @@ function hillsPlace() {
     for (const [dx, dz, sz] of [[-1.4, 0.2, 1.0], [1.4, -0.2, 1.1]]) add(Q, bush((x * 7 + dx * 13) | 0, sz), x + dx, z + dz);
   }
   /* the rocks where you hide (chapter 5): a ledge of boulders above the valley */
-  for (const [dx, dz, sd] of [[0, 0, 21], [-2, 1.4, 22], [2, 1.6, 23], [-1, -2, 24]]) solid1(Q, S.outcrop(2.6, 2.0, sd), ROCKS.x + dx, ROCKS.z + dz, 2.6, 2.2);
+  for (const [dx, dz, sd] of [[0, 0, 21], [-3.4, 1.6, 22], [3.4, 1.8, 23], [-1.2, -3.2, 24]]) solid1(Q, S.outcrop(2.6, 2.0, sd), ROCKS.x + dx, ROCKS.z + dz, 2.6, 2.2);
   cover.push([ROCKS.x - 3, ROCKS.z - 3, ROCKS.x + 3.4, ROCKS.z + 3]);
   point(Q, "ridge", RIDGE.x, RIDGE.z + 1.6, "the ridge");
   point(Q, "rocks", ROCKS.x + 1.4, ROCKS.z + 0.2, "the rocks");
@@ -567,7 +567,7 @@ function hillsPlace() {
   crowd(Q, "mb_soldier", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });
   person(Q, "mother", "mother", -1.2, 11.2, face(-1.2, 11.2, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "kwabena", "kwabena", -2.4, 11.8, face(-2.4, 11.8, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
-  person(Q, "tacky", "tacky", 30, -60, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12] });
+  person(Q, "tacky", "tacky", 30, -60, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], film: "valley" });
   /* the valley film: Tacky comes up the stream with men behind him, stops, looks up at the rocks, goes on; later men chase along the stream and he falls, far off */
   for (let i = 0; i < 8; i++) crowd(Q, ["mb_man", "mb_man2", "mb_man", "mb_man2"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
   const sAlong = (k) => along(STREAM, Math.max(0, Math.min(1, k)));
@@ -748,10 +748,11 @@ function port() {
     addTo(then, f, (x0 + x1) / 2, (z0 + z1) / 2, 0, Math.atan2(z0 - z1, x1 - x0));
   };
   fenceRun(YD[0], YD[1], YD[2], YD[1]);
-  fenceRun(YD[0], YD[3], YD[2], YD[3]);
+  fenceRun(YD[0], YD[3], -13, YD[3]);   /* a gate, two metres wide, in the south fence */
+  fenceRun(-11, YD[3], YD[2], YD[3]);
   fenceRun(YD[0], YD[1], YD[0], YD[3]);
   fenceRun(YD[2], YD[1], YD[2], YD[3]);
-  Q.walls.push([YD[0] - 0.3, YD[1] - 0.3, YD[2] + 0.3, YD[1] + 0.3], [YD[0] - 0.3, YD[3] - 0.3, YD[2] + 0.3, YD[3] + 0.3], [YD[0] - 0.3, YD[1], YD[0] + 0.3, YD[3]], [YD[2] - 0.3, YD[1], YD[2] + 0.3, YD[3]]);
+  Q.walls.push([YD[0] - 0.3, YD[1] - 0.3, YD[2] + 0.3, YD[1] + 0.3], [YD[0] - 0.3, YD[3] - 0.3, -12.7, YD[3] + 0.3], [-11.3, YD[3] - 0.3, YD[2] + 0.3, YD[3] + 0.3], [YD[0] - 0.3, YD[1], YD[0] + 0.3, YD[3]], [YD[2] - 0.3, YD[1], YD[2] + 0.3, YD[3]]);
   addTo(then, stand(1.5, 0.8, 0.8), CLERK.x, CLERK.z);
   Q.walls.push([CLERK.x - 0.9, CLERK.z - 0.5, CLERK.x + 0.9, CLERK.z + 0.5]);
   /* the ship in the bay: a stand-in (a later schooner) until a ship of the 1760 navy is built */
@@ -783,7 +784,7 @@ function port() {
   Q.reveal.plaque = (seen) => { const k = K(seen); mon.getObjectByName("plaque").material.emissive?.setScalar?.(0.04 * span(k, 0, 1)); };
   point(Q, "plaque", MON.x, MON.z + 4.6, "the monument");
   /* people */
-  person(Q, "clerk", "clerk", CLERK.x, CLERK.z - 0.9, 0, { kind: "watch", at: [-12, 8], idles: ["IdleM", "Write"], react: ["HeadTurn"], every: [5, 9] });
+  person(Q, "clerk", "clerk", CLERK.x, CLERK.z - 0.9, 0, { kind: "watch", at: [-12, 8], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "mother", "mother", -8.4, 4.8, face(-8.4, 4.8, CLERK.x, CLERK.z), { kind: "watch", at: [CLERK.x, CLERK.z], idles: ["Sad1", "Idle"], react: ["HeadTurn"], every: [6, 10] });
   const rows = [];
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rows.push([-17.4 + c * 2.0 + (r % 2) * 0.5, -1.6 + r * 2.0]);
@@ -848,6 +849,7 @@ function gallows() {
     const c = cage();
     c.position.set(x, 2.55, 0);
     g.add(c);
+    c.traverse((o) => (o.userData.noAudit = true));   /* the shapes hung inside the cages hang from the gallows by design */
     cages.push(c);
   }
   g.userData.cages = cages;
@@ -922,7 +924,7 @@ function kingston() {
   const SP = { x: -30, z: 40 };
   strip(Q, 40, 30, std(T.dirt([6, 4], [170, 150, 112])), SP.x, SP.z, 0.01);
   const stake = grp();
-  cyl(0.1, 0.12, 3.2, W.WM.woodDark, 0, 1.6, 0, stake, 6);
+  cyl(0.1, 0.12, 3.2, W.WM.woodDark, 0, 1.6, 0, stake, 6).userData.noAudit = true;   /* the stake stands in its logs */
   const logs = S.woodpile(1.6, 0.8);
   logs.position.set(0, 0, 0);
   stake.add(logs);
