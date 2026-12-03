@@ -21,7 +21,7 @@ function decode(key) {
   textureSource(FILE, key).then((src) => {
     if (!src) return;
     const im = new Image();
-    im.onload = () => { p.image = im; for (const t of p.tex) { t.image = im; t.needsUpdate = true; } };
+    im.onload = () => { p.image = im; for (const t of p.tex) { t.dispose(); t.image = im; t.needsUpdate = true; } };   /* dispose first: a texture already drawn with its 2 by 2 stand-in has storage of that size, and the real picture would be refused (GL_INVALID_VALUE, the wall left a flat colour) */
     im.src = src;
   });
 }
