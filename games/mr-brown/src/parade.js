@@ -81,7 +81,7 @@ export function buildParade(root) {
     const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * 4.32); g.add(pl); wall(px - 0.2, side * 4.32 - 0.2, px + 0.2, side * 4.32 + 0.2); pl.updateMatrixWorld(true); return pl; });
     for (let k = 0; k < poles.length - 1; k++) for (let w = 0; w < 3; w++) wire(g, poles[k].localToWorld(poles[k].userData.pts[w].clone()), poles[k + 1].localToWorld(poles[k + 1].userData.pts[w].clone()), 0.5);
   }
-  /* Parade: Victoria Park in 1970 (renamed St William Grant Park in 1977), behind spear-topped iron railings on a low kerb wall (National Library of
+  /* Parade: Victoria Park, later St William Grant Park (the rename date is not settled: the JNHT says only "after Independence"; the game never names the park on screen), behind spear-topped iron railings on a low kerb wall (National Library of
      Jamaica, "Victoria Park", August 1978, item 12103), with paths, lawns, shade trees and palms and a round fountain basin (a Victoria Park postcard,
      item 3581). The gate on the west side faces the road. */
   const PK = { x0: 25, x1: 41, z0: -11, z1: 11, gate: 2.6 };

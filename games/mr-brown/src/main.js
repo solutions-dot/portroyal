@@ -424,7 +424,7 @@ async function skyLook() {
   await LS.back(); busy = false; setStage(54);
 }
 function songCard() {
-  card('A song is made', ['A musician named Glen Adams heard the story of the coffin and wrote a song. Lee Perry produced it, and The Wailers recorded it at Randy\'s in Kingston in 1970.', 'It sold about 15,000 copies in Jamaica.', 'The music you heard is original. It is not the real song.'], [['Go on', () => setStage(62)]]);
+  card('A song is made', ['A musician named Glen Adams heard the story of the coffin and wrote a song. Lee Perry produced it, and The Wailers recorded it at Randy\'s in Kingston in 1970.', 'It is reported to have sold about 15,000 copies in Jamaica.', 'The music you heard is original. It is not the real song.'], [['Go on', () => setStage(62)]]);
 }
 function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
