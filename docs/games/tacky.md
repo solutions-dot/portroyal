@@ -77,7 +77,7 @@ The full notes, with every source, its standing and where it is weak, are in **`
 
 ## Looks (rule 3)
 
-No source has been found yet. To research and list as work: the Frontier estate buildings and boiling house, Fort Haldane at Port Maria, the Kingston Parade in 1760, the militia and the 74th Regiment's dress, the Maroons' dress and weapons (Nanny's game has a first picture), field and house clothes of 1760. Anything built without a source is listed here as a stand-in, with the reason.
+Reference images are in `docs/games/tacky/images/` (`INDEX.md` says what each is and its rights). First: Brown's figure 2.3, the 1758 engraving of Captain Arthur Forrest (the owner's photograph, restricted; a naval captain's coat, waistcoat and wig, no colours). Nothing for the places or the common people yet. To research and list as work: the Frontier estate buildings and boiling house, Fort Haldane at Port Maria, the Kingston Parade in 1760, the militia and the 74th Regiment's dress, the Maroons' dress and weapons (Nanny's game has a first picture), field and house clothes of 1760. Anything built without a source is listed here as a stand-in, with the reason.
 
 ## What is left
 
