@@ -14,7 +14,7 @@ import { offerNextChapter } from "../../../engine/chapter-end.js";   /* camera s
 import * as THREE from "three";
 import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
 import { applyClothFixes } from "../../../engine/clothfix.js";
-import CLOTH_FIX from "../../../engine/clothfix-selassie-bodies.json";
+import CLOTH_FIX from "../../../engine/clothfix-bodies.json";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
