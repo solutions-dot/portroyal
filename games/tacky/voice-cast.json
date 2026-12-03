@@ -104,7 +104,7 @@
   "who": "Kwabena",
   "text": "Everyone is whispering. I cannot hear what.",
   "spoken": "Everyone is whispering. I cannot hear what.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "emotion": "content",
   "speed": 1.02,
   "stem": "c-8db53eac"
@@ -114,7 +114,7 @@
   "who": "Kwabena",
   "text": "You always say that. Mama sent me to find you.",
   "spoken": "You always say that. Mama sent me to find you.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "emotion": "content",
   "speed": 1.02,
   "stem": "c-fae5c7c1"
@@ -414,7 +414,7 @@
   "who": "Kwabena",
   "text": "What are they saying?",
   "spoken": "What are they saying?",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "emotion": "curious",
   "speed": 1.02,
   "stem": "c-cc7fff11"
@@ -424,7 +424,7 @@
   "who": "Kwabena",
   "text": "I am not afraid.",
   "spoken": "I am not afraid.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "emotion": "determined",
   "speed": 1.02,
   "stem": "c-f858914d"

@@ -3,13 +3,13 @@
    quiz lines; key = the plain words, stem n-<sha1 8>) and record-todo.json (every clip to record: file name, voice, emotion, speed, spoken words, film captions included).
    Abena (the player, "You") is silent; Nanny-style rule: Tacky's words are the few imagined ones in content.js, nothing is added. Numbers are words in the spoken text only (speakText).
    Voices (4 December 2026, from the owner's saved Cartesia voices; the owner may change any by ear): Mama "Shauna (middle aged woman)", Yaa "Ms lou" (older lady),
-   Kofi "Winston Stona" (older man), Tacky "Buju Male" (middle aged male), Kwabena "Young jamaican boy", the overseer "generic male", the clerk (library clerk voice), the Narrator "Narrator". */
+   Kofi "Winston Stona" (older man), Tacky "Buju Male" (middle aged male), Kwabena "Aiden" (young boy voice), the overseer "generic male", the clerk (library clerk voice), the Narrator "Narrator". */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/tacky/", import.meta.url).pathname;
 export const NARRATOR = "06d22dff-4250-4f54-be10-a82700f8d924";
-export const V = { "Mama": ["ed788daa-b057-48f5-9b02-b2bd28179002", 0.97], "Yaa": ["91558192-531d-427d-84f4-51db27aa6b5c", 0.95], "Kofi": ["e10a81c4-f597-4382-a675-5cb5d5db7170", 0.95], "Tacky": ["5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", 0.92], "Kwabena": ["bfbef678-1120-4061-84bc-46ed6033bec0", 1.02], "The overseer": ["54e2eb56-f80c-488b-8035-ca63bb19ab1d", 0.97], "The clerk": ["df89f42f-f285-4613-adbf-14eedcec4c9e", 0.95] };
+export const V = { "Mama": ["ed788daa-b057-48f5-9b02-b2bd28179002", 0.97], "Yaa": ["91558192-531d-427d-84f4-51db27aa6b5c", 0.95], "Kofi": ["e10a81c4-f597-4382-a675-5cb5d5db7170", 0.95], "Tacky": ["5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", 0.92], "Kwabena": ["798de757-6d19-4033-af82-22b5805e7c2b", 1.02], "The overseer": ["54e2eb56-f80c-488b-8035-ca63bb19ab1d", 0.97], "The clerk": ["df89f42f-f285-4613-adbf-14eedcec4c9e", 0.95] };
 const sha = (s) => createHash("sha1").update(s).digest("hex").slice(0, 8);
 const norm = (t) => String(t).replace(/\s+/g, " ").trim();
 const GRAVE = /\b(afraid|frightened|soldiers|ship|do not look|stay|someone must|whatever happens|hold my hand)\b/i;
