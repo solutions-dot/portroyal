@@ -138,6 +138,16 @@ export function buildYard(root) {
     /* a raised ventilation gable along the main roof's ridge, as on the long building in the photograph */
     box(scene, 12, 0.6, 2.4, -3, 4.05, -13.4, plain); const cap = box(scene, 12.6, 0.07, 3.0, -3, 4.4, -13.4, zinc); cap.geometry = roofUV(cap.geometry, 0.8, 1.2);
     for (let i = 0; i < 9; i++) box(scene, 0.55, 0.3, 0.05, -7.6 + i * 1.15, 4.05, -12.17, dark);   /* its louvred openings */
+    /* more of what the photographs show of such a block (3 December 2026): a dark grimy foot to the walls, a timber
+       fascia, grade signs hanging from the veranda, a notice board with pinned papers, and a standpipe with a concrete trough */
+    box(scene, 24.06, 0.32, 7.06, -3, 0.16, -13.5, mat(0x3b5f58, 0.97));   /* the grimy foot of the wall, damp and dirty */
+    box(scene, 25.2, 0.16, 0.06, -3, 3.02, -8.0, mat(0x5a4632));   /* the timber fascia along the veranda roof */
+    const sign = (txt, sx) => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g2 = c.getContext('2d'); g2.fillStyle = '#f2ead2'; g2.fillRect(0, 0, 256, 96); g2.strokeStyle = '#2f5a3a'; g2.lineWidth = 6; g2.strokeRect(5, 5, 246, 86); g2.fillStyle = '#2a2418'; g2.font = 'bold 44px Georgia, serif'; g2.textAlign = 'center'; g2.fillText(txt, 128, 62);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.03), [mat(0x5a4632), mat(0x5a4632), mat(0x5a4632), mat(0x5a4632), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), mat(0x5a4632)]); m.position.set(sx, 2.66, -8.03); scene.add(m); };
+    sign('Grade 2', -9.6); sign('Grade 3', -2.0); sign('Grade 4', 2.8);
+    box(scene, 1.3, 0.9, 0.04, -5.8, 1.7, -9.94, mat(0x9a7a4a)); for (let i = 0; i < 6; i++) box(scene, 0.22, 0.28, 0.01, -6.25 + (i % 3) * 0.45, 1.95 - Math.floor(i / 3) * 0.4, -9.91, mat([0xf2ead2, 0xe9d97a, 0xcfe0d2, 0xf0c4b8, 0xf2ead2, 0xc4d4e8][i]));   /* the notice board */
+    box(scene, 1.5, 0.3, 0.5, 15.0, 0.15, -8.6, mat(0xa8a291, 0.95)); box(scene, 1.3, 0.05, 0.3, 15.0, 0.325, -8.6, mat(0x4f7d86, 0.2)); wall(14.2, -8.9, 15.8, -8.3);   /* the concrete trough with water in it */
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), mat(0x5b5b5e)); sp.position.set(15.5, 0.8, -8.85); scene.add(sp); box(scene, 0.18, 0.05, 0.05, 15.42, 1.28, -8.78, mat(0x5b5b5e));   /* the standpipe and its tap */
     /* a downpipe at the west corner of the block */
     const dp = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.6, 8), mat(0x6e6a62)); dp.position.set(-14.85, 1.8, -9.95); scene.add(dp);
   }
