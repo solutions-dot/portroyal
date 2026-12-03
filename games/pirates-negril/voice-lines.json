@@ -64,10 +64,11 @@
  },
  {
   "key": "A trader like the Mary was no warship.",
-  "stem": "n-fb60832c",
-  "text": "A trader like the Mary was no warship.",
+  "stem": "n-77a19671",
+  "text": "A trading sloop like the Mary was not a warship.",
   "emotion": "content",
-  "speed": 1
+  "speed": 1,
+  "spoken": "A trading sloop like the Mary was not a war ship."
  },
  {
   "key": "Port Royal was the Navy's base.",

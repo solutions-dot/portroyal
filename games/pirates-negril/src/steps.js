@@ -66,7 +66,7 @@ export const TASKS = {
 };
 const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
-  hatch: { place: "quay", at: [0.9, -1.2], label: "Look at the hold", title: "A trading sloop's hold", sound: "canvas", say: ["The cover comes back. Casks, bales and sacks."], lines: ["She will carry goods along the north coast.", "A trader like the Mary was no warship."], page: "sloop" },
+  hatch: { place: "quay", at: [0.9, -1.2], label: "Look at the hold", title: "A trading sloop's hold", sound: "canvas", say: ["The cover comes back. Casks, bales and sacks."], lines: ["She will carry goods along the north coast.", "A trading sloop like the Mary was not a warship."], page: "sloop" },
   abergavenny: { place: "quay", at: [-11.6, -0.9], label: "Look across the harbour", title: "A Navy ship at Port Royal", sound: "flags", lines: ["Port Royal was the Navy's base.", "A Navy ship lies at her moorings in the harbour.", "Pirates were hanged here as a warning."], page: "navy" },
   glass: { place: "deck", at: [1.5, 5.55], scope: true, label: "Look through the glass", title: "A strange sloop", sound: "glass", say: ["You pull the glass open and find her."], lines: ["A small sloop, low and fast, coming into the bay.", "Her sails are patched. She shows no flag."], page: "strange" },
   kit: { place: "deck", at: [0.6, 1.55], label: "Look at the kit", title: "Jackets, handkerchiefs, a machete", view: V([0.55, 1.55, 1.4], [0.0, 0.45, -0.1], 42), sound: "canvas", say: ["Short jackets. Long trousers. Handkerchiefs for the head."], lines: ["A woman at the trial said the two women wore just this.", "Each had a machete and a pistol in her hands."], page: "kit" },
