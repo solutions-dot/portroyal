@@ -1084,7 +1084,7 @@ onLoadFail(() => {
       for (const clips of packs) loadClips(clips);
       $("bar").style.width = "25%";
     });
-    const [Q] = await Promise.all([Promise.all([loadMule(), loadBeasts(["horse"])]).then(() => ensure(showTitleScene ? GAME.title.place : entryPlace, animationsReady)), animationsReady]);
+    const [Q] = await Promise.all([Promise.all([loadMule(), loadBeasts(["horse", "cow"])]).then(() => ensure(showTitleScene ? GAME.title.place : entryPlace, animationsReady)), animationsReady]);
     if (showTitleScene) {
       current = Q.id;
       Q.group.visible = true;

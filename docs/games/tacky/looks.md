@@ -52,6 +52,7 @@ Status: **S** sourced (a source for that very thing), **P** partly (a source for
 | The "Koromantyn yell of war" heard by Bayly at daybreak on 8 April | The letter, via Brown p. 133 | **S** |
 | Drums and a shell on the night march | **None found in Brown's chapter 4 or Long.** Wikipedia only (drums). **Cut from the cinematic until sourced** | **X** (removed) |
 | Fishing-weights flying "in irregular arcs" | Brown p. 135 (the letter) | **S** |
+| Detail round every place (3 December 2026) | General pictures, none modelled on a source for that very place: grass tufts, ferns, moss, dry dust patches, a provision ground of yam hills and plantains beyond the west fence, a few cattle on the east pasture, a mule and cart, baskets and a bucket, a gate leaf and short fences, a great house far on the rise, a drawn-up dugout and crates at Port Maria, far houses and trees round the Parade and Spring Path, a fallen log and bush in the hills, and in 2026 benches, shrubs and a flagpole | Plants checked as grown on the island by 1760 (no breadfruit, no mango); the great house and the far houses need a source (Frontier's great house, Kingston's edge); the park of 2026 from the owner's photographs |
 | The Easter bell; a bell at Spring Path | **Not in a source.** Keep only as a plain bell of the town church if a source for the hour is found | **X** |
 
 ## Work to do (so that every X becomes S or is said)

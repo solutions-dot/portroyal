@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
-import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana } from "./period-props.js";
+import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, bench, hamper, bucket, yamBasket, bananaBunch } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
@@ -15,8 +15,8 @@ import { TASKS } from "./steps.js";
 import { flock as roostFlock, fireflies } from "../../../engine/life.js";   /* birds going to roost, fireflies over the grass at dusk */
 import { blaze } from "../../../engine/blaze.js";
 import { hen } from "../../../engine/animals.js";
-import { schooner } from "../../../engine/boats.js";
-import { horse } from "../../../engine/beasts.js";
+import { schooner, dugOut } from "../../../engine/boats.js";
+import { horse, cow, COATS } from "../../../engine/beasts.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { createSea } from "../../../engine/sea.js";
 import { wattleHouse, bushChapel, caneField, yamHills, plantain, guinep, courthouse, schoolhouse, marketShed, louvreHouse, courtShed, boardwalk, flagpole, sandTex } from "./mbscenery.js";
@@ -518,6 +518,39 @@ function frontier() {
       n.m.visible = true;
     }
   };
+  /* detail: a provision ground beyond the west fence (yam hills and plantains: both are grown on the island in 1760), cattle on the east pasture, a mule and a cart by the
+     works, the gate and its fence, a great house far off on the rise (a stand-in: Frontier's great house is not pictured), grass and ferns and the worn ground round the works */
+  add(Q, yamHills(24, [-44, -10, -29, 10], { seed: 5, dry: false }));
+  for (const [x, z, sd] of [[-30, -12, 1], [-33.4, 12.4, 2], [-44.6, -10.8, 3], [-45.4, 11.2, 4]]) add(Q, plantain(3 + (sd % 2) * 0.4, sd + 30, false), x, z);
+  for (const [x, z, sd] of [[-5, 7.4, 51], [-3.2, 8.4, 52]]) add(Q, S.fern(0.6, sd), x, z);
+  const herd = [[34, -2, 1.1, 0, "graze"], [37.6, 6.4, 3.6, 1, "stand"], [31.2, 11.8, 0.2, 2, "graze"], [41, -6.8, 2.8, 0, "lie"]];
+  herd.forEach(([x, z, ry, c, pose], i) => add(Q, cow(COATS[c % COATS.length], pose, i + 1), x, z, 0, ry));
+  add(Q, cart(2.8, 1.5), 14.6, 3.6, 0, 0.4);
+  wall(Q, 14.6, 3.6, 2.9, 1.5);
+  add(Q, mule(), 17.2, 5.4, 0, 2.8);
+  for (const [x, z, sd] of [[16.6, -3.2, 1], [17.4, -2.4, 2]]) add(Q, S.grassStack(0.9), x, z);
+  solid1(Q, hamper(0xa8803c), -12.4, 1.2, 0.6, 0.6);
+  solid1(Q, yamBasket(), -17.2, 5.6, 0.6, 0.6);
+  solid1(Q, bucket(), -9.6, 6.6, 0.4, 0.4);
+  add(Q, bananaBunch(0.9), -19.6, 3.0, 0.0);
+  add(Q, S.tufts(1300, [-60, -40, 60, 44], { seed: 61, h: 0.38, tint: [1.0, 0.98, 0.6], clear: [[-17, -13, 17, 13], [GATE.x - 1.6, -34, GATE.x + 1.6, 18], [-28, -19.7, 28, -16.3], [-26, -32, 26, -12.6]] }));
+  add(Q, S.tufts(160, [-17, -13, 17, 13], { seed: 62, h: 0.2, tint: [1.0, 0.95, 0.6], clear: [[-17, -4, -4, 8], [-1, -4, 6, 4], [6, -12, 18, 4]] }));
+  for (const [x, z, sd] of [[-19, 10.6, 1], [-17, 12.4, 2], [-21, 13.2, 3]]) add(Q, S.fern(0.7, sd + 60), x, z);
+  for (const [x, z, sd] of [[-20, 12.2, 1], [-17.6, 11.6, 2]]) add(Q, S.moss(0.7, sd), x, z);
+  add(Q, S.lowHouse(8, { h: 3.6, d: 6, rgb: [206, 194, 160], door: 1, seed: 91 }), 58, -34, 0, 3.14);   /* the great house, far away on the rise: a stand-in */
+  add(Q, tree(10, 92, 1), 52, -30);
+  add(Q, tree(9, 93, 0), 66, -32);
+  /* the gate: an open leaf and a short fence each side, so the track runs through a gate and not between two posts */
+  const leaf = grp();
+  box(1.9, 0.07, 0.07, W.WM.woodDark, 0.95, 0.5, 0, leaf);
+  box(1.9, 0.07, 0.07, W.WM.woodDark, 0.95, 1.15, 0, leaf);
+  box(0.07, 0.8, 0.07, W.WM.woodDark, 0.1, 0.8, 0, leaf);
+  box(0.07, 0.8, 0.07, W.WM.woodDark, 1.8, 0.8, 0, leaf);
+  add(Q, leaf, GATE.x + 2.2, GATE.z - 0.05, 0, Math.PI / 2 + 0.2);
+  for (const [x0, x1] of [[GATE.x - 8, GATE.x - 2.4], [GATE.x + 2.4, GATE.x + 8]]) {
+    add(Q, S.postRail(x1 - x0, 1.2), (x0 + x1) / 2, GATE.z);
+    wall(Q, (x0 + x1) / 2, GATE.z, x1 - x0, 0.3);
+  }
   return Q;
 }
 
@@ -644,6 +677,20 @@ function hillsPlace() {
     else if (stage === 53) { at("mother", RIDGE.x + 1.8, RIDGE.z + 3.6, RIDGE.x, RIDGE.z); at("kwabena", RIDGE.x + 2.8, RIDGE.z + 4.0, RIDGE.x, RIDGE.z); }
     else { at("mother", ROCKS.x + 2.6, ROCKS.z + 1.4, ROCKS.x, ROCKS.z - 4); at("kwabena", ROCKS.x + 3.8, ROCKS.z + 1.2, ROCKS.x, ROCKS.z - 4); }
   };
+  /* detail: grass and ferns, ferns and moss at the stream, flat stones, a fallen log, more bush under the trees */
+  add(Q, S.tufts(1100, [-60, -56, 60, 20], { seed: 71, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-2, -22, 2, 18], [-12, -14, -4, 4]] }));
+  for (let i = 0; i < STREAM.length - 1; i++) {
+    const [ax, az] = STREAM[i], [bx, bz] = STREAM[i + 1];
+    for (const k of [0.25, 0.7]) for (const sd of [1, -1]) {
+      const x = ax + (bx - ax) * k + sd * (2.6 + (i % 2) * 0.5), z = az + (bz - az) * k + 0.4 * sd;
+      add(Q, S.fern(0.8 + (i % 3) * 0.12, i * 7 + (k > 0.5 ? 3 : 1) + (sd > 0 ? 0 : 5)), x, z);
+    }
+  }
+  for (const [x, z, sd] of [[-4.2, 12, 31], [4.6, 6.4, 32], [5.4, -4, 33], [-6.4, -9, 34], [-1.6, 13.4, 35]]) add(Q, S.fern(0.7, sd), x, z);
+  const log = grp();   /* a fallen log */
+  cyl(0.2, 0.26, 4.2, W.WM.woodDark, 0, 0.26, 0, log, 7).rotation.z = Math.PI / 2;
+  add(Q, log, 8.6, 9.4, 0, 0.5);
+  for (const [x, z, sd] of [[-11.6, 8.4, 41], [10.6, 12.6, 42], [-16, 2.4, 43], [13.4, -2.6, 44]]) add(Q, S.moss(0.9, sd), x, z);
   return Q;
 }
 
@@ -823,6 +870,31 @@ function port() {
       Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
     }
   };
+  /* detail: dry sea-shore grass and dust, a drawn-up canoe and nets, crates and a cart by the stores, trees and houses behind the yard (general pictures,
+     docs/games/tacky/looks.md); and the park of 2026 with benches, shrubs and a flagpole */
+  addTo(then, S.tufts(260, [-60, -16, 60, 12], { seed: 51, h: 0.3, tint: [1.1, 0.95, 0.6], clear: [[-20, -4.4, -4, 9.2], [-4, -8, 12, 14]] }), 0, 0);
+  addTo(then, dugOut({ L: 5.4, beam: 0.9, depth: 0.5 }), -6.2, 15.4, 0.12, 0.5);
+  addTo(then, S.cask(false), 9.4, 11.2);
+  addTo(then, crate(0.7), 4.6, -4.2);
+  addTo(then, crate(0.6), 5.5, -4.5, 0, 0.5);
+  addTo(then, cart(2.6, 1.4), 18, -3, 0, 0.7);
+  addTo(then, sack(0xa8946a), 11.4, 2.2);
+  addTo(then, sack(0xa8946a), 11.9, 2.7);
+  addTo(then, S.woodpile(2.2, 0.9), -22.6, 2.4, 0, Math.PI / 2);
+  for (const [x, z, sd, w] of [[-32, -2, 81, 6], [-30, 6, 82, 6], [30, -10, 83, 7], [34, 2, 84, 6]]) addTo(then, wattleHouse(w, 4.4, { seed: sd }), x, z, 0, sd % 2 ? 0.4 : -0.3);
+  for (const [x, z, sd] of [[-27, 7, 1], [27, 8, 2], [-26, -12, 3], [26, -13, 4]]) addTo(then, tree(8 + (sd % 3), sd + 210, sd % 2), x, z);
+  scatter(Q.group, (i) => bush(i + 230, 0.8 + (i % 3) * 0.3), 18, [-60, -26, 60, 8], [[-22, -6, -3, 10], [-4, -10, 24, 12]], 53);
+  const park = grp();
+  for (const [x, z, ry] of [[2, 0.2, Math.PI], [14, -0.4, Math.PI], [8, -6.4, 0]]) { const b = bench(2, 0x6b4a30); b.position.set(x, 0, z); b.rotation.y = ry; park.add(b); wall(Q, x, z, 2.1, 0.6); }
+  for (const [x, z, sd] of [[-2.6, -3.6, 1], [18.4, -3.4, 2], [2.6, 5.2, 3], [13.8, 5.4, 4], [9, 7.2, 5]]) { const s = bush(sd + 240, 0.8 + (sd % 3) * 0.2); s.position.set(x, 0, z); park.add(s); }
+  const fp = flagpole(9);
+  fp.position.set(MON.x + 6.6, 0, MON.z - 1.4);
+  park.add(fp);
+  wall(Q, MON.x + 6.6, MON.z - 1.4, 0.4, 0.4);
+  const flag = mesh(new THREE.PlaneGeometry(1.5, 0.9), solid(0x2a2a2a, 1), MON.x + 7.4, 8.2, MON.z - 1.4, park);   /* a plain dark cloth: the Jamaican flag has its own colours and is not guessed at */
+  flag.visible = false;
+  addTo(now, park, 0, 0);
+  addTo(now, S.tufts(500, [-8, -14, 40, 4], { seed: 52, h: 0.26, tint: [0.85, 1.0, 0.6], clear: [[-3, -4, 16, 8]] }), 0, 0);
   return Q;
 }
 
@@ -990,6 +1062,27 @@ function kingston() {
     });
   };
   Q.enter = () => { Q.light = DAY; };
+  /* detail: houses and trees far round the Parade (stand-ins: no view of Kingston's edge in 1760 is known), dust and sparse dry grass, a drover's track, a mule and cart,
+     a well-worn rut where carts turn, trees and a house beyond the wall at Spring Path */
+  for (const [x, z, sd, w, ry] of [[-52, -36, 61, 7, 0.3], [-40, -48, 62, 8, -0.2], [-18, -58, 63, 6, 0.1], [14, -56, 64, 7, -0.4], [42, -46, 65, 8, 0.2], [58, -22, 66, 6, 1.4], [60, 12, 67, 7, 1.6], [52, 38, 68, 8, 2.9], [-58, -6, 69, 7, -1.5], [-56, 22, 70, 6, -1.7]]) {
+    const h = sd % 2 ? S.lowHouse(w, { h: 3.2, d: 5.2, rgb: [196 - (sd % 5) * 6, 180 - (sd % 5) * 6, 144], door: 1, seed: sd }) : wattleHouse(w, 4.6, { seed: sd });
+    add(Q, h, x, z, 0, ry);
+  }
+  for (const [x, z, sd] of [[-30, -30, 1], [-64, -20, 2], [30, -36, 3], [48, -10, 4], [40, 26, 5], [-46, 14, 6], [-36, 34, 7], [-70, 6, 8]]) add(Q, tree(8 + (sd % 4), sd + 150, sd % 2), x, z);
+  for (const [x, z, sd] of [[-22, -40, 11], [24, -44, 12], [54, 4, 13], [-50, -22, 14], [-50, 30, 15], [66, -6, 16]]) add(Q, palm(9 + (sd % 3), sd), x, z);
+  scatter(Q.group, (i) => bush(i + 170, 0.8 + (i % 3) * 0.3), 40, [-80, -64, 80, 50], [[-30, -22, 30, 22], [-52, 24, 8, 58]], 61);
+  add(Q, S.tufts(900, [-80, -62, 80, 64], { seed: 31, h: 0.34, tint: [1.15, 0.92, 0.55], clear: [[-48, 18, 6, 62], [-20, -20, 20, 20]] }));
+  for (const [x, z, rx, rz, sd] of [[-8, 14, 5, 3, 1], [12, -12, 6, 3.4, 2], [-14, -9, 4.6, 2.6, 3], [20, 12, 5, 3.4, 4]]) add(Q, S.patch(rx, rz, std(T.dirt([2, 2], [166, 148, 114]), 1), sd, 0.01), x, z);
+  add(Q, cart(2.6, 1.4), 32, 8, 0, 0.5);
+  add(Q, mule(), 34.6, 6.9, 0, 0.5);
+  add(Q, barrel(), 30.2, 9.6);
+  add(Q, S.woodpile(2.4, 1.0), -33, -16, 0, 0.3);
+  add(Q, S.grassStack(1.3), 36, -10);
+  /* Spring Path: the sides, so the wall does not stand alone in the dark */
+  for (const [x, z, sd] of [[SP.x - 18, SP.z + 6, 1], [SP.x + 18, SP.z + 8, 2], [SP.x - 14, SP.z + 20, 3], [SP.x + 12, SP.z + 22, 4]]) add(Q, tree(9 + (sd % 3), sd + 190, sd % 2), x, z);
+  for (const [x, z, sd] of [[SP.x - 22, SP.z - 6, 5], [SP.x + 22, SP.z - 4, 6]]) add(Q, palm(10, sd + 200), x, z);
+  add(Q, S.tufts(360, [SP.x - 30, SP.z - 20, SP.x + 30, SP.z + 14], { seed: 41, h: 0.3, tint: [1.1, 0.9, 0.55], clear: [[SP.x - 3, SP.z - 3, SP.x + 3, SP.z + 3]] }));
+  for (const [x, z, sd] of [[SP.x - 21, SP.z + 12, 71], [SP.x + 22, SP.z + 13, 72]]) add(Q, S.lowHouse(7, { h: 3.3, d: 5, rgb: [190, 172, 140], door: 1, seed: sd }), x, z, 0, 3.14);
   return Q;
 }
 function cottonTreeFar() {
