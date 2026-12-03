@@ -98,7 +98,7 @@ Built the same day on the Morant Bay shell (data-driven: `cast.js`, `content.js`
 
 **Not done yet:** voices (every line is on screen and reads in "Read instead"; no recordings), scores (`scores/score-<film>.mp3`, `tools/audio/make-score.py`; a missing score leaves a film working), the menu card and README row (add only when the owner says publish), a phone-layout pass by hand, clothing research for enslaved people in 1760 (looks.md work list), and a real read-through by a person.
 
-**Decisions kept open for the owner:** how Tacky's death is shown (the build shows Long's account, from far off, with "the accounts differ"); whether the hanged old man stays as a far silhouette (it does, per the 3 December decision); where the Act look sits in chapter 6; the Spring Path scene's wording.
+**Decided (owner, 3 December 2026):** Tacky's death is a cut-away. The valley film shows the chase and the shot, then the camera turns to the ridge and the quiet; nothing falls on screen; Long's account (Lieutenant Davy, and that the accounts differ) is in the journal page "How Tacky died". **Decisions kept open for the owner:** whether the hanged old man stays as a far silhouette (it does, per the 3 December decision); where the Act look sits in chapter 6; the Spring Path scene's wording.
 
 ## What is left
 

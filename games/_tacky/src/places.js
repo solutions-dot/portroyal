@@ -601,7 +601,7 @@ function hillsPlace() {
       if (t < 21) { [x, z] = sAlong(k); }
       else if (t < 24) { x = -11.2 - (t - 21) * 2; z = -21.9 - (t - 21) * 0.8; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
       else if (t < 29) { k = 0.16 + (t - 24) * 0.062; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
-      else { [x, z, ry] = sAlong(0.47); ry += Math.PI; clip = "FallBack"; }
+      else { [x, z, ry] = sAlong(0.47); ry += Math.PI; clip = "Run"; tk.m.visible = false; }   /* at the shot the camera turns away: nothing falls on screen */
       put(tk, x, z, ry, clip);
     }
     men.forEach((n, i) => {
@@ -610,9 +610,7 @@ function hillsPlace() {
       else if (t < 21) { const k = Math.min(0.78, 0.02 + t * 0.0557 - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = 0.76 - i * 0.014; [x, z, ry] = sAlong(k2); } }
       else if (t < 29 && i < 3) { const k = 0.1 + (t - 21) * 0.055 + i * -0.01; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
       else if (t < 29) { const k = 0.1 + (t - 21) * 0.045 - i * 0.01; [x, z, ry] = sAlong(Math.max(0, k)); ry += Math.PI; clip = "Run"; }
-      else if (i === 0) { [x, z, ry] = sAlong(0.5); clip = t < 31 ? "FallBack" : "FallBack"; vis = true; }
-      else if (i === 1) { [x, z, ry] = sAlong(0.3); ry += Math.PI; clip = "Point"; }
-      else { [x, z, ry] = sAlong(0.2 + i * 0.03); clip = "IdleM"; ry += Math.PI; vis = t < 36; }
+      else { [x, z, ry] = sAlong(0.5); clip = "IdleM"; vis = false; }   /* after the shot the valley is empty of people on screen */
       n.m.visible = vis;
       put(n, x + (i % 2) * 0.9, z + (i % 3) * 0.4, ry, clip);
     });
