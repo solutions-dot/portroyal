@@ -6,7 +6,7 @@ import { hudTidy } from '../../../engine/hud.js';
    src/ui.js, copied from The Shark Papers: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
-import { mixers, loadClips, animate, groundFeet, strideOf } from '../../../engine/anim.js';
+import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
@@ -247,6 +247,7 @@ let crowd = null;   /* the running crowd (clones of the crowd bodies), created w
    each other. Some glance back over a shoulder as they run, three trip and catch themselves and fall behind, and one man's felt hat flies off and
    lands in the road, where it stays with the shoes. Nobody falls down and nobody is hurt (rule 4). */
 const CROWD_N = 26;
+const SURGE_SECONDS = LOOKS.surge.act * 0.96;   /* how long the crowd runs, at the pace its legs keep time with */
 function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -256,13 +257,14 @@ function makeCrowd(byBase) {
     const tn = TN[(i * 5 + 2) % TN.length];   /* a different cloth colour for each runner (the same body in a different tint) */
     m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(tn[0], tn[1], tn[2]); } });
     m.scale.setScalar(kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14);
-    const x0 = 14 + i * 0.95 + rnd(i, 3) * 2.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = (kid ? 0.95 : 0.82) + rnd(i, 5) * 0.4;
+    const x0 = 11 + i * 0.3 + rnd(i, 3) * 1.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = 0.9 + rnd(i, 5) * 0.1;   /* sp: the share of the body's top running speed (engine/anim.js topSpeed), so no runner's ground speed is more than the legs can keep time with (3 December 2026: the crowd ran 26 to 37 m a second on legs that matched 4, and every foot slid) */
     const role = i === 9 ? 'hat' : [3, 14, 21].includes(i) ? 'trip' : rnd(i, 7) < 0.35 ? 'glance' : 'run';
-    m.userData.run = { x0, z0, sp, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
+    m.userData.run = { x0, z0, sp, v: 0, dist: 0, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
       head: m.getObjectByName('mixamorigHead'), neck: m.getObjectByName('mixamorigNeck') };
     m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
     PAR.crowdRoot.add(m); animate(m, 'Run'); const ac = m.userData.anim;
-    if (ac && ac.pace) ac.pace(6 * sp); if (ac && ac.cur) ac.cur.time = rnd(i, 10) * ac.cur.getClip().duration;   /* steps out of time with each other */
+    { const rn = m.userData.run; rn.v = sp * (ac && ac.cur ? topSpeed(m, ac.cur.getClip()) : 4); rn.dist = rn.v * SURGE_SECONDS; }
+    if (ac && ac.pace) ac.pace(m.userData.run.v); if (ac && ac.cur) ac.cur.time = rnd(i, 10) * ac.cur.getClip().duration;   /* steps out of time with each other */
     crowd.push(m);
   }
   /* the hat that flies off: a brown felt hat on runner 9's head until it lifts away */
@@ -276,7 +278,7 @@ let crowdHat = null;
 /* where the hat leaves its owner's head (from the scene's own clock, so a skipped scene puts it in the same place) and its flight: up, over and down
    onto its brim in the road, a little behind where it came off (t from 0 to 1) */
 function hatFly(t) {
-  const H = crowdHat, r = H.owner.userData.run, x = r.x0 - 70 * r.at * r.sp, z = r.z0 + Math.sin(r.at * 30 + r.wob) * 0.5, y = 1.72 * H.owner.scale.y;
+  const H = crowdHat, r = H.owner.userData.run, x = r.x0 - r.dist * r.at, z = r.z0 + Math.sin(r.at * 30 + r.wob) * 0.5, y = 1.72 * H.owner.scale.y;
   H.m.position.set(x + 1.8 * t, y * (1 - t) + 0.008 + Math.sin(Math.PI * t) * 0.55, z + 0.6 * t); H.m.rotation.set(Math.sin(Math.PI * t) * 2.4, 0.4 + t * 1.6, Math.sin(Math.PI * t * 2) * 0.8);
 }
 const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
@@ -284,7 +286,7 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 let litterOn = false;
 const showLitter = (on) => { litterOn = on; for (const it of PAR.litter) it.m.visible = on; if (crowdHat) { crowdHat.m.visible = on; if (on) hatFly(1); } };   /* the lost hat stays in the road with the shoes */
 const surgeAt = (k) => {
-  const kk = Math.max(0, Math.min(1, (k - 0.06) / 0.5)); let front = 99;   /* the crowd runs past in a quick burst early in the scene (about 6 m a second), then the road is quiet */
+  const kk = Math.max(0, Math.min(1, (k - 0.02) / 0.96)); let front = 99;   /* the crowd streams past the camera for the whole look at the legs' own speed (3 to 5 m a second, SURGE_SECONDS long), then the road is quiet */
   PAR.crowdRoot.visible = kk > 0.002 && kk < 0.998;
   for (const m of crowd || []) {
     const r = m.userData.run, ac = m.userData.anim;
@@ -292,9 +294,9 @@ const surgeAt = (k) => {
     if (r.role === 'trip') {   /* a trip and a catch: the stumble plays once, they lose two or three metres, then run on */
       lag = 2.6 * smooth(r.at, r.at + 0.12, kk);
       const want = kk >= r.at && kk < r.at + 0.1 ? 'trip' : 'run';   /* the crowd is not ticked by the game, so the clip is switched here, by the scene's own clock */
-      if (ac && ac.get('JogStumble') && want !== r.state) { r.state = want; if (want === 'trip') ac.play('JogStumble', true); else { ac.play('Run'); if (ac.pace) ac.pace(6 * r.sp); } }
+      if (ac && ac.get('JogStumble') && want !== r.state) { r.state = want; if (want === 'trip') ac.play('JogStumble', true); else { ac.play('Run'); if (ac.pace) ac.pace(r.v); } }
     }
-    const x = r.x0 - 70 * kk * r.sp + lag; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x);
+    const x = r.x0 - r.dist * kk + lag; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x);
     if (r.role === 'glance' && r.head) {   /* a look back over the shoulder, then eyes front again */
       const g = Math.sin(Math.PI * Math.max(0, Math.min(1, (kk - r.at) / 0.18))) * r.side;
       if (g) { r.neck && r.neck.rotateY(g * 0.45); r.head.rotateY(g * 0.75); }
@@ -339,13 +341,15 @@ function makeDoorFolk(byBase) {
     return { m, d, clip: CLIPS[i % CLIPS.length], state: '' };
   });
 }
+let RIPPLE_DFDK = 0;
 function rippleAt(k) {
+  if (!RIPPLE_DFDK) RIPPLE_DFDK = (LANE.reveal.ripple(0.4) - LANE.reveal.ripple(0.2)) / 0.2;   /* how fast the front moves along the lane, metres per unit of k (it is linear) */
   const f = LANE.reveal.ripple(k);
   for (const n of doorFolk) {
     const o = Math.max(0, Math.min(1, (f - n.d.x - 0.6) / 2.2)), ac = n.m.userData.anim, [sx, sz] = n.d.shut, [ex, ez] = n.d.step;
     n.m.visible = k > 0.001 && o > 0; n.m.position.set(sx + (ex - sx) * o, 0, sz + (ez - sz) * o);
     const want = o <= 0 ? '' : o < 1 ? 'Walk' : n.clip;
-    if (ac && want && want !== n.state) { n.state = want; ac.play(want); if (want === 'Walk' && ac.pace) ac.pace(0.7); }
+    if (ac && want && want !== n.state) { n.state = want; ac.play(want); if (want === 'Walk' && ac.pace) ac.pace(Math.hypot(ex - sx, ez - sz) * RIPPLE_DFDK / (2.2 * LOOKS.ripple.act)); }   /* paced to the ground speed they really cross at (they crossed at 1.9 m a second on legs paced for 0.7, and slid) */
   }
 }
 function resetRipple() { LANE.reveal.ripple(0); LANE.reveal.washing(0); for (const n of doorFolk) { n.m.visible = false; n.state = ''; if (n.m.userData.anim) n.m.userData.anim.play('Idle'); } }
@@ -584,6 +588,11 @@ async function devTests() {
       const sp = run ? WINNIE_RUN : p.scale < 0.9 ? 1.0 : 1.3, r = auditWalk(p.id, p.m, sp); bad += r.lines.length;   /* a child walks slower than an adult */
       lines.push(p.id + (run ? ' (running at ' + WINNIE_RUN + ' m/s)' : '') + ': stride ' + r.stride.toFixed(2) + ' m, slide ' + r.slide.toFixed(1) + ' cm, sink ' + r.sink.toFixed(1) + ' cm, float ' + r.float.toFixed(1) + ' cm', ...r.lines.map((l) => '  ' + l));
       animate(p.m, 'Idle'); p.m.visible = was;
+    }
+    if (crowd && crowd.length) {   /* the running crowd of the surge film: each runner's ground speed (from where surgeAt puts them) against what the legs keep time with; the crowd once ran 26 to 37 m a second on legs matching 4 */
+      const dk = 0.02, dtk = dk * LOOKS.surge.act; surgeAt(0.2); const p0 = crowd.map((m) => m.position.x); surgeAt(0.2 + dk); const p1 = crowd.map((m) => m.position.x); let worst = 0;
+      crowd.forEach((m, i) => { const ac = m.userData.anim, act = ac && ac.cur; if (!act) return; const v = Math.abs(p1[i] - p0[i]) / dtk, sd = strideOf(m, act.getClip()), legs = sd * act.timeScale / act.getClip().duration; if (m.userData.run.role !== 'trip' && Math.abs(v - legs) > 0.1 + legs * 0.12) { bad++; lines.push('  crowd runner ' + i + ' moves ' + v.toFixed(1) + ' m/s on legs that keep time with ' + legs.toFixed(1)); } worst = Math.max(worst, Math.abs(v - legs)); });
+      lines.push('crowd (' + crowd.length + ' runners): worst gap between ground speed and legs ' + worst.toFixed(2) + ' m/s'); surgeAt(0);
     }
     n += bad; out.push('WALKERS ' + bad, ...lines);
   }
