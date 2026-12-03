@@ -22,6 +22,13 @@ export const idleOK = (k) => !NOT_IDLE.has(k);
 /* walking clips (played in place, paced to the ground speed by ctl.pace) and the looping clips whose ends are joined so they never snap */
 export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
 export const MAX_WALK_RATE = 1.9;
+/* a run may be played faster than a walk before it looks wrong (3 December 2026): after the stride fix (2 December) a runner moved at the game's speed
+   with the walk's 1.9 ceiling slid (Port Royal's Abba 63 cm a loop, Kendal's Dawn 19 cm). A runner is now paced up to 2.4, and topSpeed() says how
+   fast the game may move a body on a clip before its feet slide, so a game moves its runner no faster than that. */
+export const MAX_RUN_RATE = 2.4, RUNS = /^(Run|RunM2)$/;
+export const rateCap = (clip) => (RUNS.test(clip.name) ? MAX_RUN_RATE : MAX_WALK_RATE);
+/* the fastest ground speed (metres a second) this body can be moved on this clip with its feet keeping time: want, or less */
+export function topSpeed(m, clip, want = Infinity) { if (!clip) return want; const s = strideOf(m, clip); return s > 0.05 ? Math.min(want, rateCap(clip) * s / clip.duration) : want; }
 const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
 /* the idles, talks and seated loops are joined too (owner, 30 November 2026, The Shark Papers: Mr Fitton's idle "has a glitch in the loop": IdleM
    ended 14 degrees from where it began at the left leg, so the leg snapped back every four seconds). Every game, every such clip. */
@@ -385,7 +392,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
     /* snap(n): straight into a clip, no blend (29 November 2026). For someone put straight into a pose they are already in, such as a paddler seated in a
        canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
     snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
-    pace(v, lo = 0.55, hi = MAX_WALK_RATE) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
+    pace(v, lo = 0.55, hi = null) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; if (hi == null) hi = rateCap(c); const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
     tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */
       else fidget(this, m, dt); } };

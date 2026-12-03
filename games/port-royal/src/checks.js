@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { snapMeshes, auditPlace, auditWalk, headWatch } from '../../../engine/audit.js';
 import { faceCheck, skinShape } from '../../../engine/faces.js';
 import { checkAll, hipRatio } from '../../../engine/checks.js';
-import { CL, isSeated, strideOf, WALKS } from '../../../engine/anim.js';
+import { CL, isSeated, strideOf, WALKS, topSpeed } from '../../../engine/anim.js';
 import { footWatch } from '../../../engine/foot-watch.js';
 import { AU, setSound } from '../../../engine/audio.js';
 import { buttonCutOff } from '../../../engine/ui-audit.js';
@@ -175,9 +175,10 @@ async function runLayout(A) {
 async function runWalkers(A) {
   const out = []; let bad = 0; window.requestAnimationFrame = () => 0;
   const LIST = [['kofi', 'Carry', 1.25, 'Kofi with a crate'], ['kofi', 'Walk', 1.25, 'Kofi going back for the next crate'], ['soldier', 'Walk', 0.85, 'the soldier'], ['constable', 'Walk', A.STROLL_V, 'Constable Hart strolling'], ['mendes', 'Walk', A.STROLL_V, 'Daniel Mendes strolling'], ['turtler', 'Walk', A.STROLL_V, 'Peter strolling'], ['kofi', 'Carry', 1.0, 'the sailor carrying crates in 1670 (Kofi’s body)'], ['abba', 'Run', 4.6, 'Abba running in the earthquake'], ['galdy', 'Walk', 2.7, 'Lewis Galdy (third person)'], ['galdy', 'Walk', 1.75, 'Lewis Galdy (third person, slow)']];
-  for (const [body, clip, v, name] of LIST) {
+  for (const [body, clip, want, name] of LIST) {
     let G; try { if (body === 'abba') { const keep = A.abba.userData.anim; delete A.abba.userData.anim; try { G = A.skClone(A.abba); } finally { A.abba.userData.anim = keep; } }   /* her copy is made without her controller, as the game copies her for Hannah: with it the copy failed and this line read "did not load" */ else G = A.prep((await A.model(body)).scene); } catch (e) { out.push(name + ': ' + body + ' did not load (' + (e && e.message || e).toString().slice(0, 80) + ')'); bad++; continue; }
     if (body === 'galdy') G.scale.multiplyScalar(0.94); A.scene.add(G); G.visible = true; G.position.set(14, 0, 0.4); G.rotation.y = Math.PI / 2; A.animate(G, clip);
+    const v = clip === 'Run' ? topSpeed(G, G.userData.anim.cur.getClip(), want) : want;   /* a runner is moved no faster than her run carries her (main.js, engine/anim.js topSpeed) */
     const r = auditWalk(name, G, v, {});
     out.push(`${name} (${body}, ${clip}): stride ${(r.stride * 100).toFixed(0)} cm, ${v.toFixed(2)} m/s, clip speed ${r.pace.toFixed(2)}, slide ${r.slide.toFixed(1)} cm a loop, shoes ${r.sink.toFixed(1)} to ${r.float.toFixed(1)} cm, biggest jump ${r.pop.toFixed(1)}x`);
     for (const l of r.lines) { out.push('  ' + l); bad++; } A.scene.remove(G); await sleep(0); }
