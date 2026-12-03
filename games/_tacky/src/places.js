@@ -589,20 +589,20 @@ function hillsPlace() {
       tk.amb.held = true;
       tk.m.visible = true;
       let k, clip = "Walk", ry;
-      if (t < 14) { k = 0.02 + t * 0.0654; [, , ry] = sAlong(k); }
-      else if (t < 21) { k = 1; clip = t < 19 ? "LookAround" : "Walk"; ry = face(-13.6, -18.2, ROCKS.x + 1.4, ROCKS.z); }
-      else { k = 1; }
+      if (t < 14) { k = 0.02 + t * 0.0557; [, , ry] = sAlong(k); }
+      else if (t < 21) { k = 0.8; clip = t < 19 ? "LookAround" : "Walk"; ry = face(-11.2, -21.9, ROCKS.x + 1.4, ROCKS.z); }
+      else { k = 0.8; }
       let x, z;
       if (t < 21) { [x, z] = sAlong(k); }
-      else if (t < 24) { x = -13.6 - (t - 21) * 2; z = -18.2 - (t - 21) * 0.8; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
+      else if (t < 24) { x = -11.2 - (t - 21) * 2; z = -21.9 - (t - 21) * 0.8; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
       else if (t < 29) { k = 0.16 + (t - 24) * 0.062; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
       else { [x, z, ry] = sAlong(0.47); ry += Math.PI; clip = "FallBack"; }
       put(tk, x, z, ry, clip);
     }
     men.forEach((n, i) => {
       let x, z, ry, clip = "Walk", vis = true;
-      if (t < 8 + 0) { const k = 0.02 + t * 0.0654 - 0.06 - i * 0.012; [x, z, ry] = sAlong(k); vis = t > 1; }
-      else if (t < 21) { const k = Math.min(0.95, 0.02 + t * 0.0654 - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = Math.min(0.92, 0.94 - i * 0.012); [x, z, ry] = sAlong(k2); } }
+      if (t < 8 + 0) { const k = 0.02 + t * 0.0557 - 0.06 - i * 0.012; [x, z, ry] = sAlong(k); vis = t > 1; }
+      else if (t < 21) { const k = Math.min(0.78, 0.02 + t * 0.0557 - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = 0.76 - i * 0.014; [x, z, ry] = sAlong(k2); } }
       else if (t < 29 && i < 3) { const k = 0.1 + (t - 21) * 0.055 + i * -0.01; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
       else if (t < 29) { const k = 0.1 + (t - 21) * 0.045 - i * 0.01; [x, z, ry] = sAlong(Math.max(0, k)); ry += Math.PI; clip = "Run"; }
       else if (i === 0) { [x, z, ry] = sAlong(0.5); clip = t < 31 ? "FallBack" : "FallBack"; vis = true; }
@@ -719,7 +719,7 @@ function port() {
   Q.group.add(then);
   const now = grp();    /* what is there in 2026 only */
   Q.group.add(now);
-  const lawn = plane(34, 20, std(T.grass([8, 5], [96, 140, 70])), 12, 0.02, 2, now);   /* the park of 2026 */
+  const lawn = plane(80, 30, std(T.grass([16, 6], [96, 140, 70])), 20, 0.02, -5, now);   /* the park of 2026 */
   lawn.rotation.x = -Math.PI / 2;
   lawn.name = "terrain";
   const apron = plane(12, 6, std(T.stone([196, 190, 176], [4, 2]), 1), MON.x, 0.03, MON.z + 3.6, now);   /* the paved apron */
@@ -798,6 +798,7 @@ function port() {
     then.visible = !nowOn;
     now.visible = nowOn;
     Q.light = nowOn ? NOW : THEN;
+    Q.view = nowOn ? { pos: [3, 2.4, 9], look: [10, 1.3, -3] } : { pos: [8, 3.0, 16], look: [2, 1.8, -6] };
     Q.beds = { sea: 0.12, wind: 0.04, ...(nowOn ? { bird: 0.1 } : { crowd: 0.04 }) };
     for (const n of Q.extras || []) {
       Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
@@ -849,32 +850,34 @@ function gallows() {
   return g;
 }
 function shadowWall(w = 44, h = 16) {
+  /* a clear canvas laid over the wall: a faint warm wash low down and tall, soft, dark shadows of the standing crowd (nothing solid) */
   const tex = cv(1024, 384, (x, W, H) => {
-    const gr = x.createRadialGradient(W / 2, H, 10, W / 2, H, W * 0.55);
-    gr.addColorStop(0, "rgba(255,170,80,1)");
-    gr.addColorStop(0.45, "rgba(200,100,40,0.8)");
-    gr.addColorStop(1, "rgba(60,30,20,0.25)");
-    x.fillStyle = "#2a2018";
-    x.fillRect(0, 0, W, H);
+    x.clearRect(0, 0, W, H);
+    const gr = x.createRadialGradient(W / 2, H, 10, W / 2, H, W * 0.5);
+    gr.addColorStop(0, "rgba(255,150,60,0.42)");
+    gr.addColorStop(0.5, "rgba(220,110,40,0.18)");
+    gr.addColorStop(1, "rgba(200,90,30,0)");
     x.fillStyle = gr;
     x.fillRect(0, 0, W, H);
-    x.fillStyle = "#0c0a0a";
+    x.filter = "blur(5px)";
+    x.fillStyle = "rgba(8,5,4,0.6)";
     const r = rng(5);
     for (let i = 0; i < 16; i++) {
       const cx = 40 + (i / 15) * (W - 80) + (r() - 0.5) * 30,
         s = 0.8 + r() * 0.7;
       x.beginPath();
-      x.ellipse(cx, H - 150 * s - 30, 22 * s, 28 * s, 0, 0, Math.PI * 2);
+      x.ellipse(cx, H - 150 * s - 30, 16 * s, 22 * s, 0, 0, Math.PI * 2);
       x.fill();
       x.beginPath();
-      x.moveTo(cx - 52 * s, H);
-      x.lineTo(cx - 28 * s, H - 120 * s);
-      x.lineTo(cx + 28 * s, H - 120 * s);
-      x.lineTo(cx + 52 * s, H);
+      x.moveTo(cx - 40 * s, H);
+      x.lineTo(cx - 20 * s, H - 120 * s);
+      x.lineTo(cx + 20 * s, H - 120 * s);
+      x.lineTo(cx + 40 * s, H);
       x.fill();
     }
+    x.filter = "none";
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, fog: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, fog: false, depthWrite: false }));
   m.userData.noBatch = true;
   m.userData.noAudit = true;
   return m;
@@ -891,12 +894,20 @@ function kingston() {
   Q.view = { pos: [0, 4, 30], look: [0, 4, 0] };
   ground(Q, std(T.dirt([60, 60], [176, 160, 124])), 700);
   strip(Q, 90, 60, std(T.dirt([12, 8], [184, 166, 130])), 0, 0, 0.008);   /* the open parade ground */
-  hills(Q, 17, true, []);
   /* the Parade: the gallows at the middle, a ring of people standing quietly, a small militia post beside it (the camera does not go to it) */
   const gal = add(Q, gallows(), 0, 0);
-  add(Q, farCrowd(34, 16, 3), 0, 9);
-  add(Q, farCrowd(30, 14, 4), -6, -7);
-  add(Q, farCrowd(24, 12, 5), 7, -4, 0, Math.PI / 2);
+  const LOOKS6 = ["mb_man", "mb_woman", "mb_man2", "mb_woman2", "mb_townman", "mb_oldman"];
+  const ring = (cx, cz, n, r0, r1, when, seed, from = 0, span2 = Math.PI * 2) => {
+    const r = rng(seed);
+    for (let i = 0; i < n; i++) {
+      const a = from + (i / n) * span2 + r() * 0.25,
+        rad = r0 + r() * (r1 - r0),
+        x = cx + Math.cos(a) * rad,
+        z = cz + Math.sin(a) * rad;
+      crowd(Q, LOOKS6[i % 6], x, z, face(x, z, cx, cz), { kind: "watch", at: [cx, cz], idles: ["IdleM", "Idle"], react: ["HeadTurn"], every: [7, 12], when });
+    }
+  };
+  ring(0, 0, 30, 6, 10.5, [65, 65], 3);
   const post = grp();
   box(3.4, 2.4, 2.8, solid(0xa89c80, 1), 0, 1.2, 0, post);
   box(3.8, 0.3, 3.2, solid(0x5a4a3a, 1), 0, 2.55, 0, post);
@@ -921,9 +932,7 @@ function kingston() {
   wallPlane.rotation.y = Math.PI;
   Q.group.add(wallPlane);
   add(Q, S.gardenWall(46, 3.2), SP.x, SP.z + 14.3);
-  add(Q, farCrowd(40, 20, 6), SP.x, SP.z - 6);
-  add(Q, farCrowd(30, 16, 7), SP.x - 12, SP.z + 2, 0, Math.PI / 2);
-  add(Q, farCrowd(30, 16, 8), SP.x + 12, SP.z + 2, 0, Math.PI / 2);
+  ring(SP.x, SP.z, 34, 6, 11, [67, 67], 8, -Math.PI * 0.05, Math.PI * 1.1);
   const silh = grp();
   const bl = solid(0x0a0808, 1);
   cyl(0.14, 0.12, 1.3, bl, 0, 1.3, 0, silh);

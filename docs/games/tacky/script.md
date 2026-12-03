@@ -194,7 +194,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 ## Voice and sound (rules 16 to 18)
 
-Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`), a dread bed, never a tune over a death. All speech through `SV`. Night chapters get a drum far off and a shell, never a tune. Say where the music came from in `docs/games/tacky.md`.
+Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`), a dread bed, never a tune over a death. All speech through `SV`. Night chapters get wind, insects and far dogs, never a tune. (A drum and a shell are in no source: removed.) Say where the music came from in `docs/games/tacky.md`.
 
 ## Open questions for the owner
 

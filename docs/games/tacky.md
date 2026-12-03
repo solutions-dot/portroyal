@@ -1,6 +1,6 @@
-# Easter Monday, 1760 (working title): Tacky's War (`games/tacky/`, not started; first source pass done 3 December 2026)
+# Easter Monday, 1760 (working title): Tacky's War (`games/_tacky/`, first playable build 3 December 2026, not on the menu)
 
-Planned on 2 December 2026 with the owner. No code yet. Build it in a folder that starts with `_` (`games/_tacky/`) so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
+Planned on 2 December 2026 with the owner. **First build (3 December 2026):** six chapters, four places (Frontier, the hills, Port Maria with the 2026 monument, Kingston with the Parade and Spring Path), journal, quiz and recap, built on the Morant Bay shell with its bodies as stand-ins (no Blender here), no voices and no scores yet. Every stand-in is named in `docs/games/tacky/looks.md`, "What the first build uses". It is built in a folder that starts with `_` (`games/_tacky/`) so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
 
 Read `CLAUDE.md` (the rules), `docs/NEW_GAME.md` and `docs/STANDARD.md` first. The closest games are Morant Bay (a rebellion told through a fictional child, a real leader with no invented words, a game-specific Mature line) and Nanny Town (Akan-descended resistance, the Maroons).
 
