@@ -89,4 +89,16 @@ The first playable build is in `games/_tacky/`. It is **not on the menu** until 
 | The monument, wreaths, ixora | After the owner's photograph; the plaque is in the real words | Check against the owner's photograph |
 | Mama's basket, the powder bag | A general basket; a small tied bag | Only the kind is sourced (Long) |
 | The act page | A drawn page with the real heading wording and the clause quoted in the real words | The real manuscript image (Brown fig. 6.1) once rights are checked |
-| Voices, music | None yet: the game plays without them (`engine/storyvoice.js`, `engine/filmvoice.js` leave a missing clip silent) | Voices and scores per rules 16 to 18 |
+| Voices, music | Voices: none yet (`engine/storyvoice.js` leaves a missing clip silent). Music: original synthesised beds for all ten films (`tools/audio/make-score.py _tacky`), not yet heard by the owner | Voices per rules 17 and 18; tune the scores by ear |
+
+## Clothing of enslaved people, 1760: first research pass (4 December 2026)
+
+Search summaries only. **Nothing here has been read at source, and nothing is specific to Jamaica in 1760**, so none of it changes the game's clothes yet.
+
+- Planters on several British islands, Jamaica among them, were required by law to give enslaved workers clothing; later laws set only a quantity.
+- The cloth given to field workers was coarse and cheap: blue woollen "pennistones" from northern England, and unbleached linen "osnaburg" from Scotland or Germany.
+- A Tobago planter's account (not Jamaica) gives men a jacket and trousers of osnaburg, and women a jacket, a hat, a coarse handkerchief, a petticoat and a wrapper of osnaburg.
+- Where the Jamaica tables are: a University of Kansas dissertation (the chapter on the clothing of slaves on sugar plantations in Jamaica and Louisiana, with issue tables for Somerset 1793, Harmony Hall 1798-99 and Worthy Park 1793: all after 1760), and Douglas Mann's University of Georgia dissertation on eighteenth-century Kingston.
+- Pictures: Agostino Brunias's scenes (used in Edwards's 1793 History) show dress in the 1770s and later; not 1760.
+
+To do: read the Kansas and Mann dissertations at source for 1760-era dress; look for an estate inventory or account before 1770; then decide the men's and women's plain dress for the real bodies (item 2 above). Until then the Morant Bay stand-in clothes stay, and the table above says so. Sources: [Kansas dissertation](https://kuscholarworks.ku.edu/server/api/core/bitstreams/a13cc302-1da5-4b62-bbbe-d679f2b1053d/content), [Mann dissertation](https://openscholar.uga.edu/record/17032/files/mann_douglas_f_200505_phd.pdf), [Global Threads: cloth and clothing in the British Caribbean](https://globalthreadsmcr.org/cloth-clothing-and-apprenticeship-in-the-british-caribbean/).
