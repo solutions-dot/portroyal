@@ -1,8 +1,8 @@
 # Easter Monday, 1760: first script draft (3 December 2026)
 
-A draft to read and change, written by hand before any code. Once the game exists this file is made from `games/tacky/src/content.js` and `steps.js` (as `docs/games/xaymaca/script.md`) and is not edited by hand. Rules: `CLAUDE.md` rules 1 to 4, 13, 14, 17 and `docs/games/tacky.md` (the line, the decisions). Dialogue lines are 12 words or fewer, one idea each, plain words. **Tacky and every real person have no invented words.** Akan speech is shown as plain English. Nothing sacred is shown beyond the line.
+A draft to read and change, written by hand before any code. Once the game exists this file is made from `games/tacky/src/content.js` and `steps.js` (as `docs/games/xaymaca/script.md`) and is not edited by hand. Rules: `CLAUDE.md` rules 1 to 4, 13, 14, 17 and `docs/games/tacky.md` (the line, the decisions). Dialogue lines are 12 words or fewer, one idea each, plain words. **Tacky speaks a few lightly imagined words (owner, 3 December 2026); every other real person has none.** Akan speech is shown as plain English. Nothing sacred is shown beyond the line.
 
-> Abena in this game is fictional, and so are her mother and everyone she talks to. Frontier, Trinity, Port Maria, the Maroons and the rising were real. Tacky is never heard.
+> Abena in this game is fictional, and so are her mother and everyone she talks to. Frontier, Trinity, Port Maria, the Maroons and the rising were real. Tacky was real, and his few words here are imagined: nothing he says was written down.
 
 ## Cast
 
@@ -14,7 +14,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 | **Yaa**, the old cook at the works | Fiction | Yes |
 | **Kwabena**, a boy of 10 who runs errands, Abena's cousin | Fiction | Yes |
 | **The overseer** (unnamed) | Fiction (a type) | Few, plain |
-| **Tacky** | Real | **None.** Seen far off, at night, from behind. A stand-in body, said so in the journal |
+| **Tacky** | Real | **A few imagined lines (12 words or fewer, plain, practical).** Seen close and in plain light. A **stand-in** face and body, said so in the journal. His death is never seen |
 | **Zachary Bayly, Sweigle, Moore** | Real | **None.** Bayly is seen riding past (Long), no words |
 | **The old man (Obeah man)** | Real but unnamed | **None.** Seen only as a far silhouette (chapter 4) |
 | **Soldiers, militia, Maroon scouts** | Types | A shout or an order, plain, no invented history |
@@ -44,7 +44,12 @@ A draft to read and change, written by hand before any code. Once the game exist
 **Close-up look (rule 13): the boiling house.** *The copper pans bubble. The air is thick and sweet. The work never stops.* (Sources for the works: to find; stand-in listed in `tacky.md`.)
 
 **Goal:** Look across the yard at the men.
-*Camera scene: The men by the cane.* A tall man stands with the others. He does not talk much. Others lean in when he speaks. (Tacky: far, from behind, no words.) *Journal: "We do not know what he looked like."*
+**Goal:** Take water to the men at the edge of the cane.
+*Carry:* Water to a tall young man and the others. He is **Tacky**. He drinks last. (A stand-in face; the journal says so.)
+- **Tacky:** You carry well. Drink first. The day is long.
+- **You:** I am not thirsty.
+- **Tacky:** Then you are lucky. Take some home to your mother.
+*Camera scene: The men by the cane.* Others lean in when he speaks. He does not talk much. *Journal: "Tacky in this game": no picture of him is known; his words here are imagined.*
 
 **Goal:** Talk to Mama.
 - **Mama:** You saw him. Now you did not see him.
@@ -74,6 +79,10 @@ A draft to read and change, written by hand before any code. Once the game exist
 *Camera scene: The old man.* Far, in the dusk, an old man takes the basket. (Silhouette. No words. He is the same man as in chapter 4: one far shape, never close.)
 
 **Goal:** Walk home through the cane.
+- (Between the stalks a man stands in the dark. It is **Tacky**.)
+- **Tacky:** Go home, child. Sleep. Tomorrow will be long.
+- **You:** Is something happening?
+- **Tacky:** Go home. Say you saw nothing. It is the truth.
 *Camera scene: Torch light, far off.* Between the cane stalks, a long line of small lights. Then the dark.
 
 *Chapter end card:* "It is the night before Easter Monday."
@@ -85,13 +94,13 @@ A draft to read and change, written by hand before any code. Once the game exist
 **Cinematic (big): *Port Maria in the dark.*** Seen from a hillside with Mama and Kwabena, then from a gap in the fence. Captions, one at a time:
 - (0 s) Before dawn on Easter Monday.
 - (6 s) Far off, drums and a shell.
-- (12 s) Torches move down towards the bay.
+- (12 s) Torches move down towards the bay. A tall man walks at the front. He does not hurry.
 - (18 s) The fort at Port Maria has no garrison.
 - (24 s) A shout. Then a shot. Then quiet.
 - (30 s) A rider on the road. He gallops away.
 - (36 s) Fire at a house on the hill.
 
-*Read instead:* On the night before Easter Monday, about fifty people from Trinity, Whitehall, Frontier and Heywood Hall marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. A guard was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: Long; the 14 April letter, which says the guard was killed, where Long says the storekeeper. The game says "a guard".)
+*Read instead:* On the night before Easter Monday, about fifty people from Trinity, Whitehall, Frontier and Heywood Hall marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. The sentinel was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: Long; the 14 April letter and Bryan Edwards, who say the sentinel was killed, where Long says the storekeeper. The game says "the sentinel".)
 
 **Goal:** Hide Kwabena in the cane. Stay quiet.
 *Stealth (as Nanny Town's night crossing): a lantern passes; stay low; try again if seen.* Nobody is hurt. A rider goes by. It is Mr Bayly (no words).
@@ -117,6 +126,12 @@ A draft to read and change, written by hand before any code. Once the game exist
 - **You:** I already did.
 - **Kofi:** Then remember it. Don't say it.
 
+**Goal:** Carry water to the people sheltering in the works. Tacky is there, tired.
+- **Tacky:** Some will go home tonight. Let them go.
+- **Kofi:** And you?
+- **Tacky:** I stay. Someone must. Drink, child.
+*(He walks off into the dusk. Imagined words. One source, Wikipedia, says many went home after the Obeah man's death; the game takes only that, and nothing here was recorded as his.)*
+
 *Journal:* "The old man" (Long II, 451-452: caught in his feathers and teeth and hanged; **written about ten years later by a planter**; the man is not named; his followers, Long says, turned away). "How do we know?" (four accounts that differ).
 
 ## 5. The run (Wednesday to Monday, 9 to 14 April)
@@ -127,7 +142,9 @@ A draft to read and change, written by hand before any code. Once the game exist
 *Stealth.* A militia patrol far below; a Maroon scout on the ridge in leaves (Nanny Town's picture of the Maroons; no words). *Journal:* "The Maroons" (the treaty of 1738 bound them; they were paid; the game neither praises nor blames).
 
 **Goal:** Hide in the rocks. Be still.
-*Camera scene: The rocky valley.* Voices far off in the valley. A shot. A long quiet. Then a runner passing below, calling. (Tacky's death is **never seen**. The runner's cry is "He is down." No name.)
+*Camera scene: The rocky valley.* Below, a man comes limping up the stream with a wrapped arm, and men behind him. It is **Tacky**, wounded (the letter says he was wounded at Down's Cove). He stops. He looks up at the rocks, straight at Abena, and does not call out.
+- **Tacky:** Stay down. Stay quiet. Live.
+*(Imagined. He goes on, and the camera stays in the rocks. A shot far off. A long quiet. Then a runner passing below, calling. **Tacky's death is never seen**: it is told by the sound and the runner's cry, "He is down", with no name.)*
 *Read instead:* On a Monday morning, a party under Charles Sweigle with parties from the free Black towns found the rebels in a rocky valley above Down's Cove and killed the leaders, Tacky and Jamaica (the 14 April letter). Long says Lieutenant Davy of the Scot's Hall Maroons shot Tacky, and that his head was stuck on a pole at Spanish Town and stolen. **The accounts differ.**
 
 **Goal:** Talk to Mama.
@@ -149,6 +166,15 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 **Goal:** Wait with Mama. (Abena's own fate: **never said**, as Papa in Morant Bay. Long says people who seemed forced to join were let go; the journal says some were, and many were sent away.)
 
+**Short film (a cinematic with the skip X, not Abena's eyes): *The Parade at Kingston, dawn.*** Far across an open square. Captions, one at a time:
+- (0 s) Kingston. The Parade. Early morning.
+- (6 s) A gibbet stands in the square. Two men hang from it, alive, in irons.
+- (12 s) Their countrymen stand round it, quietly. Nobody stops them.
+- (18 s) A smaller crowd stands apart, round an iron stake. The camera does not go to it.
+- (24 s) A bell. The crowd's faces turn. The camera goes up, to the sky.
+- (30 s) Seven days. Nine days.
+*Read instead:* Bryan Edwards, a planter, wrote in 1793 that three men proved to have been at Ballard's Valley were made an example. One was burnt, chained to an iron stake. Two were hung alive in irons on a gibbet in the Parade at Kingston and died on the eighth and ninth days. Their own people were allowed to gather round. Edwards says they talked and laughed. We do not know the men's own words. (Edwards II, 66-67; Brown names Fortune and Kingston.) **Far, still, cut away before the fire. Nobody on the gibbet is shown close. The camera never goes to the stake.** A quiet score only, a low bed, no tune.
+
 **Close-up look (rule 13): the Act of 1760.** The camera comes in on a real manuscript page (Brown's figure 6.1, CO 139/21, 24: the clerk's hand, the title, "Passed 18th December 1760"), then the obeah clause in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
 
 *Back in 2026.* Port Maria, the park by the sea. The Tacky monument: a sloping block of pale stone, red shrubs, wreaths at its foot. **Close-up look (rule 13): the plaque**, in the real words (signed Jamaica National Trust Commission; `images/INDEX.md`): "TACKY of the EASTER REBELLION. On Easter Sunday, in the year 1760 in this Parish ...". A child and an elder read it. The journal says whose words these are and where they differ from the record. Waves at Tacky Falls (reached by sea). **Goal:** Read the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
@@ -165,6 +191,8 @@ Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`
 
 1. Is Abena's family right (Mama, Kofi, Yaa, Kwabena)? Kofi's role is the one the story pivots on.
 2. Does Abena's fate stay unsaid, as Papa's in Morant Bay?
-3. The line "Don't say it" in chapter 4: is it too much for the 13+ line, or right?
-4. The Act as a close-up look in chapter 6: good ending, or too plain?
-5. Is "Easter" explained to the player, or left as the date?
+3. **Tacky's lines.** There are five short ones (chapters 1, 2, 4, 5). Are they the right weight? They are imagined, plain and practical, and none states a plan or a past. Anything to add or cut?
+4. **Tacky's face.** There is no picture. I will build a stand-in from Long's "young man of good stature, and well made" and from Gold Coast sources of about 1750 (Brown figs 3.2 to 3.4: the owner's photographs would settle it), in the plain cotton of an enslaved man. Right?
+5. The Parade film (chapter 6) is far, still and cut away, with Edwards named as the source. Is it right at this distance?
+6. The 1760 Act as a close-up look, and the plaque at the monument: good ending, or too plain?
+7. Is "Easter" explained to the player, or left as the date?
