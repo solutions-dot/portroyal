@@ -42,13 +42,13 @@ P.update({
  "eventide": dict(root=155.6, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5]], bell=True, dark=0.4, pace=9.0, tremolo=0.0, films={}),
  "kendal": dict(root=146.8, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8]], bell=True, dark=0.3, pace=8.0, tremolo=0.0, films={"event": dict(mode="minor", bell=False, dark=0.9, pace=9.0, tremolo=0.15)}),
  "melissa": dict(root=130.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.5, pace=9.0, tremolo=0.05, films={"event": dict(dark=1.0, tremolo=0.3, pace=6.0)}),
- "mr-brown": dict(root=123.47, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=True, dark=0.35, pace=7.0, tremolo=0.0, films={"chase": dict(mode="minor", pace=4.5, tremolo=0.12, bell=False, dark=0.5), "tale": dict(mode="phrygian", tremolo=0.08, dark=0.45), "dusk": dict(mode="minor", bell=False, dark=0.6, pace=9.0)}),   # folklore, Kingston 1970: light and curious, the tale a little uncanny, never frightening
+ "mr-brown": dict(root=123.47, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=True, dark=0.35, pace=7.0, tremolo=0.0, films={"ripple": dict(mode="dorian", pace=5.5, bell=True, dark=0.2), "chase": dict(mode="minor", pace=4.5, tremolo=0.12, bell=False, dark=0.5), "tale": dict(mode="phrygian", tremolo=0.08, dark=0.45), "dusk": dict(mode="minor", bell=False, dark=0.6, pace=9.0)}),   # folklore, Kingston 1970: light and curious, the tale a little uncanny, never frightening
  "nanny": dict(root=110.0, mode="dorian", chords=[[0, 2, 4], [0, 3, 4], [1, 3, 5]], bell=False, dark=0.6, pace=10.0, tremolo=0.0, films={}),
  "tivoli": dict(root=98.0, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.8, pace=10.0, tremolo=0.05, films={"event": dict(dark=1.0, tremolo=0.12, pace=11.0)}),
  "garvey": dict(root=130.8, mode="mixo", chords=[[0, 2, 4]], bell=False, dark=0.2, pace=10.0, tremolo=0.0, films={}),
  "port-royal": dict(root=146.8, mode="minor", chords=[[0, 2, 4], [3, 5, 7], [0, 3, 4]], bell=True, dark=0.5, pace=9.0, tremolo=0.05, films={"event": dict(bell=False, dark=1.0, tremolo=0.35, pace=6.0)}),
 })
-BEDS = {"tivoli": ["story", "event"], "garvey": ["record"], "bog-walk": ["story"], "eventide": ["story"], "kendal": ["story", "event"], "melissa": ["story", "event"], "nanny": ["story"], "mr-brown": ["story", "chase", "tale", "dusk"], "port-royal": ["story", "event"]}
+BEDS = {"tivoli": ["story", "event"], "garvey": ["record"], "bog-walk": ["story"], "eventide": ["story"], "kendal": ["story", "event"], "melissa": ["story", "event"], "nanny": ["story"], "mr-brown": ["story", "ripple", "chase", "tale", "dusk"], "port-royal": ["story", "event"]}
 def note(root, mode, deg):
     sc = MODES[mode]; o, i = divmod(deg, len(sc)); return root * 2 ** ((sc[i] + 12 * o) / 12)
 def pad(freq, n, rng):

@@ -118,9 +118,9 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks with all three chapters:** `?test=audit` 0 for the yard, the lane and the road; `?test=flow` 0 (a missing visible change on the shoe task was found and fixed); `?test=layout` 0 at all four sizes. Driven end to end in a browser, no script errors. The surge camera first stood inside a shop and was moved to the pavement.
 
-**Stand-ins and faults, not fixed:** the coffin and crows are crude shapes (a box with wheels that do not show spin, crows with a cylinder neck); the crowd is 16 clones of two Selassie crowd bodies running on the spot in the Run clip, with no real sense of a surge (no dropped shoes or barrows moving, no panic poses); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
+**Stand-ins and faults, not fixed:** the coffin and crows are crude shapes (a box with wheels that do not show spin, crows with a cylinder neck); the crowd was 16 clones running on the spot (since 3 December 2026 it is 26 varied runners who trip, glance back and lose a hat: see "The crowd, Chapter 2's scenes and saved progress"); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
 
-**Still to do for Chapter 3:** a real coffin and crows modelled from sources, a convincing crowd (varied clothes, panic and stumbling poses, things dropped), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
+**Still to do for Chapter 3:** a real coffin and crows modelled from sources (the crowd is done, 3 December 2026), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
 
 ## Chapter 4, "Nobody Saw It" (first slice, 2 December 2026)
 
@@ -228,7 +228,7 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 **`?test=walkers` is now wired** (every full body walks whole loops; the light crowd copies are left out because the audit cannot measure their shoes). It reports **WALKERS 2**: **Winnie running** (Chapter 3, the boy body at 0.8 scale, the shared Run clip, 2.8 m/s) slides his feet **25.7 cm** in each loop, and **Dawn** walking (the girl body at 0.8 scale) slides **22.9 cm** in each loop. The slide does not change with speed, so it is the engine's stride measure for child bodies (`engine/anim.js` `strideOf`, `ctl.pace`) and not a speed the game chose; it needs an engine fix (rule 10), not a game fix. Adults slide 0 to 2.7 cm (good is under 3 cm). Sink and float are within 2.2 cm for everyone. A first version of Winnie's run was unpaced and slid 130 cm a loop; the run is now paced to its speed (`WINNIE_RUN`) and the crowd's runners likewise.
 
-**Not wired:** `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
+**Not wired:** `?test=ambient`. (`?test=held`, `?test=resume` and the autoplayer `?auto=N` are wired since 3 December 2026.)
 
 **Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
 
@@ -236,7 +236,7 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 ## Voices, lip sync, music and the autoplayer (3 December 2026)
 
-**Every line is spoken.** 106 clips, recorded with Cartesia from the owner's saved voices, one voice per person (`tools/audio/mr-brown-cast.mjs`, which writes `voice-cast.json` for the people and `voice-lines.json` for the Narrator):
+**Every line is spoken.** 106 clips (113 since Chapter 2's two new scenes, 3 December 2026), recorded with Cartesia from the owner's saved voices, one voice per person (`tools/audio/mr-brown-cast.mjs`, which writes `voice-cast.json` for the people and `voice-lines.json` for the Narrator):
 
 | Person | Voice | Note |
 |---|---|---|
@@ -255,11 +255,59 @@ Joy is the player and is silent. A line's tone follows its `mood` (a happy line 
 
 **Lip sync.** `voices/lips.json` holds 69 lip tracks (one per character clip), made by `tools/audio/lipsync.mjs` with Vosk word times. The engine (`engine/gesture.js` and `engine/face.js`) moves the speaker's mouth from them with no game code. Checked in a browser with sound on: Winnie's first line plays its 2.85 s clip and his mouth opens and closes through it (0 to 0.62), not just once.
 
-**Music (rule 16).** Four original scores, synthesised by `python3 tools/audio/make-score.py mr-brown` (no samples, nothing licensed), mono 32 kbps, peak -13.2 dB: `story` (B dorian, soft bells, for the Bell and the morning sky), `chase` (minor, quicker, a slow tremolo, for the crowd surge), `tale` (phrygian, a little uncanny, never frightening, for the crowd's tale) and `dusk` (minor, low, no bells). These five looks are story films of their own, so each passes `bed` to `engine/lookshot.js` (new, 3 December 2026: a look with a `bed` plays that score under it through the shared player, ducked under a voice and stopped on skip and back). The plain looks (the crow, the shoe, the paper, the wheel marks) have no bed, as in every game, and the radio has its own riff. **Not yet listened to.**
+**Music (rule 16).** Five original scores (the `ripple` bed, B dorian with bells and a quicker pace, was added for the Ripple film on 3 December 2026), synthesised by `python3 tools/audio/make-score.py mr-brown` (no samples, nothing licensed), mono 32 kbps, peak -13.2 dB: `story` (B dorian, soft bells, for the Bell and the morning sky), `chase` (minor, quicker, a slow tremolo, for the crowd surge), `tale` (phrygian, a little uncanny, never frightening, for the crowd's tale) and `dusk` (minor, low, no bells). These five looks are story films of their own, so each passes `bed` to `engine/lookshot.js` (new, 3 December 2026: a look with a `bed` plays that score under it through the shared player, ducked under a voice and stopped on skip and back). The plain looks (the crow, the shoe, the paper, the wheel marks) have no bed, as in every game, and the radio has its own riff. **Not yet listened to.**
 
 **Autoplayer.** `?auto=N` (dev build) plays from chapter N to the end, `&one` stops after one chapter: it clicks through cards, dialogue and the sort, does each need where it is, logs every stage and any error, and writes STALL after 20 quiet seconds. It found a real fault: after the Surge and Tale, the morning sky and the dusk look, nothing cleared `busy` when a look was skipped, so the game would hang there. That is fixed. Run on 3 December 2026: all six chapters, no errors, "AUTO END".
 
 **Two text fixes:** the Chapter 2 card said "Chapter 3 is still being made" (it is playable: it now says "Now you follow it to Parade"), and the journal called Mrs Wint "the neighbour" (she is the principal).
+
+## The crowd, Chapter 2's scenes and saved progress (3 December 2026)
+
+The owner asked for four things: the places modelled on 1970 sources, a livelier crowd, Chapter 2's two missing scenes, and saved progress.
+
+**The crowd in the Surge** (`makeCrowd`, `surgeAt` in `src/main.js`) is now **26 runners**: the eight grown-up crowd bodies and four children from Selassie, each with its own cloth tint (nine tints), size, pace and place in the road. Their steps are out of time with each other.
+- **Glancing back:** about a third turn their neck and head to look over a shoulder for a moment, then face front again.
+- **Tripping:** three runners trip (the Mixamo `JogStumble` clip, played once), lose about 2.6 m, and run on. Measured on 3 December 2026: the hips never go below 0.71 m in the whole clip, so it is a trip and a catch, never a fall (rule 4). It is recorded as reviewed in `tools/checks/mr-brown.json` (`rule4Reviewed`).
+- **The hat:** one man's brown felt hat lifts off, tumbles and lands on its brim in the road. It stays there with the shoes and oranges for Chapter 4.
+- Everything is driven by the scene's own clock, so a skipped Surge leaves the hat and litter in the same place.
+- **Still to do:** two women share the pink dress body (tinted differently); the crowd bodies have not had a full rule-15 check while running.
+
+**Chapter 2, two new scenes** (from the script):
+- **"Look at Auntie Dell's washing line."** (stage 21, after the five talks; `LOOKS.washing`, `src/lane.js` `reveal.washing`):
+  - a breeze swings the cloths out from the wires;
+  - a big bird's shadow, head first with its wings spread, slides across the sheets from north to south;
+  - Auntie Dell looks round with you (`cast`, `LookAround`);
+  - "You look up. Nothing is there."
+  - The shadow is painted in the cloths' own shader (a bird-shaped mask moved along the line), so it falls only on cloth and never hangs in the air between the clothes. A first try with a dark shape in the air looked wrong and was replaced.
+- **The Ripple** (stage 23, a film with its own score `ripple`; `rippleFilm`, `rippleAt`, `src/lane.js` `reveal.ripple`):
+  - a close shot of a front door at the lane's west end swinging open, and a neighbour stepping out;
+  - then the lane from above. A warm glow spreads east down the lane, each front door swings open on its hinge as the glow arrives, and a neighbour walks out onto the step to talk, wave or point (eight people, grown-ups and children, from the crowd bodies).
+  - The sound is doors banging open one after another and a bicycle bell (`doors` in `engine/look-sounds.js`).
+  - Then the chapter's end card.
+  - The neighbours stay on their steps if you keep looking around; a chapter start puts the doors and the washing back.
+- **Every door in the lane now hangs on a hinge** over a dark doorway.
+- **Voices:** seven new Narrator lines (Cartesia, the Narrator voice, -19 LUFS).
+
+**The washing line is now a Jamaican yard line** (owner, 3 December 2026: "our clothes lines are usual metal T and wire", "the line should have a little bend in it"):
+- galvanised pipe T-posts set in small concrete feet;
+- three wires that sag about 13 cm at the middle;
+- washing on two of the wires, pegged along the sag.
+- It is built by the new shared `clothesLine` in `engine/laundry.js` (rule 10); the other games' lines are listed in `docs/ENGINE.md` to move over.
+
+**Saved progress:**
+- The game now saves the stage you reached, as well as the journal pages, after every step.
+- The title shows **Continue** when there is a game to go back to. Continue starts the chapter you were in and puts back what you had done there: Chapter 2's board of what people say, Winnie at Parade in Chapter 3.
+- A timed scene you left in the middle plays again. At the end of a chapter you go on to the next one.
+- `?test=resume` checks it (RESUME 0).
+
+**Checks, 3 December 2026:**
+- audit 0 in all six chapters;
+- flow 0, walkers 0, held 0, resume 0;
+- layout 0 at 390x800, 667x375, 800x500 and 1280x720;
+- `npm test` 369 pass, lint 0 new;
+- the autoplayer plays Chapter 2 through (stages 20, 21, 23, 22, then the end card) with no errors.
+- Looked at by eye in screenshots: the washing look (the posts, the sagging wires, the shadow on the red shirt) and the Ripple (the first door opening with a man stepping out, the doors and neighbours down the lane from above).
+- **Not yet listened to:** the new score and lines.
 
 ## Research for the 1970 look (so far)
 
@@ -275,7 +323,7 @@ The National Library of Jamaica's digital collection has street photographs to m
 
 **Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
 
-**Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
+**Still to do for Chapter 2:** the lane built from 1970 sources. (The Ripple film, the washing-line look and the voices are done, 3 December 2026.)
 
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 

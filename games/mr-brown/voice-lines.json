@@ -192,6 +192,62 @@
   "speed": 0.95
  },
  {
+  "key": "A breeze lifts Auntie Dell's washing.",
+  "stem": "n-dd3c4ca7",
+  "text": "A breeze lifts Auntie Dell's washing.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A big black shape slides across the sheets.",
+  "stem": "n-d45335c8",
+  "text": "A big black shape slides across the sheets.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You look up. Nothing is there.",
+  "stem": "n-5ae3bc76",
+  "text": "You look up. Nothing is there.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "When people are afraid, every shadow looks like something.",
+  "stem": "n-c630d414",
+  "text": "When people are afraid, every shadow looks like something.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Your word goes from door to door.",
+  "stem": "n-9ca9cf65",
+  "text": "Your word goes from door to door.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Doors swing open all along the lane.",
+  "stem": "n-7fe51b11",
+  "text": "Doors swing open all along the lane.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "By noon, the whole lane is talking about Mr Brown.",
+  "stem": "n-0f578f99",
+  "text": "By noon, the whole lane is talking about Mister Brown.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
   "key": "The school bell rings. Every head turns to the road.",
   "stem": "n-79b42f2c",
   "text": "The school bell rings. Every head turns to the road.",

@@ -178,7 +178,9 @@ export const STEPS = {
   10: { goal: 'Talk to Winnie, Miss Lyn and Granny Ivy.', needs: { talk: ['winnie', 'lyn', 'ivy'] }, next: 11 },
   11: { goal: 'Look at the John Crow on the fence.', needs: { do: ['crow'] }, next: 13 },
   /* Chapter 2, "Pass the Word" */
-  20: { goal: 'Tell five people the word.', needs: { talk: ['dell', 'hinds', 'cecil', 'dawn', 'winnie2'] }, next: 22 },
+  20: { goal: 'Tell five people the word.', needs: { talk: ['dell', 'hinds', 'cecil', 'dawn', 'winnie2'] }, next: 21 },
+  21: { goal: 'Look at Auntie Dell\'s washing line.', needs: { do: ['washing'] }, next: 23 },
+  23: { goal: 'The word runs down the lane.', wait: true, next: 22 },     /* a film plays (the Ripple), then stage 22 */
   22: { goal: 'To be continued: Winnie runs for Parade.', wait: true, end: true },
   /* Chapter 3, "The Chase" */
   30: { goal: 'Follow Winnie to Parade.', needs: { go: ['parade'] }, next: 31 },
@@ -227,6 +229,11 @@ export const LOOKS = {
     say: ['A single shoe lies in the road. Nobody came back for it.'], lines: ['Where the crowd went, it left shoes and a barrow of oranges.'], page: 'crowd' },
   crow: { label: 'Look at the John Crow', sound: 'cloth', view: { p: [4.7, 2.75, 7.9], look: [5.5, 2.55, 10], fov: 32 }, act: 2.6,
     say: ['A John Crow sits on the fence. It has been listening too.'], lines: ['John Crows are real birds. They keep towns clean.'] },
+  washing: { label: 'Look at the washing line', sound: 'cloth', view: { p: [-8.1, 1.75, -0.9], look: [-11, 2.0, 0.3], fov: 48 }, act: 4.2, line: 2.8,
+    say: ['A breeze lifts Auntie Dell\'s washing.', 'A big black shape slides across the sheets.', 'You look up. Nothing is there.'], lines: ['When people are afraid, every shadow looks like something.'],
+    cast: [{ who: 'dell', clip: 'LookAround', line: 2 }] },   /* Auntie Dell looks up and round with you */
+  ripple: { bed: 'ripple', sound: 'doors', first: { p: [-14.2, 1.55, -0.2], look: [-16.9, 1.15, 3.5], fov: 50, hold: 2.2, share: 0.17 }, view: { p: [-15, 14, 0.3], look: [4, 0, 0], fov: 54 }, act: 8, line: 2.7,
+    say: ['Your word goes from door to door.', 'Doors swing open all along the lane.', 'By noon, the whole lane is talking about Mr Brown.'], lines: [] },
   bell: { bed: 'story', sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },
 };

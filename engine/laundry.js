@@ -5,6 +5,12 @@
                                    kind: 'shirt' | 'trousers' | 'dress' | 'towel' | 'sheet'
      hangLine(parent, { x, y, z, length, along = 'x', seed, colours, kinds, gap })
                                    garments side by side along a rope at height y, from x (or z) for `length`; returns how many were hung
+     clothesLine(parent, { x, z, length, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed, hang = [0, 2], kinds, colours })
+                                   a Jamaican yard line (owner, 3 December 2026: "our clothes lines are usual metal T and wire", "the line should have a little
+                                   bend in it"): a galvanised pipe T-post at each end set in the ground, `wires` wires strung between the crossbars, each sagging
+                                   `sag` metres at the middle, and washing pegged along the wires named in `hang` (it follows the sag). x, z is the first post;
+                                   the line runs `length` metres along x or z. Returns { group, posts: [[x, z], [x, z]], cloths: [garment groups], wireY(u, w) }.
+                                   Use this, not a box rope on two sticks, for every washing line.
      bundle(colour, seed)          a bundle of clothes tied up in a cloth, with its knot, for a handcart or a doorway (origin on the ground under it)
      LAUNDRY_COLOURS               the cloth colours, as hex numbers
 
@@ -78,17 +84,48 @@ export function garment(kind = 'shirt', colour = LAUNDRY_COLOURS[0], seed = 1) {
 }
 
 const MIX = ['shirt', 'towel', 'trousers', 'dress', 'shirt', 'sheet', 'towel'];
-export function hangLine(parent, { x = 0, y = 2, z = 0, length = 4, along = 'x', seed = 1, colours = LAUNDRY_COLOURS, kinds = MIX, gap = 0.12 } = {}) {
+export function hangLine(parent, { x = 0, y = 2, z = 0, length = 4, along = 'x', seed = 1, colours = LAUNDRY_COLOURS, kinds = MIX, gap = 0.12, sag = 0, span = length, from = 0 } = {}) {   /* sag: the wire dips sag metres at the middle of a span of `span` metres; the first garment is `from` metres along it */
   const r = rngOf(seed); let at = 0, n = 0, i = 0;
   while (true) {
     const kind = kinds[(i + Math.floor(r() * kinds.length)) % kinds.length], w = D[kind].w;
     if (at + w > length + 0.001) break;
     const colour = kind === 'sheet' ? [0xf0ece0, 0xe8dcc0, 0xf4e8c8][i % 3] : colours[(i * 5 + Math.floor(r() * colours.length)) % colours.length];   /* a sheet is pale */
     const g = garment(kind, colour, seed * 31 + i);
-    const s = at + w / 2; g.position.set(along === 'x' ? x + s : x, y, along === 'x' ? z : z + s); if (along === 'z') g.rotation.y += Math.PI / 2;
+    const s = at + w / 2, u = (from + s) / span, dy = sag ? -4 * sag * u * (1 - u) : 0;
+    g.position.set(along === 'x' ? x + s : x, y + dy, along === 'x' ? z : z + s); if (along === 'z') g.rotation.y += Math.PI / 2;
+    if (sag) g.rotateZ(-4 * sag * (1 - 2 * u) / span * (along === 'z' ? -1 : 1) * 0.8);   /* a peg on a sloping wire tips the cloth a little with it */
     parent.add(g); at += w + gap + r() * 0.1; n++; i++;
   }
   return n;
+}
+
+let METAL = null;
+export function clothesLine(parent, { x = 0, z = 0, length = 5, along = 'x', height = 2.05, sag = 0.12, wires = 3, bar = 0.9, seed = 1, hang = [0, 2], kinds = MIX, colours = LAUNDRY_COLOURS } = {}) {
+  if (!METAL) METAL = { pipe: new THREE.MeshStandardMaterial({ color: 0x8e9498, roughness: 0.5, metalness: 0.55 }), wire: new THREE.MeshStandardMaterial({ color: 0xb4b8ba, roughness: 0.45, metalness: 0.6 }) };
+  const g = new THREE.Group(); parent.add(g);
+  const AX = along === 'x', at = (s, o, y) => (AX ? new THREE.Vector3(x + s, y, z + o) : new THREE.Vector3(x + o, y, z + s));
+  const posts = [];
+  for (const s of [0, length]) {   /* a pipe post (about 5 cm) set in a small concrete foot, a crossbar of the same pipe welded across its top */
+    const p = at(s, 0, 0); posts.push([p.x, p.z]);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, height + 0.04, 10), METAL.pipe); post.position.set(p.x, (height + 0.04) / 2, p.z); g.add(post);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0xa8a297, roughness: 0.95 })); foot.position.set(p.x, 0.03, p.z); g.add(foot);
+    const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, bar, 10), METAL.pipe); cross.position.set(p.x, height, p.z); cross.rotation.set(AX ? Math.PI / 2 : 0, 0, AX ? 0 : Math.PI / 2); g.add(cross);
+    for (const e of [-bar / 2, bar / 2]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 6), METAL.pipe); cap.position.copy(at(s, e, height)); g.add(cap); }
+  }
+  const offs = wires === 1 ? [0] : Array.from({ length: wires }, (_, w) => -bar / 2 + 0.06 + (bar - 0.12) * w / (wires - 1));
+  const wireY = (u, w = 0) => height + 0.02 - 4 * sag * u * (1 - u) * (1 + 0.06 * w);   /* each wire hangs a touch differently */
+  offs.forEach((o, w) => {   /* each wire: a thin tube along its own curve, tied on at each crossbar */
+    const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(at(u * length, o, wireY(u, w))); }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.0045, 5), METAL.wire); g.add(tube);
+  });
+  const cloths = [];
+  hang.forEach((w, k) => {
+    if (w >= offs.length) return; const before = g.children.length, sg = sag * (1 + 0.06 * w), o = offs[w];
+    hangLine(g, { x: AX ? x + 0.25 : x + o, y: height - 0.01, z: AX ? z + o : z + 0.25, length: length - 0.5, along, seed: seed + k * 17, sag: sg, span: length, from: 0.25, kinds, colours });
+    cloths.push(...g.children.slice(before));
+  });
+  g.traverse((m) => { if (m.isMesh && !m.userData.laundry) m.castShadow = true; });
+  return { group: g, posts, cloths, wireY };
 }
 
 export function bundle(colour = LAUNDRY_COLOURS[0], seed = 3) {   /* clothes tied up in a cloth: a round heap with its corners knotted on top */
