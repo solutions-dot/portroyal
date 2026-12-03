@@ -1,4 +1,4 @@
-# Easter Monday, 1760 (working title): Tacky's War (`games/tacky/`, not started)
+# Easter Monday, 1760 (working title): Tacky's War (`games/tacky/`, not started; first source pass done 3 December 2026)
 
 Planned on 2 December 2026 with the owner. No code yet. Build it in a folder that starts with `_` (`games/_tacky/`) so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
 
@@ -8,7 +8,7 @@ Read `CLAUDE.md` (the rules), `docs/NEW_GAME.md` and `docs/STANDARD.md` first. T
 
 1. **Rating: Mature 13+**, with a stronger line for this game alone (below). No new age tier. The menu card needs `data-age="13"` and a `data-warn` note. Never write "PG-13".
 2. **The line: the proposed Tacky line** (below).
-3. **The player is a fictional, neutral person.** Not in the plot, not with the overseers: neither a rebel nor an informer. They see all sides and carry fear on every side. They never choose violence and never choose a side in the war. Their journal page says they are fictional. **Proposed, not yet confirmed:** a girl of about 15 on Frontier estate, named with an Akan day name (Abena, born on a Tuesday). Day names are what the record itself uses (Quaco, Cuffee, Cubah, Quashee). Ask the owner before the name is final.
+3. **The player is a fictional, neutral person.** Not in the plot, not with the overseers: neither a rebel nor an informer. They see all sides and carry fear on every side. They never choose violence and never choose a side in the war. Their journal page says they are fictional. A girl of about 15 on Frontier estate, **Abena** (an Akan day name, for a girl born on a Tuesday; the owner confirmed the name on 2 December 2026). Day names are what the record itself uses (Quaco, Cuffee, Quashee, Kwaku and Kwasi; Paton, note 48; Cubah or Akua).
 
 ## The Mature 13+ line for this game (confirmed 2 December 2026)
 
@@ -39,37 +39,40 @@ How the fear is made: as `docs/games/morant-bay.md`, "How the game makes people 
 **Real people and their words:**
 - **Tacky (Takyi)** has no invented words, as Bogle and Selassie. He is seen far off, at night, or from behind. **No picture of him is known**; his journal page says so, and the stand-in body is said to be a stand-in. His plan and his standing are told by others, as Nanny's are.
 - **Akan speech** is written as plain English subtitles. No Fante or Twi phrase is invented. A real word may be used only with a written source for it.
-- **Davy the Maroon, Swigle, Governor Moore, Apongo (Wager), Cubah (the "Queen of Kingston")** appear only as the record gives them: no invented words.
+- **Mr Charles Sweigle (also spelt Swigle), Governor Moore, Apongo (Wager), Cubah or Akua (the "Queen of Kingston")** appear only as the record gives them: no invented words. **Davy the Maroon** is named by Wikipedia as the man who shot Tacky; the earliest account (letter of 14 April 1760) names no killer, so the game does not say who fired.
 - **The Maroons** (Moore Town, Charles Town, Scott's Hall) came because their treaties of 1738 bound them to, and were paid. The game says so plainly and neither makes them heroes nor traitors. Nanny's own rule (she never speaks) holds in any scene that names her. The owner has said no Moore Town review is needed (`docs/games/morant-bay.md`).
 - **Fictional people:** the player, the player's family and friends, a cook, a boiling-house hand. Each journal page says so.
 
 | Ch | Scene (working) | Real anchor | Play |
 |---|---|---|---|
-| 1 | Frontier, the week before | Tacky on Frontier estate, a driver who rose to overseer, with great influence among the Akan (Gleaner); shaved heads signalled the rising's start (Wikipedia) | Work, listen, notice the signs |
+| 1 | Frontier, the week before | Frontier was Ballard Beckford's estate; the letter of 14 April 1760 puts Tacky and a man named Jamaica on it (that Tacky was a driver is the Gleaner's claim, not found elsewhere); the shaved heads (Wikipedia only, not yet used) | Work, listen, notice the signs |
 | 2 | The cave, at night: the plan and the powder | J. A. Jones says Tacky was found in a cave a year before the rising (doubtful source); the Obeahman's powder, said to stop harm (Wikipedia, Gleaner) | Carry a message past the overseer's house; **close-up look** at the powder bundle, its sourced meaning only, no rites |
-| 3 | **Big cinematic:** before dawn on Easter Monday, 7 April | Frontier and Trinity taken before daybreak; Esher; the storeroom at Fort Haldane, Port Maria, nearly 4 barrels of powder and 40 firearms (Wikipedia) | Stay low, carry, never strike. Killings cut away |
-| 4 | Ballard's Valley, the morning | The camp rejoiced there; the militia hanged the Obeahman in view; many returned to their estates; Tacky went on with about 25 (Wikipedia) | The morning turns. The hanged shape seen far off. The camp empties |
-| 5 | The run, 12 to 14 April | Down's Cove, Friendship estate, Rocky Valley; Swigle's Maroons with the 74th Regiment and the militia; Davy shot Tacky; the head shown on a pole at Spanish Town (Wikipedia) | Stealth and hiding. Tacky's death is news, never seen |
-| 6 | Spanish Town and the Kingston Parade, then Port Maria today | Trials in May and June: one burnt at the stake, two hung in cages at the Parade until they starved; hundreds shipped to Honduras; the Tacky Monument at Claude Stuart Park, Port Maria (Wikipedia) | The quiet after: the far cages at dawn, the list, then "Back in 2026" and the contested "National Hero?" question (Gleaner) |
+| 3 | **Big cinematic:** before dawn on Easter Monday, 7 April | Frontier and Trinity taken before daybreak; Esher; the fort at Port Maria: the sentinel killed, four barrels of powder and the small arms, about 40 usable, then James Kelly's store (letter of 14 April; Wikipedia and Zinn say the storekeeper was killed; the game says "the guard" and cuts away) | Stay low, carry, never strike. Killings cut away |
+| 4 | Ballard's Valley, the morning | At Ballard Valley the overseer McPherson and three others were killed (letter). Long says the Obeah man was arrested and executed soon after the rising began, and that it kept some from joining (Paton, quoting Long II, 451-2). **That the camp watched, and the mask and ornaments, is Wikipedia only: not locked** | The morning turns. The hanged shape seen far off. The camp empties |
+| 5 | The run, 12 to 14 April | Down's Cove, Friendship estate, Rocky Valley; Swigle's Maroons with the 74th Regiment and the militia; Sweigle's party and the free Black towns' parties killed Tacky and Jamaica in a rocky valley upriver from Down's Cove (letter; Brown). Who fired is not stated. The head on a pole is Wikipedia and Gleaner only | Stealth and hiding. Tacky's death is news, never seen |
+| 6 | Spanish Town and the Kingston Parade, then Port Maria today | Public executions "in grisly displays" (Brown); Wikipedia names one burnt at the stake and two hung in cages at the Kingston Parade, which Brown's prologue does not confirm; over 500 killed, executed or driven to suicide and about 500 transported (Brown); the Act of 1760; the Tacky Monument at Claude Stuart Park, Port Maria (Wikipedia) | The quiet after: the far cages at dawn, the list, then "Back in 2026" and the contested "National Hero?" question (Gleaner) |
 
 Story-first rules (`docs/STANDARD.md`): something happens every minute, a chapter is 5 to 8 minutes, every task shows on screen, looking at something is a close-up action (CLAUDE.md rule 13).
 
 ## The record: what is checked and what is not
 
-Read at source on 2 December 2026: Wikipedia's "Tacky's Revolt" (oldid 1371437297) and the Gleaner's "Chief Takyi, folk hero Tacky" (Paul H. Williams, 13 April 2022). Searched, not read: [BlackPast](https://blackpast.org/global-african-history/tackys-war-1760-1761), Observer "The reality of Tacky and Sam Sharpe" (18 October 2021), a prologue of Vincent Brown's *Tacky's Revolt* (2020).
+The full notes, with every source, its standing and where it is weak, are in **`docs/games/tacky/sources.md`** (first pass, 3 December 2026). In short:
 
-**Sources still to read before any fact goes into the game:** Brown, *Tacky's Revolt: The Story of an Atlantic Slave War* (Belknap/Harvard, 2020), the main scholarly source; Thomas Thistlewood's diary (cited by Brown); Edward Long, *The History of Jamaica* (1774); the account by J. A. Jones. Wikipedia and the Gleaner are leads only for the claims below.
+- **Read at source:** the Bryan Edwards project's account of the 14 April 1760 letter (the earliest report, a summary of the letter and not the letter), the prologue and index of Vincent Brown's *Tacky's Revolt*, Diana Paton's chapter on the 1760 Act and the Obeah man, Wikipedia, the Gleaner and two teaching pages.
+- **Not yet read:** Brown's chapter 4 (pp. 129-163, the St Mary chapter), Long vol. 2 pp. 451-452, the letter itself, the Act itself, Thistlewood's diary, Jones. **No fact goes in the game on Wikipedia alone.**
+- **The best numbers (Brown):** about 60 white people killed; over 500 Black people killed in battle, executed or driven to suicide; about 500 transported. The other pages disagree and are not used.
+- **Tacky:** the planters Long and Bryan Edwards wrote that he "had been a chief in Guinea"; Brown writes "most likely" he had been a leader in Africa; that is all. Eguaafo, the Fante chief, the driver who became overseer and the fluent English each come from one page only. Long calls him a "young man of good stature".
+- **The Act of 1760** is real and quoted by Paton, including its words "Obeah or Witchcraft" and its list of materials. It makes a **close-up look at a real document** for chapter 6 (rule 13), once the Act's text is read in full.
+- **Never used:** the report of the overseer's head and blood in gunpowder at Ballard's Valley (Brown says it is hard to tell planters' fear from rebel fact), and the ears brought in as proof (a documented practice, never shown; the journal wording is for the owner).
+- **Thistlewood** was in Westmoreland. He is a source for Apongo and the later rising, not for the first night in St Mary, and nothing from him is quoted.
 
-**Where the two pages differ, so the game says "the sources differ" or leaves it out:**
-- Where Tacky came from: "paramount chief in Eguaafo, Central Region" (Wikipedia, citing Jones) against "a high-ranking Fante chief" (Gleaner). Not confirmed.
-- That he spoke fluent English: from Jones only.
-- The dead: 1,100+ rebels (Wikipedia infobox) against "400 or so" (its own text) against "hundreds" (Gleaner). Show no number as fact.
-- Those sent to Honduras: 500+ (Wikipedia) against about 300 (Gleaner).
-- The Obeah ban: Gleaner says 1760; Wikipedia gives no date. A 1761 Act is cited widely but not checked here.
-- Whether anyone named (an overseer, Zachary Bayly, Simon Taylor) was killed or present: neither page says. Leave out.
-- The rebels' own words: neither page records any motto or speech. Invent none.
+**Words:** the word "Obeah" is the planters' spelling, and the 1760 Act made it a crime for the first time (Paton). The game says "what the planters called obeah" and never shows a ceremony, an oath, a song or a rite (the rule in `docs/games/nanny.md`, rule 4, and the standard in `docs/games/folklore.md`).
 
-**Words:** the word "Obeah" is the colonists' word. The record uses it, so the game says "what the planters called obeah" and never shows a ceremony, a song or a rite (the rule in `docs/games/nanny.md`, rule 4, and the folklore standard in `docs/games/folklore.md`).
+## Decisions to confirm
+
+1. **The hanged man at Ballard's Valley (chapter 4).** The research supports "an Obeah man was arrested and executed soon after the rising began" (Long, quoted by Paton). It does **not** support the detail that he was hanged in view of the camp wearing a mask and ornaments; that is Wikipedia only. Options: (a) keep a far, still shape and say in the journal that Long wrote it ten years later; (b) wait until Long vol. 2 is read and lock it then (my pick); (c) cut the silhouette and tell the man's arrest by sound and a stopped camp. The line allows (a).
+2. **The gibbet cages on the Parade (chapter 6).** Wikipedia names two rebels hung in cages on the Kingston Parade until they starved. Brown's prologue confirms only "public executions in grisly displays" and Apongo's gibbet (Westmoreland, by Thistlewood). Same question: lock after Du Simitière's drawing and Brown's chapter 4 are read.
+3. **Ears as proof.** One plain journal sentence, or left out.
 
 ## Looks (rule 3)
 
@@ -77,4 +80,4 @@ No source has been found yet. To research and list as work: the Frontier estate 
 
 ## What is left
 
-Everything. Next steps: read the sources above; write the script and the journal; ask the owner to confirm the player's name; start from `games/_template/`.
+Nearly everything. Next steps: finish the research list at the end of `docs/games/tacky/sources.md` (Brown chapter 4, Long, the letter, the Act, Du Simitière); settle the three decisions above; write the script and the journal; start from `games/_template/`.
