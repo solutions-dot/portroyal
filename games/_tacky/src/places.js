@@ -982,7 +982,7 @@ function shadowWall(w = 26, h = 9.8) {
         ell(cx - f * h * 0.07, base - h * 1.0, h * 0.025, h * 0.03);
       }
     };
-    const rows = [[22, 0.62, 0.26, 12], [18, 1.0, 0.5, 4]];   /* [count, size, darkness, blur] */
+    const rows = [[22, 0.62, 0.26, 12], [18, 1.0, 0.62, 4]];   /* [count, size, darkness, blur] */
     for (const [n, sz, dark, blur] of rows) {
       x.filter = `blur(${blur * 0.45 + 0.6}px)`;
       x.fillStyle = `rgba(8,5,4,${dark})`;
