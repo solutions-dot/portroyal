@@ -139,7 +139,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 *The cane and the hills above Down's Cove.*
 
 **Goal:** Follow Mama up the hill with Kwabena.
-*Stealth.* A militia patrol far below; a Maroon scout on the ridge in leaves (Nanny Town's picture of the Maroons; no words). *Journal:* "The Maroons" (the treaty of 1738 bound them; they were paid; the game neither praises nor blames).
+*Stealth.* A militia patrol far below; a Maroon scout on the ridge (dressed as in Nanny Town: loose drawers to the knee, a round hat; **no leaves**: the leaf camouflage is tradition, not in any contemporary account, `docs/games/nanny.md`; no words). *Journal:* "The Maroons" (the treaties of 1739 and 1740 bound them; they were paid; the game neither praises nor blames).
 
 **Goal:** Hide in the rocks. Be still.
 *Camera scene: The rocky valley.* Below, a man comes limping up the stream with a wrapped arm, and men behind him. It is **Tacky**, wounded (the letter says he was wounded at Down's Cove). He stops. He looks up at the rocks, straight at Abena, and does not call out.
