@@ -10,6 +10,10 @@ Read `CLAUDE.md` (the rules), `docs/NEW_GAME.md` and `docs/STANDARD.md` first. T
 2. **The line: the proposed Tacky line** (below).
 3. **The player is a fictional, neutral person.** Not in the plot, not with the overseers: neither a rebel nor an informer. They see all sides and carry fear on every side. They never choose violence and never choose a side in the war. Their journal page says they are fictional. A girl of about 15 on Frontier estate, **Abena** (an Akan day name, for a girl born on a Tuesday; the owner confirmed the name on 2 December 2026). Day names are what the record itself uses (Quaco, Cuffee, Quashee, Kwaku and Kwasi; Paton, note 48; Cubah or Akua).
 
+## Authenticity standard (owner, 3 December 2026: "we need everything to look and feel very authentic")
+
+Every person, place, thing and sound is registered in `docs/games/tacky/looks.md` with its source and a status: **S** sourced, **P** partly sourced, **X** stand-in. A stand-in is allowed only if listed there as work to do, and it is said in the game's doc and in the journal where it matters. **No invented clothing, building, weapon, rite or sound is added to make a scene look good.** Where nothing is known (for example, Port Maria's streets in 1760, or what Tacky wore), the game shows less, or shows only what the sources describe, rather than inventing it. The first X items to close are in the register's "Work to do".
+
 ## The Mature 13+ line for this game (confirmed 2 December 2026; widened by the owner on 3 December 2026)
 
 **Owner, 3 December 2026: "this will be used to teach history in high schools etc, so I don't want to shy away from the death and fighting that was history ... just no blood."** This replaces the earlier "every killing cut away" rule. The one hard limit is **no blood**.

@@ -93,7 +93,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 **Cinematic (big): *Port Maria in the dark.*** Seen from a hillside with Mama and Kwabena, then from a gap in the fence. Captions, one at a time:
 - (0 s) Past midnight, at the end of Easter Monday.
-- (6 s) Far off, drums and a shell.
+- (6 s) Far off, dogs bark. Then they stop. (Drums and a shell are in no source: removed.)
 - (12 s) Torches move down towards the bay. A tall man walks at the front. He does not hurry.
 - (18 s) The fort at Port Maria has no garrison.
 - (24 s) A shout. The sentinel on the wall turns, and a shot rings. He falls. No blood. Then quiet.
