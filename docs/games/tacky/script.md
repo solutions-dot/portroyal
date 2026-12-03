@@ -61,9 +61,9 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 *Journal:* "Frontier estate" (Ballard Beckford's, per the 14 April letter; Tacky and Jamaica were on it); "Tacky" (what is known and what is not: Long and Edwards say a chief in Guinea; Brown says most likely a leader in Africa; no picture); "The shaved heads" (one source only; probably not used).
 
-## 2. The basket (the evening before Easter Monday, Sunday 6 April)
+## 2. The basket (Easter Monday evening, 7 April)
 
-*Frontier estate · The evening before.*
+*Frontier estate · Easter Monday evening.*
 
 **Goal:** Talk to Kwabena by the yard gate.
 - **Kwabena:** Everyone is whispering. I can't hear what.
@@ -85,14 +85,14 @@ A draft to read and change, written by hand before any code. Once the game exist
 - **Tacky:** Go home. Say you saw nothing. It is the truth.
 *Camera scene: Torch light, far off.* Between the cane stalks, a long line of small lights. Then the dark.
 
-*Chapter end card:* "It is the night before Easter Monday."
+*Chapter end card:* "It is Easter Monday night."
 
-*Journal:* "The powder and the old man" (Long II, 451-452; the word "obeah" is the planters' spelling; the Act of 1760 made it a crime); "Why Easter" (the rising began on Easter Monday, 7 April 1760, a day when many were free of work: **to check** against Brown ch. 4 before using).
+*Journal:* "The powder and the old man" (Long II, 451-452; the word "obeah" is the planters' spelling; the Act of 1760 made it a crime); "Why Easter" (the letter of 14 April says the rising was fixed for Easter Monday night; the holiday time, when many were free of work, is Treble's hearsay: **to check** against Brown ch. 4 before using).
 
-## 3. The night (before dawn, Monday 7 April)
+## 3. The night (after midnight, Tuesday 8 April)
 
 **Cinematic (big): *Port Maria in the dark.*** Seen from a hillside with Mama and Kwabena, then from a gap in the fence. Captions, one at a time:
-- (0 s) Before dawn on Easter Monday.
+- (0 s) Past midnight, at the end of Easter Monday.
 - (6 s) Far off, drums and a shell.
 - (12 s) Torches move down towards the bay. A tall man walks at the front. He does not hurry.
 - (18 s) The fort at Port Maria has no garrison.
@@ -100,7 +100,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 - (30 s) A rider on the road. He gallops away.
 - (36 s) Fire at a house on the hill.
 
-*Read instead:* On the night before Easter Monday, about fifty people from Trinity, Whitehall, Frontier and Heywood Hall marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. The sentinel was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: Long; the 14 April letter and Bryan Edwards, who say the sentinel was killed, where Long says the storekeeper. The game says "the sentinel".)
+*Read instead:* On Easter Monday night, about ninety people from Esher, Whitehall, Ballard's Valley and other estates gathered at Trinity at midnight and marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. The sentinel was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: the 14 April letter, the earliest, for the night, the number and the sentinel; Edwards agrees. Long, whose dates are known to be wrong, has the night a day early and says the storekeeper. The game says "the sentinel".)
 
 **Goal:** Hide Kwabena in the cane. Stay quiet.
 *Stealth (as Nanny Town's night crossing): a lantern passes; stay low; try again if seen.* Nobody is hurt. A rider goes by. It is Mr Bayly (no words).
@@ -112,9 +112,9 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 *Journal:* "Port Maria" (the fort, the powder; the sources differ on who was killed); "Zachary Bayly" (a planter who rode to warn others; no words are given to him).
 
-## 4. The morning turns (Easter Monday and after)
+## 4. The morning turns (Tuesday 8 April)
 
-*An estate near Ballard's Valley · Easter Monday.*
+*An estate near Ballard's Valley · Tuesday morning.*
 
 **Cinematic: *The glade.*** From the edge of the wood: a crowd, smoke, pigs roasting, people laughing too loud, women and children among them. The sound of a horn. Then the quiet of horses. Captions: "They stop to eat." / "Riders come, seventy or eighty." / "Shots in the trees." / "The crowd goes back into the wood." *Read instead:* about four hundred, women among them, feasted in a glade; a militia of seventy or eighty on horseback found them by the noise; the rebels withdrew (Long, II, 449-450; Long's date is not given). Nobody falls on screen.
 
@@ -177,7 +177,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 **Close-up look (rule 13): the Act of 1760.** The camera comes in on a real manuscript page (Brown's figure 6.1, CO 139/21, 24: the clerk's hand, the title, "Passed 18th December 1760"), then the obeah clause in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
 
-*Back in 2026.* Port Maria, the park by the sea. The Tacky monument: a sloping block of pale stone, red shrubs, wreaths at its foot. **Close-up look (rule 13): the plaque**, in the real words (signed Jamaica National Trust Commission; `images/INDEX.md`): "TACKY of the EASTER REBELLION. On Easter Sunday, in the year 1760 in this Parish ...". A child and an elder read it. The journal says whose words these are and where they differ from the record. Waves at Tacky Falls (reached by sea). **Goal:** Read the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
+*Back in 2026.* Port Maria, the park by the sea. The Tacky monument: a sloping block of pale stone, red shrubs, wreaths at its foot. **Close-up look (rule 13): the plaque**, in the real words (signed Jamaica National Trust Commission; `images/INDEX.md`): "TACKY of the EASTER REBELLION. On Easter Sunday, in the year 1760 in this Parish ...". A child and an elder read it. The journal says whose words these are and where they differ from the record: the plaque says Easter Sunday, but the 14 April letter says the rising was fixed for Easter Monday night and Brown's map puts the attack on 8 April. Waves at Tacky Falls (reached by sea). **Goal:** Read the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
 
 *Journal:* "How the planters told it" (a close-up look at a real printed paragraph of 1760 on the surrender and capture of Wager, in the planters' own words: `images/INDEX.md`); the Act; the numbers (about 60 white people killed; over 500 Black people killed, executed or driven to suicide; about 500 sent away: Brown); "Apongo and the war in the west" (Westmoreland, May to August 1760); "The words we do not have" (no rebel's words are recorded); "The Maroons today" (Moore Town and Scott's Hall).
 
@@ -191,8 +191,8 @@ Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`
 
 1. Is Abena's family right (Mama, Kofi, Yaa, Kwabena)? Kofi's role is the one the story pivots on.
 2. Does Abena's fate stay unsaid, as Papa's in Morant Bay?
-3. **Tacky's lines.** There are five short ones (chapters 1, 2, 4, 5). Are they the right weight? They are imagined, plain and practical, and none states a plan or a past. Anything to add or cut?
-4. **Tacky's face.** There is no picture. I will build a stand-in from Long's "young man of good stature, and well made" and from Gold Coast sources of about 1750 (Brown figs 3.2 to 3.4: the owner's photographs would settle it), in the plain cotton of an enslaved man. Right?
-5. The Parade film (chapter 6) is far, still and cut away, with Edwards named as the source. Is it right at this distance?
+3. **Tacky's lines: confirmed** (owner, 3 December 2026, "yes"). The five short lines stay at that weight.
+4. **Tacky's face: confirmed** (owner, 3 December 2026, "yes"). A stand-in built from Long's description and Gold Coast sources of about 1750, in plain cotton; the journal says so.
+5. **The Parade film: confirmed at that distance** (owner, 3 December 2026, "yes"): far, still, cut away, Edwards named.
 6. The 1760 Act as a close-up look, and the plaque at the monument: good ending, or too plain?
 7. Is "Easter" explained to the player, or left as the date?
