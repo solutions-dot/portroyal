@@ -2247,7 +2247,7 @@ def tuck_under_skirt():
     print('TUCKED UNDER SKIRT',n)
 if G.get('tuckskin',1) and G.get('skirt'): tuck_under_skirt()
 def skirt_to_belt():
-    # (a new key, "beltfit": true, 22 November 2026; recipes without it build as before) the top of the skirt, where the belt lies on it, takes the belt's bone weights
+    # (the "beltfit" key, 22 November 2026; on for every skirt since 3 December 2026, "beltfit": false turns it off) the top of the skirt, where the belt lies on it, takes the belt's bone weights
     # (the blouse's), fading back to its own over 6 cm below the belt. The skirt followed the hips and thighs and the belt the blouse, so when the body bent forward
     # (picking up, wiping the brow, walking) the top of the skirt rose over the belt and hid it ('Skirt shows through Belt', up to 2 cm).
     be=bpy.data.objects.get('Belt')
@@ -2273,7 +2273,7 @@ def _skirt_to_belt(be,sk):
             if w>0.002: (sk.vertex_groups.get(nm) or sk.vertex_groups.new(name=nm)).add([v.index],w,'REPLACE')
         n+=1
     print('SKIRT TO BELT',n)
-if G.get('beltfit') and G.get('skirt'): skirt_to_belt()
+if G.get('beltfit',True) and G.get('skirt'): skirt_to_belt()
 LIPZ=HEAD+0.025*s; BROWZ=HEAD+0.10*s
 if not OLD and PART.get('waistcoat') and not P.get('outfit') and not G.get('woman') and 'YCz' in globals():
     # A waistcoat's front is cut flat: it falls in one straight line from the fullest part of the chest to its hem, and holds a belly in. Pushed out from the body,

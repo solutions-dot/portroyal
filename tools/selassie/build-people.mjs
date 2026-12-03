@@ -12,7 +12,7 @@ import path from "node:path";
 const root = process.cwd(),
   out = path.resolve(process.env.PEOPLE_BUILD || "build/selassie-people"),
   RECIPES = process.env.PEOPLE_DIR || "tools/selassie/people",   /* another game can build its own recipes with this builder: PEOPLE_DIR=tools/mrbrown/people MODELS_OUT=games/mr-brown/site/models PEOPLE_BUILD=build/mb-people */
-  MODELS = process.env.MODELS_OUT || MODELS;
+  MODELS = process.env.MODELS_OUT || "games/selassie/site/models";
 mkdirSync(out, { recursive: true });
 mkdirSync(MODELS, { recursive: true });
 /* --repack (or REPACK=1): pack again from the bodies already built in build/selassie-people, with no Blender (after a change to tools/people/pack.mjs).
