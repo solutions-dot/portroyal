@@ -951,21 +951,47 @@ function shadowWall(w = 26, h = 9.8) {
     gr.addColorStop(1, "rgba(200,90,30,0)");
     x.fillStyle = gr;
     x.fillRect(0, 0, W, H);
-    x.filter = "blur(5px)";
-    x.fillStyle = "rgba(8,5,4,0.6)";
+    /* the crowd's shadows: people drawn as figures (head, neck, shoulders, arms, skirt or legs, hats, head-wraps, a child, a raised arm), two rows: the far row smaller and fainter */
     const r = rng(5);
-    for (let i = 0; i < 16; i++) {
-      const cx = 40 + (i / 15) * (W - 80) + (r() - 0.5) * 30,
-        s = 0.8 + r() * 0.7;
-      x.beginPath();
-      x.ellipse(cx, H - 150 * s - 30, 16 * s, 22 * s, 0, 0, Math.PI * 2);
-      x.fill();
-      x.beginPath();
-      x.moveTo(cx - 40 * s, H);
-      x.lineTo(cx - 20 * s, H - 120 * s);
-      x.lineTo(cx + 20 * s, H - 120 * s);
-      x.lineTo(cx + 40 * s, H);
-      x.fill();
+    const ell = (cx, cy, rx, ry, rot = 0) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); x.fill(); };
+    const poly = (pts) => { x.beginPath(); pts.forEach(([a, b], k) => (k ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); };
+    const fig = (cx, base, h, kind, flip) => {
+      const f = flip ? -1 : 1, P = (dx, dy) => [cx + dx * h * f, base - dy * h];
+      /* head, neck, shoulders */
+      const head = kind === 3 ? 0.13 : 0.085;
+      ell(cx, base - h * (1 - head * 0.9), h * head * 0.74, h * head, 0.06 * f);
+      poly([P(-0.03, 0.84), P(0.03, 0.84), P(0.035, 0.78), P(-0.035, 0.78)]);
+      if (kind === 0 || kind === 6 || kind === 4) {   /* a man: shoulders, a jacket body, two legs, arms hanging (or one raised) */
+        poly([P(-0.15, 0.78), P(0.15, 0.78), P(0.17, 0.62), P(0.12, 0.5), P(-0.12, 0.5), P(-0.17, 0.62)]);
+        poly([P(-0.12, 0.52), P(-0.02, 0.52), P(-0.05, 0), P(-0.14, 0)]);
+        poly([P(0.02, 0.52), P(0.12, 0.52), P(0.14, 0), P(0.05, 0)]);
+        if (kind === 4) poly([P(0.13, 0.76), P(0.19, 0.74), P(0.34, 1.0), P(0.3, 1.04)]);
+        else poly([P(0.14, 0.76), P(0.19, 0.7), P(0.2, 0.46), P(0.15, 0.46)]);
+        poly([P(-0.14, 0.76), P(-0.19, 0.7), P(-0.2, 0.46), P(-0.15, 0.46)]);
+        if (kind === 0) { ell(cx, base - h * 0.965, h * 0.15, h * 0.022); poly([P(-0.07, 0.96), P(-0.06, 1.03), P(0.06, 1.03), P(0.07, 0.96)]); }   /* a hat with a brim */
+      } else if (kind === 3) {   /* a child, half the height */
+        poly([P(-0.12, 0.72), P(0.12, 0.72), P(0.14, 0.4), P(-0.14, 0.4)]);
+        poly([P(-0.1, 0.42), P(-0.01, 0.42), P(-0.03, 0), P(-0.1, 0)]);
+        poly([P(0.01, 0.42), P(0.1, 0.42), P(0.1, 0), P(0.03, 0)]);
+      } else {   /* a woman: shoulders, a bodice, a long skirt that widens to the ground */
+        poly([P(-0.13, 0.78), P(0.13, 0.78), P(0.14, 0.62), P(0.1, 0.5), P(0.2, 0), P(-0.2, 0), P(-0.1, 0.5), P(-0.14, 0.62)]);
+        if (kind === 2) { poly([P(-0.13, 0.76), P(-0.17, 0.66), P(-0.04, 0.8), P(-0.02, 0.84), P(-0.06, 0.86), P(-0.15, 0.7)]); poly([P(0.13, 0.76), P(0.17, 0.66), P(0.04, 0.8), P(0.02, 0.84), P(0.06, 0.86), P(0.15, 0.7)]); }   /* hands to the face */
+        else { poly([P(0.13, 0.76), P(0.18, 0.7), P(0.17, 0.5), P(0.13, 0.52)]); poly([P(-0.13, 0.76), P(-0.18, 0.7), P(-0.17, 0.5), P(-0.13, 0.52)]); }
+        if (kind === 5) ell(...P(0.16, 0.6), h * 0.06, h * 0.09);   /* a baby on the hip */
+        ell(cx - f * h * 0.03, base - h * 0.985, h * 0.055, h * 0.045);   /* the head-wrap and its knot */
+        ell(cx - f * h * 0.07, base - h * 1.0, h * 0.025, h * 0.03);
+      }
+    };
+    const rows = [[22, 0.62, 0.26, 12], [18, 1.0, 0.5, 4]];   /* [count, size, darkness, blur] */
+    for (const [n, sz, dark, blur] of rows) {
+      x.filter = `blur(${blur * 0.45 + 0.6}px)`;
+      x.fillStyle = `rgba(8,5,4,${dark})`;
+      for (let i = 0; i < n; i++) {
+        const cx = 30 + (i / (n - 1)) * (W - 60) + (r() - 0.5) * 36,
+          kind = [0, 1, 2, 6, 5, 4, 1, 3, 0, 2][Math.floor(r() * 10)],
+          hh = (kind === 3 ? 0.55 : 1) * (250 * sz) * (0.85 + r() * 0.3);
+        fig(cx, H + 2, hh, kind, r() < 0.5);
+      }
     }
     x.filter = "none";
   });
