@@ -15,20 +15,21 @@ export function addCollar(body, material, { colour = null, flap = 1, buttons = 0
   for (let i = 0; i < n; i++) { neckline.getVertexPosition(i, v); v.applyMatrix4(neckline.matrixWorld); body.worldToLocal(v); mn.min(v); mx.max(v); }
   const cx = (mn.x + mx.x) / 2, cz = (mn.z + mx.z) / 2, rx = (mx.x - mn.x) / 2, rz = (mx.z - mn.z) / 2, top = mx.y;   /* in the body's own units, y up, z forward */
   const g = new THREE.Group(); g.name = 'ShirtCollar'; g.position.set(cx, top - 0.006, cz); body.add(g);
-  const m = material.clone(); m.side = THREE.DoubleSide; m.vertexColors = false; m.color.set(colour === null ? 0xffffff : colour).multiplyScalar(0.93);   /* the shirt's own cloth is shaded by vertex colours, which these new pieces do not have: give them the colour itself */
-  /* one smooth collar, lofted round the neck: 64 steps from the back to the front, a band whose top edge stays level and whose lower edge dips from 1.4 cm at the back
-     to a soft point 6 cm down at each side of the front opening (a shirt collar's two points), spreading outward as it dips so it lies on the chest and shoulders */
-  const N = 64, GAP = 0.2, pos = [], idx = [], ex = rx * 0.86, ez = rz * 0.88;
+  const m = material.clone(); m.side = THREE.DoubleSide; m.vertexColors = false; m.color.set(colour === null ? 0xffffff : colour);   /* the shirt's own cloth is shaded by vertex colours, which these new pieces do not have: give them the colour itself */
+  /* one collar, lofted round the neck in three rows so it has a real shape: a stand that hugs the neck, a fold line at its top, and the fall that turns down and out from the
+     fold and ends in a soft point each side of the front opening. 64 steps round; shaded darker at the stand and lighter at the edge so the fold reads. */
+  const N = 64, GAP = 0.16, pos = [], col = [], idx = [], ex0 = rx * 0.64, ez0 = rz * 0.78, tone = [0.8, 0.94, 1.0];
   for (let k = 0; k <= N; k++) {
-    const th = GAP + (Math.PI * 2 - 2 * GAP) * k / N, a = th, fr = Math.cos(th) * 0.5 + 0.5;   /* th 0 is the front; fr is 1 at the front, 0 at the back */
-    const dip = 0.014 + 0.05 * Math.pow(Math.max(0, Math.min(1, fr * 1.1 - 0.02)), 2.2) * flap, out = 1 + 9 * dip;   /* the lower edge's outward spread */
-    const sa = Math.sin(a), ca = Math.cos(a);
-    pos.push(sa * ex, 0.016, ca * ez);                                          /* the top edge: level */
-    pos.push(sa * ex * out, 0.016 - dip - 0.006, ca * ez * out + 0.004 * dip * 8);   /* the lower edge: down and out */
+    const a = GAP + (Math.PI * 2 - 2 * GAP) * k / N, sa = Math.sin(a), ca = Math.cos(a), fr = Math.cos(a) * 0.5 + 0.5;   /* a 0 is the front; fr is 1 at the front, 0 at the back */
+    const dip = 0.012 + 0.048 * Math.pow(Math.max(0, Math.min(1, fr * 1.1 - 0.02)), 2.2) * flap, out = 1.05 + 4.2 * dip;
+    pos.push(sa * ex0, -0.004, ca * ez0);                                   /* the stand's foot, on the neckline */
+    pos.push(sa * ex0 * 1.04, 0.02, ca * ez0 * 1.04);                       /* the fold line */
+    pos.push(sa * ex0 * out, 0.02 - dip, ca * ez0 * out + 0.45 * dip);      /* the fall's lower edge: down, out, and forward on to the chest */
+    for (const t of tone) col.push(t, t, t);
   }
-  for (let k = 0; k < N; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setIndex(idx); cg.computeVertexNormals();
-  const collar = new THREE.Mesh(cg, m); g.add(collar);
+  for (let k = 0; k < N; k++) for (let r = 0; r < 2; r++) { const a = k * 3 + r; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); cg.setIndex(idx); cg.computeVertexNormals();
+  m.vertexColors = true; const collar = new THREE.Mesh(cg, m); g.add(collar);
   /* the button row down the front: a small disc every 5.5 cm from just under the collar, each set on the shirt's own front (the highest point of the Shirt piece near the middle at that height) */
   const shirt = body.getObjectByName('Shirt'); const bm = new THREE.MeshStandardMaterial({ color: buttons, roughness: 0.5 }); const bg = new THREE.CylinderGeometry(0.0095, 0.0095, 0.004, 12); bg.rotateX(Math.PI / 2);
   if (shirt && shirt.isSkinnedMesh) {

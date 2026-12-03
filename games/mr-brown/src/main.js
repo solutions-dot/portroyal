@@ -27,7 +27,7 @@ import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
 import { addCollar } from '../../../engine/collar.js';
 import { applyClothFixes } from '../../../engine/clothfix.js';
-import CLOTH_FIX from './clothfix.json';
+import CLOTH_FIX from '../../../engine/clothfix-selassie-bodies.json';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
