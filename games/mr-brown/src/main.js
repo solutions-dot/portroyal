@@ -107,6 +107,8 @@ const BG_SPEC = {
   parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
     { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-14, 4.1], spec: { kind: 'watch', at: [-14, 0], react: ['Point'] } },
     { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [7, -4.1], spec: { kind: 'watch', at: [7, 0], react: ['Point'] } },
+    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.1], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
+    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.1], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
 function makeLife(byBase) {
@@ -608,7 +610,7 @@ function ambientSound(now, dt) {
   bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
-  if (lightMode !== 'dusk' && r < 0.45) chirp(); else if (place === 'lane' && r < 0.7) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
+  if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
 
@@ -642,7 +644,8 @@ function frame(t) {
   if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
   if (place === 'yard') flagWave(t / 1000);   /* the flag stirs in the breeze */
-  if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
+  if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);
+  if (place === 'parade' && PAR.dog.userData.tick) PAR.dog.userData.tick(t / 1000, dt);   /* the street dog wanders the west end of the road */   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });

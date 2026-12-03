@@ -16,6 +16,8 @@ import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole,
 import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
+import { buildLandmarks } from './landmarks.js';
+import { yardDog } from '../../../engine/dogs.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildParade(root) {
@@ -26,7 +28,7 @@ export function buildParade(root) {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
-  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0e6c8, 0xe2d3b0, 0xd2dcc6, 0xe8d6ae, 0xdccab8], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
+  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0a9b8, 0x8fd0c4, 0xf3d56e, 0xa9c6ee, 0xf4efe2, 0xd96a52, 0xa6cf8f, 0xe3a566, 0xc9a8e0, 0x7fb5c9], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* the shop rows, modelled on photographs of downtown Kingston (National Library of Jamaica: King Street and Barry Street, item 6973; King Street with
      its arcades, item 1105; King Street looking south about 1965, item 1713; Orange and Charles Streets in 1973, item 5650): two-storey commercial
      blocks whose upper floor runs out over the pavement on a row of square plastered pillars (a covered walk), some with an open balcony and a
@@ -41,7 +43,9 @@ export function buildParade(root) {
   for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
     const x = -36 + i * 9.5, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
     const type = (i === 5 && side > 0) || k2 % 5 === 2 ? 'canopy' : k2 % 3 === 1 ? 'balcony' : 'walk';
-    const tint = cols[(i + (side > 0 ? 2 : 0)) % cols.length], pl = buildingMat('plaster', { tint });
+    const WALLKIND = ['plaster', 'plaster', 'brick', 'plaster', 'stone', 'plaster', 'plaster', 'brick', 'plaster', 'stone'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
+    const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'stone' ? 0xdad6c8 : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
+    const upTint = cols[(k2 * 3 + 5) % cols.length], plUp = WALLKIND === 'plaster' ? buildingMat('plaster', { tint: upTint }) : pl;   /* the floor above is painted its own colour */
     const tall = type === 'canopy' ? 3.7 : H1 + H2;
     const sb = box(w, tall, 6.5, x, tall / 2, z, pl); sb.geometry = worldUV(sb.geometry, 2.4); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
     const par = box(w + 0.1, 0.55, 0.25, x, tall + 0.27, fz + side * 0.1, pl); par.geometry = worldUV(par.geometry, 2.4); box(w + 0.24, 0.1, 0.34, x, tall + 0.05, fz + side * 0.1, trim);   /* the parapet and its cornice */
@@ -59,7 +63,7 @@ export function buildParade(root) {
     box(w, 0.16, FACE - COL + 0.15, x, H1 + 0.08, side * (FACE + COL) / 2, conc);   /* the walk's ceiling and the floor above */
     const ux = [-3, 0, 3];
     if (type === 'walk') {   /* the upper floor built out to the pillars: a wall with three sash windows, each under a canvas blind */
-      const up = box(w, H2, FACE - COL + 0.15, x, H1 + H2 / 2, side * (FACE + COL) / 2, pl); up.geometry = worldUV(up.geometry, 2.4);
+      const up = box(w, H2, FACE - COL + 0.15, x, H1 + H2 / 2, side * (FACE + COL) / 2, plUp); up.geometry = worldUV(up.geometry, 2.4);
       for (const dx of ux) { const wn = sash(1.0, 1.4); wn.position.set(x + dx, H1 + 1.5, side * (COL - 0.09)); wn.rotation.y = ry; g.add(wn); const aw = canvasAwning(1.3, canvas[(k2 + dx) & 1 ? 1 : 0]); aw.position.set(x + dx, H1 + 2.35, side * (COL - 0.1)); aw.rotation.y = ry; g.add(aw); }
       par.position.z = side * (COL - 0.05); par.position.y = H1 + H2 + 0.27;
     } else {   /* an open balcony over the walk with a turned balustrade, the upper wall set back with its windows, the roof out over the balcony on thin posts */
@@ -99,13 +103,36 @@ export function buildParade(root) {
     bars.forEach(([bx3, bz], n) => { M.makeTranslation(bx3, 0, bz); bm.setMatrixAt(n, M); sm.setMatrixAt(n, M); }); bm.userData.noAudit = true; sm.userData.noAudit = true; g.add(bm, sm);   /* the bars and their spear tops */
     for (const gz of [-PK.gate, PK.gate]) { box(0.36, 1.7, 0.36, PK.x0, 0.85, gz, kerbM); box(0.44, 0.1, 0.44, PK.x0, 1.75, gz, trim); }   /* the gate piers */
   }
+  buildLandmarks(g, wall, { zinc, trim, conc });   /* the Ward Theatre and Coke Church (src/landmarks.js) */
   /* trees in the park, from the shared engine: shade trees and palms (the 1978 photograph shows big shade trees inside the railings) */
   for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [33, -8.6, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
-  for (const [model, x, z, ry, colour] of [['fordAnglia', -17, 2.95, Math.PI, 0x6b8f9a], ['mini', 3, -2.95, 0, 0x9c2f2a], ['morrisMinor', -8, -2.95, 0, 0x4a5b3f], ['mini', -2.5, 2.95, Math.PI, 0xd8cfae]]) {
+  /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
+     (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['austinCambridge', -2.5, 2.95, Math.PI, 0xd8cfae],
+    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['austinCambridge', 9.5, 2.95, Math.PI + 0.06, 0xb9a46a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
   }
+  /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
+  for (const [x, z, seed] of [[-24, -4.45, 21], [-5, -4.45, 22], [14, -4.45, 23], [-14, 4.45, 24], [5, 4.45, 25], [24, 4.45, 26]]) {
+    const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.35, z - 0.35, x + 0.35, z + 0.35);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 20), mat(0xf0ece2, 0.9)); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.08, z); g.add(ring);
+  }
+  /* street details: a white dashed line down the middle of the road, manhole covers, kerb drains, oil-drum litter bins, and two market stalls under the walks */
+  for (let x = -38; x < 24; x += 3.2) box(1.5, 0.012, 0.12, x, 0.02, 0, mat(0xe8e6dc, 0.9));
+  for (const [x, z] of [[-6, 1.3], [12, -1.4], [-20, -1.0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.025, 20), mat(0x2b2b2d, 0.6, { metalness: 0.4 })); m.position.set(x, 0.026, z); g.add(m); }
+  for (const x of [-27, -11, 1, 15, 22]) for (const sz of [-1, 1]) box(0.6, 0.02, 0.28, x, 0.02, sz * 4.05, mat(0x1c1c1e, 0.8));   /* kerb drains */
+  for (const [x, z, col] of [[-30, 4.9, 0x2f5f86], [-1.2, -4.95, 0x7a2f2a], [18, 4.9, 0x3f6b4a]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 14), mat(col, 0.7, { metalness: 0.3 })); b.position.set(x, 0.43, z); g.add(b); const r = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 6, 14), mat(0x1c1c1e)); r.rotation.x = Math.PI / 2; r.position.set(x, 0.86, z); g.add(r); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); }
+  for (const [sx, sz, side] of [[-19, -5.5, -1], [11.5, 5.5, 1]]) {   /* a fruit stall: a wooden table, crates of oranges and bananas, and a slanting zinc awning on two poles */
+    const st = new THREE.Group(); st.position.set(sx, 0, sz); st.rotation.y = side > 0 ? Math.PI : 0; g.add(st);
+    box(1.8, 0.07, 0.8, 0, 0.8, 0, mat(0x8a6c48), st); for (const lx of [-0.8, 0.8]) for (const lz of [-0.32, 0.32]) box(0.07, 0.8, 0.07, lx, 0.4, lz, mat(0x5b4a38), st);
+    for (const [cx, col] of [[-0.55, 0xe08a1e], [0, 0xe0c030], [0.55, 0x4a9a3a]]) { box(0.45, 0.16, 0.5, cx, 0.9, 0, mat(0x9a7a50), st); for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), mat(col, 0.8)); f.position.set(cx - 0.14 + (k % 3) * 0.14, 1.0, -0.12 + Math.floor(k / 3) * 0.24); st.add(f); } }
+    for (const lx of [-0.95, 0.95]) box(0.06, 2.0, 0.06, lx, 1.0, -0.5, mat(0x5b4a38), st); const aw = box(2.2, 0.04, 1.3, 0, 2.0, -0.05, zinc, st); aw.rotation.x = 0.22;
+    wall(sx - 1.1, sz - 0.5, sx + 1.1, sz + 0.5);
+  }
+  /* the street dog (engine/dogs.js): a brown stray that wanders the west end of the road, near where you start */
+  const dog = yardDog({ points: [[-29, -1.6], [-26, -0.8], [-28.5, -2.3]], seed: 5 }); g.add(dog);
   /* Cecil's bicycle on the road in Chapter 4, by where he stands (a real roadster model, CC BY) */
   bikeHolder(g, 12.9, -3.5, Math.PI / 2); wall(12.0, -3.75, 13.8, -3.25);
   /* a bench and two lamp posts in Parade */
@@ -188,5 +215,5 @@ export function buildParade(root) {
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);
   const spots = { start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
-  return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe, litter };
+  return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe, litter, dog };
 }

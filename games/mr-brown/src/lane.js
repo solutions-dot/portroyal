@@ -19,9 +19,9 @@ export function buildLane(root) {
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(44, 7), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [9, 1.5], [196, 172, 126], { ruts: true }), roughness: 1 })); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; g.add(lane);
   const zinc = weatherZinc({ tint: [156, 160, 156], rust: 0.6, seed: 3 }), door = mat(0x3f7a4f);
   const doors = [];   /* every front door: its hinge, and where a neighbour stands on the step */
-  const PAINTS = [[226, 214, 184], [206, 190, 150], [186, 205, 184], [220, 196, 150], [200, 214, 214]];   /* wooden board houses, painted and weathered (engine/house-detail.js paintedBoards) */
+  const PAINTS = [[238, 172, 184], [150, 206, 196], [244, 214, 120], [170, 196, 234], [236, 232, 220], [214, 120, 98], [172, 208, 150], [228, 170, 112], [196, 172, 226], [120, 178, 200]];   /* wooden board houses, painted and weathered (engine/house-detail.js paintedBoards) */
   const house = (x, side, w, i) => {
-    const z = side * 6.4, h = 3.0, c = paintedBoards({ paint: PAINTS[i % PAINTS.length], boards: 7, wear: 0.5, seed: i + 1 });
+    const z = side * 6.4, h = 3.0, c = paintedBoards({ paint: PAINTS[(i * 3 + 1) % PAINTS.length], boards: 7, wear: 0.5, seed: i + 1 });
     const bd = box(w, h, 5.6, x, h / 2, z, c); bd.geometry = worldUV(bd.geometry, 7 * 0.15); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
     /* a gabled roof of corrugated zinc, its ridge along the lane, and a painted board gable at each end (the 1972 photograph of a Kingston tenement
        yard, National Library of Jamaica item 5396: low board houses under pitched zinc roofs, some hipped) */

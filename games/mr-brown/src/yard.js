@@ -93,9 +93,10 @@ export function buildYard(root) {
   line.rotation.x = -Math.PI / 2; line.position.set(0, 0.02, 16.5); scene.add(line);
 
   /* the classroom block along the north side: cream walls, green louvre doors and shutters, a zinc roof, three steps */
-  const cream = buildingMat('plaster', { tint: 0xf3e8cc }), green = mat(0x3f7a4f), zinc = weatherZinc({ tint: [162, 166, 162], rust: 0.4, seed: 2 });   /* plaster from the shared building pictures, weathered corrugated zinc (engine/building-tex.js, engine/house-detail.js) */
+  const cream = buildingMat('plaster', { tint: 0xf6e7b4 }), green = mat(0x3f7a4f), zinc = weatherZinc({ tint: [162, 166, 162], rust: 0.4, seed: 2 });   /* plaster from the shared building pictures, weathered corrugated zinc (engine/building-tex.js, engine/house-detail.js) */
   const blk = box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream); blk.geometry = worldUV(blk.geometry, 2.4);
   wall(-15.3, -17.3, 9.3, -9.7);
+  const dado = box(scene, 24.04, 1.0, 7.04, -3, 0.5, -13.5, mat(0x4d8f86)); dado.geometry = worldUV(dado.geometry, 2.4);   /* a painted blue-green band along the foot of the wall, the way school blocks were painted */
   const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07; roof.geometry = roofUV(roof.geometry, 0.8, 1.2);
   for (let i = 0; i < 6; i++) { const x = -12 + i * 4; if (x === 4) continue; const lw = louvreWindow(1.5, 1.1); lw.position.set(x, 2.0, -9.9); scene.add(lw); }   /* real louvre windows (engine/house-detail.js) */
   const sdoor = panelDoor(1.3, 2.3, 0x3f6b4a); sdoor.position.set(2.8, 1.15, -9.92); scene.add(sdoor);   /* the classroom door: four panels, a frame, a knob */

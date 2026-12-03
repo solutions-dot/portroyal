@@ -315,7 +315,24 @@ The National Library of Jamaica photographs were looked at this time (items 884,
 - **Downtown road (`src/parade.js`):** the shop rows are now two-storey blocks whose upper floor runs out over the pavement on square pillars (a covered walk), some with an open balcony and balustrade, and single-storey shops with a flat concrete canopy (items 6973, 1105, 5650). Trade names only.
 - **Parade:** a park behind spear-topped iron railings on a kerb wall, with paths, lawns, shade trees, palms and a round fountain (items 12103, 3581). It was Victoria Park in 1970 and was renamed St William Grant Park in 1977 (sources agree on 1977, no primary document seen).
 - **Lane (`src/lane.js`):** houses now have pitched zinc roofs with painted board gables (item 5396, a 1972 Kingston tenement yard).
-- **Not done:** the Ward Theatre and Coke Church round Parade (items 1490, 1341, 884 show the Ward's columns), the 1970 vehicles on the road, the school yard, and a check of the road's layout against a map.
+- **Landmarks (`src/landmarks.js`, second pass, 3 December 2026):** the **Ward Theatre** on North Parade (six tall columns with capitals under an entablature, a pediment and three doorways, from item 884) and **Coke Methodist Church** on East Parade (grey stone, a tall square corner tower with a crenellated top and four pinnacles, lancet windows, a pitched roof and a white railing, from items 1341 and 1490). First models from small photographs, so proportions are approximate; no name or carving is painted on either (the Ward's carved arms are a plain panel).
+- **The street (owner, 3 December 2026: "trees in the walkway, repetitive cars and same colours, need more environmental details on the street, add a dog"):** nine parked cars, no two alike (Morris Minor, Ford Anglia, Austin Cambridge, VW Beetle and Mini in nine colours, a few parked crooked); six street trees along the kerbs with whitewashed rings; a dashed centre line, manhole covers, kerb drains, oil-drum bins and two fruit stalls under the walks; two more people watching; **a brown street dog** (`engine/dogs.js`) at the west end near where you start, with far-off dog barks now in Parade too.
+- **Not done:** a check of the road's layout against a map, the school yard, and children in school uniform (the bodies are Selassie's and the clothes recipes are not changed).
+
+
+### Building colours and textures (3 December 2026)
+
+The owner said every building looked the same. Now: Parade shop fronts pick one of three wall kinds (painted plaster, bare old brick, stone) from the shared `buildingMat`, with ten painted colours for plaster and the floor above painted its own colour; the lane houses use ten bold paints (`PAINTS` in `lane.js`) instead of five muted ones; the school block is yellow plaster with a blue-green painted band along its foot. Audit, flow, walkers and layout all report 0. Still to do: real school-yard dimensions from sources, and children's school uniforms (bodies are shared with Selassie).
+
+## Full character check, Mr Brown people (3 December 2026, rule 15)
+
+Run with `tools/review/full-check.mjs mr-brown` for `aj_mum`, `aj_hines`, `sel_crowdman66`, `sel_girl66`, `sel_boy66`, `sel_mum66`, `sel_adina66` and `sel_crowdwoman66` (Idle, Walk twice, Talk1, TalkM1, Point, Wave, LookAround, Run twice, Cheer, OldIdle as each plays them; front, three-quarter, side and back, the clothes and neck close up, and the crowd copies). Sheets were looked at for the boy, Granny Ivy (`sel_adina66`) and the crowd man; the rest were read from the cloth report.
+- **Auntie Dell (`aj_mum`) and Mr Hinds (`aj_hines`):** no cloth faults reported in any pose.
+- **Pin-prick faults, not fixed (shared Selassie bodies, a cloth-engine job):** the boy shows body through the shirt at the armhole in Walk, worst 25.9 mm; the girl, 20.9 mm in Point; the crowd man, 13.4 mm at chest and sleeve in Idle and Walk. They show as one or two tiny red points per pose, no visible tear at game distance.
+- **Running faults, not fixed:** the skirted women (Granny Ivy, Miss Lyn, the crowd woman) show the skirt through the belt at a run, worst 20.3 mm (31 points) in one frame and 12 mm in another, and the hem is lopsided at the back in Run. These are the women in the crowd surge and in Winnie's chase.
+- **Walk, belt and skirt:** 1.6 to 6.5 mm on the girl and Granny Ivy, not visible.
+- **Not looked at:** the eight door neighbours as a set (they use the same crowd bodies, so the same faults apply), a pale-colour test, and seated poses (nobody sits in this game).
+
 - **Checked:** audit 0 in all six chapters, flow, walkers, held and resume 0. **Not run after this change:** layout at four sizes and the full six-chapter autoplayer (stopped for usage); run both before the next release.
 
 ## Research for the 1970 look (so far)
