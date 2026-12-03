@@ -21,7 +21,8 @@
   "film": "yard",
   "t": 12.5,
   "emotion": "content",
-  "speed": 0.98
+  "speed": 0.98,
+  "spoken": "Today, the trading sloop Mary... sails for the north coast."
  },
  "drybay-0_5": {
   "text": "At dusk a strange sloop comes into the bay.",

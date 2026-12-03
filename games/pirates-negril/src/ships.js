@@ -942,21 +942,30 @@ export function brig(deckMat, o = {}) {
 }
 /* a two-decked ship of the line, seen across the harbour: two rows of gun ports, three masts with lower yards and topsail yards, the sails furled,
    the topgallant masts sent down as a guard ship's were. A general picture of a two-decker of her time. */
+/* A Navy two-decker of about 1720 (a general picture: no one ship is copied). What sets her apart from the later two-deckers of the Shark Papers kit, from
+   ship models and paintings of the period (the Royal Museums Greenwich dockyard models of the 1710s and 1720s): sides of bright, varnished wood with black
+   wales (the ochre bands came in about 1780), a higher stern with more sheer, and a lateen yard on the mizzen (square mizzen sails came in the 1740s). */
 export function twoDecker() {
-  const F = lines({ L: 50, B: 13.4, fb: 6.2, bul: 1.6, sheerF: 1.3, sheerA: 2.4, stern: 0.84, bowAt: 0.72, bluff: 3.2 }),
+  const F = lines({ L: 50, B: 13.4, fb: 6.2, bul: 1.6, sheerF: 1.5, sheerA: 3.4, stern: 0.84, bowAt: 0.72, bluff: 3.2 }),
     g = hull(F, {
       stripe: 0, N: 26, inner: false, deck: solid(0x8a744e, 1),
-      bands: [[-0.5, 1.25, OCHRE], [-2.95, 1.25, OCHRE]],
+      bands: [[-0.5, 1.25, 0x8f6a40], [-2.95, 1.25, 0x8f6a40]],   /* the strakes between the wales in bright wood; the wales stay black */
       ports: [{ y: -1.12, n: 13, s0: 0.1, s1: 0.86, w: 0.9, h: 0.8, lid: true }, { y: -3.57, n: 13, s0: 0.12, s1: 0.84, w: 0.9, h: 0.8, lid: true }, { y: 0.75, n: 5, s0: 0.08, s1: 0.32, w: 0.7, h: 0.6 }],
     }),
     at = (z) => F.half(F.s(z));
-  const masts = [[F.z(0.8), 17, 0.42, [[13.5, 22], [24.5, 16]]], [F.z(0.46), 19.5, 0.46, [[15, 25], [27.5, 18]]], [F.z(0.14), 14, 0.3, [[12.8, 15], [21.2, 11]]]];
+  const masts = [[F.z(0.8), 17, 0.42, [[13.5, 22], [24.5, 16]]], [F.z(0.46), 19.5, 0.46, [[15, 25], [27.5, 18]]], [F.z(0.14), 14, 0.3, [[21.2, 9]]]];   /* the mizzen: only its topsail yard is square; the lateen yard is added below */
   const heads = [];
   for (const [z, h, r, yards] of masts) {
     const d = F.sheer(F.s(z));
     const m = squareMast(g, { z, h, r, yards, deck: d, top: h * 0.62, tg: 0 });
     shrouds(g, { z: z + 0.3, hounds: d + h - 0.1, n: 5, at, y0: d + F.bul, gap: 0.8, rat: 0.7, r: 0.03 });
     heads.push([z, d + h, m.userData.topHead]);
+  }
+  {   /* the lateen yard on the mizzen: a long spar slung across the mast at a slant, its fore end low over the quarterdeck, its sail furled along it */
+    const z = F.z(0.14), d = F.sheer(F.s(z)), a = [0, d + 4.0, z + 7.5], b = [0, d + 15.5, z - 6.5];
+    spar(a, b, 0.2, 0.12, SM.sparDark, g);
+    const fr = spar([0, a[1] + 0.3, a[2]], [0, b[1] + 0.3, b[2]], 0.26, 0.16, sailMat(), g);
+    void fr;
   }
   const sp = bowsprit(g, { z: F.z(1) + 0.3, y: F.sheer(1) + 0.6, len: 12, rise: 0.42, jibboom: 9, r: 0.38 });
   rope([0, heads[0][1], heads[0][0]], sp.userData.cap, 0.05, SM.tar, g);
