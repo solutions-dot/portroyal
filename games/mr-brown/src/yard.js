@@ -18,6 +18,14 @@ import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole,
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
 
+/* a tall steel-framed window of small panes (as in the 1976 photograph of the Calabar All-Age School block): dark frame, dark glass, a grid of bars, a sill */
+function steelWindow(w, h) {
+  const g = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ color: 0x707a80, roughness: 0.6, metalness: 0.3 }), gm = new THREE.MeshStandardMaterial({ color: 0x5f7a86, roughness: 0.25, metalness: 0.2 });
+  const add = (bw, bh, bd, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), m); o.position.set(x, y, z); g.add(o); };
+  add(w, h, 0.03, 0, 0, 0, gm); add(w + 0.1, 0.06, 0.07, 0, h / 2, 0.02, fm); add(w + 0.1, 0.06, 0.07, 0, -h / 2, 0.02, fm); add(0.06, h, 0.07, -w / 2, 0, 0.02, fm); add(0.06, h, 0.07, w / 2, 0, 0.02, fm);
+  for (let i = 1; i < 4; i++) add(0.025, h, 0.04, -w / 2 + i * w / 4, 0, 0.03, fm); for (let j = 1; j < 5; j++) add(w, 0.025, 0.04, 0, -h / 2 + j * h / 5, 0.03, fm);
+  add(w + 0.2, 0.05, 0.14, 0, -h / 2 - 0.05, 0.07, new THREE.MeshStandardMaterial({ color: 0xb9b2a0, roughness: 0.95 })); return g;
+}
 /* the front page of the made-up newspaper, drawn on a canvas */
 function pageTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 724; const g = c.getContext('2d');
@@ -98,7 +106,7 @@ export function buildYard(root) {
   wall(-15.3, -17.3, 9.3, -9.7);
   const dado = box(scene, 24.04, 1.0, 7.04, -3, 0.5, -13.5, mat(0x4d8f86)); dado.geometry = worldUV(dado.geometry, 2.4);   /* a painted blue-green band along the foot of the wall, the way school blocks were painted */
   const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07; roof.geometry = roofUV(roof.geometry, 0.8, 1.2);
-  for (let i = 0; i < 6; i++) { const x = -12 + i * 4; if (x === 4) continue; const lw = louvreWindow(1.5, 1.1); lw.position.set(x, 2.0, -9.9); scene.add(lw); }   /* real louvre windows (engine/house-detail.js) */
+  for (let i = 0; i < 6; i++) { const x = -12 + i * 4; if (x === 4) continue; if (x === -12 || x === 8) { const sw = steelWindow(1.6, 1.5); sw.position.set(x, 2.0, -9.93); scene.add(sw); continue; } const lw = louvreWindow(1.5, 1.1); lw.position.set(x, 2.0, -9.9); scene.add(lw); }   /* real louvre windows (engine/house-detail.js) */
   const sdoor = panelDoor(1.3, 2.3, 0x3f6b4a); sdoor.position.set(2.8, 1.15, -9.92); scene.add(sdoor);   /* the classroom door: four panels, a frame, a knob */
   /* a covered veranda along the front: a lower zinc roof on posts with a fretwork valance, a concrete floor strip, and a gutter along the main eave */
   const vroof = box(scene, 25, 0.1, 2.0, -3, 3.08, -9.0, zinc); vroof.geometry = roofUV(vroof.geometry, 0.8, 1.2);
@@ -106,6 +114,33 @@ export function buildYard(root) {
   const val = fretValance(24, '#f1ead6'); val.position.set(-3, 2.88, -8.05); scene.add(val);
   box(scene, 25, 0.06, 2.0, -3, 0.03, -9.0, mat(0xb9b2a0, 0.95));   /* the veranda floor */
   const gut = gutter(25.4, 0.01, { x: -3, y: 3.6, z: -9.13 }); scene.add(gut);
+  /* from the National Library of Jamaica's photographs of the Calabar All-Age School, Kingston (items 11101, 11097, 11099 and 11117, March 1976 to May 1981, looked at 3 December
+     2026): a long plaster building with an arcade of four round arches closed by an iron grille at one end, a raised ventilation gable along the roof, tall steel-framed windows
+     of small panes, a downpipe at the corner, and bare marl underfoot. This school is made up; its look is taken from that real one (docs/games/mr-brown.md). */
+  {
+    const plain = mat(0xf0e3bd), dark = mat(0x2a2622), wx0 = 9.0, wx1 = 17.0, wW = wx1 - wx0, zf = -10.35, zb = -15.6, H = 3.3;
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(wW, 0); sh.lineTo(wW, H); sh.lineTo(0, H); sh.lineTo(0, 0);
+    const AW = 1.3, pier = (wW - 4 * AW) / 5;
+    for (let k = 0; k < 4; k++) { const h = new THREE.Path(), x0 = pier + k * (AW + pier); h.moveTo(x0, 0); h.lineTo(x0, 1.6); h.absarc(x0 + AW / 2, 1.6, AW / 2, Math.PI, 0, true); h.lineTo(x0 + AW, 0); h.lineTo(x0, 0); sh.holes.push(h); }
+    const face = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: false }), plain); face.position.set(wx0, 0, zf); scene.add(face);
+    box(scene, wW, H, 0.3, (wx0 + wx1) / 2, H / 2, zb + 0.15, plain);   /* the back wall */
+    box(scene, 0.3, H, zf - zb, wx1 - 0.15, H / 2, (zf + zb) / 2, plain);   /* the east end */
+    box(scene, wW - 0.4, 0.05, zf - zb - 0.4, (wx0 + wx1) / 2, 0.03, (zf + zb) / 2, mat(0x8d8574, 0.95));   /* the floor inside, grey cement */
+    box(scene, wW, 0.14, 0.5, (wx0 + wx1) / 2, 0.07, zf + 0.34, mat(0xb9b2a0, 0.95));   /* the step along the front */
+    /* the iron grille in each arch: upright bars and two rails */
+    const bars = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.013, 0.013, 1.0, 5), dark, 4 * 8), M4 = new THREE.Matrix4(); let n = 0;
+    for (let k = 0; k < 4; k++) { const x0 = wx0 + pier + k * (AW + pier); for (let q = 0; q < 8; q++) { const bx = x0 + 0.1 + q * (AW - 0.2) / 7, top = 1.6 + Math.sqrt(Math.max(0, (AW / 2) ** 2 - (bx - (x0 + AW / 2)) ** 2)) - 0.05; M4.makeScale(1, top, 1); M4.setPosition(bx, top / 2 + 0.12, zf + 0.12); bars.setMatrixAt(n++, M4); } box(scene, AW, 0.03, 0.03, x0 + AW / 2, 1.0, zf + 0.12, dark); box(scene, AW, 0.03, 0.03, x0 + AW / 2, 1.6, zf + 0.12, dark); }
+    bars.userData.noAudit = true; scene.add(bars);
+    /* the wing's own gabled zinc roof */
+    const rise = 1.1, run = (zf - zb) / 2 + 0.4, ang = Math.atan2(rise, run), len = Math.hypot(rise, run);
+    for (const sd of [-1, 1]) { const r = box(scene, wW + 0.5, 0.06, len, (wx0 + wx1) / 2, H + rise / 2 + 0.04, (zf + zb) / 2 + sd * run / 2, zinc); r.rotation.x = -sd * ang; r.geometry = roofUV(r.geometry, 0.8, 1.2); }
+    wall(wx0 + 0.2, zf - 0.1, wx1, zf + 0.4); wall(wx0, zb, wx1, zf);
+    /* a raised ventilation gable along the main roof's ridge, as on the long building in the photograph */
+    box(scene, 12, 0.6, 2.4, -3, 4.05, -13.4, plain); const cap = box(scene, 12.6, 0.07, 3.0, -3, 4.4, -13.4, zinc); cap.geometry = roofUV(cap.geometry, 0.8, 1.2);
+    for (let i = 0; i < 9; i++) box(scene, 0.55, 0.3, 0.05, -7.6 + i * 1.15, 4.05, -12.17, dark);   /* its louvred openings */
+    /* a downpipe at the west corner of the block */
+    const dp = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.6, 8), mat(0x6e6a62)); dp.position.set(-14.85, 1.8, -9.95); scene.add(dp);
+  }
   /* the flag of Jamaica on a pole in the yard (the national flag since 1962), with the water drums by the school's east end */
   const flagPole = jamaicaFlag(6.4, 1.3); flagPole.position.set(-8.5, 0, -5.2); scene.add(flagPole); wall(-8.65, -5.35, -8.35, -5.05); flagG = flagPole.userData.flag;
   for (const [dx, dz, col] of [[10.9, -8.9, 0x2f5f86], [11.6, -8.5, 0x7a2f2a]]) { const dr = waterDrum(col); dr.position.set(dx, 0, dz); scene.add(dr); wall(dx - 0.3, dz - 0.3, dx + 0.3, dz + 0.3); }
