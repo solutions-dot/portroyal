@@ -202,14 +202,18 @@ function boilingHouse(lit = true) {
 }
 /* a far tree with a still shape hanging from a limb: one silhouette, no face, no close look (the old man of chapter 4: Long's account) */
 function farHanged() {
+  /* a tall tree with one long bare bough, a rope and a still dark shape on it, seen only from far across the pasture (Long's account, written about ten
+     years later; the man is not named). A shape against the sky, no face, nothing close. */
   const g = grp();
   g.add(tree(9, 4, 1));
   const dark = solid(0x1c1a18, 1);
-  cyl(0.012, 0.012, 1.1, solid(0x6a5a44, 1), 1.6, 6.2, 0, g, 4);
-  cyl(0.16, 0.13, 0.9, dark, 1.6, 5.15, 0, g, 6);
-  mesh(new THREE.SphereGeometry(0.11, 8, 6), dark, 1.6, 5.72, 0, g);
-  for (const s of [-1, 0, 1]) cyl(0.012, 0.004, 0.3, solid(0x8a6a44, 1), 1.6 + s * 0.12, 5.9, 0, g, 3).rotation.z = s * 0.5;   /* feathers on the head: Long's word */
-  cyl(0.06, 0.05, 0.7, dark, 1.6, 4.4, 0, g, 5);
+  const bough = cyl(0.12, 0.08, 3.4, W.WM.woodDark, 1.5, 4.7, 0, g, 6);
+  bough.rotation.z = Math.PI / 2;
+  cyl(0.012, 0.012, 0.7, solid(0x6a5a44, 1), 2.8, 4.3, 0, g, 4);
+  cyl(0.18, 0.14, 1.0, dark, 2.8, 3.45, 0, g, 6);
+  mesh(new THREE.SphereGeometry(0.13, 8, 6), dark, 2.8, 4.08, 0, g);
+  for (const s of [-1, 0, 1]) cyl(0.012, 0.004, 0.3, solid(0x8a6a44, 1), 2.8 + s * 0.12, 4.28, 0, g, 3).rotation.z = s * 0.5;   /* feathers on the head: Long's word */
+  cyl(0.06, 0.05, 0.7, dark, 2.8, 2.65, 0, g, 5);
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }
@@ -453,7 +457,7 @@ function frontier() {
   /* the far shape in the tree (chapter 4 look): appears as the camera arrives, and the feathers stir */
   Q.reveal.hanged = (seen) => {
     hanged.visible = true;
-    hanged.children.forEach((c, i) => { if (i > 0) c.rotation.z = Math.sin(K(seen) * 6 + i) * 0.04; });
+    hanged.children.forEach((c, i) => { if (i > 1) c.rotation.z = Math.sin(K(seen) * 6 + i) * 0.04; });
   };
   Q.enter = (stage) => {
     const night = stage === 26 || (stage >= 30 && stage <= 33),
