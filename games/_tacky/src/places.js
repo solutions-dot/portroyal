@@ -786,12 +786,13 @@ function port() {
   /* people */
   person(Q, "clerk", "clerk", CLERK.x, CLERK.z - 0.9, 0, { kind: "watch", at: [-12, 8], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "mother", "mother", -9.2, 6.8, face(-9.2, 6.8, CLERK.x, CLERK.z), { kind: "watch", at: [CLERK.x, CLERK.z], idles: ["Sad1", "Idle"], react: ["HeadTurn"], every: [6, 10] });
-  const rows = [];
+  const rows = [], mats = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) rows.push([-17.8 + c * 1.9 + (r % 2) * 0.5, -2.4 + r * 2.0]);   /* three rows well short of the clerk's table */
   rows.forEach(([x, z], i) => {
     const ry = face(x, z, CLERK.x, CLERK.z);
     const mat = cyl(0.32, 0.32, 0.05, solid(0xb09a62, 1), 0, 0.025, 0, grp(), 12);   /* a straw mat to sit on */
     addTo(then, mat.parent, x, z);
+    mats.push(mat.parent);
     crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][(i + 2 * Math.floor(i / 7)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
   });
   for (const [x, z, look] of [[-3.6, 10, "mb_soldier"], [-3.4, 0.6, "mb_soldier"], [-20.4, 9.6, "mb_soldier"]]) crowd(Q, look, x, z, face(x, z, -12, 4), { kind: "watch", at: [-12, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [60, 68], uniform: "militia" });
@@ -802,6 +803,7 @@ function port() {
   Q.enter = (stage) => {
     const nowOn = stage >= 69;
     then.visible = !nowOn;
+    for (const m of mats) m.visible = stage >= 60 && stage <= 63;   /* the straw mats are there only while the people sit on them */
     now.visible = nowOn;
     Q.light = nowOn ? NOW : THEN;
     Q.view = nowOn ? { pos: [3, 2.4, 9], look: [10, 1.3, -3] } : { pos: [8, 3.0, 16], look: [2, 1.8, -6] };
