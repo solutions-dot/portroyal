@@ -127,7 +127,7 @@ Brown's map is built from these documents (his source list): the **14 April 1760
 3. **Tacky's origin: Ga title, near Accra, Coromantee.** The first brief called him Fante: not used.
 4. **"Why Easter" is answered and can go in the journal.**
 5. **The Maroons' ears, the head on the pole, the sexual violence at Esher, and the shooting of a passer-by at the gibbet are not shown.** The first three are in the record; they go in the journal in plain words only (the ears and the head), or not at all (Esher; the shot passer-by).
-6. **Bayly's "Boys, don't you know me?" and Billy and Philip's ride to Spanish Town are real, sourced, short moments a child can play** (the ride is a good run: Abena could run behind Billy and Philip? No: they were Beckford's men. Keep it as a journal line and a far shape).
+6. **Bayly's "Boys, don't you know me?" and Billy and Philip's ride to Spanish Town are real, sourced, short moments a child can play** (the ride is a journal line or a far shape: Billy and Philip were Beckford's men, not Abena).
 
 ## A published review of Brown (the owner's upload, 3 December 2026)
 
