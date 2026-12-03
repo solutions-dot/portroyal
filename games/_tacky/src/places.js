@@ -849,7 +849,7 @@ function gallows() {
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }
-function shadowWall(w = 44, h = 16) {
+function shadowWall(w = 26, h = 9.8) {
   /* a clear canvas laid over the wall: a faint warm wash low down and tall, soft, dark shadows of the standing crowd (nothing solid) */
   const tex = cv(1024, 384, (x, W, H) => {
     x.clearRect(0, 0, W, H);
@@ -928,10 +928,10 @@ function kingston() {
   Q.group.add(fire);
   const pool = firePool(fire, { intensity: 0, distance: 34, y: 1.4 });
   const wallPlane = shadowWall();
-  wallPlane.position.set(SP.x, 8, SP.z + 14);
+  wallPlane.position.set(SP.x, 4.9, SP.z + 14);
   wallPlane.rotation.y = Math.PI;
   Q.group.add(wallPlane);
-  add(Q, S.gardenWall(46, 3.2), SP.x, SP.z + 14.3);
+  add(Q, S.gardenWall(28, 9.8), SP.x, SP.z + 14.3);
   ring(SP.x, SP.z, 34, 6, 11, [67, 67], 8, -Math.PI * 0.05, Math.PI * 1.1);
   const silh = grp();
   const bl = solid(0x0a0808, 1);

@@ -131,7 +131,7 @@ export const FILMS = {
   night: {
     place: "frontier", next: 32, journal: "port", title: "The night",
     read: ["Just after midnight on 8 April, nearly a hundred people from the estates marched on the fort at Port Maria. They took four barrels of powder and about forty guns. The guard was killed.", "Sources differ on who was killed. The 14 April letter says the sentinel."],
-    captions: [[0, "Past midnight, at the end of Easter Monday."], [7, "A line of people walks out of the estate, toward the road to Port Maria."], [15, "At the fort, they take the powder and the guns."], [22, "The guard is killed. You do not see it. You hear a shot, far off."], [29, "Then it is quiet. The estate is awake."]],
+    captions: [[0, "Past midnight, at the end of Easter Monday."], [7, "A line of people walks out of the estate, toward the road to Port Maria."], [15, "The line goes on to the fort at Port Maria, for the powder and the guns."], [22, "The guard is killed. You do not see it. You hear a shot, far off."], [29, "Then it is quiet. The estate is awake."]],
     shots: [
       { t: 0, p: [-6, 1.6, 8], look: [4, 1.2, 12] },
       { t: 7, p: [-6, 1.6, 8], look: [10, 1.3, 8] },
@@ -234,7 +234,7 @@ export const FILMS = {
       { t: 14, p: [-34, 1.9, 24], look: [-30, 1.4, 40] },
       { t: 21, p: [-26, 2.0, 24], look: [-30, 1.6, 40] },
       { t: 28, p: [-24, 2.2, 26], look: [-30, 3.2, 50] },
-      { t: 35, p: [-30, 3, 24], look: [-30, 14, 44] },
+      { t: 35, p: [-30, 1.8, 26], look: [-30, 6.5, 40] },
     ],
     fov: [[0, 46], [7, 40], [14, 38], [21, 36], [28, 40], [35, 50]],
     acts: [],
