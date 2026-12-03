@@ -507,7 +507,7 @@ function frontier() {
   Q.cover = cover;
   /* the title picture and the menu card: dusk, the sun low behind the works, and Tacky in the foreground seen from behind as a dark figure looking at the estate.
      No picture of Tacky is known, so he has no face here; a figure with his back turned is the honest picture. The game's first step puts everything back (Q.enter). */
-  const TITLE = { ...DUSK, top: 0x2c3260, hor: 0xff8a3c, stars: 0.35, sun: [0xff7428, 2.6, 8, 8, -70], hemi: [0x9a7a7a, 0x24201c, 0.95], fill: 0.5, glow: 0.8 };
+  const TITLE = { ...DUSK, top: 0x3a4478, hor: 0xffa050, stars: 0.3, sun: [0xff8438, 3.4, 8, 8, -70], hemi: [0xffd8b8, 0x7a5a48, 2.3], fill: 1.5, glow: 0.9 };
   Q.titleScene = () => {
     Q.light = TITLE;
     const n = Q.people?.find((p) => p.id === "tacky");
