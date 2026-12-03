@@ -1,0 +1,482 @@
+[
+ {
+  "key": "Yaa|You are slow today. The sun is slow too.",
+  "who": "Yaa",
+  "text": "You are slow today. The sun is slow too.",
+  "spoken": "You are slow today. The sun is slow too.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-c3021554"
+ },
+ {
+  "key": "Yaa|Quiet is a kind of talking.",
+  "who": "Yaa",
+  "text": "Quiet is a kind of talking.",
+  "spoken": "Quiet is a kind of talking.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-0b0d476e"
+ },
+ {
+  "key": "Yaa|Take bread to Kofi. Do not ask him anything.",
+  "who": "Yaa",
+  "text": "Take bread to Kofi. Do not ask him anything.",
+  "spoken": "Take bread to Kofi. Do not ask him anything.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-219a5a96"
+ },
+ {
+  "key": "Kofi|Bread. Good girl. Say nothing to the overseer.",
+  "who": "Kofi",
+  "text": "Bread. Good girl. Say nothing to the overseer.",
+  "spoken": "Bread. Good girl. Say nothing to the overseer.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-2d0d21d7"
+ },
+ {
+  "key": "Kofi|That is the right answer.",
+  "who": "Kofi",
+  "text": "That is the right answer.",
+  "spoken": "That is the right answer.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-d66c7ad3"
+ },
+ {
+  "key": "Tacky|You carry well. Drink first. The day is long.",
+  "who": "Tacky",
+  "text": "You carry well. Drink first. The day is long.",
+  "spoken": "You carry well. Drink first. The day is long.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-ceb97d11"
+ },
+ {
+  "key": "Tacky|Then you are lucky. Take some home to your mother.",
+  "who": "Tacky",
+  "text": "Then you are lucky. Take some home to your mother.",
+  "spoken": "Then you are lucky. Take some home to your mother.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-4334a7fe"
+ },
+ {
+  "key": "Mama|You saw him. Now you did not see him.",
+  "who": "Mama",
+  "text": "You saw him. Now you did not see him.",
+  "spoken": "You saw him. Now you did not see him.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-0e8f3c57"
+ },
+ {
+  "key": "Mama|Someone people listen to. That is all you know.",
+  "who": "Mama",
+  "text": "Someone people listen to. That is all you know.",
+  "spoken": "Someone people listen to. That is all you know.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-dc65398d"
+ },
+ {
+  "key": "Mama|Stay close to me. Whatever happens.",
+  "who": "Mama",
+  "text": "Stay close to me. Whatever happens.",
+  "spoken": "Stay close to me. Whatever happens.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-d0fd0aa6"
+ },
+ {
+  "key": "Kwabena|Everyone is whispering. I cannot hear what.",
+  "who": "Kwabena",
+  "text": "Everyone is whispering. I cannot hear what.",
+  "spoken": "Everyone is whispering. I cannot hear what.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.02,
+  "stem": "c-8db53eac"
+ },
+ {
+  "key": "Kwabena|You always say that. Mama sent me to find you.",
+  "who": "Kwabena",
+  "text": "You always say that. Mama sent me to find you.",
+  "spoken": "You always say that. Mama sent me to find you.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.02,
+  "stem": "c-fae5c7c1"
+ },
+ {
+  "key": "Mama|Take this to the old man at the cane edge.",
+  "who": "Mama",
+  "text": "Take this to the old man at the cane edge.",
+  "spoken": "Take this to the old man at the cane edge.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-3c4f9281"
+ },
+ {
+  "key": "Mama|Walk. Do not run. Do not look inside.",
+  "who": "Mama",
+  "text": "Walk. Do not run. Do not look inside.",
+  "spoken": "Walk. Do not run. Do not look inside.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-c3886358"
+ },
+ {
+  "key": "Mama|A thing for an old man. Go.",
+  "who": "Mama",
+  "text": "A thing for an old man. Go.",
+  "spoken": "A thing for an old man. Go.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-9a6315e3"
+ },
+ {
+  "key": "Tacky|Go home, child. Sleep. Tomorrow will be long.",
+  "who": "Tacky",
+  "text": "Go home, child. Sleep. Tomorrow will be long.",
+  "spoken": "Go home, child. Sleep. Tomorrow will be long.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-b6a81704"
+ },
+ {
+  "key": "Tacky|Go home. Say you saw nothing. It is the truth.",
+  "who": "Tacky",
+  "text": "Go home. Say you saw nothing. It is the truth.",
+  "spoken": "Go home. Say you saw nothing. It is the truth.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-d4bb8845"
+ },
+ {
+  "key": "Mama|Say nothing. To anyone. Not to them. Not to us.",
+  "who": "Mama",
+  "text": "Say nothing. To anyone. Not to them. Not to us.",
+  "spoken": "Say nothing. To anyone. Not to them. Not to us.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-82550dd4"
+ },
+ {
+  "key": "Mama|That is the question.",
+  "who": "Mama",
+  "text": "That is the question.",
+  "spoken": "That is the question.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-72e88891"
+ },
+ {
+  "key": "Yaa|Drink. Then be quiet.",
+  "who": "Yaa",
+  "text": "Drink. Then be quiet.",
+  "spoken": "Drink. Then be quiet.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-73ba8925"
+ },
+ {
+  "key": "Yaa|People who were afraid, like us. Do not ask more.",
+  "who": "Yaa",
+  "text": "People who were afraid, like us. Do not ask more.",
+  "spoken": "People who were afraid, like us. Do not ask more.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-d8db7a25"
+ },
+ {
+  "key": "Kofi|Do not look.",
+  "who": "Kofi",
+  "text": "Do not look.",
+  "spoken": "Do not look.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-34c387b8"
+ },
+ {
+  "key": "Kofi|Then remember it. Do not say it.",
+  "who": "Kofi",
+  "text": "Then remember it. Do not say it.",
+  "spoken": "Then remember it. Do not say it.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-6005dc6e"
+ },
+ {
+  "key": "Tacky|Some will go home tonight. Let them go.",
+  "who": "Tacky",
+  "text": "Some will go home tonight. Let them go.",
+  "spoken": "Some will go home tonight. Let them go.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-15f413df"
+ },
+ {
+  "key": "Kofi|And you?",
+  "who": "Kofi",
+  "text": "And you?",
+  "spoken": "And you?",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "curious",
+  "speed": 0.95,
+  "stem": "c-b62f479d"
+ },
+ {
+  "key": "Tacky|I stay. Someone must. Drink, child.",
+  "who": "Tacky",
+  "text": "I stay. Someone must. Drink, child.",
+  "spoken": "I stay. Someone must. Drink, child.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "sad",
+  "speed": 0.89,
+  "stem": "c-474d4e84"
+ },
+ {
+  "key": "Mama|We go up. Away from the road.",
+  "who": "Mama",
+  "text": "We go up. Away from the road.",
+  "spoken": "We go up. Away from the road.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-f2005aa6"
+ },
+ {
+  "key": "Mama|Where the soldiers do not go. Keep Kwabena close.",
+  "who": "Mama",
+  "text": "Where the soldiers do not go. Keep Kwabena close.",
+  "spoken": "Where the soldiers do not go. Keep Kwabena close.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-39e5a11b"
+ },
+ {
+  "key": "Mama|We go down. We say we were frightened.",
+  "who": "Mama",
+  "text": "We go down. We say we were frightened.",
+  "spoken": "We go down. We say we were frightened.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-be8e1a06"
+ },
+ {
+  "key": "Mama|Then it is true. Say it well.",
+  "who": "Mama",
+  "text": "Then it is true. Say it well.",
+  "spoken": "Then it is true. Say it well.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-0729597f"
+ },
+ {
+  "key": "The clerk|Name. Estate. Which side.",
+  "who": "The clerk",
+  "text": "Name. Estate. Which side.",
+  "spoken": "Name. Estate. Which side.",
+  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-79e67c58"
+ },
+ {
+  "key": "Mama|We were on the estate. We stayed.",
+  "who": "Mama",
+  "text": "We were on the estate. We stayed.",
+  "spoken": "We were on the estate. We stayed.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-40399966"
+ },
+ {
+  "key": "The clerk|Stand there.",
+  "who": "The clerk",
+  "text": "Stand there.",
+  "spoken": "Stand there.",
+  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-2b0390f5"
+ },
+ {
+  "key": "Mama|Some are told to go home. We wait.",
+  "who": "Mama",
+  "text": "Some are told to go home. We wait.",
+  "spoken": "Some are told to go home. We wait.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-b66526d6"
+ },
+ {
+  "key": "Mama|Some go to the ship. We do not know where.",
+  "who": "Mama",
+  "text": "Some go to the ship. We do not know where.",
+  "spoken": "Some go to the ship. We do not know where.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-fd6d391a"
+ },
+ {
+  "key": "Mama|Hold my hand.",
+  "who": "Mama",
+  "text": "Hold my hand.",
+  "spoken": "Hold my hand.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-148f336d"
+ },
+ {
+  "key": "Yaa|Mind the sun, child.",
+  "who": "Yaa",
+  "text": "Mind the sun, child.",
+  "spoken": "Mind the sun, child.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "affectionate",
+  "speed": 0.95,
+  "stem": "c-600bd564"
+ },
+ {
+  "key": "Kofi|Keep your head down.",
+  "who": "Kofi",
+  "text": "Keep your head down.",
+  "spoken": "Keep your head down.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "anxious",
+  "speed": 0.95,
+  "stem": "c-94aa4efd"
+ },
+ {
+  "key": "Kofi|The pans do not wait.",
+  "who": "Kofi",
+  "text": "The pans do not wait.",
+  "spoken": "The pans do not wait.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-ccca5a25"
+ },
+ {
+  "key": "Mama|Keep close.",
+  "who": "Mama",
+  "text": "Keep close.",
+  "spoken": "Keep close.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "affectionate",
+  "speed": 0.97,
+  "stem": "c-61d55d28"
+ },
+ {
+  "key": "Mama|Watch your cousin.",
+  "who": "Mama",
+  "text": "Watch your cousin.",
+  "spoken": "Watch your cousin.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-44770fcc"
+ },
+ {
+  "key": "Kwabena|What are they saying?",
+  "who": "Kwabena",
+  "text": "What are they saying?",
+  "spoken": "What are they saying?",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "curious",
+  "speed": 1.02,
+  "stem": "c-cc7fff11"
+ },
+ {
+  "key": "Kwabena|I am not afraid.",
+  "who": "Kwabena",
+  "text": "I am not afraid.",
+  "spoken": "I am not afraid.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "determined",
+  "speed": 1.02,
+  "stem": "c-f858914d"
+ },
+ {
+  "key": "Tacky|Drink, child.",
+  "who": "Tacky",
+  "text": "Drink, child.",
+  "spoken": "Drink, child.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-c3af3166"
+ },
+ {
+  "key": "Tacky|Go home.",
+  "who": "Tacky",
+  "text": "Go home.",
+  "spoken": "Go home.",
+  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "emotion": "serious",
+  "speed": 0.92,
+  "stem": "c-c38d5844"
+ },
+ {
+  "key": "The overseer|Back to work.",
+  "who": "The overseer",
+  "text": "Back to work.",
+  "spoken": "Back to work.",
+  "voice": "54e2eb56-f80c-488b-8035-ca63bb19ab1d",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-182ebeee"
+ },
+ {
+  "key": "The overseer|Move along.",
+  "who": "The overseer",
+  "text": "Move along.",
+  "spoken": "Move along.",
+  "voice": "54e2eb56-f80c-488b-8035-ca63bb19ab1d",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-7b554420"
+ },
+ {
+  "key": "The clerk|Next.",
+  "who": "The clerk",
+  "text": "Next.",
+  "spoken": "Next.",
+  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
+  "emotion": "neutral",
+  "speed": 0.95,
+  "stem": "c-8e06383f"
+ }
+]

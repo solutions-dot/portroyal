@@ -234,7 +234,7 @@ function frontier() {
   Q.ridges = "frontier";
   const DAY = { top: 0x86b4cc, hor: 0xeadcb8, fog: [0xdcd8c0, 80, 460], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x8a8a62, 2.5], ridge: 0x3a6a34 },
     DUSK = { top: 0x5a6a98, hor: 0xf0b078, stars: 0.2, fog: [0xd0b49a, 60, 380], sun: [0xffb070, 1.6, -50, 14, 20], hemi: [0xf0d4c0, 0x6a5a4c, 1.7], fill: 0.8, ridge: 0x2a4630, haze: 0xb08a78, glow: 0.7 },
-    NIGHT = { top: 0x0c1220, hor: 0x2a3040, stars: 1, fog: [0x141a24, 30, 220], sun: [0x8aa0c8, 0.4, -20, 60, 30], hemi: [0x4a5878, 0x1a1a1e, 1.0], fill: 1.8, ridge: 0x10161c, haze: 0x1a2030, glow: 0.4 },
+    NIGHT = { top: 0x0c1220, hor: 0x2a3040, stars: 1, fog: [0x141a24, 30, 220], sun: [0xa8c0ee, 1.5, -20, 60, 30], hemi: [0x7488b8, 0x2a2a30, 1.9], fill: 2.6, ridge: 0x10161c, haze: 0x1a2030, glow: 0.4 },
     DAWN = { top: 0x39486a, hor: 0xe7a36a, stars: 0.12, fog: [0xb89a86, 50, 420], sun: [0xffb070, 1.3, 60, 12, 40], hemi: [0xd9c4c8, 0x6a5a4c, 1.9], fill: 1.6, ridge: 0x2a3a30, haze: 0xa89090, glow: 0.55 },
     MORN = { top: 0x7aa8c8, hor: 0xf0dcb0, fog: [0xe2dac0, 70, 420], sun: [0xffe6b0, 2.2, 40, 30, -20], hemi: [0xfff0d8, 0x7a8462, 2.3], ridge: 0x3a6434 };
   Q.light = DAY;

@@ -27,6 +27,7 @@ export function speak(s) {
   t = t.replace(/\b\d+\b/g, (n) => words(+n));
   for (const [a, b] of RESPELL) t = t.replace(a, b);
   if (/^[A-Z][^:a-z]*(?: (?:the|first|second|[A-Z][a-z]+))*: [“"][^“”"]*[”"]$/.test(s) && /^((The )?(first |second )?[A-Z][a-z]+( [A-Z][a-z]+)?)$/.test(s.split(":")[0])) t = t.replace(/^([^:]{3,28}): /, "$1 says, ").replace(/([.!?]) ([a-z])/g, (_, p, c) => p + " " + c.toUpperCase());
+  t = t.replace(/\b([Tt]he) the\b/g, "$1").replace(/\s+,/g, ",");   /* "The 14 April letter" is not "The the fourteenth"; an ellipsis left a space before its comma */
   t = t.replace(/([.!?]) ([a-z])/g, (_, p, c) => p + " " + c.toUpperCase());
   return t.replace(/\s+/g, " ").trim().replace(/^[,;:\s]+/, "").replace(/^[a-z]/, (c) => c.toUpperCase());
 }
