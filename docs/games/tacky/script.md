@@ -149,7 +149,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 **Goal:** Wait with Mama. (Abena's own fate: **never said**, as Papa in Morant Bay. Long says people who seemed forced to join were let go; the journal says some were, and many were sent away.)
 
-**Close-up look (rule 13): the Act of 1760.** A real page, in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
+**Close-up look (rule 13): the Act of 1760.** The camera comes in on a real manuscript page (Brown's figure 6.1, CO 139/21, 24: the clerk's hand, the title, "Passed 18th December 1760"), then the obeah clause in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
 
 *Back in 2026.* Port Maria. Claude Stuart Park. The Tacky Monument. Waves at Tacky Falls (reached by sea). A child and an elder read the name. **Goal:** Read the names on the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
 
