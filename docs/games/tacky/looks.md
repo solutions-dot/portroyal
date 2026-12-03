@@ -89,4 +89,4 @@ The first playable build is in `games/_tacky/`. It is **not on the menu** until 
 | The monument, wreaths, ixora | After the owner's photograph; the plaque is in the real words | Check against the owner's photograph |
 | Mama's basket, the powder bag | A general basket; a small tied bag | Only the kind is sourced (Long) |
 | The act page | A drawn page with the real heading wording and the clause quoted in the real words | The real manuscript image (Brown fig. 6.1) once rights are checked |
-| Voices, music | None yet: the game plays without them (`engine/storyvoice.js`, `engine/filmvoice.js` leave a missing clip silent) | Voices and scores per rules 16 to 18 |
+| Voices, music | Voices: none yet (`engine/storyvoice.js` leaves a missing clip silent). Music: original synthesised beds for all ten films (`tools/audio/make-score.py _tacky`), not yet heard by the owner | Voices per rules 17 and 18; tune the scores by ear |

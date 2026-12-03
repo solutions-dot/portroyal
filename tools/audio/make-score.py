@@ -34,6 +34,13 @@ P = {
      films={"legend": dict(bell=True, tremolo=0.3, dark=0.8), "pages": dict(bell=False, dark=0.5, tremolo=0.05), "aisle": dict(mode="dorian", bell=False, dark=0.4), "arrive": dict(mode="mixo", dark=0.4)}),
  "selassie": dict(root=174.6, mode="major", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8], [0, 2, 4]], bell=True, dark=0.3, pace=10.0, tremolo=0.0, films={}),
  "shark-papers": dict(root=130.8, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8]], bell=True, dark=0.4, pace=8.0, tremolo=0.05, films={"verdict": dict(mode="dorian", bell=False, dark=0.6)}),
+ # Easter Monday, 1760: Tacky's War (games/_tacky, Mature 13+): a calm bed for dread and for the quiet after, never a tune over a death or a fight (rule 16)
+ "_tacky": dict(root=110.0, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.05,
+     films={"week": dict(mode="mixo", dark=0.4, bell=True, pace=8.0), "torches": dict(mode="phrygian", dark=1.0, tremolo=0.18, pace=7.0), "night": dict(mode="phrygian", dark=1.0, tremolo=0.15, pace=7.0),
+            "glade": dict(mode="dorian", dark=0.6, pace=10.0), "run": dict(mode="phrygian", dark=0.9, tremolo=0.3, pace=5.5),
+            "valley": dict(mode="dorian", dark=0.9, tremolo=0.08, pace=11.0), "yard": dict(mode="dorian", dark=0.8, pace=10.0),
+            "parade": dict(mode="phrygian", dark=0.9, tremolo=0.05, pace=11.0), "spring": dict(mode="phrygian", dark=1.0, tremolo=0.1, pace=12.0),
+            "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
  "windrush": dict(root=185.0, mode="major", chords=[[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]], bell=True, dark=0.3, pace=9.0, tremolo=0.0, films={"arrival": dict(mode="dorian", pace=10.0, dark=0.5)}),
 }
 # games with no timed films: a bed per cinematic mood ('story' calm, 'event' grave), 120 seconds each (engine/cine.js plays them under every camera scene)
