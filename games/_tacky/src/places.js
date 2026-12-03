@@ -436,8 +436,8 @@ function frontier() {
   mesh(new THREE.SphereGeometry(0.06, 10, 8), solid(0x6a645c, 1), 0, 0.05, 0, bag).scale.y = 0.8;
   cyl(0.012, 0.012, 0.03, solid(0x8a6a3a, 1), 0, 0.11, 0, bag, 6);
   bag.userData.noBatch = true;
-  add(Q, cloth, -18, 0.29, -9.6);
-  add(Q, bag, -18, 0.25, -9.6);
+  add(Q, cloth, -18, -9.6, 0.29);
+  add(Q, bag, -18, -9.6, 0.4);
   cloth.visible = bag.visible = false;
   Q.reveal.powder = (seen) => {
     const k = K(seen);
