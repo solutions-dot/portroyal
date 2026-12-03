@@ -361,8 +361,8 @@ function deck({ night = false } = {}) {
      path on the boat"; it had lain along the starboard rail at hip height, across the lane) */
   {
     const xs = (z) => -(half(z) - 0.26);
-    S.spar([xs(1.2), 0.14, 1.2], [xs(5.4), 0.14, 5.4], 0.075, 0.055, S.SM.spar, Q.group);
-    for (const z of [1.6, 3.2, 4.9]) { box(0.22, 0.08, 0.12, S.SM.woodDark, xs(z), 0.04, z, Q.group); S.rope([xs(z) - 0.09, 0.2, z], [xs(z) - 0.2, 0.5, z], 0.012, S.SM.hemp, Q.group, 4); }
+    S.spar([xs(3.9), 0.14, 3.9], [xs(7.4), 0.14, 7.4], 0.075, 0.055, S.SM.spar, Q.group);   /* aft of the water butt */
+    for (const z of [4.3, 5.8, 7.0]) { box(0.22, 0.08, 0.12, S.SM.woodDark, xs(z), 0.04, z, Q.group); S.rope([xs(z) - 0.09, 0.2, z], [xs(z) - 0.2, 0.5, z], 0.012, S.SM.hemp, Q.group, 4); }
   }
   /* the inside of the bulwarks: a timberhead every few feet, the cap rail along the top, a scupper at the deck edge, and ring bolts for the gun tackles,
      so the walls of the walk are built work, not a plain painted wall */
@@ -611,7 +611,7 @@ function quay() {
   box(0.5, 0.62, 2.0, solid(0xbfae88, 1), -1.05, hy + 0.31, hz, Q.group);   /* a long bale under the tarpaulin's edge, where the rolled cover comes to rest */
   for (const [x, z] of [[-1.75, -0.3], [-1.75, 0.95]]) { const k = sack(); k.position.set(x, hy, hz + z); Q.group.add(k); }
   /* the rest of her deck: water casks lashed by the mast, coils of rope, a bucket, a few more sacks aft and a crate forward, so she reads as a working trader */
-  for (const [x, z, h, r] of [[-5.4, -5.1, 0.7, 0.26], [-5.0, -5.15, 0.6, 0.23], [-5.4, -7.5, 0.7, 0.26], [3.0, -7.3, 0.62, 0.24]]) { const c = cask(h, r); c.position.set(x, hy, z); Q.group.add(c); }
+  for (const [x, z, h, r] of [[-5.4, -5.1, 0.7, 0.26], [-4.8, -5.15, 0.6, 0.23], [-5.4, -7.5, 0.7, 0.26], [3.0, -7.3, 0.62, 0.24]]) { const c = cask(h, r); c.position.set(x, hy, z); Q.group.add(c); }
   for (const [x, z, r] of [[-7.6, -6.3, 0.24], [2.2, -5.3, 0.22], [-3.6, -7.6, 0.2]]) { const c = S.coil(r, 4); c.position.set(x, hy, z); Q.group.add(c); }
   for (const [x, z, ry] of [[-8.0, -5.6, 0.4], [-8.3, -7.0, 1.3]]) { const k = sack(); k.position.set(x, hy, z); k.rotation.y = ry; Q.group.add(k); }
   { const c = crate(); c.position.set(4.0, hy, -6.6); c.rotation.y = 0.3; Q.group.add(c); }
@@ -1155,12 +1155,12 @@ function court() {
   const X = 6.5,
     Z = 4.5,
     H = 4.2;
-  const Q = base("court", [-X + 0.4, -Z + 0.4, X - 0.4, Z - 0.4], [0.4, 2.3, -0.85]);   /* in the aisle, past the public benches, so the first look is not through their rails */
+  const Q = base("court", [-X + 0.4, -Z + 0.4, X - 0.4, Z - 0.4], [0.0, 3.0, -0.85]);   /* in the aisle, past the public benches, so the first look is not through their rails */
   Q.floor = "wood";
   Q.indoor = true;
   Q.beds = { room: 0.07, crowd: 0.04 };
   Q.light = { top: 0x9ab0b8, hor: 0xf0d6a8, fog: [0xdcc8a0, 40, 200], sun: [0xffd49a, 1.7, -30, 22, 10], hemi: [0xffeed0, 0x8a7656, 2.3], fill: 1.5 };
-  Q.view = { pos: [-1.4, 2.0, 4.0], look: [3.2, 1.3, -2.2] };
+  Q.view = { pos: [0, 1.9, 3.0], look: [1.2, 1.3, -3] };
   /* limewashed plaster walls and a board floor, in Port Royal's own surfaces (engine/building-tex.js) */
   const wallM = buildingMat("plaster", { tint: 0xe6d3a0, repeat: [3, 1.4] });
   wallM.normalScale.set(0.35, 0.35);   /* smooth limewash indoors, not rough render */
@@ -1228,21 +1228,25 @@ function court() {
      time were (the Old Bailey's, in the prints of the 1700s). A general picture: no plan of the Spanish Town court-house of 1720 is known. It had been
      built of iron bars on every side, which read as a cage (owner, 3 December 2026: "it looks like the cage"). */
   {
-    const dock = grp(), Hd = 1.05, L = 1.8;
+    const dock = grp(), Hd = 1.05, L = 1.6;
     box(L + 0.1, 0.18, L + 0.1, S.SM.woodDark, 0, 0.09, 0, dock);   /* the raised floor */
-    for (const [x, z, w, d, ry] of [[0, -L / 2, L, 0.06, 0], [0, L / 2, L, 0.06, 0], [-L / 2, 0, L, 0.06, Math.PI / 2], [L / 2, 0, L, 0.06, Math.PI / 2]]) {
+    /* three full sides, and on the side toward the room two short pieces either side of the gate where the prisoners were brought in, its leaf standing open */
+    const G = 0.9, P2 = (L - G) / 2;
+    for (const [x, z, w, d, ry] of [[0, -L / 2, L, 0.06, 0], [0, L / 2, L, 0.06, 0], [L / 2, 0, L, 0.06, Math.PI / 2], [-L / 2, -(G + P2) / 2, P2, 0.06, Math.PI / 2], [-L / 2, (G + P2) / 2, P2, 0.06, Math.PI / 2]]) {
       const side = grp();
-      box(L, Hd - 0.18, 0.06, panel(L, Hd - 0.18, 3), 0, 0.18 + (Hd - 0.18) / 2, 0, side);
-      box(L + 0.08, 0.06, 0.14, S.SM.woodDark, 0, Hd + 0.03, 0, side);   /* the handrail */
+      box(w, Hd - 0.18, 0.06, panel(w, Hd - 0.18, w > 1 ? 3 : 1), 0, 0.18 + (Hd - 0.18) / 2, 0, side);
+      box(w + 0.08, 0.06, 0.14, S.SM.woodDark, 0, Hd + 0.03, 0, side);   /* the handrail */
       side.position.set(x, 0, z);
       side.rotation.y = ry;
       dock.add(side);
       void w; void d;
     }
     for (const x of [-L / 2, L / 2]) for (const z of [-L / 2, L / 2]) box(0.1, Hd + 0.12, 0.1, S.SM.woodDark, x, (Hd + 0.12) / 2, z, dock);   /* corner posts */
-    dock.position.set(5.0, 0, 0.5);   /* inside the bar, clear of its rail at z = 1.75 (it had stood across the rail) */
+    const leaf = box(0.05, Hd - 0.25, G - 0.04, panel(G - 0.04, Hd - 0.25, 1), -L / 2 - 0.06, 0.18 + (Hd - 0.25) / 2, -G / 2 - (G - 0.04) / 2, dock);   /* the gate's leaf, swung right back flat against the dock's side, out of the walk */
+    void leaf;
+    dock.position.set(4.95, 0, 0.75);   /* inside the bar, clear of its rail at z = 1.75 (it had stood across the rail) and of the bookshelf */
     Q.group.add(dock);
-    wall(Q, 5.0, 0.5, 1.9, 1.9);
+    for (const [x, z, w, d] of [[4.95, -0.05, 1.7, 0.15], [4.95, 1.55, 1.7, 0.15], [5.75, 0.75, 0.15, 1.7], [4.15, 0.1, 0.15, 0.4], [4.15, 1.4, 0.15, 0.4], [4.07, -0.13, 0.1, 0.86]]) wall(Q, x, z, w, d);   /* its sides, the gate gap (z 0.3 to 1.2) left open, and the open leaf */
   }
   wall(Q, -3.0, -Z + 2.4, 1.6, 0.5);
   /* ---- the clerk's table under the bench: ledgers, an inkstand, a candle; and the registrar's stool ---- */
@@ -1374,11 +1378,6 @@ function court() {
     sc.add(cd);
     add(Q, sc, x, z, 2.1, ry);
   }
-  /* a stool inside the bar with the clerk's box of papers */
-  const stool = grp();
-  box(0.5, 0.05, 0.4, S.SM.woodDark, 0, 0.5, 0, stool);
-  for (const x of [-0.2, 0.2]) for (const z of [-0.15, 0.15]) box(0.04, 0.5, 0.04, S.SM.woodDark, x, 0.25, z, stool);
-  solid1(Q, stool, 3.2, 1.2, 0.55, 0.45);
   /* the court decides, as a camera scene: the clerk reads out the decision; the judge sits on the bench */
   Q.films.sentence = filmHold(Q, ["clerk", "dillon"]);
   /* people */
@@ -1394,8 +1393,8 @@ function court() {
   crowd(Q, "pn_seaman1", 5.2, -1.9, face(5.2, -1.9, 0, 0.1), { kind: "watch", at: [0, 0.1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
   crowd(Q, "pn_seaman3", -5.65, 2.25, face(-5.65, 2.25, 0, -3), { kind: "watch", at: [0, -3], react: ["HeadTurn", "Shrug"], every: [6, 10] });
   /* Anne Bonny and Mary Read in the dock, facing the bench: their trial and sentence on 28 November 1720 (the 1721 record). They stand still and say nothing here. */
-  crowd(Q, "pn_bonny", 4.85, 0.95, face(4.85, 0.95, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
-  crowd(Q, "pn_read", 5.15, 0.05, face(5.15, 0.05, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
+  crowd(Q, "pn_bonny", 4.8, 1.15, face(4.8, 1.15, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
+  crowd(Q, "pn_read", 5.1, 0.35, face(5.1, 0.35, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
   person(Q, "dorothy", "dorothy", 2.8, -1.9, face(2.8, -1.9, 0, 0.5), { kind: "watch", at: [0, 0.1], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 10] });
   Q.keepOff = [{ at: [-1.2, 0.95], r: 0.8 }, { at: [1.2, 0.95], r: 0.8 }, { at: [-5.0, 1.0], r: 0.8 }, { at: [3.8, 1.2], r: 0.7 }, { pts: [[0.6, 3.7], [0, 1.75], [-3.0, 0.4]], w: 0.8 }];
   return Q;
