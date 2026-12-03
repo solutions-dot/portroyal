@@ -14,6 +14,7 @@ import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
+import { batchStill } from '../../../engine/batch.js';
 
 const mat = (color, rough = 0.95, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
 const box = (scene, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
@@ -231,5 +232,7 @@ export function buildYard(root) {
     bell: [-0.95, -2], crowPost: [5.5, 10],
   };
   reveal.paper(0); reveal.sky(0);
+  /* still scenery drawn in few pieces for phones (engine/batch.js); not in test views, so the audits still see each part */
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { scene.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(scene, [bell, crow, news, flock]); }
   return { ground, WALLS, spots, bell, crow, reveal, group: scene, setNews };
 }
