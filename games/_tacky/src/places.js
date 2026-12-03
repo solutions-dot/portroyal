@@ -505,6 +505,19 @@ function frontier() {
     }
   };
   Q.cover = cover;
+  /* the title picture and the menu card: dusk, the sun low behind the works, and Tacky in the foreground seen from behind as a dark figure looking at the estate.
+     No picture of Tacky is known, so he has no face here; a figure with his back turned is the honest picture. The game's first step puts everything back (Q.enter). */
+  const TITLE = { ...DUSK, top: 0x2c3260, hor: 0xff8a3c, stars: 0.35, sun: [0xff7428, 2.6, 8, 8, -70], hemi: [0x9a7a7a, 0x24201c, 0.95], fill: 0.5, glow: 0.8 };
+  Q.titleScene = () => {
+    Q.light = TITLE;
+    const n = Q.people?.find((p) => p.id === "tacky");
+    if (n) {
+      n.x = 5.4; n.z = 8.4;
+      n.m.position.set(5.4, 0, 8.4);
+      n.m.rotation.y = face(5.4, 8.4, 10, -8);
+      n.m.visible = true;
+    }
+  };
   return Q;
 }
 
@@ -534,19 +547,19 @@ function hillsPlace() {
     w.rotation.z = Math.atan2(bx - ax, bz - az);
     w.name = "terrain";
   }
-  for (const [x, z, s, sd] of [[-10, -37, 4.4, 1], [8, -38, 5, 2], [-14, -30, 4, 3], [16, -50, 5.2, 4], [2, -50, 4.6, 5], [-22, -24, 4, 6], [10, -30, 4.2, 7]]) add(Q, S.outcrop(s, s * 0.9, sd), x, z);
+  for (const [x, z, s, sd] of [[-10, -37, 2.4, 1], [8, -38, 2.8, 2], [-14, -30, 2.2, 3], [16, -50, 3, 4], [2, -50, 2.6, 5], [-22, -24, 2.2, 6], [10, -30, 2.4, 7]]) add(Q, S.outcrop(s, s * 0.8, sd), x, z);
   for (const [x, z, h, sd] of [[-24, -20, 11, 1], [-6, -22, 9, 2], [14, -20, 10, 3], [22, -12, 12, 4]]) add(Q, tree(h, sd + 80, sd % 2), x, z);
   scatter(Q.group, (i) => tree(7 + (i % 4), i + 120, i % 2), 40, [-60, -60, 60, 14], [[-6, -8, 6, 18]], 17);
   scatter(Q.group, (i) => bush(i + 60, 0.9 + (i % 3) * 0.35), 30, [-30, -22, 30, 18], [[-3, -22, 3, 18]], 23);
   /* cover on the way to the ridge: boulders and a clump of bush every few steps, each with its walking wall */
   const cover = [];
   for (const [x, z, sd] of [[-2.6, 9, 11], [-6.8, 3.4, 12], [-9.8, -1.4, 13], [RIDGE.x - 0.6, RIDGE.z + 0.6, 14]]) {
-    solid1(Q, S.outcrop(2.2, 1.8, sd), x, z, 2.2, 1.6);
+    solid1(Q, S.outcrop(1.5, 1.1, sd), x, z, 1.5, 1.2);
     cover.push([x - 1.5, z - 1.2, x + 1.5, z + 1.2]);
     for (const [dx, dz, sz] of [[-1.4, 0.2, 1.0], [1.4, -0.2, 1.1]]) add(Q, bush((x * 7 + dx * 13) | 0, sz), x + dx, z + dz);
   }
   /* the rocks where you hide (chapter 5): a ledge of boulders above the valley */
-  for (const [dx, dz, sd] of [[0, 0, 21], [-3.4, 1.6, 22], [3.4, 1.8, 23], [-1.2, -3.2, 24]]) solid1(Q, S.outcrop(2.6, 2.0, sd), ROCKS.x + dx, ROCKS.z + dz, 2.6, 2.2);
+  for (const [dx, dz, sd] of [[0, 0, 21], [-2.4, 1.2, 22], [2.4, 1.4, 23], [-0.8, -2.2, 24]]) solid1(Q, S.outcrop(1.7, 1.2, sd), ROCKS.x + dx, ROCKS.z + dz, 1.7, 1.4);
   cover.push([ROCKS.x - 3, ROCKS.z - 3, ROCKS.x + 3.4, ROCKS.z + 3]);
   point(Q, "ridge", RIDGE.x, RIDGE.z + 1.6, "the ridge");
   point(Q, "rocks", ROCKS.x + 1.4, ROCKS.z + 0.2, "the rocks");
@@ -560,8 +573,8 @@ function hillsPlace() {
     line: ["A scout on the ridge sees you. You drop down and crawl back to cover.", "He looks your way. You freeze, then slip back.", "Too soon! Wait until he looks away.", "Watch the ridge. Move when his back is turned."],
   };
   /* the scout on the crag: a Maroon of one of the free towns, plain cotton, no words and no leaves (the leaf camouflage is tradition, not in any account of the time) */
-  add(Q, S.outcrop(3.4, 3.0, 31), 13, -9.6);
-  crowd(Q, "mb_man", 13, -7.0, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
+  add(Q, S.outcrop(2.2, 1.8, 31), 13, -9.6);
+  crowd(Q, "mb_man", 13, -8.0, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
   /* the patrol far below: two of the militia, going along the foot of the hill */
   crowd(Q, "mb_soldier", 24, 36, 0, { kind: "wander", pts: [[24, 36], [34, 30], [44, 34]], pause: [2, 4], when: [52, 54], uniform: "militia" });
   crowd(Q, "mb_soldier", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });

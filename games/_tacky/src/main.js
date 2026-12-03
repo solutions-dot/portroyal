@@ -1090,6 +1090,7 @@ onLoadFail(() => {
       Q.group.visible = true;
       cast(Q, STEPS[FIRST].place === Q.id ? STEPS[FIRST] : {});
       Q.enter?.(FIRST, S);   /* the place as the first step has it: no soldiers or later crowds behind the title */
+      Q.titleScene?.();   /* the title picture: dusk, and Tacky in the foreground (the first step puts the place back) */
       light(Q);
     }
     $("bar").style.width = "100%";
