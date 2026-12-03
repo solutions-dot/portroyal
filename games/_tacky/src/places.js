@@ -173,7 +173,7 @@ function boilingHouse(lit = true) {
     Dp = 5,
     Hh = 3.4,
     brick = std(S.brickTex([150, 92, 70], [6, 2]), 1),
-    cu = solid(0xb0683a, 0.35, 0.75);
+    cu = solid(0xc8824a, 0.5, 0.12);
   box(Wd, Hh, 0.4, brick, 0, Hh / 2, -Dp / 2, g);
   box(0.4, Hh, Dp, brick, -Wd / 2, Hh / 2, 0, g);
   box(0.4, Hh, Dp, brick, Wd / 2, Hh / 2, 0, g);
