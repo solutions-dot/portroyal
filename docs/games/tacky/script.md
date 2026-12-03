@@ -87,7 +87,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 *Chapter end card:* "It is Easter Monday night."
 
-*Journal:* "The powder and the old man" (Long II, 451-452; the word "obeah" is the planters' spelling; the Act of 1760 made it a crime); "Why Easter" (the letter of 14 April says the rising was fixed for Easter Monday night; the holiday time, when many were free of work, is Treble's hearsay: **to check** against Brown ch. 4 before using).
+*Journal:* "The powder and the old man" (Long II, 451-452; the word "obeah" is the planters' spelling; the Act of 1760 made it a crime); "Why Easter" (sourced, Brown pp. 172-173: slaves were allowed two days at Easter; planters said Tacky was drunk and the island plan was for Whitsun six weeks later; Brown says nobody knows if there was one plan).
 
 ## 3. The night (after midnight, Tuesday 8 April)
 
@@ -166,14 +166,14 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 **Goal:** Wait with Mama. (Abena's own fate: **never said**, as Papa in Morant Bay. Long says people who seemed forced to join were let go; the journal says some were, and many were sent away.)
 
-**Short film (a cinematic with the skip X, not Abena's eyes): *The Parade at Kingston, dawn.*** Far across an open square. Captions, one at a time:
-- (0 s) Kingston. The Parade. Early morning.
-- (6 s) A gibbet stands in the square. Two men hang from it, alive, in irons.
+**Short film (a cinematic with the skip X, not Abena's eyes): *The parade near Halfway Tree, Kingston, 10 May 1760.*** Far across an open square. Captions, one at a time:
+- (0 s) Kingston. The parade near Halfway Tree. Saturday, 10 May.
+- (6 s) A gallows stands in the square, twenty feet high. Two iron cages hang from it. Two men are inside.
 - (12 s) Their countrymen stand round it, quietly. Nobody stops them.
-- (18 s) A smaller crowd stands apart, round an iron stake. The camera does not go to it.
-- (24 s) A bell. The crowd's faces turn. The camera goes up, to the sky.
+- (18 s) A small militia post sits beside it. The camera does not go to it.
+- (24 s) Night comes. It is cold, after a hot day.
 - (30 s) Seven days. Nine days.
-*Read instead:* Bryan Edwards, a planter, wrote in 1793 that three men proved to have been at Ballard's Valley were made an example. One was burnt, chained to an iron stake. Two were hung alive in irons on a gibbet in the Parade at Kingston and died on the eighth and ninth days. Their own people were allowed to gather round. Edwards says they talked and laughed. We do not know the men's own words. (Edwards II, 66-67; Brown names Fortune and Kingston.) **Far, still, cut away before the fire. Nobody on the gibbet is shown close. The camera never goes to the stake.** A quiet score only, a low bed, no tune.
+*Read instead:* On 10 May 1760 two men of the rising, Fortune and Kingston, were hung in iron cages from a gallows twenty feet high on the parade near Halfway Tree. The cages were made to fit the body, with a board under the feet and the hands shackled. Fortune lived seven days. Kingston lived nine and "kept his speech". Their own people were allowed to gather round. We do not know the men's own words. (Pierre Eugène du Simitière, who saw it, in Vincent Brown, *Tacky's Revolt*, pp. 154-155; Edwards and Long wrote of it later as planters.) **Far, still, cut away. Nobody in a cage is shown close. No fire is shown in this film. The stake belongs to another scene, told only in the journal: the man burnt in Spanish Town on 3 May and Quaco at Spring Path in June.** A quiet score only, a low bed, no tune.
 
 **Close-up look (rule 13): the Act of 1760.** The camera comes in on a real manuscript page (Brown's figure 6.1, CO 139/21, 24: the clerk's hand, the title, "Passed 18th December 1760"), then the obeah clause in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
 
@@ -193,6 +193,6 @@ Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`
 2. Does Abena's fate stay unsaid, as Papa's in Morant Bay?
 3. **Tacky's lines: confirmed** (owner, 3 December 2026, "yes"). The five short lines stay at that weight.
 4. **Tacky's face: confirmed** (owner, 3 December 2026, "yes"). A stand-in built from Long's description and Gold Coast sources of about 1750, in plain cotton; the journal says so.
-5. **The Parade film: confirmed at that distance** (owner, 3 December 2026, "yes"): far, still, cut away, Edwards named.
+5. **The Parade film: confirmed at that distance** (owner, 3 December 2026, "yes"): far, still, cut away. **Now sourced to Brown pp. 154-155 (Du Simitière): two iron cages, Fortune and Kingston, 10 May; Edwards' stake is out of this film.**
 6. The 1760 Act as a close-up look, and the plaque at the monument: good ending, or too plain?
 7. Is "Easter" explained to the player, or left as the date?
