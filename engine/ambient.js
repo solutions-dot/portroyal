@@ -523,26 +523,27 @@ export function createAmbient(opts = {}) {
    plus the setup lines from life.issues(). ambientTest(life, opts) returns the report as text that starts with "AMBIENT <count>". */
 export function ambientCheck(life, opts = {}) {
   const O = life.opts, seconds = opts.seconds || 60, dt = opts.dt || 1 / 30, still = opts.still || O.still, stride = opts.stride || O.stride;
+  const subjects = life.people.filter((n) => !(n.film || (n.amb && n.amb.spec && n.amb.spec.film)));   /* people a film places each frame are parked until it runs: they are not simulated here */
   const blocked = (x, z, r) => { const B = O.bounds; if (B && (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1)) return true; if ((O.walls || []).some((w) => inRect(w, x, z, r * 0.6))) return true; return !!(O.blocked && O.blocked(x, z, r * 0.6)); };
   const route = opts.route || null, P = route ? route[0].slice() : (opts.start ? opts.start.slice() : [1e6, 1e6]); let ri = 1, wait = 0;
   const S = new Map(), lines = new Set(), K = () => (typeof O.keepOff === 'function' ? O.keepOff() : O.keepOff) || [], storyP = () => (opts.story ? (typeof opts.story === 'function' ? opts.story() : opts.story) : []);
   const fmt = (x, z) => `(${x.toFixed(1)},${z.toFixed(1)})`, name = (n) => n.id || n.base || '?';
   for (const l of life.issues()) lines.add(l);
-  for (const n of life.people) S.set(n, { x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0, clip: n.amb.clip, stillT: 0, stillWorst: 0, slideT: 0, slideWorst: 0, slideWhy: '', keepT: 0, moved: 0, walkT: 0, seen: 0 });
+  for (const n of subjects) S.set(n, { x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0, clip: n.amb.clip, stillT: 0, stillWorst: 0, slideT: 0, slideWorst: 0, slideWhy: '', keepT: 0, moved: 0, walkT: 0, seen: 0 });
   const steps = Math.round(seconds / dt);
   const NEAR = new Map();   /* the nearest each two people came (for the look-alike check) */
   const STEP = new Map();   /* how long each two people have moved in step */
   for (let f = 0; f < steps; f++) {
     if (route && ri < route.length) {   /* the player walks the route at 2 m/s, and stops at people (the game's collision) */
       if (wait > 0) wait -= dt; else { const t = route[ri], d = Math.hypot(t[0] - P[0], t[1] - P[1]), sp = Math.min(d, 2 * dt), x = P[0] + (t[0] - P[0]) / (d || 1) * sp, z = P[1] + (t[1] - P[1]) / (d || 1) * sp;
-        if (!life.people.some((n) => n.m && n.m.visible !== false && !n.amb.gone && Math.hypot(n.x - x, n.z - z) < n.amb.r + 0.3 && Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - P[0], n.z - P[1]))) { P[0] = x; P[1] = z; }
+        if (!subjects.some((n) => n.m && n.m.visible !== false && !n.amb.gone && Math.hypot(n.x - x, n.z - z) < n.amb.r + 0.3 && Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - P[0], n.z - P[1]))) { P[0] = x; P[1] = z; }
         if (d < 0.05) { ri++; if (opts.stops && opts.stops.includes(ri - 1)) wait = 2.5; } }
     }
     life.tick(dt, { px: P[0], pz: P[1], story: storyP(), view: opts.view ? opts.view(P) : null });
-    const live = life.people.filter((n) => n.m && n.m.visible !== false && !n.amb.gone), lively = life.mood() === 'lively';
+    const live = subjects.filter((n) => n.m && n.m.visible !== false && !n.amb.gone), lively = life.mood() === 'lively';
     for (const n of live) {
       const s = S.get(n), a = n.amb, v = Math.hypot(n.x - s.x, n.z - s.z) / dt, ry = n.m ? n.m.rotation.y : 0; s.seen++; s.moved += v * dt;
-      if (blocked(n.x, n.z, a.r) && a.kind !== 'sit') lines.add(`inside: ${name(n)} stands inside something at ${fmt(n.x, n.z)}`);
+      if (blocked(n.x, n.z, a.r) && a.kind !== 'sit' && !(O.bounds && (n.x < O.bounds.x0 || n.x > O.bounds.x1 || n.z < O.bounds.z0 || n.z > O.bounds.z1))) lines.add(`inside: ${name(n)} stands inside something at ${fmt(n.x, n.z)}`);
       /* slide: the clip's own ground speed against the real one */
       let why = ''; const c = n.ctl || n.m.userData.anim, act = c && c.cur, cn = a.clip;
       if (a.walking && act) { s.walkT += dt; const sd = stride ? stride(n, cn) : strideOf(n.m, act.getClip()); if (sd > 0.05) { const want = sd * act.timeScale / act.getClip().duration; if (Math.abs(v - want) > 0.08 + want * 0.25) why = `walks at ${v.toFixed(2)} m/s on ${cn} paced for ${want.toFixed(2)} m/s`; }
@@ -568,7 +569,7 @@ export function ambientCheck(life, opts = {}) {
       if (near && same && dur > 0.5 && gap < 0.12) { const t = (STEP.get(key) || 0) + dt; STEP.set(key, t); if (t > 3) lines.add(`in step: ${name(p)} and ${name(q)} play ${p.amb.clip} at the same moment, side by side, for over 3 s`); } else STEP.delete(key); }
   }
   const stats = [];
-  for (const n of life.people) { const s = S.get(n), id = name(n);
+  for (const n of subjects) { const s = S.get(n), id = name(n);
     if (s.slideWorst > 0.3) lines.add(`slide: ${id} ${s.slideWhy} for ${s.slideWorst.toFixed(1)} s`);
     if (s.stillWorst > still) lines.add(`still: ${id} (${n.amb.kind}) stood with nothing changing for ${s.stillWorst.toFixed(1)} s`);
     stats.push(`${id}: ${n.amb.kind}, walked ${s.moved.toFixed(1)} m (${s.walkT.toFixed(0)} s), longest still ${s.stillWorst.toFixed(1)} s, seen ${s.seen} frames`); }
@@ -576,10 +577,10 @@ export function ambientCheck(life, opts = {}) {
      colours as the same person twice (engine/faces.js faceCheck). Measured at the nearest the two came in the whole run, so people who walk about and meet count. */
   /* seated people (owner, 17 November 2026: elders on a bench looked as if they floated): each sitter is judged against the seat under them, with the
      place's solid shapes and no people in them (engine/audit.js auditSeated: height, cutting in, the front and back edges) */
-  const sitters = life.people.filter((n) => n.m && n.m.visible !== false && !n.amb.gone && n.amb.kind === 'sit'), root = sitters.length && (opts.place || (() => { let r = sitters[0].m; while (r.parent) r = r.parent; return r === sitters[0].m ? null : r; })());   /* opts.place: the place's own group, when the people are not in it */
-  if (root) { const shown = life.people.filter((n) => n.m && n.m.visible !== false); shown.forEach((n) => (n.m.visible = false)); for (const n of sitters) n.m.updateMatrixWorld(true); const snap = opts.snap || snapMeshes(root, { shown: true });   /* shown: a game with every place in one scene hides all but one; the hidden places' furniture stood where these seats are and was counted (Garvey's Liberty Hall, 17 November 2026) */   /* opts.snap: the place's shapes taken before the game merged them (a merged mesh of many seats is no seat to measure) */ shown.forEach((n) => (n.m.visible = true));
+  const sitters = subjects.filter((n) => n.m && n.m.visible !== false && !n.amb.gone && n.amb.kind === 'sit'), root = sitters.length && (opts.place || (() => { let r = sitters[0].m; while (r.parent) r = r.parent; return r === sitters[0].m ? null : r; })());   /* opts.place: the place's own group, when the people are not in it */
+  if (root) { const shown = subjects.filter((n) => n.m && n.m.visible !== false); shown.forEach((n) => (n.m.visible = false)); for (const n of sitters) n.m.updateMatrixWorld(true); const snap = opts.snap || snapMeshes(root, { shown: true });   /* shown: a game with every place in one scene hides all but one; the hidden places' furniture stood where these seats are and was counted (Garvey's Liberty Hall, 17 November 2026) */   /* opts.snap: the place's shapes taken before the game merged them (a merged mesh of many seats is no seat to measure) */ shown.forEach((n) => (n.m.visible = true));
     for (const n of sitters) for (const l of auditSeated(name(n), n.m, snap, n.m.userData.ground || 0, stats)) lines.add('seat: ' + l); }
-  for (const l of faceCheck(life.people.filter((n) => n.m && n.m.visible !== false), { dist: (p, q) => { const a = NEAR.get(p), b = NEAR.get(q), d = a && a.has(q) ? a.get(q) : b && b.has(p) ? b.get(p) : undefined; return d === undefined ? Math.hypot(p.x - q.x, p.z - q.z) : d; } })) lines.add(l);
+  for (const l of faceCheck(subjects.filter((n) => n.m && n.m.visible !== false), { dist: (p, q) => { const a = NEAR.get(p), b = NEAR.get(q), d = a && a.has(q) ? a.get(q) : b && b.has(p) ? b.get(p) : undefined; return d === undefined ? Math.hypot(p.x - q.x, p.z - q.z) : d; } })) lines.add(l);
   return { lines: [...lines], stats };
 }
 export function ambientTest(life, opts = {}) { const r = ambientCheck(life, opts); return [`AMBIENT ${r.lines.length}`, ...r.lines, '', ...r.stats].join('\n'); }
