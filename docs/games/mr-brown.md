@@ -1,8 +1,8 @@
 # Mr Brown (working title): research notes
 
-**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
+**Status, 2 December 2026: research done, script drafted, game scaffolded in `games/mr-brown/` (template stand-ins only, not built out yet).** This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
 
-Category rules and the full standard checklist: `docs/games/folklore.md`.
+Category rules and the full standard checklist: `docs/games/folklore.md`. Story script (draft 1): `docs/games/mr-brown/script.md`.
 
 The story is the rumour of **the three-wheeled coffin and the John Crows asking for Mr Brown**, which swept Kingston in late October 1970. Its strength is that it is a **datable, real event** with a trail in the newspaper, where the contradictions are part of the story.
 
@@ -66,6 +66,191 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 | **Close-up looks** | The newspaper page; the empty street where the coffin "was"; a school gate. Each eases in, does something (a page turns, a shoe rolls), with sound. |
 | **History** | Journal pages for Kingston in 1970, the Gleaner, John Crows (real birds, cleaners of the town), the song and its makers. A "We know it / A guess / Nobody knows" sort: the date and the crowds are known, the crow count is a guess, who Mr Brown is is unknown. The coffin stays a story. |
 | **Effects** | Late-afternoon light, dust, crowd sound swelling and falling, wheeling John Crow shadows overhead, a distant rumble that may be wheels or may be a lorry. |
+
+## Build status (2 December 2026)
+
+Chapter 1, "The Word at the Gate", is a **first playable slice** in `games/mr-brown/` (the underscore keeps it out of the live build). It is not a finished chapter.
+
+**Done:** a school yard and road built from boxes (`src/yard.js`), three people (`src/content.js`), their talks in standard English, the story table through `engine/story.js` (talk to three people, count on screen, then stage 12), the gold ground arrow (`engine/guide.js`), first-person movement with touch and keys, tap a person to talk, `engine/storyvoice.js` and `engine/gesture.js` wired. Added on 2 December 2026 (second pass): the talk camera (`engine/talk-cam.js`, chest framing), the gold talk marks over the people the step needs, the **John Crow look** (a close-up with bars, the skip X, a rustle sound and a short story line, `engine/lookshot.js`) and **the Bell** (the school bell swings and rings, every head turns to the road, a low rumble is named in the caption), then the chapter's last stage. Driven end to end in a browser (3 of 3 talks, the look, the bell, the final stage 14, no script errors; the only 404 is the voice index, because no voices are recorded yet).
+
+**Bodies are reused, none are new** (no Blender or MakeHuman setup was in this environment when the slice was built; `bpy` 5.3.0 and the MakeHuman data have since been installed, MPFB not yet):
+
+| Person | Body | From |
+|---|---|---|
+| Winnie | `sel_boy66` | Selassie 1966 (child body, scale 0.8) |
+| Miss Lyn | `sel_mum66` | Selassie 1966 (ordinary blouse and skirt; Air Jamaica's Marcia was tried first and dropped: white gloves and an airline dress) |
+| Granny Ivy | `sel_adina66` | Selassie 1966 (older woman) |
+| Joy | not shown yet | `sel_girl66` (copied in for the films) |
+
+These are 1966 recipes standing in for October 1970. **Stand-in, to be checked** against 1970 photographs (rule 3) and looked at fully with `node tools/review/full-check.mjs` (rule 15) before this is called done.
+
+**Faults seen by eye in the first slice (not yet fixed):**
+- The talk box still hides the speaker's lower body (the chest and hands show above it, as the standard intends).
+- **The John Crow is a stand-in** made of boxes, spheres and a cylinder neck (`src/yard.js`): it must be modelled on photographs of a real turkey vulture (rule 3) and rigged.
+- **The Bell is played as a look** (`engine/lookshot.js`), and a look has no music bed by design (`noBed` in the engine), so rule 16 does not apply to it as it stands. If the owner wants it as a true film (the script calls it a cinematic) it needs the film director and an original score (`engine/filmvoice.js` `syncScore`, `tools/audio/make-score.py`). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
+- The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
+- The fence reads as a dark grey wall in the distance.
+- No voices yet. (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
+
+**Checks wired (2 December 2026, dev build):** `?test=audit` (place audit) reports 0 for the yard after three real faults were fixed (a floating board, a bell hanging inside its post, a flavour line naming another person); `?test=flow` reports FLOW 0; `?test=layout` reports 0 at 390x800, 667x375, 800x500 and 1280x720 (play, dialogue, look bars, card, and the Journal, Chapters and credits panels on top); `?test=held` has nothing to check yet. `?test=skin` prints the face colours in the game's light: Winnie mean 119,78,51; Miss Lyn 117,79,54; Granny Ivy 114,75,51 (skin factor 1.55). **Not yet compared with the target in `docs/PIPELINE.md` ("Skin")**, so skin is not signed off. **Not wired yet:** `cloth`, `walkers`, `resume`, and the autoplayer.
+
+## Chapter 2, "Pass the Word" (first slice, 2 December 2026)
+
+**Playable:** a second place, the lane (`src/lane.js`: houses with zinc roofs, a standpipe, a shop counter, a washing line, all boxes, **not modelled on a real lane or a 1970 photograph**), and five people who each take your word and pass it on with a change: Auntie Dell (four crows, for Mr Brown), Mr Hinds (a hearse), Cecil (a policeman shot at it), Dawn (a little crow in a red coat said sorry) and Winnie (six wheels, and you saw it). Each change goes on the on-screen **Rumour board** (the order does not matter). Then stage 22 and a chapter card. A journal page, "How the story changed", unlocks with its source. The Chapters list now has two chapters; the Chapter 1 end card offers Chapter 2.
+
+**Where the changes come from:** the red-coated crow that said sorry and the policeman shot at in Spanish Town are claims reported by the Gleaner in 2024 (the police denied the shooting). The others (four crows, a hearse, six wheels, "Joy saw it") are the game's own imagined retellings, and the journal says people's words are imagined. Auntie Dell, Mr Hinds, Cecil, Dawn and Winnie are fictional.
+
+**Checks after Chapter 2 was added:** `?test=audit` 0 for the yard and the lane; `?test=flow` 0 (both chapters); `?test=layout` 0 at all four sizes (a hint overlapping the board on a phone was found and fixed). Driven end to end in a browser, no script errors.
+
+**Bodies for Chapter 2 are reused and not yet looked at in full:** Auntie Dell `aj_mum` and Mr Hinds `aj_hines` (Air Jamaica 1969), Cecil `sel_crowdman66`, Dawn `sel_girl66` and Winnie `sel_boy66` (Selassie 1966). They have **not had the full character check (rule 15)**, and `aj_mum` and `aj_hines` need a look for airline clothing, as Air Jamaica's Marcia had.
+
+**Character review (2 December 2026, rule 15, done inside the game because `tools/review/full-check.mjs` needs a sheet view this game does not have yet).** Each of the seven bodies was photographed in the game's own light, standing, from the front, three-quarter, side and back (whole body), plus the torso from the front and back and the neck from the front and back, at a phone-sized view. **Looked at:** Winnie, Miss Lyn, Granny Ivy, Auntie Dell, Mr Hinds, Cecil, Dawn (Winnie in the lane is the same body as Winnie in the yard).
+- **Found and fixed:** Cecil's first body (`sel_levi66`) has locs and a beard, a Rastafari look that is not what a bicycle courier here should imply. Swapped for `sel_crowdman66` (brown felt hat, pale shirt, dark trousers), then looked at again from all four sides, torso and neck.
+- **No airline clothing** on Auntie Dell (plain blue dress) or Mr Hinds (white short-sleeved shirt, green trousers). No torn cloth, no skin showing through a shirt, and plain round necklines (Mr Hinds has a small open collar) on any of the seven.
+- **Faults still visible:** the back of the skirt shows a lumpy crease at the hips on Auntie Dell and Miss Lyn (the shared skirt builder, not fixed); Granny Ivy's idle clip holds her hands bunched at her chest, which looks odd close up; in the four whole-body views of Winnie and Cecil the goal box covers their legs, so their feet were not seen there (feet were seen on the other five).
+- **Not looked at:** walking or talking poses, any pose seated, the phone and crowd copies of each body, and a pale-colour test. This is **not** a full rule-15 pass: it covers standing only.
+
+## Chapter 3, "The Chase" (first slice, 2 December 2026)
+
+**Playable:** a third place, downtown (`src/parade.js`: a long road between shop fronts with awnings and zinc roofs, running east to Parade, a wide square; all boxes, **not modelled on King Street, Orange Street, Beckford Street or Parade in 1970**). Winnie runs ahead along the road and waits at Parade; you follow (arriving is the goal). Then two scenes play, both as looks (bars, skip X, story lines): **The Surge** (a crowd of 16 runs along the road past the camera) and **the crowd's tale** (the picture goes grey-gold and sepia, so you always know it is the telling; a coffin on three wheels rolls past with three John Crows in coats, the little one in red takes off its hat: "Excuse me. Do you know Mr Brown?", a wheel rolls over a boy's foot, "Oh! So sorry."; then the colour comes back and it is only a road). Then you talk to Winnie ("I am not afraid. I am just fast."), look at a shoe left in the road as it rolls to a stop, and a chapter card ends the slice. Two journal pages unlock: "Why a crowd runs" and "The streets downtown", with sources. The Chapter 2 end card offers Chapter 3.
+
+**This is the one place a spirit is shown with a face and a form** (owner, 2 December 2026, Folklore): the crows and the coffin appear only in the tale, labelled by the first caption ("This is how the crowd tells it.") and by the grey-gold light, and the game never says there was a coffin. The apology and the red coat are witness claims reported by the Gleaner in 2024; "Do you know Mr Brown?" is the rumour's own content. No one is hurt: the crowd runs and a shoe is left behind.
+
+**Checks with all three chapters:** `?test=audit` 0 for the yard, the lane and the road; `?test=flow` 0 (a missing visible change on the shoe task was found and fixed); `?test=layout` 0 at all four sizes. Driven end to end in a browser, no script errors. The surge camera first stood inside a shop and was moved to the pavement.
+
+**Stand-ins and faults, not fixed:** the coffin and crows are crude shapes (a box with wheels that do not show spin, crows with a cylinder neck); the crowd is 16 clones of two Selassie crowd bodies running on the spot in the Run clip, with no real sense of a surge (no dropped shoes or barrows moving, no panic poses); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
+
+**Still to do for Chapter 3:** a real coffin and crows modelled from sources, a convincing crowd (varied clothes, panic and stumbling poses, things dropped), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
+
+## Chapter 4, "Nobody Saw It" (first slice, 2 December 2026)
+
+**Playable:** the downtown road at dusk (a low orange sun, a rose sky, softer light; `setDusk` in `src/main.js`), empty and quiet. The four people from the lane (Auntie Dell, Mr Hinds, Cecil, Dawn) now stand on the road, each with a **different story of what they saw** (nobody saw it; `TALKS4` in `src/content.js`). Then **"Let's sort what we know"**: four cards sorted into We know it / A guess / Nobody knows, through the shared quiz (`engine/quiz.js` `sortItems`, the same as Bog Walk's), with a short reason for each and no fail screen. Then a short card, **"Why did it spread so fast?"**, with the game's own twist: Auntie Dell, Cecil, Mr Hinds and Winnie each know a Mr Brown, so a rumour about someone you know travels fast. **The card says this is the game's own guess** and nobody has shown why this rumour ran so far. Then a look at wheel marks in the road dust (one line, then three, then none; they could be a cart, a bicycle, a barrow), then a dusk look: three ordinary John Crows settle on an awning and one turns to look at you, saying nothing. Two journal pages unlock: "What the record says" and "Who was Mr Brown?". The Chapter 3 end card now offers Chapter 4.
+
+**Sources:** the Spanish Town police denial and the principal's denial come from the Gleaner (Williams, 2024); the principal is not named and "my teacher says nothing happened at school" is Dawn's imagined line. The song details come from Wikipedia citing Katz. The Mr Brown twist is the game's guess and is labelled as one.
+
+**Checks, four chapters:** `?test=audit` 0 for the yard, the lane, the road and the road with the four people on it (the audit now leaves out hidden parts with `shown: true`, since the dusk crows wait above the road until their look plays); `?test=flow` 0; `?test=layout` 0 at all four sizes. Driven end to end in a browser (talks, the sort quiz, the twist card, both looks, final stage), no script errors. The dusk shot first showed only the crows' heads over a roof edge, so they were moved to an awning and the camera re-aimed.
+
+**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the crows are the same crude shapes; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
+
+**Still to do for Chapter 4:** a believable dusk (graded sky, lit windows, long shadows), a real radio sound, the dusk look with a proper score, and voices.
+
+## Chapters 5 and 6 (first slices, 2 December 2026): all six chapters now play
+
+**Chapter 5, "The Morning Paper" (next morning, the school yard in morning light).** Tiny the newsboy at the gate, a crate of papers, and a close-up **look at the front page** (the page lifts and turns to face you). **The newspaper is made up:** it is called "The Morning Post", the page says "A newspaper made up for this game", and the journal page says the real *Daily Gleaner* front pages of 28 and 29 October 1970 have not been read, so the game does not guess at their words. Mrs Wint the principal says nothing happened at her school (fictional; the real principal in the 2024 Gleaner piece is not used). Granny Ivy tells the Rolling Calf from Beckwith (1929): it follows the sugar wagons for the molasses and is afraid of the moon (journal page "The Rolling Calf"). Then **"The Sky"**: a look up as a flock of John Crows turns slowly over Kingston, "They are only birds. They are always only birds."
+
+**Chapter 6, "The Record" (the lane, weeks later).** A close-up **look at the shop radio**: the dial glows, and an **original** short reggae-style riff plays (a bass walk, offbeat chops and a soft drum, made in code in `riff()` in `src/main.js`; it is **not** the real song and not made from it). A card then says Glen Adams wrote the song after hearing the story, Lee Perry produced it and The Wailers recorded it at Randy's in 1970, selling about 15,000 copies (Wikipedia, citing Katz), and that the music heard is original. Then Dawn asks, "But who was Mr Brown?" and Joy answers, "Nobody knows." A final card, "Mr Brown, 1970 is finished!", asks "What do you think the crows wanted?" and offers the journal, Chapters and Start again. Journal pages: "The newspaper", "The Rolling Calf", "The song".
+
+**Bug found and fixed along the way (none of the automatic checks could see it):** Winnie is in three places (yard, lane, road) and all three were the same body object, so he would sit in only one of them. Every person is now a clone of the packed body. The dev audit now also runs every chapter's place with that chapter's people standing where they stand in it (a person standing 63 cm from another was found and moved).
+
+**Checks, six chapters:** `?test=audit` 0 for all six; `?test=flow` 0 (all six chapters); `?test=layout` 0 at all four sizes. Chapters 5 and 6 driven end to end in a browser, no script errors. The newspaper page first faced the wrong way (the camera saw its back) and Mr Hinds stood in front of the radio; both fixed.
+
+**Stand-ins and faults, not fixed:** the crows are crude shapes (the flock in "The Sky" reads as dark boxes); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
+
+## Environmental polish, pass 1: ground, sky, light, trees and hills (2 December 2026)
+
+Done with the shared engine modules, not our own copies (rule 10):
+- **Sky** (`engine/sky.js` `makeSky`): a dome with soft clouds, stars and a moon, set for each hour: noon, morning and dusk (`setLight` in `src/main.js`). At dusk the sky runs rose to violet with a few stars and a low moon.
+- **Ground** (`engine/ground.js` `groundTex`): photographs of earth for the yard and the lane (with ruts), cracked asphalt for the roads, gravel for Parade.
+- **Trees and bushes** (`engine/flora.js`): mango trees with fruit in the yard (7.5 m and 6.8 m) and behind the lane, coconut palms along the road, a plane tree and palms round Parade, and a leafy bush hedge in place of the old green boxes. Trunks are solid. **The red hibiscus flowers on the hedge are gone and still to do.**
+- **Hills** (`engine/hills.js` `hillRange`): wooded hills rise behind every place, as the Blue Mountains rise behind Kingston. A general backdrop, not a surveyed skyline.
+
+**Checks after this pass:** audit found two trees growing up through the last shops on the road (moved); then 0 in all six chapters; flow 0; layout 0 at all four sizes. Looked at by eye: the yard (two views), the lane, the road and the dusk road.
+
+**Pass 2, surfaces (2 December 2026):** the school block and the road's shops are dressed in the shared plaster picture (`engine/building-tex.js`), the lane's board houses in weathered painted boards (`engine/house-detail.js` `paintedBoards`), and every roof and the yard fence in weathered corrugated zinc with ridges and rust (`weatherZinc`). `shared-tex.json` lists `tex_1700`. Audit, flow and layout still 0.
+
+**Pass 3, life (2 December 2026):** four parked cars on the road, from `engine/cars.js` (a Ford Anglia, two Minis and a Morris Minor in 1970 colours; the real Anglia and Mini models are swapped in when they load, the Morris Minor is the engine's code-built shape), and one brown yard dog wandering the east end of the lane (`engine/dogs.js`). **Credits:** the Credits panel now names the Anglia (Grayson08), the Mini (Ivan_WSK) and the dog (MAXDESIGN-3D), all CC BY 4.0, and the CC0 tree, ground and leaf pictures. Which cars really stood on these streets in 1970 is **still to be checked** against photographs (rule 3). The audit found Dawn standing inside a parked Mini in Chapter 4 (moved); then 0 in all six chapters; flow 0; layout 0 at four sizes. Looked at by eye: the road with its cars and the lane with the dog.
+
+**Pass 4, sound, the crowd and the crows (2 December 2026):**
+- **Sound with a place:** every place and hour has a steady bed from the shared engine (`mixBeds`: wind, traffic, a little crowd; crickets at dusk) and, now and then, a far-off sound (`chirp` birds by day, `dogFar`, `carFar`, `hornFar`). The crowd bed swells during the Surge. One-shots run only when sound is on and running.
+- **The crowd in Chapter 3:** eight different people from Selassie's crowd (four men and four women, each with their own clothes) and six cloth tints, sixteen runners with their own stride and a weave, running past in a quick burst (about 6 m a second) and then a quiet road; **things dropped as they pass** (six shoes, two hats, a bag, three oranges) that stay on the road for Chapter 4. The coffin's wheels have spokes so the turning shows. The wheel marks no longer show before Chapter 4's look. A parked Mini that blocked the tale shot was moved.
+- **John Crow, rebuilt** from simple solids to read as a turkey vulture: a small bare red head, grey nape, pale hooked bill, dark plumage, a silvery flight-feather edge, a fanned tail, pink legs, wings hinged at the shoulders that fold or spread. Still **not modelled from a photograph or a real model** (rule 3): that is to do.
+- A script error found by the layout run (one-shot sounds called with audio not started) was fixed.
+- Audit 0 in all six chapters, flow 0, layout 0 at four sizes.
+
+**Pass 5, life and detail (2 December 2026):** **background people** from `engine/ambient.js`: four children playing in the school yard, two neighbours chatting at a porch in the lane, and two people watching the road from their shop fronts (reused crowd bodies from Selassie in light copies; they keep clear of the story people). **Real washing** on the lane's line from `engine/laundry.js`. **Red hibiscus flowers** on the hedge (one instanced mesh, spaced so none touch; the audit found overlapping flowers and they were re-spaced). Audit 0 in all six chapters (background people are not yet in the audit: to do), flow 0, layout 0 at four sizes. `?test=ambient` is not yet wired.
+
+**Pass 6, the shared picture and shadows (2 December 2026):** the game now draws through `renderFramed` (`engine/cine.js`, the shared graded look, soft corner shading, glow, light shafts and dust from `engine/look.js`) and has real sun shadows on computers (`engine/sunshadow.js`; a phone keeps the blob shadows and pays nothing). The dusk road now has a real sunset glow, a sun at the horizon and long shadows. The newspaper crate is hidden until Chapter 5 and is not a wall before then. **Dev only:** `?fast` skips shadows and the graded picture, because the automated runs use a browser with no graphics card (about 6 frames a second there, so every timed look runs slowly); the drives' waits were lengthened. Audit 0 in all six chapters, flow 0, layout 0 at four sizes; chapters 1, 3, 4, 5 and 6 driven end to end again with no script errors.
+
+## Environmental polish, pass 8: buildings and street detail (2 December 2026)
+
+The owner said the buildings and environment needed more detail. New file `games/mr-brown/src/details.js` (small builders, game-only for now; the shared ones, `engine/house-detail.js`, are already used):
+
+- **School (yard):** real louvre windows with frames and sills, a four-panel classroom door, a veranda (zinc roof on posts, fretwork valance, concrete floor), a gutter along the eave, the Jamaican flag on a pole with a gentle wave, two water drums.
+- **Lane:** every house has a panel door in its own colour, a louvre window, a concrete step, a gutter and, on every second house, a water drum. North houses (except the shop at x 0.5) have a small porch with fretwork. Six utility poles stand in the gaps between houses with three wires sagging between them.
+- **Parade:** ribbed roll shutters (some half up), blank sign boards (no shop names are invented), shop windows with goods on shelves, louvre windows, utility poles with wires along both kerbs.
+
+Checks after this pass: audit 0 in all six chapters (the first audit run found insulators floating above the cross arm and the poles overlapping doors and roof edges; both fixed), flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors. Still plain: the lane's back fences, the shop interiors, and the 1970 look of signs (no photograph checked yet).
+
+## Pass 9: the crows in coats, the coffin cart and the barrow (2 December 2026)
+
+The owner asked for more detail on the John Crows and the coffin. In the crowd's tale the three crows are now seen at mourner size (1.7 and 1.2 times the real bird) in a lathed coat with a white collar, lapels and brass buttons: two black coats and top hats, and the Little Crow in red (its hat still comes off for the nod). The coat stops above the feet, so the real turkey vulture's legs and feet show on the lid. The coffin sits on three cart wheels (iron tyre, hub, eight wooden spokes: one at the front under a fork and tongue, two behind) instead of the old thick discs. The overturned barrow is now a deep iron tray on two handles and legs with a tyred wheel. Audit 0, flow 0, layout 0 at four sizes, chapter 3 driven end to end.
+
+## Pass 10: a second review of every model (2 December 2026)
+
+A fresh look at each model in its own close-up, and what was fixed:
+
+- **Crows in the tale** faced away from the camera, so only grey backs and coats like sacks showed. They now turn toward the pavement the tale is watched from (the Little Crow looks straight out), in slimmer coats, so the bare red heads, white collars, lapels and buttons show.
+- **The newspaper close-up was broken**: the camera looked level over the crate at the empty gate. It now looks down at the crate, and the page rises into the middle of the frame.
+- **Shoes** (the one you look at and the ones the crowd drops) were two brown boxes. Each is now a leather shoe: rounded sole, heel, toe, a quarter round the heel, an opening and laces. A dropped shoe stood between the camera and the one you look at; it was moved.
+- **Dusk crows** had no wings to move (the real model is one solid mesh), so they dropped out of the sky stiff. They now come down as a winged bird and settle as the real one, and the middle one turns its whole body to look at you, as the line says. The camera was raised so the roof edge shows.
+- **The sky flock** was big and close and flapped fast. John Crows soar, so the flock is now higher and smaller and the wings only teeter.
+- **Lane porches** had a fretwork pattern that read like a barcode; now the same lace edge as the school.
+- **The market bag** has a flap and a handle.
+
+Then the four things left plain (owner: "fix these"):
+- **Wings:** the gliding crows have shaped wings: dark coverts along the front, silvery flight feathers behind with a ragged trailing edge, and six fingered primaries spread at the tip (the two-tone underwing a John Crow shows in the sky).
+- **Coffin:** the model's pale pine is stained a dark varnished mahogany.
+- **Awnings:** corrugated zinc sloping out from the wall, with a painted front board and tie rods back to the wall, on two posts.
+- **Signs:** painted boards that name a trade only (Dry Goods, Hardware, Barber, Bakery, Tailor, Shoe Repair, Grocery, Pharmacy, Watch Repair, Haberdashery, Furniture, Patty Shop, Records, Fish & Meat). No business names are invented and no real brands are shown (rule 3). Which trades stood on this road in 1970 is still to be checked against a photograph. Audit 0, flow 0, layout 0 at four sizes, chapters 1, 3, 4, 5 and 6 driven end to end with no script errors.
+
+## Engine stride: what was measured, and the fix (2 December 2026)
+
+Swept the clip speed for each walker and found the speed where the feet stop sliding (the true stride), then compared it with `strideOf` in `engine/anim.js`:
+
+| Body | Clip | strideOf | true stride |
+|---|---|---|---|
+| Tiny, Winnie (boy, 0.8) | Walk | 1.31 | 1.29 to 1.34 (right) |
+| Hinds, Lyn, Wint, Ivy | Walk | 1.33 to 1.65 | within 3 cm (right) |
+| Dawn (girl, 0.8, skirt) | Walk | 0.96 | 0.74 |
+| Hinds, Cecil, Tiny | Run | 3.03, 2.77, 2.27 | 2.54, 2.20, 1.83 (about 0.8 of it) |
+| Dell, Lyn (skirt) | Run | 2.81, 2.40 | 1.83, 1.57 (about 0.65) |
+
+So the fault is not a child-only fault: `strideOf` is about 20% long for **every** Run, in every game, and longer still for skirt wearers (the knee hold in a stride is not in the measure). The clips carry no hips position track, so that is not the cause. The cause: `strideOf` counted only a planted foot's backward travel, but a foot that is down also slips forward a little as it lands and pushes off; the walking check counts both. It is now a signed sum at 96 samples a loop, and a standing skirt is measured in its real pose (knee hold included). Mr Brown's walkers went from 2 faults to 0 (Winnie's run 25.7 to 1.3 cm, Dawn's walk 22.9 to 0). Every other game's `?test=walkers` was run before and after: Port Royal 3 to 1, Kendal 2 to 2 (both left are clip speed limits, Kendal's girl factors were taken out), Garvey 0 to 0, Nanny 3 to 3 (unchanged); `npm test` 366 of 366 pass. Details in `docs/TODO.md`.
+
+## Checks still open, and what the cloth check found (2 December 2026)
+
+**`?test=cloth` is now wired** (`auditCloth` in `engine/audit.js`, every person and every background person, in Idle, two Walk poses and a talk pose). It reports **CLOTH 65** (499 points), so cloth is **not clean**:
+- **Body shows through shirt:** the Selassie boy body (Winnie in the yard, the lane and the road, and Tiny) shows the body through the shirt at three points, worst **25.7 mm**, in the Idle pose. Cecil (`sel_crowdman66`) shows it at up to 13.5 mm in Idle and Walk; Miss Lyn 8.4 mm in one Walk pose.
+- **Skirt shows through belt:** Mrs Wint, Dawn, Miss Lyn and Granny Ivy, up to 7.5 mm in Walk poses.
+- **Background copies** (the light crowd bodies): jagged hems on the girls and women, up to 10.7 mm, and the men's trousers show through the base layer at up to 7.4 mm.
+- Auntie Dell and Mr Hinds report 0.
+- **Cause:** these are the shared bodies' clothes from `tools/garvey/era.py`, built for Selassie and Air Jamaica. Fixing it means changing the shared builder or rebuilding the bodies (`bpy` 5.3.0 and the MakeHuman data are installed in the working environment, MPFB is not), which touches every game, so it needs the owner's go-ahead (rule 10 and the 5 pose checks of rule 15). **No claim of "no tears" is made for any person here.**
+
+**`?test=walkers` is now wired** (every full body walks whole loops; the light crowd copies are left out because the audit cannot measure their shoes). It reports **WALKERS 2**: **Winnie running** (Chapter 3, the boy body at 0.8 scale, the shared Run clip, 2.8 m/s) slides his feet **25.7 cm** in each loop, and **Dawn** walking (the girl body at 0.8 scale) slides **22.9 cm** in each loop. The slide does not change with speed, so it is the engine's stride measure for child bodies (`engine/anim.js` `strideOf`, `ctl.pace`) and not a speed the game chose; it needs an engine fix (rule 10), not a game fix. Adults slide 0 to 2.7 cm (good is under 3 cm). Sink and float are within 2.2 cm for everyone. A first version of Winnie's run was unpaced and slid 130 cm a loop; the run is now paced to its speed (`WINNIE_RUN`) and the crowd's runners likewise.
+
+**Not wired:** `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
+
+**Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
+
+**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Still to do: a trailer, voices and a score (rules 16 to 18), and the autoplayer.
+
+## Research for the 1970 look (so far)
+
+The National Library of Jamaica's digital collection has street photographs to model from (searched 2 December 2026; **the pictures themselves have not been looked at yet**): King Street looking south about 1965 (https://nljdigital.nlj.gov.jm/items/show/1713), a police officer in a kiosk directing traffic at King and Harbour Streets about 1965 (item 884), a commercial building at King and Barry Streets with cars and people, undated (item 6973), and other King Street views (items 1105, 1009, 533, 6766, 9029). **No 1970 photograph was found.** For school dress: a Jamaica Observer opinion piece recalls that boys wore khaki nationwide while girls' uniforms varied by school; a Gleaner item shows free primary school uniforms were announced in May 1974 (so not 1970). **The game's children are in plain clothes, not uniform: that is a stand-in to fix** (boys in khaki, girls in a school's own colour, not a real school's).
+
+**Pass 7, real models (2 December 2026, owner: "the John Crows need a lot more detail", "same for the coffin etc."):** the built-from-solids crows, coffin, radio and a new bicycle are replaced by **real models from Sketchfab (all CC BY 4.0, credited in the game and in `shared/sources/mr-brown/LICENSE.md`)**, packed by `tools/mrbrown/pack_props.mjs` (sources are re-downloadable by uid; they are large and not kept in the repo):
+- **John Crow:** a **museum specimen scan of a turkey vulture** (Carnegie Museum of Natural History, "Turkey Vulture", 35,726 faces, simplified to 18,000) with its real colours: red bare head, hooked bill, dark plumage, pink legs. The display stump was cut away by its colour and height; a few ragged feather ends remain at the tail. It is one solid piece, so a scene turns or tilts the whole bird (the look at the fence turns it to face you); the old built bird is kept only for the far silhouettes in "The Sky". It stands on the fence post (the audit had it floating, so it was moved onto the post at x 5.5), on the awning at dusk, and on the coffin.
+- **Coffin:** "Plain Wooden Coffin" (990 faces), real wood and brass handles, on a three-wheeled frame (the wheels have spokes).
+- **Radio:** "Vintage radio" (1,894 faces), its dial glows and a small warm light comes on when it plays.
+- **Bicycle:** "Low-Poly Vintage Bicycle Model" (2,656 faces), Cecil's courier bicycle, leaning in the lane and standing by him on the road.
+- **Not used:** a bell on a stone pillar (School Bell at Simcoe County Museum), which is not a school bell on a post. The school bell is still our own model.
+- **Faults:** the crows' "coats" (a witness claim) are barely visible on the real birds and are still to be done as proper cloth; the coffin is wider than a real one (scaled to 72 % depth, still wide); the museum bird's tail end is ragged; the three-wheeled frame is still our own shape.
+
+**Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
+
+**Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
+
+**Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do
 
