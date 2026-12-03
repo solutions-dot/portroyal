@@ -127,7 +127,7 @@ cz=lambda f:f.calc_center_median()
 def side_arm(c):     # 0..1 position along the arm from shoulder to wrist, or None if not on the arm
     sx=1 if c.x>=0 else -1; a=Vector((SH.x*sx,SH.y,SH.z)); b=Vector((HA.x*sx,HA.y,HA.z)); d=b-a; t=(c-a).dot(d)/d.length_squared
     if t<-0.05 or t>1.15: return None
-    if (a+d*t-c).length>(0.15 if (P.get('era',1915)>=1800 and 0.1<t<0.7) else 0.11)*s: return None      # later eras: the relaxed arm bends at the elbow, so the cloth round the elbow is still the arm's
+    if (a+d*t-c).length>(0.15 if 0.1<t<0.7 else 0.11)*s: return None      # the relaxed arm bends at the elbow, so the cloth round the elbow is still the arm's. (Until 3 December 2026 this was only so from 1800: for 1690 to 1799 an elbow-length sleeve's lower end counted as the waist, and ease() pulled it 20 cm in towards the body, tearing the wedge spikes at the hips)
     if P.get('era',1915)>=1990 and t>0.25 and abs(c.x)<abs((a+d*t).x)*0.75: return None      # 1990 on: a point well inside the arm's line is the waist, not the arm (on a fuller figure the elbow's reach cut a hole in a top's side)
     return t
 def armcut(t,sx):    # plane across the arm at fraction t, keeping the shoulder side
@@ -174,7 +174,7 @@ def drape_front(bm):
             lo=min(lo,v.co.y)
             if v.co.y>lo:
                 k=max(0.0,min(1.0,(v.co.z-(WAIST+0.02))/0.10))   # full hang over the belly, gathered back in above the waistband
-                hang=lo+(v.co.y-lo)*0.15; v.co.y=v.co.y+(hang-v.co.y)*k*k
+                hang=lo+(v.co.y-lo)*0.15; v.co.y=v.co.y+(hang-v.co.y)*k*k*(1-sstep(SX*0.5,SX*0.8,abs(v.co.x)))      # (fading out toward the flank: it used to stop dead at 0.8 of the shoulder's width, so the side of the waist was pulled up to 6 cm forward while the cloth just outside it stayed put, and that tore a fan of long thin triangles between the waist and the sleeve, the wedge spikes at the hips of every 1690 to 1799 shirt without a coat; 3 December 2026)
     bm.normal_update()
 def smooth_edge(bm,iters=6,ok=None):
     # cuts made on part of the mesh leave a stair-stepped edge: relax each boundary vertex toward its two boundary neighbours
@@ -632,24 +632,13 @@ if not OLD:      # the ease comes after the bone weights are copied: each point 
             for _ in range(3): bmesh.ops.smooth_vert(bm,verts=sm,factor=0.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
             bm.normal_update(); bm.to_mesh(o.data); bm.free()
 def smooth_weights(o,sel,iters=5):
-    # bone weights are copied from the nearest skin, so where a loose sleeve passes the side of the chest some points follow the arm and their neighbours the ribs: the cloth tears into a zigzag when the arm swings.
-    # Averaging each point's weights with its neighbours' makes the cloth bend as one piece
-    me=o.data; nb={v.index:[] for v in me.vertices}
-    for e in me.edges: a,b=e.vertices; nb[a].append(b); nb[b].append(a)
-    W=[{g.group:g.weight for g in v.groups if g.weight>0} for v in me.vertices]; pick=[v.index for v in me.vertices if sel(v.co)]
-    for _ in range(iters):
-        N={}
-        for i in pick:
-            if not nb[i]: continue
-            acc={}
-            for j in nb[i]:
-                for g,w in W[j].items(): acc[g]=acc.get(g,0)+w/len(nb[i])
-            mix={g:0.5*W[i].get(g,0)+0.5*acc.get(g,0) for g in set(W[i])|set(acc)}; top=sorted(mix.items(),key=lambda x:-x[1])[:4]; tot=sum(w for g,w in top) or 1; N[i]={g:w/tot for g,w in top}
-        for i,d in N.items(): W[i]=d
-    for i in pick:
-        for gi_ in [g.group for g in me.vertices[i].groups]: o.vertex_groups[gi_].remove([i])
-        for g,w in W[i].items():
-            if w>0.002: o.vertex_groups[g].add([i],w,'REPLACE')
+    # Bone weights are copied from the nearest skin, so where a loose sleeve passes the side of the chest some points follow the arm and their neighbours the ribs: the cloth tears
+    # into a zigzag when the arm swings. Averaging each point's weights with its neighbours' makes the cloth bend as one piece.
+    # It is _smooth_bones, defined below, and nothing else. Until 3 December 2026 this function had a copy of its own that mixed the MakeHuman helper groups in with the bones:
+    # they carry weight 1 and crowded the bones out, leaving a point on the elbow with 0.07 of upper arm and no forearm, which the exporter scales back up to a whole upper arm.
+    # Beside a point that was half forearm, it flew apart when the elbow bent: the jagged cuffs and sleeve ends of every 1690 to 1799 shirt without a coat (owner: "look to the
+    # reason why it's so and rebuild").
+    _smooth_bones(o,sel,iters)
 def o_is_bone(o,gi): return o.vertex_groups[gi].name.startswith('mixamorig:')
 def _smooth_bones(o,sel,iters):      # like smooth_weights, but only the bone groups are read and written (the MakeHuman helper groups carry weight 1 and would crowd the bones out)
     me=o.data; nbr={v.index:[] for v in me.vertices}
