@@ -98,6 +98,12 @@ The owner saw jagged cuffs and spikes at both hips on the rowers of Shark Papers
 
 Check: the number of shirt faces with an edge over 5 cm went from 42 to 4 for `sp_seaman`; stretched edges in the rowing pose from 79 to 0. Every 1690 to 1799 body is repaired when it is rebuilt: Shark Papers and Pirates of Negril were rebuilt on 3 December 2026; Port Royal, Nanny Town, The Mad Master and any other game with such a shirt or coat get the fix at their next rebuild, and then need the rule 15 look.
 
+### The 1690 coat's neck facing and collar yoke follow the coat (3 December 2026)
+
+A dark bell-shaped patch showed on the back of Lewis Galdy's coat at the neck, and in every stride the skin and the collar yoke came 2 to 6 mm through the facing (`Body shows through CoatNeck` 32 points, worst 6.2 mm; `CollarYoke shows through CoatNeck`). Cause: the facing (`CoatNeck`) and the yoke under it took their weights from the skin, but the coat takes the chest's, so the three drifted apart whenever the shoulders or neck moved, and the facing stood proud of the coat as a differently shaded patch. Fixed in `tools/garvey/era.py`: both take the coat's own weights (`src=PART['coat']`, as the later coats' yoke already did), and the facing's rows lie on the coat as it is cut (a ray from the neck), its foot 3 mm inside it so only the part above the coat's edge shows. After the fix pn_bonny walking: Body through CoatNeck 1 point, 1.1 mm (was 32, 6.2 mm). Rebuilt: every coat body in Port Royal, Nanny Town, Pirates of Negril, Hutchinson, Shark Papers and Xaymaca.
+
+Left as it is, on purpose: seated, `Breeches shows through Coat` (7 to 8 mm) and `Breeches shows through CoatSkirt` (up to 30 mm) at the lap of every 1690 coat man. Looked at in galdy, mendes, constable, pn_barnet and pn_dillon from the front, three-quarter, side and back: the coat hangs open at the front, the thighs rise through the opening, and the red points lie on the edge of the opening, not on cloth that hides them. Giving the skirt's top front more of the thighs' weights (tried on pn_dillon and pn_barnet) moved the worst point from 28 to 22 mm and changed nothing the eye can see, so it was not kept. If the audit is to report 0 here, teach it the opening (`front_gap` in `era.py`) rather than change the cloth.
+
 ## Every body keeps its own shape: `fitRig` in `engine/anim.js` (21 November 2026)
 
 The owner: "his posture is horrible", "a curve in his spine", "everyone has this crooked lean". This was a fault in how clips reach bodies, in every game.
