@@ -365,3 +365,7 @@ The National Library of Jamaica's digital collection has street photographs to m
 ## Folklore chip
 
 Already added. Give this game `data-genres="folklore"`, `data-age="13"` and a `data-warn` note on its menu card (every Folklore story is Mature 13+).
+
+### Phone cost of Parade (3 December 2026)
+
+Measured with `renderer.info` (dev hook `__mb.renderInfo()`, 390x800): Parade from the start drew 790 pieces, the lane 48, the yard 77. Frame rate in a desktop headless browser says little about a phone, so draw calls are the number to watch. Parade now merges its still scenery with the shared `batchStill` (`engine/batch.js`): 790 became 180 from the start and 108 further along, with the same picture. The coffin, crowd root, shoe, rail strips, dusk crows, litter, dog and any hidden piece stay apart. The merge is off under `?test=...` (the audits read each piece's own shape) and `?nobatch`. Still to do: a real phone measurement with `?perf` on the live site.

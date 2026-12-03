@@ -18,6 +18,7 @@ import { makeCrow, makeFlier } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
 import { yardDog } from '../../../engine/dogs.js';
+import { batchStill } from '../../../engine/batch.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildParade(root) {
@@ -215,5 +216,8 @@ export function buildParade(root) {
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);
   const spots = { start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
+  /* the still street (shop rows, cars, trees, kerbs, railings) is merged into a few meshes: Parade drew about 790 pieces from the start and a phone struggled.
+     Everything that moves or is shown later stays apart; the checks that read each piece's own shape (?test=...) and ?nobatch turn this off. */
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [coffin, crowdRoot, shoe, tracks, dog, ...duskCrows, ...litter.map((l) => l.m)]); }
   return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe, litter, dog };
 }
