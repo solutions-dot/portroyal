@@ -283,7 +283,7 @@ function frontier() {
   for (const [x, z, h, sd] of [[-17, 9.4, 8, 3], [-3, -2, 7, 5], [20, 10, 9, 8]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, sd] of [[-24, 0, 21], [-23, 12, 22], [22, 14, 23], [-12, 15.5, 24]]) solid1(Q, palm(8 + (sd % 3), sd), x, z, 0.5, 0.5);
   scatter(Q.group, (i) => bush(i + 40, 0.9 + (i % 3) * 0.3), 22, [-27, -12, 27, 18], [[-26, -12, 24, 17]], 33);
-  scatter(Q.group, (i) => tree(6 + (i % 3), i + 70, i % 2), 16, [26, -34, 80, 26], [], 41);
+  scatter(Q.group, (i) => tree(6 + (i % 3), i + 70, i % 2), 16, [26, -34, 80, 26], [[50, -40, 70, -24]], 41);
   for (const [x, z, sd] of [[-6, 3.6, 1], [-2.4, 6.4, 2], [-12.6, 9.8, 3]]) {
     const h = add(Q, hen(sd), x, z, 0, sd * 1.7);
     Q.tickers.push((t) => h.userData.tick(t));
@@ -525,11 +525,11 @@ function frontier() {
   for (const [x, z, sd] of [[-5, 7.4, 51], [-3.2, 8.4, 52]]) add(Q, S.fern(0.6, sd), x, z);
   const herd = [[34, -2, 1.1, 0, "graze"], [37.6, 6.4, 3.6, 1, "stand"], [31.2, 11.8, 0.2, 2, "graze"], [41, -6.8, 2.8, 0, "lie"]];
   herd.forEach(([x, z, ry, c, pose], i) => add(Q, cow(COATS[c % COATS.length], pose, i + 1), x, z, 0, ry));
-  add(Q, cart(2.8, 1.5), 14.6, 3.6, 0, 0.4);
-  wall(Q, 14.6, 3.6, 2.9, 1.5);
+  add(Q, cart(2.8, 1.5), 14.6, 3.6);
+  wall(Q, 14.6, 3.6, 3.2, 1.7);
   add(Q, mule(), 17.2, 5.4, 0, 2.8);
-  for (const [x, z, sd] of [[16.6, -3.2, 1], [17.4, -2.4, 2]]) add(Q, S.grassStack(0.9), x, z);
-  solid1(Q, hamper(0xa8803c), -12.4, 1.2, 0.6, 0.6);
+  add(Q, S.grassStack(0.9), 15.4, -3.4);
+  solid1(Q, hamper(0xa8803c), -8.6, -1.8, 0.6, 0.6);
   solid1(Q, yamBasket(), -17.2, 5.6, 0.6, 0.6);
   solid1(Q, bucket(), -9.6, 6.6, 0.4, 0.4);
   add(Q, bananaBunch(0.9), -19.6, 3.0, 0.0);
@@ -547,7 +547,7 @@ function frontier() {
   box(0.07, 0.8, 0.07, W.WM.woodDark, 0.1, 0.8, 0, leaf);
   box(0.07, 0.8, 0.07, W.WM.woodDark, 1.8, 0.8, 0, leaf);
   add(Q, leaf, GATE.x + 2.2, GATE.z - 0.05, 0, Math.PI / 2 + 0.2);
-  for (const [x0, x1] of [[GATE.x - 8, GATE.x - 2.4], [GATE.x + 2.4, GATE.x + 8]]) {
+  for (const [x0, x1] of [[GATE.x - 8, GATE.x - 2.8], [GATE.x + 2.8, GATE.x + 8]]) {
     add(Q, S.postRail(x1 - x0, 1.2), (x0 + x1) / 2, GATE.z);
     wall(Q, (x0 + x1) / 2, GATE.z, x1 - x0, 0.3);
   }
