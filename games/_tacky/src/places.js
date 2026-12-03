@@ -787,12 +787,12 @@ function port() {
   person(Q, "clerk", "clerk", CLERK.x, CLERK.z - 0.9, 0, { kind: "watch", at: [-12, 8], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "mother", "mother", -9.2, 6.8, face(-9.2, 6.8, CLERK.x, CLERK.z), { kind: "watch", at: [CLERK.x, CLERK.z], idles: ["Sad1", "Idle"], react: ["HeadTurn"], every: [6, 10] });
   const rows = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rows.push([-17.4 + c * 2.0 + (r % 2) * 0.5, -1.6 + r * 2.0]);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) rows.push([-17.8 + c * 1.9 + (r % 2) * 0.5, -2.4 + r * 2.0]);   /* three rows well short of the clerk's table */
   rows.forEach(([x, z], i) => {
     const ry = face(x, z, CLERK.x, CLERK.z);
     const mat = cyl(0.32, 0.32, 0.05, solid(0xb09a62, 1), 0, 0.025, 0, grp(), 12);   /* a straw mat to sit on */
     addTo(then, mat.parent, x, z);
-    crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][(i + 2 * Math.floor(i / 6)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
+    crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][(i + 2 * Math.floor(i / 7)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
   });
   for (const [x, z, look] of [[-3.6, 10, "mb_soldier"], [-3.4, 0.6, "mb_soldier"], [-20.4, 9.6, "mb_soldier"]]) crowd(Q, look, x, z, face(x, z, -12, 4), { kind: "watch", at: [-12, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [60, 68], uniform: "militia" });
   crowd(Q, "mb_woman2", 12.4, 0.6, face(12.4, 0.6, MON.x, MON.z), { kind: "watch", at: [MON.x, MON.z], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10], when: [69, 73] });
@@ -925,7 +925,7 @@ function kingston() {
   strip(Q, 40, 30, std(T.dirt([6, 4], [170, 150, 112])), SP.x, SP.z, 0.01);
   const stake = grp();
   cyl(0.1, 0.12, 3.2, W.WM.woodDark, 0, 1.6, 0, stake, 6).userData.noAudit = true;   /* the stake stands in its logs */
-  for (const dx of [-0.55, 0.55]) {   /* logs heaped on both sides of the stake, which stands between them */
+  for (const dx of [-0.8, 0.8]) {   /* logs heaped on both sides of the stake, which stands between them */
     const logs = S.woodpile(0.9, 0.8);
     logs.position.set(dx, 0, 0);
     stake.add(logs);
