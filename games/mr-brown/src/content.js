@@ -207,30 +207,31 @@ export const STEPS = {
   14: { goal: 'To be continued: chapter 1 goes on to the lane.', wait: true, end: true },
 };
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the
-   thing moves; lines: what it means. The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
+   thing moves; lines: what it means; bed: the quiet score under a look that is a story film of its own (rule 16; scores/score-<bed>.mp3). The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
 export const LOOKS = {
   paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.45, 2.9], look: [-0.6, 0.95, 4.3], fov: 44 }, act: 2.6, line: 3,
     say: ['Tiny holds out the morning paper. The ink is still fresh.', 'THOUSANDS HUNT A COFFIN THAT NOBODY SAW.'], lines: ['This newspaper is made up for the game. The real reports are in the journal.'], page: 'paper' },
-  sky: { sound: 'wind', view: { p: [0, 1.6, 4.5], look: [0, 12.5, -2.5], fov: 58 }, act: 6, line: 3.4,
+  sky: { bed: 'story', sound: 'wind', view: { p: [0, 1.6, 4.5], look: [0, 12.5, -2.5], fov: 58 }, act: 6, line: 3.4,
     say: ['The school day begins. Overhead, John Crows turn slowly over Kingston.', 'They are only birds. They are always only birds.'], lines: [] },
   radio: { label: 'Listen to the radio', sound: 'riff', view: { p: [-0.4, 1.55, -0.2], look: [0.5, 1.15, -3.3], fov: 34 }, act: 7, line: 3.4,
     say: ['Weeks later, a shop radio crackles. A bass line walks in, and a drum.', 'A musician heard the story and wrote a song about it.'], lines: [], page: 'song' },
   tracks: { label: 'Look at the wheel marks', sound: 'wind', view: { p: [8.6, 1.0, 2.3], look: [10.6, 0.05, 0], fov: 42 }, act: 3.2, line: 3,
     say: ['In the dust of the road there are wheel marks.', 'One line. Then three. Then none.'], lines: ['Wheel marks in a road can mean many things. A cart, a bicycle, a barrow.'], page: 'record' },
-  dusk: { sound: 'wind', view: { p: [9.9, 3.0, -1.8], look: [9.9, 3.4, 4.7], fov: 50 }, act: 5, line: 3.2,
+  dusk: { bed: 'dusk', sound: 'wind', view: { p: [9.9, 3.0, -1.8], look: [9.9, 3.4, 4.7], fov: 50 }, act: 5, line: 3.2,
     say: ['By dusk the road is quiet. The John Crows settle on a roof, very ordinary.', 'One of them turns and looks at you. It does not say a word.'], lines: [] },
-  surge: { sound: 'steps', view: { p: [6, 1.3, 4.7], look: [-1, 1.3, -0.5], fov: 52 }, act: 4.5, line: 2.2,
+  surge: { bed: 'chase', sound: 'steps', view: { p: [6, 1.3, 4.7], look: [-1, 1.3, -0.5], fov: 52 }, act: 4.5, line: 2.2,
     say: ['The whole crowd turns at once.', 'Down the road it rolls like water: shoes, hats, a barrow, a laughing bus conductor.', 'Then, for a moment, everything goes quiet.'], lines: [] },
-  tale: { sound: 'wind', view: { p: [14, 1.5, 4.6], look: [14, 1.1, -0.4], fov: 46 }, act: 7, line: 3.2,
+  tale: { bed: 'tale', sound: 'wind', view: { p: [14, 1.5, 4.6], look: [14, 1.1, -0.4], fov: 46 }, act: 7, line: 3.2,
     say: ['This is how the crowd tells it.', 'A coffin on three wheels. Three John Crows in coats.', 'The little crow in red takes off his hat. "Excuse me. Do you know Mr Brown?"', 'A wheel rolls over a boy\'s foot. "Oh! So sorry."', 'Then the colour comes back. It is only a road.'], lines: [] },
   shoe: { label: 'Look at the shoe', sound: 'cloth', view: { p: [21.5, 0.8, 2.9], look: [21.55, 0.06, 1.5], fov: 42 }, act: 2.6,
     say: ['A single shoe lies in the road. Nobody came back for it.'], lines: ['Where the crowd went, it left shoes and a barrow of oranges.'], page: 'crowd' },
   crow: { label: 'Look at the John Crow', sound: 'cloth', view: { p: [4.7, 2.75, 7.9], look: [5.5, 2.55, 10], fov: 32 }, act: 2.6,
     say: ['A John Crow sits on the fence. It has been listening too.'], lines: ['John Crows are real birds. They keep towns clean.'] },
-  bell: { sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
+  bell: { bed: 'story', sound: 'bell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },
 };
 export const NAMES = { tiny: 'Tiny', wint: 'Mrs Wint', winnie3: 'Winnie', winnie: 'Winnie', lyn: 'Miss Lyn', ivy: 'Granny Ivy', dell: 'Auntie Dell', hinds: 'Mr Hinds', cecil: 'Cecil', dawn: 'Dawn', winnie2: 'Winnie' };
+export const PEOPLE = NAMES;   /* the speaker of each FLAVOUR line, for the voice tools (tools/audio/again-cast.mjs) */
 
 /* ---------- what ui.js shows: the title, chapters, journal and sources (the same shapes as every game) ---------- */
 export const TITLE = 'Mr Brown, 1970';
@@ -252,7 +253,7 @@ export const SOURCES = {
 };
 /* journal pages: simple (short sentences) and deeper ("Dig deeper"). Fictional people are named as fictional (CLAUDE.md rule 3). */
 export const JOURNAL = [
-  { id: 'joy', title: 'Joy and her friends', simple: ['You are Joy Clarke, twelve, a schoolgirl in Kingston.', 'Winnie is your cousin. He loves a big story.'], deeper: ['Joy, Winnie, Miss Lyn and Granny Ivy are fictional.', 'Tiny the newsboy and Mrs Wint the neighbour are fictional too.', 'The school yard in this game is a general picture of a Kingston school, not a real school.', 'The words the people say are made up. The rumour they talk about was real.'] },
+  { id: 'joy', title: 'Joy and her friends', simple: ['You are Joy Clarke, twelve, a schoolgirl in Kingston.', 'Winnie is your cousin. He loves a big story.'], deeper: ['Joy, Winnie, Miss Lyn and Granny Ivy are fictional.', 'Tiny the newsboy and Mrs Wint the principal are fictional too.', 'The school yard in this game is a general picture of a Kingston school, not a real school.', 'The words the people say are made up. The rumour they talk about was real.'] },
   { id: 'rumour', title: 'The rumour', simple: ['In late October 1970 a rumour ran through Kingston.', 'People said a coffin with three wheels was rolling about, with John Crows on it.', 'The crows were asking for a Mr Brown.'], deeper: ['The Daily Gleaner printed reports of crowds looking for the coffin on 28 and 29 October 1970.', 'Some writers say it happened in the 1960s. The earliest newspaper mention found is October 1970 (Williams, 2024).', 'Nobody has ever shown that the coffin was real. No one knows who Mr Brown was.'], source: 'gleaner' },
   { id: 'crows', title: 'John Crows', simple: ['John Crows are real birds. In English they are turkey vultures.', 'They eat dead animals, so they keep towns clean.', 'In the rumour, John Crows ride the coffin.'], deeper: ['The number of crows changes with who tells it: two, three or four.', 'One witness story had one crow in a red coat and two big ones in black coats. That is a story people told, not something anyone proved.'], source: 'gleaner' },
   { id: 'horse', title: 'The Three-Foot Horse', simple: ['Duppies are spirits in Jamaican stories.', 'The Three-Foot Horse is one of the duppies people told about long ago.'], deeper: ['The folklorist Martha Beckwith wrote about the Three-foot Horse and other duppies in her book Black Roadways (1929).', 'Granny Ivy is fictional. What she says about her mother is imagined.'], source: 'beckwith' },

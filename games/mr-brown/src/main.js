@@ -40,6 +40,7 @@ const TALK_MAP = new Map(Object.entries(TALKS)), TALKS1 = (id) => TALK_MAP.get(i
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
+const AUTO = DEV && new URLSearchParams(location.search).has('auto');   /* dev only: the autoplayer (?auto=N) skips the look films (engine/lookshot.js quick) */
 soundPref('mr-brown-sound');
 onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '. Please reload the page.'; });
 
@@ -215,14 +216,14 @@ const LS = createLookShot({
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
   speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
-  sound: (n) => (n === 'riff' ? riff() : lookSound(n)), quick: () => false, reduced: false, home: homeEye,
+  sound: (n) => (n === 'riff' ? riff() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 /* what each look moves (0 as found, 1 changed): the yard's crow and bell, the road's coffin and shoe */
 const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe, tracks: PAR.reveal.tracks, dusk: PAR.reveal.dusk, paper: Y.reveal.paper, radio: LANE.reveal.radio };
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
-  await LS.play({ view: L.view, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
   await LS.back(); unlock(L.page || 'crows'); STORY.done(id);
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
@@ -249,16 +250,16 @@ const surgeAt = (k) => {
 };
 async function surgeThenTale() {
   const S1 = LOOKS.surge, T = LOOKS.tale; busy = true; surging = true;
-  await LS.play({ view: S1.view, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
+  await LS.play({ view: S1.view, bed: S1.bed, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
   await LS.back(); PAR.crowdRoot.visible = false; surging = false; showLitter(true);
   canvas.style.filter = 'sepia(.75) saturate(.55) contrast(1.08) brightness(.95)';   /* the crowd's tale is told in grey-gold light, so you always know it is the telling (docs/games/folklore.md) */
-  await LS.play({ view: T.view, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
-  canvas.style.filter = ''; await LS.back(); unlock('crowd'); setStage(33);
+  await LS.play({ view: T.view, bed: T.bed, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
+  canvas.style.filter = ''; await LS.back(); busy = false; unlock('crowd'); setStage(33);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
   const L = LOOKS.bell; turnRoad = true;
-  await LS.play({ view: L.view, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
+  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
   await LS.back(); turnRoad = false; unlock('rumour'); setStage(14);
 }
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].place === place) { lookAt(id); return; } };
@@ -315,8 +316,8 @@ function riff() {
 }
 async function skyLook() {
   const L = LOOKS.sky; busy = true;
-  await LS.play({ view: L.view, reveal: Y.reveal.sky, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
-  await LS.back(); setStage(54);
+  await LS.play({ view: L.view, bed: L.bed, reveal: Y.reveal.sky, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); busy = false; setStage(54);
 }
 function songCard() {
   card('A song is made', ['A musician named Glen Adams heard the story of the coffin and wrote a song. Lee Perry produced it, and The Wailers recorded it at Randy\'s in Kingston in 1970.', 'It sold about 15,000 copies in Jamaica.', 'The music you heard is original. It is not the real song.'], [['Go on', () => setStage(62)]]);
@@ -332,14 +333,14 @@ function startChapter4() {
 }
 function runSort() {
   keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
-  runQuiz({ title: WHY.title, items, sound: uiSound, fast: false }).then(() => {
+  runQuiz({ title: WHY.title, items, sound: uiSound, fast: AUTO }).then(() => {
     card('Why did it spread so fast?', ['Auntie Dell has a Mr Brown at number nine. Cecil, Mr Hinds and Winnie each know one too.', 'A rumour about someone you know travels quickly.', 'This is the game\'s own guess. Nobody has ever shown why this one ran so far.'], [['Go on', () => setStage(42)]]);
   });
 }
 async function duskLook() {
   const L = LOOKS.dusk; busy = true;
-  await LS.play({ view: L.view, reveal: PAR.reveal.dusk, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
-  await LS.back(); setStage(44);
+  await LS.play({ view: L.view, bed: L.bed, reveal: PAR.reveal.dusk, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); busy = false; setStage(44);
 }
 function chapterEnd4() {
   setTimeout(() => card('Chapter 4 is finished!', ['Nobody saw it. Everybody has a story.', 'Now it is morning, and the story is in print.'], [['Chapter 5: The Morning Paper', startChapter5], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -351,7 +352,7 @@ function chapterEnd3() {
   setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Now you find out what people really saw.'], [['Chapter 4: Nobody Saw It', startChapter4], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd2() {
-  setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Chapter 3 is still being made.'], [['Chapter 3: The Chase', startChapter3], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Now you follow it to Parade.'], [['Chapter 3: The Chase', startChapter3], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd() {
   setTimeout(() => card('Chapter 1 is finished!', ['The word is out, and it is already running down the road.', 'Now you help it travel.'], [['Chapter 2: Pass the Word', startChapter2], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -374,9 +375,45 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
+  if (DEV) { window.__mb = { state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay }; devTests(); if (AUTO) runAuto(); }
 });
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
+
+/* ---------- dev builds only: the autoplayer, a scripted playthrough (docs/TESTING.md, section 3). ?auto=N plays from chapter N, &one stops after it.
+   It clicks through cards, dialogue and the sort, stands at each need and does it (a talk, a look, the walk to Parade), logs every stage and any
+   error, and writes STALL if nothing changes for 20 seconds. The looks are skipped (quick), as every game's autoplayer does. ---------- */
+async function autoplay({ first = 1, one = false, log = [] } = {}) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), vis = (id) => { const e = $(id); return !!e && !e.hidden; };
+  const errs = []; addEventListener('error', (e) => errs.push(String(e.message))); addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)));
+  $('start').click(); await sleep(300);
+  if (first > 1) { closeAll(); [null, null, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6][first](); }
+  let last = -1, still = 0, ch = first;
+  for (;;) {
+    await sleep(120);
+    if (errs.length) { log.push(...errs.map((e) => 'ERROR ' + e)); errs.length = 0; }
+    if (stage !== last) { log.push(`stage ${stage} (${place}): ${$('goal').textContent.trim()}`); last = stage; still = 0; } else if ((still += 120) > 20000) { log.push('STALL at stage ' + stage); return { ok: false, why: 'stall at stage ' + stage, stalls: ['stage ' + stage] }; }
+    const qn = $('quiznext'), qp = $('quizpanel');
+    if (qp && !qp.hidden) { const b = [...document.querySelectorAll('#quizopts button:not(:disabled)')][0]; if (b) b.click(); else if (qn && !qn.hidden) qn.click(); still = 0; continue; }
+    if (vis('card')) {
+      const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t);
+      if (/^Mr Brown, 1970 is finished/.test(t)) return { ok: true };
+      if (/is finished!$/.test(t)) { if (one) return { ok: true }; ch++; }
+      b.click(); still = 0; continue;
+    }
+    if (vis('dialogue')) { $('next').click(); continue; }
+    if (busy || LS.on || talking) continue;
+    const pk = STORY.pick(); if (!pk) continue;
+    if (P[pk.id]) { const p = P[pk.id]; state.x = p.x + 1.2; state.z = p.z; startTalk(p); }
+    else if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); }
+    else if (pk.id === 'parade') { state.x = 27; state.z = 0; }
+  }
+}
+async function runAuto() {
+  const q = new URLSearchParams(location.search), log = [], t0 = performance.now();
+  const r = await autoplay({ first: Math.max(1, Math.min(6, Number(q.get('auto')) || 1)), one: q.has('one'), log });
+  log.push(`AUTO ${r.ok ? 'END' : 'FAILED: ' + r.why} at stage ${stage} after ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  const el = $('autolog'); el.hidden = false; el.textContent = log.join('\n'); document.title = r.ok ? 'AUTO END' : 'AUTO STALL';
+}
 
 /* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
 async function devTests() {

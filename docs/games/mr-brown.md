@@ -87,10 +87,10 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 **Faults seen by eye in the first slice (not yet fixed):**
 - The talk box still hides the speaker's lower body (the chest and hands show above it, as the standard intends).
 - **The John Crow is a stand-in** made of boxes, spheres and a cylinder neck (`src/yard.js`): it must be modelled on photographs of a real turkey vulture (rule 3) and rigged.
-- **The Bell is played as a look** (`engine/lookshot.js`), and a look has no music bed by design (`noBed` in the engine), so rule 16 does not apply to it as it stands. If the owner wants it as a true film (the script calls it a cinematic) it needs the film director and an original score (`engine/filmvoice.js` `syncScore`, `tools/audio/make-score.py`). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
+- **The Bell is played as a look** (`engine/lookshot.js`), and since 3 December 2026 it plays its own quiet score under it (`bed: 'story'`, see "Voices, lip sync, music and the autoplayer" below). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
 - The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
 - The fence reads as a dark grey wall in the distance.
-- No voices yet. (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
+- Voices: done 3 December 2026 (see below). (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
 
 **Checks wired (2 December 2026, dev build):** `?test=audit` (place audit) reports 0 for the yard after three real faults were fixed (a floating board, a bell hanging inside its post, a flavour line naming another person); `?test=flow` reports FLOW 0; `?test=layout` reports 0 at 390x800, 667x375, 800x500 and 1280x720 (play, dialogue, look bars, card, and the Journal, Chapters and credits panels on top); `?test=held` has nothing to check yet. `?test=skin` prints the face colours in the game's light: Winnie mean 119,78,51; Miss Lyn 117,79,54; Granny Ivy 114,75,51 (skin factor 1.55). **Not yet compared with the target in `docs/PIPELINE.md` ("Skin")**, so skin is not signed off. **Not wired yet:** `cloth`, `walkers`, `resume`, and the autoplayer.
 
@@ -232,7 +232,34 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 **Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
 
-**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Still to do: a trailer, voices and a score (rules 16 to 18), and the autoplayer.
+**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Voices, scores, lip sync and the autoplayer were added on 3 December 2026 (below). No trailer yet: the owner said not to make one for now (3 December 2026).
+
+## Voices, lip sync, music and the autoplayer (3 December 2026)
+
+**Every line is spoken.** 106 clips, recorded with Cartesia from the owner's saved voices, one voice per person (`tools/audio/mr-brown-cast.mjs`, which writes `voice-cast.json` for the people and `voice-lines.json` for the Narrator):
+
+| Person | Voice | Note |
+|---|---|---|
+| Winnie | Young jamaican boy | fictional |
+| Miss Lyn | Woman generic | fictional |
+| Granny Ivy | Mom (older lady) | fictional |
+| Auntie Dell | Shauna (middle aged woman) | fictional |
+| Mr Hinds | Winston Stona | fictional |
+| Cecil | Spragga | fictional |
+| Dawn | Small girl child | fictional |
+| Tiny | Aiden (young boy) | fictional |
+| Mrs Wint | Faye Ellington | fictional |
+| The Narrator | Narrator | the look lines, the two cards that are read (the song, the sort's answer), the Start again card, and the sort's own lines |
+
+Joy is the player and is silent. A line's tone follows its `mood` (a happy line is lifted, an afraid or sad one slower). The talk-again lines (`FLAVOUR`) are recorded too: `content.js` exports `PEOPLE` so `tools/audio/again-cast.mjs` knows who says them. The shared lines (quiz replies and scores, the end line) were copied in with `tools/audio/shared-voice.mjs` and `quiz-lines.mjs --shared`. Every clip is at -19 LUFS (`balance-dir.mjs`), and `node tools/audio/coverage.mjs mr-brown` reports 72 lines with a recording and 0 without. **Not yet listened to by the owner.**
+
+**Lip sync.** `voices/lips.json` holds 69 lip tracks (one per character clip), made by `tools/audio/lipsync.mjs` with Vosk word times. The engine (`engine/gesture.js` and `engine/face.js`) moves the speaker's mouth from them with no game code. Checked in a browser with sound on: Winnie's first line plays its 2.85 s clip and his mouth opens and closes through it (0 to 0.62), not just once.
+
+**Music (rule 16).** Four original scores, synthesised by `python3 tools/audio/make-score.py mr-brown` (no samples, nothing licensed), mono 32 kbps, peak -13.2 dB: `story` (B dorian, soft bells, for the Bell and the morning sky), `chase` (minor, quicker, a slow tremolo, for the crowd surge), `tale` (phrygian, a little uncanny, never frightening, for the crowd's tale) and `dusk` (minor, low, no bells). These five looks are story films of their own, so each passes `bed` to `engine/lookshot.js` (new, 3 December 2026: a look with a `bed` plays that score under it through the shared player, ducked under a voice and stopped on skip and back). The plain looks (the crow, the shoe, the paper, the wheel marks) have no bed, as in every game, and the radio has its own riff. **Not yet listened to.**
+
+**Autoplayer.** `?auto=N` (dev build) plays from chapter N to the end, `&one` stops after one chapter: it clicks through cards, dialogue and the sort, does each need where it is, logs every stage and any error, and writes STALL after 20 quiet seconds. It found a real fault: after the Surge and Tale, the morning sky and the dusk look, nothing cleared `busy` when a look was skipped, so the game would hang there. That is fixed. Run on 3 December 2026: all six chapters, no errors, "AUTO END".
+
+**Two text fixes:** the Chapter 2 card said "Chapter 3 is still being made" (it is playable: it now says "Now you follow it to Parade"), and the journal called Mrs Wint "the neighbour" (she is the principal).
 
 ## Research for the 1970 look (so far)
 
