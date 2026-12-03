@@ -207,7 +207,7 @@ const PALMS = new WeakMap();   /* model -> { Left, Right: the palm's outward nor
 /* The palm's outward normal, world space. Found once from the thumb (the side the fingers fold to) and then kept in the hand bone's own frame: deriving it from the
    thumb every frame made it flip as the arm moved, and the fingers curled one way, then the other, 40 degrees a frame (owner, 30 November 2026: "the fist is doing a
    weird spinning motion"). */
-function palmNormal(model, side) {
+export function palmNormal(model, side) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1');
   if (!hand || !idx || !mid || !pky) return null;
   const hq = wq(hand); let rec = PALMS.get(model); if (!rec) PALMS.set(model, (rec = {}));

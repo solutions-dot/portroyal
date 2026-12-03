@@ -39,7 +39,7 @@ for (const f of files) {
           const ts = v.clone().sub(sh).dot(dir), off = v.clone().sub(sh).addScaledVector(dir, -ts).length();   /* how far down the arm from the shoulder, and how far out from its line */
           if (other > 0.001 && !(ts > 0.12 && off < 0.085)) continue;   /* shared with the body: only where it is plainly on the arm (the sleeve's underside), not the armhole */
           const t = v.clone().sub(el).dot(dir); if (t < -0.08 && other <= 0.001) continue;   /* the sleeve above the elbow, moved by the upper arm alone, is left as it is */
-          const wf = sm(-0.07, 0.09, t);
+          const wf = sm(-0.08, 0.17, t);
           JA.setElement(i, [ia, ifo, 0, 0]); WA.setElement(i, [1 - wf, wf, 0, 0]); changed++;
         }
       }

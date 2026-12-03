@@ -604,6 +604,8 @@ function clFolds(id, clipName, at, P, out, where) { if (!/^(CoatSkirt|JacketSkir
   const agree = (M, t) => { let x = 0, y = 0, z = 0; for (const o of nb[t]) { x += M[o * 3]; y += M[o * 3 + 1]; z += M[o * 3 + 2]; } return M[t * 3] * x + M[t * 3 + 1] * y + M[t * 3 + 2] * z; };
   for (let t = 0; t < nb.length; t++) { if (nb[t].length < 2) continue; if (agree(N, t) < -0.5 * nb[t].length && agree(N0, t) > 0) { n++; wt = t; } }
   if (n >= 3) { const v = P.idx[wt * 3] * 3; out.lines.push(`${id} ${clipName}@${at}: ${P.name} folds over itself: ${n} faces` + (where ? ` at x ${P.pos[v].toFixed(3)} y ${P.pos[v + 1].toFixed(3)} z ${P.pos[v + 2].toFixed(3)}` : '')); out.points += n; } }
+/* the bones that carry a point of a part, with their shares, for the lines that say where (dev) */
+function clBones(P, i) { const g = P.o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bn = P.o.skeleton.bones; if (!si || !sw) return '?'; const o = []; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > 0.02) o.push(bn[si.getComponent(i, k)].name.replace(/^mixamorig:?/, '') + ':' + sw.getComponent(i, k).toFixed(2)); return o.join(' '); }
 function clJagged(id, clipName, at, P, sc, out, where, covers) { if (/^(Body|Skin|Sock|Lining)$/.test(P.name) || /Hair|Eye|Brow|Lash|Teeth|Tongue|Bun|Puff|Sole/.test(P.name)) return;
   const E = clEdges(P), A = P.pos, L = (X, i, j) => Math.hypot(X[i * 3] - X[j * 3], X[i * 3 + 1] - X[j * 3 + 1], X[i * 3 + 2] - X[j * 3 + 2]);
   let n = 0, worst = 0, wi = -1;
@@ -611,7 +613,7 @@ function clJagged(id, clipName, at, P, sc, out, where, covers) { if (/^(Body|Ski
     const x = A[i * 3] - (A[j * 3] + A[k * 3]) / 2, y = A[i * 3 + 1] - (A[j * 3 + 1] + A[k * 3 + 1]) / 2, z = A[i * 3 + 2] - (A[j * 3 + 2] + A[k * 3 + 2]) / 2, e = Math.hypot(x, y, z);
     const R = P.ref; let e0 = 0; if (R) { const x0 = R[i * 3] - (R[j * 3] + R[k * 3]) / 2, y0 = R[i * 3 + 1] - (R[j * 3 + 1] + R[k * 3 + 1]) / 2, z0 = R[i * 3 + 2] - (R[j * 3 + 2] + R[k * 3 + 2]) / 2; e0 = Math.hypot(x0, y0, z0); } else continue;   /* measured against the same edge standing in Idle: corners built in (a collar's ends) are not teeth */
     if (e - e0 > 0.004 * sc && e > 0.6 * L(A, j, k) && !covers(A, i)) { n++; if (e - e0 > worst) { worst = e - e0; wi = i; } } }   /* a smooth edge passes close to the line between a point's neighbours; a tooth stands out by more than half the gap between them */
-  if (n) { out.lines.push(`${id} ${clipName}@${at}: ${P.name} edge is jagged: ${n} points, worst ${(worst / sc * 1000).toFixed(1)} mm` + (where ? ` at x ${A[wi * 3].toFixed(3)} y ${A[wi * 3 + 1].toFixed(3)} z ${A[wi * 3 + 2].toFixed(3)}` : '')); out.points += n; out.worst = Math.max(out.worst, worst / sc * 1000); }
+  if (n) { out.lines.push(`${id} ${clipName}@${at}: ${P.name} edge is jagged: ${n} points, worst ${(worst / sc * 1000).toFixed(1)} mm` + (where ? ` at x ${A[wi * 3].toFixed(3)} y ${A[wi * 3 + 1].toFixed(3)} z ${A[wi * 3 + 2].toFixed(3)} (point ${wi}, bones ${clBones(P, wi)})` : '')); out.points += n; out.worst = Math.max(out.worst, worst / sc * 1000); }
 }
 export function auditCloth(id, body, { poses = [['Idle', 0.3]], after = null, skip = null, where = false, marks = null, played = null } = {}) {   /* played: the clips the game really plays on this body; the extra seated, kneeling and walk poses added below are only checked when listed (null: all) */
   const given = poses;

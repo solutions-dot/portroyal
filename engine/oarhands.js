@@ -8,7 +8,7 @@
                the nearest one, so the same call serves a right- or left-sided paddler
    strokeLean(phase, k)   the lean for a stroke phase in radians (forward at the catch, back at the finish), k its size */
 import * as THREE from 'three';
-import { reachTo } from './grip.js';
+import { reachTo, palmNormal, relaxHand } from './grip.js';
 
 export const strokeLean = (phase, k = 0.32) => k * Math.cos(phase);
 const SPINE = ['mixamorigSpine', 'mixamorigSpine1', 'mixamorigSpine2'];
@@ -128,6 +128,7 @@ export function armTo(model, side, T, pole) {
 export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null } = {}) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), tip = B('HandMiddle3');
   if (!hand || !idx || !mid || !pky) return reachTo(model, side, P);
+  palmNormal(model, side);   /* the palm's side is read once, here, from the clip's own natural pose, before the arm is moved */
   for (let it = 0; it < 3; it++) {
     if (pole) armTo(model, side, it === 0 ? P : _f3.clone(), pole);   /* the elbow where the game aims it */
     else { reachTo(model, side, it === 0 ? P : _f3.clone()); model.updateMatrixWorld(true);
@@ -135,16 +136,10 @@ export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = nu
     /* turn the hand: the line of the knuckles along the shaft (whichever way round turns the wrist less) */
     const w = wpos(idx, _f1).sub(wpos(pky, _f2)).normalize(), want = dir.clone().normalize(); if (w.dot(want) < 0) want.negate();
     if (it === 0) { const full = new THREE.Quaternion().setFromUnitVectors(w, want), ang = 2 * Math.acos(Math.min(1, Math.abs(full.w))); turnW(hand, ang > maxTurn ? new THREE.Quaternion().slerp(full, maxTurn / ang) : full); }   /* a wrist turns only so far */
-    /* the fingers round it, from the clip's pose (as engine/grip.js grip() closes a fist) */
-    const H = wpos(hand, new THREE.Vector3()), M = wpos(mid, new THREE.Vector3()), f = M.clone().sub(H).normalize(), w2 = wpos(idx, _f1).sub(wpos(pky, _f2)).normalize();
-    const th = B('HandThumb2') || B('HandThumb1'); let n = new THREE.Vector3().crossVectors(w2, f).normalize(); if (th && n.dot(wpos(th, _f2).sub(M)) < 0) n.negate();
-    const axis = new THREE.Vector3().crossVectors(f, n).normalize();
-    for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) [1.0, 1.35, 0.9].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (!b) return; const u = b.userData;
-      if (u.fistQ && b.quaternion.angleTo(u.fistQ) < 1e-5) return;   /* still curled from before: the clip did not reset it */
-      turnW(b, _fq.setFromAxisAngle(axis, a * curl)); u.fistQ = b.quaternion.clone(); });
-    const t1 = B('HandThumb1'), t3 = B('HandThumb3'), i2 = B('HandIndex2');
-    if (t1 && t3 && i2 && !(t1.userData.fistQ && t1.quaternion.angleTo(t1.userData.fistQ) < 1e-5)) { const td = wpos(t3, _f1).sub(wpos(t1, _f2)).normalize(), tw = wpos(i2, new THREE.Vector3()).sub(wpos(t1, _f2)).normalize(), ax = new THREE.Vector3().crossVectors(td, tw);
-      if (ax.lengthSq() > 1e-6) turnW(t1, _fq.setFromAxisAngle(ax.normalize(), Math.min(0.7, td.angleTo(tw) * 0.8))); t1.userData.fistQ = t1.quaternion.clone(); }
+    /* the fingers and thumb round it, made from their rest pose every call with the palm's side kept in the hand's own frame (engine/grip.js relaxHand). This block
+       used to find the palm's side from the thumb every frame, so for one hand it flipped from frame to frame and the fingers curled one way, then the other,
+       the splayed, twisted hands of the Shark Papers' oarsmen (owner, 3 December 2026: "the hands on the grip are all messed up"). */
+    relaxHand(model, side, curl, { fist: true });
     model.updateMatrixWorld(true);
     /* the shaft through the middle of the fist: half way from the middle knuckle to the curled middle finger's tip */
     const gc = tip ? wpos(mid, new THREE.Vector3()).lerp(wpos(tip, new THREE.Vector3()), 0.5) : wpos(mid, new THREE.Vector3());
