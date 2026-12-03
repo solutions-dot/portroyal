@@ -130,6 +130,9 @@ function setPlace(name) {
   renderBoard();
 }
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
+/* the title screen's picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows"): the road at Parade with the coffin
+   of the telling and its three crows, as on the menu card (menu/mr-brown.jpg), in plain daylight, the coffin rocking a little so the wheels turn and the crows' heads move. It ends when the player starts. */
+const TITLE = { on: false, p: [16.1, 1.45, 2.3], look: [16.4, 0.85, -0.4] };
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
@@ -479,6 +482,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   for (const [b, g] of Object.entries(byBase)) applyClothFixes(g.scene, CLOTH_FIX[b]);   /* the few skin points that poke through a shirt are pulled back (engine/clothfix.js) */
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
+  if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (DEV) { window.__mb = { clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
@@ -491,7 +495,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
       return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
-function begin() { if (state.started) return; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
+function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
 $('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else startChapter1(); };
 
 /* ---------- dev builds only: the autoplayer, a scripted playthrough (docs/TESTING.md, section 3). ?auto=N plays from chapter N, &one stops after it.
@@ -668,7 +672,11 @@ function frame(t) {
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }   /* a look drives the camera */
-  camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
+  if (TITLE.on && state.started) { TITLE.on = false; PAR.reveal.tale(0); }
+  if (TITLE.on) {   /* the title's view: the coffin rocks a little and the camera drifts slowly */
+    const ts = t / 1000; PAR.reveal.tale(0.4 + 0.035 * Math.sin(ts * 0.45));
+    camera.position.set(TITLE.p[0] + Math.sin(ts * 0.11) * 0.45, TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0] + Math.sin(ts * 0.11) * 0.2, TITLE.look[1], TITLE.look[2]);
+  } else { camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
   SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);   /* the shared graded picture (engine/look.js) through the shared frame draw */
 }
 requestAnimationFrame(frame);
