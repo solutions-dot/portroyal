@@ -602,7 +602,7 @@ async function devTests() {
     n += bad; out.push('AMBIENT ' + bad, ...lines);
   }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
-    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
+    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); p.m.visible = true; if (p.m.userData.anim) p.m.userData.anim.mx.update(0.3); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
   }
   if (test === 'layout' || all) {   /* open each UI state and check no two visible things overlap, nothing is cut off or off the screen (docs/TESTING.md). Run at 390x800, 667x375, 800x500 and 1280x720. */
     const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
