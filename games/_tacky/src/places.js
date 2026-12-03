@@ -512,9 +512,9 @@ function frontier() {
     Q.light = TITLE;
     const n = Q.people?.find((p) => p.id === "tacky");
     if (n) {
-      n.x = 5.6; n.z = 9.4;
-      n.m.position.set(5.6, 0, 9.4);
-      n.m.rotation.y = face(5.6, 9.4, 9, -8);
+      n.x = 5.0; n.z = 9.2;
+      n.m.position.set(5.0, 0, 9.2);
+      n.m.rotation.y = face(5.0, 9.2, 9, -8);
       n.m.visible = true;
     }
   };
