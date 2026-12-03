@@ -925,11 +925,7 @@ function kingston() {
   strip(Q, 40, 30, std(T.dirt([6, 4], [170, 150, 112])), SP.x, SP.z, 0.01);
   const stake = grp();
   cyl(0.1, 0.12, 3.2, W.WM.woodDark, 0, 1.6, 0, stake, 6).userData.noAudit = true;   /* the stake stands in its logs */
-  for (const dx of [-0.8, 0.8]) {   /* logs heaped on both sides of the stake, which stands between them */
-    const logs = S.woodpile(0.9, 0.8);
-    logs.position.set(dx, 0, 0);
-    stake.add(logs);
-  }
+  /* the fire (hearthFire, below) is the heap of logs round the foot of the stake */
   add(Q, stake, SP.x, SP.z);
   const fire = hearthFire({ s: 3.4 });
   fire.position.set(SP.x, 0, SP.z);
