@@ -542,10 +542,10 @@ function frontier() {
   add(Q, tree(9, 93, 0), 66, -32);
   /* the gate: an open leaf and a short fence each side, so the track runs through a gate and not between two posts */
   const leaf = grp();
-  box(1.9, 0.07, 0.07, W.WM.woodDark, 0.95, 0.5, 0, leaf);
-  box(1.9, 0.07, 0.07, W.WM.woodDark, 0.95, 1.15, 0, leaf);
-  box(0.07, 0.8, 0.07, W.WM.woodDark, 0.1, 0.8, 0, leaf);
-  box(0.07, 0.8, 0.07, W.WM.woodDark, 1.8, 0.8, 0, leaf);
+  box(1.7, 0.07, 0.07, W.WM.woodDark, 1.15, 0.5, 0, leaf);
+  box(1.7, 0.07, 0.07, W.WM.woodDark, 1.15, 1.15, 0, leaf);
+  box(0.07, 0.8, 0.07, W.WM.woodDark, 0.32, 0.8, 0, leaf);
+  box(0.07, 0.8, 0.07, W.WM.woodDark, 1.95, 0.8, 0, leaf);
   add(Q, leaf, GATE.x + 2.2, GATE.z - 0.05, 0, Math.PI / 2 + 0.2);
   for (const [x0, x1] of [[GATE.x - 8, GATE.x - 2.8], [GATE.x + 2.8, GATE.x + 8]]) {
     add(Q, S.postRail(x1 - x0, 1.2), (x0 + x1) / 2, GATE.z);
