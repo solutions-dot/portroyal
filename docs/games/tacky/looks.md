@@ -66,7 +66,7 @@ Status: **S** sourced (a source for that very thing), **P** partly (a source for
 
 ## What the first build uses (3 December 2026): every stand-in, named
 
-The first playable build is in `games/_tacky/`. It is **not on the menu** until the owner says so. These are the things it shows that are **not** modelled on a source for that very thing. Each is to be replaced, in this order of how much a player sees it:
+The first playable build is in `games/tacky/`. It is **not on the menu** until the owner says so. These are the things it shows that are **not** modelled on a source for that very thing. Each is to be replaced, in this order of how much a player sees it:
 
 | In the game | What it really is | To do |
 |---|---|---|
@@ -89,7 +89,7 @@ The first playable build is in `games/_tacky/`. It is **not on the menu** until 
 | The monument, wreaths, ixora | After the owner's photograph; the plaque is in the real words | Check against the owner's photograph |
 | Mama's basket, the powder bag | A general basket; a small tied bag | Only the kind is sourced (Long) |
 | The act page | A drawn page with the real heading wording and the clause quoted in the real words | The real manuscript image (Brown fig. 6.1) once rights are checked |
-| Voices, music | Voices: none yet (`engine/storyvoice.js` leaves a missing clip silent). Music: original synthesised beds for all ten films (`tools/audio/make-score.py _tacky`), not yet heard by the owner | Voices per rules 17 and 18; tune the scores by ear |
+| Voices, music | Voices: none yet (`engine/storyvoice.js` leaves a missing clip silent). Music: original synthesised beds for all ten films (`tools/audio/make-score.py tacky`), not yet heard by the owner | Voices per rules 17 and 18; tune the scores by ear |
 
 ## Clothing of enslaved people, 1760: first research pass (4 December 2026)
 

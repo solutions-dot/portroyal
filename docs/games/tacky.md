@@ -1,6 +1,6 @@
-# Easter Monday, 1760 (working title): Tacky's War (`games/_tacky/`, first playable build 3 December 2026, not on the menu)
+# Easter Monday, 1760 (working title): Tacky's War (`games/tacky/`, first playable build 3 December 2026, not on the menu)
 
-Planned on 2 December 2026 with the owner. **First build (3 December 2026):** six chapters, four places (Frontier, the hills, Port Maria with the 2026 monument, Kingston with the Parade and Spring Path), journal, quiz and recap, built on the Morant Bay shell with its bodies as stand-ins (no Blender here), no voices and no scores yet. Every stand-in is named in `docs/games/tacky/looks.md`, "What the first build uses". It is built in a folder that starts with `_` (`games/_tacky/`) so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
+Planned on 2 December 2026 with the owner. **First build (3 December 2026):** six chapters, four places (Frontier, the hills, Port Maria with the 2026 monument, Kingston with the Parade and Spring Path), journal, quiz and recap, built on the Morant Bay shell with its bodies as stand-ins (no Blender here), no voices and no scores yet. Every stand-in is named in `docs/games/tacky/looks.md`, "What the first build uses". It is built in a folder that starts with `_` (`games/tacky/`) so `tools/dist.mjs` does not publish it, and drop the `_` only when the owner says.
 
 Read `CLAUDE.md` (the rules), `docs/NEW_GAME.md` and `docs/STANDARD.md` first. The closest games are Morant Bay (a rebellion told through a fictional child, a real leader with no invented words, a game-specific Mature line) and Nanny Town (Akan-descended resistance, the Maroons).
 
@@ -86,7 +86,7 @@ The full notes, with every source, its standing and where it is weak, are in **`
 
 Reference images are in `docs/games/tacky/images/` (`INDEX.md` says what each is and its rights). First: Brown's figure 2.3, the 1758 engraving of Captain Arthur Forrest (the owner's photograph, restricted; a naval captain's coat, waistcoat and wig, no colours). Nothing for the places or the common people yet. To research and list as work: the Frontier estate buildings and boiling house, Fort Haldane at Port Maria, the Kingston Parade in 1760, the militia and the 74th Regiment's dress, the Maroons' dress and weapons (Nanny's game has a first picture), field and house clothes of 1760. Anything built without a source is listed here as a stand-in, with the reason.
 
-## Build status (3 December 2026, first playable build in `games/_tacky/`)
+## Build status (3 December 2026, first playable build in `games/tacky/`)
 
 Built the same day on the Morant Bay shell (data-driven: `cast.js`, `content.js`, `steps.js`, `places.js`). Four places: **Frontier** (day, dusk, night, morning), **the hills** (the ridge, the rocks, the stream below), **Port Maria** (the 1760 yard and the 2026 monument, one place with two groups) and **Kingston** (the Parade and Spring Path). Six chapters, steps 8 to 73, journal pages, quiz and recap. Films: week, torches, night, glade, run, valley, yard, parade, spring, today. Looks (close-ups, rule 13): pans, powder, rider, hanged, act, plaque. Dangers: the lantern (chapter 3) and the scout (chapter 5).
 
@@ -96,10 +96,15 @@ Built the same day on the Morant Bay shell (data-driven: `cast.js`, `content.js`
 
 **Still stand-ins (all named in `docs/games/tacky/looks.md`):** every body is a Morant Bay body (no Blender here); Tacky has no known face and wears plain cotton; the militia are plain men with hats; the scout is a plain cotton man; the schooner and the fort are general; the 2026 monument is after the owner's photograph. A crowd of 18 from five bodies repeats faces at a distance (the audit passes because they are far apart); a wider cast of bodies is work to do. The torch march is shown as dark shapes: no source has torches or drums.
 
-**Not done yet:** voices (every line is on screen and reads in "Read instead"; no recordings), the menu card is made (`menu/tacky.jpg`, 4 December 2026, not linked) but the card markup and README row wait until the owner says publish. **Scores (3 December 2026):** all ten films have an original quiet bed (`games/_tacky/site/scores/score-<film>.mp3`), made by `tools/audio/make-score.py _tacky`, synthesised, no samples: a calm dark bed under the dread films, no tune over the valley, the Parade or Spring Path, a brighter bed for the week and 2026. Listen to them by ear and tell me what to change. Still not done:, a phone-layout pass by hand, clothing research for enslaved people in 1760 (looks.md work list), and a real read-through by a person.
+**Not done yet:** voices (every line is on screen and reads in "Read instead"; no recordings), the menu card is made (`menu/tacky.jpg`, 4 December 2026, not linked) but the card markup and README row wait until the owner says publish. **Scores (3 December 2026):** all ten films have an original quiet bed (`games/tacky/site/scores/score-<film>.mp3`), made by `tools/audio/make-score.py tacky`, synthesised, no samples: a calm dark bed under the dread films, no tune over the valley, the Parade or Spring Path, a brighter bed for the week and 2026. Listen to them by ear and tell me what to change. Still not done:, a phone-layout pass by hand, clothing research for enslaved people in 1760 (looks.md work list), and a real read-through by a person.
 
 **Decided (owner, 3 December 2026):** Tacky's death is a cut-away. The valley film shows the chase and the shot, then the camera turns to the ridge and the quiet; nothing falls on screen; Long's account (Lieutenant Davy, and that the accounts differ) is in the journal page "How Tacky died". **Decisions kept open for the owner:** whether the hanged old man stays as a far silhouette (it does, per the 3 December decision); where the Act look sits in chapter 6; the Spring Path scene's wording.
 
 ## What is left
 
 The build above is playable but unpolished. The script draft is `docs/games/tacky/script.md`. Next steps: finish the research list at the end of `docs/games/tacky/sources.md` (Brown's chapter 4 is now read in full; what is left is smaller: the notes, Du Simitière's drawing as an image, the monument's builder, looks sources); settle the three decisions above; write the script and the journal; start from `games/_template/`.
+
+
+## Dates the journal and cards use (for the content lint)
+
+The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revolt*; the Kingston letter of 14 June 1760 in the Pennsylvania Gazette): **8 April** (the march, just after midnight, Easter Monday night), **14 April** (the valley, Monday morning), **9 to 14 April** (the hills), **25 April** (15 men and 10 women prisoners put aboard HMS Port Antonio "from the guard" at Port Maria; the captain's log says 25, the Lively's 23), **10 May** (Fortune and Kingston, the Parade), **14 June** (the Kingston letter about Quaco and Anthony at Spring Path), **18 December** (the Act, passed 1760).
