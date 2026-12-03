@@ -16,16 +16,16 @@ It sits above Morant Bay's line, because the real record is worse than what Mora
 
 **Shown**, always at a child's distance, still, in silhouette, in smoke or in the dark, and with sound:
 - everything Morant Bay's line allows: crowds with cutlasses and torches, a volley or a rush with people falling at a distance, burning buildings, people chased, a door broken in;
-- **the hanged Obeahman** (his mask, teeth-and-bone ornaments and feathers) as a far, still shape in view of the camp at Ballard's Valley (Wikipedia, "Tacky's Revolt");
-- **the gibbet cages** on the Kingston Parade as far, still shapes at dawn;
-- **a stake** with the crowd's faces round it, and the fire as light on those faces.
+- **the hanged Obeahman** (feathers and teeth, as Long wrote it) as a far, still shape at one estate, never in view of a camp and with no mask (Long II, 451-452; Brown p. 145);
+- **the two iron cages** on the gallows at the parade near Halfway Tree, Kingston, as far, still shapes (Fortune and Kingston, 10 May 1760: Brown pp. 154-155);
+- **a stake and its fire, as light and shadow** (owner, 3 December 2026: "i want the fire.. shadows perhaps"): the flames and the post at a distance, the crowd's faces lit orange, and **their huge shadows thrown across a wall and the ground**, with sound (the roar, the crowd, a bell). The person at the stake is not seen, not even as a shadow.
 
-**Cut away, always before the moment:** a killing (the storekeeper at Fort Haldane, the overseers at Frontier and Trinity), a flogging, the burning of the person at the stake. The camera goes to a face, the sky or the dark, with the sound.
+**Cut away, always before the moment:** a killing (the sentinel at Fort Haldane, the overseers at Frontier and Trinity), a flogging, and the person's end at the stake (the fire is shown being lit and burning, as light and shadow on others; the camera never finds the person). The camera goes to a face, the sky or the dark, with the sound.
 
 **Blood:** only a stain or a cloth (the Mature 13+ line in `docs/games/hutchinson.md`).
 
 **Never shown:**
-- a person burning, a person in agony in a cage, open wounds, a close look at a body, a head on a pole as an object (the record has Tacky's head shown at Spanish Town; the journal says so in words, the game never shows it);
+- a person burning (visible, or as their own shadow), a person in agony in a cage, open wounds, a close look at a body, a head on a pole as an object (the record has Tacky's head shown at Spanish Town; the journal says so in words, the game never shows it);
 - sexual violence. It is part of the history of slavery; the journal says plainly that it happened and the game neither shows nor describes a scene of it;
 - a mass suicide in the cave near Tacky Falls (Wikipedia says Tacky's last men were found there having killed themselves; the cave's place is not known). The game shows the cave empty and quiet, if at all, and the journal tells the record in plain words;
 - the player harming anyone, holding a weapon in a way that threatens a person, or choosing violence. The player hides, carries, listens, keeps quiet, walks and reads.
