@@ -105,15 +105,27 @@ export function buildYard(root) {
   const blk = box(scene, 24, 3.6, 7, -3, 1.8, -13.5, cream); blk.geometry = worldUV(blk.geometry, 2.4);
   wall(-15.3, -17.3, 9.3, -9.7);
   const dado = box(scene, 24.04, 1.0, 7.04, -3, 0.5, -13.5, mat(0x4d8f86)); dado.geometry = worldUV(dado.geometry, 2.4);   /* a painted blue-green band along the foot of the wall, the way school blocks were painted */
-  const roof = box(scene, 25.4, 0.2, 8.6, -3, 3.78, -13.4, zinc); roof.rotation.x = 0.07; roof.geometry = roofUV(roof.geometry, 0.8, 1.2);
+  /* the main roof: a real gabled zinc roof (two slopes meeting at a ridge 4.9 m up, eaves 0.4 m past the walls, plaster gables at both ends), not a tilted slab (owner, 3 December 2026) */
+  { const RZ = -13.5, ridge = 4.9, half = 3.9, drop = 1.3, ang = Math.atan2(drop, half), len = Math.hypot(half, drop);
+    for (const sd of [-1, 1]) { const r = box(scene, 25.6, 0.07, len, -3, ridge - drop / 2 + 0.035, RZ + sd * half / 2, zinc); r.rotation.x = sd * ang; r.geometry = roofUV(r.geometry, 0.8, 1.2); }
+    box(scene, 25.7, 0.06, 0.5, -3, ridge + 0.04, RZ, mat(0x7f858a, 0.5, { metalness: 0.5 }));   /* the ridge cap */
+    const gs = new THREE.Shape(); gs.moveTo(-3.5, 0); gs.lineTo(3.5, 0); gs.lineTo(3.5, 0.13); gs.lineTo(0, drop); gs.lineTo(-3.5, 0.13); gs.lineTo(-3.5, 0);
+    for (const ex of [-15.02, 9.02]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gs), new THREE.MeshStandardMaterial({ color: 0xf3e8cc, roughness: 0.95, side: THREE.DoubleSide })); gm.position.set(ex, 3.6, RZ); gm.rotation.y = Math.PI / 2; scene.add(gm); }
+    box(scene, 0.06, 0.12, 8.2, -15.1, 3.62, RZ, mat(0x5a4632)); box(scene, 0.06, 0.12, 8.2, 9.1, 3.62, RZ, mat(0x5a4632)); }
   for (let i = 0; i < 6; i++) { const x = -12 + i * 4; if (x === 4) continue; if (x === -12 || x === 8) { const sw = steelWindow(1.6, 1.5); sw.position.set(x, 2.0, -9.93); scene.add(sw); continue; } const lw = louvreWindow(1.5, 1.1); lw.position.set(x, 2.0, -9.9); scene.add(lw); }   /* real louvre windows (engine/house-detail.js) */
-  const sdoor = panelDoor(1.3, 2.3, 0x3f6b4a); sdoor.position.set(2.8, 1.15, -9.92); scene.add(sdoor);   /* the classroom door: four panels, a frame, a knob */
+  /* three different classroom doors (owner, 3 December 2026): a green four-panel door (Grade 3), a brown louvred door under a plaster lintel (Grade 2), and a pair of
+     brown doors thrown open on a dark room (Grade 4); each has its own steps */
+  const sdoor = panelDoor(1.3, 2.3, 0x3f6b4a); sdoor.position.set(2.8, 1.15, -9.92); scene.add(sdoor);
+  const ldoor = louvreWindow(1.0, 2.15, { frame: 0x6a4a2a }); ldoor.position.set(-6, 1.1, -9.9); scene.add(ldoor); box(scene, 1.5, 0.16, 0.18, -6, 2.4, -9.94, mat(0xe9dcb8)); box(scene, 0.09, 0.09, 0.05, -5.6, 1.05, -9.84, mat(0xb08d3c, 0.4, { metalness: 0.6 }));
+  box(scene, 1.9, 2.3, 0.02, 6.2, 1.15, -9.99, mat(0x1c1814, 1)); box(scene, 2.1, 0.16, 0.18, 6.2, 2.55, -9.94, mat(0xe9dcb8));   /* the dark doorway and its lintel */
+  for (const sg of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(6.2 + sg * 0.95, 1.15, -9.9); piv.rotation.y = sg * 1.35; const lf = panelDoor(0.9, 2.3, 0x7a5a38); lf.position.set(-sg * 0.45, 0, 0); piv.add(lf); scene.add(piv); }
+  for (const dx of [-6, 6.2]) for (let i = 0; i < 2; i++) box(scene, 1.9 - i * 0.2, 0.12, 0.4, dx, 0.06 + i * 0.1, -9.62 + (1 - i) * -0.0, mat(0xc4baa0));
   /* a covered veranda along the front: a lower zinc roof on posts with a fretwork valance, a concrete floor strip, and a gutter along the main eave */
-  const vroof = box(scene, 25, 0.1, 2.0, -3, 3.08, -9.0, zinc); vroof.geometry = roofUV(vroof.geometry, 0.8, 1.2);
+  const vroof = box(scene, 25, 0.1, 2.0, -3, 3.08, -9.0, zinc); vroof.rotation.x = 0.09; vroof.geometry = roofUV(vroof.geometry, 0.8, 1.2);
   for (const px of [-13.4, -9.6, -5.8, -2.0, 6.4, 9.8]) { box(scene, 0.17, 3.04, 0.17, px, 1.52, -8.1, mat(0xece3c8)); wall(px - 0.1, -8.2, px + 0.1, -8.0); }
   const val = fretValance(24, '#f1ead6'); val.position.set(-3, 2.88, -8.05); scene.add(val);
   box(scene, 25, 0.06, 2.0, -3, 0.03, -9.0, mat(0xb9b2a0, 0.95));   /* the veranda floor */
-  const gut = gutter(25.4, 0.01, { x: -3, y: 3.6, z: -9.13 }); scene.add(gut);
+  const gut = gutter(25.6, 0.01, { x: -3, y: 3.5, z: -9.55 }); scene.add(gut);
   /* from the National Library of Jamaica's photographs of the Calabar All-Age School, Kingston (items 11101, 11097, 11099 and 11117, March 1976 to May 1981, looked at 3 December
      2026): a long plaster building with an arcade of four round arches closed by an iron grille at one end, a raised ventilation gable along the roof, tall steel-framed windows
      of small panes, a downpipe at the corner, and bare marl underfoot. This school is made up; its look is taken from that real one (docs/games/mr-brown.md). */
@@ -135,17 +147,18 @@ export function buildYard(root) {
     const rise = 1.1, run = (zf - zb) / 2 + 0.4, ang = Math.atan2(rise, run), len = Math.hypot(rise, run);
     for (const sd of [-1, 1]) { const r = box(scene, wW + 0.5, 0.06, len, (wx0 + wx1) / 2, H + rise / 2 + 0.04, (zf + zb) / 2 + sd * run / 2, zinc); r.rotation.x = -sd * ang; r.geometry = roofUV(r.geometry, 0.8, 1.2); }
     wall(wx0 + 0.2, zf - 0.1, wx1, zf + 0.4); wall(wx0, zb, wx1, zf);
-    /* a raised ventilation gable along the main roof's ridge, as on the long building in the photograph */
-    box(scene, 12, 0.6, 2.4, -3, 4.05, -13.4, plain); const cap = box(scene, 12.6, 0.07, 3.0, -3, 4.4, -13.4, zinc); cap.geometry = roofUV(cap.geometry, 0.8, 1.2);
-    for (let i = 0; i < 9; i++) box(scene, 0.55, 0.3, 0.05, -7.6 + i * 1.15, 4.05, -12.17, dark);   /* its louvred openings */
+    /* a raised ventilation gable along the roof's ridge, as on the long building in the photograph: a plaster box astride the ridge with louvred openings and its own zinc cap */
+    box(scene, 12, 0.55, 1.5, -3, 5.1, -13.5, plain);
+    for (const sd of [-1, 1]) { const cp = box(scene, 12.6, 0.05, 1.2, -3, 5.52, -13.5 + sd * 0.42, zinc); cp.rotation.x = sd * 0.38; cp.geometry = roofUV(cp.geometry, 0.8, 1.2); }
+    for (let i = 0; i < 9; i++) { box(scene, 0.55, 0.3, 0.05, -7.6 + i * 1.15, 5.1, -12.73, dark); box(scene, 0.55, 0.3, 0.05, -7.6 + i * 1.15, 5.1, -14.27, dark); }   /* its louvred openings, both sides */
     /* more of what the photographs show of such a block (3 December 2026): a dark grimy foot to the walls, a timber
        fascia, grade signs hanging from the veranda, a notice board with pinned papers, and a standpipe with a concrete trough */
     box(scene, 24.06, 0.32, 7.06, -3, 0.16, -13.5, mat(0x3b5f58, 0.97));   /* the grimy foot of the wall, damp and dirty */
     box(scene, 25.2, 0.16, 0.06, -3, 3.02, -8.0, mat(0x5a4632));   /* the timber fascia along the veranda roof */
     const sign = (txt, sx) => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g2 = c.getContext('2d'); g2.fillStyle = '#f2ead2'; g2.fillRect(0, 0, 256, 96); g2.strokeStyle = '#2f5a3a'; g2.lineWidth = 6; g2.strokeRect(5, 5, 246, 86); g2.fillStyle = '#2a2418'; g2.font = 'bold 44px Georgia, serif'; g2.textAlign = 'center'; g2.fillText(txt, 128, 62);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.03), [mat(0x5a4632), mat(0x5a4632), mat(0x5a4632), mat(0x5a4632), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), mat(0x5a4632)]); m.position.set(sx, 2.66, -8.03); scene.add(m); };
-    sign('Grade 2', -9.6); sign('Grade 3', -2.0); sign('Grade 4', 2.8);
-    box(scene, 1.3, 0.9, 0.04, -5.8, 1.7, -9.94, mat(0x9a7a4a)); for (let i = 0; i < 6; i++) box(scene, 0.22, 0.28, 0.01, -6.25 + (i % 3) * 0.45, 1.95 - Math.floor(i / 3) * 0.4, -9.91, mat([0xf2ead2, 0xe9d97a, 0xcfe0d2, 0xf0c4b8, 0xf2ead2, 0xc4d4e8][i]));   /* the notice board */
+    sign('Grade 2', -6.0); sign('Grade 3', 2.8); sign('Grade 4', 6.2);
+    box(scene, 1.3, 0.9, 0.04, -10.0, 1.7, -9.94, mat(0x9a7a4a)); for (let i = 0; i < 6; i++) box(scene, 0.22, 0.28, 0.01, -10.45 + (i % 3) * 0.45, 1.95 - Math.floor(i / 3) * 0.4, -9.91, mat([0xf2ead2, 0xe9d97a, 0xcfe0d2, 0xf0c4b8, 0xf2ead2, 0xc4d4e8][i]));   /* the notice board */
     box(scene, 1.5, 0.3, 0.5, 15.0, 0.15, -8.6, mat(0xa8a291, 0.95)); box(scene, 1.3, 0.05, 0.3, 15.0, 0.325, -8.6, mat(0x4f7d86, 0.2)); wall(14.2, -8.9, 15.8, -8.3);   /* the concrete trough with water in it */
     const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 8), mat(0x5b5b5e)); sp.position.set(15.5, 0.8, -8.85); scene.add(sp); box(scene, 0.18, 0.05, 0.05, 15.42, 1.28, -8.78, mat(0x5b5b5e));   /* the standpipe and its tap */
     /* a downpipe at the west corner of the block */
