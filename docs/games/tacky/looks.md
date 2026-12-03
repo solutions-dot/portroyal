@@ -62,3 +62,30 @@ Status: **S** sourced (a source for that very thing), **P** partly (a source for
 4. **Navy dress, 1760**, for the sailors and marines in the bay.
 5. **Overseer and planter dress**, and the militia officers.
 6. **The estate buildings** of Frontier, Trinity and Ballard's Valley.
+
+## What the first build uses (3 December 2026): every stand-in, named
+
+The first playable build is in `games/_tacky/`. It is **not on the menu** until the owner says so. These are the things it shows that are **not** modelled on a source for that very thing. Each is to be replaced, in this order of how much a player sees it:
+
+| In the game | What it really is | To do |
+|---|---|---|
+| Every person's clothes and body | The bodies made for Morant Bay (1865): shirts, trousers, dresses, head-wraps of a century later (`cast.js`). Abena's family, Kofi, Yaa, Kwabena, the clerk, the crowds, the scouts, the militia | New bodies and clothes for 1760 (needs Blender, `docs/PIPELINE.md`); clothing research item 1 above |
+| Tacky (`mb_man2`) | A tall young man in 1865 clothes. No feathered headband, amulets, cords, pouch or blade yet; no wrapped arm in the valley | Build the Accra-warrior dress of Brown fig. 3.3 on a new body; the journal already says his face and body are stand-ins |
+| The overseer, the militia, the soldiers | 1865 vestryman, soldier and townman bodies; the "militia" are 1865 soldiers with muskets | Dress of 1760 (items 3 to 5 above) |
+| The Maroon scout | A plain Morant Bay man on a rock; no leaves, as the rule says | Maroon dress as in Nanny Town |
+| The boiling house | A general picture: open brick shed, four copper pans, furnace mouths, a tall chimney | Item 6 above; no plan of Frontier's works is known |
+| The quarters, yard, cane, gate, fences | A general picture of a St Mary estate | Item 6 above |
+| The rider (Bayly's stand-in) and the militia riders | A saddled horse of the engine with a dark primitive figure in the saddle, no face | A rider body; Bayly's dress |
+| The far tree with the still shape (the old man of chapter 4) | One silhouette hanging from a limb, with small feathers on the head (Long's words), no face, seen only from far | Fine as a far shape |
+| The glade, the rocky valley | A cleared dirt patch with three fires; a stream between rounded engine rocks | Wet forest, steep rock faces and a cave (Brown's "great cave", Browne's map) |
+| The ship in Port Maria bay | The engine's schooner of the late 1800s | A naval sloop of 1760 (HMS Port Antonio) |
+| The fort on the bluff at Port Maria | A grey stone box on a hill, far off | Fort Haldane (JNHT page, not yet read) |
+| The yard at Port Maria | A post-and-rail fenced yard, people seated on straw mats, a table with the clerk | A source for how prisoners were held at Port Maria in April 1760 |
+| The Parade gallows and the two cages | A tall wooden frame with two iron-hoop cages and a dark still shape in each, seen from 20 metres or more | Du Simitière's drawing (Brown fig. 4.1) for the exact cage and gallows |
+| Spring Path | A stake, a wood pile, a fire, a flat wall with painted shadows of a crowd, four women with thin rope halters (the sources say iron halters) | A source for the place; iron halters |
+| The Easter bell and the "Koromantyn yell" | Not in the game | Only if sourced |
+| The torch march | **Not shown as torches.** Dark shapes walking in the dark, because no source says the marchers carried torches | Keep, unless a source says so |
+| The monument, wreaths, ixora | After the owner's photograph; the plaque is in the real words | Check against the owner's photograph |
+| Mama's basket, the powder bag | A general basket; a small tied bag | Only the kind is sourced (Long) |
+| The act page | A drawn page with the real heading wording and the clause quoted in the real words | The real manuscript image (Brown fig. 6.1) once rights are checked |
+| Voices, music | None yet: the game plays without them (`engine/storyvoice.js`, `engine/filmvoice.js` leave a missing clip silent) | Voices and scores per rules 16 to 18 |
