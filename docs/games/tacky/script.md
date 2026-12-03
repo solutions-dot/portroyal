@@ -1,0 +1,170 @@
+# Easter Monday, 1760: first script draft (3 December 2026)
+
+A draft to read and change, written by hand before any code. Once the game exists this file is made from `games/tacky/src/content.js` and `steps.js` (as `docs/games/xaymaca/script.md`) and is not edited by hand. Rules: `CLAUDE.md` rules 1 to 4, 13, 14, 17 and `docs/games/tacky.md` (the line, the decisions). Dialogue lines are 12 words or fewer, one idea each, plain words. **Tacky and every real person have no invented words.** Akan speech is shown as plain English. Nothing sacred is shown beyond the line.
+
+> Abena in this game is fictional, and so are her mother and everyone she talks to. Frontier, Trinity, Port Maria, the Maroons and the rising were real. Tacky is never heard.
+
+## Cast
+
+| Who | Real or fiction | Words |
+|---|---|---|
+| **Abena**, 15, born on a Tuesday, the player | Fiction | The player's lines are "You" |
+| **Mama (Esi)**, a field and boiling-house worker, Abena's mother | Fiction | Yes |
+| **Kofi**, a boiling-house hand, Mama's friend | Fiction | Yes |
+| **Yaa**, the old cook at the works | Fiction | Yes |
+| **Kwabena**, a boy of 10 who runs errands, Abena's cousin | Fiction | Yes |
+| **The overseer** (unnamed) | Fiction (a type) | Few, plain |
+| **Tacky** | Real | **None.** Seen far off, at night, from behind. A stand-in body, said so in the journal |
+| **Zachary Bayly, Sweigle, Moore** | Real | **None.** Bayly is seen riding past (Long), no words |
+| **The old man (Obeah man)** | Real but unnamed | **None.** Seen only as a far silhouette (chapter 4) |
+| **Soldiers, militia, Maroon scouts** | Types | A shout or an order, plain, no invented history |
+
+**Neutral:** Abena does not plan, does not warn, and does not fight. Each chore puts her where the story is. Mama, Kofi and Yaa each want something different of her (silence, a message, a promise). Nobody is a villain by side. People afraid on every side is the game's feeling (Morant Bay's rule).
+
+---
+
+## 1. The week before (Frontier estate, early April 1760)
+
+*Frontier estate, St Mary · Holy Week, 1760.* A hot week. The cane is high. Something is waiting.
+
+**Goal:** Carry water to the boiling house.
+*Carry:* Take the water, put it in the boiling-house barrel.
+
+**Goal:** Talk to Yaa, the cook.
+- **Yaa:** You are slow today. The sun is slow too.
+- **You:** Everyone is quiet, Yaa.
+- **Yaa:** Quiet is a kind of talking.
+- **Yaa:** Take bread to Kofi. Don't ask him anything.
+
+**Goal:** Take bread to Kofi at the boiling house.
+- **Kofi:** Bread. Good girl. Say nothing to the overseer.
+- **You:** What would I say?
+- **Kofi:** That is the right answer.
+
+**Close-up look (rule 13): the boiling house.** *The copper pans bubble. The air is thick and sweet. The work never stops.* (Sources for the works: to find; stand-in listed in `tacky.md`.)
+
+**Goal:** Look across the yard at the men.
+*Camera scene: The men by the cane.* A tall man stands with the others. He does not talk much. Others lean in when he speaks. (Tacky: far, from behind, no words.) *Journal: "We do not know what he looked like."*
+
+**Goal:** Talk to Mama.
+- **Mama:** You saw him. Now you did not see him.
+- **You:** Who is he?
+- **Mama:** Someone people listen to. That is all you know.
+- **Mama:** Stay close to me. Whatever happens.
+
+*Chapter end:* the church bell far off for Easter. Fade.
+
+*Journal:* "Frontier estate" (Ballard Beckford's, per the 14 April letter; Tacky and Jamaica were on it); "Tacky" (what is known and what is not: Long and Edwards say a chief in Guinea; Brown says most likely a leader in Africa; no picture); "The shaved heads" (one source only; probably not used).
+
+## 2. The basket (the evening before Easter Monday, Sunday 6 April)
+
+*Frontier estate · The evening before.*
+
+**Goal:** Talk to Kwabena by the yard gate.
+- **Kwabena:** Everyone is whispering. I can't hear what.
+- **You:** Then don't listen.
+- **Kwabena:** You always say that. Mama told me to find you.
+
+**Goal:** Take the basket to the old man at the edge of the cane.
+*Carry:* Mama gives you a small covered basket. "Walk, don't run. Don't look inside."
+
+**Close-up look (rule 13): the basket.** The cloth lifts. *A little bag of grey powder, tied with a thread.* Words (sourced, Long and Paton, no rite): *Some people said a powder like this would keep a man from being hurt. The planters wrote it down afterwards. Nobody knows if it was this powder.* The scene never shows how it is made or used. Abena puts the cloth back. She does not decide what it means.
+
+**Goal:** Give the basket to the old man.
+*Camera scene: The old man.* Far, in the dusk, an old man takes the basket. (Silhouette. No words. He is the same man as in chapter 4: one far shape, never close.)
+
+**Goal:** Walk home through the cane.
+*Camera scene: Torch light, far off.* Between the cane stalks, a long line of small lights. Then the dark.
+
+*Chapter end card:* "It is the night before Easter Monday."
+
+*Journal:* "The powder and the old man" (Long II, 451-452; the word "obeah" is the planters' spelling; the Act of 1760 made it a crime); "Why Easter" (the rising began on Easter Monday, 7 April 1760, a day when many were free of work: **to check** against Brown ch. 4 before using).
+
+## 3. The night (before dawn, Monday 7 April)
+
+**Cinematic (big): *Port Maria in the dark.*** Seen from a hillside with Mama and Kwabena, then from a gap in the fence. Captions, one at a time:
+- (0 s) Before dawn on Easter Monday.
+- (6 s) Far off, drums and a shell.
+- (12 s) Torches move down towards the bay.
+- (18 s) The fort at Port Maria has no garrison.
+- (24 s) A shout. Then a shot. Then quiet.
+- (30 s) A rider on the road. He gallops away.
+- (36 s) Fire at a house on the hill.
+
+*Read instead:* On the night before Easter Monday, about fifty people from Trinity, Whitehall, Frontier and Heywood Hall marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. A guard was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: Long; the 14 April letter, which says the guard was killed, where Long says the storekeeper. The game says "a guard".)
+
+**Goal:** Hide Kwabena in the cane. Stay quiet.
+*Stealth (as Nanny Town's night crossing): a lantern passes; stay low; try again if seen.* Nobody is hurt. A rider goes by. It is Mr Bayly (no words).
+
+**Goal:** Talk to Mama.
+- **Mama:** Say nothing. To anyone. Not to them. Not to us.
+- **You:** Which us?
+- **Mama:** That is the question.
+
+*Journal:* "Port Maria" (the fort, the powder; the sources differ on who was killed); "Zachary Bayly" (a planter who rode to warn others; no words are given to him).
+
+## 4. The morning turns (Easter Monday and after)
+
+*An estate near Ballard's Valley · Easter Monday.*
+
+**Cinematic: *The glade.*** From the edge of the wood: a crowd, smoke, pigs roasting, people laughing too loud, women and children among them. The sound of a horn. Then the quiet of horses. Captions: "They stop to eat." / "Riders come, seventy or eighty." / "Shots in the trees." / "The crowd goes back into the wood." *Read instead:* about four hundred, women among them, feasted in a glade; a militia of seventy or eighty on horseback found them by the noise; the rebels withdrew (Long, II, 449-450; Long's date is not given). Nobody falls on screen.
+
+**Goal:** Carry water to the people sheltering in the works.
+*Carry:* Water to Yaa, Kofi's cousin, and a woman with a baby. Nobody speaks of sides. Yaa: "Drink. Then be quiet."
+
+**Camera scene: The hanged shape.** From a gap in a fence, far off across a field, a still shape hangs from a tree. Feathers move in the wind. (One far silhouette: an old man, feathers and teeth, after Long. No face. No close look.) Sound: the crowd's breath goes out.
+- **Kofi:** Don't look.
+- **You:** I already did.
+- **Kofi:** Then remember it. Don't say it.
+
+*Journal:* "The old man" (Long II, 451-452: caught in his feathers and teeth and hanged; **written about ten years later by a planter**; the man is not named; his followers, Long says, turned away). "How do we know?" (four accounts that differ).
+
+## 5. The run (Wednesday to Monday, 9 to 14 April)
+
+*The cane and the hills above Down's Cove.*
+
+**Goal:** Follow Mama up the hill with Kwabena.
+*Stealth.* A militia patrol far below; a Maroon scout on the ridge in leaves (Nanny Town's picture of the Maroons; no words). *Journal:* "The Maroons" (the treaty of 1738 bound them; they were paid; the game neither praises nor blames).
+
+**Goal:** Hide in the rocks. Be still.
+*Camera scene: The rocky valley.* Voices far off in the valley. A shot. A long quiet. Then a runner passing below, calling. (Tacky's death is **never seen**. The runner's cry is "He is down." No name.)
+*Read instead:* On a Monday morning, a party under Charles Sweigle with parties from the free Black towns found the rebels in a rocky valley above Down's Cove and killed the leaders, Tacky and Jamaica (the 14 April letter). Long says Lieutenant Davy of the Scot's Hall Maroons shot Tacky, and that his head was stuck on a pole at Spanish Town and stolen. **The accounts differ.**
+
+**Goal:** Talk to Mama.
+- **Mama:** We go down. We say we were frightened.
+- **You:** We were frightened.
+- **Mama:** Then it is true. Say it well.
+
+*Journal:* "Tacky's death: two accounts"; "The cave" (Long says it was thought twenty-five died there by their own hands, and that the Maroons brought ears for the reward: **told in words only**, one account says).
+
+## 6. The quiet after (Port Maria, April to May 1760), then today
+
+*Port Maria · After.*
+
+**Camera scene: The yard.** A fenced yard by the bay. Rows of people sit on the ground, watched. A clerk with a book calls names. (No violence on screen.) A ship waits in the bay.
+- **Clerk:** Name. Estate. Which side.
+- **Mama:** We were on the estate. We stayed.
+- **Clerk:** Stand there.
+- Some are told "go home". Some are marched to the ship.
+
+**Goal:** Wait with Mama. (Abena's own fate: **never said**, as Papa in Morant Bay. Long says people who seemed forced to join were let go; the journal says some were, and many were sent away.)
+
+**Close-up look (rule 13): the Act of 1760.** A real page, in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
+
+*Back in 2026.* Port Maria. Claude Stuart Park. The Tacky Monument. Waves at Tacky Falls (reached by sea). A child and an elder read the name. **Goal:** Read the names on the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
+
+*Journal:* the Act; the numbers (about 60 white people killed; over 500 Black people killed, executed or driven to suicide; about 500 sent away: Brown); "Apongo and the war in the west" (Westmoreland, May to August 1760); "The words we do not have" (no rebel's words are recorded); "The Maroons today" (Moore Town and Scott's Hall).
+
+---
+
+## Voice and sound (rules 16 to 18)
+
+Each cinematic has a quiet score and sound under it (`tools/audio/make-score.py`), a dread bed, never a tune over a death. All speech through `SV`. Night chapters get a drum far off and a shell, never a tune. Say where the music came from in `docs/games/tacky.md`.
+
+## Open questions for the owner
+
+1. Is Abena's family right (Mama, Kofi, Yaa, Kwabena)? Kofi's role is the one the story pivots on.
+2. Does Abena's fate stay unsaid, as Papa's in Morant Bay?
+3. The line "Don't say it" in chapter 4: is it too much for the 13+ line, or right?
+4. The Act as a close-up look in chapter 6: good ending, or too plain?
+5. Is "Easter" explained to the player, or left as the date?
