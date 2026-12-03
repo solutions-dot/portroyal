@@ -25,6 +25,9 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
+import { addCollar } from '../../../engine/collar.js';
+import { applyClothFixes } from '../../../engine/clothfix.js';
+import CLOTH_FIX from './clothfix.json';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
@@ -96,9 +99,9 @@ const LIFE = {};   /* place -> { life, people } */
 const BG_SPEC = {
   yard: { bounds: { x0: -17, x1: 17, z0: -15, z1: 8.5 }, walls: () => Y.WALLS, who: [
     { id: 'kid1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [-12, 1.5], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
-    { id: 'kid2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-9, 4], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
+    { id: 'kid2', uniform: 'boy', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-9, 4], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
     { id: 'kid3', base: 'sel_girl66_b_crowd', sex: 'f', scale: 0.76, at: [-14, -1], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Laugh', 'Clap'] } },
-    { id: 'kid4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.76, at: [11, 3], spec: { kind: 'play', area: [8, -1, 16, 6], joy: ['Cheer', 'Laugh'] } },
+    { id: 'kid4', uniform: 'boy', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.76, at: [11, 3], spec: { kind: 'play', area: [8, -1, 16, 6], joy: ['Cheer', 'Laugh'] } },
   ] },
   lane: { bounds: { x0: -22, x1: 22, z0: -3.4, z1: 3.4 }, walls: () => LANE.WALLS, who: [
     { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-4.6, 1.2], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
@@ -115,8 +118,8 @@ function makeLife(byBase) {
   for (const [pl, sp] of Object.entries(BG_SPEC)) {
     const life = createAmbient({ walls: sp.walls(), bounds: sp.bounds, blocked: () => false, keepOff: () => [], seed: pl.length * 7 + 3, phone: false }), people = [];
     for (const w of sp.who) {
-      const m = makeBody(cloneBody(byBase[w.base].scene)); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]);
-      const grp = pl === 'yard' ? Y.group : pl === 'lane' ? LANE.group : PAR.group; grp.add(m); animate(m, 'Idle');
+      const m = dress(makeBody(cloneBody(byBase[w.base].scene)), w.uniform); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]);
+      const grp = pl === 'yard' ? Y.group : pl === 'lane' ? LANE.group : PAR.group; grp.add(m); animate(m, 'Idle'); if (m.userData.shirtMat) addCollar(m, m.userData.shirtMat, { colour: m.userData.shirtColour });
       const n = { id: w.id, x: w.at[0], z: w.at[1], m, ctl: m.userData.anim, sex: w.sex, scale: w.scale, who: 'someone', place: pl }; life.add(n, w.spec); people.push(n);
     }
     LIFE[pl] = { life, people };
@@ -173,11 +176,27 @@ function makeBody(sc) {
   });
   return sc;
 }
+/* school uniform (owner asked, 3 December 2026), set by material name so the shared Selassie bodies stay as they are: boys in a khaki collared shirt with buttons and khaki
+   shorts (the Observer's "that blessed khaki nationwide"; the collar and buttons come from engine/collar.js). Girls' tunics are left as built (owner: "leave the girls tunic
+   alone", "no need for collars"). The clothes keep their own cloth shading: the material colour multiplies the vertex colours, so it is set to the wanted colour divided by the
+   garment's own average. Documented in docs/games/mr-brown.md. */
+const UNIFORM = { boy: { Shirt: 0xc4b48a, Breeches: 0xb9a878 } };   /* girls' tunics are left as built (owner, 3 December 2026: "leave the girls tunic alone") */
+function dress(sc, kind) {
+  const want = UNIFORM[kind]; if (!want) return sc;
+  const avg = {}, done = {};
+  sc.traverse((o) => { if (o.isMesh && o.material && want[o.material.name] !== undefined && o.geometry.attributes.color && !avg[o.material.name]) {
+    const c = o.geometry.attributes.color, a = [0, 0, 0]; for (let i = 0; i < c.count; i++) { a[0] += c.getX(i); a[1] += c.getY(i); a[2] += c.getZ(i); } avg[o.material.name] = a.map((v) => Math.max(0.05, v / c.count)); } });
+  sc.traverse((o) => { if (!o.isMesh || !o.material || want[o.material.name] === undefined || !avg[o.material.name]) return;
+    const n = o.material.name; if (!done[n]) { done[n] = o.material.clone(); const t = new THREE.Color(want[n]), a = avg[n]; done[n].color.setRGB(t.r / a[0], t.g / a[1], t.b / a[2]); } o.material = done[n]; });
+  sc.userData.shirtMat = done.Shirt || null; sc.userData.shirtColour = want.Shirt;
+  return sc;
+}
 /* every person is a clone of the packed body, never the packed scene itself: Winnie is in three places and a shared object would sit in only one of them */
+const c0uni = (id) => CAST[id].uniform;
 function addPerson(id, gltf) {
-  const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
+  const c = CAST[id], m = dress(makeBody(cloneBody(gltf.scene)), c0uni(id));
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
-  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: c.place || 'yard' }; m.visible = P[id].place === place;
+  animate(m, c.idle || 'Idle'); if (m.userData.shirtMat) addCollar(m, m.userData.shirtMat, { colour: m.userData.shirtColour }); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: c.place || 'yard' }; m.visible = P[id].place === place;
   MARKS.add(P[id]);
 }
 
@@ -474,10 +493,19 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
+  for (const [b, g] of Object.entries(byBase)) applyClothFixes(g.scene, CLOTH_FIX[b]);   /* the few skin points that poke through a shirt are pulled back (engine/clothfix.js) */
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { renderInfo: () => renderer.info.render, state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
+  if (DEV) { window.__mb = { clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+      const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
+      for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
+      const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];
+        let mesh = null; m.traverse((o) => { if (o.isSkinnedMesh && o.name === name) mesh = o; }); const g = mesh.geometry, pa = g.attributes.position, na = g.attributes.normal, rest = g.userData.clRest;
+        let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
+        const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
+        (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
+      return out; }, clothHits: (id, poses) => { const m = id.startsWith('@') ? null : P[id].m; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => renderer.info.render, state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }

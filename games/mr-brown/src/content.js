@@ -9,14 +9,14 @@ export const CAST = {
   tiny: { place: 'none', who: 'Tiny', base: 'sel_boy66', at: [-2.4, 5.2], face: Math.PI * 0.6, idle: 'Idle', scale: 0.8, sex: 'm' },
   wint: { place: 'none', who: 'Mrs Wint', base: 'sel_crowdwoman66', at: [-4.8, -6.6], face: Math.PI * 0.1, idle: 'Idle', scale: 1, sex: 'f' },
   /* Chapter 3, Parade: Winnie runs ahead of you and waits at the square. */
-  winnie3: { place: 'parade', who: 'Winnie', base: 'sel_boy66', at: [-24, 0.5], face: Math.PI / 2, idle: 'Idle', scale: 0.8, sex: 'm' },
+  winnie3: { place: 'parade', who: 'Winnie', base: 'sel_boy66', at: [-24, 0.5], face: Math.PI / 2, idle: 'Idle', scale: 0.8, uniform: 'boy', sex: 'm' },
   /* Chapter 2, the lane: five people who each pass the rumour on with a change. Bodies reused from Selassie 1966 and Air Jamaica 1969. */
   dell: { place: 'lane', who: 'Auntie Dell', base: 'aj_mum', at: [-9.2, 1.4], face: Math.PI * 0.5, idle: 'Idle', scale: 1, sex: 'f' },
   hinds: { place: 'lane', who: 'Mr Hinds', base: 'aj_hines', at: [-1.6, -1.6], face: Math.PI * 0.1, idle: 'IdleM', scale: 1, sex: 'm' },
   cecil: { place: 'lane', who: 'Cecil', base: 'sel_crowdman66', at: [4.2, 1.4], face: -Math.PI * 0.6, idle: 'IdleM', scale: 1, sex: 'm' },
   dawn: { place: 'lane', who: 'Dawn', base: 'sel_girl66', at: [9.4, -1.0], face: Math.PI * 0.8, idle: 'Idle', scale: 0.8, sex: 'f' },
-  winnie2: { place: 'lane', who: 'Winnie', base: 'sel_boy66', at: [13.4, 1.0], face: -Math.PI * 0.5, idle: 'Idle', scale: 0.8, sex: 'm' },
-  winnie: { who: 'Winnie', base: 'sel_boy66', at: [-1.4, 4.6], face: Math.PI * 0.9, idle: 'Idle', scale: 0.8, sex: 'm' },
+  winnie2: { place: 'lane', who: 'Winnie', base: 'sel_boy66', at: [13.4, 1.0], face: -Math.PI * 0.5, idle: 'Idle', scale: 0.8, uniform: 'boy', sex: 'm' },
+  winnie: { who: 'Winnie', base: 'sel_boy66', at: [-1.4, 4.6], face: Math.PI * 0.9, idle: 'Idle', scale: 0.8, uniform: 'boy', sex: 'm' },
   lyn: { who: 'Miss Lyn', base: 'sel_mum66', at: [3.6, -6.2], face: Math.PI * 0.2, idle: 'Idle', scale: 1, sex: 'f' },
   ivy: { who: 'Granny Ivy', base: 'sel_adina66', at: [7.0, -6.0], face: -Math.PI * 0.3, idle: 'OldIdle', scale: 1, sex: 'f' },
 };
