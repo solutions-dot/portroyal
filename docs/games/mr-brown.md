@@ -265,7 +265,7 @@ Joy is the player and is silent. A line's tone follows its `mood` (a happy line 
 
 The owner asked for four things: the places modelled on 1970 sources, a livelier crowd, Chapter 2's two missing scenes, and saved progress.
 
-**The crowd in the Surge** (`makeCrowd`, `surgeAt` in `src/main.js`) is now **26 runners**: the eight grown-up crowd bodies and four children from Selassie, each with its own cloth tint (nine tints), size, pace and place in the road. Their steps are out of time with each other.
+**The crowd in the Surge** (`makeCrowd`, `surgeAt` in `src/main.js`) is now **26 runners**: the eight grown-up crowd bodies and four children from Selassie, each with its own cloth tint (nine tints), size, pace and place in the road. Their steps are out of time with each other. **Speed (3 December 2026):** each runner moves at 0.9 to 1.0 of the most its legs keep time with (`topSpeed`, 3.4 to 4.7 m a second), not the 26 to 37 m a second it had, when every foot slid; to keep the crowd streaming past the camera the Surge look runs 10 s (it was 4.5) and the runners start in a tighter bunch (x 11 to 22). `?test=walkers` checks the gap.
 - **Glancing back:** about a third turn their neck and head to look over a shoulder for a moment, then face front again.
 - **Tripping:** three runners trip (the Mixamo `JogStumble` clip, played once), lose about 2.6 m, and run on. Measured on 3 December 2026: the hips never go below 0.71 m in the whole clip, so it is a trip and a catch, never a fall (rule 4). It is recorded as reviewed in `tools/checks/mr-brown.json` (`rule4Reviewed`).
 - **The hat:** one man's brown felt hat lifts off, tumbles and lands on its brim in the road. It stays there with the shoes and oranges for Chapter 4.
