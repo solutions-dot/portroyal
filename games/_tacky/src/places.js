@@ -529,7 +529,7 @@ function hillsPlace() {
     w.rotation.z = Math.atan2(bx - ax, bz - az);
     w.name = "terrain";
   }
-  for (const [x, z, s, sd] of [[-4, -32, 4.4, 1], [8, -38, 5, 2], [-14, -30, 4, 3], [16, -50, 5.2, 4], [2, -50, 4.6, 5], [-22, -24, 4, 6], [10, -30, 4.2, 7]]) add(Q, S.outcrop(s, s * 0.9, sd), x, z);
+  for (const [x, z, s, sd] of [[-10, -37, 4.4, 1], [8, -38, 5, 2], [-14, -30, 4, 3], [16, -50, 5.2, 4], [2, -50, 4.6, 5], [-22, -24, 4, 6], [10, -30, 4.2, 7]]) add(Q, S.outcrop(s, s * 0.9, sd), x, z);
   for (const [x, z, h, sd] of [[-24, -20, 11, 1], [-6, -22, 9, 2], [14, -20, 10, 3], [22, -12, 12, 4]]) add(Q, tree(h, sd + 80, sd % 2), x, z);
   scatter(Q.group, (i) => tree(7 + (i % 4), i + 120, i % 2), 40, [-60, -60, 60, 14], [[-6, -8, 6, 18]], 17);
   scatter(Q.group, (i) => bush(i + 60, 0.9 + (i % 3) * 0.35), 30, [-30, -22, 30, 18], [[-3, -22, 3, 18]], 23);
@@ -564,7 +564,7 @@ function hillsPlace() {
   person(Q, "kwabena", "kwabena", -2.4, 11.8, face(-2.4, 11.8, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "tacky", "tacky", 30, -60, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12] });
   /* the valley film: Tacky comes up the stream with men behind him, stops, looks up at the rocks, goes on; later men chase along the stream and he falls, far off */
-  for (let i = 0; i < 8; i++) crowd(Q, ["mb_man", "mb_man2", "mb_townman", "mb_man"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
+  for (let i = 0; i < 8; i++) crowd(Q, ["mb_man", "mb_man2", "mb_man", "mb_man2"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
   const sAlong = (k) => along(STREAM, Math.max(0, Math.min(1, k)));
   const put = (n, x, z, ry, clip) => {
     n.x = x; n.z = z;
