@@ -32,7 +32,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers } from './anim.js';
 import { gripTick } from './grip.js';
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
@@ -145,6 +145,7 @@ export function createAmbient(opts = {}) {
   /* ---------- adding people ---------- */
   life.add = (n, spec = {}) => {
     if (typeof spec === 'string') spec = { kind: spec };
+    if (O.mixers) for (const body of [n.m, n.lo]) { const c = body && body.userData && body.userData.anim, k = c ? mixers.indexOf(c.mx) : -1; if (k >= 0) mixers.splice(k, 1); }   /* the tick below updates these people's mixers: left in the game's shared list as well, a game loop that updates every mixer (Mr Brown's and the template's did) ran their clips twice as fast as the ground speed they were paced for, and the children's feet slid (3 December 2026) */
     if (n.m) { n.m.userData.ambOwned = true; n.m.userData.ambPerson = n; n.m.userData.ambLife = life; if (isOld(n)) n.m.userData.elder = true; }   /* the dialogue engine finds the person and their routine from the model (engine/gesture.js gathers a co-speaker) */   /* the crowd code runs this person's idles (engine/anim.js fidget leaves them alone) */
     const id = n.id || n.base || people.length, r0 = rng(hash(id) ^ (O.seed || 1) ^ Math.imul(people.length + 1, 2654435761));
     const kid = spec.kid !== undefined ? spec.kid : !!(n.kid || (n.m && n.m.scale.y < 0.88));
@@ -490,6 +491,7 @@ export function createAmbient(opts = {}) {
       if (n.m && n.m.userData.aboard) continue;   /* standing on a ship's deck or kneeling in a boat: the game places them, not the ground plan */
       if (n.film || (n.amb && n.amb.spec && n.amb.spec.film)) continue;   /* a film places this person each frame; until then they are parked off stage */
       const a = n.amb, s = a.spec, id = name(n), seat = n.m && n.m.userData.seatAnchor;
+      if (O.mixers) for (const body of [n.m, n.lo]) { const c = body && body.userData && body.userData.anim; if (c && mixers.includes(c.mx)) out.push(`mixer: ${id}'s clips are updated twice a frame (the game's shared mixer list holds a mixer this engine also updates), so the legs run at twice the pace the ground speed was set for and the feet slide; animate() the body before life.add, or take its mixer out of anim.js mixers`); }
       const spots = [];
       if (a.kind === 'wander' || a.kind === 'play') (s.pts || []).forEach((p) => spots.push(['a wander point', p]));
       if (a.kind === 'errand' || (a.kind === 'work' && s.between)) { const e = s.between || [s.from, s.to]; spots.push(['one end', e[0]], ['the other end', e[1]]); if (e[0] && e[1] && !lineFree(e[0], e[1], a.r * 0.8) && !((O.walls || []).length && walkRoute(e[0], e[1], O.walls, a.r - 0.02, O.bounds).length)) out.push(`${id} has no way between ${pt(e[0])} and ${pt(e[1])}`); }
