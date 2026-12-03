@@ -309,6 +309,15 @@ The owner asked for four things: the places modelled on 1970 sources, a livelier
 - Looked at by eye in screenshots: the washing look (the posts, the sagging wires, the shadow on the red shirt) and the Ripple (the first door opening with a man stepping out, the doors and neighbours down the lane from above).
 - **Not yet listened to:** the new score and lines.
 
+## Places from photographs (3 December 2026, first pass)
+
+The National Library of Jamaica photographs were looked at this time (items 884, 6973, 9029, 1105, 1713, 5396, 12103, 5650, 3581). **No 1970 photograph exists in that set; the nearest are 1965 to 1978.**
+- **Downtown road (`src/parade.js`):** the shop rows are now two-storey blocks whose upper floor runs out over the pavement on square pillars (a covered walk), some with an open balcony and balustrade, and single-storey shops with a flat concrete canopy (items 6973, 1105, 5650). Trade names only.
+- **Parade:** a park behind spear-topped iron railings on a kerb wall, with paths, lawns, shade trees, palms and a round fountain (items 12103, 3581). It was Victoria Park in 1970 and was renamed St William Grant Park in 1977 (sources agree on 1977, no primary document seen).
+- **Lane (`src/lane.js`):** houses now have pitched zinc roofs with painted board gables (item 5396, a 1972 Kingston tenement yard).
+- **Not done:** the Ward Theatre and Coke Church round Parade (items 1490, 1341, 884 show the Ward's columns), the 1970 vehicles on the road, the school yard, and a check of the road's layout against a map.
+- **Checked:** audit 0 in all six chapters, flow, walkers, held and resume 0. **Not run after this change:** layout at four sizes and the full six-chapter autoplayer (stopped for usage); run both before the next release.
+
 ## Research for the 1970 look (so far)
 
 The National Library of Jamaica's digital collection has street photographs to model from (searched 2 December 2026; **the pictures themselves have not been looked at yet**): King Street looking south about 1965 (https://nljdigital.nlj.gov.jm/items/show/1713), a police officer in a kiosk directing traffic at King and Harbour Streets about 1965 (item 884), a commercial building at King and Barry Streets with cars and people, undated (item 6973), and other King Street views (items 1105, 1009, 533, 6766, 9029). **No 1970 photograph was found.** For school dress: a Jamaica Observer opinion piece recalls that boys wore khaki nationwide while girls' uniforms varied by school; a Gleaner item shows free primary school uniforms were announced in May 1974 (so not 1970). **The game's children are in plain clothes, not uniform: that is a stand-in to fix** (boys in khaki, girls in a school's own colour, not a real school's).

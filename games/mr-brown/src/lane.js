@@ -23,7 +23,13 @@ export function buildLane(root) {
   const house = (x, side, w, i) => {
     const z = side * 6.4, h = 3.0, c = paintedBoards({ paint: PAINTS[i % PAINTS.length], boards: 7, wear: 0.5, seed: i + 1 });
     const bd = box(w, h, 5.6, x, h / 2, z, c); bd.geometry = worldUV(bd.geometry, 7 * 0.15); wall(x - w / 2, z - 2.8, x + w / 2, z + 2.8);
-    const r = box(w + 0.6, 0.18, 6.4, x, h + 0.1, z, zinc); r.rotation.x = side * 0.06; r.geometry = roofUV(r.geometry, 0.8, 1.2);
+    /* a gabled roof of corrugated zinc, its ridge along the lane, and a painted board gable at each end (the 1972 photograph of a Kingston tenement
+       yard, National Library of Jamaica item 5396: low board houses under pitched zinc roofs, some hipped) */
+    const pitch = 0.36, run = 3.4, rise = Math.tan(pitch) * 3.1;
+    for (const s2 of [-1, 1]) { const r = box(w + 0.5, 0.06, run, x, h + rise / 2 + 0.03, z + s2 * 1.55, zinc); r.rotation.x = s2 * pitch; r.geometry = roofUV(r.geometry, 0.8, 1.2); }
+    const tri = new THREE.Shape(); tri.moveTo(-2.85, 0); tri.lineTo(2.85, 0); tri.lineTo(0, rise); tri.closePath();
+    for (const e of [-1, 1]) { const gb = new THREE.Mesh(new THREE.ShapeGeometry(tri), c); gb.position.set(x + e * w / 2, h, z); gb.rotation.y = e * Math.PI / 2; g.add(gb); }
+    const ridge = box(w + 0.55, 0.08, 0.22, x, h + rise + 0.05, z, mat(0x8a8e8c, 0.6, { metalness: 0.4 }));   /* the ridge cap */
     const fz = z - side * 2.8;   /* the face toward the lane */
     const dcol = [0x3f6b4a, 0x7a3a2f, 0x2f4f73, 0x3f6b4a, 0x8a6a2f][i % 5], dr = panelDoor(0.95, 2.1, dcol), wn = louvreWindow(1.0, 0.9, { frame: dcol }), ry = side > 0 ? Math.PI : 0;
     /* the door hangs on a hinge at one edge, over a dark doorway, so it can swing open toward the lane in the Ripple (Chapter 2) */
