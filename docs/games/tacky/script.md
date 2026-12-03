@@ -14,7 +14,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 | **Yaa**, the old cook at the works | Fiction | Yes |
 | **Kwabena**, a boy of 10 who runs errands, Abena's cousin | Fiction | Yes |
 | **The overseer** (unnamed) | Fiction (a type) | Few, plain |
-| **Tacky** | Real | **A few imagined lines (12 words or fewer, plain, practical).** Seen close and in plain light. A **stand-in** face and body, said so in the journal. His death is never seen |
+| **Tacky** | Real | **A few imagined lines (12 words or fewer, plain, practical).** Seen close and in plain light. A **stand-in** face and body, said so in the journal. **Dress: the Accra warrior of Brown's fig. 3.3 (feathered headband, amulets and cords, pouch, blade), with the sourced meaning in the journal and no rite** (owner, 3 December 2026). His death may be shown as Long's account, without blood (to confirm) |
 | **Zachary Bayly, Sweigle, Moore** | Real | **None.** Bayly is seen riding past (Long), no words |
 | **The old man (Obeah man)** | Real but unnamed | **None.** Seen only as a far silhouette (chapter 4) |
 | **Soldiers, militia, Maroon scouts** | Types | A shout or an order, plain, no invented history |
@@ -96,14 +96,14 @@ A draft to read and change, written by hand before any code. Once the game exist
 - (6 s) Far off, drums and a shell.
 - (12 s) Torches move down towards the bay. A tall man walks at the front. He does not hurry.
 - (18 s) The fort at Port Maria has no garrison.
-- (24 s) A shout. Then a shot. Then quiet.
+- (24 s) A shout. The sentinel on the wall turns, and a shot rings. He falls. No blood. Then quiet.
 - (30 s) A rider on the road. He gallops away.
 - (36 s) Fire at a house on the hill.
 
 *Read instead:* On Easter Monday night, about ninety people from Esher, Whitehall, Ballard's Valley and other estates gathered at Trinity at midnight and marched to Port Maria. They broke open the fort's powder store and took four barrels of powder and about forty guns. The sentinel was killed. A planter, Zachary Bayly, rode off to warn his neighbours. (Sources: the 14 April letter, the earliest, for the night, the number and the sentinel; Edwards agrees. Long, whose dates are known to be wrong, has the night a day early and says the storekeeper. The game says "the sentinel".)
 
 **Goal:** Hide Kwabena in the cane. Stay quiet.
-*Stealth (as Nanny Town's night crossing): a lantern passes; stay low; try again if seen.* Nobody is hurt. A rider goes by. It is Mr Bayly (no words).
+*Stealth (as Nanny Town's night crossing): a lantern passes; stay low; try again if seen.* Abena is never found, and she is not shown hurting or harming anyone. A rider goes by. It is Mr Bayly (no words).
 
 **Goal:** Talk to Mama.
 - **Mama:** Say nothing. To anyone. Not to them. Not to us.
@@ -144,7 +144,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 **Goal:** Hide in the rocks. Be still.
 *Camera scene: The rocky valley.* Below, a man comes limping up the stream with a wrapped arm, and men behind him. It is **Tacky**, wounded (the letter says he was wounded at Down's Cove). He stops. He looks up at the rocks, straight at Abena, and does not call out.
 - **Tacky:** Stay down. Stay quiet. Live.
-*(Imagined. He goes on, and the camera stays in the rocks. A shot far off. A long quiet. Then a runner passing below, calling. **Tacky's death is never seen**: it is told by the sound and the runner's cry, "He is down", with no name.)*
+*(Imagined. He goes on, and the camera stays in the rocks. Then, far off, **the fighting is shown without blood**: Maroons in the valley, a chase along the stream, Jamaica falling, then one man running at full speed and a shot, and Tacky falling. This is **Long's account (Lieutenant Davy shot him running), shown as one account** and said so on the card. Brown says the record is the colonists' (to confirm with the owner). After, a long quiet, and a runner calling.)*
 *Read instead:* On a Monday morning, a party under Charles Sweigle with parties from the free Black towns found the rebels in a rocky valley above Down's Cove and killed the leaders, Tacky and Jamaica (the 14 April letter). Long says Lieutenant Davy of the Scot's Hall Maroons shot Tacky, and that his head was stuck on a pole at Spanish Town and stolen. **The accounts differ.**
 
 **Goal:** Talk to Mama.
@@ -173,7 +173,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 - (18 s) A small militia post sits beside it. The camera does not go to it.
 - (24 s) Night comes. It is cold, after a hot day.
 - (30 s) Seven days. Nine days.
-*Read instead:* On 10 May 1760 two men of the rising, Fortune and Kingston, were hung in iron cages from a gallows twenty feet high on the parade near Halfway Tree. The cages were made to fit the body, with a board under the feet and the hands shackled. Fortune lived seven days. Kingston lived nine and "kept his speech". Their own people were allowed to gather round. We do not know the men's own words. (Pierre Eugène du Simitière, who saw it, in Vincent Brown, *Tacky's Revolt*, pp. 154-155; Edwards and Long wrote of it later as planters.) **Far, still, cut away. Nobody in a cage is shown close. No fire is shown in this film. The stake belongs to another scene, told only in the journal: the man burnt in Spanish Town on 3 May and Quaco at Spring Path in June.** A quiet score only, a low bed, no tune.
+*Read instead:* On 10 May 1760 two men of the rising, Fortune and Kingston, were hung in iron cages from a gallows twenty feet high on the parade near Halfway Tree. The cages were made to fit the body, with a board under the feet and the hands shackled. Fortune lived seven days. Kingston lived nine and "kept his speech". Their own people were allowed to gather round. We do not know the men's own words. (Pierre Eugène du Simitière, who saw it, in Vincent Brown, *Tacky's Revolt*, pp. 154-155; Edwards and Long wrote of it later as planters.) **Far and steady, without blood. The two men in the cages may be seen as they were, in the heat and then the cold of the night; no close view of a body. The stake belongs to the next film (Spring Path); the man burnt in Spanish Town on 3 May is told in the journal.** A quiet score only, a low bed, no tune.
 
 **Second short film (a cinematic with the skip X): *Spring Path, Kingston, a June evening, 1760.*** (Owner, 3 December 2026: "i want the fire.. shadows perhaps".) Dusk, an open ground at the edge of town. **Shown as light and shadow only.** Captions, one at a time:
 - (0 s) Kingston. Spring Path. A June evening in 1760.
@@ -182,7 +182,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 - (18 s) A fire is lit. The light moves over the faces.
 - (24 s) The crowd's shadows climb a wall, huge and still. A bell. A low roar.
 - (30 s) The camera goes up, to the smoke and the first stars. The women are led away.
-*Read instead:* In June 1760 two men of the rising, Quaco and Anthony, were put to death at Spring Path, in Kingston. Quaco was burnt at a stake. Anthony was hanged, and his head was put on a pole by the road to Greenwich. Four women, Sappho, Princess, Sylvia and Doll, were made to watch with halters round their necks. They were not killed. They were sent back to gaol, to be sent away from the island. (A letter from Kingston, 14 June 1760, in the Pennsylvania Gazette; Vincent Brown, *Tacky's Revolt*, p. 159.) **The fire, the post, the crowd's faces and their long shadows are shown. The person at the stake is never seen, not even as a shadow. Anthony's death and the pole are not shown. The women are shown standing, far, in the firelight, with no close look at the halters.** Low drone score, no tune. *To flag for the owner in the first cut:* whether the post may cast its own shadow.
+*Read instead:* In June 1760 two men of the rising, Quaco and Anthony, were put to death at Spring Path, in Kingston. Quaco was burnt at a stake. Anthony was hanged, and his head was put on a pole by the road to Greenwich. Four women, Sappho, Princess, Sylvia and Doll, were made to watch with halters round their necks. They were not killed. They were sent back to gaol, to be sent away from the island. (A letter from Kingston, 14 June 1760, in the Pennsylvania Gazette; Vincent Brown, *Tacky's Revolt*, p. 159.) **The fire, the post, the crowd's faces and their long shadows are shown, and (owner, 3 December 2026) the post and the figure at it may cast a shadow, at a distance, with no blood and no close view. Anthony's hanging may be shown at a distance, without blood; the pole and head are not drawn (journal only). The women stand, far, in the firelight, with no close look at the halters.** Low drone score, no tune.
 
 **Close-up look (rule 13): the Act of 1760.** The camera comes in on a real manuscript page (Brown's figure 6.1, CO 139/21, 24: the clerk's hand, the title, "Passed 18th December 1760"), then the obeah clause in the real words: *"any Negro or other Slave who shall pretend to any Supernatural Power ... shall upon Conviction thereof ... suffer death or Transportation."* (Obeah Histories transcription of CO 139/21.) The game says: *The planters made a new law after the rising. It made obeah a crime for the first time.* No close look at a body or a rite.
 
