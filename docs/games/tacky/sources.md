@@ -79,6 +79,16 @@ Long writes as a planter and a brother-in-law of Lieutenant Governor Moore, in L
 - **Brown** ties a rebel named **Fortune** (and one named **Kingston**) to Tacky's Revolt: his index lists "Fortune (rebel in Tacky's Revolt), 154-156", his figure 4.1 is "The Execution of Fortune and Kingston", and his index sends "punishment of rebels" to p. 156 (Bryan Edwards). **I have not read pp. 154-156**, so I cannot say if the Fortune of the drawing and Brown's rebel Fortune are the same man, or when and where the cage hung. The drawing and Brown's chapter 4 are the next thing to read.
 - What is safe now: **a gibbet cage as a public display of a dead man in Jamaica in this period is documented by a drawing of the time** (the drawing's place is a road near Kingston, not the Parade). The Parade, the "starved in cages" detail and the burning stay Wikipedia only.
 
+## The Pennsylvania Gazette, 4 September 1760 (Brown's figure 5.5, the owner's photograph)
+
+The text is in `images/INDEX.md`. What it is and what it says:
+
+- **A colonial newspaper paragraph**, printed in Philadelphia on 4 September 1760, giving news from Jamaica dated "July 12". It is Westmoreland, not St Mary. It is the planters' voice: "the agreeable News of the Rebellion being almost entirely suppressed", "a few desperate Villains", "tired out with Fatigue, Famine, and Dissention among themselves".
+- **What happened, as it reports:** **80 rebels "voluntarily surrendered themselves"** and, "in order to obtain their Pardon, brought in Prisoners **Wager, their Chief Coromantee Commander**, and 3 others of their Seducers, the Ringleaders." So **Apongo (Wager) was handed in by his own side in return for a pardon**, on this account. Wikipedia says he was captured on 3 July; the paragraph's advices are dated 12 July. The dates are not reconciled here (the "advices" may have taken days to arrive). Brown's chapter 5 will say.
+- **It is one printed report, a colonist's summary.** It does not say what became of the pardon, and it can't be used for what Apongo or the eighty thought. Thistlewood says Apongo was later gibbeted (via Brown and Wikipedia).
+- **Uses in the game:** a real-words close-up look in a journal "How do we know?" page about Westmoreland, set against Long's tone; it shows a planter's headline voice. It does not belong in Abena's St Mary story, so it is a journal page only, unless the owner wants a Westmoreland chapter.
+- **The same newspaper** printed the 14 April St Mary letter on 5 June 1760 (Bryan Edwards project page). The Gazette's 1760 issues are the place to read that letter itself.
+
 ## Thistlewood
 
 He was the overseer of Egypt estate in Westmoreland, not in St Mary. His diary is a source for **Apongo and the Westmoreland rising**, not for the St Mary first night. He noted that his own people grew disrespectful after the news. Brown: "may not be a credible witness". His diary is a record of cruelty and sexual assault of the enslaved over three decades. The game uses it only through Brown, and quotes nothing from it. Nothing in it is shown.

@@ -153,7 +153,7 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 *Back in 2026.* Port Maria. Claude Stuart Park. The Tacky Monument. Waves at Tacky Falls (reached by sea). A child and an elder read the name. **Goal:** Read the names on the plaque; talk to a visitor. The question card: *Who should we remember, and why?* The National Heroes debate in two sentences (Gleaner, Chang): many say Tacky should be named; not yet.
 
-*Journal:* the Act; the numbers (about 60 white people killed; over 500 Black people killed, executed or driven to suicide; about 500 sent away: Brown); "Apongo and the war in the west" (Westmoreland, May to August 1760); "The words we do not have" (no rebel's words are recorded); "The Maroons today" (Moore Town and Scott's Hall).
+*Journal:* "How the planters told it" (a close-up look at a real printed paragraph of 1760 on the surrender and capture of Wager, in the planters' own words: `images/INDEX.md`); the Act; the numbers (about 60 white people killed; over 500 Black people killed, executed or driven to suicide; about 500 sent away: Brown); "Apongo and the war in the west" (Westmoreland, May to August 1760); "The words we do not have" (no rebel's words are recorded); "The Maroons today" (Moore Town and Scott's Hall).
 
 ---
 
