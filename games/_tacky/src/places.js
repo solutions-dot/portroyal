@@ -287,7 +287,7 @@ function frontier() {
   /* the gate */
   for (const x of [GATE.x - 2.2, GATE.x + 2.2]) add(Q, solid(0x6a4a2c, 1) && (() => { const p = grp(); cyl(0.09, 0.11, 1.9, W.WM.woodDark, 0, 0.95, 0, p, 6); return p; })(), x, GATE.z);
   /* the far tree with the still shape in it, shown for the look of chapter 4 (a silhouette across the pasture) */
-  const hanged = add(Q, farHanged(), 36, -20, 0);
+  const hanged = add(Q, farHanged(), 52, -1, 0);
   hanged.visible = false;
   point(Q, "gap", 22.4, 2.2, "the gap in the fence");
   point(Q, "cane", -4, -13.2, "the cane");
@@ -490,8 +490,9 @@ function frontier() {
       at("mother", -16.4, 5.2, -12, 6);
       at("kwabena", -16.6, 6.4, -12, 6);
     } else if (stage <= 35) {
-      at("mother", HOLLOW.x + 1.8, HOLLOW.z - 0.8, HOLLOW.x - 2, HOLLOW.z);
-      at("kwabena", HOLLOW.x - 1.6, HOLLOW.z - 0.8, HOLLOW.x + 2, HOLLOW.z);
+      /* behind the player, who looks east along the track: nobody stands in the shot */
+      at("mother", HOLLOW.x - 1.6, HOLLOW.z - 0.9, HOLLOW.x + 4, HOLLOW.z + 0.8);
+      at("kwabena", HOLLOW.x - 2.6, HOLLOW.z - 0.6, HOLLOW.x + 4, HOLLOW.z + 0.8);
     } else {
       at("yaa", 13.6, -0.6, 12, -4);
       at("kofi", 15.2, -2.6, 12, -4);
