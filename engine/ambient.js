@@ -484,7 +484,8 @@ export function createAmbient(opts = {}) {
 
   /* ---------- setup lines: what is wrong before anyone moves (part of the check) ---------- */
   life.issues = () => {
-    life.ready(); const out = [], K = keepOff(), name = (n) => n.id || n.base || '?', pt = (p) => `(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
+    life.ready(); const B0 = O.bounds, outside = (p) => !!B0 && (p[0] < B0.x0 || p[0] > B0.x1 || p[1] < B0.z0 || p[1] > B0.z1);   /* a spot beyond the walkable ground (a far crowd, a patrol seen from a hill) is no one's way: it is not measured against solids */
+    const out = [], K = keepOff(), name = (n) => n.id || n.base || '?', pt = (p) => `(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
     for (const n of people) {
       if (n.m && n.m.userData.aboard) continue;   /* standing on a ship's deck or kneeling in a boat: the game places them, not the ground plan */
       if (n.film || (n.amb && n.amb.spec && n.amb.spec.film)) continue;   /* a film places this person each frame; until then they are parked off stage */
@@ -493,7 +494,7 @@ export function createAmbient(opts = {}) {
       if (a.kind === 'wander' || a.kind === 'play') (s.pts || []).forEach((p) => spots.push(['a wander point', p]));
       if (a.kind === 'errand' || (a.kind === 'work' && s.between)) { const e = s.between || [s.from, s.to]; spots.push(['one end', e[0]], ['the other end', e[1]]); if (e[0] && e[1] && !lineFree(e[0], e[1], a.r * 0.8) && !((O.walls || []).length && walkRoute(e[0], e[1], O.walls, a.r - 0.02, O.bounds).length)) out.push(`${id} has no way between ${pt(e[0])} and ${pt(e[1])}`); }
       if (/^(chat|work|watch|sit)$/.test(a.kind) && !s.between) spots.push(['their spot', [n.x, n.z]]); else spots.push(['where they start', [n.x, n.z]]);
-      for (const [what, p] of spots) { if (!p) { out.push(`${id} (${a.kind}) is missing ${what}`); continue; } if (a.kind !== 'sit' && !solidFree(p[0], p[1], a.r * 0.8)) out.push(`${id}: ${what} ${pt(p)} is inside something solid`); if (onKeepOff(K, p[0], p[1], a.r)) out.push(`${id}: ${what} ${pt(p)} is on a story path`); }
+      for (const [what, p] of spots) { if (!p) { out.push(`${id} (${a.kind}) is missing ${what}`); continue; } if (a.kind !== 'sit' && !outside(p) && !solidFree(p[0], p[1], a.r * 0.8)) out.push(`${id}: ${what} ${pt(p)} is inside something solid`); if (onKeepOff(K, p[0], p[1], a.r)) out.push(`${id}: ${what} ${pt(p)} is on a story path`); }
       if (s.area) { const ar = s.area; if (ar[2] - ar[0] < 1.5 || ar[3] - ar[1] < 1.5) out.push(`${id}: the ${a.kind} area is too small to walk in`); }
       const named = [s.clip, ...(s.clips || []), s.walk, s.idle, s.pick, ...(s.react || []), ...(s.idles || []), ...(s.joy || []), ...(s.talks || [])].filter(Boolean);
       for (const c of named) if (!has(n, c)) out.push(`${id} asks for the clip ${c}, which this game does not ship (add it to anim-clips.json)`);

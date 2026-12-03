@@ -561,7 +561,7 @@ function hillsPlace() {
   };
   /* the scout on the crag: a Maroon of one of the free towns, plain cotton, no words and no leaves (the leaf camouflage is tradition, not in any account of the time) */
   add(Q, S.outcrop(3.4, 3.0, 31), 13, -9.6);
-  crowd(Q, "mb_man", 13, -9.8, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
+  crowd(Q, "mb_man", 13, -7.0, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
   /* the patrol far below: two of the militia, going along the foot of the hill */
   crowd(Q, "mb_soldier", 24, 36, 0, { kind: "wander", pts: [[24, 36], [34, 30], [44, 34]], pause: [2, 4], when: [52, 54], uniform: "militia" });
   crowd(Q, "mb_soldier", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });
@@ -785,14 +785,14 @@ function port() {
   point(Q, "plaque", MON.x, MON.z + 4.6, "the monument");
   /* people */
   person(Q, "clerk", "clerk", CLERK.x, CLERK.z - 0.9, 0, { kind: "watch", at: [-12, 8], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 9] });
-  person(Q, "mother", "mother", -8.4, 4.8, face(-8.4, 4.8, CLERK.x, CLERK.z), { kind: "watch", at: [CLERK.x, CLERK.z], idles: ["Sad1", "Idle"], react: ["HeadTurn"], every: [6, 10] });
+  person(Q, "mother", "mother", -9.2, 6.8, face(-9.2, 6.8, CLERK.x, CLERK.z), { kind: "watch", at: [CLERK.x, CLERK.z], idles: ["Sad1", "Idle"], react: ["HeadTurn"], every: [6, 10] });
   const rows = [];
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rows.push([-17.4 + c * 2.0 + (r % 2) * 0.5, -1.6 + r * 2.0]);
   rows.forEach(([x, z], i) => {
     const ry = face(x, z, CLERK.x, CLERK.z);
     const mat = cyl(0.32, 0.32, 0.05, solid(0xb09a62, 1), 0, 0.025, 0, grp(), 12);   /* a straw mat to sit on */
     addTo(then, mat.parent, x, z);
-    crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][i % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
+    crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][(i + 2 * Math.floor(i / 6)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
   });
   for (const [x, z, look] of [[-3.6, 10, "mb_soldier"], [-3.4, 0.6, "mb_soldier"], [-20.4, 9.6, "mb_soldier"]]) crowd(Q, look, x, z, face(x, z, -12, 4), { kind: "watch", at: [-12, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [60, 68], uniform: "militia" });
   crowd(Q, "mb_woman2", 12.4, 0.6, face(12.4, 0.6, MON.x, MON.z), { kind: "watch", at: [MON.x, MON.z], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10], when: [69, 73] });
@@ -830,8 +830,8 @@ function cage() {
     r.scale.y = 0.73;
   }
   const dark = solid(0x18161a, 1);
-  cyl(0.15, 0.12, 0.95, dark, 0, 0.9, 0, g, 6);   /* a still dark shape inside: no face, no limbs read from the camera's distance */
-  mesh(new THREE.SphereGeometry(0.1, 8, 6), dark, 0, 1.52, 0, g);
+  cyl(0.15, 0.12, 1.3, dark, 0, 0.7, 0, g, 6);   /* a still dark shape inside, standing on the board: no face, no limbs read from the camera's distance */
+  mesh(new THREE.SphereGeometry(0.1, 8, 6), dark, 0, 1.46, 0, g);
   box(0.5, 0.05, 0.4, W.WM.woodDark, 0, 0.02, 0, g);   /* the board under the feet */
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
@@ -907,8 +907,8 @@ function kingston() {
   const ring = (cx, cz, n, r0, r1, when, seed, from = 0, span2 = Math.PI * 2) => {
     const r = rng(seed);
     for (let i = 0; i < n; i++) {
-      const a = from + (i / n) * span2 + r() * 0.25,
-        rad = r0 + r() * (r1 - r0),
+      const a = from + (i / n) * span2 + (r() - 0.5) * 0.12,
+        rad = r0 + ((i * 0.618) % 1) * (r1 - r0),
         x = cx + Math.cos(a) * rad,
         z = cz + Math.sin(a) * rad;
       crowd(Q, LOOKS6[i % 6], x, z, face(x, z, cx, cz), { kind: "watch", at: [cx, cz], idles: ["IdleM", "Idle"], react: ["HeadTurn"], every: [7, 12], when });

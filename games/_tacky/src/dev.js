@@ -290,7 +290,7 @@ export async function dev(A) {
           results.push("DIALOGUE " + st + ": " + l.text);
   for (const Q of Object.values(worlds)) {
     const bad = [];
-    for (const n of Q.people)
+    for (const n of Q.people.filter((n) => !(n.film || n.amb?.spec?.film)))
       if (!n.m.userData.seatAnchor && A.blocked(Q, n.x, n.z, 0.23)) bad.push(n.id + " inside a solid");
     const targets = Object.entries(TASKS)
       .filter(([, t]) => t.place === Q.id)
@@ -366,7 +366,7 @@ export async function dev(A) {
       });
       // look-alikes: two people with one body and face within 2.5 m, the family and the crowd (engine/faces.js)
       /* people a chapter keeps off stage (a crowd with "when": the market crowd, the soldiers who come later) are only compared with those who can be seen with them */
-      const facePeople = [...Q.people, ...Q.extras].filter((n) => n.m).map((n) => ({ id: n.id, face: n.bodyId || n.base, m: n.m, hidden: true, x: n.x, z: n.z, life: n.amb && n.amb.spec, who: n.who, uniform: n.uniform, story: Q.people.includes(n), when: n.when }));
+      const facePeople = [...Q.people, ...Q.extras].filter((n) => n.m && !(n.film || n.amb?.spec?.film)).map((n) => ({ id: n.id, face: n.bodyId || n.base, m: n.m, hidden: true, x: n.x, z: n.z, life: n.amb && n.amb.spec, who: n.who, uniform: n.uniform, story: Q.people.includes(n), when: n.when }));
       const windows = [...new Set(facePeople.filter((p) => p.when).map((p) => p.when.join("-")))].map((k) => k.split("-").map(Number));
       const together = (w) => facePeople.filter((p) => !p.when || !w || (p.when[0] <= w[1] && p.when[1] >= w[0]));
       const twins = [...new Set((windows.length ? windows : [null]).flatMap((w) => faceCheck(together(w))))];
