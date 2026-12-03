@@ -23,7 +23,7 @@ import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
-import { createAmbient } from '../../../engine/ambient.js';
+import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
 import { applyClothFixes } from '../../../engine/clothfix.js';
 import CLOTH_FIX from '../../../engine/clothfix-bodies.json';
@@ -107,10 +107,10 @@ const BG_SPEC = {
     { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-3.5, 1.8], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
   ] },
   parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
-    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-14, 4.1], spec: { kind: 'watch', at: [-14, 0], react: ['Point'] } },
-    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [7, -4.1], spec: { kind: 'watch', at: [7, 0], react: ['Point'] } },
-    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.1], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
-    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.1], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
+    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 4.3], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
+    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [5.2, -4.3], spec: { kind: 'watch', at: [5.2, 0], react: ['Point'] } },
+    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.3], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
+    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.3], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
 function makeLife(byBase) {
@@ -492,7 +492,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
         let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
         const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
         (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
-      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
+      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
@@ -586,6 +586,11 @@ async function devTests() {
       animate(p.m, 'Idle'); p.m.visible = was;
     }
     n += bad; out.push('WALKERS ' + bad, ...lines);
+  }
+  if (test === 'ambient' || all) {   /* every place's background people (the yard's children, the lane's neighbours, the parade's watchers) run for a minute: nobody inside a solid or each other, nobody whose feet slide (speed against the clip's pace), nobody frozen (engine/ambient.js ambientTest). Expect AMBIENT 0. */
+    let bad = 0; const lines = [];
+    for (const pl of Object.keys(LIFE)) { setPlace(pl); const L = LIFE[pl], txt = ambientTest(L.life, { seconds: 60, story: () => Object.values(P).filter((p) => p.place === pl && p.m.visible), place: pl === 'yard' ? Y.group : pl === 'lane' ? LANE.group : PAR.group, view: () => ({ x: state.x, z: state.z, yaw: state.yaw }) }), c = +txt.split('\n')[0].split(' ')[1]; bad += c; lines.push(pl + ': ' + txt.split('\n').filter((l, i) => i === 0 || (l)).join('\n  ')); }
+    n += bad; out.push('AMBIENT ' + bad, ...lines);
   }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
     for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
