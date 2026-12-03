@@ -72,7 +72,7 @@ The full notes, with every source, its standing and where it is weak, are in **`
 
 1. **The hanged man at Ballard's Valley (chapter 4).** The research supports "an Obeah man was arrested and executed soon after the rising began" (Long, quoted by Paton). It does **not** support the detail that he was hanged in view of the camp wearing a mask and ornaments; that is Wikipedia only. Options: (a) keep a far, still shape and say in the journal that Long wrote it ten years later; (b) wait until Long vol. 2 is read and lock it then (my pick); (c) cut the silhouette and tell the man's arrest by sound and a stopped camp. The line allows (a).
 2. **The gibbet cages on the Parade (chapter 6).** Wikipedia names two rebels hung in cages on the Kingston Parade until they starved. Brown's prologue confirms only "public executions in grisly displays" and Apongo's gibbet (Westmoreland, by Thistlewood). Same question: lock after Du Simitière's drawing and Brown's chapter 4 are read.
-3. **Ears as proof.** One plain journal sentence, or left out.
+3. **Ears as proof, and the other hardest facts.** The owner said on 3 December 2026 that the research "can push the limit of Mature 13+ as well". Read as: the record's hardest facts may be **told in plain, sourced words** in the journal and the "Dig deeper" pages (ears brought in as proof of killing, Tacky's head shown on a pole, a rebel burnt at the stake, cages on the Parade, evidence taken by torture, sexual violence as part of slavery), each attributed and marked "one account says" where only one source has it. This is words, never pictures: the picture line above is unchanged. **Not yet confirmed by the owner:** whether "push the limit" also means the pictures.
 
 ## Looks (rule 3)
 
