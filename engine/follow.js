@@ -20,7 +20,7 @@
             others ([people] to keep clear of), talking (the person you are talking to: they wait), view ({ x, z, yaw } of the camera: give it, and a
             follower never stands close in the middle of your view), place(n) } */
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { strideOf, MAX_WALK_RATE } from './anim.js';
+import { strideOf, MAX_WALK_RATE, topSpeed } from './anim.js';
 
 /* ---------- paths: a list of points [x, z, ...] (anything after z is ignored) ---------- */
 export function pathLen(path) { let s = 0; for (let i = 1; i < path.length; i++) s += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); return s; }
@@ -50,8 +50,7 @@ function gait(n, clip, v) { const c = n.ctl || (n.m && n.m.userData.anim); if (!
 const hasRun = (n) => { const c = n.ctl || (n.m && n.m.userData.anim); return !!(c && c.get('Run')); };
 function gaitSpeed(n, name, want) {
   const ctl = n.ctl || n.m?.userData.anim, clip = ctl?.get(name)?.getClip?.();
-  const stride = clip && strideOf(n.m, clip);
-  return stride > 0.05 ? Math.min(want, MAX_WALK_RATE * stride / clip.duration) : want;
+  return clip ? topSpeed(n.m, clip, want) : want;   /* a run may go faster than a walk (engine/anim.js MAX_RUN_RATE) */
 }
 function turn(n, want, dt, k = 5) { const m = n.m; if (!m) return; let e = want - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); m.rotation.y += e * Math.min(1, dt * k); }
 const facePlayer = (n, W, dt, k = 3) => turn(n, Math.atan2(W.px - n.x, W.pz - n.z), dt, k);
@@ -156,6 +155,7 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
   const go = f.moving ? gap > 0.1 : gap > 0.9; if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
   let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); const wmax = walkMax(n), run = f.run && hasRun(n) && (v > Math.min(3.0, wmax) || (n.clip === 'Run' && n.walking && v > 2.5));
   if (!run && v > wmax) v = wmax;   /* a walk no faster than its own stride can carry: past that a follower who may run runs, one who may not keeps to a walk (Nanny Town's back trail, 30 November 2026: a girl at 2.4 m/s on a walk paced for 1.75, feet sliding) */
+  if (run) v = gaitSpeed(n, 'Run', v);   /* and a run no faster than its own stride can carry at the run's top rate (3 December 2026: Kendal's Dawn slid 19 cm a loop) */
   let s = f.s + Math.sign(diff) * Math.min(gap, v * dt); let [x, z, hd] = pathPoint(f.path, s, f.side);
   if (f.mode === 'lead') {   /* a leader whose path runs past you walks round you, never through you or so close the camera cuts them in half (Windrush, 30 November 2026: "grandma goes invisible when she asks person to follow her") */
     const R = 0.9, ox = x - W.px, oz = z - W.pz, od = Math.hypot(ox, oz);

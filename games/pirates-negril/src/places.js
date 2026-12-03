@@ -1,8 +1,9 @@
-/* The three places of the story: the deck of the schooner Ferret off Jacmel, the dockyard quay at Port Royal and the Court of Vice-Admiralty
-   in Kingston. What follows a source, and what is still a general picture, is in docs/games/shark-papers.md ("Places").
+/* The four places of the story: the sloop-yard at Port Royal (chapters 1 and 6), the deck of the trading sloop Mary by day and at dusk (chapters 2 and 3),
+   the same deck at night off Negril (chapter 4) and the Court of Admiralty at St Jago de la Vega (chapter 5). Forked from The Shark Papers' kit.
+   What follows a source, and what is still a general picture, is in docs/games/pirates-negril.md.
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
-   (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships, their gear and the shark are built in ships.js.
-   Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/shark-papers/people). */
+   (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships are built in ships.js.
+   Story people: person(). Background people: crowd(), each a body made for 1720 (tools/pirates-negril/people). */
 import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
@@ -20,6 +21,7 @@ import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 import { buildCask } from "../../../engine/cask.js";
+import { bush } from "../../../engine/flora.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -209,7 +211,7 @@ function deck({ night = false } = {}) {
   Q.light = night
     ? { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.5, 60, 40, -30], hemi: [0x6c7ca0, 0x2a2420, 1.1], fill: 1.3 }
     : { top: 0x4a78a8, hor: 0xf0c890, fog: [0xe2c8a4, 140, 760], sun: [0xffc890, 2.0, 70, 18, -20], hemi: [0xffe6c8, 0x6a8898, 2.2] };
-  Q.view = { pos: [2.2, 2.6, 8.2], look: [-0.6, 1.2, -3] };
+  Q.view = { pos: [1.7, 2.1, 5.15], look: [-0.6, 1.2, -4] };
   const ship = S.hull(F, { deck: PLANK(), stripe: 0.32, inner: 0x7a3a2c });
   Q.group.add(ship);
   ship.userData.hollow = true;   /* people stand on her deck, inside her outline, on purpose */
@@ -353,11 +355,34 @@ function deck({ night = false } = {}) {
     box(0.7, 0.5, 0.5, solid(0xbfae88, 1), 0.35, 0.25, -0.35, c).rotation.y = 0.1;
     S.rope([-0.65, 0.95, -0.6], [0.65, 0.95, 0.6], 0.016, S.SM.hemp, c, 5);
     S.rope([-0.65, 0.95, 0.6], [0.65, 0.95, -0.6], 0.016, S.SM.hemp, c, 5);
-    solid1(Q, c, -1.45, -4.1, 1.5, 1.4);
+    solid1(Q, c, -(half(-4.1) - 0.95), -4.1, 1.5, 1.4);
   }
-  /* a spare spar lashed along the starboard rail, with its lashings */
-  S.spar([1.95, 0.9, -5.0], [1.95, 0.9, 2.2], 0.07, 0.05, S.SM.spar, Q.group);
-  for (const z of [-4.2, -2.0, 0.2]) S.rope([1.95, 0.9, z], [2.15, 0.7, z], 0.012, S.SM.hemp, Q.group, 4);
+  /* a spare spar lashed on chocks hard against the port bulwark, low on the deck and out of the walking lanes (owner, 3 December 2026: "clear walking
+     path on the boat"; it had lain along the starboard rail at hip height, across the lane) */
+  {
+    const xs = (z) => -(half(z) - 0.26);
+    S.spar([xs(3.9), 0.14, 3.9], [xs(7.4), 0.14, 7.4], 0.075, 0.055, S.SM.spar, Q.group);   /* aft of the water butt */
+    for (const z of [4.3, 5.8, 7.0]) { box(0.22, 0.08, 0.12, S.SM.woodDark, xs(z), 0.04, z, Q.group); S.rope([xs(z) - 0.09, 0.2, z], [xs(z) - 0.2, 0.5, z], 0.012, S.SM.hemp, Q.group, 4); }
+  }
+  /* the inside of the bulwarks: a timberhead every few feet, the cap rail along the top, a scupper at the deck edge, and ring bolts for the gun tackles,
+     so the walls of the walk are built work, not a plain painted wall */
+  {
+    const capPts = [];
+    for (let z = -7.9; z <= 8.4; z += 0.62) {
+      const w = half(z);
+      for (const sd of [-1, 1]) {
+        box(0.09, F.bul - 0.04, 0.1, S.SM.woodDark, sd * (w - 0.1), (F.bul - 0.04) / 2, z, Q.group);
+        if (Math.round((z + 7.9) / 0.62) % 3 === 1) box(0.03, 0.06, 0.16, solid(0x14100c, 1), sd * (w - 0.055), 0.04, z + 0.31, Q.group);   /* a scupper */
+        if (Math.round((z + 7.9) / 0.62) % 4 === 2) { const r = mesh(new THREE.TorusGeometry(0.035, 0.008, 5, 10), S.SM.iron, sd * (w - 0.16), 0.3, z + 0.2, Q.group); r.rotation.y = Math.PI / 2; }
+      }
+      capPts.push(z);
+    }
+    for (const sd of [-1, 1]) for (let i = 0; i < capPts.length - 1; i++) {
+      const z0 = capPts[i], z1 = capPts[i + 1], x0 = sd * (half(z0) - 0.08), x1 = sd * (half(z1) - 0.08), L = Math.hypot(x1 - x0, z1 - z0);
+      const c = box(0.17, 0.05, L + 0.02, S.SM.woodDark, (x0 + x1) / 2, F.bul + 0.02, (z0 + z1) / 2, Q.group);
+      c.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+    }
+  }
   /* the clothes and arms the pirates have laid out on the hatch (the 1721 record, Dorothy Thomas: "men's jackets, and long trousers, and handkerchiefs
      tied about their heads ... a machete and pistol": three short jackets, long trousers, red handkerchiefs, a machete and a pistol). Seen close at step 31. */
   const kit = grp();
@@ -470,14 +495,14 @@ function deck({ night = false } = {}) {
   person(Q, "eaton", "eaton", -1.7, 0.6, face(-1.7, 0.6, 0, 1), { kind: "watch", at: [0, 1], idles: ["IdleM"], react: ["HeadTurn", "Shrug"], every: [6, 10] });
   person(Q, "barnet", "barnet", -1.9, 6.3, face(-1.9, 6.3, 0.5, 4), { kind: "watch", at: [0, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   crowd(Q, "pn_crew1", -1.2, -5.6, face(-1.2, -5.6, 8, -30), { kind: "watch", at: [10, -60], react: ["HeadTurn", "LookAround"], every: [5, 9] });
-  crowd(Q, "pn_crew2", 0.9, -4.3, face(0.9, -4.3, 2.4, -4.5), { kind: "work", clips: ["PickUp", "IdleM", "WipeSweat"], work: [5, 9], face: [2.4, -4.5] });
+  crowd(Q, "pn_crew2", 0.75, -6.2, face(0.75, -6.2, 0, -7.0), { kind: "work", clips: ["PickUp", "IdleM", "WipeSweat"], work: [5, 9], face: [0, -7.0] });   /* at the windlass, out of the lanes */
   crowd(Q, "pn_docker", -1.0, 5.6, Math.PI, { kind: "work", between: [[-1.0, 5.6], [-1.0, 3.9]], walk: "Walk", idle: "IdleM" });
-  crowd(Q, "pn_read", 1.8, -3.6, face(1.8, -3.6, 1.0, -2.5), { kind: "watch", at: [0, 1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
+  crowd(Q, "pn_read", 1.55, -5.3, face(1.55, -5.3, 10, -20), { kind: "watch", at: [0, 1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
   Q.keepOff = [{ at: [0.35, 6.2], r: 0.8 }, { at: [1.25, 1.1], r: 0.8 }, { at: [-1.2, 8.2], r: 0.8 }, { at: [1.4, -1.0], r: 0.8 }, { at: [0.6, 5.0], r: 0.7 }];
   return Q;
 }
 
-/* ---------- 2. The dockyard quay at Port Royal, September 1799 ---------- */
+/* ---------- 2. The sloop-yard on the quay at Port Royal, October 1720 ---------- */
 function quay() {
   const SEA = -1.1;
   const Q = base("quay", [-17, -1.55, 17, 9.3], [-14.6, 3.0, -1.1]);
@@ -543,11 +568,11 @@ function quay() {
     Q.group.add(p);
   }
   /* ---- the ships ---- */
-  /* the brig Nancy alongside, deep in the water with her cargo still in her (a general picture of a merchant brig of about 125 tons) */
-  const nancy = S.sloopShip({ L: 16, B: 5.0, hullBand: 0xc8b07a });
-  nancy.rotation.y = Math.PI / 2;
-  nancy.position.set(-2, 0.45, -6.35);
-  Q.group.add(nancy);
+  /* the trading sloop Mary alongside, loading for the north coast (a general picture of a Jamaica sloop: no drawing of the Mary is known) */
+  const mary = S.sloopShip({ L: 16, B: 5.0, hullBand: 0xc8b07a });
+  mary.rotation.y = Math.PI / 2;
+  mary.position.set(-2, 0.45, -6.35);
+  Q.group.add(mary);
   /* her mooring lines to the bollards, the fenders, and the gang plank with a rope across it */
   for (const x of [-13, -6.5, 6.5, 13]) {
     const b = grp();
@@ -555,8 +580,13 @@ function quay() {
     cyl(0.24, 0.24, 0.08, S.SM.iron, 0, 0.72, 0, b, 10);
     solid1(Q, b, x, -1.45, 0.5, 0.5);
   }
-  for (const [bx, sx] of [[-13, -11.2], [13, 11]]) S.rope([bx, 0.6, -1.665], [sx, 1.0, -4.3], 0.04, S.SM.hemp, Q.group, 6);
-  for (const [bx, sx] of [[-6.5, -8.6], [6.5, 8.4]]) S.rope([bx, 0.6, -1.665], [sx, 0.95, -3.1], 0.04, S.SM.hemp, Q.group, 6);
+  /* her mooring lines, each from a bollard to the Mary herself (she lies from x = -10 to 6): bow and stern lines out to her ends, springs to her side,
+     each in two pieces so it sags a little (3 December 2026: they had ended in the air past her ends) */
+  for (const [bx, to] of [[-13, [-9.1, 1.2, -5.0]], [13, [5.1, 1.2, -5.0]], [-6.5, [-3.2, 1.25, -3.98]], [6.5, [1.8, 1.25, -3.98]]]) {
+    const a = [bx, 0.62, -1.45], m = [(a[0] + to[0]) / 2, (a[1] + to[1]) / 2 - 0.28, (a[2] + to[2]) / 2];
+    S.rope(a, m, 0.035, S.SM.hemp, Q.group, 6);
+    S.rope(m, to, 0.035, S.SM.hemp, Q.group, 6);
+  }
   for (const x of [-5, 1, 6]) cyl(0.2, 0.2, 0.7, S.SM.hemp, x, -0.2, -2.78, Q.group, 8);   /* rope fenders on the quay wall */
   const plank = grp();
   box(0.9, 0.07, 2.6, S.SM.wood, 0, 0, 0, plank);
@@ -580,6 +610,12 @@ function quay() {
   for (const [x, z, ry] of [[0.95, 0.45, 0.2], [0.4, 0.5, -0.1], [0.35, 0.0, 0.4]]) box(0.62, 0.42, 0.44, solid(0xcdbf9e, 1), x, hy + 0.21, hz + z, Q.group).rotation.y = ry;
   box(0.5, 0.62, 2.0, solid(0xbfae88, 1), -1.05, hy + 0.31, hz, Q.group);   /* a long bale under the tarpaulin's edge, where the rolled cover comes to rest */
   for (const [x, z] of [[-1.75, -0.3], [-1.75, 0.95]]) { const k = sack(); k.position.set(x, hy, hz + z); Q.group.add(k); }
+  /* the rest of her deck: water casks lashed by the mast, coils of rope, a bucket, a few more sacks aft and a crate forward, so she reads as a working trader */
+  for (const [x, z, h, r] of [[-5.4, -5.1, 0.7, 0.26], [-4.8, -5.15, 0.6, 0.23], [-5.4, -7.5, 0.7, 0.26], [3.0, -7.3, 0.62, 0.24]]) { const c = cask(h, r); c.position.set(x, hy, z); Q.group.add(c); }
+  for (const [x, z, r] of [[-7.6, -6.3, 0.24], [2.2, -5.3, 0.22], [-3.6, -7.6, 0.2]]) { const c = S.coil(r, 4); c.position.set(x, hy, z); Q.group.add(c); }
+  for (const [x, z, ry] of [[-8.0, -5.6, 0.4], [-8.3, -7.0, 1.3]]) { const k = sack(); k.position.set(x, hy, z); k.rotation.y = ry; Q.group.add(k); }
+  { const c = crate(); c.position.set(4.0, hy, -6.6); c.rotation.y = 0.3; Q.group.add(c); }
+  { const b = bucket(0x8a6a48); b.scale.setScalar(0.8); b.position.set(-4.6, hy, -7.7); Q.group.add(b); }
   /* the cover: a tarred canvas tarpaulin laid over the battens, sagging a little between them and hanging down over the coamings */
   const tarTex = cv(256, 256, (x, W, H) => {
     x.fillStyle = "#4a4436";
@@ -649,7 +685,7 @@ function quay() {
     roll.position.set(Math.max(-HX + 0.05, fold), TOP + r, hz);
     sealG.visible = fold < -HX + 0.3;   /* shown once the cover is drawn nearly off: rope and seal were under it */
   };
-  /* HMS Abergavenny, the guard ship and flagship, at her moorings out in the harbour */
+  /* a Navy two-decker at her moorings out in the harbour (Port Royal was the Navy's base in 1720; STAND-IN: the hull is the kit's later two-decker, not a ship of 1720) */
   const ab = far(S.twoDecker());
   ab.position.set(-92, SEA + 6.2, -150);
   ab.rotation.y = 1.15;
@@ -873,6 +909,71 @@ function quay() {
   /* people */
   person(Q, "uncle", "uncle", 7.6, 4.8, face(7.6, 4.8, 11, 7.6), { kind: "watch", at: [0, -6], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
   person(Q, "dillon", "dillon", 5.6, 5.3, face(5.6, 5.3, 2, 2), { kind: "watch", at: [-60, -120], idles: ["IdleM"], react: ["HeadTurn", "LookAround"], every: [6, 10] }, );
+  /* Port Royal's trade in 1720, waiting on the quay for ships (Jamaica's exports of the time: sugar in hogsheads, rum in puncheons, logwood from the
+     Bay of Campeche, pimento in bags, and cotton): kept to the back of the quay and its ends, so the walk along the water stays open
+     (owner, 3 December 2026: "it needs to look rich, no object obstruction") */
+  {
+    const lw = grp();   /* logwood billets, dark red heartwood, stacked crosswise in three layers */
+    for (let l = 0; l < 3; l++) for (let i = 0; i < 5 - l; i++) {
+      const b = cyl(0.11, 0.13, 1.8, solid([0x5a2418, 0x6a2c1c, 0x4e2016][(i + l) % 3], 1), -0.48 + i * 0.24 + l * 0.12, 0.12 + l * 0.21, 0, lw, 7);
+      b.rotation.set(Math.PI / 2, 0, 0.05 * ((i % 3) - 1));
+    }
+    solid1(Q, lw, -13.4, 4.4, 1.4, 2.0);
+    for (const [x, z, ry] of [[-0.6, 5.2, 0], [0.45, 5.35, 0.4], [-0.05, 6.25, 0.9]]) solid1(Q, cask(1.15, 0.46, S.SM.iron, 0x8a6a46), x, z, 1.0, 1.0, ry);   /* sugar hogsheads */
+    for (const [x, z] of [[12.2, 0.2], [13.4, 0.2]]) {   /* rum puncheons on their sides, on chocks */
+      const c = cask(1.0, 0.38, S.SM.iron, 0x6e4e32);
+      c.rotation.z = Math.PI / 2;
+      c.position.y = 0.4;
+      const g = grp();
+      g.add(c);
+      c.position.x = 0.5;
+      for (const dx of [-0.3, 0.3]) box(0.12, 0.1, 0.8, S.SM.woodDark, dx, 0.05, 0, g);   /* chocks across, under the belly */
+      solid1(Q, g, x, z, 1.1, 0.9);
+    }
+    for (const [x, z, ry] of [[15.0, 1.2, 0.1], [15.2, 2.2, -0.2], [15.1, 1.7, 0.4]]) {   /* bales of cotton in sacking, roped */
+      const g = grp();
+      box(0.8, 0.6, 0.6, solid(0xd6cbb0, 1), 0, 0.3, 0, g);
+      for (const dx of [-0.25, 0.25]) box(0.03, 0.62, 0.62, S.SM.hemp, dx, 0.3, 0, g);
+      solid1(Q, g, x, z, 0.9, 0.7, ry, z === 1.7 ? 0.6 : 0);
+    }
+    for (const [x, z, ry] of [[-12.8, 2.4, 0.5], [-13.4, 2.8, 1.9], [-12.9, 3.2, 2.8]]) add(Q, sack(), x, z, 0, ry);   /* pimento in bags */
+    wall(Q, -13.0, 2.8, 1.2, 1.1);
+  }
+  /* the wear of a working quay, laid over the clean flags: tar drips and damp along the edge, grime where carts and casks go, wood shavings and sawdust by the
+     yard, wisps of straw from the bales, a dark ring where the tar kettle stands, the tracks of cart wheels. One see-through sheet, so it costs one draw. */
+  {
+    const X0 = -17, X1 = 17, Z0 = -1.85, Z1 = 7.2, WD = X1 - X0, DP = Z1 - Z0;
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const wear = cv(2048, 512, (x, Wc, Hc) => {
+      const px = (wx) => ((wx - X0) / WD) * Wc, pz = (wz) => ((wz - Z0) / DP) * Hc, sx = Wc / WD, sz = Hc / DP;
+      const blot = (wx, wz, rx, rz, col, a) => { const g = x.createRadialGradient(px(wx), pz(wz), 0, px(wx), pz(wz), rx * sx); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.beginPath(); x.ellipse(px(wx), pz(wz), rx * sx, rz * sz, 0, 0, 7); x.fill(); };
+      for (let i = 0; i < 70; i++) blot(X0 + rnd() * WD, Z0 + rnd() * 1.4, 0.3 + rnd() * 0.9, 0.2 + rnd() * 0.5, "36,30,22", 0.26 + rnd() * 0.24);   /* damp and tar along the edge */
+      for (let i = 0; i < 90; i++) blot(X0 + rnd() * WD, Z0 + rnd() * DP, 0.3 + rnd() * 1.4, 0.2 + rnd() * 0.8, "62,50,34", 0.12 + rnd() * 0.14);   /* trodden grime */
+      for (const [wx, wz] of [[-5.1, 5.0], [-6.0, 4.6]]) blot(wx, wz, 1.3, 1.0, "24,20,16", 0.45);   /* tar round the kettle and the pitch barrel */
+      for (const [wx, wz] of [[12.8, 0.2], [-0.1, 5.6], [-11, 2.8], [3.4, -1.2]]) blot(wx, wz, 1.2, 0.9, "60,46,30", 0.22);   /* where casks stand and roll */
+      for (let i = 0; i < 900; i++) {   /* shavings and sawdust by the yard and the saw pit */
+        const wx = -16 + rnd() * 14 + (rnd() < 0.4 ? 22 : 0), wz = 5.0 + rnd() * 2.2;
+        x.fillStyle = `rgba(${200 + rnd() * 30},${160 + rnd() * 30},${100 + rnd() * 30},${0.4 + rnd() * 0.4})`;
+        x.save(); x.translate(px(wx), pz(wz)); x.rotate(rnd() * 6.3); x.fillRect(-2, -0.7, 3 + rnd() * 5, 1.4); x.restore();
+      }
+      x.lineCap = "round";
+      for (let i = 0; i < 260; i++) {   /* straw */
+        const wx = X0 + rnd() * WD, wz = Z0 + 0.5 + rnd() * (DP - 1);
+        x.strokeStyle = `rgba(${210 + rnd() * 30},${185 + rnd() * 30},${110 + rnd() * 30},${0.5 + rnd() * 0.4})`; x.lineWidth = 1 + rnd();
+        const a = rnd() * 6.3, l = 4 + rnd() * 10; x.beginPath(); x.moveTo(px(wx), pz(wz)); x.lineTo(px(wx) + Math.cos(a) * l, pz(wz) + Math.sin(a) * l); x.stroke();
+      }
+      x.strokeStyle = "rgba(60,48,34,0.16)"; x.lineWidth = 5;   /* cart tracks running along the quay */
+      for (const wz of [3.6, 4.85]) { x.beginPath(); x.moveTo(0, pz(wz)); for (let wx = X0; wx <= X1; wx += 0.5) x.lineTo(px(wx), pz(wz + Math.sin(wx * 0.21) * 0.25)); x.stroke(); }
+    });
+    const m = new THREE.MeshStandardMaterial({ map: wear, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
+    m.userData.noSurface = true;
+    const sheet = plane(WD, DP, m, 0, 0.014, (Z0 + Z1) / 2, Q.group);
+    sheet.rotation.x = -Math.PI / 2;
+    sheet.userData.noSurface = true;
+  }
+  /* sea grape scrub on the sand behind the quay, to the east, where the yard gives way to the Palisadoes spit */
+  for (const [x, z, k, sd] of [[21, 10.5, 1.3, 3], [26, 12, 1.0, 5], [31, 9.8, 1.5, 7], [36, 12.5, 1.2, 9], [41, 10.2, 1.4, 11], [24.5, 14.5, 1.1, 13], [47, 11, 1.3, 15]]) { const b = far(bush(sd, k)); b.position.set(x, 0, z); Q.group.add(b); }
   crowd(Q, "pn_docker", 10.9, 3.0, face(10.9, 3.0, 9.2, 2.2), { kind: "work", clips: ["PickUp", "WipeSweat", "IdleM"], work: [5, 9], face: [9.2, 2.2] });
   crowd(Q, "pn_seaman2", 7.9, 3.4, face(7.9, 3.4, 9.2, 2.2), { kind: "work", clips: ["IdleM", "PickUp", "LookAround"], work: [6, 10], face: [9.2, 2.2] });
   crowd(Q, "pn_merchant3", -3.6, 2.9, face(-3.6, 2.9, -2, -6), { kind: "chat", group: "claim", at: [-3.1, 2.4] });
@@ -882,9 +983,9 @@ function quay() {
   return Q;
 }
 
-/* ---------- 3. The Court of Vice-Admiralty, Kingston, autumn 1799 ---------- */
+/* ---------- 3. The Court of Admiralty, St Jago de la Vega (Spanish Town), November 1720 ---------- */
 let _arms, _sash, _panel, _baize;
-/* a carved and painted board of the royal arms as they stood from 1714 to 1801 (George III, before the union with Ireland): the shield in four
+/* a carved and painted board of the royal arms as they stood from 1714 to 1801 (George I in 1720, the same arms until the union with Ireland): the shield in four
    quarters (1: England impaling Scotland; 2: France; 3: Ireland; 4: Hanover, with Brunswick, Lüneburg and Westphalia and the crown of
    Charlemagne on red), the Garter round it with HONI SOIT QUI MAL Y PENSE, the crown above, the crowned lion and the chained unicorn to
    either side, DIEU ET MON DROIT on the ribbon below. Simplified for a board seen across a room, true in its layout and colours (owner,
@@ -994,7 +1095,7 @@ function sash(w = 1.3, h = 2.4) {
       g.addColorStop(1, "#b7ab86");
       x.fillStyle = g;
       x.fillRect(0, 0, W, H);
-      /* the Blue Mountains over the roofs of Kingston, ridge behind ridge, in the same noise as the far ridges (engine/ridges.js) */
+      /* the hills over the tiled roofs of Spanish Town, ridge behind ridge, in the same noise as the far ridges (engine/ridges.js) */
       for (const [base, amp, col, seed] of [[96, 46, "#b4c4cc", 3], [118, 40, "#94aeb0", 7], [138, 30, "#6f8f78", 11]]) {
         x.fillStyle = col;
         x.beginPath();
@@ -1054,12 +1155,12 @@ function court() {
   const X = 6.5,
     Z = 4.5,
     H = 4.2;
-  const Q = base("court", [-X + 0.4, -Z + 0.4, X - 0.4, Z - 0.4], [0.6, 3.7, -0.85]);   /* in the aisle between the public benches */
+  const Q = base("court", [-X + 0.4, -Z + 0.4, X - 0.4, Z - 0.4], [0.0, 3.0, -0.85]);   /* in the aisle, past the public benches, so the first look is not through their rails */
   Q.floor = "wood";
   Q.indoor = true;
   Q.beds = { room: 0.07, crowd: 0.04 };
   Q.light = { top: 0x9ab0b8, hor: 0xf0d6a8, fog: [0xdcc8a0, 40, 200], sun: [0xffd49a, 1.7, -30, 22, 10], hemi: [0xffeed0, 0x8a7656, 2.3], fill: 1.5 };
-  Q.view = { pos: [-1.4, 2.0, 4.0], look: [3.2, 1.3, -2.2] };
+  Q.view = { pos: [0, 1.9, 3.0], look: [1.2, 1.3, -3] };
   /* limewashed plaster walls and a board floor, in Port Royal's own surfaces (engine/building-tex.js) */
   const wallM = buildingMat("plaster", { tint: 0xe6d3a0, repeat: [3, 1.4] });
   wallM.normalScale.set(0.35, 0.35);   /* smooth limewash indoors, not rough render */
@@ -1123,15 +1224,29 @@ function court() {
     box(0.6, 1.2, 0.08, S.SM.woodDark, sx * 1.9, 1.55, -0.62, dais);
   }
   solid1(Q, dais, 0, -Z + 1.2, 7.6, 2.1);
-  /* the prisoners' dock: an iron-railed pen at the right of the room (a general picture of a colonial court's dock; no plan of the Spanish Town court-house of 1720 is known) */
+  /* the prisoners' dock: a raised wooden pen at the right of the room, panelled to waist height with a moulded handrail and open above, as the docks of the
+     time were (the Old Bailey's, in the prints of the 1700s). A general picture: no plan of the Spanish Town court-house of 1720 is known. It had been
+     built of iron bars on every side, which read as a cage (owner, 3 December 2026: "it looks like the cage"). */
   {
-    const dock = grp(), rail = S.SM.iron;
-    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) cyl(0.04, 0.04, 1.1, rail, x, 0.55, z, dock, 6);
-    for (const y of [0.35, 0.75, 1.1]) for (const [x, z, w, d] of [[0, -1, 2, 0.04], [0, 1, 2, 0.04], [-1, 0, 0.04, 2], [1, 0, 0.04, 2]]) box(w, 0.035, d, rail, x, y, z, dock);
-    box(2.1, 0.12, 2.1, S.SM.woodDark, 0, 0.06, 0, dock);
-    dock.position.set(4.9, 0, 1.9);
+    const dock = grp(), Hd = 1.05, L = 1.6;
+    box(L + 0.1, 0.18, L + 0.1, S.SM.woodDark, 0, 0.09, 0, dock);   /* the raised floor */
+    /* three full sides, and on the side toward the room two short pieces either side of the gate where the prisoners were brought in, its leaf standing open */
+    const G = 0.9, P2 = (L - G) / 2;
+    for (const [x, z, w, d, ry] of [[0, -L / 2, L, 0.06, 0], [0, L / 2, L, 0.06, 0], [L / 2, 0, L, 0.06, Math.PI / 2], [-L / 2, -(G + P2) / 2, P2, 0.06, Math.PI / 2], [-L / 2, (G + P2) / 2, P2, 0.06, Math.PI / 2]]) {
+      const side = grp();
+      box(w, Hd - 0.18, 0.06, panel(w, Hd - 0.18, w > 1 ? 3 : 1), 0, 0.18 + (Hd - 0.18) / 2, 0, side);
+      box(w + 0.08, 0.06, 0.14, S.SM.woodDark, 0, Hd + 0.03, 0, side);   /* the handrail */
+      side.position.set(x, 0, z);
+      side.rotation.y = ry;
+      dock.add(side);
+      void w; void d;
+    }
+    for (const x of [-L / 2, L / 2]) for (const z of [-L / 2, L / 2]) box(0.1, Hd + 0.12, 0.1, S.SM.woodDark, x, (Hd + 0.12) / 2, z, dock);   /* corner posts */
+    const leaf = box(0.05, Hd - 0.25, G - 0.04, panel(G - 0.04, Hd - 0.25, 1), -L / 2 - 0.06, 0.18 + (Hd - 0.25) / 2, -G / 2 - (G - 0.04) / 2, dock);   /* the gate's leaf, swung right back flat against the dock's side, out of the walk */
+    void leaf;
+    dock.position.set(4.95, 0, 0.75);   /* inside the bar, clear of its rail at z = 1.75 (it had stood across the rail) and of the bookshelf */
     Q.group.add(dock);
-    wall(Q, 4.9, 1.9, 2.1, 2.1);
+    for (const [x, z, w, d] of [[4.95, -0.05, 1.7, 0.15], [4.95, 1.55, 1.7, 0.15], [5.75, 0.75, 0.15, 1.7], [4.15, 0.1, 0.15, 0.4], [4.15, 1.4, 0.15, 0.4], [4.07, -0.13, 0.1, 0.86]]) wall(Q, x, z, w, d);   /* its sides, the gate gap (z 0.3 to 1.2) left open, and the open leaf */
   }
   wall(Q, -3.0, -Z + 2.4, 1.6, 0.5);
   /* ---- the clerk's table under the bench: ledgers, an inkstand, a candle; and the registrar's stool ---- */
@@ -1147,7 +1262,7 @@ function court() {
   add(Q, W.candle(true), -1.85, -1.2, 0.81);
   add(Q, W.chair(), -2.6, -2.15, 0, 0);
   wall(Q, -2.6, -2.15, 0.5, 0.5);
-  /* ---- the table for the papers, covered in green cloth: the sealed papers on one side, the shark's papers on the other ---- */
+  /* ---- the table for the papers, covered in green cloth: the printed record on one side, Johnson's book on the other ---- */
   _baize = _baize || solid(0x2f5a40, 1);
   const tb = P.table(3.4, 1.0, 0.76);
   box(3.5, 0.03, 1.1, _baize, 0, 0.8, 0, tb);
@@ -1159,7 +1274,7 @@ function court() {
   box(0.03, 0.006, 0.24, solid(0x7a2a24, 1), 0, 0.053, 0, sealed);
   cyl(0.03, 0.03, 0.012, solid(0x9a1f1a, 0.5), 0, 0.058, 0, sealed, 10);
   add(Q, sealed, -1.25, 0.1, 0.83, 0.1);
-  const open1 = P.sheet("AMERICAN BRIG NANCY", 0.34, 0.24);
+  const open1 = P.sheet("A General History of the Pyrates", 0.34, 0.24)   /* Johnson, 1724: the short form of his title */;
   open1.position.set(-0.75, 0.83, 0.12);
   open1.rotation.y = -0.1;
   open1.visible = false;
@@ -1174,7 +1289,7 @@ function court() {
     o.scale.setScalar(0.45 + 0.55 * e);
   };
   Q.reveal.johnson = unfold(open1, -1.25, -0.75, -0.1);
-  const open2 = P.sheet("Mr. Christopher Schultz", 0.34, 0.24);
+  const open2 = P.sheet("The Tryals of Captain John Rackam", 0.34, 0.24)   /* the printed record, Jamaica, 1721: the start of its title */;
   open2.position.set(0.75, 0.83, 0.12);
   open2.rotation.y = 0.12;
   open2.visible = false;
@@ -1187,33 +1302,6 @@ function court() {
     add(Q, W.chair(), s * 2.25, 0.1, 0, (-s * Math.PI) / 2);
     wall(Q, s * 2.25, 0.1, 0.5, 0.5);
   }
-  /* ---- the jaws: sent in by Mr Fitton, with his note. The words on the label are his own. ---- */
-  const jaws = grp();
-  box(0.7, 0.95, 0.5, panel(0.7, 0.95, 1), 0, 0.475, 0, jaws);
-  box(0.8, 0.05, 0.6, S.SM.woodDark, 0, 0.975, 0, jaws);
-  const arc = (r, y, tilt) => {
-    const t = mesh(new THREE.TorusGeometry(r, 0.03, 6, 18, Math.PI * 1.25), S.SM.bone, 0, y, 0, jaws);
-    t.rotation.set(tilt, 0, -Math.PI * 0.125 - Math.PI / 2 + Math.PI);
-    t.scale.set(1, 1.15, 1);
-    return t;
-  };
-  arc(0.3, 1.36, 0.0);
-  arc(0.27, 1.34, 0.0).rotation.z += Math.PI;
-  for (let i = 0; i < 13; i++) {
-    const a = Math.PI * 0.19 + (i / 12) * Math.PI * 0.62;
-    for (const [s, r] of [[1, 0.3], [-1, 0.27]]) {
-      const tth = mesh(new THREE.ConeGeometry(0.018, 0.055, 4), S.SM.white, Math.cos(a) * r * 0.93, 1.35 + s * Math.sin(a) * r * 1.15 * 0.9, 0.012, jaws);
-      tth.rotation.z = s > 0 ? Math.PI : 0;
-      tth.rotation.z += (Math.cos(a) * s * -0.6);
-    }
-  }
-  const lab = P.label("for a collar for neutrals to swear through", 0.66, 0.11, "#e8ddc4", "#2b2620", "italic");
-  lab.position.set(0, 0.72, 0.252);
-  jaws.add(lab);
-  const lab2 = P.label("Lieut. Fitton recommends these jaws", 0.66, 0.11, "#e8ddc4", "#2b2620", "italic");
-  lab2.position.set(0, 0.84, 0.252);
-  jaws.add(lab2);
-  solid1(Q, jaws, -X + 0.62, 1.0, 0.6, 0.8, Math.PI / 2);
   /* ---- the bar: a rail of turned balusters across the room with a gate in the middle; benches for the public behind it ---- */
   for (const s of [-1, 1]) {
     const len = X - 0.4 - 0.7,
@@ -1240,13 +1328,48 @@ function court() {
   }
   shelf.scale.x = 0.66;   /* it fits between the two window frames */
   solid1(Q, shelf, X - 0.6, -0.8, 0.5, 1.2, -Math.PI / 2);
-  const clock = grp();
-  box(0.5, 0.5, 0.12, S.SM.woodDark, 0, 0, 0, clock);
-  plane(0.4, 0.4, new THREE.MeshBasicMaterial({ map: T.clock() }), 0, 0, 0.065, clock);
-  box(0.24, 0.7, 0.1, S.SM.woodDark, 0, -0.58, 0, clock);
-  add(Q, clock, X - 0.26, 1.8, 2.6, -Math.PI / 2);
+  /* a brass lantern clock on a wall bracket, the English wall clock of the years about 1700 to 1730: a square brass case with pillars at the corners, a bell
+     under a dome on top with finials, a dial plate wider than the case, and two weights hanging on ropes below (it had been a later wall clock with a long trunk) */
+  {
+    const clock = grp(), brass = S.SM.brass;
+    box(0.36, 0.05, 0.3, S.SM.woodDark, 0, -0.03, 0.1, clock);   /* the bracket shelf */
+    box(0.06, 0.22, 0.24, S.SM.woodDark, 0, -0.16, 0.06, clock);   /* its support */
+    box(0.17, 0.24, 0.15, solid(0x9a7a3a, 0.45, 0.6), 0, 0.12, 0.1, clock);
+    for (const x of [-0.085, 0.085]) for (const z of [0.025, 0.175]) cyl(0.012, 0.012, 0.26, brass, x, 0.12, z, clock, 6);
+    box(0.19, 0.02, 0.17, brass, 0, 0.0, 0.1, clock);
+    box(0.19, 0.02, 0.17, brass, 0, 0.25, 0.1, clock);
+    const bell = mesh(new THREE.SphereGeometry(0.075, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), brass, 0, 0.27, 0.1, clock);
+    void bell;
+    for (const x of [-0.085, 0.085]) cyl(0.012, 0.0, 0.05, brass, x, 0.285, 0.025, clock, 6);
+    cyl(0.01, 0.0, 0.05, brass, 0, 0.37, 0.1, clock, 6);
+    box(0.22, 0.24, 0.01, brass, 0, 0.12, 0.18, clock);   /* the dial plate */
+    plane(0.17, 0.17, new THREE.MeshBasicMaterial({ map: T.clock() }), 0, 0.12, 0.187, clock);
+    for (const [x, l] of [[-0.05, 0.75], [0.05, 0.55]]) {   /* the weights on their ropes */
+      cyl(0.004, 0.004, l, S.SM.hemp, x, -0.03 - l / 2, 0.1, clock, 4);
+      cyl(0.03, 0.03, 0.16, solid(0x3a3a3a, 0.5, 0.6), x, -0.03 - l - 0.08, 0.1, clock, 8);
+    }
+    add(Q, clock, 3.4, Z - 0.26, 2.6, Math.PI);   /* on the back wall over the public benches: the side walls are all windows and shutters */
+  }
+  /* a printed notice pasted on the back wall beside the door: a heading, lines of type and a red wax seal, too far off to read (no real proclamation is copied) */
+  {
+    const notice = cv(256, 340, (x, W, Hc) => {
+      x.fillStyle = "#e6dcc0"; x.fillRect(0, 0, W, Hc);
+      x.fillStyle = "rgba(120,96,60,0.25)"; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc((i * 61) % W, (i * 97) % Hc, 20 + (i % 4) * 9, 0, 7); x.fill(); }
+      x.fillStyle = "#2a2018"; x.fillRect(48, 24, 160, 16); x.fillRect(70, 48, 116, 9);
+      for (let i = 0; i < 20; i++) x.fillRect(24, 76 + i * 11, 208 - ((i * 37) % 60), 3);
+      x.fillStyle = "#9a2018"; x.beginPath(); x.arc(200, 310, 14, 0, 7); x.fill();
+    });
+    const nm = new THREE.MeshStandardMaterial({ map: notice, roughness: 0.95 });
+    nm.userData.noSurface = true;
+    const n = plane(0.42, 0.56, nm, 2.0, 1.75, Z - 0.205, Q.group);
+    n.rotation.y = Math.PI;
+    n.userData.noSurface = true;
+    const n2 = plane(0.3, 0.4, nm, -2.3, 1.7, Z - 0.205, Q.group);
+    n2.rotation.set(0, Math.PI, 0.04);
+    n2.userData.noSurface = true;
+  }
   add(Q, W.hungCoat(0x2a3050), -X + 0.24, 3.5, 0, Math.PI / 2);
-  for (const [x, z, ry] of [[-X + 0.3, -0.8, Math.PI / 2], [X - 0.3, 3.9, -Math.PI / 2], [-2.2, -Z + 0.3, 0], [2.2, -Z + 0.3, 0]]) {
+  for (const [x, z, ry] of [[-X + 0.3, -0.8, Math.PI / 2], [X - 0.3, 3.9, -Math.PI / 2], [-2.2, -Z + 0.3, 0], [2.2, -Z + 0.3, 0], [-1.3, Z - 0.3, Math.PI], [1.3, Z - 0.3, Math.PI]]) {
     const sc = grp();
     box(0.14, 0.2, 0.03, S.SM.brass, 0, 0, 0, sc);
     box(0.03, 0.03, 0.2, S.SM.brass, 0, -0.06, 0.1, sc);
@@ -1255,11 +1378,6 @@ function court() {
     sc.add(cd);
     add(Q, sc, x, z, 2.1, ry);
   }
-  /* Mr Fitton's box, open on a stool inside the bar: the shark's papers are carried from it to the table */
-  const stool = grp();
-  box(0.5, 0.05, 0.4, S.SM.woodDark, 0, 0.5, 0, stool);
-  for (const x of [-0.2, 0.2]) for (const z of [-0.15, 0.15]) box(0.04, 0.5, 0.04, S.SM.woodDark, x, 0.25, z, stool);
-  solid1(Q, stool, 4.3, 0.9, 0.55, 0.45);
   /* the court decides, as a camera scene: the clerk reads out the decision; the judge sits on the bench */
   Q.films.sentence = filmHold(Q, ["clerk", "dillon"]);
   /* people */
@@ -1273,7 +1391,10 @@ function court() {
   sit("pn_merchant2", 0, -0.2);
   sit("pn_seaman4", 3, -0.6);
   crowd(Q, "pn_seaman1", 5.2, -1.9, face(5.2, -1.9, 0, 0.1), { kind: "watch", at: [0, 0.1], react: ["HeadTurn", "LookAround"], every: [6, 10] });
-  crowd(Q, "pn_seaman3", -5.65, 2.25, face(-5.65, 2.25, -5.9, 1.0), { kind: "watch", at: [-5.9, 1.0], react: ["HeadTurn", "Point", "Shrug"], every: [6, 10] });
+  crowd(Q, "pn_seaman3", -5.65, 2.25, face(-5.65, 2.25, 0, -3), { kind: "watch", at: [0, -3], react: ["HeadTurn", "Shrug"], every: [6, 10] });
+  /* Anne Bonny and Mary Read in the dock, facing the bench: their trial and sentence on 28 November 1720 (the 1721 record). They stand still and say nothing here. */
+  crowd(Q, "pn_bonny", 4.8, 1.15, face(4.8, 1.15, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
+  crowd(Q, "pn_read", 5.1, 0.35, face(5.1, 0.35, 0, -3.3), { kind: "watch", at: [0, -3.3], react: ["HeadTurn"], every: [8, 12] });
   person(Q, "dorothy", "dorothy", 2.8, -1.9, face(2.8, -1.9, 0, 0.5), { kind: "watch", at: [0, 0.1], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 10] });
   Q.keepOff = [{ at: [-1.2, 0.95], r: 0.8 }, { at: [1.2, 0.95], r: 0.8 }, { at: [-5.0, 1.0], r: 0.8 }, { at: [3.8, 1.2], r: 0.7 }, { pts: [[0.6, 3.7], [0, 1.75], [-3.0, 0.4]], w: 0.8 }];
   return Q;

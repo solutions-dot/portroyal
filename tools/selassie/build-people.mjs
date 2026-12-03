@@ -10,15 +10,17 @@ import {
 } from "node:fs";
 import path from "node:path";
 const root = process.cwd(),
-  out = path.resolve("build/selassie-people");
+  out = path.resolve(process.env.PEOPLE_BUILD || "build/selassie-people"),
+  RECIPES = process.env.PEOPLE_DIR || "tools/selassie/people",   /* another game can build its own recipes with this builder: PEOPLE_DIR=tools/mrbrown/people MODELS_OUT=games/mr-brown/site/models PEOPLE_BUILD=build/mb-people */
+  MODELS = process.env.MODELS_OUT || MODELS;
 mkdirSync(out, { recursive: true });
-mkdirSync("games/selassie/site/models", { recursive: true });
+mkdirSync(MODELS, { recursive: true });
 /* --repack (or REPACK=1): pack again from the bodies already built in build/selassie-people, with no Blender (after a change to tools/people/pack.mjs).
    BPY_PYTHON=~/venv/bin/python3 runs the builder through the bpy module instead of a Blender binary (BLENDER_BIN, default "blender"). */
 const REPACK = process.argv.includes("--repack") || process.env.REPACK === "1";
 const PHONE_TRIANGLES = "4000"; // Leave enough detail for the neck and collar after reserving the face and hairline.
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("--")),
-  recipes = readdirSync("tools/selassie/people").filter(
+  recipes = readdirSync(RECIPES).filter(
     (n) =>
       n.endsWith(".json") &&
       (!wanted.length || wanted.includes(n.slice(0, -5))),
@@ -46,14 +48,14 @@ function buildOne(recipe) {
 }
 function packCopy(name, tier, max) {
   copyFileSync(path.join(out, name + "_crowd.glb"), path.join(out, name + tier + ".glb"));
-  const p = spawnSync(process.execPath, ["tools/people/pack.mjs", "--src", out, "--out", "games/selassie/site/models", "--max", max, name + tier], { stdio: "inherit" });
+  const p = spawnSync(process.execPath, ["tools/people/pack.mjs", "--src", out, "--out", MODELS, "--max", max, name + tier], { stdio: "inherit" });
   if (p.status !== 0) process.exit(p.status || 1);
 }
 function buildVariants(recipe) {
   for (const [vi, face] of (recipe.variants || []).entries()) {
     const V = JSON.parse(JSON.stringify(recipe)), sg = [1, -1, 0.4][vi];
     V.name = recipe.name + ["_b", "_c", "_d"][vi];
-    if (process.env.VARIANTS_ONLY === "new" && existsSync(`games/selassie/site/models/${V.name}_crowd.js`)) continue; // only the variants not built yet
+    if (process.env.VARIANTS_ONLY === "new" && existsSync(`${MODELS}/${V.name}_crowd.js`)) continue; // only the variants not built yet
     V.face = face;
     delete V.variants;
     V.body.weight = Math.max(0.2, Math.min(0.85, (V.body.weight ?? 0.5) + 0.07 * sg));
@@ -62,14 +64,14 @@ function buildVariants(recipe) {
     if (V.garments.hairvol !== undefined) V.garments.hairvol = +(V.garments.hairvol * [1.5, 0.6, 1.2][vi]).toFixed(2);
     buildOne(V);
     packCopy(V.name, "_phone", PHONE_TRIANGLES);
-    const c = spawnSync(process.execPath, ["tools/people/pack.mjs", "--src", out, "--out", "games/selassie/site/models", "--max", "6200", V.name + "_crowd"], { stdio: "inherit" });
+    const c = spawnSync(process.execPath, ["tools/people/pack.mjs", "--src", out, "--out", MODELS, "--max", "6200", V.name + "_crowd"], { stdio: "inherit" });
     if (c.status !== 0) process.exit(c.status || 1);
     console.log("BUILT", V.name, "(" + face + ")");
   }
 }
 for (const name of recipes) {
   const recipe = JSON.parse(
-    readFileSync(`tools/selassie/people/${name}`, "utf8"),
+    readFileSync(`${RECIPES}/${name}`, "utf8"),
   );
   if (process.env.VARIANTS_ONLY) {
     buildVariants(recipe);
@@ -83,7 +85,7 @@ for (const name of recipes) {
       "--src",
       out,
       "--out",
-      "games/selassie/site/models",
+      MODELS,
       "--lo",
       recipe.name,
     ],
@@ -101,7 +103,7 @@ for (const name of recipes) {
       "--src",
       out,
       "--out",
-      "games/selassie/site/models",
+      MODELS,
       "--max",
       "32000",
       recipe.name + "_focus",
@@ -120,7 +122,7 @@ for (const name of recipes) {
       "--src",
       out,
       "--out",
-      "games/selassie/site/models",
+      MODELS,
       "--max",
       PHONE_TRIANGLES,
       recipe.name + "_phone",
@@ -135,7 +137,7 @@ for (const name of recipes) {
       "--src",
       out,
       "--out",
-      "games/selassie/site/models",
+      MODELS,
       "--max",
       "6200",
       recipe.name + "_crowd",

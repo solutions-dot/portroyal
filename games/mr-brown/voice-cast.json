@@ -1,0 +1,692 @@
+[
+ {
+  "key": "Winnie|Joy! Joy! A coffin with three wheels!",
+  "who": "Winnie",
+  "text": "Joy! Joy! A coffin with three wheels!",
+  "spoken": "Joy! Joy! A coffin with three wheels!",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-1305f5ad"
+ },
+ {
+  "key": "Winnie|Nobody knows where. But John Crows are driving it!",
+  "who": "Winnie",
+  "text": "Nobody knows where. But John Crows are driving it!",
+  "spoken": "Nobody knows where. But John Crows are driving it!",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.05,
+  "stem": "c-f4b4ae58"
+ },
+ {
+  "key": "Winnie|Three of them! In coats! Ask anybody!",
+  "who": "Winnie",
+  "text": "Three of them! In coats! Ask anybody!",
+  "spoken": "Three of them! In coats! Ask anybody!",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-9c0010fe"
+ },
+ {
+  "key": "Miss Lyn|Joy, please ignore Winston. The bell rings soon.",
+  "who": "Miss Lyn",
+  "text": "Joy, please ignore Winston. The bell rings soon.",
+  "spoken": "Joy, please ignore Winston. The bell rings soon.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-bf5188e1"
+ },
+ {
+  "key": "Miss Lyn|Foolishness. Total foolishness.",
+  "who": "Miss Lyn",
+  "text": "Foolishness. Total foolishness.",
+  "spoken": "Foolishness. Total foolishness.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "emotion": "neutral",
+  "speed": 0.92,
+  "stem": "c-b1670c2b"
+ },
+ {
+  "key": "Miss Lyn|Were the crows wearing coats? Not that I am asking.",
+  "who": "Miss Lyn",
+  "text": "Were the crows wearing coats? Not that I am asking.",
+  "spoken": "Were the crows wearing coats? Not that I am asking.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-d057560d"
+ },
+ {
+  "key": "Granny Ivy|Child, duppy stories are older than this road.",
+  "who": "Granny Ivy",
+  "text": "Child, duppy stories are older than this road.",
+  "spoken": "Child, duppy stories are older than this road.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-7d13e4d5"
+ },
+ {
+  "key": "Granny Ivy|True is for the newspaper. Stories are for the night.",
+  "who": "Granny Ivy",
+  "text": "True is for the newspaper. Stories are for the night.",
+  "spoken": "True is for the newspaper. Stories are for the night.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-262990c2"
+ },
+ {
+  "key": "Granny Ivy|My own mother told me of a Three-Foot Horse.",
+  "who": "Granny Ivy",
+  "text": "My own mother told me of a Three-Foot Horse.",
+  "spoken": "My own mother told me of a Three-Foot Horse.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-e34d1a3d"
+ },
+ {
+  "key": "Granny Ivy|Three feet, not three wheels. Stories do change.",
+  "who": "Granny Ivy",
+  "text": "Three feet, not three wheels. Stories do change.",
+  "spoken": "Three feet, not three wheels. Stories do change.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "excited",
+  "speed": 0.95,
+  "stem": "c-4a9f113f"
+ },
+ {
+  "key": "Auntie Dell|Three wheels? With John Crows? Four of them, I heard!",
+  "who": "Auntie Dell",
+  "text": "Three wheels? With John Crows? Four of them, I heard!",
+  "spoken": "Three wheels? With John Crows? Four of them, I heard!",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.98,
+  "stem": "c-5ce92a64"
+ },
+ {
+  "key": "Auntie Dell|It is coming for Mr Brown. Everyone knows a Mr Brown.",
+  "who": "Auntie Dell",
+  "text": "It is coming for Mr Brown. Everyone knows a Mr Brown.",
+  "spoken": "It is coming for Mister Brown. Everyone knows a Mister Brown.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-4d31529d"
+ },
+ {
+  "key": "Auntie Dell|Mine is Mr Brown at number nine. Lord, protect him.",
+  "who": "Auntie Dell",
+  "text": "Mine is Mr Brown at number nine. Lord, protect him.",
+  "spoken": "Mine is Mister Brown at number nine. Lord, protect him.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-792840f1"
+ },
+ {
+  "key": "Mr Hinds|Coffin? No, no. A hearse. A great black hearse.",
+  "who": "Mr Hinds",
+  "text": "Coffin? No, no. A hearse. A great black hearse.",
+  "spoken": "Coffin? No, no. A hearse. A great black hearse.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-fbe73ae2"
+ },
+ {
+  "key": "Mr Hinds|Coffin, hearse. Same trouble. Shutters up!",
+  "who": "Mr Hinds",
+  "text": "Coffin, hearse. Same trouble. Shutters up!",
+  "spoken": "Coffin, hearse. Same trouble. Shutters up!",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "sad",
+  "speed": 0.93,
+  "stem": "c-525db813"
+ },
+ {
+  "key": "Cecil|I saw it! Well. I saw where it had just been.",
+  "who": "Cecil",
+  "text": "I saw it! Well. I saw where it had just been.",
+  "spoken": "I saw it! Well. I saw where it had just been.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-329a7fd7"
+ },
+ {
+  "key": "Cecil|A policeman shot at it, you know. Up in Spanish Town.",
+  "who": "Cecil",
+  "text": "A policeman shot at it, you know. Up in Spanish Town.",
+  "spoken": "A policeman shot at it, you know. Up in Spanish Town.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-561f3ac5"
+ },
+ {
+  "key": "Cecil|A man on a bicycle. A very honest man.",
+  "who": "Cecil",
+  "text": "A man on a bicycle. A very honest man.",
+  "spoken": "A man on a bicycle. A very honest man.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-939b5382"
+ },
+ {
+  "key": "Dawn|I know! The little crow wears a red coat!",
+  "who": "Dawn",
+  "text": "I know! The little crow wears a red coat!",
+  "spoken": "I know! The little crow wears a red coat!",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-5d29d5b9"
+ },
+ {
+  "key": "Dawn|It rolled over a boy's foot. Then it said sorry.",
+  "who": "Dawn",
+  "text": "It rolled over a boy's foot. Then it said sorry.",
+  "spoken": "It rolled over a boy's foot. Then it said sorry.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-b9f029ce"
+ },
+ {
+  "key": "Dawn|Very politely. Ask anybody.",
+  "who": "Dawn",
+  "text": "Very politely. Ask anybody.",
+  "spoken": "Very politely. Ask anybody.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-1d8704d2"
+ },
+ {
+  "key": "Winnie|Six wheels now. Joy, everyone says YOU saw it.",
+  "who": "Winnie",
+  "text": "Six wheels now. Joy, everyone says YOU saw it.",
+  "spoken": "Six wheels now. Joy, everyone says YOU saw it.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-76f0b259"
+ },
+ {
+  "key": "Winnie|Then why is your name in the story?",
+  "who": "Winnie",
+  "text": "Then why is your name in the story?",
+  "spoken": "Then why is your name in the story?",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.05,
+  "stem": "c-3b03f519"
+ },
+ {
+  "key": "Winnie|Did you see it? Did you SEE it?",
+  "who": "Winnie",
+  "text": "Did you see it? Did you SEE it?",
+  "spoken": "Did you see it? Did you SEE it?",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-2f3a3f81"
+ },
+ {
+  "key": "Winnie|That is the same thing! I am not afraid.",
+  "who": "Winnie",
+  "text": "That is the same thing! I am not afraid.",
+  "spoken": "That is the same thing! I am not afraid.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.05,
+  "stem": "c-7c52eb98"
+ },
+ {
+  "key": "Winnie|I am just fast.",
+  "who": "Winnie",
+  "text": "I am just fast.",
+  "spoken": "I am just fast.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.05,
+  "stem": "c-0816a561"
+ },
+ {
+  "key": "Auntie Dell|Me? No. But Mrs Gray's cousin saw it.",
+  "who": "Auntie Dell",
+  "text": "Me? No. But Mrs Gray's cousin saw it.",
+  "spoken": "Me? No. But Missus Gray's cousin saw it.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-b5bf3ca8"
+ },
+ {
+  "key": "Auntie Dell|Two. Or four. Someone was counting.",
+  "who": "Auntie Dell",
+  "text": "Two. Or four. Someone was counting.",
+  "spoken": "Two. Or four. Someone was counting.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-992c496a"
+ },
+ {
+  "key": "Mr Hinds|A hearse? I said coffin. Or did I?",
+  "who": "Mr Hinds",
+  "text": "A hearse? I said coffin. Or did I?",
+  "spoken": "A hearse? I said coffin. Or did I?",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-e5b80233"
+ },
+ {
+  "key": "Mr Hinds|I closed my shutters. I saw nothing at all.",
+  "who": "Mr Hinds",
+  "text": "I closed my shutters. I saw nothing at all.",
+  "spoken": "I closed my shutters. I saw nothing at all.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "neutral",
+  "speed": 0.9,
+  "stem": "c-0118cf43"
+ },
+ {
+  "key": "Cecil|By the school. Or the gate. Or a lamp post.",
+  "who": "Cecil",
+  "text": "By the school. Or the gate. Or a lamp post.",
+  "spoken": "By the school. Or the gate. Or a lamp post.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-794f2a1f"
+ },
+ {
+  "key": "Cecil|The man on the bicycle saw it better.",
+  "who": "Cecil",
+  "text": "The man on the bicycle saw it better.",
+  "spoken": "The man on the bicycle saw it better.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-87770c43"
+ },
+ {
+  "key": "Dawn|The crowd was there. The coffin was behind it.",
+  "who": "Dawn",
+  "text": "The crowd was there. The coffin was behind it.",
+  "spoken": "The crowd was there. The coffin was behind it.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-68cb6f5d"
+ },
+ {
+  "key": "Dawn|My teacher says nothing happened at school at all.",
+  "who": "Dawn",
+  "text": "My teacher says nothing happened at school at all.",
+  "spoken": "My teacher says nothing happened at school at all.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "neutral",
+  "speed": 0.95,
+  "stem": "c-0e296185"
+ },
+ {
+  "key": "Tiny|Paper! Morning paper! The coffin chase!",
+  "who": "Tiny",
+  "text": "Paper! Morning paper! The coffin chase!",
+  "spoken": "Paper! Morning paper! The coffin chase!",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-953908f6"
+ },
+ {
+  "key": "Tiny|It is in the paper. So it is true.",
+  "who": "Tiny",
+  "text": "It is in the paper. So it is true.",
+  "spoken": "It is in the paper. So it is true.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.05,
+  "stem": "c-bd1dcee9"
+ },
+ {
+  "key": "Tiny|Have a look. The first one is free.",
+  "who": "Tiny",
+  "text": "Have a look. The first one is free.",
+  "spoken": "Have a look. The first one is free.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-ce2d029b"
+ },
+ {
+  "key": "Mrs Wint|Joy Clarke. Nothing happened at my school yesterday.",
+  "who": "Mrs Wint",
+  "text": "Joy Clarke. Nothing happened at my school yesterday.",
+  "spoken": "Joy Clarke. Nothing happened at my school yesterday.",
+  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
+  "emotion": "neutral",
+  "speed": 0.9,
+  "stem": "c-9fbe1b84"
+ },
+ {
+  "key": "Mrs Wint|Nothing. Happened. At my school.",
+  "who": "Mrs Wint",
+  "text": "Nothing. Happened. At my school.",
+  "spoken": "Nothing. Happened. At my school.",
+  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
+  "emotion": "neutral",
+  "speed": 0.9,
+  "stem": "c-ee8949ff"
+ },
+ {
+  "key": "Mrs Wint|Now, class is about to begin.",
+  "who": "Mrs Wint",
+  "text": "Now, class is about to begin.",
+  "spoken": "Now, class is about to begin.",
+  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-e331d640"
+ },
+ {
+  "key": "Granny Ivy|So the newspaper has a coffin now. Hm.",
+  "who": "Granny Ivy",
+  "text": "So the newspaper has a coffin now. Hm.",
+  "spoken": "So the newspaper has a coffin now. Hm.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-62f4022d"
+ },
+ {
+  "key": "Granny Ivy|My mother told me of the Rolling Calf.",
+  "who": "Granny Ivy",
+  "text": "My mother told me of the Rolling Calf.",
+  "spoken": "My mother told me of the Rolling Calf.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-2d2230ca"
+ },
+ {
+  "key": "Granny Ivy|It follows the sugar wagons. It loves molasses.",
+  "who": "Granny Ivy",
+  "text": "It follows the sugar wagons. It loves molasses.",
+  "spoken": "It follows the sugar wagons. It loves molasses.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-6a50f7ee"
+ },
+ {
+  "key": "Granny Ivy|And it is afraid of the moon.",
+  "who": "Granny Ivy",
+  "text": "And it is afraid of the moon.",
+  "spoken": "And it is afraid of the moon.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "excited",
+  "speed": 0.95,
+  "stem": "c-4f1c1cca"
+ },
+ {
+  "key": "Granny Ivy|A coffin is new. The Rolling Calf is old.",
+  "who": "Granny Ivy",
+  "text": "A coffin is new. The Rolling Calf is old.",
+  "spoken": "A coffin is new. The Rolling Calf is old.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-4e3fe5ed"
+ },
+ {
+  "key": "Dawn|Joy! Tell the coffin story again!",
+  "who": "Dawn",
+  "text": "Joy! Tell the coffin story again!",
+  "spoken": "Joy! Tell the coffin story again!",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-29439584"
+ },
+ {
+  "key": "Dawn|But who was Mr Brown?",
+  "who": "Dawn",
+  "text": "But who was Mr Brown?",
+  "spoken": "But who was Mister Brown?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-5fc4039b"
+ },
+ {
+  "key": "Tiny|Paper! Free for you, Joy.",
+  "who": "Tiny",
+  "text": "Paper! Free for you, Joy.",
+  "spoken": "Paper! Free for you, Joy.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-6fa5b62d"
+ },
+ {
+  "key": "Tiny|It is in the paper.",
+  "who": "Tiny",
+  "text": "It is in the paper.",
+  "spoken": "It is in the paper.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.01,
+  "stem": "c-ab98b10a"
+ },
+ {
+  "key": "Mrs Wint|Your seat, please, Joy.",
+  "who": "Mrs Wint",
+  "text": "Your seat, please, Joy.",
+  "spoken": "Your seat, please, Joy.",
+  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-bed75823"
+ },
+ {
+  "key": "Mrs Wint|Nothing at all happened.",
+  "who": "Mrs Wint",
+  "text": "Nothing at all happened.",
+  "spoken": "Nothing at all happened.",
+  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-2cfc2459"
+ },
+ {
+  "key": "Winnie|Fast. Not afraid. Fast.",
+  "who": "Winnie",
+  "text": "Fast. Not afraid. Fast.",
+  "spoken": "Fast. Not afraid. Fast.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.01,
+  "stem": "c-8f27003a"
+ },
+ {
+  "key": "Winnie|Did you see its coat?",
+  "who": "Winnie",
+  "text": "Did you see its coat?",
+  "spoken": "Did you see its coat?",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.01,
+  "stem": "c-2c0607ca"
+ },
+ {
+  "key": "Auntie Dell|Mr Brown at number nine. Lord.",
+  "who": "Auntie Dell",
+  "text": "Mr Brown at number nine. Lord.",
+  "spoken": "Mister Brown at number nine. Lord.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-19ae45b0"
+ },
+ {
+  "key": "Auntie Dell|Everyone knows a Mr Brown.",
+  "who": "Auntie Dell",
+  "text": "Everyone knows a Mr Brown.",
+  "spoken": "Everyone knows a Mister Brown.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-9523c1e4"
+ },
+ {
+  "key": "Mr Hinds|Shutters up, child.",
+  "who": "Mr Hinds",
+  "text": "Shutters up, child.",
+  "spoken": "Shutters up, child.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-993a0e93"
+ },
+ {
+  "key": "Mr Hinds|Hearse, coffin. Same trouble.",
+  "who": "Mr Hinds",
+  "text": "Hearse, coffin. Same trouble.",
+  "spoken": "Hearse, coffin. Same trouble.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-ad95ccfc"
+ },
+ {
+  "key": "Cecil|A very honest man, he was.",
+  "who": "Cecil",
+  "text": "A very honest man, he was.",
+  "spoken": "A very honest man, he was.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-f10185cc"
+ },
+ {
+  "key": "Cecil|I saw where it had been.",
+  "who": "Cecil",
+  "text": "I saw where it had been.",
+  "spoken": "I saw where it had been.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-6a8270ce"
+ },
+ {
+  "key": "Dawn|A red coat! Very polite.",
+  "who": "Dawn",
+  "text": "A red coat! Very polite.",
+  "spoken": "A red coat! Very polite.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-bd2576db"
+ },
+ {
+  "key": "Dawn|Ask anybody.",
+  "who": "Dawn",
+  "text": "Ask anybody.",
+  "spoken": "Ask anybody.",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-25600dc1"
+ },
+ {
+  "key": "Winnie|Six wheels! At least.",
+  "who": "Winnie",
+  "text": "Six wheels! At least.",
+  "spoken": "Six wheels! At least.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-4c40501d"
+ },
+ {
+  "key": "Winnie|Your name is in it now.",
+  "who": "Winnie",
+  "text": "Your name is in it now.",
+  "spoken": "Your name is in it now.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.01,
+  "stem": "c-167d2ef6"
+ },
+ {
+  "key": "Winnie|Three! I counted!",
+  "who": "Winnie",
+  "text": "Three! I counted!",
+  "spoken": "Three! I counted!",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "excited",
+  "speed": 1.11,
+  "stem": "c-9e7f51ab"
+ },
+ {
+  "key": "Winnie|Do not tell the teacher I said so.",
+  "who": "Winnie",
+  "text": "Do not tell the teacher I said so.",
+  "spoken": "Do not tell the teacher I said so.",
+  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "emotion": "content",
+  "speed": 1.01,
+  "stem": "c-2c116013"
+ },
+ {
+  "key": "Miss Lyn|Mm. Your seat, please.",
+  "who": "Miss Lyn",
+  "text": "Mm. Your seat, please.",
+  "spoken": "Mm. Your seat, please.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-76ba81bf"
+ },
+ {
+  "key": "Miss Lyn|The bell rings soon.",
+  "who": "Miss Lyn",
+  "text": "The bell rings soon.",
+  "spoken": "The bell rings soon.",
+  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-638dd271"
+ },
+ {
+  "key": "Granny Ivy|Sit, child. The shade is free.",
+  "who": "Granny Ivy",
+  "text": "Sit, child. The shade is free.",
+  "spoken": "Sit, child. The shade is free.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-ce0cf55c"
+ },
+ {
+  "key": "Granny Ivy|Stories do change.",
+  "who": "Granny Ivy",
+  "text": "Stories do change.",
+  "spoken": "Stories do change.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-1f556164"
+ }
+]

@@ -11,7 +11,7 @@
      - Impression: the layout, sizes and colours, the Myers Ward's verandas, the street, the shops.
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
-import { hangLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
+import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { yardDog } from '../../../engine/dogs.js';
 import * as THREE from 'three';
 import { roundDot } from '../../../engine/dot.js';
@@ -279,9 +279,8 @@ export function buildSlipe(g) {
   const van = panelVan({ colour: 0xe6e2d4, stripe: 0x2f6a3f, L: 3.4, W: 1.6 }); van.position.set(5.2, 0, -58.6); van.rotation.y = -Math.PI / 2; g.add(van);   /* the meal van: a small panel van, cream with a green stripe (the colours are a guess) */
   wall(4.1, -60.4, 6.3, -56.8); out.clear.push([3.8, -60.8, 6.6, -56.4]);
   /* clotheslines on the east side, with sheets drying */
-  for (const x of [24, 29, 34, 39]) { cyl(0.05, 0.05, 2.0, solid(0x8a8a86, 0.5, 0.4), x, 1.0, -30, g); wall(x - 0.2, -30.2, x + 0.2, -29.8); }
-  const line = cyl(0.01, 0.01, 15, solid(0x6a6a66), 31.5, 1.95, -30, g); line.rotation.z = Math.PI / 2;
-  hangLine(g, { x: 24.3, y: 1.94, z: -30, length: 14.6, seed: 8 });
+  for (const x of [24, 29, 34, 39]) wall(x - 0.2, -30.2, x + 0.2, -29.8);
+  [[24, 8], [29, 9], [34, 10]].forEach(([x, sd]) => clothesLine(g, { x, z: -30, length: 5, along: 'x', height: 2.0, sag: 0.1, wires: 1, bar: 0.3, hang: [0], seed: sd }));   /* galvanised T-posts and sagging line (engine/laundry.js) */
   /* trees: tall shade trees along both sides of the avenue with whitewashed trunks, a casuarina by the gate, flame trees in bloom (May), palms */
   const trunkBand = (t, x, z, br) => { cyl(br, br + 0.03, 1.0, white, 0, 0.5, 0, t); wall(x - br - 0.15, z - br - 0.15, x + br + 0.15, z + br + 0.15); };   /* the whitewash is part of its tree, so it is one thing with the trunk */
   for (let z = -11, i = 0; z > AV1 + 2; z -= 7, i++) for (const sx of [-1, 1]) {

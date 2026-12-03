@@ -127,7 +127,7 @@ cz=lambda f:f.calc_center_median()
 def side_arm(c):     # 0..1 position along the arm from shoulder to wrist, or None if not on the arm
     sx=1 if c.x>=0 else -1; a=Vector((SH.x*sx,SH.y,SH.z)); b=Vector((HA.x*sx,HA.y,HA.z)); d=b-a; t=(c-a).dot(d)/d.length_squared
     if t<-0.05 or t>1.15: return None
-    if (a+d*t-c).length>(0.15 if (P.get('era',1915)>=1800 and 0.1<t<0.7) else 0.11)*s: return None      # later eras: the relaxed arm bends at the elbow, so the cloth round the elbow is still the arm's
+    if (a+d*t-c).length>(0.15 if 0.1<t<0.7 else 0.11)*s: return None      # the relaxed arm bends at the elbow, so the cloth round the elbow is still the arm's. (Until 3 December 2026 this was only so from 1800: for 1690 to 1799 an elbow-length sleeve's lower end counted as the waist, and ease() pulled it 20 cm in towards the body, tearing the wedge spikes at the hips)
     if P.get('era',1915)>=1990 and t>0.25 and abs(c.x)<abs((a+d*t).x)*0.75: return None      # 1990 on: a point well inside the arm's line is the waist, not the arm (on a fuller figure the elbow's reach cut a hole in a top's side)
     return t
 def armcut(t,sx):    # plane across the arm at fraction t, keeping the shoulder side
@@ -174,7 +174,7 @@ def drape_front(bm):
             lo=min(lo,v.co.y)
             if v.co.y>lo:
                 k=max(0.0,min(1.0,(v.co.z-(WAIST+0.02))/0.10))   # full hang over the belly, gathered back in above the waistband
-                hang=lo+(v.co.y-lo)*0.15; v.co.y=v.co.y+(hang-v.co.y)*k*k
+                hang=lo+(v.co.y-lo)*0.15; v.co.y=v.co.y+(hang-v.co.y)*k*k*(1-sstep(SX*0.5,SX*0.8,abs(v.co.x)))      # (fading out toward the flank: it used to stop dead at 0.8 of the shoulder's width, so the side of the waist was pulled up to 6 cm forward while the cloth just outside it stayed put, and that tore a fan of long thin triangles between the waist and the sleeve, the wedge spikes at the hips of every 1690 to 1799 shirt without a coat; 3 December 2026)
     bm.normal_update()
 def smooth_edge(bm,iters=6,ok=None):
     # cuts made on part of the mesh leave a stair-stepped edge: relax each boundary vertex toward its two boundary neighbours
@@ -632,24 +632,13 @@ if not OLD:      # the ease comes after the bone weights are copied: each point 
             for _ in range(3): bmesh.ops.smooth_vert(bm,verts=sm,factor=0.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
             bm.normal_update(); bm.to_mesh(o.data); bm.free()
 def smooth_weights(o,sel,iters=5):
-    # bone weights are copied from the nearest skin, so where a loose sleeve passes the side of the chest some points follow the arm and their neighbours the ribs: the cloth tears into a zigzag when the arm swings.
-    # Averaging each point's weights with its neighbours' makes the cloth bend as one piece
-    me=o.data; nb={v.index:[] for v in me.vertices}
-    for e in me.edges: a,b=e.vertices; nb[a].append(b); nb[b].append(a)
-    W=[{g.group:g.weight for g in v.groups if g.weight>0} for v in me.vertices]; pick=[v.index for v in me.vertices if sel(v.co)]
-    for _ in range(iters):
-        N={}
-        for i in pick:
-            if not nb[i]: continue
-            acc={}
-            for j in nb[i]:
-                for g,w in W[j].items(): acc[g]=acc.get(g,0)+w/len(nb[i])
-            mix={g:0.5*W[i].get(g,0)+0.5*acc.get(g,0) for g in set(W[i])|set(acc)}; top=sorted(mix.items(),key=lambda x:-x[1])[:4]; tot=sum(w for g,w in top) or 1; N[i]={g:w/tot for g,w in top}
-        for i,d in N.items(): W[i]=d
-    for i in pick:
-        for gi_ in [g.group for g in me.vertices[i].groups]: o.vertex_groups[gi_].remove([i])
-        for g,w in W[i].items():
-            if w>0.002: o.vertex_groups[g].add([i],w,'REPLACE')
+    # Bone weights are copied from the nearest skin, so where a loose sleeve passes the side of the chest some points follow the arm and their neighbours the ribs: the cloth tears
+    # into a zigzag when the arm swings. Averaging each point's weights with its neighbours' makes the cloth bend as one piece.
+    # It is _smooth_bones, defined below, and nothing else. Until 3 December 2026 this function had a copy of its own that mixed the MakeHuman helper groups in with the bones:
+    # they carry weight 1 and crowded the bones out, leaving a point on the elbow with 0.07 of upper arm and no forearm, which the exporter scales back up to a whole upper arm.
+    # Beside a point that was half forearm, it flew apart when the elbow bent: the jagged cuffs and sleeve ends of every 1690 to 1799 shirt without a coat (owner: "look to the
+    # reason why it's so and rebuild").
+    _smooth_bones(o,sel,iters)
 def o_is_bone(o,gi): return o.vertex_groups[gi].name.startswith('mixamorig:')
 def _smooth_bones(o,sel,iters):      # like smooth_weights, but only the bone groups are read and written (the MakeHuman helper groups carry weight 1 and would crowd the bones out)
     me=o.data; nbr={v.index:[] for v in me.vertices}
@@ -1633,7 +1622,7 @@ if G.get('bands'):
                 if g: g.remove(idx)
             fr=sstep(1.3,0.5,abs(math.atan2(v.co.x,-(v.co.y-NJ.y)))); nk=t*t*(0.25+0.65*fr)      # (under the chin the top follows the neck a little more, so the chin does not dip into it when he talks or looks down)
             _vg['Spine2'].add(idx,1-nk,'REPLACE'); _vg['Neck'].add(idx,nk,'REPLACE')
-    _cy=soft('CollarYoke',by,'Bands',only=TORSO+('LeftArm','RightArm'),src=PART['coat'] if LATE and G.get('coat') and PART.get('coat') else None)      # (later coats: the yoke under the coat takes the coat's own weights, so the two move as one: with the skin's, it came up to 2 cm out through the coat at the shoulder)
+    _cy=soft('CollarYoke',by,'Bands',only=TORSO+('LeftArm','RightArm'),src=PART['coat'] if G.get('coat') and PART.get('coat') else None)      # (every coat, 3 December 2026; 1690 coats too: the yoke with the skin's weights stood 2 to 3 mm through the facing in every stride; the yoke under the coat takes the coat's own weights, so the two move as one: with the skin's, it came up to 2 cm out through the coat at the shoulder)
     if LATE:      # the yoke's top edge, which it shares with the stock's foot, follows the chest as the stock does, blending into its own weights lower down (the two parted along that edge in a shrug, and skin showed in a slit)
         _zs=[v.co.z for v in _cy.data.vertices]; _zt=max(_zs); _sp=_cy.vertex_groups.get('mixamorig:Spine2') or _cy.vertex_groups.new(name='mixamorig:Spine2')
         for v in _cy.data.vertices:
@@ -1661,17 +1650,17 @@ if G.get('bands'):
     soft('ScarfEnds',bm,'Bands',only=('Spine2','Spine1','Spine'))
 if G.get('coat') and OLD and G.get('coatsleeves',True) and not (LATE and G.get('bands')):      # (not on a later coat worn with a stock: the stock and its yoke cover the neck, and the facing's ends stood up beside the stock as dark tufts; owner, 24 November 2026, "underneath their necks look bad")  the coat's neck edge: a narrow facing in the coat's own cloth that lies over the top of the coat round the sides and back of the neck.
     # The coat is cut from a helper mesh that stops short of the neck, so when the shoulders lift a gap opened there and skin showed; the facing bridges it and moves as the skin does
-    bm=bmesh.new(); seg=24; cols=[]; a0=0.62; _CT=tree_of(PART['coat']) if LATE else None      # (later coats: the facing starts further back, where the coat is there under it; from 35 degrees its end stood out past the coat's front edge as a dark block)
+    bm=bmesh.new(); seg=24; cols=[]; a0=0.62; _CT=tree_of(PART['coat'])      # (every era: the facing's lowest row lies on the coat as it is cut, see below; later coats: the facing starts further back, where the coat is there under it; from 35 degrees its end stood out past the coat's front edge as a dark block)
     for k in range(seg+1):
         a=a0+(2*math.pi-2*a0)*k/seg; e=min(1.0,min(k,seg-k)/2.0); b0=collar_pt(a,NECK-0.004,NECK-0.004-0.008*s,0.016); col=[collar_pt(a,NECK-0.004+0.011*s*e,NECK-0.004-0.008*s+0.011*s*e,0.0205),collar_pt(a,NECK-0.004,NECK-0.004-0.008*s,0.0235)]
         for dz in ((0.022,0.042) if LATE else (0.028,0.062)):      # (the later coat is thinner at the shoulder: a deeper facing stood out there as fins)
             zz=b0.z-dz*s*(0.4+0.6*e); rr=rad_out(zz,a)+0.0265
-            if LATE and dz==0.042:      # (its lowest row only)      # it lies flat on the coat, 1.5 mm off it (26.5 mm off the skin it stood 4 to 5 mm proud of the coat, and its lower edge showed as a dark step on the shoulder; owner, 24 November 2026: "underneath their necks look bad")
+            if LATE and dz==0.042 or (not LATE):      # (a later coat: its lowest row only; a 1690 coat: both rows; 3 December 2026: the 1690 coat's was a fixed 26.5 mm off the skin, 4 to 5 mm proud of a coat cut 22 mm off it, and it showed as a darker bell-shaped patch on the back of the neck)      # it lies flat on the coat, 1.5 mm off it (26.5 mm off the skin it stood 4 to 5 mm proud of the coat, and its lower edge showed as a dark step on the shoulder; owner, 24 November 2026: "underneath their necks look bad")
                 _o2=Vector((0,NJ.y,zz)); _d2=Vector((math.sin(a),-math.cos(a),0)); _h2=_CT.ray_cast(_o2,_d2)[0]
-                if _h2 is not None: rr=(_h2-_o2).length+0.0015
+                if _h2 is not None: rr=(_h2-_o2).length+(0.0015 if LATE else -0.003)      # (the 1690 facing foot lies just inside the coat, so the coat own surface is the line the eye sees)
             col.append(Vector((math.sin(a)*rr,NJ.y-math.cos(a)*rr,zz)))
         cols.append([bm.verts.new(q) for q in col])
-    quadstrip(bm,[list(r) for r in zip(*cols)]); _cn=soft('CoatNeck',bm,'Coat',only=TORSO+('LeftArm','RightArm')); ring_weights(_cn,seg+1,len(cols[0]))      # evened round the neck too (dark flaps stood up from it when walking)
+    quadstrip(bm,[list(r) for r in zip(*cols)]); _cn=soft('CoatNeck',bm,'Coat',only=TORSO+('LeftArm','RightArm'),src=PART['coat']); ring_weights(_cn,seg+1,len(cols[0]))      # evened round the neck too (dark flaps stood up from it when walking)
 if G.get('coat') and OLD and LATE and G.get('bands') and G.get('coatsleeves',True):
     # A low standing collar round the sides and back of a later coat, as coats of the 1770s and 1790s had: the coat's neck edge stood off the shoulders there, and looking
     # down between it and the stock met bare skin (pink points from behind, owner, 24 November 2026: "lets get the characters out the way"). It rises from 1 cm under the
