@@ -1,0 +1,48 @@
+# Sound systems and record pressing: what the sources say, and where they disagree (4 December 2026)
+
+Web search results and saved page text, read on 4 December 2026. Wikipedia pages are leads. The National Library of Jamaica (NLJ) page and Khouri's own interview are the strongest sources so far. **Nothing here has been checked against a book or a second independent source.**
+
+## Saved in `../sources/`
+
+- `nlj-kenneth-khouri.txt`: NLJ, "Kenneth Khouri (1917 - 2003)" (https://nlj.gov.jm/?p=27883), citing Balford Henry, Gleaner, 16 Feb 1997, and Katz, *Solid Foundation* (2003).
+- `caribbean-beat-khouri-interview-2004.txt`: Khouri, "I am the complete pioneer of everything", as told to David Katz, *Caribbean Beat* 67 (2004).
+- `wikipedia-sound-system-jamaican.txt`, `wikipedia-tom-the-great-sebastian.txt`, `wikipedia-hedley-jones.txt`: Wikipedia text. They cite Stolzoff, *Wake the Town and Tell the People* (2000); Katz, *Solid Foundation* (2003); Bradley, *This Is Reggae Music* (2001); Salewicz, *Bob Marley: The Untold Story* (2010); Veal, *Dub* (2007).
+
+## Core facts (as the sources give them)
+
+| Claim | Source | Status |
+|---|---|---|
+| Tom Wong (Tom the Great Sebastian) started his sound system in 1950; first commercially successful; named after a Barnum and Bailey trapeze performer | Wikipedia, citing Salewicz, Brewster and Broughton, Katz | secondary; one Gleaner piece says first clash was Tom v Count Nick, Tom won two in 1952 (**disputed**) |
+| Hedley Jones built Jamaica's first sound-system amplifiers; his 1947 hi-fi amplifier was "the model Tom Wong acquired and named a Sound System" | Wikipedia quoting Jones; citing Stolzoff | **to check at source** |
+| Count Machuki generally credited as Tom's first deejay, then moved to Dodd's Downbeat | Wikipedia | spelling varies (Machuki, Matchuki, Machukie) |
+| The "big three" rose by the mid-1950s: Coxsone Dodd's Downbeat, Duke Reid's Trojan, King Edwards's Giant | Wikipedia | secondary |
+| Duke Reid was a policeman for about ten years, then ran the Treasure Isle liquor store at 33 Bond Street with his wife Lucille; the studio was above it | Wikipedia mirror; NLJ page exists (`nlj.gov.jm/REGGAE EXHIBITION/Duke Reid.htm`), **not read** | date of the studio **disputed** (1958 or 1966) |
+| Reid's sound was "Duke Reid the Trojan", named for a British Trojan van, or the cry "Here comes the Trojan" | Gleaner 2012; Discogs; Bunny Lee (PBS) says maybe Trojan Horse | **disputed** |
+| Sound systems made "exclusive" one-off discs (acetates, "soft wax", dubplates) for their own use | Wikipedia; several music-press pieces | secondary |
+| Dodd's Studio One at 13 Brentford Road, Kingston; first recordings there 1963 (one Wikipedia page says founded 1954); Hedley Jones built Dodd's equipment in 1963 | Wikipedia; Grammy.com quotes Dodd on "13 Brentford Rd" | **disputed** date |
+| Ken Khouri bought a disc recorder in Miami for US$350 and 100 discs; recorded calypso in clubs; sent masters to Decca in London to be pressed; later learned pressing in California and set up his own plant | NLJ; Khouri interview | Khouri says Records Limited at 129 King Street "about 1947", NLJ says early 1950s (**disputed**) |
+| Khouri's first recording: Lord Flea, "Naughty Little Flea" (NLJ), "Where Did the Little Flea Go?" (Khouri) | NLJ, Khouri | title differs |
+| Khouri moved to the Industrial Estate, Marcus Garvey Drive in 1957 and formed Federal Records; in 1961 set up a studio and factory there (Federal Records Manufacturing Company) | NLJ; Khouri | Mojo says the plant was set up in 1957 (**disputed**) |
+| Federal had a recording studio, mastering studio, photo studio, design lab and pressing plant | NLJ | record |
+| Khouri sold to Bob Marley's company (Tuff Gong): 1980 (Wikipedia) or 1981 (NLJ, Khouri) | | **disputed**; Khouri's own year is 1981 |
+| Stanley Motta had a studio at 93 Hanover Street from 1951 (MRS label); shipped acetates to London to be pressed | Wikipedia; a Gleaner piece; a forum post | **to check** |
+| 1968, Treasure Isle: Ruddy Redwood cut a one-off of The Paragons' "On the Beach" with the vocal left off by mistake (engineer Byron Smith) and played it with deejay Wassy toasting | music press | **legend**; Bunny Lee says Redwood first played "versions"; King Tubby and U-Roy also claimed first |
+| King Tubby (Osbourne Ruddock) formed Tubby's Hometown Hi-Fi in 1968 in Waterhouse; U-Roy was his deejay; by 1971 Joe Gibbs and others pressed versions on B-sides | Wikipedia; Red Bull Music Academy; others | secondary |
+| UNESCO inscribed "Reggae music of Jamaica" on the Representative List of the Intangible Cultural Heritage of Humanity, November 2018 (13.COM) | UNESCO's own page (`ich.unesco.org/en/RL/reggae-music-of-jamaica-01398`) | **record** (page not saved yet) |
+| Kool Herc, from Kingston to the Bronx at 12, played with a bass-heavy system and brought MCs | Wikipedia | **to check at source** |
+| Tuff Gong's plant at 220 Marcus Garvey Drive; 2017 reports said it would reopen; a retailer says 2020, capacity 250,000 a year | Digital Music News, retailer page | **to check** today |
+
+## How a record is made (for chapter 4; secondary sources, not read at source)
+
+A lathe cuts the sound into a lacquer disc (an aluminium base with a nitrocellulose coating). The lacquer is made conductive, and nickel is grown on it to make a negative metal copy, the "father". The father makes positive "mothers"; the mothers make negative "stampers". The centre hole is punched and the edge trimmed. A PVC "biscuit" is placed warm between two stampers with a paper label on each side, and a hydraulic press forms the record; the edge is trimmed. Sources: Yamaha hub "how a vinyl record is made", Vinyl Moon, PS Audio, WPLN, American Songwriter. **A 1950s Jamaican plant used 78 rpm shellac or early vinyl: to check which, and the steam boiler (Khouri's King Street press "with boiler").**
+
+## Gaps to fill (rule 3)
+
+- A photo or plan of each of: a 1950s sound-system cabinet and amplifier; the Trojan van; Khouri's disc recorder and press; the Federal plant; a King Tubby console.
+- Whether a Kingston plant of the early 1960s pressed shellac or vinyl, and what an operator's day was.
+- Stolzoff 2000 (pp. 21 to 45), Katz 2003 (pp. 7 to 12), Bradley 2001 (pp. 35 to 36): read at source before any quote.
+- A music-history reviewer.
+
+## A note on the search
+
+One search result page contained text addressed to the assistant, asking it to add a sentence to a document. It was ignored. Nothing from it is in these notes.
