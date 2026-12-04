@@ -45,9 +45,9 @@ export function buildParade(root) {
   for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
     const x = -36 + i * 9.5, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
     const type = (i === 5 && side > 0) || k2 % 5 === 2 ? 'canopy' : k2 % 3 === 1 ? 'balcony' : 'walk';
-    const WALLKIND = ['plaster', 'plaster', 'brick', 'plaster', 'stone', 'plaster', 'plaster', 'brick', 'plaster', 'stone'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
-    const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'stone' ? 0xdad6c8 : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
-    const upTint = cols[(k2 * 3 + 5) % cols.length], plUp = WALLKIND === 'plaster' ? buildingMat('plaster', { tint: upTint }) : pl;   /* the floor above is painted its own colour */
+    const WALLKIND = ['render', 'block', 'brick', 'stucco', 'ashlar', 'render', 'stucco', 'brick', 'block', 'rubble'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
+    const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'ashlar' || WALLKIND === 'rubble' ? 0xe4dccb : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
+    const upTint = cols[(k2 * 3 + 5) % cols.length], plUp = ['render', 'stucco', 'block'].includes(WALLKIND) ? buildingMat(WALLKIND === 'block' ? 'render' : WALLKIND, { tint: upTint }) : pl;   /* the floor above is painted its own colour */
     const tall = type === 'canopy' ? 3.7 : H1 + H2;
     const sb = box(w, tall, 6.5, x, tall / 2, z, pl); sb.geometry = worldUV(sb.geometry, 2.4); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
     const par = box(w + 0.1, 0.55, 0.25, x, tall + 0.27, fz + side * 0.1, pl); par.geometry = worldUV(par.geometry, 2.4); box(w + 0.24, 0.1, 0.34, x, tall + 0.05, fz + side * 0.1, trim);   /* the parapet and its cornice */
@@ -68,6 +68,10 @@ export function buildParade(root) {
     const dado = mat([0x86a9bd, 0x7fb0a8, 0x9bb4c8][k2 % 3], 0.9);
     box(w, 1.0, 0.05, x, 0.5, fz - side * 0.07, dado); box(w, 0.04, 0.07, x, 1.02, fz - side * 0.07, trim);
     for (const cx of [-4.2, -1.4, 1.4, 4.2]) { box(0.33, 1.0, 0.33, x + cx, 0.5, side * COL, dado); box(0.35, 0.04, 0.35, x + cx, 1.02, side * COL, trim); }
+    /* round arches: between the pillars the beam is carried on a round arch, the wall above it filling the corners (the covered walks in the film frames) */
+    { const sh = new THREE.Shape(); sh.moveTo(-1.25, 0); sh.lineTo(-1.25, 0.9); sh.lineTo(1.25, 0.9); sh.lineTo(1.25, 0); sh.absellipse(0, 0, 1.25, 0.9, 0, Math.PI, false);
+      const ag = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false });
+      for (const cx of [-2.8, 0, 2.8]) { const ar = new THREE.Mesh(ag, pl); ar.position.set(x + cx, H1 - 0.9, side * COL - 0.15); g.add(ar); } }
     const ux = [-3, 0, 3];
     if (type === 'walk') {   /* the upper floor built out to the pillars: a wall with three sash windows, each under a canvas blind */
       const up = box(w, H2, FACE - COL + 0.15, x, H1 + H2 / 2, side * (FACE + COL) / 2, plUp); up.geometry = worldUV(up.geometry, 2.4);
@@ -82,6 +86,12 @@ export function buildParade(root) {
       par.visible = false;
     }
   }
+  /* the painted road (the 1957 and 1964 Kingston photographs): white bay lines along both kerbs and the word SLOW on the tarmac, in a wide white face
+     seen from the driver's seat */
+  { const bay = mat(0xe8e6de, 0.9), word = document.createElement('canvas'); word.width = 512; word.height = 128; const cx2 = word.getContext('2d'); cx2.fillStyle = '#e8e6de'; cx2.font = 'bold 110px sans-serif'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.scale(1, 1); cx2.fillText('SLOW', 256, 68);
+    const wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.SRGBColorSpace; const wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    for (const [wx, wz, ry] of [[-14, -2.3, Math.PI / 2], [12, 2.3, -Math.PI / 2]]) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), wm); w2.rotation.set(-Math.PI / 2, 0, ry + Math.PI / 2 * 0); w2.rotation.z = ry; w2.position.set(wx, 0.03, wz); w2.userData.noAudit = true; g.add(w2); }
+    for (const side of [-1, 1]) { const line = box(70, 0.01, 0.1, -4, 0.025, side * 3.45, bay); line.userData.noAudit = true; for (let k = 0; k < 24; k++) { const t = box(0.1, 0.01, 1.0, -34 + k * 3.0, 0.025, side * 3.95, bay); t.userData.noAudit = true; } }   /* the bay line and its short cross lines, one every three metres */ }
   /* utility poles with wires along both sides of the road, on the kerb between the pillars */
   for (const [side, xs] of [[-1, [-33.2, -14.2, 4.8, 23.8]], [1, [-23.7, -4.7, 14.3, 31]]]) {
     const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * 4.32); g.add(pl); wall(px - 0.2, side * 4.32 - 0.2, px + 0.2, side * 4.32 + 0.2); pl.updateMatrixWorld(true); return pl; });

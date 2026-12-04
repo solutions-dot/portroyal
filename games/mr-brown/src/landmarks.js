@@ -7,6 +7,8 @@
    painted on them. x east, z south, y up. buildParade (src/parade.js) calls buildLandmarks(g, wall, { zinc, trim, conc }). */
 import * as THREE from 'three';
 import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
+import { jamaicaFlag } from './details.js';
+import { palm } from '../../../engine/flora.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLandmarks(g, wall, { zinc, trim, conc }) {
   const box = (w, h, d, x, y, z, m, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
@@ -53,5 +55,26 @@ export function buildLandmarks(g, wall, { zinc, trim, conc }) {
     const pk = [], fenceX = 42.6;
     for (const [z0, z1] of [[-9, -1.2], [1.2, 9]]) { const len = z1 - z0; for (const ez of [z0, z1]) box(0.12, 0.9, 0.12, fenceX, 0.75, ez, conc);   /* a post at each end holds the rail */ box(0.2, 0.3, len, fenceX, 0.15, (z0 + z1) / 2, conc); box(0.06, 0.06, len, fenceX, 1.1, (z0 + z1) / 2, wh); wall(fenceX - 0.12, z0, fenceX + 0.12, z1); for (let b = 0; b <= Math.floor(len / 0.18); b++) pk.push([fenceX, z0 + b * 0.18]); }
     const im = new THREE.InstancedMesh(pg, wh, pk.length), M = new THREE.Matrix4(); pk.forEach(([x, z], n) => { M.makeTranslation(x, 0, z); im.setMatrixAt(n, M); }); im.userData.noAudit = true; g.add(im);
+  }
+  /* ---- the Bank of Jamaica: south of the park, its front facing north over the lawn (a 1960s Kingston film frame, 3 min 37 s, docs/games/mr-brown.md):
+     a pale cream concrete building of three floors, the first floor an open loggia on tall square columns, a wide stair up to the doors, three
+     flags on the roof, red-flowered beds and a palm in front. No lettering is painted (the real sign is not copied). First model from one small frame. ---- */
+  {
+    const cx = 33, zc = 13.6, zb = 15.3, cream = buildingMat('render', { tint: 0xf3ecd8 }), dark = mat(0x2a2622, 0.9), glass = mat(0x3a4650, 0.35, { metalness: 0.2 });
+    wallBox(22, 8.0, 7.4, cx, 4.0, zb + 3.7, cream); wall(cx - 11, zb, cx + 11, zb + 7.4);   /* the main mass, behind the loggia */
+    wallBox(22, 3.4, 9.4, cx, 9.3, zb + 2.7 - 0.0, cream);   /* the top floor, out over the loggia on the columns */
+    box(22.6, 0.35, 9.9, cx, 11.15, zb + 2.7, trim); box(22.0, 0.5, 0.3, cx, 11.55, zc - 1.9, trim);   /* the roof slab and its parapet */
+    box(14, 0.5, 2.4, cx, 0.25, zc - 1.2, conc); box(12, 0.4, 1.6, cx, 0.7, zc - 1.0, conc);   /* the wide stair to the doors */
+    for (let i = 0; i < 6; i++) { const x = cx - 10 + i * 4; box(1.0, 0.3, 1.0, x, 0.15, zc, trim); box(0.8, 7.6, 0.8, x, 3.95, zc, cream); wall(x - 0.45, zc - 0.45, x + 0.45, zc + 0.45); }   /* tall square columns */
+    box(22, 0.5, 1.3, cx, 7.85, zc, trim);   /* the beam across them */
+    const arch = (w, h) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h - w / 2); sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); sh.lineTo(-w / 2, 0); return new THREE.Mesh(new THREE.ShapeGeometry(sh), dark); };
+    for (let i = 0; i < 5; i++) { const x = cx - 8 + i * 4, d = arch(1.9, 3.3); d.position.set(x, 0.9, zb - 0.03); d.rotation.y = Math.PI; g.add(d);   /* round-arched doorways in the recessed wall */
+      box(2.0, 2.4, 0.06, x, 5.3, zb - 0.03, glass); }   /* and tall windows on the loggia floor */
+    for (let i = 0; i < 7; i++) box(1.3, 1.5, 0.08, cx - 9 + i * 3, 9.4, zc - 0.34, glass);   /* the square windows of the top floor */
+    for (const dx of [-6, 0, 6]) { const f = jamaicaFlag(4.2, 1.2); f.position.set(cx + dx, 11.3, zc + 3.5); g.add(f); }   /* three flags on the roof */
+    const beds = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 6, 5), mat(0xc4281f, 0.8), 160), M = new THREE.Matrix4(); let n = 0;
+    for (const bx of [cx - 9.5, cx + 9.5]) { box(5.2, 0.25, 1.7, bx, 0.12, zc - 1.7, mat(0x4a3626, 1)); for (let k = 0; k < 80; k++) { M.makeTranslation(bx - 2.4 + (k % 20) * 0.25 + (k % 3) * 0.03, 0.34, zc - 2.4 + Math.floor(k / 20) * 0.4); beds.setMatrixAt(n++, M); } }   /* red-flowered beds */
+    beds.userData.noAudit = true; g.add(beds);
+    const pm = palm(8, 21); pm.position.set(cx + 12.5, 0, zc - 1.5); g.add(pm);
   }
 }

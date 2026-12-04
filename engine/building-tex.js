@@ -4,7 +4,7 @@
    The pictures are a subset of Port Royal's town atlas (games/port-royal/site/models/tex_town.js), copied by tools/subset_tex.py into
    shared/textures/tex_1700.js. A game lists "tex_1700" in games/<game>/shared-tex.json and tools/build.mjs copies it into its models.
 
-   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle.
+   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard.
                                 opts: { tint (a colour multiplied in), rough, side, repeat: [x, y] for a surface with its own 0..1
                                 coordinates (a room's floor) }. It can be made before the file has loaded:
                                 its pictures appear when they arrive.
@@ -46,9 +46,72 @@ function tex(key, color) {
   if (!p.image && typeof document !== 'undefined') decode(key);
   return t;
 }
-const ROUGH = { brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+
+/* more wall surfaces, drawn in code (4 December 2026, owner: "we need more wall textures for the buildings ... this look is used far too much"): the
+   stained limewash picture above is the only plaster the town atlas has, and it was on nearly every wall. These six are pale and neutral, so a tint
+   colours them truly: render (smooth cement render with trowel marks and faint stains), stucco (a rough sand finish), block (concrete hollow blocks
+   in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints) and clapboard (painted lapped boards, 15 cm).
+   One tile covers 2.4 m by worldUV's default, so blocks and boards come out at their real size. Seamless: nothing crosses the tile's edge. */
+const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard']);
+const procCache = {};
+function procCanvas(key) {
+  if (procCache[key]) return procCache[key];
+  const normal = key.endsWith('_n'), kind = normal ? key.slice(0, -2) : key, N = 256;
+  const A = procCache[kind] || (procCache[kind] = drawProc(kind, N));   /* the picture and its height, made once */
+  if (!normal) return (procCache[key] = A.canvas);
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), h = A.height, k = A.bump;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const dx = h[j * N + (i + 1) % N] - h[j * N + (i + N - 1) % N], dy = h[((j + 1) % N) * N + i] - h[((j + N - 1) % N) * N + i], l = Math.hypot(dx * k, dy * k, 1), o = (j * N + i) * 4;
+    im.data[o] = 128 + 127 * (-dx * k / l); im.data[o + 1] = 128 + 127 * (-dy * k / l); im.data[o + 2] = 128 + 127 * (1 / l); im.data[o + 3] = 255; }
+  x.putImageData(im, 0, 0); return (procCache[key] = c);
+}
+function drawProc(kind, N) {
+  let sd = kind.length * 7919 + 13; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), h = new Float32Array(N * N);
+  const grey = (v) => `rgb(${v | 0},${v | 0},${(v * 0.97) | 0})`;
+  const bump = (x0, y0, w, hh, v) => { for (let j = y0; j < y0 + hh; j++) for (let i = x0; i < x0 + w; i++) h[((j + N) % N) * N + ((i + N) % N)] += v; };
+  const speckle = (n, lo, hi, amt) => { for (let q = 0; q < n; q++) { const i = (rnd() * N) | 0, j = (rnd() * N) | 0, v = lo + rnd() * (hi - lo); x.fillStyle = grey(v); x.fillRect(i, j, 1 + ((rnd() * 2) | 0), 1 + ((rnd() * 2) | 0)); h[j * N + i] += (v - 225) * amt; } };
+  const base = (v) => { x.fillStyle = grey(v); x.fillRect(0, 0, N, N); };
+  let bumpK = 1.2;
+  if (kind === 'render') {
+    base(232); speckle(5200, 196, 248, 0.006); speckle(500, 170, 190, 0.01);
+    for (let q = 0; q < 22; q++) { const i = (rnd() * (N - 60)) | 0, j = (rnd() * (N - 20)) | 0, w = 30 + rnd() * 30; const g = x.createLinearGradient(i, 0, i + w, 0); g.addColorStop(0, 'rgba(120,110,90,0)'); g.addColorStop(0.5, 'rgba(110,100,80,0.16)'); g.addColorStop(1, 'rgba(120,110,90,0)'); x.fillStyle = g; x.fillRect(i, j, w, 10 + rnd() * 30); }   /* soft rain stains */
+    for (let q = 0; q < 40; q++) { const i = (rnd() * (N - 50)) | 0, j = (rnd() * N) | 0, w = 20 + rnd() * 30; x.fillStyle = 'rgba(255,255,255,0.10)'; x.fillRect(i, j, w, 2); bump(i, j, w, 1, 0.5); }   /* trowel marks */
+    bumpK = 0.9;
+  } else if (kind === 'stucco') {
+    base(226); speckle(9000, 196, 250, 0.012); speckle(900, 170, 190, 0.02); bumpK = 2.2;
+  } else if (kind === 'block' || kind === 'ashlar' || kind === 'rubble') {
+    const rows = kind === 'block' ? 12 : kind === 'ashlar' ? 6 : 7, rh = N / rows, mortar = kind === 'block' ? 3 : kind === 'ashlar' ? 2 : 6;
+    base(kind === 'rubble' ? 120 : 108);   /* the joints show where nothing is laid over them */
+    for (let r = 0; r < rows; r++) {
+      const y0 = Math.round(r * rh), y1 = Math.round((r + 1) * rh); let xp = kind === 'block' ? (r % 2 ? -N / 12 : 0) : -rnd() * 40;
+      const bw = kind === 'block' ? N / 6 : kind === 'ashlar' ? N / 3.2 : N / 3;
+      while (xp < N) {
+        const w = kind === 'block' ? bw : bw * (0.7 + rnd() * 0.7), x0 = Math.round(xp), x1 = Math.round(xp + w), tone = kind === 'rubble' ? 150 + rnd() * 80 : 226 + rnd() * 20 - 8;
+        x.fillStyle = grey(tone); const inset = kind === 'rubble' ? mortar / 2 + rnd() * 2 : mortar / 2;
+        x.fillRect(x0 + inset, y0 + inset, x1 - x0 - 2 * inset, y1 - y0 - 2 * inset);
+        for (let j = y0 + inset; j < y1 - inset; j++) for (let i = Math.max(0, x0 + inset); i < Math.min(N, x1 - inset); i++) h[j * N + i] += 1 + (kind === 'rubble' ? rnd() * 0.8 : 0);
+        for (let q = 0; q < (kind === 'block' ? 40 : 18); q++) { const i = x0 + inset + rnd() * (x1 - x0 - 2 * inset), j = y0 + inset + rnd() * (y1 - y0 - 2 * inset); x.fillStyle = grey(tone - 14 - rnd() * 18); x.fillRect(i, j, 1.5, 1.5); }
+        xp += w;
+      }
+    }
+    bumpK = kind === 'rubble' ? 1.8 : 1.4;
+    speckle(1600, 180, 235, 0.004);
+  } else if (kind === 'clapboard') {
+    const bh = N / 16;   /* 15 cm boards on a 2.4 m tile */
+    for (let b = 0; b < 16; b++) { const y0 = Math.round(b * bh); x.fillStyle = grey(232 + rnd() * 10 - 5); x.fillRect(0, y0, N, Math.round(bh)); x.fillStyle = 'rgba(70,60,50,0.34)'; x.fillRect(0, y0 + Math.round(bh) - 3, N, 3); x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(0, y0, N, 2);
+      for (let j = y0; j < y0 + bh; j++) for (let i = 0; i < N; i++) h[j * N + i] = (j - y0) / bh * 2;   /* each board stands out at its lower edge */
+      for (let q = 0; q < 6; q++) { x.fillStyle = 'rgba(90,80,70,0.07)'; x.fillRect(rnd() * N, y0 + 2 + rnd() * (bh - 5), 20 + rnd() * 80, 1); }   /* faint grain along it */ }
+    speckle(500, 205, 240, 0.003); bumpK = 1.6;
+  }
+  return { canvas: c, height: h, bump: bumpK };
+}
+function procTex(key, color) {
+  const t = new THREE.CanvasTexture(procCanvas(key)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
+}
+const ROUGH = { render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
 export function buildingMat(kind, { tint = 0xffffff, rough = ROUGH[kind] ?? 0.95, side = THREE.FrontSide, repeat = null } = {}) {
-  const map = tex(kind, true), normalMap = tex(kind + '_n', false);
+  const isProc = PROC.has(kind) && typeof document !== 'undefined', map = isProc ? procTex(kind, true) : tex(kind, true), normalMap = isProc ? procTex(kind + '_n', false) : tex(kind + '_n', false);
   if (repeat) for (const t of [map, normalMap]) t.repeat.set(repeat[0], repeat[1]);
   return new THREE.MeshStandardMaterial({ map, normalMap, color: tint, roughness: rough, side });
 }
