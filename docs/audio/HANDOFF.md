@@ -22,7 +22,7 @@
 | The Emperor's Arrival | 40 lines, 5 voices, done (Ruth is the player and silent; Mum is Shauna) | listen to Uncle Levi's "Rastafari" line; lines 0 to 19 are a plainer first pass (redo if flat) |
 | Air Jamaica | **64 lines, 7 voices, done** (Aunt Marcia "Ms lou", Mum Shauna, Mr Hines Winston Stona, Captain Ross "Man generic", Chef Bailey "Buju Male", Mr Clarke Michael Sharpe, Mr Grant "Don topping"); every line directed | listen |
 | Eventide | 125 lines, 12 voices, done | listen |
-| The Pirates of Negril (not live) | 83 lines, 10 voices, done (2 December 2026): the 46 story lines, 14 revisit lines and 6 quiz lines; Anne Bonny is Jessica as a placeholder | listen to Hosea's "They have the Mary now, Tam" and "Quiet, now"; film captions and look lines not yet voiced |
+| The Pirates of Negril (live as a Preview) | 83 lines, 10 voices, done (2 December 2026): the 46 story lines, 14 revisit lines and 6 quiz lines; Anne Bonny is Jessica as a placeholder | listen to Hosea's "They have the Mary now, Tam" and "Quiet, now"; film captions and look lines not yet voiced |
 | Tivoli | **86 lines, 11 voices, done** (28 November 2026; every line directed; Pastor Grant reads the PM's sourced apology; no real person speaks); the `talk.js` later-visit lines are not voiced | listen, especially the 2010 lines |
 | Hurricane Melissa | **96 lines, 17 voices, done** (28 November 2026; every line directed; the `LATER` short lines are not voiced) | listen |
 
