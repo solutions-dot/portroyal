@@ -38,7 +38,8 @@ for (const [key, C] of Object.entries(CARS)) {
   /* every other plain-coloured material becomes one material, "trim", with the colour written at each point */
   const trim = doc.createMaterial('trim').setRoughnessFactor(0.6).setMetallicFactor(0.1);
   for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { const m = p.getMaterial(); if (!m || m.getBaseColorTexture() || m.getName() === 'paint' || m.getName() === 'glass') continue;
-    const c = m.getBaseColorFactor(), n = p.getAttribute('POSITION').getCount(), a = new Float32Array(n * 3), dull = 1 - 0.25 * m.getMetallicFactor(); for (let i = 0; i < n; i++) { a[i * 3] = c[0] * dull; a[i * 3 + 1] = c[1] * dull; a[i * 3 + 2] = c[2] * dull; }
+    const c = m.getBaseColorFactor(), n = p.getAttribute('POSITION').getCount(), a = new Float32Array(n * 3), dull = 1 - 0.25 * m.getMetallicFactor(), own = p.getAttribute('COLOR_0'), e = [0, 0, 0, 1];   /* a model that already has a colour at each point (the Rover P4's tyres, chrome and lamps) keeps it, times the material's */
+    for (let i = 0; i < n; i++) { if (own) own.getElement(i, e); else e[0] = e[1] = e[2] = 1; a[i * 3] = c[0] * dull * e[0]; a[i * 3 + 1] = c[1] * dull * e[1]; a[i * 3 + 2] = c[2] * dull * e[2]; }
     p.setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setArray(a)); p.setMaterial(trim); for (const sem of p.listSemantics()) if (sem.startsWith('TEXCOORD')) p.setAttribute(sem, null); }
   /* into place: turn, scale to the real length, stand on the ground, centre */
   const scene = root.getDefaultScene() || root.listScenes()[0]; let b = getBounds(scene); const sx = b.max[0] - b.min[0], sz = b.max[2] - b.min[2], longZ = sz > sx, yaw = (C.yaw + (longZ ? 90 : 0)) * Math.PI / 180, k = C.L / Math.max(sx, sz);

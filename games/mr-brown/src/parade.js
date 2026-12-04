@@ -54,7 +54,12 @@ export function buildParade(root) {
     const par = box(w + 0.1, 0.55, 0.25, x, tall + 0.27, fz + side * 0.1, pl); par.geometry = worldUV(par.geometry, 2.4); box(w + 0.24, 0.1, 0.34, x, tall + 0.05, fz + side * 0.1, trim);   /* the parapet and its cornice */
     const r = box(w + 0.2, 0.14, 6.2, x, tall + 0.1, z + side * 0.2, zinc); r.geometry = roofUV(r.geometry, 0.8, 1.2);   /* a low zinc roof behind the parapet */
     const sh = rollShutter(3.2, 2.5, [1, 0.55, 1, 0.8, 1, 0.4, 1][i % 7]); sh.position.set(x - 1.6, 1.25, fz - side * 0.12); sh.rotation.y = ry; g.add(sh);   /* a ribbed metal roll shutter, some half up */
-    const sw = (i + (side > 0 ? 1 : 0)) % 2 ? shopWindow(2.0, 1.3) : louvreWindow(1.6, 1.1, { frame: 0x3f6b4a }); sw.position.set(x + 2.4, 1.6, fz - side * 0.08); sw.rotation.y = ry; g.add(sw);
+    const sw = (i + (side > 0 ? 1 : 0)) % 2 ? shopWindow(2.3, 1.4) : louvreWindow(1.9, 1.2, { frame: 0x3f6b4a }); sw.position.set(x + 2.75, 1.5, fz - side * 0.08); sw.rotation.y = ry; g.add(sw);
+    /* the shop door (4 December 2026, owner: "how comes these stores dont have doors or windows"): a timber panel door between the shutter and the window, a
+       step in front of it, and a small louvred window at the far end of the front */
+    const sd = panelDoor(0.95, 2.15, [0x3f6b4a, 0x7a2f2a, 0x2f4f6e, 0x5a4630][k2 % 4]); sd.position.set(x + 0.72, 1.08, fz - side * 0.08); sd.rotation.y = ry; g.add(sd);
+    const stp = box(1.25, 0.1, 0.4, x + 0.72, 0.05, fz - side * 0.2, conc); stp.userData.noAudit = true;
+    const lw = louvreWindow(0.8, 1.1, { frame: 0x3f6b4a }); lw.position.set(x - 3.85, 1.7, fz - side * 0.08); lw.rotation.y = ry; g.add(lw);
     const sg = tradeSign(3.4, 0.55, [0xd9c27a, 0x9fb9a6, 0xc98a7a, 0x8fa6c4, 0xe6dcc0][k2 % 5], TRADES[k2 % TRADES.length]); sg.rotation.y = ry; g.add(sg);   /* a painted sign naming the trade only */
     if (type === 'canopy') {   /* a single-storey shop with a flat concrete canopy over the pavement (Orange Street, 1973) and its name on the parapet */
       box(w, 0.12, FACE - 4.55, x, 2.98, side * (FACE + 4.55) / 2, conc); sg.position.set(x - 1.6, tall + 0.27, fz - side * 0.0);
@@ -132,7 +137,7 @@ export function buildParade(root) {
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -2.95, 0.03, 0x7f9484], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
     ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }

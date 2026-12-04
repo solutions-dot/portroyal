@@ -18,7 +18,7 @@ export const REAL = {
   fordAnglia: { file: 'car_anglia', paint: true },
   mini: { file: 'car_mini' },
   austin1100: { file: 'car_austin1100', tint: true },
-  roverP4: { file: 'car_roverp4', tint: true },
+  roverP4: { file: 'car_roverp4', vpaint: [0.75, 0.75, 0.75] },   /* vpaint: the body is the vertices of this colour, recoloured; tyres, chrome, glass and lamps keep theirs */
   buick1950: { file: 'car_buick', paint: true },
   packard1956: { file: 'car_packard', paint: true },
   lada: { file: 'car_lada' },
@@ -39,8 +39,20 @@ function prepare(root, key) {
 }
 /* a material in a colour: one per (material, colour), shared by every car of that colour */
 function coloured(m, hex, mode) { const k = m.uuid + ':' + hex + ':' + mode; if (!mats.has(k)) { const c = m.clone(); c.color.set(hex); if (mode === 'tint') c.color.lerp(new THREE.Color(0xffffff), 0.25); mats.set(k, c); } return mats.get(k); }
+const vgeo = new Map();
+/* a copy of a geometry whose body-coloured vertices are painted `hex` (one per geometry and colour, shared by every car of that colour) */
+function vpainted(geo, body, hex) {
+  const k = geo.uuid + ':' + hex; if (vgeo.has(k)) return vgeo.get(k);
+  const g = geo.clone(), a = g.attributes.color, c = new THREE.Color(hex), n = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++) {
+    const r = a.getX(i), gg = a.getY(i), b = a.getZ(i), hit = Math.abs(r - body[0]) < 0.03 && Math.abs(gg - body[1]) < 0.03 && Math.abs(b - body[2]) < 0.03;
+    n[i * a.itemSize] = hit ? c.r * 0.9 : r; n[i * a.itemSize + 1] = hit ? c.g * 0.9 : gg; n[i * a.itemSize + 2] = hit ? c.b * 0.9 : b; if (a.itemSize > 3) n[i * a.itemSize + 3] = 1;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(n, a.itemSize)); vgeo.set(k, g); return g;
+}
 export function realCar(key, colour) {
   const src = got[key], R = REAL[key]; if (!src) return null; const g = src.clone(true);
+  if (colour !== undefined && R.vpaint) g.traverse((o) => { if (o.isMesh && o.geometry.attributes.color) { o.geometry = vpainted(o.geometry, R.vpaint, colour); o.material = o.material.clone(); o.material.vertexColors = true; o.material.color.set(0xffffff); } });
   if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && (o.material.map || o.material.vertexColors)) o.material = coloured(o.material, colour, 'tint'); });
   g.name = 'car model'; return g;
 }
