@@ -17,7 +17,10 @@ import { model } from './loader.js';
 export const REAL = {
   fordAnglia: { file: 'car_anglia', paint: true },
   mini: { file: 'car_mini' },
-  austin1100: { file: 'car_austin1100', tint: true },
+  vwBeetle: { file: 'car_beetle', paint: true },
+  morrisMinor: { file: 'car_morristourer' },   /* a real, weathered Morris Minor Tourer (its own picture, not painted) */
+  morrisOxford: { file: 'car_oxford', vpaint: { body: [1, 0.97, 0.81], glass: [[0.81, 0.78, 0.65], [0.39, 0.35, 0.22]] } },
+  austin1100: { file: 'car_austin1100', vpaint: true },   /* coloured by shape when packed (tools/vehicles/pack_cars.mjs classify) */
   roverP4: { file: 'car_roverp4', vpaint: true },   /* vpaint: the body is the most common vertex colour and is repainted; near greys become glass; tyres, chrome and lamps keep theirs */
   buick1950: { file: 'car_buick', paint: true },
   packard1956: { file: 'car_packard', paint: true },
@@ -43,22 +46,23 @@ const vgeo = new Map();
 /* a copy of a geometry whose body-coloured vertices are painted `hex` (one per geometry and colour, shared by every car of that colour). The body is the most
    common mid-grey at the points (tyres and rubber are darker, chrome and glass lighter); the light greys in the upper part of the car, above the sills, are the
    window glass and are made dark blue-grey; chrome, lamps and tyres keep their own colours. */
-function vpainted(geo, hex) {
+function vpainted(geo, hex, spec) {
   const k = geo.uuid + ':' + hex; if (vgeo.has(k)) return vgeo.get(k);
   const g = geo.clone(), a = g.attributes.color, P = g.attributes.position, c = new THREE.Color(hex), glass = new THREE.Color(0x1c2a33), n = new Float32Array(a.count * a.itemSize), hist = new Map();
   let y0 = 1e9, y1 = -1e9; for (let i = 0; i < a.count; i++) { const y = P.getY(i); y0 = Math.min(y0, y); y1 = Math.max(y1, y); const r = a.getX(i); if (r > 0.15 && r < 0.6) { const key = Math.round(r * 200); hist.set(key, (hist.get(key) || 0) + 1); } }
   let body = 0.225, top = 0; for (const [key, v] of hist) if (v > top) { top = v; body = key / 200; }
-  const sill = y0 + (y1 - y0) * 0.58;
+  const sill = y0 + (y1 - y0) * 0.58, near = (r, gg, b, t) => Math.abs(r - t[0]) + Math.abs(gg - t[1]) + Math.abs(b - t[2]) < 0.06;   /* spec: { body: [r, g, b], glass: [[r, g, b], ...] }, the colours as the model has them */
   for (let i = 0; i < a.count; i++) {
     const r = a.getX(i), gg = a.getY(i), b = a.getZ(i), grey = Math.abs(r - gg) < 0.02 && Math.abs(gg - b) < 0.02;
-    const src = grey && Math.abs(r - body) < 0.012 ? c : grey && r > 0.28 && P.getY(i) > sill ? glass : null;
+    const src = spec && spec.body ? (near(r, gg, b, spec.body) ? c : spec.glass.some((t) => near(r, gg, b, t)) ? glass : null)
+      : grey && Math.abs(r - body) < 0.012 ? c : grey && r > 0.28 && P.getY(i) > sill ? glass : null;
     n[i * a.itemSize] = src ? src.r : r; n[i * a.itemSize + 1] = src ? src.g : gg; n[i * a.itemSize + 2] = src ? src.b : b; if (a.itemSize > 3) n[i * a.itemSize + 3] = 1;
   }
   g.setAttribute('color', new THREE.BufferAttribute(n, a.itemSize)); vgeo.set(k, g); return g;
 }
 export function realCar(key, colour) {
   const src = got[key], R = REAL[key]; if (!src) return null; const g = src.clone(true);
-  if (colour !== undefined && R.vpaint) g.traverse((o) => { if (o.isMesh && o.geometry.attributes.color) { o.geometry = vpainted(o.geometry, colour); o.material = o.material.clone(); o.material.vertexColors = true; o.material.color.set(0xffffff); o.material.roughness = 0.38; o.material.metalness = 0.2; } });
+  if (colour !== undefined && R.vpaint) g.traverse((o) => { if (o.isMesh && o.geometry.attributes.color) { o.geometry = vpainted(o.geometry, colour, R.vpaint); o.material = o.material.clone(); o.material.vertexColors = true; o.material.color.set(0xffffff); o.material.roughness = 0.38; o.material.metalness = 0.2; } });
   if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && (o.material.map || o.material.vertexColors)) o.material = coloured(o.material, colour, 'tint'); });
   g.name = 'car model'; return g;
 }
