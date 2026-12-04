@@ -61,6 +61,10 @@ Web search results and saved page text, read on 4 December 2026. Wikipedia pages
 - The Wikipedia Studio One page also mentions a Skatalites member's imprisonment in 1965. **The game does not use it** (all-ages; owner's rules 1 and 4).
 - **How the game treats the rivalry:** see "Coxsone Dodd and Studio One: handled with care" in `../../soundsystem.md`.
 
+## The Jamaican Music Atlas (the owner's archive), read 4 December 2026
+
+39 pages saved in `../sources/jamaicamusicatlas/`. Their contents, and every correction they force on the table above, are in "What the Jamaican Music Atlas adds" in `../../soundsystem.md`. The strongest new points: Khouri's two presses by 1954 and the Mercury licence; Motta's door policy and London pressing; "cut on Monday, discs on Thursday"; Count Machuki's snub and "chick-a-took"; Forresters Hall and the other lawns; Studio One as a former nightclub; King Tubby's repair shop; Randy's at 16-17 North Parade from 1962, with Studio 17 from 1969; the Atlas's clash rules. The Atlas labels its violence stories as oral history (Prince Buster's recollections). **Where the Atlas and another source disagree, both are given in the design page and the game picks neither as fact.**
+
 ## How a record is made (for chapter 4; secondary sources, not read at source)
 
 A lathe cuts the sound into a lacquer disc (an aluminium base with a nitrocellulose coating). The lacquer is made conductive, and nickel is grown on it to make a negative metal copy, the "father". The father makes positive "mothers"; the mothers make negative "stampers". The centre hole is punched and the edge trimmed. A PVC "biscuit" is placed warm between two stampers with a paper label on each side, and a hydraulic press forms the record; the edge is trimmed. Sources: Yamaha hub "how a vinyl record is made", Vinyl Moon, PS Audio, WPLN, American Songwriter. **A 1950s Jamaican plant used 78 rpm shellac or early vinyl: to check which, and the steam boiler (Khouri's King Street press "with boiler").**
