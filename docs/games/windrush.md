@@ -235,3 +235,7 @@ The owner: "windrush has a camera focus issue as well.. and too much busy work w
 - **The ships**: the keyed headings turned Empire Windrush the opposite way to her course, so she slid sideways out of Kingston and into Tilbury. While she moves, her bow now follows her course (`src/director.js`). Three camera shots were moved: two were pressed against her hull, and one began inside the Tilbury baggage hall's wall.
 - **Samuel's voice** is now "jr cat" (Cartesia `446ff704-529c-4aea-893d-5c8990a6bc14`), all 14 lines, chosen by the owner. It was "Buju Male" (`tools/audio/windrush-cast.mjs`).
 
+
+## Source: Caribbean Cricket Club, Leeds, c. 1953 (owner, 4 December 2026)
+
+Photo with caption (original by the Yorkshire Evening News; the copy sent is colourised, so ignore its colours). Jamaican ex-RAF men, club formed 1948, in Hyde Park, Leeds. Use for the 1950s men's wardrobe in the England chapters: big-shouldered double- and single-breasted suits, pleated high trousers with turn-ups, narrow ties, pocket squares, a knit vest under a jacket, shirtsleeves with a guitar, two-tone shoes. Details in `docs/games/soundsystem/HANDOFF.md`.

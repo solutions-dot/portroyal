@@ -27,3 +27,7 @@ Read first: `CLAUDE.md`, `docs/games/soundsystem.md` (design, rules, Build statu
 - No em dashes; plain words, short lines; difficult history gentle; rule 8 audits at 0 issues; rule 10 shared fixes go in `engine/`.
 - Sound mini games (amp ch1, test pressing ch4) use `engine/soundgame.js`: no score, timer or fail; Skip works.
 - Task ids and look ids must be unique.
+
+### Source sent by the owner, 4 December 2026: Caribbean Cricket Club, Leeds, c. 1953
+
+A caption-credited photo (original black and white by the Yorkshire Evening News; the copy sent is **colourised, so its colours are a guess and must not be copied**). Early members of the Caribbean Cricket Club, formed in 1948 by Jamaican ex-RAF servicemen, walk through Hyde Park, Leeds, on cobbles, to a match. Named on the caption: Vince Stewart, Errol James, Bill Campbell, Warren Lawson, Mr Morant, Mac McCarthy, Astley Thomas, Alford Gardner (guitar). Use for 1950s Jamaican men's wardrobe in England (also `docs/games/windrush.md`): wide-lapel double-breasted and single-breasted suits with big shoulders, pleated high-waisted trousers with turn-ups, narrow patterned ties, white pocket squares, a waistcoat or knit vest under a jacket, one man in shirtsleeves with the sleeves rolled and a high belt, two-tone and plain leather shoes, and hair short and combed. It is England, so not for the Kingston lane itself. Real named people: do not give them words or put them in the game by name without the journal rule.
