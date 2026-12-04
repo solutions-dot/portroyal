@@ -116,6 +116,14 @@
   .game.windrush:hover .play,.game.windrush:focus-visible .play{background:var(--paper)}
   @keyframes windrush-quay-drift{from{transform:scale(1)}to{transform:scale(1.035)}}
   @media(prefers-reduced-motion:reduce){.game.windrush::before{animation:none}}
+  /* Wide cards (tablet and desktop): the picture fills the full width of the top 76% so no bare strips show at the sides; phones keep the data-crop framing below. */
+  @media (min-width:761px){
+    .game.garvey,.game.kendal,.game.bogwalk{background-image:none}
+    .game.garvey::before,.game.kendal::before,.game.bogwalk::before{content:"";position:absolute;inset:0 0 24% 0;background-repeat:no-repeat;background-size:cover;z-index:-2}
+    .game.garvey::before{background-image:url(garvey.jpg);background-position:42% 0}
+    .game.kendal::before{background-image:url(kendal.jpg);background-position:70% 0}
+    .game.bogwalk::before{background-image:url(bog-walk.jpg);background-position:50% 0}
+  }
   .game.selassie{background:#24483d url(selassie-arrival.jpg) center 35%/cover no-repeat}
   .game.selassie .play{background:#edc25f;color:var(--deep)}
   .game.selassie:hover .play,.game.selassie:focus-visible .play{background:var(--paper)}
