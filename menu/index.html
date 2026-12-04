@@ -12,12 +12,17 @@
   /* The intro (intro.js) starts by itself and plays once for each browser tab. ?intro=1 plays it again, ?intro=0 skips it. */
   try { var q = new URLSearchParams(location.search).get('intro'); if (q === '1' || (q !== '0' && !sessionStorage.getItem('intro-seen'))) { document.documentElement.classList.add('intro-on'); ['pastport-logo.webp', 'pastport-jamaica.webp'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = f; document.head.appendChild(l); }); } } catch (e) { /* no intro */ }
 </script>
-<noscript><style>#intro{display:none!important}</style></noscript>
+  <script>
+    /* the password gate (gate.js): hide the menu until it has been checked, unless this session is already unlocked (the cookie is set by gate.js) */
+    try { if (new URLSearchParams(location.search).get('embed') !== '1' && !document.cookie.split('; ').some(function (c) { return c.indexOf('pastport-unlocked=') === 0; }) && !sessionStorage.getItem('pastport-unlocked')) document.documentElement.classList.add('gate-pending'); } catch (e) { /* no gate */ }
+  </script>
+<noscript><style>#intro{display:none!important}html.gate-pending main{visibility:visible!important}</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fraunces:ital,wght@1,600&display=swap" rel="stylesheet">
 <link rel="icon" href="pastport-icon.png" type="image/png">
 <link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="gate.css">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="library.css">
 <style>
@@ -585,6 +590,7 @@
 <script src="library.js"></script>
 <script src="trailers.js"></script>
 <script src="intro.js"></script>
+<script src="gate.js"></script>
 <script>
   /* On the live site this page is the home page. In the repo it sits in menu/, one folder down, so the game links need "../". */
   if (/\/menu\/?(index\.html)?$/.test(location.pathname)) for (const a of document.querySelectorAll('a[data-game]')) a.href = '../games/' + a.dataset.game + '/site/';

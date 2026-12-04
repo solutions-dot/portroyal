@@ -215,3 +215,11 @@ The star button appears on each game's title screen, immediately before Exit on 
 
 
 **Every title screen is live (owner, 28 November 2026: "i want these to be like the others so its standardised").** Nanny Town and Tivoli showed a still picture behind their title (Nanny Town on phones and tablets only; Tivoli always). Both now draw their own place live behind the words, as the other games do: Nanny Town the soldiers on the path, on every device (`games/nanny/site/title-scene.jpg` is gone); Tivoli the quiet street from the menu card's spot with nobody in it, the camera drifting slowly, removed when play starts (`titleView` in `games/tivoli/src/main.js`). The menu cards are still pictures, as before.
+
+
+## The password gate (owner, 4 December 2026)
+
+After the logo and its sound, the menu asks for a password, **once for each browser session** (`menu/gate.js`, `gate.css`, settings in `menu/gate.json`). The session is a cookie with no expiry (lasts until the browser closes, across tabs) plus `sessionStorage`; it holds a token made from the password hash, so changing the password signs everyone out. The first password is the one the owner gave; only a salted SHA-256 hash is stored.
+
+- **Admin page:** `menu/admin.html` (opens with the current password). It edits: gate on/off, a new password, tries before a wait, the wait, heading, message, button, box hint, hint line, wrong-password message, three colours, logo on/off, and the faint menu behind. Live preview. This site has no server, so **saving for everyone means replacing `menu/gate.json`** with the file the page downloads or copies, then publishing. "Use on this browser" (localStorage `pastport-gate-override`) only changes it for that browser, to try things out.
+- **Honest limit:** it is a client-side soft lock. Anyone who reads the page's files can try passwords against the hash; a short one falls fast. It does not lock a game's own address. It is skipped in the `?embed=1` pop-up and in automated tests on localhost.

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PastPort admin</title>
+<link rel="stylesheet" href="gate.css">
+<style>
+:root{--bg:#06283D;--ink:#F6EFDD;--gold:#E8B84A;--line:rgba(246,239,221,.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+legend{padding:0 6px;font-weight:700;color:var(--gold)}
+label{display:flex;flex-direction:column;gap:4px;margin:.6rem 0;font-weight:600}
+label.row{flex-direction:row;align-items:center;gap:10px}
+input[type=text],input[type=password],input[type=number],textarea{font:inherit;padding:.55rem .65rem;min-height:44px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:inherit;width:100%}
+input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+input[type=checkbox]{width:22px;height:22px}
+textarea{min-height:9rem;font:13px/1.4 ui-monospace,monospace}
+small{font-weight:400;opacity:.75}
+button{font:inherit;font-weight:700;min-height:44px;padding:.5rem 1rem;border:0;border-radius:10px;background:var(--gold);color:#1a1405;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{border-left:4px solid var(--gold);padding:.4rem .8rem;background:rgba(0,0,0,.25);border-radius:0 8px 8px 0;margin:.8rem 0}
+.status{min-height:1.4em;color:#9fe0a8;font-weight:600}
+#prev{position:relative;height:430px;overflow:hidden;border:1px solid var(--line);border-radius:12px;transform:translateZ(0)}
+#prev #gate{position:absolute}
+#login{max-width:22rem;margin:18vh auto;text-align:center}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>PastPort admin</h1>
+  <p>Enter the current password.</p>
+  <form id="lf"><input type="password" id="lpw" aria-label="Current password" autocomplete="off" style="text-align:center"><p class="status" id="lerr" style="color:#ffb4a8"></p><button type="submit">Open</button></form>
+</div>
+<main id="app" hidden>
+  <h1>PastPort admin: the password screen</h1>
+  <div class="note"><strong>Read this first.</strong> This gate is a soft lock in the page. It keeps casual visitors out of the menu; it is not real security. A short password can be guessed from the page's files, and a game's own address is not locked. Do not protect anything secret with it.</div>
+  <div class="grid">
+    <div>
+      <fieldset><legend>Password</legend>
+        <label class="row"><input type="checkbox" id="enabled"> Ask for the password on the menu</label>
+        <label>New password <small>Leave blank to keep the current one. Changing it signs everyone out.</small><input type="text" id="newpw" autocomplete="off" placeholder="(unchanged)"></label>
+        <label>Tries before a wait <small>0 means no limit</small><input type="number" id="maxTries" min="0" max="20"></label>
+        <label>Wait, in seconds<input type="number" id="lockSeconds" min="5" max="600"></label>
+      </fieldset>
+      <fieldset><legend>Words</legend>
+        <label>Heading<input type="text" id="title"></label>
+        <label>Message<input type="text" id="message"></label>
+        <label>Button<input type="text" id="button"></label>
+        <label>Box hint <small>Greyed text in the box</small><input type="text" id="placeholder"></label>
+        <label>Small line under the box<input type="text" id="hint"></label>
+        <label>Wrong password message<input type="text" id="error"></label>
+      </fieldset>
+      <fieldset><legend>Look</legend>
+        <label class="row"><input type="color" id="accent"> Button and focus colour</label>
+        <label class="row"><input type="color" id="background"> Background colour</label>
+        <label class="row"><input type="color" id="text"> Text colour</label>
+        <label class="row"><input type="checkbox" id="showLogo"> Show the PastPort logo</label>
+        <label class="row"><input type="checkbox" id="blurMenu"> See the menu faintly behind the screen</label>
+      </fieldset>
+    </div>
+    <div>
+      <h2 style="font-size:1.1rem;margin:.2em 0">Preview</h2>
+      <div id="prev"></div>
+      <p><small>The preview does not check anything. Type in the box to see how it looks.</small></p>
+      <fieldset><legend>Save</legend>
+        <p class="status" id="status"></p>
+        <button id="local">Use on this browser now</button>
+        <button id="download" class="alt">Download gate.json</button>
+        <button id="copy" class="alt">Copy gate.json</button>
+        <button id="clear" class="alt">Remove this browser's copy</button>
+        <button id="test" class="alt">Try it on the menu</button>
+        <p><small><strong>To change it for everyone:</strong> this site has no server, so the live settings are the file <code>menu/gate.json</code> in the project. Download it here, replace that file, and publish. "Use on this browser" only changes the screen for you, to try things out.</small></p>
+        <textarea id="json" readonly aria-label="gate.json"></textarea>
+      </fieldset>
+    </div>
+  </div>
+</main>
+<script src="gate.js" data-manual></script>
+<script>
+(async () => {
+  const G = window.PastPortGate, AK = 'pastport-admin', $ = (id) => document.getElementById(id);
+  if (!window.crypto || !crypto.subtle) { document.body.innerHTML = '<main><h1>PastPort admin</h1><p>This page needs a secure (https) connection.</p></main>'; return; }
+  let stored = {}; try { stored = await fetch('gate.json', { cache: 'no-cache' }).then((r) => r.json()); } catch (e) { /* none */ }
+  let live = { ...G.defaults, ...stored };   /* the file's settings: what everyone gets, and what the admin password is checked against */
+  let cfg = { ...live };
+  try { const o = localStorage.getItem(G.OVR); if (o) cfg = { ...G.defaults, ...JSON.parse(o) }; } catch (e) { /* none */ }
+  const tok = async () => (await G.sha(live.hash + ':admin')).slice(0, 24);
+  const start = () => { $('login').hidden = true; $('app').hidden = false; fill(); draw(); };
+  const ok = async () => { try { return sessionStorage.getItem(AK) === await tok(); } catch (e) { return false; } };
+  if (!live.hash || await ok()) start(); else {
+    $('login').hidden = false; $('lpw').focus();
+    $('lf').onsubmit = async (e) => {
+      e.preventDefault();
+      if ((await G.hash(live.salt, $('lpw').value)) === live.hash) { try { sessionStorage.setItem(AK, await tok()); } catch (x) { /* ignore */ } start(); }
+      else { $('lerr').textContent = 'That is not the password.'; $('lpw').value = ''; }
+    };
+  }
+  const text = ['title', 'message', 'button', 'placeholder', 'hint', 'error'], num = ['maxTries', 'lockSeconds'], col = ['accent', 'background', 'text'], bool = ['enabled', 'showLogo', 'blurMenu'];
+  function fill() { text.forEach((k) => ($(k).value = cfg[k])); num.forEach((k) => ($(k).value = cfg[k])); col.forEach((k) => ($(k).value = cfg[k])); bool.forEach((k) => ($(k).checked = !!cfg[k])); }
+  const read = () => { text.forEach((k) => (cfg[k] = $(k).value)); num.forEach((k) => (cfg[k] = +$(k).value || 0)); col.forEach((k) => (cfg[k] = $(k).value)); bool.forEach((k) => (cfg[k] = $(k).checked)); };
+  let panel = null;
+  const draw = () => { if (panel) panel.el.remove(); panel = G.render(cfg, { into: $('prev'), preview: true }); $('json').value = JSON.stringify(cfg, null, 2) + '\n'; };
+  document.querySelectorAll('#app input').forEach((i) => i.addEventListener('input', async () => {
+    read();
+    const pw = $('newpw').value;
+    if (pw) { cfg.salt = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join(''); cfg.hash = await G.hash(cfg.salt, pw); }
+    else { cfg.salt = (cfg.salt || live.salt); cfg.hash = (cfg.hash || live.hash); }
+    draw();
+  }));
+  const say = (t) => { $('status').textContent = t; };
+  $('local').onclick = () => { try { localStorage.setItem(G.OVR, JSON.stringify(cfg)); say('Saved on this browser. Open the menu in a new tab to see it (it asks again).'); } catch (e) { say('This browser would not save it.'); } };
+  $('clear').onclick = () => { try { localStorage.removeItem(G.OVR); } catch (e) { /* ignore */ } cfg = { ...live }; fill(); draw(); say('This browser now uses the live gate.json again.'); };
+  $('download').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('json').value], { type: 'application/json' })); a.download = 'gate.json'; a.click(); say('Downloaded. Replace menu/gate.json with it and publish.'); };
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('json').value); say('Copied. Paste it into menu/gate.json and publish.'); } catch (e) { $('json').select(); say('Select the text and copy it.'); } };
+  $('test').onclick = () => { document.cookie = G.KEY + '=; path=/; max-age=0'; try { sessionStorage.removeItem(G.KEY); } catch (e) { /* ignore */ } window.open('index.html?intro=0', '_blank'); };
+})();
+</script>
+</body>
+</html>

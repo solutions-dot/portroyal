@@ -1,0 +1,21 @@
+/* The password gate (gate.js). Colours come from gate.json through the custom properties on #gate. It sits above the menu (z 90) and below the intro (z 100). */
+html.gate-pending main{visibility:hidden}
+html.gate-pending{background:var(--gate-bg,#06283D)}
+#gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:var(--gate-bg,#06283D);color:var(--gate-text,#F6EFDD);font-family:inherit;opacity:0;transition:opacity .5s ease}
+#gate.blur{background:color-mix(in srgb,var(--gate-bg,#06283D) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#gate.on{opacity:1}
+#gate.leaving{opacity:0;pointer-events:none}
+#gate .g-card{width:min(24rem,100%);text-align:center;display:flex;flex-direction:column;gap:.9rem;align-items:center}
+#gate .g-logo{width:min(15rem,70vw);height:auto}
+#gate h2{margin:0;font-size:1.5rem;line-height:1.2}
+#gate p{margin:0;opacity:.88;line-height:1.45}
+#gate form{display:flex;flex-direction:column;gap:.7rem;width:100%}
+#gate input{font:inherit;font-size:1.2rem;text-align:center;letter-spacing:.2em;padding:.7rem .8rem;min-height:48px;border-radius:10px;border:2px solid color-mix(in srgb,var(--gate-text,#F6EFDD) 35%,transparent);background:rgba(0,0,0,.28);color:inherit;width:100%;box-sizing:border-box}
+#gate input:focus{outline:3px solid var(--gate-accent,#E8B84A);outline-offset:2px}
+#gate button{font:inherit;font-weight:700;font-size:1.05rem;min-height:48px;padding:.6rem 1rem;border:0;border-radius:10px;background:var(--gate-accent,#E8B84A);color:#1a1405;cursor:pointer}
+#gate button:disabled{opacity:.55;cursor:default}
+#gate .g-err{min-height:1.4em;color:#ffb4a8;font-weight:600}
+#gate .g-hint{font-size:.9rem;opacity:.7}
+#gate.shake .g-card{animation:gshake .35s}
+@keyframes gshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){#gate{transition:none}#gate.shake .g-card{animation:none}}
