@@ -1,0 +1,49 @@
+{
+ "name": "tk_oldman",
+ "era": 1760,
+ "crowd": true,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0,
+  "age": 0.82,
+  "muscle": 0.4,
+  "weight": 0.45,
+  "height": 0.48
+ },
+ "garments": {
+  "sleeve": 0.8,
+  "shoes": false,
+  "collar": false,
+  "hairvol": 0.2,
+  "recede": 0.5,
+  "breeches": true,
+  "breechkind": "drawers",
+  "hat": []
+ },
+ "colors": {
+  "Skin": [
+   138,
+   92,
+   66
+  ],
+  "Shirt": [
+   196,
+   184,
+   152
+  ],
+  "Breeches": [
+   140,
+   126,
+   98
+  ],
+  "Hair": [
+   180,
+   178,
+   172
+  ]
+ },
+ "face": "elder"
+}

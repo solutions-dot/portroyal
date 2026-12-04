@@ -4,8 +4,8 @@
  "Yaa|Take bread to Kofi. Do not ask him anything.": "c-219a5a96.mp3",
  "Kofi|Bread. Good girl. Say nothing to the overseer.": "c-2d0d21d7.mp3",
  "Kofi|That is the right answer.": "c-d66c7ad3.mp3",
- "Tacky|You carry well. Drink first. The day is long.": "c-ceb97d11.mp3",
- "Tacky|Then you are lucky. Take some home to your mother.": "c-4334a7fe.mp3",
+ "Tacky|Drink some water. The day is long.": "c-3f3d7d8a.mp3",
+ "Tacky|Then you are lucky. Go to your mother.": "c-4d791d31.mp3",
  "Mama|You saw him. Now you did not see him.": "c-0e8f3c57.mp3",
  "Mama|Someone people listen to. That is all you know.": "c-dc65398d.mp3",
  "Mama|Stay close to me. Whatever happens.": "c-d0fd0aa6.mp3",
@@ -86,6 +86,7 @@
  "The planters made a harsher law after the rising.": "n-ba509f43.mp3",
  "Which of these is made up in this game?": "n-af3682fb.mp3",
  "Abena and her family are fictional. The rest is in the record.": "n-65536388.mp3",
+ "You can read your journey in the Journal.": "e-f8b9456e.mp3",
  "Correct.": "q-1919e7be.mp3",
  "Not that one.": "q-296314db.mp3",
  "You got 0 of 1. Well done for trying!": "q-39d0e7e2.mp3",
@@ -101,6 +102,5 @@
  "You got 1 of 4. Well done for trying!": "q-347dc497.mp3",
  "You got 2 of 4. Well done for trying!": "q-3d6bab90.mp3",
  "You got 3 of 4. Well done for trying!": "q-3ba3fc12.mp3",
- "You got all 4. Well done!": "q-66f72671.mp3",
- "You can read your journey in the Journal.": "e-f8b9456e.mp3"
+ "You got all 4. Well done!": "q-66f72671.mp3"
 }

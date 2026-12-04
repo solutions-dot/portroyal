@@ -158,6 +158,37 @@ export async function dev(A) {
     window.__RESULT = [...out, ...see, "LENS " + out.length, "AUTO END"];
     return;
   }
+  if (q.get("test") === "slide") {
+    /* ?test=slide: every film stepped a tenth of a second at a time; each person who is on screen must move no faster than the clip they play can carry
+       (a Walk above 2.0 m/s, a Run above 2.8 m/s) and a person in an in-place clip (idle, talk, scared, cheer) must not travel at all: those are feet that slide
+       (owner, 4 December 2026: "they are just sliding along"). SLIDE n at the end. */
+    A.begin();
+    for (const id of PLACE_IDS) await ensure(id);
+    const out = [], { FILMS } = await import("./content.js");
+    for (const key of Object.keys(FILMS)) {
+      const st = +Object.keys(STEPS).find((k) => STEPS[k].card === "playing" && STEPS[k].film === key);
+      if (!st) continue;
+      A.chapterState(st); await go(st); closeAll(); S.view = null;
+      A.DIR.start(key); A.DIR.paused = true;
+      const Q = world(), all = [...Q.people, ...(Q.extras || [])], last = new Map(), worst = new Map();
+      for (let t = 0; t <= FILMS[key].duration; t += 0.1) {
+        A.DIR.apply(t);
+        for (const n of all) {
+          if (!n.m || !n.m.visible) { last.delete(n); continue; }
+          const clip = n.ctl?.cur?.getClip?.().name || "", p = n.m.position, prev = last.get(n);
+          last.set(n, [p.x, p.z, clip]);
+          if (!prev || prev[2] !== clip) continue;
+          const v = Math.hypot(p.x - prev[0], p.z - prev[1]) / 0.1,
+            cap = /Run/.test(clip) ? 2.8 : /Walk/.test(clip) ? 2.0 : 0.15;
+          if (v > cap && v > (worst.get(n)?.v || 0)) worst.set(n, { v, t, clip });
+        }
+      }
+      for (const [n, w] of worst) out.push("SLIDE film " + key + ": " + (n.who || n.id || "a person") + " moves " + w.v.toFixed(1) + " m/s in " + w.clip + " at " + w.t.toFixed(1) + "s");
+      A.DIR.stop?.();
+    }
+    window.__RESULT = [...out, "SLIDE " + out.length, "AUTO END"];
+    return;
+  }
   if (q.get("test") === "face") {
     /* ?test=face: at the start of every step that sends the player somewhere, how far the player's view is turned from the way to the goal
        (owner, 23 November 2026: "many chapters the player is facing away from the objectives"). A turn over 35 degrees is reported. */
@@ -370,7 +401,7 @@ export async function dev(A) {
       const windows = [...new Set(facePeople.filter((p) => p.when).map((p) => p.when.join("-")))].map((k) => k.split("-").map(Number));
       const together = (w) => facePeople.filter((p) => !p.when || !w || (p.when[0] <= w[1] && p.when[1] >= w[0]));
       const twins = [...new Set((windows.length ? windows : [null]).flatMap((w) => faceCheck(together(w))))];
-      const errors = [...r.floating, ...r.inside, ...r.stuck, ...auditCourse(Q), ...auditReveals(Q, { groundAt: Q.groundAt }), ...auditProps(Q.propList || []), ...auditPassage({ walls: Q.walls, bounds: Q.bounds, start: Q.start, r: 0.23, spots: passageSpots({ ...Q, people: Q.people.filter((n) => !(n.film || n.amb?.spec?.film)) }, { LOOKS, TASKS }) })];   /* what a look moves, in both states (engine/audit-reveal.js) */
+      const errors = [...r.floating, ...r.inside, ...r.stuck, ...auditCourse(Q), ...auditReveals(Q, { groundAt: Q.groundAt, tasks: TASKS, resting: true }), ...auditProps(Q.propList || []), ...auditPassage({ walls: Q.walls, bounds: Q.bounds, start: Q.start, r: 0.23, spots: passageSpots({ ...Q, people: Q.people.filter((n) => !(n.film || n.amb?.spec?.film)) }, { LOOKS, TASKS }) })];   /* what a look moves, in both states (engine/audit-reveal.js) */
       results.push("AUDIT " + Q.id + " " + errors.length, ...errors, "FACES " + Q.id + " " + twins.length, ...twins.slice(0, 40));
     }
   if (test === "ambient")

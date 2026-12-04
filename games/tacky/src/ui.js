@@ -112,6 +112,10 @@ export function setGoal(text) {
   text = text || "";
   if (text === goalText) return;
   goalText = text;
+  if (!text) {   /* no goal now (a film is playing, or the chapter is over): the pill goes away, with no chime */
+    $("goal").textContent = "";
+    return;
+  }
   if (!playing()) {
     $("goal").textContent = text;
     return;

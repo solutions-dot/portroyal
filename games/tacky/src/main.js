@@ -107,7 +107,7 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 const FIRST = CHAPTERS[0].first;
-const STEPS_MOVED = {};   /* a step that is cut later goes here: a save made in it carries on from the next */
+const STEPS_MOVED = { 10: 11, 15: 16 };   /* a step that is cut later goes here: a save made in it carries on from the next */
 let saved = null;
 try {
   saved = JSON.parse(localStorage.getItem(KEY));
@@ -515,6 +515,7 @@ async function advance(next) {
   unlock(STEPS[S.stage].journal);
   if (!next) return;
   if (chapterOf(next) !== chapterOf(S.stage)) {
+    setGoal("");   /* the chapter is over: its last goal must not hang on screen through the pause before the end card */
     S.best = Math.max(S.best, chapterOf(next));
     save();
     nextPending = next;
@@ -550,7 +551,7 @@ async function waits(st) {
     /* one card before a scene (engine/scene-warning.js): what happens, the standard lines if it may be frightening, Watch scene or Read instead */
     const data = CARDS[row.film];
     sceneWarning(card, { title: data.title, what: data.lines, scary: data.scary !== false, hurt: !!data.hurt, watch: () => go(st + 1, { keep: true }), read: () => filmRead(row.film), pairs: true });
-  } else if (kind === "playing") DIR.start(row.film);
+  } else if (kind === "playing") { setGoal(""); DIR.start(row.film); }   /* a film has no goal to show: "Watch the cane" is not a task */
   else if (kind === "note") {
     const data = CARDS[row.note];
     card(data.title, data.lines, [[data.button || "Go on", () => advance(row.next)]]);

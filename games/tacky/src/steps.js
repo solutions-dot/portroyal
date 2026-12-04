@@ -21,14 +21,12 @@ const WEEK = ["yaa", "kofi", "mother"],
 export const STEPS = {
   /* 1. The week before (Frontier estate, Holy Week, early April 1760) */
   8: w("frontier", "Frontier estate, Holy Week.", "film", 10, { film: "week", show: WEEK }),
-  9: w("frontier", "Watch the estate.", "playing", 10, { film: "week", show: WEEK }),
-  10: d("frontier", "Carry water to the boiling house.", ["water"], 11, { show: WEEK, journal: "you" }),
-  11: t("frontier", "Talk to Yaa, the cook.", ["yaa"], 12, { show: WEEK }),
+  9: w("frontier", "Watch the estate.", "playing", 11, { film: "week", show: WEEK }),
+  11: t("frontier", "Talk to Yaa, the cook.", ["yaa"], 12, { show: WEEK, journal: "you" }),
   12: d("frontier", "Take Yaa's bread to Kofi.", ["bread"], 13, { show: WEEK }),
   13: t("frontier", "Talk to Kofi at the boiling house.", ["kofi"], 14, { show: WEEK, journal: "frontier" }),
-  14: l("frontier", "Look into the boiling house.", ["pans"], 15, { show: WEEK, journal: "sugar" }),
-  15: d("frontier", "Take water to the men at the edge of the cane.", ["gourd"], 16, { show: MEN }),
-  16: t("frontier", "Talk to the tall young man.", ["tacky"], 17, { show: MEN, journal: "tacky" }),
+  14: l("frontier", "Look into the boiling house.", ["pans"], 16, { show: WEEK, journal: "sugar" }),
+  16: t("frontier", "Talk to the tall young man at the edge of the cane.", ["tacky"], 17, { show: MEN, journal: "tacky" }),
   17: t("frontier", "Talk to Mama.", ["mother"], 20, { show: MEN }),
   /* 2. The basket (Easter Monday, 7 April 1760) */
   20: t("frontier", "Talk to Kwabena at the yard gate.", ["kwabena"], 21, { show: EVE, journal: "easter" }),
@@ -82,9 +80,9 @@ export const STEPS = {
    put it down; at: where it is left [x, y, z]. */
 export const TASKS = {
   water: { place: "frontier", item: "jar", start: [-20.0, 0.02, 11.2], from: [-19.4, 10.4], to: [9.0, -1.0], at: [10.6, 0, -2.2], label: "Fill the water jar", put: "Set the jar by the boiling-house barrel" },
-  bread: { place: "frontier", item: "bread", start: [-7.4, 0.5, 9.0], from: [-7.4, 10.0], to: [14.0, -3.0], at: [14.2, 0, -4.2], label: "Take Yaa's bread", put: "Give the bread to Kofi" },
+  bread: { place: "frontier", item: "bread", start: [-7.4, 0.5, 10.2], from: [-7.4, 9.2], to: [14.0, -3.0], at: [14.2, 0, -4.2], label: "Take Yaa's bread", put: "Give the bread to Kofi" },
   gourd: { place: "frontier", item: "gourd", start: [4.4, 0.5, 1.0], from: [4.4, 1.9], to: [-0.6, -9.4], at: [-1.2, 0, -10.4], label: "Take the water gourd", put: "Set the gourd down for the men" },
-  basket: { place: "frontier", item: "basket", start: [-11.6, 0.75, 5.6], from: [-11.6, 6.4], to: [-17.0, -8.4], at: [-18.0, 0, -9.6], label: "Lift Mama's basket", put: "Set the basket by the old man" },
+  basket: { place: "frontier", item: "basket", start: [-11.6, 0.72, 5.6], from: [-11.6, 6.4], to: [-17.0, -8.4], at: [-18.0, 0, -9.6], label: "Lift Mama's basket", put: "Set the basket by the old man" },
   works: { place: "frontier", item: "pail", start: [-18.6, 0.02, 11.8], from: [-18.2, 10.6], to: [10.4, -1.0], at: [12.2, 0, -2.0], label: "Fill the pail", put: "Set the pail down at the works" },
 };
 /* Things the player looks at (owner rule 13: a close-up action). at: where you stand. view: the close framing the camera eases to
@@ -92,9 +90,9 @@ export const TASKS = {
    short story line or two in the lower bar; then lines say what it means. */
 const V = (p, look, fov = 42) => ({ p, look, fov });
 export const LOOKS = {
-  pans: { place: "frontier", at: [12.0, -3.4], label: "Look into the boiling house", title: "The boiling house", view: V([12.0, 1.5, -4.6], [12.0, 0.95, -8.6], 46), act: 3.6, sound: "boil", say: ["The copper pans bubble. The air is thick and sweet.", "The work never stops."], lines: ["Cane juice is boiled down to sugar. Work at the boiling house went on day and night in crop time.", "Most of the people on Frontier were born in Africa."], page: "sugar" },
+  pans: { place: "frontier", at: [12.0, -3.4], label: "Look into the boiling house", title: "The boiling house", view: V([12.0, 2.3, -5.4], [12.0, 1.05, -8.6], 50), act: 3.6, sound: "boil", say: ["The copper pans bubble. The air is thick and sweet.", "The work never stops."], lines: ["Cane juice is boiled down to sugar. Work at the boiling house went on day and night in crop time.", "Most of the people on Frontier were born in Africa."], page: "sugar" },
   powder: { place: "frontier", at: [-17.2, -7.8], label: "Lift the cloth", title: "The basket", view: V([-17.7, 0.9, -8.9], [-18.0, 0.25, -9.6], 34), act: 3.2, sound: "cloth", say: ["The cloth lifts. A small bag of grey powder, tied with a thread.", "You put the cloth back. You do not decide what it means."], lines: ["Planters wrote that some people believed a powder like this would keep a man from being hurt.", "Nobody knows if it was this powder. The game shows nothing more."], page: "powder" },
-  rider: { place: "frontier", at: [-8.0, -19.8], label: "Watch the track", title: "The rider", view: V([-8.0, 0.95, -19.4], [4.0, 1.2, -17.6], 42), act: 4.2, sound: "hoof", say: ["Hooves, on the cane track. A rider, going fast.", "He does not look at the cane."], lines: ["Zachary Bayly, a planter, rode to warn his neighbours that night, Long wrote.", "No words of his are known. He does not speak in this game."], page: "bayly" },
+  rider: { place: "frontier", at: [-8.0, -19.8], label: "Watch the track", title: "The rider", view: V([-8.0, 0.95, -19.4], [4.0, 1.2, -17.6], 42), act: 7, sound: "hoof", say: ["Hooves, on the cane track. A rider, going fast.", "He does not look at the cane."], lines: ["Zachary Bayly, a planter, rode to warn his neighbours that night, Long wrote.", "No words of his are known. He does not speak in this game."], page: "bayly" },
   hanged: { place: "frontier", at: [22.4, 2.2], label: "Look through the gap", title: "Across the field", view: V([22.6, 1.9, 2.0], [54.0, 3.8, -1.0], 22), act: 3.6, sound: "wind", say: ["Far off across a field, a still shape in a tree.", "Feathers move in the wind."], lines: ["Long wrote that a man was caught in his feathers and teeth and hanged, and that his followers turned away.", "He is not named. Long wrote it about ten years later."], page: "oldman" },
   act: { place: "port", at: [-12.0, 6.0], label: "Read the Act", title: "The new law", view: V([-12.0, 1.5, 5.0], [-12.0, 1.0, 3.8], 34), act: 3.2, sound: "paper", say: ["A clerk's page. \"Passed 18th December 1760.\"", "You read the new law, one line at a time."], lines: ["\"any Negro or other Slave who shall pretend to any Supernatural Power ... shall suffer death or Transportation.\"", "The planters made a new law after the rising. It made obeah a crime for the first time."], page: "act" },
   plaque: { place: "port", at: [10.0, 2.2], label: "Read the plaque", title: "The monument", view: V([10.0, 1.35, 2.1], [10.0, 1.0, -0.5], 32), act: 3.2, sound: "paper", say: ["A pale stone, red shrubs, wreaths at its foot.", "A plaque, in the shade."], lines: ["The plaque says: \"TACKY of the EASTER REBELLION.\" Today people lay wreaths here.", "Its date is not quite the same as the 1760 letter. The journal says why."], page: "plaque" },

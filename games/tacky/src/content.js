@@ -29,7 +29,7 @@ const L = (who, text) => ({ who, text });
 export const TALK = {
   11: { yaa: [L("Yaa", "You are slow today. The sun is slow too."), L("You", "Everyone is quiet, Yaa."), L("Yaa", "Quiet is a kind of talking."), L("Yaa", "Take bread to Kofi. Do not ask him anything.")] },
   13: { kofi: [L("Kofi", "Bread. Good girl. Say nothing to the overseer."), L("You", "What would I say?"), L("Kofi", "That is the right answer.")] },
-  16: { tacky: [L("Tacky", "You carry well. Drink first. The day is long."), L("You", "I am not thirsty."), L("Tacky", "Then you are lucky. Take some home to your mother.")] },
+  16: { tacky: [L("Tacky", "Drink some water. The day is long."), L("You", "I am not thirsty."), L("Tacky", "Then you are lucky. Go to your mother.")] },
   17: { mother: [L("Mama", "You saw him. Now you did not see him."), L("You", "Who is he?"), L("Mama", "Someone people listen to. That is all you know."), L("Mama", "Stay close to me. Whatever happens.")] },
   20: { kwabena: [L("Kwabena", "Everyone is whispering. I cannot hear what."), L("You", "Then do not listen."), L("Kwabena", "You always say that. Mama sent me to find you.")] },
   21: { mother: [L("Mama", "Take this to the old man at the cane edge."), L("Mama", "Walk. Do not run. Do not look inside."), L("You", "What is in it?"), L("Mama", "A thing for an old man. Go.")] },

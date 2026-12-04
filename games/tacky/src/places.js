@@ -52,6 +52,32 @@ function wall(Q, x, z, w, d) {
   Q.walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
 }
 /* a solid thing: add it and its walking wall (w along x, d along z before turning; quarter turns swap them) */
+/* one way every film moves a person (frontier and hills): set where they stand, play the clip, and pace a Walk or Run to the ground speed they really move at, so the feet do not slide */
+function stepPlace(n, x, z, ry, clip, speed) {
+  n.x = x;
+  n.z = z;
+  n.m.position.set(x, 0, z);
+  n.m.rotation.y = ry;
+  if (n.clipNow !== clip) {
+    n.clipNow = clip;
+    n.ctl.play(clip);
+  }
+  /* a walker's feet must not slide (owner, 4 December 2026: "the people are just sliding along"): the clip is paced to the ground speed the film really moves them at (engine/anim.js ctl.pace) */
+  const now = performance.now();
+  if (n.pT !== undefined) {
+    const dt = (now - n.pT) / 1000;
+    if (dt > 0.001 && dt < 0.5) {
+      const v = Math.hypot(x - n.px, z - n.pz) / dt;
+      n.vS = n.vS ? n.vS * 0.85 + v * 0.15 : v;
+    }
+  }
+  n.pT = now;
+  n.px = x;
+  n.pz = z;
+  const vv = speed ?? n.vS;
+  if (n.ctl.pace && vv > 0.15 && /Walk|Run/.test(clip)) n.ctl.pace(vv);
+}
+
 function solid1(Q, o, x, z, w, d, ry = 0, y = 0) {
   add(Q, o, x, z, y, ry);
   const q = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
@@ -178,13 +204,22 @@ function boilingHouse(lit = true) {
   box(0.4, Hh, Dp, brick, -Wd / 2, Hh / 2, 0, g);
   box(0.4, Hh, Dp, brick, Wd / 2, Hh / 2, 0, g);
   box(Wd - 0.8, 0.8, 1.5, brick, 0, 0.4, -Dp / 2 + 1.2, g);   /* the furnace bed along the back */
-  const pans = [];
+  const pans = [], bubbles = [];
   [0.95, 0.82, 0.72, 0.62].forEach((r, i) => {
     const x = -3.1 + i * 2.1;
     cyl(r, r * 0.82, 0.4, cu, x, 1.0, -Dp / 2 + 1.2, g, 18);
-    const liq = mesh(new THREE.CircleGeometry(r * 0.94, 18), solid(0x9a6a2a, 0.5, 0.1), x, 1.205, -Dp / 2 + 1.2, g);
+    const liq = mesh(new THREE.CircleGeometry(r * 0.94, 18), new THREE.MeshStandardMaterial({ color: 0x8a5420, emissive: 0x4a2306, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.15 }), x, 1.205, -Dp / 2 + 1.2, g);
     liq.rotation.x = -Math.PI / 2;
     pans.push(liq);
+    /* the boil (owner, 4 December 2026: the words say the pans bubble and nothing did): bubbles swell and pop on the syrup */
+    for (let b = 0; b < 9; b++) {
+      const a = b * 2.4 + i, rr = r * 0.8 * Math.sqrt(((b * 0.618 + i * 0.31) % 1)),
+        bub = mesh(new THREE.CircleGeometry(0.11 + (b % 3) * 0.04, 10), new THREE.MeshBasicMaterial({ color: 0xf0d090, transparent: true, opacity: 0.85 }), x + Math.cos(a) * rr, 1.215, -Dp / 2 + 1.2 + Math.sin(a) * rr, g);
+      bub.rotation.x = -Math.PI / 2;
+      bub.userData.noAudit = true;
+      bub.userData.boil = { s: 0.7 + (b % 4) * 0.22, p: (b * 0.37 + i * 0.19) % 1 };
+      bubbles.push(bub);
+    }
     box(0.5, 0.4, 0.12, W.WM.dark, x, 0.35, -Dp / 2 + 0.48, g);   /* the furnace mouth */
     if (lit) {
       const e = mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ color: 0xff7a2a }), x, 0.3, -Dp / 2 + 0.55, g);
@@ -198,6 +233,7 @@ function boilingHouse(lit = true) {
   rf.position.y = Hh;
   g.add(rf);
   g.userData.pans = pans;
+  g.userData.bubbles = bubbles;
   return g;
 }
 /* a far tree with a still shape hanging from a limb: one silhouette, no face, no close look (the old man of chapter 4: Long's account) */
@@ -265,6 +301,16 @@ function frontier() {
   const works = solid1(Q, boilingHouse(true), WORKS.x, WORKS.z, 9.4, 5.4);
   const steam = add(Q, dyn(S.smoke(5, { rise: 3.2, spread: 0.8, size: 1.2, tint: 0xd8d4cc, opacity: 0.3 })), WORKS.x - 1, WORKS.z - 1.2, 1.8);
   Q.tickers.push((t) => steam.userData.tick(t));
+  /* steam rises from every pan, thick enough to read from the look's camera, and the bubbles swell and pop */
+  const panSteam = [0, 1, 2, 3].map((i) => add(Q, dyn(S.smoke(3, { rise: 1.9, spread: 0.5, size: 0.9, tint: 0xf2f0ea, opacity: 0.8 })), WORKS.x - 3.1 + i * 2.1, WORKS.z - 1.3, 1.3));
+  for (const ps of panSteam) Q.tickers.push((t) => ps.userData.tick(t));
+  Q.tickers.push((t) => {
+    for (const b of works.userData.bubbles || []) {
+      const k = (t * b.userData.boil.s + b.userData.boil.p) % 1;
+      b.scale.setScalar(0.25 + k * 1.2);
+      b.visible = k < 0.88;
+    }
+  });
   const chim = add(Q, dyn(S.smoke(5, { rise: 4.2, spread: 0.9, size: 1.4 })), WORKS.x + 3.6, WORKS.z - 2.8, 7.2);
   Q.tickers.push((t) => chim.userData.tick(t));
   solid1(Q, barrel(), 9.2, -3.2, 0.7, 0.7);
@@ -297,9 +343,15 @@ function frontier() {
   point(Q, "cane", -4, -13.2, "the cane");
   point(Q, "hollow", HOLLOW.x, HOLLOW.z, "the cane track");
   /* the lantern: an overseer at the gate with a lamp, who looks out over the yard (chapter 3, stage 32) */
-  const lamp = add(Q, dyn(P.lantern ? P.lantern() : grp()), GATE.x - 0.6, GATE.z - 0.5, 1.1);
+  /* the lamp hangs from a hook on a post beside him (it floated in the air in front of him before): the post is always there, the lamp is lit for the step */
+  const LP = [GATE.x - 1.1, GATE.z + 0.7];
+  solid1(Q, cyl(0.07, 0.09, 2.0, solid(0x4a3a2a, 1), 0, 1.0, 0, grp(), 8).parent, LP[0], LP[1], 0.3, 0.3);
+  cyl(0.01, 0.01, 0.26, solid(0x2a2a2a, 1), LP[0] + 0.4, 1.78, LP[1], Q.group, 5);   /* the chain */
+  const hook = box(0.34, 0.05, 0.05, solid(0x4a3a2a, 1), 0.27, 1.9, 0, grp());
+  add(Q, hook.parent, LP[0], LP[1]);
+  const lamp = add(Q, dyn(P.lantern ? P.lantern() : grp()), LP[0] + 0.4, LP[1], 1.45);
   const lampLight = new THREE.PointLight(0xffc070, 0, 22, 1.4);
-  lampLight.position.set(GATE.x - 0.6, 1.6, GATE.z - 0.5);
+  lampLight.position.set(LP[0] + 0.4, 1.9, LP[1]);
   Q.group.add(lampLight);
   lamp.visible = false;
   const cover = [[-16.4, 0.4, -11.6, 5.6], [-23.2, -5.4, -18.8, -1.4], [-11.8, -6.4, -7.4, -2.8], [-23.6, 5.4, -20.4, 9.6], [-3.9, -3.2, -2.1, -0.8], [CANE[0], CANE[1], CANE[2], CANE[3]], [-9.4, -8.6, -8.6, -7.2]];
@@ -318,7 +370,7 @@ function frontier() {
     line: ["A voice calls out. You drop down and crawl back to cover.", "The lamp swings your way. You freeze, then slip back.", "Too soon! Wait until the lamp turns away.", "Watch the lamp. Move when it is turned away."],
   };
   /* the old man at the edge of the cane (chapter 2): one far shape, in the dusk, who takes the basket. He is the same man as in chapter 4: never close, no words. */
-  crowd(Q, "mb_oldman", -20.6, -11.8, face(-20.6, -11.8, -18, -9.6), { kind: "watch", at: [-18, -9.6], idles: ["OldIdle"], react: [], every: [8, 12], when: [22, 24] });
+  crowd(Q, "tk_oldman", -20.6, -11.8, face(-20.6, -11.8, -18, -9.6), { kind: "watch", at: [-18, -9.6], idles: ["OldIdle"], react: [], every: [8, 12], when: [22, 24] });
   /* people: the story people are placed by step (Q.enter); background people have their own hours */
   person(Q, "yaa", "yaa", -4.8, 9.6, face(-4.8, 9.6, -8, 9), { kind: "watch", at: [-8, 9], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
   person(Q, "kofi", "kofi", 15.4, -4.6, face(15.4, -4.6, 12, -7), { kind: "watch", at: [12, -7], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
@@ -326,20 +378,20 @@ function frontier() {
   person(Q, "kwabena", "kwabena", 2.4, 10.8, face(2.4, 10.8, 0, 8), { kind: "wander", area: [0.4, 8.6, 3.4, 11.6], pause: [2, 5] });
   person(Q, "tacky", "tacky", -0.8, -11.4, face(-0.8, -11.4, -0.8, -8), { kind: "watch", at: [-0.8, -8], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   /* the men by the cane (chapter 1): they lean in when he speaks */
-  for (const [x, z, look] of [[-3.4, -11.4, "mb_man"], [1.6, -11.8, "mb_woman2"], [2.8, -10.4, "mb_oldman"]]) crowd(Q, look, x, z, face(x, z, -0.8, -11.4), { kind: "watch", at: [-0.8, -11.4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [15, 17] });
+  for (const [x, z, look] of [[-3.4, -11.4, "tk_man"], [1.6, -11.8, "tk_woman2"], [2.8, -10.4, "tk_oldman"]]) crowd(Q, look, x, z, face(x, z, -0.8, -11.4), { kind: "watch", at: [-0.8, -11.4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [15, 17] });
   /* the works: two at the pans while the work goes on; then, in chapter 4, the people sheltering */
-  crowd(Q, "mb_man", 11.2, -4.6, face(11.2, -4.6, 11.2, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [11.2, -8], when: [8, 17] });
-  crowd(Q, "mb_woman", 7.8, -5, face(7.8, -5, 9, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [9, -8], when: [8, 17] });
-  crowd(Q, "mb_woman", -16, 8.8, 0, { kind: "wander", area: [-19, 8, -13, 12], pause: [3, 7], when: [8, 17] });
-  crowd(Q, "mb_man2", 8, 4.6, 0, { kind: "work", between: [[8, 4.6], [15, 5.6]], walk: "Walk", idle: "IdleM", when: [8, 17] });
-  for (const [x, z, look, idle] of [[17, -0.6, "mb_woman", "Sad1"], [18.2, 1.0, "mb_woman2", "Idle"], [15.6, 2.2, "mb_man", "IdleM"], [19, 3, "mb_oldman", "OldIdle"], [14.4, 1.2, "mb_woman2", "Sad2"], [16.4, 3.6, "mb_man2", "IdleM"]]) crowd(Q, look, x, z, face(x, z, 12, -4), { kind: "watch", at: [12, -4], idles: [idle, "Idle"], react: ["HeadTurn"], every: [6, 10], when: [42, 46] });
+  crowd(Q, "tk_man", 11.2, -4.6, face(11.2, -4.6, 11.2, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [11.2, -8], when: [8, 17] });
+  crowd(Q, "tk_woman", 7.8, -5, face(7.8, -5, 9, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [9, -8], when: [8, 17] });
+  crowd(Q, "tk_woman", -16, 8.8, 0, { kind: "wander", area: [-19, 8, -13, 12], pause: [3, 7], when: [8, 17] });
+  crowd(Q, "tk_man2", 8, 4.6, 0, { kind: "work", between: [[8, 4.6], [15, 5.6]], walk: "Walk", idle: "IdleM", when: [8, 17] });
+  for (const [x, z, look, idle] of [[17, -0.6, "tk_woman", "Sad1"], [18.2, 1.0, "tk_woman2", "Idle"], [15.6, 2.2, "tk_man", "IdleM"], [19, 3, "tk_oldman", "OldIdle"], [14.4, 1.2, "tk_woman2", "Sad2"], [16.4, 3.6, "tk_man2", "IdleM"]]) crowd(Q, look, x, z, face(x, z, 12, -4), { kind: "watch", at: [12, -4], idles: [idle, "Idle"], react: ["HeadTurn"], every: [6, 10], when: [42, 46] });
   /* the watcher at the gate in chapter 3: the overseer, with the lamp */
-  crowd(Q, "mb_vestryman", GATE.x - 0.2, GATE.z + 0.9, Math.PI, { kind: "watch", at: [GATE.x, GATE.z + 8], idles: ["IdleM"], react: [], every: [8, 12], when: [32, 32], watcher: true });
+  crowd(Q, "tk_overseer", GATE.x - 0.2, GATE.z + 0.9, Math.PI, { kind: "watch", at: [GATE.x, GATE.z + 8], idles: ["IdleM"], react: [], every: [8, 12], when: [32, 32], watcher: true });
   /* the line of people on the cane track (chapter 2, film "torches") and out of the yard (chapter 3, film "night"): shapes in the dark, no faces */
-  for (let i = 0; i < 14; i++) crowd(Q, ["mb_man", "mb_woman", "mb_man2", "mb_woman2", "mb_townman"][i % 5], 30 + i, -18, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [26, 26], film: "torches", fi: i });
-  for (let i = 0; i < 16; i++) crowd(Q, ["mb_man", "mb_man2", "mb_townman", "mb_woman"][i % 4], 14, -14, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [31, 31], film: "night", fi: i });
+  for (let i = 0; i < 14; i++) crowd(Q, ["tk_man", "tk_woman", "tk_man2", "tk_woman2", "tk_man3"][i % 5], 30 + i, -18, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [26, 26], film: "torches", fi: i });
+  for (let i = 0; i < 16; i++) crowd(Q, ["tk_man", "tk_man2", "tk_man3", "tk_woman"][i % 4], 14, -14, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [31, 31], film: "night", fi: i });
   /* the glade, far across the pasture (chapter 4): the crowd, then the riders. Seen from the fence at 25 m: small shapes round the fires. */
-  for (let i = 0; i < 18; i++) crowd(Q, ["mb_man", "mb_woman", "mb_woman2", "mb_man2", "mb_oldman"][i % 5], 46, -12, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [41, 41], film: "glade", fi: i });
+  for (let i = 0; i < 18; i++) crowd(Q, ["tk_man", "tk_woman", "tk_woman2", "tk_man2", "tk_oldman"][i % 5], 46, -12, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [41, 41], film: "glade", fi: i });
   /* Bayly's stand-in, the rider on the cane track (chapter 3), and the militia of the glade */
   const rid = add(Q, rider(0x3a2a20), 40, 0, -18);
   rid.rotation.y = Math.PI;
@@ -362,38 +414,31 @@ function frontier() {
   /* the glade's own ground, so it reads as a clearing in the trees */
   const gladeMat = strip(Q, 12, 10, std(T.dirt([3, 2], [150, 130, 96])), 46, -12, 0.01);
   const toFilm = (n) => [...(Q.extras || [])].filter((e) => e.film === n).sort((a, b) => a.fi - b.fi);
-  const place = (n, x, z, ry, clip) => {
-    n.x = x;
-    n.z = z;
-    n.m.position.set(x, 0, z);
-    n.m.rotation.y = ry;
-    if (n.clipNow !== clip) {
-      n.clipNow = clip;
-      n.ctl.play(clip);
-    }
-  };
+  const place = stepPlace;
   /* "torches": the line passes along the cane track, from east to west, at the hollow's door. Each person is a dark shape. */
   Q.films.torches = (t) => {
     const all = toFilm("torches");
     for (const n of all) {
       if (t < 0) { n.amb.held = false; continue; }
       n.amb.held = true;
-      const k = (t - 3 - n.fi * 0.55) / 11,
-        x = 26 - Math.max(0, Math.min(1, k)) * 52;
-      n.m.visible = k > 0 && k < 1;
-      place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk");
+      /* a walking pace (1.8 m/s) along 22 m of the track in front of the camera, eight people a little under a second apart (the walk clip cannot carry more than about 2 m/s without the feet sliding) */
+      const s = (t - 0.5 - n.fi * 0.7) * 1.8;
+      n.m.visible = n.fi < 8 && s > 0 && s < 22;
+      place(n, 12 - Math.max(0, Math.min(22, s)), -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk", 1.8);
     }
   };
   /* "night": a line leaves the yard by the gate, in the dark, one by one, then out on the road to the south */
+  const NIGHT_PATH = [[14, -12], [14, 4], [GATE.x + 0.4, 10], [GATE.x, 16], [GATE.x, 46]],
+    NIGHT_LEN = NIGHT_PATH.reduce((L, p, i, a) => (i ? L + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0), 0);
   Q.films.night = (t) => {
     const all = toFilm("night");
     for (const n of all) {
       if (t < 0) { n.amb.held = false; continue; }
       n.amb.held = true;
-      const k = (t - 5 - n.fi * 0.5) / 12,
-        [x, z, ry] = along([[14, -12], [14, 4], [GATE.x + 0.4, 10], [GATE.x, 16], [GATE.x, 46]], Math.max(0, Math.min(1, k)));
+      const k = ((t - 5 - n.fi * 0.9) * 1.7) / NIGHT_LEN,   /* a walking pace, 1.7 m/s, so the feet do not slide */
+        [x, z, ry] = along(NIGHT_PATH, Math.max(0, Math.min(1, k)));
       n.m.visible = k > 0 && k < 1;
-      place(n, x, z, ry, "Walk");
+      place(n, x, z, ry, "Walk", 1.7);
     }
   };
   /* "glade": the crowd by the fires; riders come in from the east at 15 s; shots; the people go back into the wood at 24 s */
@@ -414,9 +459,9 @@ function frontier() {
       const a = (i / all.length) * Math.PI * 2,
         home = [46 + Math.cos(a) * (2.4 + (i % 3) * 0.9), -12 + Math.sin(a) * (2 + (i % 3) * 0.7)];
       if (t < 20) place(n, home[0], home[1], a + Math.PI, i % 4 === 0 ? "Talk1" : i % 3 === 0 ? "Cheer" : "IdleM");
-      else if (t < 25) place(n, home[0] - (t - 20) * 0.6, home[1], Math.PI, "Scared");
+      else if (t < 25) place(n, home[0], home[1], Math.PI, "Scared");   /* in place: a person in a crouch does not travel */
       else {
-        const k = Math.min(1, (t - 25) / 4);
+        const k = Math.min(1, (t - 25) / 7);   /* about 2 m/s: a run the clip can carry */
         place(n, home[0] - 2 * k + 12 * k * (i % 2 ? 1 : -1) * 0.5, home[1] - 14 * k, -Math.PI / 2, k < 1 ? "Run" : "IdleM");
         n.m.visible = k < 1;
       }
@@ -426,32 +471,59 @@ function frontier() {
   Q.reveal.rider = (seen) => {
     const k = K(seen);
     rid.visible = k > 0.02 && k < 0.98;
-    rid.position.set(26 - span(k, 0, 1) * 52, 0, -17.8);
+    rid.position.set(12 - span(k, 0, 1) * 18, 0, -17.8);   /* 18 m in 7 s: a brisk walk (the horse has a walk clip only; 12 m/s made its legs flicker) */
   };
-  /* the basket's cloth: a cloth over the basket that slides back, a small tied bag beneath (chapter 2). Placed where the basket is left. */
+  /* the basket's cloth (chapter 2 look): a square of plain linen draped over the fruit and hanging past the rim, and under it a small pouch of coarse cloth, gathered and tied with thread, resting in the fruit.
+     The cloth slides back and lifts; it is put back afterwards. Nothing about how a powder is made or used is shown. */
+  const BX = -18, BZ = -9.6;
+  const clothGeo = new THREE.PlaneGeometry(0.7, 0.7, 24, 24);
+  {
+    const pos = clothGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = -pos.getY(i), r = Math.hypot(x, z);
+      /* a dome over the heaped fruit, a drop over the rim, then it hangs; a few soft folds that grow toward the edge */
+      let y = r < 0.28 ? 0.36 - 0.17 * (r / 0.28) ** 2 : Math.max(0.02, 0.19 - (r - 0.28) * 1.6);
+      y += Math.sin(Math.atan2(z, x) * 5 + r * 9) * 0.012 * Math.min(1, r / 0.3);
+      pos.setXYZ(i, x, y, z);
+    }
+    clothGeo.computeVertexNormals();
+  }
   const cloth = grp();
-  box(0.46, 0.015, 0.4, solid(0xd2c6a6, 1), 0, 0, 0, cloth);
+  mesh(clothGeo, new THREE.MeshStandardMaterial({ color: 0xe6dcc0, roughness: 1, side: THREE.DoubleSide }), 0, 0, 0, cloth);
   cloth.userData.noBatch = true;
   const bag = grp();
-  mesh(new THREE.SphereGeometry(0.06, 10, 8), solid(0x6a645c, 1), 0, 0.05, 0, bag).scale.y = 0.8;
-  cyl(0.012, 0.012, 0.03, solid(0x8a6a3a, 1), 0, 0.11, 0, bag, 6);
+  const pouch = mesh(new THREE.SphereGeometry(0.075, 14, 10), solid(0xb9ad8e, 1), 0, 0.075, 0, bag);
+  pouch.scale.set(1, 0.82, 1);
+  for (const [dx, dz, h] of [[0.012, 0, 0.07], [-0.014, 0.01, 0.06], [0.0, -0.014, 0.065]]) {
+    const tuft = cyl(0.008, 0.02, h, solid(0xb9ad8e, 1), dx, 0.14 + h / 2, dz, bag, 6);   /* the gathered neck, twisted up */
+    tuft.rotation.z = dx * 6;
+  }
+  const tie = mesh(new THREE.TorusGeometry(0.024, 0.006, 5, 12), solid(0x5a4630, 1), 0, 0.15, 0, bag);   /* the thread */
+  tie.rotation.x = Math.PI / 2;
+  const dust = mesh(new THREE.SphereGeometry(0.03, 8, 6), solid(0x8a8780, 1), 0.05, 0.03, 0.04, bag);   /* a little grey dust on the cloth where it was handled */
+  dust.scale.set(1, 0.3, 1);
   bag.userData.noBatch = true;
-  add(Q, cloth, -18, -9.6, 0.29);
-  add(Q, bag, -18, -9.6, 0.4);
+  add(Q, cloth, BX, BZ, 0);
+  add(Q, bag, BX + 0.02, BZ, 0.17);
+  cloth.traverse((o) => { o.userData.noAudit = true; o.userData.noRest = true; o.userData.cover = true; });   /* it lies over the basket on purpose */
+  bag.traverse((o) => { o.userData.noAudit = true; o.userData.noRest = true; o.userData.cover = true; });
   cloth.visible = bag.visible = false;
+  const clothHome = () => { cloth.position.set(BX, 0, BZ); cloth.rotation.set(0, 0, 0); };
   Q.reveal.powder = (seen) => {
     const k = K(seen);
     cloth.visible = true;
-    bag.visible = k > 0.4;
-    cloth.position.set(-18 + span(k, 0.15, 0.7) * 0.5, 0.29 + span(k, 0.1, 0.5) * 0.15, -9.6);
-    cloth.rotation.z = span(k, 0.1, 0.7) * 0.7;
-    if (seen === false) { cloth.position.set(-18, 0.29, -9.6); cloth.rotation.z = 0; bag.visible = false; }
-    if (seen === true) { cloth.position.set(-18, 0.29, -9.6); cloth.rotation.z = 0; bag.visible = false; }
+    bag.visible = k > 0.35;
+    /* lift a corner, slide the cloth off to the side and a little up, tilt as it goes */
+    const s1 = span(k, 0.1, 0.65), up = Math.sin(Math.min(1, s1) * Math.PI) * 0.12;
+    cloth.position.set(BX + s1 * 0.46, up + s1 * 0.04, BZ - s1 * 0.22);
+    cloth.rotation.set(0, s1 * 0.5, s1 * 0.35);
+    if (seen === false || seen === true) { clothHome(); bag.visible = false; }
   };
   /* the pans: the liquid shimmers, steam rises (chapter 1 look) */
   Q.reveal.pans = (seen) => {
     const k = K(seen);
     steam.visible = true;
+    panSteam.forEach((x) => (x.visible = true));
     works.userData.pans?.forEach((p, i) => (p.position.y = 1.205 + Math.sin(k * 9 + i) * 0.012));
   };
   /* the far shape in the tree (chapter 4 look): appears as the camera arrives, and the feathers stir */
@@ -468,6 +540,7 @@ function frontier() {
     Q.light = night ? NIGHT : dawn ? DAWN : dusk ? DUSK : morn ? MORN : DAY;
     Q.beds = night ? { wind: 0.04, cricket: 0.16 } : dusk || dawn ? { wind: 0.04, bird: 0.06, cricket: 0.06 } : { wind: 0.05, bird: 0.12 };
     steam.visible = stage < 20 || stage >= 40;
+    panSteam.forEach((x) => (x.visible = steam.visible));
     hanged.visible = stage >= 44 && stage <= 46;
     const lampOn = stage === 32;
     lamp.visible = lampOn;
@@ -518,10 +591,10 @@ function frontier() {
     if (!titleWalk) return;
     for (const n of titleWalkers()) {
       n.amb.held = true;
-      const k = (((t / 34 - n.fi * 0.0715) % 1) + 1) % 1,
+      const k = (((t / 36 - n.fi * 0.0715) % 1) + 1) % 1,
         x = 26 - k * 52;
       n.m.visible = x > -1.6;
-      place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk");
+      place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk", 52 / 36);
     }
   });
   /* detail: a provision ground beyond the west fence (yam hills and plantains: both are grown on the island in 1760), cattle on the east pasture, a mule and a cart by the
@@ -543,7 +616,7 @@ function frontier() {
   add(Q, S.tufts(160, [-17, -13, 17, 13], { seed: 62, h: 0.2, tint: [1.0, 0.95, 0.6], clear: [[-17, -4, -4, 8], [-1, -4, 6, 4], [6, -12, 18, 4]] }));
   for (const [x, z, sd] of [[-19, 10.6, 1], [-17, 12.4, 2], [-21, 13.2, 3]]) add(Q, S.fern(0.7, sd + 60), x, z);
   for (const [x, z, sd] of [[-20, 12.2, 1], [-17.6, 11.6, 2]]) add(Q, S.moss(0.7, sd), x, z);
-  add(Q, S.lowHouse(8, { h: 3.6, d: 6, rgb: [206, 194, 160], door: 1, seed: 91 }), 58, -34, 0, 3.14);   /* the great house, far away on the rise: a stand-in */
+  add(Q, dyn(S.lowHouse(8, { h: 3.6, d: 6, rgb: [206, 194, 160], door: 1, seed: 93 })), 58, -34, 0, 3.14);   /* the great house, far away on the rise: a stand-in */
   add(Q, tree(10, 92, 1), 52, -30);
   add(Q, tree(9, 93, 0), 66, -32);
   /* the gate: an open leaf and a short fence each side, so the track runs through a gate and not between two posts */
@@ -613,25 +686,22 @@ function hillsPlace() {
   };
   /* the scout on the crag: a Maroon of one of the free towns, plain cotton, no words and no leaves (the leaf camouflage is tradition, not in any account of the time) */
   add(Q, S.outcrop(2.2, 1.8, 31), 13, -9.6);
-  crowd(Q, "mb_man", 13, -8.0, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
+  crowd(Q, "tk_man", 13, -8.0, -Math.PI / 2, { kind: "watch", at: [-12, -6], idles: ["IdleM"], react: [], every: [8, 12], when: [53, 53], watcher: true });
   /* the patrol far below: two of the militia, going along the foot of the hill */
-  crowd(Q, "mb_soldier", 24, 36, 0, { kind: "wander", pts: [[24, 36], [34, 30], [44, 34]], pause: [2, 4], when: [52, 54], uniform: "militia" });
-  crowd(Q, "mb_soldier", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });
+  crowd(Q, "tk_militia", 24, 36, 0, { kind: "wander", pts: [[24, 36], [34, 30], [44, 34]], pause: [2, 4], when: [52, 54], uniform: "militia" });
+  crowd(Q, "tk_militia", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });
   person(Q, "mother", "mother", -1.2, 11.2, face(-1.2, 11.2, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "kwabena", "kwabena", -2.4, 11.8, face(-2.4, 11.8, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "tacky", "tacky", 30, -60, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], film: "valley" });
   /* the valley film: Tacky comes up the stream with men behind him, stops, looks up at the rocks, goes on; later men chase along the stream and he falls, far off */
-  for (let i = 0; i < 8; i++) crowd(Q, ["mb_man", "mb_man2", "mb_man", "mb_man2"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
+  for (let i = 0; i < 8; i++) crowd(Q, ["tk_man", "tk_man2", "tk_man3", "tk_oldman"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
   const sAlong = (k) => along(STREAM, Math.max(0, Math.min(1, k)));
+  /* the walk up the stream: it ends at 0.8 of the path at 14 s, as before, but starts nearer so the pace is a walk (about 1.8 m/s) and not 3 m/s, which slides the feet */
+  const VRATE = 0.0335,
+    VK0 = 0.8 - 14 * VRATE;
   const put = (n, x, z, ry, clip) => {
-    n.x = x; n.z = z;
-    n.m.position.set(x, 0, z);
-    n.m.rotation.y = ry;
-    if (n.clipNow !== clip) {
-      n.clipNow = clip;
-      if (clip === "FallBack") n.ctl.cue(clip, true);
-      else n.ctl.play(clip);
-    }
+    if (clip === "FallBack" && n.clipNow !== clip) { n.clipNow = clip; n.ctl.cue(clip, true); }
+    stepPlace(n, x, z, ry, clip);
   };
   Q.films.valley = (t) => {
     const tk = Q.people?.find((p) => p.id === "tacky"),
@@ -646,22 +716,22 @@ function hillsPlace() {
       tk.amb.held = true;
       tk.m.visible = true;
       let k, clip = "Walk", ry;
-      if (t < 14) { k = 0.02 + t * 0.0557; [, , ry] = sAlong(k); }
+      if (t < 14) { k = VK0 + t * VRATE; [, , ry] = sAlong(k); }
       else if (t < 21) { k = 0.8; clip = t < 19 ? "LookAround" : "Walk"; ry = face(-11.2, -21.9, ROCKS.x + 1.4, ROCKS.z); }
       else { k = 0.8; }
       let x, z;
       if (t < 21) { [x, z] = sAlong(k); }
-      else if (t < 24) { x = -11.2 - (t - 21) * 2; z = -21.9 - (t - 21) * 0.8; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
-      else if (t < 29) { k = 0.16 + (t - 24) * 0.062; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
+      else if (t < 24) { x = -11.2 - (t - 21) * 1.8; z = -21.9 - (t - 21) * 0.72; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
+      else if (t < 29) { k = 0.16 + (t - 24) * 0.048; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
       else { [x, z, ry] = sAlong(0.47); ry += Math.PI; clip = "Run"; tk.m.visible = false; }   /* at the shot the camera turns away: nothing falls on screen */
       put(tk, x, z, ry, clip);
     }
     men.forEach((n, i) => {
       let x, z, ry, clip = "Walk", vis = true;
-      if (t < 8 + 0) { const k = 0.02 + t * 0.0557 - 0.06 - i * 0.012; [x, z, ry] = sAlong(k); vis = t > 1; }
-      else if (t < 21) { const k = Math.min(0.78, 0.02 + t * 0.0557 - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = 0.76 - i * 0.014; [x, z, ry] = sAlong(k2); } }
-      else if (t < 29 && i < 3) { const k = 0.1 + (t - 21) * 0.055 + i * -0.01; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
-      else if (t < 29) { const k = 0.1 + (t - 21) * 0.045 - i * 0.01; [x, z, ry] = sAlong(Math.max(0, k)); ry += Math.PI; clip = "Run"; }
+      if (t < 8 + 0) { const k = VK0 + t * VRATE - 0.06 - i * 0.012; [x, z, ry] = sAlong(k); vis = t > 1; }
+      else if (t < 21) { const k = Math.min(0.78, VK0 + t * VRATE - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = 0.76 - i * 0.014; [x, z, ry] = sAlong(k2); } }
+      else if (t < 29 && i < 3) { const k = 0.1 + (t - 21) * 0.047 + i * -0.01; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
+      else if (t < 29) { const k = 0.1 + (t - 21) * 0.04 - i * 0.01; [x, z, ry] = sAlong(Math.max(0, k)); ry += Math.PI; clip = "Run"; }
       else { [x, z, ry] = sAlong(0.5); clip = "IdleM"; vis = false; }   /* after the shot the valley is empty of people on screen */
       n.m.visible = vis;
       put(n, x + (i % 2) * 0.9, z + (i % 3) * 0.4, ry, clip);
@@ -857,9 +927,9 @@ function port() {
     const mat = cyl(0.32, 0.32, 0.05, solid(0xb09a62, 1), 0, 0.025, 0, grp(), 12);   /* a straw mat to sit on */
     addTo(then, mat.parent, x, z);
     mats.push(mat.parent);
-    crowd(Q, ["mb_woman", "mb_man", "mb_woman2", "mb_man2", "mb_oldman", "mb_townman"][(i + 2 * Math.floor(i / 7)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
+    crowd(Q, ["tk_woman", "tk_man", "tk_woman2", "tk_man2", "tk_oldman", "tk_man3"][(i + 2 * Math.floor(i / 7)) % 6], x, z, ry, { kind: "sit", seat: { top: 0.05, x, z, ry }, clips: ["SitIdle"], when: [60, 63] });
   });
-  for (const [x, z, look] of [[-3.6, 10, "mb_soldier"], [-3.4, 0.6, "mb_soldier"], [-20.4, 9.6, "mb_soldier"]]) crowd(Q, look, x, z, face(x, z, -12, 4), { kind: "watch", at: [-12, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [60, 68], uniform: "militia" });
+  for (const [x, z, look] of [[-3.6, 10, "tk_militia"], [-3.4, 0.6, "tk_militia"], [-20.4, 9.6, "tk_militia"]]) crowd(Q, look, x, z, face(x, z, -12, 4), { kind: "watch", at: [-12, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [60, 68], uniform: "militia" });
   crowd(Q, "mb_woman2", 12.4, 0.6, face(12.4, 0.6, MON.x, MON.z), { kind: "watch", at: [MON.x, MON.z], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10], when: [69, 73] });
   crowd(Q, "mb_oldman", 8.0, 0.8, face(8, 0.8, MON.x, MON.z), { kind: "watch", at: [MON.x, MON.z], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [6, 10], when: [69, 73] });
   crowd(Q, "mb_woman", 9.2, 0.6, face(9.2, 0.6, MON.x, MON.z), { kind: "watch", at: [MON.x, MON.z], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10], when: [69, 73] });
@@ -1020,7 +1090,7 @@ function kingston() {
   strip(Q, 90, 60, std(T.dirt([12, 8], [184, 166, 130])), 0, 0, 0.008);   /* the open parade ground */
   /* the Parade: the gallows at the middle, a ring of people standing quietly, a small militia post beside it (the camera does not go to it) */
   const gal = add(Q, gallows(), 0, 0);
-  const LOOKS6 = ["mb_man", "mb_woman", "mb_man2", "mb_woman2", "mb_townman", "mb_oldman"];
+  const LOOKS6 = ["tk_man", "tk_woman", "tk_man2", "tk_woman2", "tk_woman3", "tk_oldman"];
   const ring = (cx, cz, n, r0, r1, when, seed, from = 0, span2 = Math.PI * 2) => {
     const r = rng(seed);
     for (let i = 0; i < n; i++) {
@@ -1065,7 +1135,7 @@ function kingston() {
   const fireA = (k) => { fire.userData.setLevel?.(k); pool.userData.base = 11 * k; wallPlane.material.opacity = Math.min(1, k * 1.2); silh.visible = k > 0.25; };
   fireA(0);
   /* four women, led forward, each with a halter (a thin rope ring at the neck) */
-  for (let i = 0; i < 4; i++) crowd(Q, i % 2 ? "mb_woman2" : "mb_woman", SP.x - 6 + i * 1.5, SP.z - 12, 0, { kind: "watch", at: [0, 0], idles: ["Sad1"], react: [], every: [8, 12], when: [67, 67], film: "spring", fi: i });
+  for (let i = 0; i < 4; i++) crowd(Q, i % 2 ? "tk_woman2" : "tk_woman", SP.x - 6 + i * 1.5, SP.z - 12, 0, { kind: "watch", at: [0, 0], idles: ["Sad1"], react: [], every: [8, 12], when: [67, 67], film: "spring", fi: i });
   const ropes = [0, 1, 2, 3].map(() => { const r = mesh(new THREE.TorusGeometry(0.1, 0.012, 4, 10), solid(0x8a7656, 1), 0, 1.45, 0, Q.group); r.rotation.x = Math.PI / 2; r.visible = false; r.userData.noBatch = true; return r; });
   Q.films.parade = (t) => {
     const night = t >= 21;

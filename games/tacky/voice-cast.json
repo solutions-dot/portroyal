@@ -50,24 +50,24 @@
   "stem": "c-d66c7ad3"
  },
  {
-  "key": "Tacky|You carry well. Drink first. The day is long.",
+  "key": "Tacky|Drink some water. The day is long.",
   "who": "Tacky",
-  "text": "You carry well. Drink first. The day is long.",
-  "spoken": "You carry well. Drink first. The day is long.",
+  "text": "Drink some water. The day is long.",
+  "spoken": "Drink some water. The day is long.",
   "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
   "emotion": "content",
   "speed": 0.92,
-  "stem": "c-ceb97d11"
+  "stem": "c-3f3d7d8a"
  },
  {
-  "key": "Tacky|Then you are lucky. Take some home to your mother.",
+  "key": "Tacky|Then you are lucky. Go to your mother.",
   "who": "Tacky",
-  "text": "Then you are lucky. Take some home to your mother.",
-  "spoken": "Then you are lucky. Take some home to your mother.",
+  "text": "Then you are lucky. Go to your mother.",
+  "spoken": "Then you are lucky. Go to your mother.",
   "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
   "emotion": "content",
   "speed": 0.92,
-  "stem": "c-4334a7fe"
+  "stem": "c-4d791d31"
  },
  {
   "key": "Mama|You saw him. Now you did not see him.",

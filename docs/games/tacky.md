@@ -108,3 +108,13 @@ The build above is playable but unpolished. The script draft is `docs/games/tack
 ## Dates the journal and cards use (for the content lint)
 
 The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revolt*; the Kingston letter of 14 June 1760 in the Pennsylvania Gazette): **8 April** (the march, just after midnight, Easter Monday night), **14 April** (the valley, Monday morning), **9 to 14 April** (the hills), **25 April** (15 men and 10 women prisoners put aboard HMS Port Antonio "from the guard" at Port Maria; the captain's log says 25, the Lively's 23), **10 May** (Fortune and Kingston, the Parade), **14 June** (the Kingston letter about Quaco and Anthony at Spring Path), **18 December** (the Act, passed 1760).
+
+
+## 4 December 2026: people, films and goals (owner's reports from play)
+
+- **Dress for the year.** Tacky, the family, the crowd and the planters now use bodies made for 1760 (`tools/tacky/people/tk_*.json`, built with `node tools/tacky/build-people.mjs`; needs `bpy`, MPFB and the MakeHuman data, see `tools/garvey/README.md`): undyed osnaburg shirts, knee-length drawers, headwraps and skirts, bare feet; the overseer, clerk and militia in a coat and cocked hat, after the 1773 Jamaica bodies. **Still a stand-in:** there is no sourced picture of Frontier's dress in 1760 (`docs/games/tacky/looks.md`, rows still X), Tacky's own war dress is not shown in the game bodies, and the 49th Foot redcoat (`tk_redcoat`) is built but not yet placed. The 2026 park visitors still use the Morant Bay bodies. Cloth check: 0 points for `tk_tacky` and `tk_mother`; the others were built the same way but have not had a full sheet looked at yet.
+- **No sliding.** Every film moves people through one shared mover (`stepPlace` in `places.js`) that paces the walk clip to the ground speed. The films were moving people at 3 to 5 m/s; they now walk at 1.7 to 1.8 m/s and run at about 2 to 2.7 m/s. New check: `?test=slide` (any person faster than their clip can carry, or an in-place clip that travels), 0.
+- **Goal shows only when there is a goal.** A film or a finished chapter clears the goal (it used to show "Watch the cane" through the pause before the end card). The big goal notice and the goal pill no longer show together (`index.html`).
+- **Chapter 3 lamp** hangs from a post at the gate and is no longer in the air in front of the overseer. **Bayly's horse** walks briskly (18 m in 7 s) instead of 12 m/s, because the horse has a walk clip only.
+- **The basket look** has a draped linen cloth that slides back and a small thread-tied pouch on the fruit; **the boiling-house look** has the camera above the pans, bubbles and steam.
+- Chapter 1 was shortened (two carry loops cut); old saves move on through `STEPS_MOVED`.

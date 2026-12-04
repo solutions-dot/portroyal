@@ -58,6 +58,8 @@ button{font:inherit;color:inherit}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:47}   /* above the letterbox bars, so a conversation is never covered by them */
 #hud>*{pointer-events:auto}
 #goal{position:absolute;left:16px;top:16px;max-width:min(24rem,calc(100% - 170px));background:rgba(18,28,38,.88);padding:.55em .85em;border:0;border-left:4px solid var(--brass);border-radius:0 6px 6px 0;font-size:.95rem;margin:0;text-align:left;cursor:pointer;min-height:48px;min-width:48px;line-height:1.35}
+#goal:empty{display:none}
+body:has(#goalbanner:not([hidden])) #goal{visibility:hidden}   /* the big goal notice and the goal pill said the same thing at once: only one shows */
 #goal:not(.folded){top:76px;max-width:min(26rem,calc(100% - 32px))}
 #goal.folded{font-family:var(--display);letter-spacing:.04em;font-size:.95rem;padding:.6em .9em}
 #jbtn{position:absolute;right:16px;top:16px;background:var(--paper);color:var(--paper-ink);border:0;border-radius:6px;padding:.55em .9em;font-family:var(--display);font-size:1rem;letter-spacing:.03em;cursor:pointer;min-height:48px;display:flex;gap:.5em;align-items:center}
@@ -385,6 +387,8 @@ body:has(:is(#journal,#chapters,#credits,#card):not([hidden])) :is(#sub,#holdwra
       ><button id="readCine" class="btn ghost">Read instead</button>
     </div>
     <pre id="autolog" hidden></pre>
+    <audio id="intro-audio" src="tacky-intro.mp3" preload="metadata"></audio>
+    <script src="intro-audio.js"></script>
 <script src="app.js"></script>
   </body>
 </html>
