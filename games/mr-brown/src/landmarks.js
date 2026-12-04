@@ -67,10 +67,27 @@ export function buildLandmarks(g, wall, { zinc, trim, conc }) {
     box(14, 0.5, 2.4, cx, 0.25, zc - 1.2, conc); box(12, 0.4, 1.6, cx, 0.7, zc - 1.0, conc);   /* the wide stair to the doors */
     for (let i = 0; i < 6; i++) { const x = cx - 10 + i * 4; box(1.0, 0.3, 1.0, x, 0.15, zc, trim); box(0.8, 7.6, 0.8, x, 3.95, zc, cream); wall(x - 0.45, zc - 0.45, x + 0.45, zc + 0.45); }   /* tall square columns */
     box(22, 0.5, 1.3, cx, 7.85, zc, trim);   /* the beam across them */
-    const arch = (w, h) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h - w / 2); sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); sh.lineTo(-w / 2, 0); return new THREE.Mesh(new THREE.ShapeGeometry(sh), dark); };
-    for (let i = 0; i < 5; i++) { const x = cx - 8 + i * 4, d = arch(1.9, 3.3); d.position.set(x, 0.9, zb - 0.03); d.rotation.y = Math.PI; g.add(d);   /* round-arched doorways in the recessed wall */
-      box(2.0, 2.4, 0.06, x, 5.3, zb - 0.03, glass); }   /* and tall windows on the loggia floor */
-    for (let i = 0; i < 7; i++) box(1.3, 1.5, 0.08, cx - 9 + i * 3, 9.4, zc - 0.34, glass);   /* the square windows of the top floor */
+    const arch = (w, h, m = dark) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h - w / 2); sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); sh.lineTo(-w / 2, 0); return new THREE.Mesh(new THREE.ShapeGeometry(sh), m); };
+    const wood = mat(0x4a3220, 0.8), bar = mat(0xf4eee0, 0.8);
+    /* every opening is dressed: a moulded surround that stands out from the wall, a deep reveal, the leaves or sashes with their bars, and a sill (facing north, -z) */
+    const doorway = (x) => {
+      const fr = arch(2.5, 3.75, trim); fr.position.set(x, 0.9, zb - 0.02); fr.rotation.y = Math.PI; g.add(fr);   /* the surround */
+      const dk = arch(1.9, 3.3); dk.position.set(x, 0.9, zb - 0.05); dk.rotation.y = Math.PI; g.add(dk);   /* the reveal */
+      for (const dx of [-0.46, 0.46]) box(0.88, 2.3, 0.07, x + dx, 2.05, zb - 0.09, wood);   /* two door leaves */
+      for (const dx of [-0.46, 0.46]) box(0.6, 1.4, 0.075, x + dx, 2.35, zb - 0.1, glass);   /* each with a glazed panel */
+      box(2.0, 0.07, 0.09, x, 3.3, zb - 0.1, bar); box(0.07, 1.2, 0.09, x, 3.85, zb - 0.1, bar);   /* the transom and the fanlight's bar */
+      box(0.22, 0.3, 0.12, x, 4.9, zb - 0.06, trim);   /* the keystone */
+      box(2.3, 0.1, 0.5, x, 0.95, zb - 0.28, conc); };   /* the threshold */
+    const sash = (x, y, z, w, h, rows = 3, cols2 = 2) => {
+      box(w + 0.4, h + 0.4, 0.1, x, y, z + 0.03, trim);   /* the frame */
+      box(w, h, 0.12, x, y, z - 0.01, glass);
+      for (let i = 1; i < cols2; i++) box(0.05, h, 0.14, x - w / 2 + (w * i) / cols2, y, z - 0.03, bar);
+      for (let j = 1; j < rows; j++) box(w, 0.05, 0.14, x, y - h / 2 + (h * j) / rows, z - 0.03, bar);
+      box(w + 0.6, 0.12, 0.34, x, y - h / 2 - 0.26, z - 0.12, conc); };   /* the sill */
+    box(22.0, 0.22, 0.34, cx, 4.45, zb - 0.1, trim);   /* a string course between the doors and the loggia windows */
+    for (let i = 0; i < 5; i++) { const x = cx - 8 + i * 4; doorway(x); sash(x, 5.75, zb - 0.06, 1.7, 1.9, 3, 2); }
+    box(22.0, 0.22, 0.34, cx, 7.55, zb - 0.1, trim);   /* the loggia's cornice line */
+    for (let i = 0; i < 7; i++) sash(cx - 9 + i * 3, 9.5, zc - 0.34 - 0.06, 1.3, 1.5, 3, 2);   /* the top floor's windows */
     for (const dx of [-6, 0, 6]) { const f = jamaicaFlag(4.2, 1.2); f.position.set(cx + dx, 11.3, zc + 3.5); g.add(f); }   /* three flags on the roof */
     const beds = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 6, 5), mat(0xc4281f, 0.8), 160), M = new THREE.Matrix4(); let n = 0;
     for (const bx of [cx - 9.5, cx + 9.5]) { box(5.2, 0.25, 1.7, bx, 0.12, zc - 1.7, mat(0x4a3626, 1)); for (let k = 0; k < 80; k++) { M.makeTranslation(bx - 2.4 + (k % 20) * 0.25 + (k % 3) * 0.03, 0.34, zc - 2.4 + Math.floor(k / 20) * 0.4); beds.setMatrixAt(n++, M); } }   /* red-flowered beds */
