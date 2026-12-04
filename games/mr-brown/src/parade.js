@@ -14,7 +14,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
-import { makeCrow, makeFlier } from './yard.js';
+import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
 import { yardDog } from '../../../engine/dogs.js';
@@ -25,8 +25,9 @@ export function buildParade(root) {
   const g = new THREE.Group(); root.add(g);
   const box = (w, h, d, x, y, z, m, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+  const ROAD_Y = 0.012;   /* the road surface: anything lying on it stands on this, not on 0 (shoes, hats, the barrow and the coffin's wheels were 1.2 cm into the asphalt) */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [32, 18], [201, 179, 137]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, 0.012, 0); g.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, ROAD_Y, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
   const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0a9b8, 0x8fd0c4, 0xf3d56e, 0xa9c6ee, 0xf4efe2, 0xd96a52, 0xa6cf8f, 0xe3a566, 0xc9a8e0, 0x7fb5c9], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
@@ -113,7 +114,7 @@ export function buildParade(root) {
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
   for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['austinCambridge', -2.5, 2.95, Math.PI, 0xd8cfae],
     ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['austinCambridge', 9.5, 2.95, Math.PI + 0.06, 0xb9a46a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
-    const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
+    const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
   for (const [x, z, seed] of [[-24, -4.45, 21], [-5, -4.45, 22], [14, -4.45, 23], [-14, 4.45, 24], [5, 4.45, 25], [24, 4.45, 26]]) {
@@ -157,38 +158,111 @@ export function buildParade(root) {
   for (const sz of [-0.08, 0.08]) box(0.05, 0.34, 0.025, 0.78, 0.38, sz, spokeWood, coffin);
   box(0.62, 0.05, 0.16, 0.46, 0.55, 0, spokeWood, coffin);
   const crows = [];
-  /* a mourner's coat for a crow (the bird is 0.62 m tall, faces +z; its head and bill stand out of the collar, its legs below the hem): a lathed cloak, a white collar, two lapels and three brass buttons */
-  const coatFor = (colour) => {
-    const c = new THREE.Group(), cm = mat(colour, 0.85), prof = [[0.13, 0.135], [0.22, 0.15], [0.31, 0.172], [0.39, 0.16], [0.46, 0.12], [0.515, 0.08], [0.515, 0.0]].map(([y, r]) => new THREE.Vector2(r, y));
-    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), cm); body.scale.set(1.0, 1, 1.1); body.position.set(0, 0, -0.01); c.add(body);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), mat(0xeeeadf, 0.7)); collar.scale.z = 1.1; collar.position.set(0, 0.51, 0.0); c.add(collar);
-    for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.012), mat(colour === 0xb0362e ? 0x7d2018 : 0x14171f, 0.7)); lap.position.set(0.05 * sx, 0.37, 0.19); lap.rotation.set(-0.12, 0, -0.35 * sx); c.add(lap); }
-    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xc9a43a, 0.3, { metalness: 0.8 })); bt.position.set(0, 0.33 - i * 0.07, 0.205 - i * 0.004); c.add(bt); }
-    return c;
+  /* The three John Crows of the crowd's telling, dressed for a funeral: a coat cut to each bird's own shape, a top hat tipped on the crown of the head, and
+     rebuilt legs and feet gripping the lid (the scan's own feet were shredded, so the dressed birds use a copy cut off inside the coat: src/yard.js).
+     Everything is in the bird's own space (x right, y up from the feet, z forward; the bird is 0.62 tall) and is scaled with it.
+     The coat (owner, 4 December 2026: "the suits fitting a bit better") follows the scan's outline at every height (whenCrow gives it), 1.6 cm clear of the
+     feathers: open at the front for the neck, a high back and shoulders over the folded wings, cut away at the front and hanging in tails behind. */
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const NA = 48, NV = 18;
+  /* how the crows are dressed: 'cape' (a mourning cape over the shoulders and back, open in front, so the shape of the bird shows: owner, 4 December 2026,
+     "would it work better if it was more like a coat / cape so we could see the shape of the birds?") or 'coat' (a fitted coat, wings trimmed inside it) */
+  const CROW_DRESS = 'cape', CAPE_OPEN = 0.62;
+  const coatGeo = (S, cape = false) => {
+    const rows = S.rows.map((r) => ({ y: r.y, cx: r.cx, cz: r.cz, r: r.r.slice() })), NS = rows[0].r.length;
+    for (const R of rows) {   /* a direction the slice has no points in (the neck, left out on purpose, or a gap in the scan) takes its neighbours' reach */
+      const has = R.r.map((v) => v > 0.03); if (!has.some(Boolean)) continue;
+      for (let k = 0; k < NS; k++) if (!has[k]) { let a = 1, b = 1; while (!has[(k - a + NS) % NS]) a++; while (!has[(k + b) % NS]) b++; const ra = R.r[(k - a + NS) % NS], rb = R.r[(k + b) % NS]; R.r[k] = ra + (rb - ra) * a / (a + b); }
+      R.r = R.r.map((v, k) => Math.max(v, R.r[(k + 1) % NS], R.r[(k - 1 + NS) % NS]) * 0.5 + v * 0.5);   /* smoothed round, never pulled inside the feathers far */
+    }
+    const at = (y, th) => {   /* the reach of the body at height y in direction th, and the slice's middle */
+      const yy = Math.max(S.cut + 0.01, Math.min(rows[rows.length - 1].y, y)); let j = rows.findIndex((R) => R.y > yy); if (j < 1) j = j < 0 ? rows.length - 1 : 1;
+      const A = rows[j - 1], B = rows[j], f = Math.max(0, Math.min(1, (yy - A.y) / (B.y - A.y))), u = ((th / (2 * Math.PI)) * NS % NS + NS) % NS, k0 = Math.floor(u), k1 = (k0 + 1) % NS, g = u - k0;
+      const rA = A.r[k0] * (1 - g) + A.r[k1] * g, rB = B.r[k0] * (1 - g) + B.r[k1] * g;
+      return { r: rA * (1 - f) + rB * f, cx: A.cx * (1 - f) + B.cx * f, cz: A.cz * (1 - f) + B.cz * f };
+    };
+    /* each column of the coat: up the side from the hem to the shoulder line (WALL), then over the top in to a ring round the neck, laid on the height of
+       the back so the folded wings stay inside */
+    const WALL = 0.46, NC = 10, ring = { x: S.neck.x, y: cape ? S.neck.y + 0.01 : Math.max(S.neck.y, 0.515), z: S.neck.z, rx: S.neckR + 0.012, rz: (S.neckR + 0.012) * 0.88 }, NR = NV + NC;
+    const pos = [], idx = [];
+    const T0 = cape ? CAPE_OPEN : 0;   /* a cape is open at the front, from -T0 to T0 */
+    for (let i = 0; i <= NA; i++) { const th = T0 + (i / NA) * (2 * Math.PI - 2 * T0), ath = Math.abs(Math.atan2(Math.sin(th), Math.cos(th)));
+      const hem = cape ? 0.27 - 0.1 * sstep(1.2, 2.8, ath) : 0.085 - 0.045 * sstep(1.3, 2.7, ath);   /* a cape: to mid-side, lower behind; a coat: cut away in front, tails behind */
+      let wx = 0, wy = 0, wz = 0;
+      for (let j = 0; j <= NV; j++) { const y = hem + (WALL - hem) * (j / NV), B = at(y, th);
+        const r = B.r + 0.016 + (y < S.cut + 0.03 ? (S.cut + 0.03 - y) * 0.3 : 0);   /* clear of the feathers; below the body the tails hang a little out */
+        wx = B.cx + Math.sin(th) * r; wy = y; wz = B.cz + Math.cos(th) * r; pos.push(wx, wy, wz); }
+      const nx = ring.x + Math.sin(th) * ring.rx, nz = ring.z + Math.cos(th) * ring.rz;
+      for (let j = 1; j <= NC; j++) { const f = j / NC, e = 1 - (1 - f) * (1 - f), x = wx + (nx - wx) * e, z = wz + (nz - wz) * e, line = wy + (ring.y - wy) * Math.sqrt(f);   /* up quickly over the shoulder, then level in to the collar */
+        const back = S.backAt(x, z, cape), y = Math.max(line, back > 0 ? back + 0.018 : line);
+        pos.push(x, j === NC ? Math.max(ring.y, y - 0.004) : y, z); } }
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = (i + 1) * (NR + 1) + j; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return { g, at };
   };
-  for (const [cx, big, coat, ry] of [[-0.55, 1.7, 0x1f2430, -0.75], [0.55, 1.7, 0x1f2430, -0.45], [0, 1.2, 0xb0362e, 0.05]]) {
-    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, cx === 0 ? 0.08 : 0); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from: the bare red heads, collars and buttons face you */
-    c.add(coatFor(coat));
-    if (big > 1.5) { const top = new THREE.Group(), hm = mat(0x111116, 0.5); const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), hm); cyl.position.y = 0.055; const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), hm); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.059, 0.059, 0.02, 14), mat(0x6b6b74, 0.6)); band.position.y = 0.012; top.add(cyl, brim, band); top.position.set(0, 0.6, 0.1); top.rotation.x = -0.25; c.add(top); }
+  const dressCrow = (c, S, colour, facing) => {
+    const cm = mat(colour, 0.8, { side: THREE.DoubleSide }), { g, at } = coatGeo(S, CROW_DRESS === 'cape'), coat = new THREE.Mesh(g, cm); coat.name = 'crow coat'; c.add(coat);
+    const on = (th, y, out) => { const B = at(y, th); const r = B.r + 0.016 + out; return new THREE.Vector3(B.cx + Math.sin(th) * r, y, B.cz + Math.cos(th) * r); };
+    if (CROW_DRESS === 'coat') {
+    /* the lapels: silk facings laid on the coat from the collar down to the top button, wide at the top */
+    const fm = mat(facing, 0.45, { side: THREE.DoubleSide });
+    for (const sd of [-1, 1]) { const p = []; for (let j = 0; j <= 8; j++) { const y = 0.45 - j * 0.019, w = 0.3 * (1 - j / 8) + 0.03; const A = on(sd * 0.1, y, 0.007), B2 = on(sd * (0.1 + w), y, 0.007); if (sd < 0) p.push(B2, A); else p.push(A, B2); }
+      const lg = new THREE.BufferGeometry().setFromPoints(p), li = []; for (let j = 0; j < 8; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); lg.setIndex(li); lg.computeVertexNormals(); c.add(new THREE.Mesh(lg, fm)); }
+    }
+    /* a white shirt collar round the base of the neck, and three brass buttons down the front */
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(S.neckR + 0.006, S.neckR + 0.014, 0.034, 18, 1, true), mat(0xf2eee4, 0.7, { side: THREE.DoubleSide })); col.scale.z = 0.88; col.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.01, S.neck.z);   /* fitted round the neck as measured */
+    const shirt = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.007, 20), mat(0xf2eee4, 0.75, { side: THREE.DoubleSide })); shirt.rotation.x = -Math.PI / 2; shirt.scale.y = 0.88; shirt.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.022, S.neck.z); c.add(shirt);   /* the shirt closes the collar round the neck, so no gap shows inside it */ c.add(col);
+    const brass = mat(0xd9b444, 0.3, { metalness: 0.8 });
+    if (CROW_DRESS === 'coat') for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), brass); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
+    else {   /* the cape's clasp: a brass boss at each front edge just under the collar, and a short chain between them across the breast */
+      const ends = [-1, 1].map((sd) => { const B = at(0.45, sd * CAPE_OPEN), r = B.r + 0.02; return new THREE.Vector3(B.cx + Math.sin(sd * CAPE_OPEN) * r, 0.45, B.cz + Math.cos(sd * CAPE_OPEN) * r); });
+      for (const e of ends) { const bs = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), brass); bs.scale.z = 0.6; bs.position.copy(e); c.add(bs); }
+      const mid = ends[0].clone().add(ends[1]).multiplyScalar(0.5); mid.z += 0.008; mid.y -= 0.012; const curve = new THREE.QuadraticBezierCurve3(ends[0], mid, ends[1]);
+      c.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.0025, 5, false), brass)); }
+    mendCrow(c, S);
+  };
+  /* a black silk top hat, sat on the crown of the head and tipped to one side (owner, 4 December 2026: "the hats should be tipping on their head") */
+  const topHat = () => { const h = new THREE.Group(), hm = mat(0x111116, 0.45);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.029, 0.068, 16), hm); crown.position.y = 0.036; h.add(crown);
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(0.032, 16), hm); lid.rotation.x = -Math.PI / 2; lid.position.y = 0.07; h.add(lid);
+    const brim = new THREE.Mesh(new THREE.LatheGeometry([[0.026, 0.002], [0.043, 0.0], [0.053, 0.005], [0.055, 0.009], [0.051, 0.006], [0.028, 0.005]].map(([x, y]) => new THREE.Vector2(x, y)), 18), mat(0x111116, 0.45, { side: THREE.DoubleSide })); h.add(brim);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0295, 0.0292, 0.014, 16, 1, true), mat(0x4a4a52, 0.5)); band.position.y = 0.011; h.add(band);
+    return h; };
+  const hatOn = (h, S, tip) => { h.position.set(S.crown.x - Math.sin(tip) * 0.012, S.crown.y - 0.022, S.crown.z - 0.006);   /* pushed down onto the crown and over toward the tipped side, so the low edge of the brim rests on the head */ h.rotation.set(-0.2, 0, tip); h.userData.rest = { y: h.position.y, z: h.position.z, rx: -0.2, rz: tip }; };
+  const hats = [];
+  /* two tall crows in black and, in front of them, the Little Crow in red (owner, 4 December 2026: "red one is hard to make out": it now stands at the front
+     edge of the lid, larger than before, in a brighter red with black facings) */
+  for (const [cx, cz, big, coat, facing, ry, tip] of [[-0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.75, 0.5], [0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.45, -0.45], [0.02, 0.16, 1.4, 0xd0372b, 0x0b0b0d, 0.05, 0.5]]) {
+    const c = makeCrow({ dressed: true, trim: CROW_DRESS === 'coat' }); c.scale.setScalar(big); c.position.set(cx, 0.86, cz); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from */
+    const h = topHat(); c.add(h); hats.push(h);
+    whenCrow((S) => { dressCrow(c, S, coat, facing); hatOn(h, S, tip); });
     coffin.add(c); crows.push(c);
   }
-  /* the Little Crow (red coat, in the middle) takes off its hat and nods, the others turn to look */
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), mat(0x14141a)); hat.position.set(0, 0.66, 0.1); hat.rotation.x = -0.25; crows[2].add(hat);
+  const hat = hats[2];   /* the Little Crow lifts his hat and nods: "Excuse me. Do you know Mr Brown?" */
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
-  const shoe = new THREE.Group(); shoe.position.set(22, 0, 1.5); g.add(shoe);
+  const shoe = new THREE.Group(); shoe.position.set(22, ROAD_Y, 1.5); g.add(shoe);
   const barrow = new THREE.Group(), bwood = mat(0x7a5c3a), bmetal = mat(0x3d4a52, 0.5, { metalness: 0.5 });   /* an upturned market barrow: a deep tray, two long handles, two legs and an iron-tyred wheel */
   const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 0.34, 4, 1), bmetal); tray.rotation.y = Math.PI / 4; tray.scale.set(1.0, 1, 0.78); tray.position.set(0.05, 0.52, 0); barrow.add(tray);
   for (const sz of [-0.2, 0.2]) { box(1.5, 0.045, 0.045, -0.55, 0.34, sz, bwood, barrow); box(0.05, 0.34, 0.05, -1.25, 0.17, sz, bwood, barrow); }
   const bw = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 8, 18), mat(0x1c1c1e)); bw.position.set(0.78, 0.23, 0); barrow.add(bw);
   box(0.04, 0.04, 0.44, 0.78, 0.23, 0, bmetal, barrow);
-  barrow.rotation.y = 0.5; barrow.position.set(19.3, 0, -2.4); g.add(barrow);
+  barrow.rotation.y = 0.5; barrow.position.set(19.3, ROAD_Y, -2.4); g.add(barrow);
   for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
 
+  /* a small wheel's rut in dry road dust: a soft dark groove with pale pressed-up edges and a faint tread, drawn once and shared (owner's list, 4 December 2026: the old marks were thin dark strips) */
+  let rut = null;
+  const rutMat = () => { if (rut) return rut; const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x = cv.getContext('2d');
+    x.clearRect(0, 0, 512, 64);
+    const edge = x.createLinearGradient(0, 0, 0, 64); edge.addColorStop(0, 'rgba(226,208,170,0)'); edge.addColorStop(0.16, 'rgba(226,208,170,0.55)'); edge.addColorStop(0.3, 'rgba(60,48,36,0.55)'); edge.addColorStop(0.5, 'rgba(40,32,24,0.75)'); edge.addColorStop(0.7, 'rgba(60,48,36,0.55)'); edge.addColorStop(0.84, 'rgba(226,208,170,0.55)'); edge.addColorStop(1, 'rgba(226,208,170,0)');
+    x.fillStyle = edge; x.fillRect(0, 0, 512, 64);
+    x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(0,0,0,' + (0.15 + 0.3 * ((i * 37) % 10) / 10) + ')'; x.fillRect((i * 97) % 512, 18 + ((i * 53) % 28), 6 + (i % 4) * 5, 3); }   /* scuffs and gaps */
+    x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(30,24,18,0.35)'; x.lineWidth = 2; for (let i = 0; i < 512; i += 14) { x.beginPath(); x.moveTo(i, 26); x.lineTo(i + 6, 32); x.lineTo(i, 38); x.stroke(); }   /* the tread */
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return (rut = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); };
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
-  for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, 0.02, z); const m = box(len, 0.01, 0.07, len / 2, 0, 0, mat(0x2a2926, 1), pivot); tracks.add(pivot); strips.push({ pivot, len }); }
-  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow(), fl = makeFlier(); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, ROAD_Y + 0.004, z); const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.1), rutMat()); m.rotation.x = -Math.PI / 2; m.position.set(len / 2, 0, 0); m.renderOrder = 2; pivot.add(m); tracks.add(pivot); strips.push({ pivot, len }); }
+  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow({ dressed: true }), fl = makeFlier(); whenCrow((S) => mendCrow(real, S)); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
   /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
   /* a man's leather shoe: a rounded sole, a heel, a rounded upper with a dark opening and laces */
   const shoeMesh = (col = 0x4a3322) => { const sh = new THREE.Group(), lea = mat(col, 0.55), sol = mat(0x1e1712, 0.8);
@@ -201,15 +275,16 @@ export function buildParade(root) {
     return sh; };
   shoe.add(shoeMesh(0x5a3a22));   /* the shoe you look at in Chapter 3 */
   const litter = [];
-  const drop = (m, x, z, ry = 0) => { m.position.set(x, m.position.y, z); m.rotation.y = ry; m.visible = false; g.add(m); litter.push({ m, x }); };
+  const drop = (m, x, z, ry = 0) => { m.position.set(x, m.position.y + ROAD_Y, z); m.rotation.y = ry; m.visible = false; g.add(m); litter.push({ m, x }); };
   for (const [x, z, ry] of [[24, -1.4, 0.4], [23.6, 2.7, 2.0], [17.5, -0.4, 4.1], [14.2, 1.1, 1.2], [11.6, -2.3, 5.2], [9.4, 2.6, 0.2]]) { drop(shoeMesh([0x4a3322, 0x1c1a18, 0x6b3a22][Math.round(x) % 3]), x, z, ry); }
   for (const [x, z] of [[18.6, 1.8], [12.8, -1.7]]) { const hat = new THREE.Group(); const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 16), mat(0x8a7a5a)); brim.position.y = 0.01; hat.add(brim); const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.12, 14), mat(0x8a7a5a)); crown.position.y = 0.08; hat.add(crown); drop(hat, x, z); }
   { const bag = new THREE.Group(); box(0.3, 0.2, 0.1, 0, 0.1, 0, mat(0x6a2a2a, 0.7), bag); const hdl = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.008, 6, 14, Math.PI), mat(0x3a1a12)); hdl.position.y = 0.2; bag.add(hdl); box(0.31, 0.02, 0.105, 0, 0.17, 0, mat(0x4a1c1c, 0.7), bag); drop(bag, 15.8, -1.2, 0.8); }
   for (const [x, z] of [[19.2, -1.9], [19.5, -1.5], [19.8, -2.0]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); o.scale.y = 0.95; o.position.y = 0.09; drop(o, x, z); }
   const crowdRoot = new THREE.Group(); g.add(crowdRoot);   /* the game puts the running crowd in here */
   const reveal = {
-    tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, 0, -0.4); coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
-      { const hd = crows[2].getObjectByName('head'); if (hd) hd.rotation.z = Math.sin(k * Math.PI * 3) * 0.3; } hat.visible = k < 0.55 || k > 0.8; },
+    tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, ROAD_Y + 0.016, -0.4);   /* the tyres reach 1.5 cm below the axle line, so the whole coffin stands 2.8 cm up and the wheels rest on the road */ coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
+      { const up = sstep(0.55, 0.62, k) - sstep(0.74, 0.8, k), R = hat.userData.rest; crows[2].rotation.x = 0.14 * up;   /* the hat comes up off the head and forward, brim to you, while he bows; then back on */
+        if (R) { hat.position.y = R.y + 0.13 * up; hat.position.z = R.z + 0.07 * up; hat.rotation.x = R.rx + 0.9 * up; hat.rotation.z = R.rz * (1 - up); } } },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
     dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; c.userData.fl.visible = t < 0.999; c.userData.real.visible = t >= 0.999; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (i === 1) c.rotation.y = Math.PI + 1.3 * (1 - Math.max(0, Math.min(1, (k - 0.6) * 3)));   /* the middle one looks along the roof, then turns its whole body to look at you */ }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },

@@ -75,6 +75,7 @@ function setLight(mode) {
   const L = { noon: [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.6, [-14, 34, 10], 0x9fd0ea, 0xd6e6e8], dusk: [0xc9b8d8, 0x6a4a3a, 1.05, 0xff9a55, 1.5, [40, 9, -4], 0xd98c6a, 0xc99a82], morning: [0xfff0d8, 0xa88a60, 1.35, 0xffd9a0, 2.2, [30, 14, 8], 0xbcd9ea, 0xe6dcc8] }[mode];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]); scene.background.set(L[6]); scene.fog.color.set(L[7]);
   SH.relight();
+  scene.traverse((o) => { if (o.userData.shopGlass) { const lit = mode === 'dusk'; o.material.emissive.set(lit ? 0xffa845 : 0x000000); o.material.emissiveIntensity = lit ? 0.9 : 0; o.material.opacity = lit ? 0.7 : 0.35; } });   /* lit shop windows at dusk */
   const K = { noon: [0x3f86c9, 0xcfe3ee, 0, 0, 1], morning: [0x6aa5d6, 0xf3dfc4, 0, 0, 1], dusk: [0x3d3a6a, 0xf0a273, 0.25, 0.3, 0.7] }[mode]; sky.setSky(...K);
 }
 const setDusk = (on) => setLight(on ? 'dusk' : 'noon');
@@ -279,7 +280,7 @@ let crowdHat = null;
    onto its brim in the road, a little behind where it came off (t from 0 to 1) */
 function hatFly(t) {
   const H = crowdHat, r = H.owner.userData.run, x = r.x0 - r.dist * r.at, z = r.z0 + Math.sin(r.at * 30 + r.wob) * 0.5, y = 1.72 * H.owner.scale.y;
-  H.m.position.set(x + 1.8 * t, y * (1 - t) + 0.008 + Math.sin(Math.PI * t) * 0.55, z + 0.6 * t); H.m.rotation.set(Math.sin(Math.PI * t) * 2.4, 0.4 + t * 1.6, Math.sin(Math.PI * t * 2) * 0.8);
+  H.m.position.set(x + 1.8 * t, y * (1 - t) + 0.02 + Math.sin(Math.PI * t) * 0.55, z + 0.6 * t); H.m.rotation.set(Math.sin(Math.PI * t) * 2.4, 0.4 + t * 1.6, Math.sin(Math.PI * t * 2) * 0.8);
 }
 const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -417,8 +418,8 @@ function startChapter6() {
   closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); resetRipple(); setStage(60);
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
-function riff() {
-  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.value = 0.16; lp.connect(g); g.connect(c.destination);
+function riff(far = false) {
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(c.destination);
   const note = (f, t, d, type, v) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.value = f; e.gain.setValueAtTime(0, t0 + t); e.gain.linearRampToValueAtTime(v, t0 + t + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(e); e.connect(lp); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
   const bass = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42], beat = 0.62;
   bass.forEach((f, i) => { note(f, i * beat, beat * 0.9, 'sine', 0.9); note(f * 2, i * beat, 0.1, 'triangle', 0.25); });
@@ -488,7 +489,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+  if (DEV) { window.__mb = { setLight, setDusk, clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
       const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];
@@ -496,7 +497,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
         let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
         const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
         (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
-      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
+      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
@@ -602,7 +603,7 @@ async function devTests() {
     n += bad; out.push('AMBIENT ' + bad, ...lines);
   }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
-    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
+    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); p.m.visible = true; if (p.m.userData.anim) p.m.userData.anim.mx.update(0.3); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
   }
   if (test === 'layout' || all) {   /* open each UI state and check no two visible things overlap, nothing is cut off or off the screen (docs/TESTING.md). Run at 390x800, 667x375, 800x500 and 1280x720. */
     const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
@@ -639,7 +640,8 @@ function ambientSound(now, dt) {
   bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
-  if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
+  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) riff(true);   /* a shop radio, far off along the road, low and muffled */
+  else if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
 
@@ -681,6 +683,9 @@ function frame(t) {
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
   if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
+  /* Chapter 4: the four people on the quiet road at dusk do not stand like posts: now and then each shifts a foot or turns the head (a short clip, then back to the idle), never while you talk to them */
+  if (stage >= 40 && stage < 50 && quiet) for (const p of Object.values(P)) { if (p.place !== place || !p.m.visible || !p.m.userData.anim || !TALKS4[p.id] || (talking && talking.id === p.id)) continue;
+    p.fidgetAt = p.fidgetAt || t / 1000 + 2 + Math.random() * 5; if (t / 1000 < p.fidgetAt) continue; p.fidgetAt = t / 1000 + 6 + Math.random() * 8; const c = ['WeightShift', 'HeadTurn', 'WeightShift', 'Nod'][Math.floor(Math.random() * 4)]; p.m.userData.anim.play(c, true); }
   hintTick(quiet); ambientSound(t / 1000, dt);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);
