@@ -10,7 +10,10 @@ const LANE = ["aubrey", "lloyd", "vi"],
   LAWN = ["aubrey", "dodd", "reid", "deejay"],
   SHOP = ["shop", "aubrey"],
   BACK = ["aubrey", "lloyd"],
-  PLANT = ["khouri", "aubrey", "lloyd"];
+  PLANT = ["khouri", "aubrey", "lloyd"],
+  TUBBY = ["tubby", "lloyd"],
+  HALL = ["lloyd", "keeper"],
+  TODAY = ["zara", "worker"];
 export const STEPS = {
   /* 1. The lane (about 1950) */
   8: w("lane", "", "film", 9, { film: "lane", show: LANE }),
@@ -52,10 +55,35 @@ export const STEPS = {
   55: w("plant", "The presses run.", "film", 56, { film: "press", show: PLANT }),
   56: w("plant", "The presses run.", "playing", 57, { film: "press", show: PLANT }),
   57: t("plant", "Talk to Lloyd.", ["lloyd"], 58, { show: PLANT }),
-  58: w("plant", "The story so far.", "end", null, { end: true, show: PLANT }),
+  58: t("plant", "Talk to Mr Khouri.", ["khouri"], 60, { show: PLANT }),
+  /* 5. The missing voice (about 1970): King Tubby, seen (died 1989). The legend is kept apart from the record in the journal. */
+  60: t("tubby", "Talk to Mr Tubby in his repair shop.", ["tubby"], 61, { show: TUBBY, journal: "tubby" }),
+  61: l("tubby", "Look at the mixing board.", ["console"], 62, { show: TUBBY, journal: "dub" }),
+  62: t("tubby", "Talk to Lloyd about the record.", ["lloyd"], 63, { show: TUBBY }),
+  63: l("tubby", "Look at the one-off disc with no voice.", ["legend"], 64, { show: TUBBY, journal: "legend" }),
+  64: w("tubby", "The voice drops out.", "film", 65, { film: "dub", show: TUBBY }),
+  65: w("tubby", "The voice drops out.", "playing", 66, { film: "dub", show: TUBBY }),
+  66: t("tubby", "Talk to Mr Tubby.", ["tubby"], 70, { show: TUBBY }),
+  /* 6. The sound leaves home: a hall in London. Names only for Duke Vin and Kool Herc (none shown). */
+  70: t("hall", "Talk to Lloyd in the hall.", ["lloyd"], 71, { show: HALL }),
+  71: l("hall", "Look at the poster on the wall.", ["poster"], 72, { show: HALL, journal: "abroad" }),
+  72: d("hall", "Carry the amplifier to the speaker box.", ["hallamp"], 73, { show: HALL }),
+  73: w("hall", "The box is switched on.", "film", 74, { film: "abroad", show: HALL }),
+  74: w("hall", "The box is switched on.", "playing", 75, { film: "abroad", show: HALL }),
+  75: t("hall", "Talk to the hall keeper.", ["keeper"], 80, { show: HALL }),
+  /* 7. Back in 2026 */
+  80: t("today", "Talk to your granddaughter Zara.", ["zara"], 81, { show: TODAY }),
+  81: l("today", "Read the plaque about UNESCO.", ["plaque"], 82, { show: TODAY, journal: "unesco" }),
+  82: l("today", "Look at the pressing plant.", ["plantnow"], 83, { show: TODAY, journal: "tuffgong" }),
+  83: t("today", "Talk to the plant worker.", ["worker"], 84, { show: TODAY }),
+  84: w("today", "Tonight, a small sound.", "film", 85, { film: "clashnow", show: TODAY, journal: "clashnow" }),
+  85: w("today", "Tonight, a small sound.", "playing", 86, { film: "clashnow", show: TODAY }),
+  86: w("today", "What do you remember?", "quiz", 87, { show: TODAY }),
+  87: w("today", "The story is told.", "end", null, { end: true, show: TODAY }),
 };
 export const TASKS = {
   amp: { place: "lane", item: "amp", start: [-6.4, 0.93, -4.1, 0.2], from: [-5.6, -3.0], to: [5.6, 2.0], at: [5.6, 0.86, 0.2], label: "Pick up the amplifier", put: "Put the amplifier on the box" },
+  hallamp: { place: "hall", item: "amp", start: [-2.6, 0.86, 1.4, 0], from: [-2.2, 2.2], to: [0, -1.4], at: [0, 0.86, -3.3], label: "Pick up the amplifier", put: "Put the amplifier on the box" },
   blankdisc: { place: "backroom", item: "disc", start: [-2.2, 0.86, 1.3, 0], from: [-1.6, 1.9], to: [0.3, 0.6], at: [0.0, 0.93, -1.0], label: "Pick up the blank disc", put: "Put the disc on the machine" },
   master: { place: "plant", item: "disc", start: [-3.2, 0.86, 2.2, 0], from: [-3.0, 3.0], to: [-1.0, 0.2], at: [-0.8, 0.98, -1.6], label: "Pick up the master disc", put: "Put the disc by the press" },
 };
@@ -75,6 +103,11 @@ export const LOOKS = {
   },
 };
 Object.assign(LOOKS, {
+  console: { place: "tubby", at: [0.2, 0.3], label: "Look at the mixing board", title: "A home-built mixing board", view: V([0.4, 1.7, 0.6], [0, 1.0, -1.8], 40), sound: "valve", say: ["Rows of knobs, and faders that slide."], lines: ["An engineer can slide a voice down and bring it back.", "A little echo makes it ring through the room.", "No photograph of his board is used here. This is a general picture."], page: "dub" },
+  legend: { place: "tubby", at: [-1.4, 0.6], label: "Look at the disc", title: "A disc with no voice", view: V([-1.3, 1.5, 0.9], [-1.8, 1.0, -0.8], 40), sound: "tap", say: ["The label says the singer is on it. He is not."], lines: ["Some say a voice was left off by mistake, and the dancers loved it.", "Others say another engineer did it first.", "Nobody agrees. This is a story, not a fact."], page: "legend" },
+  poster: { place: "hall", at: [3.4, 0.0], label: "Look at the poster", title: "A dance in the hall", view: V([3.0, 1.6, 0.4], [4.4, 1.5, -0.4], 40), sound: "tap", say: ["BLUES DANCE, it says. Saturday."], lines: ["Jamaicans in England held dances like this.", "Some people say Duke Vin took a sound to London in the 1950s.", "In 1973 in the Bronx, a young man who came from Kingston played a big sound. That story is told in the journal."], page: "abroad" },
+  plaque: { place: "today", at: [-4.6, 1.5], label: "Read the plaque", title: "Reggae music of Jamaica", view: V([-4.6, 1.6, 1.8], [-6.0, 1.5, -0.2], 38), sound: "paper", say: ["A plaque by the door."], lines: ["In 2018 UNESCO listed reggae music of Jamaica.", "It named the music, and the people who make it."], page: "unesco" },
+  plantnow: { place: "today", at: [-0.2, 2.2], label: "Look at the plant", title: "A record plant today", view: V([-0.2, 1.8, 3.0], [0, 1.4, -3.0], 44), sound: "hum", say: ["The old plant is still working."], lines: ["Records are still pressed in Kingston.", "People like vinyl again.", "This plant is a general picture."], page: "tuffgong" },
   downbeat: { place: "lawn", at: [-6.2, 2.6], label: "Look at the Downbeat", title: "Sir Coxsone Downbeat", view: V([-6.2, 1.7, 3.2], [-9, 1.4, -1.5], 44), sound: "hum", say: ["A tall stack of speakers hums on the left."], lines: ["A sound system's name is its flag.", "Clement Dodd, called Coxsone, ran the Downbeat.", "Sources say it began about 1954."], page: "dodd" },
   trojan: { place: "lawn", at: [6.2, 2.6], label: "Look at the Trojan", title: "Duke Reid the Trojan", view: V([6.2, 1.7, 3.2], [9, 1.4, -1.5], 44), sound: "hum", say: ["Another stack of speakers answers on the right."], lines: ["Arthur Reid, called Duke, had a sound too.", "He had been a policeman before.", "Sources do not agree why it was called the Trojan."], page: "reid" },
   blank: { place: "shop", at: [0.4, 0.2], label: "Look at the record", title: "A record with no label", view: V([0.4, 1.5, 0.8], [0.4, 0.98, -1.5], 40), sound: "tap", say: ["The paper label has been rubbed off."], lines: ["A rare record could be kept secret this way.", "A rival could not read its name.", "The shop is made up. It has no name."], page: "labels" },

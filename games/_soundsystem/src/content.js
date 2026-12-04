@@ -18,10 +18,13 @@ export const CHAPTERS = [
   { id: "lane", name: "The Lane", year: "About 1950", first: 8, last: 17, place: "lane", caption: "A lane in Kingston, Jamaica · about 1950", intro: "Your uncle mends radios. Tonight the lane gets a sound of its own." },
   { id: "dogs", name: "The Big Dogs", year: "About 1955", first: 20, last: 30, place: "lawn", caption: "A dance lawn in Kingston · about 1955 (a made-up night)", intro: "Two big sounds meet on one lawn. The crowd will decide." },
   { id: "disc", name: "A Voice on a Disc", year: "About 1955", first: 40, last: 46, place: "backroom", caption: "The back room of an electronics shop, Kingston · after closing", intro: "A sound needs records nobody else has. Lloyd wants to make one." },
-  { id: "press", name: "The Press", year: "About 1957", first: 50, last: 58, place: "plant", caption: "A record pressing plant, Kingston · about 1957", intro: "One disc is one copy. To fill a dance, a record must be pressed." },
+  { id: "press", name: "The Press", year: "About 1957", first: 50, last: 59, place: "plant", caption: "A record pressing plant, Kingston · about 1957", intro: "One disc is one copy. To fill a dance, a record must be pressed." },
+  { id: "dub", name: "The Missing Voice", year: "About 1970", first: 60, last: 66, place: "tubby", caption: "A repair shop in Waterhouse, Kingston · about 1970", intro: "A record comes back with the singer missing. The dancers love it." },
+  { id: "abroad", name: "The Sound Leaves Home", year: "1950s to 1970s", first: 70, last: 75, place: "hall", caption: "A hall in London · the 1960s", intro: "Jamaicans move to England, and they take the sound with them." },
+  { id: "today", name: "Back in 2026", year: "2026", first: 80, last: 87, place: "today", caption: "A pressing plant in Kingston · today", intro: "Pearl is old now. Her granddaughter plays a small sound of her own." },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
-export const PEOPLE = { aubrey: "Uncle Aubrey", lloyd: "Cousin Lloyd", vi: "Miss Vi", deejay: "The deejay", dodd: "Mr Dodd", reid: "Mr Reid", shop: "The shopkeeper", khouri: "Mr Khouri" };
+export const PEOPLE = { aubrey: "Uncle Aubrey", lloyd: "Cousin Lloyd", vi: "Miss Vi", deejay: "The deejay", dodd: "Mr Dodd", reid: "Mr Reid", shop: "The shopkeeper", khouri: "Mr Khouri", tubby: "Mr Tubby", keeper: "The hall keeper", zara: "Zara", worker: "The plant worker" };
 const L = (who, text) => ({ who, text });
 export const TALK = {
   10: { aubrey: [L("Uncle Aubrey", "Pearl! Hold this wire. I mend radios at Motta's shop."), L("You", "What are you building, Uncle?"), L("Uncle Aubrey", "An amplifier, for the lane's own sound."), L("Uncle Aubrey", "Big sounds play across the city. Count C is one."), L("Uncle Aubrey", "We start small. But we start.")] },
@@ -42,10 +45,20 @@ Object.assign(TALK, {
   54: { khouri: [L("Mr Khouri", "Every press must be tested, or bad discs go out."), L("Mr Khouri", "Listen close. A good ear saves a good record."), L("Mr Khouri", "Your cousin's record sounds clean. Well done.")] },
   57: { lloyd: [L("Cousin Lloyd", "Our song, on a real record, Pearl!"), L("You", "Now the whole lane can hear it."), L("Cousin Lloyd", "And maybe more than the lane.")] },
 });
+Object.assign(TALK, {
+  60: { tubby: [L("Mr Tubby", "Come in. I mend radios and amplifiers."), L("You", "My uncle did the same."), L("Mr Tubby", "A good repairer knows how sound moves."), L("Mr Tubby", "That is all a sound system is.")] },
+  62: { lloyd: [L("Cousin Lloyd", "Our record's other side has no voice on it."), L("You", "Is that a mistake?"), L("Cousin Lloyd", "People dance to it anyway."), L("Cousin Lloyd", "They call it a version. They sing over it.")] },
+  66: { tubby: [L("Mr Tubby", "Take away a voice and you hear the band."), L("Mr Tubby", "Then someone else can fill the space."), L("You", "The dancers fill it too."), L("Mr Tubby", "That is the best part.")] },
+  70: { lloyd: [L("Cousin Lloyd", "Cold, Pearl. But the hall is warm tonight."), L("Cousin Lloyd", "We came for work. We brought our music."), L("Cousin Lloyd", "A box, some records, and a friend with a hall.")] },
+  75: { keeper: [L("The hall keeper", "That box rattles my windows."), L("The hall keeper", "But the whole street is smiling."), L("The hall keeper", "Come again on Saturday.")] },
+  80: { zara: [L("Zara", "Gran! My sound is ready for tonight."), L("You", "A small sound, like ours was."), L("Zara", "It plays old records and new ones."), L("Zara", "I made a version of Yard Light.")] },
+  83: { worker: [L("The plant worker", "We still press records here."), L("The plant worker", "People want vinyl again."), L("The plant worker", "Plates close, and a record comes out.")] },
+});
 export const FLAVOUR = {
   aubrey: ["Mind the wire, Pearl.", "A good amplifier is patient work."],
   lloyd: ["La la la... not yet.", "I need the right words."],
   vi: ["Lovely evening for a dance.", "Mind the children near the box."],
+  tubby: ["Mind the soldering iron."], keeper: ["Mind the floor."], zara: ["Listen to this bass."], worker: ["Careful, it is hot."],
   dodd: ["Come again soon."], reid: ["Listen to that bass."], deejay: ["Hands up, everybody!"], shop: ["Browse all you like."], khouri: ["Mind the hot press."],
 };
 const ATLAS = "Learn more at the Jamaica Music Atlas (opens a grown-up's website in a new tab): ";
@@ -63,6 +76,13 @@ export const SOURCES = {
   atlasPressing: { name: ATLAS + "Vinyl pressing in Jamaica", url: "https://jamaicamusicatlas.com/entity/concept/jamaican-vinyl-pressing-infrastructure" },
   atlasMotta: { name: ATLAS + "Stanley Motta's studio", url: "https://jamaicamusicatlas.com/entity/studio/stanley-motta-studio" },
   khouriNlj: { name: "National Library of Jamaica, Kenneth Khouri (1917 to 2003)", url: "https://nlj.gov.jm/?p=27883" },
+  atlasTubby: { name: ATLAS + "King Tubby", url: "https://jamaicamusicatlas.com/entity/person/king-tubby" },
+  atlasTubbyShop: { name: ATLAS + "King Tubby's repair shop", url: "https://jamaicamusicatlas.com/entity/business/king-tubbys-repair-shop" },
+  atlasTubbyBoard: { name: ATLAS + "King Tubby's mixing board", url: "https://jamaicamusicatlas.com/entity/technology/king-tubbys-mixing-board" },
+  atlasSchool: { name: ATLAS + "King Tubby's school of engineers", url: "https://jamaicamusicatlas.com/story/king-tubbys-school-of-engineers" },
+  atlasTuffGong: { name: ATLAS + "Tuff Gong vinyl pressing plant", url: "https://jamaicamusicatlas.com/entity/technology/tuff-gong-vinyl-pressing-plant" },
+  atlasReissue: { name: ATLAS + "Vinyl pressing, reissue and export", url: "https://jamaicamusicatlas.com/story/vinyl-pressing-reissue-and-export" },
+  unesco: { name: "UNESCO: Reggae music of Jamaica (2018)", url: "https://ich.unesco.org/en/RL/reggae-music-of-jamaica-01398" },
   stolzoff: { name: "Norman Stolzoff, Wake the Town and Tell the People: Dancehall Culture in Jamaica (Duke University Press, 2000)", url: "https://www.dukeupress.edu/wake-the-town-and-tell-the-people" },
   soundsystem: { name: "Sound system (Jamaican) (Wikipedia)", url: "https://en.wikipedia.org/wiki/Sound_system_(Jamaican)" },
 };
@@ -82,17 +102,31 @@ JOURNAL.push(
   { id: "press", title: "The pressing plant", simple: ["A press squeezes hot material between two metal plates to make a record.", "A good plant tests every batch. A click or hiss means a bad press.", "Ken Khouri ran a plant in Kingston."], deeper: ["Ken Khouri (1917 to 2003) pressed records in Kingston. His company, Federal, moved to Marcus Garvey Drive in 1957, sources say.", "One account says a master was cut on Monday and discs were ready on Thursday.", "The words Mr Khouri says are imagined everyday words. The plant here is a general picture."], source: "atlasKhouri" },
   { id: "testpress", title: "The test pressing", simple: ["A test pressing is the first copy. Someone listens for faults.", "If it clicks or hisses, the batch is not sent out.", "The test in this game is made up for you."], deeper: ["The sounds in the test are made in code. They are not a real record."], source: "atlasPressing" },
 );
+JOURNAL.push(
+  { id: "tubby", title: "King Tubby", simple: ["Osbourne Ruddock, called King Tubby, fixed radios and amplifiers in Kingston.", "He built a sound system, and a studio, in Waterhouse.", "He lived from 1941 to 1989."], deeper: ["The words Mr Tubby says in this game are imagined everyday words.", "Sources say he started Tubby's Hometown Hi-Fi in 1968, and that the deejay U-Roy worked with him.", "His trade, repair, mirrors Uncle Aubrey's in this game. Aubrey is made up."], source: "atlasTubby" },
+  { id: "dub", title: "Versions and dub", simple: ["A version is a record with the singer taken out, or turned down.", "Deejays talked and singers sang over it.", "Dub is music made by changing a recording."], deeper: ["By 1971, sources say, producers pressed versions on the B-sides of records.", "An engineer's mixing board could drop out the voice and bring it back with echo.", "Dub grew out of this. People still make it today."], source: "atlasTubbyBoard" },
+  { id: "legend", title: "The missing voice: legend and record", simple: ["One story says a singer was left off a disc by mistake, and the dancers loved it.", "Nobody agrees who first did it.", "So the game tells it as a story, and not as a fact."], deeper: ["The story is often told about a one-off disc at Treasure Isle in 1968. Other people say King Tubby or U-Roy did it first. Bunny Lee said Ruddy Redwood first played versions.", "We keep the legend apart from the record: no source we read settles it."], source: "atlasSchool" },
+  { id: "abroad", title: "The sound goes abroad", simple: ["Many Jamaicans moved to England and North America after the 1940s.", "They took their music and their sound systems with them.", "Halls, basements and streets became new dance places."], deeper: ["One source says Duke Vin, a selector from the Tom the Great Sebastian crew, took a sound to London in the 1950s. This is still to check at source.", "In the Bronx in 1973, DJ Kool Herc, who had moved from Kingston, played with a big sound. One account gives 11 August 1973 for his first party. These are names only in this game, and this is still to check."], source: "stolzoff" },
+  { id: "tuffgong", title: "The plant today", simple: ["Records are still pressed in Kingston.", "People like vinyl again.", "The plant in this game is a general picture."], deeper: ["Reports say the Tuff Gong plant on Marcus Garvey Drive was to reopen. Dates differ, so we have not given one.", "Ken Khouri sold his plant to Bob Marley's company in 1980 or 1981, sources differ."], source: "atlasTuffGong" },
+  { id: "unesco", title: "Reggae and the world", simple: ["In 2018 UNESCO listed reggae music of Jamaica as part of the world's living heritage.", "It named the music, and the people who make it."], deeper: ["UNESCO inscribed it in November 2018.", "Sound systems and their dances are part of that culture."], source: "unesco" },
+  { id: "clashnow", title: "Sound clash today", simple: ["Sounds still play against each other.", "Some are big. Some are one person with a small speaker.", "The idea is the same: records, skill and a crowd."], deeper: ["One source says a modern clash has rounds with names such as juggling, tune fe tune and dub fe dub. That is still to check.", "In this game the night is made up and nobody is hurt."], source: "atlasReissue" },
+);
 export const CARDS = {
   lane: { title: "A lane in Kingston", lines: ["It is evening, about 1950.", "Your uncle has built an amplifier.", "Tonight the lane hears it for the first time."], scary: false },
+  dub: { title: "The voice drops out", lines: ["A voice fades. The band stays.", "The dancers sing it themselves."], scary: false },
+  abroad: { title: "The hall in London", lines: ["A box, some records, and a friend with a hall.", "A new street learns the sound."], scary: false },
+  clashnow: { title: "Tonight, a small sound", lines: ["Zara plays records, old and new.", "The sound goes on."], scary: false },
   clash: { title: "The lawn decides", lines: ["Two sounds play in turn.", "The crowd moves to the one it likes.", "Nobody is hurt. The loudest cheer wins."], scary: false },
   press: { title: "The presses run", lines: ["The plates close on the hot discs.", "Records come out, one by one."], scary: false },
   voice: { title: "A voice on a disc", lines: ["Lloyd sings into the microphone.", "The cutting machine makes the grooves."], scary: false },
   dance: { title: "The lane dances", lines: ["The box plays, and the lane comes out.", "Glorious Top Hi-Fi has its first night."], scary: false },
-  end: { title: "Wax and Bass: so far", lines: ["A lane built a sound.", "A rival pushed it on, a voice went on a disc,", "and a press made many copies.", "More chapters are still being made."] },
+  end: { title: "Wax and Bass", lines: ["A lane built a sound.", "A rival pushed it on, a voice went on a disc,", "a press made copies, and the sound crossed the sea.", "Today a new sound plays."] },
 };
 export const QUIZ = {
   title: "What do you remember?",
   items: [
+    { q: "What is a version?", opts: [{ t: "A record with the singer taken out", ok: true }, { t: "A louder speaker" }, { t: "A cover for a disc" }], why: "Deejays and singers could then add their own words." },
+    { q: "Why must a test pressing be listened to?", opts: [{ t: "To catch clicks and hiss", ok: true }, { t: "To name the record" }, { t: "To warm the press" }], why: "A bad one must not go out." },
     { q: "What does an amplifier do?", opts: [{ t: "Makes a small sound big", ok: true }, { t: "Makes a record spin" }, { t: "Cuts a disc" }], why: "A sound system needs a strong one, so the music carries across a lane." },
   ],
 };
@@ -143,5 +177,26 @@ export const FILMS = {
     captions: [[0.5, "The presses run.", "press-0_5"], [7, "Hot discs are squeezed between the plates.", "press-7"], [14, "Records come out, one by one.", "press-14"]],
     shots: [{ t: 0, p: [0, 2.4, 3.5], look: [0, 1.1, -1.5] }, { t: 7, p: [-2, 1.5, -0.5], look: [-3, 1.0, -2.4] }, { t: 14, p: [2, 1.6, 0.5], look: [3, 1.0, -2] }],
     fov: [[0, 48], [7, 38], [14, 42]], acts: [], sounds: [[0.3, "begin"], [2, "hum"], [7, "valve"]], duration: 20,
+  },
+  dub: {
+    place: "tubby", next: 66, journal: "dub", title: "The voice drops out",
+    read: ["An engineer at a mixing board can take a singer's voice out of a recording, and bring it back with echo.", "Dancers sang the missing words themselves."],
+    captions: [[0.5, "A record plays in the repair shop.", "dub-0_5"], [7, "The voice drops out. The band stays.", "dub-7"], [14, "The echo rolls round the room.", "dub-14"]],
+    shots: [{ t: 0, p: [0, 1.9, 2.6], look: [0, 1.1, -1.8] }, { t: 7, p: [-0.8, 1.5, -0.4], look: [0, 1.0, -1.8] }, { t: 14, p: [1.2, 1.7, 1.0], look: [-1, 1.4, -2] }],
+    fov: [[0, 48], [7, 36], [14, 42]], acts: [], sounds: [[0.3, "begin"], [3, "hum"], [7, "valve"]], duration: 20,
+  },
+  abroad: {
+    place: "hall", next: 75, journal: "abroad", title: "The hall in London",
+    read: ["Many Jamaicans moved to England. They took their records, and their love of a big sound, into halls and houses."],
+    captions: [[0.5, "A hall in London, the 1960s.", "abroad-0_5"], [7, "A box, some records, and a friend with a hall.", "abroad-7"], [14, "The street learns the sound.", "abroad-14"]],
+    shots: [{ t: 0, p: [0, 2.6, 4.6], look: [0, 1.4, -2] }, { t: 7, p: [-1.5, 1.6, 1.5], look: [0, 1.0, -3] }, { t: 14, p: [2, 2.0, 3], look: [0, 1.2, -1] }],
+    fov: [[0, 50], [7, 38], [14, 44]], acts: [], sounds: [[0.3, "begin"], [7, "valve"]], duration: 20,
+  },
+  clashnow: {
+    place: "today", next: 86, journal: "clashnow", title: "Tonight, a small sound",
+    read: ["Zara plays a small sound with old records and new ones. The sound goes on."],
+    captions: [[0.5, "Tonight Zara plays a small sound.", "clashnow-0_5"], [7, "Old records and new ones.", "clashnow-7"], [14, "The sound goes on.", "clashnow-14"]],
+    shots: [{ t: 0, p: [0, 2.6, 6], look: [3, 1.2, -1] }, { t: 7, p: [3, 1.6, 2.5], look: [4.6, 1.0, -0.4] }, { t: 14, p: [0, 2.6, 6], look: [0, 3, -5] }],
+    fov: [[0, 48], [7, 36], [14, 46]], acts: [], sounds: [[0.3, "begin"], [7, "valve"]], duration: 20,
   },
 };

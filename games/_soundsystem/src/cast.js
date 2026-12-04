@@ -9,6 +9,10 @@ export const CAST = {
   reid: { base: "wr_porter48", sex: "m", who: "Mr Reid", idle: "IdleM" },
   deejay: { base: "wr_lionel48", sex: "m", who: "The deejay", idle: "IdleM" },
   shop: { base: "wr_may48", sex: "f", who: "The shopkeeper" },
+  tubby: { base: "wr_sam62", sex: "m", who: "Mr Tubby", idle: "IdleM" },
+  keeper: { base: "wr_sam48", sex: "m", who: "The hall keeper", idle: "IdleM" },
+  zara: { base: "wr_anita18", sex: "f", who: "Zara" },
+  worker: { base: "wr_asha18", sex: "f", who: "The plant worker" },
   khouri: { base: "wr_gray48", sex: "m", who: "Mr Khouri", idle: "IdleM" },
 };
 export const CROWD = {

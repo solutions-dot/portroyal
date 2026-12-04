@@ -285,7 +285,70 @@ function plant() {
   Q.keepOff = [{ at: [-1, -0.5], r: 1.3 }, { at: [3.4, 0], r: 1.2 }];
   return Q;
 }
-const builders = { lane, lawn, shop, backroom, plant };
+
+function mixer() {
+  const g = grp();
+  box(1.6, 0.3, 0.8, solid(0x3a3d3f, 0.5, 0.4), 0, 0.15, 0, g);
+  box(1.5, 0.04, 0.7, solid(0x2a2c2e, 0.5, 0.3), 0, 0.32, -0.02, g).rotation.x = -0.2;
+  for (let i = 0; i < 8; i++) { cyl(0.025, 0.025, 0.05, solid(0xd8d0b8, 0.4), -0.6 + i * 0.17, 0.38, 0.08, g, 10); box(0.02, 0.1, 0.02, solid(0xb8963c, 0.4, 0.7), -0.6 + i * 0.17, 0.36, -0.12, g); }
+  return g;
+}
+function tubby() {
+  const Q = base("tubby", [-3.2, -2.5, 3.2, 2.5], [0, 1.9, 0]);
+  interior(Q, -3.5, -3, 3.5, 3, 2.7, null, 0xbdb49a);
+  Q.view = { pos: [0, 1.8, 2.6], look: [0, 1.2, -2.2] };
+  solid1(Q, P.table(2.0, 0.9, 0.9), 0, -1.8, 2.1, 1.0);
+  const m = mixer(); m.position.set(0, 0.93, -1.8); Q.group.add(m);
+  solid1(Q, P.table(0.9, 0.6, 0.82), -1.8, 0.6, 1.0, 0.7);
+  const dd = P.disc("#d9c58a"); dd.position.set(-1.8, 0.86, 0.6); Q.group.add(dd);
+  for (const x of [-2.6, 2.6]) solid1(Q, P.speakerBox(0.9), x, -2.4, 1.0, 0.7);
+  add(Q, S.workbench(), 2.2, 0.4, 0, -Math.PI / 2); wall(Q, 2.6, 0.4, 0.8, 1.9);
+  for (const [x, y] of [[-1.4, 1.55], [-0.9, 1.55], [1.2, 1.55]]) { const r = S.wireless(false); r.position.set(x, y, -2.85); Q.group.add(r); }
+  person(Q, "tubby", "tubby", 1.1, -0.6, face(1.1, -0.6, 0, -1.8), { kind: "watch", at: [0, -1.8], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "lloyd", "lloyd", -0.5, 0.7, face(-0.5, 0.7, 0, -1.8), { kind: "watch", at: [0, -1.8], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
+  Q.keepOff = [{ at: [0, -0.4], r: 1 }];
+  return Q;
+}
+function hall() {
+  const Q = base("hall", [-4.2, -3.2, 4.2, 3.2], [0, 2.6, 0]);
+  interior(Q, -4.5, -3.6, 4.5, 3.6, 3.2, null, 0xc8c0a8);
+  Q.view = { pos: [0, 2.0, 3.2], look: [0, 1.3, -3] };
+  const sound = laneSound(Q); add(Q, sound, 0, -3.1, 0, 0); wall(Q, 0, -3.1, 3.8, 1.0);
+  add(Q, S.poster("BLUES DANCE", 0.9, 1.2, "#2f5a6a"), 4.4, -0.4, 1.5, -Math.PI / 2);
+  solid1(Q, P.table(0.8, 0.6, 0.82), -2.6, 1.4, 0.9, 0.7);
+  const a = P.dynamic(P.amp({ lit: false })); a.scale.setScalar(0.95); a.position.set(-2.6, 0.86, 1.4); Q.group.add(a); Q.items.amp = a;
+  person(Q, "lloyd", "lloyd", -1.4, 0.4, face(-1.4, 0.4, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
+  person(Q, "keeper", "keeper", 2.6, 0.8, face(2.6, 0.8, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  const looks = ["wr_kman48", "wr_kwoman48", "wr_lwoman48", "wr_lman48"];
+  looks.forEach((l, i) => crowd(Q, l, -2.4 + i * 1.6, -0.6 + (i % 2) * 1.6, face(0, 0, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] }));
+  Q.keepOff = [{ at: [0, -2], r: 1.2 }];
+  return Q;
+}
+function today() {
+  const Q = base("today", [-8.5, -6.5, 8.5, 7.5], [0, 6.0, 0]);
+  Q.floor = "stone";
+  Q.beds = { crowd: 0.02, wind: 0.02 };
+  Q.light = { top: 0x5a98cc, hor: 0xf2e2c4, fog: [0xe6dcc4, 120, 700], sun: [0xffe2b0, 2.3, 40, 38, 20], hemi: [0xfff4e0, 0x8a9a98, 2.4] };
+  Q.view = { pos: [0, 3.0, 8], look: [0, 2, -4] };
+  ground(Q, std(T.concrete([40, 40])), 700);
+  add(Q, S.dockShed(14, 7, 5.2, [170, 168, 158]), 0, -6.6, 0, 0); wall(Q, 0, -6.6, 14, 7);
+  const sign = P.label("RECORD PRESSING PLANT", 6, 0.7, "#f0e6c8", "#2a1a10", "bold"); sign.position.set(0, 4.8, -2.95); Q.group.add(sign);
+  add(Q, S.hillside(160, 60, 20, 5), 0, -48);
+  add(Q, S.zincFence(18, 2.0, 41), -9, 8.0); wall(Q, 0, 8, 18, 0.3);
+  wall(Q, -8.8, 0.5, 0.3, 15); wall(Q, 8.8, 0.5, 0.3, 15);
+  const plaque = P.label("REGGAE MUSIC OF JAMAICA, 2018", 1.4, 0.7, "#2f2f30", "#e8d8a0", "bold"); plaque.position.set(-6.0, 1.5, -2.9); Q.group.add(plaque);
+  box(0.1, 1.6, 0.1, solid(0x4a3626, 0.9), -6.7, 0.8, -2.9, Q.group); box(0.1, 1.6, 0.1, solid(0x4a3626, 0.9), -5.3, 0.8, -2.9, Q.group); wall(Q, -6.0, -2.9, 1.6, 0.3);
+  /* Zara's small sound: one box and a table, a different shape from the lane's */
+  solid1(Q, P.speakerBox(0.8), 4.6, -0.8, 0.9, 0.6); solid1(Q, P.table(1.4, 0.7, 0.85), 3.2, -0.8, 1.5, 0.8);
+  const d1 = P.disc("#c04a3a"); d1.position.set(3.0, 0.88, -0.8); Q.group.add(d1);
+  add(Q, mangoTree(6, 52), 7.4, -2.5); wall(Q, 7.4, -2.5, 0.8, 0.8);
+  person(Q, "zara", "zara", 2.4, 0.6, face(2.4, 0.6, 3.2, -0.8), { kind: "watch", at: [3.2, -0.8], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [5, 9] });
+  person(Q, "worker", "worker", -1.6, -2.0, face(-1.6, -2.0, 0, 1), { kind: "watch", at: [0, 1], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  crowd(Q, "wr_kgirl48", 0, 3, 0, { kind: "play", area: [-4, 1, 4, 6], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
+  Q.keepOff = [{ at: [3.2, -0.8], r: 1.4 }, { at: [-1.6, -2], r: 1.2 }];
+  return Q;
+}
+const builders = { lane, lawn, shop, backroom, plant, tubby, hall, today };
 export const PLACE_IDS = Object.keys(builders);
 export function buildPlace(id, opts = {}) {
   const Q = builders[id](opts);
