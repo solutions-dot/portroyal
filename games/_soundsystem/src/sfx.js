@@ -39,4 +39,31 @@ export function ampRounds() {
     },
   }));
 }
-export const SOUND_GAMES = { amp: ampRounds };
+/* the test pressing game (chapter 4): three pressings play one after another; one has clicks and hiss. Pick the bad one. Made in code, not a real record. */
+function pressing(bad, dur = 1.1) {
+  if (!live()) return;
+  tone(330, 330, dur, "triangle", 0.06, 0, 0);
+  tone(495, 495, dur, "sine", 0.03, 0, 0.05);
+  noiseHit(6000, 0.5, dur, bad ? 0.07 : 0.006, 0, 0);
+  if (bad) for (const d of [0.15, 0.42, 0.7, 0.93]) noiseHit(3000, 2, 0.02, 0.2, 0, d);
+}
+export function pressRounds() {
+  return [2, 0].map((badAt) => ({
+    name: "Which pressing is bad?",
+    choices: [{ key: "a", label: "A" }, { key: "b", label: "B" }, { key: "c", label: "C" }],
+    items: ["a", "b", "c"].map((x) => ({ cls: "t", text: x.toUpperCase(), key: x })),
+    expect: ["abc"[badAt]],
+    listenTip: "Listen to the three pressings.",
+    answerTip: "Which one clicks and hisses?",
+    wrongTip: "Not quite. Listen again.",
+    replayOnWrong: true,
+    doneTip: "Good ears. That one is thrown out.",
+    async listen({ lit, alive, ts }) {
+      for (let i = 0; i < 3 && alive(); i++) {
+        setTimeout(() => { if (alive()) { pressing(i === badAt); lit(i, 1100 * ts, i === badAt ? "Click, hiss" : "Clean"); } }, i * 1500 * ts);
+      }
+      await new Promise((r) => setTimeout(r, 4500 * ts + 150));
+    },
+  }));
+}
+export const SOUND_GAMES = { amp: ampRounds, press: pressRounds };

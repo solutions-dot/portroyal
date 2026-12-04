@@ -163,7 +163,129 @@ function lane() {
   Q.films.lane = () => {};
   return Q;
 }
-const builders = { lane };
+
+/* ---------- helpers for the rooms ---------- */
+function interior(Q, x0, z0, x1, z1, h, floor, wallTint) {
+  Q.indoor = true;
+  Q.floor = "wood";
+  Q.beds = { room: 0.06, crowd: 0 };
+  Q.light = { top: 0x9ab0b8, hor: 0xf0d6a8, fog: [0xdcc8a0, 40, 200], sun: [0xffd49a, 1.2, -30, 22, 10], hemi: [0xffeed0, 0x8a7656, 2.3], fill: 1.4 };
+  const t = 0.12, W = (a, b, c, d) => ({ line: [a, b, c, d] });
+  Q.group.add(S.room({ x0, z0, x1, z1, h, floor: floor || S.buildingMat("wood", { tint: 0x8a6a48 }), wall: solid(wallTint || 0xe2d6b4, 1), cornice: true,
+    walls: [W(x0, z0, x1, z0), W(x1, z0, x1, z1), W(x1, z1, x0, z1), W(x0, z1, x0, z0)] }));
+  Q.walls.push([x0 - t, z0 - t, x1 + t, z0 + t], [x0 - t, z1 - t, x1 + t, z1 + t], [x0 - t, z0 - t, x0 + t, z1 + t], [x1 - t, z0 - t, x1 + t, z1 + t]);
+  { const l = S.pendant(h, {}); l.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); Q.group.add(l); }
+}
+function stack(w = 2) {
+  const g = grp();
+  for (const x of [-0.55, 0.55]) for (const y of [0, 1.05]) { const sp = P.speakerBox(1); sp.scale.setScalar(0.95); sp.position.set(x, y, 0); g.add(sp); }
+  return g;
+}
+function mic() {
+  const g = grp(), m = solid(0x2a2a2a, 0.5, 0.4);
+  cyl(0.18, 0.2, 0.03, m, 0, 0.015, 0, g, 14);
+  cyl(0.012, 0.012, 1.4, m, 0, 0.72, 0, g, 8);
+  cyl(0.035, 0.03, 0.14, solid(0x8a8a86, 0.4, 0.6), 0, 1.47, 0, g, 12);
+  return g;
+}
+function turntable() {
+  const g = grp();
+  box(0.7, 0.14, 0.6, solid(0x5a5a58, 0.5, 0.5), 0, 0.07, 0, g);
+  cyl(0.24, 0.24, 0.02, P.IRON, -0.05, 0.15, 0, g, 24);
+  cyl(0.02, 0.02, 0.4, solid(0xb8b8b0, 0.3, 0.8), 0.28, 0.34, -0.12, g, 8);
+  box(0.3, 0.03, 0.03, solid(0xb8b8b0, 0.3, 0.8), 0.14, 0.52, -0.12, g);
+  return g;
+}
+function pressMachine() {
+  const g = grp(), iron = solid(0x3a3d3f, 0.55, 0.5), red = solid(0x8a2a22, 0.6, 0.2);
+  box(1.3, 0.9, 0.9, iron, 0, 0.45, 0, g);
+  box(1.0, 0.12, 0.7, solid(0xb8b8b0, 0.3, 0.8), 0, 0.96, 0, g);
+  box(1.0, 0.12, 0.7, solid(0xb8b8b0, 0.3, 0.8), 0, 1.5, 0, g);
+  for (const x of [-0.55, 0.55]) cyl(0.05, 0.05, 0.9, solid(0x9a9a94, 0.3, 0.8), x, 1.2, -0.3, g, 8);
+  box(1.3, 0.18, 0.9, iron, 0, 1.9, 0, g);
+  cyl(0.15, 0.15, 0.4, red, 0, 1.68, 0, g, 12);
+  return g;
+}
+function lawn() {
+  const Q = base("lawn", [-13.5, -8.5, 13.5, 11.5], [0, 9.0, 0]);
+  Q.floor = "dirt";
+  Q.beds = { crowd: 0.1, wind: 0.02 };
+  Q.light = { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.5, 60, 40, -30], hemi: [0x8c9cc0, 0x4a4036, 2.2], fill: 1.8 };
+  Q.view = { pos: [0, 3.0, 10.5], look: [0, 1.6, -2] };
+  ground(Q, std(T.dirt([30, 30], [120, 96, 70])), 700);
+  add(Q, S.zincFence(28, 2.2, 21), -14, -9, 0);
+  wall(Q, 0, -9, 28, 0.3);
+  add(Q, S.zincFence(24, 2.2, 22), -14, 11.8, 0, 0); add(Q, S.zincFence(14, 2.2, 23), 0, 11.8);
+  wall(Q, -9, 12, 10, 0.3); wall(Q, 7, 12, 14, 0.3);
+  add(Q, S.zincFence(21, 2.2, 24), -14, -9, 0, Math.PI / 2); add(Q, S.zincFence(21, 2.2, 25), 14, 12, 0, -Math.PI / 2);
+  wall(Q, -14, 1.5, 0.3, 21); wall(Q, 14, 1.5, 0.3, 21);
+  add(Q, S.hillside(150, 60, 22, 8), 0, -40);
+  /* the two sounds face each other across the lawn; each has a table of records; the made-up night, real names (docs/games/soundsystem.md) */
+  for (const [x, name, ry] of [[-9.5, "DOWNBEAT", 0.25], [9.5, "TROJAN", -0.25]]) {
+    solid1(Q, stack(), x, -3.4, 2.4, 1.0, ry);
+    const lab = P.label(name, 2.2, 0.4, "#f0e6c8", "#2a1a10", "bold"); lab.position.set(x, 2.7, -2.9); lab.rotation.y = ry; Q.group.add(lab);
+    for (const dx of [-1.0, 1.0]) box(0.06, 0.6, 0.06, solid(0x4a3626, 0.9), x + dx, 2.4, -3.3, Q.group);
+    solid1(Q, P.table(2.2, 0.8, 0.9), x, -1.3 + 0, 2.2, 0.8);
+    const dsc = P.disc(); dsc.position.set(x - 0.4, 0.96, -1.3); Q.group.add(dsc);
+  }
+  solid1(Q, mic(), 0, -4.4, 0.5, 0.5);
+  /* the made-up night: story people, then a dancing crowd (watch, with cheers) */
+  person(Q, "aubrey", "aubrey", 1.5, 8.0, face(1.5, 8, -9.5, -3.4), { kind: "watch", at: [-9.5, -3.4], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [6, 10] });
+  person(Q, "dodd", "dodd", -7.6, -0.6, face(-7.6, -0.6, -9.5, -1.3), { kind: "watch", at: [-9.5, -1.3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "reid", "reid", 7.6, -0.6, face(7.6, -0.6, 9.5, -1.3), { kind: "watch", at: [9.5, -1.3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "deejay", "deejay", 0.8, -3.4, face(0.8, -3.4, 0, -4.4), { kind: "watch", at: [0, -4.4], idles: ["Idle", "HappyIdle"], react: ["Cheer", "Point"], every: [4, 8] });
+  const looks = ["wr_kman48", "wr_kwoman48", "wr_tman48b", "wr_lwoman48", "wr_lman48", "wr_twoman48"];
+  for (let i = 0; i < 6; i++) { const x = -5 + i * 2, z = 1.6 + (i % 2) * 1.8; crowd(Q, looks[i % 6], x, z, face(x, z, i % 2 ? 9.5 : -9.5, -3), { kind: "watch", at: [i % 2 ? 9.5 : -9.5, -3.4], idles: ["Idle", "HappyIdle", "WeightShift"], react: ["Cheer", "Clap", "Laugh"], every: [3, 7] }); }
+  Q.keepOff = [{ at: [-7.6, -0.6], r: 1.2 }, { at: [7.6, -0.6], r: 1.2 }, { at: [0, -3.8], r: 1.2 }];
+  return Q;
+}
+function shop() {
+  const Q = base("shop", [-3.7, -2.7, 3.7, 2.7], [0, 1.9, 0]);
+  interior(Q, -4, -3, 4, 3, 2.8);
+  Q.view = { pos: [0, 1.8, 2.5], look: [0, 1.3, -2.5] };
+  for (const x of [-3, -1.5, 1.5, 3]) solid1(Q, S.bookcase(1.2, 2.0, x + 5), x, -2.7, 1.3, 0.4);
+  solid1(Q, P.table(3.2, 0.8, 0.92), 0, -1.5, 3.3, 0.9);
+  const d = P.disc("#e7dcc2"); d.position.set(0.4, 0.96, -1.5); Q.group.add(d);
+  for (const x of [-1.4, -0.9, 1.2]) { const dd = P.disc(); dd.position.set(x, 0.96, -1.5); Q.group.add(dd); }
+  add(Q, S.poster("RECORDS", 0.7, 0.9, "#7a1f1a"), -3.9, 0, 1.6, Math.PI / 2);
+  person(Q, "shop", "shop", -1.6, -2.2, face(-1.6, -2.2, 0, 0), { kind: "watch", at: [0, 1], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "aubrey", "aubrey", 2.4, 0.6, face(2.4, 0.6, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  Q.keepOff = [{ at: [0, 0.2], r: 1 }];
+  return Q;
+}
+function backroom() {
+  const Q = base("backroom", [-2.7, -2.1, 2.7, 2.1], [0, 1.7, 0]);
+  interior(Q, -3, -2.5, 3, 2.5, 2.7, null, 0xcfc6ac);
+  Q.view = { pos: [0, 1.7, 2.1], look: [0, 1.1, -2.2] };
+  solid1(Q, P.table(1.4, 0.8, 0.9), 0, -1.0, 1.5, 0.9);
+  const tt = turntable(); tt.position.set(0, 0.93, -1.0); Q.group.add(tt);
+  Q.cutterTable = tt;
+  solid1(Q, P.table(0.8, 0.6, 0.82), -2.2, 1.3, 0.9, 0.7);
+  solid1(Q, mic(), 1.7, -1.2, 0.5, 0.5);
+  const sign = P.label("STAFF ONLY", 0.5, 0.15, "#efe6cf", "#7a1f1a", "bold"); sign.position.set(2.9, 1.6, 1.2); sign.rotation.y = -Math.PI / 2; Q.group.add(sign);
+  person(Q, "aubrey", "aubrey", -0.9, 0.0, face(-0.9, 0, 0, -1), { kind: "watch", at: [0, -1], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "lloyd", "lloyd", 1.2, -0.5, face(1.2, -0.5, 1.7, -1.2), { kind: "watch", at: [1.7, -1.2], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
+  Q.keepOff = [{ at: [0, -0.5], r: 1 }];
+  return Q;
+}
+function plant() {
+  const Q = base("plant", [-5.7, -4.2, 5.7, 4.2], [0, 3.2, 0]);
+  interior(Q, -6, -4.5, 6, 4.5, 3.6, S.buildingMat("concrete", { tint: 0xb0aaa0 }), 0xb9b09a);
+  Q.view = { pos: [0, 2.0, 3.8], look: [0, 1.2, -3] };
+  for (const x of [-3, 0]) solid1(Q, pressMachine(), x, -2.4, 1.4, 1.0);
+  solid1(Q, P.table(1.4, 0.8, 0.9), -0.8, -1.2, 1.5, 0.9);
+  solid1(Q, P.table(0.8, 0.6, 0.82), -3.2, 2.2, 0.9, 0.7);
+  solid1(Q, P.table(2.0, 0.8, 0.92), 3.6, -1.2, 2.2, 0.9);
+  for (const x of [3.0, 3.6, 4.2]) { const dd = P.disc(); dd.position.set(x, 0.96, -1.2); Q.group.add(dd); }
+  for (const x of [-5.5, 5.5]) { box(0.5, 1.4, 1.6, solid(0x8a6a48, 0.9), x, 0.7, 1.0, Q.group); wall(Q, x, 1.0, 0.6, 1.7); }
+  person(Q, "khouri", "khouri", 1.8, 0.2, face(1.8, 0.2, 0, -1.2), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "lloyd", "lloyd", -1.8, 1.2, face(-1.8, 1.2, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
+  person(Q, "aubrey", "aubrey", -1.4, 2.8, face(-1.4, 2.8, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  crowd(Q, "wr_lman48", 4.6, 2.4, Math.PI, { kind: "work", clips: ["PickUp", "Idle"], work: [5, 9], rest: [2, 4], face: [4.6, 1] });
+  Q.keepOff = [{ at: [-1, -0.5], r: 1.3 }, { at: [3.4, 0], r: 1.2 }];
+  return Q;
+}
+const builders = { lane, lawn, shop, backroom, plant };
 export const PLACE_IDS = Object.keys(builders);
 export function buildPlace(id, opts = {}) {
   const Q = builders[id](opts);

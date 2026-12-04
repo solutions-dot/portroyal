@@ -1,10 +1,15 @@
 /* The people of the lane. STAND-IN BODIES (listed in docs/games/soundsystem.md): the 1948 Windrush bodies are borrowed for the first build,
    Aubrey (Samuel), Lloyd (Lionel) and Miss Vi (Celia). Own bodies for 1950 are still to be built (tools/soundsystem/people).
-   Fictional: Aubrey, Lloyd, Miss Vi and everyone in the background. No real person is a story person in this chapter. */
+   Real, shown, no portrait source: Mr Dodd, Mr Reid and Mr Khouri (all dead; their faces are stand-ins). Stanley Motta and Count Machuki are NOT shown (no sourced death date, owner, 4 December 2026); the deejay is fictional and unnamed. */
 export const CAST = {
   aubrey: { base: "wr_sam48", sex: "m", who: "Uncle Aubrey", idle: "IdleM" },
   lloyd: { base: "wr_lionel48", sex: "m", who: "Cousin Lloyd", idle: "IdleM" },
   vi: { base: "wr_celia48", sex: "f", who: "Miss Vi" },
+  dodd: { base: "wr_gray48", sex: "m", who: "Mr Dodd", idle: "IdleM" },
+  reid: { base: "wr_porter48", sex: "m", who: "Mr Reid", idle: "IdleM" },
+  deejay: { base: "wr_tman48a", sex: "m", who: "The deejay", idle: "IdleM" },
+  shop: { base: "wr_may48", sex: "f", who: "The shopkeeper" },
+  khouri: { base: "wr_sam48t", sex: "m", who: "Mr Khouri", idle: "IdleM" },
 };
 export const CROWD = {
   wr_kman48: { sex: "m", idle: "IdleM" },

@@ -5,7 +5,7 @@
 
    const SG = createSoundGame({ epNow: () => EP, wait, ts: () => TS, uiSound, isTouch });
    await SG.play([{ name, choices:[{ key, label, mark }], items:[{ cls, text, key }], expect:[key, ...],
-                    listen: async ({ lit, alive, ts }) => { ...play sounds, call lit(i, ms) to light item i... },
+                    listen: async ({ lit, alive, ts }) => { ...play sounds, call lit(i, ms, text?) to light item i, and show text while it is lit... },
                     listenTip, answerTip, wrongTip, replayOnWrong, onTap(key), doneTip }], { skip: true });
    play() resolves true when every round is answered (or skipped) and false when the scene was left. SG.on, SG.ready, SG.expect, SG.pos, SG.tap(key),
    SG.autoKey() (for the autoplayer), SG.key(event key) (for the keyboard) and SG.close() are for the game's own loop. */
@@ -80,7 +80,7 @@ export function createSoundGame({ epNow = () => 0, wait = (ms) => new Promise((r
         $('sgtip').textContent = r.listenTip || 'Listen.'; setBtns(true);
         await wait(500); if (ep !== epNow()) return false; if (G.skipped) break;
         const dots = [...$('sgdots').children];
-        const lit = (i, ms) => { const e = dots[i]; if (!e) return; e.classList.add('lit'); setTimeout(() => e.classList.remove('lit'), ms); };
+        const lit = (i, ms, text) => { const e = dots[i]; if (!e) return; const old = e.textContent; if (text) e.textContent = text; e.classList.add('lit'); setTimeout(() => { e.classList.remove('lit'); if (text) e.textContent = old; }, ms); };
         if (r.listen) await r.listen({ lit, alive, ts: ts(), ep }); if (ep !== epNow()) return false; if (G.skipped) break;
         $('sgtip').textContent = r.answerTip || (isTouch ? 'Your turn. Tap a button.' : 'Your turn. Tap a button, or press ' + r.choices.map((_, i) => i + 1).join(', ') + '.');
         setBtns(false); G.ready = true; focusFor(G.expect[0]);
