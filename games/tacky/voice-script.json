@@ -1,0 +1,378 @@
+{
+ "week-0": {
+  "text": "Frontier estate, in Saint Mary. Holy Week, seventeen sixty.",
+  "caption": "Frontier estate, in St Mary. Holy Week, 1760.",
+  "film": "week",
+  "t": 0,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "week-7": {
+  "text": "Sugar. The cane is high, and the boiling house never stops.",
+  "caption": "Sugar. The cane is high, and the boiling house never stops.",
+  "film": "week",
+  "t": 7,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "week-14": {
+  "text": "People talk low. Something is waiting.",
+  "caption": "People talk low. Something is waiting.",
+  "film": "week",
+  "t": 14,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "torches-0": {
+  "text": "It is Easter Monday night.",
+  "caption": "It is Easter Monday night.",
+  "film": "torches",
+  "t": 0,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "torches-7": {
+  "text": "Between the cane, many people walk the same way, quietly.",
+  "caption": "Between the cane, many people walk the same way, quietly.",
+  "film": "torches",
+  "t": 7,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "torches-15": {
+  "text": "Nobody speaks. Then the dark is empty.",
+  "caption": "Nobody speaks. Then the dark is empty.",
+  "film": "torches",
+  "t": 15,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "night-0": {
+  "text": "Past midnight, at the end of Easter Monday.",
+  "caption": "Past midnight, at the end of Easter Monday.",
+  "film": "night",
+  "t": 0,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "night-7": {
+  "text": "A line of people walks out of the estate, toward the road to Port Maria.",
+  "caption": "A line of people walks out of the estate, toward the road to Port Maria.",
+  "film": "night",
+  "t": 7,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "night-15": {
+  "text": "The line goes on to the fort at Port Maria, for the powder and the guns.",
+  "caption": "The line goes on to the fort at Port Maria, for the powder and the guns.",
+  "film": "night",
+  "t": 15,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "night-22": {
+  "text": "The guard is killed. You do not see it. You hear a shot, far off.",
+  "caption": "The guard is killed. You do not see it. You hear a shot, far off.",
+  "film": "night",
+  "t": 22,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "night-29": {
+  "text": "Then it is quiet. The estate is awake.",
+  "caption": "Then it is quiet. The estate is awake.",
+  "film": "night",
+  "t": 29,
+  "emotion": "neutral",
+  "speed": 0.92
+ },
+ "glade-0": {
+  "text": "Tuesday morning. Far off, in a glade, a crowd has stopped to eat.",
+  "caption": "Tuesday morning. Far off, in a glade, a crowd has stopped to eat.",
+  "film": "glade",
+  "t": 0,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "glade-8": {
+  "text": "Women are among them. Smoke rises from the fires.",
+  "caption": "Women are among them. Smoke rises from the fires.",
+  "film": "glade",
+  "t": 8,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "glade-15": {
+  "text": "Riders come. Seventy or eighty.",
+  "caption": "Riders come. Seventy or eighty.",
+  "film": "glade",
+  "t": 15,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "glade-20": {
+  "text": "Shots, from far off. Shots from the trees.",
+  "caption": "Shots, from far off. Shots from the trees.",
+  "film": "glade",
+  "t": 20,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "glade-26": {
+  "text": "The people go back into the wood. The glade is empty.",
+  "caption": "The people go back into the wood. The glade is empty.",
+  "film": "glade",
+  "t": 26,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "run-0": {
+  "text": "The ninth to the fourteenth of April. The hills above Down's Cove.",
+  "caption": "9 to 14 April. The hills above Down's Cove.",
+  "film": "run",
+  "t": 0,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "run-7": {
+  "text": "Soldiers, militia and Maroons are out.",
+  "caption": "Soldiers, militia and Maroons are out.",
+  "film": "run",
+  "t": 7,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "run-14": {
+  "text": "Many families have run into the hills.",
+  "caption": "Many families have run into the hills.",
+  "film": "run",
+  "t": 14,
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ "valley-0": {
+  "text": "Monday morning, the fourteenth of April. Far below in the valley, a man comes up the stream.",
+  "caption": "Monday morning, 14 April. Far below in the valley, a man comes up the stream.",
+  "film": "valley",
+  "t": 0,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-8": {
+  "text": "It is Tacky. His arm is wrapped. Men are behind him.",
+  "caption": "It is Tacky. His arm is wrapped. Men are behind him.",
+  "film": "valley",
+  "t": 8,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-14": {
+  "text": "He stops. He looks up at the rocks, straight at you.",
+  "caption": "He stops. He looks up at the rocks, straight at you.",
+  "film": "valley",
+  "t": 14,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-17": {
+  "text": "Stay down. Stay quiet. Live.",
+  "caption": "\"Stay down. Stay quiet. Live.\"",
+  "film": "valley",
+  "t": 17,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-22": {
+  "text": "He goes on. Far off, men chase along the stream.",
+  "caption": "He goes on. Far off, men chase along the stream.",
+  "film": "valley",
+  "t": 22,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-29": {
+  "text": "A shot.",
+  "caption": "A shot.",
+  "film": "valley",
+  "t": 29,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-31": {
+  "text": "You look away, up to the ridge. Wind, and the long quiet.",
+  "caption": "You look away, up to the ridge. Wind, and the long quiet.",
+  "film": "valley",
+  "t": 31,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-37": {
+  "text": "The journal says what the writers said. The accounts differ.",
+  "caption": "The journal says what the writers said. The accounts differ.",
+  "film": "valley",
+  "t": 37,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "valley-41": {
+  "text": "Then a runner calls, far off.",
+  "caption": "Then a runner calls, far off.",
+  "film": "valley",
+  "t": 41,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "yard-0": {
+  "text": "Port Maria, after the rising.",
+  "caption": "Port Maria, after the rising.",
+  "film": "yard",
+  "t": 0,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "yard-7": {
+  "text": "A fenced yard by the bay. Many people sit on the ground.",
+  "caption": "A fenced yard by the bay. Many people sit on the ground.",
+  "film": "yard",
+  "t": 7,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "yard-14": {
+  "text": "A clerk with a book calls their names.",
+  "caption": "A clerk with a book calls their names.",
+  "film": "yard",
+  "t": 14,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "yard-21": {
+  "text": "In the bay, a ship waits.",
+  "caption": "In the bay, a ship waits.",
+  "film": "yard",
+  "t": 21,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "parade-0": {
+  "text": "Kingston. The Parade, near Halfway Tree. Saturday, the tenth of May seventeen sixty.",
+  "caption": "Kingston. The Parade, near Halfway Tree. Saturday, 10 May 1760.",
+  "film": "parade",
+  "t": 0,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "parade-7": {
+  "text": "A gallows stands in the square, twenty feet high. Two iron cages hang from it.",
+  "caption": "A gallows stands in the square, twenty feet high. Two iron cages hang from it.",
+  "film": "parade",
+  "t": 7,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "parade-14": {
+  "text": "Their countrymen stand round it, quietly. Nobody stops them.",
+  "caption": "Their countrymen stand round it, quietly. Nobody stops them.",
+  "film": "parade",
+  "t": 14,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "parade-21": {
+  "text": "Night comes. It is cold, after a hot day.",
+  "caption": "Night comes. It is cold, after a hot day.",
+  "film": "parade",
+  "t": 21,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "parade-28": {
+  "text": "Seven days. Nine days.",
+  "caption": "Seven days. Nine days.",
+  "film": "parade",
+  "t": 28,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-0": {
+  "text": "Kingston. Spring Path. A June evening in seventeen sixty.",
+  "caption": "Kingston. Spring Path. A June evening in 1760.",
+  "film": "spring",
+  "t": 0,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-7": {
+  "text": "A crowd gathers. A post stands in the open ground.",
+  "caption": "A crowd gathers. A post stands in the open ground.",
+  "film": "spring",
+  "t": 7,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-14": {
+  "text": "Four women are led forward. Each has a halter round her neck.",
+  "caption": "Four women are led forward. Each has a halter round her neck.",
+  "film": "spring",
+  "t": 14,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-21": {
+  "text": "A fire is lit. The light moves over the faces.",
+  "caption": "A fire is lit. The light moves over the faces.",
+  "film": "spring",
+  "t": 21,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-28": {
+  "text": "The crowd's shadows climb a wall, huge and still.",
+  "caption": "The crowd's shadows climb a wall, huge and still.",
+  "film": "spring",
+  "t": 28,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "spring-35": {
+  "text": "The camera goes up, to the smoke and the first stars.",
+  "caption": "The camera goes up, to the smoke and the first stars.",
+  "film": "spring",
+  "t": 35,
+  "emotion": "sad",
+  "speed": 0.88
+ },
+ "today-0": {
+  "text": "Port Maria, twenty twenty-six.",
+  "caption": "Port Maria, 2026.",
+  "film": "today",
+  "t": 0,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "today-6": {
+  "text": "In the park by the sea, a monument to Tacky.",
+  "caption": "In the park by the sea, a monument to Tacky.",
+  "film": "today",
+  "t": 6,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "today-13": {
+  "text": "Each year on the eighth of April, people gather here.",
+  "caption": "Each year on 8 April, people gather here.",
+  "film": "today",
+  "t": 13,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "today-19": {
+  "text": "He is not a National Hero. Many say he should be.",
+  "caption": "He is not a National Hero. Many say he should be.",
+  "film": "today",
+  "t": 19,
+  "emotion": "content",
+  "speed": 0.95
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "salt": "1420ee61b510d753",
+  "hash": "5219f58b8a158963c3ccee397ca2ee77a0bbc7a9b0f0c19e0b5d2f3f6b10cf48",
+  "title": "Welcome to PastPort",
+  "message": "This preview is private. Enter the password to continue.",
+  "button": "Enter",
+  "hint": "",
+  "placeholder": "Password",
+  "accent": "#E8B84A",
+  "background": "#06283D",
+  "text": "#F6EFDD",
+  "showLogo": true,
+  "blurMenu": true,
+  "maxTries": 5,
+  "lockSeconds": 30,
+  "error": "That is not the password. Try again."
+}

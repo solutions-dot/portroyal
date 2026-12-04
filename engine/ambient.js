@@ -167,6 +167,7 @@ export function createAmbient(opts = {}) {
      wave."): they stop where they are, play the clip once, and take up their own life again when it ends. False when the body has no such clip. */
   life.cue = (n, clip, { speed = 1 } = {}) => { const a = n.amb; if (!a || a.gone || a.held || !has(n, clip)) return false; stand(n); if (!play(n, clip, { once: true, speed })) return false;
     a.st = 'pause'; a.t = ctlOf(n).get(clip).getClip().duration / speed; a.turnTo = undefined; return true; };
+  life.pin = (n, on = true) => { if (n.amb) n.amb.pin = on; };   /* see levels(): a pinned person is always drawn in full and animated every frame, and the game keeps control of whether they show */
   life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on && n.amb) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
   life.mood = (m) => { if (m === undefined) return mood; if (!MOODS[m] || m === mood) return mood; mood = m; for (const n of people) n.amb.t = Math.min(n.amb.t, 0.5 + n.amb.rnd() * 1.5); for (const g of groups.values()) g.t = Math.min(g.t, 0.5); return mood; };   /* everyone changes within a second or two, not all in the same frame */
 
@@ -429,7 +430,8 @@ export function createAmbient(opts = {}) {
   /* ---------- detail by distance (phones) ---------- */
   function levels() {
     const list = people.map((n) => [Math.hypot(W.px - n.x, W.pz - n.z), n]).sort((p, q) => p[0] - q[0]); let full = 0;
-    for (const [d, n] of list) { const a = n.amb; let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
+    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
+      let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
       const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; } }
   }
   /* in a sad scene, some lively people go away, only while nobody can see them go */
@@ -485,16 +487,18 @@ export function createAmbient(opts = {}) {
 
   /* ---------- setup lines: what is wrong before anyone moves (part of the check) ---------- */
   life.issues = () => {
-    life.ready(); const out = [], K = keepOff(), name = (n) => n.id || n.base || '?', pt = (p) => `(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
+    life.ready(); const B0 = O.bounds, outside = (p) => !!B0 && (p[0] < B0.x0 || p[0] > B0.x1 || p[1] < B0.z0 || p[1] > B0.z1);   /* a spot beyond the walkable ground (a far crowd, a patrol seen from a hill) is no one's way: it is not measured against solids */
+    const out = [], K = keepOff(), name = (n) => n.id || n.base || '?', pt = (p) => `(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
     for (const n of people) {
       if (n.m && n.m.userData.aboard) continue;   /* standing on a ship's deck or kneeling in a boat: the game places them, not the ground plan */
+      if (n.film || (n.amb && n.amb.spec && n.amb.spec.film)) continue;   /* a film places this person each frame; until then they are parked off stage */
       const a = n.amb, s = a.spec, id = name(n), seat = n.m && n.m.userData.seatAnchor;
       if (O.mixers) for (const body of [n.m, n.lo]) { const c = body && body.userData && body.userData.anim; if (c && mixers.includes(c.mx)) out.push(`mixer: ${id}'s clips are updated twice a frame (the game's shared mixer list holds a mixer this engine also updates), so the legs run at twice the pace the ground speed was set for and the feet slide; animate() the body before life.add, or take its mixer out of anim.js mixers`); }
       const spots = [];
       if (a.kind === 'wander' || a.kind === 'play') (s.pts || []).forEach((p) => spots.push(['a wander point', p]));
       if (a.kind === 'errand' || (a.kind === 'work' && s.between)) { const e = s.between || [s.from, s.to]; spots.push(['one end', e[0]], ['the other end', e[1]]); if (e[0] && e[1] && !lineFree(e[0], e[1], a.r * 0.8) && !((O.walls || []).length && walkRoute(e[0], e[1], O.walls, a.r - 0.02, O.bounds).length)) out.push(`${id} has no way between ${pt(e[0])} and ${pt(e[1])}`); }
       if (/^(chat|work|watch|sit)$/.test(a.kind) && !s.between) spots.push(['their spot', [n.x, n.z]]); else spots.push(['where they start', [n.x, n.z]]);
-      for (const [what, p] of spots) { if (!p) { out.push(`${id} (${a.kind}) is missing ${what}`); continue; } if (a.kind !== 'sit' && !solidFree(p[0], p[1], a.r * 0.8)) out.push(`${id}: ${what} ${pt(p)} is inside something solid`); if (onKeepOff(K, p[0], p[1], a.r)) out.push(`${id}: ${what} ${pt(p)} is on a story path`); }
+      for (const [what, p] of spots) { if (!p) { out.push(`${id} (${a.kind}) is missing ${what}`); continue; } if (a.kind !== 'sit' && !outside(p) && !solidFree(p[0], p[1], a.r * 0.8)) out.push(`${id}: ${what} ${pt(p)} is inside something solid`); if (onKeepOff(K, p[0], p[1], a.r)) out.push(`${id}: ${what} ${pt(p)} is on a story path`); }
       if (s.area) { const ar = s.area; if (ar[2] - ar[0] < 1.5 || ar[3] - ar[1] < 1.5) out.push(`${id}: the ${a.kind} area is too small to walk in`); }
       const named = [s.clip, ...(s.clips || []), s.walk, s.idle, s.pick, ...(s.react || []), ...(s.idles || []), ...(s.joy || []), ...(s.talks || [])].filter(Boolean);
       for (const c of named) if (!has(n, c)) out.push(`${id} asks for the clip ${c}, which this game does not ship (add it to anim-clips.json)`);
@@ -523,26 +527,27 @@ export function createAmbient(opts = {}) {
    plus the setup lines from life.issues(). ambientTest(life, opts) returns the report as text that starts with "AMBIENT <count>". */
 export function ambientCheck(life, opts = {}) {
   const O = life.opts, seconds = opts.seconds || 60, dt = opts.dt || 1 / 30, still = opts.still || O.still, stride = opts.stride || O.stride;
+  const subjects = life.people.filter((n) => !(n.film || (n.amb && n.amb.spec && n.amb.spec.film)));   /* people a film places each frame are parked until it runs: they are not simulated here */
   const blocked = (x, z, r) => { const B = O.bounds; if (B && (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1)) return true; if ((O.walls || []).some((w) => inRect(w, x, z, r * 0.6))) return true; return !!(O.blocked && O.blocked(x, z, r * 0.6)); };
   const route = opts.route || null, P = route ? route[0].slice() : (opts.start ? opts.start.slice() : [1e6, 1e6]); let ri = 1, wait = 0;
   const S = new Map(), lines = new Set(), K = () => (typeof O.keepOff === 'function' ? O.keepOff() : O.keepOff) || [], storyP = () => (opts.story ? (typeof opts.story === 'function' ? opts.story() : opts.story) : []);
   const fmt = (x, z) => `(${x.toFixed(1)},${z.toFixed(1)})`, name = (n) => n.id || n.base || '?';
   for (const l of life.issues()) lines.add(l);
-  for (const n of life.people) S.set(n, { x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0, clip: n.amb.clip, stillT: 0, stillWorst: 0, slideT: 0, slideWorst: 0, slideWhy: '', keepT: 0, moved: 0, walkT: 0, seen: 0 });
+  for (const n of subjects) S.set(n, { x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0, clip: n.amb.clip, stillT: 0, stillWorst: 0, slideT: 0, slideWorst: 0, slideWhy: '', keepT: 0, moved: 0, walkT: 0, seen: 0 });
   const steps = Math.round(seconds / dt);
   const NEAR = new Map();   /* the nearest each two people came (for the look-alike check) */
   const STEP = new Map();   /* how long each two people have moved in step */
   for (let f = 0; f < steps; f++) {
     if (route && ri < route.length) {   /* the player walks the route at 2 m/s, and stops at people (the game's collision) */
       if (wait > 0) wait -= dt; else { const t = route[ri], d = Math.hypot(t[0] - P[0], t[1] - P[1]), sp = Math.min(d, 2 * dt), x = P[0] + (t[0] - P[0]) / (d || 1) * sp, z = P[1] + (t[1] - P[1]) / (d || 1) * sp;
-        if (!life.people.some((n) => n.m && n.m.visible !== false && !n.amb.gone && Math.hypot(n.x - x, n.z - z) < n.amb.r + 0.3 && Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - P[0], n.z - P[1]))) { P[0] = x; P[1] = z; }
+        if (!subjects.some((n) => n.m && n.m.visible !== false && !n.amb.gone && Math.hypot(n.x - x, n.z - z) < n.amb.r + 0.3 && Math.hypot(n.x - x, n.z - z) < Math.hypot(n.x - P[0], n.z - P[1]))) { P[0] = x; P[1] = z; }
         if (d < 0.05) { ri++; if (opts.stops && opts.stops.includes(ri - 1)) wait = 2.5; } }
     }
     life.tick(dt, { px: P[0], pz: P[1], story: storyP(), view: opts.view ? opts.view(P) : null });
-    const live = life.people.filter((n) => n.m && n.m.visible !== false && !n.amb.gone), lively = life.mood() === 'lively';
+    const live = subjects.filter((n) => n.m && n.m.visible !== false && !n.amb.gone), lively = life.mood() === 'lively';
     for (const n of live) {
       const s = S.get(n), a = n.amb, v = Math.hypot(n.x - s.x, n.z - s.z) / dt, ry = n.m ? n.m.rotation.y : 0; s.seen++; s.moved += v * dt;
-      if (blocked(n.x, n.z, a.r) && a.kind !== 'sit') lines.add(`inside: ${name(n)} stands inside something at ${fmt(n.x, n.z)}`);
+      if (blocked(n.x, n.z, a.r) && a.kind !== 'sit' && !(O.bounds && (n.x < O.bounds.x0 || n.x > O.bounds.x1 || n.z < O.bounds.z0 || n.z > O.bounds.z1))) lines.add(`inside: ${name(n)} stands inside something at ${fmt(n.x, n.z)}`);
       /* slide: the clip's own ground speed against the real one */
       let why = ''; const c = n.ctl || n.m.userData.anim, act = c && c.cur, cn = a.clip;
       if (a.walking && act) { s.walkT += dt; const sd = stride ? stride(n, cn) : strideOf(n.m, act.getClip()); if (sd > 0.05) { const want = sd * act.timeScale / act.getClip().duration; if (Math.abs(v - want) > 0.08 + want * 0.25) why = `walks at ${v.toFixed(2)} m/s on ${cn} paced for ${want.toFixed(2)} m/s`; }
@@ -568,7 +573,7 @@ export function ambientCheck(life, opts = {}) {
       if (near && same && dur > 0.5 && gap < 0.12) { const t = (STEP.get(key) || 0) + dt; STEP.set(key, t); if (t > 3) lines.add(`in step: ${name(p)} and ${name(q)} play ${p.amb.clip} at the same moment, side by side, for over 3 s`); } else STEP.delete(key); }
   }
   const stats = [];
-  for (const n of life.people) { const s = S.get(n), id = name(n);
+  for (const n of subjects) { const s = S.get(n), id = name(n);
     if (s.slideWorst > 0.3) lines.add(`slide: ${id} ${s.slideWhy} for ${s.slideWorst.toFixed(1)} s`);
     if (s.stillWorst > still) lines.add(`still: ${id} (${n.amb.kind}) stood with nothing changing for ${s.stillWorst.toFixed(1)} s`);
     stats.push(`${id}: ${n.amb.kind}, walked ${s.moved.toFixed(1)} m (${s.walkT.toFixed(0)} s), longest still ${s.stillWorst.toFixed(1)} s, seen ${s.seen} frames`); }
@@ -576,10 +581,10 @@ export function ambientCheck(life, opts = {}) {
      colours as the same person twice (engine/faces.js faceCheck). Measured at the nearest the two came in the whole run, so people who walk about and meet count. */
   /* seated people (owner, 17 November 2026: elders on a bench looked as if they floated): each sitter is judged against the seat under them, with the
      place's solid shapes and no people in them (engine/audit.js auditSeated: height, cutting in, the front and back edges) */
-  const sitters = life.people.filter((n) => n.m && n.m.visible !== false && !n.amb.gone && n.amb.kind === 'sit'), root = sitters.length && (opts.place || (() => { let r = sitters[0].m; while (r.parent) r = r.parent; return r === sitters[0].m ? null : r; })());   /* opts.place: the place's own group, when the people are not in it */
-  if (root) { const shown = life.people.filter((n) => n.m && n.m.visible !== false); shown.forEach((n) => (n.m.visible = false)); for (const n of sitters) n.m.updateMatrixWorld(true); const snap = opts.snap || snapMeshes(root, { shown: true });   /* shown: a game with every place in one scene hides all but one; the hidden places' furniture stood where these seats are and was counted (Garvey's Liberty Hall, 17 November 2026) */   /* opts.snap: the place's shapes taken before the game merged them (a merged mesh of many seats is no seat to measure) */ shown.forEach((n) => (n.m.visible = true));
+  const sitters = subjects.filter((n) => n.m && n.m.visible !== false && !n.amb.gone && n.amb.kind === 'sit'), root = sitters.length && (opts.place || (() => { let r = sitters[0].m; while (r.parent) r = r.parent; return r === sitters[0].m ? null : r; })());   /* opts.place: the place's own group, when the people are not in it */
+  if (root) { const shown = subjects.filter((n) => n.m && n.m.visible !== false); shown.forEach((n) => (n.m.visible = false)); for (const n of sitters) n.m.updateMatrixWorld(true); const snap = opts.snap || snapMeshes(root, { shown: true });   /* shown: a game with every place in one scene hides all but one; the hidden places' furniture stood where these seats are and was counted (Garvey's Liberty Hall, 17 November 2026) */   /* opts.snap: the place's shapes taken before the game merged them (a merged mesh of many seats is no seat to measure) */ shown.forEach((n) => (n.m.visible = true));
     for (const n of sitters) for (const l of auditSeated(name(n), n.m, snap, n.m.userData.ground || 0, stats)) lines.add('seat: ' + l); }
-  for (const l of faceCheck(life.people.filter((n) => n.m && n.m.visible !== false), { dist: (p, q) => { const a = NEAR.get(p), b = NEAR.get(q), d = a && a.has(q) ? a.get(q) : b && b.has(p) ? b.get(p) : undefined; return d === undefined ? Math.hypot(p.x - q.x, p.z - q.z) : d; } })) lines.add(l);
+  for (const l of faceCheck(subjects.filter((n) => n.m && n.m.visible !== false), { dist: (p, q) => { const a = NEAR.get(p), b = NEAR.get(q), d = a && a.has(q) ? a.get(q) : b && b.has(p) ? b.get(p) : undefined; return d === undefined ? Math.hypot(p.x - q.x, p.z - q.z) : d; } })) lines.add(l);
   return { lines: [...lines], stats };
 }
 export function ambientTest(life, opts = {}) { const r = ambientCheck(life, opts); return [`AMBIENT ${r.lines.length}`, ...r.lines, '', ...r.stats].join('\n'); }

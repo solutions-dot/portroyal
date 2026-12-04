@@ -17,6 +17,7 @@ const MONTH = "January|February|March|April|May|June|July|August|September|Octob
 const RESPELL = [[/There it is\. Palisadoes\./g, "There it is. The airport, Pal-ih-SAY-dohz."], [/Palisadoes/g, "Pal-ih-SAY-dohz"], [/\bGovernor Eyre\b/g, "Governor Air"], [/\bthot\b/g, "thought"], [/\brespited\b/g, "RESS-pit-ed"]];   /* Tivoli is written as it is: from four takes the owner chose the plain word by ear (30 November 2026; "TIV-oh-lee" came out wrong) */   /* Xaymaca is written as it is: the model says it right that way (owner, 29 November 2026) */
 export function speak(s) {
   let t = s.replace(/[“”"]/g, "").replace(/’/g, "'").replace(/…/g, "...").replace(/\.\.\./g, ", ").replace(/ — | – /g, ", ").replace(/\bLEGEND\.\s*/g, "Legend. ").replace(/\bMr\b\.?/g, "Mister").replace(/\bMrs\b\.?/g, "Missus").replace(/\bDr\b\.?/g, "Doctor").replace(/\bSt\b\.?(?=\s)/g, "Saint").replace(/\bCapt\b\.?/g, "Captain").replace(/\bLieut\b\.?/g, "Lieutenant").replace(/ \/ /g, " ");
+  t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (?:to|-|–) (\\d{1,2})(?:st|nd|rd|th)? (${MONTH})\\b`, "g"), (_, d1, d2, m) => "the " + ordinal(+d1) + " to the " + ordinal(+d2) + " of " + m);   /* a range of days: "9 to 14 April" is "the ninth to the fourteenth of April" (owner rule: numbers are spoken as words, dates as ordinals) */
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTH})\\b`, "g"), (_, d, m) => "the " + ordinal(+d) + " of " + m);
   t = t.replace(/\b(1[0-9]{3}|20[0-9]{2})s\b/g, (_, y) => year(+y).replace(/y$/, "ie") + "s");
   t = t.replace(/\b(1[0-9]{3}|20[0-9]{2})\b/g, (_, y) => year(+y));
@@ -26,6 +27,7 @@ export function speak(s) {
   t = t.replace(/\b\d+\b/g, (n) => words(+n));
   for (const [a, b] of RESPELL) t = t.replace(a, b);
   if (/^[A-Z][^:a-z]*(?: (?:the|first|second|[A-Z][a-z]+))*: [“"][^“”"]*[”"]$/.test(s) && /^((The )?(first |second )?[A-Z][a-z]+( [A-Z][a-z]+)?)$/.test(s.split(":")[0])) t = t.replace(/^([^:]{3,28}): /, "$1 says, ").replace(/([.!?]) ([a-z])/g, (_, p, c) => p + " " + c.toUpperCase());
+  t = t.replace(/\b([Tt]he) the\b/g, "$1").replace(/\s+,/g, ",");   /* "The 14 April letter" is not "The the fourteenth"; an ellipsis left a space before its comma */
   t = t.replace(/([.!?]) ([a-z])/g, (_, p, c) => p + " " + c.toUpperCase());
   return t.replace(/\s+/g, " ").trim().replace(/^[,;:\s]+/, "").replace(/^[a-z]/, (c) => c.toUpperCase());
 }
