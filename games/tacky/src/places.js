@@ -533,7 +533,7 @@ function frontier() {
     hanged.children.forEach((c, i) => { if (i > 1) c.rotation.z = Math.sin(K(seen) * 6 + i) * 0.04; });
   };
   Q.enter = (stage) => {
-    if (titleWalk) { titleWalk = false; for (const n of titleWalkers()) { n.amb.held = false; n.m.visible = false; } }
+    if (titleWalk) { titleWalk = false; for (const n of titleWalkers()) { n.amb.held = false; Q.life?.pin(n, false); n.m.visible = false; } }
     const night = stage === 26 || (stage >= 30 && stage <= 33),
       dusk = stage >= 20 && stage <= 25,
       dawn = stage === 34 || stage === 35,
@@ -587,7 +587,7 @@ function frontier() {
   Q.titleScene = () => {
     Q.light = { ...NIGHT, sun: [0xb8ccf4, 2.4, -20, 60, 30], hemi: [0x8ea4d4, 0x34343c, 2.8], fill: 3.6 };
     titleWalk = true;
-    for (const n of titleWalkers()) Q.life?.hide(n, false);   /* the life only updates the legs of people who are on its stage: these belong to a later chapter, so they were off it and walked without a step (owner, 4 December 2026: "there is no walk animation to them") */
+    for (const n of titleWalkers()) { Q.life?.hide(n, false); Q.life?.pin(n, true); }   /* the life only updates the legs of people who are on its stage: these belong to a later chapter, so they were off it and walked without a step (owner, 4 December 2026: "there is no walk animation to them") */
   };
   Q.tickers.push((t) => {
     if (!titleWalk) return;
@@ -595,7 +595,7 @@ function frontier() {
       n.amb.held = true;
       const k = (((t / 36 - n.fi * 0.0715) % 1) + 1) % 1,
         x = 26 - k * 52;
-      n.m.visible = x > -1.6;
+      n.m.visible = x > -1.6 && x < 23;
       place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk", 52 / 36);
     }
   });

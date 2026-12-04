@@ -190,6 +190,27 @@ export async function dev(A) {
     window.__RESULT = [...out, "SLIDE " + out.length, "AUTO END"];
     return;
   }
+  if (q.get("test") === "titlewalk") {
+    /* ?test=titlewalk: the title picture's walkers (owner, 4 December 2026: "glitchy .. in and out"). For ten seconds of the title: each walker's legs must be updated every frame
+       and the walker must not flip between shown and hidden except at the two ends of its path. TITLE n at the end. */
+    A.begin();
+    await ensure("frontier");
+    const Q = world();
+    Q.titleScene?.();
+    const ws = [...(Q.extras || [])].filter((e) => e.film === "torches"), out = [], flips = new Map(), mt = new Map(), seen = new Map();
+    for (let i = 0; i < 300; i++) {
+      A.tick(1 / 30, performance.now() + i * 33);
+      for (const n of ws) {
+        const c = n.m.userData.anim, v = n.m.visible, x = n.m.position.x;
+        if (c && v) { const was = mt.get(n); if (was !== undefined && c.mx.time === was) out.push("TITLE " + n.fi + " legs not updated at frame " + i); mt.set(n, c.mx.time); } else mt.delete(n);
+        if (i > 3 && seen.has(n) && seen.get(n) !== v && x > -1 && x < 22) flips.set(n, (flips.get(n) || 0) + 1);
+        seen.set(n, v);
+      }
+    }
+    for (const [n, k] of flips) out.push("TITLE " + n.fi + " shown/hidden " + k + " times in mid-path");
+    window.__RESULT = [...new Set(out)].slice(0, 20).concat(["TITLE " + out.length, "AUTO END"]);
+    return;
+  }
   if (q.get("test") === "face") {
     /* ?test=face: at the start of every step that sends the player somewhere, how far the player's view is turned from the way to the goal
        (owner, 23 November 2026: "many chapters the player is facing away from the objectives"). A turn over 35 degrees is reported. */
