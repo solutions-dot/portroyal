@@ -30,7 +30,8 @@
     "Hat"
    ]
   ],
-  "belt": true
+  "belt": true,
+  "neckmask": true
  },
  "colors": {
   "Skin": [

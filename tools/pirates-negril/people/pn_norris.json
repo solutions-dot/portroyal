@@ -24,7 +24,8 @@
   "hairvol": 0.6,
   "necktuck": true,
   "shoetuck": true,
-  "hat": []
+  "hat": [],
+  "neckmask": true
  },
  "colors": {
   "Skin": [
