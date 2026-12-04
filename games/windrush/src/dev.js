@@ -265,6 +265,7 @@ export async function dev(A) {
       home: { pos: [2.5, 1.28, 9], look: [2.5, 1.4, 0] },
       advice: { pos: [0, 1.28, 6], look: [1.5, 0.9, -2] },
     };
+    if (id !== "film" && A.DIR.on) { A.DIR.stop(); A.DIR.hideSkip(); document.body.classList.remove("cine"); } /* a view shot stands alone: the opening film must not own the camera */
     S.view = views[id] || views.yard;
     if (id === "suitcase") {
       A.action("roomCase");
