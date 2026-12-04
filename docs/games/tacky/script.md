@@ -25,6 +25,8 @@ A draft to read and change, written by hand before any code. Once the game exist
 
 ## 1. The week before (Frontier estate, early April 1760)
 
+> **Out of date (4 December 2026).** Chapter 1 was shortened after this draft (it now runs steps 8 to 17). What the game really says and does is in `games/tacky/src/content.js` (words) and `games/tacky/src/steps.js` (steps). Read those, not this section, until it is rewritten.
+
 *Frontier estate, St Mary · Holy Week, 1760.* A hot week. The cane is high. Something is waiting.
 
 **Goal:** Carry water to the boiling house.
