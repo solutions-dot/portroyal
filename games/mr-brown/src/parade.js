@@ -114,7 +114,8 @@ export function buildParade(root) {
       box(along ? len : 0.3, 0.32, along ? 0.3 : len, cx, 0.16, cz, kerbM); box(along ? len : 0.05, 0.05, along ? 0.05 : len, cx, 1.35, cz, iron); box(along ? len : 0.05, 0.05, along ? 0.05 : len, cx, 0.45, cz, iron);
       wall(Math.min(ax, bx3) - 0.15, Math.min(az, bz) - 0.15, Math.max(ax, bx3) + 0.15, Math.max(az, bz) + 0.15);
       const n = Math.floor(len / 0.13); for (let b = 0; b <= n; b++) bars.push([ax + (bx3 - ax) * b / n, az + (bz - az) * b / n]); };
-    run(PK.x0, PK.z0, PK.x1, PK.z0); run(PK.x0, PK.z1, PK.x1, PK.z1); run(PK.x1, PK.z0, PK.x1, PK.z1); run(PK.x0, PK.z0, PK.x0, -PK.gate); run(PK.x0, PK.gate, PK.x0, PK.z1);
+    run(PK.x0, PK.z0, 31.4, PK.z0); run(34.6, PK.z0, PK.x1, PK.z0); run(PK.x0, PK.z1, 31.4, PK.z1); run(34.6, PK.z1, PK.x1, PK.z1);   /* gates in the north and south railings where the cross path meets them (to the Ward Theatre and the Bank of Jamaica) */
+    for (const gz of [PK.z0, PK.z1]) for (const gx of [31.4, 34.6]) { box(0.45, 1.9, 0.45, gx, 0.95, gz, conc); box(0.6, 0.12, 0.6, gx, 1.96, gz, trim); wall(gx - 0.25, gz - 0.25, gx + 0.25, gz + 0.25); } run(PK.x1, PK.z0, PK.x1, PK.z1); run(PK.x0, PK.z0, PK.x0, -PK.gate); run(PK.x0, PK.gate, PK.x0, PK.z1);
     const bg = new THREE.CylinderGeometry(0.012, 0.012, 1.2, 5); bg.translate(0, 0.92, 0); const sp = new THREE.ConeGeometry(0.03, 0.12, 5); sp.translate(0, 1.58, 0);
     const bm = new THREE.InstancedMesh(bg, iron, bars.length), sm = new THREE.InstancedMesh(sp, iron, bars.length), M = new THREE.Matrix4();
     bars.forEach(([bx3, bz], n) => { M.makeTranslation(bx3, 0, bz); bm.setMatrixAt(n, M); sm.setMatrixAt(n, M); }); bm.userData.noAudit = true; sm.userData.noAudit = true; g.add(bm, sm);   /* the bars and their spear tops */
@@ -122,7 +123,7 @@ export function buildParade(root) {
   }
   buildLandmarks(g, wall, { zinc, trim, conc });   /* the Ward Theatre and Coke Church (src/landmarks.js) */
   /* trees in the park, from the shared engine: shade trees and palms (the 1978 photograph shows big shade trees inside the railings) */
-  for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [33, -8.6, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
+  for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [29.5, -9, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
