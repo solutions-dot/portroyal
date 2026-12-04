@@ -170,11 +170,12 @@ export async function dev(A) {
       if (!st) continue;
       A.chapterState(st); await go(st); closeAll(); S.view = null;
       A.DIR.start(key); A.DIR.paused = true;
-      const Q = world(), all = [...Q.people, ...(Q.extras || [])], last = new Map(), worst = new Map();
+      const Q = world(), all = [...Q.people, ...(Q.extras || [])], last = new Map(), worst = new Map(), dead = new Set();
       for (let t = 0; t <= FILMS[key].duration; t += 0.1) {
         A.DIR.apply(t);
         for (const n of all) {
           if (!n.m || !n.m.visible) { last.delete(n); continue; }
+          if (n.amb?.gone && !dead.has(n)) { dead.add(n); out.push("NOLIFE film " + key + ": " + (n.who || n.id || "a person") + " is shown but is off the ambient stage, so its legs never move (Q.life.hide(n, false))"); }
           const clip = n.ctl?.cur?.getClip?.().name || "", p = n.m.position, prev = last.get(n);
           last.set(n, [p.x, p.z, clip]);
           if (!prev || prev[2] !== clip) continue;
