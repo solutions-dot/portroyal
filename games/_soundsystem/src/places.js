@@ -320,7 +320,7 @@ function hall() {
   person(Q, "lloyd", "lloyd", -1.4, 0.4, face(-1.4, 0.4, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
   person(Q, "keeper", "keeper", 2.6, 0.8, face(2.6, 0.8, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   const looks = ["wr_kman48", "wr_kwoman48", "wr_lwoman48", "wr_lman48"];
-  looks.forEach((l, i) => crowd(Q, l, -2.4 + i * 1.6, -0.6 + (i % 2) * 1.6, face(0, 0, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] }));
+  looks.forEach((l, i) => crowd(Q, l, -3.4 + i * 1.5, -0.6 + (i % 2) * 1.6, face(0, 0, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] }));
   Q.keepOff = [{ at: [0, -2], r: 1.2 }];
   return Q;
 }
@@ -341,7 +341,7 @@ function today() {
   /* Zara's small sound: one box and a table, a different shape from the lane's */
   solid1(Q, P.speakerBox(0.8), 4.6, -0.8, 0.9, 0.6); solid1(Q, P.table(1.4, 0.7, 0.85), 3.2, -0.8, 1.5, 0.8);
   const d1 = P.disc("#c04a3a"); d1.position.set(3.0, 0.88, -0.8); Q.group.add(d1);
-  add(Q, mangoTree(6, 52), 7.4, -2.5); wall(Q, 7.4, -2.5, 0.8, 0.8);
+  add(Q, mangoTree(6, 52), 7.8, 2.0); wall(Q, 7.8, 2.0, 0.8, 0.8);
   person(Q, "zara", "zara", 2.4, 0.6, face(2.4, 0.6, 3.2, -0.8), { kind: "watch", at: [3.2, -0.8], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [5, 9] });
   person(Q, "worker", "worker", -1.6, -2.0, face(-1.6, -2.0, 0, 1), { kind: "watch", at: [0, 1], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   crowd(Q, "wr_kgirl48", 0, 3, 0, { kind: "play", area: [-4, 1, 4, 6], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
