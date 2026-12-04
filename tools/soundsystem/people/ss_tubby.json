@@ -6,22 +6,23 @@
   "age": 0.6,
   "muscle": 0.4,
   "weight": 0.48,
-  "height": 0.55,
+  "height": 0.46,
   "proportions": 0.56,
   "african": 1,
   "caucasian": 0,
   "asian": 0
  },
  "garments": {
-  "sleeve": 0.6,
+  "sleeve": 0.95,
   "shoes": true,
-  "collar": false,
+  "collar": "turn",
   "hairvol": 0.25,
   "hat": [],
   "trousers": true,
   "legwidth": 1.1,
   "buttons": false,
-  "belt": true
+  "belt": true,
+  "tie": true
  },
  "colors": {
   "Skin": [
@@ -35,14 +36,14 @@
    47
   ],
   "Shirt": [
-   89,
-   125,
-   151
+   226,
+   224,
+   214
   ],
   "Collar": [
-   89,
-   125,
-   151
+   226,
+   224,
+   214
   ],
   "Shoes": [
    42,
@@ -83,6 +84,11 @@
    63,
    57,
    43
+  ],
+  "Tie": [
+   52,
+   58,
+   84
   ]
  },
  "targets": {

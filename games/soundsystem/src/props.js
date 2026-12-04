@@ -69,12 +69,13 @@ export function amp({ lit = false } = {}) {
   return g;
 }
 /* a lane speaker box: a plywood cabinet, a cloth front with a round hole for the cone, a small horn on top. A STAND-IN: see the note above. */
-export function speakerBox(s = 1) {
+export function speakerBox(s = 1, name = "") {
   const g = grp();
   box(0.9 * s, 1.1 * s, 0.55 * s, solid(0x7a5a3a, 0.85), 0, 0.55 * s, 0, g);
   box(0.82 * s, 1.0 * s, 0.02 * s, solid(0x4a3a2a, 1), 0, 0.55 * s, 0.285 * s, g);
   cyl(0.26 * s, 0.26 * s, 0.02, solid(0x2a2622, 1), 0, 0.5 * s, 0.3 * s, g, 20).rotation.x = Math.PI / 2;
   cyl(0.08 * s, 0.08 * s, 0.02, solid(0x2a2622, 1), 0, 0.92 * s, 0.3 * s, g, 12).rotation.x = Math.PI / 2;
+  if (name) { const nm = label(name, 0.7 * s, 0.17 * s, "#2a1f16", "#f3ecd8", "italic bold"); nm.position.set(0, 0.17 * s, 0.298 * s); g.add(nm); }   /* the name hand-painted on the box front in white script, as on the boxes in the photographs of Reid's, Tom's and Sir Coxson's sounds (sent by the owner, 4 December 2026) */
   return g;
 }
 /* a shellac disc: black, a paper label in the middle, in a plain paper sleeve beside it */

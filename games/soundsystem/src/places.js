@@ -77,7 +77,7 @@ function laneSound(Q) {
   for (const x of [-1.5, 1.5]) {
     box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x - 0.4, 0.275, 0, g);
     box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x + 0.4, 0.275, 0, g);
-    const sp = P.speakerBox(1);
+    const sp = P.speakerBox(1, x < 0 ? "Glorious Top" : "Hi-Fi Sound");
     sp.position.set(x, 0.55, 0);
     g.add(sp);
   }
