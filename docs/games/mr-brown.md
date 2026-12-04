@@ -436,3 +436,12 @@ Nobody can hear the audio in the build environment, so it was **measured, not li
 
 
 **Title picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows")**: the title screen now shows the road at Parade with the coffin and its three crows in front of the Records shop, as on the menu card (`menu/mr-brown.jpg`), in plain daylight (no sepia). The coffin rocks a little so the wheels turn and the crows' heads move, and the camera drifts slowly. It is `TITLE` in `src/main.js`; it ends in `begin()`, and dev tests, `?shot` and `?auto` keep the yard.
+
+## Source: two Kingston street photographs (owner, 4 December 2026)
+
+Two archive photographs sent by the owner, both from a stock library with contributor captions (so the dates are the contributor's, not checked against a catalogue; ignore the watermark).
+
+- **Kingston, 1957** (high view over a car park, probably the Parade area, the Blue Mountains behind): a big open square filled with parked cars in rows, mostly 1940s and 1950s saloons (rounded black and grey ones, pale two-tone American cars with wrap-around screens and white-wall tyres), small trees staked in painted-edge islands, a kerb and white parking lines painted on tarmac. On the left a white two-storey building with a gabled central pediment, a small domed corner tower, a loggia arcade and a sign reading "LIFE ASSURANCE"; to the right a long cream two-storey shop range with a verandah and a zinc roof, a bus, and a modern flat-roofed block lettered "LINCOL...". One woman in a skirt and blouse crosses the road.
+- **King Street, July 1964** (high view down the street towards the hills): a long straight street with cars parked nose to tail on both sides, tram or trolley wires and tall poles, white lane lines, a church tower with a cross and a clock (the Parish Church) far up the street, deep covered sidewalks (arcades) with round arches and balustraded parapets, a corner sign "...CANADIAN BANK OF COMMERCE" and a sign "...FIRST NATIONAL CITY BANK", striped awnings, a white fluted-column shop front, and small figures and bicycles in the road.
+
+Used for: `docs/games/mr-brown.md` (the parade and shops, six years later), `docs/games/soundsystem/HANDOFF.md`, `docs/games/selassie.md` (Kingston streets in 1966) and the Kingston chapters of `docs/games/kendal.md` and `docs/games/windrush.md`. Building signs are real names: copy only if the game shows that very street.
