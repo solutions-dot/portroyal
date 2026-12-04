@@ -1,5 +1,7 @@
 # Wax and Bass: handoff (4 December 2026)
 
+**Update (4 December 2026, later session).** The game is now `games/soundsystem/` (the underscore folder is gone), chapters 5 to 7 are committed, and it is on the menu as a Preview. The autoplayer was run for chapters 5, 6 and 7 (`?auto=5&one`, `?auto=6&one`, `?auto=7&one`, about 30 s each in headless Chromium): they end at steps 70, 80 and 87 with no stuck step and no page errors. The only 404s are `voices/index.json` and `voices/lips.json` (voices are not recorded yet; the game copes). The new places (`tubby`, `hall`, `today`) and the console, poster and plant looks were looked at in screenshots: no fault seen. Still open: scores and voices, `LINE_MOOD` for chapters 2 to 7 (the engine infers a mood from the words meanwhile), phone layout, own bodies. The older notes below are kept for the record.
+
 Read first: `CLAUDE.md`, `docs/games/soundsystem.md` (design, rules, Build status), `docs/ENGINE.md` ("Sound game"). The game is `games/_soundsystem/` (the underscore keeps it out of the public build and off the menu; do not publish until the owner says go).
 
 ## State
