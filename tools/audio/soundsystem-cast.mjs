@@ -4,7 +4,7 @@
    library voices). NOT to be used here (owner, 4 December 2026): Winston Stona, Samuel Buju, Shenseea, Ms Lou. Accents were not heard by the assistant: the owner confirms them by ear.
      Uncle Aubrey  "Male generic"     Cousin Lloyd  Spragga (young man)       Miss Vi  Faye Ellington (older lady)     The deejay  "young man (expressive)"
      Mr Dodd  "generic male"          Mr Reid  "Man generic" (d4cd9717)        The shopkeeper  Don Topping            Mr Khouri  "msn generic3"
-     Mr Tubby  "Man generic" (e09b6b48)   The hall keeper  dorraine samuels   Zara  Amira (teenage girl)              The plant worker  Woman generic
+     Mr Tubby  "Man generic" (e09b6b48)   The hall keeper  Shauna (middle aged woman)   Zara  Amira (teenage girl)              The plant worker  Woman generic
    "You" (Pearl, the player) is silent. Real people (Dodd, Reid, Khouri, Tubby) say imagined everyday words, flagged in their journal pages. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -13,7 +13,7 @@ const root = new URL("../../games/soundsystem/", import.meta.url).pathname;
 const V = {
   aubrey: "0a97a9a1-2320-40a8-a867-7925ca0d48d2", lloyd: "824d2503-1dd4-4661-b657-8bc73d2fb274", vi: "c6f27449-17f7-4ec6-afcc-fc4ea217b099", deejay: "9e0fa051-eaef-4108-b0fb-aa134d35044e",
   dodd: "54e2eb56-f80c-488b-8035-ca63bb19ab1d", reid: "d4cd9717-9a69-4127-87ba-3b8377b24ada", shop: "f8b95dbe-5d18-488f-acd3-e2fc7a993680", khouri: "1f2d4cc3-5950-41a5-bfda-c9801fab8a75",
-  tubby: "e09b6b48-9904-49ed-9c67-6d4def9deda0", keeper: "74a89262-c877-4580-af34-28b50a665413", zara: "dad7a35f-9f07-4f22-9834-5be3db014d36", worker: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
+  tubby: "e09b6b48-9904-49ed-9c67-6d4def9deda0", keeper: "ed788daa-b057-48f5-9b02-b2bd28179002", zara: "dad7a35f-9f07-4f22-9834-5be3db014d36", worker: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
 };
 export const CAST = {
   "Uncle Aubrey": ["aubrey", "content", 0.95], "Cousin Lloyd": ["lloyd", "content", 1.0], "Miss Vi": ["vi", "happy", 0.97], "The deejay": ["deejay", "excited", 1.03],
