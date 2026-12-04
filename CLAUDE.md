@@ -61,7 +61,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Working on Morant Bay, 1865 | `docs/games/morant-bay.md` and `docs/games/morant-bay/README.md` |
 | Working on Xaymaca, 1503 | `docs/games/xaymaca.md` (and the script, `docs/games/xaymaca/script.md`) |
 | Working on Air Jamaica | `docs/games/air-jamaica.md` and `docs/games/air-jamaica/HANDOFF.md` |
-| Working on Mr Brown, 1970 | `docs/games/mr-brown.md`, `docs/games/folklore.md` and the script, `docs/games/mr-brown/script.md` |
+| Working on Mr Brown, 1970 | `docs/games/mr-brown/HANDOFF.md` (start here), `docs/games/mr-brown.md`, `docs/games/folklore.md` and the script, `docs/games/mr-brown/script.md` |
 | Working on The Pirates of Negril, 1720 | `docs/games/pirates-negril.md` |
 
 ## Rules the owner has set (follow them every time)
