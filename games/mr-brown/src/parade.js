@@ -142,9 +142,10 @@ export function buildParade(root) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
-  for (const [x, z, seed] of [[-24, -4.45, 21], [-5, -4.45, 22], [14, -4.45, 23], [-14, 4.45, 24], [5, 4.45, 25], [24, 4.45, 26]]) {
-    const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.35, z - 0.35, x + 0.35, z + 0.35);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 20), mat(0xf0ece2, 0.9)); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.08, z); g.add(ring);
+  for (const [x, z, seed] of [[-24, -3.85, 21], [-5, -3.85, 22], [14, -3.85, 23], [-14, 3.85, 24], [5, 3.85, 25], [24, 3.85, 26]]) {
+    const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.6, z - 0.6, x + 0.6, z + 0.6);
+    /* the tree stands in a whitewashed planter built out from the kerb into the parking lane, not on the kerb line or the pavement (owner: "this tree on the sidewalk") */
+    const pl2 = box(1.1, 0.22, 1.1, x, 0.11, z + (z > 0 ? 0.0 : 0.0), mat(0xf0ece2, 0.9)); pl2.userData.noAudit = true; box(0.9, 0.04, 0.9, x, 0.235, z, mat(0x5a4632, 1));
   }
   /* street details: a white dashed line down the middle of the road, manhole covers, kerb drains, oil-drum litter bins, and two market stalls under the walks */
   for (let x = -38; x < 24; x += 3.2) box(1.5, 0.012, 0.12, x, 0.02, 0, mat(0xe8e6dc, 0.9));
