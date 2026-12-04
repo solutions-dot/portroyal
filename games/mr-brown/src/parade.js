@@ -30,7 +30,7 @@ export function buildParade(root) {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, ROAD_Y, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
-  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0a9b8, 0x8fd0c4, 0xf3d56e, 0xa9c6ee, 0xf4efe2, 0xd96a52, 0xa6cf8f, 0xe3a566, 0xc9a8e0, 0x7fb5c9], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
+  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0e6cc, 0xf4efe2, 0xeadfc0, 0xf0a9b8, 0xe3d3a8, 0xa9c6ee, 0xf4efe2, 0xf3d56e, 0xeee2c4, 0x8fd0c4], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* the shop rows, modelled on photographs of downtown Kingston (National Library of Jamaica: King Street and Barry Street, item 6973; King Street with
      its arcades, item 1105; King Street looking south about 1965, item 1713; Orange and Charles Streets in 1973, item 5650): two-storey commercial
      blocks whose upper floor runs out over the pavement on a row of square plastered pillars (a covered walk), some with an open balcony and a
@@ -63,6 +63,11 @@ export function buildParade(root) {
     for (const cx of [-4.2, -1.4, 1.4, 4.2]) { box(0.3, H1, 0.3, x + cx, H1 / 2, side * COL, pl); box(0.4, 0.12, 0.4, x + cx, 0.06, side * COL, trim); wall(x + cx - 0.17, side * COL - 0.17, x + cx + 0.17, side * COL + 0.17); }
     box(w, 0.5, 0.34, x, H1 + 0.25, side * COL, pl); sg.position.set(x - 1.6, H1 + 0.25, side * COL - side * 0.18);
     box(w, 0.16, FACE - COL + 0.15, x, H1 + 0.08, side * (FACE + COL) / 2, conc);   /* the walk's ceiling and the floor above */
+    /* the blue dado: the lower wall of the covered walk and the foot of each pillar painted pale blue under the cream above, as the arcades in the 1960s Kingston
+       film frames (docs/games/mr-brown.md); a thin white line caps it */
+    const dado = mat([0x86a9bd, 0x7fb0a8, 0x9bb4c8][k2 % 3], 0.9);
+    box(w, 1.0, 0.05, x, 0.5, fz - side * 0.07, dado); box(w, 0.04, 0.07, x, 1.02, fz - side * 0.07, trim);
+    for (const cx of [-4.2, -1.4, 1.4, 4.2]) { box(0.33, 1.0, 0.33, x + cx, 0.5, side * COL, dado); box(0.35, 0.04, 0.35, x + cx, 1.02, side * COL, trim); }
     const ux = [-3, 0, 3];
     if (type === 'walk') {   /* the upper floor built out to the pillars: a wall with three sash windows, each under a canvas blind */
       const up = box(w, H2, FACE - COL + 0.15, x, H1 + H2 / 2, side * (FACE + COL) / 2, plUp); up.geometry = worldUV(up.geometry, 2.4);

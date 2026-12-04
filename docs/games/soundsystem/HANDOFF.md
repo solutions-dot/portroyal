@@ -43,3 +43,8 @@ Used for: `docs/games/mr-brown.md` (the parade and shops, six years later), `doc
 
 ### Checks, 4 December 2026
 `?test=audit` 0 in all eight places, `?test=held` 0, faces 0 after a small own-light fill on the skin (`emissive 0x96664a` at 0.22, as Kendal), journal 0 (Dodd, Reid, Khouri and Tubby listed as real in `checktables.js`; Vi and Zara named as made up on the lane page). Three end-card pictures (`site/recap/*.jpg`, 640x400 screenshots of the lane, the lawn at night and the pressing room) replace the three 404s. Cloth: Aubrey TalkM1 7 points (worst 14.8 mm at the shirt), Dodd 3 points under 2 mm; still to tidy.
+
+### Selector, record crate, microphone (4 December 2026)
+- **The deejay** (the selector on the lawn) now wears a white short-sleeved shirt with an open collar and a brown trilby with a dark band (wardrobe from the Leeds 1953 photo and the owner's sound-system photos). `ss_deejay` was rebuilt and every cell of `full-check` looked at (Idle, IdleM, TalkM1, Walk; front, three-quarter, side, back, torso, neck, phone and crowd copies): cloth 0 in all. Lloyd keeps his orange shirt.
+- **Record crate** (`props.js` `recordCrate`): a wooden crate of upright discs with a deck on its lid, standing on the lane sound's shelf. **Standing microphone** (`standMic`): iron base, chrome pole, ball-grille head and a cord; used by the lane, the lawn and the back room. These are general 1950s pictures, not copies of one photograph.
+- Audits: `?test=audit` 0 in all eight places, `?test=held` 0.
