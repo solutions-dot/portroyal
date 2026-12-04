@@ -1,0 +1,6 @@
+{
+ "about": "Per-game settings for tools/lint_content.mjs and engine/checks.js (docs/TESTING.md, section 7). rule4Reviewed: JogStumble is a runner in the Chapter 3 crowd who trips and catches themself, then runs on (main.js surgeAt, role 'trip'); measured 3 December 2026, the hips never go below 0.71 m in the whole clip, nobody goes down and nobody is hurt.",
+ "real": [],
+ "allowLong": [],
+ "rule4Reviewed": ["JogStumble"]
+}

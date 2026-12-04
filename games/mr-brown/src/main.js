@@ -6,7 +6,7 @@ import { hudTidy } from '../../../engine/hud.js';
    src/ui.js, copied from The Shark Papers: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
-import { mixers, loadClips, animate, groundFeet, strideOf } from '../../../engine/anim.js';
+import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
@@ -23,8 +23,10 @@ import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
-import { createAmbient } from '../../../engine/ambient.js';
+import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
+import { applyClothFixes } from '../../../engine/clothfix.js';
+import CLOTH_FIX from '../../../engine/clothfix-bodies.json';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
@@ -35,11 +37,12 @@ import { buildParade } from './parade.js';
 import { setCrowModel, flagWave } from './yard.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
-import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS } from './content.js';
+import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS, CHAPTERS } from './content.js';
 const TALK_MAP = new Map(Object.entries(TALKS)), TALKS1 = (id) => TALK_MAP.get(id);   /* the story talks of chapters 1 to 3, by person */
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
+const AUTO = DEV && new URLSearchParams(location.search).has('auto');   /* dev only: the autoplayer (?auto=N) skips the look films (engine/lookshot.js quick) */
 soundPref('mr-brown-sound');
 onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '. Please reload the page.'; });
 
@@ -47,7 +50,9 @@ onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '.
 const SAVE = 'mr-brown-save';
 const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal })); } catch (e) { /* ignore */ } };
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left (3 December 2026: the chapter and the step in it, so Start becomes Continue) */
+let progress = () => null;   /* set once the story exists */
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light: a bright, hot noon ---------- */
@@ -70,6 +75,7 @@ function setLight(mode) {
   const L = { noon: [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.6, [-14, 34, 10], 0x9fd0ea, 0xd6e6e8], dusk: [0xc9b8d8, 0x6a4a3a, 1.05, 0xff9a55, 1.5, [40, 9, -4], 0xd98c6a, 0xc99a82], morning: [0xfff0d8, 0xa88a60, 1.35, 0xffd9a0, 2.2, [30, 14, 8], 0xbcd9ea, 0xe6dcc8] }[mode];
   hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]); scene.background.set(L[6]); scene.fog.color.set(L[7]);
   SH.relight();
+  scene.traverse((o) => { if (o.userData.shopGlass) { const lit = mode === 'dusk'; o.material.emissive.set(lit ? 0xffa845 : 0x000000); o.material.emissiveIntensity = lit ? 0.9 : 0; o.material.opacity = lit ? 0.7 : 0.35; } });   /* lit shop windows at dusk */
   const K = { noon: [0x3f86c9, 0xcfe3ee, 0, 0, 1], morning: [0x6aa5d6, 0xf3dfc4, 0, 0, 1], dusk: [0x3d3a6a, 0xf0a273, 0.25, 0.3, 0.7] }[mode]; sky.setSky(...K);
 }
 const setDusk = (on) => setLight(on ? 'dusk' : 'noon');
@@ -93,17 +99,19 @@ const LIFE = {};   /* place -> { life, people } */
 const BG_SPEC = {
   yard: { bounds: { x0: -17, x1: 17, z0: -15, z1: 8.5 }, walls: () => Y.WALLS, who: [
     { id: 'kid1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [-12, 1.5], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
-    { id: 'kid2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-9, 4], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
+    { id: 'kid2', base: 'mb_schoolboy70_crowd', sex: 'm', scale: 0.8, at: [-9, 4], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Cheer', 'Laugh', 'Clap'] } },
     { id: 'kid3', base: 'sel_girl66_b_crowd', sex: 'f', scale: 0.76, at: [-14, -1], spec: { kind: 'play', area: [-16, -2, -6, 6], joy: ['Laugh', 'Clap'] } },
-    { id: 'kid4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.76, at: [11, 3], spec: { kind: 'play', area: [8, -1, 16, 6], joy: ['Cheer', 'Laugh'] } },
+    { id: 'kid4', base: 'mb_schoolboy70_b_crowd', sex: 'm', scale: 0.76, at: [11, 3], spec: { kind: 'play', area: [8, -1, 16, 6], joy: ['Cheer', 'Laugh'] } },
   ] },
   lane: { bounds: { x0: -22, x1: 22, z0: -3.4, z1: 3.4 }, walls: () => LANE.WALLS, who: [
     { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-4.6, 1.2], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
     { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-3.5, 1.8], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
   ] },
   parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
-    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-14, 4.1], spec: { kind: 'watch', at: [-14, 0], react: ['Point'] } },
-    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [7, -4.1], spec: { kind: 'watch', at: [7, 0], react: ['Point'] } },
+    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 4.3], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
+    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [5.2, -4.3], spec: { kind: 'watch', at: [5.2, 0], react: ['Point'] } },
+    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.3], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
+    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.3], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
 function makeLife(byBase) {
@@ -123,6 +131,9 @@ function setPlace(name) {
   renderBoard();
 }
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
+/* the title screen's picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows"): the road at Parade with the coffin
+   of the telling and its three crows, as on the menu card (menu/mr-brown.jpg), in plain daylight, the coffin rocking a little so the wheels turn and the crows' heads move. It ends when the player starts. */
+const TITLE = { on: false, p: [16.1, 1.45, 2.3], look: [16.4, 0.85, -0.4] };
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
@@ -185,16 +196,19 @@ const STORY = createStory({
   player: () => [state.x, state.z],
   advance: (n) => setStage(n), onGoal: setGoal,
 });
+progress = () => (state.started ? STORY.save() : saved);
 STORY.shows('crow', () => Y.reveal.crow(1));
 STORY.shows('shoe', () => PAR.reveal.shoe(1));
 STORY.shows('tracks', () => PAR.reveal.tracks(1));
 STORY.shows('paper', () => Y.reveal.paper(1));
-STORY.shows('radio', () => LANE.reveal.radio(1));   /* the visible change of the look (also on restore) */
+STORY.shows('radio', () => LANE.reveal.radio(1));
+STORY.shows('washing', () => LANE.reveal.washing(1));   /* the visible change of the look (also on restore) */
 function setStage(n) {
-  stage = n; STORY.sync(n);
+  stage = n; STORY.sync(n); if (state.started) save();
   if (n === 10) unlock('joy');
   if (n === 13) setTimeout(ringBell, 600);
   if (n === 14) { unlock('passing'); chapterEnd(); }
+  if (n === 23) setTimeout(rippleFilm, 600);
   if (n === 22) { unlock('chain'); chapterEnd2(); }
   if (n === 31) setTimeout(surgeThenTale, 500);
   if (n === 36) { unlock('parade'); chapterEnd3(); }
@@ -215,52 +229,131 @@ const LS = createLookShot({
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
   speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
-  sound: (n) => (n === 'riff' ? riff() : lookSound(n)), quick: () => false, reduced: false, home: homeEye,
+  sound: (n) => (n === 'riff' ? riff() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 /* what each look moves (0 as found, 1 changed): the yard's crow and bell, the road's coffin and shoe */
-const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe, tracks: PAR.reveal.tracks, dusk: PAR.reveal.dusk, paper: Y.reveal.paper, radio: LANE.reveal.radio };
+const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe, tracks: PAR.reveal.tracks, dusk: PAR.reveal.dusk, paper: Y.reveal.paper, radio: LANE.reveal.radio, washing: LANE.reveal.washing };
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
-  await LS.play({ view: L.view, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
-  await LS.back(); unlock(L.page || 'crows'); STORY.done(id);
+  const cast = (L.cast || []).filter((c) => P[c.who] && P[c.who].place === place).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));   /* who does the thing (a person in the shot) */
+  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
+  await LS.back(); unlock(L.page || 'crows'); STORY.done(id); save();
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
-const ACTS = { crow: { place: 'yard', at: [5.5, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 } };
+const ACTS = { crow: { place: 'yard', at: [5.5, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 }, washing: { place: 'lane', at: [-10.2, 0], r: 3.2 } };
 let crowd = null;   /* the running crowd (clones of the crowd bodies), created when the models load */
+/* the crowd (3 December 2026, owner: "16 copies of the same few people ... Stumbling, glancing back and dropping things would make the surge much more alive"):
+   26 people from eight grown-up bodies and four children, each in their own cloth colour, size, pace and place in the road, their steps out of time with
+   each other. Some glance back over a shoulder as they run, three trip and catch themselves and fall behind, and one man's felt hat flies off and
+   lands in the road, where it stays with the shoes. Nobody falls down and nobody is hurt (rule 4). */
+const CROWD_N = 26;
+const SURGE_SECONDS = LOOKS.surge.act * 0.96;   /* how long the crowd runs, at the pace its legs keep time with */
 function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  for (let i = 0; i < 16; i++) {
-    const base = CROWD_BASES[Math.floor(rnd(i, 1) * CROWD_BASES.length) % CROWD_BASES.length], m = makeBody(cloneBody(byBase[base].scene));
-    const TN = [[1, 1, 1], [0.78, 0.88, 1.18], [1.18, 1.0, 0.78], [0.84, 1.1, 0.86], [1.12, 0.84, 1.0], [0.92, 0.92, 0.92]][i % 6];   /* a different cloth colour for each runner (the same body in a different tint) */
-    m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(TN[0], TN[1], TN[2]); } });
-    m.scale.setScalar(0.9 + rnd(i, 2) * 0.14); const x0 = 14 + i * 1.3 + rnd(i, 3) * 1.5, z0 = -3 + rnd(i, 4) * 6; m.userData.run = { x0, z0, sp: 0.9 + rnd(i, 5) * 0.25, wob: rnd(i, 6) * 6 }; m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
-    PAR.crowdRoot.add(m); animate(m, 'Run'); if (m.userData.anim && m.userData.anim.pace) m.userData.anim.pace(6 * m.userData.run.sp); crowd.push(m);
+  const TN = [[1, 1, 1], [0.78, 0.88, 1.18], [1.18, 1.0, 0.78], [0.84, 1.1, 0.86], [1.12, 0.84, 1.0], [0.92, 0.92, 0.92], [1.2, 0.8, 0.8], [0.8, 1.0, 1.15], [1.05, 1.12, 0.9]];
+  for (let i = 0; i < CROWD_N; i++) {
+    const kid = i % 5 === 4, pool = kid ? BG_KIDS : CROWD_BASES, base = pool[Math.floor(rnd(i, 1) * pool.length) % pool.length], m = makeBody(cloneBody(byBase[base].scene));
+    const tn = TN[(i * 5 + 2) % TN.length];   /* a different cloth colour for each runner (the same body in a different tint) */
+    m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(tn[0], tn[1], tn[2]); } });
+    m.scale.setScalar(kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14);
+    const x0 = 11 + i * 0.3 + rnd(i, 3) * 1.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = 0.9 + rnd(i, 5) * 0.1;   /* sp: the share of the body's top running speed (engine/anim.js topSpeed), so no runner's ground speed is more than the legs can keep time with (3 December 2026: the crowd ran 26 to 37 m a second on legs that matched 4, and every foot slid) */
+    const role = i === 9 ? 'hat' : [3, 14, 21].includes(i) ? 'trip' : rnd(i, 7) < 0.35 ? 'glance' : 'run';
+    m.userData.run = { x0, z0, sp, v: 0, dist: 0, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
+      head: m.getObjectByName('mixamorigHead'), neck: m.getObjectByName('mixamorigNeck') };
+    m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
+    PAR.crowdRoot.add(m); animate(m, 'Run'); const ac = m.userData.anim;
+    { const rn = m.userData.run; rn.v = sp * (ac && ac.cur ? topSpeed(m, ac.cur.getClip()) : 4); rn.dist = rn.v * SURGE_SECONDS; }
+    if (ac && ac.pace) ac.pace(m.userData.run.v); if (ac && ac.cur) ac.cur.time = rnd(i, 10) * ac.cur.getClip().duration;   /* steps out of time with each other */
+    crowd.push(m);
   }
+  /* the hat that flies off: a brown felt hat on runner 9's head until it lifts away */
+  const felt = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.9 }), hat = new THREE.Group();
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.1, 14), felt); crown.position.y = 0.05; hat.add(crown);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 18), felt); hat.add(brim);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.025, 14), new THREE.MeshStandardMaterial({ color: 0x1c1410, roughness: 0.8 })); band.position.y = 0.018; hat.add(band);
+  hat.visible = false; PAR.group.add(hat); crowdHat = { m: hat, owner: crowd[9], land: null };
 }
+let crowdHat = null;
+/* where the hat leaves its owner's head (from the scene's own clock, so a skipped scene puts it in the same place) and its flight: up, over and down
+   onto its brim in the road, a little behind where it came off (t from 0 to 1) */
+function hatFly(t) {
+  const H = crowdHat, r = H.owner.userData.run, x = r.x0 - r.dist * r.at, z = r.z0 + Math.sin(r.at * 30 + r.wob) * 0.5, y = 1.72 * H.owner.scale.y;
+  H.m.position.set(x + 1.8 * t, y * (1 - t) + 0.02 + Math.sin(Math.PI * t) * 0.55, z + 0.6 * t); H.m.rotation.set(Math.sin(Math.PI * t) * 2.4, 0.4 + t * 1.6, Math.sin(Math.PI * t * 2) * 0.8);
+}
+const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let litterOn = false;
-const showLitter = (on) => { litterOn = on; for (const it of PAR.litter) it.m.visible = on; };
+const showLitter = (on) => { litterOn = on; for (const it of PAR.litter) it.m.visible = on; if (crowdHat) { crowdHat.m.visible = on; if (on) hatFly(1); } };   /* the lost hat stays in the road with the shoes */
 const surgeAt = (k) => {
-  const kk = Math.max(0, Math.min(1, (k - 0.06) / 0.5)); let front = 99;   /* the crowd runs past in a quick burst early in the scene (about 6 m a second), then the road is quiet */
+  const kk = Math.max(0, Math.min(1, (k - 0.02) / 0.96)); let front = 99;   /* the crowd streams past the camera for the whole look at the legs' own speed (3 to 5 m a second, SURGE_SECONDS long), then the road is quiet */
   PAR.crowdRoot.visible = kk > 0.002 && kk < 0.998;
-  for (const m of crowd || []) { const r = m.userData.run, x = r.x0 - 70 * kk * r.sp; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x); }
+  for (const m of crowd || []) {
+    const r = m.userData.run, ac = m.userData.anim;
+    let lag = 0;
+    if (r.role === 'trip') {   /* a trip and a catch: the stumble plays once, they lose two or three metres, then run on */
+      lag = 2.6 * smooth(r.at, r.at + 0.12, kk);
+      const want = kk >= r.at && kk < r.at + 0.1 ? 'trip' : 'run';   /* the crowd is not ticked by the game, so the clip is switched here, by the scene's own clock */
+      if (ac && ac.get('JogStumble') && want !== r.state) { r.state = want; if (want === 'trip') ac.play('JogStumble', true); else { ac.play('Run'); if (ac.pace) ac.pace(r.v); } }
+    }
+    const x = r.x0 - r.dist * kk + lag; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x);
+    if (r.role === 'glance' && r.head) {   /* a look back over the shoulder, then eyes front again */
+      const g = Math.sin(Math.PI * Math.max(0, Math.min(1, (kk - r.at) / 0.18))) * r.side;
+      if (g) { r.neck && r.neck.rotateY(g * 0.45); r.head.rotateY(g * 0.75); }
+    }
+  }
+  if (crowdHat) {   /* the hat rides on its owner's head, lifts off in the wind of the run, tumbles and lands in the road */
+    const H = crowdHat, r = H.owner && H.owner.userData.run, off = r ? r.at : 0.4;
+    H.m.visible = kk > 0.002;
+    if (r && r.head && kk < off) { H.owner.updateMatrixWorld(true); r.head.getWorldPosition(_hp); PAR.group.worldToLocal(_hp); H.m.position.set(_hp.x, _hp.y + 0.13 * H.owner.scale.y, _hp.z); H.m.rotation.set(0, 0, 0); H.land = null; }
+    else if (r) hatFly(Math.min(1, (kk - off) / 0.16));
+  }
   for (const it of PAR.litter) it.m.visible = kk >= 0.998 || (kk > 0.002 && it.x > front - 1.0 && it.x < 36);   /* each thing is dropped as the crowd passes it */
 };
 async function surgeThenTale() {
   const S1 = LOOKS.surge, T = LOOKS.tale; busy = true; surging = true;
-  await LS.play({ view: S1.view, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
+  await LS.play({ view: S1.view, bed: S1.bed, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
   await LS.back(); PAR.crowdRoot.visible = false; surging = false; showLitter(true);
   canvas.style.filter = 'sepia(.75) saturate(.55) contrast(1.08) brightness(.95)';   /* the crowd's tale is told in grey-gold light, so you always know it is the telling (docs/games/folklore.md) */
-  await LS.play({ view: T.view, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
-  canvas.style.filter = ''; await LS.back(); unlock('crowd'); setStage(33);
+  await LS.play({ view: T.view, bed: T.bed, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
+  canvas.style.filter = ''; await LS.back(); busy = false; unlock('crowd'); setStage(33);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
   const L = LOOKS.bell; turnRoad = true;
-  await LS.play({ view: L.view, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
+  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => Y.reveal.bell(k), sound: L.sound, act: L.act, lines: SV.lookLines(L) });
   await LS.back(); turnRoad = false; unlock('rumour'); setStage(14);
 }
+/* the Ripple (Chapter 2): the word goes down the lane. A close shot of the first door, then the lane from above: a warm colour spreads east, each front
+   door swings open as it arrives and a neighbour steps out onto the step to talk (src/lane.js reveal.ripple) */
+async function rippleFilm() {
+  const L = LOOKS.ripple; busy = true;
+  await LS.play({ view: L.view, first: L.first, bed: L.bed, reveal: rippleAt, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); busy = false; setStage(22);
+}
+let doorFolk = [];   /* the neighbours who come out of their doors in the Ripple */
+function makeDoorFolk(byBase) {
+  const pool = [...CROWD_BASES, ...BG_KIDS], CLIPS = ['Talk1', 'Wave', 'Talk2', 'Point', 'TalkM1', 'HeadTurn', 'Talk3', 'Greet'];
+  const free = LANE.doors.filter((d) => !(d.side < 0 && Math.abs(d.x + 0.9) < 0.5) && !(d.side > 0 && Math.abs(d.x - 7.1) < 0.5));   /* not the shop's door (its counter) or the door behind Cecil's bicycle */
+  doorFolk = free.map((d, i) => {
+    const base = pool[(i * 3 + 1) % pool.length], kid = BG_KIDS.includes(base), m = makeBody(cloneBody(byBase[base].scene));
+    m.scale.setScalar(kid ? 0.78 : 0.96 + (i % 3) * 0.03); m.rotation.y = d.side < 0 ? 0 : Math.PI; m.visible = false; LANE.group.add(m); animate(m, 'Idle');
+    return { m, d, clip: CLIPS[i % CLIPS.length], state: '' };
+  });
+}
+let RIPPLE_DFDK = 0;
+function rippleAt(k) {
+  if (!RIPPLE_DFDK) RIPPLE_DFDK = (LANE.reveal.ripple(0.4) - LANE.reveal.ripple(0.2)) / 0.2;   /* how fast the front moves along the lane, metres per unit of k (it is linear) */
+  const f = LANE.reveal.ripple(k);
+  for (const n of doorFolk) {
+    const o = Math.max(0, Math.min(1, (f - n.d.x - 0.6) / 2.2)), ac = n.m.userData.anim, [sx, sz] = n.d.shut, [ex, ez] = n.d.step;
+    n.m.visible = k > 0.001 && o > 0; n.m.position.set(sx + (ex - sx) * o, 0, sz + (ez - sz) * o);
+    const want = o <= 0 ? '' : o < 1 ? 'Walk' : n.clip;
+    if (ac && want && want !== n.state) { n.state = want; ac.play(want); if (want === 'Walk' && ac.pace) ac.pace(Math.hypot(ex - sx, ez - sz) * RIPPLE_DFDK / (2.2 * LOOKS.ripple.act)); }   /* paced to the ground speed they really cross at (they crossed at 1.9 m a second on legs paced for 0.7, and slid) */
+  }
+}
+function resetRipple() { LANE.reveal.ripple(0); LANE.reveal.washing(0); for (const n of doorFolk) { n.m.visible = false; n.state = ''; if (n.m.userData.anim) n.m.userData.anim.play('Idle'); } }
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].place === place) { lookAt(id); return; } };
 
 /* ---------- talking (src/ui.js dialogue box; engine/gesture.js gestures; engine/talk-cam.js camera) ---------- */
@@ -271,7 +364,7 @@ function startTalk(n) {
   if (t && t.kind === 'story') { lines = (stage >= 60 && TALKS6[id]) || (stage >= 50 && TALKS5[id]) || (stage >= 40 && TALKS4[id]) || TALKS1(id); story = true; }
   else { const text = (t && t.line) || FLAVOUR[id][0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
-  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock(stage >= 50 ? 'calf' : 'horse'); if (CLAIMS[id] && stage < 40) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); } },
+  dialogue(c.who, lines, () => { if (story) { if (id === 'ivy') unlock(stage >= 50 ? 'calf' : 'horse'); if (CLAIMS[id] && stage < 40) { claims.push(CLAIMS[id]); renderBoard(); } STORY.done(id); save(); } },
     () => { talking = null; busy = false; TC.end(); DC.end(); },
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
@@ -280,9 +373,29 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-function showChapters() { const END = [14, 22, 36, 44, 54, 63]; chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); ({ lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+function showChapters() { const END = [14, 22, 36, 44, 54, 63]; chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+function startChapter1() {
+  closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10);
+}
+/* Continue (3 December 2026): back to the chapter you were in, at the step you reached, with what you had done there. A chapter's end goes on to the next
+   chapter; a timed scene plays again from its start; the last chapter's end starts the game afresh. */
+const NEXT_AFTER = { 14: 20, 22: 30, 36: 40, 44: 50, 54: 60 };
+const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
+const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 63 && !!STEPS[p.stage];
+function resumeFrom(p) {
+  const st = NEXT_AFTER[p.stage] || p.stage, ch = chapterOfStage(st);
+  [null, startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6][ch]();
+  if (st === CHAPTERS[ch - 1].first && !(st === p.stage && begun(p))) return;
+  if (STEPS[st].wait) { if (ch === 3) placeWinnie(); setStage(st); return; }   /* a timed scene: play it again */
+  stage = st; STORY.restore(p);
+  if (ch === 2) { claims.splice(0, claims.length, ...Object.keys(CLAIMS).filter((id) => p.got && p.got[id]).map((id) => CLAIMS[id])); renderBoard(); }
+  if (ch === 3) placeWinnie();
+  save();
+}
+/* Chapter 3 after the run: Winnie is already at Parade, and so are you */
+function placeWinnie() { const w = P.winnie3; if (w) { w.x = 29; w.m.position.x = 29; w.running = false; animate(w.m, 'Idle'); } state.x = 25.5; state.z = 0; }
 function startChapter2() {
-  closeAll(); setCast(2); setLight('noon'); setPlace('lane'); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
+  closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
 const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [19.4, 2.2] };
@@ -302,11 +415,11 @@ function startChapter5() {
   closeAll(); setCast(5); setLight('morning'); Y.setNews(true); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50);
 }
 function startChapter6() {
-  closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); setStage(60);
+  closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); resetRipple(); setStage(60);
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
-function riff() {
-  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; g.gain.value = 0.16; lp.connect(g); g.connect(c.destination);
+function riff(far = false) {
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(c.destination);
   const note = (f, t, d, type, v) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.value = f; e.gain.setValueAtTime(0, t0 + t); e.gain.linearRampToValueAtTime(v, t0 + t + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(e); e.connect(lp); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
   const bass = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42], beat = 0.62;
   bass.forEach((f, i) => { note(f, i * beat, beat * 0.9, 'sine', 0.9); note(f * 2, i * beat, 0.1, 'triangle', 0.25); });
@@ -315,11 +428,11 @@ function riff() {
 }
 async function skyLook() {
   const L = LOOKS.sky; busy = true;
-  await LS.play({ view: L.view, reveal: Y.reveal.sky, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
-  await LS.back(); setStage(54);
+  await LS.play({ view: L.view, bed: L.bed, reveal: Y.reveal.sky, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); busy = false; setStage(54);
 }
 function songCard() {
-  card('A song is made', ['A musician named Glen Adams heard the story of the coffin and wrote a song. Lee Perry produced it, and The Wailers recorded it at Randy\'s in Kingston in 1970.', 'It sold about 15,000 copies in Jamaica.', 'The music you heard is original. It is not the real song.'], [['Go on', () => setStage(62)]]);
+  card('A song is made', ['A musician named Glen Adams heard the story of the coffin and wrote a song. Lee Perry produced it, and The Wailers recorded it at Randy\'s in Kingston in 1970.', 'It is reported to have sold about 15,000 copies in Jamaica.', 'The music you heard is original. It is not the real song.'], [['Go on', () => setStage(62)]]);
 }
 function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -332,14 +445,14 @@ function startChapter4() {
 }
 function runSort() {
   keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
-  runQuiz({ title: WHY.title, items, sound: uiSound, fast: false }).then(() => {
+  runQuiz({ title: WHY.title, items, sound: uiSound, fast: AUTO }).then(() => {
     card('Why did it spread so fast?', ['Auntie Dell has a Mr Brown at number nine. Cecil, Mr Hinds and Winnie each know one too.', 'A rumour about someone you know travels quickly.', 'This is the game\'s own guess. Nobody has ever shown why this one ran so far.'], [['Go on', () => setStage(42)]]);
   });
 }
 async function duskLook() {
   const L = LOOKS.dusk; busy = true;
-  await LS.play({ view: L.view, reveal: PAR.reveal.dusk, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
-  await LS.back(); setStage(44);
+  await LS.play({ view: L.view, bed: L.bed, reveal: PAR.reveal.dusk, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L) });
+  await LS.back(); busy = false; setStage(44);
 }
 function chapterEnd4() {
   setTimeout(() => card('Chapter 4 is finished!', ['Nobody saw it. Everybody has a story.', 'Now it is morning, and the story is in print.'], [['Chapter 5: The Morning Paper', startChapter5], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -351,7 +464,7 @@ function chapterEnd3() {
   setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Now you find out what people really saw.'], [['Chapter 4: Nobody Saw It', startChapter4], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd2() {
-  setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Chapter 3 is still being made.'], [['Chapter 3: The Chase', startChapter3], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => card('Chapter 2 is finished!', ['The word has travelled all down the lane, and it has changed.', 'Now you follow it to Parade.'], [['Chapter 3: The Chase', startChapter3], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd() {
   setTimeout(() => card('Chapter 1 is finished!', ['The word is out, and it is already running down the road.', 'Now you help it travel.'], [['Chapter 2: Pass the Word', startChapter2], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
@@ -364,19 +477,67 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading ---------- */
-const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];
+const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];   /* the crowd's own children keep Selassie's clothes; only Winnie and the two boys in the school yard wear the school shirt (mb_schoolboy70) */
 const CROWD_BASES = ['sel_crowdman66_crowd', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdwoman66_crowd', 'sel_crowdwoman66_b_crowd', 'sel_crowdwoman66_c_crowd', 'sel_crowdwoman66_d_crowd'];   /* eight different people from Selassie's crowd, each with their own clothes */
-const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES, ...BG_KIDS])];
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES, ...BG_KIDS, 'mb_schoolboy70_crowd', 'mb_schoolboy70_b_crowd'])];
 Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_radio'), model('mb_bike'), ...BASES.map((b) => model(b))]).then(([anims, vult, cof, rad, bik, ...bodies]) => {
   setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
+  for (const [b, g] of Object.entries(byBase)) applyClothFixes(g.scene, CLOTH_FIX[b]);   /* the few skin points that poke through a shirt are pulled back (engine/clothfix.js) */
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
-  makeCrowd(byBase); makeLife(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
-  $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { state, STORY, P, PAR, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S }; devTests(); }
+  makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
+  if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
+  $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  if (DEV) { window.__mb = { setLight, setDusk, clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+      const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
+      for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
+      const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];
+        let mesh = null; m.traverse((o) => { if (o.isSkinnedMesh && o.name === name) mesh = o; }); const g = mesh.geometry, pa = g.attributes.position, na = g.attributes.normal, rest = g.userData.clRest;
+        let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
+        const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
+        (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
+      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
 });
-$('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); setStage(10); canvas.focus(); };
+/* leave the title for play: from Start, Continue or a chapter picked on the title screen */
+function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
+$('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else startChapter1(); };
+
+/* ---------- dev builds only: the autoplayer, a scripted playthrough (docs/TESTING.md, section 3). ?auto=N plays from chapter N, &one stops after it.
+   It clicks through cards, dialogue and the sort, stands at each need and does it (a talk, a look, the walk to Parade), logs every stage and any
+   error, and writes STALL if nothing changes for 20 seconds. The looks are skipped (quick), as every game's autoplayer does. ---------- */
+async function autoplay({ first = 1, one = false, log = [] } = {}) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), vis = (id) => { const e = $(id); return !!e && !e.hidden; };
+  const errs = []; addEventListener('error', (e) => errs.push(String(e.message))); addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)));
+  $('start').click(); await sleep(300);
+  if (first > 1) { closeAll(); [null, null, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6][first](); }
+  let last = -1, still = 0, ch = first;
+  for (;;) {
+    await sleep(120);
+    if (errs.length) { log.push(...errs.map((e) => 'ERROR ' + e)); errs.length = 0; }
+    if (stage !== last) { log.push(`stage ${stage} (${place}): ${$('goal').textContent.trim()}`); last = stage; still = 0; } else if ((still += 120) > 20000) { log.push('STALL at stage ' + stage); return { ok: false, why: 'stall at stage ' + stage, stalls: ['stage ' + stage] }; }
+    const qn = $('quiznext'), qp = $('quizpanel');
+    if (qp && !qp.hidden) { const b = [...document.querySelectorAll('#quizopts button:not(:disabled)')][0]; if (b) b.click(); else if (qn && !qn.hidden) qn.click(); still = 0; continue; }
+    if (vis('card')) {
+      const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t);
+      if (/^Mr Brown, 1970 is finished/.test(t)) return { ok: true };
+      if (/is finished!$/.test(t)) { if (one) return { ok: true }; ch++; }
+      b.click(); still = 0; continue;
+    }
+    if (vis('dialogue')) { $('next').click(); continue; }
+    if (busy || LS.on || talking) continue;
+    const pk = STORY.pick(); if (!pk) continue;
+    if (P[pk.id]) { const p = P[pk.id]; state.x = p.x + 1.2; state.z = p.z; startTalk(p); }
+    else if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); }
+    else if (pk.id === 'parade') { state.x = 27; state.z = 0; }
+  }
+}
+async function runAuto() {
+  const q = new URLSearchParams(location.search), log = [], t0 = performance.now();
+  const r = await autoplay({ first: Math.max(1, Math.min(6, Number(q.get('auto')) || 1)), one: q.has('one'), log });
+  log.push(`AUTO ${r.ok ? 'END' : 'FAILED: ' + r.why} at stage ${stage} after ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  const el = $('autolog'); el.hidden = false; el.textContent = log.join('\n'); document.title = r.ok ? 'AUTO END' : 'AUTO STALL';
+}
 
 /* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
 async function devTests() {
@@ -398,6 +559,19 @@ async function devTests() {
   if (test === 'flow' || all) {
     const r = flowTest(STORY, { place: (st) => { setCast(chapterOfStage(st)); setPlace(st >= 60 ? 'lane' : st >= 50 ? 'yard' : st >= 30 ? 'parade' : st >= 20 ? 'lane' : 'yard'); }, start: (st) => (st >= 60 ? [LANE.spots.start[0] + 12, 0] : st >= 50 ? Y.spots.start : st >= 40 ? [-8, 0] : st >= 30 ? PAR.spots.start : st >= 20 ? LANE.spots.start : Y.spots.start) }); resetCast(); setPlace('yard'); const c = r.issues ? r.issues.length : 0; n += c; out.push('FLOW ' + c);
   }
+  if (test === 'resume' || all) {   /* every step saved and reloaded: the right chapter, place and step, and the goal shown (docs/STANDARD.md, ?test=resume) */
+    const bad = [], PL = (st) => (st >= 60 ? 'lane' : st >= 50 ? 'yard' : st >= 30 ? 'parade' : st >= 20 ? 'lane' : 'yard'); state.started = true;
+    for (const k of Object.keys(STEPS).map(Number).sort((a, b) => a - b)) {
+      if (STEPS[k].wait && !NEXT_AFTER[k]) continue;   /* a timed scene replays itself on Continue; the autoplayer covers it */
+      const need = Object.values(STEPS[k].needs || {}).flat()[0], got = need ? { [typeof need === 'string' ? need : need.id]: 1 } : {};
+      resumeFrom({ stage: k, got, met: [] }); const want = NEXT_AFTER[k] || k;
+      if (stage !== want) bad.push(`saved at ${k}: came back at stage ${stage}, not ${want}`);
+      if (place !== PL(want)) bad.push(`saved at ${k}: came back in ${place}, not ${PL(want)}`);
+      if (!$('goal').textContent.trim()) bad.push(`saved at ${k}: no goal shown`);
+      closeAll();
+    }
+    state.started = false; n += bad.length; out.push('RESUME ' + bad.length, ...bad); resetCast(); setPlace('yard');
+  }
   /* held items: this chapter has nothing to carry, so there is nothing to check yet */
   if (test === 'held' || all) out.push('HELD 0 (nothing is carried in Chapter 1)');
   if (test === 'cloth' || all) {   /* an under layer showing through its cover, jagged edges, fingers in the body: each person in the poses they play (engine/audit.js auditCloth) */
@@ -416,10 +590,20 @@ async function devTests() {
       lines.push(p.id + (run ? ' (running at ' + WINNIE_RUN + ' m/s)' : '') + ': stride ' + r.stride.toFixed(2) + ' m, slide ' + r.slide.toFixed(1) + ' cm, sink ' + r.sink.toFixed(1) + ' cm, float ' + r.float.toFixed(1) + ' cm', ...r.lines.map((l) => '  ' + l));
       animate(p.m, 'Idle'); p.m.visible = was;
     }
+    if (crowd && crowd.length) {   /* the running crowd of the surge film: each runner's ground speed (from where surgeAt puts them) against what the legs keep time with; the crowd once ran 26 to 37 m a second on legs matching 4 */
+      const dk = 0.02, dtk = dk * LOOKS.surge.act; surgeAt(0.2); const p0 = crowd.map((m) => m.position.x); surgeAt(0.2 + dk); const p1 = crowd.map((m) => m.position.x); let worst = 0;
+      crowd.forEach((m, i) => { const ac = m.userData.anim, act = ac && ac.cur; if (!act) return; const v = Math.abs(p1[i] - p0[i]) / dtk, sd = strideOf(m, act.getClip()), legs = sd * act.timeScale / act.getClip().duration; if (m.userData.run.role !== 'trip' && Math.abs(v - legs) > 0.1 + legs * 0.12) { bad++; lines.push('  crowd runner ' + i + ' moves ' + v.toFixed(1) + ' m/s on legs that keep time with ' + legs.toFixed(1)); } worst = Math.max(worst, Math.abs(v - legs)); });
+      lines.push('crowd (' + crowd.length + ' runners): worst gap between ground speed and legs ' + worst.toFixed(2) + ' m/s'); surgeAt(0);
+    }
     n += bad; out.push('WALKERS ' + bad, ...lines);
   }
+  if (test === 'ambient' || all) {   /* every place's background people (the yard's children, the lane's neighbours, the parade's watchers) run for a minute: nobody inside a solid or each other, nobody whose feet slide (speed against the clip's pace), nobody frozen (engine/ambient.js ambientTest). Expect AMBIENT 0. */
+    let bad = 0; const lines = [];
+    for (const pl of Object.keys(LIFE)) { setPlace(pl); const L = LIFE[pl], txt = ambientTest(L.life, { seconds: 60, story: () => Object.values(P).filter((p) => p.place === pl && p.m.visible), place: pl === 'yard' ? Y.group : pl === 'lane' ? LANE.group : PAR.group, view: () => ({ x: state.x, z: state.z, yaw: state.yaw }) }), c = +txt.split('\n')[0].split(' ')[1]; bad += c; lines.push(pl + ': ' + txt.split('\n').filter((l, i) => i === 0 || (l)).join('\n  ')); }
+    n += bad; out.push('AMBIENT ' + bad, ...lines);
+  }
   if (test === 'skin' || all) {   /* how dark each face really looks in this game's light, from four headings (engine/skinprobe.js); target in docs/PIPELINE.md, "Skin" */
-    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
+    for (const p of Object.values(P)) { const x = p.m.position.x, z = p.m.position.z; p.m.position.set(4000, 0, 4000); scene.add(p.m); p.m.visible = true; if (p.m.userData.anim) p.m.userData.anim.mx.update(0.3); const r = skinProbe(renderer, scene, p.m); p.m.position.set(x, 0, z); out.push('SKIN ' + p.id + ' (' + CAST[p.id].base + '): mean ' + r.rgb.join(',') + '  darkest ' + r.lo.join(',') + '  lightest ' + r.hi.join(',')); }
   }
   if (test === 'layout' || all) {   /* open each UI state and check no two visible things overlap, nothing is cut off or off the screen (docs/TESTING.md). Run at 390x800, 667x375, 800x500 and 1280x720. */
     const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
@@ -456,7 +640,8 @@ function ambientSound(now, dt) {
   bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
-  if (lightMode !== 'dusk' && r < 0.45) chirp(); else if (place === 'lane' && r < 0.7) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
+  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) riff(true);   /* a shop radio, far off along the road, low and muffled */
+  else if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
 
@@ -490,19 +675,27 @@ function frame(t) {
   if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
   if (place === 'yard') flagWave(t / 1000);   /* the flag stirs in the breeze */
-  if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
+  if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);
+  if (place === 'parade' && PAR.dog.userData.tick) PAR.dog.userData.tick(t / 1000, dt);   /* the street dog wanders the west end of the road */   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
   if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
+  /* Chapter 4: the four people on the quiet road at dusk do not stand like posts: now and then each shifts a foot or turns the head (a short clip, then back to the idle), never while you talk to them */
+  if (stage >= 40 && stage < 50 && quiet) for (const p of Object.values(P)) { if (p.place !== place || !p.m.visible || !p.m.userData.anim || !TALKS4[p.id] || (talking && talking.id === p.id)) continue;
+    p.fidgetAt = p.fidgetAt || t / 1000 + 2 + Math.random() * 5; if (t / 1000 < p.fidgetAt) continue; p.fidgetAt = t / 1000 + 6 + Math.random() * 8; const c = ['WeightShift', 'HeadTurn', 'WeightShift', 'Nod'][Math.floor(Math.random() * 4)]; p.m.userData.anim.play(c, true); }
   hintTick(quiet); ambientSound(t / 1000, dt);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }   /* a look drives the camera */
-  camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
+  if (TITLE.on && state.started) { TITLE.on = false; PAR.reveal.tale(0); }
+  if (TITLE.on) {   /* the title's view: the coffin rocks a little and the camera drifts slowly */
+    const ts = t / 1000; PAR.reveal.tale(0.4 + 0.035 * Math.sin(ts * 0.45));
+    camera.position.set(TITLE.p[0] + Math.sin(ts * 0.11) * 0.45, TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0] + Math.sin(ts * 0.11) * 0.2, TITLE.look[1], TITLE.look[2]);
+  } else { camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
   SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);   /* the shared graded picture (engine/look.js) through the shared frame draw */
 }
 requestAnimationFrame(frame);

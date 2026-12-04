@@ -185,3 +185,8 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 ## Not done yet (ask the owner first)
 
 - [ ] **The main site menu** (`menu/index.html`) still uses its own fonts (Inter and Fraunces). The games now share one set of fonts. Ask the owner whether the menu should use them too.
+
+## Tacky's War, 1760 (`games/tacky/`, first build 3 December 2026)
+
+Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient all 0). Open, in order of value: (1) the owner to hear the voices (recorded 4 December 2026 through Cartesia, picks listed in `docs/games/tacky.md`) and the ten film scores; (2) real bodies to replace the Morant Bay stand-ins, and a wider crowd cast so faces do not repeat (`docs/games/tacky/looks.md`); (3) clothing research for enslaved people in 1760; (4) a person's read-through of every journal page and the Spring Path and valley scenes; (5) done: the game is on the menu since 4 December 2026. Decisions kept for the owner are listed in `docs/games/tacky.md`, "Build status". **Full handoff with open work in order: `docs/games/tacky/HANDOFF.md` (4 December 2026):** title walkers still pop out at the near end, full character sheets for twelve `tk_*` bodies (rule 15), script.md update for the shortened chapter 1, and the goal pill/banner fix in `engine/hud.js` for every game. Also seen in passing: `tests/story-voice.mjs` fails on `mr-brown/main.js` ("pass ...SV.look to createLookShot"), a game that came in from main, not this one.
+

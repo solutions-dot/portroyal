@@ -152,27 +152,11 @@ body:has(#card:not([hidden])) :is(#goal,#topr,#hint,#toast,#place,#sub,#nudge){v
 @media (prefers-reduced-motion:reduce){#bar{transition:none}#hold{animation:none}}
 .chfoot{flex-wrap:wrap}
 
-/* the horn: the call shown as dots (short) and bars (long), and two big buttons to blow it */
-#hornwrap{position:fixed;inset:0;z-index:49;display:grid;place-items:end center;padding-bottom:max(15vh,24px);pointer-events:none}
-#horncol{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:.55rem;background:rgba(15,28,24,.9);border-top:4px solid var(--brass);border-radius:8px;padding:.8rem 1.1rem 1rem;width:min(26rem,calc(100% - 28px))}
-#hornname{margin:0;font-family:var(--display);color:var(--brass);font-size:1.15rem;letter-spacing:.03em;text-align:center}
-#horndots{display:flex;gap:.6rem;align-items:center;min-height:28px}
-#horndots i{display:block;height:22px;border-radius:11px;background:rgba(241,233,214,.25);border:2px solid var(--paper);transition:background .15s,transform .15s}
-#horndots i.s{width:22px}#horndots i.l{width:66px}
-#horndots i.lit{background:#fff;transform:scale(1.15)}#horndots i.done{background:var(--brass);border-color:var(--brass)}
-#horndots.bad{animation:hshake .35s}@keyframes hshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#hornbtns{display:flex;gap:.8rem;width:100%}
-.hbtn{flex:1;min-height:72px;border:0;border-radius:10px;background:var(--brass);color:var(--brass-ink);font:400 1.25rem var(--display);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;touch-action:manipulation}
-.hbtn:disabled{opacity:.45;cursor:default}.hbtn:active:not(:disabled){transform:scale(.96);filter:brightness(1.15)}
-.hbtn i{display:block;height:14px;border-radius:7px;background:var(--brass-ink)}.hbtn i.dot{width:14px}.hbtn i.bar{width:44px}
-#horntip{margin:0;font-size:.9rem;min-height:1.4em;text-align:center}
-body:has(#hornwrap:not([hidden])) :is(#talk,#hint,#toast,#nudge,#sub){visibility:hidden}   /* while the horn is up, the narration and the other prompts step aside */
-@media (max-height:460px){#hornwrap{padding-bottom:8px}#horncol{padding:.4rem .8rem .5rem;gap:.3rem}.hbtn{min-height:52px;font-size:1.05rem;flex-direction:row;gap:.6rem}#hornname{font-size:1rem}}
 /* a warm glow at the edges when the lantern is near; a frame of leaves when you wear the cloak */
 #glow{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:44;background:radial-gradient(ellipse at 50% 50%,rgba(255,150,40,0) 42%,rgba(255,140,30,.75) 100%);transition:opacity .25s}
 #leaves{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:43;background-size:100% 100%;transition:opacity .6s,transform .6s;transform:scale(1.22)}
 #leaves.on{opacity:1}#leaves.low{transform:scale(1.02)}
-@media (prefers-reduced-motion:reduce){#horndots.bad{animation:none}#leaves{transition:none}}
+@media (prefers-reduced-motion:reduce){#leaves{transition:none}}
 /* the title draws the soldiers' scene live behind the words, on every device, as every game does (owner, 28 November 2026: standardised; the still picture is gone) */
 #title{background:linear-gradient(90deg,rgba(16,34,43,.94),rgba(16,34,43,.72) 42%,rgba(16,34,43,.1) 80%)}
 @media(max-width:760px){#title{background:linear-gradient(180deg,rgba(16,34,43,.25),rgba(16,34,43,.94) 58%)}}
@@ -237,7 +221,6 @@ body:has(#hornwrap:not([hidden])) :is(#talk,#hint,#toast,#nudge,#sub){visibility
 <p id="sub" class="dim" aria-live="polite"></p>
 <div id="fade" hidden><div id="fadeT"></div><div id="fadeS"></div></div>
 <div id="holdwrap" hidden><div id="holdcol"><button id="hold">Stay low!</button><div id="holdbar"><i></i></div></div></div>
-<div id="hornwrap" hidden><div id="horncol"><p id="hornname"></p><div id="horndots" aria-hidden="true"></div><div id="hornbtns"><button id="hshort" class="hbtn"><i class="dot"></i>Short</button><button id="hlong" class="hbtn"><i class="bar"></i>Long</button></div><p id="horntip" aria-live="polite"></p></div></div>
 <div id="hud" hidden>
   <button id="goal" aria-expanded="true"></button>
   <div id="nudge" hidden aria-hidden="true"><svg viewBox="0 0 48 48" width="56" height="56"><path d="M24 4 L42 30 L30 30 L30 44 L18 44 L18 30 L6 30 Z" fill="#e8b84a" stroke="#3a2614" stroke-width="3" stroke-linejoin="round"/></svg><span>This way</span></div>

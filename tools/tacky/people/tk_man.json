@@ -1,0 +1,52 @@
+{
+ "name": "tk_man",
+ "era": 1760,
+ "crowd": true,
+ "body": {
+  "gender": 1.0,
+  "proportions": 0.55,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0,
+  "age": 0.42,
+  "muscle": 0.6,
+  "weight": 0.46,
+  "height": 0.52
+ },
+ "garments": {
+  "sleeve": 0.55,
+  "shoes": false,
+  "collar": false,
+  "hairvol": 0.2,
+  "breeches": true,
+  "breechkind": "drawers",
+  "hat": []
+ },
+ "colors": {
+  "Skin": [
+   148,
+   100,
+   72
+  ],
+  "Shirt": [
+   200,
+   186,
+   150
+  ],
+  "Breeches": [
+   160,
+   146,
+   114
+  ],
+  "Hair": [
+   22,
+   18,
+   16
+  ]
+ },
+ "face": "lean",
+ "variants": [
+  "wide",
+  "long"
+ ]
+}

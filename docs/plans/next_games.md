@@ -11,6 +11,10 @@ Ideas the owner has seen and chosen, parked or started. Facts here are leads, no
 - **Gold in Helsinki, 1952** (working title, all ages): `docs/games/helsinki-1952.md`. **Correction:** in 1948 Jamaica did not win relay silver; the pages say Wint pulled a muscle and the team did not finish.
 - **The Pirates of Negril, 1720** (working title, all ages, gentle): `docs/games/pirates-negril.md`. Owner steer: "I want to have fun with the pirates, pirate ships, outfits etc since Port Royal does not touch on pirates in detail at all". Both primary sources (the 1721 trial record and Johnson, 1724) are saved in its `sources/`.
 
+## Started (design only, owner, 4 December 2026: "one last game for now ... the history of the soundsystem in Jamaica, or the pressing of records, or a mix of all")
+
+- **Wax and Bass: Kingston's Sound** (working title, all ages): `docs/games/soundsystem.md`, research in `docs/games/soundsystem/`. The draft takes the mix: a fictional girl follows one invented record from a speaker box (Tom the Great Sebastian, Hedley Jones) through the rival sounds, a one-microphone studio (Ken Khouri), the Federal pressing plant and a King Tubby dub, to Tuff Gong and UNESCO in 2018. It replaces the "Sound Clash" idea (item 5 below), which is now part of it. No real song is used.
+
 ## Pinned (owner: "stick a pin there")
 
 **Down the Straight: Horse Racing in Jamaica** (working title, all ages) and **Mother Seacole** (working title, Mature 13+), both pinned by the owner on 2 December 2026 after the research and design pages were written, six chapters each. Read `docs/games/horse-racing.md` and `docs/games/seacole.md`. Eight CC BY props are already in `shared/sources/sketchfab/` (`docs/plans/new-games-models.md`). Nothing is built.
@@ -33,7 +37,7 @@ Shape proposed: the child's older cousin is one of the twenty paddlers. The ques
 - **Sam Sharpe's strike and the Christmas Rebellion, 1831:** only a card in Rose Hall today.
 - **Frome and the labour uprising, 1938.**
 - **Independence night, 1962.**
-- **Tacky's Rebellion, 1760.**
+- **Tacky's Rebellion, 1760.** Chosen by the owner on 2 December 2026 and planned in `docs/games/tacky.md` (Mature 13+, its own line).
 
 ## Candidates offered on 2 December 2026 (lesser-known, with cinematic and play)
 

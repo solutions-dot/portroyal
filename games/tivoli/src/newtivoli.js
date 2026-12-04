@@ -9,7 +9,7 @@ import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
 import { mangoTree as floraMango, tree as floraTree, palm as floraPalm, leafify, leafCrownGeo, leafMat } from '../../../engine/flora.js';
 import { addSky } from './sky.js';
-import { hangLine, garment, LAUNDRY_COLOURS, bundle, tinTrunk } from '../../../engine/laundry.js';   /* washing that looks like washing */
+import { clothesLine, garment, LAUNDRY_COLOURS, bundle, tinTrunk } from '../../../engine/laundry.js';   /* washing that looks like washing */
 import { makeDoor } from '../../../engine/door.js';
 import { placeProp } from '../../../engine/propmodels.js';
 
@@ -97,7 +97,7 @@ export function buildNewTivoli(opts = {}) {
   const palmAt = (x, z, h, seed) => { const t = floraPalm(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); SO('tree', 'trunk@' + x + ',' + z, x - 0.25, x + 0.25, z - 0.25, z + 0.25, 0, 3.0); SO('tree', 'palm@' + x + ',' + z, x - 1.6, x + 1.6, z - 1.6, z + 1.6, 4.0, h); };
   for (const [x, z, h, sd] of year >= 2010 ? [[-34, -6.8, 9, 3], [-34, 6.8, 8, 4]] : [[-34, -6.8, 6.5, 3], [-34, 6.8, 6, 4]]) palmAt(x, z, h, sd);  const bench = (x, z) => { box(X.bench, 1.8, 0.08, 0.45, x, 0.37, z); for (const dx of [-0.75, 0.75]) box(X.bench, 0.08, 0.37, 0.4, x + dx, 0, z);   /* seat 45 cm high, as a park bench is (at 50 cm older people's feet hung off the ground) */ wall(x - 1, z - 0.3, x + 1, z + 0.3); SO('prop', 'bench@' + x, x - 0.95, x + 0.95, z - 0.25, z + 0.25, 0, 0.45); };
   bench(-20, -3.4); bench(2, 3.4); bench(20, -3.4);
-  for (const x of [-30, -22]) box(X.post, 0.08, 2.2, 0.08, x, 0, 6.5); box(X.rope, 8, 0.02, 0.02, -26, 2.0, 6.5); hangLine(g, { x: -29.9, y: 1.99, z: 6.5, length: 7.8, seed: 41 });
+  clothesLine(g, { x: -30, z: 6.5, length: 8, along: 'x', height: 2.2, sag: 0.14, wires: 1, bar: 0.3, hang: [0], seed: 41 });
   SO('prop', 'line', -30.1, -21.9, 6.4, 6.6, 1.3, 2.2); wall(-30.2, 6.3, -29.8, 6.7); wall(-22.2, 6.3, -21.8, 6.7);
 
   /* lamp posts along the main path: a pole, an arm and a lamp under it */

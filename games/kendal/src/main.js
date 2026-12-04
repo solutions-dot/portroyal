@@ -22,7 +22,7 @@ import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CL, loadClips, animate, groundFeet, isSeated, strideOf, WALKS } from '../../../engine/anim.js';
+import { CL, loadClips, animate, groundFeet, isSeated, strideOf, topSpeed, WALKS } from '../../../engine/anim.js';
 import { createStory, createCarry, flowTest } from '../../../engine/story.js';   /* who moves the story, the hint arrow, the things you carry (docs/STANDARD.md, "Story flow") */
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';   /* the talk mark sits the same gap over the real head or hat in every game */
 import { placeActionButton } from '../../../engine/action-button.js';
@@ -1193,7 +1193,7 @@ function devViews() {
         ['a man on the platform (WalkM2)', LOOKS.gent45, undefined, 'WalkM2'], ['the guard (WalkM2)', LOOKS.guard57, undefined, 'WalkM2'], ['a man with a case (CarryBagWalk, light copy)', { ...LOOKS.gent45, bodyId: 'man_suit_lo', props: [['RightHand', 'suitcase']] }, undefined, 'CarryBagWalk'], ['a navvy with earth on his head (CarryHeadWalk, light copy)', { ...LOOKS.worker45, bodyId: 'man_work_lo' }, undefined, 'CarryHeadWalk'],
         ['a banana carrier (CarryHeadWalk)', { ...LOOKS.woman45, bodyId: 'woman_long_lo' }, undefined, 'CarryHeadWalk'], ['a survivor who walks slowly (light copy)', { ...LOOKS.worker45, bodyId: 'man_work_lo' }, 0.65, 'Walk']];
       for (const [name, look, vIn, clip] of LIST) { const spec = { ...(look || LOOKS[name]), x: 0, z: 0, ry: PI / 2, anim: clip || 'Walk' }; await loadBase(spec.bodyId || spec.base); const b = makeBody(spec); scene.add(b);
-        const v = vIn || walkSpeed(b), old = auditWalk(name, b, 1.1, { after: gripTick, paced: false, loops: 1 }), r = auditWalk(name, b, v, { after: gripTick, heldItems: b.userData.held });
+        const v0 = vIn || walkSpeed(b), v = clip === 'Run' ? topSpeed(b, b.userData.anim.cur.getClip(), v0) : v0, old = auditWalk(name, b, 1.1, { after: gripTick, paced: false, loops: 1 }), r = auditWalk(name, b, v, { after: gripTick, heldItems: b.userData.held });
         out.push(`${name} (${spec.bodyId || spec.base} x${(spec.scale || 1).toFixed(2)}): stride ${(r.stride * 100).toFixed(0)} cm, ${v.toFixed(2)} m/s, clip speed ${r.pace.toFixed(2)}, slide ${r.slide.toFixed(1)} cm a loop (was ${old.slide.toFixed(1)} at 1.10 m/s and clip speed 1), shoes ${r.sink.toFixed(1)} to ${r.float.toFixed(1)} cm, biggest jump ${r.pop.toFixed(1)}x, body rises and falls ${r.rise.toFixed(1)} cm (at most ${r.bob.toFixed(1)} cm in a step)`);
         if (q.has('tune')) { const c = b.userData.anim.cur.getClip(), raw = v * c.duration / strideOf(b, c); let best = [1e9, raw]; for (let k = 0.7; k <= 1.451; k += 0.025) { PACE_FORCE = raw * k; const t = auditWalk(name, b, v, { after: gripTick, loops: 1 }); if (t.slide < best[0]) best = [t.slide, PACE_FORCE]; } PACE_FORCE = 0; out.push(`  TUNE '${spec.base}|${c.name}|${(spec.scale || 1).toFixed(2)}': ${(raw / best[1]).toFixed(3)} (slide ${best[0].toFixed(1)} cm)`); }   /* &tune: the clip speed with the least slide, as a STRIDE_K factor */
         for (const l of r.lines) { out.push('  ' + l); bad++; } scene.remove(b); }

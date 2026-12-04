@@ -86,11 +86,11 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Faults seen by eye in the first slice (not yet fixed):**
 - The talk box still hides the speaker's lower body (the chest and hands show above it, as the standard intends).
-- **The John Crow is a stand-in** made of boxes, spheres and a cylinder neck (`src/yard.js`): it must be modelled on photographs of a real turkey vulture (rule 3) and rigged.
-- **The Bell is played as a look** (`engine/lookshot.js`), and a look has no music bed by design (`noBed` in the engine), so rule 16 does not apply to it as it stands. If the owner wants it as a true film (the script calls it a cinematic) it needs the film director and an original score (`engine/filmvoice.js` `syncScore`, `tools/audio/make-score.py`). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
+- **The John Crow** on the fence, on the awning at dusk and on the coffin is a CC BY turkey vulture scan (`src/yard.js`, credited), with its shredded feet and underside replaced by `mendCrow()` (a belly of the scan's own feathers and rebuilt legs and toes). The far flock in "The Sky" is still `makeFlier()`, built from solids. The scan is one solid mesh and cannot move its wings.
+- **The Bell is played as a look** (`engine/lookshot.js`), and since 3 December 2026 it plays its own quiet score under it (`bed: 'story'`, see "Voices, lip sync, music and the autoplayer" below). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
 - The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
 - The fence reads as a dark grey wall in the distance.
-- No voices yet. (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
+- Voices: done 3 December 2026 (see below). (Third pass, 2 December 2026: the page and panels are now the shared ones, copied from The Shark Papers: `site/index.html` and `src/ui.js`. So the Journal with a new-page count, the Chapters list, credits, Exit beside the Journal (`engine/exit.js`), the reset and sound buttons, toasts, the controls hint and the talk bubble with the person's name all exist. Five journal pages are written, with sources, and unlock as you play. The journal is saved on the device. The Chapters list has one chapter. Checked by eye on desktop and a 390x800 phone.)
 
 **Checks wired (2 December 2026, dev build):** `?test=audit` (place audit) reports 0 for the yard after three real faults were fixed (a floating board, a bell hanging inside its post, a flavour line naming another person); `?test=flow` reports FLOW 0; `?test=layout` reports 0 at 390x800, 667x375, 800x500 and 1280x720 (play, dialogue, look bars, card, and the Journal, Chapters and credits panels on top); `?test=held` has nothing to check yet. `?test=skin` prints the face colours in the game's light: Winnie mean 119,78,51; Miss Lyn 117,79,54; Granny Ivy 114,75,51 (skin factor 1.55). **Not yet compared with the target in `docs/PIPELINE.md` ("Skin")**, so skin is not signed off. **Not wired yet:** `cloth`, `walkers`, `resume`, and the autoplayer.
 
@@ -118,9 +118,11 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks with all three chapters:** `?test=audit` 0 for the yard, the lane and the road; `?test=flow` 0 (a missing visible change on the shoe task was found and fixed); `?test=layout` 0 at all four sizes. Driven end to end in a browser, no script errors. The surge camera first stood inside a shop and was moved to the pavement.
 
-**Stand-ins and faults, not fixed:** the coffin and crows are crude shapes (a box with wheels that do not show spin, crows with a cylinder neck); the crowd is 16 clones of two Selassie crowd bodies running on the spot in the Run clip, with no real sense of a surge (no dropped shoes or barrows moving, no panic poses); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
+**Stand-ins and faults, not fixed:** the coffin is a simple box on wheels (the owner likes it and asked for it to be left alone, 4 December 2026) and the far crows in the sky are built shapes; the crowd was 16 clones running on the spot (since 3 December 2026 it is 26 varied runners who trip, glance back and lose a hat: see "The crowd, Chapter 2's scenes and saved progress"); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
 
-**Still to do for Chapter 3:** a real coffin and crows modelled from sources, a convincing crowd (varied clothes, panic and stumbling poses, things dropped), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
+**Still to do for Chapter 3:** a real coffin and crows modelled from sources (the crowd is done, 3 December 2026), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
+
+**The Surge and the Tale watched end to end (3 December 2026).** Played for real in the browser from stage 31 with the title card hidden, 48 frames each: black bars, captions in order, crowd running past, the road quiet at the end, then the sepia Tale with the coffin and crows. Found and fixed: the Surge camera stood inside a pillar of the covered walk (the "brick pier" at the edge of the frame) and beside a street tree, and the Tale camera beside a utility pole, so a dark column filled the frame. Surge camera is now `[8.7, 1.8, 4.7]` looking at `[3.7, 1.0, -1.3]` (between two pillars, tree out of frame, eye height so a parked car's roof stays off the crowd); Tale camera `[12.2, 1.5, 4.6]`. **Ground contact (same day, owner: "check that the coffin wheels don't sink into the ground").** The road surface is at y 0.012 (`ROAD_Y` in `src/parade.js`), but the coffin's three wheels reached 1.5 cm below their axle line and stood on y 0, so they sank about 2.7 cm; the shoes you look at and the litter (soles 2 cm thick), the barrow, the parked cars, Cecil's bicycle and the landed felt hat were all 1.2 cm into the asphalt too. All now stand on `ROAD_Y` (measured: the coffin's wheels bottom at 0.013 to 0.014 in every turn of the wheel). Not yet checked the same way: the yard and the lane (only bush leaves and a half-buried ball were reported, both meant to be below ground). Not heard: the sound and music under the films, and frame rate on a real phone.
 
 ## Chapter 4, "Nobody Saw It" (first slice, 2 December 2026)
 
@@ -130,7 +132,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks, four chapters:** `?test=audit` 0 for the yard, the lane, the road and the road with the four people on it (the audit now leaves out hidden parts with `shown: true`, since the dusk crows wait above the road until their look plays); `?test=flow` 0; `?test=layout` 0 at all four sizes. Driven end to end in a browser (talks, the sort quiz, the twist card, both looks, final stage), no script errors. The dusk shot first showed only the crows' heads over a roof edge, so they were moved to an awning and the camera re-aimed.
 
-**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the crows are the same crude shapes; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
+**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
 
 **Still to do for Chapter 4:** a believable dusk (graded sky, lit windows, long shadows), a real radio sound, the dusk look with a proper score, and voices.
 
@@ -144,7 +146,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks, six chapters:** `?test=audit` 0 for all six; `?test=flow` 0 (all six chapters); `?test=layout` 0 at all four sizes. Chapters 5 and 6 driven end to end in a browser, no script errors. The newspaper page first faced the wrong way (the camera saw its back) and Mr Hinds stood in front of the radio; both fixed.
 
-**Stand-ins and faults, not fixed:** the crows are crude shapes (the flock in "The Sky" reads as dark boxes); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
+**Stand-ins and faults, not fixed:** the flock in "The Sky" is still built from solids and reads as dark shapes (the perched crows are the scan); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
 
 ## Environmental polish, pass 1: ground, sky, light, trees and hills (2 December 2026)
 
@@ -184,6 +186,31 @@ Checks after this pass: audit 0 in all six chapters (the first audit run found i
 ## Pass 9: the crows in coats, the coffin cart and the barrow (2 December 2026)
 
 The owner asked for more detail on the John Crows and the coffin. In the crowd's tale the three crows are now seen at mourner size (1.7 and 1.2 times the real bird) in a lathed coat with a white collar, lapels and brass buttons: two black coats and top hats, and the Little Crow in red (its hat still comes off for the nod). The coat stops above the feet, so the real turkey vulture's legs and feet show on the lid. The coffin sits on three cart wheels (iron tyre, hub, eight wooden spokes: one at the front under a fork and tongue, two behind) instead of the old thick discs. The overturned barrow is now a deep iron tray on two handles and legs with a tyred wheel. Audit 0, flow 0, layout 0 at four sizes, chapter 3 driven end to end.
+
+
+## Pass 10: fitted coats, hats on the head, new feet (4 December 2026)
+
+The owner, looking at the tale: "the hats should be tipping on their head and the suits fitting a bit better", "red one is hard to make out", "the editing by their feet is a mess too", "cant we rebuild the feet".
+
+- **Feet rebuilt.** The scan's lowest 15 cm (feet, tail and bits of the museum mount) came out shredded. The three crows on the coffin use a copy of the scan cut off at 0.15 of the bird's height, inside the coat (`makeCrow({ dressed: true })`, `src/yard.js`), and stand on rebuilt legs: the pale pinkish legs of a turkey vulture, three long front toes and a short back one, each with a dark claw, gripping the lid. The yard crow and the dusk crows keep the whole scan (they have no coat to hide a cut); their feet are still the scan's and are seen small or far.
+- **Coats cut to each bird.** When the scan loads, `src/yard.js` measures it once: the body's reach in 24 directions every 2 cm of height, the height of the back, the crown of the head, and the line and thickness of the neck (a capsule from the head to the body, so the folded wings are counted as body, not neck). Each coat (`src/parade.js`, `dressCrow`) follows that outline 1.6 cm clear of the feathers up to the shoulder line, then drapes over the back in to a collar fitted round the neck; it is cut away in front and hangs in tails behind. The folded wings of this scan stand as high as the head, so a dressed bird's wings are trimmed at half its height plus a little (0.5), inside the coat, which gives the coat rounded shoulders instead of a hump; the whole head and neck are kept. Black silk lapels, a white collar with the shirt closing it, three brass buttons.
+- **Hats on the head, tipped.** Each top hat is smaller than before (it was wider than the head), set down onto the crown that was measured, and tipped to one side by about 25 to 30 degrees, the low edge of the brim on the head. The Little Crow no longer makes his hat vanish: he lifts it up off his head and forward, brim to you, as he bows, then puts it back.
+- **The Little Crow is easy to see.** He stands at the front edge of the lid between the two tall crows, at 1.4 times the real bird (was 1.2, behind them), in a brighter red with black facings and brass buttons.
+- **Looked at:** the two tall crows and the Little Crow from the front, three-quarter, side and back, whole and with the head and hat close up, in the tale's light; and the tale film from its own camera at eight moments, including the hat lift. `?test=audit` 0 in every place. Not looked at by a person yet; the coats are smooth cloth with no seams or pockets.
+- **Then capes, not coats (same day).** The owner: "would it work better if it was more like a coat / cape so we could see the shape of the birds?" Yes: the fitted coat hid the hunched back and the dark breast that make a John Crow read as one. The crows now wear mourning capes (`CROW_DRESS = 'cape'` in `src/parade.js`; `'coat'` brings the fitted coat back): the same measured drape from the collar over the real hump of the folded wings (not trimmed for a cape) and down the sides and back, open at the front (from -0.62 to 0.62 radians), fastened at the throat with two brass bosses and a short chain. The breast, the bare head and the shape of the wings show. To close the scan above its ragged lower part it is now cut at a fifth of its height (0.2), and a rounded underside in the scan's own feathers (texture taken from a patch of the breast, darkened for the shade under the body) sits inside the body's outline, so a natural length of leg shows below it. Looked at from four sides at two distances and in the tale from its camera; `?test=audit` 0. The witness's words are "coats"; a mourning cape is a cape-coat, and the game still says coats.
+
+## Pass 11: feet for every crow, ruts, dusk (4 December 2026)
+
+The owner, after a list of open faults: "fix all, leave the coffin alone, I like it". The coffin (a plain box cart on three wheels) is **not to be changed** unless the owner asks.
+
+- **`mendCrow(c, S)`** (`src/yard.js`, exported) is the shared rebuilt underside and legs: a belly of the scan's own feathers over the cut scan, and pale legs with three front toes and a back toe, each with a claw. The coffin crows, the yard crow and the three dusk crows all call it. The yard and dusk crows are now `makeCrow({ dressed: true })` (the cut copy) plus `whenCrow((S) => mendCrow(c, S))`. Looked at: the yard crow from four sides. The dusk crows were not looked at on their own.
+- **Wheel ruts** (Chapter 4 tracks, `rutMat()` in `src/parade.js`): a transparent canvas texture, soft dark groove, pale pressed-up edges, scuffs and a faint tread, lying at `ROAD_Y + 0.004` (was thin dark boxes). Seen from the road at dusk; they read as faint paired tracks.
+- **Lit windows at dusk:** shop-window glass (`shopWindow` in `src/details.js`) is tagged `userData.shopGlass` (and not batched); `setLight()` in `src/main.js` makes it glow warm at dusk and plain by day. The rose sky and stars were already there (`sky.setSky`).
+- **Far radio at dusk:** `riff(far)` plays a muffled, quiet copy of the shop-radio riff now and then in the lane and on the road at dusk (`ambientSound`). Built, **not heard by a person**.
+- **Dusk witnesses fidget:** in Chapter 4 (stage 40 to 49) each of the four people plays `WeightShift`, `HeadTurn` or `Nod` once every 6 to 14 s, never while talking (`frame()` in `src/main.js`). Not watched by a person.
+- `window.__mb` (dev) now also exposes `setLight` and `setDusk`.
+- **Checks after this pass:** `?test=all` FLOW 0, RESUME 0, HELD 0, CLOTH 0, WALKERS 0, AMBIENT 0, every `?test=audit` place 0, LAYOUT 6 (only the dev `#autolog` covering panels at 900x600). `npm test` was not rerun after this pass (it passed, 369, before it).
+- **Still open from the owner's list:** the road, lane and yard are boxes, not built from 1970 photographs (Ward Theatre and Coke Church not built); the rule-15 full check of Auntie Dell, Mr Hinds, Cecil, Dawn, Winnie and the running crowd; a look for the two women said to share a pink-dress body (Dell is blue and Miss Lyn has a green skirt in their recipes, so the note may be wrong); real shadows and long dusk shadows; Parade draw calls and a real-phone frame rate. Needs a person: the listening pass, the Gleaner and Katz at source, the release date and label, a Jamaican reader.
 
 ## Pass 10: a second review of every model (2 December 2026)
 
@@ -228,11 +255,112 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 **`?test=walkers` is now wired** (every full body walks whole loops; the light crowd copies are left out because the audit cannot measure their shoes). It reports **WALKERS 2**: **Winnie running** (Chapter 3, the boy body at 0.8 scale, the shared Run clip, 2.8 m/s) slides his feet **25.7 cm** in each loop, and **Dawn** walking (the girl body at 0.8 scale) slides **22.9 cm** in each loop. The slide does not change with speed, so it is the engine's stride measure for child bodies (`engine/anim.js` `strideOf`, `ctl.pace`) and not a speed the game chose; it needs an engine fix (rule 10), not a game fix. Adults slide 0 to 2.7 cm (good is under 3 cm). Sink and float are within 2.2 cm for everyone. A first version of Winnie's run was unpaced and slid 130 cm a loop; the run is now paced to its speed (`WINNIE_RUN`) and the crowd's runners likewise.
 
-**Not wired:** `?test=ambient`, `?test=held` (nothing is carried), `?test=resume` (the game saves only the journal pages, not the chapter, so there is no stage to resume; the Chapters list jumps to a chapter instead), and the autoplayer (`?auto=N`).
+**Not wired:** `?test=ambient`. (`?test=held`, `?test=resume` and the autoplayer `?auto=N` are wired since 3 December 2026.)
 
 **Voices:** none are recorded. They need a cast chosen with the owner and the audio tools (`docs/audio/HANDOFF.md`).
 
-**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Still to do: a trailer, voices and a score (rules 16 to 18), and the autoplayer.
+**Menu and release (done 2 December 2026, at the owner's request to push to main for testing):** the folder is now `games/mr-brown/`, the menu card sits between Air Jamaica (1969) and Eventide (1980) with `data-genres="folklore"`, `data-age="13"` and the `data-warn` note, the thumbnail is `menu/mr-brown.jpg` (the tale: three crows in coats on the coffin cart), and `README.md` has its row. The two tests that count games now expect 18. Voices, scores, lip sync and the autoplayer were added on 3 December 2026 (below). No trailer yet: the owner said not to make one for now (3 December 2026).
+
+## Voices, lip sync, music and the autoplayer (3 December 2026)
+
+**Every line is spoken.** 106 clips (113 since Chapter 2's two new scenes, 3 December 2026), recorded with Cartesia from the owner's saved voices, one voice per person (`tools/audio/mr-brown-cast.mjs`, which writes `voice-cast.json` for the people and `voice-lines.json` for the Narrator):
+
+| Person | Voice | Note |
+|---|---|---|
+| Winnie | Young jamaican boy | fictional |
+| Miss Lyn | Woman generic | fictional |
+| Granny Ivy | Mom (older lady) | fictional |
+| Auntie Dell | Shauna (middle aged woman) | fictional |
+| Mr Hinds | Winston Stona | fictional |
+| Cecil | Spragga | fictional |
+| Dawn | Small girl child | fictional |
+| Tiny | Aiden (young boy) | fictional |
+| Mrs Wint | Faye Ellington | fictional |
+| The Narrator | Narrator | the look lines, the two cards that are read (the song, the sort's answer), the Start again card, and the sort's own lines |
+
+Joy is the player and is silent. A line's tone follows its `mood` (a happy line is lifted, an afraid or sad one slower). The talk-again lines (`FLAVOUR`) are recorded too: `content.js` exports `PEOPLE` so `tools/audio/again-cast.mjs` knows who says them. The shared lines (quiz replies and scores, the end line) were copied in with `tools/audio/shared-voice.mjs` and `quiz-lines.mjs --shared`. Every clip is at -19 LUFS (`balance-dir.mjs`), and `node tools/audio/coverage.mjs mr-brown` reports 72 lines with a recording and 0 without. **Not yet listened to by the owner.**
+
+**Lip sync.** `voices/lips.json` holds 69 lip tracks (one per character clip), made by `tools/audio/lipsync.mjs` with Vosk word times. The engine (`engine/gesture.js` and `engine/face.js`) moves the speaker's mouth from them with no game code. Checked in a browser with sound on: Winnie's first line plays its 2.85 s clip and his mouth opens and closes through it (0 to 0.62), not just once.
+
+**Music (rule 16).** Five original scores (the `ripple` bed, B dorian with bells and a quicker pace, was added for the Ripple film on 3 December 2026), synthesised by `python3 tools/audio/make-score.py mr-brown` (no samples, nothing licensed), mono 32 kbps, peak -13.2 dB: `story` (B dorian, soft bells, for the Bell and the morning sky), `chase` (minor, quicker, a slow tremolo, for the crowd surge), `tale` (phrygian, a little uncanny, never frightening, for the crowd's tale) and `dusk` (minor, low, no bells). These five looks are story films of their own, so each passes `bed` to `engine/lookshot.js` (new, 3 December 2026: a look with a `bed` plays that score under it through the shared player, ducked under a voice and stopped on skip and back). The plain looks (the crow, the shoe, the paper, the wheel marks) have no bed, as in every game, and the radio has its own riff. **Not yet listened to.**
+
+**Autoplayer.** `?auto=N` (dev build) plays from chapter N to the end, `&one` stops after one chapter: it clicks through cards, dialogue and the sort, does each need where it is, logs every stage and any error, and writes STALL after 20 quiet seconds. It found a real fault: after the Surge and Tale, the morning sky and the dusk look, nothing cleared `busy` when a look was skipped, so the game would hang there. That is fixed. Run on 3 December 2026: all six chapters, no errors, "AUTO END".
+
+**Two text fixes:** the Chapter 2 card said "Chapter 3 is still being made" (it is playable: it now says "Now you follow it to Parade"), and the journal called Mrs Wint "the neighbour" (she is the principal).
+
+## The crowd, Chapter 2's scenes and saved progress (3 December 2026)
+
+The owner asked for four things: the places modelled on 1970 sources, a livelier crowd, Chapter 2's two missing scenes, and saved progress.
+
+**The crowd in the Surge** (`makeCrowd`, `surgeAt` in `src/main.js`) is now **26 runners**: the eight grown-up crowd bodies and four children from Selassie, each with its own cloth tint (nine tints), size, pace and place in the road. Their steps are out of time with each other. **Speed (3 December 2026):** each runner moves at 0.9 to 1.0 of the most its legs keep time with (`topSpeed`, 3.4 to 4.7 m a second), not the 26 to 37 m a second it had, when every foot slid; to keep the crowd streaming past the camera the Surge look runs 10 s (it was 4.5) and the runners start in a tighter bunch (x 11 to 22). `?test=walkers` checks the gap.
+- **Glancing back:** about a third turn their neck and head to look over a shoulder for a moment, then face front again.
+- **Tripping:** three runners trip (the Mixamo `JogStumble` clip, played once), lose about 2.6 m, and run on. Measured on 3 December 2026: the hips never go below 0.71 m in the whole clip, so it is a trip and a catch, never a fall (rule 4). It is recorded as reviewed in `tools/checks/mr-brown.json` (`rule4Reviewed`).
+- **The hat:** one man's brown felt hat lifts off, tumbles and lands on its brim in the road. It stays there with the shoes and oranges for Chapter 4.
+- Everything is driven by the scene's own clock, so a skipped Surge leaves the hat and litter in the same place.
+- **Still to do:** two women share the pink dress body (tinted differently); the crowd bodies have not had a full rule-15 check while running.
+
+**Chapter 2, two new scenes** (from the script):
+- **"Look at Auntie Dell's washing line."** (stage 21, after the five talks; `LOOKS.washing`, `src/lane.js` `reveal.washing`):
+  - a breeze swings the cloths out from the wires;
+  - a big bird's shadow, head first with its wings spread, slides across the sheets from north to south;
+  - Auntie Dell looks round with you (`cast`, `LookAround`);
+  - "You look up. Nothing is there."
+  - The shadow is painted in the cloths' own shader (a bird-shaped mask moved along the line), so it falls only on cloth and never hangs in the air between the clothes. A first try with a dark shape in the air looked wrong and was replaced.
+- **The Ripple** (stage 23, a film with its own score `ripple`; `rippleFilm`, `rippleAt`, `src/lane.js` `reveal.ripple`):
+  - a close shot of a front door at the lane's west end swinging open, and a neighbour stepping out;
+  - then the lane from above. A warm glow spreads east down the lane, each front door swings open on its hinge as the glow arrives, and a neighbour walks out onto the step to talk, wave or point (eight people, grown-ups and children, from the crowd bodies).
+  - The sound is doors banging open one after another and a bicycle bell (`doors` in `engine/look-sounds.js`).
+  - Then the chapter's end card.
+  - The neighbours stay on their steps if you keep looking around; a chapter start puts the doors and the washing back.
+- **Every door in the lane now hangs on a hinge** over a dark doorway.
+- **Voices:** seven new Narrator lines (Cartesia, the Narrator voice, -19 LUFS).
+
+**The washing line is now a Jamaican yard line** (owner, 3 December 2026: "our clothes lines are usual metal T and wire", "the line should have a little bend in it"):
+- galvanised pipe T-posts set in small concrete feet;
+- three wires that sag about 13 cm at the middle;
+- washing on two of the wires, pegged along the sag.
+- It is built by the new shared `clothesLine` in `engine/laundry.js` (rule 10); the other games' lines are listed in `docs/ENGINE.md` to move over.
+
+**Saved progress:**
+- The game now saves the stage you reached, as well as the journal pages, after every step.
+- The title shows **Continue** when there is a game to go back to. Continue starts the chapter you were in and puts back what you had done there: Chapter 2's board of what people say, Winnie at Parade in Chapter 3.
+- A timed scene you left in the middle plays again. At the end of a chapter you go on to the next one.
+- `?test=resume` checks it (RESUME 0).
+
+**Checks, 3 December 2026:**
+- audit 0 in all six chapters;
+- flow 0, walkers 0, held 0, resume 0;
+- layout 0 at 390x800, 667x375, 800x500 and 1280x720;
+- `npm test` 369 pass, lint 0 new;
+- the autoplayer plays Chapter 2 through (stages 20, 21, 23, 22, then the end card) with no errors.
+- Looked at by eye in screenshots: the washing look (the posts, the sagging wires, the shadow on the red shirt) and the Ripple (the first door opening with a man stepping out, the doors and neighbours down the lane from above).
+- **Not yet listened to:** the new score and lines.
+
+## Places from photographs (3 December 2026, first pass)
+
+The National Library of Jamaica photographs were looked at this time (items 884, 6973, 9029, 1105, 1713, 5396, 12103, 5650, 3581). **No 1970 photograph exists in that set; the nearest are 1965 to 1978.**
+- **Downtown road (`src/parade.js`):** the shop rows are now two-storey blocks whose upper floor runs out over the pavement on square pillars (a covered walk), some with an open balcony and balustrade, and single-storey shops with a flat concrete canopy (items 6973, 1105, 5650). Trade names only.
+- **Parade:** a park behind spear-topped iron railings on a kerb wall, with paths, lawns, shade trees, palms and a round fountain (items 12103, 3581). It was Victoria Park and was later renamed St William Grant Park. **Corrected 3 December 2026:** the earlier note here said 1977, but no source read says so. The Jamaica National Heritage Trust page (jnht.com, St. William Grant Park) says only "after Independence the name was changed", with no year, and the National Library of Jamaica titles a photograph "Victoria Park", August 1978. So which name was in use in October 1970 is **not settled**; the game never writes the park's name on screen, so nothing shown is wrong, but do not add a sign or a line that names it until a dated source is found.
+- **Lane (`src/lane.js`):** houses now have pitched zinc roofs with painted board gables (item 5396, a 1972 Kingston tenement yard).
+- **Landmarks (`src/landmarks.js`, second pass, 3 December 2026):** the **Ward Theatre** on North Parade (six tall columns with capitals under an entablature, a pediment and three doorways, from item 884) and **Coke Methodist Church** on East Parade (grey stone, a tall square corner tower with a crenellated top and four pinnacles, lancet windows, a pitched roof and a white railing, from items 1341 and 1490). First models from small photographs, so proportions are approximate; no name or carving is painted on either (the Ward's carved arms are a plain panel).
+- **The street (owner, 3 December 2026: "trees in the walkway, repetitive cars and same colours, need more environmental details on the street, add a dog"):** nine parked cars, no two alike (Morris Minor, Ford Anglia, Austin Cambridge, VW Beetle and Mini in nine colours, a few parked crooked); six street trees along the kerbs with whitewashed rings; a dashed centre line, manhole covers, kerb drains, oil-drum bins and two fruit stalls under the walks; two more people watching; **a brown street dog** (`engine/dogs.js`) at the west end near where you start, with far-off dog barks now in Parade too.
+- **Not done:** a check of the road's layout against a map, the school yard, and children in school uniform (the bodies are Selassie's and the clothes recipes are not changed).
+
+
+### Building colours and textures (3 December 2026)
+
+The owner said every building looked the same. Now: Parade shop fronts pick one of three wall kinds (painted plaster, bare old brick, stone) from the shared `buildingMat`, with ten painted colours for plaster and the floor above painted its own colour; the lane houses use ten bold paints (`PAINTS` in `lane.js`) instead of five muted ones; the school block is yellow plaster with a blue-green painted band along its foot. Audit, flow, walkers and layout all report 0. Still to do: real school-yard dimensions from sources, and children's school uniforms (bodies are shared with Selassie).
+
+## Full character check, Mr Brown people (3 December 2026, rule 15)
+
+Run with `tools/review/full-check.mjs mr-brown` for `aj_mum`, `aj_hines`, `sel_crowdman66`, `sel_girl66`, `sel_boy66`, `sel_mum66`, `sel_adina66` and `sel_crowdwoman66` (Idle, Walk twice, Talk1, TalkM1, Point, Wave, LookAround, Run twice, Cheer, OldIdle as each plays them; front, three-quarter, side and back, the clothes and neck close up, and the crowd copies). Sheets were looked at for the boy, Granny Ivy (`sel_adina66`) and the crowd man; the rest were read from the cloth report.
+- **Auntie Dell (`aj_mum`) and Mr Hinds (`aj_hines`):** no cloth faults reported in any pose.
+- **Pin-prick faults, not fixed (shared Selassie bodies, a cloth-engine job):** the boy shows body through the shirt at the armhole in Walk, worst 25.9 mm; the girl, 20.9 mm in Point; the crowd man, 13.4 mm at chest and sleeve in Idle and Walk. They show as one or two tiny red points per pose, no visible tear at game distance.
+- **Running faults, not fixed:** the skirted women (Granny Ivy, Miss Lyn, the crowd woman) show the skirt through the belt at a run, worst 20.3 mm (31 points) in one frame and 12 mm in another, and the hem is lopsided at the back in Run. These are the women in the crowd surge and in Winnie's chase.
+- **Walk, belt and skirt:** 1.6 to 6.5 mm on the girl and Granny Ivy, not visible.
+- **Not looked at:** the eight door neighbours as a set (they use the same crowd bodies, so the same faults apply), a pale-colour test, and seated poses (nobody sits in this game).
+
+- **Checked:** audit 0 in all six chapters, flow, walkers, held and resume 0. **Not run after this change:** layout at four sizes and the full six-chapter autoplayer (stopped for usage); run both before the next release.
 
 ## Research for the 1970 look (so far)
 
@@ -248,19 +376,49 @@ The National Library of Jamaica's digital collection has street photographs to m
 
 **Still plain, to do in the next passes:** the zinc fence is a flat grey slab (needs corrugation), the school and shops are plain boxes with flat colour (no real wall surfaces, window frames or louvres: `engine/building-tex.js` and `engine/house-detail.js` exist for this), no real shadows, no vehicles on the road (`engine/carmodels.js` has 1960s and 1970s cars), no animals (`engine/dogs.js`, hens), no background life (`engine/ambient.js`), and the places are not modelled on 1970 photographs.
 
-**Still to do for Chapter 2:** the Ripple film (the colour spreading through the lane), the washing-line close-up look, voices, and the lane built from 1970 sources.
+**Still to do for Chapter 2:** the lane built from 1970 sources. (The Ripple film, the washing-line look and the voices are done, 3 December 2026.)
 
 **Still to do for Chapter 1:** the Bell as a real film with its score (rule 16), voices, the audits (`?test=audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, `flow`) and the autoplayer, then chapters 2 to 6.
 
 ## Still to do
 
-- [ ] The *Daily Gleaner*, 28 and 29 October 1970 (and the days after), at source.
-- [ ] Katz, *People Funny Boy*, pp. 117 to 118.
+- [ ] The *Daily Gleaner*, 28 and 29 October 1970 (and the days after), at source. **Tried 3 December 2026, still not reachable:** web searches find only Williams (2024), Wikipedia and later columns; the 1970 pages are in the National Library of Jamaica / Gleaner archive and need someone with access. Nothing in the game goes beyond what Williams quotes.
+- [ ] Katz, *People Funny Boy*, pp. 117 to 118. **Tried 3 December 2026, not online.** What Wikipedia cites to it: the 2006 Omnibus edition, pp. 117-18, for the Wailers singing the song; a 2021 Orion edition (no pages) for "it sold 15,000 copies in Jamaica"; the Glen Adams page cites the 2000 Canongate edition (no pages) for Adams arranging and composing it. The game says "reported to have sold about 15,000" because that figure rests on an edition not seen.
 - [ ] Other 1970 papers (the *Star*, the *Sunday Gleaner*) for how it ended.
 - [ ] When the "John Brown" and "Mr Brown" names split, and whether "Brown" has any known meaning.
-- [ ] Release date of the single (1970 or 1971) and credits (Peter Tosh credit is unverified).
+- [~] Release date of the single and credits (checked against Wikipedia's Mr. Brown and Glen Adams pages and Songfacts, 3 December 2026, none a primary source). **Agreed:** written by Glen Adams, produced by Lee Perry. **Recorded:** "1970 at Randy's" (Wikipedia, uncited); the game says that and no more. **Not settled:** the single's exact release date and label (no page gives either; Wikipedia heads it "1970 single", Songfacts says "released the following year", 1971); the album (Songfacts: *Rasta Revolution* 1971; Wikipedia lists *Rasta Revolution* as a compilation of 1974), so the game names no album. **Peter Tosh:** only the Glen Adams page says Perry had the Wailers record it "with Peter Tosh and Adams adding spooky organ riffs" (citing Katz 2000); the song page does not. The game does not name Tosh. Marley as lyricist appears only on later MusicBrainz entries for other versions; the game credits Adams, as the song page does. Needs a discography (Discogs or a Jamaican 45 listing) to close.
 - [ ] A Jamaican reader who remembers 1970 to read the draft.
 
 ## Folklore chip
 
 Already added. Give this game `data-genres="folklore"`, `data-age="13"` and a `data-warn` note on its menu card (every Folklore story is Mature 13+).
+
+### Phone cost of Parade (3 December 2026)
+
+Measured with `renderer.info` (dev hook `__mb.renderInfo()`, 390x800): Parade from the start drew 790 pieces, the lane 48, the yard 77. Frame rate in a desktop headless browser says little about a phone, so draw calls are the number to watch. Parade now merges its still scenery with the shared `batchStill` (`engine/batch.js`): 790 became 180 from the start and 108 further along, with the same picture. The coffin, crowd root, shoe, rail strips, dusk crows, litter, dog and any hidden piece stay apart. The merge is off under `?test=...` (the audits read each piece's own shape) and `?nobatch`. Still to do: a real phone measurement with `?perf` on the live site. The yard's still pieces are merged the same way (`batchStill` at the end of `buildYard`, skipped in test views): 117 calls became 84 and 132 geometries became 74. Totals at 390x800: yard 84 calls, 164,193 triangles; lane 48 calls, 42,809 triangles; Parade 182 calls, 231,247 triangles from the west end and 108 calls from the east. **Not measured: real frame rate on a phone, and the sound heard by ear.** Neither can be done in this cloud container. To check on a phone, open the live game with `?perf` added to the address and read the frame rate in the yard, the lane and Parade; to listen, play the five scores (`scores/score-*.mp3`) and the voice lines, and especially the three quick Winnie lines (c-3b03f519, c-167d2ef6, c-2c116013) and the loud start of c-2cfc2459.
+
+### School uniforms, collars and cloth fixes (3 December 2026)
+
+**Update, 3 December 2026 (later):** Miss Lyn's shirt fault (8.4 mm) is fixed by a load-time cloth fix for `sel_mum66` (four points in `engine/clothfix-bodies.json`; in game the cloth audit finds no body through her shirt in Idle, Walk or Talk, and she was looked at in the game, close up). The hook's push direction was wrong for this body (the first try made her 22 mm worse), so these four offsets are the opposite sign of what `__mb.clothFix` prints: check the sign on any new body. Winnie (`mb_schoolboy70`) shows 0 in the game's cloth audit; the 2 mm speck only appears in `tools/review/full-check.mjs`, which does not apply load-time fixes. **Crowd copies (later the same day):** the "trouser layer through trouser layer" and "skirt through base" lines were the crowd bodies drawing their skirt or trousers twice (the `...Measure` copy was never hidden). Fixed for every game in `engine/anim.js` `hideMeasure` (`docs/ENGINE.md`): cloth audit 64 faults and 677 points became 30 and 82. What is left is up to 12 mm of jagged short-sleeve cuffs on crowd bodies in raised-arm poses (not seen on the full bodies). Looked at on the sheets (Walk, Talk1, TalkM1, torso close-ups, measuring copies hidden): the trousers and shirts read clean at normal size; the sleeve cuffs are slightly ragged.
+
+- **Boys' uniform, built like every other body:** Winnie (yard, lane, road) and the two boys playing in the yard are a new recipe, `tools/mrbrown/people/mb_schoolboy70.json` (a copy of Selassie's `sel_boy66` with `"era": 1970`, `"collar": true` and khaki `Shirt`, `Collar` and `Breeches` colours). The shared builder (`tools/garvey/era.py`) cuts the shirt with a **turned-down collar, a front placket and buttons**, as it does for the other games' collared shirts. Tiny the newsboy is not at school and keeps `sel_boy66`. Source for the khaki: a Gleaner column (2019, memories of August Town) has boys "in khaki with sharp seams on the shirt sleeves and in their pants", and the Observer ("Time for a uniformed approach", 2022) says "for boys it was the wearing of that blessed khaki nationwide". **No 1970 photograph of a Kingston school's uniform has been found.** Girls' tunics are left as built (owner, 3 December 2026).
+- **How it was built (Blender is now set up here):** `bpy` 5.3.0 is in `~/venv`; MPFB was installed by copying `src/mpfb` from `makehumancommunity/mpfb2` to `$BLENDER_USER_RESOURCES/extensions/user_default/mpfb`; MakeHuman data is in `/tmp/mh`. Then:
+  ```bash
+  BLENDER_USER_RESOURCES=/root/bres MAKEHUMAN=/tmp/mh/makehuman BPY_PYTHON=$HOME/venv/bin/python3 PEOPLE_DIR=tools/mrbrown/people PEOPLE_BUILD=build/mb-people MODELS_OUT=build/mb-models node tools/selassie/build-people.mjs mb_schoolboy70
+  ```
+  `tools/selassie/build-people.mjs` now takes `PEOPLE_DIR`, `PEOPLE_BUILD` and `MODELS_OUT`, so any game can build its own recipes with it (37 seconds for this one). The game uses `mb_schoolboy70.js`, `mb_schoolboy70_crowd.js` and `mb_schoolboy70_b_crowd.js` (the two yard boys).
+- **Full check (rule 15), `tools/review/full-check.mjs mr-brown mb_schoolboy70 anims=Idle,Walk,Run,Talk1,TalkM1`:** every pose from front, three-quarter, side and back, the torso and neck close up, and the crowd copy, all looked at. Fault still visible: a 2 mm skin speck at the left shoulder in TalkM1.
+- **Cloth fixes (`engine/clothfix.js`, `engine/clothfix-bodies.json`):** the points of the boy and crowd-man bodies that showed through the shirt at the armhole (25.7 mm and 13.5 mm; the new school boy had 29.7 mm) are pulled in at load time (found with `__mb.clothFix`, using the hit list `auditCloth`'s `marks` now carries). Selassie uses the same list. `?test=cloth`: Tiny and Winnie in all three places report **0**. **Still not clean:** Miss Lyn's body shows 8.4 mm through her shirt in one Walk pose; skirts show 2 to 7.5 mm through belts (left alone with the tunics, owner's wish); the light crowd copies (`kid`, `nb`, `wt`) have jagged hems and trouser layers up to 16 mm. An earlier runtime collar (`engine/collar.js`) was removed: the owner asked for the standard builder, not a game-only module.
+
+### The school yard, modelled on real photographs (3 December 2026)
+
+The yard's block was redrawn from four photographs in the National Library of Jamaica's digital collection, **Calabar All-Age School, Kingston** (items [11101](https://nljdigital.nlj.gov.jm/items/show/11101) March 1976, [11097](https://nljdigital.nlj.gov.jm/items/show/11097), [11099](https://nljdigital.nlj.gov.jm/items/show/11099) and [11117](https://nljdigital.nlj.gov.jm/items/show/11117) May 1981; the pictures were opened and looked at). They show: a long plaster building with a raised ventilation gable along the roof and a lower wing with an **arcade of four round arches closed by an iron grille**; tall **steel-framed windows of small panes**; a downpipe at the corner; a timber-louvre covered walk; a stained wall foot; bare marl yard. The game's school is made up, so its look is taken from that real one. Added in `src/yard.js`: the arcade wing (arches cut in an extruded wall, an iron grille of upright bars and two rails in each arch, a step, its own gabled zinc roof, a grey cement floor), the raised vent gable with louvred openings, two steel-pane windows (`steelWindow`), and a downpipe. **Not taken from the photographs:** the classroom door, the flag, the bell and the veranda fretwork (from earlier sources). The photographs show the school in poor repair; the game shows it cared for. Audit 0, flow 0, layout 0.
+
+**More detail (owner, 3 December 2026, "the school buildings look like they could add more detail"):** a dark grimy foot to the walls (photographs 2 and 3), a timber fascia along the veranda roof, three hanging grade signs ("Grade 2", "Grade 3", "Grade 4", painted on canvas textures), a cork notice board with pinned papers, and a standpipe with a concrete trough by the arcade wing. A band of concrete breeze blocks was tried and removed (hidden behind the veranda roof). **Roof and doors (owner, 3 December 2026):** the main roof is now a real gabled zinc roof (ridge 4.9 m, eaves 0.4 m past the walls, plaster gables, a ridge cap) with the vent gable astride the ridge and louvred on both sides; the veranda roof slopes; and there are **three kinds of classroom door** each with its own steps and a grade sign: a green four-panel door (Grade 3), a brown louvred door under a plaster lintel (Grade 2) and a pair of brown doors thrown open on a dark room (Grade 4). Audit 0, flow 0, layout 0. Still plain: nothing is chipped or stained apart from the wall foot, and the dark room behind the open doors is a flat dark panel, not a room.
+
+### Audio checked by measurement (3 December 2026)
+
+Nobody can hear the audio in the build environment, so it was **measured, not listened to**; an owner listen is still needed. All 130 voice clips: no clipping (loudest peak -1.2 dBFS), every line in `voice-cast.json` and `voice-lines.json` has its file (113 lines, 130 files; the rest are the question and ending clips), and only one clip starts loud (Mrs Wint, "Nothing at all happened.", an N onset). Speaking rate was checked against each line's word count: 1.8 to 3.7 words a second for all but six short lines (three slow, dramatic two-sentence lines, and three short Winnie lines at 4.8 to 5.0 words a second, which are fast and worth hearing). Short clips do not measure well for integrated loudness (they range -24.5 to -18.5 LUFS around the -19 target). The five scores are each 122.6 s, peak -13.2 dBFS and about -27 LUFS, so they sit about 8 LU under the voices before ducking. The speech-to-text tool could not be used: it reads only files its own server wrote.
+
+
+**Title picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows")**: the title screen now shows the road at Parade with the coffin and its three crows in front of the Records shop, as on the menu card (`menu/mr-brown.jpg`), in plain daylight (no sepia). The coffin rocks a little so the wheels turn and the crows' heads move, and the camera drifts slowly. It is `TITLE` in `src/main.js`; it ends in `begin()`, and dev tests, `?shot` and `?auto` keep the yard.

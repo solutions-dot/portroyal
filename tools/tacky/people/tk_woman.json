@@ -1,0 +1,65 @@
+{
+ "name": "tk_woman",
+ "era": 1900,
+ "crowd": true,
+ "body": {
+  "gender": 0.0,
+  "proportions": 0.6,
+  "cupsize": 0.35,
+  "firmness": 0.6,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0,
+  "age": 0.38,
+  "muscle": 0.5,
+  "weight": 0.44,
+  "height": 0.5
+ },
+ "garments": {
+  "woman": true,
+  "skirt": true,
+  "shoes": false,
+  "collar": false,
+  "sleeve": 0.5,
+  "hem": 0.07,
+  "flare": 1.2,
+  "hat": [
+   [
+    "wrap",
+    "Hat"
+   ]
+  ],
+  "hairvol": 0.0,
+  "wrapbrow": 1.0,
+  "wrapoff": 0.5,
+  "beltfit": true
+ },
+ "colors": {
+  "Skin": [
+   150,
+   102,
+   74
+  ],
+  "Shirt": [
+   204,
+   190,
+   156
+  ],
+  "Skirt": [
+   112,
+   96,
+   72
+  ],
+  "Hat": [
+   190,
+   170,
+   120
+  ],
+  "Hair": [
+   22,
+   18,
+   16
+  ]
+ },
+ "face": "round"
+}

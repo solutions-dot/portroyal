@@ -6,7 +6,7 @@ import { bake } from "../../../engine/beasts.js";
    Coordinates are metres; x runs east, yaw 0 looks toward -z (north, where the river and the hills are).
    The turbine house, the valve wheel, the switchboard and the trams are a general picture: the record does not say how they looked or where the valve was. */
 import * as THREE from 'three';
-import { hangLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
+import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { T, cv, grain, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from './wgfx.js';
 import { palm, tree, banana, bush, boardHouse, hillRing, scatter, mule, bench, lampPost, crate, barrel, bucket, sack, lantern, cart } from './props.js';
 import { grassField, flowerField, rockField, blotches, fence, mangoTree, bamboo, flameTree, hibiscus, croton, stump } from './detail.js';
@@ -510,8 +510,8 @@ function yardLife(g, P) {
   for (const [x0, z0, x1, z1, w] of [[0.2, 17, 0.4, -4.6, 1.5], [0.4, 14, 11.8, 12.5, 1.5], [0.2, 4, -17, 12, 1.5], [-14, -2.6, 10, -2.6, 1.5]]) { const L = Math.hypot(x1 - x0, z1 - z0), p = mesh(new THREE.PlaneGeometry(w, L), rm, (x0 + x1) / 2, 0.026, (z0 + z1) / 2, g); p.rotation.x = -PI / 2; p.rotation.z = Math.atan2(x1 - x0, z1 - z0) * -1 + 0 ; p.rotation.order = 'YXZ'; p.rotation.set(-PI / 2, 0, 0); p.rotation.y = 0; p.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), Math.atan2(x1 - x0, z1 - z0)); }
   blotches(g, [-20, -3, 34, 16], 16, { seed: 9, colors: [0x7a5a3a, 0x9a7a54, 0x6a4a30, 0xa88a60] });
   /* a washing line behind the house gate side: two forked poles, a line with sheets and shirts */
-  { const ax = 13.4, bx = 19.2, z = 11.2; for (const x of [ax, bx]) { cyl(0.05, 0.07, 2.4, M.woodDark, x, 1.2, z, g, 6); box(0.28, 0.05, 0.05, M.woodDark, x, 2.35, z, g); } P.walls.push([ax - 0.2, z - 0.2, ax + 0.2, z + 0.2], [bx - 0.2, z - 0.2, bx + 0.2, z + 0.2]);
-    box(bx - ax, 0.012, 0.012, solid(0xc8c0a8, 1), (ax + bx) / 2, 2.3, z, g); hangLine(g, { x: ax + 0.15, y: 2.28, z, length: bx - ax - 0.3, seed: 5 }); }
+  { const ax = 13.4, bx = 19.2, z = 11.2; clothesLine(g, { x: ax, z, length: bx - ax, along: 'x', height: 2.35, sag: 0.1, wires: 1, bar: 0.3, wood: true, hang: [0], seed: 5 });   /* forked wooden posts (1904) and a sagging line, engine/laundry.js clothesLine */
+    P.walls.push([ax - 0.2, z - 0.2, ax + 0.2, z + 0.2], [bx - 0.2, z - 0.2, bx + 0.2, z + 0.2]); }
   /* water butts under the house roof, hooped, with a downpipe */
   for (const [x, z] of [[16.0, 9.2], [16.0, -0.2]]) { const b = cyl(0.42, 0.34, 0.9, solid(0x5a4630, 0.9), x, 0.45, z, g, 14); for (const y of [0.2, 0.7]) cyl(0.43 - y * 0.05, 0.43 - y * 0.05, 0.04, M.iron, x, y, z, g, 14); cyl(0.4, 0.4, 0.03, solid(0x1a2a30, 0.2), x, 0.9, z, g, 14); const dp = cyl(0.04, 0.04, 2.8, M.iron, x, 2.3, z + (z > 4 ? -0.28 : 0.28), g, 6); P.walls.push([x - 0.5, z - 0.5, x + 0.5, z + 0.5]); }
   /* a handcart left near the gate, planks on trestles, and a tarpaulin over a heap of stores */

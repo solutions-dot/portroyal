@@ -2,7 +2,7 @@
    Period detail and more background people, each doing something: neighbours chatting, children playing, people waiting and watching.
    Everything here keeps clear of the player's paths and story spots (keepOff and routes are tested by ?test=audit and ?test=ambient),
    and stands on the ground (the float check). Clothes, ages and heights come from crowdLook (cast.js). */
-import { hangLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
+import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import * as THREE from "three";
 import { grp, box, cyl, solid, mesh } from "./gfx.js";
 import { crate, sack, bucket, barrel, standpipe, bench, cart, marketBasket, yamBasket, bananaBunch, bush, flowers, banana } from "./period-props.js";
@@ -18,12 +18,7 @@ function put(Q, o, x, z, ry = 0, solidW = 0, solidD = solidW) {
 /* a washing line between two posts, with clothes pegged on it */
 function washingLine(len = 6) {
   const g = grp();
-  for (const x of [-len / 2, len / 2]) {
-    cyl(0.045, 0.05, 2.0, WOOD, x, 1.0, 0, g, 6);
-    box(0.25, 0.25, 0.25, solid(0x8a8070, 0.95), x, 0.06, 0, g);
-  }
-  box(len, 0.012, 0.012, solid(0xd8d2c0), 0, 1.92, 0, g);
-  hangLine(g, { x: -len / 2 + 0.25, y: 1.9, z: 0, length: len - 0.5, seed: 3 });
+  clothesLine(g, { x: -len / 2, z: 0, length: len, along: 'x', height: 2.0, sag: 0.1, wires: 1, bar: 0.3, hang: [0], seed: 3 });   /* galvanised T-posts and a sagging line (engine/laundry.js) */
   return g;
 }
 /* a zinc washtub on a low stand, and a coal pot */

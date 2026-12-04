@@ -32,6 +32,8 @@
                  settle back on their own idle when the camera has eased back (or on cancel). `body` is the person's model (userData.anim) or its
                  controller; a clip the game does not ship is skipped. The autoplayer (quick) does not play it. hold(on): for a person
                  run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
+   bed: 'tale'    a look that is a story film of its own (Mr Brown's crowd tale, 3 December 2026) plays scores/score-<bed>.mp3 under it, from the shared
+                 player (engine/filmvoice.js syncScore: 0.40, ducked under a voice, stopped on skip and on back). A plain look has no bed.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -103,7 +105,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       L.on = true;
       /* the skip X, as on every cinematic (owner, 29 November 2026: the Look action "should also use the X to close with a pop up showing what it was
          (only if it was skipped)"). It goes when the look ends by itself. */
-      if (typeof document !== "undefined") S.hideX = showCinematicSkip(() => L.skip(), { noBed: true });
+      if (typeof document !== "undefined") S.hideX = showCinematicSkip(() => L.skip(), o.bed ? { bed: o.bed } : { noBed: true });   /* bed: a look that is a story film of its own plays its quiet score under it (rule 16) */
     });
   L.back = () =>
     new Promise((resolve) => {
