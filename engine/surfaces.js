@@ -15,10 +15,10 @@ import { lookHaze, lookKey } from './look.js';
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 /* each picture's mean colour (sRGB, measured from shared/textures/tex_1700.js) and how many metres one repeat covers */
-const MEAN = { brick: [172, 99, 67], plaster: [209, 198, 173], stone: [171, 165, 149], wood: [105, 89, 73] };
-const TILE = { brick: 1.6, plaster: 2.4, stone: 1.4, wood: 1.0 };
+const MEAN = { brick: [172, 99, 67], plaster: [209, 198, 173], stone: [171, 165, 149], wood: [105, 89, 73], render: [228, 228, 221], stucco: [224, 224, 217] };
+const TILE = { brick: 1.6, plaster: 2.4, stone: 1.4, wood: 1.0, render: 2.4, stucco: 2.4 };
 /* how strongly each picture shows: the plaster picture is a weathered, stained limewash, too blotchy at full strength for a kept room (Rose Hall's great hall) */
-const SHOW = { brick: 0.7, plaster: 0.25, stone: 0.45, wood: 0.6 };      /* softer again (owner, 24 November 2026: "the walls can soften a bit more") */
+const SHOW = { brick: 0.7, plaster: 0.25, stone: 0.45, wood: 0.6, render: 0.85, stucco: 0.85 };      /* softer again (owner, 24 November 2026: "the walls can soften a bit more") */
 /* a roof face (facing up, on a wall, house block or ceiling slab) shows its picture only faintly, almost the plain colour it had, so walls and roof never
    match (owner: "soften the roofs to almost look solid like the original"). It is marked by lifting its texture coordinates by ROOF, which survives merging. */
 const ROOF = 4096, ROOF_SHOW = 0.08;   /* far above any place's own coordinates (a few hundred metres at most) */
@@ -110,9 +110,13 @@ export function dressSurfaces(root) {
     const sh = shape === 'floor' && _b.min.y - base > 1.8 ? 'ceiling' : shape;   /* a slab high up is a ceiling */
     const pale = shape === 'floor' && sh === 'floor' && (m.color.getHSL(_hsl, THREE.SRGBColorSpace), _hsl.l >= 0.66);
     const kind = pale ? 'stone' : kindOf(m, sh, _s.y); if (!kind) return why('colour ' + sh + ' #' + m.color.getHexString());   /* a pale floor is stone flags */
-    o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE[kind], sh !== 'floor');
-    o.material = matFor(kind, m);
-    o.userData.surfaced = kind; n++; SURF.dressed++; const kk = kind + ' ' + sh; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
+    /* a painted or limewashed outside wall is not always the one stained limewash picture (4 December 2026, owner: "this look is used far too much"):
+       by its colour, about a third stay limewash, a third are smooth cement render and a third rough sand stucco, so a street and a town differ */
+    let kind2 = kind;
+    if (kind === 'plaster' && (sh === 'wall' || sh === 'block')) { const v = parseInt(m.color.getHexString(), 16) % 3; kind2 = v === 0 ? 'plaster' : v === 1 ? 'render' : 'stucco'; }
+    o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE[kind2], sh !== 'floor');
+    o.material = matFor(kind2, m);
+    o.userData.surfaced = kind2; n++; SURF.dressed++; const kk = kind2 + ' ' + sh; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
     if (SURF.sample.length < 40) SURF.sample.push(kk + ' ' + (o.name || o.parent?.name || '?') + ' ' + [_s.x, _s.y, _s.z].map((v) => v.toFixed(1)).join('x') + ' #' + m.color.getHexString() + ' at ' + [_b.min.x, _b.min.y, _b.min.z].map((v) => v.toFixed(0)).join(','));
   });
   return n;
