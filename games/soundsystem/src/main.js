@@ -145,7 +145,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") { o.material.color.setScalar(1.55); o.material.emissive = new THREE.Color(0x96664a); o.material.emissiveIntensity = 0.22; }   /* a little own light, as Kendal: faces still read at night on the lawn */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   m.scale.setScalar(spec.scale || 1);
