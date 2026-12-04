@@ -31,7 +31,7 @@ o.save(sys.argv[1])`, dest, ...files], { encoding: 'utf8' });
 for (const id of ids.split(',')) {
   const parts = [], missing = [], lines = [];
   const add = (r) => { if (r.ok) { parts.push(r.out); lines.push(...r.cloth.map((l) => `${r.label}: ${l.trim()}`)); } else missing.push(`${r.label}${r.err ? ' (' + r.err + ')' : ''}`); };
-  for (const [a, f] of anims) add(sheet(id, 'front,torso34,side,back', a, f));
+  for (const [a, f] of anims) add(sheet(id, 'front,front34,side,back', a, f));
   add(sheet(id, 'torso,torso34,torsoside,torsoback', 'Idle', '0.4'));
   add(sheet(id, 'torso,torso34,torsoside,torsoback', 'Walk', '0.2'));
   add(sheet(id, 'neck,neck34,neckside,neckback', 'Idle', '0.4'));

@@ -1194,7 +1194,7 @@ if G.get('skirt') and G.get('belt'):     # a narrow belt where the bodice meets 
         _z0=zs[0][0]
         for v in PART['skirt'].data.vertices:
             if v.co.z<_z0-0.05: continue
-            dx,dy=v.co.x,v.co.y-_o0.y; r=math.hypot(dx,dy) or 1e-6; lim=_colat(math.atan2(dx,-dy))-0.0015+max(0.0,_z0-v.co.z)*0.8
+            dx,dy=v.co.x,v.co.y-_o0.y; r=math.hypot(dx,dy) or 1e-6; lim=_colat(math.atan2(dx,-dy))-0.0015-G.get('beltSkirtTuck',0)+max(0.0,_z0-v.co.z)*0.8
             if r>lim: v.co.x=dx*lim/r; v.co.y=_o0.y+dy*lim/r
         PART['skirt'].data.update()
     for (z,e),rr_ in zip(zs,RR):

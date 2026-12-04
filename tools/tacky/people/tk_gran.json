@@ -30,7 +30,8 @@
   ],
   "hairvol": 0.0,
   "wrapbrow": 1.0,
-  "wrapoff": 0.5
+  "wrapoff": 0.5,
+  "beltSkirtTuck": 0.008
  },
  "colors": {
   "Skin": [

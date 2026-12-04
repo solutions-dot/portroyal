@@ -125,3 +125,12 @@ The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revo
 - **Title walkers animate.** They were off the ambient stage (their mixers never ran) and then switched detail levels as they walked. Fixed with `Q.life.hide(n, false)` plus the new engine call `life.pin(n, true)` (`engine/ambient.js`, `docs/ENGINE.md`). New dev checks: `?test=titlewalk`, and `?test=slide` now reports "NOLIFE". They still vanish abruptly at the near end as they pass the camera (open).
 - **Menu card and gate:** the Tacky card is unchanged; the menu around it got a password gate and wide-screen fixes (`docs/PLATFORM.md`).
 - **Handoff page for the next person or model: `docs/games/tacky/HANDOFF.md`** (state, build commands, what was done, open work in order, traps).
+
+### Cast review started, 4 December 2026
+
+- Inspected standing and early-stride sheets for all 15 period bodies used in the game. The redcoat is built but not placed. Tacky also had standing, two walk poses, a run pose, talk, pickup and seated samples, with torso and neckline close-ups and standing and walking samples of the phone and crowd copies. The cloth check found no intersections in those Tacky samples.
+- **Yaa (`tk_gran`):** skirt through the belt, up to 6.1 mm at 20% of Walk. **Militia (`tk_militia`):** collar through the coat neckline, 3.0 mm standing and up to 5.2 mm across the sampled walk cycle. Recheck these in the game after any rebuild, including the phone and crowd copies.
+- The shared full-check sheet now includes a whole-body three-quarter view. The wider review of the cast's remaining poses and variants is still open.
+
+- **Yaa belt fix (4 December):** the top of her skirt is tucked 8 mm farther under its waistband in the builder. Rebuilt the full, focus, phone and crowd bodies. The full check reports no intersections in OldIdle, Idle, five walk samples, Talk1, PickUp or SitIdle, their torso and neckline close-ups, or the sampled phone and crowd poses. The seated skirt still forms a broad roll over the lap in the sheet; Yaa does not sit in the game, and that shape needs a later builder review.
+- **Militia neckline remains open:** a white stock point crosses the coat facing at its front-side edge, up to about 5.2 mm during walking. A wider or taller facing and a tucked stock changed the overlap but did not clear it. The original body and builder settings were restored.
