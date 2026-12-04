@@ -1,0 +1,182 @@
+/* The places of the story. Chapter 1: a lane in Kingston about 1950, with Uncle Aubrey's bench under a zinc lean-to, a mango tree, and the lane's small
+   sound, Glorious Top Hi-Fi, on trestles. A general picture: no photograph of a 1950s Kingston lane was found (docs/games/soundsystem.md, "Look sources").
+   Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it (Q.reveal)
+   and its part in a camera scene (Q.films). Story people: person(). Background people: crowd(). */
+import * as THREE from "three";
+import { T, std, solid, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
+import * as S from "./scenery.js";
+import * as P from "./props.js";
+import { mangoTree, palm } from "../../../engine/flora.js";
+import { AU } from "../../../engine/audio.js";
+import { TASKS } from "./steps.js";
+
+const base = (id, bounds, start) => ({
+  id,
+  group: grp(),
+  bounds: { x0: bounds[0], z0: bounds[1], x1: bounds[2], z1: bounds[3] },
+  start: { x: start[0], z: start[1], yaw: start[2] || 0 },
+  walls: [],
+  specs: [],
+  ambient: [],
+  points: {},
+  items: {},
+  props: {},
+  routes: [],
+  tickers: [],
+  keepOff: [],
+  reveal: {},
+  films: {},
+  danger: {},
+  ground: () => 0,
+});
+function add(Q, o, x = 0, z = 0, y = 0, ry = 0) {
+  o.position.set(x, y, z);
+  o.rotation.y = ry;
+  Q.group.add(o);
+  return o;
+}
+function wall(Q, x, z, w, d) {
+  Q.walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
+}
+/* a solid thing: add it and its walking wall (w along x, d along z before turning; quarter turns swap them) */
+function solid1(Q, o, x, z, w, d, ry = 0, y = 0) {
+  add(Q, o, x, z, y, ry);
+  const q = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
+  wall(Q, x, z, q ? d : w, q ? w : d);
+  return o;
+}
+function person(Q, id, cast, x, z, ry = 0, life = null, opts = {}) {
+  Q.specs.push({ id, cast, x, z, ry, life, ...opts });
+}
+function crowd(Q, look, x, z, ry, life, opts = {}) {
+  Q.ambient.push({ id: Q.id + "-" + Q.ambient.length, look, x, z, ry, behaviour: life, ...opts });
+}
+function ground(Q, mat, size = 500, x = 0, z = 0, y = -0.025) {
+  const p = plane(size, size, mat, x, y, z, Q.group);
+  p.rotation.x = -Math.PI / 2;
+  p.name = "terrain";
+  return p;
+}
+const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
+/* a lean-to: four posts and a slanting zinc roof, open at the front */
+function leanTo(w = 3.4, d = 2.4) {
+  const g = grp(),
+    wood = solid(0x4a3626, 0.9);
+  for (const x of [-w / 2, w / 2]) {
+    box(0.1, 2.5, 0.1, wood, x, 1.25, d / 2, g);
+    box(0.1, 2.1, 0.1, wood, x, 1.05, -d / 2, g);
+  }
+  const roof = box(w + 0.5, 0.04, d + 0.5, std(T.zinc([150, 154, 150], [3, 2]), 0.6), 0, 2.38, 0, g);
+  roof.rotation.x = 0.12;
+  box(w, 1.5, 0.05, solid(0x7a6a52, 1), 0, 1.0, -d / 2 - 0.02, g);   /* the back boards */
+  return g;
+}
+/* the lane's sound: two plywood boxes on trestles, a painted name board between them, and the amplifier's own shelf */
+function laneSound(Q) {
+  const g = grp();
+  for (const x of [-1.5, 1.5]) {
+    box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x - 0.4, 0.275, 0, g);
+    box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x + 0.4, 0.275, 0, g);
+    const sp = P.speakerBox(1);
+    sp.position.set(x, 0.55, 0);
+    g.add(sp);
+  }
+  box(1.6, 0.06, 0.6, solid(0x7a5a3a, 0.85), 0, 0.83, 0, g);   /* the shelf the amplifier stands on */
+  for (const x of [-0.6, 0.6]) box(0.08, 0.28, 0.08, solid(0x4a3626, 0.9), x, 0.7, 0, g);
+  const name = P.label("GLORIOUS TOP HI-FI", 1.5, 0.3, "#f0e6c8", "#7a1f1a", "bold");
+  name.position.set(0, 1.55, 0.35);
+  g.add(name);
+  box(1.56, 0.34, 0.03, solid(0x5a3a22, 0.9), 0, 1.55, 0.32, g);
+  for (const x of [-0.78, 0.78]) box(0.06, 0.95, 0.06, solid(0x4a3626, 0.9), x, 1.3, 0.3, g);   /* the uprights the name board is fixed to */
+  return g;
+}
+function lane() {
+  const Q = base("lane", [-13.5, -9.5, 13.5, 12.5], [0, 9.5, 0]);
+  Q.floor = "dirt";
+  Q.beds = { room: 0, crowd: 0.04, wind: 0.02 };
+  Q.light = { top: 0x3f6a9a, hor: 0xf2b472, fog: [0xe6b27e, 90, 520], sun: [0xffb070, 1.6, -30, 10, 24], hemi: [0xffd7a8, 0x6a5a48, 2.0], fill: 0.4 };
+  Q.view = { pos: [-1.5, 2.4, 10.5], look: [4, 1.8, -3] };
+  ground(Q, std(T.dirt([30, 30], [150, 118, 82])), 700);
+  /* the lane is a trodden strip; a fence of zinc along the far side, and houses behind it */
+  const fence = S.zincFence(34, 1.9, 3);
+  add(Q, fence, -17, -9.2);
+  wall(Q, 0, -9.2, 34, 0.3);
+  for (const [x, c] of [[-9, [196, 176, 140]], [-1, [170, 190, 170]], [9, [220, 190, 150]]]) {
+    add(Q, S.stiltHouse(5.4, 3.6, { wall: c, seed: Math.abs(x) + 2 }), x, -13.2, 0, 0).name = "lane house";
+  }
+  /* the near side: another fence, with a gap for the lane's entrance */
+  add(Q, S.zincFence(10, 1.9, 5), -13.4, 12.4);
+  add(Q, S.zincFence(10, 1.9, 7), 3.4, 12.4);
+  wall(Q, -8.4, 12.4, 10, 0.3);
+  wall(Q, 8.4, 12.4, 10, 0.3);
+  /* the neighbours' yards, a hill behind and the lane running out of sight, so the place has an edge */
+  add(Q, S.hillside(150, 60, 22, 6), 0, -40);
+  add(Q, S.zincFence(24, 1.9, 9), -13.7, -9.2, 0, Math.PI / 2);
+  add(Q, S.zincFence(24, 1.9, 11), 13.7, 12.4, 0, -Math.PI / 2);
+  for (const [x, z, c, s2] of [[-22, -2, [200, 180, 150], 31], [-22, 7, [170, 190, 170], 33], [22, -2, [220, 190, 150], 35], [22, 7, [190, 176, 140], 37]]) add(Q, S.stiltHouse(5, 3.6, { wall: c, seed: s2 }), x, z, 0, x < 0 ? Math.PI / 2 : -Math.PI / 2).name = "lane house";
+  for (const [x, z, h] of [[-17, -12, 6.5], [18, -12, 7], [-18, 16, 6], [16, 18, 6.8]]) add(Q, mangoTree(h, x + 40), x, z).name = "lane tree";
+  /* the walls at either end of the yard */
+  wall(Q, -13.7, 1.5, 0.3, 22);
+  wall(Q, 13.7, 1.5, 0.3, 22);
+  /* the mango tree, which shades the box */
+  solid1(Q, mangoTree(7.2, 11), 8.4, -3.2, 1.0, 1.0).name = "lane tree";
+  add(Q, palm(7.5, 31), -11.5, -6.4).name = "lane tree";
+  wall(Q, -11.5, -6.4, 0.6, 0.6);
+  /* Aubrey's bench under a lean-to: the amplifier on it, a wireless, a tin of wire */
+  add(Q, leanTo(3.4, 2.4), -6.4, -4.4);
+  wall(Q, -6.4, -5.5, 3.6, 0.3);   /* the back boards; the front is open */
+  const bench = S.workbench();
+  add(Q, bench, -6.4, -4.1, 0, 0);
+  wall(Q, -6.4, -4.1, 1.9, 0.8);
+  const amp = P.dynamic(P.amp({ lit: false }));
+  amp.scale.setScalar(0.95);
+  add(Q, amp, -6.4, -4.1, 0.93, 0.2);
+  Q.items.amp = amp;
+  add(Q, S.wireless(true), -7.1, -4.3, 0.93, 0.3);
+  /* the lane's sound, on trestles by the mango tree. The amplifier ends up on its shelf. */
+  const box1 = laneSound(Q);
+  add(Q, box1, 5.6, 0.2, 0, 0);
+  wall(Q, 5.6, 0.2, 3.8, 1.0);
+  Q.reveal.ampcheck = (k) => amp.userData.light(+k > 0.1 ? 1 : 0);
+  /* an old wooden chair and a stool for the dance, a drum of water, a bench along the fence */
+  add(Q, S.stool(0.45), -2.2, 4.2, 0.0);
+  add(Q, S.stool(0.45), -1.2, 5.0, 0.0);
+  solid1(Q, S.oilDrum(0x5a6e7a), 12.8, 5.8, 0.7, 0.7);
+  /* story people */
+  person(Q, "aubrey", "aubrey", -5.6, -2.7, face(-5.6, -2.7, -6.4, -4.1), { kind: "work", clips: ["FixKneel", "Kneel"], work: [8, 14], rest: [2.5, 4], face: [-6.2, -3.9], react: ["Nod"] });
+  person(Q, "lloyd", "lloyd", 2.2, 3.2, face(2.2, 3.2, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "HappyIdle"], react: ["Laugh", "Nod"], every: [5, 9] });
+  person(Q, "vi", "vi", 7.6, 2.4, face(7.6, 2.4, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [6, 10] });
+  /* neighbours: children, a woman with a basket, an old woman on a seat, two men at the fence */
+  crowd(Q, "wr_kboy48", -3, 7, 0, { kind: "play", area: [-9, 3, 4, 10], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
+  crowd(Q, "wr_kgirl48", -4, 8, 0, { kind: "play", area: [-9, 3, 4, 10], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
+  Q.ambient[Q.ambient.length - 1].behaviour.chase = Q.ambient[Q.ambient.length - 2].id;
+  crowd(Q, "wr_kwoman48", 11.5, 9, Math.PI, { kind: "errand", from: [11.5, 9], to: [10.8, -1.5], walk: "Walk", idle: "Idle", wait: [5, 9] });
+  crowd(Q, "wr_kelder48", -11.6, 4.2, Math.PI / 2, { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [8, 12] });
+  crowd(Q, "wr_tman48b", 10.4, 4.6, face(10.4, 4.6, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "WeightShift"], react: ["Nod"], every: [8, 12] });
+  Q.keepOff = [{ at: [-6.4, -4], r: 1.6 }, { at: [5.6, 1], r: 2 }, { at: [8.4, -3.2], r: 1.2 }];
+  /* the dance film: the lane's people come to the box and move (acts set in main via Q.films) */
+  Q.films.dance = (t) => {
+    if (t < 0) return;
+    const a = Q.items.amp;
+    if (a && a.userData.light) a.userData.light(1);
+  };
+  Q.films.lane = () => {};
+  return Q;
+}
+const builders = { lane };
+export const PLACE_IDS = Object.keys(builders);
+export function buildPlace(id, opts = {}) {
+  const Q = builders[id](opts);
+  for (const [, t] of Object.entries(TASKS).filter(([, t]) => t.place === id)) {
+    if (Q.items[t.item]) continue;
+    const o = P.item(t.item),
+      at = t.start;
+    add(Q, o, at[0], at[2], at[1], at[3] || 0);
+    Q.items[t.item] = o;
+  }
+  Q.itemStarts = Object.fromEntries(Object.entries(Q.items).map(([id, o]) => [id, { at: o.position.toArray(), scale: o.scale.toArray(), ry: o.rotation.y }]));
+  return Q;
+}
+export function mergePlace(Q) {
+  batchStatic(Q.group);
+}
