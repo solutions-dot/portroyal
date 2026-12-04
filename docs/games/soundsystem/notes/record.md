@@ -33,6 +33,13 @@ Web search results and saved page text, read on 4 December 2026. Wikipedia pages
 | Kool Herc, from Kingston to the Bronx at 12, played with a bass-heavy system and brought MCs | Wikipedia | **to check at source** |
 | Tuff Gong's plant at 220 Marcus Garvey Drive; 2017 reports said it would reopen; a retailer says 2020, capacity 250,000 a year | Digital Music News, retailer page | **to check** today |
 
+## Leads added for the evolution and the rivalry (4 December 2026, none read at source)
+
+- Dodd "won battle-of-the-band-style clashes against veteran sound men like Duke Reid" and Reid "would go to America to buy R&B tunes his rivals had never heard" (music-press pages in a web search; **to check**).
+- A Gleaner piece says the first clash was Tom v Count Nick, Tom winning two in 1952; Duke Vin says Reid and Tom were friends and never went head to head (Wikipedia, Tom the Great Sebastian). **The game puts no real clash on screen; its clash night is made up.**
+- A modern clash has three rounds, "juggling" (15 minutes each), "tune fe tune" and "dub fe dub" (Wikipedia, 2009 Guinness Sounds of Greatness; **to check**).
+- Sound systems moved abroad with Caribbean migrants in the 1960s and 70s; Duke Vin, one of Tom's selectors, is said to have taken a sound to London in the 1950s (**to check**); Kool Herc's first Bronx party is widely given as 11 August 1973 (**to check at source**). Sound systems were linked to the two parties in the 1960s and 70s (Wikipedia).
+
 ## How a record is made (for chapter 4; secondary sources, not read at source)
 
 A lathe cuts the sound into a lacquer disc (an aluminium base with a nitrocellulose coating). The lacquer is made conductive, and nickel is grown on it to make a negative metal copy, the "father". The father makes positive "mothers"; the mothers make negative "stampers". The centre hole is punched and the edge trimmed. A PVC "biscuit" is placed warm between two stampers with a paper label on each side, and a hydraulic press forms the record; the edge is trimmed. Sources: Yamaha hub "how a vinyl record is made", Vinyl Moon, PS Audio, WPLN, American Songwriter. **A 1950s Jamaican plant used 78 rpm shellac or early vinyl: to check which, and the steam boiler (Khouri's King Street press "with boiler").**
