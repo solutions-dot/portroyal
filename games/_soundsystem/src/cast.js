@@ -7,9 +7,9 @@ export const CAST = {
   vi: { base: "wr_celia48", sex: "f", who: "Miss Vi" },
   dodd: { base: "wr_gray48", sex: "m", who: "Mr Dodd", idle: "IdleM" },
   reid: { base: "wr_porter48", sex: "m", who: "Mr Reid", idle: "IdleM" },
-  deejay: { base: "wr_tman48a", sex: "m", who: "The deejay", idle: "IdleM" },
+  deejay: { base: "wr_lionel48", sex: "m", who: "The deejay", idle: "IdleM" },
   shop: { base: "wr_may48", sex: "f", who: "The shopkeeper" },
-  khouri: { base: "wr_sam48t", sex: "m", who: "Mr Khouri", idle: "IdleM" },
+  khouri: { base: "wr_gray48", sex: "m", who: "Mr Khouri", idle: "IdleM" },
 };
 export const CROWD = {
   wr_kman48: { sex: "m", idle: "IdleM" },
@@ -17,7 +17,6 @@ export const CROWD = {
   wr_kelder48: { sex: "f" },
   wr_kboy48: { sex: "m", scale: 0.8 },
   wr_kgirl48: { sex: "f", scale: 0.8 },
-  wr_tman48a: { sex: "m", idle: "IdleM" },
   wr_tman48b: { sex: "m", idle: "IdleM" },
   wr_lman48: { sex: "m", idle: "IdleM" },
   wr_lwoman48: { sex: "f" },

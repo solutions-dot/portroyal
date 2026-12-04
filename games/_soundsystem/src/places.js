@@ -143,7 +143,7 @@ function lane() {
   add(Q, S.stool(0.45), -1.2, 5.0, 0.0);
   solid1(Q, S.oilDrum(0x5a6e7a), 12.8, 5.8, 0.7, 0.7);
   /* story people */
-  person(Q, "aubrey", "aubrey", -5.6, -2.7, face(-5.6, -2.7, -6.4, -4.1), { kind: "work", clips: ["FixKneel", "Kneel"], work: [8, 14], rest: [2.5, 4], face: [-6.2, -3.9], react: ["Nod"] });
+  person(Q, "aubrey", "aubrey", -5.6, -2.7, face(-5.6, -2.7, -6.4, -4.1), { kind: "work", clips: ["PickUp", "Idle"], work: [8, 14], rest: [2.5, 4], face: [-6.2, -3.9], react: ["Nod"] });
   person(Q, "lloyd", "lloyd", 2.2, 3.2, face(2.2, 3.2, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "HappyIdle"], react: ["Laugh", "Nod"], every: [5, 9] });
   person(Q, "vi", "vi", 7.6, 2.4, face(7.6, 2.4, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [6, 10] });
   /* neighbours: children, a woman with a basket, an old woman on a seat, two men at the fence */
@@ -233,9 +233,9 @@ function lawn() {
   person(Q, "aubrey", "aubrey", 1.5, 8.0, face(1.5, 8, -9.5, -3.4), { kind: "watch", at: [-9.5, -3.4], idles: ["Idle", "HappyIdle"], react: ["Nod", "Laugh"], every: [6, 10] });
   person(Q, "dodd", "dodd", -7.6, -0.6, face(-7.6, -0.6, -9.5, -1.3), { kind: "watch", at: [-9.5, -1.3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   person(Q, "reid", "reid", 7.6, -0.6, face(7.6, -0.6, 9.5, -1.3), { kind: "watch", at: [9.5, -1.3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
-  person(Q, "deejay", "deejay", 0.8, -3.4, face(0.8, -3.4, 0, -4.4), { kind: "watch", at: [0, -4.4], idles: ["Idle", "HappyIdle"], react: ["Cheer", "Point"], every: [4, 8] });
+  person(Q, "deejay", "deejay", 0.8, -3.4, face(0.8, -3.4, 0, -4.4), { kind: "watch", at: [0, -4.4], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] });
   const looks = ["wr_kman48", "wr_kwoman48", "wr_tman48b", "wr_lwoman48", "wr_lman48", "wr_twoman48"];
-  for (let i = 0; i < 6; i++) { const x = -5 + i * 2, z = 1.6 + (i % 2) * 1.8; crowd(Q, looks[i % 6], x, z, face(x, z, i % 2 ? 9.5 : -9.5, -3), { kind: "watch", at: [i % 2 ? 9.5 : -9.5, -3.4], idles: ["Idle", "HappyIdle", "WeightShift"], react: ["Cheer", "Clap", "Laugh"], every: [3, 7] }); }
+  for (let i = 0; i < 6; i++) { const x = -5 + i * 2, z = 1.6 + (i % 2) * 1.8; crowd(Q, looks[i % 6], x, z, face(x, z, i % 2 ? 9.5 : -9.5, -3), { kind: "watch", at: [i % 2 ? 9.5 : -9.5, -3.4], idles: ["Idle", "HappyIdle", "WeightShift"], react: ["Nod", "HeadTurn"], every: [3, 7] }); }
   Q.keepOff = [{ at: [-7.6, -0.6], r: 1.2 }, { at: [7.6, -0.6], r: 1.2 }, { at: [0, -3.8], r: 1.2 }];
   return Q;
 }
