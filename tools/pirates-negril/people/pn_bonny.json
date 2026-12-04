@@ -29,7 +29,9 @@
    ]
   ],
   "necktuck": true,
-  "belt": false
+  "belt": false,
+  "neckmask": true,
+  "necktuckdepth": 1.6
  },
  "colors": {
   "Skin": [
