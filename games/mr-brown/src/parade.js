@@ -165,7 +165,10 @@ export function buildParade(root) {
      feathers: open at the front for the neck, a high back and shoulders over the folded wings, cut away at the front and hanging in tails behind. */
   const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const NA = 48, NV = 18;
-  const coatGeo = (S) => {
+  /* how the crows are dressed: 'cape' (a mourning cape over the shoulders and back, open in front, so the shape of the bird shows: owner, 4 December 2026,
+     "would it work better if it was more like a coat / cape so we could see the shape of the birds?") or 'coat' (a fitted coat, wings trimmed inside it) */
+  const CROW_DRESS = 'cape', CAPE_OPEN = 0.62;
+  const coatGeo = (S, cape = false) => {
     const rows = S.rows.map((r) => ({ y: r.y, cx: r.cx, cz: r.cz, r: r.r.slice() })), NS = rows[0].r.length;
     for (const R of rows) {   /* a direction the slice has no points in (the neck, left out on purpose, or a gap in the scan) takes its neighbours' reach */
       const has = R.r.map((v) => v > 0.03); if (!has.some(Boolean)) continue;
@@ -180,37 +183,58 @@ export function buildParade(root) {
     };
     /* each column of the coat: up the side from the hem to the shoulder line (WALL), then over the top in to a ring round the neck, laid on the height of
        the back so the folded wings stay inside */
-    const WALL = 0.46, NC = 10, ring = { x: S.neck.x, y: Math.max(S.neck.y, 0.515), z: S.neck.z, rx: S.neckR + 0.012, rz: (S.neckR + 0.012) * 0.88 }, NR = NV + NC;
+    const WALL = 0.46, NC = 10, ring = { x: S.neck.x, y: cape ? S.neck.y + 0.01 : Math.max(S.neck.y, 0.515), z: S.neck.z, rx: S.neckR + 0.012, rz: (S.neckR + 0.012) * 0.88 }, NR = NV + NC;
     const pos = [], idx = [];
-    for (let i = 0; i <= NA; i++) { const th = (i / NA) * 2 * Math.PI, ath = Math.abs(Math.atan2(Math.sin(th), Math.cos(th)));
-      const hem = 0.085 - 0.045 * sstep(1.3, 2.7, ath);   /* cut away in front, tails behind */
+    const T0 = cape ? CAPE_OPEN : 0;   /* a cape is open at the front, from -T0 to T0 */
+    for (let i = 0; i <= NA; i++) { const th = T0 + (i / NA) * (2 * Math.PI - 2 * T0), ath = Math.abs(Math.atan2(Math.sin(th), Math.cos(th)));
+      const hem = cape ? 0.27 - 0.1 * sstep(1.2, 2.8, ath) : 0.085 - 0.045 * sstep(1.3, 2.7, ath);   /* a cape: to mid-side, lower behind; a coat: cut away in front, tails behind */
       let wx = 0, wy = 0, wz = 0;
       for (let j = 0; j <= NV; j++) { const y = hem + (WALL - hem) * (j / NV), B = at(y, th);
         const r = B.r + 0.016 + (y < S.cut + 0.03 ? (S.cut + 0.03 - y) * 0.3 : 0);   /* clear of the feathers; below the body the tails hang a little out */
         wx = B.cx + Math.sin(th) * r; wy = y; wz = B.cz + Math.cos(th) * r; pos.push(wx, wy, wz); }
       const nx = ring.x + Math.sin(th) * ring.rx, nz = ring.z + Math.cos(th) * ring.rz;
       for (let j = 1; j <= NC; j++) { const f = j / NC, e = 1 - (1 - f) * (1 - f), x = wx + (nx - wx) * e, z = wz + (nz - wz) * e, line = wy + (ring.y - wy) * Math.sqrt(f);   /* up quickly over the shoulder, then level in to the collar */
-        const back = S.backAt(x, z), y = Math.max(line, back > 0 ? back + 0.018 : line) - (j === NC ? 0 : 0);
+        const back = S.backAt(x, z, cape), y = Math.max(line, back > 0 ? back + 0.018 : line);
         pos.push(x, j === NC ? Math.max(ring.y, y - 0.004) : y, z); } }
     for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = (i + 1) * (NR + 1) + j; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return { g, at };
   };
   const dressCrow = (c, S, colour, facing) => {
-    const cm = mat(colour, 0.8, { side: THREE.DoubleSide }), { g, at } = coatGeo(S), coat = new THREE.Mesh(g, cm); coat.name = 'crow coat'; c.add(coat);
+    const cm = mat(colour, 0.8, { side: THREE.DoubleSide }), { g, at } = coatGeo(S, CROW_DRESS === 'cape'), coat = new THREE.Mesh(g, cm); coat.name = 'crow coat'; c.add(coat);
     const on = (th, y, out) => { const B = at(y, th); const r = B.r + 0.016 + out; return new THREE.Vector3(B.cx + Math.sin(th) * r, y, B.cz + Math.cos(th) * r); };
+    if (CROW_DRESS === 'coat') {
     /* the lapels: silk facings laid on the coat from the collar down to the top button, wide at the top */
     const fm = mat(facing, 0.45, { side: THREE.DoubleSide });
     for (const sd of [-1, 1]) { const p = []; for (let j = 0; j <= 8; j++) { const y = 0.45 - j * 0.019, w = 0.3 * (1 - j / 8) + 0.03; const A = on(sd * 0.1, y, 0.007), B2 = on(sd * (0.1 + w), y, 0.007); if (sd < 0) p.push(B2, A); else p.push(A, B2); }
       const lg = new THREE.BufferGeometry().setFromPoints(p), li = []; for (let j = 0; j < 8; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); lg.setIndex(li); lg.computeVertexNormals(); c.add(new THREE.Mesh(lg, fm)); }
+    }
     /* a white shirt collar round the base of the neck, and three brass buttons down the front */
     const col = new THREE.Mesh(new THREE.CylinderGeometry(S.neckR + 0.006, S.neckR + 0.014, 0.034, 18, 1, true), mat(0xf2eee4, 0.7, { side: THREE.DoubleSide })); col.scale.z = 0.88; col.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.01, S.neck.z);   /* fitted round the neck as measured */
     const shirt = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.007, 20), mat(0xf2eee4, 0.75, { side: THREE.DoubleSide })); shirt.rotation.x = -Math.PI / 2; shirt.scale.y = 0.88; shirt.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.022, S.neck.z); c.add(shirt);   /* the shirt closes the collar round the neck, so no gap shows inside it */ c.add(col);
-    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), mat(0xd9b444, 0.3, { metalness: 0.8 })); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
+    const brass = mat(0xd9b444, 0.3, { metalness: 0.8 });
+    if (CROW_DRESS === 'coat') for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), brass); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
+    else {   /* the cape's clasp: a brass boss at each front edge just under the collar, and a short chain between them across the breast */
+      const ends = [-1, 1].map((sd) => { const B = at(0.45, sd * CAPE_OPEN), r = B.r + 0.02; return new THREE.Vector3(B.cx + Math.sin(sd * CAPE_OPEN) * r, 0.45, B.cz + Math.cos(sd * CAPE_OPEN) * r); });
+      for (const e of ends) { const bs = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), brass); bs.scale.z = 0.6; bs.position.copy(e); c.add(bs); }
+      const mid = ends[0].clone().add(ends[1]).multiplyScalar(0.5); mid.z += 0.008; mid.y -= 0.012; const curve = new THREE.QuadraticBezierCurve3(ends[0], mid, ends[1]);
+      c.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.0025, 5, false), brass)); }
+    /* the underside: the scan is cut off above its shredded feet, so a rounded belly of dark feathers closes it and comes down over the tops of the legs,
+       as a perched vulture's does (without it the legs looked like stilts) */
+    { const B = at(S.cut, 0), rs = [0, 1, 2, 3].map((k) => at(S.cut + 0.01, k * Math.PI / 2).r), bg = new THREE.SphereGeometry(1, 22, 14);
+      /* dressed in the scan's own feathers: every point of the underside takes its texture from a small patch of the breast (the scan point nearest the
+         front of the breast, a fifth of the way up), so it has the same colour and grain; a dark tint stands for the shade under the body */
+      let fm = mat(0x2e2832, 1); const scan = []; c.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.geometry.attributes.uv) scan.push(o); });
+      if (scan.length) { const m = scan[0], pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv, v = new THREE.Vector3(), inv = new THREE.Matrix4(); c.updateMatrixWorld(true); inv.copy(c.matrixWorld).invert();
+        const F = at(0.26, 0), want = new THREE.Vector3(F.cx, 0.26, F.cz + F.r); let best = 9, bi = 0; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); const d = v.distanceToSquared(want); if (d < best) { best = d; bi = i; } }
+        const u0 = uv.getX(bi), v0 = uv.getY(bi), U = bg.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, u0 + (U.getX(i) - 0.5) * 0.07, v0 + (U.getY(i) - 0.5) * 0.05);
+        fm = m.material.clone(); fm.color = new THREE.Color(0.3, 0.28, 0.32); }
+      const belly = new THREE.Mesh(bg, fm);
+      belly.scale.set((rs[1] + rs[3]) / 2 * 0.7, 0.11, (rs[0] + rs[2]) / 2 * 0.68); belly.position.set(B.cx, S.cut - 0.005, B.cz - 0.01); c.add(belly); }   /* a whole rounded underside, its top inside the body, its bottom just above the toes */
     /* legs and feet: the pale, pinkish legs of a turkey vulture, three long front toes and a short back one, each with a dark claw, gripping the lid */
     const legM = mat(0xcdb5a8, 0.85), claw = mat(0x2a2422, 0.5), B0 = at(S.cut + 0.02, 0);
     for (const sd of [-1, 1]) { const fx = B0.cx + sd * 0.038, fz = B0.cz + 0.03;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.012, S.cut + 0.03, 8), legM); leg.position.set(fx, (S.cut + 0.03) / 2, fz - 0.01); leg.rotation.x = 0.12; c.add(leg);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.012, 0.13, 8), legM); leg.position.set(fx, 0.065, fz - 0.01); leg.rotation.x = 0.12; c.add(leg);
       for (const [a, len] of [[-0.5, 0.06], [0, 0.07], [0.5, 0.06], [Math.PI, 0.035]]) { const ya = a + sd * 0.12, toe = new THREE.Group(); toe.position.set(fx, 0.008, fz); toe.rotation.y = ya; c.add(toe);
         const t = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0075, len, 6), legM); t.rotation.x = Math.PI / 2 - 0.12; t.position.set(0, 0.002 + Math.sin(0.12) * len / 2, len / 2); toe.add(t);
         const cl = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.018, 6), claw); cl.rotation.x = Math.PI / 2 + 0.6; cl.position.set(0, -0.001, len + 0.004); toe.add(cl); } }
@@ -227,7 +251,7 @@ export function buildParade(root) {
   /* two tall crows in black and, in front of them, the Little Crow in red (owner, 4 December 2026: "red one is hard to make out": it now stands at the front
      edge of the lid, larger than before, in a brighter red with black facings) */
   for (const [cx, cz, big, coat, facing, ry, tip] of [[-0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.75, 0.5], [0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.45, -0.45], [0.02, 0.16, 1.4, 0xd0372b, 0x0b0b0d, 0.05, 0.5]]) {
-    const c = makeCrow({ dressed: true }); c.scale.setScalar(big); c.position.set(cx, 0.86, cz); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from */
+    const c = makeCrow({ dressed: true, trim: CROW_DRESS === 'coat' }); c.scale.setScalar(big); c.position.set(cx, 0.86, cz); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from */
     const h = topHat(); c.add(h); hats.push(h);
     whenCrow((S) => { dressCrow(c, S, coat, facing); hatOn(h, S, tip); });
     coffin.add(c); crows.push(c);
