@@ -1128,3 +1128,8 @@ Owner: "of the one you built is better, make all games use the more detailed ver
 ### Film extras are parked, not audited (3 December 2026, Tacky's War)
 
 A person a film places each frame (the extras with a `film` key in their own marks, or a story person whose spec has `film`) waits off stage at one parked spot until the film runs. `life.issues()` in `engine/ambient.js` skips them, so the ambient set-up report does not list a dozen people "inside something solid" at the same parked point. A game's audit list (`dev.js`) leaves them out of the standing-room checks for the same reason; what the film does with them is checked by looking at the film.
+
+
+## Pinned people: `life.pin(n, on)` (4 December 2026, Tacky's title)
+
+`engine/ambient.js` chooses each person's detail by distance (full, every few frames, a light copy, hidden) and writes `n.m.visible` for them. That is right for background people and wrong for a person the game choreographs by its own clock (a title or film walker): they stuttered as they crossed a boundary, the light copy swapped in, and the game's own visibility rule was overwritten. `life.pin(n, true)` makes `levels()` skip them: always level 0, mixer updated every frame, never the light copy, and `n.m.visible` left to the game. A person who belongs to a later chapter is also off the stage (`life.hide(n, true)`, `a.gone`) and their mixer is never updated, so a game that shows such a person must call `life.hide(n, false)` first. Tacky's title walkers do both (`places.js`, `Q.titleScene`). Checks: Tacky's `?test=titlewalk` and `?test=slide` ("NOLIFE" lines). Other games' film walkers may want the same.

@@ -118,3 +118,10 @@ The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revo
 - **Chapter 3 lamp** hangs from a post at the gate and is no longer in the air in front of the overseer. **Bayly's horse** walks briskly (18 m in 7 s) instead of 12 m/s, because the horse has a walk clip only.
 - **The basket look** has a draped linen cloth that slides back and a small thread-tied pouch on the fruit; **the boiling-house look** has the camera above the pans, bubbles and steam.
 - Chapter 1 was shortened (two carry loops cut); old saves move on through `STEPS_MOVED`.
+
+
+## 4 December 2026 (later): title walkers, menu cards, handoff
+
+- **Title walkers animate.** They were off the ambient stage (their mixers never ran) and then switched detail levels as they walked. Fixed with `Q.life.hide(n, false)` plus the new engine call `life.pin(n, true)` (`engine/ambient.js`, `docs/ENGINE.md`). New dev checks: `?test=titlewalk`, and `?test=slide` now reports "NOLIFE". They still vanish abruptly at the near end as they pass the camera (open).
+- **Menu card and gate:** the Tacky card is unchanged; the menu around it got a password gate and wide-screen fixes (`docs/PLATFORM.md`).
+- **Handoff page for the next person or model: `docs/games/tacky/HANDOFF.md`** (state, build commands, what was done, open work in order, traps).
