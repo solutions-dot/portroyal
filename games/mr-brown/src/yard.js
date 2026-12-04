@@ -44,10 +44,58 @@ function pageTexture() {
    tools/mrbrown/pack_props.mjs. makeCrow() hands back a Group; the real bird is put into every one as soon as the model has loaded (setCrowModel). It faces +z.
    The model is one solid mesh: a scene turns or tilts the whole bird, it has no wings to move. makeFlier() below is the old built-from-solids bird, kept only
    for the high, far silhouettes in "The Sky". */
-const crowGroups = []; let crowTpl = null;
-const fillCrow = (g) => { if (!g.userData.filled && crowTpl) { g.userData.filled = true; g.add(crowTpl.clone(true)); } };
-export function makeCrow() { const g = new THREE.Group(); g.name = 'john crow'; crowGroups.push(g); fillCrow(g); return g; }
-export function setCrowModel(scene) { crowTpl = scene; for (const g of crowGroups) fillCrow(g); }
+const crowGroups = [], crowWait = []; let crowTpl = null, crowCut = null, crowShape = null;
+/* The scan's lowest 15 cm (the feet, the tail and bits of the museum mount) came out shredded. A dressed crow (makeCrow({ dressed: true }), the three on the
+   coffin) uses a copy cut off at CUT, hidden inside its coat; its legs and feet are built in src/parade.js. Bare crows keep the whole scan. */
+const CUT = 0.15, SHOULDER = 0.5;   /* the scan's folded wings stand as high as the head; a dressed bird's are trimmed at SHOULDER inside the coat, so the coat can have shoulders */
+function cutCopy() {
+  if (crowCut) return crowCut;
+  const c = crowTpl.clone(true); c.updateMatrixWorld(true); const v = new THREE.Vector3();
+  c.traverse((m) => { if (!m.isMesh) return; const g = m.geometry.clone(), p = g.attributes.position, idx = g.index ? g.index.array : [...Array(p.count).keys()], keep = [];
+    const y = new Float32Array(p.count); for (let i = 0; i < p.count; i++) y[i] = v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).y;
+    const P = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
+    const ok = (i) => y[i] >= CUT && (y[i] <= SHOULDER || crowShape.inNeck(P[i * 3], y[i], P[i * 3 + 2], 0.07));
+    for (let t = 0; t < idx.length; t += 3) if (ok(idx[t]) && ok(idx[t + 1]) && ok(idx[t + 2])) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+    g.setIndex(keep); m.geometry = g; });
+  return (crowCut = c);
+}
+/* the bird's outline, measured once from the scan in the crow's own space (x right, y up from the feet, z forward; the bird is 0.62 tall): for each height
+   from 0.1 to 0.58 every 2 cm, the middle of that slice and how far the body reaches in 24 directions round it (0 is forward, 6 is +x), leaving out the head
+   and neck (inNeck below); the crown of the head, where a hat sits; where the neck leaves the body; and the height of the back. src/parade.js cuts each coat to this. */
+function measure() {
+  const c = crowTpl.clone(true); c.updateMatrixWorld(true); const v = new THREE.Vector3(), pts = [];
+  c.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); pts.push(v.x, v.y, v.z); } });
+  let n = 0; const crown = new THREE.Vector3(), hi = new THREE.Vector3(0, -9, 0);
+  for (let i = 0; i < pts.length; i += 3) if (pts[i + 2] > 0.08 && pts[i + 1] > 0.5) { if (pts[i + 1] > hi.y) hi.set(pts[i], pts[i + 1], pts[i + 2]); }
+  for (let i = 0; i < pts.length; i += 3) if (pts[i + 2] > 0.08 && pts[i + 1] > hi.y - 0.025) { crown.x += pts[i]; crown.z += pts[i + 2]; n++; }
+  crown.set(crown.x / n, hi.y, crown.z / n);
+  /* the head and neck: a capsule from the middle of the head (just under the crown) down to where the neck meets the body; inside it is not body, so the
+     coat leaves it out and opens round it. (The neck is not found by "high and forward": the folded wings reach up there too and must stay inside.) */
+  const A = new THREE.Vector3(crown.x, crown.y - 0.035, crown.z - 0.012), B = new THREE.Vector3(0, 0.45, 0.07), AB = new THREE.Vector3().subVectors(B, A), L2 = AB.lengthSq(), q = new THREE.Vector3();
+  { let bx = 0, m = 0; for (let i = 0; i < pts.length; i += 3) if (pts[i + 1] > 0.3 && pts[i + 1] < 0.4) { bx += pts[i]; m++; } B.x = (bx / (m || 1) + crown.x) / 2; AB.subVectors(B, A); }
+  const inNeck = (x, y, z, rad = 0.056) => { if (y < 0.42) return false; q.set(x - A.x, y - A.y, z - A.z); const t = Math.max(0, Math.min(1, q.dot(AB) / L2)); return Math.hypot(q.x - AB.x * t, q.y - AB.y * t, q.z - AB.z * t) < rad || (y > A.y - 0.01 && q.length() < 0.075); };   /* the whole head, back and crown included, is kept */
+  const neck = A.clone().lerp(B, Math.max(0, Math.min(1, (0.48 - A.y) / (B.y - A.y))));
+  /* how thick the neck is where the collar goes (0.5 to 0.53 up): the median distance from the neck's line of the points round it */
+  const nd = []; for (let i = 0; i < pts.length; i += 3) { const y = pts[i + 1]; if (y < 0.5 || y > 0.53) continue; q.set(pts[i] - A.x, y - A.y, pts[i + 2] - A.z); const t = Math.max(0, Math.min(1, q.dot(AB) / L2)), d = Math.hypot(q.x - AB.x * t, q.y - AB.y * t, q.z - AB.z * t); if (d < 0.07) nd.push(d); }
+  nd.sort((a, b) => a - b); const neckR = nd.length ? nd[Math.floor(nd.length * 0.7)] : 0.04;
+  const NS = 24, rows = [];
+  for (let y = 0.1; y <= 0.581; y += 0.02) { let x0 = 9, x1 = -9, z0 = 9, z1 = -9; const S = [];
+    for (let i = 0; i < pts.length; i += 3) { const py = pts[i + 1]; if (py < y - 0.01 || py >= y + 0.01 || inNeck(pts[i], py, pts[i + 2])) continue; S.push(i); x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 2]); z1 = Math.max(z1, pts[i + 2]); }
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = new Array(NS).fill(0);
+    for (const i of S) { const a = Math.atan2(pts[i] - cx, pts[i + 2] - cz), k = ((Math.round(a / (2 * Math.PI) * NS) % NS) + NS) % NS, d = Math.hypot(pts[i] - cx, pts[i + 2] - cz); if (d > r[k]) r[k] = d; }
+    rows.push({ y, cx, cz, r }); }
+  /* the height of the back at every point (a 2 cm grid over x and z from -0.2 to 0.2, head and neck left out, a little spread so a coat laid over it clears every feather) */
+  const N = 21, top = new Float32Array(N * N).fill(-1), cell = (x) => Math.max(0, Math.min(N - 1, Math.round((x + 0.2) / 0.02)));
+  for (let i = 0; i < pts.length; i += 3) { const py = pts[i + 1]; if (py < CUT || inNeck(pts[i], py, pts[i + 2])) continue; const k = cell(pts[i + 2]) * N + cell(pts[i]), hy = Math.min(py, SHOULDER); if (hy > top[k]) top[k] = hy; }
+  const H = new Float32Array(N * N); for (let zi = 0; zi < N; zi++) for (let xi = 0; xi < N; xi++) { let m = -1; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const a = zi + dz, b = xi + dx; if (a >= 0 && b >= 0 && a < N && b < N) m = Math.max(m, top[a * N + b]); } H[zi * N + xi] = m; }
+  const backAt = (x, z) => H[cell(z) * N + cell(x)];
+  return { rows, crown, neck, neckR, cut: CUT, backAt, inNeck };
+}
+const fillCrow = (g) => { if (!g.userData.filled && crowTpl) { g.userData.filled = true; g.add((g.userData.dressed ? cutCopy() : crowTpl).clone(true)); } };
+export function makeCrow({ dressed = false } = {}) { const g = new THREE.Group(); g.name = 'john crow'; g.userData.dressed = dressed; crowGroups.push(g); fillCrow(g); return g; }
+/* run cb(shape) once the scan has loaded (at once if it has) */
+export function whenCrow(cb) { if (crowShape) cb(crowShape); else crowWait.push(cb); }
+export function setCrowModel(scene) { crowTpl = scene; crowShape = measure(); for (const g of crowGroups) fillCrow(g); for (const cb of crowWait.splice(0)) cb(crowShape); }
 export function makeFlier() {
   /* A turkey vulture, the Jamaican John Crow: a small bare red head with a grey nape, a pale hooked bill, dark brown-black plumage, silvery flight feathers
      along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids (no photograph or model has been used yet: rule 3, to do).
