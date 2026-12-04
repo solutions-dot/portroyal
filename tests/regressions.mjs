@@ -390,7 +390,8 @@ test('game cards resolve real loading artwork, including Windrush after the nosc
     assert.notEqual(image, 'pastport-logo.webp', id);
     assert.ok(existsSync(`menu/${image}`), id);
   }
-  assert.equal(cards.find(({ id }) => id === 'windrush')?.image, 'windrush-kingston-quay.jpg');
+  assert.equal(cards.find(({ id }) => id === 'windrush')?.image, 'windrush-quay-wide.jpg');
+  assert.equal(cards.find(({ id }) => id === 'soundsystem')?.image, 'soundsystem.jpg');
 });
 
 test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
@@ -401,7 +402,7 @@ test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   assert.deepEqual(years, [...years].sort((a, b) => a - b), 'menu cards out of order: ' + years.join(', '));
   const menuGames = cards.map((a) => a.match(/data-game="([a-z0-9-]+)"/)[1]);
   const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.equal(playableGames.length, 19, 'expected the ten first games, The Mad Master of Edinburgh Castle, The Shark Papers, The White Witch of Rose Hall, Morant Bay, 1865, Air Jamaica, Xaymaca, The Pirates of Negril, Mr Brown and Tacky\'s War');
+  assert.equal(playableGames.length, 20, 'expected twenty playable games, including Wax and Bass');
   assert.deepEqual([...menuGames].sort(), playableGames, 'every playable game must have exactly one main menu card');
 });
 

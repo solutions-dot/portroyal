@@ -18,6 +18,7 @@ Educational 3D history games for the web, for children aged 6 and up and for adu
 | **Bog Walk 1904: The Tube**: the night water came into the pipe that fed Kingston's tram power station, six chapters | `games/bog-walk/` | live; all chapters playable | `docs/games/bog-walk.md` |
 | **Marcus Garvey**: a Kingston print shop about 1908 to National Heroes Park today, eight chapters | `games/garvey/` | live; being polished | `docs/games/garvey.md` |
 | **Windrush: Two Places Called Home**: a fictional family between Jamaica and England, 1948 to 2018, eight chapters | `games/windrush/` | live; awaits independent review | `docs/games/windrush.md` |
+| **Wax and Bass: Kingston's Sound**: Pearl follows a Kingston lane's sound system and a record from 1950 to today, seven chapters | `games/soundsystem/` | Preview; gameplay review and voices in progress | `docs/games/soundsystem.md` |
 | **Kendal 1957**: Jamaica's railway and the Kendal train crash, seven chapters | `games/kendal/` | live; being polished | `docs/games/kendal.md` |
 | **The Emperor's Arrival, 1966**: Ruth, a fictional Kingston girl, at Haile Selassie I's arrival, six chapters | `games/selassie/` | live; not yet reviewed | `docs/games/selassie.md` |
 | **Air Jamaica**: a fictional family and the national airline, from the first flight (1 April 1969) to the last (30 April 2010), six chapters | `games/air-jamaica/` | live since 25 November 2026; all chapters playable, checks pass; the owner still to judge the planes' noses | `docs/games/air-jamaica.md` |
@@ -25,7 +26,7 @@ Educational 3D history games for the web, for children aged 6 and up and for adu
 | **Tivoli** (Mature 13+): Tivoli Gardens, West Kingston, from the 1960s to today, with May 2010 at the centre | `games/tivoli/` | live; early, some stand-in poses; the hardest subject here | `docs/games/tivoli.md` |
 | **Hurricane Melissa**: a fictional family through Charlie (1951), Gilbert (1988) and Melissa (2025), seven chapters | `games/melissa/` | live; stand-in bodies | `docs/games/melissa.md` |
 
-All sixteen games are on the menu, in date order (status at 29 November 2026). The Mature 13+ games are hidden in the Kids profile. Ideas with no game yet (the 1655 capture, Tacky's Rebellion 1760 (planned, `docs/games/tacky.md`), Sam Sharpe 1831, Frome 1938, Independence night 1962) are in `docs/plans/next_games.md`.
+Twenty games are on the menu, in date order. The Mature 13+ games are hidden in the Kids profile. Ideas with no game yet are in `docs/plans/next_games.md`.
 
 A new game starts from `games/_template/` (`docs/NEW_GAME.md`).
 

@@ -2,7 +2,7 @@
 
 An all-ages game (owner, 4 December 2026: "one last game for now ... the history of the soundsystem in Jamaica, or the pressing of records, or a mix of all", then "I want the community and the rivalry in the story ... the evolution"). The draft takes **the mix**: one fictional Kingston girl, **Pearl**, grows up in one West Kingston lane, helps her neighbours build **a small sound of their own**, and follows **one record** through the whole chain, from a speaker box to a stamper in a pressing plant to a sound system in the street, over about seventy-five years. **Two threads run through it: the community** (the yard, the lane, the people who gather and who the sound belongs to) **and the rivalry** (sound against sound, tune against tune). **The rivalry is the engine of the evolution and the community is the reason it matters**: every leap in the technology is one sound's answer to another, and every answer is carried by the neighbourhood. The tone is **warm, loud and proud**, with real competition in it, as the sound men themselves had.
 
-**Status (4 December 2026): research and design only. Nothing is built.** The folder will be `games/_soundsystem/` (the `_` keeps it out of the public build until the owner says go live, as `docs/NEW_GAME.md` says). Every date and name below is marked **record**, **disputed** or **to check**.
+**Status (4 December 2026): seven chapters built in `games/soundsystem/`, released as a Preview for live playtesting at the owner's request.** The first four chapters were played through; the last three still need a full flow and visual review. Voices, scores and original character bodies remain open. Every date and name below is marked **record**, **disputed** or **to check**.
 
 ## Start here
 
@@ -186,6 +186,8 @@ Saved: `sources/dutty-artz-count-c-wizard-of-the-west-2011.txt` (a blog post by 
 3. Build the places and the props; bodies; films and scores; voices through `tools/audio/<game>-cast.mjs`; then every check in `docs/TESTING.md`, section 5 (`audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, the controls test, the story-voice test, the autoplayer, phone layout, full character sheets).
 
 ## Build status (4 December 2026)
+
+The opening story is set in Kingston about 1950. Jamaican sound systems began in the late 1940s. Hedley Jones lived from 1917 to 2017, according to the Jamaican Music Atlas page saved in `sources/jamaicamusicatlas/entity_person_hedley-jones.txt`.
 
 **Built and checked** (folder `games/_soundsystem/`, not in the public build, not on the menu):
 - `engine/soundgame.js`: the shared listen-and-answer game, moved out of Nanny Town's horn game. Nanny now runs on it: Nanny's layout test 0, autoplayer chapters 1 to 4 pass, `npm test` passes.
