@@ -58,8 +58,20 @@ export const MODELS = {
 };
 MODELS.hiace = { ...MODELS.probox, name: 'Toyota Hiace (H200) minibus', years: '2004 to 2019', L: 4.84, W: 1.7, H: 1.98, wb: 2.57, fx: 0.9, belt: 1.1, top: [[0, 0.6], [0.05, 0.9], [0.3, 1.1], [0.95, 1.9], [1.3, 1.98], [4.7, 1.96], [4.82, 1.1], [4.84, 0.6]], screen: [0.32, 0.93], back: [4.72, 4.8] };
 MODELS.hiaceVan = { ...MODELS.hiace, name: 'Toyota Hiace (H200) van', L: 4.7 };
+/* real British saloons (engine/carmodels.js REAL): the Austin and Morris 1100, the family car of the 1960s and early 1970s, and the Rover 60 to 110 (P4) of the 1950s and 1960s */
+MODELS.austin1100 = { ...MODELS.austinCambridge, name: 'Austin and Morris 1100', years: '1962 to 1971', L: 3.55, W: 1.5, H: 1.35, wb: 2.37, fx: 0.62, r: 0.28, doors: 4,
+  top: [[0, 0.5], [0.05, 0.82], [0.5, 0.9], [1.1, 0.92], [1.45, 1.3], [1.8, 1.35], [2.6, 1.32], [3.0, 1.0], [3.5, 0.95], [3.55, 0.55]], screen: [1.1, 1.45], back: [2.62, 3.0] };
+MODELS.roverP4 = { ...MODELS.austinCambridge, name: 'Rover P4 (60 to 110)', years: '1954 to 1964', L: 4.7, W: 1.68, H: 1.55, wb: 2.78, fx: 0.85, r: 0.33, doors: 4,
+  top: [[0, 0.55], [0.06, 0.9], [0.7, 1.0], [1.45, 1.02], [1.9, 1.5], [2.3, 1.55], [3.3, 1.5], [3.85, 1.12], [4.6, 1.08], [4.7, 0.6]], screen: [1.45, 1.9], back: [3.3, 3.85] };
+/* the big American saloons that crossed to Jamaica in the 1950s and were still on Kingston's streets long after (the two-tone cars in the 1957 Kingston photograph,
+   docs/games/mr-brown.md). Real models (engine/carmodels.js REAL); the shapes below are only the stand-in drawn while a model loads. */
+MODELS.buick1950 = { name: 'American saloon of 1950 (a Buick of its years)', years: '1949 to 1952', L: 5.3, W: 1.95, H: 1.6, wb: 3.1, fx: 0.95, r: 0.35, belt: 0.95, doors: 4, plan: 6, nose: 0.1, tail: 0.1, lean: 0.15, round: 3,
+  top: [[0, 0.58], [0.06, 0.92], [0.7, 1.04], [1.5, 1.08], [1.95, 1.5], [2.5, 1.6], [3.7, 1.55], [4.3, 1.22], [5.0, 1.1], [5.3, 0.62]], screen: [1.5, 1.95], back: [3.75, 4.3],
+  bumper: 'chrome', grille: { w: 1.2, h: 0.24, y: 0.66, bars: 8, chrome: true }, lamps: { kind: 'round', r: 0.1, y: 0.8, z: 0.7 }, tailLamps: { y: 0.84, h: 0.22, w: 0.08 } };
+MODELS.packard1956 = { ...MODELS.buick1950, name: 'American saloon of 1956 (a Packard of its years)', years: '1955 to 1956', L: 5.4, W: 1.98, H: 1.5, wb: 3.15, belt: 0.92,
+  top: [[0, 0.6], [0.06, 0.95], [0.8, 1.02], [1.6, 1.04], [2.05, 1.4], [2.6, 1.5], [3.7, 1.46], [4.25, 1.15], [5.2, 1.1], [5.4, 0.64]], screen: [1.6, 2.05], back: [3.75, 4.25] };
 /* the cars a street of that time would show (Jamaica took British cars into the 1970s, then Japanese ones and the Lada) */
-const BY_ERA = { '1950s': ['morrisMinor'], '1960s': ['morrisMinor', 'austinCambridge', 'fordAnglia', 'vwBeetle', 'mini'], '1970s': ['lada', 'austinCambridge', 'vwBeetle', 'mini'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010'] };   /* the Probox has no real model yet and its code-built shape read as a van (owner: "these vehicles in tivoli are off") */
+const BY_ERA = { '1950s': ['morrisMinor', 'buick1950', 'packard1956'], '1960s': ['morrisMinor', 'austinCambridge', 'fordAnglia', 'vwBeetle', 'mini', 'buick1950', 'packard1956'], '1970s': ['lada', 'austinCambridge', 'vwBeetle', 'mini', 'packard1956'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010'] };   /* the Probox has no real model yet and its code-built shape read as a van (owner: "these vehicles in tivoli are off") */
 export function carFor(era = '1970s', seed = 0) { const list = BY_ERA[era] || BY_ERA['1970s']; return list[Math.abs(Math.round(seed)) % list.length]; }
 
 /* the top line as a smooth function of x (metres back from the nose): straight between the points, with the corners eased */

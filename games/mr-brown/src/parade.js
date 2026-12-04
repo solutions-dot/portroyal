@@ -129,9 +129,9 @@ export function buildParade(root) {
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['austinCambridge', -2.5, 2.95, Math.PI, 0xd8cfae],
-    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['austinCambridge', 9.5, 2.95, Math.PI + 0.06, 0xb9a46a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
-    const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
+    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
+    const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
   for (const [x, z, seed] of [[-24, -4.45, 21], [-5, -4.45, 22], [14, -4.45, 23], [-14, 4.45, 24], [5, 4.45, 25], [24, 4.45, 26]]) {

@@ -17,6 +17,10 @@ import { model } from './loader.js';
 export const REAL = {
   fordAnglia: { file: 'car_anglia', paint: true },
   mini: { file: 'car_mini' },
+  austin1100: { file: 'car_austin1100', tint: true },
+  roverP4: { file: 'car_roverp4', tint: true },
+  buick1950: { file: 'car_buick', paint: true },
+  packard1956: { file: 'car_packard', paint: true },
   lada: { file: 'car_lada' },
   hiace: { file: 'car_hiace', tint: true },
   corolla2010: { file: 'car_corolla', paint: true },
@@ -27,6 +31,7 @@ const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search)
 export function loadCars(keys = Object.keys(REAL)) { return Promise.all(keys.filter((k) => REAL[k]).map((k) => (waiting[k] ||= model(REAL[k].file).then((g) => { got[k] = prepare(g.scene || g, k); return got[k]; }).catch(() => null)))); }
 function prepare(root, key) {
   root.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = false; const m = o.material; m.userData.noGrain = m.userData.noSurface = true;
+    if (/plate|badge/i.test(m.name)) o.visible = false;   /* no number plates, no maker's badges (engine/cars.js) */
     if (m.name === 'trim') { m.vertexColors = true; m.metalness = 0.15; m.roughness = 0.55; }
     if (m.name === 'glass') { m.color.setHex(0x18242c); m.roughness = 0.16; m.metalness = 0.45; }
     if (m.map) { m.map.anisotropy = 4; m.metalness = 0; m.roughness = Math.max(0.5, m.roughness); } });
@@ -36,7 +41,7 @@ function prepare(root, key) {
 function coloured(m, hex, mode) { const k = m.uuid + ':' + hex + ':' + mode; if (!mats.has(k)) { const c = m.clone(); c.color.set(hex); if (mode === 'tint') c.color.lerp(new THREE.Color(0xffffff), 0.25); mats.set(k, c); } return mats.get(k); }
 export function realCar(key, colour) {
   const src = got[key], R = REAL[key]; if (!src) return null; const g = src.clone(true);
-  if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && o.material.map) o.material = coloured(o.material, colour, 'tint'); });
+  if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && (o.material.map || o.material.vertexColors)) o.material = coloured(o.material, colour, 'tint'); });
   g.name = 'car model'; return g;
 }
 export function dressCar(group, key, colour) {

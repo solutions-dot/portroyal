@@ -18,6 +18,10 @@ export const CARS = {
   lada: { file: 'vaz-2101', L: 4.07, yaw: 180, paint: [], glass: [], tris: 1500 },
   hiace: { file: 'toyota-hiace-2004', L: 4.84, yaw: 180, paint: [], glass: [], tris: 1500 },
   corolla: { file: 'toyota-corolla-e140', L: 4.54, yaw: 180, paint: ['Material'], glass: [], tris: 9000 },
+  buick: { file: 'american-sedan-buick-1950', L: 5.3, yaw: 0, paint: ['paint_black', 'paint_red_dark', 'van_paint_2'], glass: ['Glass', 'headlight_glass', 'tail_light'], tris: 14000 },
+  packard: { file: 'american-sedan-packard-1955', L: 5.4, yaw: 0, paint: ['body'], glass: ['glass', 'headlight', 'tail_light'], tris: 14000 },
+  austin1100: { file: 'austin-morris-1100', L: 3.55, yaw: 0, paint: [], glass: [], tris: 14000 },
+  roverp4: { file: 'rover-p4-1960', L: 4.7, yaw: 0, paint: [], glass: [], tris: 9000 },
   hiacevan: { file: 'toyota-hiace-2013', L: 4.7, yaw: 0, paint: ['base'], glass: ['window'], tris: 9000 },
 };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -44,7 +48,7 @@ for (const [key, C] of Object.entries(CARS)) {
   for (const node of root.listNodes()) { const src = node.getMesh(); if (!src) continue; const mesh = doc.createMesh(src.getName()); for (const p of src.listPrimitives()) mesh.addPrimitive(p.clone()); node.setMesh(mesh);   /* a wheel's mesh is shared by four nodes: each gets its own copy before it is moved */
     const wm = node.getWorldMatrix(); const out = mul(translate(T), mul(M, wm)); transformMesh(mesh, out); node.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); let p = node.getParentNode(); if (p) { p.removeChild(node); scene.addChild(node); } }
   await doc.transform(prune(), join({ keepNamed: false }), weld());
-  let tris = count(root); if (tris > C.tris * 1.1) { await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: C.tris / tris, error: 0.06 }), prune()); tris = count(root); }
+  let tris = count(root); for (let pass = 0; pass < (C.err ? 4 : 1) && tris > C.tris * 1.1; pass++) { await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: C.tris / tris, error: C.err || 0.06, lockBorder: !C.err }), prune()); tris = count(root); }
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 80 }), prune({ keepLeaves: false }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   b = getBounds(root.getDefaultScene() || root.listScenes()[0]);
   const bytes = await io.writeBinary(doc);
