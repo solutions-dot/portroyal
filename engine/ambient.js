@@ -167,6 +167,7 @@ export function createAmbient(opts = {}) {
      wave."): they stop where they are, play the clip once, and take up their own life again when it ends. False when the body has no such clip. */
   life.cue = (n, clip, { speed = 1 } = {}) => { const a = n.amb; if (!a || a.gone || a.held || !has(n, clip)) return false; stand(n); if (!play(n, clip, { once: true, speed })) return false;
     a.st = 'pause'; a.t = ctlOf(n).get(clip).getClip().duration / speed; a.turnTo = undefined; return true; };
+  life.pin = (n, on = true) => { if (n.amb) n.amb.pin = on; };   /* see levels(): a pinned person is always drawn in full and animated every frame, and the game keeps control of whether they show */
   life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on && n.amb) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
   life.mood = (m) => { if (m === undefined) return mood; if (!MOODS[m] || m === mood) return mood; mood = m; for (const n of people) n.amb.t = Math.min(n.amb.t, 0.5 + n.amb.rnd() * 1.5); for (const g of groups.values()) g.t = Math.min(g.t, 0.5); return mood; };   /* everyone changes within a second or two, not all in the same frame */
 
@@ -429,7 +430,8 @@ export function createAmbient(opts = {}) {
   /* ---------- detail by distance (phones) ---------- */
   function levels() {
     const list = people.map((n) => [Math.hypot(W.px - n.x, W.pz - n.z), n]).sort((p, q) => p[0] - q[0]); let full = 0;
-    for (const [d, n] of list) { const a = n.amb; let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
+    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
+      let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
       const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; } }
   }
   /* in a sad scene, some lively people go away, only while nobody can see them go */
