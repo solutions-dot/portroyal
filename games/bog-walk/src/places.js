@@ -1,3 +1,4 @@
+import { waterMaterial } from '../../../engine/water.js';
 import { JOURNEY } from './content.js';
 import { bake } from "../../../engine/beasts.js";
 /* games/bog-walk/src/places.js: the places outside the Tube, built in code (see docs/games/bog-walk.md, "Places").
@@ -198,13 +199,13 @@ function siteGround(g, kind) {
   else { const path = mesh(new THREE.PlaneGeometry(3, 30), std(T.dirt([1, 6], [150, 120, 84]), 1), 2, 0.02, 4, g); path.rotation.x = -PI / 2; }
   /* the Rio Cobre, behind the station, and its banks */
   const wt = T.water([40, 3]).clone(); wt.needsUpdate = true; wt.repeat.set(40, 2);
-  const river = mesh(new THREE.PlaneGeometry(500, 12), new THREE.MeshStandardMaterial({ map: wt, color: 0x9ab8b0, roughness: 0.25, metalness: 0.1 }), 0, 0.03, -30, g); river.rotation.x = -PI / 2; river.userData.noBatch = true; g.userData.river = wt;
+  const river = mesh(new THREE.PlaneGeometry(500, 12), waterMaterial({ color: 0x5a8e8e, repeat: [110, 4] }), 0, 0.03, -30, g); river.rotation.x = -PI / 2; river.userData.noBatch = true; g.userData.river = wt;
   for (const z of [-23.6, -36.4]) { const bk = mesh(new THREE.PlaneGeometry(500, 1.4), std(T.dirt([60, 1], [110, 90, 66]), 1), 0, 0.026, z, g); bk.rotation.x = -PI / 2; }
   rockField(g, [-60, -24.8, 60, -23.2], 40, { seed: 3, size: 0.35 });
   /* the dam upstream: a concrete weir across the river, with white water falling over it */
   const dam = grp(g, -96, 0, -30); box(3, 2.2, 13, M.concOld, 0, 1.1, 0, dam); box(3.4, 0.3, 13.4, M.conc, 0, 2.3, 0, dam);
   const fg = new THREE.PlaneGeometry(3.0, 12.6); fg.rotateX(-PI / 2); fg.rotateZ(-Math.atan2(2.25, 2.0)); const foam = mesh(fg, new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.75, roughness: 0.3, depthWrite: false }), 2.5, 1.22, 0, dam);   /* white water sliding down the face of the weir */
-  const pond = mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshStandardMaterial({ color: 0x3a6a72, roughness: 0.2 }), -21, 1.9, 0, dam); pond.rotation.x = -PI / 2;
+  const pond = mesh(new THREE.PlaneGeometry(40, 12), waterMaterial({ color: 0x3f7479, repeat: [10, 3] }), -21, 1.9, 0, dam); pond.rotation.x = -PI / 2;
   box(40, 1.9, 0.4, M.concOld, -21, 0.95, 6.2, dam); box(40, 1.9, 0.4, M.concOld, -21, 0.95, -6.2, dam); box(0.4, 1.9, 12.8, M.concOld, -41, 0.95, 0, dam);   /* the reservoir behind it, held in by banks */
   g.add(hillRing(200, 18, 70, { seed: kind === 'ruin' ? 6 : 5, base: [0.2, 0.4, 0.22] }));
   /* the far bank: hills close behind the river, covered in trees */

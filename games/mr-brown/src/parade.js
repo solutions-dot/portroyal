@@ -17,6 +17,7 @@ import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
+import { waterMaterial } from '../../../engine/water.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { batchStill } from '../../../engine/batch.js';
 
@@ -37,13 +38,13 @@ export function buildParade(root) {
      balustrade over the walk, and single-storey shops with a flat concrete canopy and a parapet. Painted trade names on the fascia over the walk,
      canvas awnings on the upper windows, roll shutters below. Only trades are named: no business names are invented and no real brands shown. */
   const FACE = 6.35, COL = 4.65, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
-  const walk = new THREE.Mesh(new THREE.PlaneGeometry(72, FACE - 4.4), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
-  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-4, 0.013, side * (4.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - 4.4), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
+  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (4.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
   const TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
   const sash = (w, h) => { const o = new THREE.Group(); box(w + 0.14, h + 0.14, 0.05, 0, 0, 0, trim, o); box(w, h, 0.03, 0, 0, 0.02, mat(0x2a3036, 0.35, { metalness: 0.2 }), o); box(w, 0.04, 0.05, 0, 0, 0.04, trim, o); box(0.04, h, 0.05, 0, 0, 0.04, trim, o); return o; };
   const canvasAwning = (w, colour) => { const o = new THREE.Group(), a = box(w, 0.03, 0.7, 0, 0, 0.32, mat(colour, 0.9), o); a.rotation.x = 0.55; return o; };   /* a plain canvas blind over an upper window (6973) */
   for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
-    const x = -36 + i * 9.5, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
+    const x = -36 + i * 9.2, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
     const type = (i === 5 && side > 0) || k2 % 5 === 2 ? 'canopy' : k2 % 3 === 1 ? 'balcony' : 'walk';
     const WALLKIND = ['render', 'block', 'brick', 'stucco', 'ashlar', 'render', 'stucco', 'brick', 'block', 'rubble'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
     const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'ashlar' || WALLKIND === 'rubble' ? 0xe4dccb : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
@@ -105,7 +106,7 @@ export function buildParade(root) {
   const path = new THREE.MeshStandardMaterial({ map: groundTex('gravel', [4, 1], [205, 190, 160]), roughness: 1 });
   for (const [w, d, px, pz] of [[PK.x1 - PK.x0, 3.2, (PK.x0 + PK.x1) / 2, 0], [3.2, PK.z1 - PK.z0, 33, 0]]) { const pa = new THREE.Mesh(new THREE.PlaneGeometry(w, d), path); pa.rotation.x = -Math.PI / 2; pa.position.set(px, 0.019, pz); g.add(pa); }
   { const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.0, 0.45, 32, 1, true), conc); basin.position.set(33, 0.225, 0); g.add(basin); const rim = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.09, 8, 40), trim); rim.rotation.x = Math.PI / 2; rim.position.set(33, 0.45, 0); g.add(rim);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), mat(0x4f7d86, 0.2, { metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(33, 0.32, 0); g.add(water);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.9, 48), waterMaterial({ color: 0x5c9aa0, deep: 0x1f4650, repeat: [2, 2], radial: true })); water.rotation.x = -Math.PI / 2; water.position.set(33, 0.32, 0); g.add(water);
     const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 1.3, 12), conc); pedestal.position.set(33, 0.65, 0); g.add(pedestal); const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.3, 0.22, 20), conc); bowl.position.set(33, 1.35, 0); g.add(bowl);
     wall(31, -2, 35, 2); }
   { const bars = [], kerbM = mat(0xc4bdae, 0.95), iron = mat(0x1d1f22, 0.6, { metalness: 0.5 });
