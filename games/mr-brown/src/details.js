@@ -85,7 +85,7 @@ export function shopSign(w = 2.6, h = 0.5, color = 0xd9c27a) {
 /* a shop window: glass, a frame and a few goods on a shelf behind it */
 export function shopWindow(w = 2.0, h = 1.3) {
   const g = new THREE.Group(), fr = solid(0x3a3028, 0.8);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat({ tint: 0x9fb4b8, opacity: 0.35 })); glass.position.z = 0.03; g.add(glass);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat({ tint: 0x9fb4b8, opacity: 0.35 })); glass.position.z = 0.03; glass.userData.shopGlass = true; glass.userData.noBatch = true; glass.material = glass.material.clone(); g.add(glass);   /* a shop's window glows at dusk (setLight in main.js) */
   for (const s of [-1, 1]) bx(0.07, h + 0.1, 0.1, fr, s * (w / 2), 0, 0.02, g); for (const s of [-1, 1]) bx(w + 0.14, 0.07, 0.1, fr, 0, s * (h / 2), 0.02, g);
   bx(w - 0.1, 0.04, 0.3, solid(0x7a5c3a), 0, -h * 0.15, -0.1, g);
   for (let i = 0; i < 5; i++) bx(0.18, 0.18 + (i % 2) * 0.1, 0.18, solid([0xb0362e, 0xd8b04a, 0x56805a, 0x46557a, 0xe8e0c8][i], 0.7), -w * 0.4 + i * w * 0.2, -h * 0.15 + 0.12 + (i % 2) * 0.05, -0.1, g);   /* tins and boxes */

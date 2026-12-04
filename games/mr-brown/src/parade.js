@@ -14,7 +14,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
-import { makeCrow, makeFlier, whenCrow } from './yard.js';
+import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
 import { yardDog } from '../../../engine/dogs.js';
@@ -219,25 +219,7 @@ export function buildParade(root) {
       for (const e of ends) { const bs = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), brass); bs.scale.z = 0.6; bs.position.copy(e); c.add(bs); }
       const mid = ends[0].clone().add(ends[1]).multiplyScalar(0.5); mid.z += 0.008; mid.y -= 0.012; const curve = new THREE.QuadraticBezierCurve3(ends[0], mid, ends[1]);
       c.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.0025, 5, false), brass)); }
-    /* the underside: the scan is cut off above its shredded feet, so a rounded belly of dark feathers closes it and comes down over the tops of the legs,
-       as a perched vulture's does (without it the legs looked like stilts) */
-    { const B = at(S.cut, 0), rs = [0, 1, 2, 3].map((k) => at(S.cut + 0.01, k * Math.PI / 2).r), bg = new THREE.SphereGeometry(1, 22, 14);
-      /* dressed in the scan's own feathers: every point of the underside takes its texture from a small patch of the breast (the scan point nearest the
-         front of the breast, a fifth of the way up), so it has the same colour and grain; a dark tint stands for the shade under the body */
-      let fm = mat(0x2e2832, 1); const scan = []; c.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.geometry.attributes.uv) scan.push(o); });
-      if (scan.length) { const m = scan[0], pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv, v = new THREE.Vector3(), inv = new THREE.Matrix4(); c.updateMatrixWorld(true); inv.copy(c.matrixWorld).invert();
-        const F = at(0.26, 0), want = new THREE.Vector3(F.cx, 0.26, F.cz + F.r); let best = 9, bi = 0; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); const d = v.distanceToSquared(want); if (d < best) { best = d; bi = i; } }
-        const u0 = uv.getX(bi), v0 = uv.getY(bi), U = bg.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, u0 + (U.getX(i) - 0.5) * 0.07, v0 + (U.getY(i) - 0.5) * 0.05);
-        fm = m.material.clone(); fm.color = new THREE.Color(0.3, 0.28, 0.32); }
-      const belly = new THREE.Mesh(bg, fm);
-      belly.scale.set((rs[1] + rs[3]) / 2 * 0.7, 0.11, (rs[0] + rs[2]) / 2 * 0.68); belly.position.set(B.cx, S.cut - 0.005, B.cz - 0.01); c.add(belly); }   /* a whole rounded underside, its top inside the body, its bottom just above the toes */
-    /* legs and feet: the pale, pinkish legs of a turkey vulture, three long front toes and a short back one, each with a dark claw, gripping the lid */
-    const legM = mat(0xcdb5a8, 0.85), claw = mat(0x2a2422, 0.5), B0 = at(S.cut + 0.02, 0);
-    for (const sd of [-1, 1]) { const fx = B0.cx + sd * 0.038, fz = B0.cz + 0.03;
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.012, 0.13, 8), legM); leg.position.set(fx, 0.065, fz - 0.01); leg.rotation.x = 0.12; c.add(leg);
-      for (const [a, len] of [[-0.5, 0.06], [0, 0.07], [0.5, 0.06], [Math.PI, 0.035]]) { const ya = a + sd * 0.12, toe = new THREE.Group(); toe.position.set(fx, 0.008, fz); toe.rotation.y = ya; c.add(toe);
-        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0075, len, 6), legM); t.rotation.x = Math.PI / 2 - 0.12; t.position.set(0, 0.002 + Math.sin(0.12) * len / 2, len / 2); toe.add(t);
-        const cl = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.018, 6), claw); cl.rotation.x = Math.PI / 2 + 0.6; cl.position.set(0, -0.001, len + 0.004); toe.add(cl); } }
+    mendCrow(c, S);
   };
   /* a black silk top hat, sat on the crown of the head and tipped to one side (owner, 4 December 2026: "the hats should be tipping on their head") */
   const topHat = () => { const h = new THREE.Group(), hm = mat(0x111116, 0.45);
@@ -268,10 +250,19 @@ export function buildParade(root) {
   barrow.rotation.y = 0.5; barrow.position.set(19.3, ROAD_Y, -2.4); g.add(barrow);
   for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
 
+  /* a small wheel's rut in dry road dust: a soft dark groove with pale pressed-up edges and a faint tread, drawn once and shared (owner's list, 4 December 2026: the old marks were thin dark strips) */
+  let rut = null;
+  const rutMat = () => { if (rut) return rut; const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x = cv.getContext('2d');
+    x.clearRect(0, 0, 512, 64);
+    const edge = x.createLinearGradient(0, 0, 0, 64); edge.addColorStop(0, 'rgba(226,208,170,0)'); edge.addColorStop(0.16, 'rgba(226,208,170,0.55)'); edge.addColorStop(0.3, 'rgba(60,48,36,0.55)'); edge.addColorStop(0.5, 'rgba(40,32,24,0.75)'); edge.addColorStop(0.7, 'rgba(60,48,36,0.55)'); edge.addColorStop(0.84, 'rgba(226,208,170,0.55)'); edge.addColorStop(1, 'rgba(226,208,170,0)');
+    x.fillStyle = edge; x.fillRect(0, 0, 512, 64);
+    x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(0,0,0,' + (0.15 + 0.3 * ((i * 37) % 10) / 10) + ')'; x.fillRect((i * 97) % 512, 18 + ((i * 53) % 28), 6 + (i % 4) * 5, 3); }   /* scuffs and gaps */
+    x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(30,24,18,0.35)'; x.lineWidth = 2; for (let i = 0; i < 512; i += 14) { x.beginPath(); x.moveTo(i, 26); x.lineTo(i + 6, 32); x.lineTo(i, 38); x.stroke(); }   /* the tread */
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return (rut = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); };
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
-  for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, 0.02, z); const m = box(len, 0.01, 0.07, len / 2, 0, 0, mat(0x2a2926, 1), pivot); tracks.add(pivot); strips.push({ pivot, len }); }
-  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow(), fl = makeFlier(); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, ROAD_Y + 0.004, z); const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.1), rutMat()); m.rotation.x = -Math.PI / 2; m.position.set(len / 2, 0, 0); m.renderOrder = 2; pivot.add(m); tracks.add(pivot); strips.push({ pivot, len }); }
+  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow({ dressed: true }), fl = makeFlier(); whenCrow((S) => mendCrow(real, S)); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
   /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
   /* a man's leather shoe: a rounded sole, a heel, a rounded upper with a dark opening and laces */
   const shoeMesh = (col = 0x4a3322) => { const sh = new THREE.Group(), lea = mat(col, 0.55), sol = mat(0x1e1712, 0.8);
