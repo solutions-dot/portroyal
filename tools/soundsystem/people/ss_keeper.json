@@ -3,17 +3,17 @@
  "era": 1948,
  "body": {
   "gender": 1,
-  "age": 0.85,
+  "age": 0.9,
   "muscle": 0.4,
-  "weight": 0.48,
-  "height": 0.55,
+  "weight": 0.72,
+  "height": 0.44,
   "proportions": 0.56,
   "african": 1,
   "caucasian": 0,
   "asian": 0
  },
  "garments": {
-  "sleeve": 0.55,
+  "sleeve": 0.95,
   "shoes": true,
   "collar": false,
   "hairvol": 0.25,
@@ -24,7 +24,10 @@
    ]
   ],
   "trousers": true,
-  "legwidth": 1.1
+  "legwidth": 1.1,
+  "moustache": true,
+  "waistcoat": true,
+  "vwaist": true
  },
  "colors": {
   "Skin": [
@@ -33,14 +36,14 @@
    79
   ],
   "Hair": [
-   25,
-   21,
-   18
+   170,
+   168,
+   162
   ],
   "Shirt": [
-   190,
-   184,
-   160
+   214,
+   208,
+   190
   ],
   "Collar": [
    223,
@@ -91,6 +94,11 @@
    70,
    68,
    60
+  ],
+  "Waistcoat": [
+   84,
+   78,
+   64
   ]
  },
  "targets": {
