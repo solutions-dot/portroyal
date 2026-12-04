@@ -3,6 +3,7 @@ import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat 
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
+import { createSoundGame } from '../../../engine/soundgame.js';   /* the listen-and-answer game, one for every game */
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
@@ -106,8 +107,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) && state.started) e.preventDefault();
   keys.add(k); if (!state.started) return;
   if (k === 'escape') { if (!$('dialogue').hidden) { leaveTalk(); return; } closeJournal(); closeChapters(); closeCredits(); if (!$('card').hidden && CARD.dismiss) CARD.dismiss(); }
-  if (HORN.on && !e.repeat) {   /* 1 and 2 (or the left and right arrows) blow the horn even while a horn button has the focus: those keys do not press a button by themselves */
-    if (k === '1' || k === 'arrowleft') { $('hshort').click(); return; } if (k === '2' || k === 'arrowright') { $('hlong').click(); return; } }
+  if (SG.on && !e.repeat && SG.key(k)) return;   /* 1 and 2 (or the left and right arrows) blow the horn even while a horn button has the focus: those keys do not press a button by themselves */
   useInteractionKey(e, () => { if (!$('dialogue').hidden && !$('next').hidden) { $('next').click(); return; } if (!busy && !frozen && near) { activate(near); return; } return false; });
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -308,7 +308,7 @@ function addMark(n) { n.mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: 
 const headTop = (n) => { const y = n.m ? realHeadTop(n.m) : null; return y !== null ? y : (n.m.userData.ground || 0) + (n.h || 1.8) - 0.03; };   /* the real top of the head or hat (engine/marks.js), or the old guess */
 const POSTER = __DEV__ && /[?&]shot=poster/.test(location.search);   /* the menu poster is rendered from this view with no marks or bubbles */
 function bubbleTick(now) {
-  const show = state.started && !busy && !frozen && $('card').hidden && !POSTER && !DIR.on && !HORN.on;
+  const show = state.started && !busy && !frozen && $('card').hidden && !POSTER && !DIR.on && !SG.on;
   for (const n of P_() ? P_().people : []) { const m = n.mark; if (!m) continue; if (!show || !n.m || !n.m.visible) { m.visible = false; continue; } const d = Math.hypot(state.x - n.x, state.z - n.z), k = (0.4 + d * 0.035) * (1 + Math.sin(now * 2 + n.x) * 0.1);
     m.position.set(n.x, markAt(headTop(n), k) + Math.sin(now * 2.4 + n.x) * 0.03, n.z); m.scale.set(k, k, k); m.material.opacity = Math.max(0.6, 1 - d / 20); m.visible = showTalkMark(wantsTalk(n), near === n) && d < 40; }
   if (!TB.el) { TB.el = document.createElement('button'); TB.el.className = 'tbub'; TB.el.hidden = true; document.body.appendChild(TB.el); TB.el.addEventListener('click', (e) => { e.stopPropagation(); if (near && !near.go && !busy) activate(near); }); }
@@ -409,7 +409,7 @@ const ALIAS = () => ({ quamin: stage === 14 ? 'quaminTop' : 'quamin', mimba: sta
 const wantsTalk = (n) => !n.extra && !n.talked && !n.hidden && (TALK_TARGETS[stage] || []).includes(n.id);
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
 function startTalk(n) {
-  if (busy || frozen || HORN.on) return; talkFull = wantsTalk(n); const id = ALIAS()[n.id] || n.id;
+  if (busy || frozen || SG.on) return; talkFull = wantsTalk(n); const id = ALIAS()[n.id] || n.id;
   const ctx = { others: (TALK_TARGETS[stage] || []).filter((x) => x !== n.id).every((x) => byId(x)?.talked) };   /* has the player seen everyone else this step asks for? */
   if (talkFull) lines = [...TALK[id](story, ctx)]; else { const later = (LATER[id] || LATER[n.id] || (() => ['...']))(story, ctx); lines = [{ who: n.who, text: later[n.heard++ % later.length] }]; }
   convoForced = false; openConvo(lines, null, n);
@@ -478,7 +478,7 @@ function nextCard(i, s) {   /* a finished chapter: offer the next one after a pa
 }
 function showPlace(text) { const el = $('place'); el.textContent = text || CHAPTERS[chapterOf(stage)].caption; el.hidden = false; el.style.opacity = 1; clearTimeout(showPlace.t); showPlace.t = setTimeout(() => { el.style.opacity = 0; }, 4500); }
 function resetTransient() { LOOK.cancel(); endSceneWarning(); hideFightSkip?.(); hideStorySkip?.();   /* leave anything running: scripted scenes, the horn, the fight, the camera director */
-  EP++; endCut(); frozen = false; moveLock = false; bars(false); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdwrap').hidden = true; hornClose(); flash(0, 0); $('vig').style.opacity = 0; $('glow').style.opacity = 0; FX.shake = 0; FX.roll = 0; FX.low = 0; FIGHT.on = false; GUNS.on = false;
+  EP++; endCut(); frozen = false; moveLock = false; bars(false); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdwrap').hidden = true; SG.close(); flash(0, 0); $('vig').style.opacity = 0; $('glow').style.opacity = 0; FX.shake = 0; FX.roll = 0; FX.low = 0; FIGHT.on = false; GUNS.on = false;
   SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); lifeClear(); for (const k of Object.keys(PL)) for (const n of PL[k].npcs) { n.fol = null; n.scripted = false; n.cue = !!n.hiddenNow; if (n.walking) { n.walking = false; n.ctl.play(null); } n.x = n.hx; n.z = n.hz; if (n.m) { n.m.rotation.y = n.ry0; if (!n.fixedGround) n.m.userData.ground = PL[k].G.h(n.x, n.z); n.m.position.set(n.x, n.m.userData.ground, n.z); } }
 }
 async function beginChapter(i, st) {
@@ -519,7 +519,7 @@ $('chreset').onclick = () => { if (!confirm('Restart and erase all saved progres
 function openCredits() { if (state.started) { closeJournal(); busy = true; keys.clear(); } $('credits').hidden = false; $('crclose').focus(); }
 function closeCredits() { if ($('credits').hidden) return; $('credits').hidden = true; busy = panelsOpen(); }
 $('chcred').onclick = () => { closeChapters(); openCredits(); }; $('crclose').onclick = closeCredits;
-$('reset').onclick = () => { if (fading || FIGHT.on || HORN.on) return; closeJournal(); const i = chapterOf(stage);
+$('reset').onclick = () => { if (fading || FIGHT.on || SG.on) return; closeJournal(); const i = chapterOf(stage);
   card('Reset', ['Start this chapter again, or start the whole story again.'], [{ t: 'Restart “' + CHAPTERS[i].name + '”', go: () => { hideCard(); beginChapter(i); } }, { t: 'Start the whole story again', go: () => card('Start again?', ['This wipes everything, even your journal.'], [{ t: 'Yes, start again', go: eraseAll }, { t: 'No, keep playing', go: hideCard }]) }, { t: 'Cancel', go: hideCard }]); };
 
 /* ---------- waiting for things, and moving things over time ---------- */
@@ -528,30 +528,23 @@ function tween(sec, fn) { const ep = EP; return new Promise((res) => { let t = 0
 const envTo = (b, sec) => { const a = envNow; return tween(sec, (k) => setEnv(mixEnv(a, b, ease(k)))); };
 
 /* ---------- the horn: the call is shown as dots (short) and bars (long). Listen, then tap Short and Long in the same order.
-   A wrong tap just starts that call again. hornGame(list of call ids, { far }) resolves when every call has been blown. ---------- */
-const HORN = { on: false, notes: '', pos: 0, ready: false, resolve: null, far: 0 };
-function hornDots(notes) { const d = $('horndots'); d.replaceChildren(); for (const n of notes) { const i = document.createElement('i'); i.className = n === 'L' ? 'l' : 's'; d.appendChild(i); } }
-function hornClose() { HORN.on = false; HORN.ready = false; $('hornwrap').hidden = true; if (HORN.resolve) { const r = HORN.resolve; HORN.resolve = null; r(false); } }
-async function hornGame(ids, { far = 0, who = 'Cubbenah' } = {}) {
-  const ep = EP; HORN.on = true; $('hornwrap').hidden = false; $('hint').hidden = true;
-  for (const id of ids) {
-    const c = CALLS[id]; HORN.notes = c.notes; HORN.pos = 0; HORN.ready = false; hornDots(c.notes); $('hornname').textContent = '“' + c.name + '”'; $('horntip').textContent = far ? 'Listen to the far horn.' : 'Listen to ' + who + '.'; $('hshort').disabled = $('hlong').disabled = true;
-    await wait(500); if (ep !== EP) return false;
-    let t = 0; const dots = [...$('horndots').children]; for (let i = 0; i < c.notes.length; i++) { const n = c.notes[i], len = SFX.NOTE[n]; setTimeout(() => { if (ep !== EP || !HORN.on) return; SFX.hornNote(len, { far: far || 0.15, pan: far ? 0.5 : 0.2, pitch: far ? 300 : 330 }); dots[i].classList.add('lit'); setTimeout(() => dots[i].classList.remove('lit'), len * 1000 * TS); }, t * 1000 * TS); t += len + SFX.NOTE.GAP; }
-    const hm = byId(cur === 'town' ? 'cubbenah' : 'cubbenah3'); if (!far && hm && hm.ctl && CL.Drink) hm.ctl.play('Drink', true);
-    await wait(t * 1000 + 250); if (ep !== EP) return false;
-    $('horntip').textContent = isTouch ? 'Your turn. Tap Short and Long.' : 'Your turn. Tap the buttons, or press 1 and 2.'; $('hshort').disabled = $('hlong').disabled = false; HORN.ready = true; $(c.notes[0] === 'L' ? 'hlong' : 'hshort').focus();
-    const ok = await new Promise((res) => { HORN.resolve = res; }); if (!ok || ep !== EP) return false;
-    HORN.ready = false; $('hshort').disabled = $('hlong').disabled = true; $('horntip').textContent = 'Well blown!'; uiSound('goal'); await wait(900); if (ep !== EP) return false;
-  }
-  HORN.on = false; $('hornwrap').hidden = true; return true;
+   A wrong tap just starts that call again. The game itself is the shared engine/soundgame.js (one for every game);
+   hornGame(list of call ids, { far }) builds the rounds and resolves when every call has been blown. ---------- */
+const SG = createSoundGame({ epNow: () => EP, wait, ts: () => TS, uiSound, isTouch });
+const HORN_CHOICES = [{ key: 'S', label: 'Short', mark: 'dot' }, { key: 'L', label: 'Long', mark: 'bar' }];
+const hornItems = (notes) => [...notes].map((n) => ({ cls: n === 'L' ? 'l' : 's' }));
+function hornRound(id, far, who) {
+  const c = CALLS[id];
+  return { name: '“' + c.name + '”', choices: HORN_CHOICES, items: hornItems(c.notes), expect: [...c.notes], listenTip: far ? 'Listen to the far horn.' : 'Listen to ' + who + '.',
+    answerTip: isTouch ? 'Your turn. Tap Short and Long.' : 'Your turn. Tap the buttons, or press 1 and 2.', wrongTip: 'Not quite. Start the call again.', doneTip: 'Well blown!',
+    onTap: (n) => SFX.hornNote(SFX.NOTE[n], { far: 0, pitch: 392, vol: 0.34 }),
+    async listen({ lit, alive, ts }) {
+      let t = 0; for (let i = 0; i < c.notes.length; i++) { const n = c.notes[i], len = SFX.NOTE[n]; setTimeout(() => { if (!alive()) return; SFX.hornNote(len, { far: far || 0.15, pan: far ? 0.5 : 0.2, pitch: far ? 300 : 330 }); lit(i, len * 1000 * ts); }, t * 1000 * ts); t += len + SFX.NOTE.GAP; }
+      const hm = byId(cur === 'town' ? 'cubbenah' : 'cubbenah3'); if (!far && hm && hm.ctl && CL.Drink) hm.ctl.play('Drink', true);
+      await wait(t * 1000 + 250);
+    } };
 }
-function hornTap(n) {
-  if (!HORN.on || !HORN.ready) return; SFX.hornNote(SFX.NOTE[n], { far: 0, pitch: 392, vol: 0.34 }); const dots = [...$('horndots').children];
-  if (HORN.notes[HORN.pos] === n) { dots[HORN.pos].classList.add('done'); HORN.pos++; if (HORN.pos >= HORN.notes.length) { const r = HORN.resolve; HORN.resolve = null; HORN.ready = false; if (r) r(true); } else $(HORN.notes[HORN.pos] === 'L' ? 'hlong' : 'hshort').focus(); }
-  else { HORN.pos = 0; dots.forEach((d) => d.classList.remove('done')); const w = $('horndots'); w.classList.remove('bad'); void w.offsetWidth; w.classList.add('bad'); $('horntip').textContent = 'Not quite. Start the call again.'; }
-}
-$('hshort').onclick = () => hornTap('S'); $('hlong').onclick = () => hornTap('L');
+const hornGame = (ids, { far = 0, who = 'Cubbenah' } = {}) => SG.play(ids.map((id) => hornRound(id, far, who)));
 
 /* ---------- small effects: a gun flash with its puff of smoke, the leaf frame, the "Stay low" button ---------- */
 const FLASH = []; for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flame(), color: 0xfff0c0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.visible = false; s.renderOrder = 7; scene.add(s); FLASH.push({ s, t: 0 }); }
@@ -574,7 +567,7 @@ const ACTIONS_FOR = {
   estate: () => [],
   town: (P) => [
     ...P.spots.yams.map((y, i) => ({ label: 'Plant a yam', st: 22, x: y.position.x + 1.1, z: y.position.z + 0.4, r: 2.1, on: () => stage === 22 && !ctr['y' + i], go: () => { ctr['y' + i] = 1; const n = ctr.yam = (ctr.yam || 0) + 1; y.userData.vine.visible = true; y.userData.vine.scale.y = 0.35; SFX.dig(); say(SAY.yam[n - 1], 3000); refreshGoal(true); const mi = byId('mimba'); if (mi && mi.ctl) mi.ctl.play(mi.ctl.get('DigPlant') ? 'DigPlant' : 'PickUp', true);   /* she kneels and plants hers as you plant yours: "Help Auntie Mimba plant yams" (docs/CAST_MOTION.md; DigPlant, Mixamo; PlantSeed was tried: a deep lunge that tore her long skirt) */ if (n >= 3) convo(TALK.mimbaYam(story), () => setStage(23), byId('mimba')); } })),
-    { label: 'Learn the horn', st: 23, x: P.spots.horn[0] - 1.2, z: P.spots.horn[1] + 0.6, r: 2.6, on: () => stage === 23 && !HORN.on, go: () => hornLesson() },
+    { label: 'Learn the horn', st: 23, x: P.spots.horn[0] - 1.2, z: P.spots.horn[1] + 0.6, r: 2.6, on: () => stage === 23 && !SG.on, go: () => hornLesson() },
     ...P.spots.doors.map((d, i) => ({ label: 'Knock on the door', st: 51, x: d[0], z: d[1], r: 2.3, on: () => stage === 51 && !ctr['d' + i], go: () => { ctr['d' + i] = 1; const n = ctr.door = (ctr.door || 0) + 1; SFX.knock(); say(SAY.door[n - 1], 3000); refreshGoal(true); if (n >= 3) setStage(52); } })),
     { label: 'Go up the back trail', st: 54, x: P.spots.backGate[0] + 1.4, z: P.spots.backGate[1] + 1.4, r: 3.0, on: () => stage === 54 && !GUNS.on && !ctr.climb, go: () => gunsIntro() },
   ],
@@ -703,7 +696,7 @@ let hideFightSkip;
 async function fightRun() {
   const ep = EP, P = PL.watch, S = P.spots, F = FIGHT, live = () => ep === EP && F.on; setStage(42); F.on = true; F.sHead = START; F.mode = 'march'; F.firing = 0; F.t = 0; F.next = 0; frozen = false; moveLock = true; busy = false; talkWith = null; bars(true); goalText = ''; $('goal').textContent = ''; $('hint').hidden = true;
   hideFightSkip = showCinematicSkip(() => {
-    EP++; F.on = false; F.firing = 0; F.mode = 'idle'; hornClose(); endCut();
+    EP++; F.on = false; F.firing = 0; F.mode = 'idle'; SG.close(); endCut();
     HOLD.on = false; FX.low = 0; FX.shake = 0; leavesUI(); $('holdwrap').hidden = true;
     bars(false); say('', 0); fightSkip();
   });
@@ -796,7 +789,7 @@ function nudgeTarget() {
   const a = P.actions.find((x) => x.on()); return a ? [a.x, a.z] : null;
 }
 function nudgeTick(now) {
-  const el = $('nudge'); if (!el) return; const quiet = state.started && !busy && !frozen && !DIR.on && !FIGHT.on && !HORN.on && $('holdwrap').hidden && $('dialogue').hidden && $('card').hidden && $('place').style.opacity !== '1' && !document.body.classList.contains('subbing') && goalText && !fading;
+  const el = $('nudge'); if (!el) return; const quiet = state.started && !busy && !frozen && !DIR.on && !FIGHT.on && !SG.on && $('holdwrap').hidden && $('dialogue').hidden && $('card').hidden && $('place').style.opacity !== '1' && !document.body.classList.contains('subbing') && goalText && !fading;
   if (goalText !== NUDGE.goal) { NUDGE.goal = goalText; NUDGE.since = now; NUDGE.on = false; }
   if (Math.hypot(state.x - NUDGE.lx, state.z - NUDGE.lz) > 0.6) { NUDGE.lx = state.x; NUDGE.lz = state.z; NUDGE.still = now; }
   if (!quiet) { NUDGE.since = now; NUDGE.on = false; } /* Never display guidance over a panel or dialogue. */
@@ -825,7 +818,7 @@ function audioTick(t) {
   const vd = (talkWith || AU.voiceOn) ? 0.4 : 1;   /* the brook and fire sink while anyone speaks */
   SFX.setBeds({ stream: stream * 0.5 * vd, fire: fire * 0.6 * vd, rumble: GUNS.on ? 0.25 : FIGHT.firing > 0 ? 0.12 : 0 });
   if (fire > 0.05 && Math.random() < 0.25) crackle();
-  if (t > onceAt) { onceAt = t + 6 + Math.random() * 6; if (AU.on && state.started && !FIGHT.on && !HORN.on) { if (night && cur === 'town') SFX.frog(0.04, Math.random() - 0.5); else if (S.once) S.once(); } }
+  if (t > onceAt) { onceAt = t + 6 + Math.random() * 6; if (AU.on && state.started && !FIGHT.on && !SG.on) { if (night && cur === 'town') SFX.frog(0.04, Math.random() - 0.5); else if (S.once) S.once(); } }
 }
 
 /* ---------- loading and starting ---------- */
@@ -859,7 +852,7 @@ function update(dt, now) {
   const P = P_(); if (!P) return; const t = (now || 0) / 1000;
   if (DIR.on) { DIR.t += dt; if (DIR.t >= DIR.dur && DIR.resolve) { const r = DIR.resolve; DIR.resolve = null; r(true); } }
   if (state.started && !busy && !frozen && !DIR.on) {
-    if (keys.has('arrowleft') && !HORN.on) state.yaw += 1.8 * dt; if (keys.has('arrowright') && !HORN.on) state.yaw -= 1.8 * dt;
+    if (keys.has('arrowleft') && !SG.on) state.yaw += 1.8 * dt; if (keys.has('arrowright') && !SG.on) state.yaw -= 1.8 * dt;
     if (!moveLock) { let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
       if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1; const len = Math.hypot(f, r);
       if (len > 0.05) { const sp = (keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
@@ -868,7 +861,7 @@ function update(dt, now) {
   if ((frameN & 7) === 0) for (const n of P.extras) { if (n.scripted) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); n.m.visible = (n.far || d < 70) && !n.hidden && !n.cue; }
   for (const n of P.npcs) npcTick(n, dt);
   lifeTick(P, dt);
-  near = null; if (state.started && !busy && !frozen && !DIR.on && !HORN.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
+  near = null; if (state.started && !busy && !frozen && !DIR.on && !SG.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   frameN++; for (const m of P.bodies) if (m.visible && !m.userData.amb) groundFeet(m);
@@ -1024,18 +1017,18 @@ function devViews() {
   if (q.get('test') === 'layout') {   /* ?test=layout : open each UI state and check that no two visible things overlap, nothing is cut off, and nothing is off the screen. Run at several window sizes. */
     (async () => { const out = [], W = innerWidth, Hh = innerHeight; const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
       await ensurePlace('town'); startGame(true); stage = 22; enterPlace('town'); $('hud').hidden = false; $('title').hidden = true; refreshGoal();
-      const IDS = ['goal', 'topr', 'talk', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place', 'hold', 'nudge', 'horncol'], rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden || (e.closest('[hidden]'))) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { id, r, e } : null; };
+      const IDS = ['goal', 'topr', 'talk', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place', 'hold', 'nudge', 'sgcol'], rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden || (e.closest('[hidden]'))) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { id, r, e } : null; };
       const check = (name) => { const L = IDS.map(rect).filter(Boolean); for (const a of L) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) out.push(`${W}x${Hh} ${name}: ${a.id} is off the screen (${a.r.left | 0},${a.r.top | 0},${a.r.right | 0},${a.r.bottom | 0})`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') out.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
         for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) out.push(`${W}x${Hh} ${name}: ${L[i].id} overlaps ${L[j].id} by ${ox | 0}x${oy | 0}`); } };
-      const reset = () => { for (const id of ['talk', 'toast', 'dialogue', 'card', 'holdwrap', 'nudge', 'hornwrap']) $(id).hidden = true; $('hint').hidden = true; bars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('place').hidden = true; $('place').style.opacity = 0; HORN.on = false; };
+      const reset = () => { for (const id of ['talk', 'toast', 'dialogue', 'card', 'holdwrap', 'nudge', 'sgwrap']) $(id).hidden = true; $('hint').hidden = true; bars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('place').hidden = true; $('place').style.opacity = 0; SG.on = false; };
       const settleUI = () => new Promise((r) => setTimeout(r, 700)), LONG = 'The soldiers stop on the narrow path, and they look up into the trees all around them.';
       reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Look out over the valley'; showHint(); toast('Two planted. One more.'); showPlace('A sugar estate in eastern Jamaica, about 1730'); await settleUI(); check('play: goal, talk, hint, toast, place');
       reset(); showGoal(true); say(LONG, 1e6); $('talk').hidden = false; $('talk').textContent = 'Look out over the valley'; showHint(); toast('Two planted. One more.'); await settleUI(); check('narration without bars');
       reset(); bars(true); say(LONG, 1e6); $('talk').hidden = false; $('talk').textContent = 'Look out over the valley'; showHint(); await settleUI(); await new Promise((r) => setTimeout(r, 1100)); check('narration inside the bars');
       reset(); showGoal(true); document.body.classList.add('talking'); $('dialogue').hidden = false; $('who').textContent = 'Beneba'; $('line').textContent = 'Pumpkin seeds fed the town in a week. How do we know?'; $('choices').innerHTML = '<button class="btn ghost">It was written down.</button><button class="btn ghost">Maroon families tell it.</button><button class="btn ghost">It is fictional, for this game.</button>'; $('next').hidden = true; await settleUI(); check('dialogue with three choices');
       reset(); bars(true); say(SAY.f7, 1e6); $('holdwrap').hidden = false; await settleUI(); await new Promise((r) => setTimeout(r, 1100)); check('stay low button in the bars');
-      reset(); showGoal(true); HORN.on = true; $('hornwrap').hidden = false; hornDots('LSS'); $('hornname').textContent = '“Soldiers on the trail”'; $('horntip').textContent = 'Your turn. Tap the buttons, or press 1 and 2.'; await settleUI(); check('the horn in play');
-      reset(); bars(true); say(SAY.f4, 1e6); HORN.on = true; $('hornwrap').hidden = false; hornDots('SSS'); $('hornname').textContent = '“Now!”'; $('horntip').textContent = 'Listen to Cubbenah.'; await settleUI(); await new Promise((r) => setTimeout(r, 1100)); check('the horn inside the bars');
+      reset(); showGoal(true); SG.show({ ...hornRound('danger', 0, 'Cubbenah'), name: '“Soldiers on the trail”' }, 'Your turn. Tap the buttons, or press 1 and 2.'); await settleUI(); check('the horn in play');
+      reset(); bars(true); say(SAY.f4, 1e6); SG.show(hornRound('now', 0, 'Cubbenah'), 'Listen to Cubbenah.'); await settleUI(); await new Promise((r) => setTimeout(r, 1100)); check('the horn inside the bars');
       reset(); { const c = CARDS.fight; card(c.title, c.paras, [{ t: c.go, go: () => {} }, { t: c.skip, go: () => {} }], { col: true }); } await settleUI(); check('card');
       reset(); hideCard(); { const c = CARDS.real1734; card(c.title, c.paras, [{ t: c.go, go: () => {} }], { col: true }); } await settleUI(); check('long card'); hideCard();
       reset(); $('nudge').hidden = false; $('nudge').style.left = (W * 0.75 | 0) + 'px'; $('nudge').style.top = (Hh * 0.45 | 0) + 'px'; showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Go up the back trail'; await settleUI(); check('helper arrow with talk button');
@@ -1158,13 +1151,13 @@ function devViews() {
       let lastKey = '', lastT = performance.now(); const nap = () => { for (let i = 0; i < 8; i++) update(0.05); }, walkTo = (dense, d = 5) => { const [x, z] = ahead(dense, d); state.x = x; state.z = z; };
       for (;;) {
         await sleep(120); nap(); const now = performance.now();
-        const key = stage + '|' + cur + '|' + unlocked.length + '|' + ($('card').hidden ? '' : $('ctitle').textContent) + '|' + (DIR.on ? 'cut' : '') + (HORN.on ? 'horn' + HORN.notes + HORN.pos : '') + (FIGHT.on ? FIGHT.mode : '') + (GUNS.on ? 'guns' + GUNS.n : '') + '|' + Math.round(state.x / 4) + ',' + Math.round(state.z / 4);
-        if (key !== lastKey) { lastKey = key; lastT = now; L('s' + stage + ' ' + cur + ' pages=' + unlocked.length + (HORN.on ? ' horn' : '') + (FIGHT.on ? ' fight:' + FIGHT.mode : '') + (GUNS.on ? ' guns' : '') + ($('card').hidden ? '' : ' card="' + $('ctitle').textContent + '"') + ' goal="' + $('goal').textContent + '"'); }
-        if (now - lastT > 30000) { const why = 'STALL at stage ' + stage + ' in ' + cur + ' busy=' + busy + ' frozen=' + frozen + ' fading=' + fading + ' horn=' + HORN.on + ' fight=' + FIGHT.on; L(why); return { ok: false, why, stalls: [why] }; }
+        const key = stage + '|' + cur + '|' + unlocked.length + '|' + ($('card').hidden ? '' : $('ctitle').textContent) + '|' + (DIR.on ? 'cut' : '') + (SG.on ? 'horn' + SG.expect.join('') + SG.pos : '') + (FIGHT.on ? FIGHT.mode : '') + (GUNS.on ? 'guns' + GUNS.n : '') + '|' + Math.round(state.x / 4) + ',' + Math.round(state.z / 4);
+        if (key !== lastKey) { lastKey = key; lastT = now; L('s' + stage + ' ' + cur + ' pages=' + unlocked.length + (SG.on ? ' horn' : '') + (FIGHT.on ? ' fight:' + FIGHT.mode : '') + (GUNS.on ? ' guns' : '') + ($('card').hidden ? '' : ' card="' + $('ctitle').textContent + '"') + ' goal="' + $('goal').textContent + '"'); }
+        if (now - lastT > 30000) { const why = 'STALL at stage ' + stage + ' in ' + cur + ' busy=' + busy + ' frozen=' + frozen + ' fading=' + fading + ' horn=' + SG.on + ' fight=' + FIGHT.on; L(why); return { ok: false, why, stalls: [why] }; }
         if (!$('card').hidden) { const b = $('cbtns').querySelector('button'); if (b) b.click(); continue; }
         if (quizOpen()) { const b = document.querySelector('#quizopts button:not(:disabled)') || document.querySelector('#quiznext:not([hidden])'); if (b) b.click(); continue; }   /* engine/quiz.js */
         if (!$('dialogue').hidden) { const c = [...$('choices').children].find((b) => !b.disabled); if (c) c.click(); else $('next').click(); continue; }
-        if (HORN.on) { if (HORN.ready) hornTap(HORN.notes[HORN.pos]); continue; }
+        if (SG.on) { if (SG.ready) SG.tap(SG.autoKey()); continue; }
         if (!$('holdwrap').hidden) HOLD.on = true;
         if (finished()) { L('chapter ' + (ch + 1) + ' DONE at stage ' + stage); if (one || ch >= 5) { L('ALLDONE'); return { ok: true, stalls: [] }; } ch++; L('next ch' + (ch + 1)); await beginChapter(ch); lastT = performance.now(); continue; }
         if (busy || frozen || DIR.on || fading || FIGHT.on) continue;
