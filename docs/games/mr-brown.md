@@ -86,7 +86,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Faults seen by eye in the first slice (not yet fixed):**
 - The talk box still hides the speaker's lower body (the chest and hands show above it, as the standard intends).
-- **The John Crow is a stand-in** made of boxes, spheres and a cylinder neck (`src/yard.js`): it must be modelled on photographs of a real turkey vulture (rule 3) and rigged.
+- **The John Crow** on the fence, on the awning at dusk and on the coffin is a CC BY turkey vulture scan (`src/yard.js`, credited), with its shredded feet and underside replaced by `mendCrow()` (a belly of the scan's own feathers and rebuilt legs and toes). The far flock in "The Sky" is still `makeFlier()`, built from solids. The scan is one solid mesh and cannot move its wings.
 - **The Bell is played as a look** (`engine/lookshot.js`), and since 3 December 2026 it plays its own quiet score under it (`bed: 'story'`, see "Voices, lip sync, music and the autoplayer" below). It still has no real rumble sound, and its skip shows no What happened card (`read` is not wired).
 - The school, fence, ground and sky are flat boxes and plain colour: no trees, no real surfaces, no light work yet (`docs/ENGINE.md`, "Trees, hills, ground and rocks").
 - The fence reads as a dark grey wall in the distance.
@@ -118,7 +118,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks with all three chapters:** `?test=audit` 0 for the yard, the lane and the road; `?test=flow` 0 (a missing visible change on the shoe task was found and fixed); `?test=layout` 0 at all four sizes. Driven end to end in a browser, no script errors. The surge camera first stood inside a shop and was moved to the pavement.
 
-**Stand-ins and faults, not fixed:** the coffin and crows are crude shapes (a box with wheels that do not show spin, crows with a cylinder neck); the crowd was 16 clones running on the spot (since 3 December 2026 it is 26 varied runners who trip, glance back and lose a hat: see "The crowd, Chapter 2's scenes and saved progress"); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
+**Stand-ins and faults, not fixed:** the coffin is a simple box on wheels (the owner likes it and asked for it to be left alone, 4 December 2026) and the far crows in the sky are built shapes; the crowd was 16 clones running on the spot (since 3 December 2026 it is 26 varied runners who trip, glance back and lose a hat: see "The crowd, Chapter 2's scenes and saved progress"); the road is boxes; Winnie runs with the shared Run clip and has not had the full character check; no score or sound under either scene beyond the short look sounds; no voices.
 
 **Still to do for Chapter 3:** a real coffin and crows modelled from sources (the crowd is done, 3 December 2026), the road built from 1970 photographs, sound and a score for the Surge, and the full rule-15 check on the crowd bodies.
 
@@ -132,7 +132,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks, four chapters:** `?test=audit` 0 for the yard, the lane, the road and the road with the four people on it (the audit now leaves out hidden parts with `shown: true`, since the dusk crows wait above the road until their look plays); `?test=flow` 0; `?test=layout` 0 at all four sizes. Driven end to end in a browser (talks, the sort quiz, the twist card, both looks, final stage), no script errors. The dusk shot first showed only the crows' heads over a roof edge, so they were moved to an awning and the camera re-aimed.
 
-**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the crows are the same crude shapes; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
+**Stand-ins and faults, not fixed:** the road is boxes and not a 1970 photograph; the wheel marks are thin dark strips; the four people stand still in their idle clip; there is no dusk sound bed or radio music; the sort quiz has four cards only; no voices.
 
 **Still to do for Chapter 4:** a believable dusk (graded sky, lit windows, long shadows), a real radio sound, the dusk look with a proper score, and voices.
 
@@ -146,7 +146,7 @@ These are 1966 recipes standing in for October 1970. **Stand-in, to be checked**
 
 **Checks, six chapters:** `?test=audit` 0 for all six; `?test=flow` 0 (all six chapters); `?test=layout` 0 at all four sizes. Chapters 5 and 6 driven end to end in a browser, no script errors. The newspaper page first faced the wrong way (the camera saw its back) and Mr Hinds stood in front of the radio; both fixed.
 
-**Stand-ins and faults, not fixed:** the crows are crude shapes (the flock in "The Sky" reads as dark boxes); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
+**Stand-ins and faults, not fixed:** the flock in "The Sky" is still built from solids and reads as dark shapes (the perched crows are the scan); the page, crate, radio and every place are boxes and not based on 1970 photographs; no voices; no score under any scene; Tiny and Mrs Wint are reused bodies not yet reviewed in full; Mrs Wint is `sel_crowdwoman66` and Tiny is Winnie's body with Winnie's face (they are never on screen together).
 
 ## Environmental polish, pass 1: ground, sky, light, trees and hills (2 December 2026)
 
