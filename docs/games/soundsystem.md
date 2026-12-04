@@ -184,3 +184,15 @@ Saved: `sources/dutty-artz-count-c-wizard-of-the-west-2011.txt` (a blog post by 
 1. Save source images and text for each look above (rule 3) and read the three "to check at source" items (Jones on the amplifier, Stolzoff 2000; Khouri on the plant; UNESCO's page).
 2. Fork the kit: copy `games/pirates-negril/` (or Xaymaca's, whichever is newest), rename, replace `content.js` (six chapters, journal, films, quiz), `steps.js` (the story table) and the places (a yard, a studio, a pressing plant, a Waterhouse yard).
 3. Build the places and the props; bodies; films and scores; voices through `tools/audio/<game>-cast.mjs`; then every check in `docs/TESTING.md`, section 5 (`audit`, `held`, `layout`, `cloth`, `walkers`, `skin`, the controls test, the story-voice test, the autoplayer, phone layout, full character sheets).
+
+## Build status (4 December 2026)
+
+**Built and checked** (folder `games/_soundsystem/`, not in the public build, not on the menu):
+- `engine/soundgame.js`: the shared listen-and-answer game, moved out of Nanny Town's horn game. Nanny now runs on it: Nanny's layout test 0, autoplayer chapters 1 to 4 pass, `npm test` passes.
+- The game forked from the Pirates of Negril kit, with Windrush's Kingston scenery. **Chapter 1, The Lane, is playable end to end**: two films, a talk, the amplifier look with its Low/Middle/High game (Skip always works), a carry, a name-board look, three talks. `?test=audit` reports 0 (FLOW, LAYOUT, AMBIENT, AUDIT, FACES); the autoplayer passes chapter 1 including the game. Looked at: the lane, the amplifier close-up, the game panel, the dance film.
+- Stand-ins, named: the three people use **borrowed Windrush bodies** (Samuel, Lionel, Celia); the lane, box, amplifier and name board are general pictures (no photograph found). `bpy` 5.3 installs in this container (`/tmp/bpyvenv`) but a new body build has not been tried, so no own bodies yet.
+- Not done: held, cloth, walkers and skin checks; phone layout; voices; scores; menu card; the journal's Atlas links are written but not yet link-checked.
+
+**Found while building: who may be shown.** The rule is that only people who have died are shown. Stanley Motta's birth and death years were not found in any source read (Wikipedia has both missing), and Count Machuki's death year (1995) rests on Wikipedia-derived pages only. Until the owner or a second source settles it, **Motta and Machuki are not built as people**: chapter 3 keeps Motta as a shop, a back-room door and a name. Dodd (d. 2004), Khouri (1917 to 2003, the National Library of Jamaica) are sourced; Reid's date is still to be checked.
+
+**Still to build:** chapters 2 to 7, the test pressing game (chapter 4; `engine/soundgame.js` already supports it), own bodies, films' scores and voices.
