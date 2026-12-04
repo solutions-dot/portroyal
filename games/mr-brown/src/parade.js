@@ -14,7 +14,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
-import { makeCrow, makeFlier } from './yard.js';
+import { makeCrow, makeFlier, whenCrow } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
 import { yardDog } from '../../../engine/dogs.js';
@@ -158,23 +158,81 @@ export function buildParade(root) {
   for (const sz of [-0.08, 0.08]) box(0.05, 0.34, 0.025, 0.78, 0.38, sz, spokeWood, coffin);
   box(0.62, 0.05, 0.16, 0.46, 0.55, 0, spokeWood, coffin);
   const crows = [];
-  /* a mourner's coat for a crow (the bird is 0.62 m tall, faces +z; its head and bill stand out of the collar, its legs below the hem): a lathed cloak, a white collar, two lapels and three brass buttons */
-  const coatFor = (colour) => {
-    const c = new THREE.Group(), cm = mat(colour, 0.85), prof = [[0.13, 0.135], [0.22, 0.15], [0.31, 0.172], [0.39, 0.16], [0.46, 0.12], [0.515, 0.08], [0.515, 0.0]].map(([y, r]) => new THREE.Vector2(r, y));
-    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), cm); body.scale.set(1.0, 1, 1.1); body.position.set(0, 0, -0.01); c.add(body);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 16), mat(0xeeeadf, 0.7)); collar.scale.z = 1.1; collar.position.set(0, 0.51, 0.0); c.add(collar);
-    for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.012), mat(colour === 0xb0362e ? 0x7d2018 : 0x14171f, 0.7)); lap.position.set(0.05 * sx, 0.37, 0.19); lap.rotation.set(-0.12, 0, -0.35 * sx); c.add(lap); }
-    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xc9a43a, 0.3, { metalness: 0.8 })); bt.position.set(0, 0.33 - i * 0.07, 0.205 - i * 0.004); c.add(bt); }
-    return c;
+  /* The three John Crows of the crowd's telling, dressed for a funeral: a coat cut to each bird's own shape, a top hat tipped on the crown of the head, and
+     rebuilt legs and feet gripping the lid (the scan's own feet were shredded, so the dressed birds use a copy cut off inside the coat: src/yard.js).
+     Everything is in the bird's own space (x right, y up from the feet, z forward; the bird is 0.62 tall) and is scaled with it.
+     The coat (owner, 4 December 2026: "the suits fitting a bit better") follows the scan's outline at every height (whenCrow gives it), 1.6 cm clear of the
+     feathers: open at the front for the neck, a high back and shoulders over the folded wings, cut away at the front and hanging in tails behind. */
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const NA = 48, NV = 18;
+  const coatGeo = (S) => {
+    const rows = S.rows.map((r) => ({ y: r.y, cx: r.cx, cz: r.cz, r: r.r.slice() })), NS = rows[0].r.length;
+    for (const R of rows) {   /* a direction the slice has no points in (the neck, left out on purpose, or a gap in the scan) takes its neighbours' reach */
+      const has = R.r.map((v) => v > 0.03); if (!has.some(Boolean)) continue;
+      for (let k = 0; k < NS; k++) if (!has[k]) { let a = 1, b = 1; while (!has[(k - a + NS) % NS]) a++; while (!has[(k + b) % NS]) b++; const ra = R.r[(k - a + NS) % NS], rb = R.r[(k + b) % NS]; R.r[k] = ra + (rb - ra) * a / (a + b); }
+      R.r = R.r.map((v, k) => Math.max(v, R.r[(k + 1) % NS], R.r[(k - 1 + NS) % NS]) * 0.5 + v * 0.5);   /* smoothed round, never pulled inside the feathers far */
+    }
+    const at = (y, th) => {   /* the reach of the body at height y in direction th, and the slice's middle */
+      const yy = Math.max(S.cut + 0.01, Math.min(rows[rows.length - 1].y, y)); let j = rows.findIndex((R) => R.y > yy); if (j < 1) j = j < 0 ? rows.length - 1 : 1;
+      const A = rows[j - 1], B = rows[j], f = Math.max(0, Math.min(1, (yy - A.y) / (B.y - A.y))), u = ((th / (2 * Math.PI)) * NS % NS + NS) % NS, k0 = Math.floor(u), k1 = (k0 + 1) % NS, g = u - k0;
+      const rA = A.r[k0] * (1 - g) + A.r[k1] * g, rB = B.r[k0] * (1 - g) + B.r[k1] * g;
+      return { r: rA * (1 - f) + rB * f, cx: A.cx * (1 - f) + B.cx * f, cz: A.cz * (1 - f) + B.cz * f };
+    };
+    /* each column of the coat: up the side from the hem to the shoulder line (WALL), then over the top in to a ring round the neck, laid on the height of
+       the back so the folded wings stay inside */
+    const WALL = 0.46, NC = 10, ring = { x: S.neck.x, y: Math.max(S.neck.y, 0.515), z: S.neck.z, rx: S.neckR + 0.012, rz: (S.neckR + 0.012) * 0.88 }, NR = NV + NC;
+    const pos = [], idx = [];
+    for (let i = 0; i <= NA; i++) { const th = (i / NA) * 2 * Math.PI, ath = Math.abs(Math.atan2(Math.sin(th), Math.cos(th)));
+      const hem = 0.085 - 0.045 * sstep(1.3, 2.7, ath);   /* cut away in front, tails behind */
+      let wx = 0, wy = 0, wz = 0;
+      for (let j = 0; j <= NV; j++) { const y = hem + (WALL - hem) * (j / NV), B = at(y, th);
+        const r = B.r + 0.016 + (y < S.cut + 0.03 ? (S.cut + 0.03 - y) * 0.3 : 0);   /* clear of the feathers; below the body the tails hang a little out */
+        wx = B.cx + Math.sin(th) * r; wy = y; wz = B.cz + Math.cos(th) * r; pos.push(wx, wy, wz); }
+      const nx = ring.x + Math.sin(th) * ring.rx, nz = ring.z + Math.cos(th) * ring.rz;
+      for (let j = 1; j <= NC; j++) { const f = j / NC, e = 1 - (1 - f) * (1 - f), x = wx + (nx - wx) * e, z = wz + (nz - wz) * e, line = wy + (ring.y - wy) * Math.sqrt(f);   /* up quickly over the shoulder, then level in to the collar */
+        const back = S.backAt(x, z), y = Math.max(line, back > 0 ? back + 0.018 : line) - (j === NC ? 0 : 0);
+        pos.push(x, j === NC ? Math.max(ring.y, y - 0.004) : y, z); } }
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = (i + 1) * (NR + 1) + j; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return { g, at };
   };
-  for (const [cx, big, coat, ry] of [[-0.55, 1.7, 0x1f2430, -0.75], [0.55, 1.7, 0x1f2430, -0.45], [0, 1.2, 0xb0362e, 0.05]]) {
-    const c = makeCrow(); c.scale.setScalar(big); c.position.set(cx, 0.86, cx === 0 ? 0.08 : 0); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from: the bare red heads, collars and buttons face you */
-    c.add(coatFor(coat));
-    if (big > 1.5) { const top = new THREE.Group(), hm = mat(0x111116, 0.5); const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), hm); cyl.position.y = 0.055; const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), hm); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.059, 0.059, 0.02, 14), mat(0x6b6b74, 0.6)); band.position.y = 0.012; top.add(cyl, brim, band); top.position.set(0, 0.6, 0.1); top.rotation.x = -0.25; c.add(top); }
+  const dressCrow = (c, S, colour, facing) => {
+    const cm = mat(colour, 0.8, { side: THREE.DoubleSide }), { g, at } = coatGeo(S), coat = new THREE.Mesh(g, cm); coat.name = 'crow coat'; c.add(coat);
+    const on = (th, y, out) => { const B = at(y, th); const r = B.r + 0.016 + out; return new THREE.Vector3(B.cx + Math.sin(th) * r, y, B.cz + Math.cos(th) * r); };
+    /* the lapels: silk facings laid on the coat from the collar down to the top button, wide at the top */
+    const fm = mat(facing, 0.45, { side: THREE.DoubleSide });
+    for (const sd of [-1, 1]) { const p = []; for (let j = 0; j <= 8; j++) { const y = 0.45 - j * 0.019, w = 0.3 * (1 - j / 8) + 0.03; const A = on(sd * 0.1, y, 0.007), B2 = on(sd * (0.1 + w), y, 0.007); if (sd < 0) p.push(B2, A); else p.push(A, B2); }
+      const lg = new THREE.BufferGeometry().setFromPoints(p), li = []; for (let j = 0; j < 8; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); lg.setIndex(li); lg.computeVertexNormals(); c.add(new THREE.Mesh(lg, fm)); }
+    /* a white shirt collar round the base of the neck, and three brass buttons down the front */
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(S.neckR + 0.006, S.neckR + 0.014, 0.034, 18, 1, true), mat(0xf2eee4, 0.7, { side: THREE.DoubleSide })); col.scale.z = 0.88; col.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.01, S.neck.z);   /* fitted round the neck as measured */
+    const shirt = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.007, 20), mat(0xf2eee4, 0.75, { side: THREE.DoubleSide })); shirt.rotation.x = -Math.PI / 2; shirt.scale.y = 0.88; shirt.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.022, S.neck.z); c.add(shirt);   /* the shirt closes the collar round the neck, so no gap shows inside it */ c.add(col);
+    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), mat(0xd9b444, 0.3, { metalness: 0.8 })); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
+    /* legs and feet: the pale, pinkish legs of a turkey vulture, three long front toes and a short back one, each with a dark claw, gripping the lid */
+    const legM = mat(0xcdb5a8, 0.85), claw = mat(0x2a2422, 0.5), B0 = at(S.cut + 0.02, 0);
+    for (const sd of [-1, 1]) { const fx = B0.cx + sd * 0.038, fz = B0.cz + 0.03;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.012, S.cut + 0.03, 8), legM); leg.position.set(fx, (S.cut + 0.03) / 2, fz - 0.01); leg.rotation.x = 0.12; c.add(leg);
+      for (const [a, len] of [[-0.5, 0.06], [0, 0.07], [0.5, 0.06], [Math.PI, 0.035]]) { const ya = a + sd * 0.12, toe = new THREE.Group(); toe.position.set(fx, 0.008, fz); toe.rotation.y = ya; c.add(toe);
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0075, len, 6), legM); t.rotation.x = Math.PI / 2 - 0.12; t.position.set(0, 0.002 + Math.sin(0.12) * len / 2, len / 2); toe.add(t);
+        const cl = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.018, 6), claw); cl.rotation.x = Math.PI / 2 + 0.6; cl.position.set(0, -0.001, len + 0.004); toe.add(cl); } }
+  };
+  /* a black silk top hat, sat on the crown of the head and tipped to one side (owner, 4 December 2026: "the hats should be tipping on their head") */
+  const topHat = () => { const h = new THREE.Group(), hm = mat(0x111116, 0.45);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.029, 0.068, 16), hm); crown.position.y = 0.036; h.add(crown);
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(0.032, 16), hm); lid.rotation.x = -Math.PI / 2; lid.position.y = 0.07; h.add(lid);
+    const brim = new THREE.Mesh(new THREE.LatheGeometry([[0.026, 0.002], [0.043, 0.0], [0.053, 0.005], [0.055, 0.009], [0.051, 0.006], [0.028, 0.005]].map(([x, y]) => new THREE.Vector2(x, y)), 18), mat(0x111116, 0.45, { side: THREE.DoubleSide })); h.add(brim);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0295, 0.0292, 0.014, 16, 1, true), mat(0x4a4a52, 0.5)); band.position.y = 0.011; h.add(band);
+    return h; };
+  const hatOn = (h, S, tip) => { h.position.set(S.crown.x - Math.sin(tip) * 0.012, S.crown.y - 0.022, S.crown.z - 0.006);   /* pushed down onto the crown and over toward the tipped side, so the low edge of the brim rests on the head */ h.rotation.set(-0.2, 0, tip); h.userData.rest = { y: h.position.y, z: h.position.z, rx: -0.2, rz: tip }; };
+  const hats = [];
+  /* two tall crows in black and, in front of them, the Little Crow in red (owner, 4 December 2026: "red one is hard to make out": it now stands at the front
+     edge of the lid, larger than before, in a brighter red with black facings) */
+  for (const [cx, cz, big, coat, facing, ry, tip] of [[-0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.75, 0.5], [0.5, -0.1, 1.7, 0x1c2029, 0x050608, -0.45, -0.45], [0.02, 0.16, 1.4, 0xd0372b, 0x0b0b0d, 0.05, 0.5]]) {
+    const c = makeCrow({ dressed: true }); c.scale.setScalar(big); c.position.set(cx, 0.86, cz); c.rotation.y = ry;   /* turned toward the south pavement, where the tale is watched from */
+    const h = topHat(); c.add(h); hats.push(h);
+    whenCrow((S) => { dressCrow(c, S, coat, facing); hatOn(h, S, tip); });
     coffin.add(c); crows.push(c);
   }
-  /* the Little Crow (red coat, in the middle) takes off its hat and nods, the others turn to look */
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.11, 14), mat(0x14141a)); hat.position.set(0, 0.66, 0.1); hat.rotation.x = -0.25; crows[2].add(hat);
+  const hat = hats[2];   /* the Little Crow lifts his hat and nods: "Excuse me. Do you know Mr Brown?" */
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
   const shoe = new THREE.Group(); shoe.position.set(22, ROAD_Y, 1.5); g.add(shoe);
@@ -210,7 +268,8 @@ export function buildParade(root) {
   const crowdRoot = new THREE.Group(); g.add(crowdRoot);   /* the game puts the running crowd in here */
   const reveal = {
     tale: (k) => { coffin.visible = k > 0.01 && k < 0.995; coffin.position.set(24 - 16 * k, ROAD_Y + 0.016, -0.4);   /* the tyres reach 1.5 cm below the axle line, so the whole coffin stands 2.8 cm up and the wheels rest on the road */ coffin.rotation.y = 0; for (const w of wheels) w.rotation.y = -k * 28;
-      { const hd = crows[2].getObjectByName('head'); if (hd) hd.rotation.z = Math.sin(k * Math.PI * 3) * 0.3; } hat.visible = k < 0.55 || k > 0.8; },
+      { const up = sstep(0.55, 0.62, k) - sstep(0.74, 0.8, k), R = hat.userData.rest; crows[2].rotation.x = 0.14 * up;   /* the hat comes up off the head and forward, brim to you, while he bows; then back on */
+        if (R) { hat.position.y = R.y + 0.13 * up; hat.position.z = R.z + 0.07 * up; hat.rotation.x = R.rx + 0.9 * up; hat.rotation.z = R.rz * (1 - up); } } },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
     dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; c.userData.fl.visible = t < 0.999; c.userData.real.visible = t >= 0.999; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (i === 1) c.rotation.y = Math.PI + 1.3 * (1 - Math.max(0, Math.min(1, (k - 0.6) * 3)));   /* the middle one looks along the roof, then turns its whole body to look at you */ }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
