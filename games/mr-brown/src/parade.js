@@ -93,6 +93,9 @@ export function buildParade(root) {
     const wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.SRGBColorSpace; const wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     for (const [wx, wz, ry] of [[-14, -2.3, Math.PI / 2], [12, 2.3, -Math.PI / 2]]) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), wm); w2.rotation.set(-Math.PI / 2, 0, ry + Math.PI / 2 * 0); w2.rotation.z = ry; w2.position.set(wx, 0.03, wz); w2.userData.noAudit = true; g.add(w2); }
     for (const side of [-1, 1]) { const line = box(70, 0.01, 0.1, -4, 0.025, side * 3.45, bay); line.userData.noAudit = true; for (let k = 0; k < 24; k++) { const t = box(0.1, 0.01, 1.0, -34 + k * 3.0, 0.025, side * 3.95, bay); t.userData.noAudit = true; } }   /* the bay line and its short cross lines, one every three metres */ }
+  /* a zebra crossing between the bay lines (white bars across the road, as on the 1960s Kingston streets), with a stop line on each side */
+  { const zb = mat(0xe8e6de, 0.9); for (let k = 0; k < 9; k++) { const t = box(0.45, 0.01, 6.0, -25 + k * 0.9, 0.025, 0, zb); t.userData.noAudit = true; }
+    for (const sz of [-1, 1]) { const t = box(0.3, 0.01, 3.0, -26.2, 0.025, sz * 1.5, zb); t.userData.noAudit = true; const u = box(0.3, 0.01, 3.0, -16.8, 0.025, sz * 1.5, zb); u.userData.noAudit = true; } }
   /* utility poles with wires along both sides of the road, on the kerb between the pillars */
   for (const [side, xs] of [[-1, [-33.2, -14.2, 4.8, 23.8]], [1, [-23.7, -4.7, 14.3, 31]]]) {
     const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * 4.32); g.add(pl); wall(px - 0.2, side * 4.32 - 0.2, px + 0.2, side * 4.32 + 0.2); pl.updateMatrixWorld(true); return pl; });
