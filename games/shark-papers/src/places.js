@@ -18,6 +18,7 @@ import { createSea, gulls } from "../../../engine/sea.js";
 import { rowBoat, rowStroke, tossOars } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
+import { sashWindow } from "../../../engine/house-detail.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 import { buildCask } from "../../../engine/cask.js";
 
@@ -966,14 +967,18 @@ function quay() {
       box(0.06, 2.7, 0.1, S.SM.iron, x, 1.35, -d / 2 - 0.05, g);
       for (const y of [0.6, 2.0]) for (const s of [-1, 1]) box(0.7, 0.05, 0.02, S.SM.iron, x + s * 0.6, y, -d / 2 - 0.08, g);
     }
-    for (let x = -w / 2 + 2; x < w / 2 - 1; x += 4) {
+    /* sash windows (engine/house-detail.js sashWindow), six over six, in cut-stone surrounds with a stone sill and a stone keystone over a flat
+       brick arch; louvred shutters painted green on strap hinges, some open on their holdbacks, some half or wholly shut against the sun */
+    for (let x = -w / 2 + 2, k = 0; x < w / 2 - 1; x += 3, k++) {
       if (doors.some((dx) => Math.abs(dx - x) < 1.6)) continue;
-      const sw = W.shutterWindow(0.9, 1.2, 0.5);
-      sw.position.set(x, h - 1.5, -d / 2 - 0.02);
+      const r = Math.abs(Math.sin(x * 12.9 + w * 7.7 + h)), wy = h - 1.9, wh = 1.7;
+      const sw = sashWindow(1.0, wh, { lining: STONE, mode: r < 0.5 ? "open" : r < 0.75 ? "half" : "closed", lift: r > 0.3 && r < 0.45 ? 0.45 : 0, shutter: 0x48604a, paint: 0xe6dfcd });
+      sw.position.set(x, wy, -d / 2);
       sw.rotation.y = Math.PI;
       g.add(sw);
-      box(1.2, 0.08, 0.16, STONE, x, h - 2.14, -d / 2 - 0.08, g);   /* a stone sill */
-      box(1.2, 0.16, 0.06, STONE, x, h - 0.82, -d / 2 - 0.03, g);   /* and a flat lintel */
+      box(1.42, 0.08, 0.24, STONE, x, wy - wh / 2 - 0.14, -d / 2 - 0.12, g);   /* a stone sill */
+      mesh(dress(new THREE.BoxGeometry(1.5, 0.26, 0.05), 0.9), BRICK, x, wy + wh / 2 + 0.24, -d / 2 - 0.025, g);   /* a flat arch of brick */
+      box(0.22, 0.3, 0.08, STONE, x, wy + wh / 2 + 0.25, -d / 2 - 0.04, g);   /* and its keystone */
     }
     return g;
   };
@@ -989,6 +994,12 @@ function quay() {
   for (const [x, z, h, s] of [[-30, 20, 8, 3], [-13, 24.5, 9, 4], [9, 24.6, 7.5, 5], [27, 21, 8.5, 6], [36, 25, 9.5, 7], [-38, 26, 8.6, 8]]) add(Q, palm(h, s), x, z);
   for (const [x, w, h, c, sh] of [[-26, 9, 4, 0xf4ead4, true], [-8, 12, 5, 0xeadcbc, false], [14, 10, 4.4, 0xfaf0dc, true], [32, 12, 5.4, 0xe4d0aa, false]]) {
     mesh(dress(new THREE.BoxGeometry(w, h, 7), 1.6), PLASTER(c), x, h / 2, 30, Q.group);   /* limewashed houses */
+    for (let wx = -w / 2 + 1.5; wx < w / 2 - 1; wx += 2.6) {   /* their upper windows, seen over the yard wall (engine/house-detail.js) */
+      const r = Math.abs(Math.sin(wx * 9.1 + x * 3.3)), sw = sashWindow(0.8, 1.25, { lining: STONE, depth: 0.08, mode: r < 0.55 ? "open" : r < 0.8 ? "half" : "closed", shutter: r < 0.3 ? 0x6a4a34 : 0x4e6a50, panes: [3, 2] });
+      sw.position.set(x + wx, h - 1.25, 30 - 3.5);
+      sw.rotation.y = Math.PI;
+      Q.group.add(sw);
+    }
     const rf = roof(w, 7, 1.8, 0.4, sh ? SHINGLES : TILES);
     rf.position.set(x, h, 30);
     Q.group.add(rf);
