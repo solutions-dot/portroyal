@@ -19,7 +19,6 @@ export const REAL = {
   mini: { file: 'car_mini' },
   vwBeetle: { file: 'car_beetle', paint: true, lamps: [[1.7, 0.7, 0.55, 0.095], [1.7, 0.7, -0.55, 0.095]] },   /* lamps: [x, y, z, radius] headlamps added (the model's lenses are black glass) */
   morrisOxford: { file: 'car_oxford', vpaint: { body: [1, 0.97, 0.81], glass: [[0.81, 0.78, 0.65], [0.39, 0.35, 0.22]] } },
-  austin1100: { file: 'car_austin1100', vpaint: true },   /* coloured by shape when packed (tools/vehicles/pack_cars.mjs classify) */
   roverP4: { file: 'car_roverp4', vpaint: true },   /* vpaint: the body is the most common vertex colour and is repainted; near greys become glass; tyres, chrome and lamps keep theirs */
   buick1950: { file: 'car_buick', paint: true },
   packard1956: { file: 'car_packard', paint: true },

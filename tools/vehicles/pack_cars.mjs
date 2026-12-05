@@ -22,7 +22,6 @@ export const CARS = {
   packard: { file: 'american-sedan-packard-1955', L: 5.4, yaw: 0, paint: ['body'], glass: ['glass', 'headlight', 'tail_light'], tris: 14000 },
   beetle: { file: 'vw-beetle-1963', L: 4.07, yaw: 0, paint: ['VOCHO'], glass: ['glass'], tris: 34000 },
   oxford: { file: 'hindustan-ambassador', L: 4.3, yaw: 0, paint: [], glass: [], tris: 12000 },
-  austin1100: { file: 'austin-morris-1100', L: 3.55, yaw: 0, paint: [], glass: [], tris: 14000, classify: { H: 1.35, W: 1.5, wheelR: 0.28 } },
   roverp4: { file: 'rover-p4-1960', L: 4.7, yaw: 0, paint: [], glass: [], tris: 9000 },
   hiacevan: { file: 'toyota-hiace-2013', L: 4.7, yaw: 0, paint: ['base'], glass: ['window'], tris: 9000 },
 };

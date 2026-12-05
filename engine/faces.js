@@ -69,8 +69,8 @@ function clothes(m) { const c = []; m && m.traverse((o) => { if (o.isMesh && o.v
 function alike(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) { const x = a[i], y = b[i], d = Math.abs((x >> 16) - (y >> 16)) + Math.abs(((x >> 8) & 255) - ((y >> 8) & 255)) + Math.abs((x & 255) - (y & 255)); if (d > 60) return false; } return true; }
 export function faceCheck(people, { near = 2.5, dist = null } = {}) {
   const lines = [], ps = people.filter((n) => n && (n.face || n.bodyId || n.m) && !(n.m && n.m.visible === false && !n.hidden));
-  const F = ps.map((n) => (n.face || n.bodyId ? faceOf(n.face || n.bodyId) : skinShape(n.m))), C = ps.map((n) => n.cols || clothes(n.m)), B = ps.map((n) => (n.still ? [n.x, n.z, n.x, n.z] : reachOf(n))), H = ps.map((n) => n.scale || (n.m ? n.m.scale.y : 1) || 1);
-  const name = (n) => n.id || n.base || n.face || '?';
+  const faceName = (v) => (typeof v === 'string' && v ? v : null), F = ps.map((n) => { const f = faceName(n.face) || faceName(n.bodyId); return f ? faceOf(f) : skinShape(n.m); })   /* a face given as a name; anything else (a body's talking-face data, which some games keep in userData.face) falls back to the body's skin shape. Before 5 December 2026 an object here made every Port Royal person one face, "[object Object]" */, C = ps.map((n) => n.cols || clothes(n.m)), B = ps.map((n) => (n.still ? [n.x, n.z, n.x, n.z] : reachOf(n))), H = ps.map((n) => n.scale || (n.m ? n.m.scale.y : 1) || 1);
+  const name = (n) => n.id || n.base || faceName(n.face) || '?';
   for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
     if (!F[i] || F[i] !== F[j]) continue; if (ps[i].who && ps[i].who === ps[j].who) continue;
     if (Math.max(H[i], H[j]) / Math.min(H[i], H[j]) > 1.12) continue;   /* a grown-up and a child */
