@@ -106,7 +106,7 @@ export function rowBoat(o = {}) {
       for (const side of [1, -1]) { const m = new THREE.Mesh(g, o.timber); m.rotation.order = 'YXZ'; m.position.set(px, sheer(s) + 0.062, side * (half(s) + 0.004)); m.userData.side = side; m.userData.grip = -IN + 0.06; group.add(m); oars.push(m); pair.push(m);
         /* where the oar stands when it is tossed (tossOars): the handle on the bottom boards beside the rower, the blade straight up; the hand holds it at the height of his lap */
         const tz = side * Math.max(0.28, Math.min(0.42, halfAt(px, boards + 0.2) - 0.12)), ty = boards + 0.02 + IN;
-        Object.assign(m.userData, { pin: m.position.clone(), toss: new THREE.Vector3(px, ty, tz), tossHand: seatTop + 0.32 - ty, hand: m.userData.grip, IN, out: OL - IN }); }
+        Object.assign(m.userData, { pin: m.position.clone(), toss: new THREE.Vector3(px, ty, tz), tossHand: seatTop + 0.32 - ty, handY: seatTop + 0.32, hand: m.userData.grip, IN, out: OL - IN }); }
       rowers.push({ seat, pinX: px, oars: pair }); }
     rowStroke({ userData: { oars } }, 0, false); }
   else if (o.oars !== 'none') { /* shipped: lying on the thwarts, blades toward the bow */
@@ -171,7 +171,8 @@ export function tossOars(boat, k = 1) {
     m.rotation.x += (-Math.PI / 2 - m.rotation.x) * k2; m.rotation.y += ((u.side > 0 ? 0 : Math.PI) - m.rotation.y) * k2;
     _e.copy(m.rotation); const d = _d.set(0, 0, 1).applyEuler(_e);
     m.position.set(gx + u.IN * d.x, gy + u.IN * d.y, gz + u.IN * d.z);
-    u.hand = (u.handRow ?? u.grip) + (u.tossHand - (u.handRow ?? u.grip)) * k2; }
+    /* the hand stays at the height of his lap while the oar tilts up and the handle comes down: its place along the oar is where that height crosses it (never nearer the handle than the grip) */
+    const h0 = (u.handRow ?? u.grip) + u.IN; u.hand = Math.max(h0, Math.min(u.IN + 0.1, (u.handY - gy) / Math.max(d.y, 0.25))) - u.IN; }
 }
 
 /* ---------- small helpers for the boats below: everything painted is one mesh with vertex colours on a shared material.
