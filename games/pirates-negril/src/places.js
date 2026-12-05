@@ -867,7 +867,7 @@ function quay() {
     }
     for (let x = -w / 2 + 2; x < w / 2 - 1; x += 4) {
       if (doors.some((dx) => Math.abs(dx - x) < 1.6)) continue;
-      const sw = W.shutterWindow(0.9, 1.2, 0.5);
+      const sw = W.shutterWindow(0.9, 1.2, 0.5, { bars: true });   /* a storehouse window: barred, its shutters open by day */
       sw.position.set(x, h - 1.5, -d / 2 - 0.02);
       sw.rotation.y = Math.PI;
       g.add(sw);

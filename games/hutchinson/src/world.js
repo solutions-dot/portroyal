@@ -1,6 +1,7 @@
 /* Stone, timber and rock: the builders the places are made from. Each returns a THREE.Group standing on y = 0 at its own origin.
    What each is modelled on, and what is a general picture, is in docs/games/hutchinson.md ("Places"). */
 import * as THREE from "three";
+import { shutterWindow as engineShutterWindow } from "../../../engine/house-detail.js";
 import { leafCrownGeo, leafMat } from "../../../engine/flora.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { makeDoor } from "../../../engine/door.js";
@@ -76,23 +77,10 @@ export function fieldWall(len, h = 1.1, seed = 3) {
   }
   return g;
 }
-/* a small shuttered window in a thick stone wall, facing +z: a dark opening, a timber frame, two board shutters (open or shut) */
-export function shutterWindow(w = 0.8, h = 1.0, open = 0) {
-  const g = grp();
-  box(w, h, 0.06, WM.dark, 0, 0, 0.0, g);
-  for (const [fw, fh, fx, fy] of [[w + 0.16, 0.08, 0, h / 2 + 0.04], [w + 0.16, 0.08, 0, -h / 2 - 0.04], [0.08, h, -w / 2 - 0.04, 0], [0.08, h, w / 2 + 0.04, 0]]) box(fw, fh, 0.09, WM.woodDark, fx, fy, 0.015, g);
-  g.userData.leaves = [];
-  for (const s of [-1, 1]) {
-    const hinge = grp(g, (s * w) / 2, 0, 0.05);
-    box(w / 2 - 0.01, h - 0.02, 0.035, WM.wood, (-s * w) / 4, 0, 0, hinge);
-    hinge.rotation.y = s * open * 2.2;
-    hinge.userData.side = s;
-    g.userData.leaves.push(hinge);
-  }
-  g.userData.swing = (k) => {
-    for (const l of g.userData.leaves) l.rotation.y = l.userData.side * k * 2.2;
-  };
-  return g;
+/* a small shuttered window in a thick stone wall, facing +z: the engine's (engine/house-detail.js shutterWindow: a frame and sill, a dark opening,
+   board shutters on ledges with strap hinges and pintles), in this game's materials. userData.leaves and swing(k) open the shutters. */
+export function shutterWindow(w = 0.8, h = 1.0, open = 0, o = {}) {
+  return engineShutterWindow(w, h, { open, wood: WM.wood, frame: WM.woodDark, dark: WM.dark, iron: WM.iron, ...o });
 }
 /* a hipped roof of wooden shingles over a w by d block, its eaves a little wider than the walls */
 export function hipRoof(w, d, rise = 1.9, over = 0.35) {

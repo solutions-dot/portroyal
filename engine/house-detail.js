@@ -20,6 +20,12 @@
                                                        shutters on strap hinges (o.mode 'open' with iron holdbacks, 'half', 'closed' or null).
                                                        o.paint, o.shutter (colours), o.lining (the surround's material), o.depth (how far the
                                                        surround stands out). About five meshes.
+   shutterWindow(w, h, o)                              a window in a thick wall with two board shutters, facing +z, its middle on the wall face:
+                                                       an oak frame with a projecting sill, a dark opening, shutters of three boards on two ledges
+                                                       hung on long strap hinges with pintles. o.open (0 shut, 1 wide), o.glazing ('none', 'casement':
+                                                       leaded panes in a mullioned frame, 'sash': glazing bars), o.bars (iron bars in the opening),
+                                                       o.wood, o.frame, o.dark, o.iron (materials). userData.leaves (the two hinged leaves) and
+                                                       userData.swing(k) open them, for a look that throws the shutters back.
    glassMat({ tint, opacity })                         window glass that reads as glass: dark, slightly see-through, glossy.
    lace({ ground })                                    net or lace curtain: a soft see-through pattern for a plane.
    sway(mesh, { amp, speed, seed })                    returns a tick(t) that moves a curtain plane's lower edge as if in a breeze (its
@@ -241,5 +247,39 @@ export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5
   g.add(new THREE.Mesh(back, once('sashDark', () => new THREE.MeshBasicMaterial({ color: 0x0b0907 }))));
   const glass = new THREE.Mesh(mergeGeometries(glassG), glassMat({ tint: 0x6f8790, opacity: 0.55 })); glass.renderOrder = 1; g.add(glass);
   g.userData.surround = lw; g.userData.depth = depth;
+  return g;
+}
+
+/* a window in a thick wall with two board shutters that swing (see the list at the top). Used by every game that had its own copy of
+   shutterWindow in world.js (Hutchinson, Morant Bay, The Pirates of Negril, Rose Hall, Tacky, The Shark Papers, Sound System, Xaymaca). */
+export function shutterWindow(w = 0.8, h = 1.0, { open = 0, glazing = 'none', bars = false, wood = null, frame = null, dark = null, iron = null } = {}) {
+  const g = new THREE.Group(), W_ = wood || solid(0x6e5238, 0.95), F_ = frame || solid(0x3b2a1e, 0.95), I_ = iron || solid(0x2b2d31, 0.6), D_ = dark || once('swDark', () => new THREE.MeshBasicMaterial({ color: 0x050505 }));
+  const merged = (parts, mat, parent = g) => { const m = new THREE.Mesh(mergeGeometries(parts), mat); parent.add(m); return m; };
+  const bx = (arr, sx, sy, sz, x, y, z) => { const b = new THREE.BoxGeometry(sx, sy, sz); b.translate(x, y, z); arr.push(b); };
+  const dk = new THREE.BoxGeometry(w, h, 0.06); g.add(new THREE.Mesh(dk, D_));
+  /* the frame: head and jambs standing proud of the wall, and a sill that sheds the rain */
+  const FR = [];
+  bx(FR, w + 0.16, 0.08, 0.09, 0, h / 2 + 0.04, 0.015); bx(FR, 0.08, h, 0.09, -w / 2 - 0.04, 0, 0.015); bx(FR, 0.08, h, 0.09, w / 2 + 0.04, 0, 0.015);
+  bx(FR, w + 0.26, 0.06, 0.18, 0, -h / 2 - 0.03, 0.06);
+  const GL = [], IR = [];
+  if (glazing !== 'none') {   /* glass set back in the opening, behind its bars */
+    const gl = new THREE.PlaneGeometry(w, h); gl.translate(0, 0, 0.035); GL.push(gl);
+    if (glazing === 'casement') { bx(FR, 0.06, h, 0.05, 0, 0, 0.04); bx(FR, w, 0.05, 0.05, 0, h * 0.18, 0.04); for (let i = 1; i < 6; i++) bx(IR, w, 0.006, 0.01, 0, -h / 2 + h * i / 6, 0.042); for (let i = 1; i < 4; i++) bx(IR, 0.006, h, 0.01, -w / 2 + w * i / 4, 0, 0.042); }
+    else { for (let i = 1; i < 3; i++) bx(FR, 0.02, h, 0.03, -w / 2 + w * i / 3, 0, 0.04); for (let j = 1; j < 4; j++) bx(FR, w, j === 2 ? 0.04 : 0.02, 0.03, 0, -h / 2 + h * j / 4, 0.04); }
+  }
+  if (bars) for (let i = 1; i < 4; i++) { const b = new THREE.CylinderGeometry(0.012, 0.012, h, 6); b.translate(-w / 2 + w * i / 4, 0, 0.06); IR.push(b); }
+  for (const s of [-1, 1]) for (const y of [h / 2 - 0.15, -h / 2 + 0.15]) bx(IR, 0.03, 0.05, 0.03, s * (w / 2 + 0.06), y, 0.07);   /* the pintles the hinges turn on */
+  merged(FR, F_); if (GL.length) { const gm = merged(GL, glassMat({ tint: 0x55666c, opacity: 0.6 })); gm.renderOrder = 1; } merged(IR, I_);
+  /* the leaves: three boards with a gap between, two ledges behind, two long strap hinges in front */
+  g.userData.leaves = [];
+  for (const s of [-1, 1]) {
+    const hinge = new THREE.Group(); hinge.position.set((s * w) / 2, 0, 0.05); g.add(hinge);
+    const lw = w / 2 - 0.01, cx = (-s * w) / 4, B = [], H = [], bw = lw / 3;
+    for (let j = 0; j < 3; j++) bx(B, bw - 0.008, h - 0.02, 0.03, cx - lw / 2 + bw * (j + 0.5), 0, 0);
+    for (const y of [h / 2 - 0.18, -h / 2 + 0.18]) { bx(B, lw - 0.03, 0.08, 0.02, cx, y, -0.024); bx(H, lw * 0.7, 0.035, 0.008, s * 0.0 + (-s) * lw * 0.35, y, 0.02); bx(H, 0.025, 0.025, 0.012, (-s) * lw * 0.68, y, 0.022); }
+    merged(B, W_, hinge); merged(H, I_, hinge);
+    hinge.rotation.y = s * open * 2.2; hinge.userData.side = s; g.userData.leaves.push(hinge);
+  }
+  g.userData.swing = (k) => { for (const l of g.userData.leaves) l.rotation.y = l.userData.side * k * 2.2; };
   return g;
 }
