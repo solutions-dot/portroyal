@@ -9,7 +9,6 @@ import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
-import { loftSkin } from "../../../engine/loft.js";
 import { vnoise, fbm } from "../../../engine/ridges.js";
 import * as W from "./world.js";
 import { makeDoor } from "../../../engine/door.js";
