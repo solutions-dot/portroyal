@@ -17,6 +17,7 @@ import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
 import { coffinHolder, bikeHolder } from './props.js';
 import { buildLandmarks } from './landmarks.js';
+import { waterMaterial } from '../../../engine/water.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { batchStill } from '../../../engine/batch.js';
 
@@ -30,30 +31,35 @@ export function buildParade(root) {
   const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, ROAD_Y, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
   box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
-  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0a9b8, 0x8fd0c4, 0xf3d56e, 0xa9c6ee, 0xf4efe2, 0xd96a52, 0xa6cf8f, 0xe3a566, 0xc9a8e0, 0x7fb5c9], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
+  const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0e6cc, 0xf4efe2, 0xeadfc0, 0xf0a9b8, 0xe3d3a8, 0xa9c6ee, 0xf4efe2, 0xf3d56e, 0xeee2c4, 0x8fd0c4], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* the shop rows, modelled on photographs of downtown Kingston (National Library of Jamaica: King Street and Barry Street, item 6973; King Street with
      its arcades, item 1105; King Street looking south about 1965, item 1713; Orange and Charles Streets in 1973, item 5650): two-storey commercial
      blocks whose upper floor runs out over the pavement on a row of square plastered pillars (a covered walk), some with an open balcony and a
      balustrade over the walk, and single-storey shops with a flat concrete canopy and a parapet. Painted trade names on the fascia over the walk,
      canvas awnings on the upper windows, roll shutters below. Only trades are named: no business names are invented and no real brands shown. */
   const FACE = 6.35, COL = 4.65, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
-  const walk = new THREE.Mesh(new THREE.PlaneGeometry(72, FACE - 4.4), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
-  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-4, 0.013, side * (4.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - 4.4), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
+  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (4.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
   const TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
   const sash = (w, h) => { const o = new THREE.Group(); box(w + 0.14, h + 0.14, 0.05, 0, 0, 0, trim, o); box(w, h, 0.03, 0, 0, 0.02, mat(0x2a3036, 0.35, { metalness: 0.2 }), o); box(w, 0.04, 0.05, 0, 0, 0.04, trim, o); box(0.04, h, 0.05, 0, 0, 0.04, trim, o); return o; };
   const canvasAwning = (w, colour) => { const o = new THREE.Group(), a = box(w, 0.03, 0.7, 0, 0, 0.32, mat(colour, 0.9), o); a.rotation.x = 0.55; return o; };   /* a plain canvas blind over an upper window (6973) */
   for (let i = 0; i < 7; i++) for (const side of [-1, 1]) {
-    const x = -36 + i * 9.5, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
+    const x = -36 + i * 9.2, w = 9, z = side * (FACE + 3.25), fz = side * FACE, ry = side > 0 ? Math.PI : 0, k2 = i * 2 + (side > 0 ? 1 : 0);
     const type = (i === 5 && side > 0) || k2 % 5 === 2 ? 'canopy' : k2 % 3 === 1 ? 'balcony' : 'walk';
-    const WALLKIND = ['plaster', 'plaster', 'brick', 'plaster', 'stone', 'plaster', 'plaster', 'brick', 'plaster', 'stone'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
-    const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'stone' ? 0xdad6c8 : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
-    const upTint = cols[(k2 * 3 + 5) % cols.length], plUp = WALLKIND === 'plaster' ? buildingMat('plaster', { tint: upTint }) : pl;   /* the floor above is painted its own colour */
+    const WALLKIND = ['render', 'block', 'brick', 'stucco', 'ashlar', 'render', 'stucco', 'brick', 'block', 'rubble'][(k2 * 3) % 10];   /* painted plaster, bare old brick and stone, so the walls are not one texture */
+    const tint = WALLKIND === 'brick' ? [0xe7cdbd, 0xd9b8a4][k2 % 2] : WALLKIND === 'ashlar' || WALLKIND === 'rubble' ? 0xe4dccb : cols[(k2 * 3 + 1) % cols.length], pl = buildingMat(WALLKIND, { tint });
+    const upTint = cols[(k2 * 3 + 5) % cols.length], plUp = ['render', 'stucco', 'block'].includes(WALLKIND) ? buildingMat(WALLKIND === 'block' ? 'render' : WALLKIND, { tint: upTint }) : pl;   /* the floor above is painted its own colour */
     const tall = type === 'canopy' ? 3.7 : H1 + H2;
     const sb = box(w, tall, 6.5, x, tall / 2, z, pl); sb.geometry = worldUV(sb.geometry, 2.4); wall(x - w / 2, z - 3.25, x + w / 2, z + 3.25);
     const par = box(w + 0.1, 0.55, 0.25, x, tall + 0.27, fz + side * 0.1, pl); par.geometry = worldUV(par.geometry, 2.4); box(w + 0.24, 0.1, 0.34, x, tall + 0.05, fz + side * 0.1, trim);   /* the parapet and its cornice */
     const r = box(w + 0.2, 0.14, 6.2, x, tall + 0.1, z + side * 0.2, zinc); r.geometry = roofUV(r.geometry, 0.8, 1.2);   /* a low zinc roof behind the parapet */
     const sh = rollShutter(3.2, 2.5, [1, 0.55, 1, 0.8, 1, 0.4, 1][i % 7]); sh.position.set(x - 1.6, 1.25, fz - side * 0.12); sh.rotation.y = ry; g.add(sh);   /* a ribbed metal roll shutter, some half up */
-    const sw = (i + (side > 0 ? 1 : 0)) % 2 ? shopWindow(2.0, 1.3) : louvreWindow(1.6, 1.1, { frame: 0x3f6b4a }); sw.position.set(x + 2.4, 1.6, fz - side * 0.08); sw.rotation.y = ry; g.add(sw);
+    const sw = (i + (side > 0 ? 1 : 0)) % 2 ? shopWindow(2.3, 1.4) : louvreWindow(1.9, 1.2, { frame: 0x3f6b4a }); sw.position.set(x + 2.75, 1.5, fz - side * 0.08); sw.rotation.y = ry; g.add(sw);
+    /* the shop door (4 December 2026, owner: "how comes these stores dont have doors or windows"): a timber panel door between the shutter and the window, a
+       step in front of it, and a small louvred window at the far end of the front */
+    const sd = panelDoor(0.95, 2.15, [0x3f6b4a, 0x7a2f2a, 0x2f4f6e, 0x5a4630][k2 % 4]); sd.position.set(x + 0.72, 1.08, fz - side * 0.08); sd.rotation.y = ry; g.add(sd);
+    const stp = box(1.25, 0.1, 0.4, x + 0.72, 0.05, fz - side * 0.2, conc); stp.userData.noAudit = true;
+    const lw = louvreWindow(0.8, 1.1, { frame: 0x3f6b4a }); lw.position.set(x - 3.85, 1.7, fz - side * 0.08); lw.rotation.y = ry; g.add(lw);
     const sg = tradeSign(3.4, 0.55, [0xd9c27a, 0x9fb9a6, 0xc98a7a, 0x8fa6c4, 0xe6dcc0][k2 % 5], TRADES[k2 % TRADES.length]); sg.rotation.y = ry; g.add(sg);   /* a painted sign naming the trade only */
     if (type === 'canopy') {   /* a single-storey shop with a flat concrete canopy over the pavement (Orange Street, 1973) and its name on the parapet */
       box(w, 0.12, FACE - 4.55, x, 2.98, side * (FACE + 4.55) / 2, conc); sg.position.set(x - 1.6, tall + 0.27, fz - side * 0.0);
@@ -63,6 +69,15 @@ export function buildParade(root) {
     for (const cx of [-4.2, -1.4, 1.4, 4.2]) { box(0.3, H1, 0.3, x + cx, H1 / 2, side * COL, pl); box(0.4, 0.12, 0.4, x + cx, 0.06, side * COL, trim); wall(x + cx - 0.17, side * COL - 0.17, x + cx + 0.17, side * COL + 0.17); }
     box(w, 0.5, 0.34, x, H1 + 0.25, side * COL, pl); sg.position.set(x - 1.6, H1 + 0.25, side * COL - side * 0.18);
     box(w, 0.16, FACE - COL + 0.15, x, H1 + 0.08, side * (FACE + COL) / 2, conc);   /* the walk's ceiling and the floor above */
+    /* the blue dado: the lower wall of the covered walk and the foot of each pillar painted pale blue under the cream above, as the arcades in the 1960s Kingston
+       film frames (docs/games/mr-brown.md); a thin white line caps it */
+    const dado = mat([0x86a9bd, 0x7fb0a8, 0x9bb4c8][k2 % 3], 0.9);
+    box(w, 1.0, 0.05, x, 0.5, fz - side * 0.07, dado); box(w, 0.04, 0.07, x, 1.02, fz - side * 0.07, trim);
+    for (const cx of [-4.2, -1.4, 1.4, 4.2]) { box(0.33, 1.0, 0.33, x + cx, 0.5, side * COL, dado); box(0.35, 0.04, 0.35, x + cx, 1.02, side * COL, trim); }
+    /* round arches: between the pillars the beam is carried on a round arch, the wall above it filling the corners (the covered walks in the film frames) */
+    { const sh = new THREE.Shape(); sh.moveTo(-1.25, 0); sh.lineTo(-1.25, 0.9); sh.lineTo(1.25, 0.9); sh.lineTo(1.25, 0); sh.absellipse(0, 0, 1.25, 0.9, 0, Math.PI, false);
+      const ag = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false });
+      for (const cx of [-2.8, 0, 2.8]) { const ar = new THREE.Mesh(ag, pl); ar.position.set(x + cx, H1 - 0.9, side * COL - 0.15); g.add(ar); } }
     const ux = [-3, 0, 3];
     if (type === 'walk') {   /* the upper floor built out to the pillars: a wall with three sash windows, each under a canvas blind */
       const up = box(w, H2, FACE - COL + 0.15, x, H1 + H2 / 2, side * (FACE + COL) / 2, plUp); up.geometry = worldUV(up.geometry, 2.4);
@@ -77,6 +92,15 @@ export function buildParade(root) {
       par.visible = false;
     }
   }
+  /* the painted road (the 1957 and 1964 Kingston photographs): white bay lines along both kerbs and the word SLOW on the tarmac, in a wide white face
+     seen from the driver's seat */
+  { const bay = mat(0xe8e6de, 0.9), word = document.createElement('canvas'); word.width = 512; word.height = 128; const cx2 = word.getContext('2d'); cx2.fillStyle = '#e8e6de'; cx2.font = 'bold 110px sans-serif'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.scale(1, 1); cx2.fillText('SLOW', 256, 68);
+    const wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.SRGBColorSpace; const wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    for (const [wx, wz, ry] of [[-14, -2.3, Math.PI / 2], [12, 2.3, -Math.PI / 2]]) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), wm); w2.rotation.set(-Math.PI / 2, 0, ry + Math.PI / 2 * 0); w2.rotation.z = ry; w2.position.set(wx, 0.03, wz); w2.userData.noAudit = true; g.add(w2); }
+    for (const side of [-1, 1]) { const line = box(70, 0.01, 0.1, -4, 0.025, side * 3.45, bay); line.userData.noAudit = true; for (let k = 0; k < 24; k++) { const t = box(0.1, 0.01, 1.0, -34 + k * 3.0, 0.025, side * 3.95, bay); t.userData.noAudit = true; } }   /* the bay line and its short cross lines, one every three metres */ }
+  /* a zebra crossing between the bay lines (white bars across the road, as on the 1960s Kingston streets), with a stop line on each side */
+  { const zb = mat(0xe8e6de, 0.9); for (let k = 0; k < 9; k++) { const t = box(0.45, 0.01, 6.0, -25 + k * 0.9, 0.025, 0, zb); t.userData.noAudit = true; }
+    for (const sz of [-1, 1]) { const t = box(0.3, 0.01, 3.0, -26.2, 0.025, sz * 1.5, zb); t.userData.noAudit = true; const u = box(0.3, 0.01, 3.0, -16.8, 0.025, sz * 1.5, zb); u.userData.noAudit = true; } }
   /* utility poles with wires along both sides of the road, on the kerb between the pillars */
   for (const [side, xs] of [[-1, [-33.2, -14.2, 4.8, 23.8]], [1, [-23.7, -4.7, 14.3, 31]]]) {
     const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * 4.32); g.add(pl); wall(px - 0.2, side * 4.32 - 0.2, px + 0.2, side * 4.32 + 0.2); pl.updateMatrixWorld(true); return pl; });
@@ -90,7 +114,7 @@ export function buildParade(root) {
   const path = new THREE.MeshStandardMaterial({ map: groundTex('gravel', [4, 1], [205, 190, 160]), roughness: 1 });
   for (const [w, d, px, pz] of [[PK.x1 - PK.x0, 3.2, (PK.x0 + PK.x1) / 2, 0], [3.2, PK.z1 - PK.z0, 33, 0]]) { const pa = new THREE.Mesh(new THREE.PlaneGeometry(w, d), path); pa.rotation.x = -Math.PI / 2; pa.position.set(px, 0.019, pz); g.add(pa); }
   { const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.0, 0.45, 32, 1, true), conc); basin.position.set(33, 0.225, 0); g.add(basin); const rim = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.09, 8, 40), trim); rim.rotation.x = Math.PI / 2; rim.position.set(33, 0.45, 0); g.add(rim);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), mat(0x4f7d86, 0.2, { metalness: 0.1 })); water.rotation.x = -Math.PI / 2; water.position.set(33, 0.32, 0); g.add(water);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.9, 48), waterMaterial({ color: 0x5c9aa0, deep: 0x1f4650, repeat: [2, 2], radial: true })); water.rotation.x = -Math.PI / 2; water.position.set(33, 0.32, 0); g.add(water);
     const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 1.3, 12), conc); pedestal.position.set(33, 0.65, 0); g.add(pedestal); const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.3, 0.22, 20), conc); bowl.position.set(33, 1.35, 0); g.add(bowl);
     wall(31, -2, 35, 2); }
   { const bars = [], kerbM = mat(0xc4bdae, 0.95), iron = mat(0x1d1f22, 0.6, { metalness: 0.5 });
@@ -99,7 +123,8 @@ export function buildParade(root) {
       box(along ? len : 0.3, 0.32, along ? 0.3 : len, cx, 0.16, cz, kerbM); box(along ? len : 0.05, 0.05, along ? 0.05 : len, cx, 1.35, cz, iron); box(along ? len : 0.05, 0.05, along ? 0.05 : len, cx, 0.45, cz, iron);
       wall(Math.min(ax, bx3) - 0.15, Math.min(az, bz) - 0.15, Math.max(ax, bx3) + 0.15, Math.max(az, bz) + 0.15);
       const n = Math.floor(len / 0.13); for (let b = 0; b <= n; b++) bars.push([ax + (bx3 - ax) * b / n, az + (bz - az) * b / n]); };
-    run(PK.x0, PK.z0, PK.x1, PK.z0); run(PK.x0, PK.z1, PK.x1, PK.z1); run(PK.x1, PK.z0, PK.x1, PK.z1); run(PK.x0, PK.z0, PK.x0, -PK.gate); run(PK.x0, PK.gate, PK.x0, PK.z1);
+    run(PK.x0, PK.z0, 31.4, PK.z0); run(34.6, PK.z0, PK.x1, PK.z0); run(PK.x0, PK.z1, 31.4, PK.z1); run(34.6, PK.z1, PK.x1, PK.z1);   /* gates in the north and south railings where the cross path meets them (to the Ward Theatre and the Bank of Jamaica) */
+    for (const gz of [PK.z0, PK.z1]) for (const gx of [31.4, 34.6]) { box(0.45, 1.9, 0.45, gx, 0.95, gz, conc); box(0.6, 0.12, 0.6, gx, 1.96, gz, trim); wall(gx - 0.25, gz - 0.25, gx + 0.25, gz + 0.25); } run(PK.x1, PK.z0, PK.x1, PK.z1); run(PK.x0, PK.z0, PK.x0, -PK.gate); run(PK.x0, PK.gate, PK.x0, PK.z1);
     const bg = new THREE.CylinderGeometry(0.012, 0.012, 1.2, 5); bg.translate(0, 0.92, 0); const sp = new THREE.ConeGeometry(0.03, 0.12, 5); sp.translate(0, 1.58, 0);
     const bm = new THREE.InstancedMesh(bg, iron, bars.length), sm = new THREE.InstancedMesh(sp, iron, bars.length), M = new THREE.Matrix4();
     bars.forEach(([bx3, bz], n) => { M.makeTranslation(bx3, 0, bz); bm.setMatrixAt(n, M); sm.setMatrixAt(n, M); }); bm.userData.noAudit = true; sm.userData.noAudit = true; g.add(bm, sm);   /* the bars and their spear tops */
@@ -107,19 +132,20 @@ export function buildParade(root) {
   }
   buildLandmarks(g, wall, { zinc, trim, conc });   /* the Ward Theatre and Coke Church (src/landmarks.js) */
   /* trees in the park, from the shared engine: shade trees and palms (the 1978 photograph shows big shade trees inside the railings) */
-  for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [33, -8.6, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
+  for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [29.5, -9, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['morrisMinor', -8, -2.95, 0.03, 0x25292f], ['austinCambridge', -2.5, 2.95, Math.PI, 0xd8cfae],
-    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['fordAnglia', 8.5, -2.95, 0.04, 0xe9e5d8], ['austinCambridge', 9.5, 2.95, Math.PI + 0.06, 0xb9a46a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['mini', 19.5, -2.95, 0.05, 0xc9a227]]) {
-    const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - 2.3, z - 1.0, x + 2.3, z + 1.0);
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -2.95, 0.03, 0xd9cc9a], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
+    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -2.95, 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['austin1100', 19.5, -2.95, 0.05, 0xc9a227]]) {
+    const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
-  for (const [x, z, seed] of [[-24, -4.45, 21], [-5, -4.45, 22], [14, -4.45, 23], [-14, 4.45, 24], [5, 4.45, 25], [24, 4.45, 26]]) {
-    const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.35, z - 0.35, x + 0.35, z + 0.35);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 20), mat(0xf0ece2, 0.9)); ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.08, z); g.add(ring);
+  for (const [x, z, seed] of [[-24, -3.55, 21], [-5, -3.55, 22], [14, -3.55, 23], [-14, 3.55, 24], [5, 3.55, 25], [24, 3.55, 26]]) {
+    const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.6, z - 0.6, x + 0.6, z + 0.6);
+    /* the tree stands in a whitewashed planter built out from the kerb into the parking lane, not on the kerb line or the pavement (owner: "this tree on the sidewalk") */
+    const pl2 = box(1.1, 0.22, 1.1, x, 0.11, z + (z > 0 ? 0.0 : 0.0), mat(0xf0ece2, 0.9)); pl2.userData.noAudit = true; box(0.9, 0.04, 0.9, x, 0.235, z, mat(0x5a4632, 1));
   }
   /* street details: a white dashed line down the middle of the road, manhole covers, kerb drains, oil-drum litter bins, and two market stalls under the walks */
   for (let x = -38; x < 24; x += 3.2) box(1.5, 0.012, 0.12, x, 0.02, 0, mat(0xe8e6dc, 0.9));

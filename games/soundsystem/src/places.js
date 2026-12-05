@@ -77,12 +77,14 @@ function laneSound(Q) {
   for (const x of [-1.5, 1.5]) {
     box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x - 0.4, 0.275, 0, g);
     box(0.1, 0.55, 0.1, solid(0x4a3626, 0.9), x + 0.4, 0.275, 0, g);
-    const sp = P.speakerBox(1);
+    const sp = P.speakerBox(1, x < 0 ? "Glorious Top" : "Hi-Fi Sound");
     sp.position.set(x, 0.55, 0);
     g.add(sp);
   }
   box(1.6, 0.06, 0.6, solid(0x7a5a3a, 0.85), 0, 0.83, 0, g);   /* the shelf the amplifier stands on */
   for (const x of [-0.6, 0.6]) box(0.08, 0.28, 0.08, solid(0x4a3626, 0.9), x, 0.7, 0, g);
+  const crate = P.recordCrate(); crate.position.set(-0.35, 0.86, 0.02); crate.rotation.y = 0.12; g.add(crate);   /* the selector's crate: records and the deck */
+  const sm = P.standMic(); sm.position.set(0.95, 0, 0.5); g.add(sm);
   const name = P.label("GLORIOUS TOP HI-FI", 1.5, 0.3, "#f0e6c8", "#7a1f1a", "bold");
   name.position.set(0, 1.55, 0.35);
   g.add(name);
@@ -182,11 +184,7 @@ function stack(w = 2) {
   return g;
 }
 function mic() {
-  const g = grp(), m = solid(0x2a2a2a, 0.5, 0.4);
-  cyl(0.18, 0.2, 0.03, m, 0, 0.015, 0, g, 14);
-  cyl(0.012, 0.012, 1.4, m, 0, 0.72, 0, g, 8);
-  cyl(0.035, 0.03, 0.14, solid(0x8a8a86, 0.4, 0.6), 0, 1.47, 0, g, 12);
-  return g;
+  return P.standMic();
 }
 function turntable() {
   const g = grp();

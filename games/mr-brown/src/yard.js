@@ -251,9 +251,21 @@ export function buildYard(root) {
 
   /* the fence along the road: zinc sheets with a gate gap at x -1.8 to 3.0 */
   const sheet = weatherZinc({ tint: [170, 174, 170], rust: 0.55, seed: 5 });
-  const fenceRun = (x0, x1) => { const w = x1 - x0; const fs = box(scene, w, 1.9, 0.1, (x0 + x1) / 2, 0.95, 10, sheet); fs.geometry = worldUV(fs.geometry, 0.8); wall(x0, 9.9, x1, 10.1); for (let x = x0; x <= x1; x += 2.5) box(scene, 0.14, 2.1, 0.14, x, 1.05, 10, mat(0x5b4a38)); };
+  /* as in the 1974 photograph of a Kingston yard gate (National Library of Jamaica item 3357): corrugated zinc to about 1.25 m, then a row of weathered wooden pickets above it, and a plank gate leaf (owner, 4 December 2026: "fence and roof detail from the photos"). The sign in the photograph is not copied. */
+  const picketMat = paintedBoards({ paint: [222, 218, 205], boards: 12, seed: 7 });
+  const picketGeo = new THREE.BoxGeometry(0.09, 0.62, 0.03), picketTip = new THREE.ConeGeometry(0.0636, 0.1, 4);
+  const fenceRun = (x0, x1) => {
+    const w = x1 - x0, lowH = 1.25;
+    const fs = box(scene, w, lowH, 0.1, (x0 + x1) / 2, lowH / 2, 10, sheet); fs.geometry = worldUV(fs.geometry, 0.8); wall(x0, 9.9, x1, 10.1);
+    const n = Math.floor(w / 0.16), im = new THREE.InstancedMesh(picketGeo, picketMat, n), it = new THREE.InstancedMesh(picketTip, picketMat, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 4, 0));
+    for (let i = 0; i < n; i++) { const x = x0 + 0.08 + i * 0.16, dh = (i % 7 === 3 ? -0.08 : 0); m4.compose(new THREE.Vector3(x, lowH + 0.31 + dh / 2, 10.0), new THREE.Quaternion(), new THREE.Vector3(1, 1 + dh / 0.62, 1)); im.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(x, lowH + 0.62 + dh + 0.05, 10.0), q, new THREE.Vector3(1, 1, 0.5)); it.setMatrixAt(i, m4); }
+    scene.add(im, it); box(scene, w, 0.06, 0.05, (x0 + x1) / 2, lowH + 0.08, 10.04, mat(0x6a5a46)); box(scene, w, 0.06, 0.05, (x0 + x1) / 2, lowH + 0.5, 10.04, mat(0x6a5a46));   /* two rails behind the pickets */
+    for (let x = x0; x <= x1; x += 2.5) box(scene, 0.14, 2.1, 0.14, x, 1.05, 10, mat(0x5b4a38));
+  };
   fenceRun(-19, -1.8); fenceRun(3.0, 19);
   box(scene, 0.16, 2.4, 0.16, -1.8, 1.2, 10, mat(0x4a3a2a)); box(scene, 0.16, 2.4, 0.16, 3.0, 1.2, 10, mat(0x4a3a2a));   /* gate posts */
+  { const leaf = new THREE.Group(), planks = paintedBoards({ paint: [150, 138, 118], boards: 3, wear: 0.7, seed: 9 }); for (let i = 0; i < 7; i++) { const pl = box(leaf, 0.17, 1.75 - (i % 2) * 0.04, 0.04, 0.09 + i * 0.17, 0.9, 0, planks); pl.rotation.z = ((i * 37) % 5 - 2) * 0.004; } box(leaf, 1.2, 0.08, 0.05, 0.6, 0.3, 0.03, mat(0x4a3a2a)); box(leaf, 1.2, 0.08, 0.05, 0.6, 1.5, 0.03, mat(0x4a3a2a));
+    leaf.position.set(-1.8 + 0.08, 0, 10.06); leaf.rotation.y = -Math.PI / 2 + 0.25; scene.add(leaf); }   /* the plank gate leaf, swung open outward against the post */
   { const f1 = box(scene, 0.1, 1.9, 24, -19, 0.95, -2, sheet); f1.geometry = worldUV(f1.geometry, 0.8); } wall(-19.1, -14, -18.9, 10);                                       /* side fences */
   { const f2 = box(scene, 0.1, 1.9, 24, 19, 0.95, -2, sheet); f2.geometry = worldUV(f2.geometry, 0.8); } wall(18.9, -14, 19.1, 10);
 

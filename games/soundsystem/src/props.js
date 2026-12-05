@@ -69,12 +69,13 @@ export function amp({ lit = false } = {}) {
   return g;
 }
 /* a lane speaker box: a plywood cabinet, a cloth front with a round hole for the cone, a small horn on top. A STAND-IN: see the note above. */
-export function speakerBox(s = 1) {
+export function speakerBox(s = 1, name = "") {
   const g = grp();
   box(0.9 * s, 1.1 * s, 0.55 * s, solid(0x7a5a3a, 0.85), 0, 0.55 * s, 0, g);
   box(0.82 * s, 1.0 * s, 0.02 * s, solid(0x4a3a2a, 1), 0, 0.55 * s, 0.285 * s, g);
   cyl(0.26 * s, 0.26 * s, 0.02, solid(0x2a2622, 1), 0, 0.5 * s, 0.3 * s, g, 20).rotation.x = Math.PI / 2;
   cyl(0.08 * s, 0.08 * s, 0.02, solid(0x2a2622, 1), 0, 0.92 * s, 0.3 * s, g, 12).rotation.x = Math.PI / 2;
+  if (name) { const nm = label(name, 0.7 * s, 0.17 * s, "#2a1f16", "#f3ecd8", "italic bold"); nm.position.set(0, 0.17 * s, 0.298 * s); g.add(nm); }   /* the name hand-painted on the box front in white script, as on the boxes in the photographs of Reid's, Tom's and Sir Coxson's sounds (sent by the owner, 4 December 2026) */
   return g;
 }
 /* a shellac disc: black, a paper label in the middle, in a plain paper sleeve beside it */
@@ -117,4 +118,33 @@ export function shadowTexture() {
       x.fillRect(0, 0, 64, 64);
     }))
   );
+}
+
+/* a wooden record crate with a turntable on its lid, and records standing in the open end (a 1950s selector's box: the crate carried the discs, the
+   deck played them). Sizes in metres. */
+export function recordCrate() {
+  const g = new THREE.Group(), wood = solid(0x8a6a48, 0.9), dark = solid(0x3a2c20, 0.9), iron = solid(0x2f3234, 0.5, 0.5), steel = solid(0xb8b8b0, 0.3, 0.8);
+  const b = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  b(0.62, 0.03, 0.42, wood, 0, 0.015, 0); b(0.62, 0.34, 0.025, wood, 0, 0.19, -0.2); b(0.62, 0.22, 0.025, wood, 0, 0.12, 0.2);
+  b(0.025, 0.34, 0.42, wood, -0.3, 0.19, 0); b(0.025, 0.34, 0.42, wood, 0.3, 0.19, 0);
+  for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.006, 20), i % 3 ? iron : solid(0x6a1f1a, 0.6)); d.rotation.x = Math.PI / 2; d.position.set(-0.24 + i * 0.06, 0.22, 0.19); g.add(d); }
+  b(0.62, 0.03, 0.42, wood, 0, 0.365, 0);   /* the lid */
+  b(0.5, 0.05, 0.36, dark, 0, 0.405, 0);   /* the deck */
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.014, 28), iron); pl.position.set(-0.04, 0.44, 0); g.add(pl);
+  const rec = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.004, 28), solid(0x151515, 0.4)); rec.position.set(-0.04, 0.45, 0); g.add(rec);
+  const cen = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.005, 16), solid(0xd9c58a, 0.7)); cen.position.set(-0.04, 0.453, 0); g.add(cen);
+  b(0.012, 0.012, 0.2, steel, 0.19, 0.46, -0.04).rotation.y = 0.5;   /* the arm */
+  return g;
+}
+/* a 1950s microphone on a straight stand: a round iron base, a thin chrome pole, a clip and a ball-grille head */
+export function standMic() {
+  const g = new THREE.Group(), iron = solid(0x25272a, 0.5, 0.5), chrome = solid(0xc4c4be, 0.25, 0.9), grille = solid(0x9a9a94, 0.35, 0.7);
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); return o; };
+  add(new THREE.CylinderGeometry(0.19, 0.21, 0.035, 20), iron, 0.0175);
+  add(new THREE.CylinderGeometry(0.014, 0.014, 1.38, 8), chrome, 0.72);
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 10), iron, 1.4);
+  add(new THREE.SphereGeometry(0.058, 16, 12), grille, 1.48);
+  add(new THREE.TorusGeometry(0.05, 0.006, 6, 18), chrome, 1.48).rotation.x = Math.PI / 2;
+  const cord = add(new THREE.CylinderGeometry(0.004, 0.004, 0.7, 4), iron, 0.01); cord.rotation.z = Math.PI / 2; cord.position.x = 0.4;
+  return g;
 }

@@ -1,0 +1,98 @@
+{
+ "name": "ss_dodd",
+ "era": 1948,
+ "body": {
+  "gender": 1,
+  "age": 0.55,
+  "muscle": 0.4,
+  "weight": 0.56,
+  "height": 0.55,
+  "proportions": 0.56,
+  "african": 0,
+  "caucasian": 1,
+  "asian": 0
+ },
+ "garments": {
+  "sleeve": 0.96,
+  "shoes": true,
+  "collar": false,
+  "hairvol": 0.25,
+  "hat": [],
+  "trousers": true,
+  "waistcoat": true,
+  "recede": 0.4,
+  "vwaist": true
+ },
+ "colors": {
+  "Skin": [
+   201,
+   163,
+   132
+  ],
+  "Hair": [
+   120,
+   104,
+   88
+  ],
+  "Shirt": [
+   159,
+   155,
+   144
+  ],
+  "Collar": [
+   159,
+   155,
+   144
+  ],
+  "Shoes": [
+   42,
+   31,
+   24
+  ],
+  "Sole": [
+   28,
+   23,
+   20
+  ],
+  "Buttons": [
+   210,
+   203,
+   181
+  ],
+  "Belt": [
+   65,
+   47,
+   31
+  ],
+  "Buckle": [
+   133,
+   112,
+   63
+  ],
+  "Breeches": [
+   73,
+   79,
+   83
+  ],
+  "Hat": [
+   148,
+   122,
+   87
+  ],
+  "HatBand": [
+   63,
+   57,
+   43
+  ],
+  "Waistcoat": [
+   88,
+   84,
+   74
+  ]
+ },
+ "targets": {
+  "head-square": 0.35,
+  "chin-width-incr": 0.2,
+  "nose-scale-vert-incr": 0.3
+ }
+}

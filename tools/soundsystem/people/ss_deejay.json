@@ -1,0 +1,101 @@
+{
+ "name": "ss_deejay",
+ "era": 1948,
+ "body": {
+  "gender": 1,
+  "age": 0.3,
+  "muscle": 0.4,
+  "weight": 0.4,
+  "height": 0.6,
+  "proportions": 0.56,
+  "african": 1,
+  "caucasian": 0,
+  "asian": 0
+ },
+ "garments": {
+  "sleeve": 0.45,
+  "shoes": true,
+  "collar": "open",
+  "hairvol": 0.25,
+  "hat": [
+   [
+    "trilby",
+    "Hat"
+   ]
+  ],
+  "trousers": true
+ },
+ "colors": {
+  "Skin": [
+   146,
+   99,
+   72
+  ],
+  "Hair": [
+   25,
+   21,
+   18
+  ],
+  "Shirt": [
+   236,
+   232,
+   222
+  ],
+  "Collar": [
+   236,
+   232,
+   222
+  ],
+  "Shoes": [
+   42,
+   31,
+   24
+  ],
+  "Sole": [
+   28,
+   23,
+   20
+  ],
+  "Buttons": [
+   210,
+   203,
+   181
+  ],
+  "Belt": [
+   65,
+   47,
+   31
+  ],
+  "Buckle": [
+   133,
+   112,
+   63
+  ],
+  "Breeches": [
+   62,
+   64,
+   68
+  ],
+  "Hat": [
+   120,
+   98,
+   70
+  ],
+  "HatBand": [
+   40,
+   34,
+   30
+  ],
+  "Tie": [
+   78,
+   83,
+   91
+  ]
+ },
+ "targets": {
+  "head-oval": 0.5,
+  "chin-prominent-incr": 0.25,
+  "nose-scale-vert-incr": 0.2,
+  "lr-cheek-bones-incr": 0.2
+ }
+}

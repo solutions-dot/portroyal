@@ -342,3 +342,5 @@ Use this as the work list for clothes. `people-check` measures surfaces, so it a
 - Any angle on a held scene: set `S.view = { pos, look }` and `S.viewOverFilm = true` through `window.__GAME` (dev only) to look at a boat from the side, the top or water level (the six-angle sheets used for the canoes).
 
 **Clips (28 November 2026):** `tests/clips.mjs` (in `npm test`) checks every game's clips: each shipped clip is in the library, each clip the source names is shipped, and no new game has its own talk rotation. Known faults sit in lists at the top of the file and can only shrink. See `docs/CAST_MOTION.md`, section 5.
+
+**A tree on a path is now an audit fault (4 December 2026).** `auditPlace` in `engine/audit.js` reports a flora tree whose foot overlaps a kerb or low wall (a box 12 to 50 cm high, at least 2.5 m long, at most 80 cm wide) or lies within reach of a walking route in `place.routes`. Utility poles are not trees and are left alone. It found six street trees on Mr Brown's kerb line (now in planters at z = 3.55) and one in Morant Bay (moved), and two limbs through low walls in Melissa (scatter kept clear).

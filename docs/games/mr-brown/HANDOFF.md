@@ -29,7 +29,7 @@ python3 -m http.server 8765             # serve the repo root (a container resta
 - The John Crow is a real CC BY turkey vulture scan (credited); its feet and underside are rebuilt (`mendCrow`).
 
 ## Open work (most important first)
-1. **Streets from 1970 photographs.** The road, lane and yard are boxes. Photographs to model from are listed under "Research for the 1970 look" in `docs/games/mr-brown.md` (National Library of Jamaica collection). They have not been looked at. Ward Theatre and Coke Church are not built. Rule 3 applies: model real places on sources.
+1. **Streets from 1970 photographs.** The road, lane and yard are boxes. Photographs to model from are listed under "Research for the 1970 look" in `docs/games/mr-brown.md` (National Library of Jamaica collection). They were looked at on 4 December 2026 (see the doc: only downtown commercial streets, none shows a yard or lane, two are 1910s to 1920s). Ward Theatre and Coke Church are not built. Rule 3 applies: model real places on sources.
 2. **Rule 15 full character check** (`node tools/review/full-check.mjs mr-brown <ids> anims=...`, every sheet cell looked at) for Auntie Dell (`aj_mum`), Mr Hinds (`aj_hines`), Cecil (`sel_crowdman66`), Dawn (`sel_girl66`), Winnie (`sel_boy66`), and the crowd and phone copies. Bodies come from 1966 and 1969 games and are not checked against 1970 dress. Find which two women look alike (the earlier "same pink dress" note may be wrong).
 3. **Dusk:** real long shadows, a graded light on people; the dusk crows and the new fidgets and far radio have not been looked at or heard by a person.
 4. **Performance:** Parade draw calls and a real-phone frame rate are unmeasured (see "Phone cost of Parade" in the game doc).

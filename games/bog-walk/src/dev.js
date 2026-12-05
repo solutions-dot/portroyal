@@ -139,6 +139,7 @@ export function dev(D) {
   if (VIEWS[shot] || shot === 'w') {
     const v = VIEWS[shot] || [q.get('p') || 'station', num('st', 10), num('x', 0), num('z', 0), num('yaw', 0), num('pitch', 0), q.get('env')];
     goWorld(...v).then((P) => {
+      if (q.has('eye')) S.eye = num('eye', S.eye);
       if (q.has('x')) S.x = num('x', S.x); if (q.has('z')) S.z = num('z', S.z); if (q.has('yaw')) S.yaw = num('yaw', S.yaw); if (q.has('pitch')) S.pitch = num('pitch', S.pitch);
       if (shot === 'valve' || shot === 'valve2' || shot === 'night') { P.setPower(q.has('off') ? 0 : 1); }
       if (shot === 'tram' || shot === 'tram2') { for (const n of P.extras) if (n.ctl && D.CL.Cheer) n.ctl.play('Cheer'); }

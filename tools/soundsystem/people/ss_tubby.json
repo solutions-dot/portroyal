@@ -1,0 +1,99 @@
+{
+ "name": "ss_tubby",
+ "era": 1962,
+ "body": {
+  "gender": 1,
+  "age": 0.6,
+  "muscle": 0.4,
+  "weight": 0.48,
+  "height": 0.46,
+  "proportions": 0.56,
+  "african": 1,
+  "caucasian": 0,
+  "asian": 0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "shoes": true,
+  "collar": "turn",
+  "hairvol": 0.25,
+  "hat": [],
+  "trousers": true,
+  "legwidth": 1.1,
+  "buttons": false,
+  "belt": true,
+  "tie": true
+ },
+ "colors": {
+  "Skin": [
+   155,
+   107,
+   79
+  ],
+  "Hair": [
+   60,
+   54,
+   47
+  ],
+  "Shirt": [
+   226,
+   224,
+   214
+  ],
+  "Collar": [
+   226,
+   224,
+   214
+  ],
+  "Shoes": [
+   42,
+   31,
+   24
+  ],
+  "Sole": [
+   28,
+   23,
+   20
+  ],
+  "Buttons": [
+   210,
+   203,
+   181
+  ],
+  "Belt": [
+   65,
+   47,
+   31
+  ],
+  "Buckle": [
+   133,
+   112,
+   63
+  ],
+  "Breeches": [
+   73,
+   79,
+   83
+  ],
+  "Hat": [
+   148,
+   122,
+   87
+  ],
+  "HatBand": [
+   63,
+   57,
+   43
+  ],
+  "Tie": [
+   52,
+   58,
+   84
+  ]
+ },
+ "targets": {
+  "head-round": 0.4,
+  "nose-width2-incr": 0.25,
+  "head-age-incr": 0.2
+ }
+}

@@ -48,6 +48,14 @@ export function buildLane(root) {
   };
   [[-15.5, 1], [-7.5, 1], [0.5, 1], [8.5, 1], [16.5, 1]].forEach(([x, s], i) => house(x, -1, 7, i));
   [[-15.5], [-7.5], [0.5], [8.5], [16.5]].forEach(([x], i) => house(x, 1, 7, i + 2));
+  /* back-yard fences between the houses, as in the 1970s slide of a West Kingston lane (University of Central Florida, Bryant Slides Collection, item 17: tall zinc fences of mixed sheet, some dark and tarred, some flat and rusty, boards leaning, no two panels alike). Mixed panels, each its own height and lean. */
+  { const mats = [weatherZinc({ tint: [150, 154, 150], rust: 0.7, seed: 11 }), weatherZinc({ tint: [176, 178, 172], rust: 0.25, seed: 12 }), mat(0x2f2822), paintedBoards({ paint: [120, 104, 86], boards: 4, wear: 0.85, seed: 13 })];
+    let q = 7; const rnd = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+    for (const fx of [-11.5, -3.5, 4.5, 12.5]) for (const sd of [-1, 1]) {
+      const z0 = 8.4, z1 = 12.8; wall(fx - 0.1, sd > 0 ? z0 : -z1, fx + 0.1, sd > 0 ? z1 : -z0);
+      for (let zz = z0 + 0.55; zz < z1; zz += 1.1) { const hh = 1.7 + rnd() * 0.55, pn = box(0.05, hh, 1.08, fx, hh / 2, sd * zz, mats[Math.floor(rnd() * mats.length)]); pn.rotation.x = (rnd() - 0.5) * 0.07; pn.rotation.z = (rnd() - 0.5) * 0.04; if (pn.material.map) pn.geometry = worldUV(pn.geometry, 0.8); }
+      for (const zz of [z0, (z0 + z1) / 2, z1]) box(0.12, 2.1, 0.12, fx, 1.05, sd * zz, mat(0x4a3a2a));   /* posts */
+    } }
   /* trees and bushes behind and between the houses, from the shared engine: mangoes rise above the roofs, a few palms stand at the lane's ends */
   for (const [x, z, h, seed] of [[-12, -13.5, 8, 2], [4.2, -14, 7.2, 7], [20, 12.5, 7, 4], [-4, 13.5, 7.5, 9]]) { const t = mangoTree(h, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.5, z - 0.5, x + 0.5, z + 0.5); }
   for (const [x, z, seed] of [[-23, -2.2, 3], [23, 2.4, 5]]) { const t = palm(8, seed); t.position.set(x, 0, z); g.add(t); }

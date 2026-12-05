@@ -203,7 +203,7 @@ export async function dev(A) {
       for (const n of ws) {
         const c = n.m.userData.anim, v = n.m.visible, x = n.m.position.x;
         if (c && v) { const was = mt.get(n); if (was !== undefined && c.mx.time === was) out.push("TITLE " + n.fi + " legs not updated at frame " + i); mt.set(n, c.mx.time); } else mt.delete(n);
-        if (i > 3 && seen.has(n) && seen.get(n) !== v && x > -1 && x < 22) flips.set(n, (flips.get(n) || 0) + 1);
+        if (i > 3 && seen.has(n) && seen.get(n) !== v && x > -3.4 && x < 22) flips.set(n, (flips.get(n) || 0) + 1);
         seen.set(n, v);
       }
     }

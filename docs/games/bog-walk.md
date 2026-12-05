@@ -381,3 +381,5 @@ The mule car's two mules are the shared rigged mule (`engine/mule.js`, Quaterniu
 ## Story lines read aloud (30 November 2026)
 
 `say(who, text)` used to read only named speakers; a line the story tells (who is empty: "Midnight. In Kingston, the last tram is done for the night.", "A special train came at ten to twelve. It brought coffins for the men.") showed with no voice. It now goes through `SV.line('', text)` in the Narrator voice, and its 15 told lines were recorded (`docs/AUDIO.md`, "Story captions and two-way lines recorded"). The player's own lines still keep the murmur.
+
+**River and reservoir, 5 December 2026:** the Rio Cobre now wanders (a ribbon along a gentle curve, banks follow it) and runs straight at the dam. The reservoir is one body with the river, with a wandering shoreline, earth banks, stones, reeds and bushes; the weir stays a plain grey concrete block. `?eye=` sets camera height in dev shots. Audit, held and layout report 0.

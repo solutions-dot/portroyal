@@ -41,6 +41,11 @@ P = {
             "valley": dict(mode="dorian", dark=0.9, tremolo=0.08, pace=11.0), "yard": dict(mode="dorian", dark=0.8, pace=10.0),
             "parade": dict(mode="phrygian", dark=0.9, tremolo=0.05, pace=11.0), "spring": dict(mode="phrygian", dark=1.0, tremolo=0.1, pace=12.0),
             "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
+ # Wax and Bass (games/soundsystem): a warm, gentle bed of original synthesis (no sample, no real song, rule 16), a little more weight for the clash and the dub, brighter for today
+ "soundsystem": dict(root=146.8, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8], [1, 3, 5]], bell=True, dark=0.45, pace=8.0, tremolo=0.0,
+     films={"lane": dict(mode="major", dark=0.25, pace=7.0), "dance": dict(mode="mixo", dark=0.4, pace=6.0), "clash": dict(mode="dorian", dark=0.6, pace=7.0, hits=[[6.0, 82.0, .25, 1.6], [12.0, 82.0, .25, 1.6]]),
+            "voice": dict(mode="major", dark=0.3, pace=9.0), "press": dict(mode="mixo", dark=0.5, pace=7.0), "dub": dict(mode="dorian", dark=0.8, pace=8.0, bell=False, hits=[[7.0, 73.4, .35, 2.4], [14.0, 73.4, .3, 2.4]]),
+            "abroad": dict(mode="mixo", dark=0.4, pace=8.0), "clashnow": dict(mode="major", dark=0.3, pace=8.0)}),
  "windrush": dict(root=185.0, mode="major", chords=[[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]], bell=True, dark=0.3, pace=9.0, tremolo=0.0, films={"arrival": dict(mode="dorian", pace=10.0, dark=0.5)}),
 }
 # games with no timed films: a bed per cinematic mood ('story' calm, 'event' grave), 120 seconds each (engine/cine.js plays them under every camera scene)

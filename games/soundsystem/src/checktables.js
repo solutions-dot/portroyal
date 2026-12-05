@@ -9,7 +9,7 @@ import { AU, setSound } from "../../../engine/audio.js";
 import { $, closeAll } from "./ui.js";
 import * as THREE from "three";
 export const CHECK_TABLES = {
-  real: [],
+  real: ["Mr Dodd", "Mr Reid", "Mr Khouri", "Mr Tubby"],
   settle: 0,
   /* software drawing in the headless browser is several times slower than a phone: the frame time is not judged here (a real phone run with
      ?stats is), but the draw calls and triangles are the phone budget */

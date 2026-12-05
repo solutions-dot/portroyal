@@ -583,6 +583,7 @@ function frontier() {
   /* the title picture and the menu card (owner, 4 December 2026: the title must be the moving version of the card picture): the cane track on Easter Monday night under the
      moon, the line of people walking toward the camera in a loop, faces too small and dark to be anyone. No Tacky, no picture of him is known. The first step puts everything back (Q.enter). */
   let titleWalk = false;
+  const TW = { cos: Math.cos(Math.atan2(3.5, 13.2)), sin: Math.sin(Math.atan2(3.5, 13.2)) };   /* the title camera's heading: from [-4.2, -19.3] toward [9, -15.8] */
   const titleWalkers = () => [...(Q.extras || [])].filter((e) => e.film === "torches").sort((a, b) => a.fi - b.fi);
   Q.titleScene = () => {
     Q.light = { ...NIGHT, sun: [0xb8ccf4, 2.4, -20, 60, 30], hemi: [0x8ea4d4, 0x34343c, 2.8], fill: 3.6 };
@@ -595,8 +596,11 @@ function frontier() {
       n.amb.held = true;
       const k = (((t / 36 - n.fi * 0.0715) % 1) + 1) % 1,
         x = 26 - k * 52;
-      n.m.visible = x > -1.6 && x < 23;
-      place(n, x, -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk", 52 / 36);
+      /* a walker is hidden only once they have walked OUT of the picture (owner, 4 December 2026: they vanished in view, 3 m from the lens): the path passes 1.7 m beside
+         the title camera, so test the real view cone from the title camera's own place and look (content.js `title`), 1.3 wide for the widest screens, plus the body's half width */
+      const z = -17.6 - (n.fi % 3) * 0.35, dx = x + 4.2, dz = z + 19.3, f = dx * TW.cos + dz * TW.sin, side = Math.abs(-dx * TW.sin + dz * TW.cos);
+      n.m.visible = x < 23 && !(side - 0.45 > 1.3 * f);
+      place(n, x, z, -Math.PI / 2, "Walk", 52 / 36);
     }
   });
   /* detail: a provision ground beyond the west fence (yam hills and plantains: both are grown on the island in 1760), cattle on the east pasture, a mule and a cart by the

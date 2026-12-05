@@ -1,0 +1,202 @@
+{
+ "lane-0_5": {
+  "text": "Evening in a Kingston lane, about nineteen fifty.",
+  "caption": "Evening in a Kingston lane, about 1950.",
+  "film": "lane",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "lane-6": {
+  "text": "Uncle Aubrey mends radios for a living.",
+  "caption": "Uncle Aubrey mends radios for a living.",
+  "film": "lane",
+  "t": 6,
+  "emotion": "content",
+  "speed": 1
+ },
+ "lane-12_5": {
+  "text": "Tonight he has built something bigger.",
+  "caption": "Tonight he has built something bigger.",
+  "film": "lane",
+  "t": 12.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dance-0_5": {
+  "text": "That night the lane comes out to listen.",
+  "caption": "That night the lane comes out to listen.",
+  "film": "dance",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dance-7": {
+  "text": "Glorious Top Hi-Fi plays for the first time.",
+  "caption": "Glorious Top Hi-Fi plays for the first time.",
+  "film": "dance",
+  "t": 7,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dance-14": {
+  "text": "The whole lane is dancing.",
+  "caption": "The whole lane is dancing.",
+  "film": "dance",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clash-0_5": {
+  "text": "Two sounds, one lawn.",
+  "caption": "Two sounds, one lawn.",
+  "film": "clash",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clash-6": {
+  "text": "Each plays its best records in turn.",
+  "caption": "Each plays its best records in turn.",
+  "film": "clash",
+  "t": 6,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clash-12": {
+  "text": "The crowd moves to the one it likes.",
+  "caption": "The crowd moves to the one it likes.",
+  "film": "clash",
+  "t": 12,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clash-18": {
+  "text": "The loudest cheer wins.",
+  "caption": "The loudest cheer wins.",
+  "film": "clash",
+  "t": 18,
+  "emotion": "excited",
+  "speed": 1.03
+ },
+ "voice-0_5": {
+  "text": "Quiet. The machine is running.",
+  "caption": "Quiet. The machine is running.",
+  "film": "voice",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.92
+ },
+ "voice-6": {
+  "text": "Lloyd sings into the microphone.",
+  "caption": "Lloyd sings into the microphone.",
+  "film": "voice",
+  "t": 6,
+  "emotion": "content",
+  "speed": 1
+ },
+ "voice-14": {
+  "text": "The needle cuts the song into the disc.",
+  "caption": "The needle cuts the song into the disc.",
+  "film": "voice",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ },
+ "press-0_5": {
+  "text": "The presses run.",
+  "caption": "The presses run.",
+  "film": "press",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "press-7": {
+  "text": "Hot discs are squeezed between the plates.",
+  "caption": "Hot discs are squeezed between the plates.",
+  "film": "press",
+  "t": 7,
+  "emotion": "content",
+  "speed": 1
+ },
+ "press-14": {
+  "text": "Records come out, one by one.",
+  "caption": "Records come out, one by one.",
+  "film": "press",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dub-0_5": {
+  "text": "A record plays in the repair shop.",
+  "caption": "A record plays in the repair shop.",
+  "film": "dub",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dub-7": {
+  "text": "The voice drops out. The band stays.",
+  "caption": "The voice drops out. The band stays.",
+  "film": "dub",
+  "t": 7,
+  "emotion": "content",
+  "speed": 1
+ },
+ "dub-14": {
+  "text": "The echo rolls round the room.",
+  "caption": "The echo rolls round the room.",
+  "film": "dub",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ },
+ "abroad-0_5": {
+  "text": "A hall in London, the nineteen sixties.",
+  "caption": "A hall in London, the 1960s.",
+  "film": "abroad",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "abroad-7": {
+  "text": "A box, some records, and a friend with a hall.",
+  "caption": "A box, some records, and a friend with a hall.",
+  "film": "abroad",
+  "t": 7,
+  "emotion": "content",
+  "speed": 1
+ },
+ "abroad-14": {
+  "text": "The street learns the sound.",
+  "caption": "The street learns the sound.",
+  "film": "abroad",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clashnow-0_5": {
+  "text": "Tonight Zara plays a small sound.",
+  "caption": "Tonight Zara plays a small sound.",
+  "film": "clashnow",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clashnow-7": {
+  "text": "Old records and new ones.",
+  "caption": "Old records and new ones.",
+  "film": "clashnow",
+  "t": 7,
+  "emotion": "content",
+  "speed": 1
+ },
+ "clashnow-14": {
+  "text": "The sound goes on.",
+  "caption": "The sound goes on.",
+  "film": "clashnow",
+  "t": 14,
+  "emotion": "content",
+  "speed": 1
+ }
+}

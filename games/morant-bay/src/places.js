@@ -194,7 +194,7 @@ function gut() {
   /* the clump below the cave is cover on the way up (chapter 5); the cave-mouth camera looks out past it, so the film leaves it out of the frame */
   const caveBanana = dyn(banana(15, false));
   solid1(Q, caveBanana, -13.4, -10.6, 0.6, 0.6);
-  for (const [x, z, sd] of [[-11.6, 12.4, 21], [11.4, 12.0, 22], [2.6, -13.6, 23], [19.4, 1.8, 24], [-19.6, 4.0, 25], [9.8, -14.6, 26]]) solid1(Q, palm(8 + (sd % 3), sd), x, z, 0.5, 0.5);
+  for (const [x, z, sd] of [[-11.6, 12.4, 21], [11.4, 12.0, 22], [2.1, -13.6, 23], [19.4, 1.8, 24], [-19.6, 4.0, 25], [9.8, -14.6, 26]]) solid1(Q, palm(8 + (sd % 3), sd), x, z, 0.5, 0.5);
   scatter(Q.group, (i) => bush(i + 40, 0.9 + (i % 3) * 0.3), 26, [-24, -18, 24, 18], [[-21.5, -16.5, 21.5, 15.5]], 31);
   scatter(Q.group, (i) => tree(6 + (i % 3), i + 70, i % 2), 14, [-40, -40, 40, 40], [[-24, -18, 24, 18]], 37);
   /* the cane, south-west of the house: tall enough to hide in */
