@@ -16,7 +16,7 @@ import * as W from "./world.js";
 import * as S from "./ships.js";
 import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
-import { rowBoat, rowStroke } from "../../../engine/boats.js";
+import { rowBoat } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
@@ -730,7 +730,9 @@ function quay() {
     wall(Q, 11.5, 7.9, 11.4, 3.7);
     for (let i = -2; i <= 2; i++) {   /* the stocks: oak blocks under the keel, and shores (props) leaning in to hold her upright */
       box(0.42, 0.55, 1.2, S.SM.woodDark, 11.5 + i * 2.2, 0.28, 7.9, Q.group);
-      for (const sd of [-1, 1]) S.spar([11.5 + i * 2.2, 0.1, 7.9 + sd * 2.6], [11.5 + i * 2.2, 1.3, 7.9 + sd * 1.45], 0.09, 0.07, S.SM.wood, Q.group);
+      /* each shore meets the hull where she really is: at the bow and the stern she is narrower, and a shore cut for her middle hung in the air there (owner, 5 December 2026: "one of these wooden planks is floating in the air") */
+      const side = F2.half(F2.s(i * 2.2)) * 0.95 - 0.04;
+      for (const sd of [-1, 1]) S.spar([11.5 + i * 2.2, 0.1, 7.9 + sd * (side + 1.15)], [11.5 + i * 2.2, 1.3, 7.9 + sd * side], 0.09, 0.07, S.SM.wood, Q.group);
     }
     box(11.4, 0.06, 0.7, S.SM.wood, 11.5, 1.3, 10.1, Q.group);   /* the stage along her side where the planking is going on */
     for (let i = -2; i <= 2; i++) box(0.12, 1.3, 0.12, S.SM.woodDark, 11.5 + i * 2.3, 0.65, 10.1, Q.group);
@@ -792,17 +794,18 @@ function quay() {
   hulk.position.set(120, SEA + 4.2, -130);
   hulk.rotation.y = -0.7;
   Q.group.add(hulk);
-  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
+  /* a harbour wherry riding at her mooring with her oars shipped and nobody aboard. She used to circle the harbour with her oars stroking by
+     themselves and no rower in her (owner, 5 December 2026: "what's this out in the water"). */
+  const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
-  const rowOn = (t) => {
-    const a = t * 0.02;
-    wherry.position.set(-30 + Math.cos(a) * 46, SEA - 0.16, -62 + Math.sin(a) * 18);
-    wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
-    rowStroke(wherry, t * 2.2, true);
+  const ride = (t) => {
+    wherry.position.set(-30, SEA - 0.16 + Math.sin(t * 0.8) * 0.03, -62);
+    wherry.rotation.y = 1.1 + Math.sin(t * 0.17) * 0.12;   /* swinging a little on her painter */
+    wherry.rotation.z = Math.sin(t * 0.6) * 0.015;
   };
-  rowOn(0);   /* out on the harbour from the start: before its first tick it sat at the place's origin, on the Mary's deck */
-  Q.tickers.push(rowOn);
+  ride(0);
+  Q.tickers.push(ride);
   const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
   stepsBoat.position.set(-14.65, SEA - 0.16, -3.58);   /* moored along the quay face (z -2.7) just west of the landing steps (x -11.4 to -9.0), clear of the Mary's stern; at (-10.2, -3.7) it lay across the stairs, the treads inside its hull (5 December 2026) */
   Q.group.add(dyn(stepsBoat));

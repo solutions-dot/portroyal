@@ -470,6 +470,8 @@ export const LINE_MOOD = {
   'A paper has come. It has Nanny’s name on it.': 'happy',
   'It lies on the flat stone. Come and see.': 'point',
   'Let us play a game. How do we know things?': 'question',
+  'How do we know things? Some were written down.': 'calm',
+  'Some are told by families. Some are made up for this game.': 'calm',
   'Good! Now you know how to ask.': 'happy',
   /* later visits */
   'Stay close to me.': 'calm',
