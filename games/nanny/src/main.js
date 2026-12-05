@@ -11,7 +11,8 @@ import { spreadBodies, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
-import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { quizOpen } from '../../../engine/quiz.js';
+import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
 const FACE_VARIANTS = { maroon_man: 2, maroon_scout: 2, maroon_woman: 2, maroon_girl: 2, maroon_boy: 2, redcoat: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -418,11 +419,6 @@ function startTalk(n) {
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
 function openConvo(ls, onEnd, n) { document.body.classList.add('talking'); busy = true; talkWith = n || null; if (n) TC.begin(); lines = ls; convoEnd = onEnd; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; $('hint').hidden = true; showLine(); }
 function showLine() {
-  if (lines[step].quiz) {   /* a quiz in the middle of a talk: the talk steps aside, the quiz runs, then the talk goes on */
-    const s = lines[step], Q = QUIZ[s.quiz], ep = EP; if (s.unlock) unlock(s.unlock); $('dialogue').hidden = true;
-    runQuiz({ title: Q.title, items: Q.items, sound: uiSound, fast: QUICK }).then(() => { if (ep !== EP) return; $('dialogue').hidden = false; nextLine(); });
-    return;
-  }
   const s = lines[step], me = s.who === 'You'; if (s.unlock) unlock(s.unlock); if (s.give === 'cloak') { story.cloak = true; saveGame(); SFX.rustle(); cloakLine = true; }   /* said by the Narrator once the talk closes, not as a notice behind the dialogue box (owner, 30 November 2026) */
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (voices/index.json, owner rule 17) */
@@ -503,6 +499,8 @@ function resetScenery(P, i, st) {
 const id0 = (P) => P.id;
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode = false; try { teacherMode = localStorage.getItem('nanny-teacher') === '1'; } catch { /* storage may be blocked */ }
+/* Beneba's "How do we know?" game, kept as an optional Activity: Journal > Activities, or the end card (engine/activities.js). It is about chapter 6. */
+registerActivities({ game: 'nanny', list: [{ id: 'know', title: QUIZ.know.title, blurb: 'Written down, told by families, or made up for this game?', chapter: 5, items: QUIZ.know.items }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 64 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed', String(teacherMode)); $('chteacher').textContent ='Unlock All'; $('chteachernote').hidden = !teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -967,7 +965,7 @@ function devViews() {
   if (shot === 'stick') go('watch', 33, 0, 0, 0, 0).then((P) => { const S = P.spots, px = S.sticks.position.x + 0.9, pz = S.sticks.position.z + 0.9; state.x = px; state.z = pz; P.actions.find((x) => x.label === 'Pick up a forked stick').go(); const t = S.trenches[0]; state.yaw = Math.atan2(-(t.ax - px), -(t.az - pz)); state.pitch = -0.3;
     if (q.has('set')) { state.x = t.ax; state.z = t.az + 1.6; state.yaw = 0; P.actions.find((x) => x.label === 'Set the forked stick' && x.on()).go(); } });   /* ?shot=stick : a forked stick picked up and carried (&set=1: set by the first trench) */
   if (shot === 'paper') go('newtown', 61, 2.6, -2.2, -0.35, -0.5).then((P) => { P.actions[0].go(); });
-  if (shot === 'quiz') go('newtown', 62, 2.6, 2.2, 0, 0).then(() => { runQuiz({ title: QUIZ.know.title, items: QUIZ.know.items, sound: uiSound }); });   /* ?shot=quiz : Beneba's game in the shared quiz (engine/quiz.js) */
+  if (shot === 'quiz') go('newtown', 62, 2.6, 2.2, 0, 0).then(() => { openActivities(); });   /* ?shot=quiz : the Activities list (engine/activities.js) */
   if (shot === 'journal1') go('town', 21, 5, 9.5, 0.6, 0).then(() => { for (const id of ['town', 'path', 'nanny', 'patent']) unlock(id, true); openJournal('patent'); });
   if (shot === 'chap1') go('town', 21, 5, 9.5, 0.6, 0).then(() => { best = 35; modelsReady = true; openChapters(); });
   if (shot === 'horn') go('town', 23, 8, 2.6, 1.2, 0).then(() => { hornLesson(); });

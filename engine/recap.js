@@ -6,6 +6,7 @@
 import { askExit, askStartOver } from './exit.js';
 import { speakStory } from './storyvoice.js';
 import { sharedVoice } from './filmvoice.js';
+import { hasActivities, openActivities, ACTIVITIES_LABEL } from './activities.js';   /* the optional quizzes, off the story (owner, 5 December 2026) */
 export const RECAP_MAX = 3;
 export function recapItems(items, unlocked = null) {
   const list = (items || []).filter((it) => it && it.page && it.label);
@@ -38,7 +39,7 @@ const CSS = `.recaprow{display:flex;gap:clamp(6px,1.3vw,12px);justify-content:ce
    journey button is made (it opens the journal). The card's words end on END_LINE: if they do not say it already, it is added as the last paragraph
    and read after the card, from one clip every game has (tools/audio/shared-voice/, copied in by tools/audio/shared-voice.mjs). */
 export const END_LINE = 'You can read your journey in the Journal.';
-export const END_BUTTONS = ['Read your journey', 'Chapters', 'Start The Story Over', 'Exit'];
+export const END_BUTTONS = ['Read your journey', 'Chapters', ACTIVITIES_LABEL, 'Start The Story Over', 'Exit'];   /* Activities shows only in a game that has some (engine/activities.js) */
 let styled = false;
 export function recapRow(items, open, { heading = 'Three things you learned. Tap one to read it again.', unlocked = null } = {}) {
   if (!styled && typeof document !== 'undefined') { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); styled = true; }
@@ -63,10 +64,11 @@ function standardEnd(row, open, restart) {
   const btns = [...row.querySelectorAll('button')], find = (re) => btns.find((x) => re.test((x.textContent || '').trim()));
   const mk = (text, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = text; x.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return x; };
   const journey = find(/journey|journal/i) || mk(END_BUTTONS[0], () => open());
-  const chapters = find(/^chapters?$/i), exit = find(/^exit$/i) || mk(END_BUTTONS[3], () => askExit());
-  const over = typeof restart === 'function' ? mk(END_BUTTONS[2], () => askStartOver(restart)) : null;   /* the game's own wipe-and-reload, after an are-you-sure */
+  const chapters = find(/^chapters?$/i), exit = find(/^exit$/i) || mk(END_BUTTONS[4], () => askExit());
+  const acts = hasActivities() ? mk(END_BUTTONS[2], () => openActivities()) : null;   /* the optional quizzes, from the end of the story (owner, 5 December 2026) */
+  const over = typeof restart === 'function' ? mk(END_BUTTONS[3], () => askStartOver(restart)) : null;   /* the game's own wipe-and-reload, after an are-you-sure */
   journey.textContent = END_BUTTONS[0]; if (chapters) chapters.textContent = END_BUTTONS[1];
-  const keep = [journey, chapters, over, exit].filter(Boolean);
+  const keep = [journey, chapters, acts, over, exit].filter(Boolean);
   for (const x of btns) if (!keep.includes(x)) x.remove();   /* one end screen: these three, nothing else */
   for (const x of keep) { x.className = ''; x.removeAttribute('style'); x.dataset.endb = '1'; } journey.classList.add('endmain');
   row.replaceChildren(...keep); row.classList.add('endbtns');

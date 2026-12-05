@@ -8,7 +8,8 @@ import { hudTidy } from '../../../engine/hud.js';
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
-import { runQuiz, sortItems } from '../../../engine/quiz.js';
+import { sortItems } from '../../../engine/quiz.js';
+import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
@@ -213,7 +214,7 @@ function setStage(n) {
   if (n === 22) { unlock('chain'); chapterEnd2(); }
   if (n === 31) setTimeout(surgeThenTale, 500);
   if (n === 36) { unlock('parade'); chapterEnd3(); }
-  if (n === 41) setTimeout(runSort, 600);
+  if (n === 41) setTimeout(whyCard, 600);
   if (n === 43) setTimeout(duskLook, 600);
   if (n === 44) { unlock('brown'); chapterEnd4(); }
   if (n === 53) setTimeout(skyLook, 600);
@@ -375,6 +376,9 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
 function showChapters() { const END = [14, 22, 36, 44, 54, 63]; chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+const CH_END = [14, 22, 36, 44, 54, 63];   /* the step each chapter ends on (the same list showChapters uses) */
+/* the sort game ("Let's sort what we know"), kept as an optional Activity: Journal > Activities, or the end card (engine/activities.js). It is about chapter 4. */
+registerActivities({ game: 'mr-brown', list: [{ id: 'sort', title: WHY.title, blurb: 'Do we know it, is it a guess, or does nobody know?', chapter: 3, items: sortItems({ ...WHY, pick: WHY.pick }) }], progress: () => ({ best: CH_END.filter((e) => stage >= e).length, teacher: false, finished: stage >= 63 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });
 function startChapter1() {
   closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10);
 }
@@ -439,16 +443,14 @@ function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd6() {
-  setTimeout(() => card('Mr Brown, 1970 is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
+  setTimeout(() => card('Mr Brown, 1970 is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Activities', openActivities], ['Start again', erase]]), 1200);
 }
 function startChapter4() {
   closeAll(); setCast(4); setPlace('parade'); setDusk(true); showLitter(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
 }
-function runSort() {
-  keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
-  runQuiz({ title: WHY.title, items, sound: uiSound, fast: AUTO }).then(() => {
-    card('Why did it spread so fast?', ['Auntie Dell has a Mr Brown at number nine. Cecil, Mr Hinds and Winnie each know one too.', 'A rumour about someone you know travels quickly.', 'This is the game\'s own guess. Nobody has ever shown why this one ran so far.'], [['Go on', () => setStage(42)]]);
-  });
+function whyCard() {   /* the story beat that followed the sort game: why the rumour ran so far. The sort game itself is now an optional Activity (engine/activities.js). */
+  keys.clear();
+  card('Why did it spread so fast?', ['Auntie Dell has a Mr Brown at number nine. Cecil, Mr Hinds and Winnie each know one too.', 'A rumour about someone you know travels quickly.', 'This is the game\'s own guess. Nobody has ever shown why this one ran so far.'], [['Go on', () => setStage(42)]]);
 }
 async function duskLook() {
   const L = LOOKS.dusk; busy = true;

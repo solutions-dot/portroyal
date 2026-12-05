@@ -190,7 +190,7 @@ export const STEPS = {
   36: { goal: 'To be continued: the road goes quiet.', wait: true, end: true },
   /* Chapter 4, "Nobody Saw It" */
   40: { goal: 'Ask four people what they saw.', needs: { talk: ['dell', 'hinds', 'cecil', 'dawn'] }, next: 41 },
-  41: { goal: 'Let us sort what we know.', wait: true, next: 42 },     /* the sort card plays, then the twist card, then stage 42 */
+  41: { goal: 'Why did it spread so fast?', wait: true, next: 42 },     /* the twist card plays, then stage 42 (the sort game is an optional Activity now, 5 December 2026) */
   42: { goal: 'Look at the wheel marks in the dust.', needs: { do: ['tracks'] }, next: 43 },
   43: { goal: 'Dusk comes down.', wait: true, next: 44 },
   44: { goal: 'To be continued: the morning paper.', wait: true, end: true },

@@ -11,7 +11,8 @@ import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';
+import { registerActivities, openActivities, closeActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/bog-walk/src/main.js: Bog Walk 1904: The Tube. The script is docs/games/bog-walk.md, "The build script (agreed with the owner, 13 Nov 2026)".
@@ -546,10 +547,7 @@ function pickOrder(b) {
   uiSound('tap'); const it = PZ.items[PZ.i], li = document.createElement('li'); li.textContent = PZ.years ? it[1] + ': ' + it[0] : it[0]; $('pzlist').appendChild(li); b.remove(); PZ.i++;
   if (PZ.i >= PZ.items.length) { $('pzmsg').textContent = PZ.years ? 'Yes! That is the order it happened.' : 'Yes! That is the journey of the water.'; $('pzdone').hidden = false; $('pzdone').focus({ preventScroll: true }); } else $('pzmsg').textContent = PZ.years ? 'Good. What came next?' : 'Good. ' + it[1] + ' What comes next?';
 }
-function openSort(set, done) {   /* set: { title, prompt, bins: [[key, label]], cards: [[text, key, reply]], pick } in the shared quiz (engine/quiz.js): four cards, a wrong pick shows the right one */
-  keys.clear(); const items = sortItems({ ...set, pick: set.pick || [0, 1, 2, 3] });   /* the shared builder (engine/quiz.js) */
-  runQuiz({ title: set.title, items, sound: uiSound, fast: QUICK }).then(() => { if (done) done(); });
-}
+/* The two multiple-choice sorts that used to stop the story (what you saw or heard, and what we know) are optional Activities now (registerActivities below; engine/activities.js, owner, 5 December 2026). */
 function closePuzzle(done) { if ($('puzzle').hidden) return; $('puzzle').hidden = true; $('pztray').hidden = false; if (done && PZ.done) { const f = PZ.done; PZ.done = null; f(); } }
 $('pzx').onclick = () => closePuzzle(false); $('pzdone').onclick = () => closePuzzle(true);
 
@@ -604,7 +602,7 @@ function applySave(d) {
   if (!d || !Array.isArray(d.unlocked)) return; for (const id of d.unlocked) if (JOURNAL.some((p) => p.id === id) && !unlocked.includes(id)) unlocked.push(id);
   if (d.story && typeof d.story === 'object') for (const k of Object.keys(CHOICE_NAMES)) if (d.story[k] in CHOICE_NAMES[k]) story[k] = d.story[k];
   if (Array.isArray(d.done)) d.done.forEach((v, i) => { if (i < 6) doneCh[i] = !!v; });
-  stage = Number.isInteger(d.stage) && (d.stage in GOALS) ? d.stage : 0; best = Number.isInteger(d.best) ? Math.max(d.best, stage) : stage; hasSave = stage > 0 || doneCh.some(Boolean);
+  stage = Number.isInteger(d.stage) && (d.stage in GOALS) ? (d.stage === 62 ? 63 : d.stage) : 0; best = Number.isInteger(d.best) ? Math.max(d.best, stage) : stage; hasSave = stage > 0 || doneCh.some(Boolean);
 }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.started) saveGame(); });
 
@@ -621,6 +619,7 @@ function readyNext(i) { PLACES_KEEP.ready(nextOf(i)); }   /* the places this cha
 function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...nextOf(i)]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
 const chapterIn = (i) => { tidyPlaces(i); readyNext(i); };
 const ON = {};
+ON[62] = () => { unlock('why'); setStage(63); };   /* was: Kemar's question and the sort game. The sort is an optional Activity; the story goes on to Miss Grant, and the page it gave still opens. */
 /* the goal says "Rudy is waving by the yard": he waves until you come to talk (docs/CAST_MOTION.md, actions match the words). Talking ends it: the dialogue model settles him on his idle. */
 const rudyWaves = () => { const wave = () => { const r = byId('rudy'); if (stage !== 10 || !r || r.talked) return; if (!r.ctl || !r.m || !r.m.visible) return void setTimeout(wave, 400); if (r.ctl.get('Wave')) r.ctl.play('Wave'); }; wave(); };   /* used by ON[10] below */
 function setStage(s) {
@@ -635,6 +634,8 @@ function callBackReturn(s) {
 }
 let teacherMode=false;try{teacherMode=localStorage.getItem('bogwalk-teacher')==='1';}catch{}
 function chapterOpen(i) { return teacherMode || i === 0 || ((i === 1 || i === 2) ? doneCh[0] : doneCh[i - 1]); }   /* Zeke's story (1) is a side path: both it and the Tube (2) open after the station (0) */
+/* the two sorting quizzes that used to stop the story, kept as optional Activities: Journal > Activities, or the end screen (engine/activities.js). Chapters 5 and 6. */
+registerActivities({ game: 'bog-walk', list: [{ id: 'report', title: REPORT.title, blurb: REPORT.prompt, chapter: 4, items: sortItems({ ...REPORT, pick: REPORT.pick || [0, 1, 2, 3] }) }, { id: 'why', title: WHY.title, blurb: WHY.prompt, chapter: 5, items: sortItems({ ...WHY, pick: WHY.pick || [0, 1, 2, 3] }) }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chapterOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 65 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed',String(teacherMode));$('chteacher').textContent='Unlock All';$('chteachernote').hidden=!teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -688,9 +689,8 @@ function onTalked(n) {
   if (!t.every((id) => { const p = byId(id); return p && p.talked; })) return;
   const next = { 10: 11, 11: 12, 12: 13, 14: 15, 20: 21, 50: 51, 60: 61, 64: 65 }[stage];
   if (next) { setStage(next); return; }
-  if (stage === 52) openSort(REPORT, () => convo(TALK.reporterDone(), () => setStage(53), byId('reporter')));
+  if (stage === 52) convo(TALK.reporterDone(), () => setStage(53), byId('reporter'));
   if (stage === 53) run([[1.2, () => setStage(54)]]);
-  if (stage === 62) openSort(WHY, () => { unlock('why'); setStage(63); });
   if (stage === 63) openOrder('What happened next?', AFTER, 'Tap them in order, first to last.', () => setStage(64), { years: true });
 }
 
@@ -922,7 +922,7 @@ function devViews() {
 const DEV = __DEV__ ? { THREE, q, $, S, N, T, PL, hand, keys, camera, scene, renderer, CL, story, ctr, unlocked, doneCh, JOURNAL, CHAPTERS, REPORT, WHY, AFTER, JOURNEY, TALK_TARGETS, BUILD, DONE, SAFE, CH_PLACE,
   get cur() { return cur; }, get stage() { return stage; }, set stage(v) { stage = v; }, get MODE() { return MODE; }, get near() { return near; }, get frozen() { return frozen; }, get fading() { return fading; }, get envNow() { return envNow; }, set manual(v) { manual = v; }, set poster(v) { POSTER = v; }, RIDE, HOLD, TB,
   tick, render, begin, startGame, startWork, startIntro, skipIntro, startRise, startDark, startTrickle, startBoots, skipNight, setPhase, resetNight, setGoal, setClock, say, toast, bars, hideHud, caption, captionOff, fadeTo, calcLift, nearPatch, act, showEnd, showPick,
-  ensurePlace, enterPlace, enterTube, showNudgeAt, placeNudge, NUDGE, beginChapter, setStage, setEnv, showPerson, byId, startTalk, convo, leaveTalk, activate, look, openOrder, openSort, closePuzzle, closeQuiz, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeChapters2: closeChapters, closeCredits, unlock, saveGame, loadGame, applySave, panelsOpen, locked,
+  ensurePlace, enterPlace, enterTube, showNudgeAt, placeNudge, NUDGE, beginChapter, setStage, setEnv, showPerson, byId, startTalk, convo, leaveTalk, activate, look, openOrder, openActivities, closeActivities, closePuzzle, closeQuiz, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeChapters2: closeChapters, closeCredits, unlock, saveGame, loadGame, applySave, panelsOpen, locked,
   auditPlace, auditHeld, auditSeated, snapMeshes, placeFaces, groundFeet, LANE, ZM, ZMIN, ZMAX, R, SAND, ENV, audioState: () => (AU.ctx ? AU.ctx.state : 'none'), wantsTalk, get modelsReady() { return modelsReady; }, ON, noticeTex } : null;
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDE8B', label: 'The first electric trams', page: 'trams', img: 'recap/trams.jpg' }, { icon: '\uD83D\uDCA7', label: 'The Tube', page: 'tube', img: 'recap/tube.jpg' }, { icon: '\uD83D\uDCF0', label: 'What the newspaper said', page: 'paper', img: 'recap/paper.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

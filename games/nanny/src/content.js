@@ -47,7 +47,7 @@ export const GOALS = {
   56: () => 'Well done! Next, six years later.',
   60: () => 'Talk to Mama, Cubbenah and Beneba.',
   61: () => 'Look at the paper on the flat stone.',
-  62: () => 'Talk to Beneba and play her game.',
+  62: () => 'Talk to Beneba.',
   63: () => 'Answer the last question.',
   64: () => 'Well done! Read your journey in the Journal.',
 };
@@ -202,8 +202,8 @@ export const TALK = {
     { who: BE, text: c.others === false ? 'First see Mama and Cubbenah. Then come to the stone.' : 'It lies on the flat stone. Come and see.' },
   ],
   sort: () => [
-    { who: BE, text: 'Let us play a game. How do we know things?', unlock: 'sources' },
-    { quiz: 'know', unlock: 'stories' },
+    { who: BE, text: 'How do we know things? Some were written down.', unlock: 'sources' },
+    { who: BE, text: 'Some are told by families. Some are made up for this game.', unlock: 'stories' },   /* Beneba's game is now an optional Activity (engine/activities.js, 5 December 2026); these two lines keep the story beat and both journal pages */
   ],
 };
 /* Beneba's game (engine/quiz.js): three questions, the best first. A wrong pick shows the right answer and why, then the next question.

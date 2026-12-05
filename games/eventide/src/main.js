@@ -22,7 +22,8 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
-import { runQuiz, quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
+import { quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';
+import { registerActivities, openActivities, closeActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
@@ -432,7 +433,7 @@ function saveGame() { if (erasing) return; try { localStorage.setItem(SAVE_KEY, 
 function loadGame() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 function applySave(d) {
   if (!d || !Array.isArray(d.unlocked)) return; for (const id of d.unlocked) if (JOURNAL.some((p) => p.id === id) && !unlocked.includes(id)) unlocked.push(id);
-  if (d.story && typeof d.story === 'object') Object.assign(story, d.story); stage = Number.isInteger(d.stage) && d.stage in GOALS ? d.stage : 0; best = Number.isInteger(d.best) ? Math.max(d.best, stage) : stage; hasSave = unlocked.length > 1 || stage > 0 || best > 0;
+  if (d.story && typeof d.story === 'object') Object.assign(story, d.story); stage = Number.isInteger(d.stage) && d.stage in GOALS ? (d.stage === 61 ? 62 : d.stage) : 0; if (d.stage === 61 && !unlocked.includes('facts')) unlocked.push('facts'); best = Number.isInteger(d.best) ? Math.max(d.best, stage) : stage; hasSave = unlocked.length > 1 || stage > 0 || best > 0;
 }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && state.started) saveGame(); });
 
@@ -472,6 +473,7 @@ const CH_FIRST = [10, 20, 30, 40, 50, 60, 70], DONE = [14, 23, 33, 46, 54, 63, 7
 const SAFE = { 42: 41, 43: 41 };   /* a saved game never resumes in the middle of a scripted scene */
 const chapterOf = (s) => Math.max(0, Math.min(6, Math.floor(s / 10) - 1));
 const ON = {};   /* ON[stage]: what happens when a stage begins */
+ON[61] = () => { unlock('facts'); setStage(62); };   /* was: sort the news cards (a quiz). It passes straight on, and the page it gave still opens. */
 function setStage(s) {
   stage = s; best = Math.max(best, s); for (const k of Object.keys(ctr)) delete ctr[k]; if (SC) for (const n of SC.people) n.talked = false; saveGame(); refreshGoal(); if (ON[s]) ON[s]();
   if (!QUICK && s in CHAPTER_END) nextCard(CHAPTER_END[s], s);
@@ -511,6 +513,11 @@ function startScene(i, st, specs) {
 }
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode = false; try { teacherMode = localStorage.getItem('eventide-teacher') === '1'; } catch (e) { /* ignore */ }
+/* the quizzes that used to stop the story, kept as optional Activities: Journal > Activities, or the end screen (engine/activities.js). Chapters 6 and 7. */
+registerActivities({ game: 'eventide', list: [
+  { id: 'sort', title: 'Fact, opinion or rumour?', blurb: 'Sort four sayings from the news.', chapter: 5, items: sortItems({ prompt: 'Is this a fact, an opinion or a rumour?', bins: SORT_KINDS.map((t, j) => [j, t]), cards: SORT.map((c) => [c.text, c.kind, c.why]), pick: [0, 1, 5, 3] }) },
+  { id: 'order', title: 'The story in order', blurb: 'Which came next?', chapter: 6, items: orderItems(TIMELINE, { from: 0, count: 4 }) }],
+  progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 75 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed', String(teacherMode)); $('chteacher').textContent ='Unlock All'; $('chteachernote').hidden = !teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -534,14 +541,9 @@ $('reset').onclick = () => { if (fading || frozen) return; closeJournal(); reset
 
 /* ---------- things to do. ACTIONS[chapter](P) makes that chapter's list. A thing shows as a button when you stand at it. ---------- */
 function placeThing(P, k) { const [x, z] = P.beds[TIDY[k].where]; P.things[k].position.set(x, 0.64, z); }
-function sortCards(k = 0) {   /* chapter 6: fact, opinion or rumour (engine/quiz.js). Four cards: one of each kind first; the other two stay in the journal. */
-  const items = sortItems({ prompt: 'Is this a fact, an opinion or a rumour?', bins: SORT_KINDS.map((t, j) => [j, t]), cards: SORT.map((c) => [c.text, c.kind, c.why]), pick: [0, 1, 5, 3].slice(k) });   /* the shared builder (engine/quiz.js) */
-  runQuiz({ title: 'Fact, opinion or rumour?', items, sound: uiSound, fast: QUICK }).then(() => { unlock('facts'); setStage(62); });
-}
-function timeline(k = 0) {   /* chapter 7: which came next? Three choices at a time, four steps, each answer gives its year (engine/quiz.js orderItems) */
-  const items = orderItems(TIMELINE, { from: k, count: 4 });
-  runQuiz({ title: 'The story in order', items, sound: uiSound, fast: QUICK }).then(() => setStage(72));
-}
+/* The two multiple-choice quizzes that used to stop the story here (fact, opinion or rumour, at the table; the story in order, at the board) are optional
+   Activities now: Journal > Activities, or the end card (engine/activities.js; owner, 5 December 2026). The story goes on without them: Miss Maude's talk
+   teaches the same three words, the board look still lights each date, and the 'facts' journal page opens as chapter 6 begins its talk. */
 /* the looks: what the camera frames, what moves, and the words (a card or a talk keeps only what the picture cannot say) */
 async function readLetter(P, then) {   /* the letter comes out folded in three and opens in your hands, Miss Iris watching */
   const ep = EP, I = P.spots.iris; LETTER_HELD.visible = true; LETTER_HELD.userData.open(0);
@@ -557,7 +559,7 @@ async function listenRadio(P) {   /* Miss Iris's radio on its little table: the 
 }
 async function lookBoard(P) {   /* the story as a line of dates on the board: each lights in turn, then you put the story in order */
   const ep = EP; await LOOK.look({ id: 'board', view: { p: [5.2, 1.55, 8.4], look: [5.2, 1.5, 5.25], fov: 40 }, push: 0.06, act: 3.8, sound: 'board', lines: ['Six dates on one line.'], reveal: (k) => P.boardLit(k) }); if (ep !== EP) return;
-  await LOOK.back(); timeline(0);
+  await LOOK.back(); setStage(72);
 }
 async function readPlaque(P) {   /* the sun finds each line of the real words in turn */
   const ep = EP; await LOOK.look({ id: 'plaque', view: { p: [0, 1.75, 3.7], look: [0, 2.05, 0.45], fov: 36 }, push: 0.08, act: 5.2, line: 2.6, sound: 'plaque', lines: ['DEDICATED TO THE VICTIMS OF THE EVENTIDE HOME FIRE', 'MAY THEIR SOULS REST IN PEACE'], reveal: (k) => P.wordsLit(k) }); if (ep !== EP) return;
@@ -577,7 +579,7 @@ const ACTIONS = {
     { t: 'Lay a flower', go: () => { story.part = 'flower'; P.spray.visible = true; putDown(0); hideCard(); say('You lay a flower by the rail, for Miss Iris and Miss Dora.'); setStage(54); } },
     { t: 'Sing with the crowd', go: () => { story.part = 'sing'; hideCard(); say('The crowd sings a hymn. You sing too, as Miss Dora taught you.'); setStage(54); } },
     { t: 'Stand quietly', go: () => { story.part = 'quiet'; hideCard(); say('You stand quietly and hold Gran\'s hand.'); setStage(54); } }], { col: true, dismiss: hideCard }) }],
-  5: (P) => [{ label: 'Sort the news cards', x: P.spots.table[0], z: P.spots.table[1], r: 2.0, on: () => stage === 61, go: () => sortCards(0) }],
+  5: () => [],   /* the card-sorting quiz is an optional Activity now: stage 61 passes straight on (ON[61]) */
   6: (P) => [
     { label: 'Look at the story board', look: 'board', x: P.spots.board[0], z: P.spots.board[1], r: 2.2, on: () => stage === 71, go: () => lookBoard(P) },
     { label: 'Lay a flower', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 72, go: () => { const k = ctr.flower || 0; P.laid[k].visible = true; ctr.flower = k + 1; putDown(0); uiSound('goal'); say(k ? 'A flower for Miss Dora, who sang.' : 'A flower for Miss Iris, the dressmaker.'); refreshGoal(true); if (ctr.flower >= 2) setStage(73); } },
@@ -813,8 +815,8 @@ function devViews() {
   if (shot === 'talk1') go(0, 10, -27.6, 4.3, -PI / 2).then(() => startTalk(byId('gran1')));
   if (shot === 'journal1') go(0, 12).then(() => { for (const id of ['home', 'who', 'iris']) unlock(id, true); openJournal('home'); });
   if (shot === 'chap1') go(0, 12).then(() => { best = 33; openChapters(); });
-  if (shot === 'sort1') go(5, 61, 5, 5.2, 0.2, -0.3).then(() => sortCards(0));
-  if (shot === 'time1') go(6, 71, 5.2, 8.2, 0).then(() => timeline(2));
+  if (shot === 'sort1') go(5, 62, 5, 5.2, 0.2, -0.3).then(() => openActivities());
+  if (shot === 'time1') go(6, 71, 5.2, 8.2, 0).then(() => openActivities());
   if (shot === 'title') { /* the title screen as it is */ }
   /* ?shot=fall&t=2.5[&again=1] : the ward t seconds into its fall, seen from the rope. &cam=x,y,z,tx,ty,tz for another camera */
   if (shot === 'fall') go(3, 43, -1.6, -8.2, -0.5, 0.1).then((P) => { const c = (q.get('cam') || '-1.3,1.45,-8.4,9,5,-35').split(',').map(Number); fixedCam = { p: c.slice(0, 3), t: c.slice(3, 6) };
@@ -921,15 +923,14 @@ function devViews() {
     const IDS = ['goal', 'topr', 'talk', 'hint', 'toast', 'sub', 'dialogue', 'cinner', 'place', 'nudge'], rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? { id, r, e } : null; };
     const check = (name) => { const Lr = IDS.map(rect).filter(Boolean); for (const a of Lr) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) o.push(`${W}x${Hh} ${name}: ${a.id} is off the screen (${a.r.left | 0},${a.r.top | 0},${a.r.right | 0},${a.r.bottom | 0})`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') o.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
       for (let i = 0; i < Lr.length; i++) for (let j = i + 1; j < Lr.length; j++) { const a = Lr[i].r, b = Lr[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) o.push(`${W}x${Hh} ${name}: ${Lr[i].id} overlaps ${Lr[j].id} by ${ox | 0}x${oy | 0}`); } };
-    const reset = () => { closeQuiz();   /* a quiz left open by the step before covered every panel after it */ for (const id of ['talk', 'toast', 'dialogue', 'card', 'nudge']) $(id).hidden = true; $('hint').hidden = true; bars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('place').hidden = true; $('place').style.opacity = 0; busy = false; };
+    const reset = () => { closeQuiz(); closeActivities();   /* a quiz left open by the step before covered every panel after it */ for (const id of ['talk', 'toast', 'dialogue', 'card', 'nudge']) $(id).hidden = true; $('hint').hidden = true; bars(false); document.body.classList.remove('subbing', 'talking'); $('sub').classList.add('dim'); $('place').hidden = true; $('place').style.opacity = 0; busy = false; };
     const settle = () => new Promise((r) => setTimeout(r, 700)), LONG = 'Take the photograph to Miss Hyacinth';
     reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = LONG; showHint(); toast('Journal: The people who cared'); showPlace('Slipe Pen Road, Kingston, May 1980'); await settle(); check('play: goal, talk, hint, toast, place');
     reset(); showGoal(true); say('You hold the gate. Firefighters lead the children out, one by one.', 1e6); $('talk').hidden = false; $('talk').textContent = LONG; showHint(); toast('Put back: 2 of 4'); await settle(); check('narration');
     reset(); bars(true); say('Some of the ladies got out. They wait by the road in blankets.', 1e6); await settle(); await settle(); check('narration inside the bars');
     reset(); showGoal(true); document.body.classList.add('talking'); $('dialogue').hidden = false; $('who').textContent = 'Nurse Bell'; $('line').textContent = 'Whose story will you sit and hear before you go?'; for (const t of ['Miss Iris, the dressmaker', 'Miss Hyacinth, from the market', 'Miss Maude, the teacher', 'Miss Dora, who sings']) { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = t; $('choices').appendChild(b); } $('next').hidden = true; await settle(); check('dialogue with four choices'); $('choices').replaceChildren(); $('next').hidden = false;
     reset(); sceneWarning(card, { title: 'The night of the fire', what: ['This chapter tells about the Eventide fire.', 'You watch from far back.'], watch: () => {}, read: () => {} }); await settle(); check('sad card');
-    reset(); sortCards(2); await settle(); check('sort card');
-    reset(); timeline(3); await settle(); check('timeline card');
+    reset(); openActivities(); await settle(); check('activities list');
     reset(); card('A letter for Miss Iris', LETTER, [{ t: 'Finish reading', go: () => {} }]); await settle(); check('letter card');
     reset(); resetCard(); await settle(); check('reset card');
     reset(); $('nudge').hidden = false; $('nudge').style.left = (W * 0.75 | 0) + 'px'; $('nudge').style.top = (Hh * 0.45 | 0) + 'px'; showGoal(true); $('talk').hidden = false; $('talk').textContent = LONG; await settle(); check('helper arrow with talk button');

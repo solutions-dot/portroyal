@@ -14,7 +14,7 @@ import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";
-import { runQuiz } from "../../../engine/quiz.js";
+import { registerActivities } from "../../../engine/activities.js";   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
@@ -553,7 +553,7 @@ async function waits(st) {
     const data = CARDS[row.note];
     card(data.title, data.lines, [[data.button || "Go on", () => advance(row.next)]]);
   } else if (kind === "quiz") {
-    runQuiz({ title: QUIZ.title, items: QUIZ.items, sound: uiSound, fast: QUICK, done: () => advance(row.next) });
+    advance(row.next);   /* no questions inside the story: the quiz is an optional Activity (engine/activities.js, owner, 5 December 2026). A save made at this old step passes straight through, and advance() still opens its journal page. */
   } else if (kind === "end") {
     card(CARDS.end.title, CARDS.end.lines, [["Read the journal", showJournal], ["Chapters", showChapters], ["Exit", () => askExit()]]);
     cue("end");
@@ -722,6 +722,8 @@ function playChapter(c) {
   go(c.first);
 }
 const LAST = Math.max(...Object.keys(STEPS).map(Number));
+/* the story's quiz, kept for those who want it: Journal > Activities, or on the end screen (engine/activities.js). It opens when the last chapter is unlocked. */
+registerActivities({ game: GAME.id, list: [{ id: "story", title: QUIZ.title, blurb: "A few questions about the whole story.", chapter: CHAPTERS.length - 1, items: QUIZ.items }], progress: () => ({ best: S.best, teacher: S.teacher, finished: S.stage === LAST }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function showChapters() {
   chapters({
     best: S.best,
