@@ -425,7 +425,10 @@ function deckCrew(Q, ship, slots) {
   slots.forEach(([sAt, side, ry, clip], i) => {
     const z = F.z(sAt), x = side * Math.max(0, F.half(sAt) - 0.4), y = F.sheer(sAt) + 0.04;   /* on the deck (y = sheer), close in to the rail */
     R.list.push({ idx: Q.ambient.length, x, y, z, stand: true, ry: Math.PI + (ry || 0), clip, i });   /* + PI: a body faces its own +z, the bow is -z */
-    crowd(Q, looks[i % looks.length], 0, 0, 0, { kind: "watch", at: [0, -5], react: ["HeadTurn"], every: [8, 12] });
+    /* seat(): where this man is seen, on the deck: the face check measures him there, not at his hidden standing spot (5 December 2026: the rescue
+       ship's crew were measured bunched together at their spots, and seven pairs came out as twins 1.4 m apart) */
+    const seat = () => { ship.updateMatrixWorld(true); const p = new THREE.Vector3(x, y, z).applyMatrix4(ship.matrixWorld); return [p.x, p.z]; };
+    crowd(Q, looks[i % looks.length], 0, 0, 0, { kind: "watch", at: [0, -5], react: ["HeadTurn"], every: [8, 12] }, { seat });
   });
   (Q.crews || (Q.crews = [])).push(R);
   ship.userData.manned = true;

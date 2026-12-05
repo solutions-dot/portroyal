@@ -567,10 +567,10 @@ function home() {
   box(2.0, 0.42, 0.8, cloth, 0, 0.21, 0, sofa); box(2.0, 0.5, 0.18, cloth, 0, 0.62, -0.31, sofa);
   for (const x of [-0.92, 0.92]) box(0.18, 0.6, 0.8, cloth, x, 0.3, 0, sofa);
   wall(Q, -0.85, -2.2, 1.25, -1.33);
-  const table = grp(g, 0.35, 0, -0.55);
+  const table = grp(g, 0.35, 0, -0.45);   /* centred on the rug; 10 cm further from the sofa than before, so the way past it into the far corner is wide enough to walk (the audit, 5 December 2026) */
   box(1.1, 0.04, 0.6, wood, 0, 0.43, 0, table);
   for (const [x, z] of [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]]) box(0.04, 0.42, 0.04, wood, x, 0.21, z, table);
-  wall(Q, -0.25, -0.88, 0.95, -0.22);
+  wall(Q, -0.25, -0.78, 0.95, -0.12);
   const tv = grp(g, 2.2, 0, 0.3);
   box(0.45, 0.55, 1.3, wood, 0, 0.275, 0, tv); box(0.08, 0.5, 0.85, dark, -0.05, 0.84, 0, tv);
   const screen = new THREE.MeshBasicMaterial({ color: 0x334455 }); box(0.01, 0.42, 0.76, screen, -0.1, 0.84, 0, tv);
@@ -585,7 +585,7 @@ function home() {
   { const rugTex = cv(128, 128, (x, Wd, Hd) => { x.fillStyle = "#8a3a30"; x.fillRect(0, 0, Wd, Hd); x.strokeStyle = "#e2c070"; x.lineWidth = 6; x.strokeRect(8, 8, Wd - 16, Hd - 16); x.lineWidth = 2; x.strokeStyle = "#d9d0b0"; x.strokeRect(20, 20, Wd - 40, Hd - 40);
       x.fillStyle = "#3a5a7a"; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(32 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20); x.lineTo(52 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20 + 20); x.closePath(); x.fill(); } });
     box(2.4, 0.012, 1.7, new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 }), 0.3, 0.006, -0.45, g);
-    for (const [x, y, z, c] of [[-0.6, 0.55, -1.7, 0xe0a030], [-0.2, 0.55, -1.72, 0x3a6a9a], [0.95, 0.55, -1.7, 0xb0463a]]) { const cu = box(0.38, 0.36, 0.12, solid(c, 0.95), x + 0.2, y, z, g); cu.rotation.x = -0.2; cu.rotation.z = (x > 0 ? -1 : 1) * 0.1; }   /* cushions on the sofa */
+    for (const [x, c] of [[0.45, 0xe0a030], [0.83, 0x3a6a9a]]) { const cu = box(0.38, 0.36, 0.12, solid(c, 0.95), x, 0.63, -1.87, g); cu.rotation.x = -0.2; cu.rotation.z = 0.06; }   /* cushions on the sofa, resting on the seat against the back at the end Aunt Marcia does not sit in (they cut 8 cm into the seat, one where she sits: the audit, 5 December 2026) */
     /* an armchair by the table, facing the sofa (Mum sits in it) and a stool */
     const arm = grp(g, 1.35, 0, -0.15); arm.rotation.y = -Math.PI / 2 - 0.2;
     box(0.78, 0.4, 0.78, solid(0x7a3a3a, 0.95), 0, 0.2, 0, arm); box(0.78, 0.55, 0.16, solid(0x7a3a3a, 0.95), 0, 0.62, -0.31, arm); for (const x of [-0.37, 0.37]) box(0.12, 0.52, 0.78, solid(0x6a3030, 0.95), x, 0.3, 0, arm);
@@ -671,8 +671,8 @@ function home() {
   P.dynamic(bx);   /* the box and its lid move with the look: left unmarked, the place's merge froze the lid shut (owner, 25 November 2026: "the lid never lift") */
   box(boxW, 0.008, 0.04, solid(0xb08a40, 0.4, 0.6), 0, boxH + 0.004, -boxD / 2, bx);   /* the brass hinge strip along the back edge, that the open lid stands on */
   Q.reveal.box = (k) => { k = Number(k); lid.rotation.x = -1.62 * k; };   /* opens to just past upright, resting on its hinges */
-  person(Q, "marcia10", "marcia10", -0.1, -1.72, face(-0.1, -1.72, 0.4, -0.2), { kind: "sit", seat: { top: 0.42, x: -0.1, z: -1.72, ry: 0 }, clips: ["SitIdle", "SitTalk"] });   /* on the sofa, the box on the low table in front of her (she stood in the middle of the room) */
-  person(Q, "dee10", "dee10", 1.35, -0.15, -Math.PI / 2 - 0.2, { kind: "sit", seat: { top: 0.42, x: 1.35, z: -0.15, ry: -Math.PI / 2 - 0.2 }, clips: ["SitIdle", "SitTalk"] });   /* in the armchair by the table: she stood in the corner by the door */
+  person(Q, "marcia10", "marcia10", -0.1, -1.64, face(-0.1, -1.64, 0.4, -0.2), { kind: "sit", seat: { top: 0.42, x: -0.1, z: -1.64, ry: 0 }, clips: ["SitIdle", "SitTalk"] });   /* on the sofa, the box on the low table in front of her (she stood in the middle of the room) */
+  person(Q, "dee10", "dee10", 1.27, -0.17, -Math.PI / 2 - 0.2, { kind: "sit", seat: { top: 0.42, x: 1.27, z: -0.17, ry: -Math.PI / 2 - 0.2 }, clips: ["SitIdle", "SitTalk"] });   /* in the armchair by the table: she stood in the corner by the door */
   Q.lookViews = { box: { p: [0.75, 1.15, -0.05], look: [0.35, 0.5, -0.58], fov: 40 } };
   Q.view = { pos: [0.3, 1.5, 2.2], look: [-0.4, 0.9, -1.2] };   /* from the doorway, not right behind Mum */
   Q.enter = () => {};
