@@ -199,14 +199,48 @@ function siteGround(g, kind) {
   else { const path = mesh(new THREE.PlaneGeometry(3, 30), std(T.dirt([1, 6], [150, 120, 84]), 1), 2, 0.02, 4, g); path.rotation.x = -PI / 2; }
   /* the Rio Cobre, behind the station, and its banks */
   const wt = T.water([40, 3]).clone(); wt.needsUpdate = true; wt.repeat.set(40, 2);
-  const river = mesh(new THREE.PlaneGeometry(500, 12), waterMaterial({ color: 0x5a8e8e, repeat: [110, 4] }), 0, 0.03, -30, g); river.rotation.x = -PI / 2; river.userData.noBatch = true; g.userData.river = wt;
-  for (const z of [-23.6, -36.4]) { const bk = mesh(new THREE.PlaneGeometry(500, 1.4), std(T.dirt([60, 1], [110, 90, 66]), 1), 0, 0.026, z, g); bk.rotation.x = -PI / 2; }
+  /* the river wanders a little, wider here and narrower there, and calms to a straight reach at the dam */
+  const cl = (x) => -30 + Math.min(1, Math.max(0, (x + 92) / 30)) * (1.3 * Math.sin(x * 0.05) + 0.7 * Math.sin(x * 0.13 + 1)), hw = (x) => 5.6 + 0.9 * Math.sin(x * 0.07 + 2) + 0.4 * Math.sin(x * 0.19);
+  const ribbon = (off0, off1, y, mat) => {
+    const pos = [], uv = [], idx = [], N = 200; for (let i = 0; i <= N; i++) { const x = -250 + i * 2.5; pos.push(x, y, cl(x) + (off0 === 0 ? -hw(x) : off0 * (hw(x) + 0)) , x, y, cl(x) + (off1 === 0 ? hw(x) : off1 * hw(x))); uv.push(i * 0.5, 0, i * 0.5, 1); }
+    for (let i = 0; i < N; i++) { const xx = -250 + i * 2.5; if (xx > -139.5 && xx < -95) continue; const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }   /* none where the reservoir sits */
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat); m.userData.noBatch = true; m.frustumCulled = false; g.add(m); return m;
+  };
+  const river = ribbon(0, 0, 0.03, waterMaterial({ color: 0x5a8e8e, repeat: [110, 4] })); g.userData.river = wt;
+  for (const sd of [-1, 1]) {   /* a dirt bank along each side, as wide as the water is not */
+    const pos = [], uv = [], idx = [], N = 200; for (let i = 0; i <= N; i++) { const x = -250 + i * 2.5, w = hw(x), e = 1.0 + 0.6 * Math.sin(x * 0.31 + sd); pos.push(x, 0.026, cl(x) + sd * (w - 0.2), x, 0.026, cl(x) + sd * (w + e)); uv.push(i * 0.5, 0, i * 0.5, 1); }
+    for (let i = 0; i < N; i++) { const xx = -250 + i * 2.5; if (xx > -139.5 && xx < -95) continue; const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }   /* none where the reservoir sits */
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const bk = new THREE.Mesh(geo, std(T.dirt([60, 1], [110, 90, 66]), 1)); bk.userData.noBatch = true; bk.frustumCulled = false; g.add(bk);
+  }
   rockField(g, [-60, -24.8, 60, -23.2], 40, { seed: 3, size: 0.35 });
   /* the dam upstream: a concrete weir across the river, with white water falling over it */
-  const dam = grp(g, -96, 0, -30); box(3, 2.2, 13, M.concOld, 0, 1.1, 0, dam); box(3.4, 0.3, 13.4, M.conc, 0, 2.3, 0, dam);
+  const dam = grp(g, -96, 0, -30); box(3, 2.2, 13, solid(0x8e8c84, 0.95), 0, 1.1, 0, dam); box(3.4, 0.3, 13.4, solid(0xa4a299, 0.9), 0, 2.3, 0, dam);
   const fg = new THREE.PlaneGeometry(3.0, 12.6); fg.rotateX(-PI / 2); fg.rotateZ(-Math.atan2(2.25, 2.0)); const foam = mesh(fg, new THREE.MeshStandardMaterial({ color: 0xdfeaea, transparent: true, opacity: 0.75, roughness: 0.3, depthWrite: false }), 2.5, 1.22, 0, dam);   /* white water sliding down the face of the weir */
-  const pond = mesh(new THREE.PlaneGeometry(40, 12), waterMaterial({ color: 0x3f7479, repeat: [10, 3] }), -21, 1.9, 0, dam); pond.rotation.x = -PI / 2;
-  box(40, 1.9, 0.4, M.concOld, -21, 0.95, 6.2, dam); box(40, 1.9, 0.4, M.concOld, -21, 0.95, -6.2, dam); box(0.4, 1.9, 12.8, M.concOld, -41, 0.95, 0, dam);   /* the reservoir behind it, held in by banks */
+  /* the reservoir behind it: a wandering shoreline (never a straight edge), earth banks that slope down to the field, stones and reeds */
+  const NP = 72, rr = rng(21), ph = [rr() * 6, rr() * 6, rr() * 6];
+  const shore = (t, out) => {   /* t round the pond 0..1; out = metres out from the water's edge */
+    const a = t * PI * 2, c = Math.cos(a), sn = Math.sin(a), sx = Math.sign(c) * Math.pow(Math.abs(c), 0.55), sz = Math.sign(sn) * Math.pow(Math.abs(sn), 0.7);
+    const w = Math.sin(a * 3 + ph[0]) * 0.9 + Math.sin(a * 5 + ph[1]) * 0.55 + Math.sin(a * 9 + ph[2]) * 0.3;
+    return [-21 + sx * (19.3 + w * 0.7 + out), sz * (5.6 + w * 0.55 + out * 0.9)];
+  };
+  const inner = [], outer = [], far = [];
+  for (let i = 0; i < NP; i++) { inner.push(shore(i / NP, 0)); outer.push(shore(i / NP, 2.2 + 0.8 * Math.sin(i * 0.7))); far.push(shore(i / NP, 7 + 1.5 * Math.sin(i * 0.43 + 1))); }
+  const ws = new THREE.Shape(inner.map(([x, z]) => new THREE.Vector2(x, z))), wg = new THREE.ShapeGeometry(ws, 1);
+  const pond = mesh(wg, waterMaterial({ color: 0x5a8e8e, repeat: [40, 3] }), 0, 1.9, 0, dam); pond.rotation.x = -PI / 2; pond.scale.set(1, -1, 1);
+  const ring = (A, B, ya, yb, mat) => {
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i < NP; i++) { pos.push(A[i][0], ya, A[i][1], B[i][0], yb + 0.08 * Math.sin(i * 1.9), B[i][1]); uv.push(i * 0.3, 0, i * 0.3, 1); }
+    for (let i = 0; i < NP; i++) { const j = (i + 1) % NP, a0 = i * 2, b0 = i * 2 + 1, a1 = j * 2, b1 = j * 2 + 1; idx.push(a0, b0, a1, a1, b0, b1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat); m.userData.noBatch = true; dam.add(m); return m;
+  };
+  ring(inner, outer, 1.88, 0.7, std(T.dirt([30, 1], [104, 84, 58]), 1)); ring(outer, far, 0.7, 0.0, std(T.grass([30, 1], [70, 98, 44]), 1));   /* wet earth at the edge, then grass down to the field */
+  const lip = inner.map(([x, z]) => [x * 0.985 + -21 * 0.015, z * 0.985]); ring(lip, inner, 1.86, 1.88, std(T.dirt([30, 1], [92, 72, 50]), 1));
+  for (let i = 0; i < NP; i++) { if (rr() < 0.15) continue; const o = 0.1 + rr() * 2.2, [x, z] = shore(i / NP, o), yy = Math.max(0.2, 1.88 - 1.2 * (o / 2.2)) + 0.03; rockField(dam, [x - 0.2, z - 0.2, x + 0.2, z + 0.2], 1, { seed: 30 + i, size: 0.3 + rr() * 0.4, y: yy, tone: 0x6e6c64 }); }
+  for (let i = 0; i < NP; i += 2) { if (rr() < 0.25) continue; const [x, z] = shore(i / NP, 0.2 + rr() * 0.6), h = 0.9 + rr() * 0.7; for (let k = 0; k < 9; k++) { const reed = cyl(0.012, 0.02, h, solid(0x7c9440, 1), x + (rr() - 0.5) * 0.6, 1.9 + h / 2 - 0.15, z + (rr() - 0.5) * 0.6, dam, 5); reed.rotation.z = (rr() - 0.5) * 0.35; reed.rotation.x = (rr() - 0.5) * 0.35; } }
+  for (let i = 0; i < 16; i++) { if (i % 3 === 2) continue; const [x, z] = shore((i * 4.5 + 1) / NP, 3.2 + rr() * 2.5), bu = bush(i, 0.7 + rr() * 0.5); bu.position.set(x, 0, z); dam.add(bu); }   /* a few bushes on the banks */
   g.add(hillRing(200, 18, 70, { seed: kind === 'ruin' ? 6 : 5, base: [0.2, 0.4, 0.22] }));
   /* the far bank: hills close behind the river, covered in trees */
   for (let i = 0; i < 28; i++) { const o = (r() < 0.35 ? palm(6 + r() * 3, i) : r() < 0.6 ? mangoTree(6 + r() * 3, i) : tree(6 + r() * 4, i)); o.position.set(-90 + i * 6.5 + r() * 3, 0, -42 - r() * 18); o.scale.setScalar(0.9 + r() * 0.6); g.add(o); }

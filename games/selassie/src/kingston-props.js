@@ -152,10 +152,25 @@ export function piazzaBuilding(len = 9, opts = {}) {
   const wallM = std(wallT, 0.92),
     trimM = solid(o.trim, 0.8);
   // the shop block, its front at x = 0
-  box(o.depth, H1, len - 0.06, wallM, -o.depth / 2, H1 / 2, 0, g);
-  // shop front: a wide opening (dark inside), two display windows with frames and a stall riser
-  const open = Math.min(2.6, len * 0.3);
-  box(0.04, 2.5, open, o.lit ? glow(0xe9b870) : solid(0x1f1a16, 0.95), 0.02, 1.25, 0, g);
+  // shop front: a real doorway, set 0.9 m into the block (the wall is built round it), with the shop inside: back wall, shelves with goods, a counter and a
+  // door standing open (owner, 4 December 2026: "check windows, doors etc"), then two display windows with frames and a stall riser
+  const open = Math.min(2.6, len * 0.3), halfL = (len - 0.06) / 2, REC = 0.9;
+  for (const s of [-1, 1]) box(o.depth, H1, halfL - open / 2, wallM, -o.depth / 2, H1 / 2, s * (halfL + open / 2) / 2, g);
+  box(o.depth - REC, H1, open, wallM, -REC - (o.depth - REC) / 2, H1 / 2, 0, g);
+  box(REC, H1 - 2.5, open, wallM, -REC / 2, 2.5 + (H1 - 2.5) / 2, 0, g);
+  const inside = solid(0x6a5238, 0.95), shelfM = solid(0x4a3626, 0.9);
+  box(0.02, 2.5, open, o.lit ? glow(0xe9b870) : inside, -REC + 0.02, 1.25, 0, g);
+  box(0.02, 0.04, open, solid(0x3b2e24, 0.95), -REC / 2, 0.02, 0, g);
+  for (let k = 0; k < 4; k++) {
+    box(0.26, 0.04, open - 0.3, shelfM, -REC + 0.15, 0.7 + k * 0.5, 0, g);
+    for (let j = 0; j < 5; j++) box(0.16, 0.2 + ((j + k) % 3) * 0.05, 0.28, solid([0xb0362e, 0xd8b04a, 0x56805a, 0x46557a, 0xe8e0c8][(j + k) % 5], 0.8), -REC + 0.16, 0.82 + k * 0.5, -open / 2 + 0.35 + j * ((open - 0.7) / 4), g);   /* tins, boxes and bolts of cloth */
+  }
+  box(0.5, 1.0, open * 0.55, shelfM, -0.4, 0.5, open * 0.12, g);   /* the counter */
+  box(0.52, 0.05, open * 0.55 + 0.06, solid(0xc8b896, 0.8), -0.4, 1.02, open * 0.12, g);
+  { const dr = grp(g, 0.03, 0, -open / 2 + 0.04), leaf = solid(o.trim, 0.75);   /* the door, hinged on the left jamb and open into the piazza, with a glazed top */
+    dr.rotation.y = 1.25; box(0.05, 2.2, open * 0.46, leaf, 0, 1.1, open * 0.23, dr); box(0.06, 0.7, open * 0.46 - 0.2, GLASS, 0, 1.75, open * 0.23, dr);
+    box(0.07, 0.07, 0.07, solid(0xb8a050, 0.4), 0.0, 1.0, open * 0.42, dr); box(0.07, 0.4, open * 0.46, solid(new THREE.Color(o.trim).multiplyScalar(0.75).getHex(), 0.8), 0, 0.4, open * 0.23, dr); }
+  box(0.14, 0.12, open + 0.2, solid(0xd8d0bc, 0.9), 0.04, 0.06, 0, g);   /* the step */
   for (const s of [-1, 1]) {
     const zc = s * (open / 2 + 1.0);
     box(0.06, 1.5, 1.7, GLASS, 0.03, 1.55, zc, g);

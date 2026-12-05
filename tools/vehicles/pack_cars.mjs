@@ -40,7 +40,7 @@ function classify(root, S) {
     for (let i = 0; i < n; i++) {
       P.getElement(i, v); if (N) N.getElement(i, nn); const [x, y, z] = v, d = Math.min(Math.hypot(x - front, y - S.wheelR), Math.hypot(x - rear, y - S.wheelR));
       let c = 0.225, kind = 'body';
-      if (Math.abs(z) > 0.45 && d < S.wheelR - 0.005) { if (d < 0.17) { c = 0.775; kind = 'hub'; } else { c = 0; kind = 'tyre'; } }
+      if (Math.abs(z) > 0.45 && d < S.wheelR - 0.005 && Math.abs(nn[2]) > 0.35) { if (d < 0.17) { c = 0.775; kind = 'hub'; } else { c = 0; kind = 'tyre'; } }
       else if (y > 0.24 && y < 0.5 && Math.abs(x) > 1.68) { c = 0.775; kind = 'chrome'; }
       else if (y > 0.93 && y < S.H - 0.07 && Math.abs(nn[1]) < 0.8) { c = 0.775; kind = 'glass'; }
       counts[kind]++; a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = c;

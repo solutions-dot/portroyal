@@ -245,7 +245,7 @@ function village({ id, year, phase }) {
   }
   if (after) {
     /* wreckage: loose zinc, planks, branches, clothes, a mattress, a leaning pole with wires down */
-    const keep = [[-30, -11, -22, -4.5], [-7, 4.7, -1, 10.8], [12.8, -11, 19.4, -4.5], [27, 5.6, 33, 11], [38, -14, 50, -4], [-13.4, -5.4, -10.6, 4.5], [-4.5, -4.2, 3.6, 3.2]];
+    const keep = [[-30, -11, -22, -4.5], [-7, 4.7, -1, 10.8], [12.8, -11, 19.4, -4.5], [27, 5.6, 33, 11], [38, -14, 50, -4], [-13.4, -5.4, -10.6, 4.5], [-4.5, -4.2, 3.6, 3.2], [2.2, 3.2, 6.2, 6.6]];   /* the last box keeps the lane edge clear where the walkers cross */
     const free = (x, z) => !keep.some((k) => x > k[0] - 0.8 && x < k[2] + 0.8 && z > k[1] - 0.8 && z < k[3] + 0.8) && !walls.some((w) => x > w[0] - 0.7 && x < w[2] + 0.7 && z > w[1] - 0.7 && z < w[3] + 0.7);
     const laneDebris = [
       { item: grp(g), early: true, count: 0 },
@@ -281,7 +281,7 @@ function village({ id, year, phase }) {
     const piles = grp(g);
     piles.userData.soft = true;
     piles.visible = false;
-    for (const [x, z, seed] of [[-17.6, 5.1, 9], [5, 5.2, 12]]) {
+    for (const [x, z, seed] of [[-17.6, 5.1, 9], [5, 8.4, 12]]) {
       const pile = zincHeap({ seed, n: 7, spread: 0.95 });
       pile.position.set(x, 0, z);
       piles.add(pile);
@@ -490,8 +490,8 @@ export function buildHall() {
   const place = (who, look, label, x, z, extra2 = {}) => person(who, look, label, x, z, PI / 2, { h: 1.7, ...extra2 });
   const sat = (i, who, look, label, o = {}) => { const s = seats[i]; s.taken = true; return person(who, look, label, s.x, s.z, PI / 2, { anim: 'SitIdle', seat, h: 1.35, ...o }); };
   people.push(sat(2, 'gloria', 'gloria', 'Gran', { h: 1.4 }), sat(4, 'winstonH', 'winston', 'Grandpa', { h: 1.4 }), sat(7, 'hyacinthH', 'hyacinth', 'Miss Hyacinth', { h: 1.3 }),
-    person('pearlH', 'pearl', 'Mum', -3.2, 0.3, PI / 2, { h: 1.75 }), person('pastor', 'pastor', 'Pastor Gayle', -4.65, -0.45, PI / 2, { h: 1.85 }), person('simone', 'simone', 'Nurse Simone', -2.05, -0.72, 0.5, { h: 1.72 }),
-    person('keisha', 'keisha', 'Keisha', -4.6, 0.4, PI / 2, { h: 1.0, anim: 'Idle' }), person('marlonH', 'marlon', 'Marlon', -4.4, -0.7, PI * 0.5, { h: 1.45 }));
+    person('pearlH', 'pearl', 'Mum', -3.2, 0.3, PI / 2, { h: 1.75 }), person('pastor', 'pastor', 'Pastor Gayle', -4.65, -0.45, PI / 2, { h: 1.85 }), person('simone', 'simone', 'Nurse Simone', 0.3, -1.3, 0.5, { h: 1.72 }),
+    person('keisha', 'keisha', 'Keisha', -4.6, 0.4, PI / 2, { h: 1.0, anim: 'Idle' }), person('marlonH', 'marlon', 'Marlon', -3.9, -1.5, PI * 0.5, { h: 1.45 }));
   const crowd = folk(26, 77, [0, 0, 1, 1], { anims: ['SitIdle', 'SitTalk'], kids: 0, elders: 0.28 }); let ci = 0;
   for (let i = 0; i < seats.length && ci < crowd.length; i++) { if (seats[i].taken || i % 4 === 1) continue; const e = crowd[ci++]; Object.assign(e, { x: seats[i].x, z: seats[i].z, ry: PI / 2, anim: ['SitIdle', 'SitTalk'][i % 2], seated: true, seat, props: undefined }); extras.push(e); }
   const st = folk(6, 78, [-4.2, -0.9, 3.4, 0.9], { anims: ['Idle', 'Talk1', 'Talk2'], kids: 0.35 }); extras.push(...st);

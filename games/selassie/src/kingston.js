@@ -87,20 +87,20 @@ export function downtown(K) {
   box(60, 0.02, 5, std(T.concrete([20, 2], [92, 92, 88])), 0, 0.001, -35, Q.group);
   // two rows of shops with piazzas: names are made up, the kind of shops a 1960s downtown street had
   const LOTS = [
-    [16.5, 9, "DRY GOODS", [226, 214, 182], 0x2f5e4e, 2, "jamaica"],
-    [7.5, 9, "IVY'S DRESSMAKING", [222, 196, 196], 0x6a3b4a, 2, null],
-    [-1.5, 9, "PHARMACY", [214, 226, 214], 0x2f5e4e, 2, "jamaica"],
-    [-10.5, 9, "HARDWARE", [232, 222, 196], 0x5b4632, 1, null],
-    [-19.5, 9, "BAKERY", [236, 214, 170], 0x7a3b2a, 2, "ethiopia"],
-    [-28.25, 8.5, "BARBER", [206, 218, 228], 0x2b4b6b, 1, null],
+    [16.5, 9, "DRY GOODS", [238, 196, 200], 0x2f5e4e, 2, "jamaica"],
+    [7.5, 9, "IVY'S DRESSMAKING", [196, 222, 210], 0x6a3b4a, 2, null],
+    [-1.5, 9, "PHARMACY", [244, 226, 160], 0x2f5e4e, 2, "jamaica"],
+    [-10.5, 9, "HARDWARE", [214, 150, 120], 0x3b4a5a, 1, null],
+    [-19.5, 9, "BAKERY", [240, 206, 160], 0x7a3b2a, 2, "ethiopia"],
+    [-28.25, 8.5, "BARBER", [190, 212, 236], 0x2b4b6b, 1, null],
   ];
   const EAST = [
-    [16.5, 9, "SHOES", [214, 222, 232], 0x2b4b6b, 2, null],
-    [7.5, 9, "NEWS AND BOOKS", [232, 226, 206], 0x2f5e4e, 1, null],
-    [-1.5, 9, "RECORD SHOP", [236, 204, 168], 0x6a3b2a, 2, "jamaica"],
-    [-10.5, 9, "FURNITURE", [214, 206, 186], 0x4a4032, 2, null],
-    [-19.5, 9, "HABERDASHERY", [224, 210, 224], 0x5a3b6a, 2, "ethiopia"],
-    [-28.25, 8.5, "GROCERY", [220, 228, 200], 0x2f5e4e, 1, null],
+    [16.5, 9, "SHOES", [206, 196, 228], 0x2b4b6b, 2, null],
+    [7.5, 9, "NEWS AND BOOKS", [244, 240, 230], 0x2f5e4e, 1, null],
+    [-1.5, 9, "RECORD SHOP", [170, 214, 214], 0x6a3b2a, 2, "jamaica"],
+    [-10.5, 9, "FURNITURE", [232, 196, 170], 0x4a4032, 2, null],
+    [-19.5, 9, "HABERDASHERY", [226, 170, 170], 0x5a3b6a, 2, "ethiopia"],
+    [-28.25, 8.5, "GROCERY", [196, 208, 170], 0x2f5e4e, 1, null],
   ];
   for (const [side, lots] of [
     [-1, LOTS],
@@ -121,7 +121,7 @@ export function downtown(K) {
   box(46, 0.02, 5.4, std(T.concrete([8, 2], [92, 92, 88])), 0, 0.0, 24.1, Q.group);
   box(46, 0.03, 2.7, std(T.concrete([8, 1], [176, 170, 156])), 0, 0.015, 28.15, Q.group);
   box(46, 0.08, 0.14, solid(0xb3ad9e), 0, 0.04, 26.75, Q.group);
-  [[-13.5, "STATIONERS", [226, 214, 182], 0x2f5e4e, 2], [-4.5, "TAILOR", [214, 222, 232], 0x2b4b6b, 1], [4.5, "CHEMIST", [236, 214, 170], 0x7a3b2a, 2], [13.5, "BOOTS AND SHOES", [222, 196, 196], 0x6a3b4a, 1]].forEach(([x, sign, colour, trim, storeys], i) => put(Q, K6.piazzaBuilding(9, { colour, trim, storeys, sign, flag: null, seed: 40 + i }), x, 29.5, Math.PI / 2));
+  [[-13.5, "STATIONERS", [232, 214, 184], 0x2f5e4e, 2], [-4.5, "TAILOR", [196, 216, 200], 0x2b4b6b, 1], [4.5, "CHEMIST", [238, 190, 176], 0x7a3b2a, 2], [13.5, "BOOTS AND SHOES", [190, 206, 232], 0x6a3b4a, 1]].forEach(([x, sign, colour, trim, storeys], i) => put(Q, K6.piazzaBuilding(9, { colour, trim, storeys, sign, flag: null, seed: 40 + i }), x, 29.5, Math.PI / 2));
   skyline(Q, -30, 30, 42, 8, 5);
   put(Q, K6.railing(36), 0, -38.2);
   const r = rng(11);
@@ -169,7 +169,7 @@ export function downtown(K) {
   // parked cars, a bicycle against a column, crates and sacks outside the shops
   put(Q, K6.car(0x6e2b28, "P 2318"), -2.6, -12.8, Math.PI / 2, rect(-2.6, -12.8, 2.0, 4.8));
   put(Q, K6.car(0x2f4f6a, "P 5106"), 2.6, 3.4, -Math.PI / 2, rect(2.6, 3.4, 2.0, 4.8));
-  put(Q, K6.car(0xd8d2bc, "P 1784"), -2.6, 16.2, Math.PI / 2, rect(-2.6, 16.2, 2.0, 4.8));
+  put(Q, K6.car(0x2d6a78, "P 1784"), -2.6, 16.2, Math.PI / 2, rect(-2.6, 16.2, 2.0, 4.8));
   put(Q, K6.bicycle(0x1f3f5f), 3.3, 15.4, Math.PI / 2, rect(3.3, 15.4, 0.4, 1.3));
   put(Q, crate(0.55), -5.9, -9.2, 0.2, rect(-5.9, -9.2, 0.6, 0.6));
   put(Q, crate(0.5, 0x7a5c3a), -5.95, -11.6, -0.3, rect(-5.95, -11.6, 0.55, 0.55));
@@ -474,7 +474,7 @@ export function road(K) {
   put(Q, K6.cityBus("PALISADOES"), -2.6, 17.4, Math.PI / 2, [-3.9, 12.5, -1.3, 22.3]);
   put(Q, K6.truck(0x2f5f6a, "M 3069"), -2.6, 5.8, Math.PI / 2, [-3.75, 2.95, -1.45, 8.85]);
   put(Q, K6.car(0x7d2f2a, "P 3051"), -2.6, -5.4, Math.PI / 2, rect(-2.6, -5.4, 2.0, 4.8));
-  put(Q, K6.car(0xd8d2bc, "P 4427"), -2.6, -12.6, Math.PI / 2, rect(-2.6, -12.6, 2.0, 4.8));
+  put(Q, K6.car(0xb5942e, "P 4427"), -2.6, -12.6, Math.PI / 2, rect(-2.6, -12.6, 2.0, 4.8));
   put(Q, countryCart(2.2, 1.2), -2.6, -21.0, -Math.PI / 2, [-3.4, -22.3, -1.8, -17.6]);
   put(Q, K6.car(0x2f4f6a, "P 7193"), -2.6, -30.4, Math.PI / 2, rect(-2.6, -30.4, 2.0, 4.8));
   put(Q, K6.bicycle(0x6a2a2a), 4.4, -16.0, Math.PI / 2, rect(4.4, -16.0, 0.4, 1.3));
