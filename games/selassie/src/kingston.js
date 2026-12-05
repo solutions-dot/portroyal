@@ -274,16 +274,16 @@ export function downtown(K) {
     walker("dtR0", [-2.0, 16.5], [-2.0, -8.5], 107),
     walker("dtR1", [1.6, -27.5], [1.6, -14.5], 108),
     walker("dtR2", [-1.7, -16.5], [-1.7, -30.5], 109),
-    // talk at the shop doors
-    chat("dtA0", "dtA", -5.4, 15.4, 110),
-    chat("dtA1", "dtA", -4.7, 16.0, 111),
+    // talk on the pavement beside the shop doors, clear of the open door leaves (the audit, 5 December 2026)
+    chat("dtA0", "dtA", -5.4, 13.6, 110),
+    chat("dtA1", "dtA", -4.7, 14.2, 111),
     chat("dtB0", "dtB", 5.3, 6.0, 112),
     chat("dtB1", "dtB", 4.6, 6.6, 113),
     watch("dtB2", 5.5, 7.4, 114, [4.9, 6.3], { react: ["Laugh", "Point"] }),
     chat("dtC0", "dtC", -5.3, -13.6, 115),
     chat("dtC1", "dtC", -4.6, -13.1, 116),
-    rasta(chat("dtD0", "dtD", 5.2, -9.4, 117), 0),
-    rasta(chat("dtD1", "dtD", 4.6, -10.1, 118), 3),
+    rasta(chat("dtD0", "dtD", 5.2, -11.8, 117), 0),
+    rasta(chat("dtD1", "dtD", 4.6, -12.5, 118), 3),
     // the record shop: people stop to listen at the door
     listen("dtM0", 5.4, -0.2, 119, [6.3, -1.5]),
     listen("dtM1", 4.7, -2.7, 120, [6.3, -1.5]),

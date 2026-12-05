@@ -3,7 +3,9 @@
 import * as THREE from "three";
 import { writtenPage } from "../../../engine/page.js";
 import { cv, std, solid, mesh, box, cyl, plane, grp } from "./gfx.js";
-import { bucket as tinBucket, lantern as stormLantern } from "./period-props.js";
+import { bucket as tinBucket } from "./period-props.js";
+import { firePool } from "../../../engine/flame.js";
+import { hornLantern } from "./ships.js";
 export const WOOD = solid(0x826247),
   WOOD_DARK = solid(0x4a3626, 0.9),
   PAPER = solid(0xe7dcc2),
@@ -91,9 +93,12 @@ export function ledger() {
   box(0.27, 0.04, 0.2, PAPER, 0.012, 0.025, 0, g);
   return dynamic(g);
 }
-/* a horn lantern with a candle: a tin frame, a warm glow */
+/* a ship's horn lantern with a candle, as used about 1720 (ships.js hornLantern; the glass hurricane lamp it replaces is a 19th-century thing: rule 3).
+   The candle throws a small, flickering pool of warm light on the deck (engine/flame.js firePool), so the night scene has a real light in it. */
 export function lantern() {
-  return dynamic(stormLantern());
+  const g = hornLantern(1);
+  firePool(g, { intensity: 2.2, distance: 7, colour: 0xffa850, y: 0.14, decay: 1.6 });
+  return dynamic(g);
 }
 /* what a person holds in the right hand (main.js holdThing): the thing, where its handle is, and how the arm carries it */
 export function held(kind) {

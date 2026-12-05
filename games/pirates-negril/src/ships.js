@@ -123,10 +123,14 @@ const BLACK = 0x1d1c1b,
   OCHRE = 0xc49a45,
   PALE = 0xb9b29a;
 /* the lines of a hull. s runs from the stern (0) to the bow (1). */
-export function lines({ L, B, fb = 1.5, bul = 0.85, sheerF = 0, sheerA = 0, stern = 0.74, bowAt = 0.6, bluff = 2.4 }) {
+/* rake: how far the stem leans forward for each metre below the deck (0, upright), with a curved forefoot; transom: the same for the stern board,
+   leaning aft; drag: how much deeper the keel is at the stern than at the bow (the Jamaica sloop's deep heel). All 0 keeps the old upright box ends.
+   Read from the photographs of a model of Rackam's sloop William (modelshipmaster.com, "Pirate Sloop William") and the usual Jamaica and Bermuda sloop:
+   low, long, a sheer rising to the bow, a raked stem, a raked mast and a long, steeved bowsprit (docs/games/pirates-negril.md). */
+export function lines({ L, B, fb = 1.5, bul = 0.85, sheerF = 0, sheerA = 0, stern = 0.74, bowAt = 0.6, bluff = 2.4, rake = 0, transom = 0, drag = 0, vee = 0, tuck = 0 }) {
   const h = B / 2;
   return {
-    L, B, fb, bul,
+    L, B, fb, bul, rake, transom, drag, vee, tuck,
     z: (s) => (0.5 - s) * L,
     s: (z) => 0.5 - z / L,
     half: (s) => (s < 0.3 ? h * (stern + (1 - stern) * Math.sin((Math.max(0, s) / 0.3) * (Math.PI / 2))) : s < bowAt ? h : h * Math.pow(Math.max(0, 1 - Math.pow((s - bowAt) / (1 - bowAt), bluff)), 0.6)),
@@ -147,8 +151,24 @@ export function hull(F, o = {}) {
   const wAt = (s, y) => {
     const sh = F.sheer(s),
       k = (y + F.fb) / (sh + F.fb);   /* 0 at the waterline, 1 at the deck edge */
-    return Math.max(0.04, F.half(s) * (k >= 0 ? 0.9 + 0.1 * Math.min(1, k) : Math.max(0.35, 0.9 + k * 0.5)));
+    /* vee: the sides close in toward the waterline (a sharp, deep hull rather than a box); tuck: and more so under the stern */
+    const v = (F.vee || 0) + (F.tuck || 0) * Math.max(0, 1 - s / 0.22) ** 1.5,
+      k1 = Math.min(1, Math.max(0, k));
+    return Math.max(0.04, F.half(s) * (k >= 0 ? 0.9 + 0.1 * k1 - v * (1 - k1) ** 1.4 : Math.max(0.35, 0.9 - v + k * 0.5)));
   };
+  /* the lean of the ends: below the deck the stem goes aft as it goes down (a raked stem) and the stern board goes forward (a raked transom) */
+  const sm = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k)),
+    bowK = (s) => sm((s - 0.78) / 0.22) ** 1.3,
+    sternK = (s) => sm((0.14 - s) / 0.14),
+    zAt = (s, y) => { const d = Math.max(0, F.sheer(s) - y); return F.z(s) + d * ((F.rake || 0) * bowK(s) - (F.transom || 0) * sternK(s)); };
+  /* the keel line: deeper aft (drag), and rising in a curve to the forefoot under the stem */
+  const WL = -F.fb + 0.12,
+    keelY = (s) => {
+      const deep = -F.fb - 1.3 - (F.drag || 0) * (0.5 - s);
+      if (!F.rake) return deep;
+      const t = sm((s - 0.7) / 0.3);
+      return Math.min(WL - 0.02, deep + (WL - 0.05 - deep) * t * t);
+    };
   /* bands from the rail down: [top, bottom, colour], heights measured from the local deck edge */
   const B = [[F.bul, -0.04, BLACK]];
   if (stripe) B.push([-0.04, -0.04 - stripe, o.stripeColor || OCHRE]);
@@ -169,9 +189,8 @@ export function hull(F, o = {}) {
         const s = i / N,
           sh = F.sheer(s),
           y0 = sh + yTop,
-          y1 = fixedBot === undefined ? sh + yBot : fixedBot,
-          z = F.z(s);
-        pos.push(side * wAt(s, y0), y0, z, side * wAt(s, y1), y1, z);
+          y1 = fixedBot === undefined ? sh + yBot : fixedBot;
+        pos.push(side * wAt(s, y0), y0, zAt(s, y0), side * wAt(s, y1), y1, zAt(s, y1));
         col.push(c.r, c.g, c.b, c.r, c.g, c.b);
       }
       for (let i = 0; i < N; i++) {
@@ -183,36 +202,48 @@ export function hull(F, o = {}) {
   for (const [a, b, colr] of full) strip(a, b, colr);
   strip(top, 0, BLACK, -F.fb + 0.12);   /* down to just above the water */
   /* below the waterline: pale "white stuff" over the bottom, as most hulls of the time were payed */
+  const ROWS = F.rake || F.drag ? 5 : 1;
   for (const side of [1, -1]) {
     const base = pos.length / 3;
     c.set(o.bottom || PALE);
     for (let i = 0; i <= N; i++) {
       const s = i / N,
-        z = F.z(s);
-      pos.push(side * wAt(s, -F.fb + 0.12), -F.fb + 0.12, z, side * wAt(s, -F.fb - 1.3), -F.fb - 1.3, z);
-      col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        w0 = wAt(s, WL),
+        yk = keelY(s);
+      for (let r = 0; r <= ROWS; r++) {
+        const u = r / ROWS,
+          y = WL + (yk - WL) * u,
+          w = ROWS > 1 ? Math.max(0.05, w0 * Math.pow(Math.max(0, 1 - u * u), 0.6)) : r ? wAt(s, y) : w0;   /* a round bilge, narrowing to the keel */
+        pos.push(side * w, y, zAt(s, y));
+        col.push(c.r, c.g, c.b);
+      }
     }
-    for (let i = 0; i < N; i++) {
-      const a = base + i * 2;
-      idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
-    }
+    for (let i = 0; i < N; i++)
+      for (let r = 0; r < ROWS; r++) {
+        const a = base + i * (ROWS + 1) + r,
+          b = a + ROWS + 1;
+        idx.push(a, a + 1, b, b, a + 1, b + 1);
+      }
   }
   /* the stern: a flat transom from the rail to below the water */
   {
-    const base = pos.length / 3,
-      z = F.z(0) + 0.001,
-      ys = [F.sheer(0) + F.bul, F.sheer(0) - 0.04, F.sheer(0) - 0.04 - (stripe || 0.3), -F.fb + 0.12, -F.fb - 1.3],
-      cs = [BLACK, stripe ? o.stripeColor || OCHRE : BLACK, BLACK, o.bottom || PALE];
+    const ys = [F.sheer(0) + F.bul, F.sheer(0) - 0.04, F.sheer(0) - 0.04 - (stripe || 0.3), WL, keelY(0)],
+      cs = [BLACK, stripe ? o.stripeColor || OCHRE : BLACK, BLACK, o.bottom || PALE],
+      wT = (y) => (y >= WL || ROWS === 1 ? wAt(0, y) : Math.max(0.05, wAt(0, WL) * Math.pow(Math.max(0, 1 - ((y - WL) / (keelY(0) - WL)) ** 2), 0.6)));
     for (let k = 0; k < 4; k++) {
       c.set(cs[k]);
-      const b = pos.length / 3;
-      for (const y of [ys[k], ys[k + 1]]) for (const sd of [-1, 1]) {
-        pos.push(sd * wAt(0, y), y, z);
-        col.push(c.r, c.g, c.b);
+      const steps = k === 3 ? ROWS : 1;
+      for (let j = 0; j < steps; j++) {
+        const b = pos.length / 3,
+          ya = ys[k] + ((ys[k + 1] - ys[k]) * j) / steps,
+          yb = ys[k] + ((ys[k + 1] - ys[k]) * (j + 1)) / steps;
+        for (const y of [ya, yb]) for (const sd of [-1, 1]) {
+          pos.push(sd * wT(y), y, zAt(0, y) + 0.001);
+          col.push(c.r, c.g, c.b);
+        }
+        idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
-      idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     }
-    void base;
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -311,17 +342,30 @@ export function hull(F, o = {}) {
       }
     }
   /* the stem and the rudder */
-  spar([0, -F.fb - 1.2, F.z(1) + 0.25], [0, F.sheer(1) + F.bul + 0.25, F.z(1) - 0.12], 0.09, 0.07, SM.woodDark, g);
-  box(0.09, F.fb + 1.2 + F.sheer(0), 0.5, SM.woodDark, 0, (F.sheer(0) - F.fb - 1.2) / 2, F.z(0) + 0.26, g);
+  if (F.rake || F.transom || F.drag) {
+    /* the stem: along the forefoot's curve and up the raked bow to just above the rail */
+    const pts = [];
+    for (let i = 0; i <= 8; i++) { const s = 0.78 + (0.22 * i) / 8, y = keelY(s); pts.push([0, y, zAt(s, y)]); }
+    for (let i = 1; i <= 5; i++) { const y = keelY(1) + ((F.sheer(1) + F.bul + 0.25 - keelY(1)) * i) / 5; pts.push([0, y, zAt(1, y) - 0.04]); }
+    for (let i = 0; i < pts.length - 1; i++) spar(pts[i], pts[i + 1], 0.09, 0.08, SM.woodDark, g);
+    /* the rudder, hung on the raked sternpost */
+    const yb = keelY(0) + 0.1, yt = F.sheer(0) + 0.3, zb = zAt(0, yb) + 0.27, zt = zAt(0, yt) + 0.27,
+      rd = box(0.09, Math.hypot(yt - yb, zt - zb), 0.5, SM.woodDark, 0, (yb + yt) / 2, (zb + zt) / 2, g);
+    rd.rotation.x = -Math.atan2(zt - zb, yt - yb);
+  } else {
+    spar([0, -F.fb - 1.2, F.z(1) + 0.25], [0, F.sheer(1) + F.bul + 0.25, F.z(1) - 0.12], 0.09, 0.07, SM.woodDark, g);
+    box(0.09, F.fb + 1.2 + F.sheer(0), 0.5, SM.woodDark, 0, (F.sheer(0) - F.fb - 1.2) / 2, F.z(0) + 0.26, g);
+  }
   g.userData.lines = F;
   g.userData.wAt = wAt;
+  g.userData.zAt = zAt;
   return g;
 }
 
 /* ---------- masts and rigging ---------- */
 /* shrouds on both sides of a mast: from the hounds down to the rail, with ratlines to climb and deadeyes at the foot.
    at(z) -> half the ship's width at the rail there; y0: the rail's height */
-export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0, rat = 0.4, r = 0.014, aft = 1 }) {
+export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0, rat = 0.4, r = 0.014, aft = 1, lean = 0 }) {
   for (const side of [1, -1]) {
     const feet = [],
       heads = [];
@@ -329,7 +373,7 @@ export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0,
       const zz = z + aft * (first + k * gap),
         x = side * (at(zz) + 0.06);
       feet.push([x, y0 + 0.24, zz]);
-      heads.push([side * 0.1, hounds, z + aft * 0.05 * k]);
+      heads.push([side * 0.1, hounds, z + lean + aft * 0.05 * k]);
       rope(feet[k], heads[k], r, SM.tar, g);
       /* the deadeyes and their lanyard, and the chain plate down the side */
       for (const dy of [0.06, 0.2]) cyl(0.05, 0.05, 0.035, SM.tar, x, y0 + dy, zz, g, 8).rotation.z = Math.PI / 2;
@@ -819,20 +863,63 @@ export function cutter(set = "set") {
    Jamaica sloops were narrow and fast, built of cedar, with a shallow draught (Wikipedia "Bermuda sloop", citing Konstam 2007 and Evans 2007: to check against
    a ship-building source). STAND-INS (no drawing of the Mary, of Rackam's sloop or of Barnet's is known): the hull lines, the paint and the sail plan.
    o.pendant: the white pendant a witness saw at Rackam's masthead (the 1721 record), or none. o.lamps: lanterns lit at the stern and the masthead. */
+/* a ship's horn lantern: a round tin frame with panes of scraped horn, a pierced cone on top and a ring to hang it by (about 1720; the glass
+   hurricane lamp is a 19th-century thing). scale 1 is a hand lantern about 0.34 m tall; a stern lantern is bigger. The horn is marked to glow. */
+const LTIN = solid(0x5e5a52, 0.55),
+  LHORN = new THREE.MeshBasicMaterial({ color: 0xf2b45a, transparent: true, opacity: 0.9 });
+export function hornLantern(scale = 1) {
+  const o = grp(),
+    g = grp(o);
+  g.scale.setScalar(scale);
+  cyl(0.085, 0.085, 0.022, LTIN, 0, 0.011, 0, g, 12);   /* the base */
+  const horn = cyl(0.075, 0.075, 0.2, LHORN, 0, 0.122, 0, g, 12);   /* the horn panes, lit from inside */
+  horn.userData.glow = true;
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; box(0.014, 0.21, 0.014, LTIN, Math.cos(a) * 0.078, 0.122, Math.sin(a) * 0.078, g); }   /* four tin uprights */
+  cyl(0.085, 0.085, 0.014, LTIN, 0, 0.226, 0, g, 12);   /* the top rim */
+  cyl(0.012, 0.082, 0.085, LTIN, 0, 0.275, 0, g, 12);   /* the pierced cone */
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 14), LTIN);
+  ring.position.set(0, 0.338, 0);
+  g.add(ring);
+  o.userData.handleY = 0.34 * scale;
+  o.traverse((n) => (n.userData.noBatch = true));
+  return o;
+}
+/* tilt a mast (built upright at z) aft by a, about its foot on the deck, and its rigging points with it */
+function rakeMast(m, z, a) {
+  const M = new THREE.Matrix4().makeTranslation(0, 0, z).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -z));
+  m.applyMatrix4(M);
+  for (const k of Object.keys(m.userData)) if (Array.isArray(m.userData[k])) m.userData[k] = V(m.userData[k]).applyMatrix4(M).toArray();
+  return M;
+}
 export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set = "set", hullBand = 0xc8b07a } = {}) {
-  const F = lines({ L, B, fb: 1.3, bul: 0.85, sheerF: 0.7, sheerA: 0.3, stern: 0.7, bowAt: 0.52, bluff: 2.2 }),
-    g = hull(F, { stripe: 0.2, N: 22, bands: [[0.72, 0.28, hullBand]] }),
-    mz = F.z(0.58),
+  /* a Jamaica sloop: low and long, the sheer rising to the bow, a raked stem with a cut-away forefoot, a raked stern board, a keel deeper aft,
+     a mast raked aft about four degrees, and a long bowsprit steeved up (model photographs of the William; docs/games/pirates-negril.md) */
+  const F = lines({ L, B, fb: 1.15, bul: 0.8, sheerF: 1.1, sheerA: 0.35, stern: 0.56, bowAt: 0.5, bluff: 1.9, rake: 0.55, transom: 0.42, drag: 0.9, vee: 0.22, tuck: 0.3 }),
+    g = hull(F, { stripe: 0.2, N: 30, bands: [[0.72, 0.28, hullBand]] }),
+    mz = F.z(0.6),
+    RAKE = 0.07,
     m = gaffMast(g, { z: mz, h: 11.5, top: 4.5, boom: F.z(0) - mz + 2.6, gaffL: 6.8, boomY: 2.2, swing: -0.1, set, r: 0.2 });
-  shrouds(g, { z: mz + 0.1, hounds: 11.4, n: 3, at: (z) => F.half(F.s(z)), y0: F.bul + F.sheer(0.6), gap: 0.5, rat: 0.5 });
+  rakeMast(m, mz, RAKE);
+  shrouds(g, { z: mz + 0.1, hounds: 11.4, n: 3, at: (z) => F.half(F.s(z)), y0: F.bul + F.sheer(0.6), gap: 0.5, rat: 0.5, lean: 11.4 * Math.sin(RAKE) });
   const bowY = F.bul + F.sheer(1);
-  const sp = bowsprit(g, { z: F.z(1) + 0.2, y: bowY + 0.2, len: L * 0.5, rise: 0.04, jibboom: 0, r: 0.14 });
+  /* the bowsprit runs out through the bow bulwark beside the stem head, its heel down on the deck against a pair of bitts, and is lashed to the stem
+     (the gammoning). Before 5 December 2026 its heel stopped in the air above the bow. */
+  const RISE = 0.17,
+    exitY = F.sheer(1) + 0.2,
+    heelZ = F.z(1) + 2.6,
+    heelY = F.sheer(F.s(heelZ)) + 0.14,
+    rise = Math.atan2(exitY - heelY, heelZ - F.z(1)),
+    sp = bowsprit(g, { z: heelZ - 1.6, y: heelY, len: L * 0.52 + 0.7, rise: Math.max(RISE * 0.6, rise), jibboom: 0, r: 0.14 });
+  for (const sx of [-0.24, 0.24]) box(0.16, 0.7, 0.16, SM.woodDark, sx, heelY + 0.21, heelZ + 0.05, g);   /* the bitts */
+  box(0.66, 0.12, 0.14, SM.woodDark, 0, heelY + 0.44, heelZ + 0.05, g);   /* their cross piece */
+  for (let k = 0; k < 4; k++) { const z = F.z(1) + 0.1 - k * 0.07, t = (heelZ - z) / (heelZ - F.z(1)), y = heelY + (exitY - heelY) * t; mesh(new THREE.TorusGeometry(0.17, 0.022, 4, 12), SM.hemp, 0, y, z, g); }   /* the gammoning */
   rope(m.userData.hounds, [0, bowY + 0.3, F.z(1) + 0.1], 0.018, SM.tar, g);
-  rope([0, 12.2, mz], sp.userData.cap, 0.014, SM.tar, g);
-  rope(sp.userData.cap, [0, F.sheer(1) - 1.0, F.z(1) + 0.2], 0.016, SM.tar, g);
+  rope([0, 12.2, mz + 12.2 * Math.sin(RAKE)], sp.userData.cap, 0.014, SM.tar, g);   /* the stay from the mast cap to the bowsprit end */
+  rope(sp.userData.cap, [0, F.sheer(1) - 1.0, g.userData.zAt(1, F.sheer(1) - 1.0) + 0.1], 0.016, SM.tar, g);   /* the bobstay, down to the raked stem */
   if (set === "set") {
-    jib([0, bowY + 0.4, F.z(1) + 0.4], [0.3, bowY + 0.9, mz - 1], [0, 10.6, mz - 0.5], 0.25, g);
-    jib([0, sp.userData.cap[1] + 0.3, sp.userData.cap[2] + 0.5], [-0.3, bowY + 1.6, F.z(1) + 1.3], [0, 11.6, mz - 0.4], -0.25, g);
+    const up = (y) => mz + y * Math.sin(RAKE);   /* where the raked mast is at height y */
+    jib([0, bowY + 0.4, F.z(1) + 0.4], [0.3, bowY + 0.9, mz - 1], [0, 10.6, up(10.6) - 0.5], 0.25, g);
+    jib([0, sp.userData.cap[1] + 0.3, sp.userData.cap[2] + 0.5], [-0.3, bowY + 1.6, F.z(1) + 1.3], [0, 11.6, up(11.6) - 0.4], -0.25, g);
   }
   if (pendant) {
     const pm = new THREE.MeshStandardMaterial({ color: pendant, roughness: 0.9, side: THREE.DoubleSide });
@@ -840,7 +927,7 @@ export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set 
     const p = pen.geometry.attributes.position;
     for (let k = 0; k < p.count; k++) { const y = p.getY(k), t = (1.6 - y) / 3.2; p.setX(k, p.getX(k) * (1 - 0.8 * t) + Math.sin(t * 3) * 0.08); }
     pen.geometry.computeVertexNormals();
-    pen.position.set(0, 16.0 - 1.6, mz - 0.24);
+    pen.position.set(0, 16.0 - 1.6, mz - 0.24 + 14.4 * Math.sin(RAKE));
     pen.rotation.y = Math.PI / 2;
     g.add(pen);
   }
@@ -848,13 +935,18 @@ export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set 
   c.position.set(0, F.sheer(0.25), F.z(0.25));
   g.add(c);
   if (lamps) {
-    const glow = new THREE.MeshBasicMaterial({ color: 0xffd890 });
-    for (const [x, y, z] of [[0, 3.4, F.z(0.04)], [0.6, F.bul + 1.6, F.z(0.06)]]) {
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), glow);
-      lamp.position.set(x, y, z);
-      lamp.userData.noBatch = true;
-      g.add(lamp);
-    }
+    /* her two lights: a big horn lantern on an iron crank at the middle of the taffrail, and a hand lantern hung in the starboard shrouds */
+    const ty = F.sheer(0) + F.bul, tz = F.z(0) - 0.05;
+    box(0.05, 0.9, 0.05, SM.iron, 0, ty + 0.45, tz, g);
+    box(0.05, 0.05, 0.38, SM.iron, 0, ty + 0.88, tz + 0.17, g);
+    const stern = hornLantern(1.9);
+    stern.position.set(0, ty + 0.88 - stern.userData.handleY, tz + 0.34);
+    g.add(stern);
+    const sz = mz + 0.6, sx = F.half(F.s(sz)) + 0.12, sy = F.bul + F.sheer(0.6) + 2.4,
+      hand = hornLantern(1.4);
+    rope([sx - 0.02, sy + 0.55, sz], [sx, sy, sz], 0.008, SM.hemp, g, 4);
+    hand.position.set(sx, sy - hand.userData.handleY, sz);
+    g.add(hand);
   }
   g.userData.F = F;
   g.userData.mast = m;
