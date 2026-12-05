@@ -14,7 +14,7 @@ import * as W from "./world.js";
 import * as S from "./ships.js";
 import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
-import { rowBoat, rowStroke } from "../../../engine/boats.js";
+import { rowBoat, rowStroke, tossOars } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
@@ -170,6 +170,8 @@ function deck() {
   Q.view = { pos: [2.2, 2.6, 8.6], look: [-0.6, 1.2, -3] };
   const ship = S.hull(F, { deck: PLANK(), stripe: 0.32, inner: 0x7a3a2c });
   Q.group.add(ship);
+  ship.name = "the Ferret's hull";
+  Q.hullAt = (pt) => { const s = F.s(pt.z); return s >= 0 && s <= 1 && pt.y < F.sheer(s) + F.bul && pt.y > -F.fb - 1.2 && Math.abs(pt.x) < ship.userData.wAt(s, pt.y) - 0.02; };   /* is this point inside her outline (for the oar check) */
   ship.userData.hollow = true;   /* people stand on her deck, inside her outline, on purpose */
   for (let z = -9.3; z < 9.3; z += 0.5) {
     const h = Math.min(half(z), half(z + 0.5)) - 0.17;
@@ -367,18 +369,20 @@ function deck() {
      at the tiller facing the bow. Real people the whole way, riding in the boat; she comes bow first. */
   const gigTh = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "none", rudder: true, gear: false }).userData.thwarts || [-1.6, -0.5, 0.5, 1.6];
   const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rowAt: [gigTh[1], gigTh[2]], rudder: true, gear: false, mask: true });   /* the sea stays out of her (owner, 30 November 2026: "water looks like its in the boat") */
+  gig.name = "the Sparrow's gig";
   dyn(gig);
   Q.group.add(gig);
   const GIG = { p: 0.12, max: 0.3, from: [196, -40], to: [half(2.2) + 1.25, 2.2] };
   const seatTop = gig.userData.seatTop ?? 0.42, crewIds = [];
   gig.userData.rowers.forEach((r, i) => { crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, i ? "sp_seaman2" : "sp_seaman", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: r.seat, z: 0, ry: -Math.PI / 2 }, clip: "SitIdle", rows: i }); });
   crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, "sp_seaman3", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: gigTh[0], z: 0, ry: Math.PI / 2 }, clip: "SitIdle" });
+  Q.gigAudit = { boat: gig, holderOf: (i) => { const r = gig.userData.rowers[Math.floor(i / 2)]; const n = (Q.extras || []).find((e) => crewIds.includes(e.id) && e.rows === Math.floor(i / 2)); return r && n ? n.m : null; }, bodies: () => (Q.extras || []).filter((e) => crewIds.includes(e.id) && e.m && e.m.parent).map((e) => e.m) };   /* for the oar check (engine/oarcheck.js auditOarCrew) */
   let crewLast = null;
   const crewTick = (t, pulling = true) => {   /* their clips, their seats, and each oarsman rowing: both hands on his grips, his body leaning into the stroke (engine/oarhands.js) */
     const dt = crewLast === null ? 0 : Math.max(0, Math.min(0.1, t - crewLast)); crewLast = t;
     for (const n of Q.extras || []) { if (!crewIds.includes(n.id) || !n.m.parent) continue; n.ctl.mx.update(dt); n.ctl.tick?.(dt);
       const r = n.rows !== undefined ? gig.userData.rowers[n.rows] : null; if (!r) continue; n.m.updateMatrixWorld(true);
-      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0, dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
+      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.hand ?? o.userData.grip))), { lean: strokeLean(t * 2.4) * (pulling === true ? 1 : pulling || 0), dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
       n.m.updateMatrixWorld(true); }
   };
   /* the last sweep alongside as a curve whose tangent is her heading (5 December 2026, the course audit): she used to slide straight in while her heading was blended
@@ -401,8 +405,8 @@ function deck() {
       z = along ? GIG.to[1] : GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k;
     gig.position.set(x, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, z);
     gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]);   /* bow first (the bow is the boat's +x) */
-    if (!along) rowStroke(gig, t * 2.4, true);
-    else rowStroke(gig, 0, false);
+    if (!along) { rowStroke(gig, t * 2.4, true); tossOars(gig, 0); }
+    else { rowStroke(gig, 0, false); tossOars(gig, 1); }   /* alongside the brig the oars are tossed, straight up: resting out to the sides they went into her hull (engine/boats.js tossOars) */
     crewTick(t, !along);
   };
   Q.tickers.push((t, dt) => {
@@ -657,7 +661,8 @@ function deck() {
       last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she sweeps round and lays herself along the side */
     if (last <= 0) { gig.position.set(ax, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az); gig.rotation.y = heading; }
     else { const [cx, cz, ch] = gigCurve(last); gig.position.set(cx, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, cz); gig.rotation.y = last >= 1 ? Math.PI / 2 : ch; }
-    rowStroke(gig, t * 2.4, t < 29); crewTick(t, t < 29);
+    const TOSS = 24, tk = sm((t - TOSS) / 1.2);   /* "toss oars": as she turns in, with the brig still four metres off, the oarsmen stand their oars up on end, and glide in */
+    rowStroke(gig, Math.min(t, TOSS) * 2.4, true); tossOars(gig, tk); crewTick(t, 1 - tk);
   };
   /* ---- people: each with something to do ---- */
   person(Q, "cato", "cato", -1.5, 1.6, face(-1.5, 1.6, 1.6, 3.6), { kind: "watch", at: [-40, 40], idles: ["IdleM"], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });

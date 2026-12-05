@@ -2,6 +2,7 @@
 import { auditReveals } from "../../../engine/audit-reveal.js";
 import { auditProps } from "../../../engine/audit-props.js";
 import { auditCourse } from "../../../engine/audit-course.js";
+import { auditOarSolids, auditOarCrew } from "../../../engine/oarcheck.js";
 import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
 import { checkAll, reachIssues, CHECKS } from "../../../engine/checks.js";
@@ -177,7 +178,7 @@ export async function dev(A) {
       A.DIR.paused = true;
       A.DIR.time = Number(q.get("at") || 0);
       for (let t = 0; t <= A.DIR.time; t += 0.25) A.DIR.apply(t);
-      if (q.has("c")) S.view = { pos: q.get("c").split(",").map(Number), look: (q.get("l") || "0,1,0").split(",").map(Number) };   /* &c=&l= with a film: the film posed at &at, seen from a free camera (to look at what its camera does not show) */
+      if (q.has("c")) { S.view = { pos: q.get("c").split(",").map(Number), look: (q.get("l") || "0,1,0").split(",").map(Number) }; S.freeView = true; }   /* &c=&l= with a film: the film posed at &at, seen from a free camera (to look at what its camera does not show) */
       $("cineControls").hidden = !q.has("ui");
       if (!q.has("ui")) { A.DIR.hideSkip(); document.body.classList.remove("cine"); }
     }
@@ -329,7 +330,7 @@ export async function dev(A) {
       const twins = faceCheck(
         [...Q.people, ...Q.extras].filter((n) => n.m).map((n) => { const [sx, sz, moving] = spotOf(n); return { id: n.id, face: n.bodyId || n.base, m: n.m, hidden: true, x: sx, z: sz, still: moving, life: moving ? null : n.amb && n.amb.spec, who: n.who, story: Q.people.includes(n) }; }),   /* a rider in the gig is measured in the gig (engine/faces.js spotOf) */
       );
-      const errors = [...r.floating, ...r.inside, ...r.stuck, ...auditCourse(Q), ...auditReveals(Q, { groundAt: Q.groundAt || Q.ground }), ...auditProps(Q.propList || []), ...auditPassage({ walls: Q.walls, bounds: Q.bounds, start: Q.start, r: 0.23, spots: passageSpots(Q, { LOOKS, TASKS }) })];   /* room to walk everywhere (engine/audit-passage.js) */   /* what a look moves, in both states (engine/audit-reveal.js) */
+      const errors = [...r.floating, ...r.inside, ...r.stuck, ...auditCourse(Q), ...auditOarSolids(Q, { solids: [], inside: Q.hullAt }), ...(Q.gigAudit ? auditOarCrew(Q, { ...Q.gigAudit, times: [0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 3.1, 7.7, 12, 12.4, 12.8, 13.2, 13.6, 14, 14.4, 18.3, 23, 24, 24.2, 24.4, 24.6, 24.8, 25, 25.2, 25.4, 25.6, 26, 28, 30] }) : []), ...auditReveals(Q, { groundAt: Q.groundAt || Q.ground }), ...auditProps(Q.propList || []), ...auditPassage({ walls: Q.walls, bounds: Q.bounds, start: Q.start, r: 0.23, spots: passageSpots(Q, { LOOKS, TASKS }) })];   /* room to walk everywhere (engine/audit-passage.js) */   /* what a look moves, in both states (engine/audit-reveal.js) */
       results.push("AUDIT " + Q.id + " " + errors.length, ...errors, "FACES " + Q.id + " " + twins.length, ...twins.slice(0, 40));
     }
   if (test === "ambient")

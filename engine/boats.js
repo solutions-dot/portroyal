@@ -103,7 +103,10 @@ export function rowBoat(o = {}) {
   const group = new THREE.Group(), oars = [];
   const rowers = [];
   if (o.oars === 'rowing') { for (const [i, seat] of seats.entries()) { const px = pinsAt[i], IN = inOf(px), g = oarGeo(IN), s = px / L + 0.5, pair = [];
-      for (const side of [1, -1]) { const m = new THREE.Mesh(g, o.timber); m.rotation.order = 'YXZ'; m.position.set(px, sheer(s) + 0.062, side * (half(s) + 0.004)); m.userData.side = side; m.userData.grip = -IN + 0.06; group.add(m); oars.push(m); pair.push(m); }
+      for (const side of [1, -1]) { const m = new THREE.Mesh(g, o.timber); m.rotation.order = 'YXZ'; m.position.set(px, sheer(s) + 0.062, side * (half(s) + 0.004)); m.userData.side = side; m.userData.grip = -IN + 0.06; group.add(m); oars.push(m); pair.push(m);
+        /* where the oar stands when it is tossed (tossOars): the handle on the bottom boards beside the rower, the blade straight up; the hand holds it at the height of his lap */
+        const tz = side * Math.max(0.28, Math.min(0.42, halfAt(px, boards + 0.2) - 0.12)), ty = boards + 0.02 + IN;
+        Object.assign(m.userData, { pin: m.position.clone(), toss: new THREE.Vector3(px, ty, tz), tossHand: seatTop + 0.32 - ty, hand: m.userData.grip, IN, out: OL - IN }); }
       rowers.push({ seat, pinX: px, oars: pair }); }
     rowStroke({ userData: { oars } }, 0, false); }
   else if (o.oars !== 'none') { /* shipped: lying on the thwarts, blades toward the bow */
@@ -143,6 +146,28 @@ let BITS = null, MASK = null;
 export function rowStroke(boat, phase, pulling = true, dir = 1) {
   const oars = boat.userData.oars || []; const sw = pulling ? 0.42 * Math.cos(phase) * dir : -0.12 * dir, dip = pulling ? 0.27 + 0.085 * Math.sin(phase) : 0.2;
   for (const m of oars) { const side = m.userData.side; m.rotation.set(dip, side > 0 ? sw : Math.PI - sw, 0); }
+}
+
+/* Toss the oars (owner, 5 December 2026: the gig's oars went through the side of the brig it came alongside): what a boat's crew does as it comes in to a ship,
+   every oar straight up, the handle on the bottom boards beside the rower and his hands round the loom. k runs 0 (the oars as rowStroke left them, in their
+   pins) to 1 (tossed); call it every frame after rowStroke. Each oar's userData.hand is where the rower's hand closes round it (the grip when rowing).
+   The way it goes (the first version swung each handle down through its rower's shins, which the oar check found): first the oar slides out through its pin
+   until the handle is beside him, clear of his legs (k 0 to 0.4), then it tilts up with the handle coming straight down on that side (k 0.3 to 1). */
+const _d = new THREE.Vector3(), _g0 = new THREE.Vector3(), _gs = new THREE.Vector3(), _gt = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+export function tossOars(boat, k = 1) {
+  k = Math.max(0, Math.min(1, k));
+  for (const m of boat.userData.oars || []) { const u = m.userData; if (!u.toss) continue;
+    if (k <= 0) { m.position.copy(u.pin); u.hand = u.grip; continue; }
+    const k1 = ease(k / 0.4), k2 = ease((k - 0.3) / 0.7);
+    const d0 = _d.set(0, 0, 1).applyEuler(m.rotation); _g0.copy(u.pin).addScaledVector(d0, -u.IN);   /* where the handle is as rowStroke has the oar */
+    const sl = Math.abs(d0.z) > 0.2 ? (u.toss.z - _g0.z) / d0.z : 0;   /* slide along the oar until the handle is as far out as it will stand */
+    _gs.copy(_g0).addScaledVector(d0, Math.max(0, sl)); _gt.set(u.toss.x, u.toss.y - u.IN, u.toss.z);
+    const gx = _g0.x + (_gs.x - _g0.x) * k1 + (_gt.x - _gs.x) * k2, gy = _g0.y + (_gs.y - _g0.y) * k1 + (_gt.y - _gs.y) * k2, gz = _g0.z + (_gs.z - _g0.z) * k1 + (_gt.z - _gs.z) * k2;
+    m.rotation.x += (-Math.PI / 2 - m.rotation.x) * k2; m.rotation.y += ((u.side > 0 ? 0 : Math.PI) - m.rotation.y) * k2;
+    _e.copy(m.rotation); const d = _d.set(0, 0, 1).applyEuler(_e);
+    m.position.set(gx + u.IN * d.x, gy + u.IN * d.y, gz + u.IN * d.z);
+    u.hand = u.grip + (u.tossHand - u.grip) * k2; }
 }
 
 /* ---------- small helpers for the boats below: everything painted is one mesh with vertex colours on a shared material.

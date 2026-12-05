@@ -969,7 +969,7 @@ function tick(dt, now = performance.now()) {
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);
-  if (DIR.on) DIR.tick(dt);
+  if (DIR.on) { DIR.tick(dt); if (__DEV__ && S.freeView && S.view) { camera.position.set(...S.view.pos); camera.lookAt(...S.view.look); } }   /* dev: ?shot=film&c=&l= puts the camera where you say over the film */
   else if (LS.tick(dt)) {
     /* a look moment holds the camera */
   } else if (__DEV__ && S.view) {

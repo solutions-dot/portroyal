@@ -37,3 +37,80 @@ export function paddleClashes({ boat, paddles = [], bodies = [] }) {
     let d = 9; for (let k = 0; k <= 20; k++) d = Math.min(d, segDist(A.top.clone().lerp(a1, k / 20), B.top, b1)); if (d < 0.035) faults.push(A.id + ' and ' + B.id + ': paddles through each other'); }
   return faults;
 }
+
+/* Oars through a ship, in a camera scene (owner, 5 December 2026: "they are rowing through the side of the boat": the Sparrow's gig came alongside the brig
+   with its oars resting out to both sides, and the ones on the ship's side went into her hull). Every rowing boat in the place (a boat group whose
+   userData.oars and rowers are set, engine/boats.js rowBoat) is followed through each camera scene (Q.films[id](t, Q), t from `from` to `to`); at each step
+   a point inside a solid is a fault: either `inside(worldPoint)` from the game (fast: a ship's outline, a quay wall) or, without it, a line drawn from each oar's pivot
+   to points along it that meets any of the `solids` first (any group or mesh drawn from the outside; slow on a merged hull, so use `inside` for a ship). Reports each oar once per scene. Each scene is reset with t = -1 after. Returns lines, empty when clean. */
+export function auditOarSolids(Q, { solids = [], inside = null, films = null, from = 0, to = 40, step = 0.5 } = {}) {
+  const out = []; if (!solids.length && !inside) return out;
+  const boats = []; Q.group.traverse((o) => { if (o.userData && o.userData.rowers && (o.userData.oars || []).length) boats.push(o); });
+  if (!boats.length) return out;
+  const meshes = [], mine = new Set(); for (const bt of boats) bt.traverse((o) => mine.add(o));   /* a place merges its still scenery (batchStatic), so the hull may no longer be a group of its own: pass the place's group and every solid in it counts, except the boats themselves, the sea, the sky and far scenery, glass and people */
+  for (const s of solids) s.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || mine.has(o) || o.userData.water || o.userData.far || o.userData.noShadow) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.transparent || m.side === THREE.BackSide || m.isShaderMaterial || m.isMeshBasicMaterial) return; meshes.push(o); });
+  const ray = new THREE.Raycaster(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), hidden = [];
+  for (const o of boats) for (let q = o; q && q !== Q.group; q = q.parent) if (!q.visible) { hidden.push(q); q.visible = true; }
+  for (const [id, film] of Object.entries(films || Q.films || {})) {
+    if (typeof film !== 'function') continue;
+    const seen = new Set();
+    for (let t = from; t <= to; t += step) {
+      film(t, Q); Q.group.updateMatrixWorld(true);
+      for (const boat of boats) boat.userData.oars.forEach((m, i) => {
+        const key = boat.name + i; if (seen.has(key)) return;
+        m.localToWorld(a.set(0, 0, 0));
+        const out2 = m.userData.out || 2.4;
+        if (inside) { for (let z = -(m.userData.IN || 0); z <= out2; z += 0.05) { m.localToWorld(b.set(0, 0, z)); if (inside(b)) { seen.add(key); out.push(`oars: in the scene "${id}" at ${t} s, an oar of ${boat.name || 'a boat'} (${m.userData.side > 0 ? 'starboard' : 'port'}) is inside a solid at (${b.x.toFixed(1)}, ${b.y.toFixed(1)}, ${b.z.toFixed(1)})`); break; } } return; }
+        for (let z = 0.1; z <= out2; z += 0.05) {
+          m.localToWorld(b.set(0, 0, z)); d.subVectors(b, a); const L = d.length(); if (L < 1e-3) continue;
+          ray.set(a, d.divideScalar(L)); ray.far = L;
+          const hit = ray.intersectObjects(meshes, false)[0];
+          if (hit) { seen.add(key); out.push(`oars: in the scene "${id}" at ${t} s, an oar of ${boat.name || 'a boat'} (${m.userData.side > 0 ? 'starboard' : 'port'}) goes through ${hit.object.name || 'a solid'} at (${hit.point.x.toFixed(1)}, ${hit.point.y.toFixed(1)}, ${hit.point.z.toFixed(1)})`); break; }
+        }
+      });
+    }
+    film(-1, Q);
+  }
+  for (const q of hidden) q.visible = false;
+  return out;
+}
+
+/* A rowing boat's oars against the people in it, through a camera scene (engine/boats.js rowBoat; 5 December 2026, with tossOars). Each oar is tested as a shaft
+   from its handle to its blade tip against every body (its own rower's hands and forearms excepted) and against the other oars, at each time in `times` of each
+   scene in `films` (every scene by default, 0 to 40 s in steps of 1 s). boat: the boat group; holderOf(i): the model of whoever holds oar i (boat.userData.oars[i]); bodies(): every
+   model in or by the boat. Returns lines, empty when clean. Each scene is reset with t = -1 after. */
+/* Grips (owner, 5 December 2026: "check the grips as well"): whoever holds an oar has a hand closed on its shaft, the middle of the fist (half way from the middle
+   knuckle to the finger's tip, as engine/oarhands.js fistOn centres it) within `tol` of the shaft, and a rower with two oars has a different hand on each. */
+function gripFaults(paddles, tol = 0.035) {
+  const out = [], by = new Map(), fist = (model, side) => { const m = model.getObjectByName('mixamorig' + side + 'HandMiddle1'), t = model.getObjectByName('mixamorig' + side + 'HandMiddle3'); if (!m) return null;
+    const p = m.getWorldPosition(new THREE.Vector3()); return t ? p.lerp(t.getWorldPosition(new THREE.Vector3()), 0.5) : p; };
+  for (const P of paddles) if (P.holder) { (by.get(P.holder) || by.set(P.holder, []).get(P.holder)).push(P); }
+  for (const [model, list] of by) {
+    model.updateMatrixWorld(true);
+    const hands = ['Left', 'Right'].map((side) => ({ side, at: fist(model, side) })).filter((h) => h.at);
+    const dist = (h, P) => { const e = P.top.clone().addScaledVector(P.dir, P.len); return segDist(h.at, P.top, e); };
+    const taken = new Set();
+    for (const P of list) {
+      let best = null, bd = 9; for (const h of hands) { if (taken.has(h.side)) continue; const d = dist(h, P); if (d < bd) { bd = d; best = h; } }
+      if (best && bd <= tol) taken.add(best.side); else out.push({ id: P.id, gap: bd });
+    }
+  }
+  return out;
+}
+export function auditOarCrew(Q, { boat, holderOf = () => null, bodies = () => [], films = null, times = null } = {}) {
+  const out = []; if (!boat || !(boat.userData.oars || []).length) return out;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), seen = new Set(), worst = new Map(), N = (times || Array.from({ length: 41 }, (_, i) => i)).length;
+  for (const [id, film] of Object.entries(films || Q.films || {})) {
+    if (typeof film !== 'function') continue;
+    for (const t of times || Array.from({ length: 41 }, (_, i) => i)) {
+      film(t, Q); Q.group.updateMatrixWorld(true); boat.updateMatrixWorld(true);
+      const paddles = boat.userData.oars.map((m, i) => { const IN = m.userData.IN || 0.7; m.localToWorld(a.set(0, 0, -IN)); m.localToWorld(b.set(0, 0, 1)); const top = a.clone(), dir = b.clone().sub(m.localToWorld(new THREE.Vector3())).normalize();
+        return { id: `oar ${i} (${m.userData.side > 0 ? 'starboard' : 'port'})`, top, dir, len: IN + (m.userData.out || 2.4), holder: holderOf(i) }; });
+      for (const g of gripFaults(paddles)) { const k = id + g.id, w = worst.get(k) || { id, oar: g.id, n: 0, gap: 0, t }; w.n++; if (g.gap > w.gap) { w.gap = g.gap; w.t = t; } worst.set(k, w); }
+      for (const f of paddleClashes({ paddles, bodies: bodies().filter((m) => m && m.visible) })) { const k = id + f.replace(/ at .*/, ''); if (seen.has(k)) continue; seen.add(k); out.push(`oars: in the scene "${id}" at ${t} s, ${boat.name || 'a boat'}: ${f}`); }
+    }
+    film(-1, Q);
+  }
+  for (const w of worst.values()) out.push(`oars: in the scene "${w.id}", ${boat.name || 'a boat'}: ${w.oar} has no hand closed on it at ${w.n} of ${N} times, worst gap ${w.gap.toFixed(2)} m at ${w.t} s`);
+  return out;
+}
