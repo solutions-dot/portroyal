@@ -113,7 +113,7 @@ export function dressSurfaces(root) {
     /* a painted or limewashed outside wall is not always the one stained limewash picture (4 December 2026, owner: "this look is used far too much"):
        by its colour, about a third stay limewash, a third are smooth cement render and a third rough sand stucco, so a street and a town differ */
     let kind2 = kind;
-    if (kind === 'plaster' && (sh === 'wall' || sh === 'block')) { const v = parseInt(m.color.getHexString(), 16) % 3; kind2 = v === 0 ? 'plaster' : v === 1 ? 'render' : 'stucco'; }
+    if (kind === 'plaster' && sh === 'block') {   /* only a whole building block, which is always outside: a thin wall may be a room's wall, and a kept room keeps the soft limewash (owner, 24 November 2026; Rose Hall's entrance hall came out mottled with stucco before 5 December 2026) */ const v = parseInt(m.color.getHexString(), 16) % 3; kind2 = v === 0 ? 'plaster' : v === 1 ? 'render' : 'stucco'; }
     o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE[kind2], sh !== 'floor');
     o.material = matFor(kind2, m);
     o.userData.surfaced = kind2; n++; SURF.dressed++; const kk = kind2 + ' ' + sh; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
