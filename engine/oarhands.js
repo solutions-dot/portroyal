@@ -153,11 +153,11 @@ function fistFit(model, side, radius) {
   const hand = model.getObjectByName('mixamorig' + side + 'Hand'); let m = FIST_FIT.get(hand); if (!m) FIST_FIT.set(hand, (m = new Map()));
   if (!m.has(radius)) m.set(radius, fitFist(model, side, radius)); return m.get(radius);
 }
-export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null, radius = 0.017 } = {}) {
+export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null, radius = 0.017, rollMax = 1.3 } = {}) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), tip = B('HandMiddle3');
   if (!hand || !idx || !mid || !pky) return reachTo(model, side, P);
   palmNormal(model, side);   /* the palm's side is read once, here, from the clip's own natural pose, before the arm is moved */
-  for (let it = 0; it < 3; it++) {
+  for (let it = 0; it < 5; it++) {
     if (pole) armTo(model, side, it === 0 ? P : _f3.clone(), pole);   /* the elbow where the game aims it */
     else { reachTo(model, side, it === 0 ? P : _f3.clone()); model.updateMatrixWorld(true);
     { const hips = model.getObjectByName('mixamorigHips'), sh = model.getObjectByName('mixamorig' + side + 'Arm'); if (hips && sh) { const o = sh.getWorldPosition(new THREE.Vector3()).sub(hips.getWorldPosition(new THREE.Vector3())); o.y = 0; if (o.lengthSq() > 1e-6) elbowDown(model, side, o.normalize()); } } }   /* the elbow hangs down and out */
@@ -170,8 +170,18 @@ export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = nu
     const fit = fistFit(model, side, radius); let gc;
     if (fit) { relaxHand(model, side, curl * fit.k, { fist: true }); model.updateMatrixWorld(true); gc = hand.localToWorld(fit.local.clone()); }   /* the shaft through the best place in this hand's fist */
     else { relaxHand(model, side, curl, { fist: true }); model.updateMatrixWorld(true); gc = tip ? wpos(mid, new THREE.Vector3()).lerp(wpos(tip, new THREE.Vector3()), 0.5) : wpos(mid, new THREE.Vector3()); }
+    /* the wrist on the shoulder's side of the shaft (owner, 5 December 2026: nothing held the roll of the hand round the shaft). Seen from along the shaft, the wrist
+       may lie at most rollMax (75 degrees) round from the shoulder; beyond that the hand would be hooked under or over the far side, palm turned the wrong way. The hand
+       turns about its wrist, which moves the fist off the shaft; the wrist is then moved by the same (below), so the hand has in effect rolled round the shaft, and the
+       next pass reaches the arm to it. Measured on the Shark Papers' oarsmen through the stroke and the toss: 12 to 48 degrees in the drive, up to 69 at the finish, where the forearm runs
+       nearly along the handle; a hand hooked under the far side is 90 or more. */
+    let rolled = false;
+    if (it < 4) { const shb = model.getObjectByName('mixamorig' + side + 'Arm');   /* not in the last pass, which only reaches the wrist to where this put it */
+      if (shb) { const flat = (v) => v.addScaledVector(want, -v.dot(want)), wv = flat(wpos(hand, new THREE.Vector3()).sub(gc)), sv = flat(wpos(shb, new THREE.Vector3()).sub(gc));
+        if (wv.lengthSq() > 1e-6 && sv.lengthSq() > 1e-6) { wv.normalize(); sv.normalize(); let a = Math.acos(Math.max(-1, Math.min(1, wv.dot(sv)))); if (new THREE.Vector3().crossVectors(sv, wv).dot(want) < 0) a = -a;
+          if (Math.abs(a) > rollMax) { turnW(hand, new THREE.Quaternion().setFromAxisAngle(want, Math.sign(a) * rollMax - a)); model.updateMatrixWorld(true); if (fit) gc = hand.localToWorld(fit.local.clone()); rolled = true; } } } }
     const off = P.clone().sub(gc); off.sub(want.clone().multiplyScalar(off.dot(want)));   /* only across the shaft: along it the hand may slide */
-    if (off.length() < 0.004) break;
+    if (off.length() < 0.004 && !rolled) break;   /* a pass that rolled the hand is followed by one that reaches the arm to it */
     _f3.copy(wpos(hand, new THREE.Vector3())).add(off);   /* the wrist moves by the same: next pass reaches it there */
   }
   model.updateMatrixWorld(true);

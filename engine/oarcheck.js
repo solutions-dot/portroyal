@@ -97,6 +97,17 @@ function sidesOf(model, side, top, dir, r = 0.02) {   /* how many of 12 sides of
     _gq.addScaledVector(dir, -al); const d = _gq.length(); if (d > r + 0.02) continue; sec[Math.min(11, Math.floor((Math.atan2(_gq.dot(e2), _gq.dot(e1)) + Math.PI) / (2 * Math.PI) * 12))] = 1; }
   return sec.reduce((t, v) => t + v, 0);
 }
+/* The hand's roll round the shaft (engine/oarhands.js fistOn rollMax): seen along the shaft, the wrist more than 85 degrees round from the shoulder is a hand hooked
+   under (or over) the far side, palm the wrong way. Only judged where the forearm crosses the shaft at 45 degrees or more: when it runs along it, as at the finish of
+   a stroke, the wrist is almost on the shaft's line and its side means nothing. Returns the angle in degrees, or 0. */
+function rollOf(model, side, top, dir) {
+  const W = model.getObjectByName('mixamorig' + side + 'Hand'), E = model.getObjectByName('mixamorig' + side + 'ForeArm'), S = model.getObjectByName('mixamorig' + side + 'Arm'); if (!W || !E || !S) return 0;
+  const w = W.getWorldPosition(new THREE.Vector3()), e = E.getWorldPosition(new THREE.Vector3()), sh = S.getWorldPosition(new THREE.Vector3());
+  if (Math.acos(Math.min(1, Math.abs(w.clone().sub(e).normalize().dot(dir)))) < Math.PI / 4) return 0;
+  const ax = top.clone().addScaledVector(dir, w.clone().sub(top).dot(dir)), flat = (v) => v.addScaledVector(dir, -v.dot(dir)), a = flat(w.clone().sub(ax)), b = flat(sh.sub(ax));
+  if (a.lengthSq() < 1e-6 || b.lengthSq() < 1e-6) return 0;
+  const deg = Math.acos(Math.max(-1, Math.min(1, a.normalize().dot(b.normalize())))) * 180 / Math.PI; return deg > 85 ? Math.round(deg) : 0;
+}
 function gripFaults(paddles, need = 8) {
   const out = [], by = new Map();
   for (const P of paddles) if (P.holder) { (by.get(P.holder) || by.set(P.holder, []).get(P.holder)).push(P); }
@@ -104,7 +115,8 @@ function gripFaults(paddles, need = 8) {
     model.updateMatrixWorld(true); const taken = new Set();
     for (const P of list) {
       let best = null, bc = -1; for (const side of ['Left', 'Right']) { if (taken.has(side)) continue; const c = sidesOf(model, side, P.top, P.dir); if (c > bc) { bc = c; best = side; } }
-      if (best && bc >= need) taken.add(best); else out.push({ id: P.id, gap: need - Math.max(0, bc), sides: Math.max(0, bc) });
+      if (best && bc >= need) { taken.add(best); const r = rollOf(model, best, P.top, P.dir); if (r) out.push({ id: P.id, roll: r }); }
+      else out.push({ id: P.id, gap: need - Math.max(0, bc), sides: Math.max(0, bc) });
     }
   }
   return out;
@@ -118,7 +130,7 @@ export function auditOarCrew(Q, { boat, holderOf = () => null, bodies = () => []
       film(t, Q); Q.group.updateMatrixWorld(true); boat.updateMatrixWorld(true);
       const paddles = boat.userData.oars.map((m, i) => { const IN = m.userData.IN || 0.7; m.localToWorld(a.set(0, 0, -IN)); m.localToWorld(b.set(0, 0, 1)); const top = a.clone(), dir = b.clone().sub(m.localToWorld(new THREE.Vector3())).normalize();
         return { id: `oar ${i} (${m.userData.side > 0 ? 'starboard' : 'port'})`, top, dir, len: IN + (m.userData.out || 2.4), holder: holderOf(i) }; });
-      for (const g of gripFaults(paddles)) { const k = id + g.id, w = worst.get(k) || { id, oar: g.id, n: 0, gap: 0, sides: 12, t }; w.n++; if (g.gap > w.gap) { w.gap = g.gap; w.sides = g.sides; w.t = t; } worst.set(k, w); }
+      for (const g of gripFaults(paddles)) { if (g.roll) { const k = 'roll' + id + g.id; if (!seen.has(k)) { seen.add(k); out.push(`oars: in the scene "${id}" at ${t} s, ${boat.name || 'a boat'}: ${g.id} is held with the hand turned under it (the wrist ${g.roll} degrees round from the shoulder, seen along the shaft)`); } continue; } const k = id + g.id, w = worst.get(k) || { id, oar: g.id, n: 0, gap: 0, sides: 12, t }; w.n++; if (g.gap > w.gap) { w.gap = g.gap; w.sides = g.sides; w.t = t; } worst.set(k, w); }
       for (const f of paddleClashes({ paddles, bodies: bodies().filter((m) => m && m.visible) })) { const k = id + f.replace(/ at .*/, ''); if (seen.has(k)) continue; seen.add(k); out.push(`oars: in the scene "${id}" at ${t} s, ${boat.name || 'a boat'}: ${f}`); }
     }
     film(-1, Q);

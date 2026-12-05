@@ -11,8 +11,27 @@ import * as THREE from 'three';
 
 const AXIS = { x: [1, 0, 0], '-x': [-1, 0, 0], z: [0, 0, 1], '-z': [0, 0, -1] };
 
+/* auditBoatShell(root) -> lines. The timbers inside a planked boat (engine/boats.js rowBoat: ribs, riser, thwarts, knees, bottom boards) stay inside
+   its planking (owner, 5 December 2026: "what are those jagged stilts coming up on the edges of the boat"). The ribs' corners, the bow thwart's
+   forward corner, the riser's lower edge and the outer bottom boards all came out through the hull, each a few millimetres to 2 cm, because each
+   was fitted to the hull's width at one height or one point while the hull leans in and narrows toward the bow. Every timber point below the
+   rubbing strake and away from the keel must lie inside the hull's own section (userData.halfAt); one more than 1 mm out is reported. */
+export function auditBoatShell(root) {
+  const out = [], v = new THREE.Vector3(), M = new THREE.Matrix4(), L = new THREE.Matrix4();
+  root.traverse((boat) => { const u = boat.userData; if (!u || typeof u.halfAt !== 'function' || typeof u.rubY !== 'function') return;
+    const worst = new Map();
+    boat.traverse((m) => { if (!m.isMesh || m.name !== 'boatTimber' || !m.geometry.attributes.position) return;
+      const chain = []; for (let q = m; q && q !== boat; q = q.parent) chain.unshift(q); M.identity(); for (const q of chain) { L.compose(q.position, q.quaternion, q.scale); M.multiply(L); }
+      const P = m.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const z = Math.abs(v.z); if (z < 0.05 || v.y > u.rubY(v.x) - 0.03) continue;
+        const h = u.halfAt(v.x, v.y); if (!(h > 0)) continue; const e = z - h; if (e > 0.001) { const k = v.x.toFixed(1) + ',' + v.y.toFixed(2); if (!worst.has(k) || worst.get(k) < e) worst.set(k, e); } } });
+    for (const [k, e] of worst) out.push((boat.name || 'a boat') + ': a timber comes out through the planking by ' + Math.round(e * 1000) + ' mm at x,y ' + k);
+  });
+  return out;
+}
+
 export function auditCourse(Q, { films = null, from = 0, to = 40, step = 1, tol = 25 } = {}) {
-  const out = [], F = films || Q.films || {}, boats = [];
+  const out = auditBoatShell(Q.group), F = films || Q.films || {}, boats = [];   /* the boats' planking is checked first, still or not */
   Q.group.traverse((o) => { if (o.userData && AXIS[o.userData.bow]) boats.push(o); });
   if (!boats.length) return out;
   const p = new THREE.Vector3(), f = new THREE.Vector3(), frozen = new Set();

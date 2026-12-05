@@ -76,14 +76,15 @@ export function rowBoat(o = {}) {
   const seatTop = o.seatTop !== undefined ? o.seatTop : D - 0.18, riserY = seatTop - 0.06;
   for (const side of [1, -1]) { const gw = [], rub = [], ris = [];
     for (let i = 0; i <= NS; i++) { const s = i / NS, x = xOf(s), h = half(s); gw.push(V(x, sheer(s) + 0.012, side * (h + 0.004))); const [z, y] = sect(s, 0.86); rub.push(V(x, y, side * (z + 0.02)));
-      if (s > 0.06 && s < 0.9 && keel(s) < riserY - 0.1) ris.push(V(x, riserY, side * (halfAt(x, riserY) - 0.02))); }
+      if (s > 0.06 && s < 0.9 && keel(s) < riserY - 0.1) ris.push(V(x, riserY, side * (Math.min(halfAt(x, riserY - 0.025), halfAt(x, riserY + 0.025)) - 0.02))); }   /* set from the narrower of its top and bottom edges: the hull leans in toward the keel, and a riser placed from its middle showed its lower corner along the outside */
     gw.push(V(L / 2 + 0.01, sheer(1) + 0.012, 0)); rub.push(V(L / 2 + 0.03, sect(1, 0.86)[1], 0)); run(gw, 0.058, 0.036); run(rub, 0.026, 0.04); run(ris, 0.024, 0.05); }
   bar(V(-L / 2 + 0.012, sheer(0) + 0.012, -half(0)), V(-L / 2 + 0.012, sheer(0) + 0.012, half(0)), 0.05, 0.036);   /* the top of the transom */
   { /* the breasthook: the knee that ties the two gunwales to the stem */
     const s = 0.93, sh = new THREE.Shape(); sh.moveTo(0, -half(s) + 0.03); sh.lineTo(xOf(1) - xOf(s) - 0.03, 0); sh.lineTo(0, half(s) - 0.03); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(xOf(s), sheer(0.96) + 0.0, 0); T.push(g); }
   /* thwarts, each with a small knee at either end */
   const thw = o.thwarts || (L > 4.4 ? [-0.3 * L, -0.1 * L, 0.1 * L, 0.29 * L] : [-0.29 * L, 0, 0.27 * L]);
-  for (const x of thw) { const h = halfAt(x, seatTop - 0.02) - 0.015; boxAt(0.22, 0.036, h * 2, x, seatTop - 0.018, 0);
+  for (const x of thw) { const h = Math.min(...[x - 0.11, x + 0.11].flatMap((xx) => [halfAt(xx, seatTop), halfAt(xx, seatTop - 0.036)])) - 0.015;   /* measured at both edges, top and bottom: toward the bow the hull narrows across the thwart's own width, and a width taken at its middle let the forward corner poke through the planking */
+    boxAt(0.22, 0.036, h * 2, x, seatTop - 0.018, 0);
     /* a knee at each end, a small right-angled bracket under the thwart and against the hull (they were square posts standing 12 cm up from the thwart, which from outside read as spikes along the gunwale) */
     for (const side of [1, -1]) { const yt = seatTop - 0.036, hz = (y) => Math.min(halfAt(x - 0.025, y), halfAt(x + 0.025, y)) - 0.02, kn = new THREE.Shape();   /* its long side lies against the hull, which leans in toward the keel, so its lower tip does not come out through the planking */
       let dy = 0.1; while (dy > 0.03 && hz(yt - dy) < 0.15) dy -= 0.01;   /* shorter where the hull narrows toward the bow */
@@ -91,7 +92,7 @@ export function rowBoat(o = {}) {
       const g = new THREE.ExtrudeGeometry(kn, { depth: 0.04, bevelEnabled: false }); g.translate(0, 0, -0.02); g.rotateY(-Math.PI / 2); g.translate(x, yt, 0); T.push(g); } }
   /* bottom boards: loose slats along the bottom, on bearers across the ribs */
   const boards = 0.115, slat = Math.min(0.15, beam / 11);
-  for (let j = -2; j <= 2; j++) { const z = j * (slat + 0.022); let s0 = null, s1 = null; for (let i = 0; i <= 60; i++) { const s = 0.1 + 0.74 * i / 60, x = xOf(s); if (keel(s) < boards - 0.06 && halfAt(x, boards) > Math.abs(z) + slat / 2 + 0.01) { if (s0 === null) s0 = s; s1 = s; } }
+  for (let j = -2; j <= 2; j++) { const z = j * (slat + 0.022); let s0 = null, s1 = null; for (let i = 0; i <= 60; i++) { const s = 0.1 + 0.74 * i / 60, x = xOf(s); if (keel(s) < boards - 0.06 && halfAt(x, boards - 0.022) > Math.abs(z) + slat / 2 + 0.01) { if (s0 === null) s0 = s; s1 = s; } }
     if (s0 !== null && s1 - s0 > 0.1) boxAt((s1 - s0) * L, 0.022, slat, xOf((s0 + s1) / 2), boards - 0.011, z); }
   /* thole pins: two pegs in a pad on the gunwale for each oar */
   /* o.rowAt may be a list of seats: a pulling boat of several oarsmen (The Shark Papers, the Sparrow's gig, owner 30 November 2026), each with his pins and pair */
@@ -144,7 +145,7 @@ export function rowBoat(o = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
     const m = new THREE.Mesh(g, MASK || (MASK = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }))); m.name = 'boatWaterMask'; m.renderOrder = 1; group.add(m); group.userData.mask = m; }
   for (const g of T) g.dispose(); for (const g of bits) g.dispose();
-  Object.assign(group.userData, { seatTop, thwarts: thw, oars, rowers, halfAt, boards, sheer: (x) => sheer(x / L + 0.5), rowAt, pinX, bow: 'x' });   /* bow: the course check (engine/audit-course.js) can follow this boat in any game's camera scenes */
+  Object.assign(group.userData, { seatTop, thwarts: thw, oars, rowers, halfAt, boards, sheer: (x) => sheer(x / L + 0.5), rubY: (x) => sect(x / L + 0.5, 0.86)[1], rowAt, pinX, bow: 'x' });   /* bow: the course check (engine/audit-course.js) can follow this boat in any game's camera scenes */
   return group;
 }
 let BITS = null, MASK = null;
