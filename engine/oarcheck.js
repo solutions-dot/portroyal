@@ -79,20 +79,32 @@ export function auditOarSolids(Q, { solids = [], inside = null, films = null, fr
    from its handle to its blade tip against every body (its own rower's hands and forearms excepted) and against the other oars, at each time in `times` of each
    scene in `films` (every scene by default, 0 to 40 s in steps of 1 s). boat: the boat group; holderOf(i): the model of whoever holds oar i (boat.userData.oars[i]); bodies(): every
    model in or by the boat. Returns lines, empty when clean. Each scene is reset with t = -1 after. */
-/* Grips (owner, 5 December 2026: "check the grips as well"): whoever holds an oar has a hand closed on its shaft, the middle of the fist (half way from the middle
-   knuckle to the finger's tip, as engine/oarhands.js fistOn centres it) within `tol` of the shaft, and a rower with two oars has a different hand on each. */
-function gripFaults(paddles, tol = 0.035) {
-  const out = [], by = new Map(), fist = (model, side) => { const m = model.getObjectByName('mixamorig' + side + 'HandMiddle1'), t = model.getObjectByName('mixamorig' + side + 'HandMiddle3'); if (!m) return null;
-    const p = m.getWorldPosition(new THREE.Vector3()); return t ? p.lerp(t.getWorldPosition(new THREE.Vector3()), 0.5) : p; };
+/* Grips (owner, 5 December 2026: "check the grips as well", then "this is not a good grip"): whoever holds an oar has a hand closed round its shaft, and a rower with
+   two oars has a different hand on each. Measured on the hand's own surface, not on a bone: the hand's vertices that lie within a finger's width of the shaft (r + 0.02 m),
+   along the first 0.9 m from the handle's end (a rower holds the handle; a tossed oar stands held at the height of his lap), must be found on at least 8 of the 12 sides of it. A fist hanging beside or under the shaft, or an open hand, is on 4 or fewer.
+   (The first check measured the middle of the fist as engine/oarhands.js had placed it, so a fist sunk into the wrong place of the shaft passed.) */
+const HAND_V = new WeakMap(), _gv = new THREE.Vector3(), _gq = new THREE.Vector3();
+function handVertices(model, side) {
+  let l = HAND_V.get(model); if (!l) HAND_V.set(model, (l = {})); if (l[side]) return l[side];
+  const out = []; model.traverse((m) => { if (!m.isSkinnedMesh || !m.getVertexPosition) return; const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, bones = m.skeleton.bones;
+    for (let i = 0; i < si.count; i++) { let bi = -1, bw = 0; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } } const nm = bones[bi] && bones[bi].name; if (nm && nm.startsWith('mixamorig' + side + 'Hand') && bw > 0.5) out.push([m, i]); } });
+  return (l[side] = out);
+}
+function sidesOf(model, side, top, dir, r = 0.02) {   /* how many of 12 sides of the shaft the hand is found on */
+  const sec = new Array(12).fill(0), e1 = new THREE.Vector3(0, 1, 0).addScaledVector(dir, -dir.y).normalize(), e2 = new THREE.Vector3().crossVectors(dir, e1);
+  if (e1.lengthSq() < 0.5) { e1.set(1, 0, 0).addScaledVector(dir, -dir.x).normalize(); e2.crossVectors(dir, e1); }
+  for (const [m, i] of handVertices(model, side)) { m.getVertexPosition(i, _gv); _gv.applyMatrix4(m.matrixWorld); _gq.copy(_gv).sub(top); const al = _gq.dot(dir); if (al < 0 || al > 0.9) continue;
+    _gq.addScaledVector(dir, -al); const d = _gq.length(); if (d > r + 0.02) continue; sec[Math.min(11, Math.floor((Math.atan2(_gq.dot(e2), _gq.dot(e1)) + Math.PI) / (2 * Math.PI) * 12))] = 1; }
+  return sec.reduce((t, v) => t + v, 0);
+}
+function gripFaults(paddles, need = 8) {
+  const out = [], by = new Map();
   for (const P of paddles) if (P.holder) { (by.get(P.holder) || by.set(P.holder, []).get(P.holder)).push(P); }
   for (const [model, list] of by) {
-    model.updateMatrixWorld(true);
-    const hands = ['Left', 'Right'].map((side) => ({ side, at: fist(model, side) })).filter((h) => h.at);
-    const dist = (h, P) => { const e = P.top.clone().addScaledVector(P.dir, P.len); return segDist(h.at, P.top, e); };
-    const taken = new Set();
+    model.updateMatrixWorld(true); const taken = new Set();
     for (const P of list) {
-      let best = null, bd = 9; for (const h of hands) { if (taken.has(h.side)) continue; const d = dist(h, P); if (d < bd) { bd = d; best = h; } }
-      if (best && bd <= tol) taken.add(best.side); else out.push({ id: P.id, gap: bd });
+      let best = null, bc = -1; for (const side of ['Left', 'Right']) { if (taken.has(side)) continue; const c = sidesOf(model, side, P.top, P.dir); if (c > bc) { bc = c; best = side; } }
+      if (best && bc >= need) taken.add(best); else out.push({ id: P.id, gap: need - Math.max(0, bc), sides: Math.max(0, bc) });
     }
   }
   return out;
@@ -106,11 +118,11 @@ export function auditOarCrew(Q, { boat, holderOf = () => null, bodies = () => []
       film(t, Q); Q.group.updateMatrixWorld(true); boat.updateMatrixWorld(true);
       const paddles = boat.userData.oars.map((m, i) => { const IN = m.userData.IN || 0.7; m.localToWorld(a.set(0, 0, -IN)); m.localToWorld(b.set(0, 0, 1)); const top = a.clone(), dir = b.clone().sub(m.localToWorld(new THREE.Vector3())).normalize();
         return { id: `oar ${i} (${m.userData.side > 0 ? 'starboard' : 'port'})`, top, dir, len: IN + (m.userData.out || 2.4), holder: holderOf(i) }; });
-      for (const g of gripFaults(paddles)) { const k = id + g.id, w = worst.get(k) || { id, oar: g.id, n: 0, gap: 0, t }; w.n++; if (g.gap > w.gap) { w.gap = g.gap; w.t = t; } worst.set(k, w); }
+      for (const g of gripFaults(paddles)) { const k = id + g.id, w = worst.get(k) || { id, oar: g.id, n: 0, gap: 0, sides: 12, t }; w.n++; if (g.gap > w.gap) { w.gap = g.gap; w.sides = g.sides; w.t = t; } worst.set(k, w); }
       for (const f of paddleClashes({ paddles, bodies: bodies().filter((m) => m && m.visible) })) { const k = id + f.replace(/ at .*/, ''); if (seen.has(k)) continue; seen.add(k); out.push(`oars: in the scene "${id}" at ${t} s, ${boat.name || 'a boat'}: ${f}`); }
     }
     film(-1, Q);
   }
-  for (const w of worst.values()) out.push(`oars: in the scene "${w.id}", ${boat.name || 'a boat'}: ${w.oar} has no hand closed on it at ${w.n} of ${N} times, worst gap ${w.gap.toFixed(2)} m at ${w.t} s`);
+  for (const w of worst.values()) out.push(`oars: in the scene "${w.id}", ${boat.name || 'a boat'}: ${w.oar} has no hand closed round it at ${w.n} of ${N} times, worst: a hand on only ${w.sides} of 12 sides of the shaft at ${w.t} s`);
   return out;
 }

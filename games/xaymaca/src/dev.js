@@ -182,6 +182,7 @@ export async function dev(A) {
       A.DIR.time = Number(q.get("at") || 0);
       for (let t = 0; t <= A.DIR.time; t += 0.25) A.DIR.apply(t);
       for (let i = 0; i < 30; i++) { for (const f of [...(world().tickers || []), ...(world().posers || [])]) f(A.DIR.time, 1 / 30); world().life?.tick(1 / 30, {}); }   /* the place's own per-frame work, and a second of the people's clips, so the picture shows a crew kneeling in their canoe */
+      if (q.has("c")) { S.view = { pos: q.get("c").split(",").map(Number), look: (q.get("l") || "0,1,0").split(",").map(Number) }; S.viewOverFilm = true; }   /* &c=&l= with a film: the film posed at &at, seen from a free camera */
       $("cineControls").hidden = !q.has("ui");
       if (!q.has("ui")) { A.DIR.hideSkip(); document.body.classList.remove("cine"); }
     }

@@ -70,8 +70,8 @@ export function rowBoat(o = {}) {
     run([0.12, 0.3, 0.5, 0.68, 0.78].map((s) => V(xOf(s), keel(s) + 0.035, 0)), 0.11, 0.05); }   /* the keelson inside */
   /* ribs: bent frames inside the planking */
   const ribN = Math.max(6, Math.round(L / 0.42));
-  for (let r = 0; r < ribN; r++) { const s = 0.07 + 0.83 * r / (ribN - 1); for (const side of [1, -1]) { const pts = []; for (let j = 0; j <= 7; j++) { const t = 0.04 + 0.93 * j / 7, [z, y] = sect(s, t), [z2, y2] = sect(s, t + 0.01); let nz = y2 - y, ny = -(z2 - z); const n = Math.hypot(nz, ny) || 1;
-      pts.push(V(xOf(s), y - ny / n * 0.016, side * Math.max(0.01, z - nz / n * 0.016))); } run(pts, 0.04, 0.03, V(1, 0, 0)); } }
+  for (let r = 0; r < ribN; r++) { const s = 0.07 + 0.78 * r / (ribN - 1); for (const side of [1, -1]) { const pts = []; for (let j = 0; j <= 7; j++) { const t = 0.04 + 0.93 * j / 7, [z, y] = sect(s, t), [z2, y2] = sect(s, t + 0.01); let nz = y2 - y, ny = -(z2 - z); const n = Math.hypot(nz, ny) || 1;
+      pts.push(V(xOf(s), y - ny / n * 0.024, side * Math.max(0.01, z - nz / n * 0.024))); } run(pts, 0.03, 0.04, V(1, 0, 0)); } }   /* 3 cm through (across the planking) and 4 cm fore and aft, set 2.4 cm in: the outer face stays 9 mm inside the planking (5 December 2026: "what are those jagged stilts": the ribs were 4 cm through and 1.6 cm in, so their corners came out through the planks as dark triangles all down the outside) */
   /* gunwale on top of the planking, the rubbing strake outside under it, and the riser inside that carries the thwarts */
   const seatTop = o.seatTop !== undefined ? o.seatTop : D - 0.18, riserY = seatTop - 0.06;
   for (const side of [1, -1]) { const gw = [], rub = [], ris = [];
@@ -83,7 +83,12 @@ export function rowBoat(o = {}) {
     const s = 0.93, sh = new THREE.Shape(); sh.moveTo(0, -half(s) + 0.03); sh.lineTo(xOf(1) - xOf(s) - 0.03, 0); sh.lineTo(0, half(s) - 0.03); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(xOf(s), sheer(0.96) + 0.0, 0); T.push(g); }
   /* thwarts, each with a small knee at either end */
   const thw = o.thwarts || (L > 4.4 ? [-0.3 * L, -0.1 * L, 0.1 * L, 0.29 * L] : [-0.29 * L, 0, 0.27 * L]);
-  for (const x of thw) { const h = halfAt(x, seatTop - 0.02) - 0.015; boxAt(0.22, 0.036, h * 2, x, seatTop - 0.018, 0); for (const side of [1, -1]) boxAt(0.05, 0.12, 0.05, x, seatTop + 0.06, side * (h - 0.035)); }
+  for (const x of thw) { const h = halfAt(x, seatTop - 0.02) - 0.015; boxAt(0.22, 0.036, h * 2, x, seatTop - 0.018, 0);
+    /* a knee at each end, a small right-angled bracket under the thwart and against the hull (they were square posts standing 12 cm up from the thwart, which from outside read as spikes along the gunwale) */
+    for (const side of [1, -1]) { const yt = seatTop - 0.036, hz = (y) => Math.min(halfAt(x - 0.025, y), halfAt(x + 0.025, y)) - 0.02, kn = new THREE.Shape();   /* its long side lies against the hull, which leans in toward the keel, so its lower tip does not come out through the planking */
+      let dy = 0.1; while (dy > 0.03 && hz(yt - dy) < 0.15) dy -= 0.01;   /* shorter where the hull narrows toward the bow */
+      kn.moveTo(side * hz(yt), 0); kn.lineTo(side * (hz(yt) - 0.12), 0); kn.lineTo(side * hz(yt - dy), -dy); kn.closePath();
+      const g = new THREE.ExtrudeGeometry(kn, { depth: 0.04, bevelEnabled: false }); g.translate(0, 0, -0.02); g.rotateY(-Math.PI / 2); g.translate(x, yt, 0); T.push(g); } }
   /* bottom boards: loose slats along the bottom, on bearers across the ribs */
   const boards = 0.115, slat = Math.min(0.15, beam / 11);
   for (let j = -2; j <= 2; j++) { const z = j * (slat + 0.022); let s0 = null, s1 = null; for (let i = 0; i <= 60; i++) { const s = 0.1 + 0.74 * i / 60, x = xOf(s); if (keel(s) < boards - 0.06 && halfAt(x, boards) > Math.abs(z) + slat / 2 + 0.01) { if (s0 === null) s0 = s; s1 = s; } }
@@ -93,11 +98,14 @@ export function rowBoat(o = {}) {
   const seats = Array.isArray(o.rowAt) ? o.rowAt : [o.rowAt !== undefined ? o.rowAt : thw[Math.min(1, thw.length - 1)]], rowAt = seats[0], face = o.rowFace || -1, pinX = rowAt + face * (o.pinGap || 0.32);
   const pinsAt = Array.isArray(o.rowAt) ? seats.map((x) => x + face * (o.pinGap || 0.32)) : [pinX, ...thw.filter((x) => Math.abs(x - rowAt) > 0.5 && Math.abs(x) < 0.3 * L).slice(0, 1).map((x) => x + face * (o.pinGap || 0.32))];
   for (const x of pinsAt) for (const side of [1, -1]) { const s = x / L + 0.5, y = sheer(s) + 0.03, z = side * (half(s) + 0.004); boxAt(0.26, 0.022, 0.07, x, y + 0.008, z);
-    for (const dx of [-0.045, 0.045]) { const g = new THREE.CylinderGeometry(0.011, 0.014, 0.11, 6); g.translate(x + dx, y + 0.07, z); T.push(g); } }
+    for (const dx of [-0.045, 0.045]) { const g = new THREE.CylinderGeometry(0.013, 0.018, 0.09, 6); g.translate(x + dx, y + 0.06, z); T.push(g); } }
   /* an oar: a round loom with a grip, and a flat blade. Built along +z from the pin (z = 0): the grip inboard at -IN, the blade tip at OUT */
   const OL = o.oarLen || Math.min(3.1, Math.max(2.3, beam * 1.72)), inOf = (px) => Math.min(0.72, half(px / L + 0.5) - 0.1), IN0 = inOf(pinX);
-  const oarGeo = (IN = IN0) => { const OUT = OL - IN; const loom = new THREE.CylinderGeometry(0.02, 0.024, OL - 0.75, 7); loom.rotateX(Math.PI / 2); loom.translate(0, 0, (OUT - 0.75 - IN) / 2);
-    const grip = new THREE.CylinderGeometry(0.016, 0.016, 0.16, 6); grip.rotateX(Math.PI / 2); grip.translate(0, 0, -IN + 0.06);
+  const oarGeo = (IN = IN0) => { const OUT = OL - IN; /* the handle is as thick as a hand can close on (3.2 cm), flaring to the loom (owner, 5 December 2026: "this is not a good grip": the loom was 4.8 cm through at the
+       handle, too thick for a fist to wrap) */
+    const seg = (r0, r1, z0, z1) => { const g = new THREE.CylinderGeometry(r1, r0, z1 - z0, 7); g.rotateX(Math.PI / 2); g.translate(0, 0, (z0 + z1) / 2); return g; };   /* r0 at z0 (inboard), r1 at z1 */
+    const loom = mergeGeometries([seg(0.016, 0.016, -IN, -IN + 0.3), seg(0.016, 0.024, -IN + 0.3, -IN + 0.55), seg(0.024, 0.02, -IN + 0.55, OUT - 0.75)]);
+    const grip = new THREE.CylinderGeometry(0.021, 0.021, 0.03, 7); grip.rotateX(Math.PI / 2); grip.translate(0, 0, -IN + 0.005);   /* the knob at the end of the handle */
     const blade = new THREE.BoxGeometry(0.11, 0.016, 0.8, 1, 1, 3), bp = blade.attributes.position; for (let i = 0; i < bp.count; i++) { const t = (bp.getZ(i) + 0.4) / 0.8; bp.setX(i, bp.getX(i) * (0.45 + 0.55 * Math.min(1, t * 1.6))); } blade.translate(0, 0, OUT - 0.4); blade.computeVertexNormals();
     return mergeGeometries([loom, grip, blade]); };
   const group = new THREE.Group(), oars = [];
@@ -156,18 +164,18 @@ export function rowStroke(boat, phase, pulling = true, dir = 1) {
    every oar straight up, the handle on the bottom boards beside the rower and his hands round the loom. k runs 0 (the oars as rowStroke left them, in their
    pins) to 1 (tossed); call it every frame after rowStroke. Each oar's userData.hand is where the rower's hand closes round it (the grip when rowing).
    The way it goes (the first version swung each handle down through its rower's shins, which the oar check found): first the oar slides out through its pin
-   until the handle is beside him, clear of his legs (k 0 to 0.4), then it tilts up with the handle coming straight down on that side (k 0.3 to 1). */
+   until the handle is beside him, clear of his legs (k 0 to 0.35), then it stands up about its handle, which stays at his side at the height of his lap (0.25 to 0.65), then goes down through his hands to the bottom boards (0.6 to 1): at no moment is the loom out of the reach of his arms. */
 const _sd = new THREE.Vector3(), _d = new THREE.Vector3(), _g0 = new THREE.Vector3(), _gs = new THREE.Vector3(), _gt = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export function tossOars(boat, k = 1) {
   k = Math.max(0, Math.min(1, k));
   for (const m of boat.userData.oars || []) { const u = m.userData; if (!u.toss) continue;
     if (k <= 0) continue;   /* the oar and the hand stay as rowStroke put them */
-    const k1 = ease(k / 0.4), k2 = ease((k - 0.3) / 0.7);
+    const k1 = ease(k / 0.35), k2 = ease((k - 0.25) / 0.4), k3 = ease((k - 0.6) / 0.4);   /* slide out, then stand it up with the handle held at his side, then lower it through his hands */
     const d0 = _d.set(0, 0, 1).applyEuler(m.rotation); _g0.copy(m.position).addScaledVector(d0, -u.IN);   /* where the handle is as rowStroke has the oar */
     const sl = Math.abs(d0.z) > 0.2 ? (u.toss.z - _g0.z) / d0.z : 0;   /* slide along the oar until the handle is as far out as it will stand */
     _gs.copy(_g0).addScaledVector(d0, Math.max(0, sl)); _gt.set(u.toss.x, u.toss.y - u.IN, u.toss.z);
-    const gx = _g0.x + (_gs.x - _g0.x) * k1 + (_gt.x - _gs.x) * k2, gy = _g0.y + (_gs.y - _g0.y) * k1 + (_gt.y - _gs.y) * k2, gz = _g0.z + (_gs.z - _g0.z) * k1 + (_gt.z - _gs.z) * k2;
+    const gx = _g0.x + (_gs.x - _g0.x) * k1 + (_gt.x - _gs.x) * k2, gy = _g0.y + (_gs.y - _g0.y) * k1 + (_gt.y - _gs.y) * k3, gz = _g0.z + (_gs.z - _g0.z) * k1 + (_gt.z - _gs.z) * k2;
     m.rotation.x += (-Math.PI / 2 - m.rotation.x) * k2; m.rotation.y += ((u.side > 0 ? 0 : Math.PI) - m.rotation.y) * k2;
     _e.copy(m.rotation); const d = _d.set(0, 0, 1).applyEuler(_e);
     m.position.set(gx + u.IN * d.x, gy + u.IN * d.y, gz + u.IN * d.z);
