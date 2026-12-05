@@ -3,7 +3,7 @@
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
 import { firePool } from "../../../engine/flame.js";
-import { daubTex } from "../../../engine/house-detail.js";
+import { daubTex, sashWindow } from "../../../engine/house-detail.js";
 import { woodedHill } from "../../../engine/hills.js";
 import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
@@ -972,14 +972,12 @@ export function ropeStake() {
 
 /* ---------- Spanish Town, 1773 ---------- */
 const brick = (rx, ry, rgb = [156, 84, 62]) => std(brickTex(rgb, [Math.max(1, Math.round(rx)), Math.max(1, Math.round(ry))]), 1);
-/* a sash window with a white surround, on a wall facing +z; shut: jalousie shutters closed across it */
+/* a sash window with a white surround, on a wall facing +z: the engine sash (engine/house-detail.js, six over six), its green jalousies
+   open on their holdbacks, or closed across it when shut. A white sill below. */
 function sash(parent, x, y, z, w = 1.1, h = 1.9, shut = false) {
-  box(w + 0.24, h + 0.24, 0.06, M.white, x, y, z, parent);
-  box(w, h, 0.07, shut ? M.green : W.WM.glass, x, y, z + 0.01, parent);
-  if (!shut) {
-    box(w, 0.05, 0.08, M.white, x, y, z + 0.012, parent);
-    box(0.05, h, 0.08, M.white, x, y, z + 0.012, parent);
-  }
+  const sw = sashWindow(w, h, { lining: M.white, paint: 0xf2eee4, shutter: 0x2f4a38, mode: shut ? "closed" : "open", depth: 0.08 });
+  sw.position.set(x, y, z);
+  parent.add(sw);
   box(w + 0.4, 0.08, 0.16, M.white, x, y - h / 2 - 0.14, z + 0.04, parent);
 }
 /* the public building on the east side of the square (the House of Assembly, where Long says the court sat upstairs): red brick, an arcade
