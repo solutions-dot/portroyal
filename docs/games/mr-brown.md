@@ -263,6 +263,8 @@ So the fault is not a child-only fault: `strideOf` is about 20% long for **every
 
 ## Voices, lip sync, music and the autoplayer (3 December 2026)
 
+**The title screen speaks (5 December 2026, owner: "mr brown doesnt seem to have any menu screen audio").** The title page had the speaker button but no `<audio>` and no recording. `games/mr-brown/site/mr-brown-intro.mp3` (the Narrator, mysterious, 18.4 s, -19 LUFS) now plays when the title shows, like the other games; how it was made is in `docs/AUDIO.md`, "The Mr Brown title intro". Not yet listened to by the owner.
+
 **Every line is spoken.** 106 clips (113 since Chapter 2's two new scenes, 3 December 2026), recorded with Cartesia from the owner's saved voices, one voice per person (`tools/audio/mr-brown-cast.mjs`, which writes `voice-cast.json` for the people and `voice-lines.json` for the Narrator):
 
 | Person | Voice | Note |
