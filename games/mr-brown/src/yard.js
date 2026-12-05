@@ -40,14 +40,14 @@ function pageTexture() {
 }
 
 /* a John Crow (turkey vulture): black body, bare red-grey head, pale beak. A stand-in made of simple shapes, shared by the yard and the tale. */
-/* The John Crow is a museum specimen scan of a turkey vulture (Carnegie Museum of Natural History, CC BY 4.0: shared/sources/mr-brown/LICENSE.md), packed by
+/* The John Crow is "Cathartes Aura", a modelled turkey vulture by dgred (CC BY 4.0: shared/sources/mr-brown/LICENSE.md; it replaced a museum specimen scan on 5 December 2026), packed by
    tools/mrbrown/pack_props.mjs. makeCrow() hands back a Group; the real bird is put into every one as soon as the model has loaded (setCrowModel). It faces +z.
    The model is one solid mesh: a scene turns or tilts the whole bird, it has no wings to move. makeFlier() below is the old built-from-solids bird, kept only
    for the high, far silhouettes in "The Sky". */
 const crowGroups = [], crowWait = []; let crowTpl = null, crowShape = null;
 /* The scan's lowest part (the feet, the tail and bits of the museum mount, ragged up to a fifth of the bird's height) came out shredded. A dressed crow (makeCrow({ dressed: true }), the three on the
-   coffin) uses a copy cut off at CUT, hidden inside its coat; its legs and feet are built in src/parade.js. Bare crows keep the whole scan. */
-const CUT = 0.2, SHOULDER = 0.5;   /* the scan is ragged up to about 0.2 of its height at the front */   /* the scan's folded wings stand as high as the head; a dressed bird's are trimmed at SHOULDER inside the coat, so the coat can have shoulders */
+   coffin) uses a copy with its folded wings trimmed inside its coat; its own legs and feet show below the coat's hem at CUT. Bare crows keep the whole model. */
+const CUT = 0.17, SHOULDER = 0.5;   /* CUT: where the coat's hem hangs: the bird's own belly feathers end and its bare legs begin at about this height */   /* the scan's folded wings stand as high as the head; a dressed bird's are trimmed at SHOULDER inside the coat, so the coat can have shoulders */
 const crowCuts = {};
 function cutCopy(trim) {
   if (crowCuts[trim]) return crowCuts[trim];
@@ -55,7 +55,7 @@ function cutCopy(trim) {
   c.traverse((m) => { if (!m.isMesh) return; const g = m.geometry.clone(), p = g.attributes.position, idx = g.index ? g.index.array : [...Array(p.count).keys()], keep = [];
     const y = new Float32Array(p.count); for (let i = 0; i < p.count; i++) y[i] = v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).y;
     const P = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
-    const ok = (i) => y[i] >= CUT && (!trim || y[i] <= SHOULDER || crowShape.inNeck(P[i * 3], y[i], P[i * 3 + 2], 0.07));
+    const ok = (i) => (!trim || y[i] <= SHOULDER || crowShape.inNeck(P[i * 3], y[i], P[i * 3 + 2], 0.07));   /* the legs and feet stay: a dressed bird is cut only above the shoulder, inside its coat */
     for (let t = 0; t < idx.length; t += 3) if (ok(idx[t]) && ok(idx[t + 1]) && ok(idx[t + 2])) keep.push(idx[t], idx[t + 1], idx[t + 2]);
     g.setIndex(keep); m.geometry = g; });
   return (crowCuts[trim] = c);
@@ -96,34 +96,9 @@ function measure() {
 }
 const fillCrow = (g) => { if (!g.userData.filled && crowTpl) { g.userData.filled = true; g.add((g.userData.dressed ? cutCopy(g.userData.trim) : crowTpl).clone(true)); } };
 export function makeCrow({ dressed = false, trim = false } = {}) { const g = new THREE.Group(); g.name = 'john crow'; g.userData.dressed = dressed; g.userData.trim = trim;   /* trim: cut the folded wings down inside a coat (a cape lies over them as they are) */ crowGroups.push(g); fillCrow(g); return g; }
-/* The rebuilt underside and feet every crow gets in place of the scan's shredded ones: the scan is cut off at CUT (cutCopy), a rounded belly of the scan's own
-   feathers closes it and comes down over the tops of the legs, and pale pinkish legs with three long front toes and a short back one, each with a dark claw, stand
-   on the ground the bird sits on. (Used by the coffin crows in src/parade.js, and by the yard crow and the dusk crows.) */
-export function mendCrow(c, S) {
-  const rows = S.rows, NS = 24;
-  const at = (y, th) => { const yy = Math.max(S.cut + 0.01, Math.min(rows[rows.length - 1].y, y)); let j = rows.findIndex((R) => R.y > yy); if (j < 1) j = j < 0 ? rows.length - 1 : 1;
-    const A = rows[j - 1], B = rows[j], f = Math.max(0, Math.min(1, (yy - A.y) / (B.y - A.y))), u = ((th / (2 * Math.PI)) * NS % NS + NS) % NS, k0 = Math.floor(u), k1 = (k0 + 1) % NS, g = u - k0;
-    const rA = A.r[k0] * (1 - g) + A.r[k1] * g, rB = B.r[k0] * (1 - g) + B.r[k1] * g;
-    return { r: rA * (1 - f) + rB * f, cx: A.cx * (1 - f) + B.cx * f, cz: A.cz * (1 - f) + B.cz * f }; };
-  /* the underside: the scan is cut off above its shredded feet, so a rounded belly of dark feathers closes it and comes down over the tops of the legs,
-     as a perched vulture's does (without it the legs looked like stilts) */
-  { const B = at(S.cut, 0), rs = [0, 1, 2, 3].map((k) => at(S.cut + 0.01, k * Math.PI / 2).r), bg = new THREE.SphereGeometry(1, 22, 14);
-    /* dressed in the scan's own feathers: every point of the underside takes its texture from a small patch of the breast (the scan point nearest the
-       front of the breast, a fifth of the way up), so it has the same colour and grain; a dark tint stands for the shade under the body */
-    let fm = mat(0x2e2832, 1); const scan = []; c.traverse((o) => { if (o.isMesh && o.material && o.material.map && o.geometry.attributes.uv) scan.push(o); });
-    if (scan.length) { const m = scan[0], pos = m.geometry.attributes.position, uv = m.geometry.attributes.uv, v = new THREE.Vector3(), inv = new THREE.Matrix4(); c.updateMatrixWorld(true); inv.copy(c.matrixWorld).invert();
-      const F = at(0.26, 0), want = new THREE.Vector3(F.cx, 0.26, F.cz + F.r); let best = 9, bi = 0; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); const d = v.distanceToSquared(want); if (d < best) { best = d; bi = i; } }
-      const u0 = uv.getX(bi), v0 = uv.getY(bi), U = bg.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, u0 + (U.getX(i) - 0.5) * 0.07, v0 + (U.getY(i) - 0.5) * 0.05);
-      fm = m.material.clone(); fm.color = new THREE.Color(0.3, 0.28, 0.32); }
-    const belly = new THREE.Mesh(bg, fm);
-    belly.scale.set((rs[1] + rs[3]) / 2 * 0.7, 0.11, (rs[0] + rs[2]) / 2 * 0.68); belly.position.set(B.cx, S.cut - 0.005, B.cz - 0.01); c.add(belly); }   /* a whole rounded underside, its top inside the body, its bottom just above the toes */
-  /* legs and feet: the pale, pinkish legs of a turkey vulture, three long front toes and a short back one, each with a dark claw, gripping the lid */
-  const legM = mat(0xcdb5a8, 0.85), claw = mat(0x2a2422, 0.5), B0 = at(S.cut + 0.02, 0);
-  for (const sd of [-1, 1]) { const fx = B0.cx + sd * 0.038, fz = B0.cz + 0.03;
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.012, 0.13, 8), legM); leg.position.set(fx, 0.065, fz - 0.01); leg.rotation.x = 0.12; c.add(leg);
-    for (const [a, len] of [[-0.5, 0.06], [0, 0.07], [0.5, 0.06], [Math.PI, 0.035]]) { const ya = a + sd * 0.12, toe = new THREE.Group(); toe.position.set(fx, 0.008, fz); toe.rotation.y = ya; c.add(toe);
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0075, len, 6), legM); t.rotation.x = Math.PI / 2 - 0.12; t.position.set(0, 0.002 + Math.sin(0.12) * len / 2, len / 2); toe.add(t);
-      const cl = new THREE.Mesh(new THREE.ConeGeometry(0.0055, 0.018, 6), claw); cl.rotation.x = Math.PI / 2 + 0.6; cl.position.set(0, -0.001, len + 0.004); toe.add(cl); } }}
+/* mendCrow(c, S) used to build a belly and legs under the old museum scan, whose own feet were a ragged mount (the egg and chicken feet the owner called terrible, 5 December 2026). The bird is
+   dgred's Cathartes Aura now, with its own legs, feet and claws, so there is nothing to add; the function stays so that every caller (src/parade.js, the yard, the dusk crows) is unchanged. */
+export function mendCrow(c, S) {}
 /* run cb(shape) once the scan has loaded (at once if it has) */
 export function whenCrow(cb) { if (crowShape) cb(crowShape); else crowWait.push(cb); }
 export function setCrowModel(scene) { crowTpl = scene; crowShape = measure(); for (const g of crowGroups) fillCrow(g); for (const cb of crowWait.splice(0)) cb(crowShape); }

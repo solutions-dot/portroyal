@@ -125,11 +125,39 @@ export function armTo(model, side, T, pole) {
   const E1 = el.getWorldPosition(new THREE.Vector3()), W1 = hd.getWorldPosition(new THREE.Vector3());
   turnW(el, new THREE.Quaternion().setFromUnitVectors(W1.sub(E1).normalize(), W2.sub(E1).normalize())); model.updateMatrixWorld(true);
 }
-export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null } = {}) {
+/* Where a shaft sits in a closed hand (owner, 5 December 2026: "this is not a good grip"). The middle of the fist used to be taken as half way from the middle
+   knuckle to the finger's joint: that put the oar through the thumb and the finger (over half of the hand's surface inside the shaft, and from outside the fist
+   hung beside or under it). A hand closed round a shaft has the joints of its four fingers on a ring round it, as wide as the shaft and half a finger. So each
+   hand is fitted once: the fingers are closed to a few depths, and for each the centre that keeps every finger joint nearest to that ring is found; the depth and
+   centre with the smallest misfit win. The centre is a point in the hand's own frame, the same for every pose, kept for the hand and the shaft's radius. */
+const FIST_FIT = new WeakMap();
+function fitFist(model, side, radius) {
+  const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), pky = B('HandPinky1'), mid = B('HandMiddle1');
+  if (!hand || !idx || !pky || !mid) return null;
+  const joints = []; for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) for (const j of [1, 2, 3, 4]) { const b = B('Hand' + fn + j); if (b) joints.push(b); }
+  if (joints.length < 8) return null;
+  const loc = (b) => hand.worldToLocal(wpos(b, new THREE.Vector3()));
+  const U = loc(idx).sub(loc(pky)).normalize(), e1 = new THREE.Vector3(0, 1, 0); if (Math.abs(U.y) > 0.9) e1.set(1, 0, 0);
+  e1.addScaledVector(U, -e1.dot(U)).normalize(); const e2 = new THREE.Vector3().crossVectors(U, e1), want = radius + 0.009;
+  let best = null;
+  for (const k of [0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.1, 0]) {
+    relaxHand(model, side, k, { fist: true }); model.updateMatrixWorld(true); const P = []; for (const b of joints) { const v = loc(b); P.push(v.dot(e1), v.dot(e2)); }
+    const M = loc(mid), mx = M.dot(e1), my = M.dot(e2);
+    for (let a = -0.08; a <= 0.0801; a += 0.002) for (let c = -0.08; c <= 0.0801; c += 0.002) {
+      let cost = 0; for (let j = 0; j < P.length; j += 2) { const d = Math.hypot(P[j] - (mx + a), P[j + 1] - (my + c)) - want; cost += d * d; }
+      if (!best || cost < best.cost - 1e-9) best = { cost, k, cx: mx + a, cy: my + c, al: M.dot(U) }; } }
+  best.local = new THREE.Vector3().addScaledVector(e1, best.cx).addScaledVector(e2, best.cy).addScaledVector(U, best.al);
+  return best;
+}
+function fistFit(model, side, radius) {
+  const hand = model.getObjectByName('mixamorig' + side + 'Hand'); let m = FIST_FIT.get(hand); if (!m) FIST_FIT.set(hand, (m = new Map()));
+  if (!m.has(radius)) m.set(radius, fitFist(model, side, radius)); return m.get(radius);
+}
+export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null, radius = 0.017, rollMax = 1.3 } = {}) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), tip = B('HandMiddle3');
   if (!hand || !idx || !mid || !pky) return reachTo(model, side, P);
   palmNormal(model, side);   /* the palm's side is read once, here, from the clip's own natural pose, before the arm is moved */
-  for (let it = 0; it < 3; it++) {
+  for (let it = 0; it < 5; it++) {
     if (pole) armTo(model, side, it === 0 ? P : _f3.clone(), pole);   /* the elbow where the game aims it */
     else { reachTo(model, side, it === 0 ? P : _f3.clone()); model.updateMatrixWorld(true);
     { const hips = model.getObjectByName('mixamorigHips'), sh = model.getObjectByName('mixamorig' + side + 'Arm'); if (hips && sh) { const o = sh.getWorldPosition(new THREE.Vector3()).sub(hips.getWorldPosition(new THREE.Vector3())); o.y = 0; if (o.lengthSq() > 1e-6) elbowDown(model, side, o.normalize()); } } }   /* the elbow hangs down and out */
@@ -139,12 +167,21 @@ export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = nu
     /* the fingers and thumb round it, made from their rest pose every call with the palm's side kept in the hand's own frame (engine/grip.js relaxHand). This block
        used to find the palm's side from the thumb every frame, so for one hand it flipped from frame to frame and the fingers curled one way, then the other,
        the splayed, twisted hands of the Shark Papers' oarsmen (owner, 3 December 2026: "the hands on the grip are all messed up"). */
-    relaxHand(model, side, curl, { fist: true });
-    model.updateMatrixWorld(true);
-    /* the shaft through the middle of the fist: half way from the middle knuckle to the curled middle finger's tip */
-    const gc = tip ? wpos(mid, new THREE.Vector3()).lerp(wpos(tip, new THREE.Vector3()), 0.5) : wpos(mid, new THREE.Vector3());
+    const fit = fistFit(model, side, radius); let gc;
+    if (fit) { relaxHand(model, side, curl * fit.k, { fist: true }); model.updateMatrixWorld(true); gc = hand.localToWorld(fit.local.clone()); }   /* the shaft through the best place in this hand's fist */
+    else { relaxHand(model, side, curl, { fist: true }); model.updateMatrixWorld(true); gc = tip ? wpos(mid, new THREE.Vector3()).lerp(wpos(tip, new THREE.Vector3()), 0.5) : wpos(mid, new THREE.Vector3()); }
+    /* the wrist on the shoulder's side of the shaft (owner, 5 December 2026: nothing held the roll of the hand round the shaft). Seen from along the shaft, the wrist
+       may lie at most rollMax (75 degrees) round from the shoulder; beyond that the hand would be hooked under or over the far side, palm turned the wrong way. The hand
+       turns about its wrist, which moves the fist off the shaft; the wrist is then moved by the same (below), so the hand has in effect rolled round the shaft, and the
+       next pass reaches the arm to it. Measured on the Shark Papers' oarsmen through the stroke and the toss: 12 to 48 degrees in the drive, up to 69 at the finish, where the forearm runs
+       nearly along the handle; a hand hooked under the far side is 90 or more. */
+    let rolled = false;
+    if (it < 4) { const shb = model.getObjectByName('mixamorig' + side + 'Arm');   /* not in the last pass, which only reaches the wrist to where this put it */
+      if (shb) { const flat = (v) => v.addScaledVector(want, -v.dot(want)), wv = flat(wpos(hand, new THREE.Vector3()).sub(gc)), sv = flat(wpos(shb, new THREE.Vector3()).sub(gc));
+        if (wv.lengthSq() > 1e-6 && sv.lengthSq() > 1e-6) { wv.normalize(); sv.normalize(); let a = Math.acos(Math.max(-1, Math.min(1, wv.dot(sv)))); if (new THREE.Vector3().crossVectors(sv, wv).dot(want) < 0) a = -a;
+          if (Math.abs(a) > rollMax) { turnW(hand, new THREE.Quaternion().setFromAxisAngle(want, Math.sign(a) * rollMax - a)); model.updateMatrixWorld(true); if (fit) gc = hand.localToWorld(fit.local.clone()); rolled = true; } } } }
     const off = P.clone().sub(gc); off.sub(want.clone().multiplyScalar(off.dot(want)));   /* only across the shaft: along it the hand may slide */
-    if (off.length() < 0.004) break;
+    if (off.length() < 0.004 && !rolled) break;   /* a pass that rolled the hand is followed by one that reaches the arm to it */
     _f3.copy(wpos(hand, new THREE.Vector3())).add(off);   /* the wrist moves by the same: next pass reaches it there */
   }
   model.updateMatrixWorld(true);

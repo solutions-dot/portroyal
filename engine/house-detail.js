@@ -13,6 +13,19 @@
                                                        holes, "cross": crosses and holes). Lay it on a plane; one picture is 0.6 m long.
    jalousie(w, h, { color, open, frame })              a jalousie (louvred) window: a frame and level slats tipped open by `open` (radians);
                                                        one merged mesh for the slats.
+   sashWindow(w, h, o)                                 a Georgian sash window of the later 1700s and after, in a stone or brick surround that
+                                                       stands out from the wall, facing +z, its middle at the origin on the wall face: a box frame,
+                                                       two sashes with glazing bars (o.panes [across, down] in each sash, default 3 by 2, "six over
+                                                       six"), real glass, a dark room behind, the lower sash raised by o.lift (0 to 0.9), and louvred
+                                                       shutters on strap hinges (o.mode 'open' with iron holdbacks, 'half', 'closed' or null).
+                                                       o.paint, o.shutter (colours), o.lining (the surround's material), o.depth (how far the
+                                                       surround stands out). About five meshes.
+   shutterWindow(w, h, o)                              a window in a thick wall with two board shutters, facing +z, its middle on the wall face:
+                                                       an oak frame with a projecting sill, a dark opening, shutters of three boards on two ledges
+                                                       hung on long strap hinges with pintles. o.open (0 shut, 1 wide), o.glazing ('none', 'casement':
+                                                       leaded panes in a mullioned frame, 'sash': glazing bars), o.bars (iron bars in the opening),
+                                                       o.wood, o.frame, o.dark, o.iron (materials). userData.leaves (the two hinged leaves) and
+                                                       userData.swing(k) open them, for a look that throws the shutters back.
    glassMat({ tint, opacity })                         window glass that reads as glass: dark, slightly see-through, glossy.
    lace({ ground })                                    net or lace curtain: a soft see-through pattern for a plane.
    sway(mesh, { amp, speed, seed })                    returns a tick(t) that moves a curtain plane's lower edge as if in a breeze (its
@@ -186,4 +199,87 @@ export function daubTex(repeat = [2, 1], { clay = [176, 150, 112], seed = 3 } = 
   x.putImageData(im, 0, 0);
   x.lineWidth = 0.8; for (let i = 0; i < 7; i++) { let px = r() * S, py = r() * S * 0.8; x.strokeStyle = `rgba(74,56,38,${0.3 + r() * 0.25})`; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) x.lineTo((px += (r() - 0.5) * 12), (py += 5 + r() * 10)); x.stroke(); }   /* hairline cracks running down */
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); cache.set(key, t); return t;
+}
+
+/* a sash window in its surround, facing +z (see the list at the top). Everything of one material is merged, so a window is about five meshes. */
+export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5e44, mode = 'open', lift = 0, panes = [3, 2], lining = null, depth = 0.12, louvre = true, iron = 0x1c1c1e } = {}) {
+  const g = new THREE.Group(), P = [], SH = [], IR = [], LN = [];
+  const bx = (arr, sx, sy, sz, x, y, z, rx = 0) => { const b = new THREE.BoxGeometry(sx, sy, sz); if (rx) b.rotateX(rx); b.translate(x, y, z); arr.push(b); return b; };
+  /* the surround: four linings standing out from the wall, so the window sits back in a reveal */
+  const lw = 0.1;
+  bx(LN, w + 2 * lw, lw, depth, 0, h / 2 + lw / 2, depth / 2); bx(LN, w + 2 * lw, lw, depth, 0, -h / 2 - lw / 2, depth / 2);
+  for (const s of [-1, 1]) bx(LN, lw, h, depth, s * (w / 2 + lw / 2), 0, depth / 2);
+  /* the box frame and the two sashes, set a little back from the surround's face */
+  const fw = 0.06, fz = 0.035, iw = w - 2 * fw, ih = h - 2 * fw, sh = ih / 2;
+  bx(P, w, fw, 0.07, 0, h / 2 - fw / 2, fz); bx(P, w, fw * 1.4, 0.09, 0, -h / 2 + fw * 0.7, fz + 0.01);   /* head, and a deeper sill */
+  for (const s of [-1, 1]) bx(P, fw, h, 0.07, s * (w / 2 - fw / 2), 0, fz);
+  const [nx, ny] = panes, rail = 0.045, bar = 0.018, glassG = [];
+  const sash = (y0, z) => {   /* one sash: stiles, rails and glazing bars around nx by ny panes, its bottom at y0 */
+    const yc = y0 + sh / 2;
+    bx(P, iw, rail, 0.04, 0, y0 + rail / 2, z); bx(P, iw, rail, 0.04, 0, y0 + sh - rail / 2, z);
+    for (const s of [-1, 1]) bx(P, rail, sh, 0.04, s * (iw / 2 - rail / 2), yc, z);
+    for (let i = 1; i < nx; i++) bx(P, bar, sh - 2 * rail, 0.03, -iw / 2 + rail + (iw - 2 * rail) * i / nx, yc, z);
+    for (let j = 1; j < ny; j++) bx(P, iw - 2 * rail, bar, 0.03, 0, y0 + rail + (sh - 2 * rail) * j / ny, z);
+    const gl = new THREE.PlaneGeometry(iw - 2 * rail, sh - 2 * rail); gl.translate(0, yc, z - 0.004); glassG.push(gl);
+  };
+  const up = Math.max(0, Math.min(0.9, lift)) * sh;
+  sash(-ih / 2 + sh, fz - 0.012);        /* the upper sash, behind */
+  sash(-ih / 2 + up, fz + 0.03);         /* the lower sash, in front, raised by lift */
+  /* the room behind */
+  const back = new THREE.PlaneGeometry(w, h); back.translate(0, 0, 0.003);
+  /* louvred shutters, each half the width, hung on the surround's face */
+  if (mode) {
+    const lwf = w / 2, sz = depth + 0.02, st = 0.05;
+    for (const s of [-1, 1]) {
+      const closed = mode === 'closed' || (mode === 'half' && s > 0);
+      const cx = closed ? s * (w / 2 - lwf / 2) : s * (w / 2 + lw + lwf / 2 + 0.01), z = closed ? sz : 0.02 + 0.02;
+      bx(SH, lwf, st, 0.035, cx, h / 2 - st / 2, z); bx(SH, lwf, st, 0.035, cx, -h / 2 + st / 2, z); bx(SH, lwf, st * 0.8, 0.035, cx, -h * 0.05, z);
+      for (const k of [-1, 1]) bx(SH, st, h, 0.035, cx + k * (lwf / 2 - st / 2), 0, z);
+      if (louvre) { const n = Math.max(5, Math.round((h - 2 * st) / 0.075)), ph = (h - 2 * st) / n; for (let i = 0; i < n; i++) bx(SH, lwf - 2 * st, ph * 1.2, 0.01, cx, -h / 2 + st + ph * (i + 0.5), z, 0.7); }
+      else bx(SH, lwf - 2 * st, h - 2 * st, 0.022, cx, 0, z);
+      const hx = s * (w / 2 + (closed ? 0 : lw)), dir = closed ? -s : s, ln = lwf * 0.55;
+      for (const y of [h / 2 - 0.15, -h / 2 + 0.15]) bx(IR, ln, 0.035, 0.008, hx + dir * ln / 2, y, z + 0.022);   /* strap hinges */
+      if (!closed) bx(IR, 0.02, 0.05, 0.08, s * (w / 2 + lw + lwf + 0.05), -h * 0.15, 0.04);   /* the holdback on the wall */
+    }
+  }
+  const add = (arr, mat) => { if (!arr.length) return; const m = new THREE.Mesh(mergeGeometries(arr), mat); g.add(m); return m; };
+  add(LN, lining || solid(0xd8d0bc, 0.9)); add(P, solid(paint, 0.6)); add(SH, solid(shutter, 0.75)); add(IR, solid(iron, 0.6));
+  g.add(new THREE.Mesh(back, once('sashDark', () => new THREE.MeshBasicMaterial({ color: 0x0b0907 }))));
+  const glass = new THREE.Mesh(mergeGeometries(glassG), glassMat({ tint: 0x6f8790, opacity: 0.55 })); glass.renderOrder = 1; g.add(glass);
+  g.userData.surround = lw; g.userData.depth = depth;
+  return g;
+}
+
+/* a window in a thick wall with two board shutters that swing (see the list at the top). Used by the games that had their own copy of
+   shutterWindow in world.js (Hutchinson, The Pirates of Negril, The Shark Papers, Sound System, Xaymaca). */
+export function shutterWindow(w = 0.8, h = 1.0, { open = 0, glazing = 'none', bars = false, wood = null, frame = null, dark = null, iron = null } = {}) {
+  const g = new THREE.Group(), W_ = wood || solid(0x6e5238, 0.95), F_ = frame || solid(0x3b2a1e, 0.95), I_ = iron || solid(0x2b2d31, 0.6), D_ = dark || once('swDark', () => new THREE.MeshBasicMaterial({ color: 0x050505 }));
+  const merged = (parts, mat, parent = g) => { const m = new THREE.Mesh(mergeGeometries(parts), mat); parent.add(m); return m; };
+  const bx = (arr, sx, sy, sz, x, y, z) => { const b = new THREE.BoxGeometry(sx, sy, sz); b.translate(x, y, z); arr.push(b); };
+  const dk = new THREE.BoxGeometry(w, h, 0.06); g.add(new THREE.Mesh(dk, D_));
+  /* the frame: head and jambs standing proud of the wall, and a sill that sheds the rain */
+  const FR = [];
+  bx(FR, w + 0.16, 0.08, 0.09, 0, h / 2 + 0.04, 0.015); bx(FR, 0.08, h, 0.09, -w / 2 - 0.04, 0, 0.015); bx(FR, 0.08, h, 0.09, w / 2 + 0.04, 0, 0.015);
+  bx(FR, w + 0.26, 0.06, 0.18, 0, -h / 2 - 0.03, 0.06);
+  const GL = [], IR = [];
+  if (glazing !== 'none') {   /* glass set back in the opening, behind its bars */
+    const gl = new THREE.PlaneGeometry(w, h); gl.translate(0, 0, 0.035); GL.push(gl);
+    if (glazing === 'casement') { bx(FR, 0.06, h, 0.05, 0, 0, 0.04); bx(FR, w, 0.05, 0.05, 0, h * 0.18, 0.04); for (let i = 1; i < 6; i++) bx(IR, w, 0.006, 0.01, 0, -h / 2 + h * i / 6, 0.042); for (let i = 1; i < 4; i++) bx(IR, 0.006, h, 0.01, -w / 2 + w * i / 4, 0, 0.042); }
+    else { for (let i = 1; i < 3; i++) bx(FR, 0.02, h, 0.03, -w / 2 + w * i / 3, 0, 0.04); for (let j = 1; j < 4; j++) bx(FR, w, j === 2 ? 0.04 : 0.02, 0.03, 0, -h / 2 + h * j / 4, 0.04); }
+  }
+  if (bars) for (let i = 1; i < 4; i++) { const b = new THREE.CylinderGeometry(0.012, 0.012, h, 6); b.translate(-w / 2 + w * i / 4, 0, 0.06); IR.push(b); }
+  for (const s of [-1, 1]) for (const y of [h / 2 - 0.15, -h / 2 + 0.15]) bx(IR, 0.03, 0.05, 0.03, s * (w / 2 + 0.06), y, 0.07);   /* the pintles the hinges turn on */
+  merged(FR, F_); if (GL.length) { const gm = merged(GL, glassMat({ tint: 0x55666c, opacity: 0.6 })); gm.renderOrder = 1; } merged(IR, I_);
+  /* the leaves: three boards with a gap between, two ledges behind, two long strap hinges in front */
+  g.userData.leaves = [];
+  for (const s of [-1, 1]) {
+    const hinge = new THREE.Group(); hinge.position.set((s * w) / 2, 0, 0.05); g.add(hinge);
+    const lw = w / 2 - 0.01, cx = (-s * w) / 4, B = [], H = [], bw = lw / 3;
+    for (let j = 0; j < 3; j++) bx(B, bw - 0.008, h - 0.02, 0.03, cx - lw / 2 + bw * (j + 0.5), 0, 0);
+    for (const y of [h / 2 - 0.18, -h / 2 + 0.18]) { bx(B, lw - 0.03, 0.08, 0.02, cx, y, -0.024); bx(H, lw * 0.7, 0.035, 0.008, s * 0.0 + (-s) * lw * 0.35, y, 0.02); bx(H, 0.025, 0.025, 0.012, (-s) * lw * 0.68, y, 0.022); }
+    merged(B, W_, hinge); merged(H, I_, hinge);
+    hinge.rotation.y = s * open * 2.2; hinge.userData.side = s; g.userData.leaves.push(hinge);
+  }
+  g.userData.swing = (k) => { for (const l of g.userData.leaves) l.rotation.y = l.userData.side * k * 2.2; };
+  return g;
 }

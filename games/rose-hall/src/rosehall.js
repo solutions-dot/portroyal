@@ -4,6 +4,7 @@
    room full of candles is one draw call that can be put out and lit again. */
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";
+import { sashWindow as engineSash } from "../../../engine/house-detail.js";
 import { candleSet } from "../../../engine/flame.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
@@ -1596,7 +1597,24 @@ export function greatHouse() {
     dark = new THREE.MeshBasicMaterial({ color: 0x1c2228 }),
     win = new THREE.MeshBasicMaterial({ color: 0x1c2228 }),   /* the sash panes: lit from inside for the night tour (userData.night) */
     trim = solid(0xe8e2d0, 0.9);
-  g.userData.night = (on) => win.color.set(on ? 0xe8a65a : 0x1c2228);
+  const winSash = new THREE.MeshBasicMaterial({ color: 0x1c2228 });   /* the rooms behind the sashes: their own material, as the place merges by material */
+  g.userData.night = (on) => {
+    win.color.set(on ? 0xe8a65a : 0x1c2228);
+    winSash.color.set(on ? 0xffc878 : 0x1c2228);   /* brighter than the portico: the glass in front dims it */
+  };
+  /* a sash window of today's house: the engine sash (engine/house-detail.js), white, twelve over twelve, no shutters, in a pale stone
+     surround. The dark room behind it takes the winSash material, so the night tour can light it from inside */
+  const sash = (x, y, z, ry, h) => {
+    const sw = engineSash(1.3, h, { lining: trim, paint: 0xf4f0e6, mode: null, panes: [3, 4], depth: 0.1 });
+    sw.traverse((o) => {
+      if (o.isMesh && o.material.isMeshBasicMaterial) o.material = winSash;
+    });
+    sw.rotation.y = ry;
+    /* 2 cm out from the wall: nearer, the room behind would sit within the depth-fight gap (engine/depthfight.js), get a copied
+       material, and no longer light up at night */
+    sw.position.set(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02);
+    g.add(sw);
+  };
   box(W, 4.2, D, stone, 0, 2.1, 0, g);
   box(W + 0.3, 0.3, D + 0.3, trim, 0, 4.3, 0, g);
   box(W, 8.2, D, stoneUp, 0, 8.5, 0, g);
@@ -1623,14 +1641,16 @@ export function greatHouse() {
     }
     for (const [y, h] of [[6.6, 2.6], [10.6, 2.2]]) {
       if (mid && y < 8) continue;
-      box(1.3, h, 0.1, win, x, y, D / 2 + 0.01, g);
-      box(1.5, 0.12, 0.2, trim, x, y - h / 2 - 0.06, D / 2 + 0.06, g);
-      box(0.05, h, 0.12, trim, x, y, D / 2 + 0.03, g);
-      box(1.3, 0.05, 0.12, trim, x, y, D / 2 + 0.03, g);
+      sash(x, y, D / 2, 0, h);
+      box(1.6, 0.12, 0.22, trim, x, y - h / 2 - 0.12, D / 2 + 0.11, g);   /* the stone sill */
     }
   }
   for (const s of [-1, 1])
-    for (let k = 0; k < 4; k++) for (const [y, h] of [[1.9, 2.2], [6.6, 2.6], [10.6, 2.2]]) box(0.1, h, 1.3, dark, s * (W / 2 + 0.01), y, -D / 2 + 1.9 + k * 3.05, g);
+    for (let k = 0; k < 4; k++) {
+      const z = -D / 2 + 1.9 + k * 3.05;
+      box(0.1, 2.2, 1.3, dark, s * (W / 2 + 0.01), 1.9, z, g);
+      for (const [y, h] of [[6.6, 2.6], [10.6, 2.2]]) sash(s * (W / 2), y, z, (s * Math.PI) / 2, h);
+    }
   /* the portico: a stone platform on arches at the height of the first floor, three arches under a small roof */
   const P0 = D / 2;
   box(10, 4.3, 3.2, stone, 0, 2.15, P0 + 1.6, g);

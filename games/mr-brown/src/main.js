@@ -107,11 +107,11 @@ const BG_SPEC = {
     { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-4.6, 1.2], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
     { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-3.5, 1.8], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
   ] },
-  parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
-    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 4.3], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
-    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [5.2, -4.3], spec: { kind: 'watch', at: [5.2, 0], react: ['Point'] } },
-    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.3], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
-    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.3], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
+  parade: { bounds: { x0: -40, x1: 42, z0: -6.1, z1: 6.1 },   /* the road is 11 m kerb to kerb since 5 December 2026 (parade.js RW) */ walls: () => PAR.WALLS, who: [
+    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 5.8], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
+    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [6.4, -5.8], spec: { kind: 'watch', at: [6.4, 0], react: ['Point'] } },
+    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 5.8], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
+    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -5.8], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
 function makeLife(byBase) {
@@ -134,6 +134,7 @@ const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, star
 /* the title screen's picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows"): the road at Parade with the coffin
    of the telling and its three crows, as on the menu card (menu/mr-brown.jpg), in plain daylight, the coffin rocking a little so the wheels turn and the crows' heads move. It ends when the player starts. */
 const TITLE = { on: false, p: [16.1, 1.45, 2.3], look: [16.4, 0.85, -0.4] };
+if (DEV) { const tv = new URLSearchParams(location.search).get('titleview'); if (tv) { const a = tv.split(',').map(Number); TITLE.p = a.slice(0, 3); TITLE.look = a.slice(3, 6); } }   /* dev only: ?titleview=px,py,pz,lx,ly,lz looks at the title scene (the road, the coffin, the crows, the car) from anywhere */
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
@@ -398,7 +399,7 @@ function startChapter2() {
   closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
-const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [19.4, 2.2] };
+const ROAD4 = { dell: [6, 4.4], hinds: [-3, -4.4], cecil: [11.5, -4.2], dawn: [19.4, 2.2] };   /* by the kerbs of the wider road (5 December 2026) */
 const SPOT6 = { hinds: [[2.4, -2.3], Math.PI * 1.1], dawn: [[2.6, 0.7], -Math.PI * 0.55] };
 const CH = { 1: { winnie: 'yard', lyn: 'yard', ivy: 'yard' }, 2: { dell: 'lane', hinds: 'lane', cecil: 'lane', dawn: 'lane', winnie2: 'lane' }, 3: { winnie3: 'parade' }, 4: { dell: 'parade', hinds: 'parade', cecil: 'parade', dawn: 'parade' }, 5: { tiny: 'yard', wint: 'yard', ivy: 'yard', lyn: 'yard' }, 6: { hinds: 'lane', dawn: 'lane' } };
 const chapterOfStage = (st) => (st >= 60 ? 6 : st >= 50 ? 5 : st >= 40 ? 4 : st >= 30 ? 3 : st >= 20 ? 2 : 1);
@@ -489,7 +490,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) { window.__mb = { setLight, setDusk, clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+  if (DEV) { window.__mb = { setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
       const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];

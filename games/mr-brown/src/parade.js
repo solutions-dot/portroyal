@@ -26,20 +26,21 @@ export function buildParade(root) {
   const g = new THREE.Group(); root.add(g);
   const box = (w, h, d, x, y, z, m, parent = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+  const RW = 5.5, D = RW - 4;   /* half the road's width (owner, 5 December 2026: the road was 8 m, kerb to kerb; the Kingston film shows a wide road with parked cars on both sides and room to drive between). D is how far everything from the parking lane out moved, each side */
   const ROAD_Y = 0.012;   /* the road surface: anything lying on it stands on this, not on 0 (shoes, hats, the barrow and the coffin's wheels were 1.2 cm into the asphalt) */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [32, 18], [201, 179, 137]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 8), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 2], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, ROAD_Y, 0); g.add(road);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(72, 2 * RW), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [18, 3], [74, 74, 78]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.set(-4, ROAD_Y, 0); g.add(road);
   const sq = new THREE.Mesh(new THREE.PlaneGeometry(22, 26), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [6, 7], [211, 194, 155]), roughness: 1 })); sq.rotation.x = -Math.PI / 2; sq.position.set(31, 0.014, 0); g.add(sq);   /* Parade: a wide open square at the east end */
-  box(72, 0.18, 0.4, -4, 0.09, -4.2, mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, 4.2, mat(0xb8b2a4));   /* kerbs */
+  box(72, 0.18, 0.4, -4, 0.09, -(RW + 0.2), mat(0xb8b2a4)); box(72, 0.18, 0.4, -4, 0.09, RW + 0.2, mat(0xb8b2a4));   /* kerbs */
   const zinc = weatherZinc({ tint: [158, 162, 158], rust: 0.45, seed: 4 }), cols = [0xf0e6cc, 0xf4efe2, 0xeadfc0, 0xf0a9b8, 0xe3d3a8, 0xa9c6ee, 0xf4efe2, 0xf3d56e, 0xeee2c4, 0x8fd0c4], shut = mat(0x3f7a4f), awn = [0xb0362e, 0x46557a, 0xc8a24a, 0x56805a];
   /* the shop rows, modelled on photographs of downtown Kingston (National Library of Jamaica: King Street and Barry Street, item 6973; King Street with
      its arcades, item 1105; King Street looking south about 1965, item 1713; Orange and Charles Streets in 1973, item 5650): two-storey commercial
      blocks whose upper floor runs out over the pavement on a row of square plastered pillars (a covered walk), some with an open balcony and a
      balustrade over the walk, and single-storey shops with a flat concrete canopy and a parapet. Painted trade names on the fascia over the walk,
      canvas awnings on the upper windows, roll shutters below. Only trades are named: no business names are invented and no real brands shown. */
-  const FACE = 6.35, COL = 4.65, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
-  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - 4.4), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
-  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (4.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
+  const FACE = 6.35 + D, COL = 4.65 + D, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - (RW + 0.4)), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
+  for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (RW + 0.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
   const TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
   const sash = (w, h) => { const o = new THREE.Group(); box(w + 0.14, h + 0.14, 0.05, 0, 0, 0, trim, o); box(w, h, 0.03, 0, 0, 0.02, mat(0x2a3036, 0.35, { metalness: 0.2 }), o); box(w, 0.04, 0.05, 0, 0, 0.04, trim, o); box(0.04, h, 0.05, 0, 0, 0.04, trim, o); return o; };
   const canvasAwning = (w, colour) => { const o = new THREE.Group(), a = box(w, 0.03, 0.7, 0, 0, 0.32, mat(colour, 0.9), o); a.rotation.x = 0.55; return o; };   /* a plain canvas blind over an upper window (6973) */
@@ -62,7 +63,7 @@ export function buildParade(root) {
     const lw = louvreWindow(0.8, 1.1, { frame: 0x3f6b4a }); lw.position.set(x - 3.85, 1.7, fz - side * 0.08); lw.rotation.y = ry; g.add(lw);
     const sg = tradeSign(3.4, 0.55, [0xd9c27a, 0x9fb9a6, 0xc98a7a, 0x8fa6c4, 0xe6dcc0][k2 % 5], TRADES[k2 % TRADES.length]); sg.rotation.y = ry; g.add(sg);   /* a painted sign naming the trade only */
     if (type === 'canopy') {   /* a single-storey shop with a flat concrete canopy over the pavement (Orange Street, 1973) and its name on the parapet */
-      box(w, 0.12, FACE - 4.55, x, 2.98, side * (FACE + 4.55) / 2, conc); sg.position.set(x - 1.6, tall + 0.27, fz - side * 0.0);
+      box(w, 0.12, FACE - (RW + 0.55), x, 2.98, side * (FACE + RW + 0.55) / 2, conc); sg.position.set(x - 1.6, tall + 0.27, fz - side * 0.0);
       continue;
     }
     /* the covered walk: square pillars at the kerb side, a beam with the fascia, and the floor above it */
@@ -97,13 +98,13 @@ export function buildParade(root) {
   { const bay = mat(0xe8e6de, 0.9), word = document.createElement('canvas'); word.width = 512; word.height = 128; const cx2 = word.getContext('2d'); cx2.fillStyle = '#e8e6de'; cx2.font = 'bold 110px sans-serif'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.scale(1, 1); cx2.fillText('SLOW', 256, 68);
     const wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.SRGBColorSpace; const wm = new THREE.MeshBasicMaterial({ map: wt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     for (const [wx, wz, ry] of [[-14, -2.3, Math.PI / 2], [12, 2.3, -Math.PI / 2]]) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), wm); w2.rotation.set(-Math.PI / 2, 0, ry + Math.PI / 2 * 0); w2.rotation.z = ry; w2.position.set(wx, 0.03, wz); w2.userData.noAudit = true; g.add(w2); }
-    for (const side of [-1, 1]) { const line = box(70, 0.01, 0.1, -4, 0.025, side * 3.45, bay); line.userData.noAudit = true; for (let k = 0; k < 24; k++) { const t = box(0.1, 0.01, 1.0, -34 + k * 3.0, 0.025, side * 3.95, bay); t.userData.noAudit = true; } }   /* the bay line and its short cross lines, one every three metres */ }
+    for (const side of [-1, 1]) { const line = box(70, 0.01, 0.1, -4, 0.025, side * (3.45 + D), bay); line.userData.noAudit = true; for (let k = 0; k < 24; k++) { const t = box(0.1, 0.01, 1.0, -34 + k * 3.0, 0.025, side * (3.95 + D), bay); t.userData.noAudit = true; } }   /* the bay line and its short cross lines, one every three metres */ }
   /* a zebra crossing between the bay lines (white bars across the road, as on the 1960s Kingston streets), with a stop line on each side */
-  { const zb = mat(0xe8e6de, 0.9); for (let k = 0; k < 9; k++) { const t = box(0.45, 0.01, 6.0, -25 + k * 0.9, 0.025, 0, zb); t.userData.noAudit = true; }
-    for (const sz of [-1, 1]) { const t = box(0.3, 0.01, 3.0, -26.2, 0.025, sz * 1.5, zb); t.userData.noAudit = true; const u = box(0.3, 0.01, 3.0, -16.8, 0.025, sz * 1.5, zb); u.userData.noAudit = true; } }
+  { const zb = mat(0xe8e6de, 0.9); for (let k = 0; k < 9; k++) { const t = box(0.45, 0.01, 6.0 + 2 * D, -25 + k * 0.9, 0.025, 0, zb); t.userData.noAudit = true; }
+    for (const sz of [-1, 1]) { const t = box(0.3, 0.01, 3.0 + D, -26.2, 0.025, sz * (1.5 + D / 2), zb); t.userData.noAudit = true; const u = box(0.3, 0.01, 3.0 + D, -16.8, 0.025, sz * (1.5 + D / 2), zb); u.userData.noAudit = true; } }
   /* utility poles with wires along both sides of the road, on the kerb between the pillars */
   for (const [side, xs] of [[-1, [-33.2, -14.2, 4.8, 23.8]], [1, [-23.7, -4.7, 14.3, 31]]]) {
-    const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * 4.32); g.add(pl); wall(px - 0.2, side * 4.32 - 0.2, px + 0.2, side * 4.32 + 0.2); pl.updateMatrixWorld(true); return pl; });
+    const poles = xs.map((px) => { const pl = utilityPole(9); pl.position.set(px, 0, side * (4.32 + D)); g.add(pl); wall(px - 0.2, side * (4.32 + D) - 0.2, px + 0.2, side * (4.32 + D) + 0.2); pl.updateMatrixWorld(true); return pl; });
     for (let k = 0; k < poles.length - 1; k++) for (let w = 0; w < 3; w++) wire(g, poles[k].localToWorld(poles[k].userData.pts[w].clone()), poles[k + 1].localToWorld(poles[k + 1].userData.pts[w].clone()), 0.5);
   }
   /* Parade: Victoria Park, later St William Grant Park (the rename date is not settled: the JNHT says only "after Independence"; the game never names the park on screen), behind spear-topped iron railings on a low kerb wall (National Library of
@@ -137,12 +138,12 @@ export function buildParade(root) {
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -2.95, 0.03, 0xd9cc9a], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
-    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -2.95, 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['austin1100', 19.5, -2.95, 0.05, 0xc9a227]]) {
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95 + D, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95 + D, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -(2.95 + D), 0.03, 0xd9cc9a], ['buick1950', -2.5, 2.95 + D, Math.PI, 0x2f4a3a],
+    ['mini', 3, -(2.95 + D), -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -(2.95 + D), 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95 + D, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95 + D, Math.PI, 0x9fb4c8], ['fordAnglia', 19.5, -(2.95 + D), 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
-  for (const [x, z, seed] of [[-24, -3.55, 21], [-5, -3.55, 22], [14, -3.55, 23], [-14, 3.55, 24], [5, 3.55, 25], [24, 3.55, 26]]) {
+  for (const [x, z, seed] of [[-24, -(3.55 + D), 21], [-5, -(3.55 + D), 22], [14, -(3.55 + D), 23], [-14, 3.55 + D, 24], [5, 3.55 + D, 25], [24, 3.55 + D, 26]]) {
     const t = seed % 2 ? planeTree(5.6, seed) : palm(6.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.6, z - 0.6, x + 0.6, z + 0.6);
     /* the tree stands in a whitewashed planter built out from the kerb into the parking lane, not on the kerb line or the pavement (owner: "this tree on the sidewalk") */
     const pl2 = box(1.1, 0.22, 1.1, x, 0.11, z + (z > 0 ? 0.0 : 0.0), mat(0xf0ece2, 0.9)); pl2.userData.noAudit = true; box(0.9, 0.04, 0.9, x, 0.235, z, mat(0x5a4632, 1));
@@ -150,9 +151,9 @@ export function buildParade(root) {
   /* street details: a white dashed line down the middle of the road, manhole covers, kerb drains, oil-drum litter bins, and two market stalls under the walks */
   for (let x = -38; x < 24; x += 3.2) box(1.5, 0.012, 0.12, x, 0.02, 0, mat(0xe8e6dc, 0.9));
   for (const [x, z] of [[-6, 1.3], [12, -1.4], [-20, -1.0]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.025, 20), mat(0x2b2b2d, 0.6, { metalness: 0.4 })); m.position.set(x, 0.026, z); g.add(m); }
-  for (const x of [-27, -11, 1, 15, 22]) for (const sz of [-1, 1]) box(0.6, 0.02, 0.28, x, 0.02, sz * 4.05, mat(0x1c1c1e, 0.8));   /* kerb drains */
-  for (const [x, z, col] of [[-30, 4.9, 0x2f5f86], [-1.2, -4.95, 0x7a2f2a], [18, 4.9, 0x3f6b4a]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 14), mat(col, 0.7, { metalness: 0.3 })); b.position.set(x, 0.43, z); g.add(b); const r = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 6, 14), mat(0x1c1c1e)); r.rotation.x = Math.PI / 2; r.position.set(x, 0.86, z); g.add(r); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); }
-  for (const [sx, sz, side] of [[-19, -5.5, -1], [11.5, 5.5, 1]]) {   /* a fruit stall: a wooden table, crates of oranges and bananas, and a slanting zinc awning on two poles */
+  for (const x of [-27, -11, 1, 15, 22]) for (const sz of [-1, 1]) box(0.6, 0.02, 0.28, x, 0.02, sz * (4.05 + D), mat(0x1c1c1e, 0.8));   /* kerb drains */
+  for (const [x, z, col] of [[-30, 4.9 + D, 0x2f5f86], [-1.2, -(4.95 + D), 0x7a2f2a], [18, 4.9 + D, 0x3f6b4a]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 14), mat(col, 0.7, { metalness: 0.3 })); b.position.set(x, 0.43, z); g.add(b); const r = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 6, 14), mat(0x1c1c1e)); r.rotation.x = Math.PI / 2; r.position.set(x, 0.86, z); g.add(r); wall(x - 0.3, z - 0.3, x + 0.3, z + 0.3); }
+  for (const [sx, sz, side] of [[-19, -(5.5 + D), -1], [11.5, 5.5 + D, 1]]) {   /* a fruit stall: a wooden table, crates of oranges and bananas, and a slanting zinc awning on two poles */
     const st = new THREE.Group(); st.position.set(sx, 0, sz); st.rotation.y = side > 0 ? Math.PI : 0; g.add(st);
     box(1.8, 0.07, 0.8, 0, 0.8, 0, mat(0x8a6c48), st); for (const lx of [-0.8, 0.8]) for (const lz of [-0.32, 0.32]) box(0.07, 0.8, 0.07, lx, 0.4, lz, mat(0x5b4a38), st);
     for (const [cx, col] of [[-0.55, 0xe08a1e], [0, 0xe0c030], [0.55, 0x4a9a3a]]) { box(0.45, 0.16, 0.5, cx, 0.9, 0, mat(0x9a7a50), st); for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), mat(col, 0.8)); f.position.set(cx - 0.14 + (k % 3) * 0.14, 1.0, -0.12 + Math.floor(k / 3) * 0.24); st.add(f); } }
@@ -162,7 +163,7 @@ export function buildParade(root) {
   /* the street dog (engine/dogs.js): a brown stray that wanders the west end of the road, near where you start */
   const dog = yardDog({ points: [[-29, -1.6], [-26, -0.8], [-28.5, -2.3]], seed: 5 }); g.add(dog);
   /* Cecil's bicycle on the road in Chapter 4, by where he stands (a real roadster model, CC BY) */
-  bikeHolder(g, 12.9, -3.5, Math.PI / 2); wall(12.0, -3.75, 13.8, -3.25);
+  bikeHolder(g, 12.9, -(3.5 + D), Math.PI / 2); wall(12.0, -(3.75 + D), 13.8, -(3.25 + D));
   /* a bench and two lamp posts in Parade */
   const wood = mat(0x7a5c3a); box(2.4, 0.1, 0.5, 29.5, 0.5, -2.5, wood); box(2.4, 0.5, 0.08, 29.5, 0.8, -2.8, wood); box(0.1, 0.5, 0.45, 28.5, 0.25, -2.5, wood); box(0.1, 0.5, 0.45, 30.5, 0.25, -2.5, wood); wall(28.3, -3.0, 30.7, -2.0);   /* a park bench beside the path */
   for (const lz of [-9, 9]) { box(0.16, 4.2, 0.16, 28, 2.1, lz, mat(0x4a4a4e)); box(0.5, 0.18, 0.3, 28, 4.25, lz, mat(0x4a4a4e)); wall(27.9, lz - 0.1, 28.1, lz + 0.1); }
@@ -235,9 +236,9 @@ export function buildParade(root) {
     for (const sd of [-1, 1]) { const p = []; for (let j = 0; j <= 8; j++) { const y = 0.45 - j * 0.019, w = 0.3 * (1 - j / 8) + 0.03; const A = on(sd * 0.1, y, 0.007), B2 = on(sd * (0.1 + w), y, 0.007); if (sd < 0) p.push(B2, A); else p.push(A, B2); }
       const lg = new THREE.BufferGeometry().setFromPoints(p), li = []; for (let j = 0; j < 8; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); lg.setIndex(li); lg.computeVertexNormals(); c.add(new THREE.Mesh(lg, fm)); }
     }
-    /* a white shirt collar round the base of the neck, and three brass buttons down the front */
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(S.neckR + 0.006, S.neckR + 0.014, 0.034, 18, 1, true), mat(0xf2eee4, 0.7, { side: THREE.DoubleSide })); col.scale.z = 0.88; col.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.01, S.neck.z);   /* fitted round the neck as measured */
-    const shirt = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.007, 20), mat(0xf2eee4, 0.75, { side: THREE.DoubleSide })); shirt.rotation.x = -Math.PI / 2; shirt.scale.y = 0.88; shirt.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.022, S.neck.z); c.add(shirt);   /* the shirt closes the collar round the neck, so no gap shows inside it */ c.add(col);
+    /* no white collar (owner, 5 December 2026: "what is this white strip on the johncrows"): the neck leans forward, so a flat white ring round its base stuck out under the beak as a pale wedge.
+       The coat's own colour closes the opening round the neck instead, so no gap shows and nothing white sits on the bird. */
+    { const nk = Math.max(S.neck.y, 0.515), ring = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.012, 20), cm); ring.rotation.x = -Math.PI / 2; ring.scale.y = 0.88; ring.position.set(S.neck.x, nk + 0.004, S.neck.z); c.add(ring); }
     const brass = mat(0xd9b444, 0.3, { metalness: 0.8 });
     if (CROW_DRESS === 'coat') for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), brass); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
     else {   /* the cape's clasp: a brass boss at each front edge just under the collar, and a short chain between them across the breast */
@@ -268,13 +269,39 @@ export function buildParade(root) {
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
   const shoe = new THREE.Group(); shoe.position.set(22, ROAD_Y, 1.5); g.add(shoe);
-  const barrow = new THREE.Group(), bwood = mat(0x7a5c3a), bmetal = mat(0x3d4a52, 0.5, { metalness: 0.5 });   /* an upturned market barrow: a deep tray, two long handles, two legs and an iron-tyred wheel */
-  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 0.34, 4, 1), bmetal); tray.rotation.y = Math.PI / 4; tray.scale.set(1.0, 1, 0.78); tray.position.set(0.05, 0.52, 0); barrow.add(tray);
-  for (const sz of [-0.2, 0.2]) { box(1.5, 0.045, 0.045, -0.55, 0.34, sz, bwood, barrow); box(0.05, 0.34, 0.05, -1.25, 0.17, sz, bwood, barrow); }
-  const bw = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 8, 18), mat(0x1c1c1e)); bw.position.set(0.78, 0.23, 0); barrow.add(bw);
-  box(0.04, 0.04, 0.44, 0.78, 0.23, 0, bmetal, barrow);
-  barrow.rotation.y = 0.5; barrow.position.set(19.3, ROAD_Y, -2.4); g.add(barrow);
-  for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
+  /* a market barrow that the crowd knocked over (owner, 5 December 2026: "what is this": the old one had a solid tray floating over two sticks and a wheel lying a metre off).
+     Built upright in its own frame, x toward the wheel, y up, z across, as a Jamaican market barrow was: a pressed-steel tray that is hollow, two wooden handles that run from the
+     grips to the iron axle, the wheel hung between them on that axle, and two short legs under the grips. Then it is laid over on its side and let down until its lowest part rests on the road. */
+  const barrow = new THREE.Group(), upright = new THREE.Group(), bwood = mat(0x8a6a44, 0.85), bmetal = mat(0x4a5a64, 0.55, { metalness: 0.45, side: THREE.DoubleSide }), bpaint = mat(0x2f3d46, 0.6, { metalness: 0.35, side: THREE.DoubleSide });
+  const WR = 0.25, AX = 0.78, GR = -0.95;   /* wheel radius, the axle's x, the grips' x */
+  const slope = Math.atan2(0.5 - WR, AX - GR);   /* the handles climb from the axle (at the wheel's height) to the grips */
+  for (const sz of [-0.22, 0.22]) {
+    const len = Math.hypot(AX - GR, 0.5 - WR), h = box(len, 0.05, 0.05, (AX + GR) / 2, (0.5 + WR) / 2, sz, bwood, upright); h.rotation.z = -slope;   /* a handle: from the axle up to the grip */
+    box(0.14, 0.055, 0.055, GR - 0.05, 0.5 + 0.005, sz, bwood, upright).rotation.z = -slope;   /* the grip, a little thicker and beyond the end */
+    box(0.04, 0.5, 0.04, GR + 0.1, 0.25, sz, bwood, upright);   /* a leg: it reaches the ground under the grips */
+    box(0.04, 0.04, 0.12, GR + 0.1, 0.02, sz, bwood, upright);   /* its foot */
+    box(0.06, 0.06, 0.05, AX, WR, sz, bmetal, upright);   /* the axle bracket where the handle ends */
+  }
+  box(0.04, 0.04, 0.5, AX, WR, 0, bmetal, upright);   /* the axle, through the wheel */
+  { const tyre = new THREE.Mesh(new THREE.TorusGeometry(WR - 0.035, 0.035, 8, 20), mat(0x1c1c1e, 0.9)); tyre.position.set(AX, WR, 0); upright.add(tyre);   /* the tyre */
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.06, WR - 0.06, 0.05, 20), bmetal); rim.rotation.x = Math.PI / 2; rim.position.set(AX, WR, 0); upright.add(rim);   /* the steel disc */
+    for (let i = 0; i < 4; i++) { const sp = box(WR * 2 - 0.1, 0.02, 0.025, AX, WR, 0, bmetal, upright); sp.rotation.z = i * Math.PI / 4; } }
+  { const tray = new THREE.Group(), TX = 0.02, TY = 0.52;   /* the tray: a deep tapered pan, open at the top, with a rolled rim */
+    const pg = new THREE.CylinderGeometry(0.5, 0.3, 0.3, 4, 1, true); pg.rotateY(Math.PI / 4); const pan = new THREE.Mesh(pg, bpaint); pan.scale.set(1.05, 1, 0.8);   /* the geometry is turned first so the stretch gives a rectangle, not a lozenge */
+     pan.position.set(TX, TY, 0); tray.add(pan);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.34), bpaint); floor.position.set(TX, TY - 0.15, 0); tray.add(floor);
+    const rimBar = (w, d, x, z) => box(w, 0.025, d, TX + x, TY + 0.15, z, bmetal, tray);
+    const tw = 0.5 * 2 * Math.SQRT1_2 * 1.05, td = 0.5 * 2 * Math.SQRT1_2 * 0.8;   /* the top's length and width (a four-sided frustum is a diamond in plan, turned a quarter) */
+    rimBar(tw, 0.03, 0, td / 2); rimBar(tw, 0.03, 0, -td / 2); rimBar(0.03, td, tw / 2, 0); rimBar(0.03, td, -tw / 2, 0);
+    upright.add(tray);
+    for (const sz of [-0.2, 0.2]) box(0.5, 0.03, 0.04, TX, TY - 0.17, sz, bwood, upright);   /* two cross-bearers under the tray, resting on the handles */
+  }
+  /* laid over on its side, nose a little down: tipped about its long axis, then let down so that its lowest point rests on the road */
+  upright.rotation.x = 1.38; barrow.add(upright); barrow.rotation.y = 0.3; barrow.position.set(19.3, 0, -2.4); g.add(barrow);
+  barrow.updateMatrixWorld(true); { const bb = new THREE.Box3().setFromObject(barrow); barrow.position.y = ROAD_Y - bb.min.y; barrow.updateMatrixWorld(true); }
+  /* the oranges it spilled: out of the tray's mouth and along the road, each resting on the surface and touching its neighbour */
+  { const mouth = new THREE.Vector3(0.02, 0.67, 0), up = new THREE.Vector3(0, 1, 0); upright.localToWorld(mouth); up.transformDirection(upright.matrixWorld); const dx0 = up.x, dz0 = up.z, dn = Math.hypot(dx0, dz0) || 1, OR = 0.085;   /* the tray's mouth, and the way it faces along the road */
+    for (const [t, side] of [[0.25, 0.0], [0.45, -0.22], [0.5, 0.24], [0.8, 0.05], [0.95, -0.3], [1.25, 0.2], [1.5, -0.1]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(OR, 12, 9), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(mouth.x + (dx0 * t - dz0 * side) / dn, 0.014 + OR * 0.95, mouth.z + (dz0 * t + dx0 * side) / dn); g.add(f); } }
 
   /* a small wheel's rut in dry road dust: a soft dark groove with pale pressed-up edges and a faint tread, drawn once and shared (owner's list, 4 December 2026: the old marks were thin dark strips) */
   let rut = null;
@@ -316,7 +343,7 @@ export function buildParade(root) {
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);
-  const spots = { start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
+  const spots = { RW, start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
   /* the still street (shop rows, cars, trees, kerbs, railings) is merged into a few meshes: Parade drew about 790 pieces from the start and a phone struggled.
      Everything that moves or is shown later stays apart; the checks that read each piece's own shape (?test=...) and ?nobatch turn this off. */
   if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [coffin, crowdRoot, shoe, tracks, dog, ...duskCrows, ...litter.map((l) => l.m)]); }

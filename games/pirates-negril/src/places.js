@@ -22,6 +22,7 @@ import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 import { buildCask } from "../../../engine/cask.js";
 import { bush } from "../../../engine/flora.js";
+import { lightBeat } from "../../../engine/look.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -176,15 +177,20 @@ function gunFx(Q, shots) {
     x.fillRect(0, 0, W, H);
   });
   const spr = (color, add) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity: 0, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !add })); m.userData.noBatch = true; m.visible = false; m.renderOrder = 10; g.add(m); return m; };
+  const flashLight = new THREE.PointLight(0xffc070, 0, 40, 1.4);   /* the flash lights the water, the sails and the smoke for a moment */
+  flashLight.userData.noBatch = true;
+  g.add(flashLight);
   const items = shots.map((sh) => ({ sh, flash: spr(0xffc860, true), core: spr(0xffffff, true), puffs: Array.from({ length: 8 }, () => spr(0xd2cdc2, false)), p: new THREE.Vector3(), fired: false }));
   return (t) => {
     g.visible = t >= 0;
+    let lit = 0;
     for (const it of items) {
       const dt = t - it.sh.t0, size = it.sh.size || 1, show = dt >= 0 && dt < 8, all = [it.flash, it.core, ...it.puffs];
       for (const o of all) o.visible = show;
       if (!show) { it.fired = false; continue; }
       if (!it.fired) { it.p.copy(it.sh.at()); it.fired = true; }   /* where the muzzle was when it fired */
       const [dx, dz] = it.sh.dir || [0, 0], f = Math.max(0, 1 - dt / 0.35);
+      if (f > lit) { lit = f; flashLight.position.copy(it.p); }
       it.flash.position.copy(it.p); it.flash.scale.setScalar(size * (2.6 + dt * 9)); it.flash.material.opacity = f;
       it.core.position.copy(it.p); it.core.scale.setScalar(size * (1.1 + dt * 4)); it.core.material.opacity = f;
       it.puffs.forEach((m, i) => {
@@ -194,6 +200,7 @@ function gunFx(Q, shots) {
         m.material.opacity = Math.max(0, 0.42 * Math.min(1, d * 5) * (1 - d / 6));
       });
     }
+    flashLight.intensity = 60 * lit;
   };
 }
 
@@ -209,7 +216,7 @@ function deck({ night = false } = {}) {
   Q.floor = "wood";
   Q.beds = { sea: 0.12, wind: night ? 0.03 : 0.015 };
   Q.light = night
-    ? { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.5, 60, 40, -30], hemi: [0x6c7ca0, 0x2a2420, 1.1], fill: 1.3 }
+    ? { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.3, 60, 40, -30], hemi: [0x5e6e94, 0x221e1c, 0.72], fill: 1.3 }
     : { top: 0x4a78a8, hor: 0xf0c890, fog: [0xe2c8a4, 140, 760], sun: [0xffc890, 2.0, 70, 18, -20], hemi: [0xffe6c8, 0x6a8898, 2.2] };
   Q.view = { pos: [1.7, 2.1, 5.15], look: [-0.6, 1.2, -4] };
   const ship = S.hull(F, { deck: PLANK(), stripe: 0.32, inner: 0x7a3a2c });
@@ -482,7 +489,9 @@ function deck({ night = false } = {}) {
     fx(t);
   };
   Q.films.negril = (t) => {
-    if (t < 0) { place(barnet, [-5.2, SEA + 1.0, 4.0, 0.15]); fx(-1); return; }
+    if (t < 0) { place(barnet, [-5.2, SEA + 1.0, 4.0, 0.15]); fx(-1); if (Q.dim) { Q.dim = false; lightBeat(null); } return; }
+    const dim = t > 1 && t < 16.8;   /* the dark closes in as the strange sloop comes up and hails (engine/look.js "drama"), and lifts when the guns light the night */
+    if (dim !== !!Q.dim) { Q.dim = dim; lightBeat(dim ? "dim" : null, dim ? 6 : 3); }
     const k = sm(t / 20);
     place(barnet, [-60 + 54.8 * k, SEA + 1.0 + Math.sin(t * 0.9) * 0.05, 70 - 66 * k, 0.9 - 0.75 * k]);
     fx(t);
@@ -786,17 +795,20 @@ function quay() {
   const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
-  Q.tickers.push((t) => {
+  const rowOn = (t) => {
     const a = t * 0.02;
     wherry.position.set(-30 + Math.cos(a) * 46, SEA - 0.16, -62 + Math.sin(a) * 18);
     wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
     rowStroke(wherry, t * 2.2, true);
-  });
+  };
+  rowOn(0);   /* out on the harbour from the start: before its first tick it sat at the place's origin, on the Mary's deck */
+  Q.tickers.push(rowOn);
   const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
-  stepsBoat.position.set(-10.2, SEA - 0.16, -3.7);
+  stepsBoat.position.set(-14.65, SEA - 0.16, -3.58);   /* moored along the quay face (z -2.7) just west of the landing steps (x -11.4 to -9.0), clear of the Mary's stern; at (-10.2, -3.7) it lay across the stairs, the treads inside its hull (5 December 2026) */
   Q.group.add(dyn(stepsBoat));
   Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));
-  S.rope([-10.2, 0.2, -1.9], [-8.6, SEA + 0.5, -3.3], 0.02, S.SM.hemp, Q.group, 5);
+  S.rope([-13, 0.62, -1.45], [-12.7, 0.06, -2.79], 0.02, S.SM.hemp, Q.group, 4);   /* her painter from the bollard at x -13, over the coping, */
+  S.rope([-12.7, 0.06, -2.79], [-12.35, SEA + 0.55, -3.3], 0.02, S.SM.hemp, Q.group, 4);   /* down to her bow */
   for (let i = 0; i < 5; i++) box(2.4, 0.24, 0.36 + i * 0.3, std(T.stone([150, 144, 130], [2, 1]), 1), -10.2, -0.12 - i * 0.24, -2.88 - i * 0.15, Q.group);   /* the landing steps, down to the water */
   const flyGulls = gulls(Q.group, 6, [-20, -30], 12, 20, 4);
   Q.tickers.push((t) => flyGulls(t));
@@ -855,7 +867,7 @@ function quay() {
     }
     for (let x = -w / 2 + 2; x < w / 2 - 1; x += 4) {
       if (doors.some((dx) => Math.abs(dx - x) < 1.6)) continue;
-      const sw = W.shutterWindow(0.9, 1.2, 0.5);
+      const sw = W.shutterWindow(0.9, 1.2, 0.5, { bars: true });   /* a storehouse window: barred, its shutters open by day */
       sw.position.set(x, h - 1.5, -d / 2 - 0.02);
       sw.rotation.y = Math.PI;
       g.add(sw);

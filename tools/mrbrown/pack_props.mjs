@@ -12,12 +12,34 @@ import fs from 'fs';
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
 /* size: metres, along `along` ('x', 'y' or 'z' of the source after turning, the longest side by default). cutFrac: remove triangles whose middle is below this share of the model's height. */
 export const PROPS = {
-  vulture: { yaw: -90, size: 0.62, along: 'y', cutFrac: 0.45, stump: true, tris: 18000 },   /* faces +z */
+  /* 5 December 2026: dgred's "Cathartes Aura" (uid 77acd43c207e4a1182248bd9e31ce656), a modelled turkey vulture with whole legs and feet, replaced the Carnegie museum scan, whose feet were
+     a ragged mount (owner: "the feet we added to the bottom of the vulture looks terrible"). Source: build/mb-src/vulture.glb. It stands on a branch with two loose feathers: prep 'cathartes' keeps the bird. */
+  vulture: { yaw: -90, size: 0.62, along: 'y', prep: 'cathartes', tris: 26000 },   /* faces +z */
   coffin: { yaw: 0, size: 1.95, along: 'x', tris: 1500 },
   radio: { yaw: 0, size: 0.44, along: 'x', tris: 2500 },   /* its face looks toward +z */
   bike: { yaw: 180, size: 1.75, along: 'z', tris: 3500 },   /* its front is +z */
 };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+/* dgred's Cathartes Aura is two meshes: the bird's body, head, wings and tail in one (its biggest welded piece; the rest are two loose feathers), and the legs, feet, branch and a second twig in
+   the other, as separate UV islands. The legs and feet are the islands that stand in the bird's footprint and are not the low, long branch; tiny loose crumbs of bark under the toes are dropped last. */
+function cathartes(doc) {
+  const nodes = doc.getRoot().listNodes().filter((n) => n.getMesh());
+  const pieces = (node, weld, decide) => { const m = node.getWorldMatrix();
+    for (const p of node.getMesh().listPrimitives()) { const P = p.getAttribute('POSITION'), idx = p.getIndices(), a = idx.getArray(), v = [0, 0, 0], id = [], key = new Map();
+      for (let i = 0; i < P.getCount(); i++) { if (weld) { P.getElement(i, v); const k = v.map((x) => Math.round(x * 4000)).join(','); if (!key.has(k)) key.set(k, key.size); id.push(key.get(k)); } else id.push(i); }
+      const par = [...Array(weld ? key.size : P.getCount()).keys()], f = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+      for (let i = 0; i < a.length; i += 3) { const x = f(id[a[i]]); par[f(id[a[i + 1]])] = x; par[f(id[a[i + 2]])] = f(x); }
+      const isl = new Map();
+      for (let i = 0; i < a.length; i += 3) { const c = f(id[a[i]]); let o = isl.get(c); if (!o) { o = { tris: 0, lo: [9, 9, 9], hi: [-9, -9, -9] }; isl.set(c, o); } o.tris++;
+        for (let k = 0; k < 3; k++) { P.getElement(a[i + k], v); const w = [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]]; for (let q = 0; q < 3; q++) { o.lo[q] = Math.min(o.lo[q], w[q]); o.hi[q] = Math.max(o.hi[q], w[q]); } } }
+      const big = Math.max(...[...isl.values()].map((o) => o.tris)), keepC = new Set(); for (const [c, o] of isl) if (decide(o, big)) keepC.add(c);
+      const keep = []; for (let i = 0; i < a.length; i += 3) if (keepC.has(f(id[a[i]]))) keep.push(a[i], a[i + 1], a[i + 2]);
+      idx.setArray(new (a.constructor)(keep)); } };
+  pieces(nodes[1], true, (o, big) => o.tris === big);
+  pieces(nodes[0], false, (o) => { const cx = (o.lo[0] + o.hi[0]) / 2, cz = (o.lo[2] + o.hi[2]) / 2, ext = Math.max(o.hi[0] - o.lo[0], o.hi[2] - o.lo[2]);
+    return cx > -0.44 && cx < -0.09 && cz > 0.255 && cz < 0.425 && !(o.hi[1] < 0.045 && ext > 0.08); });
+  pieces(nodes[0], true, (o) => o.tris >= 500);
+}
 const only = process.argv.slice(2);
 for (const [name, C] of Object.entries(PROPS)) {
   if (only.length && !only.includes(name)) continue;
@@ -25,6 +47,7 @@ for (const [name, C] of Object.entries(PROPS)) {
   for (const a of root.listAnimations()) a.dispose(); for (const c of root.listCameras()) c.dispose();
   for (const m of root.listMaterials()) { m.setMetallicFactor(Math.min(m.getMetallicFactor(), 0.35)); }
   await doc.transform(flatten(), dedup());
+  if (C.prep === 'cathartes') cathartes(doc);
   const scene = root.getDefaultScene() || root.listScenes()[0]; let b = getBounds(scene);
   /* the museum's display stump is pale cream and the bird is dark: drop the triangles whose picture colour is pale and not red (the red head and pink legs stay) */
   if (C.stump) { await doc.transform(join({ keepNamed: false }), weld());

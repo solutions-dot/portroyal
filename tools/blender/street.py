@@ -22,6 +22,7 @@ CV=0.30
 BRICK=mat('Brick','brick',0.9,tile=(0.92,0.90)); SHING=mat('Shingle','shingle',0.9,tile=(1.3,8*CV)); CLAY=mat('ClayTile','clay',0.8,tile=(1.2,8*CV))
 WOOD=mat('Wood','wood',0.8,tile=(0.8,0.8)); STONE=mat('Stone','stone',0.9); PLASTER=mat('Plaster','plaster',0.95,tile=(1.6,1.6))
 GLASS=mat('LeadedGlass','glass',0.25,tile=(0.5,0.5)); IRON=mat('Iron',None,0.6,color=(0.03,0.03,0.035),metal=0.8)
+DARK=mat('Interior',None,1.0,color=(0.03,0.026,0.022)); LINEN=mat('Linen',None,0.95,color=(0.62,0.58,0.5))   # the room behind a window, and a curtain
 scol=bpy.context.scene.collection
 ALL=[]
 def house(name,x0,W,D,floors,FH=2.9,wall='brick',roof='shingle',gable_front=False,pitch=42,seed=0):
@@ -49,20 +50,64 @@ def house(name,x0,W,D,floors,FH=2.9,wall='brick',roof='shingle',gable_front=Fals
     def head(cx,z,w,h):
         if wall=='brick': box('Soldier',w+0.34,0.05,0.24,(cx,F-0.012,z+h+0.12),BRICK)     # gauged brick flat arch
         else: box('Lintel',w+0.36,0.07,0.2,(cx,F-0.01,z+h+0.1),WOOD)
-    def window(cx,z,w,h,bv=1):
-        box('Glass',w,0.02,h,(cx,F+0.24,z+h/2),GLASS); fy=F+0.18; t=0.075
-        box('Frame',w,0.07,t,(cx,fy,z+t/2),WOOD); box('Frame',w,0.07,t,(cx,fy,z+h-t/2),WOOD)
-        for sx in (-1,1): box('Frame',t,0.07,h,(cx+sx*(w/2-t/2),fy,z+h/2),WOOD)
-        for i in range(bv): box('Mullion',0.05,0.06,h,(cx-w/2+w*(i+1)/(bv+1),fy,z+h/2),WOOD)
-        box('Transom',w,0.06,0.05,(cx,fy,z+h*0.55),WOOD)
+    def window(cx,z,w,h,bv=1,shop=False):
+        # a cross window of the 1680s and 1690s: an oak frame with a mullion and a transom high up, and in each light an iron casement
+        # glazed with leaded diamond quarries. Some lower casements stand open on their stays, so the dark room and a linen curtain show.
+        box('Interior',w+0.06,0.02,h+0.06,(cx,F+0.288,z+h/2),DARK)
+        fy=F+0.2; t=0.08; tz=z+h*(0.5 if shop else 0.66)
+        box('Frame',w,0.1,t,(cx,fy,z+t/2),WOOD); box('Frame',w,0.1,t,(cx,fy,z+h-t/2),WOOD)
+        for sx in (-1,1): box('Frame',t,0.1,h,(cx+sx*(w/2-t/2),fy,z+h/2),WOOD)
+        xs=[cx-w/2+w*(i+1)/(bv+1) for i in range(bv)]
+        for x in xs: box('Mullion',0.07,0.09,h-2*t,(x,fy,z+h/2),WOOD)
+        box('Transom',w-2*t,0.09,0.07,(cx,fy,tz),WOOD)
+        edges=[cx-w/2+t]+[x for x in xs]+[cx+w/2-t]
+        opened=0
+        for i in range(len(edges)-1):
+            a=edges[i]+(0.035 if i>0 else 0); b=edges[i+1]-(0.035 if i<len(edges)-2 else 0)
+            for lo,(z0,z1) in ((True,(z+t,tz-0.035)),(False,(tz+0.035,z+h-t))):
+                lw=b-a-0.01; lh=z1-z0-0.01; mz=(z0+z1)/2
+                side=-1 if i==0 else (1 if i==len(edges)-2 else (-1 if i%2==0 else 1))   # the hinge is on the jamb side
+                hx=a if side<0 else b
+                op=(not shop) and lo and opened==0 and rnd.random()<0.32
+                if op:
+                    opened+=1; th_=math.radians(rnd.uniform(55,78)); d=Vector((-side*math.cos(th_),-math.sin(th_),0)); hy=fy-0.02
+                    ctr=Vector((hx,hy,mz))+d*(lw/2); phi=math.atan2(d.y,d.x)
+                    box('Glass',lw-0.03,0.012,lh-0.03,ctr,GLASS,(0,0,phi))
+                    for dz in (-1,1): box('Casement',lw,0.022,0.024,ctr+Vector((0,0,dz*(lh/2-0.012))),IRON,(0,0,phi))
+                    for k_ in (0,1): box('Casement',0.024,0.022,lh,Vector((hx,hy,mz))+d*(0.012 if k_==0 else lw-0.012),IRON,(0,0,phi))
+                    tip=Vector((hx,hy,z0+0.03))+d*(lw-0.02); foot=Vector((hx+(-side)*0.05,fy-0.06,z0+0.01))
+                    sv=tip-foot; box('Stay',sv.length,0.012,0.012,(foot+tip)/2,IRON,(0,0,math.atan2(sv.y,sv.x)))   # the iron stay that holds it open
+                    if rnd.random()<0.8: box('Curtain',lw*0.55,0.01,lh+0.05,(hx-side*lw*0.3,F+0.282,mz),LINEN)
+                else:
+                    gy=fy-0.005
+                    box('Glass',lw-0.03,0.012,lh-0.03,(a+(b-a)/2,gy,mz),GLASS)
+                    for dz in (-1,1): box('Casement',lw,0.022,0.024,((a+b)/2,gy-0.005,mz+dz*(lh/2-0.012)),IRON)
+                    for dx in (-1,1): box('Casement',0.024,0.022,lh,((a+b)/2+dx*(lw/2-0.012),gy-0.005,mz),IRON)
+                    if not shop: box('Latch',0.012,0.03,0.07,(hx-side*(lw-0.03),gy-0.022,mz),IRON)
+                for dz in (-0.3,0.3):
+                    if not shop: box('Pintle',0.02,0.03,0.04,(hx,fy-0.035,mz+dz*lh),IRON)
         box('Sill',w+0.22,0.2,0.07,(cx,F-0.02,z-0.035),WOOD if wall!='brick' else STONE); head(cx,z,w,h)
+        if wall!='brick': box('Drip',w+0.34,0.16,0.035,(cx,F-0.06,z+h+0.12),WOOD,(math.radians(-12),0,0))   # a small weather board over the window
+    def shutters(cx,z,w,h,mode):
+        # board shutters, three boards on two ledges, hung on strap hinges at the jambs; open ones are held back by an iron dog on the wall
+        sw=w/2; sy=F-0.03
+        for sx in (-1,1):
+            closed = mode=='closed' or (mode=='half' and sx==1)
+            ccx = cx+sx*(w/2-sw/2) if closed else cx+sx*(w/2+sw/2+0.03)
+            bw=(sw-0.02)/3
+            for j in range(3): box('Shutter',bw-0.008,0.03,h-0.01,(ccx-sw/2+0.01+bw*(j+0.5),sy,z+h/2),WOOD)
+            for dz in (0.22,h-0.22):
+                box('Ledge',sw-0.04,0.025,0.09,(ccx,sy+(0.025 if closed else 0.025),z+dz),WOOD)
+                hx=cx+sx*(w/2+(0.0 if closed else 0.03)); ln=sw*0.62
+                box('Hinge',ln,0.012,0.04,(hx+(-sx if closed else sx)*ln/2,sy-0.021,z+dz),IRON)
+            if not closed: box('Dog',0.025,0.06,0.025,(cx+sx*(w/2+sw+0.06),F-0.03,z+h*0.45),IRON)
     for cx,z,w,h,k in ops:
         if k=='win':
             window(cx,z,w,h)
-            if rnd.random()<0.5:                                   # some shutters left open
-                for sx in (-1,1): box('Shutter',w/2-0.03,0.035,h,(cx+sx*(w*0.75+0.02),F-0.02,z+h/2),WOOD)
+            r=rnd.random(); mode='open' if r<0.45 else 'half' if r<0.6 else 'closed' if r<0.7 else None
+            if mode: shutters(cx,z,w,h,mode)
         elif k=='shop':
-            window(cx,z,w,h,3)
+            window(cx,z,w,h,3,shop=True)
             box('Counter',w,0.5,0.05,(cx,F-0.27,z-0.02),WOOD)
             for dx in (-w/2+0.2,w/2-0.2): box('Bracket',0.06,0.06,0.5,(cx+dx,F-0.3,z-0.27),WOOD,(math.radians(-35),0,0))
             box('Awning',w,0.8,0.04,(cx,F-0.35,z+h+0.3),WOOD,(math.radians(-26),0,0))
@@ -198,6 +243,7 @@ for nm,objs in HOUSES:
         parts.append(o); t=sum(len(p.vertices)-2 for p in o.data.polygons); tris+=t
     for o in bpy.data.objects: o.select_set(False)
     for o in parts+[root]: o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=OUT+nm+'.glb',use_selection=True,export_image_format='JPEG',export_apply=True,export_vertex_color='NAME',export_vertex_color_name='Col')
+    try: bpy.ops.export_scene.gltf(filepath=OUT+nm+'.glb',use_selection=True,export_image_format='JPEG',export_apply=True,export_vertex_color='NAME',export_vertex_color_name='Col')
+    except TypeError: bpy.ops.export_scene.gltf(filepath=OUT+nm+'.glb',use_selection=True,export_image_format='JPEG',export_apply=True,export_colors=True)   # Blender before 4.2
     print('HOUSE',nm,sum(len(p.vertices)-2 for o in parts for p in o.data.polygons))
 bpy.ops.wm.save_as_mainfile(filepath='/tmp/build/street.blend')

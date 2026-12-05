@@ -36,41 +36,6 @@ export function fieldWall(len, h = 1.1, seed = 3) {
   }
   return g;
 }
-/* a round tower with loopholes: narrow slits to shoot through, wide enough inside to swing a gun */
-export function roundTower(r = 2, h = 7.2, { slits = 6, rows = [1.6, 4.3], roof = true, seed = 1 } = {}) {
-  const g = grp();
-  const body = mesh(new THREE.CylinderGeometry(r, r * 1.04, h, 22, 1, false), stoneMat(LIME, (2 * Math.PI * r) / 1.4, h / 1.4), 0, h / 2, 0, g);
-  body.name = "tower";
-  for (const y of rows)
-    for (let i = 0; i < slits; i++) {
-      const a = (i / slits) * Math.PI * 2 + seed,
-        s = box(0.09, 0.62, 0.1, WM.dark, Math.sin(a) * (r + 0.005), y, Math.cos(a) * (r + 0.005), g);
-      s.rotation.y = a;
-      const sill = box(0.3, 0.07, 0.12, stoneMat(LIME_DARK, 1, 1), Math.sin(a) * (r + 0.01), y - 0.36, Math.cos(a) * (r + 0.01), g);
-      sill.rotation.y = a;
-    }
-  mesh(new THREE.CylinderGeometry(r + 0.12, r + 0.12, 0.16, 22), stoneMat(LIME_DARK, 6, 1), 0, h + 0.08, 0, g);
-  if (roof) mesh(new THREE.ConeGeometry(r + 0.28, 1.7, 22), WM.shingle, 0, h + 0.16 + 0.85, 0, g);
-  return g;
-}
-/* a small shuttered window in a thick stone wall, facing +z: a dark opening, a timber frame, two board shutters (open or shut) */
-export function shutterWindow(w = 0.8, h = 1.0, open = 0) {
-  const g = grp();
-  box(w, h, 0.06, WM.dark, 0, 0, 0.0, g);
-  for (const [fw, fh, fx, fy] of [[w + 0.16, 0.08, 0, h / 2 + 0.04], [w + 0.16, 0.08, 0, -h / 2 - 0.04], [0.08, h, -w / 2 - 0.04, 0], [0.08, h, w / 2 + 0.04, 0]]) box(fw, fh, 0.09, WM.woodDark, fx, fy, 0.015, g);
-  g.userData.leaves = [];
-  for (const s of [-1, 1]) {
-    const hinge = grp(g, (s * w) / 2, 0, 0.05);
-    box(w / 2 - 0.01, h - 0.02, 0.035, WM.wood, (-s * w) / 4, 0, 0, hinge);
-    hinge.rotation.y = s * open * 2.2;
-    hinge.userData.side = s;
-    g.userData.leaves.push(hinge);
-  }
-  g.userData.swing = (k) => {
-    for (const l of g.userData.leaves) l.rotation.y = l.userData.side * k * 2.2;
-  };
-  return g;
-}
 /* a hipped roof of wooden shingles over a w by d block, its eaves a little wider than the walls */
 export function hipRoof(w, d, rise = 1.9, over = 0.35) {
   const g = grp(),
@@ -216,61 +181,6 @@ export function scrub(seed = 1, s = 1) {
 /* a rounded limestone hill, wooded: the "cockpit" hills of the middle of the island, seen across a valley */
 export function cockpitHill(r = 30, h = 26, seed = 1, base = [0.3, 0.4, 0.24]) {
   return woodedHill(r * 1.4, h, seed, { tone: base });   /* the engine's wooded hill (engine/hills.js): it was a green half ball */
-}
-/* Edinburgh Castle as it stood: a small two-storey house of cut stone with a round, loopholed tower at two opposite corners.
-   The house is w by d, its long front facing +z; the towers stand at the front-left and back-right corners. userData:
-     walls      rectangles nobody walks through, in the castle's own coordinates
-     shutter    the upper window over the road (userData.swing(k) opens it)
-     watcher    a dark figure with a gun at that window (hidden until shown)
-     door       the front door group */
-export function castle({ w = 11, d = 7, h = 6.4, r = 2.05 } = {}) {
-  const g = grp(),
-    m = stoneMat(LIME, w / 1.4, h / 1.4);
-  /* the four walls, the front one with its door and windows */
-  wallRun(g, [-w / 2, d / 2, w / 2, d / 2], h, m, [{ at: w / 2, w: 1.15, h: 2.15 }, { at: w / 2 - 3, w: 0.8, h: 1.0, sill: 1.1 }, { at: w / 2 + 3, w: 0.8, h: 1.0, sill: 1.1 }, { at: w / 2 - 3, w: 0.8, h: 1.0, sill: 3.9 }, { at: w / 2 + 3, w: 0.8, h: 1.0, sill: 3.9 }], 0.6);
-  stoneBox(w, h, 0.6, LIME, 0, h / 2, -d / 2, g);
-  stoneBox(0.6, h, d, LIME, -w / 2, h / 2, 0, g);
-  stoneBox(0.6, h, d, LIME, w / 2, h / 2, 0, g);
-  box(w - 0.7, 0.2, d - 0.7, WM.dark, 0, 0.1, 0, g);   /* the dark inside, seen through the door and the windows */
-  box(w - 0.7, h - 0.3, 0.05, WM.dark, 0, h / 2, d / 2 - 0.34, g);
-  const roof = hipRoof(w, d, 2.0, 0.4);
-  roof.position.y = h;
-  g.add(roof);
-  /* the towers: front-left and back-right, a little taller than the eaves */
-  for (const [x, z, seed] of [[-w / 2, d / 2, 0.4], [w / 2, -d / 2, 1.3]]) {
-    const t = roundTower(r, h + 1.2, { seed });
-    t.position.set(x, 0, z);
-    g.add(t);
-  }
-  /* the front door: heavy boards, an iron ring, a stone step */
-  const door = makeDoor({ w: 1.15, h: 2.15, kind: "plank", color: 0x3b2a1e, frame: 0x5a5347, handle: "ring", recess: 0.3, step: 0.12 });
-  door.position.set(0, 0, d / 2 + 0.3);
-  g.add(door);
-  /* the windows: ground floor shut, the upper right one is where he watches the road */
-  const wins = [];
-  for (const [x, y] of [[-3, 1.6], [3, 1.6], [-3, 4.4], [3, 4.4]]) {
-    const sw = shutterWindow(0.8, 1.0, 0);
-    sw.position.set(x, y, d / 2 + 0.31);
-    sw.traverse((o) => (o.userData.noBatch = true));
-    g.add(sw);
-    wins.push(sw);
-  }
-  const watcher = grp(g, 3, 4.4, d / 2 + 0.1);
-  box(0.36, 0.5, 0.1, WM.dark, 0, -0.2, 0, watcher);   /* shoulders */
-  mesh(new THREE.SphereGeometry(0.13, 10, 8), WM.dark, 0, 0.18, 0, watcher);   /* head */
-  const barrel = cyl(0.014, 0.016, 0.9, WM.iron, 0.12, -0.05, 0.45, watcher, 6);
-  barrel.rotation.x = Math.PI / 2 - 0.12;
-  watcher.visible = false;
-  watcher.traverse((o) => {
-    o.userData.noBatch = true;
-  });
-  g.userData = {
-    walls: [[-w / 2 - 0.3, -d / 2 - 0.3, w / 2 + 0.3, d / 2 + 0.3], [-w / 2 - r, d / 2 - r, -w / 2 + r, d / 2 + r], [w / 2 - r, -d / 2 - r, w / 2 + r, -d / 2 + r]],
-    shutter: wins[3],
-    watcher,
-    door,
-  };
-  return g;
 }
 /* a far, small copy of the castle for the horizon of another place: plain blocks, no detail */
 export function farCastle(s = 1) {

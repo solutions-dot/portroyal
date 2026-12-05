@@ -40,7 +40,10 @@ import { lookSound } from '../../../engine/look-sounds.js';   /* the gold arrow 
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { palm, tree, bush } from '../../../engine/flora.js';   /* the churchyard's trees (engine/flora.js) */
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, tuftTex } from '../../../engine/ground.js';
+import { makeSky } from '../../../engine/sky.js';   /* one sky for every game */
+import { makeRidges } from '../../../engine/ridges.js';
+import { cannon } from '../../../engine/cannon.js';   /* far land that fades into the haze */
 import { batchStill } from '../../../engine/batch.js';   /* still scenery drawn in a few pieces (see still() below) */
 import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
@@ -276,12 +279,13 @@ const hemi = new THREE.HemisphereLight(0xe6f1ff, 0xb39a78, 2.3); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xfff1d8, 2.6); sun.position.set(-0.35, 1, 0.75); scene.add(sun);
 const SH = sunShadow(renderer, sun, { phone: matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600 });   /* real sun shadows in the town on desktop (engine/sunshadow.js, automatic: SH.tick before drawing); none indoors */
 
-let sky = null;
-// sky dome with a soft gradient
-{ const g = new THREE.SphereGeometry(2500, 24, 12); const c = []; const top = new THREE.Color(0x3f86c9), col = new THREE.Color();
-  for (let i = 0; i < g.attributes.position.count; i++) { const t = Math.max(0, g.attributes.position.getY(i) / 2500); col.copy(HAZE).lerp(top, Math.pow(t, 0.55)); c.push(col.r, col.g, col.b); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-  sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); sky.userData.far = true; scene.add(sky); }
+/* the sky: the engine's one sky for every game (engine/sky.js: a three-band dome, two layers of soft clouds, a pale glow by the horizon; rule 10,
+   5 December 2026: Port Royal kept its own plain two-colour dome with no clouds). skyDust(k) turns it toward the dust of the earthquake, 0 to 1. */
+const SKY = makeSky(); for (const o of SKY.objects) { o.userData.far = true; scene.add(o); }
+const SKY_TOP = new THREE.Color(0x3f86c9), skyT_ = new THREE.Color(), skyH_ = new THREE.Color();
+let RIDGES = null;
+function skyDust(k = 0) { skyT_.copy(SKY_TOP).lerp(DUST_SKY, k * 0.8); skyH_.copy(HAZE).lerp(DUST_SKY, k); SKY.setSky(skyT_.getHex(), skyH_.getHex(), 0, 0, 1 - 0.25 * k); if (RIDGES) RIDGES.tone(0x3f6a3c, skyH_.getHex(), 1 - 0.3 * k); }
+const DUST_SKY = new THREE.Color(0xb9a888);
 
 function noiseTex(base, spread, rep) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const d = x.createImageData(128, 128);
@@ -290,16 +294,14 @@ function noiseTex(base, spread, rep) {
 }
 const S = 5.2, X0 = -17.9, X1 = 17.9, SHORE = 23; const seaMat = new THREE.MeshStandardMaterial({ color: 0x2b8ea0, roughness: 0.22, metalness: 0.15 });
 { // sand, sea, far hills
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ map: noiseTex([203, 180, 138], 34, 60), roughness: 1 }));
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ map: groundTex('sand', [40, 40], [203, 180, 138]), roughness: 1 }));   /* the engine's photographed sand, tinted to the spit's own colour (engine/ground.js); it was a canvas of random grey noise */
   sand.rotation.x = -Math.PI / 2; sand.position.set(SHORE - 80, 0, 0); scene.add(sand);
-  for (const [r, h, colr, seed] of [[1500, 230, 0x7fa3a6, 1], [1150, 120, 0x5f8f86, 2]]) {
-    const pos = [], n = 160;
-    for (let i = 0; i <= n; i++) { const a = -Math.PI + 2 * Math.PI * i / n, da = Math.abs(Math.atan2(Math.sin(a - 1.45), Math.cos(a - 1.45))), fade = Math.max(0, Math.min(1, (da - 0.95) / 0.7)), hh = fade * h * (0.45 + 0.3 * Math.sin(i * 0.21 + seed) + 0.18 * Math.sin(i * 0.63 + seed * 3) + 0.07 * Math.sin(i * 1.7)); pos.push(Math.cos(a) * r, -2, Math.sin(a) * r, Math.cos(a) * r, Math.max(0, hh) - 1, Math.sin(a) * r); }
-    const idx = []; for (let i = 0; i < n; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const hill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: colr, side: THREE.DoubleSide, fog: false })); hill.userData.far = true; scene.add(hill);
-  }
+  /* the far land round the harbour: the engine's ridges (engine/ridges.js), ridge behind ridge, bluer as they go back, as The Shark Papers draws the same
+     harbour a century later. Open to the south (+z), where the old flat hill bands also left the open sea; they were single flat-coloured walls. */
+  RIDGES = makeRidges({ seed: 31, arc: [1.45 + 1.25, 1.45 - 1.25 + Math.PI * 2], layers: [{ r: 600, base: 6, amp: 42, k: 0.08 }, { r: 680, base: 26, amp: 84, k: 0.24 }, { r: 760, base: 62, amp: 135, k: 0.42 }, { r: 840, base: 110, amp: 185, k: 0.62 }] });
+  RIDGES.group.position.y = -1.5; RIDGES.group.traverse((o) => (o.userData.far = true)); scene.add(RIDGES.group);
 }
+skyDust(0);
 
 /* ---------- the ship you arrived on ---------- */
 const indoor = new THREE.Group(); indoor.visible = false; scene.add(indoor); let cur = scene;
@@ -358,7 +360,7 @@ function buildHarbour() {
   streetProps.push(...scene.children.slice(nStreet));
   // a boat drawn up on the sand, with oars, and nets drying on a rack
   { const boat = rowBoat({ L: 4.6, beam: 1.5, depth: 0.62, wood: std(plankTex([112, 92, 70], 6, 1, 1)), timber: std(plankTex([92, 72, 52], 1, 1, 1)), oars: 'shipped', rudder: false });   /* a clinker-built harbour boat (engine/boats.js): the rudder is unshipped while she is on the sand */
-    boat.position.set(SHORE - 2.6, 0.07, 22.4); boat.rotation.set(0, 0.08, 0.12);   /* drawn up across the end of the beach strip: the edge of the town */ scene.add(boat); DEVBOATS.beached = boat; }
+    boat.position.set(SHORE - 2.6, 0.07, 22.4); boat.rotation.set(0.12, 0.08, 0.015);   /* drawn up across the end of the beach strip: the edge of the town. Resting on her keel and leaning on her bilge (rotation.x), near level end to end: pitched 7 degrees, the stern sank 22 cm into flat sand and the bow hung in the air */ scene.add(boat); DEVBOATS.beached = boat; }
   { const netT = cv(128, 128, (x) => { x.clearRect(0, 0, 128, 128); x.strokeStyle = 'rgba(96,84,60,0.95)'; x.lineWidth = 1.4; for (let i = -128; i < 256; i += 12) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke(); x.beginPath(); x.moveTo(i, 0); x.lineTo(i - 128, 128); x.stroke(); } }); netT.repeat.set(3, 1.4);
     const rack = new THREE.Group(); rack.position.set(SHORE - 0.7, 0, 8.2); rack.rotation.y = Math.PI / 2; scene.add(rack); const nx = 0, nz = 0;   /* by the water's edge, along the shore (it stood across the way to the sand spit, and you walked through the net) */ for (const dx of [-2, 2]) mk(new THREE.CylinderGeometry(0.05, 0.06, 2.3, 6), timber, nx + dx, 1.15, nz, rack); const bar = mk(new THREE.CylinderGeometry(0.04, 0.04, 4.3, 6), timber, nx, 2.2, nz, rack); bar.rotation.z = Math.PI / 2;
     const net = mk(new THREE.PlaneGeometry(3.9, 1.9, 8, 1), new THREE.MeshBasicMaterial({ map: netT, transparent: true, side: THREE.DoubleSide, alphaTest: 0.3 }), nx, 1.25, nz, rack); const np = net.geometry.attributes.position; for (let i = 0; i < np.count; i++) np.setZ(i, Math.sin(np.getX(i) * 2.2) * 0.12 * (1 - (np.getY(i) + 0.95) / 1.9)); }
@@ -366,7 +368,7 @@ function buildHarbour() {
   const wet = mk(new THREE.PlaneGeometry(3.2, 160), new THREE.MeshBasicMaterial({ color: 0x6f5d44, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), SHORE - 1.4, 0.006, 0); wet.rotation.x = -Math.PI / 2;
   const foamT = cv(64, 256, (x) => { x.clearRect(0, 0, 64, 256); for (let y = 0; y < 256; y += 2) { const w = 14 + Math.sin(y * 0.11) * 8 + Math.sin(y * 0.37) * 5 + Math.random() * 6; const g = x.createLinearGradient(32 - w, 0, 32 + w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.6, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(32 - w, y, w * 2, 2); } }); foamT.repeat.set(1, 6);
   const foam = mk(new THREE.PlaneGeometry(1.6, 160), new THREE.MeshBasicMaterial({ map: foamT, transparent: true, depthWrite: false }), SHORE + 0.2, -0.33, 0); foam.rotation.x = -Math.PI / 2;
-  const sandEdge = mk(new THREE.PlaneGeometry(1.2, 160), new THREE.MeshStandardMaterial({ map: noiseTex([176, 152, 112], 30, 30), roughness: 1 }), SHORE + 0.45, -0.19, 0); sandEdge.rotation.set(-Math.PI / 2 + 0.0, 0, 0); sandEdge.rotation.y = 0.33;
+  const sandEdge = mk(new THREE.PlaneGeometry(1.2, 160), new THREE.MeshStandardMaterial({ map: groundTex('drysand', [1, 40], [168, 144, 106]), roughness: 0.85 }), SHORE + 0.45, -0.19, 0);   /* the wet sand at the water's edge, darker and a little shinier */ sandEdge.rotation.set(-Math.PI / 2 + 0.0, 0, 0); sandEdge.rotation.y = 0.33;
   SEA = createSea(scene, { kind: 'caribbean', y: -0.35, at: [SHORE + 60, 0], size: 300, material: seaMat, farDrop: 0.27 }); waves = SEA.near; seaN = true;   /* the engine's sea (engine/sea.js): it moves itself; the earthquake moves its level (SEA.setLevel). seaMat is shared with the flood and the lagoon. */
   buildPropC(); for (const p of streetProps) if (p.isGroup) still(p); still(pier);   /* the props' walking boxes are taken first, from the unmerged pieces; then each cask and crate, and the pier, are drawn in a few pieces (none of them moves, the quake sinks only the houses) */
 }
@@ -522,7 +524,7 @@ function setPlace(p) { exitsReset();
 
 /* ---------- models ---------- */
 const WID = { h1: 6.0, h2: 5.0, h3: 7.2, h4: 6.6, h5: 5.4, h6: 5.6 };
-const NORTH = ['h2', 'h6', 'h1', 'h4', 'h5', 'h3'], SOUTH = ['h3', 'h1', 'h5', 'h2', 'h4', 'h6'];
+const NORTH = ['h2', 'h6', 'h1', 'h4', 'h5', 'h3'], SOUTH = ['h3', 'h1', 'h5', 'h2', 'h4', 'h6'], BACK1 = ['h5', 'h3', 'h6', 'h1', 'h2', 'h4', 'h6'], BACK2 = ['h4', 'h2', 'h1', 'h6', 'h3', 'h5', 'h2'];
 let townReady = false;
 const models = {}; let abba = null, hannah = null;   /* hannah: Abba's worker at the counter inside The Turtle (fictional) */ const ABBA = { x: -4.15, z: -S + 1.45 }   /* beside the tavern door, not in it */;
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -601,6 +603,7 @@ function signTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 let ring = null; const townObjs = [];
+const GUN_M = { wood: new THREE.MeshStandardMaterial({ map: plankTex([104, 76, 52], 3, 1, 2), roughness: 0.88 }), iron: new THREE.MeshStandardMaterial({ map: noiseTex([46, 46, 48], 10, 3), roughness: 0.55, metalness: 0.5 }), fit: new THREE.MeshStandardMaterial({ color: 0x1f1f21, roughness: 0.6, metalness: 0.6 }), rope: new THREE.MeshStandardMaterial({ map: noiseTex([112, 92, 64], 18, 2), roughness: 1 }) };   /* the fort guns' materials, shared by all of them (engine/cannon.js) */
 function buildTown() {
   const place = (k, x, z, ry) => { const m = models[k].clone(true); m.position.set(x, 0, z); m.rotation.y = ry; scene.add(m); const e = Math.max(0, Math.min(1, (x - X0) / (X1 - X0))), r = (Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1, rr = Math.abs(r);
     townObjs.push({ m, ry, sink: x < X0 ? 1.2 + rr * 1.5 : (rr > 0.72 ? 13 : 2.2 + e * 4.5 + rr * 2.5), tx: (rr - 0.5) * 0.3, tz: (((rr * 7) % 1) - 0.5) * 0.24, delay: (1 - e) * 4.5 + rr * 2, dur: 4.5 + rr * 3 }); return m; };
@@ -610,6 +613,11 @@ function buildTown() {
   x = X0; for (const k of SOUTH) { place(k, x + WID[k] / 2, S + 4, Math.PI); x += WID[k]; }
   place('h4', X0 - 5.9, -3.4, Math.PI / 2); place('h2', X0 - 5.9, 2.4, Math.PI / 2);      // houses closing the far end of the street
   place('h6', X0 - 5.9, 8.0, Math.PI / 2); place('h3', X0 - 5.9, -10.5, Math.PI / 2);
+  /* the town behind, toward the fort: Port Royal was packed tight (about two thousand buildings by 1692), so a back lane runs behind the north row,
+     then two more rows face each other across a back street. Nobody walks here (the street and the spit keep you out); they fill the view from
+     the quay, the spit and the fort walls, and they sink in the earthquake like the rest. They stop short of the spit, which runs from x 18.4. */
+  x = X0 - 6; for (const k of BACK1) { place(k, x + WID[k] / 2, -22.1, Math.PI); x += WID[k]; }
+  x = X0 - 4; for (const k of BACK2) { place(k, x + WID[k] / 2, -38.6, 0); x += WID[k]; }
   abba.position.set(ABBA.x, 0.12, ABBA.z); scene.add(abba);
   ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.9, 40), new THREE.MeshBasicMaterial({ color: 0xd9a441, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(ABBA.x, 0.14, ABBA.z + 0.2); ring.visible = false;   /* not added to the scene: the owner asked for no glow ring under Abba (the helper arrow points the way) */
@@ -1027,7 +1035,7 @@ function quakeIntro() { cue('sad'); if (!townReady || !tavernReady) { toast('The
 let hideQuakeSkip;
 function beginQuake() { hideCard(); rumble(); if (state.place !== 'out') setPlace('out'); resetWorld(true); nextCinematicBed('event'); hideQuakeSkip = showCinematicSkip(() => finishQuake(true)); Q.on = true; setPhase('calm'); state.place = 'out'; state.x = 1; state.z = 0.6; state.yaw = -Math.PI / 2; state.pitch = 0; if (ring) ring.visible = false;
   npcShow(false); goalText = 'On a hot morning, walk to the harbour.'; showGoal(); toast('7 June 1692, late morning'); }
-function resetWorld(keepCalm = false) { if (!keepCalm) endSceneWarning(); hideQuakeSkip?.(); Q.abbaHit = Q.abbaTrip = false; if (abba) { delete abba.userData.seatAnchor; delete abba.userData.sits; } clearDebris(); if (abba && abba.userData.anim) { const st = abba.userData.anim.get('Scared'); if (st) st.stop(); } if (Q.abbaRun || (runA && runA.isRunning()) || (abba && abba.userData.anim && abba.userData.anim.cur !== idle)) { Q.abbaRun = false; if (runA) runA.stop(); const ac = abba.userData.anim; if (ac && ac.cur !== idle) { ac.cur.stop(); ac.cur = idle; ac.timer = 0; } idle.reset().setEffectiveWeight(1).play(); } Q.ruin = false; Q.shake = 0; Q.T = 0; sinkTown(0, 0); seaLevel = -0.35; moveSpeed = 2.7; eyeY = 1.62; scene.fog.color.copy(HAZE); scene.fog.near = 70; scene.fog.far = 900; sky.material.color.set(0xffffff); $('vig').style.opacity = 0;
+function resetWorld(keepCalm = false) { if (!keepCalm) endSceneWarning(); hideQuakeSkip?.(); Q.abbaHit = Q.abbaTrip = false; if (abba) { delete abba.userData.seatAnchor; delete abba.userData.sits; } clearDebris(); if (abba && abba.userData.anim) { const st = abba.userData.anim.get('Scared'); if (st) st.stop(); } if (Q.abbaRun || (runA && runA.isRunning()) || (abba && abba.userData.anim && abba.userData.anim.cur !== idle)) { Q.abbaRun = false; if (runA) runA.stop(); const ac = abba.userData.anim; if (ac && ac.cur !== idle) { ac.cur.stop(); ac.cur = idle; ac.timer = 0; } idle.reset().setEffectiveWeight(1).play(); } Q.ruin = false; Q.shake = 0; Q.T = 0; sinkTown(0, 0); seaLevel = -0.35; moveSpeed = 2.7; eyeY = 1.62; scene.fog.color.copy(HAZE); scene.fog.near = 70; scene.fog.far = 900; skyDust(0); $('vig').style.opacity = 0;
   const m = shipsM.merchant, sl = shipsM.sloop; m.position.set(SHORE + 17.5, -0.35, -5.9); m.rotation.set(0, 0, 0); sl.position.set(SHORE + 17.5, -0.35, 4.9); sl.rotation.set(0, Math.PI, 0);
   if (afterG) afterG.visible = false; if (yardG) yardG.visible = false; for (const p of streetProps) p.visible = true; npcShow(true); for (const o of townObjs) o.m.visible = true; shipsM.merchant.visible = shipsM.sloop.visible = true; Q.aTalk = false; Q.aCalled = false;
   if (Q.boat) Q.boat.visible = false; for (const d of Q.debris) d.visible = false; ABBA.x = -4.15; ABBA.z = -S + 1.45; abba.position.set(ABBA.x, 0.12, ABBA.z); abba.visible = true; if (Q.gain) Q.gain.gain.value = 0; }
@@ -1040,7 +1048,7 @@ function buildSeaProps() { if (Q.boat) return; const wood = new THREE.MeshStanda
   const mark = mk(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: 0xd9a441 }), 0, 3.3, 0, b); b.userData.mark = mark; Q.boat = b;
   for (let i = 0; i < 12; i++) { const k = i % 3, d = mk(k === 0 ? new THREE.CylinderGeometry(0.3, 0.3, 0.9, 10) : k === 1 ? new THREE.BoxGeometry(0.7, 0.6, 0.7) : new THREE.BoxGeometry(2.6, 0.12, 0.3), tim, SHORE + 8 + ((i * 37) % 50), 0, 12 + ((i * 53) % 55)); if (k === 0) d.rotation.z = Math.PI / 2; d.rotation.y = i * 1.3; d.userData.ph = i * 1.7; Q.debris.push(d); } }
 function abbaIdle() { if (!abba || !idle) return; if (runA) runA.stop(); const ac = abba.userData.anim; if (ac) { for (const n of ['Scared', 'Terrified']) { const a = ac.get(n); if (a) a.stop(); } if (ac.cur !== idle) ac.cur.stop(); ac.cur = idle; ac.timer = 0; } idle.reset().setEffectiveWeight(1).fadeIn(0.2).play(); }
-function toSea() { hideCard(); buildSeaProps(); Q.ruin = true; sinkTown(0, 1); seaLevel = 0.2; moveSpeed = 2.3; $('vig').style.opacity = 0; scene.fog.color.copy(DUST); scene.fog.near = 25; scene.fog.far = 320; sky.material.color.set(0xd9cdb4);
+function toSea() { hideCard(); buildSeaProps(); Q.ruin = true; sinkTown(0, 1); seaLevel = 0.2; moveSpeed = 2.3; $('vig').style.opacity = 0; scene.fog.color.copy(DUST); scene.fog.near = 25; scene.fog.far = 320; skyDust(0.85);
   const m = shipsM.merchant, sl = shipsM.sloop; m.position.set(SHORE + 19, -1.2, -7); m.rotation.set(0.42, 0.15, 0.05); sl.position.set(SHORE - 6, 0.5, 13); sl.rotation.set(-0.5, 2.2, 0.08);                 // one ship heeled over, one driven up into the town
   state.place = 'sea'; state.x = SHORE + 12; state.z = 22; Q.boat.position.set(SHORE + 20, seaLevel, 32); Q.boat.rotation.y = 3.1;   /* three-quarters on to you at first, then the bow comes round */ Q.boat.visible = true; for (const d of Q.debris) d.visible = true;
   state.yaw = Math.atan2(-(Q.boat.position.x - state.x), -(Q.boat.position.z - state.z)); state.pitch = 0; ABBA.x = Q.boat.position.x; ABBA.z = Q.boat.position.z; abba.visible = true; Q.abbaRun = false; abbaIdle(); abba.rotation.y = Math.atan2(state.x - ABBA.x, state.z - ABBA.z); if (abba.userData.anim && CL.SitIdle) abba.userData.anim.play('SitIdle'); abba.userData.sits = true; setPhase('sea');   /* she sits in the boat (the checks read sits) */
@@ -1053,7 +1061,7 @@ function leaveQuake() { hideCard(); resetWorld(); Q.on = false; state.place = 'o
 function quakeTick(dt, time) { Q.t += dt; const t = Q.t;
   if (Q.phase === 'calm') { if (t > 9 || state.x > 9) { setPhase('tremor'); toast('Abba: \u201cDid you feel that?\u201d'); } }
   else if (Q.phase === 'tremor') { Q.shake = t < 2.6 ? 0.22 * Math.sin(t / 2.6 * Math.PI) : 0; if (abba.userData.anim && CL.Terrified && abba.userData.anim.cur === abba.userData.anim.base && t > 0.6) abba.userData.anim.play('Terrified'); if (t > 4.6) { setPhase('main'); goalText = 'Run away from the houses!'; showGoal(); } }
-  else if (Q.phase === 'main') { if (!Q.abbaHit && abba.visible && abba.userData.anim && CL.Scared) { Q.abbaHit = true; abba.userData.anim.play('Scared', true); }   /* she crouches and covers her head (she used to stagger and fall, which owner rule 4 does not allow in view) */ Q.shake = Math.min(1, t / 1.5); Q.T = t; sinkTown(t); const k = ease(t / 5); scene.fog.color.copy(HAZE).lerp(DUST, k); scene.fog.near = 70 - 62 * k; scene.fog.far = 900 - 830 * k; sky.material.color.set(0xffffff).lerp(DUST, k * 0.8);
+  else if (Q.phase === 'main') { if (!Q.abbaHit && abba.visible && abba.userData.anim && CL.Scared) { Q.abbaHit = true; abba.userData.anim.play('Scared', true); }   /* she crouches and covers her head (she used to stagger and fall, which owner rule 4 does not allow in view) */ Q.shake = Math.min(1, t / 1.5); Q.T = t; sinkTown(t); const k = ease(t / 5); scene.fog.color.copy(HAZE).lerp(DUST, k); scene.fog.near = 70 - 62 * k; scene.fog.far = 900 - 830 * k; skyDust(k);
     if (t > 2.5 && abba.visible && !Q.abbaRun) { toast('Abba: \u201cRun! To the boats!\u201d'); if (runA) { Q.abbaRun = true; ABBA.x = 9999; const ac = abba.userData.anim; (ac ? ac.cur : idle).fadeOut(0.25); runA.reset().fadeIn(0.25).play(); { const c = runA.getClip(), sd = strideOf(abba, c); Q.abbaV = topSpeed(abba, c, 4.6); if (sd > 0.05) runA.timeScale = Math.max(0.6, Math.min(rateCap(c), Q.abbaV * c.duration / sd));   /* as fast as her run can carry her, so her feet keep time (engine/anim.js topSpeed) */ } if (ac) { ac.cur = runA; ac.timer = 0; } } else abba.visible = false; }
     if (Q.abbaRun) { abba.rotation.y = Math.PI / 2 - 0.08; abba.position.x += (Q.abbaV || 4.6) * dt; abba.position.z += 0.35 * dt; if (abba.position.x > SHORE + 4) { abba.visible = false; Q.abbaRun = false; } } if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
   else if (Q.phase === 'swallow') { Q.shake = 1; Q.T += dt; sinkTown(Q.T); const k = ease(t / 3.6); eyeY = 1.62 - 1.25 * k; moveSpeed = 2.7 * (1 - 0.9 * k); $('vig').style.opacity = k;
@@ -1105,7 +1113,7 @@ function afterGoal() { goalText = !Q.aTalk ? 'Find Abba in the camp.' : afterDon
     callBack({ still: () => Q.on && Q.phase === 'after' && state.place === 'after', clear: () => !busy && $('card').hidden && $('dialogue').hidden, talk: () => { state.yaw = Math.atan2(-(ABBA.x - state.x), -(ABBA.z - state.z)); state.pitch = 0; startConvo(AFTER2, stayOrGo); } }); } }
 function beginAfter() { cue('sad'); hideCard(); buildAfter(); buildSeaProps(); if (state.place !== 'out') setPlace('out'); resetWorld(); Q.on = true; Q.phase = 'after'; Q.ruin = true; sinkTown(0, 1); afterG.visible = true;
   const m = shipsM.merchant, sl = shipsM.sloop; m.position.set(SHORE + 19, -1.2, -7); m.rotation.set(0.42, 0.15, 0.05); sl.position.set(SHORE - 6, 0.5, 13); sl.rotation.set(-0.5, 2.2, 0.08);
-  scene.fog.color.copy(DUST); scene.fog.near = 35; scene.fog.far = 420; sky.material.color.set(0xe2d8c2);
+  scene.fog.color.copy(DUST); scene.fog.near = 35; scene.fog.far = 420; skyDust(0.7);
   state.place = 'after'; state.x = -1.6; state.z = 0; state.yaw = Math.PI / 2; state.pitch = 0; ABBA.x = -8.9; ABBA.z = 0.7; delete abba.userData.sits; for (const p of streetProps) p.visible = false; abba.position.set(ABBA.x, 0, ABBA.z); abba.visible = true; if (ring) ring.visible = false;
   npcShow(false); afterGoal(); toast('Three days later'); }
 function stayOrGo() { card('Stay, or go?', ['What will you do?'],
@@ -1178,7 +1186,7 @@ function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(y
     for (const [x, z, k] of [[YX + 14, YZ - 10, 1.1], [YX + 14, YZ - 4, 0.9], [YX + 14, YZ + 2, 1.0], [YX + 9, YZ + 9.6, 0.9], [YX - 13.5, YZ - 2, 1.1], [YX - 13.5, YZ - 9, 0.9], [YX + 1, YZ + 9.8, 1.0], [YX - 10, YZ + 9.8, 0.8]]) { const b = bush((x * 3 + z) | 0, k); b.position.set(x, 0, z); cur.add(b); }
     const grave = (x, z, ry, kind, k) => { if (kind === 'stone') { const h = 0.7 + k * 0.5; mk(new THREE.BoxGeometry(0.62, h, 0.13), stone, x, h / 2 - 0.05, z).rotation.set(0.04 * (k - 0.5), ry, 0.05 * (k - 0.5)); mk(new THREE.BoxGeometry(0.6, 0.06, 1.7), groundM, x, 0.05, z + 0.95 * Math.cos(ry)); }
       else { mk(new THREE.BoxGeometry(1.0, 0.16, 2.1), stone, x, 0.08, z); mk(new THREE.BoxGeometry(0.85, 0.5, 1.95), stone, x, 0.4, z); mk(new THREE.BoxGeometry(0.95, 0.08, 2.05), white, x, 0.69, z); } };
-    const groundM = new THREE.MeshStandardMaterial({ color: 0x6f6a58, roughness: 1 });
+    const groundM = new THREE.MeshStandardMaterial({ map: groundTex('dirt', [1, 2], [111, 106, 88]), roughness: 1 });   /* the earth over a grave (engine/ground.js) */
     for (const [x, z, ry, kind, k] of [[YX + 3.5, YZ + 6.5, 0, 'stone', 0.3], [YX + 5.2, YZ + 6.4, 0.05, 'stone', 0.8], [YX + 7.1, YZ + 6.6, -0.04, 'table', 0], [YX + 9.3, YZ + 6.5, 0, 'stone', 0.5], [YX + 11.2, YZ + 6.4, 0.06, 'stone', 0.2],
       [YX + 2.5, YZ - 15.5, Math.PI, 'stone', 0.6], [YX + 4.6, YZ - 15.6, Math.PI, 'table', 0], [YX + 7, YZ - 15.4, Math.PI, 'stone', 0.9], [YX + 9, YZ - 15.6, Math.PI, 'stone', 0.4],
       [YX - 10.5, YZ - 7, 0, 'stone', 0.7], [YX - 10.4, YZ - 10, 0, 'table', 0], [YX - 12.8, YZ + 3, 0, 'stone', 0.4]]) grave(x, z, ry, kind, k); }
@@ -1557,7 +1565,7 @@ function makeTurtle(sc) {   /* a green sea turtle: domed patterned shell, pale b
 function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g = g; scene.add(g); const prev = cur; cur = g;
   const Z = NS.z, SZ = Z + S + 4;
   /* the lane: worn sand with a darker trodden middle */
-  const laneX1 = SHORE - 3.0, laneX0 = NS.x0 - 1; const lane = mk(new THREE.PlaneGeometry(laneX1 - laneX0, 2 * S - 0.6), new THREE.MeshStandardMaterial({ map: noiseTex([178, 156, 118], 30, 12), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), (laneX0 + laneX1) / 2, 0.016, Z, g); lane.rotation.x = -Math.PI / 2;   /* stops short of the quay's wet strip, and always draws on top of the sand: no flicker */
+  const laneX1 = SHORE - 3.0, laneX0 = NS.x0 - 1; const lane = mk(new THREE.PlaneGeometry(laneX1 - laneX0, 2 * S - 0.6), new THREE.MeshStandardMaterial({ map: groundTex('drysand', [Math.round((laneX1 - laneX0) / 4), 3], [178, 156, 118]), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), (laneX0 + laneX1) / 2, 0.016, Z, g); lane.rotation.x = -Math.PI / 2;   /* stops short of the quay's wet strip, and always draws on top of the sand: no flicker */
   /* south side, west to east: the Marshalsea, the synagogue, the goldsmith, a merchant's house */
   const mar = nsBuilding(NS.x0 + 3.2, SZ - 1.4, 6, 5.4, 4.2, [138, 132, 120], Math.PI, 'Stone');
   const door = (gr, o, x, y, z) => { const d = prDoor(o); d.position.set(x, y, z); gr.add(d); return d; };   /* on the face of the stone base, which stands 6 cm out from the wall */
@@ -1640,12 +1648,12 @@ function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g 
     board('Market', 2.25, 0.12); board('Jews Street', 1.85, -0.12);   /* both point west, into the new street */ }
   { /* the harbour-corner beach strip: tufts of grass along the wall foot and the water's edge, and a scatter of stones */
     const beach = new THREE.Group(); g.add(beach);   /* the tufts and stones in one group, so they are batched together */
-    const bt = cv(64, 128, (c) => { c.clearRect(0, 0, 64, 128); for (let k = 0; k < 14; k++) { const x = 6 + Math.random() * 52, lean = (Math.random() - 0.5) * 26, h = 50 + Math.random() * 70; c.strokeStyle = `rgb(${100 + Math.random() * 60},${118 + Math.random() * 40},${52 + Math.random() * 24})`; c.lineWidth = 2 + Math.random() * 2; c.beginPath(); c.moveTo(x, 128); c.quadraticCurveTo(x + lean * 0.3, 128 - h * 0.5, x + lean, 128 - h); c.stroke(); } }); bt.wrapS = bt.wrapT = THREE.ClampToEdgeWrapping;
+    const bt = tuftTex();   /* the engine's photographed grass tuft (engine/ground.js), as every other game; it was a canvas of bright painted strokes */
     const gm = new THREE.MeshStandardMaterial({ map: bt, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }), tuft = (x, z, k) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = Math.random() * 6; t.scale.set(k, k * (0.7 + Math.random() * 0.5), k); beach.add(t); for (let j = 0; j < 3; j++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6), gm); p.position.y = 0.3; p.rotation.y = j * Math.PI / 3; t.add(p); } };
     const spots = []; for (let z = 6.9; z < 13.2; z += 0.55 + Math.random() * 0.7) { spots.push([18.25 + Math.random() * 0.5, z]); if (Math.random() < 0.7) spots.push([22.1 + Math.random() * 0.55, z + Math.random() * 0.4]); }
     for (let z = 14.8; z < 21.0; z += 0.8 + Math.random() * 0.9) spots.push([21.7 + Math.random() * 0.9, z]);   /* along the shore past the signpost */
     for (const [x, z] of spots) tuft(x, z, 0.45 + Math.random() * 0.5);
-    const stoneM = new THREE.MeshStandardMaterial({ map: noiseTex([128, 120, 108], 30, 2), roughness: 0.95, flatShading: true }), stoneG = new THREE.DodecahedronGeometry(0.5, 0);
+    const stoneM = new THREE.MeshStandardMaterial({ map: groundTex('gravel', [1, 1], [128, 120, 108]), roughness: 0.95 }), stoneG = new THREE.DodecahedronGeometry(0.5, 0);
     const stones = [[18.6, 8.1], [18.4, 10.6], [22.5, 7.6], [22.7, 9.4], [22.6, 11.8], [18.5, 12.4], [21.9, 16.2], [22.4, 18.4], [22.0, 20.2], [19.9, 9.0]];   /* (22.3, 9.9) stood on the net rack's post */
     const rackPosts = [[SHORE - 0.7, 6.2], [SHORE - 0.7, 10.2]], clearOf = (x, z) => rackPosts.every(([px, pz]) => Math.hypot(x - px, z - pz) > 0.4);   /* a stone never leans into a rack post (the audit found one, 29 November 2026) */
     for (const [x, z] of stones) for (let k = 0; k < 1 + (Math.random() * 3 | 0); k++) { const sx = x + (Math.random() - 0.5) * 0.5, sz = z + (Math.random() - 0.5) * 0.5; if (!clearOf(sx, sz)) continue; const r = mk(stoneG, stoneM, sx, 0.02, sz, beach); const sc = 0.12 + Math.random() * 0.22; r.scale.set(sc * (1 + Math.random() * 0.5), sc * 0.55, sc); r.rotation.set(Math.random(), Math.random() * 6, Math.random()); } }
@@ -1811,14 +1819,11 @@ function buildFort() { if (FORT.ready) return; const g = new THREE.Group(); scen
   wall(x0, z1, gate[0], z1); wall(gate[1], z1, x1, z1); wall(x1, z1, x1, z0, true); wall(x1, z0, x0, z0, true); wall(x0, z0, x0, z1);
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { mk(new THREE.BoxGeometry(2.4, wallH + 0.6, 2.4), stone, x, (wallH + 0.6) / 2, z); }
   for (const x of gate) mk(new THREE.BoxGeometry(0.6, wallH + 0.8, 1.3), stone, x, (wallH + 0.8) / 2, z1); const lin = mk(new THREE.BoxGeometry(2.6, 0.5, 1.3), stone, (gate[0] + gate[1]) / 2, wallH + 0.55, z1);
-  const ground = mk(new THREE.PlaneGeometry(x1 - x0, z1 - z0 + 0.2), new THREE.MeshStandardMaterial({ map: noiseTex([168, 152, 124], 26, 8), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), (x0 + x1) / 2, 0.01, (z0 + z1) / 2); ground.rotation.x = -Math.PI / 2;
+  const ground = mk(new THREE.PlaneGeometry(x1 - x0, z1 - z0 + 0.2), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [Math.round((x1 - x0) / 4), Math.round((z1 - z0) / 4)], [168, 152, 124]), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), (x0 + x1) / 2, 0.01, (z0 + z1) / 2); ground.rotation.x = -Math.PI / 2;
   const rampart = mk(new THREE.BoxGeometry(2.6, 1.0, z1 - z0 - 1), stone, x1 - 1.85, 0.5, (z0 + z1) / 2);   /* a raised gun platform along the sea wall */
   const step = mk(new THREE.BoxGeometry(1.2, 0.5, 1.6), stone, x1 - 3.65, 0.25, z1 - 2.2);
   FORT.guns = [];
-  const gun = (x, z, ry, y) => { const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c);
-    const car = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 1.3), wood); car.position.y = 0.32; c.add(car); for (const sx of [-0.36, 0.36]) for (const sz of [-0.42, 0.42]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), wood); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.2, sz); c.add(w); }
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 1.9, 14), dark); br.rotation.x = Math.PI / 2; br.position.set(0, 0.62, 0.35); c.add(br); const mz = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 14), dark); mz.position.set(0, 0.62, 1.3); c.add(mz);
-    FORT.guns.push(c); return c; };
+  const gun = (x, z, ry, y) => { const c = cannon({ wood: GUN_M.wood, iron: GUN_M.iron, fit: GUN_M.fit, rope: GUN_M.rope }); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); FORT.guns.push(c); return c; };   /* engine/cannon.js */
   for (let i = 0; i < 4; i++) gun(x1 - 1.5, z0 + 1.6 + i * 2.2, Math.PI / 2, 1.0);
   for (let i = 0; i < 3; i++) gun(x0 + 2.2 + i * 3.2, z0 + 1.4, Math.PI, 0);
   for (const [x, z] of [[x1 - 3.3, z0 + 1.0], [x0 + 1.4, z1 - 1.4]]) for (let i = 0; i < 6; i++) { const b = mk(new THREE.SphereGeometry(0.11, 10, 8), dark, x + (i % 3) * 0.23 + (i > 2 ? 0.11 : 0), 0.11 + (i > 2 ? 0.18 : 0), z + (i > 2 ? 0.1 : 0)); }
@@ -1852,7 +1857,7 @@ const GUNNER = [
   { who: 'The gunner', text: 'For practice, and for honour.' }, { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns.' }, { who: 'The gunner', text: 'Want to hear one?', unlock: 'forts' }];
 ACTIONS.push(
   { label: 'Talk to the gunner', r: 2.4, where: () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]], go: () => startConvo(state.unlocked.includes('forts') ? [{ who: 'The gunner', text: 'Stand back and cover your ears!' }] : GUNNER, () => { setGoal(); const ac = people.gunner && people.gunner.userData.anim; if (ac && CL.Salute) ac.play('Salute', true); fireSalute(); }) });
-function fireSalute() { if (!FORT.guns) return; const guns = FORT.guns.slice(0, 4); guns.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = new THREE.Vector3(0, 0.62, 1.4); c.localToWorld(p); boom(p.x, p.z); const br = c.children.find((o) => o.geometry && o.geometry.type === 'CylinderGeometry' && o.position.z > 0.3); if (br) { br.position.z = 0.1; setTimeout(() => { br.position.z = 0.35; }, 500); } }, 600 + i * 900)); }
+function fireSalute() { if (!FORT.guns) return; const guns = FORT.guns.slice(0, 4); guns.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = c.userData.muzzle.clone(); c.localToWorld(p); boom(p.x, p.z); const br = c.userData.barrel; br.position.z = -0.25; setTimeout(() => { br.position.z = 0; }, 500); }, 600 + i * 900)); }
 TICKS.push(() => { if (FORT.g) FORT.g.visible = state.place === 'out' && !(Q.on && Q.phase === 'yard'); });
 
 /* ---------- Ned's story: Port Royal, August 1670 ---------- */
@@ -2052,9 +2057,7 @@ buildFort = function buildFort2() { if (FORT.ready) return; const g = new THREE.
   const band = (i, t0, t1, s0, s1, y0, y1, mat) => prism([at(s0, i, t0), at(s0, i, t1), at(s1, i, t1), at(s1, i, t0)], y0, y1, mat);
   const GATE = 3, gapT = (() => { const A = OCT1[GATE], B = OCT1[(GATE + 1) % 8], dz = B[1] - A[1]; return [(FC.C[1] - 1.5 - A[1]) / dz, (FC.C[1] + 1.5 - A[1]) / dz].sort((a, b) => a - b); })();
   FORT.guns = [];
-  const gun = (x, z, ry, y, big) => { const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); const car = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 1.3), wood); car.position.y = 0.32; c.add(car);
-    for (const sx of [-0.36, 0.36]) for (const sz of [-0.42, 0.42]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), wood); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.2, sz); c.add(w); }
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, big ? 0.24 : 0.2, big ? 2.2 : 1.9, 14), dark); br.rotation.x = Math.PI / 2; br.position.set(0, 0.62, 0.35); c.add(br); FORT.guns.push(c); return c; };
+  const gun = (x, z, ry, y, big) => { const c = cannon({ D: big ? 0.13 : 0.11, cal: big ? 22 : 21, wood: GUN_M.wood, iron: GUN_M.iron, fit: GUN_M.fit, rope: GUN_M.rope }); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); FORT.guns.push(c); return c; };   /* engine/cannon.js: the heavier guns on the two sea faces */
   for (let i = 0; i < 8; i++) {
     const segs = i === GATE ? [[0, gapT[0]], [gapT[1], 1]] : [[0, 1]];
     for (const [t0, t1] of segs) { band(i, t0, t1, FC.sIn, 1.0, 0, FC.top, stone); band(i, t0, t1, 0.985, 1.03, 0, 0.7, stoneL); }   /* rampart and its sloping foot */
@@ -2171,7 +2174,7 @@ GUNNER.splice(0, GUNNER.length,
   { who: 'You', text: 'Have the guns ever been fired?' },
   { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns for him.' }, { who: 'The gunner', text: 'Climb the ramp and watch the sea!', unlock: 'forts' });
 { const j = JOURNAL.find((p) => p.id === 'forts'); if (j) j.deeper = ['Fort Charles was the first, begun in 1655 around a round stone tower. In 1687 a visitor, John Taylor, described it with eight sides, 38 guns and a mortar, and the old tower used to store gunpowder. That is the fort in this game.', 'It was the only fort that survived the 1692 earthquake. Forts James, Carlisle and Rupert sank into the sea.', 'Over the next hundred years it was rebuilt in red brick, into the fort you can visit in Port Royal today.']; }
-const _fire = fireSalute; fireSalute = () => { if (!FORT.guns) return; const sea = FORT.guns.filter((c) => c.position.x > FC.C[0] + 4 && c.position.y > 1).slice(0, 5); sea.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = new THREE.Vector3(0, 0.62, 1.5); c.localToWorld(p); boom(p.x, p.z); }, 700 + i * 950)); };
+const _fire = fireSalute; fireSalute = () => { if (!FORT.guns) return; const sea = FORT.guns.filter((c) => c.position.x > FC.C[0] + 4 && c.position.y > 1).slice(0, 5); sea.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = c.userData.muzzle.clone(); c.localToWorld(p); boom(p.x, p.z); const br = c.userData.barrel; br.position.z = -0.25; setTimeout(() => { br.position.z = 0; }, 500); }, 700 + i * 950)); };   /* each gun runs in as it fires, then out again */
 
 /* ---------- a glowing speech mark over anyone you can talk to; the button becomes a round "talk" icon ---------- */
 const BUBBLE = cv(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, 'rgba(255,190,70,0.9)'); g.addColorStop(0.35, 'rgba(255,180,60,0.45)'); g.addColorStop(1, 'rgba(255,170,50,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); c.fillStyle = '#f6c45c'; c.strokeStyle = 'rgba(70,45,10,0.85)'; c.lineWidth = 3; c.beginPath(); c.arc(64, 64, 15, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#fff3d0'; c.beginPath(); c.arc(59, 59, 5, 0, Math.PI * 2); c.fill(); });

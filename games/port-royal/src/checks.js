@@ -11,6 +11,7 @@ import { sceneWarning } from '../../../engine/scene-warning.js';
    Every check prints into #autolog and puts its count in the page title (docs/TESTING.md, section 5). */
 import * as THREE from 'three';
 import { snapMeshes, auditPlace, auditWalk, headWatch } from '../../../engine/audit.js';
+import { auditBoatShell, auditBoatClear } from '../../../engine/audit-course.js';
 import { faceCheck, skinShape } from '../../../engine/faces.js';
 import { checkAll, hipRatio } from '../../../engine/checks.js';
 import { CL, isSeated, strideOf, WALKS, topSpeed } from '../../../engine/anim.js';
@@ -131,6 +132,7 @@ async function runAudit(A, q) {
   const ids = (q.get('p') || 'town,tavern,flashback,warehouse,sea,camp,yard').split(','), out = []; let count = 0;
   for (const id of ids) { const P = await goPlace(A, id); const r = placeAudit(A, P), n = r.floating.length + r.inside.length + r.stuck.length; count += n;
     out.push(`${id}: ${n} issues (${r.npcs} people, ${r.meshes} meshes, ${r.grid.cells} walkable cells)`); for (const l of [...r.floating, ...r.inside, ...r.stuck]) out.push('  ' + l); log(out); }
+  { const shell = [...auditBoatShell(A.scene), ...auditBoatClear(A.scene)]; count += shell.length; out.push(`boats: ${shell.length} issues`); for (const l of shell) out.push('  ' + l); }   /* every rowBoat's ribs, riser, thwarts and boards stay inside its planking (engine/audit-course.js), wherever it lies */
   out.unshift('audit: ' + count + ' issues'); log(out, 'AUDIT ' + count);
 }
 

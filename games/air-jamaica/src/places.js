@@ -551,11 +551,64 @@ function home() {
   for (let z = R.z0 + 0.5; z < R.z1; z += 0.5) box(W, 0.002, 0.01, solid(0xb8b0a0, 0.6), cx, 0.001, z, g);
   const paint = solid(0xcfe0c8, 0.9), trim = solid(0xf2efe6, 0.7), wood = solid(0x6a4630, 0.6), dark = solid(0x2a2522, 0.6);
   box(W, R.h, 0.1, paint, cx, R.h / 2, R.z0 - 0.05, g);
-  box(W, R.h, 0.1, paint, cx, R.h / 2, R.z1 + 0.05, g);
+  /* the front wall has a real doorway (owner, 5 December 2026: "the door has no opening"): wall to the left of it, wall to the right, a lintel over it,
+     and outside a porch floor and an evening backdrop, so you see out through it. The doorway runs from x -2.2 to -1.3 and is 2.1 m high. */
+  box(-2.2 - R.x0, R.h, 0.1, paint, (R.x0 - 2.2) / 2, R.h / 2, R.z1 + 0.05, g);
+  box(R.x1 + 1.3, R.h, 0.1, paint, (R.x1 - 1.3) / 2, R.h / 2, R.z1 + 0.05, g);
+  box(0.9, R.h - 2.1, 0.1, paint, -1.75, 2.1 + (R.h - 2.1) / 2, R.z1 + 0.05, g);
+  box(0.84, 0.02, 0.1, solid(0x9a9488, 0.7), -1.75, 0.01, R.z1 + 0.05, g);   /* the threshold */
+  for (const x of [-2.17, -1.33]) box(0.02, 2.1, 0.1, trim, x, 1.05, R.z1 + 0.05, g);   /* the sides of the opening, so the wall has a thickness */
+  box(0.84, 0.02, 0.1, trim, -1.75, 2.09, R.z1 + 0.05, g);
+  /* What is outside the front door (owner, 5 December 2026: "let what is seen outside be accurate"). A general Kingston house, made for the game, in the evening: a
+     veranda with a white iron grille and gate (the same white as the window grille), a front yard with a concrete path, a concrete block wall with an iron gate between
+     concrete columns (the National Library of Jamaica's photographs of Kingston and Spanish Town houses show metal and concrete fencing with a metal gate on concrete
+     columns), a hibiscus hedge, then the neighbours' zinc and concrete roofs, trees, a power pole with its wires, and the foothills of the Blue Mountains that stand
+     behind Kingston to the north. The door looks north; the sun has set to the west (left of the door), so the glow is at the left of the sky. */
+  const out = grp(g, 0, 0, R.z1), iron = solid(0xf2efe6, 0.55), ironD = solid(0x26302b, 0.6), conc = solid(0xa9a396, 0.9), wallC = solid(0xb6a784, 0.92), grass = solid(0x45573a, 1);
+  box(5, 0.04, 1.5, conc, -1.75, -0.02, 0.85, out);   /* the veranda floor */
+  box(32, 0.04, 5, grass, -1.75, -0.03, 4.15, out); box(1.0, 0.03, 4.4, solid(0x8f8a7e, 0.95), -1.75, -0.005, 3.8, out);   /* the front yard, a concrete path to the gate */
+  const bars = (x0, x1, z, h, step, mat, parent) => { for (let x = x0; x <= x1 + 0.001; x += step) box(0.018, h, 0.018, mat, x, h / 2, z, parent); };
+  const grille = grp(out, 0, 0, 0);
+  bars(-3.55, 0.05, 1.55, 2.3, 0.1, iron, grille); for (const y of [0.12, 1.2, 2.3]) box(3.62, 0.03, 0.03, iron, -1.75, y, 1.55, grille);   /* the front of the veranda: bars and three rails */
+  for (let x = -3.33; x < 0.05; x += 0.44) for (const r of [-1, 1]) { const d = box(0.3, 0.014, 0.014, iron, x, 1.75, 1.55, grille); d.rotation.z = r * Math.PI / 4; }   /* the crossed pattern between the rails */
+  for (const x of [-3.55, 0.05]) { box(0.03, 0.03, 1.5, iron, x, 2.3, 0.85, grille); box(0.03, 0.03, 1.5, iron, x, 1.2, 0.85, grille); for (let z = 0.1; z <= 1.5; z += 0.1) box(0.018, 2.3, 0.018, iron, x, 1.15, z, grille); }   /* the two ends, enclosed too */
+  for (const x of [-2.2, -1.3]) box(0.04, 2.3, 0.04, iron, x, 1.15, 1.55, grille);   /* the gate posts, in line with the front door */
+  box(0.05, 0.08, 0.03, solid(0x9a7a32, 0.4, 0.5), -1.38, 1.1, 1.58, grille);   /* a padlock */
+  const wallZ = 5.6, hedgeT = cv(1024, 96, (x, Wd, Hd) => { x.clearRect(0, 0, Wd, Hd); for (let i = 0; i < 520; i++) { const px = (i * 193) % Wd, py = 18 + ((i * 71) % (Hd - 22)); x.fillStyle = ["#2c4a2a", "#356036", "#244222", "#3c6a3a"][i % 4]; x.beginPath(); x.ellipse(px, py, 15, 9, ((i * 37) % 7) * 0.4, 0, 7); x.fill(); } for (let i = 0; i < 70; i++) { const px = (i * 227 + 40) % Wd, py = 24 + ((i * 59) % (Hd - 40)); x.fillStyle = i % 5 ? "#cf2f2a" : "#e8731c"; x.beginPath(); x.arc(px, py, 6, 0, 7); x.fill(); x.fillStyle = "#f3d27a"; x.beginPath(); x.arc(px, py, 1.6, 0, 7); x.fill(); } });
+  const hedgeM = new THREE.MeshStandardMaterial({ map: hedgeT, roughness: 1, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }); hedgeM.userData.noGlow = true;
+  const hedge = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 1.3), hedgeM); hedge.position.set(-2.2, 0.65, wallZ - 0.2); hedge.rotation.y = Math.PI; out.add(hedge);   /* the hibiscus hedge, in flower, along the inside of the wall */
+  box(6.5, 1.4, 0.18, wallC, -5.75, 0.7, wallZ, out); box(6.5, 1.4, 0.18, wallC, 2.25, 0.7, wallZ, out);   /* the concrete block wall, either side of the gate */
+  box(6.6, 0.05, 0.26, solid(0xcfc2a2, 0.9), -5.75, 1.425, wallZ, out); box(6.6, 0.05, 0.26, solid(0xcfc2a2, 0.9), 2.25, 1.425, wallZ, out);   /* its coping */
+  for (const x of [-2.35, -1.15]) { box(0.3, 1.7, 0.3, wallC, x, 0.85, wallZ, out); box(0.4, 0.06, 0.4, solid(0xcfc2a2, 0.9), x, 1.73, wallZ, out); }   /* the concrete columns and their caps */
+  bars(-2.1, -1.3, wallZ, 1.4, 0.1, ironD, out); for (const y of [0.15, 0.75, 1.38]) box(0.95, 0.03, 0.03, ironD, -1.7, y, wallZ, out);   /* the iron gate, shut */
+  const WB = 2048, HB = 512, ground = HB * 0.978, eye = ground - 1.5 * 56.9;
+  const dusk = cv(WB, HB, (x, Wd, Hd) => {
+    const h = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };   /* a steady pseudo random, so the picture is the same every time */
+    const sky = x.createLinearGradient(0, 0, 0, eye + 30); sky.addColorStop(0, "#2d2c5a"); sky.addColorStop(0.45, "#5b4a7c"); sky.addColorStop(0.75, "#b06a7a"); sky.addColorStop(1, "#e8a470"); x.fillStyle = sky; x.fillRect(0, 0, Wd, Hd);
+    const glow = x.createRadialGradient(Wd * 0.18, eye + 10, 10, Wd * 0.18, eye + 10, Wd * 0.4); glow.addColorStop(0, "rgba(255,190,100,0.65)"); glow.addColorStop(1, "rgba(255,190,100,0)"); x.fillStyle = glow; x.fillRect(0, 0, Wd, Hd);   /* the afterglow, west, at the left */
+    for (let i = 0; i < 26; i++) { x.fillStyle = i % 3 ? "rgba(255,170,150,0.16)" : "rgba(60,50,100,0.2)"; x.beginPath(); x.ellipse(h(i) * Wd, 60 + h(i + 50) * (eye - 160), 80 + h(i + 9) * 150, 5 + h(i + 3) * 8, 0, 0, 7); x.fill(); }   /* thin streaks of evening cloud */
+    const ridge = (base, a1, a2, a3, col, k) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, Hd); for (let px = 0; px <= Wd; px += 8) x.lineTo(px, base - a1 * Math.sin(px * 0.004 + k) - a2 * Math.sin(px * 0.011 + k * 2) - a3 * Math.sin(px * 0.029 + k * 3)); x.lineTo(Wd, Hd); x.fill(); };
+    ridge(eye - 125, 42, 20, 7, "#4b4a7c", 1);   /* the Blue Mountains, high and hazy */
+    ridge(eye - 62, 26, 12, 4, "#3a3a68", 4);   /* the foothills in front of them */
+    const mist = x.createLinearGradient(0, eye - 90, 0, eye + 20); mist.addColorStop(0, "rgba(220,170,170,0)"); mist.addColorStop(1, "rgba(235,180,150,0.5)"); x.fillStyle = mist; x.fillRect(0, eye - 90, Wd, 110);
+    for (let i = 0; i < 40; i++) {   /* the neighbours: concrete flat roofs and zinc roofs, a few windows lit */
+      const w = 70 + h(i) * 70, hh = 34 + h(i + 7) * 40, px = (i / 40) * Wd + h(i + 3) * 30 - 20, top = eye + 18 - hh;
+      x.fillStyle = ["#6a5a62", "#5a5668", "#716660", "#4e4c60"][i % 4]; x.fillRect(px, top, w, hh + 60);
+      if (i % 2) { x.fillStyle = "#4a4858"; x.beginPath(); x.moveTo(px - 4, top + 1); x.lineTo(px + w / 2, top - 22); x.lineTo(px + w + 4, top + 1); x.fill(); }   /* a zinc roof, pitched */
+      else { x.fillStyle = "#867a80"; x.fillRect(px - 3, top - 4, w + 6, 6); }   /* a concrete roof with its lip */
+      for (let k = 0; k < 3; k++) { x.fillStyle = h(i * 3 + k) > 0.55 ? "#f2c466" : "#2a2838"; x.fillRect(px + 10 + k * (w / 3.4), top + 14, 11, 14); }
+    }
+    for (let i = 0; i < 22; i++) { const px = h(i + 90) * Wd, ty = eye + 18; x.fillStyle = "#19241f"; for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(px + (k - 1.5) * 30, ty - 28 - h(i * 4 + k) * 18, 38, 26 + h(i + k) * 12, 0, 0, 7); x.fill(); } x.fillRect(px - 5, ty - 28, 10, 40); }   /* mango and breadfruit crowns, dark */
+    for (let i = 0; i < 9; i++) { const px = 120 + i * 220 + h(i + 130) * 80, ty = eye + 18; x.strokeStyle = "#241c18"; x.lineWidth = 7; x.beginPath(); x.moveTo(px, ty + 30); x.quadraticCurveTo(px + 14, ty - 80, px + 6, ty - 200); x.stroke(); x.strokeStyle = "#16241c"; x.lineWidth = 4; for (let f = 0; f < 9; f++) { const an = f / 9 * Math.PI * 2; x.beginPath(); x.moveTo(px + 6, ty - 200); x.quadraticCurveTo(px + 6 + Math.cos(an) * 45, ty - 200 + Math.sin(an) * 20 - 16, px + 6 + Math.cos(an) * 85, ty - 200 + Math.sin(an) * 42 + 10); x.stroke(); } }   /* coconut palms */
+    const pole = Wd * 0.62; x.fillStyle = "#1e1814"; x.fillRect(pole - 5, 120, 10, ground - 120); x.fillRect(pole - 46, 150, 92, 7); x.fillRect(pole - 34, 190, 68, 6);   /* a power pole and its crossarms */
+    x.strokeStyle = "rgba(20,16,20,0.85)"; x.lineWidth = 2; for (const [dx, y0] of [[-44, 153], [0, 153], [44, 153], [-32, 193], [32, 193]]) { x.beginPath(); x.moveTo(0, y0 + 20 + dx * 0.1); x.quadraticCurveTo(pole + dx, y0 + 26 + Math.abs(dx) * 0.1, Wd, y0 + 12 - dx * 0.1); x.stroke(); }   /* the wires across the sky */
+  });
+  const duskM = new THREE.MeshBasicMaterial({ map: dusk }); duskM.userData.noGlow = true;
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(36, 9), duskM); outside.position.set(-1.75, 4.3, R.z1 + 11); outside.rotation.y = Math.PI; g.add(outside);
   box(0.1, R.h, D, paint, R.x0 - 0.05, R.h / 2, cz, g);
   box(0.1, R.h, D, paint, R.x1 + 0.05, R.h / 2, cz, g);
   box(W, 0.06, D, trim, cx, R.h, cz, g);
-  for (const [x, z, w, d] of [[cx, R.z0, W, 0.02], [cx, R.z1, W, 0.02], [R.x0, cz, 0.02, D], [R.x1, cz, 0.02, D]]) box(w, 0.1, d, trim, x, 0.05, z, g);
+  for (const [x, z, w, d] of [[cx, R.z0, W, 0.02], [(R.x0 - 2.2) / 2, R.z1, -2.2 - R.x0, 0.02], [(R.x1 - 1.3) / 2, R.z1, R.x1 + 1.3, 0.02], [R.x0, cz, 0.02, D], [R.x1, cz, 0.02, D]]) box(w, 0.1, d, trim, x, 0.05, z, g);   /* the skirting stops at the doorway */
   /* the window on the left wall: glass louvres, half open, with a white grille in front and the evening outside */
   const ev = new THREE.MeshBasicMaterial({ color: 0x5a4a78 }); ev.userData.noGlow = true;
   box(0.02, 1.1, 1.3, ev, R.x0 + 0.01, 1.55, 0.2, g);
@@ -563,14 +616,47 @@ function home() {
   for (let i = 0; i <= 6; i++) box(0.02, 1.12, 0.02, trim, R.x0 + 0.13, 1.55, 0.2 - 0.65 + i * (1.3 / 6), g);
   for (let i = 0; i <= 4; i++) box(0.02, 0.02, 1.32, trim, R.x0 + 0.13, 1.0 + i * 0.275, 0.2, g);
   /* the sofa against the back wall, the low table, the television on its stand, a lamp, pictures */
-  const sofa = grp(g, 0.2, 0, -1.75), cloth = solid(0x7a3a3a, 0.95);
-  box(2.0, 0.42, 0.8, cloth, 0, 0.21, 0, sofa); box(2.0, 0.5, 0.18, cloth, 0, 0.62, -0.31, sofa);
-  for (const x of [-0.92, 0.92]) box(0.18, 0.6, 0.8, cloth, x, 0.3, 0, sofa);
+  /* sofa and armchair, one set in teal (owner, 5 December 2026: "the room itself could have a little more detail like the couches and the cushions and the
+     rug looks too much like the couches"): a wooden-legged frame, loose seat cushions with a seam between, rolled arms, a buttoned back, piping. Each is ONE group
+     with its parts inside it, so the audit never compares a cushion with the seat it rests on (CLAUDE.md rule 8). The seat top stays at 0.42 m for the people who sit. */
+  const upholster = (grpOut, { w, d = 0.8, arm = 0.18, seats = 1, buttons = 3 }) => {
+    const frame = solid(0x1f4a4e, 0.92), seatC = solid(0x2d686c, 0.95), backC = solid(0x28606a, 0.95), pipe = solid(0x17383c, 0.9), btn = solid(0x12302f, 0.6), inner = w - 2 * arm;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.028, 0.02, 0.08, wood, sx * (w / 2 - 0.07), 0.04, sz * (d / 2 - 0.07), grpOut, 8);   /* turned wooden feet */
+    box(w, 0.18, d, frame, 0, 0.17, 0, grpOut);   /* the base */
+    const cw = inner / seats - 0.012;
+    for (let i = 0; i < seats; i++) {
+      const x = -inner / 2 + (i + 0.5) * (inner / seats);
+      box(cw, 0.16, d - 0.18, seatC, x, 0.34, 0.09, grpOut);   /* a loose seat cushion, top at 0.42 */
+      box(cw, 0.014, 0.014, pipe, x, 0.415, d / 2 - 0.005, grpOut); box(cw, 0.014, 0.014, pipe, x, 0.275, d / 2 - 0.005, grpOut);   /* piping on its front edge, top and bottom */
+    }
+    for (const sx of [-1, 1]) {
+      box(arm, 0.36, d, frame, sx * (w / 2 - arm / 2), 0.44, 0, grpOut);   /* the arm */
+      const roll = cyl(arm * 0.5, arm * 0.5, d, seatC, sx * (w / 2 - arm / 2), 0.62, 0, grpOut, 12); roll.rotation.x = Math.PI / 2;   /* its rolled top */
+    }
+    box(inner, 0.5, 0.18, backC, 0, 0.67, -d / 2 + 0.09, grpOut);   /* the back */
+    const top = cyl(0.09, 0.09, inner, backC, 0, 0.92, -d / 2 + 0.09, grpOut, 12); top.rotation.z = Math.PI / 2;   /* its rolled top */
+    box(inner, 0.012, 0.012, pipe, 0, 0.45, -d / 2 + 0.185, grpOut);   /* a seam where the back meets the seat */
+    for (let c = 0; c < buttons; c++) for (const y of [0.58, 0.76]) { const b = cyl(0.016, 0.016, 0.012, btn, -inner / 2 + (c + 0.5) * (inner / buttons), y, -d / 2 + 0.186, grpOut, 8); b.rotation.x = Math.PI / 2; }   /* the buttons */
+  };
+  const sofa = grp(g, 0.2, 0, -1.75);
+  upholster(sofa, { w: 2.0, d: 0.8, arm: 0.18, seats: 2, buttons: 4 });
+  /* throw cushions on the free end of the sofa (Aunt Marcia sits at the other), a folded blanket on the left arm: patterned, not plain squares */
+  const throwTex = (draw) => { const m = new THREE.MeshStandardMaterial({ map: cv(64, 64, draw), roughness: 0.95 }); return m; };
+  const cushionA = throwTex((x, W, H) => { x.fillStyle = "#d89a2a"; x.fillRect(0, 0, W, H); x.strokeStyle = "#f4e2b0"; x.lineWidth = 3; x.strokeRect(5, 5, W - 10, H - 10); x.fillStyle = "#8a3a20"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { x.beginPath(); x.moveTo(14 + i * 18, 20 + j * 18 + 7); x.lineTo(23 + i * 18, 20 + j * 18); x.lineTo(32 + i * 18, 20 + j * 18 + 7); x.lineTo(23 + i * 18, 20 + j * 18 + 14); x.closePath(); x.fill(); } });
+  const cushionB = throwTex((x, W, H) => { x.fillStyle = "#efe6cf"; x.fillRect(0, 0, W, H); x.fillStyle = "#2a4a78"; for (let i = 0; i < 5; i++) x.fillRect(0, 6 + i * 13, W, 5); x.fillStyle = "#c8452a"; for (let i = 0; i < 5; i++) x.fillRect(0, 12 + i * 13, W, 2); });
+  for (const [x, z, rz, m] of [[0.6, -0.13, 0.07, cushionA], [0.22, -0.11, -0.05, cushionB]]) { const cu = box(0.38, 0.36, 0.12, m, x, 0.61, z, sofa); cu.rotation.x = -0.2; cu.rotation.z = rz; cu.userData.rests = true; }   /* userData.rests: the audit checks it does not sink into the seat or back (engine/audit.js) */
+  const blanket = throwTex((x, W, H) => { x.fillStyle = "#e8dcc0"; x.fillRect(0, 0, W, H); x.fillStyle = "#a8452a"; x.fillRect(0, 8, W, 6); x.fillRect(0, 50, W, 6); x.fillStyle = "#2f5f62"; x.fillRect(0, 18, W, 3); x.fillRect(0, 43, W, 3); });
+  for (const bl of [box(0.2, 0.03, 0.46, blanket, -0.91, 0.715, 0.0, sofa), box(0.03, 0.26, 0.46, blanket, -1.025, 0.595, 0.0, sofa), box(0.03, 0.14, 0.46, blanket, -0.795, 0.655, 0.0, sofa)]) bl.userData.rests = true;   /* a blanket draped over the left arm: across the top and down both sides */
   wall(Q, -0.85, -2.2, 1.25, -1.33);
-  const table = grp(g, 0.35, 0, -0.55);
+  const table = grp(g, 0.35, 0, -0.45);   /* centred on the rug; 10 cm further from the sofa than before, so the way past it into the far corner is wide enough to walk (the audit, 5 December 2026) */
   box(1.1, 0.04, 0.6, wood, 0, 0.43, 0, table);
   for (const [x, z] of [[-0.5, -0.25], [0.5, -0.25], [-0.5, 0.25], [0.5, 0.25]]) box(0.04, 0.42, 0.04, wood, x, 0.21, z, table);
-  wall(Q, -0.25, -0.88, 0.95, -0.22);
+  /* on the table, inside its group: a lace doily with a glass vase of flowers, and two magazines */
+  cyl(0.15, 0.15, 0.006, solid(0xf4eedc, 0.95), 0.38, 0.453, 0.14, table, 16);
+  cyl(0.045, 0.06, 0.16, solid(0x7fb4b8, 0.3), 0.38, 0.536, 0.14, table, 12).userData.rests = true;
+  for (const [dx, dz, h, c] of [[-0.03, 0.0, 0.22, 0xd8322a], [0.03, 0.02, 0.26, 0xf2c230], [0.0, -0.03, 0.2, 0xf4f0e6], [0.04, -0.02, 0.24, 0xe8742b], [-0.04, 0.03, 0.27, 0xd8322a]]) { cyl(0.004, 0.004, h, solid(0x3f7a3a, 0.8), 0.38 + dx, 0.6 + h / 2 - 0.06 + 0.0, 0.14 + dz, table, 5); const f = new THREE.Mesh(new THREE.SphereGeometry(0.033, 8, 6), solid(c, 0.8)); f.position.set(0.38 + dx * 1.6, 0.6 + h - 0.06, 0.14 + dz * 1.6); table.add(f); }
+  box(0.3, 0.012, 0.22, solid(0xd8b060, 0.8), -0.38, 0.456, 0.1, table); box(0.28, 0.012, 0.2, solid(0x5a86a8, 0.8), -0.37, 0.468, 0.11, table).rotation.y = 0.2;
+  wall(Q, -0.25, -0.78, 0.95, -0.12);
   const tv = grp(g, 2.2, 0, 0.3);
   box(0.45, 0.55, 1.3, wood, 0, 0.275, 0, tv); box(0.08, 0.5, 0.85, dark, -0.05, 0.84, 0, tv);
   const screen = new THREE.MeshBasicMaterial({ color: 0x334455 }); box(0.01, 0.42, 0.76, screen, -0.1, 0.84, 0, tv);
@@ -578,20 +664,76 @@ function home() {
   const lampL = new THREE.PointLight(0xffd8a0, 2.2, 7, 1.4); lampL.position.set(-1.6, 2.0, -1.4); g.add(lampL);
   cyl(0.12, 0.16, 0.25, solid(0xf2e6c8, 0.8), -1.6, 2.45, -1.4, g, 12); /* the ceiling light's shade */
   cyl(0.012, 0.012, 0.12, solid(0x2a2a2a, 0.6), -1.6, 2.63, -1.4, g, 6); /* the flex it hangs from, up to the ceiling */
-  for (const [x, w, c] of [[-0.9, 0.5, 0x3a6a9a], [-0.2, 0.35, 0x8a4a3a], [0.5, 0.45, 0x4a7a4a]]) { box(w + 0.06, w * 0.75 + 0.06, 0.02, wood, x, 1.75, R.z0 + 0.01, g); box(w, w * 0.75, 0.01, solid(c, 0.8), x, 1.75, R.z0 + 0.025, g); }
+  /* pictures on the back wall, painted so they read as pictures (owner, 5 December 2026: "let them actually look like pictures please"; they were
+     plain squares of colour, and the first jet's frame overlapped two of them): the Blue Mountains, a doctor bird on a hibiscus, a beach with a
+     fishing canoe, each in a wooden frame with a pale mount, spaced along the wall over the sofa with the first jet in the middle */
+  const picture = (draw, w, h, x, y) => {
+    box(w + 0.07, h + 0.07, 0.025, wood, x, y, R.z0 + 0.0125, g);   /* the frame */
+    box(w + 0.02, h + 0.02, 0.006, solid(0xf2ecdc, 0.9), x, y, R.z0 + 0.027, g);   /* the mount */
+    const pm = new THREE.MeshStandardMaterial({ map: cv(256, Math.round(256 * h / w), draw), roughness: 0.55 }); pm.userData.noGlow = true;
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.04, h - 0.04), pm); pic.position.set(x, y, R.z0 + 0.031); g.add(pic);
+  };
+  /* the Blue Mountains: blue ridges one behind the other, a few clouds on the peaks, green hills and a red-roofed house in front */
+  picture((x, W, H) => {
+    const sk = x.createLinearGradient(0, 0, 0, H * 0.6); sk.addColorStop(0, "#7fb2de"); sk.addColorStop(1, "#e8eef0"); x.fillStyle = sk; x.fillRect(0, 0, W, H);
+    const ridge = (y0, amp, f, ph, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W; i += 4) x.lineTo(i, y0 - amp * (0.6 * Math.sin(i * f + ph) + 0.4 * Math.sin(i * f * 2.3 + ph * 1.7))); x.lineTo(W, H); x.closePath(); x.fill(); };
+    ridge(H * 0.42, 22, 0.021, 1.2, "#6f86a8"); ridge(H * 0.5, 18, 0.03, 2.4, "#55708f");
+    x.fillStyle = "rgba(255,255,255,0.75)"; for (const [cx, cy, r] of [[70, H * 0.26, 16], [92, H * 0.24, 12], [180, H * 0.3, 14]]) { x.beginPath(); x.ellipse(cx, cy, r * 2, r * 0.7, 0, 0, 7); x.fill(); }
+    ridge(H * 0.66, 14, 0.04, 0.3, "#4f7a46"); ridge(H * 0.8, 9, 0.05, 3.1, "#6a9a4c");
+    x.fillStyle = "#f0e6d0"; x.fillRect(150, H * 0.71, 26, 16); x.fillStyle = "#b8432e"; x.beginPath(); x.moveTo(146, H * 0.71); x.lineTo(163, H * 0.71 - 10); x.lineTo(180, H * 0.71); x.closePath(); x.fill();
+    x.fillStyle = "#3a5a30"; for (const tx of [40, 58, 210, 228]) { x.beginPath(); x.arc(tx, H * 0.78, 9, 0, 7); x.fill(); }
+  }, 0.5, 0.36, -1.3, 1.72);
+  /* a doctor bird (the streamertail, Jamaica's national bird) by a red hibiscus: green body, black head, red bill, two long tail streamers */
+  picture((x, W, H) => {
+    x.fillStyle = "#efe6cf"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#5a4630"; x.lineWidth = 6; x.beginPath(); x.moveTo(0, H * 0.78); x.quadraticCurveTo(W * 0.5, H * 0.66, W, H * 0.84); x.stroke();
+    x.fillStyle = "#3f7a3a"; for (const [lx, ly, a] of [[50, H * 0.76, -0.5], [160, H * 0.75, 0.5], [215, H * 0.82, -0.3]]) { x.save(); x.translate(lx, ly); x.rotate(a); x.beginPath(); x.ellipse(0, 0, 30, 12, 0, 0, 7); x.fill(); x.restore(); }
+    const hx = 178, hy = H * 0.66; x.fillStyle = "#d42a2a"; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; x.beginPath(); x.ellipse(hx + Math.cos(a) * 24, hy + Math.sin(a) * 24, 25, 16, a, 0, 7); x.fill(); }
+    x.fillStyle = "#f2d040"; x.fillRect(hx - 3, hy - 40, 6, 40);
+    x.save(); x.translate(100, H * 0.36); x.scale(2.1, 2.1);
+    x.strokeStyle = "#1a2a20"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(-14, 6); x.quadraticCurveTo(-44, 30, -50, 70); x.moveTo(-12, 8); x.quadraticCurveTo(-34, 36, -34, 76); x.stroke();
+    x.fillStyle = "#2f9a4a"; x.beginPath(); x.ellipse(0, 0, 21, 11, -0.35, 0, 7); x.fill();
+    x.fillStyle = "#1e6a34"; x.beginPath(); x.ellipse(-3, -3, 17, 6, -0.8, 0, 7); x.fill();
+    x.fillStyle = "#14161a"; x.beginPath(); x.arc(17, -9, 8, 0, 7); x.fill();
+    x.fillStyle = "#d8322a"; x.beginPath(); x.moveTo(24, -11); x.lineTo(46, -5); x.lineTo(24, -6); x.closePath(); x.fill();
+    x.fillStyle = "#fff"; x.beginPath(); x.arc(19, -11, 1.6, 0, 7); x.fill();
+    x.restore();
+  }, 0.35, 0.44, -0.6, 1.72);
+  /* a beach: blue sea, a white line of surf, sand, two coconut palms and a painted fishing canoe drawn up */
+  picture((x, W, H) => {
+    const sk = x.createLinearGradient(0, 0, 0, H * 0.45); sk.addColorStop(0, "#5aa0d8"); sk.addColorStop(1, "#d8ecf2"); x.fillStyle = sk; x.fillRect(0, 0, W, H);
+    const se = x.createLinearGradient(0, H * 0.45, 0, H * 0.68); se.addColorStop(0, "#1f6fa0"); se.addColorStop(1, "#3fb0b8"); x.fillStyle = se; x.fillRect(0, H * 0.45, W, H * 0.23);
+    x.fillStyle = "#ffffff"; x.fillRect(0, H * 0.67, W, 3); x.fillStyle = "#ead9a6"; x.fillRect(0, H * 0.68, W, H * 0.32);
+    x.fillStyle = "#c33a2a"; x.beginPath(); x.moveTo(120, H * 0.82); x.lineTo(210, H * 0.82); x.lineTo(196, H * 0.9); x.lineTo(128, H * 0.9); x.closePath(); x.fill(); x.fillStyle = "#f2d040"; x.fillRect(124, H * 0.82, 82, 3);
+    for (const [px, lean] of [[40, 0.25], [70, -0.15]]) { x.strokeStyle = "#7a5a3a"; x.lineWidth = 5; x.beginPath(); x.moveTo(px, H * 0.92); x.quadraticCurveTo(px + lean * 40, H * 0.55, px + lean * 70, H * 0.25); x.stroke();
+      const tx = px + lean * 70, ty = H * 0.25; x.strokeStyle = "#2f7a34"; x.lineWidth = 4; for (let k = 0; k < 7; k++) { const a = -Math.PI + (k / 6) * Math.PI; x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(tx + Math.cos(a) * 22, ty - 14 + Math.sin(a) * 6, tx + Math.cos(a) * 38, ty + 10); x.stroke(); } }
+  }, 0.45, 0.34, 0.95, 1.72);
   /* the room furnished (owner, 30 November 2026: "inside the house.. more detail too.. why would someone be standing in the corner? perhaps they could be sitting"):
      a rug under the table, an armchair and a stool, a sideboard with a lamp, photographs and a plant, a bookshelf, curtains, a ceiling fan, a doorway
      with its door, a clock, a framed picture of the first jet, and cushions on the sofa. Mum and Aunt Marcia sit (below). */
-  { const rugTex = cv(128, 128, (x, Wd, Hd) => { x.fillStyle = "#8a3a30"; x.fillRect(0, 0, Wd, Hd); x.strokeStyle = "#e2c070"; x.lineWidth = 6; x.strokeRect(8, 8, Wd - 16, Hd - 16); x.lineWidth = 2; x.strokeStyle = "#d9d0b0"; x.strokeRect(20, 20, Wd - 40, Hd - 40);
-      x.fillStyle = "#3a5a7a"; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(32 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20); x.lineTo(52 + i * 20, 24 + j * 20 + 10); x.lineTo(42 + i * 20, 24 + j * 20 + 20); x.closePath(); x.fill(); } });
+  { /* a woven rug, clearly not the sofa: a rust field, a navy and cream border, a diamond medallion and fringe at both ends */
+    const rugTex = cv(256, 180, (x, Wd, Hd) => {
+      x.fillStyle = "#b5522f"; x.fillRect(0, 0, Wd, Hd);
+      x.fillStyle = "#1f2f58"; x.fillRect(0, 0, Wd, 14); x.fillRect(0, Hd - 14, Wd, 14); x.fillRect(0, 0, 14, Hd); x.fillRect(Wd - 14, 0, 14, Hd);
+      x.strokeStyle = "#efe2bd"; x.lineWidth = 3; x.strokeRect(20, 20, Wd - 40, Hd - 40); x.lineWidth = 1.5; x.strokeStyle = "#d9a441"; x.strokeRect(27, 27, Wd - 54, Hd - 54);
+      x.fillStyle = "#efe2bd"; for (let i = 0; i < 22; i++) { x.fillRect(4 + i * 11.4, 5, 5, 4); x.fillRect(4 + i * 11.4, Hd - 9, 5, 4); } for (let j = 0; j < 14; j++) { x.fillRect(5, 4 + j * 12, 4, 5); x.fillRect(Wd - 9, 4 + j * 12, 4, 5); }
+      const cx = Wd / 2, cy = Hd / 2; x.fillStyle = "#1f2f58"; x.beginPath(); x.moveTo(cx, cy - 56); x.lineTo(cx + 78, cy); x.lineTo(cx, cy + 56); x.lineTo(cx - 78, cy); x.closePath(); x.fill();
+      x.fillStyle = "#efe2bd"; x.beginPath(); x.moveTo(cx, cy - 42); x.lineTo(cx + 58, cy); x.lineTo(cx, cy + 42); x.lineTo(cx - 58, cy); x.closePath(); x.fill();
+      x.fillStyle = "#b5522f"; x.beginPath(); x.moveTo(cx, cy - 26); x.lineTo(cx + 36, cy); x.lineTo(cx, cy + 26); x.lineTo(cx - 36, cy); x.closePath(); x.fill();
+      x.fillStyle = "#d9a441"; x.beginPath(); x.arc(cx, cy, 8, 0, 7); x.fill();
+      x.fillStyle = "#d9a441"; for (const [px, py] of [[48, 48], [Wd - 48, 48], [48, Hd - 48], [Wd - 48, Hd - 48]]) { x.beginPath(); x.moveTo(px, py - 10); x.lineTo(px + 10, py); x.lineTo(px, py + 10); x.lineTo(px - 10, py); x.closePath(); x.fill(); }
+      for (let n = 0; n < 900; n++) { x.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.05)" : "rgba(255,240,200,0.05)"; x.fillRect(Math.random() * Wd, Math.random() * Hd, 2, 1); }   /* the weave */
+    });
     box(2.4, 0.012, 1.7, new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 }), 0.3, 0.006, -0.45, g);
-    for (const [x, y, z, c] of [[-0.6, 0.55, -1.7, 0xe0a030], [-0.2, 0.55, -1.72, 0x3a6a9a], [0.95, 0.55, -1.7, 0xb0463a]]) { const cu = box(0.38, 0.36, 0.12, solid(c, 0.95), x + 0.2, y, z, g); cu.rotation.x = -0.2; cu.rotation.z = (x > 0 ? -1 : 1) * 0.1; }   /* cushions on the sofa */
+    const fringe = new THREE.MeshStandardMaterial({ map: cv(8, 64, (x, Wd, Hd) => { x.fillStyle = "#efe2bd"; x.fillRect(0, 0, Wd, Hd); x.fillStyle = "#c9b98c"; for (let n = 0; n < 32; n++) x.fillRect(0, n * 2, Wd, 1); }), roughness: 1 });
+    for (const sx of [-1, 1]) box(0.09, 0.006, 1.64, fringe, 0.3 + sx * 1.245, 0.003, -0.45, g);   /* the fringe */
     /* an armchair by the table, facing the sofa (Mum sits in it) and a stool */
-    const arm = grp(g, 1.35, 0, -0.15); arm.rotation.y = -Math.PI / 2 - 0.2;
-    box(0.78, 0.4, 0.78, solid(0x7a3a3a, 0.95), 0, 0.2, 0, arm); box(0.78, 0.55, 0.16, solid(0x7a3a3a, 0.95), 0, 0.62, -0.31, arm); for (const x of [-0.37, 0.37]) box(0.12, 0.52, 0.78, solid(0x6a3030, 0.95), x, 0.3, 0, arm);
-    for (const [x, z] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) box(0.05, 0.1, 0.05, wood, x, 0.05, z, arm);
-    wall(Q, 0.9, -0.6, 1.8, 0.32);
-    const stool = grp(g, -1.5, 0, 0.6); box(0.38, 0.05, 0.38, solid(0xcfa86a, 0.8), 0, 0.42, 0, stool); for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) box(0.03, 0.4, 0.03, wood, x, 0.2, z, stool); wall(Q, -1.72, 0.38, -1.28, 0.82);
+    /* the single seater on the left of the room, turned to face the television on the right wall (owner, 5 December 2026: "the tv behind the couch doesnt make sense", then "just change the side and direction of the single seater chair to face the tv"; it stood on the television's side, with its back to it) */
+    const ARMAT = [-1.45, 0.0], ARMYAW = Math.atan2(2.1 - ARMAT[0], 0.3 - ARMAT[1]);
+    const arm = grp(g, ARMAT[0], 0, ARMAT[1]); arm.rotation.y = ARMYAW;
+    upholster(arm, { w: 0.78, d: 0.78, arm: 0.12, seats: 1, buttons: 2 });
+    wall(Q, -1.9, -0.45, -1.0, 0.45);
+    const stool = grp(g, -1.2, 0, -1.9); box(0.38, 0.05, 0.38, solid(0xcfa86a, 0.8), 0, 0.42, 0, stool); for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) box(0.03, 0.4, 0.03, wood, x, 0.2, z, stool); wall(Q, -1.42, -2.12, -0.98, -1.68);
     /* a sideboard against the right wall by the television: a lamp with a shade, framed photographs, a plant in a pot */
     const sb = grp(g, R.x1 - 0.3, 0, 1.55); box(0.45, 0.8, 1.2, wood, 0, 0.4, 0, sb); for (const z of [-0.3, 0.3]) box(0.01, 0.6, 0.5, solid(0x5a3a28, 0.6), -0.23, 0.42, z, sb);
     cyl(0.04, 0.06, 0.28, solid(0xcfd8e0, 0.4), 0, 0.94, 0.4, sb, 10); cyl(0.12, 0.17, 0.2, new THREE.MeshBasicMaterial({ color: 0xf6e7c0 }), 0, 1.18, 0.4, sb, 14).userData.glow = true;
@@ -602,16 +744,34 @@ function home() {
     const bs = grp(g, 2.15, 0, R.z0 + 0.2); box(0.9, 1.7, 0.3, wood, 0, 0.85, 0, bs); for (let r = 0; r < 4; r++) { box(0.86, 0.02, 0.28, solid(0x5a3a28, 0.6), 0, 0.3 + r * 0.4, 0.01, bs); let bx0 = -0.4; for (let k = 0; k < 9; k++) { const w = 0.03 + ((k * 7 + r * 3) % 4) * 0.008, h = 0.24 + ((k * 5 + r) % 3) * 0.04; box(w, h, 0.2, solid([0x8a3a3a, 0x3a5a8a, 0x4a7a4a, 0xc89a3a, 0x6a4a7a][(k + r) % 5], 0.85), bx0 + w / 2, 0.32 + r * 0.4 + h / 2, 0.02, bs); bx0 += w + 0.012; } }
     wall(Q, 1.7, R.z0, 2.6, R.z0 + 0.4);
     /* curtains at the window, a ceiling fan, a clock, the first jet in a frame over the sofa */
-    for (const z of [-0.65, 1.05]) box(0.05, 1.5, 0.3, solid(0xc2a45a, 0.95), R.x0 + 0.12, 1.45, z + 0.2 + (z < 0 ? 0 : 0), g);
-    box(0.03, 0.03, 1.7, solid(0x3a3a3a, 0.5), R.x0 + 0.12, 2.22, 0.2, g);
+    /* two panels, one each side of the window (it spans z -0.45 to 0.85), hung from a pole that reaches past both (owner, 5 December 2026: "curtain on the left not on the pole") */
+    const pleat = [solid(0xae9040, 0.95), solid(0xc2a45a, 0.95)], poleM = solid(0x3a3a3a, 0.5), brass = solid(0x9a7a32, 0.4, 0.5);
+    for (const [z0c, dir] of [[-0.5, -1], [0.9, 1]]) for (let k = 0; k < 4; k++) {
+      const zz = z0c + dir * (0.0375 + k * 0.075);
+      box(0.05, 1.5, 0.075, pleat[k % 2], R.x0 + 0.12 + (k % 2) * 0.03, 1.45, zz, g);   /* pleated: strips in two shades, every other one standing out */
+      box(0.045, 0.045, 0.03, brass, R.x0 + 0.12, 2.22, zz, g);   /* a ring on the pole for each strip */
+    }
+    box(0.03, 0.03, 2.2, poleM, R.x0 + 0.12, 2.22, 0.2, g);
+    for (const z of [-0.9, 1.3]) { const fin = cyl(0.03, 0.03, 0.05, brass, R.x0 + 0.12, 2.22, z, g, 10); fin.rotation.x = Math.PI / 2; box(0.1, 0.02, 0.02, poleM, R.x0 + 0.07, 2.22, z + (z < 0 ? 0.05 : -0.05), g); }   /* an end cap and a bracket to the wall at each end */
     const fan = grp(g, 0.5, R.h - 0.18, 0.6); cyl(0.03, 0.03, 0.18, dark, 0, 0.09, 0, fan, 8); cyl(0.12, 0.12, 0.08, dark, 0, 0, 0, fan, 12); for (let i = 0; i < 4; i++) { const bl = box(0.55, 0.012, 0.11, solid(0xb08a58, 0.7), 0.3, 0, 0, fan); const bg = grp(fan, 0, 0, 0); bg.rotation.y = i * Math.PI / 2; bg.add(bl); } fan.userData.spin = true; Q.tickers.push((t) => { fan.rotation.y = t * 1.2; });
     const clk = cv(64, 64, (x) => { x.fillStyle = "#f6f0e0"; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.strokeStyle = "#3a2a20"; x.lineWidth = 3; x.stroke(); x.lineWidth = 3; x.beginPath(); x.moveTo(32, 32); x.lineTo(32, 12); x.moveTo(32, 32); x.lineTo(46, 36); x.stroke(); });
     const cm = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), new THREE.MeshBasicMaterial({ map: clk })); cm.position.set(R.x1 - 0.01, 1.9, 0.2); cm.rotation.y = -Math.PI / 2; cm.userData.noGlow = true; g.add(cm);
     const jetPic = cv(128, 80, (x, Wd, Hd) => { const sk = x.createLinearGradient(0, 0, 0, Hd); sk.addColorStop(0, "#5f9fdc"); sk.addColorStop(1, "#cfe3f3"); x.fillStyle = sk; x.fillRect(0, 0, Wd, Hd); x.fillStyle = "#f4f2ea"; x.fillRect(18, 36, 90, 9); x.fillStyle = "#f2c230"; x.fillRect(20, 37, 84, 2); x.fillStyle = "#e8742b"; x.fillRect(20, 40, 84, 2); x.beginPath(); x.moveTo(18, 36); x.lineTo(10, 18); x.lineTo(22, 18); x.lineTo(30, 36); x.fill(); x.fillStyle = "#d9531b"; x.beginPath(); x.arc(16, 24, 3, 0, 7); x.fill(); });
-    box(0.64, 0.44, 0.03, wood, 0.15, 1.75, R.z0 + 0.012, g); const jp = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.36), new THREE.MeshBasicMaterial({ map: jetPic })); jp.position.set(0.15, 1.75, R.z0 + 0.03); jp.userData.noGlow = true; g.add(jp);
+    box(0.64, 0.44, 0.03, wood, 0.2, 1.75, R.z0 + 0.015, g); box(0.59, 0.39, 0.006, solid(0xf2ecdc, 0.9), 0.2, 1.75, R.z0 + 0.033, g); const jpm = new THREE.MeshStandardMaterial({ map: jetPic, roughness: 0.55 }); jpm.userData.noGlow = true; const jp = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), jpm); jp.position.set(0.2, 1.75, R.z0 + 0.037); g.add(jp);
     /* the doorway on the front wall, where Mum comes in: a frame, the door standing open, a mat */
     box(0.06, 2.1, 0.06, trim, -2.2, 1.05, R.z1 - 0.01, g); box(0.06, 2.1, 0.06, trim, -1.3, 1.05, R.z1 - 0.01, g); box(0.96, 0.06, 0.06, trim, -1.75, 2.1, R.z1 - 0.01, g);
-    const door = box(0.04, 2.0, 0.86, solid(0x8a5a38, 0.7), -2.2, 1.0, R.z1 - 0.5, g); door.rotation.y = 0; box(0.7, 0.012, 0.45, solid(0x3a4a3a, 0.98), -1.75, 0.007, R.z1 - 0.3, g); }
+    /* the door: one group, hinged at the frame, a leaf with raised panels on both faces, a brass handle and three hinges (owner, 5 December 2026: "what are these?"
+       it had been a flat brown slab and a flat green rectangle). The leaf runs from the hinge (local z 0) into the room (z -0.86). */
+    const dw = solid(0x7a4a2c, 0.72), dp = solid(0x8c5a36, 0.66), door = grp(g, -2.2, 0, R.z1 - 0.07);
+    box(0.04, 2.0, 0.86, dw, 0, 1.0, -0.43, door);   /* the leaf */
+    for (const sx of [-1, 1]) for (const zc of [-0.23, -0.63]) for (const [yc, hh] of [[0.45, 0.55], [1.1, 0.55], [1.68, 0.4]]) box(0.012, hh, 0.27, dp, sx * 0.026, yc, zc, door);   /* raised panels, two columns by three rows, each face */
+    for (const sx of [-1, 1]) { const kn = cyl(0.026, 0.026, 0.02, brass, sx * 0.055, 1.0, -0.76, door, 12); kn.rotation.z = Math.PI / 2; const rs = cyl(0.045, 0.045, 0.006, brass, sx * 0.034, 1.0, -0.76, door, 12); rs.rotation.z = Math.PI / 2; }   /* a round brass knob and its plate, each side */
+    const sp = cyl(0.008, 0.008, 0.1, brass, 0, 1.0, -0.76, door, 8); sp.rotation.z = Math.PI / 2;   /* the spindle through the leaf */
+    for (const yh of [0.25, 1.0, 1.75]) box(0.052, 0.1, 0.03, brass, 0, yh, -0.015, door);   /* three hinges on the hinge edge */
+    /* the doormat: coir with a dark border and WELCOME, painted on a canvas */
+    const matT = cv(128, 80, (x, Wd, Hd) => { x.fillStyle = "#a88a58"; x.fillRect(0, 0, Wd, Hd); for (let i = 0; i < 260; i++) { x.fillStyle = i % 3 ? "#947646" : "#bba070"; x.fillRect((i * 37) % Wd, (i * 53) % Hd, 2, 1); } x.strokeStyle = "#3e2a1a"; x.lineWidth = 5; x.strokeRect(4, 4, Wd - 8, Hd - 8); x.fillStyle = "#3e2a1a"; x.font = "bold 17px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("WELCOME", Wd / 2, Hd / 2); });
+    const matM = new THREE.MeshStandardMaterial({ map: matT, roughness: 1 }); matM.userData.noGlow = true;
+    box(0.7, 0.012, 0.45, matM, -1.75, 0.007, R.z1 - 0.3, g); }
     /* Aunt Marcia's old box on the table: a wooden box with a lid on hinges at the back. Inside: her yellow dress from 1969, folded; her white gloves; a
      photograph of the first crew in a line */
   const bx = grp(g, ...R.box);
@@ -671,8 +831,8 @@ function home() {
   P.dynamic(bx);   /* the box and its lid move with the look: left unmarked, the place's merge froze the lid shut (owner, 25 November 2026: "the lid never lift") */
   box(boxW, 0.008, 0.04, solid(0xb08a40, 0.4, 0.6), 0, boxH + 0.004, -boxD / 2, bx);   /* the brass hinge strip along the back edge, that the open lid stands on */
   Q.reveal.box = (k) => { k = Number(k); lid.rotation.x = -1.62 * k; };   /* opens to just past upright, resting on its hinges */
-  person(Q, "marcia10", "marcia10", -0.1, -1.72, face(-0.1, -1.72, 0.4, -0.2), { kind: "sit", seat: { top: 0.42, x: -0.1, z: -1.72, ry: 0 }, clips: ["SitIdle", "SitTalk"] });   /* on the sofa, the box on the low table in front of her (she stood in the middle of the room) */
-  person(Q, "dee10", "dee10", 1.35, -0.15, -Math.PI / 2 - 0.2, { kind: "sit", seat: { top: 0.42, x: 1.35, z: -0.15, ry: -Math.PI / 2 - 0.2 }, clips: ["SitIdle", "SitTalk"] });   /* in the armchair by the table: she stood in the corner by the door */
+  person(Q, "marcia10", "marcia10", -0.1, -1.64, face(-0.1, -1.64, 0.4, -0.2), { kind: "sit", seat: { top: 0.42, x: -0.1, z: -1.64, ry: 0 }, clips: ["SitIdle", "SitTalk"] });   /* on the sofa, the box on the low table in front of her (she stood in the middle of the room) */
+  person(Q, "dee10", "dee10", -1.370, 0.007, 1.486, { kind: "sit", seat: { top: 0.42, x: -1.370, z: 0.007, ry: 1.486 }, clips: ["SitIdle", "SitTalk"] });   /* in the armchair by the table: she stood in the corner by the door */
   Q.lookViews = { box: { p: [0.75, 1.15, -0.05], look: [0.35, 0.5, -0.58], fov: 40 } };
   Q.view = { pos: [0.3, 1.5, 2.2], look: [-0.4, 0.9, -1.2] };   /* from the doorway, not right behind Mum */
   Q.enter = () => {};

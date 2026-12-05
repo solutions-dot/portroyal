@@ -6,6 +6,7 @@
 import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
+import { cannon } from "../../../engine/cannon.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, std, solid, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { palm, cart, crate, sack, bucket } from "./period-props.js";
@@ -14,9 +15,10 @@ import * as W from "./world.js";
 import * as S from "./ships.js";
 import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
-import { rowBoat, rowStroke } from "../../../engine/boats.js";
+import { rowBoat, rowStroke, tossOars } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
+import { sashWindow } from "../../../engine/house-detail.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 import { buildCask } from "../../../engine/cask.js";
 
@@ -170,6 +172,8 @@ function deck() {
   Q.view = { pos: [2.2, 2.6, 8.6], look: [-0.6, 1.2, -3] };
   const ship = S.hull(F, { deck: PLANK(), stripe: 0.32, inner: 0x7a3a2c });
   Q.group.add(ship);
+  ship.name = "the Ferret's hull";
+  Q.hullAt = (pt) => { const s = F.s(pt.z); return s >= 0 && s <= 1 && pt.y < F.sheer(s) + F.bul && pt.y > -F.fb - 1.2 && Math.abs(pt.x) < ship.userData.wAt(s, pt.y) - 0.02; };   /* is this point inside her outline (for the oar check) */
   ship.userData.hollow = true;   /* people stand on her deck, inside her outline, on purpose */
   for (let z = -9.3; z < 9.3; z += 0.5) {
     const h = Math.min(half(z), half(z + 0.5)) - 0.17;
@@ -279,7 +283,7 @@ function deck() {
     for (const s of [-1, 1]) {
       const x = s * (half(z) - 0.98);
       add(Q, S.gunAtPort(s), x, z);
-      wall(Q, s * (half(z) - 0.8), z, 1.2, 0.66);   /* the carriage and the breech: the muzzle stands out through the port */
+      wall(Q, s * (half(z) - 0.84), z, 1.3, 0.7);   /* the carriage (engine/cannon.js) and the breech: the muzzle stands out through the port */
       box(0.05, 0.4, 0.52, new THREE.MeshBasicMaterial({ color: 0x0c0a09 }), s * (half(z) - 0.125), 0.48, z, Q.group);   /* the port: the opening, dark */
       for (const dy of [-0.23, 0.23]) box(0.07, 0.06, 0.62, S.SM.woodDark, s * (half(z) - 0.14), 0.48 + dy, z, Q.group);   /* its sill and lintel, so it reads as a hole in the side */
       for (const dz of [-0.29, 0.29]) box(0.07, 0.52, 0.05, S.SM.woodDark, s * (half(z) - 0.14), 0.48, z + dz, Q.group);
@@ -367,20 +371,35 @@ function deck() {
      at the tiller facing the bow. Real people the whole way, riding in the boat; she comes bow first. */
   const gigTh = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "none", rudder: true, gear: false }).userData.thwarts || [-1.6, -0.5, 0.5, 1.6];
   const gig = rowBoat({ L: 5.4, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "rowing", rowAt: [gigTh[1], gigTh[2]], rudder: true, gear: false, mask: true });   /* the sea stays out of her (owner, 30 November 2026: "water looks like its in the boat") */
+  gig.name = "the Sparrow's gig";
   dyn(gig);
   Q.group.add(gig);
   const GIG = { p: 0.12, max: 0.3, from: [196, -40], to: [half(2.2) + 1.25, 2.2] };
   const seatTop = gig.userData.seatTop ?? 0.42, crewIds = [];
   gig.userData.rowers.forEach((r, i) => { crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, i ? "sp_seaman2" : "sp_seaman", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: r.seat, z: 0, ry: -Math.PI / 2 }, clip: "SitIdle", rows: i }); });
   crewIds.push(Q.id + "-" + Q.ambient.length); crowd(Q, "sp_seaman3", 0, 0, 0, null, { ride: gig, seat: { top: seatTop, x: gigTh[0], z: 0, ry: Math.PI / 2 }, clip: "SitIdle" });
+  Q.gigAudit = { boat: gig, holderOf: (i) => { const r = gig.userData.rowers[Math.floor(i / 2)]; const n = (Q.extras || []).find((e) => crewIds.includes(e.id) && e.rows === Math.floor(i / 2)); return r && n ? n.m : null; }, bodies: () => (Q.extras || []).filter((e) => crewIds.includes(e.id) && e.m && e.m.parent).map((e) => e.m) };   /* for the oar check (engine/oarcheck.js auditOarCrew) */
   let crewLast = null;
   const crewTick = (t, pulling = true) => {   /* their clips, their seats, and each oarsman rowing: both hands on his grips, his body leaning into the stroke (engine/oarhands.js) */
     const dt = crewLast === null ? 0 : Math.max(0, Math.min(0.1, t - crewLast)); crewLast = t;
     for (const n of Q.extras || []) { if (!crewIds.includes(n.id) || !n.m.parent) continue; n.ctl.mx.update(dt); n.ctl.tick?.(dt);
       const r = n.rows !== undefined ? gig.userData.rowers[n.rows] : null; if (!r) continue; n.m.updateMatrixWorld(true);
-      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0, dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
+      pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.hand ?? o.userData.grip))), { lean: strokeLean(t * 2.4) * (pulling === true ? 1 : pulling || 0), dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
       n.m.updateMatrixWorld(true); }
   };
+  /* the last sweep alongside as a curve whose tangent is her heading (5 December 2026, the course audit): she used to slide straight in while her heading was blended
+     towards the side, the long way round (about 258 degrees), so for a few seconds she pointed up to 45 degrees off the way she moved. Now she leaves her line of
+     approach where she is, swings out and comes in moving parallel to the hull, bow towards -z, which is where she ends. A cubic Bezier: from her approach point
+     along her line (3 m), to a point 7 m outside her berth, to the berth. u runs 0 to 1; returns [x, z, heading], the heading the way the boat's bow (its +x) points. */
+  const gigCurve = (() => {
+    const dx0 = GIG.to[0] - GIG.from[0], dz0 = GIG.to[1] - GIG.from[1], n0 = Math.hypot(dx0, dz0), K = 0.97;
+    const P0 = [GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * K, GIG.from[1] + dz0 * K], P1 = [P0[0] + 3 * dx0 / n0, P0[1] + 3 * dz0 / n0], P2 = [GIG.to[0], GIG.to[1] + 7], P3 = GIG.to;
+    return (u) => {
+      const w = 1 - u, a = w * w * w, b = 3 * w * w * u, c = 3 * w * u * u, e = u * u * u;
+      const tx = 3 * w * w * (P1[0] - P0[0]) + 6 * w * u * (P2[0] - P1[0]) + 3 * u * u * (P3[0] - P2[0]), tz = 3 * w * w * (P1[1] - P0[1]) + 6 * w * u * (P2[1] - P1[1]) + 3 * u * u * (P3[1] - P2[1]);
+      return [a * P0[0] + b * P1[0] + c * P2[0] + e * P3[0], a * P0[1] + b * P1[1] + c * P2[1] + e * P3[1], Math.atan2(-tz, tx)];
+    };
+  })();
   const placeGig = (t) => {
     const k = GIG.p,
       along = k >= 1,
@@ -388,8 +407,8 @@ function deck() {
       z = along ? GIG.to[1] : GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k;
     gig.position.set(x, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, z);
     gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]);   /* bow first (the bow is the boat's +x) */
-    if (!along) rowStroke(gig, t * 2.4, true);
-    else rowStroke(gig, 0, false);
+    if (!along) { rowStroke(gig, t * 2.4, true); tossOars(gig, 0); }
+    else { rowStroke(gig, 0, false); tossOars(gig, 1); }   /* alongside the brig the oars are tossed, straight up: resting out to the sides they went into her hull (engine/boats.js tossOars) */
     crewTick(t, !along);
   };
   Q.tickers.push((t, dt) => {
@@ -641,10 +660,11 @@ function deck() {
       ax = GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
       az = GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k,
       heading = Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]),
-      last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she turns and lays herself along the side */
-    gig.position.set(ax + (GIG.to[0] - ax) * last, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az + (GIG.to[1] - az) * last);
-    gig.rotation.y = heading + (Math.PI / 2 - heading) * last;
-    rowStroke(gig, t * 2.4, t < 29); crewTick(t, t < 29);
+      last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she sweeps round and lays herself along the side */
+    if (last <= 0) { gig.position.set(ax, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az); gig.rotation.y = heading; }
+    else { const [cx, cz, ch] = gigCurve(last); gig.position.set(cx, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, cz); gig.rotation.y = last >= 1 ? Math.PI / 2 : ch; }
+    const TOSS = 24, tk = sm((t - TOSS) / 1.2);   /* "toss oars": as she turns in, with the brig still four metres off, the oarsmen stand their oars up on end, and glide in */
+    rowStroke(gig, Math.min(t, TOSS) * 2.4, true); tossOars(gig, tk); crewTick(t, 1 - tk);
   };
   /* ---- people: each with something to do ---- */
   person(Q, "cato", "cato", -1.5, 1.6, face(-1.5, 1.6, 1.6, 3.6), { kind: "watch", at: [-40, 40], idles: ["IdleM"], react: ["HeadTurn", "Point", "LookAround"], every: [5, 9] });
@@ -901,13 +921,12 @@ function quay() {
     Math.random() < 0.55 ? gullCry() : noiseHit(700 + Math.random() * 300, 5, 0.1, 0.05, Math.random() - 0.5);
   });
   /* ---- the dockyard behind the quay ---- */
-  /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and clay tile).
+  /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and shingle).
      The town was rebuilt after 1692; the dockyard's buildings here are a general picture of brick storehouses of the time. */
   const BRICK = buildingMat("brick"),
     BRICK2 = buildingMat("brick", { tint: 0xe8d2bc }),   /* an older, weathered brick */
     STONE = buildingMat("stone", { tint: 0xf2ece0 }),
     PLANKS = buildingMat("wood", { tint: 0x8a6a4c }),
-    TILES = buildingMat("clay", { side: THREE.DoubleSide }),
     SHINGLES = buildingMat("shingle", { side: THREE.DoubleSide }),
     PLASTER = (tint) => buildingMat("plaster", { tint });
   const dress = (geo, tile) => worldUV(geo, tile);
@@ -934,7 +953,7 @@ function quay() {
           mesh(dress(new THREE.BoxGeometry(lng, 0.38, 0.05), 1.2), STONE, sx * (w / 2 - lng / 2 + 0.02), y + 0.19, sz * (d / 2 + 0.02), g);
           mesh(dress(new THREE.BoxGeometry(0.05, 0.38, k % 2 ? 0.6 : 0.34), 1.2), STONE, sx * (w / 2 + 0.02), y + 0.19, sz * (d / 2 - (k % 2 ? 0.3 : 0.17) + 0.02), g);
         }
-    const rf = roof(w, d, 2.3, 0.5, TILES);
+    const rf = roof(w, d, 2.3, 0.5, SHINGLES);
     rf.position.y = h;
     g.add(rf);
     for (const x of doors) {
@@ -947,14 +966,18 @@ function quay() {
       box(0.06, 2.7, 0.1, S.SM.iron, x, 1.35, -d / 2 - 0.05, g);
       for (const y of [0.6, 2.0]) for (const s of [-1, 1]) box(0.7, 0.05, 0.02, S.SM.iron, x + s * 0.6, y, -d / 2 - 0.08, g);
     }
-    for (let x = -w / 2 + 2; x < w / 2 - 1; x += 4) {
+    /* sash windows (engine/house-detail.js sashWindow), six over six, in cut-stone surrounds with a stone sill and a stone keystone over a flat
+       brick arch; louvred shutters painted green on strap hinges, some open on their holdbacks, some half or wholly shut against the sun */
+    for (let x = -w / 2 + 2, k = 0; x < w / 2 - 1; x += 3, k++) {
       if (doors.some((dx) => Math.abs(dx - x) < 1.6)) continue;
-      const sw = W.shutterWindow(0.9, 1.2, 0.5);
-      sw.position.set(x, h - 1.5, -d / 2 - 0.02);
+      const r = Math.abs(Math.sin(x * 12.9 + w * 7.7 + h)), wy = h - 1.9, wh = 1.7;
+      const sw = sashWindow(1.0, wh, { lining: STONE, mode: r < 0.5 ? "open" : r < 0.75 ? "half" : "closed", lift: r > 0.3 && r < 0.45 ? 0.45 : 0, shutter: 0x48604a, paint: 0xe6dfcd });
+      sw.position.set(x, wy, -d / 2);
       sw.rotation.y = Math.PI;
       g.add(sw);
-      box(1.2, 0.08, 0.16, STONE, x, h - 2.14, -d / 2 - 0.08, g);   /* a stone sill */
-      box(1.2, 0.16, 0.06, STONE, x, h - 0.82, -d / 2 - 0.03, g);   /* and a flat lintel */
+      box(1.42, 0.08, 0.24, STONE, x, wy - wh / 2 - 0.14, -d / 2 - 0.12, g);   /* a stone sill */
+      mesh(dress(new THREE.BoxGeometry(1.5, 0.26, 0.05), 0.9), BRICK, x, wy + wh / 2 + 0.24, -d / 2 - 0.025, g);   /* a flat arch of brick */
+      box(0.22, 0.3, 0.08, STONE, x, wy + wh / 2 + 0.25, -d / 2 - 0.04, g);   /* and its keystone */
     }
     return g;
   };
@@ -968,9 +991,15 @@ function quay() {
   mesh(dress(new THREE.BoxGeometry(90.2, 0.16, 0.66), 1.2), STONE, 0, 2.68, 23, Q.group);
   for (let x = -44; x <= 44; x += 8) mesh(dress(new THREE.BoxGeometry(0.7, 2.6, 0.7), 1.6), BRICK2, x, 1.3, 23, Q.group);   /* piers along it */
   for (const [x, z, h, s] of [[-30, 20, 8, 3], [-13, 24.5, 9, 4], [9, 24.6, 7.5, 5], [27, 21, 8.5, 6], [36, 25, 9.5, 7], [-38, 26, 8.6, 8]]) add(Q, palm(h, s), x, z);
-  for (const [x, w, h, c, sh] of [[-26, 9, 4, 0xf4ead4, true], [-8, 12, 5, 0xeadcbc, false], [14, 10, 4.4, 0xfaf0dc, true], [32, 12, 5.4, 0xe4d0aa, false]]) {
+  for (const [x, w, h, c] of [[-26, 9, 4, 0xf4ead4], [-8, 12, 5, 0xeadcbc], [14, 10, 4.4, 0xfaf0dc], [32, 12, 5.4, 0xe4d0aa]]) {
     mesh(dress(new THREE.BoxGeometry(w, h, 7), 1.6), PLASTER(c), x, h / 2, 30, Q.group);   /* limewashed houses */
-    const rf = roof(w, 7, 1.8, 0.4, sh ? SHINGLES : TILES);
+    for (let wx = -w / 2 + 1.5; wx < w / 2 - 1; wx += 2.6) {   /* their upper windows, seen over the yard wall (engine/house-detail.js) */
+      const r = Math.abs(Math.sin(wx * 9.1 + x * 3.3)), sw = sashWindow(0.8, 1.25, { lining: STONE, depth: 0.08, mode: r < 0.55 ? "open" : r < 0.8 ? "half" : "closed", shutter: r < 0.3 ? 0x6a4a34 : 0x4e6a50, panes: [3, 2] });
+      sw.position.set(x + wx, h - 1.25, 30 - 3.5);
+      sw.rotation.y = Math.PI;
+      Q.group.add(sw);
+    }
+    const rf = roof(w, 7, 1.8, 0.4, SHINGLES);
     rf.position.set(x, h, 30);
     Q.group.add(rf);
   }
@@ -987,9 +1016,8 @@ function quay() {
   wall(Q, -14.3, 7.4, 3.4, 5.2);
   solid1(Q, S.sparStack(10, 6), -5.5, 9.6, 10.2, 1.7);
   for (const [i, x] of [12.4, 13.3, 14.2].entries()) {
-    const gb = S.gun(1.9, 1.35);
-    gb.children.slice(2).forEach((c) => (c.visible = false));   /* the barrel only, on wooden skids */
-    gb.position.set(x, -0.3, 8.8 + i * 0.05);
+    const gb = cannon({ D: 0.1, cal: 19, axis: 0.3, carriage: false, iron: S.SM.gun });   /* spare guns, the barrel only, lying on wooden skids (engine/cannon.js) */
+    gb.position.set(x, 0, 8.8 + i * 0.05);
     Q.group.add(gb);
   }
   for (const z of [8.1, 9.6]) box(2.9, 0.14, 0.16, S.SM.woodDark, 13.3, 0.07, z, Q.group);
@@ -1166,7 +1194,7 @@ function sash(w = 1.3, h = 2.4) {
         x.lineTo(W, 160);   /* down to the roofs, not over the ground below */
         x.fill();
       }
-      x.fillStyle = "#a9805e";   /* tiled roofs of the town below */
+      x.fillStyle = "#8a7c6a";   /* shingle roofs of the town below */
       for (let i = 0; i < W; i += 18) x.fillRect(i, 150 + ((i * 7) % 9), 16, 12);
       x.fillStyle = "#efe8d4";
       for (let i = 0; i <= 3; i++) x.fillRect(i * 41.5, 0, 4, H);

@@ -1,4 +1,5 @@
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
+import { sunShadow } from '../../../engine/sunshadow.js';
 import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -81,7 +82,7 @@ addEventListener('resize', resize); resize();
 /* ---------- the world outside: sky, sun, light ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2), sun = new THREE.DirectionalLight(0xfff0d0, 2); scene.add(hemi, sun, sun.target);
 const SHADOWS = !TOUCH && !(__DEV__ && q.has('noshadow'));
-renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 260; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; }
+const SH = sunShadow(renderer, sun, { phone: !SHADOWS, size: 80, far: 260, bias: -0.0004, normalBias: 0.06 });   /* the engine's sun shadows (engine/sunshadow.js), with this game's box, reach and bias; people throw shadows but never take them, so no face goes dark (rule 9) */
 const sunDir = new THREE.Vector3(0.4, 0.8, 0.4), sky = makeSky(); for (const o of sky.objects) scene.add(o);
 let envNow = ENV.day, MODE = 'tube';
 function setEnv(e) {
@@ -342,7 +343,7 @@ function makeBody(s) {
   m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; const mat = o.material, nm = mat.name || '';
     if ((s.hide && (s.hide.includes(nm) || (nm === 'WaistcoatButtons' && s.hide.includes('Waistcoat')))) || (s.hat === false && nm === 'Hat')) { o.visible = false; return; }
     o.material = mat.clone(); const t = s.tint && s.tint[nm]; if (t !== undefined) { o.material.vertexColors = false; o.material.color.setHex(t); o.material.needsUpdate = true; } else if (nm === 'Skin') o.material.color.setScalar((s.skin || 1) * SKIN_LIGHT);
-    o.castShadow = o.receiveShadow = true; });
+    o.castShadow = true; o.receiveShadow = !o.isSkinnedMesh; });
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   if (!/^Sit/.test(s.anim || '')) { const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b); }
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; ctl.mx.update(0);
@@ -892,7 +893,7 @@ function tick(dt, clockDt = dt) {
   else if (!LOOK.tick(dt)) { camera.position.set(S.x + Math.sin(ft * 43) * shake, TC.eye(S.eye, talkWith && TC.on ? speakerHead(talkWith) : null, dt) + bob + Math.sin(ft * 57 + 1) * shake * 0.7, S.z); camera.rotation.set(S.pitch, S.yaw, Math.sin(ft * 31) * shake * 1.6, 'YXZ'); }
   if (MODE === 'tube') hand.keepLightInside(lightInside);
   if (MODE === 'tube') { const nearP = !locked() && !!nearPatch(); if (N.phase !== 'shot') { if ($('act').hidden === nearP) $('act').hidden = !nearP; if (nearP && $('act').textContent !== 'Scrape') $('act').textContent = 'Scrape'; } }   /* test views and checks set the Scrape button themselves */
-  else { sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); for (const o of [sky.dome, sky.stars, sky.clouds]) o.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380); bubbleTick(time); }
+  else { sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); SH.follow(camera, sunDir); for (const o of [sky.dome, sky.stars, sky.clouds]) o.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380); bubbleTick(time); }
 }
 /* people outside the view are not drawn: their meshes are hidden (not the group, which the game logic reads) until they are back in the frustum. A body is about 10k triangles and
    several draw calls, so with 30 people in a place this is the biggest saving on a phone. Off in the automatic checks, which read the real visibility. */
