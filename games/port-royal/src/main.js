@@ -42,7 +42,8 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { palm, tree, bush } from '../../../engine/flora.js';   /* the churchyard's trees (engine/flora.js) */
 import { groundTex, tuftTex } from '../../../engine/ground.js';
 import { makeSky } from '../../../engine/sky.js';   /* one sky for every game */
-import { makeRidges } from '../../../engine/ridges.js';   /* far land that fades into the haze */
+import { makeRidges } from '../../../engine/ridges.js';
+import { cannon } from '../../../engine/cannon.js';   /* far land that fades into the haze */
 import { batchStill } from '../../../engine/batch.js';   /* still scenery drawn in a few pieces (see still() below) */
 import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
@@ -602,6 +603,7 @@ function signTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 let ring = null; const townObjs = [];
+const GUN_M = { wood: new THREE.MeshStandardMaterial({ map: plankTex([104, 76, 52], 3, 1, 2), roughness: 0.88 }), iron: new THREE.MeshStandardMaterial({ map: noiseTex([46, 46, 48], 10, 3), roughness: 0.55, metalness: 0.5 }), fit: new THREE.MeshStandardMaterial({ color: 0x1f1f21, roughness: 0.6, metalness: 0.6 }), rope: new THREE.MeshStandardMaterial({ map: noiseTex([112, 92, 64], 18, 2), roughness: 1 }) };   /* the fort guns' materials, shared by all of them (engine/cannon.js) */
 function buildTown() {
   const place = (k, x, z, ry) => { const m = models[k].clone(true); m.position.set(x, 0, z); m.rotation.y = ry; scene.add(m); const e = Math.max(0, Math.min(1, (x - X0) / (X1 - X0))), r = (Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1, rr = Math.abs(r);
     townObjs.push({ m, ry, sink: x < X0 ? 1.2 + rr * 1.5 : (rr > 0.72 ? 13 : 2.2 + e * 4.5 + rr * 2.5), tx: (rr - 0.5) * 0.3, tz: (((rr * 7) % 1) - 0.5) * 0.24, delay: (1 - e) * 4.5 + rr * 2, dur: 4.5 + rr * 3 }); return m; };
@@ -1821,10 +1823,7 @@ function buildFort() { if (FORT.ready) return; const g = new THREE.Group(); scen
   const rampart = mk(new THREE.BoxGeometry(2.6, 1.0, z1 - z0 - 1), stone, x1 - 1.85, 0.5, (z0 + z1) / 2);   /* a raised gun platform along the sea wall */
   const step = mk(new THREE.BoxGeometry(1.2, 0.5, 1.6), stone, x1 - 3.65, 0.25, z1 - 2.2);
   FORT.guns = [];
-  const gun = (x, z, ry, y) => { const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c);
-    const car = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 1.3), wood); car.position.y = 0.32; c.add(car); for (const sx of [-0.36, 0.36]) for (const sz of [-0.42, 0.42]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), wood); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.2, sz); c.add(w); }
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 1.9, 14), dark); br.rotation.x = Math.PI / 2; br.position.set(0, 0.62, 0.35); c.add(br); const mz = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 14), dark); mz.position.set(0, 0.62, 1.3); c.add(mz);
-    FORT.guns.push(c); return c; };
+  const gun = (x, z, ry, y) => { const c = cannon({ wood: GUN_M.wood, iron: GUN_M.iron, fit: GUN_M.fit, rope: GUN_M.rope }); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); FORT.guns.push(c); return c; };   /* engine/cannon.js */
   for (let i = 0; i < 4; i++) gun(x1 - 1.5, z0 + 1.6 + i * 2.2, Math.PI / 2, 1.0);
   for (let i = 0; i < 3; i++) gun(x0 + 2.2 + i * 3.2, z0 + 1.4, Math.PI, 0);
   for (const [x, z] of [[x1 - 3.3, z0 + 1.0], [x0 + 1.4, z1 - 1.4]]) for (let i = 0; i < 6; i++) { const b = mk(new THREE.SphereGeometry(0.11, 10, 8), dark, x + (i % 3) * 0.23 + (i > 2 ? 0.11 : 0), 0.11 + (i > 2 ? 0.18 : 0), z + (i > 2 ? 0.1 : 0)); }
@@ -1858,7 +1857,7 @@ const GUNNER = [
   { who: 'The gunner', text: 'For practice, and for honour.' }, { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns.' }, { who: 'The gunner', text: 'Want to hear one?', unlock: 'forts' }];
 ACTIONS.push(
   { label: 'Talk to the gunner', r: 2.4, where: () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]], go: () => startConvo(state.unlocked.includes('forts') ? [{ who: 'The gunner', text: 'Stand back and cover your ears!' }] : GUNNER, () => { setGoal(); const ac = people.gunner && people.gunner.userData.anim; if (ac && CL.Salute) ac.play('Salute', true); fireSalute(); }) });
-function fireSalute() { if (!FORT.guns) return; const guns = FORT.guns.slice(0, 4); guns.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = new THREE.Vector3(0, 0.62, 1.4); c.localToWorld(p); boom(p.x, p.z); const br = c.children.find((o) => o.geometry && o.geometry.type === 'CylinderGeometry' && o.position.z > 0.3); if (br) { br.position.z = 0.1; setTimeout(() => { br.position.z = 0.35; }, 500); } }, 600 + i * 900)); }
+function fireSalute() { if (!FORT.guns) return; const guns = FORT.guns.slice(0, 4); guns.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = c.userData.muzzle.clone(); c.localToWorld(p); boom(p.x, p.z); const br = c.userData.barrel; br.position.z = -0.25; setTimeout(() => { br.position.z = 0; }, 500); }, 600 + i * 900)); }
 TICKS.push(() => { if (FORT.g) FORT.g.visible = state.place === 'out' && !(Q.on && Q.phase === 'yard'); });
 
 /* ---------- Ned's story: Port Royal, August 1670 ---------- */
@@ -2058,9 +2057,7 @@ buildFort = function buildFort2() { if (FORT.ready) return; const g = new THREE.
   const band = (i, t0, t1, s0, s1, y0, y1, mat) => prism([at(s0, i, t0), at(s0, i, t1), at(s1, i, t1), at(s1, i, t0)], y0, y1, mat);
   const GATE = 3, gapT = (() => { const A = OCT1[GATE], B = OCT1[(GATE + 1) % 8], dz = B[1] - A[1]; return [(FC.C[1] - 1.5 - A[1]) / dz, (FC.C[1] + 1.5 - A[1]) / dz].sort((a, b) => a - b); })();
   FORT.guns = [];
-  const gun = (x, z, ry, y, big) => { const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); const car = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 1.3), wood); car.position.y = 0.32; c.add(car);
-    for (const sx of [-0.36, 0.36]) for (const sz of [-0.42, 0.42]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), wood); w.rotation.z = Math.PI / 2; w.position.set(sx, 0.2, sz); c.add(w); }
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, big ? 0.24 : 0.2, big ? 2.2 : 1.9, 14), dark); br.rotation.x = Math.PI / 2; br.position.set(0, 0.62, 0.35); c.add(br); FORT.guns.push(c); return c; };
+  const gun = (x, z, ry, y, big) => { const c = cannon({ D: big ? 0.13 : 0.11, cal: big ? 22 : 21, wood: GUN_M.wood, iron: GUN_M.iron, fit: GUN_M.fit, rope: GUN_M.rope }); c.position.set(x, y, z); c.rotation.y = ry; g.add(c); FORT.guns.push(c); return c; };   /* engine/cannon.js: the heavier guns on the two sea faces */
   for (let i = 0; i < 8; i++) {
     const segs = i === GATE ? [[0, gapT[0]], [gapT[1], 1]] : [[0, 1]];
     for (const [t0, t1] of segs) { band(i, t0, t1, FC.sIn, 1.0, 0, FC.top, stone); band(i, t0, t1, 0.985, 1.03, 0, 0.7, stoneL); }   /* rampart and its sloping foot */
@@ -2177,7 +2174,7 @@ GUNNER.splice(0, GUNNER.length,
   { who: 'You', text: 'Have the guns ever been fired?' },
   { who: 'The gunner', text: 'When Henry Morgan died, the ships fired 22 guns for him.' }, { who: 'The gunner', text: 'Climb the ramp and watch the sea!', unlock: 'forts' });
 { const j = JOURNAL.find((p) => p.id === 'forts'); if (j) j.deeper = ['Fort Charles was the first, begun in 1655 around a round stone tower. In 1687 a visitor, John Taylor, described it with eight sides, 38 guns and a mortar, and the old tower used to store gunpowder. That is the fort in this game.', 'It was the only fort that survived the 1692 earthquake. Forts James, Carlisle and Rupert sank into the sea.', 'Over the next hundred years it was rebuilt in red brick, into the fort you can visit in Port Royal today.']; }
-const _fire = fireSalute; fireSalute = () => { if (!FORT.guns) return; const sea = FORT.guns.filter((c) => c.position.x > FC.C[0] + 4 && c.position.y > 1).slice(0, 5); sea.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = new THREE.Vector3(0, 0.62, 1.5); c.localToWorld(p); boom(p.x, p.z); }, 700 + i * 950)); };
+const _fire = fireSalute; fireSalute = () => { if (!FORT.guns) return; const sea = FORT.guns.filter((c) => c.position.x > FC.C[0] + 4 && c.position.y > 1).slice(0, 5); sea.forEach((c, i) => setTimeout(() => { if (state.place !== 'out' || FB.on) return; const p = c.userData.muzzle.clone(); c.localToWorld(p); boom(p.x, p.z); const br = c.userData.barrel; br.position.z = -0.25; setTimeout(() => { br.position.z = 0; }, 500); }, 700 + i * 950)); };   /* each gun runs in as it fires, then out again */
 
 /* ---------- a glowing speech mark over anyone you can talk to; the button becomes a round "talk" icon ---------- */
 const BUBBLE = cv(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 62); g.addColorStop(0, 'rgba(255,190,70,0.9)'); g.addColorStop(0.35, 'rgba(255,180,60,0.45)'); g.addColorStop(1, 'rgba(255,170,50,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); c.fillStyle = '#f6c45c'; c.strokeStyle = 'rgba(70,45,10,0.85)'; c.lineWidth = 3; c.beginPath(); c.arc(64, 64, 15, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#fff3d0'; c.beginPath(); c.arc(59, 59, 5, 0, Math.PI * 2); c.fill(); });

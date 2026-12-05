@@ -41,6 +41,8 @@ The world is metres; y is up; `yaw = 0` looks toward -z. `state.place` says wher
 
 **The town behind the street, toward the fort** (5 December 2026, owner: "another rows of housing behind the main scene closer to the fort side so that area doesnt look so empty"). Behind the north row (z = -9.2) a back lane runs, then two more rows of the packed houses face each other across a back street: `BACK1` at z = -22.1 facing -z, from x = -23.9, and `BACK2` at z = -38.6 facing +z, from x = -21.9, seven houses each, built in `buildTown()` with the same `place()` as the street, so they sink in the earthquake and leave stubs in the camp. Nobody walks there (the street clamp and the spit keep you out); they fill the view from the quay, the spit and the fort walls, and they stop short of the spit's west edge (`SPIT`, from x = 18.4). Port Royal was packed tight, with about two thousand buildings by 1692, so the empty sand there was the less true picture.
 
+**The fort's guns come from the engine** (5 December 2026): every gun on Fort Charles is `cannon()` from `engine/cannon.js` (a turned iron barrel on a stepped truck carriage with quoin, capsquares and breeching rope), with one shared set of materials (`GUN_M`); the salute runs each barrel in and out as it fires.
+
 **Sky, hills and ground come from the engine** (5 December 2026, owner rule 10): the sky is `makeSky()` (`engine/sky.js`, with clouds), the hills over the harbour are `makeRidges()` (`engine/ridges.js`), toned by `skyDust(k)` for the dust of the earthquake, and the sand, shore, lane, fort yard, grave earth, tufts and stones use `groundTex()` and `tuftTex()` (`engine/ground.js`), like the other games.
 
 ## Characters
