@@ -30,8 +30,41 @@ export function auditBoatShell(root) {
   return out;
 }
 
+/* auditBoatClear(root) -> lines. Nothing solid from outside a rowBoat stands inside its hull (5 December 2026: the Pirates of Negril boat at the
+   landing steps lay across the stairs, the treads inside its hull, and no check saw it). Points on a grid inside the hull, from the bottom boards
+   to just under the gunwale, are tested against every mesh in the place that is not part of the boat itself (its own gear and crew are inside on
+   purpose), merged meshes included: a point is inside a mesh when a ray straight up and a ray straight down from it each cross its surface an odd
+   number of times (an open sheet above or below crosses only one). A mesh holding three or more points is reported. The sky, the sea, the ground and
+   anything over 40 m across, skinned bodies and anything marked userData.soft are left out. */
+export function auditBoatClear(root) {
+  const out = [], V3 = THREE.Vector3, cands = [];
+  root.updateMatrixWorld(true);
+  root.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || !m.visible || !m.geometry || !m.geometry.attributes.position) return;
+    for (let q = m; q; q = q.parent) if (!q.visible || (q.userData && (q.userData.soft || typeof q.userData.rubY === 'function'))) return;
+    const g = m.geometry; g.computeBoundingBox(); const bb = g.boundingBox.clone().applyMatrix4(m.matrixWorld), sz = bb.getSize(new V3()); if (sz.x > 40 || sz.y > 40 || sz.z > 40) return;
+    cands.push({ m, bb }); });
+  const tris = (m) => { if (m.__tris) return m.__tris; const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count, t = new Float32Array(n * 3), v = new V3();
+    for (let k = 0; k < n; k++) { v.fromBufferAttribute(P, I ? I.getX(k) : k).applyMatrix4(m.matrixWorld); t[k * 3] = v.x; t[k * 3 + 1] = v.y; t[k * 3 + 2] = v.z; } return (m.__tris = t); };
+  /* crossings of the vertical ray from p, up (dir 1) or down (dir -1): the triangle's footprint holds p's x,z and the crossing lies on that side */
+  const cross = (t, p, dir) => { let c = 0; for (let k = 0; k < t.length; k += 9) { const ax = t[k], az = t[k + 2], bx = t[k + 3], bz = t[k + 5], cx = t[k + 6], cz = t[k + 8];
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-12) continue;
+      const l1 = ((bz - cz) * (p.x - cx) + (cx - bx) * (p.z - cz)) / d, l2 = ((cz - az) * (p.x - cx) + (ax - cx) * (p.z - cz)) / d, l3 = 1 - l1 - l2; if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+      const y = l1 * t[k + 1] + l2 * t[k + 4] + l3 * t[k + 7]; if ((y - p.y) * dir > 0) c++; } return c; };
+  root.traverse((boat) => { const u = boat.userData; if (!u || typeof u.halfAt !== 'function' || typeof u.rubY !== 'function') return;
+    for (let q = boat; q; q = q.parent) if (!q.visible) return;
+    let x0 = 1e9, x1 = -1e9; boat.traverse((m) => { if (m.isMesh && m.name === 'boatHull') { m.geometry.computeBoundingBox(); x0 = Math.min(x0, m.geometry.boundingBox.min.x); x1 = Math.max(x1, m.geometry.boundingBox.max.x); } });
+    if (!(x1 > x0)) return;
+    const pts = [], floor = (u.boards || 0.12) + 0.05;
+    for (let x = x0 + 0.3; x <= x1 - 0.3; x += 0.25) { const top = u.rubY(x) - 0.04; for (let y = floor; y <= top; y += 0.12) { const h = u.halfAt(x, y); if (!(h > 0.1)) continue; for (const f of [-0.7, -0.35, 0, 0.35, 0.7]) pts.push(boat.localToWorld(new V3(x, y, f * h))); } }
+    for (const c of cands) { const near = pts.filter((pt) => c.bb.containsPoint(pt)); if (near.length < 3) continue; const t = tris(c.m); let n = 0, at = null;
+      for (const pt of near) if (cross(t, pt, 1) % 2 === 1 && cross(t, pt, -1) % 2 === 1) { n++; at = at || pt; }
+      if (n >= 3) out.push((boat.name || 'a boat') + ': a solid (' + (c.m.name || c.m.geometry.type) + ', ' + c.bb.getSize(new V3()).toArray().map((v) => v.toFixed(1)).join('x') + ' m) stands inside its hull (' + n + ' points, first at ' + at.toArray().map((v) => v.toFixed(1)).join(',') + ')'); }
+  });
+  return out;
+}
+
 export function auditCourse(Q, { films = null, from = 0, to = 40, step = 1, tol = 25 } = {}) {
-  const out = auditBoatShell(Q.group), F = films || Q.films || {}, boats = [];   /* the boats' planking is checked first, still or not */
+  const out = [...auditBoatShell(Q.group), ...auditBoatClear(Q.group)], F = films || Q.films || {}, boats = [];   /* the boats' planking is checked first, still or not */
   Q.group.traverse((o) => { if (o.userData && AXIS[o.userData.bow]) boats.push(o); });
   if (!boats.length) return out;
   const p = new THREE.Vector3(), f = new THREE.Vector3(), frozen = new Set();

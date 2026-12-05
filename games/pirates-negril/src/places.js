@@ -795,17 +795,20 @@ function quay() {
   const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
-  Q.tickers.push((t) => {
+  const rowOn = (t) => {
     const a = t * 0.02;
     wherry.position.set(-30 + Math.cos(a) * 46, SEA - 0.16, -62 + Math.sin(a) * 18);
     wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
     rowStroke(wherry, t * 2.2, true);
-  });
+  };
+  rowOn(0);   /* out on the harbour from the start: before its first tick it sat at the place's origin, on the Mary's deck */
+  Q.tickers.push(rowOn);
   const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
-  stepsBoat.position.set(-10.2, SEA - 0.16, -3.7);
+  stepsBoat.position.set(-14.65, SEA - 0.16, -3.58);   /* moored along the quay face (z -2.7) just west of the landing steps (x -11.4 to -9.0), clear of the Mary's stern; at (-10.2, -3.7) it lay across the stairs, the treads inside its hull (5 December 2026) */
   Q.group.add(dyn(stepsBoat));
   Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));
-  S.rope([-10.2, 0.2, -1.9], [-8.6, SEA + 0.5, -3.3], 0.02, S.SM.hemp, Q.group, 5);
+  S.rope([-13, 0.62, -1.45], [-12.7, 0.06, -2.79], 0.02, S.SM.hemp, Q.group, 4);   /* her painter from the bollard at x -13, over the coping, */
+  S.rope([-12.7, 0.06, -2.79], [-12.35, SEA + 0.55, -3.3], 0.02, S.SM.hemp, Q.group, 4);   /* down to her bow */
   for (let i = 0; i < 5; i++) box(2.4, 0.24, 0.36 + i * 0.3, std(T.stone([150, 144, 130], [2, 1]), 1), -10.2, -0.12 - i * 0.24, -2.88 - i * 0.15, Q.group);   /* the landing steps, down to the water */
   const flyGulls = gulls(Q.group, 6, [-20, -30], 12, 20, 4);
   Q.tickers.push((t) => flyGulls(t));
