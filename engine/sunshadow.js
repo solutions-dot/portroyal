@@ -36,12 +36,14 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
       o.receiveShadow = !glow;
     });
   };
-  S.follow = (camera) => {
+  /* follow(camera, d, y): d, the sun's direction this frame, for a game that keeps it in its own vector (Bog Walk, Eventide, Kendal, Melissa,
+     Nanny Town: sunDir); y, the height the box centres on (Nanny Town's mountain paths are far above 0) */
+  S.follow = (camera, d = null, y = 0) => {
     if (!sun.castShadow) return;
-    dir.copy(offset).normalize();
+    dir.copy(d || offset).normalize();
     c.copy(camera.position);
     const ahead = camera.getWorldDirection(_v).setY(0).normalize().multiplyScalar(size * 0.25);   /* the box sits a little ahead of the camera, where the player looks */
-    c.add(ahead).setY(0);
+    c.add(ahead).setY(y);
     c.x = Math.round(c.x / texel) * texel; c.z = Math.round(c.z / texel) * texel;
     sun.target.position.copy(c);
     sun.position.copy(c).addScaledVector(dir, far * 0.5);
