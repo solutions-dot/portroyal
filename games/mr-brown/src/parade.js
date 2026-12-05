@@ -236,9 +236,9 @@ export function buildParade(root) {
     for (const sd of [-1, 1]) { const p = []; for (let j = 0; j <= 8; j++) { const y = 0.45 - j * 0.019, w = 0.3 * (1 - j / 8) + 0.03; const A = on(sd * 0.1, y, 0.007), B2 = on(sd * (0.1 + w), y, 0.007); if (sd < 0) p.push(B2, A); else p.push(A, B2); }
       const lg = new THREE.BufferGeometry().setFromPoints(p), li = []; for (let j = 0; j < 8; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2); lg.setIndex(li); lg.computeVertexNormals(); c.add(new THREE.Mesh(lg, fm)); }
     }
-    /* a white shirt collar round the base of the neck, and three brass buttons down the front */
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(S.neckR + 0.006, S.neckR + 0.014, 0.034, 18, 1, true), mat(0xf2eee4, 0.7, { side: THREE.DoubleSide })); col.scale.z = 0.88; col.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.01, S.neck.z);   /* fitted round the neck as measured */
-    const shirt = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.007, 20), mat(0xf2eee4, 0.75, { side: THREE.DoubleSide })); shirt.rotation.x = -Math.PI / 2; shirt.scale.y = 0.88; shirt.position.set(S.neck.x, Math.max(S.neck.y, 0.515) + 0.022, S.neck.z); c.add(shirt);   /* the shirt closes the collar round the neck, so no gap shows inside it */ c.add(col);
+    /* no white collar (owner, 5 December 2026: "what is this white strip on the johncrows"): the neck leans forward, so a flat white ring round its base stuck out under the beak as a pale wedge.
+       The coat's own colour closes the opening round the neck instead, so no gap shows and nothing white sits on the bird. */
+    { const nk = Math.max(S.neck.y, 0.515), ring = new THREE.Mesh(new THREE.RingGeometry(S.neckR * 0.55, S.neckR + 0.012, 20), cm); ring.rotation.x = -Math.PI / 2; ring.scale.y = 0.88; ring.position.set(S.neck.x, nk + 0.004, S.neck.z); c.add(ring); }
     const brass = mat(0xd9b444, 0.3, { metalness: 0.8 });
     if (CROW_DRESS === 'coat') for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), brass); bt.position.copy(on(0, 0.37 - i * 0.065, 0.004)); c.add(bt); }
     else {   /* the cape's clasp: a brass boss at each front edge just under the collar, and a short chain between them across the breast */
@@ -269,13 +269,39 @@ export function buildParade(root) {
 
   /* an overturned barrow with fruit and a lone shoe (the shoe is the thing you look at; it rolls and settles) */
   const shoe = new THREE.Group(); shoe.position.set(22, ROAD_Y, 1.5); g.add(shoe);
-  const barrow = new THREE.Group(), bwood = mat(0x7a5c3a), bmetal = mat(0x3d4a52, 0.5, { metalness: 0.5 });   /* an upturned market barrow: a deep tray, two long handles, two legs and an iron-tyred wheel */
-  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 0.34, 4, 1), bmetal); tray.rotation.y = Math.PI / 4; tray.scale.set(1.0, 1, 0.78); tray.position.set(0.05, 0.52, 0); barrow.add(tray);
-  for (const sz of [-0.2, 0.2]) { box(1.5, 0.045, 0.045, -0.55, 0.34, sz, bwood, barrow); box(0.05, 0.34, 0.05, -1.25, 0.17, sz, bwood, barrow); }
-  const bw = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.04, 8, 18), mat(0x1c1c1e)); bw.position.set(0.78, 0.23, 0); barrow.add(bw);
-  box(0.04, 0.04, 0.44, 0.78, 0.23, 0, bmetal, barrow);
-  barrow.rotation.y = 0.5; barrow.position.set(19.3, ROAD_Y, -2.4); g.add(barrow);
-  for (const [fx, fz] of [[20.6, -1.6], [20.9, -2.1], [21.3, -1.7]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(fx, 0.09, fz); g.add(f); }
+  /* a market barrow that the crowd knocked over (owner, 5 December 2026: "what is this": the old one had a solid tray floating over two sticks and a wheel lying a metre off).
+     Built upright in its own frame, x toward the wheel, y up, z across, as a Jamaican market barrow was: a pressed-steel tray that is hollow, two wooden handles that run from the
+     grips to the iron axle, the wheel hung between them on that axle, and two short legs under the grips. Then it is laid over on its side and let down until its lowest part rests on the road. */
+  const barrow = new THREE.Group(), upright = new THREE.Group(), bwood = mat(0x8a6a44, 0.85), bmetal = mat(0x4a5a64, 0.55, { metalness: 0.45, side: THREE.DoubleSide }), bpaint = mat(0x2f3d46, 0.6, { metalness: 0.35, side: THREE.DoubleSide });
+  const WR = 0.25, AX = 0.78, GR = -0.95;   /* wheel radius, the axle's x, the grips' x */
+  const slope = Math.atan2(0.5 - WR, AX - GR);   /* the handles climb from the axle (at the wheel's height) to the grips */
+  for (const sz of [-0.22, 0.22]) {
+    const len = Math.hypot(AX - GR, 0.5 - WR), h = box(len, 0.05, 0.05, (AX + GR) / 2, (0.5 + WR) / 2, sz, bwood, upright); h.rotation.z = -slope;   /* a handle: from the axle up to the grip */
+    box(0.14, 0.055, 0.055, GR - 0.05, 0.5 + 0.005, sz, bwood, upright).rotation.z = -slope;   /* the grip, a little thicker and beyond the end */
+    box(0.04, 0.5, 0.04, GR + 0.1, 0.25, sz, bwood, upright);   /* a leg: it reaches the ground under the grips */
+    box(0.04, 0.04, 0.12, GR + 0.1, 0.02, sz, bwood, upright);   /* its foot */
+    box(0.06, 0.06, 0.05, AX, WR, sz, bmetal, upright);   /* the axle bracket where the handle ends */
+  }
+  box(0.04, 0.04, 0.5, AX, WR, 0, bmetal, upright);   /* the axle, through the wheel */
+  { const tyre = new THREE.Mesh(new THREE.TorusGeometry(WR - 0.035, 0.035, 8, 20), mat(0x1c1c1e, 0.9)); tyre.position.set(AX, WR, 0); upright.add(tyre);   /* the tyre */
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(WR - 0.06, WR - 0.06, 0.05, 20), bmetal); rim.rotation.x = Math.PI / 2; rim.position.set(AX, WR, 0); upright.add(rim);   /* the steel disc */
+    for (let i = 0; i < 4; i++) { const sp = box(WR * 2 - 0.1, 0.02, 0.025, AX, WR, 0, bmetal, upright); sp.rotation.z = i * Math.PI / 4; } }
+  { const tray = new THREE.Group(), TX = 0.02, TY = 0.52;   /* the tray: a deep tapered pan, open at the top, with a rolled rim */
+    const pg = new THREE.CylinderGeometry(0.5, 0.3, 0.3, 4, 1, true); pg.rotateY(Math.PI / 4); const pan = new THREE.Mesh(pg, bpaint); pan.scale.set(1.05, 1, 0.8);   /* the geometry is turned first so the stretch gives a rectangle, not a lozenge */
+     pan.position.set(TX, TY, 0); tray.add(pan);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.34), bpaint); floor.position.set(TX, TY - 0.15, 0); tray.add(floor);
+    const rimBar = (w, d, x, z) => box(w, 0.025, d, TX + x, TY + 0.15, z, bmetal, tray);
+    const tw = 0.5 * 2 * Math.SQRT1_2 * 1.05, td = 0.5 * 2 * Math.SQRT1_2 * 0.8;   /* the top's length and width (a four-sided frustum is a diamond in plan, turned a quarter) */
+    rimBar(tw, 0.03, 0, td / 2); rimBar(tw, 0.03, 0, -td / 2); rimBar(0.03, td, tw / 2, 0); rimBar(0.03, td, -tw / 2, 0);
+    upright.add(tray);
+    for (const sz of [-0.2, 0.2]) box(0.5, 0.03, 0.04, TX, TY - 0.17, sz, bwood, upright);   /* two cross-bearers under the tray, resting on the handles */
+  }
+  /* laid over on its side, nose a little down: tipped about its long axis, then let down so that its lowest point rests on the road */
+  upright.rotation.x = 1.38; barrow.add(upright); barrow.rotation.y = 0.3; barrow.position.set(19.3, 0, -2.4); g.add(barrow);
+  barrow.updateMatrixWorld(true); { const bb = new THREE.Box3().setFromObject(barrow); barrow.position.y = ROAD_Y - bb.min.y; barrow.updateMatrixWorld(true); }
+  /* the oranges it spilled: out of the tray's mouth and along the road, each resting on the surface and touching its neighbour */
+  { const mouth = new THREE.Vector3(0.02, 0.67, 0), up = new THREE.Vector3(0, 1, 0); upright.localToWorld(mouth); up.transformDirection(upright.matrixWorld); const dx0 = up.x, dz0 = up.z, dn = Math.hypot(dx0, dz0) || 1, OR = 0.085;   /* the tray's mouth, and the way it faces along the road */
+    for (const [t, side] of [[0.25, 0.0], [0.45, -0.22], [0.5, 0.24], [0.8, 0.05], [0.95, -0.3], [1.25, 0.2], [1.5, -0.1]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(OR, 12, 9), mat(0xe08a1e, 0.8)); f.scale.y = 0.95; f.position.set(mouth.x + (dx0 * t - dz0 * side) / dn, 0.014 + OR * 0.95, mouth.z + (dz0 * t + dx0 * side) / dn); g.add(f); } }
 
   /* a small wheel's rut in dry road dust: a soft dark groove with pale pressed-up edges and a faint tread, drawn once and shared (owner's list, 4 December 2026: the old marks were thin dark strips) */
   let rut = null;

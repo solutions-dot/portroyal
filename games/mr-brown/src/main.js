@@ -134,6 +134,7 @@ const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, star
 /* the title screen's picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows"): the road at Parade with the coffin
    of the telling and its three crows, as on the menu card (menu/mr-brown.jpg), in plain daylight, the coffin rocking a little so the wheels turn and the crows' heads move. It ends when the player starts. */
 const TITLE = { on: false, p: [16.1, 1.45, 2.3], look: [16.4, 0.85, -0.4] };
+if (DEV) { const tv = new URLSearchParams(location.search).get('titleview'); if (tv) { const a = tv.split(',').map(Number); TITLE.p = a.slice(0, 3); TITLE.look = a.slice(3, 6); } }   /* dev only: ?titleview=px,py,pz,lx,ly,lz looks at the title scene (the road, the coffin, the crows, the car) from anywhere */
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {

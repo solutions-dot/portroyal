@@ -1,5 +1,5 @@
 /* A before-and-after picture of a game for engine/look.js: node tools/review/look-shot.mjs <game> <out.png> [query] [wait ms] [WxH]
-   With shot=... in the query (a dev build's test view) it waits and takes the picture as the view shows it; otherwise it presses Start first.
+   With shot=... (or titleview=..., a game's title scene seen from a chosen camera) in the query (a dev build's test view) it waits and takes the picture as the view shows it; otherwise it presses Start first.
    Every button and panel is hidden, so only the picture is compared. Add nosky&noao for the look before engine/look.js. */
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await b.newPage({ viewport: { width: w, height: h }, ...(w < 600 ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });   /* a phone size is a phone: touch, so games turn off what phones do not get */ const errs = [];
 p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto(`http://localhost:8765/games/${game}/site/index.html?intro=0&${extra}`, { timeout: 180000 });
-if (!/(^|&)shot=/.test(extra)) { try { await p.waitForFunction(() => { const s = document.getElementById('start'); return s && !s.disabled; }, null, { timeout: 180000 }); await p.click('#start'); } catch (e) { errs.push('no start: ' + e.message); } }
+if (!/(^|&)(shot|titleview)=/.test(extra)) { try { await p.waitForFunction(() => { const s = document.getElementById('start'); return s && !s.disabled; }, null, { timeout: 180000 }); await p.click('#start'); } catch (e) { errs.push('no start: ' + e.message); } }
 await p.waitForTimeout(+wait);
 for (let i = 0; i < 6; i++) { try { await p.keyboard.press('Escape'); } catch {} }
 await p.addStyleTag({ content: 'body > *:not(canvas):not(#stage){visibility:hidden!important} #stage *:not(canvas){visibility:hidden!important}' });

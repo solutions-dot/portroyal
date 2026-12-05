@@ -4,7 +4,7 @@ Real 3D models of real vehicles, downloaded from Sketchfab on 28 November 2026 w
 
 | File | Used as | Title on Sketchfab | Author | Link |
 |---|---|---|---|---|
-| `ford-anglia-105e.glb` | Ford Anglia 105E | car ford anglia | Grayson08 (Grayson08) | https://sketchfab.com/3d-models/none-ef178a40d76a4d75875023d283afab2d |
+| `ford-anglia-lowpoly.glb` | Ford Anglia 105E | Ford Anglia lowpoly for 3D-printing | fishermans garage (fishermans) | https://sketchfab.com/3d-models/ford-anglia-lowpoly-for-3d-printing-54a21e468f9a49e699bd04bd486042dd |
 | `mini-cooper-mk1.glb` | Mini (Mk1) | Mini Cooper Mk1 | Ivan_WSK (ivan-wsk) | https://sketchfab.com/3d-models/none-0b032262d5a34360ae55390eb23b36f7 |
 | `vaz-2101.glb` | Lada 1200 (VAZ-2101) | Vaz 2101 (LOW POLY) | Lertys245 (Lertys245) | https://sketchfab.com/3d-models/none-8b432383935144049c9bf6f70a756a2d |
 | `toyota-hiace-2004.glb` | Toyota Hiace minibus | Toyota Hiace 2004 | Abdelrahman Elbaqsawi 🇵🇸🇪🇬 (abdelrahmanbesso82) | https://sketchfab.com/3d-models/none-0b7aa3f313e5469f83d6bf03a88299d1 |
@@ -28,3 +28,5 @@ Number plates and maker's badges in these models are hidden in code (`engine/car
 | `hindustan-ambassador.glb` | `morrisOxford` (the Hindustan Ambassador is the Morris Oxford III with its own grille, so it stands for a BMC family saloon of the Cambridge's kind; repainted by `vpaint`) | Hindustan Ambassador lowpoly for 3D-printing | fishermans | https://sketchfab.com/3d-models/785ce7f0e44b43e29245488458142bc4 |
 
 Both CC Attribution. The weathered Morris Minor Tourer (artfletch, 7a20ff15) was used for a few hours on 4 December 2026 and taken out again: a scan, its lamps and underside read as rough (owner: "the car also looks rough.. underneath.. headlight etc"), and it cannot be repainted. Rejected: the rusty graffiti Beetle f03e5ba5 (a surf-rack art car), the 1948 Morris Minor 1000 (over a million faces), and the other Beetles (no paint material or too heavy). No Austin Cambridge model exists under a CC licence on Sketchfab (searched 4 December 2026), so `morrisOxford` stands in the lists where the Cambridge was.
+
+**Ford Anglia, 5 December 2026:** the first Anglia here ("car ford anglia", by Grayson08) was removed. Its own description says it was inspired by Harry Potter's flying car, a cartoon, and it showed in the nose and wheels (owner: "the car in the scene is badly formed.. update the model"). The new one, fishermans garage's, is one mesh with a colour at each point; `tools/vehicles/pack_cars.mjs` (`anglia`) sorts those colours into the Rover's scheme (body, chrome, glass, tyres) in the car's own frame, with the wheel rings found from where the tyres meet the ground, and stretches it a little (the model is 1.29 m high; the 105E is 1.42 m).
