@@ -138,7 +138,7 @@ export function buildParade(root) {
   /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
   for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -2.95, 0.03, 0xd9cc9a], ['buick1950', -2.5, 2.95, Math.PI, 0x2f4a3a],
-    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -2.95, 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['austin1100', 19.5, -2.95, 0.05, 0xc9a227]]) {
+    ['mini', 3, -2.95, -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -2.95, 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95, Math.PI, 0x9fb4c8], ['fordAnglia', 19.5, -2.95, 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
