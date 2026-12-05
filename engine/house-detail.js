@@ -250,8 +250,8 @@ export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5
   return g;
 }
 
-/* a window in a thick wall with two board shutters that swing (see the list at the top). Used by every game that had its own copy of
-   shutterWindow in world.js (Hutchinson, Morant Bay, The Pirates of Negril, Rose Hall, Tacky, The Shark Papers, Sound System, Xaymaca). */
+/* a window in a thick wall with two board shutters that swing (see the list at the top). Used by the games that had their own copy of
+   shutterWindow in world.js (Hutchinson, The Pirates of Negril, The Shark Papers, Sound System, Xaymaca). */
 export function shutterWindow(w = 0.8, h = 1.0, { open = 0, glazing = 'none', bars = false, wood = null, frame = null, dark = null, iron = null } = {}) {
   const g = new THREE.Group(), W_ = wood || solid(0x6e5238, 0.95), F_ = frame || solid(0x3b2a1e, 0.95), I_ = iron || solid(0x2b2d31, 0.6), D_ = dark || once('swDark', () => new THREE.MeshBasicMaterial({ color: 0x050505 }));
   const merged = (parts, mat, parent = g) => { const m = new THREE.Mesh(mergeGeometries(parts), mat); parent.add(m); return m; };

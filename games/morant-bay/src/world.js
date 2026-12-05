@@ -1,7 +1,6 @@
 /* Stone, timber and rock: the builders the places are made from. Each returns a THREE.Group standing on y = 0 at its own origin.
    What each is modelled on, and what is a general picture, is in docs/games/morant-bay.md ("Places and looks"). */
 import * as THREE from "three";
-import { shutterWindow as engineShutterWindow } from "../../../engine/house-detail.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { makeDoor } from "../../../engine/door.js";
 
@@ -75,11 +74,6 @@ export function fieldWall(len, h = 1.1, seed = 3) {
     s.scale.set(1.15, 0.5, 1.2);
   }
   return g;
-}
-/* a small shuttered window in a thick stone wall, facing +z: the engine's (engine/house-detail.js shutterWindow: a frame and sill, a dark opening,
-   board shutters on ledges with strap hinges and pintles), in this game's materials. userData.leaves and swing(k) open the shutters. */
-export function shutterWindow(w = 0.8, h = 1.0, open = 0, o = {}) {
-  return engineShutterWindow(w, h, { open, wood: WM.wood, frame: WM.woodDark, dark: WM.dark, iron: WM.iron, ...o });
 }
 /* a hipped roof of wooden shingles over a w by d block, its eaves a little wider than the walls */
 export function hipRoof(w, d, rise = 1.9, over = 0.35) {
