@@ -64,6 +64,15 @@ export function spreadBodies(specs, count, { near = 4, fixed = [], alts = null, 
      life / path / pts   where a mover goes (reachOf); pass still: true to measure only where the person stands now
    Reports "lookalike:" (same face and nearly the same clothes) and "twins:" (same face) for any two within opts.near metres (2.5). opts.dist(a, b) may give the
    real nearest distance two people came (engine/ambient.js measures it as they move). */
+/* spotOf(n): where a person is SEEN, for the audits (5 December 2026). A rider in a boat or a hand on a ship's deck has no spot of their own (n.x, n.z stay at the
+   hidden 0, 0 they were made at), so a check that read n.x, n.z measured three men "0 cm apart" and called their faces twins. A game may give n.seat() (a function that
+   returns [x, z], as Xaymaca's deck crews do); otherwise a rider (n.riding) or a person standing on something that moves (n.m.userData.aboard) is read from their body's
+   place in the world. Everyone else is where n.x, n.z say. Returns [x, z, moving], moving true when the spot is a snapshot of someone who is carried along. */
+export function spotOf(n) {
+  if (typeof n.seat === 'function') { const p = n.seat(); return [p[0], p[1], true]; }
+  if ((n.riding || (n.m && n.m.userData && n.m.userData.aboard)) && n.m) { n.m.updateMatrixWorld(true); const e = n.m.matrixWorld.elements; return [e[12], e[14], true]; }
+  return [n.x, n.z, false];
+}
 export function skinShape(m) { let g = null; m && m.traverse((o) => { if (!g && o.isSkinnedMesh && /^(Skin|Body|Crowd)$/.test(o.material && o.material.name)) { const p = o.geometry.attributes.position; g = p.count + ':' + [0, 1, 2].map((k) => p.array[Math.floor(p.count / 2) * 3 + k].toFixed(4)).join(','); } }); return g; }
 function clothes(m) { const c = []; m && m.traverse((o) => { if (o.isMesh && o.visible !== false && o.material && o.material.color && !/^(Skin|Body|Hair|Human|Eye|Brow|Lash|Teeth|Tongue)/.test(o.material.name)) c.push(o.material.color.getHex()); }); return c.sort(); }
 function alike(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) { const x = a[i], y = b[i], d = Math.abs((x >> 16) - (y >> 16)) + Math.abs(((x >> 8) & 255) - ((y >> 8) & 255)) + Math.abs((x & 255) - (y & 255)); if (d > 60) return false; } return true; }

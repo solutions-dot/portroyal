@@ -217,3 +217,7 @@ Checks: `?test=audit` 0 on the deck, the quay and in the court (props and room t
 ## 29 November 2026
 
 The Sparrow's boat comes alongside with three seamen sitting on her thwarts (she lay empty after the plain far-off rowers were hidden); the plain shapes still row her far off.
+
+**Deck audit fixes, 5 December 2026:**
+- **People on the deck were counted at (0, 0).** The people on the brig and in the gig are children of the ship or the boat, so their own `x, z` are zero and the look-alike check saw three people in one spot. `spotOf(n)` in `engine/faces.js` gives a person's real place (a seat's, a rider's or crew member's world position, else `n.x, n.z`), and both this game's and Xaymaca's `dev.js` use it. `?test=audit` reports 0.
+- **The `alongside` boat course.** The Sparrow's gig came in on a straight line that cut across the brig's bow before it turned. It now follows a cubic curve (`gigCurve` in `src/places.js`): out wide, then round to lie alongside with her bow aft, so it stays clear of the hull on the way and ends in the same place as before. The camera scene has a free camera for checking it (`?shot=film&key=alongside&at=<s>&c=x,y,z&l=x,y,z`).

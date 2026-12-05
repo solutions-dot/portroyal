@@ -381,6 +381,19 @@ function deck() {
       pull(n.m, r.oars.map((o) => o.localToWorld(new THREE.Vector3(0, 0, o.userData.grip))), { lean: pulling ? strokeLean(t * 2.4) : 0, dirs: r.oars.map((o) => new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld)) });   /* each hand closed round its oar's handle */
       n.m.updateMatrixWorld(true); }
   };
+  /* the last sweep alongside as a curve whose tangent is her heading (5 December 2026, the course audit): she used to slide straight in while her heading was blended
+     towards the side, the long way round (about 258 degrees), so for a few seconds she pointed up to 45 degrees off the way she moved. Now she leaves her line of
+     approach where she is, swings out and comes in moving parallel to the hull, bow towards -z, which is where she ends. A cubic Bezier: from her approach point
+     along her line (3 m), to a point 7 m outside her berth, to the berth. u runs 0 to 1; returns [x, z, heading], the heading the way the boat's bow (its +x) points. */
+  const gigCurve = (() => {
+    const dx0 = GIG.to[0] - GIG.from[0], dz0 = GIG.to[1] - GIG.from[1], n0 = Math.hypot(dx0, dz0), K = 0.97;
+    const P0 = [GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * K, GIG.from[1] + dz0 * K], P1 = [P0[0] + 3 * dx0 / n0, P0[1] + 3 * dz0 / n0], P2 = [GIG.to[0], GIG.to[1] + 7], P3 = GIG.to;
+    return (u) => {
+      const w = 1 - u, a = w * w * w, b = 3 * w * w * u, c = 3 * w * u * u, e = u * u * u;
+      const tx = 3 * w * w * (P1[0] - P0[0]) + 6 * w * u * (P2[0] - P1[0]) + 3 * u * u * (P3[0] - P2[0]), tz = 3 * w * w * (P1[1] - P0[1]) + 6 * w * u * (P2[1] - P1[1]) + 3 * u * u * (P3[1] - P2[1]);
+      return [a * P0[0] + b * P1[0] + c * P2[0] + e * P3[0], a * P0[1] + b * P1[1] + c * P2[1] + e * P3[1], Math.atan2(-tz, tx)];
+    };
+  })();
   const placeGig = (t) => {
     const k = GIG.p,
       along = k >= 1,
@@ -641,9 +654,9 @@ function deck() {
       ax = GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
       az = GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k,
       heading = Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]),
-      last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she turns and lays herself along the side */
-    gig.position.set(ax + (GIG.to[0] - ax) * last, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az + (GIG.to[1] - az) * last);
-    gig.rotation.y = heading + (Math.PI / 2 - heading) * last;
+      last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she sweeps round and lays herself along the side */
+    if (last <= 0) { gig.position.set(ax, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az); gig.rotation.y = heading; }
+    else { const [cx, cz, ch] = gigCurve(last); gig.position.set(cx, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, cz); gig.rotation.y = last >= 1 ? Math.PI / 2 : ch; }
     rowStroke(gig, t * 2.4, t < 29); crewTick(t, t < 29);
   };
   /* ---- people: each with something to do ---- */
