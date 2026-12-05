@@ -14,8 +14,7 @@ import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
-import { quizOpen } from '../../../engine/quiz.js';
-import { registerActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
+import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam();
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -493,8 +492,6 @@ function startScene(i, st, laneCleared) {
 }
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode=false;try{teacherMode=localStorage.getItem('melissa-teacher')==='1';}catch{}
-/* the two quizzes that used to stop the story at "Pack the family kit", kept as optional Activities: Journal > Activities, or the end screen (engine/activities.js). Both are about chapter 7. */
-registerActivities({ game: 'melissa', list: [{ id: 'kit', title: 'Pack the family kit', blurb: 'Water, light, and papers: what goes in the kit?', chapter: 6, items: KIT }, { id: 'storms', title: 'Storms before Gilbert', blurb: 'Which storm came first, and which was the deadliest?', chapter: 6, items: STORMS }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 74 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed',String(teacherMode));$('chteacher').textContent='Unlock All';$('chteachernote').hidden=!teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -786,7 +783,7 @@ const ACTIONS_FOR = {
     { label: 'Switch on the light', x: P.spots.home[0], z: P.spots.home[1], r: 3.2, on: () => stage === 64, go: () => lightsBack() } ],
   today: (P) => [
     { label: 'Read the Ready Plan', look: 'plan', x: P.spots.plan[0], z: P.spots.plan[1], r: 2.8, on: () => stage === 71 && !ctr.plan, go: () => planLook(P) },
-    { label: 'Pack the family kit', x: P.spots.plan[0] - 5, z: P.spots.plan[1], r: 2.8, on: () => stage === 72, go: () => packKit() } ],
+    { label: 'Pack the family kit', x: P.spots.plan[0] - 5, z: P.spots.plan[1], r: 2.8, on: () => stage === 72, go: () => kitQuiz(0) } ],
 };
 
 /* the yard of a flashback chapter (Charlie or Gilbert): three jobs in any order, then the neighbour's strong house */
@@ -1066,11 +1063,13 @@ ON[65] = () => { unlock('recovery'); unlock('help'); unlock('compare'); };
 
 /* ---------- chapter 6: today ---------- */
 ON[70] = () => { weather(0.05, 0, ENV.day); setBedsFor('after'); };
-/* "Pack the family kit": the close-up of the kit being packed, and the two journal pages it brings. The kit and storms quizzes that used to stop here are
-   optional Activities now (registerActivities below; engine/activities.js, owner, 5 December 2026), so the story goes straight on to Andre. */
-function packKit() {
+function quiz(list, round, done, title = 'Quiz') {   /* engine/quiz.js: a wrong pick shows the right answer and why, a pause, then the next question */
+  runQuiz({ title, items: list.slice(round), sound: uiSound, fast: QUICK }).then(() => done());   /* the reason sits on the right option; the engine reads it from there */
+}
+function kitQuiz(round) {
   const ep = EP, { kit, contents } = P_().group.userData.familyKit;
-  (async () => {
+  quiz(KIT, round, async () => {
+    if (ep !== EP) return;
     const { x, y, z } = kit.position;
     await LOOK.look({
       id: 'kit', view: { p: [x - 0.3, y + 1.1, z - 1.75], look: [x, y + 0.08, z], fov: 51 },
@@ -1083,8 +1082,9 @@ function packKit() {
     if (ep !== EP) return;
     await LOOK.back();
     if (ep !== EP) return;
-    unlock('kit'); unlock('storms'); setStage(73);
-  })();
+    unlock('kit');
+    quiz(STORMS, 0, () => { if (ep === EP) { unlock('storms'); setStage(73); } });
+  });
 }
 ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
 

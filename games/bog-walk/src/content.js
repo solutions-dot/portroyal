@@ -91,6 +91,7 @@ export const TALK = {
   reporter: () => [
     { who: 'The man from the Gleaner', text: 'Good morning. I write for the Gleaner.' },
     { who: 'The man from the Gleaner', text: 'People say many things this morning.' },
+    { who: 'The man from the Gleaner', text: 'Help me sort what you saw from what you heard.' },
   ],
   reporterDone: () => [{ who: 'The man from the Gleaner', text: 'Thank you. I will only print what you saw.', unlock: 'paper' }],
   ivy: () => [

@@ -24,9 +24,11 @@ test('activities: a list is checked and tidied', () => {
 test('activities: the end screen lists Activities after Chapters, before Start The Story Over and Exit', () => {
   assert.deepEqual(END_BUTTONS, ['Read your journey', 'Chapters', 'Activities', 'Start The Story Over', 'Exit']);
 });
-test('activities: no game asks a quiz inside the story; a game lists its quizzes with registerActivities instead', () => {
+/* The owner kept these four games' own quizzes inside the story (5 December 2026: "those quizzes inside the story (except Beneba) should stay"): Mr Brown's and Bog Walk's sorts, Eventide's sort and timeline, Melissa's kit and storms. Every other game's multiple-choice quizzes are Activities. */
+const KEPT_IN_STORY = new Set(['mr-brown', 'bog-walk', 'eventide', 'melissa']);
+test('activities: no other game asks a quiz inside the story; it lists its quizzes with registerActivities instead', () => {
   const bad = [];
-  for (const g of readdirSync('games').filter((d) => !d.startsWith('.') && existsSync(`games/${d}/src`))) {
+  for (const g of readdirSync('games').filter((d) => !d.startsWith('.') && !KEPT_IN_STORY.has(d) && existsSync(`games/${d}/src`))) {
     for (const f of readdirSync(`games/${g}/src`).filter((x) => x.endsWith('.js'))) {
       const t = readFileSync(`games/${g}/src/${f}`, 'utf8');
       if (/\brunQuiz\s*\(/.test(t)) bad.push(`${g}/${f} calls runQuiz (use registerActivities)`);
