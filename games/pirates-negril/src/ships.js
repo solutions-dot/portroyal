@@ -497,44 +497,7 @@ export function bowsprit(g, { z, y, len, rise = 0.28, r = 0.13, jibboom = len * 
 }
 
 /* ---------- deck gear ---------- */
-/* an iron gun on a wooden truck carriage. len: the barrel's length (a 3-pounder is about 1.35 m). The muzzle points to +z. */
-export function gun(len = 1.35, cal = 1) {
-  const g = grp(),
-    r = 0.1 * cal,
-    pr = [[0, -len * 0.56], [r * 0.5, -len * 0.56], [r * 0.62, -len * 0.52], [r * 0.4, -len * 0.5], [r * 1.02, -len * 0.47], [r * 1.02, -len * 0.44], [r * 0.95, -len * 0.44], [r * 0.9, -len * 0.14], [r * 1.0, -len * 0.14], [r * 1.0, -len * 0.11], [r * 0.84, -len * 0.11], [r * 0.7, len * 0.4], [r * 0.82, len * 0.41], [r * 0.9, len * 0.45], [r * 0.78, len * 0.49], [r * 0.4, len * 0.49], [r * 0.4, len * 0.3]],
-    barrel = mesh(new THREE.LatheGeometry(pr.map((p) => new THREE.Vector2(p[0], p[1])), 12), SM.gun, 0, 0.42 * cal, 0.08, g);
-  barrel.rotation.x = Math.PI / 2;
-  cyl(0.03 * cal, 0.03 * cal, 0.34 * cal, SM.gun, 0, 0.42 * cal, -0.02, g, 6).rotation.z = Math.PI / 2;   /* the trunnions */
-  for (const s of [-1, 1]) {
-    /* the cheeks, stepped down toward the back */
-    box(0.07 * cal, 0.3 * cal, 0.42 * cal, SM.red, s * 0.155 * cal, 0.3 * cal, 0.06, g);
-    box(0.07 * cal, 0.2 * cal, 0.24 * cal, SM.red, s * 0.155 * cal, 0.25 * cal, -0.26 * cal, g);
-    box(0.07 * cal, 0.1 * cal, 0.2 * cal, SM.red, s * 0.155 * cal, 0.2 * cal, -0.46 * cal, g);
-    for (const z of [0.16, -0.34]) cyl(z > 0 ? 0.1 * cal : 0.085 * cal, z > 0 ? 0.1 * cal : 0.085 * cal, 0.07 * cal, SM.woodDark, s * 0.24 * cal, z > 0 ? 0.1 * cal : 0.085 * cal, z * cal, g, 10).rotation.z = Math.PI / 2;
-  }
-  box(0.38 * cal, 0.06 * cal, 0.86 * cal, SM.red, 0, 0.14 * cal, -0.1 * cal, g);   /* the bed */
-  box(0.5 * cal, 0.05 * cal, 0.07 * cal, SM.woodDark, 0, 0.1 * cal, 0.16 * cal, g);   /* axles */
-  box(0.5 * cal, 0.05 * cal, 0.07 * cal, SM.woodDark, 0, 0.085 * cal, -0.34 * cal, g);
-  box(0.1 * cal, 0.1 * cal, 0.3 * cal, SM.wood, 0, 0.22 * cal, -0.34 * cal, g).rotation.x = 0.25;   /* the quoin that sets the height of the muzzle */
-  return g;
-}
-/* a gun at its port: the breeching rope from the bulwark round the back of the gun, and the side tackles */
-export function gunAtPort(side, len = 1.35) {
-  const g = grp(),
-    q = gun(len);
-  q.rotation.y = (side * Math.PI) / 2;
-  q.position.x = side * 0.3;   /* run out: the muzzle stands in the port */
-  g.add(q);
-  for (const dz of [-0.42, 0.42]) {
-    /* the breeching: a heavy tarred rope from its ring bolt in the bulwark, slack, sagging down beside the carriage almost to the deck, and up round
-       the back of the gun. A smooth tube through points, not two straight pieces: they read as stiff pale poles (owner, 25 November 2026) */
-    const c = new THREE.CatmullRomCurve3([[side * 0.78, 0.36, dz], [side * 0.45, 0.16, dz * 0.92], [side * 0.05, 0.08, dz * 0.8], [side * -0.3, 0.2, dz * 0.62], [side * -0.44, 0.34, dz * 0.42]].map((p) => new THREE.Vector3(...p)));
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.016, 6), SM.tar));
-    cyl(0.035, 0.035, 0.03, SM.iron, side * 0.78, 0.36, dz, g, 6).rotation.z = Math.PI / 2;
-  }
-  rope([side * -0.44, 0.34, -0.18], [side * -0.44, 0.34, 0.18], 0.016, SM.tar, g, 6);
-  return g;
-}
+/* guns: the engine cannon (engine/cannon.js). The copy that stood here was never used in this game and was taken out (5 December 2026) */
 /* a rope coiled down flat on the deck, or (hang) hung from a pin */
 export function coil(r = 0.26, turns = 4, hang = false, m = SM.hemp) {
   const g = grp();

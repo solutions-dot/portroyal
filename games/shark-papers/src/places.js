@@ -6,6 +6,7 @@
 import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
+import { cannon } from "../../../engine/cannon.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, std, solid, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { palm, cart, crate, sack, bucket } from "./period-props.js";
@@ -281,7 +282,7 @@ function deck() {
     for (const s of [-1, 1]) {
       const x = s * (half(z) - 0.98);
       add(Q, S.gunAtPort(s), x, z);
-      wall(Q, s * (half(z) - 0.8), z, 1.2, 0.66);   /* the carriage and the breech: the muzzle stands out through the port */
+      wall(Q, s * (half(z) - 0.84), z, 1.3, 0.7);   /* the carriage (engine/cannon.js) and the breech: the muzzle stands out through the port */
       box(0.05, 0.4, 0.52, new THREE.MeshBasicMaterial({ color: 0x0c0a09 }), s * (half(z) - 0.125), 0.48, z, Q.group);   /* the port: the opening, dark */
       for (const dy of [-0.23, 0.23]) box(0.07, 0.06, 0.62, S.SM.woodDark, s * (half(z) - 0.14), 0.48 + dy, z, Q.group);   /* its sill and lintel, so it reads as a hole in the side */
       for (const dz of [-0.29, 0.29]) box(0.07, 0.52, 0.05, S.SM.woodDark, s * (half(z) - 0.14), 0.48, z + dz, Q.group);
@@ -1005,9 +1006,8 @@ function quay() {
   wall(Q, -14.3, 7.4, 3.4, 5.2);
   solid1(Q, S.sparStack(10, 6), -5.5, 9.6, 10.2, 1.7);
   for (const [i, x] of [12.4, 13.3, 14.2].entries()) {
-    const gb = S.gun(1.9, 1.35);
-    gb.children.slice(2).forEach((c) => (c.visible = false));   /* the barrel only, on wooden skids */
-    gb.position.set(x, -0.3, 8.8 + i * 0.05);
+    const gb = cannon({ D: 0.1, cal: 19, axis: 0.3, carriage: false, iron: S.SM.gun });   /* spare guns, the barrel only, lying on wooden skids (engine/cannon.js) */
+    gb.position.set(x, 0, 8.8 + i * 0.05);
     Q.group.add(gb);
   }
   for (const z of [8.1, 9.6]) box(2.9, 0.14, 0.16, S.SM.woodDark, 13.3, 0.07, z, Q.group);

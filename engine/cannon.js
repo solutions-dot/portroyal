@@ -20,6 +20,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
      o.axis     height of the bore above the floor, default 0.62
      o.iron, o.wood, o.rope, o.fit   materials (defaults: black-grey cast iron, oiled oak, hemp, darker iron for the fittings)
      o.breeching  false leaves out the rope
+     o.breechTo [x, y, z]: where the rope is made fast (a ring bolt in a ship's bulwark), on the +x side (the other side is mirrored);
+                default: lying on the floor in front of the gun, toward the wall
+     o.carriage false: the barrel alone (a spare gun lying on skids on a quay), its bore at o.axis
      o.seg      round segments, default 20
 
    Returns a Group of four meshes: the carriage (wood), its iron fittings, the rope, and userData.barrel, a Group holding the barrel
@@ -73,6 +76,7 @@ export function cannon(o = {}) {
   barrelMesh.position.set(0, H, z0);
   g.add(barrel);
 
+  if (o.carriage === false) { barrelMesh.castShadow = barrelMesh.receiveShadow = true; Object.assign(g.userData, { barrel, D, length: (CAL + 1.55) * D, muzzle: new THREE.Vector3(0, H, z0 + CAL * D), trunnion: new THREE.Vector3(0, H - 0.12 * D, Ztr) }); return g; }
   /* ---- the carriage ---- */
   const W = [], F = [], Rp = [];   /* wood, iron fittings, rope */
   const tY = H - 0.12 * D, half = R2 * D + 0.004, th = Math.max(0.085, 0.8 * D), cx = half + th / 2;   /* trunnion height; the cheeks' inside faces just clear the barrel */
@@ -117,7 +121,7 @@ export function cannon(o = {}) {
      and over the neck of the cascabel. It keeps above the trucks (their tops are at 2 x their radius) */
   if (o.breeching !== false) {
     const nz = z0 - 0.85 * D, ox = cx + th / 2 + 0.024, ry = Math.max(2 * rf + 0.05, tY - 0.1);
-    const side = (s) => [[s * (ox + 0.12), 0.025, fz + 0.85], [s * (ox + 0.04), ry - 0.12, fz + 0.12], [s * ox, ry, Ztr], [s * ox, ry - 0.01, bz + 0.25], [s * (ox - 0.02), H - 0.03, bz - 0.06], [s * 0.12, H + 0.02, nz], [s * 0.05, H + 0.045, nz]];
+    const bt = o.breechTo, side = (s) => [bt ? [s * bt[0], bt[1], bt[2]] : [s * (ox + 0.12), 0.025, fz + 0.85], bt ? [s * (ox + 0.04 + (bt[0] - ox) * 0.25), (ry + bt[1]) / 2 - 0.06, fz + Math.max(0.06, (bt[2] - fz) * 0.3)] : [s * (ox + 0.04), ry - 0.12, fz + 0.12], [s * ox, ry, Ztr], [s * ox, ry - 0.01, bz + 0.25], [s * (ox - 0.02), H - 0.03, bz - 0.06], [s * 0.12, H + 0.02, nz], [s * 0.05, H + 0.045, nz]];
     const pts = [...side(-1), [0, H + 0.052, nz], ...side(1).reverse()];
     const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
     Rp.push(new THREE.TubeGeometry(curve, 72, 0.02, 7, false));
