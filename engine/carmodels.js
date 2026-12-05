@@ -18,7 +18,6 @@ export const REAL = {
   fordAnglia: { file: 'car_anglia', paint: true },
   mini: { file: 'car_mini' },
   vwBeetle: { file: 'car_beetle', paint: true },
-  morrisMinor: { file: 'car_morristourer' },   /* a real, weathered Morris Minor Tourer (its own picture, not painted) */
   morrisOxford: { file: 'car_oxford', vpaint: { body: [1, 0.97, 0.81], glass: [[0.81, 0.78, 0.65], [0.39, 0.35, 0.22]] } },
   austin1100: { file: 'car_austin1100', vpaint: true },   /* coloured by shape when packed (tools/vehicles/pack_cars.mjs classify) */
   roverP4: { file: 'car_roverp4', vpaint: true },   /* vpaint: the body is the most common vertex colour and is repainted; near greys become glass; tyres, chrome and lamps keep theirs */

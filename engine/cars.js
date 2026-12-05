@@ -73,7 +73,7 @@ MODELS.buick1950 = { name: 'American saloon of 1950 (a Buick of its years)', yea
 MODELS.packard1956 = { ...MODELS.buick1950, name: 'American saloon of 1956 (a Packard of its years)', years: '1955 to 1956', L: 5.4, W: 1.98, H: 1.5, wb: 3.15, belt: 0.92,
   top: [[0, 0.6], [0.06, 0.95], [0.8, 1.02], [1.6, 1.04], [2.05, 1.4], [2.6, 1.5], [3.7, 1.46], [4.25, 1.15], [5.2, 1.1], [5.4, 0.64]], screen: [1.6, 2.05], back: [3.75, 4.25] };
 /* the cars a street of that time would show (Jamaica took British cars into the 1970s, then Japanese ones and the Lada) */
-const BY_ERA = { '1950s': ['morrisMinor', 'roverP4', 'buick1950', 'packard1956'], '1960s': ['morrisMinor', 'austin1100', 'roverP4', 'morrisOxford', 'fordAnglia', 'vwBeetle', 'mini', 'buick1950', 'packard1956'], '1970s': ['lada', 'austin1100', 'morrisOxford', 'vwBeetle', 'mini', 'packard1956'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010'] };   /* the Probox has no real model yet and its code-built shape read as a van (owner: "these vehicles in tivoli are off") */
+const BY_ERA = { '1950s': ['roverP4', 'buick1950', 'packard1956'], '1960s': ['austin1100', 'roverP4', 'morrisOxford', 'fordAnglia', 'vwBeetle', 'mini', 'buick1950', 'packard1956'], '1970s': ['lada', 'austin1100', 'morrisOxford', 'vwBeetle', 'mini', 'packard1956'], '1980s': ['corolla1980', 'lada'], modern: ['corolla2010'] };   /* the Probox has no real model yet and its code-built shape read as a van (owner: "these vehicles in tivoli are off") */
 export function carFor(era = '1970s', seed = 0) { const list = BY_ERA[era] || BY_ERA['1970s']; return list[Math.abs(Math.round(seed)) % list.length]; }
 
 /* the top line as a smooth function of x (metres back from the nose): straight between the points, with the corners eased */

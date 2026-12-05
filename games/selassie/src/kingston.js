@@ -78,7 +78,7 @@ export function downtown(K) {
   const Q = K.base("downtown", [-6.1, -36.4, 6.1, 21.4], [0, 19.4, 0]);
   Q.surface = "stone";
   // the road, the sidewalks under the piazzas, kerbs, and the cross street at the Parade end
-  const road = box(7.2, 0.02, 90, std(T.concrete([3, 40], [92, 92, 88])), 0, 0.0, -8, Q.group);
+  const road = box(7.2, 0.02, 81, std(T.concrete([3, 40], [92, 92, 88])), 0, 0.0, -12.5, Q.group);   /* ends at the cross street at z = 28 (it ran on to z = 37, into the far buildings: owner, 4 December 2026, "the road cant lead into buildings") */
   for (const s of [-1, 1]) {
     box(2.7, 0.03, 54, std(T.concrete([2, 20], [176, 170, 156])), s * 4.95, 0.015, -5.75, Q.group);
     box(0.14, 0.08, 54, solid(0xb3ad9e), s * 3.6, 0.04, -5.75, Q.group);
@@ -117,7 +117,12 @@ export function downtown(K) {
       }
     });
   // the view: far buildings behind the start, the Parade's railings, trees and a church tower at the far end
-  skyline(Q, -30, 30, 30, 8, 5);
+  // the near end: the road meets a cross street, and a row of shops with piazzas faces it, so the road ends at a street and not at a blank wall
+  box(46, 0.02, 5.4, std(T.concrete([8, 2], [92, 92, 88])), 0, 0.0, 24.1, Q.group);
+  box(46, 0.03, 2.7, std(T.concrete([8, 1], [176, 170, 156])), 0, 0.015, 28.15, Q.group);
+  box(46, 0.08, 0.14, solid(0xb3ad9e), 0, 0.04, 26.75, Q.group);
+  [[-13.5, "STATIONERS", [226, 214, 182], 0x2f5e4e, 2], [-4.5, "TAILOR", [214, 222, 232], 0x2b4b6b, 1], [4.5, "CHEMIST", [236, 214, 170], 0x7a3b2a, 2], [13.5, "BOOTS AND SHOES", [222, 196, 196], 0x6a3b4a, 1]].forEach(([x, sign, colour, trim, storeys], i) => put(Q, K6.piazzaBuilding(9, { colour, trim, storeys, sign, flag: null, seed: 40 + i }), x, 29.5, Math.PI / 2));
+  skyline(Q, -30, 30, 42, 8, 5);
   put(Q, K6.railing(36), 0, -38.2);
   const r = rng(11);
   for (let i = 0; i < 12; i++) put(Q, tree(7 + r() * 3, 40 + i), -26 + i * 4.6 + r(), -43 - r() * 10);
