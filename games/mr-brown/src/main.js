@@ -107,11 +107,11 @@ const BG_SPEC = {
     { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-4.6, 1.2], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
     { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-3.5, 1.8], spec: { kind: 'chat', group: 'porch', at: [-4.2, 1.4] } },
   ] },
-  parade: { bounds: { x0: -40, x1: 42, z0: -4.6, z1: 4.6 }, walls: () => PAR.WALLS, who: [
-    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 4.3], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
-    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [5.2, -4.3], spec: { kind: 'watch', at: [5.2, 0], react: ['Point'] } },
-    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 4.3], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
-    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -4.3], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
+  parade: { bounds: { x0: -40, x1: 42, z0: -6.1, z1: 6.1 },   /* the road is 11 m kerb to kerb since 5 December 2026 (parade.js RW) */ walls: () => PAR.WALLS, who: [
+    { id: 'wt1', base: 'sel_crowdwoman66_c_crowd', sex: 'f', scale: 0.95, at: [-16.6, 5.8], spec: { kind: 'watch', at: [-16.6, 0], react: ['Point'] } },
+    { id: 'wt2', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [6.4, -5.8], spec: { kind: 'watch', at: [6.4, 0], react: ['Point'] } },
+    { id: 'wt3', base: 'sel_crowdwoman66_d_crowd', sex: 'f', scale: 0.97, at: [-23, 5.8], spec: { kind: 'watch', at: [-23, 0], react: ['Point'] } },
+    { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -5.8], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
 function makeLife(byBase) {
@@ -398,7 +398,7 @@ function startChapter2() {
   closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
-const ROAD4 = { dell: [6, 2.9], hinds: [-3, -2.9], cecil: [11.5, -2.7], dawn: [19.4, 2.2] };
+const ROAD4 = { dell: [6, 4.4], hinds: [-3, -4.4], cecil: [11.5, -4.2], dawn: [19.4, 2.2] };   /* by the kerbs of the wider road (5 December 2026) */
 const SPOT6 = { hinds: [[2.4, -2.3], Math.PI * 1.1], dawn: [[2.6, 0.7], -Math.PI * 0.55] };
 const CH = { 1: { winnie: 'yard', lyn: 'yard', ivy: 'yard' }, 2: { dell: 'lane', hinds: 'lane', cecil: 'lane', dawn: 'lane', winnie2: 'lane' }, 3: { winnie3: 'parade' }, 4: { dell: 'parade', hinds: 'parade', cecil: 'parade', dawn: 'parade' }, 5: { tiny: 'yard', wint: 'yard', ivy: 'yard', lyn: 'yard' }, 6: { hinds: 'lane', dawn: 'lane' } };
 const chapterOfStage = (st) => (st >= 60 ? 6 : st >= 50 ? 5 : st >= 40 ? 4 : st >= 30 ? 3 : st >= 20 ? 2 : 1);
