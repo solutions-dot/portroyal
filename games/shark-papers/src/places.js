@@ -921,13 +921,12 @@ function quay() {
     Math.random() < 0.55 ? gullCry() : noiseHit(700 + Math.random() * 300, 5, 0.1, 0.05, Math.random() - 0.5);
   });
   /* ---- the dockyard behind the quay ---- */
-  /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and clay tile).
+  /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and shingle).
      The town was rebuilt after 1692; the dockyard's buildings here are a general picture of brick storehouses of the time. */
   const BRICK = buildingMat("brick"),
     BRICK2 = buildingMat("brick", { tint: 0xe8d2bc }),   /* an older, weathered brick */
     STONE = buildingMat("stone", { tint: 0xf2ece0 }),
     PLANKS = buildingMat("wood", { tint: 0x8a6a4c }),
-    TILES = buildingMat("clay", { side: THREE.DoubleSide }),
     SHINGLES = buildingMat("shingle", { side: THREE.DoubleSide }),
     PLASTER = (tint) => buildingMat("plaster", { tint });
   const dress = (geo, tile) => worldUV(geo, tile);
@@ -954,7 +953,7 @@ function quay() {
           mesh(dress(new THREE.BoxGeometry(lng, 0.38, 0.05), 1.2), STONE, sx * (w / 2 - lng / 2 + 0.02), y + 0.19, sz * (d / 2 + 0.02), g);
           mesh(dress(new THREE.BoxGeometry(0.05, 0.38, k % 2 ? 0.6 : 0.34), 1.2), STONE, sx * (w / 2 + 0.02), y + 0.19, sz * (d / 2 - (k % 2 ? 0.3 : 0.17) + 0.02), g);
         }
-    const rf = roof(w, d, 2.3, 0.5, TILES);
+    const rf = roof(w, d, 2.3, 0.5, SHINGLES);
     rf.position.y = h;
     g.add(rf);
     for (const x of doors) {
@@ -992,7 +991,7 @@ function quay() {
   mesh(dress(new THREE.BoxGeometry(90.2, 0.16, 0.66), 1.2), STONE, 0, 2.68, 23, Q.group);
   for (let x = -44; x <= 44; x += 8) mesh(dress(new THREE.BoxGeometry(0.7, 2.6, 0.7), 1.6), BRICK2, x, 1.3, 23, Q.group);   /* piers along it */
   for (const [x, z, h, s] of [[-30, 20, 8, 3], [-13, 24.5, 9, 4], [9, 24.6, 7.5, 5], [27, 21, 8.5, 6], [36, 25, 9.5, 7], [-38, 26, 8.6, 8]]) add(Q, palm(h, s), x, z);
-  for (const [x, w, h, c, sh] of [[-26, 9, 4, 0xf4ead4, true], [-8, 12, 5, 0xeadcbc, false], [14, 10, 4.4, 0xfaf0dc, true], [32, 12, 5.4, 0xe4d0aa, false]]) {
+  for (const [x, w, h, c] of [[-26, 9, 4, 0xf4ead4], [-8, 12, 5, 0xeadcbc], [14, 10, 4.4, 0xfaf0dc], [32, 12, 5.4, 0xe4d0aa]]) {
     mesh(dress(new THREE.BoxGeometry(w, h, 7), 1.6), PLASTER(c), x, h / 2, 30, Q.group);   /* limewashed houses */
     for (let wx = -w / 2 + 1.5; wx < w / 2 - 1; wx += 2.6) {   /* their upper windows, seen over the yard wall (engine/house-detail.js) */
       const r = Math.abs(Math.sin(wx * 9.1 + x * 3.3)), sw = sashWindow(0.8, 1.25, { lining: STONE, depth: 0.08, mode: r < 0.55 ? "open" : r < 0.8 ? "half" : "closed", shutter: r < 0.3 ? 0x6a4a34 : 0x4e6a50, panes: [3, 2] });
@@ -1000,7 +999,7 @@ function quay() {
       sw.rotation.y = Math.PI;
       Q.group.add(sw);
     }
-    const rf = roof(w, 7, 1.8, 0.4, sh ? SHINGLES : TILES);
+    const rf = roof(w, 7, 1.8, 0.4, SHINGLES);
     rf.position.set(x, h, 30);
     Q.group.add(rf);
   }
@@ -1195,7 +1194,7 @@ function sash(w = 1.3, h = 2.4) {
         x.lineTo(W, 160);   /* down to the roofs, not over the ground below */
         x.fill();
       }
-      x.fillStyle = "#a9805e";   /* tiled roofs of the town below */
+      x.fillStyle = "#8a7c6a";   /* shingle roofs of the town below */
       for (let i = 0; i < W; i += 18) x.fillRect(i, 150 + ((i * 7) % 9), 16, 12);
       x.fillStyle = "#efe8d4";
       for (let i = 0; i <= 3; i++) x.fillRect(i * 41.5, 0, 4, H);
