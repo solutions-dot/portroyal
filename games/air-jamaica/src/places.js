@@ -559,10 +559,52 @@ function home() {
   box(0.84, 0.02, 0.1, solid(0x9a9488, 0.7), -1.75, 0.01, R.z1 + 0.05, g);   /* the threshold */
   for (const x of [-2.17, -1.33]) box(0.02, 2.1, 0.1, trim, x, 1.05, R.z1 + 0.05, g);   /* the sides of the opening, so the wall has a thickness */
   box(0.84, 0.02, 0.1, trim, -1.75, 2.09, R.z1 + 0.05, g);
-  box(4, 0.04, 1.6, solid(0xaaa59a, 0.9), -1.75, -0.02, R.z1 + 0.9, g);   /* the porch floor */
-  const dusk = cv(64, 128, (x, Wd, Hd) => { const gr = x.createLinearGradient(0, 0, 0, Hd); gr.addColorStop(0, "#3c3a66"); gr.addColorStop(0.55, "#8a5a78"); gr.addColorStop(0.8, "#d08a60"); gr.addColorStop(1, "#3a3032"); x.fillStyle = gr; x.fillRect(0, 0, Wd, Hd); x.fillStyle = "#1c2426"; for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(4 + i * 9, Hd * 0.8, 9 + (i * 5) % 7, 0, 7); x.fill(); } x.fillRect(0, Hd * 0.8, Wd, Hd * 0.2); });   /* sky, then a dark hedge along the bottom */
+  /* What is outside the front door (owner, 5 December 2026: "let what is seen outside be accurate"). A general Kingston house, made for the game, in the evening: a
+     veranda with a white iron grille and gate (the same white as the window grille), a front yard with a concrete path, a concrete block wall with an iron gate between
+     concrete columns (the National Library of Jamaica's photographs of Kingston and Spanish Town houses show metal and concrete fencing with a metal gate on concrete
+     columns), a hibiscus hedge, then the neighbours' zinc and concrete roofs, trees, a power pole with its wires, and the foothills of the Blue Mountains that stand
+     behind Kingston to the north. The door looks north; the sun has set to the west (left of the door), so the glow is at the left of the sky. */
+  const out = grp(g, 0, 0, R.z1), iron = solid(0xf2efe6, 0.55), ironD = solid(0x26302b, 0.6), conc = solid(0xa9a396, 0.9), wallC = solid(0xb6a784, 0.92), grass = solid(0x45573a, 1);
+  box(5, 0.04, 1.5, conc, -1.75, -0.02, 0.85, out);   /* the veranda floor */
+  box(32, 0.04, 5, grass, -1.75, -0.03, 4.15, out); box(1.0, 0.03, 4.4, solid(0x8f8a7e, 0.95), -1.75, -0.005, 3.8, out);   /* the front yard, a concrete path to the gate */
+  const bars = (x0, x1, z, h, step, mat, parent) => { for (let x = x0; x <= x1 + 0.001; x += step) box(0.018, h, 0.018, mat, x, h / 2, z, parent); };
+  const grille = grp(out, 0, 0, 0);
+  bars(-3.55, 0.05, 1.55, 2.3, 0.1, iron, grille); for (const y of [0.12, 1.2, 2.3]) box(3.62, 0.03, 0.03, iron, -1.75, y, 1.55, grille);   /* the front of the veranda: bars and three rails */
+  for (let x = -3.33; x < 0.05; x += 0.44) for (const r of [-1, 1]) { const d = box(0.3, 0.014, 0.014, iron, x, 1.75, 1.55, grille); d.rotation.z = r * Math.PI / 4; }   /* the crossed pattern between the rails */
+  for (const x of [-3.55, 0.05]) { box(0.03, 0.03, 1.5, iron, x, 2.3, 0.85, grille); box(0.03, 0.03, 1.5, iron, x, 1.2, 0.85, grille); for (let z = 0.1; z <= 1.5; z += 0.1) box(0.018, 2.3, 0.018, iron, x, 1.15, z, grille); }   /* the two ends, enclosed too */
+  for (const x of [-2.2, -1.3]) box(0.04, 2.3, 0.04, iron, x, 1.15, 1.55, grille);   /* the gate posts, in line with the front door */
+  box(0.05, 0.08, 0.03, solid(0x9a7a32, 0.4, 0.5), -1.38, 1.1, 1.58, grille);   /* a padlock */
+  const wallZ = 5.6, hedgeT = cv(1024, 96, (x, Wd, Hd) => { x.clearRect(0, 0, Wd, Hd); for (let i = 0; i < 520; i++) { const px = (i * 193) % Wd, py = 18 + ((i * 71) % (Hd - 22)); x.fillStyle = ["#2c4a2a", "#356036", "#244222", "#3c6a3a"][i % 4]; x.beginPath(); x.ellipse(px, py, 15, 9, ((i * 37) % 7) * 0.4, 0, 7); x.fill(); } for (let i = 0; i < 70; i++) { const px = (i * 227 + 40) % Wd, py = 24 + ((i * 59) % (Hd - 40)); x.fillStyle = i % 5 ? "#cf2f2a" : "#e8731c"; x.beginPath(); x.arc(px, py, 6, 0, 7); x.fill(); x.fillStyle = "#f3d27a"; x.beginPath(); x.arc(px, py, 1.6, 0, 7); x.fill(); } });
+  const hedgeM = new THREE.MeshStandardMaterial({ map: hedgeT, roughness: 1, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }); hedgeM.userData.noGlow = true;
+  const hedge = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 1.3), hedgeM); hedge.position.set(-2.2, 0.65, wallZ - 0.2); hedge.rotation.y = Math.PI; out.add(hedge);   /* the hibiscus hedge, in flower, along the inside of the wall */
+  box(6.5, 1.4, 0.18, wallC, -5.75, 0.7, wallZ, out); box(6.5, 1.4, 0.18, wallC, 2.25, 0.7, wallZ, out);   /* the concrete block wall, either side of the gate */
+  box(6.6, 0.05, 0.26, solid(0xcfc2a2, 0.9), -5.75, 1.425, wallZ, out); box(6.6, 0.05, 0.26, solid(0xcfc2a2, 0.9), 2.25, 1.425, wallZ, out);   /* its coping */
+  for (const x of [-2.35, -1.15]) { box(0.3, 1.7, 0.3, wallC, x, 0.85, wallZ, out); box(0.4, 0.06, 0.4, solid(0xcfc2a2, 0.9), x, 1.73, wallZ, out); }   /* the concrete columns and their caps */
+  bars(-2.1, -1.3, wallZ, 1.4, 0.1, ironD, out); for (const y of [0.15, 0.75, 1.38]) box(0.95, 0.03, 0.03, ironD, -1.7, y, wallZ, out);   /* the iron gate, shut */
+  const WB = 2048, HB = 512, ground = HB * 0.978, eye = ground - 1.5 * 56.9;
+  const dusk = cv(WB, HB, (x, Wd, Hd) => {
+    const h = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };   /* a steady pseudo random, so the picture is the same every time */
+    const sky = x.createLinearGradient(0, 0, 0, eye + 30); sky.addColorStop(0, "#2d2c5a"); sky.addColorStop(0.45, "#5b4a7c"); sky.addColorStop(0.75, "#b06a7a"); sky.addColorStop(1, "#e8a470"); x.fillStyle = sky; x.fillRect(0, 0, Wd, Hd);
+    const glow = x.createRadialGradient(Wd * 0.18, eye + 10, 10, Wd * 0.18, eye + 10, Wd * 0.4); glow.addColorStop(0, "rgba(255,190,100,0.65)"); glow.addColorStop(1, "rgba(255,190,100,0)"); x.fillStyle = glow; x.fillRect(0, 0, Wd, Hd);   /* the afterglow, west, at the left */
+    for (let i = 0; i < 26; i++) { x.fillStyle = i % 3 ? "rgba(255,170,150,0.16)" : "rgba(60,50,100,0.2)"; x.beginPath(); x.ellipse(h(i) * Wd, 60 + h(i + 50) * (eye - 160), 80 + h(i + 9) * 150, 5 + h(i + 3) * 8, 0, 0, 7); x.fill(); }   /* thin streaks of evening cloud */
+    const ridge = (base, a1, a2, a3, col, k) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, Hd); for (let px = 0; px <= Wd; px += 8) x.lineTo(px, base - a1 * Math.sin(px * 0.004 + k) - a2 * Math.sin(px * 0.011 + k * 2) - a3 * Math.sin(px * 0.029 + k * 3)); x.lineTo(Wd, Hd); x.fill(); };
+    ridge(eye - 125, 42, 20, 7, "#4b4a7c", 1);   /* the Blue Mountains, high and hazy */
+    ridge(eye - 62, 26, 12, 4, "#3a3a68", 4);   /* the foothills in front of them */
+    const mist = x.createLinearGradient(0, eye - 90, 0, eye + 20); mist.addColorStop(0, "rgba(220,170,170,0)"); mist.addColorStop(1, "rgba(235,180,150,0.5)"); x.fillStyle = mist; x.fillRect(0, eye - 90, Wd, 110);
+    for (let i = 0; i < 40; i++) {   /* the neighbours: concrete flat roofs and zinc roofs, a few windows lit */
+      const w = 70 + h(i) * 70, hh = 34 + h(i + 7) * 40, px = (i / 40) * Wd + h(i + 3) * 30 - 20, top = eye + 18 - hh;
+      x.fillStyle = ["#6a5a62", "#5a5668", "#716660", "#4e4c60"][i % 4]; x.fillRect(px, top, w, hh + 60);
+      if (i % 2) { x.fillStyle = "#4a4858"; x.beginPath(); x.moveTo(px - 4, top + 1); x.lineTo(px + w / 2, top - 22); x.lineTo(px + w + 4, top + 1); x.fill(); }   /* a zinc roof, pitched */
+      else { x.fillStyle = "#867a80"; x.fillRect(px - 3, top - 4, w + 6, 6); }   /* a concrete roof with its lip */
+      for (let k = 0; k < 3; k++) { x.fillStyle = h(i * 3 + k) > 0.55 ? "#f2c466" : "#2a2838"; x.fillRect(px + 10 + k * (w / 3.4), top + 14, 11, 14); }
+    }
+    for (let i = 0; i < 22; i++) { const px = h(i + 90) * Wd, ty = eye + 18; x.fillStyle = "#19241f"; for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(px + (k - 1.5) * 30, ty - 28 - h(i * 4 + k) * 18, 38, 26 + h(i + k) * 12, 0, 0, 7); x.fill(); } x.fillRect(px - 5, ty - 28, 10, 40); }   /* mango and breadfruit crowns, dark */
+    for (let i = 0; i < 9; i++) { const px = 120 + i * 220 + h(i + 130) * 80, ty = eye + 18; x.strokeStyle = "#241c18"; x.lineWidth = 7; x.beginPath(); x.moveTo(px, ty + 30); x.quadraticCurveTo(px + 14, ty - 80, px + 6, ty - 200); x.stroke(); x.strokeStyle = "#16241c"; x.lineWidth = 4; for (let f = 0; f < 9; f++) { const an = f / 9 * Math.PI * 2; x.beginPath(); x.moveTo(px + 6, ty - 200); x.quadraticCurveTo(px + 6 + Math.cos(an) * 45, ty - 200 + Math.sin(an) * 20 - 16, px + 6 + Math.cos(an) * 85, ty - 200 + Math.sin(an) * 42 + 10); x.stroke(); } }   /* coconut palms */
+    const pole = Wd * 0.62; x.fillStyle = "#1e1814"; x.fillRect(pole - 5, 120, 10, ground - 120); x.fillRect(pole - 46, 150, 92, 7); x.fillRect(pole - 34, 190, 68, 6);   /* a power pole and its crossarms */
+    x.strokeStyle = "rgba(20,16,20,0.85)"; x.lineWidth = 2; for (const [dx, y0] of [[-44, 153], [0, 153], [44, 153], [-32, 193], [32, 193]]) { x.beginPath(); x.moveTo(0, y0 + 20 + dx * 0.1); x.quadraticCurveTo(pole + dx, y0 + 26 + Math.abs(dx) * 0.1, Wd, y0 + 12 - dx * 0.1); x.stroke(); }   /* the wires across the sky */
+  });
   const duskM = new THREE.MeshBasicMaterial({ map: dusk }); duskM.userData.noGlow = true;
-  const outside = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), duskM); outside.position.set(-1.75, 1.5, R.z1 + 1.7); outside.rotation.y = Math.PI; g.add(outside);
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(36, 9), duskM); outside.position.set(-1.75, 4.3, R.z1 + 11); outside.rotation.y = Math.PI; g.add(outside);
   box(0.1, R.h, D, paint, R.x0 - 0.05, R.h / 2, cz, g);
   box(0.1, R.h, D, paint, R.x1 + 0.05, R.h / 2, cz, g);
   box(W, 0.06, D, trim, cx, R.h, cz, g);
