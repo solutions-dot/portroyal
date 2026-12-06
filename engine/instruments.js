@@ -114,6 +114,16 @@ function spreadKnees(model, a) {   /* turn each thigh outward about the upright 
     const Q = new THREE.Quaternion().setFromAxisAngle(upW, sg * a).multiply(wq(b)); b.quaternion.copy(wq(b.parent).invert().multiply(Q)); }
   model.updateMatrixWorld(true);
 }
+/* armLegGap(model): the smallest clearance between a forearm or hand and a thigh, each taken as a rod round its bones (a seated rumba box player reaches down
+   between his knees: owner, 6 December 2026, "his hands cut through his pants"). Negative means the arm is inside the trouser leg. */
+const _sd = (p, A, B) => { const ab = B.clone().sub(A), t = Math.max(0, Math.min(1, p.clone().sub(A).dot(ab) / (ab.lengthSq() || 1))); return p.distanceTo(A.clone().addScaledVector(ab, t)); };
+export function armLegGap(model, rLeg = 0.075, rArm = 0.035, info = null) {
+  model.updateMatrixWorld(true); const s = model.scale.x || 1; let gap = Infinity;
+  for (const leg of ['Left', 'Right']) { const A = bone(model, leg + 'UpLeg'), B = bone(model, leg + 'Leg'); if (!A || !B) continue; const a = wp(A), b = wp(B);
+    for (const arm of ['Left', 'Right']) { const F = bone(model, arm + 'ForeArm'), H = bone(model, arm + 'HandMiddle1') || bone(model, arm + 'Hand'); if (!F || !H) continue; const f = wp(F), h = wp(H);
+      for (let k = 0; k <= 8; k++) { const p = f.clone().lerp(h, k / 8), g = _sd(p, a.clone().lerp(b, 0.12), b) - (rLeg + rArm) * s; if (g < gap) { gap = g; if (info) Object.assign(info, { arm, leg, k: k / 8, legLen: a.distanceTo(b), t: p.clone().sub(a).dot(b.clone().sub(a).normalize()) / a.distanceTo(b) }); } } } }   /* from just past the hip (where the thigh meets the seat) to the knee */
+  return gap;
+}
 function lean(model, a) {   /* bend the trunk forward by a (radians) over the spine, on top of the clip (gripTick's pose correction starts each frame from the clip's own pose) */
   const d = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a / SPINE.length);
   for (const n of SPINE) { const b = bone(model, n); if (b) b.quaternion.multiply(d); }
@@ -147,13 +157,13 @@ export function handDip(model, side, face, out, margin = 0.012) {
    a ray straight up the object's own z: hitting the object's surface from behind first means the point is inside it. Every face is tested from both sides for this.
    Returns { n, deep } (deep: the furthest any point lies inside, in metres, along the ray). Expect n = 0. */
 const _ray = new THREE.Raycaster(), HAND_RE = { Left: /LeftHand/, Right: /RightHand/ };
-export function handInside(model, side, obj, { step = 2, list = null } = {}) {
+export function handInside(model, side, obj, { step = 2, list = null, arm = false } = {}) {
   model.updateMatrixWorld(true); obj.updateMatrixWorld(true);
   const meshes = [], sides = []; obj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && !o.userData.noHit) { meshes.push(o); sides.push(o.material.side); o.material.side = THREE.DoubleSide; } });
   const dirs = [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0)].map((d) => d.transformDirection(obj.matrixWorld));
   let n = 0, deep = 0; const v = V();
   model.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || !o.skeleton) return; const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; if (!si) return;
-    const B = o.skeleton.bones, re = HAND_RE[side];
+    const B = o.skeleton.bones, re = arm ? new RegExp(side + '(Hand|ForeArm)') : HAND_RE[side];
     for (let i = 0; i < pos.count; i += step) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
       if (!re.test((B[bi] || {}).name || '')) continue;
       v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);
@@ -247,20 +257,25 @@ export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
     const keys = box.userData.keys.map((k) => new THREE.Vector3(...k));
     reach = (m) => {
       const t = performance.now() / 1000 + t0, mq = wq(m), L = new THREE.Vector3(1, 0, 0).applyQuaternion(mq), F = new THREE.Vector3(0, 0, 1).applyQuaternion(mq);
-      spreadKnees(m, 0.42);   /* knees wide, as players sit astride the box, so his arms reach the tongues between them and not through his legs (owner, 6 December 2026: "check his hands too") */
-      lean(m, 0.42);   /* forward over his knees, to the tongues on the front of the box */
+      spreadKnees(m, (box.userData.knees || 0.5) + (box.userData.kneesExtra || 0));   /* knees wide, as players sit astride the box, so his arms reach the tongues between them and not through his legs (owner, 6 December 2026: "check his hands too"); widened at setup until the arms clear (armLegGap) */
+      lean(m, box.userData.leanBy || 0.5);   /* forward over his knees, so the forearms come down in front of the thighs to the tongues on the front of the box */
       [['Right', 0], ['Left', 1]].forEach(([side, i]) => {
-        const k = keys[i].clone(); const pl = Math.max(0, Math.sin(t * beat + i * PI)); k.y += pl * 0.012; k.z += pl * 0.008;   /* each hand plucks on its own beat, the root and the fifth */
+        const k = keys[i].clone(); const pl = Math.max(0, Math.sin(t * beat + i * PI)); k.y += pl * 0.012; k.z += pl * 0.008 + (box.userData.reachOut || 0);   /* reachOut: set at setup so the forearm clears the box's top edge */   /* each hand plucks on its own beat, the root and the fifth */
         const T = k.applyMatrix4(box.matrixWorld), out = side === 'Left' ? 1 : -1;
-        handTo(m, side, T, L.clone().multiplyScalar(out).addScaledVector(F, -0.3).addScaledVector(up, 0.25).normalize(), new THREE.Vector3(0, 0, -1).transformDirection(box.matrixWorld));   /* the palm toward the box */
+        handTo(m, side, T, L.clone().multiplyScalar(out * -0.15).addScaledVector(F, -0.6).addScaledVector(up, 0.5).normalize(), new THREE.Vector3(0, 0, -1).transformDirection(box.matrixWorld));   /* the palm toward the box; the elbows up and back, a little in, so the forearms hang down between the knees rather than slanting in across the thighs */
         relaxHand(m, side, 0.6);
       });
+      /* every frame: if a forearm still meets a thigh on this frame of the clip, open the knees a little more, and keep the widest needed so they never twitch */
+      for (let it = 0; it < 6 && armLegGap(m) < 0.015 * (m.scale.x || 1); it++) { spreadKnees(m, 0.05); box.userData.kneesExtra = Math.max(box.userData.kneesExtra || 0, (it + 1) * 0.05); }
     };
   } else return null;
   const g = { reach, bones: [...armBones(model), ...SPINE.map((n) => bone(model, n)).filter(Boolean), ...(kind === 'rumba' ? ['LeftUpLeg', 'RightUpLeg'].map((n) => bone(model, n)).filter(Boolean) : [])] };
   (model.userData.grips = model.userData.grips || []).push(g); model.userData.instrument = item;
   reach(model);
   /* move the fretting hand out from the neck in small steps until none of its skin is inside the instrument (handInside), once: the arms come from here, not the clip */
+  if (kind === 'rumba') for (let i = 0; i < 10 && (handInside(model, 'Left', box, { arm: true }).n + handInside(model, 'Right', box, { arm: true }).n) > 0; i++) { box.userData.reachOut = (box.userData.reachOut || 0) + 0.01; reach(model); }
+  if (kind === 'rumba') { box.userData.reachOut = (box.userData.reachOut || 0) + 0.02; reach(model); }   /* and 2 cm more, so the forearm passes clear in front of the box's top edge, not grazing it (the skin test counts a graze as outside) */   /* the hands come out from the face until no forearm or hand skin is inside the box (owner, 6 December 2026: "it clips it a bit here") */
+  if (kind === 'rumba') for (let i = 0; i < 10 && armLegGap(model) < 0.025 * s; i++) { box.userData.knees = Math.min(0.95, (box.userData.knees || 0.5) + 0.05); reach(model); }   /* a 2.5 cm margin: the clip under him (PlayPiano) moves the shoulders a little from frame to frame */   /* widen the knees and lean on until the forearms clear the trouser legs */
   if (kind === 'guitar' || kind === 'banjo') for (let i = 0; i < 12 && handInside(model, 'Left', item, { step: 1 }).n > 0; i++) { item.userData.fretPush = (item.userData.fretPush || 0) + 0.002 * s; reach(model); }
   if (kind === 'guitar' || kind === 'banjo') { item.userData.fretPush = (item.userData.fretPush || 0) + 0.006 * s; reach(model); }   /* and a little more, for the breath of the idle clip under it */
   return item;

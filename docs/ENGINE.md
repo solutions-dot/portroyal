@@ -271,6 +271,7 @@ Show the results in a dev-only `?test=audit` view and expect 0 issues. Kendal's 
 | `routeIssues(id, path, walls, r, loop)` | Lines for every leg of a walker's route that crosses a wall rectangle. |
 | `furnitureRouteIssues(id, path, snap, ground, r, loop)` | The same against the real furniture boxes from `snapMeshes`, so a missing wall rectangle is still caught. |
 | `walkRoute(a, b, walls, r, bounds)` | A short route round nearby walls, for people who follow the player. |
+| `propWall(obj, walls, pad)`, `unwall(walls, w)` | A walking wall for a solid thing on the ground (a crate, a barrel, a bush, a pile of goods): its box as the audit measures it, grown by the player's width (0.2 m), so `auditInTheWay` finds nothing to walk into. It returns the wall, so a thing that is later carried off takes it away with `unwall` (Kendal's mule loads). Use it instead of a hand-set box: hand-set boxes missed the corners of turned hampers and crates. |
 
 Seat placement bends the knees and keeps the feet at their clip angle. `engine/bone-pose.js` removes the previous correction if the mixer left it on the bone. The shared head turn uses the same guard through `lookBegin` and `lookEnd`.
 

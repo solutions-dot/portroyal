@@ -2,6 +2,7 @@
    the crash site at night and at dawn, and the memorial at Kendal today. */
 import * as THREE from 'three';
 import { createSea } from '../../../engine/sea.js';
+import { propWall } from '../../../engine/placement.js';
 import { rumbaBox } from '../../../engine/instruments.js';
 import { makeDoor } from '../../../engine/door.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv, grain } from './gfx.js';
@@ -62,7 +63,7 @@ export function buildKingston57() {
   for (const [x, z, k] of [[-10, 3.2, 0], [-8.8, 3.6, 1], [6, 8, 2], [22, 2, 0], [27, 3, 1], [36, 2.4, 2]]) {
     const o = k === 0 ? hamper() : k === 1 ? suitcase() : sack();
     o.position.set(x, 0, z); o.rotation.y = x; g.add(o);
-    walls.push([x - .45, z - .45, x + .45, z + .45]);
+    propWall(o, walls);   /* its turned footprint and your width: a fixed 0.45 m box missed the corners of a turned hamper */
   }
   scatter(g, (i) => (i % 3 ? palm(7 + (i % 4), i) : tree(6, i)), 60, [-150, -70, 150, -8], [[-150, -9, 150, -1]], 22);   /* the town and fields beyond the track */
   g.add(hillRing(200, 14, 80, { seed: 31 }));

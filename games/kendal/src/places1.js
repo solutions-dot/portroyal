@@ -3,6 +3,7 @@
    people, background figures and the spots the game's actions use. Coordinates are metres; yaw 0 looks toward -z. */
 import * as THREE from 'three';
 import { horse } from '../../../engine/beasts.js';
+import { propWall } from '../../../engine/placement.js';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { rails, steamLoco, carriage1845, wagon, TM } from './trains.js';
 import { palm, tree, banana, bananaBunch, bush, boardHouse, shed, hillRing, scatter, mule, yamBasket, provisionSack, bananaLoad, LOADING_AREA, earthPatch, cart, crate, sack, hamper, barrel, bucket, pole, lampPost, milestone, signBoard, surveyPole, waterTower, bench, suitcase, PM } from './props.js';
@@ -26,7 +27,7 @@ export function buildRoad() {
   scatter(g, (i) => banana(i), 10, [-30, 6, -14, 14], [[-30, 6, -16, 8], LOADING_AREA], 7);
   scatter(g, (i) => bush(i, 1.1), 40, [-60, -14, 60, 14], [[-60, -3.6, 60, 3.6], LOADING_AREA], 9);
   g.add(hillRing(170, 16, 55, { seed: 4 }));
-  const ms = milestone('S. TOWN'); ms.position.set(-8, 0, 3.8); ms.rotation.y = PI; g.add(ms);
+  const ms = milestone('S. TOWN'); ms.position.set(-8, 0, 3.8); ms.rotation.y = PI; g.add(ms); propWall(ms, walls);   /* you walk round the milestone, not through it */
   /* the railway works, off the north side of the road: a raised bank of red earth, a stack of iron rails and a stack of sleepers */
   const bankM = solid(0x9a5a38, 1); box(44, 1.1, 4.2, bankM, 34, 0.55, -9.2, g); box(44, 0.6, 7, bankM, 34, 0.3, -9.2, g); walls.push([12, -12.5, 56, -6.4]);
   for (let i = 0; i < 6; i++) box(5.6, 0.1, 0.12, TM.steel, 24, 0.1 + i * 0.12, -4.7 + (i % 2) * 0.2, g); for (let i = 0; i < 7; i++) box(2.6, 0.14, 0.22, solid(0x6b4a30, 0.95), 29, 0.1 + i * 0.15, -4.8, g);
@@ -38,7 +39,7 @@ export function buildRoad() {
   /* the loading place: bare trodden earth from the road's edge to a straw mat, the three loads standing on the mat in a row (the grass, flowers, stones and bushes are kept out of LOADING_AREA, here and in decor.js) */
   const yard = earthPatch(11, 6.4); yard.position.set(-26.4, 0.032, 5.9); g.add(yard);
   const mat = mesh(new THREE.PlaneGeometry(4.4, 1.5), solid(0x8a7a50, 1, 0, { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), -26.4, 0.04, 5.3, g); mat.rotation.x = -PI / 2;   /* over the earth patch (which is pulled forward a little itself) */
-  const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-27.6 + i * 1.2, 0.04, 5.3); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); });   /* the three loads, waiting on the mat */
+  const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-27.6 + i * 1.2, 0.04, 5.3); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); o.userData.wall = propWall(o, walls); });   /* the three loads, waiting on the mat: solid until each is lifted onto the mule (main.js loadItem takes its wall away, resetMule puts it back) */
   const tc = cart(); tc.position.set(2, 0, -2.5); tc.rotation.y = 0.15; g.add(tc); walls.push([-0.6, -3.5, 5.2, -1.4]);
   people.push(person('dudley', 'muleteer', 'Mass Dudley', -28.4, 2.0, 0.4, { h: 1.78 }));
   people.push(person('cleo', 'higgler', 'Miss Cleo', -15, -2.6, PI * 0.8, { h: 2.18, props: [['Head', 'basket']] }));
@@ -85,8 +86,8 @@ export function buildStation45() {
   for (const x of [-14, -2, 10, 22, 34]) { const p = pole(5.4); p.position.set(x, 0, -0.8); g.add(p); }
   for (let i = 0; i < 4; i++) { const b = mesh(new THREE.PlaneGeometry(12, 0.7), new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.DoubleSide, alphaTest: 0.3 }), -8 + i * 12, 4.5, -0.8, g); b.rotation.x = 0.06; }
   for (const x of [-14, 10, 34]) { const f = mesh(new THREE.PlaneGeometry(1.7, 0.9), flagMat(), x + 0.95, 5.2, -0.8, g); f.userData.flag = true; f.userData.noBatch = true; }
-  const tab = grp(g, -3, 0, 8); box(2.2, 0.9, 0.8, TM.wood, 0, 0.45, 0, tab); const ts = signBoard('TICKETS', 1.6, 0.4); ts.position.set(0, 0.5, -0.44); ts.rotation.y = PI; tab.add(ts); walls.push([-4.3, 7.4, -1.7, 8.6]);
-  for (let i = 0; i < 4; i++) { const c = crate(0.7); c.position.set(30 + (i % 2) * 0.9, 0, 6 + Math.floor(i / 2) * 0.8); c.rotation.y = i; g.add(c); } walls.push([29.4, 5.4, 31.8, 7.4]);
+  const tab = grp(g, -3, 0, 8); box(2.2, 0.9, 0.8, TM.wood, 0, 0.45, 0, tab); const ts = signBoard('TICKETS', 1.6, 0.4); ts.position.set(0, 0.5, -0.44); ts.rotation.y = PI; tab.add(ts); propWall(tab, walls);   /* the table and its sign, grown by your width (the old hand-set wall left its corners 2 cm short) */
+  for (let i = 0; i < 4; i++) { const c = crate(0.7); c.position.set(30 + (i % 2) * 0.9, 0, 6 + Math.floor(i / 2) * 0.8); c.rotation.y = i; g.add(c); propWall(c, walls); }   /* each turned crate's own footprint (the one hand-set box missed their corners) */
   people.push(person('dudley2', 'muleteer', 'Mass Dudley', -8, 8, PI * 0.9, { h: 1.78 }));
   people.push(person('boy', 'boy45', 'The boy', 3, 3.6, PI, { h: 1.2 }));
   people.push(person('clerk', 'clerk45', 'The clerk', -3, 9.4, PI, { h: 1.78 }));
@@ -160,9 +161,9 @@ export function buildHill() {
   const pile = grp(g, -14, 0, 5.6); pile.userData.noBatch = true; box(4.4, 0.06, 3.0, matMat, 0, 0.03, 0, pile); const bunches = [];   /* the farmer's pile: you carry these one by one to the wagon (engine/story.js createCarry) */
   layBunches(pile, 4, 2, 1.03, 1.44, 1.1, bunches); bunches.forEach((b) => { b.userData.home = { p: b.position.clone(), r: b.rotation.clone() }; });
   /* the carriers' own piles (life.js, hill): each of the three picks up its load where its pile lies, 0.7 m in front of the spot it starts from (engine/carryload.js ahead), facing the platform */
-  const carriePiles = [[-4.2, 12.6], [8.6, 12.4], [-10.5, 12.2]].map(([x, z]) => { const cp = grp(g, x, 0, z - 0.7); box(1.5, 0.06, 1.1, matMat, 0, 0.03, 0, cp); layBunches(cp, 2, 2, 0.62, 0.5, 0.9); return cp; });
+  const carriePiles = [[-4.2, 12.6], [8.6, 12.4], [-10.5, 12.2]].map(([x, z]) => { const cp = grp(g, x, 0, z - 0.7); box(1.5, 0.06, 1.1, matMat, 0, 0.03, 0, cp); layBunches(cp, 2, 2, 0.62, 0.5, 0.9); propWall(cp, walls); return cp; });   /* you walk round a carrier's pile, not through the bunches */
   const inWagon = []; for (let i = 0; i < 4; i++) { const b = bananaBunch(1.1); b.position.set(-14.6 + (i % 2) * 0.8, 0.44, -3.3 + Math.floor(i / 2) * 0.7); b.rotation.set(0, i, PI / 2); b.visible = false; b.userData.noBatch = true; g.add(b); inWagon.push(b); }
-  for (const [x, z] of [[-3, 6.8], [8, 9], [20, 7]]) { const c = crate(0.8); c.position.set(x, 0, z); g.add(c); } for (let i = 0; i < 3; i++) { const b = barrel(); b.position.set(14 + i * 0.7, 0, 8.4); g.add(b); }
+  for (const [x, z] of [[-3, 6.8], [8, 9], [20, 7]]) { const c = crate(0.8); c.position.set(x, 0, z); g.add(c); propWall(c, walls); } for (let i = 0; i < 3; i++) { const b = barrel(); b.position.set(14 + i * 0.7, 0, 8.4); g.add(b); propWall(b, walls); }   /* solid: you walk round them (engine/audit.js auditInTheWay) */
   const bp = bench(2.2); bp.position.set(-1, 0, 8.7); bp.rotation.y = PI; g.add(bp);
   /* the train that climbs in: a steam engine, its tender, a carriage and a wagon. It starts far to the east and runs west to the platform. */
   const train = grp(g, 0, 0, -3); const loco = steamLoco('late'); loco.position.x = -1.2; train.add(loco);

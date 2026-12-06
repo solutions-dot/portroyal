@@ -180,6 +180,7 @@ function rimOf(item) {
 }
 /* steadyLoad(model, item, { rest }): the load rests on the crown of the head, not in it (rest: false for a load that is meant to nest round the head, such as a bunch of bananas), and a hand steadies it. */
 export function steadyLoad(model, item, { rest = true } = {}) {
+  if (!rest && item.userData) item.userData.nests = true;   /* engine/audit.js: a load that nests round the head may sit lower than its crown */
   if (rest && item.parent) {
     const crown = crownY(model); model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(item);
     if (crown !== null && !box.isEmpty()) { const dy = (crown - 0.01) - box.min.y; if (Math.abs(dy) > 0.004) { const w = wp(item); w.y += dy; item.position.copy(item.parent.worldToLocal(w)); model.updateMatrixWorld(true); } }

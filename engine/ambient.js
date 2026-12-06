@@ -32,7 +32,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything } from './anim.js';
 import { gripTick } from './grip.js';
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
@@ -556,11 +556,13 @@ export function ambientCheck(life, opts = {}) {
       if (why) { s.slideT += dt; if (s.slideT > s.slideWorst) { s.slideWorst = s.slideT; s.slideWhy = why + ' at ' + fmt(n.x, n.z); } } else s.slideT = 0;
       /* still: nothing visible changes */
       const headMoved = Math.abs(a.look - (s.lookRef || 0)) > 0.25; if (headMoved) s.lookRef = a.look;   /* a head that turns to look about counts as life */
-      const changed = v * dt > 0.004 || Math.abs(wrap(ry - s.ry)) > 0.002 || cn !== s.clip || (cn && !IDLE.test(cn)) || headMoved;
+      const changed = v * dt > 0.004 || Math.abs(wrap(ry - s.ry)) > 0.002 || cn !== s.clip || (cn && !IDLE.test(cn)) || headMoved || !!(n.m && n.m.userData.instrument);   /* a player strums or plucks all the time on the plain idle (engine/instruments.js): never a statue */
       if (changed) s.stillT = 0; else { s.stillT += dt; s.stillWorst = Math.max(s.stillWorst, lively ? s.stillT : 0); }
       /* story: standing on a story path or next to a story person */
       const onPath = v < 0.05 && (onKeepOff(K(), n.x, n.z, 0) || storyP().some((o) => o && Math.hypot(o.x - n.x, o.z - n.z) < 1.0));
       if (onPath) { s.keepT += dt; if (s.keepT > 1) lines.add(`story: ${name(n)} (${a.kind}${a.st ? ', ' + a.st : ''}) stands on a story path or by a story person at ${fmt(n.x, n.z)}`); } else s.keepT = 0;
+      /* empty carry: a carrying clip with nothing shown (owner, 6 December 2026: navvies and banana carriers walked back with carry arms and empty hands) */
+      const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && act.getEffectiveWeight() > 0.5 && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry at ${fmt(n.x, n.z)}`);
       s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn;
     }
     for (let i = 0; i < live.length; i++) { const p = live[i], pa = p.amb, sitA = pa.kind === 'sit';

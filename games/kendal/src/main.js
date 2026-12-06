@@ -15,7 +15,7 @@ import { pickPerson, nearPerson } from '../../../engine/tap.js';   /* tap a pers
 import { lightSkin, skinFill, applySkinLight, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
 const TC = createTalkCam();
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
-import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
+import { slideWalls, routeIssues, walkRoute, unwall } from '../../../engine/placement.js';
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/kendal/src/main.js: Kendal 1957, The Excursion Train.
@@ -36,7 +36,7 @@ import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.j
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, gullCry, chirp, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
-import { playInstrument, handInside } from '../../../engine/instruments.js';
+import { playInstrument, handInside, armLegGap } from '../../../engine/instruments.js';
 import { placeMusic } from '../../../engine/placemusic.js';
 /* the beach's mento band: an original tune made for the game (tools/audio/make-mento.py, docs/games/kendal.md) */
 const BAND = placeMusic('music/mento-band.mp3', { gain: 0.38 });
@@ -451,7 +451,7 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
-if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, band: () => P_().npcs.filter((n) => n.m.userData.instrument).map((n) => { const m = n.m, it = m.userData.instrument, w = (b) => { const o = m.getObjectByName('mixamorig' + b); return o ? o.getWorldPosition(new THREE.Vector3()).toArray() : null; }; return { kind: it.userData.instrument, L: (() => { const list = []; const r = handInside(m, 'Left', it, { step: 1, list }); r.list = list.slice(0, 6); return r; })(), R: handInside(m, 'Right', it), lh: w('LeftHand'), rh: w('RightHand'), head: w('Head'), pos: [m.position.x, m.position.y, m.position.z], ry: m.rotation.y }; }), cam: (p, l, fov) => { DEVCAM = p ? { p, l, fov } : null; }, heldCheck: (n) => auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick }), byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
+if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, band: () => P_().npcs.filter((n) => n.m.userData.instrument).map((n) => { const m = n.m, it = m.userData.instrument, w = (b) => { const o = m.getObjectByName('mixamorig' + b); return o ? o.getWorldPosition(new THREE.Vector3()).toArray() : null; }; return { kind: it.userData.instrument, L: (() => { const list = []; const r = handInside(m, 'Left', it, { step: 1, list }); r.list = list.slice(0, 6); return r; })(), R: handInside(m, 'Right', it), gap: (() => { const i = {}; const g = armLegGap(m, undefined, undefined, i); return [g, i]; })(), box: it.userData.instrument === 'rumba' ? [handInside(m, 'Left', it, { arm: true }).n, handInside(m, 'Right', it, { arm: true }).n, it.userData.reachOut, it.userData.knees] : null, lh: w('LeftHand'), rh: w('RightHand'), head: w('Head'), pos: [m.position.x, m.position.y, m.position.z], ry: m.rotation.y }; }), cam: (p, l, fov) => { DEVCAM = p ? { p, l, fov } : null; }, heldCheck: (n) => auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick }), byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
   talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
@@ -771,7 +771,7 @@ function passBucket(P) {   /* the water boy lifts his full bucket across to you 
 function splash(P) { const f = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw)); for (let i = 0; i < 14; i++) { const w = new THREE.Vector3(state.x + f.x * 1.4 + (Math.random() - 0.5) * 0.8, 0.05, state.z + f.z * 1.4 + (Math.random() - 0.5) * 0.8); smoke.emit(w, new THREE.Vector3((Math.random() - 0.5) * 1.2, 1.6 + Math.random() * 1.6, (Math.random() - 0.5) * 1.2), { size: 0.25, grow: 0.9, life: 1.1, color: 0xf4fbff, opacity: 0.85 }); } }
 /* the visible change for each task (engine/story.js shows). restoring: a saved game puts the scene back as it was. */
 function registerShows() {
-  STORY.shows('mule', (n, of, restoring) => { if (!restoring) return; const P = PL.road; if (!P) return; for (let i = 0; i < n; i++) { const it = P.goods[i], mu = P.mule; (mu.userData.back || mu).attach(it); it.position.set(...mu.userData.slots[i]); it.rotation.set(0, i * mu.userData.fit.slotSpin, 0); it.scale.setScalar(mu.userData.fit.slotScale[i]); mu.userData.dip = (i + 1) / 3; } });   /* the goods fly onto the mule in loadItem */
+  STORY.shows('mule', (n, of, restoring) => { if (!restoring) return; const P = PL.road; if (!P) return; for (let i = 0; i < n; i++) { const it = P.goods[i], mu = P.mule; unwall(P.walls, it.userData.wall); (mu.userData.back || mu).attach(it); it.position.set(...mu.userData.slots[i]); it.rotation.set(0, i * mu.userData.fit.slotSpin, 0); it.scale.setScalar(mu.userData.fit.slotScale[i]); mu.userData.dip = (i + 1) / 3; } });   /* the goods fly onto the mule in loadItem */
   for (const id of ['engine', 'board', 'board57', 'w0', 'w1', 'sb', 'mn', 'calling', 'lamp', 'take', 'flower', 'seat']) STORY.shows(id, () => {});   /* each of these changes the scene itself: a card, a ride, the view turning, Dawn going to Sister Louise, the lamp held high, the flower */
   STORY.shows('water', (n, of, restoring) => { if (!restoring || cur !== 'crash') return; const P = PL.crash; for (let i = 0; i < n; i++) { const b = P.buckets[i]; b.userData.given = true; P.group.add(b); b.position.set(-3.75 + i * 0.42, 0, 9.55 + i * 0.1); } });
   STORY.shows('bunch', (n, of, restoring) => { if (!restoring) return; const P = PL.hill; resetBunches(P); for (let i = 0; i < n; i++) { const b = P.bunches[i], w = P.inWagon[i]; P.group.add(b); b.position.copy(w.position); b.rotation.set(0, w.rotation.y, PI / 2); } });
@@ -783,11 +783,11 @@ function resetBunches(P) { if (!P) return; for (const b of P.bunches) { const h 
 /* ---------- chapter 1: carrying a load to the mule. The item flies in an arc to the mule's pack, the mule sinks a little under the weight. ---------- */
 function loadItem(P, item, n) {
   const mu = P.mule, slot = mu.userData.slots[n], from = item.position.clone(), to = new THREE.Vector3(...slot); (mu.userData.back || mu).localToWorld(to); P.group.worldToLocal(to); const ep = EP;
-  uiSound('tap'); const done = tween(0.9, (k) => { const e = ease(k); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(k * PI) * 1.1; item.rotation.y += 0.04; });
+  unwall(P.walls, item.userData.wall);   /* it leaves the mat: its walking wall goes with it (places1.js) */ uiSound('tap'); const done = tween(0.9, (k) => { const e = ease(k); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(k * PI) * 1.1; item.rotation.y += 0.04; });
   return done.then((ok) => { if (!ok || ep !== EP) return; (mu.userData.back || mu).attach(item); item.position.set(...slot); item.rotation.set(0, n * mu.userData.fit.slotSpin, 0); item.scale.setScalar(mu.userData.fit.slotScale[n]); mu.userData.dip = (n + 1) / 3; SFX.settle(); setTimeout(() => SFX.snort(), 350 * TS);
     for (let i = 0; i < 5; i++) { const w = new THREE.Vector3(mu.position.x + (Math.random() - 0.5) * 1.4, 0.15, mu.position.z + (Math.random() - 0.5) * 1.0); smoke.emit(w, new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.3, (Math.random() - 0.5) * 0.4), { size: 0.5, grow: 1.4, life: 1.4, color: 0xc9a878, opacity: 0.35 }); } });
 }
-function resetMule(P) { const mu = P.mule; for (const it of P.goods) { if (it.parent !== P.group) P.group.attach(it); it.position.copy(it.userData.home); it.scale.setScalar(1); } mu.userData.dip = 0; P.loading = false; }
+function resetMule(P) { const mu = P.mule; for (const it of P.goods) { if (it.parent !== P.group) P.group.attach(it); it.position.copy(it.userData.home); it.scale.setScalar(1); if (it.userData.wall && !P.walls.includes(it.userData.wall)) P.walls.push(it.userData.wall); } mu.userData.dip = 0; P.loading = false; }
 
 let hideStorySkip;
 function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */

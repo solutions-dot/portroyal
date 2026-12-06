@@ -5,6 +5,7 @@ import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { grassField, flowerField, rockField, blotches, fence, flameTree, mangoTree, bamboo, hibiscus, croton, stump, dugOut, drift } from './detail.js';
 import { palm, tree, banana, bush, boardHouse, hamper, suitcase, sack, bucket, bench, pole, crate, barrel, lantern, lampPost, LOADING_AREA } from './props.js';
 import { TRACK_Y } from './common.js';
+import { propWall } from '../../../engine/placement.js';
 
 const PI = Math.PI;
 const mix = (r) => { const k = r(); return k < 0.3 ? 'palm' : k < 0.55 ? 'mango' : k < 0.7 ? 'flame' : 'tree'; };
@@ -28,8 +29,8 @@ export const DECOR = {
     grove(g, 22, [-60, -45, 60, 50], keep.concat([[-60, -9, 60, 9]]), 11);
     for (const [x, z, s] of [[-14, 8.4, 1], [-3, -8.2, 2], [28, 9.4, 3], [18, -14, 4]]) { const o = flameTree(7, s); o.position.set(x, 0, z); g.add(o); }
     for (const [x, z] of [[38, 12], [41, 13.6]]) { const o = bamboo(x); o.position.set(x, 0, z); g.add(o); }
-    for (const [x, z, k] of [[-17.5, -6.3, 0], [-26.4, -6.4, 1], [9.4, 7.6, 2], [14.6, 7.8, 3]]) { const o = k % 2 ? hibiscus(k) : croton(k); o.position.set(x, 0, z); g.add(o); }
-    for (const [x, z] of [[-20, -5.8], [-24.6, -5.8]]) { const b = barrel(); b.position.set(x, 0, z); g.add(b); } const st = stump(); st.position.set(6, 0, -5); g.add(st);
+    for (const [x, z, k] of [[-17.5, -6.3, 0], [-26.4, -6.4, 1], [9.4, 7.6, 2], [14.6, 7.8, 3]]) { const o = k % 2 ? hibiscus(k) : croton(k); o.position.set(x, 0, z); g.add(o); propWall(o, P.walls); }   /* a bush is solid: you walk round it */
+    for (const [x, z] of [[-20, -5.8], [-24.6, -5.8]]) { const b = barrel(); b.position.set(x, 0, z); g.add(b); propWall(b, P.walls); } const st = stump(); st.position.set(6, 0, -5); g.add(st); propWall(st, P.walls);
     const pud = new THREE.MeshStandardMaterial({ color: 0x6a5444, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.5 }); for (const [x, z, s] of [[-12, 1.2, 1.4], [8, -1.4, 1.0], [-30, -1.6, 1.2], [20, 1.6, 0.9]]) { const p = mesh(new THREE.CircleGeometry(s, 14), pud, x, 0.035, z, g); p.rotation.x = -PI / 2; p.scale.y = 0.45; }
   },
   station45(g, P) {
@@ -43,7 +44,7 @@ export const DECOR = {
     const f = grp(g, 0, TRACK_Y, 0); grassField(f, [-100, -90, 100, -5.4], 2600, { seed: 4, y: 0.02, h: 0.7, tint: 0x9cbc78 }); rockField(f, [-60, -40, 60, -6], 70, { seed: 5, size: 0.9 });
     grassField(g, [-40, 15.4, 50, 80], 3400, { seed: 6, h: 0.7, tint: 0x9cbc78 }); flowerField(g, [-34, 15.4, 44, 50], 260, { seed: 7 }); rockField(g, [-34, 16, 44, 60], 40, { seed: 8, size: 0.6 }); grove(g, 24, [-50, 20, 60, 90], [[-8, 15, 12, 24]], 9);
     for (const [x, z, s] of [[-26, 16.5, 1], [14, 17.2, 2], [40, 16, 3]]) { const o = flameTree(7, s); o.position.set(x, 0, z); g.add(o); }
-    fence(g, -34, 14.8, -4, 14.8); fence(g, 8, 14.8, 44, 14.8); for (const [x, z] of [[-30, 14], [12, 14], [-20, 14.2]]) { const o = hibiscus(x); o.position.set(x, 0, z); g.add(o); }
+    fence(g, -34, 14.8, -4, 14.8); fence(g, 8, 14.8, 44, 14.8); for (const [x, z] of [[-30, 14], [12, 14], [-20, 14.2]]) { const o = hibiscus(x); o.position.set(x, 0, z); g.add(o); propWall(o, P.walls); }
     wires(g, -40, 60, -9, TRACK_Y, 8); luggage(g, 6, [-4, 5, 22, 9], 3, [[-2, 7, 7, 11]], 0, P.keepOut, P.walls);
   },
   kingston57(g, P) {

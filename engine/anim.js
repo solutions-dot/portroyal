@@ -428,10 +428,13 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
 export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake)/;   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
 /* clips that show something carried in the hands, and what an empty-handed body plays instead (head loads are not here: CarryHead* is played only with a load) */
-export const EMPTY_HANDS = { Carry: 'Walk', CarryBagWalk: 'Walk', CarryIdle: 'Idle', HoldWalk: 'Walk' };
-export function holdsAnything(m) {
-  const u = m.userData; if ((u.grips && u.grips.length) || (u.held && u.held.length) || u.steady) return true;
-  let f = false; m.traverse((o) => { if (!f && o.isBone && /Hand$/.test(o.name)) for (const c of o.children) if (!c.isBone) { f = true; break; } }); return f;
+export const EMPTY_HANDS = { Carry: 'Walk', CarryBagWalk: 'Walk', CarryIdle: 'Idle', HoldWalk: 'Walk', CarryHeadWalk: 'Walk', CarryHeadIdle: 'Idle', BriefcaseIdle: 'Idle' };
+export function holdsAnything(m) {   /* only what is shown counts: a basket hidden on the walk back leaves the hands empty (owner, 6 December 2026: navvies and banana carriers walking back with carry arms) */
+  const u = m.userData, shown = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === m) break; } return true; };
+  if (u.grips && u.grips.some((g) => g.steady ? shown(g.steady) : g.wrap ? shown(g.wrap) && g.wrap.children.some((c) => c.visible) : !!g.reach)) return true;   /* spreadArms entries (no wrap, no load) hold nothing */
+  if (u.held && u.held.some((h) => (h.obj ? shown(h.obj) : true))) return true;
+  if (u.steady && (!u.steady.isObject3D || shown(u.steady))) return true;
+  let f = false; m.traverse((o) => { if (!f && o.isBone && /(Hand|Head)$/.test(o.name)) for (const c of o.children) if (!c.isBone && c.visible) { f = true; break; } }); return f;
 }
 export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;

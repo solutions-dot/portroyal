@@ -23,7 +23,8 @@ import * as THREE from 'three';
 import { auditPassage } from './audit-passage.js';
 import { auditProps, propsOf } from './audit-props.js';
 import { groundFeet, strideOf, isSeated } from './anim.js';
-import { handDip, handInside } from './instruments.js';
+import { handDip, handInside, armLegGap } from './instruments.js';
+import { crownY } from './grip.js';
 
 /* a list of the world-space box of every visible mesh under a group (instanced meshes are skipped). The mesh's own shape and place are kept aside (SHAPE) for checks that need real contact. */
 const SHAPE = new WeakMap();
@@ -294,7 +295,10 @@ export function auditHeld(id, body, items) {
   for (const it of items) {
     const box = new THREE.Box3().setFromObject(it.obj), hand = P(it.bone), name = id + ' ' + (it.label || 'item') + ' at ' + it.bone; if (!hand) continue;
     if(it.obj.userData.gripHandle){const handle=new THREE.Vector3().fromArray(it.obj.userData.gripHandle);it.obj.localToWorld(handle);const side=it.bone.startsWith('Left')?'Left':'Right',knuckle=P(side+'HandMiddle1'),tip=P(side+'HandMiddle3'),palm=knuckle&&tip?knuckle.lerp(tip,.5):hand;if(handle.distanceTo(palm)>.035*sc)out.push(name+' handle is separated from the closed fingers');}
-    const near = box.clampPoint(hand, new THREE.Vector3()).distanceTo(hand); if (near > 0.12) out.push(name + ' is ' + (near * 100).toFixed(0) + ' cm from the hand');
+    if (it.bone === 'Head') {   /* a load on the head rests on its crown, about 20 cm above the head bone (which sits at the base of the skull): measure its base against the top of the head, hat or wrap, not against the bone (Kendal, 6 December 2026: Miss Cleo's basket, sitting on her head, was reported 19 cm "from the hand") */
+      const crown = crownY(body), ctr = box.getCenter(new THREE.Vector3());
+      if (crown !== null) { const gap = box.min.y - crown, off = Math.hypot(ctr.x - hand.x, ctr.z - hand.z); if (gap > 0.04 * sc) out.push(name + ' floats ' + (gap * 100).toFixed(0) + ' cm above the head'); else if (gap < -0.06 * sc && !it.obj.userData.nests) out.push(name + ' sinks ' + (-gap * 100).toFixed(0) + ' cm into the head'); if (off > 0.12 * sc) out.push(name + ' sits ' + (off * 100).toFixed(0) + ' cm to the side of the head'); }
+    } else { const near = box.clampPoint(hand, new THREE.Vector3()).distanceTo(hand); if (near > 0.12) out.push(name + ' is ' + (near * 100).toFixed(0) + ' cm from the hand'); }
     const up = new THREE.Vector3(0, 1, 0).transformDirection(it.obj.matrixWorld); if (it.bone !== 'Head' || true) { if (up.y < 0.6) out.push(name + ' is tipped (up is ' + up.y.toFixed(2) + ')'); }
     const pts = []; it.obj.updateMatrixWorld(true); it.obj.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.position) return; const a = o.geometry.attributes.position, step = Math.max(1, Math.floor(a.count / 120)); for (let i = 0; i < a.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });   /* the item's real surface, not its box */
     const hit = new Set(); for (const p of pts) for (const sg of segs) { if (it.bone === 'Head' && (sg.name === 'neck' || sg.name === 'chest')) continue; if (dist(p, sg.A, sg.B) < sg.r) hit.add(sg.name); }
@@ -307,6 +311,7 @@ export function auditHeld(id, body, items) {
   }
   /* a guitar or banjo player (engine/instruments.js): no finger joint of the strumming hand may sink into the face of the instrument (owner, 6 December 2026: "hand cuts through the guitar") */
   const inst = body.userData.instrument;
+  if (inst && inst.userData.instrument === 'rumba') { const gp = armLegGap(body); if (gp < -0.005 * sc) out.push(id + ': an arm cuts ' + (-gp * 100).toFixed(1) + ' cm into a trouser leg over the rumba box'); }   /* owner, 6 December 2026: "his hands cut through his pants" */
   if (inst && /^(guitar|banjo)$/.test(inst.userData.instrument || '')) { inst.updateMatrixWorld(true);
     const face = new THREE.Vector3().applyMatrix4(inst.matrixWorld), n = new THREE.Vector3(0, 0, 1).transformDirection(inst.matrixWorld), d = handDip(body, 'Right', face, n, 0.017 * sc);   /* the skin of the strumming hand must stay above the strings (1.7 cm over the face); a fingertip pressing the fretboard by under 2 mm is a finger on a string, not a cut */
     if (d > 0.002 * sc) out.push(id + ': the strings pass ' + (d * 100).toFixed(1) + ' cm into the strumming hand on the ' + inst.userData.instrument);
@@ -788,7 +793,8 @@ export function auditBodyPairs(list, { deep = 0.02 } = {}) {
    can walk into: a point of it lies within the player's radius of somewhere the player may stand (inside the bounds, outside every walking wall and every
    keep-out circle [x, z, r]). Put it out of the way, or give it a walking wall. place: { snap, walls, bounds, keepOut, r, all }
    By default it judges only a narrow place (a carriage aisle or a corridor, under 3 m across one way), where a thing on the floor blocks the only way through.
-   all: true judges open ground too; on 6 December 2026 that found 66 such things in Kendal's open places (hampers, sacks, crates, hibiscus bushes) still to sort. */
+   all: true judges open ground too; on 6 December 2026 that found 66 such things in Kendal's open places (hampers, sacks, crates, hibiscus bushes); the same day
+   they were all given walls with propWall (engine/placement.js), which grows the thing's own box by the player's width, and Kendal reports 0 with &inway. */
 export function auditInTheWay({ snap, walls = [], bounds, keepOut = [], r = 0.2, all = false }) {
   if (!snap || !bounds) return []; if (!all && bounds.x1 - bounds.x0 >= 3 && bounds.z1 - bounds.z0 >= 3) return []; const tops = new Map();
   for (const m of snap) { if (m.loose || m.skinned || m.card || m.unlit || m.veg) continue; const t = tops.get(m.top) || { b: new THREE.Box3(), name: m.name, n: 0 }; t.b.union(m.b); t.n++; tops.set(m.top, t); }
