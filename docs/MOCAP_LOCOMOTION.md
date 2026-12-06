@@ -274,6 +274,25 @@ Notes:
 - Cloth check, five bodies: 0 on Galdy, woman57, woman_long and man_work in every clip, except McPickUpOldMan on Galdy (5.8 cm, a few frames) and McPickUpNormal (0.5 cm on woman57, 1.1 on woman_long). man_suit: 1.5 to 3.6 cm, the cuff as in batch 4.
 - Subject 137's pick-ups are long takes of several actions (the old man's is 28 s): only the first 10 s are used, and the bend to the ground is in it.
 
+## Batch 7: mood and feeling, from CMU (6 December 2026)
+
+The owner chose mood and feeling (`manifests/cmu-batch7.json`, same reading as batches 5 and 6; frame 1 on, at most 8 s; every clip a candidate):
+
+| Clip | From | What it is | Looked at on |
+|---|---|---|---|
+| McCry, McCry2 | 79_72, 80_45 | crying, head bowed, hands to the face | woman_long, man_work |
+| McScared | 79_73 | frightened, drawing back | woman57 |
+| McScaredWalk | 91_32 | a scared walk | man_shirt |
+| McSadStand | 79_71 | standing sad | woman_long |
+| McCold | 79_68 | shivering with cold, arms held in | woman57 |
+| McShrug, McShrug2, McShrug3 | 111_25, 113_16, 141_21 | shrugs of three lengths (2.4, 5.8 and 2.3 s) | man_work, woman57, man_shirt |
+
+Notes:
+- The crying, sad and cold clips bring the hands to the chest and face. They use a deeper front for the clearance (`body` [0.20, 0.25, 0.18], margin 0.03), which brought the cold and the sad stand to 0 on Galdy, woman57, woman_long and man_work (0.9 cm in the sad stand on man_work).
+- McCry and McCry2 on man_work still show the fingers 6 cm into the shirt near the face; by eye (a still at the worst moment) the hand reads as held to the chin and the hat brim is in the way when the head is bowed. Galdy is 0.7 cm at most, man_suit 3.3 to 5.5 cm (the cuff).
+- All the others are 0 on the four bodies; man_suit 1.5 to 3.6 cm.
+- A hat on a bowed head meets the hands in the crying clips: look at them with the person's hat in a game scene.
+
 ## Next, after the audit
 
 1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).
