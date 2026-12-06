@@ -84,7 +84,7 @@ function stationStrip(y) {
   return g;
 }
 export function makeRig(theme, { far = 0x3e6a44, farTop = 0x5d8a58, floorY = 1.79 } = {}) {   /* returns { group, update(dt, speed) } to place under the train, at the track's ground level */
-  const group = grp(), strips = []; group.userData.noBatch = true; const station = theme === 'station' ? stationStrip(floorY) : null; if (station) { batchStatic(station); group.add(station); theme = 'plains'; }
+  const group = grp(), strips = []; group.userData.noBatch = true; let station = theme === 'station' ? stationStrip(floorY) : null; if (station) { batchStatic(station); group.add(station); theme = 'plains'; }
   for (const side of [-1, 1]) for (let k = 0; k < 2; k++) { const s = stripSide(theme, side, 11 + side * 3); batchStatic(s); s.position.x = -k * S;   /* each strip moves as one: its trees, bushes and houses merged into a few meshes (about 800 draw calls down to a few dozen) */ s.userData.side = side; group.add(s); strips.push(s); }
   const gt = T.grass([60, 8], theme === 'night' ? [34, 52, 36] : theme === 'coast' ? [96, 130, 62] : [74, 112, 52]).clone(); gt.needsUpdate = true; const ground = mesh(new THREE.PlaneGeometry(S * 3, 120), std(gt, 1), 0, 0, 0, group); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02;
   const farG = hillRing(210, 14, 70, { seed: 9, base: theme === 'night' ? [0.07, 0.11, 0.1] : [0.2, 0.42, 0.22] }); group.add(farG);
@@ -92,7 +92,9 @@ export function makeRig(theme, { far = 0x3e6a44, farTop = 0x5d8a58, floorY = 1.7
   const light = theme === 'night' ? 0.3 : 1;
   const onStation = (s) => station && station.parent && s.userData.side > 0 && s.position.x + S / 2 > station.position.x + STATION_X0 - 6 && s.position.x - S / 2 < station.position.x + STATION_X1 + 6;   /* the roadside on the platform's side waits until the platform has gone by */
   for (const s of strips) s.visible = !onStation(s);
-  return { group, theme: station ? 'station' : theme, tex: gt, track, far: farG, station, update(dt, v) { for (const s of strips) { s.position.x += v * dt; if (s.position.x > S) s.position.x -= 2 * S; s.visible = !onStation(s); }
+  return { group, theme: station ? 'station' : theme, tex: gt, track, far: farG, get station() { return station; },
+    adopt(st) { station = st; group.add(st); for (const s of strips) s.visible = !onStation(s); },   /* the platform carries on sliding away after the scenery changes (main.js setRigTheme) */
+    update(dt, v) { for (const s of strips) { s.position.x += v * dt; if (s.position.x > S) s.position.x -= 2 * S; s.visible = !onStation(s); }
     if (station && station.parent) { station.position.x += v * dt; if (station.position.x + STATION_X0 > 140) group.remove(station); } track.position.x = (track.userData.pos = ((track.userData.pos || 0) + v * dt) % 0.72); gt.offset.x -= v * dt / (S * 3) * 60; farG.rotation.y += v * dt * 0.0005; } };
 }
 export function lamps(parent, xs, z, h = 3.6) { for (const x of xs) { const l = lampPost(h, true); l.position.set(x, 0, z); parent.add(l); } }

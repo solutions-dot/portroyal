@@ -7,7 +7,7 @@
      banjo()      a five-string banjo: a round pot about 28 cm across with a pale skin head, a metal hoop and its brackets, a tailpiece and
                   bridge, a long thin neck with a short fifth string and its peg halfway up. Open back, as country banjos were.
      rumbaBox()   the rumba box (a big thumb piano, the bass of a mento band): a wooden box about 60 by 48 by 42 cm. The player sits on its
-                  top; on the front face a round sound hole, and above it a bar holding a row of steel tongues (old clock or gramophone
+                  top; on the front face a round sound hole, and above it, high up between his knees, a bar holding a row of steel tongues (old clock or gramophone
                   springs) that hang down over the hole and are plucked with the fingers.
    Each is built in its own frame: guitar and banjo with the neck along +x and the face toward +z, the origin where the strumming hand plays
    (the sound hole, or the middle of the banjo head); the rumba box with its origin at the middle of its bottom and its front face toward +z.
@@ -86,12 +86,12 @@ export function rumbaBox() {
   const b = bx(g, w, h, d, M.box, 0, h / 2, 0); b.name = 'rumba box';
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) bx(g, 0.03, h, 0.03, M.boxDark, x * (w / 2 - 0.012), h / 2, z * (f - 0.012));   /* corner battens */
   bx(g, w + 0.004, 0.025, d + 0.004, M.boxDark, 0, h - 0.0125, 0);                                                        /* the rim round the seat */
-  add(g, new THREE.CircleGeometry(0.075, 24), M.dark, 0, 0.19, f + 0.002);                                                /* the sound hole */
-  add(g, new THREE.RingGeometry(0.075, 0.085, 24), M.boxDark, 0, 0.19, f + 0.0025);
-  bx(g, 0.36, 0.03, 0.02, M.boxDark, 0, 0.335, f + 0.01); bx(g, 0.34, 0.014, 0.012, M.steel, 0, 0.312, f + 0.026);       /* the wooden bar and the steel clamp that hold the tongues */
+  add(g, new THREE.CircleGeometry(0.075, 24), M.dark, 0, 0.25, f + 0.002);                                                /* the sound hole */
+  add(g, new THREE.RingGeometry(0.075, 0.085, 24), M.boxDark, 0, 0.25, f + 0.0025);
+  bx(g, 0.36, 0.03, 0.02, M.boxDark, 0, 0.43, f + 0.01); bx(g, 0.34, 0.014, 0.012, M.steel, 0, 0.407, f + 0.026);       /* the wooden bar and the steel clamp that hold the tongues */
   const keys = [0.075, 0.095, 0.115, 0.13, 0.12, 0.1, 0.08];   /* seven tongues, longest (lowest note) in the middle, hanging down over the hole */
-  keys.forEach((L, i) => { const x = (i - 3) * 0.042, t = bx(g, 0.014, L, 0.0025, M.steel, x, 0.31 - L / 2, f + 0.034); t.rotation.x = -0.12; t.position.z += Math.sin(0.12) * L / 2; });
-  g.userData.instrument = 'rumba'; g.userData.keys = [[-0.07, 0.25, f + 0.06], [0.07, 0.25, f + 0.06]]; g.userData.top = h;
+  keys.forEach((L, i) => { const x = (i - 3) * 0.042, t = bx(g, 0.014, L, 0.0025, M.steel, x, 0.405 - L / 2, f + 0.034); t.rotation.x = -0.12; t.position.z += Math.sin(0.12) * L / 2; });
+  g.userData.instrument = 'rumba'; g.userData.keys = [[-0.07, 0.36, f + 0.06], [0.07, 0.36, f + 0.06]]; g.userData.top = h;
   return g;
 }
 
@@ -149,7 +149,7 @@ export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
     const keys = box.userData.keys.map((k) => new THREE.Vector3(...k));
     reach = (m) => {
       const t = performance.now() / 1000 + t0, mq = wq(m), L = new THREE.Vector3(1, 0, 0).applyQuaternion(mq), F = new THREE.Vector3(0, 0, 1).applyQuaternion(mq);
-      lean(m, 0.36);   /* forward over his knees, to the tongues on the front of the box */
+      lean(m, 0.42);   /* forward over his knees, to the tongues on the front of the box */
       [['Right', 0], ['Left', 1]].forEach(([side, i]) => {
         const k = keys[i].clone(); const pl = Math.max(0, Math.sin(t * beat + i * PI)); k.y += pl * 0.012; k.z += pl * 0.008;   /* each hand plucks on its own beat, the root and the fifth */
         const T = k.applyMatrix4(box.matrixWorld), out = side === 'Left' ? 1 : -1;

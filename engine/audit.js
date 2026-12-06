@@ -779,9 +779,11 @@ export function auditBodyPairs(list, { deep = 0.02 } = {}) {
 /* Floor props in the way (owner, 6 December 2026, Kendal's coach: "This bag is in the way, and I am walking right through it"): a small thing standing on the
    floor (a bag, a hamper, a crate: an object of the place's group, not its own fabric, under 2.5 m across and 0.08 to 1.6 m high) whose footprint the player
    can walk into: a point of it lies within the player's radius of somewhere the player may stand (inside the bounds, outside every walking wall and every
-   keep-out circle [x, z, r]). Put it out of the way, or give it a walking wall. place: { snap, walls, bounds, keepOut, r } */
-export function auditInTheWay({ snap, walls = [], bounds, keepOut = [], r = 0.2 }) {
-  if (!snap || !bounds) return []; const tops = new Map();
+   keep-out circle [x, z, r]). Put it out of the way, or give it a walking wall. place: { snap, walls, bounds, keepOut, r, all }
+   By default it judges only a narrow place (a carriage aisle or a corridor, under 3 m across one way), where a thing on the floor blocks the only way through.
+   all: true judges open ground too; on 6 December 2026 that found 66 such things in Kendal's open places (hampers, sacks, crates, hibiscus bushes) still to sort. */
+export function auditInTheWay({ snap, walls = [], bounds, keepOut = [], r = 0.2, all = false }) {
+  if (!snap || !bounds) return []; if (!all && bounds.x1 - bounds.x0 >= 3 && bounds.z1 - bounds.z0 >= 3) return []; const tops = new Map();
   for (const m of snap) { if (m.loose || m.skinned || m.card || m.unlit || m.veg) continue; const t = tops.get(m.top) || { b: new THREE.Box3(), name: m.name, n: 0 }; t.b.union(m.b); t.n++; tops.set(m.top, t); }
   const free = (x, z) => x >= bounds.x0 && x <= bounds.x1 && z >= bounds.z0 && z <= bounds.z1 && !walls.some((w) => x > w[0] && x < w[2] && z > w[1] && z < w[3]) && !keepOut.some((k) => Math.hypot(x - k[0], z - k[1]) < k[2]);
   const out = [];

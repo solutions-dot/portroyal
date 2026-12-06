@@ -452,7 +452,7 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
-  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
+  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
@@ -658,7 +658,7 @@ async function transition(id, opts = {}) {   /* fade to black, change place, fad
 
 /* ---------- trains: rides (scenery scrolls past the windows), smoke, sound ---------- */
 const RIDE = { on: false, v: 0, target: 0, accel: 0.6, kind: 'diesel', dist: 0, clackT: 0, chuffT: 0 };
-function setRigTheme(P, theme) { if (!P.rig || P.rig.theme === theme) return; const old = P.rig.group; const r = makeRig(theme); r.group.position.copy(old.position); P.group.remove(old); P.group.add(r.group); P.rig = r; }
+function setRigTheme(P, theme) { if (!P.rig || P.rig.theme === theme) return; const old = P.rig.group, st = theme !== 'station' && stage === 42 && P.rig.station && P.rig.station.parent ? P.rig.station : null; const r = makeRig(theme); r.group.position.copy(old.position); P.group.remove(old); P.group.add(r.group); if (st) r.adopt(st); P.rig = r; }   /* Kingston's platform, if it is still by the window, goes on sliding away */
 function rideTick(dt, t) {
   if (!RIDE.on) return; const P = P_(); if (!P || !P.rig) return; const v = (RIDE.v += (RIDE.target - RIDE.v) * Math.min(1, dt * RIDE.accel)); if (Math.abs(RIDE.target - v) < 0.03) RIDE.v = RIDE.target;
   RIDE.dist += v * dt; P.rig.update(dt, v); if (P.wheels) for (const o of P.wheels) o.w.rotation.z -= v * dt / o.r;
@@ -1099,7 +1099,7 @@ requestAnimationFrame(frame);
 const auditPlace = (P) => { const r = auditPlaceBase(P); for (const n of P.npcs) if (isSeated(n.anim) && n.m.userData.anim) { n.m.userData.anim.mx.update(0.1); if (!n.m.userData.noGround) groundFeet(n.m);   /* the same step the game runs every other frame */
        for (const l of auditSeated(n.id || n.base, n.m, P.snap, n.m.userData.ground || 0, SEATLOG)) r.inside.push(l); }
   r.inside.push(...auditBodyPairs(P.npcs.filter((n) => isSeated(n.anim) && n.m.userData.anim).map((n) => ({ id: n.id || n.base, body: n.m }))));   /* seated neighbours whose arms, shoulders or knees cut into each other (engine/audit.js) */
-  r.stuck.push(...auditInTheWay({ snap: P.snap, walls: P.walls, bounds: P.bounds, keepOut: P.keepOut }));   /* a bag or a crate on the floor you can walk into */
+  r.stuck.push(...auditInTheWay({ snap: P.snap, walls: P.walls, bounds: P.bounds, keepOut: P.keepOut, all: /[?&]inway/.test(location.search) }));   /* a bag or a crate on the floor you can walk into: in the coach aisle (&inway: on open ground too) */
   r.inside.push(...placeFaces(P.npcs.filter((n) => !n.hidden)));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
   return r; };
 const SEATLOG = [];   /* ?test=audit&seats=1 also prints how high each seated person's hips are above the seat */

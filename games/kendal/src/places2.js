@@ -115,8 +115,8 @@ export function buildCoach() {
      The walking walls above are whole benches to the ceiling; the lamp may hang over the aisle edge of a seat, but not into a wall, a bench back or a passenger. */
   const heldWalls = [[-5.3, -1.4, -5.05, 1.4], [5.05, -1.4, 5.3, 1.4], [-5.3, -1.4, 5.3, -1.2], [-5.3, 1.2, 5.3, 1.4]];
   for (const x of rows) for (const s of [-1, 1]) { const z0 = s * 0.78 - 0.475, z1 = s * 0.78 + 0.475; heldWalls.push([x - 0.25, z0, x + 0.25, z1, SEAT], [x + 0.24, z0, x + 0.3, z1, SEAT + 0.71]); }
-  walls.push([-5.3, -1.4, -5.05, 1.4], [5.05, -1.4, 5.3, 1.4]);   /* the end walls, so a follower or a check knows them (you are kept 25 cm off the doors by the bounds) */
-  return { id: 'coach', group: g, walls, heldWalls, bounds: { x0: -4.8, x1: 4.8, z0: -0.28, z1: 0.28 }, start: { x: 4.3, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, lamp, ride: true, wheels: [], sashes,
+  walls.push([-5.3, -1.4, -5.05, 1.4], [5.05, -1.4, 5.3, 1.4]);   /* the end walls, so a follower or a check knows them (the bounds keep you 45 cm off the end doors: at 4.8 the door filled the whole view) */
+  return { id: 'coach', group: g, walls, heldWalls, bounds: { x0: -4.65, x1: 4.65, z0: -0.28, z1: 0.28 }, start: { x: 4.3, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, lamp, ride: true, wheels: [], sashes,
     spots: { seat: [rows[4], -0.25], windows: [[-2.5, 0.2, 1], [2.9, -0.2, -1]] }, tick: () => {} };
 }
 
@@ -174,7 +174,7 @@ export function buildBeach() {
   const castle = sandcastle(g, -6, -3.2); walls.push([-7.5, -4.3, -4.9, -2.1]);   /* in plain view, ahead and a little left of where you arrive, with a bucket and spade by it (owner, 6 December 2026: "I had to walk to discover it") */
   /* the rumba box (engine/instruments.js): a big wooden thumb piano, its player sits on its top and plucks the steel tongues on its front between his knees. It stands under him, turned his way (life.js seats him on it) */
   const RB = { x: 15.4, z: 4.05, ry: -0.6 }, rumba = rumbaBox(); rumba.position.set(RB.x + Math.sin(RB.ry) * -0.04, 0, RB.z + Math.cos(RB.ry) * -0.04); rumba.rotation.y = RB.ry; g.add(rumba); rumba.userData.player = RB;
-  walls.push([15.1, 3.75, 15.7, 4.35]);
+  walls.push([14.8, 3.42, 16.06, 4.62]);   /* the rumba box, turned with its player */
   people.push(person('gran4', 'gran', 'Gran', 1.2, 6.3, PI - 0.3, { h: 1.7, anim: 'Idle' }));   /* she faces the sea (north, -z), a little toward the band. 3.4 m from where you arrive, so she does not turn round on the spot as you come (a story person turns to you within 3.2 m). A calm Idle with her feet planted: ListenMusic swayed her and its feet slide about 12 cm a loop, and with the turn she was "sliding around and dancing on the beach" (owner, 6 December 2026) */
   const beachers = walkers(crowd57(14, 91, [-26, -14.5, 26, -9], { anims: ['Idle', 'Wave', 'Laugh', 'Cheer', 'Idle'], faceZ: PI, kids: 0.4 }), 4, [-34, -15.5, 34, 11], 0.7, 9); extras.push(...beachers);
   extras.push(...walkers(crowd57(10, 17, [-30, 2, 30, 12], { anims: ['Idle', 'Talk1', 'Laugh'], faceZ: PI * 0.5 }).filter(free(walls)), 6, [-34, -15.5, 34, 11], 0.7, 10));

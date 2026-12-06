@@ -33,6 +33,16 @@ Rule of truth: real events stay as they happened. Choices change only what peopl
 
 Same dramatic idea as the Port Royal earthquake: an opt-in card first ("It is loud, and it may be scary" with "Begin" or "Read what happened instead"), then phases. In order: Greenvale and the long way down, Lloyd and Gran lines as subtitles, the train speeds up (shake grows, clatter quickens), three whistle blasts, the brakes scream (orange flickers, a Hold on! button you can hold), the coach tilts and the lamps flicker, the crash (a big sound, a white flash), black and a thin ringing, a title card "Kendal, Manchester, Sunday night, 1 September 1957", then a slow fade into the night at the crash site. Nobody is hurt on screen. After the crash the game never shows the dead. The next chapter is about the helpers.
 
+### The morning after (chapter 6, stage 65 on: `ON[65]` and `crashMorning` in `main.js`)
+
+Owner, 6 December 2026: by morning the crash site must not show the night's crowd in the night's places, crickets must not play by day, Gran must stop holding Lloyd and look at you when you talk, and the "morning after" note must come as the morning begins, not after it. So:
+
+- Under "The night is long" the screen dips to black and `crashMorning(P, true)` thins the crowd from 37 people to 13: the lamp carriers, the families calling names, Dawn and Sister Louise, the hurt and the man the nurse tended go home. Those who stay (`MORNING` table) stand somewhere new and do something new: Gran lets go of Lloyd and he stands beside her on his own, Nurse Gray stands by the two resting on the log, Mr. Clive and two railway men look over the wreck, a few helpers watch quietly. Each spot is checked free of walls, bags and other people (`freeSpot`). No lamp is lit by day: helpers' lamps are put down, Mr. Clive's lantern and the lamp post are out, the torches and the fire are out. Ten of the 26 bags near the line are picked up (`P.nightLuggage`). `crashMorning(P, false)` puts the night back when the chapter is played again. `?test=audit` checks the crash site twice, night and morning.
+- The place caption "Kendal. The morning after: Monday, 2 September 1957." shows as the sky starts to turn, and "The morning after" card (the toll) shows as the morning view is revealed, before the talks with Gran and Mr. Clive. The chapter ends with the usual "Chapter 6 is finished!" card.
+- Crickets follow the sky (`mixBeds(..., { night })`, `engine/audio.js`): they fade through the dawn and are silent in the morning, when a breeze and birds take over.
+- A kept standing pose no longer stops a talk turn (`turnsToTalk`, `letsGoToTalk` in `engine/gesture.js`): Gran turns to you at night too, letting go of Lloyd while she faces you.
+- Bags, the fire, the torches and the buckets by the pipe are solid now (walls the player's width off them), so you walk round them (`auditInTheWay`).
+
 ## Code map
 
 `games/kendal/src/`:
