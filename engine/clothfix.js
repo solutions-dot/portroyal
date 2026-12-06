@@ -17,12 +17,12 @@ export function applyClothFixes(body, fixes) {
    needs Blender; this evens the skin weights of each edge point with its two neighbours along the edge, at load time, once per shared geometry. Standing in the bind pose nothing
    moves (skinning is the identity there), so only posed cloth changes. `?norelax` in the address turns it off, to compare. */
 /* only the outer garments whose edges the cloth audit found torn into teeth: a shirt, waistcoat or skirt edge is left alone, as it sits under or against other cloth and moves with it (smoothing every edge made shirts show through waistcoats) */
-const OUTER = /^(Jacket|Lapels|Coat|CoatButtons|VestPouch)$/;
-export function relaxRims(root, passes = 2) {
+const OUTER = /^(Jacket|Lapels|Coat|CoatButtons|VestPouch|ScarfEnds)(_\d+)?$/;   /* by mesh or material name: Tivoli's vest pouches are mesh VestPouch, material Pouch */
+export function relaxRims(root, passes = 3) {
   if (!root || (typeof location !== 'undefined' && /[?&]norelax\b/.test(location.search))) return 0;
   let changed = 0;
   root.traverse((o) => {
-    if (!o.isSkinnedMesh || !OUTER.test(o.material && o.material.name || '') || o.geometry.userData.rimRelaxed) return;
+    if (!o.isSkinnedMesh || !(OUTER.test(o.name || '') || OUTER.test(o.material && o.material.name || '')) || o.geometry.userData.rimRelaxed) return;
     const g = o.geometry; g.userData.rimRelaxed = true;
     const pa = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index; if (!pa || !si || !sw || !idx) return;
     const n = pa.count, I = idx.array; let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -37,7 +37,7 @@ export function relaxRims(root, passes = 2) {
     for (const [v] of rim) W.set(v, read(v)); for (const [, l] of rim) for (const u of l) if (!W.has(u)) W.set(u, read(u));
     /* only a tooth is smoothed: a point whose weights differ from the mean of its two neighbours by more than TOOTH (the sum of the differences, 0 to 2). A hem whose
        weights change gradually along it is left as it is: smoothing every point pulled a light copy's sparse jacket hem off the legs (Kendal man_suit_lo, breeches through the jacket). */
-    const TOOTH = 0.35, gap = (m, a, b) => { let d = 0; const ks = new Set([...m.keys(), ...a.keys(), ...b.keys()]); for (const k of ks) d += Math.abs((m.get(k) || 0) - ((a.get(k) || 0) + (b.get(k) || 0)) / 2); return d; };
+    const TOOTH = 0.12, gap = (m, a, b) => { let d = 0; const ks = new Set([...m.keys(), ...a.keys(), ...b.keys()]); for (const k of ks) d += Math.abs((m.get(k) || 0) - ((a.get(k) || 0) + (b.get(k) || 0)) / 2); return d; };
     const teeth = new Set(rim.filter(([v, l]) => gap(W.get(v), W.get(l[0]), W.get(l[1])) > TOOTH).map(([v]) => v)); if (!teeth.size) return;
     for (let p = 0; p < passes; p++) {
       const next = new Map();
