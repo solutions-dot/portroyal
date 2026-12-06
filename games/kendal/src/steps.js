@@ -15,22 +15,26 @@ export const STEPS = {
   21: { goal: 'Look at the engine, the Projector.', needs: { do: ['engine'] }, next: 22 },
   22: { goal: 'Climb aboard the open carriage.', needs: { do: ['board'] }, next: 23 },
   23: { goal: 'Ride to Spanish Town and look at the crowds.', wait: true },
-  23.5: { goal: 'Help the water boy pass the bucket along.', needs: { do: [{ id: 'water', n: 3, carry: 'bucket' }] }, next: 23.6 },
+  23.5: { goal: "Take the water boy's bucket and pass it down the carriage.", needs: { do: [{ id: 'water', n: 3, carry: 'bucket' }] }, next: 23.6 },
   23.6: { goal: 'Ride to Spanish Town and look at the crowds.', wait: true },
   24: { goal: 'Hold on, the train is going home fast!', wait: true },
   25: { goal: 'Well done! Next, the railway reaches the hills.', wait: true },
   /* ===== chapter 3: a hill station, the 1890s ===== */
-  30: { goal: 'Talk to Mr. Gordon, Mr. Abel, Ezra and Miss Ruby.', needs: { talk: ['gordon', 'abel', 'ezraboy', 'ruby'] }, next: 31 },
-  31: { goal: 'Carry banana bunches from the pile to the wagon.', needs: { do: [{ id: 'bunch', n: 4, carry: 'bunch' }] }, next: 32 },
-  32: { goal: 'Listen, a train is coming up the hill!', wait: true },
+  /* Cause before effect (owner, 6 December 2026): the people on the platform set the scene, the train comes in and is coupled to the waiting wagons (OUTRO[30]
+     in main.js, a scene), Miss Ruby gives the bananas job in her own talk, you carry the bunches into the wagon that is part of the train, Mr. Abel gives the
+     brakes job in his talk, and the brakes you check are on vehicles that are really in that train. The order of a talk array is the order of the gold marks. */
+  30: { goal: 'Talk to Mr. Abel, Mr. Gordon and Ezra.', needs: { talk: ['abel', 'gordon', 'ezraboy'] }, next: 31 },
+  31: { goal: 'Talk to Miss Ruby about her bananas.', needs: { talk: ['ruby'] }, next: 32 },
+  32: { goal: "Carry Miss Ruby's bunches to the wagon on the train.", needs: { do: [{ id: 'bunch', n: 4, carry: 'bunch' }] }, next: 33 },
   33: { goal: 'Talk to Mr. Abel about the brakes.', needs: { talk: ['abel'] }, next: 34 },
   34: { goal: 'Check the brakes along the train.', needs: { do: ['b0', 'b1', 'b2'] }, next: 35 },
   35: { goal: 'Well done! Next, a Sunday in 1957.', wait: true },
   /* ===== chapter 4: the excursion, Sunday 1 September 1957 ===== */
+  /* Gran hands you the hamper in her own talk (main.js giveHamper), so the first talk is hers; you carry it to the last coach and set it down by her seat there */
   40: { goal: 'Talk to Gran, Lloyd and Mass Ezra on the platform.', needs: { talk: ['gran', 'lloyd', 'ezra'] }, next: 41 },
-  41: { goal: 'Walk along the train and climb into the last coach.', needs: { do: ['board57'] }, next: 42 },
+  41: { goal: 'Carry the hamper along the train to the last coach.', needs: { do: ['board57'] }, next: 42 },
   42: { goal: 'Enjoy the ride to Montego Bay.', wait: true },
-  43: { goal: 'Splash, build or listen at the beach: {n} of {of}.', needs: { do: [{ id: 'fun', n: 2 }] }, explore: true, next: 44 },
+  43: { goal: () => beachGoal(), needs: { do: [{ id: 'fun', n: 2 }] }, explore: true, next: 44 },
   44: { goal: 'The sun is going down, so talk to Gran.', needs: { talk: ['gran4'] }, next: 45 },
   45: { goal: 'Well done! Next, the train home.', wait: true },
   /* ===== chapter 5: the night train ===== */
@@ -50,10 +54,21 @@ export const STEPS = {
   /* ===== chapter 7: Kendal today ===== */
   70: { goal: 'Meet Miss Joy at the memorial.', needs: { talk: ['joy'] }, next: 71 },
   71: { goal: 'Look at the storyboard and the monument.', needs: { do: ['sb', 'mn'] }, explore: true, next: 72 },
-  72: { goal: 'Leave a flower at the monument.', needs: { do: ['flower'] }, next: 73 },
+  72: { goal: "Take a flower from Miss Joy's basket.", needs: { do: ['take'] }, next: 72.5 },
+  72.5: { goal: 'Lay your flower at the foot of the monument.', needs: { do: ['flower'] }, next: 73 },
   73: { goal: 'Talk to Andre, who has a question.', needs: { talk: ['andre'] }, next: 74 },
   74: { goal: 'Well done! Your journey is in the Journal.', end: true },
 };
+
+/* the beach goal names what is still left to do, so after the band the player knows (owner, 6 December 2026: "After I listen to the band, I don't know what else I should do") */
+export const BEACH_DONE = new Set();
+const BEACH_TASKS = [['splash', 'splash in the sea'], ['castle', 'build a sandcastle'], ['band', 'listen to the band']];
+export function beachGoal() {
+  const left = BEACH_TASKS.filter(([k]) => !BEACH_DONE.has(k)).map((t) => t[1]), n = 3 - left.length;
+  if (n >= 2 || left.length === 0) return 'Well done! Gran is waiting by the sea.';
+  const list = left.length === 1 ? left[0] : left.slice(0, -1).join(', ') + ' or ' + left[left.length - 1];
+  return (n === 0 ? 'Have fun at the beach: ' : 'One more: ') + list + '.';
+}
 
 /* which place each stage happens in (for ?test=flow, which brings each place in turn) */
 export function placeOfStage(s) {

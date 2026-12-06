@@ -238,7 +238,7 @@ export function ride(K) {
   seats.push([0, 1.07]);   /* one in the row ahead, by the far window: none beside the harbour-window camera */
   seats.forEach(([x, z], i) => {
     if (i % 5 === 3) return;   /* a few empty places, so it is a full bus and not a waxwork */
-    Q.ambient.push({ id: "rp" + i, x, z, ry: PI / 2, look: 300 + i * 7, behaviour: { kind: "sit", seat: { top: SEAT_TOP, x, z, ry: PI / 2 }, clips: ["SitIdle"] } });
+    Q.ambient.push({ id: "rp" + i, x, z, ry: PI / 2, look: 300 + i * 7, behaviour: { kind: "sit", seat: { top: SEAT_TOP, x, z, ry: PI / 2 }, clips: ["SitIdle", "SitIdle2", "SitTalk"] } });   /* more than one way of sitting: on SitIdle alone four of them sat a minute with nothing changing (ambient check, 6 December 2026) */
   });
   return Q;
 }

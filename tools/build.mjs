@@ -41,6 +41,7 @@ export async function prepareGame(game) {
   }
   cpSync('shared/title.css', `${out}/title.css`);
   cpSync('shared/intro-audio.js', `${out}/intro-audio.js`);
+  cpSync('shared/loadfade.js', `${out}/loadfade.js`);   /* no flicker on load: every game's <head> loads it */
   cpSync('shared/chapters.css', `${out}/chapters.css`);
   const versions = {};
   for (const file of readdirSync(`${out}/models`).sort()) {

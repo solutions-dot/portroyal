@@ -152,7 +152,41 @@ export function handsOn(model, item, weight) {
   }
   model.updateMatrixWorld(true);
 }
-export function steadyLoad(model, item) {
+/* crownY(model): the world height of the top of this person's head, or of the hat or wrap on it: the highest skin, hair or headwear vertex near the head bone,
+   read from the posed, skinned body. A load carried on the head rests here. (Kendal, 6 December 2026: Miss Cleo's basket sat 7 cm down on her forehead, because
+   each game set a head load by a number from the head bone.) */
+const _cv = new THREE.Vector3(), HEADWEAR = /^(Skin|Hair|Hat|Wrap|Cap|Bun|Scarf|Kerchief|Bandana|Turban)/i;
+export function crownY(model) {
+  const head = model.getObjectByName('mixamorigHead'); if (!head) return null;
+  model.updateMatrixWorld(true); let top = -Infinity;
+  model.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.visible || !HEADWEAR.test((o.material && o.material.name) || '')) return;
+    o.skeleton.update();   /* before the first frame is drawn the bone matrices are still empty and every vertex reads as if at the feet (Port Royal, 6 December 2026: Grace's basket, set on her crown as she was built, went round her waist) */
+    const n = o.geometry.attributes.position.count, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, bones = o.skeleton.bones;
+    const isHead = bones.map((b) => /^mixamorig(Head|HeadTop_End|Neck)$/.test(b.name) && !/Neck$/.test(b.name));   /* only vertices that follow the head bone: a hand raised beside the head is skin too */
+    for (let i = 0; i < n; i++) {
+      let w = 0; for (let k = 0; k < 4; k++) if (isHead[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w < 0.6) continue;
+      o.getVertexPosition(i, _cv).applyMatrix4(o.matrixWorld); if (_cv.y > top) top = _cv.y; }
+  });
+  return Number.isFinite(top) ? top : null;
+}
+/* rimOf(item): where a hand rests on a round vessel: the widest ring of the item (its rim), as its radius and its height above the item's lowest point. A bail
+   or handle arching over the top is narrower than the rim, so it does not raise the hand to where it waves in the air beside the basket. */
+function rimOf(item) {
+  item.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(item); if (box.isEmpty()) return null; const c = box.getCenter(new THREE.Vector3()), pts = [];
+  item.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.position) return; const a = o.geometry.attributes.position, step = Math.max(1, Math.floor(a.count / 400)); for (let i = 0; i < a.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });
+  let rMax = 0; for (const q of pts) rMax = Math.max(rMax, Math.hypot(q.x - c.x, q.z - c.z)); if (rMax < 0.05) return null;
+  let y = -Infinity; for (const q of pts) if (Math.hypot(q.x - c.x, q.z - c.z) >= rMax * 0.9 && q.y > y) y = q.y;
+  return { r: rMax, up: y - box.min.y };
+}
+/* steadyLoad(model, item, { rest }): the load rests on the crown of the head, not in it (rest: false for a load that is meant to nest round the head, such as a bunch of bananas), and a hand steadies it. */
+export function steadyLoad(model, item, { rest = true } = {}) {
+  if (!rest && item.userData) item.userData.nests = true;   /* engine/audit.js: a load that nests round the head may sit lower than its crown */
+  if (rest && item.parent) {
+    const crown = crownY(model); model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(item);
+    if (crown !== null && !box.isEmpty()) { const dy = (crown - 0.01) - box.min.y; if (Math.abs(dy) > 0.004) { const w = wp(item); w.y += dy; item.position.copy(item.parent.worldToLocal(w)); model.updateMatrixWorld(true); } }
+  }
+  if (item.userData && !item.userData.steadyAt) item.userData.steadyRim = rimOf(item);
   const limbs = ['Left', 'Right'].map(side => {
     const arm = model.getObjectByName('mixamorig' + side + 'Arm');
     const elbow = model.getObjectByName('mixamorig' + side + 'ForeArm');
@@ -175,12 +209,12 @@ function steadyTick(model, g) {
   if (weight > 0) {
     model.updateMatrixWorld(true);
     _sb.setFromObject(g.steady);
-    if (!_sb.isEmpty()) steadyContact(model, g.limbs, Math.min(1, weight), g.steady.userData.steadyAt);
+    if (!_sb.isEmpty()) steadyContact(model, g.limbs, Math.min(1, weight), g.steady.userData.steadyAt, g.steady.userData.steadyRim);
   }
   for (const { turn } of g.limbs) turn?.(seek ? Infinity : dt);
 }
 
-function steadyContact(model, limbs, weight, at) {   /* at { r, dy }: for a load that is not a tub (a bunch of bananas is a stalk with fruit round it, and its outer box reaches far past the fruit), the hand rests r from the load's middle, dy above or below it */
+function steadyContact(model, limbs, weight, at, rim) {   /* at { r, dy }: for a load that is not a tub (a bunch of bananas is a stalk with fruit round it, and its outer box reaches far past the fruit), the hand rests r from the load's middle, dy above or below it */
   const ctr = _sb.getCenter(new THREE.Vector3()), size = _sb.getSize(new THREE.Vector3());
   const head = model.getObjectByName('mixamorigHead'); if (!head) return;
   const headY = wp(head).y;
@@ -190,7 +224,7 @@ function steadyContact(model, limbs, weight, at) {   /* at { r, dy }: for a load
     const blend = weight * THREE.MathUtils.smoothstep(hp.y - headY, -0.10, -0.025);
     if (blend <= 0) continue;
     const d = new THREE.Vector3(hp.x - ctr.x, 0, hp.z - ctr.z); if (d.lengthSq() < 1e-6) continue; d.normalize();
-    const r = at ? at.r : Math.max(size.x, size.z) / 2, P = ctr.clone().addScaledVector(d, r + 0.03); P.y = at ? ctr.y + (at.dy || 0) : _sb.max.y - Math.min(0.05, size.y * 0.25);   /* where the palm goes: on the rim, just below the top */
+    const r = at ? at.r : rim ? rim.r : Math.max(size.x, size.z) / 2, P = ctr.clone().addScaledVector(d, r + (rim && !at ? 0.012 : 0.03)); P.y = at ? ctr.y + (at.dy || 0) : rim ? _sb.min.y + rim.up - 0.03 : _sb.max.y - Math.min(0.05, size.y * 0.25);   /* a vessel: the palm rests just under its rim, on the outside */   /* where the palm goes: on the rim, just below the top */
     const k = model.getObjectByName('mixamorig' + side + 'HandMiddle1');
     const armBefore = arm.quaternion.clone(), elbowBefore = elbow.quaternion.clone();
     for (let it = 0; it < 2; it++) { const w = wp(h), pm = k ? w.clone().lerp(wp(k), 0.6) : w; reachTo(model, side, P.clone().sub(pm.sub(w))); }

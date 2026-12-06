@@ -85,6 +85,7 @@ if (!testing && process.env.VERCEL === '1') {
     if (game) {
       html = html.replace(/<script src="intro-audio\.js"><\/script>/,
         `<script src="intro-audio.js?v=${buildId}" data-pastport-intro-gated></script>`);
+      html = html.replace(/<script src="loadfade\.js"><\/script>/, `<script src="loadfade.js?v=${buildId}"></script>`);   /* shared/loadfade.js: a new build is fetched at once */
       // A slow font stylesheet can hold up the classic startup scripts.
       html = html.replace(/<link\b(?=[^>]*href="https:\/\/fonts\.googleapis\.com\/css2?\?)(?=[^>]*rel="stylesheet")/g,
         `<link media="print" onload="this.media='all'"`);
