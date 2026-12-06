@@ -230,10 +230,33 @@ How it is read (`rigs.mjs`, rig `cmu`): the skeleton is renamed to the 100STYLE 
 | McHammer | 62_7 | hammering a nail | man_work |
 
 Notes:
-- The performers used props (a chair, stairs, a broom, a spade, a hammer, a box) that are not in the take. The game has to put the prop in the hand or the seat in place, as for the stick in batch 2. Hand clearance is applied as for 100STYLE (`clear`: thigh 0.23, body [0.21, 0.20, 0.18], margin 0.03, up to 60 degrees at the shoulder, `rate` 300; the dig and the pull use a front of 0.25). Without it the hands went 5 to 8 cm into the clothes on sitting, stairs, step over, stretch and sweep (owner, 6 December 2026: "the hands cut into the clothes"). With it, the cloth check on five bodies (Galdy, man_suit, woman57, man_work, woman_long) shows 0 in every clip on woman57 and woman_long, and 0 on man_work and Galdy except a few frames of the thumb or a finger at the chest in McDig (about 2.5 to 3.3 cm) and McPullHeavy (about 3.7 cm on Galdy), and 0.7 cm on Galdy in McDuckUnder. man_suit's jacket still shows 2.6 to 3.6 cm in every clip, the thumb inside the long cuff from the first frame whatever the clearance: that is the jacket's sleeve, not the motion, and is clothing work. Palms are turned to the body as in the other clips.
+- The performers used props (a chair, stairs, a broom, a spade, a hammer, a box) that are not in the take. The game has to put the prop in the hand or the seat in place, as for the stick in batch 2. Hand clearance is applied as for 100STYLE (`clear`: thigh 0.19, body [0.18, 0.18, 0.16], margin 0.02, up to 60 degrees at the shoulder, `rate` 300). A wider setting (0.23) cleared more cloth but held the arms out in a visible splay at rest, so it was taken back. Cloth check on five bodies (Galdy, man_suit, woman57, man_work, woman_long): 0 on woman57 and woman_long, and 0 on man_work and Galdy except a few frames in McDig (2.3 to 3.8 cm), McPullHeavy (3.4 to 4.0), McSitStand on Galdy (3.4) and McDuckUnder on Galdy (5.8). man_suit's jacket shows 1.8 to 5.2 cm in most clips, mostly the thumb inside the long cuff, which is the sleeve, not the motion (clothing work). Palms are turned to the body as in the other clips.
 - Not found in the database, so not done: a load carried on the head, handing an item over, leaning on a wall, a startled jump back, walking uphill, a gentle trot (the CMU jog is a fast run, 2.8 m/s). A goodbye wave is the same take as the wave hello. The library's Mixamo clips cover the head load, reach, look around and the rest.
 - The "both feet off the ground" figure in the report is not meaningful for CMU takes (a different ankle height) and only matters for walks and runs.
 - CMU trial numbers are the database's own: look them up at http://mocap.cs.cmu.edu/search.php. `scan.mjs rig=cmu` finds loops in a CMU take.
+
+## Batch 5: the CMU database again (6 December 2026)
+
+The owner chose everyday conversation, mood and body language, and movement (`manifests/cmu-batch5.json`, same reading as batch 4).
+
+**Every CMU take starts on one T-pose frame** (the file's frame 0). All CMU clips here start at the kept frame 1, and no longer than 8 s (480 kept frames), so no clip opens with the arms out.
+
+| Clip | From | What it is | Looked at on |
+|---|---|---|---|
+| McHandshake | 141_23 | a handshake offered to someone (2 s) | man_shirt |
+| McExplain | 18_8 | explaining with hand gestures while standing (8 s) | woman57 |
+| McExplainWalk | 18_9 | gesturing while walking (1.9 s) | man_work |
+| McQuarrel | 18_10 | an argument with angry hand gestures | man_shirt |
+| McMope | 111_14 | moping about, low and slow | woman_long |
+| McWipeWindow | 80_50 | cleaning a window | woman_long |
+| McLaugh2 | 14_17 | a bent-over, shoulder-shaking laugh | woman57 |
+| McFlinch | 77_9 | ducking from something thrown: a startled flinch | man_work |
+| McStairsUp2, McStairsUp3 | 83_27, 83_34 | walking up stairs | woman57, man_shirt |
+| McBalanceLeg | 49_18 | balancing on one leg, arms out | man_work |
+
+Held back (status `rejected`, review only): **McSitGround** (82_5, sitting on the ground), **McCrouchLook** (77_8, crouching to look at the ground) and **McMopeWalk** (113_10). The hands rest on the knees, legs or ground, and go 3 to 8 cm into the clothes whatever the clearance (checked up to thigh 0.25).
+
+Cloth check, same five bodies: 0 on woman57, woman_long and man_work, and on Galdy (0.5 cm in McLaugh2), in every kept clip; man_suit 1.5 to 3.6 cm, the cuff as above. Not done from the database (no clip found): two-person comfort and stare-down clips need a partner; run and jog are too fast; dancing was left out.
 
 ## Next, after the audit
 
