@@ -21,6 +21,15 @@
     <path class="intro-pause" d="M11 5v14m6-14v14"/>
   </svg>`;
   utilities.prepend(toggle);
+  /* On a phone the sound and info buttons are pinned to the top right of the screen (title.css), so they come first in the Tab order, not between
+     Chapters and Exit (audit, 6 December 2026: "Tab goes up the screen" in 19 of 20 games). The same query as title.css. */
+  const narrow = matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)');
+  function placeUtilities() {
+    if (narrow.matches) { if (title.firstElementChild !== utilities) title.prepend(utilities); }
+    else if (utilities.parentNode === title) exit.before(utilities);
+  }
+  placeUtilities();
+  if (narrow.addEventListener) narrow.addEventListener('change', placeUtilities);
 
   const exits = '#start, #tchap, #chbtn, #allgames';
   let allowed = !document.currentScript?.hasAttribute('data-pastport-intro-gated');

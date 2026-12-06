@@ -37,7 +37,7 @@ You are fictional: a child, first person, at a child's eye height (1.32 m). You 
 | 3 | About 1731, the watch rock (`watch`) | Talk to Quamin and Cubbenah. Look out over the valley and see a thin red line of soldiers, far away. Pass two horn calls on. Set three forked sticks by the trenches. Mama gives you a cloak of leaves. | None |
 | 4 | About 1731, the same rock | The fight (see below). Then talk to Cubbenah and Mama. | None. You can choose "Read what happened instead". |
 | 5 | 1734, Nanny Town at night | The horn wakes you. Knock on three doors. Find little Phibba by the cotton tree; she holds your hand. Climb the back trail while small cannon fire behind you. At the top the sun rises and you look back once. | None. You can choose "Read what happened instead". |
-| 6 | 5 August 1740, New Nanny Town (`newtown`), then today | Talk to Mama, Cubbenah and Beneba. Look at the paper on the flat stone: the real words. Play Beneba's game: six statements, and for each, how do we know? A card about today, then the last question. | Why we remember Nanny (she led her people, she helped keep them free, her people kept her story) |
+| 6 | 5 August 1740, New Nanny Town (`newtown`), then today | Talk to Mama, Cubbenah and Beneba. Look at the paper on the flat stone: the real words. Beneba's two lines on how we know things. A card about today, then the end card. | Nothing: the "how do we know?" game and the "Nanny today" questions (the old "Why do we remember Nanny?" choice, moved out on 6 December 2026) are optional Activities, open together once the story is finished |
 
 Rule of truth: real events stay as they happened. Choices change only what people say and the "Your journey" page.
 
@@ -213,7 +213,7 @@ Every story caption (`SAY` in `src/content.js`, 45 lines) is read by the Narrato
 
 1. **Maroon review.** Rule 7 above. Nothing else matters as much.
 2. **Primary sources.** The list under "Could not be checked".
-3. **Bodies.** Built (November 2026). Still open: `?test=cloth` reports 22 small lines (see `docs/TESTING.md`), `?test=walkers` reports Quamin's lowest foot 3.1 cm off the trail at worst (limit 3) and a soldier's body rising 2.6 cm between two steps on the climb (limit 2.5), and the women's head wraps are small.
+3. **Bodies.** Built (November 2026). `?test=cloth` reports 0 lines (6 December 2026, after the engine's garment fixes at load: `docs/ENGINE.md`, "Garment fixes at load"); the elder no longer kneels. Still open: `?test=walkers` reports Quamin's lowest foot 3.1 cm off the trail at worst (limit 3) and a soldier's body rising 2.6 cm between two steps on the climb (limit 2.5), and the women's head wraps are small.
 4. **Read every line aloud** for the 6+ level. All dialogue is new wording.
 5. **Phones.** The autoplayer and the layout test pass at phone sizes, but nobody has played it on a real phone. The fight has about 35 people on screen; watch the frame rate.
 6. **The watchman.** If he sees you, you go back a few steps. There is no setting to switch the lantern off for a child who finds it hard.

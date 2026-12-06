@@ -411,8 +411,9 @@ export async function dev(A) {
       const before = A.checkAdapter.snapshot(),
         d = A.checkAdapter.save();
       await A.checkAdapter.restore(d);
-      if (JSON.stringify(before) !== JSON.stringify(A.checkAdapter.snapshot()))
-        results.push("RESUME mismatch " + st);
+      const after = A.checkAdapter.snapshot();
+      if (JSON.stringify(before) !== JSON.stringify(after))
+        results.push("RESUME mismatch " + st + " in " + Object.keys(before).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map((k) => k + " " + JSON.stringify(before[k]).slice(0, 90) + " -> " + JSON.stringify(after[k]).slice(0, 90)).join("; "));
     }
     results.push("RESUME END");
   }

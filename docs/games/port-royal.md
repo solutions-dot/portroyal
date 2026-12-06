@@ -148,7 +148,7 @@ If you stand still or stall, the Goal tab opens and a gold arrow points at the n
 - `models/anims.js` is about 1 MB. It could be split by chapter.
 - Galdy's own walk has a slight heel flick. A male Mixamo walk would fix it.
 - Abba is a builder body (`tools/people/abba.json`), and Grace is her body in Grace's colours (see `docs/PIPELINE.md`, section 1). `?shot=grace` looks at Grace's stall.
-- Port Royal has `?test=held`, `?test=cloth` (34 lines, 390 points on 14 November 2026), `?test=skin`, `?test=walk` and `?test=collision` / `?test=seating`. The full place audit (`?test=audit`: floating things, people inside solids or each other) and the layout test (`?test=layout`) are not wired yet. See `docs/STANDARD.md`, "Where each game stands".
+- Port Royal has `?test=held`, `?test=cloth` (0 lines on 6 December 2026, from 110 that morning, (6 December 2026, after the engine's garment fixes at load: `docs/ENGINE.md`, "Garment fixes at load"); 34 lines on 14 November 2026), `?test=skin`, `?test=walk` and `?test=collision` / `?test=seating`. The full place audit (`?test=audit`: floating things, people inside solids or each other) and the layout test (`?test=layout`) are not wired yet. See `docs/STANDARD.md`, "Where each game stands".
 - Talking, journal, chapters, saving, controls, strolling and the helper arrow still live in main.js. Move each into `engine/` when a second game needs it.
 - When adding a goal, add its `NUDGE_MAP` row, or the helper arrow cannot point the way (the goal still pops open).
 
@@ -312,3 +312,8 @@ The owner: Abba cannot be at the tavern door and inside at the same time. Inside
 ## Sound (22 November 2026)
 
 The sea was far over the shared range: up to 0.77 at the shore and 0.88 in the water (about 7 dB over what the other games use). It now rises to 0.33 at the shore and in the water, and is still the loudest bed in the game. Every bed is lower while someone talks. No place is shown at night, so there is no night layer. Peaks (`?test=beds`, BEDS 0): the town 0.20, the shore 0.33 (was 0.77), the ruins 0.33, the tavern 0.30, the warehouse 0.18, the sea 0.33 (was 0.88), after 0.24, the yard 0.09. The shared level is in `docs/ENGINE.md`, "One ambient level".
+
+## 5 December 2026: card, title, sea grid
+
+- The menu card `menu/port-royal.jpg` is a capture of the title scene (the pier between the two hulls). The title now looks straight down the pier and sways only +/- 0.07 rad (`!state.started` branch in `src/main.js`).
+- The sea patch is shifted half a 5 m cell (`at: [SHORE + 62.5, 2.5]`). With the eye (43, 0) straight above a corner of the sea's grid, that corner lay on the camera's own plane and the triangles round it were drawn over the pier planks as a flat blue wedge (owner: "what is this blue strip covering the camera view"). Any game that starts with the eye right over a sea grid corner can show the same wedge: if it does, shift the patch (`at`) rather than the camera.

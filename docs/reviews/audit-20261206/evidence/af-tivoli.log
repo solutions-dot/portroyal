@@ -1,0 +1,13 @@
+tivoli secs 199 errors 0 
+step 81 goal="Talk to Andre by the murals."
+step 81 goal="Talk to Andre by the murals."
+step 81 goal="Talk to Andre by the murals."
+step 82 goal="Talk to Kemesha by the community centre."
+step 82 goal="Talk to Kemesha by the community centre."
+step 82 goal="Talk to Kemesha by the community centre."
+step 82 goal="Talk to Kemesha by the community centre."
+step 82 goal="Talk to Kemesha by the community centre."
+step 83 goal="Walk to the community centre door."
+step 83 card="Today" goal=""
+chapter 8 DONE
+ALLDONE

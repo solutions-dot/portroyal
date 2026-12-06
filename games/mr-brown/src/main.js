@@ -10,6 +10,7 @@ import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../.
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
+import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
@@ -25,8 +26,6 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
-import { applyClothFixes } from '../../../engine/clothfix.js';
-import CLOTH_FIX from '../../../engine/clothfix-bodies.json';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
@@ -38,6 +37,7 @@ import { setCrowModel, flagWave } from './yard.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS, CHAPTERS } from './content.js';
+holdCars(true);   /* the real cars wait until Start is ready (they are 3.3 MB; the places below are built first and show the code-made cars meanwhile) */
 const TALK_MAP = new Map(Object.entries(TALKS)), TALKS1 = (id) => TALK_MAP.get(id);   /* the story talks of chapters 1 to 3, by person */
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
@@ -133,7 +133,7 @@ function setPlace(name) {
 const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
 /* the title screen's picture (3 December 2026, owner: "the animated screen should be the same one that is on the main menu card, the view with the John Crows"): the road at Parade with the coffin
    of the telling and its three crows, as on the menu card (menu/mr-brown.jpg), in plain daylight, the coffin rocking a little so the wheels turn and the crows' heads move. It ends when the player starts. */
-const TITLE = { on: false, p: [16.1, 1.45, 2.3], look: [16.4, 0.85, -0.4] };
+const TITLE = { on: false, p: [18.2, 1.4, 3.0], look: [16.3, 1.25, -0.4] };
 if (DEV) { const tv = new URLSearchParams(location.search).get('titleview'); if (tv) { const a = tv.split(',').map(Number); TITLE.p = a.slice(0, 3); TITLE.look = a.slice(3, 6); } }   /* dev only: ?titleview=px,py,pz,lx,ly,lz looks at the title scene (the road, the coffin, the crows, the car) from anywhere */
 const keys = new Set(); let busy = false, nearP = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
@@ -485,11 +485,11 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
-  for (const [b, g] of Object.entries(byBase)) applyClothFixes(g.scene, CLOTH_FIX[b]);   /* the few skin points that poke through a shirt are pulled back (engine/clothfix.js) */
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  releaseCars();   /* the four real cars come now, while the title is on screen (engine/carmodels.js holdCars): Start did not wait for them */
   if (DEV) { window.__mb = { setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }

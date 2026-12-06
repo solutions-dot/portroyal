@@ -1,0 +1,13 @@
+melissa secs 1202 errors 0 
+s65 after pages=16 goal="Well done! Next, today."
+chapter 6 DONE at stage 65
+next ch7
+s70 today pages=16 goal="Talk to Miss Campbell."
+s71 today pages=16 goal="Read the Ready Plan board."
+s71 today pages=17 card="Breadnut Corner Ready Plan" goal="Read the Ready Plan board."
+s72 today pages=17 goal="Pack the family kit."
+s72 today pages=18 goal="Pack the family kit."
+s73 today pages=19 goal="Andre has a question. Talk to Andre."
+s74 today pages=20 card="The End" goal="You finished the story! Your journey is in the Journal."
+chapter 7 DONE at stage 74
+ALLDONE

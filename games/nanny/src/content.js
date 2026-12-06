@@ -47,8 +47,8 @@ export const GOALS = {
   56: () => 'Well done! Next, six years later.',
   60: () => 'Talk to Mama, Cubbenah and Beneba.',
   61: () => 'Look at the paper on the flat stone.',
-  62: () => 'Talk to Beneba and play her game.',
-  63: () => 'Answer the last question.',
+  62: () => 'Talk to Beneba.',
+  63: () => 'Read what Nanny means today.',
   64: () => 'Well done! Read your journey in the Journal.',
 };
 export const TALK_TARGETS = { 10: ['mama', 'quamin'], 14: ['quamin'], 21: ['mimba', 'cubbenah', 'beneba'], 24: ['mimba'], 30: ['quamin3', 'cubbenah3'], 34: ['mama3'], 40: ['cubbenah3'], 43: ['cubbenah3', 'mama4'], 50: ['mama5'], 52: ['beneba5'], 53: ['phibba'], 55: ['mama5b'], 60: ['mama6', 'cub6', 'beneba6'], 62: ['beneba6'] };
@@ -202,8 +202,8 @@ export const TALK = {
     { who: BE, text: c.others === false ? 'First see Mama and Cubbenah. Then come to the stone.' : 'It lies on the flat stone. Come and see.' },
   ],
   sort: () => [
-    { who: BE, text: 'Let us play a game. How do we know things?', unlock: 'sources' },
-    { quiz: 'know', unlock: 'stories' },
+    { who: BE, text: 'How do we know things? Some were written down.', unlock: 'sources' },
+    { who: BE, text: 'Some are told by families. Some are made up for this game.', unlock: 'stories' },   /* Beneba's game is now an optional Activity (engine/activities.js, 5 December 2026); these two lines keep the story beat and both journal pages */
   ],
 };
 /* Beneba's game (engine/quiz.js): three questions, the best first. A wrong pick shows the right answer and why, then the next question.
@@ -214,6 +214,12 @@ export const QUIZ = {
     { q: 'A paper gave Nanny 500 acres. How do we know?', opts: KNOW('paper'), why: 'A paper from 1740 says so. It was written down.' },
     { q: 'Nanny caught bullets and sent them back. How do we know?', opts: KNOW('told'), why: 'Maroon families tell this story. It is not in the old papers.' },
     { q: 'You led Phibba up the back trail. How do we know?', opts: KNOW('game'), why: 'You and Phibba were made up for this game.' },
+  ] },
+  /* the old "Why do we remember Nanny?" card, moved out of the story (owner, 6 December 2026); the facts are the story's own "Today" card */
+  today: { title: 'Nanny today', items: [
+    { q: 'Jamaica has seven National Heroes. How many are women?', opts: [{ t: 'One', ok: true }, { t: 'Three', ok: false }, { t: 'None', ok: false }], why: 'One. Nanny is the only woman among the seven.' },
+    { q: 'What is her people\u2019s town called now?', opts: [{ t: 'Moore Town', ok: true }, { t: 'Port Royal', ok: false }, { t: 'Spanish Town', ok: false }], why: 'Moore Town. Maroons still live there.' },
+    { q: 'Do we know what Nanny looked like?', opts: [{ t: 'No, nobody knows', ok: true }, { t: 'Yes, from a painting', ok: false }, { t: 'Yes, from a photograph', ok: false }], why: 'Nobody knows what she looked like. But her name is not forgotten.' },
   ] },
 };
 
@@ -293,7 +299,6 @@ export const CARDS = {
   real1734: { title: 'What really happened in 1734?', paras: ['Soldiers took Nanny Town in 1734. That is sure.', 'A planter wrote, almost 60 years later, that many people were killed.', 'One historian has argued that fewer than ten died. Another account says the town was already empty.'], go: 'Go on' },
   paper: { title: 'The paper', paras: ['Letters patent dated 5 August 1740', '"granted unto Nanny a free Negroe and the people under command her & their heirs & Assigns for ever a parcell of land containing 500 acres in the parish of Portland."', 'These are the real words, from a clerk’s short copy. The spelling is his.'], go: 'Close' },
   today: { title: 'Today', paras: ['Nanny is a National Hero of Jamaica. She is the only woman among the seven.', 'Her people’s town is now called Moore Town. Maroons still live there.', 'Nobody knows what she looked like. But her name is not forgotten.'], go: 'Go on' },
-  why: { title: 'Why do we remember Nanny?', paras: ['There is no wrong answer. Choose the one you feel most.'], choices: [['lead', 'She led her people.'], ['free', 'She helped keep them free.'], ['story', 'Her people kept her story.']] },
   end: { title: 'The End', paras: ['Nanny and her people kept a free town in the mountains.', 'Much of their story was never written down. Maroon families kept it.', 'Thank you for playing. You can read your journey in the Journal.'] },
 };
 /* who you are, at the very start (owner, 21 November 2026): words from the journal page "You in this game" */
@@ -302,7 +307,6 @@ export const YOU = { title: 'Who you are', paras: ['You are a child on a sugar e
 export const RECAP = [{ icon: '\u26F0\uFE0F', label: 'The Maroons', page: 'maroons', img: 'recap/maroons.jpg' }, { icon: '\uD83D\uDCEF', label: 'The horn', page: 'horn', img: 'recap/horn.jpg' }, { icon: '\uD83D\uDCDC', label: 'The paper with her name', page: 'patent', img: 'recap/patent.jpg' }];
 export const CHOICE_NAMES = {
   job: { watch: 'In Nanny Town you chose to watch from the high rock.', garden: 'In Nanny Town you chose to help in the gardens.', run: 'In Nanny Town you chose to carry messages.' },
-  why: { lead: 'You said we remember Nanny because she led her people.', free: 'You said we remember Nanny because she helped keep them free.', story: 'You said we remember Nanny because her people kept her story.' },
 };
 
 /* ---------- the horn calls. L is a long note, S a short one. These calls are fictional: the real ones belong to the Maroons. ---------- */
@@ -470,6 +474,8 @@ export const LINE_MOOD = {
   'A paper has come. It has Nanny’s name on it.': 'happy',
   'It lies on the flat stone. Come and see.': 'point',
   'Let us play a game. How do we know things?': 'question',
+  'How do we know things? Some were written down.': 'calm',
+  'Some are told by families. Some are made up for this game.': 'calm',
   'Good! Now you know how to ask.': 'happy',
   /* later visits */
   'Stay close to me.': 'calm',

@@ -269,7 +269,7 @@ export function downtown(K) {
     stroll("dtW1", -5.1, -6.5, 102, [-6.0, -17, -4.4, 2.5]),
     stroll("dtW2", -5.3, -26.5, 103, [-6.0, -30, -4.4, -22.5]),
     stroll("dtE0", 5.2, 18.0, 104, [4.4, 13.8, 6.0, 20.6]), // north of the news stand: the way past it is the newspaper buyer's path
-    stroll("dtE1", 5.0, -12.5, 105, [4.4, -30, 6.0, 10.8]),
+    stroll("dtE1", 5.0, 1.0, 105, [4.4, -2.2, 6.0, 5.2]), // between two piazza columns (z -2.9 and 5.9)
     stroll("dtE2", 5.3, -25.5, 106, [4.4, -30, 6.0, 19]),
     walker("dtR0", [-2.0, 16.5], [-2.0, -8.5], 107),
     walker("dtR1", [1.6, -27.5], [1.6, -14.5], 108),

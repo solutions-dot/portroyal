@@ -11,7 +11,8 @@ import { spreadBodies, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
-import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { quizOpen } from '../../../engine/quiz.js';
+import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam();
 const FACE_VARIANTS = { maroon_man: 2, maroon_scout: 2, maroon_woman: 2, maroon_girl: 2, maroon_boy: 2, redcoat: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -325,7 +326,7 @@ function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.hi
 const unlocked = [], story = {}, ctr = {};   /* story: what you chose. ctr: counters for the stage you are in (yams planted, doors knocked...) */
 function showCount() { $('jcount').textContent = unlocked.length; $('jcount').hidden = !unlocked.length; }
 function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); toast('Journal: ' + JOURNAL.find((p) => p.id === id).title); } }
-function refreshJourney() { const p = JOURNAL.find((q) => q.id === 'journey'), lines = ['job', 'why'].map((k) => (story[k] ? CHOICE_NAMES[k][story[k]] : null)).filter(Boolean); p.simple = lines.length ? ['You finished the story.', ...lines] : ['You finished the story.']; }
+function refreshJourney() { const p = JOURNAL.find((q) => q.id === 'journey'), lines = ['job'].map((k) => (story[k] ? CHOICE_NAMES[k][story[k]] : null)).filter(Boolean); p.simple = lines.length ? ['You finished the story.', ...lines] : ['You finished the story.']; }
 function renderJournal(sel) {
   refreshJourney(); const tabs = $('jtabs'); tabs.replaceChildren(); const open = sel || unlocked[unlocked.length - 1];
   JOURNAL.filter((p) => unlocked.includes(p.id)).forEach((p) => { const b = document.createElement('button'); b.className = 'tab' + (p.id === open ? ' on' : ''); b.textContent = p.title; b.onclick = () => renderJournal(p.id); tabs.appendChild(b); });
@@ -418,11 +419,6 @@ function startTalk(n) {
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
 function openConvo(ls, onEnd, n) { document.body.classList.add('talking'); busy = true; talkWith = n || null; if (n) TC.begin(); lines = ls; convoEnd = onEnd; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; $('hint').hidden = true; showLine(); }
 function showLine() {
-  if (lines[step].quiz) {   /* a quiz in the middle of a talk: the talk steps aside, the quiz runs, then the talk goes on */
-    const s = lines[step], Q = QUIZ[s.quiz], ep = EP; if (s.unlock) unlock(s.unlock); $('dialogue').hidden = true;
-    runQuiz({ title: Q.title, items: Q.items, sound: uiSound, fast: QUICK }).then(() => { if (ep !== EP) return; $('dialogue').hidden = false; nextLine(); });
-    return;
-  }
   const s = lines[step], me = s.who === 'You'; if (s.unlock) unlock(s.unlock); if (s.give === 'cloak') { story.cloak = true; saveGame(); SFX.rustle(); cloakLine = true; }   /* said by the Narrator once the talk closes, not as a notice behind the dialogue box (owner, 30 November 2026) */
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (voices/index.json, owner rule 17) */
@@ -503,6 +499,8 @@ function resetScenery(P, i, st) {
 const id0 = (P) => P.id;
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode = false; try { teacherMode = localStorage.getItem('nanny-teacher') === '1'; } catch { /* storage may be blocked */ }
+/* Beneba's "How do we know?" game, kept as an optional Activity: Journal > Activities, or the end card (engine/activities.js). It is about chapter 6. */
+registerActivities({ game: 'nanny', list: [{ id: 'know', title: QUIZ.know.title, blurb: 'Written down, told by families, or made up for this game?', chapter: 5, items: QUIZ.know.items }, { id: 'today', title: QUIZ.today.title, blurb: 'Who she was, and her town today.', chapter: 5, items: QUIZ.today.items }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 64 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed', String(teacherMode)); $('chteacher').textContent ='Unlock All'; $('chteachernote').hidden = !teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -774,7 +772,7 @@ ON[63] = async () => {
   const finish = storyScene(async () => {
     setEnv(ENV.gold); const current = EP;
     unlock('hero'); unlock('mooretown'); await infoCard(CARDS.today); if (current !== EP) return;
-    const c = CARDS.why; card(c.title, c.paras, c.choices.map(([k, t]) => ({ t, go: () => { story.why = k; saveGame(); hideCard(); frozen = false; setStage(64); } })), { col: true });
+    frozen = false; setStage(64);   /* the old "Why do we remember Nanny?" choice is now an optional Activity (6 December 2026) */
   }, []);
   const e1 = envTo(ENV.gold, 6), a = eyeNow(), h = a[1];
   await cut(a, [4, h + 5, 14], [0, 1, 0], [-9, 6, -37], 7); if (ep !== EP) return; await e1; if (ep === EP) finish();
@@ -967,7 +965,7 @@ function devViews() {
   if (shot === 'stick') go('watch', 33, 0, 0, 0, 0).then((P) => { const S = P.spots, px = S.sticks.position.x + 0.9, pz = S.sticks.position.z + 0.9; state.x = px; state.z = pz; P.actions.find((x) => x.label === 'Pick up a forked stick').go(); const t = S.trenches[0]; state.yaw = Math.atan2(-(t.ax - px), -(t.az - pz)); state.pitch = -0.3;
     if (q.has('set')) { state.x = t.ax; state.z = t.az + 1.6; state.yaw = 0; P.actions.find((x) => x.label === 'Set the forked stick' && x.on()).go(); } });   /* ?shot=stick : a forked stick picked up and carried (&set=1: set by the first trench) */
   if (shot === 'paper') go('newtown', 61, 2.6, -2.2, -0.35, -0.5).then((P) => { P.actions[0].go(); });
-  if (shot === 'quiz') go('newtown', 62, 2.6, 2.2, 0, 0).then(() => { runQuiz({ title: QUIZ.know.title, items: QUIZ.know.items, sound: uiSound }); });   /* ?shot=quiz : Beneba's game in the shared quiz (engine/quiz.js) */
+  if (shot === 'quiz') go('newtown', 62, 2.6, 2.2, 0, 0).then(() => { openActivities(); });   /* ?shot=quiz : the Activities list (engine/activities.js) */
   if (shot === 'journal1') go('town', 21, 5, 9.5, 0.6, 0).then(() => { for (const id of ['town', 'path', 'nanny', 'patent']) unlock(id, true); openJournal('patent'); });
   if (shot === 'chap1') go('town', 21, 5, 9.5, 0.6, 0).then(() => { best = 35; modelsReady = true; openChapters(); });
   if (shot === 'horn') go('town', 23, 8, 2.6, 1.2, 0).then(() => { hornLesson(); });
@@ -1050,13 +1048,14 @@ function devViews() {
   }
   /* pairs the cloth check does not judge, as in Port Royal (the same 1690 tailoring): a Lining is the hidden body kept in the colour of the cloth over it (tools/garvey/era.py), so it is never
      a cover itself; and the Body beside knee breeches is the shin coming out of the hem, which is how they are worn. A Lining in the shirt's colour that pokes through the breeches IS judged. */
+  const NOT_PLAYED = { maroon_elder_woman: ['Kneel'] };   /* clips a body never plays in this game: nobody with the elder's body kneels (src/life.js picks someone else for the cook fire, 6 December 2026) */
   const CLOTH_SKIP = (a, b) => /^Lining/.test(b) || (/^Body/.test(a) && /^Breeches/.test(b));
   if (q.get('test') === 'cloth') {   /* ?test=cloth : does an under layer show through its cover (skin through a shirt, a shirt through breeches or a coat, hair through a hat)? Every body, full and light copy, with and without its hat, standing, mid-stride, talking and sitting (as Kendal). &b=maroon_man,redcoat picks bodies, &full or &lo one kind, &where says where. */
     go('newtown', 60, 0, 0, 0, 0).then(async (P) => { const out = []; let bad = 0, pts = 0; P.group.visible = false;
       const POSES = [['Idle', 0.3], ['Walk', 0.25], ['Walk', 0.75], ['Talk1', 0.4], ['SitIdle', 0.3]], bases = (q.get('b') || 'maroon_man,maroon_scout,maroon_elder,maroon_woman,maroon_elder_woman,maroon_girl,maroon_child,maroon_boy,redcoat,militia').split(',');
       for (const base of bases) for (const lo of [false, true]) { if ((lo && q.has('full')) || (!lo && q.has('lo'))) continue; const bodyId = base + (lo ? '_lo' : ''); await loadBase(bodyId);
         for (const [i, hat] of [...(HATS[base] || []), false].entries()) { const b = makeBody({ base, bodyId, tint: {}, scale: KID[base] || 1, x: 0, z: 0, ry: 0, anim: 'Idle', hat }), name = bodyId + (hat ? ' +' + hat : ''); scene.add(b);
-          const r = auditCloth(name, b, { poses: i ? [['Idle', 0.3], ['Walk', 0.25]] : POSES, after: gripTick, where: q.has('where'), skip: CLOTH_SKIP }); out.push(name + ': ' + r.lines.length + ' faults, ' + r.points + ' points, worst ' + r.worst.toFixed(1) + ' mm'); for (const l of r.lines) out.push('  ' + l); bad += r.lines.length; pts += r.points; scene.remove(b); await new Promise((res) => setTimeout(res, 0)); } }
+          const r = auditCloth(name, b, { poses: i ? [['Idle', 0.3], ['Walk', 0.25]] : POSES, after: gripTick, where: q.has('where'), skip: CLOTH_SKIP, played: NOT_PLAYED[base] ? ['Walk', 'SitTalk', 'Kneel', 'PlayPiano', 'TalkM3', 'AskQuestion'].filter((c) => !NOT_PLAYED[base].includes(c)) : null }); out.push(name + ': ' + r.lines.length + ' faults, ' + r.points + ' points, worst ' + r.worst.toFixed(1) + ' mm'); for (const l of r.lines) out.push('  ' + l); bad += r.lines.length; pts += r.points; scene.remove(b); await new Promise((res) => setTimeout(res, 0)); } }
       out.unshift('cloth: ' + bad + ' issues (' + pts + ' points)'); const el = $('autolog'); el.textContent = out.join('\n'); document.title = 'CLOTH ' + bad; });
   }
   if (q.get('test') === 'skin') {   /* ?test=skin : how each face is drawn in the game's own light (engine/skinprobe.js), every look plus crowd people at the ends of their skin range. &env=day picks the light (day, morning, dawn, night, firenight). Compare with docs/PIPELINE.md, "Skin". */

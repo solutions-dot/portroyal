@@ -106,3 +106,9 @@ Owner: "this boat looks badly shaped.. please check for reference photos and fix
 - **The lamps:** the two glowing balls hung in the air are gone. Barnet's and Rackam's sloops carry a big horn lantern on an iron crank at the taffrail and a hand lantern hung in the starboard shrouds (`hornLantern()`). The hand lantern you carry aft was a glass hurricane lamp, a 19th-century thing; it is now a horn lantern too (tin frame, scraped horn panes, a pierced cone, a ring).
 - **Night light (the shared "light that serves the story"):** the lantern you carry throws a small, flickering pool of warm light on the deck (`firePool`, `engine/flame.js`); the night is darker (sun 0.3, sky light 0.72) so it reads, while the soft light that goes with you keeps faces readable (rule 9); each gun flash lights the water and sails for a moment; and the picture dims as Barnet's sloop comes up in the dark and lifts when the guns fire (`lightBeat('dim')`, `engine/look.js`).
 - **Still a stand-in:** the sloops' paint (black with ochre bands) is a guess; the record gives no colours.
+
+## 5 December 2026: card, title, shores, wherry
+
+- The menu card and the live title scene are the same view: `title: { place: "quay", pos: [16.5, 3.4, 4.0], look: [0, 3.0, -7] }` in `src/content.js`. The card picture `menu/pirates-negril.jpg` is a capture of that view (16:9; crop in `menu/index.html`). Change one, change both.
+- The shores that hold the sloop on the stocks now meet the hull where she really is (`F2.half(...)` in `src/places.js`). At the bow and stern the old fixed offset left a shore hanging in the air (owner: "one of these wooden planks is floating in the air").
+- The wherry out in the harbour rides at her mooring with oars shipped and nobody aboard. She used to circle with her oars stroking by themselves and no rower (owner: "what's this out in the water").

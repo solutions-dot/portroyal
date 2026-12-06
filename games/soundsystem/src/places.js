@@ -318,7 +318,7 @@ function hall() {
   person(Q, "lloyd", "lloyd", -1.4, 0.4, face(-1.4, 0.4, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
   person(Q, "keeper", "keeper", 2.6, 0.8, face(2.6, 0.8, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   const looks = ["wr_kman48", "wr_kwoman48", "wr_lwoman48", "wr_lman48"];
-  looks.forEach((l, i) => crowd(Q, l, -3.4 + i * 1.5, -0.6 + (i % 2) * 1.6, face(0, 0, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] }));
+  looks.forEach((l, i) => crowd(Q, l, -3.4 + i * 1.5, -0.6 + (i % 2) * 2.4, face(0, 0, 0, -3), { kind: "watch", at: [0, -3], idles: ["Idle", "HappyIdle"], react: ["Nod", "HeadTurn"], every: [4, 8] }));
   Q.keepOff = [{ at: [0, -2], r: 1.2 }];
   return Q;
 }

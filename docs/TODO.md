@@ -1,3 +1,10 @@
+## Open from the 3D Game Polish and QA Audit (6 December 2026)
+
+Reports, one per game, and the portfolio summary: `docs/reviews/audit-20261206/` (start at `README.md`; findings in `findings.tsv`; raw results in `evidence/`; regenerate with `node tools/review/audit-report.mjs`). Every automatic check reports 0 in all 20 games after the fixes in that run. Still open:
+- **Everything a person has to watch or hear** is marked Pending in every report: each cinematic at normal speed, lip sync by eye, score and effects by ear, water, wind, smoke and animals against references, wheel contact, a walk round each map, real phones.
+- **F-10** one voice clip in Air Jamaica and Nanny Town does not balance to -19 LUFS in `balance-dir.mjs`. Fixed on 6 December 2026: F-11 (The Emperor's Arrival 5.8 MB before Start), F-12 (Mr Brown 13.25 MB), F-19 (Xaymaca look-alikes 0), F-25 (Garvey budgets), F-26 (Garvey deck rail). **F-27** cloth: Tivoli, Nanny Town and Port Royal 0; still open, a head 2 to 4.5 mm through a hat in Kendal (`man_work`, `boy`) and Garvey (`engineer1919`, `nb_elder`, `printer1907`), and `hl_critic`'s one neck point (clean by eye, 23.6 mm by the audit). How the fixes work: `docs/ENGINE.md`, "Garment fixes at load".
+- **Sound and music**: every effect and bed is made in code. The ranked list of recorded sound and music worth acquiring is in the audit README; nothing has been bought or licensed.
+
 ## NEXT BIG TASK: movements, faces and talking, as one (owner, 28 November 2026)
 
 **To start it, point the session at `docs/CAST_MOTION.md` and say begin; that file is the one entry point.** The owner wants the next session to take this on as one big task, including putting the 71 unused clips to work where they fit better: every person's gestures, idles, movement and actions, and their mouths, must match what they say, what the narrator and captions say, and the situation. When a line is spoken, its words, recording, gesture, the listener's reaction and the mouth all match and start and stop together.

@@ -5,7 +5,7 @@ export const TITLE = "The Pirates of Negril";
 export const GAME = {
   id: "pirates-negril",
   eye: 1.25,
-  title: { place: "deck", pos: [2.5, 2.6, 8.8], look: [-0.6, 2.4, -3] },
+  title: { place: "quay", pos: [16.5, 3.4, 4.0], look: [0, 3.0, -7] },   /* the sloop-yard quay: a rigged sloop alongside, the big ship behind; the same view as the menu card (owner, 5 December 2026) */
   fiction: "You are Tam, a ship's boy of twelve. You are fictional. The pirates, the court and the night off Negril are real.",
   recap: [
     { icon: "⛵", label: "The sloop", page: "sloop", img: "recap/sloop.jpg" },

@@ -8,6 +8,7 @@ import { repairLegacyVertexColours } from '../../engine/colours.js';
 import { loadClips, clipFor, animate, handPose } from '../../engine/anim.js';   /* the game's own way of playing a clip (no bone positions, the posture correction), so the sheet shows the stance the game shows */
 import { auditCloth } from '../../engine/audit.js';   /* cloth=1: the cloth check's own points, drawn as red dots */
 import { gripTick } from '../../engine/grip.js';
+import { repairGarments } from '../../engine/loader.js';   /* the same garment repairs the games make as a body loads (engine/clothfix.js); raw=1 to see the body as packed */
 import '../../engine/look.js';   /* the games' own material changes (cloth weave, the sky's sheen), so a sheet shows the clothes as the games draw them; noweave=1 to compare */
 
 { const fq = new URLSearchParams(location.search); if (fq.get('fax')) globalThis.__fingerAxisV = new THREE.Vector3(...fq.get('fax').split(',').map(Number)); if (fq.get('fsign')) globalThis.__fingerSign = +fq.get('fsign'); for (const [k, v] of fq) if (k.startsWith('g_')) globalThis['__' + k.slice(2)] = isNaN(+v) ? v : +v; }   /* dev: try a finger bend axis */
@@ -17,7 +18,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const script = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('missing ' + src)); document.head.appendChild(s); });
 async function model(dir, n) {
   await script(dir + n + '.js'); const b = atob(window.__models[n]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-  return new Promise((res, rej) => loader.parse(u.buffer, '', (g) => res(repairLegacyVertexColours(g)), rej));
+  return new Promise((res, rej) => loader.parse(u.buffer, '', (g) => res(repairLegacyVertexColours(q.get('raw') ? g : repairGarments(g, n.split('/').pop()))), rej));
 }
 const W = +(q.get('w') || 300), H = +(q.get('h') || 420), cv = document.createElement('canvas'); document.body.style.margin = 0; document.body.appendChild(cv);
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W * views.length, H * ids.length);

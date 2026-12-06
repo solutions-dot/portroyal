@@ -1,0 +1,19 @@
+pirates-negril ambient   FLOW 0  (13 lines, all 0)
+pirates-negril audit     FLOW 0  (17 lines, all 0)
+shark-papers ambient   FLOW 0  (10 lines, all 0)
+shark-papers audit     FLOW 0  (13 lines, all 0)
+selassie    audit     AUDIT 1  (AUDIT downtown 1)
+    FLOW 0
+    LAYOUT airport 0
+    AMBIENT SETUP airport 0
+    LAYOUT yard 0
+    AMBIENT SETUP yard 0
+    LAYOUT memory 0
+    AMBIENT SETUP memory 0
+    LAYOUT downtown 0
+    AMBIENT SETUP downtown 0
+    LAYOUT parade 0
+    AMBIENT SETUP parade 0
+    LAYOUT road 0
+    AMBIENT SETUP road 0
+    LAYOUT lane 0

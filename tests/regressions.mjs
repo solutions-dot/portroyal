@@ -441,6 +441,7 @@ import './model-loaders.mjs';
 import './look-level.mjs';
 import './menu-trailers.mjs';
 import './ridges-night.mjs';
+import './recap-images.mjs';
 
 test('sun shadows: the phone stub answers every call the desktop version has (23 Nov 2026: a missing relight() stopped four games loading on phones)', async () => {
   const { sunShadow } = await import('../engine/sunshadow.js');
@@ -479,4 +480,29 @@ test('every game file that builds a cask imports the engine cask (engine/cask.js
     assert.match(s, /import\s*\{\s*buildCask\s*\}\s*from\s*["']\.\.\/\.\.\/\.\.\/engine\/cask\.js["']/, `games/${g}/src/${f} calls buildCask without importing it (a bundler does not report an undefined name)`);
   }
   assert.ok(used >= 17, 'expected at least seventeen files to use the engine cask, found ' + used);
+});
+
+/* engine/clothfix.js (6 December 2026, audit F-27): the load-time garment repairs */
+import { relaxRims, hideCovered } from '../engine/clothfix.js';
+import { BufferAttribute, Uint16BufferAttribute } from 'three';
+function strip(name, weights) {   /* a row of quads: the top row is an open edge whose points are bound to bones per `weights` */
+  const n = weights.length, pos = [], si = [], sw = [], idx = [];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { pos.push(i * 0.01, r * 0.01, 0); const w = r ? weights[i] : 0; si.push(0, 1, 0, 0); sw.push(1 - w, w, 0, 0); }
+  for (let i = 0; i < n - 1; i++) idx.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new Float32BufferAttribute(sw, 4)); g.setIndex(idx);
+  const m = new SkinnedMesh(g, new MeshBasicMaterial()); m.name = name; const s = new Scene(); s.add(m); return { s, g, n };
+}
+test('a torn jacket edge point is evened with its neighbours; a shirt edge is left alone unless listed', () => {
+  const w = [0, 0, 0, 1, 0, 0, 0];   /* one point of the top edge follows another bone: a tooth */
+  const j = strip('Jacket', w); relaxRims(j.s); const top = (g, i) => g.attributes.skinWeight.getY(g.attributes.skinWeight.count / 2 + i);
+  assert.ok(top(j.g, 3) < 0.6, 'the tooth is smoothed');
+  assert.equal(top(j.g, 1), 0, 'an even stretch of edge is not touched');
+  const sh = strip('Shirt', w); relaxRims(sh.s); assert.equal(top(sh.g, 3), 1, 'a shirt is not an outer garment');
+  const sh2 = strip('Shirt', w); relaxRims(sh2.s, 2, { Shirt: { [sh2.n + 3]: 1 } }); assert.ok(top(sh2.g, 3) < 0.6, 'a listed shirt point is smoothed');
+});
+test('hideCovered drops every triangle with a listed point, keeps the full shape for the edge check, once per geometry', () => {
+  const t = strip('Shirt', [0, 0, 0, 0]); const before = t.g.index.count;
+  assert.equal(hideCovered(t.s, { Shirt: [0] }), 1);
+  assert.equal(t.g.index.count, before - 3); assert.equal(t.g.userData.fullIndex.length, before);
+  assert.equal(hideCovered(t.s, { Shirt: [0, 1, 2, 3] }), 0, 'a geometry is changed once');
 });

@@ -100,7 +100,7 @@ export const CARDS = {
    spoken by Tacky are his imagined words (his journal page says so). */
 export const FILMS = {
   week: {
-    place: "frontier", next: 10, journal: "frontier", title: "The week before",
+    place: "frontier", next: 11, journal: "frontier", title: "The week before",
     read: ["Frontier was a sugar estate in St Mary, owned by Ballard Beckford. Tacky and a man named Jamaica were on it (a letter of 14 April 1760).", "It was Holy Week. Easter was a few days away."],
     captions: [[0, "Frontier estate, in St Mary. Holy Week, 1760."], [7, "Sugar. The cane is high, and the boiling house never stops."], [14, "People talk low. Something is waiting."]],
     shots: [

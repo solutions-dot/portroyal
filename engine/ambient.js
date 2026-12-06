@@ -504,7 +504,7 @@ export function createAmbient(opts = {}) {
       for (const c of named) if (!has(n, c)) out.push(`${id} asks for the clip ${c}, which this game does not ship (add it to anim-clips.json)`);
       const holds = !!(s.prop || s.show || (n.m && ((n.m.userData.held || []).length || (n.m.userData.grips || []).some((g) => g.wrap)) || (n.props && n.props.length)));
       for (const c of named) if (PROP.test(c) && !holds && !(s.drop && /Walk$|^Carry$/.test(c))) out.push(`${id} plays ${c} with nothing in the hand (grip a prop, or set spec.prop)`);
-      if (s.drop && s.show && !s.hand && has(n, s.pick || 'PickUp')) out.push(`${id} switches its load with spec.show, so the load vanishes at the bottom of the bend and nothing is put down or taken up: build the rig with carryLoad (engine/carryload.js) and set spec.hand`);
+      if (s.drop && s.show && !s.hand && s.takeUp !== false && !s.push && has(n, s.pick || 'PickUp')) out.push(`${id} switches its load with spec.show, so the load vanishes at the bottom of the bend and nothing is put down or taken up: build the rig with carryLoad (engine/carryload.js) and set spec.hand`);
       if (a.kind === 'sit' && !seat) out.push(`${id} sits with no seat (give spec.seat or a seatAnchor)`);
       if (a.kind !== 'sit' && seat) out.push(`${id} has a seat but a standing behaviour (${a.kind})`);
       if (a.kind === 'chat' && (!a.g || a.g.members.length < 2)) out.push(`${id} chats alone: give two or three people the same group`);

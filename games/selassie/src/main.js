@@ -13,8 +13,6 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { offerNextChapter } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import * as THREE from "three";
 import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
-import { applyClothFixes } from "../../../engine/clothfix.js";
-import CLOTH_FIX from "../../../engine/clothfix-bodies.json";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
@@ -98,11 +96,13 @@ import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
+import { holdFlora, releaseFlora } from "../../../engine/flora.js";
 const KEY = "selassie-save-v1",
   q = new URLSearchParams(location.search),
   QUICK = __DEV__ && (q.has("auto") || q.has("test"));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches,
   phone = touchFirst() /* engine/device.js: an iPad in desktop mode and touch tablets too */;
+holdFlora(phone);   /* on a phone the leaf and bark pictures wait until Start is ready (engine/flora.js): the first load stays under its size budget */
 soundPref("selassie-sound");
 const renderer = new THREE.WebGLRenderer({
   canvas: $("stage"),
@@ -245,7 +245,7 @@ function loadBase(id) {
     ? Promise.resolve(bases[id])
     : pending[id] ||
         (pending[id] = model(id)
-          .then((g) => (/^sel_emperor66/.test(id) && narrowCuffs(g.scene || g), applyClothFixes(g.scene || g, CLOTH_FIX[id]), (bases[id] = g)))
+          .then((g) => (/^sel_emperor66/.test(id) && narrowCuffs(g.scene || g), (bases[id] = g)))
           .catch((error) => {
             delete pending[id];
             throw error;
@@ -1684,6 +1684,7 @@ onLoadFail((name) => {
     $("bar").style.width = "100%";
     ready = true;
     $("start").disabled = false;
+    releaseFlora();
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;
     $("savenote").hidden = !saved;

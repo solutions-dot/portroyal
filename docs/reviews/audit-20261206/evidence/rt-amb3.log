@@ -1,0 +1,26 @@
+kendal      ambient   AMBIENT 0
+kendal      audit     AUDIT 0
+selassie    ambient   FLOW 0  (22 lines, all 0)
+selassie    audit     no result after 90 s (Jamaica Welcomes Selassie)
+pirates-negril ambient   AMBIENT 1  (AMBIENT court 1)
+    FLOW 0
+    LAYOUT quay 0
+    AMBIENT SETUP quay 0
+    LAYOUT deck 0
+    AMBIENT SETUP deck 0
+    LAYOUT night 0
+    AMBIENT SETUP night 0
+    LAYOUT court 0
+    AMBIENT SETUP court 0
+    AMBIENT quay 0
+    AMBIENT deck 0
+    AMBIENT night 0
+    AMBIENT court 1
+    seat: court-0 has a tray or shelf on the lap: 5 cm over the thighs and hands
+pirates-negril audit     FLOW 0  (17 lines, all 0)
+shark-papers ambient   FLOW 0  (10 lines, all 0)
+shark-papers audit     FLOW 0  (13 lines, all 0)
+windrush    ambient   FLOW 0  (28 lines, all 0)
+windrush    audit     FLOW 0  (37 lines, all 0)
+soundsystem ambient   FLOW 0  (25 lines, all 0)
+soundsystem audit     FLOW 0  (33 lines, all 0)

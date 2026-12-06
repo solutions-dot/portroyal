@@ -35,7 +35,7 @@ function journalBadge() { const jb = document.getElementById('jbtn'); if (jb && 
    The goal box is a flag button that is always there. When the goal's words change, they show large in the middle of the screen for a few seconds,
    then shrink into the flag, which flashes. Tapping the flag shows the goal in the middle; tapping it again hides it. It waits while a card, a talk, the journal or the title is open, and never blocks a tap. */
 export const BANNER_MS = 2800;
-export const BUSY_IDS = ['title', 'card', 'dialogue', 'journal', 'chapters', 'puzzle', 'decl', 'quizpanel', 'exitask', 'chcard', 'aftercard'];
+export const BUSY_IDS = ['title', 'card', 'dialogue', 'journal', 'chapters', 'puzzle', 'decl', 'quizpanel', 'activities', 'exitask', 'chcard', 'aftercard'];
 /* should a change of goal words show the banner? Not when empty, not the same words again, not a "Well done" line that ends a chapter */
 const objective = (text) => String(text || '').trim().toLowerCase()
   .replace(/\b\d+\s+(?:of|out of)\s+\d+\b/g, '#');

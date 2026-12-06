@@ -1193,11 +1193,11 @@ export function districtShop(name = "DISTRICT SHOP", { wall = [214, 196, 150], r
 export function dominoTable() {
   const g = grp(),
     m = solid(0x6a4a32, 0.85);
-  for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) box(0.05, 0.72, 0.05, m, x, 0.36, z, g);
-  box(0.8, 0.04, 0.8, m, 0, 0.74, 0, g);
+  for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) box(0.05, 0.77, 0.05, m, x, 0.385, z, g);   /* 5 cm higher (audit, 6 December 2026): the men on the stools had the top 4 cm over their thighs, 6 cm is the least */
+  box(0.8, 0.04, 0.8, m, 0, 0.79, 0, g);
   const r = rng(9);
   for (let i = 0; i < 9; i++) {
-    const t = box(0.05, 0.012, 0.1, solid(0xf2eee2, 0.5), -0.25 + i * 0.06, 0.766, (r() - 0.5) * 0.3, g);
+    const t = box(0.05, 0.012, 0.1, solid(0xf2eee2, 0.5), -0.25 + i * 0.06, 0.816, (r() - 0.5) * 0.3, g);
     t.rotation.y = r() < 0.5 ? 0 : Math.PI / 2;
   }
   return g;

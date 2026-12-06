@@ -1,0 +1,15 @@
+garvey      all       ALL 4
+    ALL 4 in 602.3 s
+    
+    check       issues  time     status
+    journal     0       0.0 s    ok
+    links       0       2.9 s    ok
+    a11y        0       8.2 s    ok (1 texts over the 3D view not judged)
+    keys        0       0.0 s    ok
+    chapters    0       80.5 s   ok
+    steps       0       118.2 s  ok
+    map         0       22.1 s   ok (606 probe points)
+    faces       0       53.7 s   ok
+    budget      3       46.0 s   ok
+    autoplay    0       258.6 s  ok (171 camera spots, 527 clip samples)
+    camera      1       0.0 s    ok

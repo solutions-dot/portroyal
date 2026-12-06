@@ -225,3 +225,7 @@ After the logo and its sound, the menu asks for a password, **once for each brow
 
 - **Admin page:** `menu/admin.html` (opens with the current password). It edits: gate on/off, a new password, tries before a wait, the wait, heading, message, button, box hint, hint line, wrong-password message, three colours, logo on/off, and the faint menu behind. Live preview. This site has no server, so **saving for everyone means replacing `menu/gate.json`** with the file the page downloads or copies, then publishing. "Use on this browser" (localStorage `pastport-gate-override`) only changes it for that browser, to try things out.
 - **Honest limit:** it is a client-side soft lock. Anyone who reads the page's files can try passwords against the hash; a short one falls fast. It does not lock a game's own address. It is skipped in the `?embed=1` pop-up and in automated tests on localhost.
+
+## Card pictures follow the title scene (owner, 5 December 2026)
+
+A game's menu card picture is a capture of its live title scene, so the picture and the animated scene behind Start and Journal match. When a card changes, change the game's `title` camera too (`GAME.title`, or `TITLE` in Mr Brown), and the other way round. 5 December 2026: Mr Brown, The Pirates of Negril and Port Royal were re-shot this way; the crop variables are in `menu/index.html` (`--s`, `--ar`, `--a`, `--x`). Tacky, Sound System and Selassie are still to refresh.
