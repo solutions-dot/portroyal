@@ -2,6 +2,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { cv, std, solid, flat, mesh, box, cyl, plane, grp } from "./gfx.js";
+import { windCloth } from "../../../engine/cloth-wind.js";
+import { flagTexture } from "./kingston-props.js";
 export const WOOD = solid(0x836044),
   DARK = solid(0x37443d),
   METAL = solid(0x737c79, 0.5, 0.4),
@@ -170,21 +172,16 @@ export function sewingMachine() {
   ).rotation.y = Math.PI / 2;
   return g;
 }
+/* the flag a person in the crowd holds up: a pole and one cloth in the colours the crowd waved, stirring in the same breeze as the flags downtown (engine/cloth-wind.js;
+   owner, 6 December 2026: "the flags the people hold in the crowd must blow too") */
+const crowdCloth = new THREE.MeshStandardMaterial({ map: flagTexture("ethiopia"), roughness: 0.9, side: THREE.DoubleSide });
+windCloth(crowdCloth, { width: 0.66, amp: 0.2 });
 export function flag() {
   const g = grp();
   cyl(0.018, 0.018, 2.5, WOOD, 0, 1.25, 0, g, 6);
-  for (let i = 0; i < 3; i++)
-    box(
-      0.65,
-      0.18,
-      0.008,
-      solid([0x3f8151, 0xe0b546, 0xb84438][i]),
-      0.325,
-      2.32 - i * 0.18,
-      0,
-      g,
-    );
-  return paintedProp(g);
+  const cloth = plane(0.66, 0.44, crowdCloth, 0.35, 2.28, 0, g);
+  cloth.geometry = new THREE.PlaneGeometry(0.66, 0.44, 10, 1);   /* waves need columns of vertices to bend */
+  return dynamic(g);
 }
 export function bus() {
   const g = grp();

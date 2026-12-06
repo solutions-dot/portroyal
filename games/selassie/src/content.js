@@ -26,30 +26,20 @@ export const CHAPTERS = [
     name: "The road to Palisadoes",
     year: "21 April 1966",
     first: 30,
-    last: 38,
+    last: 36,   /* the chapter ends as the walk ends: chapter 4 begins on arriving at the airport (owner, 6 December 2026: the old break was in the same place) */
     place: "parade",
     caption: "The Parade bus park",
     intro: "Take the bus, then walk with the crowd to the airport.",
   },
   {
-    id: "waiting",
-    name: "Before the plane",
-    year: "21 April 1966",
-    first: 40,
-    last: 46,
-    place: "airport",
-    caption: "Palisadoes Airport, Kingston",
-    intro: "Find your place among the people waiting.",
-  },
-  {
     id: "arrival",
     name: "The arrival",
     year: "21 April 1966",
-    first: 50,
-    last: 57,
+    first: 37,
+    last: 57,   /* one chapter at one place (owner, 6 December 2026: chapters 4 and 5 both stood at the airport, so they were joined) */
     place: "airport",
-    caption: "The day the Emperor came",
-    intro: "See the arrival through your family’s eyes.",
+    caption: "Palisadoes Airport, Kingston",
+    intro: "Wait with the crowd, then watch the Emperor come.",
   },
   {
     id: "home",
@@ -68,6 +58,7 @@ export const PLACE_NAMES = {
   memory: "Kingston, 1930",
   downtown: "Downtown Kingston, the day before",
   parade: "The Parade bus park, Kingston",
+  ride: "On the bus to Palisadoes",
   road: "The Palisadoes road",
   airport: "Palisadoes Airport, Kingston",
   lane: "The family's lane, that evening",
@@ -155,8 +146,8 @@ export const TALK = {
     adina: [
       L("Ruth", "Can you see him?"),
       L("Grandma Adina", "Yes."),
-      L("Ruth", "You are still holding the picture."),
-      L("Grandma Adina", "I have carried it a long way."),
+      L("Ruth", "Did you bring the picture, Grandma?"),
+      L("Grandma Adina", "Yes. It is in my purse, right here."),
     ],
   },
   60: {
@@ -206,7 +197,7 @@ export const CARDS = {
   ready: {
     title: "Ready for tomorrow",
     lines: [
-      "Water, bread and oranges are packed for the day.",
+      "Bread and oranges are packed for the day.",
     ],
   },
   road: {
@@ -483,7 +474,7 @@ export const ARRIVAL_CAPTIONS = [
   ["Mortimo Planno helps the arrival proceed.", 48],
   ["The Emperor appears at the aircraft steps.", 60],
   ["He comes down the steps.", 73],
-  ["Grandma tightens her hand around yours.", 88],
+  ["Grandma stands close beside you, watching.", 88],
 ];
 
 /* How each "talk again" line is said (owner, 29 November 2026: "I need them to be expressive, and appropriate for the lines they are speaking and

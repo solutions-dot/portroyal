@@ -333,11 +333,18 @@ export function truck(colour = 0x5a3f2a, reg = "M 7752") {
     cyl(g, LENS, 0.1, 0.1, 0.09, 2.52, 1.18, s * 0.78, "x");
     bx(g, DARK, 0.5, 0.06, 0.32, 0.9, 0.6, s * 0.86); // the running board
   }
+  // the front apron under the grille, so the bumper hangs from the truck and not in the air (owner, 6 December 2026: "the bumper is separated")
+  bx(g, body, 0.1, 0.4, 1.3, 2.6, 0.78, 0);
+  bx(g, DARK, 0.3, 0.16, 1.1, 2.45, 0.6, 0);   // the front crossmember behind it, between the chassis rails
+  for (const s of [-1, 1]) {
+    bx(g, DARK, 0.5, 0.07, 0.08, 2.5, 0.66, s * 0.34);   // bumper irons from the rails out to the bar
+    bx(g, CHROME, 0.08, 0.14, 0.1, 2.7, 0.66, s * 0.34);   // the clamps that hold the bar
+  }
   const fb = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, W - 0.2, 4, 8), CHROME);
   fb.rotation.x = Math.PI / 2;
-  fb.position.set(2.72, 0.62, 0);
+  fb.position.set(2.73, 0.64, 0);
   g.add(fb);
-  plate(g, reg, 2.8, 0.62, 0, 1, 0.38, 0.11);
+  plate(g, reg, 2.665, 0.84, 0, 1, 0.38, 0.11);
   // the body: a plank deck on cross-bearers, stake sides with three rails, a tailboard
   bx(g, wood, 3.3, 0.1, W, -1.25, 1.02, 0);
   for (let i = 0; i < 5; i++) bx(g, woodDk, 0.1, 0.26, 0.8, -2.75 + i * 0.75, 0.84, 0); // cross-bearers on the chassis, between the rear wheels
