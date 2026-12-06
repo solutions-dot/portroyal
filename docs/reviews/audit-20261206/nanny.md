@@ -1,7 +1,7 @@
 # Nanny Town 1734: The Narrow Path: audit, 6 December 2026
 
 - **Game:** `games/nanny/`, 6 chapters, all ages.
-- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs nanny --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 47 modules imported.
+- **Build:** commit `c4084e5` plus the working tree of this branch; dev build (`node tools/build.mjs nanny --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 47 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 0 named films, 1 score tracks, 227 voice clips, 129 lip tracks, 80 recorded character lines.
 

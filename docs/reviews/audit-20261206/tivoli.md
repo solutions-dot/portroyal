@@ -1,7 +1,7 @@
 # Tivoli: audit, 6 December 2026
 
 - **Game:** `games/tivoli/`, 8 chapters, Mature 13+.
-- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs tivoli --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 46 modules imported.
+- **Build:** commit `c4084e5` plus the working tree of this branch; dev build (`node tools/build.mjs tivoli --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 46 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 0 named films, 2 score tracks, 153 voice clips, 86 lip tracks, 78 recorded character lines.
 
