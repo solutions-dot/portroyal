@@ -743,7 +743,7 @@ async function lookBand(P, done) {   /* you sit down on the sand to listen; the 
 }
 async function lookCastle(P, done) {   /* the camera kneels by the bucket and spade; the base and moat, the towers, then the walls and flag rise from the sand (places2.js sandcastle) */
   const ep = EP, c = P.castle, at = c.position; P.building = true;
-  await LOOK.look({ id: 'castle', view: { p: [at.x + 0.95, 0.85, at.z + 1.45], look: [at.x - 0.05, 0.18, at.z], fov: 44 }, act: 6.0, line: 2.2, sound: 'castle', lines: ['Pat the sand flat. Dig a moat round it.', 'Fill the bucket, tip it out: a tower!', 'Walls, a door and a little flag.'],
+  await LOOK.look({ id: 'castle', view: { p: [at.x + 1.35, 1.3, at.z + 2.15], look: [at.x - 0.05, 0.2, at.z], fov: 46 }, act: 6.0, line: 2.2, sound: 'castle', lines: ['Pat the sand flat. Dig a moat round it.', 'Fill the bucket, tip it out: a tower!', 'Walls, a door and a little flag.'],
     reveal: (k) => P.reveal.castle(k) }); P.building = false; if (ep !== EP) return;
   P.reveal.castle(1); await LOOK.back(); done();
 }
@@ -985,7 +985,7 @@ ON[70] = () => { if (HAND.holding() && HAND.holding().name === 'flower bunch') H
    on the pavers in front of the chips, in a close look (owner, 6 December 2026: "There is no flower in hand, or what to do") */
 function takeFlower(P) { const b = flowerBunch(9, 7); b.userData.weight = 0.15; HAND.carry(b, { yaw: 0.2 }); toast('You take a flower from Miss Joy\'s basket.', 3000); STORY.done('take'); }
 async function leaveFlower(P) {
-  const ep = EP, b = HAND.holding(); if (!b) return; const [fx, fz] = P.flowerSpot;
+  const ep = EP, b = HAND.holding() || (LOOKDEV ? flowerBunch(9, 7) : null); if (!b) return; const [fx, fz] = P.flowerSpot;   /* dev: ?look=flower lays one without taking it first */
   HAND.place(b, { parent: P.group, at: [fx + 0.1, 0.75, fz + 0.55], ry: 0, sound: false });
   await LOOK.look({ id: 'flower', view: { p: [fx + 0.15, 0.95, fz + 1.5], look: [fx, 0.25, fz - 0.3], fov: 46 }, push: 0.05, act: 3.0, sound: 'lay', lines: ['You lay your flower at the foot of the monument.', 'For a moment, everything is quiet.'],
     reveal: (k) => { const t = ease(Math.min(1, +k * 1.4)); b.position.set(fx + 0.1 * (1 - t), 0.75 + (0.09 - 0.75) * t, fz + 0.55 * (1 - t)); b.rotation.set(-1.45 * t, 0.2 * t, 0); } });   /* it comes down from your hand and lies on the pavers, its flowers toward the stone */

@@ -71,7 +71,7 @@ export function banjo() {
   add(g, new THREE.CircleGeometry(R - 0.004, 28), M.skin, 0, 0, 0.001);                                                  /* the skin head */
   add(g, new THREE.TorusGeometry(R - 0.002, 0.005, 6, 32), M.metal, 0, 0, 0.002);                                        /* the tension hoop */
   for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2, h = add(g, new THREE.BoxGeometry(0.008, 0.008, 0.05), M.metal, Math.cos(a) * (R + 0.005), Math.sin(a) * (R + 0.005), -0.024); h.rotation.z = a; }   /* brackets round the rim */
-  bx(g, 0.1, 0.03, 0.006, M.metal, -0.165 + 0.05, 0, 0.006);                                                             /* the tailpiece */
+  bx(g, 0.075, 0.026, 0.006, M.metal, -0.11, 0, 0.006);                                                             /* the tailpiece */
   bx(g, 0.006, 0.04, 0.012, M.peg, -0.045, 0, 0.007);                                                                    /* the bridge */
   neck(g, { x0: R - 0.01, x1: 0.62, w0: 0.036, w1: 0.03, nutAt: 0.62, frets: 17, head: [0.15, 0.06], pegs: [[0.66, 1], [0.7, 1], [0.66, -1], [0.7, -1]] });
   add(g, new THREE.CylinderGeometry(0.005, 0.005, 0.03, 8), M.peg, 0.4, -0.03, 0.004);                                   /* the fifth string's peg, halfway up the neck */

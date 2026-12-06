@@ -133,7 +133,7 @@ function sandcastle(parent, x, z) {
   /* 1: the base and the moat */
   const s1 = grp(c); stages[0].push(s1);
   cyl(0.52, 0.6, 0.12, wet, 0, 0.06, 0, s1, 24);
-  const moat = mesh(new THREE.RingGeometry(0.64, 0.82, 32), solid(0x9a8058, 1), 0, 0.006, 0, s1); moat.rotation.x = -PI / 2;
+  const moat = mesh(new THREE.RingGeometry(0.585, 0.88, 32), solid(0x9a8058, 1), 0, 0.006, 0, s1); moat.rotation.x = -PI / 2;
   const rim = mesh(new THREE.TorusGeometry(0.9, 0.05, 5, 28), dug, 0, 0.01, 0, s1); rim.rotation.x = PI / 2; rim.scale.z = 0.5;
   /* 2: towers from the bucket, and the keep */
   const s2 = grp(c); stages[1].push(s2); const T = 0.3;

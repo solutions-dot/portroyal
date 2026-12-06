@@ -40,7 +40,7 @@ function column(x, list, lx, y0, dy, size, seed = 1) {
 function openBook(x, cx, y0, y1, hw) {   /* the gold line drawing of an open book */
   x.strokeStyle = GOLD; x.lineWidth = 5; x.lineJoin = 'round';
   for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx, y0 + 20); x.quadraticCurveTo(cx + s * hw * 0.5, y0 - 18, cx + s * hw, y0); x.lineTo(cx + s * hw, y1 - 20); x.quadraticCurveTo(cx + s * hw * 0.5, y1 - 38, cx, y1); x.stroke(); }
-  x.beginPath(); x.moveTo(cx, y0 + 20); x.lineTo(cx, y1); x.stroke();
+  x.beginPath(); x.moveTo(cx, y0 + 20); x.lineTo(cx, y0 + 44); x.moveTo(cx, y1 - 26); x.lineTo(cx, y1); x.stroke();   /* the spine shows at the top and the foot, not through the words */
   x.lineWidth = 3; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx + s * hw, y1 - 20); x.lineTo(cx + s * (hw + 14), y1 - 8); x.quadraticCurveTo(cx + s * hw * 0.5, y1 - 22, cx, y1 + 12); x.stroke(); }
 }
 function brassPlate(x, cx, y, w, h) {   /* the small brass unveiling plaque: its words are too small to read in the photographs, so only fine lines */
@@ -62,7 +62,7 @@ function hummingbird(x, cx, cy, s) {   /* a doctor bird in fine gold lines, with
   x.beginPath(); x.moveTo(cx + s * 0.54, cy - s * 0.28); x.lineTo(cx + s * 1.05, cy - s * 0.4); x.stroke();   /* the long beak */
   x.beginPath(); x.moveTo(cx - s * 0.05, cy - s * 0.12); x.quadraticCurveTo(cx - s * 0.3, cy - s * 0.95, cx + s * 0.25, cy - s * 1.0); x.quadraticCurveTo(cx + s * 0.1, cy - s * 0.5, cx + s * 0.2, cy - s * 0.15); x.stroke();   /* wing */
   for (const [k, c] of [[0, '#3f9a54'], [1, GOLD], [2, '#2f7d44']]) {   /* the two long tail streamers and a short feather */
-    x.strokeStyle = c; x.lineWidth = k === 1 ? 2.5 : 3.5; x.beginPath(); x.moveTo(cx - s * 0.36, cy + s * 0.12); x.bezierCurveTo(cx - s * 0.8, cy + s * (0.5 + k * 0.1), cx - s * 1.2, cy + s * (0.9 + k * 0.15), cx - s * (1.5 + k * 0.1), cy + s * (1.4 + k * 0.2)); x.stroke(); }
+    x.strokeStyle = c; x.lineWidth = k === 1 ? 2.5 : 3.5; x.beginPath(); x.moveTo(cx - s * 0.36, cy + s * 0.12); x.bezierCurveTo(cx - s * 0.8, cy + s * (0.3 + k * 0.08), cx - s * 1.3, cy + s * (0.45 + k * 0.1), cx - s * (1.9 + k * 0.1), cy + s * (0.55 + k * 0.14)); x.stroke(); }
   x.fillStyle = '#d8b25c'; x.beginPath(); x.arc(cx + s * 0.46, cy - s * 0.27, 2.5, 0, PI * 2); x.fill();
 }
 function wreckPhoto(x, px, py, w, h) {   /* the black and white photograph of the 1957 wreck: only a rough grey suggestion of it (the coach tilted to the right among timber, people in white shirts in front, hills behind) */
@@ -99,7 +99,7 @@ function namesPanel(kind, w, h) {
     } else if (kind === 'HP') {
       say(x, 'H - P', cx, y(0.075), 50, 400);
       const dy = (y(0.95) - y(0.14)) / 18, sz = 32, x0 = W * 0.12; column(x, HP1, x0, y(0.14), dy, sz); column(x, HP2, W * 0.55, y(0.14), dy, sz);
-      hummingbird(x, x0 + 120, y(0.14) + dy * 13.2, 70);   /* between Oswald Josephs and Morris Kelly, beside the left column */
+      hummingbird(x, x0 + 150, y(0.14) + dy * 12.9, 52);   /* between Oswald Josephs and Morris Kelly, beside the left column */
     } else if (kind === 'PS') {
       wreckPhoto(x, W * 0.2, y(0.06), W * 0.6, y(0.3));
       say(x, 'P - S', cx, y(0.43), 50, 400);
