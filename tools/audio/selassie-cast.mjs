@@ -1,11 +1,11 @@
 /* The Emperor's Arrival: spoken lines and who says them: node tools/audio/selassie-cast.mjs [--write] [--list]
    Writes games/selassie/voice-cast.json: [{ key: "<who>|<text>", who, text, spoken, voice, emotion, speed, stem }]. Ruth is the player and is silent. Haile Selassie I and Mortimo Planno have no invented words, so they have no lines and no voice.
-   Voices (owner approved the table, 28 November 2026): Grandma Adina "Old Jamaican lady", Mum "woman (middle aged)", Uncle Levi "Buju Male", Mr. Brown "Man generic", Young Adina "Small girl child". */
+   Voices (owner approved the table, 28 November 2026): Grandma Adina "Old Jamaican lady", Mum "woman (middle aged)", Uncle Levi "Sizzla" (was "Buju Male" until 6 December 2026), Mr. Brown "Man generic", Young Adina "Small girl child". */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/selassie/", import.meta.url).pathname;
-export const V = { teddy: "798de757-6d19-4033-af82-22b5805e7c2b", pearl: "8a0755f0-e939-4228-bf16-81d141498320", adina: "5ef0d4e8-2813-484b-b5c1-4327eaa74624", mum: "ed788daa-b057-48f5-9b02-b2bd28179002", levi: "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6", brown: "e09b6b48-9904-49ed-9c67-6d4def9deda0", young: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
+export const V = { teddy: "798de757-6d19-4033-af82-22b5805e7c2b", pearl: "8a0755f0-e939-4228-bf16-81d141498320", adina: "5ef0d4e8-2813-484b-b5c1-4327eaa74624", mum: "ed788daa-b057-48f5-9b02-b2bd28179002", levi: "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e", brown: "e09b6b48-9904-49ed-9c67-6d4def9deda0", young: "7ea04cdd-1d37-49f1-b724-e07f36db60de" };
 /* owner, 6 December 2026: Teddy is now the "Aiden" voice (was "Young jamaican boy" on 29 November 2026) and Miss Pearl "Other old jamaican lady" (talk-again lines only, tools/audio/again-cast.mjs) */
 export const CAST = { Teddy: ["teddy", "content", 1.0], "Miss Pearl": ["pearl", "content", 0.95], "Grandma Adina": ["adina", "content", 0.95], Mum: ["mum", "content", 0.97], "Uncle Levi": ["levi", "content", 0.95], "Mr. Brown": ["brown", "neutral", 0.97], "Young Adina": ["young", "content", 1.0] };
 /* Directed delivery for the second half (lines 20 to 39, owner: "bring the sentences alive, this is for children"); the first 20 were recorded in the plain pass (content/neutral) and are the ones to redo first if they sound flat. */

@@ -611,7 +611,7 @@ export function lane(K) {
     box(70, 0.02, 5.1, std(T.dirt([35, 3], [146, 128, 102])), 0, -0.007, z, Q.group);
     box(70, 0.012, 4.1, std(T.concrete([35, 2], [104, 102, 96])), 0, 0.012, z, Q.group);
   }
-  box(7, 0.015, 12, dirt, -5.7, 0.008, -3, Q.group);
+  box(7, 0.015, 12, dirt, -5.7, -0.0025, -3, Q.group);   /* its top at 5 mm, under the people's feet (they stood at 7 to 10 mm and the sole sank into a patch that was 15 mm high) */
   box(5.8, 0.012, 8.1, dirt, 5.5, 0, 12.4, Q.group);
   box(5.5, 0.012, 7.6, dirt, -5.45, 0, 9.5, Q.group);
   // the family's house: its lit veranda faces the lane
