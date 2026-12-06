@@ -35,13 +35,17 @@ export function relaxRims(root, passes = 2) {
     const rim = [...nb].filter(([, l]) => l.length === 2); if (!rim.length) return;
     const W = new Map(); const read = (v) => { const m = new Map(); for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > 0) m.set(si.getComponent(v, k), (m.get(si.getComponent(v, k)) || 0) + w); } return m; };
     for (const [v] of rim) W.set(v, read(v)); for (const [, l] of rim) for (const u of l) if (!W.has(u)) W.set(u, read(u));
+    /* only a tooth is smoothed: a point whose weights differ from the mean of its two neighbours by more than TOOTH (the sum of the differences, 0 to 2). A hem whose
+       weights change gradually along it is left as it is: smoothing every point pulled a light copy's sparse jacket hem off the legs (Kendal man_suit_lo, breeches through the jacket). */
+    const TOOTH = 0.35, gap = (m, a, b) => { let d = 0; const ks = new Set([...m.keys(), ...a.keys(), ...b.keys()]); for (const k of ks) d += Math.abs((m.get(k) || 0) - ((a.get(k) || 0) + (b.get(k) || 0)) / 2); return d; };
+    const teeth = new Set(rim.filter(([v, l]) => gap(W.get(v), W.get(l[0]), W.get(l[1])) > TOOTH).map(([v]) => v)); if (!teeth.size) return;
     for (let p = 0; p < passes; p++) {
       const next = new Map();
-      for (const [v, l] of rim) { const m = new Map(); const put = (src, f) => { for (const [b, w] of src) m.set(b, (m.get(b) || 0) + w * f); };
+      for (const [v, l] of rim) { if (!teeth.has(v)) continue; const m = new Map(); const put = (src, f) => { for (const [b, w] of src) m.set(b, (m.get(b) || 0) + w * f); };
         put(W.get(v), 0.5); put(W.get(l[0]), 0.25); put(W.get(l[1]), 0.25); next.set(v, m); }
       for (const [v, m] of next) W.set(v, m);
     }
-    const rimSet = new Set(rim.map(([v]) => v)), done = new Set();
+    const rimSet = teeth, done = new Set();
     for (let i = 0; i < n; i++) { const c = canon[i]; if (!rimSet.has(c)) continue;
       const top = [...W.get(c)].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((s, x) => s + x[1], 0) || 1;
       for (let k = 0; k < 4; k++) { const e = top[k]; si.setComponent(i, k, e ? e[0] : 0); sw.setComponent(i, k, e ? e[1] / sum : 0); } done.add(c); }
