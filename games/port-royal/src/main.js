@@ -26,6 +26,7 @@ import { exitReady, exitsReset } from '../../../engine/story.js';
 import { createSea } from '../../../engine/sea.js';
 import { loader, onLoadFail, script, model, stage } from '../../../engine/loader.js';
 import { auditHeld, auditCloth } from '../../../engine/audit.js';   /* used only by the dev tests ?test=held and ?test=cloth */
+import { crownY } from '../../../engine/grip.js';   /* the top of a head or hat, where a head load rests */
 import { skinProbe } from '../../../engine/skinprobe.js';   /* dev only: ?test=skin */
 import { wireChecks } from './checks.js';   /* dev only: ?test=audit, layout, walkers, life, all */
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';
@@ -1672,7 +1673,9 @@ function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g 
       const top = hb.worldToLocal(hb.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.2, 0))); bk.position.copy(top); NS.basket = bk;
       const wick = new THREE.MeshStandardMaterial({ map: plankTex([170, 130, 74], 6, 1, 1), roughness: 1 }); const bs = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.13, 16, 1, true), wick); wick.side = THREE.DoubleSide; bk.add(bs);
       const pad = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 14), new THREE.MeshStandardMaterial({ color: 0xc9a46a })); pad.rotation.x = Math.PI / 2; pad.position.y = -0.07; bk.add(pad);   /* a cloth ring under the basket */
-      for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.02, 8, 6), new THREE.MeshStandardMaterial({ color: [0xd9a63a, 0x3f7a2e, 0x9a3a2a][i % 3] })); f.position.set((Math.random() - 0.5) * 0.22, 0.06, (Math.random() - 0.5) * 0.22); bk.add(f); } }
+      for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.02, 8, 6), new THREE.MeshStandardMaterial({ color: [0xd9a63a, 0x3f7a2e, 0x9a3a2a][i % 3] })); f.position.set((Math.random() - 0.5) * 0.22, 0.06, (Math.random() - 0.5) * 0.22); bk.add(f); }
+      /* rest the cloth ring on the crown of her hat, not a fixed 20 cm above the head bone: her hat is taller than that, and the basket sat 10 cm inside it (audit, 6 December 2026). The ring nests 3 cm round the crown. */
+      const cr = crownY(m); if (cr !== null) { m.updateMatrixWorld(true); const lo = new THREE.Box3().setFromObject(bk).min.y, w = bk.getWorldPosition(new THREE.Vector3()); w.y += cr - 0.03 - lo; bk.position.copy(hb.worldToLocal(w)); } }
     const n = NS_PEOPLE[0]; m.position.set(n.x, 0, n.z); m.rotation.y = n.ry; g.add(m); people.grace = m; animate(m); }
   NS.ready = true; }
 const STROLL_V = 0.95;   /* metres a second. The walk clip is never played slower than 0.55 of its speed (engine/anim.js, pace), and the longest stride here (Peter, 174 cm in a 1.03 s loop) then covers 0.92 m/s: anyone strolling slower than that slides. It was 0.75 when the strides were measured on bent legs (?test=walkers) */

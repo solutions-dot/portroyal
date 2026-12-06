@@ -161,6 +161,7 @@ export function crownY(model) {
   model.updateMatrixWorld(true); let top = -Infinity;
   model.traverse((o) => {
     if (!o.isSkinnedMesh || !o.visible || !HEADWEAR.test((o.material && o.material.name) || '')) return;
+    o.skeleton.update();   /* before the first frame is drawn the bone matrices are still empty and every vertex reads as if at the feet (Port Royal, 6 December 2026: Grace's basket, set on her crown as she was built, went round her waist) */
     const n = o.geometry.attributes.position.count, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, bones = o.skeleton.bones;
     const isHead = bones.map((b) => /^mixamorig(Head|HeadTop_End|Neck)$/.test(b.name) && !/Neck$/.test(b.name));   /* only vertices that follow the head bone: a hand raised beside the head is skin too */
     for (let i = 0; i < n; i++) {

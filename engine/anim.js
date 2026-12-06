@@ -376,7 +376,6 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
     cue(n, once, hold) { this.cued = n; try { this.play(n, once, hold); } finally { this.cued = null; } },   /* a clip from NOT_IDLE, played because the story asks for it */
     play(n, once, hold) { if (n && NOT_IDLE.has(n) && this.cued !== n) return;   /* never as filler (see NOT_IDLE) */
       if (n && HAND_TALK.test(n) && holdsInHand(m) && clipFor('Idle')) n = 'Idle';   /* a hand that holds a case or a basket does not wave it about */
-      if (n && EMPTY_HANDS[n] && !holdsAnything(m)) n = EMPTY_HANDS[n];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing") */
       const a = n ? this.get(n) : this.base; if (!a || a === this.cur) return;
       const weight = fadeFraction(a, mx.time), restarting = weight === 0, duration = a.getClip().duration;
       fading.delete(a);

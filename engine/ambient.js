@@ -121,7 +121,9 @@ export function createAmbient(opts = {}) {
   const has = (n, name) => { const c = ctlOf(n); return !!(name && c && c.get(name)); };
   const avail = (n, list) => (list || []).filter((c) => idleOK(c) && has(n, c));   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
   function play(n, name, { once = false, speed } = {}) {
-    const c = ctlOf(n), a = n.amb; if (!c) return false; const act = c.get(name); if (!act) return false;
+    const c = ctlOf(n), a = n.amb; if (!c) return false;
+    if (EMPTY_HANDS[name] && n.m && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m) && c.get(EMPTY_HANDS[name])) name = EMPTY_HANDS[name];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing"). Here, for the people this file runs, and not in anim.js play(): a game that moves a carried crate itself (Port Royal's Kofi) keeps its carry arms */
+    const act = c.get(name); if (!act) return false;
     if (act === c.cur) { a.clip = name; return true; }
     const restarting = c.play(name, once); c.timer = 0;   /* the behaviour decides when a clip ends, not the controller's once-timer */
     if (!once) { const phase = a.rnd() * act.getClip().duration; if (restarting !== false) act.time = phase; }   /* never in step with anyone else */
