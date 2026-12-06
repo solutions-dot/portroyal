@@ -477,7 +477,7 @@ export function road(K) {
   put(Q, K6.car(0xb5942e, "P 4427"), -2.6, -12.6, Math.PI / 2, rect(-2.6, -12.6, 2.0, 4.8));
   put(Q, countryCart(2.2, 1.2), -2.6, -21.0, -Math.PI / 2, [-3.4, -22.3, -1.8, -17.6]);
   put(Q, K6.car(0x2f4f6a, "P 7193"), -2.6, -30.4, Math.PI / 2, rect(-2.6, -30.4, 2.0, 4.8));
-  put(Q, K6.bicycle(0x6a2a2a), 4.4, -16.0, Math.PI / 2, rect(4.4, -16.0, 0.4, 1.3));
+  put(Q, K6.bicycle(0x6a2a2a), 5.05, -16.0, Math.PI / 2, rect(5.05, -16.0, 0.4, 1.3));   /* against the kerb: at x 4.4 it left a gap at the road edge that a walker went into and stood stuck (ambient check, 6 December 2026) */
   put(Q, bench(1.8), -5.25, 0.6, Math.PI / 2, rect(-5.25, 0.6, 0.6, 1.85));
   K.item(Q, "bottle", P.bottle(), -4.85, 13.6, 0);
 
@@ -731,7 +731,7 @@ export function lane(K) {
     rasta(watch("lA2", 2.0, 4.1, 407, [1.3, 4.9], { react: ["Laugh", "Clap"] }), 1),
     chat("lB0", "lB", 1.8, -12.2, 408),
     chat("lB1", "lB", 1.1, -12.8, 409),
-    walker("lW0", [1.8, -14.8], [1.8, -1.0], 410),
+    walker("lW0", [-0.9, -14.8], [-0.6, -5.0], 410),   // up the open west side and back, short of the path home: at x 1.8 the line ran through the visitor and his keep-clear ring, and the walker stood stuck (ambient check, 6 December 2026)
     child("lK0", -0.8, 8.5, 411, [-1.9, 6.0, 1.4, 10.5]),
     child("lK1", 0.6, 9.4, 412, [-1.9, 6.0, 1.4, 10.5], true),
     child("lK2", -1.2, 7.0, 413, [-1.9, 6.0, 1.4, 10.5]),
