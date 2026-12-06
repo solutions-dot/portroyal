@@ -390,6 +390,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
         a.reset();
         if (!once) a.time = Math.random() * duration;
         if (!n) a.timeScale = 0.9 + Math.random() * 0.2;
+        if (!once) offStep(a, mx);   /* two people put on one looping clip together (Port Royal's buccaneers laughing at the end of their argument) never fall in step */
       }
       a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = !!once;
@@ -458,7 +459,13 @@ function fidget(c, m, dt) {
   if (!list.length) return; const k = list[(Math.random() * list.length) | 0];
   c.fid = true; const loop = !own && (sit || SAD.includes(bn)); const restarting = loop ? c.play(k, false, 5 + Math.random() * 5) : c.play(k, true); if (on) c.home = bn;
   if (loop || (c.cur && c.cur.getClip().duration > 12)) c.timer = Math.min(c.timer || 99, 4 + Math.random() * 4);   /* a moment, not the whole clip: Mixamo's SitTalk runs 42 s. A short look round plays to its end: cut short, the head swung back faster than a person's can (Selassie's head check) */
-  const a = c.cur; if (a && a.getClip().name === k) { a.timeScale = loop ? 0.8 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15; if (loop && restarting) a.time = Math.random() * a.getClip().duration; } }   /* a look round plays from its start and no faster than 1.05: sped up, a head turned faster than a person can (Selassie's head check) */   /* each at its own speed, and a looping one from its own moment: two people side by side never move in step (Port Royal's camp) */   /* a sad or seated variant is held a few seconds (it loops), then back to the base clip */
+  const a = c.cur; if (a && a.getClip().name === k) { a.timeScale = loop ? 0.8 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15; if (loop && restarting) a.time = Math.random() * a.getClip().duration; offStep(a, c.mx); } }   /* a look round plays from its start and no faster than 1.05: sped up, a head turned faster than a person can (Selassie's head check) */   /* each at its own speed, and a looping one from its own moment: two people side by side never move in step (Port Royal's camp) */   /* a sad or seated variant is held a few seconds (it loops), then back to the base clip */
+/* offStep(a, mx): a clip just started for idle variety never runs at the same moment and speed as someone else already on that clip (Port Royal's camp, 6 December
+   2026: two sad survivors fell into step when one's look round landed on the other's clip, and ?test=life calls that in step). Its speed moves 0.07 away from theirs. */
+function offStep(a, mx) { const name = a.getClip().name, D = a.getClip().duration;
+  for (let tries = 0; tries < 3; tries++) { let hit = null;
+    for (const o of mixers) { if (o === mx) continue; for (const b of o._actions) { if (b === a || !b.isRunning() || b.getClip().name !== name) continue; const d = Math.abs((a.time % D) - (b.time % D)) / D; if (Math.abs(b.timeScale - a.timeScale) < 0.04 && Math.min(d, 1 - d) < 0.06) { hit = b; break; } } if (hit) break; }
+    if (!hit) return; a.timeScale = hit.timeScale > 0.97 ? hit.timeScale - 0.07 : hit.timeScale + 0.07; } }
 /* tickVisible(dt): one call a frame for a game that lets the engine run its people. It updates every mixer whose body is shown and ticks that body's controller
    (idle variety, seats, one-shot clips ending), so nobody is left out because the game's own list missed them (Port Royal's 1670 buccaneers were never ticked). */
 export function tickVisible(dt) { for (const mx of mixers) { const r = mx.getRoot(); let v = r.visible, o = r.parent; while (v && o) { v = o.visible; o = o.parent; } if (!v) continue; mx.update(dt); const c = r.userData && r.userData.anim; if (c && c.mx === mx && c.tick) c.tick(dt); } }

@@ -56,7 +56,8 @@ const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
 soundPref('portroyal-sound');
-onLoadFail((n) => { $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
+setTimeout(() => canvas.classList.remove('wait'), 25000);   /* never left hidden if the harbour is slow */
+onLoadFail((n) => { canvas.classList.remove('wait'); $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 
 /* ---------- story content: plain words first, more detail behind "Dig deeper" ---------- */
 const JOURNAL = [
@@ -1060,11 +1061,12 @@ function finishQuake(skipped) { endSceneWarning(); hideQuakeSkip?.(); $('vig').s
     [{ t: 'Go on: the days after', go: beginAfter }, { t: 'Play the earthquake again', go: beginQuake }, { t: 'Go back to 1690', go: leaveQuake }]); }
 function leaveQuake() { hideCard(); resetWorld(); Q.on = false; state.place = 'out'; state.x = 17; state.z = 0.4; state.yaw = Math.PI / 2; state.pitch = 0; setGoal(); goalText = ''; setGoal(); }
 function quakeTick(dt, time) { Q.t += dt; const t = Q.t;
+  if (Q.abbaRun) { abba.rotation.y = Math.PI / 2 - 0.08; abba.position.x += (Q.abbaV || 4.6) * dt; abba.position.z += 0.35 * dt; if (abba.position.x > SHORE + 4 || !abba.visible) { abba.visible = false; Q.abbaRun = false; } }   /* in every phase: she used to stop dead, still running, when the sand phase began before she reached the shore (?test=life) */
   if (Q.phase === 'calm') { if (t > 9 || state.x > 9) { setPhase('tremor'); toast('Abba: \u201cDid you feel that?\u201d'); } }
   else if (Q.phase === 'tremor') { Q.shake = t < 2.6 ? 0.22 * Math.sin(t / 2.6 * Math.PI) : 0; if (abba.userData.anim && CL.Terrified && abba.userData.anim.cur === abba.userData.anim.base && t > 0.6) abba.userData.anim.play('Terrified'); if (t > 4.6) { setPhase('main'); goalText = 'Run away from the houses!'; showGoal(); } }
   else if (Q.phase === 'main') { if (!Q.abbaHit && abba.visible && abba.userData.anim && CL.Scared) { Q.abbaHit = true; abba.userData.anim.play('Scared', true); }   /* she crouches and covers her head (she used to stagger and fall, which owner rule 4 does not allow in view) */ Q.shake = Math.min(1, t / 1.5); Q.T = t; sinkTown(t); const k = ease(t / 5); scene.fog.color.copy(HAZE).lerp(DUST, k); scene.fog.near = 70 - 62 * k; scene.fog.far = 900 - 830 * k; skyDust(k);
     if (t > 2.5 && abba.visible && !Q.abbaRun) { toast('Abba: \u201cRun! To the boats!\u201d'); if (runA) { Q.abbaRun = true; ABBA.x = 9999; const ac = abba.userData.anim; (ac ? ac.cur : idle).fadeOut(0.25); runA.reset().fadeIn(0.25).play(); { const c = runA.getClip(), sd = strideOf(abba, c); Q.abbaV = topSpeed(abba, c, 4.6); if (sd > 0.05) runA.timeScale = Math.max(0.6, Math.min(rateCap(c), Q.abbaV * c.duration / sd));   /* as fast as her run can carry her, so her feet keep time (engine/anim.js topSpeed) */ } if (ac) { ac.cur = runA; ac.timer = 0; } } else abba.visible = false; }
-    if (Q.abbaRun) { abba.rotation.y = Math.PI / 2 - 0.08; abba.position.x += (Q.abbaV || 4.6) * dt; abba.position.z += 0.35 * dt; if (abba.position.x > SHORE + 4) { abba.visible = false; Q.abbaRun = false; } } if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
+    if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
   else if (Q.phase === 'swallow') { Q.shake = 1; Q.T += dt; sinkTown(Q.T); const k = ease(t / 3.6); eyeY = 1.62 - 1.25 * k; moveSpeed = 2.7 * (1 - 0.9 * k); $('vig').style.opacity = k;
     if (t > 4 && $('card').hidden) { Q.shake = 0.3; card('Swallowed', ['The wet sand has gone soft, like mud. You sink up to your neck.', 'You cannot move. Then the ground shakes again!'], [{ t: 'Next', go: toSea }]); } }
   else if (Q.phase === 'sea') { const ts = t - rescueLen(); Q.shake = ts < 0 ? 0 : ts < 1.5 ? 0.6 * (1 - ts / 1.5) : (Math.sin(time * 0.5) > 0.96 ? 0.25 : 0); eyeY = seaLevel + 0.6 + Math.sin(time * 1.6) * 0.07;   /* the eye a little higher (owner: the view was too low to see who was in the boat) */
@@ -1335,7 +1337,7 @@ async function loadAll() {
   await stage(['tex_harbour', 'merchant', 'sloop'], (f) => { $('bar').style.width = Math.round(f * 100) + '%'; });
   await decodeTex();
   for (const k of ['merchant', 'sloop']) { shipsM[k] = prep(window.__got[k].scene); shipsM[k].traverse((o) => { if (o.isMesh && (o.material.name === 'Rope' || o.material.name === 'Tar')) { o.material.fog = false; o.material.color.multiplyScalar(0.55); o.material.needsUpdate = true; }   /* ropes stay dark against the sky instead of fading into pale dashes in the haze */ if (o.isMesh && o.material.name === 'Flag') { const q = o.geometry.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { f[i * 3] = q.getX(i); f[i * 3 + 1] = q.getY(i); f[i * 3 + 2] = q.getZ(i); } const p = new THREE.BufferAttribute(f, 3); o.geometry.setAttribute('position', p); o.updateMatrixWorld(true); const sc = o.getWorldScale(new THREE.Vector3()), u = o.geometry.attributes.uv, uv = { getX: (i) => u.getX(i) }; flagsM.push({ p, base: f.slice(), uv, k: 1 / ((sc.z || 1) / (shipsM[k].scale.z || 1)), ky: 1 / ((sc.y || 1) / (shipsM[k].scale.y || 1)) }); o.frustumCulled = false; } }); }
-  buildHarbour(); $('start').disabled = false; $('tchap').hidden = false;   /* with Start and Exit, all three buttons appear together (the chapter list says Loading until the town is built) */ $('start').textContent = hasSave ? 'Continue' : 'Start'; $('savenote').hidden = !hasSave; $('loadnote').hidden = true;
+  buildHarbour(); setTimeout(() => canvas.classList.remove('wait'), 120);   /* shown once the harbour has drawn: before, the sky alone popped in, then the ships (the flicker on load) */ $('start').disabled = false; $('tchap').hidden = false;   /* with Start and Exit, all three buttons appear together (the chapter list says Loading until the town is built) */ $('start').textContent = hasSave ? 'Continue' : 'Start'; $('savenote').hidden = !hasSave; $('loadnote').hidden = true;
   // stage 2: the town streams in while you walk the pier
   await stage(['tex_town', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'abba', 'kofi', 'sailor', 'benning', 'anims']);
   await decodeTex(); for (const k in window.__tex) window.__tex[k] = '';
@@ -2319,7 +2321,7 @@ if (__DEV__ && ['collision','seating'].includes(new URLSearchParams(location.sea
 /* ---------- life for people who stand: now and then a gesture that fits who they are, and a look at you as you pass ---------- */
 /* Anyone on their resting clip with a list in userData.idles plays one of those clips now and then (engine/anim.js, idle variety, which every game shares), so
    nobody stands frozen and no two people move in step. Within 5 m, whoever is not walking turns the head toward you (up to 65 degrees from the chest). Checked by ?test=life. */
-const IDLES = { sailor: ['Point', 'Laugh', 'LookAround'], benning: ['WipeSweat', 'LookAround', 'WaveSlow'], gunner: ['LookAround', 'Salute', 'Point'], morgan: ['Point', 'Talk1', 'Laugh', 'LookAround'], ned: ['SitIdle2', 'SitTalk'] };
+const IDLES = { heath: ['Sad1', 'LookAround'], sailor: ['Point', 'Laugh', 'LookAround'], benning: ['WipeSweat', 'LookAround', 'WaveSlow'], gunner: ['LookAround', 'Salute', 'Point'], morgan: ['Point', 'Talk1', 'Laugh', 'LookAround'], ned: ['SitIdle2', 'SitTalk'] };
 const _lq = new THREE.Quaternion(), _lq2 = new THREE.Quaternion(), _lv = new THREE.Vector3(), _ly = new THREE.Vector3(0, 1, 0);
 const LOOK_BONES = new WeakMap();
 function turnBone(b, a) { if (!b || !b.parent) return; b.parent.getWorldQuaternion(_lq2); _lq.setFromAxisAngle(_ly, a); b.quaternion.premultiply(_lq2.clone().invert().multiply(_lq).multiply(_lq2)); }   /* always between lookBegin and lookEnd (engine/anim.js), or the turns pile up and the head spins */

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Port Royal Earthquake</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Alfa+Slab+One&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("fontwait");window.__fontsIn=function(){var d=function(){document.documentElement.classList.remove("fontwait")};if(!document.fonts||!document.fonts.load)return d();Promise.all(["1em \"Alfa Slab One\"","1em \"Atkinson Hyperlegible\"","1em \"IM Fell English SC\""].map(function(f){return document.fonts.load(f)})).then(d,d)};setTimeout(function(){document.documentElement.classList.remove("fontwait")},1500);</script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Alfa+Slab+One&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" onload="window.__fontsIn&&window.__fontsIn()" onerror="document.documentElement.classList.remove('fontwait')">
 <style>
 :root{
   /* One world, one theme: a harbour at midday seen through a merchant's ledger.
@@ -34,6 +35,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* title card */
+#stage.wait{opacity:0}#stage{transition:opacity .9s ease}#title .card{transition:opacity .45s ease}html.fontwait #title .card{opacity:0}   /* no flicker on load (owner, 6 December 2026): the title waits for its fonts, the 3D view fades in once the harbour is built */
 #title{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(16px,4vw,48px);background:linear-gradient(180deg,rgba(16,34,43,0) 30%,rgba(16,34,43,.93) 72%)}
 #title .card{max-width:34rem;display:flex;flex-direction:column;gap:.7rem}
 #title .place{font-family:var(--period);letter-spacing:.14em;font-size:.95rem;color:var(--brass);margin:0}
@@ -164,7 +166,7 @@ body.flash #c,body.flash canvas{filter:sepia(.55) saturate(.8) contrast(1.04) br
 </style>
 </head>
 <body>
-<canvas id="stage" tabindex="0" aria-label="A street in Port Royal, Jamaica, in 1690"></canvas>
+<canvas id="stage" class="wait" tabindex="0" aria-label="A street in Port Royal, Jamaica, in 1690"></canvas>
 
 <section id="title">
   <div class="card">
