@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { grassField, flowerField, rockField, blotches, fence, flameTree, mangoTree, bamboo, hibiscus, croton, stump, dugOut, drift } from './detail.js';
-import { palm, tree, banana, bush, boardHouse, hamper, suitcase, sack, bucket, bench, pole, crate, barrel, lantern, lampPost } from './props.js';
+import { palm, tree, banana, bush, boardHouse, hamper, suitcase, sack, bucket, bench, pole, crate, barrel, lantern, lampPost, LOADING_AREA } from './props.js';
 import { TRACK_Y } from './common.js';
 
 const PI = Math.PI;
@@ -16,14 +16,14 @@ function wires(parent, x0, x1, z, y, n = 6, skip = null) {   /* telegraph poles 
   for (const dz of [-0.55, -0.18, 0.18, 0.55]) for (let i = 0; i < n; i++) { const seg = box(st, 0.012, 0.012, solid(0x222222, 0.6), x0 + (i + 0.5) * st, y + 6.8 - Math.sin(Math.PI * 0.5) * 0.4, z + dz, g); seg.rotation.z = 0; }
   return g;
 }
-function luggage(parent, n, area, seed, clear = [], y = 0, out = null) { const r = rng(seed); let k = 0, tries = 0; while (k < n && tries++ < n * 20) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3])) continue; const t = r(), o = t < 0.4 ? hamper([0xa8803c, 0xb89050, 0x8a6a30][k % 3]) : t < 0.7 ? suitcase([0x6b4a30, 0x4a3a2a, 0x5a4a38][k % 3]) : sack(); o.position.set(x, y, z); o.rotation.y = r() * 6.28; if (r() < 0.25) o.rotation.z = (r() - 0.5) * 1.2; o.userData.decor = true; parent.add(o); if (out) out.push([x, z, 0.55]); k++; } }
+function luggage(parent, n, area, seed, clear = [], y = 0, out = null) { const r = rng(seed); let k = 0, tries = 0; while (k < n && tries++ < n * 20) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3])) continue; const t = r(), o = t < 0.4 ? hamper([0xa8803c, 0xb89050, 0x8a6a30][k % 3]) : t < 0.7 ? suitcase([0x6b4a30, 0x4a3a2a, 0x5a4a38][k % 3]) : sack(); o.position.set(x, y, z); o.rotation.y = r() * 6.28; if (r() < 0.25) o.rotation.z = (r() - 0.5) * 1.2; o.updateMatrixWorld(true); o.position.y += y - new THREE.Box3().setFromObject(o, true).min.y; o.userData.decor = true; parent.add(o);   /* a case tipped on its side rests on the ground: its lowest corner on it, not one edge sunk and the other in the air */ if (out) out.push([x, z, 0.55]); k++; } }
 function dustPuffs(parent, spots, opacity = 0.16) { const t = T.puff(); for (const [x, y, z, s] of spots) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity, color: 0xb8aa94 })); sp.position.set(x, y, z); sp.scale.set(s, s * 0.6, 1); parent.add(sp); } }
 
 export const DECOR = {
   road(g, P) {
-    const road = [-70, -3.2, 70, 3.2], keep = [road, [-27, -12, -18, -7], [9, 8, 15, 14]];
-    blotches(g, [-60, -40, 60, 40], 34, { seed: 3 }); grassField(g, [-60, -34, 60, 34], 3200, { seed: 2, clear: [road], h: 0.7 }); grassField(g, [-60, -4.6, 60, 4.6], 700, { seed: 12, clear: [road], h: 0.45 });
-    flowerField(g, [-55, -22, 55, 22], 320, { seed: 5, clear: [road] }); rockField(g, [-55, -16, 55, 16], 50, { seed: 6, clear: [road], size: 0.55 }); rockField(g, [-60, -4, 60, 4], 30, { seed: 7, clear: [[-60, -2.8, 60, 2.8]], size: 0.18 });
+    const road = [-70, -3.2, 70, 3.2], keep = [road, [-27, -12, -18, -7], [9, 8, 15, 14], LOADING_AREA], bare = [road, LOADING_AREA];   /* bare: no grass, flowers or stones where the mule is loaded (LOADING_AREA, props.js) */
+    blotches(g, [-60, -40, 60, 40], 34, { seed: 3 }); grassField(g, [-60, -34, 60, 34], 3200, { seed: 2, clear: bare, h: 0.7 }); grassField(g, [-60, -4.6, 60, 4.6], 700, { seed: 12, clear: bare, h: 0.45 });
+    flowerField(g, [-55, -22, 55, 22], 320, { seed: 5, clear: bare }); rockField(g, [-55, -16, 55, 16], 50, { seed: 6, clear: bare, size: 0.55 }); rockField(g, [-60, -4, 60, 4], 30, { seed: 7, clear: [[-60, -2.8, 60, 2.8], LOADING_AREA], size: 0.18 });
     fence(g, -32, -6.6, -10, -6.6); fence(g, 4, 6.4, 22, 6.4); fence(g, -32, -6.6, -32, -14); fence(g, 4, 6.4, 4, 14);
     grove(g, 22, [-60, -45, 60, 50], keep.concat([[-60, -9, 60, 9]]), 11);
     for (const [x, z, s] of [[-14, 8.4, 1], [-3, -8.2, 2], [28, 9.4, 3], [18, -14, 4]]) { const o = flameTree(7, s); o.position.set(x, 0, z); g.add(o); }
@@ -66,7 +66,10 @@ export const DECOR = {
     blotches(g, [-60, -30, 70, 60], 34, { seed: 5, colors: [0x2a4228, 0x3a5230, 0x4a4030, 0x1e3222] }); grassField(g, [-70, -40, 80, 62], 4200, { seed: 6, clear: [trackBed, road], tint: 0x6a9058, h: 0.7 }); rockField(g, [-60, -30, 70, 40], 70, { seed: 7, clear: [trackBed, road, [4, 2, 34, 14]], size: 0.5 });
     flowerField(g, [-40, 6, 60, 24], 160, { seed: 8 }); grove(g, 40, [-80, -60, 90, 70], [trackBed, road, wreck, [-20, -4, 40, 26], [-14, 22, 16, 34]], 21);
     fence(g, -36, 22.5, 36, 22.5, { wire: true }); fence(g, 30, 2.8, 70, 2.8, { wire: true });
-    luggage(g, 26, [-12, 2.8, 36, 16], 5, [[-8, 12, -3, 17], [24, 7, 27, 10], [-5.8, 8.2, -2.4, 11.2], [-6.2, 3.4, -3.0, 5.8], [-2.6, 4, 0, 6], [12.8, 3.4, 15.4, 5.4]], 0, P.keepOut);   /* clear of the nurse and the man she tends, the log by the fire, the standing survivors and Gran with Lloyd */ luggage(g, 16, [-40, -22, 6, -4], 9, [], 0, P.keepOut);
+    const night = grp(g); night.userData.noBatch = true; P.nightLuggage = night;   /* the bags still lying about in the dark: by morning most are picked up (main.js crashMorning) */
+    const clearC = [[-8, 12, -3, 17], [24, 7, 27, 10], [-5.8, 8.2, -2.4, 11.2], [-6.2, 3.4, -3.0, 5.8], [-2.6, 4, 0, 6], [12.8, 3.4, 15.4, 5.4]];
+    luggage(night, 16, [-12, 2.8, 36, 16], 15, clearC, 0, P.keepOut);
+    luggage(g, 10, [-12, 2.8, 36, 16], 5, [[-8, 12, -3, 17], [24, 7, 27, 10], [-5.8, 8.2, -2.4, 11.2], [-6.2, 3.4, -3.0, 5.8], [-2.6, 4, 0, 6], [12.8, 3.4, 15.4, 5.4]], 0, P.keepOut);   /* clear of the nurse and the man she tends, the log by the fire, the standing survivors and Gran with Lloyd */ luggage(g, 16, [-40, -22, 6, -4], 9, [], 0, P.keepOut);
     for (const [x, z, c] of [[-1, 10.5, 0xb86a3c], [-3.6, 11.4, 0x4a6a8a], [2, 7.4, 0x8a3a3a], [-7, 6.4, 0x8a7a3a]]) { const b = mesh(new THREE.CircleGeometry(0.8, 10), solid(c, 1), x, 0.03, z, g); b.rotation.x = -PI / 2; b.scale.y = 1.4; }
     dustPuffs(g, [[-14, 3.2, -9, 12], [-24, 4.5, -12, 14], [-6, 3, -7, 10], [-32, 4, -10, 12], [-18, 6, -6, 16]], 0.2);
   },

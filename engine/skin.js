@@ -19,11 +19,27 @@ function tick() {
   let hemi = 0, sun = 0; scene.traverse((o) => { if (!o.visible) return; if (o.isHemisphereLight) hemi = Math.max(hemi, o.intensity); else if (o.isDirectionalLight) sun = Math.max(sun, o.intensity); });
   const k = skinFill(hemi, sun); for (const m of MATS) m.emissiveIntensity = k;
 }
+/* Skin never washes out to white (owner, 6 December 2026, Kendal at night: "everyone looks white", "everyone looks light skinned, the lighting / skin colouring is off").
+   Skin is lightened 1.55 times so it reads in the dark, but under a strong near light (the coach's ceiling lamps, the lamps and torches at the crash site) the
+   red channel went past full, then the green, and a brown face came out pale cream. capSkin lets the lit skin grow only so bright, and scales all three colours
+   together when it does, so it stays the same brown: brighter, never paler. Below KNEE nothing changes (shadowed faces keep all their light); above it the
+   brightest channel eases toward CAP (linear light; 0.62 is about 205 of 255 on screen). One shader for every skin material (customProgramCacheKey). */
+export const SKIN_KNEE = 0.4, SKIN_CAP = 0.62;
+const CAP_GLSL = `{ float skMx = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+  if (skMx > ${SKIN_KNEE.toFixed(3)}) { float skR = ${(SKIN_CAP - SKIN_KNEE).toFixed(3)}; float skNew = ${SKIN_KNEE.toFixed(3)} + skR * (1.0 - exp(-(skMx - ${SKIN_KNEE.toFixed(3)}) / skR)); outgoingLight *= skNew / skMx; } }
+#include <opaque_fragment>`;
+export function capSkin(material) {
+  if (!material || material.userData.skinCap) return material; material.userData.skinCap = true;
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', CAP_GLSL); };
+  const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => key() + '|skincap'; material.needsUpdate = true; return material;
+}
 /* material: a body's Skin material (already its own clone); owner: the mesh that wears it (so the glow can find the scene) */
 export function lightSkin(material, { skin = 1, light = SKIN_LIGHT, pale = false, owner = null } = {}) {
   if (!material) return material;
   if (pale) { material.color.setScalar(skin); return material; }
-  material.color.setScalar(skin * light);
+  material.color.setScalar(skin * light); capSkin(material);
   if ('emissive' in material) { material.emissive = new THREE.Color(SKIN_TONE).multiplyScalar(Math.min(1.1, skin)); material.emissiveIntensity = 0.3; material.userData.skinOwner = owner; MATS.add(material); }
   if (!timer && typeof setInterval !== 'undefined') { timer = setInterval(tick, 500); setTimeout(tick, 50); }
   return material;

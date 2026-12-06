@@ -55,6 +55,12 @@ const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:transl
   + '#goalbanner.on{opacity:1}#goalbanner.off{opacity:0}#goalbanner[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalbanner,body:has([data-tidy]:not([hidden])) #goalbanner{visibility:hidden}'   /* a camera scene or a look moment (engine/lookshot.js) keeps the picture clear */
   + '@media (max-height:520px) and (orientation:landscape){#goalbanner{max-width:min(30rem,calc(100vw - 32px),max(16rem,100vw - 312px));font-size:1rem;padding:.45em .75em}}'   /* the joystick is bottom left (28 to 140 px) and the action buttons right: a wide banner in a short landscape screen keeps clear of both */
   + '#goalbanner small{display:block;font-size:.62em;font-weight:600;opacity:.8;letter-spacing:.04em;margin-bottom:.15em}'
+  /* on a desktop the goal is a thin strip beside the flag, as tall as the flag, never reaching the buttons on the right (owner, 6 December 2026: "on desktops,
+     put this goal to show to the left of the flag and not in the center of the screen ... make the goal show as a thin text strip that is the same height as the flag").
+     A phone or tablet keeps the banner in the middle. */
+  + '#goalbanner.strip{transform:none;left:0;top:0;width:auto;max-width:none;display:flex;align-items:center;gap:.6em;text-align:left;border-radius:10px;padding:0 .9em;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.35)}'
+  + '#goalbanner.strip small{display:inline;margin:0;font-size:.72em;text-transform:uppercase;flex:none}#goalbanner.strip span{overflow:hidden;text-overflow:ellipsis}'
+  + '#goalbanner.strip.two{white-space:normal;font-size:13px}#goalbanner.strip.two span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
   + '@media (prefers-reduced-motion: reduce){#goalbanner,#goalbanner.off{transition:opacity .2s}#goal.goalicon.fresh{animation:none!important;box-shadow:0 0 0 4px rgba(255,214,92,.7)!important}}'
   /* the goal box becomes a round flag icon (owner, 22 November 2026: "an icon they can click on at any time to see the goal, that flashes when there
      is a new one"). The words stay inside it, so screen readers and the games' own code still read them; only the look changes. */
@@ -158,7 +164,21 @@ function goalBanner(goalId, toastId, buttonId) {
     const instruction = (value) => objective(value).replace(/(?:[\s:]+#|\s*\(#(?: jobs)?\))[.!?]*$|[.!?]+$/g, '');
     return !!label && instruction(label) === instruction(text);
   };
+  const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth >= 760;
+  /* the strip beside the flag: from the flag's right edge to 16 px short of the first button on the right of the same row */
+  const strip = () => {
+    const f = g.getBoundingClientRect(); if (!f.width) return false;
+    const right = [...document.querySelectorAll('button,a,[role=button]')].filter((e) => e !== g && !b.contains(e) && shown(e)).map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 4 && r.left > f.right && r.top < f.bottom && r.bottom > f.top).reduce((m, r) => Math.min(m, r.left), innerWidth);
+    const left = f.right + 10, w = right - 16 - left; if (w < 180) return false;
+    b.classList.add('strip'); b.classList.remove('two');
+    Object.assign(b.style, { left: left + 'px', top: f.top + 'px', height: f.height + 'px', maxWidth: w + 'px', maxHeight: '' });
+    const sp = b.querySelector('span'); if (sp && sp.scrollWidth > sp.clientWidth + 1) b.classList.add('two');   /* a long goal takes two smaller lines, still inside the flag's height */
+    return true;
+  };
   const place = () => {
+    b.classList.remove('strip', 'two'); b.style.left = ''; b.style.height = ''; b.style.maxWidth = '';
+    if (desktop() && strip()) return true;
     const action = actionControl()?.getBoundingClientRect();
     b.style.maxHeight = '';
     b.style.overflowY = '';
@@ -191,7 +211,7 @@ function goalBanner(goalId, toastId, buttonId) {
     if (objective(text) !== key) { b.hidden = true; return; }   /* the goal moved on while we waited */
     if (busy()) { b.hidden = true; wait = setTimeout(() => show(key), 400); return; }   /* wait for the title, a card or a talk to close, however long */
     if (!stay && actionAlreadySays(text)) { hide(true); return; }
-    b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; b.append(sm, document.createTextNode(text));
+    b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; const tx = document.createElement('span'); tx.textContent = text; b.append(sm, tx);
     b.style.transform = ''; b.hidden = false; b.classList.remove('off');
     if (!place()) { hide(true); g.classList.add('fresh'); return; }
     void b.offsetWidth;

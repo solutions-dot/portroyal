@@ -16,7 +16,8 @@
    userData:
      back, head   groups that ride on the spine and the head. They line up with the mule's own space when it stands, so a load or a harness
                   made in mule coordinates goes in back (or head) and moves with the walk.
-     slots        where three loads go, in back: in each pannier, and on top between the cross pieces.
+     slots        where three loads go, in back (a load's origin): standing on the floor of each pannier (0.89 m up, open baskets with the rim at 1.31 m), and 8 cm
+                  over the pad (1.54 m up) between the two crossed frames, where bunches lie along the mule's back. games/kendal/src/props.js builds them to fit.
      idle         the clip it plays standing: 'Idle' (the default; it changes now and then to 'Idle_2'), 'Idle_Headlow' or 'Eating'.
      stride, step, mixer, dip, tick: see engine/beasts.js, which loads, smooths and walks every animal; this file dresses the mule.
    If the model failed to load (the loader's "please reload" note shows), mule() returns an empty group so the place still builds. */
@@ -39,7 +40,7 @@ function coat(c, kind) {
 /* the pack saddle, in mule space: a blanket and a pad over the back, two crossed wooden frames joined by side bars, a girth, a breast strap and
    a strap behind, and two woven panniers hung from the frames by rope. Measured on the standing body: its back is about 1.45 m up, its
    barrel about 0.28 m to each side and centred about 1.11 m up. */
-const BY = 1.11;
+const BY = 1.11, PANNIER_FLOOR = 0.89;   /* PANNIER_FLOOR: the inside floor of a pannier, in mule space (a load's origin stands on it) */
 function packSaddle(p, pad = false) {   /* pad: only the blanket, pad, girth and straps, for a load of the game's own */
   const leather = mat(0x4a3020, 0.9), wood = mat(0x7a5a3c, 0.95), rope = mat(0xb8a070, 1);
   const shell = (r, len, arc, m, x, sy) => {
@@ -56,12 +57,15 @@ function packSaddle(p, pad = false) {   /* pad: only the blanket, pad, girth and
   side([[0.08, y, 0.3], [0.42, y, 0.3], [0.64, y - 0.02, 0.26], [0.78, y - 0.05, 0.16], [0.83, y - 0.06, 0]]);   /* the breast strap, round the chest */
   side([[0.08, y, 0.3], [-0.5, y, 0.3], [-0.72, y - 0.08, 0.22], [-0.81, y - 0.12, 0.1], [-0.83, y - 0.12, 0]]);   /* the strap behind, round the rump */
   if (pad) return;
-  const wv = new THREE.MeshStandardMaterial({ map: weaveTexture(), roughness: 0.95 }), rim = mat(0x8a6428, 1), dark = mat(0x3a2a16, 1);
+  const wv = new THREE.MeshStandardMaterial({ map: weaveTexture(), roughness: 0.95, side: THREE.DoubleSide }), rim = mat(0x8a6428, 1), dark = mat(0x3a2a16, 1);
   for (const s of [-1, 1]) {
     const z = s * 0.55;
-    add(new THREE.CylinderGeometry(0.23, 0.18, 0.44, 16), wv, -0.1, BY - 0.02, z, p);
+    /* an open basket (6 December 2026): it had a woven lid, so anything put "in" a pannier poked up through the lid and the rim cut through it.
+       Floor 0.89 m up, wall 0.18 m in radius there and 0.23 m at the rim (1.31 m up); a load stands on the floor and keeps inside the wall. */
+    add(new THREE.CylinderGeometry(0.23, 0.18, 0.44, 16, 1, true), wv, -0.1, BY - 0.02, z, p);
     add(new THREE.TorusGeometry(0.23, 0.02, 5, 18), rim, -0.1, BY + 0.2, z, p).rotation.x = Math.PI / 2;
-    add(new THREE.CircleGeometry(0.22, 16), dark, -0.1, BY + 0.185, z, p).rotation.x = -Math.PI / 2;
+    add(new THREE.CircleGeometry(0.178, 16), dark, -0.1, PANNIER_FLOOR, z, p).rotation.x = -Math.PI / 2;   /* the inside floor */
+    add(new THREE.CircleGeometry(0.18, 16), wv, -0.1, BY - 0.24, z, p).rotation.x = Math.PI / 2;   /* the woven bottom, seen from below */
     for (const x of [-0.35, 0.15]) rod([x, BY + 0.6, -s * 0.1], [x < 0 ? -0.28 : 0.08, BY + 0.2, s * 0.4], 0.009, rope, p);
   }
 }
@@ -86,8 +90,11 @@ export function mule(c = 0x6a5644, opts = {}) {
   if (typeof opts === 'boolean') opts = { pack: opts };   /* the old mule(c, pack) */
   const { pack = true, halter: withHalter = true, coat: kind = 'bay' } = opts;
   const { g, ride, onStep } = beast('mule', coat(c, kind), opts);
-  g.userData.slots = [[-0.1, 1.1, -0.55], [-0.1, 1.1, 0.55], [-0.1, 1.6, 0]];
+  g.userData.slots = [[-0.1, PANNIER_FLOOR, -0.55], [-0.1, PANNIER_FLOOR, 0.55], [-0.1, 1.54, 0]];   /* a load's origin: on the floor of the left and right panniers, and 8 cm over the pad between the two crossed frames (a bunch's lowest fingers lie on the pad) */
   g.userData.dip = 0;
+  /* what a load must fit (engine/audit-mule.js checks it): pannier centres, floor and rim heights, the wall's radius at the floor and at the rim, the rim ring, the pad's top at a
+     given z, and how a game puts its loads on (the scale and the turn of each, as games/kendal/src/main.js loadItem does) */
+  g.userData.fit = { panniers: [[-0.1, -0.55], [-0.1, 0.55]], floor: PANNIER_FLOOR, bottom: BY - 0.24, rim: BY + 0.2, r0: 0.18, r1: 0.23, rimTube: 0.02, padTop: (z) => BY + 1.15 * Math.sqrt(Math.max(0, 0.318 * 0.318 - z * z)), slotScale: [0.8, 0.8, 0.9], slotSpin: 1.4 };
   const back = ride('Torso2'), head = ride('Head');
   g.userData.back = back; g.userData.head = head;
   if (back === g) return g;   /* the model did not load */
