@@ -16,6 +16,9 @@ import '../../../engine/look.js';
 import { parseBvh, pose, localQ, localP, headingOf, qrot, qyaw, qmul } from './bvh.mjs';
 
 const q = new URLSearchParams(location.search), run = q.get('run'), clipName = q.get('clip'), game = q.get('game') || 'port-royal', bodyId = q.get('body') || 'galdy';
+/* hand experiments (6 December 2026, owner: "the hands lay lazy"): k1 scales the knuckle curl the engine gives every clip (engine/anim.js restFingers), c2 and c3 add a curl to each finger's second and third joint that grows from the index to the little finger (a relaxed hand curls in a cascade), th bends the thumb. Review only: nothing here reaches a game. */
+globalThis.__k1 = +(q.get('k1') || 1);
+const CASCADE = { Index: 0.35, Middle: 0.7, Ring: 1.0, Pinky: 1.25 };
 let mode = q.get('mode') || 'capture'; const W = +(q.get('w') || 1280), H = +(q.get('h') || 720), view = q.get('view') || 'side';
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const script = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('missing ' + src)); document.head.appendChild(s); });
@@ -57,6 +60,10 @@ function world(bg) {
   const raw = new THREE.AnimationMixer(m), rawAct = raw.clipAction(clip); rawAct.setLoop(THREE.LoopOnce); rawAct.clampWhenFinished = true;
   const REST = new Map(); m.traverse((o) => { if (o.isBone) REST.set(o, o.quaternion.clone()); });   /* the bones before any clip: taken again after animate() fits the rig (below) */
   const ctl = animate(m, clipName); m.traverse((o) => { if (o.isBone) REST.set(o, o.quaternion.clone()); }); { const k = mixers.indexOf(ctl.mx); if (k >= 0) mixers.splice(k, 1); } ctl.mx.stopAllAction(); const gameAct = ctl.get(clipName); gameAct.setLoop(THREE.LoopOnce); gameAct.clampWhenFinished = true;
+  { const c2 = +(q.get('c2') || 0), c3 = +(q.get('c3') || 0), th = +(q.get('th') || 0), Z = new THREE.Vector3(0, 0, 1), r = new THREE.Quaternion();
+    if (c2 || c3 || th) m.traverse((o) => { if (!o.isBone) return; const k = /Hand(Index|Middle|Ring|Pinky)([23])$/.exec(o.name), t = /Hand(Thumb)([23])$/.exec(o.name), side = /Left/.test(o.name) ? -1 : 1;
+      if (k) { r.setFromAxisAngle(Z, side * CASCADE[k[1]] * (k[2] === '2' ? c2 : c3)); o.quaternion.multiply(r); REST.set(o, o.quaternion.clone()); }
+      else if (t && th) { r.setFromAxisAngle(Z, side * th); o.quaternion.multiply(r); REST.set(o, o.quaternion.clone()); } }); }
   const hipsTrack = clip.tracks.find((t) => /Hips\.position$/.test(t.name)), hipsBone = m.getObjectByName('mixamorigHips') || m.getObjectByName('mixamorig:Hips');
   const hipsParent = hipsBone.parent, tmp = new THREE.Vector3();
   const hipsWorld = (t) => { const v = hipsTrack.values, tm = hipsTrack.times; let i = 1; while (i < tm.length - 1 && tm[i] < t) i++; const k = Math.max(0, Math.min(1, (t - tm[i - 1]) / ((tm[i] - tm[i - 1]) || 1)));
