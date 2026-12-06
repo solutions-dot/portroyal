@@ -13,8 +13,6 @@ placeActionButton();   /* the button for a thing to do sits mid-screen (engine/a
 import { offerNextChapter } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import * as THREE from "three";
 import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
-import { applyClothFixes } from "../../../engine/clothfix.js";
-import CLOTH_FIX from "../../../engine/clothfix-bodies.json";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
@@ -247,7 +245,7 @@ function loadBase(id) {
     ? Promise.resolve(bases[id])
     : pending[id] ||
         (pending[id] = model(id)
-          .then((g) => (/^sel_emperor66/.test(id) && narrowCuffs(g.scene || g), applyClothFixes(g.scene || g, CLOTH_FIX[id]), (bases[id] = g)))
+          .then((g) => (/^sel_emperor66/.test(id) && narrowCuffs(g.scene || g), (bases[id] = g)))
           .catch((error) => {
             delete pending[id];
             throw error;

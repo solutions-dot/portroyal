@@ -26,8 +26,6 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
-import { applyClothFixes } from '../../../engine/clothfix.js';
-import CLOTH_FIX from '../../../engine/clothfix-bodies.json';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
@@ -487,7 +485,6 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
   const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
-  for (const [b, g] of Object.entries(byBase)) applyClothFixes(g.scene, CLOTH_FIX[b]);   /* the few skin points that poke through a shirt are pulled back (engine/clothfix.js) */
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */

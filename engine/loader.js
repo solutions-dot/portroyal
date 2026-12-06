@@ -3,6 +3,10 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { repairLegacyVertexColours } from './colours.js';
+import { relaxRims, hideCovered, applyClothFixes } from './clothfix.js';
+import HIDE from './clothfix-hide.json';   /* per body, the inner-layer points the cloth audit found coming out through their cover: not drawn (engine/clothfix.js hideCovered) */
+import FIXES from './clothfix-bodies.json';   /* per body, skin points pulled back under a shirt (engine/clothfix.js applyClothFixes; was applied by Mr Brown and Selassie each on their own) */
+import TEETH from './clothfix-teeth.json';   /* per body, the garment edge points the cloth audit still found jagged: smoothed at load as well (engine/clothfix.js) */   /* the open edges of garments are smoothed once at load (engine/clothfix.js) */
 export const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 let onFail = () => {}; export function onLoadFail(fn) { onFail = fn; }
 function fail(n) { onFail(n); }
@@ -34,6 +38,8 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
 /* a piece a body carries but does not show until it is needed (the teeth, hidden in a shut mouth: engine/face.js shows them when the mouth opens)
    is marked hidden in its file (tools/people/face.mjs) and starts hidden here, so it costs nothing to draw while nobody speaks */
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
+/* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
+export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); return g; }
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];
-  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours(g))), () => { fail(n); rej(n); }); })); }
+  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours(repairGarments(g, n)))), () => { fail(n); rej(n); }); })); }
 export async function stage(names, onEach) { let done = 0; await Promise.all(names.map((n) => (n.startsWith('tex_') ? script(n) : model(n).then((g) => { window.__got = window.__got || {}; window.__got[n] = g; })).then(() => { done++; if (onEach) onEach(done / names.length); }))); }

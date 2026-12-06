@@ -1,7 +1,7 @@
 # The Pirates of Negril, 1720: audit, 6 December 2026
 
 - **Game:** `games/pirates-negril/`, 6 chapters, all ages (Preview).
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs pirates-negril --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
+- **Build:** commit `c4084e5` plus the working tree of this branch; dev build (`node tools/build.mjs pirates-negril --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 4 named films, 4 score tracks, 135 voice clips, 60 lip tracks, 61 recorded character lines.
 

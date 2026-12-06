@@ -1,7 +1,7 @@
 # Easter Monday, 1760: Tacky's War: audit, 6 December 2026
 
 - **Game:** `games/tacky/`, 6 chapters, Mature 13+.
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs tacky --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 66 modules imported.
+- **Build:** commit `c4084e5` plus the working tree of this branch; dev build (`node tools/build.mjs tacky --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 66 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 10 named films, 10 score tracks, 151 voice clips, 48 lip tracks, 37 recorded character lines.
 

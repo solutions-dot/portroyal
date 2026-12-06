@@ -1,7 +1,7 @@
 # The Emperor's Arrival, 1966: audit, 6 December 2026
 
 - **Game:** `games/selassie/`, 6 chapters, all ages.
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs selassie --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 53 modules imported.
+- **Build:** commit `c4084e5` plus the working tree of this branch; dev build (`node tools/build.mjs selassie --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 53 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 0 named films, 1 score tracks, 87 voice clips, 52 lip tracks, 47 recorded character lines.
 
@@ -59,7 +59,7 @@
 | ID / severity | Scene | Observed and expected | Fix or recommendation | Retest |
 |---|---|---|---|---|
 | F-06 / Medium | title screen, portrait phone 390x800 | A11y check: Tab goes up the screen from Chapters to the sound button (button pinned top right on a phone but last-but-one in the Tab order) | shared/intro-audio.js moves the title buttons container to the start of the title on narrow screens (same query as title.css); built into all 20 games | Re-run tools/checks_browser.mjs a11y (see ledger) |
-| F-11 / Low | startup size | 6.2 MB decoded before Start against its own 6.0 MB budget (config budget.startupBytes) | Not changed. Recommend trimming textures or raising the budget on purpose | Open |
+| F-11 / Low | startup size | 6.2 MB decoded before Start against its own 6.0 MB budget (config budget.startupBytes) | Fixed 6 Dec 2026: Selassie holds the leaf sheet back on phones until Start is ready (engine/flora.js holdFlora, releaseFlora) | Fixed: 5.8 MB before Start (checks_browser size) |
 | F-14 / Medium | Kingston street walkers (ambient test) | Walker dtE1 started inside a street prop, and its long strip beside the piazza columns (x 4.0) crossed two column boxes at z -2.9 and 5.9 | Start and wander strip kept between the two columns: stroll("dtE1", 5.0, 1.0, 105, [4.4, -2.2, 6.0, 5.2]) (games/selassie/src/kingston.js) | ?test=audit AUDIT 0 and ?test=ambient 0, 6 Dec 2026 |
 | F-21 / Medium | Activities dialog keyboard focus (Codex review on PR 228) | Shift+Tab from the first button could leave the dialog, so background Journal controls could be reached while Activities stayed open | Tab and Shift+Tab are kept inside the dialog by one document capture handler (engine/activities.js) | Browser check (Pirates of Negril): Tab and Shift+Tab stay on the dialog buttons, and a Tab from the page body returns into it |
 | F-24 / Medium | title screen, 800x390 landscape phone | The Mature 13+ kicker line wrapped and the two-line title pushed Start and Chapters against the bottom edge, with the Start button cut off (card scrolls, but the first button looked broken) | Shared fix in shared/title.css, max-height 460 px rule: smaller title and intro, kicker on one row. Start now ends 303 px down or higher in every game at 800x390 (max 346) | Measured in all 20 games with the built pages, 6 Dec 2026 |
