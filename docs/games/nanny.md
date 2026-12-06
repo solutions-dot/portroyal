@@ -213,7 +213,7 @@ Every story caption (`SAY` in `src/content.js`, 45 lines) is read by the Narrato
 
 1. **Maroon review.** Rule 7 above. Nothing else matters as much.
 2. **Primary sources.** The list under "Could not be checked".
-3. **Bodies.** Built (November 2026). Still open: `?test=cloth` reports 22 small lines (see `docs/TESTING.md`), `?test=walkers` reports Quamin's lowest foot 3.1 cm off the trail at worst (limit 3) and a soldier's body rising 2.6 cm between two steps on the climb (limit 2.5), and the women's head wraps are small.
+3. **Bodies.** Built (November 2026). `?test=cloth` reports 0 lines (6 December 2026, after the engine's garment fixes at load: `docs/ENGINE.md`, "Garment fixes at load"); the elder no longer kneels. Still open: `?test=walkers` reports Quamin's lowest foot 3.1 cm off the trail at worst (limit 3) and a soldier's body rising 2.6 cm between two steps on the climb (limit 2.5), and the women's head wraps are small.
 4. **Read every line aloud** for the 6+ level. All dialogue is new wording.
 5. **Phones.** The autoplayer and the layout test pass at phone sizes, but nobody has played it on a real phone. The fight has about 35 people on screen; watch the frame rate.
 6. **The watchman.** If he sees you, you go back a few steps. There is no setting to switch the lantern off for a child who finds it hard.

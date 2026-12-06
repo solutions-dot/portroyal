@@ -1,7 +1,7 @@
 # The Shark Papers, 1799: audit, 6 December 2026
 
 - **Game:** `games/shark-papers/`, 4 chapters, all ages.
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs shark-papers --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
+- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs shark-papers --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 4 named films, 4 score tracks, 150 voice clips, 64 lip tracks, 45 recorded character lines.
 

@@ -1,7 +1,7 @@
 # Wax and Bass: Kingston's Sound: audit, 6 December 2026
 
 - **Game:** `games/soundsystem/`, 7 chapters, all ages (Preview).
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs soundsystem --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 56 modules imported.
+- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs soundsystem --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 56 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 8 named films, 8 score tracks, 188 voice clips, 87 lip tracks, 88 recorded character lines.
 

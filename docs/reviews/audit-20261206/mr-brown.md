@@ -1,7 +1,7 @@
 # Mr Brown, 1970: audit, 6 December 2026
 
 - **Game:** `games/mr-brown/`, 6 chapters, Mature 13+ (Folklore).
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs mr-brown --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 36 modules imported.
+- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs mr-brown --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 36 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 0 named films, 5 score tracks, 130 voice clips, 69 lip tracks, 72 recorded character lines.
 
@@ -59,7 +59,7 @@
 | ID / severity | Scene | Observed and expected | Fix or recommendation | Retest |
 |---|---|---|---|---|
 | F-06 / Medium | title screen, portrait phone 390x800 | A11y check: Tab goes up the screen from Chapters to the sound button (button pinned top right on a phone but last-but-one in the Tab order) | shared/intro-audio.js moves the title buttons container to the start of the title on narrow screens (same query as title.css); built into all 20 games | Re-run tools/checks_browser.mjs a11y (see ledger) |
-| F-12 / Polish | startup size | 17.0 MB decoded before Start (next largest: Eventide 10.0 MB, Morant Bay 7.7 MB); within the 30 MB default budget but 2.8 times the median | Recommend packing its models and textures like the others (tools/optimize_models.mjs) | Open |
+| F-12 / Polish | startup size | 17.0 MB decoded before Start (next largest: Eventide 10.0 MB, Morant Bay 7.7 MB); within the 30 MB default budget but 2.8 times the median | Fixed 6 Dec 2026: the real car models wait until Start is ready (engine/carmodels.js holdCars, releaseCars), and the parked cars went from nine to six | Fixed: 13.25 MB before Start; audit and ambient 0 |
 | F-21 / Medium | Activities dialog keyboard focus (Codex review on PR 228) | Shift+Tab from the first button could leave the dialog, so background Journal controls could be reached while Activities stayed open | Tab and Shift+Tab are kept inside the dialog by one document capture handler (engine/activities.js) | Browser check (Pirates of Negril): Tab and Shift+Tab stay on the dialog buttons, and a Tab from the page body returns into it |
 | F-24 / Medium | title screen, 800x390 landscape phone | The Mature 13+ kicker line wrapped and the two-line title pushed Start and Chapters against the bottom edge, with the Start button cut off (card scrolls, but the first button looked broken) | Shared fix in shared/title.css, max-height 460 px rule: smaller title and intro, kicker on one row. Start now ends 303 px down or higher in every game at 800x390 (max 346) | Measured in all 20 games with the built pages, 6 Dec 2026 |
 

@@ -1,7 +1,7 @@
 # The White Witch of Rose Hall: audit, 6 December 2026
 
 - **Game:** `games/rose-hall/`, 6 chapters, Mature 13+ (Folklore).
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs rose-hall --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 58 modules imported.
+- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs rose-hall --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 58 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 4 named films, 4 score tracks, 251 voice clips, 78 lip tracks, 51 recorded character lines.
 

@@ -1,7 +1,7 @@
 # Xaymaca, 1503: audit, 6 December 2026
 
 - **Game:** `games/xaymaca/`, 7 chapters, all ages.
-- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs xaymaca --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
+- **Build:** commit `e49d791` plus the working tree of this branch; dev build (`node tools/build.mjs xaymaca --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 60 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 7 named films, 7 score tracks, 210 voice clips, 97 lip tracks, 30 recorded character lines.
 
@@ -59,7 +59,7 @@
 | ID / severity | Scene | Observed and expected | Fix or recommendation | Retest |
 |---|---|---|---|---|
 | F-06 / Medium | title screen, portrait phone 390x800 | A11y check: Tab goes up the screen from Chapters to the sound button (button pinned top right on a phone but last-but-one in the Tab order) | shared/intro-audio.js moves the title buttons container to the start of the title on narrow screens (same query as title.css); built into all 20 games | Re-run tools/checks_browser.mjs a11y (see ledger) |
-| F-19 / Medium | crowd look-alikes | Ambient look-alike check still reports several near-identical people | Not changed. Needs more face and clothes variants in the cast recipe | Open |
+| F-19 / Medium | crowd look-alikes | Ambient look-alike check still reports several near-identical people | Fixed 6 Dec 2026: each crew takes the next looks and skins in turn, and no two people with the same look stand within 2.6 m (games/xaymaca/src/places.js crew, placeCrews) | Fixed: look-alike check 0 |
 | F-20 / Low | dev resume sweep (?test=resume) | Saving on a film step and reloading lands on the stage after it (Morant Bay 8, 20, 30, 40, 50, 60; Air Jamaica 38; Rose Hall 30; Tacky 8, 30, 40, 50, 60; Xaymaca 40; each is a "film" step in steps.js). The engine resume check in ?test=flow reports 0 for all of them | By design (a film is not resumed mid-way). The dev sweep in Morant Bay and Air Jamaica now prints which fields differ. No player-facing change | Reported, no change needed |
 | F-21 / Medium | Activities dialog keyboard focus (Codex review on PR 228) | Shift+Tab from the first button could leave the dialog, so background Journal controls could be reached while Activities stayed open | Tab and Shift+Tab are kept inside the dialog by one document capture handler (engine/activities.js) | Browser check (Pirates of Negril): Tab and Shift+Tab stay on the dialog buttons, and a Tab from the page body returns into it |
 | F-24 / Medium | title screen, 800x390 landscape phone | The Mature 13+ kicker line wrapped and the two-line title pushed Start and Chapters against the bottom edge, with the Start button cut off (card scrolls, but the first button looked broken) | Shared fix in shared/title.css, max-height 460 px rule: smaller title and intro, kicker on one row. Start now ends 303 px down or higher in every game at 800x390 (max 346) | Measured in all 20 games with the built pages, 6 Dec 2026 |
