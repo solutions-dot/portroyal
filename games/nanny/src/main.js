@@ -326,7 +326,7 @@ function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.hi
 const unlocked = [], story = {}, ctr = {};   /* story: what you chose. ctr: counters for the stage you are in (yams planted, doors knocked...) */
 function showCount() { $('jcount').textContent = unlocked.length; $('jcount').hidden = !unlocked.length; }
 function unlock(id, quiet) { if (unlocked.includes(id)) return; unlocked.push(id); showCount(); saveGame(); if (!quiet) { uiSound('page'); toast('Journal: ' + JOURNAL.find((p) => p.id === id).title); } }
-function refreshJourney() { const p = JOURNAL.find((q) => q.id === 'journey'), lines = ['job', 'why'].map((k) => (story[k] ? CHOICE_NAMES[k][story[k]] : null)).filter(Boolean); p.simple = lines.length ? ['You finished the story.', ...lines] : ['You finished the story.']; }
+function refreshJourney() { const p = JOURNAL.find((q) => q.id === 'journey'), lines = ['job'].map((k) => (story[k] ? CHOICE_NAMES[k][story[k]] : null)).filter(Boolean); p.simple = lines.length ? ['You finished the story.', ...lines] : ['You finished the story.']; }
 function renderJournal(sel) {
   refreshJourney(); const tabs = $('jtabs'); tabs.replaceChildren(); const open = sel || unlocked[unlocked.length - 1];
   JOURNAL.filter((p) => unlocked.includes(p.id)).forEach((p) => { const b = document.createElement('button'); b.className = 'tab' + (p.id === open ? ' on' : ''); b.textContent = p.title; b.onclick = () => renderJournal(p.id); tabs.appendChild(b); });
@@ -500,7 +500,7 @@ const id0 = (P) => P.id;
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode = false; try { teacherMode = localStorage.getItem('nanny-teacher') === '1'; } catch { /* storage may be blocked */ }
 /* Beneba's "How do we know?" game, kept as an optional Activity: Journal > Activities, or the end card (engine/activities.js). It is about chapter 6. */
-registerActivities({ game: 'nanny', list: [{ id: 'know', title: QUIZ.know.title, blurb: 'Written down, told by families, or made up for this game?', chapter: 5, items: QUIZ.know.items }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 64 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
+registerActivities({ game: 'nanny', list: [{ id: 'know', title: QUIZ.know.title, blurb: 'Written down, told by families, or made up for this game?', chapter: 5, items: QUIZ.know.items }, { id: 'today', title: QUIZ.today.title, blurb: 'Who she was, and her town today.', chapter: 5, items: QUIZ.today.items }], progress: () => ({ best: CHAPTERS.reduce((m, c, i) => (chaptersOpen(i) ? i : m), 0), teacher: teacherMode, finished: stage >= 64 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.name) });
 function renderChapters() {
   $('chteacher').setAttribute('aria-pressed', String(teacherMode)); $('chteacher').textContent ='Unlock All'; $('chteachernote').hidden = !teacherMode;
   const ul = $('chlist'); ul.replaceChildren();
@@ -772,7 +772,7 @@ ON[63] = async () => {
   const finish = storyScene(async () => {
     setEnv(ENV.gold); const current = EP;
     unlock('hero'); unlock('mooretown'); await infoCard(CARDS.today); if (current !== EP) return;
-    const c = CARDS.why; card(c.title, c.paras, c.choices.map(([k, t]) => ({ t, go: () => { story.why = k; saveGame(); hideCard(); frozen = false; setStage(64); } })), { col: true });
+    frozen = false; setStage(64);   /* the old "Why do we remember Nanny?" choice is now an optional Activity (6 December 2026) */
   }, []);
   const e1 = envTo(ENV.gold, 6), a = eyeNow(), h = a[1];
   await cut(a, [4, h + 5, 14], [0, 1, 0], [-9, 6, -37], 7); if (ep !== EP) return; await e1; if (ep === EP) finish();

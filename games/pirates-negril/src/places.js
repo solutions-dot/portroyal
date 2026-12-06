@@ -1209,7 +1209,7 @@ function court() {
   box(7.5, 0.05, 2.0, S.SM.wood, 0, 0.43, 0, dais);
   box(1.6, 0.21, 0.5, S.SM.woodDark, -3.0, 0.105, 1.2, dais);   /* the step up */
   box(4.6, 0.8, 0.09, panel(4.6, 0.8, 3), 0, 0.85, 0.62, dais);
-  box(4.8, 0.07, 0.6, S.SM.woodDark, 0, 1.28, 0.4, dais);   /* the desk top, at the seated judge's chest, so he is seen over it (it stood 1.2 m over the bench floor and hid him) */
+  box(4.8, 0.07, 0.6, S.SM.woodDark, 0, 1.40, 0.4, dais);   /* the desk top, at the seated judge's chest, so he is seen over it (it stood 1.2 m over the bench floor and hid him) */
   for (const s of [-1, 1]) box(0.09, 0.8, 0.6, panel(0.6, 0.8, 1), s * 2.3, 0.85, 0.36, dais);
   /* the chair: a tall back with a carved top, red leather seat */
   box(0.7, 0.42, 0.62, S.SM.woodDark, 0, 0.66, -0.35, dais);   /* the seat 48 cm over the bench floor, an ordinary chair's height, so the judge's feet rest on the floor */

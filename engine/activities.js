@@ -8,9 +8,12 @@
    - the end screen: an "Activities" button (engine/recap.js puts it there).
    registerActivities({ game, list, progress, sound, quick }) is called once by a game.
    - list: [{ id, title, blurb?, chapter, items }], where items are the questions runQuiz() takes (engine/quiz.js, built with sortItems/orderItems if
-     the quiz sorts cards). chapter is the 0-based chapter whose story the quiz is about: it opens when that chapter is unlocked.
-   - progress(): { best, teacher, finished }, the game's own record: best is the highest chapter reached (chapter i is unlocked when i <= best),
-     teacher is the "Unlock All" switch, finished is true once the story's last card has been reached.
+     the quiz sorts cards). chapter is the 0-based chapter the quiz is about; it is only a note, it opens nothing.
+   - All the activities open together, once the story is finished (owner, 6 December 2026: "they dont unlock with each chapter.. all of them fully
+     unlock at the end of the game"), or at once with the chapters screen's "Unlock All". The engine remembers a finished story on this device, so a
+     reload keeps them open.
+   - progress(): { best, teacher, finished }, the game's own record: teacher is the "Unlock All" switch, finished is true once the story's last card
+     has been reached (best is no longer used).
    Nobody fails an activity and it changes nothing in the story: a result is only remembered (best score, on this device) so the list can say
    "Best: 3 of 4". Everything is read aloud through the game's Narrator by runQuiz, as before.
    Pure helpers (isOpen, lockLine, remember, statusLine, tidyList) are tested in node by tests/activities.mjs. */
@@ -19,9 +22,10 @@ import { runQuiz, closeQuiz, quizOpen, trimQuiz } from './quiz.js';
 export const ACTIVITIES_LABEL = 'Activities';
 
 /* is this activity open to play? */
-export function isOpen(item, p = {}) { return !!(p.finished || p.teacher || (item.chapter || 0) <= (p.best || 0)); }
+export function isOpen(item, p = {}) { return !!(p.finished || p.teacher); }
 /* the line on a closed activity */
-export function lockLine(item, chapterName = '') { const n = (item.chapter || 0) + 1; return chapterName ? `Opens in chapter ${n}: ${chapterName}` : `Opens in chapter ${n}`; }
+export const LOCK_LINE = 'Opens when you finish the story';
+export function lockLine() { return LOCK_LINE; }
 /* keep the best result for an id: { right, of } */
 export function remember(saved, id, r) {
   const out = { ...(saved || {}) }, old = out[id];
@@ -57,6 +61,11 @@ const CSS = `#activities{position:fixed;inset:0;z-index:8400;display:flex;align-
 let G = null, panel = null, styled = false;   /* the current game's registration */
 const key = () => (G ? G.game + '-activities' : '');
 function load() { try { return JSON.parse(localStorage.getItem(key()) || '{}') || {}; } catch { return {}; } }
+const doneKey = () => (G ? G.game + '-activities-done' : '');
+function wasFinished() { try { return localStorage.getItem(doneKey()) === '1'; } catch { return false; } }
+function markFinished() { try { localStorage.setItem(doneKey(), '1'); } catch { /* no storage: it just stays shut after a reload */ } }
+/* the game's record, with "finished" kept for good once it has been true */
+function progressNow() { const p = { ...(G.progress() || {}) }; if (p.finished) markFinished(); else if (wasFinished()) p.finished = true; return p; }
 function store(v) { try { localStorage.setItem(key(), JSON.stringify(v)); } catch { /* no storage: the result is just not kept */ } }
 
 export function hasActivities() { return !!G && G.list.length > 0; }
@@ -65,8 +74,8 @@ export function closeActivities() { if (panel) panel.hidden = true; }
 /* every activity's state now, for the panel and the tests: [{ id, title, blurb, chapter, open, status, line }] */
 export function activityStates() {
   if (!G) return [];
-  const p = G.progress() || {}, saved = load();
-  return G.list.map((a) => ({ id: a.id, title: a.title, blurb: a.blurb || '', chapter: a.chapter, open: isOpen(a, p), status: statusLine(saved[a.id]), tried: !!saved[a.id], line: isOpen(a, p) ? '' : lockLine(a, (G.chapterNames || [])[a.chapter] || '') }));
+  const p = progressNow(), saved = load();
+  return G.list.map((a) => ({ id: a.id, title: a.title, blurb: a.blurb || '', chapter: a.chapter, open: isOpen(a, p), status: statusLine(saved[a.id]), tried: !!saved[a.id], line: isOpen(a, p) ? '' : lockLine() }));
 }
 
 function ensure() {
@@ -75,7 +84,19 @@ function ensure() {
   panel = document.createElement('div'); panel.id = 'activities'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'acttitle');
   panel.innerHTML = '<div class="ac"><h2 id="acttitle">Activities</h2><p class="acn">Optional. Try a few questions about the story, any time. Nothing here changes the story, and nobody can fail.</p><ul id="actlist"></ul><div class="ax"><button type="button" id="actclose">Close</button></div></div>';
   document.body.appendChild(panel);
-  panel.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !quizOpen()) closeActivities(); });   /* the game's own keys stay quiet while this is up */
+  panel.addEventListener('keydown', (e) => {
+    e.stopPropagation();   /* the game's own keys stay quiet while this is up */
+    if (e.key === 'Escape' && !quizOpen()) closeActivities();
+  });
+  document.addEventListener('keydown', (e) => {   /* Tab stays inside the dialog even if the focus fell to the page (a tap on its text): Tab from the last button goes to the first, Shift+Tab from the first to the last (Codex review, 6 Dec 2026) */
+    if (e.key !== 'Tab' || panel.hidden) return;
+    const b = [...panel.querySelectorAll('button:not(:disabled)')]; if (!b.length) { e.preventDefault(); return; }
+    const first = b[0], last = b[b.length - 1], at = document.activeElement;
+    if (!panel.contains(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  }, true);
+
   for (const t of ['pointerdown', 'touchstart']) panel.addEventListener(t, (e) => e.stopPropagation(), { passive: true });
   panel.addEventListener('click', (e) => { if (e.target === panel) closeActivities(); });
   panel.querySelector('#actclose').onclick = closeActivities;
@@ -124,6 +145,7 @@ function journalButton() {
 /* registerActivities: a game calls this once, after its content is loaded. A second call replaces the first (the page keeps one game). */
 export function registerActivities({ game, list, progress, sound = null, quick = false, chapterNames = [], max = 4 }) {
   G = { game, list: tidyList(list).map((a) => ({ ...a, items: trimQuiz(a.items, a.max || max) })), progress: progress || (() => ({})), sound, quick, chapterNames };
+  if (typeof setInterval !== 'undefined') { clearInterval(registerActivities.t); registerActivities.t = setInterval(() => { try { if (G && (G.progress() || {}).finished) markFinished(); } catch { /* the game is not ready yet */ } }, 1500); }   /* a story finished and then left at once still counts */
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', journalButton, { once: true }); else journalButton(); }
   return { open: openActivities, states: activityStates };
 }

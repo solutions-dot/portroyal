@@ -21,6 +21,7 @@ html:not(.lib-teen) .game[data-age="13"]{display:none}
 .lib-chip[aria-pressed="true"]{background:var(--sea);color:var(--deep);font-weight:800}
 .lib-chip:focus-visible,.lib-profile:focus-visible,.lib-tile:focus-visible,.lib-info:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 .lib-profile{flex:none;display:inline-flex;align-items:center;gap:.55rem;min-height:48px;padding:.3rem 1.1rem .3rem .4rem;border:2px solid rgba(255,247,232,.3);border-radius:999px;background:rgba(255,247,232,.06);color:var(--paper);font:inherit;text-align:left;cursor:pointer}
+.lib-profile{order:2}   /* first in the page for the Tab order (it sits at the top on a phone), still last in the row on a wide screen */
 .lib-profile:hover{border-color:var(--paper);background:rgba(255,247,232,.14)}
 .lib-facebox{display:grid;flex:none}
 .lib-face{display:block;width:36px;height:36px}

@@ -1,3 +1,10 @@
+## Open from the 3D Game Polish and QA Audit (6 December 2026)
+
+Reports, one per game, and the portfolio summary: `docs/reviews/audit-20261206/` (start at `README.md`; findings in `findings.tsv`; raw results in `evidence/`; regenerate with `node tools/review/audit-report.mjs`). Every automatic check reports 0 in all 20 games after the fixes in that run. Still open:
+- **Everything a person has to watch or hear** is marked Pending in every report: each cinematic at normal speed, lip sync by eye, score and effects by ear, water, wind, smoke and animals against references, wheel contact, a walk round each map, real phones.
+- **F-10** one voice clip in Air Jamaica and Nanny Town does not balance to -19 LUFS in `balance-dir.mjs`. **F-11** The Emperor's Arrival loads 6.2 MB before Start against its 6.0 MB budget. **F-12** Mr Brown loads 17.0 MB before Start (pack its models and textures). **F-19** Xaymaca's crowd still has look-alikes (needs more face and clothes variants).
+- **Sound and music**: every effect and bed is made in code. The ranked list of recorded sound and music worth acquiring is in the audit README; nothing has been bought or licensed.
+
 ## NEXT BIG TASK: movements, faces and talking, as one (owner, 28 November 2026)
 
 **To start it, point the session at `docs/CAST_MOTION.md` and say begin; that file is the one entry point.** The owner wants the next session to take this on as one big task, including putting the 71 unused clips to work where they fit better: every person's gestures, idles, movement and actions, and their mouths, must match what they say, what the narrator and captions say, and the situation. When a line is spoken, its words, recording, gesture, the listener's reaction and the mouth all match and start and stop together.

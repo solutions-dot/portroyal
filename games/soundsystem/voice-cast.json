@@ -757,5 +757,38 @@
   "emotion": "neutral",
   "speed": 0.97,
   "stem": "c-e1cf4f1d"
+ },
+ {
+  "key": "Mr Khouri|Your cousin's discs are ready. Mind the hot press.",
+  "who": "Mr Khouri",
+  "text": "Your cousin's discs are ready. Mind the hot press.",
+  "spoken": "Your cousin's discs are ready. Mind the hot press.",
+  "voice": "1f2d4cc3-5950-41a5-bfda-c9801fab8a75",
+  "voiceName": "khouri",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-bcec339f"
+ },
+ {
+  "key": "Mr Khouri|Mr Dodd's records go through this press. So do Mr Reid's.",
+  "who": "Mr Khouri",
+  "text": "Mr Dodd's records go through this press. So do Mr Reid's.",
+  "spoken": "Mr Dodd's records go through this press. So do Mr Reid's.",
+  "voice": "1f2d4cc3-5950-41a5-bfda-c9801fab8a75",
+  "voiceName": "khouri",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-686be231"
+ },
+ {
+  "key": "Mr Khouri|A disc is a disc. The song is what is different.",
+  "who": "Mr Khouri",
+  "text": "A disc is a disc. The song is what is different.",
+  "spoken": "A disc is a disc. The song is what is different.",
+  "voice": "1f2d4cc3-5950-41a5-bfda-c9801fab8a75",
+  "voiceName": "khouri",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-1dbf7b6e"
  }
 ]

@@ -5,11 +5,12 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { isOpen, lockLine, remember, statusLine, tidyList } from '../engine/activities.js';
 import { END_BUTTONS } from '../engine/recap.js';
 
-test('activities: one opens when its chapter is unlocked, when the story is finished, or in Unlock All', () => {
+test('activities: all open together, when the story is finished or in Unlock All (never chapter by chapter)', () => {
   const a = { id: 'q', title: 'Quiz', chapter: 3 };
-  assert.equal(isOpen(a, { best: 2 }), false); assert.equal(isOpen(a, { best: 3 }), true); assert.equal(isOpen(a, { best: 0, finished: true }), true); assert.equal(isOpen(a, { best: 0, teacher: true }), true);
-  assert.equal(isOpen({ id: 'z', title: 'Z' }, {}), true);   /* chapter 0 is open from the start */
-  assert.match(lockLine(a, 'The Tube'), /chapter 4: The Tube/); assert.match(lockLine(a), /chapter 4$/);
+  assert.equal(isOpen(a, { best: 2 }), false); assert.equal(isOpen(a, { best: 3 }), false); assert.equal(isOpen(a, { best: 99 }), false);   /* reaching a chapter opens nothing */
+  assert.equal(isOpen(a, { best: 0, finished: true }), true); assert.equal(isOpen(a, { best: 0, teacher: true }), true);
+  assert.equal(isOpen({ id: 'z', title: 'Z' }, {}), false);   /* even chapter 0 stays shut until the end */
+  assert.match(lockLine(a), /finish the story/);
 });
 test('activities: the best result is kept and nobody can fail', () => {
   let s = remember({}, 'q', { right: 2, of: 4 }); assert.equal(statusLine(s.q), 'Best: 2 of 4');

@@ -103,10 +103,10 @@
   .game.garvey{background:#141c20 url(garvey.jpg) 42% 0/auto 76% no-repeat}   /* the picture sits at the top so the speaker stays clear of the title; the dark gradient below carries the words */
   .game.garvey::after{background:linear-gradient(to top,rgba(4,27,42,.97) 0%,rgba(4,27,42,.93) 34%,rgba(4,27,42,.45) 50%,rgba(4,27,42,0) 66%)}
   .game.garvey .year{color:#ff8a93}
-  .game.garvey .play{background:var(--hibiscus);color:var(--paper)}
+  .game.garvey .play{background:#C9333F;color:var(--paper)}
   .game.garvey:hover .play,.game.garvey:focus-visible .play{background:var(--paper);color:var(--deep)}
-  .game .tag{position:absolute;top:clamp(.8rem,1.6vw,1.2rem);left:clamp(.8rem,1.6vw,1.2rem);margin:0;background:var(--hibiscus);color:var(--paper);font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px}   /* the New badge: only on games added after the first ten (docs/PLATFORM.md) */
-  .game.garvey .tag{position:absolute;top:clamp(.8rem,1.6vw,1.2rem);left:clamp(.8rem,1.6vw,1.2rem);margin:0;background:var(--hibiscus);color:var(--paper);font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px}
+  .game .tag{position:absolute;top:clamp(.8rem,1.6vw,1.2rem);left:clamp(.8rem,1.6vw,1.2rem);margin:0;background:#C9333F;color:var(--paper);font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px}   /* the New badge: only on games added after the first ten (docs/PLATFORM.md) */
+  .game.garvey .tag{position:absolute;top:clamp(.8rem,1.6vw,1.2rem);left:clamp(.8rem,1.6vw,1.2rem);margin:0;background:#C9333F;color:var(--paper);font-weight:800;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px}
 
   /* Kendal 1957: a poster as well. The long train waiting at Kingston in the evening light; the year is in amber. */
   .game.windrush{background:linear-gradient(#cdb98f 0,#7fa9a4 22%,#0c3348 52%)}
@@ -306,8 +306,8 @@
   <!-- The library (library.js fills it in and shows it; without JavaScript it stays hidden and the cards are plain links). -->
   <div class="lib-top" id="library" hidden>
     <div class="lib-bar">
-      <div class="lib-chips" role="group" aria-label="Kinds of story"></div>
       <button type="button" class="lib-profile" id="profileopen" aria-haspopup="dialog"><span class="lib-facebox"></span><span><span class="lib-as">Travelling as</span> <span class="lib-name">Kids</span></span></button>
+      <div class="lib-chips" role="group" aria-label="Kinds of story"></div>
     </div>
     <div class="lib-foryou" role="region" aria-labelledby="foryoutitle" hidden>
       <h2 id="foryoutitle">For you</h2>
