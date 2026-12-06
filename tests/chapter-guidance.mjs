@@ -19,7 +19,8 @@ for (const [game, steps, taskIds] of [
 ]) {
   for (const [stage, row] of Object.entries(steps)) {
     test(game + ' stage ' + stage + ': objective and declared needs', () => {
-      assert.ok(typeof row.goal === 'string' && row.goal.trim(), 'missing player-facing goal');
+      const goal = typeof row.goal === 'function' ? row.goal() : row.goal;   /* a goal may be a function (Kendal's beach names the activities still left) */
+      assert.ok(typeof goal === 'string' && goal.trim(), 'missing player-facing goal');
       const needs = needList(row);
       assert.ok(row.wait || row.end || needs.length, 'stage has no requirements or wait/end');
       assert.equal(new Set(needs.map(n => n.id)).size, needs.length, 'duplicate required id');
