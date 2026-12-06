@@ -132,6 +132,7 @@ export const NAMES = {
   seated: names((c) => c.posture === 'seated'),                  /* locks to a seat (SEATED); none yet: only Sit* names do */
   gestures: names((c) => c.hands === 'gesture'),                 /* the hands move: not for a hand that holds a case or a basket (HAND_TALK) */
   props: names((c) => c.hands === 'hold'),                       /* a hand holds a prop: the clip needs one (ambient PROP) */
+  loose: names((c) => c.role !== 'none' && c.hands !== 'hold'),  /* the captured hand is left loose: the engine curls each finger a little more than the one before (anim.js lazyHand) */
   all: Object.keys(CLIPS),
   shipped: names((c) => c.role !== 'none' && c.status !== 'rejected'),
 };

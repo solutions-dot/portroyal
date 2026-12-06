@@ -365,7 +365,16 @@ function curlPoint(F, hand, k) {
   });
 }
 /* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
-export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); }
+export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); lazyHand(m, LAZY.test(clipName || '') ? w : 0); }
+/* A loose captured hand (owner, 6 December 2026: "the hands lay lazy"). The captures have no fingers, and curlFingers bends all four fingers the same, which reads as a flat
+   paddle. While an Mc clip (engine/profile-clips.js; not one that holds a prop) plays, each finger is bent a little more than the last, index to little finger, as a relaxed
+   hand rests (Muybridge's walker, the clinical rest posture). The extra turn is on top of the body's own curl, blended by the clip's weight so it eases in and out, and given
+   back when the clip ends. Only the Mc clips: no other clip, in any game, is changed. */
+const LAZY = new RegExp('^(' + MC.loose.join('|') + ')$'), CASCADE = { Index: 0.35, Middle: 0.7, Ring: 1.0, Pinky: 1.25 }, LAZY_EXTRA = [0.3, 0.2], _lz = new THREE.Vector3(0, 0, 1), _lq = new THREE.Quaternion();
+function lazyHand(m, w) {
+  const R = w > 0.01 ? (PREST.get(m) || pointRest(m)) : PREST.get(m); if (!R || (w <= 0.01 && !R.lazy)) return;
+  for (const side in R.hands) for (const n in R.hands[side]) { const k = CASCADE[n]; if (!k) continue; for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); if (w > 0.01) b.quaternion.multiply(_lq.setFromAxisAngle(_lz, (side === 'Left' ? -1 : 1) * LAZY_EXTRA[j - 1] * k * w)); } }
+  R.lazy = w > 0.01; m.updateMatrixWorld(true); }
 export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
@@ -400,7 +409,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
        canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
     snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
     pace(v, lo = 0.55, hi = null) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; if (hi == null) hi = rateCap(c); const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
-    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
+    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); lazyHand(m, c && LAZY.test(c.name) ? a.getEffectiveWeight() : 0); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */
       else fidget(this, m, dt); } };
   lapSetup(m); if (LAP.get(m)) { (mx._laps || (mx._laps = [])).push(m); if (!mx._lapHook) { const up2 = mx.update.bind(mx); mx.update = (dt) => { const r = up2(dt); for (const s of mx._laps) { const a = s.userData.anim; let best = null, bw = 0; if (a) for (const x of mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } } if (best) lapHands(s, best.getClip().name); } return r; }; mx._lapHook = true; } }

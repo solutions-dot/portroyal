@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { repairLegacyVertexColours } from '../../../engine/colours.js';
-import { loadClips, animate, groundFeet, mixers } from '../../../engine/anim.js';
+import { loadClips, animate, groundFeet, mixers, handPose } from '../../../engine/anim.js';
 import { gripTick } from '../../../engine/grip.js';
 import '../../../engine/look.js';
 import { parseBvh, pose, localQ, localP, headingOf, qrot, qyaw, qmul } from './bvh.mjs';
@@ -82,7 +82,7 @@ function world(bg) {
     T = Math.max(0, Math.min(dur, t)); const P = srcAt(T), pos = segs.geometry.attributes.position.array;
     joints.forEach((j, i) => { dots[i].position.set(...P[i]); const p = j.parent < 0 ? P[i] : P[j.parent]; pos.set([...p, ...P[i]], i * 6); }); segs.geometry.attributes.position.needsUpdate = true;
     if (mode === 'capture') { m.position.set(0, 0, 0); rawAct.reset().play(); rawAct.time = T; raw.update(0); m.updateMatrixWorld(true); }
-    else { ctl.mx.stopAllAction(); gameAct.reset().play(); gameAct.time = T; ctl.mx.update(0); if (ctl.tick) ctl.tick(0); const hw = hipsWorld(T); m.position.set(hw.x - h0.x, 0, hw.z - h0.z); m.userData.ground = 0; gripTick(m); groundFeet(m); m.updateMatrixWorld(true); }
+    else { ctl.mx.stopAllAction(); gameAct.reset().play(); gameAct.time = T; ctl.mx.update(0); if (ctl.tick) ctl.tick(0); handPose(m, clipName, 1); const hw = hipsWorld(T); m.position.set(hw.x - h0.x, 0, hw.z - h0.z); m.userData.ground = 0; gripTick(m); groundFeet(m); m.updateMatrixWorld(true); }
     const hb = hipsBone.getWorldPosition(new THREE.Vector3()); aim(camL, P[0][0], P[0][2]); aim(camR, hb.x, hb.z);
     time.textContent = `${T.toFixed(2)} s of ${dur.toFixed(2)} s`; mlab.textContent = mode === 'capture' ? 'capture: the baked clip, its own root motion' : 'game: engine player, hands kept clear, moved along the clip path, feet grounded';
     renderer.setScissorTest(true); renderer.setViewport(0, 0, W / 2, H); renderer.setScissor(0, 0, W / 2, H); renderer.render(sceneL, camL);
