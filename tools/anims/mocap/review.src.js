@@ -127,8 +127,10 @@ function world(bg) {
   window.__cloth = (n = 120, md = 'capture', t0 = 0, t1 = dur) => { const keep = mode; mode = md; const res = { Left: { hit: 0, deep: 0, where: '' }, Right: { hit: 0, deep: 0, where: '' }, samples: n + 1, cloth: cloth.map((o) => o.name) }, worst = [];
     for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; seek(t); m.updateMatrixWorld(true); const V = skinned();
       for (const S of ['Left', 'Right']) { let any = 0;
+        const WR = bone(S + 'Hand').getWorldPosition(new THREE.Vector3()), EL = bone(S + 'ForeArm').getWorldPosition(new THREE.Vector3());   /* the hand's own sleeve: cloth along this forearm, up to its cuff, is not the body */
+        const own = (v) => { const ax = WR.clone().sub(EL), t = Math.max(0, Math.min(1, new THREE.Vector3(v[0], v[1], v[2]).sub(EL).dot(ax) / ax.lengthSq())); return Math.hypot(v[0] - EL.x - ax.x * t, v[1] - EL.y - ax.y * t, v[2] - EL.z - ax.z * t) < 0.075 && t > 0.02 || Math.hypot(v[0] - WR.x, v[1] - WR.y, v[2] - WR.z) < 0.06; };
         for (const b of handPts(S)) { const P = b.getWorldPosition(new THREE.Vector3()); let best = null, bd = 0.08 * 0.08;
-          for (const v of V) { const d = (v[0] - P.x) ** 2 + (v[1] - P.y) ** 2 + (v[2] - P.z) ** 2; if (d < bd) { bd = d; best = v; } }
+          for (const v of V) { const d = (v[0] - P.x) ** 2 + (v[1] - P.y) ** 2 + (v[2] - P.z) ** 2; if (d < bd && !own(v)) { bd = d; best = v; } }
           if (!best) continue; const nl = Math.hypot(best[3], best[4], best[5]) || 1, s = ((P.x - best[0]) * best[3] + (P.y - best[1]) * best[4] + (P.z - best[2]) * best[5]) / nl;
           if (s < -0.003) { any = Math.max(any, -s); if (-s > res[S].deep) { res[S].deep = -s; res[S].where = `${b.name.replace(/mixamorig:?/, '')} in ${best[6]} at ${t.toFixed(2)} s`; } } }
         if (any) { res[S].hit++; worst.push([+(any * 100).toFixed(1), S, +t.toFixed(2)]); } } }
