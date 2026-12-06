@@ -258,6 +258,22 @@ Held back (status `rejected`, review only): **McSitGround** (82_5, sitting on th
 
 Cloth check, same five bodies: 0 on woman57, woman_long and man_work, and on Galdy (0.5 cm in McLaugh2), in every kept clip; man_suit 1.5 to 3.6 cm, the cuff as above. Not done from the database (no clip found): two-person comfort and stare-down clips need a partner; run and jog are too fast; dancing was left out.
 
+## Batch 6: carrying and picking up, from CMU (6 December 2026)
+
+The owner chose these from the database list (`manifests/cmu-batch6.json`, same reading and clearance as batch 5, every clip a candidate; first frame 1 to skip the T-pose, at most 10 s):
+
+| Clip | From | What it is | Looked at on |
+|---|---|---|---|
+| McCarryLight, McCarryMedium, McCarryHeavy | 70_1, 70_10, 70_3 | walking with a suitcase of 5.5, 12.5 and 19.5 lb | man_work, woman57, man_shirt |
+| McWalkCarry, McWalkCarry2 | 111_36, 113_26 | walk and carry (the person turns while carrying) | woman_long, man_work |
+| McPickUpLaundry | 143_13 | walk up and pick up a laundry basket | woman_long |
+| McPickUpNormal, McPickUpOldMan, McPickUpLady, McPickUpStrong, McPickUpTeen | 137_27, 137_31, 137_22, 137_40, 137_18 | the same pick-up in five ways of moving: plain, an old man, a graceful lady, a strong man, a gangly teen | man_shirt, man_elder, woman57, man_work, boy |
+
+Notes:
+- The suitcase, basket and the thing picked up are props the game has to add; the capture has none. The hand that holds the case hangs at the side, which the clearance keeps out of the thigh.
+- Cloth check, five bodies: 0 on Galdy, woman57, woman_long and man_work in every clip, except McPickUpOldMan on Galdy (5.8 cm, a few frames) and McPickUpNormal (0.5 cm on woman57, 1.1 on woman_long). man_suit: 1.5 to 3.6 cm, the cuff as in batch 4.
+- Subject 137's pick-ups are long takes of several actions (the old man's is 28 s): only the first 10 s are used, and the bend to the ground is in it.
+
 ## Next, after the audit
 
 1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).
