@@ -20,7 +20,7 @@ const W = +(kv.w || 1280), H = +(kv.h || 720), base = process.env.REVIEW_BASE ||
 const { chromium } = createRequire(import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: W, height: H + 40 } }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
-const url = `${base}/build/mocap/review/index.html?run=${run}&clip=${clip}&body=${kv.body || 'galdy'}&game=${kv.game || 'port-royal'}&mode=${kv.mode || 'capture'}&view=${kv.view || 'side'}&zoom=${kv.zoom || 1}&look=${kv.look || ''}&w=${W}&h=${H}&still${["k1", "c2", "c3", "th"].filter((k) => kv[k] !== undefined).map((k) => `&${k}=${kv[k]}`).join("")}`;
+const url = `${base}/build/mocap/review/index.html?run=${run}&clip=${clip}&body=${kv.body || 'galdy'}&game=${kv.game || 'port-royal'}&mode=${kv.mode || 'capture'}&view=${kv.view || 'side'}&zoom=${kv.zoom || 1}&look=${kv.look || ''}&w=${W}&h=${H}&still${["k1", "c2", "c3", "th", "lx"].filter((k) => kv[k] !== undefined).map((k) => `&${k}=${kv[k]}`).join("")}`;
 await p.goto(url); await p.waitForFunction(() => /^REVIEW (ready|error)/.test(document.title), null, { timeout: 300000 });
 const title = await p.title(); if (/error/.test(title)) { console.log(title); await b.close(); process.exit(1); }
 const dur = await p.evaluate(() => window.__review.dur), canvas = await p.$('canvas');
