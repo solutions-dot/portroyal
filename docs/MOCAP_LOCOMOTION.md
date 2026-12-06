@@ -181,6 +181,35 @@ Notes from the checks:
 - **McWalkDark read as a zombie** (both arms straight out, wrists hanging), and the owner rejected it. The march was rejected too.
 - Joints and palms: every clip sits within the range of our hand-made clips. The dark and balance walks hold the palms down, as they should. McHurry straightens the elbow 13 degrees past straight at most.
 
+## Batch 3 (6 December 2026)
+
+The owner chose all four groups: who they are, mood, story moments and small steps (`manifests/locomotion-batch3.json`, 21 clips, every one a candidate; reel `build/mocap/preview/08-batch3-reel.mp4`).
+
+| Group | Clips | From | Looked at on |
+|---|---|---|---|
+| Who they are | McIdleHeavy, McWalkHeavy | Heavyset_ID 1220 to 1469, Heavyset_FW 822 to 899 | man_work |
+| | McIdleAkimbo, McWalkAkimbo (hands on hips) | Akimbo_ID 875 to 1115, Akimbo_FW 576 to 657 | woman57 |
+| | McWalkArmsFolded | ArmsFolded_FW 742 to 822 | man_shirt |
+| | McIdlePockets, McWalkPockets | HandsInPockets_ID 1385 to 1628, _FW 628 to 707 | student2020 |
+| | McIdlePhone, McWalkPhone (phone to the right ear; the phone is a prop) | OnPhoneRight_ID 1400 to 1643, _FW 599 to 678 | guide2020 |
+| Mood | McIdleSad, McWalkSad | Depressed_ID 1340 to 1583, Depressed_FW 8048 to 8134 | woman_long |
+| | McWalkHappy | Elated_FW 4179 to 4250 | woman57 |
+| | McWalkWave | Waving_FW 1170 to 1262 | woman57 |
+| Story moments | McWalkLookUp | LookUp_FW 7176 to 7250 | Galdy |
+| | McWalkGlance (looks back over the shoulder) | Followed_FW 1534 to 1592 | man_shirt |
+| | McWalkCrouch | Crouched_FW 4829 to 4897 | man_work |
+| Small steps | McWalkLimpL, McWalkLimpR | LimpLeft_FW 5746 to 5823, LimpRight_FW 1585 to 1655 | man_shirt |
+| | McJump (two feet together) | TwoFootJump_FW 2704 to 2742 | boy |
+| | McStepBack, McStepSide (the game moves the person backward or sideways) | Neutral_BW 6118 to 6187, Neutral_SW 4098 to 4176 | Galdy |
+
+Notes from the checks:
+- **Pockets are held back.** No body has pocket geometry, so the hands go 5 to 8 cm into the trousers and skirts (cloth check, every body). The clips are staged but are not for use until the clothes have pockets, which is clothing work for the other chat. They are for modern games only.
+- **Arms folded** pushes the thumbs and fingers 3 to 5 cm into coats and shirts. Fine on a thin shirt, visible in a coat. Use it on shirt-sleeve people only until looked at again.
+- **Waving** has no seamless loop in the source (the waving arm does not keep time with the steps; best seam 39 degrees), so McWalkWave is one stride and its join should be looked at before use.
+- **Other hits** are a few millimetres to 2 cm of fingertips (mostly the thumb) in man_suit's jacket and Galdy's coat skirt, as in batch 2. The jump lands 3 cm into the skirt for a frame or two on Galdy; it is meant for the boy.
+- McWalkCrouch is bent forward on purpose (creeping), so it is not given `upright`.
+- Followed and Neutral_SW needed `turn=60` in the scan to find a slice; the baked heading change is 0.
+
 ## Next, after the audit
 
 1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).
