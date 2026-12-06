@@ -564,7 +564,7 @@ export function ambientCheck(life, opts = {}) {
       /* stuck: on the way somewhere and not moving (Kendal, 6 December 2026: a banana carrier stood a minute on her path, boxed in by new walls round a crate and her pile) */
       if ((a.st === 'walk' || a.st === 'stuck') && v < 0.05) { s.stuckT = (s.stuckT || 0) + dt; if (s.stuckT > 15) lines.add(`stuck: ${name(n)} has stood still on the way for 15 s at ${fmt(n.x, n.z)} (a wall or a person blocks the route)`); } else s.stuckT = 0;
       /* empty carry: a carrying clip with nothing shown (owner, 6 December 2026: navvies and banana carriers walked back with carry arms and empty hands) */
-      const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && act.getEffectiveWeight() > 0.5 && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry at ${fmt(n.x, n.z)}`);
+      const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && n.m && (!act || typeof act.getEffectiveWeight !== 'function' || act.getEffectiveWeight() > 0.5) && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry`);
       s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn;
     }
     for (let i = 0; i < live.length; i++) { const p = live[i], pa = p.amb, sitA = pa.kind === 'sit';
