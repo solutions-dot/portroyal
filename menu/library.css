@@ -52,7 +52,7 @@ html:not(.lib-teen) .game[data-age="13"]{display:none}
 .lib-ministars{display:inline-flex;gap:1px}
 .lib-ministars svg{width:15px;height:15px;fill:rgba(255,247,232,.25)}
 .lib-ministars svg.on{fill:var(--mango)}
-.game .lib-age{position:absolute;top:calc(clamp(.8rem,1.6vw,1.2rem) + 7px);right:calc(clamp(.8rem,1.6vw,1.2rem) + 44px + .5rem);display:inline-flex;align-items:center;height:30px;padding:0 .6rem;border-radius:8px;background:var(--paper);color:var(--deep);font-size:.8rem;font-weight:800;white-space:nowrap}
+.game .lib-age{position:absolute;/* the corner itself: the "i" button that used to sit there is on the title screens now (owner, 5 December 2026: move the badge more to the right) */top:clamp(.8rem,1.6vw,1.2rem);right:clamp(.8rem,1.6vw,1.2rem);display:inline-flex;align-items:center;height:30px;padding:0 .6rem;border-radius:8px;background:var(--paper);color:var(--deep);font-size:.8rem;font-weight:800;white-space:nowrap}
 .lib-kidsnote{margin:0;padding:.2rem 0 .8rem;font-size:.9rem;line-height:1.4;text-align:center;color:rgba(255,247,232,.72)}
 
 /* ---------- the dialogs ---------- */

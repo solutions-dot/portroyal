@@ -44,6 +44,7 @@ Object.assign(TALK, {
   50: { khouri: [L("Mr Khouri", "Welcome. We press records here, from the master."), L("Mr Khouri", "A cut is made on Monday. Discs are ready by Thursday."), L("You", "Who uses your press?"), L("Mr Khouri", "Many singers, and the sound systems too.")] },
   54: { khouri: [L("Mr Khouri", "Every press must be tested, or bad discs go out."), L("Mr Khouri", "Listen close. A good ear saves a good record."), L("Mr Khouri", "Your cousin's record sounds clean. Well done.")] },
   57: { lloyd: [L("Cousin Lloyd", "Our song, on a real record, Pearl!"), L("You", "Now the whole lane can hear it."), L("Cousin Lloyd", "And maybe more than the lane.")] },
+  58: { khouri: [L("Mr Khouri", "Your cousin's discs are ready. Mind the hot press."), L("Mr Khouri", "Mr Dodd's records go through this press. So do Mr Reid's."), L("You", "The rivals use the same press?"), L("Mr Khouri", "A disc is a disc. The song is what is different.")] },
 });
 Object.assign(TALK, {
   60: { tubby: [L("Mr Tubby", "Come in. I mend radios and amplifiers."), L("You", "My uncle did the same."), L("Mr Tubby", "A good repairer knows how sound moves."), L("Mr Tubby", "That is all a sound system is.")] },

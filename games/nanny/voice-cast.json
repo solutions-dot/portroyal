@@ -1021,5 +1021,27 @@
   "emotion": "curious",
   "speed": 1,
   "stem": "c-9179ab46"
+ },
+ {
+  "key": "Beneba|How do we know things? Some were written down.",
+  "who": "Beneba",
+  "text": "How do we know things? Some were written down.",
+  "spoken": "How do we know things? Some were written down.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "beneba",
+  "emotion": "content",
+  "speed": 1.03,
+  "stem": "c-7f76536f"
+ },
+ {
+  "key": "Beneba|Some are told by families. Some are made up for this game.",
+  "who": "Beneba",
+  "text": "Some are told by families. Some are made up for this game.",
+  "spoken": "Some are told by families. Some are made up for this game.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "voiceName": "beneba",
+  "emotion": "content",
+  "speed": 1.03,
+  "stem": "c-f5caa09d"
  }
 ]
