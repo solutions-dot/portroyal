@@ -21,20 +21,6 @@
   "speed": 0.95
  },
  {
-  "key": "Before the plane. Find your place among the people waiting.",
-  "stem": "n-69e91dbc",
-  "text": "Before the plane. Find your place among the people waiting.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The arrival. See the arrival through your family’s eyes.",
-  "stem": "n-9b1101e0",
-  "text": "The arrival. See the arrival through your family's eyes.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "What we carry home. Share what you saw, and what you will remember.",
   "stem": "n-9087910b",
   "text": "What we carry home. Share what you saw, and what you will remember.",
@@ -59,13 +45,6 @@
   "key": "Back in 1966. The street fades into the family yard. Grandma still holds the picture. Ruth has more questions.",
   "stem": "n-0b6b1881",
   "text": "Back in nineteen sixty-six. The street fades into the family yard. Grandma still holds the picture. Ruth has more questions.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Ready for tomorrow. The flags are made. Grandma has the paper. Water, bread and oranges are packed for the day.",
-  "stem": "n-091826d1",
-  "text": "Ready for tomorrow. The flags are made. Grandma has the paper. Water, bread and oranges are packed for the day.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -171,6 +150,76 @@
   "key": "Meet Ruth. Kingston, April 1966. You are Ruth, aged ten. Ruth’s family and their conversations are fictional.",
   "stem": "n-77e7fa60",
   "text": "Meet Ruth. Kingston, April nineteen sixty-six. You are Ruth, aged ten. Ruth's family and their conversations are fictional.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
+  "stem": "n-24bf2574",
+  "text": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Thousands have come to Palisadoes to wait.",
+  "stem": "n-429b6102",
+  "text": "Thousands have come to Pal-ih-SAY-dohz to wait.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Flags, drums and palm fronds fill the apron.",
+  "stem": "n-add9ec4b",
+  "text": "Flags, drums and palm fronds fill the apron.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
+  "stem": "n-c08ccd7e",
+  "text": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The bus rolls out of Kingston, full of families.",
+  "stem": "n-03dc8cc0",
+  "text": "The bus rolls out of Kingston, full of families.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Everyone is going to Palisadoes to welcome the Emperor.",
+  "stem": "n-275e029b",
+  "text": "Everyone is going to Pal-ih-SAY-dohz to welcome the Emperor.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The sea breeze comes in through the open windows.",
+  "stem": "n-1ff1cc4f",
+  "text": "The sea breeze comes in through the open windows.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The harbour is on one side. The open sea is on the other.",
+  "stem": "n-6fcfd434",
+  "text": "The harbour is on one side. The open sea is on the other.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The road to the airport runs between them.",
+  "stem": "n-44bf5eaa",
+  "text": "The road to the airport runs between them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The arrival. Wait with the crowd, then watch the Emperor come.",
+  "stem": "n-7f772555",
+  "text": "The arrival. Wait with the crowd, then watch the Emperor come.",
   "emotion": "neutral",
   "speed": 0.95
  }

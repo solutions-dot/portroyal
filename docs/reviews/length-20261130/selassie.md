@@ -39,7 +39,7 @@ Total about 4.3 minutes of voiced speech, plus about 35 s of the player's own te
 | 48 | "Mortimo Planno helps the arrival proceed." | 2.3 s |
 | 60 | "The Emperor appears at the aircraft steps." | 2.7 s |
 | 73 | "He comes down the steps." | 1.9 s |
-| 88 | "Grandma tightens her hand around yours." | 2.3 s |
+| 88 | "Grandma stands close beside you, watching." | 2.3 s |
 
 Total 22 s of voice. The beat "everyone turns to the sky" is told **four times** in a row: the horizon look line ("The windsock lifts. Everyone looks the same way."), the silent card "A sound across the sky" ("Your family turns toward the runway."), caption 0 and caption 5. Caption 73 stays on purpose: the owner's walk down the steps is not shown (see the comment at the top of `director.js`), so the caption carries it.
 

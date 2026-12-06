@@ -136,8 +136,8 @@
   "who": "Uncle Levi",
   "text": "I have waited a long time for this day.",
   "spoken": "I have waited a long time for this day.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-979f418a"
@@ -147,8 +147,8 @@
   "who": "Uncle Levi",
   "text": "To me, he is holy.",
   "spoken": "To me, he is holy.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-2c64f1ac"
@@ -158,8 +158,8 @@
   "who": "Uncle Levi",
   "text": "Africa is part of who I am.",
   "spoken": "Africa is part of who I am.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-a8c776bf"
@@ -169,8 +169,8 @@
   "who": "Uncle Levi",
   "text": "These palm fronds are for the welcome.",
   "spoken": "These palm fronds are for the welcome.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-b9fa25e7"
@@ -290,8 +290,8 @@
   "who": "Uncle Levi",
   "text": "People have not always treated Rastafari fairly.",
   "spoken": "People have not always treated Rastafari fairly.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "sad",
   "speed": 0.92,
   "stem": "c-7f8d2aed"
@@ -301,8 +301,8 @@
   "who": "Uncle Levi",
   "text": "Yes. I still know who I am.",
   "spoken": "Yes. I still know who I am.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "proud",
   "speed": 0.95,
   "stem": "c-35871e8c"
@@ -312,8 +312,8 @@
   "who": "Uncle Levi",
   "text": "Today I stand here with hope.",
   "spoken": "Today I stand here with hope.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "proud",
   "speed": 0.93,
   "stem": "c-2682f213"
@@ -330,15 +330,15 @@
   "stem": "c-ddcebf41"
  },
  {
-  "key": "Grandma Adina|I have carried it a long way.",
+  "key": "Grandma Adina|Yes. It is in my purse, right here.",
   "who": "Grandma Adina",
-  "text": "I have carried it a long way.",
-  "spoken": "I have carried it a long way.",
+  "text": "Yes. It is in my purse, right here.",
+  "spoken": "Yes. It is in my purse, right here.",
   "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
   "voiceName": "adina",
   "emotion": "affectionate",
   "speed": 0.9,
-  "stem": "c-6af308dd"
+  "stem": "c-cfacdb15"
  },
  {
   "key": "Mum|What a day we have had.",
@@ -411,8 +411,8 @@
   "who": "Uncle Levi",
   "text": "I will remember the welcome.",
   "spoken": "I will remember the welcome.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "proud",
   "speed": 0.95,
   "stem": "c-04057418"
@@ -422,8 +422,8 @@
   "who": "Uncle Levi",
   "text": "There is still work to do.",
   "spoken": "There is still work to do.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "content",
   "speed": 0.93,
   "stem": "c-4b39175c"
@@ -433,8 +433,8 @@
   "who": "Uncle Levi",
   "text": "We can carry this hope into tomorrow.",
   "spoken": "We can carry this hope into tomorrow.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "levi",
+  "voice": "6d19c8ed-0ab5-465b-92fd-c6287c4fe82e",
+  "voiceName": "sizzla",
   "emotion": "excited",
   "speed": 0.98,
   "stem": "c-6bb3d9b8"

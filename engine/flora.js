@@ -77,6 +77,7 @@ function startWind() {
   if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const step = (t) => { WIND.value = t / 1000; requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
+export { WIND, startWind };   /* the same breeze moves cloth (engine/cloth-wind.js) */
 let _leaf = null, _fruit = null; const _bark = {};
 export function leafMat() {
   if (_leaf) return _leaf;
@@ -278,6 +279,28 @@ function palmParts({ h = 6.5, seed = 1 } = {}) {
   }
   for (let i = 0; i < 5; i++) { const a = r() * 6.283; _c.set(top.x + Math.cos(a) * 0.2, top.y - 0.2 - r() * 0.14, top.z + Math.sin(a) * 0.2); ball(fruit, _c, 0.115 + r() * 0.02, i % 3 ? [0.36, 0.44, 0.16] : [0.42, 0.33, 0.18], 1.15); }
   return { wood: wood.geo(), leaves: leaves.geo(), fruit: fruit.geo(), barkKind: 'palmbark', height: top.y + L0 * 0.7, crown: { mid, RW: L0, RT: L0 * 0.6 } };
+}
+
+/* one cut coconut frond, for a cart, a doorway or a held welcome (owner, 6 December 2026: "he speaks about palm fronds, but we dont see them"). The base is at the origin and the
+   rib runs along +x, rising and then arching over under its weight; leaflets hang either side, from the same picture as palm(). L: the length in metres (a coconut frond is 3 to 4). */
+export function cutFrond(L = 3, seed = 1) {
+  const r = rngOf(seed * 977 + 13), leaves = new Acc(), wood = new Acc(), SEG = 6, W = L * 0.4, uv = TILES.frond[seed % 2], N = V(), side = V(0, 0, 1);
+  const k = LEAF_LIGHT * (0.9 + r() * 0.16), tint = [0.86 * k, 0.98 * k, 0.74 * k];
+  const rings = []; let x = 0, y = 0, el = 0.5 + r() * 0.25;
+  for (let sg = 0; sg <= SEG; sg++) { const t = sg / SEG; rings.push({ p: V().set(x, y, 0), t, nrm: V().set(-Math.sin(el), Math.cos(el), 0) }); x += Math.cos(el) * L / SEG; y += Math.sin(el) * L / SEG; el -= 0.2 + 0.1 * t; }
+  tube(wood, rings.map((g) => ({ p: g.p, r: 0.022 * (1 - g.t * 0.7) + 0.004 })), 5, () => [1.0, 0.95, 0.8], { vLen: 0.9, uRep: 1, cap: false });
+  for (const half of [-1, 1]) {
+    const base = leaves.n;
+    for (const g of rings) { const w = W * 0.5 * (0.55 + 0.45 * Math.sin(Math.min(1, g.t * 1.4 + 0.15) * Math.PI * 0.5)); for (let e = 0; e < 2; e++) {
+      _b.copy(g.p).addScaledVector(side, half * e * w).addScaledVector(g.nrm, -e * w * 0.42);
+      N.copy(g.nrm).multiplyScalar(0.8).addScaledVector(UP, 0.6).addScaledVector(side, half * e * 0.3).normalize();
+      leaves.v(_b, N, lerp(uv[0], uv[2], g.t), lerp(uv[1], uv[3], 0.5 + half * e * 0.5), [tint[0] * (1 - e * 0.12), tint[1] * (1 - e * 0.12), tint[2] * (1 - e * 0.12)]); } }
+    for (let sg = 0; sg < SEG; sg++) { const q = base + sg * 2; leaves.idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2, q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  }
+  const g = new THREE.Group(); g.name = 'palm frond';
+  const mw = new THREE.Mesh(wood.geo(), barkMat('palmbark')); mw.userData.floraPart = true; mw.castShadow = true; g.add(mw);
+  const ml = new THREE.Mesh(leaves.geo(), leafMat()); ml.name = 'palm frond leaves'; ml.userData.leaves = ml.userData.floraPart = ml.userData.veg = true; ml.castShadow = true; g.add(ml);
+  g.userData.veg = true; return g;
 }
 
 /* a low shrub: sprays of leaves on a few thin stems. s: its size (1 is about a metre across and 0.9 m high). */

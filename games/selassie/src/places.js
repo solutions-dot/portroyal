@@ -19,7 +19,9 @@ import * as P from "./props.js";
 import { airportDetail } from "./airport-detail.js";
 import { enrichYard, enrichMemory } from "./life.js";
 import { downtown, parade, road as palisadoesRoad, lane, dressYard } from "./kingston.js";
+import { ride } from "./bus-ride.js";
 import { louvreHouse } from "./kingston-props.js";
+import { hillRange } from "../../../engine/hills.js";
 const palette = {
   yard: 0xd9cbae,
   memory: 0xc5ac83,
@@ -27,6 +29,7 @@ const palette = {
   airport: 0xb8c0b7,
   downtown: 0xd5ccb6,
   parade: 0xcfcab4,
+  ride: 0xd8cfb4,
   lane: 0x8a8070,
 };
 function base(id, bounds, start) {
@@ -97,17 +100,9 @@ function sign(Q, text, x, z, w = 2) {
 }
 function ground(Q, mat) {
   if (Q.id !== "airport" && Q.id !== "road") {
-    for (let i = 0; i < 9; i++) {
-      const hill = mesh(
-        new THREE.SphereGeometry(1, 12, 8),
-        flat(0x74876b),
-        -100 + i * 27,
-        -4,
-        -100 - (i % 3) * 15,
-        Q.group,
-      );
-      hill.scale.set(33, 14 + (i % 4) * 4, 23);
-    }
+    /* one wooded range all the way round (engine/hills.js, rule 10); it was nine scaled balls in a row on the north side only, so the other
+       three sides ran flat to the horizon (owner, 6 December 2026: "this environment is bare") */
+    Q.group.add(hillRange({ radius: 130, depth: 70, height: 34, seed: 17 + Q.id.length, tone: [0.14, 0.22, 0.15], y: -4 }));
   }
   const p = plane(
     Q.id === "airport" ? 140 : 500,
@@ -325,14 +320,7 @@ function airport() {
   });
   person(Q, "planno", 2.75, -26.0, 0.35, { historical: true });
   worktable(Q, -2, 19, 1.5, 0.7);
-  item(Q, "bottle", P.bottle(), -2, 19, 0.83);
-  Q.props.mat = box(1.6, 0.016, 1.2, solid(0xb99b65), -5, 0.02, 20, Q.group);
-  P.dynamic(Q.props.mat);
-  Q.props.mat.visible = false;
   action(Q, "meeting", -8, 22, "The family meeting place");
-  action(Q, "mat", -5, 21, "Spread the waiting cloth");
-  action(Q, "airportWater", -2, 20.3, "Pick up the water", "bottle");
-  action(Q, "share", 2, 17.5, "Share some water");
   action(Q, "horizon", -3, 8, "Look toward the runway");
   /* a windsock on its mast beyond the apron, toward the runway: limp after the rain, then lifting as the breeze comes */
   const sockMast = grp(Q.group, 5, 0, -60);   /* west of the taxiway, clear of the aircraft's wing as it comes in */
@@ -353,10 +341,26 @@ function airport() {
     o.userData.fixed = true;   /* held on its mast */
   });
   sockMast.rotation.y = -Math.PI / 2;   /* the breeze off the sea blows it west, side on to the crowd */
+  /* The sock hangs limp until "Look toward the runway" is done, lifts during that look, and from then on streams out and flutters with the gusts (owner, 6 December
+     2026: "the windsock is not showing any movement.. much less animating to this dialogue"). lift: 0 limp .. 1 full; the frame loop calls Q.tickers every frame. */
+  let lift = 0;
+  const setSock = (t = 0) => {
+    const sway = Math.sin(t * 1.3) * 0.5 + Math.sin(t * 0.37 + 1) * 0.5;
+    sockPivot.rotation.x = 1.25 * (1 - lift) + (Math.sin(t * 4.1) * 0.05 + Math.sin(t * 1.7) * 0.06) * lift + Math.sin(t * 2.2) * 0.03 * (1 - lift);
+    sockPivot.rotation.y = sway * (0.1 * lift + 0.04);
+    sockPivot.rotation.z = Math.sin(t * 5.3) * 0.03 * lift;
+  };
   Q.reveal.horizon = (k) => {
     const u = Math.max(0, Math.min(1, +k / 0.8));
-    sockPivot.rotation.x = 1.25 * (1 - u * u * (3 - 2 * u)) + (k > 0 && k < 1 ? Math.sin(+k * 30) * 0.04 : 0);
+    lift = u * u * (3 - 2 * u);
+    setSock(performance.now() / 1000);
   };
+  Q.show = (api) => {
+    lift = api.S.stage >= 46 ? 1 : 0;
+    setSock(performance.now() / 1000);
+  };
+  (Q.tickers ||= []).push((t) => setSock(t));
+  setSock(0);
   let i = 0;
   for (let row = 0; row < 7; row++)
     for (let col = 0; col < 16; col++) {
@@ -422,6 +426,7 @@ export const BUILDERS = {
   memory,
   downtown: () => downtown(KIT),
   parade: () => parade(KIT),
+  ride: () => ride(KIT),
   road: () => palisadoesRoad(KIT),
   airport,
   lane: () => lane(KIT),

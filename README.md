@@ -20,7 +20,7 @@ Educational 3D history games for the web, for children aged 6 and up and for adu
 | **Windrush: Two Places Called Home**: a fictional family between Jamaica and England, 1948 to 2018, eight chapters | `games/windrush/` | live; awaits independent review | `docs/games/windrush.md` |
 | **Wax and Bass: Kingston's Sound**: Pearl follows a Kingston lane's sound system and a record from 1950 to today, seven chapters | `games/soundsystem/` | Preview; gameplay review and voices in progress | `docs/games/soundsystem.md` |
 | **Kendal 1957**: Jamaica's railway and the Kendal train crash, seven chapters | `games/kendal/` | live; being polished | `docs/games/kendal.md` |
-| **The Emperor's Arrival, 1966**: Ruth, a fictional Kingston girl, at Haile Selassie I's arrival, six chapters | `games/selassie/` | live; not yet reviewed | `docs/games/selassie.md` |
+| **The Emperor's Arrival, 1966**: Ruth, a fictional Kingston girl, at Haile Selassie I's arrival, five chapters | `games/selassie/` | live; not yet reviewed | `docs/games/selassie.md` |
 | **Air Jamaica**: a fictional family and the national airline, from the first flight (1 April 1969) to the last (30 April 2010), six chapters | `games/air-jamaica/` | live since 25 November 2026; all chapters playable, checks pass; the owner still to judge the planes' noses | `docs/games/air-jamaica.md` |
 | **Eventide Home, 1980**: the Eventide Home in Kingston and the fire | `games/eventide/` | live; early | `docs/games/eventide.md` |
 | **Tivoli** (Mature 13+): Tivoli Gardens, West Kingston, from the 1960s to today, with May 2010 at the centre | `games/tivoli/` | live; early, some stand-in poses; the hardest subject here | `docs/games/tivoli.md` |
