@@ -74,7 +74,7 @@ export function crowd57(n, seed, area, { anims = ['Idle', 'Talk1', 'Talk2', 'Lau
       else if (k < 0.8) out.push({ props: r() < 0.25 ? [['RightHand', 'suitcase']] : undefined, base: 'man_shirt', hat: r() < 0.6 ? 'Hat' : false, tint: { Shirt: 0xf4f0e6, Breeches: pick(TROUS), Waistcoat: pick(DARK), Hat: pick([0xc2a45c, 0x5a5248, 0xcdb372, 0x4a4036]), Tie: pick([0x9a2a2a, 0x2a3a5a, 0x2a2a2a]), Shoes: 0x15110e }, hide: r() < 0.5 ? ['Waistcoat'] : [], ...at });
       else out.push({ base: 'man_elder', hat: pick(['Hat', 'Hat', false]), tint: { Shirt: 0xf4f0e6, Breeches: pick(TROUS), Waistcoat: pick(DARK), Hat: pick([0x5a5248, 0x6a6458]), Shoes: 0x15110e }, ...at }); }
     const e = out[out.length - 1], me = sig(e);
-    if (attempt < 14 && out.slice(0, -1).some((o) => Math.hypot(o.x - e.x, o.z - e.z) < 9 && same(sig(o), me))) { if (e.base === 'girl') girls++; out.length = mark; continue; }   /* a copy of someone close by: roll again */
+    if (attempt < 14 && out.slice(0, -1).some((o) => { const d = Math.hypot(o.x - e.x, o.z - e.z); return d < 0.85 || (d < 9 && same(sig(o), me)); })) { if (e.base === 'girl') girls++; out.length = mark; continue; }   /* standing in someone (under 85 cm), or a copy of someone close by: roll again */
     if (e.props) e.anim = 'Idle';   /* a hand that holds a suitcase or a hamper does not wave, clap or point: the case swung through the body */
     break;
   }
