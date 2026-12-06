@@ -11,3 +11,41 @@ export function applyClothFixes(body, fixes) {
     pa.needsUpdate = true; if (g.boundingSphere) g.computeBoundingSphere(); });
   return n;
 }
+
+/* Smooth the open edges of garments (6 December 2026, audit F-27: jagged jacket, coat and lapel edges in Garvey, Port Royal, Tivoli, Nanny Town and Kendal, worst 70 mm).
+   An open edge (a hem, a jacket front, a collar rim, a skirt's top) tears into teeth when one point of it is sent after the arm and the next after the chest. Rebuilding every body
+   needs Blender; this evens the skin weights of each edge point with its two neighbours along the edge, at load time, once per shared geometry. Standing in the bind pose nothing
+   moves (skinning is the identity there), so only posed cloth changes. `?norelax` in the address turns it off, to compare. */
+/* only the outer garments whose edges the cloth audit found torn into teeth: a shirt, waistcoat or skirt edge is left alone, as it sits under or against other cloth and moves with it (smoothing every edge made shirts show through waistcoats) */
+const OUTER = /^(Jacket|Lapels|Coat|CoatButtons|VestPouch)$/;
+export function relaxRims(root, passes = 2) {
+  if (!root || (typeof location !== 'undefined' && /[?&]norelax\b/.test(location.search))) return 0;
+  let changed = 0;
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || !OUTER.test(o.material && o.material.name || '') || o.geometry.userData.rimRelaxed) return;
+    const g = o.geometry; g.userData.rimRelaxed = true;
+    const pa = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index; if (!pa || !si || !sw || !idx) return;
+    const n = pa.count, I = idx.array; let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = k === 0 ? pa.getX(i) : k === 1 ? pa.getY(i) : pa.getZ(i); if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+    const q = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2e4 || 1, key = new Map(), canon = new Int32Array(n);   /* seams split by the file format are joined by position */
+    for (let i = 0; i < n; i++) { const k = Math.round(pa.getX(i) / q) + ',' + Math.round(pa.getY(i) / q) + ',' + Math.round(pa.getZ(i) / q); if (!key.has(k)) key.set(k, i); canon[i] = key.get(k); }
+    const ec = new Map(), add = (a, b) => { a = canon[a]; b = canon[b]; if (a === b) return; const k = a < b ? a + ',' + b : b + ',' + a; ec.set(k, (ec.get(k) || 0) + 1); };
+    for (let t = 0; t < I.length; t += 3) { add(I[t], I[t + 1]); add(I[t + 1], I[t + 2]); add(I[t + 2], I[t]); }
+    const nb = new Map(); for (const [k, c] of ec) { if (c !== 1) continue; const [a, b] = k.split(',').map(Number); (nb.get(a) || nb.set(a, []).get(a)).push(b); (nb.get(b) || nb.set(b, []).get(b)).push(a); }
+    const rim = [...nb].filter(([, l]) => l.length === 2); if (!rim.length) return;
+    const W = new Map(); const read = (v) => { const m = new Map(); for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > 0) m.set(si.getComponent(v, k), (m.get(si.getComponent(v, k)) || 0) + w); } return m; };
+    for (const [v] of rim) W.set(v, read(v)); for (const [, l] of rim) for (const u of l) if (!W.has(u)) W.set(u, read(u));
+    for (let p = 0; p < passes; p++) {
+      const next = new Map();
+      for (const [v, l] of rim) { const m = new Map(); const put = (src, f) => { for (const [b, w] of src) m.set(b, (m.get(b) || 0) + w * f); };
+        put(W.get(v), 0.5); put(W.get(l[0]), 0.25); put(W.get(l[1]), 0.25); next.set(v, m); }
+      for (const [v, m] of next) W.set(v, m);
+    }
+    const rimSet = new Set(rim.map(([v]) => v)), done = new Set();
+    for (let i = 0; i < n; i++) { const c = canon[i]; if (!rimSet.has(c)) continue;
+      const top = [...W.get(c)].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((s, x) => s + x[1], 0) || 1;
+      for (let k = 0; k < 4; k++) { const e = top[k]; si.setComponent(i, k, e ? e[0] : 0); sw.setComponent(i, k, e ? e[1] / sum : 0); } done.add(c); }
+    si.needsUpdate = true; sw.needsUpdate = true; changed += done.size;
+  });
+  return changed;
+}
