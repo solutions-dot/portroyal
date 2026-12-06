@@ -149,3 +149,29 @@ export function unwindForearm(W, take, side, keepDeg = 20) {
   const qf2 = expQ(mul(fa2, -m)); for (const j of [el, wr]) W.q[j] = qmul(qf2, W.q[j]);
   return m * 180 / Math.PI;
 }
+
+/* Standing straighter (owner rule 12: people stand straight). Some styles bend the whole back far forward (100STYLE's "Old" leans about 45 degrees and looks at the
+   floor). uprightTurns() measures the clip's mean lean, the line from the hips to the head against straight up, in the body's own front-back plane only (a lean to the
+   side is left), and returns the turn that takes away `share` of it, spread evenly over the four chest joints so the back unbends along its length.
+   straighten() applies it to one frame: each joint turns its own part of the body about itself. The sway and every movement of the performer stay; only the
+   mean bend is less. */
+const SPINE = ['Chest', 'Chest2', 'Chest3', 'Chest4'];   /* not the neck: the head keeps the performer's own angle to the chest (turning the neck too tipped the face to the sky) */
+export function uprightTurns(take, frames, poseOf, share) {
+  const hips = jointIndex(take, 'Hips'), head = jointIndex(take, 'Head'), lh = jointIndex(take, 'LeftHip'), rh = jointIndex(take, 'RightHip'); let acc = 0, n = 0, side0 = null;
+  for (const f of frames) { const W = poseOf(f), side = norm(sub(W.p[lh], W.p[rh])), d = sub(W.p[head], W.p[hips]), dp = sub(d, mul(side, dot(d, side)));   /* into the front-back plane */
+    const up = [0, 1, 0], upp = norm(sub(up, mul(side, dot(up, side)))); acc += Math.atan2(dot(cross(norm(dp), upp), side), dot(norm(dp), upp)); n++; side0 = side0 || side; }
+  const lean = n ? acc / n : 0, joints = SPINE.map((nm) => jointIndex(take, nm)).filter((j) => j >= 0);   /* signed about the body's left-right line */
+  const U = { leanDeg: lean * 180 / Math.PI, each: lean * share / joints.length, joints };
+  /* a turn at a chest joint moves the head line by less than itself (the body below the joint stays), so the amount is found by measuring: a few secant steps */
+  if (share && frames.length) { const after = (e) => uprightTurns(take, frames, (f) => { const W = poseOf(f); straighten(W, take, { ...U, each: e }); return W; }, 0).leanDeg * Math.PI / 180;
+    const want = lean * (1 - share); let e0 = 0, r0 = lean - want, e1 = U.each, r1 = after(e1) - want;
+    for (let k = 0; k < 6 && Math.abs(r1) > 1e-3; k++) { const e2 = e1 - r1 * (e1 - e0) / ((r1 - r0) || 1e-9); e0 = e1; r0 = r1; e1 = e2; r1 = after(e1) - want; }
+    U.each = e1; U.afterDeg = (r1 + want) * 180 / Math.PI; }
+  return U;
+}
+export function straighten(W, take, U) {
+  if (!U || !U.each) return; const lh = jointIndex(take, 'LeftHip'), rh = jointIndex(take, 'RightHip');
+  for (const j of U.joints) { const side = norm(sub(W.p[lh], W.p[rh])), q = expQ(mul(side, U.each)), c = W.p[j];
+    for (let k = 0; k < take.joints.length; k++) { let p = k, under = false; while (p >= 0) { if (p === j) { under = true; break; } p = take.joints[p].parent; } if (!under) continue;
+      W.q[k] = qmul(q, W.q[k]); if (k !== j) W.p[k] = add(c, qrot(q, sub(W.p[k], c))); } }
+}

@@ -122,3 +122,13 @@ test('mocap: forearm twist past the kept amount moves up into the upper arm, and
   assert.ok(qangle(W.q[wr], hand) < 1, 'the hand ends as it was');
   assert.equal(unwindForearm(W, t, 'Left', 20), 0, 'run again, there is nothing left to move');
 });
+
+test('mocap: upright takes away the asked share of a forward lean, and only that', async () => {
+  const { uprightTurns, straighten } = await import('../tools/anims/mocap/clear.mjs');
+  /* the back bent forward 30 degrees at the first chest joint (x is the body's left-right line in this skeleton) */
+  const t = parseBvh(take({ rot: (f, n) => (n === 'Chest' ? [0, 30, 0] : hang(f, n)) })), frames = [20, 40, 60], P = (f) => pose(t, f, 0.01);
+  const lean = uprightTurns(t, frames, P, 0).leanDeg, U = uprightTurns(t, frames, P, 0.7);
+  assert.ok(Math.abs(lean) > 20, `the test pose leans ${lean} degrees`);
+  const after = uprightTurns(t, frames, (f) => { const W = P(f); straighten(W, t, U); return W; }, 0).leanDeg;
+  assert.ok(Math.abs(after - lean * 0.3) < 1.5, `lean ${lean.toFixed(1)} became ${after.toFixed(1)}, not ${(lean * 0.3).toFixed(1)}`);
+});

@@ -160,6 +160,27 @@ The other commands:
 
 100STYLE has no turn on the spot (every turn is taken walking), so planted turns stay the Mixamo `TurnL` and `TurnR`. Every pilot clip is a candidate: the owner judges them by eye before any is approved.
 
+## Batch 2 (6 December 2026)
+
+The owner chose these from the 100STYLE styles (`manifests/locomotion-batch2.json`, every one a candidate):
+
+| Clip | From | What it is | Looked at on |
+|---|---|---|---|
+| McIdleOld, McWalkOld | Old_ID 1220 to 1490, Old_FW 10678 to 10782 | an old person standing and walking slowly (0.26 m/s), short steps | woman_elder |
+| McIdleStickL, McWalkStickL, McWalkStickR | WalkingStickLeft_ID 1280 to 1520, WalkingStickLeft_FW 802 to 970, WalkingStickRight_FW 2267 to 2357 | standing and walking on a stick; the stick is a prop the game must add to the hand | man_elder |
+| McHurry | Rushed_FW 430 to 475 | hurrying, a quick light jog (2.3 m/s) | woman57 |
+| McWalkDark | InTheDark_FW 9098 to 9168 | feeling the way in the dark, arms out in front | Galdy |
+| McWalkBalance | Balance_FW 8875 to 9006 | balancing along a narrow path or plank, arms out | man_work |
+| McWalkMarch | March_FW 6130 to 6192 | a soldier's march | Port Royal's soldier |
+| McSkip | Skip_FW 580 to 664 | a child's skip | Kendal's girl |
+
+Notes from the checks:
+- **Old leaned too far.** The performer's "old" bends the back 31 to 40 degrees and looks at the floor, against owner rule 12. A new manifest key, `upright`, takes away a share of the back's mean forward lean, spread over the four chest joints, with the amount measured until it is exact (`clear.mjs`, `uprightTurns`, `straighten`; tested). The neck is left alone, or the face tips to the sky. Old uses `upright: 0.7`: 31.5 degrees became 9.4 in the walk and 40.4 became 12.2 in the idle.
+- **The stick clips** use `hands: "Run"`, a closed hand for the stick. On Galdy the free hand went into the coat skirt, so they keep the hands a wider 0.19 m from the thighs, and 0.21 m in the idle. After that the hands are clear on every body except man_suit's long cuffs.
+- **Rushed** has no straight stretch at a walk, because the room was small and the performer turns every two metres. So it is a short jog, not a fast walk.
+- **McWalkDark may read as a zombie** to a child: both arms straight out, wrists hanging. The owner should judge it.
+- Joints and palms: every clip sits within the range of our hand-made clips. The dark and balance walks hold the palms down, as they should. McHurry straightens the elbow 13 degrees past straight at most.
+
 ## Next, after the audit
 
 1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).
