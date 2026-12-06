@@ -69,6 +69,9 @@ export function hideCovered(root, list) {
   if (list._double) root.traverse((o) => { if (o.isSkinnedMesh && list._double.includes(o.name) && o.material) o.material.side = 2; });   /* "_double": a hanging garment drawn from both sides, where it folds over itself in a stride (the fold showed a hole onto the legs: Amy Jacques Garvey's skirt, 6 December 2026). 2 is THREE.DoubleSide */
   root.traverse((o) => { if (!o.isSkinnedMesh || !list[o.name] || !Array.isArray(list[o.name]) || o.geometry.userData.hidCovered) return; const g = o.geometry, idx = g.index; if (!idx) return; g.userData.hidCovered = true;
     const hide = new Set(list[o.name]), I = idx.array, keep = [];
+    if (/^(Face|Body|Skin|base|Head)/.test(o.name) && o.skeleton && g.attributes.skinIndex) {   /* skin bound to the head or neck is never hidden: a hat comes off indoors and a collar opens, and the hole showed (Benning's neck, seen on the sheet, 6 December 2026) */
+      const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, B = o.skeleton.bones;
+      for (const v of [...hide]) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > bw) { bw = w; bi = si.getComponent(v, k); } } if (/Head|Neck/.test((B[bi] || {}).name || '')) hide.delete(v); } }
     for (let t = 0; t < I.length; t += 3) { if (hide.has(I[t]) || hide.has(I[t + 1]) || hide.has(I[t + 2])) { gone++; continue; } keep.push(I[t], I[t + 1], I[t + 2]); }
     if (keep.length !== I.length) { g.userData.fullIndex = Uint32Array.from(I); g.setIndex(keep); for (const k of ['clSamples', 'clEdges', 'clAdj']) delete g.userData[k]; } });
   return gone;
