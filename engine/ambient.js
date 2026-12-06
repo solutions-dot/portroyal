@@ -112,7 +112,7 @@ export function createAmbient(opts = {}) {
     return true;
   }
   function routeTo(n, g) {
-    const a = n.amb, rr = a.r * 0.8 - 0.04, from = [n.x, n.z]; let r = (O.walls && O.walls.length) ? walkRoute(from, g, O.walls, rr, O.bounds) : [g.slice()]; if (!r.length) return null;   /* a little narrower than a step (a.r * 0.8), so someone who stopped against a wall can still set off */
+    const a = n.amb, rr = a.r * 0.8 - 0.04, from = [n.x, n.z]; let r = (O.walls && O.walls.length) ? walkRoute(from, g, O.walls, a.r * 0.8 + 0.01, O.bounds) : [g.slice()]; if (!r.length && O.walls && O.walls.length) r = walkRoute(from, g, O.walls, rr, O.bounds); if (!r.length) return null;   /* first a route as wide as a step needs (the walker below keeps a.r * 0.8 from every wall: a route planned narrower led a banana carrier into a 38 cm gap she could not pass, Kendal, 6 December 2026); only if there is none, the narrower one */   /* a little narrower than a step (a.r * 0.8), so someone who stopped against a wall can still set off */
     let p = from; for (const q of r) { if (!lineFree(p, q, rr)) return null; p = q; } return r.map((q) => q.slice());
   }
 
@@ -561,6 +561,8 @@ export function ambientCheck(life, opts = {}) {
       /* story: standing on a story path or next to a story person */
       const onPath = v < 0.05 && (onKeepOff(K(), n.x, n.z, 0) || storyP().some((o) => o && Math.hypot(o.x - n.x, o.z - n.z) < 1.0));
       if (onPath) { s.keepT += dt; if (s.keepT > 1) lines.add(`story: ${name(n)} (${a.kind}${a.st ? ', ' + a.st : ''}) stands on a story path or by a story person at ${fmt(n.x, n.z)}`); } else s.keepT = 0;
+      /* stuck: on the way somewhere and not moving (Kendal, 6 December 2026: a banana carrier stood a minute on her path, boxed in by new walls round a crate and her pile) */
+      if ((a.st === 'walk' || a.st === 'stuck') && v < 0.05) { s.stuckT = (s.stuckT || 0) + dt; if (s.stuckT > 15) lines.add(`stuck: ${name(n)} has stood still on the way for 15 s at ${fmt(n.x, n.z)} (a wall or a person blocks the route)`); } else s.stuckT = 0;
       /* empty carry: a carrying clip with nothing shown (owner, 6 December 2026: navvies and banana carriers walked back with carry arms and empty hands) */
       const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && act.getEffectiveWeight() > 0.5 && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry at ${fmt(n.x, n.z)}`);
       s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn;
