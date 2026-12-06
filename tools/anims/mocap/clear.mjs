@@ -2,8 +2,8 @@
 
    A captured performer wore a tight suit, so their hands brush the thighs, the belly and the small of the back. Our people wear coats, coat skirts, breeches, jackets
    and skirts, and those hands went into the cloth. The engine's hand guard (engine/anim.js lapHands) then bends each elbow until the fingers come out, and a bent
-   elbow turns the palm forward: the hands look splayed. Here the whole arm is turned at the shoulder instead, by just enough to bring the middle of the palm and the
-   fingertips outside a cloth line round the body: out to the side past a thigh, forward past the belly, back past the seat of a coat. The elbow, the wrist and the
+   elbow turns the palm forward: the hands look splayed. Here the whole arm is turned at the shoulder instead, by just enough to bring the middle of the palm, the
+   fingertips and the thumb outside a cloth line round the body: out to the side past a thigh, forward past the belly, back past the seat of a coat. The elbow, the wrist and the
    palm keep every turn the performer gave them, and the guard finds nothing to do. The turn is eased over time, so the arm never jumps.
 
    The cloth line:
@@ -32,11 +32,13 @@ function joints(take) {
   return { legs: ['Left', 'Right'].map((S) => ({ hip: J(S + 'Hip'), knee: J(S + 'Knee') })), chest: J('Chest4'),
     arm: Object.fromEntries(['Left', 'Right'].map((S) => [S, { sh: J(S + 'Shoulder'), wr: J(S + 'Wrist') }])) };
 }
-/* the hand's test points with the arm turned by quaternion q about the shoulder: the middle of the palm and the fingertips */
+/* the hand's test points with the arm turned by quaternion q about the shoulder: the middle of the palm, the fingertips and the thumb's tip. The capture has no
+   fingers; in its rest pose (a T-pose, palms down) the thumb lies a third of the way down the hand and stands forward of it, toward +z for either hand, a little below */
+const THUMB = [0, -1.5, 5];   /* cm, in the wrist's rest axes, past a third of the hand */
 function handPts(W, take, J, side, q) {
-  const A = J.arm[side], sh = W.p[A.sh], end = (take.joints[A.wr].end || [0, 0, 0]).map((x) => x * W.scale);
-  const wr = add(sh, qrot(q, sub(W.p[A.wr], sh))), tip = qrot(qmul(q, W.q[A.wr]), end);
-  return [add(wr, mul(tip, 0.45)), add(wr, tip)];
+  const A = J.arm[side], sh = W.p[A.sh], end = (take.joints[A.wr].end || [0, 0, 0]).map((x) => x * W.scale), wq = qmul(q, W.q[A.wr]);
+  const wr = add(sh, qrot(q, sub(W.p[A.wr], sh))), tip = qrot(wq, end), th = qrot(wq, add(mul(end, 0.35), THUMB.map((x) => x * 0.01)));
+  return [add(wr, mul(tip, 0.45)), add(wr, tip), add(wr, th)];
 }
 /* the deepest point inside the cloth line, and which way is out: { depth, out } in the take's metres (depth 0 when clear) */
 function worst(W, J, pts, o) {
