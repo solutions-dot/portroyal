@@ -1,7 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { draw } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
+import { draw, LOOK } from '../../../engine/look.js';   /* light from the sky and soft shading in corners */
 import { addRecap } from '../../../engine/recap.js';
 import { produceBasket } from '../../../engine/produce.js';   /* market baskets heaped with produce (moved to the engine, 23 November 2026) */   /* three things you learned, on the last card */
 import { playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';
@@ -276,7 +276,8 @@ scene.fog = new THREE.Fog(HAZE, 70, 900);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 3000);
 camera.rotation.order = 'YXZ';
 
-const hemi = new THREE.HemisphereLight(0xeef5ff, 0xc9b08c, 2.8); scene.add(hemi);
+const TOWN_HEMI = 2.8;   /* the town's sky light: setPlace puts it back after a visit indoors (it was a second, older 2.3 there) */
+const hemi = new THREE.HemisphereLight(0xeef5ff, 0xc9b08c, TOWN_HEMI); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d8, 2.6); sun.position.set(-0.35, 1, 0.75); scene.add(sun);
 const SH = sunShadow(renderer, sun, { phone: matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600 });   /* real sun shadows in the town on desktop (engine/sunshadow.js, automatic: SH.tick before drawing); none indoors */
 
@@ -526,10 +527,10 @@ function buildTavern() {
   cur = scene;
 }
 function setPlace(p) { exitsReset();
-  state.place = p; const inside = p !== 'out', home = p === 'in' ? indoor : p === 'ware' ? wareG : scene;
+  state.place = p; const inside = p !== 'out'; LOOK.indoors = inside; const home = p === 'in' ? indoor : p === 'ware' ? wareG : scene;
   for (const c of scene.children) { if (c.isLight) continue; if (c === indoor) c.visible = p === 'in'; else if (c === wareG) c.visible = p === 'ware'; else if (c === afterG || c === yardG) c.visible = false; else c.visible = !inside || (p === 'ware' && c.userData.far === true); }
   home.add(abba); abba.visible = p !== 'ware'; if (galdy) home.add(galdy);
-  hemi.intensity = inside ? 0.5 : 2.3 * (SH.on ? 0.85 : 1); sun.intensity = inside ? 1.5 : 2.6 * (SH.on ? 1.15 : 1); SH.enable(!inside); if (p === 'in') sun.position.set(0.3, 0.75, 1); else if (p === 'ware') sun.position.set(1, 0.7, 0.2); else sun.position.set(-0.35, 1, 0.75);
+  hemi.intensity = inside ? 0.5 : TOWN_HEMI * (SH.on ? 0.85 : 1); sun.intensity = inside ? 1.5 : 2.6 * (SH.on ? 1.15 : 1); SH.enable(!inside); if (p === 'in') sun.position.set(0.3, 0.75, 1); else if (p === 'ware') sun.position.set(1, 0.7, 0.2); else sun.position.set(-0.35, 1, 0.75);
   fireLight.intensity = p === 'in' ? 16 : 0; lamp.intensity = p === 'in' ? 9 : 0; if (wLamp) wLamp.intensity = p === 'ware' ? 14 : 0;
   if (p === 'in') { ABBA.x = 9999; ABBA.z = 0; abba.visible = false; }   /* Abba stays at the door outside; Hannah serves inside */ else if (p === 'ware') { ABBA.x = 9999; ABBA.z = 0; } else { ABBA.x = -4.15; ABBA.z = -S + 1.45; abba.position.set(ABBA.x, 0.12, ABBA.z); }
   abba.rotation.y = 0;
@@ -727,8 +728,9 @@ function setGoal() {
   else if (state.place === 'out' && !state.ate) g = 'Go into the tavern. The door is next to Abba.';
   else if (!state.ate) g = 'Ask Hannah for some stew.';
   else if (foundCount() < FINDS.length) g = 'Find 4 things in the tavern. Found: ' + foundCount() + ' of ' + FINDS.length + '.';
-  else if (!state.unlocked.includes('morgan')) g = 'Talk to old Ned at the table. He has a story.';
-  else if (!state.unlocked.includes('forts')) g = 'Walk to Fort Charles, along the beach past the houses.';
+  else if (!state.unlocked.includes('morgan') && !state.nedLater) g = 'Talk to old Ned at the table. He has a story.';
+  else if (!state.unlocked.includes('forts')) g = 'Walk to Fort Charles, along the beach past the houses.';   /* also the next goal when you say "Another time" to Ned's story */
+  else if (!state.unlocked.includes('morgan')) g = 'Go back to old Ned. His story is still waiting.';
   else g = 'You have finished the first part. Open Chapters for the next part of the story.';
   if (g !== goalText) { goalText = g; showGoal(); }
   if (state.ate && foundCount() === FINDS.length && state.unlocked.includes('forts') && !state.done) { state.done = true; setTimeout(() => toast('Well done! Your journal now has ' + state.unlocked.length + ' pages.'), 3800); { const g = navGen; setTimeout(() => nextChapterCard(0, 0, g), 5200); } }
@@ -1820,7 +1822,7 @@ ACTIONS.push(
   { label: 'Talk to old Ned', r: 2.4, where: () => state.place === 'in' && people.ned && people.ned.parent && [TAV.ned[0], TAV.ned[1]], go: () => {
       if (state.unlocked.includes('morgan')) { startConvo(NED_AGAIN, setGoal); return; }
       let chose = 'yes'; const c = NED.map((st) => st.choices ? { ...st, choices: [{ t: 'Tell me the story', ok: true }, { t: 'Maybe another time', ok: true }] } : st);
-      startConvo(c.slice(0, 4), () => card('Ned’s story', ['In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbStart(); } }, { t: 'Another time', go: hideCard }])); } });
+      startConvo(c.slice(0, 4), () => card('Ned’s story', ['In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbStart(); } }, { t: 'Another time', go: () => { hideCard(); state.nedLater = true; setGoal(); } }])); } });
 speakerModel = ((orig) => (who) => who === 'Ned' ? people.ned : who === 'Will' ? people.buc1 : who === 'Jack' ? people.buc2 : who === 'Henry Morgan' ? people.morgan : who === 'The gunner' ? people.gunner : orig(who))(speakerModel);
 
 /* ---------- Fort Charles ---------- */
