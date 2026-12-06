@@ -150,6 +150,19 @@ function world(bg) {
       const al = mid.clone().sub(w).normalize(), side = P('HandIndex1').sub(P('HandPinky1')); side.addScaledVector(al, -side.dot(al)).normalize(); const nrm = new THREE.Vector3().crossVectors(al, side);
       const d = tip.sub(w); acc[0] += d.dot(al) / L; acc[1] += d.dot(side) * 100; acc[2] += d.dot(nrm) * 100; acc[3] += L * 100; k++; }
     act.stop(); mx.uncacheRoot(m); seek(T); return { name, along: +(acc[0] / k).toFixed(3), thumbSide: +(acc[1] / k).toFixed(2), normal: +(acc[2] / k).toFixed(2), handCm: +(acc[3] / k).toFixed(1) }; };
+  /* which way each palm faces over a clip: `up` is how far the palm turns to the sky (1 straight up), `away` how far it turns from the body's middle (1 straight out),
+     and `back` the wrist bent back (the back of the hand toward the forearm's back), in degrees. Worst moments, per hand. */
+  window.__palm = (name, fps = 30) => { const c = baked.find((x) => x.name === name) || lib.find((x) => x.name === name); if (!c) return { error: 'no clip ' + name };
+    const mx = new THREE.AnimationMixer(m), act = mx.clipAction(c); act.play(); const P = (n) => bone(n).getWorldPosition(new THREE.Vector3()), out = {};
+    for (const S of ['Left', 'Right']) out[S] = { up: [-1, 0], away: [-1, 0], back: [0, 0] };
+    for (let t = 0; t <= c.duration + 1e-6; t += 1 / fps) { act.time = Math.min(t, c.duration - 1e-4); mx.update(0); m.updateMatrixWorld(true);
+      const hipsQ = bone('Hips').getWorldQuaternion(new THREE.Quaternion()), rt = new THREE.Vector3(-1, 0, 0).applyQuaternion(hipsQ);   /* toward the body's right */
+      for (const S of ['Left', 'Right']) { const w = P(S + 'Hand'), al = P(S + 'HandMiddle1').sub(w).normalize(), side = P(S + 'HandIndex1').sub(P(S + 'HandPinky1')); side.addScaledVector(al, -side.dot(al)).normalize();
+        const n = new THREE.Vector3().crossVectors(side, al).multiplyScalar(S === 'Left' ? -1 : 1), med = rt.clone().multiplyScalar(S === 'Left' ? 1 : -1), o = out[S], tt = +t.toFixed(2);
+        if (n.y > o.up[0]) o.up = [+n.y.toFixed(2), tt]; if (-n.dot(med) > o.away[0]) o.away = [+(-n.dot(med)).toFixed(2), tt];
+        const fa = w.clone().sub(P(S + 'ForeArm')).normalize(), b = Math.asin(Math.max(-1, Math.min(1, fa.dot(n)))) * 180 / Math.PI;   /* the hand's line against the forearm, toward the back of the hand */
+        const back = Math.acos(Math.max(-1, Math.min(1, al.dot(fa)))) * 180 / Math.PI * (al.dot(n) < fa.dot(n) ? 1 : -1); if (back > o.back[0]) o.back = [+back.toFixed(1), tt]; void b; } }
+    act.stop(); mx.uncacheRoot(m); seek(T); return { name, ...out }; };
   window.__meshes = () => { const l = []; m.traverse((o) => { if (o.isMesh) l.push(`${o.name}${o.isSkinnedMesh ? ' (skinned)' : ''} ${o.material.name || ''} ${o.geometry.attributes.position.count}`); }); return l; };
   /* hands inside the clothes, measured on the posed body: each hand's knuckles (the wrist bone sits inside the sleeve by design) and five fingertips against the posed cloth (skinned) around them.
      A point counts as inside when the nearest cloth vertex within 8 cm has its outward normal pointing away from the point by more than 3 mm.

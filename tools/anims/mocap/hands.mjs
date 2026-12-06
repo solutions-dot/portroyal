@@ -12,6 +12,9 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { readFileSync } from 'node:fs';
 
 export const HAND = /^mixamorig:?(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)1$/;
+/* finger joints 2 and 3: no library clip drives them, and the engine curls them once per body (engine/anim.js curlFingers). The bake keyed them straight, which pinned
+   every finger straight over that curl (owner, 6 December 2026: "hands still look a bit crooked in some sections"), so their tracks are taken out */
+export const FINGER_TIP = /^mixamorig:?(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)[23]$/;
 export const handFor = (c) => c.hands || (c.action === 'run' ? 'Run' : 'Idle');
 
 async function io() { await MeshoptDecoder.ready; return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); }
@@ -32,6 +35,7 @@ export async function setHands(glb, which, library) {
     let n = 0; for (const c of a.listChannels()) { const name = c.getTargetNode().getName().replace(/^mixamorig:?/, ''), q = pose[name]; if (!q || c.getTargetPath() !== 'rotation') continue;
       const out = c.getSampler().getOutput(), v = new Float32Array(out.getCount() * 4); for (let i = 0; i < v.length; i += 4) v.set(q, i);
       c.getSampler().setOutput(doc.createAccessor().setType('VEC4').setArray(v).setBuffer(out.getBuffer())); n++; }   /* a new accessor each: an output may be shared with another channel */
-    said.push(`${a.getName()}: hand from ${src} (${n} joints)`); }
+    let cut = 0; for (const c of a.listChannels()) if (FINGER_TIP.test(c.getTargetNode().getName())) { const smp = c.getSampler(); c.dispose(); if (!smp.listParents().some((p) => p.propertyType === 'AnimationChannel')) smp.dispose(); cut++; }
+    said.push(`${a.getName()}: hand from ${src} (${n} joints; ${cut} finger-tip tracks taken out)`); }
   await IO.write(glb, doc); return said;
 }

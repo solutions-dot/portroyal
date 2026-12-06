@@ -101,7 +101,7 @@ The owner saw the run's hands look broken (6 December 2026: "the run ar 1:02 sec
 | Fault | Fix | Manifest key |
 |---|---|---|
 | The capture's wrist bent back as far as 57 degrees in the run | each hand is kept within 25 degrees of its forearm, eased at the limit | `wrist` (degrees, or false) |
-| The capture has no fingers, so they stayed flat and spread like a claw | each clip takes its knuckles from a library clip (`hands.mjs`): the plain Idle's relaxed hand, or the Run's loose fist for runs and for hands held behind the back | `hands` (a library clip) |
+| The capture has no fingers, so they stayed flat and spread like a claw | each clip takes its knuckles from a library clip (`hands.mjs`): the plain Idle's relaxed hand, or the Run's loose fist for runs and for hands held behind the back. The bake also keyed finger joints 2 and 3 straight, which pinned them over the engine's own curl (`curlFingers`), so those tracks are taken out, as no library clip has them | `hands` (a library clip) |
 | The palms faced backward or down, not toward the body | the forearm turns until the palm faces the body's middle, eased over 0.2 s, at most 80 degrees. The hand turns with it, never on its own wrist, which rolled the thumb up into the sleeve | `palm` (0 to 1, or false; false for hands held behind the back) |
 | The forearm alone twisted as much as 69 degrees behind the back, where hand-made clips stay near 20 | forearm twist past 20 degrees moves up into the upper arm, as the body does it (only while the elbow is nearly straight) | `unwind` (degrees kept, or false) |
 
