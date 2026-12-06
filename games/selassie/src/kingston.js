@@ -139,7 +139,16 @@ export function downtown(K) {
   /* the little flags Mum sewed: a tin of them standing on the table, and a row pinned along the shop front behind her, each stirring in the breeze (the owner: "here she says she saved little flags.. but i dont see them") */
   put(Q, K6.dressForm(), -5.85, 8.3, 0.3, rect(-5.85, 8.3, 0.5, 0.5));
   put(Q, K6.sewingMachine(), -5.85, 6.55, Math.PI / 2, null, 0.835);
-  for (let i = 0; i < 6; i++) put(Q, K6.wallFlag(i % 3 === 1 ? "jamaica" : "ethiopia", 0.9), -6.2, 4.4 + i * 1.15, Math.PI / 2, null, 1.8).scale.setScalar(0.55);   /* turned along the wall so the cloth faces the piazza */
+  /* the little flags she has sewn, standing in a crate beside the dress form: they stand on the floor, not on a wall that is not there (the audit found the wall brackets floating) */
+  const flagCrate = crate(0.55, 0x8a6a45);
+  for (let i = 0; i < 7; i++) {
+    const f = K6.handFlag(i % 3 === 1 ? "jamaica" : "ethiopia", 1.5);
+    f.position.set(-0.17 + (i % 4) * 0.115, 0.55, -0.12 + Math.floor(i / 4) * 0.2);
+    f.rotation.set((i - 3) * 0.05, (i - 3) * 0.3, (i % 3 - 1) * 0.06);
+    f.userData.rests = true;
+    flagCrate.add(f);
+  }
+  put(Q, flagCrate, -5.95, 10.7, 0.3, rect(-5.95, 10.7, 0.6, 0.6));
   put(Q, K6.clothRail(1.5), -5.95, 10.6, Math.PI / 2, rect(-5.95, 10.6, 0.55, 1.6));
   const pen = K6.pennants(8.5, 0.3);
   put(Q, pen, -4.0, 3.25, -Math.PI / 2, null, 2.84);
@@ -467,7 +476,7 @@ export function road(K) {
   (Q.tickers ||= []).push(flyGulls);
   // Kingston's waterfront across the water: long wharf sheds with low roofs and a few cranes, in front of the town
   for (let i = 0; i < 8; i++) {
-    const w = 26 + r() * 20, z = -118 + i * 31 + r() * 6;
+    const w = 14 + r() * 8, z = -118 + i * 31 + r() * 4;
     put(Q, K6.farBlock(w, 5.5, 10, [0xcfc6aa, 0xb7b09a, 0xd8cfb4][i % 3]), -160 + r() * 4, z, Math.PI / 2);
   }
   for (const z of [-60, 14, 74]) {
