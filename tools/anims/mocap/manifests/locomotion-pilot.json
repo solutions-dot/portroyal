@@ -204,7 +204,9 @@
           0.15
         ],
         "margin": 0.02
-      }
+      },
+      "palm": false,
+      "hands": "Run"
     },
     {
       "name": "McWalkNeutral",
@@ -276,7 +278,9 @@
           0.15
         ],
         "margin": 0.02
-      }
+      },
+      "palm": false,
+      "hands": "Run"
     },
     {
       "name": "McRunNeutral",

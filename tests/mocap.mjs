@@ -99,3 +99,26 @@ test('mocap: hands that hang into the clothes are turned out at the shoulder, an
   assert.ok(qangle(before[0], qmul(qinv(W.q[sh]), W.q[el])) < 1e-3 && qangle(before[1], qmul(qinv(W.q[el]), W.q[wr])) < 1e-3, 'the elbow and wrist keep their bend and turn');
   assert.deepEqual(W.q[0], hips, 'nothing above the shoulder moves');
 });
+
+test('mocap: an idle from a take with no hip position track stands at the take\'s standing height, not on the floor', () => {
+  const p = prepClip(parseBvh(take({ rot: hang, noPos: true })), SRC, clip());
+  assert.ok(Math.abs(p.hips[0][1] - p.stand) < 0.02 && p.stand > 0.9, `hips at ${p.hips[0][1]}, standing height ${p.stand}`);
+});
+
+test('mocap: the palm is turned to face the body, shared between the forearm and the hand', async () => {
+  const { palmTwist, twistForearm, FORE } = await import('../tools/anims/mocap/clear.mjs');
+  const t = parseBvh(take({ rot: (f, n) => (/LeftWrist/.test(n) ? [0, 50, 0] : hang(f, n)) })), W = pose(t, 30, 0.01), el = jointIndex(t, 'LeftElbow'), wr = jointIndex(t, 'LeftWrist');
+  const a = palmTwist(W, t, 'Left'), before = qangle(W.q[el], [0, 0, 0, 1]); assert.ok(Math.abs(a) > 0.3, `twist needed ${a}`);
+  twistForearm(W, t, 'Left', a); assert.ok(Math.abs(palmTwist(W, t, 'Left')) < 0.02, 'the palm now faces the body');
+  assert.ok(Math.abs(qangle(W.q[el], pose(t, 30, 0.01).q[el]) - Math.abs(a) * FORE * 180 / Math.PI) < 1, 'the forearm takes its share of the twist'); assert.ok(before >= 0);
+});
+
+test('mocap: forearm twist past the kept amount moves up into the upper arm, and a straight arm\'s hand stays where it was', async () => {
+  const { unwindForearm } = await import('../tools/anims/mocap/clear.mjs');
+  /* a hanging left arm, straight at the elbow, its forearm twisted 60 degrees about its own line (the bone runs along x in the rest pose) */
+  const t = parseBvh(take({ rot: (f, n) => (/LeftElbow/.test(n) ? [0, 60, 0] : hang(f, n)) })), W = pose(t, 30, 0.01), wr = jointIndex(t, 'LeftWrist'), hand = W.q[wr].slice();
+  const moved = unwindForearm(W, t, 'Left', 20);
+  assert.ok(Math.abs(Math.abs(moved) - 40) < 1, `moved ${moved} degrees, not 40`);
+  assert.ok(qangle(W.q[wr], hand) < 1, 'the hand ends as it was');
+  assert.equal(unwindForearm(W, t, 'Left', 20), 0, 'run again, there is nothing left to move');
+});

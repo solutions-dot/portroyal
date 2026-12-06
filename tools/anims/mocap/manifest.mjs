@@ -8,6 +8,10 @@
    action       review (a whole take, for side-by-side review only), idle, walk, run, turn, start, stop
    translation  game: the game moves the body and the clip plays in place; clip: the clip's own travel is kept (review, starts, stops)
    yaw          game: the game turns the body, so the clip's change of heading is taken out; clip: the clip turns the body (turns, review)
+   hands        the library clip whose finger pose the clip takes (default: Run for a run, Idle for the rest; hands.mjs)
+   palm         how much of the turn that brings each palm round to face the body is given (default 1; false keeps the capture's twist, as for hands behind the back)
+   unwind       the forearm twist (degrees) the forearm keeps; more is moved up into the upper arm (default 20; false keeps the capture's)
+   wrist        the most a hand may bend from its forearm, in degrees (default 25; false keeps the capture's wrists)
    clear        hands kept out of the clothes by turning each arm at the shoulder (tools/anims/mocap/clear.mjs); left out, the arms are as captured
    status       fixture and rejected never leave review; candidate goes into the staged pack only; approved may go into the shared library
    Every check returns plain lines; an empty list means the manifest may be imported. */
@@ -46,7 +50,11 @@ export function manifestProblems(M, { library = [] } = {}) {
     if (c.action === 'turn') { if (!isObj(c.turn) || !['left', 'right'].includes(c.turn.dir)) out.push(`clip ${n}: a turn says which way: "turn": { "dir": "left" } or "right"`); if (c.yaw !== 'clip') out.push(`clip ${n}: a turn keeps its own change of heading: "yaw": "clip"`); }
     else if (c.turn !== undefined) out.push(`clip ${n}: only a turn has "turn"`);
     if ((c.action === 'walk' || c.action === 'run') && c.loop && (c.translation !== 'game' || c.yaw !== 'game')) out.push(`clip ${n}: a looping ${c.action} is moved and turned by the game: "translation": "game", "yaw": "game"`);
-    if (c.clear !== undefined) { const k = c.clear; if (!isObj(k) || !(k.thigh > 0.05 && k.thigh < 0.4) || (k.margin !== undefined && !(k.margin >= 0 && k.margin < 0.1)) || (k.window !== undefined && !(k.window >= 0 && k.window <= 1)) || (k.max !== undefined && !(k.max > 0 && k.max <= 60)) || (k.body !== undefined && k.body !== false && !(Array.isArray(k.body) && k.body.length === 3 && k.body.every((x) => x > 0.05 && x < 0.4)))) out.push(`clip ${n}: "clear" is { "thigh": metres 0.05 to 0.4, "jacket": true|false, "margin": metres under 0.1, "body": [half width, front, back] metres or false, "window": seconds 0 to 1, "max": degrees up to 60 } (tools/anims/mocap/clear.mjs)`); }
+    if (c.clear !== undefined) { const k = c.clear; if (!isObj(k) || !(k.thigh > 0.05 && k.thigh < 0.4) || (k.margin !== undefined && !(k.margin >= 0 && k.margin < 0.1)) || (k.window !== undefined && !(k.window >= 0 && k.window <= 1)) || (k.hands !== undefined && !(k.hands >= 0 && k.hands < 0.2)) || (k.max !== undefined && !(k.max > 0 && k.max <= 60)) || (k.rate !== undefined && !(k.rate >= 30 && k.rate <= 1000)) || (k.body !== undefined && k.body !== false && !(Array.isArray(k.body) && k.body.length === 3 && k.body.every((x) => x > 0.05 && x < 0.4)))) out.push(`clip ${n}: "clear" is { "thigh": metres 0.05 to 0.4, "jacket": true|false, "margin": metres under 0.1, "body": [half width, front, back] metres or false, "window": seconds 0 to 1, "max": degrees up to 60, "rate": degrees a second 30 to 1000 } (tools/anims/mocap/clear.mjs)`); }
+    if (c.hands !== undefined && !(typeof c.hands === 'string' && (!library.length || lib.has(c.hands)))) out.push(`clip ${n}: "hands" names the library clip whose finger pose it takes (Idle, Run ...)`);
+    if (c.palm !== undefined && c.palm !== false && !(c.palm >= 0 && c.palm <= 1)) out.push(`clip ${n}: "palm" is the share of the turn toward the body to give, 0 to 1, or false`);
+    if (c.unwind !== undefined && c.unwind !== false && !(c.unwind >= 0 && c.unwind <= 90)) out.push(`clip ${n}: "unwind" is the forearm twist kept, 0 to 90 degrees, or false`);
+    if (c.wrist !== undefined && c.wrist !== false && !(c.wrist >= 5 && c.wrist <= 90)) out.push(`clip ${n}: "wrist" is the most the hand may bend from the forearm, 5 to 90 degrees, or false`);
     if (c.blend !== undefined && !(c.blend >= 0 && c.blend <= 1)) out.push(`clip ${n}: blend is the seconds of the loop join, 0 to 1`);
   }
   return out;

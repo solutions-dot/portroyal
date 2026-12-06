@@ -1,6 +1,6 @@
 /* tools/anims/mocap/review.mjs: build the review page and, optionally, record it.
      node tools/anims/mocap/review.mjs                       bundles build/mocap/review/ (open it as review.src.js says)
-     node tools/anims/mocap/review.mjs --mp4 <run> <Clip> [body=galdy] [game=port-royal] [mode=capture|game] [view=side|front|three|top] [zoom=1] [look=0.8] [from=0] [to=end] [fps=30] [out=...mp4]
+     node tools/anims/mocap/review.mjs --mp4 <run> <Clip> [body=galdy] [game=port-royal] [mode=capture|game] [view=side|front|back|three|top] [zoom=1] [look=0.8] [from=0] [to=end] [fps=30] [out=...mp4]
      node tools/anims/mocap/review.mjs --stills <run> <Clip> times=0.5,1,2 [...]   a contact sheet of those moments, both modes
      node tools/anims/mocap/review.mjs --verify <run> <Clip> [n=240] [out=...json]   handedness, facing and turns, measured (see window.__verify)
      node tools/anims/mocap/review.mjs --cloth <run> <Clip> [n=120] [mode=capture|game] [from=] [to=]   hands inside the clothes, measured (window.__cloth)
@@ -37,7 +37,7 @@ else if (want === 'mp4') {
   const times = (kv.times || '0,1,2').split(',').map(Number), dir = `build/mocap/review/stills-${clip}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   for (const md of (kv.modes || 'capture,game').split(',')) for (const t of times) { await p.evaluate(([x, y]) => window.__seek(x, y), [t, md]); await canvas.screenshot({ path: `${dir}/${md}-${t.toFixed(2).padStart(6, '0')}.png` }); }
   const files = readdirSync(dir).sort(), cols = times.length, out = kv.out || `${dir}.png`;
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap((f) => ['-i', `${dir}/${f}`]), '-filter_complex', `${files.map((_, k) => `[${k}:v]scale=${Math.round(W / 2)}:-1[v${k}]`).join(';')};${files.map((_, k) => `[v${k}]`).join('')}xstack=inputs=${files.length}:layout=${files.map((_, k) => `${(k % cols) ? Array.from({ length: k % cols }, () => 'w0').join('+') : '0'}_${Math.floor(k / cols) ? Array.from({ length: Math.floor(k / cols) }, () => 'h0').join('+') : '0'}`).join('|')}`, out], { stdio: 'inherit' });
+  const r = files.length === 1 ? spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${dir}/${files[0]}`, out]) : spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap((f) => ['-i', `${dir}/${f}`]), '-filter_complex', `${files.map((_, k) => `[${k}:v]scale=${Math.round(W / 2)}:-1[v${k}]`).join(';')};${files.map((_, k) => `[v${k}]`).join('')}xstack=inputs=${files.length}:layout=${files.map((_, k) => `${(k % cols) ? Array.from({ length: k % cols }, () => 'w0').join('+') : '0'}_${Math.floor(k / cols) ? Array.from({ length: Math.floor(k / cols) }, () => 'h0').join('+') : '0'}`).join('|')}`, out], { stdio: 'inherit' });
   console.log(r.status === 0 ? `wrote ${out}` : 'ffmpeg failed');
 }
 await b.close();

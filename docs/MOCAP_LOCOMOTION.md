@@ -61,6 +61,7 @@ To pin a new source, write it into the manifest with `"sha256": ""` and run `nod
   - `clip`: the clip keeps its own travel and turn (turns, starts, stops, review).
 - **status**: fixture and rejected never leave review. A candidate is staged. An approved clip may go into the shared library.
 - **clear**: keeps the hands out of the clothes (below).
+- **wrist**, **hands**, **palm** and **unwind**: make the hands look natural (below).
 - **The checks refuse**:
   - duplicate names, and a name the library already has (unless `"replaces": true`);
   - a missing or wrong hash or credit;
@@ -86,7 +87,41 @@ Measured on Galdy's walk (the fixture), with the posed cloth of the body:
 - before: the right hand was inside the coat or breeches in 74% of moments, up to 5.7 cm;
 - after: 1.5% of moments, at most 0.7 cm.
 
-The tool is `node tools/anims/mocap/review.mjs --cloth <run> <Clip> body=<id> game=<game>`.
+The tool is `node tools/anims/mocap/review.mjs --cloth <run> <Clip> body=<id> game=<game>`. It tests each hand's knuckles, five fingertips and thumb tip against the posed cloth, and leaves out the hand's own sleeve.
+
+More about the clearance turn:
+- It also keeps the right hand 5 cm clear of the left (`hands`), so hands held behind the back do not pass through each other.
+- It never turns faster than an arm moves (`rate`, 150 degrees a second), so where it cannot be met (clasped hands) it eases instead of snapping.
+- Its thumb point was measured on the posed rig wearing the clip's library hand (`__thumb` in `review.src.js`): 64% of the way down the hand and 3.8 cm to the thumb side.
+
+## Hands that look natural
+
+The owner saw the run's hands look broken (6 December 2026: "the run ar 1:02 seconds makes the hands look broken", then "please look for other unnatrual hand bends and movements"). Four things were wrong, and each has a fix in `prep.mjs` and `clear.mjs`, set per clip in the manifest:
+
+| Fault | Fix | Manifest key |
+|---|---|---|
+| The capture's wrist bent back as far as 57 degrees in the run | each hand is kept within 25 degrees of its forearm, eased at the limit | `wrist` (degrees, or false) |
+| The capture has no fingers, so they stayed flat and spread like a claw | each clip takes its knuckles from a library clip (`hands.mjs`): the plain Idle's relaxed hand, or the Run's loose fist for runs and for hands held behind the back | `hands` (a library clip) |
+| The palms faced backward or down, not toward the body | the forearm turns until the palm faces the body's middle, eased over 0.2 s, at most 80 degrees. The hand turns with it, never on its own wrist, which rolled the thumb up into the sleeve | `palm` (0 to 1, or false; false for hands held behind the back) |
+| The forearm alone twisted as much as 69 degrees behind the back, where hand-made clips stay near 20 | forearm twist past 20 degrees moves up into the upper arm, as the body does it (only while the elbow is nearly straight) | `unwind` (degrees kept, or false) |
+
+The joint scan that found them is `window.__joints(clip)` in `review.src.js`, for any baked or library clip on any body. It reports the wrist's bend and twist, the forearm's and the upper arm's twist, the shoulder's lift, true elbow hyperextension, and how fast and how sharply each hand turns.
+
+Measured on Galdy, against the hand-made Idle, Walk and Run on the same rig:
+
+| | Before the fixes | After | Library clips |
+|---|---|---|---|
+| Wrist bend, run | 57 degrees | 14 to 26 | up to 90 (Run) |
+| Forearm twist, hands behind the back | 55 to 69 | 26 to 35 (the upper arm takes 54 to 78) | about 20 |
+| Fastest hand turn, walk with hands behind the back | 645 degrees a second, one frame (a jump) | 235 | 280 (Walk) |
+| Elbow bent backward | flagged 17 to 21 against the rig's bent rest pose | 4.9 at most, measured on the bones' lines: a natural straight arm | 0 |
+
+The shoulder sits 19 to 28 degrees from the rig's rest pose, against 7 to 16 in the library clips. It is the performer's own carriage, and it does not look hunched from the side. It is left as captured.
+
+Hands inside the clothes, all twelve clips on five bodies (`--cloth`, 41 moments each):
+- Galdy, woman57 and man_work: 0, apart from Galdy's little finger touching the coat skirt in 2% of the idle (0.3 cm).
+- man_elder: 0, apart from one thumb touching his shirt with hands behind the back in the walk (2.8 cm, a third of the moments).
+- man_suit: his thumb is under his own cuff in most clips (1 to 4.5 cm). The suit's sleeves are long and hang past the wrist, so the measure counts the cuff. By eye it reads as a relaxed hand under a long 1950s cuff. The owner should judge it in the game.
 
 **Still to do, in the engine** (after the audit, rule 10): the guard's own picture of the clothes is wider than the cloth, and lopsided. On Galdy it measures 0.23 m round the left thigh and 0.20 m round the right, so it still bends elbows that are already clear: 17 to 27 degrees on average in Galdy's walk (`review.mjs --lap`). It should measure the real cloth on both sides alike, and turn at the shoulder as `clear.mjs` does, so that every clip, captured or not, keeps its palms.
 

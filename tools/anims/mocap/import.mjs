@@ -4,7 +4,7 @@
    Blender: BPY_PYTHON, else ~/venv/bin/python3, a Python with bpy 5.3.0 (docs/PIPELINE.md).
    Writes, in the out folder (build/ is not committed):
      takes/<Clip>.json   each prepared clip (prep.mjs), the bake's input
-     review.glb          every clip, fixtures and candidates, baked on our rig with its travel and heading kept (tools/anims/mocap/review.mjs plays it)
+     review.glb          every clip (each with a hand from a library clip, hands.mjs), fixtures and candidates, baked on our rig with its travel and heading kept (tools/anims/mocap/review.mjs plays it)
      staged.glb          the clips that may be packed (candidates and approved; fixtures and rejected never)
      anims.staged.js     a copy of shared/models/anims.js with the staged clips added (tools/anims/add_clips.mjs), never shared/models/anims.js itself
      report.json, report.md   per clip: source, frames, timing, root path, turn, seam, foot contacts, which joints move, checks; and the inputs' hashes
@@ -18,6 +18,7 @@ import { RIGS } from './rigs.mjs';
 import { manifestProblems, packable } from './manifest.mjs';
 import { checkClip, prepClip, unitScale } from './prep.mjs';
 import { getSource, sha256 } from './fetch.mjs';
+import { setHands, handFor } from './hands.mjs';
 
 export function libraryNames(lib = 'shared/models/anims.js') {   /* clip names in a packed library, read from the glTF JSON chunk without decoding the data */
   const b = Buffer.from(readFileSync(lib, 'utf8').match(/\]="([A-Za-z0-9+/=]+)"/)[1], 'base64'), len = b.readUInt32LE(12), json = JSON.parse(b.toString('utf8', 20, 20 + len));
@@ -31,7 +32,7 @@ export async function runImport(manifestPath, { out, check = false, offline = fa
   /* the sources: fetched or found, hashes proved, parsed */
   const takes = new Map(), inputs = {};
   for (const s of M.sources) {
-    try { const g = getSource(s, { offline }); inputs[s.id] = { file: g.file, sha256: g.sha256, bytes: g.buf.length }; takes.set(s.id, parseBvh(g.buf.toString('utf8'), { name: s.id })); }
+    try { const g = getSource(s, { offline }); inputs[s.id] = { file: g.file, sha256: g.sha256, bytes: g.buf.length, units: s.units }; takes.set(s.id, parseBvh(g.buf.toString('utf8'), { name: s.id })); }
     catch (e) { lines.push(e.message); }
   }
   if (lines.length) return { ok: false, lines };
@@ -61,10 +62,11 @@ export async function runImport(manifestPath, { out, check = false, offline = fa
     const r = spawnSync(py, ['tools/anims/mocap/bake_takes.py', job], { encoding: 'utf8', maxBuffer: 1 << 28 }); const said = (r.stdout || '') + (r.stderr || '');
     const bad = said.split('\n').filter((l) => /^BAKE |Traceback|Error:/.test(l)); if (r.status !== 0 || bad.length || !existsSync(glb)) throw new Error(`the bake failed (${py}):\n${bad.join('\n') || said.slice(-2000)}`);
     for (const l of said.split('\n')) if (/^CLIP /.test(l)) log('  ' + l); };
-  try { bake(path.join(out, 'review.glb'), M.clips);
+  const hands = async (glb, clips) => { for (const l of await setHands(glb, Object.fromEntries(clips.map((c) => [c.name, handFor(c)])))) log('  HAND ' + l); };   /* hands.mjs: the knuckles from a library clip */
+  try { bake(path.join(out, 'review.glb'), M.clips); await hands(path.join(out, 'review.glb'), M.clips);
     const staged = M.clips.filter((c) => packable(c, { approvedOnly }));
     if (staged.length) {
-      bake(path.join(out, 'staged.glb'), staged);
+      bake(path.join(out, 'staged.glb'), staged); await hands(path.join(out, 'staged.glb'), staged);
       copyFileSync('shared/models/anims.js', path.join(out, 'anims.staged.js'));
       const r = spawnSync(process.execPath, ['tools/anims/add_clips.mjs', path.join(out, 'staged.glb'), path.join(out, 'anims.staged.js')], { encoding: 'utf8' });
       if (r.status !== 0) throw new Error('add_clips failed: ' + r.stderr);

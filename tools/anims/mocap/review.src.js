@@ -42,7 +42,7 @@ function world(bg) {
   const takeJ = await (await fetch(`${root}${run}/takes/${clipName}.json`)).json();
   const srcInfo = report.inputs[info.source], bvh = parseBvh(await (await fetch(`${root}${srcInfo.file}`)).text(), { name: info.source });
   /* the captured skeleton, turned and moved the way the bake turned it (prep.mjs: the slice's first frame faces +z and stands on the origin) */
-  const [a, b] = info.frames, S = 0.01, yaw0 = headingOf(localQ(bvh, 0, a)), un = qyaw(-yaw0), r0 = localP(bvh, 0, a, S), dur = (b - a) / bvh.fps;
+  const [a, b] = info.frames, S = srcInfo.units === 'm' ? 1 : 0.01, yaw0 = headingOf(localQ(bvh, 0, a)), un = qyaw(-yaw0), r0 = localP(bvh, 0, a, S), dur = (b - a) / bvh.fps;
   const sceneL = world(0x2b3238), sceneR = world(0x2b3238), joints = bvh.joints;
   const segs = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff })); segs.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(joints.length * 6), 3)); segs.frustumCulled = false; sceneL.add(segs);
   const dots = joints.map((j) => { const m = new THREE.Mesh(new THREE.SphereGeometry(/Left/.test(j.name) ? 0.03 : 0.024, 10, 8), new THREE.MeshLambertMaterial({ color: /Left/.test(j.name) ? 0x4fa3ff : /Right/.test(j.name) ? 0xff6a4f : 0xdddddd })); sceneL.add(m); return m; });
@@ -55,14 +55,15 @@ function world(bg) {
   m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; if ((o.material.name || '') === 'Skin') { o.material = o.material.clone(); o.material.color.multiplyScalar(1.55); } });
   /* capture mode: the raw clip on its own mixer. game mode: the engine's controller, in place, moved along the raw clip's own hips path */
   const raw = new THREE.AnimationMixer(m), rawAct = raw.clipAction(clip); rawAct.setLoop(THREE.LoopOnce); rawAct.clampWhenFinished = true;
-  const ctl = animate(m, clipName); { const k = mixers.indexOf(ctl.mx); if (k >= 0) mixers.splice(k, 1); } ctl.mx.stopAllAction(); const gameAct = ctl.get(clipName); gameAct.setLoop(THREE.LoopOnce); gameAct.clampWhenFinished = true;
+  const REST = new Map(); m.traverse((o) => { if (o.isBone) REST.set(o, o.quaternion.clone()); });   /* the bones before any clip: taken again after animate() fits the rig (below) */
+  const ctl = animate(m, clipName); m.traverse((o) => { if (o.isBone) REST.set(o, o.quaternion.clone()); }); { const k = mixers.indexOf(ctl.mx); if (k >= 0) mixers.splice(k, 1); } ctl.mx.stopAllAction(); const gameAct = ctl.get(clipName); gameAct.setLoop(THREE.LoopOnce); gameAct.clampWhenFinished = true;
   const hipsTrack = clip.tracks.find((t) => /Hips\.position$/.test(t.name)), hipsBone = m.getObjectByName('mixamorigHips') || m.getObjectByName('mixamorig:Hips');
   const hipsParent = hipsBone.parent, tmp = new THREE.Vector3();
   const hipsWorld = (t) => { const v = hipsTrack.values, tm = hipsTrack.times; let i = 1; while (i < tm.length - 1 && tm[i] < t) i++; const k = Math.max(0, Math.min(1, (t - tm[i - 1]) / ((tm[i] - tm[i - 1]) || 1)));
     tmp.set(v[(i - 1) * 3] + (v[i * 3] - v[(i - 1) * 3]) * k, v[(i - 1) * 3 + 1], v[(i - 1) * 3 + 2] + (v[i * 3 + 2] - v[(i - 1) * 3 + 2]) * k); hipsParent.updateWorldMatrix(true, false); return tmp.clone().applyMatrix4(hipsParent.matrixWorld).sub(m.position); };
   const h0 = hipsWorld(0);
   /* cameras: the same framing of each figure, following its hips with a fixed offset, so the grid shows the travel */
-  const camL = new THREE.PerspectiveCamera(30, (W / 2) / H, 0.05, 100), camR = camL.clone(), off = view === 'front' ? [0, 0.35, 5.2] : view === 'top' ? [0, 9, 0.01] : view === 'three' ? [3.6, 1.2, 3.6] : [5.2, 0.35, 0];
+  const camL = new THREE.PerspectiveCamera(30, (W / 2) / H, 0.05, 100), camR = camL.clone(), off = view === 'front' ? [0, 0.35, 5.2] : view === 'back' ? [0, 0.35, -5.2] : view === 'top' ? [0, 9, 0.01] : view === 'three' ? [3.6, 1.2, 3.6] : [5.2, 0.35, 0];
   /* zoom (URL zoom=3, look=0.85): a close shot, e.g. of the hands by the hips */
   const zoom = +(q.get('zoom') || 1), lookY = +(q.get('look') || (view === 'top' ? 0 : 0.8));
   const aim = (cam, x, z) => { cam.position.set(x + off[0] / zoom, lookY + 0.15 + off[1] / zoom, z + off[2] / zoom); cam.lookAt(x, lookY, z); };
@@ -114,6 +115,41 @@ function world(bg) {
   window.__torso = () => { const keep = mode; mode = 'capture'; seek(0); m.updateMatrixWorld(true); const V = skinned(), H = bone('Hips').getWorldPosition(new THREE.Vector3()), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(bone('Hips').getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize(); const rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)), out = {};
     for (const [lo, hi] of [[-0.25, -0.1], [-0.1, 0], [0, 0.1], [0.1, 0.2], [0.2, 0.3]]) { let w = 0, f = 0, b = 0; for (const v of V) { if (!/^(Coat|Jacket|Shirt|Waistcoat|Vest|Dress|Gown|Skirt|Breeches|Trousers|Apron|Belt)/.test(v[6]) || /Skirt/.test(v[6]) && false) continue; const d = new THREE.Vector3(v[0] - H.x, v[1] - H.y, v[2] - H.z); if (d.y < lo || d.y > hi) continue; const x = d.dot(rt), z = d.dot(fw); if (Math.abs(x) > 0.3) continue; w = Math.max(w, Math.abs(x)); f = Math.max(f, z); b = Math.min(b, z); }
       out[`${lo}..${hi}`] = [+w.toFixed(3), +f.toFixed(3), +b.toFixed(3)]; } mode = keep; return out; };
+  /* Arm and hand joints over a whole clip, on this body: each joint's turn from its rest split into swing and twist about the bone's own line (+y in our rig), how fast
+     each hand and forearm turns, and how sharply that speed changes. Any clip: a baked one or one from the library (to see what a hand-made clip does on this rig).
+     Returns per side the largest values and when they happen. */
+  window.__joints = (name, fps = 60) => { const c = baked.find((x) => x.name === name) || lib.find((x) => x.name === name); if (!c) return { error: 'no clip ' + name };
+    const mx = new THREE.AnimationMixer(m), act = mx.clipAction(c); act.setLoop(THREE.LoopOnce); act.clampWhenFinished = true; act.play();
+    const Y = new THREE.Vector3(0, 1, 0), d = new THREE.Quaternion(), tw = new THREE.Quaternion(), sw = new THREE.Quaternion(), wq = new THREE.Quaternion();
+    const split = (b) => { d.copy(REST.get(b)).invert().multiply(b.quaternion); const p = d.x * Y.x + d.y * Y.y + d.z * Y.z; tw.set(0, d.y * (p !== 0 ? 1 : 0), 0, d.w).normalize(); sw.copy(d).multiply(tw.clone().invert());
+      const ang = (q) => 2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180 / Math.PI, sAx = new THREE.Vector3(sw.x, sw.y, sw.z); if (sAx.lengthSq() > 1e-12) sAx.normalize(); return { swing: ang(sw), twist: ang(tw) * Math.sign(tw.y * tw.w || 1), axis: sAx }; };
+    const N = Math.max(2, Math.round(c.duration * fps)), out = {}, prevQ = {}, prevV = {};
+    const J = (S) => ({ arm: bone(S + 'Arm'), fore: bone(S + 'ForeArm'), hand: bone(S + 'Hand'), sh: bone(S + 'Shoulder') });
+    for (const S of ['Left', 'Right']) out[S] = { wristSwing: [0, 0], wristTwist: [0, 0], foreTwist: [0, 0], armTwist: [0, 0], shrug: [0, 0], elbowBack: [0, 0], handSpeed: [0, 0], foreSpeed: [0, 0], handJerk: [0, 0], elbowAxis: null };
+    const rows = [];
+    for (let i = 0; i <= N; i++) { const t = Math.min(c.duration, i / fps); act.time = t; mx.update(0); m.updateMatrixWorld(true); const row = { t };
+      for (const S of ['Left', 'Right']) { const j = J(S), o = out[S], put = (k, v) => { if (Math.abs(v) > Math.abs(o[k][0])) o[k] = [+v.toFixed(1), +t.toFixed(2)]; };
+        const w = split(j.hand), f = split(j.fore), a = split(j.arm), sh = split(j.sh); put('wristSwing', w.swing); put('wristTwist', w.twist); put('foreTwist', f.twist); put('armTwist', a.twist); put('shrug', sh.swing);
+        const pA = j.arm.getWorldPosition(new THREE.Vector3()), pF = j.fore.getWorldPosition(new THREE.Vector3()), pH = j.hand.getWorldPosition(new THREE.Vector3());
+        row[S] = { f, w, ua: pF.clone().sub(pA).normalize(), fa: pH.clone().sub(pF).normalize() };
+        for (const [k, b] of [['hand', j.hand], ['fore', j.fore]]) { b.getWorldQuaternion(wq); const key = S + k; if (prevQ[key]) { const v = 2 * Math.acos(Math.min(1, Math.abs(wq.dot(prevQ[key])))) * 180 / Math.PI * fps; put(k + 'Speed', v); if (k === 'hand' && prevV[key] !== undefined) put('handJerk', Math.abs(v - prevV[key]) * fps); prevV[key] = v; } prevQ[key] = wq.clone(); } } rows.push(row); }
+    /* the elbow bends one way: the swing axis of its most bent moment is the way it bends; a moment whose axis points the other way, by more than 8 degrees, bends it backward */
+    for (const S of ['Left', 'Right']) { let ref = null, big = 0; for (const r of rows) if (r[S].f.swing > big) { big = r[S].f.swing; ref = r[S].f.axis.clone(); }
+      if (ref && big > 15) for (const r of rows) if (r[S].f.swing > 8 && r[S].f.axis.dot(ref) < -0.3 && r[S].f.swing > Math.abs(out[S].elbowBack[0])) out[S].elbowBack = [+r[S].f.swing.toFixed(1), +r.t.toFixed(2)];
+      out[S].elbowMax = +big.toFixed(1);
+      /* true hyperextension, from the bones' own lines: the bend's plane at the most bent moment, and any moment bent the other way through that plane */
+      let n = null, nb = 0; for (const r of rows) { const c = new THREE.Vector3().crossVectors(r[S].ua, r[S].fa); if (c.length() > nb) { nb = c.length(); n = c.clone().normalize(); } }
+      out[S].hyper = [0, 0]; if (n && nb > 0.25) for (const r of rows) { const c = new THREE.Vector3().crossVectors(r[S].ua, r[S].fa), a = Math.asin(Math.min(1, c.length())) * 180 / Math.PI; if (c.dot(n) < 0 && a > out[S].hyper[0]) out[S].hyper = [+a.toFixed(1), +r.t.toFixed(2)]; } }
+    act.stop(); mx.uncacheRoot(m); seek(T); return { name, duration: +c.duration.toFixed(2), ...out }; };
+  /* where the thumb's tip sits in the hand's own axes, averaged over a clip: along the hand (a share of wrist to middle fingertip), toward the thumb side and out of the
+     palm, in cm (to set THUMB in clear.mjs from the hand the clip really wears) */
+  window.__thumb = (name, S = 'Right') => { const c = baked.find((x) => x.name === name) || lib.find((x) => x.name === name), mx = new THREE.AnimationMixer(m), act = mx.clipAction(c); act.play();
+    const P = (n) => bone(S + n).getWorldPosition(new THREE.Vector3()), acc = [0, 0, 0, 0]; let k = 0;
+    for (let t = 0; t < c.duration; t += c.duration / 20) { act.time = t; mx.update(0); m.updateMatrixWorld(true);
+      const w = P('Hand'), mid = P('HandMiddle3'), t3 = P('HandThumb3'), t2 = P('HandThumb2'), tip = t3.clone().addScaledVector(t3.clone().sub(t2), 0.8), L = mid.distanceTo(w) * 1.25;
+      const al = mid.clone().sub(w).normalize(), side = P('HandIndex1').sub(P('HandPinky1')); side.addScaledVector(al, -side.dot(al)).normalize(); const nrm = new THREE.Vector3().crossVectors(al, side);
+      const d = tip.sub(w); acc[0] += d.dot(al) / L; acc[1] += d.dot(side) * 100; acc[2] += d.dot(nrm) * 100; acc[3] += L * 100; k++; }
+    act.stop(); mx.uncacheRoot(m); seek(T); return { name, along: +(acc[0] / k).toFixed(3), thumbSide: +(acc[1] / k).toFixed(2), normal: +(acc[2] / k).toFixed(2), handCm: +(acc[3] / k).toFixed(1) }; };
   window.__meshes = () => { const l = []; m.traverse((o) => { if (o.isMesh) l.push(`${o.name}${o.isSkinnedMesh ? ' (skinned)' : ''} ${o.material.name || ''} ${o.geometry.attributes.position.count}`); }); return l; };
   /* hands inside the clothes, measured on the posed body: each hand's knuckles (the wrist bone sits inside the sleeve by design) and five fingertips against the posed cloth (skinned) around them.
      A point counts as inside when the nearest cloth vertex within 8 cm has its outward normal pointing away from the point by more than 3 mm.

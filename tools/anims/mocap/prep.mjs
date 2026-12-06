@@ -16,7 +16,7 @@
                                   positions in metres, rotations in the world, the file's axes (y up, facing +z, left +x). */
 import { RIGS, rigProblems } from './rigs.mjs';
 import { needsRoot } from './manifest.mjs';
-import { clearTurns, turnArm } from './clear.mjs';
+import { clearTurns, turnArm, limitWrist, palmTwist, twistForearm, unwindForearm } from './clear.mjs';
 import { pose, restPose, localQ, localP, headingOf, measure, jointIndex, qmul, qyaw, qrot, qslerp, qangle, wrap } from './bvh.mjs';
 
 export const unitScale = (src) => (src.units === 'cm' ? 0.01 : 1);
@@ -56,11 +56,21 @@ export function prepClip(take, src, clip) {
   /* hands clear of the clothes (clear.mjs): each arm turned at the shoulder by just enough, eased over time */
   const stand = standOf(take, R, S), fl = Array.from({ length: b - a0 + 1 }, (_, i) => a0 + i);
   const sw = clip.clear ? clearTurns(take, fl, S, stand, clip.clear, (f) => pose(take, f, S)) : null;
+  const wristMax = clip.wrist === false ? 0 : (clip.wrist ?? 25); let wristSeen = 0;
+  /* palms toward the body (clear.mjs): the twist each frame needs, unwrapped, eased over a fifth of a second, a share `palm` of it given (default all), never more than 80 degrees */
+  const palmW = clip.palm === false ? 0 : (clip.palm ?? 1), twist = { Left: [], Right: [] };
+  if (palmW) { for (const side of ['Left', 'Right']) { const raw = fl.map((f) => { const W = pose(take, f, S); if (sw) turnArm(W, take, side, sw[side][f - a0]); return palmTwist(W, take, side); });
+      for (let i = 1; i < raw.length; i++) raw[i] = raw[i - 1] + wrap(raw[i] - raw[i - 1]);
+      const w = Math.max(1, Math.round(0.2 * fps)), lim = 80 * Math.PI / 180;
+      twist[side] = raw.map((_, i) => { let s0 = 0, c = 0; for (let d = -w; d <= w; d++) { const j = Math.min(raw.length - 1, Math.max(0, i + d)); s0 += raw[j]; c++; } return Math.max(-lim, Math.min(lim, (s0 / c) * palmW)); }); } }
   for (let f = a0; f <= b; f++) {
     const W = pose(take, f, S), un = qyaw(-H(f)), root = W.p[0];
     if (sw) for (const side of ['Left', 'Right']) turnArm(W, take, side, sw[side][f - a0]);
+    if (palmW) for (const side of ['Left', 'Right']) twistForearm(W, take, side, twist[side][f - a0]);
+    if (clip.unwind !== false) for (const side of ['Left', 'Right']) unwindForearm(W, take, side, clip.unwind ?? 20);   /* clear.mjs: forearm twist past 20 degrees moved up to the shoulder */
+    if (wristMax) for (const side of ['Left', 'Right']) wristSeen = Math.max(wristSeen, limitWrist(W, take, side, wristMax));   /* clear.mjs: the hand kept within a natural bend of the forearm */
     if (last) { const hm = (H(f) + H(f - 1)) / 2, d = qrot(qyaw(-hm), [root[0] - last[0], 0, root[2] - last[2]]); px += d[0]; pz += d[2]; }
-    last = root; frames.push(ji.map((j) => qmul(un, W.q[j]))); path.push([px, root[1], pz]);
+    last = root; frames.push(ji.map((j) => qmul(un, W.q[j]))); path.push([px, take.joints[0].pos ? root[1] : root[1] + stand, pz]);   /* no root position track (an idle may lack one): the hips stand at the take's standing height, not on the floor */
   }
   { const o = path[blendF]; const ox = o[0], oz = o[2]; for (const p of path) { p[0] -= ox; p[2] -= oz; } }   /* the first frame of the slice stands on the origin */
   /* the loop join: over the last blendF frames, ease each pose, the hips' height and each step toward the lead-in frames, which run straight into the first frame */
@@ -85,6 +95,8 @@ export function prepClip(take, src, clip) {
     path: hips.filter((_, i) => i % every === 0 || i === N - 1).map((p, k, l) => { const i = k === l.length - 1 ? N - 1 : k * every; return [+(i * take.frameTime).toFixed(3), +p[0].toFixed(4), +p[1].toFixed(4), +p[2].toFixed(4), deg(hy[i] - hy[0])]; }) };
   if (sw) { const deg = (v) => Math.hypot(...v) * 180 / Math.PI, r1 = (x) => +x.toFixed(1); info.clear = { needMax: { Left: r1(sw.need.Left), Right: r1(sw.need.Right) },
     turnMax: { Left: r1(Math.max(...sw.Left.map(deg))), Right: r1(Math.max(...sw.Right.map(deg))) }, residualCm: { Left: +(sw.residual.Left * 100).toFixed(2), Right: +(sw.residual.Right * 100).toFixed(2) } }; }
+  if (wristMax) info.wrist = { max: wristMax, capturedMax: +wristSeen.toFixed(1) };
+  if (palmW) info.palm = Object.fromEntries(['Left', 'Right'].map((sd) => [sd, { meanDeg: +(twist[sd].reduce((x, y) => x + Math.abs(y), 0) / twist[sd].length * 180 / Math.PI).toFixed(1), maxDeg: +(Math.max(...twist[sd].map(Math.abs)) * 180 / Math.PI).toFixed(1) }]));
   if (clip.action === 'turn') { info.turn = { dir: info.yawNet >= 0 ? 'left' : 'right', angle: Math.abs(info.yawNet) }; }
   /* the rest skeleton, for the bake's bind: each mapped joint's aim (toward the joint it points at) and, for some, a second direction that fixes the twist */
   const rest = restPose(take, S), at = (n) => rest.p[jointIndex(take, n)], sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], bones = {};
