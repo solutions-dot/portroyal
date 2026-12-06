@@ -29,7 +29,7 @@ export function applySkinLight(hemi, sun) { const k = skinFill(hemi, sun), d = s
    Skin is lightened 1.55 times so it reads in the dark, but under a strong near light (the coach's ceiling lamps, the lamps and torches at the crash site) the
    red channel went past full, then the green, and a brown face came out pale cream. capSkin lets the lit skin grow only so bright, and scales all three colours
    together when it does, so it stays the same brown: brighter, never paler. Below KNEE nothing changes (shadowed faces keep all their light); above it the
-   brightest channel eases toward CAP (linear light; 0.62 is about 205 of 255 on screen). One shader for every skin material (customProgramCacheKey). */
+   brightest channel eases toward CAP (linear light; 0.62 is about 205 of 255 on screen). One shader for every skin material (customProgramCacheKey).
    At night the cap is lower (knee 0.28, cap 0.45: about 180 of 255), so a lamp-lit face is a warm brown in the dark, not the brightest thing in the picture. */
 export const SKIN_KNEE = 0.4, SKIN_CAP = 0.62;
 const CAP_U = { value: new THREE.Vector2(SKIN_KNEE, SKIN_CAP) };   /* one uniform shared by every skin material: x the knee, y the cap */
