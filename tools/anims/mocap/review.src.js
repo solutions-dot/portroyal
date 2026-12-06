@@ -40,9 +40,9 @@ function world(bg) {
 (async () => {
   const report = await (await fetch(`${root}${run}/report.json`)).json(), info = report.clips[clipName]; if (!info) throw new Error(`no clip ${clipName} in ${run}`);
   const takeJ = await (await fetch(`${root}${run}/takes/${clipName}.json`)).json();
-  const srcInfo = report.inputs[info.source], bvh = parseBvh(await (await fetch(`${root}${srcInfo.file}`)).text(), { name: info.source });
+  const srcInfo = report.inputs[info.source], bvh = parseBvh(await (await fetch(`${root}${srcInfo.file}`)).text(), { name: info.source, rig: srcInfo.rig });
   /* the captured skeleton, turned and moved the way the bake turned it (prep.mjs: the slice's first frame faces +z and stands on the origin) */
-  const [a, b] = info.frames, S = srcInfo.units === 'm' ? 1 : 0.01, yaw0 = headingOf(localQ(bvh, 0, a)), un = qyaw(-yaw0), r0 = localP(bvh, 0, a, S), dur = (b - a) / bvh.fps;
+  const [a, b] = info.frames, S = srcInfo.units === 'm' ? 1 : srcInfo.units === 'cmu' ? 0.0254 / 0.45 : 0.01, yaw0 = headingOf(localQ(bvh, 0, a)), un = qyaw(-yaw0), r0 = localP(bvh, 0, a, S), dur = (b - a) / bvh.fps;
   const sceneL = world(0x2b3238), sceneR = world(0x2b3238), joints = bvh.joints;
   const segs = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff })); segs.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(joints.length * 6), 3)); segs.frustumCulled = false; sceneL.add(segs);
   const dots = joints.map((j) => { const m = new THREE.Mesh(new THREE.SphereGeometry(/Left/.test(j.name) ? 0.03 : 0.024, 10, 8), new THREE.MeshLambertMaterial({ color: /Left/.test(j.name) ? 0x4fa3ff : /Right/.test(j.name) ? 0xff6a4f : 0xdddddd })); sceneL.add(m); return m; });
@@ -67,7 +67,7 @@ function world(bg) {
   /* zoom (URL zoom=3, look=0.85): a close shot, e.g. of the hands by the hips */
   const zoom = +(q.get('zoom') || 1), lookY = +(q.get('look') || (view === 'top' ? 0 : 0.8));
   const aim = (cam, x, z) => { cam.position.set(x + off[0] / zoom, lookY + 0.15 + off[1] / zoom, z + off[2] / zoom); cam.lookAt(x, lookY, z); };
-  label(14, 10, 'Source: 100STYLE capture (CC BY 4.0, Mason, Starke, Komura)'); label(W / 2 + 14, 10, `Retarget: ${bodyId}, ${game}`);
+  label(14, 10, 'Source: ' + (srcInfo.rig === 'cmu' ? 'CMU mocap database' : '100STYLE capture (CC BY 4.0, Mason, Starke, Komura)')); label(W / 2 + 14, 10, `Retarget: ${bodyId}, ${game}`);
   const cap = label(14, H - 64, '', 16), time = label(14, H - 36, '', 16), mlab = label(W / 2 + 14, H - 36, '', 16);
   cap.textContent = `${clipName} (${info.action}, ${info.status}) | ${info.source} frames ${a} to ${b} at ${bvh.fps.toFixed(0)} fps | 1x | ${view} view`;
   let T = 0, playing = false, last = 0;

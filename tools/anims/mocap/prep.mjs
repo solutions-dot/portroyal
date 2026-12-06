@@ -19,7 +19,7 @@ import { needsRoot } from './manifest.mjs';
 import { clearTurns, turnArm, limitWrist, palmTwist, twistForearm, unwindForearm, uprightTurns, straighten } from './clear.mjs';
 import { pose, restPose, localQ, localP, headingOf, measure, jointIndex, qmul, qyaw, qrot, qslerp, qangle, wrap } from './bvh.mjs';
 
-export const unitScale = (src) => (src.units === 'cm' ? 0.01 : 1);
+export const unitScale = (src) => (src.units === 'cm' ? 0.01 : src.units === 'cmu' ? 0.0254 / 0.45 : 1);
 const smooth = (x) => x * x * (3 - 2 * x);
 
 export function checkClip(take, src, clip) {

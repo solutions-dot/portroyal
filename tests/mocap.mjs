@@ -39,7 +39,7 @@ test('mocap: a malformed file is refused with a plain reason', () => {
 test('mocap: an unsupported rig and a skeleton missing joints are named', () => {
   const t = parseBvh(take({ frames: 4 }));
   assert.deepEqual(rigProblems(t, '100style'), []);
-  assert.match(rigProblems(t, 'cmu')[0], /unsupported rig "cmu"/);
+  assert.match(rigProblems(t, 'vicon-x')[0], /unsupported rig "vicon-x"/);
   const odd = parseBvh(take({ frames: 4, names: SK.map((s) => s[0].replace('Wrist', 'Hand')) }));
   assert.match(rigProblems(odd, '100style')[0], /unsupported rig: .*no joint .*Wrist/);
   assert.match(checkClip(odd, SRC, clip())[0], /unsupported rig/);
@@ -131,4 +131,15 @@ test('mocap: upright takes away the asked share of a forward lean, and only that
   assert.ok(Math.abs(lean) > 20, `the test pose leans ${lean} degrees`);
   const after = uprightTurns(t, frames, (f) => { const W = P(f); straighten(W, t, U); return W; }, 0).leanDeg;
   assert.ok(Math.abs(after - lean * 0.3) < 1.5, `lean ${lean.toFixed(1)} became ${after.toFixed(1)}, not ${(lean * 0.3).toFixed(1)}`);
+});
+
+test('mocap: a CMU take is renamed to the 100STYLE joints and kept at 60 frames a second', () => {
+  const names = ['Hips', 'LHipJoint', 'LowerBack', 'Spine', 'Spine1', 'Neck', 'Neck1', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase'];
+  const lines = ['HIERARCHY', 'ROOT Hips', '{', ' OFFSET 0 0 0', ' CHANNELS 6 Xposition Yposition Zposition Zrotation Yrotation Xrotation'];
+  let d = 0; for (const n of names.slice(1)) { lines.push(`${' '.repeat(++d)}JOINT ${n}`, `${' '.repeat(d)}{`, `${' '.repeat(d)} OFFSET 0 1 0`, `${' '.repeat(d)} CHANNELS 3 Zrotation Yrotation Xrotation`); }
+  lines.push(' End Site', ' {', '  OFFSET 0 1 0', ' }'); for (let i = 0; i < names.length; i++) lines.push('}');
+  lines.push('MOTION', 'Frames: 10', 'Frame Time: .0083333'); for (let f = 0; f < 10; f++) lines.push(Array(6 + 3 * (names.length - 1)).fill(f).join(' '));
+  const t = parseBvh(lines.join('\n') + '\n', { name: 'cmu', rig: 'cmu' });
+  assert.equal(t.frames, 5); assert.ok(Math.abs(t.fps - 60) < 0.1);
+  for (const n of ['Chest', 'Chest2', 'Chest4', 'LeftCollar', 'LeftShoulder', 'LeftElbow', 'LeftWrist', 'LeftHip', 'LeftKnee', 'LeftAnkle', 'LeftToe']) assert.ok(jointIndex(t, n) >= 0, n);
 });

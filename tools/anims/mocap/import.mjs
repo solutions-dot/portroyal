@@ -32,7 +32,7 @@ export async function runImport(manifestPath, { out, check = false, offline = fa
   /* the sources: fetched or found, hashes proved, parsed */
   const takes = new Map(), inputs = {};
   for (const s of M.sources) {
-    try { const g = getSource(s, { offline }); inputs[s.id] = { file: g.file, sha256: g.sha256, bytes: g.buf.length, units: s.units }; takes.set(s.id, parseBvh(g.buf.toString('utf8'), { name: s.id })); }
+    try { const g = getSource(s, { offline }); inputs[s.id] = { file: g.file, sha256: g.sha256, bytes: g.buf.length, units: s.units, rig: s.rig }; takes.set(s.id, parseBvh(g.buf.toString('utf8'), { name: s.id, rig: s.rig })); }
     catch (e) { lines.push(e.message); }
   }
   if (lines.length) return { ok: false, lines };

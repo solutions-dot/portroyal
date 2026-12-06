@@ -11,7 +11,7 @@ import { RIGS } from './rigs.mjs';
 
 const [file, ...rest] = process.argv.slice(2), kv = Object.fromEntries(rest.map((x) => x.split('=')));
 if (!file) { console.log('usage: node tools/anims/mocap/scan.mjs <file.bvh> [kind=walk] [from=] [to=] [cycles=2] [len=6] [top=5]'); process.exit(1); }
-const take = parseBvh(readFileSync(file, 'utf8'), { name: file }), R = RIGS['100style'], S = 0.01, fps = take.fps;
+const rigName = kv.rig || '100style', take = parseBvh(readFileSync(file, 'utf8'), { name: file, rig: rigName === '100style' ? null : rigName }), R = RIGS[rigName], S = rigName === 'cmu' ? 0.0254 / 0.45 : 0.01, fps = take.fps;
 const a = +(kv.from || 0), b = Math.min(take.frames - 1, +(kv.to || take.frames - 1)), kind = kv.kind || 'walk', top = +(kv.top || 5);
 const P = rootPath(take, a, b, S), n = b - a + 1, sec = (f) => (f / fps).toFixed(2);
 const yawRate = new Float64Array(n); { const w = Math.round(fps * 0.25); for (let i = 0; i < n; i++) { const i0 = Math.max(0, i - w), i1 = Math.min(n - 1, i + w); yawRate[i] = (P.yaw[i1] - P.yaw[i0]) / ((i1 - i0) / fps) * 180 / Math.PI; } }

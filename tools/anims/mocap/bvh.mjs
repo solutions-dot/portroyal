@@ -24,7 +24,8 @@ export function qslerp(a, b, t) {
 export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ---------- reading ---------- */
-export function parseBvh(text, { name = 'take' } = {}) {
+import { RIGS } from './rigs.mjs';
+export function parseBvh(text, { name = 'take', rig = null } = {}) {
   const fail = (m) => { throw new Error(`${name}: ${m}`); };
   if (typeof text !== 'string' || !/^\s*HIERARCHY\b/.test(text)) fail('not a BVH file (it does not start with HIERARCHY)');
   const cut = text.search(/^\s*MOTION\b/m); if (cut < 0) fail('no MOTION section');
@@ -61,6 +62,10 @@ export function parseBvh(text, { name = 'take' } = {}) {
   const data = new Float64Array(frames * channels);
   for (let f = 0; f < frames; f++) { const row = body[3 + f].split(/\s+/); if (row.length !== channels) fail(`frame ${f} has ${row.length} numbers, the skeleton needs ${channels}`);
     for (let c = 0; c < channels; c++) { const x = +row[c]; if (!Number.isFinite(x)) fail(`frame ${f} holds "${row[c]}", which is not a number`); data[f * channels + c] = x; } }
+  const R = rig && RIGS[rig]; if (rig && !R) fail(`unsupported rig "${rig}"`);
+  if (R && R.rename) for (const j of joints) if (R.rename[j.name]) j.name = R.rename[j.name];
+  if (R && R.decimate > 1) { const k = R.decimate, nf = Math.floor(frames / k), d = new Float64Array(nf * channels); for (let f = 0; f < nf; f++) d.set(data.subarray(f * k * channels, (f * k + 1) * channels), f * channels);
+    return { name, joints, frames: nf, frameTime: frameTime * k, fps: 1 / (frameTime * k), data: d, channels }; }
   return { name, joints, frames, frameTime, fps: 1 / frameTime, data, channels };
 }
 export const jointIndex = (take, name) => take.joints.findIndex((j) => j.name === name);

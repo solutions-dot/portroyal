@@ -208,6 +208,33 @@ Notes from the checks:
 - McWalkCrouch is bent forward on purpose (creeping), so it is not given `upright`.
 - Followed and Neutral_SW needed `turn=60` in the scan to find a slice; the baked heading change is 0.
 
+## Batch 4: the CMU database (6 December 2026)
+
+The owner asked for more motions (everyday, work, mood, movement) and said the Mixamo clips are already all in the library, so these come from the datasets. 100STYLE has only walking and standing styles, so a second source is added: the **CMU Graphics Lab motion capture database** (http://mocap.cs.cmu.edu, "free for all uses"; credit: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."). The BVH copies are read from github.com/una-dinosauria/cmu-mocap, pinned by SHA-256 in `manifests/cmu-batch4.json`.
+
+How it is read (`rigs.mjs`, rig `cmu`): the skeleton is renamed to the 100STYLE joint names on reading (so `clear.mjs`, `prep.mjs` and the review page need no change), every second frame is kept (120 to 60 a second), and units are `cmu` (1 unit = 1/0.45 inch). **Frame numbers in a CMU manifest are the kept frames, half the file's.** A new action, `act`, is a one-off action played once: it keeps its own travel and heading, can be staged, and has no loop. The sources have no fingers, so hands come from a library clip as before.
+
+| Clip | From (subject_trial) | What it is | Looked at on |
+|---|---|---|---|
+| McSitStand | 143_18 | sit down on a chair, then get up (6.3 s) | man_shirt |
+| McStairsUp | 143_17 | walk up stairs and over | woman57 |
+| McPickUpBox | 143_11 | walk up, bend and pick up a box | man_work |
+| McStepOver | 143_14 | walk and step over something | woman57 |
+| McDuckUnder | 134_1 | duck under something | man_shirt |
+| McWaveHello | 141_16 | wave hello | woman57 |
+| McStretchYawn | 143_30 | stretch and yawn | woman_long |
+| McLaugh | 13_14 (first 5 s) | laughing | woman57 |
+| McSweep | 143_28 | sweeping with a push broom | woman_long |
+| McPushHeavy, McPullHeavy | 81_5, 81_7 | push and pull a heavy object | man_work |
+| McDig | 80_5 | digging a hole | man_work |
+| McHammer | 62_7 | hammering a nail | man_work |
+
+Notes:
+- The performers used props (a chair, stairs, a broom, a spade, a hammer, a box) that are not in the take. The game has to put the prop in the hand or the seat in place, as for the stick in batch 2. Hand clearance is not applied (hands must reach the prop and the ground), so the cloth check does not apply either; they are candidates to be looked at in a game scene.
+- Not found in the database, so not done: a load carried on the head, handing an item over, leaning on a wall, a startled jump back, walking uphill, a gentle trot (the CMU jog is a fast run, 2.8 m/s). A goodbye wave is the same take as the wave hello. The library's Mixamo clips cover the head load, reach, look around and the rest.
+- The "both feet off the ground" figure in the report is not meaningful for CMU takes (a different ankle height) and only matters for walks and runs.
+- CMU trial numbers are the database's own: look them up at http://mocap.cs.cmu.edu/search.php. `scan.mjs rig=cmu` finds loops in a CMU take.
+
 ## Next, after the audit
 
 1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).

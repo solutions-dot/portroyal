@@ -5,7 +5,7 @@
      "clips":   [{ "name", "source", "frames": [first, last], "action", "loop", "translation": "game" | "clip", "yaw": "game" | "clip",
                    "turn": { "dir": "left" | "right" }, "blend": seconds, "clear": { "thigh", "jacket", "body", "margin" }, "status", "note" }] }
 
-   action       review (a whole take, for side-by-side review only), idle, walk, run, turn, start, stop
+   action       review (a whole take, for side-by-side review only), idle, walk, run, turn, start, stop, act (a one-off action played once: sit down, pick up, dig, wave; it keeps its own travel and heading)
    translation  game: the game moves the body and the clip plays in place; clip: the clip's own travel is kept (review, starts, stops)
    yaw          game: the game turns the body, so the clip's change of heading is taken out; clip: the clip turns the body (turns, review)
    hands        the library clip whose finger pose the clip takes (default: Run for a run, Idle for the rest; hands.mjs)
@@ -16,7 +16,7 @@
    clear        hands kept out of the clothes by turning each arm at the shoulder (tools/anims/mocap/clear.mjs); left out, the arms are as captured
    status       fixture and rejected never leave review; candidate goes into the staged pack only; approved may go into the shared library
    Every check returns plain lines; an empty list means the manifest may be imported. */
-export const ACTIONS = ['review', 'idle', 'walk', 'run', 'turn', 'start', 'stop'];
+export const ACTIONS = ['review', 'idle', 'walk', 'run', 'turn', 'start', 'stop', 'act'];
 export const STATUS = ['fixture', 'candidate', 'approved', 'rejected'];
 export const LOOPS = ['idle', 'walk', 'run'];
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -32,7 +32,7 @@ export function manifestProblems(M, { library = [] } = {}) {
     if (typeof s.path !== 'string' || !s.path) out.push(`source ${id}: no path`);
     if (!/^[0-9a-f]{64}$/.test(s.sha256 || '')) out.push(`source ${id}: sha256 must be the file's 64 hex digit hash, so the exact input is known`);
     if (typeof s.rig !== 'string' || !s.rig) out.push(`source ${id}: no rig`);
-    if (!(s.fps > 0)) out.push(`source ${id}: no fps`); if (!['cm', 'm'].includes(s.units)) out.push(`source ${id}: units must be "cm" or "m"`);
+    if (!(s.fps > 0)) out.push(`source ${id}: no fps`); if (!['cm', 'm', 'cmu'].includes(s.units)) out.push(`source ${id}: units must be "cm", "m" or "cmu"`);
     for (const k of ['licence', 'credit', 'provenance']) if (typeof s[k] !== 'string' || !s[k].trim()) out.push(`source ${id}: no ${k} (the credit stays with every clip made from it)`);
   }
   const seen = new Set(), lib = new Set(library);
