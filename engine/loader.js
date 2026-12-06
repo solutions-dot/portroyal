@@ -38,6 +38,8 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
 /* a piece a body carries but does not show until it is needed (the teeth, hidden in a shut mouth: engine/face.js shows them when the mouth opens)
    is marked hidden in its file (tools/people/face.mjs) and starts hidden here, so it costs nothing to draw while nobody speaks */
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
+/* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
+export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); return g; }
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];
-  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours((g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }), applyClothFixes(g.scene, FIXES[n]), relaxRims(g.scene, 2, TEETH[n]), hideCovered(g.scene, HIDE[n]), g)))), () => { fail(n); rej(n); }); })); }
+  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours(repairGarments(g, n)))), () => { fail(n); rej(n); }); })); }
 export async function stage(names, onEach) { let done = 0; await Promise.all(names.map((n) => (n.startsWith('tex_') ? script(n) : model(n).then((g) => { window.__got = window.__got || {}; window.__got[n] = g; })).then(() => { done++; if (onEach) onEach(done / names.length); }))); }

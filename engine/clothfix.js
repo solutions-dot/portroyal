@@ -42,7 +42,8 @@ export function relaxRims(root, passes = 2, force = null) {   /* force: { meshNa
     const TOOTH = 0.35, gap = (m, a, b) => { let d = 0; const ks = new Set([...m.keys(), ...a.keys(), ...b.keys()]); for (const k of ks) d += Math.abs((m.get(k) || 0) - ((a.get(k) || 0) + (b.get(k) || 0)) / 2); return d; };
     const mine = force && force[o.name] ? new Set(Object.keys(force[o.name]).filter((i) => /^\d+$/.test(i)).map((i) => canon[+i])) : null, strong = !!(mine && force[o.name]._strong), teeth = new Set(rim.filter(([v, l]) => (outer && gap(W.get(v), W.get(l[0]), W.get(l[1])) > TOOTH) || (mine && mine.has(v))).map(([v]) => v)); if (!teeth.size) return;
     if (strong) for (const [v, l] of rim) if (mine.has(v)) { teeth.add(l[0]); teeth.add(l[1]); }   /* "_strong" in a body's list: each listed point and its two neighbours are evened out five times (one tooth is often two points pulling apart). Only where that made the body better: it made Benning's coat worse (6 December 2026) */
-    for (let p = 0; p < (strong ? Math.max(passes, 5) : passes); p++) {
+    const times = (force && force[o.name] && force[o.name]._passes) || (strong ? Math.max(passes, 5) : passes);   /* "_passes": how many times to even the listed points out, without their neighbours (Benning's coat: 4) */
+    for (let p = 0; p < times; p++) {
       const next = new Map();
       for (const [v, l] of rim) { if (!teeth.has(v)) continue; const m = new Map(); const put = (src, f) => { for (const [b, w] of src) m.set(b, (m.get(b) || 0) + w * f); };
         put(W.get(v), 0.5); put(W.get(l[0]), 0.25); put(W.get(l[1]), 0.25); next.set(v, m); }
@@ -65,7 +66,8 @@ export function relaxRims(root, passes = 2, force = null) {   /* force: { meshNa
 export function hideCovered(root, list) {
   if (!root || !list || (typeof location !== 'undefined' && /[?&]nohide\b/.test(location.search))) return 0;
   let gone = 0;
-  root.traverse((o) => { if (!o.isSkinnedMesh || !list[o.name] || o.geometry.userData.hidCovered) return; const g = o.geometry, idx = g.index; if (!idx) return; g.userData.hidCovered = true;
+  if (list._double) root.traverse((o) => { if (o.isSkinnedMesh && list._double.includes(o.name) && o.material) o.material.side = 2; });   /* "_double": a hanging garment drawn from both sides, where it folds over itself in a stride (the fold showed a hole onto the legs: Amy Jacques Garvey's skirt, 6 December 2026). 2 is THREE.DoubleSide */
+  root.traverse((o) => { if (!o.isSkinnedMesh || !list[o.name] || !Array.isArray(list[o.name]) || o.geometry.userData.hidCovered) return; const g = o.geometry, idx = g.index; if (!idx) return; g.userData.hidCovered = true;
     const hide = new Set(list[o.name]), I = idx.array, keep = [];
     for (let t = 0; t < I.length; t += 3) { if (hide.has(I[t]) || hide.has(I[t + 1]) || hide.has(I[t + 2])) { gone++; continue; } keep.push(I[t], I[t + 1], I[t + 2]); }
     if (keep.length !== I.length) { g.userData.fullIndex = Uint32Array.from(I); g.setIndex(keep); for (const k of ['clSamples', 'clEdges', 'clAdj']) delete g.userData[k]; } });

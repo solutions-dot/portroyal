@@ -100,7 +100,7 @@ const PLACES = {
     const vil = extras.filter((e) => !e.life && e !== lloyd && !e.tended);
     vil.forEach((e, i) => {
       if (e.lamp && i % 3 === 0) at(e, 'errand', { from: [e.x, e.z], to: [clampTo(e.x - 6 + (i % 5) * 3, -12, 20), 20.5], walk: 'Walk', back: 'Walk', idle: 'TorchIdle', wait: [4, 9], speed: 0.8, stay: true });
-      else if (!e.lamp && i % 4 === 1) at(e, 'watch', { at: [e.x - 2, e.z - 6], idles: ['Kneel', 'Kneel', 'Sad1'], sadIdles: ['Kneel', 'Kneel', 'Sad1'], every: [8, 14], stay: true });   /* kneeling at the edge of the gully, looking for people */
+      else if (!e.lamp && i % 4 === 1 && e.base !== 'girl_small') at(e, 'watch', { at: [e.x - 2, e.z - 6], idles: ['Kneel', 'Kneel', 'Sad1'], sadIdles: ['Kneel', 'Kneel', 'Sad1'], every: [8, 14], stay: true });   /* kneeling at the edge of the gully, looking for people (not the smallest girl: her skirt took her fingers when she knelt, cloth audit, 6 December 2026) */
       else at(e, 'watch', { at: [-14, -12], idles: e.lamp ? ['TorchIdle', 'Idle'] : ['Sad1', 'Sad2'], sadIdles: e.lamp ? ['TorchIdle', 'Sad1'] : ['Sad1', 'Sad2', 'Idle'], every: [5, 9], stay: true });
     });
     extras.push(at({ ...LOOKS.worker45, hat: false, x: -9.2, z: 4.2, ry: 0.6, anim: 'HurtIdle', skin: 1.0, tint: { ...LOOKS.worker45.tint, Shirt: 0xb8b0a0 } }, 'wander', { pts: [[-9.2, 4.2], [-7.4, 4.9], [-8.6, 5.6]], walk: 'Walk', idles: ['HurtIdle'], sadIdles: ['HurtIdle'], speed: 0.55, pause: [5, 9], stay: true }));   /* a survivor who can walk, slowly, by the fire */
