@@ -148,9 +148,12 @@ function sandcastle(parent, x, z) {
   for (const [sx, sz, ry] of [[0.95, 0.4, 0.4], [-0.5, 1.0, 2.1]]) { const sh = mesh(new THREE.SphereGeometry(0.035, 8, 5, 0, PI * 2, 0, PI / 2), solid(0xf2dcc8, 0.6), sx, 0, sz, s3); sh.scale.set(1, 0.45, 1.25); sh.rotation.y = ry; }   /* two shells on the sand */
   /* the bucket and spade, there from the start: a child's tin bucket, upside down from making the towers, and a wooden spade */
   const kit = grp(c, 0.85, 0, 1.05); kit.rotation.y = 0.5;
-  const bk = grp(kit, 0, 0, 0); cyl(0.085, 0.11, 0.17, solid(0x2f6fc4, 0.5, 0.3), 0, 0.085, 0, bk, 16);   /* upside down, as it was left after the last tower: the open rim on the sand, the bottom up */
+  const bk = grp(kit, 0, 0, 0); cyl(0.085, 0.11, 0.17, solid(0xe8b020, 0.5, 0.2), 0, 0.085, 0, bk, 16);   /* upside down, as it was left after the last tower: the open rim on the sand, the bottom up */
   const hd = mesh(new THREE.TorusGeometry(0.115, 0.005, 4, 12, PI), solid(0xc8c8c0, 0.4, 0.6), 0, 0.006, 0, bk); hd.rotation.x = -PI / 2;   /* its wire handle fallen flat on the sand */
   const sp = grp(kit, 0.32, 0.012, -0.05); sp.rotation.y = -0.4; cyl(0.011, 0.011, 0.4, solid(0x9a6a3a, 0.7), 0, 0, 0, sp, 6).rotation.z = PI / 2; box(0.11, 0.012, 0.13, solid(0xd84a2a, 0.5), -0.25, -0.006, 0, sp);
+  /* a striped towel and a heap of dug sand beside it, bright enough to see from where you arrive */
+  const towel = mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshStandardMaterial({ roughness: 0.95, map: cv(64, 128, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f4efe2' : '#d8402e'; x.fillRect(0, (i * h) / 8, w, h / 8); } }) }), -1.25, 0.008, 0.9, c); towel.rotation.set(-PI / 2, 0, 0.35);
+  const heap = mesh(new THREE.SphereGeometry(0.3, 12, 6, 0, PI * 2, 0, PI / 2), dug, 1.0, 0, -0.75, c); heap.scale.set(1, 0.45, 0.8);
   const all = [s1, s2, s3];
   const grow = (k) => all.forEach((part, i) => { const f = Math.max(0, Math.min(1, k * 3 - i)), e = f * f * (3 - 2 * f); part.visible = e > 0.01; part.scale.set(1, Math.max(0.01, e), 1); });
   c.userData.grow = grow; grow(0); return c;
@@ -168,7 +171,7 @@ export function buildBeach() {
   const um = (x, z, c) => { const u = grp(g, x, 0, z); cyl(0.04, 0.04, 2.6, TM.woodDark, 0, 1.3, 0, u, 6); const top = mesh(new THREE.ConeGeometry(1.6, 0.6, 12), solid(c, 0.9), 0, 2.7, 0, u); const tw = plane(1.0, 1.7, solid(c === 0xd94a3a ? 0xf0e6c8 : 0xe9a04a, 1), 1.3, 0.02, 0.3, u); tw.rotation.x = -PI / 2; return u; };
   for (const [x, z, c] of [[-8, 9, 0xd94a3a], [10, 7, 0xf0c040], [-20, 4, 0x3a8ad9], [24, 11, 0xd94a3a], [-2, 11.4, 0x3ab07a]]) um(x, z, c);
   walls.push([-9.5, 7.8, -6.5, 10.2], [8.5, 5.8, 11.5, 8.2]);
-  const castle = sandcastle(g, -6, -3.2); walls.push([-7.1, -4.3, -4.9, -2.3]);   /* in plain view, ahead and a little left of where you arrive, with a bucket and spade by it (owner, 6 December 2026: "I had to walk to discover it") */
+  const castle = sandcastle(g, -6, -3.2); walls.push([-7.5, -4.3, -4.9, -2.1]);   /* in plain view, ahead and a little left of where you arrive, with a bucket and spade by it (owner, 6 December 2026: "I had to walk to discover it") */
   /* the rumba box (engine/instruments.js): a big wooden thumb piano, its player sits on its top and plucks the steel tongues on its front between his knees. It stands under him, turned his way (life.js seats him on it) */
   const RB = { x: 15.4, z: 4.05, ry: -0.6 }, rumba = rumbaBox(); rumba.position.set(RB.x + Math.sin(RB.ry) * -0.04, 0, RB.z + Math.cos(RB.ry) * -0.04); rumba.rotation.y = RB.ry; g.add(rumba); rumba.userData.player = RB;
   walls.push([15.1, 3.75, 15.7, 4.35]);
