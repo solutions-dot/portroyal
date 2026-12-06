@@ -165,7 +165,7 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | `LookOverShoulder` | 3.8 s | `Look_Over_Shoulder.fbx` | glancing back over the shoulder (scene cue only: in NOT_IDLE) *(10 games)* |
 | `NervousLook` | 6.3 s | `Nervously_Look_Around.fbx` | standing, glancing round nervously, hands fidgeting *(1 games)* |
 | `WipeSweat` | 2.6 s | `Wiping_Sweat.fbx` | wiping the brow with one hand *(10 games)* |
-| `ListenMusic` | 4.5 s | `Listening_To_Music.fbx` | swaying gently, as if to music *(2 games)*. **Its feet slide**: about 12 cm a loop with the foot on the ground (measured in Kendal, 6 December 2026, where Gran on it was "sliding around and dancing on the beach"). Kendal no longer uses it; keep it off anyone the player sees close, use `Idle` with `Nod` or `Clap` |
+| `ListenMusic` | 4.5 s | `Listening_To_Music.fbx` | swaying gently, as if to music *(2 games)*. **Its feet slide**: about 12 cm a loop with the foot on the ground (measured in Kendal, 6 December 2026, where Gran on it was "sliding around and dancing on the beach"). **Retired** (owner, 6 December 2026): `engine/anim.js` `RETIRED` plays `HappyIdle2` in its place in every game, and Kendal, The Emperor's Arrival and Windrush no longer name it. For a listener use `Idle` or `HappyIdle2` with `Nod` or `Clap` |
 
 ### Talking and gestures (standing)
 

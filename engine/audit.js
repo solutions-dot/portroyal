@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { auditPassage } from './audit-passage.js';
 import { auditProps, propsOf } from './audit-props.js';
 import { groundFeet, strideOf, isSeated } from './anim.js';
+import { handDip, handInside } from './instruments.js';
 
 /* a list of the world-space box of every visible mesh under a group (instanced meshes are skipped). The mesh's own shape and place are kept aside (SHAPE) for checks that need real contact. */
 const SHAPE = new WeakMap();
@@ -304,6 +305,12 @@ export function auditHeld(id, body, items) {
       for (const side of ['Left', 'Right']) { const hd = P(side + 'Hand'), k = P(side + 'HandMiddle1'); if (!hd || !head || hd.y < head.y - 0.05) continue; const palm = k ? hd.clone().lerp(k, 0.6) : hd; best = Math.min(best, box.distanceToPoint(palm)); }
       if (best < 9 && best > 0.05 * sc) out.push(name + ': the raised hand is ' + (best * 100).toFixed(0) + ' cm from the load'); }
   }
+  /* a guitar or banjo player (engine/instruments.js): no finger joint of the strumming hand may sink into the face of the instrument (owner, 6 December 2026: "hand cuts through the guitar") */
+  const inst = body.userData.instrument;
+  if (inst && /^(guitar|banjo)$/.test(inst.userData.instrument || '')) { inst.updateMatrixWorld(true);
+    const face = new THREE.Vector3().applyMatrix4(inst.matrixWorld), n = new THREE.Vector3(0, 0, 1).transformDirection(inst.matrixWorld), d = handDip(body, 'Right', face, n, 0.017 * sc);   /* the skin of the strumming hand must stay above the strings (1.7 cm over the face); a fingertip pressing the fretboard by under 2 mm is a finger on a string, not a cut */
+    if (d > 0.002 * sc) out.push(id + ': the strings pass ' + (d * 100).toFixed(1) + ' cm into the strumming hand on the ' + inst.userData.instrument);
+    const L = handInside(body, 'Left', inst); if (L.n > 1 && L.deep > 0.002 * sc) out.push(id + ': the fretting hand is inside the ' + inst.userData.instrument + ' neck (' + L.n + ' skin points)'); }
   return out;
 }
 

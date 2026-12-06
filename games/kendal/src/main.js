@@ -36,7 +36,7 @@ import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.j
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, gullCry, chirp, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
-import { playInstrument } from '../../../engine/instruments.js';
+import { playInstrument, handInside } from '../../../engine/instruments.js';
 import { placeMusic } from '../../../engine/placemusic.js';
 /* the beach's mento band: an original tune made for the game (tools/audio/make-mento.py, docs/games/kendal.md) */
 const BAND = placeMusic('music/mento-band.mp3', { gain: 0.38 });
@@ -451,7 +451,7 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
-if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
+if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, band: () => P_().npcs.filter((n) => n.m.userData.instrument).map((n) => { const m = n.m, it = m.userData.instrument, w = (b) => { const o = m.getObjectByName('mixamorig' + b); return o ? o.getWorldPosition(new THREE.Vector3()).toArray() : null; }; return { kind: it.userData.instrument, L: (() => { const list = []; const r = handInside(m, 'Left', it, { step: 1, list }); r.list = list.slice(0, 6); return r; })(), R: handInside(m, 'Right', it), lh: w('LeftHand'), rh: w('RightHand'), head: w('Head'), pos: [m.position.x, m.position.y, m.position.z], ry: m.rotation.y }; }), cam: (p, l, fov) => { DEVCAM = p ? { p, l, fov } : null; }, heldCheck: (n) => auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick }), byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
   talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
@@ -772,7 +772,7 @@ function splash(P) { const f = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.
 /* the visible change for each task (engine/story.js shows). restoring: a saved game puts the scene back as it was. */
 function registerShows() {
   STORY.shows('mule', (n, of, restoring) => { if (!restoring) return; const P = PL.road; if (!P) return; for (let i = 0; i < n; i++) { const it = P.goods[i], mu = P.mule; (mu.userData.back || mu).attach(it); it.position.set(...mu.userData.slots[i]); it.rotation.set(0, i * mu.userData.fit.slotSpin, 0); it.scale.setScalar(mu.userData.fit.slotScale[i]); mu.userData.dip = (i + 1) / 3; } });   /* the goods fly onto the mule in loadItem */
-  for (const id of ['engine', 'board', 'board57', 'w0', 'w1', 'sb', 'mn', 'calling', 'lamp', 'flower', 'seat']) STORY.shows(id, () => {});   /* each of these changes the scene itself: a card, a ride, the view turning, Dawn going to Sister Louise, the lamp held high, the flower */
+  for (const id of ['engine', 'board', 'board57', 'w0', 'w1', 'sb', 'mn', 'calling', 'lamp', 'take', 'flower', 'seat']) STORY.shows(id, () => {});   /* each of these changes the scene itself: a card, a ride, the view turning, Dawn going to Sister Louise, the lamp held high, the flower */
   STORY.shows('water', (n, of, restoring) => { if (!restoring || cur !== 'crash') return; const P = PL.crash; for (let i = 0; i < n; i++) { const b = P.buckets[i]; b.userData.given = true; P.group.add(b); b.position.set(-3.75 + i * 0.42, 0, 9.55 + i * 0.1); } });
   STORY.shows('bunch', (n, of, restoring) => { if (!restoring) return; const P = PL.hill; resetBunches(P); for (let i = 0; i < n; i++) { const b = P.bunches[i], w = P.inWagon[i]; P.group.add(b); b.position.copy(w.position); b.rotation.set(0, w.rotation.y, PI / 2); } });
   for (let i = 0; i < 3; i++) STORY.shows('b' + i, (n, of, restoring) => { const L = PL.hill && PL.hill.levers && PL.hill.levers[i]; if (L) { L.userData.handle.rotation.z = n ? L.userData.down : L.userData.up; L.userData.tag.visible = !!n; L.userData.pin.visible = !!n; } });   /* the brake handle is pulled down and a white tag hung on it */
@@ -1087,10 +1087,12 @@ function frame(t) {
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.07; camera.position.y += (Math.random() - 0.5) * k * 0.07; camera.position.z += (Math.random() - 0.5) * k * 0.07; camera.rotation.z += (Math.random() - 0.5) * k * 0.035; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); SH.follow(camera, sunDir); birds.tick(t / 1000, !!(P_() && envNow.stars < 0.3 && !P_().ride && P_().id !== 'crash'), camera.position.x, camera.position.z);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
+  if (__DEV__ && DEVCAM) { camera.position.fromArray(DEVCAM.p); camera.lookAt(_v.fromArray(DEVCAM.l)); if (DEVCAM.fov && camera.fov !== DEVCAM.fov) { camera.fov = DEVCAM.fov; camera.updateProjectionMatrix(); } }   /* dev: __K.cam(p, look, fov) holds the camera for review pictures */
   lampClear(dt);
   if (__DEV__ && MV) { MV(); return; }
   if (!NORENDER) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
 }
+let DEVCAM = null;
 let MV = null;   /* dev only: the model viewer (?shot=model) draws the picture itself */
 const NORENDER = __DEV__ && /[?&]auto=/.test(location.search);   /* the scripted playthrough does not need pictures, and software drawing is slow */
 requestAnimationFrame(frame);
@@ -1319,7 +1321,7 @@ function devViews() {
   }
   if (q.get('test') === 'held') {
     if (q.get('hs')) for (const k of ['hamper', 'suitcase', 'bucket']) { GRIP[k] = { ...GRIP[k], scale: +q.get('hs') * (k === 'suitcase' ? 1.4 : 1), out: +q.get('ho') }; } if (q.get('ls')) GRIP.lantern = { ...GRIP.lantern, scale: +q.get('ls'), out: +q.get('lo') };   /* ?test=held : every carried thing, in every place: at the hand, upright, clear of the body */
-    (async () => { const out = []; startGame(true); for (const id of Object.keys(BUILD)) { const P = await ensurePlace(id); for (const n of P.npcs) if (n.m.userData.held && n.m.userData.held.length) { const found = auditHeldClip(n.id || n.base, n.m, n.m.userData.held, { after: gripTick }); for (const l of found) out.push(id + ': ' + l); } }
+    (async () => { const out = []; startGame(true); for (const id of Object.keys(BUILD)) { const P = await ensurePlace(id); for (const n of P.npcs) if ((n.m.userData.held && n.m.userData.held.length) || n.m.userData.instrument) { const found = auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick });   /* a band player is judged too: the strumming hand on the face of the instrument (engine/audit.js) */ for (const l of found) out.push(id + ': ' + l); } }
       const count = out.length; out.unshift('held items: ' + count + ' issues'); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'HELD ' + count; })();
   }
   if (['audit','collision','seating'].includes(q.get('test'))) {   /* ?test=audit&p=road,hill : floating objects, people inside solids, unreachable spots */

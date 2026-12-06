@@ -81,9 +81,9 @@ const PLACES = {
   },
   beach(P, people, extras) {   /* the beach: children play, people stroll and chat; a mento band plays and a few people sway to it */
     for (let i = extras.length - 1; i >= 0; i--) if (extras[i].band) extras.splice(i, 1);
-    /* both stand on PlayGuitar2 (PlayGuitar's deep knee bend read as a lunge); the arms are the engine's, on the instrument (engine/instruments.js) */
-    extras.push({ ...LOOKS.clive, x: 13.0, z: 3.7, ry: 0.55, anim: 'PlayGuitar2', props: [['Chest', 'guitar']], skin: 1, life: { kind: 'work', clip: 'PlayGuitar2', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar2'] }, noSpread: true });
-    extras.push({ ...LOOKS.worker45, x: 14.6, z: 3.0, ry: 0.15, anim: 'PlayGuitar2', props: [['Chest', 'banjo']], skin: 0.95, life: { kind: 'work', clip: 'PlayGuitar2', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar2'] }, noSpread: true });
+    /* both stand on the plain Idle, feet together (PlayGuitar's deep knee bend and PlayGuitar2's wide stance read as a lunge: owner, 6 December 2026); the arms are the engine's, on the instrument (engine/instruments.js) */
+    extras.push({ ...LOOKS.clive, x: 13.0, z: 3.7, ry: 0.55, anim: 'Idle', props: [['Chest', 'guitar']], skin: 1, life: { kind: 'work', clip: 'Idle', work: [30, 60], rest: [1, 2], idles: ['Idle'], fixedIdle: true }, noSpread: true });
+    extras.push({ ...LOOKS.worker45, x: 14.6, z: 3.0, ry: 0.15, anim: 'Idle', props: [['Chest', 'banjo']], skin: 0.95, life: { kind: 'work', clip: 'Idle', work: [30, 60], rest: [1, 2], idles: ['Idle'], fixedIdle: true }, noSpread: true });
     const RB = P.rumba.userData.player; extras.push({ ...LOOKS.muleteer, x: RB.x, z: RB.z, ry: RB.ry, anim: 'PlayPiano', seat: P.rumba.userData.top, play: { box: P.rumba }, skin: 1.1, hat: 'Hat', life: { kind: 'sit', clips: ['PlayPiano'], every: [20, 40], prop: true } });   /* seated on the rumba box (places2.js), leaning over its steel tongues (engine/instruments.js) */   /* his instrument is the box he sits on */   /* the rumba box player sits on his box and plucks its keys */
     const lis = [[12.4, 6.6], [13.6, 7.1], [14.9, 6.9], [16.2, 6.2], [17.0, 4.8]];
     const adults = extras.filter((e) => !e.life && !isKid(e) && !holds(e) && e.z > 0).slice(0, lis.length);

@@ -50,7 +50,7 @@ const child = (id, x, z, look, area, girl = false) => ({
   tint: undefined,
   behaviour: { kind: "play", area },
 });
-const listen = (id, x, z, look, at) => watch(id, x, z, look, at, { idles: ["ListenMusic", "Idle", "ListenMusic"], react: ["Clap", "Laugh"], every: [5, 9] });
+const listen = (id, x, z, look, at) => watch(id, x, z, look, at, { idles: ["HappyIdle2", "Idle", "HappyIdle2"], react: ["Clap", "Laugh"], every: [5, 9] });
 const RASTA = ["sel_rastaman66", "sel_rastaelder66", "sel_rastawoman66", "sel_rastatam66"];
 const rasta = (spec, k) => ({ ...spec, base: RASTA[k % 4], sex: k % 4 === 2 ? "f" : "m", rastafari: true, colors: null, tint: undefined });
 

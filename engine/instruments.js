@@ -21,8 +21,8 @@
                       between his knees to the steel tongues on the front face, plucking in turn.
    The clip under it (PlayGuitar, PlayGuitar2, PlayPiano) still moves the legs, the trunk and the head. */
 import * as THREE from 'three';
-import { reachTo, palmTo, relaxHand, armBones } from './grip.js';
-import { fistOn } from './oarhands.js';
+import { reachTo, palmTo, relaxHand, armBones, palmNormal } from './grip.js';
+import { fistOn, armTo } from './oarhands.js';
 
 const PI = Math.PI;
 const mat = (c, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -39,7 +39,7 @@ function outline(half) {
   s.moveTo(top[0].x, 0); s.splineThru(top.slice(1)); s.lineTo(bot[0].x, bot[0].y); s.splineThru(bot.slice(1)); s.closePath(); return s;
 }
 function neck(g, { x0, x1, w0, w1, nutAt, frets, strings, head, pegs, depth = 0.022 }) {   /* a tapered neck along +x, its fretboard top at z = 0.014 */
-  const len = x1 - x0, ng = new THREE.Group(); g.add(ng);
+  const len = x1 - x0, ng = new THREE.Group(); g.add(ng); g.userData.neck = { x0, x1, w0, w1, back: 0.003 - depth + 0.008, top: 0.0145 };   /* for the fretting hand: the neck's width along it, the back of the neck and the top of the frets (z) */
   const n = bx(ng, len, 1, depth, M.neck, (x0 + x1) / 2, 0, 0.003 - depth / 2 + 0.008); n.scale.y = (w0 + w1) / 2;
   const fb = bx(ng, nutAt - x0, (w0 + w1) / 2, 0.006, M.board, (x0 + nutAt) / 2, 0, 0.011);
   for (let i = 1; i <= frets; i++) { const fx = nutAt - (nutAt - x0) * (1 - Math.pow(2, -i / 12)) * 1.6; if (fx > x0) bx(ng, 0.0025, (w0 + w1) / 2 + 0.002, 0.0025, M.fret, fx, 0, 0.0145); }
@@ -61,7 +61,7 @@ export function guitar() {
   bx(g, 0.026, 0.1, 0.009, M.board, -0.21, 0, 0.006); bx(g, 0.004, 0.07, 0.004, M.peg, -0.203, 0, 0.012);             /* bridge and saddle */
   neck(g, { x0: 0.115, x1: 0.5, w0: 0.054, w1: 0.046, nutAt: 0.5, frets: 12, head: [0.17, 0.072], pegs: [0.55, 0.6, 0.645].flatMap((x) => [[x, 1], [x, -1]]) });
   stringsAlong(g, -0.203, 0.5, [-0.0225, -0.0135, -0.0045, 0.0045, 0.0135, 0.0225].map((y) => [y * 1.25, y]), 0.017);
-  g.userData.instrument = 'guitar'; g.userData.strum = [-0.03, 0, 0.035]; g.userData.fret = [0.4, 0, -0.004]; g.userData.back = depth + 0.006; g.userData.reachX = [-0.36, 0.67];
+  g.userData.instrument = 'guitar'; g.userData.clear = 0.021; g.userData.strum = [-0.03, 0, 0.035]; g.userData.fret = [0.4, 0, -0.004]; g.userData.back = depth + 0.006; g.userData.reachX = [-0.36, 0.67];
   return g;
 }
 
@@ -76,7 +76,7 @@ export function banjo() {
   neck(g, { x0: R - 0.01, x1: 0.62, w0: 0.036, w1: 0.03, nutAt: 0.62, frets: 17, head: [0.15, 0.06], pegs: [[0.66, 1], [0.7, 1], [0.66, -1], [0.7, -1]] });
   add(g, new THREE.CylinderGeometry(0.005, 0.005, 0.03, 8), M.peg, 0.4, -0.03, 0.004);                                   /* the fifth string's peg, halfway up the neck */
   stringsAlong(g, -0.06, 0.62, [-0.012, -0.004, 0.004, 0.012].map((y) => [y * 1.4, y]), 0.0165); stringsAlong(g, -0.06, 0.4, [[-0.022, -0.018]], 0.0165);
-  g.userData.instrument = 'banjo'; g.userData.strum = [-0.02, 0, 0.035]; g.userData.fret = [0.5, 0, -0.004]; g.userData.back = D + 0.004; g.userData.reachX = [-R, 0.77];
+  g.userData.instrument = 'banjo'; g.userData.clear = 0.02; g.userData.strum = [-0.02, 0, 0.035]; g.userData.fret = [0.5, 0, -0.004]; g.userData.back = D + 0.004; g.userData.reachX = [-R, 0.77];
   return g;
 }
 
@@ -108,6 +108,12 @@ function frontAt(model, y0, band = 0.07, w = 0.14) {
   return best;
 }
 const SPINE = ['Spine', 'Spine1', 'Spine2'];
+function spreadKnees(model, a) {   /* turn each thigh outward about the upright by a (radians), on top of the clip, the shins and feet following */
+  const mq = wq(model), upW = new THREE.Vector3(0, 1, 0).applyQuaternion(mq);
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) { const b = bone(model, side + 'UpLeg'); if (!b) continue; model.updateMatrixWorld(true);
+    const Q = new THREE.Quaternion().setFromAxisAngle(upW, sg * a).multiply(wq(b)); b.quaternion.copy(wq(b.parent).invert().multiply(Q)); }
+  model.updateMatrixWorld(true);
+}
 function lean(model, a) {   /* bend the trunk forward by a (radians) over the spine, on top of the clip (gripTick's pose correction starts each frame from the clip's own pose) */
   const d = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a / SPINE.length);
   for (const n of SPINE) { const b = bone(model, n); if (b) b.quaternion.multiply(d); }
@@ -118,6 +124,95 @@ function handTo(model, side, T, pole, palm) {   /* the middle of the palm to T, 
   for (let it = 0; it < 3; it++) { reachTo(model, side, T.clone().sub(palmOffset(model, side)), pole); if (palm) palmTo(model, side, palm); }
 }
 
+/* how far the lowest point of a hand's own skin is inside the margin above a face (a point on the face and its outward normal); 0 when all are clear.
+   It measures the skin, not the joints: a finger is about 1.5 cm thick, and joints held clear of the strings still let the skin round them pass through
+   (owner, 6 December 2026: "right hand still cutting through"). The hand's skin points are found once per body and side and kept. */
+const HANDPTS = new WeakMap();
+function handPoints(model, side) {
+  let rec = HANDPTS.get(model); if (!rec) HANDPTS.set(model, (rec = {})); if (rec[side]) return rec[side];
+  const list = [], re = new RegExp(side + 'Hand');
+  model.traverse((o) => { if (!o.isSkinnedMesh || !o.skeleton) return; const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; if (!si) return;
+    const B = o.skeleton.bones, idx = [];
+    for (let i = 0; i < pos.count; i++) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } } if (re.test((B[bi] || {}).name || '')) idx.push(i); }
+    if (idx.length) list.push({ o, idx }); });
+  return (rec[side] = list);
+}
+export function handDip(model, side, face, out, margin = 0.012) {
+  model.updateMatrixWorld(true); let low = Infinity; const v = V();
+  for (const { o, idx } of handPoints(model, side)) { if (!o.visible) continue; const pos = o.geometry.attributes.position;
+    for (const i of idx) { v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); low = Math.min(low, v.sub(face).dot(out)); } }
+  return low === Infinity ? 0 : Math.max(0, margin - low);
+}
+/* How many points of a hand's own skin lie inside an object (an instrument, a box): the skin points carried mostly by that hand's bones, posed, each tested by
+   a ray straight up the object's own z: hitting the object's surface from behind first means the point is inside it. Every face is tested from both sides for this.
+   Returns { n, deep } (deep: the furthest any point lies inside, in metres, along the ray). Expect n = 0. */
+const _ray = new THREE.Raycaster(), HAND_RE = { Left: /LeftHand/, Right: /RightHand/ };
+export function handInside(model, side, obj, { step = 2, list = null } = {}) {
+  model.updateMatrixWorld(true); obj.updateMatrixWorld(true);
+  const meshes = [], sides = []; obj.traverse((o) => { if (o.isMesh && o.visible && o.geometry && !o.userData.noHit) { meshes.push(o); sides.push(o.material.side); o.material.side = THREE.DoubleSide; } });
+  const dirs = [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0)].map((d) => d.transformDirection(obj.matrixWorld));
+  let n = 0, deep = 0; const v = V();
+  model.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || !o.skeleton) return; const pos = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; if (!si) return;
+    const B = o.skeleton.bones, re = HAND_RE[side];
+    for (let i = 0; i < pos.count; i += step) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+      if (!re.test((B[bi] || {}).name || '')) continue;
+      v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);
+      let inside = 0, d = 9;   /* inside only when all three rays first meet the surface from behind (a ray that slips out through a gap would otherwise count a point outside as in) */
+      for (const dir of dirs) { _ray.set(v, dir); _ray.far = 0.6; const h = _ray.intersectObjects(meshes, false)[0]; if (!h || !h.face) break; const nrm = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (nrm.dot(dir) <= 0) break; inside++; d = Math.min(d, h.distance); }
+      if (inside === dirs.length) { n++; deep = Math.max(deep, d); if (list) list.push(obj.worldToLocal(v.clone()).toArray().map((x) => +x.toFixed(4))); } } });
+  meshes.forEach((m, i) => { m.material.side = sides[i]; });
+  return { n, deep };
+}
+/* The fretting hand on a guitar or banjo neck, as players hold it: the palm under the neck (its treble edge), facing up toward it; the knuckles along the neck;
+   the thumb behind it; the fingers curled round the lower edge and down onto the strings. Not a fist round a bar from above, which hooked the hand over the top
+   of the neck with the fingers hanging down across the strings (owner, 6 December 2026: "the top by strings is bad"). The hand's own axes, the line of its
+   fingers and its palm's side, are read once from its rest pose and the hand is turned so that they lie along the neck's own (engine/grip.js palmNormal for the side). */
+const HANDAX = new WeakMap();
+function handAxes(model, side) {
+  let rec = HANDAX.get(model); if (!rec) HANDAX.set(model, (rec = {})); if (rec[side]) return rec[side];
+  const hand = bone(model, side + 'Hand'), mid = bone(model, side + 'HandMiddle1'), M3 = bone(model, side + 'HandMiddle2'); model.updateMatrixWorld(true);
+  const iq = wq(hand).invert(), H = wp(hand), a = wp(mid).sub(H).normalize(), n = palmNormal(model, side).clone().normalize(); n.addScaledVector(a, -n.dot(a)).normalize();
+  const palm = wp(mid).sub(H).multiplyScalar(0.55).addScaledVector(n, 0.012);   /* the middle of the palm, a little out from the bones on the palm's side */
+  return (rec[side] = { a: a.applyQuaternion(iq), n: n.applyQuaternion(iq), palm: palm.applyQuaternion(iq), len: wp(mid).distanceTo(H) });
+}
+/* A wrist turned far round its own line pinches the skin like a wrung cloth (one wrist bone, no twist bones): hand part of that roll to the forearm, which turns
+   round its own length without moving the wrist, then set the hand back to the same turn in the world. */
+function spreadTwist(model, side, frac = 0.6) {
+  const fore = bone(model, side + 'ForeArm'), hand = bone(model, side + 'Hand'); if (!fore || !hand) return;
+  model.updateMatrixWorld(true); const Qh = wq(hand), ax = hand.position.clone().normalize(), r = hand.quaternion;
+  const p = new THREE.Vector3(r.x, r.y, r.z), d = p.dot(ax), tw = new THREE.Quaternion(ax.x * d, ax.y * d, ax.z * d, r.w).normalize();   /* swing-twist: the roll of the hand about the forearm's line */
+  let ang = 2 * Math.acos(Math.min(1, Math.abs(tw.w))); if (ang < 0.05) return; const sign = (tw.w < 0 ? -1 : 1) * Math.sign(d || 1);
+  fore.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax, sign * ang * frac)); model.updateMatrixWorld(true);
+  hand.quaternion.copy(wq(hand.parent).invert().multiply(Qh)); model.updateMatrixWorld(true);
+}
+function handTurnTo(model, side, aW, nW) {   /* turn the hand so its finger line lies along aW and its palm faces nW (both world, at right angles) */
+  const ax = handAxes(model, side), hand = bone(model, side + 'Hand');
+  const Ml = new THREE.Matrix4().makeBasis(ax.a, ax.n, ax.a.clone().cross(ax.n)), Mw = new THREE.Matrix4().makeBasis(aW, nW, aW.clone().cross(nW));
+  const Qw = new THREE.Quaternion().setFromRotationMatrix(Mw.multiply(Ml.transpose()));
+  hand.quaternion.copy(wq(hand.parent).invert().multiply(Qw)); model.updateMatrixWorld(true); return Qw;
+}
+export function fretHand(model, side, item, { at = null, push = 0, curl = 0.9, pole = null, bend = 0.6 } = {}) {
+  const nk = item.userData.neck; if (!nk) return;
+  item.updateMatrixWorld(true);
+  const x = at != null ? at : item.userData.fret[0], k = Math.max(0, Math.min(1, (x - nk.x0) / (nk.x1 - nk.x0))), hw = (nk.w0 + (nk.w1 - nk.w0) * k) / 2, s = item.getWorldScale(V()).x;
+  const zf = new THREE.Vector3(0, 0, 1).transformDirection(item.matrixWorld), yt = new THREE.Vector3(0, 1, 0).transformDirection(item.matrixWorld); if (yt.y < 0) yt.negate();   /* yt: across the neck toward its upper (bass) edge */
+  const C = new THREE.Vector3(x, 0, (nk.back + nk.top) / 2).applyMatrix4(item.matrixWorld);
+  /* the knuckles sit just in front of the fretboard, a little below the middle of the neck; the back of the hand runs up across the neck from a wrist below it,
+     the palm faces the neck, and the curled fingers come down onto the strings from the front */
+  const ax0 = handAxes(model, side), K = C.clone().addScaledVector(zf, (nk.top - (nk.back + nk.top) / 2) * s + 0.022 * s + push).addScaledVector(yt, -hw * s * 0.35);
+  const aW = yt.clone().addScaledVector(zf, -0.25).normalize(), nW = zf.clone().negate().addScaledVector(aW, aW.dot(zf)).normalize();
+  /* the wrist may not fold at a sharp angle: the hand's line is turned part of the way toward the forearm's, the knuckles staying where they are */
+  const fore = bone(model, side + 'ForeArm'), hand = bone(model, side + 'Hand'), a = aW.clone(), n = nW.clone();
+  for (let it = 0; it < 4; it++) {
+    const palmAt = K.clone().addScaledVector(a, -ax0.len * 0.45).addScaledVector(n, 0.012);
+    const Qw = handTurnTo(model, side, a, n), W = palmAt.clone().sub(ax0.palm.clone().applyQuaternion(Qw));
+    if (pole) armTo(model, side, W, pole); else reachTo(model, side, W); model.updateMatrixWorld(true);
+    const f = wp(hand).sub(wp(fore)).normalize(); a.copy(aW).lerp(f, bend).normalize(); n.copy(nW).addScaledVector(a, -nW.dot(a)).normalize();
+    handTurnTo(model, side, a, n);
+  }
+  spreadTwist(model, side);
+  relaxHand(model, side, curl, { fist: true }); model.updateMatrixWorld(true);
+}
 export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
   const kind = item.userData.instrument; if (!kind) return null;
   model.updateMatrixWorld(true);
@@ -138,17 +233,21 @@ export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
       item.updateMatrixWorld(true); const t = performance.now() / 1000 + t0, mq = wq(m), F = new THREE.Vector3(0, 0, 1).applyQuaternion(mq), L = new THREE.Vector3(1, 0, 0).applyQuaternion(mq);
       /* the fretting hand: closed round the neck, the elbow down and out to the left */
       const nd = neckDir.clone().transformDirection(item.matrixWorld), P = fret.clone().applyMatrix4(item.matrixWorld);
-      fistOn(m, 'Left', P, nd, { pole: L.clone().multiplyScalar(0.6).addScaledVector(up, -1).addScaledVector(F, -0.2).normalize(), radius: 0.02 * s, curl: 0.75 });
+      fretHand(m, 'Left', item, { push: item.userData.fretPush || 0, pole: L.clone().multiplyScalar(0.6).addScaledVector(up, -1).addScaledVector(F, -0.2).normalize() });
       /* the strumming hand over the sound hole, down and up across the strings, the elbow out and back, the palm toward the strings */
       const st = strum.clone(); st.y += Math.sin(t * beat) * 0.035; const S = st.applyMatrix4(item.matrixWorld), n = new THREE.Vector3(0, 0, -1).transformDirection(item.matrixWorld);
-      handTo(m, 'Right', S, L.clone().multiplyScalar(-0.8).addScaledVector(F, -0.5).addScaledVector(up, -0.3).normalize(), n);
-      relaxHand(m, 'Right', 0.55);
+      const pole = L.clone().multiplyScalar(-0.8).addScaledVector(F, -0.5).addScaledVector(up, -0.3).normalize();
+      handTo(m, 'Right', S, pole, n); relaxHand(m, 'Right', 0.55);
+      /* the curled fingers reach lower than the palm: lift the hand until every finger joint is clear of the face (owner, 6 December 2026: "hand cuts through the guitar") */
+      const out = n.clone().negate(), face = local([0, 0, 0]).applyMatrix4(item.matrixWorld);
+      for (let it = 0; it < 3; it++) { const dip = handDip(m, 'Right', face, out, item.userData.clear * s); if (dip <= 0.001 * s) break; S.addScaledVector(out, dip); handTo(m, 'Right', S, pole, n); relaxHand(m, 'Right', 0.55); }
     };
   } else if (kind === 'rumba' && box) {
     item = box; box.updateMatrixWorld(true);
     const keys = box.userData.keys.map((k) => new THREE.Vector3(...k));
     reach = (m) => {
       const t = performance.now() / 1000 + t0, mq = wq(m), L = new THREE.Vector3(1, 0, 0).applyQuaternion(mq), F = new THREE.Vector3(0, 0, 1).applyQuaternion(mq);
+      spreadKnees(m, 0.42);   /* knees wide, as players sit astride the box, so his arms reach the tongues between them and not through his legs (owner, 6 December 2026: "check his hands too") */
       lean(m, 0.42);   /* forward over his knees, to the tongues on the front of the box */
       [['Right', 0], ['Left', 1]].forEach(([side, i]) => {
         const k = keys[i].clone(); const pl = Math.max(0, Math.sin(t * beat + i * PI)); k.y += pl * 0.012; k.z += pl * 0.008;   /* each hand plucks on its own beat, the root and the fifth */
@@ -158,7 +257,11 @@ export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
       });
     };
   } else return null;
-  const g = { reach, bones: [...armBones(model), ...SPINE.map((n) => bone(model, n)).filter(Boolean)] };
+  const g = { reach, bones: [...armBones(model), ...SPINE.map((n) => bone(model, n)).filter(Boolean), ...(kind === 'rumba' ? ['LeftUpLeg', 'RightUpLeg'].map((n) => bone(model, n)).filter(Boolean) : [])] };
   (model.userData.grips = model.userData.grips || []).push(g); model.userData.instrument = item;
-  reach(model); return item;
+  reach(model);
+  /* move the fretting hand out from the neck in small steps until none of its skin is inside the instrument (handInside), once: the arms come from here, not the clip */
+  if (kind === 'guitar' || kind === 'banjo') for (let i = 0; i < 12 && handInside(model, 'Left', item, { step: 1 }).n > 0; i++) { item.userData.fretPush = (item.userData.fretPush || 0) + 0.002 * s; reach(model); }
+  if (kind === 'guitar' || kind === 'banjo') { item.userData.fretPush = (item.userData.fretPush || 0) + 0.006 * s; reach(model); }   /* and a little more, for the breath of the idle clip under it */
+  return item;
 }
