@@ -55,19 +55,6 @@
       "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Akimbo/Akimbo_FW.bvh"
     },
     {
-      "id": "ArmsFolded_FW",
-      "path": "100style/ArmsFolded/ArmsFolded_FW.bvh",
-      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
-      "member": "100STYLE/ArmsFolded/ArmsFolded_FW.bvh",
-      "sha256": "26537e981987c31c3f58d6efa5f38c0189dbecaf6bb29317d45f45d983501916",
-      "rig": "100style",
-      "fps": 60,
-      "units": "cm",
-      "licence": "CC BY 4.0",
-      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
-      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/ArmsFolded/ArmsFolded_FW.bvh"
-    },
-    {
       "id": "HandsInPockets_ID",
       "path": "100style/HandsInPockets/HandsInPockets_ID.bvh",
       "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
@@ -92,32 +79,6 @@
       "licence": "CC BY 4.0",
       "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
       "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/HandsInPockets/HandsInPockets_FW.bvh"
-    },
-    {
-      "id": "OnPhoneRight_ID",
-      "path": "100style/OnPhoneRight/OnPhoneRight_ID.bvh",
-      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
-      "member": "100STYLE/OnPhoneRight/OnPhoneRight_ID.bvh",
-      "sha256": "44077214d85ae555d6365daf16f836ff7eea548329d1f0ef587e579793199fc5",
-      "rig": "100style",
-      "fps": 60,
-      "units": "cm",
-      "licence": "CC BY 4.0",
-      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
-      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/OnPhoneRight/OnPhoneRight_ID.bvh"
-    },
-    {
-      "id": "OnPhoneRight_FW",
-      "path": "100style/OnPhoneRight/OnPhoneRight_FW.bvh",
-      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
-      "member": "100STYLE/OnPhoneRight/OnPhoneRight_FW.bvh",
-      "sha256": "4b3c43d40714e9af4321dee910230d95b62779048deae706ae7fff89adf01770",
-      "rig": "100style",
-      "fps": 60,
-      "units": "cm",
-      "licence": "CC BY 4.0",
-      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
-      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/OnPhoneRight/OnPhoneRight_FW.bvh"
     },
     {
       "id": "Depressed_ID",
@@ -157,19 +118,6 @@
       "licence": "CC BY 4.0",
       "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
       "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Elated/Elated_FW.bvh"
-    },
-    {
-      "id": "Waving_FW",
-      "path": "100style/Waving/Waving_FW.bvh",
-      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
-      "member": "100STYLE/Waving/Waving_FW.bvh",
-      "sha256": "ecd0274cc26d8357b9b9760d3245aece264533407b50f38a55c1a6e88dcaf0b8",
-      "rig": "100style",
-      "fps": 60,
-      "units": "cm",
-      "licence": "CC BY 4.0",
-      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
-      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Waving/Waving_FW.bvh"
     },
     {
       "id": "LookUp_FW",
@@ -376,31 +324,6 @@
       "note": "walking with hands on hips"
     },
     {
-      "name": "McWalkArmsFolded",
-      "source": "ArmsFolded_FW",
-      "frames": [
-        742,
-        822
-      ],
-      "action": "walk",
-      "loop": true,
-      "translation": "game",
-      "yaw": "game",
-      "status": "candidate",
-      "clear": {
-        "thigh": 0.17,
-        "jacket": true,
-        "body": [
-          0.17,
-          0.17,
-          0.15
-        ],
-        "margin": 0.02
-      },
-      "palm": false,
-      "note": "walking with arms folded"
-    },
-    {
       "name": "McIdlePockets",
       "source": "HandsInPockets_ID",
       "frames": [
@@ -429,58 +352,6 @@
       "status": "candidate",
       "palm": false,
       "note": "walking, hands in trouser pockets (modern games only)"
-    },
-    {
-      "name": "McIdlePhone",
-      "source": "OnPhoneRight_ID",
-      "frames": [
-        1400,
-        1643
-      ],
-      "action": "idle",
-      "loop": true,
-      "translation": "game",
-      "yaw": "game",
-      "status": "candidate",
-      "clear": {
-        "thigh": 0.17,
-        "jacket": true,
-        "body": [
-          0.17,
-          0.17,
-          0.15
-        ],
-        "margin": 0.02
-      },
-      "palm": false,
-      "hands": "Run",
-      "note": "standing on a phone held to the right ear (modern games only; the phone is a prop)"
-    },
-    {
-      "name": "McWalkPhone",
-      "source": "OnPhoneRight_FW",
-      "frames": [
-        599,
-        678
-      ],
-      "action": "walk",
-      "loop": true,
-      "translation": "game",
-      "yaw": "game",
-      "status": "candidate",
-      "clear": {
-        "thigh": 0.17,
-        "jacket": true,
-        "body": [
-          0.17,
-          0.17,
-          0.15
-        ],
-        "margin": 0.02
-      },
-      "palm": false,
-      "hands": "Run",
-      "note": "walking on a phone held to the right ear (modern games only)"
     },
     {
       "name": "McIdleSad",
@@ -554,31 +425,6 @@
       },
       "palm": false,
       "note": "a light, happy walk (a celebrating crowd)"
-    },
-    {
-      "name": "McWalkWave",
-      "source": "Waving_FW",
-      "frames": [
-        1170,
-        1262
-      ],
-      "action": "walk",
-      "loop": true,
-      "translation": "game",
-      "yaw": "game",
-      "status": "candidate",
-      "clear": {
-        "thigh": 0.17,
-        "jacket": true,
-        "body": [
-          0.17,
-          0.17,
-          0.15
-        ],
-        "margin": 0.02
-      },
-      "palm": false,
-      "note": "walking and waving (crowds, farewells)"
     },
     {
       "name": "McWalkLookUp",
@@ -674,7 +520,8 @@
         ],
         "margin": 0.02
       },
-      "note": "limping on the left leg"
+      "note": "limping on the left leg",
+      "wrist": 10
     },
     {
       "name": "McWalkLimpR",
@@ -698,7 +545,8 @@
         ],
         "margin": 0.02
       },
-      "note": "limping on the right leg"
+      "note": "limping on the right leg",
+      "wrist": 10
     },
     {
       "name": "McJump",
