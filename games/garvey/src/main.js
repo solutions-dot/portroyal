@@ -1837,7 +1837,9 @@ const PLACES = {
   dock: { group: dockG, lamp: new THREE.Object3D(), walls: DOCK_WALLS, bounds: DOCK_BOUNDS, people: DOCK_PEOPLE, actions: DOCK_ACTIONS, start: { x: 0, z: -2.6, yaw: Math.PI }, caption: 'New York, 1919', sky: 0x9fc6dc },
   deck: { group: deckG, lamp: new THREE.Object3D(), walls: DECK_WALLS, bounds: DECK_BOUNDS, people: [], actions: DECK_ACTIONS, start: { x: 5, z: -1.6, yaw: 0.0 }, caption: 'On board the Yarmouth', sky: 0x9fc6dc },   /* part of chapter 5: you come here up the gangway (boardShip) and go back down it */
   press: { group: pressG, lamp: pressLamp, walls: PRESS_WALLS, bounds: PRESS_BOUNDS, people: PRESS_PEOPLE, actions: PRESS_ACTIONS, start: { x: 0, z: 3.1, yaw: 0 }, caption: 'Harlem, New York, 1918' } };
-for (const k of Object.keys(PLACES)) { PLACES[k].key = k; PLACES[k].extras = (EXTRAS[k] || []).map((e) => { const n = { ...e, bg: true, base: 'Idle', who: '' }; if (n.seat) { n.x = n.seat[0]; n.z = n.seat[1]; n.ry = Math.PI; } initPerson(n); return n; }); }
+const LIGHT_EXTRAS = new Set(['street', 'dock', 'deck']);
+for (const k of Object.keys(PLACES)) { PLACES[k].key = k; PLACES[k].extras = (EXTRAS[k] || []).map((e) => { const n = { ...e, bg: true, base: 'Idle', who: '' }; if (LIGHT_EXTRAS.has(k) && !e.seat) n.model = e.model + '_lo';   /* the light copy (about 7,000 triangles, not 33,000) for the walkers and watchers on the street and the dock: those two places were over the triangle budget (audit F-25, 6 Dec 2026) */
+    if (n.seat) { n.x = n.seat[0]; n.z = n.seat[1]; n.ry = Math.PI; } initPerson(n); return n; }); }
 /* the background people of a place (life.js EXTRAS): loaded the first time you are there, recoloured, seated where they have a seat */
 function loadExtras(name) {
   const P = PLACES[name]; if (!P.extras.length) return Promise.resolve(); if (P.extrasLoading) return P.extrasLoading;
