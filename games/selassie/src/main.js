@@ -907,7 +907,7 @@ async function waits(st, generation) {
       [
         [
           "Grandma and the picture",
-          () => memory("Grandma holding the picture she kept for years."),
+          () => memory("Grandma keeping the picture safe in her purse for years."),
         ],
         [
           "The great welcome",

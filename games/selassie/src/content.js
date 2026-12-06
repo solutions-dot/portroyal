@@ -155,8 +155,8 @@ export const TALK = {
     adina: [
       L("Ruth", "Can you see him?"),
       L("Grandma Adina", "Yes."),
-      L("Ruth", "You are still holding the picture."),
-      L("Grandma Adina", "I have carried it a long way."),
+      L("Ruth", "Did you bring the picture, Grandma?"),
+      L("Grandma Adina", "Yes. It is in my purse, right here."),
     ],
   },
   60: {

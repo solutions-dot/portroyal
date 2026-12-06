@@ -330,15 +330,15 @@
   "stem": "c-ddcebf41"
  },
  {
-  "key": "Grandma Adina|I have carried it a long way.",
+  "key": "Grandma Adina|Yes. It is in my purse, right here.",
   "who": "Grandma Adina",
-  "text": "I have carried it a long way.",
-  "spoken": "I have carried it a long way.",
+  "text": "Yes. It is in my purse, right here.",
+  "spoken": "Yes. It is in my purse, right here.",
   "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
   "voiceName": "adina",
   "emotion": "affectionate",
   "speed": 0.9,
-  "stem": "c-6af308dd"
+  "stem": "c-cfacdb15"
  },
  {
   "key": "Mum|What a day we have had.",
