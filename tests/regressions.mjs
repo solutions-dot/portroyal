@@ -350,6 +350,7 @@ import './goto-space.mjs';
 import './faces.mjs';
 import './perf.mjs';
 import './guide-contrast.mjs';
+import './loadfade.mjs';
 import './controls.mjs';
 import './checks.mjs';
 import './kendal.mjs';

@@ -26,6 +26,7 @@ import { exitReady, exitsReset } from '../../../engine/story.js';
 import { createSea } from '../../../engine/sea.js';
 import { loader, onLoadFail, script, model, stage } from '../../../engine/loader.js';
 import { auditHeld, auditCloth } from '../../../engine/audit.js';   /* used only by the dev tests ?test=held and ?test=cloth */
+import { crownY } from '../../../engine/grip.js';   /* the top of a head or hat, where a head load rests */
 import { skinProbe } from '../../../engine/skinprobe.js';   /* dev only: ?test=skin */
 import { wireChecks } from './checks.js';   /* dev only: ?test=audit, layout, walkers, life, all */
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';
@@ -57,7 +58,7 @@ const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
 soundPref('portroyal-sound');
-onLoadFail((n) => { $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
+onLoadFail((n) => { window.__stageShow?.(); $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 
 /* ---------- story content: plain words first, more detail behind "Dig deeper" ---------- */
 const JOURNAL = [
@@ -1088,11 +1089,12 @@ function finishQuake(skipped) { endSceneWarning(); hideQuakeSkip?.(); document.b
     [{ t: 'Go on: the days after', go: beginAfter }]); }   /* no replay and no way back: the story only goes forward (owner, 6 December 2026) */
 function leaveQuake() { hideCard(); resetWorld(); Q.on = false; state.place = 'out'; state.x = 17; state.z = 0.4; state.yaw = Math.PI / 2; state.pitch = 0; setGoal(); goalText = ''; setGoal(); }
 function quakeTick(dt, time) { Q.t += dt; const t = Q.t;
+  if (Q.abbaRun) { abba.rotation.y = Math.PI / 2 - 0.08; abba.position.x += (Q.abbaV || 4.6) * dt; abba.position.z += 0.35 * dt; if (abba.position.x > SHORE + 4 || !abba.visible) { abba.visible = false; Q.abbaRun = false; } }   /* in every phase: she used to stop dead, still running, when the sand phase began before she reached the shore (?test=life) */
   if (Q.phase === 'calm') { if (t > 9 || state.x > 9) { setPhase('tremor'); toast('Abba: \u201cDid you feel that?\u201d'); } }
   else if (Q.phase === 'tremor') { Q.shake = t < 2.6 ? 0.22 * Math.sin(t / 2.6 * Math.PI) : 0; if (abba.userData.anim && CL.Terrified && abba.userData.anim.cur === abba.userData.anim.base && t > 0.6) abba.userData.anim.play('Terrified'); if (t > 4.6) { setPhase('main'); goalText = 'Run away from the houses!'; showGoal(); } }
   else if (Q.phase === 'main') { if (!Q.abbaHit && abba.visible && abba.userData.anim && CL.Scared) { Q.abbaHit = true; abba.userData.anim.play('Scared', true); }   /* she crouches and covers her head (she used to stagger and fall, which owner rule 4 does not allow in view) */ Q.shake = Math.min(1, t / 1.5); Q.T = t; sinkTown(t); const k = ease(t / 5); scene.fog.color.copy(HAZE).lerp(DUST, k); scene.fog.near = 70 - 62 * k; scene.fog.far = 900 - 830 * k; skyDust(k);
     if (t > 2.5 && abba.visible && !Q.abbaRun) { toast('Abba: \u201cRun! To the boats!\u201d'); if (runA) { Q.abbaRun = true; ABBA.x = 9999; const ac = abba.userData.anim; (ac ? ac.cur : idle).fadeOut(0.25); runA.reset().fadeIn(0.25).play(); { runA.timeScale = 1.3; Q.abbaV = 3.2; }   /* a natural running step, not the clip sped up 2.4 times to match her pace (owner, 6 December 2026: her run looked ridiculous) */ if (ac) { ac.cur = runA; ac.timer = 0; } } else abba.visible = false; }
-    if (Q.abbaRun) { abba.rotation.y = Math.PI / 2 - 0.08; abba.position.x += (Q.abbaV || 4.6) * dt; abba.position.z += 0.35 * dt; if (abba.position.x > SHORE + 4) { abba.visible = false; Q.abbaRun = false; } } if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
+    if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
   else if (Q.phase === 'swallow') { Q.shake = 1; Q.T += dt; sinkTown(Q.T); const k = ease(t / 3.6); eyeY = 1.62 - 1.25 * k; moveSpeed = 2.7 * (1 - 0.9 * k); $('vig').style.opacity = k;
     if (t > 4 && $('card').hidden) { Q.shake = 0.3; card('Swallowed', ['The wet sand has gone soft, like mud. You sink up to your neck.', 'You cannot move. Then the ground shakes again!'], [{ t: 'Next', go: toSea }]); } }
   else if (Q.phase === 'sea') { const ts = t - rescueLen(); Q.shake = ts < 0 ? 0 : ts < 1.5 ? 0.6 * (1 - ts / 1.5) : (Math.sin(time * 0.5) > 0.96 ? 0.25 : 0); eyeY = seaLevel + 0.6 + Math.sin(time * 1.6) * 0.07;   /* the eye a little higher (owner: the view was too low to see who was in the boat) */
@@ -1708,7 +1710,9 @@ function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g 
       const top = hb.worldToLocal(hb.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.2, 0))); bk.position.copy(top); NS.basket = bk;
       const wick = new THREE.MeshStandardMaterial({ map: plankTex([170, 130, 74], 6, 1, 1), roughness: 1 }); const bs = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.13, 16, 1, true), wick); wick.side = THREE.DoubleSide; bk.add(bs);
       const pad = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 14), new THREE.MeshStandardMaterial({ color: 0xc9a46a })); pad.rotation.x = Math.PI / 2; pad.position.y = -0.07; bk.add(pad);   /* a cloth ring under the basket */
-      for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.02, 8, 6), new THREE.MeshStandardMaterial({ color: [0xd9a63a, 0x3f7a2e, 0x9a3a2a][i % 3] })); f.position.set((Math.random() - 0.5) * 0.22, 0.06, (Math.random() - 0.5) * 0.22); bk.add(f); } }
+      for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.02, 8, 6), new THREE.MeshStandardMaterial({ color: [0xd9a63a, 0x3f7a2e, 0x9a3a2a][i % 3] })); f.position.set((Math.random() - 0.5) * 0.22, 0.06, (Math.random() - 0.5) * 0.22); bk.add(f); }
+      /* rest the cloth ring on the crown of her hat, not a fixed 20 cm above the head bone: her hat is taller than that, and the basket sat 10 cm inside it (audit, 6 December 2026). The ring nests 3 cm round the crown. */
+      const cr = crownY(m); if (cr !== null) { m.updateMatrixWorld(true); const lo = new THREE.Box3().setFromObject(bk).min.y, w = bk.getWorldPosition(new THREE.Vector3()); w.y += cr - 0.03 - lo; bk.position.copy(hb.worldToLocal(w)); } }
     const n = NS_PEOPLE[0]; m.position.set(n.x, 0, n.z); m.rotation.y = n.ry; g.add(m); people.grace = m; animate(m); }
   NS.ready = true; }
 const STROLL_V = 0.95;   /* metres a second. The walk clip is never played slower than 0.55 of its speed (engine/anim.js, pace), and the longest stride here (Peter, 174 cm in a 1.03 s loop) then covers 0.92 m/s: anyone strolling slower than that slides. It was 0.75 when the strides were measured on bent legs (?test=walkers) */
@@ -2355,7 +2359,7 @@ if (__DEV__ && ['collision','seating'].includes(new URLSearchParams(location.sea
 /* ---------- life for people who stand: now and then a gesture that fits who they are, and a look at you as you pass ---------- */
 /* Anyone on their resting clip with a list in userData.idles plays one of those clips now and then (engine/anim.js, idle variety, which every game shares), so
    nobody stands frozen and no two people move in step. Within 5 m, whoever is not walking turns the head toward you (up to 65 degrees from the chest). Checked by ?test=life. */
-const IDLES = { sailor: ['Point', 'Laugh', 'LookAround'], benning: ['WipeSweat', 'LookAround', 'WaveSlow'], gunner: ['LookAround', 'Salute', 'Point'], morgan: ['Point', 'Talk1', 'Laugh', 'LookAround'], ned: ['SitIdle2', 'SitTalk'] };
+const IDLES = { heath: ['Sad1', 'LookAround'], sailor: ['Point', 'Laugh', 'LookAround'], benning: ['WipeSweat', 'LookAround', 'WaveSlow'], gunner: ['LookAround', 'Salute', 'Point'], morgan: ['Point', 'Talk1', 'Laugh', 'LookAround'], ned: ['SitIdle2', 'SitTalk'] };
 const _lq = new THREE.Quaternion(), _lq2 = new THREE.Quaternion(), _lv = new THREE.Vector3(), _ly = new THREE.Vector3(0, 1, 0);
 const LOOK_BONES = new WeakMap();
 function turnBone(b, a) { if (!b || !b.parent) return; b.parent.getWorldQuaternion(_lq2); _lq.setFromAxisAngle(_ly, a); b.quaternion.premultiply(_lq2.clone().invert().multiply(_lq).multiply(_lq2)); }   /* always between lookBegin and lookEnd (engine/anim.js), or the turns pile up and the head spins */

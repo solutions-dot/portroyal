@@ -3,6 +3,7 @@ import { loftSkin as skin } from '../../../engine/loft.js';
 /* games/kendal/src/props.js: plants, hills, houses, animals and the many small things that fill a scene.
    Each builder returns a THREE.Group sitting on y = 0 at its own origin. */
 import * as THREE from 'three';
+import { flowerField } from '../../../engine/plants.js';
 import { makeSack } from '../../../engine/sack.js';
 import { makeDoor } from '../../../engine/door.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
@@ -13,6 +14,7 @@ export { tree, palm, bush };
 /* the hills round a place are the engine's too (engine/hills.js): one connected wooded range, not a ring of half balls */
 import { hillRing } from '../../../engine/hills.js';
 import { buildCask } from "../../../engine/cask.js";
+import { groundTex } from '../../../engine/ground.js';
 export { hillRing };
 
 const M = {
@@ -72,7 +74,7 @@ export function bananaBunch(scale = 1) {
   _bunchMat = _bunchMat || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
   const g = grp(), m = new THREE.Mesh(bunchGeometry(), _bunchMat); m.scale.setScalar(scale); g.add(m); return g;
 }
-export function flowers(seed = 1) { const r = rng(seed), g = grp(); for (let i = 0; i < 7; i++) { const c = [0xe8505b, 0xf5c542, 0xffffff, 0xe27ad8][(r() * 4) | 0]; mesh(new THREE.SphereGeometry(0.07, 6, 5), glow(c), (r() - 0.5) * 0.7, 0.14 + r() * 0.1, (r() - 0.5) * 0.7, g); } mesh(new THREE.SphereGeometry(0.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), flat(0x3d7a38), 0, 0, 0, g).scale.y = 0.4; return g; }
+export function flowers(seed = 1) { const g = grp(); flowerField(g, [-0.38, -0.38, 0.38, 0.38], 12, { seed: seed * 7 + 1, clumps: false, scale: 0.9 }); mesh(new THREE.SphereGeometry(0.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), flat(0x3d7a38), 0, 0, 0, g).scale.y = 0.2; return g; }   /* a little bed of wild flowers on a low mound of leaves: the engine's flowers (engine/plants.js), not balls on sticks (6 December 2026) */
 
 /* scatter: place items made by make(i) at random spots, skipping any that fall inside the keep-clear boxes */
 export function scatter(parent, make, n, area, clear = [], seed = 5) {
@@ -188,11 +190,46 @@ export function barrel() {
 
 const PI2 = Math.PI / 2;
 /* things to load: a basket of yams, a sack of provisions, a bunch of bananas bound with rope */
-export function yamBasket() { const g = grp(); cyl(0.26, 0.2, 0.34, std(T.weave([3, 1]), 0.95), 0, 0.17, 0, g, 14); for (let i = 0; i < 7; i++) { const y = mesh(new THREE.SphereGeometry(0.1, 8, 6), solid([0x8a5a30, 0x9a6a3a, 0x7a4a28][i % 3], 1), Math.cos(i * 1.1) * 0.12, 0.4 + (i > 4 ? 0.07 : 0), Math.sin(i * 1.1) * 0.12, g); y.scale.set(1.5, 0.8, 0.9); y.rotation.y = i; } return g; }
-export function provisionSack() { const g = grp(); const b = mesh(new THREE.SphereGeometry(0.28, 12, 9), solid(0xc2ad78, 1), 0, 0.28, 0, g); b.scale.set(1, 1.15, 0.85); const neck = cyl(0.07, 0.1, 0.1, solid(0xa89258, 1), 0, 0.6, 0, g, 8); mesh(new THREE.TorusGeometry(0.075, 0.014, 5, 10), solid(0x6a4a28, 1), 0, 0.58, 0, g).rotation.x = PI2; return g; }
-export function bananaLoad() {   /* three bunches lying across the mule's back, tied round with rope */
-  const g = grp(); [[-0.13, 0.17], [0.13, 0.17], [0, 0.36]].forEach(([x, y], i) => { const b = bananaBunch(0.66); b.rotation.order = 'ZXY'; b.rotation.set(PI2, i * 1.5, 0); b.position.set(x, y, -0.22); g.add(b); });
-  const rope = mesh(new THREE.TorusGeometry(0.26, 0.012, 5, 18), solid(0xb8a070, 1), 0, 0.2, 0.0, g); rope.scale.y = 0.85; return g; }
+/* The road's loading place (owner, 6 December 2026: "the items to be picked up to load the mule need to be in the cleared out section with the bushes moved back a bit so its
+   obvious what needs to be done"). [x0, z0, x1, z1] on the road: no grass, flowers, stones, bushes, banana plants or trees stand in it (places1.js road() and decor.js road()),
+   so the basket, the sack, the bananas, the mat and the mule stand in plain sight from the road and from the start. */
+export const LOADING_AREA = [-33.5, 3.0, -19.5, 9.6];
+/* a patch of trodden bare earth with soft, worn edges, w by d metres, lying on the grass (the loading place; a yard, a well-used corner) */
+export function earthPatch(w, d, base = [150, 98, 62]) {
+  const alpha = cv(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, '#fff'); g.addColorStop(0.62, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, null, false);
+  const m = new THREE.MeshStandardMaterial({ map: groundTex('dirt', [Math.max(1, w / 2.5), Math.max(1, d / 2.5)], base), alphaMap: alpha, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); o.rotation.x = -Math.PI / 2; o.userData.noAudit = true; return o;
+}
+/* The three loads are made to sit INSIDE the mule's panniers (engine/mule.js: open woven baskets, floor 0.89 m up, rim 1.31 m, mouth 0.21 m across at the rim
+   and 0.18 m at the foot, in the mule's build space) when the game scales them by 0.8 (main.js loadItem). Origin: the middle of the foot, so the slot's y is the floor.
+   Each stays 2 cm or more inside the pannier wall and the rim all the way up (checked in the model views and by tools/review/pannier-check.mjs). */
+export function yamBasket() {   /* a tall woven basket of yams, filled to near the top: its rim stands a few centimetres above the pannier's rim */
+  const g = grp(), wv = std(T.weave([3, 1]), 0.95, { side: THREE.DoubleSide }), H = 0.55;
+  mesh(new THREE.CylinderGeometry(0.235, 0.2, H, 16, 1, true), wv, 0, H / 2, 0, g);   /* open ended: the inside shows, and the yams sit down in it */
+  mesh(new THREE.CircleGeometry(0.2, 16), solid(0x4a3a24, 1), 0, 0.03, 0, g).rotation.x = -PI2;   /* the floor */
+  mesh(new THREE.CircleGeometry(0.226, 16), solid(0x6a5230, 1), 0, 0.44, 0, g).rotation.x = -PI2;   /* a cloth over what lies below, so the yams rest on something */
+  const rim = mesh(new THREE.TorusGeometry(0.235, 0.014, 5, 18), solid(0x7a5a2a, 1), 0, H, 0, g); rim.rotation.x = PI2;
+  const tones = [0x8a5a30, 0x9a6a3a, 0x7a4a28];
+  for (let i = 0; i < 9; i++) {   /* long tubers lying along the basket's curve (each fits inside its wall), a ring of six, then three on top */
+    const ring = i < 6, a = ring ? i / 6 * Math.PI * 2 + 0.3 : (i - 6) / 3 * Math.PI * 2, rho = ring ? 0.1 : 0.035, y = ring ? 0.495 : 0.565;
+    const m = mesh(new THREE.SphereGeometry(0.068, 9, 6), solid(tones[i % 3], 1), Math.cos(a) * rho, y, Math.sin(a) * rho, g); m.scale.set(1.9, 0.9, 0.95); m.rotation.y = -a + PI2 + (ring ? 0 : 0.6); m.userData.rests = true;
+  }
+  return g;
+}
+export function provisionSack() {   /* a cloth sack of provisions: round in the belly, gathered and tied at the neck, the cloth above the string falling in a loose frill. Its belly stays inside the pannier wall; the tied neck stands above the rim. */
+  const g = grp(), prof = [[0, 0], [0.09, 0.008], [0.16, 0.04], [0.205, 0.12], [0.22, 0.24], [0.21, 0.36], [0.195, 0.46], [0.185, 0.52], [0.15, 0.58], [0.09, 0.625], [0.068, 0.655], [0.09, 0.7], [0.115, 0.735], [0.1, 0.76]];
+  const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 20), P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), lump = 1 + 0.04 * Math.sin(a * 3 + y * 9) * Math.min(1, y * 5), frill = y > 0.66 ? 1 + 0.28 * Math.sin(a * 7 + 1) * Math.min(1, (y - 0.66) * 10) : 1, k = lump * frill; P.setX(i, x * k); P.setZ(i, z * k * 0.94); if (y > 0.66) P.setY(i, y + 0.02 * Math.sin(a * 7 + 1)); }   /* lumpy, a little flatter one way, the mouth ruffled */
+  geo.computeVertexNormals(); mesh(geo, solid(0xc2ad78, 1, 0, { side: THREE.DoubleSide }), 0, 0, 0, g);
+  const tie = mesh(new THREE.TorusGeometry(0.07, 0.014, 5, 12), solid(0x6a4a28, 1), 0, 0.65, 0, g); tie.rotation.x = PI2;   /* the string round the neck */
+  return g;
+}
+/* Three bunches lying along the mule's back, tied round with rope, as they ride on the pack frame: stalks run fore and aft, between the frame's two
+   crossed forks (engine/mule.js: forks at x -0.35 and 0.15 in the mule's space, side bars at y 1.43), the two lower bunches on the pad between the side
+   bars and the third lying in the groove on top of them. Origin: 8 cm over the pad (1.54 m up), midway between the forks, so the lowest fingers rest on the pad. Scaled 0.9 by main.js loadItem. */
+export function bananaLoad() {
+  const g = grp(); [[0.0, -0.1, 0.1, 1.2], [0.0, 0.1, 0.1, 2.9], [0.02, 0.0, 0.3, 0.4]].forEach(([dx, z, y, spin], i) => { const b = bananaBunch(0.66); b.rotation.order = 'ZXY'; b.rotation.set(0, spin, -PI2); b.position.set(-0.24 + dx, y, z); g.add(b); b.userData.rests = true; });
+  const rope = mesh(new THREE.TorusGeometry(0.2, 0.012, 5, 18), solid(0xb8a070, 1), 0, 0.2, 0, g); rope.rotation.y = PI2; rope.scale.set(1, 0.9, 1); rope.userData.rests = true; return g; }
 /* a wide round market basket for carrying on the head, heaped with produce and covered at one side by a cloth. Its origin is the middle of its bottom. */
 export function marketBasket(c = 0xb08a48) {
   const g = grp(), wv = std(T.weave([4, 1]), 0.95, { color: new THREE.Color(c).multiplyScalar(1.5) }); cyl(0.3, 0.2, 0.17, wv, 0, 0.085, 0, g, 16); const rim = mesh(new THREE.TorusGeometry(0.3, 0.018, 5, 18), solid(0x7a5a2a, 1), 0, 0.17, 0, g); rim.rotation.x = Math.PI / 2;
@@ -250,17 +287,7 @@ export function hold(model, boneName, obj, { handleY = 0.4, scale = 1, out = 0.1
   const wrap = new THREE.Group(); bone.add(wrap); wrap.position.copy(bone.worldToLocal(world.clone())); wrap.quaternion.copy(bq).invert().multiply(mq); wrap.scale.setScalar(scale / bs); obj.rotation.y = yaw; wrap.add(obj); return wrap;
 }
 
-/* ---------- the mento band's instruments (1950s Jamaica: a guitar and a banjo; the rumba box is part of the beach in places2.js) ----------
-   Built with the neck along +x and the face toward +z; main.js (strap) lays them across a player's body, the body of the
-   instrument at the strumming hand and the neck toward the other hand. General pictures, not copies of a photographed instrument. */
-export function guitar() {
-  const g = grp(), wood = solid(0x9a6430, 0.6), dark = solid(0x3a2414, 0.7);
-  for (const [x, r] of [[-0.12, 0.17], [0.07, 0.135]]) { const c = cyl(r, r, 0.09, wood, x, 0, 0, g, 18); c.rotation.x = Math.PI / 2; }
-  const hole = mesh(new THREE.CircleGeometry(0.045, 14), dark, 0.03, 0, 0.0455, g); box(0.48, 0.05, 0.03, dark, 0.38, 0, 0.02, g); box(0.11, 0.07, 0.03, dark, 0.66, 0, 0.02, g);
-  box(0.02, 0.07, 0.012, dark, -0.16, 0, 0.05, g); g.userData.instrument = 'guitar'; return g;
-}
-export function banjo() {
-  const g = grp(), rim = solid(0x7a5028, 0.6), skinM = solid(0xe8dcc0, 0.9), dark = solid(0x3a2414, 0.7);
-  const pot = cyl(0.15, 0.15, 0.07, rim, -0.1, 0, 0, g, 20); pot.rotation.x = Math.PI / 2; const head = mesh(new THREE.CircleGeometry(0.14, 20), skinM, -0.1, 0, 0.0355, g);
-  box(0.6, 0.04, 0.025, dark, 0.32, 0, 0.0, g); box(0.1, 0.06, 0.025, dark, 0.66, 0, 0.0, g); g.userData.instrument = 'banjo'; return g;
-}
+/* ---------- the mento band's instruments: the engine's (engine/instruments.js), a guitar, a banjo and the rumba box, modelled on 1950s mento bands,
+   with the players' hands on them (playInstrument). Until 6 December 2026 these were a figure eight of two discs and a disc on a stick, and the owner
+   said "the band is not holding the instruments properly". ---------- */
+export { guitar, banjo, rumbaBox } from '../../../engine/instruments.js';

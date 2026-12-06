@@ -32,7 +32,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
 import { gripTick } from './grip.js';
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
@@ -112,16 +112,18 @@ export function createAmbient(opts = {}) {
     return true;
   }
   function routeTo(n, g) {
-    const a = n.amb, rr = a.r * 0.8 - 0.04, from = [n.x, n.z]; let r = (O.walls && O.walls.length) ? walkRoute(from, g, O.walls, rr, O.bounds) : [g.slice()]; if (!r.length) return null;   /* a little narrower than a step (a.r * 0.8), so someone who stopped against a wall can still set off */
+    const a = n.amb, rr = a.r * 0.8 - 0.04, from = [n.x, n.z]; let r = (O.walls && O.walls.length) ? walkRoute(from, g, O.walls, a.r * 0.8 + 0.01, O.bounds) : [g.slice()]; if (!r.length && O.walls && O.walls.length) r = walkRoute(from, g, O.walls, rr, O.bounds); if (!r.length) return null;   /* first a route as wide as a step needs (the walker below keeps a.r * 0.8 from every wall: a route planned narrower led a banana carrier into a 38 cm gap she could not pass, Kendal, 6 December 2026); only if there is none, the narrower one */   /* a little narrower than a step (a.r * 0.8), so someone who stopped against a wall can still set off */
     let p = from; for (const q of r) { if (!lineFree(p, q, rr)) return null; p = q; } return r.map((q) => q.slice());
   }
 
   /* ---------- clips ---------- */
   const ctlOf = (n) => n.ctl || (n.m && n.m.userData.anim);
   const has = (n, name) => { const c = ctlOf(n); return !!(name && c && c.get(name)); };
-  const avail = (n, list) => (list || []).filter((c) => idleOK(c) && has(n, c));   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
+  const avail = (n, list) => [...new Set((list || []).map((c) => RETIRED[c] || c))].filter((c) => idleOK(c) && has(n, c));   /* a retired clip counts as its stand-in (engine/anim.js RETIRED): an old watcher given OldIdle as 'another idle' stood on the plain Idle with no look round (Selassie, 6 December 2026) */   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
   function play(n, name, { once = false, speed } = {}) {
-    const c = ctlOf(n), a = n.amb; if (!c) return false; const act = c.get(name); if (!act) return false;
+    const c = ctlOf(n), a = n.amb; if (!c) return false; if (RETIRED[name]) name = RETIRED[name];   /* a clip taken out of use is played as its stand-in (engine/anim.js RETIRED): note the clip really shown, or a watcher asked for OldIdle stood on the plain Idle with no look round (Selassie's actions check, 6 December 2026) */
+    if (EMPTY_HANDS[name] && n.m && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m) && c.get(EMPTY_HANDS[name])) name = EMPTY_HANDS[name];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing"). Here, for the people this file runs, and not in anim.js play(): a game that moves a carried crate itself (Port Royal's Kofi) keeps its carry arms */
+    const act = c.get(name); if (!act) return false;
     if (act === c.cur) { a.clip = name; return true; }
     const restarting = c.play(name, once); c.timer = 0;   /* the behaviour decides when a clip ends, not the controller's once-timer */
     if (!once) { const phase = a.rnd() * act.getClip().duration; if (restarting !== false) act.time = phase; }   /* never in step with anyone else */
@@ -343,6 +345,7 @@ export function createAmbient(opts = {}) {
           if (oa.rnd() < 0.35) oa.nod = 0.7; }
       }
     }
+    if (g.speaker === n || a.laughT > 0) a.listenT = 0; else if ((a.listenT = (a.listenT || 0) + dt) > 3 + a.rnd()) { a.listenT = 0; a.nod = 0.7; }   /* a listener nods at least every 3 to 4 s: on the plain Idle through a 7 s turn the head stood still (Selassie's actions check, 6 December 2026: an airport chatter in the arrival film) */
     if (a.laughT > 0) { a.laughT -= dt; if (a.laughT <= 0 && g.speaker !== n) play(n, idleFor(n)); }
   };
   B.sit = (n) => {
@@ -556,11 +559,15 @@ export function ambientCheck(life, opts = {}) {
       if (why) { s.slideT += dt; if (s.slideT > s.slideWorst) { s.slideWorst = s.slideT; s.slideWhy = why + ' at ' + fmt(n.x, n.z); } } else s.slideT = 0;
       /* still: nothing visible changes */
       const headMoved = Math.abs(a.look - (s.lookRef || 0)) > 0.25; if (headMoved) s.lookRef = a.look;   /* a head that turns to look about counts as life */
-      const changed = v * dt > 0.004 || Math.abs(wrap(ry - s.ry)) > 0.002 || cn !== s.clip || (cn && !IDLE.test(cn)) || headMoved;
+      const changed = v * dt > 0.004 || Math.abs(wrap(ry - s.ry)) > 0.002 || cn !== s.clip || (cn && !IDLE.test(cn)) || headMoved || !!(n.m && n.m.userData.instrument);   /* a player strums or plucks all the time on the plain idle (engine/instruments.js): never a statue */
       if (changed) s.stillT = 0; else { s.stillT += dt; s.stillWorst = Math.max(s.stillWorst, lively ? s.stillT : 0); }
       /* story: standing on a story path or next to a story person */
       const onPath = v < 0.05 && (onKeepOff(K(), n.x, n.z, 0) || storyP().some((o) => o && Math.hypot(o.x - n.x, o.z - n.z) < 1.0));
       if (onPath) { s.keepT += dt; if (s.keepT > 1) lines.add(`story: ${name(n)} (${a.kind}${a.st ? ', ' + a.st : ''}) stands on a story path or by a story person at ${fmt(n.x, n.z)}`); } else s.keepT = 0;
+      /* stuck: on the way somewhere and not moving (Kendal, 6 December 2026: a banana carrier stood a minute on her path, boxed in by new walls round a crate and her pile) */
+      if ((a.st === 'walk' || a.st === 'stuck') && v < 0.05) { s.stuckT = (s.stuckT || 0) + dt; if (s.stuckT > 15) lines.add(`stuck: ${name(n)} has stood still on the way for 15 s at ${fmt(n.x, n.z)} (a wall or a person blocks the route)`); } else s.stuckT = 0;
+      /* empty carry: a carrying clip with nothing shown (owner, 6 December 2026: navvies and banana carriers walked back with carry arms and empty hands) */
+      const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && n.m && (!act || typeof act.getEffectiveWeight !== 'function' || act.getEffectiveWeight() > 0.5) && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry`);
       s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn;
     }
     for (let i = 0; i < live.length; i++) { const p = live[i], pa = p.amb, sitA = pa.kind === 'sit';

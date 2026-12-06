@@ -1,4 +1,4 @@
-import { Vector3, Quaternion } from 'three';
+import { Vector3, Quaternion, Box3 } from 'three';
 import { beginPoseCorrection, endPoseCorrection, clearPoseCorrection } from './bone-pose.js';
 
 // A seated animation is anchored by its pelvis, rather than by its toes.
@@ -149,3 +149,14 @@ export function walkRoute(a,b,walls,r=.22,bounds) {
   for(let pass=0;pass<pts.length;pass++){let at=-1;for(let i=0;i<pts.length;i++)if(!seen.has(i)&&(at<0||dist[i]<dist[at]))at=i;if(at<0||!isFinite(dist[at]))break;if(at===1){const path=[];for(let i=1;i!==0;i=prev[i])path.unshift(pts[i]);return path;}seen.add(at);for(let j=0;j<pts.length;j++){if(seen.has(j)||j===at)continue;const next=dist[at]+Math.hypot(pts[j][0]-pts[at][0],pts[j][1]-pts[at][1]);if(next<dist[j]&&clear(pts[at],pts[j])){dist[j]=next;prev[j]=at;}}}
   return [];
 }
+
+/* A walking wall for a solid thing that stands on the ground (a crate, a barrel, a bush, a pile of goods), so you walk round it, not through it
+   (engine/audit.js auditInTheWay reports one you can walk into). The wall is the thing's footprint in the parent's frame (the place, built at the origin)
+   grown by the player's own width (pad, 0.2 m). The box is each piece's own box turned with it, as the audit's snapshot measures (snapMeshes), so a turned
+   hamper's wall covers what the audit sees. Pass walls to add it there; it is returned too, so a thing that is later carried away can take its wall with it
+   (unwall). Shared by every game, 6 December 2026 (Kendal's open places had 30 such things). */
+export function propWall(obj, walls = null, pad = 0.2) {
+  obj.updateWorldMatrix(true, true); const b = new Box3().setFromObject(obj), w = [b.min.x - pad, b.min.z - pad, b.max.x + pad, b.max.z + pad];
+  if (walls) walls.push(w); return w;
+}
+export function unwall(walls, w) { const i = walls.indexOf(w); if (i >= 0) walls.splice(i, 1); }

@@ -145,6 +145,13 @@ export function createLineCast({ voiceBusy = () => false, now = () => (typeof pe
 /* a person in one of these poses keeps it while they talk (moved here from Kendal, 28 November 2026): kneeling, comforting someone, playing an instrument, sad or
    crying, hurt, or steadying a load on the head. Their words still show and are read; only the talking gesture is left out. */
 export const KEEP_POSE = /^(Kneel|Comfort|SitComfort|PlayPiano|PlayGuitar|Sad|Cry|Hurt|CarryHead|Pray|Write|Tread|Swim)/;
+/* A kept pose never stops a talk turn (owner, 6 December 2026: Gran, her hand on Lloyd's shoulder, "doesn't look at me when I speak to her").
+   Only a body that is down or tied to a thing keeps its facing: seated, kneeling, praying, in the water, at an instrument (PINNED_POSE). Everyone else turns to
+   face you as a talk opens and after it (docs/ENGINE.md, rule 19). A standing pair (Comfort...: a hand on a child's shoulder) lets go while they face you:
+   the game plays a standing idle on them and goes back to the pose once they have turned back to where they stood. */
+export const PINNED_POSE = /^(Sit|Kneel|Pray|Tread|Swim|PlayPiano|PlayGuitar)/;
+export const turnsToTalk = (pose) => !PINNED_POSE.test(pose || '');
+export const letsGoToTalk = (pose) => /^Comfort/.test(pose || '');
 export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: u.anim, seated: !!(u.sits || u.seatAnchor), holds: !!(u.held || []).length, kid: !!(m && m.scale && m.scale.y < 0.88), silent: !!u.silent, uniform: !!u.uniform }; };
 /* dev builds only: every line the dialogue model handles is listed in window.__DC_LOG (who, the text, its mood, the clip the person played and whether it was their
    own line or a reaction to yours), so a check can play a game with the autoplayer and read back what every person did on every line. Dropped from public builds. */

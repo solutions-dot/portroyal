@@ -58,3 +58,11 @@ html body #cbody{width:0;min-width:100%}   /* the words wrap to the card; only t
   #title p.intro{font-size:16px;line-height:1.45}
   #title p.place{font-size:12px;letter-spacing:.08em}   /* a short landscape phone: the Mature 13+ line stays on one row and Start is not cut by the bottom edge (audit, 6 December 2026) */
 }
+
+/* no flicker while a game loads (owner, 6 December 2026; shared/loadfade.js sets these classes): the title card waits for its fonts, and the
+   3D view stays hidden until the game is ready, then each fades in once */
+html.fontwait #title > *{opacity:0}
+html.fontfade #title > *{transition:opacity .45s ease}
+html.stagewait canvas{opacity:0!important}
+html.stagefade canvas{transition:opacity .9s ease}
+@media(prefers-reduced-motion:reduce){html.fontfade #title > *,html.stagefade canvas{transition:none}}

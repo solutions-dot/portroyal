@@ -505,6 +505,17 @@ The owner saw spiky, claw-like fingers again. The cause was the packer: when the
 
 In `engine/anim.js` the fingers of talking and gesture clips are also eased toward the Idle's relaxed hand (`relaxHands`), and the finger joints no clip moves get a slight curl (`curlFingers`).
 
+## Light copies keep the whole head (6 December 2026)
+
+The owner saw Kendal's people with "misshapen heads" next to the newer games. What was wrong, found by building `woman57` again with today's builder (her full body came out almost the same as the old one, so the builder was not the cause):
+
+- **The packer** cut the head of every light copy (`<name>_lo.js`) whose pieces are kept apart (Kendal, Eventide, Melissa, Tivoli: the game tints each piece). `splitFaces` kept only the marked face; the skull, the jaw line, the top of the neck and the hair were simplified with the torso to as little as a twentieth, so the light copies had faceted, pointed skulls, ears gone and the jaw melting into the neck. Joined crowd copies (`_crowd`, one `Crowd` material: The Emperor's Arrival, Windrush, Morant Bay) already kept their crown. Now, in `tools/people/pack.mjs`: a light copy keeps every skin triangle bound to the head and neck as its own piece (about 900 triangles), the face itself keeps at least 1,500 (1,050 for joined crowd copies, as before), and the `Hair` piece is simplified on its own to about 800. A light copy costs about 1,600 triangles more than before (Kendal's are about 10,000 to 16,000; the old ones were 9,000 to 14,500).
+- **The face shapes** `lean` (`head-diamond`), `heart` (`head-triangular`) and `long` give a tall, pointed skull that hats hide but bare heads show. Kendal's recipes now use rounder ones (`broad`, `soft`, `round`, `strong`, `wide`; the elders keep `elder`). Morant Bay's `lean` and `heart` bodies have the same skull under their head wraps.
+- **Head wraps.** The smooth wrap (`smooth_wrap` in `era.py`) is a shell subdivided three times, about 15,000 triangles, and was never simplified (`WHOLE`), so it alone took a light copy to 26,900 triangles. The packer now simplifies any `...Wrap` piece with its edge locked: about 4,000 triangles on a full body, 900 on a light copy.
+- **Flat caps** (`era.py`, `HK=='flat'`): the band and the underside go round the skull where it comes out past their outline, as `lathe()` does for other hats, and the peak has no wall along its back edge (it lay against the forehead under the dome). Kendal's `man_work` cap and `boy` hat no longer show the scalp through them.
+
+These reach a body only when it is packed again. Rebuilt and packed on 6 December 2026: Kendal's eleven recipes (and their `_b`/`_c` light copies) in Kendal, Eventide, Melissa and Tivoli, and the light copies of Garvey's `guide2020` and `student2020` in Kendal and Melissa (their full bodies are unchanged). Before and after heads: `build/review/heads/<name>-before-after.png` (rows: old full, new full, old light, new light).
+
 ## Collars flush, no skin at the waist (17 November 2026, later)
 
 The owner sent a picture of a proper shirt collar and pointed out gaps with skin showing under the collar and below the belt.

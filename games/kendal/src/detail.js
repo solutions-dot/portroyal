@@ -18,14 +18,8 @@ export function grassField(parent, area, n, { seed = 1, clear = [], h = 0.55, w 
   while (k < n && tries++ < n * 6) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (inClear(x, z, clear)) continue; const sc = 0.6 + r() * 0.9; M4.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, r() * 6.28, 0)), S.set(w * sc, h * sc, w * sc)); im.setMatrixAt(k, M4); C.set(tint).offsetHSL((r() - 0.5) * 0.06, (r() - 0.5) * 0.2, (r() - 0.5) * vary); im.setColorAt(k, C); k++; }
   im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.noBatch = true; im.frustumCulled = false; parent.add(im); return im;
 }
-/* wildflowers: a thin green stalk and a bright head, instanced */
-let _stalk, _head;
-export function flowerField(parent, area, n, { seed = 2, clear = [], colors = [0xe8505b, 0xf5c542, 0xffffff, 0xe27ad8, 0xff8a3a], y = 0 } = {}) {
-  _stalk = _stalk || new THREE.ConeGeometry(0.012, 0.4, 3).translate(0, 0.2, 0); _head = _head || new THREE.IcosahedronGeometry(0.055, 0).translate(0, 0.42, 0);
-  const r = rng(seed), a = new THREE.InstancedMesh(_stalk, new THREE.MeshLambertMaterial({ color: 0x4a7a30 }), n), b = new THREE.InstancedMesh(_head, new THREE.MeshLambertMaterial({ color: 0xffffff }), n); let k = 0, tries = 0;
-  while (k < n && tries++ < n * 6) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (inClear(x, z, clear)) continue; const sc = 0.7 + r() * 0.9; M4.compose(V.set(x, y, z), Q.identity(), S.set(sc, sc, sc)); a.setMatrixAt(k, M4); b.setMatrixAt(k, M4); b.setColorAt(k, C.set(colors[(r() * colors.length) | 0])); k++; }
-  a.count = b.count = k; for (const o of [a, b]) { o.userData.noBatch = true; o.frustumCulled = false; parent.add(o); } return [a, b];
-}
+/* wildflowers: the engine's (engine/plants.js flowerField): stems with leaves, petals and a centre, in clumps. They were a cone with a faceted ball on it (rule 10, 6 December 2026) */
+export { flowerField } from '../../../engine/plants.js';
 /* stones and boulders: lumpy rocks of a few greys */
 let _rock;
 export function rockField(parent, area, n, { seed = 3, clear = [], size = 0.5, tone = 0x8a867a, y = 0, skip = [] } = {}) {   /* skip: boxes [x0, z0, x1, z1] where a stone is left out without moving any other (a walker's path) */

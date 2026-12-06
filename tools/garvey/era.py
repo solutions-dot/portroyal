@@ -1386,10 +1386,21 @@ def build_hat(HK,HM):
         # the underside of the dome, from its rim in to the top of the band: left open, a strip of forehead and hair showed between the cap and its band (owner, 16 November 2026)
         _n=28; _o=[bm.verts.new((cx+math.cos(2*math.pi*k/_n)*rx*1.22,cy-0.010*s+math.sin(2*math.pi*k/_n)*ry*1.22,zc)) for k in range(_n)]; _i=[bm.verts.new((cx+math.cos(2*math.pi*k/_n)*rx*0.99,cy+math.sin(2*math.pi*k/_n)*ry*0.99,BZ+0.022*s)) for k in range(_n)]
         for k in range(_n): bm.faces.new((_o[k],_o[(k+1)%_n],_i[(k+1)%_n],_i[k]))
+        if not OLD:      # a head is not an ellipse: where the skull comes out past the band's outline (at the corners of the forehead and the back), the band and the underside go round it,
+            for v in list(band['verts'])+_i:      # as lathe() does for the other hats (Kendal's man_work and boy: the scalp came 4.5 mm through the cap, owner, 6 December 2026)
+                c0=Vector((cx,cy,v.co.z)); dv=v.co-c0; dv.z=0; L=dv.length
+                if L<1e-4: continue
+                hit=SKIN.ray_cast(c0,dv/L)[0]; need=(hit-c0).length+0.006 if hit else 0
+                if L<need: v.co=c0+dv/L*need
         # the peak: a short stiff wedge with a top and an underside (a single sheet showed as a spike from the side), starting under the dome's front
         pk=[bm.verts.new((cx+dx*rx,cy-ry*dy,BZ+dz)) for dx,dy,dz in ((-0.72,0.90,0.020),(0.72,0.90,0.020),(0.56,1.50,-0.004),(-0.56,1.50,-0.004))]; pu=[bm.verts.new(v.co+Vector((0,0,-0.007*s))) for v in pk]
+        if not OLD:      # its back edge starts inside the band's outline, under the dome: where the forehead comes out past that, the peak's back edge goes round it too
+            for v in (pk[0],pk[1],pu[0],pu[1]):
+                c0=Vector((cx,cy,v.co.z)); dv=v.co-c0; L=dv.length
+                hit=SKIN.ray_cast(c0,dv/L)[0] if L>1e-4 else None; need=(hit-c0).length+0.006 if hit else 0
+                if L<need: v.co=c0+dv/L*need
         bm.faces.new(pk); bm.faces.new(pu[::-1])
-        for k in range(4): bm.faces.new((pk[k],pu[k],pu[(k+1)%4],pk[(k+1)%4]))
+        for k in range(1,4): bm.faces.new((pk[k],pu[k],pu[(k+1)%4],pk[(k+1)%4]))      # no wall along its back edge: it lies under the dome against the forehead, never seen, and faced the skin (the cloth check read the forehead as coming through the cap)
         rigid(HM,bm,HM,'Head')
     if HK in ('trilby','straw','bowler','top','church','peaked','pillbox','toque','baseball'):
         fit=head_fit(); bm=bmesh.new(); bb=bmesh.new(); BR=G.get('brim',1.0)

@@ -37,7 +37,7 @@
      talk(id)               what talking to this person should do now: { kind: 'story' } play their step talk, then done(id);
                             { kind: 'meet' } their one-off full flavour talk (options.meet), played once; { kind: 'flavour', line }
                             or { kind: 'after', line } one short line that changes nothing. null when the story is idle.
-     marked(id)             true for the people who get the gold mark now (unfinished talk needs; in an ordered step only the next one).
+     marked(id)             true for the one person who gets the gold mark now: the first unfinished talk need in the step's order (any step, ordered or not).
      isStory(id), needs(id) is this person a story person in this step; is this id an unfinished need now.
      goal(), count()        the goal text with its count, and { n, of }.
      tick(now, quiet)       call once a frame. quiet: no talk, card, cut scene or fade (time only counts while quiet). Returns the arrow:
@@ -116,7 +116,10 @@ export function createStory(options) {
   S.sync = (id) => (S.stage === id && S.active ? S : S.enter(id));
   S.needs = (id) => S.active && open().some((e) => e.id === id);
   S.isStory = (id) => S.active && storyIds().includes(id);
-  S.marked = (id) => (S.active ? open().some((e) => e.kind === 'talk' && e.id === id) : null);
+  /* one gold mark at a time, in the order the step lists its people (owner, 6 December 2026: "only the next person you need to talk to should activate so the
+     player knows what the next step in their mission is"). In a step whose talks may come in any order the others still count when the player talks to them;
+     they just carry no mark until they are next. */
+  S.marked = (id) => { if (!S.active) return null; const t = open().find((e) => e.kind === 'talk'); return !!t && t.id === id; };
   function show(id, restore) { const fn = (S.step.shows && S.step.shows[id]) || visual[id]; if (fn && !o.dry) { const e = list().find((x) => x.id === id); fn(Math.min(e.n, S.got[id] || 0), e.n, !!restore); } }
   function finish() {
     const nx = typeof S.step.next === 'function' ? S.step.next(S) : S.step.next; if (S.step.end || nx === undefined || nx === null) return;
