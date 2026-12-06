@@ -45,3 +45,24 @@ Today a dialogue line has one tag, `mood` (`engine/gesture.js`: `moodOf`, `MOODS
 ## Order
 
 1. Settle the tiers. 2. Profile and clip registry (`engine/profile.js`) with tests and the name lists. 3. Kendal background crowd, checked with `?test=ambient`, `auditWalk`, `full-check`. 4. Port Royal (Galdy), old against new. 5. Props and cut action pieces one at a time. Then credits, `Talk3` to `Talk4` in the dialogue pass.
+
+## Done so far (6 December 2026)
+
+- **Steps 1 and 2 are done.** The tiers are settled in `engine/profile-clips.js` (talk: the plain idles and walks, wave hello, handshake, explain, the shrugs; background: everything else; none: McWalkDark, McWalkMarch, McSitGround, McCrouchLook, McMopeWalk). `engine/profile.js` gives `profileOf`, `choose`, `why` and the name lists `engine/anim.js` reads; `engine/mocap-measure.js` (made by `node tools/anims/mocap/measure.mjs`) holds each clip's measured travel and hip rise, which set `needs: cut` (an act that goes more than 0.5 m) and the hips-height flag (a rise of 12 cm or more). `tests/profile.mjs` checks it all. `engine/gesture.js` offers shipped talk clips to dialogue (`registry: true`). Nothing is played in a game yet: that is step 3.
+- **Hands.** The captures have no fingers. While an Mc clip plays, `lazyHand` (`engine/anim.js`, see `docs/ENGINE.md`) curls each finger a little more than the one before, as a relaxed hand rests. Looked at on woman57, man_suit, man_shirt, galdy, man_elder, a girl and a boy (McWalkNeutral, McIdleNeutral, McWalkOld, McShrug); the cloth check finds no finger in the clothes. A bake-time version was tried first and looked wrong (a fist and an upright thumb): finger joints 2 and 3 keep each body's own axes, so the curl must be set in the engine.
+
+## Reference sources for poses and motion (looked at 6 December 2026)
+
+Use only what the licence allows in a free public game, and credit it in each game's Credits panel.
+
+| Source | What it has | Licence | Use? |
+|---|---|---|---|
+| [100STYLE](https://www.ianxmason.com/100style/) | 100 walking styles (in use) | CC BY 4.0 | yes, credited |
+| [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) | everyday actions (in use) | free to use, credit asked | yes, credited |
+| [ACCAD Motion Capture](https://accad.osu.edu/research/motion-lab/mocap-system-and-data) | walking turns, starts and stops, side steps, lifting boxes | CC BY 3.0 | the best new source for turns and box handling |
+| [Eadweard Muybridge, *Animals in Motion* and *The Human Figure in Motion* plates](https://archive.org/details/animalsinmotione00muyb) | photographs of walking, stairs, carrying baskets and pails, women's and children's tasks | public domain | yes, as stills to judge poses and hands by eye |
+| Bandai Namco Research Motion Dataset, GENEA, BEAT | talking gestures, styled motion | CC BY-NC (non-commercial) | no |
+| HDM05 | everyday actions | CC BY-SA 3.0, not BVH | not without the owner's word (share-alike) |
+| KIT Motion-Language, BONES-SEED, MID (children) | various | licence not confirmed | not until checked |
+
+The relaxed hand: the knuckles bend a little and each finger curls more than the one before, from index to little finger, with the thumb lying along the index (the clinical "position of rest", and every walking plate in Muybridge). That is what `lazyHand` copies.
