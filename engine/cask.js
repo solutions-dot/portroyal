@@ -1,6 +1,6 @@
 /* engine/cask.js: the cask (barrel) for every game (rule 10, owner, 2 December 2026: "of the one you built is better, make all games use the more detailed
    version"). Every game had its own plain cylinder with two hoops; the one built for The Pirates of Negril has curved staves with grain and seams, six iron
-   hoops, a chime ring, a plank-lined head and a bung. It is four meshes (the belly, the head, one merged piece of hoops, one merged bung) so a yard full of
+   hoops, a chime ring, a plank-lined head and a bung. It is five meshes (the belly, a head at each end, one merged piece of hoops, one merged bung) so a yard full of
    them stays light on a phone.
 
      import { buildCask } from "../../../engine/cask.js";
@@ -82,6 +82,9 @@ export function buildCask({ h = 0.8, r = 0.3, wood = 0x7a5a3c, hoops = _iron, up
   const head = new THREE.Mesh(new THREE.CylinderGeometry(rad(1) * 0.94, rad(1) * 0.94, 0.03, 24), headMat());
   head.position.y = h - 0.018;
   g.add(head);
+  const foot = head.clone();   /* a second head at the foot: hidden when a cask stands, but both ends show when it lies on its side (Port Royal's tavern and quay casks) */
+  foot.position.y = 0.018;
+  g.add(foot);
   /* six hoops (two at each end, two on the belly) and the chime ring round the rim, as one piece */
   const rings = [];
   const ring = (rr, tube, y) => { const t = new THREE.TorusGeometry(rr, tube, 6, 28); t.rotateX(Math.PI / 2); t.translate(0, y, 0); rings.push(t); };
