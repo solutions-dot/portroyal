@@ -1,0 +1,61 @@
+kendal      cloth     no result after 200 s (Kendal Train Crash)
+garvey      cloth     CLOTH 216
+    cloth: 216 issues (3578 points)
+    amy1914: 0 faults, 0 points, worst 0.0 mm
+    amyj1925: 4 faults, 12 points, worst 2.0 mm
+      amyj1925 Walk@0.25: Skirt folds over itself: 3 faces
+      amyj1925 Walk@0.25: Skirt shows through Belt: 3 points, worst 1.6 mm
+      amyj1925 Walk@0.75: Skirt shows through Belt: 3 points, worst 2.0 mm
+      amyj1925 Walk@0.375: Skirt folds over itself: 3 faces
+    clerk1919: 7 faults, 350 points, worst 12.4 mm
+      clerk1919 Idle@0.3: Breeches shows through Waistcoat: 4 points, worst 12.4 mm
+      clerk1919 Idle@0.3: Tie shows through Waistcoat: 64 points, worst 1.8 mm
+      clerk1919 Walk@0.25: Tie shows through Waistcoat: 63 points, worst 1.8 mm
+      clerk1919 Walk@0.75: Tie shows through Waistcoat: 58 points, worst 1.7 mm
+      clerk1919 Talk1@0.4: Tie shows through Waistcoat: 69 points, worst 1.8 mm
+      clerk1919 SitIdle@0.3: Breeches shows through Waistcoat: 28 points, worst 4.4 mm
+port-royal  cloth     CLOTH 110
+    cloth: 110 issues (226 points)
+    abba: 3 faults, 24 points, worst 14.2 mm
+      abba SitIdle@0.3: SkirtSeat shows through ApronSeat: 12 points, worst 5.3 mm
+      abba Walk@0.875: Skirt shows through ApronBand: 1 points, worst 14.2 mm
+      abba SitTalk@0.4: SkirtSeat shows through ApronSeat: 11 points, worst 5.2 mm
+    grace: 17 faults, 18 points, worst 16.6 mm
+      grace Idle@0.3: Body shows through HatWrap: 1 points, worst 16.2 mm
+      grace Walk@0.25: Body shows through HatWrap: 1 points, worst 16.2 mm
+      grace Walk@0.25: Skirt shows through ApronBand: 1 points, worst 12.0 mm
+      grace Walk@0.75: Body shows through HatWrap: 1 points, worst 16.3 mm
+      grace Walk@0.75: Skirt shows through ApronBand: 1 points, worst 11.6 mm
+      grace Talk1@0.4: Body shows through HatWrap: 1 points, worst 16.4 mm
+      grace Talk1@0.4: Skirt shows through ApronBand: 1 points, worst 13.9 mm
+      grace SitIdle@0.3: Body shows through HatWrap: 1 points, worst 16.6 mm
+tivoli      cloth     CLOTH 194
+    cloth: 194 issues (2043 points)
+    soldier2010: 40 faults, 156 points, worst 29.8 mm
+      soldier2010 Idle@0.3: ArmBand shows through ArmBandText: 1 points, worst 14.9 mm
+      soldier2010 Idle@0.3: Shirt shows through BeltStraps: 1 points, worst 3.9 mm
+      soldier2010 Idle@0.3: Shirt shows through Vest: 6 points, worst 29.2 mm
+      soldier2010 Walk@0.25: ArmBand shows through ArmBandText: 1 points, worst 14.9 mm
+      soldier2010 Walk@0.25: Breeches shows through BeltPouch: 1 points, worst 14.1 mm
+      soldier2010 Walk@0.25: Shirt shows through BeltStraps: 2 points, worst 6.4 mm
+      soldier2010 Walk@0.25: Shirt shows through Vest: 8 points, worst 27.3 mm
+      soldier2010 Walk@0.75: ArmBand shows through ArmBandText: 1 points, worst 14.9 mm
+      soldier2010 Walk@0.75: Breeches shows through Vest: 1 points, worst 0.7 mm
+      soldier2010 Walk@0.75: Shirt shows through BeltStraps: 2 points, worst 5.8 mm
+      soldier2010 Walk@0.75: Shirt shows through Vest: 5 points, worst 11.8 mm
+      soldier2010 Run@0.3: VestPouch edge is jagged: 1 points, worst 4.8 mm
+nanny       cloth     CLOTH 160
+    cloth: 160 issues (526 points)
+    maroon_man +Hat: 0 faults, 0 points, worst 0.0 mm
+    maroon_man: 0 faults, 0 points, worst 0.0 mm
+    maroon_man_lo +Hat: 0 faults, 0 points, worst 0.0 mm
+    maroon_man_lo: 0 faults, 0 points, worst 0.0 mm
+    maroon_scout: 0 faults, 0 points, worst 0.0 mm
+    maroon_scout_lo: 0 faults, 0 points, worst 0.0 mm
+    maroon_elder +Hat: 0 faults, 0 points, worst 0.0 mm
+    maroon_elder: 0 faults, 0 points, worst 0.0 mm
+    maroon_elder_lo +Hat: 0 faults, 0 points, worst 0.0 mm
+    maroon_elder_lo: 0 faults, 0 points, worst 0.0 mm
+    maroon_woman +Hat: 6 faults, 21 points, worst 7.0 mm
+      maroon_woman +Hat Walk@0.25: Skirt shows through Belt: 7 points, worst 6.4 mm
+      maroon_woman +Hat Walk@0.75: Skirt shows through Belt: 7 points, worst 7.0 mm

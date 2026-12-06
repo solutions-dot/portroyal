@@ -40,7 +40,7 @@ const has = (k, g) => HAS[k].includes(g);
 const rows = (f, rx) => rd(f).split('\n').map((l) => l.match(rx)).filter(Boolean);
 const lines = (f) => rd(f).split('\n');
 const testRes = {};   /* testRes[game][test] */
-for (const f of ['rt-land.log', 'rt-flow2.log', 'rt-amb2.log', 'rt-amb3.log', 'rt-amb4.log', 'rt-resume.log', 'rt-lens.log', 'rt-cloth.log', 'rt-feet.log', 'rt-skin.log', 'rt-port.log']) {
+for (const f of ['rt-land.log', 'rt-flow2.log', 'rt-amb2.log', 'rt-amb3.log', 'rt-amb4.log', 'rt-amb5.log', 'rt-resume.log', 'rt-lens.log', 'rt-cloth.log', 'rt-feet.log', 'rt-kendal2.log', 'rt-windrush2.log', 'rt-skin.log', 'rt-port.log']) {
   for (const l of lines(f)) { const m = l.match(/^([a-z-]+)\s+(audit|held|layout|flow|ambient|resume|lens|cloth|feet|skin)\s+(.*)$/); if (m) { const k = (f === 'rt-port.log' ? 'layoutP' : m[2]); (testRes[m[1]] ||= {})[k] = m[3].trim(); } }
 }
 const a11y = {}; for (const m of rows('cb-a11y.log', /^([a-z-]+): (\d+) \(tap (\d+), contrast (\d+), focus (\d+)/)) a11y[m[1]] = { n: +m[2], tap: +m[3], contrast: +m[4], focus: +m[5] };
@@ -54,6 +54,9 @@ const inv = JSON.parse(rd('inv.json') || '[]'), invOf = Object.fromEntries(inv.m
 const music = {}; for (const m of rows('music.log', /^([a-z-]+)\s+films (\d+) scores (\d+) missing (\S+) cineBed (\w+) \[ (.*) \]/)) music[m[1]] = { films: +m[2], scores: +m[3], missing: m[4], bed: m[5] === 'true', list: m[6] };
 const lips = {}; for (const g of games) { try { lips[g] = Object.keys(JSON.parse(readFileSync(`games/${g}/site/voices/lips.json`, 'utf8'))).length; } catch { lips[g] = 0; } }
 const finds = lines('../findings.tsv').slice(1).filter(Boolean).map((l) => { const c = l.split('\t'); return { id: c[0], sev: c[1], game: c[2], scene: c[3], obs: c[4], fix: c[5], re: c[6] }; });
+/* does a finding's Game column name this game? (names, not first words: "The" begins four titles) */
+const ALIAS = { 'air-jamaica': ['air jamaica'], 'bog-walk': ['bog walk'], eventide: ['eventide'], garvey: ['garvey'], hutchinson: ['mad master', 'hutchinson'], kendal: ['kendal'], melissa: ['melissa'], 'morant-bay': ['morant bay'], 'mr-brown': ['mr brown'], nanny: ['nanny'], 'pirates-negril': ['pirates of negril', 'pirates'], 'port-royal': ['port royal'], 'rose-hall': ['rose hall'], selassie: ['selassie', 'emperor'], 'shark-papers': ['shark papers'], soundsystem: ['sound system'], tacky: ['tacky'], tivoli: ['tivoli'], windrush: ['windrush'], xaymaca: ['xaymaca'] };
+const about = (f, g) => /^All /.test(f.game) || (ALIAS[g] || [g]).some((a) => f.game.toLowerCase().includes(a));
 
 /* ---------- statuses ---------- */
 const V = 'Verified (current)', P = 'Pending', PR = 'Previously reviewed', NA = 'N/A', BL = 'Blocked';
@@ -71,10 +74,10 @@ function ledger(g) {
   const im = invOf[g] || {}, mu = music[g] || {}, ar = auto[g], v = view[g];
   const lay = T(g, 'layout'), layP = T(g, 'layoutP');
   const ld = 'Chromium (software WebGL), 1280x720 mouse and keyboard', pd = 'Chromium, 390x800 touch emulation (portrait)';
-  add('DISPLAY-01', 'title + play, both orientations', `${ld}; ${pd}; 800x390 touch emulation`, clean(lay) && clean(layP) && v && v.errs.length === 0 ? V : P, `layout test landscape "${lay || 'no result'}", portrait "${layP || 'no result'}"; screenshots ${v ? 'evidence/view/' + g + '-*.png' : 'not taken'}`, 'Physical phone and tablet not tested (emulation only)');
+  add('DISPLAY-01', 'title + play, both orientations', `${ld}; ${pd}; 800x390 touch emulation`, clean(lay) && clean(layP) && v && v.errs.length === 0 ? V : P, `layout test landscape "${lay || 'no result'}", portrait "${layP || 'no result'}"; screenshots ${v ? 'evidence/view/' + g + '.jpg (six frames: title and play in portrait, rotation both ways, title and play in landscape)' : 'not taken'}`, 'Physical phone and tablet not tested (emulation only)');
   const a = a11y[g];
   add('DISPLAY-02', 'HUD, journal, chapters, end card', pd, clean(layP) && a && a.tap === 0 && a.contrast === 0 ? V : P, `layout portrait "${layP || 'no result'}"; a11y title screen: tap targets ${a ? a.tap : '?'}, contrast ${a ? a.contrast : '?'}, tab order ${a ? a.focus : '?'} issues`, 'Safe-area notches and text scaling not tested');
-  add('DISPLAY-03', 'every cinematic and caption', `${pd}; 800x390`, P, v ? `sampled play frames only (evidence/view/${g}-2playP.png, ${g}-6playL.png)` : NIL, `Play each film in both orientations and read captions, speaker labels and the skip X (${(mu.list || '').split(',').length} score names listed in the music table)`);
+  add('DISPLAY-03', 'every cinematic and caption', `${pd}; 800x390`, P, v ? `sampled play frames only (evidence/view/${g}.jpg)` : NIL, `Play each film in both orientations and read captions, speaker labels and the skip X (${(mu.list || '').split(',').length} score names listed in the music table)`);
   add('DISPLAY-04', 'live rotation', '390x800 to 800x390 and back, touch emulation', v && v.rot && !/nocanvas/.test(v.rot) && v.errs.length === 0 ? V : P, v ? `canvas after rotating: ${v.rot}; back: ${v.rot2}; page errors ${v.errs.length}` : NIL, 'Rotation during a dialogue, cutscene or placement not tested');
   add('FLOW-01', 'first-time path', ld, ar && ar.end && !ar.stall ? V : P, ar ? `autoplayer reached the end card, ${ar.errors} page errors (evidence/af-${g}.log)` : NIL, 'The autoplayer clicks through; whether a new player can tell what to do is not judged by it');
   add('FLOW-02', 'pointer / guidance', ld, T(g, 'flow') ? (clean(T(g, 'flow')) ? V : P) : BL, T(g, 'flow') ? `?test=flow "${T(g, 'flow')}" (every step: arrow target, arrow delay, goal counts)` : 'game does not wire ?test=flow (it has its own guidance controller); tests/guidance-delay.mjs and tests/guidance-target-priority.mjs cover the source', 'Follow the arrow by hand from several positions');
@@ -124,7 +127,7 @@ function ledger(g) {
 /* ---------- write the per-game reports ---------- */
 const count = { [V]: 0, [P]: 0, [PR]: 0, [NA]: 0, [BL]: 0 }, perGame = {};
 for (const g of games) {
-  const L = ledger(g), im = invOf[g] || {}, mu = music[g] || {}, mine = finds.filter((f) => f.game.toLowerCase().includes(G[g].t.split(/[ ,:]/)[0].toLowerCase()) || f.game.toLowerCase().includes(g.replace('-', ' ')) || /^All /.test(f.game));
+  const L = ledger(g), im = invOf[g] || {}, mu = music[g] || {}, mine = finds.filter((f) => about(f, g));
   const tally = {}; for (const r of L) { tally[r.s] = (tally[r.s] || 0) + 1; count[r.s]++; } perGame[g] = tally;
   const out = [];
   out.push(`# ${G[g].t}: audit, 6 December 2026`, '');
@@ -152,7 +155,7 @@ R.push('## What was and was not done', '', 'Run and passed (evidence in `evidenc
 R.push('', 'Not done, and marked **Pending** in every report: anything that needs a person to watch or listen: every cinematic at normal speed, lip sync by eye, a score or effect by ear, water, wind, smoke and animal behaviour judged against references, wheel contact, walking each map perimeter, physical devices. The software WebGL used here also gives no real frame times. These are not claimed as passed.', '');
 R.push('## One row per title', '', '| Game | Age label | Chapters | Verified (current) | Pending | Previously reviewed | N/A | Blocked | Landscape layout | Portrait layout | Rotation | Autoplay | Scores / films | Findings |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const g of games) {
-  const t = perGame[g], mu = music[g] || {}, v = view[g], ar = auto[g], fs = finds.filter((f) => f.game.toLowerCase().includes(g.replace('-', ' ')) || f.game.toLowerCase().includes(G[g].t.split(/[ ,:]/)[0].toLowerCase()) || /^All /.test(f.game)).map((f) => f.id).join(' ');
+  const t = perGame[g], mu = music[g] || {}, v = view[g], ar = auto[g], fs = finds.filter((f) => about(f, g)).map((f) => f.id).join(' ');
   R.push(`| [${G[g].t}](${g}.md) | ${G[g].age} | ${G[g].ch} | ${t[V] || 0} | ${t[P] || 0} | ${t[PR] || 0} | ${t[NA] || 0} | ${t[BL] || 0} | ${T(g, 'layout') ? (clean(T(g, 'layout')) ? 'pass' : 'FAIL') : 'n/r'} | ${T(g, 'layoutP') ? (clean(T(g, 'layoutP')) ? 'pass' : 'FAIL') : 'n/r'} | ${v && v.rot ? 'canvas follows' : 'n/r'} | ${ar && ar.end ? `end card, ${ar.errors} errors` : 'n/r'} | ${mu.scores || 0} / ${mu.films || 'cine'} | ${fs || NIL} |`);
 }
 R.push('', `Totals over all rows: ${count[V]} Verified (current), ${count[PR]} Previously reviewed, ${count[P]} Pending, ${count[BL]} Blocked, ${count[NA]} N/A.`, '');

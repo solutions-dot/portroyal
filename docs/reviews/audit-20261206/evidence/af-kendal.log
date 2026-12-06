@@ -1,0 +1,13 @@
+kendal secs 40 errors 0 
+chapter 6 DONE at stage 70
+next ch7
+s71 memorial pages=19 goal="Look at the storyboard and the monument: 0 of 2."
+s71 memorial pages=19 card="The storyboard" goal="Look at the storyboard and the monument: 0 of 2."
+s71 memorial pages=19 goal="Look at the storyboard and the monument: 1 of 2."
+s71 memorial pages=19 card="The monument" goal="Look at the storyboard and the monument: 1 of 2."
+s72 memorial pages=19 goal="Leave a flower at the monument."
+s73 memorial pages=19 goal="Talk to Andre, who has a question."
+s74 memorial pages=22 card="The End" goal="Well done! Your journey is in the Journal."
+s74 memorial pages=22 goal="Well done! Your journey is in the Journal."
+chapter 7 DONE at stage 74
+ALLDONE

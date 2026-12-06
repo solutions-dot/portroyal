@@ -1,0 +1,111 @@
+hutchinson  ambient   FLOW 0  (16 lines, all 0)
+morant-bay  ambient   FLOW 0  (10 lines, all 0)
+pirates-negril ambient   AMBIENT 1  (AMBIENT court 1)
+    FLOW 0
+    LAYOUT quay 0
+    AMBIENT SETUP quay 0
+    LAYOUT deck 0
+    AMBIENT SETUP deck 0
+    LAYOUT night 0
+    AMBIENT SETUP night 0
+    LAYOUT court 0
+    AMBIENT SETUP court 0
+    AMBIENT quay 0
+    AMBIENT deck 0
+    AMBIENT night 0
+    AMBIENT court 1
+    seat: court-0 has a tray or shelf on the lap: -3 cm over the thighs and hands
+rose-hall   ambient   FLOW 0  (13 lines, all 0)
+shark-papers ambient   AMBIENT 1  (AMBIENT court 1)
+    FLOW 0
+    LAYOUT deck 0
+    AMBIENT SETUP deck 0
+    LAYOUT quay 0
+    AMBIENT SETUP quay 0
+    LAYOUT court 0
+    AMBIENT SETUP court 0
+    AMBIENT deck 0
+    AMBIENT quay 0
+    AMBIENT court 1
+    seat: court-0 has a tray or shelf on the lap: 5 cm over the thighs and hands
+soundsystem ambient   AMBIENT 1  (AMBIENT hall 1)
+    FLOW 0
+    LAYOUT lane 0
+    AMBIENT SETUP lane 0
+    LAYOUT lawn 0
+    AMBIENT SETUP lawn 0
+    LAYOUT shop 0
+    AMBIENT SETUP shop 0
+    LAYOUT backroom 0
+    AMBIENT SETUP backroom 0
+    LAYOUT plant 0
+    AMBIENT SETUP plant 0
+    LAYOUT tubby 0
+    AMBIENT SETUP tubby 0
+    LAYOUT hall 0
+tacky       ambient   FLOW 0  (13 lines, all 0)
+windrush    ambient   AMBIENT 1  (AMBIENT yard48 1)
+    FLOW 0
+    LAYOUT harbour48 0
+    AMBIENT SETUP harbour48 0
+    LAYOUT yard48 0
+    AMBIENT SETUP yard48 0
+    LAYOUT yard62 0
+    AMBIENT SETUP yard62 0
+    LAYOUT deck48 0
+    AMBIENT SETUP deck48 0
+    LAYOUT tilbury48 0
+    AMBIENT SETUP tilbury48 0
+    LAYOUT brixton48 0
+    AMBIENT SETUP brixton48 0
+    LAYOUT brixton62 0
+xaymaca     ambient   AMBIENT 11  (AMBIENT night 11)
+    FLOW 0
+    LAYOUT maima 0
+    AMBIENT SETUP maima 0
+    LAYOUT night 0
+    AMBIENT SETUP night 0
+    LAYOUT shore 0
+    AMBIENT SETUP shore 0
+    LAYOUT crossing 0
+    AMBIENT SETUP crossing 0
+    LAYOUT today 0
+    AMBIENT SETUP today 0
+    AMBIENT maima 0
+    AMBIENT night 11
+    lookalike: night-0 and night-15 look like the same person, 2.2 m apart (same face and nearly the same clothes)
+selassie    ambient   AMBIENT 3  (AMBIENT downtown 3)
+    FLOW 0
+    LAYOUT airport 0
+    AMBIENT SETUP airport 0
+    LAYOUT yard 0
+    AMBIENT SETUP yard 0
+    LAYOUT memory 0
+    AMBIENT SETUP memory 0
+    LAYOUT downtown 0
+    AMBIENT SETUP downtown 0
+    LAYOUT parade 0
+    AMBIENT SETUP parade 0
+    LAYOUT road 0
+    AMBIENT SETUP road 0
+    LAYOUT lane 0
+eventide    ambient   AMBIENT 0
+garvey      ambient   no result after 90 s (AMBIENT 0)
+kendal      ambient   AMBIENT 1
+    AMBIENT 1
+    road: AMBIENT 1
+      man_work#5 switches its load with spec.show, so the load vanishes at the bottom of the bend and nothing is put down or taken up: build the rig with carryLoad (engine/carryload.js) and set spec.hand
+    station45: AMBIENT 0
+    ride45: AMBIENT 0
+    hill: AMBIENT 0
+    kingston57: AMBIENT 0
+    coach: AMBIENT 0
+      woman57#0: hips 12 cm above its seat, lowest behind 15 and thigh 45 cm under the hips, scale 1.00, feet -2 cm above the floor
+      woman57#0: seat runs 24 cm in front of the hips and 26 cm behind
+      man_shirt#1: hips 12 cm above its seat, lowest behind 14 and thigh 45 cm under the hips, scale 1.00, feet 1 cm above the floor
+      man_shirt#1: seat runs 24 cm in front of the hips and 26 cm behind
+      boy#2: hips 9 cm above its seat, lowest behind 10 and thigh 39 cm under the hips, scale 0.74, feet 10 cm above the floor
+      boy#2: seat runs 24 cm in front of the hips and 26 cm behind
+mr-brown    ambient   AMBIENT 0
+nanny       ambient   AMBIENT 0
+tivoli      ambient   AMBIENT 0

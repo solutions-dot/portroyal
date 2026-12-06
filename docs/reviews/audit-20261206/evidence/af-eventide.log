@@ -1,0 +1,13 @@
+eventide secs 25 errors 0 
+next ch7
+s70 monument pages=19 goal="Talk to Kayla, the girl by the path."
+s70 monument pages=20 goal="Talk to Kayla, the girl by the path."
+s71 monument pages=20 goal="Put the story in order at the board."
+s72 monument pages=20 goal="Lay a flower for each friend: 0 of 2."
+s72 monument pages=20 goal="Lay a flower for each friend: 1 of 2."
+s73 monument pages=20 goal="Read the words on the monument."
+s74 monument pages=20 goal="Talk to Kayla. Answer her question."
+s74 monument pages=21 goal="Talk to Kayla. Answer her question."
+s75 monument pages=21 goal="The end. Thank you for remembering."
+chapter 7 DONE at stage 75
+ALLDONE errors=0 pages=21/21 choices={"gift":"mango","sit":"iris","promise":"saturday","part":"flower","ask":"know","why":"name"}

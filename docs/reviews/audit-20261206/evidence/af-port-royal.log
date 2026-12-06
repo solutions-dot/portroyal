@@ -1,0 +1,13 @@
+port-royal secs 1202 errors 0 
+270.9s place -> "yard"
+270.9s phase -> "yard"
+274.9s chapter 4 DONE
+274.9s === CHAPTER 5: The tombstone
+275.2s do: Read the tombstone @-94.0,68.0
+275.4s card -> "Here lies Lewis Galdy"
+275.4s card button: Go on
+275.7s card -> "The End"
+275.7s card button: Read your journey
+275.8s card -> ""
+279.8s chapter 5 DONE
+279.8s ALL DONE

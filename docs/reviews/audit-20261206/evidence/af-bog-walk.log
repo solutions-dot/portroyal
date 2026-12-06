@@ -1,0 +1,13 @@
+bog-walk secs 1201 errors 0 
+plan: chapters 2, 3
+0.2s s30 tube intro pages=1 goal=""
+0.4s s30 tube work pages=1 goal="Scrape the rust off the pipe: 0 of 6."
+10.8s s30 tube boots pages=1 goal="Look down. There is water at your boots."
+13.0s s40 tube intro pages=1 goal=""
+13.2s s40 tube trickle pages=1 goal="Look at the floor. Something is not right."
+15.4s s40 tube rise pages=1 goal="Turn around. Go to the manhole. Follow the voices."
+19.2s s40 tube dark pages=1 goal="Go on. Head for the pale light."
+25.4s s40 tube out pages=1 goal="A hand reaches down. You are out."
+26.0s s41 tube end pages=2 card="You are out" goal="A hand reaches down. You are out."
+the last card: "You are out"
+places: intro > work > boots > intro > trickle > rise > dark > out > end
