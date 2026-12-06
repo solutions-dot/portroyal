@@ -30,6 +30,7 @@ const CAP_GLSL = `{ float skMx = max(outgoingLight.r, max(outgoingLight.g, outgo
 #include <opaque_fragment>`;
 export function capSkin(material) {
   if (!material || material.userData.skinCap) return material; material.userData.skinCap = true;
+  if (typeof location !== 'undefined' && /[?&]noskincap/.test(location.search)) return material;   /* ?noskincap: without it, to compare */
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', CAP_GLSL); };
   const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';

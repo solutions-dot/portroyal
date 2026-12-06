@@ -452,7 +452,7 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
-  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
+  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
