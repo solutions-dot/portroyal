@@ -5,14 +5,15 @@ import { beginPoseCorrection, endPoseCorrection, clearPoseCorrection, jointTurnL
    loadClips(gltf) fills CL; animate(model, clipName) gives each person a controller. See docs/ENGINE.md. */
 import * as THREE from 'three';
 import { RIG_REST } from './rig-rest.js';
+import { NAMES as MC, alt as mcAlt } from './profile.js';   /* the motion capture clips (docs/MOCAP_INGAME.md): their names join the lists below, from the one registry */
 export const CL = {};          /* clip name -> AnimationClip, from shared/anims */
 export const mixers = [];      /* every mixer made by animate(); the game updates the visible ones each frame */
 let peopleClip = null; export function setFallbackClip(c) { peopleClip = c; }   /* used when a named clip is missing */
 export function loadClips(gltf) { for (const a of gltf.animations) CL[a.name] = a; }
 const _gp = new THREE.Vector3();
-export const HIPS_Y = /^(Sit|Injured|StumbleBack|FallBack|JogStumble|Terrified|Pray|Sad|Sword|Slash|Block|Punch|Laugh|Sheathe|Draw|Write|Kneel|Crawl|Scared|Duck|Hurt|PlayGuitar|PlayPiano|TalkM3$|AskQuestion$)/;   /* clips whose hips go low (sitting, kneeling, crouching, a sore stoop): keep their hips height, or a kneeling body would stand at full height on bent legs */
+export const HIPS_Y = new RegExp('^(Sit|Injured|StumbleBack|FallBack|JogStumble|Terrified|Pray|Sad|Sword|Slash|Block|Punch|Laugh|Sheathe|Draw|Write|Kneel|Crawl|Scared|Duck|Hurt|PlayGuitar|PlayPiano|TalkM3$|AskQuestion$' + MC.hipsY.map((n) => '|' + n + '$').join('') + ')');   /* clips whose hips go low (sitting, kneeling, crouching, a sore stoop): keep their hips height, or a kneeling body would stand at full height on bent legs */
 /* seated clips: the hips stay over the spot the game put the person, and face the way the game turned them. Most are named Sit*, but some seated clips are not. */
-export const SEATED = /^(Sit|TalkM3$|AskQuestion$|PlayPiano$|Pray4$)/;
+export const SEATED = new RegExp('^(Sit|TalkM3$|AskQuestion$|PlayPiano$|Pray4$' + MC.seated.map((n) => '|' + n + '$').join('') + ')');
 export const isSeated = (name) => SEATED.test(name || '');
 /* Clips never used to fill idle time (owner, 19 November 2026: a person standing about and looking around "looks silly"). Every idle, reaction and
    background-life choice in the engine skips them (idleOK), a body never rests on one (animate), and the controller will not play one (play)
@@ -20,12 +21,12 @@ export const isSeated = (name) => SEATED.test(name || '');
 export const NOT_IDLE = new Set(['LookAround', 'LookOverShoulder', 'FallBack']);   /* FallBack: Morant Bay's fall at the volley, only ever cued by its film */
 export const idleOK = (k) => !NOT_IDLE.has(k);
 /* walking clips (played in place, paced to the ground speed by ctl.pace) and the looping clips whose ends are joined so they never snap */
-export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
+export const WALKS = new RegExp('^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk' + MC.walks.map((n) => '|' + n).join('') + ')$');
 export const MAX_WALK_RATE = 1.9;
 /* a run may be played faster than a walk before it looks wrong (3 December 2026): after the stride fix (2 December) a runner moved at the game's speed
    with the walk's 1.9 ceiling slid (Port Royal's Abba 63 cm a loop, Kendal's Dawn 19 cm). A runner is now paced up to 2.4, and topSpeed() says how
    fast the game may move a body on a clip before its feet slide, so a game moves its runner no faster than that. */
-export const MAX_RUN_RATE = 2.4, RUNS = /^(Run|RunM2)$/;
+export const MAX_RUN_RATE = 2.4, RUNS = new RegExp('^(Run|RunM2' + MC.runs.map((n) => '|' + n).join('') + ')$');
 export const rateCap = (clip) => (RUNS.test(clip.name) ? MAX_RUN_RATE : MAX_WALK_RATE);
 /* the fastest ground speed (metres a second) this body can be moved on this clip with its feet keeping time: want, or less */
 export function topSpeed(m, clip, want = Infinity) { if (!clip) return want; const s = strideOf(m, clip); return s > 0.05 ? Math.min(want, rateCap(clip) * s / clip.duration) : want; }
@@ -190,7 +191,7 @@ function stridePosed(m, clip) {   /* the same measure, read off the body really 
   const N = 96, D = clip.duration, pos = [[], []];
   for (let i = 0; i <= N; i++) { act.time = D * i / N; mx2.update(0); if (skirt) kneeHold(m, S); m.updateMatrixWorld(true); feet.forEach((f, k) => { f.getWorldPosition(P).sub(o0); pos[k].push([P.dot(fw), P.y]); }); }
   act.stop(); mx2.uncacheRoot(m); for (const [b, p, q] of keep) { b.position.copy(p); b.quaternion.copy(q); } m.updateMatrixWorld(true);
-  let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = /Run/.test(clip.name) ? lo + (hi - lo) * 0.2 : 1e9;
+  let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = (/Run/.test(clip.name) || RUNS.test(clip.name)) ? lo + (hi - lo) * 0.2 : 1e9;
   for (let i = 0; i < N; i++) { const k = (pos[0][i][1] + pos[0][i + 1][1] < pos[1][i][1] + pos[1][i + 1][1]) ? 0 : 1; if (pos[k][i][1] > band || pos[k][i + 1][1] > band) continue; dist += pos[k][i][0] - pos[k][i + 1][0]; on++; }
   return on ? dist * N / on : 0; }
 export function strideOf(m, clip) {
@@ -203,7 +204,7 @@ export function strideOf(m, clip) {
   const N = 96, D = clip.duration, pos = legs.map(() => []);
   for (let i = 0; i <= N; i++) { const t = D * i / N; sampleQ(tH, t, _q[0]);
     legs.forEach((l, k) => { sampleQ(l.t[0], t, _q[1]); sampleQ(l.t[1], t, _q[2]); _p.copy(l.b[2].position).applyQuaternion(_q[2]).add(l.b[1].position).applyQuaternion(_q[1]).add(l.b[0].position).applyQuaternion(_q[0]).applyMatrix3(_m3); pos[k].push([_p.dot(_fw), _p.y]); }); }
-  let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = /Run/.test(clip.name) ? lo + (hi - lo) * 0.2 : 1e9;   /* a run has moments with both feet in the air: count a foot only while it is down */
+  let dist = 0, on = 0, lo = 1e9, hi = -1e9; for (const l of pos) for (const q of l) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } const band = (/Run/.test(clip.name) || RUNS.test(clip.name)) ? lo + (hi - lo) * 0.2 : 1e9;   /* a run has moments with both feet in the air: count a foot only while it is down */
   for (let i = 0; i < N; i++) { const k = (pos[0][i][1] + pos[0][i + 1][1] < pos[1][i][1] + pos[1][i + 1][1]) ? 0 : 1; if (pos[k][i][1] > band || pos[k][i + 1][1] > band) continue; dist += pos[k][i][0] - pos[k][i + 1][0]; on++; }
   return (per[key] = on ? Math.max(0, dist * N / on) : 0); }
 /* Seated skirt (tools/garvey/era.py, SkirtSeat): a later skirt body carries a second skirt cut close round both thighs. It shows only while a seated or kneeling
@@ -221,7 +222,7 @@ export function seatSkirt(m) {
 /* A long skirt and a high heel kick (owner, 23 November 2026, Abba running in Port Royal): the shared Run clip bends the back knee so far that the heel comes up to
    the seat. Tied to the shin, the skirt's hem was flung up and torn; tied to the thigh, the shin came out through the back of the skirt. A woman in a long skirt
    cannot kick that high, so while she wears the standing skirt each knee bends at most KNEE_MAX (the back of the skirt follows the shins in part, tools/garvey/era.py, so it lifts with the leg). */
-export const KNEE_MAX = 60 * Math.PI / 180, STRIDE = /Run|Jog|Walk|Sprint/;
+export const KNEE_MAX = 60 * Math.PI / 180, STRIDE = new RegExp('Run|Jog|Walk|Sprint' + MC.runs.map((n) => '|' + n).join(''));
 const _k1 = new THREE.Vector3(), _k2 = new THREE.Vector3(), _k3 = new THREE.Vector3(), _kax = new THREE.Vector3(), _kq = new THREE.Quaternion(), _kp = new THREE.Quaternion(), _kw = new THREE.Quaternion();
 function kneeHold(m, S) {
   if (S.legs === undefined) { const bone = (n) => { let b = null; m.traverse((o) => { if (!b && o.isBone && o.name.replace(/[^A-Za-z0-9]/g, '').endsWith(n)) b = o; }); return b; };
@@ -364,7 +365,16 @@ function curlPoint(F, hand, k) {
   });
 }
 /* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
-export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); }
+export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); lazyHand(m, LAZY.test(clipName || '') ? w : 0); }
+/* A loose captured hand (owner, 6 December 2026: "the hands lay lazy"). The captures have no fingers, and curlFingers bends all four fingers the same, which reads as a flat
+   paddle. While an Mc clip (engine/profile-clips.js; not one that holds a prop) plays, each finger is bent a little more than the last, index to little finger, as a relaxed
+   hand rests (Muybridge's walker, the clinical rest posture). The extra turn is on top of the body's own curl, blended by the clip's weight so it eases in and out, and given
+   back when the clip ends. Only the Mc clips: no other clip, in any game, is changed. */
+const LAZY = new RegExp('^(' + MC.loose.join('|') + ')$'), CASCADE = { Index: 0.55, Middle: 0.75, Ring: 1.0, Pinky: 1.2 }, LAZY_EXTRA = [0.6, 0.45], _lz = new THREE.Vector3(0, 0, 1), _lq = new THREE.Quaternion();
+function lazyHand(m, w) {
+  const R = w > 0.01 ? (PREST.get(m) || pointRest(m)) : PREST.get(m); if (!R || (w <= 0.01 && !R.lazy)) return;
+  for (const side in R.hands) for (const n in R.hands[side]) { const k = CASCADE[n]; if (!k) continue; for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); if (w > 0.01) b.quaternion.multiply(_lq.setFromAxisAngle(_lz, (side === 'Left' ? -1 : 1) * (globalThis.__lazyX || LAZY_EXTRA)[j - 1] * k * w)); } }
+  R.lazy = w > 0.01; m.updateMatrixWorld(true); }
 export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
@@ -399,7 +409,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
        canoe as a scene starts: blended over 0.35 s from standing, the owner saw "the men drop in to the canoe". */
     snap(n, once) { this.play(n, once); const a = this.cur; for (const out of fading) { if (out !== a) out.stop(); } fading.clear(); if (a) { a.stopFading(); a.setEffectiveWeight(1); } },
     pace(v, lo = 0.55, hi = null) { const a = this.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; if (hi == null) hi = rateCap(c); const s = strideOf(m, c); if (s > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / s)); return a.timeScale; },   /* play the walk at the pace that fits ground speed v (metres a second) on this body, so the feet do not slide */
-    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
+    tick(dt) { anchorSeat(m); { const a = this.cur, c = a && a.getClip && a.getClip(); if (c && POINT.test(c.name)) pointHand(m, a.getEffectiveWeight()); lazyHand(m, c && LAZY.test(c.name) ? a.getEffectiveWeight() : 0); } if (this.timer > 0) { this.timer -= dt; if (this.timer <= 0 && this.cur !== this.base) { const h = this.home; this.home = null;
         const restarting = h ? this.play(h) : this.rest(); if (this.fid) { this.fid = false; const a = this.cur; if (restarting) a.time = Math.random() * a.getClip().duration; a.timeScale = 0.9 + Math.random() * 0.2; } } }   /* back from a moment of variety: to the clip they were on, at a random moment, so two people never fall into step */
       else fidget(this, m, dt); } };
   lapSetup(m); if (LAP.get(m)) { (mx._laps || (mx._laps = [])).push(m); if (!mx._lapHook) { const up2 = mx.update.bind(mx); mx.update = (dt) => { const r = up2(dt); for (const s of mx._laps) { const a = s.userData.anim; let best = null, bw = 0; if (a) for (const x of mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } } if (best) lapHands(s, best.getClip().name); } return r; }; mx._lapHook = true; } }
@@ -421,7 +431,7 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    - calmHands(m), which grip() calls, moves a body whose standing clip is one of those onto the Idle.
    Only for a thing that hangs below the hand (grip() works that out from the handle's height, or takes hangs: true or false). A flag or a palm frond held up by its stick is
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
-export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake)/;   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
+export const HAND_TALK = new RegExp('^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake' + MC.gestures.map((n) => '|' + n + '$').join('') + ')');   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
 export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;
   a.reset().play(); a.time = Math.random() * a.getClip().duration; c.base.stop(); if (c.cur === c.base) c.cur = a; c.base = a; c.mx.update(0); }

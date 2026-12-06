@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "about": "CMU batch 4 (owner, 6 December 2026: everyday, work, mood and movement motions from the datasets). Candidates for review.",
+  "sources": [
+    {
+      "id": "CMU_143_18",
+      "path": "cmu/143_18.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_18.bvh",
+      "sha256": "1b55e3b6fe9254c14acc5cc53cd6e8ede16d21682029c4ccf56d374d612f508f",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 18; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_143_17",
+      "path": "cmu/143_17.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_17.bvh",
+      "sha256": "604489372a2b8ff2b6990c77e99d2e34db34037c146b865d9bda1544864b32ed",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 17; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_143_11",
+      "path": "cmu/143_11.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_11.bvh",
+      "sha256": "a0a8c2c13a0870596abfb7410da3551a060e991f4ec51fe85a6c09009083ce33",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 11; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_143_14",
+      "path": "cmu/143_14.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_14.bvh",
+      "sha256": "7d8c2eae5f612d165260362555d979cf70dabc84feeae5548425c79da9d25dc2",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 14; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_134_1",
+      "path": "cmu/134_1.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/134/134_01.bvh",
+      "sha256": "ebd2f3e26395b310534b243539b76b617d7bacf31519d02508da8988dabb160c",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 134 trial 1; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_141_16",
+      "path": "cmu/141_16.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/141/141_16.bvh",
+      "sha256": "d428d2c4fa8873d077537567ad32c95b9687a479a10522d314b203fddea37daf",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 141 trial 16; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_143_30",
+      "path": "cmu/143_30.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_30.bvh",
+      "sha256": "1fe2ef354edb63415477212fb15bdf189ca5ffede323c2be6188e9e027366d8f",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 30; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_13_14",
+      "path": "cmu/13_14.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/013/13_14.bvh",
+      "sha256": "743dd4e8f497df33f8ce84182ab34710fe864fabb5e7ba21f3e220f7d11affcb",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 13 trial 14; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_143_28",
+      "path": "cmu/143_28.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/143/143_28.bvh",
+      "sha256": "e4bc1e1b2eea2c403e794e0f4cf8eff127edf4a22a3c9ef5f01aca8f42a71a27",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 143 trial 28; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_81_5",
+      "path": "cmu/81_5.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/081/81_05.bvh",
+      "sha256": "de960294dea18c5b3d63dc3e9c7a38abe47323ce99bce573cc3abdc2c940c194",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 81 trial 5; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_81_7",
+      "path": "cmu/81_7.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/081/81_07.bvh",
+      "sha256": "5e966204fdeaa6ddb2ade0fdcd2aafefb5d82962df7df161ee899a6ee0a1d056",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 81 trial 7; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_80_5",
+      "path": "cmu/80_5.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/080/80_05.bvh",
+      "sha256": "6c53e8b9c83e4938cd164f3772c14d739c99bc9b74d93df841c946e42e349dd3",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 80 trial 5; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    },
+    {
+      "id": "CMU_62_7",
+      "path": "cmu/62_7.bvh",
+      "url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/062/62_07.bvh",
+      "sha256": "92ede457be02699056e08e3d169e16e5cb10df273ed9c32d2de37e4588a358ab",
+      "rig": "cmu",
+      "fps": 60,
+      "units": "cmu",
+      "licence": "Free for all uses (CMU Graphics Lab)",
+      "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+      "provenance": "CMU Graphics Lab Motion Capture Database, subject 62 trial 7; BVH copy from github.com/una-dinosauria/cmu-mocap"
+    }
+  ],
+  "clips": [
+    {
+      "name": "McSitStand",
+      "source": "CMU_143_18",
+      "frames": [
+        1,
+        375
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "sit down on a chair, then get up (subject 143 trial 18)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McStairsUp",
+      "source": "CMU_143_17",
+      "frames": [
+        1,
+        315
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "walk up stairs and over (143_17)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McPickUpBox",
+      "source": "CMU_143_11",
+      "frames": [
+        1,
+        328
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "walk up, pick up a box (143_11)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McStepOver",
+      "source": "CMU_143_14",
+      "frames": [
+        1,
+        362
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "walk and step over something (143_14)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McDuckUnder",
+      "source": "CMU_134_1",
+      "frames": [
+        1,
+        178
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "duck under something (134_1)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McWaveHello",
+      "source": "CMU_141_16",
+      "frames": [
+        1,
+        149
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "wave hello (141_16)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McStretchYawn",
+      "source": "CMU_143_30",
+      "frames": [
+        1,
+        184
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "stretch and yawn (143_30)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McLaugh",
+      "source": "CMU_13_14",
+      "frames": [
+        1,
+        300
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "laughing, the first 5 s (13_14)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McSweep",
+      "source": "CMU_143_28",
+      "frames": [
+        1,
+        321
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "sweeping with a push broom (143_28)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McPushHeavy",
+      "source": "CMU_81_5",
+      "frames": [
+        1,
+        480
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "push a heavy object (81_5)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McPullHeavy",
+      "source": "CMU_81_7",
+      "frames": [
+        1,
+        480
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "pull a heavy object (81_7)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McDig",
+      "source": "CMU_80_5",
+      "frames": [
+        1,
+        480
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "digging a hole (80_5)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    },
+    {
+      "name": "McHammer",
+      "source": "CMU_62_7",
+      "frames": [
+        1,
+        480
+      ],
+      "action": "act",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "note": "hammering a nail (62_7)",
+      "clear": {
+        "thigh": 0.19,
+        "jacket": true,
+        "body": [
+          0.18,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
+    }
+  ]
+}

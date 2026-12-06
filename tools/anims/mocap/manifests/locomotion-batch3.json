@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "about": "Locomotion batch 3 (owner, 6 December 2026: all four groups: who they are, mood, story moments, small steps), from the official 100STYLE release (Zenodo record 8127870, CC BY 4.0). Candidates go into a staged pack only; nothing reaches a game until it is approved by eye in the game.",
+  "sources": [
+    {
+      "id": "Heavyset_ID",
+      "path": "100style/Heavyset/Heavyset_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Heavyset/Heavyset_ID.bvh",
+      "sha256": "af92a3154ff35d4e287f05885e27d5aa14f541894973fe69d9405feaf0d6ad9e",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Heavyset/Heavyset_ID.bvh"
+    },
+    {
+      "id": "Heavyset_FW",
+      "path": "100style/Heavyset/Heavyset_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Heavyset/Heavyset_FW.bvh",
+      "sha256": "852619771cc9155891c6b42abc1c289a6d866dbbe363674e151ff70bd5fe72af",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Heavyset/Heavyset_FW.bvh"
+    },
+    {
+      "id": "Akimbo_ID",
+      "path": "100style/Akimbo/Akimbo_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Akimbo/Akimbo_ID.bvh",
+      "sha256": "5669e8987c17ea66beb54e575ed670fcc88b1d55f344e33d1c4ce7fe4e4c3e29",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Akimbo/Akimbo_ID.bvh"
+    },
+    {
+      "id": "Akimbo_FW",
+      "path": "100style/Akimbo/Akimbo_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Akimbo/Akimbo_FW.bvh",
+      "sha256": "fcdcae6ee54983ff5cfef50aae0a1ae0fb7474cb72c1dd8518dd2babc83d5710",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Akimbo/Akimbo_FW.bvh"
+    },
+    {
+      "id": "HandsInPockets_ID",
+      "path": "100style/HandsInPockets/HandsInPockets_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/HandsInPockets/HandsInPockets_ID.bvh",
+      "sha256": "27d182eac9439b5356dddc3f6d1a72eff3114ae4ea9eb3b5302f6826e2757b88",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/HandsInPockets/HandsInPockets_ID.bvh"
+    },
+    {
+      "id": "HandsInPockets_FW",
+      "path": "100style/HandsInPockets/HandsInPockets_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/HandsInPockets/HandsInPockets_FW.bvh",
+      "sha256": "3847a48fb088f846643608eebceb7999c92347d0bb09c07cc8a556f819d341da",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/HandsInPockets/HandsInPockets_FW.bvh"
+    },
+    {
+      "id": "Depressed_ID",
+      "path": "100style/Depressed/Depressed_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Depressed/Depressed_ID.bvh",
+      "sha256": "b0ed9a0eada80df18424fdb5b9eea676cf3033a0b4910420ad4021c29f62d7f9",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Depressed/Depressed_ID.bvh"
+    },
+    {
+      "id": "Depressed_FW",
+      "path": "100style/Depressed/Depressed_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Depressed/Depressed_FW.bvh",
+      "sha256": "16e5a44ae16fbf732a52dca8e59d2a9b6eeb7be9822ad5758402f73828088b66",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Depressed/Depressed_FW.bvh"
+    },
+    {
+      "id": "Elated_FW",
+      "path": "100style/Elated/Elated_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Elated/Elated_FW.bvh",
+      "sha256": "c7dd0a6b9c85d6cac9946ac403f173facbdea06e227d3c57b1a1d40b6725f9e2",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Elated/Elated_FW.bvh"
+    },
+    {
+      "id": "LookUp_FW",
+      "path": "100style/LookUp/LookUp_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/LookUp/LookUp_FW.bvh",
+      "sha256": "70415939ad77c91be5d9b71883a1838bc9feb8928ba6a560fb37eefd73b2d8dd",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/LookUp/LookUp_FW.bvh"
+    },
+    {
+      "id": "Followed_FW",
+      "path": "100style/Followed/Followed_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Followed/Followed_FW.bvh",
+      "sha256": "33d529585e60e92799bc9104314bdc6e5c0e3f6f50013cd8574d277ec9210c61",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Followed/Followed_FW.bvh"
+    },
+    {
+      "id": "Crouched_FW",
+      "path": "100style/Crouched/Crouched_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Crouched/Crouched_FW.bvh",
+      "sha256": "e4242640c94810a6c5f1df0d0d0bb78c8ffaed4bb79a7569ba3391e57a34ac8a",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Crouched/Crouched_FW.bvh"
+    },
+    {
+      "id": "LimpLeft_FW",
+      "path": "100style/LimpLeft/LimpLeft_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/LimpLeft/LimpLeft_FW.bvh",
+      "sha256": "89821601d4ec3bf15f8657bba0afc0c79f270b56fe33f2b48cbbac209bdefc1d",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/LimpLeft/LimpLeft_FW.bvh"
+    },
+    {
+      "id": "LimpRight_FW",
+      "path": "100style/LimpRight/LimpRight_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/LimpRight/LimpRight_FW.bvh",
+      "sha256": "d284507e7d314f8677220bdd17a59fdc05fc9e2db58a1a3042fdf8a4b84cbba9",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/LimpRight/LimpRight_FW.bvh"
+    },
+    {
+      "id": "TwoFootJump_FW",
+      "path": "100style/TwoFootJump/TwoFootJump_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/TwoFootJump/TwoFootJump_FW.bvh",
+      "sha256": "8cef86186f6536efdcbe23b2e5ac411ea9f132e05633fc05bea23a8854f871a8",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/TwoFootJump/TwoFootJump_FW.bvh"
+    },
+    {
+      "id": "Neutral_BW",
+      "path": "100style/Neutral/Neutral_BW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_BW.bvh",
+      "sha256": "cfa225ff3a29a38d11ecd1b72fa0d917ca6c3dc3b24b3d09a4cb5c28ee9dc5b9",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_BW.bvh"
+    },
+    {
+      "id": "Neutral_SW",
+      "path": "100style/Neutral/Neutral_SW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_SW.bvh",
+      "sha256": "07225ded6df11c4eb97a7b42e6121a9e985ae7e8d0f56f9ca971429f9c507ad9",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_SW.bvh"
+    }
+  ],
+  "clips": [
+    {
+      "name": "McIdleHeavy",
+      "source": "Heavyset_ID",
+      "frames": [
+        1220,
+        1469
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a heavier person standing, weight settled"
+    },
+    {
+      "name": "McWalkHeavy",
+      "source": "Heavyset_FW",
+      "frames": [
+        822,
+        899
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a heavier person walking, wider gait"
+    },
+    {
+      "name": "McIdleAkimbo",
+      "source": "Akimbo_ID",
+      "frames": [
+        875,
+        1115
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "palm": false,
+      "note": "standing with hands on hips"
+    },
+    {
+      "name": "McWalkAkimbo",
+      "source": "Akimbo_FW",
+      "frames": [
+        576,
+        657
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "palm": false,
+      "note": "walking with hands on hips"
+    },
+    {
+      "name": "McIdlePockets",
+      "source": "HandsInPockets_ID",
+      "frames": [
+        1385,
+        1628
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "palm": false,
+      "note": "standing, hands in trouser pockets (modern games only)"
+    },
+    {
+      "name": "McWalkPockets",
+      "source": "HandsInPockets_FW",
+      "frames": [
+        628,
+        707
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "palm": false,
+      "note": "walking, hands in trouser pockets (modern games only)"
+    },
+    {
+      "name": "McIdleSad",
+      "source": "Depressed_ID",
+      "frames": [
+        1340,
+        1583
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "standing, low and heavy (the morning after)"
+    },
+    {
+      "name": "McWalkSad",
+      "source": "Depressed_FW",
+      "frames": [
+        8048,
+        8134
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a slow, heavy walk (the morning after)"
+    },
+    {
+      "name": "McWalkHappy",
+      "source": "Elated_FW",
+      "frames": [
+        4179,
+        4250
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "palm": false,
+      "note": "a light, happy walk (a celebrating crowd)"
+    },
+    {
+      "name": "McWalkLookUp",
+      "source": "LookUp_FW",
+      "frames": [
+        7176,
+        7250
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "walking while looking up (a plane, the sky, a tall ship)"
+    },
+    {
+      "name": "McWalkGlance",
+      "source": "Followed_FW",
+      "frames": [
+        1534,
+        1592
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "walking and glancing back over the shoulder"
+    },
+    {
+      "name": "McWalkCrouch",
+      "source": "Crouched_FW",
+      "frames": [
+        4829,
+        4897
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "creeping low and quiet"
+    },
+    {
+      "name": "McWalkLimpL",
+      "source": "LimpLeft_FW",
+      "frames": [
+        5746,
+        5823
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "limping on the left leg",
+      "wrist": 10
+    },
+    {
+      "name": "McWalkLimpR",
+      "source": "LimpRight_FW",
+      "frames": [
+        1585,
+        1655
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "limping on the right leg",
+      "wrist": 10
+    },
+    {
+      "name": "McJump",
+      "source": "TwoFootJump_FW",
+      "frames": [
+        2704,
+        2742
+      ],
+      "action": "run",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a child jumping forward on both feet"
+    },
+    {
+      "name": "McStepBack",
+      "source": "Neutral_BW",
+      "frames": [
+        6118,
+        6187
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "walking backward, a step back (the game moves the person backward)"
+    },
+    {
+      "name": "McStepSide",
+      "source": "Neutral_SW",
+      "frames": [
+        4098,
+        4176
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a sidestep (the game moves the person sideways)"
+    }
+  ]
+}
