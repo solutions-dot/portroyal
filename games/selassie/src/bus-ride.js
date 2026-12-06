@@ -141,8 +141,8 @@ function roadside(seed) {
   box(STRIP, 0.4, 0.5, solid(0xa8a294), STRIP / 2, ROAD_Y + 0.15, -4.3, g);
   for (let x = 6; x < STRIP; x += 11) cyl(0.09, 0.1, 0.7, solid(0x3c3026, 0.9), x, ROAD_Y + 0.55, -4.3, g, 6);
   const sch = schooner({ L: 24 });
-  sch.position.set(70, -1.3, -46);
-  sch.rotation.y = PI / 2 + 0.2;
+  sch.position.set(70, -1.5, -46);
+  sch.rotation.y = 0.18;   /* broadside to the road, so the bus passes its whole side */
   g.add(sch);
   /* the road's centre dashes */
   for (let x = 0; x < STRIP; x += 7) box(2.3, 0.012, 0.1, solid(0xe2dccb), x + 1.2, ROAD_Y + 0.045, 2.2, g);
