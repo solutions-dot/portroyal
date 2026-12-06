@@ -1,0 +1,432 @@
+{
+  "version": 1,
+  "about": "Locomotion pilot (owner, 6 December 2026): standing idles, walks, runs, turns, a start and a stop from the official 100STYLE release (Zenodo record 8127870, CC BY 4.0), for Galdy (Port Royal) and a Kendal crowd. Candidates go into a staged pack only; nothing reaches a game until it is approved by eye in the game.",
+  "sources": [
+    {
+      "id": "Neutral_ID",
+      "path": "100style/Neutral/Neutral_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_ID.bvh",
+      "sha256": "71aead2e3246bdb47a5b839cb3e60e0574e9a1a046c071cc147e2922a35f259f",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_ID.bvh"
+    },
+    {
+      "id": "Neutral_FW",
+      "path": "100style/Neutral/Neutral_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_FW.bvh",
+      "sha256": "2f28800baa299547c42c257d1c926172542a1e69b46a3d3e6aa0aded0e9b40f6",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_FW.bvh"
+    },
+    {
+      "id": "Neutral_FR",
+      "path": "100style/Neutral/Neutral_FR.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_FR.bvh",
+      "sha256": "f46ca526027a3654c8939a0123413f6008906fb32125d5e885eafcaa830831cb",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_FR.bvh"
+    },
+    {
+      "id": "Neutral_TR1",
+      "path": "100style/Neutral/Neutral_TR1.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Neutral/Neutral_TR1.bvh",
+      "sha256": "11e5f654daae97e3cc80432a7a89965749337b32571cad6ad71a1d1e6e8ff746",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Neutral/Neutral_TR1.bvh"
+    },
+    {
+      "id": "Proud_ID",
+      "path": "100style/Proud/Proud_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Proud/Proud_ID.bvh",
+      "sha256": "9e29739d07c5b8d340011907099d11e298182de9280701d76e8497fd6826382b",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Proud/Proud_ID.bvh"
+    },
+    {
+      "id": "Proud_FW",
+      "path": "100style/Proud/Proud_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Proud/Proud_FW.bvh",
+      "sha256": "dde403f6e8a64f1ff13689354d6b3e495c41c295fe364c620965ba98beeb7dca",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Proud/Proud_FW.bvh"
+    },
+    {
+      "id": "ArmsBehindBack_ID",
+      "path": "100style/ArmsBehindBack/ArmsBehindBack_ID.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/ArmsBehindBack/ArmsBehindBack_ID.bvh",
+      "sha256": "3994fa04798328a1e907ebca6e4fd864b674deaea8314addc5e20a5e02228bdc",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/ArmsBehindBack/ArmsBehindBack_ID.bvh"
+    },
+    {
+      "id": "ArmsBehindBack_FW",
+      "path": "100style/ArmsBehindBack/ArmsBehindBack_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/ArmsBehindBack/ArmsBehindBack_FW.bvh",
+      "sha256": "80dceb00c1e9e1ce03639c679e6a204b83931b4b3ab814996861f18c754d2c85",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/ArmsBehindBack/ArmsBehindBack_FW.bvh"
+    },
+    {
+      "id": "StartStop_FW",
+      "path": "100style/StartStop/StartStop_FW.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/StartStop/StartStop_FW.bvh",
+      "sha256": "db02d6df884208115d79c3eb0864e78bdeefd021f29e5147fdd031cf18d438a8",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/StartStop/StartStop_FW.bvh"
+    },
+    {
+      "id": "Proud_FR",
+      "path": "100style/Proud/Proud_FR.bvh",
+      "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+      "member": "100STYLE/Proud/Proud_FR.bvh",
+      "sha256": "d467303e5a39a36de5c9b3ecabf1696cd45f0a8709acead46e85e8c21cb6ed59",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), 100STYLE.zip, member 100STYLE/Proud/Proud_FR.bvh"
+    }
+  ],
+  "clips": [
+    {
+      "name": "McIdleNeutral",
+      "source": "Neutral_ID",
+      "frames": [
+        900,
+        1257
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "relaxed standing, weight shifts; replaces nothing yet (compare Idle, IdleShift)"
+    },
+    {
+      "name": "McIdleProud",
+      "source": "Proud_ID",
+      "frames": [
+        660,
+        960
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "chest up, a confident stand (a merchant, an official)"
+    },
+    {
+      "name": "McIdleHandsBack",
+      "source": "ArmsBehindBack_ID",
+      "frames": [
+        990,
+        1293
+      ],
+      "action": "idle",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "note": "hands clasped behind the back (an elder, a guard, a visitor)",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      }
+    },
+    {
+      "name": "McWalkNeutral",
+      "source": "Neutral_FW",
+      "frames": [
+        1169,
+        1251
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "an easy everyday walk, one stride (compare WalkM)"
+    },
+    {
+      "name": "McWalkProud",
+      "source": "Proud_FW",
+      "frames": [
+        739,
+        816
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "an upright, quicker walk"
+    },
+    {
+      "name": "McWalkHandsBack",
+      "source": "ArmsBehindBack_FW",
+      "frames": [
+        645,
+        726
+      ],
+      "action": "walk",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "note": "a stroll with the hands behind the back",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      }
+    },
+    {
+      "name": "McRunNeutral",
+      "source": "Neutral_FR",
+      "frames": [
+        499,
+        547
+      ],
+      "action": "run",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "an everyday run (compare Run)"
+    },
+    {
+      "name": "McRunProud",
+      "source": "Proud_FR",
+      "frames": [
+        2896,
+        2947
+      ],
+      "action": "run",
+      "loop": true,
+      "translation": "game",
+      "yaw": "game",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "an upright run"
+    },
+    {
+      "name": "McTurnWalkL",
+      "source": "Neutral_TR1",
+      "frames": [
+        1805,
+        1921
+      ],
+      "action": "turn",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "turn": {
+        "dir": "left"
+      },
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a walking turn to the left, about 77 degrees (planted turns stay TurnL and TurnR: 100STYLE has none)"
+    },
+    {
+      "name": "McTurnWalkR",
+      "source": "Neutral_TR1",
+      "frames": [
+        2008,
+        2100
+      ],
+      "action": "turn",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "turn": {
+        "dir": "right"
+      },
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "a walking turn to the right, about 69 degrees"
+    },
+    {
+      "name": "McStartWalk",
+      "source": "StartStop_FW",
+      "frames": [
+        11644,
+        11749
+      ],
+      "action": "start",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "from standing into a walk"
+    },
+    {
+      "name": "McStopWalk",
+      "source": "StartStop_FW",
+      "frames": [
+        727,
+        820
+      ],
+      "action": "stop",
+      "loop": false,
+      "translation": "clip",
+      "yaw": "clip",
+      "status": "candidate",
+      "clear": {
+        "thigh": 0.17,
+        "jacket": true,
+        "body": [
+          0.17,
+          0.17,
+          0.15
+        ],
+        "margin": 0.02
+      },
+      "note": "from a walk to standing"
+    }
+  ]
+}

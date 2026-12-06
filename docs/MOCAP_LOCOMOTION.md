@@ -1,0 +1,132 @@
+# Motion capture for walking, running and standing
+
+Captured motion for how people stand, walk, run, turn, start and stop, brought onto our rig from a file and a manifest by one command. Started 6 December 2026 with a pilot on Port Royal (Galdy) and a Kendal crowd. **Nothing here reaches a game yet**: the clips go into a staged copy of the library under `build/`, and they are wired into the engine only after the other session's game audit lands and the owner has seen them in the game.
+
+How this fits the wider motion work: `docs/CAST_MOTION.md` (every clip in the library). How clips are made and packed in general: `docs/PIPELINE.md`.
+
+## The source and its credit
+
+The pilot uses **100STYLE** by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/), **CC BY 4.0**, from the official release: Zenodo record 8127870 (doi:10.5281/zenodo.8127870), `100STYLE.zip`. Each take is one BVH file: 60 frames a second, centimetres, 23 joints, a T-pose, y up, facing +z, left toward +x. The credit stays with every clip: it is written into each source in the manifest and into every report. Before a clip ships, the credit goes on the game's credits page as well.
+
+The fixture take, `Neutral_FW.bvh` with SHA-256 `2c1bc8df70a43fc81e3948613a849ee9908f2c334a6927ff60504a64d7476815`, is the one used to prove the retarget (`tools/anims/mocap/manifests/neutral-fixture.json`).
+
+## One command
+
+```bash
+node tools/anims/mocap/import.mjs tools/anims/mocap/manifests/locomotion-pilot.json
+```
+
+Options: `--out <dir>` (default `build/mocap/<manifest name>`), `--check` (the checks only, no Blender), `--offline` (use only files already fetched), `--approved-only` (stage only approved clips). Blender comes from `BPY_PYTHON`, or else `~/venv/bin/python3`: a Python with the `bpy` 5.3.0 module, as for the other animation tools.
+
+What it does:
+1. checks the manifest;
+2. fetches each source: a URL, or one file out of a zip on a server read by byte ranges, so the 1.5 GB archive is never downloaded whole. Files are kept in `build/mocap/sources/`, and the SHA-256 must match the manifest;
+3. reads every take and checks every clip against it;
+4. prepares each clip (`prep.mjs`: heading, travel, loop join, hand clearance);
+5. bakes them onto our rig in Blender (`bake_takes.py`);
+6. stages a library.
+
+It writes:
+
+| File | What it is |
+|---|---|
+| `takes/<Clip>.json` | each prepared clip, the bake's input |
+| `review.glb` | every clip, fixtures included, with its own travel and heading |
+| `staged.glb` | only the clips that may be packed (candidate and approved; fixture and rejected never) |
+| `anims.staged.js` | a copy of `shared/models/anims.js` with the staged clips added. `shared/models/anims.js` itself is never touched |
+| `report.json`, `report.md` | per clip: source, frames, length, speed, heading change, loop seam, steps, how often both feet are off the ground, hand clearance; and the hash of every input |
+
+It exits 1 with every problem listed when a check fails. Running it twice on the same inputs gives the same `takes/*.json`, digit for digit.
+
+To pin a new source, write it into the manifest with `"sha256": ""` and run `node tools/anims/mocap/pin.mjs <manifest>`. To find good frame ranges in a take, run `node tools/anims/mocap/scan.mjs <file.bvh> kind=walk|run|idle|turn|start|stop` (a person still judges every slice by eye).
+
+## The manifest
+
+```json
+{ "version": 1, "about": "...",
+  "sources": [{ "id": "Neutral_FW", "path": "100style/Neutral/Neutral_FW.bvh",
+                "zip": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content", "member": "100STYLE/Neutral/Neutral_FW.bvh",
+                "sha256": "...", "rig": "100style", "fps": 60, "units": "cm",
+                "licence": "CC BY 4.0", "credit": "...", "provenance": "..." }],
+  "clips": [{ "name": "McWalkNeutral", "source": "Neutral_FW", "frames": [1169, 1251], "action": "walk", "loop": true,
+              "translation": "game", "yaw": "game", "status": "candidate",
+              "clear": { "thigh": 0.17, "jacket": true, "body": [0.17, 0.17, 0.15], "margin": 0.02 },
+              "note": "an easy everyday walk, one stride" }] }
+```
+
+- **action**: review (a whole take, for side-by-side review only), idle, walk, run, turn, start or stop.
+- **loop**: idles, walks and runs loop. The last 0.2 s (`blend`) eases into the frames just before the first one, so the clip ends on its first pose and is still moving the same way there. This needs that much take before the slice.
+- **translation and yaw**:
+  - `game`: the engine moves and turns the person and the clip plays in place, as `engine/anim.js` expects of every walk. A walk's heading trend is taken out frame by frame, and its path is straightened.
+  - `clip`: the clip keeps its own travel and turn (turns, starts, stops, review).
+- **status**: fixture and rejected never leave review. A candidate is staged. An approved clip may go into the shared library.
+- **clear**: keeps the hands out of the clothes (below).
+- **The checks refuse**:
+  - duplicate names, and a name the library already has (unless `"replaces": true`);
+  - a missing or wrong hash or credit;
+  - an unsupported rig, or a skeleton missing joints;
+  - a slice out of range, or a loop with no lead-in;
+  - a walk or run with no hip position track;
+  - a frozen slice (no joint turns 0.5°);
+  - a turn the wrong way, a "run" with both feet never off the ground, and a "walk" where they are.
+
+  `tests/mocap.mjs` tests each refusal.
+
+## Hands clear of the clothes
+
+The performers wore tight suits, so their hands brush the thighs, the belly and the small of the back. On our people in coats, breeches, jackets and skirts, those hands went into the cloth. The engine's hand guard (`lapHands` in `engine/anim.js`) then bent each elbow until the fingers came out, and a bent elbow turns the palm forward, so the hands looked splayed (owner, 6 December 2026: "aside from the hands clipping through the clothing, the movement looks good and natural ... and correct turning of hands and placement so it all looks natural").
+
+`clear.mjs` turns the whole arm at the shoulder instead, by just enough to bring the middle of the palm and the fingertips outside a cloth line:
+- a cylinder round each thigh, the engine's own model of a lap;
+- an upright oval round the body, from the hips to the chest.
+
+The elbow, the wrist and the palm keep every turn the performer gave them. The turn is eased over time: smoothed, the rest found again and smoothed over a shorter time, then a last exact pass. The report gives each clip's largest turn and what is left inside the line.
+
+Measured on Galdy's walk (the fixture), with the posed cloth of the body:
+- before: the right hand was inside the coat or breeches in 74% of moments, up to 5.7 cm;
+- after: 1.5% of moments, at most 0.7 cm.
+
+The tool is `node tools/anims/mocap/review.mjs --cloth <run> <Clip> body=<id> game=<game>`.
+
+**Still to do, in the engine** (after the audit, rule 10): the guard's own picture of the clothes is wider than the cloth, and lopsided. On Galdy it measures 0.23 m round the left thigh and 0.20 m round the right, so it still bends elbows that are already clear: 17 to 27 degrees on average in Galdy's walk (`review.mjs --lap`). It should measure the real cloth on both sides alike, and turn at the shoulder as `clear.mjs` does, so that every clip, captured or not, keeps its palms.
+
+## Reviewing
+
+```bash
+python3 -m http.server 8765
+node tools/anims/mocap/review.mjs --mp4 build/mocap/locomotion-pilot McWalkNeutral view=three
+```
+
+Each film puts the source skeleton (blue left, red right) beside a dressed body, at 1x, posed at exact times. The settings:
+- `mode=capture` plays the clip as baked, and `mode=game` plays it through the engine's player;
+- `view=side|front|three|top`, plus `zoom=2.6 look=0.85` for the hands;
+- `body=` and `game=` choose any game's model.
+
+The other commands:
+- `--stills times=...` makes a contact sheet;
+- `--verify` measures which foot is which and the heading against the source;
+- `--cloth` measures hands inside the clothes;
+- `--lap` measures how far the engine's guard bends the elbows.
+
+## The pilot clips
+
+| Clip | From | What it is |
+|---|---|---|
+| McIdleNeutral | Neutral_ID 900 to 1257 | relaxed standing, weight shifts |
+| McIdleProud | Proud_ID 660 to 960 | chest up, a confident stand |
+| McIdleHandsBack | ArmsBehindBack_ID 990 to 1293 | hands clasped behind the back |
+| McWalkNeutral | Neutral_FW 1169 to 1251 | an easy everyday walk |
+| McWalkProud | Proud_FW 739 to 816 | an upright, quicker walk |
+| McWalkHandsBack | ArmsBehindBack_FW 645 to 726 | a stroll with the hands behind the back |
+| McRunNeutral | Neutral_FR 499 to 547 | an everyday run |
+| McRunProud | Proud_FR 2896 to 2947 | an upright run |
+| McTurnWalkL, McTurnWalkR | Neutral_TR1 1805 to 1921, 2008 to 2100 | walking turns, 77 degrees left and 69 right |
+| McStartWalk, McStopWalk | StartStop_FW 11644 to 11749, 727 to 820 | from standing into a walk, and back |
+
+100STYLE has no turn on the spot (every turn is taken walking), so planted turns stay the Mixamo `TurnL` and `TurnR`. Every pilot clip is a candidate: the owner judges them by eye before any is approved.
+
+## Next, after the audit
+
+1. A profile per person (`engine/profile.js`: which idle, walk, run and turn each person uses), read by `engine/ambient.js`, `engine/follow.js` and `engine/locomotion.js` and by `games/_template`, with a test, so every game picks motion the same way (rule 10).
+2. The engine guard measured on the real cloth and turning at the shoulder (above).
+3. Old against new in the game, for Galdy and the Kendal crowd, with `?test=ambient`, `auditWalk` and `tools/review/full-check.mjs`.
