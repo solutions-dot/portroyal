@@ -11,9 +11,16 @@
    guide.state() says what is shown (for tests). */
 import * as THREE from 'three';
 
-function softTex(draw) {   /* a soft, glowing mark drawn on a small canvas: no hard edges, no dark outline */
+/* The guide's colours, and the rule they keep (owner, 6 December 2026: "the arrow disappears on the sand"): the mark is warm gold with a dark brown edge
+   round it, so on ANY ground at least one of the two stands out, pale sand, green grass, a dark road, water or a night yard. tests/guide-contrast.mjs
+   checks this against a list of typical grounds, so a change of colour that loses a ground fails the test. */
+export const GUIDE_FILL = [255, 226, 140], GUIDE_EDGE = [48, 28, 8];
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function softTex(draw) {   /* a glowing gold mark with a dark edge, drawn on a small canvas: the edge first (wider), then the gold */
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.strokeStyle = x.shadowColor = 'rgba(255,226,140,1)'; x.lineCap = x.lineJoin = 'round'; x.shadowBlur = 14; draw(x);
+  x.lineCap = x.lineJoin = 'round';
+  x.strokeStyle = x.shadowColor = css(GUIDE_EDGE, 0.9); x.shadowBlur = 2; draw(x, 9, true);
+  x.strokeStyle = x.shadowColor = css(GUIDE_FILL); x.shadowBlur = 10; draw(x, 0, false);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function plane(size, map) { const g = new THREE.PlaneGeometry(size, size); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, depthTest: true, fog: false, toneMapped: false })); }
@@ -49,8 +56,8 @@ export function meshHit(o, ray, far) {   /* how far along the raycaster's ray th
 }
 export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
   /* two chevrons (pointing along +x) and a thin ring, warm gold and bright enough to see in daylight */
-  const chev = softTex((x) => { x.lineWidth = 12; for (const o of [-22, 18]) { x.globalAlpha = o < 0 ? 0.8 : 1;   /* thicker and brighter (owner, 17 November 2026: the arrow needed to be a bit brighter) */ x.beginPath(); x.moveTo(44 + o, 30); x.lineTo(78 + o, 64); x.lineTo(44 + o, 98); x.stroke(); } });
-  const loop = softTex((x) => { x.lineWidth = 7; x.shadowBlur = 14; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI * 2); x.stroke(); x.stroke(); });   /* a little brighter and fuller than at first (owner, 17 November 2026: the ring had become too dull) */
+  const chev = softTex((x, extra, edge) => { x.lineWidth = 12 + extra; for (const o of [-22, 18]) { x.globalAlpha = edge ? 1 : o < 0 ? 0.8 : 1;   /* thicker and brighter (owner, 17 November 2026: the arrow needed to be a bit brighter) */ x.beginPath(); x.moveTo(44 + o, 30); x.lineTo(78 + o, 64); x.lineTo(44 + o, 98); x.stroke(); } x.globalAlpha = 1; });
+  const loop = softTex((x, extra) => { x.lineWidth = 7 + extra; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI * 2); x.stroke(); x.stroke(); });   /* a little brighter and fuller than at first (owner, 17 November 2026: the ring had become too dull) */
   const root = new THREE.Group(); root.name = 'GuideArrow'; root.visible = false;
   const body = plane(0.62, chev); body.renderOrder = 22; root.add(body); root.userData.noAudit = true;
   const ring = new THREE.Group(); ring.name = 'GuideRing'; ring.visible = false; ring.userData.noAudit = true;

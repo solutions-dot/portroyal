@@ -50,8 +50,10 @@ export const STEPS = {
   // chapter 3: the Parade bus park, then the Palisadoes road
   30: go("parade", "Follow Mum to the bus.", "busStop", 31),
   31: task("parade", "Buy the tickets from the conductor.", "buyTicket", 33, "ticket"),   /* "Give the tickets to Mum" was cut (owner rule 14): Mum takes them as you buy them */
-  33: task("parade", "Climb on the bus with your family.", "bus", 35, null, "buses"),
-  /* 34 ("Bring Grandma some water") was cut (owner, 6 December 2026: "remove the whole water fetch busy work"): the road chapter opens on the look over the harbour */
+  33: task("parade", "Climb on the bus with your family.", "bus", 34, null, "buses"),
+  /* the ride itself (owner, 6 December 2026: "a cinematic piece with us inside the bus, like Kendal, and showing some scenery"): two look moments inside the bus */
+  34: wait("ride", "The bus rolls to Palisadoes."),
+  /* the old 34 ("Bring Grandma some water") was cut (owner, 6 December 2026: "remove the whole water fetch busy work"); 34 is now the bus ride */
   35: task("road", "Look out over the harbour.", "lookout", 36),
   36: go("road", "Walk on toward the airport.", "roadEnd", 37),
   37: go("airport", "Find the family meeting place.", "meeting", 38),
@@ -101,7 +103,7 @@ export const ITEMS = [
   "ticket",
 ];
 /* the stage that shows each place (dev checks and the heads check walk through these) */
-export const PLACE_STAGES = { yard: 10, memory: 15, downtown: 20, parade: 30, road: 35, airport: 50, lane: 60 };
+export const PLACE_STAGES = { yard: 10, memory: 15, downtown: 20, parade: 30, ride: 34, road: 35, airport: 50, lane: 60 };
 export const TASK_IDS = [
   ...new Set(
     Object.values(STEPS).flatMap((s) =>

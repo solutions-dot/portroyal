@@ -289,7 +289,7 @@ export async function dev(A) {
       }
   for (const Q of Object.values(worlds)) {
     const bad = Q.people
-      .filter((n) => !n.historical && blocked(Q, n.x, n.z, 0.22))
+      .filter((n) => !n.historical && !n.m?.userData.seatAnchor && blocked(Q, n.x, n.z, 0.22))   /* someone on a seat is judged by the place audit */
       .map((n) => n.id + " inside a solid");
     for (const [id, p] of Object.entries(Q.points)) {
       if (blocked(Q, p.x, p.z, 0.2)) bad.push(id + " action inside a solid");
@@ -367,7 +367,8 @@ export async function dev(A) {
         id: n.id,
         x: n.x,
         z: n.z,
-        ground: n.ground || 0,
+        anim: n.m?.userData.seatAnchor ? "SitIdle" : "Idle",   /* someone on a seat (the bus, the pews) is judged seated, as in Air Jamaica */
+        ground: n.ground || (n.m?.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0),
       }));
       const r = auditPlace({
         passage: false, props: false,   /* run below with this game's own look and task spots */

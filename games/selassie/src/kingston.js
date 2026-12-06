@@ -340,6 +340,8 @@ export function parade(K) {
   // the bus bay: queue rails, the conductor's ticket rack, the family's hamper and a suitcase
   put(Q, K6.queueRail(4.5), -8.6, 6.3, 0, rect(-8.6, 6.3, 4.6, 0.15));
   put(Q, K6.ticketRack(), 9.4, 5.25, 0, rect(9.4, 5.25, 0.45, 0.45));
+  K.sign(Q, "BUS TICKETS", 11.0, 4.3, 1.5);   /* the conductor's board beside his rack */
+  K.sign(Q, "PALISADOES SPECIAL", 1.6, 7.1, 2.0);   /* where the family's bus waits (its blind says PALISADOES) */
   K.item(Q, "ticket", P.card("ticket"), 9.4, 5.05, 0.665);
   Q.items.ticket.rotation.y = Math.PI / 2;
   put(Q, hamper(), 6.5, 4.35, 0.2, rect(6.5, 4.35, 0.6, 0.45));
@@ -371,15 +373,18 @@ export function parade(K) {
   Q.lead = { stage: 30, path: [[0.4, 16.6], [-2.0, 14.0], [-2.0, 6.0], [5.4, 5.5]] };
   Q.leadPath = Q.lead.path;
   Q.act = {
-    /* the tickets go straight to Mum, who keeps them on the hamper ("Give the tickets to Mum" was cut as busy work, owner rule 14) */
-    buyTicket(api) {
-      api.hold("ticket");
-      api.place([6.5, 0.36, 4.35]);
-      api.notice("Mum puts the tickets on the hamper.");
-    },
     bus(api) {
       api.sound("goal");
     },
+  };
+  /* buying the tickets is a close look (owner, 6 December 2026: "the whole buying ticket scene needs polishing"): the conductor takes the tickets off
+     his rack and holds them out, and they cross to Mum's hamper in a small arc. Nobody has to carry anything. */
+  Q.reveal.buyTicket = (k) => {
+    const o = Q.items.ticket,
+      u = Math.max(0, Math.min(1, +k)),
+      e = u * u * (3 - 2 * u);
+    o.position.set(9.4 + (6.5 - 9.4) * e, 0.665 + (0.36 - 0.665) * e + Math.sin(e * Math.PI) * 0.55, 5.05 + (4.35 - 5.05) * e);
+    o.rotation.y = Math.PI / 2 * (1 - e);
   };
   Q.show = (api) => {
     const { S } = api,
@@ -448,7 +453,7 @@ export function road(K) {
   Q.walls.push([-6.3, -80, -5.75, 40]);
   // across the harbour: Kingston's low buildings and the mountains behind
   const r = rng(31);
-  for (let i = 0; i < 28; i++) put(Q, K6.farBlock(10 + r() * 14, 4 + r() * 9, 7.5, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]), -170 - r() * 30, -120 + i * 9);
+  for (let i = 0; i < 28; i++) put(Q, K6.farBlock(30 + r() * 40, 12 + r() * 26, 24, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]), -720 - r() * 60, -460 + i * 32);   /* Kingston, miles across the harbour: far and low, a strip of town under the mountains */
   Q.group.add(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (x) => (-x - 0.55) * 5, y: -8 }));   /* one range across the water (engine/hills.js); it was seven green balls */
   /* the ships at anchor in the harbour: real hulls from the shared boats module (engine/boats.js), not boxes (owner, 6 December 2026: "harbour needs more
      detail and definition"). A cargo steamer broadside to the road with a second further out, a trading schooner, and fishing canoes near the wall. The
@@ -474,18 +479,7 @@ export function road(K) {
   }
   const flyGulls = gulls(Q.group, 7, [-24, -14], 9, 20, 5);
   (Q.tickers ||= []).push(flyGulls);
-  // Kingston's waterfront across the water: long wharf sheds with low roofs and a few cranes, in front of the town
-  for (let i = 0; i < 8; i++) {
-    const w = 14 + r() * 8, z = -118 + i * 31 + r() * 4;
-    put(Q, K6.farBlock(w, 5.5, 10, [0xcfc6aa, 0xb7b09a, 0xd8cfb4][i % 3]), -160 + r() * 4, z, Math.PI / 2);
-  }
-  for (const z of [-60, 14, 74]) {
-    const c = grp();
-    box(1.2, 24, 1.2, flat(0x6a6f72), 0, 12, 0, c);
-    box(26, 1.2, 1.6, flat(0x8a2f26), 7, 24, 0, c);
-    box(0.3, 8, 0.3, flat(0x2a2a2a), 17, 19, 0, c);
-    put(Q, c, -148, z, 0.2);
-  }
+  /* no wharf sheds or cranes beside the road (owner, 6 December 2026: "there is none off Palisadoes road, look at a map"): Kingston Harbour is miles wide here, so across the water there is only the far town and the mountains, and ships at anchor */
   // the open-sea side: sea grape bushes, cactus and a few palms on the sand
   for (let i = 0; i < 8; i++) {
     put(Q, bush(i + 3, 1.2), 8 + (i % 3) * 3, 16 - i * 8);

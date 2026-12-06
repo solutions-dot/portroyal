@@ -476,17 +476,19 @@ async function buildWorld(id, animationsReady) {
       n.m.userData.held = [{ obj, bone: "RightHand", label: "welcome" }];
     }
     Q.life.add(n, actions(n, s.behaviour, { welcome: Q.id === "airport" }));
+    if (s.behaviour.seat) n.ctl.play("SitIdle");   /* seated from the first frame (the bus ride; the place audit reads the pose before life ticks) */
   }
   for (const n of Q.people.filter((n) => !n.historical))
     Q.familyLife.add(
       n,
-      actions(n, {
-        kind: "watch",
-        at: [n.x + 1, n.z + 3],
-        react: ["Point", "Wave"],
-        stay: true,
-      }),
+      actions(
+        n,
+        n.seat
+          ? { kind: "sit", seat: n.seat, clips: ["SitIdle"] }   /* the bus ride: the family sits in their seats (bus-ride.js) */
+          : { kind: "watch", at: [n.x + 1, n.z + 3], react: ["Point", "Wave"], stay: true },
+      ),
     );
+  for (const n of Q.people) if (n.seat) n.ctl.play("SitIdle");
   Q.roofLife = createAmbient({
     walls: [],
     bounds: { x0: -31, z0: 35, x1: 31, z1: 43 },
@@ -833,12 +835,6 @@ async function advance(next) {
     ]);
     return;
   }
-  if (prev === 33) {
-    card(CARDS.road.title, CARDS.road.lines, [
-      ["Ride to Palisadoes", () => go(next)],
-    ]);
-    return;
-  }
   if (chapterOf(next) !== chapterOf(prev)) {
     finishChapter(next);
     return;
@@ -882,11 +878,21 @@ async function waits(st, generation) {
     cardData(CARDS.return, [["Continue", () => finishChapter(20)]]);
   }
   if (st === 26) cardData(CARDS.ready, [["Continue", () => finishChapter(30)]]);
+  if (st === 34 && !(__DEV__ && new URLSearchParams(location.search).has("shot"))) {   /* a dev screenshot holds its own look */
+    /* the bus ride (owner, 6 December 2026): two looks from inside the bus, then the road. A cinematic, so the look has its skip X; the autoplayer skips it. */
+    world().rideReset?.();
+    await lookMoment("ride1", false, false);
+    if (generation !== epoch) return;
+    await lookMoment("ride2", false, false);
+    if (generation !== epoch) return;
+    go(35);
+    return;
+  }
   if (st === 46) {
     card(
       "A sound across the sky",
       ["Your family turns toward the runway."],
-      [["Continue", () => finishChapter(50)]],
+      [["Continue", () => go(50, { keep: true })]],   /* the same chapter, the same place: no chapter card between waiting and the arrival */
     );
   }
   if (st === 50) {
@@ -976,6 +982,10 @@ const LOOKSHOTS = {
   openTin: { view: { p: [-5.0, 1.72, -1.55], look: [-5.0, 0.84, -2.02], fov: 40 }, act: 2.4, sound: "lid", say: ["The lid comes up with a squeak."] },
   lookout: { view: { p: [-5.1, 1.7, -14.4], look: [-60, 3, -30], fov: 30 }, act: 4, sound: "water", say: ["Across the harbour lies Kingston, under the mountains.", "A fishing canoe runs before the wind."] },
   crowd: { view: { p: [-15, 4.6, 29], look: [3, 1.6, 4], fov: 46 }, act: 5, sound: "wind", say: ["Thousands have come to Palisadoes to wait.", "Flags, drums and palm fronds fill the apron."] },
+  /* the bus ride (bus-ride.js): from the aisle, the family in their seats and the windows; then from beside Mum and Ruth, out across the harbour */
+  ride1: { view: { p: [1.4, 1.62, 0.02], look: [-1.2, 1.02, 0], fov: 54 }, act: 11, push: 0.22, sound: "wind", say: ["The bus rolls out of Kingston, full of families.", "Everyone is going to Palisadoes to welcome the Emperor.", "The sea breeze comes in through the open windows."] },
+  ride2: { view: { p: [-0.1, 1.38, 0.55], look: [-0.85, 1.3, -3], fov: 46 }, act: 9, push: 0.18, sound: "water", say: ["The harbour is on one side. The open sea is on the other.", "The road to the airport runs between them."] },
+  buyTicket: { view: { p: [9.0, 1.35, 3.4], look: [9.6, 0.95, 5.8], fov: 38 }, act: 3.4, push: 0.1, sound: "paper", say: ["The conductor counts the tickets off his rack.", "Mum takes them and keeps them safe on the hamper."], cast: (Q) => [{ body: Q.extras.find((n) => n.id === "pcon")?.m, clip: "Agree", hold: (on) => Q.life.hold(Q.extras.find((n) => n.id === "pcon"), on) }] },
   horizon: { view: { p: [-2.9, 1.6, 7.6], look: [5, 6, -60], fov: 20 }, act: 3.4, sound: "wind", say: ["It rained an hour ago. The clouds are moving off.", "The windsock lifts. Everyone looks the same way."] },
 };
 const _lq = new THREE.Quaternion(),
@@ -1002,14 +1012,14 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, 1.28, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
-async function lookMoment(id, finish = true) {
+async function lookMoment(id, finish = true, back = true) {
   const L = LOOKSHOTS[id],
     Q = world(),
     st = S.stage;
   uiSound("tap");
-  await LS.play({ view: L.view, act: L.act, sound: L.sound, line: 1.6, lines: SV.lookLines(L), reveal: (k) => Q.reveal?.[id]?.(k) });
+  await LS.play({ view: L.view, act: L.act, push: L.push, cast: L.cast?.(Q), sound: L.sound, line: 1.6, lines: SV.lookLines(L), reveal: (k) => Q.reveal?.[id]?.(k) });
   if (S.stage !== st) return;
-  await LS.back();
+  if (back) await LS.back();
   if (!finish) return;
   complete(id);
   if (st === S.stage) visuals();

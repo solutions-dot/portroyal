@@ -21,20 +21,6 @@
   "speed": 0.95
  },
  {
-  "key": "Before the plane. Find your place among the people waiting.",
-  "stem": "n-69e91dbc",
-  "text": "Before the plane. Find your place among the people waiting.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The arrival. See the arrival through your family’s eyes.",
-  "stem": "n-9b1101e0",
-  "text": "The arrival. See the arrival through your family's eyes.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "What we carry home. Share what you saw, and what you will remember.",
   "stem": "n-9087910b",
   "text": "What we carry home. Share what you saw, and what you will remember.",
@@ -192,6 +178,48 @@
   "key": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
   "stem": "n-c08ccd7e",
   "text": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The bus rolls out of Kingston, full of families.",
+  "stem": "n-03dc8cc0",
+  "text": "The bus rolls out of Kingston, full of families.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Everyone is going to Palisadoes to welcome the Emperor.",
+  "stem": "n-275e029b",
+  "text": "Everyone is going to Pal-ih-SAY-dohz to welcome the Emperor.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The sea breeze comes in through the open windows.",
+  "stem": "n-1ff1cc4f",
+  "text": "The sea breeze comes in through the open windows.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The harbour is on one side. The open sea is on the other.",
+  "stem": "n-6fcfd434",
+  "text": "The harbour is on one side. The open sea is on the other.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The road to the airport runs between them.",
+  "stem": "n-44bf5eaa",
+  "text": "The road to the airport runs between them.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The arrival. Wait with the crowd, then watch the Emperor come.",
+  "stem": "n-7f772555",
+  "text": "The arrival. Wait with the crowd, then watch the Emperor come.",
   "emotion": "neutral",
   "speed": 0.95
  }

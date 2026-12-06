@@ -19,6 +19,7 @@ import * as P from "./props.js";
 import { airportDetail } from "./airport-detail.js";
 import { enrichYard, enrichMemory } from "./life.js";
 import { downtown, parade, road as palisadoesRoad, lane, dressYard } from "./kingston.js";
+import { ride } from "./bus-ride.js";
 import { louvreHouse } from "./kingston-props.js";
 import { hillRange } from "../../../engine/hills.js";
 const palette = {
@@ -28,6 +29,7 @@ const palette = {
   airport: 0xb8c0b7,
   downtown: 0xd5ccb6,
   parade: 0xcfcab4,
+  ride: 0xd8cfb4,
   lane: 0x8a8070,
 };
 function base(id, bounds, start) {
@@ -424,6 +426,7 @@ export const BUILDERS = {
   memory,
   downtown: () => downtown(KIT),
   parade: () => parade(KIT),
+  ride: () => ride(KIT),
   road: () => palisadoesRoad(KIT),
   airport,
   lane: () => lane(KIT),
