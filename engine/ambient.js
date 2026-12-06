@@ -32,7 +32,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
 import { gripTick } from './grip.js';
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
@@ -119,9 +119,9 @@ export function createAmbient(opts = {}) {
   /* ---------- clips ---------- */
   const ctlOf = (n) => n.ctl || (n.m && n.m.userData.anim);
   const has = (n, name) => { const c = ctlOf(n); return !!(name && c && c.get(name)); };
-  const avail = (n, list) => (list || []).filter((c) => idleOK(c) && has(n, c));   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
+  const avail = (n, list) => [...new Set((list || []).map((c) => RETIRED[c] || c))].filter((c) => idleOK(c) && has(n, c));   /* a retired clip counts as its stand-in (engine/anim.js RETIRED): an old watcher given OldIdle as 'another idle' stood on the plain Idle with no look round (Selassie, 6 December 2026) */   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
   function play(n, name, { once = false, speed } = {}) {
-    const c = ctlOf(n), a = n.amb; if (!c) return false;
+    const c = ctlOf(n), a = n.amb; if (!c) return false; if (RETIRED[name]) name = RETIRED[name];   /* a clip taken out of use is played as its stand-in (engine/anim.js RETIRED): note the clip really shown, or a watcher asked for OldIdle stood on the plain Idle with no look round (Selassie's actions check, 6 December 2026) */
     if (EMPTY_HANDS[name] && n.m && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m) && c.get(EMPTY_HANDS[name])) name = EMPTY_HANDS[name];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing"). Here, for the people this file runs, and not in anim.js play(): a game that moves a carried crate itself (Port Royal's Kofi) keeps its carry arms */
     const act = c.get(name); if (!act) return false;
     if (act === c.cur) { a.clip = name; return true; }
@@ -345,6 +345,7 @@ export function createAmbient(opts = {}) {
           if (oa.rnd() < 0.35) oa.nod = 0.7; }
       }
     }
+    if (g.speaker === n || a.laughT > 0) a.listenT = 0; else if ((a.listenT = (a.listenT || 0) + dt) > 3 + a.rnd()) { a.listenT = 0; a.nod = 0.7; }   /* a listener nods at least every 3 to 4 s: on the plain Idle through a 7 s turn the head stood still (Selassie's actions check, 6 December 2026: an airport chatter in the arrival film) */
     if (a.laughT > 0) { a.laughT -= dt; if (a.laughT <= 0 && g.speaker !== n) play(n, idleFor(n)); }
   };
   B.sit = (n) => {
