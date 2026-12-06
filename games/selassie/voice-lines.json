@@ -63,13 +63,6 @@
   "speed": 0.95
  },
  {
-  "key": "Ready for tomorrow. The flags are made. Grandma has the paper. Water, bread and oranges are packed for the day.",
-  "stem": "n-091826d1",
-  "text": "Ready for tomorrow. The flags are made. Grandma has the paper. Water, bread and oranges are packed for the day.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "A new memory in the tin. Grandma puts the picture away. Ruth adds the bus ticket. The family has a new memory to carry forward. The visit is remembered each year on Grounation Day. Ruth, her family, and their conversations are fictional.",
   "stem": "n-53eac3f1",
   "text": "A new memory in the tin. Grandma puts the picture away. Ruth adds the bus ticket. The family has a new memory to carry forward. The visit is remembered each year on Grounation Day. Ruth, her family, and their conversations are fictional.",
@@ -178,6 +171,27 @@
   "key": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
   "stem": "n-24bf2574",
   "text": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Thousands have come to Palisadoes to wait.",
+  "stem": "n-429b6102",
+  "text": "Thousands have come to Pal-ih-SAY-dohz to wait.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Flags, drums and palm fronds fill the apron.",
+  "stem": "n-add9ec4b",
+  "text": "Flags, drums and palm fronds fill the apron.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
+  "stem": "n-c08ccd7e",
+  "text": "Ready for tomorrow. The flags are made. Grandma has the paper. Bread and oranges are packed for the day.",
   "emotion": "neutral",
   "speed": 0.95
  }

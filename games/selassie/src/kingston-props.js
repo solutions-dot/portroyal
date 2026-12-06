@@ -2,6 +2,7 @@
    General pictures, not surveyed copies: downtown shops with covered sidewalks (piazzas) on columns, plastered houses with louvre windows,
    zinc fences, a single-deck bus in grey and dark green (the colours a Gleaner feature gives for JOS buses), 1960s cars, flags of Jamaica
    (1962) and of Ethiopia. Every builder returns a group standing on y = 0. Shop names are made up; no real business or brand is shown. */
+import { windCloth } from "../../../engine/cloth-wind.js";
 import * as THREE from "three";
 import { louvreDoor } from "./doors.js";
 import { croton } from "../../../engine/plants.js";
@@ -52,8 +53,12 @@ export function flagTexture(kind) {
     }),
   );
 }
-const clothMat = (kind) =>
-  once("cloth" + kind, () => new THREE.MeshStandardMaterial({ map: flagTexture(kind), roughness: 0.9, side: THREE.DoubleSide }));
+/* width > 0: a flag that stirs in the breeze (engine/cloth-wind.js, the same wind as the leaves); hand flags and the flags on the table stay still */
+const clothMat = (kind, width = 0) =>
+  once("cloth" + kind + width, () => {
+    const m = new THREE.MeshStandardMaterial({ map: flagTexture(kind), roughness: 0.9, side: THREE.DoubleSide });
+    return width ? windCloth(m, { width }) : m;
+  });
 /* a flag on a short pole, sticking out from a wall at 40 degrees (the bracket touches the wall at x = 0, the pole points along +x) */
 export function wallFlag(kind = "jamaica", L = 1.6) {
   const g = grp();
@@ -62,7 +67,7 @@ export function wallFlag(kind = "jamaica", L = 1.6) {
   arm.rotation.z = -0.7;
   cyl(0.022, 0.022, L, WOOD_DK, 0, L / 2, 0, arm, 6);
   // the cloth hangs from the outer part of the pole, in the plane across the street
-  plane(0.9, 0.45, clothMat(kind), 0.46, L - 0.3, 0, arm);
+  plane(0.9, 0.45, clothMat(kind, 0.9), 0.46, L - 0.3, 0, arm).userData.noBatch = true;   /* waving cloth is not merged into the street (its waves run along its own normal) */
   return g;
 }
 /* a tall flagpole in a concrete base, with its flag */
@@ -71,7 +76,7 @@ export function flagPole(kind = "jamaica", h = 5) {
   box(0.5, 0.25, 0.5, CONCRETE, 0, 0.125, 0, g);
   cyl(0.04, 0.05, h, WHITE, 0, h / 2 + 0.2, 0, g, 8);
   mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0xc9a43a, 0.4, 0.5), 0, h + 0.24, 0, g);
-  const f = plane(1.3, 0.65, clothMat(kind), 0.67, h - 0.2, 0, g);
+  plane(1.3, 0.65, clothMat(kind, 1.3), 0.67, h - 0.2, 0, g).userData.noBatch = true;
   return g;
 }
 /* a small hand flag (for bundles and for children) */
@@ -81,17 +86,52 @@ export function handFlag(kind = "ethiopia", s = 1) {
   plane(0.3 * s, 0.15 * s, clothMat(kind), 0.15 * s, 0.47 * s, 0, g);
   return g;
 }
-/* a bundle of hand flags tied with string, lying on its side, about 40 cm long (carried by the player) */
+/* a hand flag lying flat on a table: its pole along +x, its cloth flat beside the pole, green on top as on the flag (owner, 6 December 2026: "the flags i picked up arent the right side up": they lay with the cloth standing on edge, so the bands ran up and down) */
+export function flatFlag(kind = "ethiopia", s = 1) {
+  const g = grp(),
+    f = handFlag(kind, s);
+  f.rotation.z = -Math.PI / 2;   /* the pole along +x, the cloth under it, standing */
+  g.add(f);
+  g.rotation.x = Math.PI / 2;    /* lay it down about the pole: the cloth is flat */
+  const o = grp();
+  o.add(g);
+  return o;
+}
+/* a bundle of hand flags tied with string, lying flat in a fan, about 40 cm long (carried by the player) */
 export function flagBundle() {
   const g = grp();
   for (let i = 0; i < 7; i++) {
-    const f = handFlag(i % 3 === 2 ? "jamaica" : "ethiopia", 0.75);
-    f.rotation.z = Math.PI / 2;
-    f.rotation.x = (i - 3) * 0.12;
-    f.position.set(0.2, 0.025 + (i % 2) * 0.012, (i - 3) * 0.02);
+    const f = flatFlag(i % 3 === 2 ? "jamaica" : "ethiopia", 0.75);
+    f.rotation.y = (i - 3) * 0.1;
+    f.position.set(-0.02 + Math.abs(i - 3) * 0.004, 0.012 + (i % 3) * 0.01, (i - 3) * 0.045);
     g.add(f);
   }
-  box(0.03, 0.06, 0.14, solid(0xd8cfb4), 0.08, 0.03, 0, g);
+  box(0.03, 0.06, 0.34, solid(0xd8cfb4), 0.1, 0.03, 0, g);
+  return g;
+}
+/* a dressmaker's form: a stuffed cloth torso on a post and a cross foot, with a half-pinned cream dress and red pins */
+export function dressForm() {
+  const g = grp();
+  const cloth = solid(0xe8dcc0, 0.95), DARK = solid(0x3a2b20, 0.8);
+  for (const a of [0, Math.PI / 2]) box(0.5, 0.04, 0.06, DARK, 0, 0.02, 0, g).rotation.y = a;
+  cyl(0.02, 0.02, 0.8, DARK, 0, 0.42, 0, g, 6);
+  const torso = mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.6, 14), cloth, 0, 1.12, 0, g);
+  torso.scale.z = 0.7;
+  mesh(new THREE.SphereGeometry(0.15, 12, 8), cloth, 0, 1.42, 0, g).scale.set(1, 0.45, 0.7);
+  cyl(0.035, 0.05, 0.1, DARK, 0, 1.52, 0, g, 6);
+  for (const [x, y] of [[-0.06, 1.2], [0.07, 1.28], [0.0, 1.05]]) mesh(new THREE.SphereGeometry(0.012, 6, 5), solid(0xc23a2e, 0.5), x, y, 0.145, g);
+  return g;
+}
+/* a hand sewing machine on the table: a black arm with gold lines on a small board, a spool on top */
+export function sewingMachine() {
+  const g = grp(), BLACK = solid(0x1c1c1e, 0.45, 0.3), GOLD = solid(0xc9a43a, 0.4, 0.6);
+  box(0.42, 0.03, 0.2, WOOD_DK, 0, 0.015, 0, g);
+  box(0.34, 0.06, 0.12, BLACK, 0, 0.06, 0, g);
+  box(0.09, 0.28, 0.1, BLACK, -0.12, 0.2, 0, g);
+  box(0.3, 0.08, 0.09, BLACK, 0.0, 0.34, 0, g);
+  box(0.28, 0.012, 0.092, GOLD, 0, 0.3, 0, g);
+  cyl(0.012, 0.012, 0.1, solid(0xd8cfb4), 0.05, 0.42, 0, g, 6);
+  cyl(0.06, 0.06, 0.02, BLACK, -0.18, 0.3, 0, g, 12).rotation.x = Math.PI / 2;
   return g;
 }
 /* string of little pennants in red, gold and green, and in black, green and gold, between two points (local x from 0 to L, sagging) */
@@ -241,6 +281,71 @@ export function farBlock(w, h, d, colour = 0xd8cfb4) {
   box(w + 0.2, 0.3, d + 0.2, flat(0xece4d0), 0, h, 0, g);
   return g;
 }
+/* The Palisadoes terminal as seen from the road, 1966: a long low two-storey building of plastered concrete with a flat roof and a parapet, a row of glazed
+   bays under a deep concrete canopy on slim columns, a roof deck behind a rail (photographs show people watching from the roof), two flagpoles at the
+   entrance and a painted sign. A general reconstruction from the arrival photographs, not a surveyed copy (docs/games/selassie.md). The front faces +z; it
+   runs `len` along x. Stands on y = 0. */
+export function farTerminal(len = 46) {
+  const g = grp(),
+    wall = flat(0xe4dcc4),
+    band = flat(0xcfc6aa),
+    dark = flat(0x3e4a4d),
+    D = 11,
+    H1 = 4.2,
+    H2 = 7.4;
+  box(len, H2, D, wall, 0, H2 / 2, 0, g);
+  box(len + 0.5, 0.35, D + 0.5, band, 0, H2 + 0.18, 0, g);   /* the parapet cap */
+  box(len + 0.2, 0.3, D + 0.2, band, 0, H1 + 0.1, 0, g);   /* the string course between the floors */
+  // the lower floor: glazed bays with mullions, under a deep canopy on slim columns
+  const bays = Math.round(len / 3.4), bw = (len - 2) / bays;
+  for (let i = 0; i < bays; i++) {
+    const x = -len / 2 + 1 + (i + 0.5) * bw;
+    box(bw - 0.25, H1 - 1.3, 0.1, GLASS, x, 0.2 + (H1 - 1.3) / 2 + 0.55, D / 2 + 0.02, g);
+    box(0.14, H1 - 0.8, 0.22, band, x + bw / 2, (H1 - 0.8) / 2 + 0.3, D / 2 + 0.06, g);
+  }
+  box(len, 0.5, 4.2, band, 0, H1 + 0.55, D / 2 + 1.9, g);   /* the canopy */
+  box(len, 0.16, 4.2, CONCRETE, 0, H1 + 0.9, D / 2 + 1.9, g);
+  for (let i = 0; i <= bays / 2; i++) cyl(0.14, 0.16, H1 + 0.5, CONCRETE, -len / 2 + 1 + i * (len - 2) / (bays / 2), (H1 + 0.5) / 2, D / 2 + 3.7, g, 8);
+  // the upper floor: a band of small windows with sun hoods
+  for (let i = 0; i < bays * 2; i++) {
+    const x = -len / 2 + 1 + (i + 0.5) * ((len - 2) / (bays * 2));
+    box(((len - 2) / (bays * 2)) * 0.62, 1.5, 0.1, GLASS, x, H1 + 2.15, D / 2 + 0.03, g);
+    box(((len - 2) / (bays * 2)) * 0.8, 0.12, 0.5, band, x, H1 + 3.0, D / 2 + 0.25, g);
+  }
+  // the roof deck: a rail round the front edge, a few spectators' benches and a water tank
+  const rail = grp(g, 0, H2 + 0.35, D / 2 - 0.3);
+  box(len - 1, 0.06, 0.06, IRON, 0, 1.0, 0, rail);
+  for (let i = 0; i <= 22; i++) box(0.05, 1.0, 0.05, IRON, -len / 2 + 0.5 + i * ((len - 1) / 22), 0.5, 0, rail);
+  cyl(1.2, 1.2, 1.6, flat(0x9aa09c), len / 2 - 5, H2 + 1.15, -2, g, 14);
+  // the entrance: a taller bay in the middle with the sign over it and two flagpoles
+  box(7, H2 + 1.4, 1.2, band, 0, (H2 + 1.4) / 2, D / 2 + 0.55, g);
+  box(4.4, 3.0, 0.14, dark, 0, 1.7, D / 2 + 1.2, g);
+  const sg = shopSign("PALISADOES AIRPORT", 6.2, 0.85, "#f1ede0", "#1f3a33");
+  sg.position.set(0, H2 + 0.5, D / 2 + 1.25);
+  g.add(sg);
+  for (const [x, k] of [[-4.6, "jamaica"], [4.6, "ethiopia"]]) {
+    const f = flagPole(k, 8.5);
+    f.position.set(x, 0, D / 2 + 4.6);
+    g.add(f);
+  }
+  return g;
+}
+/* the control tower beside the terminal: a plain concrete shaft, a wider glazed cab with a rail and a roof, a mast and a red lamp */
+export function controlTower(h = 16) {
+  const g = grp(),
+    wall = flat(0xe0d8c0);
+  box(4.2, h, 4.2, wall, 0, h / 2, 0, g);
+  for (const y of [4, 8, 12]) box(4.4, 0.2, 4.4, flat(0xcfc6aa), 0, y, 0, g);
+  box(6.4, 0.5, 6.4, CONCRETE, 0, h + 0.25, 0, g);
+  box(5.6, 2.4, 5.6, GLASS, 0, h + 1.7, 0, g);
+  for (const dx of [-2.8, 0, 2.8]) for (const dz of [-2.8, 2.8]) box(0.12, 2.5, 0.12, IRON, dx, h + 1.7, dz, g);
+  for (const dz of [-2.8, 2.8]) for (const dx of [-2.8, 2.8]) box(0.12, 2.5, 0.12, IRON, dx, h + 1.7, dz, g);
+  box(6.8, 0.3, 6.8, flat(0x56625f), 0, h + 3.1, 0, g);
+  cyl(0.05, 0.07, 4.5, IRON, 0, h + 5.2, 0, g, 6);
+  mesh(new THREE.SphereGeometry(0.16, 8, 6), glow(0xd23a2a), 0, h + 7.5, 0, g);
+  return g;
+}
+
 /* a church tower with a clock face, for the view down the street towards the Parade (general, not a copy of a building) */
 export function churchTower(h = 18) {
   const g = grp(),

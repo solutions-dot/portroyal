@@ -37,10 +37,9 @@ export const STEPS = {
   24: talk("downtown", "Talk to Grandma Adina.", ["adina"], 25, "picture"),
   25: {
     place: "downtown",
-    goal: "Get water, bread and oranges for tomorrow.",
+    goal: "Get bread and oranges for tomorrow.",
     needs: {
       do: [
-        { id: "water", carry: "bottle" },
         { id: "lunch", carry: "lunch" },
         { id: "fruit", carry: "fruit" },
       ],
@@ -51,8 +50,8 @@ export const STEPS = {
   // chapter 3: the Parade bus park, then the Palisadoes road
   30: go("parade", "Follow Mum to the bus.", "busStop", 31),
   31: task("parade", "Buy the tickets from the conductor.", "buyTicket", 33, "ticket"),   /* "Give the tickets to Mum" was cut (owner rule 14): Mum takes them as you buy them */
-  33: task("parade", "Climb on the bus with your family.", "bus", 34, null, "buses"),
-  34: task("road", "Bring Grandma some water.", "roadWater", 35, "bottle"),
+  33: task("parade", "Climb on the bus with your family.", "bus", 35, null, "buses"),
+  /* 34 ("Bring Grandma some water") was cut (owner, 6 December 2026: "remove the whole water fetch busy work"): the road chapter opens on the look over the harbour */
   35: task("road", "Look out over the harbour.", "lookout", 36),
   36: go("road", "Walk on toward the airport.", "roadEnd", 37),
   37: go("airport", "Find the family meeting place.", "meeting", 38),
@@ -61,23 +60,10 @@ export const STEPS = {
     "airport",
     "Find out how everyone is feeling.",
     ["mum", "adina"],
-    41,
+    44,
     "airport",
   ),
-  41: task("airport", "Spread the waiting cloth.", "mat", 42),
-  42: task(
-    "airport",
-    "Pick up the water bottle.",
-    "airportWater",
-    43,
-    "bottle",
-  ),
-  43: {
-    place: "airport",
-    goal: "Share water with two neighbours.",
-    needs: { do: [{ id: "share", n: 2, carry: "bottle" }] },
-    next: 44,
-  },
+  /* 41 to 43 (spread the waiting cloth, fetch the water bottle, share it with two neighbours) were cut: too much busy work (owner, 6 December 2026: "we dont want to create friction for a player.. ultimately its to tell a story") */
   44: talk("airport", "Listen to Uncle Levi.", ["levi"], 45, "fairness"),
   45: task("airport", "Look toward the runway.", "horizon", 46),
   46: wait("airport", "A sound changes the waiting."),
@@ -110,13 +96,12 @@ export const ITEMS = [
   "paper",
   "flags",
   "gleaner",
-  "bottle",
   "lunch",
   "fruit",
   "ticket",
 ];
 /* the stage that shows each place (dev checks and the heads check walk through these) */
-export const PLACE_STAGES = { yard: 10, memory: 15, downtown: 20, parade: 30, road: 34, airport: 50, lane: 60 };
+export const PLACE_STAGES = { yard: 10, memory: 15, downtown: 20, parade: 30, road: 35, airport: 50, lane: 60 };
 export const TASK_IDS = [
   ...new Set(
     Object.values(STEPS).flatMap((s) =>

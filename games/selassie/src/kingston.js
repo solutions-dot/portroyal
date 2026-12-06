@@ -13,7 +13,9 @@
    api = { S, Q, hold(id), place([x, y, z]), give(personId), notice(text), sound(name) } from main.js. */
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
-import { createSea } from "../../../engine/sea.js";
+import { createSea, gulls } from "../../../engine/sea.js";
+import { steamer, schooner, dugOut } from "../../../engine/boats.js";
+import { cutFrond } from "../../../engine/flora.js";
 import { T, std, solid, flat, glow, box, cyl, plane, grp, mesh, rng } from "./gfx.js";
 import { tree, hillRing, crate, bench, marketBasket, yamBasket, hamper, suitcase, flowers, bush, sack, cart as countryCart } from "./period-props.js";
 import * as P from "./props.js";
@@ -133,23 +135,25 @@ export function downtown(K) {
 
   // the dressmaker's: Mum's table of finished flags in the piazza, a rail of sewn clothes, a string of pennants between the columns
   put(Q, K6.trestle(1.4, 0.6), -5.85, 6.9, Math.PI / 2, rect(-5.85, 6.9, 0.65, 1.45));
-  for (let i = 0; i < 3; i++) {
-    const f = K6.handFlag(i === 1 ? "jamaica" : "ethiopia", 0.75);
-    f.rotation.z = Math.PI / 2;
-    put(Q, f, -6.05, 6.3 + i * 0.16, Math.PI / 2, null, 0.835);
-  }
+  for (let i = 0; i < 3; i++) put(Q, K6.flatFlag(i === 1 ? "jamaica" : "ethiopia", 0.75), -6.1, 6.25 + i * 0.16, Math.PI / 2, null, 0.835);
+  /* the little flags Mum sewed: a tin of them standing on the table, and a row pinned along the shop front behind her, each stirring in the breeze (the owner: "here she says she saved little flags.. but i dont see them") */
+  put(Q, K6.dressForm(), -5.85, 8.3, 0.3, rect(-5.85, 8.3, 0.5, 0.5));
+  put(Q, K6.sewingMachine(), -5.85, 6.55, Math.PI / 2, null, 0.835);
+  for (let i = 0; i < 6; i++) put(Q, K6.wallFlag(i % 3 === 1 ? "jamaica" : "ethiopia", 0.9), -6.2, 4.4 + i * 1.15, Math.PI / 2, null, 1.8).scale.setScalar(0.55);   /* turned along the wall so the cloth faces the piazza */
   put(Q, K6.clothRail(1.5), -5.95, 10.6, Math.PI / 2, rect(-5.95, 10.6, 0.55, 1.6));
   const pen = K6.pennants(8.5, 0.3);
   put(Q, pen, -4.0, 3.25, -Math.PI / 2, null, 2.84);
   const flags = K6.flagBundle();
   K.item(Q, "flags", flags, -5.75, 7.2, 0.83);
-  // Uncle Levi's handcart, loaded with palm fronds for the welcome
-  put(Q, countryCart(2.2, 1.2), 2.35, -8.9, Math.PI / 2, [1.55, -12.3, 3.15, -7.6]);
-  for (let i = 0; i < 4; i++) {
-    const f = P.frond();
-    f.rotation.set(Math.PI / 2, 0, 0.3 * (i - 1.5));
-    f.position.set(2.0 + i * 0.22, 0.81, -9.6);
-    Q.group.add(f);
+  // Uncle Levi's handcart, turned round with its shafts toward the street and brought up beside him, loaded with palm fronds for the welcome
+  // (owner, 6 December 2026: "he speaks about palm fronds, but we dont see them" and "turn the cart around and bring them closer to Uncle")
+  const lcart = put(Q, countryCart(2.2, 1.2), 2.15, -6.4, -Math.PI / 2, [1.4, -7.6, 3.0, -3.0]);
+  for (let i = 0; i < 7; i++) {
+    const f = cutFrond(2.7 + (i % 3) * 0.35, 5 + i);   /* a coconut frond is 3 to 4 m; these are cut short for the cart */
+    f.position.set(0.95, 0.8 + (i % 2) * 0.03, (i - 3) * 0.1);
+    f.rotation.set((i - 3) * 0.05, Math.PI + (i - 3) * 0.11, 0);   /* the stalks lie at the front of the bed and the tips arch over the tailgate */
+    f.userData.rests = true;
+    lcart.add(f);
   }
   // the newsboy's pitch
   put(Q, K6.newsStand(), 5.55, 12.4, Math.PI / 2, rect(5.55, 12.4, 0.5, 0.65));
@@ -162,7 +166,6 @@ export function downtown(K) {
   put(Q, crate(0.5), 5.6, -22.2, 0.1, rect(5.6, -22.2, 0.55, 0.55));
   K.item(Q, "fruit", K6.oranges(), 5.6, -22.2, 0.5);
   put(Q, K6.standpipe2(), 1.4, -33.0, 0, rect(1.4, -33.0, 0.75, 0.75));
-  K.item(Q, "bottle", P.bottle(), 1.62, -32.85, 0.08);
   // Grandma's bench at the edge of the Parade, and the family's bag on it
   put(Q, bench(2), -3.0, -34.6, 0, rect(-3.0, -34.6, 2.05, 0.6));
   Q.props.bag = K.item(Q, "bag", P.bag(), -3.0, -34.55, 0.485);
@@ -189,15 +192,14 @@ export function downtown(K) {
   K.action(Q, "gleaner", 4.5, 12.2, "Buy a newspaper", "gleaner");
   K.action(Q, "lunch", -4.9, -20.0, "Pick up the bread", "lunch");
   K.action(Q, "fruit", 4.6, -22.0, "Pick up the oranges", "fruit");
-  K.action(Q, "water", 1.4, -31.7, "Fill the water bottle", "bottle");
   K.action(Q, "paperGran", -2.6, -33.0, "Give Grandma the paper");
 
   const BAG = [-2.7, -33.2],
     LEVI = [3.7, -7.1];
-  Q.carryTo = ["flags", "paperGran", "water", "lunch", "fruit"];
+  Q.carryTo = ["flags", "paperGran", "lunch", "fruit"];
   Q.where = (id, S) => {
     if (id === "flags" && S.hand === "flags") return LEVI;
-    if (["water", "lunch", "fruit"].includes(id) && S.hand) return BAG;
+    if (["lunch", "fruit"].includes(id) && S.hand) return BAG;
     return null;
   };
   const packSpot = (k) => [-2.5 + k * 0.22, 0.49, -34.5];
@@ -219,7 +221,6 @@ export function downtown(K) {
       api.place([-3.6, 0.49, -34.55]);
       api.notice("Grandma has the paper.");
     },
-    water: (api) => pack(api, "water", "bottle"),
     lunch: (api) => pack(api, "lunch", "lunch"),
     fruit: (api) => pack(api, "fruit", "fruit"),
   };
@@ -243,11 +244,10 @@ export function downtown(K) {
     if (S.stage > 21 && S.hand !== "flags") at(I.flags, [2.3, 0.79, -8.0]);
     if (S.stage > 23 && S.hand !== "gleaner") at(I.gleaner, [-3.6, 0.49, -34.55]);
     for (const [key, item] of [
-      ["water", "bottle"],
       ["lunch", "lunch"],
       ["fruit", "fruit"],
     ])
-      if ((S.packed.includes(key) || S.stage > 25) && S.hand !== item) at(I[item], packSpot(Math.max(0, S.packed.indexOf(key)) + (S.packed.includes(key) ? 0 : ["water", "lunch", "fruit"].indexOf(key))));
+      if ((S.packed.includes(key) || S.stage > 25) && S.hand !== item) at(I[item], packSpot(Math.max(0, S.packed.indexOf(key)) + (S.packed.includes(key) ? 0 : ["lunch", "fruit"].indexOf(key))));
   };
   Q.keepOff = [
     { pts: [[0, 19.4], [0, -31]], w: 0.9 },
@@ -427,27 +427,55 @@ export function road(K) {
   const Q = K.base("road", [-5.5, -42, 5.5, 22], [-4.5, 12.6, 0]);
   Q.surface = "stone";
   Q.mixed = true;
-  const shore = plane(30, 200, std(T.sand([3, 24])), 0, -0.025, -20, Q.group);
+  const shore = plane(30, 330, std(T.sand([3, 36])), 0, -0.025, -75, Q.group);
   shore.rotation.x = -Math.PI / 2;
   const sea = createSea(Q.group, { kind: "caribbean", y: -0.12, at: [-60, -50], size: 300, far: 2000, farAt: [0, -50], farDrop: 0.1, swell: 0.5 }).near;   /* the harbour to the west (engine/sea.js), with a low swell: the shore lies only 10 cm above it */
   Q.props.sea = sea;
-  box(10, 0.04, 120, solid(0x8f8e80), 0, 0.01, -18, Q.group);
-  for (const s of [-1, 1]) box(0.12, 0.08, 120, P.CREAM, s * 4.85, 0.04, -18, Q.group);
-  for (let i = 0; i < 16; i++) box(0.1, 0.012, 2.3, P.CREAM, 0, 0.035, 22 - i * 7, Q.group);
+  box(10, 0.04, 240, solid(0x8f8e80), 0, 0.01, -78, Q.group);
+  for (const s of [-1, 1]) box(0.12, 0.08, 240, P.CREAM, s * 4.85, 0.04, -78, Q.group);
+  for (let i = 0; i < 32; i++) box(0.1, 0.012, 2.3, P.CREAM, 0, 0.035, 22 - i * 7, Q.group);
   // a low sea wall on the harbour side
-  box(0.5, 0.55, 120, solid(0xa8a294), -6.0, 0.27, -18, Q.group);
+  box(0.5, 0.55, 240, solid(0xa8a294), -6.0, 0.27, -78, Q.group);
   Q.walls.push([-6.3, -80, -5.75, 40]);
   // across the harbour: Kingston's low buildings and the mountains behind
   const r = rng(31);
   for (let i = 0; i < 28; i++) put(Q, K6.farBlock(10 + r() * 14, 4 + r() * 9, 7.5, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]), -170 - r() * 30, -120 + i * 9);
   Q.group.add(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (x) => (-x - 0.55) * 5, y: -8 }));   /* one range across the water (engine/hills.js); it was seven green balls */
-  // the ships at anchor in the harbour
-  for (const [x, z] of [
-    [-60, -40],
-    [-95, 10],
-  ]) {
-    box(28, 3, 6, solid(0x4a4f52), x, 1.2, z, Q.group);
-    box(8, 4, 5, solid(0xe6e0d0), x + 6, 4.5, z, Q.group);
+  /* the ships at anchor in the harbour: real hulls from the shared boats module (engine/boats.js), not boxes (owner, 6 December 2026: "harbour needs more
+     detail and definition"). A cargo steamer broadside to the road with a second further out, a trading schooner, and fishing canoes near the wall. The
+     funnelled steamer is the common cargo-ship picture, not a particular ship. */
+  const afloat = (o, x, z, ry, y = -0.12) => {
+    o.position.set(x, y, z);
+    o.rotation.y = ry;
+    o.traverse((m) => (m.userData.noBatch = true));
+    Q.group.add(o);
+    return o;
+  };
+  afloat(steamer({ L: 78 }), -78, -34, Math.PI / 2 + 0.12);
+  afloat(steamer({ L: 92 }), -135, 30, Math.PI / 2 - 0.2);
+  afloat(schooner({ L: 24 }), -42, -58, Math.PI / 2 + 0.5);
+  afloat(schooner({ L: 20, hull: 0x3a3226 }), -52, 52, -0.7);
+  for (const [x, z, ry] of [[-14, 8, 0.4], [-19, -34, 2.7], [-12, -52, 0.1], [-16, 28, 3.3]]) afloat(dugOut({ L: 4.6 }), x, z, ry, -0.2);
+  // moored buoys, and gulls over the water
+  for (const [x, z] of [[-30, -4], [-36, -44], [-62, 12]]) {
+    const b = grp(Q.group, x, -0.12, z);
+    cyl(0.5, 0.55, 0.7, solid(0xb23a2a, 0.7), 0, 0.15, 0, b, 10);
+    cyl(0.25, 0.4, 0.3, solid(0xe6e0d0, 0.7), 0, 0.65, 0, b, 10);
+    b.traverse((m) => (m.userData.noBatch = true));
+  }
+  const flyGulls = gulls(Q.group, 7, [-24, -14], 9, 20, 5);
+  (Q.tickers ||= []).push(flyGulls);
+  // Kingston's waterfront across the water: long wharf sheds with low roofs and a few cranes, in front of the town
+  for (let i = 0; i < 8; i++) {
+    const w = 26 + r() * 20, z = -118 + i * 31 + r() * 6;
+    put(Q, K6.farBlock(w, 5.5, 10, [0xcfc6aa, 0xb7b09a, 0xd8cfb4][i % 3]), -160 + r() * 4, z, Math.PI / 2);
+  }
+  for (const z of [-60, 14, 74]) {
+    const c = grp();
+    box(1.2, 24, 1.2, flat(0x6a6f72), 0, 12, 0, c);
+    box(26, 1.2, 1.6, flat(0x8a2f26), 7, 24, 0, c);
+    box(0.3, 8, 0.3, flat(0x2a2a2a), 17, 19, 0, c);
+    put(Q, c, -148, z, 0.2);
   }
   // the open-sea side: sea grape bushes, cactus and a few palms on the sand
   for (let i = 0; i < 8; i++) {
@@ -460,10 +488,17 @@ export function road(K) {
     cyl(0.08, 0.09, 0.8, flat(0x4f7a3a), 0.25, 1.2, 0, c, 6).rotation.z = -0.6;
     put(Q, c, 7.0 + (i % 2) * 2, 4 - i * 10);
   }
-  // far ahead: the airport, its tower, and the road sign
-  box(60, 4, 10, flat(0xd9d0af), 14, 2, -175, Q.group);
-  box(5, 11, 5, flat(0xd5d0b9), -12, 5.5, -170, Q.group);
-  box(7, 1.8, 7, flat(0x526a68), -12, 11, -170, Q.group);
+  /* far ahead: the airport, on the runway side of the road. On the Palisadoes spit the harbour lies on the left of anyone driving out from Kingston, so the
+     terminal stands on the right, between the road and the runway, facing the road, with its control tower beside it (the layout of the spit, not a survey). */
+  const apron = plane(90, 70, std(T.concrete([20, 14], [166, 160, 146])), 51, 0.004, -150, Q.group);
+  apron.rotation.x = -Math.PI / 2;
+  put(Q, K6.farTerminal(46), 24, -138, -Math.PI / 2);
+  put(Q, K6.controlTower(16), 44, -128, 0);
+  const lot = plane(26, 52, std(T.concrete([6, 12], [120, 116, 106])), 12, 0.006, -138, Q.group);
+  lot.rotation.x = -Math.PI / 2;
+  const rr = rng(77);
+  for (let i = 0; i < 6; i++) put(Q, K6.car([0x6e2b28, 0x2f4f6a, 0xb5942e, 0x2d6a78, 0x7d2f2a, 0x4a5a44][i], "P " + (1000 + Math.floor(rr() * 8000))), 10 + (i % 2) * 5, -122 - i * 7, Math.PI / 2);
+  for (let i = 0; i < 4; i++) put(Q, K6.streetLamp(4.6, false), 7, -118 - i * 14, 0);
   const s = grp();
   for (const dx of [-0.7, 0.7]) box(0.08, 1.9, 0.08, P.WOOD, dx, 0.95, 0, s);
   const tx = K6.shopSign("AIRPORT", 1.8, 0.45, "#f1ede0", "#1f3a33");
@@ -479,13 +514,11 @@ export function road(K) {
   put(Q, K6.car(0x2f4f6a, "P 7193"), -2.6, -30.4, Math.PI / 2, rect(-2.6, -30.4, 2.0, 4.8));
   put(Q, K6.bicycle(0x6a2a2a), 4.4, -16.0, Math.PI / 2, rect(4.4, -16.0, 0.4, 1.3));
   put(Q, bench(1.8), -5.25, 0.6, Math.PI / 2, rect(-5.25, 0.6, 0.6, 1.85));
-  K.item(Q, "bottle", P.bottle(), -4.85, 13.6, 0);
 
   K.person(Q, "mum", -4.3, 9.2, Math.PI);
   K.person(Q, "adina", -4.4, 2.4, 0.4);
   K.person(Q, "boy", -4.6, -1.0, 0.3);
   K.person(Q, "levi", -3.9, -8.5, 0.6);
-  K.action(Q, "roadWater", -4.6, 13.9, "Pick up the water", "bottle");
   K.action(Q, "lookout", -4.7, -14.5, "Look over the harbour");
   /* a fishing canoe under a small sail, crossing the harbour while you look (the harbour had its fishing canoes; this one is the game's) */
   const canoe = grp(Q.group, -26, 0, -12);
@@ -506,28 +539,6 @@ export function road(K) {
     canoe.rotation.z = Math.sin(u * 14) * 0.04;
   };
   K.action(Q, "roadEnd", -0.6, -38, "On to the airport");
-  Q.carryTo = ["roadWater"];
-  Q.where = (id, S) => (id === "roadWater" && S.hand === "bottle" ? [-4.0, 3.6] : null);
-  Q.act = {
-    roadWater(api) {
-      if (api.S.hand !== "bottle") {
-        api.hold("bottle");
-        api.notice("Bring the water to Grandma.");
-        return false;
-      }
-      api.place([-5.3, 0.48, 1.2]);
-      Q.props.cupGiven = api.give("adina");
-      api.notice("Grandma has some water.");
-    },
-  };
-  Q.show = (api) => {
-    if (api.S.stage > 34 && api.S.hand !== "bottle") {
-      const o = Q.items.bottle;
-      if (o.parent !== Q.group) Q.group.add(o);
-      o.position.set(-5.3, 0.48, 1.2);
-      if (!Q.props.cupGiven) Q.props.cupGiven = api.give("adina");
-    }
-  };
   const path = [
     [-4.5, 12.6],
     [-4.3, 3.6],

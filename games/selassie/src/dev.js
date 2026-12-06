@@ -601,7 +601,6 @@ export async function dev(A) {
       last = q.has("one") ? CHAPTERS[first - 1].last : 64;
     S.hand = null;
     A.carry.drop();
-    S.share = 0;
     S.packed = [];
     await go(CHAPTERS[first - 1].first);
     closeAll();

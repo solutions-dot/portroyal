@@ -10,7 +10,8 @@ import { sunShadow } from "../../../engine/sunshadow.js";
 import { sceneWarning, readWhatHappened } from "../../../engine/scene-warning.js";
 import { placeActionButton } from "../../../engine/action-button.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
-import { offerNextChapter } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { offerNextChapter, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";
+import { inFront } from "../../../engine/facing.js"; /* a button needs the thing to be in front of the player */   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import * as THREE from "three";
 import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
@@ -170,7 +171,6 @@ const S = {
   memory: "",
   completed: {},
   packed: [],
-  share: 0,
   hand: null,
   teacher: false,
 };
@@ -604,10 +604,10 @@ function where(id, kind) {
   if (S.hand === "tin" && id === "tin") return [-5, 0];
   const own = Q.where?.(id, S); // a place's own carried tasks (kingston.js)
   if (own) return own;
-  if (id === "share") return S.share === 0 ? [2, 17.5] : [-10, 22.3];
   const p = Q.points[id];
   return p ? [p.x, p.z] : null;
 }
+const WAIT_GOALS = new Set(Object.values(STEPS).filter((x) => x.wait).map((x) => x.goal));   /* judged by the words, not by S.stage: the story can send a goal before the stage has moved on ("A sound changes the waiting" showed under the end of the chapter) */
 const story = createStory({
   steps: STEPS,
   where,
@@ -615,7 +615,7 @@ const story = createStory({
   route: (target, from) =>
     walkRoute(from, target, world().walls, 0.24, world().bounds)[0] || target,
   advance: (next) => advance(next),
-  onGoal: (t) => setGoal(t),
+  onGoal: (t) => setGoal(WAIT_GOALS.has(t) ? "" : t), /* a step with nothing to do (a card, a fade) has no goal on screen: "Remember the picture together" sat under the end of chapter 1 (owner, 6 December 2026) */
   onArrow: () => nudgeGoal(), /* when the arrow first shows in a step, the goal pops open */
   flavour: FLAVOUR,
   names: PEOPLE,
@@ -666,29 +666,12 @@ function putHeld(at) {
   S.hand = null;
   save();
 }
-function giveCup(n) {
-  const cup = P.cup();
-  grip(n.m, "Right", cup, {
-    handleY: 0.04,
-    lift: 0.55,
-    straighten: 0.85,
-    scale: 0.9,
-  });
-  n.m.userData.held = (n.m.userData.held || []).concat({
-    obj: cup,
-    bone: "RightHand",
-    label: "cup",
-  });
-  gripTick(n.m);
-  return cup;
-}
 /* what a place's own tasks may do (kingston.js: Q.act, Q.show) */
 const taskApi = (Q) => ({
   S,
   Q,
   hold: (id) => setHeld(id, getItem(id)),
   place: (at) => putHeld(at),
-  give: (id) => giveCup(Q.people.find((n) => n.id === id)),
   notice,
   sound: uiSound,
 });
@@ -718,13 +701,6 @@ function visuals() {
   }
   Q.show?.(taskApi(Q));
   if (Q.id === "airport") {
-    const count = S.stage >= 44 ? 2 : S.share;
-    for (let i = 0; i < count; i++)
-      if (!Q.props["shared" + i])
-        Q.props["shared" + i] = giveCup(
-          Q.people.find((n) => n.id === (i === 0 ? "visitor" : "boy")),
-        );
-    Q.props.mat.visible = S.stage >= 42;
     Q.props.plane.visible = S.stage >= 50;
     Q.props.stairs.visible = S.stage >= 55;
     for (const n of Q.people.filter((n) => n.historical))
@@ -733,6 +709,7 @@ function visuals() {
   if (S.hand && carry.holding()) carry.holding().visible = true;
 }
 async function go(stage, { restore = null, keep = false } = {}) {
+  const straightFrom = !startCard(); /* came straight on from the last chapter's end card: the chapter's name and introduction fade in and out, no click (engine/chapter-end.js) */
   const generation = ++epoch;
   LS.cancel();
   busy = true;
@@ -829,7 +806,23 @@ async function go(stage, { restore = null, keep = false } = {}) {
   $("place").textContent = PLACE_NAMES[Q.id] || CHAPTERS[chapterOf(stage)].caption;
   busy = false;
   save();
-  await waits(stage, generation);
+  /* a new chapter says its name and what it is about (owner, 6 December 2026: the end of chapter 1 "cuts into chapter 2"); the place's own fade was gone before it could be read */
+  const C = CHAPTERS[chapterOf(stage)];
+  /* arriving at the airport (stage 37, the start of chapter 4): a wide, slow look at the crowd before the goal shows (owner, 6 December 2026) */
+  const begin = async () => {
+    if (stage === 37 && !restore && !QUICK) await lookMoment("crowd", false);
+    if (generation !== epoch) return;
+    await waits(stage, generation);
+  };
+  if (stage === C.first && stage !== 10 && !restore && !QUICK) {
+    if (straightFrom) {
+      await new Promise((done) => titleFade($("fade"), C.name, C.intro, done, QUICK));
+      if (generation !== epoch) return;
+      await begin();
+    } else card(C.name, [C.intro], [["Begin", () => begin()]]);   /* picked from the Chapters list */
+    return;
+  }
+  await begin();
 }
 async function advance(next) {
   unlock(STEPS[S.stage].journal);
@@ -873,6 +866,7 @@ function nextCard() {
         "Next chapter",
         () => {
           nextPending = null;
+          goingStraight();
           go(next);
         },
       ],
@@ -981,6 +975,7 @@ function readArrival() {
 const LOOKSHOTS = {
   openTin: { view: { p: [-5.0, 1.72, -1.55], look: [-5.0, 0.84, -2.02], fov: 40 }, act: 2.4, sound: "lid", say: ["The lid comes up with a squeak."] },
   lookout: { view: { p: [-5.1, 1.7, -14.4], look: [-60, 3, -30], fov: 30 }, act: 4, sound: "water", say: ["Across the harbour lies Kingston, under the mountains.", "A fishing canoe runs before the wind."] },
+  crowd: { view: { p: [-15, 4.6, 29], look: [3, 1.6, 4], fov: 46 }, act: 5, sound: "wind", say: ["Thousands have come to Palisadoes to wait.", "Flags, drums and palm fronds fill the apron."] },
   horizon: { view: { p: [-2.9, 1.6, 7.6], look: [5, 6, -60], fov: 20 }, act: 3.4, sound: "wind", say: ["It rained an hour ago. The clouds are moving off.", "The windsock lifts. Everyone looks the same way."] },
 };
 const _lq = new THREE.Quaternion(),
@@ -1007,7 +1002,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, 1.28, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
-async function lookMoment(id) {
+async function lookMoment(id, finish = true) {
   const L = LOOKSHOTS[id],
     Q = world(),
     st = S.stage;
@@ -1015,6 +1010,7 @@ async function lookMoment(id) {
   await LS.play({ view: L.view, act: L.act, sound: L.sound, line: 1.6, lines: SV.lookLines(L), reveal: (k) => Q.reveal?.[id]?.(k) });
   if (S.stage !== st) return;
   await LS.back();
+  if (!finish) return;
   complete(id);
   if (st === S.stage) visuals();
 }
@@ -1083,16 +1079,6 @@ function action(id) {
     setHeld(id, getItem(id));
   } else if (id === "map") {
     putHeld([3.65, 0.89, -8]);
-  } else if (id === "mat") Q.props.mat.visible = true;
-  else if (id === "airportWater") setHeld("bottle", getItem("bottle"));
-  else if (id === "share") {
-    const n = Q.people.find(
-      (n) => n.id === (S.share === 0 ? "visitor" : "boy"),
-    );
-    Q.props["shared" + S.share] = giveCup(n);
-    S.share++;
-    if (S.share === 2) putHeld([-2, 0.83, 19]);
-    notice("A neighbour has some water.");
   }
   complete(id);
   if (stage === S.stage) visuals();
@@ -1117,19 +1103,6 @@ function resetSceneTasks() {
       o.rotation.set(0, start.ry, 0);
       o.visible = true;
     }
-    for (const n of Q.people) {
-      const held = n.m.userData.held || [],
-        cups = held.filter((it) => it.label === "cup"),
-        wraps = cups.map((it) => it.obj.parent);
-      for (const w of wraps) w?.parent?.remove(w);
-      n.m.userData.grips = (n.m.userData.grips || []).filter(
-        (g) => !wraps.includes(g.wrap),
-      );
-      n.m.userData.held = held.filter((it) => it.label !== "cup");
-    }
-    delete Q.props.shared0;
-    delete Q.props.shared1;
-    delete Q.props.cupGiven;
   }
 }
 function playChapter(c) {
@@ -1142,8 +1115,7 @@ function playChapter(c) {
   carry.drop();
   resetSceneTasks();
   S.completed = {};
-  S.share = c.first >= 44 ? 2 : 0;
-  S.packed = c.first > 25 ? ["water", "lunch", "fruit"] : [];
+  S.packed = c.first > 25 ? ["lunch", "fruit"] : [];
   go(c.first);
 }
 function showChapters() {
@@ -1347,14 +1319,16 @@ function move(dt) {
   }
 }
 const TALK_R = 2.5; /* how near you must be to talk: the talk button and a tap on a person (engine/tap.js) use the same reach */
+const FWD = new THREE.Vector3();
 function findNear() {
   near = null;
   if (!S.started || busy || openPanel() || DIR.on) return;
   let best = TALK_R;
+  camera.getWorldDirection(FWD);
   for (const n of world().people) {
     if (n.historical || !n.m.visible) continue;
     const d = Math.hypot(S.x - n.x, S.z - n.z);
-    if (d < best) {
+    if (d < best && inFront(S.x, S.z, FWD.x, FWD.z, n.x, n.z)) {
       best = d;
       near = { kind: "talk", n, id: n.id, label: "Talk to " + n.who };
     }
@@ -1364,7 +1338,7 @@ function findNear() {
   )) {
     const p = where(need.id, "do"),
       d = p ? Math.hypot(S.x - p[0], S.z - p[1]) : Infinity;
-    if (d < 2.4 && (d < best || story.marked(near?.id) !== true)) {
+    if (d < 2.4 && inFront(S.x, S.z, FWD.x, FWD.z, p[0], p[1]) && (d < best || story.marked(near?.id) !== true)) {
       best = d;
       near = {
         kind: "do",
@@ -1512,6 +1486,7 @@ function frame(now) {
     cx = show ? camera.position.x : S.x,
     cz = show ? camera.position.z : S.z;
   if (Q.id === "airport") aimCrowd(Q);
+  if (Q.tickers && !reduced) for (const f of Q.tickers) f(performance.now() / 1000);   /* a place's own slow movers: the harbour's gulls */
   Q.life.tick(lifeStill ? 0 : dt, {
     px: show ? cx : S.x,
     pz: show ? cz : S.z,

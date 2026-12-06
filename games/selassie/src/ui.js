@@ -11,7 +11,7 @@ import { CHAPTERS, JOURNAL, SOURCES } from "./content.js";
 import { pickPerson } from "../../../engine/tap.js"; /* tap a person to talk to them */
 export const $ = (id) => document.getElementById(id);
 const PANELS = ["dialogue", "journal", "chapters", "credits", "card"];
-const ME = ["You", "Ruth"]; /* lines the player says get their own colour */
+const ME = ["You", "Ruth", "Young Adina"]; /* lines the player says get their own colour; in the 1930 memory you see through young Adina's eyes, so she is the player there and is never on screen (owner, 6 December 2026: "Adina is nowhere in the scene") */
 let focusBefore = null,
   active = null,
   doneTalk = null,
