@@ -171,7 +171,7 @@ The owner chose these from the 100STYLE styles (`manifests/locomotion-batch2.jso
 | McHurry | Rushed_FW 430 to 475 | hurrying, a quick light jog (2.3 m/s) | woman57 |
 | McWalkDark | InTheDark_FW 9098 to 9168 | feeling the way in the dark, arms out in front | Galdy |
 | McWalkBalance | Balance_FW 8875 to 9006 | balancing along a narrow path or plank, arms out | man_work |
-| McWalkMarch | March_FW 6130 to 6192 | a soldier's march | Port Royal's soldier |
+| McWalkMarch | March_FW 6130 to 6192 | a soldier's march: **rejected** by the owner ("dont like this one"), kept for review only | Port Royal's soldier |
 | McSkip | Skip_FW 580 to 664 | a child's skip | Kendal's girl |
 
 Notes from the checks:

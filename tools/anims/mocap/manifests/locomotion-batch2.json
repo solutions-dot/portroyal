@@ -344,7 +344,7 @@
       "loop": true,
       "translation": "game",
       "yaw": "game",
-      "status": "candidate",
+      "status": "rejected",
       "clear": {
         "thigh": 0.17,
         "jacket": true,
@@ -355,7 +355,7 @@
         ],
         "margin": 0.02
       },
-      "note": "a soldier's march, arms swinging straight"
+      "note": "a soldier's march, arms swinging straight (owner, 6 December 2026: \"dont like this one\")"
     },
     {
       "name": "McSkip",
