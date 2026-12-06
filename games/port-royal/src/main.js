@@ -728,7 +728,7 @@ function setGoal() {
   else if (state.place === 'out' && !state.ate) g = 'Go into the tavern. The door is next to Abba.';
   else if (!state.ate) g = 'Ask Hannah for some stew.';
   else if (foundCount() < FINDS.length) g = 'Find 4 things in the tavern. Found: ' + foundCount() + ' of ' + FINDS.length + '.';
-  else if (!state.unlocked.includes('morgan') && !state.nedLater) g = 'Hear old Ned’s story at the table, or go outside.';   /* Ned's story is a flashback: it changes nothing, so leaving is always a choice (owner, 6 December 2026) */
+  else if (!state.unlocked.includes('morgan') && !state.nedLater && state.place === 'in') g = 'Hear old Ned’s story at the table, or go outside.';   /* Ned's story is a flashback: it changes nothing, so leaving is always a choice (owner, 6 December 2026) */
   else if (!state.unlocked.includes('forts') && state.place === 'in') g = 'Go outside when you are ready. Ned’s story can wait.';
   else if (!state.unlocked.includes('forts')) g = 'Walk to Fort Charles, along the beach past the houses.';
   else if (!state.unlocked.includes('morgan')) g = 'Old Ned’s story is still waiting in the tavern.';
