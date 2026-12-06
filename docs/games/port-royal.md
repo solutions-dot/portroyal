@@ -317,3 +317,11 @@ The sea was far over the shared range: up to 0.77 at the shore and 0.88 in the w
 
 - The menu card `menu/port-royal.jpg` is a capture of the title scene (the pier between the two hulls). The title now looks straight down the pier and sways only +/- 0.07 rad (`!state.started` branch in `src/main.js`).
 - The sea patch is shifted half a 5 m cell (`at: [SHORE + 62.5, 2.5]`). With the eye (43, 0) straight above a corner of the sea's grid, that corner lay on the camera's own plane and the triangles round it were drawn over the pier planks as a flat blue wedge (owner: "what is this blue strip covering the camera view"). Any game that starts with the eye right over a sea grid corner can show the same wedge: if it does, shift the patch (`at`) rather than the camera.
+
+## 6 December 2026: floating props, darker town, clay pipes
+
+- The pier's four mooring-rope wraps floated in the air beside the piles: their x positions did not match the tall piles (`x0 + 1 + 2.6k`, k even). They now sit on piles 4, 8 (south side) and 6, 8 (north side), and the four mooring lines to the ships start from them.
+- Pier, tavern and warehouse casks use the shared `buildCask` (`engine/cask.js`), not Port Royal's own lathe casks.
+- The town was too dark beside the other games. Exposure 1.12 to 1.3, sky light 2.3 to 2.8 with a lighter ground colour, the leaded glass glows with the sky (`emissiveIntensity` 3.2; its texture is near black), and the baked wood, plaster and stone textures are lifted with `TEX_LIFT` in `main.js` (doors, shutters and beams read near black before). Rebuilding the Blender textures would be the cleaner long-term fix.
+- The clay pipes in the tavern (the "Look at the pipes" find) are real pipes: a curved stem, a tulip bowl with a rim and charred inside, a heel spur and a mouthpiece band, on white clay. They were plain cylinders.
+- Dev view: `?shot=at&x=&z=&tx=&tz=&ey=&pitch=&place=in` puts the camera anywhere (place `in` is the tavern).

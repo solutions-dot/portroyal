@@ -34,6 +34,7 @@ import { callBack } from '../../../engine/return-talk.js';
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { createGuide } from '../../../engine/guide.js';
 import { makeSack } from '../../../engine/sack.js';
+import { buildCask } from '../../../engine/cask.js';   /* the shared cask (engine/cask.js) */
 import { candleFlame, flickerAll, hearthFire } from '../../../engine/flame.js';   /* a real candle flame */   /* one cloth sack for every game */
 import { createLookShot, frameOf } from '../../../engine/lookshot.js';   /* looking at a thing is a close-up action (owner rule 13) */
 import { lookSound } from '../../../engine/look-sounds.js';   /* the gold arrow on the ground that shows the way (every game) */
@@ -268,14 +269,14 @@ const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mod
 const canvas = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const PHONE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600; tunePixels(renderer, { phone: PHONE, phoneMax: 1.5, max: 1.75, floor: 0.8 });   /* pixel cap and slow-frame drop, moved to engine/perf.js. Phones 1.5 (was 1.25, owner 18 Nov 2026: sharper now that people cost fewer draw calls; slow frames still lower it) */
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
 const scene = new THREE.Scene();
 const HAZE = new THREE.Color(0xcfe3ea);
 scene.fog = new THREE.Fog(HAZE, 70, 900);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 3000);
 camera.rotation.order = 'YXZ';
 
-const hemi = new THREE.HemisphereLight(0xe6f1ff, 0xb39a78, 2.3); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xeef5ff, 0xc9b08c, 2.8); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d8, 2.6); sun.position.set(-0.35, 1, 0.75); scene.add(sun);
 const SH = sunShadow(renderer, sun, { phone: matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600 });   /* real sun shadows in the town on desktop (engine/sunshadow.js, automatic: SH.tick before drawing); none indoors */
 
@@ -333,7 +334,8 @@ function buildHarbour() {
   for (let x = x0 + 1; x < x1; x += 2.6) { B(0.2, 0.22, 3.2, timber, x, -0.16, 0);
     for (const z of [-1.72, 1.72]) { const tall = Math.round((x - x0) / 2.6) % 2 === 0; const p = mk(new THREE.CylinderGeometry(0.15, 0.17, tall ? 3.3 : 2.4, 9), pileM, x, tall ? -0.25 : -0.9, z); if (tall) mk(new THREE.CylinderGeometry(0.17, 0.15, 0.06, 9), timber, x, 1.42, z); }
     if (x < x1 - 2) for (const s of [-1, 1]) { const br = B(0.1, 0.1, 3.6, timber, x, -0.85, 0); br.rotation.x = s * 0.5; } }
-  for (const [x, z] of [[SHORE + 6, 1.72], [SHORE + 11.2, 1.72], [SHORE + 8.6, -1.72], [SHORE + 16.4, -1.72]]) { const r = mk(new THREE.TorusGeometry(0.24, 0.045, 6, 14), ropeM, x, 0.75, z); r.rotation.x = Math.PI / 2; mk(new THREE.TorusGeometry(0.25, 0.045, 6, 14), ropeM, x, 0.84, z).rotation.x = Math.PI / 2; }
+  /* mooring rope turns round four of the tall piles: x is taken from the pile spacing above (x0 + 1 + 2.6k, k even), so each wrap sits on a pile and not in the air beside it */
+  for (const [k, z] of [[4, -1.72], [8, -1.72], [6, 1.72], [8, 1.72]]) { const x = x0 + 1 + 2.6 * k; mk(new THREE.TorusGeometry(0.19, 0.035, 6, 14), ropeM, x, 0.75, z).rotation.x = Math.PI / 2; mk(new THREE.TorusGeometry(0.19, 0.035, 6, 14), ropeM, x, 0.84, z).rotation.x = Math.PI / 2; }
   const coil = (x, z, r) => { for (let i = 0; i < 3; i++) mk(new THREE.TorusGeometry(r - i * 0.02, 0.04, 6, 16), ropeM, x, 0.09 + i * 0.07, z).rotation.x = Math.PI / 2; };
   coil(SHORE + 4, -1.2, 0.3); coil(SHORE + 19, 1.15, 0.34);
   cur = scene;
@@ -342,11 +344,11 @@ function buildHarbour() {
   const sl = shipsM.sloop; sl.position.set(SHORE + 17.5, -0.35, 4.9); sl.rotation.y = Math.PI; scene.add(sl);
   cur = pier; const gp = B(1.0, 0.07, 2.3, deckM, SHORE + 17.6, 0.66, -2.1); gp.rotation.x = -0.56; for (let i = 0; i < 5; i++) { const c = B(1.0, 0.03, 0.05, timber, SHORE + 17.6, 0.2 + i * 0.25, -1.4 - i * 0.4); c.rotation.x = -0.56; } cur = scene;
   const line = (a, b) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 0.25, (a[2] + b[2]) / 2), new THREE.Vector3(...b)]); scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x8a744e }))); };
-  line([SHORE + 8.6, 0.8, -1.72], [SHORE + 6, 3.2, -3.6]); line([SHORE + 16.4, 0.8, -1.72], [SHORE + 21.5, 2.2, -3.4]); line([SHORE + 11.2, 0.8, 1.72], [SHORE + 10.5, 1.5, 3.4]); line([SHORE + 19, 0.6, 1.72], [SHORE + 24.5, 1.9, 3.3]);
+  /* each line leaves from a rope wrap on a pile (x = x0 + 1 + 2.6k: SHORE + 8.9, 14.1, 19.3) */
+  line([SHORE + 8.9, 0.8, -1.72], [SHORE + 6, 3.2, -3.6]); line([SHORE + 19.3, 0.8, -1.72], [SHORE + 21.5, 2.2, -3.4]); line([SHORE + 14.1, 0.8, 1.72], [SHORE + 10.5, 1.5, 3.4]); line([SHORE + 19.3, 0.8, 1.72], [SHORE + 24.5, 1.9, 3.3]);
   // cargo: casks with hoops, slatted crates, sacks
-  const caskG = new THREE.LatheGeometry([[0, -0.45], [0.27, -0.45], [0.33, -0.25], [0.36, 0], [0.33, 0.25], [0.27, 0.45], [0, 0.45]].map(([a, b]) => new THREE.Vector2(a, b)), 14), caskM = std(plankTex([122, 90, 56], 10, 2, 1), 0.8);
-  const hoopG = [[-0.38, 0.292], [-0.2, 0.342], [0.2, 0.342], [0.38, 0.292]].map(([y, r]) => [y, new THREE.CylinderGeometry(r, r, 0.035, 14, 1, true)]);
-  const cask = (x, y, z, lying) => { const g = new THREE.Group(); g.position.set(x, y + (lying ? 0.36 : 0.45), z); if (lying) { g.rotation.z = Math.PI / 2; g.rotation.y = x * 2.3; } scene.add(g); mk(caskG, caskM, 0, 0, 0, g); for (const [hy, hg] of hoopG) mk(hg, ironM, 0, hy, 0, g); };
+  /* one cask for every game (engine/cask.js, rule 10); 0.9 m tall and 0.72 m across the belly, as the pier's own casks were */
+  const cask = (x, y, z, lying) => { const g = new THREE.Group(); g.position.set(x, y + (lying ? 0.36 : 0.45), z); if (lying) { g.rotation.z = Math.PI / 2; g.rotation.y = x * 2.3; } scene.add(g); const c = buildCask({ h: 0.9, r: 0.36, wood: 0x7a5a3c, hoops: ironM }); c.position.y = -0.45; g.add(c); };
   const crateM = std(plankTex([150, 118, 78], 4, 1, 1));
   const crate = (x, y, z, s, r) => { const g = new THREE.Group(); g.position.set(x, y + s / 2, z); g.rotation.y = r; scene.add(g); B(s, s, s, crateM, 0, 0, 0, g); for (const a of [-1, 1]) for (const b of [-1, 1]) { B(0.07, s + 0.03, 0.07, timber, a * s / 2, 0, b * s / 2, g); B(s + 0.03, 0.07, 0.07, timber, 0, a * s / 2, b * s / 2, g); B(0.07, 0.07, s + 0.03, timber, a * s / 2, b * s / 2, 0, g); } };
   const sack = (x, y, z, s, ry = x) => sackAt(x, y, z, s, { lying: true, ry, seed: Math.round(x * 7), mat: sackM });   /* sacks lying in a heap (they were squashed balls) */
@@ -452,10 +454,7 @@ function buildTavern() {
   const shell = mk(new THREE.SphereGeometry(0.42, 18, 10, 0, 6.3, 0, 1.2), std(shellT, 0.45), IN.x1 - 0.52, 2.1, -0.6); shell.scale.set(0.8, 0.5, 1.05); shell.rotation.z = Math.PI / 2;   /* a turtle shell hung on the chimney breast: its rim (7.6 cm in front of its middle) lies on the breast's face at IN.x1 - 0.6; it hung 10 cm off it before */
 
   // casks on a stillage, with hoops and taps
-  const caskG = new THREE.LatheGeometry([[0, -0.52], [0.34, -0.52], [0.4, -0.3], [0.44, 0], [0.4, 0.3], [0.34, 0.52], [0, 0.52]].map(([a, b]) => new THREE.Vector2(a, b)), 18);
-  const caskM = std(plankTex([118, 86, 52], 10, 2, 1), 0.8);
-  const cask = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = Math.PI / 2; cur.add(g); mk(caskG, caskM, 0, 0, 0, g);
-    for (const [hy, r] of [[-0.45, 0.362], [-0.24, 0.416], [0.24, 0.416], [0.45, 0.362]]) mk(new THREE.CylinderGeometry(r, r, 0.04, 18, 1, true), ironM, 0, hy, 0, g);
+  const cask = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = Math.PI / 2; cur.add(g); const c = buildCask({ h: 1.04, r: 0.44, wood: 0x76563a, hoops: ironM }); c.position.y = -0.52; g.add(c);   /* the shared cask (engine/cask.js), lying on its stillage */
     const tap = B(0.14, 0.03, 0.03, brassM, x + 0.58, y - 0.26, z); B(0.03, 0.07, 0.03, brassM, x + 0.62, y - 0.22, z); return tap; };
   for (const z of [-2.85, -1.9]) { cask(-204.35, 0.8, z); B(0.9, 0.08, 0.1, oakDark, -204.35, 0.32, z - 0.25); B(0.9, 0.08, 0.1, oakDark, -204.35, 0.32, z + 0.25); for (const dx of [-0.38, 0.38]) B(0.1, 0.3, 0.7, oakDark, -204.35 + dx, 0.15, z); }
 
@@ -501,8 +500,22 @@ function buildTavern() {
   const g = {}; for (const f of FINDS) { g[f.id] = new THREE.Group(); g[f.id].position.set(f.x, f.y, f.z); cur.add(g[f.id]); } FINDG = g;
   mk(bottleG, glassM, 0, 0, 0, g.bottle).scale.setScalar(1.25); mk(bottleG, glassM, 0.26, 0, 0.05, g.bottle);
   for (let i = 0; i < 6; i++) mk(plateG, pewM, 0, 0.009 + i * 0.016, 0, g.pewter);
-  for (const [dz, r] of [[-0.06, 0.2], [0.05, -0.15], [0.14, 0.05]]) { const pg = new THREE.Group(); pg.position.set(0, 0.012, dz); pg.rotation.y = r; g.pipes.add(pg);
-    const st = mk(new THREE.CylinderGeometry(0.006, 0.008, 0.34, 6), clay, 0, 0, 0, pg); st.rotation.z = Math.PI / 2; mk(new THREE.CylinderGeometry(0.016, 0.012, 0.045, 8), clay, 0.175, 0.015, 0, pg); }
+  /* three white clay pipes (look: "Clay pipes"): a gently curved stem that thins to the mouthpiece with a glazed band, a tulip bowl with a rim and a dark charred inside, and a small heel spur under the bowl, as in the pipes divers found at Port Royal */
+  { const clayT = cv(64, 64, (x) => { x.fillStyle = '#f1e9d8'; x.fillRect(0, 0, 64, 64); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(120,104,84,${0.08 + Math.random() * 0.12})`; x.fillRect(Math.random() * 64, Math.random() * 64, 1 + Math.random() * 2, 1); } });
+    const pipeM = new THREE.MeshStandardMaterial({ map: clayT, roughness: 0.55, emissive: 0x3a342a }), charM = new THREE.MeshStandardMaterial({ color: 0x2b2118, roughness: 0.9 }), bandM = new THREE.MeshStandardMaterial({ color: 0xd9ceb4, roughness: 0.3 });
+    const bowlP = [[0.004, 0], [0.011, 0.004], [0.016, 0.014], [0.0175, 0.028], [0.0165, 0.04], [0.0185, 0.044], [0.0185, 0.048], [0.0135, 0.048], [0.0135, 0.04], [0.0105, 0.012], [0.0, 0.01]].map(([a, b]) => new THREE.Vector2(a, b));
+    const bowlG = new THREE.LatheGeometry(bowlP, 14);
+    const stemCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.175, 0, 0.004), new THREE.Vector3(-0.06, 0.001, 0.002), new THREE.Vector3(0.07, 0.006, 0), new THREE.Vector3(0.155, 0.014, 0)]);
+    const stemG = new THREE.TubeGeometry(stemCurve, 16, 0.0055, 7, false);
+    for (const [dz, r] of [[-0.06, 0.2], [0.05, -0.15], [0.14, 0.05]]) { const pg = new THREE.Group(); pg.position.set(0, 0.0072, dz); pg.rotation.y = r; g.pipes.add(pg);
+      mk(stemG, pipeM, 0, 0, 0, pg);
+      mk(new THREE.CylinderGeometry(0.0072, 0.0058, 0.05, 8), pipeM, 0.132, 0.011, 0, pg).rotation.z = Math.PI / 2 - 0.1;   /* the stem swells to meet the bowl */
+      mk(new THREE.CylinderGeometry(0.0075, 0.0075, 0.012, 8), bandM, -0.168, 0, 0.004, pg).rotation.z = Math.PI / 2;   /* the mouthpiece band */
+      const bowl = new THREE.Group(); bowl.position.set(0.158, 0.012, 0); bowl.rotation.z = -0.3; pg.add(bowl);
+      mk(bowlG, pipeM, 0, 0, 0, bowl);
+      mk(new THREE.CircleGeometry(0.0135, 12), charM, 0, 0.037, 0, bowl).rotation.x = -Math.PI / 2;   /* the charred tobacco inside */
+      mk(new THREE.ConeGeometry(0.007, 0.012, 7), pipeM, 0.004, -0.002, 0, bowl).rotation.x = Math.PI;   /* the heel spur */ }
+  }
   { const t = cv(64, 64, (x) => { x.fillStyle = '#c8873a'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#4a2412'; for (let i = 0; i < 46; i++) { x.beginPath(); x.ellipse(Math.random() * 64, Math.random() * 64, 3 + Math.random() * 7, 2 + Math.random() * 5, Math.random() * 3, 0, 7); x.fill(); } });
     const sm = new THREE.MeshStandardMaterial({ map: t, roughness: 0.3 }), iv = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.5 });
     B(0.2, 0.11, 0.14, sm, 0, 0.065, 0, g.turtle); B(0.21, 0.012, 0.15, iv, 0, 0.126, 0, g.turtle); B(0.19, 0.05, 0.13, sm, 0, 0.157, 0, g.turtle); B(0.22, 0.012, 0.16, sm, 0, 0.006, 0, g.turtle); B(0.02, 0.03, 0.004, iv, 0, 0.07, 0.072, g.turtle); }
@@ -530,13 +543,15 @@ const models = {}; let abba = null, hannah = null;   /* hannah: Abba's worker at
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const TEXMAP = { Brick: ['brick', 'brick_n'], Shingle: ['shingle', 'shingle_n'], ClayTile: ['clay', 'clay_n'], Wood: ['wood', 'wood_n'], Stone: ['stone', 'stone_n'], Plaster: ['plaster', 'plaster_n'], LeadedGlass: ['glass', 'glass_n'],
   Hull: ['hull', 'hull_n'], Spar: ['hull', 'hull_n'], Tar: ['hull', 'hull_n'], Ochre: ['hull', 'hull_n'], Red: ['hull', 'hull_n'], Deck: ['deck', 'deck_n'], Sail: ['canvas'], Glass: ['glass'], Flag: ['ensign'] };
+/* the town's wood, plaster and stone textures were built dark (doors, shutters and beams read near black beside Kendal's); a colour multiplier above 1 lifts them without rebuilding the models */
+const TEX_LIFT = { Wood: 2.1, Plaster: 1.18, Stone: 1.15 };
 const texCache = {}, matCache = {}, texLoader = new THREE.TextureLoader();
 const imgs = {};
 async function decodeTex() { await Promise.all(Object.keys(window.__tex || {}).filter((k) => !imgs[k]).map((k) => new Promise((res) => { const im = new Image(); im.onload = () => { imgs[k] = im; res(); }; im.onerror = () => res(); im.src = window.__tex[k]; }))); }
 function sharedTex(key, color) { if (!texCache[key] && imgs[key]) { const t = new THREE.Texture(imgs[key]); t.needsUpdate = true; t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = maxAniso; texCache[key] = t; } return texCache[key] || null; }
-function prep(root) { root.traverse((o) => { if (o.isMesh && TEXMAP[o.material.name]) { const n = o.material.name; if (!matCache[n]) { const m = o.material, [c, nm] = TEXMAP[n]; m.map = sharedTex(c, true); m.color.set(0xffffff); if (nm) m.normalMap = sharedTex(nm, false); m.needsUpdate = true; matCache[n] = m; } o.material = matCache[n]; } }); return prep0(root); }
+function prep(root) { root.traverse((o) => { if (o.isMesh && TEXMAP[o.material.name]) { const n = o.material.name; if (!matCache[n]) { const m = o.material, [c, nm] = TEXMAP[n]; m.map = sharedTex(c, true); m.color.setScalar(TEX_LIFT[n] || 1); if (nm) m.normalMap = sharedTex(nm, false); m.needsUpdate = true; matCache[n] = m; } o.material = matCache[n]; } }); return prep0(root); }
 const SKIN_K = 1.0;   /* the skin factor for this game's light (docs/PIPELINE.md, "Skin"): this game's sun, sky and tone mapping are brighter than Kendal's, so Skin is drawn as built. Measured with ?test=skin */
-function prep0(root) { root.traverse((o) => { if (o.isMesh) { const m = o.material; if (m.name === 'Skin' && o.isSkinnedMesh) m.color.setScalar(SKIN_K); if (m.map) m.map.anisotropy = maxAniso; if (m.name === 'LeadedGlass') { m.emissive = new THREE.Color(0x4a6470); m.emissiveMap = m.map; m.roughness = 0.2; } if (o.isSkinnedMesh) o.frustumCulled = false; } }); return root; }
+function prep0(root) { root.traverse((o) => { if (o.isMesh) { const m = o.material; if (m.name === 'Skin' && o.isSkinnedMesh) m.color.setScalar(SKIN_K); if (m.map) m.map.anisotropy = maxAniso; if (m.name === 'LeadedGlass') { m.emissive = new THREE.Color(0x7fa6b8); m.emissiveMap = m.map; m.emissiveIntensity = 3.2; m.roughness = 0.2; }   /* panes catch the sky: the texture is dark (38,52,56), so the old 0x4a6470 glow left every window near black */ if (o.isSkinnedMesh) o.frustumCulled = false; } }); return root; }
 let mixer = null, idle = null, runA = null; const survivors = {}; let galdy = null, third = false, gWalk = false; const VIEW_SWITCH = false;   /* the first or third person button (see toggleView) */ const people = {};
 const MENU = { ok: true, url: '../../../menu/' };   /* Always available on the game collection, even if a menu fetch would fail. */
 const TICKS = [], EXTRA_IN = [];   /* Mixamo clips from anims.glb, shared by everyone (same skeleton) */
@@ -1221,8 +1236,7 @@ function buildWare() { if (wareG) return; wareG = new THREE.Group(); wareG.visib
   const pool = mk(new THREE.PlaneGeometry(4.5, 3.2), new THREE.MeshBasicMaterial({ color: 0xfff2cf, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }), WX1 - 2.6, 0.012, 0.8); pool.rotation.x = -Math.PI / 2;
   mk(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ color: 0xdfe9e2 }), cx - 2, 2.9, 4.99).rotation.y = Math.PI; for (const dx of [-0.35, 0, 0.35]) B(0.04, 0.9, 0.04, iron, cx - 2 + dx, 2.9, 4.96);
   // sugar hogsheads
-  const hogG = new THREE.LatheGeometry([[0, -0.6], [0.4, -0.6], [0.48, -0.32], [0.52, 0], [0.48, 0.32], [0.4, 0.6], [0, 0.6]].map(([a, b]) => new THREE.Vector2(a, b)), 16), caskM = std(plankTex([126, 94, 58], 10, 2, 1), 0.8);
-  const hog = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y + 0.6, z); wareG.add(g); mk(hogG, caskM, 0, 0, 0, g); for (const [hy, r] of [[-0.5, 0.435], [-0.25, 0.497], [0.25, 0.497], [0.5, 0.435]]) mk(new THREE.CylinderGeometry(r, r, 0.045, 16, 1, true), iron, 0, hy, 0, g); };
+  const hog = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y + 0.6, z); wareG.add(g); const c = buildCask({ h: 1.2, r: 0.52, wood: 0x7e5e3a, hoops: iron }); c.position.y = -0.6; g.add(c); };   /* the shared cask (engine/cask.js) */
   for (let i = 0; i < 3; i++) { hog(-261.2 + i * 1.1, 0, -4.2); hog(-260.65 + i * 1.1, 0, -3.15); } hog(-260.65, 1.2, -4.0); hog(-259.55, 1.2, -4.0);
   // cocoa sacks, cotton bales, logwood
   let n = 0; for (const [x, y, z] of [[-255.4, 0, -4.2], [-254.5, 0, -4.3], [-253.6, 0, -4.2], [-255.0, 0, -3.5], [-254.0, 0, -3.5], [-255.0, 0.42, -4.1], [-254.1, 0.42, -4.15], [-254.5, 0.8, -4.1], [-253.3, 0, -3.4]]) { const k = mk(new THREE.SphereGeometry(0.42, 10, 8), sackM, x, y + 0.26, z); k.scale.set(1.15, 0.62, 0.85); k.rotation.y = (n++) * 0.7; }
@@ -1414,6 +1428,7 @@ async function loadAll() {
       state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); keys.add('w'); step(45); state.yaw = Math.PI / 2; step(150); keys.delete('w');
       const ok = state.x < n.x - 1.0; document.title = 'PASS ' + (ok ? 'ok' : 'stuck') + ' walked ' + (x0 - state.x).toFixed(2) + ' m, at x ' + state.x.toFixed(2) + ' z ' + state.z.toFixed(2) + ' (Kofi x ' + n.x.toFixed(2) + ' z ' + n.z.toFixed(2) + ')'; }, 1500); }, 1500); }, 2000); }; go0(); }
   if (q.get('shot') === 'abba') { setTimeout(() => { state.x = ABBA.x + 0.4; state.z = ABBA.z - 1.3; state.yaw = Math.atan2(-(ABBA.x - state.x), -(ABBA.z - state.z)); state.pitch = -0.08; eyeY = 1.5; }, 9000); }   /* Abba close, face on (dev only) */
+  if (q.get('shot') === 'at') { setTimeout(() => { if (q.get('place')) setPlace(q.get('place')); state.x = +q.get('x'); state.z = +q.get('z'); state.yaw = Math.atan2(-(+q.get('tx') - state.x), -(+q.get('tz') - state.z)); state.pitch = +(q.get('pitch') || -0.1); eyeY = +(q.get('ey') || 1.6); }, 9000); }   /* look from x,z toward tx,tz (dev only) */
   if (q.get('shot') === 'grace') { setTimeout(() => { state.x = 9.6; state.z = +(q.get('z') || 13.4); state.yaw = Math.atan2(-(9.6 - state.x), -(16.1 - state.z)); state.pitch = -0.05; }, 9000); }   /* Grace at her stall (dev only) */
   if (q.get('shot') === 'thumb') { setTimeout(() => { state.x = 30; state.z = 0.2; state.yaw = Math.PI / 2; state.pitch = 0.03; const st = document.createElement('style'); st.textContent = 'body > *:not(canvas){display:none!important}'; document.head.appendChild(st); }, 6500); } if (q.get('shot') === 'cratewalk' || q.get('shot') === 'pierwalk') { setTimeout(() => { window.requestAnimationFrame = () => 0; renderer.render = () => {}; let t = last; const pier = q.get('shot') === 'pierwalk', mid = q.get('mid'); state.x = pier ? (mid ? SHORE + 18 : SHORE + 6) : 19.4; state.z = pier ? (mid ? 0 : 1.3) : 4.6; state.yaw = pier ? Math.PI / 2 : 0; keys.add('w'); for (let i = 0; i < (q.get('mid') ? 300 : 60); i++) { t += 33; frame(t); } keys.delete('w'); const hit = (propC || []).filter((c) => c[0] < 20.3 && c[2] > 18.5 && c[1] < 3.8 && c[3] > 2.4).length; document.title = 'CRATE x=' + state.x.toFixed(2) + ' z=' + state.z.toFixed(2) + ' boxes=' + hit + ' total=' + (propC ? propC.length : -1); }, 7000); } if (q.get('shot') === 'jhome') { setTimeout(() => openJournal(), 7000); } if (q.get('shot') === 'third') { setTimeout(() => { toggleView(); setTimeout(() => { const b = new THREE.Box3().setFromObject(galdy); document.title = 'THIRD vis=' + galdy.visible + ' third=' + third + ' pos=' + galdy.position.toArray().map((v) => v.toFixed(2)) + ' box=' + b.min.toArray().map((v) => v.toFixed(2)) + '/' + b.max.toArray().map((v) => v.toFixed(2)) + ' scale=' + galdy.scale.x.toFixed(2); }, 1500); }, 7000); } if (q.get('shot') === 'chap') { setTimeout(() => openChapters(), 7000); } if (q.get('shot') === 'nsthird') { setTimeout(() => { state.x = 6; state.z = 18.4; state.yaw = Math.PI / 2; toggleView(); }, 7000); } if (q.get('shot') === 'crawlpush') { setTimeout(() => { window.requestAnimationFrame = () => 0; renderer.render = () => {}; let t = last; state.x = 21.2; state.z = 11.4; state.yaw = -Math.PI / 2 + 0.3; keys.add('w'); for (let i = 0; i < 150; i++) { t += 33; frame(t); } keys.delete('w'); document.title = 'CRAWL x=' + state.x.toFixed(2) + ' z=' + state.z.toFixed(2); }, 7000); } if (q.get('shot') === 'savewait') { setTimeout(() => { RESTORE.pos = [8, 18.6, 0]; const t0 = townReady; townReady = false; saveGame(); const d = loadGame(); townReady = t0; document.title = 'SAVEWAIT pos=' + JSON.stringify(d && d.pos); }, 7000); } if (q.get('shot') === 'meline') { setTimeout(() => startConvo([{ who: 'You', text: 'Do you work for someone?' }, { who: 'Peter', text: 'No. I am a free man.' }]), 6000); } if (q.get('shot') === 'credits') { $('credits').hidden = false; } if (q.get('shot') === 'resetc') { setTimeout(() => $('reset').click(), 4000); } if (q.get('shot') === 'camp3') { beginAfter(); state.x = -4.2; state.z = 3.4; state.yaw = Math.PI / 2 - 0.2; } if (q.get('shot') === 'npc4') { beginAfter(); state.x = -7.4; state.z = 3.2; state.yaw = Math.atan2(-(-9.65 + 7.4), -(1.75 - 3.2)); } if (q.get('shot') === 'street') { state.x = 17; state.z = 0.4; } if (q.get('shot') === 'free') { const v = (k, d) => (q.get(k) || d).split(',').map(Number); window.__free = { pos: v('c', '30,3,10'), look: v('t', '40,0,5') }; } if (q.get('shot') === 'ships') { state.x = SHORE + 1; state.z = 0.9; state.yaw = -Math.PI / 2 + 0.25; state.pitch = 0.22; } if (q.get('shot') === 'beach') { state.x = SHORE - 6; state.z = 1; state.yaw = -Math.PI / 2 - 0.9; state.pitch = -0.05; } if (q.get('shot') === 'beach2') { state.x = SHORE - 7; state.z = -2; state.yaw = -Math.PI / 2 + 0.8; state.pitch = 0.05; } if (q.get('shot') === 'in' || q.get('shot') === 'stew') { state.talked = true; state.unlocked.push('harbour'); setPlace('in'); state.x = -199.6; state.z = 2.6; state.yaw = 0.25; state.pitch = -0.12; setGoal(); if (q.get('shot') === 'stew') { state.x = -200.6; state.z = -0.6; state.yaw = 0.1; setTimeout(() => { $('talk').click(); state.step = 1; advance(); }, 400); } } } }, 300);
 }
