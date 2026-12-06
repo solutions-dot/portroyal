@@ -222,7 +222,9 @@ function crew(Q, canoe, slots, { taino = TAINO_CREW, spanish = SPANISH_CREW, who
       for (const nm of ["LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase", "LeftToe_End", "RightToe_End", "LeftLeg", "RightLeg", "Hips"]) { const b = n.m.getObjectByName("mixamorig" + nm); if (!b) continue;
         const q = canoe.worldToLocal(b.getWorldPosition(new THREE.Vector3())); if (q.y > (U.sheer ? U.sheer(q.x) : 1)) continue; if (U.halfIn(q.x, q.y) < Math.abs(q.z) + 0.03) { faults.push('paddler ' + r.i + ': ' + nm + ' through the hull'); break; } } } }
     return faults; };
-  let nt = 0, ns = 0;
+  /* each canoe in a place starts its list of faces a few steps on from the one before, so the same seat in two canoes never wears the same face (the ambient look-alike check, 6 Dec 2026) */
+  const turn = Q.crewTurn = (Q.crewTurn === undefined ? 0 : Q.crewTurn + 1);
+  let nt = turn * 5, ns = turn * 2;
   slots.forEach(([x, z, sp, seatNo], i) => {
     const look = sp ? spanish[ns++ % spanish.length] : taino[nt++ % taino.length], sx = 0, sz = 0;   /* their standing spot is chosen at the end (placeCrews) */
     R.list.push({ idx: Q.ambient.length, x, z, sp, i, ...(seatNo !== undefined ? { seat: seatNo } : {}) });
@@ -436,16 +438,17 @@ function deckCrew(Q, ship, slots) {
 }
 /* free standing spots for the crews while they are not aboard (they are hidden then): clear of walls, keep-off rings, the story people and each other */
 function placeCrews(Q) {
-  const taken = [...Q.specs.map((s) => [s.x, s.z]), ...Q.ambient.filter((a) => !(Q.crews || []).some((R) => R.list.some((r) => Q.ambient[r.idx] === a))).map((a) => [a.x, a.z])], B = Q.bounds;
+  const taken = [...Q.specs.map((s) => [s.x, s.z]), ...Q.ambient.filter((a) => !(Q.crews || []).some((R) => R.list.some((r) => Q.ambient[r.idx] === a))).map((a) => [a.x, a.z, a.look])], B = Q.bounds;
   /* their hidden standing spots keep off the player's start and out of every canoe (the crossing is small: the spots fell inside the hull) */
   const hulls = (Q.crews || []).map((R) => { R.canoe.updateMatrixWorld(true); return new THREE.Box3().setFromObject(R.canoe).expandByScalar(0.5); });
   const inHull = (x, z) => hulls.some((b) => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z);
-  const free = (x, z) => !Q.walls.some((w) => x > w[0] - 0.5 && x < w[2] + 0.5 && z > w[1] - 0.5 && z < w[3] + 0.5) && !Q.keepOff.some((k) => k.at && Math.hypot(x - k.at[0], z - k.at[1]) < (k.r || 0.8) + 0.4) && !taken.some(([a, b]) => Math.hypot(x - a, z - b) < 1.0) &&
+  const free = (x, z, look) => !taken.some(([a, b, l]) => look && l === look && Math.hypot(x - a, z - b) < 2.6) &&   /* one face never stands within 2.5 m of itself (engine/faces.js look-alike check, 6 Dec 2026) */
+    !Q.walls.some((w) => x > w[0] - 0.5 && x < w[2] + 0.5 && z > w[1] - 0.5 && z < w[3] + 0.5) && !Q.keepOff.some((k) => k.at && Math.hypot(x - k.at[0], z - k.at[1]) < (k.r || 0.8) + 0.4) && !taken.some(([a, b]) => Math.hypot(x - a, z - b) < 1.0) &&
     !(Q.start && Math.hypot(x - Q.start.x, z - Q.start.z) < 1.4) && !inHull(x, z);
   for (const R of Q.crews || []) for (const r of R.list) {
     let done = false;
     /* inside the place first; a small place (the crossing, a camera scene) runs out of room, so then wider, to the sides and back, away from the canoes and rocks ahead (they are hidden until manned) */
-    for (const m of [0, 4, 8]) for (let z = B.z1 - 0.8; z > B.z0 + 0.6 - m && !done; z -= 1.0) for (let x = B.x0 + 0.8 - m; x < B.x1 - 0.6 + m && !done; x += 1.0) if (free(x, z)) { const a = Q.ambient[r.idx]; a.x = x; a.z = z; a.behaviour.at = [x, z - 5]; taken.push([x, z]); done = true; }
+    for (const m of [0, 4, 8]) for (let z = B.z1 - 0.8; z > B.z0 + 0.6 - m && !done; z -= 1.0) for (let x = B.x0 + 0.8 - m; x < B.x1 - 0.6 + m && !done; x += 1.0) if (free(x, z, Q.ambient[r.idx].look)) { const a = Q.ambient[r.idx]; a.x = x; a.z = z; a.behaviour.at = [x, z - 5]; taken.push([x, z, a.look]); done = true; }
   }
 }
 /* the places in a canoe: rows of two along its length, the Spaniards in the middle (Ferdinand: six Spaniards and ten paddlers in each) */

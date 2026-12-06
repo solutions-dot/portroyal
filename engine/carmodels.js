@@ -71,10 +71,16 @@ export function realCar(key, colour) {
     lens.scale.set(0.5, 1, 1); lens.position.set(x, y, z); rim.rotation.y = Math.PI / 2; rim.position.set(x - r * 0.1, y, z); g.add(lens, rim); }
   g.name = 'car model'; return g;
 }
+/* A game that wants Start ready sooner holds the real models back (holdCars(true) before it builds its places) and lets them come when its
+   title is on screen (releaseCars()): until then each car is the shape made in code, and it is swapped for the real model as it arrives.
+   Mr Brown held four cars of about 3.3 MB back this way (audit, 6 December 2026: it loaded 17 MB before Start). */
+let hold = false, held = [];
+export function holdCars(on = true) { hold = !!on; if (!hold) releaseCars(); }
+export function releaseCars() { hold = false; const h = held; held = []; for (const f of h) f(); }
 export function dressCar(group, key, colour) {
   if (!REAL[key] || Q.has('nocarmodels') || typeof document === 'undefined') return group;
   group.userData.noBatch = true; group.userData.liveSwap = true;
   const swap = () => { const r = realCar(key, colour); if (!r) return; for (const c of [...group.children]) { if (c.userData.keepOnSwap) continue; group.remove(c); } group.add(r); group.userData.real = true; };
-  if (got[key]) swap(); else loadCars([key]).then(swap);
+  if (got[key]) swap(); else if (hold) held.push(() => loadCars([key]).then(swap)); else loadCars([key]).then(swap);
   return group;
 }

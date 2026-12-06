@@ -98,11 +98,13 @@ import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
+import { holdFlora, releaseFlora } from "../../../engine/flora.js";
 const KEY = "selassie-save-v1",
   q = new URLSearchParams(location.search),
   QUICK = __DEV__ && (q.has("auto") || q.has("test"));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches,
   phone = touchFirst() /* engine/device.js: an iPad in desktop mode and touch tablets too */;
+holdFlora(phone);   /* on a phone the leaf and bark pictures wait until Start is ready (engine/flora.js): the first load stays under its size budget */
 soundPref("selassie-sound");
 const renderer = new THREE.WebGLRenderer({
   canvas: $("stage"),
@@ -1684,6 +1686,7 @@ onLoadFail((name) => {
     $("bar").style.width = "100%";
     ready = true;
     $("start").disabled = false;
+    releaseFlora();
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;
     $("savenote").hidden = !saved;

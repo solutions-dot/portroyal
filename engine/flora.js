@@ -59,10 +59,14 @@ function tex(key) {
   if (key !== 'leaf' && key !== 'tuft' && key !== 'banana') t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (key === 'tuft' || key === 'banana') t.flipY = true;   /* the blades grow from the bottom of the picture, as a game's own canvas tuft did */
   pics[key] = { tex: t, image: null };
-  if (HAS_DOC) textureSource(FILE, key).then((src) => decode(key, src));
+  if (HAS_DOC) { const go = () => textureSource(FILE, key).then((src) => decode(key, src)); if (hold) held.push(go); else go(); }
   return t;
 }
 
+/* a game may hold the leaf and bark pictures until its Start button is ready, so a phone's first load stays small (Selassie, owner's size budget, 6 Dec 2026); the trees show plain green until they arrive */
+let hold = false, held = [];
+export function holdFlora(on = true) { hold = !!on; if (!hold) releaseFlora(); }
+export function releaseFlora() { hold = false; const h = held; held = []; for (const f of h) f(); }
 export const floraTex = tex;   /* 'leaf', 'bark', 'palmbark', 'canopy' (engine/hills.js uses the canopy) */
 
 /* ---------- the materials ---------- */

@@ -136,10 +136,9 @@ export function buildParade(root) {
   for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [29.5, -9, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
-  /* parked cars, none alike: five makes and eight colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
+  /* parked cars, none alike (six cars, fewer than before: the big Buick, Packard and Beetle models were cut to keep the title screen light, owner, 6 Dec 2026): makes and colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95 + D, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95 + D, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -(2.95 + D), 0.03, 0xd9cc9a], ['buick1950', -2.5, 2.95 + D, Math.PI, 0x2f4a3a],
-    ['mini', 3, -(2.95 + D), -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -(2.95 + D), 0.04, 0x3f6b4a], ['packard1956', 9.5, 2.95 + D, Math.PI + 0.06, 0x6a2e2a], ['vwBeetle', 17, 2.95 + D, Math.PI, 0x9fb4c8], ['fordAnglia', 19.5, -(2.95 + D), 0.05, 0xc9a227]]) {
+  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95 + D, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95 + D, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -(2.95 + D), 0.03, 0xd9cc9a], ['mini', 3, -(2.95 + D), -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -(2.95 + D), 0.04, 0x3f6b4a], ['fordAnglia', 19.5, -(2.95 + D), 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */
