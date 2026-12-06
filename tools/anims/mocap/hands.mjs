@@ -15,6 +15,12 @@ export const HAND = /^mixamorig:?(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)
 /* finger joints 2 and 3: no library clip drives them, and the engine curls them once per body (engine/anim.js curlFingers). The bake keyed them straight, which pinned
    every finger straight over that curl (owner, 6 December 2026: "hands still look a bit crooked in some sections"), so their tracks are taken out */
 export const FINGER_TIP = /^mixamorig:?(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)[23]$/;
+/* A relaxed hand hangs more closed than the library Idle's (owner, 6 December 2026: "naturally the hands are closed a little more to look almost like a fist"). Joint 1 is
+   fitted to each body's axes (engine/anim.js fitRig), so a turn added to it here bends every body's knuckles the same way: radians of bend (a turn about -z, mirrored for the left; +z opens the hand, found by eye 6 December 2026), a little more
+   toward the little finger. 0.45 closes the hand loosely; 0.9 is too much and the skin creases at the knuckles. Joints 2 and 3 are curled in the engine (lazyHand), where each body's own axes are known. */
+export const KNUCKLE_EXTRA = +(process.env.MOCAP_KNUCKLE ?? 0.45), KNUCKLE_SPREAD = { Index: 0.9, Middle: 1.0, Ring: 1.05, Pinky: 1.1 };
+const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+export function closeKnuckle(name, q) { const m = /^(Left|Right)Hand(Index|Middle|Ring|Pinky)1$/.exec(name); if (!m || !KNUCKLE_EXTRA) return q; const h = (m[1] === 'Left' ? 1 : -1) * KNUCKLE_EXTRA * KNUCKLE_SPREAD[m[2]] / 2; return qmul(q, [0, 0, Math.sin(h), Math.cos(h)]); }
 export const handFor = (c) => c.hands || (c.action === 'run' ? 'Run' : 'Idle');
 
 async function io() { await MeshoptDecoder.ready; return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); }
@@ -32,7 +38,7 @@ export async function libraryHand(name, library = 'shared/models/anims.js') {
 export async function setHands(glb, which, library) {
   const IO = await io(), doc = await IO.read(glb), cache = {}, said = [];
   for (const a of doc.getRoot().listAnimations()) { const src = which[a.getName()]; if (!src) continue; const pose = cache[src] || (cache[src] = await libraryHand(src, library));
-    let n = 0; for (const c of a.listChannels()) { const name = c.getTargetNode().getName().replace(/^mixamorig:?/, ''), q = pose[name]; if (!q || c.getTargetPath() !== 'rotation') continue;
+    let n = 0; for (const c of a.listChannels()) { const name = c.getTargetNode().getName().replace(/^mixamorig:?/, ''), q = pose[name] && closeKnuckle(name, pose[name]); if (!q || c.getTargetPath() !== 'rotation') continue;
       const out = c.getSampler().getOutput(), v = new Float32Array(out.getCount() * 4); for (let i = 0; i < v.length; i += 4) v.set(q, i);
       c.getSampler().setOutput(doc.createAccessor().setType('VEC4').setArray(v).setBuffer(out.getBuffer())); n++; }   /* a new accessor each: an output may be shared with another channel */
     let cut = 0; for (const c of a.listChannels()) if (FINGER_TIP.test(c.getTargetNode().getName())) { const smp = c.getSampler(); c.dispose(); if (!smp.listParents().some((p) => p.propertyType === 'AnimationChannel')) smp.dispose(); cut++; }

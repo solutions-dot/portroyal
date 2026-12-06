@@ -17,7 +17,7 @@ import { parseBvh, pose, localQ, localP, headingOf, qrot, qyaw, qmul } from './b
 
 const q = new URLSearchParams(location.search), run = q.get('run'), clipName = q.get('clip'), game = q.get('game') || 'port-royal', bodyId = q.get('body') || 'galdy';
 /* hand experiments (6 December 2026, owner: "the hands lay lazy"): k1 scales the knuckle curl the engine gives every clip (engine/anim.js restFingers), c2 and c3 add a curl to each finger's second and third joint that grows from the index to the little finger (a relaxed hand curls in a cascade), th bends the thumb. Review only: nothing here reaches a game. */
-globalThis.__k1 = +(q.get('k1') || 1);
+globalThis.__k1 = +(q.get('k1') || 1); if (q.get('lx')) globalThis.__lazyX = q.get('lx').split('_').map(Number);
 const CASCADE = { Index: 0.35, Middle: 0.7, Ring: 1.0, Pinky: 1.25 };
 let mode = q.get('mode') || 'capture'; const W = +(q.get('w') || 1280), H = +(q.get('h') || 720), view = q.get('view') || 'side';
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
