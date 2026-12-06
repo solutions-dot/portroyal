@@ -452,7 +452,7 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
-  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
+  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
@@ -1100,11 +1100,11 @@ const auditPlace = (P) => { const r = auditPlaceBase(P); for (const n of P.npcs)
        for (const l of auditSeated(n.id || n.base, n.m, P.snap, n.m.userData.ground || 0, SEATLOG)) r.inside.push(l); }
   r.inside.push(...auditBodyPairs(P.npcs.filter((n) => isSeated(n.anim) && n.m.userData.anim).map((n) => ({ id: n.id || n.base, body: n.m }))));   /* seated neighbours whose arms, shoulders or knees cut into each other (engine/audit.js) */
   r.stuck.push(...auditInTheWay({ snap: P.snap, walls: P.walls, bounds: P.bounds, keepOut: P.keepOut }));   /* a bag or a crate on the floor you can walk into */
-  r.inside.push(...placeFaces(P.npcs));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
+  r.inside.push(...placeFaces(P.npcs.filter((n) => !n.hidden)));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
   return r; };
 const SEATLOG = [];   /* ?test=audit&seats=1 also prints how high each seated person's hips are above the seat */
-const auditPlaceBase = (P) => auditPlaceE({ id: P.id, snap: P.snap, npcs: P.npcs.map((n) => ({ id: n.id || n.base, x: n.hx, z: n.hz, anim: n.anim, ground: n.m.userData.ground || 0, path: n.path, with: n.with })), walls: P.walls, bounds: P.bounds, start: P.start,
-  actions: P.actions, people: P.people.map((n) => ({ id: n.id, x: n.x, z: n.z, anim: n.anim })) });
+const auditPlaceBase = (P) => auditPlaceE({ id: P.id, snap: P.snap, npcs: P.npcs.filter((n) => !n.hidden).map((n) => ({ id: n.id || n.base, x: n.hx, z: n.hz, anim: n.anim, ground: n.m.userData.ground || 0, path: n.path, with: n.with })), walls: P.walls, bounds: P.bounds, start: P.start,
+  actions: P.actions, people: P.people.filter((n) => !n.hidden).map((n) => ({ id: n.id, x: n.x, z: n.z, anim: n.anim })) });   /* someone gone home (the crash site by morning) is not checked */
 
 /* ?test=all (engine/checks.js): the hooks checktables.js reads the game through */
 function checkHooks() {
@@ -1323,7 +1323,8 @@ function devViews() {
       const count = out.length; out.unshift('held items: ' + count + ' issues'); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'HELD ' + count; })();
   }
   if (['audit','collision','seating'].includes(q.get('test'))) {   /* ?test=audit&p=road,hill : floating objects, people inside solids, unreachable spots */
-    (async () => { const ids = (q.get('p') || Object.keys(BUILD).join(',')).split(','), out = []; let count = 0; startGame(true); for (const id of ids) { const P = await ensurePlace(id); const r = auditPlace(P); const tr = id === 'hill' && P.train, was = tr && [tr.visible, tr.position.x]; if (tr) { tr.visible = true; tr.position.x = 0; } const rv = auditReveals(P); if (tr) { tr.visible = was[0]; tr.position.x = was[1]; }   /* the hill's brake handles: with the train at the platform, as when you check them */ count += r.floating.length + r.inside.length + r.stuck.length + rv.length; out.push(id + ': ' + (r.floating.length + r.inside.length + r.stuck.length + rv.length) + ' issues'); for (const l of [...r.floating, ...r.inside, ...r.stuck, ...rv]) out.push('  ' + l); }   /* rv: what each look moves, in both states (engine/audit-reveal.js) */
+    (async () => { const ids = (q.get('p') || Object.keys(BUILD).join(',')).split(','), out = []; let count = 0; startGame(true); for (const id of ids) { const P = await ensurePlace(id); const r = auditPlace(P); const tr = id === 'hill' && P.train, was = tr && [tr.visible, tr.position.x]; if (tr) { tr.visible = true; tr.position.x = 0; } const rv = auditReveals(P); if (tr) { tr.visible = was[0]; tr.position.x = was[1]; }   /* the hill's brake handles: with the train at the platform, as when you check them */ count += r.floating.length + r.inside.length + r.stuck.length + rv.length; out.push(id + ': ' + (r.floating.length + r.inside.length + r.stuck.length + rv.length) + ' issues'); for (const l of [...r.floating, ...r.inside, ...r.stuck, ...rv]) out.push('  ' + l);
+        if (id === 'crash') { crashMorning(P, true); const m = auditPlace(P), L = [...m.floating, ...m.inside, ...m.stuck]; crashMorning(P, false); count += L.length; out.push('crash (the morning after): ' + L.length + ' issues'); for (const l of L) out.push('  ' + l); } }   /* the crash site twice: the night, and the thinned crowd of the morning (crashMorning) */   /* rv: what each look moves, in both states (engine/audit-reveal.js) */
       if (q.get('seats')) out.push(...SEATLOG); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'AUDIT ' + count; })();
   }
   if (q.get('test') === 'flow') {   /* ?test=flow : every step of the story (engine/story.js checkFlow): counts in goals, the arrow within 2.5 s pointing only at what is needed, a visible change for every task, flavour lines that send nobody anywhere. Expect FLOW 0. */
