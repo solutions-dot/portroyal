@@ -728,9 +728,10 @@ function setGoal() {
   else if (state.place === 'out' && !state.ate) g = 'Go into the tavern. The door is next to Abba.';
   else if (!state.ate) g = 'Ask Hannah for some stew.';
   else if (foundCount() < FINDS.length) g = 'Find 4 things in the tavern. Found: ' + foundCount() + ' of ' + FINDS.length + '.';
-  else if (!state.unlocked.includes('morgan') && !state.nedLater) g = 'Talk to old Ned at the table. He has a story.';
-  else if (!state.unlocked.includes('forts')) g = 'Walk to Fort Charles, along the beach past the houses.';   /* also the next goal when you say "Another time" to Ned's story */
-  else if (!state.unlocked.includes('morgan')) g = 'Go back to old Ned. His story is still waiting.';
+  else if (!state.unlocked.includes('morgan') && !state.nedLater) g = 'Hear old Ned’s story at the table, or go outside.';   /* Ned's story is a flashback: it changes nothing, so leaving is always a choice (owner, 6 December 2026) */
+  else if (!state.unlocked.includes('forts') && state.place === 'in') g = 'Go outside when you are ready. Ned’s story can wait.';
+  else if (!state.unlocked.includes('forts')) g = 'Walk to Fort Charles, along the beach past the houses.';
+  else if (!state.unlocked.includes('morgan')) g = 'Old Ned’s story is still waiting in the tavern.';
   else g = 'You have finished the first part. Open Chapters for the next part of the story.';
   if (g !== goalText) { goalText = g; showGoal(); }
   if (state.ate && foundCount() === FINDS.length && state.unlocked.includes('forts') && !state.done) { state.done = true; setTimeout(() => toast('Well done! Your journal now has ' + state.unlocked.length + ' pages.'), 3800); { const g = navGen; setTimeout(() => nextChapterCard(0, 0, g), 5200); } }
@@ -924,7 +925,7 @@ function pikeAt() { const S0 = SOLDIER, m = S0.m; S0.hand.getWorldPosition(_sh);
 const NUDGE_MAP = [   /* goal words -> the action (or place) that moves the story on */
   [/pier and into the town/, [18, 0]], [/Walk to the harbour/, [21, 0]], [/Fort Charles/, [14.6, -23]],
   [/woman in the white|Find Abba|Abba is at the door|Go back to Abba/, /Abba/], [/Go into the tavern/, /Go into the tavern/], [/stew/, /Hannah/],
-  [/Find 4 things|Look around|Check today/, /^Look at|^Look across/], [/Ned/, /old Ned/], [/tomb/, /tombstone/], [/desk/, /desk/], [/letter/, /letter/],
+  [/Find 4 things|Look around|Check today/, /^Look at|^Look across/], [/go outside when you are ready/i, /Go back to the street/], [/Ned/, /old Ned/], [/tomb/, /tombstone/], [/desk/, /desk/], [/letter/, /letter/],
   [/Morgan/, /Morgan/], [/quartermaster/, /quartermaster/], [/sword drill/, /sword drill/], [/man with the crates/, /Help load/],
   [/Pick up a crate|Get another crate/, /Pick up a crate/], [/Carry it/, /Put the crate/], [/Swim/, /Reach for the boat/]];
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false, t: 0 };

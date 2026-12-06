@@ -144,14 +144,18 @@ function goalBanner(goalId, toastId, buttonId) {
     const line = document.createElement('div'); line.id = 'goalline'; line.hidden = true; line.setAttribute('aria-hidden', 'true'); document.body.appendChild(line);   /* the flag's own aria-label is what a screen reader reads */
     const linePlace = () => {
       const text = (g.textContent || '').trim(), gr = g.getBoundingClientRect();
-      if (!text || g.hidden || !gr.width || busy()) { line.hidden = true; return; }
+      if (!text || g.hidden || !gr.width || screenBusy()) { line.hidden = true; return; }
       const jb = document.getElementById('jbtn'), grp = jb && jb.parentElement, kids = grp && grp !== document.body ? [...grp.children].filter((e) => e !== g && e.getBoundingClientRect().width > 4 && getComputedStyle(e).visibility !== 'hidden') : [];
       const right = kids.length ? Math.min(...kids.map((e) => e.getBoundingClientRect().left)) : innerWidth * 0.6, left = gr.right + 10;
       if (right - left < 120) { line.hidden = true; return; }
       if (line.textContent !== text) line.textContent = text;
       line.style.left = Math.round(left) + 'px'; line.style.top = Math.round(gr.top + (gr.height - 30) / 2) + 'px'; line.style.maxWidth = Math.round(right - left - 16) + 'px'; line.hidden = false;
     };
-    new MutationObserver(linePlace).observe(g, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', linePlace); setInterval(linePlace, 400);   /* not called now: busy() is defined further down; the first tick finds it */
+    const pulse = () => { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); };
+    let seen = (g.textContent || '').trim();
+    new MutationObserver(() => { const t = (g.textContent || '').trim(); if (t && t !== seen) pulse(); seen = t; linePlace(); }).observe(g, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', linePlace); setInterval(linePlace, 400);   /* the first tick draws it */
+    g.addEventListener('click', pulse);
+    return;   /* on a desktop the line is the goal: no big banner in the middle of the screen (owner, 6 December 2026: "when its at the top beside the flag, it doesnt need to be big in the center screen"), a new goal flashes the flag */
   }
   const b = document.createElement('div'); b.id = 'goalbanner'; b.hidden = true; b.setAttribute('aria-hidden', 'true');   /* the goal box itself is what a screen reader reads */
   document.body.appendChild(b);
