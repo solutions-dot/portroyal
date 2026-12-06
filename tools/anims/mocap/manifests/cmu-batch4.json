@@ -172,8 +172,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "sit down on a chair, then get up (subject 143 trial 18)"
+      "note": "sit down on a chair, then get up (subject 143 trial 18)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McStairsUp",
@@ -187,8 +199,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "walk up stairs and over (143_17)"
+      "note": "walk up stairs and over (143_17)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McPickUpBox",
@@ -202,8 +226,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "walk up, pick up a box (143_11)"
+      "note": "walk up, pick up a box (143_11)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McStepOver",
@@ -217,8 +253,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "walk and step over something (143_14)"
+      "note": "walk and step over something (143_14)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McDuckUnder",
@@ -232,8 +280,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "duck under something (134_1)"
+      "note": "duck under something (134_1)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McWaveHello",
@@ -247,8 +307,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "wave hello (141_16)"
+      "note": "wave hello (141_16)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McStretchYawn",
@@ -262,8 +334,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "stretch and yawn (143_30)"
+      "note": "stretch and yawn (143_30)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McLaugh",
@@ -277,8 +361,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "laughing, the first 5 s (13_14)"
+      "note": "laughing, the first 5 s (13_14)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McSweep",
@@ -292,8 +388,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "sweeping with a push broom (143_28)"
+      "note": "sweeping with a push broom (143_28)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McPushHeavy",
@@ -307,8 +415,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "push a heavy object (81_5)"
+      "note": "push a heavy object (81_5)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McPullHeavy",
@@ -322,8 +442,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "pull a heavy object (81_7)"
+      "note": "pull a heavy object (81_7)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McDig",
@@ -337,8 +469,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "digging a hole (80_5)"
+      "note": "digging a hole (80_5)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     },
     {
       "name": "McHammer",
@@ -352,8 +496,20 @@
       "translation": "clip",
       "yaw": "clip",
       "status": "candidate",
-      "palm": false,
-      "note": "hammering a nail (62_7)"
+      "note": "hammering a nail (62_7)",
+      "clear": {
+        "thigh": 0.2,
+        "jacket": true,
+        "body": [
+          0.19,
+          0.18,
+          0.16
+        ],
+        "margin": 0.02,
+        "max": 60,
+        "window": 0.15,
+        "rate": 300
+      }
     }
   ]
 }
