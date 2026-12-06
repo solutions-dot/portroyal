@@ -146,10 +146,18 @@ Models ship as `site/models/<name>.js`, each defining `window.__models[name] = "
 |---|---|
 | `onLoadFail(fn)` | `fn(name)` is called if a file fails, for example to show "reload the page". |
 | `script(name)` | Loads `models/<name>.js?v=<fingerprint>`. Texture packs (`tex_*`) only need this. If a host refuses the `?v=` part, it tries the plain file once. |
-| `model(name)` | Loads and parses a packed glTF and resolves to the gltf (`.scene`, `.animations`). Meshopt-compressed files are supported. |
+| `model(name)` | Loads and parses a packed glTF and resolves to the gltf (`.scene`, `.animations`). Meshopt-compressed files are supported. Each body's garments are repaired as it loads (see "Garment fixes at load" below). |
 | `prefetch([names])` | Asks the browser to fetch these models quietly in the background, so they are already there when needed. Skipped on a slow or data-saving connection. Garvey uses it for the next chapter's people. |
 | `modelUrl(name)` | The versioned URL of a model. |
 | `stage([names], onEach)` | Loads several in parallel and puts results in `window.__got[name]`. `onEach(fraction)` drives a progress bar. |
+
+### Garment fixes at load: `engine/clothfix.js` (6 December 2026, audit F-27)
+
+Bodies cannot be rebuilt here (no Blender), so three small repairs are made to every body as `model()` loads it, once per shared geometry, for every game:
+
+- **Torn edges** (`relaxRims`): the open edges of outer garments (`Jacket`, `Lapels`, `Coat`, `CoatButtons`, `VestPouch`, `ScarfEnds`, by mesh or material name) tore into teeth when one edge point followed the arm and the next the chest. An edge point whose skin weights differ from the mean of its two neighbours by more than 0.35 has its weights evened with theirs. The points the cloth audit still found torn on a given body are listed in `engine/clothfix-teeth.json` (`{ model: { mesh: { point: 1 } } }`); those, and their neighbours, are evened more times, on any garment. Make the list with `node tools/review/cloth-teeth.mjs <game>` (it runs `?test=cloth` and adds the points the audit reports), rebuild, run the cloth test again, and take a body out of the list if anything on it got worse. `?norelax` turns it off.
+- **Inner layers through their cover** (`hideCovered`): the triangles of skin or an inner garment that the audit finds coming out through the layer over it (a shirt through a vest, trousers through boots) are not drawn (every triangle with a listed point). Lists per body in `engine/clothfix-hide.json`, made by `node tools/review/cloth-hide.mjs <game>` from the hits `cloth-teeth.mjs` saves. The audit never reports a point within 12 mm of a cover's open edge, so a listed triangle is never one that shows in another pose; still, look at the body in the game (rule 15). `?nohide` turns it off.
+- **Skin pulled back under a shirt** (`applyClothFixes`, `engine/clothfix-bodies.json`): the few points moved inward by a measured amount (Mr Brown and Selassie bodies). It was applied by those two games themselves until 6 December 2026; the loader does it now.
 
 ## engine/anim.js: animation for every character
 
@@ -794,6 +802,8 @@ Owner, 27 November 2026: the Mad Master's pack mule "slides down by the side, no
 `const SH = sunShadow(renderer, sun, { phone })`; `SH.prepare(group)` once a place is built (and again once its people are in), `SH.relight()` right after the game sets its sun for an hour, `SH.enable(!Q.indoor)`, and `SH.follow(camera)` before each render. Desktop only: a phone pays nothing and keeps the blob shadows under people. A soft shadow map, 2048 texels over a 46 m box that follows the camera, snapped to whole texels so its edges do not crawl. People cast shadows but never receive them, so no face goes dark (rule 9); glows, water and see-through things neither cast nor receive. With shadows on, the sun is 15% stronger and the sky light 12% weaker outdoors, so the shadows read. In use: Morant Bay, The Mad Master, Rose Hall, The Shark Papers (the shared story kit), and since 5 December 2026 Bog Walk, Eventide, Kendal, Melissa and Nanny Town, which had each built the same shadow set-up in `main.js`. They keep their own box size, reach and bias (passed as options) and still place their sun from `sunDir` each frame, which phones and dark places need for the light; then `SH.follow(camera, sunDir)` snaps the shadow box and sets it a little ahead of the player (Nanny Town passes the path's height as the third argument, as its paths are high in the mountains). Their people now throw shadows but no longer take them (rule 9), and the edges are soft (PCFSoft) where they were hard. The other games set their lights their own way: wire it in when you touch them.
 
 
+**Small pieces cast no shadow (6 December 2026, audit F-25).** Every caster is drawn a second time into the shadow map, and a button, a bottle or a sign's letter throws a speck nobody sees at 2 cm a texel. `prepare` now leaves out any mesh whose bounding sphere is under 12 cm across in radius (`SMALL`), unless it sets `userData.castShadow = true`. Garvey's street drew 170 of its 291 calls for the shadows alone.
+
 ## Produce baskets (engine/produce.js, 23 November 2026)
 
 `produceBasket({ fill: ['orange', 'lime'], r: 0.3, seed })`: a woven basket heaped with produce, each fruit its own piece laid ring by ring on the basket's floor, after Port Royal's market baskets (which still build their own copy in `games/port-royal/src/main.js`; move them over when that game is next touched). Kinds: orange, lime, mango, yam, ackee, pepper, plantain. Morant Bay's market uses it (`period-props.js marketBasket`).
@@ -923,6 +933,8 @@ The owner, of the first hand-built cars: "did you check for models of some of th
 - **Provenance matters.** Two candidates were refused because their material names suggest they were taken from commercial games, whatever licence their uploaders chose. Prefer a model whose maker says they made it.
 - **Still code-built** (no good free model found): Morris Minor, Austin A60 Cambridge, Volkswagen Beetle, Toyota Corolla E70 and E140, Toyota Probox, and all buses and lorries.
 - **Weight.** The Anglia is 18,000 triangles and the Hiace van 17,700: fine for a few parked cars, too heavy for a crowd of them on a phone. Simplify further if a place needs many.
+
+- **Start sooner** (6 December 2026, audit F-11): `holdCars(true)` before a game builds its places keeps the real car models back, so the title's Start button is not waiting for them; `releaseCars()` once Start is enabled loads them all. Mr Brown does this (17 MB to 13.25 MB before Start). `engine/flora.js` has the same pair for the leaf sheet, `holdFlora(on)` and `releaseFlora()`; Selassie holds it on phones (6.2 MB to 5.8 MB before Start).
 
 ## Pushed loads: a wheelbarrow (`engine/pushload.js`, 29 November 2026)
 

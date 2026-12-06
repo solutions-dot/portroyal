@@ -377,7 +377,7 @@ export const CHECKS = [
       for (let i = 0; i < n; i++) { await g.frame(1 / 30); calls = Math.max(calls, R.info.render.calls); tris = Math.max(tris, R.info.render.triangles); }
       out.push(...budgetIssues({ frameMs: (performance.now() - t0) / n, calls, triangles: tris }, B, id + ': '));
     }
-    try { const bytes = performance.getEntriesByType('resource').reduce((a, e) => a + (e.transferSize || e.encodedBodySize || 0), 0); out.push(...budgetIssues({ bytes }, B, 'download: ')); } catch (e) { /* no timing */ }
+    try { const per = new Map(); for (const e of performance.getEntriesByType('resource')) per.set(e.name, Math.max(per.get(e.name) || 0, e.transferSize || e.encodedBodySize || 0)); const bytes = [...per.values()].reduce((a, b) => a + b, 0);   /* each address once: a file asked for again comes from the cache (its transferSize is 0 and encodedBodySize was counted again, so Garvey's people were counted two and three times, 6 Dec 2026) */ out.push(...budgetIssues({ bytes }, B, 'download: ')); } catch (e) { /* no timing */ }
     return out; } },
   { id: 'sound', needs: ['audio'], async run(g, T, ctx) {
     const out = [], AU = g.audio(); out.push(...soundRefIssues(T.soundRefs || {}, { ...SOUNDS, ...(T.sounds || {}) }));

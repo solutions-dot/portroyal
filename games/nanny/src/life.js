@@ -56,7 +56,7 @@ const PLACES = {
     const day = extras.filter((e) => e.when && e.when[0] === 20 && !e.id && !(e.base === 'maroon_elder_woman' && e.beads));
     const garden = day.filter((e) => e.x < -17), clearing = day.filter((e) => e.x >= -17);
     garden.forEach((e, i) => set(e, 'work', { clips: i % 2 ? ['DigPlant', 'PickUp'] : ['PickUp', 'DigPlant'], work: [4, 8], rest: [2, 4], idles: idlesOf(e), face: [-23, 5] }));   /* digging and planting the yam hills */
-    const tender = clearing.find((e) => !isKid(e) && !holds(e)); if (tender) { tender.x = -1.5; tender.z = 2.2; tender.placed = true; set(tender, 'work', { clips: ['Kneel', 'PickUp'], work: [5, 9], rest: [2, 4], idles: idlesOf(tender), face: [-3, 3] }); }   /* someone kneels by the cook fire */
+    const tender = clearing.find((e) => !isKid(e) && !holds(e) && e.base !== 'maroon_elder_woman');   /* the elder's long seated skirt takes her fingers in when she kneels (cloth audit, 18 mm, 6 December 2026): a younger woman or a man kneels */ if (tender) { tender.x = -1.5; tender.z = 2.2; tender.placed = true; set(tender, 'work', { clips: ['Kneel', 'PickUp'], work: [5, 9], rest: [2, 4], idles: idlesOf(tender), face: [-3, 3] }); }   /* someone kneels by the cook fire */
     crowd(clearing, { id: 't2', seed: 21, area: A, watch: [-3, 3], chat: 0.5, wander: 0.55, carry: [[[-9.4, 7.6], [-14.2, 3.4]], [[8.4, 9.4], [3.2, 4.2]]] });
     /* the guide and Mama, once they are home (they lead and follow you up the path first) */
     for (const e of extras) if (e.id === 'mamaT' || e.id === 'quaminT') storyWatch(e, [-3, 3]);
@@ -80,7 +80,7 @@ const PLACES = {
     for (const e of people) storyWatch(e, [3.6, -4.6], ['Nod', 'Wave']);
     const pg = extras.find((e) => e.base === 'maroon_girl' && !e.wild && Math.hypot(e.x - 3.2, e.z + 1.6) < 0.5); if (pg) set(pg, 'watch', { at: [3.6, -4.6], idles: ['Idle', 'LookAround'], react: ['Point', 'Nod'], every: [4, 7] });
     for (const e of extras) if (e.id === 'nanny6' || e.wild) set(e, 'watch', { at: e.id === 'nanny6' ? [e.x - 6, e.z - 30] : [e.x + 0.1, e.z - 3], idles: e.id === 'nanny6' ? ['Idle', 'OldIdle'] : idlesOf(e), react: [], every: [6, 10], far: true });
-    const tender = extras.find((e) => !e.life && !isKid(e) && !e.wild && e.base !== 'maroon_girl'); if (tender) { tender.x = -6.4; tender.z = 4.4; tender.placed = true; set(tender, 'work', { clips: ['Kneel', 'PickUp'], work: [5, 9], rest: [2, 4], idles: idlesOf(tender), face: [-5, 5.4] }); }
+    const tender = extras.find((e) => !e.life && !isKid(e) && !e.wild && e.base !== 'maroon_girl' && e.base !== 'maroon_elder_woman'); if (tender) { tender.x = -6.4; tender.z = 4.4; tender.placed = true; set(tender, 'work', { clips: ['Kneel', 'PickUp'], work: [5, 9], rest: [2, 4], idles: idlesOf(tender), face: [-5, 5.4] }); }
     crowd(extras.filter((e) => !e.wild && !e.id), { id: 'n6', seed: 61, area: [-11, -11, 11, 11], watch: [3.6, -4.6], chat: 0.5, wander: 0.5, carry: [[[-8.6, 9.2], [-4.2, 7.6]], [[9.6, 2.4], [5.4, 6.6]]] });
   },
 };

@@ -18,11 +18,12 @@ export function applyClothFixes(body, fixes) {
    moves (skinning is the identity there), so only posed cloth changes. `?norelax` in the address turns it off, to compare. */
 /* only the outer garments whose edges the cloth audit found torn into teeth: a shirt, waistcoat or skirt edge is left alone, as it sits under or against other cloth and moves with it (smoothing every edge made shirts show through waistcoats) */
 const OUTER = /^(Jacket|Lapels|Coat|CoatButtons|VestPouch|ScarfEnds)(_\d+)?$/;   /* by mesh or material name: Tivoli's vest pouches are mesh VestPouch, material Pouch */
-export function relaxRims(root, passes = 2) {
+export function relaxRims(root, passes = 2, force = null) {   /* force: { meshName: { point: 1 } }, the points found jagged on this very body (engine/clothfix-teeth.json) */
   if (!root || (typeof location !== 'undefined' && /[?&]norelax\b/.test(location.search))) return 0;
   let changed = 0;
   root.traverse((o) => {
-    if (!o.isSkinnedMesh || !(OUTER.test(o.name || '') || OUTER.test(o.material && o.material.name || '')) || o.geometry.userData.rimRelaxed) return;
+    const outer = OUTER.test(o.name || '') || OUTER.test(o.material && o.material.name || ''), listed = !!(force && force[o.name]);
+    if (!o.isSkinnedMesh || !(outer || listed) || o.geometry.userData.rimRelaxed) return;   /* any other garment only for the points listed for it */
     const g = o.geometry; g.userData.rimRelaxed = true;
     const pa = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index; if (!pa || !si || !sw || !idx) return;
     const n = pa.count, I = idx.array; let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -39,8 +40,9 @@ export function relaxRims(root, passes = 2) {
        weights change gradually along it is left as it is: smoothing every point pulled a light copy's sparse jacket hem off the legs (Kendal man_suit_lo, breeches through the jacket). 0.35 is the setting that made no garment worse in any game; a lower one (0.12) took more teeth
        out but let Port Royal's breeches and linings show through coats (6 December 2026). */
     const TOOTH = 0.35, gap = (m, a, b) => { let d = 0; const ks = new Set([...m.keys(), ...a.keys(), ...b.keys()]); for (const k of ks) d += Math.abs((m.get(k) || 0) - ((a.get(k) || 0) + (b.get(k) || 0)) / 2); return d; };
-    const teeth = new Set(rim.filter(([v, l]) => gap(W.get(v), W.get(l[0]), W.get(l[1])) > TOOTH).map(([v]) => v)); if (!teeth.size) return;
-    for (let p = 0; p < passes; p++) {
+    const mine = force && force[o.name] ? new Set(Object.keys(force[o.name]).filter((i) => /^\d+$/.test(i)).map((i) => canon[+i])) : null, strong = !!(mine && force[o.name]._strong), teeth = new Set(rim.filter(([v, l]) => (outer && gap(W.get(v), W.get(l[0]), W.get(l[1])) > TOOTH) || (mine && mine.has(v))).map(([v]) => v)); if (!teeth.size) return;
+    if (strong) for (const [v, l] of rim) if (mine.has(v)) { teeth.add(l[0]); teeth.add(l[1]); }   /* "_strong" in a body's list: each listed point and its two neighbours are evened out five times (one tooth is often two points pulling apart). Only where that made the body better: it made Benning's coat worse (6 December 2026) */
+    for (let p = 0; p < (strong ? Math.max(passes, 5) : passes); p++) {
       const next = new Map();
       for (const [v, l] of rim) { if (!teeth.has(v)) continue; const m = new Map(); const put = (src, f) => { for (const [b, w] of src) m.set(b, (m.get(b) || 0) + w * f); };
         put(W.get(v), 0.5); put(W.get(l[0]), 0.25); put(W.get(l[1]), 0.25); next.set(v, m); }
@@ -53,4 +55,19 @@ export function relaxRims(root, passes = 2) {
     si.needsUpdate = true; sw.needsUpdate = true; changed += done.size;
   });
   return changed;
+}
+
+/* Hide the bits of an inner layer that come out through the layer over it (6 December 2026, audit F-27, the "X shows through Y" lines: Tivoli's 2010 soldier's shirt
+   through his vest, Benning's body through his shirt). Games draw only the outside of clothes, and what is under a garment is never seen, so the few triangles of skin
+   or shirt that the cloth audit finds coming out through their cover in a pose are simply not drawn: { meshName: [point, ...] } per body, in engine/clothfix-hide.json,
+   made by tools/review/cloth-hide.mjs from the audit's own hit list. A triangle goes when any of its points is listed (with two, a point that came out on its own stayed drawn by the triangles round it). The audit already leaves out points within
+   12 mm of a cover's open edge (a cuff, a hem, a neckline), so nothing that can be seen in another pose is listed. Once per shared geometry; `?nohide` turns it off. */
+export function hideCovered(root, list) {
+  if (!root || !list || (typeof location !== 'undefined' && /[?&]nohide\b/.test(location.search))) return 0;
+  let gone = 0;
+  root.traverse((o) => { if (!o.isSkinnedMesh || !list[o.name] || o.geometry.userData.hidCovered) return; const g = o.geometry, idx = g.index; if (!idx) return; g.userData.hidCovered = true;
+    const hide = new Set(list[o.name]), I = idx.array, keep = [];
+    for (let t = 0; t < I.length; t += 3) { if (hide.has(I[t]) || hide.has(I[t + 1]) || hide.has(I[t + 2])) { gone++; continue; } keep.push(I[t], I[t + 1], I[t + 2]); }
+    if (keep.length !== I.length) { g.userData.fullIndex = Uint32Array.from(I); g.setIndex(keep); for (const k of ['clSamples', 'clEdges', 'clAdj']) delete g.userData[k]; } });
+  return gone;
 }

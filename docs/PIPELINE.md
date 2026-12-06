@@ -307,6 +307,8 @@ node tools/people/pack.mjs --out games/kendal/site/models --lo woman57     # tri
 
 It prints each body's triangles and size, for example `woman57: 61000 -> 25554 tris, 380 KB; lo 6156 tris, 182 KB`.
 
+**A light copy from a body that is already packed** (6 December 2026, Garvey): when the built body is not on this machine (`build/` is not in git), `pack.mjs --src <dir of the packed .glb> --out <dir> --lo <name>` makes `<name>_lo.js` from the packed full body. Garvey's walkers and watchers on the street, the dock and the deck use these (`LIGHT_EXTRAS` in `games/garvey/src/main.js`): eight bodies, about 7,000 triangles each in place of about 33,000. Story people and anyone seated keep the full body.
+
 `tools/people/fix_colours.mjs` mends a packed body that was built between the two colour fixes (Skin written right, every other colour made linear twice, so far too dark). It undoes the extra step on every piece except Skin, marks the body `vertexColorSpace: linear`, and skips a body that is already marked. With `--skin old=r,g,b new=r,g,b` it also rescales Skin to a new recipe colour, without a rebuild:
 
 ```bash

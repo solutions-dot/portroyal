@@ -10,6 +10,7 @@
    a box `size` metres wide round the camera. */
 import * as THREE from 'three';
 
+const SMALL = 0.12;   /* metres: the radius below which a piece casts no shadow */
 export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048, far = 160, bias = -0.0006, normalBias = 0.03 } = {}) {
   const on = !phone;
   const S = { on, prepare() {}, follow() {}, enable() {}, relight() {}, tick() {} };   /* a phone gets the same calls doing nothing: without relight() every game that calls it failed to load on phones (23 November 2026) */
@@ -26,13 +27,16 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
   if (!sun.target.parent) sun.parent ? sun.parent.add(sun.target) : null;
   const dir = new THREE.Vector3(), c = new THREE.Vector3(), _v = new THREE.Vector3(), texel = size / map;
   let offset = sun.position.clone();   /* the sun's direction, from the origin, as the game set it */
+  /* a piece smaller than a hand across (a button, a sign's letter, a bottle, a nail head) throws no shadow: at 2 cm a texel its shadow is a speck nobody sees, and
+     every caster is drawn once more into the shadow map. Garvey's street drew 170 of its 290 calls for the shadows alone (6 December 2026, audit F-25). */
+  const _s = new THREE.Vector3(), small = (o) => { if (o.isInstancedMesh || o.userData.castShadow) return false; const g = o.geometry; if (!g) return true; if (!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius * Math.max(_s.x, _s.y, _s.z) < SMALL; };
   S.prepare = (group) => {
     group.traverse((o) => {
       if (!o.isMesh && !o.isInstancedMesh) return;
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       const glow = !m || m.isMeshBasicMaterial || m.isSpriteMaterial || m.transparent || m.blending === THREE.AdditiveBlending || o.userData.water || o.userData.noShadow;
       if (o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = false; return; }   /* a person: throws a shadow, keeps a clear face */
-      o.castShadow = !glow && o.name !== 'terrain';
+      o.castShadow = !glow && o.name !== 'terrain' && !small(o);
       o.receiveShadow = !glow;
     });
   };
