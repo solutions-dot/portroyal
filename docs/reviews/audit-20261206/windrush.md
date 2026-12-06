@@ -1,7 +1,7 @@
 # Windrush: Two Places Called Home: audit, 6 December 2026
 
 - **Game:** `games/windrush/`, 8 chapters, all ages.
-- **Build:** commit `c6807c8` plus the working tree of this branch; dev build (`node tools/build.mjs windrush --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 59 modules imported.
+- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs windrush --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 59 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 2 named films, 2 score tracks, 110 voice clips, 86 lip tracks, 78 recorded character lines.
 
@@ -26,7 +26,7 @@
 | PROP-03 | placement | Chromium (software WebGL), 1280x720 mouse and keyboard | **Pending** | tests/carryload.mjs and tests/shared-props.mjs (source level); ?test=audit props pass | Set-down contact and invalid placement by hand |
 | PROP-04 | state integrity | Chromium (software WebGL), 1280x720 mouse and keyboard | **Pending** | tests/stage-hooks.mjs (source level) | Interrupt, skip and reload during a carry |
 | PEOPLE-01 | idles | Chromium (software WebGL), 1280x720 mouse and keyboard | **Verified (current)** | ?test=ambient "FLOW 0  (28 lines, all 0)" (a minute of background life: overlaps, sliding feet) | Watch several loops. Prior: docs/reviews/people-20261121.md; docs/reviews/cast-motion-cloth-20261128.md |
-| PEOPLE-02 | movement and transitions | Chromium (software WebGL), 1280x720 mouse and keyboard | **Previously reviewed** | docs/reviews/people-20261121.md; docs/reviews/cast-motion-cloth-20261128.md; ?test=feet "no result after 150 s (Windrush: Two Places Called Home)";  | Stairs, turns and interrupted actions by eye |
+| PEOPLE-02 | movement and transitions | Chromium (software WebGL), 1280x720 mouse and keyboard | **Previously reviewed** | docs/reviews/people-20261121.md; docs/reviews/cast-motion-cloth-20261128.md; ?test=feet "no result after 600 s (Windrush: Two Places Called Home)";  | Stairs, turns and interrupted actions by eye |
 | VOICE-01 | speaker and voice | Chromium (software WebGL), 1280x720 mouse and keyboard | **Verified (current)** | tools/audio/coverage.mjs: 78 character lines recorded, 0 without; tests/voice-coverage.mjs and tests/story-voice.mjs pass | Listen for swapped or truncated lines |
 | VOICE-02 | facial performance | Chromium (software WebGL), 1280x720 mouse and keyboard | **Previously reviewed** | 86 lip tracks (tools/audio/lipsync.mjs), tests/lipsync.mjs passes; docs/TALKING_FACES.md | Watch M, B and P closures and blinks; test after skip and reload |
 | VOICE-03 | clarity and pacing | Chromium (software WebGL), 1280x720 mouse and keyboard | **Verified (current)** | tools/audio/balance-dir.mjs: every clip within 0.8 dB of -19 LUFS; tools/audio/film-voice-check.mjs: 0 missing film clips | Listen on a phone speaker and headphones |
@@ -62,6 +62,7 @@
 | F-16 / Medium | domino table | Table top too low over the seated players hands and thighs | Legs and top rebuilt 0.77 and 0.79 m high, dominoes at 0.816 (scenery.js dominoTable) | ?test=audit 0 and ?test=ambient 0, 6 Dec 2026 |
 | F-21 / Medium | Activities dialog keyboard focus (Codex review on PR 228) | Shift+Tab from the first button could leave the dialog, so background Journal controls could be reached while Activities stayed open | Tab and Shift+Tab are kept inside the dialog by one document capture handler (engine/activities.js) | Browser check (Pirates of Negril): Tab and Shift+Tab stay on the dialog buttons, and a Tab from the page body returns into it |
 | F-24 / Medium | title screen, 800x390 landscape phone | The Mature 13+ kicker line wrapped and the two-line title pushed Start and Chapters against the bottom edge, with the Start button cut off (card scrolls, but the first button looked broken) | Shared fix in shared/title.css, max-height 460 px rule: smaller title and intro, kicker on one row. Start now ends 303 px down or higher in every game at 800x390 (max 346) | Measured in all 20 games with the built pages, 6 Dec 2026 |
+| F-31 / Low | ?test=feet (Windrush) and ?test=skin (Port Royal) | No result: Windrush feet did not finish in 600 s and Port Royal skin did not finish in 500 s on the software renderer (the same tests finish for Kendal, Tivoli and Nanny Town) | Not changed. Rerun on a faster machine, or find which pose or place never ends the test | Open (marked Pending, not passed) |
 
 ## Cinematic and music table
 

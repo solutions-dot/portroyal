@@ -1,0 +1,16 @@
+kendal      cloth     CLOTH 312
+    cloth: 312 issues (4005 points)
+    man_work +Hat: 3 faults, 15 points, worst 2.7 mm
+      man_work +Hat Walk@0.25: Breeches shows through Waistcoat: 1 points, worst 0.9 mm
+      man_work +Hat Walk@0.75: Breeches shows through Waistcoat: 1 points, worst 0.7 mm
+      man_work +Hat SitIdle@0.3: Breeches shows through Waistcoat: 13 points, worst 2.7 mm
+    man_work +Cap: 3 faults, 79 points, worst 4.5 mm
+      man_work +Cap Idle@0.3: Body shows through Cap: 39 points, worst 4.5 mm
+      man_work +Cap Walk@0.25: Breeches shows through Waistcoat: 1 points, worst 0.9 mm
+      man_work +Cap Walk@0.25: Body shows through Cap: 39 points, worst 3.4 mm
+    man_work: 1 faults, 1 points, worst 0.9 mm
+      man_work Walk@0.25: Breeches shows through Waistcoat: 1 points, worst 0.9 mm
+    man_work -Waistcoat: 0 faults, 0 points, worst 0.0 mm
+    man_work_lo +Hat: 2 faults, 2 points, worst 1.4 mm
+      man_work_lo +Hat Walk@0.25: Breeches shows through Waistcoat: 1 points, worst 1.2 mm
+kendal      feet      FEET 0

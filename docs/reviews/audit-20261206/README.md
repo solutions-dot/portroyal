@@ -1,6 +1,6 @@
 # Portfolio summary: 3D Game Polish and QA Audit, 6 December 2026
 
-Branch `claude/dreamy-darwin-21g7pb`, commit `c6807c8` plus the working tree. Twenty games, each with its own report in this folder (`<game>.md`). Raw results: `evidence/`. Findings: `findings.tsv`. Regenerate the reports with `node tools/review/audit-report.mjs`.
+Branch `claude/dreamy-darwin-21g7pb`, commit `b0717f3` plus the working tree. Twenty games, each with its own report in this folder (`<game>.md`). Raw results: `evidence/`. Findings: `findings.tsv`. Regenerate the reports with `node tools/review/audit-report.mjs`.
 
 ## What was and was not done
 
@@ -12,28 +12,28 @@ Not done, and marked **Pending** in every report: anything that needs a person t
 
 | Game | Age label | Chapters | Verified (current) | Pending | Previously reviewed | N/A | Blocked | Landscape layout | Portrait layout | Rotation | Autoplay | Scores / films | Findings |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Air Jamaica](air-jamaica.md) | all ages | 6 | 13 | 24 | 3 | 3 | 1 | pass | pass | canvas follows | n/r | 5 / 1 | F-06 F-10 F-20 F-21 F-24 |
-| [Bog Walk 1904: The Tube](bog-walk.md) | all ages | 6 | 13 | 25 | 3 | 2 | 1 | pass | pass | canvas follows | n/r | 1 / cine | F-06 F-21 F-24 |
+| [Air Jamaica](air-jamaica.md) | all ages | 6 | 18 | 19 | 3 | 3 | 1 | pass | pass | canvas follows | end card, 0 errors | 5 / 1 | F-06 F-10 F-20 F-21 F-24 |
+| [Bog Walk 1904: The Tube](bog-walk.md) | all ages | 6 | 18 | 20 | 3 | 2 | 1 | pass | pass | canvas follows | end card, 0 errors | 1 / cine | F-06 F-21 F-24 |
 | [Eventide Home, 1980](eventide.md) | all ages | 7 | 19 | 18 | 3 | 4 | 0 | pass | pass | canvas follows | end card, 0 errors | 1 / cine | F-06 F-21 F-24 |
-| [Marcus Garvey](garvey.md) | all ages | 8 | 11 | 25 | 4 | 4 | 0 | pass | pass | canvas follows | n/r | 1 / cine | F-06 F-21 F-24 F-25 F-26 F-27 |
+| [Marcus Garvey](garvey.md) | all ages | 8 | 16 | 20 | 4 | 4 | 0 | pass | pass | canvas follows | end card, 0 errors | 1 / cine | F-06 F-21 F-24 F-25 F-26 F-27 |
 | [The Mad Master of Edinburgh Castle, 1773](hutchinson.md) | Mature 13+ | 6 | 22 | 14 | 3 | 5 | 0 | pass | pass | canvas follows | end card, 0 errors | 5 / 5 | F-06 F-21 F-24 F-28 F-29 |
-| [Kendal 1957](kendal.md) | all ages | 7 | 20 | 18 | 3 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-06 F-18 F-21 F-24 |
+| [Kendal 1957](kendal.md) | all ages | 7 | 20 | 18 | 3 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-06 F-18 F-21 F-24 F-27 |
 | [Hurricane Melissa](melissa.md) | all ages | 7 | 17 | 21 | 4 | 2 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-01 F-06 F-21 F-24 |
 | [Morant Bay, 1865](morant-bay.md) | Mature 13+ | 6 | 21 | 16 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 12 / 12 | F-06 F-13 F-20 F-21 F-24 |
 | [Mr Brown, 1970](mr-brown.md) | Mature 13+ (Folklore) | 6 | 22 | 15 | 3 | 4 | 0 | pass | pass | canvas follows | end card, 0 errors | 5 / cine | F-06 F-12 F-21 F-24 |
 | [Nanny Town 1734: The Narrow Path](nanny.md) | all ages | 6 | 19 | 17 | 3 | 5 | 0 | pass | pass | canvas follows | end card, 0 errors | 1 / cine | F-05 F-06 F-10 F-21 F-24 F-27 |
-| [The Pirates of Negril, 1720](pirates-negril.md) | all ages (Preview) | 6 | 17 | 20 | 4 | 3 | 0 | pass | pass | canvas follows | n/r | 4 / 4 | F-03 F-04 F-06 F-15 F-21 F-23 F-24 |
-| [Port Royal 1690](port-royal.md) | all ages | 6 | 18 | 19 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-03 F-06 F-21 F-24 F-27 |
+| [The Pirates of Negril, 1720](pirates-negril.md) | all ages (Preview) | 6 | 22 | 15 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 4 / 4 | F-03 F-04 F-06 F-15 F-21 F-23 F-24 F-30 |
+| [Port Royal 1690](port-royal.md) | all ages | 6 | 18 | 19 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-03 F-06 F-21 F-24 F-27 F-31 |
 | [The White Witch of Rose Hall](rose-hall.md) | Mature 13+ (Folklore) | 6 | 20 | 15 | 3 | 6 | 0 | pass | pass | canvas follows | end card, 0 errors | 4 / 4 | F-06 F-13 F-20 F-21 F-24 F-29 |
 | [The Emperor's Arrival, 1966](selassie.md) | all ages | 6 | 22 | 15 | 3 | 4 | 0 | pass | pass | canvas follows | end card, 0 errors | 1 / cine | F-06 F-11 F-14 F-21 F-24 F-29 |
 | [The Shark Papers, 1799](shark-papers.md) | all ages | 4 | 22 | 16 | 4 | 2 | 0 | pass | pass | canvas follows | end card, 0 errors | 4 / 4 | F-06 F-13 F-15 F-21 F-24 |
-| [Wax and Bass: Kingston's Sound](soundsystem.md) | all ages (Preview) | 7 | 17 | 20 | 4 | 3 | 0 | pass | pass | canvas follows | n/r | 8 / 8 | F-02 F-06 F-17 F-21 F-22 F-24 |
-| [Easter Monday, 1760: Tacky's War](tacky.md) | Mature 13+ | 6 | 15 | 22 | 4 | 3 | 0 | pass | pass | canvas follows | n/r | 10 / 10 | F-06 F-09 F-20 F-21 F-24 |
+| [Wax and Bass: Kingston's Sound](soundsystem.md) | all ages (Preview) | 7 | 22 | 15 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 8 / 8 | F-02 F-06 F-17 F-21 F-22 F-24 |
+| [Easter Monday, 1760: Tacky's War](tacky.md) | Mature 13+ | 6 | 20 | 17 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 10 / 10 | F-06 F-09 F-20 F-21 F-24 |
 | [Tivoli](tivoli.md) | Mature 13+ | 8 | 21 | 16 | 3 | 3 | 1 | pass | pass | canvas follows | end card, 0 errors | 2 / cine | F-06 F-21 F-24 F-27 |
-| [Windrush: Two Places Called Home](windrush.md) | all ages | 8 | 22 | 15 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / 2 | F-06 F-16 F-21 F-24 |
+| [Windrush: Two Places Called Home](windrush.md) | all ages | 8 | 22 | 15 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 2 / 2 | F-06 F-16 F-21 F-24 F-31 |
 | [Xaymaca, 1503](xaymaca.md) | all ages | 7 | 19 | 18 | 4 | 3 | 0 | pass | pass | canvas follows | end card, 0 errors | 7 / 7 | F-06 F-19 F-20 F-21 F-24 |
 
-Totals over all rows: 370 Verified (current), 70 Previously reviewed, 369 Pending, 3 Blocked, 68 N/A.
+Totals over all rows: 400 Verified (current), 70 Previously reviewed, 339 Pending, 3 Blocked, 68 N/A.
 
 ## Findings
 
@@ -66,10 +66,12 @@ Severity is Blocker, High, Medium, Low or Polish. "Open" means nothing was chang
 | F-23 | Low | Pirates of Negril | court judge desk (ambient) | Desk top 5 cm over the judge hands even after 1.36 | Desk top raised to 1.40 m (also Shark Papers, same room) | ?test=ambient 0 and audit 0, 6 Dec 2026 |
 | F-24 | Medium | All games (seen in The Mad Master, Mature 13+) | title screen, 800x390 landscape phone | The Mature 13+ kicker line wrapped and the two-line title pushed Start and Chapters against the bottom edge, with the Start button cut off (card scrolls, but the first button looked broken) | Shared fix in shared/title.css, max-height 460 px rule: smaller title and intro, kicker on one row. Start now ends 303 px down or higher in every game at 800x390 (max 346) | Measured in all 20 games with the built pages, 6 Dec 2026 |
 | F-25 | Medium | Garvey | street and dock (?test=all budget check) | Over the render budgets: street 328 draw calls (budget 260) and 532,717 triangles in view (budget 450,000); dock 660,478 triangles in view. Heavy for older phones | Not changed. Merge more static scenery in the street and thin the dock ships and crowd for far views (engine/batch.js batchStatic) | Open (check status "ok" but 3 issues) |
-| F-26 | Medium | Garvey | step 41 (go up the gangway), dock | The camera passes inside the long wall box [-31,3.2,31,3.6] at (4.5, 1.45, 3.3) during step 41 | Not changed. Cut a gap in that wall at the gangway or keep the camera clear of it; then re-run ?test=all camera | Open |
-| F-27 | Medium | Garvey, Port Royal, Tivoli, Nanny Town | ?test=cloth (people in idle, walk and talk poses) | Cloth faults remain: Garvey 216 issues (worst 45.0 mm, delegate1920 Talk1, lapels and jacket edge jagged; garvey1916 SitIdle jacket edge 38.9 mm), Port Royal 110 (benning coat edge 27.9 mm, body through shirt 26.5 mm), Tivoli 194 (soldier2010 shirt through vest 29.8 mm), Nanny 160 (maroon_elder_woman Kneel fingers into SkirtSeat 18.1 mm). Kendal cloth gave no result in 200 s | Not changed: each needs the person rebuilt and looked at from every side (rule 15). Mr Brown already records the same kind of count (docs/games/mr-brown.md) | Open |
+| F-26 | Low | Garvey | step 41 (go up the gangway), the Yarmouth deck (chapter 5) | The camera passes inside the wall box [-31,3.2,31,3.6] at (4.5, 1.45, 3.3) during step 41. That box is the ship rail (games/garvey/src/main.js:1306, W(-31, 3.22, 31, 3.6)), and 1.45 m is probably the look-over-the-rail shot, so this may be a rail with no height recorded and not a real fault | Not changed. Check by eye in the step 41 look shot; if the rail is low, give the wall a height so the check passes | Open (needs a look) |
+| F-27 | Medium | Garvey, Port Royal, Tivoli, Nanny Town, Kendal | ?test=cloth (people in idle, walk and talk poses) | Cloth faults remain: Garvey 216 issues (worst 45.0 mm, delegate1920 Talk1, lapels and jacket edge jagged; garvey1916 SitIdle jacket edge 38.9 mm), Port Royal 110 (benning coat edge 27.9 mm, body through shirt 26.5 mm), Tivoli 194 (soldier2010 shirt through vest 29.8 mm), Nanny 160 (maroon_elder_woman Kneel fingers into SkirtSeat 18.1 mm). Kendal 312 (worst 70.3 mm, man_suit with hat in Wave, jacket edge jagged) | Not changed: each needs the person rebuilt and looked at from every side (rule 15). Mr Brown already records the same kind of count (docs/games/mr-brown.md) | Open |
 | F-28 | Low | The Mad Master | ?test=lens (look rope and films search and warrant) | Lens check 1: the view of the look rope is blocked by a "hole" mesh at 4.4 m; the castle stands between the camera and its target in film search (0 s) and film warrant (0 s and 27.5 s) | Not changed. Check by eye whether the castle mass hides the subject in those shots; move the camera or hide the mass for the shot | Open |
 | F-29 | Polish | The Emperor Arrival, The Mad Master, Rose Hall | title screen on a touch phone (390x800 and 800x390) | The live title scene is not drawn on a phone (a plain dark gradient sits behind the title); on a desktop it is, and it matches the menu card. Seen in all three, checked at 3 s and 30 s | Not changed. By design in Selassie ("on touch devices, spend startup time on the place Start will actually open"). Optional: show the still card picture behind the phone title | Open (decision for the owner) |
+| F-30 | High | The Pirates of Negril | end screen (What do you remember / recap) | The three end-screen pictures recap/sloop.jpg, negril.jpg and court.jpg did not exist, so the end screen showed broken pictures and the page logged three 404s (found by the autoplayer with response logging; the 667x375 error check does not reach the end) | Three pictures captured from the game places (the quay, the night deck, the court) and added to games/pirates-negril/site/recap/. New test tests/recap-images.mjs fails if any game names a recap picture with no file | All 20 games scanned: none missing. npm test, see below |
+| F-31 | Low | Windrush, Port Royal | ?test=feet (Windrush) and ?test=skin (Port Royal) | No result: Windrush feet did not finish in 600 s and Port Royal skin did not finish in 500 s on the software renderer (the same tests finish for Kendal, Tivoli and Nanny Town) | Not changed. Rerun on a faster machine, or find which pose or place never ends the test | Open (marked Pending, not passed) |
 
 ## Sound and music acquisition opportunities, ranked
 

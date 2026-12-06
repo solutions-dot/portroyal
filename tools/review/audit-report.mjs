@@ -40,14 +40,15 @@ const has = (k, g) => HAS[k].includes(g);
 const rows = (f, rx) => rd(f).split('\n').map((l) => l.match(rx)).filter(Boolean);
 const lines = (f) => rd(f).split('\n');
 const testRes = {};   /* testRes[game][test] */
-for (const f of ['rt-land.log', 'rt-flow2.log', 'rt-amb2.log', 'rt-amb3.log', 'rt-amb4.log', 'rt-amb5.log', 'rt-resume.log', 'rt-lens.log', 'rt-cloth.log', 'rt-feet.log', 'rt-kendal2.log', 'rt-windrush2.log', 'rt-skin.log', 'rt-port.log']) {
+for (const f of ['rt-land.log', 'rt-flow2.log', 'rt-amb2.log', 'rt-amb3.log', 'rt-amb4.log', 'rt-amb5.log', 'rt-resume.log', 'rt-lens.log', 'rt-cloth.log', 'rt-feet.log', 'rt-kendal2.log', 'rt-windrush2.log', 'rt-skin.log', 'rt-skin2.log', 'rt-port.log']) {
   for (const l of lines(f)) { const m = l.match(/^([a-z-]+)\s+(audit|held|layout|flow|ambient|resume|lens|cloth|feet|skin)\s+(.*)$/); if (m) { const k = (f === 'rt-port.log' ? 'layoutP' : m[2]); (testRes[m[1]] ||= {})[k] = m[3].trim(); } }
 }
 const a11y = {}; for (const m of rows('cb-a11y.log', /^([a-z-]+): (\d+) \(tap (\d+), contrast (\d+), focus (\d+)/)) a11y[m[1]] = { n: +m[2], tap: +m[3], contrast: +m[4], focus: +m[5] };
 const size = {}; for (const m of rows('cb-size.log', /^([a-z-]+): ([\d.]+) MB/)) size[m[1]] = +m[2];
 const errs = {}; for (const m of rows('cb-errors.log', /^([a-z-]+): (\d+)$/)) errs[m[1]] = +m[2];
 const auto = {};
-for (const g of games) { const t = rd(`af-${g}.log`); if (!t) continue; const m = t.match(/errors (\d+)/); auto[g] = { errors: m ? +m[1] : null, end: /AUTO END|ALL ?DONE|DONE/.test(t), stall: /STALL/.test(t), text: t.split('\n').slice(0, 1).join('') }; }
+for (const g of games) { const t = rd(`af-${g}.log`); if (!t) continue; const m = t.match(/errors (\d+)/); auto[g] = { errors: m ? +m[1] : null, end: /AUTO END|ALL ?DONE|DONE|the last card/.test(t), stall: /STALL/.test(t), text: t.split('\n').slice(0, 1).join('') }; }
+{ const d = rd('garvey-all-detail.txt'); if (/\nautoplay\s+0\s/.test(d) && /\nerrors\s+0\s/.test(d)) auto.garvey = { errors: 0, end: true, stall: false, text: 'garvey all 8 chapters (?test=all autoplay 0 issues, errors 0; evidence/garvey-all-detail.txt)' }; }   /* Garvey's own autoplayer plays every chapter inside ?test=all, not through ?auto=1 */
 const cover = {}; for (const m of rows('coverage.log', /^([a-z-]+): (\d+) character lines with a recording, (\d+) without/)) cover[m[1]] = { with: +m[2], without: +m[3] };
 const view = {}; for (const l of lines('view.log')) { try { const j = JSON.parse(l); view[j.game] = j; } catch { /* not a result line */ } }
 const inv = JSON.parse(rd('inv.json') || '[]'), invOf = Object.fromEntries(inv.map((r) => [r.g, r]));

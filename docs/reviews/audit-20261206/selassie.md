@@ -1,7 +1,7 @@
 # The Emperor's Arrival, 1966: audit, 6 December 2026
 
 - **Game:** `games/selassie/`, 6 chapters, all ages.
-- **Build:** commit `c6807c8` plus the working tree of this branch; dev build (`node tools/build.mjs selassie --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 53 modules imported.
+- **Build:** commit `b0717f3` plus the working tree of this branch; dev build (`node tools/build.mjs selassie --dev`) for the test views, public build for the page checks. **Shared engine:** the same commit (the engine is one folder, `engine/`, no separate version); 53 modules imported.
 - **Platform and device:** headless Chromium with software WebGL (SwiftShader) on Linux, fresh profile per run. Emulation only: touch emulation at 390x800 and 800x390, mouse and keyboard at 1280x720 and 667x375. No physical device was available. **Language:** English. **Quality:** the game default.
 - **Inventory:** 0 named films, 1 score tracks, 87 voice clips, 52 lip tracks, 47 recorded character lines.
 

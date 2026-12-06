@@ -1,0 +1,32 @@
+kendal      skin      SKIN 33
+    worker45 (man_work, skin 1): mean 147,99,70  darkest 124,83,59  lightest 176,118,82
+    muleteer (man_work, skin 1): mean 148,99,70  darkest 124,83,59  lightest 177,118,82
+    gent45 (man_suit, skin 1): mean 146,99,69  darkest 122,83,58  lightest 172,115,80
+    governor (man_suit, skin 1): mean 146,99,69  darkest 122,83,58  lightest 172,115,80
+    woman45 (woman_long, skin 1): mean 146,99,70  darkest 122,82,59  lightest 171,115,81
+    higgler (woman_long, skin 1): mean 145,99,70  darkest 121,82,58  lightest 170,115,81
+    lady45 (woman_long, skin 1): mean 145,99,70  darkest 121,82,58  lightest 170,115,81
+    surveyor (man_shirt, skin 1): mean 146,99,69  darkest 123,83,59  lightest 168,113,78
+    clerk45 (man_shirt, skin 1): mean 146,99,70  darkest 123,83,59  lightest 168,113,78
+    boy45 (boy, skin 1): mean 145,98,69  darkest 124,84,60  lightest 165,111,78
+    foreman (man_apron, skin 1): mean 143,97,69  darkest 127,86,62  lightest 159,107,75
+    stationmaster (man_suit, skin 1): mean 142,96,68  darkest 123,83,59  lightest 162,109,76
+    farmer (woman_long, skin 1): mean 142,96,68  darkest 122,82,59  lightest 161,109,77
+    ezraBoy (boy, skin 1): mean 144,98,69  darkest 123,84,60  lightest 166,112,78
+garvey      skin      no result after 120 s (Marcus Garvey: from print to power)
+port-royal  skin      no result after 120 s (Port Royal Earthquake)
+nanny       skin      SKIN 19
+    mama (maroon_woman, skin 1): mean 148,101,72  darkest 130,89,64  lightest 165,111,79
+    mamaOld (maroon_elder_woman, skin 1): mean 143,97,69  darkest 127,87,62  lightest 160,109,77
+    mimba (maroon_elder_woman, skin 1): mean 143,97,69  darkest 127,87,62  lightest 160,109,77
+    nanny (maroon_elder_woman, skin 1): mean 143,97,69  darkest 127,87,62  lightest 160,109,77
+    benebaGrown (maroon_woman, skin 1): mean 148,100,72  darkest 130,89,64  lightest 165,111,79
+    quamin (maroon_scout, skin 1): mean 146,100,71  darkest 131,90,65  lightest 161,110,78
+    cubbenah (maroon_man, skin 1): mean 149,102,72  darkest 134,92,66  lightest 163,111,78
+    watchman (maroon_man, skin 1): mean 149,102,72  darkest 134,92,66  lightest 163,111,78
+    elder (maroon_elder, skin 1): mean 141,97,69  darkest 127,88,62  lightest 155,106,75
+    beneba (maroon_girl, skin 1): mean 148,101,72  darkest 131,90,65  lightest 165,112,79
+    phibba (maroon_child, skin 1): mean 148,101,73  darkest 131,90,65  lightest 169,115,82
+    phibbaGrown (maroon_girl, skin 1): mean 148,101,72  darkest 131,90,65  lightest 165,112,79
+    soldier (redcoat, skin 1): mean 140,112,90  darkest 120,98,80  lightest 157,125,99
+    officer (redcoat, skin 1): mean 140,113,90  darkest 120,98,80  lightest 157,125,99
