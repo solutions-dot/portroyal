@@ -3,6 +3,7 @@
 //   then copies menu/ to the site root and each game's site/ folder to /games/<game>/site/.
 // Vercel runs this (see vercel.json and docs/PUBLISHING.md). Open dist/ with any static server to check it.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { bundleDistribution, prepareGame } from './build.mjs';
 import { readCards, writeSeo } from './seo.mjs';
 import { cpSync, readdirSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -43,6 +44,12 @@ for (const game of games) {
 await bundleDistribution(games, out, testing);
 cpSync('menu',out,{recursive:true});cpSync('menu',`${out}/menu`,{recursive:true});
 if(testing)for(const file of [`${out}/index.html`,`${out}/menu/index.html`])writeFileSync(file,readFileSync(file,'utf8').replace('</head>','<meta name="testing-build" content="true"></head>'));   /* the home page, and /menu/ too so the games' "All games" link works here and in the repo */
+/* The menu's own pictures, styles and scripts are asked for by a fingerprint of their contents (?v=...), so a browser that saved an old card picture or style
+   fetches the new one the moment it changes (owner, 6 December 2026: the live menu still showed the old Mr Brown and Pirates pictures and the old badge place). */
+{ const fp=(f)=>{try{return createHash('sha1').update(readFileSync(f)).digest('hex').slice(0,10);}catch(e){return '';}};
+  for(const page of [`${out}/index.html`,`${out}/menu/index.html`]){const dir=page.slice(0,page.lastIndexOf('/'));
+    const tag=(u)=>{if(/^(https?:|data:|\/|#)/.test(u)||u.includes('?'))return u;const h=fp(`${dir}/${u}`);return h?`${u}?v=${h}`:u;};
+    writeFileSync(page,readFileSync(page,'utf8').replace(/url\(([^)'"]+\.(?:jpg|jpeg|png|webp|svg))\)/g,(m,u)=>`url(${tag(u)})`).replace(/\b(src|href)="([^"]+\.(?:css|js|jpg|jpeg|png|webp|svg))"/g,(m,a,u)=>`${a}="${tag(u)}"`));}}
 /* Every published page carries the build's id, asks for app.js by that id (so no cache can hand back an old copy) and keeps itself up to date (engine/freshen.js).
    One place for every game and the menu: nothing to remember in a game's own files. */
 { let sha=process.env.VERCEL_GIT_COMMIT_SHA||'';if(!sha)try{sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch(e){sha='local';}
