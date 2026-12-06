@@ -294,7 +294,7 @@
       "loop": true,
       "translation": "game",
       "yaw": "game",
-      "status": "candidate",
+      "status": "rejected",
       "clear": {
         "thigh": 0.17,
         "jacket": true,
@@ -306,7 +306,7 @@
         "margin": 0.02
       },
       "palm": false,
-      "note": "feeling the way in the dark, hands reaching out in front"
+      "note": "feeling the way in the dark, hands reaching out in front (owner, 6 December 2026: reads as a zombie, \"lets not use this\")"
     },
     {
       "name": "McWalkBalance",
@@ -379,7 +379,7 @@
         ],
         "margin": 0.02
       },
-      "note": "a child's skip, two skips"
+      "note": "a child's skip, two skips; for children playing in yards and streets in the background (owner, 6 December 2026)"
     }
   ]
 }
