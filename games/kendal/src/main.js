@@ -12,7 +12,7 @@ import { spreadBodies, reachOf, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 import { pickPerson, nearPerson } from '../../../engine/tap.js';   /* tap a person, or the person in front of you, to talk */
-import { lightSkin, skinFill, skinMaterials, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
+import { lightSkin, skinFill, applySkinLight, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
 const TC = createTalkCam();
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
 import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
@@ -109,7 +109,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun and ambient light */
   envNow = e; sky.setSky(e.top, e.hor, e.stars, e.moon); scene.fog.color.setHex(e.fog); scene.fog.near = e.fogN; scene.fog.far = e.fogF; scene.background = scene.fog.color;
   hemi.color.setHex(e.hemi[0]); hemi.groundColor.setHex(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.setHex(e.sun[0]); sun.intensity = e.sun[1]; sunDir.set(...e.sun[2]).normalize(); sun.castShadow = SHADOWS && e.sun[1] > 0.9 && !(PL[cur] && PL[cur].ride);
   sky.setSky(e.top, e.hor, e.stars, e.moon, Math.min(1, e.hemi[2] / 1.8));
-  { const k = skinFillOf(e); for (const m of skinMaterials()) m.emissiveIntensity = k; }
+  applySkinLight(e.hemi[2], e.sun[1]);   /* the skin's glow and its cap for this light, at once (engine/skin.js) */
   if (cur) lampMesh.visible = lampOn();   /* the lamp comes out as the light goes, and is put away by day (updateLamp) */
 }
 
