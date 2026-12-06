@@ -1265,7 +1265,7 @@ const deckG = new THREE.Group(); deckG.visible = false; scene.add(deckG);
 const DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
 let deckBuilt = false;
 function buildDeck() {
-  if (deckBuilt) return; deckBuilt = true; const g = deckG, W = (a, b, c, d) => DECK_WALLS.push([a, b, c, d]);
+  if (deckBuilt) return; deckBuilt = true; const g = deckG, W = (a, b, c, d, top) => DECK_WALLS.push(top == null ? [a, b, c, d] : [a, b, c, d, top]);
   /* painted and worn surfaces, drawn once (owner, 17 November 2026: more detail in the textures). One picture is one metre of surface. */
   const panelT = cv(128, 128, (x, w, h) => { x.fillStyle = '#ddd6c2'; x.fillRect(0, 0, w, h); for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(120,105,80,0.05)'; x.fillRect(k * 16, 0, 16, h); x.fillStyle = 'rgba(96,84,62,0.55)'; x.fillRect(k * 16, 0, 1.2, h); x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(k * 16 + 1.2, 0, 1, h); }
     for (let n = 0; n < 240; n++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '90,78,60' : '255,250,235') + ',' + (0.04 + Math.random() * 0.08) + ')'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 5); } for (let n = 0; n < 5; n++) { const px = Math.random() * w, py = Math.random() * h; x.fillStyle = 'rgba(140,84,44,0.28)'; x.fillRect(px, py, 1.5, 10 + Math.random() * 22); x.fillStyle = 'rgba(110,62,34,0.5)'; x.fillRect(px - 0.5, py - 1, 2.5, 2.5); } });
@@ -1303,7 +1303,7 @@ function buildDeck() {
   for (const sd of [1, -1]) for (let k = 0; k <= 26; k++) { const x = -29 + k * 1.555; if (sd < 0 && Math.abs(x - 5) < 0.9) continue; const post = cyl(0.016, 0.02, 1.0, paint, x, 0.5, sd * 3.38, g, 8); mesh(new THREE.SphereGeometry(0.03, 8, 6), paint, x, 1.0, sd * 3.38, g); cyl(0.045, 0.045, 0.02, paint, x, 0.01, sd * 3.38, g, 8); if (sd > 0 && Math.abs(x - 9.4) < 1.1) post.rotation.x = 0.22; }
   { const rail = (len, x, y, z) => { const r = cyl(0.012, 0.012, len, paint, x, y, z, g, 6); r.rotation.z = Math.PI / 2; return r; };
     for (const y of [0.55, 0.98]) { rail(37.4, -10.3, y, 3.38); rail(1.9, 11.35 - 0.95 - 0.02, y, 3.38); const loose = rail(2.05, 9.4, y - 0.12, 3.45); loose.rotation.y = 0.2; loose.rotation.z = Math.PI / 2 + 0.1; rail(33.1, -12.45, y, -3.38); rail(5.5, 8.65, y, -3.38); } }
-  W(-31, -3.6, 31, -3.22); W(-31, 3.22, 31, 3.6);
+  W(-31, -3.6, 31, -3.22, 1.05); W(-31, 3.22, 31, 3.6, 1.05);   /* the rails are 1 m high: the camera may look over them (audit F-26) */
   /* the wheelhouse on the forecastle deck: a door on each side, the wheel inside */
   { const wx = 15.95, wl = 2.7, wb = 1.45, hh = 2.3; box(wl, 0.12, wb * 2 + 0.5, deckM, wx, hh + 0.06, 0, g); box(0.08, hh, wb * 2, white, wx + wl / 2, hh / 2, 0, g); box(0.08, hh, wb * 2, white, wx - wl / 2, hh / 2, 0, g); win(0.06, 0.75, wb * 1.9, wx + wl / 2 + 0.03, 1.55, 0);
     for (const sd of [1, -1]) { box(0.85, hh, 0.08, white, wx - wl / 2 + 0.425, hh / 2, sd * wb, g); box(0.85, hh, 0.08, white, wx + wl / 2 - 0.425, hh / 2, sd * wb, g); box(1.0, 0.4, 0.08, white, wx, hh - 0.2, sd * wb, g); win(0.5, 0.6, 0.05, wx + 0.9, 1.5, sd * (wb + 0.03)); }
