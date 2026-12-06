@@ -173,5 +173,12 @@
   "text": "Meet Ruth. Kingston, April nineteen sixty-six. You are Ruth, aged ten. Ruth's family and their conversations are fictional.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
+  "stem": "n-24bf2574",
+  "text": "A made-up family. You are ten years old. Your family and their conversations are fictional. The visit is real.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

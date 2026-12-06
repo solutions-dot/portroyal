@@ -1612,10 +1612,10 @@ async function start() {
     await go(10);
     if (!skipIntro)
       card(
-        "Meet Ruth",
+        "A made-up family",
         [
-          "Kingston, April 1966. You are Ruth, aged ten.",
-          "Ruth’s family and their conversations are fictional.",
+          "You are ten years old.",
+          "Your family and their conversations are fictional. The visit is real.",
         ],
         [["Begin", () => {}]],
       );
