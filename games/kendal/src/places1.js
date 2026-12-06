@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { horse } from '../../../engine/beasts.js';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { rails, steamLoco, carriage1845, wagon, TM } from './trains.js';
-import { palm, tree, banana, bananaBunch, bush, boardHouse, shed, hillRing, scatter, mule, yamBasket, provisionSack, bananaLoad, cart, crate, sack, hamper, barrel, bucket, pole, lampPost, milestone, signBoard, surveyPole, waterTower, bench, suitcase, PM } from './props.js';
+import { palm, tree, banana, bananaBunch, bush, boardHouse, shed, hillRing, scatter, mule, yamBasket, provisionSack, bananaLoad, LOADING_AREA, earthPatch, cart, crate, sack, hamper, barrel, bucket, pole, lampPost, milestone, signBoard, surveyPole, waterTower, bench, suitcase, PM } from './props.js';
 import { ENV, stationBase, groundPlane, makeRig, TRACK_Y } from './common.js';
 import { person, extra, crowd45 } from './cast.js';
 
@@ -22,9 +22,9 @@ export function buildRoad() {
   roadStrip(g, -60, 60, 0, 6.2);
   const house1 = boardHouse(6, 4, 2.8, { wall: [180, 150, 100], seed: 2 }); house1.position.set(-22, 0, -10); g.add(house1); walls.push([-25.6, -12.5, -18.4, -7.4]);
   const house2 = boardHouse(5, 4, 2.6, { wall: [196, 176, 130], roof: [150, 100, 76], seed: 3 }); house2.position.set(12, 0, 11); house2.rotation.y = PI; g.add(house2); walls.push([9.2, 8.6, 14.8, 13.2]);
-  const keepClear = [[-40, -8, 50, 8]]; scatter(g, (i, r) => (r() < 0.4 ? palm(6 + r() * 3, i) : tree(5 + r() * 3, i)), 70, [-70, -50, 70, 50], keepClear, 4);
-  scatter(g, (i) => banana(i), 10, [-30, 6, -14, 14], [[-30, 6, -16, 8]], 7);
-  scatter(g, (i) => bush(i, 1.1), 40, [-60, -14, 60, 14], [[-60, -3.6, 60, 3.6]], 9);
+  const keepClear = [[-40, -8, 50, 8], LOADING_AREA]; scatter(g, (i, r) => (r() < 0.4 ? palm(6 + r() * 3, i) : tree(5 + r() * 3, i)), 70, [-70, -50, 70, 50], keepClear, 4);
+  scatter(g, (i) => banana(i), 10, [-30, 6, -14, 14], [[-30, 6, -16, 8], LOADING_AREA], 7);
+  scatter(g, (i) => bush(i, 1.1), 40, [-60, -14, 60, 14], [[-60, -3.6, 60, 3.6], LOADING_AREA], 9);
   g.add(hillRing(170, 16, 55, { seed: 4 }));
   const ms = milestone('S. TOWN'); ms.position.set(-8, 0, 3.8); ms.rotation.y = PI; g.add(ms);
   /* the railway works, off the north side of the road: a raised bank of red earth, a stack of iron rails and a stack of sleepers */
@@ -35,8 +35,10 @@ export function buildRoad() {
   /* the wheelbarrow is the real model now, pushed by a navvy along the bank (life.js, engine/pushload.js); the box-and-wheel stand-in that stood here is gone */
   /* the mule, her load and a heap of baskets by Mass Dudley */
   const bess = mule(); bess.userData.noBatch = true; bess.position.set(-26, 0, 2.8); bess.rotation.y = -0.15; g.add(bess); walls.push([-27, 1.9, -24.4, 3.7]);
-  const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-28.2 + i * 1.15, 0, 5.2 + (i % 2) * 0.25); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); });   /* the three loads, waiting on the ground */
-  const mat = mesh(new THREE.PlaneGeometry(4.4, 1.5), solid(0x8a7a50, 1), -26.4, 0.02, 5.3, g); mat.rotation.x = -PI / 2;
+  /* the loading place: bare trodden earth from the road's edge to a straw mat, the three loads standing on the mat in a row (the grass, flowers, stones and bushes are kept out of LOADING_AREA, here and in decor.js) */
+  const yard = earthPatch(11, 6.4); yard.position.set(-26.4, 0.032, 5.9); g.add(yard);
+  const mat = mesh(new THREE.PlaneGeometry(4.4, 1.5), solid(0x8a7a50, 1, 0, { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), -26.4, 0.04, 5.3, g); mat.rotation.x = -PI / 2;   /* over the earth patch (which is pulled forward a little itself) */
+  const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-27.6 + i * 1.2, 0.04, 5.3); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); });   /* the three loads, waiting on the mat */
   const tc = cart(); tc.position.set(2, 0, -2.5); tc.rotation.y = 0.15; g.add(tc); walls.push([-0.6, -3.5, 5.2, -1.4]);
   people.push(person('dudley', 'muleteer', 'Mass Dudley', -28.4, 2.0, 0.4, { h: 1.78 }));
   people.push(person('cleo', 'higgler', 'Miss Cleo', -15, -2.6, PI * 0.8, { h: 2.18, props: [['Head', 'basket']] }));
@@ -100,11 +102,14 @@ export function buildStation45() {
 export function buildRide45() {
   const g = grp(), walls = [], people = [], extras = [];
   const rig = makeRig('morass'); rig.group.position.y = TRACK_Y; g.add(rig.group); g.userData.noBatch = true;
-  const car = carriage1845('third', 6.4, 2.4, 'sides'); g.add(car);
+  const car = carriage1845('third', 6.4, 2.4, 'sides'); g.add(car); car.userData.hollow = true;   /* drawn as one shape that riders stand in on purpose (engine/audit.js: hollow) */
   const loco = steamLoco('early'); loco.position.set(-10.8, 0, 0); g.add(loco); loco.userData.hollow = true;
   const t2 = carriage1845('third', 6.4, 2.4, 'sides'); t2.position.set(7.2, 0, 0); g.add(t2);
   const wheels = [...loco.userData.wheels, ...car.userData.wheels, ...t2.userData.wheels];
   people.push(person('boyRide', 'boy45', 'The boy', 1.6, 0.92, PI, { h: 1.2, anim: 'SitTalk', ground: 0.17, seat: 0.49 }));   /* a child's hips are slimmer than the adult 12 cm, so he sits a little higher: on the bench, not in it (owner, 21 Nov 2026; 0.53 until the same day's stance fix set his hips level, which left him 4 cm above the seat) */
+  /* the water boy rides at the front of the carriage with a full bucket in his hand, so it is plain what the stop at the bridge is for: he hands it to you and you pass it
+     on (owner, 6 December 2026: "I didn't see any bucket before"). He stands in the aisle at the front end, clear of the benches, facing the carriage. */
+  people.push(person('waterboy', 'boy45', 'The water boy', -2.3, 0, PI / 2, { h: 1.2, props: [['RightHand', 'bucketKid']], ground: 0.17 }));
   extras.push(extra('lady45', 0.5, 0.9, PI, 'SitIdle', { ground: 0.17, seat: 0.48 }), extra('worker45', -1.2, -0.9, 0, 'SitTalk', { ground: 0.17, seat: 0.48 }), extra('woman45', 0.5, -0.9, 0, 'SitIdle', { ground: 0.17, seat: 0.48 }));
   return { id: 'ride45', group: g, walls, bounds: { x0: -2.5, x1: 2.5, z0: -0.5, z1: 0.5 }, start: { x: 0.2, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, wheels, loco, ride: true,
     smokers: [{ obj: loco.userData.chimney, rate: 8, v: 0.5 }], spots: { water: [-1.8, 0] }, tick: () => {} };
@@ -144,8 +149,18 @@ export function buildHill() {
   scatter(g, (i) => banana(i, i % 4 === 0), 40, [-34, 18, 44, 60], [[-6, 16, 10, 22]], 5); scatter(g, (i) => tree(5 + (i % 3), i), 16, [-30, 24, 40, 70], [], 8); scatter(g, (i) => bush(i, 1.4), 24, [-34, 15, 44, 40], [[-6, 15, 10, 22]], 3);
   /* two goods wagons waiting on the track, and the pile of banana bunches the farmer has cut */
   const w1 = wagon(), w2 = wagon(); w1.position.set(-20, 0, -3); w2.position.set(-12.8, 0, -3); g.add(w1, w2); walls.push([-24, -4.6, -9, -1.2]);
-  const pile = grp(g, -14, 0, 5.6); pile.userData.noBatch = true; const mat = box(4.4, 0.06, 3.0, solid(0x8a7a3a, 1), 0, 0.03, 0, pile); const bunches = [];   /* a bigger mat, and the bunches laid neatly on it in two rows (owner, 21 Nov 2026) */
-  for (let i = 0; i < 8; i++) { const b = bananaBunch(1.1); b.rotation.set(0, PI / 2 + (i % 2) * PI, PI / 2); b.position.set(0, 0, 0); b.updateMatrixWorld(true); { const bb = new THREE.Box3().setFromObject(b), c = bb.getCenter(new THREE.Vector3()); b.position.set(-1.55 + (i % 4) * 1.03 - c.x, 0.06 - bb.min.y, -0.72 + Math.floor(i / 4) * 1.44 - c.z); }   /* stalks all one way, each bunch centred on its place on the mat */ b.name = 'a banana bunch'; b.userData.home = { p: b.position.clone(), r: b.rotation.clone() }; pile.add(b); bunches.push(b); }   /* you carry these one by one to the wagon (engine/story.js createCarry) */
+  /* The train that arrives stops here, coupled to w2: the engine's front buffer tip (5.4 m in front of the train's origin: 1.2 for the engine's place in the train and
+     4.2 for its buffer beam and buffers) just meets the face of w2's east buffer head (3.48 m from the wagon's middle), no gap and no overlap (owner, 6 December 2026:
+     "how is the train going to attach the cart ... if the train is behind it"). The brake handles hang on three vehicles that are then really in the train: w1, w2's neighbour
+     the engine's tender, and the carriage. */
+  const stopX = w2.position.x + 3.48 + 5.4;
+  /* a mat of banana bunches laid in rows, stalks one way, each bunch centred on its place and resting on the mat (owner, 21 Nov 2026) */
+  const matMat = solid(0x8a7a3a, 1);
+  const layBunches = (parent, cols, rows, sx, sz, size, list) => { for (let i = 0; i < cols * rows; i++) { const b = bananaBunch(size); b.rotation.set(0, PI / 2 + (i % 2) * PI, PI / 2); b.position.set(0, 0, 0); b.updateMatrixWorld(true); { const bb = new THREE.Box3().setFromObject(b), c = bb.getCenter(new THREE.Vector3()); b.position.set((-(cols - 1) / 2 + (i % cols)) * sx - c.x, 0.06 - bb.min.y, (-(rows - 1) / 2 + Math.floor(i / cols)) * sz - c.z); } b.name = 'a banana bunch'; b.userData.rests = true; parent.add(b); if (list) list.push(b); } };
+  const pile = grp(g, -14, 0, 5.6); pile.userData.noBatch = true; box(4.4, 0.06, 3.0, matMat, 0, 0.03, 0, pile); const bunches = [];   /* the farmer's pile: you carry these one by one to the wagon (engine/story.js createCarry) */
+  layBunches(pile, 4, 2, 1.03, 1.44, 1.1, bunches); bunches.forEach((b) => { b.userData.home = { p: b.position.clone(), r: b.rotation.clone() }; });
+  /* the carriers' own piles (life.js, hill): each of the three picks up its load where its pile lies, 0.7 m in front of the spot it starts from (engine/carryload.js ahead), facing the platform */
+  const carriePiles = [[-4.2, 12.6], [8.6, 12.4], [-10.5, 12.2]].map(([x, z]) => { const cp = grp(g, x, 0, z - 0.7); box(1.5, 0.06, 1.1, matMat, 0, 0.03, 0, cp); layBunches(cp, 2, 2, 0.62, 0.5, 0.9); return cp; });
   const inWagon = []; for (let i = 0; i < 4; i++) { const b = bananaBunch(1.1); b.position.set(-14.6 + (i % 2) * 0.8, 0.44, -3.3 + Math.floor(i / 2) * 0.7); b.rotation.set(0, i, PI / 2); b.visible = false; b.userData.noBatch = true; g.add(b); inWagon.push(b); }
   for (const [x, z] of [[-3, 6.8], [8, 9], [20, 7]]) { const c = crate(0.8); c.position.set(x, 0, z); g.add(c); } for (let i = 0; i < 3; i++) { const b = barrel(); b.position.set(14 + i * 0.7, 0, 8.4); g.add(b); }
   const bp = bench(2.2); bp.position.set(-1, 0, 8.7); bp.rotation.y = PI; g.add(bp);
@@ -172,6 +187,6 @@ export function buildHill() {
   people.push(person('abel', 'foreman', 'Mr. Abel', -18, 2.2, PI * 1.1, { h: 1.8 }));
   people.push(person('ezraboy', 'ezraBoy', 'Ezra', 6, 4.4, PI * 1.2, { h: 1.15 }));
   people.push(person('ruby', 'farmer', 'Miss Ruby', -10.4, 6.2, PI * 0.8, { h: 1.7 }));
-  return { id: 'hill', group: g, walls, bounds: { x0: -28, x1: 42, z0: 0.2, z1: 13.5 }, start: { x: -22, z: 5.5, yaw: -PI / 2 }, people, extras, env: ENV.morning, train, loco, bunches, inWagon, w1, w2, pile, levers,
-    smokers: [{ obj: loco.userData.chimney, rate: 6, v: 1.0, needsTrain: true }], spots: { pile: [-12.6, 4.0], wagon: [-14.4, 0.6], brakes: [[3.5, 0.5], [10, 0.5], [-17.4, 0.5]] }, tick: () => {} };
+  return { id: 'hill', group: g, walls, bounds: { x0: -28, x1: 42, z0: 0.2, z1: 13.5 }, start: { x: -22, z: 5.5, yaw: -PI / 2 }, people, extras, env: ENV.morning, train, loco, stopX, bunches, inWagon, w1, w2, pile, levers, carriePiles,
+    smokers: [{ obj: loco.userData.chimney, rate: 6, v: 1.0, needsTrain: true }], spots: { pile: [-12.6, 4.0], wagon: [-14.4, 0.6], brakes: [[stopX + 3.5, 0.5], [stopX + 10, 0.5], [w1.position.x + 2.6, 0.5]] }, tick: () => {} };
 }

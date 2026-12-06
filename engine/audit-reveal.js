@@ -13,6 +13,7 @@
    Wire it into the game's ?test=audit: results.push(...auditReveals(Q, { groundAt })) for every place. Each line starts "reveal <id>". */
 import * as THREE from 'three';
 import { auditResting } from './audit-placed.js';
+import { auditMuleLoads } from './audit-mule.js';
 
 const glow = (o) => { const m = [].concat(o.material)[0]; return !m || (m.isMeshBasicMaterial && m.transparent) || o.userData.flame || o.userData.guide; };
 function meshes(group) {
@@ -79,6 +80,7 @@ export function auditReveals(Q, { groundAt = null, settle = null, tol = 0.02, ta
     }
     fn(false); settle?.();
   }
+  out.push(...auditMuleLoads(Q));   /* a loaded mule's loads sit inside the panniers and on the frame (engine/audit-mule.js, 6 December 2026) */
   if (resting) out.push(...auditResting(Q, { tasks, groundAt }));   /* things that should rest on something, in every game's audit (engine/audit-placed.js, 26 November 2026) */
   return out;
 }

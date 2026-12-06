@@ -2,6 +2,7 @@
    the crash site at night and at dawn, and the memorial at Kendal today. */
 import * as THREE from 'three';
 import { createSea } from '../../../engine/sea.js';
+import { rumbaBox } from '../../../engine/instruments.js';
 import { makeDoor } from '../../../engine/door.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv, grain } from './gfx.js';
 import { rails, railsCurve, woodCoach, dieselLoco, platform, TM } from './trains.js';
@@ -9,6 +10,7 @@ import { palm, tree, banana, bush, flowers, boardHouse, hillRing, scatter, crate
 import { ENV, stationBase, groundPlane, makeRig, TRACK_Y } from './common.js';
 import { person, extra, crowd57, villagers, walkers, LOOKS } from './cast.js';
 import { roadStrip } from './places1.js';
+import { buildMonument, pavers } from './monument.js';
 
 const PI = Math.PI;
 const free = (walls) => (e) => !walls.some((w) => e.x > w[0] - 0.4 && e.x < w[2] + 0.4 && e.z > w[1] - 0.4 && e.z < w[3] + 0.4);
@@ -90,20 +92,71 @@ export function buildCoach() {
   walls.push([-5.2, -1.3, 5.2, -0.3, 1.12], [-5.2, 0.3, 5.2, 1.3, 1.12]);   /* the benches; you walk in the aisle between them */
   for (const x of [-3.2, 0, 3.2]) { cyl(0.16, 0.16, 0.06, new THREE.MeshBasicMaterial({ color: 0xffe3a6 }), x, 2.62, 0, g, 12); }
   const lamp = new THREE.PointLight(0xffd9a0, 9, 14, 1.3); lamp.position.set(0, 2.3, 0); g.add(lamp);
-  for (const [x, z, k] of [[-4.75, 0.15, 0], [4.5, 0.05, 0], [-1.5, 0.1, 1]]) { const o = k === 0 ? hamper() : k === 1 ? suitcase() : sack(); o.position.set(x, 0, z); o.rotation.y = x; g.add(o); }
+  /* luggage: behind the last bench, beside the end door, out of the aisle (owner, 6 December 2026: "This bag is in the way, and I am walking right through it": a hamper,
+     a suitcase and a sack stood in the aisle at x -4.75, 4.5 and -1.5). There nobody's legs reach (the last row faces the other way), and the bench walls keep you off them. */
+  for (const [x, z, k] of [[4.88, 0.82, 1], [4.88, -0.8, 0]]) { const o = k === 0 ? hamper() : suitcase(); o.position.set(x, 0, z); o.rotation.y = PI / 2; g.add(o); }
   /* the passengers: Gran, Lloyd and the mother have their seats; the rest come from the crowd generator, sitting */
   people.push(person('gran5', 'gran', 'Gran', rows[4], -0.83, -PI / 2, { anim: 'SitIdle', h: 1.35, seat: SEAT, feetForward: true }));
-  people.push(person('lloyd5', 'lloyd', 'Lloyd', rows[4], -0.42, -PI / 2, { anim: 'SitTalk', h: 1.05, seat: SEAT }));
+  people.push(person('lloyd5', 'lloyd', 'Lloyd', rows[4], 0.5, -PI / 2, { anim: 'SitTalk', h: 1.05, seat: SEAT }));   /* across the aisle from Gran, in the aisle seat (owner, 6 December 2026: on her bench at z -0.42 "Lady and boy bodies overlap. I cannot speak to both of them when they are so close") */
   people.push(person('mother', 'mother', 'The mother', rows[2], 0.5, -PI / 2, { anim: 'SitIdle', h: 1.35, seat: SEAT }));
-  const taken = (x, s, k) => (x === rows[4] && s < 0) || (x === rows[2] && s > 0 && k === 0) || ((x === rows[3] || x === rows[5]) && s > 0 && k === 1);
+  const taken = (x, s, k) => (x === rows[4]) || (x === rows[2] && s > 0) || ((x === rows[3] || x === rows[5]) && s > 0 && k === 1);   /* Gran's bench and Lloyd's across the aisle, the mother's bench, and the window places kept clear for the two looks */
   const crowd = crowd57(30, 33, [0, 0, 1, 1], { anims: ['SitIdle'], kids: 0.18 }); let ci = 0;
-  for (const x of rows) for (const s of [-1, 1]) for (const k of [0, 1]) { if (taken(x, s, k) || (Math.round(x * 10) + k + (s > 0 ? 1 : 0)) % 4 === 0) continue; const e = crowd[ci++]; Object.assign(e, { x, z: s * (k ? 0.9 : 0.5), ry: -PI / 2, anim: k ? 'SitIdle' : ['SitIdle', 'SitTalk'][ci % 2], seated: true, seat: SEAT, props: undefined }); extras.push(e); }   /* the wall's inner face is at 1.20 and a seated man's elbow reaches 33 to 34 cm to the side, so a window seat is 33 cm in from it (it was 30, and elbows went 4 cm into the wall). Not further in: two neighbours need 37 cm between them (?test=ambient, overlap), and the aisle seat cannot move nearer the aisle (story path) */
+  const sit = (e, x, z, talk) => { Object.assign(e, { x, z, ry: -PI / 2, anim: talk ? ['SitIdle', 'SitTalk'][ci % 2] : 'SitIdle', seated: true, seat: SEAT, props: undefined }); extras.push(e); };
+  /* who sits where (owner, 6 December 2026: two grown-ups 40 cm apart on one bench cut into each other, arm through arm and knee through knee; ?test=audit, auditBodyPairs):
+     a bench side holds one passenger, in the middle, or at the free end of a bench a story person shares. A grown-up with a child 43 cm away still cut arm into arm,
+     and the bench is 95 cm long. The wall's inner face is at 1.20 and a seated man's elbow reaches 33 cm to the side, so nobody sits further out than 0.87. */
+  for (const x of rows) for (const s of [-1, 1]) { const free = [0, 1].filter((k) => !taken(x, s, k) && (Math.round(x * 10) + k + (s > 0 ? 1 : 0)) % 4 !== 0); if (!free.length) continue;
+    const e = crowd[ci++]; sit(e, x, s * (free.length === 2 ? 0.7 : free[0] ? 0.87 : 0.5), true); }
   /* the two windows you look out of: a glazed sash in its frame that you let down into the wall (the look in main.js lowers it, 22 November 2026) */
   const glass = new THREE.MeshStandardMaterial({ color: 0xbfd2d8, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false }), sashes = [];
   for (const [wx, , side] of [[-2.5, 0.2, 1], [2.9, -0.2, -1]]) { const gap = [-4.26, -2.98, -1.7, -0.42, 0.86, 2.14, 3.42, 4.7].reduce((a, b) => (Math.abs(b - wx) < Math.abs(a - wx) ? b : a)), sh = grp(g, gap, 0, side * (W / 2)); sh.userData.noBatch = true;
     box(1.0, 0.9, 0.012, glass, 0, 1.47, 0, sh); for (const y of [1.04, 1.9]) box(1.0, 0.06, 0.04, dark, 0, y, 0, sh); for (const x of [-0.48, 0.48]) box(0.04, 0.9, 0.04, dark, x, 1.47, 0, sh); sh.userData.x = gap; sh.userData.side = side; sashes.push(sh); }
-  return { id: 'coach', group: g, walls, bounds: { x0: -4.8, x1: 4.8, z0: -0.28, z1: 0.28 }, start: { x: 4.3, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, lamp, ride: true, wheels: [], sashes,
+  /* what the lamp in your hand keeps out of (engine/viewmodel.js keepHeldOut): the end walls and doors, the side walls, and each bench's seat and back with their heights.
+     The walking walls above are whole benches to the ceiling; the lamp may hang over the aisle edge of a seat, but not into a wall, a bench back or a passenger. */
+  const heldWalls = [[-5.3, -1.4, -5.05, 1.4], [5.05, -1.4, 5.3, 1.4], [-5.3, -1.4, 5.3, -1.2], [-5.3, 1.2, 5.3, 1.4]];
+  for (const x of rows) for (const s of [-1, 1]) { const z0 = s * 0.78 - 0.475, z1 = s * 0.78 + 0.475; heldWalls.push([x - 0.25, z0, x + 0.25, z1, SEAT], [x + 0.24, z0, x + 0.3, z1, SEAT + 0.71]); }
+  walls.push([-5.3, -1.4, -5.05, 1.4], [5.05, -1.4, 5.3, 1.4]);   /* the end walls, so a follower or a check knows them (the bounds keep you 45 cm off the end doors: at 4.8 the door filled the whole view) */
+  return { id: 'coach', group: g, walls, heldWalls, bounds: { x0: -4.65, x1: 4.65, z0: -0.28, z1: 0.28 }, start: { x: 4.3, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, lamp, ride: true, wheels: [], sashes,
     spots: { seat: [rows[4], -0.25], windows: [[-2.5, 0.2, 1], [2.9, -0.2, -1]] }, tick: () => {} };
+}
+
+/* a child's sandcastle (owner, 6 December 2026: "that's not even a sandcastle, let's improve this"): built in three goes as you play (main.js, the castle look),
+   castle.userData.grow(k), k from 0 (only the bucket and spade on the sand) to 1:
+     to 1/3  a round base patted flat, and the moat dug round it, the dug sand heaped outside it
+     to 2/3  four bucket-shaped towers and a taller keep in the middle, each with a crenellated top (tipped out of the bucket upside down, so wider at the foot)
+     to 1    the walls between the towers, a dark doorway, a little red flag on the keep, two shells
+   Damp sand, a shade darker than the beach. One group: its parts are not compared with each other by the overlap audit. */
+function sandcastle(parent, x, z) {
+  const c = grp(parent, x, 0, z); c.userData.noBatch = true;
+  const wet = solid(0xc9ad78, 1), damp = solid(0xd4b986, 1), dug = solid(0xa48a5e, 1), stages = [[], [], []];
+  const crown = (r, y, n, part, ox = 0, oz = 0) => { for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2; const m = box(r * 0.55, 0.045, 0.05, damp, ox + Math.cos(a) * r * 0.82, y + 0.0225, oz + Math.sin(a) * r * 0.82, part); m.rotation.y = -a + PI / 2; } };
+  /* 1: the base and the moat */
+  const s1 = grp(c); stages[0].push(s1);
+  cyl(0.52, 0.6, 0.12, wet, 0, 0.06, 0, s1, 24);
+  const moat = mesh(new THREE.RingGeometry(0.585, 0.88, 32), solid(0x9a8058, 1), 0, 0.006, 0, s1); moat.rotation.x = -PI / 2;
+  const rim = mesh(new THREE.TorusGeometry(0.9, 0.05, 5, 28), dug, 0, 0.01, 0, s1); rim.rotation.x = PI / 2; rim.scale.z = 0.5;
+  /* 2: towers from the bucket, and the keep */
+  const s2 = grp(c); stages[1].push(s2); const T = 0.3;
+  for (const [tx, tz] of [[-T, -T], [T, -T], [-T, T], [T, T]]) { const t = grp(s2, tx, 0.12, tz); cyl(0.09, 0.115, 0.2, damp, 0, 0.1, 0, t, 14); crown(0.09, 0.2, 6, t); }
+  const keep = grp(s2, 0, 0.12, 0); cyl(0.12, 0.15, 0.3, damp, 0, 0.15, 0, keep, 16); crown(0.12, 0.3, 8, keep);
+  /* 3: the walls, the door, the flag and the shells */
+  const s3 = grp(c); stages[2].push(s3);
+  for (const [wx, wz, ry] of [[0, -T, 0], [0, T, 0], [-T, 0, PI / 2], [T, 0, PI / 2]]) { const w = grp(s3, wx, 0.12, wz); w.rotation.y = ry; box(0.42, 0.12, 0.07, wet, 0, 0.06, 0, w); for (let i = -1; i <= 1; i++) box(0.07, 0.04, 0.07, wet, i * 0.13, 0.14, 0, w); }
+  box(0.08, 0.08, 0.012, solid(0x5a4a34, 1), 0, 0.16, T + 0.04, s3);                                                 /* the doorway in the front wall */
+  cyl(0.005, 0.005, 0.26, solid(0x7a5a34, 0.8), 0, 0.12 + 0.3 + 0.13, 0, s3, 5);                                    /* a lolly stick for a flagpole, in the top of the keep */
+  const flag = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.12, -0.035), new THREE.Vector2(0, -0.07)])), new THREE.MeshStandardMaterial({ color: 0xd8342c, roughness: 0.8, side: THREE.DoubleSide }), 0.004, 0.12 + 0.3 + 0.26, 0, s3);
+  for (const [sx, sz, ry] of [[0.95, 0.4, 0.4], [-0.5, 1.0, 2.1]]) { const sh = mesh(new THREE.SphereGeometry(0.035, 8, 5, 0, PI * 2, 0, PI / 2), solid(0xf2dcc8, 0.6), sx, 0, sz, s3); sh.scale.set(1, 0.45, 1.25); sh.rotation.y = ry; }   /* two shells on the sand */
+  /* the bucket and spade, there from the start: a child's tin bucket, upside down from making the towers, and a wooden spade */
+  const kit = grp(c, 0.85, 0, 1.05); kit.rotation.y = 0.5;
+  const bk = grp(kit, 0, 0, 0); cyl(0.085, 0.11, 0.17, solid(0xe8b020, 0.5, 0.2), 0, 0.085, 0, bk, 16);   /* upside down, as it was left after the last tower: the open rim on the sand, the bottom up */
+  const hd = mesh(new THREE.TorusGeometry(0.115, 0.005, 4, 12, PI), solid(0xc8c8c0, 0.4, 0.6), 0, 0.006, 0, bk); hd.rotation.x = -PI / 2;   /* its wire handle fallen flat on the sand */
+  const sp = grp(kit, 0.32, 0.012, -0.05); sp.rotation.y = -0.4; cyl(0.011, 0.011, 0.4, solid(0x9a6a3a, 0.7), 0, 0, 0, sp, 6).rotation.z = PI / 2; box(0.11, 0.012, 0.13, solid(0xd84a2a, 0.5), -0.25, -0.006, 0, sp);
+  /* a striped towel and a heap of dug sand beside it, bright enough to see from where you arrive */
+  const towel = mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshStandardMaterial({ roughness: 0.95, map: cv(64, 128, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f4efe2' : '#d8402e'; x.fillRect(0, (i * h) / 8, w, h / 8); } }) }), -1.25, 0.008, 0.9, c); towel.rotation.set(-PI / 2, 0, 0.35);
+  const heap = mesh(new THREE.SphereGeometry(0.3, 12, 6, 0, PI * 2, 0, PI / 2), dug, 1.0, 0, -0.75, c); heap.scale.set(1, 0.45, 0.8);
+  const all = [s1, s2, s3];
+  const grow = (k) => all.forEach((part, i) => { const f = Math.max(0, Math.min(1, k * 3 - i)), e = f * f * (3 - 2 * f); part.visible = e > 0.01; part.scale.set(1, Math.max(0.01, e), 1); });
+  c.userData.grow = grow; grow(0); return c;
 }
 
 /* ============ a beach at Montego Bay ============ */
@@ -118,15 +171,16 @@ export function buildBeach() {
   const um = (x, z, c) => { const u = grp(g, x, 0, z); cyl(0.04, 0.04, 2.6, TM.woodDark, 0, 1.3, 0, u, 6); const top = mesh(new THREE.ConeGeometry(1.6, 0.6, 12), solid(c, 0.9), 0, 2.7, 0, u); const tw = plane(1.0, 1.7, solid(c === 0xd94a3a ? 0xf0e6c8 : 0xe9a04a, 1), 1.3, 0.02, 0.3, u); tw.rotation.x = -PI / 2; return u; };
   for (const [x, z, c] of [[-8, 9, 0xd94a3a], [10, 7, 0xf0c040], [-20, 4, 0x3a8ad9], [24, 11, 0xd94a3a], [-2, 11.4, 0x3ab07a]]) um(x, z, c);
   walls.push([-9.5, 7.8, -6.5, 10.2], [8.5, 5.8, 11.5, 8.2]);
-  const castle = grp(g, -12, 0, -4); castle.userData.noBatch = true; const mound = mesh(new THREE.ConeGeometry(1.2, 1.0, 10), solid(0xd6c394, 1), 0, 0.5, 0, castle); mound.scale.set(0.01, 0.01, 0.01); castle.userData.mound = mound;
-  const band = grp(g, 14, 0, 4); const box1 = box(0.5, 0.5, 0.5, TM.wood, 1.4, 0.25, 0.05, band); for (let i = 0; i < 4; i++) box(0.035, 0.012, 0.12, TM.steel, 1.25 + i * 0.1, 0.36, 0.33, band);   /* the rumba box: a wooden box you sit on, with metal keys on its front to pluck */
-  walls.push([15.1, 3.75, 15.7, 4.35]);
-  people.push(person('gran4', 'gran', 'Gran', 0, 7.8, PI, { h: 1.7, anim: 'ListenMusic' }));   /* PI: she faces the sea (north, -z). ListenMusic: "Gran taps her foot in the sand" while the mento band plays (docs/CAST_MOTION.md, actions match the words) */
+  const castle = sandcastle(g, -6, -3.2); walls.push([-7.5, -4.3, -4.9, -2.1]);   /* in plain view, ahead and a little left of where you arrive, with a bucket and spade by it (owner, 6 December 2026: "I had to walk to discover it") */
+  /* the rumba box (engine/instruments.js): a big wooden thumb piano, its player sits on its top and plucks the steel tongues on its front between his knees. It stands under him, turned his way (life.js seats him on it) */
+  const RB = { x: 15.4, z: 4.05, ry: -0.6 }, rumba = rumbaBox(); rumba.position.set(RB.x + Math.sin(RB.ry) * -0.04, 0, RB.z + Math.cos(RB.ry) * -0.04); rumba.rotation.y = RB.ry; g.add(rumba); rumba.userData.player = RB;
+  walls.push([14.8, 3.42, 16.06, 4.62]);   /* the rumba box, turned with its player */
+  people.push(person('gran4', 'gran', 'Gran', 1.2, 6.3, PI - 0.3, { h: 1.7, anim: 'Idle' }));   /* she faces the sea (north, -z), a little toward the band. 3.4 m from where you arrive, so she does not turn round on the spot as you come (a story person turns to you within 3.2 m). A calm Idle with her feet planted: ListenMusic swayed her and its feet slide about 12 cm a loop, and with the turn she was "sliding around and dancing on the beach" (owner, 6 December 2026) */
   const beachers = walkers(crowd57(14, 91, [-26, -14.5, 26, -9], { anims: ['Idle', 'Wave', 'Laugh', 'Cheer', 'Idle'], faceZ: PI, kids: 0.4 }), 4, [-34, -15.5, 34, 11], 0.7, 9); extras.push(...beachers);
   extras.push(...walkers(crowd57(10, 17, [-30, 2, 30, 12], { anims: ['Idle', 'Talk1', 'Laugh'], faceZ: PI * 0.5 }).filter(free(walls)), 6, [-34, -15.5, 34, 11], 0.7, 10));
   /* the mento band (a guitar, a banjo and a rumba box, its player sitting on it) is added in life.js with the clips they play */
-  return { id: 'beach', group: g, walls, bounds: { x0: -38, x1: 38, z0: -17, z1: 13 }, start: { x: 0, z: 9.5, yaw: PI * 0.04 }, people, extras, env: ENV.day, sea, castle, bandPos: [14, 4.2], seaTex: sea.material.map,
-    spots: { sea: [0, -16], castle: [-12, -2.6], band: [11.6, 4.2] }, tick: (dt, t) => { /* the sea moves itself (engine/sea.js) */ foam.position.z = -20.5 + Math.sin(t * 0.7) * 0.6; foam.material.opacity = 0.6 + Math.sin(t * 0.7) * 0.3; } };
+  return { id: 'beach', group: g, walls, bounds: { x0: -38, x1: 38, z0: -17, z1: 13 }, start: { x: 0, z: 9.5, yaw: PI * 0.04 }, people, extras, env: ENV.day, sea, castle, rumba, bandPos: [14, 4.2], seaTex: sea.material.map,
+    spots: { sea: [0, -16], castle: [-6, -1.6], band: [11.6, 4.2] }, tick: (dt, t) => { /* the sea moves itself (engine/sea.js) */ foam.position.z = -20.5 + Math.sin(t * 0.7) * 0.6; foam.material.opacity = 0.6 + Math.sin(t * 0.7) * 0.3; } };
 }
 
 /* ============ the crash site: the embankment, two coaches that stayed on the rails, and the wreck in the gully ============ */
@@ -148,11 +202,11 @@ export function buildCrash() {
   scatter(g, (i, rr) => (rr() < 0.3 ? palm(6 + rr() * 3, i) : tree(5 + rr() * 3, i)), 80, [-80, -60, 90, 70], [[-60, -30, 70, 36]], 41);
   g.add(hillRing(150, 14, 60, { seed: 8, base: [0.09, 0.16, 0.12] }));
   /* the calling place, a pipe, a fire and torches */
-  const lp = lampPost(3.4, true); lp.position.set(-6, 0, 15); g.add(lp); const tb = box(1.6, 0.8, 0.7, TM.wood, -6, 0.4, 16.2, g); walls.push([-6.9, 15.7, -5.1, 16.7]);
-  const sp = standpipe(); sp.position.set(26, 0, 8); g.add(sp); walls.push([25.4, 7.4, 26.6, 8.6]); const buckets = [[25.25, 8.85, 0.3], [24.85, 8.45, 1.9]].map(([x, z, r]) => { const b = bucket(); b.position.set(x, 0, z); b.rotation.y = r; b.userData.noBatch = true; b.userData.home = [x, z, r]; g.add(b); return b; });   /* two buckets by the pipe: you fill one and carry it to the nurse (engine/story.js createCarry) */
-  const fire = grp(g, -3, 0, 6); fire.userData.noBatch = true; for (let i = 0; i < 5; i++) { const lg = cyl(0.06, 0.06, 0.8, TM.woodDark, Math.cos(i * 1.26) * 0.25, 0.18, Math.sin(i * 1.26) * 0.25, fire, 5); lg.rotation.z = Math.cos(i * 1.26) * 0.8; lg.rotation.x = Math.sin(i * 1.26) * 0.8; }
+  const lp = lampPost(3.4, true); lp.position.set(-6, 0, 15); lp.userData.noBatch = true; g.add(lp);   /* left out of the batch: its lamp is put out in the morning (main.js crashMorning) */ const tb = box(1.6, 0.8, 0.7, TM.wood, -6, 0.4, 16.2, g); walls.push([-6.9, 15.7, -5.1, 16.7]);
+  const sp = standpipe(); sp.position.set(26, 0, 8); g.add(sp); walls.push([25.4, 7.4, 26.6, 8.6]); const buckets = [[25.25, 8.85, 0.3], [24.85, 8.45, 1.9]].map(([x, z, r]) => { const b = bucket(); b.position.set(x, 0, z); b.rotation.y = r; b.userData.noBatch = true; b.userData.home = [x, z, r]; g.add(b); return b; }); walls.push([24.3, 7.9, 25.8, 9.4]);   /* the two buckets by the pipe stand in a small solid patch: you fill one from beside it, not by walking through it */   /* two buckets by the pipe: you fill one and carry it to the nurse (engine/story.js createCarry) */
+  const fire = grp(g, -3, 0, 6); fire.userData.noBatch = true; walls.push([-3.78, 5.22, -2.22, 6.78]);   /* nobody walks through the fire, lit or cold */ for (let i = 0; i < 5; i++) { const lg = cyl(0.06, 0.06, 0.8, TM.woodDark, Math.cos(i * 1.26) * 0.25, 0.18, Math.sin(i * 1.26) * 0.25, fire, 5); lg.rotation.z = Math.cos(i * 1.26) * 0.8; lg.rotation.x = Math.sin(i * 1.26) * 0.8; }
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flame(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flame.scale.set(1.5, 2.0, 1); flame.position.y = 0.9; fire.add(flame);
-  const torches = []; for (const [x, z] of [[-10, 3], [0, 3.6], [12.5, 9.5], [-2, 12], [-14, 10], [8, 16]]) { const t = torch(); t.position.set(x, 0, z); t.userData.noBatch = true; g.add(t); torches.push(t); }
+  const torches = []; for (const [x, z] of [[-10, 3], [0, 3.6], [12.5, 9.5], [-2, 12], [-14, 10], [8, 16]]) { const t = torch(); t.position.set(x, 0, z); t.userData.noBatch = true; g.add(t); torches.push(t); walls.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]); }
   const l1 = new THREE.PointLight(0xffb060, 9, 24, 1.8); l1.position.set(-3, 2.2, 6); l1.userData.k = 1; g.add(l1); const l2 = new THREE.PointLight(0xffc880, 7, 22, 1.8); l2.position.set(-6, 3.4, 14); l2.userData.k = 1; g.add(l2);
   /* people */
   /* Gran's hand rests on Lloyd's shoulder (ComfortChild on her, ComfortTake on him): he stands 0.25 m to her right and 0.25 m in front */
@@ -172,7 +226,7 @@ export function buildCrash() {
   extras.push(...villagers(16, 61, [-14, 2.8, 22, 13], { faceZ: PI }).filter(free(walls)));
   extras.push(...villagers(3, 73, [-11, 17, -8, 19.6]).map((e) => ({ ...e, call: 'callA', lamp: false })), ...villagers(3, 74, [-1, 17.4, 2, 20]).map((e) => ({ ...e, call: 'callB', lamp: false })));   /* two groups at the calling place talk quietly */
   extras.push(...villagers(4, 83, [-30, -3.5, -21, -1.5], { faceZ: 0, lamp: 1 }).map((e) => ({ ...e, gully: true })));
-  return { id: 'crash', group: g, walls, bounds: { x0: -36, x1: 34, z0: 2.6, z1: 24 }, lifeBounds: { x0: -36, x1: 34, z0: -4, z1: 24 }, start: { x: 17, z: 5.8, yaw: PI * 0.5 + 0.2 }, people, extras, env: ENV.night, lights: [l1, l2], torches, flame, fire, coaches: [c0, c1], wreck, trucks: [t1, t2], buckets,
+  return { id: 'crash', group: g, walls, bounds: { x0: -36, x1: 34, z0: 2.6, z1: 24 }, lifeBounds: { x0: -36, x1: 34, z0: -4, z1: 24 }, start: { x: 17, z: 5.8, yaw: PI * 0.5 + 0.2 }, people, extras, env: ENV.night, lights: [l1, l2], torches, flame, fire, coaches: [c0, c1], wreck, trucks: [t1, t2], buckets, post: lp,
     spots: { pipe: [25.2, 9.4], nurse: [-3.1, 8.7], calling: [-6, 14.2], lamp: [-1, 13] }, tick: (dt, t) => { const f = 0.85 + Math.sin(t * 13) * 0.1 + Math.sin(t * 7.3) * 0.08; l1.intensity = 9 * f * l1.userData.k; l2.intensity = 7 * (0.9 + Math.sin(t * 9) * 0.1) * l2.userData.k; flame.scale.set(1.5 * f, 2.0 * f, 1); for (const t2 of torches) { const fl = t2.userData.flame; if (fl) { const s = 0.9 + Math.sin(t * 11 + t2.position.x) * 0.15; fl.scale.set(0.9 * s, 1.1 * s, 1); } } } };
 }
 
@@ -182,14 +236,10 @@ export function buildMemorial() {
   groundPlane(g, 0, 900, T.grass([200, 200], [82, 124, 58]));
   const tr = rails(120); tr.position.set(10, 0, 8); g.add(tr); const gr = [0x6a9a3a, 0x7aa844, 0x5a8a34];
   const rr = rng(3); for (let i = 0; i < 160; i++) { const c = mesh(new THREE.ConeGeometry(0.07, 0.5 + rr() * 0.7, 4), solid(gr[i % 3], 1), -45 + rr() * 110, 0.35, 8 + (rr() - 0.5) * 3.2, g); c.rotation.z = (rr() - 0.5) * 0.5; }   /* grass growing over the old track */
-  const pave = box(18, 0.06, 10, std(T.concrete([6, 3], [190, 186, 176]).clone(), 0.95), 4, 0.03, -6, g);
-  /* the monument: a long low wall of stone with a plaque, and a slab at its foot */
-  const stone = std(T.stone([140, 138, 130], [4, 1]).clone(), 0.9); const wallM = box(9, 2.0, 0.7, stone, 4, 1.0, -9.5, g); wallM.rotation.y = 0.06; box(9.6, 0.25, 1.3, solid(0x8a8880, 0.9), 4, 0.12, -9.4, g).rotation.y = 0.06;
-  const plaque = cv(512, 192, (x, w, h) => { x.fillStyle = '#2a2d30'; x.fillRect(0, 0, w, h); x.fillStyle = '#e6e0cc'; x.textAlign = 'center'; x.font = '700 36px Georgia, serif'; x.fillText('KENDAL', w / 2, 44); x.font = '24px Georgia, serif'; x.fillText('1 September 1957', w / 2, 80); x.font = 'italic 24px Georgia, serif'; x.fillText('We remember them', w / 2, 118);
-    x.fillStyle = 'rgba(230,224,204,0.45)'; for (let r = 0; r < 2; r++) for (let i = 0; i < 18; i++) x.fillRect(40 + i * 24, 140 + r * 18, 18, 3); });
-  plane(4.4, 1.65, std(plaque, 0.7), 4.0, 1.05, -9.12, g).rotation.y = 0.06; walls.push([-0.6, -10.2, 8.8, -8.7]);
-  /* a few dry leaves blown on to the step at the foot of the plaque: you brush them off when you read it (main.js) */
-  const leafM = solid(0x9a7438, 1), leaves = [[2.9, 0.05], [3.8, -0.1], [4.9, 0.08], [5.4, -0.05]].map(([x, dz], i) => { const l = mesh(new THREE.CircleGeometry(0.07, 6), leafM, x, 0.255, -8.95 + dz, g); l.rotation.set(-PI / 2, 0, i); l.scale.set(1, 1.7, 1); l.userData.noBatch = true; l.userData.home = l.position.clone(); return l; });
+  /* the paving round the monument: grey and charcoal pavers with terracotta-red bands, as in the owner's photographs (monument.js) */
+  const pt = pavers(); pt.repeat.set(23 / 4, 11 / 4); const pave = box(23, 0.06, 11, new THREE.MeshStandardMaterial({ map: pt, roughness: 0.9 }), 6.5, 0.03, -6.5, g);   /* covers the lawn's clear patch (decor.js), x -5 to 18, z -12 to -1; its top is at 6 cm, so the people standing on it are set on it (ground: PAVE) */
+  /* the Kendal Train Crash Monument (unveiled September 2025), modelled on the owner's photographs: monument.js */
+  const monument = buildMonument(g, walls), { leaves } = monument;
   const sb = grp(g, -8, 0, -4); for (const x of [-1.3, 1.3]) box(0.12, 2.4, 0.12, TM.woodDark, x, 1.2, 0, sb); const BOARD = ['A church excursion train came home from the sea.', 'It ran downhill and left the rails here.', 'Hundreds of people from Kendal came to help.'];
   const drawBoard = (x, w, h, lit) => { x.fillStyle = '#f1ead8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#25211b'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#25211b'; x.textAlign = 'center'; x.font = '700 38px Georgia, serif'; x.fillText('The Kendal Train Crash', w / 2, 56); x.font = '24px Georgia, serif'; x.fillText('1 September 1957', w / 2, 96); x.textAlign = 'left'; x.font = '20px Georgia, serif';
     for (const [i, t] of BOARD.entries()) { const a = Math.max(0, Math.min(1, lit - i)); if (a > 0 && a < 1) { x.fillStyle = 'rgba(240,196,90,' + (0.45 * (1 - Math.abs(a - 0.5) * 2)) + ')'; x.fillRect(28, 122 + i * 32, w - 56, 28); } x.fillStyle = 'rgba(37,33,27,' + (lit >= 9 ? 1 : 0.35 + 0.65 * a) + ')'; x.fillText(t, 36, 142 + i * 32); } };
@@ -199,10 +249,16 @@ export function buildMemorial() {
   plane(2.8, 1.4, std(bt, 0.8), 0, 1.7, 0.08, sb); walls.push([-9.6, -4.4, -6.4, -3.6]);
   scatter(g, (i, r) => (r() < 0.4 ? palm(6 + r() * 3, i) : tree(5 + r() * 3, i)), 60, [-70, -50, 70, 50], [[-30, -14, 30, 14]], 17); scatter(g, (i) => banana(i), 8, [14, -20, 30, -12], [], 7);
   g.add(hillRing(140, 14, 55, { seed: 10 })); roadStrip(g, -90, 90, 20, 6);
-  const b1 = bench(2.2); b1.position.set(14, 0, -3); b1.rotation.y = PI * 0.9; g.add(b1); walls.push([12.8, -3.9, 15.2, -2.1]);
-  people.push(person('joy', 'joy', 'Miss Joy', 0, -4.2, 0.1, { h: 1.7 }));
-  people.push(person('andre', 'andre', 'Andre', 7.5, -4.6, -0.3, { h: 1.55 }));
-  const kidc = [0xe4883a, 0x2f8a6a, 0xd9506a, 0x4a7ad9, 0xe8c040, 0x9a5ad9]; for (let i = 0; i < 6; i++) extras.push({ ...(i % 2 ? { base: 'girl', tint: { Shirt: kidc[i], Skirt: kidc[i], Belt: 0x2a3a5a, Ribbon: 0xf0ece0, Shoes: 0xf0ece0 } } : { base: 'boy', hat: false, tint: { Shirt: kidc[i], Breeches: [0x2a3a5a, 0x3a3a3a][(i >> 1) % 2], Shoes: 0xf0ece0 } }), scale: 0.72 + (i % 3) * 0.05, x: 2 + i * 1.1, z: -2.4 + (i % 2) * 0.8, ry: PI * 0.1, anim: ['Idle', 'Talk1', 'Idle', 'Laugh'][i % 4], skin: 0.9 + (i % 4) * 0.1 });
-  return { id: 'memorial', group: g, walls, bounds: { x0: -26, x1: 26, z0: -8, z1: 6 }, start: { x: 0, z: 4.6, yaw: 0 }, people, extras, env: ENV.day, flowerSpot: [4, -8.0], boardLit, leaves,
-    spots: { board: [-8, -2.8], wall: [4, -8.2], flower: [9.5, -7.6] }, tick: () => {} };
+  const b1 = bench(2.2); b1.position.set(15.4, 0.06, -3.4); b1.rotation.y = -1.45; g.add(b1); walls.push([14.6, -4.8, 16.2, -2.0]);   /* on the paving beside the way in, set back from it, its front to the path and the monument, so you see its seat (owner, 6 December 2026) */
+  people.push(person('joy', 'joy', 'Miss Joy', 0, -4.2, 0.1, { h: 1.7, ground: 0.06 }));
+  people.push(person('andre', 'andre', 'Andre', 7.5, -4.6, -0.3, { h: 1.55, ground: 0.06 }));
+  /* a school group (6 December 2026, owner: the girls looked alike, side by side): five children, mixed, each dressed differently, standing on the paving (ground 0.06; their feet had sunk into it) */
+  const KIDS = [{ base: 'boy', hat: false, tint: { Shirt: 0xf4f0e6, Breeches: 0x2a3a5a, Shoes: 0x1c1816 }, scale: 0.8, anim: 'Idle', skin: 0.95 },
+    { base: 'girl', tint: { Shirt: 0xf4f0e6, Skirt: 0x2a3a6a, Belt: 0x2a3a6a, Ribbon: 0x3a6ad9, Shoes: 0x1c1816 }, scale: 0.78, anim: 'Talk1', skin: 1.1 },
+    { base: 'boy', hat: false, tint: { Shirt: 0x2f8a6a, Breeches: 0x3a3a3a, Shoes: 0xf0ece0 }, scale: 0.74, anim: 'Idle', skin: 1.2 },
+    { base: 'girl_small', tint: { Shirt: 0xe8c040, Skirt: 0xe8c040, Belt: 0x8a5a2a, Ribbon: 0xd9506a, Shoes: 0xf0ece0 }, scale: 0.68, anim: 'Idle', skin: 0.9 },
+    { base: 'boy', hat: false, tint: { Shirt: 0xe4883a, Breeches: 0x2a3a5a, Shoes: 0x1c1816 }, scale: 0.84, anim: 'Laugh', skin: 1.0 }];
+  KIDS.forEach((k, i) => extras.push({ ...k, x: 9 + i * 1.4, z: -2.6 + (i % 2) * 0.9, ry: PI * 0.1, ground: 0.06 }));
+  return { id: 'memorial', group: g, walls, bounds: { x0: -26, x1: 26, z0: -8, z1: 6 }, start: { x: 0, z: 4.6, yaw: 0 }, people, extras, env: ENV.day, flowerSpot: [1.2, -7.6], boardLit, leaves, monument,
+    spots: { board: [-8, -2.8], wall: [1.4, -7.0], flower: [2.0, -6.9], basket: [1.2, -3.0] }, tick: () => {} };
 }

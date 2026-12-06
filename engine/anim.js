@@ -154,7 +154,11 @@ function idlePosture(c, source) {
   }
   idlePoses.set(source, { idle, values });
 }
-export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() : CL[name]; if (!src) return null; if (name === 'SitDrink' && !CL._sd) { CL._sd = THREE.AnimationUtils.subclip(src, 'SitDrink', 140, 455, 30); } if (name === 'SitDrink') src = CL._sd; const c = src.clone(); keepHips = keepHips || HIPS_Y.test(name);
+/* clips taken out of use (owner, 6 December 2026, of Mass Ezra in Kendal: "this idle pose where they are holding their hands like that looks stupid"). OldIdle is a
+   stooped old man with his hands held together at his chest, which rule 12 (people stand straight) already rules out. Every game that asks for it gets the plain
+   standing idle instead, so no list in any game has to change. */
+export const RETIRED = { OldIdle: 'Idle', WalkM2: 'WalkM' };   /* WalkM2: a man's walk with the arms held high and bent, which reads as carrying something (owner, 6 December 2026: "many people are walking and carrying nothing") */
+export function clipFor(name, keepHips) { if (RETIRED[name]) name = RETIRED[name]; let src = name === 'WalkM' ? walkM() : CL[name]; if (!src) return null; if (name === 'SitDrink' && !CL._sd) { CL._sd = THREE.AnimationUtils.subclip(src, 'SitDrink', 140, 455, 30); } if (name === 'SitDrink') src = CL._sd; const c = src.clone(); keepHips = keepHips || HIPS_Y.test(name);
   c.tracks = c.tracks.filter((t) => { if (t.name.endsWith('.scale')) return false; if (!t.name.endsWith('.position')) return true; if (!keepHips || !/Hips/.test(t.name)) return false;
     const v = t.values; let x0 = v[0], z0 = v[2]; if (SEATED.test(name) && CL.Idle) { const it = CL.Idle.tracks.find((k) => k.name === t.name); if (it) { x0 = it.values[0]; z0 = it.values[2]; } }   /* seated clips: keep the hips over the spot we put him, not where the clip wandered to */
  for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } return true; });   /* running stays in place; the game moves her */
@@ -372,6 +376,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
     cue(n, once, hold) { this.cued = n; try { this.play(n, once, hold); } finally { this.cued = null; } },   /* a clip from NOT_IDLE, played because the story asks for it */
     play(n, once, hold) { if (n && NOT_IDLE.has(n) && this.cued !== n) return;   /* never as filler (see NOT_IDLE) */
       if (n && HAND_TALK.test(n) && holdsInHand(m) && clipFor('Idle')) n = 'Idle';   /* a hand that holds a case or a basket does not wave it about */
+      if (n && EMPTY_HANDS[n] && !holdsAnything(m)) n = EMPTY_HANDS[n];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing") */
       const a = n ? this.get(n) : this.base; if (!a || a === this.cur) return;
       const weight = fadeFraction(a, mx.time), restarting = weight === 0, duration = a.getClip().duration;
       fading.delete(a);
@@ -422,6 +427,12 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    Only for a thing that hangs below the hand (grip() works that out from the handle's height, or takes hangs: true or false). A flag or a palm frond held up by its stick is
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
 export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake)/;   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
+/* clips that show something carried in the hands, and what an empty-handed body plays instead (head loads are not here: CarryHead* is played only with a load) */
+export const EMPTY_HANDS = { Carry: 'Walk', CarryBagWalk: 'Walk', CarryIdle: 'Idle', HoldWalk: 'Walk' };
+export function holdsAnything(m) {
+  const u = m.userData; if ((u.grips && u.grips.length) || (u.held && u.held.length) || u.steady) return true;
+  let f = false; m.traverse((o) => { if (!f && o.isBone && /Hand$/.test(o.name)) for (const c of o.children) if (!c.isBone) { f = true; break; } }); return f;
+}
 export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;
   a.reset().play(); a.time = Math.random() * a.getClip().duration; c.base.stop(); if (c.cur === c.base) c.cur = a; c.base = a; c.mx.update(0); }

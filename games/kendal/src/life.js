@@ -67,7 +67,7 @@ const PLACES = {
   },
   hill(P, people, extras) {   /* the banana harvest: two carriers walk bunches on their heads from the field gate to the far wagon */
     const c = [[{ ...LOOKS.worker45, skin: 1.08 }, [-4.2, 12.6], [-21.6, 0.9], [-17.9, 7.9]], [{ ...LOOKS.woman45, skin: 0.96 }, [8.6, 12.4], [-18.8, 0.8], [-17.3, 8.5]], [{ ...LOOKS.worker45, skin: 0.92, hat: false }, [-10.5, 12.2], [-20.2, 0.7], [-18.5, 7.3]]];   /* the last pair is a point they walk round by, clear of the mat of bunches */
-    for (const [look, from, to, via] of c) extras.push(at({ ...look, x: from[0], z: from[1], ry: PI, anim: 'Idle' }, 'errand', { from, to, via, walk: 'CarryHeadWalk', back: look.base === 'man_work' ? 'WalkM2' : 'Walk', idle: 'CarryHeadIdle', drop: true, pick: 'PickUp', load: 'bunch', wait: [2, 5] }));
+    for (const [look, from, to, via] of c) extras.push(at({ ...look, x: from[0], z: from[1], ry: PI, anim: 'Idle' }, 'errand', { from, to, via, walk: 'CarryHeadWalk', back: look.base === 'man_work' ? 'WalkM' : 'Walk', idle: 'CarryHeadIdle', drop: true, pick: 'PickUp', load: 'bunch', wait: [2, 5] }));
   },
   kingston57(P, people, extras) {   /* the platform: families chat, children play, people with cases walk along the train, others watch it */
     crowd(extras, { id: 'k57', seed: 57, area: [-50, 1.4, 42, 8.6], playArea: [-48, 1.6, 40, 8.4], watch: (e) => [e.x + 2, -3], react: ['Nod', 'Point', 'WaveSlow'], chat: 0.6, wander: 0.45, errand: (e, r) => [clampTo(e.x + (r() < 0.5 ? -10 : 10), -48, 40), clampTo(e.z + (r() - 0.5) * 2, 1.8, 8)] });
@@ -81,12 +81,13 @@ const PLACES = {
   },
   beach(P, people, extras) {   /* the beach: children play, people stroll and chat; a mento band plays and a few people sway to it */
     for (let i = extras.length - 1; i >= 0; i--) if (extras[i].band) extras.splice(i, 1);
-    extras.push({ ...LOOKS.clive, x: 13.0, z: 3.7, ry: 0.55, anim: 'PlayGuitar', props: [['Chest', 'guitar']], skin: 1, life: { kind: 'work', clip: 'PlayGuitar', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar2'] }, noSpread: true });
-    extras.push({ ...LOOKS.worker45, x: 14.6, z: 3.0, ry: 0.15, anim: 'PlayGuitar2', props: [['Chest', 'banjo']], skin: 0.95, life: { kind: 'work', clip: 'PlayGuitar2', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar'] }, noSpread: true });
-    extras.push({ ...LOOKS.muleteer, x: 15.4, z: 4.05, ry: -0.6, anim: 'PlayPiano', seat: 0.5, skin: 1.1, hat: 'Hat', life: { kind: 'sit', clips: ['PlayPiano'], every: [20, 40], prop: true } });   /* his instrument is the box he sits on */   /* the rumba box player sits on his box and plucks its keys */
+    /* both stand on PlayGuitar2 (PlayGuitar's deep knee bend read as a lunge); the arms are the engine's, on the instrument (engine/instruments.js) */
+    extras.push({ ...LOOKS.clive, x: 13.0, z: 3.7, ry: 0.55, anim: 'PlayGuitar2', props: [['Chest', 'guitar']], skin: 1, life: { kind: 'work', clip: 'PlayGuitar2', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar2'] }, noSpread: true });
+    extras.push({ ...LOOKS.worker45, x: 14.6, z: 3.0, ry: 0.15, anim: 'PlayGuitar2', props: [['Chest', 'banjo']], skin: 0.95, life: { kind: 'work', clip: 'PlayGuitar2', work: [30, 60], rest: [1, 2], idles: ['PlayGuitar2'] }, noSpread: true });
+    const RB = P.rumba.userData.player; extras.push({ ...LOOKS.muleteer, x: RB.x, z: RB.z, ry: RB.ry, anim: 'PlayPiano', seat: P.rumba.userData.top, play: { box: P.rumba }, skin: 1.1, hat: 'Hat', life: { kind: 'sit', clips: ['PlayPiano'], every: [20, 40], prop: true } });   /* seated on the rumba box (places2.js), leaning over its steel tongues (engine/instruments.js) */   /* his instrument is the box he sits on */   /* the rumba box player sits on his box and plucks its keys */
     const lis = [[12.4, 6.6], [13.6, 7.1], [14.9, 6.9], [16.2, 6.2], [17.0, 4.8]];
     const adults = extras.filter((e) => !e.life && !isKid(e) && !holds(e) && e.z > 0).slice(0, lis.length);
-    adults.forEach((e, i) => { e.x = lis[i][0]; e.z = lis[i][1]; at(e, 'watch', { at: [14.2, 3.6], idles: ['ListenMusic', 'ListenMusic', 'Idle'], react: ['Clap', 'Nod'], every: [6, 12] }); });
+    adults.forEach((e, i) => { e.x = lis[i][0]; e.z = lis[i][1]; at(e, 'watch', { at: [14.2, 3.6], idles: ['Idle', 'HappyIdle2', 'Idle'], react: ['Clap', 'Nod'], every: [6, 12] }); });   /* they nod and clap along. Not ListenMusic: its feet slide about 12 cm a loop (docs/CAST_MOTION.md) */
     crowd(extras, { id: 'beach', seed: 43, area: [-34, -15.5, 34, 11], playArea: [-30, -15.5, 30, -8], watch: [0, -22], react: ['Nod', 'Point', 'WaveSlow'], chat: 0.55, wander: 0.6 });
   },
   crash(P, people, extras) {   /* the long night (a sad scene): helpers with lamps fetch and carry, others watch over the wreck, survivors rest by the fire */
@@ -106,7 +107,7 @@ const PLACES = {
     extras.push(at({ ...LOOKS.worker45, hat: false, x: -9.2, z: 4.2, ry: 0.6, anim: 'HurtIdle', skin: 1.0, tint: { ...LOOKS.worker45.tint, Shirt: 0xb8b0a0 } }, 'wander', { pts: [[-9.2, 4.2], [-7.4, 4.9], [-8.6, 5.6]], walk: 'Walk', idles: ['HurtIdle'], sadIdles: ['HurtIdle'], speed: 0.55, pause: [5, 9], stay: true }));   /* a survivor who can walk, slowly, by the fire */
   },
   memorial(P, people, extras) {   /* a school group at the memorial (calm): they look at the monument, two talk quietly. They stand to one side, clear of the ways to Miss Joy, Andre, the monument and the flowers */
-    const spots = [[9.4, -2.0], [10.5, -1.3], [11.6, -2.1], [9.9, -0.4], [11.0, -0.1], [12.2, -0.9]];
+    const spots = [[9.2, -2.2], [10.5, -1.6], [11.7, -2.3], [12.9, -1.5], [10.4, -3.3]];   /* five children, spaced, on the paving (places2.js sets them on it) */
     extras.forEach((e, i) => { if (spots[i]) { e.x = spots[i][0]; e.z = spots[i][1]; e.ry = Math.atan2(4 - e.x, -9.5 - e.z); } if (i === 1 || i === 2) at(e, 'chat', { group: 'pupils', talks: ['Talk1', 'Talk2'], idles: ['Idle'] }); else at(e, 'watch', { at: [4, -9.5], idles: ['Idle', 'LookAround'], react: ['Nod', 'Point'], every: [5, 9] }); e.anim = 'Idle'; });
   },
 };

@@ -620,7 +620,7 @@ function clBones(P, i) { const g = P.o.geometry, si = g.attributes.skinIndex, sw
 /* dev only: tools/review/cloth-hide.mjs sets globalThis.__clHits to gather, for each body, the triangles of an inner layer that come out through their cover */
 function clHit(A, B, i, d, clip, bt) { const H = globalThis.__clHits, g = A.o.geometry, m = g.userData.model; if (!H || !m) return; H.push([m, A.o.name, B.name, A.samples[i * 3], A.samples[i * 3 + 1], A.samples[i * 3 + 2], +(d * 1000).toFixed(1), clip]);
   const P = globalThis.__clPush; if (!P) return;
-  if (!/^(Belt|ApronBand|Sash|Waistband)$/.test(B.name) && !(/^(Lapels|CoatNeck|Collar)$/.test(B.name) && clNeckSkin(A.o, A.samples[i * 3]))) return;   /* neck skin at a collar is never hidden (engine/clothfix.js hideCovered), so it is moved in too */   /* through a narrow band: the way and amount to move each point in, in the mesh's own units (engine/clothfix.js applyClothFixes), for tools/review/cloth-teeth.mjs */
+  if (!globalThis.__clPushAll && !/^(Belt|ApronBand|Sash|Waistband)$/.test(B.name) && !(/^(Lapels|CoatNeck|Collar)$/.test(B.name) && clNeckSkin(A.o, A.samples[i * 3]))) return;   /* __clPushAll (dev, tools/review/cloth-hide.mjs --push-all, 6 December 2026): every point is moved in, not hidden, so no triangle is left out and no hole can show when the cover is hidden or seen from another side */   /* neck skin at a collar is never hidden (engine/clothfix.js hideCovered), so it is moved in too */   /* through a narrow band: the way and amount to move each point in, in the mesh's own units (engine/clothfix.js applyClothFixes), for tools/review/cloth-teeth.mjs */
   const pa = g.attributes.position, na = g.attributes.normal, rest = g.userData.clRest, I = g.index.array; if (!na || !rest) return;
   const a = I[0], b = I[1], da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), f = da ? Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]) / da : 1;
   const L = ((P[m] ||= {})[A.o.name] ||= {});
@@ -747,3 +747,50 @@ export function auditWindowCover(group) {
 }
 /* for tools/review/people-seen: the pieces of a body as the cloth check names them, and their layer (0 skin ... 12 hats; -1 not listed) */
 export { clParts as clothParts, clRank as clothRank };
+
+/* Seated neighbours that cut into each other (owner, 6 December 2026, Kendal's night coach: "Lady and boy bodies overlap"; Gran's arm went into Lloyd's
+   shoulder on one bench, and the overlap check, which only asks that two seated people be 40 cm apart, passed them at 41 cm). Each posed body becomes
+   a few capsules on its bones (the trunk from hips to neck, the head, each upper arm, forearm, thigh and shin), sized to the body; two people whose
+   capsules cut more than 2 cm into each other are reported. list: [{ id, body }] of posed bodies (seated or standing), in one place. */
+const PAIR_BONES = [['Hips', 'Neck', 0.13], ['Neck', 'Head', 0.07], ['Head', 'HeadTop_End', 0.095], ['LeftArm', 'LeftForeArm', 0.05], ['LeftForeArm', 'LeftHand', 0.042], ['RightArm', 'RightForeArm', 0.05], ['RightForeArm', 'RightHand', 0.042],
+  ['LeftUpLeg', 'LeftLeg', 0.07], ['LeftLeg', 'LeftFoot', 0.05], ['RightUpLeg', 'RightLeg', 0.07], ['RightLeg', 'RightFoot', 0.05]];
+function capsulesOf(body) {
+  body.updateMatrixWorld(true); const bone = {}; body.traverse((o) => { if (o.isBone && /^mixamorig/.test(o.name) && !bone[o.name.slice(9)]) bone[o.name.slice(9)] = o; });
+  const s = (body.scale && body.scale.y) || 1, out = [];
+  for (const [a, b, r] of PAIR_BONES) { const A = bone[a], B = bone[b]; if (!A) continue;
+    const pa = A.getWorldPosition(new THREE.Vector3()); let pb; if (B) pb = B.getWorldPosition(new THREE.Vector3()); else if (b === 'HeadTop_End') pb = pa.clone().add(new THREE.Vector3(0, 0.12 * s, 0)); else continue;
+    out.push([pa, pb, r * s, a]); }
+  return out;
+}
+function segSeg(p1, q1, p2, q2) {   /* the least distance between two segments in space */
+  const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2), a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r); let s = 0, t = 0;
+  if (a <= 1e-9 && e <= 1e-9) return r.length();
+  if (a <= 1e-9) t = Math.max(0, Math.min(1, f / e)); else { const c = d1.dot(r); if (e <= 1e-9) s = Math.max(0, Math.min(1, -c / a)); else { const b = d1.dot(d2), den = a * e - b * b; s = den > 1e-9 ? Math.max(0, Math.min(1, (b * f - c * e) / den)) : 0; t = (b * s + f) / e; if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)); } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)); } } }
+  return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t));
+}
+export function auditBodyPairs(list, { deep = 0.02 } = {}) {
+  const caps = list.map((n) => ({ id: n.id, c: capsulesOf(n.body), at: n.body.getWorldPosition(new THREE.Vector3()) })), out = [];
+  for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) { const A = caps[i], B = caps[j]; if (A.at.distanceTo(B.at) > 2) continue; let worst = 0, what = '';
+    for (const [a0, a1, ra, na] of A.c) for (const [b0, b1, rb, nb] of B.c) { const cut = ra + rb - segSeg(a0, a1, b0, b1); if (cut > worst) { worst = cut; what = na + ' and ' + nb; } }
+    if (worst > deep) out.push(`${A.id} and ${B.id} cut into each other by ${(worst * 100).toFixed(0)} cm (${what}): seat them further apart`); }
+  return out;
+}
+
+/* Floor props in the way (owner, 6 December 2026, Kendal's coach: "This bag is in the way, and I am walking right through it"): a small thing standing on the
+   floor (a bag, a hamper, a crate: an object of the place's group, not its own fabric, under 2.5 m across and 0.08 to 1.6 m high) whose footprint the player
+   can walk into: a point of it lies within the player's radius of somewhere the player may stand (inside the bounds, outside every walking wall and every
+   keep-out circle [x, z, r]). Put it out of the way, or give it a walking wall. place: { snap, walls, bounds, keepOut, r, all }
+   By default it judges only a narrow place (a carriage aisle or a corridor, under 3 m across one way), where a thing on the floor blocks the only way through.
+   all: true judges open ground too; on 6 December 2026 that found 66 such things in Kendal's open places (hampers, sacks, crates, hibiscus bushes) still to sort. */
+export function auditInTheWay({ snap, walls = [], bounds, keepOut = [], r = 0.2, all = false }) {
+  if (!snap || !bounds) return []; if (!all && bounds.x1 - bounds.x0 >= 3 && bounds.z1 - bounds.z0 >= 3) return []; const tops = new Map();
+  for (const m of snap) { if (m.loose || m.skinned || m.card || m.unlit || m.veg) continue; const t = tops.get(m.top) || { b: new THREE.Box3(), name: m.name, n: 0 }; t.b.union(m.b); t.n++; tops.set(m.top, t); }
+  const free = (x, z) => x >= bounds.x0 && x <= bounds.x1 && z >= bounds.z0 && z <= bounds.z1 && !walls.some((w) => x > w[0] && x < w[2] && z > w[1] && z < w[3]) && !keepOut.some((k) => Math.hypot(x - k[0], z - k[1]) < k[2]);
+  const out = [];
+  for (const t of tops.values()) { const b = t.b, sx = b.max.x - b.min.x, sz = b.max.z - b.min.z, sy = b.max.y - b.min.y;
+    if (b.min.y > 0.1 || sy < 0.08 || sy > 1.6 || Math.max(sx, sz) > 2.5) continue;
+    const x0 = b.min.x + 0.03, x1 = b.max.x - 0.03, z0 = b.min.z + 0.03, z1 = b.max.z - 0.03; if (x1 <= x0 || z1 <= z0) continue; let hit = null;
+    for (let x = x0 - r; x <= x1 + r && !hit; x += 0.05) for (let z = z0 - r; z <= z1 + r && !hit; z += 0.05) { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1); if (Math.hypot(dx, dz) < r && free(x, z)) hit = [x, z]; }
+    if (hit) out.push(`a ${sx.toFixed(2)} x ${sy.toFixed(2)} x ${sz.toFixed(2)} m thing on the floor at (${((b.min.x + b.max.x) / 2).toFixed(2)},${((b.min.z + b.max.z) / 2).toFixed(2)})${t.name ? ' (' + t.name + ')' : ''} is in the way: the player can walk into it from (${hit[0].toFixed(2)},${hit[1].toFixed(2)}). Move it out of the way or give it a walking wall`); }
+  return out;
+}
