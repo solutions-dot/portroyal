@@ -22,6 +22,8 @@ The other modules, each covered below: `perf.js`, `joinbody.js`, `batch.js` and 
 
 The title buttons do not jump when loading ends (`shared/title.css`): Chapters keeps its place from the first frame and fades in, Start is wide enough for its loading and ready words, and the loading bar and note keep their lines.
 
+No flicker while a game loads (owner, 6 December 2026: "the screen flickers on load ... check the other games for the load flicker too"). Every game showed the title first in a stand-in font and then jumped to its own, and the 3D view popped in behind it (bare sky, then the scene). `shared/loadfade.js`, copied into each game by the build and loaded in each page's `<head>` straight after the fonts stylesheet, fixes both the same way in every game: the title waits, hidden, until the fonts its own text uses are in (2.5 s at most) and fades in once; the 3D view stays hidden until the Start button turns on and WebGL has drawn a real frame, then fades in once (30 s at most). The styles are in `shared/title.css`. It is skipped for automated runs (`?test=`, `?shot=`, Playwright) so the checks see the page at once; `?loadfade=1` turns it on for a recorded check. A new game gets it from `games/_template/`; `tests/loadfade.mjs` fails a page without it or with its own copy.
+
 ## engine/tap.js: tap a person to talk (19 November 2026)
 
 `pickPerson(camera, people, cx, cy, { near, maxDist })` returns the person under a tap, by their on-screen band from feet to head (never thinner than a finger), the nearest to the camera when several overlap. No ray goes through the body. Port Royal, Windrush, Selassie and Tivoli use it; the other games had their own tap before.

@@ -56,8 +56,7 @@ const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
 const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
 soundPref('portroyal-sound');
-setTimeout(() => canvas.classList.remove('wait'), 25000);   /* never left hidden if the harbour is slow */
-onLoadFail((n) => { canvas.classList.remove('wait'); $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
+onLoadFail((n) => { window.__stageShow?.(); $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 
 /* ---------- story content: plain words first, more detail behind "Dig deeper" ---------- */
 const JOURNAL = [
@@ -1337,7 +1336,7 @@ async function loadAll() {
   await stage(['tex_harbour', 'merchant', 'sloop'], (f) => { $('bar').style.width = Math.round(f * 100) + '%'; });
   await decodeTex();
   for (const k of ['merchant', 'sloop']) { shipsM[k] = prep(window.__got[k].scene); shipsM[k].traverse((o) => { if (o.isMesh && (o.material.name === 'Rope' || o.material.name === 'Tar')) { o.material.fog = false; o.material.color.multiplyScalar(0.55); o.material.needsUpdate = true; }   /* ropes stay dark against the sky instead of fading into pale dashes in the haze */ if (o.isMesh && o.material.name === 'Flag') { const q = o.geometry.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { f[i * 3] = q.getX(i); f[i * 3 + 1] = q.getY(i); f[i * 3 + 2] = q.getZ(i); } const p = new THREE.BufferAttribute(f, 3); o.geometry.setAttribute('position', p); o.updateMatrixWorld(true); const sc = o.getWorldScale(new THREE.Vector3()), u = o.geometry.attributes.uv, uv = { getX: (i) => u.getX(i) }; flagsM.push({ p, base: f.slice(), uv, k: 1 / ((sc.z || 1) / (shipsM[k].scale.z || 1)), ky: 1 / ((sc.y || 1) / (shipsM[k].scale.y || 1)) }); o.frustumCulled = false; } }); }
-  buildHarbour(); setTimeout(() => canvas.classList.remove('wait'), 120);   /* shown once the harbour has drawn: before, the sky alone popped in, then the ships (the flicker on load) */ $('start').disabled = false; $('tchap').hidden = false;   /* with Start and Exit, all three buttons appear together (the chapter list says Loading until the town is built) */ $('start').textContent = hasSave ? 'Continue' : 'Start'; $('savenote').hidden = !hasSave; $('loadnote').hidden = true;
+  buildHarbour(); $('start').disabled = false; $('tchap').hidden = false;   /* with Start and Exit, all three buttons appear together (the chapter list says Loading until the town is built) */ $('start').textContent = hasSave ? 'Continue' : 'Start'; $('savenote').hidden = !hasSave; $('loadnote').hidden = true;
   // stage 2: the town streams in while you walk the pier
   await stage(['tex_town', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'abba', 'kofi', 'sailor', 'benning', 'anims']);
   await decodeTex(); for (const k in window.__tex) window.__tex[k] = '';
