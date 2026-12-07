@@ -460,7 +460,7 @@ function gut() {
   /* the soldiers come up the track (the scene of 18 October), and at night lead men away down it with a lantern (19 October) */
   for (let i = 0; i < 4; i++) crowd(Q, "mb_soldier", 4.0 + (i % 2) * 1.2, 11.8 + Math.floor(i / 2) * 1.6, Math.PI, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [51, 51], march: true, uniform: "soldiers" });
   /* three soldiers with torches (the burning film: they light the chapel, then Mr Bogle's house and Hannah's) */
-  for (let i = 0; i < 3; i++) crowd(Q, "mb_soldier", 3.4 + i, 11 + i * 0.6, Math.PI, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], burn: i, uniform: "soldiers", held: "torch" });
+  for (let i = 0; i < 3; i++) crowd(Q, "mb_soldier", 8.0 + i * 1.2, 13.2, Math.PI, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], burn: i, uniform: "soldiers", held: "torch" });
   crowd(Q, "mb_soldier", -10.0, -11.0, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 0, uniform: "soldiers" });
   crowd(Q, "mb_man", -11.4, -11.0, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 1 });
   crowd(Q, "mb_man2", -10.0, -9.5, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 2 });
@@ -658,8 +658,8 @@ function gut() {
      (owner, 7 December 2026: the look said "a drum, then a shell, men marching" and showed men standing about). */
   const MARCHERS = ["mb_man", "mb_man2", "mb_oldman", "mb_oldman", "mb_townman", "mb_man"],
     DR = { x0: 10.6, front: -4.8, len: 3.7, gap: 1.5, speed: 1.3, halt: 1.2 };
-  for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3), DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });
-  crowd(Q, "mb_man2", 13.9, -4.5, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "drum" });
+  for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3) * 1.2, DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });
+  crowd(Q, "mb_man2", 13.9, -2.9, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "drum" });
   crowd(Q, "mb_man", 13.9, -1.6, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "shell" });   /* in shirtsleeves, not the townsman in a suit (owner, 7 December 2026) */
   /* a drum on a strap at the waist: a small barrel with hide at the top, rope lacing and two hoops */
   const drumProp = () => {
@@ -681,10 +681,10 @@ function gut() {
   const DRILL_LEG = DR.len / DR.speed, DRILL_PER = 2 * (DRILL_LEG + DR.halt);
   const drillPose = (i, T) => {
     const p = ((T % DRILL_PER) + DRILL_PER) % DRILL_PER, z0 = DR.front - Math.floor(i / 3) * DR.gap;
-    if (p < DRILL_LEG) return [DR.x0 + (i % 3), z0 + p * DR.speed, 0, true];
-    if (p < DRILL_LEG + DR.halt) return [DR.x0 + (i % 3), z0 + DR.len, Math.PI * span((p - DRILL_LEG) / DR.halt, 0.15, 0.85), false];
-    if (p < 2 * DRILL_LEG + DR.halt) return [DR.x0 + (i % 3), z0 + DR.len - (p - DRILL_LEG - DR.halt) * DR.speed, Math.PI, true];
-    return [DR.x0 + (i % 3), z0, Math.PI * (1 - span((p - 2 * DRILL_LEG - DR.halt) / DR.halt, 0.15, 0.85)), false];
+    if (p < DRILL_LEG) return [DR.x0 + (i % 3) * 1.2, z0 + p * DR.speed, 0, true];
+    if (p < DRILL_LEG + DR.halt) return [DR.x0 + (i % 3) * 1.2, z0 + DR.len, Math.PI * span((p - DRILL_LEG) / DR.halt, 0.15, 0.85), false];
+    if (p < 2 * DRILL_LEG + DR.halt) return [DR.x0 + (i % 3) * 1.2, z0 + DR.len - (p - DRILL_LEG - DR.halt) * DR.speed, Math.PI, true];
+    return [DR.x0 + (i % 3) * 1.2, z0, Math.PI * (1 - span((p - 2 * DRILL_LEG - DR.halt) / DR.halt, 0.15, 0.85)), false];
   };
   let drillOn = false, drillBeat = 0;
   const drillStep = (T) => {
@@ -810,7 +810,7 @@ function bay() {
     bk.traverse((o) => (o.userData.noBatch = true));
     marketBits.push(bk);
   }
-  marketBits.push(add(Q, marketShed(8, 4, { stalls: 3 }), -16, -2.4));
+  marketBits.push(add(Q, dyn(marketShed(8, 4, { stalls: 3 })), -16, -2.4));   /* dyn: kept out of static batching so the 2026 scene can hide it */
   for (let i = 0; i <= 3; i++) for (const s of [-1, 1]) wall(Q, -20 + i * 2.667, -2.4 + s * 2, 0.3, 0.3);
   for (let i = 0; i < 3; i++) wall(Q, -18.67 + i * 2.667, -2.8, 2.1, 1.4);
   point(Q, "stall", -11.6, 6.0, "the stall");
@@ -875,6 +875,7 @@ function bay() {
   const falls = (i, row, col) => col === 4 && (row === 0 || row === 1);
   const SHOUT = ["Yell", "Angry", "Yell", "Cheer", "Angry"];   /* Argue put the hands on the hips and read as flirting (owner, 7 December 2026) */
   const SCHOOL = [-18, -5.0];   /* the school-house door, where the torch is put to it */
+  let igniteAt = 38;   /* when the torch carrier reaches the school-house door (riot film) */
   Q.films.riot = (t, Q) => {
     const crowdN = (Q.extras || []).filter((n) => n.riot),
       vol = (Q.extras || []).filter((n) => n.vol);
@@ -932,7 +933,8 @@ function bay() {
            front of the Parade to the school-house with a torch (owner, 7 December 2026: "someone sets the school-house alight (we dont see it)") */
         const tgt = i === 3 ? SCHOOL : [-4 + col * 2 + (row % 2) * 0.6, -4.6 - row * 0.25],
           dist = Math.hypot(tgt[0] - home[0], tgt[1] - home[1]), speed = i === 3 ? 3.4 : 3.0,
-          k = Math.min(1, Math.max(0, (t - 31 - (i === 3 ? 2.6 : (i % 5) * 0.12)) * speed / dist));
+          k = Math.min(1, Math.max(0, (t - 31 - (i === 3 ? 0.6 : (i % 5) * 0.12)) * speed / dist));
+        if (i === 3) igniteAt = 31.6 + dist / speed;   /* the fire starts when the torch reaches the door */
         p = along2(home, tgt, k);
         const moving = k > 0 && k < 1;
         clip = moving ? "Run" : i === 3 ? "Yell" : SHOUT[(i + col) % SHOUT.length];
@@ -942,7 +944,7 @@ function bay() {
           if (act) act.timeScale = Math.max(0.6, Math.min(1.3, speed / 3.6));
         }
         const torch = n.m.userData.held?.[0]?.obj;
-        if (torch?.userData.flame) torch.userData.flame.visible = t > 33.5;
+        if (torch?.userData.flame) torch.userData.flame.visible = t > 31.5;
       }
       n.x = p[0];
       n.z = p[1];
@@ -971,7 +973,7 @@ function bay() {
     volley.visible = t > 27.4 && t < 34;
     if (volley.visible) volley.userData.tick(t * 0.6);
     volley.position.y = 1.4 + Math.max(0, t - 27.4) * 0.15;
-    fireS.userData.setLevel(t > 37.4 ? Math.min(0.9, (t - 37.4) / 2.6) : 0);   /* the torch meets the door at 37.4 s */
+    fireS.userData.setLevel(t > igniteAt ? Math.min(0.9, (t - igniteAt) / 2.6) : 0);   /* the torch meets the door (igniteAt, set from the runner's route) */
     fireC.userData.setLevel(t > 41.8 ? Math.min(1, (t - 41.8) / 3.4) : 0);   /* already catching as its caption comes */
     const want = t > 40 ? DUSK : LATE;
     if (Q.light !== want) {

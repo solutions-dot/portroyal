@@ -50,18 +50,17 @@ export function ruinNow() {
     box(w, h * 0.9, 0.5, lime([5, 3]), x, h * 0.45, Z - 7.5, g);
   };
   const hole = (x, y, w, h, z, { shutter = false } = {}) => {
-    const t = 0.3, zz = z + 0.27;
-    box(w, h, 0.06, DARK_ROOM, x, y, zz - 0.2, g);
-    box(t, h + t, 0.18, red, x - w / 2 - t / 2, y, zz - 0.14, g);
-    box(t, h + t, 0.18, red, x + w / 2 + t / 2, y, zz - 0.14, g);
-    box(w + t * 2, t, 0.18, red, x, y + h / 2 + t / 2, zz - 0.14, g);
-    box(w + t * 2, t * 0.8, 0.2, red, x, y - h / 2 - t * 0.4, zz - 0.13, g);
+    /* the wall's front face is at z + 0.25: everything of the opening sits in front of it (a review found these inside the wall, so no window showed) */
+    const F = z + 0.25, t = 0.3;
+    box(w, h, 0.06, DARK_ROOM, x, y, F + 0.03, g);
+    box(t, h + t, 0.12, red, x - w / 2 - t / 2, y, F + 0.06, g);
+    box(t, h + t, 0.12, red, x + w / 2 + t / 2, y, F + 0.06, g);
+    box(w + t * 2, t, 0.12, red, x, y + h / 2 + t / 2, F + 0.06, g);
+    box(w + t * 2, t * 0.8, 0.16, red, x, y - h / 2 - t * 0.4, F + 0.08, g);
     if (shutter) {   /* a white louvred shutter in the opening */
-      box(w * 0.85, h * 0.9, 0.05, solid(0xf0eee8, 0.7), x, y, zz - 0.1, g);
-      for (let i = 0; i < 12; i++) box(w * 0.8, 0.012, 0.055, solid(0xc4c0b6, 0.8), x, y - h * 0.4 + i * (h * 0.8 / 11), zz - 0.07, g);
+      box(w * 0.85, h * 0.9, 0.05, solid(0xf0eee8, 0.7), x, y, F + 0.09, g);
+      for (let i = 0; i < 12; i++) box(w * 0.8, 0.012, 0.055, solid(0xc4c0b6, 0.8), x, y - h * 0.4 + i * (h * 0.8 / 11), F + 0.125, g);
     }
-    const sootM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: 0.3, depthWrite: false });
-    plane(w * 1.1, h * 0.7, sootM, x, y + h * 0.9, zz - 0.02, g).userData.noAudit = true;
   };
   wing(-6.6, 7.4, 6.6);
   wing(6.6, 7.4, 6.4);

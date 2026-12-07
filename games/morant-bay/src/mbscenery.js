@@ -289,7 +289,7 @@ export function courthouse({ w = 22, d = 9, h = 4.6, arches = 7, state = "whole"
     inner = burnt ? solid(0x221d18, 1) : solid(0x6a5e4e, 1);
   const D = 2.4;   /* the depth of the arcade in front of the rooms */
   box(w + 0.6, 0.45, d + 0.6, std(T.stone([170, 164, 150], [6, 2]), 1), 0, 0.225, 0, g);   /* the stone platform, three steps up */
-  for (let i = 0; i < 3; i++) box(w * 0.3, 0.15, 0.4, std(T.stone([176, 170, 156], [3, 1]), 1), 0, 0.075 + i * 0.15, d / 2 + 0.3 + (2 - i) * 0.4 - 0.4, g);
+  for (let i = 0; i < 3; i++) box(w * 0.3, 0.15, 0.4, std(T.stone([176, 170, 156], [3, 1]), 1), 0, 0.079 + i * 0.15, d / 2 + 0.3 + (2 - i) * 0.4 - 0.4, g);
   box(w, h, 0.3, inner, 0, 0.45 + h / 2, d / 2 - D, g);   /* the inner wall behind the arcade */
   for (const [len, z] of [[w, -d / 2]]) box(len, h, 0.4, wallM, 0, 0.45 + h / 2, z, g);
   for (const s of [-1, 1]) box(0.4, h, d, wallM, (s * w) / 2, 0.45 + h / 2, 0, g);
