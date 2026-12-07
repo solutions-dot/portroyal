@@ -317,7 +317,7 @@ export function courthouse({ w = 22, d = 9, h = 4.6, arches = 7, state = "whole"
      board shutters), with the dark room behind. They were flat black squares (owner, 29 November 2026, film review) */
   const leafM = burnt ? CHAR : W.WM.wood, zf = d / 2 - D + 0.15;
   for (let i = 0; i < arches; i++) {
-    const x = -w / 2 + (i + 0.5) * span, door = !(i % 2), ow = door ? 1.4 : 1.1, oh = door ? 2.5 : 1.3, cy = 0.45 + (door ? 1.25 : 1.9);
+    const x = -w / 2 + (i + 0.5) * span, door = !(i % 2), ow = door ? 1.4 : 1.1, oh = door ? 2.5 : 1.3, cy = (burnt ? 0.457 : 0.454) + (door ? 1.25 : 1.9);
     room(g, x, cy, zf, ow, oh);   /* the room beyond, dim but not black */
     casing(g, x, cy, zf, ow, oh, trim, 0.14, 0.11);   /* the frame stands proud of the wall */
     if (door) box(ow + 0.3, 0.1, 0.46, std(T.stone([176, 170, 156], [3, 1]), 1), x, 0.5, zf + 0.23, g);   /* the doorstep */
