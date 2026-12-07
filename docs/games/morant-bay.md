@@ -195,3 +195,13 @@ The mule is the shared rigged mule (`engine/mule.js`, Quaternius, CC0); its foot
 - The court-house has frames, sills, and panelled doors and battened shutters opened back against the wall (they were black squares); the market film's camera clears the guard's head.
 - Stony Gut's clay walls are `engine/house-detail.js` `daubTex`; the cooking fires light the ground round them (`engine/flame.js` `firePool`).
 - A darker look for the night meeting (stages 30 to 34) only.
+
+## 7 December 2026 (playtest pass)
+
+- **Back in 2026 (`src/modern.js`).** The ruin is rebuilt from the owner's two photographs and the sources below: a plastered shell with a red-brick porch of two arches over a plain front, a stair up each side with an iron rail, a dark arched basement door, a JNHT-style plaque, and a sign "NOTICE / THE STATUE / PAUL BOGLE HAS / BEEN REMOVED FOR / REPAIRS". The market sheds are gone and the street is a modern one (road, kerb, poles and wires, a Hiace van, shops with no words on their signs). **Sources:** the Jamaica National Heritage Trust lists the ruin as a site, and the museum design was reported "far advanced" in October 2023 (2015 to 2023 reports only). No report was found of fencing, scaffolding or the statue returning, so none is shown. **Not sourced:** the window shape and the arches of the 1865 building are not described in any text found; the openings are plain and framed. The proclamation text was not found either (see the notice below).
+- **Notice on the flagpole (step 63).** The ring and the paper are at the flagpole on the Parade (`steps.js` `notice`). The paper reads: Martial Law, Proclamation, "Martial law in the County of Surrey, Kingston excepted, 13 October 1865, for thirty days, by the Governor". These are summary facts from the Commission's report, not the printed wording.
+- **Sammy** now speaks with the voice Aiden (`tools/audio/morant-bay-cast.mjs`); the clips keep their stems.
+- **Burning film** is told in order: soldiers with torches come up the track and light the chapel, Mr Bogle's house and Hannah's house (`BURN_AT` in `places.js`), then night and lanterns, and men led away south. The torch is a shared `props.js` prop (`held: "torch"`).
+- **Dawn film** (Bogle and Gordon hanged, never shown) has a lower, more dramatic camera. **Soldiers film:** you peek past the corner of the house, Gran walks round to stand beside you and pulls you back (last shot).
+- **Cave:** Gran and Sammy follow you to the cave (`engine/follow.js`), stage 54 to 55.
+- **Not done yet:** a real procession on the east road, riot crowd variety, a better dig and the broken yam hill, spring pond water, King's House detail, and the placard wording of the Queen's Advice (no sourced text found; do not invent it).

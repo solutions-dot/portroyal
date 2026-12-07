@@ -796,7 +796,7 @@ export function bananaLoad() {
 /* a wide round market basket for carrying on the head, heaped with produce and covered at one side by a cloth. Its origin is the middle of its bottom. */
 /* a market woman's basket heaped with produce (engine/produce.js: each fruit its own piece, piled on the basket's floor, after Port Royal's market).
    St Thomas markets sold provisions: yams, plantains, oranges, limes, mangoes, ackee. c tints the weave. */
-const FILLS = [["orange", "lime"], ["yam"], ["mango", "orange"], ["lime", "ackee"]];
+const FILLS = [["orange", "lime"], ["yam"], ["plantain"], ["orange"], ["pepper", "lime"]];   /* October, so no mangoes or ackee: those are off season; the shapes are the engine's (engine/produce.js) */
 let basketN = 0;
 export function marketBasket(c = 0xb08a48, fill = null) {
   const k = basketN++;

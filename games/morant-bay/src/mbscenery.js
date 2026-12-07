@@ -47,6 +47,27 @@ function thatchRoof(w, d, h, rise, g, over = 0.5) {
   return m;
 }
 
+/* The doors and windows of every building here were flat black rectangles (owner, 7 December 2026: "should these doors and windows show more
+   definition"). An opening now has a deep casing (jambs, lintel, sill) standing proud of the wall, a dim room behind it that is not black (a
+   warm dark wall, a paler floor band and a glow from a far window), and, for a window, glass in a sash with bars. */
+const ROOM_A = new THREE.MeshBasicMaterial({ color: 0x2b2118 }),
+  ROOM_B = new THREE.MeshBasicMaterial({ color: 0x4a3b2a }),
+  GLASS = new THREE.MeshStandardMaterial({ color: 0x2c3a44, roughness: 0.15, metalness: 0.2 });
+function casing(g, x, cy, z, ow, oh, M, depth = 0.12, bar = 0.09) {
+  for (const sx of [-1, 1]) box(bar, oh + bar, depth, M, x + sx * (ow / 2 + bar / 2), cy, z + depth / 2, g);
+  box(ow + 2 * bar + 0.06, bar, depth + 0.04, M, x, cy + oh / 2 + bar / 2, z + depth / 2 + 0.02, g);   /* the lintel */
+  box(ow + 2 * bar + 0.12, 0.06, depth + 0.1, M, x, cy - oh / 2 - 0.03, z + (depth + 0.1) / 2, g);   /* the sill */
+}
+function room(g, x, cy, z, ow, oh) {
+  box(ow, oh, 0.04, ROOM_A, x, cy, z, g);
+  box(ow * 0.5, oh * 0.5, 0.02, ROOM_B, x + ow * 0.12, cy + oh * 0.08, z + 0.03, g);   /* the light of a far window on the back wall */
+  box(ow, Math.min(0.14, oh * 0.1), 0.02, ROOM_B, x, cy - oh / 2 + 0.07, z + 0.03, g);   /* the floor, paler */
+}
+function sash(g, x, cy, z, ow, oh, M) {   /* glass in a window with a cross of bars */
+  box(ow, oh, 0.03, GLASS, x, cy, z, g);
+  box(0.035, oh, 0.05, M, x, cy, z + 0.03, g);
+  for (const f of [-1 / 6, 1 / 6]) box(ow, 0.03, 0.05, M, x, cy + oh * f * 1.5, z + 0.03, g);
+}
 /* a country house of wattle and daub: one or two rooms, a thatched roof, a plank door and a window with a board shutter.
    burnt: the roof gone, the walls blackened and broken down, the door posts charred (after the soldiers came, 19 October 1865) */
 export function wattleHouse(w = 4.6, d = 3.4, { h = 2.1, seed = 1, burnt = false, open = 1.1 } = {}) {
@@ -56,14 +77,24 @@ export function wattleHouse(w = 4.6, d = 3.4, { h = 2.1, seed = 1, burnt = false
     box(w, h, d, DAUB(), 0, h / 2, 0, g);
     for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) cyl(0.08, 0.09, h + 0.1, DARKW, x, h / 2 + 0.05, z, g, 6);
     thatchRoof(w, d, h, 1.7 + r() * 0.3, g);
-    box(0.86, 1.75, 0.06, W.WM.dark, w * 0.18, 0.875, d / 2 + 0.01, g);
+    room(g, w * 0.18, 0.875, d / 2 + 0.01, 0.86, 1.75);
+    casing(g, w * 0.18, 0.875, d / 2, 0.86, 1.75, DARKW);
+    box(1.0, 0.07, 0.3, solid(0x7a6a52, 1), w * 0.18, 0.035, d / 2 + 0.15, g);   /* the door step */
     const leaf = box(0.84, 1.72, 0.05, WOOD, w * 0.18 + 0.42, 0.87, d / 2 + 0.03, g);
     leaf.geometry.translate(0.42, 0, 0);
     leaf.position.x = w * 0.18 - 0.42;
     leaf.rotation.y = -open;
     g.userData.door = leaf;
-    box(0.5, 0.46, 0.06, W.WM.dark, -w * 0.25, 1.25, d / 2 + 0.01, g);
-    box(0.5, 0.46, 0.04, WOOD, -w * 0.25 - 0.44, 1.25, d / 2 + 0.05, g).rotation.y = 0.15;
+    for (const k of [0.21, 0.42, 0.63]) for (const pz of [0.027, -0.027]) box(0.012, 1.7, 0.008, DARKW, k, 0, pz, leaf);   /* the plank seams */
+    for (const py of [-0.6, 0.6]) {
+      box(0.84, 0.08, 0.012, DARKW, 0.42, py, 0.03, leaf);   /* the ledges across the planks */
+      box(0.1, 0.03, 0.02, solid(0x2a2a2c, 0.5), 0.05, py, 0.036, leaf);   /* the hinge straps */
+    }
+    room(g, -w * 0.25, 1.25, d / 2 + 0.01, 0.5, 0.46);
+    casing(g, -w * 0.25, 1.25, d / 2, 0.5, 0.46, DARKW, 0.1, 0.07);
+    const shut = box(0.5, 0.46, 0.04, WOOD, -w * 0.25 - 0.44, 1.25, d / 2 + 0.05, g);
+    shut.rotation.y = 0.15;
+    for (const k of [-0.12, 0.12]) box(0.5, 0.025, 0.012, DARKW, 0, k, 0.025, shut);   /* battens on the shutter */
     box(w + 0.1, 0.18, d + 0.1, solid(0x6e5c46, 1), 0, 0.09, 0, g);   /* the beaten earth footing */
   } else {
     const wallM = solid(0x4a3f34, 1);
@@ -287,14 +318,14 @@ export function courthouse({ w = 22, d = 9, h = 4.6, arches = 7, state = "whole"
   const leafM = burnt ? CHAR : W.WM.wood, zf = d / 2 - D + 0.15;
   for (let i = 0; i < arches; i++) {
     const x = -w / 2 + (i + 0.5) * span, door = !(i % 2), ow = door ? 1.4 : 1.1, oh = door ? 2.5 : 1.3, cy = 0.45 + (door ? 1.25 : 1.9);
-    box(ow, oh, 0.05, W.WM.dark, x, cy, zf, g);   /* the dark room beyond */
-    for (const sx of [-1, 1]) box(0.1, oh + 0.1, 0.09, trim, x + sx * (ow / 2 + 0.05), cy, zf + 0.04, g);   /* the frame */
-    box(ow + 0.3, 0.1, 0.09, trim, x, cy + oh / 2 + 0.05, zf + 0.04, g);
-    if (!door) box(ow + 0.24, 0.07, 0.16, trim, x, cy - oh / 2 - 0.03, zf + 0.07, g);   /* the sill */
+    room(g, x, cy, zf, ow, oh);   /* the room beyond, dim but not black */
+    casing(g, x, cy, zf, ow, oh, trim, 0.14, 0.11);   /* the frame stands proud of the wall */
+    if (door) box(ow + 0.3, 0.1, 0.46, std(T.stone([176, 170, 156], [3, 1]), 1), x, 0.5, zf + 0.23, g);   /* the doorstep */
+    else sash(g, x, cy, zf + 0.04, ow, oh, trim);   /* glass and bars in the window */
     for (const sx of [-1, 1]) {   /* the leaves, opened back against the wall either side */
       const lf = box(ow / 2, oh - 0.04, 0.05, leafM, 0, 0, 0, g); lf.geometry.translate(-sx * ow / 4, 0, 0);
       lf.position.set(x + sx * (ow / 2 + 0.1), cy, zf + 0.08); lf.rotation.y = Math.PI + sx * 0.22;   /* swung right round, lying back against the wall beside the opening */
-      if (door) for (const py of [-0.55, 0.45]) for (const pz of [0.03, -0.03]) box(ow / 2 - 0.16, 0.6, 0.02, trim, -sx * ow / 4, py, pz, lf);   /* two raised panels on each face of each door leaf */
+      if (door) for (const py of [-0.55, 0.45]) for (const pz of [0.03, -0.03]) box(ow / 2 - 0.16, 0.6, 0.02, W.WM.dark2 || solid(0x9a764c, 0.9), -sx * ow / 4, py, pz, lf);   /* two raised panels on each face of each door leaf */
       else for (let k = 0; k < 4; k++) for (const pz of [0.03, -0.03]) box(ow / 2 - 0.08, 0.025, 0.02, trim, -sx * ow / 4, -oh / 2 + 0.2 + k * (oh - 0.4) / 3, pz, lf);   /* battens across each shutter */
     }
   }
@@ -326,8 +357,15 @@ export function schoolhouse(w = 9, d = 6, { burnt = false } = {}) {
   const boards = std(T.plank([150, 120, 88], 6, [3, 1], true), 0.95);
   box(w + 0.3, 0.5, d + 0.3, std(T.stone([168, 160, 146], [4, 2]), 1), 0, 0.25, 0, g);
   box(w, h, d, boards, 0, 0.5 + h / 2, 0, g);
-  for (let i = 0; i < 4; i++) box(0.8, 1.2, 0.05, W.WM.dark, -w / 2 + 1.4 + i * 2.1, 2.3, d / 2 + 0.01, g);
-  box(1.0, 2.1, 0.05, W.WM.dark, 0, 1.55, d / 2 + 0.02, g);
+  const sTrim = solid(0xd8ceb4, 0.95);
+  for (let i = 0; i < 4; i++) {
+    room(g, -w / 2 + 1.4 + i * 2.1, 2.3, d / 2 + 0.01, 0.8, 1.2);
+    casing(g, -w / 2 + 1.4 + i * 2.1, 2.3, d / 2, 0.8, 1.2, sTrim, 0.08, 0.07);
+    sash(g, -w / 2 + 1.4 + i * 2.1, 2.3, d / 2 + 0.03, 0.8, 1.2, sTrim);
+  }
+  room(g, 0, 1.55, d / 2 + 0.02, 1.0, 2.1);
+  casing(g, 0, 1.55, d / 2, 1.0, 2.1, sTrim, 0.1, 0.09);
+  box(1.3, 0.1, 0.4, std(T.stone([176, 170, 156], [3, 1]), 1), 0, 0.55, d / 2 + 0.2, g);   /* the doorstep */
   const rf = hipRoofS(w + 0.4, d + 0.4, 2.0, 0.4);
   rf.position.y = 0.5 + h;
   g.add(rf);

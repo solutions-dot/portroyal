@@ -351,46 +351,6 @@
   "emotion": "sad",
   "speed": 0.9
  },
- "burning-3_5": {
-  "text": "Smoke over the chapel.",
-  "caption": "Smoke over the chapel.",
-  "film": "burning",
-  "t": 3.5,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "burning-8": {
-  "text": "The chapel roof falls in.",
-  "caption": "The chapel roof falls in.",
-  "film": "burning",
-  "t": 8,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "burning-11_5": {
-  "text": "Then Mister Bogle's house. Then yours.",
-  "caption": "Then Mr Bogle's house. Then yours.",
-  "film": "burning",
-  "t": 11.5,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "burning-23": {
-  "text": "Night. Lanterns on the path.",
-  "caption": "Night. Lanterns on the path.",
-  "film": "burning",
-  "t": 23,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "burning-27": {
-  "text": "Soldiers lead men away. One wears a hat like Papa's.",
-  "caption": "Soldiers lead men away. One wears a hat like Papa's.",
-  "film": "burning",
-  "t": 27,
-  "emotion": "sad",
-  "speed": 0.9
- },
  "courts-0": {
   "text": "Morant Bay, late October eighteen sixty-five.",
   "caption": "Morant Bay, late October 1865.",
@@ -518,5 +478,61 @@
   "t": 24,
   "emotion": "content",
   "speed": 0.95
+ },
+ "burning-4": {
+  "text": "The soldiers are hunting Paul Bogle. They come with torches.",
+  "caption": "The soldiers are hunting Paul Bogle. They come with torches.",
+  "film": "burning",
+  "t": 4,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-10": {
+  "text": "They set fire to the chapel.",
+  "caption": "They set fire to the chapel.",
+  "film": "burning",
+  "t": 10,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-16_5": {
+  "text": "The chapel roof falls in.",
+  "caption": "The chapel roof falls in.",
+  "film": "burning",
+  "t": 16.5,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-20_5": {
+  "text": "Then Mister Bogle's house.",
+  "caption": "Then Mr Bogle's house.",
+  "film": "burning",
+  "t": 20.5,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-25": {
+  "text": "Then yours.",
+  "caption": "Then yours.",
+  "film": "burning",
+  "t": 25,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-31": {
+  "text": "Night. Lanterns on the path.",
+  "caption": "Night. Lanterns on the path.",
+  "film": "burning",
+  "t": 31,
+  "emotion": "sad",
+  "speed": 0.9
+ },
+ "burning-35": {
+  "text": "Soldiers lead men away. One wears a hat like Papa's.",
+  "caption": "Soldiers lead men away. One wears a hat like Papa's.",
+  "film": "burning",
+  "t": 35,
+  "emotion": "sad",
+  "speed": 0.9
  }
 }

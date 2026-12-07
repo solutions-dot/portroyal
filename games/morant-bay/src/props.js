@@ -67,6 +67,46 @@ export function watch(gold = false) {
   for (let i = 0; i < 5; i++) mesh(new THREE.TorusGeometry(0.006, 0.0018, 4, 8), m, 0.004 * (i % 2), 0.003, -0.042 - i * 0.011, g).rotation.x = Math.PI / 2;
   return g;
 }
+/* a conch shell, blown like a horn: a cream spiral, the apex (cut off, where it is blown) toward the mouth and the pink lip outward. Held in the
+   right hand and tilted up, as a person holds it to blow (the Report speaks of men drilling "with drum and shells", p.13) */
+export function conch() {
+  const g = grp(), shell = grp();
+  const cream = solid(0xe4cdb4, 0.55), pink = solid(0xe2927c, 0.5);
+  const body = cyl(0.075, 0.014, 0.24, cream, 0.01, 0, 0, shell, 12);
+  body.rotation.z = Math.PI / 2;   /* wide end at -x, apex at +x */
+  const sh = mesh(new THREE.SphereGeometry(0.082, 12, 8), solid(0xdcc3a8, 0.55), -0.07, 0, 0, shell);
+  sh.scale.set(1, 0.92, 0.92);
+  sh.userData.rests = true;
+  const lip = mesh(new THREE.TorusGeometry(0.052, 0.017, 6, 12), pink, -0.13, 0, 0, shell);
+  lip.rotation.y = Math.PI / 2;
+  lip.userData.rests = true;
+  for (let k = 0; k < 3; k++) {
+    const r = mesh(new THREE.TorusGeometry(0.06 - k * 0.012, 0.007, 4, 12), cream, -0.03 + k * 0.045, 0, 0, shell);
+    r.rotation.y = Math.PI / 2;
+    r.userData.rests = true;   /* the ridges of the spiral */
+  }
+  shell.rotation.z = 0.9;   /* the apex up toward the mouth */
+  g.userData.apex = [0.13, 0, 0];   /* the end that is blown (engine/instruments.js blowHorn) */
+  g.userData.hold = [-0.02, -0.05, 0];
+  g.add(shell);
+  return g;
+}
+/* a burning brand: a stick with a rag head and a flame (the school-house was set alight on 11 October 1865, Report p.12). userData.flame is the flame, shown
+   and hidden by the film that carries it. */
+export function torch() {
+  const g = grp();
+  cyl(0.018, 0.024, 0.62, WOOD_DARK, 0, 0.31, 0, g, 6);
+  cyl(0.04, 0.03, 0.14, solid(0x2a1c10, 1), 0, 0.64, 0, g, 8);   /* the rag head, charred */
+  const fl = grp();
+  const cone = mesh(new THREE.ConeGeometry(0.06, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xff9a2a, transparent: true, opacity: 0.9 }), 0, 0.1, 0, fl);
+  cone.userData.noAudit = true;
+  const core = mesh(new THREE.ConeGeometry(0.03, 0.14, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a }), 0, 0.06, 0, fl);
+  core.userData.noAudit = true;
+  fl.position.y = 0.7;
+  g.add(fl);
+  g.userData.flame = fl;
+  return g;
+}
 /* a long gun of the time: a flintlock musket, plain */
 export function musket() {
   const g = grp();
@@ -165,6 +205,7 @@ export function held(kind) {
     return { obj, handleY: obj.userData.handleY || 0.49, scale: 0.9, lift: 0.3, straighten: 0.85, label: "pail" };
   }
   if (kind === "musket") return { obj: rifleMusket(), handleY: 0.8, scale: 1, lift: 0.04, straighten: 0.95, label: "rifle-musket" };
+  if (kind === "torch") return { obj: dynamic(torch()), handleY: 0.3, scale: 1, lift: 0.5, straighten: 0.4, label: "torch" };
   if (kind === "staff") return { obj: dynamic(staff()), handleY: 1.0, scale: 1, lift: 0.5, straighten: 0.4, label: "staff" };
   if (kind === "ledger") return { obj: ledger(), handleY: 0.06, scale: 1, lift: 0.36, straighten: 0.3, label: "ledger" };
   return null;

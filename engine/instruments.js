@@ -280,3 +280,33 @@ export function playInstrument(model, item, { box = null, tempo = 118 } = {}) {
   if (kind === 'guitar' || kind === 'banjo') { item.userData.fretPush = (item.userData.fretPush || 0) + 0.006 * s; reach(model); }   /* and a little more, for the breath of the idle clip under it */
   return item;
 }
+
+/* blowHorn(model, item): a person holds a horn or a conch shell to the mouth with the right hand and blows (owner, 7 December 2026: the Morant Bay look
+   said "a shell, blown like a horn" and nobody held one). item is built with its apex (the end that is blown) at the local point item.userData.apex
+   (default [0.13, 0, 0]) and its body along -x, away from the mouth. It rides on the head, a hand's width in front of the face and tipped a little
+   up; the right hand closes round it a few centimetres behind the opening, the elbow down and out, every frame after the mixer (a gripTick
+   { reach, bones } entry, as playInstrument). The left arm is left as the clip has it. Every game may use it: the abeng, a bugle, a shell. */
+export function blowHorn(model, item) {
+  const head = bone(model, 'Head'); if (!head) return null;
+  model.updateMatrixWorld(true);
+  const s = model.scale.x || 1, q = wq(model), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize(), up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(-1, 0, 0).applyQuaternion(q).setY(0).normalize();
+  const apex = new THREE.Vector3(...(item.userData.apex || [0.13, 0, 0]));
+  const dir = fw.clone().multiplyScalar(0.94).addScaledVector(up, 0.34).normalize();   /* the way the horn points: forward, tipped up */
+  const xAxis = dir.clone().negate(), zAxis = new THREE.Vector3().crossVectors(xAxis, up).normalize(), yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+  item.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis)); item.scale.setScalar(s);
+  const mouth = wp(head).addScaledVector(fw, 0.1 * s).addScaledVector(up, 0.0 * s);   /* the lips: a little in front of the head bone, which sits at the base of the skull */
+  item.position.copy(mouth).sub(apex.clone().multiplyScalar(s).applyQuaternion(item.quaternion));
+  item.updateMatrixWorld(true); head.attach(item);
+  const hold = new THREE.Vector3(...(item.userData.hold || [0.0, -0.04, 0]));
+  const reach = (m) => {
+    item.updateMatrixWorld(true);
+    const T = hold.clone().applyMatrix4(item.matrixWorld), mq = wq(m), F = new THREE.Vector3(0, 0, 1).applyQuaternion(mq), R = new THREE.Vector3(-1, 0, 0).applyQuaternion(mq);
+    const pole = R.clone().multiplyScalar(0.7).addScaledVector(up, -1).addScaledVector(F, -0.25).normalize();
+    handTo(m, 'Right', T, pole, up.clone().negate().addScaledVector(R, -0.3).normalize());
+    relaxHand(m, 'Right', 0.8, { fist: true });
+  };
+  const g = { reach, bones: armBones(model) };
+  (model.userData.grips = model.userData.grips || []).push(g); model.userData.horn = item;
+  reach(model);
+  return item;
+}
