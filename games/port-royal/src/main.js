@@ -20,6 +20,7 @@ import { mergeGeometries as mergeG } from 'three/addons/utils/BufferGeometryUtil
 import { rowBoat, rowStroke, dugOut } from '../../../engine/boats.js';
 import { createDialogueCast } from '../../../engine/gesture.js';   /* each line's gesture and the listener's reaction match its mood (docs/CAST_MOTION.md) */
 import { CL, mixers, grounded, HIPS_Y, setFallbackClip, loadClips, seamLoop, clipFor, animate, groundFeet, strideOf, topSpeed, rateCap, lookBegin, lookEnd, tickVisible } from '../../../engine/anim.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the later chapters' clips (engine/laterclips.js) */
 import { jointTurnLimiter } from '../../../engine/bone-pose.js';
 import { AU, soundPref, setSound, audioInit, out, gullCry, stepSound, crackle, chirp, cue, setG, tone, noiseHit, shipCreak, hammer, clink, uiSound, BED_RANGE, bedTest } from '../../../engine/audio.js';
 import { exitReady, exitsReset } from '../../../engine/story.js';
@@ -363,7 +364,13 @@ function buildHarbour() {
   crate(19.0, 0, 3.85, 0.7, 0.1); crate(19.8, 0, 3.95, 0.7, -0.15); crate(19.4, 0.7, 3.9, 0.55, 0.3);   /* the stack Kofi carries crates from */
   for (const [x, z, k] of [[20.45, -6.0, 0], [21.2, -6.1, 0], [20.75, -6.95, 1], [20.85, -7.95, 2], [21.0, -5.25, 3]]) { if (k === 0) cask(x, 0, z); else if (k === 1) crate(x, 0, z, 0.72, x); else if (k === 2) cask(x, 0, z, true); else sack(x, 0, z, 1); }   /* cargo on the far side of the harbour corner, by the water, so the way along the houses to the sand spit and Fort Charles stays open (it was shut, found by ?test=audit) */
   for (const [x, z, k] of [[18.55, 21.15, 0], [19.45, 21.2, 1], [20.35, 21.1, 0], [18.6, 20.4, 3], [21.2, 21.05, 0], [19.45, 21.2, 4]]) { if (k === 0) cask(x, 0, z); else if (k === 1) crate(x, 0, z, 0.72, x); else if (k === 3) sack(x, 0, z, 1); else sack(x, 0.72, z, 0.8); }   /* barrels in front of the beached boat, closing the gap between the boat and the wall (the street mouth stays clear); none cut into the boat or each other (?test=audit) */
-  streetProps.push(...scene.children.slice(nStreet)); for (const pr of streetProps) if (pr.position.x > SHORE + 12.5 && pr.position.x < SHORE + 16.5 && Math.abs(pr.position.z) < 2.5) PIER_FLOAT.push({ m: pr, y: pr.position.y, drop: 0.6, ph: pr.position.x });   /* the pier's crates float when the deck is under */
+  streetProps.push(...scene.children.slice(nStreet)); for (const pr of streetProps) if (pr.position.x > SHORE + 12.5 && pr.position.x < SHORE + 16.5 && Math.abs(pr.position.z) < 2.5) PIER_FLOAT.push({ m: pr, y: pr.position.y, x: pr.position.x, drop: 0.6, ph: pr.position.x });   /* the pier's crates float when the deck is under */
+  { /* crates that touch (a stack, two side by side) float as one raft: one bob and one roll about the raft's own foot, so they never sink into each other.
+       Each bobbing on its own, two neighbours rode 4 cm into each other at some moments, and the sea audit caught it or not by when it looked (7 December 2026) */
+    const bx = PIER_FLOAT.map((f) => new THREE.Box3().setFromObject(f.m).expandByScalar(0.06)), raft = PIER_FLOAT.map((_, i) => i), top = (i) => (raft[i] === i ? i : (raft[i] = top(raft[i])));
+    for (let i = 0; i < bx.length; i++) for (let j = 0; j < i; j++) if (bx[i].intersectsBox(bx[j])) raft[top(i)] = top(j);
+    const foot = {}; PIER_FLOAT.forEach((f, i) => { const r = top(i), b = bx[i]; const o = foot[r] || (foot[r] = { x: 0, y: Infinity, n: 0 }); o.x += (b.min.x + b.max.x) / 2; o.n++; o.y = Math.min(o.y, b.min.y + 0.06); });
+    PIER_FLOAT.forEach((f, i) => { const o = foot[top(i)]; f.px = o.x / o.n; f.py = o.y; f.dx = f.x - f.px; f.dy = f.y - f.py; f.ph = PIER_FLOAT[top(i)].x; }); }
   // a boat drawn up on the sand, with oars, and nets drying on a rack
   { const boat = rowBoat({ L: 4.6, beam: 1.5, depth: 0.62, wood: std(plankTex([112, 92, 70], 6, 1, 1)), timber: std(plankTex([92, 72, 52], 1, 1, 1)), oars: 'shipped', rudder: false });   /* a clinker-built harbour boat (engine/boats.js): the rudder is unshipped while she is on the sand */
     boat.position.set(SHORE - 2.6, 0.07, 22.4); boat.rotation.set(0.12, 0.08, 0.015);   /* drawn up across the end of the beach strip: the edge of the town. Resting on her keel and leaning on her bilge (rotation.x), near level end to end: pitched 7 degrees, the stern sank 22 cm into flat sand and the bow hung in the air */ scene.add(boat); DEVBOATS.beached = boat; }
@@ -771,7 +778,7 @@ function npcTalk(n) { const seen = state.ch.seen || (state.ch.seen = {}); const 
 function startConvo(c, end) { uiSound('tap'); convo = c; convoEnd = end; busy = true; keys.clear(); $('talk').hidden = true; $('hint').hidden = true; $('goal').hidden = true; $('dialogue').hidden = false; state.step = 0; showStep(); }
 $('next').onclick = advance;
 /* Abba comes in at the warehouse door and walks across to you at the desk, then turns to face you (owner, 6 December 2026: "let abba walk up to me by the desk"): she used to appear by the door and wait there */
-let floatT = 0; TICKS.push((dt) => { floatT += dt; const on = state.place === 'sea' && Q.ruin; for (const f of PIER_FLOAT) { if (on) { f.m.position.y = f.y - f.drop + Math.sin(floatT * 1.4 + f.ph) * 0.05; f.m.rotation.z = Math.sin(floatT * 0.9 + f.ph * 2) * 0.05; } else if (f.on) { f.m.position.y = f.y; f.m.rotation.z = 0; } f.on = on; } });   /* what was left on the pier rides the water instead of hanging over it (owner, 6 December 2026) */
+let floatT = 0; TICKS.push((dt) => { floatT += dt; const on = state.place === 'sea' && Q.ruin; for (const f of PIER_FLOAT) { if (on) { const a = Math.sin(floatT * 0.9 + f.ph * 2) * 0.05, c = Math.cos(a), sn = Math.sin(a), fy = f.py - f.drop + 0.08 + Math.sin(floatT * 1.4 + f.ph) * 0.05;   /* the bob rides above the sunken deck, never down through it: at its lowest, with the roll, a corner still clears it (it dipped 5 cm into the deck before) */ f.m.position.x = f.px + f.dx * c - f.dy * sn; f.m.position.y = fy + f.dx * sn + f.dy * c; f.m.rotation.z = a; } else if (f.on) { f.m.position.x = f.x; f.m.position.y = f.y; f.m.rotation.z = 0; } f.on = on; } });   /* each raft rolls about its own foot (see PIER_FLOAT above) */   /* what was left on the pier rides the water instead of hanging over it (owner, 6 December 2026) */
 TICKS.push((dt) => { if (!W.walk) return; if (state.place !== 'ware' || !abba.visible) { W.walk = false; return; }
   const ac = abba.userData.anim, dx = state.x - ABBA.x, dz = state.z - ABBA.z, d = Math.hypot(dx, dz), face = Math.atan2(dx, dz);
   if (d <= 1.45) { W.walk = false; if (ac) ac.play('Idle'); abba.rotation.y = face; return; }
@@ -1380,9 +1387,7 @@ const flagsM = [], CLIPS_LATER = { ok: typeof __MODELV__ === 'undefined' || !__M
 /* Galdy's body: unpacked only when something shows it (engine/loader.js queued) */
 let galdyP = null;
 function wantGaldy(when) { return galdyP && when >= 2 ? galdyP : (galdyP = queued('galdy', when).then((g) => { if (galdy) return; galdy = prep(g.scene); galdy.scale.multiplyScalar(0.94); galdy.visible = false; scene.add(galdy); animate(galdy, 'Idle'); $('view').hidden = !VIEW_SWITCH; if (__DEV__ && new URLSearchParams(location.search).get('test') === 'walk') runGaldyWalkTest(); })); }
-/* the clips only later chapters play (the earthquake, the camp, Ned's story): games/port-royal/anim-clips.json "later", built into anims_later.js */
-let animsLaterP = null;
-function wantAnimsLater(when) { if (!(typeof __MODELV__ !== 'undefined' && __MODELV__.anims_later)) return Promise.resolve(); return animsLaterP && when >= 1 ? animsLaterP : (animsLaterP = queued('anims_later', when).then((g) => loadClips(g))); }
+const wantAnimsLater = (when) => laterClips(when);   /* the clips only later chapters play (the earthquake, the camp, Ned's story): engine/anim.js laterClips */
 async function loadAll() {
   // stage 1: only what you can see from the pier. The game can start as soon as this is in.
   await stage(['tex_harbour', 'merchant', 'sloop'], (f) => { $('bar').style.width = Math.round(f * 100) + '%'; });

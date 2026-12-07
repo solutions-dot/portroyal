@@ -13,7 +13,8 @@
    lands on the pieces (auditJoin). See docs/ENGINE.md, "engine/joinbody.js". */
 import * as THREE from 'three';
 import { isPhone } from './perf.js';
-import { farBody } from './lod.js';   /* far away, each joined body draws from fewer triangles (engine/lod.js) */
+import { farBody, fullShapes, hasFar } from './lod.js';
+import { capSkin } from './skin.js';   /* far away, each joined body draws from fewer triangles (engine/lod.js) */
 
 let ON = !(typeof location !== 'undefined' && /[?&]nojoin\b/.test(location.search));
 export function setJoin(on) { ON = !!on; }
@@ -42,7 +43,7 @@ function joinable(o) {
   if (!a.position || !a.normal || !a.skinIndex || !a.skinWeight) return false;
   if (g.morphAttributes && Object.keys(g.morphAttributes).length) return false;
   if (g.groups && g.groups.length > 1) return false;
-  if (!mt || !mt.isMaterial || Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile')) return false;
+  if (!mt || !mt.isMaterial || (Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile') && !mt.userData.skinCap)) return false;   /* a custom shader keeps its piece apart, except engine/skin.js's cap, which is one shader for every skin (7 December 2026: a body's three skin pieces were three draw calls) */
   for (const k of TEX) if (mt[k]) return false;
   return true;
 }
@@ -52,6 +53,7 @@ function sig(o) {
   if (HAIR.test(mt.name || '') && HAIR_APART_NOW()) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
   for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
+  if (mt.userData.skinCap) s += '|skincap';
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();
   if (mt.specular) s += '|s' + mt.specular.getHexString();
   if (mt.sheenColor) s += '|h' + mt.sheenColor.getHexString();
@@ -131,7 +133,7 @@ function unjoin(m, w) { m && m.traverse && m.traverse((o) => { if (o.userData._j
 /* draw this body's pieces as few meshes as the materials allow. Returns how many draw calls it saved. */
 export function joinBody(m) {
   if (!ON || !m || m.userData.noJoin) return 0;
-  const old = WATCH.get(m); unjoin(m, old);
+  const old = WATCH.get(m); unjoin(m, old); fullShapes(m);   /* pieces drawn from their low copies far away go back to their own shapes first (engine/lod.js) */
   m.traverse((o) => { if (isJoined(o) && o.parent) o.userData._drop = true; }); m.traverse((o) => { if (o.userData._drop) { o.parent.remove(o); } });   /* a body copied from a joined one: drop the copy's joined meshes */
   m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });
   /* the pieces it watches: a piece with shape keys is never joined (the face, the teeth: engine/face.js shows the teeth only while the mouth is open), so
@@ -149,7 +151,7 @@ export function joinBody(m) {
     if (one && mats[0].vertexColors && !group.every((o) => o.geometry.attributes.color)) one = false;   /* a piece without colours of its own would draw black: bake */
     if (!one && !mats.every((mt) => mt.color)) continue;
     const g = geoOf(S, group, !one);
-    let mat = mats[0]; if (!one) { mat = mats[0].clone(); FROM.set(mat, mats[0]); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; mat.name = 'Joined'; }
+    let mat = mats[0]; if (!one) { mat = mats[0].clone(); FROM.set(mat, mats[0]); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; mat.name = 'Joined'; if (mats[0].userData.skinCap) { delete mat.userData.skinCap; capSkin(mat); } }   /* a clone does not keep the skin's cap: give it again */
     const bones = S.bones.map(([p, j]) => group[p].skeleton.bones[j]), skel = new THREE.Skeleton(bones, S.inv);
     const sm = new THREE.SkinnedMesh(g, mat); sm.name = (ref.name || 'body') + '_joined'; sm.userData.joinedMesh = true; sm.bindMode = ref.bindMode; sm.bind(skel, ref.bindMatrix);
     sm.castShadow = ref.castShadow; sm.receiveShadow = ref.receiveShadow; sm.renderOrder = ref.renderOrder; sm.frustumCulled = ref.frustumCulled;
@@ -158,6 +160,7 @@ export function joinBody(m) {
     for (const o of group) { o.userData._jmask = o.layers.mask; o.layers.mask = 0; }   /* kept for every check, off the camera */
     saved += group.length - 1;
   }
+  m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o) && o.layers.mask !== 0 && !hasFar(o)) farBody(o); });   /* the pieces still drawn on their own (a skin, a face) get less detail far away too */
   if (ALL && saved) ALL.add(m);
   if (!old) { JOIN_STATS.bodies++; JOIN_STATS.before += pieces.filter((o) => o.visible).length; JOIN_STATS.after += pieces.filter((o) => o.visible).length - saved; }
   m.userData.joinedSaved = saved; return saved;

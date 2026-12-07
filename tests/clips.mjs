@@ -52,3 +52,10 @@ test('every standing gesture clip a game ships has the standing fix in engine/an
     assert.deepEqual(bad, (NOT_LEVELLED[g] || []).slice().sort(), `${g}: ships ${bad.join(', ')} without the standing fix: add it to STANDING in engine/anim.js, measure with tools/review/posture-probe.mjs and check every person who plays it (rule 15)`);
   }
 });
+
+/* 7 December 2026: anims_later.js was written under the key "anims", so the game never found it and the later chapters played without their clips, silently
+   (a missing clip is skipped). A built anims_later.js must register as "anims_later", and only for a game whose anim-clips.json has a "later" list. */
+test('a later-clips file registers under its own name', () => {
+  for (const g of games) { const f = `games/${g}/site/models/anims_later.js`; if (!existsSync(f)) continue;
+    assert.match(readFileSync(f, 'utf8').slice(0, 80), /\["anims_later"\]=/, `${g}: anims_later.js must register as window.__models["anims_later"] (tools/anim_subset.mjs name)`); }
+});

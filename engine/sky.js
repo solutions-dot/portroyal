@@ -21,21 +21,23 @@ export function makeSky() {
   const mt = new THREE.DataTexture(mp, mw, mw, THREE.RGBAFormat); mt.colorSpace = THREE.SRGBColorSpace; mt.magFilter = mt.minFilter = THREE.LinearFilter; mt.needsUpdate = true;
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: mt, transparent: true, depthWrite: false, fog: false, opacity: 0 })); moon.scale.set(60, 60, 1); moon.position.set(-190, 230, -380); moon.renderOrder = -1;
   const clouds = new THREE.Group(), cr = rngOf(21), map = cloudTexture(); clouds.frustumCulled = false; clouds.name = 'clouds';
-  /* the clouds are one mesh, not one sprite each (7 December 2026): 50 sprites were 50 draw calls in every game, and a phone feels each one. Each puff is a
-     square facing the middle of the sky, where the camera is, so it looks as a sprite did; its colour and its own strength sit in its corners' colours, and
-     setSky changes them all at once. clouds stays a group, so games still show, hide, move and turn it as before. */
+  /* the clouds are one mesh, not one sprite each (7 December 2026): 50 sprites were 50 draw calls in every game, and a phone feels each one. Every corner
+     of a puff carries its puff's centre and its own offset, and the shader turns each puff to face the camera, exactly as a sprite does, wherever the
+     camera stands. Its colour and its own strength sit in its corners' colours, and setSky changes them all at once. clouds stays a group, so games
+     still show, hide, move and turn it as before. */
   const P = []; const puff = (a, e, sc, flat, base) => P.push({ a, e, sc, flat, base });
   for (let i = 0; i < 26; i++) puff(cr() * Math.PI * 2, 0.045 + cr() * 0.11, 90 + cr() * 110, 0.3, 0.6 + cr() * 0.25);     /* far, small and flat, low over the horizon */
   for (let i = 0; i < 12; i++) { const a = cr() * Math.PI * 2, e = 0.2 + cr() * 0.3, sc = 170 + cr() * 200; puff(a, e, sc, 0.42, 0.7 + cr() * 0.2); if (cr() < 0.6) puff(a + 0.12 + cr() * 0.1, e - 0.02, sc * 0.6, 0.4, 0.6); }   /* big soft ones higher, some with a smaller one beside */
-  P.sort((p, q) => q.e - p.e);   /* drawn high to low, so a low cloud lies over the one behind it, as the sprites sorted */
-  const cp = new Float32Array(P.length * 12), cu = new Float32Array(P.length * 8), cc = new Float32Array(P.length * 16), ci = [], _o = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  P.forEach((q, k) => { const rr = R - 40; _o.set(Math.cos(q.a) * Math.cos(q.e) * rr, Math.sin(q.e) * rr, Math.sin(q.a) * Math.cos(q.e) * rr); const f = _o.clone().normalize();
-    _r.crossVectors(UP, f).normalize(); _u.crossVectors(f, _r).normalize(); const hw = q.sc / 2, hh = q.sc * q.flat / 2;
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y], j) => { const v = _o.clone().addScaledVector(_r, -x * hw).addScaledVector(_u, y * hh); cp.set([v.x, v.y, v.z], (k * 4 + j) * 3); cu.set([(x + 1) / 2, (y + 1) / 2], (k * 4 + j) * 2); });
+  const cp = new Float32Array(P.length * 12), co = new Float32Array(P.length * 8), cu = new Float32Array(P.length * 8), cc = new Float32Array(P.length * 16), ci = [];
+  P.forEach((q, k) => { const rr = R - 40, x = Math.cos(q.a) * Math.cos(q.e) * rr, y = Math.sin(q.e) * rr, z = Math.sin(q.a) * Math.cos(q.e) * rr;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([u, v], j) => { const n = k * 4 + j; cp.set([x, y, z], n * 3); co.set([u * q.sc / 2, v * q.sc * q.flat / 2], n * 2); cu.set([(u + 1) / 2, (v + 1) / 2], n * 2); });
     ci.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3); });
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('uv', new THREE.BufferAttribute(cu, 2)); cg.setAttribute('color', new THREE.BufferAttribute(cc, 4)); cg.setIndex(ci);
-  const cloudMat = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const cloudMesh = new THREE.Mesh(cg, cloudMat); cloudMesh.frustumCulled = false; cloudMesh.renderOrder = -1; cloudMesh.name = 'cloudPuffs'; cloudMesh.userData.noBatch = true; clouds.add(cloudMesh);
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('corner', new THREE.BufferAttribute(co, 2)); cg.setAttribute('uv', new THREE.BufferAttribute(cu, 2)); cg.setAttribute('color', new THREE.BufferAttribute(cc, 4)); cg.setIndex(ci);
+  const cloudMat = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, fog: false });
+  cloudMat.onBeforeCompile = function (sh, r) { THREE.Material.prototype.onBeforeCompile.call(this, sh, r);   /* keep what engine/look.js gives every material */
+    sh.vertexShader = 'attribute vec2 corner;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );\nmvPosition.xy += corner;\ngl_Position = projectionMatrix * mvPosition;'); };
+  cloudMat.customProgramCacheKey = () => 'cloudPuffs';
+  const cloudMesh = new THREE.Mesh(cg, cloudMat); cloudMesh.frustumCulled = false; cloudMesh.renderOrder = -1; cloudMesh.name = 'cloudPuffs'; cloudMesh.userData.noBatch = true; cloudMesh.userData.noAO = true; cloudMesh.userData.noShadow = true; clouds.add(cloudMesh);
   const still = Q.has('shot') || Q.has('test') || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   dome.onBeforeRender = () => { if (!still) clouds.rotation.y = (performance.now() / 1000) * 0.0035; };   /* a full turn in half an hour */
   const top = new THREE.Color(), hor = new THREE.Color(), zen = new THREE.Color(), glow = new THREE.Color(), c = new THREE.Color(), W = new THREE.Color(0xffffff), pos = g.attributes.position, col = g.attributes.color;

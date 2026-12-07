@@ -9,6 +9,12 @@ Read `CLAUDE.md` and `docs/NEW_GAME.md` first. This file is the story, the syste
 - Build: `node tools/build.mjs kendal --dev` (test views and the autoplayer) or without `--dev` (public).
 - Status: all seven chapters are playable. It is new, so expect polish work (see "What is left").
 
+## Loading and memory (7 December 2026, see `docs/ENGINE.md`, "Load and draw less")
+
+- Only this chapter's places and the next chapter's are built in the background (`backgroundLoad`). Building all nine kept about 160 MB of shapes in memory from the first minutes (the page used about 440 MB of memory after 90 s; now about 210 MB), and phones reload the page when memory runs short. A chapter picked from the list further on builds its places when chosen (the "Loading" toast). Places the player has finished with still stay built: freeing them needs an engine way to forget a place's people (mixers, ambient life, joined bodies), which is the next step.
+- The clips the title and chapter 1 play are in `anims.js`; the other 20 (the band, the piano, kneeling, torches, comforting, the hurt, bags and briefcases) are in `anims_later.js`, unpacked once chapter 1's place is ready (`laterClips`, engine/laterclips.js). A later chapter, and a later place before it is laid out (`ensurePlace`), wait for them. The start list was measured by playing chapter 1 and recording every clip asked for.
+- Far people draw from fewer triangles (engine/lod.js) and each person's three skin pieces are one draw call (engine/joinbody.js): in the first view, draw calls 443 to about 345 and triangles about 800,000 to about 550,000 once the low copies are made.
+
 ## The story
 
 It is Sunday 1 September 1957. A long train takes a church group from Kingston to Montego Bay for the day. On the way home that night it runs away down the hill at Kendal and crashes. It is the worst railway disaster in Jamaica's history. The game tells the history of the railway first (how people travelled before trains, the first train, the hill railway), then the day, the night, the crash, the long night of helping, and how Kendal remembers today.

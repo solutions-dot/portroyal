@@ -26,6 +26,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CL, loadClips, animate, groundFeet, isSeated, strideOf, topSpeed, WALKS } from '../../../engine/anim.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the later chapters' clips (engine/laterclips.js) */
 import { createStory, createCarry, flowTest } from '../../../engine/story.js';   /* who moves the story, the hint arrow, the things you carry (docs/STANDARD.md, "Story flow") */
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';   /* the talk mark sits the same gap over the real head or hat in every game */
 import { placeActionButton } from '../../../engine/action-button.js';
@@ -208,7 +209,7 @@ const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBas
 const PL = {}; let cur = null;
 setEnv(ENV.morning);
 const BUILD = { road: buildRoad, station45: buildStation45, ride45: buildRide45, hill: buildHill, kingston57: buildKingston57, coach: buildCoach, beach: buildBeach, crash: buildCrash, memorial: buildMemorial };
-let modelsReady = false; const placeLoading = {};
+let modelsReady = false, laterClipsHere = false; const placeLoading = {};
 function buildPlace(id) {   /* the geometry only: quick, and enough for a title backdrop. People come later (populate). */
   if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P; P.keepOut = []; if (DECOR[id]) DECOR[id](P.group, P); declutter(P); if (__DEV__) P.snap = snapMeshes(P.group); if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0)) { o.castShadow = o.receiveShadow = true; } else if (o.isMesh && Array.isArray(o.material)) { o.castShadow = o.receiveShadow = true; } });
@@ -251,6 +252,7 @@ function spreadOut(P) {
   P.specs.extras = keep;
 }
 function ensurePlace(id) {   /* the place with its people: loads the bodies it needs */
+  if (!PL[id] && !placeLoading[id] && id !== CH_PLACE[0] && id !== 'kingston57' && !laterClipsHere) return (placeLoading[id] = laterClips(0).catch(() => {}).then(() => { laterClipsHere = true; delete placeLoading[id]; return ensurePlace(id); }));   /* a later place is laid out with its later clips in hand (the band, kneeling, torches: engine/laterclips.js); without them its people were placed for other poses (a man stood inside a box at the beach) */
   const P = buildPlace(id); if (P.populated) return Promise.resolve(P); if (placeLoading[id]) return placeLoading[id];
   return (placeLoading[id] = (async () => {
     P.specs.extras = P.specs.extras.filter((e) => Math.hypot(e.x - P.start.x, e.z - P.start.z) > 2.6 || e.seated);
@@ -608,7 +610,7 @@ function resetTransient() { LOOK.cancel(); endSceneWarning(); hideCrashSkip?.();
 let moveLock = false, RING = 0, HUSH = false, CRBEDS = {};
 async function beginChapter(i, st) {
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i]; hideCard(); closeJournal(); closeChapters(); $('dialogue').hidden = true; busy = false; talkWith = null;
-  if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); await ensurePlace(CH_PLACE[i]); if (i === 3 && st >= 43) await ensurePlace('beach'); for (const id of PRELOAD[i] || []) ensurePlace(id);
+  if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); if (i > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips (engine/anim.js) */ await ensurePlace(CH_PLACE[i]); if (i === 3 && st >= 43) await ensurePlace('beach'); for (const id of PRELOAD[i] || []) ensurePlace(id);
   chapterFade(C.title, C.sub, () => startScene(i, st));
 }
 function startScene(i, st) {
@@ -1022,10 +1024,10 @@ registerShows(); applySave(loadGame());
 { let done = 0; const total = 3; const tick = () => { done++; $('bar').style.width = (done / total * 100) + '%'; };
   buildPlace('kingston57'); enterPlace('kingston57');   /* the long platform and the train, as a backdrop for the title card */
   const first = CH_PLACE[hasSave && stage >= 10 ? chapterOf(stage) : 0];
-  Promise.all([model('anims'), loadBeasts(['mule', 'horse'])]).then(([an]) => { loadClips(an); tick(); return ensurePlace(first); }).then(() => { tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
+  Promise.all([model('anims'), loadBeasts(['mule', 'horse'])]).then(([an]) => { loadClips(an); tick(); return ensurePlace(first); }).then(() => { tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick(); laterClips(1).catch(() => {});   /* the clips later chapters play come next, a model at a time (engine/anim.js) */
     if (__DEV__) devViews(); else setTimeout(backgroundLoad, 2500); }); }
 /* every place in the background, one at a time through engine/preload.js work(): the next chapter's places first, then the rest in story order, each in a quiet moment */
-function backgroundLoad() { PLACES_KEEP.background(() => { const i = state.started ? chapterOf(stage) : -1; return [...usedIn(i + 1), 'station45', 'hill', 'kingston57', 'ride45', 'coach', 'beach', 'crash', 'memorial']; }, 400); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
+function backgroundLoad() { PLACES_KEEP.background(() => { const i = state.started ? chapterOf(stage) : -1; return [...usedIn(i), ...usedIn(i + 1)]; }, 400); }   /* only this chapter's places and the next one's (7 December 2026): building all nine kept about 160 MB of shapes in memory from the first minutes, and phones reload the page when memory runs short. Each chapter readies its own and the next as it starts (readyNext); a chapter picked from the list further on builds its places when chosen */   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
 function startGame(quiet) {
   if (state.started) return; audioInit(); SFX.initBeds(); state.started = true; $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('kendal-you', () => card('Who you are', ["You are a child in Jamaica.", "You are fictional. Gran, Lloyd, Mass Ezra and the other people you meet are fictional too.", "The railway, the Kendal crash and the helpers of Kendal are real."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
