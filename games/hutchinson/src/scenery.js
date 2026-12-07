@@ -9,6 +9,7 @@ import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { loftSkin } from "../../../engine/loft.js";
 import { vnoise, fbm } from "../../../engine/ridges.js";
 import * as W from "./world.js";
@@ -1272,18 +1273,63 @@ export function groundStall(seed = 1) {
   for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(0.07, 6, 5), flat([0xd08a2a, 0xc86a22, 0xd8a43a][(r() * 3) | 0]), 0.1 + (r() - 0.5) * 0.26, 0.3, 0.36 + (r() - 0.5) * 0.26, g);
   return g;
 }
-/* a far crowd, as dark shapes only: people standing with their backs to us, for the dawn scene. No faces, no detail. */
+/* a far crowd for the dawn scene (owner, 7 December 2026: "if this is people.. they need to look realistic"). They had been black pawns: a cone, a ball and a
+   disc. Each person is now built the way a person is made: two legs (or a skirt), a body that narrows at the waist, shoulders, two arms, a head with skin
+   and hair, and a hat, headwrap or bare hair, in cloth colours of the 1770s, standing with their backs to us and none exactly alike. All the people of one
+   crowd are merged by colour into a few meshes, so 90 of them cost a handful of draws. */
+const CROWD_COAT = [0x3b3a3f, 0x4a3a2c, 0x5a4a38, 0x2d3a4a, 0x6a6258, 0x8a8070, 0x5a2e2a, 0x7a7466],
+  CROWD_LEG = [0x3a3028, 0x6b6050, 0x2e2e34, 0x5a5448],
+  CROWD_SKIRT = [0x7a5a3a, 0x5a6a5a, 0x8a7a60, 0x4a4a58, 0x8a6a5a],
+  CROWD_SKIN = [0x6a4a36, 0x7a553c, 0x8a5f44, 0x5e4130],
+  CROWD_HAIR = [0x1a1512, 0x241c16, 0x2e241c];
 export function farCrowd(n = 26, w = 12, seed = 2) {
   const g = grp(),
     r = rng(seed),
-    m = new THREE.MeshBasicMaterial({ color: 0x1c1a1c });
+    buckets = new Map(),
+    pick = (list) => list[(r() * list.length) | 0],
+    put = (geo, color, x, y, z, { sx = 1, sy = 1, sz = 1, rz = 0 } = {}, ox, oz, ry) => {
+      geo.scale(sx, sy, sz);
+      if (rz) geo.rotateZ(rz);
+      geo.translate(x, y, z);
+      geo.rotateY(ry);
+      geo.translate(ox, 0, oz);
+      if (!buckets.has(color)) buckets.set(color, []);
+      buckets.get(color).push(geo);
+    };
   for (let i = 0; i < n; i++) {
-    const x = (r() - 0.5) * w,
-      z = (r() - 0.5) * 3,
-      h = 1.5 + r() * 0.25;
-    mesh(new THREE.CylinderGeometry(0.17, 0.24, h - 0.25, 6), m, x, (h - 0.25) / 2, z, g);
-    mesh(new THREE.SphereGeometry(0.12, 6, 5), m, x, h - 0.1, z, g);
-    if (r() < 0.5) mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 8), m, x, h + 0.02, z, g);
+    const ox = (r() - 0.5) * w,
+      oz = (r() - 0.5) * 3,
+      ry = (r() - 0.5) * 0.8,
+      woman = r() < 0.4,
+      h = (woman ? 1.5 : 1.6) + r() * 0.2,
+      coat = pick(CROWD_COAT),
+      skin = pick(CROWD_SKIN),
+      P = (geo, color, x, y, z, o) => put(geo, color, x, y, z, o, ox, oz, ry);
+    if (woman) {
+      const skirt = pick(CROWD_SKIRT);
+      P(new THREE.CylinderGeometry(0.15, 0.31, h * 0.52, 9), skirt, 0, h * 0.26, 0);   /* the long skirt */
+      P(new THREE.CylinderGeometry(0.14, 0.15, h * 0.26, 8), coat, 0, h * 0.65, 0, { sz: 0.75 });   /* bodice */
+    } else {
+      const leg = pick(CROWD_LEG);
+      for (const s of [-1, 1]) P(new THREE.CylinderGeometry(0.06, 0.07, h * 0.5, 6), leg, s * 0.09, h * 0.25, 0, { sz: 0.9 });
+      P(new THREE.CylinderGeometry(0.18, 0.15, h * 0.34, 8), coat, 0, h * 0.58, 0, { sz: 0.72 });   /* the coat, narrowing to the waist */
+      P(new THREE.CylinderGeometry(0.17, 0.21, h * 0.16, 8), coat, 0, h * 0.4, 0, { sz: 0.75 });   /* its skirts */
+    }
+    P(new THREE.SphereGeometry(0.19, 8, 6), coat, 0, h * 0.77, 0, { sx: 1.05, sy: 0.4, sz: 0.68 });   /* shoulders */
+    for (const s of [-1, 1]) P(new THREE.CylinderGeometry(0.045, 0.05, h * 0.36, 6), coat, s * 0.23, h * 0.6, 0, { rz: s * 0.07 });   /* arms */
+    P(new THREE.SphereGeometry(0.1, 8, 6), skin, 0, h - 0.13, 0, { sx: 0.9, sy: 1.1 });
+    const top = h - 0.02,
+      kind = r();
+    if (woman) P(new THREE.SphereGeometry(0.115, 8, 6), pick([0xd9d0bc, 0xa8442e, 0x3a5a7a, 0x8a7a3a]), 0, h - 0.08, 0, { sy: 0.8 });   /* a headwrap */
+    else if (kind < 0.55) {
+      P(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 9), 0x1c1a1c, 0, top - 0.04, 0);   /* a round hat's brim */
+      P(new THREE.CylinderGeometry(0.1, 0.11, 0.09, 8), 0x1c1a1c, 0, top + 0.02, 0);
+    } else P(new THREE.SphereGeometry(0.105, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), pick(CROWD_HAIR), 0, h - 0.12, 0, { sy: 1.05 });   /* bare hair */
+  }
+  for (const [color, geos] of buckets) {
+    const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+    m.userData.noBatch = true;
+    g.add(m);
   }
   dynamic(g);
   return g;
