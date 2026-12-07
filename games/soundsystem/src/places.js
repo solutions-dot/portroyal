@@ -212,6 +212,39 @@ function interior(Q, x0, z0, x1, z1, h, floor, wallTint) {
   Q.walls.push([x0 - t, z0 - t, x1 + t, z0 + t], [x0 - t, z1 - t, x1 + t, z1 + t], [x0 - t, z0 - t, x0 + t, z1 + t], [x1 - t, z0 - t, x1 + t, z1 + t]);
   { const l = S.pendant(h, {}); l.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); Q.group.add(l); }
 }
+/* A rack of record sleeves, face out in three tiers (a record shop sells sleeves, not books; owner audit, 7 December 2026). Each sleeve leans back on its shelf
+   from its bottom edge, so it rests on the wood and cuts nothing. A general picture: made-up covers. */
+function recordRack(w = 1.3, seed = 5) {
+  const g = grp(), wood = solid(0x5e4128, 0.9), pal = [0xb8452e, 0x2f5a6a, 0xd8b24a, 0x4a7a52, 0xe8dcc0, 0x7a3a52, 0x3a3f58, 0xc8783a], label = solid(0xefe4c4, 0.8);
+  let r = seed * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  box(w, 1.5, 0.04, wood, 0, 0.75, -0.19, g);
+  for (const x of [-w / 2 + 0.02, w / 2 - 0.02]) box(0.04, 1.5, 0.4, wood, x, 0.75, 0, g);
+  for (let i = 0; i < 3; i++) {
+    const y = 0.3 + i * 0.45;
+    box(w - 0.08, 0.03, 0.36, wood, 0, y, 0.0, g);
+    box(w - 0.08, 0.05, 0.02, wood, 0, y + 0.04, 0.17, g);   /* a lip so sleeves cannot slide off */
+    const n = Math.max(1, Math.floor((w - 0.14) / 0.36));
+    for (let k = 0; k < n; k++) {
+      const piv = grp(); piv.position.set(-((n - 1) * 0.36) / 2 + k * 0.36, y + 0.015, 0.1); piv.rotation.x = -0.2;
+      const c = pal[Math.floor(rnd() * pal.length)];
+      const sl = box(0.31, 0.31, 0.008, solid(c, 0.75), 0, 0.155, 0, piv); sl.userData.rests = true;
+      const lb = cyl(0.085, 0.085, 0.004, label, 0, 0.155, 0.006, piv, 20); lb.rotation.x = Math.PI / 2; lb.userData.rests = true;
+      const dot = cyl(0.012, 0.012, 0.005, solid(0x3a2c24, 0.8), 0, 0.155, 0.009, piv, 8); dot.rotation.x = Math.PI / 2; dot.userData.rests = true;
+      g.add(piv);
+    }
+  }
+  return g;
+}
+/* A window in a side or back wall: a frame, warm light behind the glass (the day or the street outside), two louvred shutters. Sits flush on the wall's inner face.
+   (x, z) is the wall's inner face; ry turns it to face into the room. */
+function windowOn(Q, x, y, z, ry, { w = 0.9, h = 1.0, light = 0xdcc08a } = {}) {
+  const g = grp(), frame = solid(0x4a3526, 0.85);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: light, toneMapped: false })); glass.position.z = 0.005; g.add(glass);
+  for (const [bw, bh, bx, by] of [[w + 0.12, 0.06, 0, h / 2 + 0.03], [w + 0.12, 0.06, 0, -h / 2 - 0.03], [0.06, h, -w / 2 - 0.03, 0], [0.06, h, w / 2 + 0.03, 0], [0.03, h, 0, 0], [w, 0.03, 0, 0]]) box(bw, bh, 0.04, frame, bx, by, 0.02, g);
+  for (const sx of [-1, 1]) { const sh = box(0.34, h + 0.1, 0.03, solid(0x2f5a3a, 0.8), sx * (w / 2 + 0.24), 0, 0.02, g); for (let j = -4; j <= 4; j++) box(0.3, 0.012, 0.012, solid(0x24472d, 0.8), sx * (w / 2 + 0.24), j * 0.1, 0.045, g); sh.userData.rests = true; }
+  g.position.set(x, y, z); g.rotation.y = ry; Q.group.add(g);
+  return g;
+}
 function stack(w = 2) {
   const g = grp();
   for (const x of [-0.55, 0.55]) for (const y of [0, 1.05]) { const sp = P.speakerBox(1); sp.scale.setScalar(0.95); sp.position.set(x, y, 0); g.add(sp); }
@@ -221,11 +254,14 @@ function mic() {
   return P.standMic();
 }
 function turntable() {
-  const g = grp();
+  const g = grp(), steel = solid(0xb8b8b0, 0.3, 0.8);
   box(0.7, 0.14, 0.6, solid(0x5a5a58, 0.5, 0.5), 0, 0.07, 0, g);
   cyl(0.24, 0.24, 0.02, P.IRON, -0.05, 0.15, 0, g, 24);
-  cyl(0.02, 0.02, 0.4, solid(0xb8b8b0, 0.3, 0.8), 0.28, 0.34, -0.12, g, 8);
-  box(0.3, 0.03, 0.03, solid(0xb8b8b0, 0.3, 0.8), 0.14, 0.52, -0.12, g);
+  for (const r of [0.07, 0.11, 0.15, 0.19]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0025, 4, 40), solid(0x55585a, 0.4, 0.5)); ring.rotation.x = Math.PI / 2; ring.position.set(-0.05, 0.1615, 0); g.add(ring); }   /* the cut grooves */
+  cyl(0.025, 0.025, 0.4, steel, 0.3, 0.34, -0.2, g, 8);   /* the arm's post */
+  const arm = box(0.3, 0.025, 0.025, steel, 0.19, 0.5, -0.11, g); arm.rotation.y = -2.457;   /* from the post out over the disc */
+  box(0.05, 0.05, 0.05, solid(0x3a3a38, 0.5, 0.4), 0.075, 0.47, -0.02, g);   /* the cutting head */
+  cyl(0.004, 0.004, 0.3, steel, 0.075, 0.31, -0.02, g, 6);   /* the needle comes down to the disc */
   return g;
 }
 function pressMachine() {
@@ -331,7 +367,8 @@ function shop() {
   const Q = base("shop", [-3.7, -2.7, 3.7, 2.7], [0, 1.9, 0]);
   interior(Q, -4, -3, 4, 3, 2.8);
   Q.view = { pos: [0, 1.8, 2.5], look: [0, 1.3, -2.5] };
-  for (const x of [-3, -1.5, 1.5, 3]) solid1(Q, S.bookcase(1.2, 2.0, x + 5), x, -2.7, 1.3, 0.4);
+  [-3, -1.5, 1.5, 3].forEach((x, i) => solid1(Q, recordRack(1.3, i + 3), x, -2.75, 1.4, 0.45));
+  windowOn(Q, -3.94, 1.6, -0.6, Math.PI / 2, { w: 0.8, h: 0.9 });
   solid1(Q, P.table(3.2, 0.8, 0.92), 0, -1.5, 3.3, 0.9);
   const d = P.disc("#e7dcc2"); d.position.set(0.4, 0.96, -1.5); Q.group.add(d);
   for (const x of [-1.4, -0.9, 1.2]) { const dd = P.disc(); dd.position.set(x, 0.96, -1.5); Q.group.add(dd); }
@@ -350,6 +387,7 @@ function backroom() {
   Q.cutterTable = tt;
   solid1(Q, P.table(0.8, 0.6, 0.82), -2.2, 1.3, 0.9, 0.7);
   solid1(Q, mic(), 1.7, -1.2, 0.5, 0.5);
+  windowOn(Q, -2.94, 1.5, -0.4, Math.PI / 2, { w: 0.7, h: 0.8, light: 0xd4bc82 });
   const sign = P.label("STAFF ONLY", 0.5, 0.15, "#efe6cf", "#7a1f1a", "bold"); sign.position.set(2.9, 1.6, 1.2); sign.rotation.y = -Math.PI / 2; Q.group.add(sign);
   person(Q, "aubrey", "aubrey", -0.9, 0.0, face(-0.9, 0, 0, -1), { kind: "watch", at: [0, -1], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   person(Q, "lloyd", "lloyd", 1.2, -0.5, face(1.2, -0.5, 1.7, -1.2), { kind: "watch", at: [1.7, -1.2], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
@@ -366,6 +404,14 @@ function plant() {
   solid1(Q, P.table(2.0, 0.8, 0.92), 3.6, -1.2, 2.2, 0.9);
   for (const x of [3.0, 3.6, 4.2]) { const dd = P.disc(); dd.position.set(x, 0.96, -1.2); Q.group.add(dd); }
   for (const x of [-5.5, 5.5]) { box(0.5, 1.4, 1.6, solid(0x8a6a48, 0.9), x, 0.7, 1.0, Q.group); wall(Q, x, 1.0, 0.6, 1.7); }
+  windowOn(Q, -5.94, 2.0, -2.4, Math.PI / 2, { w: 0.9, h: 1.0 });
+  windowOn(Q, 3.2, 2.1, -4.44, 0, { w: 1.1, h: 0.9 });
+  /* a boiler and its steam pipe along the back wall, cartons of finished discs stacked by the door, a clock (a made-up plant: a general picture) */
+  { const bo = grp(), iron = solid(0x4a4d50, 0.5, 0.5); cyl(0.5, 0.5, 1.7, iron, 0, 0.85, 0, bo, 20); cyl(0.52, 0.52, 0.06, solid(0x8a2a22, 0.5, 0.3), 0, 1.05, 0, bo, 20); cyl(0.12, 0.12, 0.5, iron, 0, 1.95, 0, bo, 10); add(Q, bo, -5.1, -3.6); wall(Q, -5.1, -3.6, 1.1, 1.1); }
+  { const pipe = cyl(0.05, 0.05, 6.3, solid(0x9a9a94, 0.35, 0.7), -1.9, 2.5, -4.35, Q.group, 10); pipe.rotation.z = Math.PI / 2; for (const x of [-4.2, -2, 0.2]) box(0.1, 0.14, 0.08, solid(0x3a3d3f, 0.5), x, 2.5, -4.35, Q.group); }
+  for (const [x, y] of [[-3.2, 2.7], [-0.4, 2.7]]) { const st = glow(0xffffff, 0.9, 0.5, x, y, -3.9, Q.group); st.material.blending = THREE.NormalBlending; }
+  [[0, 0], [0.5, 0], [0, 1], [0.5, 1], [0.25, 2]].forEach(([dx, lv]) => box(0.45, 0.32, 0.34, solid(0xb59a6a, 0.9), 5.0 + dx - 0.25, 0.16 + lv * 0.32, -3.5, Q.group));
+  { const ck = S.wallClock(); ck.position.set(-1.0, 2.9, -4.42); Q.group.add(ck); }
   person(Q, "khouri", "khouri", 1.8, 0.2, face(1.8, 0.2, 0, -1.2), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   person(Q, "lloyd", "lloyd", -1.8, 1.2, face(-1.8, 1.2, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
   person(Q, "aubrey", "aubrey", -1.4, 2.8, face(-1.4, 2.8, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
@@ -391,6 +437,7 @@ function tubby() {
   const dd = P.disc("#d9c58a"); dd.position.set(-1.8, 0.86, 0.6); Q.group.add(dd);
   for (const x of [-2.6, 2.6]) solid1(Q, P.speakerBox(0.9), x, -2.4, 1.0, 0.7);
   add(Q, S.workbench(), 2.2, 0.4, 0, -Math.PI / 2); wall(Q, 2.6, 0.4, 0.8, 1.9);
+  windowOn(Q, -3.44, 1.5, -0.2, Math.PI / 2, { w: 0.8, h: 0.9, light: 0xd8bc80 });
   for (const [x, y] of [[-1.4, 1.55], [-0.9, 1.55], [1.2, 1.55]]) { const r = S.wireless(false); r.position.set(x, y, -2.85); Q.group.add(r); }
   person(Q, "tubby", "tubby", 1.1, -0.6, face(1.1, -0.6, 0, -1.8), { kind: "watch", at: [0, -1.8], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   person(Q, "lloyd", "lloyd", -0.5, 0.7, face(-0.5, 0.7, 0, -1.8), { kind: "watch", at: [0, -1.8], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
@@ -401,6 +448,7 @@ function hall() {
   const Q = base("hall", [-4.2, -3.2, 4.2, 3.2], [0, 2.6, 0]);
   interior(Q, -4.5, -3.6, 4.5, 3.6, 3.2, null, 0xc8c0a8);
   Q.view = { pos: [0, 2.0, 3.2], look: [0, 1.3, -3] };
+  for (const z of [-1.6, 1.4]) windowOn(Q, -4.44, 1.8, z, Math.PI / 2, { w: 0.8, h: 1.1, light: 0xb4bcc2 });
   const sound = laneSound(Q); add(Q, sound, 0, -3.1, 0, 0); wall(Q, 0, -3.1, 3.8, 1.0);
   add(Q, S.poster("BLUES DANCE", 0.9, 1.2, "#2f5a6a"), 4.4, -0.4, 1.5, -Math.PI / 2);
   solid1(Q, P.table(0.8, 0.6, 0.82), -2.6, 1.4, 0.9, 0.7);
@@ -422,6 +470,7 @@ function today() {
   add(Q, S.dockShed(14, 7, 5.2, [170, 168, 158]), 0, -6.6, 0, 0); wall(Q, 0, -6.6, 14, 7);
   const sign = P.label("RECORD PRESSING PLANT", 6, 0.7, "#f0e6c8", "#2a1a10", "bold"); sign.position.set(0, 4.8, -2.95); Q.group.add(sign);
   add(Q, S.hillside(160, 60, 20, 5), 0, -48);
+  backdrop(Q, { seed: 13, green: 0x4a7a46 });
   add(Q, S.zincFence(18, 2.0, 41), -9, 8.0); wall(Q, 0, 8, 18, 0.3);
   wall(Q, -8.8, 0.5, 0.3, 15); wall(Q, 8.8, 0.5, 0.3, 15);
   const plaque = P.label("REGGAE MUSIC OF JAMAICA, 2018", 1.4, 0.7, "#2f2f30", "#e8d8a0", "bold"); plaque.position.set(-6.0, 1.5, -2.9); Q.group.add(plaque);
