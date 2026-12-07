@@ -110,6 +110,7 @@ export function showGoal(withControls) {
 }
 export function setGoal(text) {
   text = text || "";
+  $("goal").style.display = text ? "" : "none";   /* a camera scene has no goal to show (owner, 7 December 2026: "that goal isn't necessary") */
   if (text === goalText) return;
   goalText = text;
   if (!playing()) {

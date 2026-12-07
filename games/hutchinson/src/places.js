@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
-import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket } from "./period-props.js";
+import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, cartRoll, sack, crate, marketBasket } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
@@ -135,8 +135,8 @@ function road() {
   Q.light = { top: 0x7fb0c8, hor: 0xeadbb4, fog: [0xdcd6bd, 90, 520], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x9a8e6a, 2.5] };
   Q.view = { pos: [15, 2.4, 11], look: [-2, 1.2, 1] };
   ground(Q, std(T.grass([60, 60], DRY)), 700);
-  strip(Q, 4.2, 150, std(T.dirt([1, 40], DUST)), 0, 6).rotation.z = Math.PI / 2;   /* turned so the texture's wheel ruts run along the road */
-  for (const z of [5.1, 6.9]) strip(Q, 150, 0.34, std(T.dirt([60, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
+  strip(Q, 4.2, 500, std(T.dirt([1, 133], DUST)), 0, 6).rotation.z = Math.PI / 2;   /* turned so the texture's wheel ruts run along the road */
+  for (const z of [5.1, 6.9]) strip(Q, 500, 0.34, std(T.dirt([200, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
   hills(Q, 3, true, [0, Math.PI, Math.atan2(-60, -150)]);
   /* the castle, two miles off on its rise: you can see the towers from here */
   const rise = add(Q, S.karstHill(36, 14, 9, [0.4, 0.42, 0.28], 17), -150, -60, -1);   /* a level top 17 m round the middle, wider than the castle with its towers (it was 12 m and the corners hung over the slope) */
@@ -312,7 +312,7 @@ function castle() {
   Q.view = { pos: [15, 2.2, 14], look: [0, 3.6, -9] };
   const grass = std(T.grass([60, 60], [136, 128, 88]));
   ground(Q, grass, 700);
-  strip(Q, 3.8, 150, std(T.dirt([1, 40], DUST)), 0, 12.4).rotation.z = Math.PI / 2;
+  strip(Q, 3.8, 500, std(T.dirt([1, 133], DUST)), 0, 12.4).rotation.z = Math.PI / 2;
   strip(Q, 2.4, 12, std(T.dirt([2, 6], DUST)), 3, 4.6, 0.01);   /* the track from the road up to the door */
   hills(Q, 8);
   /* the rise the house stands on, "a rising piece of ground near the main road, which it commands" (Cundall) */
@@ -399,11 +399,14 @@ function castle() {
       turn = span(k, 0, 0.35),
       walk = span(k, 0.25, 1);
     jack.position.set(mix(15.6, 17.2, walk), 0, mix(2.0, 5.0, walk));   /* it walks by itself as it moves (engine/mule.js) */
-    jack.rotation.y = mix(-0.6, Math.PI, turn);
+    /* the mule faces +x at rotation 0, so a body facing (dx, dz) has rotation.y = -atan2(dz, dx). It turns to face the way it walks
+       (1.6 m across, 3 m on toward the wall), then eases to face the wall as it arrives, so it never walks sideways. */
+    const heading = -Math.atan2(5.0 - 2.0, 17.2 - 15.6);
+    jack.rotation.y = mix(mix(-0.6, heading, turn), -Math.PI / 2, span(k, 0.7, 1));
   };
   /* a riding hat between the roots of the cotton tree: you find it, and hang it where it can be seen */
-  const hat = add(Q, P.feltHat(), 0.1, 5.5, 0.025);
-  hat.rotation.z = 0.14;
+  const hat = add(Q, P.feltHat(), 0.1, 5.5, 0.045);   /* 4.5 cm up: the tilted brim's low edge (0.2 m x sin 0.08) then clears the ground */
+  hat.rotation.z = 0.08;
   hat.traverse((o) => {
     o.userData.noBatch = true;
   });
@@ -415,8 +418,8 @@ function castle() {
     stub = cyl(0.03, 0.045, 0.46, solid(0x7c7466, 1), TX + hd.x * 1.03, 1.5, TZ + hd.z * 1.03, Q.group, 6);
   stub.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd);
   const hatUp = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd),
-    hatDown = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.14)),
-    hatFrom = new THREE.Vector3(0.1, 0.025, 5.5),
+    hatDown = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.08)),
+    hatFrom = new THREE.Vector3(0.1, 0.045, 5.5),
     hatTo = new THREE.Vector3(TX + hd.x * 1.17, 1.45, TZ + hd.z * 1.17);   /* the crown's inside rests on the stub */
   /* lifted out of the roots, turned over in the hand, and hung on the stub, its crown over the end */
   Q.reveal.hat = (seen) => {
@@ -453,20 +456,22 @@ function castle() {
   }
   /* the search scene: John Callendar carried home on the cart, a long shape under a sheet, seen only from the road (the game's picture) */
   const covered = grp(c, 0, 0.72, 0);
-  const sheetShape = cyl(0.23, 0.2, 1.5, W.WM.linen, 0.05, 0.11, 0, covered, 10);
-  sheetShape.rotation.z = Math.PI / 2;
-  sheetShape.scale.set(0.5, 1, 1);
-  mesh(new THREE.SphereGeometry(0.15, 10, 8), W.WM.linen, -0.78, 0.12, 0, covered).scale.set(1, 0.7, 1);   /* the head end */
-  for (const z of [-0.09, 0.09]) mesh(new THREE.SphereGeometry(0.07, 8, 6), W.WM.linen, 0.84, 0.13, z, covered);   /* the feet */
-  box(1.95, 0.02, 0.62, W.WM.linen, 0, 0.012, 0, covered);   /* the sheet's edge, lying on the cart bed */
-  const stain = mesh(new THREE.CircleGeometry(0.06, 9), solid(0x5e3a2c, 1), -0.35, 0.235, 0.04, covered);
-  stain.rotation.x = -Math.PI / 2;   /* one small stain on the cloth, as the Mature 13+ line allows */
+  /* a person lying on their back under a linen sheet (the cart bed's top is 0.04 up in this group): the head at the west end, then neck,
+     shoulders, chest, belly, hips, thighs, legs and shins, each a squashed ball a little wider than it is tall, and the two feet standing up at the
+     east end. Lengths and widths are a man's, about 1.7 m long and 0.4 m across the shoulders. */
+  const BED = 0.04;
+  for (const [x, rx, ry, rz] of [[-0.76, 0.12, 0.1, 0.1], [-0.6, 0.08, 0.06, 0.07], [-0.38, 0.22, 0.1, 0.21], [-0.15, 0.2, 0.1, 0.18], [0.08, 0.2, 0.085, 0.17], [0.32, 0.22, 0.075, 0.16], [0.56, 0.22, 0.062, 0.14], [0.74, 0.14, 0.055, 0.12]])
+    mesh(new THREE.SphereGeometry(1, 16, 10), W.WM.linen, x, BED + ry * 0.92, 0, covered).scale.set(rx, ry, rz);
+  for (const z of [-0.075, 0.075]) mesh(new THREE.SphereGeometry(1, 10, 8), W.WM.linen, 0.86, BED + 0.1, z, covered).scale.set(0.08, 0.1, 0.06);   /* the feet, toes up under the cloth */
+  box(1.95, 0.016, 0.62, W.WM.linen, 0, BED + 0.008, 0, covered);   /* the sheet's edge, lying on the cart bed */
+  const stain = mesh(new THREE.CircleGeometry(0.05, 9), solid(0x5e3a2c, 1), -0.15, BED + 0.2 * 0.92 - 0.004 + 0.0, 0.03, covered);
+  stain.rotation.x = -Math.PI / 2;   /* one small stain on the cloth over the chest, as the Mature 13+ line allows */
   covered.visible = false;
   c.traverse((o) => (o.userData.noBatch = true));
-  const cartMule = mule(0x6a5644, { pack: false });   /* in the shafts: no pack saddle */
+  const cartMule = mule(0x6a5644, { pack: false, harness: { shaft: [0.42, 0.72] } });   /* in the shafts of the cart: pad, collar, tugs and breeching (engine/mule.js) */
   cartMule.traverse((o) => (o.userData.noBatch = true));
-  solid1(Q, c, 12.4, 13.6, 3.0, 1.9);
-  solid1(Q, cartMule, 17.1, 13.6, 2.0, 0.8);   /* facing +x, the way the cart goes */
+  solid1(Q, c, 12.4, 12.4, 3.0, 1.9);   /* centred on the road, which runs along z = 12.4 and is 3.8 m wide */
+  solid1(Q, cartMule, 17.1, 12.4, 2.0, 0.8);   /* facing +x, the way the cart goes */
   /* where you are in cover (on the road side of each solid thing), and the open ground the upper window looks over */
   const show = (k) => {
     C.userData.shutter.userData.swing(k);
@@ -486,15 +491,15 @@ function castle() {
   /* birds in the cotton tree: they go up at the shot (the camera scene) */
   const flock = add(Q, S.birds(18, 4), -0.8, 4.2, 9);
   /* a hat on the track: all that the camera shows afterwards */
-  const fallen = add(Q, P.feltHat(0x2c2622, 0x161210), 3.2, 1.7, 0.03);
-  fallen.rotation.z = 0.2;
+  const fallen = add(Q, P.feltHat(0x2c2622, 0x161210), 3.2, 1.7, 0.05);   /* it had sunk into the road: the brim's low edge cut through it, and the ground showed through */
+  fallen.rotation.z = 0.1;
   fallen.traverse((o) => {
     o.userData.noBatch = true;
   });
   fallen.visible = false;
   /* people. Juba draws water at dusk; in the morning John Callendar stands at the long wall with Sampson. */
   person(Q, "juba", "juba", -14.8, 2.3, face(-14.8, 2.3, -13.5, 0.4), { kind: "work", clips: ["Idle", "PickUp", "WipeSweat"], work: [5, 9], face: [-13.5, 0.4] });
-  person(Q, "carter", "carter", 13.2, 12.4, face(13.2, 12.4, 15, 11.4), { kind: "watch", at: [0, -9], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
+  person(Q, "carter", "carter", 13.2, 11.2, face(13.2, 11.2, 15, 10.4), { kind: "watch", at: [0, -9], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   person(Q, "callendar", "callendar", 9.8, 11.6, face(9.8, 11.6, 0, -5), { kind: "watch", at: [0, -9], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 8] });
   person(Q, "sick", "sick", 7.2, 11.4, 0, { kind: "watch", at: [0, 12], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
   /* the search scene (chapter 4's end): the captain who comes up the road, and Hector, who goes down to meet him */
@@ -528,6 +533,7 @@ function castle() {
      turns to the birds going up; then a hat on the track, and a sick man slipping out by the east door to tell */
   const CAL = [[9.8, 11.6], [3, 11.6], [3, 2.4]],
     SICK = [[6.9, -12.4], [9.5, -9.5], [12.2, -3.4], [11.4, 3], [10.6, 9.4], [20, 12.4]];
+  const SICKLEN = SICK.reduce((d, q, i) => (i ? d + Math.hypot(q[0] - SICK[i - 1][0], q[1] - SICK[i - 1][1]) : 0), 0);
   let home = null;
   const walkOn = (n, on, clip = "Walk") => {
     if (n.walking === on) return;
@@ -571,7 +577,9 @@ function castle() {
     flock.userData.burst((t - 22.5) / 5.5);
     fallen.visible = t >= 22.6;
     /* the sick man: the east door opens, and he goes down the far side of the rise and away along the road */
-    const s = (t - 33) / 9,
+    /* an ill man's steady walk, 1.25 m/s (it had been 33 m in 9 s, a jog, with the walk clip at its own pace so his feet skated). The film ends
+       with him still going, a long way off, and the camera follows where he is. */
+    const s = ((t - 33) * 1.25) / SICKLEN,
       q = along(SICK, s);
     C.userData.eastDoor.userData.swing(Math.min(1, Math.max(0, (t - 31.5) / 1.5)));
     sick.x = q[0];
@@ -588,18 +596,20 @@ function castle() {
   };
   /* the morning after, as a camera scene: Sampson's cart takes John Callendar home under a sheet and goes away east; then, days later, the
      captain comes up the road, Hector goes down to meet him, and the east door stands open on an empty house */
-  const CART0 = [12.4, 13.6],
-    MULE0 = [17.1, 13.6];
+  const CART0 = [12.4, 12.4],
+    MULE0 = [17.1, 12.4];
   function cartBack(dx = 0, on = true, hitched = false) {
     c.position.set(CART0[0] + dx, 0, CART0[1]);
     cartMule.position.set((hitched ? CART0[0] + 2.7 : MULE0[0]) + dx, 0, MULE0[1]);   /* in the shafts while it pulls */
     c.visible = cartMule.visible = on;
+    cartRoll(c, dx);   /* the wheels turn as it rolls away */
   }
-  let searchHome = null;
+  let searchHome = null,
+    pailWas;
   const OFF = [[15, 12.8], [10, 12.4], [3.5, 11.9], [3.4, -0.6]],
     HEC = [[1.0, 8.6], [2.4, 10.8]],
     HEC2 = [[2.4, 10.8], [2.3, -0.4]],
-    SAM = [[13.2, 12.4], [16.4, 12.8]];
+    SAM = [[13.2, 11.2], [16.4, 11.6]];
   Q.films.search = (t, Q) => {
     const by = (id) => Q.people.find((n) => n.id === id),
       sam = by("carter"),
@@ -620,6 +630,8 @@ function castle() {
           n.ctl.rest();
         });
       searchHome = null;
+      if (pailWas !== undefined && Q.items.pail) Q.items.pail.visible = pailWas;
+      pailWas = undefined;
       covered.visible = false;
       for (const b of casks) b.visible = true;
       cartBack();
@@ -627,6 +639,8 @@ function castle() {
       return;
     }
     if (!searchHome) searchHome = list.map((n) => [n.x, n.z, n.m.rotation.y, n.m.visible]);
+    const pail = Q.items.pail;   /* the water stood on the cart's bed; the cart rolls away in this scene, and the pail hung in the air where it had been */
+    if (pail) { if (pailWas === undefined) pailWas = pail.visible; pail.visible = false; }
     const put = (n, p, y = 0) => {
       n.x = p[0];
       n.z = p[1];
@@ -770,8 +784,9 @@ function hall() {
   for (const [x, z, ry] of [[-1.4, -2.45, 0], [0.2, -2.45, 0.2]]) add(Q, W.chair(), x, z, 0, ry);
   wall(Q, -0.6, -2.45, 2.4, 0.5);
   /* the west wall: coats on pegs, far too many for one man; a cloth hangs over them until you draw it back */
-  const coats = [0x5a3a2a, 0x2f3a4a, 0x6a5a3a, 0x3a2a2a, 0x4a5a3a, 0x7a2f2a];
-  coats.forEach((c, i) => add(Q, W.hungCoat(c), -5.22, -0.9 + i * 0.8, 0, Math.PI / 2));
+  /* "Riding coats, a merchant's coat, a boy's jacket" (the look text): four riding coats, one merchant's, one boy's, in a mix of colours */
+  const coats = [[0x5a3a2a, "riding"], [0x2f3a4a, "merchant"], [0x6a5a3a, "riding"], [0x7a5a3a, "boy"], [0x4a5a3a, "riding"], [0x3a2a2a, "riding"]];
+  coats.forEach(([c, kind], i) => add(Q, W.hungCoat(c, kind), -5.22, -0.9 + i * 0.8, 0, Math.PI / 2));
   const sheet = box(0.05, 1.7, 4.4, W.WM.linen, -4.96, 1.05, 1.1, Q.group);   /* clear of the coats' fronts */
   sheet.userData.noBatch = true;
   box(0.05, 0.05, 4.5, W.WM.woodDark, -4.96, 1.93, 1.15, Q.group);   /* stops short of the spiral steps' wall */
@@ -794,13 +809,14 @@ function hall() {
   add(Q, rack, 5.2, -2.3);
   solid1(Q, S.cot(), 3.0, -2.9, 2.0, 0.9);
   /* a tin cup knocked to the floor by the cot: you set it back where a sick man could reach it */
-  const cup = add(Q, P.tinCup(), 4.3, -2.7, 0.04);   /* lying on its side, its open mouth toward the room */
+  const cup = add(Q, P.tinCup(), 4.3, -2.7, 0.06);   /* lying on its side, its open mouth toward the room */
   cup.rotation.z = Math.PI / 2;
   cup.traverse((o) => (o.userData.noBatch = true));
   /* the tin cup is picked up off the floor and set back on the cot, where a sick man could reach it */
   Q.reveal.cot = (seen) => {
     const u = span(K(seen), 0.1, 0.85);
-    cup.position.set(mix(4.3, 3.5, u), mix(0.04, 0.535, u) + Math.sin(u * Math.PI) * 0.3, mix(-2.7, -2.75, u));
+    /* it ends standing on the wool (its top is 0.56 m up; the cup had sunk 2.5 cm into it), clear of the blanket's rolls */
+    cup.position.set(mix(4.3, 3.65, u), mix(0.06, 0.562, u) + Math.sin(u * Math.PI) * 0.3, mix(-2.7, -2.8, u));
     cup.rotation.z = mix(Math.PI / 2, 0, span(u, 0, 0.5));
   };
   add(Q, S.shelf(1.7), -1.0, -3.44, 1.75);
@@ -889,7 +905,7 @@ function hole() {
       root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize().negate());
     }
   }
-  for (const [x, z, r, h, s] of [[-40, -30, 26, 22, 1], [34, -36, 30, 26, 2], [0, -60, 40, 30, 3], [-50, 30, 30, 24, 4], [48, 20, 28, 22, 5], [10, 60, 36, 24, 6]]) add(Q, S.cockpitHill(r * 0.8, h, 20 + s, { tone: [0.26, 0.37, 0.21] }), x, z, -0.6);
+  for (const [x, z, r, h, s] of [[-40, -30, 26, 22, 1], [46, -38, 30, 26, 2], [0, -78, 40, 30, 3], [-50, 30, 30, 24, 4], [48, 20, 28, 22, 5], [10, 60, 36, 24, 6]]) add(Q, S.cockpitHill(r * 0.8, h, 20 + s, { tone: [0.26, 0.37, 0.21] }), x, z, -0.6);
   /* the walls nobody walks through: the foot of the rock all round, as short straight pieces */
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
@@ -897,7 +913,7 @@ function hole() {
     wall(Q, Math.cos(a) * 17.4, 2 + Math.sin(a) * 17.4, 4.2, 4.2);
   }
   /* the mouth: about three metres by five, jagged rock at its lip, and the shaft going down out of sight */
-  add(Q, S.shaft(RX, RZ, 4), MX, MZ);
+  const shaftG = add(Q, S.shaft(RX, RZ, 4), MX, MZ);
   wall(Q, MX, MZ, 2 * RX + 2.6, 2 * RZ + 2.2);
   /* the ground falls toward the mouth: bare rock and scree round it */
   add(Q, S.patch(6.4, 4.6, std(S.cragTex([2, 2]), 1), 9, 0.012, [RX * 1.02, RZ * 1.02, 0, -0.4]), MX, MZ + 0.4);
@@ -909,11 +925,11 @@ function hole() {
   scatter(Q.group, (i) => tree(6 + (i % 4), i + 70, 1), 12, [14, 18, 60, 70], [], 23);
   /* the searchers' rope: a stake, a coil, the line over the lip, and a lantern on its end that goes down when you watch */
   solid1(Q, S.ropeStake(), 3.6, -2.4, 1.4, 0.8);
-  const line = cyl(0.012, 0.012, 3.0, W.WM.rope, 2.55, 0.36, -3.55, Q.group, 5);
-  line.rotation.set(0, 0, 0);
-  line.lookAt(1.5, 0.25, -4.7);
-  line.rotateX(Math.PI / 2);
-  const drop = grp(Q.group, 1.4, 0, -5.0);
+  /* the line comes off the top of the coil on the stake and rides over the lip stones to the spot above the shaft where the lantern hangs; it was
+     a short straight stick that began beside the stake and ended in the air (the hills' foot also lay across the hole, now moved) */
+  const line = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(4.15, 0.24, -2.2), new THREE.Vector3(3.0, 0.2, -3.5), new THREE.Vector3(2.0, 0.42, -4.5), new THREE.Vector3(1.4, 0.34, -5.0)]), 24, 0.014, 5), W.WM.rope, 0, 0, 0, Q.group);
+  line.userData.noBatch = true;
+  const drop = grp(Q.group, 1.4, 0.34, -5.0);
   const dl = P.lantern();
   dl.position.y = -0.4;
   drop.add(dl);
@@ -930,6 +946,7 @@ function hole() {
     glow.position.y = y - 0.1;
     glow.scale.setScalar(0.9 + k * 2.2);
     glow.material.opacity = 1 - k * 0.55;
+    shaftG.userData.light?.(dl.position.y + 0.34, 1.4 - MX, -5.0 - MZ, 1.1 - k * 0.5);   /* the lantern lights the wall round it (scenery.js shaft) */
     rope2.scale.y = Math.max(0.1, -y);
     rope2.position.y = y / 2;
   };
@@ -1127,7 +1144,7 @@ function town() {
   };
   /* people */
   person(Q, "clerk", "clerk", -1.3, -3.6, face(-1.3, -3.6, 2, 2), { kind: "watch", at: [2.3, -5], idles: ["IdleM"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "ledger" });
-  person(Q, "hutton", "hutton", 0.9, -6.5, face(0.9, -6.5, 0, 0), { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
+  person(Q, "hutton", "hutton", 0.9, -6.5, face(0.9, -6.5, 0, 0), { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] }, { ground: 0.12 });   /* he waits on the arcade floor, which stands 12 cm over the square: he stood in it to the ankles (owner, 7 December 2026) */
   person(Q, "cubba", "cubba", 4.6, 1.6, face(4.6, 1.6, 0, -5), { kind: "watch", at: [0, -8], idles: ["OldIdle"], react: ["HeadTurn"], every: [6, 10] });
   crowd(Q, "hx_townman", -9.5, 4.6, 0, { kind: "chat", group: "a", at: [-9.3, 5.3] });
   crowd(Q, "hx_townwoman", -8.6, 5.5, 0, { kind: "chat", group: "a" });

@@ -181,28 +181,54 @@ export function candle(lit = true) {
   g.userData.light = (on) => (f.visible = on);
   return g;
 }
-/* a coat on a wall peg, or folded: a traveller's coat with no traveller in it */
-export function hungCoat(c = 0x5a3a2a) {
-  /* a long coat of the 1770s hung by its collar on a peg: a body with some depth that widens to full skirts, sleeves hanging at the sides,
-     a turned-down collar, cuffs and a row of buttons. Faces +z, its back to the wall. */
+/* a coat on a wall peg: a traveller's coat with no traveller in it. kind: 'riding' (the default: long and full in the skirt, a short cape over the
+   shoulders, deep turned cuffs and a muddy hem), 'merchant' (a fitted coat of good cloth, narrower, with pocket flaps, small close buttons, plain
+   cuffs and a white neckcloth showing at the collar) or 'boy' (a short jacket, two thirds the size, ending at the hip with small cuffs). The hall's
+   searchers found "riding coats, a merchant's coat, a boy's jacket" (the look text in steps.js), so the pegs hold a mix, not six of one coat. */
+export function hungCoat(c = 0x5a3a2a, kind = "riding") {
+  /* hung by its collar on a peg: a body with some depth that widens to the skirts, sleeves hanging at the sides, a collar, cuffs and a row of
+     buttons. Faces +z, its back to the wall. The peg is at y = 1.6; the boy's jacket is built in a smaller group hung from the same peg. */
   const g = grp(),
     m = solid(c, 1),
     dark = solid(new THREE.Color(c).multiplyScalar(0.7).getHex(), 1),
+    mud = solid(new THREE.Color(c).multiplyScalar(0.45).getHex(), 1),
+    light = solid(new THREE.Color(c).multiplyScalar(1.25).getHex(), 1),
     brass = solid(0xb8963c, 0.4, 0.7);
   box(0.5, 0.05, 0.06, WM.woodDark, 0, 1.62, 0.03, g);
   cyl(0.012, 0.012, 0.1, WM.iron, 0, 1.6, 0.08, g, 6).rotation.x = Math.PI / 2;
-  const body = cyl(0.17, 0.25, 0.92, m, 0, 1.12, 0.1, g, 14);   /* shoulders to hem, flattened to a hung coat's depth */
+  const boy = kind === "boy",
+    merchant = kind === "merchant",
+    f = boy ? 0.64 : 1,   /* the boy's jacket: everything about two thirds */
+    len = boy ? 0.62 : merchant ? 0.88 : 0.98,   /* shoulders to hem */
+    top = 1.6,
+    rTop = merchant ? 0.15 : 0.17,
+    rHem = boy ? 0.2 : merchant ? 0.21 : 0.3;
+  const k = grp(g, 0, top * (1 - f), 0);   /* a group scaled about the peg's height */
+  k.scale.setScalar(f);
+  const body = cyl(rTop, rHem, len, m, 0, top - len / 2, 0.1, k, 14);   /* shoulders to hem, flattened to a hung coat's depth */
   body.scale.z = 0.3;
-  const yoke = mesh(new THREE.SphereGeometry(0.17, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), m, 0, 1.58, 0.1, g);
+  const yoke = mesh(new THREE.SphereGeometry(rTop, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), m, 0, top - 0.02, 0.1, k);
   yoke.scale.set(1.05, 0.25, 0.3);
-  const collar = mesh(new THREE.TorusGeometry(0.075, 0.022, 6, 14, Math.PI), dark, 0, 1.6, 0.11, g);
+  const collar = mesh(new THREE.TorusGeometry(merchant ? 0.06 : 0.075, merchant ? 0.016 : 0.024, 6, 14, Math.PI), dark, 0, top, 0.11, k);
   collar.rotation.x = -Math.PI / 2 + 0.4;
-  for (const s of [-1, 1]) {
-    const sl = cyl(0.05, 0.062, 0.6, m, s * 0.21, 1.27, 0.1, g, 10);
-    sl.rotation.z = s * 0.08;
-    cyl(0.066, 0.066, 0.1, dark, s * 0.235, 0.99, 0.1, g, 10).rotation.z = s * 0.08;   /* the cuff */
+  if (merchant) box(0.07, 0.05, 0.012, WM.linen, 0, top - 0.07, 0.17, k);   /* the neckcloth */
+  if (kind === "riding") {
+    const cape = cyl(0.19, 0.25, 0.15, dark, 0, top - 0.1, 0.1, k, 14);   /* a short cape over the shoulders, for the rain */
+    cape.scale.z = 0.34;
+    const hem = cyl(rHem + 0.004, rHem + 0.006, 0.1, mud, 0, top - len + 0.05, 0.1, k, 14);   /* splashed with the road */
+    hem.scale.z = 0.3;
   }
-  for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.012, 6, 4), brass, 0.03, 1.5 - i * 0.12, 0.1 + (0.17 + (0.08 * i) / 6) * 0.3, g);
+  const arm = boy ? 0.4 : 0.6,
+    cuffH = kind === "riding" ? 0.14 : boy ? 0.07 : 0.08;
+  for (const s of [-1, 1]) {
+    const sl = cyl(0.05, 0.062, arm, m, s * 0.21, top - 0.05 - arm / 2, 0.1, k, 10);
+    sl.rotation.z = s * 0.08;
+    cyl(0.066, 0.066, cuffH, kind === "riding" ? dark : merchant ? light : dark, s * (0.21 + arm * 0.065), top - 0.05 - arm + cuffH / 2 - 0.02, 0.1, k, 10).rotation.z = s * 0.08;   /* the cuff */
+  }
+  const n = boy ? 4 : merchant ? 9 : 6,
+    step = (len - 0.12) / n;
+  for (let i = 0; i < n; i++) mesh(new THREE.SphereGeometry(merchant ? 0.009 : 0.012, 6, 4), brass, 0.03, top - 0.1 - i * step, 0.1 + (rTop + ((rHem - rTop) * (0.1 + i * step)) / len) * 0.3, k);
+  if (merchant) for (const s of [-1, 1]) box(0.09, 0.03, 0.02, dark, s * 0.1, top - 0.62, 0.1 + (rTop + (rHem - rTop) * 0.7) * 0.3 + 0.005, k).rotation.z = s * 0.1;   /* the pocket flaps */
   return g;
 }
 /* a plain room: floor, four walls with openings, a boarded ceiling on beams. walls: [{ line: [ax, az, bx, bz], gaps: [{ at, w, h, sill }] }] */

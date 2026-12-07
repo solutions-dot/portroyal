@@ -18,7 +18,7 @@ const ROAD = ["cubba", "carter", "hutton"],
 export const STEPS = {
   /* 1. The dry road */
   8: w("road", "The dry road.", "film", 10, { film: "opening", show: ROAD }),
-  9: w("road", "Watch the road.", "playing", 10, { film: "opening", show: ROAD }),
+  9: w("road", "", "playing", 10, { film: "opening", show: ROAD }),
   10: t("road", "Talk to Cubba by the dry trough.", ["cubba"], 11, { show: ROAD, journal: "you" }),
   11: l("road", "Test the mud of the dry pond.", ["pond"], 12, { show: ROAD }),
   12: d("road", "Carry cut grass to the cattle at the rail.", ["fodder"], 13, { show: ROAD }),
@@ -34,7 +34,7 @@ export const STEPS = {
   25: w("road", "The pen needs water.", "note", 28, { note: "water", show: ROAD }),
   /* 3. Under the towers */
   28: w("castle", "Edinburgh Castle at dusk.", "film", 30, { film: "towers", show: DUSK }),
-  29: w("castle", "Watch from the cart.", "playing", 30, { film: "towers", show: DUSK }),
+  29: w("castle", "", "playing", 30, { film: "towers", show: DUSK }),
   30: t("castle", "Find Sampson behind the long wall before going to the well.", ["carter"], 31, { show: DUSK, journal: "castle" }),
   31: g("castle", "Reach the big cotton tree unseen.", "cotton", 32, { show: DUSK, danger: "tower" }),
   32: l("castle", "Look at what lies between the roots.", ["hat"], 33, { show: DUSK, danger: "tower" }),
@@ -49,9 +49,9 @@ export const STEPS = {
   41: l("castle", "Look over the wall of the cattle yard.", ["jackass"], 42, { show: MORNING }),
   42: g("castle", "Get down behind the long wall with Sampson.", "wall", 43, { show: MORNING }),
   43: w("castle", "John Callendar walks up to the house.", "film", 45, { film: "warrant", show: MORNING }),
-  44: w("castle", "Watch from behind the wall.", "playing", 45, { film: "warrant", show: MORNING }),
+  44: w("castle", "", "playing", 45, { film: "warrant", show: MORNING }),
   45: w("castle", "Afterwards.", "film", 50, { film: "search", show: SEARCH }),
-  46: w("castle", "Watch from the road.", "playing", 50, { film: "search", show: SEARCH }),
+  46: w("castle", "", "playing", 50, { film: "search", show: SEARCH }),
   /* 5. What the house held */
   50: t("hall", "Talk to Captain Reid.", ["officer"], 51, { show: HALL, journal: "capture" }),
   51: l("hall", "Look in the strongbox and behind the cloth.", ["watches", "coats"], 52, { show: HALL }),
@@ -68,7 +68,7 @@ export const STEPS = {
   63: l("town", "Listen under the long gallery.", ["gallery"], 64, { show: COURT }),
   64: t("town", "Talk to Dr Hutton and Cubba.", ["hutton", "cubba"], 65, { show: VERDICT, journal: "epitaph" }),
   65: w("town", "The sixteenth morning of March.", "film", 67, { film: "morning", show: VERDICT }),
-  66: w("town", "Watch from the square.", "playing", 67, { film: "morning", show: VERDICT }),
+  66: w("town", "", "playing", 67, { film: "morning", show: VERDICT }),
   67: w("town", "What do we really know?", "quiz", 68, { journal: "legend", show: VERDICT }),
   68: w("town", "The story is told.", "end", null, { end: true, show: VERDICT }),
 };
@@ -79,7 +79,7 @@ export const TASKS = {
   fodder: { place: "road", item: "fodder", start: [10.6, 0.02, -2.5], from: [10.2, -1.6], to: [5, -10.4], at: [5, 0.62, -11.5], label: "Take a bundle of cut grass", put: "Put the grass in the rack" },
   peg: { place: "road", item: "peg", start: [-13.8, 0, 9.3], from: [-13.2, 8.4], to: [-16, 4.4], at: [-16, 0, 3.3], label: "Pick up the peg", put: "Set the peg in its hole" },
   cask: { place: "road", item: "cask", start: [2.6, 0, 1.3], from: [2.6, 0.2], to: [5.4, 8.0], at: [7.0, 0.76, 9.1], label: "Take the empty cask", put: "Hand the cask up to Sampson" },
-  water: { place: "castle", item: "pail", start: [-13.5, 0.86, 1.26], from: [-13.5, 2.3], to: [11.6, 12.1], at: [11.9, 0.8, 13.2], label: "Take the pail of water", put: "Set the water on the cart" },
+  water: { place: "castle", item: "pail", start: [-13.5, 0.86, 1.26], from: [-13.5, 2.3], to: [11.9, 13.9], at: [11.9, 0.8, 12.0], label: "Take the pail of water", put: "Set the water on the cart" },
   /* dropping the stone is a close-up (owner rule 13; owner, 24 November 2026: "needs a cinematic view for when you throw the rock down the sinkhole"):
      the camera eases to the lip and looks down the shaft, the stone falls away into the dark knocking on the rock, fainter and fainter, then nothing */
   stone: { place: "hole", item: "stone", start: [5.2, 0.02, 7.7], from: [5.2, 6.9], to: [0, -3.0], at: [0, 0.1, -5.4], label: "Pick up a stone", put: "Drop the stone", hideAfter: true,
@@ -93,11 +93,11 @@ export const LOOKS = {
   packmule: { place: "road", at: [-6.1, 5.6], label: "Look in the pack", title: "A mule with no master", view: V([-6.25, 2.55, 4.8], [-7.0, 1.72, 4.0], 40), sound: "flap", say: ["You lift the flap of the pack."], lines: ["A bedroll. A tin cup. A shirt, folded small.", "Somebody packed this for a long ride. The mule came back alone."], page: "road" },
   hat: { place: "castle", at: [-0.8, 6.5], label: "Pick it up", title: "A hat in the roots", view: V([0.9, 1.45, 7.3], [-0.2, 1.0, 5.2], 46), sound: "hat", say: [], lines: ["A riding hat, bleached by sun and rain.", "You hang it on a broken branch. Nobody came back for it."], page: "castle" },
   draw: { place: "castle", at: [-13.5, 2.3], label: "Draw the water", title: "Water", view: V([-13.2, 2.3, 2.4], [-13.3, 0.6, 0.4], 46), act: 3, sound: "windlass", say: ["The windlass creaks. The bucket comes up heavy and cold."], lines: ["Juba fills your pail.", "Her eyes never leave the upper window."], page: "juba" },
-  jackass: { place: "castle", at: [16.5, 8.4], label: "Look over the wall", title: "The strayed jackass", view: V([16.6, 2.25, 7.3], [16.9, 0.7, 3.6], 42), act: 3, sound: "jackass", say: ["A grey jackass comes to the wall."], lines: ["It stands among cattle in the castle yard.", "A letter of 1773 says Hutchinson kept his neighbours’ strayed cattle."], page: "callendar" },
+  jackass: { place: "castle", at: [16.5, 8.4], label: "Look over the wall", title: "The strayed jackass", view: V([16.6, 2.25, 7.3], [16.9, 0.7, 3.6], 42), act: 3, sound: "jackass", say: ["A grey jackass comes to the wall."], lines: ["It stands among cattle in the castle yard.", "A letter of 1773 says Hutchinson kept his neighbours’ strayed cattle."], letter: "Letter from Kingston, April 1773", page: "callendar" },
   watches: { place: "hall", at: [-1.2, -0.4], label: "Open the strongbox", title: "Forty-three watches", view: V([-1.1, 1.75, -0.45], [-1.2, 0.95, -1.5], 40), act: 3, sound: "lid", say: ["The lid comes up. Watches, packed tight."], lines: ["The captain's man counts them twice. Forty-three.", "Later accounts give this number. One says forty-seven."], page: "watches" },
   coats: { place: "hall", at: [-4.2, 1.0], label: "Draw back the cloth", title: "Coats on the pegs", view: V([-2.9, 1.5, 1.3], [-5.1, 1.15, 1.0], 50), act: 2.6, sound: "cloth", say: ["You draw back the cloth."], lines: ["Coats. Riding coats, a merchant's coat, a boy's jacket.", "Later accounts say a great deal of clothing was found here.", "Nobody can say whose each coat was."], page: "watches" },
-  loophole: { place: "hall", at: [-1.2, 2.6], label: "Take down the board", title: "The loophole", view: V([-1.2, 1.55, 1.75], [-1.2, 1.15, 3.4], 46), act: 2.6, sound: "board", say: ["The board comes away. Daylight falls in."], lines: ["A small square hole in a thick wall, plastered smooth.", "People said he shot from holes like this. That was first printed in 1828."], page: "castle" },
-  cot: { place: "hall", at: [3.0, -1.9], label: "Look at the cot", title: "The cot", view: V([3.6, 1.45, -1.2], [3.8, 0.35, -2.75], 46), sound: "cup", say: ["You set the cup back by the cot."], lines: ["A plain cot, the blanket thrown back.", "A letter of 1773 says a sick man lay in this house.", "He slipped out and told what he had seen."], page: "callendar" },
+  loophole: { place: "hall", at: [-1.2, 2.6], label: "Take down the board", title: "The loophole", view: V([-1.2, 1.55, 1.5], [-1.2, 1.55, 3.4], 50), act: 2.6, sound: "board", say: ["The board comes away. Daylight falls in."], lines: ["A small square hole in a thick wall, plastered smooth.", "People said he shot from holes like this. That was first printed in 1828."], page: "castle" },
+  cot: { place: "hall", at: [3.0, -1.9], label: "Look at the cot", title: "The cot", view: V([3.6, 1.45, -1.2], [3.8, 0.35, -2.75], 46), sound: "cup", say: ["You set the cup back by the cot."], lines: ["A plain cot, the blanket thrown back.", "A letter of 1773 says a sick man lay in this house.", "He slipped out and told what he had seen."], letter: "Letter from Kingston, April 1773", page: "callendar" },
   rope: { place: "hole", at: [1.2, -2.8], label: "Watch the lantern go down", title: "How deep", view: V([0.2, 3.4, -6.3], [1.2, -20, -5.2], 44), act: 5, sound: "rope", say: ["The captain's men let a lantern down on a rope.", "The light grows small. Then the rope runs out."], lines: ["Nobody here can see the bottom.", "Long after, cavers measured the hole: about 98 metres deep."], page: "hole" },
   gallery: { place: "town", at: [6.4, -4.67], label: "Listen", title: "Under the court", view: V([-6, 1.7, -2.0], [7.9, 5.6, -0.3], 36), act: 3.2, sound: "shutter", say: ["A shutter opens on the long gallery. Voices come down."], lines: ["One name is read out, again and again: John Callendar.", "He says he is not guilty.", "You are not allowed up the stair."], page: "trial" },
 };

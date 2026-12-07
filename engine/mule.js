@@ -70,6 +70,23 @@ function packSaddle(p, pad = false) {   /* pad: only the blanket, pad, girth and
   }
 }
 
+/* cart harness (opt-in: mule(c, { pack: 'pad', harness: true })), in mule space. The pad, girth, breast and rump straps come from packSaddle(..., true). On top:
+   a padded breast collar round the base of the neck, a back-band over the pad with a strap down each side to a tug (a leather loop) round each shaft, a
+   strap from the collar to each shaft's end, and breeching round the rump to the shafts. The shafts are the game's: at z = +/- shaft[0], y = shaft[1],
+   running from behind the mule to just in front of its shoulder (x about 0.8). Made for a mule standing between the shafts of period-props cart(). */
+function cartHarness(p, [sz, sy] = [0.42, 0.72]) {
+  const leather = mat(0x4a3020, 0.9), pad = mat(0x2e2218, 1), steel = mat(0x8c8f93, 0.4);
+  const collar = add(new THREE.TorusGeometry(0.2, 0.05, 8, 20), pad, 0.8, 1.2, 0, p); collar.rotation.y = Math.PI / 2 - 0.35; collar.scale.set(1, 1.15, 1);   /* leans with the neck */
+  for (const s of [-1, 1]) {
+    add(new THREE.TorusGeometry(0.05, 0.012, 5, 12), leather, -0.1, sy, s * sz, p).rotation.y = Math.PI / 2;   /* the tug round the shaft */
+    rod([-0.1, BY + 0.34, s * 0.22], [-0.1, sy + 0.05, s * sz], 0.012, leather, p);   /* back-band strap down to the tug */
+    rod([0.82, 1.1, s * 0.2], [0.8, sy + 0.02, s * sz], 0.014, leather, p);   /* collar to the shaft's end */
+    add(new THREE.TorusGeometry(0.025, 0.006, 4, 8), steel, 0.8, sy + 0.02, s * sz, p).rotation.y = Math.PI / 2;
+    rod([-0.83, BY - 0.02, s * 0.08], [-0.5, sy + 0.02, s * sz], 0.014, leather, p);   /* breeching round the rump to the shaft */
+  }
+  strap([[-0.1, BY + 0.34, -0.22], [-0.1, BY + 0.47, 0], [-0.1, BY + 0.34, 0.22]], 0.025, leather, p);   /* the back-band over the pad */
+}
+
 /* the halter, in mule space with the head as it stands: a noseband round the muzzle, a strap behind the ears, a cheek strap each side, and a
    lead rope from under the chin that hangs straight down however the head moves */
 function halter(head, B) {
@@ -88,7 +105,7 @@ const HEAD = { nose: { r: 0.118, at: [1.38, 1.36, 0], tilt: -0.81 }, poll: { r: 
 
 export function mule(c = 0x6a5644, opts = {}) {
   if (typeof opts === 'boolean') opts = { pack: opts };   /* the old mule(c, pack) */
-  const { pack = true, halter: withHalter = true, coat: kind = 'bay' } = opts;
+  const { pack = true, halter: withHalter = true, coat: kind = 'bay', harness = false } = opts;
   const { g, ride, onStep } = beast('mule', coat(c, kind), opts);
   g.userData.slots = [[-0.1, PANNIER_FLOOR, -0.55], [-0.1, PANNIER_FLOOR, 0.55], [-0.1, 1.54, 0]];   /* a load's origin: on the floor of the left and right panniers, and 8 cm over the pad between the two crossed frames (a bunch's lowest fingers lie on the pad) */
   g.userData.dip = 0;
@@ -99,6 +116,7 @@ export function mule(c = 0x6a5644, opts = {}) {
   g.userData.back = back; g.userData.head = head;
   if (back === g) return g;   /* the model did not load */
   if (pack) packSaddle(back, pack === 'pad');
+  if (harness) { packSaddle(back, true); cartHarness(back, harness.shaft); }   /* a cart mule: pack is false */
   if (withHalter) {
     const lead = halter(head, HEAD), q2 = new THREE.Quaternion();
     onStep((q) => { lead.parent.getWorldQuaternion(q2); lead.quaternion.copy(q2.invert().multiply(q)); });   /* the rope hangs plumb */
