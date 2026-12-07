@@ -204,4 +204,13 @@ The mule is the shared rigged mule (`engine/mule.js`, Quaternius, CC0); its foot
 - **Burning film** is told in order: soldiers with torches come up the track and light the chapel, Mr Bogle's house and Hannah's house (`BURN_AT` in `places.js`), then night and lanterns, and men led away south. The torch is a shared `props.js` prop (`held: "torch"`).
 - **Dawn film** (Bogle and Gordon hanged, never shown) has a lower, more dramatic camera. **Soldiers film:** you peek past the corner of the house, Gran walks round to stand beside you and pulls you back (last shot).
 - **Cave:** Gran and Sammy follow you to the cave (`engine/follow.js`), stage 54 to 55.
-- **Not done yet:** a real procession on the east road, riot crowd variety, a better dig and the broken yam hill, spring pond water, King's House detail, and the placard wording of the Queen's Advice (no sourced text found; do not invent it).
+- **Done after that (same day):**
+  - **East-road procession (shells look):** a road strip with palms and a line of 14 walkers with a drummer and a conch (`PROC` in `places.js`, `Q.reveal.shells`), with dust. Their dress is general, not modelled on a source.
+  - **Riot crowd variety:** each person in the riot gets a size between 0.94 and 1.06 and a small colour change, and the second market shed is dynamic so it burns with the first. The fire starts 0.6 s after the torch lands.
+  - **Step 48:** the player starts at (-8.7, 4.9) and Ada is placed beside the player (stage 44, stage 48, else near the gate), so the scene reads as one place.
+  - **Dig:** a mound, a hole, a fork, clods and a yam that rises (`Q.reveal.yams`). The fork is a general garden fork, an unsourced stand-in.
+  - **Spring:** mud round a disc of the shared water material (`waterMaterial`) at (-16.5, 12.2).
+  - **King's House** (`scenery.js` `kingsHouse`): a doorway cut into the model with a lit hall behind it (red carpet), a plain surround and fanlight, and fluted Ionic columns with bases, a neck, an abacus and volutes. The hall, surround and column shapes are general pictures of a Georgian house, not taken from a plan of King's House: list as a stand-in.
+  - **Queen's Advice placard:** the real sentence, as Underhill (1895) quotes the Blue Book on Jamaica Affairs (p. 235), is the only sourced line ("It says the Queen will be glad when they do well by their own work." in the look). The rest of the printed text was not found; the other four lines on the board are not real words and are drawn as small unreadable print. New narrator clip `n-5c30d3a7`.
+  - **Noose:** the gallows rope sways gently in the breeze (`engine/rope-wind.js`, also used by Hutchinson and Tacky).
+- **Not done:** the Gran floating-head fault was never reproduced; the ruin's window shape is not sourced.

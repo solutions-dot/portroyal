@@ -4,6 +4,7 @@
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, in chapters 3 and 5, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(). North is -z. */
 import * as THREE from "three";
+import { windHang } from "../../../engine/rope-wind.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
@@ -243,14 +244,15 @@ function farHanged() {
      years later; the man is not named). A shape against the sky, no face, nothing close. */
   const g = grp();
   g.add(tree(9, 4, 1));
-  const dark = solid(0x1c1a18, 1);
   const bough = cyl(0.12, 0.08, 3.4, W.WM.woodDark, 1.5, 4.7, 0, g, 6);
   bough.rotation.z = Math.PI / 2;
-  cyl(0.012, 0.012, 0.7, solid(0x6a5a44, 1), 2.8, 4.3, 0, g, 4);
-  cyl(0.18, 0.14, 1.0, dark, 2.8, 3.45, 0, g, 6);
-  mesh(new THREE.SphereGeometry(0.13, 8, 6), dark, 2.8, 4.08, 0, g);
-  for (const s of [-1, 0, 1]) cyl(0.012, 0.004, 0.3, solid(0x8a6a44, 1), 2.8 + s * 0.12, 4.28, 0, g, 3).rotation.z = s * 0.5;   /* feathers on the head: Long's word */
-  cyl(0.06, 0.05, 0.7, dark, 2.8, 2.65, 0, g, 5);
+  /* the rope and the shape hang from the bough and sway gently in the wind (engine/rope-wind.js, owner, 7 December 2026): built in a group whose origin is the hang point */
+  const hang = grp(g, 2.8, 4.65, 0), dark2 = windHang(solid(0x1c1a18, 1)), rope2 = windHang(solid(0x6a5a44, 1)), fea = windHang(solid(0x8a6a44, 1));
+  cyl(0.012, 0.012, 0.7, rope2, 0, -0.35, 0, hang, 4);
+  cyl(0.18, 0.14, 1.0, dark2, 0, -1.2, 0, hang, 6);
+  mesh(new THREE.SphereGeometry(0.13, 8, 6), dark2, 0, -0.57, 0, hang);
+  for (const s of [-1, 0, 1]) cyl(0.012, 0.004, 0.3, fea, s * 0.12, -0.37, 0, hang, 3).rotation.z = s * 0.5;   /* feathers on the head: Long's word */
+  cyl(0.06, 0.05, 0.7, dark2, 0, -2.0, 0, hang, 5);
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }

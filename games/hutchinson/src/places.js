@@ -5,6 +5,7 @@
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/hutchinson/people). */
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
+import { hangingNoose } from "../../../engine/rope-wind.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
 import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, cartRoll, sack, crate, marketBasket } from "./period-props.js";
 import * as P from "./props.js";
@@ -1119,7 +1120,9 @@ function town() {
   box(0.2, 3.6, 0.2, W.WM.dark, -1.3, 3.5, 0, gal);
   box(2.0, 0.18, 0.18, W.WM.dark, -0.4, 5.2, 0, gal);
   box(0.9, 0.12, 0.12, W.WM.dark, -0.95, 4.75, 0, gal).rotation.z = Math.PI / 4;
-  cyl(0.015, 0.015, 0.9, W.WM.dark, 0.5, 4.7, 0, gal, 5);
+  const noose = hangingNoose({ drop: 0.9, ropeRadius: 0.015, loopRadius: 0.11 });   /* the empty rope and noose; it sways gently in the wind (engine/rope-wind.js, owner, 7 December 2026) */
+  noose.position.set(0.5, 5.1, 0);
+  gal.add(noose);
   gal.traverse((o) => {
     o.userData.noBatch = true;
   });

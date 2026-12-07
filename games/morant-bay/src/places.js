@@ -4,6 +4,7 @@
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, at Stony Gut in chapter 5, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/morant-bay/people). */
 import * as THREE from "three";
+import { waterMaterial } from "../../../engine/water.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
@@ -66,7 +67,7 @@ function person(Q, id, cast, x, z, ry = 0, life = null, opts = {}) {
 function crowd(Q, look, x, z, ry, life, opts = {}) {
   /* the story's own marks (when they are on stage, a part in a camera scene, a thing in the hand) belong to the person, not the behaviour */
   const own = {};
-  for (const k of ["when", "watcher", "riot", "vol", "held", "uniform", "march", "lead", "police", "rise", "band", "burn"]) if (life && k in life) {
+  for (const k of ["when", "watcher", "riot", "vol", "held", "uniform", "march", "lead", "police", "rise", "band", "burn", "proc"]) if (life && k in life) {
     own[k] = life[k];
     delete life[k];
   }
@@ -152,6 +153,38 @@ const H = { x: -7, z: 4 },   /* Hannah's house */
   CHAPEL = { x: 6, z: -9 },
   BOGLE = { x: 14, z: -3 },
   CAVE = { x: -18, z: -13.5 };
+/* speed: metres a second the person really moves; the Walk clip's pace follows it, so the feet step as fast as the body goes (owner, 7 December
+   2026: "they are sliding.. not walking": the soldiers moved at 1.1 m/s on a clip made for 1.3 m/s, and the police and the leaders likewise) */
+function walkTo(n, x, z, ry, on, speed = 1.3, idle = "IdleM") {
+  n.amb.held = true;
+  n.x = x;
+  n.z = z;
+  n.m.position.set(x, 0, z);
+  n.m.rotation.y = ry;
+  const clip = on ? "Walk" : idle;
+  if (n.clipNow !== clip) {
+    n.clipNow = clip;
+    n.ctl.play(clip);
+  }
+  const act = on && n.ctl.get ? n.ctl.get(clip) : null;
+  if (act) act.timeScale = Math.max(0.5, Math.min(1.7, speed / 1.3));
+}
+/* a drum on a strap at the waist: a small barrel with hide at the top, rope lacing and two hoops */
+function drumProp() {
+  const g = grp();
+  cyl(0.15, 0.15, 0.3, solid(0x6a4a2c, 0.8), 0, 0.15, 0, g, 16);
+  const skin = cyl(0.158, 0.158, 0.012, solid(0xd8c8a4, 0.9), 0, 0.306, 0, g, 16);
+  skin.userData.rests = true;
+  for (const y of [0.02, 0.28]) cyl(0.157, 0.157, 0.016, solid(0x3a2a1a, 0.8), 0, y, 0, g, 16).userData.rests = true;
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2, r = box(0.012, 0.28, 0.008, solid(0xb89a6a, 1), Math.cos(a) * 0.153, 0.15, Math.sin(a) * 0.153, g);
+    r.rotation.y = -a;
+    r.rotation.z = (k % 2 ? 1 : -1) * 0.12;
+    r.userData.rests = true;
+  }
+  g.userData.skin = skin;
+  return g;
+}
 function gut() {
   const Q = base("gut", [-21, -16, 21, 15], [0.6, 13.2, Math.PI]);
   Q.floor = "sand";
@@ -184,8 +217,18 @@ function gut() {
   for (const [x, z, s] of [[-19.5, 2.6, 1], [-11, 2.8, 2], [-20.4, -2, 4]]) solid1(Q, plantain(3.0 + (s % 2) * 0.4, s, true), x, z, 0.5, 0.5);
   solid1(Q, tree(7.5, 8, 1), -13, 9.4, 0.9, 0.9);
   /* the spring below the cane, low in the drought: a pool in the rocks */
-  add(Q, S.patch(2.4, 1.6, solid(0x55606a, 0.3), 4, 0.015), -16.5, 12.2);
   add(Q, S.patch(3.1, 2.2, solid(0x9a8a6c, 1), 5, 0.012), -16.5, 12.2);
+  const mud = mesh(new THREE.CircleGeometry(1.0, 24), solid(0x5a4630, 1), -16.5, 0.026, 12.2, Q.group);   /* the wet mud ring: the pool has shrunk in the drought and left it */
+  mud.rotation.x = -Math.PI / 2;
+  mud.scale.set(1.45, 1.05, 1);
+  mud.userData.noBatch = true;
+  mud.userData.noAudit = true;
+  /* the water itself: the shared pond water (engine/water.js), clear and still, a small pool low between the rocks (owner, 7 December 2026: the spring needs real water) */
+  const spring = mesh(new THREE.CircleGeometry(0.8, 28), waterMaterial({ color: 0x5f8f8d, deep: 0x2a4f52, radial: true, repeat: [1, 1], opacity: 0.9 }), -16.5, 0.034, 12.2, Q.group);
+  spring.rotation.x = -Math.PI / 2;
+  spring.scale.set(1.2, 0.85, 1);
+  spring.userData.noBatch = true;
+  spring.userData.noAudit = true;
   for (const [x, z, s] of [[-18.4, 11.4, 0.6], [-15, 13.2, 0.5], [-17.6, 13.6, 0.7]]) solid1(Q, W.rocks(s, x * 3, 2), x, z, s * 1.2, s * 1.2);
   point(Q, "spring", -15.4, 11.2, "the spring");
   /* the yards: hens pecking, banana clumps and coconut palms by the houses, bushes along the edges of the village */
@@ -247,7 +290,13 @@ function gut() {
   const head = P.label("THE QUEEN'S ADVICE", 0.5, 0.09, "#eee4cc", "#221c18");
   head.position.set(0, 0.28, 0.004);
   plac.add(head);
-  for (let i = 0; i < 9; i++) box(0.42 - (i % 3) * 0.06, 0.011, 0.002, solid(0x4a4034, 1), -0.03 * (i % 3), 0.16 - i * 0.05, 0.005, plac);   /* the lines of print, too small to read here */
+  /* the one sentence of the placard that is quoted at source: Underhill (1895) gives it from the Blue Book on Jamaica Affairs, p.235; the rest of the print is not shown in words */
+  ["Her Majesty will regard with interest", "and satisfaction their advancement", "through their own merits and efforts."].forEach((ln, i) => {
+    const l = P.label(ln, 0.5, 0.062, "#eee4cc", "#221c18");
+    l.position.set(0, 0.15 - i * 0.07, 0.004);
+    plac.add(l);
+  });
+  for (let i = 0; i < 4; i++) box(0.44 - (i % 3) * 0.06, 0.011, 0.002, solid(0x4a4034, 1), -0.03 * (i % 3), -0.1 - i * 0.05, 0.005, plac);   /* the rest of the print, too small to read here */
   plac.traverse((o) => {
     o.userData.noBatch = true;
     o.userData.fixed = true;   /* nailed to the post */
@@ -279,26 +328,65 @@ function gut() {
     if (stage !== undefined) tin.visible = stage < 20;   /* put away indoors after chapter 1: it is not on the bench in later chapters */
   };
   point(Q, "bench", -4.4, 9.4, "the bench");
-  /* the yam hill you dig in (chapter 1): the fork goes in and turns up dry earth and a yam no bigger than a fist */
-  const fork = cyl(0.016, 0.02, 1.2, W.WM.wood, -12.6, 0.55, -2.2, Q.group, 5);
-  fork.rotation.z = 0.35;
-  fork.userData.noBatch = true;
-  const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), -12.4, 0.08, -2.4, Q.group);
+  /* the yam hill you dig in (chapter 1): a low mound of dry earth. A wooden digging fork goes in, the hill breaks open, clods fall to the side and a yam no bigger
+     than a fist is turned up (owner, 7 December 2026: a better dig, and a hill that is really dug). The fork is a general picture: a forked branch of hardwood, two
+     prongs and a crossbar; no source describes the tool a Stony Gut girl used, so it is a stand-in to check. */
+  const PIV = [-12.52, -2.3], DUSTY = solid(0xa88a62, 1), SOIL = solid(0x5a4630, 1);
+  const hill = mesh(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), DUSTY, PIV[0], 0, PIV[1] - 0.12, Q.group);
+  hill.scale.set(1.15, 0.42, 1.0);
+  hill.userData.noBatch = true;
+  hill.userData.fixed = true;
+  const hole = mesh(new THREE.CircleGeometry(0.2, 16), SOIL, PIV[0], 0.17, PIV[1] - 0.12, Q.group);
+  hole.rotation.x = -Math.PI / 2;
+  hole.userData.noBatch = true;
+  hole.userData.fixed = true;
+  hole.userData.noAudit = true;
+  hole.visible = false;
+  const fork = grp(Q.group, PIV[0], 0, PIV[1]);
+  cyl(0.02, 0.025, 1.2, W.WM.wood, 0, 0.6, 0, fork, 6);   /* the shaft */
+  const bar = cyl(0.018, 0.018, 0.32, W.WM.wood, 0, 1.2, 0, fork, 6);   /* the crossbar at the top */
+  bar.rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) {   /* two prongs, hardened in the fire, spread a little */
+    const pr = cyl(0.012, 0.022, 0.3, W.WM.wood, s * 0.05, 0.1, 0, fork, 5);
+    pr.rotation.z = s * -0.12;
+  }
+  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; });
+  const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), PIV[0] + 0.12, 0.08, PIV[1] - 0.3, Q.group);
   yam.scale.set(1.6, 0.8, 0.9);
   yam.userData.noBatch = true;
   yam.userData.fixed = true;   /* lifted on the fork */
-  fork.userData.fixed = true;
   yam.visible = false;
-  const dust = add(Q, S.smoke(3, { rise: 0.4, spread: 0.3, size: 0.32, tint: 0xa89070 }), -12.4, -2.3, 0.02);
+  const clods = [0, 1, 2, 3, 4].map((i) => {
+    const c = mesh(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.012, 0), i % 2 ? DUSTY : SOIL, PIV[0], 0.2, PIV[1] - 0.12, Q.group);
+    c.userData.noBatch = true;
+    c.userData.fixed = true;
+    c.userData.noAudit = true;
+    c.visible = false;
+    return c;
+  });
+  const dust = add(Q, S.smoke(3, { rise: 0.4, spread: 0.3, size: 0.32, tint: 0xa89070 }), PIV[0], PIV[1] + 0.05, 0.02);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));
   Q.tickers.push((t) => dust.visible && dust.userData.tick(t));
   Q.reveal.yams = (seen) => {
-    const k = K(seen);
-    fork.rotation.z = 0.35 + 0.5 * span(k, 0.45, 0.75);
-    fork.position.y = 0.6 * Math.cos(fork.rotation.z) - 0.04 - 0.16 * span(k, 0.05, 0.4) * (1 - span(k, 0.5, 0.8));   /* pushed into the earth, then levered over: its foot stays in the ground */
-    yam.visible = k > 0.55;
-    yam.position.y = 0.04 + 0.12 * span(k, 0.55, 0.75) - 0.1 * span(k, 0.8, 1);   /* turned up on the fork, then rolled out onto the earth */
+    const k = K(seen), push = span(k, 0.05, 0.38), lever = span(k, 0.45, 0.72), out = span(k, 0.78, 1);
+    /* the fork leans toward you, goes into the hill, is pressed over to break it, then drawn out */
+    fork.rotation.x = 0.5 + 0.06 * Math.sin(push * Math.PI * 3) * (1 - lever) + 0.5 * lever - 0.35 * out;
+    fork.position.y = -0.2 * push * (1 - out) - 0.0;
+    fork.position.z = PIV[1] + 0.18 * (1 - push) - 0.05 * lever;
+    hill.scale.set(1.15 + 0.35 * lever, 0.42 * (1 - 0.45 * lever), 1.0 + 0.3 * lever);   /* the hill breaks open and slumps */
+    hill.position.z = PIV[1] - 0.12;
+    hole.visible = k > 0.4;
+    hole.scale.setScalar(0.4 + 0.9 * span(k, 0.4, 0.75));
+    clods.forEach((c, i) => {
+      const u = span(k, 0.45 + i * 0.03, 0.75 + i * 0.03);   /* thrown to the side, falling back */
+      c.visible = u > 0 && u < 1;
+      const side = (i % 2 ? 1 : -1) * (0.15 + 0.08 * i);
+      c.position.set(PIV[0] + side * u, 0.17 + 0.5 * Math.sin(u * Math.PI) * (0.5 + 0.1 * i) - 0.1 * u, PIV[1] - 0.12 + 0.1 * (i - 2) * u);
+    });
+    yam.visible = k > 0.58;
+    yam.position.y = 0.1 + 0.1 * span(k, 0.58, 0.78) - 0.1 * span(k, 0.85, 1);   /* turned up out of the hole, then rolled out onto the earth */
+    yam.position.x = PIV[0] + 0.06 + 0.1 * span(k, 0.85, 1);
     dust.visible = k > 0.4 && k < 1;
   };
   /* the night meeting (chapter 3): a lantern on the leader's table in the chapel, a sheet of paper and a pen */
@@ -467,22 +555,6 @@ function gut() {
   crowd(Q, "mb_soldier", -11.4, -9.5, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 3, uniform: "soldiers" });
   const nightLamp = new THREE.PointLight(0xffc070, 0, 10, 1.6);
   Q.group.add(nightLamp);
-  /* speed: metres a second the person really moves; the Walk clip's pace follows it, so the feet step as fast as the body goes (owner, 7 December
-     2026: "they are sliding.. not walking": the soldiers moved at 1.1 m/s on a clip made for 1.3 m/s, and the police and the leaders likewise) */
-  const walkTo = (n, x, z, ry, on, speed = 1.3, idle = "IdleM") => {
-    n.amb.held = true;
-    n.x = x;
-    n.z = z;
-    n.m.position.set(x, 0, z);
-    n.m.rotation.y = ry;
-    const clip = on ? "Walk" : idle;
-    if (n.clipNow !== clip) {
-      n.clipNow = clip;
-      n.ctl.play(clip);
-    }
-    const act = on && n.ctl.get ? n.ctl.get(clip) : null;
-    if (act) act.timeScale = Math.max(0.5, Math.min(1.7, speed / 1.3));
-  };
   Q.films.soldiers = (t) => {
     for (const n of (Q.extras || []).filter((n) => n.march)) {
       if (t < 0) {
@@ -661,22 +733,6 @@ function gut() {
   for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3) * 1.2, DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });
   crowd(Q, "mb_man2", 13.9, -2.9, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "drum" });
   crowd(Q, "mb_man", 13.9, -1.6, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "shell" });   /* in shirtsleeves, not the townsman in a suit (owner, 7 December 2026) */
-  /* a drum on a strap at the waist: a small barrel with hide at the top, rope lacing and two hoops */
-  const drumProp = () => {
-    const g = grp();
-    cyl(0.15, 0.15, 0.3, solid(0x6a4a2c, 0.8), 0, 0.15, 0, g, 16);
-    const skin = cyl(0.158, 0.158, 0.012, solid(0xd8c8a4, 0.9), 0, 0.306, 0, g, 16);
-    skin.userData.rests = true;
-    for (const y of [0.02, 0.28]) cyl(0.157, 0.157, 0.016, solid(0x3a2a1a, 0.8), 0, y, 0, g, 16).userData.rests = true;
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2, r = box(0.012, 0.28, 0.008, solid(0xb89a6a, 1), Math.cos(a) * 0.153, 0.15, Math.sin(a) * 0.153, g);
-      r.rotation.y = -a;
-      r.rotation.z = (k % 2 ? 1 : -1) * 0.12;
-      r.userData.rests = true;
-    }
-    g.userData.skin = skin;
-    return g;
-  };
   /* the drill as a pure function of time: two ranks of three march up the yard, halt, about turn, and march back; the rank that led now follows */
   const DRILL_LEG = DR.len / DR.speed, DRILL_PER = 2 * (DRILL_LEG + DR.halt);
   const drillPose = (i, T) => {
@@ -861,6 +917,16 @@ function bay() {
     for (const o of marketBits) o.visible = !today;
     police.visible = !today;
     gal.visible = false;
+    /* Miss Ada at the stall, and at step 48 beside where you hid, in the open, turned to you (the scene ends with you under the stall's edge: no jump to a talk across the Parade) */
+    const ada = Q.people?.find((q) => q.id === "ada");
+    if (ada) {
+      const [ax, az] = stage === 48 ? [-7.3, 3.6] : stage === 44 ? [22.2, 8.1] : [-10.2, 6.2];   /* at step 44 she is beside you on the east road, to pull you back */
+      ada.x = ax;
+      ada.z = az;
+      ada.m.position.set(ax, 0, az);
+      ada.m.rotation.y = stage === 48 ? face(ax, az, -8.7, 4.9) : stage === 44 ? face(ax, az, 60, 7.5) : face(ax, az, -10.6, 3.2);
+      Q.storyLife?.hold?.(ada, stage === 48 || stage === 44);
+    }
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
   };
   /* the eleventh of October, as a camera scene: the crowd comes in from the east road with shells and drums, fills the Parade, the volunteers
@@ -879,6 +945,19 @@ function bay() {
   Q.films.riot = (t, Q) => {
     const crowdN = (Q.extras || []).filter((n) => n.riot),
       vol = (Q.extras || []).filter((n) => n.vol);
+    /* a crowd of one build and one colour read as clones (owner, 7 December 2026): each person is a little taller or shorter and their clothes a little lighter or darker,
+       once, the first time the film runs. The change is a multiplier of 0.88 to 1.12 on a copy of their materials, so skin stays inside the range rule 9 sets (never darker than 0.85 of it). */
+    crowdN.forEach((n, i) => {
+      if (n.varied || !n.m) return;
+      n.varied = true;
+      const h = ((i * 37 + 11) % 100) / 100, c = 0.88 + (((i * 53 + 7) % 100) / 100) * 0.24;
+      n.m.scale.multiplyScalar(0.94 + h * 0.12);
+      n.m.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const tint = (m) => { const k = m.clone(); if (k.color) k.color.multiplyScalar(c); return k; };
+        o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
+      });
+    });
     if (t < 0) {
       /* the crowd stays where the film left it, on the Parade in front of the burning court-house, so the next step is the same place and the same
          people (owner, 7 December 2026: "more careful with the cut for scene continuity"): they were put back at the east end and vanished */
@@ -1002,19 +1081,41 @@ function bay() {
     Q.light = on ? NOW : DAY;
     Q.relight?.();
   };
-  /* listening for the shells (chapter 4): the camera looks east up the road, a far line of people appears in the dust */
-  const far = add(Q, S.farCrowd(30, 10, 4), 60, 6.4, 0, Math.PI / 2);
-  far.visible = false;
-  /* the dust they raise on the road (the look's own words: "Dust over the road from the east") */
+  /* listening for the shells (chapter 4): the camera looks east up the road, and a column of people comes down it in the dust, a drummer and a man with a conch at the head
+     (owner, 7 December 2026: a real procession, not a far line of stand-ins). They are the same animated people as everywhere else, walking at a walk, and the dust
+     travels with them. The road is a strip of dirt with palms along its edge. */
+  strip(Q, 80, 5, std(T.dirt([20, 2], [172, 154, 120])), 64, 7.4, 0.01);   /* the east road, out past the Parade */
+  for (let i = 0; i < 9; i++) add(Q, palm(7 + (i % 3), 70 + i), 42 + i * 7.5, 11.6 + (i % 2) * 0.8);
+  for (let i = 0; i < 7; i++) add(Q, palm(6 + (i % 3), 90 + i), 46 + i * 8, 3.0 - (i % 2) * 0.7);
+  const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_man", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
+  PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : {}) }));
   const dust = add(Q, S.smoke(14, { rise: 1.2, spread: 7, size: 5.5, tint: 0xa88a62, opacity: 0.7 }), 62, 6.4, 1.2);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));
+  let procBeat = 0;
   Q.reveal.shells = (seen) => {
-    const k = K(seen);
-    far.visible = k > 0.2 && k < 1;
-    far.position.x = mix(80, 58, span(k, 0.2, 1));
-    dust.visible = far.visible;
-    dust.position.x = far.position.x + 2.5;
+    const k = K(seen), on = k > 0.04 && k < 1, lead = 44 - 8 * span(k, 0.04, 1);
+    for (const n of (Q.extras || []).filter((n) => n.proc !== undefined)) {
+      n.amb.held = true;
+      n.m.visible = on;
+      if (!on) continue;
+      const i = n.proc, x = lead + Math.floor(i / 2) * 2.1 + (i % 4 === 3 ? 0.5 : 0), z = 6.4 + (i % 2) * 1.9 + (i % 3) * 0.12;
+      if (n.band && !n.prop) {
+        if (n.band === "drum") {
+          n.prop = drumProp();
+          n.prop.position.set(0, 0.92, 0.3);
+          n.m.add(n.prop);
+        } else n.prop = blowHorn(n.m, P.conch());
+      }
+      if (n.band) {
+        /* the musicians walk too, with the drum on the front or the conch at the mouth */
+        walkTo(n, x, z, -Math.PI / 2, true, 1.3, n.band === "drum" ? "Clap" : "IdleM");
+        if (n.band === "drum") n.prop.userData.skin.position.y = 0.306 - 0.008 * procBeat;
+      } else walkTo(n, x, z, -Math.PI / 2, true, 1.3);
+    }
+    procBeat = [0, 0.5, 1.0, 1.25, 1.5].some((b) => k * 4 >= b && k * 4 < b + 0.12) ? 1 : 0;
+    dust.visible = on;
+    dust.position.x = lead + 12;
     if (dust.visible) dust.userData.tick(k * 9);
   };
   point(Q, "road", 19, 4.6, "the east road");
@@ -1185,7 +1286,6 @@ function town() {
   /* the great door of King's House: a six-panelled double door like the house's own, standing open into a dark hall, and shutting on the
      people from St Thomas (chapter 2). It sits just in front of the model's own door, with the dark of the open doorway behind it. */
   const door = grp();
-  plane(1.8, 3.0, W.WM.dark, 0, 2.3, 0.14, door);   /* the hall beyond the open door (in front of the model's own shut door and its knobs) */
   const dleaves = makeDoor({ w: 1.8, h: 3.0, kind: "six", leaves: 2, color: 0x2c3a30, frame: 0xe2d9c2, handle: "knob" });
   dleaves.position.set(0, 0.8, 0.16);
   door.add(dleaves);

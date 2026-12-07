@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { T, std, solid, mesh, box, cyl, plane, grp, rng, cv } from "./gfx.js";
 import { dugOut, rowBoat } from "../../../engine/boats.js";
 import { candleFlame } from "../../../engine/flame.js";
+import { hangingNoose } from "../../../engine/rope-wind.js";
 import * as W from "./world.js";
 import { M, roof as hipRoofS } from "./scenery.js";
 
@@ -440,12 +441,10 @@ export function farGallows() {
   for (const [x, z] of [[-1.6, -1], [1.6, -1], [-1.6, 1], [1.6, 1]]) box(0.16, 1.6, 0.16, m, x, 0.8, z, g);
   for (const x of [-1.4, 1.4]) box(0.2, 3.6, 0.2, m, x, 3.4, 0, g);
   box(3.2, 0.2, 0.2, m, 0, 5.2, 0, g);
-  /* the rope, with its noose, hanging empty from the beam (owner, 23 November 2026). Nobody is on it: the game never shows a hanging. */
-  const rope = solid(0x8a7656, 1);
-  cyl(0.018, 0.018, 1.3, rope, 0.3, 4.45, 0, g, 5);
-  const loop = mesh(new THREE.TorusGeometry(0.14, 0.02, 5, 14), rope, 0.3, 3.68, 0, g);
-  loop.scale.y = 1.35;
-  cyl(0.03, 0.03, 0.12, rope, 0.3, 3.9, 0, g, 6);   /* the knot */
+  /* the rope, with its noose, hanging empty from the beam (owner, 23 November 2026). Nobody is on it: the game never shows a hanging. It sways gently in the wind (engine/rope-wind.js, owner, 7 December 2026). */
+  const noose = hangingNoose({ drop: 1.3 });
+  noose.position.set(0.3, 5.1, 0);
+  g.add(noose);
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }
