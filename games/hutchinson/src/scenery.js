@@ -1045,14 +1045,34 @@ export function ropeStake() {
 
 /* ---------- Spanish Town, 1773 ---------- */
 const brick = (rx, ry, rgb = [156, 84, 62]) => std(brickTex(rgb, [Math.max(1, Math.round(rx)), Math.max(1, Math.round(ry))]), 1);
+/* a sash window's glass with its white bars, drawn once; mipmaps and anisotropy keep it steady in the distance */
+function paneMat() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#4f6468";
+  x.fillRect(0, 0, 128, 128);
+  x.fillStyle = "#6f8a8e";
+  x.fillRect(0, 0, 128, 40);   /* a lighter sky reflection on the upper panes */
+  x.fillStyle = "#f2efe6";
+  x.fillRect(0, 61, 128, 6);
+  x.fillRect(61, 0, 6, 128);
+  x.fillRect(0, 0, 128, 3);
+  x.fillRect(0, 125, 128, 3);
+  x.fillRect(0, 0, 3, 128);
+  x.fillRect(125, 0, 3, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, metalness: 0 });
+}
 /* a sash window with a white surround, on a wall facing +z; shut: jalousie shutters closed across it */
 function sash(parent, x, y, z, w = 1.1, h = 1.9, shut = false) {
   box(w + 0.24, h + 0.24, 0.06, M.white, x, y, z, parent);
-  box(w, h, 0.07, shut ? M.green : W.WM.glass, x, y, z + 0.01, parent);
-  if (!shut) {
-    box(w, 0.05, 0.08, M.white, x, y, z + 0.012, parent);
-    box(0.05, h, 0.08, M.white, x, y, z + 0.012, parent);
-  }
+  /* the glazing bars are painted into a mip-mapped texture: thin 5 cm boxes shimmered and hatched at a distance (owner, 7 December 2026: "the glass is flickering") */
+  box(w, h, 0.07, shut ? M.green : keep("m-panes", paneMat), x, y, z + 0.01, parent);
   box(w + 0.4, 0.08, 0.16, M.white, x, y - h / 2 - 0.14, z + 0.04, parent);
 }
 /* the public building on the east side of the square (the House of Assembly, where Long says the court sat upstairs): red brick, an arcade

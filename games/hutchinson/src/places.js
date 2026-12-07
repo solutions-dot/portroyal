@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
-import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket } from "./period-props.js";
+import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, cartRoll, sack, crate, marketBasket } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
@@ -135,8 +135,8 @@ function road() {
   Q.light = { top: 0x7fb0c8, hor: 0xeadbb4, fog: [0xdcd6bd, 90, 520], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x9a8e6a, 2.5] };
   Q.view = { pos: [15, 2.4, 11], look: [-2, 1.2, 1] };
   ground(Q, std(T.grass([60, 60], DRY)), 700);
-  strip(Q, 4.2, 150, std(T.dirt([1, 40], DUST)), 0, 6).rotation.z = Math.PI / 2;   /* turned so the texture's wheel ruts run along the road */
-  for (const z of [5.1, 6.9]) strip(Q, 150, 0.34, std(T.dirt([60, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
+  strip(Q, 4.2, 500, std(T.dirt([1, 133], DUST)), 0, 6).rotation.z = Math.PI / 2;   /* turned so the texture's wheel ruts run along the road */
+  for (const z of [5.1, 6.9]) strip(Q, 500, 0.34, std(T.dirt([200, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
   hills(Q, 3, true, [0, Math.PI, Math.atan2(-60, -150)]);
   /* the castle, two miles off on its rise: you can see the towers from here */
   const rise = add(Q, S.karstHill(36, 14, 9, [0.4, 0.42, 0.28], 17), -150, -60, -1);   /* a level top 17 m round the middle, wider than the castle with its towers (it was 12 m and the corners hung over the slope) */
@@ -312,7 +312,7 @@ function castle() {
   Q.view = { pos: [15, 2.2, 14], look: [0, 3.6, -9] };
   const grass = std(T.grass([60, 60], [136, 128, 88]));
   ground(Q, grass, 700);
-  strip(Q, 3.8, 150, std(T.dirt([1, 40], DUST)), 0, 12.4).rotation.z = Math.PI / 2;
+  strip(Q, 3.8, 500, std(T.dirt([1, 133], DUST)), 0, 12.4).rotation.z = Math.PI / 2;
   strip(Q, 2.4, 12, std(T.dirt([2, 6], DUST)), 3, 4.6, 0.01);   /* the track from the road up to the door */
   hills(Q, 8);
   /* the rise the house stands on, "a rising piece of ground near the main road, which it commands" (Cundall) */
@@ -602,6 +602,7 @@ function castle() {
     c.position.set(CART0[0] + dx, 0, CART0[1]);
     cartMule.position.set((hitched ? CART0[0] + 2.7 : MULE0[0]) + dx, 0, MULE0[1]);   /* in the shafts while it pulls */
     c.visible = cartMule.visible = on;
+    cartRoll(c, dx);   /* the wheels turn as it rolls away */
   }
   let searchHome = null,
     pailWas;
@@ -1143,7 +1144,7 @@ function town() {
   };
   /* people */
   person(Q, "clerk", "clerk", -1.3, -3.6, face(-1.3, -3.6, 2, 2), { kind: "watch", at: [2.3, -5], idles: ["IdleM"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "ledger" });
-  person(Q, "hutton", "hutton", 0.9, -6.5, face(0.9, -6.5, 0, 0), { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] });
+  person(Q, "hutton", "hutton", 0.9, -6.5, face(0.9, -6.5, 0, 0), { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10] }, { ground: 0.12 });   /* he waits on the arcade floor, which stands 12 cm over the square: he stood in it to the ankles (owner, 7 December 2026) */
   person(Q, "cubba", "cubba", 4.6, 1.6, face(4.6, 1.6, 0, -5), { kind: "watch", at: [0, -8], idles: ["OldIdle"], react: ["HeadTurn"], every: [6, 10] });
   crowd(Q, "hx_townman", -9.5, 4.6, 0, { kind: "chat", group: "a", at: [-9.3, 5.3] });
   crowd(Q, "hx_townwoman", -8.6, 5.5, 0, { kind: "chat", group: "a" });
