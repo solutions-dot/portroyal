@@ -22,17 +22,6 @@
   "stem": "c-6d405cd5"
  },
  {
-  "key": "Abba|It is from the captain of a slave ship.",
-  "who": "Abba",
-  "text": "It is from the captain of a slave ship.",
-  "spoken": "It is from the captain of a slave ship.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-4d2e4f96"
- },
- {
   "key": "Abba|My mother was sold on that wharf. Read the letter. Then decide.",
   "who": "Abba",
   "text": "My mother was sold on that wharf. Read the letter. Then decide.",
@@ -53,17 +42,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-e232fcc4"
- },
- {
-  "key": "Abba|Good day, Lewis.",
-  "who": "Abba",
-  "text": "Good day, Lewis.",
-  "spoken": "Good day, Lewis.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-2c06d6fd"
  },
  {
   "key": "Kofi|Mind the casks. They are heavy!",
@@ -308,15 +286,15 @@
   "stem": "c-dc994395"
  },
  {
-  "key": "Kofi|So I say their names. Every night.",
+  "key": "Kofi|So I will say their names. Every night.",
   "who": "Kofi",
-  "text": "So I say their names. Every night.",
-  "spoken": "So I say their names. Every night.",
+  "text": "So I will say their names. Every night.",
+  "spoken": "So I will say their names. Every night.",
   "voice": "5292be3e-f857-4a68-b239-e2f99c2bd93a",
   "voiceName": "sharpe",
   "emotion": "sad",
   "speed": 0.9,
-  "stem": "c-6f8a1276"
+  "stem": "c-e500392d"
  },
  {
   "key": "Symon Benning|My shop is under the sea. My father’s work is gone.",
@@ -396,26 +374,15 @@
   "stem": "c-73534b0e"
  },
  {
-  "key": "Abba|You are alive! I pulled so many from the water.",
+  "key": "Abba|Welcome to the camp, Mr Galdy. I pulled you from the water.",
   "who": "Abba",
-  "text": "You are alive! I pulled so many from the water.",
-  "spoken": "You are alive! I pulled so many from the water.",
+  "text": "Welcome to the camp, Mr Galdy. I pulled you from the water.",
+  "spoken": "Welcome to the camp, Mister Galdy. I pulled you from the water.",
   "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
   "voiceName": "faye",
-  "emotion": "sad",
-  "speed": 0.9,
-  "stem": "c-a0c8924b"
- },
- {
-  "key": "Abba|It has been three days.",
-  "who": "Abba",
-  "text": "It has been three days.",
-  "spoken": "It has been three days.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "sad",
-  "speed": 0.9,
-  "stem": "c-3e0a9590"
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-4badd9ff"
  },
  {
   "key": "Abba|There is little food, and people are sick.",
@@ -429,17 +396,6 @@
   "stem": "c-d3e3e804"
  },
  {
-  "key": "Abba|Look around. Then come back to me.",
-  "who": "Abba",
-  "text": "Look around. Then come back to me.",
-  "spoken": "Look around. Then come back to me.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-d059b7ec"
- },
- {
   "key": "Abba|Most people are leaving.",
   "who": "Abba",
   "text": "Most people are leaving.",
@@ -449,17 +405,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-36e83327"
- },
- {
-  "key": "Abba|They will build a new town across the water.",
-  "who": "Abba",
-  "text": "They will build a new town across the water.",
-  "spoken": "They will build a new town across the water.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-21e18178"
  },
  {
   "key": "Abba|You will be rich again, Lewis. But think about what you sell.",
@@ -495,17 +440,6 @@
   "stem": "c-d45303b2"
  },
  {
-  "key": "Abba|Lots of people here are starting again.",
-  "who": "Abba",
-  "text": "Lots of people here are starting again.",
-  "spoken": "Lots of people here are starting again.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-c8db0d5a"
- },
- {
   "key": "Abba|I am Abba. This is my tavern.",
   "who": "Abba",
   "text": "I am Abba. This is my tavern.",
@@ -526,17 +460,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-800e527a"
- },
- {
-  "key": "Abba|Come inside when you are hungry.",
-  "who": "Abba",
-  "text": "Come inside when you are hungry.",
-  "spoken": "Come inside when you are hungry.",
-  "voice": "c6f27449-17f7-4ec6-afcc-fc4ea217b099",
-  "voiceName": "faye",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-01d48c2e"
  },
  {
   "key": "Abba|My turtle stew is the best in town!",
@@ -603,17 +526,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-265f6cbb"
- },
- {
-  "key": "Hannah|Look around while you eat. Most things here came on a ship.",
-  "who": "Hannah",
-  "text": "Look around while you eat. Most things here came on a ship.",
-  "spoken": "Look around while you eat. Most things here came on a ship.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "woman",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-d951029b"
  },
  {
   "key": "Hannah|Take your time. Look around.",
@@ -1265,17 +1177,6 @@
   "stem": "c-3b72630e"
  },
  {
-  "key": "Henry Morgan|Good. Stay out of the way.",
-  "who": "Henry Morgan",
-  "text": "Good. Stay out of the way.",
-  "spoken": "Good. Stay out of the way.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "roy",
-  "emotion": "neutral",
-  "speed": 1,
-  "stem": "c-82e5f8a6"
- },
- {
   "key": "Henry Morgan|I am Admiral Henry Morgan. I have papers to fight Spain.",
   "who": "Henry Morgan",
   "text": "I am Admiral Henry Morgan. I have papers to fight Spain.",
@@ -1285,17 +1186,6 @@
   "emotion": "neutral",
   "speed": 1,
   "stem": "c-b17ba448"
- },
- {
-  "key": "Henry Morgan|So I am a privateer, not a pirate.",
-  "who": "Henry Morgan",
-  "text": "So I am a privateer, not a pirate.",
-  "spoken": "So I am a privateer, not a pirate.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "roy",
-  "emotion": "neutral",
-  "speed": 1,
-  "stem": "c-2dca347d"
  },
  {
   "key": "Henry Morgan|Somewhere rich! Every man gets a share of what we take.",
@@ -1694,17 +1584,6 @@
   "stem": "c-35ee29f5"
  },
  {
-  "key": "Henry Morgan|Every man gets his share. Every hurt man is paid first.",
-  "who": "Henry Morgan",
-  "text": "Every man gets his share. Every hurt man is paid first.",
-  "spoken": "Every man gets his share. Every hurt man is paid first.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "roy",
-  "emotion": "neutral",
-  "speed": 1,
-  "stem": "c-1b6dfe95"
- },
- {
   "key": "Henry Morgan|Stay together, and we will do great things!",
   "who": "Henry Morgan",
   "text": "Stay together, and we will do great things!",
@@ -1793,17 +1672,6 @@
   "stem": "c-bbb18710"
  },
  {
-  "key": "The gunner|No ship gets past our guns.",
-  "who": "The gunner",
-  "text": "No ship gets past our guns.",
-  "spoken": "No ship gets past our guns.",
-  "voice": "0ea47942-be0b-4bc7-a1bf-5dba008dc1cc",
-  "voiceName": "owen",
-  "emotion": "neutral",
-  "speed": 1,
-  "stem": "c-dc8d2897"
- },
- {
   "key": "The gunner|We have 36 big guns.",
   "who": "The gunner",
   "text": "We have 36 big guns.",
@@ -1813,17 +1681,6 @@
   "emotion": "neutral",
   "speed": 1,
   "stem": "c-aca17b1a"
- },
- {
-  "key": "The gunner|The round tower holds the gunpowder, so no fire near it!",
-  "who": "The gunner",
-  "text": "The round tower holds the gunpowder, so no fire near it!",
-  "spoken": "The round tower holds the gunpowder, so no fire near it!",
-  "voice": "0ea47942-be0b-4bc7-a1bf-5dba008dc1cc",
-  "voiceName": "owen",
-  "emotion": "excited",
-  "speed": 1.03,
-  "stem": "c-b8138722"
  },
  {
   "key": "The gunner|Five more forts guard the town.",
