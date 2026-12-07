@@ -70,13 +70,34 @@ function focusHead(body, eye, tapped) {
   const ty = tapped.y ?? h.y;
   return { x: h.x + ((h.x + tapped.x) / 2 - h.x) * k, y: h.y + ((h.y + ty) / 2 - h.y) * k, z: h.z + ((h.z + tapped.z) / 2 - h.z) * k };
 }
-export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35 } = {}) {
+/* The coverage of a talk, opt-in (createTalkCam({ drama: true }), owner, 7 December 2026: "the camera angles for this dialogue need to be adjusted for dramatic effect
+   and variety"). Until now the view only turned on the spot. With drama on, each line is cut to its own set-up: the listener steps a little to one side for a
+   three-quarter view, pushes in as the talk goes on, and the horizon tilts a hair, then a line later the other side. T.cut(index, isMe) is called as each line
+   shows; T.frame(dt) gives { side, push, roll } in metres and radians to add to the camera this frame (it eases in, and back to nothing after the talk), so
+   the game only has to add it to the camera position (right = (cos yaw, -sin yaw), forward = (-sin yaw, -cos yaw)) and to camera.rotation.z. The game checks
+   that the moved camera is not inside a wall or a person (and drops the offset that frame if it is). Your own lines (isMe) pull back to the wide set-up. */
+export const COVERAGE = [
+  { side: 0, push: 0.05, roll: 0 },          /* the opening: where you stand */
+  { side: 0.55, push: 0.3, roll: 0.025 },     /* over the right shoulder, closer, a little tilt */
+  { side: -0.5, push: 0.4, roll: -0.025 },    /* the other side, closer again */
+  { side: 0.2, push: 0.6, roll: 0 },          /* the last beat: straight in */
+];
+export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35, drama = false } = {}) {
   const T = { on: false, held: false };
+  const cur = { side: 0, push: 0, roll: 0 }, want = { side: 0, push: 0, roll: 0 };
+  T.cut = (index = 0, isMe = false) => { if (!drama) return; const c = isMe ? { side: 0, push: 0.1, roll: 0 } : COVERAGE[Math.max(0, index) % COVERAGE.length]; want.side = c.side; want.push = c.push; want.roll = c.roll; };
+  T.frame = (dt = 0.016) => {
+    if (!drama) return cur;
+    if (!T.on || T.held) { want.side = want.push = want.roll = 0; }
+    const k = 1 - Math.exp(-(T.on ? 1.7 : 1.1) * Math.max(0, Math.min(dt, 0.1)));
+    for (const key of ['side', 'push', 'roll']) cur[key] += (want[key] - cur[key]) * k;
+    return cur;
+  };
   /* after the talk the view eases back to the height you were looking at before it (owner, 30 November 2026: "the auto look focus and return to
      normal view must be observed as well"): the pitch the first step found is kept, and for RELAX seconds after end() eye() eases the same state
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
-  T.begin = () => { T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; };
+  T.begin = () => { T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
   T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {

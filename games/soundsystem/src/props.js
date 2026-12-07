@@ -34,6 +34,11 @@ export function table(w = 2, d = 1, h = 0.8, m = WOOD_DARK) {
   box(w, 0.06, d, m, 0, h, 0, g);
   return g;
 }
+/* a soft round glow with a smooth falloff, white (tinted by the material), for the light round a lamp or a warm valve */
+let SOFT = null;
+function softGlow() {
+  return SOFT || (SOFT = cv(64, 64, (x) => { const a = x.createRadialGradient(32, 32, 0, 32, 32, 31); a.addColorStop(0, "rgba(255,255,255,0.95)"); a.addColorStop(0.18, "rgba(255,255,255,0.55)"); a.addColorStop(0.5, "rgba(255,255,255,0.14)"); a.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = a; x.fillRect(0, 0, 64, 64); }));
+}
 /* a glass valve (a vacuum tube): a clear bulb over a black base, a warm glow inside when it is alight */
 export function valve(lit = false) {
   const g = grp();
@@ -43,7 +48,10 @@ export function valve(lit = false) {
   mesh(new THREE.SphereGeometry(0.026, 12, 8), glass, 0, 0.13, 0, g);
   const core = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: lit ? 0xff9a40 : 0x000000, emissiveIntensity: lit ? 1.1 : 0, roughness: 0.4 });
   cyl(0.008, 0.008, 0.08, core, 0, 0.08, 0, g, 6);
+  const halo = new THREE.SpriteMaterial({ map: softGlow(), color: 0xff9a40, transparent: true, opacity: lit ? 0.5 : 0, blending: THREE.AdditiveBlending, depthWrite: false });   /* the soft orange light round a warm valve: a sprite with a smooth falloff, no rim */
+  const hl = new THREE.Sprite(halo); hl.scale.set(0.2, 0.26, 1); hl.position.set(0, 0.09, 0); hl.userData.noBatch = true; hl.userData.noAudit = true; hl.raycast = () => {}; g.add(hl);
   g.userData.core = core;
+  g.userData.halo = halo;
   return g;
 }
 /* a home-built valve amplifier: a pressed-steel chassis with four valves standing on top, two knobs on the front, a mains lead.
@@ -64,8 +72,42 @@ export function amp({ lit = false } = {}) {
     box(0.07, 0.1, 0.07, solid(0x1c1a18, 0.6), x, 0.14, 0.08, g);   /* the two transformers, black cans */
   }
   for (const x of [-0.1, 0.1]) cyl(0.02, 0.02, 0.025, BRASS, x, 0.045, 0.151, g, 10).rotation.x = Math.PI / 2;   /* the knobs on the front */
+  /* the red pilot lamp on the front: it comes on first, when the switch is thrown */
+  const pilotMat = new THREE.MeshStandardMaterial({ color: 0x601410, emissive: lit ? 0xff2a18 : 0x000000, emissiveIntensity: lit ? 1.2 : 0, roughness: 0.3 });
+  cyl(0.012, 0.012, 0.016, pilotMat, 0, 0.07, 0.152, g, 10).rotation.x = Math.PI / 2;
+  /* a small meter on the front: a cream face and a needle that swings with the sound (drive() below) */
+  box(0.1, 0.045, 0.006, solid(0xe8dcb8, 0.6), 0, 0.036, 0.153, g);
+  const needle = grp(); needle.position.set(0, 0.019, 0.158); g.add(needle);
+  box(0.0035, 0.034, 0.002, solid(0x1c1a18, 0.5), 0, 0.017, 0, needle);
+  needle.rotation.z = 0.9;
   g.userData.tubes = tubes;
-  g.userData.light = (k) => tubes.forEach((v) => { v.userData.core.emissive.set(k > 0 ? 0xff9a40 : 0x000000); v.userData.core.emissiveIntensity = k * 1.1; });
+  /* drive(level, ms): the amplifier answers a tone you can hear. A low note throbs slowly and swings the needle a little, a middle note pulses faster
+     and swings it half way, a high note flickers quickly and swings it far; the chassis hums (a tiny shake). level 0 to 1: low 0.2, middle 0.55, high 0.95. */
+  let driving = 0;
+  g.userData.drive = (level, ms = 900) => {
+    const my = ++driving, t0 = performance.now(), hz = 2.5 + level * 18, base = g.position.y;
+    const step = () => {
+      if (my !== driving) return;
+      const t = (performance.now() - t0) / ms;
+      if (t >= 1) { g.userData.light(1); needle.rotation.z = 0.9; g.position.y = base; return; }
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.7, pulse = 0.5 + 0.5 * Math.sin(t * ms / 1000 * hz * Math.PI * 2), amt = 0.35 + 0.65 * level;
+      tubes.forEach((v, i) => { const b = 0.6 + 0.5 * env * (1 - amt * 0.5 + amt * 0.5 * pulse) + 0.1 * Math.sin(i * 1.7 + t * 30); v.userData.core.emissiveIntensity = 1.25 * b; v.userData.halo.opacity = 0.55 * b * (0.7 + 0.5 * env); });
+      needle.rotation.z = 0.9 - (0.15 + level * 1.5) * env * (0.88 + 0.12 * pulse);
+      g.position.y = base + 0.0008 * (1 - level) * env * Math.sin(t * ms / 1000 * 60);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  /* light(k): k from 0 (cold) to 1 (warm). A number between warms the valves one after another, from the left, dull red to orange with a small flicker
+     (a valve takes a few seconds to warm); the pilot lamp is first. Callers that pass 0 or 1 still get cold or fully warm. */
+  g.userData.light = (k) => {
+    pilotMat.emissive.set(k > 0.02 ? 0xff2a18 : 0x000000); pilotMat.emissiveIntensity = k > 0.02 ? 1.2 : 0;
+    tubes.forEach((v, i) => {
+      const w = Math.min(1, Math.max(0, (k - 0.1 - i * 0.14) / 0.42)), fl = k >= 1 ? 1 : 1 + 0.12 * Math.sin(k * 90 + i * 2.3) * (1 - w * 0.6), c = v.userData.core;
+      c.emissive.setRGB(1, 0.2 + 0.4 * w, 0.06 + 0.1 * w).multiplyScalar(w > 0 ? 1 : 0); c.emissiveIntensity = w * 1.25 * fl;
+      v.userData.halo.opacity = w * 0.55 * fl;
+    });
+  };
   return g;
 }
 /* a lane speaker box: a plywood cabinet, a cloth front with a round hole for the cone, a small horn on top. A STAND-IN: see the note above. */

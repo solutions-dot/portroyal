@@ -1,5 +1,5 @@
 {
- "Uncle Aubrey|Pearl! Hold this wire. I mend radios at Motta's shop.": "c-388e7839.mp3",
+ "Uncle Aubrey|Pearl! Come and look. I mend radios at Motta's shop.": "c-4329dba7.mp3",
  "Uncle Aubrey|An amplifier, for the lane's own sound.": "c-30dc6a8e.mp3",
  "Uncle Aubrey|Big sounds play across the city. Count C is one.": "c-15a2d1e2.mp3",
  "Uncle Aubrey|We start small. But we start.": "c-579aab3c.mp3",
@@ -164,5 +164,9 @@
  "A sound system needs a strong one, so the music carries across a lane.": "n-b15a5964.mp3",
  "Mr Khouri|Your cousin's discs are ready. Mind the hot press.": "c-bcec339f.mp3",
  "Mr Khouri|Mr Dodd's records go through this press. So do Mr Reid's.": "c-686be231.mp3",
- "Mr Khouri|A disc is a disc. The song is what is different.": "c-1dbf7b6e.mp3"
+ "Mr Khouri|A disc is a disc. The song is what is different.": "c-1dbf7b6e.mp3",
+ "Aubrey throws the switch. A red lamp comes on.": "n-c25aa90a.mp3",
+ "The valves warm up, one by one. A low hum starts.": "n-3106d12b.mp3",
+ "Deep in the glass, each one glows orange.": "n-91c347b9.mp3",
+ "Watch the valves and the needle. Listen. Then tell him which one he played.": "n-9c2e8ab5.mp3"
 }
