@@ -1015,7 +1015,7 @@ export function kingsHouse(L = 46) {
      a Georgian portico, so the great door stands clear between the columns (owner, 23 November 2026: "too many columns blocking the door") */
   for (const z of [pd, pd - 2.1])
     for (const x of [-4.3, -3.0, -1.7, 1.7, 3.0, 4.3]) {
-      cyl(0.32, 0.38, 6.2, FLUTED, x, 1.2 + 3.1, z, P, 20);   /* the shaft, faceted into flutes, tapering a little to the top */
+      cyl(0.32, 0.38, 6.08, FLUTED, x, 1.2 + 3.04, z, P, 20);   /* the shaft, faceted into flutes, tapering a little to the top */
       box(0.9, 0.2, 0.9, M.white, x, 0.9, z, P);   /* the plinth */
       cyl(0.46, 0.5, 0.1, M.white, x, 1.05, z, P, 20).userData.rests = true;   /* the base: two rounded rings, one on the plinth, one on it */
       cyl(0.4, 0.44, 0.1, M.white, x, 1.15, z, P, 20).userData.rests = true;
