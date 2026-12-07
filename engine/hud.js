@@ -140,6 +140,29 @@ function goalBanner(goalId, toastId, buttonId) {
   const label = () => { const t = (g.textContent || '').trim(); g.setAttribute('aria-label', t ? 'Goal: ' + t : 'Goal'); g.title = t; };
   new MutationObserver(label).observe(g, { childList: true, characterData: true, subtree: true }); label();
   const q = new URLSearchParams(location.search); if ((q.has('test') || q.has('shot') || q.has('auto')) && !q.has('banner')) return;   /* test views and screenshots keep a still screen: no banner */
+  /* the goal in a thin line beside the flag, on a desktop (owner, 6 December 2026: "all games show the goal in a thin line beside the flag on a desktop"). The flag and the
+     banner stay as they were (the banner announces a new goal, the line keeps it in sight); a phone or tablet has no line, the flag is its goal. It hides with the banner's
+     own rules (a talk, a card, the journal, a film) and when there is no goal. */
+  const lineMode = () => matchMedia('(hover:hover) and (pointer:fine) and (min-width:761px)').matches || matchMedia('(orientation:portrait)').matches;   /* a desktop, or any screen held upright */
+  const pulse = () => { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); };
+  {
+    const ls = document.createElement('style');
+    ls.textContent = '#goalline{position:fixed;z-index:40;pointer-events:none;box-sizing:border-box;height:30px;line-height:30px;padding:0 14px;border-radius:8px;background:rgba(16,34,43,.78);color:#f6ecd6;font:600 .92rem/30px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.28)}#goalline[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalline{visibility:hidden}';
+    document.head.appendChild(ls);
+    const line = document.createElement('div'); line.id = 'goalline'; line.hidden = true; line.setAttribute('aria-hidden', 'true'); document.body.appendChild(line);   /* the flag's own aria-label is what a screen reader reads */
+    const linePlace = () => {
+      const text = (g.textContent || '').trim(), gr = g.getBoundingClientRect();
+      if (!lineMode() || !text || g.hidden || !gr.width || screenBusy()) { line.hidden = true; return; }
+      const jb = document.getElementById('jbtn'), grp = jb && jb.parentElement, kids = grp && grp !== document.body ? [...grp.children].filter((e) => e !== g && e.getBoundingClientRect().width > 4 && getComputedStyle(e).visibility !== 'hidden') : [];
+      const right = kids.length ? Math.min(...kids.map((e) => e.getBoundingClientRect().left)) : innerWidth * 0.6, left = gr.right + 10;
+      if (line.textContent !== text) line.textContent = text;
+      if (right - left >= 120) { line.style.left = Math.round(left) + 'px'; line.style.top = Math.round(gr.top + (gr.height - 30) / 2) + 'px'; line.style.maxWidth = Math.round(right - left - 16) + 'px'; }   /* beside the flag */
+      else { const rowBottom = Math.max(gr.bottom, ...kids.map((e) => e.getBoundingClientRect().bottom)); line.style.left = Math.round(gr.left) + 'px'; line.style.top = Math.round(rowBottom + 6) + 'px'; line.style.maxWidth = Math.round(innerWidth - gr.left * 2) + 'px'; }   /* a narrow screen: the buttons leave no room beside the flag, so the line sits just under the row */
+      line.hidden = false;
+    };
+    let seen = (g.textContent || '').trim();
+    new MutationObserver(() => { const t = (g.textContent || '').trim(); if (t && t !== seen) pulse(); seen = t; linePlace(); }).observe(g, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', linePlace); setInterval(linePlace, 400);   /* the first tick draws it */
+  }
   const b = document.createElement('div'); b.id = 'goalbanner'; b.hidden = true; b.setAttribute('aria-hidden', 'true');   /* the goal box itself is what a screen reader reads */
   document.body.appendChild(b);
   let last = '', current = '', timer = 0, wait = 0;
@@ -232,6 +255,7 @@ function goalBanner(goalId, toastId, buttonId) {
     const text = (g.textContent || '').trim();
     if (text === current) return;
     current = text;
+    if (lineMode()) { last = text; return; }   /* the line is the goal (desktop or upright): no big banner in the middle of the screen (owner, 6 December 2026), a new goal flashes the flag */
     const announce = bannerWanted(text, last);
     if (objective(text) === objective(last)) {
       if (!b.hidden) b.lastChild.textContent = text;
@@ -251,6 +275,7 @@ function goalBanner(goalId, toastId, buttonId) {
   g.addEventListener('click', () => {
     const text = (g.textContent || '').trim();
     g.classList.remove('fresh');
+    if (lineMode()) { pulse(); return; }
     if (!b.hidden && b.classList.contains('on')) { hide(); return; }
     if (text) { fresh = false; stay = true; show(objective(text)); }
   });
