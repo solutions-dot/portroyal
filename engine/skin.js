@@ -45,6 +45,8 @@ export function capSkin(material) {
   material.customProgramCacheKey = () => key() + '|skincap'; material.needsUpdate = true; return material;
 }
 /* material: a body's Skin material (already its own clone); owner: the mesh that wears it (so the glow can find the scene) */
+/* an unloaded place's skin materials stop being lit twice a second (engine/preload.js unload) */
+export function forgetSkin(objs) { for (const m of [...MATS]) if (m.userData.skinOwner && objs.has(m.userData.skinOwner)) MATS.delete(m); }
 export function lightSkin(material, { skin = 1, light = SKIN_LIGHT, pale = false, owner = null } = {}) {
   if (!material) return material;
   if (pale) { material.color.setScalar(skin); return material; }

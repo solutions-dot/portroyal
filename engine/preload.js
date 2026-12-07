@@ -11,9 +11,13 @@
    when graphics memory runs out, and players see that as a crash. See docs/ENGINE.md, "engine/preload.js". */
 import { prefetch } from './loader.js';
 import { VIEW } from './perf.js';
+import { forgetBodies } from './anim.js';
+import { forgetSkin } from './skin.js';
+import { forgetLOD } from './lod.js';
+import { forgetBatched } from './batch.js';
 
 let quietFn = () => false; const Q = []; let busy = false, timer = 0;
-export const PRELOAD = { queued: 0, ran: 0, warmed: 0, released: 0 };
+export const PRELOAD = { queued: 0, ran: 0, warmed: 0, released: 0, unloaded: 0 };
 /* tell the engine how to see that the player is reading, not moving: a conversation or a card is open */
 export function setQuiet(fn) { quietFn = fn || (() => false); }
 export function ahead(names) { if (names && names.length) prefetch([...new Set(names)]); }
@@ -73,16 +77,29 @@ export function release(object, scene) {
   for (const g of geos) g.dispose(); for (const m of ms) m.dispose(); for (const t of ts) t.dispose();
   const n = geos.size + ms.size + ts.size; PRELOAD.released += n; return n;
 }
+/* unload(object, scene): a place the game has finished with goes completely (7 December 2026). release() frees only the graphics chip's copy; a place stays
+   built in memory, and a game that kept every place it ever built grew past 400 MB on an iPhone, which reloads the page when memory runs short (Kendal).
+   This takes the place out of the scene, takes its people out of the engine's lists (animation, feet on the ground, skin light, far detail) and its merged scenery out of engine/batch.js's watch list (which had kept every place alive) and frees its
+   graphics memory, so nothing holds it and the browser can free it. The game then forgets it too (drops it from its own table) and builds it again if the
+   player goes back. Returns how many graphics objects were freed. */
+export function unload(object, scene) {
+  if (!object) return 0; const objs = new Set(); object.traverse((o) => objs.add(o));
+  forgetBodies(objs); forgetSkin(objs); forgetLOD(objs); forgetBatched(objs);
+  if (object.parent) object.parent.remove(object);
+  PRELOAD.unloaded = (PRELOAD.unloaded || 0) + 1; return release(object, scene);
+}
 /* placeKeeper: the glue for a game whose places are kept in a table (Kendal, Bog Walk, Melissa, Nanny): places = { id: { group, populated } },
    ensure(id) builds and peoples a place (cached), current() is the place shown now. The game keeps only its own list of which places a chapter uses.
    - ready(ids): each place built, peopled and warmed in a quiet moment, one at a time, once.
    - tidy(keep): free the graphics memory of every place not in keep, not shown and not current (it stays built, and comes back if shown).
    - background(order, gap): the old background load, one place at a time in quiet moments; order() is asked again before each place, so the next chapter's places can go first. */
-export function placeKeeper({ places, ensure, renderer, camera, scene, current = () => null }) {
+export function placeKeeper({ places, ensure, renderer, camera, scene, current = () => null, forget = null }) {   /* forget(id): the game drops the place from its own table (and anything else it keeps for it); with it, drop() can unload places */
   const readied = new Set(); let bg = false;
   return {
     ready(ids) { for (const id of new Set(ids)) { if (readied.has(id)) continue; readied.add(id); work(async () => { const P = await ensure(id); if (P && P.group && !P.group.visible) await warm(renderer, P.group, camera, scene); }); } },
     tidy(keepIds) { const keep = new Set(keepIds); for (const [id, P] of Object.entries(places)) if (P && P.group && !keep.has(id) && id !== current() && !P.group.visible) { release(P.group, scene); readied.delete(id); } },
+    /* drop(keep): unload every built place not in keep, not current and not shown (unload above), then let the game forget it. Only with forget. */
+    drop(keepIds) { if (!forget) return; const keep = new Set(keepIds); for (const [id, P] of Object.entries(places)) if (P && P.group && P.populated && !keep.has(id) && id !== current() && !P.group.visible) { unload(P.group, scene); readied.delete(id); forget(id); } },   /* only a place that has finished filling: one still being peopled would keep adding people to a place already gone */
     background(order, gap = 400) { if (bg) return; bg = true; const step = () => { const id = order().find((k) => !places[k] || !places[k].populated); if (id) work(async () => { await ensure(id); await new Promise((r) => setTimeout(r, gap)); step(); }); }; step(); },
   };
 }

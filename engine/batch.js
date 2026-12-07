@@ -93,6 +93,8 @@ function partOf(g, p) {
   return out;
 }
 const WATCHED = []; let ticking = false;
+/* a place the game unloads (engine/preload.js unload) leaves the watch list: each entry holds its place, so an unloaded place could never be freed (7 December 2026) */
+export function forgetBatched(objs) { for (let i = WATCHED.length - 1; i >= 0; i--) if (objs.has(WATCHED[i].mesh) || objs.has(WATCHED[i].root)) WATCHED.splice(i, 1); }
 function tick() {
   requestAnimationFrame(tick);
   for (let i = WATCHED.length - 1; i >= 0; i--) { const w = WATCHED[i]; let moved = false; for (const p of w.parts) if (!same(p.mat, p.snap)) { moved = true; break; } if (!moved) continue;

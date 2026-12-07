@@ -47,6 +47,8 @@ export function fullShapes(root) { root.traverse((o) => { const h = HI.get(o); i
 export const hasFar = (o) => HI.has(o);
 /* engine/joinbody.js hands over each joined mesh it makes, and each piece it leaves as it is (a body's skin and its face, which has the talking shapes) */
 export function farBody(mesh) { if (LOD_ON && mesh && mesh.geometry && mesh.geometry.index && !HI.has(mesh)) { HI.set(mesh, mesh.geometry); BODIES.add(mesh); } }
+/* an unloaded place's pieces leave the list (engine/preload.js unload) */
+export function forgetLOD(objs) { for (const m of [...BODIES]) if (objs.has(m)) BODIES.delete(m); }
 let lastFrame = -1;
 export function lodTick(camera, frame) {
   if (!LOD_ON || !camera || frame === lastFrame) return; lastFrame = frame;
