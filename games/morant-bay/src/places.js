@@ -1087,7 +1087,7 @@ function bay() {
   strip(Q, 80, 5, std(T.dirt([20, 2], [172, 154, 120])), 64, 7.4, 0.01);   /* the east road, out past the Parade */
   for (let i = 0; i < 9; i++) add(Q, palm(7 + (i % 3), 70 + i), 42 + i * 7.5, 11.6 + (i % 2) * 0.8);
   for (let i = 0; i < 7; i++) add(Q, palm(6 + (i % 3), 90 + i), 46 + i * 8, 3.0 - (i % 2) * 0.7);
-  const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_man", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
+  const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_woman2", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
   PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : {}) }));
   const dust = add(Q, S.smoke(14, { rise: 1.2, spread: 7, size: 5.5, tint: 0xa88a62, opacity: 0.7 }), 62, 6.4, 1.2);
   dust.visible = false;
