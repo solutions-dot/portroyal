@@ -123,6 +123,7 @@ export function tinCup() {
   mesh(new THREE.LatheGeometry([V(0.001, 0), V(0.034, 0), V(0.036, 0.004), V(0.04, 0.078), V(0.042, 0.082), V(0.037, 0.08), V(0.034, 0.008), V(0.001, 0.006)], 18), m, 0, 0, 0, g);
   const h = mesh(new THREE.TorusGeometry(0.022, 0.004, 5, 10, Math.PI), m, 0.04, 0.045, 0, g);
   h.rotation.z = -Math.PI / 2;
+  g.scale.setScalar(1.4);   /* a pint mug, about 11 cm tall and across (it was 8 cm, which looked small beside a cot and a bag) */
   return g;
 }
 /* a well bucket of wooden staves with two iron hoops and an iron bail, open at the top with water inside. Origin: the bottom centre. */

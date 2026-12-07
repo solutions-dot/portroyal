@@ -971,14 +971,22 @@ export function shaft(rx = 2.5, rz = 1.5, seed = 2) {
   cap.scale.set(rx * 3.3, rz * 3.3, 1);
   cap.userData.noAudit = true;   /* the dark far down the shaft: a backdrop, not a thing */
   cap.userData.noBatch = true;
-  /* the lip: jagged outcrops round the mouth, lower on the side you come to */
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2 + r() * 0.2,
+  /* the lip: piles of pitted limestone round the mouth (the same stones as every other rock in the game, W.rocks), lower on the side you come to.
+     They had been bare dodecahedra scattered at random, which cut into one another and read as smooth blobs. Each pile now keeps clear of its
+     neighbours (centres at least 0.62 of the two sizes apart), so no two stones share space. */
+  const lip = [];
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + (r() - 0.5) * 0.1,
       near = Math.sin(a) > 0.5,
-      k = (near ? 0.3 : 0.55) + r() * (near ? 0.25 : 0.7),
-      o = mesh(new THREE.DodecahedronGeometry(k, 0), flat([0xa8a294, 0x8f897c, 0x77736a, 0x9a9486][(r() * 4) | 0]), Math.cos(a) * (rx + 0.25 + k * 0.6), k * 0.25, Math.sin(a) * (rz + 0.25 + k * 0.6), g);
-    o.scale.set(1.1, near ? 0.6 : 0.9 + r() * 0.8, 1);
+      k = near ? 0.5 + r() * 0.15 : 0.7 + r() * 0.35,
+      x = Math.cos(a) * (rx + 0.4 + k * 0.35),
+      z = Math.sin(a) * (rz + 0.4 + k * 0.35);
+    if (lip.some((q) => Math.hypot(q[0] - x, q[1] - z) < (q[2] + k) * 0.62)) continue;
+    lip.push([x, z, k]);
+    const o = W.rocks(k, seed * 17 + i, near ? 2 : 3);
+    o.position.set(x, 0, z);
     o.rotation.y = r() * 6;
+    g.add(o);
   }
   return g;
 }
