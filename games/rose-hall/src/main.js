@@ -200,7 +200,7 @@ function ensure(id, animationsReady) {
 }
 /* engine/preload.js: the next place is built, and its shaders and textures sent, while the player reads (a conversation, a card, the title),
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
-const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
+const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id) => { delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });

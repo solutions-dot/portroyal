@@ -108,9 +108,9 @@ export function placeKeeper({ places, ensure, renderer, camera, scene, current =
    promise the game's go() awaits, so nothing is built twice), current() is the place shown now.
    - nextPlace(stage): the next place, in stage order, that differs from this stage's.
    - prepare(id): build it and warm it in quiet moments (again after a release), unless it is shown or already warm.
-   - releaseFar(stage): free the graphics memory of built places neither this chapter nor the next uses (they stay built).
+   - releaseFar(stage): free the graphics memory of built places neither this chapter nor the next uses (they stay built); with forget, unload them for good (7 December 2026).
    - shown(id): call on arrival; the place is drawn, so it is warm again. */
-export function stepPlaces({ steps, chapters, chapterOf, worlds, ensure, current, renderer, camera, scene }) {
+export function stepPlaces({ steps, chapters, chapterOf, worlds, ensure, current, renderer, camera, scene, forget = null }) {   /* forget(id): the game drops a place from its own tables; with it, releaseFar unloads places for good (unload above) instead of only freeing their graphics memory */
   const ORDER = Object.keys(steps).map(Number).sort((a, b) => a - b), queued = new Set(), cold = new Set();
   const nextPlace = (stage) => { const here = steps[stage] && steps[stage].place; for (const s of ORDER) if (s > stage && steps[s].place !== here) return steps[s].place; return null; };
   const chapterPlaces = (i) => { const c = chapters[i]; return c ? ORDER.filter((s) => s >= c.first && s <= c.last).map((s) => steps[s].place) : []; };
@@ -120,7 +120,7 @@ export function stepPlaces({ steps, chapters, chapterOf, worlds, ensure, current
     work(async () => { const Q = worlds[id]; if (Q) { cold.delete(id); if (id !== current()) await warm(renderer, Q.group, camera, scene); } queued.delete(id); });
   }
   function releaseFar(stage) { const i = chapterOf(stage), keep = new Set([...chapterPlaces(i), ...chapterPlaces(i + 1)]);
-    for (const [id, Q] of Object.entries(worlds)) if (Q && Q.group && !keep.has(id) && !cold.has(id) && !queued.has(id) && id !== current()) { release(Q.group, scene); cold.add(id); } }
+    for (const [id, Q] of Object.entries(worlds)) if (Q && Q.group && !keep.has(id) && !queued.has(id) && id !== current()) { if (forget) { unload(Q.group, scene); cold.delete(id); forget(id); } else if (!cold.has(id)) { release(Q.group, scene); cold.add(id); } } }
   const shown = (id) => { cold.delete(id); };   /* the game drew it on arrival, so it is on the graphics chip again */
   return { nextPlace, prepare, releaseFar, shown };
 }
