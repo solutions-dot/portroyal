@@ -1032,7 +1032,7 @@ export function kingsHouse(L = 46) {
         eye.userData.rests = true;
       }
     }
-  box(pw + 0.4, 0.8, pd + 0.6, M.white, 0, 8.0, pd / 2 + 0.1, P);
+  box(pw + 0.4, 0.6, pd + 0.6, M.white, 0, 8.1, pd / 2 + 0.1, P);   /* the entablature sits on the abacus slabs (top 7.8) */
   const ped = new THREE.Shape();
   ped.moveTo(-pw / 2 - 0.4, 0);
   ped.lineTo(pw / 2 + 0.4, 0);
