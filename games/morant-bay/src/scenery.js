@@ -1017,8 +1017,8 @@ export function kingsHouse(L = 46) {
     for (const x of [-4.3, -3.0, -1.7, 1.7, 3.0, 4.3]) {
       cyl(0.32, 0.38, 6.2, FLUTED, x, 1.2 + 3.1, z, P, 20);   /* the shaft, faceted into flutes, tapering a little to the top */
       box(0.9, 0.2, 0.9, M.white, x, 0.9, z, P);   /* the plinth */
-      cyl(0.46, 0.5, 0.14, M.white, x, 1.08, z, P, 20).userData.rests = true;   /* the base: two rounded rings */
-      cyl(0.4, 0.44, 0.1, M.white, x, 1.19, z, P, 20).userData.rests = true;
+      cyl(0.46, 0.5, 0.1, M.white, x, 1.05, z, P, 20).userData.rests = true;   /* the base: two rounded rings, one on the plinth, one on it */
+      cyl(0.4, 0.44, 0.1, M.white, x, 1.15, z, P, 20).userData.rests = true;
       cyl(0.36, 0.32, 0.12, M.white, x, 7.34, z, P, 20).userData.rests = true;   /* the neck under the capital */
       const cap = box(0.94, 0.16, 0.94, M.white, x, 7.72, z, P);   /* the abacus: the flat slab on top */
       cap.userData.rests = true;
