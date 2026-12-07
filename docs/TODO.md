@@ -1,3 +1,14 @@
+## CHECK EVERY GAME AGAINST THE NEW SKIN AND TALK CAMERA, AND SAY IF THE GAME IS AFFECTED (owner, 7 December 2026)
+
+Two things were built in Wax and Bass (`games/soundsystem/`) and not yet carried to the other games. Go through **every game** and, for each, write down whether it is affected and what was done. Rule 10 applies: the fix lives in `engine/`, not in a game's own file.
+
+1. **Skin lightening, `engine/skin.js` (`lightSkin`, `SKIN_LIGHT`).** Wax and Bass, Marcus Garvey, Nanny Town and Kendal use it. These still carry the old per-game hack (a colour scaled by `setScalar(1.55)` plus a fixed glow, which washes faces to white under warm or night light): Air Jamaica, Bog Walk, Eventide, The Mad Master, Hurricane Melissa, Morant Bay, Mr Brown, The Pirates of Negril, The White Witch of Rose Hall, The Emperor's Arrival, The Shark Papers, Tacky's War, Tivoli, Windrush and Xaymaca. Port Royal needs looking at too. For each: replace the hack with `lightSkin`, then judge faces **in a game screenshot** at night, indoors and by firelight (rule 9), and name any game where nothing was wrong.
+2. **The dramatic talk camera, `createTalkCam({ drama: true })` (`engine/talk-cam.js`, opt-in).** Only Wax and Bass uses it. For each game: turn it on, talk to people in a tight room, a crowd, a doorway and out in the open, and check that no cut puts the lens in a wall or a person, the dialogue box still clears the speaker's hands, and phone layout still works. Say which games it suits and which should keep the plain camera (a quiet or solemn story may not want cuts).
+3. **Film cameras and people (`?test=cams`).** The check that finds a film camera passing through or against a person exists only in Wax and Bass (`games/soundsystem/src/dev.js`). Move it into the engine so every game wires it, run it in all 16, and fix the shots it reports.
+4. **Things standing on the ground.** `footPatch()` in `engine/contact.js` (new) gives props a soft contact patch; check games with trestles, stalls and furniture for things that look as if they float.
+
+Record the result per game in a table here (game, skin: affected or not and what changed, talk camera: on or off and why, cams: count before and after). Do not call it done until every game has a row. Run the audits (rule 8) and look at every changed scene (rule 15).
+
 ## Open from the 3D Game Polish and QA Audit (6 December 2026)
 
 Reports, one per game, and the portfolio summary: `docs/reviews/audit-20261206/` (start at `README.md`; findings in `findings.tsv`; raw results in `evidence/`; regenerate with `node tools/review/audit-report.mjs`). Every automatic check reports 0 in all 20 games after the fixes in that run. Still open:
