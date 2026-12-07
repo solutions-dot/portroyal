@@ -644,6 +644,70 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
+/* the 1773 letter, shown when a look cites it (owner, 7 December 2026: "it makes mention of a letter.. but we dont see it"): a folded sheet held up in the
+   lower left of the close shot, with its heading and lines of ink as marks, not words (no wording of the real letter is invented here), a fold and a red seal.
+   It rides on the camera and is drawn over everything, then goes when the look's lines end. */
+const letterIn = (() => {
+  let sheet = null,
+    fade = 0,
+    want = false,
+    timer = 0;
+  const build = (heading) => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 340;
+    const x = c.getContext("2d");
+    x.fillStyle = "#e6d7b6";
+    x.fillRect(0, 0, 256, 340);
+    x.fillStyle = "rgba(120,90,50,0.10)";
+    x.fillRect(0, 168, 256, 4);   /* the fold */
+    x.fillStyle = "#3a2a1a";
+    x.font = "italic 21px Georgia, serif";
+    x.fillText(heading, 22, 44);
+    x.strokeStyle = "rgba(58,42,26,0.8)";
+    x.lineWidth = 2;
+    for (let i = 0; i < 9; i++) {
+      const y = 82 + i * 22,
+        end = i === 8 ? 120 : 228 - (i % 3) * 14;
+      x.beginPath();
+      x.moveTo(22, y);
+      for (let px = 22; px < end; px += 8) x.lineTo(px + 4, y + (((px / 8) | 0) % 2 ? -3 : 2));
+      x.stroke();
+    }
+    x.fillStyle = "#9a1f1a";
+    x.beginPath();
+    x.arc(206, 300, 17, 0, Math.PI * 2);
+    x.fill();
+    x.fillStyle = "rgba(255,255,255,0.18)";
+    x.beginPath();
+    x.arc(200, 294, 6, 0, Math.PI * 2);
+    x.fill();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.345), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+    m.position.set(-0.27, -0.13, -0.72);
+    m.rotation.z = 0.14;
+    m.renderOrder = 999;
+    m.userData.noAudit = true;
+    m.visible = false;
+    camera.add(m);
+    return m;
+  };
+  const step = () => {
+    fade = Math.max(0, Math.min(1, fade + (want ? 0.06 : -0.08)));
+    sheet.material.opacity = fade;
+    sheet.visible = fade > 0;
+    if (fade > 0 && fade < 1 || (want && fade < 1)) timer = requestAnimationFrame(step);
+  };
+  return (heading, on) => {
+    if (!heading) return;
+    sheet ||= build(heading);
+    if (want === on) return;
+    want = on;
+    cancelAnimationFrame(timer);
+    step();
+  };
+})();
 async function lookAt(id) {
   const lk = LOOKS[id],
     Q = world();
@@ -660,7 +724,8 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => { Q.reveal[id]?.(k); if (lk.letter) letterIn(lk.letter, k >= 0.999); } });
+  if (lk.letter) letterIn(lk.letter, false);
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

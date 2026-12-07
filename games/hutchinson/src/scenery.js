@@ -946,25 +946,52 @@ export function shaft(rx = 2.5, rz = 1.5, seed = 2) {
       }
       return out;
     });
+  /* the walls are rock (the crag picture) that goes dark with depth. The lantern on its rope lights the wall round it, warm and fading with
+     distance: g.userData.light(y, x, z, strength) recolours the vertices each frame (a few hundred, so it costs nothing). */
   const geo = new THREE.BufferGeometry(),
-    BAND = [0x5a554b, 0x2c2a25, 0x121110, 0x060605, 0x000000, 0x000000];   /* each band of the shaft darker than the one above */
-  for (let l = 0; l < rings.length - 1; l++) {
-    geo.addGroup(l * seg * 6, seg * 6, l);
+    U = [],
+    base = [],
+    Y = [];
+  const SHADE = (y) => {   /* the daylight on the wall: bright at the lip, black far down */
+    const ys = [0.05, -1.2, -4, -9, -15, -24, -40],
+      br = [0.55, 0.32, 0.14, 0.06, 0.02, 0, 0];
+    for (let q = 0; q < ys.length - 1; q++) if (y <= ys[q] && y >= ys[q + 1]) return br[q] + ((br[q + 1] - br[q]) * (ys[q] - y)) / (ys[q] - ys[q + 1]);
+    return 0;
+  };
+  for (let l = 0; l < rings.length - 1; l++)
     for (let i = 0; i < seg; i++) {
       const a = rings[l][i],
         b = rings[l][(i + 1) % seg],
         c = rings[l + 1][(i + 1) % seg],
         d = rings[l + 1][i];
-      for (const p of [a, b, d, b, c, d]) {
+      for (const [p, ui] of [[a, i], [b, i + 1], [d, i], [b, i + 1], [c, i + 1], [d, i]]) {
         P.push(p[0], p[1], p[2]);
+        U.push((ui / seg) * 5, -p[1] / 3);
+        base.push(p[0], p[1], p[2]);
+        Y.push(SHADE(p[1]));
       }
     }
-  }
+  const C = new Float32Array(Y.length * 3);
+  const paint = (ly = 0, lx = 0, lz = 0, strength = 0) => {
+    for (let v = 0; v < Y.length; v++) {
+      const px = base[v * 3], py = base[v * 3 + 1], pz = base[v * 3 + 2],
+        lit = strength * Math.exp(-((py - ly) ** 2) / 9.5 - ((px - lx) ** 2 + (pz - lz) ** 2) / 8),
+        d = Y[v];
+      C[v * 3] = d * 0.95 + lit * 1.0;
+      C[v * 3 + 1] = d * 0.9 + lit * 0.6;
+      C[v * 3 + 2] = d * 0.8 + lit * 0.26;
+    }
+    geo.attributes.color.needsUpdate = true;
+  };
   geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, BAND.map((color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false })));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute("color", new THREE.BufferAttribute(C, 3));
+  paint();
+  const wallMap = cragTex([1, 1]);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: wallMap, vertexColors: true, side: THREE.DoubleSide, fog: false }));
   m.userData.noBatch = true;
   g.add(m);
+  g.userData.light = paint;
   /* the dark at the bottom: the shaft is closed far down, so no daylight shows through it */
   const cap = mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }), 0, -40, 0, g);
   cap.rotation.x = -Math.PI / 2;

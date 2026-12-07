@@ -912,7 +912,7 @@ function hole() {
     wall(Q, Math.cos(a) * 17.4, 2 + Math.sin(a) * 17.4, 4.2, 4.2);
   }
   /* the mouth: about three metres by five, jagged rock at its lip, and the shaft going down out of sight */
-  add(Q, S.shaft(RX, RZ, 4), MX, MZ);
+  const shaftG = add(Q, S.shaft(RX, RZ, 4), MX, MZ);
   wall(Q, MX, MZ, 2 * RX + 2.6, 2 * RZ + 2.2);
   /* the ground falls toward the mouth: bare rock and scree round it */
   add(Q, S.patch(6.4, 4.6, std(S.cragTex([2, 2]), 1), 9, 0.012, [RX * 1.02, RZ * 1.02, 0, -0.4]), MX, MZ + 0.4);
@@ -945,6 +945,7 @@ function hole() {
     glow.position.y = y - 0.1;
     glow.scale.setScalar(0.9 + k * 2.2);
     glow.material.opacity = 1 - k * 0.55;
+    shaftG.userData.light?.(dl.position.y + 0.34, 1.4 - MX, -5.0 - MZ, 1.1 - k * 0.5);   /* the lantern lights the wall round it (scenery.js shaft) */
     rope2.scale.y = Math.max(0.1, -y);
     rope2.position.y = y / 2;
   };
