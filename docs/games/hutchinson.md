@@ -200,3 +200,16 @@ Checks: `?auto=1` AUTO END 68, FLOW 0; `?test=audit` AUDIT 0 in all five places 
 - The far castle stands on its hill's level top (`engine/hills.js` `flat`, 17 m across) on a stone footing that runs down into the hill; it hung over a domed hill, then over the edges of a top that was too small (owner, 29 November 2026). The rocks (`W.rocks`) are a low limestone outcrop, not three pale blobs.
 - The huts' doors hang on their jambs and their windows have hinged board shutters; their clay walls are `engine/house-detail.js` `daubTex`.
 - A darker look for the search, the hall and the sinkhole (stages 45 to 58) only.
+
+## Play-through fixes, 7 December 2026
+
+Found by the owner playing through; all looked at in screenshots, audit, held and lens at 0.
+
+- **Windows went white at a distance or a low angle** (also read as flicker): a pane stood only 1.5 cm proud of its white surround and lost the depth test. Panes and shutters now carry a polygon offset (`paneMat`, `shutMat` in `scenery.js`), and the glazing bars are painted into one mip-mapped texture instead of thin boxes. Any new sash-style detail must not rely on a centimetre of depth.
+- **Public building arcade**: the round arches were taller than the room under the gallery floor and ran up into it. Arches are now segmental (`Ry` is capped), each with a real brick band (an extruded ring, not a tube) and a plastered barrel vault behind it.
+- **Hutton** stands on the arcade floor (`ground: 0.12`); the floor is 12 cm over the square.
+- **Cart wheels** turn with the roll (`cartRoll` in `period-props.js`, used by the search film). The cart mule wears a cart harness (`cartHarness` in `engine/mule.js`, option `harness: { shaft: [x, y] }`). Not yet moved to a shared engine cart; other games' carts still do not turn their wheels.
+- **Roads** in the castle and road places run 500 m, to the horizon.
+- **Far crowds** (`farCrowd`) are built as people: legs or skirt, coat, arms, head, hat or wrap, merged per colour.
+- **Hole**: lit rocky shaft, lip stones from `W.rocks`, a rope resting on the stake. **Letters**: looks that cite the 1773 letter now show it (`letterIn` in `main.js`).
+- Still open: the autoplayer (`?auto=1`) gave no result in 500 s; cause unknown.

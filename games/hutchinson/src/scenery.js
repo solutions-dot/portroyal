@@ -1066,13 +1066,20 @@ function paneMat() {
   t.anisotropy = 4;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, metalness: 0 });
+  return new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });   /* drawn over its white surround at any distance (a pane 1.5 cm proud lost the depth test beyond about 15 m and the window went white) */   /* no shine: a shiny pane reflected the whole sky and went white at a low angle */
+}
+function shutMat() {
+  const m = M.green.clone();
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = -2;
+  m.polygonOffsetUnits = -8;
+  return m;
 }
 /* a sash window with a white surround, on a wall facing +z; shut: jalousie shutters closed across it */
 function sash(parent, x, y, z, w = 1.1, h = 1.9, shut = false) {
   box(w + 0.24, h + 0.24, 0.06, M.white, x, y, z, parent);
   /* the glazing bars are painted into a mip-mapped texture: thin 5 cm boxes shimmered and hatched at a distance (owner, 7 December 2026: "the glass is flickering") */
-  box(w, h, 0.07, shut ? M.green : keep("m-panes", paneMat), x, y, z + 0.01, parent);
+  box(w, h, 0.07, keep(shut ? "m-shut" : "m-panes", shut ? shutMat : paneMat), x, y, z + 0.01, parent);
   box(w + 0.4, 0.08, 0.16, M.white, x, y - h / 2 - 0.14, z + 0.04, parent);
 }
 /* the public building on the east side of the square (the House of Assembly, where Long says the court sat upstairs): red brick, an arcade
@@ -1098,10 +1105,23 @@ export function publicBuilding(L = 42) {
       /* Long: sixteen round arches and one elliptical arch in the centre. Here eight round and the elliptical one over the court door. */
       const mid = i === (bays - 1) / 2,
         R = mid ? bw / 2 - 0.25 : bw / 2 - 0.45,
-        Ry = mid ? Math.min(R * 0.62, H1 - 3.05 - 0.25) : R,
-        arch = mesh(new THREE.TorusGeometry(R + 0.2, 0.22, 4, 14, Math.PI), pier, x + bw / 2, 3.05, 0, g);
-      arch.scale.z = 2;
-      arch.scale.y = (Ry + 0.2) / (R + 0.2);
+        Ry = mid ? Math.min(R * 0.62, H1 - 3.05 - 0.65) : Math.min(R, H1 - 3.05 - 0.55),   /* the arch and its band must stand under the gallery floor: a full round arch was taller than the room above the piers and its crown ran up into the floor */
+        /* the arch band: a ring of brick cut to the curve, standing a little proud of the wall (a round tube read as twisted rope from below) */
+        band = new THREE.Shape();
+      band.absellipse(0, 0, R + 0.38, Ry + 0.38, 0, Math.PI, false);
+      band.lineTo(-R, 0);
+      band.absellipse(0, 0, R, Ry, Math.PI, 0, true);
+      band.lineTo(R + 0.38, 0);
+      const bg = new THREE.ExtrudeGeometry(band, { depth: 0.96, bevelEnabled: false, curveSegments: 12 });
+      bg.translate(0, 0, -0.48);
+      const buv = bg.attributes.uv;
+      for (let k = 0; k < buv.count; k++) buv.setXY(k, buv.getX(k) * 0.3, buv.getY(k) * 0.3);
+      mesh(bg, pier, x + bw / 2, 3.05, 0, g);
+      /* the passage behind it is vaulted to the same curve, plastered, so the arch has a roof and not the flat underside of the gallery floor */
+      const vault = mesh(new THREE.CylinderGeometry(1, 1, 2.6, 18, 1, true, Math.PI / 2, Math.PI), keep("m-vault", () => std(daubTex([1, 1], { clay: [214, 200, 172] }), 1)), x + bw / 2, 3.05, -1.3, g);
+      vault.material.side = THREE.DoubleSide;
+      vault.rotation.x = Math.PI / 2;
+      vault.scale.set(R, 1, Ry);
       /* the wall over each arch: a brick spandrel cut to the curve */
       const sp = new THREE.Shape();
       sp.moveTo(-bw / 2, 0);
