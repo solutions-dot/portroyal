@@ -28,6 +28,36 @@ export function label(text, w = 2, h = 0.4, bg = "#e7dcc2", fg = "#2b2620", font
   });
   return plane(w, h, std(tex));
 }
+/* a printed broadside, drawn from real words: rows are [text, size, style, align] (size as a share of the sheet width, style "bold" or "", align "center" or "left").
+   Long rows wrap to the sheet. Used for the Queen's Advice (the whole printed text, as Underhill copied it in 1865) and the martial law notice. */
+export function broadside(rows, w = 0.62, h = 0.8, bg = "#eee4cc", fg = "#221c18") {
+  const W = 1536, H = Math.round((W * h) / w);
+  const tex = cv(W, H, (x) => {
+    x.fillStyle = bg;
+    x.fillRect(0, 0, W, H);
+    x.fillStyle = fg;
+    x.textBaseline = "top";
+    let y = H * 0.035;
+    for (const [text, size, style, align] of rows) {
+      const px = Math.round(W * size);
+      x.font = (style || "") + " " + px + "px Georgia, 'Times New Roman', serif";
+      x.textAlign = align === "left" ? "left" : "center";
+      const maxW = W * 0.88, lines = [];
+      let cur = "";
+      for (const word of text.split(" ")) {
+        const t = cur ? cur + " " + word : word;
+        if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = word; } else cur = t;
+      }
+      lines.push(cur);
+      for (const ln of lines) {
+        x.fillText(ln, align === "left" ? W * 0.06 : W / 2, y);
+        y += px * 1.28;
+      }
+      y += px * 0.5;
+    }
+  });
+  return plane(w, h, std(tex));
+}
 export function table(w = 2, d = 1, h = 0.8, m = WOOD_DARK) {
   const g = grp();
   for (const x of [-w * 0.42, w * 0.42]) for (const z of [-d * 0.38, d * 0.38]) box(0.08, h, 0.08, m, x, h / 2, z, g);

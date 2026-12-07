@@ -954,8 +954,11 @@ export function publicBuilding(L = 42) {
   g.userData.doorX = 0;
   return g;
 }
-/* King's House on the west side of the square: a long two-storey front of brick with a white portico of columns and a pediment in the
-   middle, and a parapet with a balustrade (the building of 1762 that Long describes and Bonnor's plate of 1774 shows). The front faces +z. */
+/* King's House on the west side of the square, built 1759 to 1762 (plan by Thomas Craskell; Cundall, Historic Jamaica, 1915, quoted at victorianweb.org; Long, 1774:
+   twelve Ionic columns of Portland stone). A long two-storey front of brick with quoins, and a white portico of twelve columns (four across, three deep) under a plain
+   pediment in the middle, a plain eaves cornice and a hipped roof, the front as the lithograph "King's House, Spanish Town, 1840" shows it (Wikimedia Commons, public
+   domain). The real front was about 61 m long (Jamaica National Heritage Trust account); the game's is 54. The hall behind the door, the surround and the fluted
+   shafts are still general pictures. The front faces +z. */
 export function kingsHouse(L = 46) {
   const FLUTED = M.white.clone();
   FLUTED.flatShading = true;   /* faceted so the shaft reads as fluted in the light */
@@ -995,15 +998,13 @@ export function kingsHouse(L = 46) {
   }
   box(L + 0.4, 0.22, 0.3, M.white, 0, 4.9, 0.05, g);
   box(L + 0.6, 0.4, D + 0.6, M.white, 0, H + 0.2, -D / 2, g);
-  /* the parapet: a balustrade between plain blocks */
-  for (let i = 0; i <= 12; i++) box(0.5, 0.9, 0.4, M.white, -L / 2 + 0.25 + (i * (L - 0.5)) / 12, H + 0.85, -0.1, g);
-  box(L, 0.1, 0.3, M.white, 0, H + 1.3, -0.1, g);
-  for (let x = -L / 2 + 0.6; x < L / 2; x += 0.5) box(0.1, 0.8, 0.1, M.white, x, H + 0.8, -0.1, g);
+  /* no balustrade: the lithograph of 1840 shows a plain eaves cornice under a hipped roof, so that is what is built (the balustrade belongs to the plate of 1774) */
   for (let i = 0; i < 13; i++) {
     const x = -L / 2 + 2.3 + i * ((L - 4.6) / 12);
     if (Math.abs(x) < 4.6) continue;
     sash(g, x, 2.8, 0.02, 1.2, 2.3);
     sash(g, x, 7.0, 0.02, 1.2, 2.1);
+    box(1.6, 0.16, 0.24, M.white, x, 7.0 + 1.05 + 0.12, 0.08, g);   /* the cornice over each upper window, as in the print of 1840 */
   }
   for (const s of [-1, 1]) for (let k = 0; k < 9; k++) box(0.6, 0.5, 0.12, M.white, s * (L / 2 - 0.3), 1.0 + k * 1.0, 0.03, g).scale.x = k % 2 ? 1 : 0.7;
   /* the portico: a flight of steps, six columns, an entablature and a pediment */
@@ -1011,34 +1012,34 @@ export function kingsHouse(L = 46) {
     pw = 9.4,
     pd = 4.4;
   for (let i = 0; i < 4; i++) box(pw + 1.6 - i * 0.4, 0.2, pd + 1.4 - i * 0.36, std(T.stone([206, 200, 186], [4, 1]), 1), 0, 0.1 + i * 0.2, pd / 2 + 0.1 - i * 0.04, P);
-  /* Long: "supported by twelve columns of Portland-stone, of the Ionic order": here two rows of six. The middle opening is the widest, as on
+  /* Long: "supported by twelve columns of Portland-stone, of the Ionic order": here three rows of four. The middle opening is the widest, as on
      a Georgian portico, so the great door stands clear between the columns (owner, 23 November 2026: "too many columns blocking the door") */
-  for (const z of [pd, pd - 2.1])
-    for (const x of [-4.3, -3.0, -1.7, 1.7, 3.0, 4.3]) {
-      cyl(0.32, 0.38, 6.08, FLUTED, x, 1.2 + 3.04, z, P, 20);   /* the shaft, faceted into flutes, tapering a little to the top */
+  for (const [z, xs] of [[pd, [-4.0, -1.5, 1.5, 4.0]], [pd - 1.9, [-4.0, -1.5, 1.5, 4.0]], [pd - 3.8, [-4.0, -2.75, 2.75, 4.0]]])   /* the back row is pushed out so it clears the door surround */
+    for (const x of xs) {
+      cyl(0.32, 0.38, 6.92, FLUTED, x, 1.2 + 3.46, z, P, 20);   /* the shaft, faceted into flutes, tapering a little to the top */
       box(0.9, 0.2, 0.9, M.white, x, 0.9, z, P);   /* the plinth */
       cyl(0.46, 0.5, 0.1, M.white, x, 1.05, z, P, 20).userData.rests = true;   /* the base: two rounded rings, one on the plinth, one on it */
       cyl(0.4, 0.44, 0.1, M.white, x, 1.15, z, P, 20).userData.rests = true;
-      cyl(0.36, 0.32, 0.12, M.white, x, 7.34, z, P, 20).userData.rests = true;   /* the neck under the capital */
-      const cap = box(0.94, 0.16, 0.94, M.white, x, 7.72, z, P);   /* the abacus: the flat slab on top */
+      cyl(0.36, 0.32, 0.12, M.white, x, 8.18, z, P, 20).userData.rests = true;   /* the neck under the capital */
+      const cap = box(0.94, 0.16, 0.94, M.white, x, 8.56, z, P);   /* the abacus: the flat slab on top */
       cap.userData.rests = true;
-      box(0.72, 0.2, 0.9, M.white, x, 7.52, z, P).userData.rests = true;   /* the cushion between the two scrolls */
+      box(0.72, 0.2, 0.9, M.white, x, 8.36, z, P).userData.rests = true;   /* the cushion between the two scrolls */
       for (const s of [-1, 1]) {   /* the Ionic volutes: a scroll at each end of the capital, seen from the front as a round roll */
-        const v = cyl(0.17, 0.17, 0.9, M.white, x + s * 0.4, 7.5, z, P, 14);
+        const v = cyl(0.17, 0.17, 0.9, M.white, x + s * 0.4, 8.34, z, P, 14);
         v.rotation.x = Math.PI / 2;
         v.userData.rests = true;
-        const eye = cyl(0.07, 0.07, 0.94, M.white, x + s * 0.4, 7.5, z, P, 10);
+        const eye = cyl(0.07, 0.07, 0.94, M.white, x + s * 0.4, 8.34, z, P, 10);
         eye.rotation.x = Math.PI / 2;
         eye.userData.rests = true;
       }
     }
-  box(pw + 0.4, 0.6, pd + 0.6, M.white, 0, 8.1, pd / 2 + 0.1, P);   /* the entablature sits on the abacus slabs (top 7.8) */
+  box(pw + 0.4, 0.76, pd + 0.6, M.white, 0, 9.02, pd / 2 + 0.1, P);   /* the entablature sits on the abacus slabs (top 8.64) and meets the eaves cornice, as the portico does in the 1840 print */
   const ped = new THREE.Shape();
   ped.moveTo(-pw / 2 - 0.4, 0);
   ped.lineTo(pw / 2 + 0.4, 0);
   ped.lineTo(0, 2.0);
   const pg = new THREE.ExtrudeGeometry(ped, { depth: pd + 0.6, bevelEnabled: false });
-  mesh(pg, M.white, 0, 8.4, -0.2, P);
+  mesh(pg, M.white, 0, 9.4, -0.2, P);
   for (const s of [-1, 1]) sash(g, s * 3.1, 3.0, 0.02, 1.1, 2.2);
   for (const x of [-3.1, 0, 3.1]) sash(g, x, 7.0, 0.02, 1.1, 2.0);
   const rf = roof(L - 2, D - 2, 1.6, 0);

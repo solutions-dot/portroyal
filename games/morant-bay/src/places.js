@@ -286,17 +286,19 @@ function gut() {
   const post = grp();
   box(0.14, 2.0, 0.14, W.WM.woodDark, 0, 1.0, 0, post);
   const plac = grp(post, 0, 1.5, 0.08);
-  plane(0.56, 0.74, solid(0xeee4cc, 1), 0, 0, 0, plac);
-  const head = P.label("THE QUEEN'S ADVICE", 0.5, 0.09, "#eee4cc", "#221c18");
-  head.position.set(0, 0.28, 0.004);
-  plac.add(head);
-  /* the one sentence of the placard that is quoted at source: Underhill (1895) gives it from the Blue Book on Jamaica Affairs, p.235; the rest of the print is not shown in words */
-  ["Her Majesty will regard with interest", "and satisfaction their advancement", "through their own merits and efforts."].forEach((ln, i) => {
-    const l = P.label(ln, 0.5, 0.062, "#eee4cc", "#221c18");
-    l.position.set(0, 0.15 - i * 0.07, 0.004);
-    plac.add(l);
-  });
-  for (let i = 0; i < 4; i++) box(0.44 - (i % 3) * 0.06, 0.011, 0.002, solid(0x4a4034, 1), -0.03 * (i % 3), -0.1 - i * 0.05, 0.005, plac);   /* the rest of the print, too small to read here */
+  /* the whole printed paper, word for word as Underhill copied it into his letter to Cardwell (1865, archive.org oates71079453, pp. 6 to 8): the placard issued from the
+     Government Secretary's Office on 5 July 1865, with Cardwell's despatch of 14 June 1865. The spelling is the print's ("Labor", "Laboring"). */
+  const ADVICE = [
+    ["THE QUEEN'S ADVICE.", 0.056, "bold", "center"],
+    ["Gov. Sec. Office, 5th July, 1865.", 0.026, "", "center"],
+    ["Various Meetings having recently taken place in several Parishes of this Colony, in reference to the Condition of the Working Classes, and the Governor having reason to fear that many of the Peasantry are under considerable misapprehension as to the relative advantages they enjoy, or the disadvantages they labor under, in Jamaica, in comparison with similar Classes in other Countries, his Excellency has directed the following Reply, addressed by the Queen's directions, to a Memorial transmitted to Her Majesty by certain poor people of the Parish of St. Ann, to be published for general information.", 0.0225, "", "left"],
+    ["By command, Hugh W. Austin, Gov. Sec.", 0.0225, "bold", "center"],
+    ["The Right Honourable E. Cardwell to Governor Eyre. Downing Street, 14th June, 1865.", 0.0225, "bold", "center"],
+    ["Sir, I have to acknowledge the receipt of your Despatch, No. 117, of the 26th April, enclosing a Petition addressed to the Queen by certain poor people of the Parish of St. Ann's, Jamaica.", 0.0225, "", "left"],
+    ["2. I request that you will inform the Petitioners that their Petition has been laid before the Queen, and that I have received Her Majesty's command to inform them, that the prosperity of the Laboring Classes, as well as of all other Classes, depends, in Jamaica, and in other Countries, upon their working for Wages, not uncertainly or capriciously, but steadily and continuously, at the times when their labor is wanted, and for so long as it is wanted; and that if they would use this industry, and thereby render the Plantations productive, they would enable the Planters to pay them higher Wages for the same hours of work than are received by the best Field Laborers in this Country; and as the cost of the necessaries of life is much less in Jamaica than it is here, they would be enabled, by adding prudence to industry, to lay by an ample provision for seasons of drought and dearth; and they may be assured that it is from their own industry and prudence, in availing themselves of the means of prospering that are before them, and not from any such schemes as have been suggested to them, that they must look for an improvement in their condition; and that Her Majesty will regard with interest and satisfaction their advancement through their own merits and efforts.", 0.0225, "", "left"],
+    ["I have, &c. (Signed) Edward Cardwell.", 0.0225, "", "center"],
+  ];
+  plac.add(P.broadside(ADVICE, 0.62, 0.86));
   plac.traverse((o) => {
     o.userData.noBatch = true;
     o.userData.fixed = true;   /* nailed to the post */
@@ -328,9 +330,11 @@ function gut() {
     if (stage !== undefined) tin.visible = stage < 20;   /* put away indoors after chapter 1: it is not on the bench in later chapters */
   };
   point(Q, "bench", -4.4, 9.4, "the bench");
-  /* the yam hill you dig in (chapter 1): a low mound of dry earth. A wooden digging fork goes in, the hill breaks open, clods fall to the side and a yam no bigger
-     than a fist is turned up (owner, 7 December 2026: a better dig, and a hill that is really dug). The fork is a general picture: a forked branch of hardwood, two
-     prongs and a crossbar; no source describes the tool a Stony Gut girl used, so it is a stand-in to check. */
+  /* the yam hill you dig in (chapter 1): a low mound of dry earth. A yam stick goes in, the hill breaks open, clods fall to the side and a yam no bigger than a fist
+     is turned up (owner, 7 December 2026: a better dig, and a hill that is really dug). The tool is the yam stick, the long hardwood pole with a wedge cut at the tip that
+     Jamaican yam farmers dig with (named in the University of the West Indies study of the yam stick trade in central Jamaica, Beckford; a museum yam stick of the same
+     shape is catalogued by the Pitt Rivers Museum, not marked as Jamaican). No account of Stony Gut in 1865 says what its farmers dug with, so this is the traditional
+     tool, not a record of that place: a stand-in to check. */
   const PIV = [-12.52, -2.3], DUSTY = solid(0xa88a62, 1), SOIL = solid(0x5a4630, 1);
   const hill = mesh(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), DUSTY, PIV[0], 0, PIV[1] - 0.12, Q.group);
   hill.scale.set(1.15, 0.42, 1.0);
@@ -343,18 +347,14 @@ function gut() {
   hole.userData.noAudit = true;
   hole.visible = false;
   const fork = grp(Q.group, PIV[0], 0, PIV[1]);
-  cyl(0.02, 0.025, 1.2, W.WM.wood, 0, 0.6, 0, fork, 6);   /* the shaft */
-  const bar = cyl(0.018, 0.018, 0.32, W.WM.wood, 0, 1.2, 0, fork, 6);   /* the crossbar at the top */
-  bar.rotation.z = Math.PI / 2;
-  for (const s of [-1, 1]) {   /* two prongs, hardened in the fire, spread a little */
-    const pr = cyl(0.012, 0.022, 0.3, W.WM.wood, s * 0.05, 0.1, 0, fork, 5);
-    pr.rotation.z = s * -0.12;
-  }
-  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; });
+  cyl(0.022, 0.026, 1.45, W.WM.wood, 0, 0.78, 0, fork, 7);   /* the pole */
+  const tip = cyl(0.004, 0.026, 0.2, W.WM.wood, 0, 0.1, 0, fork, 7);   /* the wedge cut at the foot, flattened like a chisel */
+  tip.scale.z = 0.5;
+  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; o.userData.noAudit = true; });   /* a tool that is driven into the earth mound on purpose */
   const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), PIV[0] + 0.12, 0.08, PIV[1] - 0.3, Q.group);
   yam.scale.set(1.6, 0.8, 0.9);
   yam.userData.noBatch = true;
-  yam.userData.fixed = true;   /* lifted on the fork */
+  yam.userData.fixed = true;   /* lifted on the stick */
   yam.visible = false;
   const clods = [0, 1, 2, 3, 4].map((i) => {
     const c = mesh(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.012, 0), i % 2 ? DUSTY : SOIL, PIV[0], 0.2, PIV[1] - 0.12, Q.group);
@@ -370,7 +370,7 @@ function gut() {
   Q.tickers.push((t) => dust.visible && dust.userData.tick(t));
   Q.reveal.yams = (seen) => {
     const k = K(seen), push = span(k, 0.05, 0.38), lever = span(k, 0.45, 0.72), out = span(k, 0.78, 1);
-    /* the fork leans toward you, goes into the hill, is pressed over to break it, then drawn out */
+    /* the stick leans toward you, goes into the hill, is pressed over to break it, then drawn out */
     fork.rotation.x = 0.5 + 0.06 * Math.sin(push * Math.PI * 3) * (1 - lever) + 0.5 * lever - 0.35 * out;
     fork.position.y = -0.2 * push * (1 - out) - 0.0;
     fork.position.z = PIV[1] + 0.18 * (1 - push) - 0.05 * lever;
@@ -920,7 +920,7 @@ function bay() {
     /* Miss Ada at the stall, and at step 48 beside where you hid, in the open, turned to you (the scene ends with you under the stall's edge: no jump to a talk across the Parade) */
     const ada = Q.people?.find((q) => q.id === "ada");
     if (ada) {
-      const [ax, az] = stage === 48 ? [-7.3, 3.6] : stage === 44 ? [22.2, 8.1] : [-10.2, 6.2];   /* at step 44 she is beside you on the east road, to pull you back */
+      const [ax, az] = stage === 48 ? [-7.3, 3.6] : stage === 44 ? [22.5, 8.65] : [-10.2, 6.2];   /* at step 44 she is beside you on the east road, to pull you back */
       ada.x = ax;
       ada.z = az;
       ada.m.position.set(ax, 0, az);
@@ -1106,6 +1106,14 @@ function bay() {
           n.prop.position.set(0, 0.92, 0.3);
           n.m.add(n.prop);
         } else n.prop = blowHorn(n.m, P.conch());
+      }
+      if (!n.band && !n.stick && n.proc % 3 !== 1) {
+        /* sticks on their shoulders: Underhill (1895) says the crowd that came to the Vestry Hall had "cutlasses and sticks"; sticks only here, the plainer reading */
+        n.stick = grp();
+        cyl(0.016, 0.022, 1.25, W.WM.wood, 0, 0.625, 0, n.stick, 6).userData.rests = true;
+        n.stick.position.set(0.2, 0.95, 0.04);
+        n.stick.rotation.x = -0.45;
+        n.m.add(n.stick);
       }
       if (n.band) {
         /* the musicians walk too, with the drum on the front or the conch at the mouth */

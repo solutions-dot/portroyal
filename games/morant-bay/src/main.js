@@ -596,7 +596,7 @@ function talk(n) {
    while you watch (Q.reveal[id](k)), with its sound and a short line in the lower bar; then the card says what you found, and on its button
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
-  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the fork into dry earth */
+  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the yam stick into dry earth */
   lid: () => {
     noiseHit(1700, 3, 0.12, 0.08, 0.1, 0.2);
     tone(900, 860, 0.25, "triangle", 0.02, 0.1, 0.3);   /* a tin lid */
