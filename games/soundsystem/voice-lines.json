@@ -438,5 +438,33 @@
   "emotion": "neutral",
   "speed": 0.95,
   "spoken": "A sound system needs a strong one, so the music carries across a lane."
+ },
+ {
+  "key": "Aubrey throws the switch. A red lamp comes on.",
+  "stem": "n-c25aa90a",
+  "text": "Aubrey throws the switch. A red lamp comes on.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The valves warm up, one by one. A low hum starts.",
+  "stem": "n-3106d12b",
+  "text": "The valves warm up, one by one. A low hum starts.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Deep in the glass, each one glows orange.",
+  "stem": "n-91c347b9",
+  "text": "Deep in the glass, each one glows orange.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Watch the valves and the needle. Listen. Then tell him which one he played.",
+  "stem": "n-9c2e8ab5",
+  "text": "Watch the valves and the needle. Listen. Then tell him which one he played.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

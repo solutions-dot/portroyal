@@ -91,8 +91,9 @@ const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
   ampcheck: {
     place: "lane", at: [-5.7, -3.3], label: "Look at the amplifier", title: "Uncle Aubrey's amplifier", view: V([-5.4, 1.45, -2.9], [-6.4, 1.0, -4.1], 38), sound: "valve",
-    say: ["The valves glow. A low hum starts."],
-    lines: ["An amplifier makes a small sound big.", "Aubrey wants three sounds from it: low, middle and high.", "Listen. Then tell him which one he played."],
+    act: 3.8,
+    say: ["Aubrey throws the switch. A red lamp comes on.", "The valves warm up, one by one. A low hum starts.", "Deep in the glass, each one glows orange."],
+    lines: ["An amplifier makes a small sound big.", "Aubrey wants three sounds from it: low, middle and high.", "Watch the valves and the needle. Listen. Then tell him which one he played."],
     game: "amp", page: "amp",
   },
   board: {

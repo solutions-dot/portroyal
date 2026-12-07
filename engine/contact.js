@@ -59,3 +59,14 @@ export function contactShadows(scene, on) {
   mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
   if (typeof window !== 'undefined' && window.__LOOK) window.__LOOK.contact = { people: st.people.length, laid: n, own: st.own, on };
 }
+
+/* footPatch(w, d, strength): a soft dark patch to lay on the ground under a piece of furniture, a speaker stand, a lean-to or a stall, so its feet seem to touch the
+   ground and not hover over it (owner, 7 December 2026, Wax and Bass: "speakers dont seem to be touching the ground", "the posts dont reach"). People get theirs
+   from contactShadows(); things did not. w and d are the footprint in metres; add the mesh to the thing's group at y = 0. Never in the audits (userData.noAudit). */
+export function footPatch(w = 1, d = 1, strength = 0.9) {
+  const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+  const m = new THREE.MeshBasicMaterial({ map: tex(), transparent: true, opacity: strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, toneMapped: false });
+  const p = new THREE.Mesh(g, m); p.scale.set(w * 1.35, 1, d * 1.35); p.position.y = 0.012; p.renderOrder = 1; p.raycast = () => {};
+  p.userData.noAudit = true; p.userData.noBatch = true; p.userData.contactShadow = true; p.name = 'foot patch';
+  return p;
+}

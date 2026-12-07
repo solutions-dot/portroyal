@@ -27,7 +27,7 @@ export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage 
 export const PEOPLE = { aubrey: "Uncle Aubrey", lloyd: "Cousin Lloyd", vi: "Miss Vi", deejay: "The deejay", dodd: "Mr Dodd", reid: "Mr Reid", shop: "The shopkeeper", khouri: "Mr Khouri", tubby: "Mr Tubby", keeper: "The hall keeper", zara: "Zara", worker: "The plant worker" };
 const L = (who, text) => ({ who, text });
 export const TALK = {
-  10: { aubrey: [L("Uncle Aubrey", "Pearl! Hold this wire. I mend radios at Motta's shop."), L("You", "What are you building, Uncle?"), L("Uncle Aubrey", "An amplifier, for the lane's own sound."), L("Uncle Aubrey", "Big sounds play across the city. Count C is one."), L("Uncle Aubrey", "We start small. But we start.")] },
+  10: { aubrey: [L("Uncle Aubrey", "Pearl! Come and look. I mend radios at Motta's shop."), L("You", "What are you building, Uncle?"), L("Uncle Aubrey", "An amplifier, for the lane's own sound."), L("Uncle Aubrey", "Big sounds play across the city. Count C is one."), L("Uncle Aubrey", "We start small. But we start.")] },
   12: { lloyd: [L("Cousin Lloyd", "Pearl! Aubrey says we have a box now."), L("You", "Will you sing on it?"), L("Cousin Lloyd", "I sing, you know. I want a tune of my own."), L("Cousin Lloyd", "First, let us hear if the box can talk.")] },
   14: { vi: [L("Miss Vi", "A box with a name! Glorious Top Hi-Fi."), L("You", "Aubrey painted it himself."), L("Miss Vi", "Then the whole lane will come tonight.")] },
 };

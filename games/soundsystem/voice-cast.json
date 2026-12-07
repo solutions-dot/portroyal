@@ -1,14 +1,14 @@
 [
  {
-  "key": "Uncle Aubrey|Pearl! Hold this wire. I mend radios at Motta's shop.",
+  "key": "Uncle Aubrey|Pearl! Come and look. I mend radios at Motta's shop.",
   "who": "Uncle Aubrey",
-  "text": "Pearl! Hold this wire. I mend radios at Motta's shop.",
-  "spoken": "Pearl! Hold this wire. I mend radios at Motta's shop.",
+  "text": "Pearl! Come and look. I mend radios at Motta's shop.",
+  "spoken": "Pearl! Come and look. I mend radios at Motta's shop.",
   "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "aubrey",
   "emotion": "excited",
   "speed": 1.03,
-  "stem": "c-388e7839"
+  "stem": "c-4329dba7"
  },
  {
   "key": "Uncle Aubrey|An amplifier, for the lane's own sound.",
