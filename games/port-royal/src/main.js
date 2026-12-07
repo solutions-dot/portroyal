@@ -24,7 +24,7 @@ import { jointTurnLimiter } from '../../../engine/bone-pose.js';
 import { AU, soundPref, setSound, audioInit, out, gullCry, stepSound, crackle, chirp, cue, setG, tone, noiseHit, shipCreak, hammer, clink, uiSound, BED_RANGE, bedTest } from '../../../engine/audio.js';
 import { exitReady, exitsReset } from '../../../engine/story.js';
 import { createSea } from '../../../engine/sea.js';
-import { loader, onLoadFail, script, model, stage } from '../../../engine/loader.js';
+import { loader, onLoadFail, script, model, stage, queued } from '../../../engine/loader.js';   /* queued: one body unpacked at a time (engine/loader.js) */
 import { auditHeld, auditCloth } from '../../../engine/audit.js';   /* used only by the dev tests ?test=held and ?test=cloth */
 import { crownY } from '../../../engine/grip.js';   /* the top of a head or hat, where a head load rests */
 import { skinProbe } from '../../../engine/skinprobe.js';   /* dev only: ?test=skin */
@@ -48,6 +48,7 @@ import { makeSky } from '../../../engine/sky.js';   /* one sky for every game */
 import { makeRidges } from '../../../engine/ridges.js';
 import { cannon } from '../../../engine/cannon.js';   /* far land that fades into the haze */
 import { batchStill } from '../../../engine/batch.js';   /* still scenery drawn in a few pieces (see still() below) */
+import { drawCopies } from '../../../engine/copies.js';   /* many copies of a few models (the houses, the casks and crates) drawn together, less detail far off */
 import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
 import { touchFirst, liveHint } from '../../../engine/device.js';
@@ -375,7 +376,8 @@ function buildHarbour() {
   const foam = mk(new THREE.PlaneGeometry(1.6, 160), new THREE.MeshBasicMaterial({ map: foamT, transparent: true, depthWrite: false }), SHORE + 0.2, -0.33, 0); foam.rotation.x = -Math.PI / 2;
   const sandEdge = mk(new THREE.PlaneGeometry(1.2, 160), new THREE.MeshStandardMaterial({ map: groundTex('drysand', [1, 40], [168, 144, 106]), roughness: 0.85 }), SHORE + 0.45, -0.19, 0);   /* the wet sand at the water's edge, darker and a little shinier */ sandEdge.rotation.set(-Math.PI / 2 + 0.0, 0, 0); sandEdge.rotation.y = 0.33;
   SEA = createSea(scene, { kind: 'caribbean', y: -0.35, at: [SHORE + 62.5, 2.5], size: 300, material: seaMat, farDrop: 0.27 }); waves = SEA.near; seaN = true;   /* the patch is shifted half a 5 m cell (2.5, 2.5) so no corner of its grid lies right under the start spot (43, 0): with the eye straight above a corner, that corner sat on the camera's own plane and the triangles round it were drawn over the pier planks as a flat blue wedge (owner, 5 December 2026: "what is this blue strip covering the camera view"). */ /* the engine's sea (engine/sea.js): it moves itself; the earthquake moves its level (SEA.setLevel). seaMat is shared with the flood and the lagoon. */
-  buildPropC(); for (const p of streetProps) if (p.isGroup) still(p); still(pier);   /* the props' walking boxes are taken first, from the unmerged pieces; then each cask and crate, and the pier, are drawn in a few pieces (none of them moves, the quake sinks only the houses) */
+  buildPropC(); for (const p of streetProps) if (p.isGroup) still(p); still(pier);
+  if (!NOBATCH) drawCopies(streetProps.filter((p) => p.isGroup), scene, { renderer, camera });   /* and every cask, crate and sack together, one draw call per material (engine/copies.js; batch.js can only merge inside each one) */   /* the props' walking boxes are taken first, from the unmerged pieces; then each cask and crate, and the pier, are drawn in a few pieces (none of them moves, the quake sinks only the houses) */
 }
 
 /* ---------- inside The Turtle ---------- */
@@ -636,6 +638,7 @@ function buildTown() {
      the quay, the spit and the fort walls, and they sink in the earthquake like the rest. They stop short of the spit, which runs from x 18.4. */
   x = X0 - 6; for (const k of BACK1) { place(k, x + WID[k] / 2, -22.1, Math.PI); x += WID[k]; }
   x = X0 - 4; for (const k of BACK2) { place(k, x + WID[k] / 2, -38.6, 0); x += WID[k]; }
+  if (!NOBATCH) drawCopies(townObjs.map((o) => o.m), scene, { renderer, camera });   /* the town's houses in a handful of draw calls, from fewer triangles far off; each house still sinks on its own in the earthquake (engine/copies.js) */
   abba.position.set(ABBA.x, 0.12, ABBA.z); scene.add(abba);
   ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.9, 40), new THREE.MeshBasicMaterial({ color: 0xd9a441, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(ABBA.x, 0.14, ABBA.z + 0.2); ring.visible = false;   /* not added to the scene: the owner asked for no glow ring under Abba (the helper arrow points the way) */
@@ -856,7 +859,8 @@ function renderChapters() { const ul = $('chlist'); ul.replaceChildren();
   $('chteacher').setAttribute('aria-pressed',String(!!state.ch.all));$('chteacher').textContent='Unlock All';$('chteachernote').hidden=!state.ch.all; $('chreset').textContent = 'Restart'; $('chreset').dataset.armed = ''; }
 function openChapters() { closeJournal(); busy = true; keys.clear(); renderChapters(); $('chapters').hidden = false; const f = $('chlist').querySelector('button:not(:disabled)'); (f || $('chclose')).focus(); }
 function closeChapters() { if ($('chapters').hidden) return; $('chapters').hidden = true; busy = !$('card').hidden; if (state.started) canvas.focus(); }
-function playChapter(c) { const keepStraight = !startCard(); navGen++; $('chapters').hidden = true; busy = false; fbReset(); if (!state.started) startGame(); if (keepStraight) goingStraight(); c.go(); startCard(); }
+function playChapter(c) { if (c !== CHAPTERS[0] && !CLIPS_LATER.ok) { if (!CLIPS_LATER.asked) { CLIPS_LATER.asked = true; toast('Getting the chapter ready.'); wantAnimsLater(0).then(() => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }, () => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }); } return; }   /* a later chapter waits for its clips (anims_later.js), usually here long before */
+  const keepStraight = !startCard(); navGen++; $('chapters').hidden = true; busy = false; fbReset(); if (!state.started) startGame(); if (keepStraight) goingStraight(); c.go(); startCard(); }
 $('chclose').onclick = closeChapters; $('tchap').onclick = openChapters; $('jchap').onclick = openChapters;
 $('chteacher').onclick = () => { state.ch.all = !state.ch.all; saveGame(); renderChapters();$('chteacher').focus(); };
 function eraseAll() { try { localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('pr-fresh', '1'); } catch (e) { /* ignore */ } location.reload(); }   /* the whole story again: the Reset button and the end screen's Start The Story Over */
@@ -913,7 +917,7 @@ function gullsInit() { if (GULLS.length) return; const wm = new THREE.MeshBasicM
     scene.add(g); GULLS.push(g); } }
 /* ---------- a soldier of the fort's garrison: he walks the main street into the tavern, comes back out, and walks along the quay and the sand spit to Fort Charles ---------- */
 const SOLDIER = { m: null, pike: null, path: [[-6.18, -4.7], [-6.18, -3.0], [-6.0, -1.1], [4, -1.2], [12, -0.9], [17, -0.6], [18.7, -1.9], [18.7, -4.6], [19.0, -7.2], [19.9, -9.4], [26, -14], [30, -22], [34.5, -29.4], [37.6, -30]], i: 5, dir: -1, wait: 0, hidden: false, walking: false };
-function loadSoldier() { model('soldier').then((gl) => { const m = prep(gl.scene); const [x, z] = SOLDIER.path[SOLDIER.i]; m.position.set(x, 0, z); scene.add(m); SOLDIER.m = m; animate(m);
+function loadSoldier() { queued('soldier', 1).then((gl) => { const m = prep(gl.scene); const [x, z] = SOLDIER.path[SOLDIER.i]; m.position.set(x, 0, z); scene.add(m); SOLDIER.m = m; animate(m);
   const wood = new THREE.MeshStandardMaterial({ map: plankTex([112, 84, 56], 3, 1, 1), roughness: 0.9 }), iron = new THREE.MeshStandardMaterial({ color: 0x6a6e72, roughness: 0.35, metalness: 0.8 });
   const pike = new THREE.Group(); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.75, 7), wood); shaft.position.y = 0.875; pike.add(shaft); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.2, 4), iron); tip.position.y = 1.85; pike.add(tip); SOLDIER.pike = pike;   /* a half-pike, carried upright: its origin is its foot */
   const ac = m.userData.anim; if (ac) ac.mx.update(0.01); m.updateMatrixWorld(true);
@@ -1156,7 +1160,7 @@ function afterDone() { return state.unlocked.includes('tentp') && state.unlocked
 function afterGoal() { goalText = !Q.aTalk ? 'Find Abba in the camp.' : afterDone() ? 'Go back to Abba.' : 'Look around: the big tent, and the edge of the water.'; showGoal();
   if (Q.aTalk && afterDone() && !Q.aCalled && !(__DEV__ && /[?&](auto|test|shot)=/.test(location.search))) { Q.aCalled = true;   /* you have looked around: Abba calls you over, no walking back (engine/return-talk.js) */
     callBack({ still: () => Q.on && Q.phase === 'after' && state.place === 'after', clear: () => !busy && $('card').hidden && $('dialogue').hidden, talk: () => { state.yaw = Math.atan2(-(ABBA.x - state.x), -(ABBA.z - state.z)); state.pitch = 0; startConvo(AFTER2, stayOrGo); } }); } }
-function beginAfter() { cue('sad'); hideCard(); buildAfter(); buildSeaProps(); if (state.place !== 'out') setPlace('out'); resetWorld(); Q.on = true; Q.phase = 'after'; Q.ruin = true; sinkTown(0, 1); afterG.visible = true;
+function beginAfter() { queued('heath', 0).catch(() => {});   /* the minister is unpacked when the camp is wanted; placeHeath puts him in when he arrives */ cue('sad'); hideCard(); buildAfter(); buildSeaProps(); if (state.place !== 'out') setPlace('out'); resetWorld(); Q.on = true; Q.phase = 'after'; Q.ruin = true; sinkTown(0, 1); afterG.visible = true;
   const m = shipsM.merchant, sl = shipsM.sloop; m.position.set(SHORE + 19, -1.2, -7); m.rotation.set(0.42, 0.15, 0.05); sl.position.set(SHORE - 6, 0.5, 13); sl.rotation.set(-0.5, 2.2, 0.08);
   scene.fog.color.copy(DUST); scene.fog.near = 45; scene.fog.far = 520; skyDust(0.5);
   state.place = 'after'; state.x = -1.6; state.z = 0; state.yaw = Math.PI / 2; state.pitch = 0; ABBA.x = -7.3; ABBA.z = 1.0; delete abba.userData.sits; for (const p of streetProps) p.visible = false; abba.position.set(ABBA.x, 0, ABBA.z); abba.visible = true; if (ring) ring.visible = false;
@@ -1372,7 +1376,13 @@ function frame(now, step) {
   renderer.toneMappingExposure = state.place === 'after' ? 0.98 : 1.3; if (SAND_MAT) SAND_MAT.color.setScalar(state.place === 'after' ? 0.78 : 1);   /* a darker sand under the camp (owner, 6 December 2026: "the ground looks too light") */   /* the camp's pale sand and canvas washed out at 1.3 (owner, 6 December 2026) */
   SH.tick(scene, camera); draw(renderer, scene, camera); requestAnimationFrame(frame);
 }
-const flagsM = [];
+const flagsM = [], CLIPS_LATER = { ok: typeof __MODELV__ === 'undefined' || !__MODELV__.anims_later, asked: false };
+/* Galdy's body: unpacked only when something shows it (engine/loader.js queued) */
+let galdyP = null;
+function wantGaldy(when) { return galdyP && when >= 2 ? galdyP : (galdyP = queued('galdy', when).then((g) => { if (galdy) return; galdy = prep(g.scene); galdy.scale.multiplyScalar(0.94); galdy.visible = false; scene.add(galdy); animate(galdy, 'Idle'); $('view').hidden = !VIEW_SWITCH; if (__DEV__ && new URLSearchParams(location.search).get('test') === 'walk') runGaldyWalkTest(); })); }
+/* the clips only later chapters play (the earthquake, the camp, Ned's story): games/port-royal/anim-clips.json "later", built into anims_later.js */
+let animsLaterP = null;
+function wantAnimsLater(when) { if (!(typeof __MODELV__ !== 'undefined' && __MODELV__.anims_later)) return Promise.resolve(); return animsLaterP && when >= 1 ? animsLaterP : (animsLaterP = queued('anims_later', when).then((g) => loadClips(g))); }
 async function loadAll() {
   // stage 1: only what you can see from the pier. The game can start as soon as this is in.
   await stage(['tex_harbour', 'merchant', 'sloop'], (f) => { $('bar').style.width = Math.round(f * 100) + '%'; });
@@ -1396,10 +1406,13 @@ async function loadAll() {
     m.position.set(-201, 0, -2.95); m.rotation.y = 0; indoor.add(m); hannah = m; animate(m);
     TICKS.push((dt) => { if (state.place !== 'in' || !hannah) return; const want = Math.max(-1.1, Math.min(1.1, Math.atan2(state.x - hannah.position.x, state.z - hannah.position.z))); hannah.rotation.y += (want - hannah.rotation.y) * Math.min(1, (dt || 0.016) * 3); }); }   /* she turns to face you, as Abba does */
   for (const n of NPCS) { const m = prep(window.__got[n.id].scene); m.position.set(n.x, n.y || groundYAt(n.x, n.z), n.z); m.rotation.y = n.ry; scene.add(m); people[n.id] = m; animate(m); }
-  buildTown(); if (ring) ring.visible = !state.talked; window.__got = null; townReady = true; built = true;
+  buildTown(); if (ring) ring.visible = !state.talked; window.__got = null; townReady = true; built = true; wantAnimsLater(1).then(() => { CLIPS_LATER.ok = true; }, () => { CLIPS_LATER.ok = true; });
   // stage 3: the tavern is built in a spare moment, before you can reach its door
-  setTimeout(() => { buildTavern(); try { loadSoldier(); } catch (e) {} try { buildNewStreet(); } catch (e) { NS.err = String(e && e.stack || e); document.body.dataset.nserr = NS.err.slice(0, 300); }   /* never let the extra street stop the tavern */ for (const f of FINDS) if (state.unlocked.includes(f.id)) finds[f.id].visible = false; if (state.ate) stew.visible = true; tavernReady = true; $('tchap').hidden = false; model('heath').then((g) => { people.heath = prep(g.scene); placeHeath(); }).catch(() => {}); for (const n of ['ned', 'buc1', 'buc2', 'morgan', 'gunner']) model(n).then((g) => { people[n] = prep(g.scene); pirateReady(n); }).catch(() => {});
-    model('galdy').then((g) => { galdy = prep(g.scene); galdy.scale.multiplyScalar(0.94); galdy.visible = false; scene.add(galdy); animate(galdy, 'Idle'); $('view').hidden = !VIEW_SWITCH; if (__DEV__ && new URLSearchParams(location.search).get('test') === 'walk') runGaldyWalkTest(); }).catch(() => {}); if (!$('chapters').hidden) renderChapters(); const q = new URLSearchParams(location.search);
+  setTimeout(() => { buildTavern(); for (const n of ['ned', 'buc1', 'buc2']) queued(n, 1).then((g) => { people[n] = prep(g.scene); pirateReady(n); }).catch(() => {});   /* the tavern's people first: you can walk in soon */ try { loadSoldier(); } catch (e) {}
+    requestAnimationFrame(() => requestAnimationFrame(() => { try { buildNewStreet(); } catch (e) { NS.err = String(e && e.stack || e); document.body.dataset.nserr = NS.err.slice(0, 300); } }));   /* never let the extra street stop the tavern; built a frame later, so the tavern and the street are not one long stall (7 December 2026, iPhone 12) */ for (const f of FINDS) if (state.unlocked.includes(f.id)) finds[f.id].visible = false; if (state.ate) stew.visible = true; tavernReady = true; $('tchap').hidden = false; queued('gunner', 1).then((g) => { people.gunner = prep(g.scene); pirateReady('gunner'); }).catch(() => {});   /* at the fort, the end of the first part */
+    const LATER = __DEV__ && /[?&]test=/.test(location.search) ? 1 : 2;   /* the checks (?test=...) read every person: they are not left for a quiet moment there */
+    queued('morgan', LATER).then((g) => { people.morgan = prep(g.scene); pirateReady('morgan'); }).catch(() => {}); queued('heath', LATER).then((g) => { people.heath = prep(g.scene); placeHeath(); }).catch(() => {});   /* later chapters (Ned's story, the camp): unpacked in a quiet moment, or at once when their chapter starts */
+    if (VIEW_SWITCH || (__DEV__ && /[?&](shot|test)=/.test(location.search))) wantGaldy(LATER);   /* Galdy's own body is seen only in the third-person view, which is off (VIEW_SWITCH), and as Exquemelin in Ned's story (fbIntro asks for it then) */ if (!$('chapters').hidden) renderChapters(); const q = new URLSearchParams(location.search);
   if (__DEV__ && q.has('seed')) { const [sx, sz] = q.get('seed').split(',').map(Number); applySave({ unlocked: ['galdy'], talked: true, ate: false, done: false, ch: {}, pos: [sx, sz, 0] }); setTimeout(() => { document.title = 'RESTORE x=' + state.x.toFixed(2) + ' z=' + state.z.toFixed(2) + ' ns=' + NS.ready; }, 12000); }
   if (__DEV__ && q.get('test') === 'beds') { const sw = 1.1;   /* ?test=beds : each place's loudest moment (the swell at its top) against the shared range (engine/audio.js); audioTick works the levels out as you move */
     const bt = (o) => Object.fromEntries(Object.entries(o).map(([k, r]) => [k, Object.fromEntries(Object.entries(r).map(([n, v]) => [n, n === 'once' ? v : v * BED_SCALE]))]));
@@ -1709,7 +1722,7 @@ function buildNewStreet() { if (NS.g) return; const g = new THREE.Group(); NS.g 
   for (const tu of NS.turtles) tu.userData.noBatch = true; bell.userData.noBatch = true; for (const c of [...g.children]) if (c.isGroup && !c.isScene) still(c);
   /* the four people */
   const PREP = (gl) => prep(gl.scene);
-  for (const [id, file] of [['peter', 'turtler'], ['mendes', 'mendes'], ['hart', 'constable']]) model(file).then((gl) => { const m = PREP(gl); const n = NS_PEOPLE.find((p) => p.id === id); m.position.set(n.x, 0, n.z); m.rotation.y = n.ry; g.add(m); people[id] = m; animate(m); }).catch(() => {});
+  for (const [id, file] of [['peter', 'turtler'], ['mendes', 'mendes'], ['hart', 'constable']]) queued(file, 1).then((gl) => { const m = PREP(gl); const n = NS_PEOPLE.find((p) => p.id === id); m.position.set(n.x, 0, n.z); m.rotation.y = n.ry; g.add(m); people[id] = m; animate(m); }).catch(() => {});
   { const keep = abba.userData.anim; delete abba.userData.anim; const m = skClone(abba); abba.userData.anim = keep; const solid = { Waistcoat: 0x8c2a22, Skirt: 0x2f6a66, Bodice: 0x8c2a22, Wool: 0x2f6a66 }, tint = { Shirt: [1.0, 0.82, 0.42], Apron: [1.0, 0.86, 0.5], Hat: [1.0, 0.82, 0.42], Linen: [1.0, 0.82, 0.42], Skin: [1.0, 0.95, 0.9] };   /* Grace: Abba's body in her own colours (red bodice, teal skirt, yellow linen); her skin only a little warmer, never darker (rule 9) */
     m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); const nm = o.material.name; const sk = Object.keys(solid).find((t) => nm.startsWith(t)); if (sk) { o.material.vertexColors = false; o.material.color.setHex(solid[sk]); o.material.needsUpdate = true; }   /* her own colours: red bodice, teal skirt */
       const tk = Object.keys(tint).find((t) => nm.startsWith(t)); if (tk) o.material.color.setRGB(...tint[tk]); o.frustumCulled = false; } });
@@ -1914,7 +1927,8 @@ const FBG = { group: null, cast: [] };
 JOURNAL.push({ id: 'panama', title: 'The raid on Panama',
   simple: ['In 1670 Morgan gathered many ships and over a thousand men.', 'In 1671 they walked across the land to Panama and took the city. It burned.'],
   deeper: ['Morgan’s men were paid with a share of what they captured. Most got far less than they hoped.', 'The young Ned in this story is fictional. The raid was real.', 'Tom and Dick, the two men at the sword drill, are fictional too.'] });
-function fbIntro() { if (!townReady || !tavernReady || !people.morgan) { toast('The town is still loading.'); return; } closeJournal(); if (!startCard()) { titleFadeN($('fade'), '1670', 'Old Ned’s story, from 20 years ago. In it, you are young Ned, a ship’s boy.', fbStart); return; }   /* came straight on from the last chapter: the title fades in and out, no click (engine/chapter-end.js) */
+function fbIntro() { if (townReady && tavernReady && !people.morgan && !FB.waiting) { FB.waiting = true; toast('Getting Ned’s story ready.'); Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]).then(() => setTimeout(() => { FB.waiting = false; fbIntro(); }, 50), () => { FB.waiting = false; toast('The town is still loading.'); }); return; }   /* Morgan is unpacked only when his story is wanted (engine/loader.js queued) */
+  if (!townReady || !tavernReady || !people.morgan || !galdy) { toast('The town is still loading.'); return; } closeJournal(); if (!startCard()) { titleFadeN($('fade'), '1670', 'Old Ned’s story, from 20 years ago. In it, you are young Ned, a ship’s boy.', fbStart); return; }   /* came straight on from the last chapter: the title fades in and out, no click (engine/chapter-end.js) */
   card('1670', ['This is old Ned’s story, from 20 years ago.', 'In it, you are young Ned, a ship’s boy.'], [{ t: 'Begin', go: () => { hideCard(); fbStart(); } }, { t: 'Not now', go: hideCard }]); }
 function clone(id, tint) { const keep = people[id].userData.anim, sw = people[id].userData.sword; delete people[id].userData.anim; delete people[id].userData.sword; const m = skClone(people[id]); people[id].userData.anim = keep; if (sw) people[id].userData.sword = sw; if (tint) m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.setRGB(...tint); } }); return m; }
 const drillHalf = () => (CL.Sword1 ? CL.Sword1.duration / 2 : 1);

@@ -13,6 +13,7 @@
    lands on the pieces (auditJoin). See docs/ENGINE.md, "engine/joinbody.js". */
 import * as THREE from 'three';
 import { isPhone } from './perf.js';
+import { farBody } from './lod.js';   /* far away, each joined body draws from fewer triangles (engine/lod.js) */
 
 let ON = !(typeof location !== 'undefined' && /[?&]nojoin\b/.test(location.search));
 export function setJoin(on) { ON = !!on; }
@@ -153,7 +154,7 @@ export function joinBody(m) {
     const sm = new THREE.SkinnedMesh(g, mat); sm.name = (ref.name || 'body') + '_joined'; sm.userData.joinedMesh = true; sm.bindMode = ref.bindMode; sm.bind(skel, ref.bindMatrix);
     sm.castShadow = ref.castShadow; sm.receiveShadow = ref.receiveShadow; sm.renderOrder = ref.renderOrder; sm.frustumCulled = ref.frustumCulled;
     if (sm.frustumCulled) sm.computeBoundingSphere();
-    ref.parent.add(sm); w.meshes.push(sm); GROUP.set(sm, group);
+    ref.parent.add(sm); w.meshes.push(sm); GROUP.set(sm, group); farBody(sm);
     for (const o of group) { o.userData._jmask = o.layers.mask; o.layers.mask = 0; }   /* kept for every check, off the camera */
     saved += group.length - 1;
   }

@@ -9,7 +9,7 @@ import { STANDING, isSeated } from '../engine/anim.js';
 
 const games = readdirSync('games').filter((d) => !d.startsWith('_') && existsSync(`games/${d}/anim-clips.json`));
 const library = Object.keys(JSON.parse(readFileSync('tools/anims/clips.json', 'utf8')));
-const shipped = (g) => new Set(JSON.parse(readFileSync(`games/${g}/anim-clips.json`, 'utf8')));
+const shipped = (g) => { const j = JSON.parse(readFileSync(`games/${g}/anim-clips.json`, 'utf8')); return new Set(Array.isArray(j) ? j : [...(j.start || []), ...(j.later || [])]); };   /* a list, or { start, later } (tools/build.mjs) */
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
 
 /* Known faults, 28 November 2026. Fix the game, then delete the entry. */

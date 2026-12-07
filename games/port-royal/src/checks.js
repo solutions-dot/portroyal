@@ -240,7 +240,7 @@ export function makeAdapter(A) {
   const move = makeMove(A); let P = null, grid = null;
   const speakers = () => { const s = new Set(), walk = (o, d = 0) => { if (!o || d > 6) return; if (Array.isArray(o)) { for (const x of o) walk(x, d + 1); return; } if (typeof o === 'object') { if (typeof o.who === 'string' && typeof o.text === 'string') s.add(o.who); for (const v of Object.values(o)) if (typeof v === 'object') walk(v, d + 1); } }; walk(A.CONVOS); return [...s]; };
   return {
-    ready: async () => { await until(() => A.townReady && A.tavernReady && A.built && A.people.morgan && A.people.ned && A.galdy && A.NS.ready && A.SOLDIER.m); window.__prNoFade = true; if (!A.state.started) A.startGame(); },
+    ready: async () => { await until(() => A.townReady && A.tavernReady && A.built && A.people.morgan && A.people.ned && A.galdy && A.NS.ready && A.SOLDIER.m && A.people.peter && A.people.mendes && A.people.hart && A.people.gunner && A.people.heath, 240000);   /* every person, now that bodies are unpacked one or two at a time (engine/loader.js queued) */ window.__prNoFade = true; if (!A.state.started) A.startGame(); },
     journal: async () => {   /* who speaks and what unlocks which page, read from the source (served next to the dev build), so lines inside closures count too */
       let src = ''; try { src = await (await fetch('../src/main.js')).text(); } catch (e) { /* not served: use what the game holds */ }
       const ids = A.JOURNAL.map((p) => p.id), named = new Set([...src.matchAll(/unlock(?:\(|:\s*)'(\w+)'/g)].map((m) => m[1]));
