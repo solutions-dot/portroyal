@@ -350,7 +350,8 @@ function gut() {
   cyl(0.022, 0.026, 1.45, W.WM.wood, 0, 0.78, 0, fork, 7);   /* the pole */
   const tip = cyl(0.004, 0.026, 0.2, W.WM.wood, 0, 0.1, 0, fork, 7);   /* the wedge cut at the foot, flattened like a chisel */
   tip.scale.z = 0.5;
-  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; o.userData.noAudit = true; });   /* a tool that is driven into the earth mound on purpose */
+  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; });
+  fork.visible = false;   /* it is in the player's hand during the look only, so it does not stand in the mound the rest of the time */
   const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), PIV[0] + 0.12, 0.08, PIV[1] - 0.3, Q.group);
   yam.scale.set(1.6, 0.8, 0.9);
   yam.userData.noBatch = true;
@@ -371,6 +372,7 @@ function gut() {
   Q.reveal.yams = (seen) => {
     const k = K(seen), push = span(k, 0.05, 0.38), lever = span(k, 0.45, 0.72), out = span(k, 0.78, 1);
     /* the stick leans toward you, goes into the hill, is pressed over to break it, then drawn out */
+    fork.visible = k > 0.01;
     fork.rotation.x = 0.5 + 0.06 * Math.sin(push * Math.PI * 3) * (1 - lever) + 0.5 * lever - 0.35 * out;
     fork.position.y = -0.2 * push * (1 - out) - 0.0;
     fork.position.z = PIV[1] + 0.18 * (1 - push) - 0.05 * lever;
