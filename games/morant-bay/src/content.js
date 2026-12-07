@@ -32,7 +32,7 @@ export const TALK = {
   17: { mother: [L("Mama", "We work. There is no rain. There is no pay."), L("Mama", "Your Papa is walking to Spanish Town."), L("Mama", "He wants you to go. You can read for them.")] },
   22: { father: [L("You", "Is that the Governor's house?"), L("Papa", "King's House. Governor Eyre lives there."), L("Papa", "We only want him to hear us. About the land.")] },
   24: { secretary: [L("The clerk", "The Governor will not see you."), L("The clerk", "Take your complaints to your own magistrates."), L("You", "The magistrates are who we complain about.")] },
-  26: { father: [L("Papa", "Two days to walk here. Two minutes at the door."), L("You", "What do we do now, Papa?"), L("Papa", "We walk home. We tell them what you saw."), L("Papa", "You read the door, Hannah. Tell it true.")] },
+  26: { father: [L("Papa", "Two days to walk here. Two minutes at the door."), L("You", "What do we do now, Papa?"), L("Papa", "We walk home. We tell them what you saw."), L("Papa", "You saw the door shut, Hannah. Tell it true.")] },
   32: { deacon: [L("Deacon Clarke", "The men want their names written down."), L("You", "Why, Deacon?"), L("Deacon Clarke", "They are making a promise to stand together.")] },
   34: { father: [L("Papa", "You wrote my name too?"), L("You", "Yes, Papa. Near the top. Like before."), L("Papa", "Then I am in it, whatever comes."), L("You", "What did they promise?"), L("Papa", "Not for you to carry. Go home to bed.")] },
   37: {

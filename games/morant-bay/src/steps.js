@@ -25,7 +25,7 @@ export const STEPS = {
   14: l("gut", "Read Papa's old list from the tin box.", ["list"], 15, { show: HOME, journal: "vote" }),
   15: t("gut", "Talk to Deacon Clarke by the chapel path.", ["deacon"], 16, { show: HOME }),
   16: l("gut", "Read the Queen's Advice to the people.", ["placard"], 17, { show: HOME, journal: "advice" }),
-  17: t("gut", "Tell Mama what it said.", ["mother"], 20, { show: HOME }),
+  17: t("gut", "Talk to Mama by the cook fire.", ["mother"], 20, { show: HOME }),
   /* 2. The long walk (Spanish Town, August 1865) */
   20: w("town", "The long walk.", "film", 22, { film: "walk", show: WALK }),
   21: w("town", "Watch the road.", "playing", 22, { film: "walk", show: WALK }),
