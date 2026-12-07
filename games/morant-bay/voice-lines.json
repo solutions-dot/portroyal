@@ -42,16 +42,16 @@
   "speed": 0.95
  },
  {
-  "key": "What we really know. The record: a rising on 11 October 1865, and a month of martial law after it. 439 people killed. 1,000 homes burned. At least 600 flogged. Many who suffered had done nothing. Hannah and her family are made up. The names on the lists are not.",
-  "stem": "n-e9faee47",
-  "text": "What we really know. The record: a rising on the eleventh of October eighteen sixty-five, and a month of martial law after it. Four hundred and thirty-nine people killed. One thousand homes burned. At least six hundred flogged. Many who suffered had done nothing. Hannah and her family are made up. The names on the lists are not.",
-  "emotion": "sad",
-  "speed": 0.93
+  "key": "What we really know. The record: a rising on 11 October 1865, and a month of martial law after it. 439 people killed. 1,000 homes burned. At least 600 flogged. Hannah and her family are made up. The names on the lists are not.",
+  "stem": "n-233068be",
+  "text": "What we really know. The record: a rising on the eleventh of October eighteen sixty-five, and a month of martial law after it. Four hundred and thirty-nine people killed. One thousand homes burned. At least six hundred flogged. Hannah and her family are made up. The names on the lists are not.",
+  "emotion": "neutral",
+  "speed": 0.95
  },
  {
-  "key": "The fork goes in. The earth is dust.",
-  "stem": "n-2ffb769f",
-  "text": "The fork goes in. The earth is dust.",
+  "key": "The yam stick goes in. The earth is dust.",
+  "stem": "n-aba4bf4f",
+  "text": "The yam stick goes in. The earth is dust.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -59,13 +59,6 @@
   "key": "The yam is no bigger than your fist.",
   "stem": "n-0d94fea0",
   "text": "The yam is no bigger than your fist.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "No rain for months. The yams are small and the streams are low.",
-  "stem": "n-4cf2a1ef",
-  "text": "No rain for months. The yams are small and the streams are low.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -80,15 +73,15 @@
   "key": "Names, in a careful hand. Papa's is near the top.",
   "stem": "n-3fe82c97",
   "text": "Names, in a careful hand. Papa's is near the top.",
-  "emotion": "sad",
-  "speed": 0.93
+  "emotion": "neutral",
+  "speed": 0.95
  },
  {
   "key": "In 1862 Stony Gut asked Mr Gordon for help with a tax. Paid, it would let them vote.",
   "stem": "n-65f9e87d",
   "text": "In eighteen sixty-two Stony Gut asked Mister Gordon for help with a tax. Paid, it would let them vote.",
-  "emotion": "sad",
-  "speed": 0.93
+  "emotion": "neutral",
+  "speed": 0.95
  },
  {
   "key": "You smooth the paper flat and read it out.",
@@ -98,9 +91,9 @@
   "speed": 0.95
  },
  {
-  "key": "It says the Queen wants people to work steadily, for wages.",
-  "stem": "n-49295638",
-  "text": "It says the Queen wants people to work steadily, for wages.",
+  "key": "It says the Queen will be glad when they do well by their own work.",
+  "stem": "n-5c30d3a7",
+  "text": "It says the Queen will be glad when they do well by their own work.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -122,13 +115,6 @@
   "key": "The great door swings slowly shut.",
   "stem": "n-f580b927",
   "text": "The great door swings slowly shut.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The Governor will not see them.",
-  "stem": "n-cbf7d97a",
-  "text": "The Governor will not see them.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -164,8 +150,8 @@
   "key": "The deacon reads out names. You write them down.",
   "stem": "n-2897d81b",
   "text": "The deacon reads out names. You write them down.",
-  "emotion": "sad",
-  "speed": 0.93
+  "emotion": "neutral",
+  "speed": 0.95
  },
  {
   "key": "Your hand shakes. The lantern smokes.",
@@ -222,75 +208,5 @@
   "text": "It began on the thirteenth of October. It lasted a month.",
   "emotion": "neutral",
   "speed": 0.95
- },
- {
-  "key": "Chapter finished. Well done.",
-  "stem": "n-b84db689",
-  "text": "Chapter finished. Well done.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Why were people in St Thomas angry in 1865?",
-  "stem": "n-6f16a76f",
-  "text": "Why were people in Saint Thomas angry in eighteen sixty-five?",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "A dry year, low wages, land and courts they did not trust: the Commission heard about all of these.",
-  "stem": "n-e313851e",
-  "text": "A dry year, low wages, land and courts they did not trust: the Commission heard about all of these.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "What did the Royal Commission say about the burning of 1,000 houses?",
-  "stem": "n-d09ca9df",
-  "text": "What did the Royal Commission say about the burning of one thousand houses?",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Its report of 1866 says so in its last pages.",
-  "stem": "n-94e34710",
-  "text": "Its report of eighteen sixty-six says so in its last pages.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Where was George William Gordon on 11 October 1865?",
-  "stem": "n-8a0c7b58",
-  "text": "Where was George William Gordon on the eleventh of October eighteen sixty-five?",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "He was arrested in Kingston, taken to Morant Bay and tried by the soldiers' court.",
-  "stem": "n-c251907f",
-  "text": "He was arrested in Kingston, taken to Morant Bay and tried by the soldiers' court.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Which of these is made up in this game?",
-  "stem": "n-af3682fb",
-  "text": "Which of these is made up in this game?",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Hannah and her family are fictional. The rest is in the record.",
-  "stem": "n-e143a959",
-  "text": "Hannah and her family are fictional. The rest is in the record.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "What we really know. The record: a rising on 11 October 1865, and a month of martial law after it. 439 people killed. 1,000 homes burned. At least 600 flogged. Hannah and her family are made up. The names on the lists are not.",
-  "stem": "n-233068be",
-  "text": "What we really know. The record: a rising on the eleventh of October eighteen sixty-five, and a month of martial law after it. Four hundred and thirty-nine people killed. One thousand homes burned. At least six hundred flogged. Hannah and her family are made up. The names on the lists are not.",
-  "emotion": "sad",
-  "speed": 0.93
  }
 ]

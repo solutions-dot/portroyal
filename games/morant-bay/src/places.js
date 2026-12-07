@@ -4,6 +4,7 @@
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, at Stony Gut in chapter 5, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/morant-bay/people). */
 import * as THREE from "three";
+import { waterMaterial } from "../../../engine/water.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
@@ -14,8 +15,11 @@ import * as S from "./scenery.js";
 import { TASKS } from "./steps.js";
 import { flock as roostFlock, fireflies } from "../../../engine/life.js";   /* birds going to roost, fireflies over the grass at dusk */
 import { blaze } from "../../../engine/blaze.js";
+import { blowHorn } from "../../../engine/instruments.js";
+import { follow, goTo } from "../../../engine/follow.js";
 import { hen } from "../../../engine/animals.js";   /* a building on fire (engine/blaze.js) */
 import { createSea } from "../../../engine/sea.js";
+import { ruinNow, plinth, streetNow, flagpoleNow } from "./modern.js";
 import { wattleHouse, bushChapel, caneField, yamHills, plantain, guinep, courthouse, schoolhouse, marketShed, louvreHouse, courtShed, boardwalk, flagpole, farGallows, caveMouth, rodneyMemorial, canoe, beachBoat, sandTex, tinLantern } from "./mbscenery.js";
 
 const base = (id, bounds, start) => ({
@@ -63,7 +67,7 @@ function person(Q, id, cast, x, z, ry = 0, life = null, opts = {}) {
 function crowd(Q, look, x, z, ry, life, opts = {}) {
   /* the story's own marks (when they are on stage, a part in a camera scene, a thing in the hand) belong to the person, not the behaviour */
   const own = {};
-  for (const k of ["when", "watcher", "riot", "vol", "held", "uniform", "march", "lead", "police", "rise"]) if (life && k in life) {
+  for (const k of ["when", "watcher", "riot", "vol", "held", "uniform", "march", "lead", "police", "rise", "band", "burn", "proc"]) if (life && k in life) {
     own[k] = life[k];
     delete life[k];
   }
@@ -149,6 +153,38 @@ const H = { x: -7, z: 4 },   /* Hannah's house */
   CHAPEL = { x: 6, z: -9 },
   BOGLE = { x: 14, z: -3 },
   CAVE = { x: -18, z: -13.5 };
+/* speed: metres a second the person really moves; the Walk clip's pace follows it, so the feet step as fast as the body goes (owner, 7 December
+   2026: "they are sliding.. not walking": the soldiers moved at 1.1 m/s on a clip made for 1.3 m/s, and the police and the leaders likewise) */
+function walkTo(n, x, z, ry, on, speed = 1.3, idle = "IdleM") {
+  n.amb.held = true;
+  n.x = x;
+  n.z = z;
+  n.m.position.set(x, 0, z);
+  n.m.rotation.y = ry;
+  const clip = on ? "Walk" : idle;
+  if (n.clipNow !== clip) {
+    n.clipNow = clip;
+    n.ctl.play(clip);
+  }
+  const act = on && n.ctl.get ? n.ctl.get(clip) : null;
+  if (act) act.timeScale = Math.max(0.5, Math.min(1.7, speed / 1.3));
+}
+/* a drum on a strap at the waist: a small barrel with hide at the top, rope lacing and two hoops */
+function drumProp() {
+  const g = grp();
+  cyl(0.15, 0.15, 0.3, solid(0x6a4a2c, 0.8), 0, 0.15, 0, g, 16);
+  const skin = cyl(0.158, 0.158, 0.012, solid(0xd8c8a4, 0.9), 0, 0.306, 0, g, 16);
+  skin.userData.rests = true;
+  for (const y of [0.02, 0.28]) cyl(0.157, 0.157, 0.016, solid(0x3a2a1a, 0.8), 0, y, 0, g, 16).userData.rests = true;
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2, r = box(0.012, 0.28, 0.008, solid(0xb89a6a, 1), Math.cos(a) * 0.153, 0.15, Math.sin(a) * 0.153, g);
+    r.rotation.y = -a;
+    r.rotation.z = (k % 2 ? 1 : -1) * 0.12;
+    r.userData.rests = true;
+  }
+  g.userData.skin = skin;
+  return g;
+}
 function gut() {
   const Q = base("gut", [-21, -16, 21, 15], [0.6, 13.2, Math.PI]);
   Q.floor = "sand";
@@ -181,8 +217,18 @@ function gut() {
   for (const [x, z, s] of [[-19.5, 2.6, 1], [-11, 2.8, 2], [-20.4, -2, 4]]) solid1(Q, plantain(3.0 + (s % 2) * 0.4, s, true), x, z, 0.5, 0.5);
   solid1(Q, tree(7.5, 8, 1), -13, 9.4, 0.9, 0.9);
   /* the spring below the cane, low in the drought: a pool in the rocks */
-  add(Q, S.patch(2.4, 1.6, solid(0x55606a, 0.3), 4, 0.015), -16.5, 12.2);
   add(Q, S.patch(3.1, 2.2, solid(0x9a8a6c, 1), 5, 0.012), -16.5, 12.2);
+  const mud = mesh(new THREE.CircleGeometry(1.0, 24), solid(0x5a4630, 1), -16.5, 0.026, 12.2, Q.group);   /* the wet mud ring: the pool has shrunk in the drought and left it */
+  mud.rotation.x = -Math.PI / 2;
+  mud.scale.set(1.45, 1.05, 1);
+  mud.userData.noBatch = true;
+  mud.userData.noAudit = true;
+  /* the water itself: the shared pond water (engine/water.js), clear and still, a small pool low between the rocks (owner, 7 December 2026: the spring needs real water) */
+  const spring = mesh(new THREE.CircleGeometry(0.8, 28), waterMaterial({ color: 0x5f8f8d, deep: 0x2a4f52, radial: true, repeat: [1, 1], opacity: 0.9 }), -16.5, 0.034, 12.2, Q.group);
+  spring.rotation.x = -Math.PI / 2;
+  spring.scale.set(1.2, 0.85, 1);
+  spring.userData.noBatch = true;
+  spring.userData.noAudit = true;
   for (const [x, z, s] of [[-18.4, 11.4, 0.6], [-15, 13.2, 0.5], [-17.6, 13.6, 0.7]]) solid1(Q, W.rocks(s, x * 3, 2), x, z, s * 1.2, s * 1.2);
   point(Q, "spring", -15.4, 11.2, "the spring");
   /* the yards: hens pecking, banana clumps and coconut palms by the houses, bushes along the edges of the village */
@@ -240,11 +286,19 @@ function gut() {
   const post = grp();
   box(0.14, 2.0, 0.14, W.WM.woodDark, 0, 1.0, 0, post);
   const plac = grp(post, 0, 1.5, 0.08);
-  plane(0.56, 0.74, solid(0xeee4cc, 1), 0, 0, 0, plac);
-  const head = P.label("THE QUEEN'S ADVICE", 0.5, 0.09, "#eee4cc", "#221c18");
-  head.position.set(0, 0.28, 0.004);
-  plac.add(head);
-  for (let i = 0; i < 9; i++) box(0.42 - (i % 3) * 0.06, 0.011, 0.002, solid(0x4a4034, 1), -0.03 * (i % 3), 0.16 - i * 0.05, 0.005, plac);   /* the lines of print, too small to read here */
+  /* the whole printed paper, word for word as Underhill copied it into his letter to Cardwell (1865, archive.org oates71079453, pp. 6 to 8): the placard issued from the
+     Government Secretary's Office on 5 July 1865, with Cardwell's despatch of 14 June 1865. The spelling is the print's ("Labor", "Laboring"). */
+  const ADVICE = [
+    ["THE QUEEN'S ADVICE.", 0.056, "bold", "center"],
+    ["Gov. Sec. Office, 5th July, 1865.", 0.026, "", "center"],
+    ["Various Meetings having recently taken place in several Parishes of this Colony, in reference to the Condition of the Working Classes, and the Governor having reason to fear that many of the Peasantry are under considerable misapprehension as to the relative advantages they enjoy, or the disadvantages they labor under, in Jamaica, in comparison with similar Classes in other Countries, his Excellency has directed the following Reply, addressed by the Queen's directions, to a Memorial transmitted to Her Majesty by certain poor people of the Parish of St. Ann, to be published for general information.", 0.0225, "", "left"],
+    ["By command, Hugh W. Austin, Gov. Sec.", 0.0225, "bold", "center"],
+    ["The Right Honourable E. Cardwell to Governor Eyre. Downing Street, 14th June, 1865.", 0.0225, "bold", "center"],
+    ["Sir, I have to acknowledge the receipt of your Despatch, No. 117, of the 26th April, enclosing a Petition addressed to the Queen by certain poor people of the Parish of St. Ann's, Jamaica.", 0.0225, "", "left"],
+    ["2. I request that you will inform the Petitioners that their Petition has been laid before the Queen, and that I have received Her Majesty's command to inform them, that the prosperity of the Laboring Classes, as well as of all other Classes, depends, in Jamaica, and in other Countries, upon their working for Wages, not uncertainly or capriciously, but steadily and continuously, at the times when their labor is wanted, and for so long as it is wanted; and that if they would use this industry, and thereby render the Plantations productive, they would enable the Planters to pay them higher Wages for the same hours of work than are received by the best Field Laborers in this Country; and as the cost of the necessaries of life is much less in Jamaica than it is here, they would be enabled, by adding prudence to industry, to lay by an ample provision for seasons of drought and dearth; and they may be assured that it is from their own industry and prudence, in availing themselves of the means of prospering that are before them, and not from any such schemes as have been suggested to them, that they must look for an improvement in their condition; and that Her Majesty will regard with interest and satisfaction their advancement through their own merits and efforts.", 0.0225, "", "left"],
+    ["I have, &c. (Signed) Edward Cardwell.", 0.0225, "", "center"],
+  ];
+  plac.add(P.broadside(ADVICE, 0.62, 0.86));
   plac.traverse((o) => {
     o.userData.noBatch = true;
     o.userData.fixed = true;   /* nailed to the post */
@@ -276,26 +330,65 @@ function gut() {
     if (stage !== undefined) tin.visible = stage < 20;   /* put away indoors after chapter 1: it is not on the bench in later chapters */
   };
   point(Q, "bench", -4.4, 9.4, "the bench");
-  /* the yam hill you dig in (chapter 1): the fork goes in and turns up dry earth and a yam no bigger than a fist */
-  const fork = cyl(0.016, 0.02, 1.2, W.WM.wood, -12.6, 0.55, -2.2, Q.group, 5);
-  fork.rotation.z = 0.35;
-  fork.userData.noBatch = true;
-  const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), -12.4, 0.08, -2.4, Q.group);
+  /* the yam hill you dig in (chapter 1): a low mound of dry earth. A yam stick goes in, the hill breaks open, clods fall to the side and a yam no bigger than a fist
+     is turned up (owner, 7 December 2026: a better dig, and a hill that is really dug). The tool is the yam stick, the long hardwood pole with a wedge cut at the tip that
+     Jamaican yam farmers dig with (named in the University of the West Indies study of the yam stick trade in central Jamaica, Beckford; a museum yam stick of the same
+     shape is catalogued by the Pitt Rivers Museum, not marked as Jamaican). No account of Stony Gut in 1865 says what its farmers dug with, so this is the traditional
+     tool, not a record of that place: a stand-in to check. */
+  const PIV = [-12.52, -2.3], DUSTY = solid(0xa88a62, 1), SOIL = solid(0x5a4630, 1);
+  const hill = mesh(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), DUSTY, PIV[0], 0, PIV[1] - 0.12, Q.group);
+  hill.scale.set(1.15, 0.42, 1.0);
+  hill.userData.noBatch = true;
+  hill.userData.fixed = true;
+  const hole = mesh(new THREE.CircleGeometry(0.2, 16), SOIL, PIV[0], 0.17, PIV[1] - 0.12, Q.group);
+  hole.rotation.x = -Math.PI / 2;
+  hole.userData.noBatch = true;
+  hole.userData.fixed = true;
+  hole.userData.noAudit = true;
+  hole.visible = false;
+  const fork = grp(Q.group, PIV[0], 0, PIV[1]);
+  cyl(0.022, 0.026, 1.45, W.WM.wood, 0, 0.78, 0, fork, 7);   /* the pole */
+  const tip = cyl(0.004, 0.026, 0.2, W.WM.wood, 0, 0.1, 0, fork, 7);   /* the wedge cut at the foot, flattened like a chisel */
+  tip.scale.z = 0.5;
+  fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; });
+  fork.visible = false;   /* it is in the player's hand during the look only, so it does not stand in the mound the rest of the time */
+  const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), PIV[0] + 0.12, 0.08, PIV[1] - 0.3, Q.group);
   yam.scale.set(1.6, 0.8, 0.9);
   yam.userData.noBatch = true;
-  yam.userData.fixed = true;   /* lifted on the fork */
-  fork.userData.fixed = true;
+  yam.userData.fixed = true;   /* lifted on the stick */
   yam.visible = false;
-  const dust = add(Q, S.smoke(3, { rise: 0.4, spread: 0.3, size: 0.32, tint: 0xa89070 }), -12.4, -2.3, 0.02);
+  const clods = [0, 1, 2, 3, 4].map((i) => {
+    const c = mesh(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.012, 0), i % 2 ? DUSTY : SOIL, PIV[0], 0.2, PIV[1] - 0.12, Q.group);
+    c.userData.noBatch = true;
+    c.userData.fixed = true;
+    c.userData.noAudit = true;
+    c.visible = false;
+    return c;
+  });
+  const dust = add(Q, S.smoke(3, { rise: 0.4, spread: 0.3, size: 0.32, tint: 0xa89070 }), PIV[0], PIV[1] + 0.05, 0.02);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));
   Q.tickers.push((t) => dust.visible && dust.userData.tick(t));
   Q.reveal.yams = (seen) => {
-    const k = K(seen);
-    fork.rotation.z = 0.35 + 0.5 * span(k, 0.45, 0.75);
-    fork.position.y = 0.6 * Math.cos(fork.rotation.z) - 0.04 - 0.16 * span(k, 0.05, 0.4) * (1 - span(k, 0.5, 0.8));   /* pushed into the earth, then levered over: its foot stays in the ground */
-    yam.visible = k > 0.55;
-    yam.position.y = 0.04 + 0.12 * span(k, 0.55, 0.75) - 0.1 * span(k, 0.8, 1);   /* turned up on the fork, then rolled out onto the earth */
+    const k = K(seen), push = span(k, 0.05, 0.38), lever = span(k, 0.45, 0.72), out = span(k, 0.78, 1);
+    /* the stick leans toward you, goes into the hill, is pressed over to break it, then drawn out */
+    fork.visible = k > 0.01;
+    fork.rotation.x = 0.5 + 0.06 * Math.sin(push * Math.PI * 3) * (1 - lever) + 0.5 * lever - 0.35 * out;
+    fork.position.y = -0.2 * push * (1 - out) - 0.0;
+    fork.position.z = PIV[1] + 0.18 * (1 - push) - 0.05 * lever;
+    hill.scale.set(1.15 + 0.35 * lever, 0.42 * (1 - 0.45 * lever), 1.0 + 0.3 * lever);   /* the hill breaks open and slumps */
+    hill.position.z = PIV[1] - 0.12;
+    hole.visible = k > 0.4;
+    hole.scale.setScalar(0.4 + 0.9 * span(k, 0.4, 0.75));
+    clods.forEach((c, i) => {
+      const u = span(k, 0.45 + i * 0.03, 0.75 + i * 0.03);   /* thrown to the side, falling back */
+      c.visible = u > 0 && u < 1;
+      const side = (i % 2 ? 1 : -1) * (0.15 + 0.08 * i);
+      c.position.set(PIV[0] + side * u, 0.17 + 0.5 * Math.sin(u * Math.PI) * (0.5 + 0.1 * i) - 0.1 * u, PIV[1] - 0.12 + 0.1 * (i - 2) * u);
+    });
+    yam.visible = k > 0.58;
+    yam.position.y = 0.1 + 0.1 * span(k, 0.58, 0.78) - 0.1 * span(k, 0.85, 1);   /* turned up out of the hole, then rolled out onto the earth */
+    yam.position.x = PIV[0] + 0.06 + 0.1 * span(k, 0.85, 1);
     dust.visible = k > 0.4 && k < 1;
   };
   /* the night meeting (chapter 3): a lantern on the leader's table in the chapel, a sheet of paper and a pen */
@@ -341,7 +434,6 @@ function gut() {
   };
   point(Q, "table", CHAPEL.x + 0.2, CHAPEL.z - 2.8, "the table");
   /* the drill in Bogle's yard (chapter 3): men in lines, sticks on their shoulders. Watched from the gap in the fence. */
-  Q.reveal.drill = () => {};
   point(Q, "drill", 7.5, -1.8, "the fence");
   /* the cave in the limestone, north-west */
   wall(Q, CAVE.x, CAVE.z - 2.6, 6.4, 1.6);
@@ -383,21 +475,58 @@ function gut() {
   /* each building burns hard for a while, then its roof gives way: the building slumps and leans over two seconds (with a burst of sparks), then
      only the burnt shell stands, still smoking, as the ward does in Eventide Home (owner, 23 November 2026: "look at the fire from eventide home
      and the collapse of the building.. that is what we need to see in Morant Bay") */
-  const falls = [[ch, chB, fires[0], 1], [home, homeBurnt, fires[1], 11], [bh, bhB, fires[2], 7]];   /* the chapel is alight as the scene opens */
+  /* who lights what, and when (owner, 7 December 2026: "it doesnt explain what happened to the houses or why they were burning here"): three soldiers
+     come up the track with torches, put them to the chapel, and two go on to Mr Bogle's house and to Hannah's. A building catches only when a torch is
+     at its wall. */
+  const BURN_AT = { chapel: 10.5, bogle: 21, home: 25 };
+  const falls = [[ch, chB, fires[0], BURN_AT.chapel], [home, homeBurnt, fires[1], BURN_AT.home], [bh, bhB, fires[2], BURN_AT.bogle]];
   for (const [w] of falls) w.userData.baseY = w.position.y;
+  const NIGHT_AT = 30.5;
+  /* each torch soldier's walk: [start time, end time, [points]] legs, then he stands facing the building he lit */
+  const TORCH_LEGS = [
+    [[1.5, 9.5, [[3.4, 11], [5.4, -3.4]]], [14.5, 20.6, [[5.4, -3.4], [7.2, -1.8], [10, -1.8], [13.2, -2.4]]]],
+    [[1.8, 9.8, [[4.6, 11.6], [6.4, -3.6]]], [18, 24.6, [[6.4, -3.6], [2.0, 0.5], [-3.6, 2.6], [-4.4, 3.2]]]],
+    [[2.1, 10.1, [[5.8, 12.2], [4.4, -3.8]]], [20, 26.5, [[4.4, -3.8], [4.6, 3], [4.4, 9.5]]]],
+  ];
+  /* standing, each faces the chapel (north) until he goes; at the end he faces the house he has lit */
+  const FACE_AT = [(t) => (t < 14.5 ? Math.PI : Math.PI / 2), (t) => (t < 18 ? Math.PI : -Math.PI / 2), () => Math.PI];
+  const pathAt = (pts, k) => {
+    const len = pts.slice(1).map((q, j) => Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1])), tot = len.reduce((a, b) => a + b, 0);
+    let d = Math.max(0, Math.min(1, k)) * tot, i = 0;
+    while (i < len.length - 1 && d > len[i]) { d -= len[i]; i++; }
+    const f = len[i] ? Math.min(1, d / len[i]) : 1, a = pts[i], b = pts[i + 1];
+    return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, ry: Math.atan2(b[0] - a[0], b[1] - a[1]), len: tot };
+  };
   Q.films.burning = (t) => {
     const on = t >= 0;
     caveBanana.visible = !on;   /* out of the cave-mouth frame (?test=lens: its leaves filled the view) */
+    for (const n of (Q.extras || []).filter((n) => n.burn !== undefined)) {
+      if (!on) { n.amb.held = false; continue; }
+      const legs = TORCH_LEGS[n.burn];
+      let x = legs[0][2][0][0], z = legs[0][2][0][1], ry = Math.PI, moving = false, speed = 1.3;
+      for (const [t0, t1, pts] of legs) {
+        if (t < t0) break;
+        const k = Math.min(1, (t - t0) / (t1 - t0)), P0 = pathAt(pts, k);
+        x = P0.x;
+        z = P0.z;
+        ry = P0.ry;
+        moving = k < 1;
+        speed = P0.len / (t1 - t0);
+      }
+      if (!moving) ry = FACE_AT[n.burn](t);   /* standing: he faces what he is burning, or the way he is going */
+      walkTo(n, x, z, ry, moving, speed);
+      n.m.visible = t >= legs[0][0] - 0.3;
+    }
     for (const [w, b, f, a] of falls) {
       if (!on) { w.scale.y = 1; w.rotation.z = 0; continue; }
-      const lit = Math.max(0, Math.min(1, (t - a) / 3)), u = Math.max(0, Math.min(1, (t - a - 7) / 2)), fell = t >= a + 9;
+      const lit = Math.max(0, Math.min(1, (t - a) / 3)), u = Math.max(0, Math.min(1, (t - a - 5.5) / 2)), fell = t >= a + 7.5;
       f.userData.setLevel(fell ? 0.42 : u > 0 ? 1 - 0.3 * u : lit);
       w.visible = !fell; b.visible = fell;
       w.scale.y = 1 - 0.5 * u * u;   /* the roof and walls sink as the roof gives way */
       w.rotation.z = 0.08 * u * u;
     }
     /* night comes; lanterns on the track; soldiers lead men away south, toward the Bay */
-    const want = on && t >= 22.5 ? NIGHT : SMOKE;   /* night falls at the cut to the path */
+    const want = on && t >= NIGHT_AT ? NIGHT : SMOKE;   /* night falls at the cut to the path */
     if (Q.light !== want) {
       Q.light = want;
       Q.relight?.();
@@ -408,36 +537,26 @@ function gut() {
         n.amb.held = false;
         continue;
       }
-      const k = Math.max(0, Math.min(1, (t - 23) / 9)),
+      const k = Math.max(0, Math.min(1, (t - 31) / 9)),
         x = n.lead % 2 ? -11.4 : -10.0,   /* down the path past the provision ground, below the cave */
         z = -11 + Math.floor(n.lead / 2) * 1.5 + k * 18;
-      walkTo(n, x, z, 0, k > 0 && k < 1);
-      n.m.visible = t >= 22.5;
+      walkTo(n, x, z, 0, k > 0 && k < 1, 18 / 9);
+      n.m.visible = t >= NIGHT_AT;
     }
-    nightLamp.intensity = on && t >= 22.5 ? 5 : 0;
+    nightLamp.intensity = on && t >= NIGHT_AT ? 5 : 0;
     const l0 = lead.find((n) => n.lead === 0);
     if (l0) nightLamp.position.set(l0.x + 0.3, 1.2, l0.z);
   };
   /* the soldiers come up the track (the scene of 18 October), and at night lead men away down it with a lantern (19 October) */
   for (let i = 0; i < 4; i++) crowd(Q, "mb_soldier", 4.0 + (i % 2) * 1.2, 11.8 + Math.floor(i / 2) * 1.6, Math.PI, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [51, 51], march: true, uniform: "soldiers" });
+  /* three soldiers with torches (the burning film: they light the chapel, then Mr Bogle's house and Hannah's) */
+  for (let i = 0; i < 3; i++) crowd(Q, "mb_soldier", 8.0 + i * 1.2, 13.2, Math.PI, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], burn: i, uniform: "soldiers", held: "torch" });
   crowd(Q, "mb_soldier", -10.0, -11.0, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 0, uniform: "soldiers" });
   crowd(Q, "mb_man", -11.4, -11.0, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 1 });
   crowd(Q, "mb_man2", -10.0, -9.5, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 2 });
   crowd(Q, "mb_soldier", -11.4, -9.5, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [57, 57], lead: 3, uniform: "soldiers" });
   const nightLamp = new THREE.PointLight(0xffc070, 0, 10, 1.6);
   Q.group.add(nightLamp);
-  const walkTo = (n, x, z, ry, on) => {
-    n.amb.held = true;
-    n.x = x;
-    n.z = z;
-    n.m.position.set(x, 0, z);
-    n.m.rotation.y = ry;
-    const clip = on ? "Walk" : "IdleM";
-    if (n.clipNow !== clip) {
-      n.clipNow = clip;
-      n.ctl.play(clip);
-    }
-  };
   Q.films.soldiers = (t) => {
     for (const n of (Q.extras || []).filter((n) => n.march)) {
       if (t < 0) {
@@ -448,7 +567,21 @@ function gut() {
         k = Math.max(0, Math.min(1, (t - 2) / 12)),
         x = -0.6 + (i % 2) * 1.2,
         z = 14.6 + Math.floor(i / 2) * 1.6 - k * 13;
-      walkTo(n, x, z, Math.PI, k > 0 && k < 1);
+      walkTo(n, x, z, Math.PI, k > 0 && k < 1, 13 / 12);
+    }
+    /* Gran comes round the north of the house to the corner where you are peeking out, and stands beside you (owner, 7 December 2026: "it says gran pulls
+       me behind the house... so the camera angle needs to change.. where i am peeking out.. and gran needs to be beside me") */
+    const gran = Q.people?.find((p) => p.id === "gran");
+    if (gran) {
+      const home0 = [H.x - 3.4, H.z + 0.6], route = [home0, [-9.9, 0.9], [-5.5, 0.5]];
+      if (t < 0) {
+        walkTo(gran, home0[0], home0[1], face(home0[0], home0[1], -12, 8), false, 1.3, "OldIdle");
+        gran.amb.held = false;
+      } else {
+        const k = Math.max(0, Math.min(1, (t - 11.5) / 4.2)), a = k < 0.55 ? 0 : 1, f = a ? (k - 0.55) / 0.45 : k / 0.55,
+          x = route[a][0] + (route[a + 1][0] - route[a][0]) * f, z = route[a][1] + (route[a + 1][1] - route[a][1]) * f;
+        walkTo(gran, x, z, k < 1 ? Math.atan2(route[a + 1][0] - route[a][0], route[a + 1][1] - route[a][1]) : 0.66, k > 0 && k < 1, 1.6, "OldIdle");
+      }
     }
   };
   /* the warrant (10 October): a party of police comes up the track to Bogle's gate; at the shell and the drum the men come out of the chapel
@@ -461,20 +594,39 @@ function gut() {
       if (t < 0) { n.amb.held = false; continue; }
       const i = n.police, k = Math.max(0, Math.min(1, (t - 4) / 9)),
         x0 = -0.6 + (i % 2) * 1.1, z0 = 13.4 + i * 0.5, x1 = 5.4 + i * 0.9, z1 = 2.4 + (i % 2) * 1.0;
-      walkTo(n, x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, k < 1 ? Math.atan2(x1 - x0, z1 - z0) : face(x1, z1, 10, -3), k > 0 && k < 1);
+      walkTo(n, x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, k < 1 ? Math.atan2(x1 - x0, z1 - z0) : face(x1, z1, 10, -3), k > 0 && k < 1, Math.hypot(x1 - x0, z1 - z0) / 9);
     }
     const con = Q.people?.find((p) => p.id === "constable");
     if (con && t >= 0) { const k = Math.max(0, Math.min(1, (t - 3) / 9)); con.x = 1.2 + 3.2 * k; con.z = 13 - 10 * k; con.m.position.set(con.x, 0, con.z); con.m.rotation.y = k < 1 ? Math.atan2(3.2, -10) : face(con.x, con.z, 12, -2); if (con.walkNow !== (k > 0 && k < 1)) { con.walkNow = k > 0 && k < 1; con.ctl.play(con.walkNow ? "Walk" : "IdleM"); } }
+    /* the men come out of the chapel by its south door, one after another, and walk round the police (owner, 7 December 2026: "men come out of
+       the chapel (they walk through the wall).. let them kind of surround them"). Each follows a short path of waypoints that keeps clear of the chapel
+       walls, Bogle's fence (x 8.6, to z 1.4) and the two bushes by its gap, then stands in a ring facing the police. */
+    const C = [6.3, 3.0], W1 = [5.8, -1.2], VIA = [7.9, 1.9];
+    const RING = [[[4.6, 1.4]], [[6.3, 0.9]], [[6.6, 0.4], [7.7, 1.4]], [[4.3, 0.6], [4.0, 3.4]], [VIA, [8.8, 3.4]], [VIA, [8.9, 5.0]]];
     for (const n of all.filter((n) => n.rise !== undefined)) {
-      if (t < 0) { n.amb.held = false; n.m.visible = true; continue; }
-      if (n.home === undefined) n.home = [n.x, n.z];
-      const k = Math.max(0, Math.min(1, (t - 21 - n.rise * 0.5) / 5)), x0 = CHAPEL.x + (n.rise % 3) * 0.8 - 0.8, z0 = CHAPEL.z + 5.4;
-      n.m.visible = t >= 21 + n.rise * 0.5;
-      walkTo(n, x0 + (n.home[0] - x0) * k, z0 + (n.home[1] - z0) * k, k < 1 ? Math.atan2(n.home[0] - x0, n.home[1] - z0) : -Math.PI / 2, k > 0 && k < 1);
+      if (n.rhome === undefined) n.rhome = [n.x, n.z, n.m.rotation.y];   /* where he drills when the film is over */
+      if (t < 0) {
+        n.amb.held = false;
+        n.m.visible = true;
+        n.x = n.rhome[0];
+        n.z = n.rhome[1];
+        n.m.position.set(n.x, 0, n.z);
+        n.m.rotation.y = n.rhome[2];
+        continue;
+      }
+      const i = n.rise, door = [CHAPEL.x + (i % 3 - 1) * 0.6, CHAPEL.z + 4.7], out = [door[0], CHAPEL.z + 6.3];
+      const pts = [door, out, W1, ...RING[i]], len = pts.slice(1).map((p, j) => Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1])), total = len.reduce((a, b) => a + b, 0);
+      const SPEED = 1.5, t0 = 19.5 + i * 0.5, d = Math.max(0, Math.min(total, (t - t0) * SPEED));
+      n.m.visible = t >= t0;
+      let acc = 0, j = 0;
+      while (j < len.length - 1 && d > acc + len[j]) acc += len[j++];
+      const f = len[j] ? Math.min(1, (d - acc) / len[j]) : 1, A = pts[j], B = pts[j + 1], moving = d > 0 && d < total;
+      walkTo(n, A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, moving ? Math.atan2(B[0] - A[0], B[1] - A[1]) : face(B[0], B[1], C[0], C[1]), moving, SPEED);
     }
   };
   /* the hour and what stands or has burned, by step */
   Q.enter = (stage) => {
+    Q.stageNow = stage;
     const night = (stage >= 30 && stage <= 34) || stage === 58 || stage === 59,   /* 58 too: the cave film ends at night, and day came back for one step before night again */
       morn = stage >= 35 && stage < 40,
       martial = stage >= 50,
@@ -521,11 +673,33 @@ function gut() {
     if (meeting || (stage >= 35 && stage < 40)) {
       /* placed above */
     } else if (stage >= 50 && stage < 55) {
-      at("gran", H.x - 3.4, H.z + 0.6, -12, 8);
-      at("brother", H.x - 3.2, H.z - 0.6, -12, 8);
+      if (stage < 54) {
+        at("gran", H.x - 3.4, H.z + 0.6, -12, 8);
+        at("brother", H.x - 3.2, H.z - 0.6, -12, 8);
+      } else {
+        /* step 54: they come after you, a few steps behind, keeping to the cover you use (engine/follow.js) */
+        for (const [id, side, gap] of [["gran", -0.9, 3.4], ["brother", 0.9, 2.4]]) {
+          const n = Q.people?.find((p) => p.id === id);
+          if (!n) continue;
+          if (Math.hypot(n.x - (H.x - 3.4), n.z - (H.z + 0.6)) > 6 && !n.fol) at(id, H.x - 3.4, H.z + (id === "gran" ? 0.6 : -0.6), -12, 8);   /* a saved game: start them at the house */
+          Q.storyLife.hold(n, true);
+          follow(n, { gap, side, far: 70, walk: 1.15, space: 1.2 });
+        }
+      }
     } else if (stage >= 55) {
-      at("gran", CAVE.x - 1.0, CAVE.z + 0.2, 0, 0);
-      at("brother", CAVE.x + 1.1, CAVE.z + 0.1, 0, 0);
+      /* they came up the hill with you (owner, 7 December 2026: "when I reach the cave everyone just appears.. they need to be following me"):
+         at step 55 they are already near, so they only walk the last steps to their places; from a saved game or a jump they are set there */
+      const spots = [["gran", CAVE.x - 1.0, CAVE.z + 0.2], ["brother", CAVE.x + 1.1, CAVE.z + 0.1]];
+      for (const [id, x, z] of spots) {
+        const n = Q.people?.find((p) => p.id === id);
+        if (!n) continue;
+        if (stage === 55 && Math.hypot(n.x - CAVE.x, n.z - CAVE.z) < 14 && n.m.visible) {
+          Q.storyLife.hold(n, true);
+          goTo(n, x, z, { space: 0.8, speed: 1.3 });
+        } else {
+          at(id, x, z, 0, 0);
+        }
+      }
     } else {
       at("deacon", 1.4, -4.7, 2.4, -2.6);
       at("father", -10.2, -0.4, -14, -4);   /* behind and beside the dig close-up's camera, not in it (his legs filled it) */
@@ -552,8 +726,74 @@ function gut() {
   crowd(Q, "mb_oldman", 11.4, 7.0, face(11.4, 7, 9, 8.6), { kind: "watch", at: [9, 8.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9], when: [8, 49] });
   crowd(Q, "mb_woman", -2.0, -7.0, 0, { kind: "chat", group: "c", at: [-1.6, -7.4], when: [8, 29] });
   crowd(Q, "mb_man", -1.2, -7.8, 0, { kind: "chat", group: "c", when: [8, 29] });
-  /* the men drilled in Bogle's yard (chapter 3, morning): lines of men with sticks */
-  for (let i = 0; i < 6; i++) crowd(Q, ["mb_man", "mb_man2", "mb_oldman", "mb_oldman", "mb_townman", "mb_man"][i], 11.2 + (i % 3) * 1.5, -6.2 + Math.floor(i / 3) * 2.2, -Math.PI / 2, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });   /* drilling toward Bogle's house, side-on to the fence */
+  /* the men drilled in Bogle's yard (chapter 3, morning): "about 300 men were drilled in three companies, marching with drum and shells"
+     (Report p.13). Six men march in two ranks of three up and down the yard in front of Bogle's door, sticks on their shoulders, a drummer
+     and a man with a conch shell standing by the door. They march from the step where you are sent to creep to the fence until you have looked
+     (owner, 7 December 2026: the look said "a drum, then a shell, men marching" and showed men standing about). */
+  const MARCHERS = ["mb_man", "mb_man2", "mb_oldman", "mb_oldman", "mb_townman", "mb_man"],
+    DR = { x0: 10.6, front: -4.8, len: 3.7, gap: 1.5, speed: 1.3, halt: 1.2 };
+  for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3) * 1.2, DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });
+  crowd(Q, "mb_man2", 13.9, -2.9, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "drum" });
+  crowd(Q, "mb_man", 13.9, -1.6, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "shell" });   /* in shirtsleeves, not the townsman in a suit (owner, 7 December 2026) */
+  /* the drill as a pure function of time: two ranks of three march up the yard, halt, about turn, and march back; the rank that led now follows */
+  const DRILL_LEG = DR.len / DR.speed, DRILL_PER = 2 * (DRILL_LEG + DR.halt);
+  const drillPose = (i, T) => {
+    const p = ((T % DRILL_PER) + DRILL_PER) % DRILL_PER, z0 = DR.front - Math.floor(i / 3) * DR.gap;
+    if (p < DRILL_LEG) return [DR.x0 + (i % 3) * 1.2, z0 + p * DR.speed, 0, true];
+    if (p < DRILL_LEG + DR.halt) return [DR.x0 + (i % 3) * 1.2, z0 + DR.len, Math.PI * span((p - DRILL_LEG) / DR.halt, 0.15, 0.85), false];
+    if (p < 2 * DRILL_LEG + DR.halt) return [DR.x0 + (i % 3) * 1.2, z0 + DR.len - (p - DRILL_LEG - DR.halt) * DR.speed, Math.PI, true];
+    return [DR.x0 + (i % 3) * 1.2, z0, Math.PI * (1 - span((p - 2 * DRILL_LEG - DR.halt) / DR.halt, 0.15, 0.85)), false];
+  };
+  let drillOn = false, drillBeat = 0;
+  const drillStep = (T) => {
+    for (const n of (Q.extras || []).filter((n) => n.rise !== undefined && n.m.visible)) {
+      if (!n.stick) {
+        n.stick = grp();
+        cyl(0.016, 0.022, 1.25, W.WM.wood, 0, 0.625, 0, n.stick, 6).userData.rests = true;
+        n.stick.position.set(0.2, 0.95, 0.04);   /* the butt at the hip, the stick lying back over the right shoulder */
+        n.stick.rotation.x = -0.45;
+        n.m.add(n.stick);
+      }
+      const [x, z, ry, on] = drillPose(n.rise, T);
+      walkTo(n, x, z, ry, on, DR.speed);
+    }
+    for (const n of (Q.extras || []).filter((n) => n.band !== undefined && n.m.visible)) {
+      if (!n.prop) {
+        if (n.band === "drum") {
+          n.prop = drumProp();
+          n.prop.position.set(0, 0.92, 0.3);
+          n.m.add(n.prop);
+        } else n.prop = blowHorn(n.m, P.conch());   /* the conch at his mouth, his right hand round it (engine/instruments.js) */
+      }
+      n.amb.held = true;
+      const clip = n.band === "drum" ? "Clap" : "IdleM";
+      if (n.clipNow !== clip) {
+        n.clipNow = clip;
+        n.ctl.play(clip);
+      }
+      if (n.band === "drum") {
+        const act = n.ctl.get?.(clip);
+        if (act) act.timeScale = 1.6;
+        n.prop.userData.skin.position.y = 0.306 - 0.008 * drillBeat;   /* the hide gives under each stroke (the sound's beats, below) */
+      }
+    }
+  };
+  let drillClock = 0, lastK = 0;   /* the drill's own clock: it runs with the place, and with the look while the place is frozen for it */
+  Q.tickers.push((t, dt) => {
+    const was = drillOn;
+    drillOn = Q.stageNow >= 38 && Q.stageNow <= 39;
+    if (drillOn) {
+      drillClock += dt;
+      drillStep(drillClock);
+    } else if (was) for (const n of (Q.extras || []).filter((n) => n.rise !== undefined || n.band !== undefined)) n.amb.held = false;
+  });
+  Q.reveal.drill = (seen) => {
+    const k = K(seen), T = k * 3.4;
+    if (k >= lastK) drillClock += (k - lastK) * 3.4;
+    lastK = k;
+    drillBeat = [0, 0.5, 1.0, 1.25, 1.5].some((b) => T >= b && T < b + 0.12) ? 1 : 0;   /* the strokes of the drum sound (main.js LOOK_SFX.drum) */
+    if (Q.stageNow >= 38 && Q.stageNow <= 39) drillStep(drillClock);
+  };
   /* chapter 5: soldiers in the yard; one is the watcher */
   crowd(Q, "mb_soldier", 4.2, 0.6, -Math.PI / 2, { kind: "watch", at: [-10, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 8], when: [51, 55], watcher: true, uniform: "soldiers" });
   crowd(Q, "mb_soldier", 5.6, -1.8, Math.PI, { kind: "watch", at: [5.6, -6], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 8], when: [51, 55], uniform: "soldiers" });
@@ -618,14 +858,17 @@ function bay() {
   /* the guinep tree on the Parade */
   solid1(Q, guinep(8.5, 3), -5.6, -1.6, 1.0, 1.0);
   /* the market: two sheds of stalls on the west side of the Parade, baskets and goods on the boards */
+  const marketBits = [];   /* the market is gone by 2026 (owner, 7 December 2026): these are hidden in the film "Back in 2026" and from step 69 */
   const shed = add(Q, dyn(marketShed(10, 4, { stalls: 4 })), -14.5, 3.6);
+  marketBits.push(shed);
   for (let i = 0; i <= 4; i++) for (const s of [-1, 1]) wall(Q, -19.5 + i * 2.5, 3.6 + s * 2, 0.3, 0.3);
   for (let i = 0; i < 4; i++) wall(Q, -18.25 + i * 2.5, 3.2, 1.9, 1.4);   /* the stall boards (under them, out of the way) */
   for (const [x, c] of [[-18.2, 0xb08a48], [-15.6, 0xa07a40], [-13.1, 0xb8924e], [-10.6, 0x9a7440]]) {
     const bk = add(Q, marketBasket(c), x, 3.2, 0.94);
     bk.traverse((o) => (o.userData.noBatch = true));
+    marketBits.push(bk);
   }
-  add(Q, marketShed(8, 4, { stalls: 3 }), -16, -2.4);
+  marketBits.push(add(Q, dyn(marketShed(8, 4, { stalls: 3 })), -16, -2.4));   /* dyn: kept out of static batching so the 2026 scene can hide it */
   for (let i = 0; i <= 3; i++) for (const s of [-1, 1]) wall(Q, -20 + i * 2.667, -2.4 + s * 2, 0.3, 0.3);
   for (let i = 0; i < 3; i++) wall(Q, -18.67 + i * 2.667, -2.8, 2.1, 1.4);
   point(Q, "stall", -11.6, 6.0, "the stall");
@@ -636,24 +879,25 @@ function bay() {
   tc.visible = fp.visible = bw.visible = false;   /* chapter 6 only (Q.enter) */
   const gal = add(Q, farGallows(), 44, 14, 0, 0.4);   /* far along the shore */
   gal.visible = false;
-  /* 2026: the court-house rebuilt after 1865 in limestone and brick, burned in 2007, its walls standing */
+  /* 2026: the court-house rebuilt after 1865, burned in 2007, its walls standing (modern.js: modelled on a photograph of the ruin), with the street of today
+     round it; the old market sheds, baskets and the 1865 yard are gone */
   const now = grp();
-  const shell = grp(now);
-  box(20, 7.2, 0.5, std(T.stone([196, 186, 160], [6, 2]), 1), 0, 3.6, 4, shell);
-  const sky = solid(0x2a2a2c, 1);   /* the burnt-out rooms behind the window openings */
-  for (let i = 0; i < 7; i++)
-    for (const y of [1.9, 5.2]) {
-      box(1.3, 1.9, 0.06, sky, -8.4 + i * 2.8, y - 0.15, 4.28, shell);
-      const top = mesh(new THREE.CircleGeometry(0.65, 12, 0, Math.PI), sky, -8.4 + i * 2.8, y + 0.8, 4.29, shell);
-      top.userData.flat = true;
-      box(1.6, 0.12, 0.2, std(T.stone([226, 218, 200], [1, 1]), 1), -8.4 + i * 2.8, y - 1.15, 4.35, shell);   /* a stone sill */
-    }
-  for (const s of [-1, 1]) box(0.5, 7.2, 8, std(T.stone([196, 186, 160], [3, 2]), 1), s * 10, 3.6, 0, shell);
-  box(20.6, 0.3, 0.7, std(T.stone([214, 206, 188], [6, 1]), 1), 0, 7.35, 4, shell);   /* the cornice along the top of the walls, the roof gone */
-  /* no statue: Edna Manley's Paul Bogle (1965) was taken off its base for repair after the 2007 fire, and no report was found of it going back (docs/games/morant-bay.md) */
+  now.add(ruinNow());
+  const pl = plinth();
+  pl.position.set(-1.6, 0, 8.6);   /* in front of the stairs: the plinth where Bogle's statue stood, empty, with the notice that it was taken down for repairs */
+  now.add(pl);
+  for (const x of [-9.6, 9.6]) {   /* the two flagpoles at the ends of the stairs, as in the photographs */
+    const fpn = flagpoleNow();
+    fpn.position.set(x, 0, 6.8);
+    now.add(fpn);
+  }
   now.traverse((o) => (o.userData.noBatch = true));
   add(Q, now, CH.x, CH.z - 2);
   now.visible = false;
+  const street = streetNow();
+  street.traverse((o) => (o.userData.noBatch = true));
+  add(Q, street, 0, 0);
+  street.visible = false;
   /* the hour and what stands, by step */
   const old = [court, schoolW, police, shed];
   Q.enter = (stage) => {
@@ -671,9 +915,20 @@ function bay() {
     fireS.userData.setLevel(dusk ? 0.9 : 0);
     fireC.userData.setLevel(dusk ? 1 : 0);
     tc.visible = fp.visible = bw.visible = note.visible = after && !today;
-    now.visible = today;
+    now.visible = street.visible = today;
+    for (const o of marketBits) o.visible = !today;
     police.visible = !today;
     gal.visible = false;
+    /* Miss Ada at the stall, and at step 48 beside where you hid, in the open, turned to you (the scene ends with you under the stall's edge: no jump to a talk across the Parade) */
+    const ada = Q.people?.find((q) => q.id === "ada");
+    if (ada) {
+      const [ax, az] = stage === 48 ? [-7.3, 3.6] : stage === 44 ? [22.5, 8.65] : [-10.2, 6.2];   /* at step 44 she is beside you on the east road, to pull you back */
+      ada.x = ax;
+      ada.z = az;
+      ada.m.position.set(ax, 0, az);
+      ada.m.rotation.y = stage === 48 ? face(ax, az, -8.7, 4.9) : stage === 44 ? face(ax, az, 60, 7.5) : face(ax, az, -10.6, 3.2);
+      Q.storyLife?.hold?.(ada, stage === 48 || stage === 44);
+    }
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
   };
   /* the eleventh of October, as a camera scene: the crowd comes in from the east road with shells and drums, fills the Parade, the volunteers
@@ -686,17 +941,40 @@ function bay() {
   /* who falls at the volley: two at the front of the crowd, nearest the steps, about 12 m from Hannah with nobody between, never close
      (docs/games/morant-bay.md: people fall at a distance, behind the opt-in card, and the camera cuts away before anyone lies still) */
   const falls = (i, row, col) => col === 4 && (row === 0 || row === 1);
+  const SHOUT = ["Yell", "Angry", "Yell", "Cheer", "Angry"];   /* Argue put the hands on the hips and read as flirting (owner, 7 December 2026) */
+  const SCHOOL = [-18, -5.0];   /* the school-house door, where the torch is put to it */
+  let igniteAt = 38;   /* when the torch carrier reaches the school-house door (riot film) */
   Q.films.riot = (t, Q) => {
     const crowdN = (Q.extras || []).filter((n) => n.riot),
       vol = (Q.extras || []).filter((n) => n.vol);
+    /* a crowd of one build and one colour read as clones (owner, 7 December 2026): each person is a little taller or shorter and their clothes a little lighter or darker,
+       once, the first time the film runs. The change is a multiplier of 0.88 to 1.12 on a copy of their materials, so skin stays inside the range rule 9 sets (never darker than 0.85 of it). */
+    crowdN.forEach((n, i) => {
+      if (n.varied || !n.m) return;
+      n.varied = true;
+      const h = ((i * 37 + 11) % 100) / 100, c = 0.88 + (((i * 53 + 7) % 100) / 100) * 0.24;
+      n.m.scale.multiplyScalar(0.94 + h * 0.12);
+      n.m.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const tint = (m) => { const k = m.clone(); if (k.color) k.color.multiplyScalar(c); return k; };
+        o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material);
+      });
+    });
     if (t < 0) {
-      if (saved) for (const [n, x, z, ry] of saved) {
-        n.x = x;
-        n.z = z;
-        n.m.position.set(x, 0, z);
-        n.m.rotation.y = ry;
-        n.amb.held = false;
-        n.ctl.rest?.();
+      /* the crowd stays where the film left it, on the Parade in front of the burning court-house, so the next step is the same place and the same
+         people (owner, 7 December 2026: "more careful with the cut for scene continuity"): they were put back at the east end and vanished */
+      if (saved) for (const [n] of saved) {
+        if (!n.riot) continue;
+        const ri = n.riot - 1, row = ri % 4, col = Math.floor(ri / 4), tgt = ri === 3 ? SCHOOL : [-4 + col * 2 + (row % 2) * 0.6, -4.6 - row * 0.25];
+        n.x = tgt[0];
+        n.z = tgt[1];
+        n.m.position.set(tgt[0], 0, tgt[1]);
+        n.m.rotation.y = Math.PI;
+        n.m.visible = !falls(ri, row, col);
+        n.clipNow = "IdleM";
+        n.ctl.play("IdleM");
+        const torch = n.m.userData.held?.[0]?.obj;
+        if (torch?.userData.flame) torch.userData.flame.visible = true;
       }
       saved = null;
       fireS.userData.setLevel(0);
@@ -706,34 +984,53 @@ function bay() {
       return;
     }
     if (!saved) saved = [...crowdN, ...vol].map((n) => [n, n.x, n.z, n.m.rotation.y]);
+    if (t < 0.5) for (const n of vol) n.amb.held = true;
     for (const [n] of saved) n.amb.held = true;
     crowdN.forEach((n, i) => {
       const row = i % 4,
         col = Math.floor(i / 4),
-        home = falls(i, row, col) ? [1.2 + row * 1.4, -3.0 - row * 0.3] : [-2 + col * 2.2 + (row % 2) * 0.9, -1.4 + row * 1.5],   /* the two who fall stand out in front, nearest the steps */
-        start = [30 + col * 1.6, -0.4 + row * 1.1];
+        home = falls(i, row, col) ? [1.2 + row * 1.4, -3.0 - row * 0.3] : [1 + col * 2.2 + (row % 2) * 0.9, -1.4 + row * 1.5],   /* the two who fall stand out in front, nearest the steps */
+        start = [34 + col * 1.2, 5.0 + row * 1.1];
       let p, clip;
-      if (t < 18) {
-        const k = Math.max(0, Math.min(1, (t - 3 - i * 0.2) / 11));
-        p = along2(start, home, k);
-        clip = k > 0 && k < 1 ? "Walk" : i % 3 === 0 ? "Yell" : "Argue";
-        n.m.rotation.y = k < 1 ? -Math.PI / 2 : Math.PI;
+      if (t < 24) {
+        /* they come up the road from the east, in the open: the first picture of this film had them start inside the town house at x 30 and walk out of its
+           wall (owner, 7 December 2026: "the people just appear from the building"). The route runs south of the house (its wall ends at z 3.5) on the road, and
+           the Walk clip's pace follows the speed so the feet do not slide. */
+        const route = [start, [22, start[1]], home], len = route.slice(1).map((q, j) => Math.hypot(q[0] - route[j][0], q[1] - route[j][1])), total = len[0] + len[1];
+        const u = Math.max(0, (t - i * 0.12) * 2.2), k = Math.min(1, u / total);
+        const a = u < len[0] ? 0 : 1, f = a ? Math.min(1, (u - len[0]) / len[1]) : u / len[0];
+        p = along2(route[a], route[a + 1], f);
+        const moving = k < 1;
+        clip = moving ? "Walk" : SHOUT[(i + col) % SHOUT.length];
+        n.m.rotation.y = moving ? Math.atan2(route[a + 1][0] - route[a][0], route[a + 1][1] - route[a][1]) : Math.PI;
+        if (moving) n.ctl.get?.("Walk") && (n.ctl.get("Walk").timeScale = 1.7);
       } else if (t < 31) {
         p = home;
-        clip = t > 27.2 && t < 30 ? "Duck2" : i % 2 ? "Yell" : "Angry";
+        clip = t > 27.2 && t < 30 ? "Duck2" : SHOUT[(i * 7 + col + Math.floor(t / 4)) % SHOUT.length];   /* each shouts in turn, not all on one clip */
         if (falls(i, row, col) && t > 27.6) clip = "FallBack";   /* the owner's fall (anims_mb): far off, in the smoke; the camera cuts away at 29.9 s, before they reach the ground */
         n.m.rotation.y = Math.PI;
       } else {
-        const k = Math.min(1, (t - 31) / 5),
-          tgt = [-4 + col * 2 + (row % 2) * 0.6, -4.6 - row * 0.25];
+        /* people run for the steps at the speed of a run, not a slide: the Run clip's pace follows the ground covered; one man (i 3) breaks away along the
+           front of the Parade to the school-house with a torch (owner, 7 December 2026: "someone sets the school-house alight (we dont see it)") */
+        const tgt = i === 3 ? SCHOOL : [-4 + col * 2 + (row % 2) * 0.6, -4.6 - row * 0.25],
+          dist = Math.hypot(tgt[0] - home[0], tgt[1] - home[1]), speed = i === 3 ? 3.4 : 3.0,
+          k = Math.min(1, Math.max(0, (t - 31 - (i === 3 ? 0.6 : (i % 5) * 0.12)) * speed / dist));
+        if (i === 3) igniteAt = 31.6 + dist / speed;   /* the fire starts when the torch reaches the door */
         p = along2(home, tgt, k);
-        clip = k < 1 ? "Run" : "Yell";
-        n.m.rotation.y = Math.PI;
+        const moving = k > 0 && k < 1;
+        clip = moving ? "Run" : i === 3 ? "Yell" : SHOUT[(i + col) % SHOUT.length];
+        n.m.rotation.y = moving ? Math.atan2(tgt[0] - home[0], tgt[1] - home[1]) : i === 3 ? Math.PI : Math.PI;
+        if (moving) {
+          const act = n.ctl.get?.("Run");
+          if (act) act.timeScale = Math.max(0.6, Math.min(1.3, speed / 3.6));
+        }
+        const torch = n.m.userData.held?.[0]?.obj;
+        if (torch?.userData.flame) torch.userData.flame.visible = t > 31.5;
       }
       n.x = p[0];
       n.z = p[1];
       n.m.position.set(p[0], 0, p[1]);
-      n.m.visible = t > 2 && !(falls(i, row, col) && t >= 29.9);   /* after the cut nobody is left lying on the Parade (the line for this game: never a body) */
+      n.m.visible = t > 0.2 && !(falls(i, row, col) && t >= 29.9);   /* after the cut nobody is left lying on the Parade (the line for this game: never a body) */
       if (n.clipNow !== clip) {
         n.clipNow = clip;
         if (clip === "FallBack") n.ctl.cue(clip, true);   /* asked for by the film on purpose (engine/anim.js NOT_IDLE) */
@@ -757,8 +1054,8 @@ function bay() {
     volley.visible = t > 27.4 && t < 34;
     if (volley.visible) volley.userData.tick(t * 0.6);
     volley.position.y = 1.4 + Math.max(0, t - 27.4) * 0.15;
-    fireS.userData.setLevel(t > 37 ? Math.min(0.9, (t - 37) / 3) : 0);
-    fireC.userData.setLevel(t > 43.5 ? Math.min(1, (t - 43.5) / 4) : 0);   /* already catching as its caption comes */
+    fireS.userData.setLevel(t > igniteAt ? Math.min(0.9, (t - igniteAt) / 2.6) : 0);   /* the torch meets the door (igniteAt, set from the runner's route) */
+    fireC.userData.setLevel(t > 41.8 ? Math.min(1, (t - 41.8) / 3.4) : 0);   /* already catching as its caption comes */
     const want = t > 40 ? DUSK : LATE;
     if (Q.light !== want) {
       Q.light = want;
@@ -776,7 +1073,8 @@ function bay() {
   };
   Q.films.today = (t) => {
     const on = t >= 0;
-    now.visible = on;
+    now.visible = street.visible = on;
+    for (const o of marketBits) o.visible = !on;
     court.visible = false;
     courtB.visible = !on;
     tc.visible = fp.visible = bw.visible = !on;
@@ -785,19 +1083,49 @@ function bay() {
     Q.light = on ? NOW : DAY;
     Q.relight?.();
   };
-  /* listening for the shells (chapter 4): the camera looks east up the road, a far line of people appears in the dust */
-  const far = add(Q, S.farCrowd(30, 10, 4), 60, 6.4, 0, Math.PI / 2);
-  far.visible = false;
-  /* the dust they raise on the road (the look's own words: "Dust over the road from the east") */
+  /* listening for the shells (chapter 4): the camera looks east up the road, and a column of people comes down it in the dust, a drummer and a man with a conch at the head
+     (owner, 7 December 2026: a real procession, not a far line of stand-ins). They are the same animated people as everywhere else, walking at a walk, and the dust
+     travels with them. The road is a strip of dirt with palms along its edge. */
+  strip(Q, 80, 5, std(T.dirt([20, 2], [172, 154, 120])), 64, 7.4, 0.01);   /* the east road, out past the Parade */
+  for (let i = 0; i < 9; i++) add(Q, palm(7 + (i % 3), 70 + i), 42 + i * 7.5, 11.6 + (i % 2) * 0.8);
+  for (let i = 0; i < 7; i++) add(Q, palm(6 + (i % 3), 90 + i), 46 + i * 8, 3.0 - (i % 2) * 0.7);
+  const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_woman2", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
+  PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : {}) }));
   const dust = add(Q, S.smoke(14, { rise: 1.2, spread: 7, size: 5.5, tint: 0xa88a62, opacity: 0.7 }), 62, 6.4, 1.2);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));
+  let procBeat = 0;
   Q.reveal.shells = (seen) => {
-    const k = K(seen);
-    far.visible = k > 0.2 && k < 1;
-    far.position.x = mix(80, 58, span(k, 0.2, 1));
-    dust.visible = far.visible;
-    dust.position.x = far.position.x + 2.5;
+    const k = K(seen), on = k > 0.04 && k < 1, lead = 44 - 8 * span(k, 0.04, 1);
+    for (const n of (Q.extras || []).filter((n) => n.proc !== undefined)) {
+      n.amb.held = true;
+      n.m.visible = on;
+      if (!on) continue;
+      const i = n.proc, x = lead + Math.floor(i / 2) * 2.1 + (i % 4 === 3 ? 0.5 : 0), z = 6.4 + (i % 2) * 1.9 + (i % 3) * 0.12;
+      if (n.band && !n.prop) {
+        if (n.band === "drum") {
+          n.prop = drumProp();
+          n.prop.position.set(0, 0.92, 0.3);
+          n.m.add(n.prop);
+        } else n.prop = blowHorn(n.m, P.conch());
+      }
+      if (!n.band && !n.stick && n.proc % 3 !== 1) {
+        /* sticks on their shoulders: Underhill (1895) says the crowd that came to the Vestry Hall had "cutlasses and sticks"; sticks only here, the plainer reading */
+        n.stick = grp();
+        cyl(0.016, 0.022, 1.25, W.WM.wood, 0, 0.625, 0, n.stick, 6).userData.rests = true;
+        n.stick.position.set(0.2, 0.95, 0.04);
+        n.stick.rotation.x = -0.45;
+        n.m.add(n.stick);
+      }
+      if (n.band) {
+        /* the musicians walk too, with the drum on the front or the conch at the mouth */
+        walkTo(n, x, z, -Math.PI / 2, true, 1.3, n.band === "drum" ? "Clap" : "IdleM");
+        if (n.band === "drum") n.prop.userData.skin.position.y = 0.306 - 0.008 * procBeat;
+      } else walkTo(n, x, z, -Math.PI / 2, true, 1.3);
+    }
+    procBeat = [0, 0.5, 1.0, 1.25, 1.5].some((b) => k * 4 >= b && k * 4 < b + 0.12) ? 1 : 0;
+    dust.visible = on;
+    dust.position.x = lead + 12;
     if (dust.visible) dust.userData.tick(k * 9);
   };
   point(Q, "road", 19, 4.6, "the east road");
@@ -807,7 +1135,14 @@ function bay() {
   const nh = P.label("MARTIAL LAW", 0.46, 0.08, "#eee4cc", "#221c18");
   nh.position.set(0, 0.25, 0.004);
   note.add(nh);
-  for (let i = 0; i < 8; i++) box(0.38 - (i % 3) * 0.05, 0.01, 0.002, solid(0x4a4034, 1), -0.02 * (i % 3), 0.13 - i * 0.045, 0.005, note);
+  /* words, not grey bars (owner, 7 December 2026: "make this say words"). The proclamation's own text was not found, so the paper carries only what the
+     sources agree on: Governor Eyre proclaimed martial law on 13 October 1865 in the county of Surrey, Kingston excepted, and it ran thirty days. It is a
+     summary, not the printed words, and the journal says so. */
+  [["PROCLAMATION", 0.07, 0.13, 0], ["Martial law in the", 0.05, 0.075, -0.06], ["County of Surrey", 0.06, 0.012, 0], ["Kingston excepted", 0.045, -0.058, -0.12], ["13 October 1865", 0.055, -0.13, 0], ["For thirty days", 0.055, -0.2, 0], ["By the Governor", 0.045, -0.265, -0.18]].forEach(([txt, h, y]) => {
+    const ln = P.label(txt, 0.4, h, "#eee4cc", "#2a241c", txt === "County of Surrey" || txt === "PROCLAMATION" ? "bold" : "");
+    ln.position.set(0, y, 0.005);
+    note.add(ln);
+  });
   note.traverse((o) => {
     o.userData.noBatch = true;
     o.userData.fixed = true;   /* nailed to the flagpole */
@@ -819,7 +1154,7 @@ function bay() {
     const k = span(K(seen), 0.05, 0.6);
     noteParent.rotation.z = 0.2 * (1 - k);
   };
-  point(Q, "notice", 16.6, 0.4, "the notice");
+  point(Q, "notice", 17.0, -0.2, "the notice");   /* the ring stands at the foot of the flagpole the paper is nailed to (owner, 7 December 2026: "the indicator should be by the flagpole") */
   /* people */
   person(Q, "mother", "mother", -14.4, 6.2, face(-14.4, 6.2, -15.6, 3.2), { kind: "work", clips: ["Idle", "PickUp", "Idle"], work: [5, 9], face: [-13, 3.2] });
   person(Q, "ada", "ada", -10.2, 6.2, face(-10.2, 6.2, -10.6, 3.2), { kind: "watch", at: [-16, 3.2], idles: ["Idle"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
@@ -833,7 +1168,7 @@ function bay() {
   crowd(Q, "mb_man", 4, 9.2, 0, { kind: "work", between: [[4, 9.2], [12, 9.6]], walk: "Walk", idle: "IdleM", when: [40, 45] });
   /* the crowd of the eleventh (held at the east end until the camera scene brings them) */
   const KINDS = ["mb_man", "mb_woman", "mb_oldman", "mb_man2", "mb_woman2", "mb_townman"];
-  for (let i = 0; i < 20; i++) crowd(Q, KINDS[((i % 4) + 2 * Math.floor(i / 4)) % 6], 15.5 + Math.floor(i / 4) * 1.5, 6.4 + (i % 4) * 1.3, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [46, 47], riot: true });
+  for (let i = 0; i < 20; i++) crowd(Q, KINDS[((i % 4) + 2 * Math.floor(i / 4)) % 6], 15.5 + Math.floor(i / 4) * 1.5, 6.4 + (i % 4) * 1.3, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [46, 48], riot: i + 1, ...(i === 3 ? { held: "torch" } : {}) });   /* riot: his number from 1 (the film moves each by it); i 3 carries the torch to the school-house; they stay on the Parade at step 48 */
   /* the volunteers on the court-house steps */
   for (let i = 0; i < 4; i++) crowd(Q, i % 2 === 0 ? "mb_vestryman" : "mb_townman", -3 + i * 2.2, -5.6, 0, { kind: "watch", at: [0, 4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [42, 47], vol: true, uniform: "volunteers", ...(i ? { held: "musket" } : {}) });
   /* chapter 6: soldiers at the temporary court-house, prisoners on its benches */
@@ -961,7 +1296,6 @@ function town() {
   /* the great door of King's House: a six-panelled double door like the house's own, standing open into a dark hall, and shutting on the
      people from St Thomas (chapter 2). It sits just in front of the model's own door, with the dark of the open doorway behind it. */
   const door = grp();
-  plane(1.8, 3.0, W.WM.dark, 0, 2.3, 0.14, door);   /* the hall beyond the open door (in front of the model's own shut door and its knobs) */
   const dleaves = makeDoor({ w: 1.8, h: 3.0, kind: "six", leaves: 2, color: 0x2c3a30, frame: 0xe2d9c2, handle: "knob" });
   dleaves.position.set(0, 0.8, 0.16);
   door.add(dleaves);

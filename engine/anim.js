@@ -369,7 +369,11 @@ function curlPoint(F, hand, k) {
 }
 /* handPose(m, clipName, weight): the same hand corrections a playing clip gets each frame (ctl.tick), for a body posed by hand (tools/review sheets) */
 export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName || '') ? w : 0); }
-export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
+/* A skinned body is always drawn (7 December 2026, from Windrush's "grandma goes invisible" of 30 November 2026 and Morant Bay's Gran with only a head). Three takes a skinned
+   mesh's culling bounds once, in the pose it had then (a person seated, or in the rest pose), and then culls the body by them as it walks and bends: close to the camera the body
+   went missing and only the face, a separate piece, drew. Every game that moves a person through animate() gets this, so no game keeps its own copy of the fix. */
+function drawWholeBody(m) { m.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); }
+export function animate(m, name, mixerIn, baseAct) { fitRig(m); drawWholeBody(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
     get(n) { if (!acts[n]) { const c = clipFor(n); if (!c) return null; acts[n] = mx.clipAction(c); } return acts[n]; },

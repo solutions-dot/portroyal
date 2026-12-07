@@ -71,6 +71,7 @@ export const floraTex = tex;   /* 'leaf', 'bark', 'palmbark', 'canopy' (engine/h
 
 /* ---------- the materials ---------- */
 const WIND = { value: 0 };
+if (typeof window !== 'undefined') window.__WIND = WIND;   /* so a check can set the breeze to a chosen second and look (the test views leave it still) */
 let windOn = false;
 function startWind() {
   if (windOn || typeof requestAnimationFrame === 'undefined' || Q.has('nowind') || Q.has('shot') || Q.has('test')) return; windOn = true;   /* still for test views and checks, so a picture is the same on every run */

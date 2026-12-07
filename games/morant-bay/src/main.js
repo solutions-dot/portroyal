@@ -34,7 +34,7 @@ import { makeSky, G, cv } from "./gfx.js";
 import { buildPlace, mergePlace } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
-import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, SILENT, LINE_MOOD } from "./content.js";
+import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, SILENT, LINE_MOOD, VOICE_AS } from "./content.js";
 import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import { createLookShot } from "../../../engine/lookshot.js";
@@ -570,7 +570,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => { const same = (p) => p.who === who || VOICE_AS[p.who] === who; return same(n) ? n.m : world().people.find((p) => same(p) && p.m && p.m.visible)?.m ?? null; } });   /* the clerk is "A clerk at King's House" on the screen and "The clerk" in his lines: either name is him, so his mouth moves (owner, 7 December 2026: "his lips dont seem to move with the dialogue") */   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -596,7 +596,7 @@ function talk(n) {
    while you watch (Q.reveal[id](k)), with its sound and a short line in the lower bar; then the card says what you found, and on its button
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
-  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the fork into dry earth */
+  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the yam stick into dry earth */
   lid: () => {
     noiseHit(1700, 3, 0.12, 0.08, 0.1, 0.2);
     tone(900, 860, 0.25, "triangle", 0.02, 0.1, 0.3);   /* a tin lid */

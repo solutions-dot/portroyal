@@ -213,3 +213,7 @@ Found by the owner playing through; all looked at in screenshots, audit, held an
 - **Far crowds** (`farCrowd`) are built as people: legs or skirt, coat, arms, head, hat or wrap, merged per colour.
 - **Hole**: lit rocky shaft, lip stones from `W.rocks`, a rope resting on the stake. **Letters**: looks that cite the 1773 letter now show it (`letterIn` in `main.js`).
 - Still open: the autoplayer (`?auto=1`) gave no result in 500 s; cause unknown.
+
+## 7 December 2026
+
+- The gallows rope sways gently in the wind (`engine/rope-wind.js`, `hangingNoose`).
