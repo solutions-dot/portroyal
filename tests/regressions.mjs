@@ -427,12 +427,14 @@ import './vehicle-kit.mjs';
 import './tivoli-journal-parity.mjs';
 import './people-lod.mjs';
 
-test('menu: the first ten games carry no New or Early version badge (docs/PLATFORM.md)', async () => {
+test('menu: every game on the menu on 7 December 2026 carries no New or Preview badge (docs/PLATFORM.md)', async () => {
   const { readFileSync } = await import('node:fs');
-  const page = readFileSync('menu/index.html', 'utf8'), first = ['port-royal', 'nanny', 'bog-walk', 'garvey', 'kendal', 'eventide', 'tivoli', 'selassie', 'windrush', 'melissa'];
+  const page = readFileSync('menu/index.html', 'utf8');
+  /* The owner removed the badges on 7 December 2026 and asked that a tag go only on games added after that day. Add a game's id here only when its first season is over. */
+  const existing = ['port-royal', 'nanny', 'bog-walk', 'garvey', 'kendal', 'eventide', 'tivoli', 'selassie', 'windrush', 'melissa', 'hutchinson', 'shark-papers', 'rose-hall', 'morant-bay', 'air-jamaica', 'xaymaca', 'tacky', 'mr-brown', 'pirates-negril', 'soundsystem'];
   const cards = [...page.matchAll(/<a class="game[^"]*"[^>]*data-game="([\w-]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map(([, id]) => id).filter(id => first.includes(id)).sort(), first.slice().sort());
-  for (const [, id, body] of cards) if (first.includes(id)) assert.ok(!/class="tag"/.test(body) && !/Early version/i.test(body), id + ' still has a badge');
+  assert.deepEqual(cards.map(([, id]) => id).filter(id => existing.includes(id)).sort(), existing.slice().sort());
+  for (const [, id, body] of cards) if (existing.includes(id)) assert.ok(!/class="tag"/.test(body) && !/Early version/i.test(body), id + ' still has a badge');
 });
 import './fit-rig.mjs';
 import './posture.mjs';
