@@ -91,7 +91,17 @@ export function buildYard(root) {
   const glowLight = new THREE.PointLight(0xffb060, 0, 11, 1.6); glowLight.position.set(0.5, 2.6, -1.6); g.add(glowLight);
   const tv = new THREE.Group(); tv.position.set(-1.2, 0.93, -3.15); tv.visible = false; g.add(tv);
   { const cab = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.5, 0.46), mat(0x6a4a2a, 0.55)); cab.position.y = 0.25; tv.add(cab);
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.31), new THREE.MeshStandardMaterial({ color: 0xbfd6e6, emissive: 0xbcd8ee, emissiveIntensity: 0.9, roughness: 0.3 })); scr.position.set(-0.06, 0.27, 0.232); tv.add(scr); tv.userData.scr = scr;
+    const scrTex = (() => { const c = document.createElement('canvas'); c.width = 160; c.height = 124; const x = c.getContext('2d');   /* a black-and-white picture, drawn for the game: a pair of dancers in front of a bright curtain, with the scan lines of 1963 (a stand-in, not a real programme) */
+      const gr = x.createLinearGradient(0, 0, 0, 124); gr.addColorStop(0, '#d9dde0'); gr.addColorStop(1, '#8f969b'); x.fillStyle = gr; x.fillRect(0, 0, 160, 124);
+      x.fillStyle = 'rgba(255,255,255,0.28)'; for (let i = 0; i < 9; i++) x.fillRect(8 + i * 18, 0, 7, 124);
+      x.fillStyle = '#6d747a'; x.fillRect(0, 92, 160, 32);
+      x.fillStyle = '#16181a'; for (const [cx, lean, sk] of [[58, -0.15, 1], [100, 0.2, 0]]) { x.save(); x.translate(cx, 92); x.rotate(lean);
+        x.beginPath(); x.arc(0, -64, 9, 0, 7); x.fill(); x.fillRect(-8, -54, 16, 30);
+        if (sk) { x.beginPath(); x.moveTo(-8, -26); x.lineTo(8, -26); x.lineTo(22, 0); x.lineTo(-22, 0); x.fill(); } else x.fillRect(-7, -26, 14, 26);
+        x.save(); x.rotate(-0.9); x.fillRect(-3, -50, 6, 26); x.restore(); x.save(); x.rotate(0.9); x.fillRect(-3, -50, 6, 26); x.restore(); x.restore(); }
+      x.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = 0; y < 124; y += 3) x.fillRect(0, y, 160, 1);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.31), new THREE.MeshStandardMaterial({ map: scrTex, color: 0xffffff, emissive: 0xffffff, emissiveMap: scrTex, emissiveIntensity: 0.9, roughness: 0.3 })); scr.position.set(-0.06, 0.27, 0.232); tv.add(scr); tv.userData.scr = scr;
     for (const k of [0, 1, 2]) { const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 10), mat(0xd8cfa8, 0.5)); kn.rotation.x = Math.PI / 2; kn.position.set(0.24, 0.1 + k * 0.1, 0.235); tv.add(kn); }
     const ant = new THREE.Group(); ant.position.set(0, 0.5, -0.1); tv.add(ant); for (const sx of [-1, 1]) { const rod = box(0.012, 0.5, 0.012, sx * 0.14, 0.27, 0, mat(0xb8b8b8, 0.4, { metalness: 0.7 }), ant); rod.rotation.z = -sx * 0.5; } }
   const glow2 = { u: 0 }, flagWave = (t) => { if (flagPole.visible) flagPole.userData.flag.userData.wave(t); if (tv.visible) { tv.userData.scr.material.emissiveIntensity = 0.75 + 0.2 * Math.sin(t * 9) * Math.sin(t * 3.1); glowLight.color.setHex(0xaecdea); } };

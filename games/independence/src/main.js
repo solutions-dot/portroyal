@@ -16,7 +16,7 @@ import { laterClips } from '../../../engine/laterclips.js';   /* the clips only 
 import { registerActivities, openActivities, hasActivities } from '../../../engine/activities.js';   /* the optional quizzes, off the story (owner, 5 December 2026) */
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
-import { createStory } from '../../../engine/story.js';
+import { createStory, createCarry } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
 import { walkRoute } from '../../../engine/placement.js';
 import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
@@ -34,6 +34,7 @@ import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
+import { jamaicaFlag } from './details.js';
 import { buildTown } from './town.js';
 import { buildStreet } from './street.js';
 import { buildYard } from './yard.js';
@@ -66,6 +67,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 70, 430);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 900);   /* the sky dome is 520 m across */
+scene.add(camera);   /* the camera is in the scene so what Trevor holds can ride in front of it (engine/story.js createCarry) */
 const sky = makeSky(); scene.add(...sky.objects);   /* one sky for every game (engine/sky.js) */
 scene.add(hillRange({ radius: 190, depth: 90, height: 62, seed: 4 }));   /* wooded hills round Kingston: the Blue Mountains rise behind the city (engine/hills.js) */
 const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
@@ -142,15 +144,17 @@ stadium: { bounds: { x0: -35, x1: 35, z0: 11.7, z1: 18.2 }, who: [   /* the trac
   { id: 'st1', base: 'sel_boy66_crowd', sex: 'm', scale: 1.0, at: [-20, 14.2], spec: { kind: 'watch', at: [0, 6], react: ['Point'] } },
   { id: 'st2', base: 'sel_boy66_b_crowd', sex: 'm', scale: 1.0, at: [-17.6, 16.9], spec: { kind: 'chat', group: 'sc', at: [-17.2, 16.6] } },
   { id: 'st3', base: 'sel_boy66_crowd', sex: 'm', scale: 1.0, at: [-16.6, 16.4], spec: { kind: 'chat', group: 'sc', at: [-17.2, 16.6] } },
-  { id: 'st4', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [10, 15.0], spec: { kind: 'chat', group: 'g2', at: [10.5, 15.1] } },
-  { id: 'st5', base: 'sel_crowdwoman66_crowd', sex: 'f', scale: 0.98, at: [11.1, 15.3], spec: { kind: 'chat', group: 'g2', at: [10.5, 15.1] } },
+  { id: 'st4', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-0.2, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },   /* the two men who talk about the lights (the lights look, chapter 4) */
+  { id: 'st5', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [0.8, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },
+  { id: 'st7', base: 'sel_crowdwoman66_crowd', sex: 'f', scale: 0.98, at: [10.0, 15.0], spec: { kind: 'chat', group: 'g3', at: [10.5, 15.1] } },
+  { id: 'st8', base: 'sel_crowdman66_crowd', sex: 'm', scale: 1.0, at: [11.1, 15.3], spec: { kind: 'chat', group: 'g3', at: [10.5, 15.1] } },
   { id: 'st6', base: 'sel_crowdman66_crowd', sex: 'm', scale: 1.02, at: [20, 15.4], spec: { kind: 'wander', area: [17, 13, 30, 17.6] } },
 ] },
 school: { bounds: { x0: -10.4, x1: 10.4, z0: -0.4, z1: 6.6 }, who: [   /* 6 August 1962: children in their best, waiting for the flag */
   { id: 'sc1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.78, at: [-6.5, 4.0], spec: { kind: 'chat', group: 'bell', at: [-6.2, 4.2] } },
   { id: 'sc2', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [-5.6, 4.5], spec: { kind: 'chat', group: 'bell', at: [-6.2, 4.2] } },
   { id: 'sc3', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-8.4, 2.4], spec: { kind: 'play', area: [-9.6, 1.4, -7.0, 3.6], joy: ['Cheer', 'Laugh'] } },
-  { id: 'sc4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.84, at: [8.6, 4.6], spec: { kind: 'watch', at: [3, 2], react: ['Clap'] } },
+  { id: 'sc4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.84, at: [8.2, 0.6], spec: { kind: 'watch', at: [6.8, 1.6], react: ['Clap'] } },
 ] },
 school27: { bounds: { x0: -10.4, x1: 10.4, z0: -0.4, z1: 6.6 }, who: [   /* 2027: two girls of today's school play in the yard */
   { id: 'sg1', base: 'girl_small', sex: 'f', scale: 0.82, at: [3.2, 4.6], spec: { kind: 'play', area: [2.6, 4.0, 5.6, 5.3], joy: ['Cheer', 'Laugh', 'Clap'] } },
@@ -230,8 +234,8 @@ const TOWN_SET = () => TOWN.reveal.money(0);
 const STREET_SET = (dressed) => () => { LANE.reveal.fire(0); if (dressed) { LANE.reveal.bunting(1); LANE.reveal.flag(1); } };
 const CASTS = {
   1: { place: 'street', who: ['pboy', 'dacres', 'ivy', 'cissie', 'mum', 'cliff'], at: {}, setup: STREET_SET(false) }   /* Roy is downtown at his shop all day */,
-  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
-  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
+  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [0.5, -3.95, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
+  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [0.5, -3.95, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
   y: { place: 'yard', who: ['vera'], at: { vera: [-1.0, -1.8, 0.4] }, setup: YARD_SET(false, false) },   /* the yard visit of chapter 3 */
   h: { place: 'street', who: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'], at: { roy: [-3.0, 2.6, -Math.PI * 0.5], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] } },
   /* chapter 4: the yard at night, round the radio (4 August); the stadium on 5 August */
@@ -240,11 +244,11 @@ const CASTS = {
   /* chapter 5: the rail at midnight */
   m: { place: 'stadium', who: ['cliff', 'leader'], at: { cliff: [-3.4, 16.5, Math.PI], leader: [0.4, 16.7, Math.PI] }, setup: STAD_RESET },
   /* chapter 6: the school on Monday morning, then the lane at night round the bonfire */
-  k: { place: 'school', who: ['teacher'], at: { teacher: [2.0, 3.2, -0.62] }, setup: () => { const R = PLACES.school.reveal; R.era(0); R.flag(0); R.tree(0); R.table(1); } },
+  k: { place: 'school', who: ['teacher'], at: { teacher: [5.5, 2.4, 1.95] }, setup: () => { const R = PLACES.school.reveal; R.era(0); R.flag(1); R.tree(0); R.table(1); } },
   b: { place: 'street', who: ['cissie', 'ivy', 'dacres', 'mum', 'cliff'], at: { cissie: [13.0, -1.6, 1.08], ivy: [13.2, 1.6, 2.1], dacres: [14.2, -2.6, 0.61], mum: [18.6, 2.2, -2.27], cliff: [18.4, -2.2, -0.83] }, setup: STREET_SET(true), life: false },
   /* chapter 7: the same yard in 1963, with a television; downtown on Changeover Day, 1969 */
   v: { place: 'yardn', who: ['vera', 'winston'], at: { vera: [-0.2, -1.5, -0.54], winston: [-2.4, -1.3, 2.57] }, setup: YARD_SET(true, true) },
-  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
+  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [0.5, -3.95, 0], mum: [-3.4, 3.7, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
   /* chapter 8: the school in 2027 */
   w: { place: 'school27', who: ['oldtrev'], at: { oldtrev: [4.4, 3.0, -0.97] }, setup: () => { const R = PLACES.school.reveal; R.era(1); R.flag(1); } },
 };
@@ -290,7 +294,7 @@ function enter(n, instant = false) {
   fadeTo(() => { if (light) setLight(light); setCast(cast); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; faceFirst(); }, instant);
 }
 function setStage(n) {
-  stage = n; STORY.sync(n); if (state.started) save();
+  stage = n; STORY.sync(n); handSync(n); if (state.started) save();
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
@@ -328,29 +332,93 @@ const LS = createLookShot({
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 let singing = false;
+/* the Gleaner Trevor unfolds in the "Read the paper" look: a made-up front page (the look says so) that rises into the bottom of the picture, held in front of the camera */
+const PAPER = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640; const x = c.getContext('2d');
+  x.fillStyle = '#ece4cb'; x.fillRect(0, 0, 512, 640); x.fillStyle = '#1b1812'; x.textAlign = 'center';
+  x.font = 'bold 54px Georgia, serif'; x.fillText('THE DAILY GLEANER', 256, 70); x.fillRect(28, 88, 456, 4); x.fillRect(28, 96, 456, 1.5);
+  x.font = 'bold 66px Georgia, serif'; x.fillText('OUR OWN', 256, 190); x.fillText('ANTHEM', 256, 262);
+  x.font = 'italic 28px Georgia, serif'; x.fillText('The song for Independence is chosen', 256, 312); x.fillRect(28, 330, 456, 2);
+  x.fillStyle = '#6e6a5c'; x.fillRect(40, 352, 190, 150); x.fillStyle = '#8d887a'; x.fillRect(48, 360, 174, 134);   /* a picture */
+  x.fillStyle = '#3a372f'; for (let r = 0; r < 14; r++) x.fillRect(250, 352 + r * 11, r === 13 ? 90 : 222, 5);   /* the words, as grey bars */
+  for (let r = 0; r < 12; r++) x.fillRect(40, 514 + r * 10, r === 11 ? 150 : 430, 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.35), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, toneMapped: false, depthTest: false, transparent: true })); m.renderOrder = 50;
+  m.visible = false; m.frustumCulled = false; scene.add(m);
+  return { m, k: 0, tex: t };
+})();
+const _fw = new THREE.Vector3(), _up = new THREE.Vector3();
+function placePaper() {
+  if (!PAPER.m.visible) return; const k = Math.min(1, PAPER.k), e = k * k * (3 - 2 * k);
+  _fw.set(0, 0, -1).applyQuaternion(camera.quaternion); _up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  PAPER.m.position.copy(camera.position).addScaledVector(_fw, 0.85).addScaledVector(_up, -0.52 + 0.35 * e);
+  PAPER.m.quaternion.copy(camera.quaternion); PAPER.m.rotateX(-0.12);
+}
+const showPaper = (on, k = 1) => { PAPER.m.visible = on; PAPER.k = k; placePaper(); };
+/* The newspaper Trevor carries to Grandma: folded, front page out, in his right hand from the paper boy (steps 10 to 12) until he unfolds it for her (step 13). */
+const HAND = createCarry({ camera, fit: true, slot: [0.2, -0.27, -0.5] });
+const NEWS = (() => {
+  const g = new THREE.Group(); g.name = 'the newspaper';
+  const edge = new THREE.MeshBasicMaterial({ color: 0xcfc8b4, toneMapped: false });
+  const face = new THREE.MeshBasicMaterial({ map: PAPER.tex, toneMapped: false });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.015), [edge, edge, edge, edge, face, edge]); g.add(box);
+  g.userData.weight = 0.1; return g;
+})();
+/* the little paper flag Trevor painted with Uncle Roy: carried to Miss Vera (step 32) */
+const LITTLE = (() => { const f = jamaicaFlag(1, 0.5); f.scale.setScalar(0.5); f.name = 'the little flag'; f.userData.weight = 0.1; return f; })();
+/* the programmes Cliff hands over at the stadium gate: carried until the Scout leader takes them (steps 43 and 44). A plain stand-in cover. */
+const PROGS = (() => {
+  const g = new THREE.Group(); g.name = 'the programmes';
+  const c = document.createElement('canvas'); c.width = 256; c.height = 340; const x = c.getContext('2d');
+  x.fillStyle = '#e8dfc4'; x.fillRect(0, 0, 256, 340); x.fillStyle = '#009b3a'; x.fillRect(0, 0, 256, 56); x.fillStyle = '#fed100'; x.fillRect(0, 56, 256, 10);
+  x.fillStyle = '#1b1b1b'; x.textAlign = 'center'; x.font = 'bold 30px Georgia, serif'; x.fillText('PROGRAMME', 128, 120); x.font = '22px Georgia, serif'; x.fillText('National Stadium', 128, 160); x.fillText('Kingston', 128, 190); x.fillText('August 1962', 128, 240);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const edge = new THREE.MeshBasicMaterial({ color: 0xd8cfb4, toneMapped: false }), face = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
+  for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.21, 0.012), [edge, edge, edge, edge, face, edge]); b.position.set(i * 0.004, -i * 0.004, -i * 0.013); b.rotation.z = (i - 1.5) * 0.04; g.add(b); }
+  g.userData.weight = 0.2; return g;
+})();
+function handSync(n) {
+  const [it, o] = n >= 11 && n <= 13 ? [NEWS, { yaw: -0.35, roll: 0.12 }] : n === 32 ? [LITTLE, { slot: [0.3, -0.62, -0.7], roll: -0.22, yaw: 0.25 }] : n >= 43 && n <= 44 ? [PROGS, { yaw: -0.3, roll: 0.1 }] : [null];
+  if (it && HAND.holding() !== it) HAND.carry(it, { ...o, sound: !restoring });
+  else if (!it && HAND.holding()) HAND.drop();
+}
+
 const REVEAL = {   /* what each look moves (0 as found, 1 changed) */
-  paper: () => {}, frontpage: () => {}, press: (k) => LANE.reveal.bunting(k > 0.5 ? 1 : 0), paintflag: (k) => LANE.reveal.flag(k),
+  paper: (k) => showPaper(k > 0.005, k), frontpage: (k) => TOWN.reveal.gleaner(k), press: (k) => { TOWN.reveal.press(k); LANE.reveal.bunting(k > 0.5 ? 1 : 0); }, paintflag: (k) => { TOWN.reveal.flagboard(k); LANE.reveal.flag(k); },
   ticket: (k) => PLACES.stadium.reveal.ticket(k > 0.01 && k < 0.999 ? 1 : 0),   /* held out while you look, put away at the end */
   lights: () => {},
-  plant: (k) => { const R = PLACES.school.reveal; R.flag(Math.min(1, k * 2)); R.tree(Math.max(0, (k - 0.5) * 2)); },   /* the flag goes up, then the tree goes in */
+  plant: (k) => { PLACES.school.reveal.tree(Math.max(0, (k - 0.3) / 0.5)); },   /* the sapling goes into the hole (the flag is already up) */
   bonfire: (k) => LANE.reveal.fire(Math.min(1, k * 3)),
   dollar: (k) => TOWN.reveal.money(k),
   plaque: () => {},
   sings: (k) => { if (k > 0.02 && !singing) { singing = true; playAnthem(VERSE2, LENGTH, { gain: 0.9, fadeIn: 1.5, fadeOut: 4 }); } },   /* the second verse of the owner's recording */
 };
+/* who turns to the thing, or to the camera (Roy to the hatch, Grandma to the player), for the length of a look or film, so people are seen doing it and never staring away (owner, 9 December 2026) */
+function turnCast(L) {
+  return (L.turn || []).filter((t) => P[t.who]).map((t) => {
+    const q = P[t.who], prev = q.m.rotation.y, yaw = t.face === 'camera' ? Math.atan2(L.view.p[0] - q.m.position.x, L.view.p[2] - q.m.position.z) : t.yaw;
+    q.hold = true; q.m.rotation.y = yaw; return () => { q.hold = false; q.m.rotation.y = prev; };
+  });
+}
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true; singing = false;
   const cast = (L.cast || []).filter((c) => P[c.who] && P[c.who].m.visible).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));   /* who does the thing (a person in the shot) */
+  const turned = turnCast(L);
+  if (L.prop) REVEAL[id](0);   /* the thing is on the sill from the first frame */
   await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
+  turned.forEach((f) => f());
+  if (L.prop) REVEAL[id](2);   /* the printery prop goes back off the sill only now the look is over (also when it was skipped) */
   if (id === 'sings') stopAnthem(2);
+  if (id === 'paper') showPaper(false);   /* the paper goes away with the look */
   await LS.back(); unlock(L.page); STORY.done(id); save();
 }
 /* a film is a look with no thing to do: the memory of 1938, the bells, Roy's flag story, the lane's anthem, the radio fight, the years, the great tree. It ends on the next stage. */
 async function film(id, next, lightAfter) {
-  const L = LOOKS[id]; busy = true;
+  const L = LOOKS[id]; busy = true; const turned = turnCast(L);
   if (id === 'anthem') playAnthem(0, 14, { gain: 0.5, fadeIn: 1, fadeOut: 4 });   /* the owner's recording, as if from the radio down the lane (verse 1) */
   await LS.play({ view: L.view, bed: L.bed, reveal: () => {}, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: filmCast(L) });
   if (id === 'anthem') stopAnthem(1.5);
+  turned.forEach((f) => f());
   await LS.back(); busy = false; if (lightAfter) setLight(lightAfter); unlock(L.page); setStage(next);
 }
 const filmCast = (L) => (L.cast || []).filter((c) => P[c.who] && P[c.who].m.visible).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));
@@ -454,7 +522,7 @@ async function resumeFrom(p) {
   if (st === C.first && !(st === p.stage && begun(p))) { if (STEPS[st].wait) setStage(st); return; }
   const hop = Object.keys(HOPS).map(Number).filter((h) => h > C.first && h <= st).pop(); if (hop) HOPS[hop]();
   if (STEPS[st].wait) { setStage(st); return; }   /* a timed scene: play it again */
-  stage = st; STORY.restore(p); if (st >= 23) LANE.reveal.bunting(1); if (st >= 33) LANE.reveal.flag(1); if (st >= 63 && st < 70) LANE.reveal.fire(st >= 64 ? 1 : 0); save();
+  stage = st; STORY.restore(p); handSync(st); if (st >= 23) LANE.reveal.bunting(1); if (st >= 33) LANE.reveal.flag(1); if (st >= 63 && st < 70) LANE.reveal.fire(st >= 64 ? 1 : 0); save();
 }
 const lightOf = (s) => (s >= 80 ? 'noon' : s >= 71 ? 'noon' : s >= 62 ? 'night' : s >= 60 ? 'morning' : s >= 40 ? 'night' : s >= 34 ? 'dusk' : s >= 20 ? 'noon' : 'morning');
 const ENDS = [
@@ -502,7 +570,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, STORY, ACTS, STEPS, walkRoute, startTalk, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, LOOKS, camera, STORY, ACTS, STEPS, walkRoute, startTalk, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
   devTests();
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { loadLate(2); laterClips(1); }   /* the later chapters' people and clips, in a quiet moment */
 });
@@ -566,7 +634,13 @@ async function devTests() {
   if (test === 'flow' || all) {
     await Promise.all([loadLate(0), laterClips(0)]);
     const r = flowTest(STORY, { place: (st) => setCast(castOf(st)), start: () => ({ x: here().spots.start[0], z: here().spots.start[1] }) });
-    const lines = Array.isArray(r) ? r : (r && r.lines) || []; n += lines.length; out.push('FLOW ' + lines.length, ...lines);
+    const lines = Array.isArray(r) ? r : (r && r.lines) || [];
+    for (const [k, st] of Object.entries(STEPS)) {   /* a goal that says Take, Bring or Give must show the thing in Trevor's hand (owner, 9 December 2026: "it says take newspaper to grandma.. there is no paper in hand") */
+      if (!/^(Take|Bring|Give|Carry) /.test(st.goal)) continue; handSync(+k);
+      if (!HAND.holding()) lines.push('step ' + k + ' "' + st.goal + '": nothing is in the hand'); else lines.push(...HAND.issues().map((x) => 'step ' + k + ': ' + x));
+    }
+    handSync(0);
+    n += lines.length; out.push('FLOW ' + lines.length, ...lines);
   }
   const el = $('autolog'); el.hidden = false; el.textContent = out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
 }
@@ -603,7 +677,7 @@ function frame(t) {
   /* people turn to face the player when near or talking, and are grounded; their clips advance */
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z);
-    if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    if (!(DEV && window.__noTurn) && (nearP === p || talking === p) && !p.hold) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   const LIFE = lifeOn ? LIFES[place] : null; if (LIFE) { const story = Object.values(P).filter((p) => p.m.visible); LIFE.life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE.people) { n.m.position.y = 0; } }
@@ -625,7 +699,8 @@ function frame(t) {
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
-  if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }   /* a look drives the camera */
+  if (HAND.holding()) HAND.holding().visible = !LS.on && !busy;   /* out of sight in a close-up or a film */
+  if (LS.tick(dt)) { placePaper(); SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }   /* a look drives the camera */
   if (TITLE.on && state.started) TITLE.on = false;
   if (TITLE.on) {   /* the title's view: the camera drifts slowly down the morning lane */
     const ts = t / 1000;

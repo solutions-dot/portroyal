@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { T, std, solid, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { pavementTex } from "../../../engine/ground.js";
+import { flutter } from "../../../engine/cloth-wind.js";
 import * as S from "./scenery.js";
 import * as P from "./props.js";
 import { mangoTree, palm } from "../../../engine/flora.js";
@@ -303,7 +304,7 @@ function lawnDressing(Q) {
       const bulb = mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: c, emissiveIntensity: 2.2 }), x, y - 0.07, z, g); bulb.userData.noBatch = true;
       glow(c, 0.85, 0.75, x, y - 0.07, z, g);   /* a soft bloom round each bulb */
       const t2 = (i + 0.5) / n, fx = ax + (bx - ax) * t2, fz = az + (bz - az) * t2, fy = y0 - sag * 4 * t2 * (1 - t2);
-      const flag = mesh(new THREE.CircleGeometry(0.1, 3), new THREE.MeshStandardMaterial({ color: [0xb83a2e, 0xe8c050, 0x3a6ea0, 0xf0e6c8][i % 4], side: THREE.DoubleSide, roughness: 0.9 }), fx, fy - 0.08, fz, g); flag.rotation.set(0, Math.atan2(bx - ax, bz - az) - Math.PI / 2, -Math.PI / 2); flag.userData.noBatch = true;   /* bunting hangs from the wire between the bulbs */
+      const flag = mesh(new THREE.CircleGeometry(0.1, 3), new THREE.MeshStandardMaterial({ color: [0xb83a2e, 0xe8c050, 0x3a6ea0, 0xf0e6c8][i % 4], side: THREE.DoubleSide, roughness: 0.9 }), fx, fy - 0.08, fz, g); flag.rotation.set(0, Math.atan2(bx - ax, bz - az) - Math.PI / 2, -Math.PI / 2); flutter(flag, { kind: 'bunting', amp: 0.3 });   /* bunting hangs from the wire between the bulbs */
     }
     if (lights) for (const t of [0.3, 0.7]) { const L = new THREE.PointLight(0xffb060, 2.4, 9, 2); L.position.set(ax + (bx - ax) * t, y0 - 0.5, az + (bz - az) * t); g.add(L); }
   };
