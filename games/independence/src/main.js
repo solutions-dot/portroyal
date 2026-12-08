@@ -407,6 +407,7 @@ async function lookAt(id) {
   if (L.prop) REVEAL[id](0);   /* the thing is on the sill from the first frame */
   await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
   turned.forEach((f) => f());
+  if (L.prop) REVEAL[id](2);   /* the printery prop goes back off the sill only now the look is over (also when it was skipped) */
   if (id === 'sings') stopAnthem(2);
   if (id === 'paper') showPaper(false);   /* the paper goes away with the look */
   await LS.back(); unlock(L.page); STORY.done(id); save();
@@ -521,7 +522,7 @@ async function resumeFrom(p) {
   if (st === C.first && !(st === p.stage && begun(p))) { if (STEPS[st].wait) setStage(st); return; }
   const hop = Object.keys(HOPS).map(Number).filter((h) => h > C.first && h <= st).pop(); if (hop) HOPS[hop]();
   if (STEPS[st].wait) { setStage(st); return; }   /* a timed scene: play it again */
-  stage = st; STORY.restore(p); if (st >= 23) LANE.reveal.bunting(1); if (st >= 33) LANE.reveal.flag(1); if (st >= 63 && st < 70) LANE.reveal.fire(st >= 64 ? 1 : 0); save();
+  stage = st; STORY.restore(p); handSync(st); if (st >= 23) LANE.reveal.bunting(1); if (st >= 33) LANE.reveal.flag(1); if (st >= 63 && st < 70) LANE.reveal.fire(st >= 64 ? 1 : 0); save();
 }
 const lightOf = (s) => (s >= 80 ? 'noon' : s >= 71 ? 'noon' : s >= 62 ? 'night' : s >= 60 ? 'morning' : s >= 40 ? 'night' : s >= 34 ? 'dusk' : s >= 20 ? 'noon' : 'morning');
 const ENDS = [
