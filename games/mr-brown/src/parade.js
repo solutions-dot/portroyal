@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
@@ -39,7 +39,7 @@ export function buildParade(root) {
      balustrade over the walk, and single-storey shops with a flat concrete canopy and a parapet. Painted trade names on the fascia over the walk,
      canvas awnings on the upper windows, roll shutters below. Only trades are named: no business names are invented and no real brands shown. */
   const FACE = 6.35 + D, COL = 4.65 + D, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
-  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - (RW + 0.4)), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - (RW + 0.4)), new THREE.MeshStandardMaterial({ map: pavementTex(64.4, FACE - (RW + 0.4)), roughness: 0.95 }));
   for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (RW + 0.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
   const TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
   const sash = (w, h) => { const o = new THREE.Group(); box(w + 0.14, h + 0.14, 0.05, 0, 0, 0, trim, o); box(w, h, 0.03, 0, 0, 0.02, mat(0x2a3036, 0.35, { metalness: 0.2 }), o); box(w, 0.04, 0.05, 0, 0, 0.04, trim, o); box(0.04, h, 0.05, 0, 0, 0.04, trim, o); return o; };
@@ -134,11 +134,11 @@ export function buildParade(root) {
   buildLandmarks(g, wall, { zinc, trim, conc });   /* the Ward Theatre and Coke Church (src/landmarks.js) */
   /* trees in the park, from the shared engine: shade trees and palms (the 1978 photograph shows big shade trees inside the railings) */
   for (const [x, z, seed] of [[28.5, -7.5, 2], [38, -7.5, 4], [38, 7.5, 6], [28.5, 7.5, 8], [29.5, -9, 10]]) { const t = seed % 4 === 2 ? planeTree(7.5, seed) : palm(8.5, seed); t.position.set(x, 0, z); g.add(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
-  /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Minor, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
+  /* parked cars of 1970: a Ford Anglia, a Mini and a Morris Oxford, all British cars still common in Jamaica then (engine/cars.js: the real model is swapped in when it
      has loaded; `?nocarmodels` to compare). Parked at the kerbs, clear of the middle of the road where people run. Which cars stood on these streets is still to check. */
   /* parked cars, none alike (six cars, fewer than before: the big Buick, Packard and Beetle models were cut to keep the title screen light, owner, 6 Dec 2026): makes and colours, a few parked a little crooked, on both kerbs. The saloons in the 1965 and 1973 photographs
      (items 884, 5650) are British and German family cars of this kind. Which cars stood on these very streets in 1970 is still to be checked. */
-  for (const [model, x, z, ry, colour] of [['morrisMinor', -24, 2.95 + D, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95 + D, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -(2.95 + D), 0.03, 0xd9cc9a], ['mini', 3, -(2.95 + D), -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -(2.95 + D), 0.04, 0x3f6b4a], ['fordAnglia', 19.5, -(2.95 + D), 0.05, 0xc9a227]]) {
+  for (const [model, x, z, ry, colour] of [['morrisOxford', -24, 2.95 + D, Math.PI + 0.05, 0x7a2a34], ['fordAnglia', -17, 2.95 + D, Math.PI - 0.04, 0x6b8f9a], ['roverP4', -8, -(2.95 + D), 0.03, 0xd9cc9a], ['mini', 3, -(2.95 + D), -0.05, 0x9c2f2a], ['morrisOxford', 8.5, -(2.95 + D), 0.04, 0x3f6b4a], ['fordAnglia', 19.5, -(2.95 + D), 0.05, 0xc9a227]]) {
     const c = car(model, { colour }); c.position.set(x, ROAD_Y, z); c.rotation.y = ry; g.add(c); wall(x - (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z - 1.1, x + (model === 'buick1950' || model === 'packard1956' || model === 'roverP4' ? 2.8 : 2.3), z + 1.1);
   }
   /* street trees along both kerbs, as King Street has in the old photographs (items 1713, 9029): plane trees and palms between the poles, each with a low whitewashed ring round the foot */

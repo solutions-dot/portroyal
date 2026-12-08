@@ -23,6 +23,7 @@ All ten games are **live** (owner, 21 November 2026), so every change reaches re
 - **Easter Monday, 1760: Tacky's War** (`games/tacky/`, planned 2 December 2026, first playable build 3 December 2026, **on the menu since 4 December 2026** at the owner's request, still being polished) is a **Mature 13+** story of the Easter 1760 rising in St Mary, told through a fictional, neutral young person on Frontier estate. Read `docs/games/tacky.md` first: Tacky is seen and speaks a few lightly imagined, plain words that carry the story (owner, 3 December 2026), his journal page says so, no picture of him is known so his face is a stand-in, and the game has its own Mature line, stronger than Morant Bay's (owner, 2 December 2026).
 - **Mr Brown, 1970** (`games/mr-brown/`, on the menu since 2 December 2026, first playable build) is a **Mature 13+** Folklore story: the Kingston rumour of a coffin on three wheels driven by three John Crows, told through a fictional girl, in six chapters. Read `docs/games/mr-brown.md` and `docs/games/folklore.md` first.
 - **The Pirates of Negril, 1720** (`games/pirates-negril/`, on the menu as a Preview since 2 December 2026, first playable build) is an all-ages story: Rackam's pirate sloop, the night capture off Negril Point and the trial at Spanish Town, seen by a fictional shipwright's boy, Tam, in six chapters. Read `docs/games/pirates-negril.md` first: the record is the 1721 *Tryals*, legends are checked against it, and no hanging is shown.
+- **Independence, 1962** (`games/independence/`, on the menu since 8 December 2026, all eight chapters playable since 9 December 2026, still being polished, no voices yet) is an all-ages story of Jamaica's independence told through a fictional boy, Trevor, ten, his Kingston family and neighbours, with "hopes and worries" as the through-line (a lane, a downtown print shop, a tenement yard, the National Stadium at midnight, a school, 1969 and 2027). Read `docs/games/independence.md` first: real leaders say only sourced words, the anthem recording is the owner's, and the stadium and the school are general pictures, not copies.
 - New games start from `games/_template/`.
 
 Audience: **children aged 6 and up, plus adults**. Every choice follows from that.
@@ -65,6 +66,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Working on Tacky's War, 1760 | `docs/games/tacky.md` |
 | Working on Mr Brown, 1970 | `docs/games/mr-brown/HANDOFF.md` (start here), `docs/games/mr-brown.md`, `docs/games/folklore.md` and the script, `docs/games/mr-brown/script.md` |
 | Working on The Pirates of Negril, 1720 | `docs/games/pirates-negril/HANDOFF.md` (start here), then `docs/games/pirates-negril.md` |
+| Working on Independence, 1962 | `docs/games/independence.md` (start here), then `docs/games/independence/script.md` and `docs/games/independence/models.md` |
 
 ## Rules the owner has set (follow them every time)
 

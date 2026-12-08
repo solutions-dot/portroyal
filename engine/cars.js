@@ -27,13 +27,11 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + 
    metres back from the nose (where the glass goes). belt: the waist (bottom of the side glass). doors: 2 or 4. r: tyre radius. fx: front axle, metres back.
    plan: how square the car is seen from above (bigger is squarer). nose, tail: how much narrower than the middle the front and back are.
    lean: how far the side glass leans in at the roof (share of the half width). round: how soft the roof and wing shoulders are (smaller is rounder). */
-export const MODELS = {
-  morrisMinor: { name: 'Morris Minor 1000', years: '1956 to 1971', L: 3.76, W: 1.55, H: 1.52, wb: 2.18, fx: 0.62, r: 0.3, belt: 0.93, doors: 2, plan: 5, nose: 0.2, tail: 0.24, lean: 0.2, round: 2.4,
-    top: [[0, 0.5], [0.06, 0.76], [0.28, 0.95], [0.8, 1.04], [1.2, 1.03], [1.5, 1.46], [1.95, 1.52], [2.5, 1.48], [2.95, 1.14], [3.35, 0.92], [3.68, 0.74], [3.76, 0.5]], screen: [1.2, 1.5], back: [2.52, 2.94],
-    bumper: 'chrome', grille: { w: 0.62, h: 0.2, y: 0.6, bars: 6, chrome: true }, lamps: { kind: 'round', r: 0.085, y: 0.74, z: 0.56, pods: true }, tailLamps: { y: 0.72, h: 0.12, w: 0.07 }, split: false },
-  austinCambridge: { name: 'Austin A60 Cambridge', years: '1961 to 1969', L: 4.43, W: 1.61, H: 1.47, wb: 2.54, fx: 0.76, r: 0.31, belt: 0.92, doors: 4, plan: 8, nose: 0.08, tail: 0.1, lean: 0.17, round: 3.6,
+/* the saloon shape the Oxford, Rover and 1100 below are drawn from while their real models load. It is not a car of its own: the code-drawn Morris Minor and Austin Cambridge were taken out (owner, 8 December 2026: we do not use them). */
+const SALOON = { name: 'Austin A60 Cambridge', years: '1961 to 1969', L: 4.43, W: 1.61, H: 1.47, wb: 2.54, fx: 0.76, r: 0.31, belt: 0.92, doors: 4, plan: 8, nose: 0.08, tail: 0.1, lean: 0.17, round: 3.6,
     top: [[0, 0.52], [0.04, 0.86], [0.5, 0.95], [1.36, 0.97], [1.7, 1.42], [2.1, 1.47], [2.95, 1.44], [3.28, 0.99], [4.0, 0.98], [4.4, 0.96], [4.43, 0.55]], screen: [1.36, 1.7], back: [2.96, 3.27],
-    bumper: 'chrome', grille: { w: 0.98, h: 0.2, y: 0.66, bars: 5, chrome: true }, lamps: { kind: 'round', r: 0.09, y: 0.74, z: 0.62 }, tailLamps: { y: 0.8, h: 0.24, w: 0.07, fins: true }, strip: true },
+    bumper: 'chrome', grille: { w: 0.98, h: 0.2, y: 0.66, bars: 5, chrome: true }, lamps: { kind: 'round', r: 0.09, y: 0.74, z: 0.62 }, tailLamps: { y: 0.8, h: 0.24, w: 0.07, fins: true }, strip: true };
+export const MODELS = {
   fordAnglia: { name: 'Ford Anglia 105E', years: '1959 to 1967', L: 3.9, W: 1.46, H: 1.42, wb: 2.3, fx: 0.62, r: 0.29, belt: 0.9, doors: 2, plan: 7, nose: 0.12, tail: 0.1, lean: 0.16, round: 3.4,
     top: [[0, 0.5], [0.05, 0.74], [0.3, 0.88], [1.16, 0.95], [1.62, 1.37], [1.95, 1.42], [2.7, 1.41], [2.74, 0.97], [3.5, 0.95], [3.86, 0.92], [3.9, 0.52]], screen: [1.16, 1.62], back: [2.71, 2.74], reverseRake: 0.17,
     bumper: 'chrome', grille: { w: 0.8, h: 0.13, y: 0.62, bars: 3, chrome: true }, lamps: { kind: 'round', r: 0.085, y: 0.78, z: 0.57, hooded: true }, tailLamps: { y: 0.78, h: 0.16, w: 0.07, fins: true } },
@@ -59,11 +57,11 @@ export const MODELS = {
 MODELS.hiace = { ...MODELS.probox, name: 'Toyota Hiace (H200) minibus', years: '2004 to 2019', L: 4.84, W: 1.7, H: 1.98, wb: 2.57, fx: 0.9, belt: 1.1, top: [[0, 0.6], [0.05, 0.9], [0.3, 1.1], [0.95, 1.9], [1.3, 1.98], [4.7, 1.96], [4.82, 1.1], [4.84, 0.6]], screen: [0.32, 0.93], back: [4.72, 4.8] };
 MODELS.hiaceVan = { ...MODELS.hiace, name: 'Toyota Hiace (H200) van', L: 4.7 };
 /* real British saloons (engine/carmodels.js REAL): the Austin and Morris 1100, the family car of the 1960s and early 1970s, and the Rover 60 to 110 (P4) of the 1950s and 1960s */
-MODELS.austin1100 = { ...MODELS.austinCambridge, name: 'Austin and Morris 1100', years: '1962 to 1971', L: 3.55, W: 1.5, H: 1.35, wb: 2.37, fx: 0.62, r: 0.28, doors: 4,
+MODELS.austin1100 = { ...SALOON, name: 'Austin and Morris 1100', years: '1962 to 1971', L: 3.55, W: 1.5, H: 1.35, wb: 2.37, fx: 0.62, r: 0.28, doors: 4,
   top: [[0, 0.5], [0.05, 0.82], [0.5, 0.9], [1.1, 0.92], [1.45, 1.3], [1.8, 1.35], [2.6, 1.32], [3.0, 1.0], [3.5, 0.95], [3.55, 0.55]], screen: [1.1, 1.45], back: [2.62, 3.0] };
 /* a Morris Oxford III shape (1956 to 1959), modelled from the Hindustan Ambassador, which is that car with its own grille: a BMC family saloon of the Cambridge's kind */
-MODELS.morrisOxford = { ...MODELS.austinCambridge, name: 'Morris Oxford III', years: '1956 to 1959', L: 4.3, W: 1.62, H: 1.55, wb: 2.5, r: 0.31, doors: 4 };
-MODELS.roverP4 = { ...MODELS.austinCambridge, name: 'Rover P4 (60 to 110)', years: '1954 to 1964', L: 4.7, W: 1.68, H: 1.55, wb: 2.78, fx: 0.85, r: 0.33, doors: 4,
+MODELS.morrisOxford = { ...SALOON, name: 'Morris Oxford III', years: '1956 to 1959', L: 4.3, W: 1.62, H: 1.55, wb: 2.5, r: 0.31, doors: 4 };
+MODELS.roverP4 = { ...SALOON, name: 'Rover P4 (60 to 110)', years: '1954 to 1964', L: 4.7, W: 1.68, H: 1.55, wb: 2.78, fx: 0.85, r: 0.33, doors: 4,
   top: [[0, 0.55], [0.06, 0.9], [0.7, 1.0], [1.45, 1.02], [1.9, 1.5], [2.3, 1.55], [3.3, 1.5], [3.85, 1.12], [4.6, 1.08], [4.7, 0.6]], screen: [1.45, 1.9], back: [3.3, 3.85] };
 /* the big American saloons that crossed to Jamaica in the 1950s and were still on Kingston's streets long after (the two-tone cars in the 1957 Kingston photograph,
    docs/games/mr-brown.md). Real models (engine/carmodels.js REAL); the shapes below are only the stand-in drawn while a model loads. */
@@ -85,9 +83,9 @@ function topLine(M) {
   return (x) => { const f = clamp(x / M.L, 0, 1) * N, i = Math.min(N - 1, Math.floor(f)); return lerp(s[i], s[i + 1], f - i); };
 }
 
-export function car(model = 'morrisMinor', o = {}) {
+export function car(model = 'morrisOxford', o = {}) {
   for (const [k, v] of Object.entries(MODELS)) v.key = k;
-  const M = typeof model === 'string' ? (MODELS[model] || MODELS.morrisMinor) : model, K = vehicleKit(), c = o.colour !== undefined ? o.colour : 0x8a2a2a;
+  const M = typeof model === 'string' ? (MODELS[model] || MODELS.morrisOxford) : model, K = vehicleKit(), c = o.colour !== undefined ? o.colour : 0x8a2a2a;
   const { L, W, H, r } = M, F = L / 2, top = topLine(M), xf = M.fx, xr = M.fx + M.wb, R = r + 0.055, clear = 0.19;
   const trim = M.bumper === 'chrome' ? CHROME : DARK;
   /* all in "metres back from the nose" (u); the car faces +x, so x = F - u */

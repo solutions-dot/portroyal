@@ -6,6 +6,7 @@ import { mergeGeometries as mergeGeo } from "three/addons/utils/BufferGeometryUt
 import * as DR from "./doors.js";
 export { DR };
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { pavementTex } from "../../../engine/ground.js";
 import { saloonCar } from "../../../engine/roadcars.js";
 import { shipLifeboat, paintKit } from "../../../engine/boats.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
@@ -499,7 +500,7 @@ export function planeTree(h = 7, seed = 2) {
 }
 export function pavement(Q, x0, z0, x1, z1, kerbSide) {
   const g = grp();
-  const t = T.concrete([Math.max(1, (x1 - x0) / 1.2), Math.max(1, (z1 - z0) / 1.2)], [170, 168, 160]);
+  const t = pavementTex(x1 - x0, z1 - z0);   /* paving slabs, the same in every game (engine/ground.js) */
   box(x1 - x0, 0.03, z1 - z0, std(t, 0.95), (x0 + x1) / 2, 0.015, (z0 + z1) / 2, g);
   if (kerbSide) {
     const kz = kerbSide > 0 ? z1 : z0;
