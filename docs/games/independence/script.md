@@ -16,7 +16,7 @@ The big idea for the story: **independence was made in a rush, by people who arg
 - **Opening cinematic:** dawn on the lane. A paper boy throws the Gleaner over the gate. The headline is the anthem, chosen 19 July [R]. Radio Jamaica crackles in every yard; there is no television yet [R]. Camera glides yard to yard past the neighbours' radios.
 - **Play (about 5 minutes):** carry the paper to Grandma through the yard, where three neighbours are arguing gently over the Federation vote that still divides the lane. Mr Dacres rang his bell in 1961; Miss Ivy never forgave the result. Trevor keeps a **hope** and a **worry** from them.
 - **Dialogue** (plain, fictional neighbours): Mr Dacres: "I rang that bell till my arm hurt." Miss Ivy: "And now we are alone, Mr Dacres." Grandma: "Alone is not the same as lost."
-- **Cinematic memory, 1938** (short; Kingston street; seen from Grandma's veranda; no fighting): the street full of working people and their children, a handwritten placard, a song; Grandma, young, hands water down from the veranda. No real leader is named or shown (the sources are leads only **[L]**).
+- **Cinematic memory, 1938** (short; Kingston street; seen from Grandma's veranda; no fighting): the street full of working people and their children, a handwritten placard, a song; Grandma, young, hands water down from the veranda. No real leader is named or shown (read in a secondary source only: a general strike of Kingston dockworkers and street cleaners in May 1938 **[R, secondary]**).
 
 ### 2. The Night of the Bells (print shop and island, 1961 and 1962)
 - **Cinematic (the picture to remember):** 19 September 1961, night. Bells began to ring "from Negril Point to Morant Point" [R]. The camera flies across the whole island west to east, bell by bell, children beating tin cans with sticks [R]. It lands on the lane, and Trevor with a tin can.
@@ -31,13 +31,13 @@ The big idea for the story: **independence was made in a rush, by people who arg
 
 ### 4. The Boxing Night, and the Lights (4 and 5 August)
 - **Saturday 4 August:** the whole yard around one radio: the fight at the new stadium; Jamaica's Bunny Grant beats Britain's Dave Charnley over 15 rounds for the Empire lightweight title, "Jamaica's first Independence present" [R, Neita]. A cheer, a dance, no real commentary words used.
-- **Sunday 5 August:** Cliff takes Trevor to the stadium as his helper. Trevor carries the troop's programme sheets through a huge crowd "from all over the island and all over the world" [R].
+- **Sunday 5 August:** Cliff takes Trevor to the stadium as his helper. Cliff's ticket is a real kind: "National Parade, Flag Raising Ceremony and Fireworks Display", no. 12956 (NLJ 1242, a close look, rule 13). Trevor carries the troop's programme sheets through a huge crowd "from all over the island and all over the world" [R].
 - **What he sees (all modelled on sources):** the royal party, the Governor-General, the two leaders in the Royal Box and the American Vice-President and Mrs Johnson [R, photo caption]; the Olympic statue the Princess unveiled on 4 August [R]; Scouts opening car doors [R].
 - **An overheard moment** (a reported exchange, staged as overheard; the journal says so): a man asks the committee chairman to keep the lights on for the flag change. "If we cannot trust our people with one minute without lights, we will never trust them to take on Independence." [R, one columnist's telling, attributed; Sangster and Theodore Sealy]. Trevor holds the programmes tighter.
 - **Play:** find Cliff's troop leader in the crowd by the Scout hats and flags; a short, fun run that ends with Trevor given a spot at the front rail.
 
 ### 5. Midnight (the stadium)
-- **Cinematic, no task** (black bars, one long glide): the Union Jack lowered to the British anthem (11:58) [R]. The lights go out for one minute (11:59), only the flagstaff lit [R]. **In the dark the player hears the hopes and worries Trevor kept, in the neighbours' voices, over the crowd breathing.** At midnight the lights return and the flag is unfurled in the breeze [R]. The crowd sings the new anthem for the first time; fireworks; cheering [R].
+- **Cinematic, no task** (black bars, one long glide): two members of the Jamaica armed forces lower the Union Jack to the British anthem (11:58) while the police band plays [R]. The lights go out for one minute (11:59), only the flagstaff lit [R]. **In the dark the player hears the hopes and worries Trevor kept, in the neighbours' voices, over the crowd breathing.** At midnight the lights return and the flag is unfurled in the breeze [R]. The crowd sings the new anthem for the first time; fireworks; cheering [R].
 - Princess Margaret, the Governor-General and both leaders stand; no invented words for the flag moment.
 - **Journal:** the sources differ on when the Union Jack came down relative to the lights, and on 11:58 or 11:59. The journal says so.
 
@@ -50,16 +50,16 @@ The big idea for the story: **independence was made in a rush, by people who arg
 
 ### 7. Seven Years (the same lane; 1963 to 1969; Trevor is 17 at the end)
 The camera stays on one spot on the lane. The years change round it. **One scene, no timeline of facts:**
-- **1963:** the first television in the yard; the whole lane crowds round. [L: 6 August 1963 or 4 August]
+- **1963:** the first television in the yard; the whole lane crowds round. [R: JBC television began on 4 or 6 August 1963, sources differ; the game says "in August 1963"]
 - **A dance in the yard** with original ska-style music (no real song) [L].
-- **Dancers** on a school stage: a new national dance company, formed in 1962 [L].
+- **Dancers** on a school stage: the National Dance Theatre Company, formed in 1962 after the independence gala "Roots and Rhythms" [R].
 - **8 September 1969, Changeover Day:** the same shop counter. Trevor, 17, counts the same change in dollars and cents; the coins show the doctor bird, blue mahoe, lignum vitae, crocodile and ackee that a committee chose in 1962 [R]. The note shows Bustamante (the $1), Bogle ($2), Gordon ($10) and Garvey (50 cents) [R]. A poster for "Our New Money" [R]; the people who helped teach it were Miss Lou, Eric Coverley and Ranny Williams [R, seen on a poster only].
 - **Close look (rule 13):** a 1961 five-shilling note beside a 1969 dollar, the Queen's face and the coat of arms.
 
 ### 8. Still Here (a school yard, 2027, the 65th year)
 - **Cinematic:** a school yard today. A great blue mahoe stands where a small one was planted. Old Trevor, about 75, stops under it with a grandchild.
 - **What stayed:** the flag, the anthem, "Out of Many, One People", the 6 August holiday, the Stadium **[L: to confirm each]**.
-- **What is still being talked about:** the King is still head of state, with a Governor-General; there has been government talk of leaving the monarchy, and a bill was tabled in December 2024, but no referendum has been held **[L]**. The two parties also differ on the final court, the Privy Council or a Caribbean court. The grandchild asks "What is a referendum?" and Trevor answers from his own life: the night of the bells in 1961. No side is taken.
+- **What is still being talked about [R]:** the King is still head of state, with a Governor-General. Leaders in both parties have talked of a Jamaican head of state since the 1970s. A bill to make Jamaica a republic was tabled on 10 December 2024 and fell off the agenda in September 2025. A referendum would be needed and has been promised before, but not held. The two parties differ on the final court, the Privy Council or a Caribbean one. It is still current news, so recheck on the day it ships. The grandchild asks "What is a referendum?" and Trevor answers from his own life: the night of the bells in 1961. No side is taken.
 - **End:** the school sings the anthem; the last frame is the tree.
 
 ## Words we may use (all sourced) and words that are imagined

@@ -2,6 +2,8 @@
 
 Owner, 8 December 2026: detailed models, money included; reuse people where we can and do not make more than needed; environmental effects. Rule 3 applies to every real object: modelled on a source for that very thing; anything still a stand-in is listed here. Rule 10: any fix goes in `engine/`. Design only. Checked against the repo on 8 December 2026.
 
+Photographs to model from, with their rights, are in `photos.md` (reference only; the NLJ must give permission before any is shown).
+
 ## 1. People: reuse first
 
 | Who | Reuse | Change | New work |
