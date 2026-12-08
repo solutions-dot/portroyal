@@ -445,12 +445,19 @@ def hair_post(bm):
         front=nx
     bm.normal_update(); vol=(min(G.get('hairvol',0),0.25) if G.get('hat') else G.get('hairvol',0)); big=0.03 if G.get('hair')=='afro' and not G.get('hat') else 0.006
     for v in bm.verts:
-        r=min(1.0,dist.get(v,1)/0.022)**0.8
+        r=min(1.0,dist.get(v,1)/(0.008 if G.get('slick') else 0.022))**0.8      # slicked hair has a crisp hairline
         if G.get('fade'): r*=1-G['fade']*sstep(0.035*s,0.10*s,TOPZ-v.co.z)*(0.35+0.65*sstep(0.03*s,0.06*s,abs(v.co.x)))   # sides and back cut very short, so the skin shows through
         if G.get('bays'):      # the hairline has gone back at each temple, leaving a rounded bay of bare skin either side of the middle
             for sx in (-1,1): r*=sstep(0.5,1.0,(v.co-(F0+Vector((sx*0.054*s,0.004*s,0.010*s)))).length/(G['bays']*0.046*s))
-        v[rl]=r; v.co+=v.normal*((0.0025+big*vol+0.0022*noise.noise(v.co*150))*r)
+        _lift=0.0
+        if G.get('hairtop'):      # (8 December 2026, Sangster) straight hair combed back: hairtop metres more on top, fuller toward the front, close at the sides and back
+            _lift=G['hairtop']*s*sstep(TOPZ-0.10*s,TOPZ-0.03*s,v.co.z)*(0.55+0.45*sstep(J('Head').y+0.05*s,J('Head').y-0.07*s,v.co.y))*(1-0.45*sstep(0.045*s,0.085*s,abs(v.co.x)))      # kept up toward the sides, so the top reads square, not domed
+        _nz=0.0005 if G.get('slick') else 0.0022      # "slick": hair combed smooth with oil, not tufted
+        v[rl]=r; v.co+=v.normal*((0.0025+big*vol+_lift+_nz*noise.noise(v.co*150))*r)
     smooth_edge(bm,3)
+    if G.get('slick'):      # combed smooth: a few passes even out the surface away from the hairline
+        for _ in range(4): bmesh.ops.smooth_vert(bm,verts=[v for v in bm.verts if not v.is_boundary],factor=0.4,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+        bm.normal_update()
 F0=min([v.co for v in h.data.vertices if abs(v.co.x)<0.012 and v.co.y<J('Head').y-0.06 and any(g.group==GI['scalp'] and g.weight>0 for g in v.groups)],key=lambda c:c.z)   # the middle of the natural hairline
 SCALP=GI['scalp']; TOPZ=max(v.co.z for v in h.data.vertices if abs(v.co.x)<0.05 and any(g.group==SCALP and g.weight>0 for g in v.groups))
 def _hair_cuts():
@@ -1277,13 +1284,21 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
     ev=[eyes.matrix_world@v.co for v in eyes.data.vertices]; xs_=[(c.x,c.z,c.y) for c in ev if c.x>0.004]
     xe=sum(c[0] for c in xs_)/len(xs_); ze=sum(c[1] for c in xs_)/len(xs_); yef=min(c[2] for c in xs_)
     gw=G.get('glassesw',1.0); gh=G.get('glassesh',1.0); a=0.0245*s*gw; b=0.019*s*gh; zc=ze+0.002*s; dep=0.0042*s
+    T_=globals().get('SKIN') or tree      # measured on the skin alone: the full mesh also holds helper shapes in front of the eyes, and frames fitted to it floated 1 to 2 cm off the face
     def _fy(x,z):
-        hit=tree.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else 0.0
-    fm=min([_fy(xe+a*math.cos(t)*0.9,zc+b*math.sin(t)*1.1) for t in [i*math.pi/8 for i in range(16)]]+[yef])      # the lenses stand about 1 cm in front of the eyes and clear of the brows and cheeks
-    ypl=min(yef-0.010*s,fm-0.004*s)-dep/2      # the frame's back face is clear of the skin, brows and cheeks
-    yb=min(ypl,_fy(0,zc+b*0.70)-0.004*s)      # the bridge arches over the nose: where the nose stands further forward than the lenses it is carried in front of it
+        hit=T_.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else 9.0
     def smooth01(t): t=max(0.0,min(1.0,t)); return t*t*(3-2*t)
     def wrap(x): return 0.20*max(0.0,abs(x)-0.012*s)      # the frame wraps round the face: its outer ends lie further back, as a real frame's end pieces do
+    TILT=0.12      # the frame leans in a little at the bottom (pantoscopic tilt), as real spectacles do
+    ypl=_fy(0,zc+b*0.75)-0.0012*s-dep/2      # the bridge rests on the nose, high, where it is deepest
+    ypl=min(ypl,yef-0.008*s-dep/2)      # and the lenses stand at least 8 mm in front of the eyes
+    _need=0.0
+    for sx in (-1,1):      # the rims clear the brows and cheeks by 1.5 mm: where any point of the ring would touch, the whole frame comes forward
+        for i in range(24):
+            th=2*math.pi*i/24; x=sx*(xe+a*1.06*math.cos(th)); z=zc+b*1.06*math.sin(th)
+            _need=max(_need,(ypl+dep/2+wrap(x)+TILT*(zc-z))-(_fy(x,z)-0.0015*s))
+    ypl-=_need; yb=ypl
+    print('GLASSES fit: lifted off the brows and cheeks by',round(_need*1000,1),'mm; lenses',round((yef-ypl-dep/2)*1000,1),'mm in front of the eyes')
     def lens_pt(sx,th):
         c,sn=math.cos(th),math.sin(th); n=3.2 if sn>0 else 2.3      # flatter across the top, rounder below
         px=a*(1 if c>=0 else -1)*abs(c)**(2/n); pz=b*(1 if sn>=0 else -1)*abs(sn)**(2/n); return px,pz
@@ -1292,9 +1307,9 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
         rows=[[],[],[],[]]
         for i in range(NR):
             th=2*math.pi*i/NR; px,pz=lens_pt(sx,th); gx,gz=px/(a*a),pz/(b*b); gl=math.hypot(gx,gz) or 1.0; gx/=gl; gz/=gl
-            tt=(0.0017+0.0068*smooth01((math.sin(th)-0.05)/0.45))*s      # thin all round, heavy across the top
+            tt=(0.0011+0.0068*smooth01((math.sin(th)-0.05)/0.45)+0.0025*smooth01(math.sin(th)/0.5)*max(0.0,math.cos(th)*sx))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
             xin=sx*xe+px; zin=zc+pz; xo=xin+gx*tt; zo=zin+gz*tt
-            wi=wrap(xin); wo=wrap(xo)
+            wi=wrap(xin)+TILT*(zc-zin); wo=wrap(xo)+TILT*(zc-zo)
             rows[0].append(bm.verts.new((xin,ypl-dep/2+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dep/2+wo,zo)))
             rows[2].append(bm.verts.new((xo,ypl+dep/2+wo,zo))); rows[3].append(bm.verts.new((xin,ypl+dep/2+wi,zin)))
         quadstrip(bm,rows+[rows[0]],close=True)
@@ -1303,11 +1318,11 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
         xa=xa.normalized() if xa.length>1e-4 else Vector((1,0,0)); za=xa.cross(d).normalized()
         M=Matrix((xa*wx,d*L,za*hz)).transposed().to_4x4(); M.translation=(p0+p1)/2; bmesh.ops.create_cube(bm,size=1,matrix=M)
     xin_=xe-a-0.001*s
-    for sx in (-1,1): bar(Vector((sx*(xin_+0.0015*s),ypl+wrap(xin_),zc+b*0.70)),Vector((0,yb,zc+b*0.70)),0.0036*s,0.0050*s)      # the bridge, over the nose, in two halves that slope to meet in front of it
+    for sx in (-1,1): bar(Vector((sx*(xin_+0.0015*s),ypl+wrap(xin_)-TILT*b*0.70,zc+b*0.70)),Vector((0,yb-TILT*b*0.70,zc+b*0.70)),0.0036*s,0.0050*s)      # the bridge, resting on the nose, in two halves that meet over it
     yE=J('Head').y+0.002*s; zE=zc+b*0.25
     for sx in (-1,1):
-        hit=tree.ray_cast(Vector((sx*1.0,yE,zE)),Vector((-sx,0,0)))[0]; xs_end=(abs(hit.x) if hit else 0.075*s)+0.0025*s
-        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s),zc+b*0.62)); p1=Vector((sx*xs_end,yE,zE))
+        hit=T_.ray_cast(Vector((sx*1.0,yE,zE)),Vector((-sx,0,0)))[0]; xs_end=(abs(hit.x) if hit else 0.075*s)+0.0025*s
+        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s)-TILT*b*0.62,zc+b*0.62)); p1=Vector((sx*xs_end,yE,zE))
         bar(p0,p1,0.0035*s,0.0062*s)
     COL.setdefault('Glasses',srgb((24,21,20))); rigid('Glasses',bm,'Glasses','Head')
 def _front(z):

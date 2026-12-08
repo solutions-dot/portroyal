@@ -112,8 +112,9 @@ Owner, 8 December 2026: "we need to create the character in his likeness, for th
 | NLJ item 4342 (1966) | Standing at the left of Haile Selassie as Bustamante greets him; too small to read a face. | permission required |
 | Wikipedia infobox (`File:Sir_Donald_Burns_Sangster.jpg`) | Small portrait, 180 by 221 px. | non-free, fair use on Wikipedia only |
 | NLJ item 1522 "Donald Sangster, 1951" | **Not seen**: the thumbnail address returned an error. Look for it. | |
+| A colour portrait the owner sent in this session (8 December 2026), with a caption card "The Most Honourable Sir Donald Burns Sangster, Prime Minister, February 23, 1967 to April 11, 1967". Source and date not given; it looks like a coloured-in black and white photograph. | Light brown skin, dark hair combed straight back from the face, browline glasses, a grey suit, white shirt and dark tie. Owner: "his hair is also a bit straighter". | not known; not saved in the repo |
 
-All the photographs are black and white, so **skin colour, hair colour and the colour of his suit are not known from them.** None of the pages read gives his height or build in words.
+The archive photographs are black and white. The owner's colour portrait shows light brown skin and dark hair, but it may be coloured in by hand, so **skin colour is still a judgement, not a fact**. None of the pages read gives his height or build in words.
 
 **What the photographs show (looked at, not guessed):**
 - **Spectacles in every portrait where the face is seen:** "browline" frames, a heavy dark bar across the top and thin clear rims below. The Observer says he wore glasses permanently. They are his signature feature.
@@ -122,16 +123,22 @@ All the photographs are black and white, so **skin colour, hair colour and the c
 - **Build:** broad shoulders and a thick neck in the 1960s desk portrait; slimmer in the earlier picture.
 - **Clothes:** a dark single-breasted suit, a white shirt, a dark tie (striped in one portrait, with a small repeated mark in another).
 
-**What was built (`tools/sangster/people/sangster1967.json`, first version):** a 55-year-old man of broad head, square jaw, full cheeks, wide nose, full lips and larger ears, a low hairline and a short, full cap of hair, in a dark suit, white shirt and dark tie, with browline glasses. To make the glasses, a new **shared** garment key `glasses` was added to the builder `tools/garvey/era.py` (rule 10; `docs/PIPELINE.md`), so any game can give a person spectacles.
+**What was built (`tools/sangster/people/sangster1967.json`), first version:** a broad, heavy face after NLJ item 1120. The owner's verdict on it, 8 December 2026: "that needs more refinement.. the glasses dont fit and his head is flat", then **"use the leaner one"** (the face of NLJ item 1446).
 
-**How it compares with the photographs (head renders next to NLJ item 1120 and the Jamaica 55 desk portrait):**
-- Right: the broad head and jaw, the low hairline, full lips, the browline glasses, a serious face, the dark suit and tie.
-- **Still wrong, by eye:** the hair is smooth and flat on top instead of tight curls; the skin under the chin and the neck is softer than in the photographs; the face has less shape round the brows and eyes (the model's brow ridge is behind its cheeks); a pale band shows at the hairline; the jacket's lapel edges are untidy at the neck in the close view. The nose is wider and lower than in the photographs.
-- **Not done, so not called finished (rule 15):** only the head was looked at, and only front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game. **The face is a stand-in likeness until the owner has seen it and said it is him.**
+**Second version (8 December 2026), after NLJ item 1446 and the owner's colour portrait:**
+- **Face:** a longer, leaner oval head (no flattening of the crown), slimmer cheeks with higher cheekbones, a firmer chin, a longer nose, ears that stand out a little, aged to about 55 (`age` 0.72, `head-age-incr`).
+- **Ancestry and skin:** `african` 0.55 and `caucasian` 0.45, and skin `[170, 124, 88]`, lighter than the rule 9 range (the rule sets the darkest allowed, not the lightest), after the colour portrait.
+- **Hair:** straight hair combed back: two new **shared** keys in the builder, `hairtop` (more height on top, kept up toward the sides so the top reads square) and `slick` (a smooth, combed surface and a crisp hairline), in place of the tight curly cap.
+- **Glasses:** the fit now measures the face on the skin alone. The full mesh holds MakeHuman's helper shapes in front of the eyes, and frames fitted to it floated 1 to 2 cm off the face. Now the bridge rests on the nose, the rims clear the brows and cheeks by 1.5 mm, the frame leans in a little at the bottom as real spectacles do, the lower rims are thin wire and the brow bar is heaviest at its outer corners. The builder prints the fit (`GLASSES fit: ...`).
+
+**How the second version compares (head renders next to NLJ items 1446 and 1120):**
+- Right: the lean, long face and high cheekbones, the ears, the squared-off top of the hair, the browline glasses sitting on the nose, the serious mouth, the suit and tie.
+- **Still wrong, by eye:** the hairline at the temples is ragged where the scalp's own edge is coarse; the forehead looks a little high; the face is smoother and younger-looking than the photographs; the eyes look heavy-lidded.
+- **Not done, so not called finished (rule 15):** only the head was looked at, front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game. **The face is a stand-in likeness until the owner has seen it and said it is him.**
 
 **Open decisions:**
-1. Which year of face: the heavier face of the 1960s portraits (used) or the leaner one in item 1446, which the catalogue labels 1967.
-2. Skin colour (the recipe uses a mid value in the rule 9 range, `[146, 100, 74]`; the photographs cannot confirm it): a colour photograph would settle it.
+1. ~~Which year of face~~: settled, the leaner one (owner, 8 December 2026).
+2. Skin colour: `[170, 124, 88]` after the owner's colour portrait, which may be hand-coloured. Where that portrait comes from is not known yet.
 3. Height (the recipe uses `height` 0.5): no source gives it.
 4. Asking the National Library for permission, if any of its photographs are ever to be shown in the game (not needed for a model shaped from them).
 
