@@ -492,6 +492,12 @@ function restFingers(c) { const g = globalThis, k1 = g.__k1 ?? 1, sp = g.__sp ??
     a.setFromAxisAngle(cax, side * KNUCKLE[m[2]] * k1 * (g.__fingerSign || 1)); b.setFromAxisAngle(sax, side * CLOSE[m[2]] * sp); const v = t.values;
     for (let i = 0; i < v.length; i += 4) q.fromArray(v, i).multiply(a).multiply(b).toArray(v, i); } }
 export const grounded = [];
+/* a place the game has finished with is unloaded (engine/preload.js unload): its people leave the engine's lists, or every frame would keep updating
+   bodies nobody can see and memory would never be freed. objs: a Set of every object under the place. */
+export function forgetBodies(objs) {
+  for (let i = mixers.length - 1; i >= 0; i--) { const mx = mixers[i], r = mx.getRoot(); if (!objs.has(r)) continue; mx.stopAllAction(); mx.uncacheRoot(r); mixers.splice(i, 1); }
+  for (let i = grounded.length - 1; i >= 0; i--) if (objs.has(grounded[i])) grounded.splice(i, 1);
+}
 const TOES = new WeakMap(), SOLES = new WeakMap();   /* not in userData: clones copy userData as plain JSON, which would break the bone references */
 /* Where a foot touches the ground: the real lowest points of the shoe (or the bare foot), found once per body shape from its own vertices: the back of the heel, the ball of the foot and the tip of the toe.
    Pinning only the toe joint let the heel sink 3 to 5 cm into the ground at every heel strike. Each point is kept in its bone's own space, so it follows the foot through any animation and any body size. */

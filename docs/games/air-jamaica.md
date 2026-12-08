@@ -261,3 +261,7 @@ All 64 lines recorded, directed line by line (emotion and pace, because the game
 ## The crew's scarves (29 November 2026)
 
 The owner: "the hands cross over and the scarfs float", "they are not holding it properly". Each stewardess's left forearm now comes across the front of her waist, the scarf is laid over it near the elbow where the arm really is, and the gloved fingers rest bent (`engine/grip.js` `relaxHand`). The white flight bags at their feet and the scarves themselves are meant (owner). The new colours' take-off film is filmed over the onlookers' heads and follows the plane. Still open: the owner saw a sheet of sea in front of the line of crew, not yet found in play.
+
+## Loading and drawing less (8 December 2026)
+
+The apron's jets, steps, shuttle and clutter are drawn through `drawCopies` (`engine/copies.js`; the list is `Q.copies` in `places.js`): 631 draws to 402 a frame with the shadows, 325 to 247 in the main pass. Far places unload for good (`stepPlaces` `forget`) and the talk marks let go of their people (`MARKS.drop`). Memory at the end of the autoplayer's story: 77 MB heap + 130 MB buffers against main's 72 + 156. Still unmerged: the stewardesses' bags and scarves (14 small groups).

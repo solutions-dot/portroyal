@@ -230,3 +230,7 @@ The owner asked for the rest of the game to be checked for the same kinds of fau
 - **The cutting machine** had an arm hanging in the air. It now has a post, an arm out over the disc, a cutting head and a needle that reaches the disc, and four cut grooves on the disc. The look view shows them.
 - **The poster look** cropped the poster so its title was off the top. The view is wider now and shows "BLUES DANCE".
 Still plain, on purpose or for later: the poster's text lines are bars (a real dance bill was not found), the interiors share one wall texture, and the place views are one fixed picture each.
+
+## Memory (8 December 2026)
+
+At the end of the autoplayer's story the heap read 60 MB against main's 50. Heap snapshots showed why: the guide arrow (`engine/guide.js`) sorted the sky dome and its glow into a 2 m grid for its wall test, about 200,000 lists. The arrow now tests only solid meshes, and the heap reads 37 MB (buffers 79 MB, main 84). Far places unload for good and the talk marks let go of their people.

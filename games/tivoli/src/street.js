@@ -173,7 +173,11 @@ export function buildStreet(opts = {}) {
   /* ---- merge everything static: one mesh per material, textures mapped by world position (bake.js) ---- */
   leafify(g);   /* the bushes' green balls become clumps of real leaves */
   const out = bake(g, [X.asphalt, X.grass]);
-  for (const l of lines) out.add(l);
+  /* the wires were 39 lines, 39 draw calls: one set of segments, the same wire (7 December 2026) */
+  const wires = lines.filter((l) => l.isLine), segs = [];
+  for (const w of wires) { const p = w.geometry.attributes.position; for (let i = 0; i + 1 < p.count; i++) segs.push(p.getX(i), p.getY(i), p.getZ(i), p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)); }
+  if (wires.length) { const ws = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(segs, 3)), wires[0].material); ws.name = 'wires'; out.add(ws); }
+  for (const l of lines) if (!l.isLine) out.add(l);
 
   const sun = addSky(out, rnd, { shadows: opts.shadows });
   /* vehicles: boxes from their real bounds, found after they are placed */

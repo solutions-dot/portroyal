@@ -32,7 +32,8 @@ const GRID = new WeakMap(), CELL = 2, _a = new THREE.Vector3(), _b = new THREE.V
 const key = (cx, cz) => (cx * 73856093) ^ (cz * 19349663);
 function gridOf(o) {
   let g = GRID.get(o); if (g && g.geo === o.geometry) return g;
-  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; if (n < 1500) { GRID.set(o, (g = { geo, small: true })); return g; }
+  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, span = ((bb.max.x - bb.min.x) / CELL + 1) * ((bb.max.z - bb.min.z) / CELL + 1);
+  if (n < 1500 || span > n * 8) { GRID.set(o, (g = { geo, small: true })); return g; }   /* a small mesh, or a wide one with few triangles (most cells would be empty lists): three.js's own raycast */
   const tri = new Float32Array(n * 9), cells = new Map(), at = (k) => (ix ? ix.getX(k) : k);
   for (let t = 0; t < n; t++) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let v = 0; v < 3; v++) { _a.fromBufferAttribute(p, at(t * 3 + v)); const q = t * 9 + v * 3; tri[q] = _a.x; tri[q + 1] = _a.y; tri[q + 2] = _a.z; x0 = Math.min(x0, _a.x); x1 = Math.max(x1, _a.x); z0 = Math.min(z0, _a.z); z1 = Math.max(z1, _a.z); }
@@ -72,7 +73,9 @@ export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
      (19 November 2026) while standing by a person, with the arrow hidden, was fine. */
   let cand = [], candAt = -1e9;
   function candidates(now) { if (now - candAt < 1000) return cand; candAt = now; cand = [];
-    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.layers.mask) return; cand.push(o); }); return cand; }
+    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.layers.mask) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent || m.depthWrite === false || m.side === THREE.BackSide)) return;   /* nothing solid: the sky dome, its glow, see-through effects (the sky's 2 m grid alone held about 200,000 lists, 16 MB, in Sound System: 8 December 2026) */
+      cand.push(o); }); return cand; }
   /* a big still mesh (the ground, a merged street) is tested only where the ray passes: its triangles, in world space, sorted once into a 2 m grid.
      A small mesh, or one that has moved since, uses three.js's own raycast. */
   function clear(px, pz, dir, gy, now) {   /* how far the floor is open that way, so the arrow never lies inside a wall or a counter (a few times a second, at most every 80 ms while turning) */

@@ -51,6 +51,10 @@ To rebuild: make the textures (`python3 tools/blender/tex.py` and `tex2.py`, whi
 
 **Sky, hills and ground come from the engine** (5 December 2026, owner rule 10): the sky is `makeSky()` (`engine/sky.js`, with clouds), the hills over the harbour are `makeRidges()` (`engine/ridges.js`), toned by `skyDust(k)` for the dust of the earthquake, and the sand, shore, lane, fort yard, grave earth, tufts and stones use `groundTex()` and `tuftTex()` (`engine/ground.js`), like the other games.
 
+## Loading and drawing (7 December 2026, iPhone 12 freeze)
+
+See `docs/ENGINE.md`, "Load and draw less". In this game: every body after the town goes through `queued()` (`engine/loader.js`): the tavern's people first, then the soldier, the new street's three and the gunner; Morgan and Heath are left for a quiet moment, and asked for at once by `fbIntro()` (with the gunner, the two buccaneers, Galdy and the later clips; the toast says "Getting Ned's story ready.") and `beginAfter()`. **Galdy's own body is no longer loaded for play**: it shows only in the third-person view (off, `VIEW_SWITCH`) and as Exquemelin in Ned's story, so `wantGaldy()` loads it for those. A later chapter picked from the list waits for `anims_later.js` (`wantAnimsLater`, `CLIPS_LATER`), usually long arrived. The town's houses (`townObjs`) and the pier's casks and crates (`streetProps`) are drawn with `drawCopies()`. `?test=...` builds queue Morgan, Heath and Galdy as "soon", and `checks.js` waits for every person before the audits run. The crates left on the pier float in the sea scene as rafts (crates that touch bob and roll as one, about their raft's foot) and bob above the sunken deck, not through it: bobbing one by one, at the lowest point a corner dipped 5 cm into the deck, and the sea audit caught it or not by when it looked (`PIER_FLOAT`).
+
 ## Characters
 
 Fictional characters say so on their journal page (owner rule 3).

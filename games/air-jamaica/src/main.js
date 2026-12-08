@@ -40,6 +40,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
+import { drawCopies } from '../../../engine/copies.js';
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
@@ -195,7 +196,7 @@ function ensure(id, animationsReady) {
 }
 /* engine/preload.js: the next place is built, and its shaders and textures sent, while the player reads (a conversation, a card, the title),
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
-const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
+const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
   await planeParts();   /* the DC-8's glass, wings, engines, gear and tail come from a model (planes.js setPlaneParts) */
@@ -208,6 +209,7 @@ async function buildWorld(id, animationsReady) {
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
   mergePlace(Q);
+  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];

@@ -220,3 +220,7 @@ The owner, of the morning-after scene: "the environment in those screenshots loo
 **Weather:** the ground darkens and shines as rain falls and stays damp the morning after (`engine/wet.js`); small splashes where rain hits; low mist; the light dims and greens with the wind, with soft lightning and thunder at the worst (`engine/look.js`, "drama").
 
 **Sounds with a place (29 November 2026).** The torn zinc sheets and the satellite dish bang where they are, panned and heard from the camera (`engine/audio.js` `placeAt`, `setListener(camera)`); the tree crack takes a place when given one; each gust sweeps across from one side to the other. The "today" bed is a little louder (crowd 0.13, traffic 0.05): it read -56.3 dB, under the sound check's -56. `?test=sound` 0 (zinc +12.2 dB, dish +13.8 dB, tree +14.1 dB over their beds), `?test=audit` 0.
+
+## Memory (7 December 2026)
+
+Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back, and the background load builds only this chapter's and the next chapter's places. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".

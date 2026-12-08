@@ -202,3 +202,7 @@ The owner: "when it says they were steering onto the sand.. the boats werent mov
 - **The park** (chapter 7): the replica round houses have a solid pole wall (poles nearly touching, varied tones, a dark inner wall) and smooth round rails; the visitor and his daughter watch from the south side, off the house close-up's line, and the visitor wears no cap (his full body, `raw`, with `hide: ["Hat", "HatPeak"]`; the crowd copy merges the cap into one material). Miss Sharon is voiced by the owner's Cartesia voice "Jessica (young lady)" (`eb7ec554-...`), all eleven lines, lip tracks remade.
 - **The title narration** was re-recorded in the Narrator voice with "Xaymaca" written as it is (the respellings tried came out wrong; owner, by ear).
 - **Still open:** the zemi look's camera turns the player round on the way in and back (to fix in `engine/lookshot.js` for every game); the cousin's pointing finger twists in Point; the men drop into the canoe at the start of the crossing film; the departure film's sails do not move (`ships.js` `sail().userData.breathe` exists, unused there).
+
+## Loading and drawing less (8 December 2026)
+
+Animations are in two files (`anim-clips.json` is `{ start, later }`, 24 start and 16 later; the title and chapter 1 play 15 of them): 373 KB less before Start (`laterClips`). Far places unload for good and the talk marks let go of their people.

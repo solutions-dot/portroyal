@@ -138,3 +138,7 @@ The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revo
 ## 7 December 2026
 
 - The gibbet rope and the hanged shape sway gently in the wind (`engine/rope-wind.js`).
+
+## Loading and drawing less (8 December 2026)
+
+Animations are in two files (`anim-clips.json` is `{ start, later }`, 26 start and 29 later; the title and chapter 1 play 11 of them): 796 KB less before Start, the later file unpacked once the first place is ready and awaited before any place outside chapter 1 (`laterClips`). Far places unload for good and the talk marks let go of their people. Memory at the end of the autoplayer's story: 75 MB heap + 107 MB buffers against main's 80 + 129.
