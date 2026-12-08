@@ -2,7 +2,7 @@
 
 Design only. Plain words, one idea a line, about 12 words or fewer (rule 2). No em dashes. Every speaker here is **fictional** except the real people marked **[R]**, whose words are only the sourced ones in `script.md`, "Words we may use". The journal page of each chapter says which lines are imagined. Facts in a line are limited to what `notes/record.md` marks [R].
 
-Cast: **T** Trevor, 10. **Cissie** his grandmother. **Roy** his uncle, a sign painter and printer. **Mum**. **Cliff**, his cousin, 15, a Boy Scout. **Dacres**, a neighbour who rang a bell in 1961. **Ivy**, a neighbour who wanted the Federation. **Paper boy**.
+Cast: **T** Trevor, 10. **Cissie** his grandmother. **Roy** his uncle, a sign painter and printer. **Mum** (a primary-school teacher). **Cliff**, his cousin, 15, a Boy Scout. **Dacres**, a neighbour who rang a bell in 1961. **Ivy**, a neighbour who wanted the Federation. **Paper boy**.
 
 ## The hopes and worries (the through-line)
 
@@ -11,11 +11,13 @@ Each neighbour gives one hope and one worry. Trevor can keep one of each by tapp
 | Who | Hope | Worry | Heard in |
 |---|---|---|---|
 | Dacres | "Our own flag, on our own pole." | "Who will pay for all of it?" | ch 1 |
-| Ivy | "Work for every child on this lane." | "England was our big market. Will they still buy?" | ch 1 |
+| Ivy | "Work for every child on this street." | "England was our big market. Will they still buy?" | ch 1 |
 | Cissie | "That nobody has to shout for a fair wage again." | "That we forget how it was." | ch 1 |
 | Roy | "Jamaican signs, Jamaican names, Jamaican work." | "Rush. Three weeks is not long." | ch 2 and 3 |
 | Mum | "A school place for you at any school." | "That the money will not stretch." | ch 3 |
 | Cliff | "To march in front of the whole world." | "That I will do it wrong." | ch 4 |
+
+**Two Kingstons (owner, 8 December 2026):** the neighbours here are the middle-class street; Cissie, the paper boy and the yard visit in chapter 3 carry the other Kingston, and chapters 2 and 7 move to a town centre (`docs/games/independence.md`, "Two Kingstons"). The wage worry above is Cissie's and the yard's; the street's worries are school places, the civil service, pensions and prices.
 
 (Market and wage worries are common reading of the period; the journal says "in this game the neighbours' worries are imagined". Check each against `notes/record.md` before writing.)
 
@@ -43,7 +45,7 @@ Each neighbour gives one hope and one worry. Trevor can keep one of each by tapp
 **Dacres:** "Our own flag, on our own pole. Before I die."
 **T:** "And what worries you?"
 **Dacres:** "Who pays for all of it."
-**Ivy:** "I will tell you what I hope. Work for every child on this lane."
+**Ivy:** "I will tell you what I hope. Work for every child on this street."
 **T:** "And what worries you, Miss Ivy?"
 **Ivy:** "England bought our sugar and bananas. Will they still?"
 **Dacres:** "They will buy if it is good."
@@ -81,7 +83,7 @@ Each neighbour gives one hope and one worry. Trevor can keep one of each by tapp
 - **Manley [R]:** "The people have decided finally."
 - **Bustamante [R]:** "We told the people the truth about the dangers of Federation and they accepted it."
 
-*A quiet screen card:* "Both leaders spoke that night. The lane was divided, and the next day it had to live together."
+*A quiet screen card:* "Both leaders spoke that night. The street was divided, and the next day it had to live together."
 
 **Back in the print shop, July 1962.**
 
@@ -109,7 +111,7 @@ Each neighbour gives one hope and one worry. Trevor can keep one of each by tapp
 
 **Roy:** "There it is. Now go and hang it."
 
-*End: the first bunting goes up on the lane; Mr Dacres and Miss Ivy each take an end.* (A small image that the argument can live with the same string.)
+*End: the first bunting goes up on the street; Mr Dacres and Miss Ivy each take an end.* (A small image that the argument can live with the same string.)
 
 **Journal:** the Federation, the vote, the numbers, and that only four parishes voted yes **[R]**. Fiction note: Roy, Dacres, Ivy are imagined.
 
@@ -148,7 +150,7 @@ Each neighbour gives one hope and one worry. Trevor can keep one of each by tapp
 **T:** "It looks like it was always here."
 **Roy:** "That is the idea."
 
-**The lane at dusk.** Bunting up, night lights on (Neita) **[R]**.
+**The street at dusk.** Bunting up, night lights on (Neita) **[R]**.
 
 **Mum:** "Come in and sing before the radio finishes."
 **T:** "I do not know the words."

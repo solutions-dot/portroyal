@@ -28,7 +28,7 @@ The family (all fictional, said so in their journal pages):
 
 - **Trevor**, about 10, the player.
 - **Grandma Cissie**, who remembers 1938.
-- **Mum**, who sews, and **Uncle Roy**, who works at a print shop and paints signs.
+- **Mum**, a primary-school teacher (a middle-class family of 1962: Dad is a civil-service clerk who is at work, offstage), and **Uncle Roy**, Mum's brother, who owns a small print and sign shop downtown.
 - **Cousin Cliff**, about 15, a Boy Scout chosen as an usher at the National Stadium.
 - Neighbours chosen later. No one is a real person's relative.
 
@@ -147,3 +147,26 @@ The owner: "please use some reference photos.. these walls etc that are like tab
 ## Loading and drawing less (checked against main, 8 December 2026)
 
 The performance work on main (`docs/ENGINE.md`, "Load and draw less") was read before more was built. Independence follows it: the street's still scenery is joined with `batchStill` (with wires joined, test views left alone), 784 draw calls to 182 at the start and 436 to 138 mid-street, same picture; the engine's own changes (clouds, skin join, guide arrow, low copies) come with the merge. **To do when chapters 4 to 8 are added:** load only chapter 1's bodies before Start and the rest with `queued(name, 1)` (Mr Brown's `whenRest` in `main.js`), split `anim-clips.json` into `start` and `later`, batch each new place, and unload places that are far (`stepPlaces` or `placeKeeper` with `forget`). Today all seven people play in chapter 1, so there is nothing to defer yet.
+
+
+## Two Kingstons: the split and the two perspectives (owner, 8 December 2026)
+
+The owner chose the split ("I guess the split? i want the energy from the lower and middle class.. if we could see both perspectives in the chapters, great"). Where the story happens, and whose eyes it is seen through:
+
+| Chapter | Place | Perspective |
+|---|---|---|
+| 1 The Paper on the Gate | the middle-class street (built) | Trevor's family and neighbours: jobs, pensions, school places, prices. **Grandma Cissie** carries the other Kingston: she worked in other people's houses for years and her memory of 1938 is a working-class one. The paper boy is a poor boy who sells papers. |
+| 2 The Night of the Bells | **a town centre** (downtown corner, a new place to build): Uncle Roy's print shop on the corner, a market and a shopfront with a radio, a crowd of clerks, higglers, dockworkers and shop girls | both together in one crowd, listening to the vote; the street is only where Trevor goes home to |
+| 3 Twenty-Three Colours | the middle-class street | the neighbours hang bunting; a **yard visit** (a lower-class tenement yard where Cissie's old friend lives) brings the flag cloth and hears the anthem sung there |
+| 4 The Boxing Night and the Lights | the yard around a radio, then the stadium | the whole yard and the stadium crowd: both classes in the stands |
+| 5 Midnight | the stadium | no class: everyone sings |
+| 6 Monday Morning | the street and a school | the street at dawn; the school has children from both |
+| 7 Seven Years | **the town centre** (the same corner, years going by) | television, Changeover Day at the same counter: how each Kingston met the new money |
+| 8 Still Here | a school yard, 2027 | one yard |
+
+What each Kingston hopes and worries about (imagined everyday worries that fit the record; the journal says so):
+
+- **The middle-class street:** a place at a good school, the civil service becoming Jamaican, pensions, prices, will England still buy, will the grown-ups leave for England or Canada.
+- **The yard (the other Kingston):** work, a fair wage, a place to live, a standpipe that runs, whether independence reaches them; Cissie's friend asks what is different on Monday.
+
+Neither side is the villain, and the game does not say which was right: it shows both listening to the same radio. Reuse and builds this needs: the **town centre** (new: shopfronts on a downtown corner, the corner print shop moved there, trams are gone by 1962 so cars and buses) and the **yard** (a lower-class yard may reuse Mr Brown's yard style, the one place this game deliberately keeps from it, since it is the other perspective). Look at NLJ photographs first (rule 3): the town centre from the NLJ's King Street and Parade photographs of the early 1960s, the yard from NLJ and UCF slide records. Not built yet: chapters 4 to 8, the town centre and the yard.
