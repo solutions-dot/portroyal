@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { cv, std, solid, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { lines, hull, spar, rope, sail, shrouds, SM } from "./ships.js";
 import { dugOut } from "../../../engine/boats.js";
+import { flutter } from "../../../engine/cloth-wind.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const once = new Map();
@@ -507,7 +508,7 @@ export function flagpole(h = 9) {
     x.beginPath(); x.moveTo(0, 0); x.lineTo(w, hh); x.moveTo(w, 0); x.lineTo(0, hh); x.stroke();
   });
   const f = plane(1.8, 0.9, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.9 }), 0.92, h - 0.55, 0, g);
-  f.userData.flag = true;
+  f.userData.flag = true; flutter(f, { kind: 'flag' });
   return g;
 }
 /* the entrance sign, with its real wording (owner's photograph, 26 November 2026) */

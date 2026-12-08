@@ -1,6 +1,7 @@
 import { leafable } from './flora.js';
 import { fightLines, settleFights } from './depthfight.js';
 import { routeIssues, furnitureRouteIssues, anchorSeat } from './placement.js';
+import { clothLines } from './cloth-audit.js';
 /* engine/audit.js: automatic checks of a built place, for every game. Rule (CLAUDE.md): run it, and fix everything it reports, before calling a place done.
    It finds three kinds of mistake that are easy to miss by eye and tedious to find one at a time:
      float   an object (a sign, a lamp, a roof) that touches nothing connected to the ground, so it hangs in the air
@@ -42,7 +43,7 @@ export function snapMeshes(group, { shown = false } = {}) {   /* shown: leave ou
         const e = { b, mat: mat.name || mat.type, geo: o.geometry.type, unlit: !!mat.isMeshBasicMaterial, flame: false, col: mat.color ? '#' + mat.color.getHexString() : '', top: o.uuid + '#' + k, inst: true, card: isCard(o.material), name: o.name || '', soft: !!o.userData.soft }; SHAPE.set(e, { geo: o.geometry, mw });
         if (o.geometry.type === 'BoxGeometry') { e.lb = o.geometry.boundingBox.clone(); e.inv = mw.clone().invert(); e.sc = Math.cbrt(Math.abs(mw.determinant())) || 1; }   /* the exact box, for seats: a hall's rows of chairs are instanced copies */
         inst.push(e); } } });
-  out.inst = inst; settleFights(group); out.fights = fightLines(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
+  out.inst = inst; settleFights(group); out.fights = fightLines(group); out.cloth = clothLines(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
 }
 
 // A rotated bench's world AABB includes empty corners beside its backrest.
@@ -123,7 +124,7 @@ export function auditPlace(place) {
   const greenish = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return g > 38 && g > r * 1.02 && g > b * 1.15; };
   for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.leafy || m.unlit || !m.col || !greenish(m.col)) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
     stuck.push(`ball of leaves@(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) a faceted ${m.geo.replace('Geometry', '').toLowerCase()} ${m.col}: build leaves from engine/flora.js (leafCrownGeo, makeTree) or engine/plants.js`); }
-  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || []) };
+  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || [], L.cloth || []) };
 }
 
 /* overlap: two separate solid things that cut into each other (a stool through a basket, a fence through a hut, a log through a rock, a pot sunk into a table).

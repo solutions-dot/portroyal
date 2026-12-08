@@ -7,7 +7,7 @@
         width: the cloth's length along its local x in metres (the hoist is at u = 0, the free end at u = 1: a PlaneGeometry's own uv, so a flag made with plane() works as is).
         amp:   how far the free end swings, as a share of the width (default 0.16: a flag fluttering in a steady breeze).
         speed: waves a second (default 2.4).
-        free:  'u' (default) the free end is where uv.x is 1; 'down' a pennant or a hung cloth swings from its top edge, so the free end is the lowest point (width = its height).
+        free:  'u' (default) the free end is where uv.x is 1; '-u' the hoist is at uv.x = 1 (a flag whose pole is on the right); 'down' a pennant or a hung cloth swings from its top edge, so the free end is the lowest point (width = its height).
      The material is changed in place and returned. The hoist edge never moves. Normals follow the waves, so the cloth shades as it folds. */
 import * as THREE from 'three';
 import { lookHaze } from './look.js';
@@ -20,7 +20,7 @@ export function windCloth(mat, { width = 1, amp = 0.16, speed = 2.4, free = 'u' 
   mat.onBeforeCompile = (sh, r) => {
     lookHaze(sh, r, mat);   /* the haze and the colour conversion every material gets from engine/look.js: an own onBeforeCompile replaces that hook */
     sh.uniforms.uCw = WIND; sh.uniforms.uCa = { value: amp * width }; sh.uniforms.uCs = { value: speed }; sh.uniforms.uCl = { value: width };
-    const f = free === 'down' ? 'clamp(-position.y / uCl, 0.0, 1.0)' : 'clamp(uv.x, 0.0, 1.0)';
+    const f = free === 'down' ? 'clamp(-position.y / uCl, 0.0, 1.0)' : free === '-u' ? 'clamp(1.0 - uv.x, 0.0, 1.0)' : 'clamp(uv.x, 0.0, 1.0)';
     /* z(u) = A u gust sin(phase - 5.5 u): the wave runs from the hoist to the free end; dz/dx tilts the normal; the phase differs from flag to flag by where it hangs */
     const wave = `float cu = ${f}; vec4 cw0 = modelMatrix * vec4(position, 1.0);
       float cph = uCw * uCs * 2.2 + cw0.x * 0.61 + cw0.z * 0.83; float cg = 0.78 + 0.22 * sin(uCw * 0.6 + cw0.x * 0.27 + cw0.z * 0.19);`;
@@ -36,4 +36,47 @@ export function windCloth(mat, { width = 1, amp = 0.16, speed = 2.4, free = 'u' 
   mat.needsUpdate = true;
   startWind();
   return mat;
+}
+
+/* billowSail(material, opts): a sail full of wind moves too (owner, 9 December 2026: rule 22 left sails uncovered). A sail is a shaped mesh, not a flat plane, so it is not
+   waved along its length like a flag: every point leans a little along its own normal in slow travelling swells, as canvas does in a steady breeze, on the same breeze as the
+   flags (engine/flora.js WIND). amp is in the model's own units (default 0.05); speed is swells a second (default 0.9). The material is changed in place and returned. */
+export function billowSail(mat, { amp = 0.05, speed = 0.9 } = {}) {
+  if (mat.userData.windCloth || mat.userData.billow) return mat; mat.userData.billow = true;
+  const key = `wsail-${amp}-${speed}`;
+  mat.onBeforeCompile = (sh, r) => {
+    lookHaze(sh, r, mat);
+    sh.uniforms.uSw = WIND; sh.uniforms.uSa = { value: amp }; sh.uniforms.uSs = { value: speed };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSw; uniform float uSa; uniform float uSs;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec4 sw0 = modelMatrix * vec4(position, 1.0); float sp = uSw * uSs * 6.2832 + sw0.x * 0.9 + sw0.z * 0.7;
+          float sg = 0.8 + 0.2 * sin(uSw * 0.5 + sw0.x * 0.2);
+          transformed += normalize(objectNormal) * uSa * sg * (0.65 * sin(sp + sw0.y * 0.8) + 0.35 * sin(sp * 1.9 + sw0.y * 1.7 + 1.3)); }`);
+  };
+  mat.customProgramCacheKey = () => key;
+  mat.needsUpdate = true;
+  startWind();
+  return mat;
+}
+
+/* flutter(mesh, opts): make any flat cloth mesh blow, with no change to how a game builds it (owner, 9 December 2026: "make a game wide rule so all flags, buntings etc blow in all games").
+   Flags, pennants, bunting, banners and sails in every game call this once, where they are built. It
+     - gives a plane with too few segments enough of them to ripple (the same size, the same uv);
+     - gives a flat triangle or shape uv that run 0 to 1 across it, when it carries no texture;
+     - clones the material (a material shared with something that is not cloth stays still) and runs windCloth on the clone;
+     - marks the mesh userData.cloth so engine/cloth-audit.js knows it moves, and userData.noBatch so batching leaves it alone.
+   opts: kind ('flag' | 'pennant' | 'bunting' | 'banner' | 'sail'), amp, speed, free (see windCloth), segs (default 16 across). Returns the mesh. */
+export function flutter(mesh, { kind = 'flag', amp, speed, free = 'u', segs = 16 } = {}) {
+  if (!mesh || !mesh.isMesh || mesh.userData.cloth) return mesh;
+  let g = mesh.geometry;
+  if (g.type === 'PlaneGeometry' && (g.parameters.widthSegments || 1) < 8) { const q = g.parameters; mesh.geometry = g = new THREE.PlaneGeometry(q.width, q.height, segs, Math.max(2, q.heightSegments || 1)); }
+  g.computeBoundingBox(); let bb = g.boundingBox;
+  if (free === 'down' && Math.abs(bb.max.y) > 1e-4) { const up = bb.max.y; g.translate(0, -up, 0); mesh.translateY(up * (mesh.scale.y || 1)); g.computeBoundingBox(); bb = g.boundingBox; }   /* a hung strip swings from its top edge: put that edge at y = 0 */
+  const w = Math.max(0.01, free === 'down' ? bb.max.y - bb.min.y : bb.max.x - bb.min.x);
+  if (g.type !== 'PlaneGeometry' && !(mesh.material && mesh.material.map) && g.attributes.uv) {   /* a plain triangle or shape: uv across it, so the hoist edge is u = 0 */
+    const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - bb.min.x) / Math.max(0.01, bb.max.x - bb.min.x), (pos.getY(i) - bb.min.y) / Math.max(0.01, bb.max.y - bb.min.y)); uv.needsUpdate = true;
+  }
+  const o = { width: w * Math.abs((free === 'down' ? mesh.scale.y : mesh.scale.x) || 1), free }; if (amp !== undefined) o.amp = amp; if (speed !== undefined) o.speed = speed;
+  mesh.material = windCloth(mesh.material.clone(), o);
+  mesh.userData.cloth = kind; mesh.userData.noBatch = true; return mesh;
 }

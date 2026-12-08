@@ -5,6 +5,7 @@
    Story people: person(). Background people: crowd(). North is -z. */
 import * as THREE from "three";
 import { windHang } from "../../../engine/rope-wind.js";
+import { flutter } from "../../../engine/cloth-wind.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
@@ -975,7 +976,7 @@ function port() {
   fp.position.set(MON.x + 6.6, 0, MON.z - 1.4);
   park.add(fp);
   wall(Q, MON.x + 6.6, MON.z - 1.4, 0.4, 0.4);
-  const flag = mesh(new THREE.PlaneGeometry(1.5, 0.9), solid(0x2a2a2a, 1), MON.x + 7.4, 8.2, MON.z - 1.4, park);   /* a plain dark cloth: the Jamaican flag has its own colours and is not guessed at */
+  const flag = mesh(new THREE.PlaneGeometry(1.5, 0.9), solid(0x2a2a2a, 1), MON.x + 7.4, 8.2, MON.z - 1.4, park); flutter(flag, { kind: 'flag' });   /* a plain dark cloth: the Jamaican flag has its own colours and is not guessed at */
   flag.visible = false;
   addTo(now, park, 0, 0);
   addTo(now, S.tufts(500, [-8, -14, 40, 4], { seed: 52, h: 0.26, tint: [0.85, 1.0, 0.6], clear: [[-3, -4, 16, 8]] }), 0, 0);

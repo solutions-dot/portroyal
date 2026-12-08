@@ -13,7 +13,7 @@ import { yardDog } from '../../../engine/dogs.js';
 import { batchStill } from '../../../engine/batch.js';
 import { car } from '../../../engine/cars.js';
 import { bikeHolder } from './props.js';
-import { louvreWindow, panelDoor, jamaicaFlag, fretValance, utilityPole, wire, solid, tradeSign } from './details.js';
+import { louvreWindow, panelDoor, jamaicaFlag, fretValance, utilityPole, wire, solid, tradeSign, buntingStrip } from './details.js';
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 const ROAD = 3.0, WALL_Z = 4.4;   /* the roadway is 6 m wide; the garden walls stand at 4.4 m from the middle; the player walks on the road and the pavements */
 
@@ -143,11 +143,7 @@ export function buildStreet(root) {
   for (let k = 0; k < poles.length - 1; k++) for (let w = 0; w < 3; w++) wireList.push(wire(g, poles[k].localToWorld(poles[k].userData.pts[w].clone()), poles[k + 1].localToWorld(poles[k + 1].userData.pts[w].clone()), 0.4));
   /* the bunting of July 1962 (Chapter 2) and the national flag on a pole (Chapter 3). A textured strip, as Kendal's; the colours are the flag's: black, gold and green */
   const bunting = new THREE.Group(); bunting.visible = false; g.add(bunting);
-  const bc2 = document.createElement('canvas'); bc2.width = 1024; bc2.height = 96; { const x = bc2.getContext('2d'), cols = ['#111111', '#fed100', '#009b3a'], sag = (u) => 8 + 22 * 4 * u * (1 - u);
-    x.strokeStyle = '#2b2b2b'; x.lineWidth = 3; x.beginPath(); for (let k = 0; k <= 64; k++) { const u = k / 64; k ? x.lineTo(u * 1024, sag(u)) : x.moveTo(0, sag(u)); } x.stroke();
-    for (let n = 0; n < 24; n++) { const u0 = (n + 0.15) / 24, u1 = (n + 0.85) / 24, um = (u0 + u1) / 2; x.fillStyle = cols[n % 3]; x.beginPath(); x.moveTo(u0 * 1024, sag(u0)); x.lineTo(u1 * 1024, sag(u1)); x.lineTo(um * 1024, sag(um) + 46); x.closePath(); x.fill(); } }
-  const btex = new THREE.CanvasTexture(bc2); btex.colorSpace = THREE.SRGBColorSpace;
-  for (const bx of [-15, -6, 4, 12.5]) { const strip = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.66), new THREE.MeshStandardMaterial({ map: btex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 })); strip.position.set(bx, 3.7, 0); strip.rotation.y = Math.PI / 2; bunting.add(strip); }
+  for (const bx of [-15, -6, 4, 12.5]) { const strip = buntingStrip(8.6, 0.66); strip.position.set(bx, 3.7, 0); strip.rotation.y = Math.PI / 2; bunting.add(strip); }   /* the shared strip (details.js), which sways in the breeze */
   const flagPole = jamaicaFlag(6.2, 1.5); flagPole.position.set(-21.4, 0, ROAD + 0.7); flagPole.visible = false; g.add(flagPole); wall(-21.6, ROAD + 0.5, -21.2, ROAD + 0.9);
   const flagWave = (t) => { if (flagPole.visible) flagPole.userData.flag.userData.wave(t); fireTick(t); };
   /* the bonfire of 6 August 1962 (chapter 6, at night): a stack of wood and a flickering fire with its own light, at the east end of the lane. Hidden otherwise. */
