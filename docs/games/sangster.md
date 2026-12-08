@@ -1,6 +1,6 @@
 # Sir Donald Sangster, 1967: the 48-day Prime Minister (planning and research)
 
-**Status: research and story options only (8 December 2026). No game folder yet.** The owner asked for a game about Jamaica's shortest-serving prime minister and for what we can find to build an interesting story. Nothing below is in a game yet. Every fact is marked **READ** (read at the source named) or **VERIFY** (a lead, not for dialogue or a journal page until checked, owner rule 3).
+**Status: research and story shape settled (8 December 2026). No game folder yet.** The owner asked for a game about Jamaica's shortest-serving prime minister and for what we can find to build an interesting story. Nothing below is in a game yet. Every fact is marked **READ** (read at the source named) or **VERIFY** (a lead, not for dialogue or a journal page until checked, owner rule 3).
 
 The game has two parts of the repo to build on: `docs/games/independence.md` (Sangster is already a real person in that game: he asked for the stadium lights to stay on, and chaired the committee for the Independence arrangements) and `games/_template/` (new games start there, `docs/NEW_GAME.md`).
 
@@ -53,32 +53,55 @@ The game has two parts of the repo to build on: `docs/games/independence.md` (Sa
 
 Smaller true details for look scenes: Bush Cottage at Newcastle (in the hills above Kingston, where the army has a camp), Vale Royal (the PM's residence), Jamaica House, the Montreal Neurological Institute, the Queen's knighthood that arrived four days before he died.
 
-## Story shapes to choose from
+## Owner decisions so far
 
-**A. "The Budget Day That Never Came" (recommended).** All ages, six chapters, told through a fictional child (a 12-year-old messenger or pen-and-paper "runner" at the Ministry of Finance, or a Munro-type schoolchild in St Elizabeth). The player carries the Budget papers, sees Sangster work, and is there when the budget is never read. The hook is the child's question, "Who will read it now?"
+All four on 8 December 2026, in answer to the planning questions:
 
-| Ch | Place and time | What happens |
-|---|---|---|
-| 1 | Black River, St Elizabeth, 1933 | A 21-year-old Sangster wins the Parochial Board seat. A flashback told by an old neighbour. Establishes who he is: the family tradition, sports, a dance. |
-| 2 | The Ministry of Finance, 1962 | The first Independence Budget, counted in pounds, shillings and pence (dollars came only on 8 September 1969, after his death). The messenger carries papers between rooms. Ties to Independence, 1962. |
-| 3 | Jamaica House, 1965 | Bustamante is ill. A child sees the quiet man doing three jobs. The Commonwealth conference comes to Kingston. |
-| 4 | The Election, 21 February 1967 | A thank-you motorcade, the win, the swearing-in. Gentle political tension, no villain. |
-| 5 | Bush Cottage and Montreal, March to April 1967 | The long wait. The knighthood. The vote at the sickbed. The country prays. |
-| 6 | Kingston Parish Church and National Heroes Park, 17 April 1967, then today | The funeral, then the $100 note and the airport in the player's hands. "Why do we not know him?" |
+- **Story shape: A, with a 48-day counter** ("A + 48-day counter"). The other two shapes are kept below as a record.
+- **The player is a young adult working at the Ministry of Finance, not a child** (owner: "a young adult at finance.. not a child"). Fictional, said so in the journal. Working name and gender still open.
+- **Sangster speaks, in short imagined everyday words** (rule 3, 16 November 2026). His words fit what the sources say of him: quiet, courteous, hard-working. The journal says they are imagined. Bustamante, Shearer and the others follow the same rule. No famous quote is invented.
+- **Mature 13+, with the hospital shown** (owner). The Montreal ward and the bedside may be shown. The standing Mature 13+ line (CLAUDE.md rule 4, "Bodies, no wounds") still applies: a person who is ill or dead is seen still, covered or at a distance; no close look at a body, no medical gore, and a coma is shown as a quiet room, not a procedure. The menu hides the game from the Kids profile (`engine/mature.js`).
 
-**B. "Forty-Eight Days."** The same material told as a countdown: one chapter per week, a short game of about 90 minutes, with a daily pulse of what the child sees in the capital. A tighter and more modern shape, but it gives the early life only as a few flashbacks.
+## The chosen shape: "Forty-Eight Days"
 
-**C. "The Vote."** A smaller game built only around 5 April 1967: the coma, the letter from Bustamante, the two ballots. A fictional party clerk counts votes. Good for older players, less suited to ages 6 and up.
+The game uses A's long arc and B's counter. Each chapter title card shows the day count of his 48 days where it applies (day 0 is the swearing-in on 22 February, day 48 is 11 April, the 48 days the sources count). Seven chapters, because the last six weeks are too full for one:
 
-**Recommendation:** A, with the 5 April vote as the climax of chapter 5, the 1962 budget (chapter 2) as the through-line, and B's "48 days" counter used on the chapter 4 and 5 title cards.
+| Ch | Place and time | What happens | Counter |
+|---|---|---|---|
+| 1 | Ministry of Finance, Kingston, mid 1962 | The player's first week as a junior clerk on the first Independence Budget, counted in pounds, shillings and pence (dollars came only on 8 September 1969). Meet Sangster, quiet and exact. A short flashback film, told by a senior clerk: Black River, 22 June 1933, a 21-year-old wins his seat on the parish board. | none |
+| 2 | Jamaica House, 1964 to 1965 | Bustamante is ill, then stricken again in January 1965. The player carries papers while Sangster takes on the PM's office, External Affairs and Defence as well as Finance. The Commonwealth conference comes to Kingston and he presides. | none |
+| 3 | A school and a party conference, 1966 | The quiet builder: a junior secondary school opening (**VERIFY** the World Bank claim of 60 schools first). The deputy leader vote of 26 November 1966, 808 votes to 303. Hartley Neita arrives as press secretary (a real person, **VERIFY** his role from the book). | none |
+| 4 | Election night and swearing-in, 21 and 22 February 1967 | The win, 33 seats to 20. Bustamante's cool greeting at Jamaica House. A hurried swearing-in. Lightbourne's walk-out, kept short and fair. Flags and bunting blow (rule 22). | Day 0 |
+| 5 | Newcastle, Vale Royal and Montreal, 18 to 20 March 1967 | He is taken ill while going over the 1967 to 1968 Budget. The house at Newcastle, then Vale Royal, then the flight on Monday 20 March. The Montreal Neurological Institute: a quiet ward, a still man, covered by a sheet to the chest at most, and the doctors at a distance. | Days 24 to 26 |
+| 6 | The vote, the knighthood, the death, 5 to 11 April 1967 | Wednesday 5 April: the party vote at Kingston, Tavares 12, Shearer 10, Lightbourne 8, then Shearer 16 to Tavares 15. Friday 7 April: the Queen's knighthood reaches Montreal. Tuesday 11 April, 12.45 pm: he dies. About four hours later Hugh Shearer is sworn in at Kingston. The Budget is never read by him. | Days 42 to 48 |
+| 7 | Kingston Parish Church, 17 April 1967, then today | The state funeral and burial in the George VI Memorial Park (now National Heroes Park). The trains and the lines of people. Then today: the $100 note, the airport at Montego Bay, and the question "Why do we not know him?" Dollars appear here, not before. | none |
 
-## Rules to carry over (owner rules 1 to 21)
+**Why this fits the rules**
+- The player is fictional and only runs errands and watches. The real events stay in the record (rule 3).
+- The vote is the game's one scene of public drama: a count, a tie that nearly happens, a leader chosen without the man.
+- Chapter 5's hospital is the one place the Mature line is tested. Keep it still and quiet.
+- The 48-day counter gives a child-sized, true shape: "he had only 48 days".
+
+**Open questions for the owner**
+1. The player's name, and whether the player is a young man or a young woman. (For Independence the owner chose a boy because other games have many girl characters, 8 December 2026. No such choice is recorded for this game.)
+2. Whether Hartley Neita should be a character. His biography is our best source, and he was Sangster's press secretary from 1965. He would say only imagined everyday words, flagged in the journal.
+3. Whether the funeral shows the open coffin at Kingston Parish Church (reports say about 100,000 people filed past; **VERIFY**). The Mature line says a body is shown only still, covered or at a distance, so a covered coffin at a distance is the default.
+4. Whether Montreal shows Sangster in the bed at all, or only the room. The answers above allow the bed. The default is the bed, seen still from the doorway.
+
+## The two shapes not chosen
+
+**B. "Forty-Eight Days" alone.** One chapter per week with a daily pulse. Too thin on his life before 1967.
+
+**C. "The Vote."** A small game about 5 April 1967 alone. Too narrow, and the vote is already the climax of chapter 6.
+
+## Rules to carry over (owner rules 1 to 22)
 
 - **Fictional protagonist, said so in the journal** (rule 3). Sangster, Bustamante, Shearer, Tavares, Lightbourne, Seaga and the Governor-General are real: they may say only sourced words or imagined everyday ones, and the journal says which (rule 3, 16 November 2026). Choose now whether Bustamante speaks. Independence already lets him speak.
-- **Death is told gently** (rule 4). Montreal is a hospital corridor, a telephone, a telegram, a silence. No body is shown. The funeral can show a coffin, covered, at a distance. This sits well within the all-ages line. **Mature 13+ is not needed.**
+- **Death is told gently, under the Mature 13+ line** (rule 4 and the owner decision above). The hospital and the bedside may be shown: still, quiet, covered or at a distance. No close look at a body, no medical gore. The funeral shows a covered coffin at a distance. The game sits under the Mature 13+ label and is hidden from the Kids profile. Language stays plain (rule 2).
 - **Do not stage the poisoning rumour.** It is journal "Dig deeper" at most, and only to say the medical reports answer it. VERIFY first.
 - **Political rivals are not villains.** Lightbourne walked out of the swearing-in and Bustamante greeted Sangster coldly on election night (both Observer 2013 and 2016, citing Neita). Show it as a hard family quarrel inside a party, in a line or two, and VERIFY against the book.
 - **Looks are close-up actions** (rule 13): a Budget file opened, the Queen's telegram read, the ballot paper held.
+- **Flags blow** (rule 22): the election night and funeral have flags and bunting, all through `flutter()` from `engine/cloth-wind.js`.
 - **The story-voice path, activities, skip X, standard talk camera** (rules 17 to 20) all come from `games/_template/`. No game-specific copies (rule 10).
 - **Real places need real sources** (rule 3): Bush Cottage, Vale Royal, Jamaica House, Kingston Parish Church and the George VI Memorial Park are real buildings. Before modelling, find photographs (NLJ, Gleaner, JIS) and note the stand-ins.
 
