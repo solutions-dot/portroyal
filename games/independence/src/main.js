@@ -56,7 +56,7 @@ const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
 let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left: the chapter and the step in it, so Start becomes Continue */
 let progress = () => null;   /* set once the story exists */
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress() })); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), board })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light ---------- */
@@ -105,12 +105,8 @@ function setPlace(pl) {
   for (const [k, L] of Object.entries(LIFES)) for (const n of L.people) n.m.visible = k === pl && lifeOn;   /* each place's background people show only there */
 }
 const here = () => PLACES[place];
-const board = [];   /* what the Hopes and worries board shows: two lines for each person who has told you theirs */
-function renderBoard() {
-  const b = $('rboard'); b.hidden = !board.length; if (b.hidden) return;
-  b.replaceChildren(); const h = document.createElement('b'); h.textContent = 'Hopes and worries'; b.append(h);
-  for (const c of board.slice(-6)) { const p = document.createElement('p'); p.textContent = c; b.append(p); }
-}
+const board = [];   /* a hope and a worry for each person who has told you theirs, in the talk itself: kept quietly (no panel) for the night at the stadium */
+try { const d = JSON.parse(localStorage.getItem('independence-save-v1') || 'null'); if (d && Array.isArray(d.board)) board.push(...d.board.filter((x) => typeof x === 'string').slice(0, 40)); } catch (e) { /* no storage: play on */ }
 /* the lane in each chapter: bare in July, hung with bunting once Roy has printed it, with the flag on its pole once it is painted */
 function dress(ch, k = 0) { LANE.reveal.bunting(ch >= 3 || k >= 2 ? 1 : 0); LANE.reveal.flag(k >= 3 ? 1 : 0); }
 /* ---------- background life (engine/ambient.js): children play at the east end of the lane, two neighbours chat on a step ---------- */
@@ -399,7 +395,7 @@ function startTalk(n) {
   if (t && t.kind === 'story') { lines = linesFor(id); story = true; }
   else { const fl = (stage >= 70 && stage < 80 && FLAVOUR7[id]) || FLAVOUR[id], text = (t && t.line) || fl[0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
-  dialogue(c.who, lines, () => { if (story) { if (HOPES[id] && !board.includes(HOPES[id][0])) { board.push(...HOPES[id]); renderBoard(); } STORY.done(id); save(); } },
+  dialogue(c.who, lines, () => { if (story) { if (HOPES[id] && !board.includes(HOPES[id][0])) board.push(...HOPES[id]); STORY.done(id); save(); } },   /* the talk itself says the hope and the worry; the board only remembers them for the night at the stadium */
     () => { talking = null; busy = false; TC.end(); DC.end(); },
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
@@ -412,7 +408,7 @@ const END = [15, 24, 35, 46, 51, 64, 73, 85];
 const STARTS = [null, startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, startChapter7, startChapter8];
 function showChapters() { chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); }, toggle: () => {}, erase }); }
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { board.length = 0; renderBoard(); place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
+function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
 function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); }   /* the town centre */
 function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
 /* chapters 4 to 8 need the people and clips only they use: they are loaded in a quiet moment after the first place, and awaited here (usually long arrived) */
