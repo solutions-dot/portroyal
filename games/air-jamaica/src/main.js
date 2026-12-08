@@ -40,6 +40,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
+import { drawCopies } from '../../../engine/copies.js';
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
@@ -208,6 +209,7 @@ async function buildWorld(id, animationsReady) {
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
   mergePlace(Q);
+  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];

@@ -101,7 +101,7 @@ export function placeKeeper({ places, ensure, renderer, camera, scene, current =
     ready(ids) { for (const id of new Set(ids)) { if (readied.has(id)) continue; readied.add(id); work(async () => { const P = await ensure(id); if (P && P.group && !P.group.visible) await warm(renderer, P.group, camera, scene); }); } },
     tidy(keepIds) { const keep = new Set(keepIds); for (const [id, P] of Object.entries(places)) if (P && P.group && !keep.has(id) && id !== current() && !P.group.visible) { release(P.group, scene); readied.delete(id); } },
     /* drop(keep): unload every built place not in keep, not current and not shown (unload above), then let the game forget it. Only with forget. */
-    drop(keepIds) { if (!forget) return; const keep = new Set(keepIds); for (const [id, P] of Object.entries(places)) if (P && P.group && P.populated && !keep.has(id) && id !== current() && !P.group.visible) { unload(P.group, scene); readied.delete(id); forget(id); } },   /* only a place that has finished filling: one still being peopled would keep adding people to a place already gone */
+    drop(keepIds) { if (!forget) return; const keep = new Set(keepIds); for (const [id, P] of Object.entries(places)) if (P && P.group && P.populated && !keep.has(id) && id !== current() && !P.group.visible) { unload(P.group, scene); readied.delete(id); forget(id, P); } },   /* only a place that has finished filling: one still being peopled would keep adding people to a place already gone */
     background(order, gap = 400) { if (bg) return; bg = true; const step = () => { const id = order().find((k) => !places[k] || !places[k].populated); if (id) work(async () => { await ensure(id); await new Promise((r) => setTimeout(r, gap)); step(); }); }; step(); },
   };
 }

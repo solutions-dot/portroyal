@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
-import { model, onLoadFail } from '../../../engine/loader.js';
+import { model, queued, onLoadFail } from '../../../engine/loader.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
@@ -114,8 +114,9 @@ const BG_SPEC = {
     { id: 'wt4', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.02, at: [18, -5.8], spec: { kind: 'watch', at: [18, 0], react: ['Point'] } },
   ] },
 };
-function makeLife(byBase) {
+function makeLife(byBase, places = Object.keys(BG_SPEC)) {
   for (const [pl, sp] of Object.entries(BG_SPEC)) {
+    if (!places.includes(pl)) continue;
     const life = createAmbient({ walls: sp.walls(), bounds: sp.bounds, blocked: () => false, keepOff: () => [], seed: pl.length * 7 + 3, phone: false }), people = [];
     for (const w of sp.who) {
       const m = makeBody(cloneBody(byBase[w.base].scene)); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]);
@@ -385,6 +386,7 @@ const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
 const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 63 && !!STEPS[p.stage];
 function resumeFrom(p) {
   const st = NEXT_AFTER[p.stage] || p.stage, ch = chapterOfStage(st);
+  if (ch > 1 && !restDone) return whenRest(() => resumeFrom(p));   /* a later chapter: its people first (the loading below) */
   [null, startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6][ch]();
   if (st === CHAPTERS[ch - 1].first && !(st === p.stage && begun(p))) return;
   if (STEPS[st].wait) { if (ch === 3) placeWinnie(); setStage(st); return; }   /* a timed scene: play it again */
@@ -395,7 +397,8 @@ function resumeFrom(p) {
 }
 /* Chapter 3 after the run: Winnie is already at Parade, and so are you */
 function placeWinnie() { const w = P.winnie3; if (w) { w.x = 29; w.m.position.x = 29; w.running = false; animate(w.m, 'Idle'); } state.x = 25.5; state.z = 0; }
-function startChapter2() {
+function startChapter2() { whenRest(chapter2Now); }
+function chapter2Now() {
   closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
@@ -412,10 +415,12 @@ function setCast(ch) {
 }
 /* put everyone back where the cast list first has them (dev tests use this after trying each chapter) */
 function resetCast() { for (const p of Object.values(P)) { const c = CAST[p.id]; p.place = c.place || 'yard'; p.x = c.at[0]; p.z = c.at[1]; p.m.position.set(c.at[0], 0, c.at[1]); p.m.rotation.y = c.face || 0; } }
-function startChapter5() {
+function startChapter5() { whenRest(chapter5Now); }
+function chapter5Now() {
   closeAll(); setCast(5); setLight('morning'); Y.setNews(true); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50);
 }
-function startChapter6() {
+function startChapter6() { whenRest(chapter6Now); }
+function chapter6Now() {
   closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); resetRipple(); setStage(60);
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
@@ -441,7 +446,8 @@ function chapterEnd5() {
 function chapterEnd6() {
   setTimeout(() => card('Mr Brown, 1970 is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
 }
-function startChapter4() {
+function startChapter4() { whenRest(chapter4Now); }
+function chapter4Now() {
   closeAll(); setCast(4); setPlace('parade'); setDusk(true); showLitter(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
 }
 function runSort() {
@@ -458,7 +464,8 @@ async function duskLook() {
 function chapterEnd4() {
   setTimeout(() => card('Chapter 4 is finished!', ['Nobody saw it. Everybody has a story.', 'Now it is morning, and the story is in print.'], [['Chapter 5: The Morning Paper', startChapter5], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
-function startChapter3() {
+function startChapter3() { whenRest(chapter3Now); }
+function chapter3Now() {
   closeAll(); setCast(3); setLight('noon'); setPlace('parade'); showLitter(false); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
 }
 function chapterEnd3() {
@@ -481,14 +488,38 @@ addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button
 const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];   /* the crowd's own children keep Selassie's clothes; only Winnie and the two boys in the school yard wear the school shirt (mb_schoolboy70) */
 const CROWD_BASES = ['sel_crowdman66_crowd', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdwoman66_crowd', 'sel_crowdwoman66_b_crowd', 'sel_crowdwoman66_c_crowd', 'sel_crowdwoman66_d_crowd'];   /* eight different people from Selassie's crowd, each with their own clothes */
 const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...CROWD_BASES, ...BG_KIDS, 'mb_schoolboy70_crowd', 'mb_schoolboy70_b_crowd'])];
-Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_radio'), model('mb_bike'), ...BASES.map((b) => model(b))]).then(([anims, vult, cof, rad, bik, ...bodies]) => {
+/* Before Start only the title's people (the Parade watchers) and chapter 1's (the yard: Winnie, Miss Lyn, Granny Ivy and the children) are loaded: the
+   lane's people, the running crowd and the neighbours at their doors come once the title is up (engine/loader.js queued), and a later chapter waits for
+   them (whenRest). About half of the 13.5 MB that came before Start (7 December 2026). Dev tests, shots and the autoplayer load everything first, as before. */
+const ALL_FIRST = DEV && /[?&](test|shot|auto)\b/.test(location.search);
+const FIRST_BASES = ALL_FIRST ? BASES : [...new Set([...['winnie', 'lyn', 'ivy'].map((id) => CAST[id].base), ...BG_SPEC.yard.who.map((w) => w.base), ...BG_SPEC.parade.who.map((w) => w.base)])];
+const REST_BASES = BASES.filter((b) => !FIRST_BASES.includes(b));
+const byBase = {}, placed = new Set();
+let restDone = false, restReady = null;
+function placeLoaded() {   /* everyone whose body is here and who is not yet in the scene */
+  for (const id of Object.keys(CAST)) if (!placed.has(id) && byBase[CAST[id].base]) { addPerson(id, byBase[CAST[id].base]); placed.add(id); }
+  const lifeNow = Object.keys(BG_SPEC).filter((pl) => !LIFE[pl] && BG_SPEC[pl].who.every((w) => byBase[w.base]));
+  if (lifeNow.length) makeLife(byBase, lifeNow);
+  if (!crowd && [...CROWD_BASES, ...BG_KIDS].every((b) => byBase[b])) { makeCrowd(byBase); makeDoorFolk(byBase); }
+  SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
+}
+function loadRest() {
+  if (!restReady) restReady = Promise.all(REST_BASES.map((b) => queued(b, 1).then((g) => { byBase[b] = g; }))).then(() => { placeLoaded(); restDone = true; });
+  return restReady;
+}
+/* run fn now if the later people are here, or once they are (a short "Loading" note meanwhile) */
+function whenRest(fn) {
+  if (restDone || !REST_BASES.length) { restDone = true; return fn(); }
+  toast('Loading', 4000); loadRest().then(fn).catch((e) => { console.error(e); card('This chapter could not load', ['Check your connection and try again.'], [['Try again', () => whenRest(fn)], ['Chapters', showChapters]]); });
+}
+Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_radio'), model('mb_bike'), ...FIRST_BASES.map((b) => model(b))]).then(([anims, vult, cof, rad, bik, ...bodies]) => {
   setCrowModel(vult.scene); setPropModels({ coffin: cof.scene, radio: rad.scene, bike: bik.scene });   /* the real vulture, coffin, radio and bicycle (CC BY models, src/props.js) */
   loadClips(anims);
-  const byBase = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
-  for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
-  makeCrowd(byBase); makeLife(byBase); makeDoorFolk(byBase); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
+  FIRST_BASES.forEach((b, i) => { byBase[b] = bodies[i]; });
+  placeLoaded(); if (!REST_BASES.length) restDone = true;
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { TITLE.on = true; setPlace('parade'); setLight('noon'); PAR.reveal.tale(0.4); }   /* (dev tests, shots and the autoplayer keep the yard) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  if (!restDone) loadRest().catch((e) => console.warn('later people', e));   /* the later chapters' people, one or two at a time while the title is up */
   releaseCars();   /* the four real cars come now, while the title is on screen (engine/carmodels.js holdCars): Start did not wait for them */
   if (DEV) { window.__mb = { setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};

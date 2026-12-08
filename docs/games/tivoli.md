@@ -609,3 +609,7 @@ Opening chapter 5 from the Chapters list on a fresh load left the title screen's
 - **A bench pair shook from a distance**: `engine/ambient.js` put sitters back on their standing spot every frame while the body step that seats them runs only every few frames beyond the nearest tier. Fixed in the engine for every game.
 - **The window scene's last shot** (curtains closing, 37 s on) keeps its firing and movement up to 43 s: before, people stopped firing at 40 s while the sound went on.
 - **The waterfront film's deck** no longer overlaps its sea wall (two tops at the same height flickered at the edge); the rail is longer and has a post at every metre-pair.
+
+## Loading and drawing less (8 December 2026)
+
+The bake (`games/tivoli/src/bake.js`) buckets scenery by how a material looks (`lookKey` in `engine/batch.js`), so the clones `settleFights` makes for settled faces join their bucket again, and the 39 electric wires are one `LineSegments` in `street.js`. Draw calls, phone size, headless: the street 235 to 86, Back-o-Wall (chapter 1) 402 to 221, geometries there 531 to 198. Screenshots match main. See `docs/ENGINE.md`, "Load and draw less".

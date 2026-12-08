@@ -15,3 +15,6 @@ export function laterClips(when = 1) {
   const p = queued('anims_later', when).then((g) => { loadClips(g); });   /* asked again sooner: the same file moves up the line, the same promise */
   return (laterP = laterP || p);
 }
+
+/* every clip a game ships, from anim-clips.json as a plain list or as { start, later } (the dev checks compare clip names against it) */
+export const clipNames = (j) => (Array.isArray(j) ? j : [...(j.start || []), ...(j.later || [])]);

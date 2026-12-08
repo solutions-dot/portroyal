@@ -7,6 +7,7 @@ import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
 import { checkAll, reachIssues, CHECKS } from "../../../engine/checks.js";
 import ANIM_CLIPS from "../anim-clips.json";
+import { clipNames } from "../../../engine/laterclips.js";
 import {
   auditPlace,
   auditCloth,
@@ -377,7 +378,7 @@ export async function dev(A) {
   }
   const test = q.get("test");
   /* every clip a body plays anywhere in the game: idles, work, reactions, walks, chats, seats, and the talk clips the story uses */
-  const SHIPPED = new Set(ANIM_CLIPS);
+  const SHIPPED = new Set(clipNames(ANIM_CLIPS));
   function playedClips(base) {
     const out = new Set();
     for (const Q of Object.values(worlds))

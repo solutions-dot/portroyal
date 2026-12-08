@@ -27,6 +27,14 @@ function look(m) {
   if (m.emissive) s += '|e' + m.emissive.getHexString(); if (m.specular) s += '|s' + m.specular.getHexString(); if (m.normalScale) s += '|n' + m.normalScale.x + ',' + m.normalScale.y;
   return s;
 }
+/* lookKey(m, withOffset): a fingerprint of a material in every setting, its colour too: two materials with one key draw the same picture, so a game may merge the
+   meshes that carry them (Tivoli's bake.js). settleFights copies a material for every face it lifts, so a place had hundreds of materials that were all alike;
+   withOffset false leaves out the polygon offset, to find what a copy was made from. A custom shader keeps its own key (its identity). */
+export function lookKey(m, withOffset = true) {
+  const l = look(m); if (l === null) return 'own:' + m.uuid; if (withOffset) return l + '|c' + m.color.getHexString();
+  let s = m.type; for (const k of TEX) s += '|' + (m[k] ? m[k].uuid : ''); for (const k of NUM) if (m[k] !== undefined && !/^polygonOffset/.test(k)) s += '|' + m[k]; for (const k of BOOL) if (m[k] !== undefined && k !== 'polygonOffset') s += m[k] ? 1 : 0;
+  if (m.emissive) s += '|e' + m.emissive.getHexString(); if (m.specular) s += '|s' + m.specular.getHexString(); if (m.normalScale) s += '|n' + m.normalScale.x + ',' + m.normalScale.y; return s + '|c' + m.color.getHexString();
+}
 /* what a watched material is now: if any of it changes, its group splits */
 /* what a watched material is now, as plain values compared in place every frame (no strings: building one per material per frame cost Windrush
    70 ms in 6 s, and its garbage): colour, emissive, the numbers and switches look() reads, and the textures by reference. If any changes, its group splits. */

@@ -147,6 +147,9 @@ function scene(Q, { deck = false, later = false } = {}) {
   for (const dx of [-0.5, 0.5]) clutter.push(add(Q, P.chock(), mainWX + dx * 1.3, APRON.plane.z + G0.mainZ + 0.9, 0, 0));
   for (const [x, z] of [[6.0, 14.5], [17.0, 14.5], [-14.5, -1.4], [3.5, -2.2]]) clutter.push(add(Q, P.cone(), x, z, 0, 0));
   for (const o of clutter) if (o) P.dynamic(o);   /* left unmarked, the place's merge would freeze them where they stand */
+  /* the jets, the steps and the ground gear are many plain pieces the game only moves, opens, shows and hides: drawn together, one draw call per material
+     (engine/copies.js drawCopies, called by main.js once the place is merged; about 210 draw calls on the apron, 7 December 2026) */
+  Q.copies = [jet, shut, Q.props.plane2, steps, ...clutter].filter(Boolean);
   /* the first flight (content.js FILMS.takeoff): the crew wave, the steps are pulled away, the DC-8 taxis west, turns out to the runway at
      z -83, rolls east and lifts off. keys: [time, x, z, yaw, height, pitch]; the plane's yaw is its heading (west is pi, north is pi/2, east is 0). */
   const smooth = (k) => k * k * (3 - 2 * k);
