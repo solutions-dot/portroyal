@@ -89,3 +89,11 @@ All objects are built in code (a lathe disc for a coin, a textured quad for a no
 7. A 1962 radio, a 1963 television, a decorated float, bells and tin cans (the press and type cases come from Garvey's print shop).
 
 Everything else is reused or recoloured. Before any building starts: the owner chooses the Scout photograph source; the leaders' faces and the stadium need pictures from the NLJ digital collection.
+
+## 7. Added on 9 December 2026 for chapters 4 to 8 (stand-ins, to be replaced)
+
+- **People:** Winston (`sel_boy66_c_crowd`, from Selassie 1966), the Scout leader (`sel_crowdman66_b_crowd`), Miss Campbell (`sel_crowdwoman66_crowd`), Grandpa Trevor in 2027 (`elderman2025`, from Hurricane Melissa) and two girls of 2027 (`girl_small`, Hurricane Melissa). All of them are packed copies already used elsewhere. **Stand-ins:** the Scout uniform (Cliff and the leader wear plain shirts), the school uniforms of 1962 and the clothes of 2027.
+- **The National Stadium** (`src/stadium.js`): a general oval of cinder track, four stepped stands of boxes, an instanced crowd, a roofed main stand with a Royal Box (seven shapes, no real faces), four floodlight masts, a flagstaff carrying a Union Jack and the Jamaican flag, and fireworks (`engine/fireworks.js`). It is not copied from the real stadium: its plans and photographs are still to be read (rule 3).
+- **The school** (`src/school.js`): a long board school with a veranda, a bell post, a flagpole, a trestle table, a planting spot and, in 2027, new paint, a covered court, a great blue mahoe and a plaque. General, not a real school.
+- **Props drawn for the game:** the ticket (words from the National Library of Jamaica's ticket, number 12956), the five-shilling note, the dollar note and coins on the print shop's sill, the plaque, a television cabinet, the bonfire. The notes and coins are plain stand-ins.
+- **Sound:** the anthem recording is the owner's (instrumental, both verses, 109 s; verse 2 starts at 49.7 s); the look sounds `cheer`, `fire`, `dig`, `boom` and `flag` are made in code (`engine/look-sounds.js`).

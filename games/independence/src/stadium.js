@@ -90,7 +90,7 @@ export function buildStadium(root) {
     for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.1), lampMat); l.position.set(-1.2 + b * 0.8, 24.5 - 0.7 + a * 0.7, 0.28); bank.add(l); } masts.push(m); }
   const lampLight = new THREE.PointLight(0xfff0d8, 0, 120, 1.4); lampLight.position.set(0, 20, 6); g.add(lampLight);
   /* the flagstaff on the field, in front of the main stand: the Union Jack comes down it and the black, green and gold goes up (chapter 5) */
-  const POLE_Z = 9.0, H = 11;
+  const POLE_Z = 9.0, H = 9.5;
   const pole = new THREE.Group(); pole.position.set(0, 0, POLE_Z); g.add(pole);
   box(0.12, H, 0.12, 0, H / 2, 0, solid(0xe8e8e8, 0.4, { metalness: 0.5 }), pole); const ball = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), solid(0xd9b64a, 0.4, { metalness: 0.7 })); ball.position.y = H + 0.1; pole.add(ball);
   box(2.4, 0.2, 2.4, 0, 0.1, 0, solid(0xcfc9bb, 0.9), pole);
@@ -98,12 +98,12 @@ export function buildStadium(root) {
   const clothU = unionJackFlag(1, clothW).userData.flag, clothJ = jamaicaFlag(1, clothW).userData.flag;   /* only their cloths are used: both ride the one flagstaff */
   for (const c of [clothU, clothJ]) { c.position.set(clothW / 2 + 0.08, 0.6, 0); pole.add(c); }
   const spot = new THREE.PointLight(0xfff4e0, 0, 16, 1.3); spot.position.set(0, H - 1.5, POLE_Z + 4); g.add(spot);   /* the only light in the dark minute: on the flag */
-  const fire = createFireworks({ seed: 9, bursts: 9, sparks: 44, size: 1.6, speed: 11 }); fire.group.position.set(0, 0, 0); g.add(fire.group);
+  const fire = createFireworks({ seed: 9, bursts: 9, sparks: 56, size: 2.7, speed: 14 }); fire.group.position.set(0, 0, 0); g.add(fire.group);
   /* what a film moves */
   const reveal = { bunting: () => {}, flag: () => {}, radio: () => {}, paper: () => {},
     union: (k) => { clothU.visible = k > 0.001; clothU.position.y = 0.6 + (H - 1.3) * k; },   /* 1 at the top, 0 at the foot */
     jamaica: (k) => { clothJ.visible = k > 0.001; clothJ.position.y = 0.6 + (H - 1.3) * k; },
-    lamps: (k) => { lampMat.emissiveIntensity = 2.2 * k; lampLight.intensity = 3.2 * k; },
+    lamps: (k) => { lampMat.emissiveIntensity = 2.2 * k; lampLight.intensity = 7.0 * k; },
     spot: (k) => { spot.intensity = 3.0 * k; },
     crowd: (k) => place(k),
     fireworks: (on) => fire.show(on) };

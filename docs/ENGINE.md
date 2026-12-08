@@ -1263,3 +1263,8 @@ Owner: "all games show the goal in a thin line beside the flag on a desktop", th
 
 ### Pavements (owner, 8 December 2026: "other games need sidewalk texture too")
 `pavementTex(length, width)` in `engine/ground.js` gives paving slabs (1.2 m slabs, joints, speckle, stains, cracks) for a pavement of that size in metres. Use it for every pavement, never a flat colour. Used now by Independence (home street and town), Mr Brown, Windrush and Wax and Bass (`pavement()` in `scenery.js`, and the lane pavement), and Eventide's street. Tivoli's paving has its own texture (`TX.paving`); Garvey, Selassie and the others still to be checked for flat pavements.
+
+
+## Fireworks (9 December 2026)
+
+`engine/fireworks.js`: `createFireworks({ seed, colours, bursts, sparks, size, life, speed })` returns `{ group, launch(x, y, z, colour?), tick(t), show(on) }`. One additive `THREE.Points` holds every spark of every burst, so a whole sky is one draw call and costs nothing to shade. The game adds `group`, calls `tick(seconds)` every frame, and `launch` for each burst. First used by Independence, 1962, over the National Stadium (`games/independence/src/stadium.js`). Look sounds `cheer`, `fire`, `dig`, `boom` and `flag` were added to `engine/look-sounds.js` with it.

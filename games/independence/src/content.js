@@ -306,7 +306,7 @@ export const STEPS = {
   82: { goal: 'Look at the plaque at the foot of the tree.', needs: { do: ['plaque'] }, next: 83 },
   83: { goal: 'Ask Grandpa about the news.', needs: { talk: ['oldtrev'] }, next: 84 },
   84: { goal: 'Sing with the school.', needs: { do: ['sings'] }, next: 85 },
-  85: { goal: 'The end. Thank you for playing.', wait: true, end: true },
+  85: { goal: 'The story is told: thank you for playing.', wait: true, end: true },
 };
 
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the thing moves;
@@ -347,8 +347,8 @@ export const LOOKS = {
     say: ['Trevor squeezes to the rail. In the main stand, the Royal Box is full.', 'Two men in good suits talk low and fast, just behind him.', 'The programme says the lights go out for one minute. One man asks: could they stay on?', 'The other, the committee chairman, will not hear of it.', '"If we can\'t trust our people with one minute without lights, we will never be able to trust them to take on Independence."'],
     lines: ['Lance Neita tells this in the Gleaner. The two men are Donald Sangster and Theodore Sealy. That Trevor overhears them is made up.'], page: 'lights' },
   /* the midnight film: its lines are made when it plays (main.js midnightLines), from the hopes and worries Trevor kept */
-  midnight: { bed: 'dusk', sound: 'wind', view: { p: [-1.6, 1.5, 17.6], look: [0, 5.4, 9.0], fov: 54 }, act: 70, line: 4.2, say: [], lines: [], page: 'midnight' },
-  plant: { label: 'Plant the blue mahoe', sound: 'dig', view: { p: [4.5, 1.45, 3.6], look: [6.8, 0.95, 1.6], fov: 40 }, act: 11, line: 3.8,
+  midnight: { bed: 'dusk', sound: 'wind', view: { p: [-1.6, 1.5, 17.6], look: [0, 5.0, 9.0], fov: 62 }, act: 70, line: 4.2, say: [], lines: [], page: 'midnight' },
+  plant: { label: 'Plant the blue mahoe', sound: 'dig', view: { p: [9.4, 1.5, 2.3], look: [0.8, 2.3, 2.8], fov: 50 }, act: 11, line: 3.8,
     say: ['Miss Campbell hands Trevor a small blue mahoe. The whole school watches.', 'The flag goes up the pole. Everyone sings the new anthem, a little out of tune.', 'Trevor pats the earth round the roots. Then come the biscuits, the drinks and the souvenir mug.'],
     lines: ['Every schoolchild in Jamaica was asked to gather at school on Monday, 6 August, for a flag, the anthem, a tree and a treat. The blue mahoe is the national tree.'], page: 'school', cast: [{ who: 'teacher', clip: 'Clap', line: 1 }] },
   bonfire: { label: 'Watch the bonfire', bed: 'dusk', sound: 'fire', view: { p: [8.4, 1.55, 1.6], look: [15.6, 1.6, 0.0], fov: 46 }, act: 11, line: 3.8,
