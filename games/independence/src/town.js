@@ -128,7 +128,7 @@ export function buildTown(root) {
     box(0.46, 0.02, 0.02, 0, 0.055, 0.04, wood, board); for (const sx of [-0.2, 0.2]) box(0.025, 0.3, 0.025, sx, 0.2, -0.05, wood, board).rotation.x = -0.3; paintBoard(0); board.userData.paint = paintBoard; }
   let paintAt = -1;
   const reveal = { bunting: () => {}, flag: () => {}, radio: P.radio, paper: () => {},
-    gleaner: (k) => { gleaner.visible = k < 1.5; const e = ease(clamp01(k * 1.4)); page.rotation.x = -Math.PI / 2 + (Math.PI / 2 - 0.3) * e; gleaner.position.z = sillZ - 0.05 + 0.18 * (1 - e); gleaner.position.y = sillY + 0.002; },
+    gleaner: (k) => { gleaner.visible = k < 1.5; const e = ease(clamp01(k * 1.4)); page.rotation.x = -0.15; page.scale.y = 0.3 + 0.7 * e; gleaner.position.z = sillZ + 0.02; gleaner.position.y = sillY + 0.002; },
     press: (k) => { press.visible = k < 1.5; const { platen, lever, sheet } = press.userData.parts, down = ease(clamp01(k / 0.35)) * (1 - ease(clamp01((k - 0.55) / 0.2)));
       platen.position.y = 0.34 - 0.255 * down; lever.rotation.x = 0.7 * down; sheet.visible = k > 0.58; sheet.position.z = 0.16 * ease(clamp01((k - 0.7) / 0.3)); sheet.position.y = 0.078 + 0.01 * ease(clamp01((k - 0.7) / 0.3)); },
     flagboard: (k) => { board.visible = k < 1.5; const q = Math.round(k * 40) / 40; if (q !== paintAt) { paintAt = q; paintBoard(q); } },
