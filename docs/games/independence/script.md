@@ -12,7 +12,8 @@ The big idea for the story: **independence was made in a rush, by people who arg
 
 ## The chapters, with their pictures
 
-### 1. The Paper on the Gate (Kingston lane, July 1962)
+### 1. The Paper on the Gate (a middle-class Kingston street, July 1962)
+> **Places (owner, 8 December 2026):** the story uses a home street, a downtown town centre and a lower-class yard. Where this file says "lane", read the place named in `docs/games/independence.md`, "Two Kingstons". Uncle Roy's shop is the printery downtown.
 - **Opening cinematic:** dawn on the lane. A paper boy throws the Gleaner over the gate. The headline is the anthem, chosen 19 July [R]. Radio Jamaica crackles in every yard; there is no television yet [R]. Camera glides yard to yard past the neighbours' radios.
 - **Play (about 5 minutes):** carry the paper to Grandma through the yard, where three neighbours are arguing gently over the Federation vote that still divides the lane. Mr Dacres rang his bell in 1961; Miss Ivy never forgave the result. Trevor keeps a **hope** and a **worry** from them.
 - **Dialogue** (plain, fictional neighbours): Mr Dacres: "I rang that bell till my arm hurt." Miss Ivy: "And now we are alone, Mr Dacres." Grandma: "Alone is not the same as lost."
