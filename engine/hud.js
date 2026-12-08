@@ -147,7 +147,7 @@ function goalBanner(goalId, toastId, buttonId) {
   const pulse = () => { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); };
   {
     const ls = document.createElement('style');
-    ls.textContent = '#goalline{position:fixed;z-index:40;pointer-events:none;box-sizing:border-box;height:30px;line-height:30px;padding:0 14px;border-radius:8px;background:rgba(16,34,43,.78);color:#f6ecd6;font:600 .92rem/30px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.28)}#goalline[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalline{visibility:hidden}';
+    ls.textContent = '#goalline{position:fixed;z-index:40;pointer-events:none;box-sizing:border-box;height:30px;line-height:30px;padding:0 14px;border-radius:8px;background:rgba(16,34,43,.78);color:#f6ecd6;font:600 .92rem/30px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.28)}#goalline.two{text-wrap:balance;height:auto;max-height:44px;padding:3px 12px;font-size:.8rem;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#goalline[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalline{visibility:hidden}';
     document.head.appendChild(ls);
     const line = document.createElement('div'); line.id = 'goalline'; line.hidden = true; line.setAttribute('aria-hidden', 'true'); document.body.appendChild(line);   /* the flag's own aria-label is what a screen reader reads */
     const linePlace = () => {
@@ -156,8 +156,12 @@ function goalBanner(goalId, toastId, buttonId) {
       const jb = document.getElementById('jbtn'), grp = jb && jb.parentElement, kids = grp && grp !== document.body ? [...grp.children].filter((e) => e !== g && e.getBoundingClientRect().width > 4 && getComputedStyle(e).visibility !== 'hidden') : [];
       const right = kids.length ? Math.min(...kids.map((e) => e.getBoundingClientRect().left)) : innerWidth * 0.6, left = gr.right + 10;
       if (line.textContent !== text) line.textContent = text;
-      if (right - left >= 120) { line.style.left = Math.round(left) + 'px'; line.style.top = Math.round(gr.top + (gr.height - 30) / 2) + 'px'; line.style.maxWidth = Math.round(right - left - 16) + 'px'; }   /* beside the flag */
-      else { const rowBottom = Math.max(gr.bottom, ...kids.map((e) => e.getBoundingClientRect().bottom)); line.style.left = Math.round(gr.left) + 'px'; line.style.top = Math.round(rowBottom + 6) + 'px'; line.style.maxWidth = Math.round(innerWidth - gr.left * 2) + 'px'; }   /* a narrow screen: the buttons leave no room beside the flag, so the line sits just under the row */
+      const beside = right - left >= 120;
+      if (beside) { line.style.left = Math.round(left) + 'px'; line.style.maxWidth = Math.round(right - left - 16) + 'px'; }   /* beside the flag */
+      else { line.style.left = Math.round(gr.left) + 'px'; line.style.maxWidth = Math.round(innerWidth - gr.left * 2) + 'px'; }   /* a narrow screen: the buttons leave no room beside the flag, so the line sits just under the row */
+      line.hidden = false; line.classList.remove('two'); if (line.scrollWidth > line.clientWidth + 1) line.classList.add('two');   /* a goal too long for one line wraps to two smaller lines (owner, 8 December 2026), never cut off */
+      if (beside) line.style.top = Math.round(gr.top + (gr.height - line.offsetHeight) / 2) + 'px';
+      else { const rowBottom = Math.max(gr.bottom, ...kids.map((e) => e.getBoundingClientRect().bottom)); line.style.top = Math.round(rowBottom + 6) + 'px'; }
       line.hidden = false;
     };
     let seen = (g.textContent || '').trim();
