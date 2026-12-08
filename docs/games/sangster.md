@@ -161,6 +161,21 @@ These need a fix in `tools/people/outfit.py` (rule 10), which would rebuild the 
 
 **Building in a cloud session (what worked on 8 December 2026):** `python3 -m venv` then `pip install bpy==5.3.0` (about 430 MB); download the MPFB extension (`extensions.blender.org`, id `mpfb`, version 2.0.18) and unzip it into `~/.config/blender/5.3/extensions/user_default/mpfb`; fetch the three eye files the builder reads from `raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/eyes/` (`low-poly/low-poly.mhclo`, `low-poly/low-poly.obj` and `materials/brown.mhmat`, plus `materials/brown_eye.png`), because the full MakeHuman repository cannot be cloned there. Then `MAKEHUMAN=<dir>/makehuman NPC_OUT=<out>/ python3 tools/garvey/era.py "$(cat tools/sangster/people/sangster1967.json)"`.
 
+## His own voice: the 1967 victory interview (8 December 2026)
+
+The owner gave a recording of Sangster himself: a filmed interview after the general election of 21 February 1967, as posted on YouTube by "Reason Wid Mi Jamaica Show" ("RARE FOOTAGE: Sir Donald Sangster's Victory Interview Before His Untimely Death", `youtube.com/watch?v=NKiPSsdeq5g`), 1 minute 5 seconds. The first broadcaster and the exact date are not given in what we could see (YouTube blocks the page from the build machine); **VERIFY** them (JBC, ITN or British Pathé are the likely owners of the film). The clip is cut: it opens with a reporter's question about violence, and the answer that follows is about thanks, so Sangster's reply to that question is not in it.
+
+**What he says** (machine transcript by two speech models, which agree except where the smaller one misheard "hewn" and "luck"; not yet checked by a person listening; 0:08 to 1:01 is Sangster, the rest is the reporter):
+
+> I can only say thanks to all the people of Jamaica, because not only the voters, but a great number of people who are not voters, helped to make our victory possible. I foreshadowed it because I said we would get 33 seats, and I think the final count is going to be 33 or maybe 34. And I want to thank them very much for the support they have given me and the party in this campaign. And I'd like to congratulate all the candidates who have won on both sides, and to say to the losers, well, better luck next time. As far as policies are concerned, broadly we will try to continue to the path that has been hewn by Sir Alexander Bustamante over the years. Of course, the modern life and the changing world requires that there will be some changes in that policy of one kind or another. If there have to be changes and we will do them rationally and smoothly.
+
+The count fits the record: the JLP won 33 seats to the PNP's 20 (see the facts table above).
+
+**How the game uses it**
+- **Chapter 4 (election night, 21 February 1967)** may give him these real words, cut into short lines for ages 6+ and marked in his journal page as his own words from the interview: "Thanks to all the people of Jamaica." "Not only the voters." "I said we would get thirty-three seats." "Congratulations to the winners on both sides." "To the losers: better luck next time." "We will follow the path Sir Alexander made." "If things must change, we will change them smoothly." (Each is a shortened form of his sentence; the journal's "Dig deeper" quotes the full sentences.)
+- **His manner, for the imagined lines in every chapter:** courteous and even, thanks first, fair to both sides, careful ("broadly", "of one kind or another"), and change done "rationally and smoothly". The imagined lines in chapter 1 are written to fit that.
+- **His voice:** Mr Sangster's lines are recorded in a voice the owner cloned from this recording ("Donald sangster" in the Cartesia account, 8 December 2026), the way Marcus Garvey has his recreated voice. His journal page says it is a recreated voice, and that his words in chapters 1 to 3 are imagined.
+
 ## Rules to carry over (owner rules 1 to 22)
 
 - **Fictional protagonist, said so in the journal** (rule 3). Sangster, Bustamante, Shearer, Tavares, Lightbourne, Seaga and the Governor-General are real: they may say only sourced words or imagined everyday ones, and the journal says which (rule 3, 16 November 2026). Choose now whether Bustamante speaks. Independence already lets him speak.
