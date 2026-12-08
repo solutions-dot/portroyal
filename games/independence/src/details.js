@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { jalousie, fretMat, glassMat } from '../../../engine/house-detail.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { windCloth } from '../../../engine/cloth-wind.js';   /* the shared breeze: flags and bunting stir the same way in every game (engine/cloth-wind.js) */
 
 const cache = new Map();
 export const solid = (c, r = 0.85, extra = {}) => { const k = c + ':' + r + ':' + JSON.stringify(extra); if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra })); return cache.get(k); };
@@ -34,8 +35,8 @@ export function jamaicaFlag(height = 6.2, w = 1.3) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, height, 10), solid(0xcfcfcf, 0.5, { metalness: 0.5 })); pole.position.y = height / 2; g.add(pole);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), solid(0xd9b64a, 0.4, { metalness: 0.7 })); ball.position.y = height + 0.05; g.add(ball);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 12, 1), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.set(w / 2 + 0.04, height - 0.5, 0); g.add(flag);
-  flag.userData.wave = (time) => { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(time * 2.2 + p.getX(i) * 4) * 0.05 * (p.getX(i) + w / 2) / w); p.needsUpdate = true; };
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 16, 2), windCloth(new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }), { width: w, amp: 0.2 })); flag.position.set(w / 2 + 0.04, height - 0.5, 0); g.add(flag);
+  flag.userData.wave = () => {};   /* the cloth stirs on the graphics card (windCloth), also while it is raised or lowered */
   g.userData.flag = flag; return g;
 }
 /* a gutter along an eave with a downpipe at one end */
@@ -124,8 +125,8 @@ export function unionJackFlag(height = 9.0, w = 2.4) {
   x.fillStyle = '#ffffff'; x.fillRect(0, 105, 600, 90); x.fillRect(255, 0, 90, 300); x.fillStyle = '#c8102e'; x.fillRect(0, 126, 600, 48); x.fillRect(276, 0, 48, 300);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, height, 10), solid(0xcfcfcf, 0.5, { metalness: 0.5 })); pole.position.y = height / 2; g.add(pole);
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 12, 1), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.set(w / 2 + 0.05, height - 0.6, 0); g.add(flag);
-  flag.userData.wave = (time) => { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(time * 2.2 + p.getX(i) * 4) * 0.06 * (p.getX(i) + w / 2) / w); p.needsUpdate = true; };
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 16, 2), windCloth(new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }), { width: w, amp: 0.2 })); flag.position.set(w / 2 + 0.05, height - 0.6, 0); g.add(flag);
+  flag.userData.wave = () => {};   /* the cloth stirs on the graphics card (windCloth), also while it is raised or lowered */
   g.userData.flag = flag; return g;
 }
 /* a string of bunting in the flag's colours, as one textured strip: black, gold and green pennants (the street's, the yard's, the stadium's) */
@@ -137,5 +138,8 @@ export function buntingStrip(length = 8.6, drop = 0.66) {
     for (let n = 0; n < 24; n++) { const u0 = (n + 0.15) / 24, u1 = (n + 0.85) / 24, um = (u0 + u1) / 2; x.fillStyle = cols[n % 3]; x.beginPath(); x.moveTo(u0 * 1024, sag(u0)); x.lineTo(u1 * 1024, sag(u1)); x.lineTo(um * 1024, sag(um) + 46); x.closePath(); x.fill(); }
     buntTex = new THREE.CanvasTexture(c); buntTex.colorSpace = THREE.SRGBColorSpace;
   }
-  return new THREE.Mesh(new THREE.PlaneGeometry(length, drop), new THREE.MeshStandardMaterial({ map: buntTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }));
+  /* the string is the top edge (y = 0) and the pennants hang from it, so the whole strip sways from the string in the breeze (windCloth, free: 'down'); the group keeps the old centre */
+  const geo = new THREE.PlaneGeometry(length, drop, 24, 1); geo.translate(0, -drop / 2, 0);
+  const strip = new THREE.Mesh(geo, windCloth(new THREE.MeshStandardMaterial({ map: buntTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }), { width: drop, amp: 0.3, speed: 1.6, free: 'down' }));
+  strip.position.y = drop / 2; strip.userData.noBatch = true; const grp = new THREE.Group(); grp.add(strip); return grp;
 }
