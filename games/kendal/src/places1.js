@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { horse } from '../../../engine/beasts.js';
 import { propWall } from '../../../engine/placement.js';
+import { flutter } from '../../../engine/cloth-wind.js';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { rails, steamLoco, carriage1845, wagon, TM } from './trains.js';
 import { palm, tree, banana, bananaBunch, bush, boardHouse, shed, hillRing, scatter, mule, yamBasket, provisionSack, bananaLoad, LOADING_AREA, earthPatch, cart, crate, sack, hamper, barrel, bucket, pole, lampPost, milestone, signBoard, surveyPole, waterTower, bench, suitcase, PM } from './props.js';
@@ -84,8 +85,8 @@ export function buildStation45() {
   /* bunting between poles along the platform edge, and flags */
   const bt = T.bunting().clone(); bt.needsUpdate = true; bt.repeat.set(3, 1);
   for (const x of [-14, -2, 10, 22, 34]) { const p = pole(5.4); p.position.set(x, 0, -0.8); g.add(p); }
-  for (let i = 0; i < 4; i++) { const b = mesh(new THREE.PlaneGeometry(12, 0.7), new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.DoubleSide, alphaTest: 0.3 }), -8 + i * 12, 4.5, -0.8, g); b.rotation.x = 0.06; }
-  for (const x of [-14, 10, 34]) { const f = mesh(new THREE.PlaneGeometry(1.7, 0.9), flagMat(), x + 0.95, 5.2, -0.8, g); f.userData.flag = true; f.userData.noBatch = true; }
+  for (let i = 0; i < 4; i++) { const b = mesh(new THREE.PlaneGeometry(12, 0.7), new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.DoubleSide, alphaTest: 0.3 }), -8 + i * 12, 4.5, -0.8, g); b.rotation.x = 0.06; flutter(b, { kind: 'bunting', free: 'down', segs: 36, amp: 0.25 }); }
+  for (const x of [-14, 10, 34]) { const f = mesh(new THREE.PlaneGeometry(1.7, 0.9), flagMat(), x + 0.95, 5.2, -0.8, g); f.userData.flag = true; flutter(f, { kind: 'flag' }); }
   const tab = grp(g, -3, 0, 8); box(2.2, 0.9, 0.8, TM.wood, 0, 0.45, 0, tab); const ts = signBoard('TICKETS', 1.6, 0.4); ts.position.set(0, 0.5, -0.44); ts.rotation.y = PI; tab.add(ts); propWall(tab, walls);   /* the table and its sign, grown by your width (the old hand-set wall left its corners 2 cm short) */
   for (let i = 0; i < 4; i++) { const c = crate(0.7); c.position.set(30 + (i % 2) * 0.9, 0, 6 + Math.floor(i / 2) * 0.8); c.rotation.y = i; g.add(c); propWall(c, walls); }   /* each turned crate's own footprint (the one hand-set box missed their corners) */
   people.push(person('dudley2', 'muleteer', 'Mass Dudley', -8, 8, PI * 0.9, { h: 1.78 }));
@@ -96,7 +97,7 @@ export function buildStation45() {
   extras.push(extra('fireman', -8.0, -3.4, 0, 'Idle', { ground: 0.14, react: ['WaveSlow'] }));   /* he waves now and then from the cab: on the middle of its floor (x -8.7 to -7.4), not in the gap before the tender (owner, 21 Nov 2026) */
   extras.push(...crowd45(26, 21, [-20, 2.6, 30, 11], { faceZ: PI }).filter((e) => !walls.some((w) => e.x > w[0] && e.x < w[2] && e.z > w[1] && e.z < w[3])));
   return { id: 'station45', group: g, walls, bounds: { x0: -26, x1: 34, z0: 0.2, z1: 14 }, start: { x: -2, z: 6.5, yaw: 0.2 }, people, extras, env: ENV.day, train, loco, cars,
-    smokers: [{ obj: loco.userData.chimney, rate: 5, v: 0.8 }], spots: { engine: [-6.5, 0.4], board: [9, 0.6] }, tick: (dt, t) => { for (const o of g.children) if (o.userData.flag) o.rotation.y = Math.sin(t * 3 + o.position.x) * 0.25; } };
+    smokers: [{ obj: loco.userData.chimney, rate: 5, v: 0.8 }], spots: { engine: [-6.5, 0.4], board: [9, 0.6] }, tick: () => {} };   /* the flags and the bunting blow on the graphics card (engine/cloth-wind.js) */
 }
 
 /* ============ the open carriage of the first train (chapter 2's ride) ============ */

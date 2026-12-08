@@ -1271,3 +1271,14 @@ Owner: "all games show the goal in a thin line beside the flag on a desktop", th
 ## Fireworks (9 December 2026)
 
 `engine/fireworks.js`: `createFireworks({ seed, colours, bursts, sparks, size, life, speed })` returns `{ group, launch(x, y, z, colour?), tick(t), show(on) }`. One additive `THREE.Points` holds every spark of every burst, so a whole sky is one draw call and costs nothing to shade. The game adds `group`, calls `tick(seconds)` every frame, and `launch` for each burst. First used by Independence, 1962, over the National Stadium (`games/independence/src/stadium.js`). Look sounds `cheer`, `fire`, `dig`, `boom` and `flag` were added to `engine/look-sounds.js` with it.
+
+## Cloth in the wind (owner, 9 December 2026: every flag, bunting, pennant and banner blows, in every game)
+
+`engine/cloth-wind.js` holds the one breeze (`WIND` from `engine/flora.js`, still for `?shot`, `?test`, `?nowind` and reduced motion) and two ways to use it:
+
+- `windCloth(material, { width, amp, speed, free })` for a cloth a game builds itself: a vertex shader moves the free end sideways and tilts the normals. `free: 'u'` (default, hoist at uv.x = 0), `'-u'` (hoist at uv.x = 1), `'down'` (hung from its top edge at y = 0; `width` is its height).
+- `flutter(mesh, { kind, amp, speed, free, segs })` for any flat cloth mesh already built: gives a plane enough segments, gives a plain triangle or shape uv across it, clones the material, runs `windCloth` on the clone, sets `userData.cloth` and `userData.noBatch`. For `'down'` it moves the top edge to y = 0 itself. This is what every game calls where it builds a flag, a bunting strip, a pennant or a banner.
+
+`engine/cloth-audit.js` `clothLines(root)` is part of every place's audit (`snapMeshes` / `auditPlace` in `engine/audit.js`): a mesh with `userData.cloth` or `userData.flag`, or a flat mesh (plane, shape, circle) in a group named flag, bunting, pennant, banner or streamer, that does not run `windCloth` is reported as "cloth does not blow". `mesh.userData.still = 'reason'` is the one way to say a cloth stays still on purpose.
+
+Games using it: Independence (flags, bunting, the lowered and raised flags of the midnight film and the school), Selassie, Mr Brown, Kendal (flags, bunting, the castle's pennant), Soundsystem (bunting), Tacky, Xaymaca and Garvey (flags). Not yet: Port Royal's fort and ship flags (their own CPU wave; they blow, but per game), sails (shaped, belly baked into the mesh), and the calm-day flags and pennants on the Pirates of Negril and Shark Papers ships, which hang limp on purpose.

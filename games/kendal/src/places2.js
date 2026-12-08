@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createSea } from '../../../engine/sea.js';
 import { propWall } from '../../../engine/placement.js';
+import { flutter } from '../../../engine/cloth-wind.js';
 import { rumbaBox } from '../../../engine/instruments.js';
 import { makeDoor } from '../../../engine/door.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv, grain } from './gfx.js';
@@ -145,7 +146,7 @@ function sandcastle(parent, x, z) {
   for (const [wx, wz, ry] of [[0, -T, 0], [0, T, 0], [-T, 0, PI / 2], [T, 0, PI / 2]]) { const w = grp(s3, wx, 0.12, wz); w.rotation.y = ry; box(0.42, 0.12, 0.07, wet, 0, 0.06, 0, w); for (let i = -1; i <= 1; i++) box(0.07, 0.04, 0.07, wet, i * 0.13, 0.14, 0, w); }
   box(0.08, 0.08, 0.012, solid(0x5a4a34, 1), 0, 0.16, T + 0.04, s3);                                                 /* the doorway in the front wall */
   cyl(0.005, 0.005, 0.26, solid(0x7a5a34, 0.8), 0, 0.12 + 0.3 + 0.13, 0, s3, 5);                                    /* a lolly stick for a flagpole, in the top of the keep */
-  const flag = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.12, -0.035), new THREE.Vector2(0, -0.07)])), new THREE.MeshStandardMaterial({ color: 0xd8342c, roughness: 0.8, side: THREE.DoubleSide }), 0.004, 0.12 + 0.3 + 0.26, 0, s3);
+  const flag = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.12, -0.035), new THREE.Vector2(0, -0.07)])), new THREE.MeshStandardMaterial({ color: 0xd8342c, roughness: 0.8, side: THREE.DoubleSide }), 0.004, 0.12 + 0.3 + 0.26, 0, s3); flutter(flag, { kind: 'pennant', amp: 0.3 });   /* the castle's flag blows too */
   for (const [sx, sz, ry] of [[0.95, 0.4, 0.4], [-0.5, 1.0, 2.1]]) { const sh = mesh(new THREE.SphereGeometry(0.035, 8, 5, 0, PI * 2, 0, PI / 2), solid(0xf2dcc8, 0.6), sx, 0, sz, s3); sh.scale.set(1, 0.45, 1.25); sh.rotation.y = ry; }   /* two shells on the sand */
   /* the bucket and spade, there from the start: a child's tin bucket, upside down from making the towers, and a wooden spade */
   const kit = grp(c, 0.85, 0, 1.05); kit.rotation.y = 0.5;
