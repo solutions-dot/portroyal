@@ -97,6 +97,46 @@ The game uses A's long arc and B's counter. Each chapter title card shows the da
 
 **C. "The Vote."** A small game about 5 April 1967 alone. Too narrow, and the vote is already the climax of chapter 6.
 
+## Sangster's likeness (8 December 2026)
+
+Owner, 8 December 2026: "we need to create the character in his likeness, for the prime minister." Rule 3 and `docs/STANDARD.md`: a real person's face is shaped with MakeHuman `targets` against photographs, and the photographs are **reference only, never textures** and are **not saved in this repo**.
+
+**Photographs looked at (reference only):**
+
+| Where | What it shows | Rights as stated |
+|---|---|---|
+| Jamaica 55 profile, `jamaica55.gov.jm/wp-content/uploads/2011/10/sir-Don.jpg` | Seated at a desk with a pen, a flag behind him, dark suit, white shirt, dark patterned tie. Heavy-set shoulders. The best full upper body. Undated. | none stated |
+| NLJ item 1120 (D0002836), "Half portrait of Sir Donald Sangster, ... wearing glasses" | A close face, front on. The best face reference. Undated. | "Permission to reproduce this image must be obtained from the National Library of Jamaica" |
+| NLJ item 1446 (D0003171), "half portrait ... Prime Minister of Jamaica (1967)" | A leaner face, hair cut close and flat, same style of glasses. The catalogue's 1967 date is not certain: it looks leaner than item 1120. | none stated |
+| NLJ item 1444 (D0003170) | A slimmer, younger man in a pinstripe suit, at the foot of throne steps beside an official in an embroidered robe. Undated, probably an earlier trip. | none stated |
+| NLJ item 4342 (1966) | Standing at the left of Haile Selassie as Bustamante greets him; too small to read a face. | permission required |
+| Wikipedia infobox (`File:Sir_Donald_Burns_Sangster.jpg`) | Small portrait, 180 by 221 px. | non-free, fair use on Wikipedia only |
+| NLJ item 1522 "Donald Sangster, 1951" | **Not seen**: the thumbnail address returned an error. Look for it. | |
+
+All the photographs are black and white, so **skin colour, hair colour and the colour of his suit are not known from them.** None of the pages read gives his height or build in words.
+
+**What the photographs show (looked at, not guessed):**
+- **Spectacles in every portrait where the face is seen:** "browline" frames, a heavy dark bar across the top and thin clear rims below. The Observer says he wore glasses permanently. They are his signature feature.
+- **Face:** broad, a firm square jaw and full cheeks; a wide nose; full lips set in a calm, serious line; ears fairly large; no moustache or beard; a low, rounded hairline.
+- **Hair:** short, tight and curly, cropped close at the sides with a fuller rounded cap on top.
+- **Build:** broad shoulders and a thick neck in the 1960s desk portrait; slimmer in the earlier picture.
+- **Clothes:** a dark single-breasted suit, a white shirt, a dark tie (striped in one portrait, with a small repeated mark in another).
+
+**What was built (`tools/sangster/people/sangster1967.json`, first version):** a 55-year-old man of broad head, square jaw, full cheeks, wide nose, full lips and larger ears, a low hairline and a short, full cap of hair, in a dark suit, white shirt and dark tie, with browline glasses. To make the glasses, a new **shared** garment key `glasses` was added to the builder `tools/garvey/era.py` (rule 10; `docs/PIPELINE.md`), so any game can give a person spectacles.
+
+**How it compares with the photographs (head renders next to NLJ item 1120 and the Jamaica 55 desk portrait):**
+- Right: the broad head and jaw, the low hairline, full lips, the browline glasses, a serious face, the dark suit and tie.
+- **Still wrong, by eye:** the hair is smooth and flat on top instead of tight curls; the skin under the chin and the neck is softer than in the photographs; the face has less shape round the brows and eyes (the model's brow ridge is behind its cheeks); a pale band shows at the hairline; the jacket's lapel edges are untidy at the neck in the close view. The nose is wider and lower than in the photographs.
+- **Not done, so not called finished (rule 15):** only the head was looked at, and only front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game. **The face is a stand-in likeness until the owner has seen it and said it is him.**
+
+**Open decisions:**
+1. Which year of face: the heavier face of the 1960s portraits (used) or the leaner one in item 1446, which the catalogue labels 1967.
+2. Skin colour (the recipe uses a mid value in the rule 9 range, `[146, 100, 74]`; the photographs cannot confirm it): a colour photograph would settle it.
+3. Height (the recipe uses `height` 0.5): no source gives it.
+4. Asking the National Library for permission, if any of its photographs are ever to be shown in the game (not needed for a model shaped from them).
+
+**Building in a cloud session (what worked on 8 December 2026):** `python3 -m venv` then `pip install bpy==5.3.0` (about 430 MB); download the MPFB extension (`extensions.blender.org`, id `mpfb`, version 2.0.18) and unzip it into `~/.config/blender/5.3/extensions/user_default/mpfb`; fetch the three eye files the builder reads from `raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/eyes/` (`low-poly/low-poly.mhclo`, `low-poly/low-poly.obj` and `materials/brown.mhmat`, plus `materials/brown_eye.png`), because the full MakeHuman repository cannot be cloned there. Then `MAKEHUMAN=<dir>/makehuman NPC_OUT=<out>/ python3 tools/garvey/era.py "$(cat tools/sangster/people/sangster1967.json)"`.
+
 ## Rules to carry over (owner rules 1 to 22)
 
 - **Fictional protagonist, said so in the journal** (rule 3). Sangster, Bustamante, Shearer, Tavares, Lightbourne, Seaga and the Governor-General are real: they may say only sourced words or imagined everyday ones, and the journal says which (rule 3, 16 November 2026). Choose now whether Bustamante speaks. Independence already lets him speak.

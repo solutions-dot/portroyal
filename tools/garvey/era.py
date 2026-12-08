@@ -1273,6 +1273,43 @@ if G.get('moustache'):      # a moustache: a shaped piece that follows the upper
             q=bm.verts.new((x,face(x,z)-0.0008-0.0042*dens,z)); q[rl]=dens; row.append(q)
         rows.append(row)
     quadstrip(bm,rows); rigid('Moustache',bm,'Hair','Head')
+if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on the head bone: "browline" (a heavy brow bar over thin lower rims, the 1950s and 1960s style), a bridge over the nose and two temple arms back to the ears. Frames only, no lenses. Optional keys: glassesw (lens width, 1 is 49 mm), glassesh (lens height, 1 is 38 mm); material `Glasses`
+    ev=[eyes.matrix_world@v.co for v in eyes.data.vertices]; xs_=[(c.x,c.z,c.y) for c in ev if c.x>0.004]
+    xe=sum(c[0] for c in xs_)/len(xs_); ze=sum(c[1] for c in xs_)/len(xs_); yef=min(c[2] for c in xs_)
+    gw=G.get('glassesw',1.0); gh=G.get('glassesh',1.0); a=0.0245*s*gw; b=0.019*s*gh; zc=ze+0.002*s; dep=0.0042*s
+    def _fy(x,z):
+        hit=tree.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else 0.0
+    fm=min([_fy(xe+a*math.cos(t)*0.9,zc+b*math.sin(t)*1.1) for t in [i*math.pi/8 for i in range(16)]]+[yef])      # the lenses stand about 1 cm in front of the eyes and clear of the brows and cheeks
+    ypl=min(yef-0.010*s,fm-0.004*s)-dep/2      # the frame's back face is clear of the skin, brows and cheeks
+    yb=min(ypl,_fy(0,zc+b*0.70)-0.004*s)      # the bridge arches over the nose: where the nose stands further forward than the lenses it is carried in front of it
+    def smooth01(t): t=max(0.0,min(1.0,t)); return t*t*(3-2*t)
+    def wrap(x): return 0.20*max(0.0,abs(x)-0.012*s)      # the frame wraps round the face: its outer ends lie further back, as a real frame's end pieces do
+    def lens_pt(sx,th):
+        c,sn=math.cos(th),math.sin(th); n=3.2 if sn>0 else 2.3      # flatter across the top, rounder below
+        px=a*(1 if c>=0 else -1)*abs(c)**(2/n); pz=b*(1 if sn>=0 else -1)*abs(sn)**(2/n); return px,pz
+    bm=bmesh.new(); NR=40
+    for sx in (-1,1):
+        rows=[[],[],[],[]]
+        for i in range(NR):
+            th=2*math.pi*i/NR; px,pz=lens_pt(sx,th); gx,gz=px/(a*a),pz/(b*b); gl=math.hypot(gx,gz) or 1.0; gx/=gl; gz/=gl
+            tt=(0.0017+0.0068*smooth01((math.sin(th)-0.05)/0.45))*s      # thin all round, heavy across the top
+            xin=sx*xe+px; zin=zc+pz; xo=xin+gx*tt; zo=zin+gz*tt
+            wi=wrap(xin); wo=wrap(xo)
+            rows[0].append(bm.verts.new((xin,ypl-dep/2+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dep/2+wo,zo)))
+            rows[2].append(bm.verts.new((xo,ypl+dep/2+wo,zo))); rows[3].append(bm.verts.new((xin,ypl+dep/2+wi,zin)))
+        quadstrip(bm,rows+[rows[0]],close=True)
+    def bar(p0,p1,wx,hz):      # a box from p0 to p1, wx wide, hz tall, kept upright
+        d=p1-p0; L=d.length; d=d/L; xa=d.cross(Vector((0,0,1)))
+        xa=xa.normalized() if xa.length>1e-4 else Vector((1,0,0)); za=xa.cross(d).normalized()
+        M=Matrix((xa*wx,d*L,za*hz)).transposed().to_4x4(); M.translation=(p0+p1)/2; bmesh.ops.create_cube(bm,size=1,matrix=M)
+    xin_=xe-a-0.001*s
+    for sx in (-1,1): bar(Vector((sx*(xin_+0.0015*s),ypl+wrap(xin_),zc+b*0.70)),Vector((0,yb,zc+b*0.70)),0.0036*s,0.0050*s)      # the bridge, over the nose, in two halves that slope to meet in front of it
+    yE=J('Head').y+0.002*s; zE=zc+b*0.25
+    for sx in (-1,1):
+        hit=tree.ray_cast(Vector((sx*1.0,yE,zE)),Vector((-sx,0,0)))[0]; xs_end=(abs(hit.x) if hit else 0.075*s)+0.0025*s
+        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s),zc+b*0.62)); p1=Vector((sx*xs_end,yE,zE))
+        bar(p0,p1,0.0035*s,0.0062*s)
+    COL.setdefault('Glasses',srgb((24,21,20))); rigid('Glasses',bm,'Glasses','Head')
 def _front(z):
     hit=tree.ray_cast(Vector((0,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else -0.08
 def _radius(z,a):
