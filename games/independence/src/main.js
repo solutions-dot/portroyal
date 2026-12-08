@@ -156,8 +156,8 @@ school: { bounds: { x0: -10.4, x1: 10.4, z0: -0.4, z1: 6.6 }, who: [   /* 6 Augu
   { id: 'sc4', base: 'sel_boy66_b_crowd', sex: 'm', scale: 0.84, at: [8.6, 4.6], spec: { kind: 'watch', at: [3, 2], react: ['Clap'] } },
 ] },
 school27: { bounds: { x0: -10.4, x1: 10.4, z0: -0.4, z1: 6.6 }, who: [   /* 2027: two girls of today's school play in the yard */
-  { id: 'sg1', base: 'girl_small', sex: 'f', scale: 0.82, at: [-6.0, 4.0], spec: { kind: 'play', area: [-9.4, 2.4, -3.6, 6.0], joy: ['Cheer', 'Laugh', 'Clap'] } },
-  { id: 'sg2', base: 'girl_small', sex: 'f', scale: 0.78, at: [-4.6, 5.0], spec: { kind: 'play', area: [-9.4, 2.4, -3.6, 6.0], joy: ['Cheer', 'Laugh'] } },
+  { id: 'sg1', base: 'girl_small', sex: 'f', scale: 0.82, at: [3.2, 4.6], spec: { kind: 'play', area: [2.6, 4.0, 5.6, 5.3], joy: ['Cheer', 'Laugh', 'Clap'] } },
+  { id: 'sg2', base: 'girl_small', sex: 'f', scale: 0.78, at: [5.2, 4.8], spec: { kind: 'play', area: [2.6, 4.0, 5.6, 5.3], joy: ['Cheer', 'Laugh'] } },
 ] } };
 const LIFES = {};   /* the background people of each place, made once the bodies are here */
 function makeLifeFor(pl) {
