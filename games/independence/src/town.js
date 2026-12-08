@@ -83,9 +83,16 @@ export function buildTown(root) {
   basket(-9.3, 4.15, [0xe8642c, 0xf4c20d]); basket(-8.7, 4.2, [0x3d7a3a, 0xf4c20d]); basket(-8.0, 4.1, [0xd9232d, 0xe8642c]);
   const stool = box(0.36, 0.3, 0.36, -9.7, 0.17, 3.55, mat(0x7a5c3a, 0.9));
   const trees = []; streetDetail(g, wall, TOWN_ROAD, FACE); townEnds(g, wall, TOWN_ROAD, FACE, trees);
-  const reveal = { bunting: () => {}, flag: () => {}, radio: P.radio, paper: () => {} };
+  /* Changeover Day, 8 September 1969 (chapter 7): on the printery's sill a five-shilling note of 1961 lies beside a new dollar and a few new coins (plain stand-ins: docs/games/independence.md, "Stand-ins"). Hidden in every other chapter. */
+  const money = new THREE.Group(); money.visible = false; money.position.set(0, 0.972, -FACE + 0.2); g.add(money);
+  const noteTex = (word, a, b) => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, 256, 128); x.strokeStyle = b; x.lineWidth = 6; x.strokeRect(8, 8, 240, 112); x.fillStyle = b; x.font = 'bold 40px serif'; x.textAlign = 'center'; x.fillText(word, 128, 76); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const oldNote = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.004, 0.1), [mat(0xb8a878), mat(0xb8a878), new THREE.MeshStandardMaterial({ map: noteTex('5 SHILLINGS', '#c9b98a', '#5a4a2a'), roughness: 0.9 }), mat(0xb8a878), mat(0xb8a878), mat(0xb8a878)]); oldNote.position.set(1.0, 0.002, 0.0); oldNote.rotation.y = 0.18; money.add(oldNote);
+  const newNote = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.004, 0.1), [mat(0x7a9a7a), mat(0x7a9a7a), new THREE.MeshStandardMaterial({ map: noteTex('ONE DOLLAR', '#a8c79a', '#2a4a2a'), roughness: 0.9 }), mat(0x7a9a7a), mat(0x7a9a7a), mat(0x7a9a7a)]); newNote.position.set(1.28, 0.002, 0.03); newNote.rotation.y = -0.12; money.add(newNote);
+  for (const [cx, cz, r] of [[1.55, -0.05, 0.022], [1.6, 0.04, 0.017], [1.5, 0.06, 0.013], [1.68, -0.02, 0.019]]) { const cn = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.004, 16), mat(0xc9ccd0, 0.35, { metalness: 0.8 })); cn.position.set(cx, 0.002, cz); money.add(cn); }
+  const reveal = { bunting: () => {}, flag: () => {}, radio: P.radio, paper: () => {},
+    money: (k) => { money.visible = k > 0.001; newNote.position.x = 1.28 + 0.5 * (1 - Math.min(1, k * 1.5)) * (k < 1 ? 1 : 0); oldNote.position.x = 1.0 - 0.0 * k; } };
 
   /* the still scenery is joined into a few meshes (engine/batch.js); the print shop's radio stays apart. Dev test views leave it alone. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [...P.keep], { lines: true }); }
-  return { group: g, wires, trees, ground: floor, WALLS, spots: { start: [-17.5, 0] }, reveal, dog: { userData: {} }, flagWave: () => {}, ROAD: TOWN_ROAD, WALL_Z: 4.4, yards: [] };
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [...P.keep, money], { lines: true }); }
+  return { group: g, wires, trees, ground: floor, WALLS, spots: { start: [-17.5, 0] }, reveal, dog: { userData: {} }, flagWave: () => {}, bounds: { x0: -22, x1: 22, z0: -4.3, z1: 4.3 }, ROAD: TOWN_ROAD, WALL_Z: 4.4, yards: [] };
 }

@@ -12,12 +12,13 @@ import { mangoTree, bush } from '../../../engine/flora.js';
 import { clothesLine } from '../../../engine/laundry.js';
 import { batchStill } from '../../../engine/batch.js';
 import { radioHolder } from './props.js';
-import { louvreWindow, panelDoor, gutter, waterDrum, solid } from './details.js';
+import { yardDog } from '../../../engine/dogs.js';
+import { louvreWindow, panelDoor, gutter, waterDrum, solid, jamaicaFlag, buntingStrip } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 
 export function buildYard(root) {
   const g = new THREE.Group(); root.add(g);
-  const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const box = (w, h, d, x, y, z, m, p = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [80, 60], [190, 166, 124]), roughness: 1 })); ground.rotation.x = -Math.PI / 2; g.add(ground);
   const yardFloor = new THREE.Mesh(new THREE.PlaneGeometry(18, 10), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [4, 2.4], [178, 154, 112], { ruts: false }), roughness: 1 })); yardFloor.rotation.x = -Math.PI / 2; yardFloor.position.set(0, 0.01, 2); g.add(yardFloor);   /* the swept, trodden middle of the yard */
@@ -78,8 +79,27 @@ export function buildYard(root) {
   /* trees: a big mango behind the houses that shades the yard, a bush at each corner */
   const trees = []; for (const [x, z, h, seed] of [[0.4, -10.5, 8.5, 5], [-12, 2, 7, 3], [13, 5, 7.5, 8]]) { const t = mangoTree(h, seed); t.position.set(x, 0, z); g.add(t); trees.push(t); wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); }
   for (const [x, z, i] of [[-8.3, 6.5, 3], [8.3, -2.6, 4], [3.2, -2.9, 5]]) { const bh = bush(i, 1.0); bh.position.set(x, 0, z); g.add(bh); }
-  const reveal = { bunting: () => {}, flag: () => {}, radio: (k) => { const u = Math.min(1, k * 3); for (const m of glow) m.emissiveIntensity = 0.55 * u; light.intensity = 1.4 * u; }, paper: () => {} };
+  /* the yard dog (owner, 8 December 2026: "a yard dog"): one brown dog that wanders the south half and stands a while at each spot, clear of the story's people (engine/dogs.js) */
+  const dog = yardDog({ points: [[2.0, 5.6], [4.6, 3.2], [2.6, 2.2], [0.4, 4.4], [-1.0, 6.0]], seed: 6 }); g.add(dog);
+  /* the yard dressed for the Boxing Night (4 August 1962) and for the television of 1963: bunting across, the flag on a pole, two lanterns lit, a television on the table in place of the radio */
+  const bunting = new THREE.Group(); bunting.visible = false; g.add(bunting);
+  for (const bz of [0.4, 4.9]) { const s2 = buntingStrip(17.4, 0.66); s2.position.set(0, 2.7, bz); bunting.add(s2); for (const px of [-8.75, 8.75]) { box(0.07, 3.0, 0.07, px, 1.5, bz, mat(0x5b4a38), bunting); wall(px - 0.1, bz - 0.1, px + 0.1, bz + 0.1); } }
+  const flagPole = jamaicaFlag(5.4, 1.3); flagPole.position.set(-7.9, 0, 0.2); flagPole.visible = false; g.add(flagPole); wall(-8.1, 0.0, -7.7, 0.4);
+  const lamps = [], lampMat = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffb860, emissiveIntensity: 0, roughness: 0.6 });
+  for (const [lx, lz] of [[-1.4, -3.55], [4.8, -3.35]]) { const lamp = new THREE.Group(); lamp.position.set(lx, 2.55, lz); g.add(lamp); box(0.02, 0.3, 0.02, 0, 0.15, 0, mat(0x2a2a2a), lamp);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), lampMat); gl.position.y = -0.06; lamp.add(gl); box(0.16, 0.03, 0.16, 0, 0.1, 0, mat(0x2a2a2a), lamp); lamps.push(lamp); }
+  const glowLight = new THREE.PointLight(0xffb060, 0, 11, 1.6); glowLight.position.set(0.5, 2.6, -1.6); g.add(glowLight);
+  const tv = new THREE.Group(); tv.position.set(-1.2, 0.93, -3.15); tv.visible = false; g.add(tv);
+  { const cab = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.5, 0.46), mat(0x6a4a2a, 0.55)); cab.position.y = 0.25; tv.add(cab);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.31), new THREE.MeshStandardMaterial({ color: 0xbfd6e6, emissive: 0xbcd8ee, emissiveIntensity: 0.9, roughness: 0.3 })); scr.position.set(-0.06, 0.27, 0.232); tv.add(scr); tv.userData.scr = scr;
+    for (const k of [0, 1, 2]) { const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 10), mat(0xd8cfa8, 0.5)); kn.rotation.x = Math.PI / 2; kn.position.set(0.24, 0.1 + k * 0.1, 0.235); tv.add(kn); }
+    const ant = new THREE.Group(); ant.position.set(0, 0.5, -0.1); tv.add(ant); for (const sx of [-1, 1]) { const rod = box(0.012, 0.5, 0.012, sx * 0.14, 0.27, 0, mat(0xb8b8b8, 0.4, { metalness: 0.7 }), ant); rod.rotation.z = -sx * 0.5; } }
+  const glow2 = { u: 0 }, flagWave = (t) => { if (flagPole.visible) flagPole.userData.flag.userData.wave(t); if (tv.visible) { tv.userData.scr.material.emissiveIntensity = 0.75 + 0.2 * Math.sin(t * 9) * Math.sin(t * 3.1); glowLight.color.setHex(0xaecdea); } };
+  const reveal = { bunting: (k) => { bunting.visible = k > 0.001; }, flag: (k) => { flagPole.visible = k > 0.001; flagPole.userData.flag.position.y = 0.25 + 4.5 * Math.min(1, k); }, paper: () => {},
+    radio: (k) => { const u = Math.min(1, k * 3); for (const m of glow) m.emissiveIntensity = 0.55 * u; light.intensity = 1.4 * u; },
+    night: (k) => { lampMat.emissiveIntensity = 1.6 * k; glowLight.intensity = 1.3 * k; glow2.u = k; },   /* the lanterns and a warm pool of light in the yard at night */
+    tv: (k) => { tv.visible = k > 0.5; radio.visible = k <= 0.5; if (k > 0.5) glowLight.color.setHex(0xaecdea); else glowLight.color.setHex(0xffb060); } };
   reveal.radio(0);
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [radio, ...CL.cloths], { lines: true }); }
-  return { group: g, wires: [], trees, ground, WALLS, spots: { start: [0, 5.6] }, reveal, dog: { userData: {} }, flagWave: () => {}, ROAD: 99, WALL_Z: 99, yards: [] };
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [radio, tv, dog, bunting, flagPole, ...CL.cloths], { lines: true }); }
+  return { group: g, wires: [], trees, ground, WALLS, spots: { start: [0, 5.6] }, reveal, dog, flagWave, bounds: { x0: -8.2, x1: 8.2, z0: -2.7, z1: 6.6 }, ROAD: 99, WALL_Z: 99, yards: [] };
 }

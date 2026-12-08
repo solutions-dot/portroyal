@@ -149,8 +149,16 @@ export function buildStreet(root) {
   const btex = new THREE.CanvasTexture(bc2); btex.colorSpace = THREE.SRGBColorSpace;
   for (const bx of [-15, -6, 4, 12.5]) { const strip = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.66), new THREE.MeshStandardMaterial({ map: btex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 })); strip.position.set(bx, 3.7, 0); strip.rotation.y = Math.PI / 2; bunting.add(strip); }
   const flagPole = jamaicaFlag(6.2, 1.5); flagPole.position.set(-21.4, 0, ROAD + 0.7); flagPole.visible = false; g.add(flagPole); wall(-21.6, ROAD + 0.5, -21.2, ROAD + 0.9);
-  const flagWave = (t) => { if (flagPole.visible) flagPole.userData.flag.userData.wave(t); };
+  const flagWave = (t) => { if (flagPole.visible) flagPole.userData.flag.userData.wave(t); fireTick(t); };
+  /* the bonfire of 6 August 1962 (chapter 6, at night): a stack of wood and a flickering fire with its own light, at the east end of the lane. Hidden otherwise. */
+  const fireG = new THREE.Group(); fireG.position.set(16, 0, 0); fireG.visible = false; g.add(fireG);
+  const flames = []; { const lg = new THREE.MeshStandardMaterial({ color: 0x4a3420, roughness: 1 });
+    for (let k = 0; k < 9; k++) { const lgm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.2, 7), lg); lgm.position.set(Math.cos(k * 0.7) * 0.28, 0.32, Math.sin(k * 0.7) * 0.28); lgm.rotation.set(Math.sin(k) * 0.5, k * 0.7, 0.9 - (k % 3) * 0.3); fireG.add(lgm); }
+    for (const [h, r, c] of [[1.5, 0.5, 0xff5a14], [1.15, 0.4, 0xffa21e], [0.8, 0.26, 0xffe070]]) { const fl = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.88, depthWrite: false })); fl.position.y = 0.55 + h / 2; fl.userData.h = h; fireG.add(fl); flames.push(fl); } }
+  const fireLight = new THREE.PointLight(0xff8a3a, 0, 15, 1.5); fireLight.position.set(0, 1.4, 0); fireG.add(fireLight);
+  const fireTick = (t) => { if (!fireG.visible) return; flames.forEach((f, i) => { const s = 0.85 + 0.2 * Math.sin(t * (9 + i * 3) + i) + 0.08 * Math.sin(t * 23 + i * 2); f.scale.set(1 + 0.08 * Math.sin(t * 11 + i), s, 1 + 0.08 * Math.cos(t * 13 + i)); }); fireLight.intensity = 2.4 + 0.5 * Math.sin(t * 17) + 0.3 * Math.sin(t * 29); };
   const reveal = {
+    fire: (k) => { fireG.visible = k > 0.001; fireG.scale.setScalar(Math.max(0.01, Math.min(1, k))); if (!fireG.visible) fireLight.intensity = 0; },
     bunting: (k) => { bunting.visible = k > 0.001; bunting.children.forEach((c, i) => { c.visible = k >= (i + 1) / bunting.children.length - 0.0001 || k >= 1; }); },
     flag: (k) => { flagPole.visible = k > 0.001; flagPole.userData.flag.position.y = 0.25 + 5.45 * Math.min(1, k); },
     paper: () => {},
@@ -160,6 +168,6 @@ export function buildStreet(root) {
   const dog = yardDog({ points: [[14, ROAD + 0.8], [18, ROAD + 0.9], [16, 1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-17.5, 0] };
   /* the still scenery is joined into a few meshes by material (engine/batch.js; Mr Brown's lane went from 727 draw calls to 309 this way, 8 December 2026). What the game moves, shows or recolours stays apart; dev test views leave it alone, as Mr Brown's do. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [dog, bunting, flagPole, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true }); }
-  return { group: g, trees: treeList, wires: wireList, ground: grass, WALLS, spots, reveal, dog, yards, flagWave, ROAD, WALL_Z };
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [dog, bunting, flagPole, fireG, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true }); }
+  return { group: g, trees: treeList, wires: wireList, ground: grass, WALLS, spots, reveal, dog, yards, flagWave, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, ROAD, WALL_Z };
 }

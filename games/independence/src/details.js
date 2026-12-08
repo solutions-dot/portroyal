@@ -114,3 +114,28 @@ export function zincAwning(w, depth, color, zincMat) {
   for (const sx of [-w / 2 + 0.15, 0, w / 2 - 0.15]) { const br = bx(0.06, 0.06, Math.hypot(depth * 0.55, 0.55), solid(0x5b4a38, 0.85), sx, -0.32, depth * 0.27, g); br.rotation.x = -Math.atan2(0.55, depth * 0.55); }   /* brackets back to the wall */
   return g;
 }
+
+/* the Union Jack on a pole, for the lowering at the stadium (chapter 5): a flag of the right look, drawn on a canvas (the stripes are simplified, as docs/games/independence/models.md says) */
+export function unionJackFlag(height = 9.0, w = 2.4) {
+  const g = new THREE.Group(), c = document.createElement('canvas'); c.width = 600; c.height = 300; const x = c.getContext('2d');
+  x.fillStyle = '#012169'; x.fillRect(0, 0, 600, 300);
+  x.strokeStyle = '#ffffff'; x.lineWidth = 60; x.beginPath(); x.moveTo(0, 0); x.lineTo(600, 300); x.moveTo(600, 0); x.lineTo(0, 300); x.stroke();
+  x.strokeStyle = '#c8102e'; x.lineWidth = 20; x.beginPath(); x.moveTo(0, 0); x.lineTo(600, 300); x.moveTo(600, 0); x.lineTo(0, 300); x.stroke();
+  x.fillStyle = '#ffffff'; x.fillRect(0, 105, 600, 90); x.fillRect(255, 0, 90, 300); x.fillStyle = '#c8102e'; x.fillRect(0, 126, 600, 48); x.fillRect(276, 0, 48, 300);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, height, 10), solid(0xcfcfcf, 0.5, { metalness: 0.5 })); pole.position.y = height / 2; g.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 12, 1), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.set(w / 2 + 0.05, height - 0.6, 0); g.add(flag);
+  flag.userData.wave = (time) => { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(time * 2.2 + p.getX(i) * 4) * 0.06 * (p.getX(i) + w / 2) / w); p.needsUpdate = true; };
+  g.userData.flag = flag; return g;
+}
+/* a string of bunting in the flag's colours, as one textured strip: black, gold and green pennants (the street's, the yard's, the stadium's) */
+let buntTex = null;
+export function buntingStrip(length = 8.6, drop = 0.66) {
+  if (!buntTex) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 96; const x = c.getContext('2d'), cols = ['#111111', '#fed100', '#009b3a'], sag = (u) => 8 + 22 * 4 * u * (1 - u);
+    x.strokeStyle = '#2b2b2b'; x.lineWidth = 3; x.beginPath(); for (let k = 0; k <= 64; k++) { const u = k / 64; k ? x.lineTo(u * 1024, sag(u)) : x.moveTo(0, sag(u)); } x.stroke();
+    for (let n = 0; n < 24; n++) { const u0 = (n + 0.15) / 24, u1 = (n + 0.85) / 24, um = (u0 + u1) / 2; x.fillStyle = cols[n % 3]; x.beginPath(); x.moveTo(u0 * 1024, sag(u0)); x.lineTo(u1 * 1024, sag(u1)); x.lineTo(um * 1024, sag(um) + 46); x.closePath(); x.fill(); }
+    buntTex = new THREE.CanvasTexture(c); buntTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  return new THREE.Mesh(new THREE.PlaneGeometry(length, drop), new THREE.MeshStandardMaterial({ map: buntTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85 }));
+}
