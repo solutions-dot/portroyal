@@ -60,6 +60,10 @@ All four on 8 December 2026, in answer to the planning questions:
 - **Story shape: A, with a 48-day counter** ("A + 48-day counter"). The other two shapes are kept below as a record.
 - **The player is a young adult working at the Ministry of Finance, not a child** (owner: "a young adult at finance.. not a child"). Fictional, said so in the journal. Working name and gender still open.
 - **Sangster speaks, in short imagined everyday words** (rule 3, 16 November 2026). His words fit what the sources say of him: quiet, courteous, hard-working. The journal says they are imagined. Bustamante, Shearer and the others follow the same rule. No famous quote is invented.
+- **The player is a young man** (owner, 8 December 2026). Name still open: the owner has not chosen one.
+- **Hartley Neita is a character** (owner, 8 December 2026). A real person, Sangster's press secretary from 1965 and later his biographer. He says only imagined everyday words, and the journal page says so. Read the book before writing his lines (**VERIFY**).
+- **Montreal shows Sangster in the bed, seen still from the doorway** (owner, 8 December 2026). No close view, no medical detail.
+- **The funeral shows a covered coffin at a distance** (owner, 8 December 2026). No open casket.
 - **Mature 13+, with the hospital shown** (owner). The Montreal ward and the bedside may be shown. The standing Mature 13+ line (CLAUDE.md rule 4, "Bodies, no wounds") still applies: a person who is ill or dead is seen still, covered or at a distance; no close look at a body, no medical gore, and a coma is shown as a quiet room, not a procedure. The menu hides the game from the Kids profile (`engine/mature.js`).
 
 ## The chosen shape: "Forty-Eight Days"
@@ -82,11 +86,10 @@ The game uses A's long arc and B's counter. Each chapter title card shows the da
 - Chapter 5's hospital is the one place the Mature line is tested. Keep it still and quiet.
 - The 48-day counter gives a child-sized, true shape: "he had only 48 days".
 
-**Open questions for the owner**
-1. The player's name, and whether the player is a young man or a young woman. (For Independence the owner chose a boy because other games have many girl characters, 8 December 2026. No such choice is recorded for this game.)
-2. Whether Hartley Neita should be a character. His biography is our best source, and he was Sangster's press secretary from 1965. He would say only imagined everyday words, flagged in the journal.
-3. Whether the funeral shows the open coffin at Kingston Parish Church (reports say about 100,000 people filed past; **VERIFY**). The Mature line says a body is shown only still, covered or at a distance, so a covered coffin at a distance is the default.
-4. Whether Montreal shows Sangster in the bed at all, or only the room. The answers above allow the bed. The default is the bed, seen still from the doorway.
+**Still open**
+1. The player's name (a young man, fictional).
+2. Hartley Neita's lines and what he does in each chapter, once the book is read.
+3. The school in chapter 3 (which school, and whether the World Bank claim of 60 junior secondary schools holds).
 
 ## The two shapes not chosen
 
