@@ -14,6 +14,7 @@ export const CAST = {
   cliff: { who: 'Cliff', base: 'sel_boy66', at: [11.6, 1.0], face: -Math.PI * 0.5, idle: 'Idle', scale: 1.08, sex: 'm' },
   /* downtown (chapter 2): the other Kingston, and the bank clerk. Both are fictional. */
   pearl: { who: 'Aunty Pearl', base: 'sel_crowdwoman66_d_crowd', at: [-8.6, 3.5], face: Math.PI * 0.9, idle: 'Idle', scale: 1, sex: 'f' },
+  vera: { who: 'Miss Vera', base: 'sel_crowdwoman66_c_crowd', at: [-1.0, -1.8], face: 0.4, idle: 'Idle', scale: 1, sex: 'f' },   /* the yard in West Kingston (chapter 3): fictional, a laundress */
   gayle: { who: 'Mr Gayle', base: 'sel_crowdman66_d_crowd', at: [6.6, 3.5], face: Math.PI * 0.85, idle: 'IdleM', scale: 1, sex: 'm' },
 };
 export const NAMES = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [k, c.who]));
@@ -29,6 +30,7 @@ export const HOPES = {
   cliff: ['Cliff hopes to march in front of the whole world.', 'He worries he will do it wrong.'],
   pearl: ['Aunty Pearl hopes for steady work and a fair price at the market.', 'She worries that prices will rise and nothing will change for her.'],
   gayle: ['Mr Gayle hopes Jamaicans will run the banks and the offices.', 'He worries about his pension, and the prices in the shops.'],
+  vera: ['Miss Vera hopes her grandson passes for a good school.', 'She worries a new flag will not put food in the pot.'],
 };
 
 /* each talk: who speaks, the words, and the gesture that fits (engine/gesture.js). 'You' is Trevor. */
@@ -112,6 +114,16 @@ export const TALKS3 = {
   ],
 };
 
+TALKS3.vera = [
+  { who: 'Miss Vera', text: 'Ah, Roy\'s boy. You bring the little flag?', mood: 'happy' },
+  { who: 'You', text: 'Uncle Roy painted it. Where shall I hang it?' },
+  { who: 'Miss Vera', text: 'On the line, with the sheets. Colours and all.', mood: 'happy' },
+  { who: 'You', text: 'What do you hope for, Miss Vera?' },
+  { who: 'Miss Vera', text: 'That my grandson passes for a good school.', mood: 'calm' },
+  { who: 'You', text: 'And what worries you?' },
+  { who: 'Miss Vera', text: 'That a flag will not put food in the pot.', mood: 'sad' },
+  { who: 'Miss Vera', text: 'But he will wave it. And so will I.', mood: 'happy' },
+];
 /* short lines for anyone you have already heard, or who is not needed now: they never send you anywhere (docs/STANDARD.md, "Story flow") */
 export const FLAVOUR = {
   pboy: ['Gleaner! Anthem news!', 'Run, run! The paper will not wait.'],
@@ -123,6 +135,7 @@ export const FLAVOUR = {
   cliff: ['Scouts are never late.', 'Do not tell anyone I am nervous.'],
   pearl: ['Mangoes, two for a penny!', 'Nothing changes for me, Trevor. We will see.'],
   gayle: ['A bank is a serious place, young man.', 'My pension, you know. My pension.'],
+  vera: ['Ironing waits for nobody, Trevor.', 'A flag is nice. A school place is nicer.'],
 };
 
 /* the story table: stage 10 is the first stage of chapter 1, 20 of chapter 2, 30 of chapter 3 */
@@ -143,9 +156,10 @@ export const STEPS = {
   /* Chapter 3, "Twenty-Three Colours" */
   30: { goal: 'Uncle Roy tells how the flag was chosen.', wait: true, next: 31 },     /* a film plays (the House at midnight, as Roy tells it), then stage 31 */
   31: { goal: 'Paint the flag with Uncle Roy.', needs: { do: ['paintflag'] }, next: 32 },
-  32: { goal: 'Talk to Mum and Cliff.', needs: { talk: ['mum', 'cliff'] }, next: 33 },
-  33: { goal: 'The street sings.', wait: true, next: 34 },     /* a film plays (the street at dusk, the anthem), then stage 34 */
-  34: { goal: 'To be continued: the Boxing Night and the lights.', wait: true, end: true },
+  32: { goal: 'Take the little flag to Miss Vera.', needs: { talk: ['vera'] }, next: 33 },     /* a short fade to her yard in West Kingston */
+  33: { goal: 'Talk to Mum and Cliff.', needs: { talk: ['mum', 'cliff'] }, next: 34 },     /* back on the street */
+  34: { goal: 'The street sings.', wait: true, next: 35 },     /* a film plays (the street at dusk, the anthem), then stage 35 */
+  35: { goal: 'To be continued: the Boxing Night and the lights.', wait: true, end: true },
 };
 
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the thing moves;
@@ -183,7 +197,7 @@ export const GAME = { id: 'independence', fiction: 'You are Trevor, ten. You are
 export const CHAPTERS = [
   { id: 'paper', name: 'The Paper on the Gate', year: 'July 1962', first: 10, last: 15, caption: 'A street in Kingston · July 1962', intro: 'Dawn on the street. A paper boy runs past with the news.' },
   { id: 'bells', name: 'The Night of the Bells', year: '1961 and 1962', first: 20, last: 24, caption: 'A print shop in Kingston · July 1962', intro: 'Uncle Roy has kept a front page. He wants you to see it.' },
-  { id: 'colours', name: 'Twenty-Three Colours', year: 'July 1962', first: 30, last: 34, caption: 'A street in Kingston · July 1962', intro: 'Three weeks to go, and a flag still to paint.' },
+  { id: 'colours', name: 'Twenty-Three Colours', year: 'July 1962', first: 30, last: 35, caption: 'A street in Kingston · July 1962', intro: 'Three weeks to go, and a flag still to paint.' },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
 export const SOURCES = {
@@ -203,5 +217,6 @@ export const JOURNAL = [
   { id: 'press', title: 'Printing the bunting', simple: ['Printers set type by hand, one letter at a time, backwards.', 'The bunting you printed is black, gold and green.'], deeper: ['The press in the game is a stand-in, not modelled on a particular 1962 press. It is on the list of work to do.', 'Uncle Roy is fictional.'] },
   { id: 'flag', title: 'How the flag was chosen', simple: ['The flag was chosen in the House of Representatives at midnight on 20 June 1962.', 'There were twenty-three colours at first. They kept three.'], deeper: ['A first design with stripes was dropped because another country had just chosen a flag like it.', 'Bustamante and Manley each said what they wanted. Their words here come from a memoir by Theodore Sealy, told in 2012 by Lance Neita (Observer). Read them as one man\'s memory.', 'Roy\'s retelling is a staged scene. What Roy and the people in the House say is quoted only where it is marked.'], source: 'observer' },
   { id: 'colours', title: 'The colours of the flag', simple: ['The flag is a gold cross with green above and below and black on each side.', 'Black is for the strength and creativity of the people, gold for the natural wealth and beauty of sunlight, and green for hope and farming.'], deeper: ['The Office of the Prime Minister says: "The sun shineth, the land is green and the people are strong and creative." Black depicts the strength and creativity of the people, gold the natural wealth and beauty of sunlight, and green hope and agricultural resources.', 'Some older books give black as the hardships faced. The game follows the Office of the Prime Minister.'], source: 'opm' },
+  { id: 'yard', title: 'A yard in West Kingston', simple: ['Many Kingston families lived in a yard: small houses round one tap and one cooking place.', 'Miss Vera irons and washes for other families.'], deeper: ['The yard in the game is a general West Kingston yard, not a real one. It follows the look of a tenement yard in a National Library of Jamaica photograph, and of the tall zinc fences in an old slide of a West Kingston lane.', 'Miss Vera, her grandson and her words are fictional.'] },
   { id: 'anthem2', title: 'Singing the anthem', simple: ['In July 1962 people learned the anthem from the radio and the sheet music.', 'Schools and Scouts taught it.'], deeper: ['The anthem you hear in the game is an instrumental recording, without singers.', 'In 1962 people heard the news on the radio. There was no television in Jamaica yet; it began in August 1963 (sources differ on the exact day).'] },
 ];

@@ -31,6 +31,7 @@ import { flowTest } from '../../../engine/story.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildTown } from './town.js';
 import { buildStreet } from './street.js';
+import { buildYard } from './yard.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, HOPES, TALKS1, TALKS2, TALKS3, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CHAPTERS, chapterOf } from './content.js';
@@ -76,8 +77,8 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 /* ---------- the place: one Kingston lane (src/lane.js), dressed for each chapter ---------- */
-const LANE = buildStreet(scene), TOWN = buildTown(scene);   /* the middle-class street (src/street.js) and the downtown street (src/town.js): two places in one scene, one shown at a time (owner, 8 December 2026: "i need variety of locations") */
-const PLACES = { street: LANE, town: TOWN };
+const LANE = buildStreet(scene), TOWN = buildTown(scene), YARD = buildYard(scene);   /* the middle-class street (src/street.js) and the downtown street (src/town.js): two places in one scene, one shown at a time (owner, 8 December 2026: "i need variety of locations") */
+const PLACES = { street: LANE, town: TOWN, yard: YARD };
 let place = 'street';
 function setPlace(pl) { place = pl; for (const [k, v] of Object.entries(PLACES)) v.group.visible = k === pl; }
 setPlace('street');
@@ -96,6 +97,12 @@ const BG_SPEC = { street: { bounds: { x0: -22, x1: 22, z0: -3.0, z1: 3.0 }, who:
   { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-2.1, 2.6], spec: { kind: 'chat', group: 'porch', at: [-2.8, 2.2] } },
   { id: 'kid1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [15, -1.5], spec: { kind: 'play', area: [13, -2.4, 19, 2.4], joy: ['Cheer', 'Laugh', 'Clap'] } },
   { id: 'kid2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [17, 1.5], spec: { kind: 'play', area: [13, -2.4, 19, 2.4], joy: ['Cheer', 'Laugh'] } },
+] },
+yard: { bounds: { x0: -8.2, x1: 8.2, z0: -2.7, z1: 6.6 }, who: [   /* a tenement yard in West Kingston: neighbours and children (Miss Vera is in the story, content.js) */
+  { id: 'yd1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.78, at: [-5.5, 4.6], spec: { kind: 'play', area: [-7.6, 3.6, -3.4, 6.2], joy: ['Cheer', 'Laugh', 'Clap'] } },
+  { id: 'yd2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [-3.5, 5.2], spec: { kind: 'play', area: [-7.6, 3.6, -3.4, 6.2], joy: ['Cheer', 'Laugh'] } },
+  { id: 'yd3', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [3.2, 1.6], spec: { kind: 'chat', group: 'tap', at: [5.6, 1.4] } },
+  { id: 'yd4', base: 'sel_crowdwoman66_crowd', sex: 'f', scale: 0.98, at: [5.4, 2.4], spec: { kind: 'chat', group: 'tap', at: [5.6, 1.4] } },
 ] },
 town: { bounds: { x0: -22, x1: 22, z0: -4.3, z1: 4.3 }, who: [   /* downtown: clerks, shoppers, a boy with a message; the market woman and the bank clerk are in the story (content.js) */
   { id: 'tw1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [11.0, 3.7], spec: { kind: 'chat', group: 'corner', at: [11.4, 3.7] } },
@@ -175,6 +182,7 @@ const CASTS = {
   1: { place: 'street', who: ['pboy', 'dacres', 'ivy', 'cissie', 'mum', 'cliff'], at: {} }   /* Roy is downtown at his shop all day */,
   2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] } },
   3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] } },
+  y: { place: 'yard', who: ['vera'], at: { vera: [-1.0, -1.8, 0.4] } },   /* the yard visit of chapter 3 */
   h: { place: 'street', who: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'], at: { roy: [-3.0, 2.6, -Math.PI * 0.5], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] } },
 };
 function setCast(key) {
@@ -206,9 +214,10 @@ function setStage(n) {
   if (n === 20) { setLight('dusk'); setTimeout(() => film('bells', 21, 'noon'), 600); }
   if (n === 24) chapterEnd(2);
   if (n === 30) setTimeout(() => film('flagstory', 31), 600);
-  if (n === 32) goHome();
-  if (n === 33) { setLight('dusk'); setTimeout(() => film('anthem', 34), 600); }
-  if (n === 34) chapterEnd(3);
+  if (n === 32) goYard();
+  if (n === 33) { unlock('yard'); goHome(); }
+  if (n === 34) { setLight('dusk'); setTimeout(() => film('anthem', 35), 600); }
+  if (n === 35) chapterEnd(3);
 }
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
@@ -259,7 +268,7 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-const END = [15, 24, 34];
+const END = [15, 24, 35];
 const STARTS = [null, startChapter1, startChapter2, startChapter3];
 function showChapters() { chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); }, toggle: () => {}, erase }); }
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
@@ -268,23 +277,30 @@ function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2
 function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
 /* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
 let fading = false;
+/* Roy sends Trevor with the little painted flag to Miss Vera's yard, in West Kingston (a short fade, like going home) */
+function goYard() {
+  const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
+  const go = () => { setCast('y'); state.x = 0; state.z = 5.6; state.yaw = 0; state.pitch = 0; };
+  if (AUTO || !state.started || fading) { go(); return; }
+  fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
+}
 function goHome() {
   const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
-  const go = () => { setCast('h'); state.x = -6.4; state.z = 0.2; state.yaw = -Math.PI / 2; state.pitch = 0; dress(3, 2); LANE.reveal.flag(stage >= 32 ? 1 : 0); };
+  const go = () => { setCast('h'); state.x = -6.4; state.z = 0.2; state.yaw = -Math.PI / 2; state.pitch = 0; dress(3, 2); LANE.reveal.flag(stage >= 33 ? 1 : 0); };
   if (AUTO || !state.started || fading) { go(); return; }
   fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
 }
 /* Continue: back to the chapter you were in, at the step you reached; a chapter's end goes on to the next chapter; a timed scene plays again from its start */
 const NEXT_AFTER = { 15: 20, 24: 30 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
-const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 34 && !!STEPS[p.stage];
+const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 35 && !!STEPS[p.stage];
 function resumeFrom(p) {
   const st = NEXT_AFTER[p.stage] || p.stage, ch = st >= 30 ? 3 : st >= 20 ? 2 : 1;
   STARTS[ch]();
-  if (st >= 32) goHome();
+  if (st === 32) goYard(); else if (st >= 33) goHome();
   if (st === CHAPTERS[ch - 1].first && !(st === p.stage && begun(p))) return;
   if (STEPS[st].wait) { setStage(st); return; }   /* a timed scene: play it again */
-  stage = st; STORY.restore(p); if (st >= 23) LANE.reveal.bunting(1); if (st >= 32) LANE.reveal.flag(1); save();
+  stage = st; STORY.restore(p); if (st >= 23) LANE.reveal.bunting(1); if (st >= 33) LANE.reveal.flag(1); save();
 }
 function chapterEnd(ch) {
   const nextName = ['The Night of the Bells', 'Twenty-Three Colours', null][ch - 1];
@@ -310,7 +326,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...BASES.map((
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state };
   devTests();
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
@@ -356,11 +372,11 @@ async function devTests() {
   const out = []; let n = 0; const all = test === 'all';
   if (test === 'audit' || all) {   /* every chapter's lane with that chapter's people standing where they stand in it */
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
-    for (const ch of [1, 2, 3, 'h']) {
+    for (const ch of [1, 2, 3, 'y', 'h']) {
       setCast(ch); dress(ch === 'h' ? 3 : ch, 3); const PL = here();
       const people = Object.values(P).filter((p) => p.m.visible).map(pp);
-      const acts = Object.entries(ACTS).filter(([k]) => place === 'town' ? true : ['paper'].includes(k)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
-      const r = auditPlace({ passage: false, props: false, id: place, snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+      const acts = Object.entries(ACTS).filter(([k]) => place === 'town' ? true : place === 'yard' ? false : ['paper'].includes(k)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
+      const r = auditPlace({ passage: false, props: false, id: place, snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: place === 'yard' ? { x0: -8.2, x1: 8.2, z0: -2.7, z1: 6.6 } : { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
       PL.group.updateMatrixWorld(true);   /* a tree must never touch a power line (owner, 8 December 2026): every wire point against every tree's box, with a 0.4 m margin */
       const touch = []; for (const tr of PL.trees) { const bb = new THREE.Box3().setFromObject(tr).expandByScalar(0.4); for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
       const errs = [...r.floating, ...r.inside, ...r.stuck, ...touch]; n += errs.length; out.push('AUDIT ' + place + ' ' + ch + ' ' + errs.length, ...errs);
