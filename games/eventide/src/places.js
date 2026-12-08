@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { roundDot } from '../../../engine/dot.js';
 import { casuarina as floraCasuarina } from '../../../engine/flora.js';
 import { T, cv, std, solid, flat, box, cyl, plane, grp, rng, mesh } from './gfx.js';
+import { pavementTex } from '../../../engine/ground.js';
 import { woolMaterial } from './blanket.js';
 import { saloonCar, bus as townBus, van as panelVan, lorry } from '../../../engine/roadcars.js';
 import { palm, tree, bench, standpipe, waterTower, boardHouse, hillRing, flowers, signBoard, evDoor } from './props.js';
@@ -192,7 +193,7 @@ export function buildSlipe(g) {
   /* ground, the road and pavements */
   const earth = plane(220, 220, std(T.grass([75, 75], [138, 132, 84])), 0, 0, -30, g); earth.rotation.x = -Math.PI / 2;   /* dry, patchy grass: May is near the end of the dry season */
   const road = plane(130, 8, std(T.concrete([40, 3], [72, 72, 70]), 0.95), 0, 0.01, 0, g); road.rotation.x = -Math.PI / 2;
-  for (const z of [-4.9, 4.9]) box(130, 0.15, 1.8, std(T.concrete([40, 1], [176, 172, 160])), 0, 0.075, z, g);
+  for (const z of [-4.9, 4.9]) box(130, 0.15, 1.8, std(pavementTex(130, 1.8), 0.95), 0, 0.075, z, g);
   box(130, 0.03, 0.55, std(T.concrete([60, 1], [96, 94, 88])), 0, 0.015, -6.15, g);   /* an open gutter */
   /* power poles with street lamps, and wires */
   const pole = std(T.plank([92, 70, 50], 3), 0.95);

@@ -962,7 +962,7 @@ The owner: "the cars look like crap.. they could look better and more accurate".
 - `car(model, { colour })`, `MODELS`, `carFor(era, seed)`. Models: Morris Minor 1000, Austin A60 Cambridge, Ford Anglia 105E, Volkswagen Beetle 1200, Mini (the 1960s); Lada 1200, Toyota Corolla E70 (1970s and 1980s); Toyota Corolla E140, Toyota Probox (2000s on).
 - `saloonCar({ colour, era, model, seed })` in `engine/roadcars.js` now returns one of these for its era (`slab: true` gives the old one), so Eventide, Melissa and Windrush changed without edits. The Emperor's Arrival (`kingston-vehicles.js` `car`) and Tivoli (`vehicles.js` `sedan`) call the engine too; Tivoli's `bake` keeps vertex-coloured meshes whole.
 - **Sources (rule 3).** Lengths, widths, heights, wheelbases and wheel sizes are the makers' figures as commonly quoted; the shapes follow each model's well-known side view, drawn from memory of photographs in this session, not traced. Each model is "to check against photographs" in `docs/reviews/environment-20261128.md`. No badges; plates are blank unless a game adds its own.
-- Look at them: `node tools/vehicles/preview.mjs`, then `http://localhost:8765/build/vehicle-preview/?v=morrisMinor,vwBeetle&cols=2&c=4.6,1.7,4.6&l=0,0.65,0`.
+- Look at them: `node tools/vehicles/preview.mjs`, then `http://localhost:8765/build/vehicle-preview/?v=morrisOxford,vwBeetle&cols=2&c=4.6,1.7,4.6&l=0,0.65,0`.
 - **Still the old flat-sided kind:** the buses, the van, the lorries, Tivoli's minibus, Selassie's city bus and truck, and the `truck` in each game's props.
 
 **The audit and engine trees.** An engine tree's trunk mesh carries `userData.veg` and `userData.stem` (its radius), so `engine/audit.js` treats its wide box of limbs as a plant, not a wall, and still checks the stem itself for growing up through a roof.
@@ -1262,3 +1262,12 @@ Owner: "all games show the goal in a thin line beside the flag on a desktop", th
 
 - `footPatch(w, d, strength)` in `engine/contact.js`: a soft dark ground decal for furniture, speaker stands, lean-tos and stalls, so their feet touch the ground and do not seem to hover (`contactShadows()` only ever covered people). Never in the audits (`userData.noAudit`).
 - `createTalkCam({ drama: true })` in `engine/talk-cam.js`: opt-in coverage of a talk. Call `TC.cut(lineIndex, isMe)` as each line shows and add `TC.frame(dt)` ({ side, push, roll }) to the camera each frame; the game must check the moved camera is clear of walls and people (Wax and Bass does, in `tick()`). Off by default. Used by Wax and Bass only so far.
+
+
+### Pavements (owner, 8 December 2026: "other games need sidewalk texture too")
+`pavementTex(length, width)` in `engine/ground.js` gives paving slabs (1.2 m slabs, joints, speckle, stains, cracks) for a pavement of that size in metres. Use it for every pavement, never a flat colour. Used now by Independence (home street and town), Mr Brown, Windrush and Wax and Bass (`pavement()` in `scenery.js`, and the lane pavement), and Eventide's street. Tivoli's paving has its own texture (`TX.paving`); Garvey, Selassie and the others still to be checked for flat pavements.
+
+
+## Fireworks (9 December 2026)
+
+`engine/fireworks.js`: `createFireworks({ seed, colours, bursts, sparks, size, life, speed })` returns `{ group, launch(x, y, z, colour?), tick(t), show(on) }`. One additive `THREE.Points` holds every spark of every burst, so a whole sky is one draw call and costs nothing to shade. The game adds `group`, calls `tick(seconds)` every frame, and `launch` for each burst. First used by Independence, 1962, over the National Stadium (`games/independence/src/stadium.js`). Look sounds `cheer`, `fire`, `dig`, `boom` and `flag` were added to `engine/look-sounds.js` with it.
