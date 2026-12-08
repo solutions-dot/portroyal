@@ -174,7 +174,7 @@ export async function lintGame(game, cfg = config(game)) {
   for (const l of soundRefIssues(Object.fromEntries(Object.entries(refs).map(([k, v]) => [k, [...v]])), { ...SOUNDS, ...(cfg.sounds || {}) })) add('sound', l, game);
   for (const m of all.matchAll(/['"`]([\w./-]+\.(?:mp3|ogg|wav|m4a|opus))['"`]/g)) if (![`games/${game}/site/${m[1]}`, m[1]].some((p) => existsSync(join(ROOT, p)))) add('sound', `sound file ${m[1]} is missing`, game);
   /* rule 4: banned clips the code names (a person checks each is in the background, or behind Tivoli's card) */
-  const clipList = existsSync(join(ROOT, `games/${game}/anim-clips.json`)) ? JSON.parse(read(join(ROOT, `games/${game}/anim-clips.json`))) : [];
+  const clipSpec = existsSync(join(ROOT, `games/${game}/anim-clips.json`)) ? JSON.parse(read(join(ROOT, `games/${game}/anim-clips.json`))) : [], clipList = Array.isArray(clipSpec) ? clipSpec : [...(clipSpec.start || []), ...(clipSpec.later || [])];   /* a list, or { start, later } */
   const banned = [...BANNED.fall, ...BANNED.doubled, ...BANNED.fight], allowClips = new Set(cfg.rule4Reviewed || []);
   for (const [f, src] of Object.entries(G.srcs)) for (const m of src.matchAll(/['"`]([A-Z]\w+)['"`]/g)) { const c = m[1]; if ((banned.includes(c) || BANNED.always.some((re) => re.test(c)) && /^Box(Idle|Turn)/.test(c)) && !allowClips.has(c)) add('rule4', `uses clip ${c}: check it is in the background, never a fall in view (rule 4)`, `${f}:${lineAt(src, m.index)}`); }
   for (const c of Array.isArray(clipList) ? clipList : []) if (/^Box/.test(c) && !allowClips.has(c)) add('rule4', `ships clip ${c} (boxing) in anim-clips.json`, `games/${game}/anim-clips.json`);

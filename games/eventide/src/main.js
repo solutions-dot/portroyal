@@ -14,6 +14,7 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import * as THREE from 'three';
+import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';   /* the talk mark sits the same gap over the real head or hat in every game */
 import { placeActionButton } from '../../../engine/action-button.js';
 import { returningTalker, callBack } from '../../../engine/return-talk.js';
@@ -703,10 +704,11 @@ function audioTick(t) {
 
 /* ---------- loading and starting ---------- */
 applySave(loadGame());
+holdCars(true);   /* the real car (0.8 MB) waits until Start is ready: the places are built with the code-made car, swapped for the real one as it arrives (engine/carmodels.js, 7 December 2026) */
 { let done = 0; const tick = () => { done++; $('bar').style.width = (done / 3 * 100) + '%'; };
   const P = buildPlace('slipe'); P.group.visible = true; cur = 'slipe'; setEnv(ENV.day); tick();   /* the gate and the avenue, as a backdrop for the title card */
   const first = hasSave && stage >= 10 ? chapterOf(stage) : 0;
-  model('anims').then((an) => { loadClips(an); tick(); return sceneReady(first); }).then(() => { modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick(); if (__DEV__) devViews(); }); }
+  model('anims').then((an) => { loadClips(an); tick(); return sceneReady(first); }).then(() => { modelsReady = true; releaseCars(); $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick(); if (__DEV__) devViews(); }); }
 function startGame(quiet) {
   if (GO) return; GO = true; audioInit(); $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('eventide-you', () => card('Who you are', ["You are a child who lives near Slipe Pen Road, in Kingston.", "You and Gran are fictional. The Home and the fire are real."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');

@@ -332,3 +332,7 @@ Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screens
 ## Layout test 0 (22 November 2026)
 
 The six findings were the test: the quiz it opened for the timeline card stayed open and covered the journal and chapters panels opened after it. Its reset now closes the quiz (engine/quiz.js closeQuiz). `?test=layout`: 0 at 390x800 and 667x375.
+
+## Loading and drawing less (8 December 2026)
+
+The cars wait until the title is up (`holdCars`/`releaseCars`, `engine/carmodels.js`): downloaded before Start 11.6 MB to 10.2 MB. Still to do: split its animations as Morant Bay does.

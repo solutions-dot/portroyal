@@ -251,8 +251,8 @@ export async function dev(A) {
   }
   if (!q.has("test") && !q.has("auto")) return;
   A.begin();
-  for (const id of Object.keys(BUILDERS)) await ensure(id);
   await go(10);
+  for (const id of Object.keys(BUILDERS)) await ensure(id);   /* after go(): arriving lets go of far places (engine/preload.js stepPlaces), and the checks below read every place */
   closeAll();
   const results = [];
   // A separate dry story has a location resolver for every stage, including moving needs.

@@ -248,3 +248,7 @@ Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screens
 ## Character voices
 
 90 lines in the owner's saved Cartesia voices, made by `node tools/audio/nanny-cast.mjs --write` into `voice-cast.json` and wired through `SV.line`: Mama "Shauna", Quamin "Jimmy Cliff", Auntie Mimba "Faye Ellington", Cubbenah "Bob Marley", Beneba "Amira" (owner, 29 November 2026: a bright, bossy village girl; her 11 lines are directed one by one, from curious and proud to worried when she cannot find her sister), Phibba "Small girl child" (two frightened lines). Nanny never speaks. Name spellings such as "Beneba" and "Phibba" are heard a little differently by a speech-to-text check; that is not a fault.
+
+## Memory (7 December 2026)
+
+Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".

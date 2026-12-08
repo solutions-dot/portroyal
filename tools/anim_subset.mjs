@@ -6,7 +6,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import fs from 'node:fs';
-export async function subsetAnims(file, keep) {
+export async function subsetAnims(file, keep, name = null) {   /* name: the key the packed file registers under (anims_later.js must be "anims_later", or the game cannot find it) */
   await MeshoptEncoder.ready; await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
   const src = fs.readFileSync(file, 'utf8'), m = src.match(/\["([^"]+)"\]="([A-Za-z0-9+/=]{200,})"/); if (!m) throw new Error(file + ': no packed model found');
@@ -15,6 +15,6 @@ export async function subsetAnims(file, keep) {
   for (const a of doc.getRoot().listAnimations()) if (!want.has(a.getName())) { for (const c of a.listChannels()) c.dispose(); for (const sm of a.listSamplers()) sm.dispose(); a.dispose(); }   /* channels and samplers too, or their data stays in the file */
   await doc.transform(prune({ keepLeaves: true }));
   const out = Buffer.from(await io.writeBinary(doc));
-  fs.writeFileSync(file, `(window.__models=window.__models||{})["${m[1]}"]="${out.toString('base64')}";`);
+  fs.writeFileSync(file, `(window.__models=window.__models||{})["${name || m[1]}"]="${out.toString('base64')}";`);
   return { before: src.length, after: out.length * 4 / 3, kept: keep.length, of: have.length };
 }

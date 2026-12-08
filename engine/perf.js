@@ -9,6 +9,7 @@
      draw calls, triangles, geometries and textures held on the graphics chip, and what engine/joinbody.js saved.
    Port Royal's own slow-frame drop moved here (docs/ENGINE.md, "engine/perf.js"). */
 import { JOIN_STATS } from './joinbody.js';
+import { lodTick, LOD_STATS } from './lod.js';
 
 /* the camera each game draws with (engine/preload.js runs heavy work only while it is still) */
 export const VIEW = { camera: null };
@@ -19,7 +20,7 @@ export function tunePixels(renderer, { phone = isPhone(), phoneMax = 1.5, max = 
   const dpr = devicePixelRatio || 1, top = Math.min(dpr, phone ? phoneMax : max), low = Math.min(top, floor);
   let pr = top, avg = 16, last = 0, t0 = 0, since = 0, good = 0, dropAt = -1e9; renderer.setPixelRatio(pr); PERF.pr = pr;
   const set = (v) => { pr = Math.round(v * 100) / 100; renderer.setPixelRatio(pr); PERF.pr = pr; };
-  { const r0 = renderer.render.bind(renderer); renderer.render = (sc, c) => { r0(sc, c); if (sc && sc.isScene) VIEW.camera = c; }; }
+  { const r0 = renderer.render.bind(renderer); renderer.render = (sc, c) => { if (sc && sc.isScene) lodTick(c, renderer.info.render.frame); r0(sc, c); if (sc && sc.isScene) VIEW.camera = c; }; }   /* lodTick: far bodies drawn from fewer triangles (engine/lod.js), once a frame */
   const hud = typeof location !== 'undefined' && /[?&]perf\b/.test(location.search) ? readout(renderer) : null;
   function step(now) {
     requestAnimationFrame(step);
@@ -46,6 +47,6 @@ function readout(renderer) {
   let next = 0;
   return (now) => { if (now < next) return; next = now + 500; PERF.calls = calls; PERF.tris = tris; const mem = performance.memory;
     el.textContent = `${PERF.fps.toFixed(0)} fps  ${PERF.ms.toFixed(1)} ms  px ${PERF.pr}\ncalls ${calls}  tris ${(tris / 1000).toFixed(0)}k\ngeo ${info.memory.geometries}  tex ${info.memory.textures}` +
-      (JOIN_STATS.bodies ? `\njoined ${JOIN_STATS.bodies} people: ${JOIN_STATS.before} -> ${JOIN_STATS.after} meshes` : '') + (mem ? `\nheap ${(mem.usedJSHeapSize / 1e6).toFixed(0)} MB` : ''); };
+      (JOIN_STATS.bodies ? `\njoined ${JOIN_STATS.bodies} people: ${JOIN_STATS.before} -> ${JOIN_STATS.after} meshes` : '') + (LOD_STATS.bodies ? `\nfar people ${LOD_STATS.bodiesLow}/${LOD_STATS.bodies}` : '') + (mem ? `\nheap ${(mem.usedJSHeapSize / 1e6).toFixed(0)} MB` : ''); };
 }
 if (typeof window !== 'undefined') { window.__perf = PERF; window.__join = JOIN_STATS; }   /* for tools and tests to read */
