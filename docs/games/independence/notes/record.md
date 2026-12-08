@@ -1,0 +1,64 @@
+# Independence: what the sources say, and where they disagree (8 December 2026)
+
+Pages read at source are saved in `../sources/` (marked READ). Everything marked LEAD comes from a web-search summary only, and **must be read at source before it goes in dialogue or a journal page.**
+
+## The night, 5 to 6 August 1962
+
+| Claim | Source | Status |
+|---|---|---|
+| Independence on 6 August 1962; celebrations 30 July to 12 August; National Float Parade and the flag raising were the main events | NLJ, "Jamaica Independence, 1962" | READ |
+| Sunday 5 August, 11:59 pm: the National Stadium went dark for one minute with only the flagstaff lit; the Union Jack was lowered; the new flag was hoisted to cheers and fireworks | NLJ | READ |
+| A Gleaner commentary gives the lowering as 11:58 pm | search summary | LEAD (times differ by a minute) |
+| Princess Margaret represented the Queen, with the Earl of Snowdon | NLJ | READ |
+| Present: Governor-General Sir Kenneth Blackburne, Prime Minister Sir Alexander Bustamante, Opposition leader Norman Manley | Jamaica Observer, 29 Dec 2022 | READ |
+| Scouts were ushers: Julian Templer opened the Princess's car door, Copeland Forbes took her to the Royal Box; Blackburne and Bustamante went down to the field; "they lowered the Union Jack, then all the lights went out, and when they came back on the Jamaican flag was raised and the national anthem was played" (Templer, in 2022) | Observer | READ (one man's memory 60 years later) |
+| Whether the flags were swapped in the dark so the crowd did not see | one search summary | LEAD, conflicts with the Observer order above |
+| The Parliament was opened by the Princess on 7 August | search summary | LEAD |
+
+## Symbols
+
+| Claim | Source | Status |
+|---|---|---|
+| Anthem: public competition from September 1961; Edward Wade's entry "Jamaica Proud We Stand" was set aside, the NLJ says because of his English nationality; words by Rev. Hugh Sherlock, music by Robert Lightbourne | NLJ | READ |
+| The Poulles arranged it; House approved 19 July 1962 | search summary | LEAD |
+| Flag: 23 colours suggested, narrowed to three; the first approved design was likened to Tanzania's (in 1962, Tanganyika's) and Florizel Glasspole suggested the diagonal cross; a bipartisan committee of the House designed it | NLJ, Office of the Prime Minister | READ |
+| Flag meaning today: "The sun shineth, the land is green and the people are strong and creative"; black = strength and creativity of the people, gold = natural wealth and sunlight, green = hope and agricultural resources | OPM | READ (earlier readings may differ: LEAD) |
+| National flower lignum vitae, tree blue mahoe, fruit ackee, bird doctor bird, chosen by a committee including Edna Manley | NLJ | READ |
+| Motto changed from Latin to "Out of Many, One People" in 1962 | search summary of BOJ | LEAD |
+
+## Before: the long road
+
+LEADS only (search summaries, not read): the Kingston unrest of 2 to 28 May 1938; the PNP founded 18 September 1938; the JLP founded in 1943; Bustamante jailed 17 months; the Federation referendum on 19 September 1961 (about 54 per cent for leaving: 256,261 to 217,319 in one source, other counts differ slightly); the JLP won the April 1962 election and the Federation dissolved in May 1962. **The 1961 Federation vote is the only national referendum in the sources so far.**
+
+## The money (read at source)
+
+| Claim | Source | Status |
+|---|---|---|
+| 1840: British currency became Jamaica's legal tender; pounds, shillings and pence | BOJ timeline, JIS | READ |
+| 1869: first Jamaican coins, the penny and half-penny (Jamaican coat of arms on the back); 1880 the first farthing | BOJ, JIS | READ |
+| Bank of Jamaica law 1960, bank opened 1961, first notes 1 May 1961: 5 shillings (red), 10 shillings (purple), £1 (green), £5 (blue), with the Queen's picture, signed by the first Governor, Stanley W. Payton | BOJ, JIS | READ |
+| 1962: "No change in notes and coins in circulation"; the nation "opted to keep the British currency as legal tender" | BOJ, JIS | READ |
+| 20 shillings to the pound, 12 pence to the shilling, 2 half-pennies or 4 farthings to the penny | JIS (Albert Powell, who lived in Jamaica then) | READ |
+| 30 January 1968: the House unanimously approved the report of a Select Committee on decimal currency | NLJ | READ |
+| 8 September 1969, "Changeover Day" (a Monday): dollars and cents, in place of pounds, shillings and pence; five coins (1, 5, 10, 20, 25 cents) and notes of 50 cents, $1, $2, $10 | NLJ, BOJ, JIS | READ |
+| $2 = £1 and 10 cents = 1 shilling | Decimal Currency Act (via search summary) | LEAD; Act passed 21 March 1969 |
+| Coins: the monarch's head replaced by the Jamaican coat of arms; on the back the 1962 symbols: 25c doctor bird, 20c blue mahoe, 10c lignum vitae, 5c crocodile, 1c ackee | JIS | READ |
+| Notes: $1 Bustamante, $2 Paul Bogle, $10 George William Gordon, 50c Garvey | JIS | READ |
+| Helping people learn the new money: Louise Bennett (Miss Lou), Eric Coverley and Ranny Williams, in a JIS film "Our New Money" | NLJ | READ (film not seen) |
+| Everyday prices, remembered by two people in later life: five shillings bought a basket of basics; two bars of soap sixpence; a train ride from May Pen to Frankfield five pence; a penny was a child's candy money | JIS (Pamela Simpson, Coralee Hylton, Albert Powell) | READ (memories, so attributed, not facts) |
+| Reasons the Select Committee gave for decimalising | none found | **OPEN** |
+
+## Culture after the flag (LEADS, none read at source)
+
+- **Dance:** the National Dance Theatre Company founded in 1962 by Rex Nettleford and Eddy Thomas, with Martha Graham as patron; formed around the independence gala "Roots and Rhythms" (fifteen or sixteen dancers, sources differ).
+- **Music:** ska is called Jamaica's first home-grown modern music, born in the rush of feeling before independence; Derrick Morgan's "Forward March", the Skatalites' "Freedom Sound", Stranger Cole's "Ruff and Tuff", Jimmy Cliff's "Hurricane Hattie". The Skatalites formed in 1963. **No real song is played in the game** (as in `soundsystem.md`); original music only. Lord Creator's "Independent Jamaica" is noted in `soundsystem/notes/record.md`.
+- **Television:** JBC television began on 6 August 1963 (most sources) or 4 August 1963 (Wikipedia, citing the Daily Gleaner): the first anniversary. JBC itself began in 1959. Louise Bennett hosted "Ring Ding" from 1968 to 1980.
+- **National Heroes:** Marcus Garvey was named the first National Hero and Heroes Day first held on 20 October 1969, not 1964 (two search summaries). **Correction needed:** `docs/NEW_GAME.md` says 1964; his remains came home in 1964 (other docs). Check `docs/games/garvey.md` against a source.
+- Not yet searched: Jamaica joining the United Nations (September 1962?), the 1964 Olympics, Jamaica House built in 1962 (JIS says so), the Jamaica Festival, language and school changes.
+
+## What remains today, and the question of the Crown (LEADS, search summaries, mid-2026)
+
+- **There has been no referendum on the monarchy.** The only national referendum so far was the 1961 vote on the Federation. A Constitution (Amendment) (Republic) Bill was tabled in December 2024, sent to a joint select committee, and fell off the agenda when the Parliament ended in September 2025; the Justice Minister urged MPs to revisit it in June 2026. It would replace the King with a ceremonial Jamaican president. It needs a two-thirds majority in both Houses and then a referendum. A referendum bill was named in the throne speech of February 2025. No referendum date found. *The user's note of 8 December 2026 said "the government has had referendums on removing the Queen": the sources do not say that, so the game says "has not yet".*
+- **The two parties differ** over the final court of appeal: the Privy Council in London (which Jamaica still uses) or the Caribbean Court of Justice (founded 2005). The Court of Appeal dates to the Judicature (Appellate Jurisdiction) Act of 31 July 1962.
+- Still in place from 1962 (to confirm at source): the King as head of state, represented by the Governor-General; the Westminster-style Parliament; the Privy Council as the last court; driving on the left; the anthem and flag themselves; the 6 August holiday.
+- Needs a source: the Governor-General's role today, and the 2022 royal visit.
