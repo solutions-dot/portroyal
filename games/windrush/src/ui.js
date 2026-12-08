@@ -209,6 +209,16 @@ export function createMarks({ scene, camera, canvas, onTap }) {
       scene.add(n.mark);
       all.push(n);
     },
+    /* a place unloaded for good (engine/preload.js unload): its people leave the list and their sprites the scene, so nothing holds them (7 December 2026) */
+    drop(people) {
+      const out = new Set(people);
+      for (let i = all.length - 1; i >= 0; i--) {
+        const n = all[i];
+        if (!out.has(n)) continue;
+        all.splice(i, 1);
+        if (n.mark) { scene.remove(n.mark); n.mark.material.dispose(); n.mark = null; }
+      }
+    },
     /* people: this place's people; show: play is quiet; marked(n): a story person of this step; near: the nearest person you can talk to */
     tick(now, { people, show, marked, near, px, pz }) {
       const here = new Set(people);

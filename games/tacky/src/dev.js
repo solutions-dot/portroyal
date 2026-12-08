@@ -309,8 +309,8 @@ export async function dev(A) {
   }
   if (!q.has("test") && !q.has("auto")) return;
   A.begin();
-  for (const id of PLACE_IDS) await ensure(id);
   await go(FIRST);
+  for (const id of PLACE_IDS) await ensure(id);   /* after go(): arriving lets go of far places (engine/preload.js stepPlaces), and the checks below read every place */
   closeAll();
   const results = [];
   let stage = FIRST;
