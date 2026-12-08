@@ -244,6 +244,8 @@ The branches rejoin at the end of every chapter, so each has one `done()` test a
 
 ### The playable night (chapter 3)
 
+- **The "You are out" card goes only forward** (owner, 8 December 2026: "just forward story progression"). Its one button is **Next chapter**; there is no "Play the water again". A player who wants the water again picks it from Chapters.
+
 Modelled on Port Royal's earthquake (`Q` phases calm, tremor, main, swallow, sea). We use phases `work`, `trickle`, `rise`, `dark`, `out`, kept in one state object like `Q`.
 
 1. **work**: you are scraping. A drip, then another. The torches hiss.

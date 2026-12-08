@@ -269,7 +269,7 @@ function showEnd() { endSceneWarning();
   hideNightSkip?.(); N.q = [];
   setPhase('end'); setClock(''); bars(false); hideHud(true); captionOff(); unlock('water', true); setStage(41);
   card('You are out', ['The air is cool. The sky is going grey.', 'Many men are still in the pipe.'],
-    [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(4); } }, { t: 'Play the water again', go: () => { hideCard(); beginChapter(3); } }]);
+    [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(4); } }]);
 }
 /* ---------- the way to the light: you start the night facing away from the manhole, so when the water comes the game turns you toward it, a cue tells you which way to turn, and the voices come from its direction ---------- */
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
