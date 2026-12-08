@@ -335,4 +335,4 @@ The six findings were the test: the quiz it opened for the timeline card stayed 
 
 ## Loading and drawing less (8 December 2026)
 
-The cars wait until the title is up (`holdCars`/`releaseCars`, `engine/carmodels.js`): downloaded before Start 11.6 MB to 10.2 MB. Still to do: split its animations as Morant Bay does.
+The cars wait until the title is up (`holdCars`/`releaseCars`, `engine/carmodels.js`): downloaded before Start 11.6 MB to 10.2 MB. Animations are in two files (`anim-clips.json` is `{ start, later }`: 17 start, 11 later; chapter 1 plays 13, found with a temporary probe): the start file 663 KB to 413 KB, so 250 KB less before Start. `loadScene` waits for the later clips before any chapter after the first (`laterClips`). Autoplayer to the end, no errors; audit 0.

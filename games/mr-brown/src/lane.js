@@ -9,6 +9,7 @@ import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { clothesLine } from '../../../engine/laundry.js';
 import { radioHolder, bikeHolder } from './props.js';
+import { batchStill } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
@@ -117,10 +118,12 @@ export function buildLane(root) {
     radio: (k) => { const u = Math.min(1, k * 3); for (const m of glow) m.emissiveIntensity = 0.55 * u; light.intensity = 1.4 * u; radio.rotation.z = Math.sin(k * 40) * 0.004 * u; },
   };
   /* Cecil's bicycle, a real roadster (a CC BY model), leaning at the south wall of the lane near where he stands; Cecil is a bicycle courier */
-  bikeHolder(g, 6.4, 3.05, Math.PI / 2); wall(5.5, 2.85, 7.3, 3.25);
+  const bike = bikeHolder(g, 6.4, 3.05, Math.PI / 2); wall(5.5, 2.85, 7.3, 3.25);
   /* one brown yard dog that wanders the east end of the lane (engine/dogs.js; the model needs a credit, in the Credits panel) */
   const dog = yardDog({ points: [[16, 2.3], [19, 1.4], [17.5, -1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };
   reveal.radio(0);
+  /* still scenery drawn in few pieces for phones, the wires too (engine/batch.js, 8 December 2026); what moves or is filled in later stays apart; not in test views, so the audits still see each part */
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [radio, dog, ripple, bike, ...doors.map((d) => d.hinge), ...CL.cloths], { lines: true }); }
   return { group: g, ground, WALLS, spots, reveal, dog, doors, RIP0, RIP1 };
 }

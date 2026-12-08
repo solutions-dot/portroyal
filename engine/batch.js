@@ -43,12 +43,12 @@ const state = (m) => { const v = [m.color.r, m.color.g, m.color.b, m.emissive ? 
 function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b !== v[2]) return false; const e = m.emissive; if ((e ? e.r : 0) !== v[3] || (e ? e.g : 0) !== v[4] || (e ? e.b : 0) !== v[5]) return false;
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
-export function batchStatic(root, { bake = BAKE } = {}) {
+export function batchStatic(root, { bake = BAKE, lines = false } = {}) {   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
   smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
   leafify(root);   /* every faceted green ball of leaves becomes a clump of real leaves (engine/flora.js) */
   dressSurfaces(root);   /* big plain walls, floors and houses get real surface pictures first (engine/surfaces.js) */
   settleFights(root);   /* surfaces in one plane are settled first, so nothing flickers (engine/depthfight.js) */
-  root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), dead = [], keep = ['position', 'normal', 'uv', 'color'];
+  root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), lineBuckets = new Map(), dead = [], keep = ['position', 'normal', 'uv', 'color'];
   (function walk(o, skip) {
     if (o.userData.noBatch || skip) skip = true;
     if (!skip && o.isMesh && givesLight(o, Array.isArray(o.material) ? o.material[0] : o.material)) { for (const c of o.children) walk(c, skip); return; }   /* a light stays whole, so the glow can find it (engine/lightkind.js) */
@@ -58,9 +58,16 @@ export function batchStatic(root, { bake = BAKE } = {}) {
         g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; const key = o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [] })); b.geos.push(ni); dead.push(o);
       }
     }
+    if (lines && !skip && o.isLine && !o.isLineSegments && !o.isLineLoop && o.visible && !Array.isArray(o.material) && o.material.isLineBasicMaterial && !o.material.transparent && o.geometry.attributes.position) {
+      rel.multiplyMatrices(inv, o.matrixWorld); const pa = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pa.count, v = new THREE.Vector3(), seg = [];
+      const at = (i) => v.fromBufferAttribute(pa, idx ? idx.getX(i) : i).applyMatrix4(rel);
+      for (let i = 0; i < n - 1; i++) { at(i); seg.push(v.x, v.y, v.z); at(i + 1); seg.push(v.x, v.y, v.z); }
+      if (seg.length) { const key = 'line:' + o.material.uuid; let b = lineBuckets.get(key); if (!b) lineBuckets.set(key, (b = { mat: o.material, pts: [] })); for (const x of seg) b.pts.push(x); dead.push(o); }
+    }
     for (const c of [...o.children]) walk(c, skip);
   })(root, false);
   for (const o of dead) { o.parent.remove(o); }
+  for (const b of lineBuckets.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pts, 3)); const l = new THREE.LineSegments(g, b.mat); l.name = 'lines'; l.userData.batched = true; l.matrixAutoUpdate = false; root.add(l); }
   /* one mesh per material, as before; then materials that differ only in colour share one mesh */
   const parts = []; for (const b of buckets.values()) { const g = mergeGeometries(b.geos, false); if (g) parts.push({ mat: b.mat, g }); }
   const looks = new Map(); for (const p of parts) { const k = bake ? look(p.mat) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
@@ -77,8 +84,8 @@ function plain(g, k) { const a = g.attributes[k]; if (!a.isInterleavedBufferAttr
   const n = a.count, s = a.itemSize, f = new Float32Array(n * s); for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) f[i * s + c] = a.getComponent(i, c); g.setAttribute(k, new THREE.BufferAttribute(f, s)); }
 /* batchStill(root, keep): batchStatic for a group of scenery, the way Port Royal and Garvey use it. The things in keep (that the game moves,
    shows, hides or recolours later) and everything see-through (still sorted one by one, as before) stay apart; a lone mesh is never batched. */
-export function batchStill(root, keep = []) { if (!root || root.isMesh) return null; for (const o of keep) if (o) o.userData.noBatch = true;
-  root.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => m && m.transparent)) o.userData.noBatch = true; }); return batchStatic(root); }
+export function batchStill(root, keep = [], opts = {}) { if (!root || root.isMesh) return null; for (const o of keep) if (o) o.userData.noBatch = true;
+  root.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => m && m.transparent)) o.userData.noBatch = true; }); return batchStatic(root, opts); }
 function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.batched = true; m.matrixAutoUpdate = false; root.add(m); return m; }
 /* several materials alike but for colour: one mesh, colours in its points, watched */
 function joinColours(root, group) {
