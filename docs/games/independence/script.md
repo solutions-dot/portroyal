@@ -81,4 +81,4 @@ Fictional characters (Trevor, Cissie, Roy, Cliff, neighbours) may say anything p
 Each chapter has one memorable picture and two or three small things to do: carry a paper, press a sheet of bunting, paint a cross, run programmes, plant a tree, count change. Every one changes something in the world (bunting on the lane, lights on at dusk, a tree that is there in 2027). Nothing is fetched twice. The main weight is on cinematics (the bells, the House at midnight, the dark minute, the school yard) and talk.
 
 ## Not yet checked
-The 1938 scene, the culture rows of chapter 7, the 2027 facts of chapter 8, the Governor-General's current role, and every fact marked [L]. No real song is played; the anthem needs a clearance check (an original recording is needed).
+The 1938 scene, the culture rows of chapter 7, the 2027 facts of chapter 8, the Governor-General's current role, and every fact marked [L]. No real song is played. The anthem needs a rights check; the owner supplied a clip on 8 December 2026 (see `models.md`, section 5), kept out of the public repo.

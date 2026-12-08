@@ -73,7 +73,7 @@ All objects are built in code (a lathe disc for a coin, a textured quad for a no
 
 ## 5. Sound and music (rules 16 to 18)
 
-- **Anthem:** an **original** recorded arrangement (the Sherlock and Poulle anthem is the nation's, but a recording of it must be cleared or made fresh; to check).
+- **Anthem (8 December 2026):** the owner supplied a clip, "Jamaica National Anthem with Lyrics" (mp3, 2:00, stereo, loud: -9.5 LUFS, peak -0.3 dB; about 56 seconds repeat in it, so it is probably two passes). **It is not in the repo**: the repo is public, the clip looks like the audio of a lyrics video, and its performer and rights are unknown. Before it can ship, the owner confirms who made it and that we may use it, or we use a cleared recording (the US Navy Band's, public domain as a performance, is on Wikimedia Commons: "Jamaica, Land We Love", performed by the United States Navy Band; the container was rate-limited when we tried). The composition (Sherlock, Lightbourne, the Poulles) has its own rights, and the Jamaican government's rules for using the anthem are not yet checked. Game version: one pass, mono, levelled to the story-voice level (about -19 LUFS), a short fade at the end, played through the audio master (`engine/audio.js`) and ducked under any speech.
 - **Music:** original ska-style bed and dance music (no real song, as `soundsystem.md`). The film scores follow rule 16.
 - **Voices:** every spoken line through `engine/storyvoice.js` (`SV`); the cast is proposed to the owner (`docs/audio/HANDOFF.md`). Real people's lines are read in a neutral voice, not an imitation.
 - **Sounds:** bells and tin cans, a press, a crowd, a radio crackle, fireworks, bonfire crackle.
