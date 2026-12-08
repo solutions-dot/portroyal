@@ -18,6 +18,7 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
+import { walkRoute } from '../../../engine/placement.js';
 import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
@@ -228,8 +229,8 @@ const TOWN_SET = () => TOWN.reveal.money(0);
 const STREET_SET = (dressed) => () => { LANE.reveal.fire(0); if (dressed) { LANE.reveal.bunting(1); LANE.reveal.flag(1); } };
 const CASTS = {
   1: { place: 'street', who: ['pboy', 'dacres', 'ivy', 'cissie', 'mum', 'cliff'], at: {}, setup: STREET_SET(false) }   /* Roy is downtown at his shop all day */,
-  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] }, setup: TOWN_SET },
-  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] }, setup: TOWN_SET },
+  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
+  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
   y: { place: 'yard', who: ['vera'], at: { vera: [-1.0, -1.8, 0.4] }, setup: YARD_SET(false, false) },   /* the yard visit of chapter 3 */
   h: { place: 'street', who: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'], at: { roy: [-3.0, 2.6, -Math.PI * 0.5], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] } },
   /* chapter 4: the yard at night, round the radio (4 August); the stadium on 5 August */
@@ -242,7 +243,7 @@ const CASTS = {
   b: { place: 'street', who: ['cissie', 'ivy', 'dacres', 'mum', 'cliff'], at: { cissie: [13.0, -1.6, 1.08], ivy: [13.2, 1.6, 2.1], dacres: [14.2, -2.6, 0.61], mum: [18.6, 2.2, -2.27], cliff: [18.4, -2.2, -0.83] }, setup: STREET_SET(true), life: false },
   /* chapter 7: the same yard in 1963, with a television; downtown on Changeover Day, 1969 */
   v: { place: 'yardn', who: ['vera', 'winston'], at: { vera: [-0.2, -1.5, -0.54], winston: [-2.4, -1.3, 2.57] }, setup: YARD_SET(true, true) },
-  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
+  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
   /* chapter 8: the school in 2027 */
   w: { place: 'school27', who: ['oldtrev'], at: { oldtrev: [4.4, 3.0, -0.97] }, setup: () => { const R = PLACES.school.reveal; R.era(1); R.flag(1); } },
 };
@@ -264,6 +265,7 @@ const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
   where: (id) => (P[id] ? (P[id].m.visible ? [P[id].x, P[id].z] : null) : ACTS[id] ? ACTS[id].at : null),
   player: () => [state.x, state.z],
+  route: (to, from) => { const Pl = here(); return walkRoute(from, to, Pl.WALLS || [], 0.3, Pl.bounds)[0] || to; },   /* the arrow leads round fences and walls, through the gate (engine/placement.js, as Hutchinson and Air Jamaica do) */
   advance: (n) => setStage(n), onGoal: setGoal,
 });
 progress = () => (state.started ? STORY.save() : saved);
@@ -278,14 +280,8 @@ STORY.shows('bonfire', () => { LANE.reveal.fire(1); });
 STORY.shows('dollar', () => { TOWN.reveal.money(1); });
 STORY.shows('plaque', () => {});
 STORY.shows('sings', () => {});
-/* turn Trevor toward the first person or thing the goal needs, so a phone's narrow view shows it (the paper boy was behind the player, the teacher off to one side) */
-function faceFirst() {
-  const need = (STEPS[stage] || {}).needs || {}; let t = null;
-  if (need.talk && P[need.talk[0]] && P[need.talk[0]].m.visible) t = [P[need.talk[0]].x, P[need.talk[0]].z];
-  else if (need.do && ACTS[need.do[0]]) t = ACTS[need.do[0]].at;
-  if (!t) return; const dx = t[0] - state.x, dz = t[1] - state.z; if (Math.hypot(dx, dz) < 0.5) return;
-  state.yaw = Math.atan2(-dx, -dz);
-}
+/* turn Trevor toward the goal's first person or thing (engine/story.js faceYaw, owner 23 November 2026: "face the action"), so a phone's narrow view shows it */
+function faceFirst() { const fy = STORY.faceYaw(); if (fy !== null) state.yaw = fy; }
 /* where the story moves to inside a chapter: the cast, the place, where Trevor stands, and the light (a short fade, like going home). The chapters' own first places are made by startChapterN. */
 const MOVE = { 42: ['s', -31.5, 15.0, -Math.PI / 2, 'night'], 62: ['b', 8.4, 0.4, -Math.PI / 2, 'night'], 71: ['t', -5.5, 1.0, -1.1, 'noon'] };
 function enter(n, instant = false) {
@@ -390,7 +386,7 @@ const ACTS = {
   paper: { at: [7.2, -2.0], r: 3.4, pl: ['street'] }, frontpage: { at: [0, -2.4], r: 3.2, pl: ['town'] }, press: { at: [0.6, -2.4], r: 3.2, pl: ['town'] }, paintflag: { at: [0, -2.4], r: 3.2, pl: ['town'] },
   ticket: { at: [-31.0, 15.2], r: 3, pl: ['stadium'] }, lights: { at: [-3.4, 17.4], r: 3.4, pl: ['stadium'] },
   plant: { at: [5.0, 3.0], r: 3.4, pl: ['school'] }, bonfire: { at: [9.0, 1.4], r: 3.4, pl: ['street'] },
-  dollar: { at: [0.6, -3.4], r: 3.2, pl: ['town'] }, plaque: { at: [6.8, 3.4], r: 2.6, pl: ['school27'] }, sings: { at: [5.0, 4.4], r: 4, pl: ['school27'] },
+  dollar: { at: [0.6, -3.4], r: 3.2, pl: ['town'] }, plaque: { at: [6.8, 3.4], r: 2.6, pl: ['school27'] }, sings: { at: [3.2, 3.4], r: 4, pl: ['school27'] },
 };
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
 
@@ -505,7 +501,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, STORY, ACTS, STEPS, walkRoute };
   devTests();
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { loadLate(2); laterClips(1); }   /* the later chapters' people and clips, in a quiet moment */
 });
