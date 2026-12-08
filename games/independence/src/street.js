@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { paintedBoards } from '../../../engine/house-detail.js';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush, poinciana } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { batchStill } from '../../../engine/batch.js';
@@ -58,7 +58,7 @@ export function buildStreet(root) {
   /* ground: grass under everything, the asphalt road with its kerbs, and a concrete pavement each side */
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(140, 70), new THREE.MeshStandardMaterial({ map: groundTex('grass', [28, 14], [92, 128, 64]), roughness: 1 })); grass.rotation.x = -Math.PI / 2; g.add(grass);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(60, ROAD * 2), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [12, 1.2], [84, 83, 80]), roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.y = 0.012; g.add(road);
-  const slab = mat(0xbdb7a8, 0.95);
+  const slab = mat(0xffffff, 0.95, { map: pavementTex(60, 1.4) });   /* paving slabs (engine/ground.js) */
   for (const s of [-1, 1]) { box(60, 0.012, 1.4, 0, 0.012, s * (ROAD + 0.7), slab); box(60, 0.14, 0.14, 0, 0.07, s * ROAD, mat(0xcfc9ba, 0.9)); }
   const paintedPaler = [[244, 226, 196], [226, 236, 224], [240, 214, 214], [216, 230, 240], [242, 238, 214]];   /* the cream, mint, rose, pale blue and ivory of 1960s paint */
   const roofRed = buildingMat('clay', { tint: 0xd9b8a4, side: THREE.DoubleSide }), shingle = buildingMat('shingle', { tint: 0xa89a86, side: THREE.DoubleSide });

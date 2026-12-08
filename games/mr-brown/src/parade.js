@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { buildingMat, worldUV, roofUV } from '../../../engine/building-tex.js';
 import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
@@ -39,7 +39,7 @@ export function buildParade(root) {
      balustrade over the walk, and single-storey shops with a flat concrete canopy and a parapet. Painted trade names on the fascia over the walk,
      canvas awnings on the upper windows, roll shutters below. Only trades are named: no business names are invented and no real brands shown. */
   const FACE = 6.35 + D, COL = 4.65 + D, H1 = 3.4, H2 = 3.0, conc = mat(0xb9b4a8, 0.95), trim = mat(0xf2ece0, 0.85), canvas = [0xe8dcc0, 0xc9b98f, 0xd8cfb2];
-  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - (RW + 0.4)), new THREE.MeshStandardMaterial({ map: groundTex('gravel', [24, 1], [176, 170, 158]), roughness: 1 }));
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(64.4, FACE - (RW + 0.4)), new THREE.MeshStandardMaterial({ map: pavementTex(64.4, FACE - (RW + 0.4)), roughness: 0.95 }));
   for (const side of [-1, 1]) { const w2 = walk.clone(); w2.rotation.x = -Math.PI / 2; w2.position.set(-7.8, 0.013, side * (RW + 0.4 + FACE) / 2); g.add(w2); }   /* the concrete pavement under the walk */
   const TRADES = ['DRY GOODS', 'HARDWARE', 'BARBER', 'BAKERY', 'TAILOR', 'SHOE REPAIR', 'GROCERY', 'PHARMACY', 'WATCH REPAIR', 'HABERDASHERY', 'FURNITURE', 'PATTY SHOP', 'RECORDS', 'FISH & MEAT'];
   const sash = (w, h) => { const o = new THREE.Group(); box(w + 0.14, h + 0.14, 0.05, 0, 0, 0, trim, o); box(w, h, 0.03, 0, 0, 0.02, mat(0x2a3036, 0.35, { metalness: 0.2 }), o); box(w, 0.04, 0.05, 0, 0, 0.04, trim, o); box(0.04, h, 0.05, 0, 0, 0.04, trim, o); return o; };

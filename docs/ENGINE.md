@@ -1259,3 +1259,7 @@ Owner: "all games show the goal in a thin line beside the flag on a desktop", th
 
 - `footPatch(w, d, strength)` in `engine/contact.js`: a soft dark ground decal for furniture, speaker stands, lean-tos and stalls, so their feet touch the ground and do not seem to hover (`contactShadows()` only ever covered people). Never in the audits (`userData.noAudit`).
 - `createTalkCam({ drama: true })` in `engine/talk-cam.js`: opt-in coverage of a talk. Call `TC.cut(lineIndex, isMe)` as each line shows and add `TC.frame(dt)` ({ side, push, roll }) to the camera each frame; the game must check the moved camera is clear of walls and people (Wax and Bass does, in `tick()`). Off by default. Used by Wax and Bass only so far.
+
+
+### Pavements (owner, 8 December 2026: "other games need sidewalk texture too")
+`pavementTex(length, width)` in `engine/ground.js` gives paving slabs (1.2 m slabs, joints, speckle, stains, cracks) for a pavement of that size in metres. Use it for every pavement, never a flat colour. Used now by Independence (home street and town), Mr Brown, Windrush and Wax and Bass (`pavement()` in `scenery.js`, and the lane pavement), and Eventide's street. Tivoli's paving has its own texture (`TX.paving`); Garvey, Selassie and the others still to be checked for flat pavements.

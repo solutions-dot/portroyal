@@ -4,11 +4,12 @@
    trades (no real business names or brands); the street is not a real street (docs/games/independence.md, "Stand-ins"). Faces +z on the south side and -z on the north side, as the street does. */
 import * as THREE from 'three';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { car } from '../../../engine/cars.js';
 import { batchStill } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, utilityPole, wire, solid, tradeSign, shopWindow, rollShutter, zincAwning } from './details.js';
 import { printery, zincTex } from './shop.js';
+import { shopDetail, streetDetail, townEnds } from './town-detail.js';
 
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export const TOWN_ROAD = 2.8, FACE = 5.0;   /* the roadway is 5.6 m wide; the shop fronts stand at 5.0 m from the middle; the walkable ground is 4.4 m either side */
@@ -30,7 +31,8 @@ export function buildTown(root) {
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
   /* ground: asphalt road, kerbs, and concrete pavements right up to the shop fronts */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 70), new THREE.MeshStandardMaterial({ map: groundTex('asphalt', [28, 14], [84, 83, 80]), roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; g.add(floor);
-  const slab = mat(0xbdb7a8, 0.95);
+  const pv = pavementTex(60, FACE - TOWN_ROAD);   /* paving slabs (engine/ground.js) */
+  const slab = mat(0xffffff, 0.95, { map: pv });
   for (const s of [-1, 1]) { box(60, 0.02, FACE - TOWN_ROAD, 0, 0.02, s * (TOWN_ROAD + FACE) / 2, slab); box(60, 0.14, 0.14, 0, 0.07, s * TOWN_ROAD, mat(0xcfc9ba, 0.9)); }
   for (let k = -3; k <= 3; k++) box(1.4, 0.004, 0.14, k * 6, 0.016, 0, mat(0xe6e0c8, 0.9));   /* the middle dashes of the road */
   const zinc = new THREE.MeshStandardMaterial({ map: zincTex(), roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide });
@@ -53,6 +55,7 @@ export function buildTown(root) {
     if (open) { const sw = shopWindow(Math.min(2.6, W - 3.0), 1.6); sw.position.set(-dx * 0.45, 1.65, 0.06); h.add(sw); } else { const rs = rollShutter(Math.min(2.6, W - 3.0), 2.0, 1); rs.position.set(-dx * 0.45, 1.4, 0.07); h.add(rs); }
     const aw = zincAwning(W - 0.3, 1.6, awn, zinc); aw.position.set(0, 3.0, 0.04); h.add(aw);   /* a sloping corrugated awning over the pavement, with a painted fascia board */
     const sg = tradeSign(Math.min(3.4, W - 1.2), 0.46, [0xd9c27a, 0xe8e2d0, 0xc9d8c0, 0xe6c9a8][i % 4], word); sg.position.set(0, H1 + 0.25, 0.1); h.add(sg);
+    shopDetail(h, W, i, H1, H2, wall, side, x);
     h.position.set(x, 0, side * FACE); h.rotation.y = side < 0 ? 0 : Math.PI; g.add(h);
     wall(x - W / 2, Math.min(side * FACE, side * (FACE + D)), x + W / 2, Math.max(side * FACE, side * (FACE + D)));
     n++;
@@ -79,9 +82,10 @@ export function buildTown(root) {
     b.position.set(x, 0.02, z); g.add(b); return b; };
   basket(-9.3, 4.15, [0xe8642c, 0xf4c20d]); basket(-8.7, 4.2, [0x3d7a3a, 0xf4c20d]); basket(-8.0, 4.1, [0xd9232d, 0xe8642c]);
   const stool = box(0.36, 0.3, 0.36, -9.7, 0.17, 3.55, mat(0x7a5c3a, 0.9));
+  const trees = []; streetDetail(g, wall, TOWN_ROAD, FACE); townEnds(g, wall, TOWN_ROAD, FACE, trees);
   const reveal = { bunting: () => {}, flag: () => {}, radio: P.radio, paper: () => {} };
 
   /* the still scenery is joined into a few meshes (engine/batch.js); the print shop's radio stays apart. Dev test views leave it alone. */
   if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [...P.keep], { lines: true }); }
-  return { group: g, wires, trees: [], ground: floor, WALLS, spots: { start: [-17.5, 0] }, reveal, dog: { userData: {} }, flagWave: () => {}, ROAD: TOWN_ROAD, WALL_Z: 4.4, yards: [] };
+  return { group: g, wires, trees, ground: floor, WALLS, spots: { start: [-17.5, 0] }, reveal, dog: { userData: {} }, flagWave: () => {}, ROAD: TOWN_ROAD, WALL_Z: 4.4, yards: [] };
 }

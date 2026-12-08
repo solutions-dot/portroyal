@@ -4,6 +4,7 @@
    and its part in a camera scene (Q.films). Story people: person(). Background people: crowd(). */
 import * as THREE from "three";
 import { T, std, solid, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
+import { pavementTex } from "../../../engine/ground.js";
 import * as S from "./scenery.js";
 import * as P from "./props.js";
 import { mangoTree, palm } from "../../../engine/flora.js";
@@ -112,7 +113,7 @@ function backdrop(Q, { seed = 7, street = null, green = 0x3c6634 } = {}) {
   const road = plane(len, 4.6, std(T.concrete([60, 3]), 0.9), cx, 0.01, z, Q.group); road.rotation.x = -Math.PI / 2; road.material.color.set(0x55565a); road.name = "street";
   for (let x = x0 + 2; x < x1; x += 5) box(2.2, 0.01, 0.12, solid(0xe6dcb0, 0.8), x, 0.02, z, Q.group);   /* the centre line, dashed */
   box(len, 0.16, 0.22, kerb, cx, 0.08, z - 2.4, Q.group); box(len, 0.16, 0.22, kerb, cx, 0.08, z + 2.4, Q.group);   /* kerbs */
-  box(len, 0.1, 1.6, solid(0xa8a08c, 1), cx, 0.05, z - 3.3, Q.group);   /* the pavement on the lane side */
+  box(len, 0.1, 1.6, std(pavementTex(len, 1.6), 0.95), cx, 0.05, z - 3.3, Q.group);   /* the pavement on the lane side */
   for (const [x, h] of [[-26, 7.4], [-9, 7], [8, 7.4], [26, 7]]) { const pole = S.powerPole(h); pole.position.set(x, 0, z + 3.1); Q.group.add(pole); }
   for (const [a, b] of [[-26, -9], [-9, 8], [8, 26]]) for (const dy of [0, 0.25]) { const w = box(b - a, 0.012, 0.012, solid(0x1c1a18, 0.5), (a + b) / 2, 7.3 - dy, z + 3.1, Q.group); w.position.y -= 0.35; }   /* the wires sag a little */
   const row = [[-34, [200, 180, 150], 41], [-23, [170, 190, 170], 43], [-11, [220, 190, 150], 45], [1, [190, 176, 140], 47], [13, [196, 176, 140], 49], [25, [170, 190, 170], 51], [37, [220, 190, 150], 53]];
