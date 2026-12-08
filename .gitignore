@@ -138,3 +138,4 @@ games/mr-brown/site/models/anims.js
 # Independence: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/independence/site/app.js
 games/independence/site/models/anims.js
+games/independence/site/models/anims_later.js
