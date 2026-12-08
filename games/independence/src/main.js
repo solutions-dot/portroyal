@@ -56,7 +56,7 @@ const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
 let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left: the chapter and the step in it, so Start becomes Continue */
 let progress = () => null;   /* set once the story exists */
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), board })); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), board, best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light ---------- */
@@ -278,14 +278,23 @@ STORY.shows('bonfire', () => { LANE.reveal.fire(1); });
 STORY.shows('dollar', () => { TOWN.reveal.money(1); });
 STORY.shows('plaque', () => {});
 STORY.shows('sings', () => {});
+/* turn Trevor toward the first person or thing the goal needs, so a phone's narrow view shows it (the paper boy was behind the player, the teacher off to one side) */
+function faceFirst() {
+  const need = (STEPS[stage] || {}).needs || {}; let t = null;
+  if (need.talk && P[need.talk[0]] && P[need.talk[0]].m.visible) t = [P[need.talk[0]].x, P[need.talk[0]].z];
+  else if (need.do && ACTS[need.do[0]]) t = ACTS[need.do[0]].at;
+  if (!t) return; const dx = t[0] - state.x, dz = t[1] - state.z; if (Math.hypot(dx, dz) < 0.5) return;
+  state.yaw = Math.atan2(-dx, -dz);
+}
 /* where the story moves to inside a chapter: the cast, the place, where Trevor stands, and the light (a short fade, like going home). The chapters' own first places are made by startChapterN. */
 const MOVE = { 42: ['s', -31.5, 15.0, -Math.PI / 2, 'night'], 62: ['b', 8.4, 0.4, -Math.PI / 2, 'night'], 71: ['t', -5.5, 1.0, -1.1, 'noon'] };
 function enter(n, instant = false) {
   const [cast, x, z, yaw, light] = MOVE[n];
-  fadeTo(() => { if (light) setLight(light); setCast(cast); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }, instant);
+  fadeTo(() => { if (light) setLight(light); setCast(cast); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; faceFirst(); }, instant);
 }
 function setStage(n) {
   stage = n; STORY.sync(n); if (state.started) save();
+  if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('dusk'); film1(() => film('bells', 21, 'noon')); }
@@ -406,18 +415,26 @@ function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0)
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
 const END = [15, 24, 35, 46, 51, 64, 73, 85];
 const STARTS = [null, startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, startChapter7, startChapter8];
-function showChapters() { chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); }, toggle: () => {}, erase }); }
+/* Unlock All (the chapters screen) is remembered on this device, like Kendal's; the furthest chapter reached is remembered too, so playing chapter 1 again never locks the later ones */
+let teacherMode = false; try { teacherMode = localStorage.getItem('independence-teacher') === '1'; } catch (e) { /* no storage: play on */ }
+let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(8, d.best)); } catch (e) { /* no storage: play on */ }
+function bestNow() { bestCh = Math.max(bestCh, END.filter((e) => stage >= e).length); return bestCh; }
+function showChapters() {
+  chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: teacherMode,
+    choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
+    toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('independence-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
+}
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
-function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); }   /* the town centre */
-function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
+function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); }
+function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); }   /* the town centre */
+function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); }
 /* chapters 4 to 8 need the people and clips only they use: they are loaded in a quiet moment after the first place, and awaited here (usually long arrived) */
 async function needLate() { if (!lateDone) toast('Loading', 3000); await Promise.all([loadLate(0), laterClips(0).catch(() => {})]); }
-async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); }
+async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); }
 async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); }
-async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); }
+async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); }
 async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); }
-async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); }
+async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); }
 /* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
 let fading = false;
 function fadeTo(go, instant = false) {
@@ -495,7 +512,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; TITLE.on = false; audioInit(); preloadAnthem(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
 $('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else startChapter1(); };
-registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: false, finished: stage === 85 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });   /* optional quizzes, all open at the end of the story (rule 20) */
+registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: teacherMode, finished: stage === 85 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });   /* optional quizzes, all open at the end of the story (rule 20) */
 
 /* ---------- dev builds only: the autoplayer, a scripted playthrough (docs/TESTING.md, section 3). ?auto=N plays from chapter N, &one stops after it. ---------- */
 async function autoplay({ first = 1, one = false, log = [] } = {}) {
