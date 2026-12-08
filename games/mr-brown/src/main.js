@@ -504,7 +504,7 @@ function placeLoaded() {   /* everyone whose body is here and who is not yet in 
   SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
 }
 function loadRest() {
-  if (!restReady) restReady = Promise.all(REST_BASES.map((b) => queued(b, 1).then((g) => { byBase[b] = g; }))).then(() => { placeLoaded(); restDone = true; });
+  if (!restReady) restReady = Promise.all(REST_BASES.filter((b) => !byBase[b]).map((b) => queued(b, 1).then((g) => { byBase[b] = g; }))).then(() => { placeLoaded(); restDone = true; }, (e) => { restReady = null; throw e; });   /* a failure is forgotten, so Try again loads again (only what is still missing) */
   return restReady;
 }
 /* run fn now if the later people are here, or once they are (a short "Loading" note meanwhile) */

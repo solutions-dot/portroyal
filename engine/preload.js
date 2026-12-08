@@ -87,6 +87,9 @@ export function unload(object, scene) {
   if (!object) return 0; const objs = new Set(); object.traverse((o) => objs.add(o));
   forgetBodies(objs); forgetSkin(objs); forgetLOD(objs); forgetBatched(objs);
   if (object.parent) object.parent.remove(object);
+  { const sk = new Set(); for (const o of objs) if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton);   /* the people's bone textures: each body built again on return makes new ones */
+    if (sk.size && scene) scene.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) sk.delete(o.skeleton); });   /* a skeleton still used by anything left in the scene stays */
+    for (const s of sk) s.dispose(); }
   PRELOAD.unloaded = (PRELOAD.unloaded || 0) + 1; return release(object, scene);
 }
 /* placeKeeper: the glue for a game whose places are kept in a table (Kendal, Bog Walk, Melissa, Nanny): places = { id: { group, populated } },

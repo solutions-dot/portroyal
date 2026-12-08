@@ -77,7 +77,7 @@ async function lqPump() {
     e.started = true; LOADQ.waiting--; lqActive++;
     (async () => {
       try { await (e.fetching || script(e.n)); const t0 = performance.now(); const g = await model(e.n); e.res(g); LOADQ.slowest = Math.max(LOADQ.slowest, Math.round(performance.now() - t0)); }
-      catch (err) { e.rej(err); }
+      catch (err) { if (LQ.get(e.n) === e) LQ.delete(e.n); e.rej(err); }   /* a failed model leaves the line, so asking again (a "Try again" button) really tries again */
       LOADQ.done++; lqLast = performance.now();
       await nextFrame();   /* the caller's set-up (prep, animate) runs in the step just past; a frame is drawn before the next model starts */
       lqActive--; lqPump();

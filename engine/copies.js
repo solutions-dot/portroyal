@@ -96,13 +96,18 @@ function build(roots, parent, out, o) {
     shapes.clear();
     /* memory: the batch's points are only needed until they reach the graphics chip (nothing here changes them afterwards), so its own copy is dropped then.
        Phones reload the page when memory runs short, and players see that as a crash. */
-    for (const k in bm.geometry.attributes) bm.geometry.attributes[k].onUpload(function () { this.array = new this.array.constructor(0); });
+    if (o.renderer && o.renderer.domElement) for (const k in bm.geometry.attributes) bm.geometry.attributes[k].onUpload(function () { this.array = new this.array.constructor(0); });   /* only with a renderer to watch: a lost graphics context hands drawing back to the copies (below), since the batch could not upload its points again */
     out.batches.push(bm); out.records.push(...recs);
   }
   COPIES_STATS.ms += performance.now() - t0;
   /* switch over: the batches go in and the copies' own pieces go off the camera in the same moment */
   const go = () => { for (const bm of out.batches) parent.add(bm); for (const r of out.records) { r.m.userData._cpmask = r.m.layers.mask; r.m.layers.mask = 0; r.m.userData.drawnByCopies = true; }   /* off the camera; kept for the game and every check */
-    COPIES_STATS.batches += out.batches.length; COPIES_STATS.pieces += out.records.length; };
+    COPIES_STATS.batches += out.batches.length; COPIES_STATS.pieces += out.records.length;
+    if (o.renderer && o.renderer.domElement) o.renderer.domElement.addEventListener('webglcontextlost', () => {   /* the batches gave their points away once uploaded: the copies' own pieces draw again, and the batches go */
+      for (const bm of out.batches) { if (bm.parent) bm.parent.remove(bm); bm.dispose(); }
+      for (const r of out.records) { r.m.layers.mask = r.m.userData._cpmask ?? 1; delete r.m.userData._cpmask; r.m.userData.drawnByCopies = false; }
+      COPIES_STATS.batches -= out.batches.length; COPIES_STATS.pieces -= out.records.length; out.batches.length = 0; out.records.length = 0;
+    }, { once: true }); };
   if (o.renderer && o.camera && o.renderer.compileAsync) { const g = new THREE.Group(); for (const bm of out.batches) g.add(bm); o.renderer.compileAsync(g, o.camera, parent).then(() => { for (const bm of out.batches) g.remove(bm); go(); }, () => { for (const bm of out.batches) g.remove(bm); go(); }); }
   else go();
 }
