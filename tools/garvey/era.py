@@ -443,6 +443,15 @@ def hair_post(bm):
                 o=e.other_vert(v)
                 if o not in dist: dist[o]=dist[v]+e.calc_length(); nx.append(o)
         front=nx
+    if G.get('hairlow'):      # (8 December 2026, Sangster) the front hairline brought down over the forehead by hairlow metres, for a lower hairline than MakeHuman's scalp allows: a band of the hair is drawn down along the skin, most at its edge, less toward the temples, so the line stays straight across
+        _sb=bmesh.new(); _sb.from_mesh(h.data); _sd=_sb.verts.layers.deform.verify(); bmesh.ops.delete(_sb,geom=[f for f in _sb.faces if not all(v[_sd].get(GI['body'],0)>0 for v in f.verts)],context='FACES'); _sk=BVHTree.FromBMesh(_sb); _sb.free()
+        for v in bm.verts:
+            if v.co.y>J('Head').y-0.02*s: continue
+            w=(1-min(1.0,dist.get(v,1)/0.035))*(1-sstep(0.045*s,0.07*s,abs(v.co.x)))
+            if w<=0: continue
+            q=v.co-Vector((0,0,G['hairlow']*s*w)); loc=_sk.find_nearest(q)[0]
+            if loc is not None: v.co=loc+(v.co-(_sk.find_nearest(v.co)[0] or v.co))
+        bm.normal_update()
     bm.normal_update(); vol=(min(G.get('hairvol',0),0.25) if G.get('hat') else G.get('hairvol',0)); big=0.03 if G.get('hair')=='afro' and not G.get('hat') else 0.006
     for v in bm.verts:
         r=min(1.0,dist.get(v,1)/(0.008 if G.get('slick') else 0.022))**0.8      # slicked hair has a crisp hairline
@@ -454,7 +463,7 @@ def hair_post(bm):
             _lift=G['hairtop']*s*sstep(TOPZ-0.10*s,TOPZ-0.03*s,v.co.z)*(0.55+0.45*sstep(J('Head').y+0.05*s,J('Head').y-0.07*s,v.co.y))*(1-0.45*sstep(0.045*s,0.085*s,abs(v.co.x)))      # kept up toward the sides, so the top reads square, not domed
         _nz=0.0005 if G.get('slick') else 0.0022      # "slick": hair combed smooth with oil, not tufted
         v[rl]=r; v.co+=v.normal*((0.0025+big*vol+_lift+_nz*noise.noise(v.co*150))*r)
-    smooth_edge(bm,3)
+    smooth_edge(bm,10 if G.get('slick') else 3)      # a combed hairline is a clean line: the scalp's own coarse edge is relaxed further
     if G.get('slick'):      # combed smooth: a few passes even out the surface away from the hairline
         for _ in range(4): bmesh.ops.smooth_vert(bm,verts=[v for v in bm.verts if not v.is_boundary],factor=0.4,use_axis_x=True,use_axis_y=True,use_axis_z=True)
         bm.normal_update()
@@ -1283,7 +1292,7 @@ if G.get('moustache'):      # a moustache: a shaped piece that follows the upper
 if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on the head bone: "browline" (a heavy brow bar over thin lower rims, the 1950s and 1960s style), a bridge over the nose and two temple arms back to the ears. Frames only, no lenses. Optional keys: glassesw (lens width, 1 is 49 mm), glassesh (lens height, 1 is 38 mm); material `Glasses`
     ev=[eyes.matrix_world@v.co for v in eyes.data.vertices]; xs_=[(c.x,c.z,c.y) for c in ev if c.x>0.004]
     xe=sum(c[0] for c in xs_)/len(xs_); ze=sum(c[1] for c in xs_)/len(xs_); yef=min(c[2] for c in xs_)
-    gw=G.get('glassesw',1.0); gh=G.get('glassesh',1.0); a=0.0245*s*gw; b=0.019*s*gh; zc=ze+0.002*s; dep=0.0042*s
+    gw=G.get('glassesw',1.0); gh=G.get('glassesh',1.0); a=0.0245*s*gw; b=0.019*s*gh; zc=ze-0.002*s; dep=0.0042*s      # the lens is centred a little below the eye, as browline frames are worn
     T_=globals().get('SKIN') or tree      # measured on the skin alone: the full mesh also holds helper shapes in front of the eyes, and frames fitted to it floated 1 to 2 cm off the face
     def _fy(x,z):
         hit=T_.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else 9.0
@@ -1307,7 +1316,7 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
         rows=[[],[],[],[]]
         for i in range(NR):
             th=2*math.pi*i/NR; px,pz=lens_pt(sx,th); gx,gz=px/(a*a),pz/(b*b); gl=math.hypot(gx,gz) or 1.0; gx/=gl; gz/=gl
-            tt=(0.0011+0.0068*smooth01((math.sin(th)-0.05)/0.45)+0.0025*smooth01(math.sin(th)/0.5)*max(0.0,math.cos(th)*sx))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
+            tt=(0.0011+0.0056*smooth01((math.sin(th)-0.05)/0.45)+0.0025*smooth01(math.sin(th)/0.5)*max(0.0,math.cos(th)*sx))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
             xin=sx*xe+px; zin=zc+pz; xo=xin+gx*tt; zo=zin+gz*tt
             wi=wrap(xin)+TILT*(zc-zin); wo=wrap(xo)+TILT*(zc-zo)
             rows[0].append(bm.verts.new((xin,ypl-dep/2+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dep/2+wo,zo)))
@@ -1319,11 +1328,20 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
         M=Matrix((xa*wx,d*L,za*hz)).transposed().to_4x4(); M.translation=(p0+p1)/2; bmesh.ops.create_cube(bm,size=1,matrix=M)
     xin_=xe-a-0.001*s
     for sx in (-1,1): bar(Vector((sx*(xin_+0.0015*s),ypl+wrap(xin_)-TILT*b*0.70,zc+b*0.70)),Vector((0,yb-TILT*b*0.70,zc+b*0.70)),0.0036*s,0.0050*s)      # the bridge, resting on the nose, in two halves that meet over it
-    yE=J('Head').y+0.002*s; zE=zc+b*0.25
-    for sx in (-1,1):
-        hit=T_.ray_cast(Vector((sx*1.0,yE,zE)),Vector((-sx,0,0)))[0]; xs_end=(abs(hit.x) if hit else 0.075*s)+0.0025*s
-        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s)-TILT*b*0.62,zc+b*0.62)); p1=Vector((sx*xs_end,yE,zE))
-        bar(p0,p1,0.0035*s,0.0062*s)
+    for sx in (-1,1):      # each temple arm runs back along the side of the head to the ear, over the top of it where it joins the head, and hooks down behind it (stopped at the head joint, it ended in the air in front of the ear)
+        _ev=[v.co for v in h.data.vertices if v.co.x*sx>0.03*s and any(g.group==GI['ears'] and g.weight>0 for g in v.groups)]
+        if _ev:
+            _zt=max(c.z for c in _ev); _tp=[c for c in _ev if c.z>_zt-0.006*s]; yE=min(c.y for c in _tp); yR=sum(c.y for c in _tp)/len(_tp)
+        else: _zt=zc+b*0.25+0.004*s; yE=J('Head').y-0.004*s; yR=yE+0.01*s
+        def _hx(y,z):      # the side of the head at (y, z), on the skin, 2.5 mm out
+            hit=T_.ray_cast(Vector((sx*1.0,y,z)),Vector((-sx,0,0)))[0]; return (abs(hit.x) if hit else 0.075*s)+0.0025*s
+        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s)-TILT*b*0.62,zc+b*0.62))
+        p1=Vector((sx*_hx(yE-0.004*s,_zt-0.003*s),yE-0.004*s,_zt-0.003*s))      # just in front of the top of the ear
+        p2=Vector((sx*(abs(p1.x)-0.0005*s),yR+0.004*s,_zt+0.0015*s))      # over the ear's root
+        p3=Vector((sx*(abs(p1.x)-0.0015*s),yR+0.016*s,_zt-0.020*s))      # down behind the ear
+        for q0,q1 in ((p0,p1),(p1,p2),(p2,p3)): bar(q0,q1,0.0035*s,0.0060*s)
+        for q in (p1,p2): bmesh.ops.create_icosphere(bm,subdivisions=1,radius=0.0031*s,matrix=Matrix.Translation(q))      # a rounded knuckle at each bend, so the pieces meet without a gap
+    global GLASSES_TOP; GLASSES_TOP=max(v.co.z for v in bm.verts if abs(abs(v.co.x)-xe)<a*0.5)      # the top of the brow bar over each eye: the eyebrows are painted above it (below)
     COL.setdefault('Glasses',srgb((24,21,20))); rigid('Glasses',bm,'Glasses','Head')
 def _front(z):
     hit=tree.ray_cast(Vector((0,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else -0.08
@@ -2453,13 +2471,13 @@ def paint(o):
                         col=col.lerp(COL['Eyeshadow'],min(1,sh*1.4)*0.5)
                 for sx in (-1,1):      # eyebrows, placed from the eyes themselves (a set height above the neck missed the brow on children, elders and shaped faces, and at 4.5 mm they hardly showed)
                     e=EYE[sx]; bx=(p.x-e.x*1.16)/(1.12*ER*G.get('browwide',1.0)); out=bx*sx      # out: -1 at the nose end, +1 at the temple
-                    bz=(p.z-(e.z+ER*0.62+ER*0.13*(1-(out-0.1)**2)-ER*0.05*out))/(ER*0.235*G.get('brows',0.5 if P.get('upscale') else 0.7 if G.get('woman') else 1.0)*(1.0-0.42*max(0.0,out)))      # a low arch, its inner end a little the higher (level or lower, it read as a frown), fuller toward the nose and thinning to the temple; finer on women and children unless the recipe sets brows
+                    bz=(p.z-(e.z+BLIFT+ER*0.62+ER*0.13*(1-(out-0.1)**2)-ER*G.get('browslope',0.05)*out))/(ER*0.235*G.get('brows',0.5 if P.get('upscale') else 0.7 if G.get('woman') else 1.0)*(1.0-0.42*max(0.0,out)))      # a low arch, its inner end a little the higher (level or lower, it read as a frown), fuller toward the nose and thinning to the temple; finer on women and children unless the recipe sets brows
                     br=max(0,1-(bx*bx+bz*bz)) if p.y<e.y+ER*1.2 else 0
                     col=col.lerp(BROWCOL,min(1,br*2.6)*0.9)
                 k=0.94+noise.noise(p*9)*0.06
             else:
                 k=0.88+noise.noise(p*14)*0.1+noise.noise(p*3)*0.08
-                if RL is not None: col=COL['Skin'].lerp(col,min(1.0,l.vert[RL]*1.7) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8); k=0.9+noise.noise(p*90)*0.14
+                if RL is not None: col=COL['Skin'].lerp(col,(1.0 if G.get('slick') else min(1.0,l.vert[RL]*1.7)) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8)      # a slicked hairline is the hair's own colour right to its edge (a fade there showed as stripes); k=0.9+noise.noise(p*90)*0.14
                 if p.z<KNEE and name in ('Breeches','Coat') and not G.get('denim'): k*=0.85
                 if G.get('denim') and name=='Breeches':      # jeans: indigo that is paler where it wears (the front of the thighs, the knees) and a little uneven all over
                     fr=max(0.0,min(1.0,(J('Hips').y-0.02-p.y)/0.06)); kn=max(0.0,1-abs(p.z-KNEE)/0.09)
@@ -2469,11 +2487,13 @@ def paint(o):
     for p in me.polygons: p.use_smooth=True
 _ew=[eyes.matrix_world@v.co for v in eyes.data.vertices]; EYE={sx:sum((c for c in _ew if c.x*sx>0),Vector())/max(1,sum(1 for c in _ew if c.x*sx>0)) for sx in (-1,1)}
 ER=max((c-EYE[1]).length for c in _ew if c.x>0)      # the eyeball's radius: the scale of the face (a child's is smaller)
+BLIFT=max(0.0,globals().get('GLASSES_TOP',-9.0)+0.0005*s-(EYE[1].z+ER*(0.745-0.1*G.get('browslope',0.05)-0.225*G.get('brows',0.7 if G.get('woman') else 1.0))))      # the middle of each brow's lower edge meets the bar's top edge; the inner ends tuck just behind it, as in his photographs      # (owner, 8 December 2026: "in the photos his eyebrows are above the glasses frame, not in it") with glasses, the brows sit just above the brow bar, never behind it
+if BLIFT: print('BROWS raised',round(BLIFT*1000,1),'mm to clear the glasses; frame top',round((GLASSES_TOP-EYE[1].z)*1000,1),'mm above the eye, eye radius',round(ER*1000,1),'mm')
 _hc=COL['Hair']; BROWCOL=_hc if max(_hc)<0.25 else _hc.lerp(COL['Skin']*0.55,0.5)      # grey or white hair: a soft grey brow, not a white bar across the forehead
-def brow_mesh():      # the brow is painted on the skin's own points; where it lies they are made four times finer, so its edge is a clean line and not a few big triangles
+def brow_mesh():      # the brow is painted on the skin's own points; where it lies (raised by BLIFT above glasses) they are made four times finer, so its edge is a clean line and not a few big triangles
     bm=bmesh.new(); bm.from_mesh(h.data)
     for _ in range(2):
-        es=[e for e in bm.edges if all(any(abs(v.co.x-EYE[sx].x*1.16)<ER*1.35 and EYE[sx].z+ER*0.2<v.co.z<EYE[sx].z+ER*1.15 and v.co.y<EYE[sx].y+ER*1.2 for sx in (-1,1)) for v in e.verts)]
+        es=[e for e in bm.edges if all(any(abs(v.co.x-EYE[sx].x*1.16)<ER*1.35 and EYE[sx].z+BLIFT+ER*0.2<v.co.z<EYE[sx].z+BLIFT+ER*1.15 and v.co.y<EYE[sx].y+ER*1.2 for sx in (-1,1)) for v in e.verts)]
         bmesh.ops.subdivide_edges(bm,edges=es,cuts=1,use_grid_fill=True)
     bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]); bm.to_mesh(h.data); bm.free()
 brow_mesh()

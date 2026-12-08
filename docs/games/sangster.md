@@ -131,10 +131,16 @@ The archive photographs are black and white. The owner's colour portrait shows l
 - **Hair:** straight hair combed back: two new **shared** keys in the builder, `hairtop` (more height on top, kept up toward the sides so the top reads square) and `slick` (a smooth, combed surface and a crisp hairline), in place of the tight curly cap.
 - **Glasses:** the fit now measures the face on the skin alone. The full mesh holds MakeHuman's helper shapes in front of the eyes, and frames fitted to it floated 1 to 2 cm off the face. Now the bridge rests on the nose, the rims clear the brows and cheeks by 1.5 mm, the frame leans in a little at the bottom as real spectacles do, the lower rims are thin wire and the brow bar is heaviest at its outer corners. The builder prints the fit (`GLASSES fit: ...`).
 
-**How the second version compares (head renders next to NLJ items 1446 and 1120):**
-- Right: the lean, long face and high cheekbones, the ears, the squared-off top of the hair, the browline glasses sitting on the nose, the serious mouth, the suit and tie.
-- **Still wrong, by eye:** the hairline at the temples is ragged where the scalp's own edge is coarse; the forehead looks a little high; the face is smoother and younger-looking than the photographs; the eyes look heavy-lidded.
-- **Not done, so not called finished (rule 15):** only the head was looked at, front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game. **The face is a stand-in likeness until the owner has seen it and said it is him.**
+**Third version (8 December 2026).** Owner: fix the ragged temples, the high forehead, the young smooth face and the heavy lids, "plus.. in the photos his eyebrows are above the glasses frame, not in it.. lets get that perfect please", and "the complexion from the colour photo is correct" (so skin `[170, 124, 88]` stays).
+- **Eyebrows above the frame:** with glasses on, the builder now paints the brows so the middle of each brow's lower edge meets the top of the brow bar, and the inner ends tuck just behind it, as in NLJ items 1446 and 1120. The finer skin mesh the brows are painted on moves up with them, so they are clean lines. Brows are level (`browslope` -0.07), not sloping down at the outer end.
+- **Frame:** a little smaller (`glassesh` 0.8), centred just below the eye, with a slimmer brow bar. The temple arms now run back to the ear, over its root and down behind it. Before, they stopped in the air in front of the ear.
+- **Hairline:** a new shared key `hairlow` brings the front hairline down over the forehead (9 mm here), straight across as in the photographs. Slicked hair is the hair's own colour right to its edge, and the edge is relaxed further, so the temples are a clean line, not a saw edge.
+- **Older, less sleepy:** `age` 0.8 with a little `head-age-incr`, faint laugh lines, the lids left open (`eyes` 0), a slight smile.
+
+**How the third version compares (head renders next to NLJ items 1446 and 1120):**
+- Right: the lean, long face; brows level and just above the heavy brow bar; the browline frame sitting on the nose with the arms over the ears; the straight hairline and squared, combed-back hair; the ears; the complexion of the colour portrait.
+- **Still to judge:** the lines from nose to mouth read as age in some light and as hard creases in others; the brows could be a little darker. The owner decides whether the face is him.
+- **Not done, so not called finished (rule 15):** only the head was looked at, front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game.
 
 **Open decisions:**
 1. ~~Which year of face~~: settled, the leaner one (owner, 8 December 2026).
