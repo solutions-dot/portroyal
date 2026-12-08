@@ -2,7 +2,7 @@
    the dialogue is the draft in docs/games/independence/dialogue-1-3.md. Standard English, short lines, one idea each (rule 2). Everyone who speaks is
    fictional except the real people marked [R], whose words are only the sourced ones in the script's "Words we may use" table. */
 
-/* the people: base is the packed body (reused from Selassie 1966, Air Jamaica 1969 and Mr Brown 1970, docs/games/independence/models.md), at is where they stand [x, z] in the lane,
+/* the people: base is the packed body (reused from Selassie 1966, Air Jamaica 1969 and Mr Brown 1970, docs/games/independence/models.md), at is where they stand [x, z] in their first place,
    face the yaw they face, idle the clip they stand in, scale the body scale. Cliff's Boy Scout uniform is still to be made (he wears a plain shirt for now). */
 export const CAST = {
   pboy: { who: 'The paper boy', base: 'sel_boy66_b_crowd', at: [-16.4, 0.9], face: -Math.PI * 0.4, idle: 'Idle', scale: 0.86, sex: 'm' },
@@ -12,6 +12,9 @@ export const CAST = {
   roy: { who: 'Uncle Roy', base: 'aj_hines', at: [-0.8, -3.4], face: 0, idle: 'IdleM', scale: 1, sex: 'm' },
   mum: { who: 'Mum', base: 'sel_mum66', at: [-11.0, -1.6], face: Math.PI * 0.2, idle: 'Idle', scale: 1, sex: 'f' },
   cliff: { who: 'Cliff', base: 'sel_boy66', at: [11.6, 1.0], face: -Math.PI * 0.5, idle: 'Idle', scale: 1.08, sex: 'm' },
+  /* downtown (chapter 2): the other Kingston, and the bank clerk. Both are fictional. */
+  pearl: { who: 'Aunty Pearl', base: 'sel_crowdwoman66_d_crowd', at: [-8.6, 3.5], face: Math.PI * 0.9, idle: 'Idle', scale: 1, sex: 'f' },
+  gayle: { who: 'Mr Gayle', base: 'sel_crowdman66_d_crowd', at: [6.6, 3.5], face: Math.PI * 0.85, idle: 'IdleM', scale: 1, sex: 'm' },
 };
 export const NAMES = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [k, c.who]));
 export const PEOPLE = NAMES;   /* the speaker of each line, for the voice tools */
@@ -24,6 +27,8 @@ export const HOPES = {
   roy: ['Uncle Roy hopes for Jamaican signs, Jamaican names, Jamaican work.', 'He worries about the rush. Three weeks is not long.'],
   mum: ['Mum hopes for a school place for you, at any school.', 'She worries the money will not stretch.'],
   cliff: ['Cliff hopes to march in front of the whole world.', 'He worries he will do it wrong.'],
+  pearl: ['Aunty Pearl hopes for steady work and a fair price at the market.', 'She worries that prices will rise and nothing will change for her.'],
+  gayle: ['Mr Gayle hopes Jamaicans will run the banks and the offices.', 'He worries about his pension, and the prices in the shops.'],
 };
 
 /* each talk: who speaks, the words, and the gesture that fits (engine/gesture.js). 'You' is Trevor. */
@@ -73,6 +78,20 @@ export const TALKS2 = {
     { who: 'Uncle Roy', text: 'The rush. Three weeks is not long.', mood: 'explain' },
   ],
 };
+TALKS2.pearl = [
+  { who: 'Aunty Pearl', text: 'Mind the baskets, Trevor. Mangoes, two for a penny.', mood: 'happy' },
+  { who: 'You', text: 'What do you hope for, Aunty Pearl?' },
+  { who: 'Aunty Pearl', text: 'Steady work. A fair price for what I carry.', mood: 'calm' },
+  { who: 'You', text: 'And what worries you?' },
+  { who: 'Aunty Pearl', text: 'That prices go up, and nothing changes for me.', mood: 'sad' },
+];
+TALKS2.gayle = [
+  { who: 'Mr Gayle', text: 'Good morning, young man. Out with your mother?', mood: 'happy' },
+  { who: 'You', text: 'What do you hope for, Mr Gayle?' },
+  { who: 'Mr Gayle', text: 'Jamaicans running the banks and the offices.', mood: 'calm' },
+  { who: 'You', text: 'And what worries you?' },
+  { who: 'Mr Gayle', text: 'My pension, and what a loaf will cost.', mood: 'explain' },
+];
 /* Chapter 3, "Twenty-Three Colours" */
 export const TALKS3 = {
   mum: [
@@ -102,6 +121,8 @@ export const FLAVOUR = {
   roy: ['Everything is backwards before it is right.', 'Three weeks. Not long.'],
   mum: ['Wash your hands. Sing after.', 'Money, money. It must stretch.'],
   cliff: ['Scouts are never late.', 'Do not tell anyone I am nervous.'],
+  pearl: ['Mangoes, two for a penny!', 'Nothing changes for me, Trevor. We will see.'],
+  gayle: ['A bank is a serious place, young man.', 'My pension, you know. My pension.'],
 };
 
 /* the story table: stage 10 is the first stage of chapter 1, 20 of chapter 2, 30 of chapter 3 */
@@ -134,10 +155,10 @@ export const LOOKS = {
     say: ['Trevor unfolds the Gleaner on the veranda. The ink is still fresh.', 'The anthem is chosen. They will sing it at midnight, in three weeks.'],
     lines: ['This newspaper page is made up for the game. The real story of the anthem is in the journal.'], page: 'anthem' },
   memory: { bed: 'story', sound: 'wind', view: { p: [6.2, 1.65, -1.4], look: [8.6, 1.35, -3.8], fov: 46 }, act: 7, line: 3.4,
-    say: ['Grandma looks out at the street. For a moment she is seeing another street.', 'May 1938. A street full of working people, dockworkers and street cleaners, and their children.', 'A handwritten sign. A song. Young Cissie hands water down from the veranda.', 'Then the street is only a lane again.'],
+    say: ['Grandma looks out at the street. For a moment she is seeing another street.', 'May 1938. A street full of working people, dockworkers and street cleaners, and their children.', 'A handwritten sign. A song. Young Cissie hands water down from the veranda.', 'Then it is only the street again.'],
     lines: ['In May 1938 workers in Kingston went on strike for better pay. Cissie\'s memory is imagined.'], page: 'strike' },
   bells: { bed: 'dusk', sound: 'bell', view: { p: [-20, 9, 7], look: [4, 2, -1], fov: 56 }, act: 8, line: 3,
-    say: ['19 September 1961. Night. The vote is counted: Jamaica will leave the Federation.', 'Bells begin to ring, from Negril Point to Morant Point.', 'Children beat tin cans with sticks. The whole island is making noise.', 'And on one lane, the people who voted yes and the people who voted no are all awake.'],
+    say: ['19 September 1961. Night. The vote is counted: Jamaica will leave the Federation.', 'Bells begin to ring, from Negril Point to Morant Point.', 'Children beat tin cans with sticks. The whole island is making noise.', 'And downtown, the people who voted yes and the people who voted no are all awake.'],
     lines: ['Mr Dacres rang a bell that night. Miss Ivy did not.'], page: 'bells' },
   frontpage: { label: 'Look at the front page', sound: 'paper', view: { p: [-0.4, 1.5, -1.4], look: [0.2, 1.05, -4.4], fov: 40 }, act: 2.8, line: 3.2,
     say: ['Uncle Roy keeps the Gleaner of 20 September 1961. The headline says: IT\'S JAMAICA ALONE.', 'More people said no to the Federation than said yes.', 'But only four parishes had voted yes.'],
@@ -174,7 +195,7 @@ export const SOURCES = {
 };
 /* journal pages: simple (short sentences) and deeper ("Dig deeper"). Fictional people are named as fictional (CLAUDE.md rule 3). The saved sources are in docs/games/independence/sources/. */
 export const JOURNAL = [
-  { id: 'trevor', title: 'Trevor and his family', simple: ['You are Trevor, ten, a boy in Kingston in 1962.', 'Uncle Roy paints signs and prints. Grandma Cissie remembers 1938.', 'Cousin Cliff is fifteen and a Boy Scout.'], deeper: ['Trevor, his family and the neighbours are fictional.', 'Mum in this game is fictional.', 'Cliff in this game is fictional.', 'The street is a general picture of a Kingston street, not a real one.', 'What the neighbours say is imagined. Their hopes and worries fit what people were saying in 1962.'] },
+  { id: 'trevor', title: 'Trevor and his family', simple: ['You are Trevor, ten, a boy in Kingston in 1962.', 'Uncle Roy paints signs and prints. Grandma Cissie remembers 1938.', 'Cousin Cliff is fifteen and a Boy Scout.'], deeper: ['Trevor, his family and the neighbours are fictional.', 'Mum in this game is fictional.', 'Cliff in this game is fictional.', 'Aunty Pearl in this game is fictional.', 'Mr Gayle in this game is fictional.', 'Chapter 2 is downtown, where shop workers, market women and bank clerks all crowd the same pavements.', 'The street is a general picture of a Kingston street, not a real one.', 'What the neighbours say is imagined. Their hopes and worries fit what people were saying in 1962.'] },
   { id: 'anthem', title: 'The anthem', simple: ['"Jamaica, Land We Love" was chosen as the national anthem in July 1962.', 'It was chosen, thrown out, and chosen again, three weeks before independence.'], deeper: ['A public song competition began in September 1961. A song by an English bandmaster of the West India Regiment, Edward Wade, was set aside, and in the end the House chose today\'s anthem on 19 July 1962 (National Library of Jamaica; Jamaica Observer, 2012).', 'The words are by the Rev. Hugh Sherlock. The Observer says the music is by Mr and Mrs Mapletoft Poulle. The National Library of Jamaica credits the music to Robert Lightbourne. The sources differ, and the game says so.'], source: 'observer' },
   { id: 'strike', title: 'May 1938', simple: ['In May 1938 workers in Kingston went on strike for better pay.', 'It was a time of labour unrest across the Caribbean.'], deeper: ['Dockworkers and street cleaners were among those who struck in Kingston in May 1938. This game has read only a general account, not a detailed one.', 'Grandma Cissie and her memory are fictional. No real leader is shown or named.'], source: 'nlj' },
   { id: 'bells', title: 'The night of the bells', simple: ['On 19 September 1961 Jamaicans voted to leave the West Indies Federation.', 'That night bells rang across the island and children beat tin cans.'], deeper: ['Bells rang "from Negril Point to Morant Point" the night the result came in (Gleaner retellings).', 'Mr Dacres and Miss Ivy are fictional. People on the same lane really did vote different ways.'], source: 'gleaner61' },

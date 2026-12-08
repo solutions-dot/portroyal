@@ -28,6 +28,7 @@ import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace } from '../../../engine/audit.js';
 import { flowTest } from '../../../engine/story.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
+import { buildTown } from './town.js';
 import { buildStreet } from './street.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
@@ -73,8 +74,12 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 /* ---------- the place: one Kingston lane (src/lane.js), dressed for each chapter ---------- */
-const LANE = buildStreet(scene);   /* the middle-class street of Chapters 1 to 3 (src/street.js); the town centre comes in a later chapter */
-const place = 'lane';
+const LANE = buildStreet(scene), TOWN = buildTown(scene);   /* the middle-class street (src/street.js) and the downtown street (src/town.js): two places in one scene, one shown at a time (owner, 8 December 2026: "i need variety of locations") */
+const PLACES = { street: LANE, town: TOWN };
+let place = 'street';
+function setPlace(pl) { place = pl; for (const [k, v] of Object.entries(PLACES)) v.group.visible = k === pl; }
+setPlace('street');
+const here = () => PLACES[place];
 const board = [];   /* what the Hopes and worries board shows: two lines for each person who has told you theirs */
 function renderBoard() {
   const b = $('rboard'); b.hidden = !board.length; if (b.hidden) return;
@@ -84,20 +89,30 @@ function renderBoard() {
 /* the lane in each chapter: bare in July, hung with bunting once Roy has printed it, with the flag on its pole once it is painted */
 function dress(ch, k = 0) { LANE.reveal.bunting(ch >= 3 || k >= 2 ? 1 : 0); LANE.reveal.flag(k >= 3 ? 1 : 0); }
 /* ---------- background life (engine/ambient.js): children play at the east end of the lane, two neighbours chat on a step ---------- */
-const BG_SPEC = { bounds: { x0: -22, x1: 22, z0: -3.0, z1: 3.0 }, who: [
+const BG_SPEC = { street: { bounds: { x0: -22, x1: 22, z0: -3.0, z1: 3.0 }, who: [
   { id: 'nb1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [-3.2, 2.0], spec: { kind: 'chat', group: 'porch', at: [-2.8, 2.2] } },
   { id: 'nb2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-2.1, 2.6], spec: { kind: 'chat', group: 'porch', at: [-2.8, 2.2] } },
   { id: 'kid1', base: 'sel_girl66_crowd', sex: 'f', scale: 0.8, at: [15, -1.5], spec: { kind: 'play', area: [13, -2.4, 19, 2.4], joy: ['Cheer', 'Laugh', 'Clap'] } },
   { id: 'kid2', base: 'sel_boy66_crowd', sex: 'm', scale: 0.8, at: [17, 1.5], spec: { kind: 'play', area: [13, -2.4, 19, 2.4], joy: ['Cheer', 'Laugh'] } },
-] };
-let LIFE = null;
+] },
+town: { bounds: { x0: -22, x1: 22, z0: -4.3, z1: 4.3 }, who: [   /* downtown: clerks, shoppers, a boy with a message; the market woman and the bank clerk are in the story (content.js) */
+  { id: 'tw1', base: 'sel_crowdwoman66_b_crowd', sex: 'f', scale: 0.96, at: [11.0, 3.7], spec: { kind: 'chat', group: 'corner', at: [11.4, 3.7] } },
+  { id: 'tw2', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [12.0, 3.4], spec: { kind: 'chat', group: 'corner', at: [11.4, 3.7] } },
+  { id: 'tw3', base: 'sel_crowdman66_crowd', sex: 'm', scale: 1.02, at: [-16, 3.6], spec: { kind: 'wander', area: [-21, 3.0, -11, 4.2] } },
+  { id: 'tw4', base: 'sel_crowdwoman66_crowd', sex: 'f', scale: 0.98, at: [14, -3.5], spec: { kind: 'wander', area: [8, -4.2, 21, -3.0] } },
+  { id: 'tw5', base: 'sel_boy66_crowd', sex: 'm', scale: 0.82, at: [-13, -3.6], spec: { kind: 'wander', area: [-21, -4.2, -8, -3.0] } },
+  { id: 'tw6', base: 'sel_crowdman66_b_crowd', sex: 'm', scale: 1.0, at: [3.2, -3.4], spec: { kind: 'watch', at: [0.8, -5.0], react: ['Point'] } },
+] } };
+const LIFES = {};   /* the background people of each place, made once the bodies are here */
 function makeLife(byBase) {
-  const life = createAmbient({ walls: LANE.WALLS, bounds: BG_SPEC.bounds, blocked: () => false, keepOff: () => [], seed: 11, phone: false }), people = [];
-  for (const w of BG_SPEC.who) {
-    const m = makeBody(cloneBody(byBase[w.base].scene)); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]); LANE.group.add(m); animate(m, 'Idle');
-    const n = { id: w.id, x: w.at[0], z: w.at[1], m, ctl: m.userData.anim, sex: w.sex, scale: w.scale, who: 'someone', place }; life.add(n, w.spec); people.push(n);
+  for (const [pl, sp] of Object.entries(BG_SPEC)) {
+    const life = createAmbient({ walls: PLACES[pl].WALLS, bounds: sp.bounds, blocked: () => false, keepOff: () => [], seed: pl.length * 7 + 4, phone: false }), people = [];
+    for (const w of sp.who) {
+      const m = makeBody(cloneBody(byBase[w.base].scene)); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]); PLACES[pl].group.add(m); animate(m, 'Idle');
+      const n = { id: w.id, x: w.at[0], z: w.at[1], m, ctl: m.userData.anim, sex: w.sex, scale: w.scale, who: 'someone', place: pl }; life.add(n, w.spec); people.push(n);
+    }
+    LIFES[pl] = { life, people };
   }
-  LIFE = { life, people };
 }
 const state = { x: LANE.spots.start[0], z: LANE.spots.start[1], yaw: -Math.PI / 2, pitch: 0, started: false };   // yaw 0 looks toward -z; -PI/2 looks east, down the lane
 const TITLE = { on: false, p: [-17.5, 1.7, 2.6], look: [-2, 1.9, -0.6] };   /* the title's picture: the lane in the morning, with the flag pole and the bunting still to come */
@@ -110,7 +125,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {   /* inside the lane and out of solid boxes (slide along walls) */
   x = Math.max(-22, Math.min(22, x)); z = Math.max(-4.4, Math.min(4.4, z));
-  for (const [x0, z0, x1, z1] of LANE.WALLS) if (x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3) {
+  for (const [x0, z0, x1, z1] of here().WALLS) if (x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3) {
     const dl = x - (x0 - 0.3), dr = x1 + 0.3 - x, dt = z - (z0 - 0.3), db = z1 + 0.3 - z, m = Math.min(dl, dr, dt, db);
     if (m === dl) x = x0 - 0.3; else if (m === dr) x = x1 + 0.3; else if (m === dt) z = z0 - 0.3; else z = z1 + 0.3;
   }
@@ -149,23 +164,24 @@ function makeBody(sc) {
 /* every person is a clone of the packed body, never the packed scene itself */
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
-  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; LANE.group.add(m);
+  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
   animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place }; m.visible = true;
   MARKS.add(P[id]);
 }
-/* who is in the lane in each chapter */
-const CH = { 1: ['pboy', 'dacres', 'ivy', 'cissie', 'roy', 'mum', 'cliff'], 2: ['roy', 'dacres', 'ivy', 'mum', 'cissie', 'cliff'], 3: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'] };
-const SPOT = {   /* where each person stands in chapters 2 and 3 (their chapter 1 places are in content.js) */
-  2: { roy: [-0.8, -3.4, 0], dacres: [-9, 1.4, Math.PI * 0.4], ivy: [-7.6, 1.8, -Math.PI * 0.4], mum: [-11, -1.6, Math.PI * 0.2], cissie: [8.6, -3.8, 0], cliff: [11.6, 1.0, -Math.PI * 0.5] },
-  3: { roy: [-1.2, -3.4, 0], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] },
+/* who is where in each part of the story: the place, and the people in it. 3 is the print shop (chapter 3's first half), 'h' the street at dusk (its second half). */
+const CASTS = {
+  1: { place: 'street', who: ['pboy', 'dacres', 'ivy', 'cissie', 'mum', 'cliff'], at: {} }   /* Roy is downtown at his shop all day */,
+  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] } },
+  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] } },
+  h: { place: 'street', who: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'], at: { roy: [-3.0, 2.6, -Math.PI * 0.5], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] } },
 };
-function setCast(ch) {
+function setCast(key) {
+  const C = CASTS[key]; setPlace(C.place);
   for (const p of Object.values(P)) {
-    const here = CH[ch].includes(p.id) && !(ch === 1 && false); p.m.visible = here; p.place = here ? place : 'none'; if (!here) continue;
-    const c = CAST[p.id], sp = SPOT[ch] && SPOT[ch][p.id], at = sp || [...c.at, c.face || 0];
+    const here = C.who.includes(p.id); p.m.visible = here; p.place = here ? place : 'none'; if (!here) continue;
+    const c = CAST[p.id], sp = C.at[p.id], at = sp || [...c.at, c.face || 0];
     p.x = at[0]; p.z = at[1]; p.m.position.set(at[0], 0, at[1]); p.m.rotation.y = at[2] || 0;
   }
-  if (ch > 1) { P.pboy.m.visible = false; P.pboy.place = 'none'; }
 }
 
 /* ---------- the story (engine/story.js): who moves it, the goal with its count, the gold arrow ---------- */
@@ -188,6 +204,7 @@ function setStage(n) {
   if (n === 20) { setLight('dusk'); setTimeout(() => film('bells', 21, 'noon'), 600); }
   if (n === 24) chapterEnd(2);
   if (n === 30) setTimeout(() => film('flagstory', 31), 600);
+  if (n === 32) goHome();
   if (n === 33) { setLight('dusk'); setTimeout(() => film('anthem', 34), 600); }
   if (n === 34) chapterEnd(3);
 }
@@ -243,10 +260,18 @@ const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* igno
 const END = [15, 24, 34];
 const STARTS = [null, startChapter1, startChapter2, startChapter3];
 function showChapters() { chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); }, toggle: () => {}, erase }); }
-function place1(ch, x, z, yaw) { closeAll(); board.length = 0; renderBoard(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
-function startChapter2() { place1(2, -2.4, 0.4, Math.PI); setLight('noon'); dress(2); setStage(20); }
-function startChapter3() { place1(3, -6.4, 0.2, -Math.PI / 2); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
+function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
+function startChapter1() { board.length = 0; renderBoard(); place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
+function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); }   /* the town centre */
+function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
+/* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
+let fading = false;
+function goHome() {
+  const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
+  const go = () => { setCast('h'); state.x = -6.4; state.z = 0.2; state.yaw = -Math.PI / 2; state.pitch = 0; dress(3, 2); LANE.reveal.flag(stage >= 32 ? 1 : 0); };
+  if (AUTO || !state.started || fading) { go(); return; }
+  fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
+}
 /* Continue: back to the chapter you were in, at the step you reached; a chapter's end goes on to the next chapter; a timed scene plays again from its start */
 const NEXT_AFTER = { 15: 20, 24: 30 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
@@ -254,13 +279,14 @@ const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || b
 function resumeFrom(p) {
   const st = NEXT_AFTER[p.stage] || p.stage, ch = st >= 30 ? 3 : st >= 20 ? 2 : 1;
   STARTS[ch]();
+  if (st >= 32) goHome();
   if (st === CHAPTERS[ch - 1].first && !(st === p.stage && begun(p))) return;
   if (STEPS[st].wait) { setStage(st); return; }   /* a timed scene: play it again */
   stage = st; STORY.restore(p); if (st >= 23) LANE.reveal.bunting(1); if (st >= 32) LANE.reveal.flag(1); save();
 }
 function chapterEnd(ch) {
   const nextName = ['The Night of the Bells', 'Twenty-Three Colours', null][ch - 1];
-  const body = [['Grandma has remembered, and Trevor has listened.', 'Now Uncle Roy has work for you.'], ['The street is hung with bunting in black, gold and green.', 'Next: the flag itself.'], ['The lane has sung, and a flag flies at the end of it.', 'The next chapters are still being made: the stadium, midnight, and what came after.']][ch - 1];
+  const body = [['Grandma has remembered, and Trevor has listened.', 'Now Uncle Roy has work for you.'], ['The street is hung with bunting in black, gold and green.', 'Next: the flag itself.'], ['The street has sung, and a flag flies at the end of it.', 'The next chapters are still being made: the stadium, midnight, and what came after.']][ch - 1];
   setTimeout(() => card(`Chapter ${ch} is finished!`, body, [...(nextName ? [[`Chapter ${ch + 1}: ${nextName}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
@@ -271,7 +297,7 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading ---------- */
-const BG_BASES = [...new Set(BG_SPEC.who.map((w) => w.base))];
+const BG_BASES = [...new Set(Object.values(BG_SPEC).flatMap((sp) => sp.who.map((w) => w.base)))];
 const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...BG_BASES])];
 Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...BASES.map((b) => model(b))]).then(([anims, rad, bik, ...bodies]) => {
   setPropModels({ radio: rad.scene, bike: bik.scene });   /* the real radio and bicycle (CC BY models, src/props.js) */
@@ -281,7 +307,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...BASES.map((
   makeLife(byBase); setCast(1); dress(1); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, P, state };
+  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state };
   devTests();
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
@@ -327,14 +353,14 @@ async function devTests() {
   const out = []; let n = 0; const all = test === 'all';
   if (test === 'audit' || all) {   /* every chapter's lane with that chapter's people standing where they stand in it */
     const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
-    for (const ch of [1, 2, 3]) {
-      setCast(ch); dress(ch, 3);
+    for (const ch of [1, 2, 3, 'h']) {
+      setCast(ch); dress(ch === 'h' ? 3 : ch, 3); const PL = here();
       const people = Object.values(P).filter((p) => p.m.visible).map(pp);
-      const acts = Object.entries(ACTS).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
-      const r = auditPlace({ passage: false, props: false, id: 'lane', snap: snapMeshes(LANE.group, { shown: true }), npcs: people, people, walls: LANE.WALLS, groundAt: () => 0, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, start: { x: LANE.spots.start[0], z: LANE.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
-      LANE.group.updateMatrixWorld(true);   /* a tree must never touch a power line (owner, 8 December 2026): every wire point against every tree's box, with a 0.4 m margin */
-      const touch = []; for (const tr of LANE.trees) { const bb = new THREE.Box3().setFromObject(tr).expandByScalar(0.4); for (const wl of LANE.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
-      const errs = [...r.floating, ...r.inside, ...r.stuck, ...touch]; n += errs.length; out.push('AUDIT chapter ' + ch + ' ' + errs.length, ...errs);
+      const acts = Object.entries(ACTS).filter(([k]) => place === 'town' ? true : ['paper'].includes(k)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
+      const r = auditPlace({ passage: false, props: false, id: place, snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+      PL.group.updateMatrixWorld(true);   /* a tree must never touch a power line (owner, 8 December 2026): every wire point against every tree's box, with a 0.4 m margin */
+      const touch = []; for (const tr of PL.trees) { const bb = new THREE.Box3().setFromObject(tr).expandByScalar(0.4); for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
+      const errs = [...r.floating, ...r.inside, ...r.stuck, ...touch]; n += errs.length; out.push('AUDIT ' + place + ' ' + ch + ' ' + errs.length, ...errs);
     }
     setCast(1); dress(1);
   }
@@ -380,10 +406,10 @@ function frame(t) {
     if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
-  if (LIFE) { const story = Object.values(P).filter((p) => p.m.visible); LIFE.life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE.people) { n.m.position.y = 0; } }
+  const LIFE = LIFES[place]; if (LIFE) { const story = Object.values(P).filter((p) => p.m.visible); LIFE.life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE.people) { n.m.position.y = 0; } }
   for (const mx of mixers) mx.update(dt);
   LANE.flagWave(t / 1000);   /* the flag stirs in the breeze */
-  if (LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
+  if (LANE.group.visible && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);   /* the yard dog wanders the east end of the lane */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
