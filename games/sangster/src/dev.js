@@ -319,7 +319,7 @@ export async function dev(A) {
         bounds: Q.bounds,
         start: Q.start,
         actions: [
-          ...Object.values(Q.points).map((p) => ({ ...p, r: 2.3 })),
+          ...Object.entries(Q.points).map(([k, p]) => (Array.isArray(p) ? { label: k, x: p[0], z: p[1], r: 2.3 } : { label: k, ...p, r: 2.3 })),   /* a point may be [x, z] */
           ...Object.entries(TASKS).filter(([, t]) => t.place === Q.id).flatMap(([id, t]) => [{ label: id + " pick", x: t.from[0], z: t.from[1], r: 1 }, { label: id + " place", x: t.to[0], z: t.to[1], r: 1 }]),
           ...Object.entries(LOOKS).filter(([, l]) => l.place === Q.id).map(([id, l]) => ({ label: id + " look", x: l.at[0], z: l.at[1], r: 1 })),
         ],

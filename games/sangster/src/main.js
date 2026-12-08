@@ -30,6 +30,7 @@ import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
 import { buildPlace, mergePlace } from "./places.js";
+import { loadBeasts } from "../../../engine/beasts.js";
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
 import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, LINE_MOOD } from "./content.js";
@@ -197,6 +198,7 @@ function ensure(id, animationsReady) {
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
+  if (id === "blackriver") await loadBeasts(["mule"]);   /* the rigged mule, before Black River is built (one download, cached): without it the mule is only its harness */
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;

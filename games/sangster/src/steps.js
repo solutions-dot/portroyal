@@ -44,7 +44,7 @@ export const LOOKS = {
   typing: { place: "ministry", at: [-2.6, -1.3], label: "Watch Miss Gayle type", title: "The last page", view: V([-3.05, 1.42, -3.62], [-3.45, 0.9, -2.42], 38), sound: "type", act: 3.6,
     say: ["Clack, clack, clack. Ding! The carriage slides back.", "The last lines come up on the page."],
     lines: ["Farming and the countryside come first.", "New factories get help, so more is made at home.", "Carbon paper makes the copies as she types."], page: "typing" },
-  mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.2, 1.6, 3.3], [0.5, 0.95, 0.6], 40), sound: "mace", act: 4.2,
+  mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.1, 1.8, -1.8], [0.5, 1.12, 0.5], 42), sound: "mace", act: 3.0,   /* the shot of the Table after the cut (places.js Q.lookFirst.mace) */
     say: ["The Marshal carries the mace to the Table.", "He lays it down. Now the House is sitting."],
     lines: ["The mace is silver, and about as tall as a man.", "It came to Jamaica in 1787.", "While it lies on the Table, the House can do its work."], page: "mace" },
 };

@@ -114,6 +114,7 @@ export function held(kind) {
     m.rotation.z = Math.PI / 2;
     m.position.y = m.userData.length / 2;
     g.add(m);
+    g.userData.worn = true;   /* it is in the Marshal's hand, not resting anywhere (engine/audit-reveal.js) */
     return { obj: dynamic(g), handleY: 0.62, scale: 1, lift: 0.32, straighten: 0.55, label: "mace" };
   }
   return null;

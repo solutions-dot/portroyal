@@ -28,7 +28,7 @@ export const TALK = {
   24: { sangster: [L("Mr Sangster", "Well, Mr Reid. Not a short speech, was it?"), L("You", "Everyone listened, sir. Even the other side."), L("Mr Sangster", "Their job is to ask hard questions. That is good."), L("Mr Sangster", "Now comes the debate. Then the real work.")] },
 };
 export const FLAVOUR = {
-  dixon: ["Mind the figures, Mr Reid.", "Twice, then once more."],
+  dixon: ["Mind the figures, Mr Reid.", "Add it twice to be sure."],
   gayle: ["Nearly done.", "Mind the carbon. It smudges."],
   sangster: ["Thank you, Mr Reid.", "Every penny, Mr Reid."],
 };
@@ -85,7 +85,7 @@ export const FILMS = {
     place: "gordon", next: 24, journal: "budget", title: "Budget Day",
     read: ["On 10 April 1963 Donald Sangster read the Budget in Gordon House.", "Its aims, a later writer said: farming and the countryside first, help for new factories, and more made at home."],
     captions: [[0.5, "Gordon House, Wednesday 10 April 1963.", "budget-0_5"], [6, "The Speaker calls the Minister of Finance.", "budget-6"], [12, "Mr Sangster stands to read the Budget.", "budget-12"], [18, "Farming and the countryside come first.", "budget-18"], [24, "Help for new factories. More made at home.", "budget-24"], [30, "Both sides listen. Then they will debate it.", "budget-30"]],
-    shots: [{ t: 0, p: [0, 4.6, 6.6], look: [0, 1.4, -4] }, { t: 6, p: [0, 2.2, 2.6], look: [0, 1.8, -6.6] }, { t: 12, p: [1.6, 1.5, 0.4], look: [-2.93, 1.45, -1.36] }, { t: 18, p: [-1.0, 1.5, -0.7], look: [-2.93, 1.5, -1.4] }, { t: 24, p: [1.7, 2.4, 2.4], look: [-3.6, 1.1, -1.6] }, { t: 30, p: [-3.4, 3.8, 5.2], look: [2.4, 1.0, -2.6] }],
+    shots: [{ t: 0, p: [0, 4.6, 6.6], look: [0, 1.4, -4] }, { t: 6, p: [0, 2.2, 2.6], look: [0, 1.8, -6.6] }, { t: 12, p: [1.6, 1.5, 0.4], look: [-2.97, 1.45, -1.27] }, { t: 18, p: [-1.0, 1.5, -0.7], look: [-2.97, 1.5, -1.3] }, { t: 24, p: [1.7, 2.4, 2.4], look: [-3.6, 1.1, -1.6] }, { t: 30, p: [-3.4, 3.8, 5.2], look: [2.4, 1.0, -2.6] }],
     fov: [[0, 50], [6, 40], [12, 36], [18, 30], [24, 44], [30, 48]],
     acts: [[11, "sangster", "Speech"], [30, "sangster", "IdleM"]],
     sounds: [[0.3, "begin"], [6, "gavel"], [31, "hear"]],
@@ -102,10 +102,10 @@ export const QUIZ = {
 };
 /* how each "talk again" line is said: the face and gesture (LINE_MOOD) and the voice (LINE_TONE), one direction per line */
 export const LINE_MOOD = {
-  "Mind the figures, Mr Reid.": "explain", "Twice, then once more.": "explain", "Nearly done.": "happy", "Mind the carbon. It smudges.": "point",
+  "Mind the figures, Mr Reid.": "explain", "Add it twice to be sure.": "explain", "Nearly done.": "happy", "Mind the carbon. It smudges.": "point",
   "Thank you, Mr Reid.": "calm", "Every penny, Mr Reid.": "explain",
 };
 export const LINE_TONE = {
-  "Mind the figures, Mr Reid.": "serious", "Twice, then once more.": "content", "Nearly done.": "happy", "Mind the carbon. It smudges.": "content",
+  "Mind the figures, Mr Reid.": "serious", "Add it twice to be sure.": "content", "Nearly done.": "happy", "Mind the carbon. It smudges.": "content",
   "Thank you, Mr Reid.": "calm", "Every penny, Mr Reid.": "serious",
 };

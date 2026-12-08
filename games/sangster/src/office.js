@@ -98,7 +98,7 @@ export function typewriter() {
   const roll = cyl(0.026, 0.026, 0.48, solid(0x111113, 0.6), 0, 0.035, 0.0, car, 16); roll.rotation.z = Math.PI / 2;
   for (const s of [-1, 1]) { const kb = cyl(0.03, 0.03, 0.02, body, s * 0.255, 0.035, 0, car, 16); kb.rotation.z = Math.PI / 2; }
   const lever = box(0.12, 0.012, 0.012, solid(0xb8b8b0, 0.3, 0.8), -0.3, 0.06, 0.02, car); lever.rotation.z = 0.4;
-  const paper = rests(box(0.21, 0.28, 0.002, solid(0xf6f2e6, 0.9), 0, 0.17, -0.02, car)); paper.rotation.x = -0.18;
+  const paper = rests(box(0.21, 0.28, 0.002, solid(0xf6f2e6, 0.9), 0, 0.17, -0.053, car));   /* behind the roller, as a sheet feeds round it */ paper.rotation.x = -0.18;
   /* the typed lines on the sheet, on its face towards the typist (the keys side, +z) */
   const typed = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.24), new THREE.MeshStandardMaterial({ roughness: 0.9, map: cv(192, 256, (x, W, H) => {
     x.fillStyle = "#f6f2e6"; x.fillRect(0, 0, W, H);
@@ -135,13 +135,12 @@ export function addingMachine() {
     tex.t.needsUpdate = true;
   };
   draw("£   0 . 0 . 0");
-  const win = rests(new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.045), new THREE.MeshBasicMaterial({ map: tex.t, toneMapped: false })));
-  /* the register: a raised housing across the back of the machine, its window of number wheels angled up towards the user */
-  const reg = box(0.29, 0.08, 0.08, body, 0, 0.235, -0.135, g);
-  reg.rotation.x = -0.35;   /* its face turned up towards the user */
-  const n = new THREE.Vector3(0, Math.sin(0.35), Math.cos(0.35));
-  win.rotation.x = -0.35; win.position.set(0, 0.235, -0.135).addScaledVector(n, 0.0415); g.add(win);
-  const lip = box(0.27, 0.01, 0.012, trim, 0, 0, 0, g); lip.rotation.x = -0.35; lip.position.set(0, 0.235, -0.135).addScaledVector(n, 0.04).add(new THREE.Vector3(0, 0.03, -0.01));
+  const win = rests(new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.048), new THREE.MeshBasicMaterial({ map: tex.t, toneMapped: false })));
+  /* the register: a raised housing that sits on the back of the machine body, its window of number wheels on its front, facing the user */
+  box(0.3, 0.12, 0.12, body, 0, 0.22, -0.12, g);   /* spans y 0.16 to 0.28, z -0.18 to -0.06: it rests on the body top */
+  box(0.27, 0.06, 0.004, trim, 0, 0.24, -0.0595, g);   /* the bright frame round the window */
+  win.position.set(0, 0.24, -0.057); g.add(win);
+  box(0.3, 0.012, 0.02, trim, 0, 0.276, -0.06, g);   /* a hood over the window */
   /* the crank on the right side */
   const crank = grp(g, 0.17, 0.09, 0.0);
   cyl(0.02, 0.02, 0.03, trim, 0, 0, 0, crank, 12).rotation.z = Math.PI / 2;
@@ -216,7 +215,7 @@ export function louvreWindow(w = 1.1, h = 1.3, light = 0xdfe6e2) {
   const g = grp(), steel = solid(0x6a6e6a, 0.5, 0.4);
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: light, toneMapped: false }));
   sky.position.z = -0.03; g.add(sky);
-  for (const [bw, bh, x, y] of [[w + 0.08, 0.05, 0, h / 2 + 0.025], [w + 0.08, 0.05, 0, -h / 2 - 0.025], [0.05, h, -w / 2 - 0.025, 0], [0.05, h, w / 2 + 0.025, 0], [0.03, h, 0, 0]]) box(bw, bh, 0.05, steel, x, y, 0, g);
+  for (const [bw, bh, x, y] of [[w, 0.05, 0, h / 2 - 0.025], [w, 0.05, 0, -h / 2 + 0.025], [0.05, h - 0.1, -w / 2 + 0.025, 0], [0.05, h - 0.1, w / 2 - 0.025, 0], [0.03, h - 0.1, 0, 0]])   /* the frame sits inside the wall opening */ box(bw, bh, 0.05, steel, x, y, 0, g);
   const glass = new THREE.MeshStandardMaterial({ color: 0xbfd2d0, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.45 });
   const n = Math.floor(h / 0.1);
   for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
@@ -300,14 +299,14 @@ export function mace() {
 /* a member's desk: a long curved desk with a pale top, a raised front edge and a light front (NLJ 1966, NLJ 584), for n seats along an arc of radius r.
    Faces the centre of its arc (+z at the middle) */
 export function memberDesk(n = 4, r = 6, { top = 0xc8b48a, front = 0xe2d6b8 } = {}) {
-  const g = grp(), seat = 0.62, span = (n * seat) / r, tm = solid(top, 0.5), fm = solid(front, 0.75), rail = solid(0x8a6a48, 0.5);
+  const g = grp(), seat = 0.72, span = (n * seat) / r, tm = solid(top, 0.5), fm = solid(front, 0.75), rail = solid(0x8a6a48, 0.5);
   const arcBox = (rad, w, h, d, y, m, k) => { const a = -span / 2 + (k + 0.5) * (span / n); const b = box(w, h, d, m, Math.sin(a) * rad, y, r - Math.cos(a) * rad, g); b.rotation.y = -a; return b; };
   for (let k = 0; k < n; k++) {
     arcBox(r, seat + 0.01, 0.035, 0.5, 0.74, tm, k);
     arcBox(r - 0.25, seat + 0.01, 0.06, 0.03, 0.78, rail, k);   /* the raised front edge */
     arcBox(r - 0.24, seat + 0.01, 0.72, 0.03, 0.36, fm, k);   /* the front panel, towards the floor of the House */
   }
-  g.userData.seats = [...Array(n)].map((_, k) => { const a = -span / 2 + (k + 0.5) * (span / n); return { x: Math.sin(a) * (r + 0.45), z: r - Math.cos(a) * (r + 0.45), ry: -a }; });
+  g.userData.seats = [...Array(n)].map((_, k) => { const a = -span / 2 + (k + 0.5) * (span / n); return { x: Math.sin(a) * (r + 0.62), z: r - Math.cos(a) * (r + 0.62), ry: -a }; });
   return g;
 }
 /* a chair with tubular steel arms and a padded seat and back (NLJ 1966). Faces +z */
@@ -329,7 +328,7 @@ export function houseTable(w = 3.2, d = 1.1) {
   box(w, 0.05, d, top, 0, 0.8, 0, g);
   box(w - 0.1, 0.74, d - 0.1, side, 0, 0.4, 0, g);
   for (let i = -3; i <= 3; i++) box(0.02, 0.6, 0.012, trim, (i * (w - 0.2)) / 7, 0.42, d / 2 - 0.045, g);
-  for (const s of [-1, 1]) box(0.08, 0.06, 0.1, solid(BRASS, 0.35, 0.7), s * 0.55, 0.855, 0.25, g);   /* the brackets: 1.1 m apart, so both hold the shaft between the head and the foot */
+  for (const s of [-1, 1]) box(0.08, 0.06, 0.1, solid(BRASS, 0.35, 0.7), s * 0.55, 0.855, 0.36, g);   /* the brackets: 1.1 m apart, so both hold the shaft between the head and the foot; near the Marshal's side, where he can reach */
   g.userData.top = 0.825;
   return g;
 }

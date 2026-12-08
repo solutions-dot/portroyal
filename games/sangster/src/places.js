@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { T as TX, cv, std, solid, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { palm } from "./period-props.js";
+import * as PP from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as O from "./office.js";
@@ -13,6 +14,15 @@ import { TASKS } from "./steps.js";
 import { buildingMat } from "../../../engine/building-tex.js";
 import { sashWindow, paintedBoards, weatherZinc } from "../../../engine/house-detail.js";
 import { flutter } from "../../../engine/cloth-wind.js";
+import { createSea } from "../../../engine/sea.js";
+import { makeRidges } from "../../../engine/ridges.js";
+import * as F from "../../../engine/flora.js";
+import * as PL from "../../../engine/plants.js";
+import * as M from "../../../engine/mule.js";
+import * as PR from "../../../engine/produce.js";
+import * as AN from "../../../engine/animals.js";
+import * as DG from "../../../engine/dogs.js";
+import * as B from "../../../engine/boats.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -118,15 +128,15 @@ function hangingFlag(w = 0.9, h = 0.6) {
   return m;
 }
 /* a flag on a floor stand: a polished pole with a brass finial on a weighted foot, the flag hung from its top */
-function flagStand() {
+function flagStand({ s = 1, pole = 2.3 } = {}) {
   const g = grp(), wood = solid(0x5a2f1e, 0.5), brass = solid(0xb8963c, 0.35, 0.75);
-  cyl(0.18, 0.2, 0.06, brass, 0, 0.03, 0, g, 18);
-  cyl(0.018, 0.018, 2.3, wood, 0, 1.2, 0, g, 10);
+  cyl(s * 0.18, s * 0.2, 0.06, brass, 0, 0.03, 0, g, 18);
+  cyl(0.018, 0.018, pole, wood, 0, pole / 2 + 0.05, 0, g, 10);
   const top = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), brass);
-  top.position.y = 2.38;
+  top.position.y = pole + 0.08;
   g.add(top);
-  const f = hangingFlag(0.9, 0.6);
-  f.position.set(0.02, 2.0, 0);
+  const f = hangingFlag(0.9 * s, 0.6 * s);
+  f.position.set(0.02, pole - 0.3 * s, 0);
   g.add(f);
   return g;
 }
@@ -320,10 +330,10 @@ function ministry() {
   add(Q, visitor, 4.75, -3.4, 0, face(4.75, -3.4, 3.8, -4.2));
   wall(Q, 4.75, -3.4, 0.5, 0.5);
   solid1(Q, O.lawBookcase(1.3, 7), X1 - T / 2 - 0.2, -4.0, 1.3, 0.38, -Math.PI / 2);
-  solid1(Q, flagStand(), 2.4, -5.0, 0.4, 0.4);
+  solid1(Q, flagStand({ s: 0.6, pole: 1.85 }), 2.4, -5.0, 0.3, 0.3);   /* a small desk-side flag: the office is small */
   solid1(Q, O.hatStand(), 2.35, -3.0, 0.4, 0.4);
   /* people. Miss Gayle at her typewriter; Mr Dixon by his desk; the Minister at his. A clerk writes at the south desk; another files */
-  person(Q, "gayle", "gayle", -3.45, -3.02, 0, { kind: "sit", seat: { top: 0.46, x: -3.45, z: -3.02, ry: 0 }, clips: ["Write", "SitIdle"] });
+  person(Q, "gayle", "gayle", -3.45, -3.02, 0, { kind: "sit", seat: { top: 0.46, x: -3.45, z: -3.02, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });   /* a typist: no pen in her hand, so not the Write clip */
   person(Q, "dixon", "dixon", 0.35, -2.35, face(0.35, -2.35, -0.6, -0.8), { kind: "watch", at: [-0.6, -0.8], idles: ["IdleM"], react: ["Nod", "HeadTurn"], every: [5, 9] });
   person(Q, "sangster", "sangster", 3.55, -5.0, 0, { kind: "sit", seat: { top: 0.46, x: 3.55, z: -5.0, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
   crowd(Q, "sg_clerk63", -0.75, 1.02, 0, { kind: "sit", seat: { top: 0.46, x: -0.75, z: 1.02, ry: 0 }, clips: ["SitIdle2", "SitIdle"] });
@@ -409,16 +419,16 @@ function gordon() {
   maceT.rotation.y = Math.PI / 2;   /* along z, the crown towards -z */
   macePivot.add(maceT);
   dyn(macePivot);   /* marked after the mace is in it: it moves, so it is never merged into the scenery */
-  add(Q, macePivot, 0.25, TZ, 0.907, 0);
+  add(Q, macePivot, 0.36, TZ, 0.907, 0);
   macePivot.visible = false;
   /* ---- the members' benches: two long curved rows each side of the floor, desks towards the Table. Government on the Speaker's right (-x),
      the Opposition on his left. A gangway crosses each side in the middle. ---- */
   const seats = { gov: [], opp: [] };
   const benches = (side, gx, rowName) => {
-    for (const gz of [-2.6, 1.4]) {
-      const d = O.memberDesk(5, 12), ry = side === "gov" ? Math.PI / 2 : -Math.PI / 2;
+    for (const gz of [-2.4, 1.4]) {
+      const d = O.memberDesk(4, 12), ry = side === "gov" ? Math.PI / 2 : -Math.PI / 2;
       add(Q, d, gx, gz, 0, ry);
-      wall(Q, gx, gz, 0.55, 3.2);
+      wall(Q, gx, gz, 0.55, 2.9);
       const c = Math.cos(ry), s = Math.sin(ry);
       for (const st of d.userData.seats) {
         const wx = gx + st.x * c + st.z * s, wz = gz - st.x * s + st.z * c;
@@ -427,12 +437,12 @@ function gordon() {
     }
   };
   benches("gov", -2.3, "front");
-  benches("gov", -3.75, "back");
+  benches("gov", -4.2, "back");
   benches("opp", 2.3, "front");
-  benches("opp", 3.75, "back");
+  benches("opp", 4.2, "back");
   /* the Minister of Finance's place: the government front bench nearest the gangway. He stands there to speak, so his chair is pushed back */
   const minister = seats.gov.filter((s) => s.row === "front" && s.gz < 0).sort((a, b) => b.z - a.z)[0];
-  const MX = minister.x - 0.18, MZ = minister.z;
+  const MX = minister.x - 0.1, MZ = minister.z;
   const sitters = [];
   for (const side of ["gov", "opp"])
     for (const st of seats[side]) {
@@ -443,11 +453,11 @@ function gordon() {
     }
   /* members in their places: some seats full, some empty (a general picture; no member is named) */
   const LOOKS = ["sg_mp63a", "sg_mp63b", "sg_mp63c"];
-  const fill = [0, 2, 6, 8, 11, 14, 19, 21, 24, 26, 29, 33];   /* sitters 0 to 18 are the government side, 19 on the Opposition */
+  const fill = [0, 2, 5, 8, 10, 13, 15, 17, 20, 23, 26, 29];   /* sitters 0 to 14 are the government side, 15 on the Opposition */
   fill.forEach((i, j) => {
     const st = sitters[i];
     if (!st) return;
-    crowd(Q, LOOKS[j % 3], st.x, st.z, st.ry, { kind: "sit", seat: { top: 0.48, x: st.x, z: st.z, ry: st.ry }, clips: ["SitIdle", "SitIdle2"], group: "bench" + (j % 4) });
+    crowd(Q, LOOKS[j % 3], st.x, st.z, st.ry, { kind: "sit", seat: { top: 0.48, x: st.x, z: st.z, ry: st.ry }, clips: ["SitIdle", "SitIdle2"], group: "bench" + (j % 4) }, { spare: true });
   });
   /* the Speaker in his chair (a stand-in body: docs/games/sangster.md) */
   crowd(Q, "sg_mp63b", 0, SPZ - 0.1, 0, { kind: "sit", seat: { top: 0.84, x: 0, z: SPZ - 0.1, ry: 0 }, clips: ["SitIdle"] });
@@ -476,11 +486,17 @@ function gordon() {
   for (let x = -X + 1; x < X - 0.5; x += 2.2) box(0.12, 0.6, 1.1, rail, x, 2.5, 0.05, gal);
   add(Q, gal, 0, Z1 - T / 2 - 0.66, 0, 0);
   /* the Marshal stands at the foot of the Table with the mace; he lays it on the brackets when the House sits (Q.reveal.mace) */
-  const M0 = [1.15, 2.85], M1 = [1.02, 1.25];
+  const M0 = [1.15, 2.85], M1 = [0.95, 1.4];   /* M1: at the foot of the Table, stood back from the mace */
   crowd(Q, "sg_marshal63", M0[0], M0[1], Math.PI, { kind: "watch", at: [M0[0], -6], idles: ["Idle"], react: ["HeadTurn"], every: [8, 14] }, { id: "marshal", held: "mace" });
   const marshal = () => Q.extras?.find((n) => n.id === "marshal");
   const heldMace = (n) => n?.m?.userData.held?.[0]?.obj;
   let walking = false;
+  /* the lay, told in two shots (owner, 8 December 2026: "if we cant get the handoff to look perfect.. just cut camera angles"). The wide shot
+     (Q.lookFirst.mace, reveal 0 to 0.5): he walks up to the middle of the Table with the mace upright in his right hand and turns to it. Cut to a
+     shot of the Table: the mace lies on its brackets and he stands back at its foot. The hand-off happens across the cut, never in sight. */
+  const LAY0 = 0.52, DOWN = 0.7;
+  const REST_P = new THREE.Vector3(0.36, 0.907, TZ), LIFT_P = REST_P;   /* across the cut it is already down: no movement without his hands */
+  Q.lookFirst = { mace: { p: [-1.3, 1.75, 3.7], look: [0.9, 1.1, 0.8], fov: 46, hold: 2.6, share: 0.5, cut: true } };
   Q.reveal.mace = (k) => {
     k = Math.min(1, +k);
     const n = marshal();
@@ -493,26 +509,26 @@ function gordon() {
         n.z = M0[1];
         n.m.position.set(M0[0], 0, M0[1]);
         n.m.rotation.y = Math.PI;
+        if (walking) n.ctl.play("Idle");
+        walking = false;
         Q.life?.hold(n, false);
       }
       return;
     }
-    /* he walks up beside the Table (to 0.55 of the time), then bends and lays the mace on its brackets */
-    const w = span(k, 0, 0.5), lay = span(k, 0.55, 0.95);
+    const w = span(k, 0, 0.44);
     if (n) {
       if (k < 1) Q.life?.hold(n, true);
       const x = M0[0] + (M1[0] - M0[0]) * w, z = M0[1] + (M1[1] - M0[1]) * w;
       n.m.position.set(x, 0, z);
-      n.m.rotation.y = Math.PI + span(k, 0.5, 0.58) * (Math.PI / 2);   /* walking towards the Speaker, then turned to the Table */
-      if (k > 0.02 && k < 0.5 && !walking) { n.ctl.play("WalkFormal"); walking = true; }
-      if (k >= 0.5 && walking) { n.ctl.play("PickUpTable", true); walking = false; }
+      n.m.rotation.y = Math.PI + span(k, 0.42, 0.5) * (Math.PI / 2);   /* walking towards the Speaker, then turned to face the Table */
+      if (k > 0.02 && k < 0.42 && !walking) { n.ctl.play("WalkFormal"); walking = true; }
+      if (k >= 0.42 && walking) { n.ctl.play("Idle"); walking = false; }
       const h = heldMace(n);
-      if (h) h.visible = k < 0.55;
+      if (h) h.visible = k < LAY0;
     }
-    macePivot.visible = k >= 0.55;
-    /* from upright in his hands to lying on the brackets */
-    macePivot.position.set(0.95 + (0.25 - 0.95) * lay, 1.22 + (0.907 - 1.22) * lay, M1[1] - 0.15 + (TZ - (M1[1] - 0.15)) * lay);
-    macePivot.rotation.x = (Math.PI / 2) * (1 - lay);
+    macePivot.visible = k >= LAY0;
+    macePivot.position.copy(LIFT_P).lerp(REST_P, span(k, LAY0, DOWN));
+    macePivot.rotation.set(0, 0, 0);   /* level, along the Table, the crown towards the Speaker */
     if (k >= 1 && n) {
       n.x = M1[0];
       n.z = M1[1];
@@ -528,7 +544,7 @@ function gordon() {
   /* Budget Day as a camera scene: the Minister stands at his place and reads; the members listen */
   Q.films.budget = filmHold(Q, ["sangster", "dixon"]);
   Q.points.minister = [MX, MZ];
-  Q.keepOff = [{ pts: [[0, 6.2], [0.6, 5.0]], w: 0.8 }, { pts: [[0.6, 5.0], [-1.4, 2.4], [-1.6, MZ]], w: 0.7 }, { at: [M0[0], M0[1]], r: 0.5 }, { pts: [M0, M1], w: 0.6 }];
+  Q.keepOff = [{ pts: [[0, 6.2], [0.6, 5.0]], w: 0.8 }, { pts: [[0.6, 5.0], [-1.4, 2.4], [-1.6, MZ]], w: 0.7 }];   /* the Marshal's own spot and walk are not a player path: he stands there (engine/ambient.js checks spots against these) */
   return Q;
 }
 
@@ -539,9 +555,24 @@ function blackriver() {
   const Q = base("blackriver", [-22, -14, 22, 20], [8, 12, Math.PI * 0.8]);
   Q.floor = "dirt";
   Q.beds = { crowd: 0.06, wind: 0.04 };
-  Q.light = { top: 0x4f9ed6, hor: 0xeaeee4, fog: [0xdce6e4, 90, 520], sun: [0xfff2d0, 2.6, -30, 60, 30], hemi: [0xffffff, 0x8a9a80, 2.5] };
+  Q.light = { top: 0x4f9ed6, hor: 0xeaeee4, fog: [0xdce6e4, 120, 760], sun: [0xfff2d0, 2.6, -30, 60, 30], hemi: [0xffffff, 0x8a9a80, 2.5] };
   Q.view = { pos: [14, 7, 18], look: [0, 2.5, -4] };
-  ground(Q, std(TX.grass(), 0.95));
+  /* where it stands: Black River lies on the south coast at the mouth of its river, the sea along the town's south side and the low hills of
+     St Elizabeth inland to the north (docs/games/sangster.md). Here the sea is to +z, behind the shops across the street, and the hills to -z. */
+  const SHORE = 24, SEA = -0.35;
+  const grass = std(TX.grass([30, 30], [96, 110, 58]), 0.95);   /* St Elizabeth is a dry parish: the grass a dustier green */
+  ground(Q, grass, 500, 0, SHORE - 250);
+  strip(Q, 500, 6, std(TX.sand(), 0.95), 0, SHORE - 3, 0.004);   /* a sand strip along the shore */
+  const beach = plane(500, 8, std(TX.sand(), 0.95), 0, 0, SHORE + 3.6, Q.group);   /* the beach slopes down under the water */
+  beach.rotation.x = -Math.PI / 2 + Math.atan2(0.5, 8);
+  beach.position.y = -0.025 - 0.25;
+  beach.name = "terrain";
+  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [0, SHORE + 150], swell: 0.4, edges: [[250, SHORE + 5.2, -250, SHORE + 5.2]] });
+  Q.tickers.push((t) => sea.tick && sea.tick(t));
+  const R = makeRidges({ seed: 11, arc: [-Math.PI / 2 - 1.3, -Math.PI / 2 + 1.3], layers: [{ r: 260, base: 2, amp: 18, k: 0.22 }, { r: 340, base: 10, amp: 34, k: 0.42 }, { r: 440, base: 26, amp: 62, k: 0.62 }, { r: 560, base: 46, amp: 96, k: 0.82 }] });
+  R.toneBy(Q.light, 0x52783f, 0xcfdde2);   /* by the place's own light (engine/ridges.js) */
+  R.group.traverse((o) => (o.userData.far = true));
+  Q.group.add(R.group);
   strip(Q, 70, 9, std(TX.dirt(), 0.95), 0, 1.2);   /* the street, along x */
   strip(Q, 16, 5, std(TX.dirt(), 0.95), 0, -4.5, 0.014);   /* the trodden ground before the building */
   /* the public building: a ground storey of brick, an upper storey of painted boards, sash windows, a hipped roof, steps up to the door */
@@ -555,6 +586,7 @@ function blackriver() {
   box(BW + 0.3, 0.15, BD + 0.3, solid(0xe8e0cc, 0.8), 0, 3.25, 0, B);   /* the string course between the storeys */
   const roof = W.hipRoof(BW, BD, 2.2, 0.6);
   roof.position.y = 6.0;
+  roof.children[0].material.color.set(0x8a4a36);   /* zinc painted red oxide, as on many public buildings of the time */
   B.add(roof);
   for (const x of [-4.4, -2.2, 2.2, 4.4]) {
     const lo = sashWindow(0.9, 1.6, { paint: 0xe8e2d2, shutter: 0x3f5a44, mode: "open", lift: 0.3 });
@@ -577,41 +609,76 @@ function blackriver() {
   /* the colony's flag on a staff before the building (Jamaica was a British colony in 1933): it blows (owner rule 22) */
   const pole = grp();
   cyl(0.06, 0.08, 8, solid(0xe8e4dc, 0.6), 0, 4, 0, pole, 10);
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshStandardMaterial({ map: TX.unionJack(), roughness: 0.85, side: THREE.DoubleSide }));
-  fl.geometry.translate(0.9, 0, 0);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9, 16, 6), new THREE.MeshStandardMaterial({ map: TX.unionJack(), roughness: 0.85, side: THREE.DoubleSide }));
+  fl.geometry.translate(0.9, 0, 0);   /* hoist edge on the pole. Built with 16 segments so flutter() keeps this geometry (it rebuilds a plane of fewer, losing the shift) */
   fl.position.set(0.06, 7.4, 0);
   pole.add(fl);
   flutter(fl, { kind: "flag" });
   solid1(Q, pole, 6.2, BZ + BD / 2 + 1.6, 0.3, 0.3);
   /* board shops along the street with zinc roofs and verandas on posts */
   const zinc = weatherZinc({ seed: 3 });
-  const shop = (x, z, w, paint, seed, ry = 0) => {
+  const shop = (x, z, w, paint, seed, ry = 0, name = null) => {
     const g = grp(), m = paintedBoards({ paint, boards: 7, wear: 0.45, seed }).clone();
     m.map = m.map.clone();
     m.map.repeat.set(w / 2, 1);
     box(w, 3.0, 4, m, 0, 1.5, 0, g);
-    const r = box(w + 0.6, 0.05, 6.2, zinc, 0, 3.3, 0.9, g);
-    r.rotation.x = 0.12;
-    for (const s of [-1, 1]) box(0.12, 2.8, 0.12, solid(0x6a5038, 0.9), s * (w / 2 + 0.1), 1.4, 3.6, g);
+    /* the roof: a gable of zinc sheets, ridge along the street, its eaves resting on the wall tops and running out 0.2 m past them */
+    const zm = zinc.clone();
+    if (zm.map) { zm.map = zm.map.clone(); zm.map.repeat.set(w / 1.2, 1.5); }
+    const run = 2.2, rise = 0.92, a = Math.atan2(rise, run), len = Math.hypot(run, rise);
+    for (const sd of [-1, 1]) {
+      const sh = box(w + 0.4, 0.035, len, zm, 0, 3.0 + rise / 2 + 0.03, sd * run / 2, g);
+      sh.rotation.x = sd * a;   /* each slope falls away from the ridge */
+    }
+    box(w + 0.42, 0.06, 0.14, solid(0x6e6a62, 0.5, 0.4), 0, 3.0 + rise + 0.05, 0, g);   /* the ridge cap */
+    /* the gable ends, boarded like the walls */
+    const tri = new THREE.Shape([new THREE.Vector2(-2, 0), new THREE.Vector2(2, 0), new THREE.Vector2(0, rise)]);
+    const gm = paintedBoards({ paint, boards: 7, wear: 0.45, seed }).clone();
+    for (const sd of [-1, 1]) {
+      const t = new THREE.Mesh(new THREE.ShapeGeometry(tri), gm);
+      t.material = gm.clone(); t.material.side = THREE.DoubleSide;
+      t.rotation.y = Math.PI / 2;
+      t.position.set(sd * (w / 2 + 0.005), 3.0, 0);
+      g.add(t);
+    }
+    /* the veranda: a lean-to of zinc from under the front eaves down to a beam on two posts */
+    const vz0 = 2.0, vz1 = 3.75, vy0 = 2.92, vy1 = 2.62, vl = Math.hypot(vz1 - vz0, vy0 - vy1), va = Math.atan2(vy0 - vy1, vz1 - vz0);
+    const vr = box(w + 0.3, 0.03, vl, zm, 0, (vy0 + vy1) / 2 + 0.02, (vz0 + vz1) / 2, g);
+    vr.rotation.x = va;
+    const postM = solid(0x6a5038, 0.9);
+    box(w + 0.24, 0.12, 0.1, postM, 0, vy1 - 0.06, 3.6, g);   /* the beam along the front */
+    box(w, 0.1, 0.08, postM, 0, vy0 - 0.06, 2.04, g);   /* the plate on the wall the lean-to hangs from */
+    for (const sd of [-1, 1]) {
+      box(0.12, vy1 - 0.12, 0.12, postM, sd * (w / 2 + 0.06), (vy1 - 0.12) / 2, 3.6, g);
+      const c = Math.cos(ry), sn = Math.sin(ry), px = sd * (w / 2 + 0.06), pz = 3.6;
+      wall(Q, x + px * c + pz * sn, z - px * sn + pz * c, 0.3, 0.3);
+    }
     box(1.0, 2.1, 0.06, solid(0x4a3a2a, 0.8), -w / 4, 1.05, 2.02, g);
     const win = W.shutterWindow(0.9, 1.0, 0.7);
     win.position.set(w / 4, 1.5, 2.02);
     g.add(win);
+    /* the shop's name painted on a board that stands on the veranda beam */
+    if (name) { const sg = PP.signBoard(name, Math.min(w - 0.6, 3.6), 0.42, { bg: "#efe6cf", fg: "#3a2a1c" }); sg.position.set(0, vy1 + 0.27, 3.6); g.add(sg); }
     add(Q, g, x, z, 0, ry);
     wall(Q, x, z, w, 4);
     return g;
   };
-  shop(-11, -8.5, 6, [196, 176, 140], 1);
-  shop(-17.5, -8.5, 5, [176, 196, 170], 2);
-  shop(11, -8.5, 6, [206, 186, 150], 3);
-  shop(17.5, -8.5, 5, [186, 170, 200], 4);
-  shop(-12, 11, 6, [200, 180, 150], 5, Math.PI);
-  shop(-18.5, 11, 5, [180, 190, 160], 6, Math.PI);
-  for (const [x, z, h, s] of [[-7, -6.5, 8.5, 2], [7.6, -6.2, 9, 3], [-22, -6, 8, 4], [22, -5.5, 9.5, 5], [-6, 9.5, 8, 6], [14, 10, 9, 7]]) solid1(Q, palm(h, s), x, z, 0.5, 0.5);
+  /* the shop names are general ones of the time, not real Black River firms */
+  shop(-11, -8.5, 6, [196, 176, 140], 1, 0, "DRY GOODS");
+  shop(-17.5, -8.5, 5, [176, 196, 170], 2, 0, "BAKERY");
+  shop(11, -8.5, 6, [206, 186, 150], 3, 0, "GROCERY & PROVISIONS");
+  shop(17.5, -8.5, 5, [186, 170, 200], 4, 0, "HARDWARE");
+  shop(-12, 11, 6, [200, 180, 150], 5, Math.PI, "DRUG STORE");
+  shop(-18.5, 11, 5, [180, 190, 160], 6, Math.PI, "TAILOR");
+  shop(19, 11, 5, [214, 196, 160], 7, Math.PI, "RUM SHOP");
+  for (const [x, z, h, s] of [[-7.0, -3.4, 8.5, 2], [7.2, -3.4, 9, 3], [-22, -6, 8, 4], [22, -5.5, 9.5, 5], [-6, 9.5, 8, 6], [14, 10, 9, 7]]) solid1(Q, palm(h, s), x, z, 0.5, 0.5);
+  dressTown(Q);
   /* the crowd before the building, and the young man who stands for the board at the foot of the steps, his back to us. The crowd claps when he wins */
   const SX = 0, SZ = BZ + BD / 2 + 1.75;
   crowd(Q, "sangster1933", SX, SZ, 0, { kind: "watch", at: [0, 2], idles: ["IdleM"], react: ["Nod"], every: [6, 10] }, { id: "young" });
-  const C = [["br_man33a", -2.6, -1.6], ["br_woman33", -1.2, -1.0], ["br_man33b", 0.4, -0.7], ["br_man33a", 1.8, -1.1], ["br_woman33", 3.1, -1.8], ["br_man33b", -3.4, 0.3], ["br_man33a", -1.8, 0.6], ["br_woman33", 0.0, 0.9], ["br_man33b", 1.7, 0.7], ["br_man33a", 3.5, 0.2]];
+  /* the crowd in a loose half ring before the steps, the three bodies taking turns round it so no two alike stand side by side (engine/faces.js) */
+  const LOOKS33 = ["br_man33a", "br_woman33", "br_man33b"];
+  const C = [...Array(10)].map((_, i) => { const a = -1.3 + (2.6 * i) / 9, r = 4.3 + (i % 2) * 0.5; return [LOOKS33[i % 3], SX + Math.sin(a) * r, SZ + Math.cos(a) * r]; });
   C.forEach(([look, x, z], i) => crowd(Q, look, x, z, face(x, z, SX, SZ), { kind: "watch", at: [SX, SZ], idles: ["Idle", "WeightShift"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { id: "town" + i }));
   let clapped = false;
   Q.films.blackriver = (t) => {
@@ -631,10 +698,111 @@ function blackriver() {
   };
   return Q;
 }
+/* Black River's street life and setting, around the polling-day crowd: a second row of houses behind the shops, shade trees, hedges, the
+   electric poles along the street, a mule and cart, market women selling, hens and a dog, and on the shore the logwood wharf with a schooner
+   at anchor. Black River was the island's logwood port (docs/games/sangster.md). A general picture: no photograph of the day has been found. */
+function dressTown(Q) {
+  const noBatch = (o) => { o.traverse((m) => (m.userData.noBatch = true)); return o; };
+  /* the houses behind the shops, the second row of the town */
+  for (const [x, z, w, d, wallC, roofC, sd, ry] of [[-14, -17, 6, 4.5, [204, 184, 150], [150, 92, 72], 11, 0], [-5.5, -18, 5, 4, [190, 200, 176], [132, 120, 104], 12, 0.1], [7, -18.5, 6, 4.5, [214, 200, 168], [150, 92, 72], 13, -0.1],
+    [16, -17, 5, 4, [200, 180, 200], [132, 120, 104], 14, 0], [-21, 17.5, 5, 4, [210, 190, 150], [150, 92, 72], 15, Math.PI], [-9, 18, 5, 4, [196, 204, 180], [132, 120, 104], 16, Math.PI]])
+    solid1(Q, PP.boardHouse(w, d, 2.8, { wall: wallC, roof: roofC, seed: sd }), x, z, w + 0.8, d + 2.2, ry);
+  /* shade trees behind and between the buildings (engine/flora.js): mango, breadfruit, poinciana in leaf, and a broad tree */
+  for (const [x, z, k, h, sd] of [[1.0, -14.2, "mango", 7, 2], [11.5, -14.5, "poinciana", 7.5, 3], [-20, -13.5, "breadfruit", 8, 4], [20.5, -13, "mango", 6.5, 5], [-24, 6, "tree", 6, 6], [25, 4, "poinciana", 7, 7], [-15, 16.5, "breadfruit", 7.5, 8]]) {
+    const t = k === "mango" ? F.mangoTree(h, sd) : k === "poinciana" ? F.poinciana(h, sd) : k === "breadfruit" ? PL.breadfruit(h, sd) : F.tree(h, sd);
+    solid1(Q, t, x, z, 0.8, 0.8);
+  }
+  /* hedges and flowers at the building's front and along the shops */
+  for (const [x, z, sd] of [[-4.6, -6.0, 1], [4.6, -6.0, 2], [-5.6, -6.1, 3], [5.6, -6.1, 4]]) add(Q, PL.croton(sd), x, z);
+  for (const [x, z, sd] of [[-3.9, -5.5, 5], [3.9, -5.5, 6]]) add(Q, PL.hibiscus(sd), x, z);
+  for (const [x, z, sd, sc] of [[-23.5, -10, 1, 1.4], [23.5, -9.5, 2, 1.3], [-24, 12, 3, 1.5], [11.6, 12.4, 4, 1.2], [-3, 15.3, 5, 1.3], [24, 15, 6, 1.4]]) solid1(Q, F.bush(sd, sc), x, z, 0.8, 0.8);
+  /* the electric poles along the north side of the street, wires slung between their cross-arms */
+  const POLES = [-21, -8.5, 8.5, 21], PZ = -4.0, PH = 7;
+  for (const x of POLES) solid1(Q, PP.pole(PH), x, PZ, 0.3, 0.3);
+  const wireM = solid(0x1e1e1c, 0.6), wires = grp();
+  for (let i = 0; i < POLES.length - 1; i++)
+    for (const wx of [-0.7, -0.25, 0.25, 0.7]) {
+      const a = new THREE.Vector3(POLES[i] + wx, PH - 0.22, PZ), b = new THREE.Vector3(POLES[i + 1] + wx, PH - 0.22, PZ), pts = [];
+      for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push(a.clone().lerp(b, u).add(new THREE.Vector3(0, -0.55 * 4 * u * (1 - u), 0))); }
+      wires.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.012, 4), wireM));
+    }
+  wires.rotation.y = 0;
+  Q.group.add(wires);
+  /* wires run the length of the street: the cross-arms are along x, so the wires lie along x too (pole() builds its arm along x) */
+  /* a notice by the steps: this is where the parish votes today */
+  const notice = grp();
+  const sg = PP.signBoard("POLLING STATION", 1.4, 0.5, { bg: "#f2ead6", fg: "#2a2018" });
+  sg.position.y = 1.55;
+  notice.add(sg);
+  for (const sx of [-0.6, 0.6]) box(0.07, 1.4, 0.07, solid(0x5a4030, 0.9), sx, 0.7, -0.05, notice);
+  solid1(Q, notice, -2.4, -5.4, 1.4, 0.3, 0.12);
+  /* a two-wheeled cart and its mule, out of the shafts, by the side of the street */
+  solid1(Q, PP.cart(2.6, 1.4), 4.2, 10.2, 3.0, 1.6, 0.3);
+  const mu = M.mule(0x6a5644, { pack: false });
+  mu.scale.setScalar(0.95);
+  solid1(Q, noBatch(mu), 7.4, 9.4, 2.0, 0.8, Math.PI + 0.2);
+  /* a dry-stone wall along the far verge, where the town's yards begin */
+  solid1(Q, W.fieldWall(16, 0.9, 5), 2, 13.6, 16, 0.6);
+  /* market women selling by the road: each sits on a box with her baskets of food before her */
+  const vend = (x, z, ry, seed, look) => {
+    const g = grp();
+    box(0.46, 0.4, 0.4, solid(0x8a6a42, 0.9), 0, 0.2, 0, g);
+    add(Q, g, x, z, 0, ry);
+    wall(Q, x, z, 0.5, 0.5);
+    const c = Math.cos(ry), sn = Math.sin(ry);
+    [[-0.45, 0.7, ["orange"]], [0.15, 0.75, ["mango"]], [0.55, 0.55, ["banana"]]].forEach(([bx, bz, fill], i) => {
+      const b = PR.produceBasket({ fill, r: 0.24, h: 0.14, seed: seed + i });
+      add(Q, b, x + bx * c + bz * sn, z - bx * sn + bz * c, 0, ry);
+    });
+    crowd(Q, look, x, z, ry, { kind: "sit", seat: { top: 0.4, x, z, ry }, clips: ["SitIdle", "SitIdle2"] });
+  };
+  vend(-5.4, -4.1, 0.25, 3, "br_woman33");
+  vend(10.5, 6.8, Math.PI - 0.2, 7, "br_woman33");
+  add(Q, PP.yamBasket(), 9.6, 6.4, 0, 0.4);
+  /* hens about the verge, and a dog that wanders the far end of the street */
+  for (const [x, z, sd, ry] of [[9.2, 7.6, 1, 0.5], [12.4, 7.2, 2, 2.4], [-9.5, -3.4, 3, 4.1]]) add(Q, AN.hen(sd), x, z, 0, ry);
+  const dog = DG.yardDog({ points: [[17, -2.6], [20.5, -1.4], [18.5, 0.8]], seed: 4 });
+  Q.group.add(dog);
+  Q.tickers.push((t, dt) => dog.userData.tick?.(t, dt));
+  /* more of the town come to see: under the verandas and at the edges of the street */
+  for (const [look, x, z, sd] of [["br_woman33", -11.2, -4.6, 1], ["br_man33b", 11.8, -4.4, 2], ["br_man33a", -12.6, 6.9, 3], ["br_man33a", 16.2, 6.4, 4], ["br_woman33", -16.8, -4.5, 5], ["br_man33b", 7.4, -0.8, 6]])
+    crowd(Q, look, x, z, face(x, z, 0, -3), { kind: "watch", at: [0, -4], idles: ["Idle", "WeightShift"], react: ["HeadTurn", "Nod"], every: [6, 11] }, { id: "edge" + sd });
+  /* the shore: the logwood wharf running out on piles, the cut logwood stacked at its foot to be shipped, a schooner at anchor and canoes drawn up */
+  const SHORE = 24;
+  const wharf = grp(), plank = std(TX.plank ? TX.plank([150, 120, 86], 6, [1, 8]) : null, 0.95), pile = solid(0x4a3a2a, 0.9);
+  box(2.4, 0.14, 22, plank || solid(0x9a7a56, 0.9), 0, 0.62, 11, wharf);
+  for (let z = 1; z <= 21; z += 2.5) for (const sx of [-1.05, 1.05]) cyl(0.11, 0.11, 2.2, pile, sx, -0.45, z, wharf, 7);
+  solid1(Q, wharf, 14, SHORE - 2, 2.4, 1);
+  const logM = solid(0x5a2a1e, 0.9), logEnd = solid(0x9a4a2a, 0.8), stack = grp();
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 7 - row; i++) {
+    const lg = cyl(0.12, 0.13, 1.6, i % 2 ? logM : logEnd, -0.78 + i * 0.26 + row * 0.13, 0.12 + row * 0.22, 0, stack, 7);
+    lg.rotation.x = Math.PI / 2;
+  }
+  for (const [x, z, ry] of [[10.2, SHORE - 2.6, 0.1], [17.6, SHORE - 2.4, -0.15], [10.6, SHORE - 0.6, 0.05]]) { const st = stack.clone(); add(Q, st, x, z, 0, ry); wall(Q, x, z, 2, 1.7); }
+  const afloat = (o, x, z, ry, y) => { o.position.set(x, y, z); o.rotation.y = ry; noBatch(o); Q.group.add(o); return o; };
+  afloat(B.schooner({ L: 22 }), 34, SHORE + 46, Math.PI / 2 + 0.4, -0.45);
+  for (const [x, z, ry] of [[6.5, SHORE + 3.2, 1.4], [3.2, SHORE + 3.6, 1.8], [20.5, SHORE + 7, 0.3]]) afloat(B.dugOut({ L: 4.6 }), x, z, ry, -0.32);
+}
 const builders = { ministry, gordon, blackriver };
 export const PLACE_IDS = Object.keys(builders);
+/* background people of one family of bodies are given looks so that no two of the same body stand within reach of each other (engine/faces.js reports
+   two alike within 2.5 m, measured body to body). In order, each takes the first look of its family that no one already placed near it wears; one
+   marked spare: true is left out when none fits (an empty seat in the House). */
+const FAMILIES = [["sg_mp63a", "sg_mp63b", "sg_mp63c"], ["br_man33a", "br_man33b", "br_woman33"]];
+function varyLooks(Q, near = 3.1) {
+  const kept = [];
+  for (const a of Q.ambient) {
+    const fam = FAMILIES.find((f) => f.includes(a.look));
+    if (!fam) { kept.push(a); continue; }
+    const start = fam.indexOf(a.look), clash = (look) => kept.some((b) => b.look === look && Math.hypot(b.x - a.x, b.z - a.z) < near);
+    const look = [0, 1, 2].map((i) => fam[(start + i) % fam.length]).find((l) => !clash(l));
+    if (look) { a.look = look; kept.push(a); } else if (!a.spare) kept.push(a);
+  }
+  Q.ambient = kept;
+}
 export function buildPlace(id, opts = {}) {
   const Q = builders[id](opts);
+  varyLooks(Q);
   for (const [, t] of Object.entries(TASKS).filter(([, t]) => t.place === id)) {
     if (Q.items[t.item]) continue;
     const o = P.item(t.item),
