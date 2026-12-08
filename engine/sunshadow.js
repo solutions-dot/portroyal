@@ -25,6 +25,22 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
   sun.shadow.normalBias = normalBias;
   sun.shadow.radius = 3;
   if (!sun.target.parent) sun.parent ? sun.parent.add(sun.target) : null;
+  /* The shadow map is drawn on every other frame (8 December 2026). Each caster is drawn once more into it, and that pass was more than half the
+     draw calls on a computer (Eventide 560 of 820, Morant Bay 450 of 710). A shadow a frame old moves 1/60 s behind its person, which nobody sees,
+     and the map and its matrix stay a matched pair, so nothing slips. It is drawn at once when the sun's box jumps (a new place, a camera cut),
+     when the sun is turned back on, when any other light casts shadows (Bog Walk's torch), and at most once a frame however many pictures a frame
+     draws. ?fullshadow draws it every frame, to compare. */
+  if (typeof requestAnimationFrame === 'function' && typeof location !== 'undefined' && !/[?&]fullshadow\b/.test(location.search)) {   /* not in Node tests, which have no frames */
+    const sm = renderer.shadowMap, own = sm.render, last = new THREE.Vector3(Infinity, 0, 0);
+    let frame = 0, drawnAt = -9, hadSun = false;
+    const count = () => { frame++; requestAnimationFrame(count); }; requestAnimationFrame(count);   /* the browser's own frames: a frame may draw several pictures */
+    sm.render = function (lights, scene, camera) {
+      const has = lights.includes(sun), other = lights.some((l) => l !== sun && l.castShadow), jump = sun.position.distanceToSquared(last) > 4;
+      if (!other && !jump && (hadSun || !has) && frame - drawnAt < 2) return;
+      drawnAt = frame; hadSun = has; last.copy(sun.position);
+      return own.call(this, lights, scene, camera);
+    };
+  }
   const dir = new THREE.Vector3(), c = new THREE.Vector3(), _v = new THREE.Vector3(), texel = size / map;
   let offset = sun.position.clone();   /* the sun's direction, from the origin, as the game set it */
   /* a piece smaller than a hand across (a button, a sign's letter, a bottle, a nail head) throws no shadow: at 2 cm a texel its shadow is a speck nobody sees, and

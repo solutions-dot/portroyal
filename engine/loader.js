@@ -40,8 +40,16 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
 /* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
 export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); return g; }
+/* Glass that light passes through (a model's KHR_materials_transmission: Eventide's car windows and tail lights) makes three.js draw every solid thing
+   in the place a second time each frame, into a picture the glass can show. On a phone that was 211 of Eventide's 504 calls (8 December 2026). Such
+   glass is drawn as ordinary see-through glass instead: the same colour and shine, letting through as much as it did. */
+export function plainGlass(root) {
+  root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) if (m.transmission > 0) {
+    m.opacity = Math.min(m.opacity ?? 1, 1 - 0.6 * Math.min(1, m.transmission)); m.transmission = 0; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; } });
+  return root;
+}
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];
-  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours(repairGarments(g, n)))), () => { fail(n); rej(n); }); })); }
+  loader.parse(u.buffer, '', (g) => { plainGlass(g.scene); res(asleep(repairLegacyVertexColours(repairGarments(g, n)))); }, () => { fail(n); rej(n); }); })); }
 export async function stage(names, onEach) { let done = 0; await Promise.all(names.map((n) => (n.startsWith('tex_') ? script(n) : model(n).then((g) => { window.__got = window.__got || {}; window.__got[n] = g; })).then(() => { done++; if (onEach) onEach(done / names.length); }))); }
 
 /* ---------- one model at a time (7 December 2026) ----------

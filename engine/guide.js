@@ -28,11 +28,13 @@ function plane(size, map) { const g = new THREE.PlaneGeometry(size, size); g.rot
 /* a big mesh (the ground, a merged street, a ship) is tested only where the ray passes: its triangles, in the mesh's own space, sorted once into a
    2 m grid; the ray is brought into that space, so a mesh that moves (a ship on the swell) is never sorted again, and every cell the ray crosses
    is visited (a 2D grid walk). A small mesh uses three.js's own raycast. */
-const GRID = new WeakMap(), CELL = 2, _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _hits = [], _inv = new THREE.Matrix4(), _lr = new THREE.Ray(), _e = new THREE.Vector3();
+const GRID = new WeakMap(), _box = new THREE.Box3(), CELL = 2, _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _hits = [], _inv = new THREE.Matrix4(), _lr = new THREE.Ray(), _e = new THREE.Vector3();
 const key = (cx, cz) => (cx * 73856093) ^ (cz * 19349663);
 function gridOf(o) {
   let g = GRID.get(o); if (g && g.geo === o.geometry) return g;
-  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, span = ((bb.max.x - bb.min.x) / CELL + 1) * ((bb.max.z - bb.min.z) / CELL + 1);
+  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; const bb = geo.boundingBox || (p ? _box.setFromBufferAttribute(p) : _box.makeEmpty())   /* measured here, not with computeBoundingBox, which logs an error for a shape whose points are gone: engine/copies.js's batches free them once they are on the graphics chip (Port Royal, 8 December 2026); the pieces they draw keep theirs and are tested instead */;
+  if (!n || ![bb.min.x, bb.min.z, bb.max.x, bb.max.z].every(Number.isFinite)) { GRID.set(o, (g = { geo, none: true })); return g; }   /* no triangles, or no points left to test */
+  const span = ((bb.max.x - bb.min.x) / CELL + 1) * ((bb.max.z - bb.min.z) / CELL + 1);
   if (n < 1500 || span > n * 8) { GRID.set(o, (g = { geo, small: true })); return g; }   /* a small mesh, or a wide one with few triangles (most cells would be empty lists): three.js's own raycast */
   const tri = new Float32Array(n * 9), cells = new Map(), at = (k) => (ix ? ix.getX(k) : k);
   for (let t = 0; t < n; t++) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -41,7 +43,7 @@ function gridOf(o) {
   GRID.set(o, (g = { geo, tri, cells, seen: new Uint32Array(n), stamp: 0 })); return g;
 }
 export function meshHit(o, ray, far) {   /* how far along the raycaster's ray this mesh first stands, in metres, or Infinity */
-  const g = gridOf(o); if (g.small) { _hits.length = 0; o.raycast(ray, _hits); let d = Infinity; for (const h of _hits) if (h.distance < d) d = h.distance; return d; }
+  const g = gridOf(o); if (g.none) return Infinity; if (g.small) { _hits.length = 0; o.raycast(ray, _hits); let d = Infinity; for (const h of _hits) if (h.distance < d) d = h.distance; return d; }
   const wr = ray.ray; _inv.copy(o.matrixWorld).invert(); _lr.copy(wr).applyMatrix4(_inv);   /* the ray in the mesh's own space */
   _e.copy(wr.direction).multiplyScalar(far).add(wr.origin).applyMatrix4(_inv);   /* the far end, in that space */
   let d = Infinity; g.stamp++; const T = g.tri;
@@ -73,7 +75,7 @@ export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
      (19 November 2026) while standing by a person, with the arrow hidden, was fine. */
   let cand = [], candAt = -1e9;
   function candidates(now) { if (now - candAt < 1000) return cand; candAt = now; cand = [];
-    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.layers.mask) return;
+    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || (!o.layers.mask && !o.userData.drawnByCopies)) return;   /* a piece engine/copies.js draws is off the camera but still a wall: it is tested, its batch (no points kept) is not */
       const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent || m.depthWrite === false || m.side === THREE.BackSide)) return;   /* nothing solid: the sky dome, its glow, see-through effects (the sky's 2 m grid alone held about 200,000 lists, 16 MB, in Sound System: 8 December 2026) */
       cand.push(o); }); return cand; }
   /* a big still mesh (the ground, a merged street) is tested only where the ray passes: its triangles, in world space, sorted once into a 2 m grid.
