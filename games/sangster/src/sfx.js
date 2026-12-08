@@ -1,0 +1,53 @@
+/* The small sounds of 1963, made in code from the engine's tone and noise voices (engine/audio.js): a typewriter, a desk telephone,
+   the crank of an adding machine, the Speaker's gavel, a town crowd cheering and members' "hear, hear". The camera scenes (director.js)
+   and the close looks (main.js LOOK_SFX) both use them. Each checks that sound is on and running first. */
+import { AU, tone, noiseHit } from "../../../engine/audio.js";
+
+const on = () => AU.ctx && AU.on && AU.ctx.state === "running";
+
+/* a run of typewriter keys, then the bell and the carriage sliding back */
+export function typing(keys = 9) {
+  if (!on()) return;
+  for (let i = 0; i < keys; i++) noiseHit(2600 + (i % 3) * 300, 3, 0.04, 0.09, 0.1, i * (0.11 + (i % 4) * 0.025));
+  const end = keys * 0.13;
+  tone(1760, 1760, 0.5, "sine", 0.03, 0.2, end);
+  noiseHit(900, 1.2, 0.35, 0.06, 0.2, end + 0.12);
+}
+/* a desk telephone's bell: two short rings */
+export function phone() {
+  if (!on()) return;
+  for (const d of [0, 0.5, 2.0, 2.5]) for (let k = 0; k < 8; k++) tone(1150, 1150, 0.05, "square", 0.012, -0.3, d + k * 0.05);
+}
+/* the adding machine: keys pressed, then the crank pulled round with its ratchet */
+export function crank() {
+  if (!on()) return;
+  for (let i = 0; i < 5; i++) noiseHit(2000, 4, 0.04, 0.08, 0, i * 0.18);
+  for (let i = 0; i < 10; i++) noiseHit(1300 + i * 40, 6, 0.03, 0.07, 0.1, 1.1 + i * 0.07);
+  noiseHit(600, 2, 0.15, 0.1, 0.1, 1.9);
+}
+/* the Speaker's gavel: two raps on wood */
+export function gavel() {
+  if (!on()) return;
+  noiseHit(700, 2, 0.12, 0.3, 0, 0);
+  noiseHit(700, 2, 0.12, 0.26, 0, 0.32);
+}
+/* a crowd in a street cheering and clapping, far off */
+export function cheer() {
+  if (!on()) return;
+  noiseHit(500, 0.6, 1.6, 0.16, 0, 0);
+  for (let i = 0; i < 40; i++) noiseHit(1500 + (i % 7) * 180, 2, 0.03, 0.05, ((i % 5) - 2) * 0.2, 0.1 + i * 0.06 + (i % 3) * 0.02);
+}
+/* members saying "hear, hear" and knocking on their desks */
+export function hear() {
+  if (!on()) return;
+  noiseHit(320, 0.8, 0.9, 0.12, -0.2, 0);
+  noiseHit(360, 0.8, 0.9, 0.1, 0.2, 0.35);
+  for (let i = 0; i < 12; i++) noiseHit(500, 2.5, 0.06, 0.12, ((i % 4) - 1.5) * 0.25, 0.2 + i * 0.13);
+}
+/* the mace laid on its brackets: a soft metal knock */
+export function mace() {
+  if (!on()) return;
+  tone(880, 870, 0.9, "sine", 0.02, 0, 0);
+  noiseHit(1200, 3, 0.08, 0.12, 0, 0.02);
+}
+export { typing as type };
