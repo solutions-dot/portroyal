@@ -460,12 +460,20 @@ def hair_post(bm):
             for sx in (-1,1): r*=sstep(0.5,1.0,(v.co-(F0+Vector((sx*0.054*s,0.004*s,0.010*s)))).length/(G['bays']*0.046*s))
         _lift=0.0
         if G.get('hairtop'):      # (8 December 2026, Sangster) straight hair combed back: hairtop metres more on top, fuller toward the front, close at the sides and back
-            _lift=G['hairtop']*s*sstep(TOPZ-0.10*s,TOPZ-0.03*s,v.co.z)*(0.55+0.45*sstep(J('Head').y+0.05*s,J('Head').y-0.07*s,v.co.y))*(1-0.45*sstep(0.045*s,0.085*s,abs(v.co.x)))      # kept up toward the sides, so the top reads square, not domed
+            _lift=G['hairtop']*s*sstep(TOPZ-0.085*s,TOPZ-0.025*s,v.co.z)*(0.55+0.45*sstep(J('Head').y+0.05*s,J('Head').y-0.07*s,v.co.y))*(1-0.6*sstep(0.045*s,0.085*s,abs(v.co.x)))      # kept up toward the sides, so the top reads square, not domed
         _nz=0.0005 if G.get('slick') else 0.0022      # "slick": hair combed smooth with oil, not tufted
         v[rl]=r; v.co+=v.normal*((0.0025+big*vol+_lift+_nz*noise.noise(v.co*150))*r)
     smooth_edge(bm,10 if G.get('slick') else 3)      # a combed hairline is a clean line: the scalp's own coarse edge is relaxed further
     if G.get('slick'):      # combed smooth: a few passes even out the surface away from the hairline
         for _ in range(4): bmesh.ops.smooth_vert(bm,verts=[v for v in bm.verts if not v.is_boundary],factor=0.4,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+        bm.normal_update()
+    if G.get('brush'):      # (8 December 2026, Sangster; owner: "without the short bristly texture the photos show") a short brushed cut: the top is made finer and given small tufts (brush metres high), fuller on top than at the sides; the colour adds fine light flecks (paint, below)
+        _tf=[f for f in bm.faces if all(v.co.z>TOPZ-0.12*s for v in f.verts)]
+        bmesh.ops.subdivide_edges(bm,edges=list({e for f in _tf for e in f.edges}),cuts=1,use_grid_fill=True); bm.normal_update()
+        for v in bm.verts:
+            if v.is_boundary: continue
+            w=(0.3+0.7*sstep(TOPZ-0.12*s,TOPZ-0.04*s,v.co.z))*min(1.0,v[rl]*1.5)
+            v.co+=v.normal*G['brush']*s*w*(0.45*noise.noise(v.co*260)+0.55*noise.noise(v.co*520+Vector((3,1,7))))
         bm.normal_update()
 F0=min([v.co for v in h.data.vertices if abs(v.co.x)<0.012 and v.co.y<J('Head').y-0.06 and any(g.group==GI['scalp'] and g.weight>0 for g in v.groups)],key=lambda c:c.z)   # the middle of the natural hairline
 SCALP=GI['scalp']; TOPZ=max(v.co.z for v in h.data.vertices if abs(v.co.x)<0.05 and any(g.group==SCALP and g.weight>0 for g in v.groups))
@@ -1309,18 +1317,21 @@ if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on 
     ypl-=_need; yb=ypl
     print('GLASSES fit: lifted off the brows and cheeks by',round(_need*1000,1),'mm; lenses',round((yef-ypl-dep/2)*1000,1),'mm in front of the eyes')
     def lens_pt(sx,th):
-        c,sn=math.cos(th),math.sin(th); n=3.2 if sn>0 else 2.3      # flatter across the top, rounder below
-        px=a*(1 if c>=0 else -1)*abs(c)**(2/n); pz=b*(1 if sn>=0 else -1)*abs(sn)**(2/n); return px,pz
+        c,sn=math.cos(th),math.sin(th); n=3.0 if sn>0 else 2.0      # flatter across the top, a round arc below (the browline lens: owner, 8 December 2026, "rounder at the bottom")
+        px=a*(1 if c>=0 else -1)*abs(c)**(2/n); pz=b*(1 if sn>=0 else -1)*abs(sn)**(2/n)
+        px*=1+0.06*sn      # a little wider across the top than the bottom
+        if sn>0: pz+=b*0.04*(px*sx/a)*sn      # the top edge rises a touch toward the outer side, under the brow bar
+        return px,pz
     bm=bmesh.new(); NR=40
     for sx in (-1,1):
         rows=[[],[],[],[]]
         for i in range(NR):
             th=2*math.pi*i/NR; px,pz=lens_pt(sx,th); gx,gz=px/(a*a),pz/(b*b); gl=math.hypot(gx,gz) or 1.0; gx/=gl; gz/=gl
-            tt=(0.0011+0.0056*smooth01((math.sin(th)-0.05)/0.45)+0.0025*smooth01(math.sin(th)/0.5)*max(0.0,math.cos(th)*sx))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
+            tt=(0.0011+0.0056*smooth01((math.sin(th)-0.05)/0.45)+0.0028*smooth01(math.sin(th)/0.5)*smooth01((math.cos(th)*sx-0.35)/0.6))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
             xin=sx*xe+px; zin=zc+pz; xo=xin+gx*tt; zo=zin+gz*tt
-            wi=wrap(xin)+TILT*(zc-zin); wo=wrap(xo)+TILT*(zc-zo)
-            rows[0].append(bm.verts.new((xin,ypl-dep/2+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dep/2+wo,zo)))
-            rows[2].append(bm.verts.new((xo,ypl+dep/2+wo,zo))); rows[3].append(bm.verts.new((xin,ypl+dep/2+wi,zin)))
+            wi=wrap(xin)+TILT*(zc-zin); wo=wrap(xo)+TILT*(zc-zo); dh=dep*(0.35+0.65*smooth01((math.sin(th)-0.05)/0.45))/2      # the lower rim is thin wire front to back as well; the brow bar keeps its full depth
+            rows[0].append(bm.verts.new((xin,ypl-dh+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dh+wo,zo)))
+            rows[2].append(bm.verts.new((xo,ypl+dh+wo,zo))); rows[3].append(bm.verts.new((xin,ypl+dh+wi,zin)))
         quadstrip(bm,rows+[rows[0]],close=True)
     def bar(p0,p1,wx,hz):      # a box from p0 to p1, wx wide, hz tall, kept upright
         d=p1-p0; L=d.length; d=d/L; xa=d.cross(Vector((0,0,1)))
@@ -2477,7 +2488,8 @@ def paint(o):
                 k=0.94+noise.noise(p*9)*0.06
             else:
                 k=0.88+noise.noise(p*14)*0.1+noise.noise(p*3)*0.08
-                if RL is not None: col=COL['Skin'].lerp(col,(1.0 if G.get('slick') else min(1.0,l.vert[RL]*1.7)) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8)      # a slicked hairline is the hair's own colour right to its edge (a fade there showed as stripes); k=0.9+noise.noise(p*90)*0.14
+                if RL is not None: col=COL['Skin'].lerp(col,(1.0 if G.get('slick') else min(1.0,l.vert[RL]*1.7)) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8)      # a slicked hairline is the hair's own colour right to its edge (a fade there showed as stripes); k=(0.85+0.1*noise.noise(p*55)) if (G.get('brush') and o.name=='Hair') else 0.9+noise.noise(p*90)*0.14      # brushed hair: dark with fine light flecks, as short bristles catch the light
+                if G.get('brush') and o.name=='Hair': col=col.lerp(Vector((0.20,0.19,0.18)),min(1.0,max(0.0,noise.noise(p*420)-0.15)*2.2)*0.35*sstep(TOPZ-0.10*s,TOPZ-0.05*s,p.z))      # fine light flecks, as short bristles catch the light
                 if p.z<KNEE and name in ('Breeches','Coat') and not G.get('denim'): k*=0.85
                 if G.get('denim') and name=='Breeches':      # jeans: indigo that is paler where it wears (the front of the thighs, the knees) and a little uneven all over
                     fr=max(0.0,min(1.0,(J('Hips').y-0.02-p.y)/0.06)); kn=max(0.0,1-abs(p.z-KNEE)/0.09)

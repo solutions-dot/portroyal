@@ -137,10 +137,21 @@ The archive photographs are black and white. The owner's colour portrait shows l
 - **Hairline:** a new shared key `hairlow` brings the front hairline down over the forehead (9 mm here), straight across as in the photographs. Slicked hair is the hair's own colour right to its edge, and the edge is relaxed further, so the temples are a clean line, not a saw edge.
 - **Older, less sleepy:** `age` 0.8 with a little `head-age-incr`, faint laugh lines, the lids left open (`eyes` 0), a slight smile.
 
-**How the third version compares (head renders next to NLJ items 1446 and 1120):**
-- Right: the lean, long face; brows level and just above the heavy brow bar; the browline frame sitting on the nose with the arms over the ears; the straight hairline and squared, combed-back hair; the ears; the complexion of the colour portrait.
-- **Still to judge:** the lines from nose to mouth read as age in some light and as hard creases in others; the brows could be a little darker. The owner decides whether the face is him.
-- **Not done, so not called finished (rule 15):** only the head was looked at, front, three-quarter and side. The full body in the game's stance, the back, the hands, walking, seated and the phone copy have **not** been looked at, and the body has not been packed or put in a game.
+**Fourth version (8 December 2026).** Owner: fix the lenses ("wider and more rectangular than in the photos ... the outer corners of the brow bar sweep up a little and the lenses are rounder at the bottom"), the hard lines from nose to mouth and the smooth shell of hair, "dont stop until picture perfect".
+- **Lenses:** narrower (`glassesw` 0.96), a round arc below and a flatter top that rises a touch toward the outer side; the brow bar is heaviest and highest at its outer corners; the lower rim is thin wire front to back as well as across.
+- **Lines from nose to mouth:** they came from MakeHuman's age shape, not the laugh-line target. `age` 0.73 with no `head-age-incr` keeps him in his fifties with soft, faint lines.
+- **Hair:** a new shared key `brush` gives a short brushed cut: the top is made finer and given small tufts, with fine light flecks in the colour where the bristles catch the light. The sides lie close and the top is square, as in NLJ item 1446.
+- **Brows:** fuller (`brows` 1.0).
+
+**How the fourth version compares (head renders next to NLJ items 1446 and 1120):**
+- Right: the browline frame (heavy bar, swept outer corners, thin round lower rims) sitting on the nose with the arms over the ears; brows just above the bar; the squared, brushed crew cut with close sides; the lean, long face; the ears; the complexion of the colour portrait.
+- **Still to judge:** the flecks in the hair are a little blotchy close up; his eyes are darker and smaller than in the photographs. The owner decides whether the face is him.
+
+**Full body check (rule 15, 8 December 2026):** the body was packed (33,860 triangles, the light copy 16,728) and run through `tools/review/full-check.mjs` with Tacky's clips (no Sangster game exists yet): standing, two walking frames and seated, from the front, three-quarter, side and back, the clothes and neck close up, and the light copy. Looked at, every cell. Faults still there, all in the shared fitted suit (`toigo_male_suit_tie_and_jacket`, worn by ten people in four games):
+- **Seated:** the trousers show through the front of the jacket at the hips and thighs (123 points, up to 18 mm).
+- **Walking:** the trousers show through the jacket's front edge for a few points (up to 25 mm), and the shirt through the lapels at one or two points (up to 10 mm).
+- **Shoes:** the trouser hem shows through the top of the shoe by 1 to 3 mm (11 mm on the light copy).
+These need a fix in `tools/people/outfit.py` (rule 10), which would rebuild the other nine suited people in Air Jamaica, Kendal, Morant Bay and Rose Hall. That has not been done, because those games are live; it waits for the owner.
 
 **Open decisions:**
 1. ~~Which year of face~~: settled, the leaner one (owner, 8 December 2026).
