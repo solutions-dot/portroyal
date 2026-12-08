@@ -2617,12 +2617,14 @@ if 'breeches' in PART and PART.get('shirt') and bpy.data.objects.get('Belt') and
     _jb=bmesh.new(); _jb.from_mesh(PART['breeches'].data); _jt=HIP+0.104      # below the belt's top, so the cut edge is hidden behind it
     bmesh.ops.delete(_jb,geom=[f for f in _jb.faces if cz(f).z>_jt and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_jb,geom=[v for v in _jb.verts if not v.link_faces],context='VERTS')
     _jb.to_mesh(PART['breeches'].data); _jb.free(); PART['breeches'].data.update()
-if 'breeches' in PART and not P.get('outfit'):      # (a fitted garment keeps MakeHuman's own weights) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
+_HEMF=bool((P.get('outfit') or {}).get('hemfollow'))      # (8 December 2026, Sangster) a fitted suit can opt in with "hemfollow": true, so its jacket's lower part also moves with the trousers (seated, the thighs came through the front of the fitted jacket). Opt-in, so the people already wearing the suit in live games do not change (owner: "just focus on this game")
+if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garment keeps MakeHuman's own weights unless it opts in) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
     from mathutils.kdtree import KDTree
     _br=PART['breeches']; _kd=KDTree(len(_br.data.vertices))
     for _v in _br.data.vertices: _kd.insert(_v.co,_v.index)
     _kd.balance(); _bn={g.index:g.name for g in _br.vertex_groups}; _btop=max(v.co.z for v in _br.data.vertices if abs(v.co.x)<0.12)
-    for _k,_z0,_z1 in (('jacket',HIP+0.03,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
+    _jz0=(min(v.co.z for v in PART['jacket'].data.vertices)-0.01) if (_HEMF and PART.get('jacket')) else HIP+0.03      # the fitted jacket hangs lower: its whole skirt, from the hem up, follows the trousers
+    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
         _o=PART.get(_k)
         if _o is None: continue
         for v in _o.data.vertices:
@@ -2633,8 +2635,7 @@ if 'breeches' in PART and not P.get('outfit'):      # (a fitted garment keeps Ma
             if _d>0.06: continue
             bw={_bn[g.group]:g.weight for g in _br.data.vertices[_i].groups if _bn[g.group].startswith('mixamorig:') and g.weight>0}; tb=sum(bw.values()) or 1
             old={_o.vertex_groups[g.group].name:g.weight for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')}; to=sum(old.values()) or 1
-            for g in list(v.groups):
-                if _o.vertex_groups[g.group].name.startswith('mixamorig:'): _o.vertex_groups[g.group].remove([v.index])
+            for _gn in [_o.vertex_groups[g.group].name for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')]: _o.vertex_groups[_gn].remove([v.index])      # names first: removing while walking v.groups read freed entries
             for n in set(old)|set(bw):
                 w=old.get(n,0)/to*(1-f)+bw.get(n,0)/tb*f
                 if w>0.002: (_o.vertex_groups.get(n) or _o.vertex_groups.new(name=n)).add([v.index],w,'REPLACE')
