@@ -19,7 +19,7 @@ import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
 import { walkRoute } from '../../../engine/placement.js';
-import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
+import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
@@ -170,6 +170,7 @@ setPlace('street');
 const state = { x: LANE.spots.start[0], z: LANE.spots.start[1], yaw: -Math.PI / 2, pitch: 0, started: false };   // yaw 0 looks toward -z; -PI/2 looks east, down the lane
 const TITLE = { on: false, p: [-17.5, 1.7, 2.6], look: [-2, 1.9, -0.6] };   /* the title's picture: the lane in the morning, with the flag pole and the bunting still to come */
 const keys = new Set(); let busy = false, nearP = null;
+let autoTurn = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
@@ -401,7 +402,7 @@ function startTalk(n) {
   else { const fl = (stage >= 70 && stage < 80 && FLAVOUR7[id]) || FLAVOUR[id], text = (t && t.line) || fl[0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { if (HOPES[id] && !board.includes(HOPES[id][0])) board.push(...HOPES[id]); STORY.done(id); save(); } },   /* the talk itself says the hope and the worry; the board only remembers them for the night at the stadium */
-    () => { talking = null; busy = false; TC.end(); DC.end(); },
+    () => { talking = null; busy = false; TC.end(); DC.end(); if (story) autoTurn = { t: performance.now(), yaw: null }; },   /* after a story talk, ease round to face where the goal goes next (cancelled the moment you move or look) */
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
 $('talk').onclick = () => { if (nearP) startTalk(nearP); };
@@ -501,7 +502,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, STORY, ACTS, STEPS, walkRoute };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, STORY, ACTS, STEPS, walkRoute, startTalk, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
   devTests();
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { loadLate(2); laterClips(1); }   /* the later chapters' people and clips, in a quiet moment */
 });
@@ -611,6 +612,13 @@ function frame(t) {
   if (PL.dog && PL.dog.userData.tick) PL.dog.userData.tick(t / 1000, dt);   /* the dog of the lane or the yard wanders */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
+  if (autoTurn) {   /* a moment after a story talk (the step has moved on), ease round to face where the goal goes next; any move or look cancels it */
+    if (quiet && (keys.size || stick.id !== null || look.id !== null || talking)) autoTurn = null;
+    else if (quiet) {
+      if (autoTurn.yaw === null && performance.now() - autoTurn.t > 700) { autoTurn.yaw = STORY.faceYaw(); if (autoTurn.yaw === null) autoTurn = null; }
+      if (autoTurn && autoTurn.yaw !== null) { state.yaw = easeAngle(state.yaw, autoTurn.yaw, Math.min(1, dt * 2.5)); if (Math.abs(angleDiff(state.yaw, autoTurn.yaw)) < 0.02) autoTurn = null; }
+    }
+  }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   hintTick(quiet); ambientSound(t / 1000, dt);
