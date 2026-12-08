@@ -18,7 +18,8 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
-import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
+import { walkRoute } from '../../../engine/placement.js';
+import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
@@ -56,7 +57,7 @@ const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
 let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left: the chapter and the step in it, so Start becomes Continue */
 let progress = () => null;   /* set once the story exists */
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress() })); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), board, best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light ---------- */
@@ -105,12 +106,8 @@ function setPlace(pl) {
   for (const [k, L] of Object.entries(LIFES)) for (const n of L.people) n.m.visible = k === pl && lifeOn;   /* each place's background people show only there */
 }
 const here = () => PLACES[place];
-const board = [];   /* what the Hopes and worries board shows: two lines for each person who has told you theirs */
-function renderBoard() {
-  const b = $('rboard'); b.hidden = !board.length; if (b.hidden) return;
-  b.replaceChildren(); const h = document.createElement('b'); h.textContent = 'Hopes and worries'; b.append(h);
-  for (const c of board.slice(-6)) { const p = document.createElement('p'); p.textContent = c; b.append(p); }
-}
+const board = [];   /* a hope and a worry for each person who has told you theirs, in the talk itself: kept quietly (no panel) for the night at the stadium */
+try { const d = JSON.parse(localStorage.getItem('independence-save-v1') || 'null'); if (d && Array.isArray(d.board)) board.push(...d.board.filter((x) => typeof x === 'string').slice(0, 40)); } catch (e) { /* no storage: play on */ }
 /* the lane in each chapter: bare in July, hung with bunting once Roy has printed it, with the flag on its pole once it is painted */
 function dress(ch, k = 0) { LANE.reveal.bunting(ch >= 3 || k >= 2 ? 1 : 0); LANE.reveal.flag(k >= 3 ? 1 : 0); }
 /* ---------- background life (engine/ambient.js): children play at the east end of the lane, two neighbours chat on a step ---------- */
@@ -173,6 +170,7 @@ setPlace('street');
 const state = { x: LANE.spots.start[0], z: LANE.spots.start[1], yaw: -Math.PI / 2, pitch: 0, started: false };   // yaw 0 looks toward -z; -PI/2 looks east, down the lane
 const TITLE = { on: false, p: [-17.5, 1.7, 2.6], look: [-2, 1.9, -0.6] };   /* the title's picture: the lane in the morning, with the flag pole and the bunting still to come */
 const keys = new Set(); let busy = false, nearP = null;
+let autoTurn = null;
 const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
@@ -232,8 +230,8 @@ const TOWN_SET = () => TOWN.reveal.money(0);
 const STREET_SET = (dressed) => () => { LANE.reveal.fire(0); if (dressed) { LANE.reveal.bunting(1); LANE.reveal.flag(1); } };
 const CASTS = {
   1: { place: 'street', who: ['pboy', 'dacres', 'ivy', 'cissie', 'mum', 'cliff'], at: {}, setup: STREET_SET(false) }   /* Roy is downtown at his shop all day */,
-  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] }, setup: TOWN_SET },
-  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8] }, setup: TOWN_SET },
+  2: { place: 'town', who: ['roy', 'mum', 'pearl', 'gayle'], at: { roy: [-0.8, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
+  3: { place: 'town', who: ['roy', 'mum'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8] }, setup: TOWN_SET },
   y: { place: 'yard', who: ['vera'], at: { vera: [-1.0, -1.8, 0.4] }, setup: YARD_SET(false, false) },   /* the yard visit of chapter 3 */
   h: { place: 'street', who: ['roy', 'mum', 'cliff', 'ivy', 'dacres', 'cissie'], at: { roy: [-3.0, 2.6, -Math.PI * 0.5], mum: [-5.4, 1.4, -Math.PI * 0.5], cliff: [-3.4, 1.2, Math.PI * 0.5], ivy: [-4.4, 2.5, 0], dacres: [-7.6, 1.8, Math.PI * 0.4], cissie: [8.6, -3.8, 0] } },
   /* chapter 4: the yard at night, round the radio (4 August); the stadium on 5 August */
@@ -246,7 +244,7 @@ const CASTS = {
   b: { place: 'street', who: ['cissie', 'ivy', 'dacres', 'mum', 'cliff'], at: { cissie: [13.0, -1.6, 1.08], ivy: [13.2, 1.6, 2.1], dacres: [14.2, -2.6, 0.61], mum: [18.6, 2.2, -2.27], cliff: [18.4, -2.2, -0.83] }, setup: STREET_SET(true), life: false },
   /* chapter 7: the same yard in 1963, with a television; downtown on Changeover Day, 1969 */
   v: { place: 'yardn', who: ['vera', 'winston'], at: { vera: [-0.2, -1.5, -0.54], winston: [-2.4, -1.3, 2.57] }, setup: YARD_SET(true, true) },
-  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.0, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
+  t: { place: 'town', who: ['roy', 'mum', 'pearl'], at: { roy: [-1.2, -3.4, 0], mum: [-3.4, 3.7, Math.PI * 0.8], pearl: [-8.6, 3.5, Math.PI * 0.9] }, setup: TOWN_SET },
   /* chapter 8: the school in 2027 */
   w: { place: 'school27', who: ['oldtrev'], at: { oldtrev: [4.4, 3.0, -0.97] }, setup: () => { const R = PLACES.school.reveal; R.era(1); R.flag(1); } },
 };
@@ -268,6 +266,7 @@ const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
   where: (id) => (P[id] ? (P[id].m.visible ? [P[id].x, P[id].z] : null) : ACTS[id] ? ACTS[id].at : null),
   player: () => [state.x, state.z],
+  route: (to, from) => { const Pl = here(); return walkRoute(from, to, Pl.WALLS || [], 0.3, Pl.bounds)[0] || to; },   /* the arrow leads round fences and walls, through the gate (engine/placement.js, as Hutchinson and Air Jamaica do) */
   advance: (n) => setStage(n), onGoal: setGoal,
 });
 progress = () => (state.started ? STORY.save() : saved);
@@ -282,14 +281,17 @@ STORY.shows('bonfire', () => { LANE.reveal.fire(1); });
 STORY.shows('dollar', () => { TOWN.reveal.money(1); });
 STORY.shows('plaque', () => {});
 STORY.shows('sings', () => {});
+/* turn Trevor toward the goal's first person or thing (engine/story.js faceYaw, owner 23 November 2026: "face the action"), so a phone's narrow view shows it */
+function faceFirst() { const fy = STORY.faceYaw(); if (fy !== null) state.yaw = fy; }
 /* where the story moves to inside a chapter: the cast, the place, where Trevor stands, and the light (a short fade, like going home). The chapters' own first places are made by startChapterN. */
 const MOVE = { 42: ['s', -31.5, 15.0, -Math.PI / 2, 'night'], 62: ['b', 8.4, 0.4, -Math.PI / 2, 'night'], 71: ['t', -5.5, 1.0, -1.1, 'noon'] };
 function enter(n, instant = false) {
   const [cast, x, z, yaw, light] = MOVE[n];
-  fadeTo(() => { if (light) setLight(light); setCast(cast); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }, instant);
+  fadeTo(() => { if (light) setLight(light); setCast(cast); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; faceFirst(); }, instant);
 }
 function setStage(n) {
   stage = n; STORY.sync(n); if (state.started) save();
+  if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('dusk'); film1(() => film('bells', 21, 'noon')); }
@@ -385,7 +387,7 @@ const ACTS = {
   paper: { at: [7.2, -2.0], r: 3.4, pl: ['street'] }, frontpage: { at: [0, -2.4], r: 3.2, pl: ['town'] }, press: { at: [0.6, -2.4], r: 3.2, pl: ['town'] }, paintflag: { at: [0, -2.4], r: 3.2, pl: ['town'] },
   ticket: { at: [-31.0, 15.2], r: 3, pl: ['stadium'] }, lights: { at: [-3.4, 17.4], r: 3.4, pl: ['stadium'] },
   plant: { at: [5.0, 3.0], r: 3.4, pl: ['school'] }, bonfire: { at: [9.0, 1.4], r: 3.4, pl: ['street'] },
-  dollar: { at: [0.6, -3.4], r: 3.2, pl: ['town'] }, plaque: { at: [6.8, 3.4], r: 2.6, pl: ['school27'] }, sings: { at: [5.0, 4.4], r: 4, pl: ['school27'] },
+  dollar: { at: [0.6, -3.4], r: 3.2, pl: ['town'] }, plaque: { at: [6.8, 3.4], r: 2.6, pl: ['school27'] }, sings: { at: [3.2, 3.4], r: 4, pl: ['school27'] },
 };
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
 
@@ -399,8 +401,8 @@ function startTalk(n) {
   if (t && t.kind === 'story') { lines = linesFor(id); story = true; }
   else { const fl = (stage >= 70 && stage < 80 && FLAVOUR7[id]) || FLAVOUR[id], text = (t && t.line) || fl[0]; lines = [{ who: c.who, text, mood: 'calm' }]; }
   talking = n; busy = true; keys.clear(); TC.begin();
-  dialogue(c.who, lines, () => { if (story) { if (HOPES[id] && !board.includes(HOPES[id][0])) { board.push(...HOPES[id]); renderBoard(); } STORY.done(id); save(); } },
-    () => { talking = null; busy = false; TC.end(); DC.end(); },
+  dialogue(c.who, lines, () => { if (story) { if (HOPES[id] && !board.includes(HOPES[id][0])) board.push(...HOPES[id]); STORY.done(id); save(); } },   /* the talk itself says the hope and the worry; the board only remembers them for the night at the stadium */
+    () => { talking = null; busy = false; TC.end(); DC.end(); if (story) autoTurn = { t: performance.now(), yaw: null }; },   /* after a story talk, ease round to face where the goal goes next (cancelled the moment you move or look) */
     (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
 }
 $('talk').onclick = () => { if (nearP) startTalk(nearP); };
@@ -410,18 +412,26 @@ function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0)
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
 const END = [15, 24, 35, 46, 51, 64, 73, 85];
 const STARTS = [null, startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, startChapter7, startChapter8];
-function showChapters() { chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); }, toggle: () => {}, erase }); }
+/* Unlock All (the chapters screen) is remembered on this device, like Kendal's; the furthest chapter reached is remembered too, so playing chapter 1 again never locks the later ones */
+let teacherMode = false; try { teacherMode = localStorage.getItem('independence-teacher') === '1'; } catch (e) { /* no storage: play on */ }
+let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(8, d.best)); } catch (e) { /* no storage: play on */ }
+function bestNow() { bestCh = Math.max(bestCh, END.filter((e) => stage >= e).length); return bestCh; }
+function showChapters() {
+  chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: teacherMode,
+    choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
+    toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('independence-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
+}
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { board.length = 0; renderBoard(); place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); }
-function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); }   /* the town centre */
-function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); }
+function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); }
+function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); }   /* the town centre */
+function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); }
 /* chapters 4 to 8 need the people and clips only they use: they are loaded in a quiet moment after the first place, and awaited here (usually long arrived) */
 async function needLate() { if (!lateDone) toast('Loading', 3000); await Promise.all([loadLate(0), laterClips(0).catch(() => {})]); }
-async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); }
+async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); }
 async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); }
-async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); }
+async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); }
 async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); }
-async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); }
+async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); }
 /* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
 let fading = false;
 function fadeTo(go, instant = false) {
@@ -492,14 +502,14 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, STORY, ACTS, STEPS, walkRoute, startTalk, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
   devTests();
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { loadLate(2); laterClips(1); }   /* the later chapters' people and clips, in a quiet moment */
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; TITLE.on = false; audioInit(); preloadAnthem(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
 $('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else startChapter1(); };
-registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: false, finished: stage === 85 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });   /* optional quizzes, all open at the end of the story (rule 20) */
+registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: teacherMode, finished: stage === 85 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });   /* optional quizzes, all open at the end of the story (rule 20) */
 
 /* ---------- dev builds only: the autoplayer, a scripted playthrough (docs/TESTING.md, section 3). ?auto=N plays from chapter N, &one stops after it. ---------- */
 async function autoplay({ first = 1, one = false, log = [] } = {}) {
@@ -602,6 +612,13 @@ function frame(t) {
   if (PL.dog && PL.dog.userData.tick) PL.dog.userData.tick(t / 1000, dt);   /* the dog of the lane or the yard wanders */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
+  if (autoTurn) {   /* a moment after a story talk (the step has moved on), ease round to face where the goal goes next; any move or look cancels it */
+    if (quiet && (keys.size || stick.id !== null || look.id !== null || talking)) autoTurn = null;
+    else if (quiet) {
+      if (autoTurn.yaw === null && performance.now() - autoTurn.t > 700) { autoTurn.yaw = STORY.faceYaw(); if (autoTurn.yaw === null) autoTurn = null; }
+      if (autoTurn && autoTurn.yaw !== null) { state.yaw = easeAngle(state.yaw, autoTurn.yaw, Math.min(1, dt * 2.5)); if (Math.abs(angleDiff(state.yaw, autoTurn.yaw)) < 0.02) autoTurn = null; }
+    }
+  }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   hintTick(quiet); ambientSound(t / 1000, dt);

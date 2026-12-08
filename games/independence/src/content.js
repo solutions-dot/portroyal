@@ -5,7 +5,7 @@
 /* the people: base is the packed body (reused from Selassie 1966, Air Jamaica 1969 and Mr Brown 1970, docs/games/independence/models.md), at is where they stand [x, z] in their first place,
    face the yaw they face, idle the clip they stand in, scale the body scale. Cliff's Boy Scout uniform is still to be made (he wears a plain shirt for now). */
 export const CAST = {
-  pboy: { who: 'The paper boy', base: 'sel_boy66_b_crowd', at: [-16.4, 0.9], face: -Math.PI * 0.4, idle: 'Idle', scale: 0.86, sex: 'm' },
+  pboy: { who: 'The paper boy', base: 'sel_boy66_b_crowd', at: [-14.6, 0.3], face: -Math.PI * 0.5, idle: 'Idle', scale: 0.86, sex: 'm' },
   dacres: { who: 'Mr Dacres', base: 'sel_crowdman66', at: [-8.6, 1.5], face: Math.PI * 0.35, idle: 'IdleM', scale: 1, sex: 'm' },
   ivy: { who: 'Miss Ivy', base: 'sel_crowdwoman66', at: [-7.0, 1.9], face: -Math.PI * 0.4, idle: 'Idle', scale: 1, sex: 'f' },
   cissie: { who: 'Grandma Cissie', base: 'sel_adina66', at: [8.6, -3.8], face: 0, idle: 'OldIdle', scale: 1, sex: 'f' },
