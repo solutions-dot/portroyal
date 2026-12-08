@@ -348,7 +348,7 @@ export const LOOKS = {
     lines: ['Lance Neita tells this in the Gleaner. The two men are Donald Sangster and Theodore Sealy. That Trevor overhears them is made up.'], page: 'lights' },
   /* the midnight film: its lines are made when it plays (main.js midnightLines), from the hopes and worries Trevor kept */
   midnight: { bed: 'dusk', sound: 'wind', view: { p: [-1.6, 1.5, 17.6], look: [0, 5.0, 9.0], fov: 62 }, act: 70, line: 4.2, say: [], lines: [], page: 'midnight' },
-  plant: { label: 'Plant the blue mahoe', sound: 'dig', view: { p: [9.4, 1.5, 2.3], look: [0.8, 2.3, 2.8], fov: 50 }, act: 11, line: 3.8,
+  plant: { label: 'Plant the blue mahoe', sound: 'dig', view: { p: [9.6, 1.6, 2.0], look: [0.8, 1.5, 2.8], fov: 54 }, act: 11, line: 3.8,
     say: ['Miss Campbell hands Trevor a small blue mahoe. The whole school watches.', 'The flag goes up the pole. Everyone sings the new anthem, a little out of tune.', 'Trevor pats the earth round the roots. Then come the biscuits, the drinks and the souvenir mug.'],
     lines: ['Every schoolchild in Jamaica was asked to gather at school on Monday, 6 August, for a flag, the anthem, a tree and a treat. The blue mahoe is the national tree.'], page: 'school', cast: [{ who: 'teacher', clip: 'Clap', line: 1 }] },
   bonfire: { label: 'Watch the bonfire', bed: 'dusk', sound: 'fire', view: { p: [8.4, 1.55, 1.6], look: [15.6, 1.6, 0.0], fov: 46 }, act: 11, line: 3.8,
