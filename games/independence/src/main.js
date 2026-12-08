@@ -11,6 +11,7 @@ import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js'
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, hornFar, AU } from '../../../engine/audio.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
+import { holdCars, releaseCars } from '../../../engine/carmodels.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
 import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.js';
@@ -33,6 +34,7 @@ import { buildStreet } from './street.js';
 import { setPropModels } from './props.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, HOPES, TALKS1, TALKS2, TALKS3, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CHAPTERS, chapterOf } from './content.js';
+holdCars(true);   /* the real cars wait until Start is ready; the code-made shapes show meanwhile (as Mr Brown does) */
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });   /* the gesture of each line comes from its `mood` (engine/gesture.js) */
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -306,6 +308,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...BASES.map((
   for (const id of Object.keys(CAST)) addPerson(id, byBase[CAST[id].base]);
   makeLife(byBase); setCast(1); dress(1); SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
+  releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state };
   devTests();

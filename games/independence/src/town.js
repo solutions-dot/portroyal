@@ -64,8 +64,10 @@ export function buildTown(root) {
   const P = printery(g, -FACE, wall);
 
   /* a 1960s car or two at the kerb (engine/cars.js), parked on the road side and never in the way of the walking ground */
-  for (const [model, x, z, colour, ry] of [['morrisOxford', -12.2, -TOWN_ROAD + 0.95, 0x335e45, 0], ['morrisMinor', 8.6, -TOWN_ROAD + 0.85, 0xb7a35a, 0], ['austinCambridge', -4.6, TOWN_ROAD - 0.95, 0x7a3a2f, Math.PI]]) {
-    const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - 2.2, z - 1.0, x + 2.2, z + 1.0);
+  /* the real car models Mr Brown uses (engine/carmodels.js swaps them in once loaded; the code-made Morris Minor and Austin were stand-ins and are gone, owner, 8 December 2026) */
+  for (const [model, x, z, colour, ry] of [['morrisOxford', -12.2, -TOWN_ROAD + 0.95, 0x335e45, 0], ['fordAnglia', 8.6, -TOWN_ROAD + 0.85, 0xc9a227, 0], ['roverP4', -4.6, TOWN_ROAD - 0.95, 0xd9cc9a, Math.PI]]) {
+    const hl = model === 'roverP4' ? 2.8 : 2.3;
+    const c = car(model, { colour }); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); wall(x - hl, z - 1.0, x + hl, z + 1.0);
   }
   /* utility poles on the kerb, three wires between them */
   const poles = [-15, -5, 5, 15].map((px) => { const pl = utilityPole(8.4); pl.position.set(px, 0, TOWN_ROAD + 0.25); pl.rotation.y = Math.PI / 2; g.add(pl); wall(px - 0.18, TOWN_ROAD + 0.05, px + 0.18, TOWN_ROAD + 0.45); pl.updateMatrixWorld(true); return pl; });
