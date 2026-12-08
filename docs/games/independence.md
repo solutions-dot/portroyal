@@ -1,6 +1,6 @@
 # Independence: Lowering the Flag, 1962
 
-**Status: design only (updated 8 December 2026). No code, no folder, nothing on the menu.** Working title. Folder and save namespace when built: `independence` (`independence-save-v1`). Start from `games/_template/` (`docs/NEW_GAME.md`). Research record and saved sources: `docs/games/independence/notes/record.md` and `docs/games/independence/sources/`.
+**Status: design only (updated 8 December 2026). No code, no folder, nothing on the menu.** Working title. Folder and save namespace when built: `independence` (`independence-save-v1`). Start from `games/_template/` (`docs/NEW_GAME.md`). Research record and saved sources: `docs/games/independence/notes/record.md` and `docs/games/independence/sources/`. Story as it would play: `docs/games/independence/script.md`. Models, money and effects: `docs/games/independence/models.md`.
 
 Every fact below is marked as read at source, or as a lead to verify. Where a line says "verify", do not write it into dialogue or a journal page until it is checked (owner rule 3).
 
@@ -44,19 +44,20 @@ In each chapter a neighbour or relative says one thing they hope for and one thi
 - Choices change Trevor's memory of the day, never the record, and never side with a party.
 - Examples to write (plain, one idea each): a hope that the new flag will fly over a school Trevor can go to; a worry that prices will go up; a hope that a son abroad will come home to visit; a worry that the neighbours will quarrel over the vote. To be tuned against the sources, not copied.
 
-## Chapters (six main, one memory, then two longer-view chapters)
+## Chapters (eight; the full story is in `independence/script.md`)
 
-1. **The paper on the gate** (Kingston yard, July 1962). Trevor carries the newspaper through a yard of neighbours who disagree gently. Grandma Cissie's talk opens a playable memory.
-   - *Memory, 1938* (short, playable, as Selassie's 1930 memory): a Kingston street in the labour unrest, seen from a safe place, no fighting. The record says the May 1938 unrest in Kingston ran from 2 to 28 May (lead, verify). Stay in Kingston, away from Frome.
-2. **The long road** (Uncle Roy's print shop, 1944 to 1961). Trevor sets a line of type and takes a close look at a real object (rule 13): a referendum ballot or a printed poster. The 1961 vote on leaving the Federation is told as Roy's and Grandma's talk. Leaders appear through the reported record.
-3. **Painting the colours** (Roy's shop and the lane). Trevor paints the flag's diagonal cross onto cloth with a brush, then hangs bunting along the lane with the neighbours and watches the street change. The flag's first design was dropped for looking like another country's, and the diagonal cross replaced it. The anthem is learned at school, line by line.
-4. **The stadium, 5 August** (National Stadium, evening). Cliff is a Scout usher. Trevor runs a message for Cliff through the crowd. Real Scouts opened Princess Margaret's car door and walked her to the Royal Box (Observer, read). The leaders and the royal party appear.
-5. **Midnight** (stadium). A directed close-up with black bars. The lights go out for one minute with only the flagstaff lit. The Union Jack comes down, the new flag goes up, fireworks, cheers, the anthem. No invented words for the flag moment.
-6. **The morning after** (the lane at dawn). Paper flags in the gutter, an ordinary Monday, money still counted in pounds, shillings and pence. The hopes and worries Trevor kept come back for the first time.
-7. **Seven years** (the same lane, 1962 to 1969; Trevor is 17 at the end). One fixed camera on the lane, and the years change around it: see "What changed". It ends on Changeover Day at the shop counter.
-8. **Still here** (a school yard in 2027, the 65th year; Trevor is about 75 and a grandchild is with him). What stayed, what changed, and what is still being talked about. Ends on the anthem and a child. See "Still here".
+The script has the pictures, the dialogue, the cinematics and the play for each chapter, with every fact marked read at source or lead. In short:
 
-Chapter 2 is the one most likely to feel like a history lesson. Rule 14 applies: every task earns its place.
+1. **The Paper on the Gate** (July 1962): the lane at dawn, the radios, the neighbours' argument, and Grandma's 1938 memory.
+2. **The Night of the Bells** (19 September 1961 and the print shop): a flight over the whole island as the bells ring "from Negril Point to Morant Point", then both leaders' real words after the vote, and a close look at the real front page.
+3. **Twenty-Three Colours**: the midnight debate on the flag as Roy tells it, then painting the cross and hanging the bunting; the anthem chosen, thrown out, and chosen again.
+4. **The Boxing Night, and the Lights** (4 and 5 August): the fight on the radio; Trevor helps Cliff at the stadium and overhears the argument about the one minute of darkness.
+5. **Midnight**: the Union Jack comes down, the lights go out for one minute, the flag rises; the neighbours' hopes and worries are heard in the dark.
+6. **Monday Morning** (6 August): flag-raising, a planted tree and a souvenir mug at school; Miss Lou on the radio; bonfires on the peaks.
+7. **Seven Years** (1962 to 1969): one fixed camera on the lane; television, music, dance and **Changeover Day**.
+8. **Still Here** (2027, the 65th year): the tree has grown; what stayed, and the talk of leaving the monarchy.
+
+Models, money and effects, with what is reused and what is truly new: `independence/models.md`. The story hangs on one fact the sources show: **independence was made in a rush, by people who argued**, so the game is lively and true.
 
 ## What changed (chapter 7)
 
