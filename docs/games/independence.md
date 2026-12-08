@@ -201,3 +201,5 @@ The owner played chapter 1 on a phone: "It says take newspaper to grandma.. ther
 - **The person who acts or is addressed faces the camera or the thing** (`turn` in a look: `{ who, yaw }` or `{ who, face: 'camera' }`, `turnCast()` in `main.js`): Roy turns to the hatch, Grandma and Roy face the camera in their films. `p.hold` stops the frame loop turning them back during the look.
 - **Flags and bunting stir in the wind**, also while being lowered and raised (the midnight film, the school): the shared `windCloth` (`engine/cloth-wind.js`) on every flag and every bunting strip (`details.js`).
 - Stand-ins: the programme cover, the Gleaner page of 1961 (headline and date from the journal; the rest is grey bars), the press and the flag board are drawn for the game.
+
+**Yard television (owner request, 9 December 2026).** The 1963 television's screen shows a drawn black-and-white picture (two dancers in front of a bright curtain, with scan lines) and still flickers. It is a stand-in for no real programme.

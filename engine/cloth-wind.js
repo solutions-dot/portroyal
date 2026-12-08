@@ -38,6 +38,27 @@ export function windCloth(mat, { width = 1, amp = 0.16, speed = 2.4, free = 'u' 
   return mat;
 }
 
+/* billowSail(material, opts): a sail full of wind moves too (owner, 9 December 2026: rule 22 left sails uncovered). A sail is a shaped mesh, not a flat plane, so it is not
+   waved along its length like a flag: every point leans a little along its own normal in slow travelling swells, as canvas does in a steady breeze, on the same breeze as the
+   flags (engine/flora.js WIND). amp is in the model's own units (default 0.05); speed is swells a second (default 0.9). The material is changed in place and returned. */
+export function billowSail(mat, { amp = 0.05, speed = 0.9 } = {}) {
+  if (mat.userData.windCloth || mat.userData.billow) return mat; mat.userData.billow = true;
+  const key = `wsail-${amp}-${speed}`;
+  mat.onBeforeCompile = (sh, r) => {
+    lookHaze(sh, r, mat);
+    sh.uniforms.uSw = WIND; sh.uniforms.uSa = { value: amp }; sh.uniforms.uSs = { value: speed };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSw; uniform float uSa; uniform float uSs;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec4 sw0 = modelMatrix * vec4(position, 1.0); float sp = uSw * uSs * 6.2832 + sw0.x * 0.9 + sw0.z * 0.7;
+          float sg = 0.8 + 0.2 * sin(uSw * 0.5 + sw0.x * 0.2);
+          transformed += normalize(objectNormal) * uSa * sg * (0.65 * sin(sp + sw0.y * 0.8) + 0.35 * sin(sp * 1.9 + sw0.y * 1.7 + 1.3)); }`);
+  };
+  mat.customProgramCacheKey = () => key;
+  mat.needsUpdate = true;
+  startWind();
+  return mat;
+}
+
 /* flutter(mesh, opts): make any flat cloth mesh blow, with no change to how a game builds it (owner, 9 December 2026: "make a game wide rule so all flags, buntings etc blow in all games").
    Flags, pennants, bunting, banners and sails in every game call this once, where they are built. It
      - gives a plane with too few segments enough of them to ripple (the same size, the same uv);
