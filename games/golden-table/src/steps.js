@@ -17,7 +17,7 @@ export const STEPS = {
   /* 1. Noon at the pool (the Rio Cobre, today) */
   8: w("river", "", "film", 9, { film: "noon", show: POOL }),
   9: w("river", "", "playing", 10, { film: "noon", show: POOL }),
-  10: t("river", "Talk to Mass Clarence by his canoe.", ["clarence"], 11, { show: POOL, journal: "you" }),
+  10: t("river", "Talk to Mass Clarence by his boat.", ["clarence"], 11, { show: POOL, journal: "you" }),
   11: l("river", "Look at the still pool.", ["pool"], 12, { show: POOL, journal: "pool" }),
   12: t("river", "Talk to Shanice on the bank.", ["shanice"], 13, { show: POOL }),
   13: l("river", "Look at the flat rock where the washing is spread.", ["maidrock"], 14, { show: POOL, journal: "maid" }),
@@ -60,8 +60,8 @@ export const STEPS = {
   66: w("river", "The story is told.", "end", null, { end: true, show: NOON }),
 };
 export const TASKS = {
-  yoke: { place: "farm", item: "yoke", start: [7.15, 0.92, -4.1, 0], from: [7.15, -2.7], to: [2.0, -0.2], at: [2.0, 1.25, -1.75], label: "Pick up the yoke", put: "Lay the yoke across their necks" },
-  lantern: { place: "hole", item: "lantern", start: [-5.0, 0.0, 6.2, 0], from: [-5.0, 5.3], to: [-3.4, 2.9], at: [-3.0, 0.98, 2.0], label: "Take the lantern", put: "Hang the lantern on the post" },
+  yoke: { place: "farm", item: "yoke", start: [7.15, 0.92, -4.1, 0], from: [7.15, -2.7], to: [2.0, -0.9], at: [2.0, 1.27, -2.4], label: "Pick up the yoke", put: "Lay the yoke across their necks" },
+  lantern: { place: "hole", item: "lantern", start: [-5.0, 0.16, 6.2, 0], from: [-5.0, 5.3], to: [-3.4, 2.9], at: [-3.0, 0.98, 2.0], label: "Take the lantern", put: "Hang the lantern on the post" },
   book: { place: "library", item: "book", start: [-4.0, 1.02, -2.8, 0], from: [-4.0, -1.7], to: [0.9, 0.7], at: [2.0, 0.8, 0.1], label: "Take the old book", put: "Lay the book on the table" },
 };
 const V = (p, look, fov) => ({ p, look, fov });

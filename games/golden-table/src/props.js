@@ -2,7 +2,7 @@
    Every one is a reconstruction of a common kind of object; none copies a museum piece. */
 import * as THREE from "three";
 import { writtenPage } from "../../../engine/page.js";
-import { cv, std, solid, mesh, box, cyl, plane, grp } from "./gfx.js";
+import { T, cv, std, solid, mesh, box, cyl, plane, grp } from "./gfx.js";
 import { bucket as tinBucket } from "./period-props.js";
 import { firePool } from "../../../engine/flame.js";
 export const WOOD = solid(0x826247),
@@ -99,8 +99,12 @@ export function lantern() {
     wire = solid(0x2a2a2a, 0.5, 0.6);
   cyl(0.085, 0.095, 0.08, tin, 0, 0.04, 0, g, 14);
   cyl(0.05, 0.08, 0.03, tin, 0, 0.095, 0, g, 14);
-  const glass = new THREE.MeshStandardMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.35, roughness: 0.1, emissive: 0xffb050, emissiveIntensity: 0.7 });
+  /* a clear globe with a small flame inside: the glass only catches the flame's colour, so the lantern reads as a lantern, not a ball of light (owner, 9 December 2026: "light looks like its on a rock") */
+  const glass = new THREE.MeshStandardMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.22, roughness: 0.05, emissive: 0xffa040, emissiveIntensity: 0.18, depthWrite: false });
   mesh(new THREE.SphereGeometry(0.06, 12, 10), glass, 0, 0.17, 0, g).scale.y = 1.4;
+  const flame = mesh(new THREE.ConeGeometry(0.014, 0.05, 8), new THREE.MeshBasicMaterial({ color: 0xffc860 }), 0, 0.16, 0, g);
+  flame.userData.noAudit = true;
+  cyl(0.004, 0.004, 0.025, wire, 0, 0.125, 0, g, 5);   /* the wick holder under the flame */
   for (const a of [0, 1.57, 3.14, 4.71]) box(0.006, 0.17, 0.006, wire, Math.cos(a) * 0.07, 0.18, Math.sin(a) * 0.07, g);
   cyl(0.06, 0.07, 0.03, tin, 0, 0.28, 0, g, 12);
   const bail = mesh(new THREE.TorusGeometry(0.08, 0.004, 4, 16, Math.PI), wire, 0, 0.29, 0, g);
@@ -110,17 +114,39 @@ export function lantern() {
   return dynamic(g);
 }
 /* an ox yoke: a bar of hardwood shaped to sit on two necks, with an iron ring in the middle for the chain and two bent bows of wood under it */
-export function yoke() {
+export function yoke(seat = 0.6) {   /* seat: half the distance between the two necks: a pair stands 1.2 m apart */
+  /* an ox yoke as it is made by hand (owner, 9 December 2026, of a box with two rings under it: "doesnt look properly formed"): one beam of hardwood,
+     arched along its top and carved out underneath into two neck seats; for each ox a bow of bent wood whose two ends pass up through holes in the beam
+     and are pinned above it; an iron staple and ring in the middle for the chain. The beam's bottom ends sit at y 0; the bows hang to about y -0.33. */
   const g = grp(),
-    oak = solid(0x7a5634, 0.85);
-  box(1.15, 0.1, 0.12, oak, 0, 0.05, 0, g);
-  for (const x of [-0.31, 0.31]) {
-    box(0.26, 0.04, 0.13, oak, x, 0.1, 0, g);   /* the carved neck seats, raised */
-    const bow = mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 16, Math.PI), oak, x, 0.0, 0, g);
-    bow.rotation.z = Math.PI;
+    wood = std(T.plank([128, 94, 60], 1, [1, 1]), 0.8),
+    bent = solid(0x8a6a44, 0.85),
+    sh = new THREE.Shape();
+  const L = seat + 0.34, r = 0.22, bw = 0.29;   /* r: the neck hollow; bw: half the width of a bow, clear of an ox neck */
+  sh.moveTo(-L, 0.02);
+  sh.lineTo(-L, 0.1);
+  sh.quadraticCurveTo(-L / 2, 0.17, 0, 0.15);   /* the top, arched, a little lower in the middle where the ring hangs */
+  sh.quadraticCurveTo(L / 2, 0.17, L, 0.1);
+  sh.lineTo(L, 0.02);
+  for (const cx of [seat, -seat]) {   /* the bottom, right to left: a flat, then the hollow for the neck */
+    sh.lineTo(cx + r, 0.0);
+    sh.quadraticCurveTo(cx, -0.0 + 0.11, cx - r, 0.0);
   }
-  const ring = mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 14), IRON, 0, -0.04, 0.0, g);
-  ring.rotation.x = Math.PI / 2;
+  sh.lineTo(-L, 0.02);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.11, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 10 });
+  geo.translate(0, 0, -0.055);
+  mesh(geo, wood, 0, 0, 0, g);
+  for (const cx of [-seat, seat]) {   /* the bow: a U of bent wood, its ends through the beam, a peg through each end above it */
+    const pts = [];
+    for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI, x = cx + Math.cos(a) * bw, y = i === 0 || i === 16 ? 0.19 : 0.06 - Math.sin(a) * 0.52; pts.push(new THREE.Vector3(x, Math.min(0.19, y), 0)); }
+    pts[1].y = 0.0; pts[15].y = 0.0;
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.018, 7), bent, 0, 0, 0, g);
+    for (const s of [-1, 1]) { const peg = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), bent, cx + s * bw, 0.17, 0, g); peg.rotation.x = Math.PI / 2; }
+  }
+  const staple = mesh(new THREE.TorusGeometry(0.03, 0.009, 6, 12, Math.PI), IRON, 0, 0.0, 0, g);   /* the iron staple under the middle, and the ring through it */
+  staple.rotation.z = Math.PI;
+  const ring = mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 16), IRON, 0, -0.06, 0, g);
+  ring.rotation.y = Math.PI / 2;
   return dynamic(g);
 }
 /* an old cloth-bound book: dark green cloth, a gilt title on the spine and cover, cream pages */

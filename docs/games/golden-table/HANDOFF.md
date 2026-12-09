@@ -26,6 +26,16 @@ node tools/review/run-test.mjs golden-table audit,held,layout,cloth,walkers,skin
 
 A picture of any moment: `?shot=<step>`, `?shot=film&key=<noon|hole|rise|end>&at=<seconds>`, `?shot=look&key=<look>&at=<seconds>`, `?shot=people`. The autoplayer: `?auto=1`.
 
+## Fixed by eye with the owner, 9 December 2026
+
+- The golden table's legs: each leg now grows out of a solid base block on the pillar and ends in a pad on the ground (they stood beside the pillar as cut tubes).
+- The yoke (`props.js` `yoke(seat)`): one arched beam with two neck hollows, a bent bow round each neck, pegs, a staple and ring. Every yoke is for a pair 1.2 m apart. The farm pair stand side by side in the pen facing the yard, and the carried yoke is laid on their necks.
+- The farm hand no longer plays a rope-hauling clip with nothing in his hands; `PullRope` and `PullStop` were taken out of the game's clips.
+- The boat by the pool is the engine's `rowBoat`; the dugout's rope coil was redone in `engine/boats.js`.
+- Miss Pearl's lantern reads as a lantern (a clear globe with a flame inside, a dimmer glow) and stands on a flat stone.
+- The gorge wall and the far trees: see "Scenes made for this game" in `docs/games/golden-table.md`.
+- The dev test views never answered: this game's clip list is split into `start` and `later`, and the check read it as one list. Fixed in `src/dev.js`; audit, held and layout now run and report 0 in every place.
+
 ## Open work
 
 - **Sources:** Banbury (1894) and Black (1952) are not read. Chase them before adding any detail from them.

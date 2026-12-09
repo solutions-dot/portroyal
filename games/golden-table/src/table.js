@@ -50,22 +50,23 @@ export function goldTable(scale = 1) {
   add(new THREE.LatheGeometry(P([[0, 0], [0.8, 0], [0.88, 0.02], [0.91, 0.07], [0.86, 0.1], [0.8, 0.085], [0, 0.085]]), 40), 0.78);   /* the top, with a raised rim */
   add(new THREE.CircleGeometry(0.76, 40), 0.866, new THREE.MeshStandardMaterial({ map: inlayTex(), metalness: 0.6, roughness: 0.38, emissive: 0x8a5a10, emissiveIntensity: 0.4 })).rotation.x = -Math.PI / 2;
   add(new THREE.CylinderGeometry(0.72, 0.66, 0.12, 36), 0.72);   /* the apron under the top */
-  add(new THREE.LatheGeometry(P([[0.13, 0], [0.12, 0.05], [0.07, 0.1], [0.1, 0.16], [0.06, 0.24], [0.085, 0.3], [0.05, 0.4], [0.07, 0.46], [0.045, 0.56], [0.03, 0.62]]), 20), 0.1);   /* the turned pillar, an urn and rings, thickest at its foot */
-  for (let i = 0; i < 3; i++) {   /* a tripod foot of the 1700s: three legs spring from the pillar's foot and curve down to a pad */
+  /* the turned pillar: a solid base block where the legs join (closed underneath), then an urn and rings up to the apron */
+  add(new THREE.LatheGeometry(P([[0, 0], [0.1, 0], [0.115, 0.03], [0.115, 0.1], [0.1, 0.13], [0.07, 0.17], [0.085, 0.22], [0.05, 0.3], [0.065, 0.36], [0.04, 0.46], [0.03, 0.56]]), 24), 0.17);
+  for (let i = 0; i < 3; i++) {   /* a tripod foot of the 1700s: each leg starts inside the base block, comes out through its side and curves down to a pad on the ground */
     const a = (i / 3) * Math.PI * 2 + 0.5,
       c = Math.cos(a),
       s = Math.sin(a);
-    const curve = new THREE.CatmullRomCurve3([[0.08, 0.3], [0.2, 0.26], [0.34, 0.16], [0.44, 0.07], [0.5, 0.04]].map(([r, y]) => new THREE.Vector3(c * r, y, s * r)));
-    const tube = new THREE.TubeGeometry(curve, 16, 0.05, 8), tp = tube.attributes.position;
-    for (let k = 0; k < tp.count; k++) {   /* taper the leg: thick where it joins the pillar, slim at the foot */
-      const x = tp.getX(k), y = tp.getY(k), z = tp.getZ(k), u = Math.floor(k / 9) / 16, cr = curve.getPointAt(u), f = 1 - 0.55 * u;   /* 16 rings of 9 points along the leg */
+    const curve = new THREE.CatmullRomCurve3([[0, 0.24], [0.1, 0.23], [0.22, 0.19], [0.33, 0.12], [0.43, 0.05], [0.5, 0.03]].map(([r, y]) => new THREE.Vector3(c * r, y, s * r)));
+    const SEG = 20, RAD = 8, tube = new THREE.TubeGeometry(curve, SEG, 0.055, RAD), tp = tube.attributes.position;
+    for (let k = 0; k < tp.count; k++) {   /* taper the leg: thick where it leaves the block, slim at the foot */
+      const x = tp.getX(k), y = tp.getY(k), z = tp.getZ(k), u = Math.floor(k / (RAD + 1)) / SEG, cr = curve.getPointAt(u), f = 1 - 0.55 * u;
       tp.setXYZ(k, cr.x + (x - cr.x) * f, cr.y + (y - cr.y) * f, cr.z + (z - cr.z) * f);
     }
     tube.computeVertexNormals();
     add(tube);
-    const f = add(new THREE.SphereGeometry(0.05, 12, 8), 0.035);
-    f.position.set(c * 0.5, 0.035, s * 0.5);
-    f.scale.set(1.3, 0.6, 1.3);
+    const f = add(new THREE.SphereGeometry(0.06, 12, 8), 0.03);   /* the pad: its underside sits on the ground, the leg's end sinks into it */
+    f.position.set(c * 0.5, 0.03, s * 0.5);
+    f.scale.set(1.2, 0.5, 1.2);
   }
   g.scale.setScalar(scale);
   g.traverse((n) => { n.userData.noBatch = true; n.userData.noAudit = true; n.castShadow = false; });

@@ -14,7 +14,7 @@ import * as P from "./props.js";
 import * as W from "./world.js";
 import { TASKS } from "./steps.js";
 import { createStream } from "../../../engine/sea.js";
-import { dugOut } from "../../../engine/boats.js";
+import { rowBoat } from "../../../engine/boats.js";
 import { groundTex } from "../../../engine/ground.js";
 import { mangoTree, cottonTree, tree, bush, palm } from "../../../engine/flora.js";
 import { bamboo, ackee, breadfruit, flowerField } from "../../../engine/plants.js";
@@ -55,6 +55,12 @@ function add(Q, o, x = 0, z = 0, y = 0, ry = 0) {
   o.rotation.y = ry;
   Q.group.add(o);
   return o;
+}
+/* the air of a place: dust, pollen, sparks. One Points draw each, moved by the graphics card, steady at `gain`, or driven by the place itself */
+function air(Q, opts, gain = 0.5) {
+  const m = motes(Q.group, opts);
+  if (gain > 0) Q.tickers.push((t) => m.set(t, gain));
+  return m;
 }
 function wall(Q, x, z, w, d) {
   Q.walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
@@ -168,21 +174,58 @@ function rock(s = 1, seed = 1, tint = 0x8e8878) {
 }
 /* the gorge's far wall: a steep face of pale limestone, streaked grey and rust, ledges with scrub, trees along the top */
 function gorgeCliff(L = 120, H = 16, seed = 1) {
-  const g = new THREE.PlaneGeometry(L, H, 90, 14), p = g.attributes.position, col = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i) + H / 2, u = y / H;
-    const out = 1.6 * Math.sin(x * 0.21 + seed) + 0.9 * Math.sin(x * 0.67 + y * 0.3) + 0.5 * Math.sin(x * 1.9 + y * 1.3) + (u > 0.86 ? 2.2 * (u - 0.86) * 7 : 0) - 1.8 * (1 - u) * (1 - u);
-    p.setXYZ(i, x, y + Math.sin(x * 0.13 + seed) * 2.2 * u, out);
-    const streak = 0.5 + 0.5 * Math.sin(x * 2.3 + Math.sin(y * 0.4) * 2), k = 0.72 + 0.2 * streak + 0.08 * Math.sin(y * 3.1);
-    col[i * 3] = k * 0.96; col[i * 3 + 1] = k * 0.92; col[i * 3 + 2] = k * 0.82;
-  }
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  /* the gorge wall across the river: weathered grey limestone, smooth-shaded, streaked dark where water runs and greening with moss toward the top,
+     then a grassy shelf running back from the edge, so every tree up there stands on ground (owner, 9 December 2026: a tiled-looking wall with trees
+     floating off its edge, and "break up the trees a bit so they dont look so uniform") */
+  const r = (k) => { const v = Math.sin(k * 127.1 + seed * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const top = (x) => H + 2.2 * Math.sin(x * 0.13 + seed) + 0.9 * Math.sin(x * 0.41 + seed * 2) + 0.4 * Math.sin(x * 1.3);
+  const NX = 140, FACE = 16, SHELF = 6, NJ = FACE + SHELF, pos = [], col = [], idx = [];
+  for (let j = 0; j <= NJ; j++)
+    for (let i = 0; i <= NX; i++) {
+      const x = -L / 2 + (i / NX) * L, T = top(x);
+      let y, z, c;
+      if (j <= FACE) {
+        const u = j / FACE;
+        y = u * T;
+        z = 1.4 * Math.sin(x * 0.21 + seed) + 0.8 * Math.sin(x * 0.67 + y * 0.31) + 0.35 * Math.sin(x * 1.9 + y * 1.1) + 0.15 * Math.sin(x * 4.3 + y * 3.7) - 1.6 * (1 - u) * (1 - u) + (u > 0.9 ? -(u - 0.9) * 8 : 0);   /* ledges and bulges; the foot runs out in scree; the lip rounds back */
+        const streak = Math.max(0, Math.sin(x * 1.7 + Math.sin(y * 0.35) * 1.5) - 0.55) * 1.6, moss = Math.min(1, Math.max(0, (u - 0.55) / 0.45) * 0.8 + Math.max(0, Math.sin(x * 0.9 + y * 0.6) - 0.6) * 1.2 * u);
+        const v = 0.86 + 0.14 * Math.sin(x * 0.53 + y * 0.9) - streak * 0.28;
+        c = [(0.8 + (0.4 - 0.8) * moss) * v, (0.77 + (0.5 - 0.77) * moss) * v, (0.69 + (0.3 - 0.69) * moss) * v];
+      } else {
+        const k = (j - FACE) / SHELF;
+        y = T + 0.2 * Math.sin(x * 0.7 + k * 3);
+        z = -0.8 - k * 14;
+        const v = 0.85 + 0.15 * Math.sin(x * 0.37 + k * 5);
+        c = [0.3 * v, 0.42 * v, 0.2 * v];
+      }
+      pos.push(x, y, z);
+      col.push(...c);
+    }
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NX; i++) { const a0 = j * (NX + 1) + i, b0 = a0 + 1, c0 = a0 + NX + 1, d0 = c0 + 1; idx.push(a0, b0, c0, b0, d0, c0); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: buildingMat("stone", { tint: 0xcfc6b0 }).map, color: 0xd8d0bc, vertexColors: true, roughness: 0.95, flatShading: true }));
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
   m.userData.noRock = true;
+  m.receiveShadow = true;
   const grp0 = new THREE.Group();
   grp0.add(m);
-  for (let i = 0; i < 26; i++) { const t = i % 3 ? tree(5 + (i % 4), i + seed, 0.2) : bush(i + seed, 2.2); t.position.set(-L / 2 + 4 + i * (L - 8) / 25, H + Math.sin((-L / 2 + i * 5) * 0.13 + seed) * 2.2 - 0.6, -1.5 - (i % 2)); grp0.add(t); }
+  /* the wood along the top: clumps and gaps, broad trees of many heights, a cotton tree, palms, bamboo and scrub, set back from the edge at random */
+  let x = -L / 2 + 2, i = 0;
+  while (x < L / 2 - 2) {
+    const k = r(i), kind = k < 0.42 ? "tree" : k < 0.62 ? "bush" : k < 0.78 ? "bamboo" : k < 0.9 ? "palm" : "tall";
+    const t = kind === "tree" ? tree(4 + r(i + 0.3) * 4.5, i + seed, r(i + 0.5) * 0.3) : kind === "bush" ? bush(i + seed, 1.6 + r(i + 0.7) * 1.6) : kind === "bamboo" ? bamboo(i + seed) : kind === "palm" ? palm(6 + r(i + 0.9) * 3, i + seed) : cottonTree(10 + r(i + 1.1) * 4, i + seed);
+    const back = 1.2 + r(i + 1.3) * 7;
+    t.position.set(x, top(x) - 0.15, -0.8 - back);
+    t.rotation.y = r(i + 1.7) * 6.28;
+    t.scale.setScalar(0.8 + r(i + 1.9) * 0.45);
+    grp0.add(t);
+    if (r(i + 2.1) < 0.35) { const s2 = bush(i + seed + 50, 1.2 + r(i + 2.3)); const x2 = x + (r(i + 2.5) - 0.5) * 2.4; s2.position.set(x2, top(x2) - 0.1, -0.8 - 0.8 - r(i + 2.7) * 2); grp0.add(s2); }   /* scrub at the lip */
+    x += r(i + 3.1) < 0.18 ? 6 + r(i + 3.3) * 6 : 1.8 + r(i + 3.5) * 3.4;   /* now and then a gap of open ground */
+    i++;
+  }
   return grp0;
 }
 /* a far ring of wooded hills, as every place of the game's country has */
@@ -230,7 +273,7 @@ function river() {
   /* boulders along the water's edge, a few standing in the shallows */
   for (let i = 0; i < 26; i++) {
     const x = -30 + i * 2.4 + Math.sin(i * 7.1) * 0.8;
-    if (Math.abs(x - 10.4) < 1.6 || Math.abs(x - 0.6) < 2.8) continue;   /* clear of the washing rock and the canoe */
+    if (Math.abs(x - 10.4) < 1.6 || Math.abs(x - 0.6) < 2.8) continue;   /* clear of the washing rock and the boat */
     add(Q, rock(0.22 + Math.abs(Math.sin(i * 3.3)) * 0.3, i, i % 3 ? 0x7e786a : 0x9a9282), x, -0.6 - Math.abs(Math.sin(i * 5.7)) * 0.5, -0.25, i);
   }
   /* the river: a broad slow stream, and the pool's deep water over it */
@@ -241,7 +284,17 @@ function river() {
   const farBank = plane(220, 10, new THREE.MeshStandardMaterial({ map: groundTex("dirt", [60, 4], [104, 98, 66]), roughness: 1 }), 0, 0.4, -20.5, Q.group);
   farBank.rotation.x = -Math.PI / 2 + 0.12;
   add(Q, far(gorgeCliff(140, 16, 7)), 0, -29, 0);
-  for (let i = 0; i < 14; i++) add(Q, far(bamboo(i + 3)), -34 + i * 5.2 + Math.sin(i * 2.3) * 1.4, -19 - Math.abs(Math.sin(i * 1.7)) * 2, 0, i);
+  {   /* along the foot of the far wall: bamboo in clumps with gaps, scrub and the odd tree, never in a row */
+    const rr = (k) => { const v = Math.sin(k * 91.7 + 13.3) * 43758.5453; return v - Math.floor(v); };
+    let x = -36, i = 0;
+    while (x < 36) {
+      const k = rr(i), o = k < 0.55 ? bamboo(i + 3) : k < 0.8 ? bush(i + 30, 1.4 + rr(i + 0.4) * 1.8) : tree(4.5 + rr(i + 0.6) * 3, i + 60, 0.15);
+      o.scale.setScalar(0.75 + rr(i + 0.8) * 0.5);
+      add(Q, far(o), x, -18.6 - rr(i + 1.2) * 3.4, 0, rr(i + 1.4) * 6.28);
+      x += rr(i + 1.6) < 0.2 ? 5 + rr(i + 1.8) * 5 : k < 0.55 && rr(i + 2.0) < 0.5 ? 0.9 + rr(i + 2.2) * 0.8 : 2.2 + rr(i + 2.4) * 3;   /* clumps close, gaps wide */
+      i++;
+    }
+  }
   hills(Q, 2, [Math.PI / 2]);
   /* on the near bank: a cotton tree, bamboo clumps, a mango, scrub; a path of trodden earth to the water */
   add(Q, cottonTree(14, 5), -13.5, 1.8);
@@ -252,10 +305,12 @@ function river() {
   ringOfTrees(Q, 30, 16, 40, 0, 12, 3, (x, z) => z < 2);
   for (const [x, z, s] of [[-8.5, 8.4, 2], [9.5, 6.2, 5], [3.6, 8.8, 7], [-3.2, 8.6, 8]]) add(Q, bush(s, 1.1), x, z);
   flowerField(Q.group, [-14, 4, 14, 9], 50, { seed: 4, clear: [[-11, 6, 2.5], [0, 6, 2]] });
-  /* Mass Clarence's dugout, its bow pulled up on the gravel, a fish pot of woven cane and a paddle beside it */
-  const canoe = dugOut({ L: 4.6, beam: 0.78 });
-  add(Q, canoe, 0.6, -0.3, -0.06, 0.18);
-  wall(Q, 0.6, -0.3, 4.4, 1.0);
+  /* Mass Clarence's boat drawn up on the gravel, and a fish pot of woven cane beside it */
+  /* the engine's small planked boat, as on Port Royal's spit and in The Shark Papers (owner, 9 December 2026: "we have models in other games already"), drawn up on the gravel, heeled a little, oars shipped */
+  const canoe = rowBoat({ L: 3.6, beam: 1.35, depth: 0.58, wood: std(T.plank([150, 138, 112], 6, [1, 1]), 0.9), timber: solid(0x6a5038, 0.9), oars: "shipped", rudder: false });
+  add(Q, canoe, 0.6, 0.35, 0.02, 0.18);
+  canoe.rotation.z = 0.06;
+  wall(Q, 0.6, 0.35, 3.8, 1.5);
   const pot = grp();
   cyl(0.32, 0.38, 0.6, solid(0x9a7a48, 0.95), 0, 0.3, 0, pot, 12);
   for (let k = 0; k < 5; k++) mesh(new THREE.TorusGeometry(0.34, 0.012, 4, 20), solid(0x6a5030, 0.95), 0, 0.08 + k * 0.12, 0, pot).rotation.x = Math.PI / 2;
@@ -282,6 +337,7 @@ function river() {
   const rings = ripples(Q.group, { x: POOL[0], z: POOL[1], y: WATER + 0.03, n: 5, maxR: 3.2, period: 6 });
   const glints = motes(Q.group, { n: 90, min: [POOL[0] - 2, WATER, POOL[1] - 2], max: [POOL[0] + 2, WATER + 0.3, POOL[1] + 2], rise: 1.4, size: 0.1, speed: 0.12, seed: 3 });
   const deep = glowDisc(Q.group, { x: POOL[0], y: WATER + 0.02, z: POOL[1], r: 2.2 });
+  air(Q, { n: 70, min: [-12, 0.3, -2.5], max: [12, 2.6, 8], rise: 0.6, size: 0.05, color: 0xfff2c8, speed: 0.05, seed: 31 }, 0.45);   /* pollen and dust drifting in the sun */
   const table = goldTable(1.25);
   table.position.set(POOL[0], WATER - 1.4, POOL[1]);
   table.visible = false;
@@ -312,12 +368,12 @@ function river() {
   Q.films.noon = film(1);
   Q.films.end = film(0.6);
   Q.enter = (stage) => { if (stage === 11 || stage === 13) noon(0.35, 0); for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, 0); };
-  /* people: Mass Clarence by his canoe, Shanice on the beach, a woman washing at the far rock, a boy fishing from the rocks */
+  /* people: Mass Clarence by his boat, Shanice on the beach, a woman washing at the far rock, a boy fishing from the rocks */
   person(Q, "clarence", "clarence", -2.0, 0.9, face(-2.0, 0.9, -8, 5), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "paddle" });
-  person(Q, "shanice", "shanice", -6.4, 3.4, face(-6.4, 3.4, -11, 6), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["Idle"], react: ["LookAround", "Point"], every: [4, 8] });
-  crowd(Q, "gt_maid", 11.9, -0.9, Math.PI, { kind: "watch", at: [11.9, -8], idles: ["Idle"], react: [], every: [20, 30] });
-  crowd(Q, "aj_dee04", 12.5, 1.0, face(12.5, 1.0, 10.4, -0.3), { kind: "work", clips: ["PickUp", "Idle", "WipeSweat"], work: [5, 9], face: [10.4, -0.3] });
-  Q.keepOff = [{ at: [POOL[0], 0.4], r: 1.0 }, { at: [12.5, 1.0], r: 0.9 }, { pts: [[-11, 6], [-3, 3]], w: 1.2 }];
+  person(Q, "shanice", "shanice", -6.4, 3.4, face(-6.4, 3.4, -11, 6), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["Idle"], react: ["LookAround", "HeadTurn"], every: [4, 8] });
+  crowd(Q, "gt_maid", 11.9, -0.9, Math.PI, { kind: "watch", at: [11.9, -8], idles: ["Idle"], react: [], every: [20, 30] }, { offWall: true });   /* she stands on her rock in the river: in the water by the tale, not lost in a wall */
+  crowd(Q, "aj_dee04", 13.1, 1.7, face(13.1, 1.7, 11.7, 0.5), { kind: "work", clips: ["PickUp", "Idle", "WipeSweat"], work: [5, 9], face: [10.4, -0.3] });
+  Q.keepOff = [{ at: [POOL[0], 0.4], r: 1.0 }, { at: [9.6, 1.6], r: 0.9 }, { pts: [[-11, 6], [-3, 3]], w: 1.2 }];   /* the spot you look at the maid's rock from */
   return Q;
 }
 
@@ -417,8 +473,8 @@ function shedBuild() {
   roof.rotation.x = -0.1;
   /* the trestle the yoke rests on, and a second yoke hung on the back wall */
   const tr = grp(g, -1.35, 0, 0.9);
-  box(0.9, 0.06, 0.24, oak, 0, 0.89, 0, tr);
-  for (const s of [-1, 1]) for (const t of [-1, 1]) { const l = box(0.05, 0.92, 0.05, oak, s * 0.38, 0.45, t * 0.08, tr); l.rotation.z = s * 0.12; }
+  box(0.44, 0.06, 0.24, oak, 0, 0.89, 0, tr);   /* short, so the yoke's bows hang clear either side of it */
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { const l = box(0.05, 0.92, 0.05, oak, s * 0.17, 0.45, t * 0.08, tr); l.rotation.z = s * 0.12; }
   const hung = P.yoke();
   hung.position.set(-0.6, 1.6, -1.4);
   hung.rotation.x = Math.PI / 2;
@@ -475,9 +531,10 @@ function farm() {
   box(1.3, 0.04, 0.4, waterMaterial({ color: 0x5a7a6a, deep: 0x3a5a4a, repeat: [1, 1] }), 0, 0.37, 0, trough);
   solid1(Q, trough, 3.7, -4.7, 1.4, 0.5);
   const oxA = bull(0x7a5234, "stand", 3), oxB = bull(0xa8845a, "stand", 4);
-  add(Q, oxA, 1.4, -3.2, 0, 0);
-  add(Q, oxB, 2.6, -3.2, 0, 0);
+  add(Q, oxA, 1.4, -3.4, 0, -Math.PI / 2);   /* side by side, facing the yard, ready for the yoke on their necks */
+  add(Q, oxB, 2.6, -3.4, 0, -Math.PI / 2);
   wall(Q, 2.0, -3.4, 2.4, 3.0);
+  Q.walls.push([PEN[0], PEN[1], 0.8, PEN[3] - 0.1]);   /* the rest of the pen, left of the oxen: inside the rails, not a pocket to walk into */
   /* trees, bananas, a cart by the house, hens, a dog */
   add(Q, mangoTree(8, 6), -1.5, -8.0); wall(Q, -1.5, -8.0, 1.2, 1.2);
   add(Q, breadfruit(8, 4), -11.6, 2.4); wall(Q, -11.6, 2.4, 1.0, 1.0);
@@ -485,15 +542,17 @@ function farm() {
   for (let i = 0; i < 9; i++) add(Q, banana(i + 2, i % 3 === 0), 9.8 + (i % 3) * 1.4, 5.0 + Math.floor(i / 3) * 1.3);
   Q.walls.push([9.2, 4.4, 13, 8.4]);
   const c = cart(2.4, 1.3);
-  solid1(Q, c, -2.9, -6.2, 2.6, 1.5, 0.2);
-  for (const [x, z, ry] of [[-3.2, -5.0, 0.4], [-2.6, -4.8, 1.3]]) add(Q, sack(), x, z, 0, ry);
-  wall(Q, -2.9, -4.9, 1.2, 0.8);
+  solid1(Q, c, -2.0, -6.0, 2.6, 1.5, Math.PI / 2 + 0.1);   /* end-on beside the cottage's water tank, clear of it */
+  for (const [x, z, ry] of [[-2.45, -7.95, 0.4], [-2.35, -7.35, 1.3]]) add(Q, sack(), x, z, 0, ry);   /* sacks of feed in the corner behind the cart */
+  wall(Q, -2.6, -7.9, 1.6, 1.4);
   for (let i = 0; i < 5; i++) { const h = hen(i + 1); h.userData.noBatch = true; add(Q, h, -5 + (i % 3) * 0.9, -0.6 + Math.floor(i / 3) * 0.8, 0, i); }
   const dog = yardDog({ points: [[-6, 1.2], [-3.5, 2.6], [-5.2, 3.4]], seed: 5 });
   Q.group.add(dog);
   Q.tickers.push((t, dt) => dog.userData.tick?.(t, dt));
   ringOfTrees(Q, 26, 18, 44, 0, 0, 7, (x, z) => z > 6 && Math.abs(x) < 6);
   flowerField(Q.group, [-12, 0.5, -4, 7.5], 30, { seed: 6 });
+  air(Q, { n: 60, min: [-5, 0.2, -6], max: [7, 2.4, 1], rise: 0.5, size: 0.05, color: 0xfff0c8, speed: 0.04, seed: 32 }, 0.4);   /* dust hanging in the yard light */
+  air(Q, { n: 30, min: [0.6, 0.0, -4.6], max: [3.4, 0.35, -2.2], rise: 0.4, size: 0.18, color: 0xc8a878, speed: 0.04, seed: 33 }, 0.22);   /* dust stirred under the oxen in the pen */
   /* looks: the yoke on the trestle lifts and turns to show its two neck bows; the chain swings on its beam */
   Q.reveal.yokelook = (k) => {
     const y = Q.items.yoke;
@@ -504,8 +563,8 @@ function farm() {
   };
   Q.reveal.chain = (k) => { const u = +k < 1 ? Math.sin(+k * Math.PI * 3) * (1 - +k) : 0; chain.rotation.z = u * 0.12; };
   person(Q, "rupert", "rupert", 3.4, -0.2, face(3.4, -0.2, 0, 6), { kind: "watch", at: [0, 6], idles: ["IdleM"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "stick" });
-  crowd(Q, "man2025", -4.4, -2.6, face(-4.4, -2.6, -2.9, -6.2), { kind: "work", clips: ["IdleM", "PullRope"], work: [5, 9], face: [-2.9, -6.2] });
-  Q.keepOff = [{ at: [7.15, -2.7], r: 0.8 }, { at: [9.4, -2.4], r: 0.8 }, { at: [2.0, -0.2], r: 0.9 }];
+  crowd(Q, "man2025", -2.2, -3.6, face(-2.2, -3.6, -2.0, -6.0), { kind: "work", clips: ["IdleM", "WipeSweat", "LookAround"], work: [5, 9], face: [-2.0, -6.0] });
+  Q.keepOff = [{ at: [7.15, -2.7], r: 0.8 }, { at: [9.4, -2.4], r: 0.8 }, { at: [2.0, -0.9], r: 0.9 }];
   return Q;
 }
 const S_placed = (Q) => Q.items.yoke && Q.items.yoke.position.distanceTo(new THREE.Vector3(TASKS.yoke.start[0], TASKS.yoke.start[1], TASKS.yoke.start[2])) > 0.6;
@@ -562,6 +621,8 @@ function hole() {
   for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, r = HR * 0.98, L = 1.0 + (i % 5) * 0.45, v = plane(0.12 + (i % 3) * 0.08, L, vineM, HC[0] + Math.cos(a) * r, -L / 2, HC[1] + Math.sin(a) * r, Q.group); v.rotation.y = -a + Math.PI / 2; }
   /* keep off the hole: a ring of short walls just outside the rim */
   for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, r = HR + 0.55; wall(Q, HC[0] + Math.cos(a) * r, HC[1] + Math.sin(a) * r, 1.6, 1.6); }
+  wall(Q, HC[0], HC[1], HR * 1.42, HR * 1.42);   /* the water itself, inside the ring */
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = HR - 0.7; wall(Q, HC[0] + Math.cos(a) * r, HC[1] + Math.sin(a) * r, 1.6, 1.6); }   /* and its edge, between that and the rim ring */
   /* the forest round the clearing: tall dark trees, bushes, a cotton tree */
   add(Q, cottonTree(15, 9), -7.6, -6.8);
   ringOfTrees(Q, 40, 10, 30, 0, 0, 11, (x, z) => z > 9 && Math.abs(x) < 3);
@@ -573,8 +634,12 @@ function hole() {
   firePool(fire, { intensity: 3.0, distance: 10, colour: 0xff9a4e, y: 0.5 });
   wall(Q, 4.2, 6.0, 1.0, 1.0);
   Q.tickers.push((t) => fire.userData.tick?.(t));
+  air(Q, { n: 40, min: [3.9, 0.45, 5.7], max: [4.5, 0.7, 6.3], rise: 2.4, size: 0.05, color: 0xffa040, speed: 0.35, seed: 34 }, 0.9);   /* sparks going up off the fire */
   for (const [x, z, ry] of [[5.6, 5.0, 0.6], [2.7, 6.8, -0.4]]) { const lg = cyl(0.2, 0.22, 1.5, solid(0x5a4030, 0.95), 0, 0.2, 0, grp(), 10); lg.rotation.z = Math.PI / 2; solid1(Q, lg.parent, x, z, 1.5, 0.5, ry); }
-  add(Q, rock(0.32, 3), -5.4, 6.1);
+  const flat = grp();   /* the flat stone the lantern stands on */
+  const fs = cyl(0.25, 0.31, 0.16, solid(0x7a746a, 0.95), 0, 0.08, 0, flat, 14);
+  { const pp = fs.geometry.attributes.position; for (let i = 0; i < pp.count; i++) { const a = Math.atan2(pp.getZ(i), pp.getX(i)), k = 1 + 0.08 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 7); pp.setX(i, pp.getX(i) * k); pp.setZ(i, pp.getZ(i) * k * 0.82); } fs.geometry.computeVertexNormals(); }   /* a worn, uneven stone, not a cut slab */
+  add(Q, flat, -5.0, 6.2);
   const post = grp();
   cyl(0.06, 0.07, 1.45, solid(0x6a5038, 0.95), 0, 0.72, 0, post, 8);
   box(0.24, 0.04, 0.04, IRON, 0.08, 1.4, 0, post);
@@ -621,10 +686,10 @@ function hole() {
   /* people: Miss Pearl by the fire, Shanice beside her; the Spaniards and the guard only in the tale */
   person(Q, "pearl", "pearl", 3.0, 4.9, face(3.0, 4.9, 0, 7.2), { kind: "watch", at: [0, 7.2], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
   person(Q, "shanice", "shanice", 5.5, 4.4, face(5.5, 4.4, 4.2, 6.0), { kind: "watch", at: [4.2, 6.0], idles: ["Idle"], react: ["LookAround", "HeadTurn"], every: [4, 8] });
-  crowd(Q, "xa_mendez", 0.6, -8.9, 0.0, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
-  crowd(Q, "xa_sailor_c", -1.4, -8.6, 0.25, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
-  crowd(Q, "xa_sailor2", 2.4, -8.4, -0.3, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
-  crowd(Q, "xa_sailor", -4.9, -5.4, face(-4.9, -5.4, 0, -3.4), { kind: "watch", at: [0, -3.4], idles: ["IdleM"], react: [], every: [20, 30] });
+  crowd(Q, "xa_mendez", 0.7, -9.7, 0.0, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
+  crowd(Q, "xa_sailor_c", -1.6, -9.5, 0.25, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
+  crowd(Q, "xa_sailor2", 2.7, -9.1, -0.3, { kind: "watch", at: [0, -3.4], react: ["HeadTurn"], every: [5, 9] });
+  crowd(Q, "xa_sailor", -6.2, -2.6, face(-6.2, -2.6, 0, -3.4), { kind: "watch", at: [0, -3.4], idles: ["IdleM"], react: [], every: [20, 30] });
   Q.keepOff = [{ at: [0, 3.4], r: 0.9 }, { at: [-3.4, 2.9], r: 0.7 }, { pts: [[0, 7.2], [0, 3.6]], w: 1.0 }];
   return Q;
 }
@@ -636,7 +701,9 @@ const RISE = [3.2, -9.2],
   BW = -0.42,
   COLS = [-2.4, 2.4],
   ROW0 = 2.2,
-  ROWD = 2.7;
+  ROWD = 3.0,
+  YOKE_Y = 1.27,
+  YOKE_Z = 1.0;
 function bank() {
   const Q = base("bank", [-16, -3.3, 16, 19], [-12.0, 9.0, -0.83]);
   Q.floor = "grass";
@@ -661,7 +728,17 @@ function bank() {
   /* across the water: a far bank of bamboo and guango, a great house far up on its hill, wooded hills, cane on the slopes */
   const fb = plane(260, 60, new THREE.MeshStandardMaterial({ map: groundTex("grass", [60, 14], [100, 112, 60]), roughness: 1 }), 0, 0.5, -48, Q.group);
   fb.rotation.x = -Math.PI / 2 + 0.1;
-  for (let i = 0; i < 16; i++) add(Q, far(i % 3 ? bamboo(i + 21) : tree(9 + (i % 4), i + 40, 0.1)), -42 + i * 5.6, -21 - (i % 3) * 1.5, 0.4, i);
+  {   /* the far bank's wood: bamboo clumps, guango and scrub at uneven gaps and depths, never a row */
+    const rr = (k) => { const v = Math.sin(k * 57.3 + 71.1) * 43758.5453; return v - Math.floor(v); };
+    let x = -44, i = 0;
+    while (x < 44) {
+      const k = rr(i), o = k < 0.45 ? bamboo(i + 21) : k < 0.75 ? tree(7 + rr(i + 0.3) * 4, i + 40, 0.1) : bush(i + 70, 1.8 + rr(i + 0.5) * 1.6);
+      o.scale.setScalar(0.8 + rr(i + 0.7) * 0.45);
+      add(Q, far(o), x, -20 - rr(i + 0.9) * 4.5, 0.4, rr(i + 1.1) * 6.28);
+      x += rr(i + 1.3) < 0.18 ? 6 + rr(i + 1.5) * 6 : 1.6 + rr(i + 1.7) * 3.6;
+      i++;
+    }
+  }
   const gh = far(grp());
   box(14, 5.5, 9, solid(0xece4d0, 0.9), 0, 2.75, 0, gh);
   const ghRoof = W.hipRoof(14, 9, 3.2, 0.6);
@@ -682,35 +759,57 @@ function bank() {
   for (let r = 0; r < 6; r++) for (const cx of COLS) {
     const z = ROW0 + r * ROWD;
     for (const s of [-0.6, 0.6]) { const b = bull(tints[(r * 2 + (cx > 0 ? 1 : 0) + (s > 0 ? 3 : 0)) % tints.length], "stand", r * 4 + (cx > 0 ? 2 : 0) + (s > 0 ? 1 : 0) + 10); add(Q, b, cx + s, z, 0, -Math.PI / 2); oxen.push({ b, x: cx + s, z }); }
-    const y = P.yoke();
-    y.position.set(cx, 1.25, z + 0.95);
+    const y = P.yoke(0.6);
+    y.position.set(cx, YOKE_Y, z + YOKE_Z);   /* on top of the necks, just ahead of the shoulders (measured on the bull's mesh: the neck is narrowest 1.0 m ahead, top 1.26 m, half 0.18 m wide, between the hump and the horns) */
     y.traverse((n) => (n.userData.noBatch = true));
     Q.group.add(y);
-    oxen.push({ b: y, x: cx, z: z + 0.95, yoke: true });
+    oxen.push({ b: y, x: cx, z: z + YOKE_Z, yoke: true });
   }
-  Q.walls.push([COLS[0] - 1.4, ROW0 - 1.4, COLS[0] + 1.4, ROW0 + 5 * ROWD + 1.6], [COLS[1] - 1.4, ROW0 - 1.4, COLS[1] + 1.4, ROW0 + 5 * ROWD + 1.6]);
-  /* the chain: a line of iron links from the last pair down the bank and into the water, a rope from each yoke to it */
-  const N = 220, links = new THREE.InstancedMesh(new THREE.TorusGeometry(0.06, 0.016, 5, 10), IRON, N), o = new THREE.Object3D();
+  Q.walls.push([COLS[0] - 1.0, ROW0 - 1.1, COLS[0] + 1.0, ROW0 + 5 * ROWD + 1.7], [COLS[1] - 1.0, ROW0 - 1.1, COLS[1] + 1.0, ROW0 + 5 * ROWD + 1.7]);   /* each pair is 1.9 m across, horn tip to horn tip */
+  /* the chains, rigged as a team is: in each column a chain runs between the two oxen of every pair, through the ring under each yoke, sagging
+     between pairs; below the last pair the two chains meet at a ring on the bank, and one chain runs on from there down into the water to the table */
+  const N = 260, links = new THREE.InstancedMesh(new THREE.TorusGeometry(0.06, 0.016, 5, 10), IRON, N), o = new THREE.Object3D();
   links.userData.noBatch = links.userData.noAudit = true;
   links.frustumCulled = false;
   Q.group.add(links);
-  const ties = [];
-  for (let r = 0; r < 6; r++) for (const cx of COLS) { const tie = unit(0.02, ROPE); tie.userData.noBatch = tie.userData.noAudit = true; Q.group.add(tie); ties.push({ tie, cx, z: ROW0 + r * ROWD + 0.95 }); }
-  wall(Q, 0, ROW0 + 2.5 * ROWD, 0.5, 6 * ROWD);
+  wall(Q, 0, -1.6, 0.5, 3.6);   /* the meeting ring and the chain on down the bank */
   let pull = 0, tight = 0;   /* pull: metres the whole train is dragged toward the river; tight: how straight the chain runs (0 slack) */
-  const chainAt = (u) => {   /* u from 0 (the far end, among the oxen) to 1 (in the water at the table) */
-    const zTop = ROW0 + 5 * ROWD + 1.2 - pull;
-    const A = [0, 0.35, zTop], B = [0, 0.3, -3.5], C = [RISE[0], BW - 0.2, RISE[1]];
-    const k = (zTop - B[2]) / ((zTop - B[2]) + Math.hypot(C[0] - B[0], C[2] - B[2]));
-    if (u < k) { const v = u / k; return [0, A[1] + (B[1] - A[1]) * v - (1 - tight) * 0.25 * Math.sin(v * Math.PI), A[2] + (B[2] - A[2]) * v]; }
-    const v = (u - k) / (1 - k);
-    return [B[0] + (C[0] - B[0]) * v, B[1] + (C[1] - B[1]) * v - 0.6 * Math.sin(v * Math.PI) * (1 - tight * 0.7), B[2] + (C[2] - B[2]) * v];
+  const RING = YOKE_Y - 0.06, J = [0, 0.32, -1.6], C = [RISE[0], BW - 0.2, RISE[1]];
+  const column = (cx) => {   /* the points of one column's chain, from the far pair down to the meeting ring */
+    const pts = [];
+    for (let r = 5; r >= 0; r--) {
+      const zr = ROW0 + r * ROWD + YOKE_Z - pull;
+      pts.push(new THREE.Vector3(cx, RING, zr));
+      pts.push(new THREE.Vector3(cx, RING - 0.12 - (1 - tight) * 0.35, zr - ROWD / 2));   /* the sag between one pair and the next */
+    }
+    pts.pop();
+    pts.push(new THREE.Vector3(cx, 0.75 - tight * 0.2, ROW0 - 1.0 - pull * 0.5), new THREE.Vector3(cx * 0.35, 0.4, -0.6 - pull * 0.3), new THREE.Vector3(J[0], J[1], J[2] - pull * 0.2));
+    return new THREE.CatmullRomCurve3(pts);
   };
+  const tail = () => {   /* the one chain from the meeting ring down the bank and into the water */
+    const j = new THREE.Vector3(J[0], J[1], J[2] - pull * 0.2), b = new THREE.Vector3(0.6, 0.2, -3.6), c = new THREE.Vector3(C[0], C[1], C[2]);
+    const mid = b.clone().lerp(c, 0.5);
+    mid.y -= 0.6 * (1 - tight * 0.7);
+    return new THREE.CatmullRomCurve3([j, b, mid, c]);
+  };
+  const SPLIT = [0, 100, 200, N];   /* links per piece: two columns, then the run to the water */
   const layChain = () => {
-    for (let i = 0; i < N; i++) { const p = chainAt(i / (N - 1)), q = chainAt(Math.min(1, (i + 1) / (N - 1))); o.position.set(p[0], p[1], p[2]); o.lookAt(q[0], q[1], q[2]); o.rotateZ(i % 2 ? Math.PI / 2 : 0); o.rotateY(Math.PI / 2); o.scale.set(1.5, 1, 1); o.updateMatrix(); links.setMatrixAt(i, o.matrix); }
+    const curves = [column(COLS[0]), column(COLS[1]), tail()];
+    curves.forEach((cv3, ci) => {
+      const a0 = SPLIT[ci], n = SPLIT[ci + 1] - a0;
+      for (let k = 0; k < n; k++) {
+        const u = k / (n - 1), p = cv3.getPointAt(u), q = cv3.getPointAt(Math.min(1, u + 1 / (n - 1) + 1e-4));
+        o.position.copy(p);
+        o.lookAt(q);
+        o.rotateZ(k % 2 ? Math.PI / 2 : 0);
+        o.rotateY(Math.PI / 2);
+        o.scale.set(1.5, 1, 1);
+        o.updateMatrix();
+        links.setMatrixAt(a0 + k, o.matrix);
+      }
+    });
     links.instanceMatrix.needsUpdate = true;
-    for (const { tie, cx, z } of ties) stretch(tie, [cx, 1.2, z - pull], [0, 0.4, z - pull + 0.4]);
-    for (const ox of oxen) { ox.b.position.z = ox.z - pull; }
+    for (const ox of oxen) ox.b.position.z = ox.z - pull;
   };
   layChain();
   /* the noon effects and the table */
@@ -722,6 +821,8 @@ function bank() {
   const glints = motes(Q.group, { n: 160, min: [RISE[0] - 2, BW + 0.1, RISE[1] - 2], max: [RISE[0] + 2, BW + 1.6, RISE[1] + 2], rise: 2.6, size: 0.12, speed: 0.15, seed: 21 });
   const drips = motes(Q.group, { n: 90, min: [RISE[0] - 1.3, BW + 0.2, RISE[1] - 1.3], max: [RISE[0] + 1.3, BW + 1.4, RISE[1] + 1.3], rise: -1.2, size: 0.07, color: 0xe8f8ff, speed: 0.9, seed: 23 });
   const halo = glowDisc(Q.group, { x: RISE[0], y: BW + 0.05, z: RISE[1], r: 4 });
+  air(Q, { n: 90, min: [-10, 0.3, -3], max: [8, 3, 18], rise: 0.6, size: 0.05, color: 0xffe0a0, speed: 0.04, seed: 35 }, 0.5);   /* gold dust in the tale-light */
+  const hoofDust = COLS.map((cx, i) => air(Q, { n: 70, min: [cx - 1.2, 0.0, ROW0 - 1.2], max: [cx + 1.2, 0.4, ROW0 + 5 * ROWD + 1.6], rise: 0.5, size: 0.22, color: 0xb89a6a, speed: 0.08, seed: 36 + i }, 0));   /* dust round the hooves, thicker as the team strains */
   /* the count: a small gold number over each pair, one after the other */
   const nums = [];
   for (let r = 0; r < 6; r++) for (const cx of COLS) {
@@ -749,6 +850,7 @@ function bank() {
     table.position.y = BW - 2.4 + tableT * 2.95;
     table.rotation.y = t * 0.12;
     table.userData.mat.emissiveIntensity = 0.25 + riseK * 0.45;
+    for (const d of hoofDust) d.set(t, 0.12 + tight * 0.3);
   };
   Q.tickers.push(pose);
   Q.reveal.noonwater = (k) => { noonK = span(k, 0, 0.8); };
@@ -848,6 +950,9 @@ function library() {
     sky.rotation.y = -Math.PI / 2;
   }
   add(Q, W.makeDoor({ w: 1.6, h: 2.3, kind: "four", leaves: 2, color: 0x6a4a30, frame: 0xf2ece0, handle: "knob" }), 0, Z - 0.21, 0, Math.PI);
+  const beams = lightShafts(Q.group, { spots: [[X - 0.3, -2.6, 0.9], [X - 0.3, 0, 0.9], [X - 0.3, 2.6, 0.9]], top: 2.4, bottom: 0.02, lean: [-2.2, 0.3], seed: 7 });
+  Q.tickers.push((t) => beams.set(t, 0.22));   /* daylight slanting in through the jalousies */
+  air(Q, { n: 80, min: [X - 3, 0.8, -3.6], max: [X - 0.4, 2.6, 3.6], rise: 0.3, size: 0.035, color: 0xfff4dc, speed: 0.03, seed: 38 }, 0.5);   /* dust turning in that light */
   /* bookcases on the back wall and the left wall */
   for (const x of [-0.2, 2.3]) { add(Q, bookcase(2.4), x, -Z + 0.42); }
   Q.walls.push([-1.5, -Z, 3.6, -Z + 0.65]);
@@ -887,6 +992,7 @@ function library() {
   const map = jamaicaMap();
   map.position.set(-X + 0.23, 1.7, 0);
   map.rotation.y = Math.PI / 2;
+  map.userData.fixed = true;   /* hung on the wall */
   Q.group.add(map);
   Q.reveal.map = (k) => map.userData.pins.forEach((p, i) => p.scale.setScalar(Math.max(0.001, span(k, 0.15 + i * 0.18, 0.3 + i * 0.18))));
   /* the notice board with the newspaper cutting */
@@ -897,8 +1003,9 @@ function library() {
   for (const [x, y, c] of [[-0.5, 0.2, 0xf4e4a0], [-0.45, -0.25, 0xd8e8f4], [0.55, 0.25, 0xf4d0d0]]) plane(0.3, 0.32, solid(c, 0.95), x, y, 0.006, nb);
   nb.position.set(4.6, 1.65, -Z + 0.23);
   nb.traverse((n) => (n.userData.noBatch = true));
+  nb.userData.fixed = true;   /* the board is on the wall, the cutting pinned to it */
   Q.group.add(nb);
-  Q.reveal.cutting = (k) => { cut.rotation.z = 0.08 * span(k, 0, 0.5); cut.position.z = 0.02 + 0.06 * span(k, 0, 0.5); };
+  Q.reveal.cutting = (k) => { cut.rotation.z = 0.08 * span(k, 0, 0.5); cut.position.z = 0.02 + 0.012 * span(k, 0, 0.5);   /* lifts a little at its pin, still on the board */ };
   /* a ceiling fan, turning slowly, and two long lights */
   const fan = grp(Q.group, 0, H - 0.05, 0.4);
   cyl(0.015, 0.015, 0.4, solid(0x2a2a2a, 0.5), 0, -0.2, 0, fan, 6);

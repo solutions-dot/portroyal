@@ -286,7 +286,7 @@ export async function dev(A) {
   }
   const test = q.get("test");
   /* every clip a body plays anywhere in the game: idles, work, reactions, walks, chats, seats, and the talk clips the story uses */
-  const SHIPPED = new Set(ANIM_CLIPS);
+  const SHIPPED = new Set(Array.isArray(ANIM_CLIPS) ? ANIM_CLIPS : [...(ANIM_CLIPS.start || []), ...(ANIM_CLIPS.later || [])]);   /* the list is split into what loads first and what loads later */
   function playedClips(base) {
     const out = new Set();
     for (const Q of Object.values(worlds))
@@ -308,7 +308,7 @@ export async function dev(A) {
   }
   if (["audit", "collision", "seating"].includes(test))
     for (const Q of Object.values(worlds)) {
-      const pp = (n) => ({ id: n.id, x: n.x, z: n.z, m: n.m, anim: n.m.userData.seatAnchor ? "SitIdle" : "Idle", ground: n.m.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0,   /* someone seated on a raised floor (the judge on the bench) stands on that floor */ h: 1.75 * (n.scale || 1), r: (n.scale || 1) < 0.9 ? 0.2 : 0.25, path: n.amb?.spec?.pts || (n.amb?.spec?.from ? [n.amb.spec.from, n.amb.spec.to] : null) });
+      const pp = (n) => ({ id: n.id, x: n.x, z: n.z, m: n.m, offWall: n.offWall || n.spec?.offWall, anim: n.m.userData.seatAnchor ? "SitIdle" : "Idle", ground: n.m.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0,   /* someone seated on a raised floor (the judge on the bench) stands on that floor */ h: 1.75 * (n.scale || 1), r: (n.scale || 1) < 0.9 ? 0.2 : 0.25, path: n.amb?.spec?.pts || (n.amb?.spec?.from ? [n.amb.spec.from, n.amb.spec.to] : null) });
       const r = auditPlace({
         passage: false, props: false,   /* run below with this game's own look and task spots */
         id: Q.id,
