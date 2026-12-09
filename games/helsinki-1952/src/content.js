@@ -84,7 +84,7 @@ export const TALK_LINES = {
     { who: 'Mr Clarke', text: 'Then you are part of the story. Go and see the finish.', mood: 'yes' },
   ],
 };
-export const FLAVOUR = Object.fromEntries(Object.keys(CAST).map((k) => [k, [{ who: CAST[k].who, text: 'Good luck today.', mood: 'calm' }]]));
+export const FLAVOUR = Object.fromEntries(Object.keys(CAST).map((k) => [k, ['Good luck today.']]));
 
 /* the story steps. Chapter k has stages k0.. : a talk, a look (a close-up with sound), a film. Races are cinematics, never a skill game (owner, 9 December 2026). */
 export const STEPS = {
@@ -185,7 +185,7 @@ export const FILMS = {
 for (const F of Object.values(FILMS)) F.duration = Math.round(F.shots.reduce((n, sh) => n + Math.max((sh.run[1] - sh.run[0]) * F.secs, sh.say.length * 2.6) + 1.2, 0));
 
 /* Characters with no recording yet (owner, 9 December 2026: narration first, characters later). Their lines stay silent and show as text; tests/voice-coverage.mjs skips these names. Take a name out when its voice is recorded. */
-export const SILENT = ['Mr Bennett', 'Lloyd', 'Mr Hollis', 'Mr Pryce', 'Arthur Wint', 'Leslie Laing', 'Herb McKenley', 'George Rhoden', 'Aarne', 'Jada', 'Mr Clarke'];
+export const SILENT = [];   /* nobody is silent now: every person has a voice (owner, 9 December 2026, tools/audio/helsinki-1952-cast.mjs) */
 export const GAME = { id: 'helsinki-1952', fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
 export const CHAPTERS = [
   { id: 'roads', name: 'Four Roads to the Track', year: '1930s', first: 10, last: 13, caption: 'A school ground · Jamaica', intro: 'A school sports day, and a start line in the red earth.' },
