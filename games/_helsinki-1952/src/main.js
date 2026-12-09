@@ -30,7 +30,7 @@ import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/a
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { flowTest } from '../../../engine/story.js';
 import { sharedVoice } from '../../../engine/filmvoice.js';
-import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
+import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
@@ -445,6 +445,30 @@ async function devTests() {
       if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
       scene.remove(m);
     }
+  }
+  if (test === 'layout') {   /* the shared layout check (docs/TESTING.md, section 5), the same states as Kendal's: no two visible things overlap, nothing cut off or off the screen. Run at several window sizes. */
+    const W = innerWidth, Hh = innerHeight, bad = []; const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
+    begin(); setCast(1); setStage(10);
+    const IDS = ['goal', 'topr', 'talk', 'hint', 'toast', 'sub', 'dialogue', 'place', 'hold', 'nudge'];
+    const rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width < 2 || r.height < 2 ? null : { id, e, r }; };
+    const check = (name) => {
+      const L = [...IDS, 'cinner'].map(rect).filter(Boolean);
+      for (const a of L) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) bad.push(`${W}x${Hh} ${name}: ${a.id} is off the screen`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') bad.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) bad.push(`${W}x${Hh} ${name}: ${L[i].id} overlaps ${L[j].id} by ${ox | 0}x${oy | 0}`); }
+    };
+    const reset = () => { closeAll(); for (const id of ['talk', 'toast', 'nudge', 'holdwrap']) $(id).hidden = true; $('hint').hidden = true; cineBars(false); document.body.classList.remove('subbing', 'talking'); $('sub').textContent = ''; $('sub').classList.add('dim'); };
+    const settle = () => new Promise((r) => setTimeout(r, 700));
+    const sub = (t) => { $('sub').textContent = t; $('sub').classList.remove('dim'); };
+    const LONG = 'The whole school is round the ground. Lloyd crouches at the line, with bare feet and borrowed spikes, and the race begins.';
+    reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; showHint(); toast('Loaded 2 of 3'); await settle(); check('play: goal, talk, hint, toast');
+    reset(); showGoal(true); sub(LONG); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; showHint(); await settle(); check('narration without bars');
+    reset(); cineBars(true); sub(LONG); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('narration inside the bars');
+    reset(); showGoal(true); document.body.classList.add('talking'); dialogue('Mr Bennett', ['Lloyd runs barefoot, and he has never lost a race on this ground, not once in two years.'], () => {}, () => {}); await settle(); check('dialogue');
+    reset(); card('Chapter 1 is done', ['Four roads lead to one track.'], [['Go on', () => {}]]); await settle(); check('card');
+    reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; await settle();
+    $('jbtn').click(); await settle(); for (const id of ['jtitle', 'jclose']) { const e = $(id), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !$('journal').contains(t)) bad.push(`${W}x${Hh} journal panel in play: ${id} is covered by ${t ? (t.id || t.className || t.tagName) : 'nothing'}`); }
+    closeAll();
+    out.push(...(bad.length ? bad : [W + 'x' + Hh + ': no layout problems'])); n += bad.length;
   }
   const el = $('autolog'); el.hidden = false; el.textContent = out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
 }
