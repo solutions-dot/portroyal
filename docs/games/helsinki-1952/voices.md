@@ -1,6 +1,6 @@
 # Gold in Helsinki, 1952: who needs a voice
 
-The Narrator is already recorded. These eleven speaking people are not voiced yet and show their lines on screen only (`SILENT` in `games/helsinki-1952/src/content.js`). The owner picks the voices (9 December 2026). The count is lines in the game now; each line is one short sentence.
+The Narrator is recorded, and the owner picked the voices below (9 December 2026); all of them are now recorded (`tools/audio/helsinki-1952-cast.mjs`, `SILENT` is empty). Picks: Mr Bennett Jr cat, Lloyd Aiden, Mr Hollis Rupert (British), Mr Pryce Jimmy Cliff, Arthur Wint Bob Marley, Leslie Laing Don topping, Herb McKenley and George Rhoden generic male voices, Aarne Corey (young adult, no child or Finnish voice in the library), Jada Amira, Mr Clarke Sizzla. Not yet listened to by a person. The count is lines in the game now; each line is one short sentence.
 
 | # | Character | Real or fictional | Age in the story | Who they are | Place and time | Lines |
 |---|---|---|---|---|---|---|

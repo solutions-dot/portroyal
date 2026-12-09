@@ -10,7 +10,7 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 ## Build status (9 December 2026)
 
-**Playable first build in `games/helsinki-1952/`, on the menu since 9 December 2026 at the owner's word ("get this on main and on the main menu to test, we can fix as we go on"), with a thumbnail and narration. Characters are not voiced yet.** Six chapters, nine places (school, Harriers, Wembley, Illinois, Fresno, Eskilstuna, the village, Helsinki stadium, Kingston), five films. Build with `node tools/build.mjs helsinki-1952 --dev`; the dev URL is `?shot=1` (skip the title), `?fast`, `?test=audit|flow|cloth|walkers|skin`, `?auto=N&one`.
+**Playable first build in `games/helsinki-1952/`, on the menu since 9 December 2026 at the owner's word ("get this on main and on the main menu to test, we can fix as we go on"), with a thumbnail, narration and character voices (voiced 9 December 2026, not yet listened to by a person).** Six chapters, nine places (school, Harriers, Wembley, Illinois, Fresno, Eskilstuna, the village, Helsinki stadium, Kingston), five films. Build with `node tools/build.mjs helsinki-1952 --dev`; the dev URL is `?shot=1` (skip the title), `?fast`, `?test=audit|flow|cloth|walkers|skin`, `?auto=N&one`.
 
 | Chapter | Title | Places and what happens |
 |---|---|---|
@@ -105,7 +105,7 @@ Sketchfab leads: `docs/plans/new-games-models.md`. Nothing downloaded fits yet; 
 
 ## Narration and facts (9 December 2026)
 - **Narration is recorded** (69 clips plus 15 shared quiz and end clips in `site/voices/`, balanced to -19 LUFS), made from `tools/audio/helsinki-1952-text.mjs` (it writes `voice-lines.json`; decimals and times are spoken as words, Aarne as "Arne", Eskilstuna as "Eskilstoona"). The title intro is `site/helsinki-1952-intro.mp3`.
-- **Characters are silent** (`SILENT` in `src/content.js`): their lines show on screen with sound off or on. Voices are still to do.
+- **Characters are voiced** (owner's picks, 9 December 2026; `SILENT` in `src/content.js` is now empty). 28 talk lines and 11 "Good luck today." talk-again lines are recorded through Cartesia with the voices in `tools/audio/helsinki-1952-cast.mjs`: Mr Bennett Jr cat, Lloyd Aiden, Mr Hollis Rupert (a British library voice), Mr Pryce Jimmy Cliff, Arthur Wint Bob Marley, Leslie Laing Don topping, Herb McKenley and George Rhoden two generic male voices, Aarne Corey (the library has no child voice and no Finnish accent: a cheerful young adult), Jada Amira, Mr Clarke Sizzla. Every story clip was transcribed and matches its line; Mr Pryce's "Mr Wint needs his towel" first came back as "Mr Wind" and was re-recorded slower. The 11 repeat clips were not transcribed. **No person has listened yet**: listen to every voice, and Aarne above all. The player's own questions (11 lines) stay unvoiced, as in every game.
 - **Facts added for the lint:** McKenley was NCAA 220 and 440 yard champion in 1946 and 1947 (Illinois athletics and the USTFCCCA, in `docs/games/helsinki-1952/places-and-visuals.md`).
 - **Real people:** Wint, Laing, McKenley and Rhoden are real and say only plain, imagined everyday words; the list is `tools/checks/helsinki-1952.json` and the journal page "You, the team helper" says so.
 
