@@ -206,7 +206,7 @@ The owner played chapter 1 on a phone: "It says take newspaper to grandma.. ther
 
 ## Character voices (owner, 9 December 2026)
 
-The owner's own saved Cartesia voices, named by the owner in the chat. `node tools/audio/independence-cast.mjs [--write]` lists and writes every line (`games/independence/voice-cast.json`); clips are `site/voices/c-<sha1 of "who|words">.mp3` with `voices/index.json`, levelled to -19 LUFS (`balance-dir.mjs`) and with lip tracks (`lipsync.mjs`). 110 lines are recorded and `coverage.mjs independence` reports 0 missing.
+The owner's own saved Cartesia voices, named by the owner in the chat. `node tools/audio/independence-cast.mjs [--write]` lists and writes every line (`games/independence/voice-cast.json`); clips are `site/voices/c-<sha1 of "who|words">.mp3` with `voices/index.json`, levelled to -19 LUFS (`balance-dir.mjs`) and with lip tracks (`lipsync.mjs`). 139 lines are recorded and `coverage.mjs independence` reports 0 missing.
 
 | Character | Voice |
 |---|---|
@@ -221,5 +221,9 @@ The owner's own saved Cartesia voices, named by the owner in the chat. `node too
 | Winston | Don topping |
 | Grandpa Trevor | Bob Marley |
 | The Scout leader | Jimmy Cliff |
+| Cliff | Aiden (the same voice as Trevor, the owner's pick) |
+| Mr Gayle | Don topping (the same voice as Winston) |
+| Miss Vera | Old Jamaican lady (the same voice as Grandma Cissie) |
+| Miss Campbell | Jessica (young lady), the owner's own saved voice, described as 18 to 22; the public Jessica voice is the other one in the library |
 
-**The player speaks in this game.** Elsewhere the player is silent; here `drawLine()` in `ui.js` plays "You" lines (key `You|words`), and a line with no clip stays silent. **Not yet cast** (the owner will choose): Cliff, Mr Gayle, Miss Vera, the paper boy, Miss Campbell, and the Narrator for film captions, look lines and cards (the title intro is already recorded). The first five are listed in `SILENT` in `content.js` so the coverage test passes; take a name out of `SILENT` and add it to `V` in the cast tool when its voice is chosen. `tools/audio/coverage.mjs` now skips the repeat lines of anyone in `SILENT`. **Not yet done:** a listen by a person; Uncle Roy and Grandpa Trevor share one voice by the owner's choice.
+**The player speaks in this game.** Elsewhere the player is silent; here `drawLine()` in `ui.js` plays "You" lines (key `You|words`), and a line with no clip stays silent. **Not yet cast** (the owner will choose): the paper boy, and the Narrator for film captions, look lines and cards (the title intro is already recorded). The paper boy is listed in `SILENT` in `content.js` so the coverage test passes; take the name out of `SILENT` and add it to `V` in the cast tool when its voice is chosen. `tools/audio/coverage.mjs` skips the repeat lines of anyone in `SILENT`. **Not yet done:** a listen by a person; Uncle Roy and Grandpa Trevor share one voice, Cliff and Trevor share one, Mr Gayle and Winston share one, and Miss Vera and Grandma Cissie share one, all by the owner's choice.

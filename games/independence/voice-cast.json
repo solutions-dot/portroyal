@@ -310,6 +310,16 @@
   "stem": "c-dcc748e7"
  },
  {
+  "key": "Mr Gayle|Good morning, young man. Out with your mother?",
+  "who": "Mr Gayle",
+  "text": "Good morning, young man. Out with your mother?",
+  "spoken": "Good morning, young man. Out with your mother?",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "excited",
+  "speed": 1.01,
+  "stem": "c-1078e6ce"
+ },
+ {
   "key": "You|What do you hope for, Mr Gayle?",
   "who": "You",
   "text": "What do you hope for, Mr Gayle?",
@@ -318,6 +328,26 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-34f757bb"
+ },
+ {
+  "key": "Mr Gayle|Jamaicans running the banks and the offices.",
+  "who": "Mr Gayle",
+  "text": "Jamaicans running the banks and the offices.",
+  "spoken": "Jamaicans running the banks and the offices.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-0234c32e"
+ },
+ {
+  "key": "Mr Gayle|My pension, and what a loaf will cost.",
+  "who": "Mr Gayle",
+  "text": "My pension, and what a loaf will cost.",
+  "spoken": "My pension, and what a loaf will cost.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-61529d1d"
  },
  {
   "key": "Mum|Come in and sing before the radio finishes.",
@@ -380,6 +410,16 @@
   "stem": "c-b6691999"
  },
  {
+  "key": "Cliff|I have the sheet. Hold it up, I will start.",
+  "who": "Cliff",
+  "text": "I have the sheet. Hold it up, I will start.",
+  "spoken": "I have the sheet. Hold it up, I will start.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-109414ed"
+ },
+ {
   "key": "You|What do you hope for, Cliff?",
   "who": "You",
   "text": "What do you hope for, Cliff?",
@@ -388,6 +428,36 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-7b3829f0"
+ },
+ {
+  "key": "Cliff|To march in front of the whole world.",
+  "who": "Cliff",
+  "text": "To march in front of the whole world.",
+  "spoken": "To march in front of the whole world.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-e5552200"
+ },
+ {
+  "key": "Cliff|That I will do it wrong.",
+  "who": "Cliff",
+  "text": "That I will do it wrong.",
+  "spoken": "That I will do it wrong.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "sad",
+  "speed": 0.98,
+  "stem": "c-d8e3d7e6"
+ },
+ {
+  "key": "Miss Vera|Ah, Roy's boy. You bring the little flag?",
+  "who": "Miss Vera",
+  "text": "Ah, Roy's boy. You bring the little flag?",
+  "spoken": "Ah, Roy's boy. You bring the little flag?",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-4999a876"
  },
  {
   "key": "You|Uncle Roy painted it. Where shall I hang it?",
@@ -400,6 +470,16 @@
   "stem": "c-5d6844dd"
  },
  {
+  "key": "Miss Vera|On the line, with the sheets. Colours and all.",
+  "who": "Miss Vera",
+  "text": "On the line, with the sheets. Colours and all.",
+  "spoken": "On the line, with the sheets. Colours and all.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-9713864d"
+ },
+ {
   "key": "You|What do you hope for, Miss Vera?",
   "who": "You",
   "text": "What do you hope for, Miss Vera?",
@@ -408,6 +488,46 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-5eac995c"
+ },
+ {
+  "key": "Miss Vera|That my grandson passes for a good school.",
+  "who": "Miss Vera",
+  "text": "That my grandson passes for a good school.",
+  "spoken": "That my grandson passes for a good school.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-ada100d4"
+ },
+ {
+  "key": "Miss Vera|That a flag will not put food in the pot.",
+  "who": "Miss Vera",
+  "text": "That a flag will not put food in the pot.",
+  "spoken": "That a flag will not put food in the pot.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-2dd76e61"
+ },
+ {
+  "key": "Miss Vera|But he will wave it. And so will I.",
+  "who": "Miss Vera",
+  "text": "But he will wave it. And so will I.",
+  "spoken": "But he will wave it. And so will I.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-55876f03"
+ },
+ {
+  "key": "Miss Vera|Roy's boy! Come, sit. The whole yard is here.",
+  "who": "Miss Vera",
+  "text": "Roy's boy! Come, sit. The whole yard is here.",
+  "spoken": "Roy's boy! Come, sit. The whole yard is here.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-bae75897"
  },
  {
   "key": "You|Is the fight on the radio?",
@@ -420,6 +540,16 @@
   "stem": "c-41eff2eb"
  },
  {
+  "key": "Miss Vera|Bunny Grant, against the Englishman. Hush now.",
+  "who": "Miss Vera",
+  "text": "Bunny Grant, against the Englishman. Hush now.",
+  "spoken": "Bunny Grant, against the Englishman. Hush now.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-35808a2a"
+ },
+ {
   "key": "You|Who will win?",
   "who": "You",
   "text": "Who will win?",
@@ -428,6 +558,16 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-0f5f2798"
+ },
+ {
+  "key": "Miss Vera|Jamaica. It must. A present for the week.",
+  "who": "Miss Vera",
+  "text": "Jamaica. It must. A present for the week.",
+  "spoken": "Jamaica. It must. A present for the week.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-1a8c3430"
  },
  {
   "key": "Winston|Gran says sit down. I cannot sit down!",
@@ -470,6 +610,16 @@
   "stem": "c-108555ee"
  },
  {
+  "key": "Cliff|You came! Hold these programmes. Do not drop one.",
+  "who": "Cliff",
+  "text": "You came! Hold these programmes. Do not drop one.",
+  "spoken": "You came! Hold these programmes. Do not drop one.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-007140d0"
+ },
+ {
   "key": "You|It is so full, Cliff. Everyone is here.",
   "who": "You",
   "text": "It is so full, Cliff. Everyone is here.",
@@ -478,6 +628,16 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-f1bc0e79"
+ },
+ {
+  "key": "Cliff|Here is your ticket. Do not lose it.",
+  "who": "Cliff",
+  "text": "Here is your ticket. Do not lose it.",
+  "spoken": "Here is your ticket. Do not lose it.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-9302946f"
  },
  {
   "key": "The Scout leader|Cliff's cousin? Good. Bring those to the front.",
@@ -540,6 +700,16 @@
   "stem": "c-28ba9daf"
  },
  {
+  "key": "Miss Campbell|Good morning, Trevor! Line up with your class.",
+  "who": "Miss Campbell",
+  "text": "Good morning, Trevor! Line up with your class.",
+  "spoken": "Good morning, Trevor! Line up with your class.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-ecff0832"
+ },
+ {
   "key": "You|Why are we at school? It is the holidays.",
   "who": "You",
   "text": "Why are we at school? It is the holidays.",
@@ -550,6 +720,16 @@
   "stem": "c-263c355e"
  },
  {
+  "key": "Miss Campbell|Every school in Jamaica is doing this today.",
+  "who": "Miss Campbell",
+  "text": "Every school in Jamaica is doing this today.",
+  "spoken": "Every school in Jamaica is doing this today.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-6237f4db"
+ },
+ {
   "key": "You|What do you hope for, Miss Campbell?",
   "who": "You",
   "text": "What do you hope for, Miss Campbell?",
@@ -558,6 +738,36 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-9a83c0da"
+ },
+ {
+  "key": "Miss Campbell|That every child here stays in school.",
+  "who": "Miss Campbell",
+  "text": "That every child here stays in school.",
+  "spoken": "That every child here stays in school.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-a2af630a"
+ },
+ {
+  "key": "Miss Campbell|Desks, books, chalk. We never have enough.",
+  "who": "Miss Campbell",
+  "text": "Desks, books, chalk. We never have enough.",
+  "spoken": "Desks, books, chalk. We never have enough.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-61900cf8"
+ },
+ {
+  "key": "Miss Campbell|But today we plant a tree. Come, Trevor.",
+  "who": "Miss Campbell",
+  "text": "But today we plant a tree. Come, Trevor.",
+  "spoken": "But today we plant a tree. Come, Trevor.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-a861b93e"
  },
  {
   "key": "Grandma Cissie|Come and sit. Did you hear what Miss Lou said?",
@@ -970,6 +1180,26 @@
   "stem": "c-661480b9"
  },
  {
+  "key": "Cliff|Scouts are never late.",
+  "who": "Cliff",
+  "text": "Scouts are never late.",
+  "spoken": "Scouts are never late.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-488d0b92"
+ },
+ {
+  "key": "Cliff|Do not tell anyone I am nervous.",
+  "who": "Cliff",
+  "text": "Do not tell anyone I am nervous.",
+  "spoken": "Do not tell anyone I am nervous.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-19595db0"
+ },
+ {
   "key": "Aunty Pearl|Mangoes, two for a penny!",
   "who": "Aunty Pearl",
   "text": "Mangoes, two for a penny!",
@@ -988,6 +1218,46 @@
   "emotion": "content",
   "speed": 0.96,
   "stem": "c-a7f90946"
+ },
+ {
+  "key": "Mr Gayle|A bank is a serious place, young man.",
+  "who": "Mr Gayle",
+  "text": "A bank is a serious place, young man.",
+  "spoken": "A bank is a serious place, young man.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-fe36cc1b"
+ },
+ {
+  "key": "Mr Gayle|My pension, you know. My pension.",
+  "who": "Mr Gayle",
+  "text": "My pension, you know. My pension.",
+  "spoken": "My pension, you know. My pension.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-2f187a9d"
+ },
+ {
+  "key": "Miss Vera|Ironing waits for nobody, Trevor.",
+  "who": "Miss Vera",
+  "text": "Ironing waits for nobody, Trevor.",
+  "spoken": "Ironing waits for nobody, Trevor.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1a05d162"
+ },
+ {
+  "key": "Miss Vera|A flag is nice. A school place is nicer.",
+  "who": "Miss Vera",
+  "text": "A flag is nice. A school place is nicer.",
+  "spoken": "A flag is nice. A school place is nicer.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-307e6960"
  },
  {
   "key": "Winston|Bunny Grant! Bunny Grant!",
@@ -1028,6 +1298,26 @@
   "emotion": "content",
   "speed": 0.93,
   "stem": "c-00b86892"
+ },
+ {
+  "key": "Miss Campbell|Line up, line up. Every class together.",
+  "who": "Miss Campbell",
+  "text": "Line up, line up. Every class together.",
+  "spoken": "Line up, line up. Every class together.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-f4b493ec"
+ },
+ {
+  "key": "Miss Campbell|Today we plant a tree.",
+  "who": "Miss Campbell",
+  "text": "Today we plant a tree.",
+  "spoken": "Today we plant a tree.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-069eac5f"
  },
  {
   "key": "Grandpa Trevor|Sit with me under the tree.",
