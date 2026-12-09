@@ -205,6 +205,26 @@ Small recorded effects, shared by every game: `shared/sfx/sfx.mp3` (one mono mp3
 - Already wired in the engine, so all games get them: footsteps (player and `engine/crowd-steps.js` for people), pick-up and put-down, doors, hammer, clink, page, dogs, the helicopter rotor, collapse, look sounds, `shipCreak`, oar strokes in `rowStroke`, and a water vessel lifted or set down in the carry code.
 - A film director calls `sfxCue(what)` before its own cue chain. A new film director must do the same (the template has no director yet; copy one from an existing game). `tests/sfx.mjs` fails a director that does not.
 - Recorded layers for every game with no game code (rule 10): `setG` on the crowd, wind or sea bed also plays a recorded loop under it (`bedLayer`); `jetEngines` and `propEngines` crossfade recorded engine loops by level; `bedLoop(key, name, gain)` runs a recorded loop as a bed of a game's own (Melissa's weather, the Wax and Bass plant); `sfxBurst(name, seconds)` plays a loop for a few seconds. Film cues added: needle, crackle, machine, thunder, debris. Nobody has listened to these yet (docs/TODO.md).
-- Keep the kit small (the test limit is 1250 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
+- Keep the kit small (the test limit is 1500 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
 - Rule 17 still holds: these are effects, never speech, and they are ducked while anyone speaks where it matters (crowd steps).
 - Pick up and put down for every game without game code: `engine/action-sound.js` reads the action button's label (see `docs/reviews/sfx-audit-20261209.md`). A new game gets it by calling `audioInit()` and naming its actions with a plain verb ("Take the pail", "Set the pail down").
+
+### Starting a new game: the sound check (owner, 9 December 2026)
+
+**Every new game checks the shared effects kit first and uses it by default** (CLAUDE.md rule 24). Nobody writes a game's own footsteps, doors, crowd, fire,
+water, animals, aircraft or weather when the kit already has them, and nobody leaves a moment silent without saying so.
+
+1. **Find what fits.** `node tools/audio/sfx-list.mjs` lists every sound in the kit; `node tools/audio/sfx-list.mjs fire wind` searches it;
+   `node tools/audio/sfx-list.mjs --cues` lists the film cue words (`sounds: [[12, "fire"], [20, "crowd"]]` in a film). The engine already plays footsteps by ground, pick-up
+   and put-down, doors, water vessels, the crowd, wind and sea beds, dogs, hoofs and weather beds with no game code (see the table at the top of this section);
+   do not copy those into the game.
+2. **Write the game's sound sheet** from `docs/games/_sounds-template.md` to `docs/games/<game>/sounds.md`, before building the scenes: each place, film, look
+   scene and action, what should be heard, and the kit name or cue word that plays it.
+3. **Say what is missing.** A sound the kit cannot make is marked **MISSING** in the sheet and copied to `docs/TODO.md` ("Sound still to do") with what to search for
+   (free to use, CC0 or public domain, small). A close recording of something else is listed as a **stand-in**. Never skip a moment silently, and never
+   present a stand-in as the real thing.
+4. **Fill gaps in the kit, not in the game.** When a free clip is found, add it to `tools/audio/sfx-kit.json` (author, page, licence), rebuild with
+   `node tools/audio/make-sfx.mjs`, add a cue word in `sfxCue()` if films should use it, and every game can use it. Keep the kit under the size limit in `tests/sfx.mjs`.
+5. **Look in the same places as before.** OpenGameArt (CC0 filter) and archive.org's "Gold Tape" CC0 film sound effects (`GOLD_TAPE_<n>_...` items) have given most of the kit.
+   Downloaded files are untrusted: keep them in their own folder.
+6. **Say it in the PR.** The first PR of a new game lists its MISSING and stand-in sounds, and whether anyone has listened on a phone and a desktop.

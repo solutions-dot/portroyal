@@ -344,6 +344,8 @@ Page: https://archive.org/details/GOLD_TAPE_08_09_10_11_Aircraft-Jets. Licence: 
 
 - `G08-26-Jet Idles.mp3`, used for jet_idle
 - `G08-20-Constant Jet Noise.mp3`, used for jet_roar
+- `G09-02_F-80 Jet Start and Fast Idle.mp3`, used for jet_start
+- `G08-30_B-47 Approach and Land.mp3`, used for jet_land
 
 ## GOLD_TAPE_35_Gun_Shots (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 
@@ -386,6 +388,7 @@ Page: https://archive.org/details/GOLD_TAPE_26_Crashes. Licence: CC0 1.0.
 - `G26-12a-Wood Splinters.mp3`, used for splinters
 - `G26-08-Garbage Cans.mp3`, used for bins
 - `G26-10-Iron Pipes Dropping.mp3`, used for pipes
+- `G26-13-Buildings Falling.mp3`, used for buildings_fall
 
 ## GOLD_TAPE_28_29_30_Crowds (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 
@@ -417,3 +420,16 @@ Page: https://archive.org/details/ASimulationOfAnOldEmptyVinylRecordforCd. Licen
 Page: https://archive.org/details/odeon-46361-duetto-ah-tin-proti-fora. Licence: Public Domain Mark 1.0.
 
 - `Odeon 46361 - Duetto - Ah Tin Proti Fora_raw.mp3`, used for needle_drop
+
+## GOLD_TAPE_16_17_18_Ambience (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_16_17_18_Ambience. Licence: CC0 1.0.
+
+- `G18-09-Trolley on Street.mp3`, used for trolley
+- `G18-16- Horse and Wagon.mp3`, used for horse_wagon
+
+## GOLD_TAPE_43_Seismic_Effects (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_43_Seismic_Effects. Licence: CC0 1.0.
+
+- `G43-11-Earth Quake.mp3`, used for quake_loop

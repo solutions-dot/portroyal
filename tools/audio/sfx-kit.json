@@ -274,7 +274,9 @@
       "archive": "GOLD_TAPE_08_09_10_11_Aircraft-Jets",
       "files": [
         "G08-26-Jet%20Idles.mp3",
-        "G08-20-Constant%20Jet%20Noise.mp3"
+        "G08-20-Constant%20Jet%20Noise.mp3",
+        "G09-02_F-80%20Jet%20Start%20and%20Fast%20Idle.mp3",
+        "G08-30_B-47%20Approach%20and%20Land.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
@@ -322,7 +324,8 @@
         "G26-07-Windows%20Breaking.mp3",
         "G26-12a-Wood%20Splinters.mp3",
         "G26-08-Garbage%20Cans.mp3",
-        "G26-10-Iron%20Pipes%20Dropping.mp3"
+        "G26-10-Iron%20Pipes%20Dropping.mp3",
+        "G26-13-Buildings%20Falling.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
@@ -364,6 +367,21 @@
       "by": "Odeon Record, 78 rpm transfer (only the needle landing is used)",
       "lic": "Public Domain Mark 1.0",
       "range": "0-700000"
+    },
+    "g18": {
+      "archive": "GOLD_TAPE_16_17_18_Ambience",
+      "files": [
+        "G18-09-Trolley%20on%20Street.mp3",
+        "G18-16-%20Horse%20and%20Wagon.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g43": {
+      "archive": "GOLD_TAPE_43_Seismic_Effects",
+      "files": [
+        "G43-11-Earth%20Quake.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     }
   },
   "gap": 0.15,
@@ -1892,6 +1910,89 @@
           "ss": 9.45,
           "t": 1.4,
           "fo": 0.25
+        }
+      ]
+    },
+    "trolley": {
+      "vol": 0.7,
+      "loop": true,
+      "v": [
+        {
+          "p": "g18",
+          "f": "G18-09-Trolley%20on%20Street.mp3",
+          "ss": 31.5,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ]
+    },
+    "horse_wagon": {
+      "vol": 0.7,
+      "loop": true,
+      "v": [
+        {
+          "p": "g18",
+          "f": "G18-16-%20Horse%20and%20Wagon.mp3",
+          "ss": 14.75,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ]
+    },
+    "quake_loop": {
+      "vol": 0.9,
+      "loop": true,
+      "v": [
+        {
+          "p": "g43",
+          "f": "G43-11-Earth%20Quake.mp3",
+          "ss": 6.0,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ]
+    },
+    "jet_start": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "g08",
+          "f": "G09-02_F-80%20Jet%20Start%20and%20Fast%20Idle.mp3",
+          "ss": 0.0,
+          "t": 9.0,
+          "fo": 1.0
+        }
+      ]
+    },
+    "jet_land": {
+      "vol": 0.85,
+      "v": [
+        {
+          "p": "g08",
+          "f": "G08-30_B-47%20Approach%20and%20Land.mp3",
+          "ss": 24.0,
+          "t": 12.0,
+          "fi": 0.4,
+          "fo": 1.5
+        }
+      ]
+    },
+    "buildings_fall": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-13-Buildings%20Falling.mp3",
+          "ss": 9.0,
+          "t": 3.5,
+          "fo": 0.5
+        },
+        {
+          "p": "g26",
+          "f": "G26-13-Buildings%20Falling.mp3",
+          "ss": 53.0,
+          "t": 4.5,
+          "fo": 0.6
         }
       ]
     }

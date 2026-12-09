@@ -124,6 +124,12 @@ export function sfxCue(what) {
     case 'machine': return sfxBurst('press_machine', 8, { vol: 0.8 });   /* a pressing plant's machines, for a few seconds */
     case 'thunder': return sfx('thunder');
     case 'debris': return sfx(['bricks', 'glass_break', 'splinters', 'bins', 'pipes'][Math.random() * 5 | 0], { rate: 0.9 + Math.random() * 0.25 });
+    case 'wagon': return sfxBurst('horse_wagon', 8, { vol: 0.8 });   /* a horse and wagon rolling past (a stand-in for a mule cart) */
+    case 'tram': return sfxBurst('trolley', 8, { vol: 0.8 });   /* a trolley on its rails */
+    case 'jetstart': return sfx('jet_start');   /* an engine spooling up from cold */
+    case 'touchdown': return sfx('jet_land');   /* a jet's wheels meeting the runway and the engines swelling */
+    case 'quake': return sfxBurst('quake_loop', 8, { vol: 0.9 });   /* a long low earth rumble */
+    case 'collapse': return sfx('buildings_fall');   /* walls and roofs coming down */
     case 'iron': return sfx('clink');
     case 'gavel': return sfx('thud', { rate: 1.1 });
     default: return false;

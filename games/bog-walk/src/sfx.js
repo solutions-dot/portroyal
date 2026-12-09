@@ -1,7 +1,7 @@
 /* games/bog-walk/src/sfx.js: the sounds inside the Tube, made in code on top of engine/audio.js (no audio files).
    Everything is sent through one short echo, because a long iron pipe rings. Beds: a low rumble, moving air, a trickle,
    and a roar of water that grows as the pipe fills. One-shots: drips, scraping, voices heard from far off, a torch going out, a clank. */
-import { AU, out, chan, setG } from '../../../engine/audio.js';
+import { AU, out, chan, setG, bedLoop } from '../../../engine/audio.js';
 import { sfx, sfxHas } from '../../../engine/sfx.js';   /* recorded tram bell and steam whistle from the shared kit (9 December 2026), the code-made versions are the fallback */
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
@@ -101,7 +101,7 @@ export function initWorldSound() {
   W.river = chan('pink', 'bandpass', 900, 0.4);
   W.levels = { hum: 0, motor: 0, cricket: 0, river: 0 };
 }
-export function setWorld(l, tc = 0.4) { if (!AU.ctx || !W.ok) return; for (const k of ['hum', 'motor', 'cricket', 'river']) { const v = l[k] || 0; if (W.levels[k] !== v) { W.levels[k] = v; setG(W[k], v, tc); } } }
+export function setWorld(l, tc = 0.4) { if (!AU.ctx || !W.ok) return; for (const k of ['hum', 'motor', 'cricket', 'river']) { const v = l[k] || 0; if (W.levels[k] !== v) { W.levels[k] = v; setG(W[k], v, tc); if (k === 'motor') bedLoop('bw-tram', 'trolley', v * 6, 0.4); /* a recorded trolley on its rails under the motor's hum (9 December 2026) */ } } }
 export function setMotor(speed) { if (W.ok) W.motorO.frequency.setTargetAtTime(48 + speed * 14, AU.ctx.currentTime, 0.3); }
 export function bell(n = 2) {   /* the tram's foot gong: a bright ding, twice */
   if (live() && sfxHas('bell_small')) { for (let i = 0; i < n; i++) sfx('bell_small', { delay: i * 0.42 }); return; }
