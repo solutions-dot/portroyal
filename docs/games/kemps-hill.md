@@ -1,4 +1,4 @@
-# Kemp's Hill, 1694 (working title) (`games/kemps-hill/`, **story treatment only, 9 December 2026: nothing built yet, not on the menu**)
+# Kemp's Hill, 1694 (`games/_kemps-hill/`, **first build started 9 December 2026, in the `_` folder so nothing publishes; not on the menu**)
 
 Asked for by the owner on 9 December 2026: "In 1694 a small group of local farmers, planters, militia and enslaved people helped block a much larger French invasion force led by Jean-Baptiste du Casse, turning a brick house into a makeshift stronghold ... this must be exciting, cinematic, and for more mature audiences, to show violence (but no blood)." This page is the treatment: what the record gives, what the story can be, and what the owner has to decide. **The record is in `docs/games/kemps-hill/record.md`: read it first.** The closest games are Tacky's War (a fight told by a fictional neutral young person; the widest Mature line) and Morant Bay.
 
@@ -10,7 +10,7 @@ Asked for by the owner on 9 December 2026: "In 1694 a small group of local farme
 
 ## The Mature 13+ line (owner, 9 December 2026: "show violence, but no blood")
 
-**Proposed: the same line as Tacky's War** (CLAUDE.md rule 4; `docs/games/tacky.md`), for this game alone, **pending the owner's yes**:
+**The same line as Tacky's War** (CLAUDE.md rule 4; `docs/games/tacky.md`), for this game alone, **confirmed by the owner on 9 December 2026** ("Yes, use Tacky's line"):
 
 - **Shown:** volleys, a charge, hand-to-hand struggle at a door, men shot and falling, killed in front of the camera (a fall, a collapse, a still body afterwards), a house hit by shot, a town burning, the dead and wounded seen still, covered or at a distance.
 - **Always without blood:** no red, no stain, no spray, no pool; no open wounds, no gore, no close view of a body or an injury; a steady, dignified camera that does not linger for effect. Powder smoke, noise, faces and hands carry the weight.
@@ -102,14 +102,18 @@ Each chapter has talk, carry, look and film steps in the usual story table (`eng
 
 Fork the shell of **`games/tacky/`** (data-driven: `cast.js`, `content.js`, `steps.js`, `places.js`, shared mover `stepPlace`, films, looks, dangers) and **`games/pirates-negril/`** for ships and the shore. Four places: **Hubbard's yard and house**, **Kemp's Hill**, **the breastwork shore** (with the river and the road), and **the road and the cotton tree**; chapter 6's today scene is a group in one of them. New cast bodies for 1694 come from the Port Royal 1690 recipes (`tools/port-royal`, `tools/pirates-negril/people`) and a French set. Menu card, thumbnail, voices, scores and the whole checking list (`?test=audit,held,layout,cloth,walkers,skin,slide`, controls and story-voice tests, the autoplayer, the phone pass, full character sheets, rule 15) come after the first playable build.
 
-## Decisions for the owner
+## Decisions (owner, 9 December 2026)
 
-1. **The Mature line:** use Tacky's line (above) for this game? (It matches "show violence, but no blood".)
-2. **The title:** "Kemp's Hill, 1694" (the lookout, where the alarm starts), or "The Brick House, 1694" or "Carlisle Bay, 1694" (where the record places the stand and the fight)? Proposed: **Kemp's Hill, 1694**, with the card line naming the brick house.
-3. **The player:** Kwasi, an enslaved boy of 14 at Hubbard's, as drafted? Or a girl, or an adult? He is neutral by design (no side, no violence).
-4. **The French captive in chapter 4:** keep him, as a person and not an enemy? It is the most invented thing in the plan.
-5. **Whether to show the 1,300:** the plan keeps them to a number, a list and an empty place at the fire. Proposed. The owner may want a film of the boats on the shore.
+1. **The Mature line:** Tacky's line, for this game. **Yes.**
+2. **The title:** "Kemp's Hill, 1694". **Yes.**
+3. **The player:** Kwasi, an enslaved boy of 14 at Hubbard's, neutral, never fights. **Yes** ("Kwasi sounds ok").
+4. **The French captive in chapter 4:** **In.** The owner first said no, then reversed it ("give me the captive french too for dramatic effect"). He stays a person, not an enemy: a French sailor under the cotton tree, with fiction-flagged words, and the one the player talks to. He is the most invented thing in the plan; the journal page says so.
+5. **The 1,300:** told as a number, a list (the estate's list, a look in chapter 6) and an empty place at the fire. **Yes.** No film of the boats and no named people.
 6. **Reviewer:** none planned. A Jamaican historian of the period (the Institute of Jamaica, the Jamaica National Heritage Trust, a Clarendon parish society) would be the one to ask about Kemp's Hill and the house.
+
+## First build (9 December 2026)
+
+`games/_kemps-hill/` is forked from the Tacky shell (data-driven: `cast.js`, `content.js`, `steps.js`, `places.js`, the shared mover `stepPlace`, films, looks). Three places, not four: **`yard`** (Mr Hubbard's yard and brick house), **`shore`** (Carlisle Bay: the sea, the earth-and-stake breastwork, the river, the north road and the cotton tree) and **`hill`** (the lookout, the camp, the old cannon and the bay far below). Bodies are Tacky's `tk_*` as stand-ins (French as `tk_militia`, defenders as `tk_man2`, `tk_man3`, `tk_clerk`, `tk_overseer`); the French ships are the engine's schooner. All of this is on the stand-in list for `looks.md`. Not yet done: voices, scores for the ten films, the menu card and thumbnail, the full character sheets (rule 15), and any independent review.
 
 ## First build, when the owner says go
 
