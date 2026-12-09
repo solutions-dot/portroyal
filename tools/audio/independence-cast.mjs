@@ -18,7 +18,7 @@ export const V = {
   "Uncle Roy": ["2bd626f2-4c0c-44f0-940b-034afd5701eb", 0.97], "Mum": ["ed788daa-b057-48f5-9b02-b2bd28179002", 1.0], "Mr Dacres": ["446ff704-529c-4aea-893d-5c8990a6bc14", 0.97],
   "Miss Ivy": ["94c16693-c1c0-4321-a4bb-70a41729cd0d", 0.93], "Aunty Pearl": ["dc27725f-d567-40fc-bbb7-ffd55445fe5d", 1.0], "Winston": ["b883942d-facf-4719-917d-b164d2f3d93b", 1.0],
   "Grandpa Trevor": ["e10a81c4-f597-4382-a675-5cb5d5db7170", 0.95], "The Scout leader": ["90543854-f1d7-4ed4-b265-44eeb96e4d80", 0.97],
-  "Cliff": ["dac044c3-0e78-4d47-913b-6e47e80e8e3e", 1.0], "The paper boy": ["9e0fa051-eaef-4108-b0fb-aa134d35044e", 1.0], "Mr Gayle": ["f8b95dbe-5d18-488f-acd3-e2fc7a993680", 0.95], "Miss Vera": ["5ef0d4e8-2813-484b-b5c1-4327eaa74624", 0.94],
+  "Cliff": ["dac044c3-0e78-4d47-913b-6e47e80e8e3e", 1.0], "The paper boy": ["9e0fa051-eaef-4108-b0fb-aa134d35044e", 1.0], "Mr Gayle": ["f8b95dbe-5d18-488f-acd3-e2fc7a993680", 0.95], "Miss Vera": ["91558192-531d-427d-84f4-51db27aa6b5c", 0.94],
   "Miss Campbell": ["eb7ec554-c757-4377-8078-dd4617c5e99c", 1.0],
 };
 /* the voice follows the face (engine/gesture.js mood): a happy line is lifted, a sad or afraid one is slower and lower */
