@@ -16,6 +16,8 @@ export const V = {
   "Uncle Roy": ["2bd626f2-4c0c-44f0-940b-034afd5701eb", 0.97], "Mum": ["ed788daa-b057-48f5-9b02-b2bd28179002", 1.0], "Mr Dacres": ["446ff704-529c-4aea-893d-5c8990a6bc14", 0.97],
   "Miss Ivy": ["94c16693-c1c0-4321-a4bb-70a41729cd0d", 0.93], "Aunty Pearl": ["dc27725f-d567-40fc-bbb7-ffd55445fe5d", 1.0], "Winston": ["f8b95dbe-5d18-488f-acd3-e2fc7a993680", 1.04],
   "Grandpa Trevor": ["2bd626f2-4c0c-44f0-940b-034afd5701eb", 0.9], "The Scout leader": ["90543854-f1d7-4ed4-b265-44eeb96e4d80", 0.97],
+  "Cliff": ["798de757-6d19-4033-af82-22b5805e7c2b", 1.0], "Mr Gayle": ["f8b95dbe-5d18-488f-acd3-e2fc7a993680", 0.95], "Miss Vera": ["5ef0d4e8-2813-484b-b5c1-4327eaa74624", 0.94],
+  "Miss Campbell": ["eb7ec554-c757-4377-8078-dd4617c5e99c", 1.0],
 };
 /* the voice follows the face (engine/gesture.js mood): a happy line is lifted, a sad or afraid one is slower and lower */
 const TONE = { happy: ["excited", 1.06], afraid: ["sad", 0.98], sad: ["sad", 0.92], no: ["neutral", 0.95], question: ["content", 1.0], explain: ["content", 1.0], calm: ["content", 0.96], yes: ["content", 1.0] };
