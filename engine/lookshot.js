@@ -26,6 +26,8 @@
      first: { p, look, fov, hold = 1.4, share = 0.4 }   a close shot of the thing itself before the main view: the camera eases to it, holds
                  `hold` seconds while reveal runs from 0 to `share` (the glass lifts off the companion), then eases on to `view`, where reveal runs
                  from `share` to 1. Lines show in the main view.
+     first.cut: true   cut straight from the first shot to the main view instead of easing (8 December 2026, Sangster's mace: the Marshal's hand-off
+                 to the Table happens across the cut, out of sight, so no hand ever lets go of a thing in the air). Default false: nothing else changes.
      scope: true  a round eyepiece over the main view (a dark ring, the view seen through the glass); it fades in there and out on back().
    cast: [{ body, clip, line }]   who does the thing (29 November 2026; owner: "Actions are really done"): a person in the shot plays `clip` when the
                  action starts (or when story line number `line` shows), so "Grandmother lifts the cloth" is done by her, not by the cloth alone. They
@@ -91,7 +93,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       bars(true);
       const p = new THREE.Vector3(...o.view.p),
         look = new THREE.Vector3(...o.view.look),
-        F = o.first ? { p: new THREE.Vector3(...o.first.p), look: new THREE.Vector3(...o.first.look), fov: o.first.fov || 40, hold: o.first.hold ?? 1.4, share: o.first.share ?? 0.4 } : null,
+        F = o.first ? { p: new THREE.Vector3(...o.first.p), look: new THREE.Vector3(...o.first.look), fov: o.first.fov || 40, hold: o.first.hold ?? 1.4, share: o.first.share ?? 0.4, cut: !!o.first.cut } : null,
         /* the camera creeps a little toward the thing while it acts, as a storybook page is leaned in to */
         push = p.clone().lerp(look, o.push ?? 0.12);
       S = {
@@ -176,12 +178,13 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         s.qPush = aim(s.push, look);
       }
     } else if (s.phase === "on") {
-      const k = ease(s.t / (reduced ? 0.01 : 0.9));
+      const onT = reduced || s.F.cut ? 0.01 : 0.9;   /* first.cut: a hard cut to the main view, not a glide */
+      const k = ease(s.t / onT);
       camera.position.lerpVectors(s.p0, s.p, k);
       camera.quaternion.slerpQuaternions(s.q0, s.q, k);
       setFov(s.f0 + (s.f1 - s.f0) * k);
       if (s.o.scope && s.t > 0.55) scope(true);
-      if (s.t >= (reduced ? 0.01 : 0.9)) {
+      if (s.t >= onT) {
         s.phase = "act";
         s.t = 0;
         s.at = 0;   /* the thing's own clock: it acts in one smooth movement, never held for a voice */

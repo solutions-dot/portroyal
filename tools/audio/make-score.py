@@ -19,6 +19,11 @@ P = {
             # the landing: calm over the sea, gathering toward the runway, a soft thump at touchdown (28.5 s), then settling as the pilots brake
             "landing": dict(pace=8.0, env=[[0, .6], [18, .62], [25, .85], [28.5, 1.0], [31, .85], [36, .65], [48, .5]], riser=[[20, 28.3, 196.0, 392.0, .14]],
                             hits=[[28.5, 82.0, .6, 1.6], [28.55, 55.0, .5, 2.2]])}),
+ # Sir Donald Sangster: Forty-Eight Days (9 December 2026): a calm, warm bed. The office is busy and light; Black River lifts a little when he wins (18 s); Budget Day is steady and formal.
+ "sangster": dict(root=174.6, mode="major", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.2, pace=7.0, tremolo=0.0,
+     films={"ministry": dict(pace=6.0, dark=0.15),
+            "blackriver": dict(mode="mixo", pace=7.0, env=[[0, .6], [12, .65], [17, .8], [18.5, 1.0], [24, .8], [30, .55]], hits=[[18.0, 87.3, .3, 1.8], [18.2, 349.2, .3, 2.2]]),
+            "budget": dict(pace=8.0, dark=0.3, bell=False)}),
  "pirates-negril": dict(root=164.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4], [4, 6, 8]], bell=True, dark=0.3, pace=8.0, tremolo=0.0,
      films={"yard": dict(mode="mixo", pace=7.0, dark=0.15),
             "drybay": dict(pace=9.0, dark=0.4),

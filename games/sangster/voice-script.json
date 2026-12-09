@@ -1,0 +1,122 @@
+{
+ "ministry-0_5": {
+  "text": "Kingston, April nineteen sixty-three.",
+  "caption": "Kingston, April 1963.",
+  "film": "ministry",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "ministry-5_5": {
+  "text": "Jamaica has been independent for eight months.",
+  "caption": "Jamaica has been independent for eight months.",
+  "film": "ministry",
+  "t": 5.5,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "ministry-11": {
+  "text": "At the Ministry of Finance, it is Budget week.",
+  "caption": "At the Ministry of Finance, it is Budget week.",
+  "film": "ministry",
+  "t": 11,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "ministry-16_5": {
+  "text": "Today is your first week, Everton.",
+  "caption": "Today is your first week, Everton.",
+  "film": "ministry",
+  "t": 16.5,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "blackriver-0_5": {
+  "text": "Black River, Saint Elizabeth, June nineteen thirty-three.",
+  "caption": "Black River, St Elizabeth, June 1933.",
+  "film": "blackriver",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "blackriver-6": {
+  "text": "Today the parish chooses its board.",
+  "caption": "Today the parish chooses its board.",
+  "film": "blackriver",
+  "t": 6,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "blackriver-12": {
+  "text": "A young man of twenty-one stands for a seat.",
+  "caption": "A young man of 21 stands for a seat.",
+  "film": "blackriver",
+  "t": 12,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "blackriver-18": {
+  "text": "He wins. Nobody so young has sat on the board before.",
+  "caption": "He wins. Nobody so young has sat on the board before.",
+  "film": "blackriver",
+  "t": 18,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "blackriver-25": {
+  "text": "His name is Donald Sangster.",
+  "caption": "His name is Donald Sangster.",
+  "film": "blackriver",
+  "t": 25,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-0_5": {
+  "text": "Gordon House, Wednesday the tenth of April nineteen sixty-three.",
+  "caption": "Gordon House, Wednesday 10 April 1963.",
+  "film": "budget",
+  "t": 0.5,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-6": {
+  "text": "The Speaker calls the Minister of Finance.",
+  "caption": "The Speaker calls the Minister of Finance.",
+  "film": "budget",
+  "t": 6,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-12": {
+  "text": "Mister Sangster stands to read the Budget.",
+  "caption": "Mr Sangster stands to read the Budget.",
+  "film": "budget",
+  "t": 12,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-18": {
+  "text": "Farming and the countryside come first.",
+  "caption": "Farming and the countryside come first.",
+  "film": "budget",
+  "t": 18,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-24": {
+  "text": "Help for new factories. More made at home.",
+  "caption": "Help for new factories. More made at home.",
+  "film": "budget",
+  "t": 24,
+  "emotion": "content",
+  "speed": 0.95
+ },
+ "budget-30": {
+  "text": "Both sides listen. Then they will debate it.",
+  "caption": "Both sides listen. Then they will debate it.",
+  "film": "budget",
+  "t": 30,
+  "emotion": "content",
+  "speed": 0.95
+ }
+}

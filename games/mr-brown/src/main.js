@@ -444,7 +444,7 @@ function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd6() {
-  setTimeout(() => card('Mr Brown, 1970 is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
+  setTimeout(() => card('Mr Brown is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
 }
 function startChapter4() { whenRest(chapter4Now); }
 function chapter4Now() {
@@ -552,7 +552,7 @@ async function autoplay({ first = 1, one = false, log = [] } = {}) {
     if (qp && !qp.hidden) { const b = [...document.querySelectorAll('#quizopts button:not(:disabled)')][0]; if (b) b.click(); else if (qn && !qn.hidden) qn.click(); still = 0; continue; }
     if (vis('card')) {
       const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t);
-      if (/^Mr Brown, 1970 is finished/.test(t)) return { ok: true };
+      if (/^Mr Brown is finished/.test(t)) return { ok: true };
       if (/is finished!$/.test(t)) { if (one) return { ok: true }; ch++; }
       b.click(); still = 0; continue;
     }
@@ -653,7 +653,7 @@ async function devTests() {
     reset(); $('talk').hidden = false; $('talk').textContent = 'Talk to Granny Ivy'; setGoal('Talk to Winnie, Miss Lyn and Granny Ivy: 2 of 3.'); showHint(); await settle(); check('play: talk button and hint');
     reset(); dialogue('Granny Ivy', [{ who: 'Granny Ivy', text: 'True is for the newspaper. Stories are for the night.', mood: 'explain' }], () => {}, () => {}); await settle(); check('dialogue');
     reset(); cineBars(true); $('sub').textContent = 'The school bell rings. Every head turns to the road.'; $('sub').classList.remove('dim'); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('look inside the bars');
-    reset(); card('Chapter 1 is finished!', ['This is the first part of Mr Brown, 1970.', 'The next chapters are still being made.'], [['Read the journal', () => {}], ['Chapters', () => {}], ['Keep looking around', () => {}]]); await settle(); check('card');
+    reset(); card('Chapter 1 is finished!', ['This is the first part of Mr Brown.', 'The next chapters are still being made.'], [['Read the journal', () => {}], ['Chapters', () => {}], ['Keep looking around', () => {}]]); await settle(); check('card');
     const covered = (name, panel, ids) => { for (const id of ids) { const e = $(id), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !$(panel).contains(t)) found.push(`${W}x${Hh} ${name}: ${id} is covered by ${t ? (t.id || t.className || t.tagName) : 'nothing'}`); } };
     reset(); setGoal('Talk to Winnie, Miss Lyn and Granny Ivy.'); await settle();
     showChapters(); await settle(); covered('chapters panel in play', 'chapters', ['chtitle', 'chclose']); closeAll();
