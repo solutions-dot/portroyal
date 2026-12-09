@@ -26,7 +26,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit } from "../../../engine/audio.js";
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, bedLoop } from "../../../engine/audio.js";
 import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -1018,6 +1018,7 @@ function audioTick(Q, dt) {
     t = bedT;
   bedT = 0;
   for (const ch of ["sea", "surf", "wind", "crowd", "room"]) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, 0.8);
+  bedLoop("ss-machine", "press_machine", (B.machine || 0) * k, 0.8);   /* the pressing plant's machines (recorded, from the kit) */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

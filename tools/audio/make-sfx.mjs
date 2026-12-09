@@ -20,7 +20,8 @@ function fetchPack(id, P) {
   for (const f of P.files || [P.file]) {
     const name = decodeURIComponent(f), dest = join(dir, name);
     if (!existsSync(dest) || statSync(dest).size < 1000) {
-      const r = sh('curl', ['-sS', '-L', '-m', '120', '-o', dest, BASE + f]);
+      const url = P.archive ? `https://archive.org/download/${P.archive}/${f}` : BASE + f;   /* archive.org items (the CC0 and public domain "Gold Tape" sound effects and others) or OpenGameArt */
+      const r = sh('curl', ['-sS', '-L', '-m', '180', ...(P.range ? ['-r', P.range] : []), '-o', dest, url]);   /* range: only the first bytes of a very long recording */
       if (r.status !== 0 || !existsSync(dest)) throw new Error(`could not download ${id}/${f}: ${r.stderr}`);
     }
     if (name.endsWith('.7z') && !existsSync(join(dir, 'x'))) {   /* needs py7zr: python3 -m venv v && v/bin/pip install py7zr, then PY7ZR_PYTHON=v/bin/python */
@@ -77,16 +78,16 @@ for (const [name, def] of Object.entries(KIT.clips)) {
 const all = new Float32Array(pos); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
 const pcm = Buffer.alloc(all.length * 2); for (let i = 0; i < all.length; i++) pcm.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(all[i] * 32767))), i * 2);
 mkdirSync('shared/sfx', { recursive: true });
-const enc = sh('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', String(RATE), '-ac', '1', '-i', 'pipe:0', '-codec:a', 'libmp3lame', '-b:a', '40k', 'shared/sfx/sfx.mp3'], { input: pcm });
+const enc = sh('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', String(RATE), '-ac', '1', '-i', 'pipe:0', '-codec:a', 'libmp3lame', '-b:a', '32k', 'shared/sfx/sfx.mp3'], { input: pcm });
 if (enc.status !== 0) throw new Error('mp3 encode failed: ' + enc.stderr);
 writeFileSync('shared/sfx/sfx.json', JSON.stringify({ v: 1, rate: RATE, length: +(all.length / RATE).toFixed(2), names }) + '\n');
 
 const lines = ['# Sound effects: sources and licences', '',
-  'Every clip in `sfx.mp3` is **CC0 1.0 (public domain)**, from OpenGameArt.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.', ''];
+  'Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org and archive.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.', ''];
 for (const [id, P] of Object.entries(KIT.packs)) {
   const used = [...credit.keys()].filter((k) => k.startsWith(id + '/'));
   if (!used.length) continue;
-  lines.push(`## ${P.page.replace(/-/g, ' ')} (${P.by})`, '', `Page: https://opengameart.org/content/${P.page}. Licence: CC0.`, '');
+  lines.push(`## ${(P.page || P.archive).replace(/-/g, ' ')} (${P.by})`, '', P.archive ? `Page: https://archive.org/details/${P.archive}. Licence: ${P.lic || 'CC0 1.0'}.` : `Page: https://opengameart.org/content/${P.page}. Licence: CC0.`, '');
   for (const k of used) lines.push(`- \`${decodeURIComponent(k.slice(id.length + 1))}\`, used for ${[...credit.get(k)].join(', ')}`);
   lines.push('');
 }

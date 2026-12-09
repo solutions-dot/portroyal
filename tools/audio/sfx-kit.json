@@ -1,5 +1,5 @@
 {
-  "_about": "The sound-effects kit (docs/AUDIO.md, 'Sound effects'). Every source is CC0 (public domain) from OpenGameArt; tools/audio/make-sfx.mjs downloads the packs named here, cuts each clip, joins them into shared/sfx/sfx.mp3 and writes shared/sfx/sfx.json and shared/sfx/CREDITS.md. A clip is { p: pack, f: file in the pack, ss: start second, t: seconds kept, g: gain in dB, fi/fo: fade seconds }.",
+  "_about": "The sound-effects kit (docs/AUDIO.md, 'Sound effects'). Every source is CC0 or public domain, from OpenGameArt or archive.org (a pack with `archive` is an archive.org item, `range` takes only its first bytes, `lic` names a non-CC0 public domain licence); tools/audio/make-sfx.mjs downloads the packs named here, cuts each clip, joins them into shared/sfx/sfx.mp3 and writes shared/sfx/sfx.json and shared/sfx/CREDITS.md. A clip is { p: pack, f: file in the pack, ss: start second, t: seconds kept, g: gain in dB, fi/fo: fade seconds }.",
   "packs": {
     "kenney-rpg": {
       "page": "50-rpg-sound-effects",
@@ -261,6 +261,109 @@
         "crank_ringtone.mp3"
       ],
       "by": "cyberdyne"
+    },
+    "g07": {
+      "archive": "GOLD_TAPE_07_Aircraft-4_Engine_Props",
+      "files": [
+        "G07-01_4%20Engine%20Prop%20Ext%20Idle.mp3",
+        "G07-19_4%20Engine%20Prop%20Steady%20Int%20or%20Ext%20Amb.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g08": {
+      "archive": "GOLD_TAPE_08_09_10_11_Aircraft-Jets",
+      "files": [
+        "G08-26-Jet%20Idles.mp3",
+        "G08-20-Constant%20Jet%20Noise.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g35": {
+      "archive": "GOLD_TAPE_35_Gun_Shots",
+      "files": [
+        "G35-08a-Single%20Rifle%20Shot.mp3",
+        "G35-17-Rifle%20Cracks.mp3",
+        "G35-06-Low%20Rifle%20Shots.mp3",
+        "G35-01-Distant%20Rifle%20Shots.mp3",
+        "G35-05-Fast%20Gun%20Shots.mp3",
+        "G35-02-Pistol%20Shots.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g40": {
+      "archive": "GOLD_TAPE_40_Motors",
+      "files": [
+        "G40-08-Large%20Clattering%20Machines.mp3",
+        "G40-10-Stamping%20and%20Footsteps.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g55": {
+      "archive": "GOLD_TAPE_55_56_Weather-Wind",
+      "files": [
+        "G56-18-Hurricane%20Wind.mp3",
+        "G56-30-Wind%20Storm.mp3",
+        "G55-03-Wind%20in%20Trees.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g46": {
+      "archive": "GOLD_TAPE_46_Thunderstorm_Rain",
+      "files": [
+        "G46-10-Thunderclap%20and%20Roll.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g26": {
+      "archive": "GOLD_TAPE_26_Crashes",
+      "files": [
+        "G26-24-Tree%20Crashes.mp3",
+        "G26-04-Bricks%20Fall.mp3",
+        "G26-07-Windows%20Breaking.mp3",
+        "G26-12a-Wood%20Splinters.mp3",
+        "G26-08-Garbage%20Cans.mp3",
+        "G26-10-Iron%20Pipes%20Dropping.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g30": {
+      "archive": "GOLD_TAPE_28_29_30_Crowds",
+      "files": [
+        "G30-69-Outdoor%20Crowd%20Walla.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g28": {
+      "archive": "GOLD_TAPE_28_29_30_Crowds",
+      "files": [
+        "G28-05-Low%20Murmuring%20Crowd.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "g16": {
+      "archive": "GOLD_TAPE_16_17_18_Ambience",
+      "files": [
+        "G16-12-Marketplace%20Ambience.mp3",
+        "G16-08-Large%20Factory%20Ambience.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "vinylsim": {
+      "archive": "ASimulationOfAnOldEmptyVinylRecordforCd",
+      "files": [
+        "ASimulationOfAnOldEmptyVinylRecordforCd.ogg"
+      ],
+      "by": "impulse.0000, \"A Simulation Of An Old Empty Vinyl Record\"",
+      "range": "0-1500000"
+    },
+    "odeon": {
+      "archive": "odeon-46361-duetto-ah-tin-proti-fora",
+      "files": [
+        "Odeon%2046361%20-%20Duetto%20-%20Ah%20Tin%20Proti%20Fora_raw.mp3"
+      ],
+      "by": "Odeon Record, 78 rpm transfer (only the needle landing is used)",
+      "lic": "Public Domain Mark 1.0",
+      "range": "0-700000"
     }
   },
   "gap": 0.15,
@@ -1438,28 +1541,357 @@
       ]
     },
     "rifle": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "g35",
+          "f": "G35-08a-Single%20Rifle%20Shot.mp3",
+          "ss": 4.0,
+          "t": 1.9,
+          "fo": 0.25
+        },
+        {
+          "p": "g35",
+          "f": "G35-17-Rifle%20Cracks.mp3",
+          "ss": 4.2,
+          "t": 1.9,
+          "fo": 0.25
+        },
+        {
+          "p": "g35",
+          "f": "G35-17-Rifle%20Cracks.mp3",
+          "ss": 6.15,
+          "t": 1.9,
+          "fo": 0.25
+        },
+        {
+          "p": "g35",
+          "f": "G35-06-Low%20Rifle%20Shots.mp3",
+          "ss": 6.1,
+          "t": 2.2,
+          "fo": 0.25
+        }
+      ]
+    },
+    "prop_idle": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g07",
+          "f": "G07-01_4%20Engine%20Prop%20Ext%20Idle.mp3",
+          "ss": 48.5,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "prop_cruise": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g07",
+          "f": "G07-19_4%20Engine%20Prop%20Steady%20Int%20or%20Ext%20Amb.mp3",
+          "ss": 11.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "jet_idle": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g08",
+          "f": "G08-26-Jet%20Idles.mp3",
+          "ss": 51.5,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "jet_roar": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g08",
+          "f": "G08-20-Constant%20Jet%20Noise.mp3",
+          "ss": 15.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "wind_breeze": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g55",
+          "f": "G55-03-Wind%20in%20Trees.mp3",
+          "ss": 40.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "wind_storm": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g55",
+          "f": "G56-18-Hurricane%20Wind.mp3",
+          "ss": 42.75,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "wind_gale": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "g55",
+          "f": "G56-30-Wind%20Storm.mp3",
+          "ss": 15.75,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "crowd_walla": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g30",
+          "f": "G30-69-Outdoor%20Crowd%20Walla.mp3",
+          "ss": 46.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "crowd_murmur": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g28",
+          "f": "G28-05-Low%20Murmuring%20Crowd.mp3",
+          "ss": 3.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "crowd_market": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g16",
+          "f": "G16-12-Marketplace%20Ambience.mp3",
+          "ss": 26.25,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "press_machine": {
+      "vol": 0.7,
+      "loop": true,
+      "v": [
+        {
+          "p": "g40",
+          "f": "G40-08-Large%20Clattering%20Machines.mp3",
+          "ss": 63.75,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "factory": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g16",
+          "f": "G16-08-Large%20Factory%20Ambience.mp3",
+          "ss": 180.5,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "vinyl_crackle": {
+      "vol": 0.5,
+      "loop": true,
+      "v": [
+        {
+          "p": "vinylsim",
+          "f": "ASimulationOfAnOldEmptyVinylRecordforCd.ogg",
+          "ss": 38.0,
+          "t": 6.8,
+          "xf": 0.8
+        }
+      ]
+    },
+    "needle_drop": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "odeon",
+          "f": "Odeon%2046361%20-%20Duetto%20-%20Ah%20Tin%20Proti%20Fora_raw.mp3",
+          "ss": 3.62,
+          "t": 0.85,
+          "fo": 0.25
+        }
+      ]
+    },
+    "thunder": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "g46",
+          "f": "G46-10-Thunderclap%20and%20Roll.mp3",
+          "ss": 0.4,
+          "t": 7.5,
+          "fo": 0.8
+        }
+      ]
+    },
+    "tree_crash": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-24-Tree%20Crashes.mp3",
+          "ss": 0.5,
+          "t": 3.0,
+          "fo": 0.4
+        }
+      ]
+    },
+    "bricks": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-04-Bricks%20Fall.mp3",
+          "ss": 0.1,
+          "t": 2.5,
+          "fo": 0.4
+        }
+      ]
+    },
+    "glass_break": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-07-Windows%20Breaking.mp3",
+          "ss": 0.4,
+          "t": 1.8,
+          "fo": 0.3
+        }
+      ]
+    },
+    "splinters": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-12a-Wood%20Splinters.mp3",
+          "ss": 0.4,
+          "t": 1.8,
+          "fo": 0.3
+        }
+      ]
+    },
+    "bins": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-08-Garbage%20Cans.mp3",
+          "ss": 0.05,
+          "t": 2.0,
+          "fo": 0.3
+        }
+      ]
+    },
+    "pipes": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g26",
+          "f": "G26-10-Iron%20Pipes%20Dropping.mp3",
+          "ss": 0.0,
+          "t": 2.5,
+          "fo": 0.4
+        }
+      ]
+    },
+    "rifle_far": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g35",
+          "f": "G35-01-Distant%20Rifle%20Shots.mp3",
+          "ss": 16.8,
+          "t": 2.6,
+          "fo": 0.4
+        },
+        {
+          "p": "g35",
+          "f": "G35-01-Distant%20Rifle%20Shots.mp3",
+          "ss": 19.8,
+          "t": 2.6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "burst": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "g35",
+          "f": "G35-05-Fast%20Gun%20Shots.mp3",
+          "ss": 7.0,
+          "t": 2.6,
+          "fo": 0.3
+        }
+      ]
+    },
+    "pistol": {
       "vol": 0.85,
       "v": [
         {
-          "p": "gunshots",
-          "f": "22%20Magnum.wav",
-          "ss": 0.18,
-          "t": 0.62,
-          "fo": 0.2
+          "p": "g35",
+          "f": "G35-02-Pistol%20Shots.mp3",
+          "ss": 3.8,
+          "t": 1.4,
+          "fo": 0.25
         },
         {
-          "p": "gunshots",
-          "f": "22%20Magnum.wav",
-          "ss": 0.89,
-          "t": 0.62,
-          "fo": 0.2
+          "p": "g35",
+          "f": "G35-02-Pistol%20Shots.mp3",
+          "ss": 5.5,
+          "t": 1.4,
+          "fo": 0.25
         },
         {
-          "p": "gunshots",
-          "f": "22%20Magnum.wav",
-          "ss": 1.61,
-          "t": 0.55,
-          "fo": 0.2
+          "p": "g35",
+          "f": "G35-02-Pistol%20Shots.mp3",
+          "ss": 9.45,
+          "t": 1.4,
+          "fo": 0.25
         }
       ]
     }

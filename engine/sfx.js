@@ -1,8 +1,8 @@
 /* engine/sfx.js: real recorded sound effects for every game (owner, 9 December 2026: "sound effects ... small files ... public free to use ... opening,
    closing, walking, picking up, dropping, gunshots").
 
-   The sounds themselves are one small file, sfx/sfx.mp3 (about 400 KB, mono), and its map, sfx/sfx.json. Every clip in it is CC0 (public domain),
-   from OpenGameArt; the sources and authors are in shared/sfx/CREDITS.md, and tools/audio/make-sfx.mjs builds both from tools/audio/sfx-kit.json.
+   The sounds themselves are one small file, sfx/sfx.mp3 (about 1.2 MB, mono, 32 kbps), and its map, sfx/sfx.json. Every clip in it is CC0 (public domain),
+   from OpenGameArt and archive.org (the CC0 "Gold Tape" sound effects); the sources and authors are in shared/sfx/CREDITS.md, and tools/audio/make-sfx.mjs builds both from tools/audio/sfx-kit.json.
    tools/build.mjs copies shared/sfx/ into every game's site folder, so a game ships it with no code of its own.
 
    How it fits with the code-made sounds in engine/audio.js (rule 10: one model for all games):
@@ -36,7 +36,7 @@ export function sfxLoad() {
   const base = (typeof document !== 'undefined' && document.baseURI) || '';
   loading = Promise.all([fetch(new URL('sfx/sfx.json', base)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))), fetch(new URL('sfx/sfx.mp3', base)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))])
     .then(([map, data]) => new Promise((ok, no) => AU.ctx.decodeAudioData(data, (buf) => ok({ map, buf }), no)))
-    .then(({ map, buf }) => { AU.sfx = { names: map.names, buf }; return true; })
+    .then(({ map, buf }) => { AU.sfx = { names: map.names, buf }; try { AU.onSfx?.(); } catch (e) { /* a bed layer must never stop the kit */ } return true; })
     .catch(() => { AU.sfxFailed = true; return false; });   /* no kit: every caller falls back to the code-made sound */
   return loading;
 }
@@ -75,6 +75,15 @@ export function sfxLoop(name, { dest, vol = 1 } = {}) {
   return { src, gain: g, stop() { try { src.stop(); } catch (e) { /* already stopped */ } src.disconnect(); g.disconnect(); } };
 }
 
+/* sfxBurst(name, seconds, { vol, fade }): a kit loop for a few seconds, faded in and out (a plant's machines, an old record's crackle). false when the kit or the loop is missing. */
+export function sfxBurst(name, seconds = 5, { vol = 1, fade = 0.5 } = {}) {
+  const L = sfxLoop(name, { vol: 0 }); if (!L) return false;
+  const c = AU.ctx, t = c.currentTime, n = AU.sfx.names[name], peak = vol * n.vol * TRIM;
+  L.gain.gain.setValueAtTime(0, t); L.gain.gain.linearRampToValueAtTime(peak, t + fade); L.gain.gain.setValueAtTime(peak, t + Math.max(fade, seconds - fade)); L.gain.gain.linearRampToValueAtTime(0, t + seconds);
+  setTimeout(() => L.stop(), seconds * 1000 + 200);
+  return true;
+}
+
 /* gunfire. A flintlock is a flash in the pan and a crack; the kit has four recorded black-powder shots, and rate and jitter make a volley ragged. */
 export function musketShot(o = {}) { return sfx('musket', { vol: 1, jitter: 0.07, ...o, far: o.far ?? 0.1 }); }
 export function musketVolley({ n = 6, spread = 0.07, far = 0.2, pan = 0, at, vol = 0.8 } = {}) {
@@ -110,6 +119,11 @@ export function sfxCue(what) {
     case 'gull': return sfx('gull', { pan: Math.random() * 1.2 - 0.6 });
     case 'wind': return sfx('wind');
     case 'fire': sfx('ignite', { vol: 0.7 }); sfx('fire', { delay: 0.3 }); sfx('fire', { delay: 1.8, rate: 0.88, vol: 0.8 }); return sfx('wood_fall', { delay: 2.4, vol: 0.6 });   /* something taking light and burning down */
+    case 'needle': return sfx('needle_drop');   /* a record's needle landing in the groove */
+    case 'crackle': return sfxBurst('vinyl_crackle', 6, { vol: 0.8 });   /* the surface noise of an old record */
+    case 'machine': return sfxBurst('press_machine', 8, { vol: 0.8 });   /* a pressing plant's machines, for a few seconds */
+    case 'thunder': return sfx('thunder');
+    case 'debris': return sfx(['bricks', 'glass_break', 'splinters', 'bins', 'pipes'][Math.random() * 5 | 0], { rate: 0.9 + Math.random() * 0.25 });
     case 'iron': return sfx('clink');
     case 'gavel': return sfx('thud', { rate: 1.1 });
     default: return false;

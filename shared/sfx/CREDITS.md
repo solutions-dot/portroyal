@@ -1,6 +1,6 @@
 # Sound effects: sources and licences
 
-Every clip in `sfx.mp3` is **CC0 1.0 (public domain)**, from OpenGameArt.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.
+Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org and archive.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.
 
 ## 50 rpg sound effects (Kenney)
 
@@ -129,7 +129,7 @@ Page: https://opengameart.org/content/bicycle-sounds. Licence: CC0.
 Page: https://opengameart.org/content/gunshots. Licence: CC0.
 
 - `Black Powder.wav`, used for musket
-- `22 Magnum.wav`, used for musket, rifle
+- `22 Magnum.wav`, used for musket
 
 ## cannon fire (Thimras)
 
@@ -330,3 +330,90 @@ Page: https://opengameart.org/content/typewriter-sounds. Licence: CC0.
 Page: https://opengameart.org/content/crank-movie-telephone-ringtone. Licence: CC0.
 
 - `crank_ringtone.mp3`, used for phone
+
+## GOLD_TAPE_07_Aircraft 4_Engine_Props (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_07_Aircraft-4_Engine_Props. Licence: CC0 1.0.
+
+- `G07-01_4 Engine Prop Ext Idle.mp3`, used for prop_idle
+- `G07-19_4 Engine Prop Steady Int or Ext Amb.mp3`, used for prop_cruise
+
+## GOLD_TAPE_08_09_10_11_Aircraft Jets (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_08_09_10_11_Aircraft-Jets. Licence: CC0 1.0.
+
+- `G08-26-Jet Idles.mp3`, used for jet_idle
+- `G08-20-Constant Jet Noise.mp3`, used for jet_roar
+
+## GOLD_TAPE_35_Gun_Shots (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_35_Gun_Shots. Licence: CC0 1.0.
+
+- `G35-08a-Single Rifle Shot.mp3`, used for rifle
+- `G35-17-Rifle Cracks.mp3`, used for rifle
+- `G35-06-Low Rifle Shots.mp3`, used for rifle
+- `G35-01-Distant Rifle Shots.mp3`, used for rifle_far
+- `G35-05-Fast Gun Shots.mp3`, used for burst
+- `G35-02-Pistol Shots.mp3`, used for pistol
+
+## GOLD_TAPE_40_Motors (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_40_Motors. Licence: CC0 1.0.
+
+- `G40-08-Large Clattering Machines.mp3`, used for press_machine
+
+## GOLD_TAPE_55_56_Weather Wind (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind. Licence: CC0 1.0.
+
+- `G55-03-Wind in Trees.mp3`, used for wind_breeze
+- `G56-18-Hurricane Wind.mp3`, used for wind_storm
+- `G56-30-Wind Storm.mp3`, used for wind_gale
+
+## GOLD_TAPE_46_Thunderstorm_Rain (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_46_Thunderstorm_Rain. Licence: CC0 1.0.
+
+- `G46-10-Thunderclap and Roll.mp3`, used for thunder
+
+## GOLD_TAPE_26_Crashes (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_26_Crashes. Licence: CC0 1.0.
+
+- `G26-24-Tree Crashes.mp3`, used for tree_crash
+- `G26-04-Bricks Fall.mp3`, used for bricks
+- `G26-07-Windows Breaking.mp3`, used for glass_break
+- `G26-12a-Wood Splinters.mp3`, used for splinters
+- `G26-08-Garbage Cans.mp3`, used for bins
+- `G26-10-Iron Pipes Dropping.mp3`, used for pipes
+
+## GOLD_TAPE_28_29_30_Crowds (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_28_29_30_Crowds. Licence: CC0 1.0.
+
+- `G30-69-Outdoor Crowd Walla.mp3`, used for crowd_walla
+
+## GOLD_TAPE_28_29_30_Crowds (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_28_29_30_Crowds. Licence: CC0 1.0.
+
+- `G28-05-Low Murmuring Crowd.mp3`, used for crowd_murmur
+
+## GOLD_TAPE_16_17_18_Ambience (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_16_17_18_Ambience. Licence: CC0 1.0.
+
+- `G16-12-Marketplace Ambience.mp3`, used for crowd_market
+- `G16-08-Large Factory Ambience.mp3`, used for factory
+
+## ASimulationOfAnOldEmptyVinylRecordforCd (impulse.0000, "A Simulation Of An Old Empty Vinyl Record")
+
+Page: https://archive.org/details/ASimulationOfAnOldEmptyVinylRecordforCd. Licence: CC0 1.0.
+
+- `ASimulationOfAnOldEmptyVinylRecordforCd.ogg`, used for vinyl_crackle
+
+## odeon 46361 duetto ah tin proti fora (Odeon Record, 78 rpm transfer (only the needle landing is used))
+
+Page: https://archive.org/details/odeon-46361-duetto-ah-tin-proti-fora. Licence: Public Domain Mark 1.0.
+
+- `Odeon 46361 - Duetto - Ah Tin Proti Fora_raw.mp3`, used for needle_drop

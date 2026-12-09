@@ -810,6 +810,12 @@ function skyPlace(id, low) {
       plane.rotation.set(0, 0, 0.03);
     }
   };
+  /* her four engines, 0 to 1 (engine/audio.js propEngines; the director calls it every frame): louder the nearer the camera is to her, and silent when she is not there */
+  Q.propLevel = (t, cam) => {
+    if (t < 0 || !plane.visible) return 0;
+    const d = Math.hypot(cam.x - plane.position.x, cam.y - plane.position.y, cam.z - plane.position.z);
+    return (low ? 0.9 : 0.85) * Math.max(0.35, 1 - d / 500);
+  };
   return Q;
 }
 const sky = () => skyPlace("sky", false);

@@ -1,6 +1,6 @@
 /* engine/audio.js: every sound is made in code with the Web Audio API, so games ship no audio files.
    Call soundPref(key) once, audioInit() on the first tap, then use the helpers. See docs/ENGINE.md. */
-import { sfx, sfxHas, sfxLoad } from './sfx.js';
+import { sfx, sfxHas, sfxLoad, sfxLoop } from './sfx.js';
 import { watchActionButtons } from './action-sound.js';   /* recorded sound effects (engine/sfx.js); the code-made sounds below are what plays until they arrive, or if they never do */
 export const AU = { ctx: null, master: null, on: true, ch: {}, crack: null };
 export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } hookFirstGesture(); }
@@ -32,6 +32,7 @@ function bedBus() { if (!AU.bedBus) { AU.bedBus = AU.ctx.createGain(); AU.bedBus
 export function audioInit() { try { watchActionButtons();   /* a lift or set-down label on the action button plays its sound, in every game (engine/action-sound.js) */
   if (!AU.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AU.ctx = new AC(); AU.master = AU.ctx.createGain(); AU.master.gain.value = masterLevel(); AU.master.connect(AU.ctx.destination);
       AU.ch.sea = chan('brown', 'lowpass', 800); AU.ch.surf = chan('white', 'bandpass', 2200, 0.4); AU.ch.wind = chan('white', 'bandpass', 650, 0.6); AU.ch.crowd = chan('white', 'bandpass', 480, 2.2); AU.ch.room = chan('brown', 'lowpass', 160);
+      for (const k of ['sea', 'wind', 'crowd']) AU.ch[k].bed = k;   /* setG drives a recorded layer under these (bedLayer) */
       AU.ch.traffic = chan('brown', 'lowpass', 340, 0.8); lfoGain(AU.ch.traffic, 0.07, 0.35);   /* a town's far traffic: a low rolling hum that comes and goes (22 November 2026) */
       AU.ch.cricket = cricketBed();   /* night insects, one bed for every game (Kendal, Nanny and Melissa each made their own) */
       const n = AU.ctx.sampleRate * 0.03, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); AU.crack = b;
@@ -70,8 +71,44 @@ export function crackle() { const c = AU.ctx, s0 = c.currentTime, src = c.create
 export function chirp() { const c = AU.ctx, t0 = c.currentTime + 0.02, o = out(Math.random() * 1.4 - 0.7); o.gain.value = 0.5;
   for (let i = 0; i < 3; i++) { const s0 = t0 + i * 0.13, osc = c.createOscillator(), g = c.createGain(); osc.frequency.setValueAtTime(2600, s0); osc.frequency.exponentialRampToValueAtTime(3700, s0 + 0.07); g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.05, s0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.08); osc.connect(g); g.connect(o); osc.start(s0); osc.stop(s0 + 0.1); } }
 export function cue(kind) { if (!AU.ctx) return; const c = AU.ctx, t0 = c.currentTime + 0.05, notes = { begin: [[293.66, 0], [369.99, 0.35], [440, 0.7], [587.33, 1.05]], sad: [[293.66, 0], [349.23, 0.5], [440, 1.0], [392, 1.6]], end: [[440, 0], [369.99, 0.6], [329.63, 1.2], [293.66, 1.8]] }[kind];
+  if (!notes) return;   /* a cue name the kit plays (needle, crackle, machine, thunder...) when the kit is missing: silence, never an error in a film */
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(AU.master);
   for (const [f, dt] of notes) for (const det of [0, 7]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.05, t0 + dt + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 2.4); o.connect(g); g.connect(lp); o.start(t0 + dt); o.stop(t0 + dt + 2.5); } }
+/* Recorded engine loops (CC0 "Gold Tape" aircraft recordings in the kit: jet_idle, jet_roar, prop_idle, prop_cruise). recEngine(key, [idle, loud], L) crossfades two loops
+   by how hard the engines push (0 silent, 0.2 an idle, 1 full power), nudging their speed up with the power as a real engine's note rises, and stops them when L is 0.
+   Returns true when the recorded loops are playing, so the code-made engine can keep to a low body. No kit: false, and nothing changes. */
+const ENG = {};
+function recEngine(key, names, L) {
+  if (!AU.ctx || !AU.sfx || !names.every((n) => AU.sfx.names[n])) return false;
+  let E = ENG[key]; const t = AU.ctx.currentTime;
+  if (L <= 0) { if (E) { for (const l of E.l) l.gain.gain.setTargetAtTime(0, t, 0.25); clearTimeout(E.off); E.off = setTimeout(() => { if (ENG[key] === E) { E.l.forEach((l) => l.stop()); ENG[key] = null; } }, 1500); } return false; }
+  if (!E) { const l = names.map((n) => sfxLoop(n, { dest: bedBus(), vol: 0 })); if (l.some((x) => !x)) { l.forEach((x) => x && x.stop()); return false; } E = ENG[key] = { l, off: 0 }; l.forEach((x) => (x.gain.gain.value = 0)); }
+  clearTimeout(E.off);
+  const k = Math.max(0, Math.min(1, (L - 0.25) / 0.55)), idle = 0.35 * (1 - k) * Math.min(1, L * 5), loud = 0.4 * k * k * (3 - 2 * k) * Math.min(1, L * 2);   /* idle fades into the roar between 25 and 80 per cent. The recorded loops are about -15 dB RMS and go through the bed bus, so these top out near -30 dBFS: under speech, as the code-made engine was balanced (owner, 30 November 2026) */
+  E.l[0].gain.gain.setTargetAtTime(idle, t, 0.25); E.l[1].gain.gain.setTargetAtTime(loud, t, 0.25);
+  E.l[0].src.playbackRate.setTargetAtTime(0.9 + 0.35 * L, t, 0.4); E.l[1].src.playbackRate.setTargetAtTime(0.85 + 0.3 * L, t, 0.4);
+  return true;
+}
+/* propEngines(level): piston-engined airliners (Star Ariel's Tudor; owner, 9 December 2026: "Star Ariel's Tudor: no sound at all, parked or flying"). Same use as
+   jetEngines: call it every frame with 0 to 1 (how hard they push and how near they are), 0 when it pauses or stops. Recorded four-engine props when the kit has
+   them (idle, and the steady drone of cruise); otherwise a code-made drone: four slightly different low saws with a beat between them and a soft blade throb. */
+const PROP = { n: null };
+export function propEngines(level = 0) {
+  if (!AU.ctx || AU.ctx.state !== 'running') return;
+  const L = Math.max(0, Math.min(1, level)), t = AU.ctx.currentTime, rec = recEngine('prop', ['prop_idle', 'prop_cruise'], L);
+  if (!PROP.n) {
+    if (L <= 0) return;
+    const c = AU.ctx, out = c.createGain(); out.gain.value = 0; out.connect(bedBus());
+    const amp = c.createGain(); amp.gain.value = 0.7; amp.connect(out);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.connect(amp);
+    const oscs = [68, 70.2, 72.5, 74.1].map((f) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(lp); o.start(); return o; });
+    const throb = c.createOscillator(), tg = c.createGain(); throb.frequency.value = 17; tg.gain.value = 0.3; throb.connect(tg); tg.connect(amp.gain); throb.start();   /* the blades' beat: the drone's loudness shivers 0.7 +/- 0.3 */
+    PROP.n = { out, oscs, lp };
+  }
+  const p = PROP.n; p.out.gain.setTargetAtTime(rec ? 0 : 0.045 * L, t, 0.3);   /* the code-made drone only when the recorded ones are not there */
+  for (const o of p.oscs) o.detune.setTargetAtTime(L * 300, t, 0.5);
+  p.lp.frequency.setTargetAtTime(300 + 500 * L, t, 0.4);
+}
 /* jetEngines(level): the continuous sound of jet engines, for any game with a jet in a scene (Air Jamaica's take-off; owner, 30 November 2026: "i dont hear
    any engines roaring"). level 0 to 1 is how hard they push and how near they are: 0 is silent, about 0.2 an idle's low rumble, 1 the full roar of a take-off run.
    Three parts that rise together: a low rumble (brown noise), a rushing roar (white noise whose band climbs with power), and a thin turbine whine. Call it
@@ -81,6 +118,7 @@ const JET = { n: null };
 export function jetEngines(level = 0) {
   if (!AU.ctx || AU.ctx.state !== 'running') return;
   const L = Math.max(0, Math.min(1, level));
+  if (L <= 0) recEngine('jet', ['jet_idle', 'jet_roar'], 0);   /* the recorded loops stop with the engines */
   if (!JET.n) {
     if (L <= 0) return;
     const c = AU.ctx, out = c.createGain(); out.gain.value = 1; out.connect(bedBus());
@@ -89,7 +127,7 @@ export function jetEngines(level = 0) {
     const whine = c.createOscillator(), wg = c.createGain(); whine.type = 'sawtooth'; whine.frequency.value = 420; wg.gain.value = 0; const wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 900; wf.Q.value = 3; whine.connect(wf); wf.connect(wg); wg.connect(out); whine.start();
     JET.n = { out, rumble, roar, hiss, whine, wg, wf };
   }
-  const j = JET.n, t = AU.ctx.currentTime; j.out.gain.setTargetAtTime(0.6, t, 0.2);   /* the whole engine sound sits 4 dB under its parts' own levels: at full power it was about 9 dB over a film's score and only 8 under the narrator */
+  const j = JET.n, t = AU.ctx.currentTime; j.out.gain.setTargetAtTime(recEngine('jet', ['jet_idle', 'jet_roar'], L) ? 0.22 : 0.6, t, 0.2);   /* with the recorded jet under it the code-made one keeps only its low body */   /* the whole engine sound sits 4 dB under its parts' own levels: at full power it was about 9 dB over a film's score and only 8 under the narrator */
   j.rumble.gain.setTargetAtTime(0.7 * L, t, 0.25);
   j.roar.gain.setTargetAtTime(0.5 * L * L, t, 0.25);
   j.roar.f.frequency.setTargetAtTime(500 + 1500 * L, t, 0.25);
@@ -98,7 +136,27 @@ export function jetEngines(level = 0) {
   j.wf.frequency.setTargetAtTime(700 + 1400 * L, t, 0.25);
   j.wg.gain.setTargetAtTime(0.012 * Math.min(1, L * 1.6), t, 0.25);
 }
-export function setG(g, v, tc) { g.gain.setTargetAtTime(v, AU.ctx.currentTime, tc || 0.5); }
+export function setG(g, v, tc) { g.gain.setTargetAtTime(v, AU.ctx.currentTime, tc || 0.5); if (g.bed) { g.last = v; bedLayer(g, v, tc); } }
+/* A recorded layer under the code-made beds (owner, 9 December 2026: "crowd noises for the background", "breeze blowing"). The crowd, wind and sea beds are
+   noise in a band; when the kit has a recorded loop for the bed, it plays underneath at a share of the bed's own level, rising and falling with it, so every
+   game that sets a bed (mixBeds or setG on AU.ch.*) gets it with no code of its own (rule 10). It starts when the level is above a whisper and stops a few
+   seconds after it falls to nothing. No kit: no layer, and the code-made bed is what it always was. */
+const BED_REC = { crowd: ['crowd_walla', 0.6], wind: ['wind_breeze', 0.6], sea: ['sea_loop', 0.45] };
+/* bedLoop(key, name, gain, tc): a recorded loop from the kit as a bed of its own, for a game with beds of its own (Hurricane Melissa's weather). gain 0 fades
+   it out and stops it a few seconds later; call it whenever the level changes. `key` names the layer so one game can run several. */
+export function bedLoop(key, name, gain, tc = 0.5) {
+  if (!AU.ctx || !AU.sfx) return;
+  AU.rec = AU.rec || {}; let L = AU.rec[key]; const t = AU.ctx.currentTime;
+  if (gain > 0.004) {
+    if (!L) { L = AU.rec[key] = sfxLoop(name, { dest: bedBus(), vol: 0 }); if (!L) return; L.gain.gain.value = 0; }
+    clearTimeout(L.off); L.gain.gain.setTargetAtTime(gain, t, tc);
+  } else if (L) {
+    L.gain.gain.setTargetAtTime(0, t, tc); clearTimeout(L.off);
+    L.off = setTimeout(() => { if (AU.rec[key] === L) { L.stop(); AU.rec[key] = null; } }, (tc * 4 + 0.3) * 1000);
+  }
+}
+function bedLayer(g, v, tc) { const R = BED_REC[g.bed]; if (R) bedLoop(g.bed, R[0], v * R[1], tc); }
+AU.onSfx = () => { for (const k of ['crowd', 'wind', 'sea']) { const g = AU.ch[k]; if (g && g.last) bedLayer(g, g.last, 0.8); } };   /* the kit arrived after the beds were set: start the layers now */
 export function tone(f0, f1, dur, type, vol, pan, delay = 0) { const c = AU.ctx, t0 = c.currentTime + 0.02 + delay, o = c.createOscillator(), g = c.createGain(), d = out(pan || 0); o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + dur + 0.02); }
 export function noiseHit(freq, q, dur, vol, pan, delay = 0) { const c = AU.ctx, t0 = c.currentTime + 0.02 + delay, src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), d = out(pan || 0); src.buffer = AU.crack; src.playbackRate.value = 0.5; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;

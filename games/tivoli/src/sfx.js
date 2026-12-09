@@ -23,12 +23,12 @@ function hit(freq, q, dur, vol, pan, delay, wet) {   /* a noise burst through a 
 export function shot(pan = 0, far = 0, calm = false, kind = 'rifle') {
   if (!ok()) return; const now = performance.now(); if (now - lastShot < 35) return; lastShot = now;   /* at most about 28 shots a second */
   const v = (calm ? 0.3 : 1) * (1 - 0.6 * far), d = far * 0.12 * (0.8 + Math.random() * 0.4), f = kind === 'pistol' ? 1.25 : 1;
-  if (sfx('rifle', { pan, far, vol: calm ? 0.3 : 1, rate: f, delay: d })) return;   /* a recorded shot: a little different each time */
+  if (sfx(kind === 'pistol' ? 'pistol' : far > 0.55 ? 'rifle_far' : 'rifle', { pan, far: far > 0.55 ? far * 0.5 : far, vol: calm ? 0.3 : 1, delay: d })) return;   /* a recorded shot (CC0 "Gold Tape" gun shots): a rifle near, the far rifle shots for a distant one, a pistol; a little different each time */
   hit((2600 - far * 1500) * f, 1.1, 0.04, 0.5 * v, pan, d, 0.5);                    /* the crack */
   hit((900 - far * 500) * f, 0.7, 0.16 + far * 0.1, 0.45 * v, pan, d + 0.01, 0.9);   /* the body of the shot, with the echo off the buildings */
   tone(110 * (2 - f * 0.6), 38, 0.22, 'sine', 0.35 * v, pan, d);                     /* the thump */
 }
-export function rattle(pan = 0, calm = false) { for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) setTimeout(() => shot(pan + (Math.random() - 0.5) * 0.3, 0.9, calm), i * (60 + Math.random() * 90)); }
+export function rattle(pan = 0, calm = false) { if (ok() && sfx('burst', { pan, far: 0.6, vol: calm ? 0.3 : 0.8 })) return; for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) setTimeout(() => shot(pan + (Math.random() - 0.5) * 0.3, 0.9, calm), i * (60 + Math.random() * 90)); }
 export function ring(calm = false) { if (!ok()) return; tone(3300, 3100, 2.6, 'sine', (calm ? 0.01 : 0.03), 0, 0); }
 
 /* a footstep on the road: a dull tap, louder for those nearer */

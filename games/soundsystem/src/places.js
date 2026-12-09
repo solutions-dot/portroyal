@@ -399,6 +399,7 @@ function backroom() {
 function plant() {
   const Q = base("plant", [-5.7, -4.2, 5.7, 4.2], [0, 3.2, 0]);
   interior(Q, -6, -4.5, 6, 4.5, 3.6, S.buildingMat("concrete", { tint: 0xb0aaa0 }), 0xb9b09a);
+  Q.beds.machine = 0.22;   /* the plant's presses and machines: a recorded loop under the room (main.js audioTick, engine bedLoop) */
   Q.view = { pos: [0, 2.0, 3.8], look: [0, 1.2, -3] };
   for (const x of [-3, 0]) solid1(Q, pressMachine(), x, -2.4, 1.4, 1.0);
   solid1(Q, P.table(1.4, 0.8, 0.9), -0.8, -1.2, 1.5, 0.9);

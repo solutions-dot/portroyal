@@ -6,7 +6,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    the road, a shutter that opens, a lamp that goes out) and once with t = -1 when the film stops, to put the place back as play expects it.
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
-import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound } from "../../../engine/audio.js";
+import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, propEngines } from "../../../engine/audio.js";
 import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
@@ -74,6 +74,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (D.on && Q) Q.films?.[D.key]?.(-1, Q);   // put the place back as play expects it
     D.on = false;
     D.paused = false;
+    propEngines(0);   /* her four engines stop with the film */
     $("cineControls").hidden = true;
     document.body.classList.remove("cine");
     $("sub").textContent = "";
@@ -84,7 +85,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   };
   $("pauseCine").onclick = () => {
     D.paused = !D.paused;
-    if (D.paused) FV.stop();
+    if (D.paused) { FV.stop(); propEngines(0); }
     $("pauseCine").textContent = D.paused ? "Continue" : "Pause";
     $("pauseCine").setAttribute("aria-pressed", D.paused);
     if (D.paused && rumble) setG(rumble, 0, 0.1);
@@ -135,6 +136,8 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (AU.ctx && AU.on && AU.ctx.state === "running") {
       if (!rumble) rumble = chan("brown", "lowpass", 150, 1);
       setG(rumble, 0.014, 0.4);
+      const QP = world && world();   /* the Tudor's four engines (engine/audio.js propEngines): by how near she is, and half as loud under any voice, as the score is (rule 16) */
+      propEngines((QP && D.on ? QP.propLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0) * (!D.fast && FV.active() ? 0.5 : 1));
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
           if (sfxCue(what)) {

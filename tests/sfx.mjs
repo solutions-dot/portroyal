@@ -11,7 +11,7 @@ const SPEC = JSON.parse(readFileSync('tools/audio/sfx-kit.json', 'utf8'));
 
 test('the kit is one small mp3, with a map that fits inside it and a credit for every CC0 source', () => {
   const kb = statSync('shared/sfx/sfx.mp3').size / 1024;
-  assert.ok(kb < 900, `sfx.mp3 is ${kb | 0} KB: keep the kit small (the limit is 900 KB)`);
+  assert.ok(kb < 1250, `sfx.mp3 is ${kb | 0} KB: keep the kit small (the limit is 1250 KB)`);
   for (const [name, n] of Object.entries(KIT.names)) {
     assert.ok(n.vol > 0 && n.vol <= 1, `${name} has a level`);
     for (const [s, l] of n.v) assert.ok(s >= 0 && l > 0 && s + l <= KIT.length + 0.01, `${name}: a variant runs past the end of the file`);
@@ -19,7 +19,7 @@ test('the kit is one small mp3, with a map that fits inside it and a credit for 
   const credits = readFileSync('shared/sfx/CREDITS.md', 'utf8');
   assert.ok(/CC0/.test(credits));
   const used = new Set(Object.values(SPEC.clips).flatMap((c) => c.v.map((x) => x.p)));
-  for (const p of used) { const P = SPEC.packs[p]; assert.ok(P && P.by && P.page, `pack ${p} has an author and a page`); assert.ok(credits.includes(P.by) && credits.includes(P.page.replace(/-/g, ' ')), `${p} is in CREDITS.md`); }
+  for (const p of used) { const P = SPEC.packs[p]; assert.ok(P && P.by && (P.page || P.archive), `pack ${p} has an author and a page`); assert.ok(credits.includes(P.by) && credits.includes((P.page || P.archive).replace(/-/g, ' ')), `${p} is in CREDITS.md`); }
 });
 
 test('every sound the engine asks for by name is in the kit', () => {
@@ -69,4 +69,27 @@ test('a lift or set-down label plays the pick-up or put-down sound, for every ga
   const inp = readFileSync('engine/input.js', 'utf8');
   assert.ok(/actionSound\(label\)/.test(inp), 'the interaction key plays the same sound');
   assert.ok(/watchActionButtons\(\)/.test(readFileSync('engine/audio.js', 'utf8').split('export function audioInit')[1].slice(0, 300)), 'audioInit (called by every game) starts the button watcher');
+});
+
+test('recorded beds, engines and weather: the engine layers loops under the crowd, wind and sea beds and under the aircraft, and the new cues are in the kit', async () => {
+  const names = ['prop_idle', 'prop_cruise', 'jet_idle', 'jet_roar', 'wind_breeze', 'wind_storm', 'wind_gale', 'crowd_walla', 'crowd_murmur', 'crowd_market', 'press_machine', 'vinyl_crackle', 'needle_drop', 'thunder', 'tree_crash', 'bricks', 'glass_break', 'splinters', 'bins', 'pipes', 'rifle', 'rifle_far', 'pistol', 'burst'];
+  for (const n of names) assert.ok(KIT.names[n], `the kit has ${n}`);
+  for (const n of ['prop_idle', 'prop_cruise', 'jet_idle', 'jet_roar', 'wind_breeze', 'wind_storm', 'wind_gale', 'crowd_walla', 'crowd_murmur', 'crowd_market', 'press_machine', 'vinyl_crackle']) assert.ok(KIT.names[n].loop, `${n} is a loop`);
+  const au = readFileSync('engine/audio.js', 'utf8');
+  assert.ok(/export function setG[^\n]*bedLayer/.test(au), 'setG drives the recorded layer under a bed, for every game');
+  assert.ok(/export function bedLoop/.test(au) && /export function propEngines/.test(au) && /recEngine\('jet'/.test(au), 'bedLoop, propEngines and the recorded jet are in the engine');
+  const sc = readFileSync('engine/sfx.js', 'utf8');
+  for (const c of ['needle', 'crackle', 'machine', 'thunder', 'debris']) assert.ok(new RegExp(`case '${c}'`).test(sc), `sfxCue knows ${c}`);
+  const { cue } = await import('../engine/audio.js');
+  AU.ctx = { currentTime: 0 }; assert.doesNotThrow(() => cue('needle'), 'a cue name with no code-made sound is silent, not an error'); AU.ctx = null;
+  /* the beds layer starts a loop when a bed is set, and stops it when the bed goes quiet */
+  const { setG, bedLoop } = await import('../engine/audio.js');
+  const made = []; const node = () => ({ connect() {}, disconnect() {}, gain: { value: 1, setTargetAtTime(v) { this.value = v; }, setValueAtTime() {}, linearRampToValueAtTime() {} }, playbackRate: { value: 1, setTargetAtTime() {} }, start() {}, stop() { this.stopped = true; } });
+  const ctx = { state: 'running', currentTime: 1, createGain: node, createBufferSource() { const s = node(); made.push(s); return s; }, destination: {} };
+  Object.assign(AU, { ctx, master: node(), on: true, bedBus: node(), sfx: { names: KIT.names, buf: {} }, rec: null });
+  const bed = { gain: { setTargetAtTime() {} }, bed: 'crowd' };
+  setG(bed, 0.2, 0.1); assert.equal(made.length, 1, 'a crowd bed above a whisper starts the recorded crowd');
+  setG(bed, 0.25, 0.1); assert.equal(made.length, 1, 'turning it up does not start a second one');
+  bedLoop('x', 'wind_storm', 0.3); assert.equal(made.length, 2, 'bedLoop starts a loop of its own by key');
+  AU.ctx = null; AU.master = null; AU.sfx = null; AU.bedBus = null; AU.rec = null;
 });

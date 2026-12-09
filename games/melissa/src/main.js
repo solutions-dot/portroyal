@@ -890,6 +890,7 @@ function restoreRoof(P, torn, n = P.tornN || 5) { const hide = torn ? new Set(to
 function skyDebris(kind) {
   const o = new THREE.Vector3(state.x, 0, state.z), v = (x, y, z) => o.clone().add(new THREE.Vector3(x, y, z));
   STORM.throwSheet(v(-9, 5, 4), v(9, 6, -5), 2.2); setTimeout(() => STORM.throwSheet(v(8, 4, 5), v(-8, 7, -4), 2.2), 1500 * TS);
+  for (const [dt, x, y, z] of [[300, -6, 2, 3], [1100, 5, 1, -4], [1900, 7, 3, 4], [2600, -8, 1, -3]]) setTimeout(() => { if (ST.on) SFX.debris(0.9, v(x, y, z)); }, dt * TS);   /* the sound of what lands: bricks, glass, splinters, a clang */
 }
 /* the one dish's flight, shared by the cutaway and the dev view: k runs 0 to 1 from its post, over the wall, toward the crowded yards */
 const dishAt = (d, p0, r0, k) => { d.position.set(p0.x + 9 * k, p0.y + 2.2 * k + Math.sin(k * PI) * 3.4, p0.z + 11 * k); d.rotation.set(r0.x + k * 6.5, r0.y + k * 4.1, r0.z + k * 8.2); };
