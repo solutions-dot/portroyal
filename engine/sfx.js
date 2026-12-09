@@ -108,10 +108,12 @@ export function sfxCue(what) {
   }
 }
 
-/* A water vessel (pail, jar, bucket, calabash, gourd, can) set down or filled: a dip, a glug and a slosh. Called by the carry code with the item's name. Returns false for anything else. */
+/* A water vessel (pail, jar, bucket, calabash, gourd, can) lifted or set down. Called by the carry code with the item's name and 'lift' or 'set'.
+   Lifted from the water: a dip and a glug. Set down full: a slosh and a plop. Returns false for anything else. */
 const VESSEL = /pail|jar|bucket|calabash|gourd|water/i;
-export function fillSound(name) {
+export function fillSound(name, when = 'set') {
   if (!name || !VESSEL.test(String(name)) || !AU.sfx) return false;
-  sfx('dip', { vol: 0.8, delay: 0.1 }); sfx('bubble', { vol: 0.7, delay: 0.55 }); sfx('plop', { vol: 0.5, delay: 1.0 });
+  if (when === 'lift') { sfx('dip', { vol: 0.7, delay: 0.1 }); sfx('bubble', { vol: 0.6, delay: 0.6 }); }
+  else { sfx('bubble', { vol: 0.7, delay: 0.05 }); sfx('plop', { vol: 0.5, delay: 0.3 }); }
   return true;
 }

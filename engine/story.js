@@ -243,14 +243,14 @@ export function createCarry({ camera = null, body = null, side = 'Right', slot =
     else { const w = grip(body, side, it, { ...gripOpts, ...(o.grip || {}) }); if (!w) throw new Error('carry: the body has no ' + side + ' hand'); w.userData.carryWrap = true; }
     it.visible = true;
   }
-  C.carry = (it, o = {}) => { if (C.held) release(); if (it.parent) it.parent.remove(it); C.held = it; C.opts = o; attach(it, o); if (sound && o.sound !== false) pickUp(o.weight ?? it.userData?.weight ?? 0.4); return it; };
+  C.carry = (it, o = {}) => { if (C.held) release(); if (it.parent) it.parent.remove(it); C.held = it; C.opts = o; attach(it, o); if (sound && o.sound !== false) { pickUp(o.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name, 'lift'); } return it; };
   C.holding = () => C.held;
   C.place = (it, spot) => {
     it = it || C.held; if (!it) return null; if (it === C.held) { release(); C.held = null; } else if (it.parent) it.parent.remove(it);
     const parent = spot && spot.isObject3D ? spot : spot.parent; parent.add(it);
     if (spot && !spot.isObject3D) { const a = spot.at || [0, 0, 0]; it.position.set(a[0], a[1], a[2]); it.rotation.set(0, spot.ry || 0, 0); if (spot.scale) it.scale.setScalar(spot.scale); }
     else it.position.set(0, 0, 0);
-    it.visible = true; C.placed.push(it); if (sound && spot?.sound !== false) { putDown(spot?.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name); } return it;   /* a pail, jar, bucket or calabash set down at the water also sloshes (engine/sfx.js fillSound) */
+    it.visible = true; C.placed.push(it); if (sound && spot?.sound !== false) { putDown(spot?.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name, 'set'); } return it;   /* a pail, jar, bucket or calabash also dips when lifted from the water and sloshes when set down (engine/sfx.js fillSound) */
   };
   C.drop = () => { const it = C.held; if (!it) return null; release(); C.held = null; it.visible = false; return it; };
   C.view = (mode) => { if (mode === C.mode) return C; const it = C.held; if (it) release(); C.mode = mode; if (it) attach(it, C.opts); return C; };
