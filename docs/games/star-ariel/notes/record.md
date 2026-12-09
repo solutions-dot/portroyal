@@ -212,3 +212,8 @@ READ means fetched and read. READ (summary) means a fetch tool summary. SEARCH O
 - READ (summary): https://time.com/archive/6785612/business-last-of-the-tudor-ivs
 - SEARCH ONLY: https://trove.nla.gov.au/newspaper/article/22691858 and https://trove.nla.gov.au/newspaper/article/49936400 (Argus, 19 Jan 1949); The Times pieces as cited by Wikipedia ("29 In Missing Air-Liner", 18 Jan 1949, p4; "Search for Star Ariel", 20 Jan, p4; "Tudors Taken Out of Service", 20 Jan, p4; "Search for Star Ariel Abandoned", 24 Jan, p3; "Loss of Star Ariel. Riddle Unsolved by Inquiry.", 21 Dec 1949, p4) NOT READ
 - NOT READ: http://www.bermuda-triangle.org/Star_Ariel_Report.pdf ; https://aviation-safety.net/wikibase/336483 ; https://paperspast.natlib.govt.nz/newspapers/GISH19490124.2.78 ; BBC https://news.bbc.co.uk/2/hi/uk_news/8248334.stm ; Orange, "Coningham" and Ottaway, "Fly With the Stars" (books)
+
+
+## Addendum, 9 December 2026: Flight, 29 December 1949, p. 617
+
+See `notes/report.md` (top). READ at source (scan OCR): the report's published conclusion (cause unknown, safety conditions satisfied, no weather complications, no evidence of sabotage), the Greenwich-looking times 1242, 1342 and 1752, and "Bermuda-Santiago service". It makes the 17:10 first call (Wikipedia, no zone) doubtful, so the game no longer states it.

@@ -616,7 +616,7 @@ function office() {
       Q.chartMode = mode;
       chart.setMode(mode);
     }
-    const clk = ch === 1 ? [9, 55] : ch === 3 ? [17, 10] : ch === 4 ? [10, 0] : [9, 50];
+    const clk = ch === 1 ? [9, 55] : ch === 3 ? [16, 30] : ch === 4 ? [10, 0] : [9, 50];
     Q.setClock(...clk);
     Q.light = {
       ...Q.light,

@@ -10,7 +10,7 @@ Status: **first playable build, on the menu with a New tag, no voices yet** (own
 2. **The twenty people aboard are real and are never named or shown.** The game says "twenty people" (13 passengers and 7 crew, Hansard, 19 January 1949). No passenger is invented, named or described. Daphne's "Aunt Cora" is made up and never seen. She stands for the Kingston families who waited for someone aboard; the journal says so. **Decision for the owner:** the story lets Daphne's family expect Aunt Cora on this flight, which means the game's fictional aunt is, in the story, a passenger. The game never says she is one of the twenty and never counts her. If the owner would rather the family wait for someone who was not aboard at all, only the morning film, the talks with Mum and Dad, and one journal page change.
 3. **The two radio messages and the report's finding are quoted as printed.** The wording is in `SIGNALS` in `content.js`. They are in capitals as in the telegram. Nothing else is put in a real person's mouth.
 4. **"Unsolved" is the ending.** The report said the cause is unknown. The game lists the ideas people have had later (a heater fire, a bomb claim, the Bermuda Triangle) in one place only, the last chapter, in the mouth of a modern teenager, and says plainly that none of them is proved. It never picks one.
-5. **The report itself has not been read.** Every "the report found" line is attributed to Wikipedia's account of it. When the report is read at source, change `SOURCES.wiki` and the journal pages "report" and "silence", and remove the open item below.
+5. **The full report has not been read, but a printed summary of it has.** Flight magazine of 29 December 1949, p. 617 ("Star Ariel" Loss), was read in the Internet Archive's scan (9 December 2026): it gives the Chief Inspector of Accidents' findings that the cause is unknown, that all safety conditions were satisfied, and that there was no weather problem and no evidence of sabotage. The game's report page is attributed to Flight. Everything else "the report found" (the 2 hours 28 minutes, "strange", static and blackouts, "could not be entirely eliminated") is still Wikipedia's account and is labelled so. When the full report is read, change `SOURCES.wiki` and the journal pages "silence", "wait" and "report".
 
 ## Story, chapter by chapter
 
@@ -75,6 +75,10 @@ See `docs/games/star-ariel/sources.md` for the full list with READ and SEARCH ON
 5. **Voices** (owner, 9 December 2026, left for when they wake): see `docs/games/star-ariel/HANDOFF.md`, "Voices".
 6. Ask a historian of BSAA or a Kingston aviation archive to read the game before the New tag is removed.
 
+## Clocks
+
+The reports mix clocks: the radio message gives 8:41 and 2:10 p.m. (Bermuda time, the Ed Coates note says local); Flight gives 1242, 1342 and 1752 hours, which look like Greenwich time (Bermuda is four hours behind Greenwich in January, Kingston five); Wikipedia gives 17:10 for Kingston's first attempt with no zone. These do not line up (13:42 plus 2 hours 28 minutes is 16:10, not 17:10), so **the game gives no clock time for Kingston's first call** (it was "ten past five" before 9 December 2026, which the Flight times contradict). The wall clock in the radio room is stage dressing set by the story (9:50, 9:55, 16:30, 10:00), not a sourced time. "Due at ten past two" is the message's own wording and is kept; it is likely Bermuda time, which would be ten past one in Kingston.
+
 ## Facts used in the game's words
 
 Every date and number a player reads, with its source (details and READ or SEARCH ONLY tags in `docs/games/star-ariel/notes/record.md`). The content lint (`tools/lint_content.mjs`) checks that each one appears here.
@@ -86,7 +90,9 @@ Every date and number a player reads, with its source (details and READ or SEARC
 | 120 feet across the wings, 85 feet long (36.6 m and 26 m) | journal "tudor", the model | BSAA historians' Tudor specifications (read) |
 | Last message "I WAS OVER 30° N AT 9:37 I AM CHANGING FREQUENCY TO MRX" (30 degrees north) | journal "log", `SIGNALS` | Wikipedia's quotation of the report, repeated in the Royal Gazette, 2011 (read); the report itself is not read |
 | More than 1,200 miles Bermuda to Kingston, about five and a half hours | journal "chart" | My arithmetic from the two airports' positions and the 08:41 departure and 14:10 estimated arrival; cruise 210 mph (BSAA historians) |
-| Kingston did not check until two hours and 28 minutes after the last message | journal "wait" | The report's finding as Wikipedia gives it (the report is not read) |
+| Wikipedia says it seemed strange that Kingston did not check until two hours and 28 minutes after the last message | journal "wait" | Wikipedia citing The Times, 21 December 1949 (read); neither the report nor The Times page is read, and Flight's summary does not mention it |
+| Kingston sent the first warning at 1752 hours, saying she had not been in touch with Jamaica since Bermuda | journal "wait" | Flight, 29 December 1949, p. 617 (read, OCR text of the scan). Flight's hours: it also gives the departure as 1242 and the last message as 1342, which is 08:42 and 09:42 in Bermuda if the clock is Greenwich, so they look like Greenwich time (my reading, not stated) |
+| Flight, 29 December 1949, printed the report's findings: all safety conditions satisfied, no weather complications, no evidence of sabotage, cause unknown "through lack of evidence in the absence of wreckage" | journal "report", cards, end film | Flight, 29 December 1949, p. 617 (read) |
 | The search ended on 23 January 1949, after aircraft flew more than a million miles | journal "search", the search film | Wikipedia citing The Times, 24 January 1949 (read) |
 | By 19 January the search covered 55,000 square miles | journal "search", the search film | Wikipedia (read) |
 | BSAA joined BOAC on 1 January 1950 | journal "months" | Wikipedia (Air Corporations Act 1949) and the Ministry of Civil Aviation yearly report (read) |

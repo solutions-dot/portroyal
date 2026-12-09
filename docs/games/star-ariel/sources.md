@@ -103,3 +103,6 @@ Checked 9 December 2026. Status words: READ (text fetched and read), READ (summa
 - A search summary said Air Marshal Sir Arthur Coningham was aboard Star Ariel. He was on Star Tiger (Star Tiger report passenger list; Wikipedia). Wrong.
 - A search summary said "four Canadian nationals and two Bermudan nationals" were aboard. That is Heartbeat 104 in 2026, from the same Wikipedia list. Wrong.
 - A search summary said a "later newspaper account gives 22 passengers". Not found in any page I opened.
+
+- **READ (9 December 2026): Flight, 29 December 1949, p. 617, "Star Ariel" Loss**, Internet Archive scan, OCR text: https://archive.org/details/sim_flight-international_1949-12-29_56_2140 . A short printed summary of the report. Also Flight, 27 January 1949 (news item and editorial). See `notes/report.md`.
+- **Searched, nothing named Star Ariel (9 December 2026): TNA Discovery (API).** See `notes/report.md`.

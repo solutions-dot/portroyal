@@ -144,7 +144,7 @@ Made from the game files by `tools/audio/star-ariel-script.mjs`. Do not edit by 
 
 **Step 40: Talk to Mr Lawson.**
 
-- Mr Lawson: It is ten past five. Now I call her.
+- Mr Lawson: It is late, and still nothing. Now I call her.
 - Mr Lawson: Star Ariel, Star Ariel. Kingston calling.
 - Mr Lawson: I try every frequency I have.
 - You: Will she hear you?
@@ -192,42 +192,9 @@ Made from the game files by `tools/audio/star-ariel-script.mjs`. Do not edit by 
 - Mum: Aunt Cora was always late. Always.
 - Mum: I pressed one flower in a book.
 
-## 5. The report (December 1949)
+## 5. undefined (undefined)
 
-*The radio room · December 1949.* Months pass. A printed report comes from London.
-
-**Step 50: Talk to Mr Sinclair.**
-
-- Mr Sinclair: Daphne, the report has come from London.
-- Mr Sinclair: It is about Star Ariel. Read it, if you like.
-- Mr Sinclair: It is short. It does not say why.
-
-**Look: The report, 1949**
-
-- A thin printed report from London.
-- Through lack of evidence due to no wreckage having been found, the cause of the accident is unknown.
-- It found no fault before the flight, and no bad weather.
-- It found no evidence of a bomb, but could not rule one out completely.
-
-**Step 52: Talk to Mr Lawson.**
-
-- Mr Lawson: The report has hard words for the Kingston office.
-- Mr Lawson: It says nobody checked for a long time.
-- You: Would it have changed anything?
-- Mr Lawson: Nobody can say. That is the truth.
-
-**Step 53: Talk to Dad.**
-
-- Dad: The airline will not carry passengers in Tudors again.
-- Dad: No one found a fault. No one found a cause.
-- You: So nobody knows?
-- Dad: Nobody knows, Daphne. That is the hard part.
-
-**Step 54: Talk to Mum.**
-
-- Mum: Come here, Daphne. Sit with me.
-- Mum: Aunt Cora is gone. We cannot say where.
-- Mum: But we can remember her. That we can do.
+*undefined.* undefined
 
 ## 6. Palisadoes today (Today)
 
