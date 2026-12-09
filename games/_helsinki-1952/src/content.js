@@ -168,7 +168,7 @@ export const FILMS = {
   e1952: { place: 'helsinki', next: 52, secs: 30, title: 'The relay', shots: [
     { view: { p: [5, 1.4, 9], look: [25.3, 1.1, 10], fov: 54 }, say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.', 'Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.06] },
     { view: { p: [14, 1.3, 11.0], look: [3, 1.0, 14.3], fov: 40 }, act: 3.0, line: 3.2, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.19, 0.3] },
-    { view: { p: [-6, 1.4, 10.5], look: [3, 1.0, 14.3], fov: 40 }, act: 3.2, line: 3.2, say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs 44.6, the first relay leg under 45 seconds.'], run: [0.44, 0.55] },
+    { view: { p: [-6, 1.4, 10.5], look: [3, 1.0, 14.3], fov: 40 }, act: 3.2, line: 3.2, say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.44, 0.55] },
     { view: { p: [10, 1.2, 10.5], look: [3, 1.0, 14.3], fov: 40 }, act: 3.2, line: 3.2, say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.69, 0.8] },
     { view: { p: [8, 1.4, 3], look: [-5.9, 1.1, 14.2], fov: 46 }, say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.', 'Jamaica 3:03.9. A world record, by a tenth of a second.', 'The four hug in the middle of the track.'], run: [0.94, 1] } ] },
   home: { place: 'kingston', next: null, secs: 22, title: 'The story goes on', shots: [
@@ -209,7 +209,7 @@ export const JOURNAL = [
   { id: 'fresno', title: 'Fresno', simple: ['Leslie Laing ran for Fresno State, in California.'], deeper: ['The track in the game is a general picture. The real ground is still to be found.'], source: 'olympedia' },
   { id: 'eskilstuna', title: 'Eskilstuna, 1950', simple: ['On 22 August 1950, George Rhoden ran 45.8 for 400 metres in Eskilstuna, Sweden.', 'It was a world record.'], deeper: ['Rhoden studied at Morgan State in the United States and ran for Jamaica.'], source: 'olympedia' },
   { id: 'team', title: 'The Jamaican team of 1952', simple: ['Eight Jamaicans competed in Helsinki. Jamaica was a British colony.', 'The relay order was Wint, Laing, McKenley, Rhoden.'], deeper: ['"In those days you had to pay all your expenses," said Fennell, a Calabar pupil in 1952 (Observer).'], source: 'observer' },
-  { id: 'relay', title: 'The relay of 1952', simple: ['Jamaica won the 4x400 relay in 3 minutes 3.9 seconds, by hand timing. It was a world record.', 'The old record was 3:08.2, set by the United States in 1932.'], deeper: ['Automatic timing gave 3:04.04 for Jamaica and 3:04.21 for the United States.', 'Herb McKenley ran 44.6 on the third leg, the first relay leg under 45 seconds (Olympedia).', 'The final was at about 17:20 in front of about 70,000 people, including the Duke of Edinburgh (AP, 28 July 1952).'], source: 'gleaner' },
+  { id: 'relay', title: 'The relay of 1952', simple: ['Jamaica won the 4x400 relay in 3 minutes 3.9 seconds, by hand timing. It was a world record.', 'The old record was 3:08.2, set by the United States in 1932.'], deeper: ['Automatic timing gave 3:04.04 for Jamaica and 3:04.21 for the United States.', 'Herb McKenley ran the third leg in about 45 seconds. The 1952 Official Report prints 45.1; Olympedia gives 44.6. Sources differ by half a second.', 'The final was at about 17:20 in front of about 70,000 people, including the Duke of Edinburgh (AP, 28 July 1952).'], source: 'gleaner' },
   { id: 'home', title: 'Home, and the flag', simple: ['Arthur Wint became a doctor and later Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team from 1954 to 1973.'], deeper: ['Jamaica became independent in 1962. In 1952 it was still a colony, and the Observer says the team competed under the British flag.'], source: 'observer' },
 ];
 export const QUIZZES = [
@@ -217,6 +217,6 @@ export const QUIZZES = [
     { q: 'Who won the 400 metres at Wembley in 1948?', opts: [{ t: 'Arthur Wint', ok: true }, { t: 'Herb McKenley' }, { t: 'Mal Whitfield' }], why: 'Arthur Wint won in 46.2. Herb McKenley was second.' },
     { q: 'What happened to Wint in the 1948 relay?', opts: [{ t: 'He pulled a muscle', ok: true }, { t: 'He dropped the baton' }, { t: 'He was disqualified' }], why: 'Wint pulled a muscle and Jamaica did not finish the final.' },
     { q: 'What was special about Jamaica\'s relay in 1952?', opts: [{ t: 'A world record', ok: true }, { t: 'A tie' }, { t: 'A false start' }], why: 'Jamaica ran 3:03.9 by hand, a world record.' },
-    { q: 'Who ran the fastest leg in 1952?', opts: [{ t: 'Herb McKenley', ok: true }, { t: 'Leslie Laing' }, { t: 'George Rhoden' }], why: 'Herb McKenley ran 44.6, the first relay leg under 45 seconds.' },
+    { q: 'Who ran the fastest leg in 1952?', opts: [{ t: 'Herb McKenley', ok: true }, { t: 'Leslie Laing' }, { t: 'George Rhoden' }], why: 'Herb McKenley ran the third leg in about 45 seconds, the fastest of the four Jamaican legs.' },
   ] },
 ];

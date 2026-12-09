@@ -243,11 +243,14 @@ function lapPoint(T, r, s) {   /* a point s metres round the lap from the finish
 }
 /* the runners: only bodies that can lose their hat (the full-detail ones; the merged crowd copies have it baked in), told apart by height and shirt colour. STAND-INS: the colours
    are not sourced (the real kit of each team is still to be read from photographs, docs/games/helsinki-1952.md), and the trousers stay long until an athlete's kit is made. */
-const GOLD = 0xe3b23c, WHITE = 0xeeeeea, BLUEJ = 0x6f9aa6;
+/* Kit (Official Reports 1948 p.79 and 1952 plate p.257, black-and-white photos only): a pale vest, dark satin shorts. Jamaica's real colours are NOT known (docs/games/helsinki-1952/notes/official-reports.md), so
+   the vest is plain off-white and the shorts near-black, and the other teams' colours are stand-ins to tell the teams apart. No numbers or badges are drawn: none are sourced for these runners. */
+const JAM = { vest: 0xe9e6da, shorts: 0x23252b }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4 };
+const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale });
 const RUN_SPEC = [
-  { base: 'sel_crowdman66', shirt: GOLD, scale: 1.04 }, { base: 'aj_hines', shirt: WHITE, scale: 1.02 }, { base: 'sel_crowdman66', shirt: WHITE, scale: 0.99 }, { base: 'aj_hines', shirt: GOLD, scale: 1.0 },
-  { base: 'sel_crowdman66', shirt: GOLD, scale: 1.0 }, { base: 'sel_boy66', shirt: BLUEJ, scale: 0.95 }, { base: 'sel_boy66', shirt: 0xc9b86a, scale: 0.92 }, { base: 'aj_hines', shirt: GOLD, scale: 1.08 },
-  { base: 'aj_hines', shirt: WHITE, scale: 1.04 }, { base: 'sel_crowdman66', shirt: WHITE, scale: 1.03 }, { base: 'sel_boy66', shirt: 0xb86a5a, scale: 0.9 }, { base: 'sel_boy66', shirt: 0x7a8f6a, scale: 0.97 },
+  kit(JAM, 'hs_runner_a', 1.04), kit(USA, 'hs_runner_w', 1.02), kit(USA, 'hs_runner_a', 0.99), kit(JAM, 'hs_runner_b', 1.0),
+  kit(JAM, 'hs_runner_c', 1.0), { base: 'hs_boy', vest: 0x7aa0ac, shorts: 0x2d3340, scale: 0.95 }, { base: 'hs_boy', vest: 0xc9b86a, shorts: 0x2d3340, scale: 0.92 }, kit(JAM, 'hs_runner_a', 1.08),
+  kit(USA, 'hs_runner_w2', 1.04), kit(USA, 'hs_runner_c', 1.03), { base: 'hs_boy', vest: 0xb86a5a, shorts: 0x2d3340, scale: 0.9 }, { base: 'hs_boy', vest: 0x7a8f6a, shorts: 0x2d3340, scale: 0.97 },
 ];
 const RUN_BODIES = RUN_SPEC.map((r) => r.base);
 const RUNNERS = [];   /* made once the bodies are here */
@@ -256,7 +259,9 @@ function dress(m, spec) {
   m.traverse((o) => {
     if (!o.isMesh) return;
     if (HATS.test(o.name) || HATS.test((o.material && o.material.name) || '')) { o.visible = false; return; }
-    if (o.material && /^(Shirt|Collar)$/.test(o.material.name || '')) { o.material = o.material.clone(); o.material.color.set(spec.shirt); }
+    const mn = (o.material && o.material.name) || '';
+    if (/^(Shirt|Collar)$/.test(mn)) { o.material = o.material.clone(); o.material.color.set(spec.vest); }
+    else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
   });
 }
 function makeRunners() {
@@ -385,7 +390,7 @@ Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bo
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, LS, startTalk };
+  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
