@@ -1,0 +1,115 @@
+{
+ "note": "A town gentleman of Black River, 1933 (general picture): jacket, waistcoat, tie and a straw hat.",
+ "body": {
+  "gender": 1,
+  "age": 0.7,
+  "muscle": 0.45,
+  "weight": 0.5,
+  "height": 0.52,
+  "proportions": 0.56,
+  "african": 0.8,
+  "caucasian": 0.2,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "trousers": true,
+  "jacket": true,
+  "jacketsleeve": 0.92,
+  "shoes": true,
+  "collar": "turn",
+  "tie": true,
+  "hat": [
+   [
+    "straw",
+    "Hat"
+   ]
+  ],
+  "hairvol": 0.1
+ },
+ "colors": {
+  "Shoes": [
+   34,
+   26,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   44,
+   32,
+   24
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   220,
+   214,
+   200
+  ],
+  "Skin": [
+   158,
+   112,
+   82
+  ],
+  "Hair": [
+   110,
+   104,
+   98
+  ],
+  "Shirt": [
+   236,
+   232,
+   222
+  ],
+  "Collar": [
+   236,
+   232,
+   222
+  ],
+  "Jacket": [
+   150,
+   132,
+   102
+  ],
+  "Lapels": [
+   150,
+   132,
+   102
+  ],
+  "Breeches": [
+   150,
+   132,
+   102
+  ],
+  "Tie": [
+   60,
+   40,
+   40
+  ],
+  "Hat": [
+   214,
+   196,
+   150
+  ],
+  "HatBand": [
+   40,
+   34,
+   28
+  ]
+ },
+ "face": "strong",
+ "name": "br_man33b",
+ "era": 1933,
+ "crowd": true,
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ }
+}

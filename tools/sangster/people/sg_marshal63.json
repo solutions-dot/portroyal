@@ -1,0 +1,101 @@
+{
+ "name": "sg_marshal63",
+ "era": 1963,
+ "note": "The Marshal of the House, 1963. STAND-IN dress: no 1960s source found.",
+ "body": {
+  "gender": 1,
+  "age": 0.65,
+  "muscle": 0.45,
+  "weight": 0.55,
+  "height": 0.52,
+  "proportions": 0.56,
+  "african": 0.9,
+  "caucasian": 0.1,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "trousers": true,
+  "jacket": true,
+  "jacketsleeve": 0.92,
+  "shoes": true,
+  "collar": "turn",
+  "tie": true,
+  "hat": [],
+  "hairvol": 0.0,
+  "hairtop": 0.012
+ },
+ "colors": {
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   40,
+   30,
+   22
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   230,
+   228,
+   220
+  ],
+  "Skin": [
+   150,
+   104,
+   76
+  ],
+  "Hair": [
+   90,
+   86,
+   82
+  ],
+  "Shirt": [
+   238,
+   236,
+   230
+  ],
+  "Collar": [
+   238,
+   236,
+   230
+  ],
+  "Jacket": [
+   28,
+   30,
+   34
+  ],
+  "Lapels": [
+   28,
+   30,
+   34
+  ],
+  "Breeches": [
+   28,
+   30,
+   34
+  ],
+  "Tie": [
+   28,
+   30,
+   34
+  ]
+ },
+ "face": "strong",
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ },
+ "crowd": true
+}

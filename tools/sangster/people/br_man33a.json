@@ -1,0 +1,94 @@
+{
+ "note": "A townsman of Black River, 1933 (general picture): shirt with the sleeves rolled, braces-free belt, felt trilby.",
+ "body": {
+  "gender": 1,
+  "age": 0.5,
+  "muscle": 0.45,
+  "weight": 0.55,
+  "height": 0.52,
+  "proportions": 0.56,
+  "african": 0.95,
+  "caucasian": 0.05,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.55,
+  "trousers": true,
+  "shoes": true,
+  "collar": "turn",
+  "belt": true,
+  "hat": [
+   [
+    "trilby",
+    "Hat"
+   ]
+  ],
+  "hairvol": 0.15
+ },
+ "colors": {
+  "Shoes": [
+   34,
+   26,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   44,
+   32,
+   24
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   220,
+   214,
+   200
+  ],
+  "Skin": [
+   150,
+   103,
+   75
+  ],
+  "Hair": [
+   24,
+   20,
+   17
+  ],
+  "Shirt": [
+   226,
+   220,
+   204
+  ],
+  "Collar": [
+   226,
+   220,
+   204
+  ],
+  "Breeches": [
+   92,
+   84,
+   70
+  ],
+  "Hat": [
+   96,
+   86,
+   70
+  ],
+  "HatBand": [
+   40,
+   34,
+   28
+  ]
+ },
+ "face": "strong",
+ "name": "br_man33a",
+ "era": 1933,
+ "crowd": true
+}

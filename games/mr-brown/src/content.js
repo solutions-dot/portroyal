@@ -241,7 +241,7 @@ export const NAMES = { tiny: 'Tiny', wint: 'Mrs Wint', winnie3: 'Winnie', winnie
 export const PEOPLE = NAMES;   /* the speaker of each FLAVOUR line, for the voice tools (tools/audio/again-cast.mjs) */
 
 /* ---------- what ui.js shows: the title, chapters, journal and sources (the same shapes as every game) ---------- */
-export const TITLE = 'Mr Brown, 1970';
+export const TITLE = 'Mr Brown';
 export const GAME = { id: 'mr-brown', fiction: 'You are Joy Clarke, twelve. You are fictional, and so are your friends and family. The rumour of the coffin was real.' };
 export const CHAPTERS = [
   { id: 'gate', name: 'The Word at the Gate', year: 'October 1970', first: 10, last: 14, caption: 'A school in Kingston · October 1970', intro: 'It is a hot morning. A boy comes running through the school gate.' },

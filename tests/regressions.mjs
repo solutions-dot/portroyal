@@ -403,8 +403,10 @@ test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   const years = cards.map((a) => { const y = a.match(/data-year="(\d{3,4})"/), g = a.match(/data-game="([a-z0-9-]+)"/); assert.ok(y, 'a game card has no data-year: ' + a); assert.ok(g && existsSync('games/' + g[1]), 'a game card names no game folder: ' + a); return +y[1]; });
   assert.deepEqual(years, [...years].sort((a, b) => a - b), 'menu cards out of order: ' + years.join(', '));
   const menuGames = cards.map((a) => a.match(/data-game="([a-z0-9-]+)"/)[1]);
-  const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.equal(playableGames.length, 22, 'expected twenty-two playable games, including Wax and Bass');
+  /* a game still being built goes on the menu only when the owner says so (Sir Donald Sangster went on it on 9 December 2026) */
+  const NOT_ON_MENU_YET = [];
+  const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && !NOT_ON_MENU_YET.includes(g) && existsSync('games/' + g + '/site/index.html')).sort();
+  assert.equal(playableGames.length, 23, 'expected twenty-three playable games on the menu, including Wax and Bass, Sir Donald Sangster and The Golden Table');
   assert.deepEqual([...menuGames].sort(), playableGames, 'every playable game must have exactly one main menu card');
 });
 

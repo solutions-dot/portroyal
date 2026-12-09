@@ -85,7 +85,12 @@ const PastPortLibrary = (() => {
   /* this device's own vote, added to the totals it was given, so the number on screen includes it straight away */
   const addVote = (e, stars, was) => ({ sum: Math.max(0, ((e && Number(e.sum)) || 0) + stars - was), n: Math.max(0, ((e && Number(e.n)) || 0) + (stars ? 1 : 0) - (was ? 1 : 0)) });
 
-  return { RATINGS_URL, GENRES, genreName, words, cleanProfile, isMature, canSee, visibleGames, gateFromYear, genresInUse, byGenre, cleanRatings, cleanVisits, recommend, similar, starWords, formatAverage, addVote };
+  /* a New (or Preview) badge lasts one week (owner, 9 December 2026: "the new badge must expire after a week"). The card says the day it went on
+     the menu, data-new="YYYY-MM-DD"; from the eighth day the badge is taken off. A badge with no date is taken off at once. */
+  const BADGE_DAYS = 7;
+  const badgeLive = (added, now = Date.now()) => { const t = Date.parse(String(added || '') + 'T00:00:00Z'); return Number.isFinite(t) && now >= t && now < t + BADGE_DAYS * 86400000; };
+
+  return { BADGE_DAYS, badgeLive, RATINGS_URL, GENRES, genreName, words, cleanProfile, isMature, canSee, visibleGames, gateFromYear, genresInUse, byGenre, cleanRatings, cleanVisits, recommend, similar, starWords, formatAverage, addVote };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PastPortLibrary;   /* Node (the tests): only the thinking above, no page */
 
@@ -129,6 +134,7 @@ if (typeof document !== 'undefined') (() => {
 
     /* ----- the games, read from the cards. Each card is wrapped in a slot, so its round "i" button can sit beside the link and not inside it. ----- */
     const catalog = [...list.querySelectorAll(':scope > a.game[data-game]')].map((card, i) => {
+      const old = card.querySelector('.tag'); if (old) { if (L.badgeLive(card.dataset.new)) old.classList.add('live'); else old.remove(); }   /* a badge lasts one week (badgeLive); hidden until this says it is still live */
       const h = card.querySelector('h2'), p = card.querySelector('p:not(.tag)'), tag = card.querySelector('.tag');
       const g = { id: card.dataset.game, card, title: (h ? h.textContent : card.dataset.game).trim(), text: p ? p.textContent.trim() : '', year: +card.dataset.year || 0,
         genres: L.words(card.dataset.genres).filter((id) => L.genreName(id)), tags: L.words(card.dataset.tags), age: +card.dataset.age >= 13 ? 13 : 6, warn: (card.dataset.warn || '').trim(), isNew: !!tag && /^\s*new\s*$/i.test(tag.textContent) };

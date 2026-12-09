@@ -1,0 +1,101 @@
+{
+ "name": "sg_mp63a",
+ "era": 1963,
+ "note": "Background Member of the House, 1963: dark suit.",
+ "body": {
+  "gender": 1,
+  "age": 0.6,
+  "muscle": 0.45,
+  "weight": 0.6,
+  "height": 0.52,
+  "proportions": 0.56,
+  "african": 0.8,
+  "caucasian": 0.2,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "trousers": true,
+  "jacket": true,
+  "jacketsleeve": 0.92,
+  "shoes": true,
+  "collar": "turn",
+  "tie": true,
+  "hat": [],
+  "hairvol": 0.0,
+  "hairtop": 0.012
+ },
+ "colors": {
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   40,
+   30,
+   22
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   230,
+   228,
+   220
+  ],
+  "Skin": [
+   150,
+   104,
+   76
+  ],
+  "Hair": [
+   30,
+   26,
+   22
+  ],
+  "Shirt": [
+   238,
+   236,
+   230
+  ],
+  "Collar": [
+   238,
+   236,
+   230
+  ],
+  "Jacket": [
+   52,
+   54,
+   60
+  ],
+  "Lapels": [
+   52,
+   54,
+   60
+  ],
+  "Breeches": [
+   52,
+   54,
+   60
+  ],
+  "Tie": [
+   90,
+   30,
+   34
+  ]
+ },
+ "face": "strong",
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ },
+ "crowd": true
+}
