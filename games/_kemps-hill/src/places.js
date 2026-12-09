@@ -978,7 +978,7 @@ function hill() {
   wall(Q, -3.4, -3.4, 0.9, 2.8);
   const litter = grp();
   for (let i = 0; i < 16; i++) {
-    const l = mesh(new THREE.PlaneGeometry(0.34, 0.2), solid(i % 2 ? 0x6e5a32 : 0x7a6a3a, 1), -3.4 + ((i * 7) % 9) * 0.07 - 0.28, 0.74 + (i % 3) * 0.05, -3.4 + ((i * 5) % 11) * 0.2 - 1.0, litter);
+    const l = mesh(new THREE.PlaneGeometry(0.34, 0.2), solid(i % 2 ? 0x6e5a32 : 0x7a6a3a, 1), -3.4 + ((i * 7) % 9) * 0.03 - 0.12, 0.8 + (i % 3) * 0.012, -3.4 + ((i * 5) % 11) * 0.06 - 0.3, litter);
     l.rotation.set(-Math.PI / 2 + (i % 3) * 0.1, (i * 1.7) % 3, 0);
     l.userData.noBatch = true;
     l.userData.noAudit = true;
@@ -989,9 +989,9 @@ function hill() {
     const k = K(seen);
     litter.children.forEach((l, i) => {
       const u = span(k, 0.1 + (i % 5) * 0.06, 0.7 + (i % 4) * 0.06);
-      l.position.x = -3.4 + ((i * 7) % 9) * 0.07 - 0.28 - u * (1.2 + (i % 3) * 0.4);
-      l.position.y = 0.74 + (i % 3) * 0.05 + u * 0.5;
-      l.position.z = -3.4 + ((i * 5) % 11) * 0.2 - 1.0 + u * 0.9;
+      l.position.x = -3.4 + ((i * 7) % 9) * 0.03 - 0.12 - u * (1.2 + (i % 3) * 0.4);
+      l.position.y = 0.8 + (i % 3) * 0.012 + u * 0.5;
+      l.position.z = -3.4 + ((i * 5) % 11) * 0.06 - 0.3 + u * 0.9;
       l.rotation.z = u * 3;
       l.visible = u < 0.98;
     });
