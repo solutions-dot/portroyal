@@ -7,8 +7,11 @@
      SV.stop()                                 a button press, closing, leaving
      SV.busy()                                 a clip is speaking now (the gesture of the line lasts as long as this)
      SV.look                                   { speak, voiceBusy } for createLookShot (engine/lookshot.js): each look line is read, and the next waits for it
-     SV.lookLines(lk)                          the lines of a look scene: what you see, then what it means (no pop-up card)
+     SV.lookLines(lk)                          the lines of a look scene: what you see, then what it means (no pop-up card), then its `note` (shown, never read: see below)
      SV.narrator                               the underlying narrator (title cards, captions: engine/narrator.js)
+
+   A look's `note: ['...']` is shown in the lower bar like its other lines but is not read aloud (owner, 9 December 2026, the cinematics audit: a "this is a general
+   picture" note was spoken six times in one game). Use it for a repeated disclaimer or a source note that the journal, or one spoken line elsewhere, already carries.
 
    Clips are made from tools/audio/card-text.mjs (cards and looks) and tools/audio/<game>-cast.mjs (characters). tests/story-voice.mjs checks every game uses this. */
 import { createNarrator } from './narrator.js';
@@ -29,6 +32,7 @@ const seen = (kind, text) => {
 };
 export function createStoryVoice(opts) {
   const narrator = createNarrator(opts); narrator.preload(); current = narrator;
+  const quiet = new Set();   /* the notes of the looks played so far: shown, not spoken */
   return {
     narrator,
     line(who, text, isMe) { if (!isMe && text) { seen('line', who + '|' + text); narrator.speak(who ? who + '|' + norm(text) : norm(text));   /* a line the story tells has no speaker: the Narrator clip is keyed by its plain text */ } else narrator.stop(); },
@@ -44,7 +48,7 @@ export function createStoryVoice(opts) {
     },
     stop() { narrator.stop(); },
     busy: () => sharedVoice().active(),   /* a line's clip (or the breath after it) is playing: engine/gesture.js createLineCast ends the gesture with it */
-    look: { speak: (t) => { seen('look', t); narrator.speak(t); }, voiceBusy: () => sharedVoice().active() },
-    lookLines: (lk) => [...(lk.say || []), ...(lk.lines || [])],
+    look: { speak: (t) => { if (quiet.has(norm(t))) { narrator.stop(); return; } seen('look', t); narrator.speak(t); }, voiceBusy: () => sharedVoice().active() },
+    lookLines: (lk) => { for (const t of lk.note || []) quiet.add(norm(t)); return [...(lk.say || []), ...(lk.lines || []), ...(lk.note || [])]; },
   };
 }

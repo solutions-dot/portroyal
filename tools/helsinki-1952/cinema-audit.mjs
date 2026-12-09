@@ -8,7 +8,7 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9: .]/g, ' ').replace(/\s+/g
 const units = [];   // {src, text}
 const add = (src, text) => { if (text && text.trim()) units.push({ src, text }); };
 for (const [id, F] of Object.entries(C.FILMS)) F.shots.forEach((sh, i) => sh.say.forEach((t, j) => add(`film:${id}#${i + 1}.${j + 1}`, t)));
-for (const [id, L] of Object.entries(C.LOOKS)) { L.say.forEach((t, j) => add(`look:${id}.say${j + 1}`, t)); L.lines.forEach((t, j) => add(`look:${id}.note${j + 1}`, t)); }
+for (const [id, L] of Object.entries(C.LOOKS)) { L.say.forEach((t, j) => add(`look:${id}.say${j + 1}`, t)); (L.lines || []).concat(L.note || []).forEach((t, j) => add(`look:${id}.note${j + 1}`, t)); }
 C.CHAPTERS.forEach((c, i) => { add(`chapter${i + 1}.intro`, c.intro); });
 ENDS.forEach((e, i) => add(`end${i + 1}`, e[0]));
 for (const [id, arr] of Object.entries(C.TALK_LINES)) arr.forEach((l, j) => { if (l.who !== 'You') add(`talk:${id}.${j + 1}`, l.text); });

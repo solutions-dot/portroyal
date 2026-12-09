@@ -339,7 +339,7 @@ async function playFilm(id) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
     const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
   }
   hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
@@ -385,13 +385,13 @@ async function resumeFrom(p) {
   if (STEPS[st].wait) { setStage(st); return; }
   stage = st; STORY.restore(p); save();
 }
-const ENDS = [
-  ['The school ground is quiet. Lloyd has run his race.', 'Next: London, 1948.'],
-  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.', 'Next: four years on three continents.'],
-  ['The four runners train apart. A relay needs them together.', 'Next: the village in Helsinki.'],
-  ['The flags are up, and the order is set.', 'Next: the last lap.'],
-  ['Jamaica 3:03.9. A world record, by a tenth of a second.', 'Next: home, and the flag.'],
-  ['Four men ran first. Children run now.', 'Thank you for playing.'],
+const ENDS = [   /* shown on the chapter's end card (a bell, not read aloud); the button under it names the next chapter, so no "Next:" line (cinematics audit, 9 December 2026) */
+  ['The school ground is quiet. Lloyd has run his race.'],
+  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.'],
+  ['The four runners train apart. A relay needs them together.'],
+  ['The flags are up, and the order is set.'],
+  ['Jamaica was still a colony in 1952. Ten years later it was independent.'],
+  ['You carried the stopwatch. The next race is yours.', 'Thank you for playing.'],
 ];
 function chapterEnd(ch) {
   const next = CHAPTERS[ch];
