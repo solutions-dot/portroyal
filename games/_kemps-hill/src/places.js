@@ -845,7 +845,8 @@ function hill() {
   /* the woods and thorn on the slopes: the engine's own trees in a dry-forest tone, many drawn for few */
   const dryTone = 0xc4cf8c, offTop = (x, z) => Math.max(Math.abs(x) - 22, z - 14, -(z + 20)) > 2;
   const notWet = (x, z, y) => y > SEA + 1.2 && Math.abs(x - river(z)) > 5;
-  const onLand = (n, area, seed, extra = () => true) => spotsOn(n, area, seed, (x, z) => offTop(x, z) && notWet(x, z, H(x, z)) && extra(x, z), { h: H });
+  const sea = (x, z) => !(x > -18 && x < 18 && z > -2 && z < 130);   /* the lookout's sight line to the bay stays clear of leaves (?test=lens) */
+  const onLand = (n, area, seed, extra = () => true) => spotsOn(n, area, seed, (x, z) => offTop(x, z) && sea(x, z) && notWet(x, z, H(x, z)) && extra(x, z), { h: H });
   plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(240, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
   plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(200, [-200, -60, 200, 120], 12) });
   plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(260, [-120, -30, 120, 100], 13) });
