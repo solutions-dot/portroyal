@@ -25,6 +25,7 @@ All ten games are **live** (owner, 21 November 2026), so every change reaches re
 - **Sir Donald Sangster: 48 Days** (`games/sangster/`, first chapter playable, **on the menu since 9 December 2026** at the owner's request, still being built) is an all-ages story of Donald Sangster, Jamaica's second Prime Minister, told through a fictional young clerk at the Ministry of Finance, Everton Reid, from Budget week in April 1963 (with Black River, 1933). Read `docs/games/sangster.md` first: Sangster's words are imagined everyday words in a voice recreated from his 1967 interview, and his journal page says so.
 - **The Pirates of Negril, 1720** (`games/pirates-negril/`, on the menu as a Preview since 2 December 2026, first playable build) is an all-ages story: Rackam's pirate sloop, the night capture off Negril Point and the trial at Spanish Town, seen by a fictional shipwright's boy, Tam, in six chapters. Read `docs/games/pirates-negril.md` first: the record is the 1721 *Tryals*, legends are checked against it, and no hanging is shown.
 - **Independence, 1962** (`games/independence/`, on the menu since 8 December 2026, all eight chapters playable since 9 December 2026, still being polished, no voices yet) is an all-ages story of Jamaica's independence told through a fictional boy, Trevor, ten, his Kingston family and neighbours, with "hopes and worries" as the through-line (a lane, a downtown print shop, a tenement yard, the National Stadium at midnight, a school, 1969 and 2027). Read `docs/games/independence.md` first: real leaders say only sourced words, the anthem recording is the owner's, and the stadium and the school are general pictures, not copies.
+- **Kemp's Hill, 1694** (`docs/games/kemps-hill.md`, **story treatment only, 9 December 2026, nothing built, not on the menu**) is a planned **Mature 13+** story of the French landing at Carlisle Bay, Clarendon, and the stand at a brick house, told through a fictional enslaved boy, Kwasi. Read `docs/games/kemps-hill.md` and `docs/games/kemps-hill/record.md` first: the record puts the brick house at Mr Hubbard's, not on Kemp's Hill (the lookout), and the owner's line for violence is "no blood" (proposed as Tacky's line, pending his yes).
 - New games start from `games/_template/`.
 
 Audience: **children aged 6 and up, plus adults**. Every choice follows from that.
@@ -69,6 +70,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Working on The Pirates of Negril, 1720 | `docs/games/pirates-negril/HANDOFF.md` (start here), then `docs/games/pirates-negril.md` |
 | Working on Independence, 1962 | `docs/games/independence.md` (start here), then `docs/games/independence/script.md` and `docs/games/independence/models.md` |
 | Working on Sir Donald Sangster: 48 Days | `docs/games/sangster.md` |
+| Working on Kemp's Hill, 1694 | `docs/games/kemps-hill.md` and `docs/games/kemps-hill/record.md` |
 
 ## Rules the owner has set (follow them every time)
 
