@@ -408,6 +408,31 @@ function yard() {
     column.visible = mask.visible;
     column.position.set(ROAD_X - 8 + k * 2, HY(ROAD_X - 8, 46 - k * 22), 46 - k * 22);
   };
+  /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
+     slides away. No name is written: no list from Mr Hubbard's land is known (docs/games/kemps-hill/looks.md). */
+  {
+    const dk = grp(), wd = std(T.plank([84, 60, 40], 3, [1, 1]), 0.9);
+    for (const sx of [-0.48, 0.48]) for (const sz of [-0.3, 0.3]) box(0.07, 0.88, 0.07, wd, sx, 0.44, sz, dk);
+    box(1.1, 0.06, 0.7, wd, 0, 0.91, 0, dk);
+    const pageTex = cv(512, 360, (x, W, H) => {
+      x.fillStyle = "#e6dcc0"; x.fillRect(0, 0, W, H);
+      x.strokeStyle = "rgba(60,40,20,0.9)"; x.lineWidth = 3; x.lineCap = "round";
+      for (let i = 0; i < 9; i++) {
+        const y = 36 + i * 36;
+        if (i === 3 || i === 6) continue;                                   /* a gap where a name was */
+        const len = 150 + ((i * 53) % 90);
+        x.beginPath(); x.moveTo(40, y); x.bezierCurveTo(40 + len * 0.3, y - 8, 40 + len * 0.6, y + 8, 40 + len, y); x.stroke();
+        for (let n = 0; n < 1 + (i % 3); n++) { x.beginPath(); x.moveTo(420 + n * 16, y - 10); x.lineTo(424 + n * 16, y + 8); x.stroke(); }   /* a number, as strokes */
+        if (i === 1 || i === 4 || i === 7) { x.strokeStyle = "rgba(90,30,20,0.85)"; x.beginPath(); x.moveTo(30, y + 2); x.lineTo(40 + len + 20, y - 2); x.stroke(); x.strokeStyle = "rgba(60,40,20,0.9)"; }
+      }
+    });
+    const pg = plane(0.62, 0.44, std(pageTex, 1)); pg.rotation.x = -Math.PI / 2; pg.position.set(0, 0.945, 0); pg.userData.rests = true; dk.add(pg);
+    const cover = plane(0.66, 0.48, std(cv(64, 64, (x, W, H) => { x.fillStyle = "#6a3b2a"; x.fillRect(0, 0, W, H); }), 1));
+    cover.rotation.x = -Math.PI / 2; cover.position.set(0, 0.95, 0); cover.userData.rests = true; dk.add(cover);
+    const ink = cyl(0.03, 0.034, 0.05, solid(0x1c1812, 0.5), 0.42, 0.965, 0.22, dk, 10); ink.userData.rests = true;
+    solid1(Q, dk, -1.0, -3.45, 1.1, 0.7);
+    Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.15, 0.85); cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
+  }
   /* the quarters, wattle and daub with thatch, doors to the fire */
   for (const [x, z, sd, ry] of [[-20, 3, 4, Math.PI / 2], [-20, -6, 5, Math.PI / 2], [-14, -14, 6, 0.2]]) solid1(Q, wattleHouse(4.4, 3.4, { seed: sd }), x, z, 4.4, 3.4, ry);
   solid1(Q, S.cookFire(true), -9, 4, 0.8, 0.8);
