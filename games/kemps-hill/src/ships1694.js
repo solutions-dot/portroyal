@@ -17,6 +17,7 @@ import * as THREE from "three";
 import { cv, solid, mesh, box, cyl, grp } from "../../pirates-negril/src/gfx.js";
 import { lines, hull, squareMast, shrouds, spar, rope, sail, SM } from "../../pirates-negril/src/ships.js";
 import { flutter, billowSail } from "../../../engine/cloth-wind.js";
+import { model } from "../../../engine/loader.js";
 
 const BLUE = 0x2b3d66, GILT = solid(0xc9a240, 0.35, 0.7), BLUEM = solid(BLUE, 0.8), GLASS = solid(0x4c6470, 0.25, 0.2), LAMP = solid(0xe7d9a8, 0.4, 0.1);
 let _white, _merchant, _pennant;
@@ -130,22 +131,109 @@ function head(g, F, { len, king = true }) {
   for (const s of [-1, 1]) spar([s * 0.5, F.sheer(1) + 0.2, z0 + 0.4], [s * 0.12, y + 0.3, z0 - len * 0.8], 0.05, 0.04, king ? GILT : SM.woodDark, g);
 }
 
+/* The men-of-war: the hull is a scan of a model of Le Soleil Royal, the French flagship of 1690 (built 1920 to 1923 by Leo Reiffenstein; scanned by the
+   Deutsches Schifffahrtsmuseum, CC BY 4.0; owner, 9 December 2026: "Museum scan + our rig"). It is a three-decker, bigger than any ship du Casse
+   brought, and its name is never shown: it stands for the look of a French King's ship of those years, carved and painted, which no hand-built hull
+   here could match. tools/kemps-hill/pack_soleil.mjs cuts it at the waterline, takes away the stand, the broken masts and the old rigging, moves the
+   paint onto the corners and slims it for phones (50,000 triangles; a lighter copy looked blotchy through the spyglass). The masts, yards, sails, stays and flags
+   are ours (rig), so the sails fill and the flags blow (rule 22).
+   The hull mesh is made at once with an empty shape that every copy shares, and the shape is filled when the scan arrives, so copies made before then
+   show it too. */
+const SCAN = { K: 17.4, WATER: 0.36, MID: -0.085, STERN: 0.98, BOW: -1.17 };
+const scanGeo = { soleil_near: new THREE.BufferGeometry() };
+/* until the shape arrives, its bounds are the scan's known ones (as cut), so a check or the camera's culling made before then still sees a hull there */
+for (const G of Object.values(scanGeo)) { G.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, 0.3, -0.28), new THREE.Vector3(0.98, 0.88, 0.28)); G.boundingSphere = G.boundingBox.getBoundingSphere(new THREE.Sphere()); }
+let scanMat = null, scanAsked = false;
+function scanHull(name) {
+  if (!scanMat) scanMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+  if (!scanAsked) { scanAsked = true;
+    for (const n of Object.keys(scanGeo)) model(n).then((g) => {
+      let src = null; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
+      if (!src) return;
+      /* the packed points are small whole numbers with the scale and offset kept on the mesh (meshopt quantising): bring them back to the scan's own units */
+      const P = src.geometry.attributes.position, out = new Float32Array(P.count * 3), v = new THREE.Vector3();
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(src.matrixWorld); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; }
+      const G = scanGeo[n]; G.setAttribute("position", new THREE.BufferAttribute(out, 3));
+      if (src.geometry.attributes.color) G.setAttribute("color", src.geometry.attributes.color);
+      G.setIndex(src.geometry.index); G.computeBoundingBox(); G.computeBoundingSphere();
+    }).catch(() => {}); }
+  const m = new THREE.Mesh(scanGeo[name], scanMat);
+  /* the scan lies along x with its bow toward -x and y up; here the bow points to -z and the waterline is y = 0 */
+  m.scale.setScalar(SCAN.K); m.rotation.y = -Math.PI / 2; m.position.set(0, -SCAN.K * SCAN.WATER, -SCAN.K * SCAN.MID);
+  return m;
+}
+/* the scan's lines as rig() reads them (measured on the scan): deck heights above the waterline, the half breadth at the rail, along its length */
+function scanLines() {
+  const K = SCAN.K, zS = K * (SCAN.STERN - SCAN.MID), zB = K * (SCAN.BOW - SCAN.MID), L = zS - zB;
+  const xOf = (s) => SCAN.STERN - s * (SCAN.STERN - SCAN.BOW);
+  const deck = (x) => x > 0.11 ? 0.69 : x > -0.42 ? 0.575 : 0.615;
+  return { L, fb: 0, bul: 0.6, z: (s) => zS - s * L, s: (z) => (zS - z) / L, sheer: (s) => K * (deck(xOf(s)) - SCAN.WATER),
+    half: (s) => K * 0.275 * Math.sqrt(Math.max(0.12, 1 - Math.pow((xOf(s) + 0.1) / 1.12, 2))) };
+}
 export function vaisseau(set = false) {
-  const F = lines({ L: 37, B: 10.1, fb: 4.6, bul: 1.3, sheerF: 1.2, sheerA: 3.0, stern: 0.82, bowAt: 0.72, bluff: 2.8, vee: 0.12 });
-  const g = hull(F, { stripe: 0, N: 26, deck: solid(0x8a744e, 1), bands: [[0.05, 1.15, BLUE], [-0.42, 0.1, 0xc9a240], [-0.5, 0.85, 0x8f6a40], [-2.55, 1.1, 0x8f6a40]],
-    ports: [{ y: -3.0, n: 11, s0: 0.12, s1: 0.84, w: 0.8, h: 0.72, lid: true }, { y: -0.9, n: 11, s0: 0.1, s1: 0.86, w: 0.72, h: 0.64, lid: true }, { y: 0.7, n: 3, s0: 0.08, s1: 0.28, w: 0.55, h: 0.5 }] });
-  const heads = rig(g, F, { masts: [{ s: 0.79, h: 13, r: 0.34, yards: [[10.2, 16], [18.4, 11.5], [23.2, 6]] }, { s: 0.47, h: 15, r: 0.38, yards: [[11.8, 18.5], [21, 13], [26.4, 6.6]] }],
-    mizzen: { s: 0.15, h: 12, r: 0.24, yard: 13 }, sprit: { heel: 1.6, len: 13, r: 0.32, yard: 11, top: 4.2 }, set, shroudN: 5 });
-  const st = stern(g, F, { rows: 2, w: 7.4, king: true, lamps: 3 });
-  head(g, F, { len: 4.2, king: true });
-  flag(g, "white", 5.2, 3.4, st[0], st[1], st[2]);   /* the plain white ensign of the French navy */
-  flag(g, "pennant", 9, 0.8, 0, heads[1].truck[1] - 0.1, heads[1].truck[2]);   /* the long pennant at the main truck */
-  box(2.2, 0.9, 7, SM.woodDark, 0, F.sheer(0.6) + 0.5, F.z(0.6), g);   /* the boats on the booms */
+  const F = scanLines(), g = grp();
+  g.add(scanHull("soleil_near"));
+  /* masts where the scan's own stood (fore, main and mizzen at 0.79, 0.45 and 0.21 of the length from the stern) */
+  const heads = rig(g, F, { masts: [{ s: 0.794, h: 14, r: 0.36, yards: [[11, 17], [19.6, 12], [24.6, 6.4]] }, { s: 0.448, h: 16.5, r: 0.42, yards: [[12.8, 20], [22.6, 14], [28.4, 7.4]] }],
+    mizzen: { s: 0.214, h: 12.5, r: 0.26, yard: 14 }, sprit: { heel: 2.6, len: 14, r: 0.34, yard: 12, top: 4.4, rise: 0.7 }, set, shroudN: 5 });
+  /* the ensign staff over the carved taffrail, raked aft, and the plain white ensign of the French navy (the ordinance of 1661) */
+  const sb = [0, 9.0, 17.2], st = [0, 14.6, 19.4]; spar(sb, st, 0.07, 0.045, SM.spar, g);
+  flag(g, "white", 6, 3.9, st[0], st[1], st[2]);
+  flag(g, "pennant", 10, 0.85, 0, heads[1].truck[1] - 0.1, heads[1].truck[2]);   /* the long pennant at the main truck */
   g.userData.F = F; return g;
 }
+/* ---------- the hand-built hulls: the frigates, the flute and the barques ----------
+   (owner, 9 December 2026: "Rebuild them properly".) hull() from The Pirates of Negril gives the shape; dress() then makes it read as a wooden ship of
+   the 1690s rather than a painted box: planks and their seams on every side (a texture over the paint), the tarred sides a dark brown rather than
+   black, the wales standing out from the side as thick black rails, and a gun run out at every port of the King's ships, under its red lid. */
+const TAR = 0x3e2c1f, WOOD = 0x9a7446, OCHRE = 0xb38a4a, REDLID = 0x8a2a1e;
+let _planks = null;
+function planks() {
+  if (_planks) return _planks;
+  _planks = cv(256, 256, (x, W, H) => {
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+    const rows = 8, rh = H / rows;
+    for (let r = 0; r < rows; r++) {
+      const tone = 222 + ((r * 37) % 7) * 4; x.fillStyle = `rgb(${tone},${tone - 4},${tone - 10})`; x.fillRect(0, r * rh, W, rh);
+      for (let k = 0; k < 22; k++) { const yy = r * rh + 2 + ((k * 53 + r * 17) % (rh - 4)); x.fillStyle = `rgba(90,70,50,${0.05 + (k % 3) * 0.02})`; x.fillRect(0, yy, W, 1); }   /* the grain */
+      x.fillStyle = "rgba(40,28,20,0.55)"; x.fillRect(0, r * rh + rh - 2, W, 2);   /* the seam under each plank */
+      const butt = ((r * 3) % 4) * W / 4 + W / 8; x.fillRect(butt, r * rh, 2, rh);   /* the butt joints, staggered */
+    }
+  });
+  _planks.wrapS = _planks.wrapT = THREE.RepeatWrapping; _planks.colorSpace = THREE.SRGBColorSpace;
+  return _planks;
+}
+let _dressed = null, _wale = null, _iron = null, _red = null;
+/* g: a group from hull(); o.wales: heights of the wales from the deck edge; o.guns: the port rows that get a gun */
+function dress(g, F, { wales = [], guns = [], waleR = 0.12 } = {}) {
+  const wAt = g.userData.wAt, zAt = g.userData.zAt, skin = g.getObjectByName("hull");
+  if (skin) {
+    const geo = skin.geometry, P = geo.attributes.position, C = geo.attributes.color, uv = new Float32Array(P.count * 2);
+    const black = new THREE.Color(0x1d1c1b), tar = new THREE.Color(TAR), c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) {
+      uv[i * 2] = P.getZ(i) / 6; uv[i * 2 + 1] = P.getY(i) / (0.28 * 8);   /* planks about 28 cm wide, 6 m between butts */
+      c.fromBufferAttribute(C, i); if (Math.abs(c.r - black.r) + Math.abs(c.g - black.g) + Math.abs(c.b - black.b) < 0.01) C.setXYZ(i, tar.r, tar.g, tar.b);
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); C.needsUpdate = true;
+    skin.material = _dressed || (_dressed = new THREE.MeshStandardMaterial({ vertexColors: true, map: planks(), roughness: 0.85, side: THREE.DoubleSide }));
+  }
+  _wale = _wale || new THREE.MeshStandardMaterial({ color: 0x231a13, roughness: 0.7 });
+  for (const h of wales) for (const side of [1, -1]) {
+    const pts = []; for (let i = 0; i <= 28; i++) { const s = 0.015 + 0.97 * i / 28, y = F.sheer(s) + h; pts.push(new THREE.Vector3(side * (wAt(s, y) + waleR * 0.4), y, zAt(s, y))); }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 56, waleR, 5), _wale));
+  }
+  _iron = _iron || new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.45, metalness: 0.6 });
+  for (const R of guns) for (let k = 0; k < R.n; k++) {   /* the same places hull() puts its ports */
+    const s = R.s0 + ((R.s1 - R.s0) * (k + 0.5)) / R.n, y = F.sheer(s) + R.y - (R.h || 0.6) * 0.08;
+    for (const side of [1, -1]) { const gun = cyl(0.1, 0.13, 0.9, _iron, side * (wAt(s, y) + 0.2), y, F.z(s), g, 8); gun.rotation.z = Math.PI / 2; }
+  }
+}
 export function fregate(set = false) {
+  /* a light frigate of the King: one battery under red lids between two black wales, ochre sides, blue at the rail with a gilt line, as on the scanned ship */
   const F = lines({ L: 28, B: 7.6, fb: 2.7, bul: 1.1, sheerF: 1.0, sheerA: 2.0, stern: 0.8, bowAt: 0.7, bluff: 2.6, vee: 0.18 });
-  const g = hull(F, { stripe: 0, N: 24, deck: solid(0x8a744e, 1), bands: [[0.05, 0.95, BLUE], [-0.42, 0.08, 0xc9a240], [-0.55, 0.85, 0x8f6a40]], ports: [{ y: -0.95, n: 11, s0: 0.12, s1: 0.86, w: 0.66, h: 0.6, lid: true }, { y: 0.55, n: 2, s0: 0.08, s1: 0.2, w: 0.45, h: 0.45 }] });
+  const ports = [{ y: -1.35, n: 11, s0: 0.12, s1: 0.86, w: 0.62, h: 0.56, lid: true }];
+  const g = hull(F, { stripe: 0, N: 28, deck: solid(0x8a744e, 1), bands: [[-0.04, 0.6, BLUE], [-0.64, 0.08, 0xc9a240], [-0.72, 1.35, OCHRE]], ports: [...ports, { y: 0.55, n: 2, s0: 0.08, s1: 0.2, w: 0.45, h: 0.45 }] });
+  dress(g, F, { wales: [-0.74, -2.12], guns: ports });
   const heads = rig(g, F, { masts: [{ s: 0.78, h: 11, r: 0.26, yards: [[8.6, 13], [15.6, 9.5], [19.8, 5]] }, { s: 0.47, h: 12.5, r: 0.29, yards: [[9.8, 15], [17.6, 10.8], [22.2, 5.6]] }],
     mizzen: { s: 0.15, h: 9.5, r: 0.18, yard: 10 }, sprit: { heel: 1.2, len: 10, r: 0.24, yard: 8.6, top: 3.2 }, set });
   const st = stern(g, F, { rows: 1, w: 5.4, king: true, lamps: 1 });
@@ -155,25 +243,41 @@ export function fregate(set = false) {
   g.userData.F = F; return g;
 }
 export function flute(set = false) {
-  /* the flute: very full and round, the sides falling in above the waterline, and a narrow, tall, rounded stern with only a small flat at the top */
+  /* the flute: very full and round, the sides falling in above the waterline, and a narrow, tall, rounded stern with only a small flat at the top;
+     plain oiled wood with black wales, a few ports for light guns */
   const F = lines({ L: 30, B: 7.6, fb: 2.6, bul: 1.0, sheerF: 0.9, sheerA: 2.4, stern: 0.42, bowAt: 0.62, bluff: 1.8, vee: 0.1 });
-  const g = hull(F, { stripe: 0, N: 26, deck: solid(0x8a744e, 1), bands: [[-0.55, 0.22, 0x2a2522], [-1.4, 0.22, 0x2a2522]], ports: [{ y: -0.85, n: 4, s0: 0.2, s1: 0.75, w: 0.55, h: 0.5, lid: true }] });
+  const ports = [{ y: -1.0, n: 4, s0: 0.2, s1: 0.75, w: 0.55, h: 0.5, lid: true }];
+  const g = hull(F, { stripe: 0, N: 28, deck: solid(0x8a744e, 1), bands: [[-0.04, 2.0, WOOD]], ports });
+  dress(g, F, { wales: [-0.45, -1.55, -2.15], guns: ports });
   const top = F.sheer(0) + F.bul, z = F.z(0) + 0.3;   /* the high, narrow stern of a flute: a tall tapering board with one window and a little gilt */
   box(2.4, 2.8, 0.2, SM.woodDark, 0, top - 0.6, z, g); box(1.8, 0.5, 0.22, solid(0x2c4a6a, 0.8), 0, top + 0.6, z, g); box(0.7, 0.55, 0.06, GLASS, 0, top - 0.7, z + 0.12, g);
+  box(2.0, 0.12, 0.24, GILT, 0, top + 0.3, z, g);
   const heads = rig(g, F, { masts: [{ s: 0.8, h: 11, r: 0.26, tg: 0, yards: [[8.6, 12.5], [15.6, 8.6]] }, { s: 0.48, h: 12, r: 0.28, tg: 0, yards: [[9.4, 14], [16.8, 9.6]] }],
     mizzen: { s: 0.14, h: 9, r: 0.17, yard: 9 }, sprit: { heel: 1.2, len: 9, r: 0.22, yard: 7.6, top: 2.6 }, set });
   const st = [0, top + 4.4, z + 1.0]; spar([0, top, z - 0.2], st, 0.05, 0.035, SM.spar, g);
   flag(g, "white", 3.6, 2.4, st[0], st[1], st[2]);   /* a King's flute: the white ensign */
+  box(2.0, 0.8, 5, SM.woodDark, 0, F.sheer(0.55) + 0.4, F.z(0.55), g);   /* the ship's boat on the deck */
   void heads; g.userData.F = F; return g;
 }
 export function barque(set = false) {
-  /* a barque longue: long, narrow, low and open, two masts with square sails and a small topsail on each, a short steep bowsprit */
+  /* a barque longue: long, narrow, low and open, two masts with square sails and a small topsail on each, a short steep bowsprit;
+     plain wood above a black wale, a few swivel guns (pierriers) on the rail, sweeps stowed along the sides */
   const F = lines({ L: 19, B: 4.6, fb: 1.15, bul: 0.75, sheerF: 0.8, sheerA: 0.5, stern: 0.6, bowAt: 0.55, bluff: 2.0, rake: 0.4, transom: 0.3, vee: 0.25, tuck: 0.25 });
-  const g = hull(F, { stripe: 0.18, N: 26, deck: solid(0x7d6a4a, 1), inner: 0x5a4a36, bands: [[0.55, 0.2, 0x8a5a2c]] });
+  const g = hull(F, { stripe: 0, N: 28, deck: solid(0x7d6a4a, 1), inner: 0x5a4a36, bands: [[-0.04, 0.38, WOOD], [-0.42, 0.07, 0xc49a45]] });   /* bands start below the black rail band hull() always lays (no overlap, no flicker) */
+  dress(g, F, { wales: [-0.5, -0.95], waleR: 0.09 });
   const heads = rig(g, F, { masts: [{ s: 0.74, h: 9, r: 0.18, tg: 0, yards: [[7.2, 9.6], [12, 6]] }, { s: 0.4, h: 10, r: 0.2, tg: 0, yards: [[8.0, 10.6], [13.4, 6.6]] }],
     sprit: { heel: 1.0, len: 6, r: 0.14, yard: 5, top: 0 }, set, shroudN: 3 });
-  /* a sweep or two along the rail (the barques could row in a calm) and a flagstaff at the stern with the merchant flag */
-  for (const s of [-1, 1]) spar([s * (F.half(0.5) + 0.05), F.sheer(0.5) + F.bul + 0.05, F.z(0.75)], [s * (F.half(0.5) + 0.05), F.sheer(0.5) + F.bul + 0.05, F.z(0.2)], 0.05, 0.04, SM.spar, g);
+  /* the sweeps (the barques could row in a calm), four a side, stowed on crutches along the rail */
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+    const x = s * (F.half(0.5) + 0.05 + k * 0.07), y = F.sheer(0.5) + F.bul + 0.06 + k * 0.03;
+    spar([x, y, F.z(0.8)], [x, y, F.z(0.16)], 0.045, 0.035, SM.spar, g);
+  }
+  _iron = _iron || new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.45, metalness: 0.6 });
+  for (const s of [-1, 1]) for (const u of [0.25, 0.62, 0.9]) {   /* the swivel guns on their iron forks */
+    const x = s * (F.half(u) - 0.05), y = F.sheer(u) + F.bul + 0.28;
+    box(0.05, 0.3, 0.05, SM.iron, x, y - 0.16, F.z(u), g);
+    const gun = cyl(0.05, 0.07, 0.8, _iron, x + s * 0.15, y, F.z(u), g, 8); gun.rotation.z = Math.PI / 2;
+  }
   const top = F.sheer(0) + F.bul, st = [0, top + 3.4, F.z(0) + 0.6]; spar([0, top - 0.2, F.z(0) - 0.2], st, 0.045, 0.03, SM.spar, g);
   flag(g, "merchant", 2.4, 1.6, st[0], st[1], st[2]);
   void heads; g.userData.F = F; return g;
