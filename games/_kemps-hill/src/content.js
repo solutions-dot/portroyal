@@ -229,9 +229,9 @@ export const FILMS = {
     captions: [[0, "About 1,300 enslaved people carried off."], [6, "50 sugar works destroyed."], [11, "French killed at Carlisle Bay: Beeston said about 550. Père Labat said 150."], [18, "English killed or wounded: 100."], [23, "No count of the enslaved has a name in it."], [29, "£4,000 went to the sufferers. Beeston would not say where it went."], [36, "Major Lloyd said he kept a journal. No copy is known."]],
     shots: [
       { t: 0, p: [15, 1.7, 14], look: [16, 1.6, -10] },
-      { t: 14, p: [18.4, 1.6, 4], look: [16, 1.8, -16] },
-      { t: 28, p: [18.4, 1.5, -6], look: [16, 2.4, -22] },
-      { t: 40, p: [18.4, 1.5, -12], look: [16, 4, -26] },
+      { t: 14, p: [16.9, 1.6, 4], look: [16, 1.8, -16] },
+      { t: 28, p: [16.9, 1.5, -6], look: [16, 2.4, -22] },
+      { t: 40, p: [16.9, 1.5, -12], look: [16, 4, -26] },
     ],
     fov: [[0, 46], [14, 42], [28, 40], [40, 46]],
     acts: [],

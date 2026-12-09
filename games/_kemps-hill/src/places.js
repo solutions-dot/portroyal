@@ -252,7 +252,26 @@ function gunFx(Q, shots) {
 }
 /* The people a camera scene moves. cast(): background people with a list of keys each, [t, x, z, clip, option, facing]; option "x" hides them, "fall" is a stumble that ends lying
    still (no blood, nobody is hurt close up), "lie" is lying still. runTrack() moves one person to time t through the shared mover stepPlace, so a walker's feet never slide. */
+/* fitKeys(): no track may ask a walker or runner to cover ground faster than its clip can carry (?test=slide: "they are just sliding along").
+   A too-fast move is given the time it needs: a move that ends the person's part in the film (what follows is only a hide) is stretched later; any other is
+   begun earlier (the keys before it move earlier together, down to t = 0). A move made in an in-place clip becomes a walk. */
+const CAP = { Run: 2.6, Walk: 1.8 };
+function fitKeys(keys) {
+  const k = keys.map((a) => a.slice());
+  for (let i = 0; i < k.length - 1; i++) {
+    const a = k[i], b = k[i + 1], d = Math.hypot(b[1] - a[1], b[2] - a[2]);
+    if (d < 0.05 || a[4] === "x" || a[4] === "lie") continue;
+    if (!/Run|Walk/.test(a[3])) a[3] = /Rifle/.test(a[3]) || /Fire/.test(a[3]) ? "RifleWalk" : "Walk";
+    const need = d / (/Run/.test(a[3]) ? CAP.Run : CAP.Walk), dt = b[0] - a[0];
+    if (dt >= need) continue;
+    const delta = need - dt, terminal = k.slice(i + 2).every((c) => c[4] === "x");
+    if (terminal) { for (let j = i + 1; j < k.length; j++) k[j][0] += delta; }
+    else { const early = Math.min(delta, k[0][0]); for (let j = 0; j <= i; j++) k[j][0] -= early; for (let j = i + 1; j < k.length; j++) k[j][0] += delta - early; }
+  }
+  return k;
+}
 function cast(Q, film, when, defs) {
+  defs.forEach((d) => { d.keys = fitKeys(d.keys); });
   Q.tracks = Q.tracks || {};
   Q.tracks[film] = defs.map((d) => d.keys);
   defs.forEach((d, i) => {
@@ -851,7 +870,7 @@ function hill() {
   plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(200, [-200, -60, 200, 120], 12) });
   plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(260, [-120, -30, 120, 100], 13) });
   plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: onLand(7, [-140, -80, 140, 70], 14), far: 90, cell: 120 });
-  plantTrees(Q.group, { kind: "palm", h: 8.5, seed: 6, spots: spotsOn(46, [-200, 130, 200, 166], 15, (x, z) => { const y = H(x, z); return y > SEA + 0.5 && y < SEA + 2.4; }, { h: H }), far: 90, cell: 120 });
+  plantTrees(Q.group, { kind: "palm", h: 8.5, seed: 6, spots: spotsOn(46, [-200, 130, 200, 166], 15, (x, z) => { const y = H(x, z); return y > SEA + 0.5 && y < SEA + 2.4 && Math.abs(x) > 70; }, { h: H }), far: 90, cell: 120 });
   /* estates far below: red roofs, a boiling-house chimney and its smoke, a hamlet, an old road */
   for (const [x, z, sd] of [[-90, 98, 1], [-30, 120, 2], [46, 104, 3], [96, 126, 4], [160, 100, 5], [-150, 118, 6]]) {
     const est = grp();
