@@ -33,6 +33,7 @@ import { sharedVoice } from '../../../engine/filmvoice.js';
 import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
+import { chestMarks } from '../../../engine/kitmarks.js';
 import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
@@ -88,11 +89,26 @@ addEventListener('resize', resize); resize();
 const BUILD = { school: buildSchool, harriers: buildHarriers, wembley: buildWembley, illinois: buildIllinois, fresno: buildFresno, eskilstuna: buildEskilstuna, village: buildVillage, helsinki: buildHelsinki, kingston: buildKingston };
 const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno: { radius: 200, depth: 80, height: 40, seed: 9, tone: [0.5, 0.42, 0.25] }, eskilstuna: { radius: 210, depth: 70, height: 16, seed: 3 }, illinois: null, kingston: { radius: 190, depth: 90, height: 64, seed: 6 }, village: { radius: 220, depth: 70, height: 14, seed: 2 } };
 const PLACES = {};
+/* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
+   the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
+const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };
+const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
+const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
+const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
+const FAN_CLIPS = ['Cheer', 'Clap', 'Cheer', 'Idle', 'Wave', 'Clap', 'Cheer'];
+function addFans(P0, pl) {
+  const names = FANS[pl]; if (!names || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
+  P0.fans.forEach((s, i) => {
+    if (LITE && i % 2) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
+    const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
+    let clip = FAN_CLIPS[(i * 5) % FAN_CLIPS.length]; if (clip === 'Clap' && NO_CLAP.test(base)) clip = 'Cheer'; const ctl = animate(m, clip); ctl.mx.update((i * 0.37) % 1.7);   /* each on his own beat */
+  });
+}
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const P0 = BUILD[pl](scene); PLACES[pl] = P0; P0.group.visible = false;
   if (HILLS[pl]) P0.group.add(hillRange(HILLS[pl]));
-  SH.prepare(P0.group); return P0;
+  addFans(P0, pl); SH.prepare(P0.group); return P0;
 }
 let place = 'school';
 function setPlace(pl) { ensure(pl); place = pl; for (const v of Object.values(PLACES)) v.group.visible = v === PLACES[pl]; setLight(pl); }
@@ -245,8 +261,16 @@ function lapPoint(T, r, s) {   /* a point s metres round the lap from the finish
    are not sourced (the real kit of each team is still to be read from photographs, docs/games/helsinki-1952.md), and the trousers stay long until an athlete's kit is made. */
 /* Kit (Official Reports 1948 p.79 and 1952 plate p.257, black-and-white photos only): a pale vest, dark satin shorts. Jamaica's real colours are NOT known (docs/games/helsinki-1952/notes/official-reports.md), so
    the vest is plain off-white and the shorts near-black, and the other teams' colours are stand-ins to tell the teams apart. No numbers or badges are drawn: none are sourced for these runners. */
-const JAM = { vest: 0xe9e6da, shorts: 0x23252b }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4 };
-const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale });
+const JAM = { vest: 0xe9e6da, shorts: 0x23252b, label: 'JAMAICA', ink: '#202128' }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4, label: 'USA', ink: '#f3f1ea' };
+const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale, label: team.label, ink: team.ink });
+/* Lettering and race numbers (engine/kitmarks.js). Sourced: the 1948 and 1952 Reports say a race number front and back, and the National Library of Jamaica caption for its 1952 relay photograph
+   says the jerseys have 'Jamaica' written on the front. In the 1948 400 m final McKenley wore 90, Wint 22 and Whitfield 36 (the AP photograph, Olympedia). EVERY OTHER NUMBER BELOW IS A STAND-IN. */
+const NUMBERS = {
+  e1948a: { 0: 90, 7: 22, 2: 36, 4: 15 },
+  e1948b: { 7: 41, 2: 18, 4: 63, 0: 27 },
+  e1952: { 7: 71, 3: 72, 0: 73, 4: 74, 1: 81, 2: 82, 8: 83, 9: 84 },
+};
+function applyKit(id) { const nums = NUMBERS[id] || {}; RUNNERS.forEach((q) => { if (q.marks) q.marks.set({ number: nums[q.i] ?? '' }); }); }
 const RUN_SPEC = [
   kit(JAM, 'hs_runner_a', 1.04), kit(USA, 'hs_runner_w', 1.02), kit(USA, 'hs_runner_a', 0.99), kit(JAM, 'hs_runner_b', 1.0),
   kit(JAM, 'hs_runner_c', 1.0), { base: 'hs_boy', vest: 0x7aa0ac, shorts: 0x2d3340, scale: 0.95 }, { base: 'hs_boy', vest: 0xc9b86a, shorts: 0x2d3340, scale: 0.92 }, kit(JAM, 'hs_runner_a', 1.08),
@@ -266,7 +290,7 @@ function dress(m, spec) {
 }
 function makeRunners() {
   RUNNERS.length = 0;
-  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false }); });
+  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false, marks }); });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
@@ -310,7 +334,7 @@ function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 async function playFilm(id) {
   const F = FILMS[id]; busy = true; if (!RUNNERS.length && Object.keys(BY).length) makeRunners();
-  placeRace(id, 0); FV.syncScore(id, () => 0);
+  applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
@@ -381,16 +405,17 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });
 
 /* ---------- loading ---------- */
-const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES])];
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES, ...FAN_BODIES])];
 Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
   loadClips(anims);
   BY = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
+  for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
   for (const id of Object.keys(CAST)) addPerson(id, BY[CAST[id].base]);
   makeRunners();
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }

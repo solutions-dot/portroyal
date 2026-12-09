@@ -67,13 +67,17 @@ export function bowl(root, o) {
         seats.push([sd.x + lx * cos + lz * sin, lw, sd.z - lx * sin + lz * cos, sd.ry, n]); } }
   }
   /* the crowd: small people (engine/crowd.js: torso, head, hair or cap, some with raised arms that sway), four instanced draws for thousands */
-  const crowd = makeCrowd(seats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]), { rng: r, cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
+  /* the front row nearest the finish is real people (bodies from tools/helsinki-1952/people/hs_fan_*.json, put there by games/helsinki-1952/src/main.js addFans): their seats are taken out of the
+     small-figure crowd, and listed as place.fans for the game (owner, 9 December 2026: "the crowd is still simple figures") */
+  const fanSeats = seats.filter((s) => s[4] === 0 && Math.abs(s[0] - 3) < 30 && Math.abs(s[2]) > 12).filter((_, i) => i % 3 === 1), fanSet = new Set(fanSeats);
+  const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]);
+  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]), { rng: r, cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
   g.add(...crowd.meshes);
   /* a low wall with a rail in front of each bank, so the player never walks into the stand */
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
   const crowdOf = crowd;
   const extra = o.extras ? o.extras(g, k, { HX, RI, RO, off, back: HX + RO + 1.3 + STEPS * ROW, rngOf }) || {} : {};
-  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, ...extra });
+  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, fans, ...extra });
 }
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
