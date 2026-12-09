@@ -14,7 +14,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 const out = path.resolve("build/helsinki-1952-people"),
-  models = "games/_helsinki-1952/site/models";
+  models = "games/helsinki-1952/site/models";
 mkdirSync(out, { recursive: true });
 mkdirSync(models, { recursive: true });
 /* --repack (or REPACK=1): pack again from the bodies already built in build/helsinki-1952-people, with no Blender (after a change to tools/people/pack.mjs). */

@@ -21,7 +21,7 @@ export const NAMES = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [k,
 export const PEOPLE = NAMES;
 
 /* the talks. 'You' is the helper. Real runners: imagined everyday words only; each says nothing the record does not allow. */
-export const TALKS = {
+export const TALK_LINES = {
   bennett: [
     { who: 'Mr Bennett', text: 'Good, you came early. Take the stopwatch.', mood: 'happy' },
     { who: 'You', text: 'Is it for the race today?' },
@@ -81,7 +81,7 @@ export const TALKS = {
   champ: [
     { who: 'Mr Clarke', text: 'Two lines of children. Hold your places.', mood: 'happy' },
     { who: 'You', text: 'I carry the stopwatch. I keep the time.' },
-    { who: 'Mr Clarke', text: 'Then you are part of the story. Go and look at the finish.', mood: 'yes' },
+    { who: 'Mr Clarke', text: 'Then you are part of the story. Go and see the finish.', mood: 'yes' },
   ],
 };
 export const FLAVOUR = Object.fromEntries(Object.keys(CAST).map((k) => [k, [{ who: CAST[k].who, text: 'Good luck today.', mood: 'calm' }]]));
@@ -182,6 +182,8 @@ export const FILMS = {
 /* how long each film really plays (a shot lasts its stretch of the race or its lines, whichever is longer, plus a glide): the score tool and the film player read this */
 for (const F of Object.values(FILMS)) F.duration = Math.round(F.shots.reduce((n, sh) => n + Math.max((sh.run[1] - sh.run[0]) * F.secs, sh.say.length * 2.6) + 1.2, 0));
 
+/* Characters with no recording yet (owner, 9 December 2026: narration first, characters later). Their lines stay silent and show as text; tests/voice-coverage.mjs skips these names. Take a name out when its voice is recorded. */
+export const SILENT = ['Mr Bennett', 'Lloyd', 'Mr Hollis', 'Mr Pryce', 'Arthur Wint', 'Leslie Laing', 'Herb McKenley', 'George Rhoden', 'Aarne', 'Jada', 'Mr Clarke'];
 export const GAME = { id: 'helsinki-1952', fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
 export const CHAPTERS = [
   { id: 'roads', name: 'Four Roads to the Track', year: '1930s', first: 10, last: 13, caption: 'A school ground · Jamaica', intro: 'A school sports day, and a start line in the red earth.' },
@@ -200,7 +202,7 @@ export const SOURCES = {
   britannica: { name: 'Britannica, the 1948 Olympic Games, London', url: 'https://www.britannica.com/' },
 };
 export const JOURNAL = [
-  { id: 'helper', title: 'You, the team helper', simple: ['You are a team helper in this game. You are fictional.', 'You carry the stopwatch, the towel and the baton, so you see each stadium up close.'], deeper: ['The four runners, the races, the times and the stadiums are real. You, Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke are made up.', 'The words the runners say are imagined everyday words. The record gives no quotation from any of the four.'] },
+  { id: 'helper', title: 'You, the team helper', simple: ['You are a team helper in this game. You are fictional.', 'You carry the stopwatch, the towel and the baton, so you see each stadium up close.'], deeper: ['The four runners, the races, the times and the stadiums are real. You, Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke are made up.', 'The words Wint, Laing, McKenley and Rhoden say are imagined everyday words. Wint\'s words in the game are imagined, and so are Laing\'s, McKenley\'s and Rhoden\'s.', 'The record gives no quotation from any of the four.'] },
   { id: 'roads', title: 'Four roads to the track', simple: ['Four runners came from four parts of Jamaica.', 'Arthur Wint was born at Plowden in Manchester. Herb McKenley at Pleasant Valley in Clarendon.'], deeper: ['Leslie Laing was born at Linstead in St Catherine and George Rhoden in Kingston.', 'The school grounds in the game are general pictures. Where the races of the 1930s were held is still to be found.'], source: 'olympedia' },
   { id: 'harriers', title: 'Running after work', simple: ['In 1948 Arthur Wint was a medical student at St Bartholomew\'s Hospital in London.', 'He ran for Polytechnic Harriers, after his hospital work.'], deeper: ['The club ground in the game is a general picture. Its real look is still to be found.'], source: 'olympedia' },
   { id: 'wembley', title: 'Wembley, 5 August 1948', simple: ['Arthur Wint won the 400 metres in 46.2 seconds. It was Jamaica\'s first Olympic gold.', 'Herb McKenley was second and Mal Whitfield third.'], deeper: ['Herb McKenley led by seven metres at halfway, and Wint caught him twenty metres from the finish (Olympedia).', 'Wint equalled the Olympic record of Bill Carr, set in 1932. The track was wet and slow.'], source: 'olympedia' },

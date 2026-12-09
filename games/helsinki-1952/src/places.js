@@ -1,4 +1,4 @@
-/* games/_helsinki-1952/src/places.js: every place in Gold in Helsinki, 1952, each with its own ground, sky and silhouette so no two chapters look alike
+/* games/helsinki-1952/src/places.js: every place in Gold in Helsinki, 1952, each with its own ground, sky and silhouette so no two chapters look alike
    (docs/games/helsinki-1952/places-and-visuals.md). Two builders do the work: bowl() makes a stadium (a running track round a field, raked stands, an instanced
    crowd, then the landmarks of that one stadium), ground() makes a training ground (a track, a fence, trees, buildings, each with its own weather). The village
    at Kapyla is made by hand. Every one is a GENERAL picture built for the game (CLAUDE.md rule 3): what each real place looked like is in the places page

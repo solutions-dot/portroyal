@@ -25,7 +25,7 @@ P = {
             "blackriver": dict(mode="mixo", pace=7.0, env=[[0, .6], [12, .65], [17, .8], [18.5, 1.0], [24, .8], [30, .55]], hits=[[18.0, 87.3, .3, 1.8], [18.2, 349.2, .3, 2.2]]),
             "budget": dict(pace=8.0, dark=0.3, bell=False)}),
  # Gold in Helsinki, 1952 (9 December 2026): a quiet, warm bed under the race films; a calm bed for the 1948 pull-up (never a tune over it), lifting a little at the finish tapes.
- "_helsinki-1952": dict(root=185.0, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.25, pace=7.0, tremolo=0.0,
+ "helsinki-1952": dict(root=185.0, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.25, pace=7.0, tremolo=0.0,
      films={"school": dict(mode="major", pace=6.0, dark=0.1),
             "e1948a": dict(pace=7.0, env=[[0, .6], [14, .65], [22, .8], [26, 1.0], [30, .8], [38, .55]], hits=[[26.0, 92.5, .4, 2.2], [27.0, 370.0, .3, 2.2]]),
             "e1948b": dict(mode="minor", pace=9.0, dark=0.4, bell=False),

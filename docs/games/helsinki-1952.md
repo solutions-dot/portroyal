@@ -2,15 +2,15 @@
 
 An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for the new games: "fun, yet informative, rich and visually stunning"). It tells how four Jamaican runners, Arthur Wint, Leslie Laing, Herb McKenley and George Rhoden, won the 4x400 m relay at the Helsinki Olympic Games on 27 July 1952 in a world record, four years after a London final in which Wint pulled a muscle and the team did not finish.
 
-**Status (2 December 2026): research and design only. No code, folder or menu card yet.** Build it in `games/_helsinki-1952/` (the leading `_` keeps it off the deploy, `docs/NEW_GAME.md` step 3).
+**Status (2 December 2026): research and design only. No code, folder or menu card yet.** Build it in `games/helsinki-1952/` (the leading `_` keeps it off the deploy, `docs/NEW_GAME.md` step 3).
 
 **Update (9 December 2026):** the owner asked for the same story with a different look: the stadium, the track and the training, in places that do not repeat. The plan for that is `docs/games/helsinki-1952/places-and-visuals.md`.
 
-**Build started (9 December 2026), in `games/_helsinki-1952/`** (underscore folder, not on the menu). The owner answered: the race stays a cinematic, the places are my choice, and the player is a **team helper** (a fictional young helper who carries the kit, the stopwatch and the baton). This replaces the fictional schoolchild frame below.
+**Build started (9 December 2026), in `games/helsinki-1952/`** (on the menu since 9 December 2026, New tag). The owner answered: the race stays a cinematic, the places are my choice, and the player is a **team helper** (a fictional young helper who carries the kit, the stopwatch and the baton). This replaces the fictional schoolchild frame below.
 
 ## Build status (9 December 2026)
 
-**Playable first build in `games/_helsinki-1952/` (not on the menu, no thumbnail yet).** Six chapters, nine places (school, Harriers, Wembley, Illinois, Fresno, Eskilstuna, the village, Helsinki stadium, Kingston), five films. Build with `node tools/build.mjs _helsinki-1952 --dev`; the dev URL is `?shot=1` (skip the title), `?fast`, `?test=audit|flow|cloth|walkers|skin`, `?auto=N&one`.
+**Playable first build in `games/helsinki-1952/`, on the menu since 9 December 2026 at the owner's word ("get this on main and on the main menu to test, we can fix as we go on"), with a thumbnail and narration. Characters are not voiced yet.** Six chapters, nine places (school, Harriers, Wembley, Illinois, Fresno, Eskilstuna, the village, Helsinki stadium, Kingston), five films. Build with `node tools/build.mjs helsinki-1952 --dev`; the dev URL is `?shot=1` (skip the title), `?fast`, `?test=audit|flow|cloth|walkers|skin`, `?auto=N&one`.
 
 | Chapter | Title | Places and what happens |
 |---|---|---|
@@ -25,7 +25,7 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 **Cameras.** The race films are cut into short shots; each is a fixed camera on the infield that pans after the two lead runners (`view.track`, new in `engine/lookshot.js`, `docs/ENGINE.md`). The camera spots come from a small search that keeps the leaders at a readable size with a gentle pan. The Helsinki exchange zones are fixed shots.
 
-**Music.** Each film has a quiet original score, `site/scores/score-<film>.mp3`, made by `tools/audio/make-score.py _helsinki-1952` (palette `_helsinki-1952`: a warm mixolydian bed, a calm minor one for the 1948 pull-up, a soft lift at the finish tapes), played through `engine/filmvoice.js` (`syncScore`). **When the folder loses its underscore, rename the palette key in `make-score.py` too.**
+**Music.** Each film has a quiet original score, `site/scores/score-<film>.mp3`, made by `tools/audio/make-score.py helsinki-1952` (palette `helsinki-1952`: a warm mixolydian bed, a calm minor one for the 1948 pull-up, a soft lift at the finish tapes), played through `engine/filmvoice.js` (`syncScore`). **When the folder loses its underscore, rename the palette key in `make-score.py` too.**
 
 **Checks run (all clean unless listed):** `?test=audit` 0 in all nine places; `?test=flow` 0; `?test=layout` 0 at 390x800, 667x375 and 800x500 (1280x720 not run); the autoplayer runs through all six chapters; `tests/story-voice.mjs`, `activities`, `chapter-end`, `cloth-wind` and `guide-contrast` pass with this game included (the test files skip underscore folders, so they were run on a copy that picks this game).
 
@@ -34,20 +34,8 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 2. **Runners in real kit (built 9 December 2026).** Six bodies made with the shared builder through bpy, MPFB and the MakeHuman system assets (`tools/helsinki-1952/people/hs_*.json`, `node tools/helsinki-1952/build-people.mjs`, which needs `BPY_PYTHON` and `MAKEHUMAN`): `hs_runner_a`, `b`, `c` (African, three builds), `hs_runner_w`, `w2` (European, for the other teams) and `hs_boy` (the school races). A sleeveless vest (`sleeve 0`, `highneck`, no buttons, no belt, no collar), short running shorts (`shortslen -0.07`), spikes and short socks, no hat. Kit follows the Official Reports (1948 p.79, 1952 plate p.257, black-and-white photos only): **pale vest, dark satin shorts** (`JAM` in `main.js`). **Jamaica's real colours are not known**, so the vest is plain off-white and the shorts near-black; the **other teams' colours are stand-ins** (`USA`: navy vest, white shorts). No numbers, crests or side stripes are drawn: they are in the photographs but are not built (to do, with the real colours). Looked at on every cell of the `full-check` sheet (front, three-quarter, side, back, standing and running, torso and neck close up, phone and crowd copies): upright, plain round neckline, no hat, no tears. Faults still visible: `hs_boy` Run shows the body through the shorts at the crotch by 0.9 mm at 3 points; `hs_runner_w` the same, 1 point, in one Run pose; the shorts hem is slightly ragged in a lifted leg; `hs_runner_w` shows two dark slivers under the lip from below (mouth shape of the European base); faces are youthful (age 0.3) and the library Run clip holds the arms straight out in front.
 3. **Body checks.** `?test=cloth` shows: McKenley's standing body (`sel_crowdman66_crowd`) has one jagged edge of about 20 mm in the Run pose (it never runs now: the runners use other bodies); `sel_boy66` shows the body through the shirt by about 25 mm in two poses it does not play; `sel_crowdman66` and `aj_hines` show 1 mm points. The `_crowd` copies have no Walk clip, so `?test=walkers` cannot measure them (they only run or stand here). `?test=skin` reads zero for the `_crowd` copies (their skin material has another name). Not yet looked at: `tools/review/full-check.mjs` sheets (rule 15), phone and crowd copies.
 4. **Places against sources (read 9 December 2026).** Both Official Reports were read at source (`docs/games/helsinki-1952/notes/official-reports.md`): Wembley's new track was dark and pitted in the photographs of 5 August, "orange red" on the opening day, with white lane lines and a deep crowd behind a low wall; Helsinki's track is "red brick-dust", seven lanes, a roofed stand on the west, the 72 m white tower at its south end, a black scoreboard in the north bend, 119 national flags round the rim, and 27 July was wholly fine and cool, the relay at 17.20. `places.js` already follows this (dark gravel at Wembley, red-brown track at Helsinki). Still not known: where Jamaican school races and Champs were held in the 1930s and 1940s, and the colour of any Jamaican garment.
-5. **Menu card (made 9 December 2026, kept out of the live page).** `menu/helsinki-1952.jpg` (1280 by 800, the 1948 final seen head on at the finish, taken in the game with `placeRace` and `LS.play`) and the `.game.helsinki-1952` CSS and phone crop are in `menu/index.html`; the card itself is **not** in the page: a `hidden` card still leaked into the intro's year dial (`menu/intro.js` reads every `.game[data-year]`), and a card in an HTML comment fails the menu timeline test (it reads the file as text). Its markup is below; when the owner puts the game on the menu, rename `games/_helsinki-1952` to `games/helsinki-1952`, rename the `make-score.py` palette key, make the intro recording (`tests/controls.mjs`), paste the card in year order (`site.js` sorts by `data-year`) and add `data-new` with that day.
+5. **Menu card (live since 9 December 2026).** `menu/helsinki-1952.jpg` (1280 by 800, the 1948 final seen head on at the finish, taken in the game with `placeRace` and `LS.play`) and the `.game.helsinki-1952` CSS and phone crop are in `menu/index.html`; the card itself is **not** in the page: a `hidden` card still leaked into the intro's year dial (`menu/intro.js` reads every `.game[data-year]`), and a card in an HTML comment fails the menu timeline test (it reads the file as text). Its markup is below; when the owner puts the game on the menu, rename `games/helsinki-1952` to `games/helsinki-1952`, rename the `make-score.py` palette key, make the intro recording (`tests/controls.mjs`), paste the card in year order (`site.js` sorts by `data-year`) and add `data-new` with that day.
 
-```html
-    <a class="game helsinki-1952" data-crop data-game="helsinki-1952" data-year="1952" data-genres="leaders family" data-tags="wint mckenley rhoden laing olympics relay track running helsinki wembley 1948 1952 gold medal world-record kingston" data-age="6" href="games/helsinki-1952/site/">
-      <div class="text">
-        <div>
-          <span class="year">1952</span>
-          <h2>Gold in Helsinki, 1952</h2>
-          <p>You’re a young helper with Jamaica’s runners: Wint, McKenley, Laing and Rhoden, from London to a world record.</p>
-        </div>
-        <span class="play">Go there</span>
-      </div>
-    </a>
-```
 
  The thumbnail shows one pale-vest team and one navy-vest stand-in team and a cast figure standing by the track; a better one can be made once the runners have numbers and crests. Trailer, `?test=held` (nobody holds anything yet, so it waits for the baton in the hand), the journal's "Dig deeper" check against sources. Phone layout was looked at in portrait (390 by 844) and landscape (844 by 390): title, HUD and Journal fit; talks, the touch stick and the chapter card are not yet looked at on a phone.
 
@@ -114,3 +102,9 @@ Sketchfab leads: `docs/plans/new-games-models.md`. Nothing downloaded fits yet; 
 ## Wiring and checks (before any PR)
 
 `?test=audit`, `?test=held` (baton in hand), `?test=layout`, `?test=cloth`, `?test=walkers`, `?test=skin`, the controls test (`npm test`), the story-voice test, the autoplayer, the phone layout, full sheets for every runner standing, crouched and running (rule 15). Menu card, thumbnail and cast at the end.
+
+## Narration and facts (9 December 2026)
+- **Narration is recorded** (69 clips plus 15 shared quiz and end clips in `site/voices/`, balanced to -19 LUFS), made from `tools/audio/helsinki-1952-text.mjs` (it writes `voice-lines.json`; decimals and times are spoken as words, Aarne as "Arne", Eskilstuna as "Eskilstoona"). The title intro is `site/helsinki-1952-intro.mp3`.
+- **Characters are silent** (`SILENT` in `src/content.js`): their lines show on screen with sound off or on. Voices are still to do.
+- **Facts added for the lint:** McKenley was NCAA 220 and 440 yard champion in 1946 and 1947 (Illinois athletics and the USTFCCCA, in `docs/games/helsinki-1952/places-and-visuals.md`).
+- **Real people:** Wint, Laing, McKenley and Rhoden are real and say only plain, imagined everyday words; the list is `tools/checks/helsinki-1952.json` and the journal page "You, the team helper" says so.

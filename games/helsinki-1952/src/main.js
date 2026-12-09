@@ -1,7 +1,7 @@
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
-/* games/_helsinki-1952/src/main.js: Gold in Helsinki, 1952. FIRST BUILD (9 December 2026), not on the menu. Six chapters, each in a place with its own sky, ground and
+/* games/helsinki-1952/src/main.js: Gold in Helsinki, 1952. FIRST BUILD (9 December 2026), not on the menu. Six chapters, each in a place with its own sky, ground and
    light (src/places.js, docs/games/helsinki-1952/places-and-visuals.md); the player is a fictional team helper (owner, 9 December 2026); the races are cinematics, never a
    skill game. The shell is the same as Independence, 1962 (shared engine: story steps, looks, talk camera, Journal, Chapters, Exit). STILL TO DO (docs/games/helsinki-1952.md,
    "Build status"): runners in real kit (the bodies are borrowed stand-ins), voices, the baton in the hand, scores for the films, the audits of CLAUDE.md rule 8 beyond
@@ -33,7 +33,7 @@ import { sharedVoice } from '../../../engine/filmvoice.js';
 import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
-import { CAST, TALKS, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
+import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -327,7 +327,7 @@ let talking = null;
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
-  if (t && t.kind === 'story') { lines = TALKS[id]; story = true; }
+  if (t && t.kind === 'story') { lines = TALK_LINES[id]; story = true; }
   else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0].text, mood: 'calm' }];
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { STORY.done(id); save(); } },
