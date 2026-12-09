@@ -6,7 +6,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    with her speed, and people can be given a clip at a time (a wave, a hug). Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, gullCry } from "../../../engine/audio.js";
-import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
+import { sfxCue, shipSound } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -89,6 +89,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     camera.fov = innerWidth / innerHeight < 0.8 ? 76 : 66;
     camera.updateProjectionMatrix();
     if (rumble) setG(rumble, 0, 0.2);
+    shipSound(0);
   };
   $("pauseCine").onclick = () => {
     D.paused = !D.paused;
@@ -96,6 +97,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     $("pauseCine").textContent = D.paused ? "Continue" : "Pause";
     $("pauseCine").setAttribute("aria-pressed", D.paused);
     if (D.paused && rumble) setG(rumble, 0, 0.1);
+    if (D.paused) shipSound(0);
   };
   $("readCine").onclick = () => {
     const key = D.key;
@@ -131,6 +133,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       s.position.y = (Q.sea ? Q.sea.level : -2.1) + Math.sin(t * 0.8) * 0.05;
       s.rotation.z = Math.sin(t * 0.45) * 0.004;
       if (Q.props.wake) Q.props.wake.userData.tick(t, Math.min(1, speed / 3));
+      shipSound(Math.min(1, speed / 3));   /* the engine beat and the wash of her wake (engine/sfx.js) */
       if (Q.props.gangway) Q.props.gangway.visible = speed < 0.05 && Math.hypot(x - Q.props.shipHome.x, z - Q.props.shipHome.z) < 0.5;
     }
     if (Q && F.acts)

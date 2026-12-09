@@ -129,7 +129,7 @@ Page: https://opengameart.org/content/bicycle-sounds. Licence: CC0.
 Page: https://opengameart.org/content/gunshots. Licence: CC0.
 
 - `Black Powder.wav`, used for musket
-- `22 Magnum.wav`, used for musket
+- `22 Magnum.wav`, used for musket, rifle
 
 ## cannon fire (Thimras)
 

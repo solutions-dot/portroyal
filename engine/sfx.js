@@ -19,7 +19,7 @@
      delay  seconds from now; pick forces one variant
    Names: step_dirt step_stone step_wood step_sand step_grass step_gravel step_water, pickup putdown coins cloth paper page bookopen bookclose clink latch
    keys, door_open door_close creak gate, hammer anvil chop tool wood_break wood_fall thud metal_slam splash plop bike_bell bike_horn bike_spokes,
-     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss gull fire wind drum, donkey cow hoofstep stream river_loop fire_loop ignite type_key phone,
+     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss gull fire wind drum, donkey cow hoofstep stream river_loop fire_loop ignite type_key phone rifle,
    musket cannon cannon_hit crash boom hoof crowd applause, dog_bark dog_growl, and heli_loop (a loop: sfxLoop). (The full list with sources is shared/sfx/sfx.json.)
 
    musketShot(o) and musketVolley(o) and cannonShot(o) are the gunfire a game calls, and sfxCue(what) plays a film's sound cue ("shot", "volley",
@@ -133,4 +133,26 @@ export function typingKeys(n = 9, { bell = true, at = null, pan = 0.1, vol = 1 }
   for (let i = 0; i < n; i++) { sfx('type_key', { delay: t, pan, vol, at: at || undefined, jitter: 0.1 }); t += 0.11 + (i % 4) * 0.03 + Math.random() * 0.05; }
   if (bell) sfx('bell_small', { delay: t + 0.1, vol: 0.5, pan, at: at || undefined });
   return true;
+}
+
+/* A ship under way (a steamship's engine beat and the wash of her wake), for any film or scene where a ship moves. level 0..1 is how fast she goes;
+   call it every frame while she moves and shipSound(0) when the scene pauses or stops. Loops from the kit (chuff, sea_loop) fade with the level. */
+const SHIP = { chuff: null, wake: null, off: 0 };
+export function shipSound(level = 0) {
+  if (!AU.ctx || !AU.sfx || !AU.on || AU.ctx.state !== 'running') return false;
+  const l = Math.max(0, Math.min(1, level)), t = AU.ctx.currentTime;
+  if (l > 0.02) {
+    clearTimeout(SHIP.off);
+    if (!SHIP.chuff) { SHIP.chuff = sfxLoop('chuff', { vol: 0 }); SHIP.wake = sfxLoop('sea_loop', { vol: 0 }); }
+    if (!SHIP.chuff) return false;
+    const base = (name) => AU.sfx.names[name].vol * TRIM;
+    SHIP.chuff.gain.gain.setTargetAtTime(base('chuff') * (0.25 + 0.75 * l), t, 0.5);
+    if (SHIP.wake) SHIP.wake.gain.gain.setTargetAtTime(base('sea_loop') * l * 0.9, t, 0.5);
+    return true;
+  }
+  if (SHIP.chuff && !SHIP.off) {
+    SHIP.chuff.gain.gain.setTargetAtTime(0, t, 0.3); if (SHIP.wake) SHIP.wake.gain.gain.setTargetAtTime(0, t, 0.3);
+    SHIP.off = setTimeout(() => { SHIP.chuff?.stop(); SHIP.wake?.stop(); SHIP.chuff = SHIP.wake = null; SHIP.off = 0; }, 1200);
+  }
+  return false;
 }
