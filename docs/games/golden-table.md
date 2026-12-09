@@ -125,4 +125,5 @@ Neita (Observer, 2018), citing Clinton Black: the Golden Table "resurfaces" in t
 - [ ] Where the idea of treasure in rivers sits in wider West Indian lore (Beckwith compares Grenada).
 
 - [ ] Voices: cast with the owner (`docs/AUDIO.md`, section 1), then record, balance to -19 LUFS and index.
+  Cast chosen by the owner, 9 December 2026, from the saved Cartesia voices: Narrator (narrator), Mass Clarence (Male generic), Mass Rupert (Jr cat), Shanice (Amira), Miss Pearl (Mom), Miss Hyacinth (Other old jamaican lady), the ox-man (Spragga). Kemoy, the player, is silent. Not yet recorded.
 - [ ] Owner review of the borrowed bodies and the faults listed in `docs/games/golden-table/people.md`.
