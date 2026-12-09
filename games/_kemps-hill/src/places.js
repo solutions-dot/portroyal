@@ -13,7 +13,7 @@ import { TASKS } from "./steps.js";
 import { flock as roostFlock, fireflies } from "../../../engine/life.js";   /* birds going to roost, fireflies over the grass at dusk */
 import { blaze } from "../../../engine/blaze.js";
 import { hen } from "../../../engine/animals.js";
-import { schooner, dugOut } from "../../../engine/boats.js";
+import { dugOut } from "../../../engine/boats.js";
 import { horse, cow, COATS } from "../../../engine/beasts.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { createSea } from "../../../engine/sea.js";
@@ -372,7 +372,38 @@ function yard() {
     return y > -400 ? c : c;
   };
   landscape(Q.group, { x0: -300, z0: -240, x1: 300, z1: 300, cell: 4, h: HY, color: toneY, map: groundTex("grass", [120, 110], [150, 134, 80]) });
-  strip(Q, 38, 28, std(T.dirt([6, 5], [170, 112, 78])), 0, 0, 0.008);   /* the swept red-earth yard */
+  /* the yard: packed red earth worn pale along the paths people walk, dark and damp by the fire and the well, dry grass creeping in at the edges and in patches,
+     scattered stones and cane trash. One mesh with colour in its vertices, flat to the foot (the people's feet stay on it). */
+  {
+    const X0 = -19, X1 = 19, Z0 = -14, Z1 = 14, C = 0.5, nx = Math.round((X1 - X0) / C), nz = Math.round((Z1 - Z0) / C), pos = [], col = [], uv = [], idx = [];
+    const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+    const PATHS = [[-9, 4, 4.1, -2], [4.1, -2, 16, 0], [-13, 8.6, -9, 4], [-9, 4, -19, -4], [-9, 4, -9, -12], [4.1, -2, 8, 8], [-1, -2, 4.1, -2]];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const x = X0 + i * C, z = Z0 + j * C;
+      pos.push(x, 0, z); uv.push(x / 6, z / 6);
+      const n = fbm(x * 0.22, z * 0.22, 3, 41), m = fbm(x * 0.9, z * 0.9, 2, 43);
+      let path = 0; for (const [ax, az, bx, bz] of PATHS) path = Math.max(path, 1 - sm(0.5, 2.2, segD(x, z, ax, az, bx, bz)));
+      const edge = sm(0, 9, Math.min(x - X0, X1 - x, z - Z0, Z1 - z)), grass = (1 - edge) * 0.85 + sm(0.5, 0.64, fbm(x * 0.12 + 9, z * 0.12, 3, 47)) * 0.85;
+      const damp = Math.max(1 - sm(0.6, 3.2, Math.hypot(x + 9, z - 4)), 1 - sm(0.4, 2.2, Math.hypot(x + 13, z - 8.6)));
+      let r = 0.78 + 0.62 * n + 0.14 * m, g = r * 0.92, b = r * 0.84;
+      r *= 1 + 0.18 * path; g *= 1 + 0.32 * path; b *= 1 + 0.42 * path;
+      r *= 1 - 0.26 * damp; g *= 1 - 0.28 * damp; b *= 1 - 0.2 * damp;
+      const gw = Math.min(1, grass * (1 - path * 0.9));
+      r = r * (1 - gw) + 0.62 * gw * (0.9 + 0.2 * m); g = g * (1 - gw) + 0.8 * gw * (0.9 + 0.2 * m); b = b * (1 - gw) + 0.36 * gw;
+      col.push(r, g, b);
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    const mat = std(T.dirt([1, 1], [182, 124, 90])); mat.vertexColors = true;
+    const yg = new THREE.Mesh(geo, mat); yg.position.y = 0.008; yg.name = "terrain"; yg.receiveShadow = true; Q.group.add(yg);
+    /* stones and cane trash lying on the earth */
+    const rs = rng(77), stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.07, 0), solid(0x8a7a66, 1), 160), dm = new THREE.Object3D();
+    for (let i = 0; i < 160; i++) { dm.position.set(X0 + 2 + rs() * (X1 - X0 - 4), 0.012, Z0 + 1 + rs() * (Z1 - Z0 - 2)); dm.scale.set(0.5 + rs() * 1.2, 0.3 + rs() * 0.4, 0.5 + rs() * 1.2); dm.rotation.y = rs() * 6; dm.updateMatrix(); stones.setMatrixAt(i, dm.matrix); }
+    stones.userData.noAudit = true; stones.userData.noBatch = true; Q.group.add(stones);
+    add(Q, S.tufts(90, [X0 + 1, Z0 + 1, X1 - 1, Z1 - 1], { seed: 83, h: 0.28, tint: [1.9, 1.7, 0.95], clear: [[-14, -10, 14, 8]] }));
+  }
   ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
   {
     const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4;
@@ -716,18 +747,17 @@ function shore() {
     boats.add(b);
   }
   boats.visible = false;
-  /* the French fleet at anchor off the beach (schooner stand-ins, as on the hill) */
+  /* the French fleet at anchor off the beach (stand-in ships, as on the hill: C.frenchShip) */
   const anchored = grp();
-  const hullsA = [schooner({ L: 22 }), schooner({ L: 25 }), schooner({ L: 28 })];
-  [[-58, 92], [-24, 118], [14, 86], [44, 130], [78, 100], [108, 150], [-84, 150]].forEach(([x, z], i) => {
-    const sh = hullsA[i % 3].clone();
-    sh.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
-    sh.position.set(x, SEAY + 0.25, z);
-    sh.rotation.y = Math.PI * 0.5 + (i % 4) * 0.35;
+  const kinds = ["deck", "brig", "brig", "sloop", "deck", "brig", "sloop"], protos = { deck: C.frenchShip("deck"), brig: C.frenchShip("brig"), sloop: C.frenchShip("sloop") };
+  [[-58, 142], [-24, 168], [14, 136], [44, 180], [78, 158], [108, 200], [-84, 200]].forEach(([x, z], i) => {
+    const sh = protos[kinds[i]].clone();
+    sh.position.set(x, SEAY + 0.1, z);
+    sh.rotation.y = -Math.PI * 0.5 + (i % 4) * 0.22 - 0.25;   /* riding to the sea breeze, bows to the east */
     anchored.add(sh);
   });
   Q.group.add(anchored);
-  Q.tickers.push((t) => anchored.children.forEach((sh, i) => { sh.position.y = SEAY + 0.25 + Math.sin(t * 0.8 + i * 1.7) * 0.12; sh.rotation.z = Math.sin(t * 0.7 + i) * 0.025; }));
+  Q.tickers.push((t) => anchored.children.forEach((sh, i) => { sh.position.y = SEAY + 0.1 + Math.sin(t * 0.8 + i * 1.7) * 0.12; sh.rotation.z = Math.sin(t * 0.7 + i) * 0.025; }));
   /* the sky of the night of Elliott's canoe: the canoe on the dark sea, far off, coming in (the film "elliott") */
   const canoe = dugOut({ L: 4.6, beam: 0.9, depth: 0.5 });
   canoe.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
@@ -951,15 +981,14 @@ function hill() {
     });
   };
   Q.reveal.cannon(0);
-  /* the fleet: seventeen ships, schooner stand-ins (no plan of du Casse's ships is in the sources read): they come in from the east, turning toward the bay */
+  /* the fleet: seventeen ships, stand-ins from C.frenchShip (no plan of du Casse's ships is in the sources read): they come in from the east, turning toward the bay */
   const fleet = grp();
   const ships = [];
-  const hulls = [schooner({ L: 22 }), schooner({ L: 25 }), schooner({ L: 28 })];
+  const hulls = { deck: C.frenchShip("deck", true), brig: C.frenchShip("brig", true), sloop: C.frenchShip("sloop", true) }, order = ["deck", "brig", "brig", "sloop"];
   for (let i = 0; i < 17; i++) {
-    const s = hulls[i % 3].clone();
-    s.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+    const s = hulls[order[i % 4]].clone();
     const row = i % 4, col = Math.floor(i / 4);
-    ships.push({ s, x0: -52 + col * 26 + row * 11, z0: 196 + row * 13 + col * 6, ph: i * 1.3 });
+    ships.push({ s, x0: -120 + col * 58 + row * 22, z0: 190 + row * 34 + col * 9, ph: i * 1.3 });
     fleet.add(s);
   }
   fleet.visible = false;
@@ -967,8 +996,8 @@ function hill() {
   const setFleet = (u) => {
     ships.forEach(({ s, x0, z0, ph }, i) => {
       const e = u * (1 - 0.25 * (i % 3) / 3);
-      s.position.set(x0 + 90 * (1 - e) - 6, SEA + 0.3 + Math.sin(performance.now() / 900 + ph) * 0.2, z0 + 40 * (1 - e) - 18 * e * (i % 2));
-      s.rotation.y = Math.PI + 0.5 * (1 - e) + (i % 5 - 2) * 0.03;
+      s.position.set(x0 + 90 * (1 - e) - 6, SEA + 0.1 + Math.sin(performance.now() / 900 + ph) * 0.2, z0 + 40 * (1 - e) - 18 * e * (i % 2));
+      s.rotation.y = (Math.PI / 2) * (1 - e) + (i % 5 - 2) * 0.03;   /* coming in from the east, heading west, then turning toward the bay (north, -z) */
       s.rotation.z = Math.sin(performance.now() / 1100 + ph) * 0.03;
     });
   };

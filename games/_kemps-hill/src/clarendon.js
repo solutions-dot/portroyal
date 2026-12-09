@@ -10,6 +10,7 @@ import * as W from "./world.js";
 import { brickTex } from "./scenery.js";
 import { groundTex } from "../../../engine/ground.js";
 import { tree as floraTree } from "../../../engine/flora.js";
+import { twoDecker, brig, sloopShip, sail as shipSail } from "../../pirates-negril/src/ships.js";   /* the ship builders of The Pirates of Negril (to move into engine/ when another game needs them) */
 
 
 /* ---------- plants of the dry coast ---------- */
@@ -192,17 +193,42 @@ export function palisade(len = 8, h = 2.0, seed = 1) {
 /* the breastwork: a trapezoid of earth with a row of casks on the crest (filled with earth), fascines (bundles of brush) at the foot and a screen of cut thorn-branches pointing out.
    len along z; the enemy is on +x. */
 export function breastwork(len = 18, h = 1.3) {
-  const g = grp(),
-    shape = new THREE.Shape();
-  shape.moveTo(-1.6, 0);
-  shape.lineTo(1.4, 0);
-  shape.lineTo(0.55, h);
-  shape.lineTo(-0.55, h);
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false });
-  geo.translate(0, 0, -len / 2);
-  const earth = new THREE.MeshStandardMaterial({ map: groundTex("dirt", [Math.max(2, len / 3), 1], [138, 100, 70]), roughness: 1 });
+  const g = grp();
+  /* an earth bank thrown up in a hurry: lumpy, a little lower in places where it slumped, darker where it is damp at the foot, dry and pale along the crest */
+  const prof = [[-1.8, 0], [-1.45, 0.14], [-1.1, 0.42], [-0.8, 0.82], [-0.55, h], [0.55, h], [0.8, 0.9], [1.05, 0.55], [1.35, 0.2], [1.8, 0]];
+  const NZ = Math.max(8, Math.round(len * 2.2)), rb = rng(Math.round(len * 10) + 3), pos = [], col = [], uv = [], idx = [];
+  const wob = (z, k) => Math.sin(z * 1.7 + k) * 0.5 + Math.sin(z * 3.9 + k * 2.1) * 0.3 + Math.sin(z * 0.6 + k * 0.7) * 0.5;
+  for (let j = 0; j <= NZ; j++) {
+    const z = -len / 2 + (j * len) / NZ, slump = 0.08 + 0.12 * Math.max(0, wob(z, 1.3)), lean = 0.22 * wob(z, 4.1);
+    for (let i = 0; i < prof.length; i++) {
+      const [px, py] = prof[i], top = py / h, lump = (rb() - 0.5) * 0.3 * (i > 0 && i < prof.length - 1 ? 1 : 0.2) + 0.08 * wob(z * 1.3, i);
+      const crest = i === 4 || i === 5;   /* the crest stays level: the casks and fascines stand on it */
+      pos.push(px + lean * top + lump, crest ? py : Math.max(0, py * (1 - slump * top) + lump * 0.5), z);
+      uv.push(i * 0.9, z / 3);
+      const damp = 1 - top, dry = top * top, n = 0.9 + 0.2 * Math.sin(z * 2.3 + i * 1.7);
+      const grassy = Math.max(0, wob(z * 1.1, i * 0.5)) * damp * 0.9;
+      col.push(1.35 * n * (0.82 - 0.2 * damp + 0.2 * dry - 0.22 * grassy), 1.35 * n * (0.78 - 0.22 * damp + 0.18 * dry + 0.02 * grassy), 1.35 * n * (0.72 - 0.2 * damp + 0.12 * dry - 0.3 * grassy));
+    }
+  }
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < prof.length - 1; i++) { const a = j * prof.length + i, b = a + prof.length; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  /* close the ends so the bank is a solid when seen from the side */
+  const cap = (j, flip) => { const base = pos.length / 3; for (let i = 0; i < prof.length; i++) { pos.push(pos[(j * prof.length + i) * 3], pos[(j * prof.length + i) * 3 + 1], pos[(j * prof.length + i) * 3 + 2]); col.push(0.55, 0.5, 0.42); uv.push(i, 0); } for (let i = 1; i < prof.length - 1; i++) flip ? idx.push(base, base + i + 1, base + i) : idx.push(base, base + i, base + i + 1); };
+  cap(0, false); cap(NZ, true);
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const earth = new THREE.MeshStandardMaterial({ map: groundTex("dirt", [Math.max(2, len / 3), 1], [158, 112, 78]), vertexColors: true, roughness: 1 });
   mesh(geo, earth, 0, 0, 0, g);
+  /* sods and tufts of dry grass on the crest, and a few stones */
+  const rr = rng(Math.round(len) + 9), tuftGeo = [];
+  for (let i = 0; i < Math.round(len * 2.2); i++) {
+    const t = new THREE.ConeGeometry(0.045, 0.22 + rr() * 0.12, 4); t.translate((rr() - 0.5) * 0.5, h + 0.11, (rr() - 0.5) * len); t.rotateZ((rr() - 0.5) * 0.4); tuftGeo.push(t);
+  }
+  mesh(mergeGeometries(tuftGeo, false), solid(0xa59a5c, 1), 0, 0, 0, g);
   const cask = solid(0x6b5236, 0.95),
     hoop = W.WM.iron;
   const n = Math.max(2, Math.round(len / 1.25));
@@ -243,4 +269,32 @@ export function breastwork(len = 18, h = 1.3) {
   const abatis = mesh(mergeGeometries(spikes, false), thorn, 0, 0, 0, g);
   abatis.castShadow = true;
   return g;
+}
+
+/* ---------- the French fleet (STAND-INS: no plan of du Casse's ships is in the sources read; a general picture of a two-decker, a merchant brig and a sloop) ----------
+   frenchShip(kind, sailsSet) -> a group whose origin is the waterline; the hull lies along z, bow toward -z. Under way (sailsSet) the square sails are hung from the yards;
+   at anchor the yards carry their furled sails, as the builders draw them. */
+const SQUARE = {
+  deck: [[0.8, 17, [[13.5, 22], [24.5, 16]], true], [0.46, 19.5, [[15, 25], [27.5, 18]], true], [0.14, 14, [[21.2, 9]], true]],
+  brig: [[0.74, 9.5, [[7.6, 10.5], [14, 8], [18.2, 5.6]], false], [0.34, 10.5, [[8.4, 11.5], [15.3, 8.6], [19.8, 6]], false]],
+};
+export function frenchShip(kind = "deck", sailsSet = false) {
+  const hull = kind === "deck" ? twoDecker() : kind === "brig" ? brig(solid(0x7d6a4a, 1)) : sloopShip({ L: 16, B: 4.8, set: sailsSet ? "set" : "brailed" });
+  const F = hull.userData.F, pivot = grp();
+  hull.position.y = F.fb;
+  pivot.add(hull);
+  if (sailsSet && SQUARE[kind]) {
+    for (const [at, h, yards, onDeck] of SQUARE[kind]) {
+      const z = F.z(at), d = onDeck ? F.sheer(F.s(z)) : 0;
+      yards.forEach(([y, len], i) => {
+        const below = i > 0 ? yards[i - 1][0] : y - len * 0.62 - 0.8, drop = Math.min(len * 0.62, y - below - 0.9 + (i === 0 ? len * 0.62 : 0)), top = d + y - 0.15, bot = top - Math.max(2, drop);
+        const zz = z - 0.2 - (y > h ? 0.4 : 0) - (y > h + 8 ? 0.3 : 0), sg = grp(hull);
+        sg.position.z = zz;
+        sg.rotation.y = Math.PI / 2;
+        shipSail([[0, bot, -len * 0.44], [0, bot, len * 0.44], [0, top, len * 0.5], [0, top, -len * 0.5]], 0.5, sg, 5);
+      });
+    }
+  }
+  pivot.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+  return pivot;
 }
