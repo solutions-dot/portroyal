@@ -27,7 +27,8 @@
   "hang": 0.5,
   "waistband": false,
   "belt": false,
-  "highneck": true
+  "highneck": true,
+  "singlet": true
  },
  "colors": {
   "Skin": [

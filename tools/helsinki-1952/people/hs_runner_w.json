@@ -28,7 +28,8 @@
   "waistband": false,
   "belt": false,
   "highneck": true,
-  "legwidth": 1.15
+  "legwidth": 1.15,
+  "singlet": true
  },
  "colors": {
   "Skin": [
