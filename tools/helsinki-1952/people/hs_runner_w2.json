@@ -3,7 +3,7 @@
  "era": 1950,
  "body": {
   "gender": 1.0,
-  "age": 0.3,
+  "age": 0.5,
   "muscle": 0.6,
   "weight": 0.36,
   "height": 0.54,
@@ -27,7 +27,8 @@
   "hang": 0.5,
   "waistband": false,
   "belt": false,
-  "highneck": true
+  "highneck": true,
+  "singlet": true
  },
  "colors": {
   "Skin": [

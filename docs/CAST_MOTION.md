@@ -300,6 +300,7 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | `StopWalkM2` | 4.9 s | `Walk_To_Stop_M.fbx` | a man walking, then stopping (plays once) *(no game yet)* |
 | `Run` | 1.1 s | `abba_running.fbx` | running *(13 games)* |
 | `RunM2` | 1.3 s | `Running_M.fbx` | a man's run (not In Place) *(1 games)* |
+| `RunSprint` | 0.8 s | `Running.fbx` (Mixamo, sent by the owner 9 December 2026) | a sprint: knee drive, arms bent and pumping, a slight forward lean; the library `Run` holds both arms straight out in front, which looked wrong on Helsinki's runners *(1 game)* |
 | `StartSprint` | 0.8 s | `Idle_To_Sprint.fbx` | from standing into a sprint (plays once) *(no game yet)* |
 | `SadWalk` | 1.5 s | `Sad_Walk.fbx` | walking slowly, head and shoulders down *(1 games)* |
 | `Carry` | 2.9 s | `Walking_carrying.fbx` | walking with a box held in front in both hands *(10 games)* |
