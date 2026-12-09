@@ -104,7 +104,7 @@
   "who": "Mr Lawson",
   "text": "Come in, Daphne. Shh. We listen to the sky.",
   "spoken": "Come in, Daphne. Shh. We listen to the sky.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-0ff913cd"
@@ -114,7 +114,7 @@
   "who": "Mr Lawson",
   "text": "Star Ariel talks to us in dots and dashes.",
   "spoken": "Star Ariel talks to us in dots and dashes.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-005ceed6"
@@ -124,7 +124,7 @@
   "who": "Mr Lawson",
   "text": "Yes. I write them down in words. See the log?",
   "spoken": "Yes. I write them down in words. See the log?",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "curious",
   "speed": 0.9,
   "stem": "c-9ac40ed0"
@@ -154,7 +154,7 @@
   "who": "Mr Lawson",
   "text": "Nothing on M R X. Nothing at all.",
   "spoken": "Nothing on M R X. Nothing at all.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-e5885d01"
@@ -164,7 +164,7 @@
   "who": "Mr Lawson",
   "text": "Radios crackle and fade. It happens.",
   "spoken": "Radios crackle and fade. It happens.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-8e57f85c"
@@ -174,7 +174,7 @@
   "who": "Mr Lawson",
   "text": "We will keep listening.",
   "spoken": "We will keep listening.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-d6f4deb5"
@@ -284,7 +284,7 @@
   "who": "Mr Lawson",
   "text": "It is late, and still nothing. Now I call her.",
   "spoken": "It is late, and still nothing. Now I call her.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-7aaa1f35"
@@ -294,7 +294,7 @@
   "who": "Mr Lawson",
   "text": "Star Ariel, Star Ariel. Kingston calling.",
   "spoken": "Star Ariel, Star Ariel. Kingston calling.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-b65551f3"
@@ -304,7 +304,7 @@
   "who": "Mr Lawson",
   "text": "I try every frequency I have.",
   "spoken": "I try every frequency I have.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-4f3a7c35"
@@ -314,7 +314,7 @@
   "who": "Mr Lawson",
   "text": "I hope so, Daphne. I hope so.",
   "spoken": "I hope so, Daphne. I hope so.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
   "stem": "c-d48ba254"
@@ -410,34 +410,34 @@
   "stem": "c-c67992e6"
  },
  {
-  "key": "Mr Lawson|The report asks about the Kingston office.",
+  "key": "Mr Lawson|Bermuda told her to change to our radio.",
   "who": "Mr Lawson",
-  "text": "The report asks about the Kingston office.",
-  "spoken": "The report asks about the Kingston office.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "text": "Bermuda told her to change to our radio.",
+  "spoken": "Bermuda told her to change to our radio.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-e4c9f99a"
+  "stem": "c-abafd867"
  },
  {
-  "key": "Mr Lawson|It asks why nobody checked sooner.",
+  "key": "Mr Lawson|Each of us thought the other had her.",
   "who": "Mr Lawson",
-  "text": "It asks why nobody checked sooner.",
-  "spoken": "It asks why nobody checked sooner.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "text": "Each of us thought the other had her.",
+  "spoken": "Each of us thought the other had her.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-1393b730"
+  "stem": "c-3b0acd2b"
  },
  {
-  "key": "Mr Lawson|Nobody can say. That is the truth.",
+  "key": "Mr Lawson|Nobody can say. But the search began late.",
   "who": "Mr Lawson",
-  "text": "Nobody can say. That is the truth.",
-  "spoken": "Nobody can say. That is the truth.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "text": "Nobody can say. But the search began late.",
+  "spoken": "Nobody can say. But the search began late.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-03c21418"
+  "stem": "c-04011c39"
  },
  {
   "key": "Dad|The airline will not carry passengers in Tudors again.",
@@ -654,7 +654,7 @@
   "who": "Mr Lawson",
   "text": "Shh. Listening.",
   "spoken": "Shh. Listening.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "neutral",
   "speed": 0.85,
   "stem": "c-1b037f9d"
@@ -664,7 +664,7 @@
   "who": "Mr Lawson",
   "text": "Dots and dashes, all day.",
   "spoken": "Dots and dashes, all day.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.9,
   "stem": "c-dd121f61"

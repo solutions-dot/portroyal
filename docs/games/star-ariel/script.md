@@ -175,7 +175,7 @@ Made from the game files by `tools/audio/star-ariel-script.mjs`. Do not edit by 
 **Look: Where they searched**
 
 - Now the chart has a red shape on it.
-- The red shape is the search area, about.
+- The red shape is where they searched.
 - It grew to 55,000 square miles.
 - Under it is only sea.
 
@@ -192,9 +192,42 @@ Made from the game files by `tools/audio/star-ariel-script.mjs`. Do not edit by 
 - Mum: Aunt Cora was always late. Always.
 - Mum: I pressed one flower in a book.
 
-## 5. undefined (undefined)
+## 5. The report (December 1949)
 
-*undefined.* undefined
+*The radio room · December 1949.* Months pass. A printed report comes from London.
+
+**Step 50: Talk to Mr Sinclair.**
+
+- Mr Sinclair: Daphne, the report has come from London.
+- Mr Sinclair: It is about Star Ariel. Read it, if you like.
+- Mr Sinclair: It is short. It does not say why.
+
+**Look: The report, 1949**
+
+- A thin printed report from London.
+- Through lack of evidence in the absence of wreckage, the cause of the accident is unknown.
+- It found all safety rules were met, and no bad weather.
+- It found no evidence of a bomb or any other harm done on purpose.
+
+**Step 52: Talk to Mr Lawson.**
+
+- Mr Lawson: Bermuda told her to change to our radio.
+- Mr Lawson: Each of us thought the other had her.
+- You: Would it have changed anything?
+- Mr Lawson: Nobody can say. But the search began late.
+
+**Step 53: Talk to Dad.**
+
+- Dad: The airline will not carry passengers in Tudors again.
+- Dad: No one found a fault. No one found a cause.
+- You: So nobody knows?
+- Dad: Nobody knows, Daphne. That is the hard part.
+
+**Step 54: Talk to Mum.**
+
+- Mum: Come here, Daphne. Sit with me.
+- Mum: Aunt Cora is gone. We cannot say where.
+- Mum: But we can remember her. That we can do.
 
 ## 6. Palisadoes today (Today)
 

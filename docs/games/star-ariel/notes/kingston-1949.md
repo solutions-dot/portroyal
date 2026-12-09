@@ -190,3 +190,22 @@ READ = opened and read or viewed; BLOCKED = site refused or empty; SEARCH ONLY =
 - The late-1940s aerial photograph of Palisadoes (hangar, low huts, two crossing runways).
 - Colour photograph of Tudor IV G-AHNN: bare metal, black "B.S.A.A." on the nose side, black registration at the rear, Union flag on the fin.
 - BSAA is not on the JCAA's list of airlines at Palisadoes.
+
+## Second pass, 9 December 2026 (Internet Archive route)
+
+Free routes that worked: archive.org full-text search and `https://archive.org/download/<id>/<id>_djvu.txt`. Walled: Papers Past, Trove, DigitalNZ, BNA, CDNC, NYS, fultonhistory, ASN, planehistoria (bot checks, 403, 502 or reset). No Daily Gleaner text and no Kingston-dated wire story was found.
+
+READ (OCR, noise fixed only by the reader):
+- China Mail, Hong Kong, 19 January 1949 (`NPCM19490119`), Reuter, London, 18 January: left Bermuda "soon after midday", due at Kingston "some five and a half hours later"; BSAA officials refused to give the signals picked up at Kindley pending an inquiry.
+- Hong Kong Telegraph, 20 January 1949 (`NPTG19490120`), Reuter, London, 19 January: flight time 5 hours 25 minutes, fuel for 11 hours, communications normal for the first hour, no later signals.
+- China Mail, 24 January 1949 (`NPCM19490124`), Reuter, Miami, 22 January: the Coast Guard ended the search, 20 aboard, no trace.
+- Flight, 27 January 1949, "Star Ariel Missing" (`sim_flight-international_1949-01-27_55_2092`): 12.25 G.M.T. / 08.25 local take-off (disagrees with 08:41 and with Flight's own 1242 of December), a crew of six (Hansard says seven), position report at 13.37 G.M.T. / 09.37 local.
+- Board of Trade Journal, 29 January 1949, pp. 204-5: air mail for Chile and the West Indies and other places was aboard.
+- Hong Kong Telegraph, 21 December 1949 (`NPTG19491221`), Reuter, London, 20 December: sabotage "very carefully considered"; cause unknown through lack of evidence; last signal 1.42 p.m. on 17 January, changing to another frequency; the captain's silence "must be assumed" to be inability.
+- Whitaker's Almanack 1950: chronology entry and Palisadoes used by BSAA, Pan American, British International Air Lines and KLM.
+- Colonial Office, Annual Report on Jamaica 1948 and 1949: Kingston Oceanic Air Traffic Control Centre and the 7th Regional Notam Centre established at Palisadoes in April 1948; MRX the Government Aeronautical Radio Station; 3,480 scheduled flights in 1948; runway subsidence after the heavy rains of October 1948 and weight limits (Governor's Message No. 51, 26 October 1949).
+- Chronicling America (loc.gov): one hit, Le Messager, Lewiston, 22 December 1949, a London dateline.
+
+Still not found: any Gleaner text; the 1949 terminal's look; relatives waiting; the BSAA Kingston manager's statement. Caribbean Quarterly vol. 1 mentions Star Ariel but is lending-only, and its search snippet says Bermuda to the Bahamas, which is wrong: do not use it.
+
+Next: the paid Gleaner day pass for 18-25 January 1949 and 21-22 December 1949 (owner), more Hong Kong, Singapore or US wire issues on archive.org, and Flight for 3 and 10 February 1949.
