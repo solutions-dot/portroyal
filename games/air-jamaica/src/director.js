@@ -7,6 +7,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, crowdCheer, jetEngines } from "../../../engine/audio.js";
+import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -142,7 +143,9 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       jetEngines((Q && D.on ? Q.jetLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0) * (!D.fast && FV.active() ? 0.5 : 1));   /* and half as loud under any voice, as the score is: speech is never covered (rule 16) */   /* a jet in the scene: its engines, as loud as they are hard and near (places.js Q.jetLevel) */
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "shot") {
+          if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */
             noiseHit(2400, 0.7, 0.07, 0.45, 0, 0);
             noiseHit(420, 0.5, 0.5, 0.4, 0, 0.02);

@@ -1,6 +1,7 @@
 /* games/nanny/src/sfx.js: the sounds of the mountain, made in code on top of engine/audio.js (no audio files).
    The horn, guns heard from far away, a soldiers' drum and trumpet, a stream, a fire, an owl, a low whistle. */
 import { AU, out, tone, noiseHit, chan, setG } from '../../../engine/audio.js';
+import { musketShot, cannonShot } from '../../../engine/sfx.js';   /* recorded gunfire (CC0, engine/sfx.js); the code-made shots below play if the kit has not loaded */
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
 const B = {};   /* beds made after the first tap */
@@ -34,11 +35,11 @@ export function hornsAnswer(pattern, n = 4) { for (let i = 0; i < n; i++) hornCa
 
 /* ---------- guns, heard from a distance. far: 0 near, 1 far ---------- */
 export function musket(far = 0.4, pan = 0) {
-  if (!live()) return; const v = 0.5 * (1 - far * 0.75); noiseHit(1800 - far * 900, 0.5, 0.09, v, pan); noiseHit(420, 0.6, 0.3, v * 0.7, pan, 0.02); tone(140, 50, 0.22, 'sine', v * 0.5, pan, 0.01);
+  if (!live()) return; if (musketShot({ far, pan })) return; const v = 0.5 * (1 - far * 0.75); noiseHit(1800 - far * 900, 0.5, 0.09, v, pan); noiseHit(420, 0.6, 0.3, v * 0.7, pan, 0.02); tone(140, 50, 0.22, 'sine', v * 0.5, pan, 0.01);
   if (far > 0.25) { noiseHit(600, 0.5, 0.5, v * 0.25, -pan, 0.38); }   /* the echo off the far ridge */
 }
 export function swivelBoom(far = 0.3, pan = 0) {
-  if (!live()) return; const v = 0.75 * (1 - far * 0.6); noiseHit(240, 0.5, 0.7, v, pan); noiseHit(1200, 0.5, 0.12, v * 0.6, pan); tone(90, 28, 0.9, 'sine', v * 0.9, pan, 0.01);
+  if (!live()) return; if (cannonShot({ far, pan, vol: 0.7 })) return; const v = 0.75 * (1 - far * 0.6); noiseHit(240, 0.5, 0.7, v, pan); noiseHit(1200, 0.5, 0.12, v * 0.6, pan); tone(90, 28, 0.9, 'sine', v * 0.9, pan, 0.01);
   noiseHit(300, 0.5, 1.4, v * 0.3, -pan, 0.55); noiseHit(220, 0.5, 1.6, v * 0.16, pan * 0.5, 1.3);
 }
 /* a soldiers' drum: a dry tap with a rattle. roll: a quick run of taps */

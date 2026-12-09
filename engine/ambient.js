@@ -34,6 +34,7 @@ import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
 import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
 import { gripTick } from './grip.js';
+import { crowdStep } from './crowd-steps.js';   /* people walking nearby are heard (engine/crowd-steps.js) */
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
 import { snapMeshes, auditSeated } from './audit.js';   /* dev checks only (ambientCheck): the public builds never call it, so the bundler leaves it out */
@@ -476,6 +477,7 @@ export function createAmbient(opts = {}) {
         if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; }
         if (seated) { n.m.position.x = sx; n.m.position.z = sz; }   /* a sitter is put on the seat by the body step (anchorSeat), which beyond the nearest tier only runs every few frames: putting them back on their standing spot in between made a bench pair shake from a distance (owner, 1 December 2026) */
         if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
+      crowdStep(n, dt, W, { frame, footKind: O.footKind });
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;
       const body = n.lo && n.lo.visible ? n.lo : n.m, c = body && body.userData.anim; if (!body) { a.acc = 0; continue; }

@@ -512,3 +512,4 @@ test('hideCovered drops every triangle with a listed point, keeps the full shape
   assert.equal(hideCovered(t.s, { Shirt: [0, 1, 2, 3] }), 0, 'a geometry is changed once');
 });
 import './body-drawn.mjs';
+import './sfx.mjs';

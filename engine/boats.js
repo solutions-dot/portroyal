@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { sfx } from './sfx.js';   /* oar sounds on a stroke (9 December 2026) */
 
 /* engine/boats.js: an open wooden rowing boat, built in code.
 
@@ -153,6 +154,11 @@ let BITS = null, MASK = null;
 /* Swing a rowing boat's two oars. phase is in radians and goes round once a stroke; pulling = false rests the blades just clear of the water.
    dir is the way the boat is going along its own x (1 = bow first). */
 export function rowStroke(boat, phase, pulling = true, dir = 1) {
+  if (pulling) {   /* the blades bite once a stroke and the oar knocks in its pin half a stroke later (recorded sounds, placed on the boat; engine/sfx.js) */
+    const TAU = Math.PI * 2, ph = ((phase % TAU) + TAU) % TAU, last = boat.userData._rowPh;
+    if (last !== undefined && ph !== last) { for (const [at, name] of [[0, 'oar_dip'], [Math.PI, 'oarlock']]) if ((last < at ? ph >= at : false) || (last > ph && at === 0)) { boat.getWorldPosition(_sd); sfx(name, { at: { x: _sd.x, y: _sd.y, z: _sd.z }, range: 45, vol: name === 'oarlock' ? 0.7 : 1 }); } }
+    boat.userData._rowPh = ph;
+  }
   const oars = boat.userData.oars || []; const sw = pulling ? 0.42 * Math.cos(phase) * dir : -0.12 * dir, dip = pulling ? 0.27 + 0.085 * Math.sin(phase) : 0.2;
   /* at the finish the handle comes in against the rower's hip and no hand could close on it (the oar check found fists 10 to 16 cm off the shaft for a third of every
      stroke): the oar slides out through its pin a hand's breadth then, which keeps the handle clear of him (a hand slid up the loom left the handle's end through his arm) */

@@ -9,6 +9,7 @@
    The nose points toward -x in the model. */
 import * as THREE from 'three';
 import { AU, noiseSrc } from './audio.js';
+import { sfxLoop, sfxReady } from './sfx.js';   /* the recorded rotor loop (engine/sfx.js) */
 import { loadProps, propModel } from './propmodels.js';
 
 const PI = Math.PI;
@@ -74,17 +75,21 @@ export function rotorSound() {
   /* turbine whine */
   const wh = c.createOscillator(), wg = c.createGain(); wh.type = 'triangle'; wh.frequency.value = 1150; wg.gain.value = 0; wh.connect(wg); wg.connect(lv); wh.start();
   lv.connect(hush); if (pan) { hush.connect(pan); pan.connect(out); } else hush.connect(out); out.connect(AU.master);
+  /* a recorded rotor loop (CC0, engine/sfx.js) joins the code-made thump as soon as the kit has arrived, through its own low-pass that opens as the helicopter nears; level, at, muffle and the Doppler all work on it too */
+  const slp = c.createBiquadFilter(); slp.type = 'lowpass'; slp.frequency.value = 600; slp.connect(lv); let samp = null;
+  const attach = () => { if (samp || !sfxReady()) return; samp = sfxLoop('heli_loop', { dest: slp, vol: 1.8 }); if (samp) am.gain.value = 0.18; };
   let lastD = null; const v = new THREE.Vector3(), r = new THREE.Vector3();
   return {
-    level(x, tc = 0.3) { lv.gain.setTargetAtTime(Math.max(0, x) * 0.45, c.currentTime, tc); },
+    level(x, tc = 0.3) { attach(); lv.gain.setTargetAtTime(Math.max(0, x) * 0.45, c.currentTime, tc); },
     at(pos, cam, dt = 1 / 30, { far = 260, gain = 1 } = {}) {
-      const t = c.currentTime, d = cam.position.distanceTo(pos), near = Math.max(0, 1 - d / far), k = near * near;
+      attach(); const t = c.currentTime, d = cam.position.distanceTo(pos), near = Math.max(0, 1 - d / far), k = near * near;
       lv.gain.setTargetAtTime(k * 0.55 * gain, t, 0.15); lp.frequency.setTargetAtTime(260 + 1100 * k, t, 0.2); sg.gain.setTargetAtTime(Math.pow(near, 3) * 0.5, t, 0.15); wg.gain.setTargetAtTime(Math.pow(near, 4) * 0.012, t, 0.2);
       if (pan) { v.copy(pos).sub(cam.position).normalize(); r.set(1, 0, 0).applyQuaternion(cam.quaternion); pan.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, v.dot(r))), t, 0.1); }
       const vr = lastD === null || dt <= 0 ? 0 : (d - lastD) / dt; lastD = d; const dop = Math.max(0.8, Math.min(1.25, 343 / (343 + vr)));   /* + going away, - coming in */
       o.frequency.setTargetAtTime(10.5 * dop, t, 0.1); wh.frequency.setTargetAtTime(1150 * dop, t, 0.1); bp.frequency.setTargetAtTime(1400 * dop, t, 0.1);
+      if (samp) { samp.src.playbackRate.setTargetAtTime(dop, t, 0.1); slp.frequency.setTargetAtTime(500 + 5500 * k, t, 0.2); }
     },
     muffle(k, tc = 0.4) { hush.frequency.setTargetAtTime(18000 - 17400 * Math.max(0, Math.min(1, k)), c.currentTime, tc); },
-    stop() { lv.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { o.stop(); wh.stop(); src.disconnect(); ws.disconnect(); out.disconnect(); } catch (e) { /* already stopped */ } }, 1500); },
+    stop() { lv.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { if (samp) samp.stop(); o.stop(); wh.stop(); src.disconnect(); ws.disconnect(); out.disconnect(); } catch (e) { /* already stopped */ } }, 1500); },
   };
 }

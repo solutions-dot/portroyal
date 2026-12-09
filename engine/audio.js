@@ -1,5 +1,6 @@
 /* engine/audio.js: every sound is made in code with the Web Audio API, so games ship no audio files.
    Call soundPref(key) once, audioInit() on the first tap, then use the helpers. See docs/ENGINE.md. */
+import { sfx, sfxHas, sfxLoad } from './sfx.js';   /* recorded sound effects (engine/sfx.js); the code-made sounds below are what plays until they arrive, or if they never do */
 export const AU = { ctx: null, master: null, on: true, ch: {}, crack: null };
 export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } hookFirstGesture(); }
 /* The sound is made ready on the player's first tap or key, whatever button it was (29 November 2026, owner: no spoken words in Xaymaca chapter 5).
@@ -34,7 +35,7 @@ export function audioInit() { try { if (!AU.ctx) { const AC = window.AudioContex
       const n = AU.ctx.sampleRate * 0.03, b = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); AU.crack = b;
       { const m = AU.ctx.sampleRate * 0.22 | 0, sb = AU.ctx.createBuffer(1, m, AU.ctx.sampleRate), e = sb.getChannelData(0); let grain = 0; for (let i = 0; i < m; i++) { if (Math.random() < 0.004) grain = 0.6 + Math.random() * 0.4; grain *= 0.992; const env = Math.min(1, i / (m * 0.15)) * Math.pow(1 - i / m, 1.6); e[i] = (Math.random() * 2 - 1) * (0.35 + grain) * env; } AU.step = sb; } }
     if (typeof __DEV__ !== 'undefined' && __DEV__) window.__AU = AU;   /* dev builds: the test runners read the bed levels */
-    AU.ctx.resume(); if (!AU.wake) { AU.wake = () => { if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume(); };   /* a phone pauses sound for a call or when the player switches apps; the next touch or key brings it back, in every game (22 November 2026; it was Port Royal's alone) */
+    AU.ctx.resume(); sfxLoad(); if (!AU.wake) { AU.wake = () => { if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume(); };   /* a phone pauses sound for a call or when the player switches apps; the next touch or key brings it back, in every game (22 November 2026; it was Port Royal's alone) */
       for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, AU.wake, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) AU.wake(); }); } } catch (e) { AU.ctx = null; } }
 /* A sound with a place (owner, 29 November 2026: "If other audio could benefit from that like the sounds in Melissa"). placeAt(position, camera) gives the
    left-right pan from where the spot is relative to the camera's view, and a loudness that falls a little with distance (never below `floor`, so a storm's
@@ -52,7 +53,9 @@ export function gullCry() { const c = AU.ctx, t0 = c.currentTime + 0.05, o = out
     osc.frequency.setValueAtTime(1300, s0); osc.frequency.linearRampToValueAtTime(1750, s0 + 0.06); osc.frequency.exponentialRampToValueAtTime(950, s0 + 0.34); vib.frequency.value = 28; vg.gain.value = 45; vib.connect(vg); vg.connect(osc.frequency);
     g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.16, s0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.36); osc.connect(g); g.connect(bp); osc.start(s0); vib.start(s0); osc.stop(s0 + 0.4); vib.stop(s0 + 0.4); } }
 let stepSide = 1;
+const STEP_SFX = { sand: 'step_sand', grass: 'step_grass', wood: 'step_wood', stone: 'step_stone', water: 'step_water', dirt: 'step_dirt', gravel: 'step_gravel' };
 export function stepSound(k) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running' || !k) return;   /* k: 'sand' | 'grass' | 'wood' | 'stone' | 'water' */
+  const SK = STEP_SFX[k]; if (SK && sfx(SK, { pan: -stepSide * 0.12, vol: 0.85 + Math.random() * 0.3 })) { stepSide = -stepSide; return; }   /* a recorded footstep (engine/sfx.js), else the one made in code below */
   const c = AU.ctx, t0 = c.currentTime + 0.005; stepSide = -stepSide; const g = out(stepSide * 0.12), v = 0.85 + Math.random() * 0.3;
   const src = c.createBufferSource(); src.buffer = (k === 'sand' || k === 'grass' || k === 'water') && AU.step ? AU.step : AU.crack;   /* a sound's buffer can be set only once, so every kind picks its buffer here */ const f = c.createBiquadFilter();
   if (k === 'sand' || k === 'grass') { f.type = 'lowpass'; f.frequency.value = k === 'sand' ? 700 + Math.random() * 300 : 1600; src.playbackRate.value = 0.9 + Math.random() * 0.2; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.16 * v, t0 + 0.045); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24); }
@@ -103,13 +106,13 @@ export function noiseHit(freq, q, dur, vol, pan, delay = 0) { const c = AU.ctx, 
 export function crowdCheer(vol = 0.08, pan = 0, delay = 0) { if (!AU.ctx) return;
   [0, 0.18, 0.4, 0.7].forEach((d, i) => noiseHit(700 + i * 260, 1.4, 0.9 - i * 0.12, vol * (1 - i * 0.15), pan + (i % 2 ? 0.3 : -0.3), delay + d));
   for (let i = 0; i < 10; i++) noiseHit(2600 + (i % 3) * 400, 2.5, 0.05, vol * 0.5, pan + Math.sin(i * 2.1) * 0.5, delay + 0.9 + i * 0.13 + (i % 2) * 0.05); }
-export function shipCreak() { const c = AU.ctx, t0 = c.currentTime + 0.03, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter(), d = out(0.5 + Math.random() * 0.4), dur = 0.6 + Math.random() * 0.7, f = 70 + Math.random() * 50;   /* timbers groaning as the hulls rock */
+export function shipCreak() { if (sfx('ship_creak', { pan: Math.random() - 0.5, rate: 0.85 + Math.random() * 0.3, vol: 0.9 })) return; const c = AU.ctx, t0 = c.currentTime + 0.03, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter(), d = out(0.5 + Math.random() * 0.4), dur = 0.6 + Math.random() * 0.7, f = 70 + Math.random() * 50;   /* timbers groaning as the hulls rock */
   o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * (1.15 + Math.random() * 0.3), t0 + dur); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 5; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 18 + Math.random() * 14; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g.gain); o.connect(bp); bp.connect(g); g.connect(d); o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05); }
-export function hammer() { const pan = Math.random() * 1.6 - 0.8, n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { noiseHit(900 + Math.random() * 300, 6, 0.12, 0.09, pan, i * 0.42); tone(260, 220, 0.12, 'triangle', 0.02, pan, i * 0.42); } }   /* a cooper hooping a cask down the street */
-export function clink() { const pan = Math.random() * 1.4 - 0.7, f = 1700 + Math.random() * 900; tone(f, f, 0.5, 'sine', 0.035, pan); tone(f * 2.76, f * 2.76, 0.25, 'sine', 0.012, pan); }
+export function hammer() { const pan = Math.random() * 1.6 - 0.8, n = 2 + (Math.random() * 3 | 0); if (sfxHas('hammer')) { for (let i = 0; i < n; i++) sfx('hammer', { pan, delay: i * 0.42, vol: 0.85 }); return; } for (let i = 0; i < n; i++) { noiseHit(900 + Math.random() * 300, 6, 0.12, 0.09, pan, i * 0.42); tone(260, 220, 0.12, 'triangle', 0.02, pan, i * 0.42); } }   /* a cooper hooping a cask down the street */
+export function clink() { if (sfx('clink', { pan: Math.random() * 1.4 - 0.7, vol: 0.8 })) return; const pan = Math.random() * 1.4 - 0.7, f = 1700 + Math.random() * 900; tone(f, f, 0.5, 'sine', 0.035, pan); tone(f * 2.76, f * 2.76, 0.25, 'sine', 0.012, pan); }
 export function uiSound(kind) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return;
-  if (kind === 'page') { tone(660, 660, 0.35, 'sine', 0.07, 0); tone(880, 880, 0.5, 'sine', 0.06, 0, 0.12); tone(1320, 1320, 0.6, 'sine', 0.03, 0, 0.24); }   /* a new journal page */
+  if (kind === 'page') { sfx('page', { vol: 0.7 }); tone(660, 660, 0.35, 'sine', 0.07, 0); tone(880, 880, 0.5, 'sine', 0.06, 0, 0.12); tone(1320, 1320, 0.6, 'sine', 0.03, 0, 0.24); }   /* a new journal page */
   else if (kind === 'goal') { tone(523, 523, 0.25, 'triangle', 0.045, 0); tone(784, 784, 0.4, 'triangle', 0.04, 0, 0.1); }
   else if (kind === 'tap') noiseHit(2400, 3, 0.05, 0.05, 0); }
 
@@ -142,17 +145,17 @@ export function bedReport(rows, { lo = BED_RANGE.lo, hi = BED_RANGE.hi } = {}) {
 }
 
 /* the player's hand (engine/story.js createCarry plays these) */
-export function pickUp(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); noiseHit(1500 - w * 700, 1.1, 0.09 + w * 0.06, 0.045 + w * 0.03, 0.05); tone(380 - w * 120, 470 - w * 140, 0.1, 'sine', 0.018, 0.05, 0.02); }
-export function putDown(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); tone(150 - w * 50, 80 - w * 25, 0.14 + w * 0.06, 'sine', 0.05 + w * 0.04, 0); noiseHit(700 - w * 250, 1.4, 0.08, 0.05 + w * 0.03, 0); }
+export function pickUp(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); if (sfx('pickup', { vol: 0.75 + w * 0.25, rate: 1 - w * 0.15, pan: 0.05 })) return; noiseHit(1500 - w * 700, 1.1, 0.09 + w * 0.06, 0.045 + w * 0.03, 0.05); tone(380 - w * 120, 470 - w * 140, 0.1, 'sine', 0.018, 0.05, 0.02); }
+export function putDown(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); if (sfx('putdown', { vol: 0.7 + w * 0.3, rate: 1 - w * 0.2 })) return; tone(150 - w * 50, 80 - w * 25, 0.14 + w * 0.06, 'sine', 0.05 + w * 0.04, 0); noiseHit(700 - w * 250, 1.4, 0.08, 0.05 + w * 0.03, 0); }
 /* a door: 'open' a latch click and a short creak, 'close' a soft thud and the latch (engine/door.js swingDoor plays these) */
-export function doorSound(kind = 'open', pan = 0) { if (!live()) return; const c = AU.ctx;
+export function doorSound(kind = 'open', pan = 0) { if (!live()) return; if (sfx(kind === 'open' ? 'door_open' : 'door_close', { pan })) return; const c = AU.ctx;
   if (kind === 'open') { noiseHit(2800, 4, 0.03, 0.05, pan); const t0 = c.currentTime + 0.08, o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain(), d = out(pan), f = 160 + Math.random() * 60;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 1.35, t0 + 0.45); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 6;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5); o.connect(bp); bp.connect(g); g.connect(d); o.start(t0); o.stop(t0 + 0.55); }
   else { tone(110, 68, 0.2, 'sine', 0.08, pan); noiseHit(420, 1, 0.12, 0.07, pan); noiseHit(2600, 4, 0.03, 0.04, pan, 0.06); } }
 
 /* far-off town and country life, for a place's `once` */
-export function dogFar(pan = Math.random() * 1.6 - 0.8, vol = 0.05) { if (!live()) return; const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const d = i * (0.28 + Math.random() * 0.1); tone(520, 300, 0.12, 'sawtooth', vol * 0.35, pan, d); noiseHit(700, 2, 0.1, vol, pan, d); } }
+export function dogFar(pan = Math.random() * 1.6 - 0.8, vol = 0.05) { if (!live()) return; const n = 1 + (Math.random() * 3 | 0); if (sfxHas('dog_bark')) { for (let i = 0; i < n; i++) sfx('dog_bark', { pan, far: 0.6, vol: vol * 14, delay: i * (0.35 + Math.random() * 0.25), rate: 0.9 + Math.random() * 0.2 }); return; } for (let i = 0; i < n; i++) { const d = i * (0.28 + Math.random() * 0.1); tone(520, 300, 0.12, 'sawtooth', vol * 0.35, pan, d); noiseHit(700, 2, 0.1, vol, pan, d); } }
 export function carFar(pan = Math.random() * 1.6 - 0.8, vol = 0.06) { if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.02, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), d = out(pan), len = 2.6 + Math.random() * 1.4;   /* a car going by down the road: a swell of low road noise and an engine note */
   src.buffer = AU.step || AU.crack; src.loop = true; src.playbackRate.value = 0.35; f.type = 'lowpass'; f.frequency.setValueAtTime(300, t0); f.frequency.linearRampToValueAtTime(900, t0 + len * 0.5); f.frequency.linearRampToValueAtTime(260, t0 + len);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + len * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len); src.connect(f); f.connect(g); g.connect(d); src.start(t0); src.stop(t0 + len + 0.05);

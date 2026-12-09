@@ -18,6 +18,8 @@
    All of it is worked out in the building group's own space, so the group may be placed and turned anywhere.
    Nothing here shows a person: it is only the building (owner rule 4). */
 import * as THREE from 'three';
+import { sfx } from './sfx.js';
+const _w = new THREE.Vector3();
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -137,7 +139,7 @@ export function collapse(group, opts = {}) {
         p.c.position.copy(p.pos0).sub(p.pivot).applyQuaternion(_q).add(pv); p.c.quaternion.copy(p.q0).premultiply(_q);
       }
       if (k < 1) busy = true; else if (!p.hit) { p.hit = true; const b = new THREE.Box3().setFromObject(p.c).applyMatrix4(inv), c = b.getCenter(_v);
-        const big = p.roof ? 1 : Math.min(1, p.size.y * Math.max(p.size.x, p.size.z) / 14); puff(c.x, p.floor + 0.8, c.z, (p.roof ? 9 : 3 + 3 * big), 5 + r() * 2); if (o.onImpact) o.onImpact(0.25 + 0.5 * big); }
+        const big = p.roof ? 1 : Math.min(1, p.size.y * Math.max(p.size.x, p.size.z) / 14); puff(c.x, p.floor + 0.8, c.z, (p.roof ? 9 : 3 + 3 * big), 5 + r() * 2); if (o.onImpact) o.onImpact(0.25 + 0.5 * big); if (big > 0.3 || p.roof) { _w.set(c.x, p.floor, c.z); group.localToWorld(_w); sfx(p.roof ? 'crash' : 'wood_fall', { at: _w, range: 70, vol: 0.5 + 0.5 * big }); } }   /* the sound of it (recorded, engine/sfx.js; silent if the kit has not loaded) */
     }
     /* falling timbers and sheets: gravity, a bounce or two, then they lie flat */
     let nt = 0, ns = 0;
@@ -160,7 +162,7 @@ export function collapse(group, opts = {}) {
   }
 
   return {
-    start() { if (!built) build(); T = 0; running = true; },
+    start() { if (!built) build(); T = 0; running = true; _w.set(0, 0, 0); group.localToWorld(_w); sfx('wood_break', { at: _w, range: 70 }); },   /* the timbers groan and crack as it lets go */
     tick,
     get time() { return T; },
     /* everything at rest and the dust gone */

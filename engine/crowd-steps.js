@@ -1,0 +1,23 @@
+/* engine/crowd-steps.js: the footsteps of people walking nearby (owner, 9 December 2026: "sound effects to add to the crowd ... walking").
+   Until now only the player's own feet made a sound. engine/ambient.js calls crowdStep(n, dt, W, O) for every person it moves; a person who walks within
+   RANGE metres of the player puts a recorded step down each stride (engine/sfx.js), softer and more to one side the farther and more sideways they are.
+   At most MAX_NEAR people are heard at once (the nearest), so a crowd is a soft patter, not a drumroll. A game that knows its ground gives the
+   people's kind: createAmbient({ footKind: (x, z) => 'stone' }) with 'sand', 'grass', 'dirt', 'stone', 'wood', 'gravel' or 'water' (default 'dirt'). */
+import { sfx, sfxReady } from './sfx.js';
+import { AU } from './audio.js';
+
+export const CROWD_STEP = { range: 11, max: 3, stride: 0.72, run: 1.05, level: 0.45 };
+let frameNo = -1, heard = 0;
+
+export function crowdStep(n, dt, W, O = {}) {
+  const a = n.amb; if (!a) return;
+  const px = n.x, pz = n.z, d0 = a.sd === undefined ? 0 : Math.hypot(px - a.sx, pz - a.sz); a.sx = px; a.sz = pz;
+  if (!a.walking || a.gone || !sfxReady() || !AU.on || dt <= 0) { a.sd = 0; return; }
+  const dx = px - W.px, dz = pz - W.pz, dist = Math.hypot(dx, dz); if (!(dist < CROWD_STEP.range)) return;
+  const speed = d0 / dt, stride = speed > 1.8 ? CROWD_STEP.run : CROWD_STEP.stride;
+  a.sd = (a.sd || 0) + d0; if (a.sd < stride) return; a.sd -= stride;
+  const now = (O.frame ?? 0) | 0; if (now !== frameNo) { frameNo = now; heard = 0; } if (heard >= CROWD_STEP.max) return; heard++;
+  const near = 1 - dist / CROWD_STEP.range, v = W.view, pan = v ? Math.max(-0.8, Math.min(0.8, (dx * Math.cos(v.yaw) - dz * Math.sin(v.yaw)) / (dist || 1))) : 0;
+  const kind = (O.footKind && O.footKind(px, pz)) || 'dirt';
+  sfx('step_' + kind, { pan, vol: CROWD_STEP.level * near * near * (AU.voiceOn ? 0.6 : 1) + 0.03, rate: 0.95 + Math.random() * 0.1 });
+}

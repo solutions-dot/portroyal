@@ -21,6 +21,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { isPhone, PERF } from './perf.js';
+import { AU } from './audio.js';   /* every game draws through draw(): the camera is also the listener for sounds with a place (engine/audio.js placeAt, engine/sfx.js) */
 import { contactShadows } from './contact.js';
 import { givesLight } from './lightkind.js';
 
@@ -468,6 +469,7 @@ const _white = new THREE.Color(1, 1, 1);
 
 /* ---------- the frame ---------- */
 export function draw(renderer, scene, camera) {
+  AU.listener = camera;
   let st = ST.get(renderer); if (!st) ST.set(renderer, (st = { seen: 0 }));
   if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); camera.lookAt(CAM[3], CAM[4], CAM[5]); camera.updateMatrixWorld(); }
   const now = performance.now(), dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;

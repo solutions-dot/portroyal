@@ -6,6 +6,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    with her speed, and people can be given a clip at a time (a wave, a hug). Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, gullCry } from "../../../engine/audio.js";
+import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -161,7 +162,9 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       setG(rumble, 0.014, 0.4);
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "horn") {
+          if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "horn") {
             tone(110, 108, 2.6, "sawtooth", 0.035, 0);
             tone(138.6, 137, 2.6, "sawtooth", 0.02, 0);
           } else if (what === "gull") gullCry();

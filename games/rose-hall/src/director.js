@@ -7,6 +7,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle } from "../../../engine/audio.js";
+import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -136,7 +137,9 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       setG(rumble, 0.014, 0.4);
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "shot") {
+          if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */
             noiseHit(2400, 0.7, 0.07, 0.45, 0, 0);
             noiseHit(420, 0.5, 0.5, 0.4, 0, 0.02);

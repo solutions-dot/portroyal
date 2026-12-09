@@ -1,0 +1,62 @@
+/* engine/sfx.js and the sound kit (docs/AUDIO.md, "Sound effects"): the kit is small, every name the engine asks for is in it, every game's film
+   directors try the recorded cue first, and a missing kit leaves the old sounds (sfx() returns false). Run with npm test. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { AU } from '../engine/audio.js';
+import { sfx, sfxCue, sfxHas, musketVolley, cannonShot } from '../engine/sfx.js';
+
+const KIT = JSON.parse(readFileSync('shared/sfx/sfx.json', 'utf8'));
+const SPEC = JSON.parse(readFileSync('tools/audio/sfx-kit.json', 'utf8'));
+
+test('the kit is one small mp3, with a map that fits inside it and a credit for every CC0 source', () => {
+  const kb = statSync('shared/sfx/sfx.mp3').size / 1024;
+  assert.ok(kb < 700, `sfx.mp3 is ${kb | 0} KB: keep the kit small (the limit is 700 KB)`);
+  for (const [name, n] of Object.entries(KIT.names)) {
+    assert.ok(n.vol > 0 && n.vol <= 1, `${name} has a level`);
+    for (const [s, l] of n.v) assert.ok(s >= 0 && l > 0 && s + l <= KIT.length + 0.01, `${name}: a variant runs past the end of the file`);
+  }
+  const credits = readFileSync('shared/sfx/CREDITS.md', 'utf8');
+  assert.ok(/CC0/.test(credits));
+  const used = new Set(Object.values(SPEC.clips).flatMap((c) => c.v.map((x) => x.p)));
+  for (const p of used) { const P = SPEC.packs[p]; assert.ok(P && P.by && P.page, `pack ${p} has an author and a page`); assert.ok(credits.includes(P.by) && credits.includes(P.page.replace(/-/g, ' ')), `${p} is in CREDITS.md`); }
+});
+
+test('every sound the engine asks for by name is in the kit', () => {
+  const src = ['engine/audio.js', 'engine/look-sounds.js', 'engine/sfx.js', 'engine/crowd-steps.js', 'games/nanny/src/sfx.js', 'games/port-royal/src/main.js'].map((f) => readFileSync(f, 'utf8')).join('\n');
+  const asked = new Set([...src.matchAll(/\bsfx(?:Has)?\(\s*'([a-z_]+)'/g)].map((m) => m[1]));
+  for (const k of ['sand', 'grass', 'wood', 'stone', 'water', 'dirt', 'gravel']) asked.add('step_' + k);
+  asked.add('heli_loop');   /* sfxLoop('heli_loop') in engine/helicopter.js */
+  asked.delete('step_');   /* crowd-steps.js builds step_ + a ground kind; every kind is checked below */
+  assert.ok(asked.size > 15);
+  for (const n of asked) assert.ok(KIT.names[n], `the engine asks for "${n}", which the kit does not have`);
+});
+
+test('every game that plays film sound cues tries the recorded kit first (rule 10: no private copies)', () => {
+  for (const g of readdirSync('games')) {
+    const f = `games/${g}/src/director.js`; if (!existsSync(f)) continue;
+    const s = readFileSync(f, 'utf8'); if (!/what === "/.test(s)) continue;
+    assert.ok(/sfxCue\(what\)/.test(s) && /engine\/sfx\.js/.test(s), `${g}/director.js must call sfxCue(what) before its own cue sounds`);
+  }
+});
+
+test('the build copies the kit into every game', () => { assert.ok(/shared\/sfx\//.test(readFileSync('tools/build.mjs', 'utf8'))); });
+
+test('sfx() plays a recorded sound and says so, and returns false when the kit is missing so the old sound plays', () => {
+  const started = []; const node = () => ({ connect() {}, disconnect() {}, gain: { value: 1 }, pan: { value: 0 }, frequency: { value: 0 }, playbackRate: { value: 1 } });
+  const ctx = { state: 'running', currentTime: 1, createGain: node, createStereoPanner: node, createBiquadFilter: node, destination: {}, createBufferSource() { const s = node(); s.start = (w, off, dur) => { started.push([off, dur]); }; return s; } };
+  Object.assign(AU, { ctx, master: node(), on: true, sfx: null, voiceOn: false });
+  assert.equal(sfx('step_dirt'), false, 'no kit yet: the caller plays its own sound');
+  assert.equal(sfxCue('volley'), false);
+  AU.sfx = { names: KIT.names, buf: {} };
+  assert.equal(sfxHas('musket'), true);
+  assert.equal(sfx('nonsense'), false);
+  const seen = []; for (let i = 0; i < 12; i++) { started.length = 0; assert.equal(sfx('step_dirt', { jitter: 0 }), true); seen.push(started[0][0]); }
+  for (let i = 1; i < seen.length; i++) assert.notEqual(seen[i], seen[i - 1], 'never the same footstep twice running');
+  started.length = 0; assert.equal(musketVolley({ n: 5 }), true); assert.equal(started.length, 5);
+  started.length = 0; assert.equal(sfxCue('hoof'), true); assert.equal(started.length, 1);
+  started.length = 0; assert.equal(sfxCue('drum'), false, 'a cue the kit does not know is left to the game');
+  started.length = 0; assert.equal(cannonShot(), true); assert.equal(started.length, 1);
+  AU.on = false; assert.equal(sfx('step_dirt'), false, 'sound off: nothing plays');
+  AU.ctx = null; AU.master = null; AU.sfx = null; AU.on = true;
+});

@@ -64,6 +64,7 @@ import { drawOnTop } from './ontop.js';
 import { Box3 } from 'three';
 import { grip as engineGrip } from './grip.js';
 import { pickUp, putDown } from './audio.js';
+import { fillSound } from './sfx.js';
 
 const DEF = { delay: 2500, exploreDelay: 2500, near: 2.2 };
 export const ARROW_LIMIT = 2500, ARROW_LIMIT_EXPLORE = 2500;
@@ -249,7 +250,7 @@ export function createCarry({ camera = null, body = null, side = 'Right', slot =
     const parent = spot && spot.isObject3D ? spot : spot.parent; parent.add(it);
     if (spot && !spot.isObject3D) { const a = spot.at || [0, 0, 0]; it.position.set(a[0], a[1], a[2]); it.rotation.set(0, spot.ry || 0, 0); if (spot.scale) it.scale.setScalar(spot.scale); }
     else it.position.set(0, 0, 0);
-    it.visible = true; C.placed.push(it); if (sound && spot?.sound !== false) putDown(spot?.weight ?? it.userData?.weight ?? 0.4); return it;
+    it.visible = true; C.placed.push(it); if (sound && spot?.sound !== false) { putDown(spot?.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name); } return it;   /* a pail, jar, bucket or calabash set down at the water also sloshes (engine/sfx.js fillSound) */
   };
   C.drop = () => { const it = C.held; if (!it) return null; release(); C.held = null; it.visible = false; return it; };
   C.view = (mode) => { if (mode === C.mode) return C; const it = C.held; if (it) release(); C.mode = mode; if (it) attach(it, C.opts); return C; };

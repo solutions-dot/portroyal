@@ -1,0 +1,1134 @@
+{
+  "_about": "The sound-effects kit (docs/AUDIO.md, 'Sound effects'). Every source is CC0 (public domain) from OpenGameArt; tools/audio/make-sfx.mjs downloads the packs named here, cuts each clip, joins them into shared/sfx/sfx.mp3 and writes shared/sfx/sfx.json and shared/sfx/CREDITS.md. A clip is { p: pack, f: file in the pack, ss: start second, t: seconds kept, g: gain in dB, fi/fo: fade seconds }.",
+  "packs": {
+    "kenney-rpg": {
+      "page": "50-rpg-sound-effects",
+      "file": "RPGsounds_Kenney.zip",
+      "dir": "OGG/",
+      "by": "Kenney"
+    },
+    "rd-100": {
+      "page": "100-cc0-sfx",
+      "file": "100-CC0-SFX_0.zip",
+      "dir": "",
+      "by": "rubberduck"
+    },
+    "rd-wood": {
+      "page": "100-cc0-metal-and-wood-sfx",
+      "file": "100-CC0-wood-metal-SFX.zip",
+      "dir": "",
+      "by": "rubberduck"
+    },
+    "rd-100b": {
+      "page": "100-cc0-sfx-2",
+      "file": "sfx_100_v2.zip",
+      "dir": "",
+      "by": "rubberduck"
+    },
+    "steps": {
+      "page": "different-steps-on-wood-stone-leaves-gravel-and-mud",
+      "file": "%5Bkdd%5DDifferentSteps_0.zip",
+      "dir": "",
+      "by": "TinyWorlds"
+    },
+    "doors": {
+      "page": "4-door-closes",
+      "file": "door_close_-_starninjas.zip",
+      "dir": "",
+      "by": "StarNinjas"
+    },
+    "bike": {
+      "page": "bicycle-sounds",
+      "file": "bicycle_sounds.zip",
+      "dir": "",
+      "by": "AntumDeluge"
+    },
+    "gunshots": {
+      "page": "gunshots",
+      "files": [
+        "Black%20Powder.wav",
+        "22%20Magnum.wav"
+      ],
+      "by": "kurt"
+    },
+    "cannon": {
+      "page": "cannon-fire",
+      "files": [
+        "cannon_fire_0.ogg"
+      ],
+      "by": "Thimras"
+    },
+    "battle": {
+      "page": "battle-at-sea",
+      "files": [
+        "cannon_hit_ship_short.ogg",
+        "cannon_hit_wall_no_splash.ogg",
+        "ship_destroyed_short.ogg"
+      ],
+      "by": "Thimras"
+    },
+    "horse": {
+      "page": "horse-trotting",
+      "files": [
+        "Trot.ogg"
+      ],
+      "by": "EZduzziteh"
+    },
+    "crowd": {
+      "page": "crowd-shoutingspeaking-ambience",
+      "files": [
+        "crowd_shouting_0.ogg"
+      ],
+      "by": "StarNinjas"
+    },
+    "applause": {
+      "page": "applause-in-a-large-hall-or-church",
+      "files": [
+        "applause-clapping-church-crowd-immersive.wav"
+      ],
+      "by": "eXpl0it3r"
+    },
+    "chop": {
+      "page": "tree-chop-fall-thud",
+      "files": [
+        "chop-tree-fall.ogg"
+      ],
+      "by": "kheetor"
+    },
+    "dogs": {
+      "page": "dog-sounds",
+      "file": "dog.7z",
+      "dir": "Dog/",
+      "by": "pauliuw"
+    },
+    "dog-growl": {
+      "page": "dog-growl",
+      "files": [
+        "dog-growl.ogg"
+      ],
+      "by": "bonebrah"
+    },
+    "heli": {
+      "page": "helicopter-sfx",
+      "files": [
+        "heli_0.ogg"
+      ],
+      "by": "WuxiaScrub"
+    },
+    "anvil": {
+      "page": "hammer-on-anvil",
+      "files": [
+        "forger_0.ogg"
+      ],
+      "by": "themightyglider"
+    },
+    "water40": {
+      "page": "40-cc0-water-splash-slime-sfx",
+      "file": "water-splash-slime-sfx.zip",
+      "dir": "",
+      "by": "rubberduck"
+    },
+    "wsplash": {
+      "page": "6-short-water-splashes",
+      "file": "ezwa-water_splash.7z",
+      "dir": "ezwa-water_splash/",
+      "by": "qubodup"
+    },
+    "whistle": {
+      "page": "steam-whistle",
+      "files": [
+        "steam_whistle.wav",
+        "steamwhistle_0.wav"
+      ],
+      "by": "bart"
+    },
+    "steamboat": {
+      "page": "steamboat-engine-sound",
+      "files": [
+        "steamboat_engine.wav"
+      ],
+      "by": "Spring Spring"
+    },
+    "hisses": {
+      "page": "steam-release-sounds",
+      "file": "steam_hisses.zip",
+      "dir": "",
+      "by": "bart"
+    },
+    "fog": {
+      "page": "foghorn-kinda-gross",
+      "files": [
+        "foghorn_kinda_gross.mp3"
+      ],
+      "by": "Musheran"
+    },
+    "belld": {
+      "page": "bell-dingschimes",
+      "files": [
+        "bell_ding1.wav",
+        "bell_ding3.wav"
+      ],
+      "by": "PWL"
+    },
+    "waves": {
+      "page": "beach-ocean-waves",
+      "files": [
+        "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+        "wave_03_cc0-18363__jasinski__alkaibeach.flac"
+      ],
+      "by": "qubodup"
+    },
+    "creak": {
+      "page": "tree-creaking",
+      "files": [
+        "tree_creak_0.ogg"
+      ],
+      "by": "AntumDeluge"
+    }
+  },
+  "gap": 0.15,
+  "clips": {
+    "step_dirt": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "footstep00.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep01.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep02.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep06.ogg"
+        }
+      ]
+    },
+    "step_stone": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "footstep05.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep07.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep08.ogg"
+        },
+        {
+          "p": "steps",
+          "f": "stone01.ogg"
+        }
+      ]
+    },
+    "step_wood": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "steps",
+          "f": "wood01.ogg"
+        },
+        {
+          "p": "steps",
+          "f": "wood02.ogg"
+        },
+        {
+          "p": "steps",
+          "f": "wood03.ogg"
+        },
+        {
+          "p": "rd-100b",
+          "f": "sfx100v2_footstep_wood_01.ogg"
+        }
+      ]
+    },
+    "step_sand": {
+      "vol": 0.45,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "footstep04.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep09.ogg"
+        },
+        {
+          "p": "steps",
+          "f": "mud02.ogg",
+          "g": -3
+        }
+      ]
+    },
+    "step_grass": {
+      "vol": 0.4,
+      "v": [
+        {
+          "p": "steps",
+          "f": "leaves01.ogg",
+          "t": 0.3
+        },
+        {
+          "p": "steps",
+          "f": "leaves02.ogg",
+          "t": 0.3
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "footstep04.ogg",
+          "g": -2
+        }
+      ]
+    },
+    "step_gravel": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "steps",
+          "f": "gravel.ogg",
+          "t": 0.42,
+          "fo": 0.1
+        }
+      ]
+    },
+    "step_water": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "rd-100b",
+          "f": "sfx100v2_footstep_wet_01.ogg"
+        },
+        {
+          "p": "rd-100b",
+          "f": "sfx100v2_footstep_wet_02.ogg"
+        },
+        {
+          "p": "rd-100b",
+          "f": "sfx100v2_footstep_wet_03.ogg"
+        }
+      ]
+    },
+    "pickup": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "handleSmallLeather.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "handleSmallLeather2.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "cloth4.ogg"
+        }
+      ]
+    },
+    "putdown": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "dropLeather.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "bookPlace1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "bookPlace2.ogg"
+        }
+      ]
+    },
+    "coins": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "handleCoins.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "handleCoins2.ogg"
+        }
+      ]
+    },
+    "cloth": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "cloth1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "cloth2.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "cloth3.ogg"
+        }
+      ]
+    },
+    "paper": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "paper_01.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "paper_02.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "paper_04.ogg"
+        }
+      ]
+    },
+    "page": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "bookFlip1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "bookFlip2.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "bookFlip3.ogg"
+        }
+      ]
+    },
+    "bookopen": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "bookOpen.ogg"
+        }
+      ]
+    },
+    "bookclose": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "bookClose.ogg"
+        }
+      ]
+    },
+    "clink": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "metal_hit_01.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "metal_hit_02.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "metal_02.ogg"
+        }
+      ]
+    },
+    "latch": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "metalLatch.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "metalClick.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "key_open_01.ogg"
+        }
+      ]
+    },
+    "keys": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "keys_01.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "keys_02.ogg"
+        }
+      ]
+    },
+    "door_open": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "doorOpen_1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "doorOpen_2.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "door_open.ogg"
+        }
+      ]
+    },
+    "door_close": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "doorClose_1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "doorClose_2.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "doorClose_3.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "doorClose_4.ogg"
+        }
+      ]
+    },
+    "creak": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "creak1.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "creak2.ogg"
+        },
+        {
+          "p": "kenney-rpg",
+          "f": "creak3.ogg"
+        }
+      ]
+    },
+    "gate": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "doors",
+          "f": "door.1.ogg"
+        },
+        {
+          "p": "doors",
+          "f": "door.3.ogg"
+        }
+      ]
+    },
+    "hammer": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "hammer_02.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "hammer_03.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "hammer_04.ogg"
+        }
+      ]
+    },
+    "anvil": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "anvil",
+          "f": "forger_0.ogg",
+          "t": 1.3,
+          "fo": 0.2
+        }
+      ]
+    },
+    "chop": {
+      "vol": 0.65,
+      "v": [
+        {
+          "p": "kenney-rpg",
+          "f": "chop.ogg"
+        },
+        {
+          "p": "chop",
+          "f": "chop-tree-fall.ogg",
+          "t": 0.5,
+          "fo": 0.1
+        }
+      ]
+    },
+    "tool": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "tools_01.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "tools_02.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "tools_03.ogg"
+        }
+      ]
+    },
+    "wood_break": {
+      "vol": 0.75,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "wood_breaking_01.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "wood_breaking_02.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "wood_cracking_02.ogg"
+        }
+      ]
+    },
+    "wood_fall": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "wood_falling_01.ogg"
+        },
+        {
+          "p": "rd-wood",
+          "f": "wood_falling_02.ogg"
+        }
+      ]
+    },
+    "thud": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "slam_01.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "slam_04.ogg"
+        },
+        {
+          "p": "rd-100b",
+          "f": "sfx100v2_hit_01.ogg"
+        }
+      ]
+    },
+    "metal_slam": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "rd-wood",
+          "f": "metal_slam_01.ogg"
+        }
+      ]
+    },
+    "splash": {
+      "vol": 0.65,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "splash_01.ogg"
+        },
+        {
+          "p": "rd-100",
+          "f": "splash_02.ogg"
+        }
+      ]
+    },
+    "plop": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "plop_01.ogg"
+        }
+      ]
+    },
+    "bike_bell": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "bike",
+          "f": "rotating_bicycle_bell-1.ogg"
+        }
+      ]
+    },
+    "bike_horn": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "bike",
+          "f": "bicycle_horn-1.ogg"
+        }
+      ]
+    },
+    "bike_spokes": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "bike",
+          "f": "bicycle_spokes-1.ogg"
+        }
+      ]
+    },
+    "dog_bark": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "dogs",
+          "f": "Dog Bark 1.wav"
+        },
+        {
+          "p": "dogs",
+          "f": "Dog Bark 2.wav"
+        },
+        {
+          "p": "dogs",
+          "f": "Dog Bark 3.wav"
+        },
+        {
+          "p": "dogs",
+          "f": "Dog Bark.wav"
+        }
+      ]
+    },
+    "dog_growl": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "dog-growl",
+          "f": "dog-growl.ogg",
+          "fo": 0.1
+        }
+      ]
+    },
+    "heli_loop": {
+      "vol": 0.8,
+      "loop": true,
+      "v": [
+        {
+          "p": "heli",
+          "f": "heli_0.ogg",
+          "ss": 10.5,
+          "t": 5.5,
+          "xf": 0.6
+        }
+      ]
+    },
+    "musket": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "gunshots",
+          "f": "Black%20Powder.wav",
+          "ss": 0.1,
+          "t": 0.62,
+          "fo": 0.2
+        },
+        {
+          "p": "gunshots",
+          "f": "Black%20Powder.wav",
+          "ss": 0.8,
+          "t": 0.62,
+          "fo": 0.2
+        },
+        {
+          "p": "gunshots",
+          "f": "Black%20Powder.wav",
+          "ss": 1.52,
+          "t": 0.62,
+          "fo": 0.2
+        },
+        {
+          "p": "gunshots",
+          "f": "Black%20Powder.wav",
+          "ss": 2.91,
+          "t": 0.62,
+          "fo": 0.2
+        },
+        {
+          "p": "gunshots",
+          "f": "22%20Magnum.wav",
+          "ss": 0.9,
+          "t": 0.62,
+          "fo": 0.2
+        }
+      ]
+    },
+    "cannon": {
+      "vol": 0.95,
+      "v": [
+        {
+          "p": "cannon",
+          "f": "cannon_fire_0.ogg",
+          "t": 3.2,
+          "fo": 0.6
+        }
+      ]
+    },
+    "cannon_hit": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "battle",
+          "f": "cannon_hit_ship_short.ogg",
+          "t": 2.2,
+          "fo": 0.5
+        },
+        {
+          "p": "battle",
+          "f": "cannon_hit_wall_no_splash.ogg",
+          "fo": 0.3
+        }
+      ]
+    },
+    "crash": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "battle",
+          "f": "ship_destroyed_short.ogg",
+          "t": 2.6,
+          "fo": 0.8
+        }
+      ]
+    },
+    "boom": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "explosion.ogg",
+          "fo": 0.2
+        }
+      ]
+    },
+    "hoof": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "horse",
+          "f": "Trot.ogg",
+          "ss": 1.0,
+          "t": 2.4,
+          "fi": 0.08,
+          "fo": 0.4
+        }
+      ]
+    },
+    "crowd": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "crowd",
+          "f": "crowd_shouting_0.ogg",
+          "ss": 2.0,
+          "t": 3.5,
+          "fi": 0.4,
+          "fo": 0.8
+        },
+        {
+          "p": "crowd",
+          "f": "crowd_shouting_0.ogg",
+          "ss": 14.0,
+          "t": 3.5,
+          "fi": 0.4,
+          "fo": 0.8
+        }
+      ]
+    },
+    "applause": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "applause",
+          "f": "applause-clapping-church-crowd-immersive.wav",
+          "ss": 6.0,
+          "t": 3.5,
+          "fi": 0.3,
+          "fo": 1.0
+        }
+      ]
+    },
+    "oar_dip": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "wsplash",
+          "f": "water_splash-05.flac",
+          "af": "lowpass=f=3000",
+          "fo": 0.05
+        },
+        {
+          "p": "wsplash",
+          "f": "water_splash-02.flac",
+          "t": 0.32,
+          "af": "lowpass=f=2400",
+          "fo": 0.12
+        }
+      ]
+    },
+    "oarlock": {
+      "vol": 0.45,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "wooden_01.ogg",
+          "t": 0.18,
+          "af": "lowpass=f=1800",
+          "fo": 0.06
+        },
+        {
+          "p": "rd-100",
+          "f": "wooden_02.ogg",
+          "t": 0.18,
+          "af": "lowpass=f=1800",
+          "fo": 0.06
+        }
+      ]
+    },
+    "dip": {
+      "vol": 0.65,
+      "v": [
+        {
+          "p": "wsplash",
+          "f": "water_splash-04.flac",
+          "t": 1.0,
+          "fo": 0.3
+        },
+        {
+          "p": "wsplash",
+          "f": "water_splash-01.flac",
+          "t": 0.9,
+          "fo": 0.3
+        }
+      ]
+    },
+    "bubble": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "water40",
+          "f": "bubble_01.ogg"
+        },
+        {
+          "p": "water40",
+          "f": "bubble_02.ogg"
+        },
+        {
+          "p": "water40",
+          "f": "bubble_03.ogg"
+        }
+      ]
+    },
+    "pour": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "water40",
+          "f": "loop_water_02.ogg",
+          "ss": 1.0,
+          "t": 2.6,
+          "fi": 0.15,
+          "fo": 0.5
+        },
+        {
+          "p": "water40",
+          "f": "loop_water_01.ogg",
+          "t": 2.4,
+          "fi": 0.15,
+          "fo": 0.5
+        }
+      ]
+    },
+    "ship_creak": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "creak",
+          "f": "tree_creak_0.ogg",
+          "ss": 2.2,
+          "t": 1.6,
+          "fi": 0.05,
+          "fo": 0.3,
+          "af": "lowpass=f=3200"
+        },
+        {
+          "p": "creak",
+          "f": "tree_creak_0.ogg",
+          "ss": 0.1,
+          "t": 1.7,
+          "fi": 0.05,
+          "fo": 0.3,
+          "af": "lowpass=f=3200"
+        }
+      ]
+    },
+    "wave": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "waves",
+          "f": "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+          "fi": 0.3,
+          "fo": 0.9
+        },
+        {
+          "p": "waves",
+          "f": "wave_03_cc0-18363__jasinski__alkaibeach.flac",
+          "fi": 0.25,
+          "fo": 0.7
+        }
+      ]
+    },
+    "sea_loop": {
+      "vol": 0.45,
+      "loop": true,
+      "v": [
+        {
+          "p": "waves",
+          "f": "wave_01_cc0-18363__jasinski__alkaibeach.flac",
+          "xf": 0.8
+        }
+      ]
+    },
+    "bell": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "belld",
+          "f": "bell_ding3.wav",
+          "fo": 0.4
+        },
+        {
+          "p": "belld",
+          "f": "bell_ding1.wav",
+          "t": 1.7,
+          "fo": 0.4
+        }
+      ]
+    },
+    "bell_small": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "rd-100",
+          "f": "bell_01.ogg",
+          "fo": 0.15
+        },
+        {
+          "p": "rd-100",
+          "f": "bell_02.ogg",
+          "fo": 0.1
+        }
+      ]
+    },
+    "whistle_steam": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "whistle",
+          "f": "steam_whistle.wav",
+          "fo": 0.25
+        },
+        {
+          "p": "whistle",
+          "f": "steamwhistle_0.wav",
+          "fo": 0.25
+        }
+      ]
+    },
+    "whistle_toot": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "whistle",
+          "f": "steamwhistle_0.wav",
+          "t": 0.7,
+          "fo": 0.2
+        }
+      ]
+    },
+    "horn": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "fog",
+          "f": "foghorn_kinda_gross.mp3",
+          "fo": 0.3
+        }
+      ]
+    },
+    "chuff": {
+      "vol": 0.55,
+      "loop": true,
+      "v": [
+        {
+          "p": "steamboat",
+          "f": "steamboat_engine.wav",
+          "ss": 1.0,
+          "t": 4.0,
+          "xf": 0.5,
+          "af": "lowpass=f=2200"
+        }
+      ]
+    },
+    "steam_hiss": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "hisses",
+          "f": "steam hisses - Marker #1.wav",
+          "fo": 0.15
+        },
+        {
+          "p": "hisses",
+          "f": "steam hisses - Marker #4.wav",
+          "fo": 0.15
+        }
+      ]
+    }
+  }
+}
