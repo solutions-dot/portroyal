@@ -34,7 +34,9 @@ for path in paths:
     armg = {g.index for g in sh.vertex_groups if re.match(r'mixamorig:(Left|Right)(Arm|ForeArm|Hand)', g.name)}
     armw = sum(1 for v in sh.data.vertices if any(g.group in armg and g.weight > 0.01 for g in v.groups))
     # the shirt's open edge in the armhole and shoulder zone
-    bm = bmesh.new(); bm.from_mesh(sh.data); bm.verts.ensure_lookup_table()
+    bm = bmesh.new(); bm.from_mesh(sh.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)      # the glTF export splits a vertex wherever the normal or the map changes: weld them, or every such seam reads as an open edge
+    bm.verts.ensure_lookup_table()
     zone = lambda c: abs(c.x) > SX * 0.3 and c.z > SH.z - 0.20 * s
     spikes = 0; worst = 0.0
     for v in bm.verts:

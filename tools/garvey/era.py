@@ -320,7 +320,18 @@ def cuts_singlet():
 if SINGLET: sleeve=-0.06
 def singlet_ok(c):      # the arm is not part of a vest, but the side of the chest under the arm lies along the arm's line (arm_ok took it, and left a saw-tooth edge under the armpit): only what is beyond the torso's side is the arm's
     return side_arm(c) is None or abs(c.x)<=SX*G.get('under',0.80)+0.012
-SINGLET_POST=(lambda bm:(neck_edge(bm),smooth_edge(bm,10,lambda c:abs(c.x)>SX*0.3 and c.z>SH.z-0.17*s))) if SINGLET else None
+def prune_slivers(bm,alt=0.004,rounds=4):
+    # a cut that meets the surface at a shallow angle leaves thin triangles along the edge, which show as teeth: drop boundary triangles thinner than alt metres, a few rounds
+    for _ in range(rounds):
+        bad=[]
+        for f in bm.faces:
+            if not any(e.is_boundary for e in f.edges): continue
+            L=max(e.calc_length() for e in f.edges)
+            if L>1e-6 and 2*f.calc_area()/L<alt: bad.append(f)
+        if not bad: break
+        bmesh.ops.delete(bm,geom=bad,context='FACES_ONLY')
+        bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
+SINGLET_POST=(lambda bm:(neck_edge(bm),prune_slivers(bm),smooth_edge(bm,20,lambda c:abs(c.x)>SX*0.3 and c.z>SH.z-0.17*s))) if SINGLET else None
 parts.append(('shirt',piece('Shirt','helper-tights',lambda c:c.z>((HIP+0.095 if OLD else (HIP+0.090 if P.get('era',1915)<1940 else HIP+0.100)) if G.get('breeches') and not G.get('untucked') else HIP-((0.075 if G.get('shorts') else 0.04) if G.get('untucked') else 0.02)) and (singlet_ok(c) if SINGLET else arm_ok(c,sleeve)) and not under_coat(c),lambda c:0.003 if OLD and G.get('breeches') and c.z<HIP+0.13 else (0.012 if abs(c.x)>SX*0.8 else 0.008),'Shirt',shape=sleeve_tube(0.053,0.042,(sleeve-0.07,0.036 if OLD else 0.031) if sleeve>0.8 else None,ease=G.get('sleeveease',0.005)) if not G.get('woman') else (puff_tube(sleeve) if G.get('puff') else sleeve_tube(0.050,0.038,(sleeve-0.06,0.032 if OLD else 0.029) if sleeve>0.8 else None)),post=SINGLET_POST or ((lambda bm:smooth_edge(bm,ok=lambda c:not (c.y<0 and c.z>VZ-0.012 and abs(c.x)<0.075*s))) if G.get('woman') and CK=='camp' else smooth_edge if G.get('woman') else ((smooth_edge if OLD else None) if G.get('coat') else ((lambda bm:(drape_front(bm),smooth_edge(bm))) if G.get('smooth') else (drape_front if OLD else neck_edge)))),
    cuts=[((0,0,NECK+0.005-(0.062*s if G.get('coat') and G.get('coatsleeves',True) else 0)),(0,0,1),None),((0,-0.1,NCUT),Vector((0,-0.5,0.87)),lambda c:c.y<0)]+([((0,0,VZ),Vector((-VK,0,1)).normalized(),lambda c:c.y<0 and c.x>0),((0,0,VZ),Vector((VK,0,1)).normalized(),lambda c:c.y<0 and c.x<0)] if CK=='camp' else [])+(cuts_singlet() if SINGLET else cuts_sleeve(sleeve)))))   # under a coat the shirt stays below the coat's collar; a camp collar opens the front in a narrow V
 def smooth_shoulders(bm):      # the later coat: where the thin sleeve meets the thicker body cloth, a few points over the shoulder stood up as small fins; even them out
