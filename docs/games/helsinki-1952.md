@@ -6,6 +6,8 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 **Update (9 December 2026):** the owner asked for the same story with a different look: the stadium, the track and the training, in places that do not repeat. The plan for that is `docs/games/helsinki-1952/places-and-visuals.md`.
 
+**Build started (9 December 2026), in `games/_helsinki-1952/`** (underscore folder, not on the menu). The owner answered: the race stays a cinematic, the places are my choice, and the player is a **team helper** (a fictional young helper who carries the kit, the stopwatch and the baton). This replaces the fictional schoolchild frame below.
+
 ## Start here
 
 1. Read `CLAUDE.md`, `docs/STANDARD.md` and `docs/games/kendal.md` or `docs/games/windrush.md` (a real-history story with a fictional thread).

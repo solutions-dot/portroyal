@@ -62,7 +62,13 @@ The rule of 2 December stands until the owner changes it: **tasks are the four s
 - **Looks (rule 13), each a close-up with sound:** a trowel making a start hole in wet cinders; a hand-timed stopwatch against the automatic clock (3:03.9 and 3:04.04, "why they differ", see `notes/record.md`); the baton passing hand to hand at the exchange; the tape; the scoreboard; the cigars sent to Sibelius with the team's message.
 - **Everything the player does** is one of the story steps: carry the baton, carry the stopwatch to the table, look at a track plan, talk to a runner. **No one is tripped or hurt in a way that is shown**, and Wint's 1948 muscle pull is a stagger and a stop.
 
-## Open decisions for the owner
+## Decisions (owner, 9 December 2026)
+
+1. **The race stays a cinematic.** "It is an interactive story, not a game." No skill run. The excitement is the camera, the places and the sound.
+2. **Which places to build first: my choice.** Build all six chapters' places in a first pass, each with its own sky, ground and light (Jamaica school ground, Wembley, a training reel of Illinois, Fresno and Eskilstuna as short looks, the Käpylä village, the Helsinki stadium, Kingston today). Wembley and Helsinki get the most care.
+3. **The player is a team helper**, a fictional young helper who carries the kit, the stopwatch and the baton, and so sees every stadium from track level. Fictional, and the journal says so.
+
+## Open decisions for the owner (now answered above; kept for the record)
 
 1. **Is the rule that the race is a cinematic still right,** now that the look is the running, the track and the stadium? If you want a short **playable** run (for example holding a button to stride down a straight), say so: it would be a change to the 2 December decision.
 2. **Which training places to build first.** Recommended: Jamaica school ground, Wembley, Illinois, Helsinki. Fresno and Eskilstuna can be short films.

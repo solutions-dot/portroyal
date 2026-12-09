@@ -1,0 +1,212 @@
+/* games/_helsinki-1952/src/places.js: every place in Gold in Helsinki, 1952, each with its own ground, sky and silhouette so no two chapters look alike
+   (docs/games/helsinki-1952/places-and-visuals.md). Two builders do the work: bowl() makes a stadium (a running track round a field, raked stands, an instanced
+   crowd, then the landmarks of that one stadium), ground() makes a training ground (a track, a fence, trees, buildings, each with its own weather). The village
+   at Kapyla is made by hand. Every one is a GENERAL picture built for the game (CLAUDE.md rule 3): what each real place looked like is in the places page
+   (sources: Olympedia, Britannica, Wikipedia, stadion.fi) and the photographs and the two Official Reports are still to be read. Stand-ins are listed there.
+   x east, z south, y up. Each builder returns { group, WALLS, bounds, spots, trees, wires, flagWave } as the audit in main.js expects. */
+import * as THREE from 'three';
+import { groundTex } from '../../../engine/ground.js';
+import { buildingMat, worldUV } from '../../../engine/building-tex.js';
+import { windCloth } from '../../../engine/cloth-wind.js';
+import { makeTree } from '../../../engine/flora.js';
+const T = (kind, extra = {}) => (h, seed) => makeTree({ kind, h, seed, ...extra });   /* a tree maker for scatterTrees: (height, seed) */
+const mangoTree = T('mango'), cottonTree = T('cotton'), palm = T('palm'), planeTree = T('plane'), plainTree = T('broad'), bareTree = T('broad', { bare: true }), bush = (h, seed) => makeTree({ kind: 'bush', h: 1.2, seed });
+
+const MAT = new Map();
+export const solid = (c, r = 0.85, extra = {}) => { const k = c + ':' + r + ':' + JSON.stringify(extra); if (!MAT.has(k)) MAT.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra })); return MAT.get(k); };
+const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
+function stadiumShape(hx, rz) { const s = new THREE.Shape(); s.moveTo(-hx, -rz); s.lineTo(hx, -rz); s.absarc(hx, 0, rz, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-hx, rz); s.absarc(-hx, 0, rz, Math.PI / 2, Math.PI * 1.5, false); return s; }
+function flat(shape, hole, m, y) {
+  if (hole) { const h = new THREE.Path(); h.setFromPoints(hole.getPoints(48).reverse()); shape.holes.push(h); }
+  const geo = new THREE.ShapeGeometry(shape, 24); geo.rotateX(-Math.PI / 2);
+  const o = new THREE.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; return o;
+}
+function mk(g) {
+  const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+  const box = (w, h, d, x, y, z, m, p = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
+  const cyl = (rt, rb, h, x, y, z, m, p = g, seg = 12) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  return { WALLS, wall, box, cyl };
+}
+function flagCloth(c1, c2, w = 1.4) {   /* a plain two-colour flag that blows (rule 22); the real colours of the teams are still to be read (docs/games/helsinki-1952.md) */
+  const cv = document.createElement('canvas'); cv.width = 300; cv.height = 150; const x = cv.getContext('2d'); x.fillStyle = c1; x.fillRect(0, 0, 300, 150); x.fillStyle = c2; x.fillRect(0, 50, 300, 50);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 16, 2), windCloth(new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }), { width: w, amp: 0.2 }));
+  f.userData.wave = () => {}; return f;
+}
+function pole(g, x, z, h, flag) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, h, 8), solid(0xd8d8d0, 0.5, { metalness: 0.4 })); p.position.set(x, h / 2, z); p.castShadow = true; g.add(p); if (flag) { flag.position.set(x + 0.7, h - 0.45, z); g.add(flag); } return p; }
+const NONE = () => {};
+function finish(g, WALLS, bounds, start, extra = {}) { return { group: g, WALLS, bounds, spots: { start }, trees: [], wires: [], flagWave: NONE, ...extra }; }
+function scatterTrees(g, list, trees) { for (const [make, x, z, h, seed] of list) { const t = make(h, seed); t.position.set(x, 0, z); t.rotation.y = seed; g.add(t); trees.push(t); } }
+
+/* ============================ bowl: a stadium ============================ */
+/* opts: HX field half length, RI field end radius, RO track outer radius, track { kind, col }, grass, stand { col, steps, rise, row }, crowd { cols, fill }, sideLen, endLen, seed, extras(g, k) */
+export function bowl(root, o) {
+  const g = new THREE.Group(); root.add(g); const k = mk(g), { box } = k, r = rngOf(o.seed || 5);
+  const HX = o.HX || 26, RI = o.RI || 11, RO = o.RO || 18;
+  const out = new THREE.Mesh(new THREE.PlaneGeometry(500, 400), solid(o.outside || 0x403f3b, 1, { map: groundTex('gravel', [70, 50], o.outsideRGB || [96, 94, 88]) })); out.rotation.x = -Math.PI / 2; out.position.y = -0.02; out.receiveShadow = true; g.add(out);
+  const track = solid(0xffffff, 1, { map: groundTex(o.track.kind || 'dirt', [14, 6], o.track.rgb, { ruts: false }) });
+  g.add(flat(stadiumShape(HX, RO), stadiumShape(HX, RI), track, 0.01));
+  g.add(flat(stadiumShape(HX, RI), null, solid(0xffffff, 1, { map: groundTex('grass', [16, 6], o.grass || [74, 132, 66]) }), 0.012));
+  const line = solid(0xf2ede0, 1);
+  for (const rr of [12.6, 14.2, 15.8, 17.4].filter((v) => v < RO - 0.5)) g.add(flat(stadiumShape(HX, rr + 0.05), stadiumShape(HX, rr - 0.05), line, 0.016));   /* the lane lines */
+  box(0.14, 0.012, RO - RI, 3, 0.02, (RI + RO) / 2, solid(0xffffff, 0.9));   /* the finish line across the track in front of the main stand */
+  { const w = solid(0xf2ede0, 1); box(2 * HX, 0.01, 0.12, 0, 0.018, 0, w); box(0.12, 0.01, 2 * RI, 0, 0.018, 0, w); }
+  /* stands: stepped concrete banks round the track */
+  const S = o.stand || {}, STEPS = S.steps || 12, ROW = S.row || 0.95, RISE = S.rise || 0.5, conc = buildingMat(S.kind || 'render', { tint: S.col || 0xcfc9bb });
+  const side = (o.sideLen || 92) / 2, END = o.endLen || 30, off = RO + 1.3;
+  const sides = [{ id: 'S', x: 0, z: off, ry: -Math.PI / 2, len: side * 2 }, { id: 'N', x: 0, z: -off, ry: Math.PI / 2, len: side * 2 }, { id: 'E', x: HX + RO + 1.3, z: 0, ry: 0, len: END }, { id: 'W', x: -(HX + RO + 1.3), z: 0, ry: Math.PI, len: END }];
+  const seats = [];
+  for (const sd of sides) {
+    const st = new THREE.Group(); st.position.set(sd.x, 0, sd.z); st.rotation.y = sd.ry; g.add(st);
+    const steps = sd.id === 'S' ? (S.mainSteps || STEPS) : STEPS;
+    for (let n = 0; n < steps; n++) { const stp = new THREE.Mesh(new THREE.BoxGeometry(ROW, (n + 1) * RISE, sd.len), conc); stp.geometry = worldUV(stp.geometry, 2); stp.position.set((n + 0.5) * ROW, (n + 1) * RISE / 2, 0); stp.receiveShadow = true; st.add(stp); }
+    const cos = Math.cos(sd.ry), sin = Math.sin(sd.ry);
+    for (let n = 0; n < steps; n++) { const cnt = Math.floor(sd.len / 0.62) - 2;
+      for (let j = 0; j < cnt; j++) { if (r() > (o.crowd?.fill ?? 0.9) - n * 0.004) continue; const lx = (n + 0.5) * ROW, lz = (j - cnt / 2) * 0.62 + 0.3, lw = (n + 1) * RISE;
+        seats.push([sd.x + lx * cos + lz * sin, lw, sd.z - lx * sin + lz * cos, sd.ry, n]); } }
+  }
+  /* the crowd: bodies and heads in two instanced meshes (two draws for thousands of people) */
+  const cols = (o.crowd?.cols || [0x2d2a30, 0x3a3f4a, 0x5a4a40, 0x44505a, 0x6a6258]).map((c) => new THREE.Color(c)), skins = [0x8a5a3c, 0xb98a68, 0xd9ad8a, 0xe8c4a2, 0x6a4430].map((c) => new THREE.Color(c));
+  const bGeo = new THREE.BoxGeometry(0.4, 0.52, 0.26); bGeo.translate(0, 0.44, 0); const hGeo = new THREE.OctahedronGeometry(0.115, 0); hGeo.translate(0, 0.98, 0);
+  const bodies = new THREE.InstancedMesh(bGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), seats.length), heads = new THREE.InstancedMesh(hGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), seats.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(1, 1, 1);
+  seats.forEach((s, i) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s[3] - Math.PI / 2 + Math.PI); M.compose(V.set(s[0], s[1], s[2]), Q, SC.set(1, 0.9 + r() * 0.2, 1)); bodies.setMatrixAt(i, M); heads.setMatrixAt(i, M); bodies.setColorAt(i, cols[(r() * cols.length) | 0]); heads.setColorAt(i, skins[(r() * skins.length) | 0]); });
+  bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true; g.add(bodies, heads);
+  /* a low wall with a rail in front of each bank, so the player never walks into the stand */
+  k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
+  const crowdOf = { bodies, heads };
+  const extra = o.extras ? o.extras(g, k, { HX, RI, RO, off, back: HX + RO + 1.3 + STEPS * ROW, rngOf }) || {} : {};
+  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, ...extra });
+}
+
+/* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
+export const buildWembley = (root) => bowl(root, { seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40] },
+  stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x23222a, 0x2c2b33, 0x3b3b44, 0x4a463f, 0x33383f], fill: 0.97 }, sideLen: 100, endLen: 34,
+  extras(g, k, { back }) {   /* the two towers at the east end, with the arch between them: the shape everyone knows (photographs still to be read) */
+    const sand = buildingMat('render', { tint: 0xc8bba2 }), ex = back + 5;
+    for (const dz of [-8.5, 8.5]) { const t = k.box(6.5, 30, 6.5, ex, 15, dz, sand); t.geometry = worldUV(t.geometry, 3); k.box(8, 1.2, 8, ex, 30.6, dz, solid(0x9c9482)); k.cyl(0, 3.3, 3.4, ex, 32.9, dz, solid(0x77705f, 0.8), g, 8); k.wall(ex - 3.5, dz - 3.5, ex + 3.5, dz + 3.5); }
+    k.box(7, 9, 11, ex, 12.5, 0, sand);   /* the wall between them, with the arch cut as a dark opening */
+    const arch = k.box(0.4, 7, 4.4, ex - 3.72, 3.5, 0, solid(0x15130f, 1)); arch.castShadow = false;
+    return {};
+  } });
+
+/* ---- Helsinki Olympic Stadium, 27 July 1952: a low white bowl and a tall slim tower (72.71 m in life; 1:1 here) ---- */
+export const buildHelsinki = (root) => bowl(root, { seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
+  stand: { col: 0xf1eee6, steps: 11, rise: 0.46, mainSteps: 12 }, crowd: { cols: [0xe9e4d6, 0xd9cfae, 0x7a8aa0, 0xb9564a, 0x4d6a8a, 0xf0efe8], fill: 0.97 }, sideLen: 96, endLen: 32,
+  extras(g, k, { RO, off, back }) {
+    const white = buildingMat('render', { tint: 0xf4f1ea }), tx = back + 6;
+    const shaft = k.box(4.6, 72.71, 4.6, tx, 36.35, -6, white); shaft.geometry = worldUV(shaft.geometry, 4);   /* the tower: a tall, slim, plain shaft */
+    k.box(5.4, 2.4, 5.4, tx, 70.2, -6, solid(0xe4dfd2)); k.box(2.2, 4.4, 2.2, tx, 74.6, -6, solid(0xe4dfd2)); k.wall(tx - 2.8, -8.8, tx + 2.8, -3.2);
+    /* a curved white fascia on the main stand's roof, and flags on masts along it */
+    const roof = k.box(104, 0.5, 13, 0, 9.5, off + 6.3, white), flags = [];
+    for (let i = -4; i <= 4; i++) { k.box(0.5, 9.5, 0.5, i * 11, 4.75, off + 12 * 0.46 * 0 + 11 * 0.95 + 1.2 + 0.2, white); }   /* columns behind the stand hold the roof */
+    for (let i = -4; i <= 4; i++) { const f = flagCloth(i % 2 ? '#1f4a8a' : '#c8302f', '#f4f1ea', 1.6); const p = pole(g, i * 11, off + 3, 6, f); p.position.y += 0; f.position.y += 0; flags.push(f); }
+    { const tb = new THREE.Group(); tb.position.set(-27.2, 0, 9.5); g.add(tb); k.box(1.2, 0.06, 0.7, 0, 0.9, 0, solid(0x7a5a3a), tb); for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) k.box(0.06, 0.9, 0.06, dx, 0.45, dz, solid(0x5a4228), tb);
+      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 10), solid(0xd8a830, 0.4, { metalness: 0.5 })); bt.rotation.z = Math.PI / 2; bt.position.set(0, 0.97, 0); tb.add(bt); k.wall(-27.9, 9.1, -26.5, 9.9); }   /* a table and the baton; the real baton is still to be found */
+    return { flags };
+  } });
+
+/* ---- the National Stadium, Kingston, in daylight today: green, black and gold, a Champs crowd ---- */
+export const buildKingston = (root) => bowl(root, { seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
+  stand: { col: 0xd7d2c3, steps: 12, rise: 0.5 }, crowd: { cols: [0x1b9a3a, 0xfed100, 0x1a1a1a, 0xffffff, 0x2a8a4a, 0xf0b23a, 0xc2412a], fill: 0.97 },
+  extras(g, k, { RO }) {   /* flags of the day, and a flag staff on the field; the real stadium's drawings are still to be read (docs/games/independence.md) */
+    const flags = [];
+    for (let i = -6; i <= 6; i++) { const f = flagCloth(i % 2 ? '#1b9a3a' : '#1a1a1a', '#fed100', 1.5); pole(g, i * 9, RO + 0.65, 7.2, f); flags.push(f); }
+    return { flags };
+  } });
+
+/* ============================ ground: a training ground ============================ */
+export function ground(root, o) {
+  const g = new THREE.Group(); root.add(g); const k = mk(g), { box } = k, trees = [];
+  const W = o.W || 60, D = o.D || 44;
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), solid(0xffffff, 1, { map: groundTex(o.outKind || 'grass', [90, 90], o.outRGB || [80, 120, 60]) })); base.rotation.x = -Math.PI / 2; base.position.y = -0.02; base.receiveShadow = true; g.add(base);
+  const HX = o.HX || 22, RI = 8.5, RO = o.RO || 14;
+  g.add(flat(stadiumShape(HX, RO), stadiumShape(HX, RI), solid(0xffffff, 1, { map: groundTex(o.trackKind || 'dirt', [12, 5], o.trackRGB || [150, 96, 70]) }), 0.01));
+  g.add(flat(stadiumShape(HX, RI), null, solid(0xffffff, 1, { map: groundTex(o.fieldKind || 'grass', [14, 5], o.fieldRGB || [96, 130, 64]) }), 0.012));
+  const lines = solid(0xf2ede0, 1); for (const rr of [10.0, 11.5, 13.0].filter((v) => v < RO - 0.4)) g.add(flat(stadiumShape(HX, rr + 0.05), stadiumShape(HX, rr - 0.05), lines, 0.016));
+  box(0.14, 0.012, RO - RI, 0, 0.02, -(RI + RO) / 2, solid(0xffffff, 0.9));   /* the chalked start and finish line */
+  /* a rail or fence round it all */
+  if (o.fence !== false) { const fm = solid(o.fenceCol || 0x8a6a46, 0.9); for (const z of [-(RO + 2.2), RO + 2.2]) { box(2 * HX + 2 * RO, 0.9, 0.08, 0, 0.55, z, fm); box(2 * HX + 2 * RO, 0.08, 0.14, 0, 1.02, z, fm); for (let x = -HX - RO; x <= HX + RO; x += 4) box(0.12, 1.1, 0.12, x, 0.55, z, fm); k.wall(-HX - RO, z - 0.15, HX + RO, z + 0.15); } }
+  if (o.build) o.build(g, k, trees, { HX, RO, RI });
+  if (o.trees) scatterTrees(g, o.trees, trees);
+  const flags = []; if (o.flags) for (const [x, z, c1, c2] of o.flags) { const f = flagCloth(c1, c2); pole(g, x, z, 6, f); flags.push(f); }
+  return finish(g, k.WALLS, { x0: -(HX + RO), x1: HX + RO, z0: -(RO + 1.6), z1: RO + 1.6 }, o.start || [-HX + 2, RO - 2], { trees, flags });
+}
+/* a small hip-roofed or gable building made of a box and a pitched roof */
+function house(g, k, { x, z, w, d, h, wall, roof, ry = 0, tint, kind = 'render', windows = true, chim = false }) {
+  const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = ry; g.add(grp);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), buildingMat(kind, { tint: tint ?? wall })); b.geometry = worldUV(b.geometry, 2.4); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; grp.add(b);
+  const sh = new THREE.Shape(); sh.moveTo(-d / 2 - 0.3, 0); sh.lineTo(0, d * 0.32); sh.lineTo(d / 2 + 0.3, 0); sh.closePath();
+  const rf = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: w + 0.6, bevelEnabled: false }), solid(roof, 0.9)); rf.rotation.y = Math.PI / 2; rf.position.set(-(w + 0.6) / 2, h, 0); rf.castShadow = true; grp.add(rf);
+  if (windows) { const n = Math.max(1, Math.floor((w - 1.4) / 2.8)); for (let i = 0; i < n; i++) for (const fz of [1, -1]) { const win = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.12), solid(0x1d2a34, 0.2, { metalness: 0.2 })); win.position.set((i - (n - 1) / 2) * 2.8, h * 0.55, fz * d / 2); grp.add(win); } }   /* windows are thin boxes sunk into the wall, so they sit on it */
+  if (chim) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), solid(0x6a4a3c)); c.position.set(w * 0.3, h + 1.2, 0); c.castShadow = true; grp.add(c); }
+  const wx = Math.abs(Math.cos(ry)) > 0.5 ? [w, d] : [d, w]; k.wall(x - wx[0] / 2, z - wx[1] / 2, x + wx[0] / 2, z + wx[1] / 2); return grp;
+}
+
+/* 1. A school ground in Jamaica, the 1930s: red earth, a rope for the lane, a zinc-roofed pavilion, mango trees, a green hill (stand-in until the real ground is found) */
+export const buildSchool = (root) => ground(root, { outKind: 'redsoil', outRGB: [150, 96, 66], trackKind: 'redsoil', trackRGB: [178, 108, 74], fieldKind: 'grass', fieldRGB: [128, 138, 66], fenceCol: 0xc9bd9a, HX: 20, RO: 13, start: [-18, 8],
+  build(g, k) {
+    house(g, k, { x: -4, z: -22, w: 14, d: 5, h: 3, wall: 0xe9e2c8, roof: 0x8a6a3a, windows: true });   /* the pavilion: whitewashed wood, a zinc roof gone brown */
+    house(g, k, { x: 24, z: -26, w: 18, d: 6, h: 3.4, wall: 0xd7d0b4, roof: 0x9a9890 });   /* the schoolroom */
+    const bell = solid(0x6a5a2a, 0.5, { metalness: 0.6 }); k.cyl(0.05, 0.05, 3.2, -14, 1.6, -19.5, solid(0x5a4630)); k.cyl(0.0, 0.3, 0.4, -14, 3.0, -19.5, bell);   /* the school bell on its post */
+  },
+  trees: [[mangoTree, -26, -16, 8.5, 3], [mangoTree, 6, -24, 9, 5], [cottonTree, 32, -14, 14, 2], [palm, -30, 6, 8, 4], [palm, 34, 12, 8, 6], [mangoTree, 16, 20, 8, 8]],
+  flags: [[8, -21, '#d9a800', '#0b0b0b']] });   /* a flag stand-in: the colony's flag of the day is to be checked */
+
+/* 2. London, 1948: a club ground after work: wet black cinders, brick terraces, a gas lamp, smoke from a chimney */
+export const buildHarriers = (root) => ground(root, { outKind: 'asphalt', outRGB: [60, 62, 60], trackKind: 'gravel', trackRGB: [52, 46, 44], fieldKind: 'grass', fieldRGB: [64, 96, 54], fenceCol: 0x4a4038, HX: 18, RO: 12.5, start: [-16, 8],
+  build(g, k) {
+    for (let i = 0; i < 6; i++) house(g, k, { x: -34 + i * 14, z: -24, w: 12, d: 6.4, h: 7.2, wall: i % 2 ? 0x7a4a3a : 0x6d4234, kind: 'brick', roof: 0x3d3a40, chim: true });   /* terraced houses with chimneys along the north side */
+    house(g, k, { x: 6, z: 22, w: 10, d: 4.6, h: 3.2, wall: 0x8a5a44, kind: 'brick', roof: 0x44403f });   /* the pavilion */
+    for (const dx of [-0.35, 0.25]) { const hole = new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), solid(0x120f0e, 1)); hole.rotation.x = -Math.PI / 2; hole.position.set(-11 + dx, 0.022, 10 + dx * 0.4); g.add(hole); }   /* the start holes, dug by hand */
+    for (const x of [-16, 0, 16]) { k.cyl(0.07, 0.09, 4.4, x, 2.2, -17.4, solid(0x1d1d1d, 0.5)); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), solid(0xfff0b8, 0.3, { emissive: 0xffc860, emissiveIntensity: 1.6 })); lamp.position.set(x, 4.6, -17.4); g.add(lamp); }
+  },
+  trees: [[planeTree, -28, 18, 9, 2], [planeTree, 30, 20, 9, 4]] });
+
+/* 3a. Illinois: a cold outdoor track by a red-brick field house, bare trees, gold autumn light */
+export const buildIllinois = (root) => ground(root, { outKind: 'grass', outRGB: [128, 120, 70], trackKind: 'dirt', trackRGB: [124, 78, 56], fieldKind: 'grass', fieldRGB: [122, 124, 62], fenceCol: 0xcfc6ae, HX: 22, RO: 14, start: [-20, 9],
+  build(g, k) {
+    house(g, k, { x: 0, z: -26, w: 40, d: 12, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });   /* the field house: a long red-brick hall, arched windows are still to be added from photographs */
+    k.box(4, 14, 4, 22, 7, -26, buildingMat('brick', { tint: 0x8c4234 })); k.wall(20, -28, 24, -24);
+    for (let i = -3; i <= 3; i++) { const b = k.box(2.4, 0.5, 1.4, -18 + i * 4.8, 0.25, 20, solid(0x9a8a6a)); }   /* benches along the far side */
+  },
+  trees: [[bareTree, -34, 12, 11, 7], [bareTree, 34, 8, 12, 9], [bareTree, -34, -8, 11, 2], [bareTree, 36, -10, 12, 3]] });
+
+/* 3b. Fresno: a dusty track, palm trees, a hard orange sky and heat */
+export const buildFresno = (root) => ground(root, { outKind: 'drysand', outRGB: [196, 160, 112], trackKind: 'dirt', trackRGB: [182, 104, 66], fieldKind: 'drysand', fieldRGB: [170, 150, 90], fenceCol: 0xe7d9b8, HX: 22, RO: 14, start: [-20, 9],
+  build(g, k) {
+    house(g, k, { x: -8, z: -24, w: 20, d: 7, h: 4.2, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });   /* a low stucco clubhouse */
+    for (let i = 0; i < 4; i++) k.box(2.6, 0.5, 1.2, -6 + i * 4.2, 0.25, 20.5, solid(0xcaa86a));
+  },
+  trees: [[palm, -30, -10, 10, 3], [palm, -30, 12, 9, 5], [palm, 34, -6, 11, 7], [palm, 34, 14, 9.5, 9], [palm, 10, -34, 12, 2], [bush, 20, -20, 1.2, 4]] });
+
+/* 3c. Eskilstuna, Sweden, 22 August 1950: a small ground, a wooden stand, birch trees, a silver-pink evening */
+export const buildEskilstuna = (root) => ground(root, { outKind: 'grass', outRGB: [88, 130, 74], trackKind: 'gravel', trackRGB: [130, 92, 78], fieldKind: 'grass', fieldRGB: [78, 128, 70], fenceCol: 0xb8a88c, HX: 20, RO: 13, start: [-18, 8],
+  build(g, k) {
+    const wood = buildingMat('clapboard', { tint: 0xb35a3c });
+    const st = k.box(18, 3.2, 3, 0, 1.6, -21, wood); st.geometry = worldUV(st.geometry, 2); const roof = k.box(19, 0.25, 4.2, 0, 4.2, -21.4, solid(0x5a4a3a));
+    for (let r = 0; r < 4; r++) k.box(18, 0.3, 0.8, 0, 0.5 + r * 0.55, -19.2 + r * 0.7, solid(0x9a7a50));
+    k.wall(-9, -22.6, 9, -19.4);
+  },
+  trees: [[plainTree, -30, -8, 12, 3], [plainTree, -30, 12, 13, 5], [plainTree, 32, 0, 12, 7], [plainTree, 30, -16, 11, 9], [plainTree, -8, -34, 12, 2]] });
+
+/* ============================ the Olympic village at Kapyla, July 1952 (a general picture): pastel blocks, young trees, many flags ============================ */
+export function buildVillage(root) {
+  const g = new THREE.Group(); root.add(g); const k = mk(g), { box } = k, trees = [], flags = [];
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), solid(0xffffff, 1, { map: groundTex('grass', [70, 50], [110, 142, 82]) })); base.rotation.x = -Math.PI / 2; base.position.y = -0.02; base.receiveShadow = true; g.add(base);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(90, 5), solid(0xffffff, 1, { map: groundTex('gravel', [20, 2], [170, 160, 140]) })); path.rotation.x = -Math.PI / 2; path.position.set(0, 0.012, 2.5); g.add(path);
+  const cols = [0xe9d8a6, 0xdfb7a0, 0xb7d0c4, 0xe6c6c0, 0xc9d6e6, 0xefe4c0];
+  for (let i = 0; i < 6; i++) { const gp = new THREE.Group(); gp.position.set(-40 + i * 16, 0, -14); g.add(gp);
+    const w = 13, h = 15, d = 8, b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), buildingMat('plaster', { tint: cols[i % cols.length] })); b.geometry = worldUV(b.geometry, 2.6); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; gp.add(b);
+    for (let f = 0; f < 4; f++) for (let c = -2; c <= 2; c++) { const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.5), solid(0x2b3a46, 0.2)); win.position.set(c * 2.3, 2.6 + f * 3.3, d / 2 + 0.02); gp.add(win); const bal = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 0.5), solid(0xf0ece0)); bal.position.set(c * 2.3, 1.9 + f * 3.3, d / 2 + 0.28); gp.add(bal); }
+    k.wall(-40 + i * 16 - w / 2, -14 - d / 2, -40 + i * 16 + w / 2, -14 + d / 2); }
+  const flagCols = [['#1f4a8a', '#f4f1ea'], ['#c8302f', '#f4f1ea'], ['#1b9a3a', '#fed100'], ['#2a2a2a', '#c8302f'], ['#f4f1ea', '#c8302f'], ['#2a5a9a', '#fed100']];
+  for (let i = 0; i < 12; i++) { const [a, b] = flagCols[i % flagCols.length], f = flagCloth(a, b, 1.5); pole(g, -44 + i * 8, 8.5, 8, f); flags.push(f); }   /* many flags: 4,800 athletes from many countries (Olympics.com) */
+  scatterTrees(g, [[plainTree, -34, 8, 3.4, 2], [plainTree, -18, 9, 3.2, 3], [plainTree, 0, 10, 3.6, 4], [plainTree, 16, 9, 3.2, 5], [plainTree, 34, 8, 3.5, 6], [plainTree, -6, -4, 3.4, 7]], trees);
+  { const bd = new THREE.Group(); bd.position.set(-7, 0, 6.6); g.add(bd); box(0.1, 2.2, 0.1, -1.1, 1.1, 0, solid(0x5a4630), bd); box(0.1, 2.2, 0.1, 1.1, 1.1, 0, solid(0x5a4630), bd);
+    const cv = document.createElement('canvas'); cv.width = 400; cv.height = 280; const x = cv.getContext('2d'); x.fillStyle = '#e9e1c8'; x.fillRect(0, 0, 400, 280); x.fillStyle = '#1b1b1b'; x.textAlign = 'center'; x.font = 'bold 30px Georgia, serif'; x.fillText('4 x 400 m RELAY', 200, 50); x.font = '26px Georgia, serif';
+    ['1  Wint', '2  Laing', '3  McKenley', '4  Rhoden'].forEach((t, i) => x.fillText(t, 200, 110 + i * 40)); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 })); pl.position.set(0, 1.5, -0.06); pl.rotation.y = Math.PI; bd.add(pl);   /* the order of the relay: Wint, Laing, McKenley, Rhoden (Olympedia); a drawn sheet, not a real one */
+    k.wall(-8.2, 6.4, -5.8, 6.8); }
+  for (let i = 0; i < 5; i++) { const bk = new THREE.Group(); bk.position.set(14 + i * 1.2, 0, 4.2); g.add(bk); box(1.7, 0.05, 0.05, 0, 0.4, 0, solid(0x222222, 0.6), bk); const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 6, 16), solid(0x222222)); w1.position.set(-0.55, 0.36, 0); bk.add(w1); const w2 = w1.clone(); w2.position.x = 0.55; bk.add(w2); }   /* bicycles leaning in a row */
+  return finish(g, k.WALLS, { x0: -45, x1: 45, z0: -6, z1: 11 }, [-30, 4], { trees, flags });
+}
