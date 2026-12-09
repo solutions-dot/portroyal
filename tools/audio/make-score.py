@@ -31,6 +31,13 @@ P = {
             "negril": dict(mode="phrygian", pace=6.0, dark=0.8, tremolo=0.12, bell=False, env=[[0, .55], [12, .65], [16, .85], [18, 1.0], [22, .7], [27, .45]],
                            hits=[[17.0, 82.0, .3, 1.6], [18.1, 73.4, .45, 2.4], [18.25, 82.0, .3, 2.0], [18.4, 73.4, .3, 2.0]]),
             "sentence": dict(mode="dorian", pace=9.0, dark=0.7, bell=False)}),
+ # The Golden Table (games/golden-table, Mature 13+ Folklore): a river tale, so a slow, watery bed; a soft rising tone and a bell as the table rises (rule 16)
+ "golden-table": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.35, pace=9.0, tremolo=0.04,
+     films={"noon": dict(env=[[0, .55], [10, .7], [16, .85], [22, .7], [28, .5]], riser=[[9, 15.5, 146.8, 293.6, .12]], hits=[[15.6, 587.3, .25, 2.4]]),
+            "hole": dict(mode="phrygian", dark=0.8, tremolo=0.12, pace=8.0, bell=False, env=[[0, .5], [14, .7], [18, 1.0], [22, .6], [26, .8], [33, .45]], hits=[[17.6, 73.4, .35, 2.4]]),
+            "rise": dict(pace=8.0, dark=0.5, env=[[0, .5], [12, .6], [19, .75], [24, 1.0], [30, .9], [34, .7], [38, .55], [44, .45]], riser=[[19, 24.2, 146.8, 440.0, .16]],
+                         hits=[[24.3, 587.3, .3, 2.8], [24.6, 880.0, .22, 2.8], [33.4, 73.4, .3, 2.2]]),
+            "end": dict(mode="mixo", pace=10.0, dark=0.2, env=[[0, .5], [10, .65], [23, .4]])}),
  "hutchinson": dict(root=110.0, mode="phrygian", chords=[[0, 2, 4], [0, 1, 4], [0, 2, 3]], bell=False, dark=0.9, pace=9.0, tremolo=0.15, films={"morning": dict(pace=11.0, dark=1.0)}),
  "morant-bay": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.1,
      films={"riot": dict(dark=1.0, tremolo=0.35, pace=6.0), "burning": dict(dark=1.0, tremolo=0.25), "courts": dict(dark=0.9), "dawn": dict(dark=0.5, bell=True, pace=10.0), "today": dict(mode="major", dark=0.3, bell=True),

@@ -269,9 +269,13 @@ export function dugOut(o = {}) {
       const rim = new THREE.TorusGeometry(0.105, 0.008, 4, 12); rim.rotateX(Math.PI / 2); rim.scale(1.1, 1, 1); rim.translate(x, floor + 0.09, z); K.add(rim, 0x7a6232); }
     /* the painter: a rope through a hole in the bow deck, its end coiled loose on the deck. It rests on the real deck surface (inner(s, 0) at each x): the bow
        deck dips toward the hollow, and at a fixed height the coil floated above it (owner, 27 November 2026: "rope is floating in the boat") */
-    { const s0 = 0.93, x = xOf(s0), rope = 0xbfa97e, yAt = (xx) => inner(Math.max(0, Math.min(1, xx / L + 0.5)), 0)[1];
-      K.tube([V(x + 0.12, yAt(x + 0.12) - 0.03, 0), V(x + 0.1, yAt(x + 0.1) + 0.03, 0.03), V(x - 0.02, yAt(x - 0.02) + 0.022, 0.05), V(x - 0.14, yAt(x - 0.14) + 0.02, 0)], 0.012, rope, 8, 4);
-      for (let i = 0; i < 2; i++) { const g = new THREE.TorusGeometry(0.09 - i * 0.02, 0.012, 4, 12); g.rotateX(Math.PI / 2); g.translate(x - 0.2, yAt(x - 0.2) + 0.014 + i * 0.022, 0); K.add(g, rope); } }
+    { const s0 = 0.93, x = xOf(s0), rope = 0x8a7652, yAt = (xx) => inner(Math.max(0, Math.min(1, xx / L + 0.5)), 0)[1];
+      /* hemp, not a pale stick (owner, 9 December 2026, of a straight lead with a hooked end: "what is this in the boat"): a short, thin, sagging lead from the hole,
+         then a coil of three loose turns that stands up off the deck so it reads as rope from a few metres */
+      const cx = x - 0.24, lead = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8, xx = x + 0.1 - u * 0.25, zz = 0.035 * Math.sin(u * Math.PI); lead.push(V(xx, yAt(xx) + 0.008 + 0.012 * Math.sin(u * Math.PI) - (i === 0 ? 0.02 : 0), zz)); }
+      K.tube(lead, 0.008, rope, 16, 5);
+      for (let i = 0; i < 3; i++) { const g = new THREE.TorusGeometry(0.075 - i * 0.012, 0.009, 5, 18); g.rotateX(Math.PI / 2); g.translate(cx + i * 0.006, yAt(cx) + 0.01 + i * 0.016, i * 0.004); K.add(g, rope); } }
   }
   if (seats.length || o.gear !== false) { const gear = K.mesh('canoeGear'); group.add(gear); }   /* nothing to merge in a bare canoe (no seats, no gear) */
   /* seatBoxes: each seat board as a box in the canoe's own frame [x0, y0, z0, x1, y1, z1] (engine/audit-crew.js checks legs against them) */

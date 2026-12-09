@@ -1,0 +1,772 @@
+[
+ {
+  "key": "Mass Clarence|Good day, Kemoy. Sit with me. Mind the pool.",
+  "who": "Mass Clarence",
+  "text": "Good day, Kemoy. Sit with me. Mind the pool.",
+  "spoken": "Good day, Kemoy. Sit with me. Mind the pool.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-bc9ea953"
+ },
+ {
+  "key": "Mass Clarence|Noon does that here. The whole river holds its breath.",
+  "who": "Mass Clarence",
+  "text": "Noon does that here. The whole river holds its breath.",
+  "spoken": "Noon does that here. The whole river holds its breath.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-356a4cd2"
+ },
+ {
+  "key": "Mass Clarence|Old people say a golden table sleeps down there.",
+  "who": "Mass Clarence",
+  "text": "Old people say a golden table sleeps down there.",
+  "spoken": "Old people say a golden table sleeps down there.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-7d5ea2b9"
+ },
+ {
+  "key": "Mass Clarence|That is the tale. I have fished here sixty years.",
+  "who": "Mass Clarence",
+  "text": "That is the tale. I have fished here sixty years.",
+  "spoken": "That is the tale. I have fished here sixty years.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-1d4d251a"
+ },
+ {
+  "key": "Mass Clarence|I have caught plenty of fish. No table yet.",
+  "who": "Mass Clarence",
+  "text": "I have caught plenty of fish. No table yet.",
+  "spoken": "I have caught plenty of fish. No table yet.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-8028d377"
+ },
+ {
+  "key": "Shanice|Did you see it? A gold shape under the water!",
+  "who": "Shanice",
+  "text": "Did you see it? A gold shape under the water!",
+  "spoken": "Did you see it? A gold shape under the water!",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "excited",
+  "speed": 1.09,
+  "stem": "c-c762b424"
+ },
+ {
+  "key": "Shanice|Is the table story true?",
+  "who": "Shanice",
+  "text": "Is the table story true?",
+  "spoken": "Is the table story true?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1.04,
+  "stem": "c-eef6f55c"
+ },
+ {
+  "key": "Shanice|Then we ask everyone who tells it.",
+  "who": "Shanice",
+  "text": "Then we ask everyone who tells it.",
+  "spoken": "Then we ask everyone who tells it.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-a57e43d4"
+ },
+ {
+  "key": "Mass Clarence|The Rio Cobre tale is the one I know.",
+  "who": "Mass Clarence",
+  "text": "The Rio Cobre tale is the one I know.",
+  "spoken": "The Rio Cobre tale is the one I know.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-6c1f2cc9"
+ },
+ {
+  "key": "Mass Clarence|A planter pulled with oxen, they say. Twelve yoke.",
+  "who": "Mass Clarence",
+  "text": "A planter pulled with oxen, they say. Twelve yoke.",
+  "spoken": "A planter pulled with oxen, they say. Twelve yoke.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-6bb7d1c1"
+ },
+ {
+  "key": "Mass Clarence|Ask Mass Rupert. He keeps oxen.",
+  "who": "Mass Clarence",
+  "text": "Ask Mass Rupert. He keeps oxen.",
+  "spoken": "Ask Mass Rupert. He keeps oxen.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-9fe67c2b"
+ },
+ {
+  "key": "Mass Clarence|A man learns it best with his hands.",
+  "who": "Mass Clarence",
+  "text": "A man learns it best with his hands.",
+  "spoken": "A man learns it best with his hands.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-6fe097f2"
+ },
+ {
+  "key": "Mass Rupert|Clarence sent you about the golden table.",
+  "who": "Mass Rupert",
+  "text": "Clarence sent you about the golden table.",
+  "spoken": "Clarence sent you about the golden table.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-3199b05f"
+ },
+ {
+  "key": "Mass Rupert|Here is the Rio Cobre tale, as I heard it.",
+  "who": "Mass Rupert",
+  "text": "Here is the Rio Cobre tale, as I heard it.",
+  "spoken": "Here is the Rio Cobre tale, as I heard it.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-6a732e3b"
+ },
+ {
+  "key": "Mass Rupert|A planter wanted that table. He brought twelve yoke of oxen.",
+  "who": "Mass Rupert",
+  "text": "A planter wanted that table. He brought twelve yoke of oxen.",
+  "spoken": "A planter wanted that table. He brought twelve yoke of oxen.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-c0204011"
+ },
+ {
+  "key": "Mass Rupert|A wooden bar across two necks. A pair pulls as one.",
+  "who": "Mass Rupert",
+  "text": "A wooden bar across two necks. A pair pulls as one.",
+  "spoken": "A wooden bar across two necks. A pair pulls as one.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-522909dc"
+ },
+ {
+  "key": "Mass Rupert|Look at that one on the trestle.",
+  "who": "Mass Rupert",
+  "text": "Look at that one on the trestle.",
+  "spoken": "Look at that one on the trestle.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-21738a21"
+ },
+ {
+  "key": "Mass Rupert|Now you know. One yoke is a pair.",
+  "who": "Mass Rupert",
+  "text": "Now you know. One yoke is a pair.",
+  "spoken": "Now you know. One yoke is a pair.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-3ee7fb65"
+ },
+ {
+  "key": "Mass Rupert|Twelve yoke is twenty four animals, and a long chain.",
+  "who": "Mass Rupert",
+  "text": "Twelve yoke is twenty four animals, and a long chain.",
+  "spoken": "Twelve yoke is twenty four animals, and a long chain.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-81366502"
+ },
+ {
+  "key": "Mass Rupert|Some tell it as twenty four steers. The same count.",
+  "who": "Mass Rupert",
+  "text": "Some tell it as twenty four steers. The same count.",
+  "spoken": "Some tell it as twenty four steers. The same count.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-981dd5e3"
+ },
+ {
+  "key": "Mass Rupert|But hear me. I never saw this. My grandfather told it.",
+  "who": "Mass Rupert",
+  "text": "But hear me. I never saw this. My grandfather told it.",
+  "spoken": "But hear me. I never saw this. My grandfather told it.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-150595af"
+ },
+ {
+  "key": "Mass Rupert|For the Lucea tale, see Miss Pearl. She tells it at night.",
+  "who": "Mass Rupert",
+  "text": "For the Lucea tale, see Miss Pearl. She tells it at night.",
+  "spoken": "For the Loo-SEE tale, see Miss Pearl. She tells it at night.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-d49a1a0c"
+ },
+ {
+  "key": "Miss Pearl|Come, sit by the fire. Mind the lamp.",
+  "who": "Miss Pearl",
+  "text": "Come, sit by the fire. Mind the lamp.",
+  "spoken": "Come, sit by the fire. Mind the lamp.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-efd8c46c"
+ },
+ {
+  "key": "Miss Pearl|Lucea has a blue hole, they say. This tale is the oldest.",
+  "who": "Miss Pearl",
+  "text": "Lucea has a blue hole, they say. This tale is the oldest.",
+  "spoken": "Loo-SEE has a blue hole, they say. This tale is the oldest.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-6d2c2270"
+ },
+ {
+  "key": "Miss Pearl|Spaniards sank a table of gold there. Or so it is told.",
+  "who": "Miss Pearl",
+  "text": "Spaniards sank a table of gold there. Or so it is told.",
+  "spoken": "Spaniards sank a table of gold there. Or so it is told.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-8fa64b23"
+ },
+ {
+  "key": "Miss Pearl|A man was left to guard it. His ghost keeps watch.",
+  "who": "Miss Pearl",
+  "text": "A man was left to guard it. His ghost keeps watch.",
+  "spoken": "A man was left to guard it. His ghost keeps watch.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-245a53e3"
+ },
+ {
+  "key": "Miss Pearl|Bring the lantern from the rock. Hang it on the post.",
+  "who": "Miss Pearl",
+  "text": "Bring the lantern from the rock. Hang it on the post.",
+  "spoken": "Bring the lantern from the rock. Hang it on the post.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-808e88e7"
+ },
+ {
+  "key": "Miss Pearl|That is the Lucea tale. The oldest we can read.",
+  "who": "Miss Pearl",
+  "text": "That is the Lucea tale. The oldest we can read.",
+  "spoken": "That is the Loo-SEE tale. The oldest we can read.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-801f6902"
+ },
+ {
+  "key": "Miss Pearl|A man wrote it down in 1894. A lady quoted him later.",
+  "who": "Miss Pearl",
+  "text": "A man wrote it down in 1894. A lady quoted him later.",
+  "spoken": "A man wrote it down in eighteen ninety-four. A lady quoted him later.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-d6469929"
+ },
+ {
+  "key": "Miss Pearl|No planter in it. No oxen but one pair.",
+  "who": "Miss Pearl",
+  "text": "No planter in it. No oxen but one pair.",
+  "spoken": "No planter in it. No oxen but one pair.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-4ac59632"
+ },
+ {
+  "key": "Miss Pearl|The tale changed as it travelled.",
+  "who": "Miss Pearl",
+  "text": "The tale changed as it travelled.",
+  "spoken": "The tale changed as it travelled.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-d3ccae64"
+ },
+ {
+  "key": "Miss Pearl|Nobody knows when.",
+  "who": "Miss Pearl",
+  "text": "Nobody knows when.",
+  "spoken": "Nobody knows when.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-176b8f65"
+ },
+ {
+  "key": "Shanice|So there are two tales? Lucea, and the Rio Cobre?",
+  "who": "Shanice",
+  "text": "So there are two tales? Lucea, and the Rio Cobre?",
+  "spoken": "So there are two tales? Loo-SEE, and the Rio Cobre?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1.04,
+  "stem": "c-730bee0b"
+ },
+ {
+  "key": "Shanice|Which one is right?",
+  "who": "Shanice",
+  "text": "Which one is right?",
+  "spoken": "Which one is right?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1.04,
+  "stem": "c-38cc6f9e"
+ },
+ {
+  "key": "Shanice|Then let us hear the Rio Cobre one, properly.",
+  "who": "Shanice",
+  "text": "Then let us hear the Rio Cobre one, properly.",
+  "spoken": "Then let us hear the Rio Cobre one, properly.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-a265b939"
+ },
+ {
+  "key": "The ox-man|Twelve yoke, as the tale tells it.",
+  "who": "The ox-man",
+  "text": "Twelve yoke, as the tale tells it.",
+  "spoken": "Twelve yoke, as the tale tells it.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-2aaa7248"
+ },
+ {
+  "key": "The ox-man|Steady them. Noon is near.",
+  "who": "The ox-man",
+  "text": "Steady them. Noon is near.",
+  "spoken": "Steady them. Noon is near.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-8b1a7523"
+ },
+ {
+  "key": "The ox-man|Oxen dislike deep water. So do I.",
+  "who": "The ox-man",
+  "text": "Oxen dislike deep water. So do I.",
+  "spoken": "Oxen dislike deep water. So do I.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-0363d571"
+ },
+ {
+  "key": "The ox-man|The chain is long, and the irons are heavy.",
+  "who": "The ox-man",
+  "text": "The chain is long, and the irons are heavy.",
+  "spoken": "The chain is long, and the irons are heavy.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-4533a6b9"
+ },
+ {
+  "key": "Mass Rupert|That is how it is told. The table sinks, oxen and all.",
+  "who": "Mass Rupert",
+  "text": "That is how it is told. The table sinks, oxen and all.",
+  "spoken": "That is how it is told. The table sinks, oxen and all.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-3f075e57"
+ },
+ {
+  "key": "Mass Rupert|I do not believe the oxen part. Where is the proof?",
+  "who": "Mass Rupert",
+  "text": "I do not believe the oxen part. Where is the proof?",
+  "spoken": "I do not believe the oxen part. Where is the proof?",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "curious",
+  "speed": 0.98,
+  "stem": "c-f408285f"
+ },
+ {
+  "key": "Mass Rupert|No paper says anyone drowned. The old people just tell it.",
+  "who": "Mass Rupert",
+  "text": "No paper says anyone drowned. The old people just tell it.",
+  "spoken": "No paper says anyone drowned. The old people just tell it.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-6420dc65"
+ },
+ {
+  "key": "Mass Rupert|A tale needs no proof to travel.",
+  "who": "Mass Rupert",
+  "text": "A tale needs no proof to travel.",
+  "spoken": "A tale needs no proof to travel.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-d20cb95d"
+ },
+ {
+  "key": "Mass Rupert|Go to the library. Miss Hyacinth keeps the old books.",
+  "who": "Mass Rupert",
+  "text": "Go to the library. Miss Hyacinth keeps the old books.",
+  "spoken": "Go to the library. Miss Hyacinth keeps the old books.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-30103474"
+ },
+ {
+  "key": "Miss Hyacinth|Welcome. You want the golden table?",
+  "who": "Miss Hyacinth",
+  "text": "Welcome. You want the golden table?",
+  "spoken": "Welcome. You want the golden table?",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "curious",
+  "speed": 0.94,
+  "stem": "c-7a7e2ac8"
+ },
+ {
+  "key": "Miss Hyacinth|Everyone asks, sooner or later.",
+  "who": "Miss Hyacinth",
+  "text": "Everyone asks, sooner or later.",
+  "spoken": "Everyone asks, sooner or later.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-a774e41f"
+ },
+ {
+  "key": "Miss Hyacinth|The oldest version we can read is in this book.",
+  "who": "Miss Hyacinth",
+  "text": "The oldest version we can read is in this book.",
+  "spoken": "The oldest version we can read is in this book.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-69122690"
+ },
+ {
+  "key": "Miss Hyacinth|Black Roadways, by Martha Beckwith, 1929.",
+  "who": "Miss Hyacinth",
+  "text": "Black Roadways, by Martha Beckwith, 1929.",
+  "spoken": "Black Roadways, by Martha Beckwith, nineteen twenty-nine.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1df2418f"
+ },
+ {
+  "key": "Miss Hyacinth|Carry it with both hands. Lay it on the reading table.",
+  "who": "Miss Hyacinth",
+  "text": "Carry it with both hands. Lay it on the reading table.",
+  "spoken": "Carry it with both hands. Lay it on the reading table.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1b1262d7"
+ },
+ {
+  "key": "Miss Hyacinth|Beckwith took it from Banbury. His book is from 1894.",
+  "who": "Miss Hyacinth",
+  "text": "Beckwith took it from Banbury. His book is from 1894.",
+  "spoken": "Beckwith took it from Banbury. His book is from eighteen ninety-four.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-db1cd2c8"
+ },
+ {
+  "key": "Miss Hyacinth|I cannot find Banbury's book online. That is a gap.",
+  "who": "Miss Hyacinth",
+  "text": "I cannot find Banbury's book online. That is a gap.",
+  "spoken": "I cannot find Banbury's book online. That is a gap.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-cfe82b16"
+ },
+ {
+  "key": "Miss Hyacinth|Clinton Black wrote of it in 1952. We cannot read that either.",
+  "who": "Miss Hyacinth",
+  "text": "Clinton Black wrote of it in 1952. We cannot read that either.",
+  "spoken": "Clinton Black wrote of it in nineteen fifty-two. We cannot read that either.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1c42add1"
+ },
+ {
+  "key": "Miss Hyacinth|So we know what the oldest page says. Not where it began.",
+  "who": "Miss Hyacinth",
+  "text": "So we know what the oldest page says. Not where it began.",
+  "spoken": "So we know what the oldest page says. Not where it began.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-e6a7eb38"
+ },
+ {
+  "key": "Miss Hyacinth|Go back to the pool. It is nearly noon.",
+  "who": "Miss Hyacinth",
+  "text": "Go back to the pool. It is nearly noon.",
+  "spoken": "Go back to the pool. It is nearly noon.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-08024d89"
+ },
+ {
+  "key": "Mass Clarence|You are back. Nearly noon.",
+  "who": "Mass Clarence",
+  "text": "You are back. Nearly noon.",
+  "spoken": "You are back. Nearly noon.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-6bcdbf47"
+ },
+ {
+  "key": "Mass Clarence|Did the books say the table is real?",
+  "who": "Mass Clarence",
+  "text": "Did the books say the table is real?",
+  "spoken": "Did the books say the table is real?",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "curious",
+  "speed": 0.95,
+  "stem": "c-c4574368"
+ },
+ {
+  "key": "Mass Clarence|That is what I always said.",
+  "who": "Mass Clarence",
+  "text": "That is what I always said.",
+  "spoken": "That is what I always said.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-cbb6d52a"
+ },
+ {
+  "key": "Mass Clarence|Sit, boy. Watch the water with me.",
+  "who": "Mass Clarence",
+  "text": "Sit, boy. Watch the water with me.",
+  "spoken": "Sit, boy. Watch the water with me.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-f6040a52"
+ },
+ {
+  "key": "Shanice|I want to see it again!",
+  "who": "Shanice",
+  "text": "I want to see it again!",
+  "spoken": "I want to see it again!",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "excited",
+  "speed": 1.09,
+  "stem": "c-122985e1"
+ },
+ {
+  "key": "Shanice|If I see gold, I will shout.",
+  "who": "Shanice",
+  "text": "If I see gold, I will shout.",
+  "spoken": "If I see gold, I will shout.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-f8203882"
+ },
+ {
+  "key": "Shanice|But maybe it is only the sun.",
+  "who": "Shanice",
+  "text": "But maybe it is only the sun.",
+  "spoken": "But maybe it is only the sun.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-bcc6f569"
+ },
+ {
+  "key": "Shanice|Either way, I like the tale.",
+  "who": "Shanice",
+  "text": "Either way, I like the tale.",
+  "spoken": "Either way, I like the tale.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-a830290f"
+ },
+ {
+  "key": "Mass Clarence|Gold or sun, the pool is lovely.",
+  "who": "Mass Clarence",
+  "text": "Gold or sun, the pool is lovely.",
+  "spoken": "Gold or sun, the pool is lovely.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-117ad2e7"
+ },
+ {
+  "key": "Mass Clarence|A tale is a gift. Pass it on. Say who told you.",
+  "who": "Mass Clarence",
+  "text": "A tale is a gift. Pass it on. Say who told you.",
+  "spoken": "A tale is a gift. Pass it on. Say who told you.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-2c4681bb"
+ },
+ {
+  "key": "Mass Clarence|Good. Now, who will you tell?",
+  "who": "Mass Clarence",
+  "text": "Good. Now, who will you tell?",
+  "spoken": "Good. Now, who will you tell?",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "curious",
+  "speed": 0.95,
+  "stem": "c-d0d73d6e"
+ },
+ {
+  "key": "Mass Clarence|Quiet, now. The fish listen.",
+  "who": "Mass Clarence",
+  "text": "Quiet, now. The fish listen.",
+  "spoken": "Quiet, now. The fish listen.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "neutral",
+  "speed": 0.9,
+  "stem": "c-1e63d914"
+ },
+ {
+  "key": "Mass Clarence|Sixty years on this river.",
+  "who": "Mass Clarence",
+  "text": "Sixty years on this river.",
+  "spoken": "Sixty years on this river.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-438d1fc2"
+ },
+ {
+  "key": "Shanice|Is it true? Is it?",
+  "who": "Shanice",
+  "text": "Is it true? Is it?",
+  "spoken": "Is it true? Is it?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1.04,
+  "stem": "c-2fd04c87"
+ },
+ {
+  "key": "Shanice|I saw gold. I really did.",
+  "who": "Shanice",
+  "text": "I saw gold. I really did.",
+  "spoken": "I saw gold. I really did.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "excited",
+  "speed": 1.09,
+  "stem": "c-3589979f"
+ },
+ {
+  "key": "Mass Rupert|Steady, now.",
+  "who": "Mass Rupert",
+  "text": "Steady, now.",
+  "spoken": "Steady, now.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-94b1c500"
+ },
+ {
+  "key": "Mass Rupert|An ox is patient. Be like an ox.",
+  "who": "Mass Rupert",
+  "text": "An ox is patient. Be like an ox.",
+  "spoken": "An ox is patient. Be like an ox.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-8c7fd191"
+ },
+ {
+  "key": "Miss Pearl|Mind the lamp.",
+  "who": "Miss Pearl",
+  "text": "Mind the lamp.",
+  "spoken": "Mind the lamp.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1159b95d"
+ },
+ {
+  "key": "Miss Pearl|Sit close. The night is long.",
+  "who": "Miss Pearl",
+  "text": "Sit close. The night is long.",
+  "spoken": "Sit close. The night is long.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-1bd41305"
+ },
+ {
+  "key": "The ox-man|Steady.",
+  "who": "The ox-man",
+  "text": "Steady.",
+  "spoken": "Steady.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-a1c56467"
+ },
+ {
+  "key": "The ox-man|Hold them, hold them.",
+  "who": "The ox-man",
+  "text": "Hold them, hold them.",
+  "spoken": "Hold them, hold them.",
+  "voice": "824d2503-1dd4-4661-b657-8bc73d2fb274",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-fef2df29"
+ },
+ {
+  "key": "Miss Hyacinth|Hush. Others are reading.",
+  "who": "Miss Hyacinth",
+  "text": "Hush. Others are reading.",
+  "spoken": "Hush. Others are reading.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "neutral",
+  "speed": 0.89,
+  "stem": "c-2f271ff2"
+ },
+ {
+  "key": "Miss Hyacinth|Handle the pages gently.",
+  "who": "Miss Hyacinth",
+  "text": "Handle the pages gently.",
+  "spoken": "Handle the pages gently.",
+  "voice": "8a0755f0-e939-4228-bf16-81d141498320",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-1ea02210"
+ }
+]
