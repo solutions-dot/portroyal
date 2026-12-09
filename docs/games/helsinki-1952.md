@@ -4,6 +4,8 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 **Status (2 December 2026): research and design only. No code, folder or menu card yet.** Build it in `games/_helsinki-1952/` (the leading `_` keeps it off the deploy, `docs/NEW_GAME.md` step 3).
 
+**Update (9 December 2026):** the owner asked for the same story with a different look: the stadium, the track and the training, in places that do not repeat. The plan for that is `docs/games/helsinki-1952/places-and-visuals.md`.
+
 ## Start here
 
 1. Read `CLAUDE.md`, `docs/STANDARD.md` and `docs/games/kendal.md` or `docs/games/windrush.md` (a real-history story with a fictional thread).
