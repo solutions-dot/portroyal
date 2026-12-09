@@ -204,10 +204,13 @@ export function breastwork(len = 18, h = 1.3) {
       const [px, py] = prof[i], top = py / h, lump = (rb() - 0.5) * 0.3 * (i > 0 && i < prof.length - 1 ? 1 : 0.2) + 0.08 * wob(z * 1.3, i);
       const crest = i === 4 || i === 5;   /* the crest stays level: the casks and fascines stand on it */
       pos.push(px + lean * top + lump, crest ? py : Math.max(0, py * (1 - slump * top) + lump * 0.5), z);
-      uv.push(i * 0.9, z / 3);
+      uv.push(px / 2.6, z / 2.6);   /* the earth photograph in metres along both ways, so it is not stretched into streaks */
       const damp = 1 - top, dry = top * top, n = 0.9 + 0.2 * Math.sin(z * 2.3 + i * 1.7);
-      const grassy = Math.max(0, wob(z * 1.1, i * 0.5)) * damp * 0.9;
-      col.push(1.35 * n * (0.82 - 0.2 * damp + 0.2 * dry - 0.22 * grassy), 1.35 * n * (0.78 - 0.22 * damp + 0.18 * dry + 0.02 * grassy), 1.35 * n * (0.72 - 0.2 * damp + 0.12 * dry - 0.3 * grassy));
+      const grassy = Math.max(0, wob(z * 1.1, i * 0.5) + 0.25) * damp * 1.1;
+      /* big soft patches (pale dry sand, dark damp clay) and the bands where one spade of soil was thrown on another, so the bank reads from far away as dug earth */
+      const patch = Math.sin(z * 0.9 + px * 2.1) * Math.sin(z * 0.37 - px * 1.3 + 1.1), band = 0.07 * Math.sin(py * 13 + z * 0.8 + px);
+      const pale = Math.max(0, patch) * 0.34, dark = Math.max(0, -patch) * 0.3;
+      col.push(1.35 * n * (0.82 - 0.2 * damp + 0.2 * dry - 0.34 * grassy + pale - dark + band), 1.35 * n * (0.78 - 0.22 * damp + 0.18 * dry + 0.12 * grassy + pale * 0.92 - dark + band), 1.35 * n * (0.72 - 0.2 * damp + 0.12 * dry - 0.4 * grassy + pale * 0.75 - dark * 1.1 + band));
     }
   }
   for (let j = 0; j < NZ; j++) for (let i = 0; i < prof.length - 1; i++) { const a = j * prof.length + i, b = a + prof.length; idx.push(a, a + 1, b, a + 1, b + 1, b); }
@@ -217,11 +220,11 @@ export function breastwork(len = 18, h = 1.3) {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   /* close the ends so the bank is a solid when seen from the side */
-  const cap = (j, flip) => { const base = pos.length / 3; for (let i = 0; i < prof.length; i++) { pos.push(pos[(j * prof.length + i) * 3], pos[(j * prof.length + i) * 3 + 1], pos[(j * prof.length + i) * 3 + 2]); col.push(0.55, 0.5, 0.42); uv.push(i, 0); } for (let i = 1; i < prof.length - 1; i++) flip ? idx.push(base, base + i + 1, base + i) : idx.push(base, base + i, base + i + 1); };
+  const cap = (j, flip) => { const base = pos.length / 3; for (let i = 0; i < prof.length; i++) { pos.push(pos[(j * prof.length + i) * 3], pos[(j * prof.length + i) * 3 + 1], pos[(j * prof.length + i) * 3 + 2]); col.push(1.0, 0.9, 0.76); uv.push(prof[i][0] / 2.6, prof[i][1] / 2.6); }   /* the cut end of the bank shows the same earth */ for (let i = 1; i < prof.length - 1; i++) flip ? idx.push(base, base + i + 1, base + i) : idx.push(base, base + i, base + i + 1); };
   cap(0, false); cap(NZ, true);
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
   geo.computeVertexNormals();
-  const earth = new THREE.MeshStandardMaterial({ map: groundTex("dirt", [Math.max(2, len / 3), 1], [158, 112, 78]), vertexColors: true, roughness: 1 });
+  const earth = new THREE.MeshStandardMaterial({ map: groundTex("dirt", [1, 1], [158, 112, 78]), vertexColors: true, roughness: 1 });
   mesh(geo, earth, 0, 0, 0, g);
   /* sods and tufts of dry grass on the crest, and a few stones */
   const rr = rng(Math.round(len) + 9), tuftGeo = [];
@@ -229,6 +232,32 @@ export function breastwork(len = 18, h = 1.3) {
     const t = new THREE.ConeGeometry(0.045, 0.22 + rr() * 0.12, 4); t.translate((rr() - 0.5) * 0.5, h + 0.11, (rr() - 0.5) * len); t.rotateZ((rr() - 0.5) * 0.4); tuftGeo.push(t);
   }
   mesh(mergeGeometries(tuftGeo, false), solid(0xa59a5c, 1), 0, 0, 0, g);
+  /* dry grass and stones growing and lying on the slopes of the bank (the profile gives the ground height at each side) */
+  {
+    const slope = (x) => { for (let i = 0; i < prof.length - 1; i++) { const [x0, y0] = prof[i], [x1, y1] = prof[i + 1]; if (x >= x0 && x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0); } return 0; };
+    const gr = [], st = [], r2 = rng(Math.round(len * 7) + 21);
+    for (let i = 0; i < Math.round(len * 7); i++) {
+      const x = (r2() < 0.5 ? -1 : 1) * (0.62 + r2() * 1.1), z = (r2() - 0.5) * len, y = slope(Math.max(-1.78, Math.min(1.78, x)));
+      for (let b = 0; b < 4; b++) {   /* a tuft: four thin blades leaning out */
+        const hb = 0.16 + r2() * 0.2, t = new THREE.ConeGeometry(0.018, hb, 3); t.translate(0, hb / 2, 0); t.rotateZ((r2() - 0.5) * 0.9); t.rotateX((r2() - 0.5) * 0.9); t.translate(x + (r2() - 0.5) * 0.06, y - 0.01, z + (r2() - 0.5) * 0.06); gr.push(t);
+      }
+    }
+    for (let i = 0; i < Math.round(len * 3.5); i++) {
+      const x = (r2() < 0.5 ? -1 : 1) * (0.5 + r2() * 1.25), z = (r2() - 0.5) * len, y = slope(Math.max(-1.78, Math.min(1.78, x))), sz = 0.07 + r2() * 0.1;
+      const t = new THREE.DodecahedronGeometry(sz, 0); t.scale(1, 0.6, 1.1); t.rotateY(r2() * 6); t.translate(x, y + sz * 0.15, z); st.push(t);
+    }
+    const tg = mesh(mergeGeometries(gr, false), solid(0x8c9a4c, 1), 0, 0, 0, g), sg = mesh(mergeGeometries(st, false), solid(0x8d8171, 1), 0, 0, 0, g);
+    tg.userData.noAudit = true; sg.userData.noAudit = true;
+  }
+  /* spades stuck in the crest between the casks: the men dug this in a hurry */
+  {
+    const nsp = Math.max(1, Math.round(len / 6)), pole = solid(0x7a5a36, 0.9);
+    for (let i = 0; i < nsp; i++) {
+      const z = -len / 2 + ((i + 0.5) * len) / nsp + 0.62, sp = grp(g);
+      sp.position.set(-0.34, h - 0.1, z); sp.rotation.z = 0.12; sp.userData.rests = true;
+      cyl(0.022, 0.022, 1.05, pole, 0, 0.55, 0, sp, 6); box(0.2, 0.24, 0.02, W.WM.iron, 0, 0.1, 0, sp); box(0.14, 0.04, 0.04, pole, 0, 1.08, 0, sp);
+    }
+  }
   const cask = solid(0x6b5236, 0.95),
     hoop = W.WM.iron;
   const n = Math.max(2, Math.round(len / 1.25));

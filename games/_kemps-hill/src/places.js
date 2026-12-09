@@ -192,14 +192,16 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /* a plain stand-in figure far away: a dark coat, a hat and a musket on the shoulder. Only for the look through the loophole and the far columns; real bodies do the close work. */
 function farMen(n = 12, cols = 3) {
   const g = grp(),
-    coat = solid(0x3a3630, 1),
-    hat = solid(0x1e1c18, 1),
+    coat = solid(0x6c5c42, 1),                                   /* a brown coat like the militia bodies' (tk_militia), light enough to read at a distance */
+    hat = solid(0x2a241c, 1),
+    sock = solid(0xcfc6ae, 1),                                   /* pale stockings */
     skin = solid(0x8a6a50, 1),
     gun = solid(0x2a2018, 1);
   for (let i = 0; i < n; i++) {
     const m = grp();
     cyl(0.2, 0.17, 0.75, coat, 0, 1.15, 0, m, 8);
-    cyl(0.13, 0.12, 0.8, coat, 0, 0.4, 0, m, 6);
+    cyl(0.13, 0.12, 0.8, sock, 0, 0.4, 0, m, 6);
+    cyl(0.19, 0.2, 0.34, coat, 0, 0.88, 0, m, 8);
     mesh(new THREE.SphereGeometry(0.12, 8, 6), skin, 0, 1.68, 0, m);
     cyl(0.17, 0.2, 0.1, hat, 0, 1.8, 0, m, 8);
     cyl(0.016, 0.016, 1.3, gun, 0.22, 1.3, 0.05, m, 4).rotation.z = 0.15;
@@ -436,9 +438,10 @@ function yard() {
     x.fillStyle = "#1a120c";
     x.fillRect(0, 0, W, H);
     for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? "#241810" : "#1e140e"; x.fillRect(0, i * 58, W, 3); }
-    x.clearRect(W / 2 - 70, H / 2 - 20, 140, 40);
+    x.clearRect(W / 2 - 56, H / 2 - 13, 112, 26);
   });
-  const mask = mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: maskTex, transparent: true, depthWrite: false }), 4.1, 1.7, -3.45, Q.group);
+  /* the board stands half a metre in front of the lens (the look's camera is at z -3.3, looking along +z), seen from behind, so it is double sided; the slit is narrow, like a loophole */
+  const mask = mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: maskTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 4.1, 1.7, -2.75, Q.group);
   mask.visible = false;
   mask.renderOrder = 5;
   mask.userData.noBatch = true;
@@ -452,7 +455,7 @@ function yard() {
     const k = K(seen);
     mask.visible = k > 0.02 && k < 0.98;
     column.visible = mask.visible;
-    column.position.set(ROAD_X - 8 + k * 2, HY(ROAD_X - 8, 46 - k * 22), 46 - k * 22);
+    column.position.set(ROAD_X - 8 + k * 2, HY(ROAD_X - 8, 46 - k * 30), 46 - k * 30);   /* they come near enough to see their coats and muskets */
   };
   /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
      slides away. No name is written: no list from Mr Hubbard's land is known (docs/games/kemps-hill/looks.md). */
@@ -951,7 +954,7 @@ function hill() {
   solid1(Q, bench(), 3.2, -1.8, 1.9, 0.6);
   solid1(Q, barrel(), 7.8, 0.6, 0.7, 0.7);
   /* the camp: three huts of wattle and a small fire at the west of the summit */
-  for (const [x, z, sd, ry] of [[-9.8, -3.8, 4, 0.6], [-9.4, 2.6, 5, 1.2], [-5.4, -7.2, 6, 0.1]]) solid1(Q, wattleHouse(4.0, 3.2, { seed: sd }), x, z, 4.0, 3.2, ry);
+  for (const [x, z, sd, ry] of [[-9.8, -3.8, 4, 0.6], [-15.5, 1.0, 5, 1.2], [-5.4, -7.2, 6, 0.1]]) solid1(Q, wattleHouse(4.0, 3.2, { seed: sd }), x, z, 4.0, 3.2, ry);
   const cf = hearthFire({ s: 1.2 });
   cf.position.set(-6.2, 0.02, -1.4);
   cf.userData.noBatch = true;
