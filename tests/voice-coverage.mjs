@@ -9,7 +9,11 @@ import { coverage } from '../tools/audio/coverage.mjs';
 
 const games = fs.readdirSync('games').filter((g) => !g.startsWith('_') && fs.existsSync(`games/${g}/site/voices/index.json`));
 
-for (const g of games) test(`${g}: every character line has a recording`, async () => {
+/* Star Ariel's narration is recorded (9 December 2026) but its five characters are not: the owner has asked for the narrator first and will agree the cast
+   (docs/games/star-ariel/HANDOFF.md, "Voices"). Remove it from this list when the character lines are recorded. */
+const CHARACTERS_PENDING = ['star-ariel'];
+
+for (const g of games.filter((x) => !CHARACTERS_PENDING.includes(x))) test(`${g}: every character line has a recording`, async () => {
   const r = await coverage(g);
   assert.ok(r.voiced > 0, `${g}: no character line was found at all, so the check cannot see this game's lines`);
   assert.deepEqual(r.missing.map((m) => `${m.who}: "${m.text}" (${m.where})`), [], `${g}: lines with no recording; record them (docs/AUDIO.md, "Talk-again lines")`);
