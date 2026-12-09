@@ -200,7 +200,7 @@ export function createAmbient(opts = {}) {
      November 2026, "looks silly"). The old keep their own idle with a turn of the head. Someone holding something gets no cheerful idle; a game that wants one pose
      held writes fixedIdle: true. */
   function widenIdles(n, list, old) {
-    const holds = !!(n.amb.spec.prop || n.amb.spec.show || (n.m && ((n.m.userData.held || []).length || (n.props && n.props.length))));
+    const holds = !!(n.amb.spec.prop || n.amb.spec.show || (n.m && ((n.m.userData.held || []).length || (n.m.userData.grips || []).some((g) => g.holds) || (n.props && n.props.length))));
     if (!old && n.sex === 'm') list = [...new Set([...list, ...avail(n, ['IdleM', 'Idle'])])];
     const extra = avail(n, old ? ['HeadTurn'] : ['HeadTurn', 'WeightShift', ...(mood === 'lively' && !holds ? ['HappyIdle2'] : [])]);   /* WeightShift: a long, easy shift from foot to foot (Mixamo, 29 November 2026) */
     if (!extra.length) return list; const out = []; extra.forEach((e, i) => out.push(list[i % list.length], e)); return out;
@@ -505,7 +505,7 @@ export function createAmbient(opts = {}) {
       if (s.area) { const ar = s.area; if (ar[2] - ar[0] < 1.5 || ar[3] - ar[1] < 1.5) out.push(`${id}: the ${a.kind} area is too small to walk in`); }
       const named = [s.clip, ...(s.clips || []), s.walk, s.idle, s.pick, ...(s.react || []), ...(s.idles || []), ...(s.joy || []), ...(s.talks || [])].filter(Boolean);
       for (const c of named) if (!has(n, c)) out.push(`${id} asks for the clip ${c}, which this game does not ship (add it to anim-clips.json)`);
-      const holds = !!(s.prop || s.show || (n.m && ((n.m.userData.held || []).length || (n.m.userData.grips || []).some((g) => g.wrap)) || (n.props && n.props.length)));
+      const holds = !!(s.prop || s.show || (n.m && ((n.m.userData.held || []).length || (n.m.userData.grips || []).some((g) => g.wrap || g.holds)) || (n.props && n.props.length)));
       for (const c of named) if (PROP.test(c) && !holds && !(s.drop && /Walk$|^Carry$/.test(c))) out.push(`${id} plays ${c} with nothing in the hand (grip a prop, or set spec.prop)`);
       if (s.drop && s.show && !s.hand && s.takeUp !== false && !s.push && has(n, s.pick || 'PickUp')) out.push(`${id} switches its load with spec.show, so the load vanishes at the bottom of the bend and nothing is put down or taken up: build the rig with carryLoad (engine/carryload.js) and set spec.hand`);
       if (a.kind === 'sit' && !seat) out.push(`${id} sits with no seat (give spec.seat or a seatAnchor)`);

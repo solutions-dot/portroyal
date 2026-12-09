@@ -145,7 +145,7 @@ export function armMusket(body) {
   const fingers = [...closeHand(body, 'Right'), ...closeHand(body, 'Left')];
   const w = { kind: 'musket', mesh, fingers, shut: false }; body.userData.musket = w;
   const bones = new Set(ADJUST.map((n) => bone(body, n)).filter(Boolean));
-  (body.userData.grips = body.userData.grips || []).push({ reach: (b) => firingTick(b), bones });
+  (body.userData.grips = body.userData.grips || []).push({ reach: (b) => firingTick(b), bones, holds: true });   /* holds: the ambient audit counts it as something in the hand */
   return w;
 }
 export const modeOf = (body) => {
