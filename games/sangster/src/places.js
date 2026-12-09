@@ -307,7 +307,7 @@ function ministry() {
   };
   /* ---- two more clerks' desks to the south, and the filing cabinets along the west wall ---- */
   solid1(Q, O.clerkDesk(1.2, 0.7), -0.75, 1.7, 1.2, 0.7, Math.PI);
-  add(Q, O.swivelChair(), -0.75, 1.02, 0, 0);
+  add(Q, O.swivelChair(), -0.75, 0.9, 0, 0);   /* 12 cm back from the desk, so his knees go under the top, not through it */
   add(Q, O.folders(3, 5), -0.4, 1.78, 0.76, 0.3);
   add(Q, P.sheet(""), -0.85, 1.6, 0.76, 0.1);
   solid1(Q, O.clerkDesk(1.2, 0.7), -3.45, 1.7, 1.2, 0.7, Math.PI);
@@ -336,7 +336,7 @@ function ministry() {
   person(Q, "gayle", "gayle", -3.45, -3.02, 0, { kind: "sit", seat: { top: 0.46, x: -3.45, z: -3.02, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });   /* a typist: no pen in her hand, so not the Write clip */
   person(Q, "dixon", "dixon", 0.35, -2.35, face(0.35, -2.35, -0.6, -0.8), { kind: "watch", at: [-0.6, -0.8], idles: ["IdleM"], react: ["Nod", "HeadTurn"], every: [5, 9] });
   person(Q, "sangster", "sangster", 3.55, -5.0, 0, { kind: "sit", seat: { top: 0.46, x: 3.55, z: -5.0, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
-  crowd(Q, "sg_clerk63", -0.75, 1.02, 0, { kind: "sit", seat: { top: 0.46, x: -0.75, z: 1.02, ry: 0 }, clips: ["SitIdle2", "SitIdle"] });
+  crowd(Q, "sg_clerk63", -0.75, 0.9, 0, { kind: "sit", seat: { top: 0.46, x: -0.75, z: 0.9, ry: 0 }, clips: ["SitIdle2", "SitIdle"] });
   crowd(Q, "sg_clerk63", X0 + 1.05, 0.15, -Math.PI / 2, { kind: "work", clips: ["PickUp", "Idle"], work: [8, 14], rest: [3, 5], face: [X0, 0.15], react: ["HeadTurn"] });
   Q.films.ministry = filmHold(Q, []);
   Q.keepOff = [
@@ -401,7 +401,7 @@ function gordon() {
   /* ---- the Speaker's chair at the head of the chamber, the flag beside it ---- */
   const SPZ = -6.7;
   solid1(Q, O.speakerChair(), 0, SPZ, 2.0, 2.4);
-  solid1(Q, flagStand(), 1.7, -7.3, 0.4, 0.4);
+  solid1(Q, flagStand(), 1.7, -7.1, 0.4, 0.4, -Math.PI / 4);   /* turned so the flag hangs out into the room, not flat against the panelling */
   /* the Clerks' places below the Speaker: a desk and two chairs */
   const clerkT = O.clerkDesk(2.0, 0.7, 0x5a3422);
   solid1(Q, clerkT, 0, -4.4, 2.0, 0.7, 0);
@@ -447,13 +447,14 @@ function gordon() {
   for (const side of ["gov", "opp"])
     for (const st of seats[side]) {
       if (st === minister) continue;   /* he stands at his place to speak: no chair there */
+      st.x -= Math.sin(st.ry) * 0.3; st.z -= Math.cos(st.ry) * 0.3;   /* 30 cm back from the bench desk, so a member's hands and lap are under its top, not through it */
       add(Q, O.houseChair(), st.x, st.z, 0, st.ry);
       wall(Q, st.x, st.z, 0.5, 0.5);
       sitters.push(st);
     }
   /* members in their places: some seats full, some empty (a general picture; no member is named) */
   const LOOKS = ["sg_mp63a", "sg_mp63b", "sg_mp63c"];
-  const fill = [0, 2, 5, 8, 10, 13, 15, 17, 20, 23, 26, 29];   /* sitters 0 to 14 are the government side, 15 on the Opposition */
+  const fill = [4, 2, 6, 8, 10, 13, 15, 17, 20, 23, 26, 29];   /* sitters 0 and 1 are next to the Minister, kept clear for his walk to the Table; sitters 0 to 14 are the government side, 15 on the Opposition */
   fill.forEach((i, j) => {
     const st = sitters[i];
     if (!st) return;
