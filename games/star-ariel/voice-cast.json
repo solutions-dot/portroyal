@@ -410,34 +410,34 @@
   "stem": "c-c67992e6"
  },
  {
-  "key": "Mr Lawson|The report asks about the Kingston office.",
+  "key": "Mr Lawson|Bermuda told her to change to our radio.",
   "who": "Mr Lawson",
-  "text": "The report asks about the Kingston office.",
-  "spoken": "The report asks about the Kingston office.",
+  "text": "Bermuda told her to change to our radio.",
+  "spoken": "Bermuda told her to change to our radio.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-e4c9f99a"
+  "stem": "c-abafd867"
  },
  {
-  "key": "Mr Lawson|It asks why nobody checked sooner.",
+  "key": "Mr Lawson|Each of us thought the other had her.",
   "who": "Mr Lawson",
-  "text": "It asks why nobody checked sooner.",
-  "spoken": "It asks why nobody checked sooner.",
+  "text": "Each of us thought the other had her.",
+  "spoken": "Each of us thought the other had her.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-1393b730"
+  "stem": "c-3b0acd2b"
  },
  {
-  "key": "Mr Lawson|Nobody can say. That is the truth.",
+  "key": "Mr Lawson|Nobody can say. But the search began late.",
   "who": "Mr Lawson",
-  "text": "Nobody can say. That is the truth.",
-  "spoken": "Nobody can say. That is the truth.",
+  "text": "Nobody can say. But the search began late.",
+  "spoken": "Nobody can say. But the search began late.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-03c21418"
+  "stem": "c-04011c39"
  },
  {
   "key": "Dad|The airline will not carry passengers in Tudors again.",

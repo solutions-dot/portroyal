@@ -211,10 +211,10 @@ Made from the game files by `tools/audio/star-ariel-script.mjs`. Do not edit by 
 
 **Step 52: Talk to Mr Lawson.**
 
-- Mr Lawson: The report asks about the Kingston office.
-- Mr Lawson: It asks why nobody checked sooner.
+- Mr Lawson: Bermuda told her to change to our radio.
+- Mr Lawson: Each of us thought the other had her.
 - You: Would it have changed anything?
-- Mr Lawson: Nobody can say. That is the truth.
+- Mr Lawson: Nobody can say. But the search began late.
 
 **Step 53: Talk to Dad.**
 
