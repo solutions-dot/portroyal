@@ -241,16 +241,32 @@ function lapPoint(T, r, s) {   /* a point s metres round the lap from the finish
   else { const d = s - a0 - 2 * arc - a2; x = -HX + d; z = r; hx = 1; hz = 0; }
   return { x, z: z * side, yaw: Math.atan2(hx, hz * side) };
 }
-const RUN_BODIES = ['sel_crowdman66', 'sel_crowdman66_b_crowd', 'sel_crowdman66_c_crowd', 'sel_crowdman66_d_crowd', 'sel_crowdman66_crowd', 'sel_boy66', 'sel_boy66_crowd', 'aj_hines'];
+/* the runners: only bodies that can lose their hat (the full-detail ones; the merged crowd copies have it baked in), told apart by height and shirt colour. STAND-INS: the colours
+   are not sourced (the real kit of each team is still to be read from photographs, docs/games/helsinki-1952.md), and the trousers stay long until an athlete's kit is made. */
+const GOLD = 0xe3b23c, WHITE = 0xeeeeea, BLUEJ = 0x6f9aa6;
+const RUN_SPEC = [
+  { base: 'sel_crowdman66', shirt: GOLD, scale: 1.04 }, { base: 'aj_hines', shirt: WHITE, scale: 1.02 }, { base: 'sel_crowdman66', shirt: WHITE, scale: 0.99 }, { base: 'aj_hines', shirt: GOLD, scale: 1.0 },
+  { base: 'sel_crowdman66', shirt: GOLD, scale: 1.0 }, { base: 'sel_boy66', shirt: BLUEJ, scale: 0.95 }, { base: 'sel_boy66', shirt: 0xc9b86a, scale: 0.92 }, { base: 'aj_hines', shirt: GOLD, scale: 1.08 },
+  { base: 'aj_hines', shirt: WHITE, scale: 1.04 }, { base: 'sel_crowdman66', shirt: WHITE, scale: 1.03 }, { base: 'sel_boy66', shirt: 0xb86a5a, scale: 0.9 }, { base: 'sel_boy66', shirt: 0x7a8f6a, scale: 0.97 },
+];
+const RUN_BODIES = RUN_SPEC.map((r) => r.base);
 const RUNNERS = [];   /* made once the bodies are here */
+const HATS = /hat|brim/i;   /* a runner wears no hat */
+function dress(m, spec) {
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    if (HATS.test(o.name) || HATS.test((o.material && o.material.name) || '')) { o.visible = false; return; }
+    if (o.material && /^(Shirt|Collar)$/.test(o.material.name || '')) { o.material = o.material.clone(); o.material.color.set(spec.shirt); }
+  });
+}
 function makeRunners() {
   RUNNERS.length = 0;
-  RUN_BODIES.forEach((b, i) => { const m = makeBody(cloneBody(BY[b].scene)); m.scale.setScalar(b.startsWith('sel_boy') ? 0.95 : 1.02); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false }); });
+  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false }); });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
 const RACES = {
-  school: { track: 'school', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.95 - 0.004 }, { lane: 2, b: 3, f: (K) => K * 0.91 - 0.01 }] },
+  school: { track: 'school', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.95 - 0.004 }, { lane: 2, b: 10, f: (K) => K * 0.91 - 0.01 }] },
   e1948a: { track: 'wembley', runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
     { lane: 2, b: 0, f: (K) => K + 0.035 * (K < 0.5 ? sm(K / 0.5) : K < 0.7 ? 1 : 1 - 1.3 * sm((K - 0.7) / 0.3)) },
     { lane: 1, b: 7, f: (K) => K },
@@ -261,9 +277,9 @@ const RACES = {
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
   e1952: { track: 'helsinki', runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
-    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 6, 5][i], f: leg(i, 'u') })));
+    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], f: leg(i, 'u') })));
   })() },
-  home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 3, f: (K) => K * 0.94 }, { lane: 3, b: 1, f: (K) => K * 0.9 }] },
+  home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
 };
 function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
   const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
