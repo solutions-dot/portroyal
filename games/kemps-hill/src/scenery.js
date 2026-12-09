@@ -1111,7 +1111,7 @@ export function farCrowd(n = 26, w = 12, seed = 2) {
 }
 /* a low house of one storey: thick plastered walls (the old Spanish houses Long mentions) or brick, small sash windows, a door, a hip roof.
    For the north side of the square (the old court-house, the tavern, the barber's shop) and the guard-house. The front faces +z. */
-export function lowHouse(w = 8, { h = 4.2, d = 7, rgb = [222, 212, 188], brickWall = false, door = 0, doors = 1, seed = 1, piazza = false } = {}) {
+export function lowHouse(w = 8, { h = 4.2, d = 7, rgb = [222, 212, 188], brickWall = false, door = 0, doors = 1, seed = 1, piazza = false, window: makeWindow = null } = {}) {   /* window(g, x, i): a house of another period puts its own window in each bay */
   const g = grp(),
     r = rng(seed),
     n = Math.max(2, Math.floor(w / 2.4));
@@ -1126,7 +1126,8 @@ export function lowHouse(w = 8, { h = 4.2, d = 7, rgb = [222, 212, 188], brickWa
       dr.position.set(at(i), 0.3, 0.01);
       g.add(dr);
       box(1.7, 0.3, 0.6, std(T.stone([170, 164, 150], [1, 1]), 1), at(i), 0.15, 0.3, g);
-    } else sash(g, at(i), 1.9, 0.02, 0.9, 1.5, r() < 0.4);
+    } else if (makeWindow) makeWindow(g, at(i), i);
+    else sash(g, at(i), 1.9, 0.02, 0.9, 1.5, r() < 0.4);
   }
   if (piazza) {
     for (let i = 0; i <= n; i++) cyl(0.08, 0.09, h - 0.6, W.WM.wood, -w / 2 + 0.1 + (i * (w - 0.2)) / n, (h - 0.6) / 2, 2.0, g, 6);

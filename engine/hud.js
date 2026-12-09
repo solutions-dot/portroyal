@@ -18,7 +18,9 @@ if (typeof document !== 'undefined' && !document.getElementById('hudJournalCss')
    Now the caption is as wide as its words, up to the screen less a 16 px margin each side (phones: the whole width that still reads well) and never
    wider than 72rem (about 70 characters at the bar's largest type, the most an eye takes in comfortably). A line that must wrap is balanced, so it
    never leaves one word alone on the second line. The ids: #sub in the letterboxed (body.cine) state, #cinesub (Port Royal), #fightcap (Tivoli). */
-export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;box-sizing:border-box;margin-left:auto;margin-right:auto;text-wrap:balance}';
+export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{box-sizing:border-box;text-wrap:balance;overflow-wrap:break-word;white-space:normal}'
+  + 'body.cine #sub{left:0!important;right:0!important;transform:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 max(16px,calc((100vw - 72rem) / 2))!important;flex-direction:column;text-align:center}'   /* full width, edge to edge, so the line can only wrap: a game's own left:50% and translate are taken off here (owner, 9 December 2026: a long caption ran off the right edge on an iPad) */
+  + '#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;margin-left:auto;margin-right:auto}';
 if (typeof document !== 'undefined' && !document.getElementById('hudCineCaptionCss')) { const st = document.createElement('style'); st.id = 'hudCineCaptionCss'; st.textContent = CINE_CAPTION_CSS; (document.head || document.documentElement).appendChild(st); }
 /* The chapter title card, one font and one size in every game (owner, 29 November 2026: "make it bigger and a standard size across all games", "make
    headings bigger and subheadings too.. they are all the same font and size across all 16 games"): bigger than any game had it, centred. Ids: #fadeT/#fadeS, and Tivoli's #chfadeT/#chfadeS. */

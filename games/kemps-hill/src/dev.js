@@ -157,7 +157,9 @@ export async function dev(A) {
       if (!lk.view) continue;
       const st = +Object.keys(STEPS).find((k) => (STEPS[k].needs?.do || []).some((n) => (n.id || n) === id));
       A.chapterState(st); await go(st); closeAll();
+      if (lk.scope) world().reveal?.[id]?.(0.5);   /* through an eyepiece the glass itself is hidden while the look runs */
       const h = targetHidden(lk.view.p, lk.view.look, world().group);
+      if (lk.scope) world().reveal?.[id]?.(0);
       if (h) out.push("LENS look " + id + ": the view of it is blocked by " + h);
     }
     window.__RESULT = [...out, ...see, "LENS " + out.length, "AUTO END"];
@@ -175,12 +177,14 @@ export async function dev(A) {
       if (!st) continue;
       A.chapterState(st); await go(st); closeAll(); S.view = null;
       A.DIR.start(key); A.DIR.paused = true;
-      const Q = world(), all = [...Q.people, ...(Q.extras || [])], last = new Map(), worst = new Map(), dead = new Set();
+      const Q = world(), all = [...Q.people, ...(Q.extras || [])], last = new Map(), worst = new Map(), dead = new Set(), through = new Set();
       for (let t = 0; t <= FILMS[key].duration; t += 0.1) {
         A.DIR.apply(t);
         for (const n of all) {
           if (!n.m || !n.m.visible) { last.delete(n); continue; }
           if (n.amb?.gone && !dead.has(n)) { dead.add(n); out.push("NOLIFE film " + key + ": " + (n.who || n.id || "a person") + " is shown but is off the ambient stage, so its legs never move (Q.life.hide(n, false))"); }
+          if (!n.lying && Q.walls.some((w) => !(Q.id === "shore" && w[0] === 6.6 && key === "wall") && n.m.position.x > w[0] - 0.2 && n.m.position.x < w[2] + 0.2 && n.m.position.z > w[1] - 0.2 && n.m.position.z < w[3] + 0.2) && !through.has(n)) { through.add(n); out.push("THROUGH film " + key + ": " + (n.who || n.id || "a person") + " is inside a wall or solid at " + t.toFixed(1) + "s (" + n.m.position.x.toFixed(1) + ", " + n.m.position.z.toFixed(1) + ")"); }   /* walking through a bank, a house or a barrel (owner, 9 December 2026: "they are running through the structures") */
+          if (n.riding) { last.delete(n); continue; }
           const clip = n.ctl?.cur?.getClip?.().name || "", p = n.m.position, prev = last.get(n);
           last.set(n, [p.x, p.z, clip]);
           if (!prev || prev[2] !== clip) continue;
@@ -192,7 +196,7 @@ export async function dev(A) {
       for (const [n, w] of worst) out.push("SLIDE film " + key + ": " + (n.who || n.id || "a person") + " moves " + w.v.toFixed(1) + " m/s in " + w.clip + " at " + w.t.toFixed(1) + "s");
       A.DIR.stop?.();
     }
-    window.__RESULT = [...out, "SLIDE " + out.length, "AUTO END"];
+    window.__RESULT = [...out, "SLIDE " + out.length, "AUTO END"];   /* THROUGH lines count too */
     return;
   }
   if (q.get("test") === "titlewalk") {

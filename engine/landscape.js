@@ -91,7 +91,7 @@ const V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler()
 /* the engine's trees at every spot: a wood shape and a leaf shape each, a lighter tree from `far` metres on, drawn in patches that are skipped when out of view */
 export function plantTrees(parent, { kind = 'broad', h = 7, seed = 1, spots = [], tint = null, name = '', shadow = true, far = 45, cell = 70, sink = 0.15, vary = 0.14, cards = 1, opts = {} } = {}) {
   if (!spots.length) return [];
-  const P = treeParts({ kind, h, seed, cards, ...opts }), L = kind === 'bush' || kind === 'palm' ? P : treeParts({ kind, h, seed, cards: 0.3, ...opts }), nm = name || kind, out = [];
+  const P = treeParts({ kind, h, seed, cards, ...opts }), L = kind === 'bush' || kind === 'palm' ? P : treeParts({ kind, h, seed, cards: 0.3, lite: true, ...opts }), nm = name || kind, out = [];
   const place = (v) => (p, M, C) => {
     M.compose(V.set(p.x, p.y - sink * p.s, p.z), Q.setFromEuler(E.set(0, p.ry, 0)), S.set(p.s, p.s * (0.9 + p.k * 0.25), p.s));
     C.set(tint || 0xffffff).offsetHSL((p.k - 0.5) * 0.05, 0, (p.k - 0.5) * v * 2);
