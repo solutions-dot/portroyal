@@ -17,6 +17,7 @@ import { SIGNALS, CHAPTERS, chapterOf } from "./content.js";
 import { tudor, spinProps, TUDOR } from "./tudor.js";
 import { createSea } from "../../../engine/sea.js";
 import { groundTex } from "../../../engine/ground.js";
+import { LAND } from "./chart-land.js";
 import { tree, bush, palm, casuarina, poinciana } from "../../../engine/flora.js";
 import { hibiscus, croton, bougainvillea } from "../../../engine/plants.js";
 import { jalousie } from "../../../engine/house-detail.js";
@@ -123,61 +124,87 @@ function liveCanvas(w, h, draw) {
   return L;
 }
 /* ---------- the chart on the radio room's wall: Bermuda and Kingston ----------
-   A simplified map (coastlines are rough outlines, not survey data), drawn between 85 and 60 degrees west and 15 and 35 north.
-   mode "route": the track a straight line would make, the 30 degrees north line, the spot where the last message was sent (if the
-   flight had kept to the straight line; the sources give only the latitude and the time).
-   mode "search": the same chart with the area the search covered (the New York Times, 19 January 1949, put it 125 to 500 miles south west of Bermuda). */
-const LAND = {
-  florida: [[-81, 25.2], [-80, 26.8], [-80.5, 28.5], [-81.3, 30.5], [-81.5, 30.8], [-85, 30], [-83, 29], [-82.7, 27.7], [-82, 26.5]],
-  cuba: [[-85, 21.9], [-82, 23.1], [-80, 23], [-77, 21.5], [-74.2, 20.2], [-76, 19.9], [-78, 20.2], [-80, 21.8], [-82.5, 22.4], [-84.5, 21.8]],
-  hispaniola: [[-74.5, 19.8], [-72.5, 19.9], [-70, 19.7], [-68.4, 18.6], [-69.5, 18.3], [-71.4, 17.6], [-73.9, 18.1], [-74.4, 18.4]],
-  jamaica: [[-78.3, 18.4], [-77.2, 18.5], [-76.2, 18.2], [-76.3, 17.9], [-77.2, 17.8], [-78.2, 18.1]],
-  pr: [[-67.2, 18.5], [-65.6, 18.4], [-65.7, 18.0], [-67.2, 18.0]],
-};
+   Real coastlines (Natural Earth 10 m, public domain; chart-land.js) on a flat chart cut to the sea between Bermuda and Kingston: 87 to 54.6 degrees west and
+   14 to 36 north. A degree of longitude is drawn cos(25 degrees) as wide as a degree of latitude, so shapes and miles are right in the middle of the chart.
+   It is today's coastline, not a 1949 survey; there are no depths. Over it: the track a straight line would make, the 30 degrees north line, the spot where
+   the last message was sent (if the flight had kept to the straight line; the sources give only the latitude and the time).
+   mode "route": that. mode "search": the same chart with the area the search covered (the New York Times, 19 January 1949, put it 125 to 500 miles
+   south west of Bermuda). */
 const BERMUDA = [-64.77, 32.3],
   KINGSTON = [-76.79, 17.97];
 export function chartTexture(initial = "route") {
   let mode = initial;
   const L = liveCanvas(1024, 768, (x, W, H) => {
-    const px = (lon) => ((lon + 86) / 26) * W,
-      py = (lat) => H - ((lat - 14) / 22) * H;
-    x.fillStyle = "#cfe0dc";
+    const ppdLat = H / 22,
+      ppdLon = ppdLat * Math.cos((25 * Math.PI) / 180),
+      lon0 = -70.8;
+    const px = (lon) => W / 2 + (lon - lon0) * ppdLon,
+      py = (lat) => H - (lat - 14) * ppdLat;
+    const ring = (r) => {
+      x.beginPath();
+      for (let i = 0; i < r.length; i += 2) (i ? x.lineTo : x.moveTo).call(x, px(r[i]), py(r[i + 1]));
+      x.closePath();
+    };
+    /* sea, with a paler edge in the shallows round every coast */
+    const sea = x.createLinearGradient(0, 0, 0, H);
+    sea.addColorStop(0, "#bcd6dc");
+    sea.addColorStop(1, "#aecfd6");
+    x.fillStyle = sea;
     x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(60,90,100,.35)";
+    x.lineJoin = "round";
+    for (const [w, a] of [[26, 0.16], [16, 0.2], [8, 0.3]]) {
+      x.strokeStyle = `rgba(236,246,244,${a})`;
+      x.lineWidth = w;
+      for (const r of LAND) {
+        ring(r);
+        x.stroke();
+      }
+    }
+    /* graticule every 5 degrees, labelled on the margins */
     x.lineWidth = 1;
-    x.font = "16px Georgia, serif";
-    x.fillStyle = "rgba(40,70,80,.7)";
+    x.strokeStyle = "rgba(50,85,100,.38)";
+    x.font = "17px Georgia, serif";
+    x.fillStyle = "rgba(30,60,75,.9)";
     for (let lat = 15; lat <= 35; lat += 5) {
       x.beginPath();
       x.moveTo(0, py(lat));
       x.lineTo(W, py(lat));
       x.stroke();
-      x.fillText(lat + "° N", 6, py(lat) - 4);
     }
-    for (let lon = -85; lon <= 60; lon += 5) {
-      if (lon > -60) break;
+    for (let lon = -85; lon <= -55; lon += 5) {
       x.beginPath();
       x.moveTo(px(lon), 0);
       x.lineTo(px(lon), H);
       x.stroke();
-      x.fillText(-lon + "° W", px(lon) + 4, H - 6);
     }
-    x.fillStyle = "#cdb98d";
-    x.strokeStyle = "#6a5a3a";
-    x.lineWidth = 2;
-    for (const poly of Object.values(LAND)) {
-      x.beginPath();
-      poly.forEach(([lo, la], i) => (i ? x.lineTo(px(lo), py(la)) : x.moveTo(px(lo), py(la))));
-      x.closePath();
+    /* land */
+    x.fillStyle = "#d8c797";
+    x.strokeStyle = "#5e4f30";
+    x.lineWidth = 1.6;
+    for (const r of LAND) {
+      ring(r);
       x.fill();
       x.stroke();
     }
+    /* the labels on the graticule sit on top of the land, on a small pale plate so they read on any ground */
+    const plate = (t, X, Y, align = "left") => {
+      x.textAlign = align;
+      x.lineWidth = 4;
+      x.strokeStyle = "rgba(236,244,242,.85)";
+      x.strokeText(t, X, Y);
+      x.fillText(t, X, Y);
+      x.textAlign = "left";
+    };
+    x.fillStyle = "rgba(30,60,75,.95)";
+    x.font = "17px Georgia, serif";
+    for (let lat = 15; lat <= 35; lat += 5) plate(lat + "° N", 8, py(lat) - 5);
+    for (let lon = -85; lon <= -55; lon += 5) plate(-lon + "° W", px(lon), H - 8, "center");
     if (mode === "search") {
       /* the search: a broad band south west of Bermuda, 125 to 500 miles out (one degree of latitude is about 69 miles) */
       x.save();
       x.beginPath();
-      x.arc(px(BERMUDA[0]), py(BERMUDA[1]), (500 / 69) * (H / 22), Math.PI * 0.55, Math.PI * 0.95);
-      x.arc(px(BERMUDA[0]), py(BERMUDA[1]), (125 / 69) * (H / 22), Math.PI * 0.95, Math.PI * 0.55, true);
+      x.arc(px(BERMUDA[0]), py(BERMUDA[1]), (500 / 69) * ppdLat, Math.PI * 0.55, Math.PI * 0.95);
+      x.arc(px(BERMUDA[0]), py(BERMUDA[1]), (125 / 69) * ppdLat, Math.PI * 0.95, Math.PI * 0.55, true);
       x.closePath();
       x.fillStyle = "rgba(200,60,40,.22)";
       x.fill();
@@ -187,8 +214,8 @@ export function chartTexture(initial = "route") {
       x.stroke();
       x.restore();
       x.fillStyle = "#7a1c14";
-      x.font = "italic 18px Georgia, serif";
-      x.fillText("search area (about)", px(-72), py(24.5));
+      x.font = "italic 22px Georgia, serif";
+      plate("search area (about)", px(-73.5), py(25.2));
     }
     /* the track, if flown straight, and the 30 degrees north line */
     x.strokeStyle = "#233a6a";
@@ -206,28 +233,75 @@ export function chartTexture(initial = "route") {
     x.lineTo(px(-62), py(30));
     x.stroke();
     x.fillStyle = "#8a2a20";
-    x.font = "bold 18px Georgia, serif";
-    x.fillText("30° N", px(-62) - 56, py(30) - 8);
+    x.font = "bold 22px Georgia, serif";
+    plate("30° N", px(-62) - 56, py(30) - 8);
     const last = [-66.7, 30];
     x.beginPath();
     x.arc(px(last[0]), py(last[1]), 9, 0, 7);
     x.fill();
     x.fillStyle = "#233a6a";
-    x.font = "bold 20px Georgia, serif";
+    x.font = "bold 25px Georgia, serif";
     for (const [name, [lo, la], dx, dy] of [["BERMUDA", BERMUDA, 12, -10], ["KINGSTON", KINGSTON, 14, 24]]) {
       x.beginPath();
       x.arc(px(lo), py(la), 7, 0, 7);
       x.fill();
-      x.fillText(name, px(lo) + dx, py(la) + dy);
+      plate(name, px(lo) + dx, py(la) + dy);
     }
-    x.font = "italic 17px Georgia, serif";
+    /* Nassau, where the first search airliner started from */
+    x.beginPath();
+    x.arc(px(-77.35), py(25.04), 4.5, 0, 7);
+    x.fill();
+    x.font = "italic 20px Georgia, serif";
+    plate("Nassau", px(-77.35) + 9, py(25.04) - 7);
+    /* place names: land in dark brown italics, water in blue-grey spaced capitals */
+    x.font = "italic 22px Georgia, serif";
     x.fillStyle = "#4a3a22";
-    x.fillText("CUBA", px(-79), py(22.9) - 14);
-    x.fillText("JAMAICA", px(-79.2), py(17.2));
-    x.fillText("HISPANIOLA", px(-73), py(20.6));
+    plate("CUBA", px(-80.4), py(22.15) + 4, "center");
+    plate("JAMAICA", px(-77.6), py(18.95) + 4, "center");
+    plate("HISPANIOLA", px(-71.7), py(18.95) + 4, "center");
+    plate("PUERTO RICO", px(-66.5), py(18.05) + 22, "center");
+    plate("BAHAMAS", px(-76.2), py(24.0) + 2, "center");
+    plate("UNITED STATES", px(-83.6), py(32.5), "center");
+    x.font = "italic 20px Georgia, serif";
+    x.fillStyle = "rgba(40,80,100,.85)";
+    plate("C A R I B B E A N   S E A", px(-79), py(15.2), "center");
+    plate("A T L A N T I C   O C E A N", px(-61), py(23.4), "center");
     x.fillStyle = "#8a2a20";
-    x.font = "italic 17px Georgia, serif";
-    x.fillText("last message", px(last[0]) + 12, py(last[1]) + 24);
+    x.font = "italic 21px Georgia, serif";
+    plate("last message", px(last[0]) + 12, py(last[1]) + 24);
+    /* scale bar (500 miles) and north arrow */
+    const mi500 = (500 / 69) * ppdLat,
+      sx = W - 90 - mi500,
+      sy = H - 46;
+    x.strokeStyle = "#233a3a";
+    x.fillStyle = "#233a3a";
+    x.lineWidth = 3;
+    x.beginPath();
+    x.moveTo(sx, sy - 7);
+    x.lineTo(sx, sy);
+    x.lineTo(sx + mi500, sy);
+    x.lineTo(sx + mi500, sy - 7);
+    x.moveTo(sx + mi500 / 2, sy);
+    x.lineTo(sx + mi500 / 2, sy - 5);
+    x.stroke();
+    x.font = "18px Georgia, serif";
+    plate("0", sx, sy - 12, "center");
+    plate("250", sx + mi500 / 2, sy - 12, "center");
+    plate("500 miles", sx + mi500, sy - 12, "center");
+    x.fillStyle = "#233a3a";
+    x.beginPath();
+    x.moveTo(60, 52);
+    x.lineTo(70, 82);
+    x.lineTo(60, 76);
+    x.lineTo(50, 82);
+    x.closePath();
+    x.fill();
+    x.font = "bold 16px Georgia, serif";
+    plate("N", 60, 46, "center");
+    /* a border, like a printed chart */
+    x.strokeStyle = "#2a4048";
+    x.lineWidth = 4;
+    x.strokeRect(2, 2, W - 4, H - 4);
   });
   /* the story changes the chart: set the mode, then it redraws itself */
   L.setMode = (m) => {
