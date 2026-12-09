@@ -301,6 +301,10 @@ function apron() {
   /* the Tudor, parked: a general picture of a Tudor IV, nose to the east, her gear down */
   const jet = tudor({ name: "", reg: "" });
   add(Q, jet, PLANE_AT[0], PLANE_AT[1], 0, 0);
+  jet.userData.props?.forEach((p) => {   /* the propeller turns in the engine look, so the merge must leave the propellers alone */
+    dyn(p);
+    p.userData.fixed = true;   /* it is fixed to its engine's shaft, not resting on the ground */
+  });
   Q.props.tudor = jet;
   Q.walls.push([PLANE_AT[0] - 13.4, PLANE_AT[1] - 2.0, PLANE_AT[0] + 13.4, PLANE_AT[1] + 2.0]);   /* the body, 26 m long */
   Q.walls.push([PLANE_AT[0] - 4.6, PLANE_AT[1] - 18.6, PLANE_AT[0] + 6.4, PLANE_AT[1] + 18.6]);   /* the wings and engines: 36.6 m across, the near tip at z = 10.3 */
@@ -343,6 +347,7 @@ function apron() {
   cone.rotation.z = Math.PI / 2;
   cone.position.x = 0.95;
   sock.add(cone);
+  dyn(sock);   /* the windsock sways every frame */
   Q.tickers.push((t) => {
     sock.rotation.y = Math.sin(t * 0.3) * 0.25 + 0.5;
     sock.rotation.z = -0.15 + Math.sin(t * 1.7) * 0.07;
@@ -500,6 +505,7 @@ function office() {
   const key = grp(desk, 0.25, 0.79, 0.12);
   box(0.16, 0.025, 0.1, solid(0x1b1b1b, 0.5), 0, 0.0125, 0, key);
   const lever = box(0.14, 0.012, 0.018, solid(0xb8963c, 0.3, 0.8), 0.0, 0.05, 0, key);
+  lever.userData.noBatch = true;   /* it moves in the key look, so the place's merge must leave it alone */
   cyl(0.02, 0.02, 0.03, solid(0x1b1b1b, 0.5), 0.07, 0.045, 0, key, 8);
   key.traverse((n) => (n.userData.rests = true));
   Q.reveal.key = (k) => {
@@ -628,10 +634,11 @@ function skyPlace(id, low) {
   const Q = base(id, [-3, -3, 3, 3], [0, 0, 0]);
   Q.floor = "sand";
   Q.noRidge = true;
+  if (!low) Q.far = 16000;   /* the camera must see the sea 1500 m below the flight (main.js light() sets camera.far from Q.far) */
   Q.beds = { wind: 0.05 };
   Q.light = low
     ? { top: 0x5a98cf, hor: 0xe6e2cd, fog: [0xd2dcd8, 200, 2600], sun: [0xfff0c8, 2.6, -40, 80, 30], hemi: [0xfff6e0, 0x7a9088, 2.4] }
-    : { top: 0x3f79bd, hor: 0xe4ecf0, fog: [0xdce8ee, 300, 9000], sun: [0xfff4d8, 2.7, -40, 80, 30], hemi: [0xfff6e8, 0x8aa0b0, 2.6] };
+    : { top: 0x3f79bd, hor: 0xe4ecf0, fog: [0xdce8ee, 600, 15000], sun: [0xfff4d8, 2.7, -40, 80, 30], hemi: [0xfff6e8, 0x8aa0b0, 2.6] };
   Q.view = { pos: [0, 1.7, 8], look: [0, 1.7, 0] };
   const sea = createSea(Q.group, { kind: "caribbean", y: low ? 0 : -1500, at: [0, 0], size: low ? 900 : 4000, swell: low ? 1 : 0.2, far: 12000 });
   Q.tickers.push((t) => sea.tick?.(t));

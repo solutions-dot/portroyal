@@ -384,6 +384,10 @@ const DAY = { top: 0x71a7bf, hor: 0xe4d1a7, stars: 0, moon: 0, fog: [0xc7d7d1, 1
 function light(Q) {
   const L = { ...DAY, ...(Q.light || {}) };
   RIDGE.group.visible = !Q.indoor && !Q.noRidge;   /* none over open sea */
+  if (camera.far !== (Q.far || 900)) {
+    camera.far = Q.far || 900;   /* a place with something very far away (the sea below the flight) asks for more */
+    camera.updateProjectionMatrix();
+  }
   RIDGE.toneBy(L, L.ridge || 0x3c6634, L.haze || L.fog[0]);   /* green going into the haze of the hour; a dark shape at night */
   sky.setSky(L.top, L.hor, L.stars, L.moon, L.stars ? 0.35 : 1);
   sky.clouds.visible = !iosWebGL && !L.stars && !Q.indoor;
@@ -620,6 +624,9 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
+/* seconds each look line stays when it is not read aloud (no recordings yet): long enough for a child to read the longest line, about 16 letters a second.
+   A voiced line is held by the voice anyway (engine/lookshot.js). */
+const lookLineSecs = (lines) => Math.min(6.5, Math.max(1.6, Math.max(0, ...lines.map((l) => String(l).length)) / 16));
 async function lookAt(id) {
   const lk = LOOKS[id],
     Q = world();
@@ -637,7 +644,7 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: lookLineSecs(SV.lookLines(lk)), sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
