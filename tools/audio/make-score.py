@@ -53,6 +53,18 @@ P = {
             "valley": dict(mode="dorian", dark=0.9, tremolo=0.08, pace=11.0), "yard": dict(mode="dorian", dark=0.8, pace=10.0),
             "parade": dict(mode="phrygian", dark=0.9, tremolo=0.05, pace=11.0), "spring": dict(mode="phrygian", dark=1.0, tremolo=0.1, pace=12.0),
             "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
+ # Kemp's Hill, 1694 (games/_kemps-hill, Mature 13+): a low, patient bed for dread, never a tune over a fight or a death (rule 16). Soft low drums only where the guns open;
+ # the count of the carried-off is nearly bare, and the lookout today lifts a little.
+ "_kemps-hill": dict(root=123.5, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.05,
+     films={"elliott": dict(mode="dorian", dark=0.6, pace=8.0), "sails": dict(mode="phrygian", dark=0.9, tremolo=0.1, pace=9.0, bell=True),
+            "wall": dict(mode="phrygian", dark=1.0, tremolo=0.2, pace=6.0, env=[[0, .6], [14, .8], [22, 1.0], [30, .7]], hits=[[18.0, 73.4, .3, 1.8], [24.0, 73.4, .3, 1.8]]),
+            "fire": dict(mode="dorian", dark=0.7, pace=10.0),
+            "attack": dict(mode="phrygian", dark=1.0, tremolo=0.25, pace=5.5, env=[[0, .6], [12, .85], [24, 1.0], [38, .7], [42, .5]], hits=[[10.0, 73.4, .3, 1.8], [19.0, 73.4, .4, 2.2], [30.0, 82.0, .3, 1.8]]),
+            "ambush": dict(mode="phrygian", dark=1.0, tremolo=0.06, pace=12.0, bell=False),
+            "burns": dict(mode="phrygian", dark=0.9, tremolo=0.12, pace=8.0),
+            "after": dict(mode="dorian", dark=0.6, pace=11.0),
+            "count": dict(mode="dorian", dark=0.5, pace=14.0, bell=True, env=[[0, .5], [20, .5], [43, .35]]),
+            "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
  # Wax and Bass (games/soundsystem): a warm, gentle bed of original synthesis (no sample, no real song, rule 16), a little more weight for the clash and the dub, brighter for today
  "soundsystem": dict(root=146.8, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8], [1, 3, 5]], bell=True, dark=0.45, pace=8.0, tremolo=0.0,
      films={"lane": dict(mode="major", dark=0.25, pace=7.0), "dance": dict(mode="mixo", dark=0.4, pace=6.0), "clash": dict(mode="dorian", dark=0.6, pace=7.0, hits=[[6.0, 82.0, .25, 1.6], [12.0, 82.0, .25, 1.6]]),

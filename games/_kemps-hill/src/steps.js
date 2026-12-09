@@ -74,7 +74,7 @@ export const STEPS = {
 export const TASKS = {
   water: { place: "yard", item: "jar", start: [5.6, 0.5, 3.6], from: [5.6, 4.7], to: [-12.4, 8.0], at: [-13.2, 0, 8.6], label: "Lift the water jar", put: "Set the jar down for the people from the east" },
   gourd: { place: "hill", item: "gourd", start: [-6.0, 0.5, 6.4], from: [-6.0, 5.4], to: [3.4, 1.2], at: [4.2, 0, 0.6], label: "Take the water gourd", put: "Give the gourd to the watchman" },
-  shot: { place: "shore", item: "basket", start: [-8.0, 0.5, -12.0], from: [-8.0, -11.0], to: [4.0, -1.0], at: [4.6, 0, -1.6], label: "Lift the cartridge basket", put: "Set the cartridges behind the bank" },
+  shot: { place: "shore", item: "basket", start: [-8.0, 0.55, -12.0], from: [-8.0, -11.0], to: [4.0, -1.0], at: [4.6, 0.05, -1.6], label: "Lift the cartridge basket", put: "Set the cartridges behind the bank" },
   meal: { place: "shore", item: "bread", start: [-2.0, 0.5, -19.0], from: [-2.0, -18.0], to: [3.4, -20.4], at: [4.0, 0, -21.2], label: "Take the bread and meal", put: "Give the bread to the men by the tree" },
   cartridges: { place: "yard", item: "basket", start: [10.0, 0.5, -6.2], from: [10.0, -5.0], to: [4.4, -2.6], at: [4.6, 0, -3.1], label: "Lift the cartridge basket", put: "Leave the cartridges inside the house door" },
   pail: { place: "yard", item: "pail", start: [8.0, 0.02, 4.2], from: [8.0, 5.0], to: [2.4, -2.6], at: [2.6, 0, -3.1], label: "Fill the pail", put: "Set the pail down for the men inside" },

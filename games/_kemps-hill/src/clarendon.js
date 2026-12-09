@@ -144,8 +144,6 @@ export function boilingHouse(L = 9.6, D = 5.2) {
   ch.rotation.y = Math.PI / 4;
   ch.userData.chimney = true;
   g.userData.chimneyTop = [L / 2 - 0.9, 6.3, -D / 2 - 0.2];
-  /* a trough and a heap of trash (crushed cane) for the furnace */
-  box(2.2, 0.35, 0.5, W.WM.wood, -L / 2 + 1.8, 0.2, D / 2 - 0.7, g);
   return g;
 }
 /* a cattle mill: three upright rollers in a timber frame, a long sweep that oxen walk round. Along x about 2.4 m, the sweep 6.5 m. */
@@ -210,10 +208,10 @@ export function breastwork(len = 18, h = 1.3) {
   const n = Math.max(2, Math.round(len / 1.25));
   for (let i = 0; i < n; i++) {
     const z = -len / 2 + ((i + 0.5) * len) / n;
-    const c = cyl(0.3, 0.3, 0.8, cask, 0.1, h + 0.38, z, g, 12);
+    const c = cyl(0.3, 0.3, 0.8, cask, 0.1, h + 0.41, z, g, 12);
     c.userData.rests = true;
     for (const y of [-0.22, 0.22]) {
-      const ring = mesh(new THREE.TorusGeometry(0.3, 0.018, 5, 14), hoop, 0.1, h + 0.38 + y, z, g);
+      const ring = mesh(new THREE.TorusGeometry(0.3, 0.018, 5, 14), hoop, 0.1, h + 0.41 + y, z, g);
       ring.rotation.x = Math.PI / 2;
       ring.userData.rests = true;
     }

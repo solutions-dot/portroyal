@@ -376,6 +376,7 @@ function yard() {
     box(0.4, 0.05, 0.05, W.WM.iron, dir * 0.2, 0.3, 0.04, g);
     box(0.4, 0.05, 0.05, W.WM.iron, dir * 0.2, -0.3, 0.04, g);
     g.position.set(x, 1.9, -3.93);
+    g.userData.fixed = true;   /* hinged to the wall */
     g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
     Q.group.add(g);
     return g;
@@ -638,7 +639,7 @@ function shore() {
   /* the carts and baskets of the breastwork party, and the cartridge basket's stand */
   solid1(Q, stand(1.1, 0.7, 0.5), -8, -12, 1.1, 0.7);
   add(Q, sack(0xa8946a), -6.6, -13.2);
-  add(Q, barrel(), -9.6, -13.4);
+  solid1(Q, barrel(), -10.4, -14.2, 0.7, 0.7);
   /* the cane to the north-west, and the tufts of dry grass */
   add(Q, caneField([-14, -34, -4, -14], { seed: 15, h: 3.0, clear: [[-12, -22, 2, -14]] }));
   add(Q, S.tufts(700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.0, 0.98, 0.62], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
@@ -654,7 +655,7 @@ function shore() {
   fireLight.position.set(FIRE[0], 1.2, FIRE[1]);
   Q.group.add(fireLight);
   Q.tickers.push((t) => { fireLight.intensity = (Q.fireOn ? 70 : 0) * campFire.userData.tick(t); });
-  for (const [x, z, ry] of [[1.0, -20.4, 0], [5.6, -20.2, 0.4], [-0.4, -24.6, -0.6]]) add(Q, bench(), x, z, 0, ry);
+  for (const [x, z, ry] of [[1.0, -20.4, 0], [8.2, -18.2, 0.4], [-2.6, -22.8, -0.6]]) add(Q, bench(), x, z, 0, ry);
   add(Q, sack(0xa8946a), -3.4, -18.6);
   add(Q, sack(0xa8946a), -1.4, -19.4);
   solid1(Q, stand(0.7, 0.45, 0.5), -2, -19, 0.9, 0.6);   /* the bread and meal stand on it: y 0.5 */
@@ -693,7 +694,7 @@ function shore() {
     canoe.visible = t >= 0 && t < 25;
     const u = clamp(t / 20), px = 10 + Math.sin(u * 5) * 0.7, pz = 70 - u * 56;
     canoe.position.set(px, -0.3 + Math.sin(t * 1.9) * 0.05, pz);
-    canoe.rotation.set(Math.sin(t * 1.4) * 0.03, Math.PI + Math.sin(u * 5) * 0.1, Math.sin(t * 1.7) * 0.04);
+    canoe.rotation.set(Math.sin(t * 1.4) * 0.03, Math.PI / 2 + Math.sin(u * 5) * 0.1, Math.sin(t * 1.7) * 0.04);
     void paddlers;
   });
   /* camera scene "wall": the morning of Thursday 19 July. The French land east of the wall and attack, the guard falls back, the defenders cross the river, the tired militia charge */
@@ -848,7 +849,7 @@ function hill() {
   for (let i = 0; i < 7; i++) add(Q, C.pricklyPear(i + 5, 6), [-12.6, 11, 12.6, -13, 6, -9.4, 1.4][i], [-1.2, 1.6, -6.4, 6.4, 8.2, -7.8, -10.6][i], 0, i);
   for (let i = 0; i < 6; i++) add(Q, C.yucca(0.9 + (i % 3) * 0.35, i + 2), [-13.2, 13.4, 9.2, -8.6, 13.6, -12.2][i], [-9, 3.4, -10.4, -10.2, -9, 9][i]);
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */
-  for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-12, 3, 7, 13], [12.4, 5, 8, 14], [-6, -10, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
+  for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-15, 6, 7, 13], [12.4, 5, 8, 14], [-2.5, -11.5, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, W.rocks(s, sd, 3), x, z);
   add(Q, S.tufts(700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.0, 0.98, 0.64], clear: [[-6, -6, 8, 3]] }));
   /* the spring and the gourd's stand at it, west of the lookout */
@@ -866,7 +867,7 @@ function hill() {
   solid1(Q, bench(), 3.2, -1.8, 1.9, 0.6);
   solid1(Q, barrel(), 7.8, 0.6, 0.7, 0.7);
   /* the camp: three huts of wattle and a small fire at the west of the summit */
-  for (const [x, z, sd, ry] of [[-9.6, -3.2, 4, 0.6], [-10.4, 1.6, 5, 1.2], [-5.4, -6.6, 6, 0.1]]) solid1(Q, wattleHouse(4.0, 3.2, { seed: sd }), x, z, 4.0, 3.2, ry);
+  for (const [x, z, sd, ry] of [[-9.8, -3.8, 4, 0.6], [-9.4, 2.6, 5, 1.2], [-5.4, -7.2, 6, 0.1]]) solid1(Q, wattleHouse(4.0, 3.2, { seed: sd }), x, z, 4.0, 3.2, ry);
   const cf = hearthFire({ s: 1.2 });
   cf.position.set(-6.2, 0.02, -1.4);
   cf.userData.noBatch = true;
@@ -971,7 +972,7 @@ function hill() {
   /* people */
   person(Q, "watchman", "watchman", 4.6, 0.8, 0, watch([4.6, 20], "OldIdle"));
   /* the camp's men (chapter 2) */
-  for (const [x, z, look, clip, ry] of [[-7.6, -1.0, "tk_man2", "IdleM", 1.0], [-5.0, -2.8, "tk_man3", "IdleM", -0.6], [-7.2, -2.8, "tk_clerk", "IdleM", 0.4]]) crowd(Q, look, x, z, ry, stillWatch([-6.2, -1.4], clip), { when: [20, 25] });
+  for (const [x, z, look, clip, ry] of [[-7.4, -0.4, "tk_man2", "IdleM", 1.0], [-6.0, 0.5, "tk_man3", "IdleM", -0.6], [-4.6, -0.8, "tk_clerk", "IdleM", 0.4]]) crowd(Q, look, x, z, ry, stillWatch([-6.2, -1.4], clip), { when: [20, 25] });
   Q.enter = (stage) => {
     const glassTime = stage >= 22 && stage <= 25;
     Q.light = stage >= 77 ? DAY : stage >= 23 && stage <= 25 ? HAZE : DAY;
