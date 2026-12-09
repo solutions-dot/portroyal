@@ -200,6 +200,56 @@
   "stem": "c-70bef51b"
  },
  {
+  "key": "The sailor|Water. Please.",
+  "who": "The sailor",
+  "text": "Water. Please.",
+  "spoken": "Water. Please.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "sad",
+  "speed": 0.95,
+  "stem": "c-5e987165"
+ },
+ {
+  "key": "The sailor|They told us the island was easy. Few men. Little powder.",
+  "who": "The sailor",
+  "text": "They told us the island was easy. Few men. Little powder.",
+  "spoken": "They told us the island was easy. Few men. Little powder.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-4ce234cd"
+ },
+ {
+  "key": "The sailor|Is it easy?",
+  "who": "The sailor",
+  "text": "Is it easy?",
+  "spoken": "Is it easy?",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "curious",
+  "speed": 0.98,
+  "stem": "c-31dcd47c"
+ },
+ {
+  "key": "The sailor|I see that now.",
+  "who": "The sailor",
+  "text": "I see that now.",
+  "spoken": "I see that now.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-f4b504c8"
+ },
+ {
+  "key": "The sailor|I have seen it. I did not like it.",
+  "who": "The sailor",
+  "text": "I have seen it. I did not like it.",
+  "spoken": "I have seen it. I did not like it.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-083d6ea5"
+ },
+ {
   "key": "Major Lloyd|They say I command now.",
   "who": "Major Lloyd",
   "text": "They say I command now.",
@@ -494,7 +544,7 @@
   "who": "The French sailor",
   "text": "Water. Please.",
   "spoken": "Water. Please.",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
   "emotion": "anxious",
   "speed": 0.98,
   "stem": "c-32a455fb"
@@ -504,7 +554,7 @@
   "who": "The French sailor",
   "text": "I did not want this.",
   "spoken": "I did not want this.",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
   "emotion": "sad",
   "speed": 0.98,
   "stem": "c-e87ddaa4"
