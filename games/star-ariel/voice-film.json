@@ -22,9 +22,9 @@
  {
   "film": "morning",
   "at": 12,
-  "key": "Aunt Cora is flying home today.",
+  "key": "Aunt Cora is Mum's little sister.",
   "stem": "morning-12",
-  "text": "Aunt Cora is flying home today.",
+  "text": "Aunt Cora is Mum's little sister.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93
@@ -51,30 +51,10 @@
  },
  {
   "film": "flight",
-  "at": 6,
-  "key": "She flies high, in good light, at eighteen thousand feet.",
-  "stem": "flight-6",
-  "text": "She flies high, in good light, at eighteen thousand feet.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.93
- },
- {
-  "film": "flight",
   "at": 12,
-  "key": "From the log: I AM FLYING IN GOOD VISIBILITY AT 18,000 FT.",
+  "key": "From the log: I AM FLYING IN GOOD VISIBILITY AT 18,000 FT. WILL YOU ACCEPT CONTROL?",
   "stem": "flight-12",
-  "text": "From the log: I am flying in good visibility at eighteen thousand feet.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.93
- },
- {
-  "film": "flight",
-  "at": 19,
-  "key": "WILL YOU ACCEPT CONTROL?",
-  "stem": "flight-19",
-  "text": "Will you accept control?",
+  "text": "From the log: I am flying in good visibility at eighteen thousand feet. Will you accept control?",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93
@@ -92,9 +72,9 @@
  {
   "film": "flight",
   "at": 34,
-  "key": "Kingston listens on MRX. Nothing comes.",
+  "key": "Minutes pass in the radio room.",
   "stem": "flight-34",
-  "text": "Kingston listens on M R X. Nothing comes.",
+  "text": "Minutes pass in the radio room.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93
@@ -142,19 +122,9 @@
  {
   "film": "search",
   "at": 21,
-  "key": "They looked for six days.",
+  "key": "Six days of looking. More than a million miles flown.",
   "stem": "search-21",
-  "text": "They looked for six days.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.93
- },
- {
-  "film": "search",
-  "at": 28,
-  "key": "Aircraft flew more than a million miles.",
-  "stem": "search-28",
-  "text": "Aircraft flew more than a million miles.",
+  "text": "Six days of looking. More than a million miles flown.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93
@@ -162,9 +132,9 @@
  {
   "film": "search",
   "at": 35,
-  "key": "On 23 January the search ended. They found nothing at all.",
+  "key": "On 23 January the search ended.",
   "stem": "search-35",
-  "text": "On the twenty-third of January the search ended. They found nothing at all.",
+  "text": "On the twenty-third of January the search ended.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93
@@ -222,9 +192,9 @@
  {
   "film": "end",
   "at": 26,
-  "key": "No one knows what happened after 9.42.",
+  "key": "A routine message. Then silence.",
   "stem": "end-26",
-  "text": "No one knows what happened after nine forty-two.",
+  "text": "A routine message. Then silence.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93

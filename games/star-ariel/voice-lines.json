@@ -1,16 +1,16 @@
 [
  {
-  "key": "A Monday at the airport. Aunt Cora is flying home today. The whole family goes to meet her.",
-  "stem": "n-d070f2d2",
-  "text": "A Monday at the airport. Aunt Cora is flying home today. The whole family goes to meet her.",
+  "key": "A Monday at the airport. Nine long years, and Aunt Cora is finally coming home.",
+  "stem": "n-2d198bd0",
+  "text": "A Monday at the airport. Nine long years, and Aunt Cora is finally coming home.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
  },
  {
-  "key": "A Monday at the airport. Aunt Cora is flying home today. The whole family goes to meet her. You are Daphne, a girl of ten in Kingston. You are fictional. Star Ariel was real, and so were the twenty people aboard her.",
-  "stem": "n-72129eec",
-  "text": "A Monday at the airport. Aunt Cora is flying home today. The whole family goes to meet her. You are Daphne, a girl of ten in Kingston. You are fictional. Star Ariel was real, and so were the twenty people aboard her.",
+  "key": "A Monday at the airport. Nine long years, and Aunt Cora is finally coming home. You are Daphne, a girl of ten in Kingston. You are fictional. Star Ariel was real, and so were the twenty people aboard her.",
+  "stem": "n-73eb4af7",
+  "text": "A Monday at the airport. Nine long years, and Aunt Cora is finally coming home. You are Daphne, a girl of ten in Kingston. You are fictional. Star Ariel was real, and so were the twenty people aboard her.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -40,9 +40,9 @@
   "speed": 0.95
  },
  {
-  "key": "The report. Months pass. A printed report comes from London.",
-  "stem": "n-9491d32d",
-  "text": "The report. Months pass. A printed report comes from London.",
+  "key": "The report. Months pass. The radio room waits for news.",
+  "stem": "n-4ec9bf77",
+  "text": "The report. Months pass. The radio room waits for news.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -64,14 +64,6 @@
   "speed": 0.95
  },
  {
-  "key": "A Tudor has four engines, two on each wing.",
-  "stem": "n-aab5e39a",
-  "text": "A Tudor has four engines, two on each wing.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Each is a Rolls-Royce Merlin, the same engine as a Spitfire's.",
   "stem": "n-3b1ad8e2",
   "text": "Each is a Rolls-Royce Merlin, the same engine as a Spitfire's.",
@@ -88,17 +80,9 @@
   "speed": 0.95
  },
  {
-  "key": "Chalk on a board: Star Ariel, from Bermuda.",
-  "stem": "n-28096ca9",
-  "text": "Chalk on a board: Star Ariel, from Bermuda.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The chalk says: Star Ariel, from Bermuda, due 2.10 pm.",
-  "stem": "n-fe1c2d79",
-  "text": "The chalk says: Star Ariel, from Bermuda, due two ten P M.",
+  "key": "Chalk on a board: Star Ariel, from Bermuda, due 2.10 pm.",
+  "stem": "n-139e9353",
+  "text": "Chalk on a board: Star Ariel, from Bermuda, due two ten P M.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -120,9 +104,9 @@
   "speed": 0.95
  },
  {
-  "key": "Two messages from the airliner, copied in pencil.",
-  "stem": "n-2066922d",
-  "text": "Two messages from the airliner, copied in pencil.",
+  "key": "One message from the airliner so far, copied in pencil.",
+  "stem": "n-66206671",
+  "text": "One message from the airliner so far, copied in pencil.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -131,22 +115,6 @@
   "key": "Message one: I DEPARTED FROM KINDLEY FIELD AT 8:41 A.M. HOURS. MY ETA AT KINGSTON 2:10 P.M. HOURS.",
   "stem": "n-ebae5877",
   "text": "Message one: I departed from Kindley Field at eight forty-one A M hours. My E T A at Kingston two ten P M hours.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "I AM FLYING IN GOOD VISIBILITY AT 18,000 FT. WILL YOU ACCEPT CONTROL?",
-  "stem": "n-27eacce1",
-  "text": "I am flying in good visibility at eighteen thousand feet. Will you accept control?",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Message two, 9.42: I WAS OVER 30° N AT 9:37 I AM CHANGING FREQUENCY TO MRX.",
-  "stem": "n-0fb5728f",
-  "text": "Message two, nine forty-two: I was over thirty degrees north at nine thirty-seven, I am changing frequency to M R X.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -176,14 +144,6 @@
   "speed": 0.95
  },
  {
-  "key": "She was over thirty degrees north at 9.37.",
-  "stem": "n-474698f8",
-  "text": "She was over thirty degrees north at nine thirty-seven.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Someone has chalked one word under her name.",
   "stem": "n-ccfa8c24",
   "text": "Someone has chalked one word under her name.",
@@ -195,14 +155,6 @@
   "key": "Under Star Ariel, in new chalk: OVERDUE.",
   "stem": "n-48665736",
   "text": "Under Star Ariel, in new chalk: Overdue.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Ten past two has gone by. No airliner has come.",
-  "stem": "n-e75b3ab7",
-  "text": "Ten past two has gone by. No airliner has come.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -224,33 +176,9 @@
   "speed": 0.95
  },
  {
-  "key": "The sky over the sea is wide and empty.",
-  "stem": "n-c83441e5",
-  "text": "The sky over the sea is wide and empty.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Mr Lawson taps out a call, again and again.",
   "stem": "n-51fa7061",
   "text": "Mister Lawson taps out a call, again and again.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "He calls the airliner by name, on one frequency, then another.",
-  "stem": "n-19d9341c",
-  "text": "He calls the airliner by name, on one frequency, then another.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "A key makes dots and dashes. The radio carries them far.",
-  "stem": "n-52a2d8d6",
-  "text": "A key makes dots and dashes. The radio carries them far.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -272,14 +200,6 @@
   "speed": 0.95
  },
  {
-  "key": "No voice. No dots and dashes. Only hiss.",
-  "stem": "n-8240e37b",
-  "text": "No voice. No dots and dashes. Only hiss.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Now the chart has a red shape on it.",
   "stem": "n-94ab5dd6",
   "text": "Now the chart has a red shape on it.",
@@ -296,14 +216,6 @@
   "speed": 0.95
  },
  {
-  "key": "It grew to 55,000 square miles.",
-  "stem": "n-541d5e9b",
-  "text": "It grew to fifty-five thousand square miles.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Under it is only sea.",
   "stem": "n-2c8f0c23",
   "text": "Under it is only sea.",
@@ -312,9 +224,9 @@
   "speed": 0.95
  },
  {
-  "key": "A thin printed report from London.",
-  "stem": "n-0da86b32",
-  "text": "A thin printed report from London.",
+  "key": "The report is short. Its finding is plain.",
+  "stem": "n-eedb9c08",
+  "text": "The report is short. Its finding is plain.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
@@ -352,25 +264,9 @@
   "speed": 0.95
  },
  {
-  "key": "Bermuda is far away, over the mountains and the sea.",
-  "stem": "n-d6f431bc",
-  "text": "Bermuda is far away, over the mountains and the sea.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Somewhere out there, Star Ariel never came down.",
   "stem": "n-53487b7f",
   "text": "Somewhere out there, Star Ariel never came down.",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Nobody has found her.",
-  "stem": "n-eed80d21",
-  "text": "Nobody has found her.",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95

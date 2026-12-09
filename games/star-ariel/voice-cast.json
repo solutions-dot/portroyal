@@ -1,23 +1,23 @@
 [
  {
-  "key": "Mum|Daphne, hold my hand. Aunt Cora comes home today.",
+  "key": "Mum|Daphne, hold my hand. Today I get my sister back.",
   "who": "Mum",
-  "text": "Daphne, hold my hand. Aunt Cora comes home today.",
-  "spoken": "Daphne, hold my hand. Aunt Cora comes home today.",
+  "text": "Daphne, hold my hand. Today I get my sister back.",
+  "spoken": "Daphne, hold my hand. Today I get my sister back.",
   "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-26154b5f"
+  "stem": "c-71b19ee7"
  },
  {
-  "key": "Mum|Nine long years. She will want flowers.",
+  "key": "Mum|Loud. Always late. Always laughing. She will want flowers.",
   "who": "Mum",
-  "text": "Nine long years. She will want flowers.",
-  "spoken": "Nine long years. She will want flowers.",
+  "text": "Loud. Always late. Always laughing. She will want flowers.",
+  "spoken": "Loud. Always late. Always laughing. She will want flowers.",
   "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-1b3b90da"
+  "stem": "c-59104890"
  },
  {
   "key": "Mum|Good girl. Lay them on the bench by me.",
@@ -40,14 +40,14 @@
   "stem": "c-ae0e640c"
  },
  {
-  "key": "Dad|The same kind. Four engines and a big tail.",
+  "key": "Dad|The same kind. Wait till you hear them roar.",
   "who": "Dad",
-  "text": "The same kind. Four engines and a big tail.",
-  "spoken": "The same kind. Four engines and a big tail.",
+  "text": "The same kind. Wait till you hear them roar.",
+  "spoken": "The same kind. Wait till you hear them roar.",
   "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "emotion": "content",
   "speed": 0.91,
-  "stem": "c-b5f8034d"
+  "stem": "c-d0753477"
  },
  {
   "key": "Dad|Look at an engine. Mind the fence.",
@@ -60,34 +60,14 @@
   "stem": "c-fd93a627"
  },
  {
-  "key": "Mr Sinclair|Good morning, Daphne. Are those for your aunt?",
+  "key": "Mr Sinclair|Morning, Daphne. Want to hear her airliner talk?",
   "who": "Mr Sinclair",
-  "text": "Good morning, Daphne. Are those for your aunt?",
-  "spoken": "Good morning, Daphne. Are those for your aunt?",
+  "text": "Morning, Daphne. Want to hear her airliner talk?",
+  "spoken": "Morning, Daphne. Want to hear her airliner talk?",
   "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
   "emotion": "curious",
   "speed": 0.96,
-  "stem": "c-e87e79c6"
- },
- {
-  "key": "Mr Sinclair|Star Ariel left Bermuda at twenty to nine.",
-  "who": "Mr Sinclair",
-  "text": "Star Ariel left Bermuda at twenty to nine.",
-  "spoken": "Star Ariel left Bermuda at twenty to nine.",
-  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
-  "emotion": "content",
-  "speed": 0.92,
-  "stem": "c-089e7e73"
- },
- {
-  "key": "Mr Sinclair|She is due here at ten past two.",
-  "who": "Mr Sinclair",
-  "text": "She is due here at ten past two.",
-  "spoken": "She is due here at ten past two.",
-  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
-  "emotion": "content",
-  "speed": 0.92,
-  "stem": "c-401b79fc"
+  "stem": "c-2b8c32c0"
  },
  {
   "key": "Mr Sinclair|Go to the radio room. Mr Lawson will show you.",
@@ -230,24 +210,24 @@
   "stem": "c-5cc5fa0d"
  },
  {
-  "key": "Mr Sinclair|We have heard nothing since this morning.",
+  "key": "Mr Sinclair|Bermuda says she changed to our radio.",
   "who": "Mr Sinclair",
-  "text": "We have heard nothing since this morning.",
-  "spoken": "We have heard nothing since this morning.",
+  "text": "Bermuda says she changed to our radio.",
+  "spoken": "Bermuda says she changed to our radio.",
   "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
   "emotion": "content",
   "speed": 0.92,
-  "stem": "c-eaa8c2e8"
+  "stem": "c-358c0df0"
  },
  {
-  "key": "Mr Sinclair|An airliner left Nassau to look along her route.",
+  "key": "Mr Sinclair|We never heard her. Each of us thought the other had her.",
   "who": "Mr Sinclair",
-  "text": "An airliner left Nassau to look along her route.",
-  "spoken": "An airliner left Nassau to look along her route.",
+  "text": "We never heard her. Each of us thought the other had her.",
+  "spoken": "We never heard her. Each of us thought the other had her.",
   "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
   "emotion": "content",
   "speed": 0.92,
-  "stem": "c-38b4e4cf"
+  "stem": "c-ef7438d9"
  },
  {
   "key": "Mr Sinclair|We hope so. I am sorry, Daphne.",
@@ -320,36 +300,6 @@
   "stem": "c-d48ba254"
  },
  {
-  "key": "Dad|The ships and planes looked for six days.",
-  "who": "Dad",
-  "text": "The ships and planes looked for six days.",
-  "spoken": "The ships and planes looked for six days.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
-  "emotion": "content",
-  "speed": 0.91,
-  "stem": "c-9b04cfca"
- },
- {
-  "key": "Dad|They flew over a million miles.",
-  "who": "Dad",
-  "text": "They flew over a million miles.",
-  "spoken": "They flew over a million miles.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
-  "emotion": "content",
-  "speed": 0.91,
-  "stem": "c-5bab25d0"
- },
- {
-  "key": "Dad|No. Not a plank. Not a drop of oil.",
-  "who": "Dad",
-  "text": "No. Not a plank. Not a drop of oil.",
-  "spoken": "No. Not a plank. Not a drop of oil.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
-  "emotion": "content",
-  "speed": 0.91,
-  "stem": "c-335a7122"
- },
- {
   "key": "Mum|I keep thinking she is only late.",
   "who": "Mum",
   "text": "I keep thinking she is only late.",
@@ -410,34 +360,24 @@
   "stem": "c-c67992e6"
  },
  {
-  "key": "Mr Lawson|Bermuda told her to change to our radio.",
+  "key": "Mr Lawson|Hours passed before anyone began to look.",
   "who": "Mr Lawson",
-  "text": "Bermuda told her to change to our radio.",
-  "spoken": "Bermuda told her to change to our radio.",
+  "text": "Hours passed before anyone began to look.",
+  "spoken": "Hours passed before anyone began to look.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-abafd867"
+  "stem": "c-b55e4f82"
  },
  {
-  "key": "Mr Lawson|Each of us thought the other had her.",
+  "key": "Mr Lawson|Nobody can say. I still wonder.",
   "who": "Mr Lawson",
-  "text": "Each of us thought the other had her.",
-  "spoken": "Each of us thought the other had her.",
+  "text": "Nobody can say. I still wonder.",
+  "spoken": "Nobody can say. I still wonder.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-3b0acd2b"
- },
- {
-  "key": "Mr Lawson|Nobody can say. But the search began late.",
-  "who": "Mr Lawson",
-  "text": "Nobody can say. But the search began late.",
-  "spoken": "Nobody can say. But the search began late.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "emotion": "content",
-  "speed": 0.86,
-  "stem": "c-04011c39"
+  "stem": "c-b9721571"
  },
  {
   "key": "Dad|The airline will not carry passengers in Tudors again.",
@@ -450,34 +390,24 @@
   "stem": "c-7e26c5dc"
  },
  {
-  "key": "Dad|No one found a fault. No one found a cause.",
+  "key": "Dad|No. That is the hard part, Daphne.",
   "who": "Dad",
-  "text": "No one found a fault. No one found a cause.",
-  "spoken": "No one found a fault. No one found a cause.",
+  "text": "No. That is the hard part, Daphne.",
+  "spoken": "No. That is the hard part, Daphne.",
   "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "emotion": "content",
   "speed": 0.91,
-  "stem": "c-414f464c"
+  "stem": "c-5fad61a2"
  },
  {
-  "key": "Dad|Nobody knows, Daphne. That is the hard part.",
-  "who": "Dad",
-  "text": "Nobody knows, Daphne. That is the hard part.",
-  "spoken": "Nobody knows, Daphne. That is the hard part.",
-  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
-  "emotion": "content",
-  "speed": 0.91,
-  "stem": "c-bdabf6ad"
- },
- {
-  "key": "Mum|Come here, Daphne. Sit with me.",
+  "key": "Mum|Come here, Daphne. Stand with me.",
   "who": "Mum",
-  "text": "Come here, Daphne. Sit with me.",
-  "spoken": "Come here, Daphne. Sit with me.",
+  "text": "Come here, Daphne. Stand with me.",
+  "spoken": "Come here, Daphne. Stand with me.",
   "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
   "emotion": "content",
   "speed": 0.86,
-  "stem": "c-415eeb6b"
+  "stem": "c-19aa89ad"
  },
  {
   "key": "Mum|Aunt Cora is gone. We cannot say where.",
@@ -510,16 +440,6 @@
   "stem": "c-8384c022"
  },
  {
-  "key": "Tanya|Which Monday?",
-  "who": "Tanya",
-  "text": "Which Monday?",
-  "spoken": "Which Monday?",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "emotion": "curious",
-  "speed": 1,
-  "stem": "c-1107eb97"
- },
- {
   "key": "Tanya|The airliner that never came?",
   "who": "Tanya",
   "text": "The airliner that never came?",
@@ -530,44 +450,24 @@
   "stem": "c-a9e29b5b"
  },
  {
-  "key": "Tanya|People have ideas, Gran. I read them online.",
+  "key": "Tanya|Online they say a fire, a bomb, the Bermuda Triangle.",
   "who": "Tanya",
-  "text": "People have ideas, Gran. I read them online.",
-  "spoken": "People have ideas, Gran. I read them online.",
+  "text": "Online they say a fire, a bomb, the Bermuda Triangle.",
+  "spoken": "Online they say a fire, a bomb, the Bermuda Triangle.",
   "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "emotion": "content",
   "speed": 0.96,
-  "stem": "c-c87afa6a"
+  "stem": "c-29c96574"
  },
  {
-  "key": "Tanya|A fire in the cabin heater. Maybe.",
+  "key": "Tanya|So what do we really know, Gran?",
   "who": "Tanya",
-  "text": "A fire in the cabin heater. Maybe.",
-  "spoken": "A fire in the cabin heater. Maybe.",
+  "text": "So what do we really know, Gran?",
+  "spoken": "So what do we really know, Gran?",
   "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "emotion": "content",
-  "speed": 0.96,
-  "stem": "c-58944602"
- },
- {
-  "key": "Tanya|One man said a bomb. Nothing proved it.",
-  "who": "Tanya",
-  "text": "One man said a bomb. Nothing proved it.",
-  "spoken": "One man said a bomb. Nothing proved it.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "emotion": "content",
-  "speed": 0.96,
-  "stem": "c-f2bf6b06"
- },
- {
-  "key": "Tanya|Some say the Bermuda Triangle.",
-  "who": "Tanya",
-  "text": "Some say the Bermuda Triangle.",
-  "spoken": "Some say the Bermuda Triangle.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "emotion": "content",
-  "speed": 0.96,
-  "stem": "c-6c8f0ae2"
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-c7897004"
  },
  {
   "key": "Tanya|I will tell it at school. All of it.",
