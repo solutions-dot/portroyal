@@ -433,7 +433,7 @@ function yard() {
   /* the provision grounds behind the quarters, and the cane far behind */
   add(Q, caneField([-40, -52, 36, -28], { seed: 9, h: 3.0, clear: [] }));
   /* dry plants: the cactus and Spanish bayonet of the south coast, by the house corners and the yard's edges */
-  for (const [x, z, sd] of [[-6.6, -2.6, 1], [7.2, -2.6, 2], [-23.4, -16.6, 3], [23.6, -14.4, 4], [22.6, 8.4, 5]]) add(Q, C.yucca(1.0 + (sd % 3) * 0.3, sd), x, z);
+  for (const [x, z, sd] of [[-9.4, -5.2, 1], [9.6, -5.4, 2], [-23.4, -16.6, 3], [23.6, -14.4, 4], [22.6, 8.4, 5]]) add(Q, C.yucca(1.0 + (sd % 3) * 0.3, sd), x, z);
   for (const [x, z, sd] of [[-24, 12, 6], [22.4, -19, 7], [-21.6, 14.6, 8], [-23.6, -9, 9], [6.2, -19.6, 10]]) add(Q, C.pricklyPear(sd, 6), x, z, 0, sd);
   for (const [x, z, sd] of [[-22.2, 9.6, 1], [21.6, 12.2, 2], [24, -4, 3], [-24, -2.4, 4]]) add(Q, C.turksCap(sd), x, z);
   add(Q, S.tufts(1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] }));
@@ -474,12 +474,12 @@ function yard() {
   for (let i = 0; i < 10; i++) {
     const side = ROAD_X + ((i % 3) - 1) * 1.4, row = Math.floor(i / 3);
     const z0 = 30 + row * 2.4, zStop = 8 + row * 1.1, x1 = 10 - (i % 3) * 0.8;
-    const plan = [[10 + i * 0.1, side, zStop, "RifleWalk"], [13 + i * 0.2, side, zStop, "RifleIdle", 0, Math.PI]];
+    const plan = [[10 + i * 0.1, side, zStop, "RifleWalk"], [13 + i * 0.2, side, zStop, "FireStand", 0, Math.PI]];
     if (i === 2) plan.push([14, x1, zStop, "RifleWalk"], [16, x1 + 0.5, zStop - 3, "RifleWalk", "fall"]);
     else if (i === 5) plan.push([15, side - 3, zStop - 2, "RifleWalk"], [17.5, side - 3.4, zStop - 3, "RifleWalk", "fall"]);
     else if (i === 7) plan.push([17, side - 4, zStop - 4, "RifleWalk"], [19.5, side - 4, zStop - 5, "RifleWalk", "fall"]);
     else if (i === 9) plan.push([16, side - 2, zStop, "RifleWalk"], [18.5, side - 3, zStop - 4, "RifleWalk", "fall"]);
-    else plan.push([19 + i * 0.2, side, zStop, "RifleIdle", 0, Math.PI], [27 + (i % 3) * 0.6, side, zStop + 2, "RifleWalk"], [33, side, 26, "Run"], [34, side, 30, "Run", "x"]);
+    else plan.push([19 + i * 0.2, side, zStop, "FireStand", 0, Math.PI], [27 + (i % 3) * 0.6, side, zStop + 2, "RifleWalk"], [33, side, 26, "Run"], [34, side, 30, "Run", "x"]);
     F.push(fr(i, 0 + i * 0.3, side, z0, plan));
   }
   const det = [];
@@ -703,7 +703,7 @@ function shore() {
   for (let i = 0; i < 14; i++) {
     const bx = 28 + (i % 6) * 3.4, z0 = 11.4, row = Math.floor(i / 6), tl = 4.6 + (i % 6) * 0.35 + row * 1.2;
     const zl = 6.2 + (i % 4) * 0.8, xl = 14.4 + (i % 5) * 1.5 + row * 3.2;
-    const k = [[tl - 0.1, bx, z0, "RifleWalk", "x"], [tl, bx, z0, "RifleWalk"], [tl + 2.2, bx - 1, zl + 2, "RifleWalk"], [11.4 + (i % 4) * 0.25, xl, zl, "RifleWalk"], [12 + (i % 4) * 0.2, xl, zl, "RifleIdle", 0, -Math.PI / 2]];
+    const k = [[tl - 0.1, bx, z0, "RifleWalk", "x"], [tl, bx, z0, "RifleWalk"], [tl + 2.2, bx - 1, zl + 2, "RifleWalk"], [11.4 + (i % 4) * 0.25, xl, zl, "RifleWalk"], [12 + (i % 4) * 0.2, xl, zl, "FireStand", 0, -Math.PI / 2]];
     if (FR_FALL[i]) k.push([FR_FALL[i], xl, zl, "RifleIdle", "fall", -Math.PI / 2]);
     else k.push([30.6 + (i % 3) * 0.3, xl, zl, "RifleIdle", 0, -Math.PI / 2], [31.8 + (i % 3) * 0.3, xl + 1, zl + 0.6, "Run"], [38 + (i % 4) * 0.2, xl + 24, zl + 1.4, "Run"], [38.4 + (i % 4) * 0.2, xl + 25, zl + 1.6, "Run", "x"]);
     D.push({ look: "tk_militia", held: "musket", keys: k });
@@ -712,7 +712,7 @@ function shore() {
   const GD_FALL = { 3: 16.2, 6: 18.0, 8: 18.8 };
   for (let i = 0; i < 10; i++) {
     const z = -5.4 + i * 1.5, x = BANK_X - 1.9 - (i % 2) * 0.6, look = ["tk_man2", "tk_man3", "tk_clerk"][i % 3];
-    const k = [[-0.1, x, z, "RifleIdle", 0, Math.PI / 2], [11.6 + (i % 3) * 0.2, x, z, "RifleIdle", 0, Math.PI / 2]];
+    const k = [[-0.1, x, z, "RifleIdle", 0, Math.PI / 2], [11.6 + (i % 3) * 0.2, x, z, "FireStand", 0, Math.PI / 2]];
     if (GD_FALL[i]) k.push([GD_FALL[i], x, z, "RifleIdle", "fall", Math.PI / 2]);
     else k.push([20.8 + (i % 4) * 0.3, x, z, "RifleIdle", 0, Math.PI / 2], [21.8 + (i % 4) * 0.3, x - 1.4, z, "Run"], [26.6 + (i % 4) * 0.2, -22, z - 3 + (i % 3), "Run"], [27.2 + (i % 4) * 0.2, -23, z - 3 + (i % 3), "Run", "x"]);
     D.push({ look, held: "musket", keys: k });
@@ -737,7 +737,7 @@ function shore() {
   });
   /* camera scene "fire": the night of 21 July; the men by the cotton tree, hungry, the fire, Lloyd chosen */
   const fm = [];
-  for (const [x, z, look, clip] of [[1.2, -22.4, "tk_man2", "IdleM"], [5.4, -23.6, "tk_man3", "IdleM"], [0.6, -24.2, "tk_clerk", "IdleM"], [4.6, -21.0, "tk_oldman", "OldIdle"], [2.6, -25.0, "tk_overseer", "IdleM"], [6.2, -20.6, "tk_man", "IdleM"]]) {
+  for (const [x, z, look, clip] of [[1.2, -22.4, "tk_man2", "IdleM"], [4.3, -24.9, "tk_man3", "IdleM"], [0.6, -24.2, "tk_clerk", "IdleM"], [4.6, -21.0, "tk_oldman", "OldIdle"], [2.6, -25.0, "tk_overseer", "IdleM"], [6.2, -20.6, "tk_man", "IdleM"]]) {
     crowd(Q, look, x, z, face(x, z, FIRE[0], FIRE[1]), stillWatch(FIRE, clip), { when: [45, 45] });
     fm.push(0);
   }
@@ -745,7 +745,7 @@ function shore() {
   /* the people of the camp in chapter 4 (before the fire film), resting by the tree */
   for (const [x, z, look, clip] of [[0.8, -21.6, "tk_man2", "IdleM"], [5.6, -24.4, "tk_clerk", "IdleM"], [-0.4, -23.4, "tk_man3", "IdleM"]]) crowd(Q, look, x, z, face(x, z, FIRE[0], FIRE[1]), stillWatch(FIRE, clip), { when: [40, 43] });
   /* the breastwork men behind the bank in chapter 3 (before the French come) */
-  for (const [x, z, look] of [[6.4, -7.0, "tk_man2"], [6.6, -2.2, "tk_man3"], [6.4, 3.2, "tk_clerk"], [6.8, 6.6, "tk_man2"]]) crowd(Q, look, x, z, Math.PI / 2, { ...stillWatch([x + 4, z], "RifleIdle"), held: "musket" }, { when: [30, 31] });
+  for (const [x, z, look] of [[5.4, -7.0, "tk_man2"], [5.6, -2.2, "tk_man3"], [5.4, 3.2, "tk_clerk"], [5.6, 6.6, "tk_man2"]]) crowd(Q, look, x, z, Math.PI / 2, { ...stillWatch([x + 4, z], "RifleIdle"), held: "musket" }, { when: [30, 31] });
   /* people: Colonel Sutton at the bank, Jack with the carriers, the sailor under the tree, Lloyd at the fire */
   person(Q, "sutton", "sutton", 5.6, -4.4, Math.PI / 2, stillWatch([9, -4.4], "RifleIdle"), { held: "musket" });
   person(Q, "jack", "jack", 2.4, -6.2, face(2.4, -6.2, 6, -4.4), watch([6, -4.4], "IdleM"));

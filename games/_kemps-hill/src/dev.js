@@ -17,6 +17,7 @@ import {
 import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
+import { CL } from "../../../engine/anim.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
@@ -31,6 +32,8 @@ const FIRST = CHAPTERS[0].first,
 export async function dev(A) {
   const { q, S, world, worlds, ensure, go, story } = A;
   window.__GAME = A;
+  window.__CL = CL;
+  window.__gripTick = gripTick;
   A.checkAdapter = makeAdapter(A);
   A.checkTables = CHECK_TABLES;
   window.__adapter = A.checkAdapter;

@@ -44,6 +44,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
+import { armMusket, deriveFiringClips } from "../../../engine/firing.js";
 import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (engine/laterclips.js) */
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
@@ -172,7 +173,8 @@ function body(spec) {
   ctl.mx.update(0);
   spreadArms(m, spec.sex === "f" ? 0.1 : 0.08);
   groundFeet(m);
-  if (spec.held) holdThing(m, spec.held);
+  if (spec.held === "musket") armMusket(m);   /* both hands on a flintlock, at the low ready or firing (engine/firing.js) */
+  else if (spec.held) holdThing(m, spec.held);
   const hips = m.getObjectByName("mixamorigHips");
   if (hips) {
     m.updateMatrixWorld(true);
@@ -212,6 +214,7 @@ const { nextPlace, prepare, releaseFar } = PLACES;
 const EARLY_PLACES = new Set([GAME.title.place, ...Object.keys(STEPS).map(Number).filter((s) => s >= CHAPTERS[0].first && s <= CHAPTERS[0].last).map((s) => STEPS[s].place)]);
 async function buildWorld(id, animationsReady) {
   if (!EARLY_PLACES.has(id)) await laterClips(0);
+  deriveFiringClips();
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -430,7 +433,8 @@ async function go(stage, { restore = null, keep = false } = {}) {
   let Q;
   const t0 = performance.now();
   try {
-    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
+    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});
+    deriveFiringClips();   /* FireStand, once the rifle clips are in (engine/firing.js) */   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
     Q = await ensure(row.place);
     if (__DEV__ && change) (window.__arrive ||= []).push([row.place, Math.round(performance.now() - t0)]);   /* dev: how long arriving waited on the place being built */
   } catch (e) {
@@ -1086,7 +1090,7 @@ onLoadFail(() => {
   try {
     const entryPlace = STEPS[saved?.stage]?.place || STEPS[FIRST].place;
     const showTitleScene = !phone || entryPlace === GAME.title.place;
-    const animationsReady = Promise.all([model("anims"), model("anims_mb")]).then((packs) => {
+    const animationsReady = Promise.all([model("anims"), model("anims_mb"), model("anims_fire")]).then((packs) => {
       for (const clips of packs) loadClips(clips);
       $("bar").style.width = "25%";
     });
