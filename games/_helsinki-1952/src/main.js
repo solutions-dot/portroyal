@@ -281,7 +281,8 @@ async function playFilm(id) {
   placeRace(id, 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
-    await LS.play({ view: sh.view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: sh.act, line: sh.line, lines: SV.lookLines({ say: sh.say, lines: last ? [] : [] }), ease: i ? 0.5 : 0.9, push: 0.2 });
+    const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
+    await LS.play({ view: sh.view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / sh.say.length, lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
   }
   hideRunners(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
