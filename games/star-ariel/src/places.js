@@ -412,6 +412,29 @@ function apron() {
   Q.reveal.board = (k) => {
     if (k > 0.05 && Q.boardNow) Q.boardNow(+k);
   };
+  /* the empty-sky look: "A gull. A far-off plane. Not her." The gull flaps across and a far airliner crawls along the hills (it is not Star Ariel) */
+  {
+    const gull = grp(Q.group, 0, 0, 0), wing = solid(0xf2f2ee, 0.9);
+    const wl = box(0.5, 0.02, 0.14, wing, -0.25, 0, 0, gull), wr = box(0.5, 0.02, 0.14, wing, 0.25, 0, 0, gull);
+    for (const n of [gull, wl, wr]) n.userData.noBatch = true;
+    gull.visible = false;
+    const far = farFlyer(Q.group, 30);
+    for (const n of [gull, far]) n.position.set(300, 0, -300);   /* parked well clear of the apron until the look */
+    Q.reveal.sky = (k) => {
+      const on = k > 0.02 && k < 0.98;
+      gull.visible = far.visible = on;
+      if (!on) {
+        for (const n of [gull, far]) n.position.set(300, 0, -300);
+        return;
+      }
+      gull.position.set(18 + k * 6, 6.8 + Math.sin(k * 9) * 0.5, -1 - k * 10);
+      gull.rotation.y = -0.6;
+      wl.rotation.z = Math.sin(k * 130) * 0.5;
+      wr.rotation.z = -Math.sin(k * 130) * 0.5;
+      far.position.set(110 - k * 60, 52, -190);
+      far.rotation.y = Math.PI * 0.05;
+    };
+  }
   /* people: Mum by the fence watching the plane, Dad beside her, Mr Sinclair at the terminal door, a porter, a woman and a boy */
   person(Q, "mum", "mum", 5.2, FENCE_Z + 1.0, Math.PI, { kind: "watch", at: [4, -8], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 11] });
   person(Q, "dad", "dad", 11.0, FENCE_Z + 1.0, Math.PI, { kind: "watch", at: [3, -8], idles: ["IdleM"], react: ["HeadTurn", "Point"], every: [6, 11] });
@@ -491,15 +514,17 @@ function office() {
       const a = Math.PI * 1.15 + (i / 8) * Math.PI * 0.7;
       x.fillText(String(2 + i), W2 / 2 + Math.cos(a) * 80, H2 + 24 + Math.sin(a) * 80);
     }
-    x.strokeStyle = "#d85a3a";
-    x.lineWidth = 3;
-    x.beginPath();
-    x.moveTo(W2 / 2, H2 + 20);
-    x.lineTo(W2 / 2 - 18, 22);
-    x.stroke();
   });
   plane(0.38, 0.19, new THREE.MeshBasicMaterial({ map: dial.tex }), -0.06, 0.2, 0.205, rx);
   for (const dx of [0.26, -0.3]) cyl(0.04, 0.04, 0.04, solid(0x1b1b1b, 0.5), dx, 0.06, 0.205, rx, 10).rotation.x = Math.PI / 2;
+  /* the needle: it pivots at the dial's centre and trembles with the static in the receiver look */
+  const needle = grp(rx, -0.06, 0.075, 0.209);
+  box(0.005, 0.19, 0.003, solid(0xd85a3a, 0.5), 0, 0.095, 0, needle).userData.noBatch = true;
+  needle.rotation.z = 0.14;
+  needle.userData.noBatch = true;
+  Q.reveal.receiver = (k) => {
+    needle.rotation.z = k > 0.02 && k < 0.98 ? 0.14 + 0.09 * Math.sin(k * 90) * Math.sin(k * 37 + 1) : 0.14;
+  };
   rx.traverse((n) => (n.userData.rests = true));
   /* the key: a brass lever on a bakelite base */
   const key = grp(desk, 0.25, 0.79, 0.12);
@@ -509,7 +534,7 @@ function office() {
   cyl(0.02, 0.02, 0.03, solid(0x1b1b1b, 0.5), 0.07, 0.045, 0, key, 8);
   key.traverse((n) => (n.userData.rests = true));
   Q.reveal.key = (k) => {
-    lever.rotation.z = -0.1 * Math.abs(Math.sin(+k * 40)) * (k > 0.05 && k < 0.95 ? 1 : 0);
+    lever.rotation.z = -0.22 * Math.max(0, Math.sin(+k * 60)) * (k > 0.05 && k < 0.95 ? 1 : 0);   /* taps: down quickly, up again */
   };
   /* headphones on the desk, the log book open, a lamp */
   const hp = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 6, 16, Math.PI), solid(0x1b1b1b, 0.5));
@@ -628,6 +653,18 @@ function office() {
   return Q;
 }
 
+/* a far-off four-engined aircraft as a plain silhouette (a stand-in: not modelled on a real type; docs/games/star-ariel.md, "Stand-ins") */
+function farFlyer(parent, span) {
+  const g = grp(parent, 0, 0, 0);
+  const m = solid(0x6f7a80, 0.8);
+  box(span * 0.62, span * 0.07, span * 0.07, m, 0, 0, 0, g);
+  box(span * 0.12, span * 0.012, span, m, span * 0.04, 0, 0, g);
+  box(span * 0.07, span * 0.16, span * 0.012, m, -span * 0.27, span * 0.08, 0, g);
+  box(span * 0.07, span * 0.012, span * 0.3, m, -span * 0.27, span * 0.02, 0, g);
+  g.traverse((n) => (n.userData.noBatch = true));
+  g.visible = false;
+  return g;
+}
 /* ---------- 3 and 4. Over the sea: the flight and the search (camera scenes) ----------
    Nothing here can be walked. A Tudor flies over a sea far below (the flight) or low over the water (the search). */
 function skyPlace(id, low) {
@@ -638,7 +675,7 @@ function skyPlace(id, low) {
   Q.beds = { wind: 0.05 };
   Q.light = low
     ? { top: 0x5a98cf, hor: 0xe6e2cd, fog: [0xd2dcd8, 200, 2600], sun: [0xfff0c8, 2.6, -40, 80, 30], hemi: [0xfff6e0, 0x7a9088, 2.4] }
-    : { top: 0x3f79bd, hor: 0xe4ecf0, fog: [0xdce8ee, 600, 15000], sun: [0xfff4d8, 2.7, -40, 80, 30], hemi: [0xfff6e8, 0x8aa0b0, 2.6] };
+    : { top: 0x3f79bd, hor: 0xe4ecf0, fog: [0xdce8ee, 600, 5200], sun: [0xfff4d8, 2.7, -40, 80, 30], hemi: [0xfff6e8, 0x8aa0b0, 2.6] };
   Q.view = { pos: [0, 1.7, 8], look: [0, 1.7, 0] };
   const sea = createSea(Q.group, { kind: "caribbean", y: low ? 0 : -1500, at: [0, 0], size: low ? 900 : 4000, swell: low ? 1 : 0.2, far: 12000 });
   Q.tickers.push((t) => sea.tick?.(t));
@@ -648,7 +685,41 @@ function skyPlace(id, low) {
   plane.visible = false;
   Q.group.add(plane);
   Q.props.tudor = plane;
+  /* the search, from the second caption ("ships and aircraft joined, many from the United States"): grey ships low on the water and more aircraft far off.
+     Stand-ins: plain steel hulls and four-engined silhouettes, not modelled on the real ships and aircraft (docs/games/star-ariel.md, "Stand-ins"). */
+  const joiners = [];
+  if (low) {
+    const ship = (len) => {
+      const g = grp(Q.group, 0, 0, 0);
+      const hull = solid(0x7d8a90, 0.7), deck = solid(0x9aa4a8, 0.7), dark = solid(0x44494c, 0.8);
+      box(len, len * 0.09, len * 0.17, hull, 0, len * 0.045, 0, g);
+      box(len * 0.55, len * 0.03, len * 0.13, deck, -len * 0.05, len * 0.105, 0, g);
+      box(len * 0.2, len * 0.1, len * 0.11, deck, len * 0.08, len * 0.165, 0, g);
+      box(len * 0.09, len * 0.05, len * 0.09, deck, len * 0.08, len * 0.24, 0, g);
+      cyl(len * 0.03, len * 0.035, len * 0.1, dark, -len * 0.06, len * 0.2, 0, g, 8);
+      g.traverse((n) => (n.userData.noBatch = true));
+      g.visible = false;
+      return g;
+    };
+    const flyer = (span) => farFlyer(Q.group, span);
+    for (const [x, z, len, from] of [[150, -420, 95, 7], [340, -560, 120, 7], [-30, -760, 110, 14], [520, -900, 100, 21]]) {
+      const g = ship(len);
+      g.position.set(x, 0, z);
+      g.rotation.y = 0.5 + (x % 7) * 0.1;
+      joiners.push({ g, from, ship: true, x, z });
+    }
+    for (const [x, y, z, span, vx, from] of [[200, 85, -470, 38, -2.2, 7], [-120, 110, -640, 34, 2.6, 14], [380, 130, -860, 40, -1.8, 21]]) {
+      const g = flyer(span);
+      g.position.set(x, 0, z);   /* at rest it lies at sea level, where the place audit finds it connected; the film lifts it to y */
+      joiners.push({ g, from, x, y, z, vx });
+    }
+  }
   Q.films[id === "sky" ? "flight" : "search"] = (t) => {
+    for (const j of joiners) {
+      j.g.visible = t >= j.from;
+      if (j.g.visible && !j.ship) j.g.position.set(j.x + (t - j.from) * j.vx, j.y, j.z);
+      else if (!j.ship) j.g.position.y = 0;
+    }
     if (t < 0) {
       plane.visible = false;
       return;
@@ -680,7 +751,7 @@ function seawall() {
   Q.view = { pos: [-8, 1.7, 5.5], look: [4, 1.2, -8] };
   ground(Q, new THREE.MeshStandardMaterial({ map: groundTex("grass", [70, 70], [118, 118, 82]), roughness: 0.97 }), 300, 0, 147.4);   /* land only on the town side of the wall, so the sea shows beyond it */
   strip(Q, 90, 12, new THREE.MeshStandardMaterial({ map: T.concrete([30, 3], [190, 184, 170]), roughness: 0.95 }), 0, 3.4, 0.01);
-  const sea = createSea(Q.group, { kind: "caribbean", y: -1.6, at: [0, -300], size: 900, swell: 0.5, far: 6000 });
+  const sea = createSea(Q.group, { kind: "caribbean", y: -1.6, at: [0, -300], size: 900, swell: 0.22, far: 6000 });
   Q.tickers.push((t) => sea.tick?.(t));
   /* the wall: a long low concrete wall with a rounded top, rocks at its foot */
   const wl = box(90, 1.0, 0.8, new THREE.MeshStandardMaterial({ map: T.concrete([30, 1], [182, 176, 160]), roughness: 0.95 }), 0, 0.5, -2.8, Q.group);
@@ -702,8 +773,9 @@ function seawall() {
   /* you (grown old) are here; Tanya, your granddaughter, stands by the bench; a man fishes off the wall; two young people talk on the other bench */
   person(Q, "tanya", "tanya", -2.4, -0.4, face(-2.4, -0.4, -2.4, -9), { kind: "watch", at: [-2.4, -9], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 11] });
   crowd(Q, "elderman2025", 11.6, -1.9, 0, { kind: "watch", at: [11.6, -9], react: ["HeadTurn"], every: [7, 12] });
-  crowd(Q, "rh_cousin", 13.0, 0.9, face(13.0, 0.9, 11.6, 1.2), { kind: "chat", group: "wall" });
-  crowd(Q, "student2020", 12.2, 1.0, face(12.2, 1.0, 13.0, 0.9), { kind: "chat", group: "wall" });
+  /* they stand and look out to sea rather than chat: the Talk2 and Laugh clips push this body's chest and belt through her shirt and skirt (cloth check, December 2026) */
+  crowd(Q, "rh_cousin", 13.0, 0.9, face(13.0, 0.9, 13.0, -9), { kind: "watch", at: [13.0, -9], react: ["HeadTurn"], every: [7, 12] });
+  crowd(Q, "student2020", 12.2, 1.0, face(12.2, 1.0, 12.2, -9), { kind: "watch", at: [12.2, -9], react: ["HeadTurn"], every: [8, 13] });
   Q.keepOff = [{ at: [-2, 0.2], r: 0.9 }];
   Q.films.end = () => {};
   return Q;

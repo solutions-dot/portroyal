@@ -167,7 +167,7 @@ export const FILMS = {
     place: "seawall", next: 66, journal: "unknown", title: "Palisadoes, today",
     read: ["It is dusk at Palisadoes. Star Ariel left Bermuda in 1949 with twenty people aboard.", "She was never found. The report said the cause is unknown."],
     captions: [[0.5, "Palisadoes, today.", "end-0_5"], [5, "Star Ariel left Bermuda at 8.41 on 17 January 1949.", "end-5"], [12, "Twenty people were aboard. She was never found.", "end-12"], [19, "The report said the cause is unknown.", "end-19"], [26, "No one knows what happened after 9.42.", "end-26"], [33, "The people in this story are made up. The twenty on Star Ariel were real.", "end-33"]],
-    shots: [{ t: 0, p: [-8, 1.8, 7], look: [2, 1.2, -12] }, { t: 8, p: [-3, 1.5, 3.5], look: [4, 1.0, -20] }, { t: 18, p: [2, 1.4, 1.0], look: [6, 1.2, -40] }, { t: 28, p: [3, 1.8, 0.0], look: [8, 3.0, -80] }, { t: 36, p: [3, 3.0, 1.0], look: [8, 5.0, -120] }, { t: 40, p: [3, 5.5, 2.0], look: [8, 6.0, -140] }],
+    shots: [{ t: 0, p: [-8, 1.8, 7], look: [2, 1.2, -12] }, { t: 8, p: [-3, 1.5, 3.5], look: [4, 1.0, -20] }, { t: 18, p: [2, 1.4, 1.0], look: [6, 1.2, -40] }, { t: 28, p: [3, 1.8, 0.0], look: [8, 2.4, -80] }, { t: 36, p: [3, 2.6, 1.0], look: [8, 3.0, -120] }, { t: 40, p: [3, 3.4, 2.0], look: [8, 3.4, -140] }],
     fov: [[0, 54], [8, 50], [18, 46], [28, 48], [36, 54], [40, 58]],
     acts: [],
     sounds: [[0.3, "begin"], [5, "gull"], [19, "bell"]],

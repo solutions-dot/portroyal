@@ -51,6 +51,36 @@ Film captions that run past the next one make the film wait (rule 17): `morning`
 
 Daphne ("You") is silent. The check was: every clip's length was compared with its text, and four clips at the ends of the batches (12, 13, 60, 68) were transcribed and matched their lines. **Nobody has listened to all 69**: a listen from the owner is still to do, above all for Mr Lawson's new voice and for how Tanya sounds beside Mum. `tests/voice-coverage.mjs` no longer exempts Star Ariel. To re-record a line: edit it, run `--write`, record the new line, fetch it and balance again.
 
+## Visuals against words audit (9 December 2026)
+
+Every film caption frame (24, at the caption's time plus 1.5 s), every look (11, at 1.5, 4 and 7 s; the key, the receiver and the empty sky also live) and every talk line (59 character lines and the "You" lines, 79 frames, with the real talk camera) was captured at 390 x 800 and looked at. Not looked at: any frame between those moments, a real phone, and the 142 clips by ear (the clip text was checked against the on-screen text by machine: every film caption, every talk line and every cast key matches).
+
+Fixed (visual only, no clip re-recorded):
+- **Flight film:** the sea's far edge showed as a slanted slab against the haze. The fog now thickens before the edge (`fog` far 15000 to 5200 in `skyPlace`).
+- **Search film:** the caption "ships and aircraft joined" showed one aircraft and no ship. Four ships and three aircraft join from the second caption (stand-ins, see `star-ariel.md`).
+- **Chart looks:** "BERMUDA" was cut off at the screen edge on a phone. The view is moved back and across so both Bermuda and Kingston show.
+- **Empty-sky look:** it showed ground, a fence post and the parked Tudor and none of "A gull. A far-off plane." It now looks up and has a gull and a far airliner.
+- **Key look:** the lever barely moved and the key was small. The tap is bigger and the camera closer. **Receiver look:** the needle was painted on and still; it is a mesh that trembles with the static.
+- **Sea look ("quiet"):** the sea at the wall was lumpy. The sea-wall swell is 0.22 (was 0.5).
+- **End film:** the last caption sat on the pot of flowers. The camera now rises less.
+- **Sea-wall pair:** the two young people no longer chat (their Talk2 and Laugh clips put a 19 mm chest poke and a 5 mm belt fault on the girl's body); they look out to sea.
+
+Open, for the owner (not changed):
+- **Order of the log:** the log look (step 21) shows message two ("I am changing frequency to MRX") before Dad says (step 23) "Soon she will change to our own radio" and before the film (step 24) sends it. Suggested: read the log after the film (after step 25), not before. It moves a step and its journal page, so it was left.
+- **Words repeated** (found with a three-word repeat finder over all 143 film, look and talk lines, then by reading). Cutting a line means recording the others again, so it waits for a decision:
+  - The log messages are heard three times: the log look (step 21), then film captions 12, 19 and 26 word for word.
+  - The search film's "They looked for six days" (21 s) and "Aircraft flew more than a million miles" (28 s) come again in Dad's talk (step 46), two steps later. "55,000 square miles" is in the film (14 s) and the area look (step 45).
+  - "Found nothing" three times in four steps: film 35 and 41, and Dad's "Not a plank. Not a drop of oil."
+  - The silence after message two three times in a row: film 34 "Kingston listens on MRX. Nothing comes.", then Lawson (step 26) "Nothing on M R X. Nothing at all.", then the receiver look (step 42).
+  - "Nobody knows" about six times in the last chapter: end film 26, Dad (step 53) twice, "You" and Tanya (step 63 and 66). It reads as a refrain, which may be the intent.
+  - "Aunt Cora is flying home today" four times in the first minute: chapter card, film 12, Mum (step 10) and the report line.
+  - "Left Bermuda at 8.41" four times: morning film 18, Sinclair (step 15), the log look and end film 5. "Due at ten past two": the board, Sinclair, Mum and the overdue look.
+  - Near twins: the empty-sky look "The sky over the sea is wide and empty" and the sea look "The sea is wide and quiet and empty"; the engine look "Four engines" and Dad's "Four engines and a big tail".
+- **Log page:** the pencil lines on the page are scribbles, not the words the caption reads.
+- **Engine look:** it shows one propeller and the fuselage; the line "two on each wing" is not in the picture.
+- **Mum's "flowers are drooping"** (step 30): the flowers are on the bench but not in the talk camera, and they do not droop.
+- **Morning film:** the third and fourth frames are partly blocked by a bench and a post, and the fourth shows only a wing end above the fence.
+
 ## Open work
 
 - **The full official report has not been found, but Kusche (1975, pp. 173-178) prints long extracts of it, read 9 December 2026, and Flight and a Reuters wire summarise it** (rule 5 in `docs/games/star-ariel.md`; `notes/report.md`). The game now uses Kusche for Kingston's 1.52 PM first inquiry, the BSAA Kingston man's view and the "each thought the other had her" finding, and no longer uses Wikipedia's 2 hours 28 minutes. Mr Lawson's report talk was rewritten and its three lines re-recorded. Still second-hand: 6523 kc/s and the other listening stations (Wikipedia). Next: Oliver Stewart, Danger in the Air (1958, borrow on archive.org with the owner's login, `dangerinair0000oliv`); a library copy of M.C.A.P. 78 (Bodleian, British Library, CAA); retry Common Crawl for the dead PDF.
