@@ -5,7 +5,7 @@ import { flutter } from "../../../engine/cloth-wind.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
-import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, bench, hamper, bucket, yamBasket, bananaBunch, } from "./period-props.js";
+import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, hamper, bucket, yamBasket, bananaBunch, } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
@@ -21,6 +21,7 @@ import { landscape, ribbon, plantTrees, spotsOn, sm } from "../../../engine/land
 import { fbm } from "../../../engine/ridges.js";
 import { groundTex } from "../../../engine/ground.js";
 import * as C from "./clarendon.js";
+import { frenchShip } from "./ships1694.js";   /* the 1694 French ships: vaisseau, fregate, flute, barque (sources in docs/games/kemps-hill/looks.md) */
 import { wattleHouse, bushChapel, caneField, yamHills, plantain, guinep, courthouse, schoolhouse, marketShed, louvreHouse, courtShed, boardwalk, flagpole, sandTex } from "./mbscenery.js";
 
 const base = (id, bounds, start) => ({
@@ -545,7 +546,7 @@ function yard() {
   /* the men in the house and at its corners (chapter 5, before the French come) */
   for (const [x, z, ry, look] of [[6.6, -3.0, 1.2, "tk_man2"], [-6.4, -3.0, -1.2, "tk_man3"], [-3.8, -2.6, 0.2, "tk_man2"]]) crowd(Q, look, x, z, ry, { ...stillWatch([x + Math.sin(ry) * 4, z + Math.cos(ry) * 4], "RifleIdle"), held: "musket" }, { when: [50, 53] });
   /* camera scene "attack": the French come up the road from the south (+z), the house fires, the detachment from the bay comes in from the east */
-  const fr = (i, t0, x0, z0, plan) => ({ look: "tk_militia", held: "musket", keys: [[t0 - 0.1, x0, z0, "RifleWalk", "x"], [t0, x0, z0, "RifleWalk"], ...plan] });
+  const fr = (i, t0, x0, z0, plan) => ({ look: "tk_militia", held: "musket:french", keys: [[t0 - 0.1, x0, z0, "RifleWalk", "x"], [t0, x0, z0, "RifleWalk"], ...plan] });
   const F = [];
   for (let i = 0; i < 10; i++) {
     const side = ROAD_X + ((i % 3) - 1) * 1.4, row = Math.floor(i / 3);
@@ -742,7 +743,7 @@ function shore() {
   fireLight.position.set(FIRE[0], 1.2, FIRE[1]);
   Q.group.add(fireLight);
   Q.tickers.push((t) => { fireLight.intensity = (Q.fireOn ? 70 : 0) * campFire.userData.tick(t); });
-  for (const [x, z, ry] of [[1.0, -20.4, 0], [8.2, -18.2, 0.4], [-2.6, -22.8, -0.6]]) add(Q, bench(), x, z, 0, ry);
+  for (const [x, z, ry] of [[1.0, -20.4, 0], [8.2, -18.2, 0.4], [-2.6, -22.8, -0.6]]) add(Q, C.logSeat(1.9, x * 7), x, z, 0, ry);
   add(Q, sack(0xa8946a), -3.4, -18.6);
   add(Q, sack(0xa8946a), -1.4, -19.4);
   solid1(Q, stand(0.7, 0.45, 0.5), -2, -19, 0.9, 0.6);   /* the bread and meal stand on it: y 0.5 */
@@ -759,9 +760,9 @@ function shore() {
     boats.add(b);
   }
   boats.visible = false;
-  /* the French fleet at anchor off the beach (stand-in ships, as on the hill: C.frenchShip) */
+  /* the French fleet at anchor off the beach: men-of-war, frigates, a flute and barques longues (ships1694.js) */
   const anchored = grp();
-  const kinds = ["deck", "brig", "brig", "sloop", "deck", "brig", "sloop"], protos = { deck: C.frenchShip("deck"), brig: C.frenchShip("brig"), sloop: C.frenchShip("sloop") };
+  const kinds = ["vaisseau", "barque", "fregate", "flute", "barque", "fregate", "barque"], protos = { vaisseau: frenchShip("vaisseau"), fregate: frenchShip("fregate"), flute: frenchShip("flute"), barque: frenchShip("barque") };
   [[-58, 142], [-24, 168], [14, 136], [44, 180], [78, 158], [108, 200], [-84, 200]].forEach(([x, z], i) => {
     const sh = protos[kinds[i]].clone();
     sh.position.set(x, SEAY + 0.1, z);
@@ -793,7 +794,7 @@ function shore() {
     const k = [[tl - 0.1, bx, z0, "RifleWalk", "x"], [tl, bx, z0, "RifleWalk"], [tl + 2.2, bx - 1, zl + 2, "RifleWalk"], [11.4 + (i % 4) * 0.25, xl, zl, "RifleWalk"], [12 + (i % 4) * 0.2, xl, zl, "FireStand", 0, -Math.PI / 2]];
     if (FR_FALL[i]) k.push([FR_FALL[i], xl, zl, "RifleIdle", "fall", -Math.PI / 2]);
     else k.push([30.6 + (i % 3) * 0.3, xl, zl, "RifleIdle", 0, -Math.PI / 2], [31.8 + (i % 3) * 0.3, xl + 1, zl + 0.6, "Run"], [38 + (i % 4) * 0.2, xl + 24, zl + 1.4, "Run"], [38.4 + (i % 4) * 0.2, xl + 25, zl + 1.6, "Run", "x"]);
-    D.push({ look: "tk_militia", held: "musket", keys: k });
+    D.push({ look: "tk_militia", held: "musket:french", keys: k });
   }
   /* the breastwork guard, 10 at the bank facing east: they fire, three fall, the rest fall back and run west over the river */
   const GD_FALL = { 3: 16.2, 6: 18.0, 8: 18.8 };
@@ -952,7 +953,7 @@ function hill() {
   flutter(cloth, { kind: "flag" });
   add(Q, post, 6.4, -1.4);
   wall(Q, 6.4, -1.4, 0.4, 0.4);
-  solid1(Q, bench(), 3.2, -1.8, 1.9, 0.6);
+  solid1(Q, C.logSeat(1.9, 3), 3.2, -1.8, 1.9, 0.6);
   solid1(Q, barrel(), 7.8, 0.6, 0.7, 0.7);
   /* the camp: three huts of wattle and a small fire at the west of the summit */
   for (const [x, z, sd, ry] of [[-9.8, -3.8, 4, 0.6], [-15.5, 1.0, 5, 1.2], [-5.4, -7.2, 6, 0.1]]) solid1(Q, wattleHouse(4.0, 3.2, { seed: sd }), x, z, 4.0, 3.2, ry);
@@ -1001,12 +1002,13 @@ function hill() {
     });
   };
   Q.reveal.cannon(0);
-  /* the fleet: seventeen ships, stand-ins from C.frenchShip (no plan of du Casse's ships is in the sources read): they come in from the east, turning toward the bay */
+  /* the fleet: seventeen ships (Beeston), built in ships1694.js from what is known of French ships of the 1690s (no plan of du Casse's own ships is in the sources read): they come in from the east, turning toward the bay */
   const fleet = grp();
   const ships = [];
-  const hulls = { deck: C.frenchShip("deck", true), brig: C.frenchShip("brig", true), sloop: C.frenchShip("sloop", true) }, order = ["deck", "brig", "brig", "sloop"];
+  const hulls = { vaisseau: frenchShip("vaisseau", true), fregate: frenchShip("fregate", true), flute: frenchShip("flute", true), barque: frenchShip("barque", true) };
+  const order = ["vaisseau", "barque", "fregate", "barque", "vaisseau", "flute", "barque", "fregate", "barque", "vaisseau", "barque", "flute", "barque", "fregate", "barque", "barque", "flute"];
   for (let i = 0; i < 17; i++) {
-    const s = hulls[order[i % 4]].clone();
+    const s = hulls[order[i]].clone();
     const row = i % 4, col = Math.floor(i / 4);
     ships.push({ s, x0: -120 + col * 58 + row * 22, z0: 190 + row * 34 + col * 9, ph: i * 1.3 });
     fleet.add(s);

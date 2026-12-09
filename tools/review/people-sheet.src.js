@@ -31,11 +31,11 @@ const dir = (id) => id.includes('/') ? id.slice(0, id.lastIndexOf('/') + 1) : `.
 (async () => {
   const clips = (await model(`../../games/${game}/site/models/`, 'anims')).animations; let extra = [];
   for (const pack of (q.get('clips') || '').split(',').filter(Boolean)) extra.push(...(await model(`../../games/${game}/site/models/`, pack)).animations);   /* clips=anims_mb,anims_fire: a game's own clip packs, loaded after the shared library */
-  loadClips({ animations: [...clips, ...extra] }); const musket = q.get('held') === 'musket'; if (musket) deriveFiringClips(); const clip = clipFor(anim);
+  loadClips({ animations: [...clips, ...extra] }); const musket = /^musket/.test(q.get('held') || ''), kind = (q.get('held') || '').split(':')[1] || 'english'; if (musket) deriveFiringClips(); const clip = clipFor(anim);
   for (let r = 0; r < ids.length; r++) { const r0 = r, dots = [];
     const g = await model(dir(ids[r]), nameOf(ids[r])), m = g.scene; scene.add(m);
     m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; const nm = o.material.name || ''; if (hide.includes(nm) || hide.includes(o.name)) o.visible = false; if (nm === 'Skin') { o.material = o.material.clone(); o.material.color.multiplyScalar(skinK); } if (q.has('pieces')) { let hsh = 0; for (const ch of o.name) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0; o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL((hsh % 360) / 360, 0.7, 0.55), side: q.get('pieces') === 'front' ? THREE.FrontSide : THREE.DoubleSide }); } });   /* &pieces=front shows only front faces;: each piece in its own flat colour, to see which piece is which */
-    if (clip) { const ctl = animate(m, anim); m.userData.anim = ctl; ctl.base.time = 0; ctl.mx.update(+(q.get('at') || 0.4)); if (musket) armMusket(m); }   /* the engine's own player, so a seated skirt and hands kept clear of the lap show as they do in the game */
+    if (clip) { const ctl = animate(m, anim); m.userData.anim = ctl; ctl.base.time = 0; ctl.mx.update(+(q.get('at') || 0.4)); if (musket) armMusket(m, { kind }); }   /* the engine's own player, so a seated skirt and hands kept clear of the lap show as they do in the game */
     if (clip && (q.get('frac') || q.has('cloth'))) {   /* frac=0.4: the clip at that share of its length, as ?test=cloth poses it; cloth: also a red dot on every point ?test=cloth reports in that pose (engine/audit.js auditCloth) */
       const ctl = m.userData.anim, f = +(q.get('frac') || 0.4), pose = () => { const act = ctl.get(anim); ctl.mx.stopAllAction(); act.reset().play(); act.time = f * act.getClip().duration; ctl.mx.update(0); handPose(m, anim, 1); gripTick(m); m.updateMatrixWorld(true); };
       if (q.has('cloth')) { const marks = [], r = auditCloth(nameOf(ids[r0]), m, { poses: [[anim, f]], played: [anim], marks, after: gripTick, where: true }); document.body.dataset.cloth = (document.body.dataset.cloth || '') + 'CLOTH ' + nameOf(ids[r0]) + ' ' + anim + '@' + f + ' ' + r.lines.length + '\n' + r.lines.join('\n') + '\n';
@@ -56,9 +56,10 @@ const dir = (id) => id.includes('/') ? id.slice(0, id.lastIndexOf('/') + 1) : `.
       const ft = v.startsWith('feet'), ctr = ft ? new THREE.Vector3(hips.x, foot + 0.14, hips.z) : hd ? hw.clone().lerp(ht, 0.6) : hp ? new THREE.Vector3(hips.x, hips.y - 0.1, hips.z) : nk ? bone('neck').getWorldPosition(new THREE.Vector3()) : face ? fc : torso ? new THREE.Vector3(hips.x, (hips.y + head.y) / 2 + 0.02, hips.z) : bc, span = ft ? 0.4 : hd ? 0.26 : hp ? 0.8 : nk ? 0.2 : face ? +(q.get('fs') || 0.36) : torso ? head.y - hips.y + 0.34 : bh, d = span / 2 / Math.tan((cam.fov / 2) * Math.PI / 180);
       const aa = hd ? Math.atan2(ctr.x - hips.x, ctr.z - hips.z) + ({ hand: 0, handfront: -1.2, handback: 1.2 })[v] : a;   /* a hand is looked at from outside the body */
       cam.position.set(ctr.x + Math.sin(aa) * d, ctr.y + +(q.get('up') || 0), ctr.z + Math.cos(aa) * d); cam.lookAt(ctr);   /* up=0.8: the camera 0.8 m higher, looking down, as a standing player sees a seated person's lap */ sun.position.set(ctr.x + Math.sin(a + 0.7) * 5, ctr.y + 4, ctr.z + Math.cos(a + 0.7) * 5); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
+      const gun = m.userData.musket && m.userData.musket.mesh; if (gun) gun.visible = !(nk || face || torso || ft);   /* the clothes close-ups show the clothes: the gun is drawn in the whole-body and hand views, and musketThrough checks it */
       renderer.setScissorTest(true); renderer.setViewport(c * W, (ids.length - 1 - r) * H, W, H); renderer.setScissor(c * W, (ids.length - 1 - r) * H, W, H); renderer.render(scene, cam);
     });
-    scene.remove(m); for (const d of dots) scene.remove(d);
+    scene.remove(m); if (m.userData.musket) scene.remove(m.userData.musket.mesh); for (const d of dots) scene.remove(d);   /* the gun is a child of the scene, not of the body: without this it stayed behind in every later row */
   }
   document.title = 'SHEET done';
 })().catch((e) => { document.title = 'SHEET error ' + e.message; });

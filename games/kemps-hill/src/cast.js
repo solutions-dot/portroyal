@@ -9,8 +9,11 @@ export const CAST = {
   watchman: { base: "tk_oldman", sex: "m", who: "The watchman", idle: "OldIdle" },
   hubbard: { base: "tk_clerk", sex: "m", who: "Mr Hubbard", idle: "IdleM" },
   lloyd: { base: "tk_overseer", sex: "m", who: "Major Lloyd", idle: "IdleM" },
-  sutton: { base: "tk_militia", sex: "m", who: "Colonel Sutton", idle: "IdleM" },
-  sailor: { base: "tk_man3", sex: "m", who: "The French sailor", idle: "IdleM" },
+  sutton: { base: "tk_militia", sex: "m", who: "Colonel Sutton", idle: "RifleIdle" },   /* he carries a musket: the rifle idle (engine/anim.js MUSKET_OK) */
+  /* the French sailor (the captive of chapter 4) is dressed apart from the men of the yard, who wear the same body in undyed osnaburg: a faded blue shirt
+     and breeches of tarred canvas, the general look of a common seaman of the 1690s. No picture of what French seamen wore in 1694 has been read: a stand-in,
+     listed in docs/games/kemps-hill.md (rule 15 full check, 9 December 2026: at a glance he could not be told from Kwasi's own people) */
+  sailor: { base: "tk_man3", sex: "m", who: "The French sailor", idle: "IdleM", tint: { Shirt: 0x8c9cab, Breeches: 0x4a4a46 } },
 };
 /* background people: one body per kind of person */
 export const CROWD = {

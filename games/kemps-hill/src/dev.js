@@ -18,7 +18,7 @@ import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
 import { CL } from "../../../engine/anim.js";
-import { deriveFiringClips, musketThrough } from "../../../engine/firing.js";
+import { deriveFiringClips, musketThrough, armMusket, disarmMusket } from "../../../engine/firing.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
@@ -488,13 +488,17 @@ export async function dev(A) {
         /* the musket the soldiers carry: does it go through the body in any clip they play? (engine/firing.js musketThrough) */
         deriveFiringClips();
         const lines = [];
-        for (const clip of ["RifleIdle", "RifleWalk", "FireStand", "Run"]) {
+        for (const kind of base === "tk_militia" ? ["english", "french"] : ["english"]) {   /* tk_militia is Colonel Sutton (English) and the French line (the long fusil boucanier) */
+        disarmMusket(m); armMusket(m, { kind });
+        for (const clip of ["RifleIdle", "RifleWalk", "FireStand", "Run", "Talk1", "IdleM"]) {
           if (!CL[clip]) { lines.push(base + ": musket clip " + clip + " is not loaded, so it was not checked"); continue; }
           ctl.snap(clip);
           const found = new Set();
           for (let k = 0; k < 12; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 12; ctl.mx.update(0); gripTick(m); for (const l of musketThrough(m)) found.add(l); }
-          lines.push(...[...found].map((l) => base + " musket " + l + " (in " + clip + ")"));
+          lines.push(...[...found].map((l) => base + " " + kind + " musket " + l + " (in " + clip + ")"));
         }
+        }
+        disarmMusket(m);
         results.push("MUSKET " + base + " " + lines.length, ...lines);
       }
       A.scene.remove(m);

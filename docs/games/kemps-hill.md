@@ -23,7 +23,7 @@ Asked for by the owner on 9 December 2026: "In 1694 a small group of local farme
 
 **The question running through it: "Whose house are you holding, and what is it to you?"** The game does not answer it. It shows what the record shows: the enslaved were there in the breastwork and the house; many were carried away; nobody wrote down a name. The journal says so.
 
-His people (all fictional, all marked): **Ama**, his older sister, who cooks for the house; **old Jack**, the driver, who has seen the east burn; **Mother Yaa**, a grandmother who will not leave. A **French captive** (a young drummer or sailor taken at the breastwork) can be seen and spoken to in chapter 4: a person, not an enemy, and one more fear to carry.
+His people (all fictional, all marked): **Ama**, his older sister, who cooks for the house; **Jack**, the driver, who has seen the east burn; **Mother Yaa**, a grandmother who will not leave. A **French captive** (a young drummer or sailor taken at the breastwork) can be seen and spoken to in chapter 4: a person, not an enemy, and one more fear to carry.
 
 **Real people, and how they may speak** (rule 3: imagined everyday words only where they complete a scene; their journal pages say so):
 - **Sir William Beeston**, Lieutenant-Governor: seen in the council scene of chapter 1 or in a letter, few words.
@@ -92,11 +92,13 @@ Each chapter has talk, carry, look and film steps in the usual story table (`eng
 | Hubbard's brick house | A brick house, shot in its walls (1828); a cotton tree on the road | X: no plan or picture; built generally, said so |
 | The breastwork | Sea south, Rio Minho west, wood left standing east; "ill-made" | P: layout from the record |
 | Kemp's Hill lookout | Old camp, view of the bay, old cannon on top today | P |
-| French fleet | Three men-of-war and 23 transports; the admiral's ship, Cundall says the *Téméraire*, 54 guns (to check) | X |
-| French men's dress | Marines, *flibustiers*, sailors of 1694 | X: research |
+| French fleet | Three men-of-war and 23 transports (Beeston); seventeen ships at Carlisle Bay; a French summary gives three King's ships, two frigates and a flute; the admiral's ship, Cundall says the *Téméraire*, 54 guns (to check) | P: built for this game in `src/ships1694.js` (9 December 2026) as the kinds of ship of those years, since no ship of the fleet is named or drawn in the sources read: a fourth-rate *vaisseau* of two batteries (12-pounders below, 6- or 8-pounders above, the proportions of the *Bourbon* of 1692, 140 by 38 French feet, brought down to a fourth rate), a one-battery frigate, a King's *flûte* (full round hull, narrow high stern), and the flibustiers' *barques longues* (long, narrow, open, two masts: Benerson Little). All share what sets the 1690s apart from Pirates of Negril's ships of 1720: a steep bowsprit with no jib-boom, a spritsail and a sprit topsail, a lateen mizzen, a tall stern with lanterns, the King's ships blue and gilt above the wales. Flags: the plain white ensign for the King's ships (the ordinance of 1661), blue with a white cross for the transports (FOTW). Every flag blows and every set sail fills (rule 22). |
+| French men's dress | Marines, *flibustiers*, sailors of 1694 | X: research. The French sailor and the captive are a borrowed Tacky body (`tk_man3`) recoloured at load time (grey-blue shirt, dark breeches: `tint` in `src/cast.js`) so he does not look like the enslaved men; no picture of French seamen of 1694 has been read. The French soldiers carry the long buccaneer gun (below). |
 | Jamaican militia dress, 1694 | No uniform known | X: plain 1690s clothes |
 | The enslaved in 1694 | Cloth and clothing of the 1690s | X: research |
 | Port Royal 1690 bodies | The 1690 cut exists in this repo | Use as stand-ins, said so |
+| Muskets | English pattern of about 1690 (Colonial Williamsburg record: barrel 45 5/8 in, .80 bore, 61 in overall, round-faced lock); the buccaneer gun (the contract of 7 November 1696: barrel 4 ft 4 in, 18 balls to the pound, round-faced lock, a large butt) | P: both built to those figures in `engine/firing.js` (9 December 2026); held as the drill of the 1690s holds it (shouldered, trailed, fired). The Williamsburg figures were read in a search summary, not on the page itself (the page refused the fetch). |
+| Camp seats | No made furniture in a militia camp of 1694 | Split logs on sawn stumps (`logSeat` in `src/clarendon.js`); the slatted park benches of the first build were taken out (9 December 2026). |
 
 ## What the game needs (reuse, rule 10)
 

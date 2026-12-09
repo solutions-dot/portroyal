@@ -163,6 +163,7 @@ function body(spec) {
     o.material.forceSinglePass = true;
     if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
+    if (spec.tint?.[o.material.name] !== undefined) { o.material.vertexColors = false; o.material.color.setHex(spec.tint[o.material.name]); }   /* a body dressed for another part (cast.js tint), as Selassie does */
   });
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
@@ -173,7 +174,7 @@ function body(spec) {
   ctl.mx.update(0);
   spreadArms(m, spec.sex === "f" ? 0.1 : 0.08);
   groundFeet(m);
-  if (spec.held === "musket") armMusket(m);   /* both hands on a flintlock, at the low ready or firing (engine/firing.js) */
+  if (/^musket/.test(spec.held || "")) armMusket(m, { kind: spec.held.split(":")[1] || "english" });   /* a flintlock, shouldered, trailed or fired (engine/firing.js); "musket:french" is the flibustiers' long gun */
   else if (spec.held) holdThing(m, spec.held);
   const hips = m.getObjectByName("mixamorigHips");
   if (hips) {

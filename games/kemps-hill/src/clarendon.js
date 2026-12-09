@@ -10,7 +10,6 @@ import * as W from "./world.js";
 import { brickTex } from "./scenery.js";
 import { groundTex } from "../../../engine/ground.js";
 import { tree as floraTree } from "../../../engine/flora.js";
-import { twoDecker, brig, sloopShip, sail as shipSail } from "../../pirates-negril/src/ships.js";   /* the ship builders of The Pirates of Negril (to move into engine/ when another game needs them) */
 
 
 /* ---------- plants of the dry coast ---------- */
@@ -114,6 +113,16 @@ export function driftwood(seed = 1) {
   br.rotation.z = -0.7;
   const root = mesh(new THREE.DodecahedronGeometry(0.34, 0), m, -L / 2, 0.24, 0, g);
   root.scale.set(1, 0.8, 1.1);
+  return g;
+}
+
+/* a camp seat: a split log laid on two sawn stumps, the flat face up (the camp of 1694 had no made benches); L along x */
+export function logSeat(L = 1.9, seed = 1) {
+  const g = grp(), r = rng(seed), bark = solid(0x5e4834, 1), grain = solid(0xa88a62, 0.95);
+  for (const x of [-L * 0.32, L * 0.32]) { const st = cyl(0.15 + r() * 0.03, 0.17, 0.3, bark, x, 0.15, 0, g, 9); st.rotation.y = r() * 3; cyl(0.14, 0.14, 0.012, grain, x, 0.305, 0, g, 9); }
+  const log = mesh(new THREE.CylinderGeometry(0.2, 0.21, L, 12, 1, false, 0, Math.PI), bark, 0, 0.5, 0, g);   /* half a log, the round side down on the stumps */
+  log.rotation.z = -Math.PI / 2; log.userData.rests = true;
+  const top = box(L - 0.02, 0.016, 0.39, grain, 0, 0.506, 0, g); top.userData.rests = true;   /* the split face, pale */
   return g;
 }
 
@@ -300,30 +309,4 @@ export function breastwork(len = 18, h = 1.3) {
   return g;
 }
 
-/* ---------- the French fleet (STAND-INS: no plan of du Casse's ships is in the sources read; a general picture of a two-decker, a merchant brig and a sloop) ----------
-   frenchShip(kind, sailsSet) -> a group whose origin is the waterline; the hull lies along z, bow toward -z. Under way (sailsSet) the square sails are hung from the yards;
-   at anchor the yards carry their furled sails, as the builders draw them. */
-const SQUARE = {
-  deck: [[0.8, 17, [[13.5, 22], [24.5, 16]], true], [0.46, 19.5, [[15, 25], [27.5, 18]], true], [0.14, 14, [[21.2, 9]], true]],
-  brig: [[0.74, 9.5, [[7.6, 10.5], [14, 8], [18.2, 5.6]], false], [0.34, 10.5, [[8.4, 11.5], [15.3, 8.6], [19.8, 6]], false]],
-};
-export function frenchShip(kind = "deck", sailsSet = false) {
-  const hull = kind === "deck" ? twoDecker() : kind === "brig" ? brig(solid(0x7d6a4a, 1)) : sloopShip({ L: 16, B: 4.8, set: sailsSet ? "set" : "brailed" });
-  const F = hull.userData.F, pivot = grp();
-  hull.position.y = F.fb;
-  pivot.add(hull);
-  if (sailsSet && SQUARE[kind]) {
-    for (const [at, h, yards, onDeck] of SQUARE[kind]) {
-      const z = F.z(at), d = onDeck ? F.sheer(F.s(z)) : 0;
-      yards.forEach(([y, len], i) => {
-        const below = i > 0 ? yards[i - 1][0] : y - len * 0.62 - 0.8, drop = Math.min(len * 0.62, y - below - 0.9 + (i === 0 ? len * 0.62 : 0)), top = d + y - 0.15, bot = top - Math.max(2, drop);
-        const zz = z - 0.2 - (y > h ? 0.4 : 0) - (y > h + 8 ? 0.3 : 0), sg = grp(hull);
-        sg.position.z = zz;
-        sg.rotation.y = Math.PI / 2;
-        shipSail([[0, bot, -len * 0.44], [0, bot, len * 0.44], [0, top, len * 0.5], [0, top, -len * 0.5]], 0.5, sg, 5);
-      });
-    }
-  }
-  pivot.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
-  return pivot;
-}
+/* the French fleet is built in ships1694.js */
