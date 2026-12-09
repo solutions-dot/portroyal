@@ -302,7 +302,7 @@ function placeRace(id, K) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
     const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
-    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'Run' : 'Idle'); }
+    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
 function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
@@ -445,7 +445,7 @@ async function devTests() {
   if (['cloth', 'walkers', 'skin'].includes(test)) {   /* every body this game uses (the runners' and the cast's): the clips it really plays are Idle, IdleM, Walk and Run */
     for (const base of [...new Set([...RUN_BODIES, ...Object.values(CAST).map((c) => c.base)])]) {
       const m = makeBody(cloneBody(BY[base].scene)); scene.add(m); const ctl = animate(m, 'Idle'); ctl.mx.update(0.3); m.updateMatrixWorld(true);
-      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['Run', 0.5]], played: ['Idle', 'IdleM', 'Walk', 'Run'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
+      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['RunSprint', 0.5], ['RunSprint', 0.1], ['RunSprint', 0.3], ['RunSprint', 0.8]], played: ['Idle', 'IdleM', 'Walk', 'RunSprint'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
       if (test === 'walkers') { ctl.play('Walk'); ctl.mx.update(0.8); out.push('WALK ' + base, JSON.stringify(auditWalk(base, m, 1.05, { loops: 2 }))); }
       if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
       scene.remove(m);
