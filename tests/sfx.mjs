@@ -11,7 +11,7 @@ const SPEC = JSON.parse(readFileSync('tools/audio/sfx-kit.json', 'utf8'));
 
 test('the kit is one small mp3, with a map that fits inside it and a credit for every CC0 source', () => {
   const kb = statSync('shared/sfx/sfx.mp3').size / 1024;
-  assert.ok(kb < 760, `sfx.mp3 is ${kb | 0} KB: keep the kit small (the limit is 760 KB)`);
+  assert.ok(kb < 900, `sfx.mp3 is ${kb | 0} KB: keep the kit small (the limit is 900 KB)`);
   for (const [name, n] of Object.entries(KIT.names)) {
     assert.ok(n.vol > 0 && n.vol <= 1, `${name} has a level`);
     for (const [s, l] of n.v) assert.ok(s >= 0 && l > 0 && s + l <= KIT.length + 0.01, `${name}: a variant runs past the end of the file`);

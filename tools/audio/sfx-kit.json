@@ -213,6 +213,54 @@
       "file": "52_cc0_drums_and_synths_.zip",
       "dir": "",
       "by": "fvcalderan"
+    },
+    "donkey": {
+      "page": "donkey-bray",
+      "files": [
+        "donkey_bray_-_starninjas_0.ogg"
+      ],
+      "by": "StarNinjas"
+    },
+    "cows": {
+      "page": "sci-fi-aliens-and-cows-pack",
+      "file": "qubodup-sci-fi-cow-alien-soundpack.zip",
+      "dir": "qubodup-sci-fi-cow-alien-soundpack/",
+      "by": "qubodup"
+    },
+    "flame": {
+      "page": "catching-fire",
+      "files": [
+        "flame_0.ogg"
+      ],
+      "by": "themightyglider"
+    },
+    "fireplace": {
+      "page": "fireplace-sound-loop",
+      "files": [
+        "fire.wav"
+      ],
+      "by": "PagDev"
+    },
+    "typew": {
+      "page": "typewriter-sounds",
+      "files": [
+        "typewriter1.wav",
+        "typewriter2.wav",
+        "typewriter3.wav",
+        "typewriter4.wav",
+        "typewriter5.wav",
+        "typewriter6.wav",
+        "typewriter7.wav",
+        "typewriter8.wav"
+      ],
+      "by": "Cassie-OrbitGames"
+    },
+    "phone": {
+      "page": "crank-movie-telephone-ringtone",
+      "files": [
+        "crank_ringtone.mp3"
+      ],
+      "by": "cyberdyne"
     }
   },
   "gap": 0.15,
@@ -703,6 +751,18 @@
         {
           "p": "rd-100",
           "f": "splash_02.ogg"
+        },
+        {
+          "p": "wsplash",
+          "f": "water_splash-01.flac",
+          "t": 1.0,
+          "fo": 0.3
+        },
+        {
+          "p": "wsplash",
+          "f": "water_splash-04.flac",
+          "t": 1.1,
+          "fo": 0.3
         }
       ]
     },
@@ -1222,6 +1282,158 @@
           "p": "drums52",
           "f": "perc5.ogg",
           "fo": 0.15
+        }
+      ]
+    },
+    "donkey": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "donkey",
+          "f": "donkey_bray_-_starninjas_0.ogg",
+          "fo": 0.2
+        }
+      ]
+    },
+    "cow": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "cows",
+          "f": "moo-notification.wav",
+          "fo": 0.15
+        }
+      ]
+    },
+    "stream": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "water40",
+          "f": "loop_water_01.ogg",
+          "t": 3.0,
+          "fi": 0.3,
+          "fo": 0.8
+        }
+      ]
+    },
+    "river_loop": {
+      "vol": 0.5,
+      "loop": true,
+      "v": [
+        {
+          "p": "water40",
+          "f": "loop_water_02.ogg",
+          "ss": 1.0,
+          "t": 4.5,
+          "xf": 0.6
+        }
+      ]
+    },
+    "fire_loop": {
+      "vol": 0.55,
+      "loop": true,
+      "v": [
+        {
+          "p": "fireplace",
+          "f": "fire.wav",
+          "ss": 6.0,
+          "t": 5.0,
+          "xf": 0.6
+        }
+      ]
+    },
+    "ignite": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "flame",
+          "f": "flame_0.ogg",
+          "fo": 0.1
+        }
+      ]
+    },
+    "hoofstep": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "horse",
+          "f": "Trot.ogg",
+          "ss": 1.07,
+          "t": 0.24,
+          "fo": 0.08
+        },
+        {
+          "p": "horse",
+          "f": "Trot.ogg",
+          "ss": 1.39,
+          "t": 0.24,
+          "fo": 0.08
+        },
+        {
+          "p": "horse",
+          "f": "Trot.ogg",
+          "ss": 2.17,
+          "t": 0.24,
+          "fo": 0.08
+        },
+        {
+          "p": "horse",
+          "f": "Trot.ogg",
+          "ss": 2.51,
+          "t": 0.22,
+          "fo": 0.08
+        }
+      ]
+    },
+    "type_key": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "typew",
+          "f": "typewriter1.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter2.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter3.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter4.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter6.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter7.wav",
+          "fo": 0.05
+        },
+        {
+          "p": "typew",
+          "f": "typewriter8.wav",
+          "fo": 0.05
+        }
+      ]
+    },
+    "phone": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "phone",
+          "f": "crank_ringtone.mp3",
+          "t": 3.0,
+          "fo": 0.2
         }
       ]
     }

@@ -149,7 +149,7 @@ Page: https://opengameart.org/content/battle-at-sea. Licence: CC0.
 
 Page: https://opengameart.org/content/horse-trotting. Licence: CC0.
 
-- `Trot.ogg`, used for hoof
+- `Trot.ogg`, used for hoof, hoofstep
 
 ## crowd shoutingspeaking ambience (StarNinjas)
 
@@ -203,17 +203,17 @@ Page: https://opengameart.org/content/40-cc0-water-splash-slime-sfx. Licence: CC
 - `bubble_01.ogg`, used for bubble
 - `bubble_02.ogg`, used for bubble
 - `bubble_03.ogg`, used for bubble
-- `loop_water_02.ogg`, used for pour
-- `loop_water_01.ogg`, used for pour
+- `loop_water_02.ogg`, used for pour, river_loop
+- `loop_water_01.ogg`, used for pour, stream
 
 ## 6 short water splashes (qubodup)
 
 Page: https://opengameart.org/content/6-short-water-splashes. Licence: CC0.
 
+- `water_splash-01.flac`, used for splash, dip
+- `water_splash-04.flac`, used for splash, dip
 - `water_splash-05.flac`, used for oar_dip
 - `water_splash-02.flac`, used for oar_dip
-- `water_splash-04.flac`, used for dip
-- `water_splash-01.flac`, used for dip
 
 ## steam whistle (bart)
 
@@ -288,3 +288,45 @@ Page: https://opengameart.org/content/52-cc0-drums-and-synths. Licence: CC0.
 - `perc1.ogg`, used for drum
 - `perc3.ogg`, used for drum
 - `perc5.ogg`, used for drum
+
+## donkey bray (StarNinjas)
+
+Page: https://opengameart.org/content/donkey-bray. Licence: CC0.
+
+- `donkey_bray_-_starninjas_0.ogg`, used for donkey
+
+## sci fi aliens and cows pack (qubodup)
+
+Page: https://opengameart.org/content/sci-fi-aliens-and-cows-pack. Licence: CC0.
+
+- `moo-notification.wav`, used for cow
+
+## catching fire (themightyglider)
+
+Page: https://opengameart.org/content/catching-fire. Licence: CC0.
+
+- `flame_0.ogg`, used for ignite
+
+## fireplace sound loop (PagDev)
+
+Page: https://opengameart.org/content/fireplace-sound-loop. Licence: CC0.
+
+- `fire.wav`, used for fire_loop
+
+## typewriter sounds (Cassie-OrbitGames)
+
+Page: https://opengameart.org/content/typewriter-sounds. Licence: CC0.
+
+- `typewriter1.wav`, used for type_key
+- `typewriter2.wav`, used for type_key
+- `typewriter3.wav`, used for type_key
+- `typewriter4.wav`, used for type_key
+- `typewriter6.wav`, used for type_key
+- `typewriter7.wav`, used for type_key
+- `typewriter8.wav`, used for type_key
+
+## crank movie telephone ringtone (cyberdyne)
+
+Page: https://opengameart.org/content/crank-movie-telephone-ringtone. Licence: CC0.
+
+- `crank_ringtone.mp3`, used for phone

@@ -2,12 +2,14 @@
    the crank of an adding machine, the Speaker's gavel, a town crowd cheering and members' "hear, hear". The camera scenes (director.js)
    and the close looks (main.js LOOK_SFX) both use them. Each checks that sound is on and running first. */
 import { AU, tone, noiseHit } from "../../../engine/audio.js";
+import { sfx, typingKeys } from "../../../engine/sfx.js";   /* recorded typewriter keys and telephone from the shared kit (9 December 2026), the code-made ones below are the fallback */
 
 const on = () => AU.ctx && AU.on && AU.ctx.state === "running";
 
 /* a run of typewriter keys, then the bell and the carriage sliding back */
 export function typing(keys = 9) {
   if (!on()) return;
+  if (typingKeys(keys)) return;
   for (let i = 0; i < keys; i++) noiseHit(2600 + (i % 3) * 300, 3, 0.04, 0.09, 0.1, i * (0.11 + (i % 4) * 0.025));
   const end = keys * 0.13;
   tone(1760, 1760, 0.5, "sine", 0.03, 0.2, end);
@@ -16,6 +18,7 @@ export function typing(keys = 9) {
 /* a desk telephone's bell: two short rings */
 export function phone() {
   if (!on()) return;
+  if (sfx("phone")) return;
   for (const d of [0, 0.5, 2.0, 2.5]) for (let k = 0; k < 8; k++) tone(1150, 1150, 0.05, "square", 0.012, -0.3, d + k * 0.05);
 }
 /* the adding machine: keys pressed, then the crank pulled round with its ratchet */

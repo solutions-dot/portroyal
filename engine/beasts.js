@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { model } from './loader.js';
+import { sfx } from './sfx.js';   /* hoof falls and calls (9 December 2026) */
 
 /* HEIGHT: how tall each one is built, to the ear tips or horn tips, in metres; the tack (engine/mule.js, the horse's saddle) is fitted at this
    size. SIZE then scales the animal and all it wears together, to its real height at the shoulder (the withers), measured on the body
@@ -83,6 +84,9 @@ function coloured(T, geo, tint) {
 /* a body of kind n, coloured by material name (tint: { Main: 0x..., ... }). Returns { g, ride, onStep }: g is the animal (faces +x);
    ride(bone) is a group that rides on that bone and lines up with the animal's own space when it stands, for a pack, a harness or a load;
    onStep(fn) runs fn(worldQuaternion) after each frame's pose (the mule's lead rope keeps plumb with it). */
+/* The sounds a beast makes as it walks and now and then (recorded kit, engine/sfx.js; 9 December 2026, owner: "a donkey walking down the road", "the oxen"):
+   four hoof falls a stride while it walks, within 25 m of the camera, and a rare call (a mule brays, a cow or an ox lows) while it is near. */
+const CALL = { mule: ['donkey', 1, 30, 70], cow: ['cow', 0.95, 25, 60], bull: ['cow', 0.72, 25, 60] };
 export function beast(n, tint = {}, opts = {}) {
   const g = new THREE.Group(), T = tpl[n], hooks = [];
   g.userData.noBatch = true; g.userData.tick = () => {};
@@ -105,7 +109,7 @@ export function beast(n, tint = {}, opts = {}) {
   for (const c of ['Walk', 'Idle', 'Idle_2', 'Idle_Headlow', 'Eating']) if (T.clips[c]) { const a = mixer.clipAction(T.clips[c]); a.play(); a.paused = true; a.setEffectiveWeight(0); act[c] = a; }
   g.userData.idle = opts.idle || 'Idle';
   const rnd = opts.seed != null ? ((Math.sin(opts.seed * 12.9898) * 43758.5453) % 1 + 1) % 1 : Math.random();
-  let last = 0, phase = rnd, sm = 0, idleNow = g.userData.idle, idleT = rnd * 3, spare = Math.floor(rnd * 3), prevYaw = null;
+  let camDist = 99, callT = 10 + rnd * (CALL[n] ? CALL[n][3] : 60), last = 0, phase = rnd, sm = 0, idleNow = g.userData.idle, idleT = rnd * 3, spare = Math.floor(rnd * 3), prevYaw = null;
   const pos = new THREE.Vector3(), prev = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), ws = new THREE.Vector3();
   const step = (now) => {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
@@ -116,7 +120,9 @@ export function beast(n, tint = {}, opts = {}) {
     const scale = (ws.x || 1) * (SIZE[n] || 1), move = d + turn * 0.35 * scale;   /* turning on the spot steps too */
     if (dt > 0) sm += (move / dt - sm) * (1 - Math.exp(-dt * 8));
     const w = Math.min(1, Math.max(0, sm / (0.3 * T.stride * scale)));
-    phase = (phase + move / (T.stride * scale)) % 1;
+    const ph0 = phase; phase = (phase + move / (T.stride * scale)) % 1;
+    if (dt > 0 && w > 0.4 && camDist < 25 && Math.floor(ph0 * 4) !== Math.floor(phase * 4)) sfx('hoofstep', { at: pos, range: 25, vol: 0.5, rate: 0.8 + Math.random() * 0.1 });   /* four hoof falls a stride */
+    if (dt > 0 && CALL[n] && camDist < 25) { callT -= dt; if (callT <= 0) { callT = CALL[n][2] + Math.random() * CALL[n][3]; if (w < 0.4) sfx(CALL[n][0], { at: pos, range: 45, rate: CALL[n][1] * (0.95 + Math.random() * 0.1), vol: 0.8 }); } }
     /* idles: the chosen one; the plain idle turns now and then into the second idle and back, at the end of a loop */
     const want = g.userData.idle, ia = act[idleNow] || act.Idle, dur = ia ? ia.getClip().duration : 1;
     idleT += dt;
@@ -131,7 +137,7 @@ export function beast(n, tint = {}, opts = {}) {
   /* once a frame however many passes draw it, and only while it is on screen (it is culled off screen); far off, fewer times a second */
   const cp = new THREE.Vector3();
   if (skinned) skinned.onBeforeRender = (r, sc, cam) => {
-    const now = performance.now(), far = cam ? cam.getWorldPosition(cp).distanceTo(pos) : 0;
+    const now = performance.now(), far = cam ? cam.getWorldPosition(cp).distanceTo(pos) : 0; camDist = far;
     if (now - last > (far > 70 ? 200 : far > 35 ? 66 : 4)) step(now);
   };
   g.userData.step = step; g.userData.mixer = mixer;

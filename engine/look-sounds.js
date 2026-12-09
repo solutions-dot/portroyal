@@ -2,7 +2,7 @@
    and water sound alike (rule 10, 22 November 2026). lookSound(name) plays one if sound is on and running; names below. The Mad Master of
    Edinburgh Castle still has its own copy (LOOK_SFX in its main.js), to move here when that game is next touched. */
 import { AU, noiseHit, tone, shipCreak, clink, crowdCheer, crackle } from "./audio.js";
-import { sfx, sfxHas } from "./sfx.js";   /* recorded sounds (engine/sfx.js) where the kit has them, else the code-made ones below (9 December 2026) */
+import { sfx, sfxHas, typingKeys } from "./sfx.js";   /* recorded sounds (engine/sfx.js) where the kit has them, else the code-made ones below (9 December 2026) */
 
 const later = (ms, fn) => setTimeout(fn, ms);
 export const LOOK_SOUNDS = {
@@ -37,7 +37,11 @@ export const LOOK_SOUNDS = {
   stone: () => noiseHit(900, 2, 0.4, 0.08, 0, 0.3),   /* a chisel's scrape on stone */
   /* added 9 December 2026 for Independence, 1962 (rule 10: shared) */
   cheer: () => { sfx('applause', { delay: 0.4 }); crowdCheer(0.09, -0.2, 0); crowdCheer(0.08, 0.3, 0.7); crowdCheer(0.07, 0, 1.6); },   /* a crowd cheering, in three waves */
-  fire: () => { for (let i = 0; i < 14; i++) later(i * 180, crackle); noiseHit(260, 0.8, 2.6, 0.04, 0, 0); },   /* a bonfire taking hold: a low roar and crackling */
+  fire: () => { if (sfxHas('fire')) { sfx('ignite', { vol: 0.7 }); sfx('fire', { delay: 0.3 }); sfx('fire', { delay: 1.8, rate: 0.88, vol: 0.8 }); sfx('wood_fall', { delay: 2.4, vol: 0.6 }); return; } for (let i = 0; i < 14; i++) later(i * 180, crackle); noiseHit(260, 0.8, 2.6, 0.04, 0, 0); },   /* something taking light and burning: a whoosh, crackling, a beam falling */
+  river: () => { if (sfxHas('stream')) { sfx('stream', { pan: -0.2, delay: 0.1 }); sfx('splash', { pan: 0.3, vol: 0.55, delay: 1.2, rate: 1.1 }); sfx('plop', { pan: -0.3, vol: 0.5, delay: 2.4 }); return; } [0.2, 0.9, 1.6, 2.3].forEach((d, i) => noiseHit(900 + i * 100, 0.6, 0.6, 0.06, -0.2, d)); },   /* a river or pool: running water and a splash (Golden Table)  */
+  oxen: () => { if (sfxHas('cow')) { sfx('cow', { rate: 0.75, pan: -0.3, delay: 0.1 }); sfx('clink', { vol: 0.5, delay: 0.8 }); sfx('cow', { rate: 0.85, pan: 0.35, delay: 1.7 }); sfx('hoofstep', { vol: 0.7, delay: 2.6, rate: 0.8 }); return; } tone(110, 90, 1.0, "sawtooth", 0.03, -0.3, 0.1); },   /* oxen lowing, a chain, a hoof */
+  donkey: () => { if (!sfx('donkey', { delay: 0.1 })) tone(380, 160, 1.2, "sawtooth", 0.03, 0, 0.1); },
+  type: () => { if (!typingKeys(10)) for (let i = 0; i < 10; i++) noiseHit(2600, 3, 0.04, 0.08, 0.1, i * 0.13); },
   dig: () => { [0, 0.45, 0.9].forEach((d) => { noiseHit(180, 1.2, 0.22, 0.09, 0.1, d); noiseHit(900, 2, 0.08, 0.04, 0.1, d + 0.1); }); },   /* a spade in soft earth, and the soil patted down */
   boom: () => { if (sfxHas('boom')) { [0, 0.9, 1.9, 3.2].forEach((d, i) => sfx('boom', { pan: i % 2 ? 0.3 : -0.3, delay: d, rate: 1 - i * 0.05 })); return; } [0, 0.9, 1.9, 3.2].forEach((d, i) => { tone(120 - i * 10, 50, 0.5, "sine", 0.1, i % 2 ? 0.3 : -0.3, d); noiseHit(300, 0.6, 0.6, 0.09, 0, d); noiseHit(3400, 3, 0.9, 0.025, 0.2, d + 0.25); }); },   /* fireworks bursting */
   flag: () => { noiseHit(1400, 0.7, 1.6, 0.05, 0.1, 0.1); [0.4, 0.8, 1.2].forEach((d) => noiseHit(260, 3, 0.07, 0.06, 0, d)); },   /* a flag rope hauled through its pulley, and the cloth catching the wind */

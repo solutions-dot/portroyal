@@ -19,11 +19,11 @@
      delay  seconds from now; pick forces one variant
    Names: step_dirt step_stone step_wood step_sand step_grass step_gravel step_water, pickup putdown coins cloth paper page bookopen bookclose clink latch
    keys, door_open door_close creak gate, hammer anvil chop tool wood_break wood_fall thud metal_slam splash plop bike_bell bike_horn bike_spokes,
-     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss gull fire wind drum,
+     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss gull fire wind drum, donkey cow hoofstep stream river_loop fire_loop ignite type_key phone,
    musket cannon cannon_hit crash boom hoof crowd applause, dog_bark dog_growl, and heli_loop (a loop: sfxLoop). (The full list with sources is shared/sfx/sfx.json.)
 
    musketShot(o) and musketVolley(o) and cannonShot(o) are the gunfire a game calls, and sfxCue(what) plays a film's sound cue ("shot", "volley",
-   "hoof", "steps", "crowd", "door", "page", "splash", "creak", "cheer", "iron", "gavel", "oars", "wave", "bell", "horn", "drum", "gull", "wind", "fire"; anything else returns false and the game plays its own). */
+   "hoof", "steps", "crowd", "door", "page", "splash", "creak", "cheer", "iron", "gavel", "oars", "wave", "bell", "horn", "drum", "gull", "wind", "fire", "type", "phone", "donkey", "cow"; anything else returns false and the game plays its own). */
 import { AU, out, placeAt } from './audio.js';
 
 const TRIM = 0.4;      /* every recorded sound is scaled by this (they are cut to peak at -1 dB, and the old code-made sounds sit much lower) */
@@ -102,10 +102,14 @@ export function sfxCue(what) {
     case 'wave': return sfx('wave');
     case 'bell': return sfx('bell', { vol: 0.85 });
     case 'horn': return sfx('horn');
+    case 'type': return typingKeys(8);
+    case 'phone': return sfx('phone');
+    case 'donkey': return sfx('donkey');
+    case 'cow': return sfx('cow', { rate: 0.9 });
     case 'drum': return sfx('drum', { vol: 1.1 });
     case 'gull': return sfx('gull', { pan: Math.random() * 1.2 - 0.6 });
     case 'wind': return sfx('wind');
-    case 'fire': return sfx('fire');
+    case 'fire': sfx('ignite', { vol: 0.7 }); sfx('fire', { delay: 0.3 }); sfx('fire', { delay: 1.8, rate: 0.88, vol: 0.8 }); return sfx('wood_fall', { delay: 2.4, vol: 0.6 });   /* something taking light and burning down */
     case 'iron': return sfx('clink');
     case 'gavel': return sfx('thud', { rate: 1.1 });
     default: return false;
@@ -119,5 +123,14 @@ export function fillSound(name, when = 'set') {
   if (!name || !VESSEL.test(String(name)) || !AU.sfx) return false;
   if (when === 'lift') { sfx('dip', { vol: 0.7, delay: 0.1 }); sfx('bubble', { vol: 0.6, delay: 0.6 }); }
   else { sfx('bubble', { vol: 0.7, delay: 0.05 }); sfx('plop', { vol: 0.5, delay: 0.3 }); }
+  return true;
+}
+
+/* A run of typewriter keys at an uneven pace, then (bell = true) the little bell at the end of the line. Returns false when the kit is missing. */
+export function typingKeys(n = 9, { bell = true, at = null, pan = 0.1, vol = 1 } = {}) {
+  if (!AU.sfx || !sfxHas('type_key')) return false;
+  let t = 0;
+  for (let i = 0; i < n; i++) { sfx('type_key', { delay: t, pan, vol, at: at || undefined, jitter: 0.1 }); t += 0.11 + (i % 4) * 0.03 + Math.random() * 0.05; }
+  if (bell) sfx('bell_small', { delay: t + 0.1, vol: 0.5, pan, at: at || undefined });
   return true;
 }
