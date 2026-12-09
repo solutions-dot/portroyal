@@ -249,6 +249,8 @@ export const FLAVOUR = {
   teacher: ['Line up, line up. Every class together.', 'Today we plant a tree.'],
   oldtrev: ['Sit with me under the tree.', 'Ask me anything, Jada.'],
 };
+/* people whose voice is not recorded yet (owner, 9 December 2026: he is choosing them). Their lines show on screen and stay silent; take a name out when its clip is added (tools/audio/independence-cast.mjs) */
+export const SILENT = ['Cliff', 'Mr Gayle', 'Miss Vera', 'The paper boy', 'Miss Campbell'];
 /* what the same people say in 1969 (chapter 7): the short lines when they are not needed for the story */
 export const FLAVOUR7 = {
   pearl: ['Dollars and cents now. Learn it quick!', 'I have a proper stall now. Steady work.'],

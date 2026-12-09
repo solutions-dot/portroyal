@@ -1,0 +1,1102 @@
+[
+ {
+  "key": "You|Is it about the anthem?",
+  "who": "You",
+  "text": "Is it about the anthem?",
+  "spoken": "Is it about the anthem?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-9e5c9e7a"
+ },
+ {
+  "key": "Mr Dacres|I rang that bell till my arm hurt.",
+  "who": "Mr Dacres",
+  "text": "I rang that bell till my arm hurt.",
+  "spoken": "I rang that bell till my arm hurt.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-cf7a75a6"
+ },
+ {
+  "key": "Miss Ivy|And now we are alone, Mr Dacres.",
+  "who": "Miss Ivy",
+  "text": "And now we are alone, Mr Dacres.",
+  "spoken": "And now we are alone, Mister Dacres.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-4b9bc7fe"
+ },
+ {
+  "key": "Mr Dacres|Alone and free, Miss Ivy.",
+  "who": "Mr Dacres",
+  "text": "Alone and free, Miss Ivy.",
+  "spoken": "Alone and free, Miss Ivy.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-0bb8ef2b"
+ },
+ {
+  "key": "You|What do you hope for, Mr Dacres?",
+  "who": "You",
+  "text": "What do you hope for, Mr Dacres?",
+  "spoken": "What do you hope for, Mister Dacres?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-eb9bd5bb"
+ },
+ {
+  "key": "Mr Dacres|Our own flag, on our own pole. Before I die.",
+  "who": "Mr Dacres",
+  "text": "Our own flag, on our own pole. Before I die.",
+  "spoken": "Our own flag, on our own pole. Before I die.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-d6db684e"
+ },
+ {
+  "key": "You|And what worries you?",
+  "who": "You",
+  "text": "And what worries you?",
+  "spoken": "And what worries you?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-619cc8ce"
+ },
+ {
+  "key": "Mr Dacres|Who pays for all of it.",
+  "who": "Mr Dacres",
+  "text": "Who pays for all of it.",
+  "spoken": "Who pays for all of it.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-795a514a"
+ },
+ {
+  "key": "Miss Ivy|Free to do what? I only ask.",
+  "who": "Miss Ivy",
+  "text": "Free to do what? I only ask.",
+  "spoken": "Free to do what? I only ask.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-4574a721"
+ },
+ {
+  "key": "You|What do you hope for, Miss Ivy?",
+  "who": "You",
+  "text": "What do you hope for, Miss Ivy?",
+  "spoken": "What do you hope for, Miss Ivy?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-97e3cdd3"
+ },
+ {
+  "key": "Miss Ivy|Work for every child on this street.",
+  "who": "Miss Ivy",
+  "text": "Work for every child on this street.",
+  "spoken": "Work for every child on this street.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.89,
+  "stem": "c-897ec118"
+ },
+ {
+  "key": "Miss Ivy|England bought our sugar and bananas. Will they still?",
+  "who": "Miss Ivy",
+  "text": "England bought our sugar and bananas. Will they still?",
+  "spoken": "England bought our sugar and bananas. Will they still?",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-64cce8ed"
+ },
+ {
+  "key": "Mr Dacres|They will buy if it is good.",
+  "who": "Mr Dacres",
+  "text": "They will buy if it is good.",
+  "spoken": "They will buy if it is good.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-196b0127"
+ },
+ {
+  "key": "Miss Ivy|Hm.",
+  "who": "Miss Ivy",
+  "text": "Hm.",
+  "spoken": "Hm.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "neutral",
+  "speed": 0.88,
+  "stem": "c-feea1ce4"
+ },
+ {
+  "key": "Grandma Cissie|Come, come. Read it to me. My eyes are tired.",
+  "who": "Grandma Cissie",
+  "text": "Come, come. Read it to me. My eyes are tired.",
+  "spoken": "Come, come. Read it to me. My eyes are tired.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-2112ec54"
+ },
+ {
+  "key": "You|What did you hope for, Grandma, when you were young?",
+  "who": "You",
+  "text": "What did you hope for, Grandma, when you were young?",
+  "spoken": "What did you hope for, Grandma, when you were young?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-fabd010a"
+ },
+ {
+  "key": "Grandma Cissie|That nobody would have to shout for a fair wage again.",
+  "who": "Grandma Cissie",
+  "text": "That nobody would have to shout for a fair wage again.",
+  "spoken": "That nobody would have to shout for a fair wage again.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-fd474030"
+ },
+ {
+  "key": "You|And now? What do you worry about?",
+  "who": "You",
+  "text": "And now? What do you worry about?",
+  "spoken": "And now? What do you worry about?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-390f389f"
+ },
+ {
+  "key": "Grandma Cissie|That children forget how it was. That is why I tell you.",
+  "who": "Grandma Cissie",
+  "text": "That children forget how it was. That is why I tell you.",
+  "spoken": "That children forget how it was. That is why I tell you.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-985c10b6"
+ },
+ {
+  "key": "Uncle Roy|Come here, Trevor. Feel this.",
+  "who": "Uncle Roy",
+  "text": "Come here, Trevor. Feel this.",
+  "spoken": "Come here, Trevor. Feel this.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-379aded4"
+ },
+ {
+  "key": "You|It is cold.",
+  "who": "You",
+  "text": "It is cold.",
+  "spoken": "It is cold.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-f45889b5"
+ },
+ {
+  "key": "Uncle Roy|Lead type. Each letter backwards. You read it in the ink.",
+  "who": "Uncle Roy",
+  "text": "Lead type. Each letter backwards. You read it in the ink.",
+  "spoken": "Lead type. Each letter backwards. You read it in the ink.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-c58f5ddb"
+ },
+ {
+  "key": "You|Backwards?",
+  "who": "You",
+  "text": "Backwards?",
+  "spoken": "Backwards?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-7d2863d7"
+ },
+ {
+  "key": "Uncle Roy|Everything is backwards before it is right.",
+  "who": "Uncle Roy",
+  "text": "Everything is backwards before it is right.",
+  "spoken": "Everything is backwards before it is right.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-9d79821f"
+ },
+ {
+  "key": "You|What do you hope for, Uncle Roy?",
+  "who": "You",
+  "text": "What do you hope for, Uncle Roy?",
+  "spoken": "What do you hope for, Uncle Roy?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-36a62c6f"
+ },
+ {
+  "key": "Uncle Roy|Jamaican signs. Jamaican names. Jamaican work.",
+  "who": "Uncle Roy",
+  "text": "Jamaican signs. Jamaican names. Jamaican work.",
+  "spoken": "Jamaican signs. Jamaican names. Jamaican work.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-e72e21b5"
+ },
+ {
+  "key": "Uncle Roy|The rush. Three weeks is not long.",
+  "who": "Uncle Roy",
+  "text": "The rush. Three weeks is not long.",
+  "spoken": "The rush. Three weeks is not long.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-1aae06f8"
+ },
+ {
+  "key": "Aunty Pearl|Mind the baskets, Trevor. Mangoes, two for a penny.",
+  "who": "Aunty Pearl",
+  "text": "Mind the baskets, Trevor. Mangoes, two for a penny.",
+  "spoken": "Mind the baskets, Trevor. Mangoes, two for a penny.",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-4a5faed9"
+ },
+ {
+  "key": "You|What do you hope for, Aunty Pearl?",
+  "who": "You",
+  "text": "What do you hope for, Aunty Pearl?",
+  "spoken": "What do you hope for, Aunty Pearl?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-c78e2397"
+ },
+ {
+  "key": "Aunty Pearl|Steady work. A fair price for what I carry.",
+  "who": "Aunty Pearl",
+  "text": "Steady work. A fair price for what I carry.",
+  "spoken": "Steady work. A fair price for what I carry.",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-86bbecb4"
+ },
+ {
+  "key": "Aunty Pearl|That prices go up, and nothing changes for me.",
+  "who": "Aunty Pearl",
+  "text": "That prices go up, and nothing changes for me.",
+  "spoken": "That prices go up, and nothing changes for me.",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-dcc748e7"
+ },
+ {
+  "key": "You|What do you hope for, Mr Gayle?",
+  "who": "You",
+  "text": "What do you hope for, Mr Gayle?",
+  "spoken": "What do you hope for, Mister Gayle?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-34f757bb"
+ },
+ {
+  "key": "Mum|Come in and sing before the radio finishes.",
+  "who": "Mum",
+  "text": "Come in and sing before the radio finishes.",
+  "spoken": "Come in and sing before the radio finishes.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-913f13e6"
+ },
+ {
+  "key": "You|I do not know the words.",
+  "who": "You",
+  "text": "I do not know the words.",
+  "spoken": "I do not know the words.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-d89217b6"
+ },
+ {
+  "key": "Mum|You will. Cliff has the sheet from the Scouts.",
+  "who": "Mum",
+  "text": "You will. Cliff has the sheet from the Scouts.",
+  "spoken": "You will. Cliff has the sheet from the Scouts.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-e696967a"
+ },
+ {
+  "key": "You|What do you hope for, Mum?",
+  "who": "You",
+  "text": "What do you hope for, Mum?",
+  "spoken": "What do you hope for, Mum?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-c2369111"
+ },
+ {
+  "key": "Mum|A school place for you. Any school.",
+  "who": "Mum",
+  "text": "A school place for you. Any school.",
+  "spoken": "A school place for you. Any school.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-b1621744"
+ },
+ {
+  "key": "Mum|That the money will not stretch.",
+  "who": "Mum",
+  "text": "That the money will not stretch.",
+  "spoken": "That the money will not stretch.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-b6691999"
+ },
+ {
+  "key": "You|What do you hope for, Cliff?",
+  "who": "You",
+  "text": "What do you hope for, Cliff?",
+  "spoken": "What do you hope for, Cliff?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-7b3829f0"
+ },
+ {
+  "key": "You|Uncle Roy painted it. Where shall I hang it?",
+  "who": "You",
+  "text": "Uncle Roy painted it. Where shall I hang it?",
+  "spoken": "Uncle Roy painted it. Where shall I hang it?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-5d6844dd"
+ },
+ {
+  "key": "You|What do you hope for, Miss Vera?",
+  "who": "You",
+  "text": "What do you hope for, Miss Vera?",
+  "spoken": "What do you hope for, Miss Vera?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-5eac995c"
+ },
+ {
+  "key": "You|Is the fight on the radio?",
+  "who": "You",
+  "text": "Is the fight on the radio?",
+  "spoken": "Is the fight on the radio?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-41eff2eb"
+ },
+ {
+  "key": "You|Who will win?",
+  "who": "You",
+  "text": "Who will win?",
+  "spoken": "Who will win?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-0f5f2798"
+ },
+ {
+  "key": "Winston|Gran says sit down. I cannot sit down!",
+  "who": "Winston",
+  "text": "Gran says sit down. I cannot sit down!",
+  "spoken": "Gran says sit down. I cannot sit down!",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "excited",
+  "speed": 1.1,
+  "stem": "c-5d4fe3c7"
+ },
+ {
+  "key": "You|What do you hope for, Winston?",
+  "who": "You",
+  "text": "What do you hope for, Winston?",
+  "spoken": "What do you hope for, Winston?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-26924ee4"
+ },
+ {
+  "key": "Winston|A place at a big school.",
+  "who": "Winston",
+  "text": "A place at a big school.",
+  "spoken": "A place at a big school.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-b100c00b"
+ },
+ {
+  "key": "Winston|That Gran works too hard for it.",
+  "who": "Winston",
+  "text": "That Gran works too hard for it.",
+  "spoken": "That Gran works too hard for it.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "sad",
+  "speed": 0.96,
+  "stem": "c-108555ee"
+ },
+ {
+  "key": "You|It is so full, Cliff. Everyone is here.",
+  "who": "You",
+  "text": "It is so full, Cliff. Everyone is here.",
+  "spoken": "It is so full, Cliff. Everyone is here.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-f1bc0e79"
+ },
+ {
+  "key": "The Scout leader|Cliff's cousin? Good. Bring those to the front.",
+  "who": "The Scout leader",
+  "text": "Cliff's cousin? Good. Bring those to the front.",
+  "spoken": "Cliff's cousin? Good. Bring those to the front.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-aa3ad3bb"
+ },
+ {
+  "key": "You|Where are all these people from?",
+  "who": "You",
+  "text": "Where are all these people from?",
+  "spoken": "Where are all these people from?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-73ec9957"
+ },
+ {
+  "key": "The Scout leader|All over the island. All over the world.",
+  "who": "The Scout leader",
+  "text": "All over the island. All over the world.",
+  "spoken": "All over the island. All over the world.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-13b2ce78"
+ },
+ {
+  "key": "You|What do you hope for tonight, sir?",
+  "who": "You",
+  "text": "What do you hope for tonight, sir?",
+  "spoken": "What do you hope for tonight, sir?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-08498115"
+ },
+ {
+  "key": "The Scout leader|That every Scout is in his place.",
+  "who": "The Scout leader",
+  "text": "That every Scout is in his place.",
+  "spoken": "That every Scout is in his place.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-9aebf8c4"
+ },
+ {
+  "key": "The Scout leader|It rained all morning. The track is wet.",
+  "who": "The Scout leader",
+  "text": "It rained all morning. The track is wet.",
+  "spoken": "It rained all morning. The track is wet.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-28ba9daf"
+ },
+ {
+  "key": "You|Why are we at school? It is the holidays.",
+  "who": "You",
+  "text": "Why are we at school? It is the holidays.",
+  "spoken": "Why are we at school? It is the holidays.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-263c355e"
+ },
+ {
+  "key": "You|What do you hope for, Miss Campbell?",
+  "who": "You",
+  "text": "What do you hope for, Miss Campbell?",
+  "spoken": "What do you hope for, Miss Campbell?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-9a83c0da"
+ },
+ {
+  "key": "Grandma Cissie|Come and sit. Did you hear what Miss Lou said?",
+  "who": "Grandma Cissie",
+  "text": "Come and sit. Did you hear what Miss Lou said?",
+  "spoken": "Come and sit. Did you hear what Miss Lou said?",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-a46a3c0c"
+ },
+ {
+  "key": "You|What did she say, Grandma?",
+  "who": "You",
+  "text": "What did she say, Grandma?",
+  "spoken": "What did she say, Grandma?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-4129f9b8"
+ },
+ {
+  "key": "Grandma Cissie|Jamaica start grow beard. Ah hope we chin can tan de strain.",
+  "who": "Grandma Cissie",
+  "text": "Jamaica start grow beard. Ah hope we chin can tan de strain.",
+  "spoken": "Jamaica start grow beard. Ah hope we chin can tan de strain.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-36c0851e"
+ },
+ {
+  "key": "You|What does that mean?",
+  "who": "You",
+  "text": "What does that mean?",
+  "spoken": "What does that mean?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-2d3da832"
+ },
+ {
+  "key": "Grandma Cissie|We are grown now. Can our chin stand the strain?",
+  "who": "Grandma Cissie",
+  "text": "We are grown now. Can our chin stand the strain?",
+  "spoken": "We are grown now. Can our chin stand the strain?",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-899b62d4"
+ },
+ {
+  "key": "Miss Ivy|Lloyd leaves for England on Friday. He says there is work.",
+  "who": "Miss Ivy",
+  "text": "Lloyd leaves for England on Friday. He says there is work.",
+  "spoken": "Lloyd leaves for England on Friday. He says there is work.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-884e8d0c"
+ },
+ {
+  "key": "You|Will he come back?",
+  "who": "You",
+  "text": "Will he come back?",
+  "spoken": "Will he come back?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-29bdef70"
+ },
+ {
+  "key": "Miss Ivy|He says yes. I only ask.",
+  "who": "Miss Ivy",
+  "text": "He says yes. I only ask.",
+  "spoken": "He says yes. I only ask.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-c1294a16"
+ },
+ {
+  "key": "Miss Ivy|I hoped for work for every child. Lloyd needs it now.",
+  "who": "Miss Ivy",
+  "text": "I hoped for work for every child. Lloyd needs it now.",
+  "spoken": "I hoped for work for every child. Lloyd needs it now.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.89,
+  "stem": "c-657aca41"
+ },
+ {
+  "key": "Mum|Seventeen already! You got that school place, you know.",
+  "who": "Mum",
+  "text": "Seventeen already! You got that school place, you know.",
+  "spoken": "Seventeen already! You got that school place, you know.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-023ff225"
+ },
+ {
+  "key": "You|You hoped for it, Mum.",
+  "who": "You",
+  "text": "You hoped for it, Mum.",
+  "spoken": "You hoped for it, Mum.",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-adb18502"
+ },
+ {
+  "key": "Mum|Seven years ago I only hoped. The money stretched, just.",
+  "who": "Mum",
+  "text": "Seven years ago I only hoped. The money stretched, just.",
+  "spoken": "Seven years ago I only hoped. The money stretched, just.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-6ee488f4"
+ },
+ {
+  "key": "You|And now? What worries you?",
+  "who": "You",
+  "text": "And now? What worries you?",
+  "spoken": "And now? What worries you?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-370fbcc4"
+ },
+ {
+  "key": "Mum|Today. Dollars and cents. I will count it twice.",
+  "who": "Mum",
+  "text": "Today. Dollars and cents. I will count it twice.",
+  "spoken": "Today. Dollars and cents. I will count it twice.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-7c0d00ad"
+ },
+ {
+  "key": "Uncle Roy|Today the pounds are finished, Trevor. Dollars and cents.",
+  "who": "Uncle Roy",
+  "text": "Today the pounds are finished, Trevor. Dollars and cents.",
+  "spoken": "Today the pounds are finished, Trevor. Dollars and cents.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-81840eb8"
+ },
+ {
+  "key": "You|Is it hard to learn?",
+  "who": "You",
+  "text": "Is it hard to learn?",
+  "spoken": "Is it hard to learn?",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "emotion": "content",
+  "speed": 1.04,
+  "stem": "c-f141eaac"
+ },
+ {
+  "key": "Uncle Roy|They made a film to teach us. Miss Lou is in it.",
+  "who": "Uncle Roy",
+  "text": "They made a film to teach us. Miss Lou is in it.",
+  "spoken": "They made a film to teach us. Miss Lou is in it.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 1.03,
+  "stem": "c-d13379d8"
+ },
+ {
+  "key": "Uncle Roy|And Mass Ran. Come and see what I kept for you.",
+  "who": "Uncle Roy",
+  "text": "And Mass Ran. Come and see what I kept for you.",
+  "spoken": "And Mass Ran. Come and see what I kept for you.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-e9455371"
+ },
+ {
+  "key": "Grandpa Trevor|Jada! Come and see this tree.",
+  "who": "Grandpa Trevor",
+  "text": "Jada! Come and see this tree.",
+  "spoken": "Jada! Come and see this tree.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 0.95,
+  "stem": "c-bef3af9d"
+ },
+ {
+  "key": "You|It is huge, Grandpa. Who planted it?",
+  "who": "You",
+  "text": "It is huge, Grandpa. Who planted it?",
+  "spoken": "It is huge, Grandpa. Who planted it?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-849b1785"
+ },
+ {
+  "key": "Grandpa Trevor|I did. The Monday after independence. I was ten.",
+  "who": "Grandpa Trevor",
+  "text": "I did. The Monday after independence. I was ten.",
+  "spoken": "I did. The Monday after independence. I was ten.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 0.95,
+  "stem": "c-d98fbe7d"
+ },
+ {
+  "key": "You|What stayed the same since then?",
+  "who": "You",
+  "text": "What stayed the same since then?",
+  "spoken": "What stayed the same since then?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-aefe3f3d"
+ },
+ {
+  "key": "Grandpa Trevor|The flag. The anthem. The sixth of August.",
+  "who": "Grandpa Trevor",
+  "text": "The flag. The anthem. The sixth of August.",
+  "spoken": "The flag. The anthem. The sixth of August.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-e5b0b51d"
+ },
+ {
+  "key": "You|And the stadium?",
+  "who": "You",
+  "text": "And the stadium?",
+  "spoken": "And the stadium?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-587f857b"
+ },
+ {
+  "key": "Grandpa Trevor|Still there. They still fill it for the big shows.",
+  "who": "Grandpa Trevor",
+  "text": "Still there. They still fill it for the big shows.",
+  "spoken": "Still there. They still fill it for the big shows.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-be6a533d"
+ },
+ {
+  "key": "Grandpa Trevor|Everyone hoped for something. Some got it. Some still wait.",
+  "who": "Grandpa Trevor",
+  "text": "Everyone hoped for something. Some got it. Some still wait.",
+  "spoken": "Everyone hoped for something. Some got it. Some still wait.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-f2799857"
+ },
+ {
+  "key": "You|Grandpa, the radio says \"referendum\". What is that?",
+  "who": "You",
+  "text": "Grandpa, the radio says \"referendum\". What is that?",
+  "spoken": "Grandpa, the radio says referendum. What is that?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-a44b731a"
+ },
+ {
+  "key": "Grandpa Trevor|A vote where everyone has a say. I remember one.",
+  "who": "Grandpa Trevor",
+  "text": "A vote where everyone has a say. I remember one.",
+  "spoken": "A vote where everyone has a say. I remember one.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-d8d3c4e7"
+ },
+ {
+  "key": "You|When?",
+  "who": "You",
+  "text": "When?",
+  "spoken": "When?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-3be5902c"
+ },
+ {
+  "key": "Grandpa Trevor|The night of the bells, 1961. Bells from end to end.",
+  "who": "Grandpa Trevor",
+  "text": "The night of the bells, 1961. Bells from end to end.",
+  "spoken": "The night of the bells, nineteen sixty-one. Bells from end to end.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "excited",
+  "speed": 0.95,
+  "stem": "c-7992ac3f"
+ },
+ {
+  "key": "You|Is there another one coming?",
+  "who": "You",
+  "text": "Is there another one coming?",
+  "spoken": "Is there another one coming?",
+  "voice": "7ea04cdd-1d37-49f1-b724-e07f36db60de",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-1f84a960"
+ },
+ {
+  "key": "Grandpa Trevor|People talk of a Jamaican head of state. Nobody has voted yet.",
+  "who": "Grandpa Trevor",
+  "text": "People talk of a Jamaican head of state. Nobody has voted yet.",
+  "spoken": "People talk of a Jamaican head of state. Nobody has voted yet.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-2e4b5931"
+ },
+ {
+  "key": "Grandpa Trevor|That one is yours to decide, Jada.",
+  "who": "Grandpa Trevor",
+  "text": "That one is yours to decide, Jada.",
+  "spoken": "That one is yours to decide, Jada.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-c69838ee"
+ },
+ {
+  "key": "Mr Dacres|Our own flag. Before I die.",
+  "who": "Mr Dacres",
+  "text": "Our own flag. Before I die.",
+  "spoken": "Our own flag. Before I die.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-68c1935b"
+ },
+ {
+  "key": "Miss Ivy|I only ask, Trevor. I only ask.",
+  "who": "Miss Ivy",
+  "text": "I only ask, Trevor. I only ask.",
+  "spoken": "I only ask, Trevor. I only ask.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.89,
+  "stem": "c-c246481c"
+ },
+ {
+  "key": "Miss Ivy|Work for every child. That is all.",
+  "who": "Miss Ivy",
+  "text": "Work for every child. That is all.",
+  "spoken": "Work for every child. That is all.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.89,
+  "stem": "c-572d6e2f"
+ },
+ {
+  "key": "Grandma Cissie|Alone is not the same as lost.",
+  "who": "Grandma Cissie",
+  "text": "Alone is not the same as lost.",
+  "spoken": "Alone is not the same as lost.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-8d5f6e83"
+ },
+ {
+  "key": "Grandma Cissie|Tell it to your children, Trevor.",
+  "who": "Grandma Cissie",
+  "text": "Tell it to your children, Trevor.",
+  "spoken": "Tell it to your children, Trevor.",
+  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
+  "emotion": "content",
+  "speed": 0.88,
+  "stem": "c-c3388c55"
+ },
+ {
+  "key": "Uncle Roy|Three weeks. Not long.",
+  "who": "Uncle Roy",
+  "text": "Three weeks. Not long.",
+  "spoken": "Three weeks. Not long.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-77183a74"
+ },
+ {
+  "key": "Mum|Wash your hands. Sing after.",
+  "who": "Mum",
+  "text": "Wash your hands. Sing after.",
+  "spoken": "Wash your hands. Sing after.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-9ef3d760"
+ },
+ {
+  "key": "Mum|Money, money. It must stretch.",
+  "who": "Mum",
+  "text": "Money, money. It must stretch.",
+  "spoken": "Money, money. It must stretch.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-661480b9"
+ },
+ {
+  "key": "Aunty Pearl|Mangoes, two for a penny!",
+  "who": "Aunty Pearl",
+  "text": "Mangoes, two for a penny!",
+  "spoken": "Mangoes, two for a penny!",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-78695acf"
+ },
+ {
+  "key": "Aunty Pearl|Nothing changes for me, Trevor. We will see.",
+  "who": "Aunty Pearl",
+  "text": "Nothing changes for me, Trevor. We will see.",
+  "spoken": "Nothing changes for me, Trevor. We will see.",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-a7f90946"
+ },
+ {
+  "key": "Winston|Bunny Grant! Bunny Grant!",
+  "who": "Winston",
+  "text": "Bunny Grant! Bunny Grant!",
+  "spoken": "Bunny Grant! Bunny Grant!",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "excited",
+  "speed": 1.1,
+  "stem": "c-6bd0bfc8"
+ },
+ {
+  "key": "Winston|Gran says I must be quiet. I cannot.",
+  "who": "Winston",
+  "text": "Gran says I must be quiet. I cannot.",
+  "spoken": "Gran says I must be quiet. I cannot.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-7dfa688d"
+ },
+ {
+  "key": "The Scout leader|Eyes up, Scouts. Stand tall.",
+  "who": "The Scout leader",
+  "text": "Eyes up, Scouts. Stand tall.",
+  "spoken": "Eyes up, Scouts. Stand tall.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-3f1ef0e7"
+ },
+ {
+  "key": "The Scout leader|A Scout is never late.",
+  "who": "The Scout leader",
+  "text": "A Scout is never late.",
+  "spoken": "A Scout is never late.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-00b86892"
+ },
+ {
+  "key": "Grandpa Trevor|Sit with me under the tree.",
+  "who": "Grandpa Trevor",
+  "text": "Sit with me under the tree.",
+  "spoken": "Sit with me under the tree.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-b0f7a8ed"
+ },
+ {
+  "key": "Grandpa Trevor|Ask me anything, Jada.",
+  "who": "Grandpa Trevor",
+  "text": "Ask me anything, Jada.",
+  "spoken": "Ask me anything, Jada.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-7a5aeb86"
+ },
+ {
+  "key": "Aunty Pearl|Dollars and cents now. Learn it quick!",
+  "who": "Aunty Pearl",
+  "text": "Dollars and cents now. Learn it quick!",
+  "spoken": "Dollars and cents now. Learn it quick!",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-3399f8c0"
+ },
+ {
+  "key": "Aunty Pearl|I have a proper stall now. Steady work.",
+  "who": "Aunty Pearl",
+  "text": "I have a proper stall now. Steady work.",
+  "spoken": "I have a proper stall now. Steady work.",
+  "voice": "dc27725f-d567-40fc-bbb7-ffd55445fe5d",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-b14683fc"
+ },
+ {
+  "key": "Uncle Roy|Pounds, shillings and pence. Finished today.",
+  "who": "Uncle Roy",
+  "text": "Pounds, shillings and pence. Finished today.",
+  "spoken": "Pounds, shillings and pence. Finished today.",
+  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "emotion": "content",
+  "speed": 0.93,
+  "stem": "c-7a31a137"
+ },
+ {
+  "key": "Mum|Count it twice, Trevor. Count it twice.",
+  "who": "Mum",
+  "text": "Count it twice, Trevor. Count it twice.",
+  "spoken": "Count it twice, Trevor. Count it twice.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-2b2e2882"
+ },
+ {
+  "key": "Mum|Seventeen already. Where did the time go?",
+  "who": "Mum",
+  "text": "Seventeen already. Where did the time go?",
+  "spoken": "Seventeen already. Where did the time go?",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-8110f8c5"
+ }
+]
