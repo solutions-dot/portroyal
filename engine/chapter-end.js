@@ -41,6 +41,17 @@ let straight = false;
 export const nextLines = () => ['Well done.'];
 export function goingStraight() { straight = true; }
 export function startCard() { const s = straight; straight = false; return !s; }
+/* coverWhile(fade, work): the screen stays dark from Start until the first card is up. The title hid at once and the place drew for a moment
+   while the first chapter's card was still being made, so a scene flashed before "who you are" (owner, 9 December 2026). fade is the game's
+   #fade layer; work() is the async start (it resolves once the card is showing). The dark lifts gently afterwards. */
+export async function coverWhile(fade, work) {
+  if (!fade) return work();
+  fade.hidden = false; fade.style.transition = 'none'; fade.style.opacity = '1';
+  try { return await work(); }
+  finally {
+    requestAnimationFrame(() => { fade.style.transition = ''; fade.style.opacity = '0'; setTimeout(() => { if (fade.style.opacity === '0') fade.hidden = true; }, 750); });
+  }
+}
 export function titleFade(fade, title, sub, done, quick = false) {
   if (quick || !fade) { done(); return; }
   speakStory(title + '. ' + (sub || ''));   /* read aloud (owner rule 17); the card waits for the voice (engine/cine.js) */

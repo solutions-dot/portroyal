@@ -13,7 +13,7 @@ export const CAST = {
   /* the French sailor (the captive of chapter 4) is dressed apart from the men of the yard, who wear the same body in undyed osnaburg: a faded blue shirt
      and breeches of tarred canvas, the general look of a common seaman of the 1690s. No picture of what French seamen wore in 1694 has been read: a stand-in,
      listed in docs/games/kemps-hill.md (rule 15 full check, 9 December 2026: at a glance he could not be told from Kwasi's own people) */
-  sailor: { base: "tk_man3", sex: "m", who: "The French sailor", idle: "IdleM", tint: { Shirt: 0x8c9cab, Breeches: 0x4a4a46 } },
+  sailor: { base: "tk_man3", sex: "m", who: "The French sailor", idle: "IdleM", tint: { Shirt: 0x8c9cab, Breeches: 0x4a4a46 }, skin: [2.15, 1.98, 1.85] }   /* a Frenchman of Normandy or Brittany: fair, weathered skin (owner, 9 December 2026: "his complexion needs to change") */,
 };
 /* background people: one body per kind of person */
 export const CROWD = {
@@ -26,6 +26,10 @@ export const CROWD = {
   tk_oldman: { sex: "m", idle: "OldIdle" },
   tk_clerk: { sex: "m", idle: "IdleM" },
   tk_militia: { sex: "m", idle: "IdleM", held: "musket" },
+  /* the French soldier (tools/kemps-hill/people/kh_french.json, built from the militia body): a greyish-white coat, blue breeches and a dark hat, so the French are not mistaken for the
+     English militia in brown. The corps' coat is greyish white with blue lining in the source read (Wikipedia, Compagnies franches de la marine, from Chartrand) but that is for the 1750s: what the
+     troops and flibustiers at Carlisle Bay wore in 1694 is not read. A stand-in, listed in docs/games/kemps-hill.md. */
+  kh_french: { sex: "m", idle: "IdleM", held: "musket" },
   tk_overseer: { sex: "m", idle: "IdleM" },
 };
 export const BASES = [...new Set([...Object.values(CAST).map((x) => x.base), ...Object.keys(CROWD)])];

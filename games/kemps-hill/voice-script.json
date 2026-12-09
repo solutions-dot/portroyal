@@ -24,8 +24,8 @@
   "speed": 0.92
  },
  "elliott-21": {
-  "text": "Martial law is called. Every officer to his post.",
-  "caption": "Martial law is called. Every officer to his post.",
+  "text": "In a week, Jamaica is under martial law.",
+  "caption": "In a week, Jamaica is under martial law.",
   "film": "elliott",
   "t": 21,
   "emotion": "neutral",
@@ -48,16 +48,16 @@
   "speed": 0.93
  },
  "sails-13": {
-  "text": "They turn toward Carlisle Bay.",
-  "caption": "They turn toward Carlisle Bay.",
+  "text": "The fleet turns in toward the coast.",
+  "caption": "The fleet turns in toward the coast.",
   "film": "sails",
   "t": 13,
   "emotion": "neutral",
   "speed": 0.93
  },
  "sails-20": {
-  "text": "Beeston sends horse and foot. They have thirty-six miles to go.",
-  "caption": "Beeston sends horse and foot. They have thirty-six miles to go.",
+  "text": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go.",
+  "caption": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go.",
   "film": "sails",
   "t": 20,
   "emotion": "neutral",
@@ -96,8 +96,8 @@
   "speed": 0.92
  },
  "wall-26": {
-  "text": "Then tired men from Saint Catherine and Saint Elizabeth, after thirty-six miles, charge.",
-  "caption": "Then tired men from St Catherine and St Elizabeth, after thirty-six miles, charge.",
+  "text": "Then tired men from Saint Catherine and Saint Elizabeth charge.",
+  "caption": "Then tired men from St Catherine and St Elizabeth charge.",
   "film": "wall",
   "t": 26,
   "emotion": "neutral",
@@ -128,16 +128,16 @@
   "speed": 0.9
  },
  "fire-13": {
-  "text": "Major Richard Lloyd is chosen to command.",
-  "caption": "Major Richard Lloyd is chosen to command.",
+  "text": "Nobody laid in food. They share what little there is.",
+  "caption": "Nobody laid in food. They share what little there is.",
   "film": "fire",
   "t": 13,
   "emotion": "sad",
   "speed": 0.9
  },
  "fire-19": {
-  "text": "Tomorrow is Sunday. The French are not gone.",
-  "caption": "Tomorrow is Sunday. The French are not gone.",
+  "text": "Out in the dark, the French are still there.",
+  "caption": "Out in the dark, the French are still there.",
   "film": "fire",
   "t": 19,
   "emotion": "sad",
@@ -152,8 +152,8 @@
   "speed": 0.92
  },
  "attack-7": {
-  "text": "Mister Hubbard's brick house. Twenty men inside, with food and powder.",
-  "caption": "Mr Hubbard's brick house. Twenty men inside, with food and powder.",
+  "text": "In the brick house, the men wait behind shuttered windows.",
+  "caption": "In the brick house, the men wait behind shuttered windows.",
   "film": "attack",
   "t": 7,
   "emotion": "neutral",
@@ -192,16 +192,16 @@
   "speed": 0.9
  },
  "ambush-6": {
-  "text": "Fifty men in the house. Others lie in the cane by the road.",
-  "caption": "Fifty men in the house. Others lie in the cane by the road.",
+  "text": "The house is full of waiting men. The road is dark.",
+  "caption": "The house is full of waiting men. The road is dark.",
   "film": "ambush",
   "t": 6,
   "emotion": "neutral",
   "speed": 0.9
  },
  "ambush-13": {
-  "text": "The French hear nothing, and see nothing, and wait.",
-  "caption": "The French hear nothing, and see nothing, and wait.",
+  "text": "Far off, the French camp fires burn.",
+  "caption": "Far off, the French camp fires burn.",
   "film": "ambush",
   "t": 13,
   "emotion": "neutral",
@@ -232,8 +232,8 @@
   "speed": 0.9
  },
  "burns-14": {
-  "text": "On Tuesday the whole fleet sails.",
-  "caption": "On Tuesday the whole fleet sails.",
+  "text": "Smoke drifts over the bay.",
+  "caption": "Smoke drifts over the bay.",
   "film": "burns",
   "t": 14,
   "emotion": "sad",
@@ -248,24 +248,24 @@
   "speed": 0.9
  },
  "after-6": {
-  "text": "Fifty sugar works are burnt. People are counting.",
-  "caption": "Fifty sugar works are burnt. People are counting.",
+  "text": "In the burnt yards, people are counting who is left.",
+  "caption": "In the burnt yards, people are counting who is left.",
   "film": "after",
   "t": 6,
   "emotion": "sad",
   "speed": 0.9
  },
  "after-12": {
-  "text": "About one thousand three hundred enslaved people have been carried off.",
-  "caption": "About 1,300 enslaved people have been carried off.",
+  "text": "Many were taken to the ships.",
+  "caption": "Many were taken to the ships.",
   "film": "after",
   "t": 12,
   "emotion": "sad",
   "speed": 0.9
  },
  "after-17": {
-  "text": "In the yard, some places by the fire are empty.",
-  "caption": "In the yard, some places by the fire are empty.",
+  "text": "The yard is quiet. The fire burns low.",
+  "caption": "The yard is quiet. The fire burns low.",
   "film": "after",
   "t": 17,
   "emotion": "sad",
@@ -344,16 +344,16 @@
   "speed": 0.95
  },
  "today-14": {
-  "text": "Old cannon lie in the grass.",
-  "caption": "Old cannon lie in the grass.",
+  "text": "Up here, something old lies in the grass.",
+  "caption": "Up here, something old lies in the grass.",
   "film": "today",
   "t": 14,
   "emotion": "content",
   "speed": 0.95
  },
  "today-20": {
-  "text": "The enslaved men and women of sixteen ninety-four are in the record as a number.",
-  "caption": "The enslaved men and women of 1694 are in the record as a number.",
+  "text": "The hill is quiet now. Grass grows where the camp stood.",
+  "caption": "The hill is quiet now. Grass grows where the camp stood.",
   "film": "today",
   "t": 20,
   "emotion": "content",

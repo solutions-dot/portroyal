@@ -444,7 +444,7 @@ export function createAmbient(opts = {}) {
   life.ready = () => { for (const g of groups.values()) if (!g.ready) arrange(g); };
   /* a game takes someone off the stage, or brings them back (a crowd that belongs to one chapter, soldiers who come later): life.hide(n, true).
      The mood's own coming and going (moodShow) leaves such a person alone. */
-  life.hide = (n, off) => { const a = n.amb; if (!a) return; a.off = !!off; a.gone = !!off; a.ownVis = true; if (n.m) n.m.visible = !off; if (n.lo) n.lo.visible = false; };
+  life.hide = (n, off) => { const a = n.amb; if (!a) return; a.off = !!off; a.gone = !!off; a.ownVis = true; if (n.m) n.m.visible = !off; if (n.lo) n.lo.visible = false; for (const b of [n.m, n.lo]) { const w = b && b.userData && b.userData.musket; if (w && w.mesh) w.mesh.visible = !off; } };   /* a musket is a child of the place, not of the body: a hidden person is skipped by the tick, so it must be hidden here or it stays standing in the air (owner, 9 December 2026: "guns floating") */
   /* someone standing in the player's way steps aside (wanderers, errands and children; groups and workers keep their place and the game's collision stops the player) */
   function makeWay(n, dt) {
     const a = n.amb; if (!/^(wander|errand|play)$/.test(a.kind) && !a.spec.between) return false; if (a.walking || a.st === 'aside' || a.st === 'pick') return false;

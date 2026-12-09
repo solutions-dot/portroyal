@@ -49,16 +49,16 @@
   "speed": 0.95
  },
  {
-  "key": "Brick, hot from the sun. A man swings the shutter shut.",
-  "stem": "n-498e1854",
-  "text": "Brick, hot from the sun. A man swings the shutter shut.",
+  "key": "Hot brick walls. A man swings the shutters shut.",
+  "stem": "n-7c2aac8e",
+  "text": "Hot brick walls. A man swings the shutters shut.",
   "emotion": "neutral",
   "speed": 0.95
  },
  {
-  "key": "A slit is left. It looks like a gap for a gun.",
-  "stem": "n-54f3ae26",
-  "text": "A slit is left. It looks like a gap for a gun.",
+  "key": "A slit is left between them, like a gap for a gun.",
+  "stem": "n-9dbc40e1",
+  "text": "A slit is left between them, like a gap for a gun.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -91,16 +91,16 @@
   "speed": 0.95
  },
  {
-  "key": "Sir William Beeston saw seventeen ships heading for Carlisle Bay on 18 July 1694.",
-  "stem": "n-6dfa9d6d",
-  "text": "Sir William Beeston saw seventeen ships heading for Carlisle Bay on the eighteenth of July sixteen ninety-four.",
+  "key": "A hill like this was a good place to watch from.",
+  "stem": "n-6957a2c3",
+  "text": "A hill like this was a good place to watch from.",
   "emotion": "neutral",
   "speed": 0.95
  },
  {
-  "key": "A hill like this was a good place to watch from.",
-  "stem": "n-6957a2c3",
-  "text": "A hill like this was a good place to watch from.",
+  "key": "The National Library of Jamaica says the lookout was used in 1694.",
+  "stem": "n-36f28c96",
+  "text": "The National Library of Jamaica says the lookout was used in sixteen ninety-four.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -147,16 +147,16 @@
   "speed": 0.95
  },
  {
-  "key": "On Sunday 22 July the French marched up the road to this house.",
-  "stem": "n-988e73bb",
-  "text": "On Sunday the twenty-second of July the French marched up the road to this house.",
+  "key": "Through a slit like this, a man could watch the road.",
+  "stem": "n-c8e3de45",
+  "text": "Through a slit like this, a man could watch the road.",
   "emotion": "neutral",
   "speed": 0.95
  },
  {
-  "key": "The record says twenty men held it, with food and powder.",
-  "stem": "n-47dca2c9",
-  "text": "The record says twenty men held it, with food and powder.",
+  "key": "The record does not say who stood at which window.",
+  "stem": "n-54515999",
+  "text": "The record does not say who stood at which window.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -182,9 +182,9 @@
   "speed": 0.95
  },
  {
-  "key": "No list from Mr Hubbard's land is known. The record gives the people carried off as a number: about 1,300.",
-  "stem": "n-0b0aa2f6",
-  "text": "No list from Mister Hubbard's land is known. The record gives the people carried off as a number: about one thousand three hundred.",
+  "key": "No list from Mr Hubbard's land is known. The record gives the people carried off as a number, not as names.",
+  "stem": "n-f40e5da4",
+  "text": "No list from Mister Hubbard's land is known. The record gives the people carried off as a number, not as names.",
   "emotion": "neutral",
   "speed": 0.95
  },

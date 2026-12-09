@@ -812,7 +812,7 @@ The owner: people "turn their back to you when they finish speaking.. that feels
 
 ## People a chapter keeps off stage: `life.hide(n, off)` (engine/ambient.js, 23 November 2026)
 
-A crowd that belongs to one chapter (the market crowd, soldiers who come later) is hidden with `life.hide(n, true)` and brought back with `life.hide(n, false)`. Setting `amb.gone` by hand did not hold: the mood's own coming and going (`moodShow`) brought wanderers and chatters back. A hidden person is marked `amb.off`, and the mood leaves them alone.
+A crowd that belongs to one chapter (the market crowd, soldiers who come later) is hidden with `life.hide(n, true)` and brought back with `life.hide(n, false)`. Setting `amb.gone` by hand did not hold: the mood's own coming and going (`moodShow`) brought wanderers and chatters back. A hidden person is marked `amb.off`, and the mood leaves them alone. It also hides the musket they carry (`engine/firing.js` keeps the gun on the place, not on the body, so a hidden man's gun used to hang in the air; owner, 9 December 2026: "guns floating").
 
 ## Small animals: `engine/animals.js` (23 November 2026)
 

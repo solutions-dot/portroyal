@@ -60,14 +60,14 @@
   "stem": "c-a25ba95a"
  },
  {
-  "key": "Mr Hubbard|Martial law. The Governor has called out the militia.",
+  "key": "Mr Hubbard|The Governor has called out every man he can find.",
   "who": "Mr Hubbard",
-  "text": "Martial law. The Governor has called out the militia.",
-  "spoken": "Martial law. The Governor has called out the militia.",
+  "text": "The Governor has called out every man he can find.",
+  "spoken": "The Governor has called out every man he can find.",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
   "emotion": "content",
   "speed": 0.97,
-  "stem": "c-a737d52a"
+  "stem": "c-6554377d"
  },
  {
   "key": "Mr Hubbard|Carry. Fetch. Keep out of the way.",
@@ -120,14 +120,14 @@
   "stem": "c-88aef9b0"
  },
  {
-  "key": "The watchman|Seventeen. Run to Mr Hubbard. Tell him.",
+  "key": "The watchman|They are turning in. Run to Mr Hubbard. Tell him.",
   "who": "The watchman",
-  "text": "Seventeen. Run to Mr Hubbard. Tell him.",
-  "spoken": "Seventeen. Run to Mister Hubbard. Tell him.",
+  "text": "They are turning in. Run to Mr Hubbard. Tell him.",
+  "spoken": "They are turning in. Run to Mister Hubbard. Tell him.",
   "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-ecb571b9"
+  "stem": "c-13558da6"
  },
  {
   "key": "The watchman|Carlisle Bay. Where else? Go!",
@@ -170,34 +170,34 @@
   "stem": "c-d207b99a"
  },
  {
-  "key": "Jack|The wall is gone. We crossed the river.",
+  "key": "Jack|Quiet now. Hear that? Nobody is shooting.",
   "who": "Jack",
-  "text": "The wall is gone. We crossed the river.",
-  "spoken": "The wall is gone. We crossed the river.",
+  "text": "Quiet now. Hear that? Nobody is shooting.",
+  "spoken": "Quiet now. Hear that? Nobody is shooting.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "sad",
   "speed": 0.92,
-  "stem": "c-76635920"
+  "stem": "c-09ab4e68"
  },
  {
-  "key": "Jack|Tired men. Footsore. They still charged. I saw.",
+  "key": "Jack|It did not. But we are still here.",
   "who": "Jack",
-  "text": "Tired men. Footsore. They still charged. I saw.",
-  "spoken": "Tired men. Footsore. They still charged. I saw.",
+  "text": "It did not. But we are still here.",
+  "spoken": "It did not. But we are still here.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-19321022"
+  "stem": "c-49cace94"
  },
  {
-  "key": "Jack|The French went back. They will come again.",
+  "key": "Jack|Go. Find where the men are resting.",
   "who": "Jack",
-  "text": "The French went back. They will come again.",
-  "spoken": "The French went back. They will come again.",
+  "text": "Go. Find where the men are resting.",
+  "spoken": "Go. Find where the men are resting.",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-70bef51b"
+  "stem": "c-91a54a37"
  },
  {
   "key": "The sailor|Water. Please.",
@@ -280,14 +280,14 @@
   "stem": "c-646f2f33"
  },
  {
-  "key": "Mr Hubbard|Twenty men. Bread. Water. Shutters shut.",
+  "key": "Mr Hubbard|Shutters shut. Bread and water ready.",
   "who": "Mr Hubbard",
-  "text": "Twenty men. Bread. Water. Shutters shut.",
-  "spoken": "Twenty men. Bread. Water. Shutters shut.",
+  "text": "Shutters shut. Bread and water ready.",
+  "spoken": "Shutters shut. Bread and water ready.",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
   "emotion": "sad",
   "speed": 0.94,
-  "stem": "c-7b97b8ef"
+  "stem": "c-41c02124"
  },
  {
   "key": "Mr Hubbard|Up the road. Carry cartridges, then water.",
@@ -370,14 +370,14 @@
   "stem": "c-6de817d5"
  },
  {
-  "key": "Mr Hubbard|Fifty works burned. Many hands gone.",
+  "key": "Mr Hubbard|I must send the Governor a list.",
   "who": "Mr Hubbard",
-  "text": "Fifty works burned. Many hands gone.",
-  "spoken": "Fifty works burned. Many hands gone.",
+  "text": "I must send the Governor a list.",
+  "spoken": "I must send the Governor a list.",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
-  "emotion": "sad",
-  "speed": 0.94,
-  "stem": "c-51c6deeb"
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-dc29e4f0"
  },
  {
   "key": "Mr Hubbard|I will write a number.",
