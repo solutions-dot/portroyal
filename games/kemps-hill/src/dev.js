@@ -18,6 +18,7 @@ import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
 import { CL } from "../../../engine/anim.js";
+import { deriveFiringClips, musketThrough } from "../../../engine/firing.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
@@ -442,6 +443,8 @@ export async function dev(A) {
       });
       results.push("AMBIENT " + Q.id + " " + a.lines.length, ...a.lines);
     }
+  /* the bodies that carry the flintlock in the films (places.js: the French line, the breastwork guard, Colonel Sutton) */
+  const MUSKET_BASES = ["tk_militia", "tk_man2", "tk_man3", "tk_clerk"];
   if (["cloth", "walkers", "skin", "held"].includes(test)) {
     const ids = q.has("b") ? q.get("b").split(",") : BASES;
     for (const base of ids) {
@@ -449,7 +452,7 @@ export async function dev(A) {
       const spec = Object.values(CAST).find((s) => s.base === base) || {
           sex: "f",
         },
-        { m, ctl } = A.body({ ...spec, base, x: 0, z: 0 });
+        { m, ctl } = A.body({ ...spec, base, x: 0, z: 0, ...(test === "held" && MUSKET_BASES.includes(base) ? { held: "musket" } : {}) });
       A.scene.add(m);
       ctl.mx.update(0.3);
       m.updateMatrixWorld(true);
@@ -481,6 +484,19 @@ export async function dev(A) {
         );
       if (test === "held")
         results.push(...auditHeld(base, m, m.userData.held || []));
+      if (test === "held" && MUSKET_BASES.includes(base)) {
+        /* the musket the soldiers carry: does it go through the body in any clip they play? (engine/firing.js musketThrough) */
+        deriveFiringClips();
+        const lines = [];
+        for (const clip of ["RifleIdle", "RifleWalk", "FireStand", "Run"]) {
+          if (!CL[clip]) { lines.push(base + ": musket clip " + clip + " is not loaded, so it was not checked"); continue; }
+          ctl.snap(clip);
+          const found = new Set();
+          for (let k = 0; k < 12; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 12; ctl.mx.update(0); gripTick(m); for (const l of musketThrough(m)) found.add(l); }
+          lines.push(...[...found].map((l) => base + " musket " + l + " (in " + clip + ")"));
+        }
+        results.push("MUSKET " + base + " " + lines.length, ...lines);
+      }
       A.scene.remove(m);
       await wait(0);
     }

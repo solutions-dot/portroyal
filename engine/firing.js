@@ -168,13 +168,20 @@ function tickWeapon(body, w, mode, m) {
     const sR = wpos(bone(body, 'RightArm')), sL = wpos(bone(body, 'LeftArm')), inward = sL.clone().sub(sR).normalize();
     const bodyUp = wpos(bone(body, 'Neck')).sub(wpos(bone(body, 'Spine'))).normalize(), bodyFwd = new THREE.Vector3().crossVectors(inward, bodyUp).normalize();
     const c = body.userData.anim.cur, ph = ((c.time % 0.9334) / 0.9334), kick = Math.exp(-ph * 9) * (0.6 + 0.4 * Math.sin(ph * 37));
-    const pitch = 0.07 + 0.1 * kick, dir = bodyFwd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(bodyUp, Math.sin(pitch));
+    const pitch = 0.07 + 0.1 * kick, aim = (yaw) => bodyFwd.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(inward, Math.sin(yaw)).multiplyScalar(Math.cos(pitch)).addScaledVector(bodyUp, Math.sin(pitch));
     const pocket = sR.clone().addScaledVector(bodyFwd, 0.05 - 0.03 * kick).addScaledVector(inward, 0.04).addScaledVector(bodyUp, -0.04);
-    const grip = pocket.clone().addScaledVector(dir, 0.37).addScaledVector(bodyUp, -0.01);
-    place(m, grip, dir, up, new THREE.Vector3(0, -BUTT.y, -BUTT.z), new THREE.Vector3(0, 1, 0)); m.updateMatrixWorld(true);
+    const lsh = wpos(bone(body, 'LeftArm')), lel = wpos(bone(body, 'LeftForeArm')), armL = lsh.distanceTo(lel) + lel.distanceTo(wpos(bone(body, 'LeftHand')));
+    /* the gun points a little across to the left of the chest's own direction (11 to 34 degrees, as little as lets the left arm reach the fore-end): a broad-shouldered body needs more than a narrow one. With the gun dead ahead the left palm fell 12 cm short and hung beside the stock by the lock (musketThrough, 9 December 2026) */
+    let dir, grip; for (let yaw = 0.2; yaw <= 0.6; yaw += 0.04) {
+      dir = aim(yaw); grip = pocket.clone().addScaledVector(dir, 0.37).addScaledVector(bodyUp, -0.01);
+      place(m, grip, dir, up, new THREE.Vector3(0, -BUTT.y, -BUTT.z), new THREE.Vector3(0, 1, 0)); m.updateMatrixWorld(true);
+      if (new THREE.Vector3(0, SUPPORT.y - 0.03, 0.3).applyMatrix4(m.matrixWorld).distanceTo(lsh) <= 0.97 * armL) break;
+    }
     const rpole = bodyUp.clone().multiplyScalar(-1).addScaledVector(inward, -0.7).normalize(), lpole = bodyUp.clone().multiplyScalar(-1).addScaledVector(inward, 0.5).normalize();
     const side = new THREE.Vector3(1, 0, 0).transformDirection(m.matrixWorld), gunUp = new THREE.Vector3(0, 1, 0).transformDirection(m.matrixWorld);
-    const want = new THREE.Vector3(0, SUPPORT.y - 0.03, 0.42).applyMatrix4(m.matrixWorld);
+    /* the left hand holds the fore-end as far forward as that arm can reach (0.42 m ahead of the grip if it can; a body with short arms or broad shoulders gets less): the first version aimed at 0.42 always, the arm fell short and the palm hung 12 cm beside the stock by the lock (musketThrough, 9 December 2026) */
+    let zl = 0.42; for (; zl > 0.2; zl -= 0.02) { if (new THREE.Vector3(0, SUPPORT.y - 0.03, zl).applyMatrix4(m.matrixWorld).distanceTo(lsh) <= 0.97 * armL) break; }
+    const want = new THREE.Vector3(0, SUPPORT.y - 0.03, zl).applyMatrix4(m.matrixWorld);
     for (let k = 0; k < 3; k++) {
       palmTo(body, 'Right', side); reach(body, 'Right', grip.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), rpole);
       palmTo(body, 'Left', gunUp); reach(body, 'Left', want.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), lpole);
@@ -187,10 +194,11 @@ function tickWeapon(body, w, mode, m) {
       const u = eye.clone().sub(piv), v = eyeWant.clone().sub(piv), ax = new THREE.Vector3().crossVectors(u, v); if (ax.lengthSq() > 1e-10) turnWorld(hb, ax.normalize(), Math.min(lim, u.angleTo(v)) * 0.5); }
     return;
   }
-  if (mode === 'ready') {   /* low ready: the grip low in front of the right side of the chest, the muzzle about 25 degrees below level, both hands placed by IK */
+  if (mode === 'ready') {   /* the carry at the port: the grip low at the right side, the gun slanting across the body (about 28 degrees to the left of ahead, 46 degrees up), so the butt hangs outside the right hip and the left hand holds the fore-end in front of the chest. The first carry (straight ahead, 29 degrees up) put the butt plate 20 cm inside the torso and out of the back of the coat (musketThrough, 9 December 2026). Both hands placed by IK */
     const sR = wpos(bone(body, 'RightArm')), sL = wpos(bone(body, 'LeftArm')), inward = sL.clone().sub(sR).normalize(), chest = wpos(bone(body, 'Spine1'));
     const bodyUp = wpos(bone(body, 'Neck')).sub(wpos(bone(body, 'Spine'))).normalize(), bodyFwd = new THREE.Vector3().crossVectors(inward, bodyUp).normalize();
-    const grip = chest.clone().addScaledVector(bodyFwd, 0.28).addScaledVector(bodyUp, -0.1).addScaledVector(inward, -0.05), dir = bodyFwd.clone().multiplyScalar(Math.cos(0.5)).addScaledVector(bodyUp, Math.sin(0.5));
+    const YAW = 0.75, PITCH = 0.85, grip = chest.clone().addScaledVector(bodyFwd, 0.24).addScaledVector(bodyUp, -0.06).addScaledVector(inward, -0.25);
+    const dir = bodyFwd.clone().multiplyScalar(Math.cos(YAW)).addScaledVector(inward, Math.sin(YAW)).multiplyScalar(Math.cos(PITCH)).addScaledVector(bodyUp, Math.sin(PITCH));
     const lsh = wpos(bone(body, 'LeftArm')), lel = wpos(bone(body, 'LeftForeArm')), armL = lsh.distanceTo(lel) + lel.distanceTo(wpos(bone(body, 'LeftHand')));
     for (let it = 0; it < 3; it++) {   /* the handguard must be within the left arm's reach: when the torso leans in a run, draw the whole rifle towards the left shoulder */
       place(m, grip, dir, bodyUp, new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)); m.updateMatrixWorld(true);
@@ -212,6 +220,30 @@ export function musketHeld(body) {
   const w = body.userData.musket, mode = modeOf(body), out = { mode, right: 0, left: 0 }; if (!w) return out;
   firingTick(body); w.mesh.updateMatrixWorld(true); const R = palm(body, 'Right', V()), L = palm(body, 'Left', V());
   out.right = R.distanceTo(V().setFromMatrixPosition(w.mesh.matrixWorld)) * 100;
-  const p = L.clone().applyMatrix4(new THREE.Matrix4().copy(w.mesh.matrixWorld).invert()), z = Math.max(0.2, Math.min(0.6, p.z));
+  const p = L.clone().applyMatrix4(new THREE.Matrix4().copy(w.mesh.matrixWorld).invert()), z = Math.max(0.2, Math.min(0.72, p.z));   /* the fore-end runs to z 0.72, the end of the stock wood */
   out.left = Math.max(0, Math.hypot(p.x, p.y - 0.05, p.z - z) - 0.03) * 100; return out;
+}
+
+/* Does the musket go through the person carrying it? Points along the gun (butt plate to muzzle, a 3 cm stock) are tested against the same body
+   segments engine/audit.js auditHeld uses (torso, chest, thighs, shins); a point within a segment's radius is inside the body. The stretch within
+   14 cm of either palm is skipped, because the hands and forearms are meant to be there. Returns lines like "butt plate 6 cm inside the torso".
+   (owner rule 15, 9 December 2026: the butt of the carried musket showed through the back of the coat in every walking and running clip.) */
+export function musketThrough(body) {
+  const w = body.userData.musket; if (!w) return [];
+  firingTick(body); w.mesh.updateMatrixWorld(true); body.updateMatrixWorld(true);
+  const sc = body.getWorldScale(V()).x || 1, P = (n) => { const b = bone(body, n); return b ? b.getWorldPosition(new THREE.Vector3()) : null; };
+  const seg = (a, b, r, name) => { const A = P(a), B = P(b); return A && B ? { A, B, r: r * sc, name } : null; };
+  const segs = [seg('Hips', 'Spine2', 0.2, 'torso'), seg('Spine2', 'Neck', 0.18, 'chest'), seg('LeftUpLeg', 'LeftLeg', 0.11, 'left thigh'), seg('RightUpLeg', 'RightLeg', 0.11, 'right thigh'), seg('LeftLeg', 'LeftFoot', 0.08, 'left shin'), seg('RightLeg', 'RightFoot', 0.08, 'right shin')].filter(Boolean);
+  let wide = false; body.traverse((o) => { if (o.isMesh && o.visible && /^(CoatSkirt|Skirt|SkirtSeat|JacketSkirt|Apron)/.test(o.name)) wide = true; });   /* a coat skirt stands well out from the legs, as in auditHeld */
+  if (wide) { const H = P('Hips'), LK = P('LeftLeg'), RK = P('RightLeg'); if (H && LK && RK) segs.push({ A: H, B: LK.clone().add(RK).multiplyScalar(0.5), r: 0.27 * sc, name: 'coat skirt' }); }
+  const dist = (p, A, B) => { const ab = B.clone().sub(A), t = Math.max(0, Math.min(1, p.clone().sub(A).dot(ab) / (ab.lengthSq() || 1))); return p.distanceTo(A.clone().addScaledVector(ab, t)); };
+  const R = palm(body, 'Right', V()), L = palm(body, 'Left', V()), out = new Map(), hands = modeOf(body) === 'hands';
+  for (let z = -0.37; z <= 1.1; z += 0.04) {
+    const p = new THREE.Vector3(0, 0, z).applyMatrix4(w.mesh.matrixWorld); if (p.distanceTo(R) < 0.14 * sc || p.distanceTo(L) < 0.14 * sc || (hands && z < -0.2)) continue;   /* shouldered: the butt is in the shoulder pocket on purpose */
+    for (const s of segs) { const d = s.r + 0.03 * sc - dist(p, s.A, s.B); if (d > 0.01 * sc) { const k = (z < -0.2 ? 'butt plate' : z < 0.3 ? 'stock' : 'barrel') + ' in the ' + s.name; out.set(k, Math.max(out.get(k) || 0, d)); } }
+  }
+  const lines = [...out].map(([k, d]) => `${k}: ${(d * 100).toFixed(0)} cm`), h = musketHeld(body);
+  if (h.right > 4) lines.push(`right hand is ${h.right.toFixed(0)} cm off the small of the stock`);
+  if (h.left > 6) { const q = L.clone().applyMatrix4(new THREE.Matrix4().copy(w.mesh.matrixWorld).invert()); lines.push(`left hand is ${h.left.toFixed(0)} cm off the fore-end (palm at ${(q.x * 100).toFixed(0)}, ${(q.y * 100).toFixed(0)}, ${(q.z * 100).toFixed(0)} cm in the gun frame)`); }
+  return lines;
 }
