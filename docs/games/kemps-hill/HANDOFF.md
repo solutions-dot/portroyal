@@ -9,13 +9,13 @@ Read `docs/games/kemps-hill.md` (design and the owner's decisions) and `docs/gam
 - Terrain is `engine/landscape.js` (hills and ground as one heightfield; plants in `src/clarendon.js`). Nothing is copied from Tacky's scenery.
 - Muskets: `engine/firing.js` (the French, the guards and the house men fire from Tivoli's `ShootRifle`, extracted into `site/models/anims_fire.js` with `tools/anims/extract-clips.mjs`). A musket is a stand-in model, not a copy of a 1694 flintlock (rule 3 stand-in, to research).
 - Scores: ten original beds made by `python3 tools/audio/make-score.py _kemps-hill` (palette `_kemps-hill`), dark and patient, soft low drums only where the guns open, a bare bed for the count, a lift for today. Original synthesis, no samples.
-- Audit status at the last full run: yard 0, hill 0, shore 1 (one small loose part near the barrel at the north end; the barrel was moved after, re-check).
+- Test status (9 December 2026, all on the dev build): `audit` 0 in yard, shore and hill (with flow, held, layout, ambient, face), `lens` 0, `slide` 0 (film tracks are retimed by `fitKeys()` in `places.js`, so no walker outruns its clip), and the autoplayer (`?auto=1`) plays all 81 steps to "The story is told" with no page errors. The wall film was looked at in frames (guards and French firing, the charge, the fall back): the muskets aim, nobody is hurt close up, no blood.
 
 ## Not done (in order)
 
 1. **Character voices.** The owner said (9 December 2026) not to voice the characters yet, and never to use the "Buju" voice. The plan and the voice map are in `tools/audio/kemps-hill-cast.mjs` and `games/_kemps-hill/voice-cast.json`; the lines are in `record-todo.json`. Nothing is recorded. Narrator and card clips are also not recorded.
-2. Held, layout, slide, ambient, controls and story-voice tests, the autoplayer (`?auto=1`), and the phone layout.
-3. Full character sheets (rule 15) for Kwasi, Ama, Mother Yaa, Jack, the watchman, Mr Hubbard, Major Lloyd, Colonel Sutton, the French sailor and the French and militia crowds, with the musket poses.
+2. The phone layout look, the story-voice and controls tests (they skip `_` folders until the game leaves it), and a look at every film and look in frames (only the wall film has been looked at so far).
+3. Full character sheets (rule 15; bodies are Tacky's `tk_*` stand-ins, already sheeted there, so only the musket poses are new) for Kwasi, Ama, Mother Yaa, Jack, the watchman, Mr Hubbard, Major Lloyd, Colonel Sutton, the French sailor and the French and militia crowds, with the musket poses.
 4. Polish: two guards at the left of the breastwork hold their muskets upright in the wall film (about 17 s); the yard ground is one large flat red and wants variety; the French ships are schooner stand-ins with bare masts; the estate's list look has no desk or page in the yard (`LOOKS.list` at -1.0, -1.9).
 5. Journal pages need the "fictional" flags checked against `docs/games/kemps-hill.md` (Kwasi, Ama, Mother Yaa, Jack, the captive, the watchman) and each imagined line marked.
 6. Menu card, thumbnail, trailer, dated New badge (rule 23), Mature 13+ label: all at the owner's word only.
