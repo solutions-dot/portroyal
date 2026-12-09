@@ -180,6 +180,51 @@
   "key": "Jack|The French went back. They will come again."
  },
  {
+  "file": "c-5e987165.mp3",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "sad",
+  "speed": 0.95,
+  "text": "Water. Please.",
+  "who": "The sailor",
+  "key": "The sailor|Water. Please."
+ },
+ {
+  "file": "c-4ce234cd.mp3",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "text": "They told us the island was easy. Few men. Little powder.",
+  "who": "The sailor",
+  "key": "The sailor|They told us the island was easy. Few men. Little powder."
+ },
+ {
+  "file": "c-31dcd47c.mp3",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "curious",
+  "speed": 0.98,
+  "text": "Is it easy?",
+  "who": "The sailor",
+  "key": "The sailor|Is it easy?"
+ },
+ {
+  "file": "c-f4b504c8.mp3",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "text": "I see that now.",
+  "who": "The sailor",
+  "key": "The sailor|I see that now."
+ },
+ {
+  "file": "c-083d6ea5.mp3",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "text": "I have seen it. I did not like it.",
+  "who": "The sailor",
+  "key": "The sailor|I have seen it. I did not like it."
+ },
+ {
   "file": "c-dfb8918c.mp3",
   "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
   "emotion": "content",
@@ -442,7 +487,7 @@
  },
  {
   "file": "c-32a455fb.mp3",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
   "emotion": "anxious",
   "speed": 0.98,
   "text": "Water. Please.",
@@ -451,7 +496,7 @@
  },
  {
   "file": "c-e87ddaa4.mp3",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
   "emotion": "sad",
   "speed": 0.98,
   "text": "I did not want this.",
