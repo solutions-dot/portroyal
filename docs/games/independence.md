@@ -223,7 +223,7 @@ The owner's own saved Cartesia voices, named by the owner in the chat. `node too
 | The Scout leader | Jimmy Cliff |
 | Cliff | Kofee (described "Girl younger"; the owner's pick, 9 December 2026) |
 | Mr Gayle | Don topping |
-| Miss Vera | Old Jamaican lady (the same voice as Grandma Cissie; the owner has not asked to change it) |
+| Miss Vera | Ms lou (older lady; the owner's pick, 9 December 2026, so she does not share Grandma Cissie's voice) |
 | Miss Campbell | Jessica (young lady), the owner's own saved voice, described as 18 to 22; the public Jessica voice is the other one in the library |
 | The paper boy | young man (expressive) |
 | The Narrator | the shared Narrator (`06d22dff-4250-4f54-be10-a82700f8d924`), neutral 0.95; quiz questions curious, replies content |
