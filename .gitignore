@@ -160,3 +160,7 @@ games/star-ariel/site/intro-audio.js
 games/star-ariel/site/models/anims.js
 games/star-ariel/site/models/tex_*.js
 games/star-ariel/site/models/anims_later.js
+# Gold in Helsinki, 1952 (first build, not on the menu): built files are made by tools/build.mjs
+games/helsinki-1952/site/app.js
+games/helsinki-1952/site/models/anims.js
+games/helsinki-1952/site/models/anims_later.js

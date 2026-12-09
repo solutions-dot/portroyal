@@ -1,0 +1,534 @@
+import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
+import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
+import { hudTidy } from '../../../engine/hud.js';
+/* games/helsinki-1952/src/main.js: Gold in Helsinki, 1952. FIRST BUILD (9 December 2026), not on the menu. Six chapters, each in a place with its own sky, ground and
+   light (src/places.js, docs/games/helsinki-1952/places-and-visuals.md); the player is a fictional team helper (owner, 9 December 2026); the races are cinematics, never a
+   skill game. The shell is the same as Independence, 1962 (shared engine: story steps, looks, talk camera, Journal, Chapters, Exit). STILL TO DO (docs/games/helsinki-1952.md,
+   "Build status"): runners in real kit (the bodies are borrowed stand-ins), voices, the baton in the hand, scores for the films, the audits of CLAUDE.md rule 8 beyond
+   ?test=audit and ?test=flow, the places checked against photographs and the two Official Reports. */
+import * as THREE from 'three';
+import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, AU } from '../../../engine/audio.js';
+import { model, onLoadFail } from '../../../engine/loader.js';
+import { registerActivities, openActivities, hasActivities } from '../../../engine/activities.js';
+import { createDialogueCast } from '../../../engine/gesture.js';
+import { createStory } from '../../../engine/story.js';
+import { createGuide } from '../../../engine/guide.js';
+import { walkRoute } from '../../../engine/placement.js';
+import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
+import { createLookShot } from '../../../engine/lookshot.js';
+import { cineBars } from '../../../engine/cinebars.js';
+import { lookSound } from '../../../engine/look-sounds.js';
+import { addExit } from '../../../engine/exit.js';
+import { tunePixels } from '../../../engine/perf.js';
+import { makeSky } from '../../../engine/sky.js';
+import { renderFramed } from '../../../engine/cine.js';
+import { sunShadow } from '../../../engine/sunshadow.js';
+import { touchFirst } from '../../../engine/device.js';
+import { hillRange } from '../../../engine/hills.js';
+import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
+import { skinProbe } from '../../../engine/skinprobe.js';
+import { flowTest } from '../../../engine/story.js';
+import { sharedVoice } from '../../../engine/filmvoice.js';
+import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
+import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
+import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
+import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
+
+const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
+const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
+const AUTO = DEV && new URLSearchParams(location.search).has('auto');
+soundPref('helsinki-1952-sound');
+onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '. Please reload the page.'; });
+
+/* ---------- the save ---------- */
+const SAVE = 'helsinki-1952-save-v1';
+const S = { journal: [], seen: 0 };
+try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }
+let progress = () => null;
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), best: bestNow() })); } catch (e) { /* ignore */ } };
+function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
+
+/* ---------- renderer, camera, light: each place has its own sky, ground and light (the point of this game) ---------- */
+const canvas = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+tunePixels(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea); scene.fog = new THREE.Fog(0xd6e6e8, 70, 430);
+const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 900);
+scene.add(camera);
+const sky = makeSky(); scene.add(...sky.objects);
+const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x9a8458, 1.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-14, 34, 10); scene.add(sun);
+const FAST = DEV && new URLSearchParams(location.search).has('fast');
+const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });
+/* [hemisphere sky, hemisphere ground, hemisphere strength, sun colour, sun strength, sun position, background, fog colour, fog near, fog far, sky: top, horizon, stars, glow, cloud] */
+const LIGHTS = {
+  school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
+  harriers:   [0xa0aec8, 0x4a4a52, 1.45, 0xc8d0e4, 1.3, [-20, 16, 10], 0x6a7790, 0x80889a, 40, 220, [0x3f4f6a, 0x9aa0b0, 0.1, 0, 0.8]],   /* a grey-blue damp dusk */
+  wembley:    [0xc4c8cc, 0x6a6a6a, 1.25, 0xe0e2e4, 1.1, [-10, 34, 12], 0x9ea4aa, 0xb4b8bc, 60, 300, [0x808892, 0xc4c8cc, 0, 0, 1]],   /* a heavy grey sky and a wet track */
+  illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
+  fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
+  eskilstuna: [0xf0e4ec, 0x8a8478, 1.5, 0xffc4b0, 2.1, [-34, 8, 6], 0xd8b8c0, 0xdcc8cc, 60, 330, [0x7a86b0, 0xf0c0c0, 0, 0.2, 0.9]],   /* a soft silver-pink evening */
+  village:    [0xf0f4ff, 0x90a070, 1.5, 0xfff6e0, 2.4, [20, 26, 10], 0xb8d8f0, 0xe8eef0, 70, 400, [0x5aa0dc, 0xe4eef4, 0, 0, 1]],   /* a pale northern morning */
+  helsinki:   [0xe4eeff, 0x907a50, 1.45, 0xffd890, 2.9, [44, 16, -10], 0xa8d0f0, 0xe4e4dc, 80, 420, [0x3f86d0, 0xf0e4c4, 0, 0.15, 1]],   /* a clear northern afternoon, long gold light */
+  kingston:   [0xeaf4ff, 0x9a8458, 1.5, 0xfff0d0, 2.9, [-14, 38, 10], 0x8cc8f0, 0xd6e6e8, 70, 430, [0x2f80d8, 0xcfe3ee, 0, 0, 1]],   /* hot blue and gold */
+};
+let lightMode = 'school';
+function setLight(mode) {
+  lightMode = mode; const L = LIGHTS[mode];
+  hemi.color.set(L[0]); hemi.groundColor.set(L[1]); hemi.intensity = L[2]; sun.color.set(L[3]); sun.intensity = L[4]; sun.position.set(...L[5]);
+  scene.background.set(L[6]); scene.fog.color.set(L[7]); scene.fog.near = L[8]; scene.fog.far = L[9];
+  SH.relight(); sky.setSky(...L[10]);
+}
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+/* ---------- the places: each built the first time the story goes there, and one is shown at a time ---------- */
+const BUILD = { school: buildSchool, harriers: buildHarriers, wembley: buildWembley, illinois: buildIllinois, fresno: buildFresno, eskilstuna: buildEskilstuna, village: buildVillage, helsinki: buildHelsinki, kingston: buildKingston };
+const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno: { radius: 200, depth: 80, height: 40, seed: 9, tone: [0.5, 0.42, 0.25] }, eskilstuna: { radius: 210, depth: 70, height: 16, seed: 3 }, illinois: null, kingston: { radius: 190, depth: 90, height: 64, seed: 6 }, village: { radius: 220, depth: 70, height: 14, seed: 2 } };
+const PLACES = {};
+function ensure(pl) {
+  if (PLACES[pl]) return PLACES[pl];
+  const P0 = BUILD[pl](scene); PLACES[pl] = P0; P0.group.visible = false;
+  if (HILLS[pl]) P0.group.add(hillRange(HILLS[pl]));
+  SH.prepare(P0.group); return P0;
+}
+let place = 'school';
+function setPlace(pl) { ensure(pl); place = pl; for (const v of Object.values(PLACES)) v.group.visible = v === PLACES[pl]; setLight(pl); }
+const here = () => PLACES[place];
+setPlace('school');
+const state = { x: -18, z: 8, yaw: -Math.PI / 2, pitch: 0, started: false };
+const TITLE = { on: false, p: [-24, 3.2, 14], look: [-4, 3.5, -4] };
+const keys = new Set(); let busy = false, nearP = null, autoTurn = null;
+const TC = createTalkCam();
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (nearP) { startTalk(nearP); return; } if (!$('act').hidden) { $('act').click(); return; } } return false; });
+});
+addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+function clampPos(x, z) {
+  const B = here().bounds; x = Math.max(B.x0, Math.min(B.x1, x)); z = Math.max(B.z0, Math.min(B.z1, z));
+  for (const [x0, z0, x1, z1] of here().WALLS) if (x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3) {
+    const dl = x - (x0 - 0.3), dr = x1 + 0.3 - x, dt = z - (z0 - 0.3), db = z1 + 0.3 - z, m = Math.min(dl, dr, dt, db);
+    if (m === dl) x = x0 - 0.3; else if (m === dr) x = x1 + 0.3; else if (m === dt) z = z0 - 0.3; else z = z1 + 0.3;
+  }
+  return [x, z];
+}
+const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, look = { id: null, x: 0, y: 0, moved: 0 };
+releaseOnBlur(keys, [stick, look]);
+canvas.addEventListener('pointerdown', (e) => {
+  if (busy || openPanel()) return;
+  if (e.pointerType === 'touch' && e.clientX < innerWidth / 2 && stick.id === null) { stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = stick.dy = 0; }
+  else { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; look.moved = 0; }
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId === stick.id) { stick.dx = Math.max(-1, Math.min(1, (e.clientX - stick.x0) / 50)); stick.dy = Math.max(-1, Math.min(1, (e.clientY - stick.y0) / 50)); }
+  else if (e.pointerId === look.id) { const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY; look.moved += Math.abs(dx) + Math.abs(dy); state.yaw -= dx * 0.005; state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch - dy * 0.004)); }
+});
+const endPointer = (e) => {
+  if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; }
+  if (e.pointerId === look.id) { if (look.moved < 8) { const n = MARKS.tap(e.clientX, e.clientY, Object.values(P), state.x, state.z, 6); if (n) startTalk(n); } look.id = null; }
+};
+canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
+
+/* ---------- people: bodies borrowed from other games (Independence, Selassie 1966, Air Jamaica); runners in kit are still to be made (listed in docs/games/helsinki-1952.md) ---------- */
+const SKIN_LIGHT = 1.55;
+const P = {};
+const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) });
+function makeBody(sc) { sc.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); } }); return sc; }
+let BY = {};
+function addPerson(id, gltf) {
+  const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
+  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
+  MARKS.add(P[id]);
+}
+/* the cast of each part of the story: the place, the people, where they stand, and where the helper starts */
+const CASTS = {
+  1: { place: 'school', who: ['bennett', 'lloyd'], start: [-17, 7, -Math.PI / 2] },
+  2: { place: 'harriers', who: ['hollis'], start: [-16, 7, -Math.PI / 2] },
+  w: { place: 'wembley', who: ['pryce', 'wint'], at: { pryce: [-30, 14.4, Math.PI * 0.5], wint: [-26, 14.2, Math.PI * 0.4] }, start: [-33, 13.5, -Math.PI / 2] },
+  i: { place: 'illinois', who: [], start: [-17, 9, -Math.PI / 2] },
+  f: { place: 'fresno', who: [], start: [-17, 9, -Math.PI / 2] },
+  e: { place: 'eskilstuna', who: [], start: [-15, 8, -Math.PI / 2] },
+  v: { place: 'village', who: ['aarne', 'laing', 'mckenley', 'rhoden'], at: { aarne: [-26, 4.6, Math.PI * 0.5], laing: [-10, 4.4, 0.3], mckenley: [-6, 4.6, -0.2], rhoden: [-2, 4.4, 0.1] }, start: [-34, 4.2, -Math.PI / 2] },
+  h: { place: 'helsinki', who: [], start: [-31, 14, -Math.PI / 2] },
+  k: { place: 'kingston', who: ['jada', 'champ'], at: { jada: [-23, 14.4, Math.PI * 0.5], champ: [-18, 14.6, Math.PI * 0.5] }, start: [-30, 14, -Math.PI / 2] },
+};
+function setCast(key) {
+  const C = CASTS[key]; setPlace(C.place);
+  for (const p of Object.values(P)) {
+    const here = C.who.includes(p.id); p.m.visible = here; p.place = here ? place : 'none'; if (!here) continue;
+    const c = CAST[p.id], sp = (C.at || {})[p.id], at = sp || [...c.at, c.face || 0];
+    p.x = at[0]; p.z = at[1]; p.m.position.set(at[0], 0, at[1]); p.m.rotation.y = at[2] || 0;
+  }
+  const s = C.start; state.x = s[0]; state.z = s[1]; state.yaw = s[2]; state.pitch = 0;
+}
+const castOf = (s) => (s >= 60 ? 'k' : s >= 50 ? 'h' : s >= 40 ? 'v' : s >= 32 ? 'e' : s >= 31 ? 'f' : s >= 30 ? 'i' : s >= 22 ? 'w' : s >= 20 ? 2 : 1);
+
+/* ---------- the story ---------- */
+let stage = 0, restoring = false;
+const ACTS = {   /* where you stand to look, and in which place */
+  chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
+  illinois: { at: [-16, 9], r: 6, pl: ['illinois'] }, fresno: { at: [-16, 9], r: 6, pl: ['fresno'] }, eskilstuna: { at: [-14, 8], r: 6, pl: ['eskilstuna'] },
+  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
+};
+const STORY = createStory({
+  steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
+  where: (id) => (P[id] ? (P[id].m.visible ? [P[id].x, P[id].z] : null) : ACTS[id] && ACTS[id].pl.includes(place) ? ACTS[id].at : null),
+  player: () => [state.x, state.z],
+  route: (to, from) => { const Pl = here(); return walkRoute(from, to, Pl.WALLS || [], 0.3, Pl.bounds)[0] || to; },
+  advance: (n) => setStage(n), onGoal: setGoal,
+});
+progress = () => (state.started ? STORY.save() : saved);
+for (const id of Object.keys(ACTS)) STORY.shows(id, () => {});
+function faceFirst() { const fy = STORY.faceYaw(); if (fy !== null) state.yaw = fy; }
+/* where the story moves to inside a chapter: a short fade, like a cut in a film */
+const MOVE = { 22: 'w', 31: 'f', 32: 'e' };
+let fading = false;
+function fadeTo(go, instant = false) {
+  const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
+  if (instant || AUTO || !state.started || fading) { go(); return; }
+  fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
+}
+function enter(n, instant = false) { fadeTo(() => { setCast(MOVE[n]); faceFirst(); }, instant); }
+function setStage(n) {
+  stage = n; STORY.sync(n); if (state.started) save();
+  const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
+  if (n === 12) film1(() => playFilm('school'));
+  if (n === 13) { unlock('roads'); chapterEnd(1); }
+  if (MOVE[n]) enter(n, restoring);
+  if (n === 24) film1(() => playFilm('e1948a'));
+  if (n === 25) film1(() => playFilm('e1948b'));
+  if (n === 26) { unlock('wembley'); unlock('relay48'); chapterEnd(2); }
+  if (n === 33) chapterEnd(3);
+  if (n === 43) { unlock('helper'); chapterEnd(4); }
+  if (n === 51) film1(() => playFilm('e1952'));
+  if (n === 52) chapterEnd(5);
+  if (n === 62) film1(() => playFilm('home'));
+}
+const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
+
+/* ---------- the looks (engine/lookshot.js, rule 13) and the films (a chain of looks) ---------- */
+const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
+const LS = createLookShot({
+  camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
+  bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
+  say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  sound: (n) => lookSound(n), quick: () => AUTO, reduced: false, home: homeEye,
+  level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
+});
+async function lookAt(id) {
+  const L = LOOKS[id]; $('act').hidden = true;
+  await LS.play({ view: L.view, bed: L.bed, reveal: () => {}, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: [] });
+  await LS.back(); unlock(L.page); STORY.done(id); save();
+}
+/* ---- the runners: borrowed bodies placed along the lanes of the place's track ---- */
+const TRACKS = {   /* the oval of each place: half length, inner and outer end radius, the finish line's x, which side of the oval it is on */
+  school: { HX: 20, RI: 8.5, RO: 13, fx: 0, side: -1, lane: 1.5 }, harriers: { HX: 18, RI: 8.5, RO: 12.5, fx: 0, side: -1, lane: 1.5 },
+  wembley: { HX: 28, RI: 11, RO: 18.5, fx: 3, side: 1, lane: 1.6 }, helsinki: { HX: 27, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 }, kingston: { HX: 26, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 },
+};
+function lapPoint(T, r, s) {   /* a point s metres round the lap from the finish line (x = fx, going +x first), at radius r: { x, z, yaw } */
+  const { HX, fx, side } = T, a0 = HX - fx, arc = Math.PI * r, a2 = 2 * HX, len = a0 + arc + a2 + arc + (HX + fx);
+  s = ((s % len) + len) % len; let x, z, hx, hz;
+  if (s < a0) { x = fx + s; z = r; hx = 1; hz = 0; }
+  else if (s < a0 + arc) { const t = (s - a0) / r; x = HX + Math.sin(t) * r; z = Math.cos(t) * r; hx = Math.cos(t); hz = -Math.sin(t); }
+  else if (s < a0 + arc + a2) { const d = s - a0 - arc; x = HX - d; z = -r; hx = -1; hz = 0; }
+  else if (s < a0 + arc + a2 + arc) { const t = (s - a0 - arc - a2) / r; x = -HX - Math.sin(t) * r; z = -Math.cos(t) * r; hx = -Math.cos(t); hz = Math.sin(t); }
+  else { const d = s - a0 - 2 * arc - a2; x = -HX + d; z = r; hx = 1; hz = 0; }
+  return { x, z: z * side, yaw: Math.atan2(hx, hz * side) };
+}
+/* the runners: only bodies that can lose their hat (the full-detail ones; the merged crowd copies have it baked in), told apart by height and shirt colour. STAND-INS: the colours
+   are not sourced (the real kit of each team is still to be read from photographs, docs/games/helsinki-1952.md), and the trousers stay long until an athlete's kit is made. */
+/* Kit (Official Reports 1948 p.79 and 1952 plate p.257, black-and-white photos only): a pale vest, dark satin shorts. Jamaica's real colours are NOT known (docs/games/helsinki-1952/notes/official-reports.md), so
+   the vest is plain off-white and the shorts near-black, and the other teams' colours are stand-ins to tell the teams apart. No numbers or badges are drawn: none are sourced for these runners. */
+const JAM = { vest: 0xe9e6da, shorts: 0x23252b }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4 };
+const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale });
+const RUN_SPEC = [
+  kit(JAM, 'hs_runner_a', 1.04), kit(USA, 'hs_runner_w', 1.02), kit(USA, 'hs_runner_a', 0.99), kit(JAM, 'hs_runner_b', 1.0),
+  kit(JAM, 'hs_runner_c', 1.0), { base: 'hs_boy', vest: 0x7aa0ac, shorts: 0x2d3340, scale: 0.95 }, { base: 'hs_boy', vest: 0xc9b86a, shorts: 0x2d3340, scale: 0.92 }, kit(JAM, 'hs_runner_a', 1.08),
+  kit(USA, 'hs_runner_w2', 1.04), kit(USA, 'hs_runner_c', 1.03), { base: 'hs_boy', vest: 0xb86a5a, shorts: 0x2d3340, scale: 0.9 }, { base: 'hs_boy', vest: 0x7a8f6a, shorts: 0x2d3340, scale: 0.97 },
+];
+const RUN_BODIES = RUN_SPEC.map((r) => r.base);
+const RUNNERS = [];   /* made once the bodies are here */
+const HATS = /hat|brim/i;   /* a runner wears no hat */
+function dress(m, spec) {
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    if (HATS.test(o.name) || HATS.test((o.material && o.material.name) || '')) { o.visible = false; return; }
+    const mn = (o.material && o.material.name) || '';
+    if (/^(Shirt|Collar)$/.test(mn)) { o.material = o.material.clone(); o.material.color.set(spec.vest); }
+    else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
+  });
+}
+function makeRunners() {
+  RUNNERS.length = 0;
+  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false }); });
+}
+const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+/* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
+const RACES = {
+  school: { track: 'school', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.95 - 0.004 }, { lane: 2, b: 10, f: (K) => K * 0.91 - 0.01 }] },
+  e1948a: { track: 'wembley', runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
+    { lane: 2, b: 0, f: (K) => K + 0.035 * (K < 0.5 ? sm(K / 0.5) : K < 0.7 ? 1 : 1 - 1.3 * sm((K - 0.7) / 0.3)) },
+    { lane: 1, b: 7, f: (K) => K },
+    { lane: 3, b: 2, f: (K) => K - 0.012 * sm(K / 0.6) },
+    { lane: 0, b: 4, f: (K) => K - 0.03 * sm(K) }] },
+  e1948b: { track: 'wembley', runners: [   /* 7 August 1948: Wint pulls up on the first leg; Jamaica does not finish */
+    { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), stop: 0.5 },
+    { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
+  e1952: { track: 'helsinki', runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
+    const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
+    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], f: leg(i, 'u') })));
+  })() },
+  home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
+};
+function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
+  return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
+}
+function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks */
+  const R = RACES[id], T = TRACKS[R.track]; let x = 0, z = 0;
+  for (const i of idx) { const { pt } = runnerPoint(R, T, R.runners[i], K); x += pt.x; z += pt.z; }
+  return [x / idx.length, 1.1, z / idx.length];
+}
+function placeRace(id, K) {
+  const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length) return;
+  RUNNERS.forEach((q) => { q.m.visible = false; });
+  for (const r of R.runners) {
+    const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
+    const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
+    q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
+    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'Run' : 'Idle'); }
+  }
+}
+function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+/* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
+const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
+async function playFilm(id) {
+  const F = FILMS[id]; busy = true; if (!RUNNERS.length && Object.keys(BY).length) makeRunners();
+  placeRace(id, 0); FV.syncScore(id, () => 0);
+  for (const [i, sh] of F.shots.entries()) {
+    const [a, b] = sh.run, last = i === F.shots.length - 1;
+    const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
+    const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+  }
+  hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+}
+/* the things you look at by pressing the look button */
+$('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
+
+/* ---------- talking ---------- */
+let talking = null;
+function startTalk(n) {
+  const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
+  let lines, story = false;
+  if (t && t.kind === 'story') { lines = TALK_LINES[id]; story = true; }
+  else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0].text, mood: 'calm' }];
+  talking = n; busy = true; keys.clear(); TC.begin();
+  dialogue(c.who, lines, () => { if (story) { STORY.done(id); save(); } },
+    () => { talking = null; busy = false; TC.end(); DC.end(); if (story) autoTurn = { t: performance.now(), yaw: null }; },
+    (l, i, me) => DC.line(l, { body: n.m, isMe: me }));
+}
+$('talk').onclick = () => { if (nearP) startTalk(nearP); };
+
+/* ---------- the Journal, Chapters and the end of the chapter ---------- */
+function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
+const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
+const END = [13, 26, 33, 43, 52, 62];
+const STARTS = [null, () => startAt(1, 'school', 10), () => startAt(2, 'harriers', 20), () => startAt('i', 'illinois', 30), () => startAt('v', 'helsinki', 40), () => startAt('h', 'helsinki', 50), () => startAt('k', 'kingston', 60)];
+let teacherMode = false; try { teacherMode = localStorage.getItem('helsinki-1952-teacher') === '1'; } catch (e) { /* no storage: play on */ }
+let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
+function bestNow() { bestCh = Math.max(bestCh, END.filter((e) => stage >= e).length); return bestCh; }
+function showChapters() {
+  chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: teacherMode,
+    choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
+    toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('helsinki-1952-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
+}
+function startAt(cast, _p, st) { closeAll(); LS.cancel(); FV.stopScore(); setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); }
+const lightOf = (s) => CASTS[castOf(s)].place;
+const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 52: 60 };
+const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
+const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 62 && !!STEPS[p.stage];
+async function resumeFrom(p) {
+  const st = NEXT_AFTER[p.stage] || p.stage, ci = chapterOf(st), C = CHAPTERS[ci];
+  restoring = true; setCast(castOf(st)); setStage(C.first); restoring = false;
+  if (st === C.first && !(st === p.stage && begun(p))) return;
+  if (STEPS[st].wait) { setStage(st); return; }
+  stage = st; STORY.restore(p); save();
+}
+const ENDS = [
+  ['The school ground is quiet. Lloyd has run his race.', 'Next: London, 1948.'],
+  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.', 'Next: four years on three continents.'],
+  ['The four runners train apart. A relay needs them together.', 'Next: the village in Helsinki.'],
+  ['The flags are up, and the order is set.', 'Next: the last lap.'],
+  ['Jamaica 3:03.9. A world record, by a tenth of a second.', 'Next: home, and the flag.'],
+  ['Four men ran first. Children run now.', 'Thank you for playing.'],
+];
+function chapterEnd(ch) {
+  const next = CHAPTERS[ch];
+  setTimeout(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 6 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+}
+$('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
+$('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
+function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
+$('snd').onclick = () => { setSound(!AU.on); syncSound(); };
+goalSetup({ started: () => state.started && !busy, tap: null });
+addExit({ url: '../../../menu/', save });
+
+/* ---------- loading ---------- */
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES])];
+Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
+  loadClips(anims);
+  BY = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
+  for (const id of Object.keys(CAST)) addPerson(id, BY[CAST[id].base]);
+  makeRunners();
+  setCast(1); SH.prepare(scene);
+  if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
+  $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  devTests();
+});
+function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
+$('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else STARTS[1](); };
+registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: teacherMode, finished: stage === 62 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });
+
+/* ---------- dev builds only: the autoplayer and the automatic checks (docs/TESTING.md) ---------- */
+async function autoplay({ first = 1, one = false, log = [] } = {}) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), vis = (id) => { const e = $(id); return !!e && !e.hidden; };
+  const errs = []; addEventListener('error', (e) => errs.push(String(e.message))); addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)));
+  $('start').click(); await sleep(300);
+  if (first > 1) { closeAll(); STARTS[first](); }
+  let last = -1, still = 0, ch = first;
+  for (;;) {
+    await sleep(120);
+    if (errs.length) { log.push(...errs.map((e) => 'ERROR ' + e)); errs.length = 0; }
+    if (stage !== last) { log.push(`stage ${stage}: ${$('goal').textContent.trim()}`); last = stage; still = 0; } else if ((still += 120) > 20000) { log.push('STALL at stage ' + stage); return { ok: false, why: 'stall at stage ' + stage }; }
+    if (vis('card')) { const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t); if (/is finished!$/.test(t)) { if (one || ch >= 6) return { ok: true }; ch++; } b.click(); still = 0; continue; }
+    if (vis('dialogue')) { $('next').click(); continue; }
+    if (busy || LS.on || talking) continue;
+    const pk = STORY.pick(); if (!pk) continue;
+    if (P[pk.id]) { const p = P[pk.id]; state.x = p.x + 1.2; state.z = p.z; startTalk(p); }
+    else if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); }
+  }
+}
+async function runAuto() {
+  const q = new URLSearchParams(location.search), log = [], t0 = performance.now();
+  const r = await autoplay({ first: Math.max(1, Math.min(6, Number(q.get('auto')) || 1)), one: q.has('one'), log });
+  log.push(`AUTO ${r.ok ? 'END' : 'FAILED: ' + r.why} at stage ${stage} after ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  const el = $('autolog'); el.hidden = false; el.textContent = log.join('\n'); document.title = r.ok ? 'AUTO END' : 'AUTO STALL';
+}
+async function devTests() {
+  if (!DEV) return;
+  const q = new URLSearchParams(location.search);
+  if (q.has('auto')) { runAuto(); return; }
+  const test = q.get('test'); if (!test) return;
+  const out = []; let n = 0; const all = test === 'all';
+  if (test === 'audit' || all) {
+    const pp = (p) => ({ id: p.id, x: p.x, z: p.z, m: p.m, anim: 'Idle', ground: 0, h: 1.75 * p.scale, r: p.scale < 0.9 ? 0.2 : 0.25 });
+    for (const key of Object.keys(CASTS)) {
+      setCast(key); const PL = here(), people = Object.values(P).filter((p) => p.m.visible).map(pp);
+      const acts = Object.entries(ACTS).filter(([, a]) => a.pl.includes(place)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
+      const r = auditPlace({ passage: false, props: false, id: place + '/' + key, snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: PL.bounds, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
+      const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT ' + place + ' ' + key + ' ' + errs.length, ...errs);
+    }
+    setCast(1);
+  }
+  if (test === 'flow' || all) {
+    const r = flowTest(STORY, { place: (st) => setCast(castOf(st)), start: () => ({ x: here().spots.start[0], z: here().spots.start[1] }) });
+    const lines = Array.isArray(r) ? r : (r && r.lines) || []; n += lines.length; out.push('FLOW ' + lines.length, ...lines);
+  }
+  if (['cloth', 'walkers', 'skin'].includes(test)) {   /* every body this game uses (the runners' and the cast's): the clips it really plays are Idle, IdleM, Walk and Run */
+    for (const base of [...new Set([...RUN_BODIES, ...Object.values(CAST).map((c) => c.base)])]) {
+      const m = makeBody(cloneBody(BY[base].scene)); scene.add(m); const ctl = animate(m, 'Idle'); ctl.mx.update(0.3); m.updateMatrixWorld(true);
+      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['Run', 0.5]], played: ['Idle', 'IdleM', 'Walk', 'Run'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
+      if (test === 'walkers') { ctl.play('Walk'); ctl.mx.update(0.8); out.push('WALK ' + base, JSON.stringify(auditWalk(base, m, 1.05, { loops: 2 }))); }
+      if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
+      scene.remove(m);
+    }
+  }
+  if (test === 'layout') {   /* the shared layout check (docs/TESTING.md, section 5), the same states as Kendal's: no two visible things overlap, nothing cut off or off the screen. Run at several window sizes. */
+    const W = innerWidth, Hh = innerHeight, bad = []; const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
+    begin(); setCast(1); setStage(10);
+    const IDS = ['goal', 'topr', 'talk', 'hint', 'toast', 'sub', 'dialogue', 'place', 'hold', 'nudge'];
+    const rect = (id) => { const e = id === 'cinner' ? document.querySelector('#card .cardin') : $(id); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width < 2 || r.height < 2 ? null : { id, e, r }; };
+    const check = (name) => {
+      const L = [...IDS, 'cinner'].map(rect).filter(Boolean);
+      for (const a of L) { if (a.r.left < -1 || a.r.top < -1 || a.r.right > W + 1 || a.r.bottom > Hh + 1) bad.push(`${W}x${Hh} ${name}: ${a.id} is off the screen`); if (a.e.scrollWidth > a.e.clientWidth + 2 && getComputedStyle(a.e).overflow !== 'visible' && a.id !== 'dialogue') bad.push(`${W}x${Hh} ${name}: ${a.id} text is cut off`); }
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i].r, b = L[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 4 && oy > 4) bad.push(`${W}x${Hh} ${name}: ${L[i].id} overlaps ${L[j].id} by ${ox | 0}x${oy | 0}`); }
+    };
+    const reset = () => { closeAll(); for (const id of ['talk', 'toast', 'nudge', 'holdwrap']) $(id).hidden = true; $('hint').hidden = true; cineBars(false); document.body.classList.remove('subbing', 'talking'); $('sub').textContent = ''; $('sub').classList.add('dim'); };
+    const settle = () => new Promise((r) => setTimeout(r, 700));
+    const sub = (t) => { $('sub').textContent = t; $('sub').classList.remove('dim'); };
+    const LONG = 'The whole school is round the ground. Lloyd crouches at the line, with bare feet and borrowed spikes, and the race begins.';
+    reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; showHint(); toast('Loaded 2 of 3'); await settle(); check('play: goal, talk, hint, toast');
+    reset(); showGoal(true); sub(LONG); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; showHint(); await settle(); check('narration without bars');
+    reset(); cineBars(true); sub(LONG); await settle(); await new Promise((r) => setTimeout(r, 1100)); check('narration inside the bars');
+    reset(); showGoal(true); document.body.classList.add('talking'); dialogue('Mr Bennett', ['Lloyd runs barefoot, and he has never lost a race on this ground, not once in two years.'], () => {}, () => {}); await settle(); check('dialogue');
+    reset(); card('Chapter 1 is done', ['Four roads lead to one track.'], [['Go on', () => {}]]); await settle(); check('card');
+    reset(); showGoal(true); $('talk').hidden = false; $('talk').textContent = 'Talk to Mr Bennett'; await settle();
+    $('jbtn').click(); await settle(); for (const id of ['jtitle', 'jclose']) { const e = $(id), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!t || !$('journal').contains(t)) bad.push(`${W}x${Hh} journal panel in play: ${id} is covered by ${t ? (t.id || t.className || t.tagName) : 'nothing'}`); }
+    closeAll();
+    out.push(...(bad.length ? bad : [W + 'x' + Hh + ': no layout problems'])); n += bad.length;
+  }
+  const el = $('autolog'); el.hidden = false; el.textContent = out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
+}
+
+/* ---------- sound with a place ---------- */
+let bedT = 0;
+const BEDS = { school: { wind: 0.08, crowd: 0.04 }, harriers: { traffic: 0.05, wind: 0.08 }, wembley: { crowd: 0.2, wind: 0.08 }, illinois: { wind: 0.12 }, fresno: { wind: 0.06, cricket: 0.15 }, eskilstuna: { wind: 0.08, crowd: 0.03 }, village: { crowd: 0.06, wind: 0.07 }, helsinki: { crowd: 0.24, wind: 0.07 }, kingston: { crowd: 0.22, wind: 0.05 } };
+function ambientSound(dt) { bedT -= dt; if (bedT <= 0) { bedT = 0.6; mixBeds(BEDS[place] || {}, {}); } }
+
+/* ---------- the frame loop ---------- */
+let last = performance.now(), stepT = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  const quiet = state.started && !busy && !openPanel() && !LS.on;
+  if (quiet) {
+    if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
+    let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
+    if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1;
+    const len = Math.hypot(f, r);
+    if (len > 0.05) {
+      const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
+      [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(place === 'wembley' || place === 'harriers' ? 'water' : 'sand'); }
+    }
+  }
+  nearP = null; let nd = 2.6;
+  if (quiet) for (const p of Object.values(P)) { if (!p.m.visible) continue; const d = Math.hypot(state.x - p.x, state.z - p.z); if (d < nd) { nd = d; nearP = p; } }
+  for (const p of Object.values(P)) {
+    const want = Math.atan2(state.x - p.x, state.z - p.z);
+    if ((nearP === p || talking === p) && !p.hold) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
+  }
+  for (const q of RUNNERS) if (q.m.visible && q.m.userData.anim) { groundFeet(q.m); q.m.userData.anim.tick(dt); }
+  for (const mx of mixers) mx.update(dt);
+  const PL = here(); for (const f of PL.flags || []) f.userData.wave && f.userData.wave(t / 1000);
+  const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);
+  if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
+  if (autoTurn) {
+    if (quiet && (keys.size || stick.id !== null || look.id !== null || talking)) autoTurn = null;
+    else if (quiet) {
+      if (autoTurn.yaw === null && performance.now() - autoTurn.t > 700) { autoTurn.yaw = STORY.faceYaw(); if (autoTurn.yaw === null) autoTurn = null; }
+      if (autoTurn && autoTurn.yaw !== null) { state.yaw = easeAngle(state.yaw, autoTurn.yaw, Math.min(1, dt * 2.5)); if (Math.abs(angleDiff(state.yaw, autoTurn.yaw)) < 0.02) autoTurn = null; }
+    }
+  }
+  MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
+  const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
+  hintTick(quiet); ambientSound(dt);
+  const a = STORY.tick(t, quiet);
+  if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
+  if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }
+  if (TITLE.on && state.started) TITLE.on = false;
+  if (TITLE.on) { const ts = t / 1000; camera.position.set(TITLE.p[0] + Math.sin(ts * 0.11) * 0.45, TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0] + Math.sin(ts * 0.11) * 0.2, TITLE.look[1], TITLE.look[2]); }
+  else { camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
+  SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);
+}
+requestAnimationFrame(frame);
+hudTidy();
