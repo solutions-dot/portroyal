@@ -204,6 +204,6 @@ Small recorded effects, shared by every game: `shared/sfx/sfx.mp3` (one mono mp3
 - `engine/sfx.js` plays them: `sfx(name, { vol, pan, at, range, far, rate, delay })` returns true when a clip played and false when the kit is missing, so every caller keeps its code-made sound as a fallback. Also `sfxLoop`, `musketShot`, `musketVolley`, `cannonShot`, `fillSound` and `sfxCue(what)` for film cues.
 - Already wired in the engine, so all games get them: footsteps (player and `engine/crowd-steps.js` for people), pick-up and put-down, doors, hammer, clink, page, dogs, the helicopter rotor, collapse, look sounds, `shipCreak`, oar strokes in `rowStroke`, and a water vessel lifted or set down in the carry code.
 - A film director calls `sfxCue(what)` before its own cue chain. A new film director must do the same (the template has no director yet; copy one from an existing game). `tests/sfx.mjs` fails a director that does not.
-- Keep the kit small (the test limit is 700 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
+- Keep the kit small (the test limit is 760 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
 - Rule 17 still holds: these are effects, never speech, and they are ducked while anyone speaks where it matters (crowd steps).
 - Pick up and put down for every game without game code: `engine/action-sound.js` reads the action button's label (see `docs/reviews/sfx-audit-20261209.md`). A new game gets it by calling `audioInit()` and naming its actions with a plain verb ("Take the pail", "Set the pail down").

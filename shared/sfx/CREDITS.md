@@ -260,3 +260,31 @@ Page: https://opengameart.org/content/beach-ocean-waves. Licence: CC0.
 Page: https://opengameart.org/content/tree-creaking. Licence: CC0.
 
 - `tree_creak_0.ogg`, used for ship_creak
+
+## solo seagull sound effects (Rango Mango)
+
+Page: https://opengameart.org/content/solo-seagull-sound-effects. Licence: CC0.
+
+- `Seagull Ambient 5.wav`, used for gull
+- `Seagull Ambient 3.wav`, used for gull
+- `Seagull Big Ambient.wav`, used for gull
+
+## fire crackling (AntumDeluge)
+
+Page: https://opengameart.org/content/fire-crackling. Licence: CC0.
+
+- `fire-1_0.ogg`, used for fire
+
+## mild wind background noise (Bashar3A)
+
+Page: https://opengameart.org/content/mild-wind-background-noise. Licence: CC0.
+
+- `wind background noise 2.wav`, used for wind
+
+## 52 cc0 drums and synths (fvcalderan)
+
+Page: https://opengameart.org/content/52-cc0-drums-and-synths. Licence: CC0.
+
+- `perc1.ogg`, used for drum
+- `perc3.ogg`, used for drum
+- `perc5.ogg`, used for drum

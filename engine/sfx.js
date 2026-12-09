@@ -19,11 +19,11 @@
      delay  seconds from now; pick forces one variant
    Names: step_dirt step_stone step_wood step_sand step_grass step_gravel step_water, pickup putdown coins cloth paper page bookopen bookclose clink latch
    keys, door_open door_close creak gate, hammer anvil chop tool wood_break wood_fall thud metal_slam splash plop bike_bell bike_horn bike_spokes,
-     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss,
+     oar_dip oarlock dip bubble pour ship_creak wave sea_loop bell bell_small whistle_steam whistle_toot horn chuff steam_hiss gull fire wind drum,
    musket cannon cannon_hit crash boom hoof crowd applause, dog_bark dog_growl, and heli_loop (a loop: sfxLoop). (The full list with sources is shared/sfx/sfx.json.)
 
    musketShot(o) and musketVolley(o) and cannonShot(o) are the gunfire a game calls, and sfxCue(what) plays a film's sound cue ("shot", "volley",
-   "hoof", "steps", "crowd", "door", "page", "splash", "creak", "cheer", "iron", "gavel", "oars", "wave", "bell", "horn"; anything else returns false and the game plays its own). */
+   "hoof", "steps", "crowd", "door", "page", "splash", "creak", "cheer", "iron", "gavel", "oars", "wave", "bell", "horn", "drum", "gull", "wind", "fire"; anything else returns false and the game plays its own). */
 import { AU, out, placeAt } from './audio.js';
 
 const TRIM = 0.4;      /* every recorded sound is scaled by this (they are cut to peak at -1 dB, and the old code-made sounds sit much lower) */
@@ -102,6 +102,10 @@ export function sfxCue(what) {
     case 'wave': return sfx('wave');
     case 'bell': return sfx('bell', { vol: 0.85 });
     case 'horn': return sfx('horn');
+    case 'drum': return sfx('drum', { vol: 1.1 });
+    case 'gull': return sfx('gull', { pan: Math.random() * 1.2 - 0.6 });
+    case 'wind': return sfx('wind');
+    case 'fire': return sfx('fire');
     case 'iron': return sfx('clink');
     case 'gavel': return sfx('thud', { rate: 1.1 });
     default: return false;

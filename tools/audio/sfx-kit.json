@@ -184,6 +184,35 @@
         "tree_creak_0.ogg"
       ],
       "by": "AntumDeluge"
+    },
+    "gulls": {
+      "page": "solo-seagull-sound-effects",
+      "files": [
+        "Seagull%20Ambient%203.wav",
+        "Seagull%20Ambient%205.wav",
+        "Seagull%20Big%20Ambient.wav"
+      ],
+      "by": "Rango Mango"
+    },
+    "fire": {
+      "page": "fire-crackling",
+      "files": [
+        "fire-1_0.ogg"
+      ],
+      "by": "AntumDeluge"
+    },
+    "wind": {
+      "page": "mild-wind-background-noise",
+      "files": [
+        "wind%20background%20noise%202.wav"
+      ],
+      "by": "Bashar3A"
+    },
+    "drums52": {
+      "page": "52-cc0-drums-and-synths",
+      "file": "52_cc0_drums_and_synths_.zip",
+      "dir": "",
+      "by": "fvcalderan"
     }
   },
   "gap": 0.15,
@@ -1126,6 +1155,72 @@
         {
           "p": "hisses",
           "f": "steam hisses - Marker #4.wav",
+          "fo": 0.15
+        }
+      ]
+    },
+    "gull": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "gulls",
+          "f": "Seagull%20Ambient%205.wav",
+          "fo": 0.15
+        },
+        {
+          "p": "gulls",
+          "f": "Seagull%20Ambient%203.wav",
+          "fo": 0.1
+        },
+        {
+          "p": "gulls",
+          "f": "Seagull%20Big%20Ambient.wav",
+          "fo": 0.1
+        }
+      ]
+    },
+    "fire": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "fire",
+          "f": "fire-1_0.ogg",
+          "ss": 0.3,
+          "t": 2.8,
+          "fi": 0.3,
+          "fo": 0.6
+        }
+      ]
+    },
+    "wind": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "wind",
+          "f": "wind%20background%20noise%202.wav",
+          "ss": 8.0,
+          "t": 3.2,
+          "fi": 0.8,
+          "fo": 1.2
+        }
+      ]
+    },
+    "drum": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "drums52",
+          "f": "perc1.ogg",
+          "fo": 0.1
+        },
+        {
+          "p": "drums52",
+          "f": "perc3.ogg",
+          "fo": 0.1
+        },
+        {
+          "p": "drums52",
+          "f": "perc5.ogg",
           "fo": 0.15
         }
       ]
