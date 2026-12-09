@@ -11,9 +11,16 @@
    guide.state() says what is shown (for tests). */
 import * as THREE from 'three';
 
-function softTex(draw) {   /* a soft, glowing mark drawn on a small canvas: no hard edges, no dark outline */
+/* The guide's colours, and the rule they keep (owner, 6 December 2026: "the arrow disappears on the sand"): the mark is warm gold with a dark brown edge
+   round it, so on ANY ground at least one of the two stands out, pale sand, green grass, a dark road, water or a night yard. tests/guide-contrast.mjs
+   checks this against a list of typical grounds, so a change of colour that loses a ground fails the test. */
+export const GUIDE_FILL = [255, 226, 140], GUIDE_EDGE = [48, 28, 8];
+const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function softTex(draw) {   /* a glowing gold mark with a dark edge, drawn on a small canvas: the edge first (wider), then the gold */
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.strokeStyle = x.shadowColor = 'rgba(255,226,140,1)'; x.lineCap = x.lineJoin = 'round'; x.shadowBlur = 14; draw(x);
+  x.lineCap = x.lineJoin = 'round';
+  x.strokeStyle = x.shadowColor = css(GUIDE_EDGE, 0.9); x.shadowBlur = 2; draw(x, 9, true);
+  x.strokeStyle = x.shadowColor = css(GUIDE_FILL); x.shadowBlur = 10; draw(x, 0, false);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function plane(size, map) { const g = new THREE.PlaneGeometry(size, size); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, depthTest: true, fog: false, toneMapped: false })); }
@@ -21,11 +28,14 @@ function plane(size, map) { const g = new THREE.PlaneGeometry(size, size); g.rot
 /* a big mesh (the ground, a merged street, a ship) is tested only where the ray passes: its triangles, in the mesh's own space, sorted once into a
    2 m grid; the ray is brought into that space, so a mesh that moves (a ship on the swell) is never sorted again, and every cell the ray crosses
    is visited (a 2D grid walk). A small mesh uses three.js's own raycast. */
-const GRID = new WeakMap(), CELL = 2, _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _hits = [], _inv = new THREE.Matrix4(), _lr = new THREE.Ray(), _e = new THREE.Vector3();
+const GRID = new WeakMap(), _box = new THREE.Box3(), CELL = 2, _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _hits = [], _inv = new THREE.Matrix4(), _lr = new THREE.Ray(), _e = new THREE.Vector3();
 const key = (cx, cz) => (cx * 73856093) ^ (cz * 19349663);
 function gridOf(o) {
   let g = GRID.get(o); if (g && g.geo === o.geometry) return g;
-  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; if (n < 1500) { GRID.set(o, (g = { geo, small: true })); return g; }
+  const geo = o.geometry, p = geo.attributes.position, ix = geo.index, n = p ? ((ix ? ix.count : p.count) / 3) | 0 : 0; const bb = geo.boundingBox || (p ? _box.setFromBufferAttribute(p) : _box.makeEmpty())   /* measured here, not with computeBoundingBox, which logs an error for a shape whose points are gone: engine/copies.js's batches free them once they are on the graphics chip (Port Royal, 8 December 2026); the pieces they draw keep theirs and are tested instead */;
+  if (!n || ![bb.min.x, bb.min.z, bb.max.x, bb.max.z].every(Number.isFinite)) { GRID.set(o, (g = { geo, none: true })); return g; }   /* no triangles, or no points left to test */
+  const span = ((bb.max.x - bb.min.x) / CELL + 1) * ((bb.max.z - bb.min.z) / CELL + 1);
+  if (n < 1500 || span > n * 8) { GRID.set(o, (g = { geo, small: true })); return g; }   /* a small mesh, or a wide one with few triangles (most cells would be empty lists): three.js's own raycast */
   const tri = new Float32Array(n * 9), cells = new Map(), at = (k) => (ix ? ix.getX(k) : k);
   for (let t = 0; t < n; t++) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let v = 0; v < 3; v++) { _a.fromBufferAttribute(p, at(t * 3 + v)); const q = t * 9 + v * 3; tri[q] = _a.x; tri[q + 1] = _a.y; tri[q + 2] = _a.z; x0 = Math.min(x0, _a.x); x1 = Math.max(x1, _a.x); z0 = Math.min(z0, _a.z); z1 = Math.max(z1, _a.z); }
@@ -33,7 +43,7 @@ function gridOf(o) {
   GRID.set(o, (g = { geo, tri, cells, seen: new Uint32Array(n), stamp: 0 })); return g;
 }
 export function meshHit(o, ray, far) {   /* how far along the raycaster's ray this mesh first stands, in metres, or Infinity */
-  const g = gridOf(o); if (g.small) { _hits.length = 0; o.raycast(ray, _hits); let d = Infinity; for (const h of _hits) if (h.distance < d) d = h.distance; return d; }
+  const g = gridOf(o); if (g.none) return Infinity; if (g.small) { _hits.length = 0; o.raycast(ray, _hits); let d = Infinity; for (const h of _hits) if (h.distance < d) d = h.distance; return d; }
   const wr = ray.ray; _inv.copy(o.matrixWorld).invert(); _lr.copy(wr).applyMatrix4(_inv);   /* the ray in the mesh's own space */
   _e.copy(wr.direction).multiplyScalar(far).add(wr.origin).applyMatrix4(_inv);   /* the far end, in that space */
   let d = Infinity; g.stamp++; const T = g.tri;
@@ -49,8 +59,8 @@ export function meshHit(o, ray, far) {   /* how far along the raycaster's ray th
 }
 export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
   /* two chevrons (pointing along +x) and a thin ring, warm gold and bright enough to see in daylight */
-  const chev = softTex((x) => { x.lineWidth = 12; for (const o of [-22, 18]) { x.globalAlpha = o < 0 ? 0.8 : 1;   /* thicker and brighter (owner, 17 November 2026: the arrow needed to be a bit brighter) */ x.beginPath(); x.moveTo(44 + o, 30); x.lineTo(78 + o, 64); x.lineTo(44 + o, 98); x.stroke(); } });
-  const loop = softTex((x) => { x.lineWidth = 7; x.shadowBlur = 14; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI * 2); x.stroke(); x.stroke(); });   /* a little brighter and fuller than at first (owner, 17 November 2026: the ring had become too dull) */
+  const chev = softTex((x, extra, edge) => { x.lineWidth = 12 + extra; for (const o of [-22, 18]) { x.globalAlpha = edge ? 1 : o < 0 ? 0.8 : 1;   /* thicker and brighter (owner, 17 November 2026: the arrow needed to be a bit brighter) */ x.beginPath(); x.moveTo(44 + o, 30); x.lineTo(78 + o, 64); x.lineTo(44 + o, 98); x.stroke(); } x.globalAlpha = 1; });
+  const loop = softTex((x, extra) => { x.lineWidth = 7 + extra; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI * 2); x.stroke(); x.stroke(); });   /* a little brighter and fuller than at first (owner, 17 November 2026: the ring had become too dull) */
   const root = new THREE.Group(); root.name = 'GuideArrow'; root.visible = false;
   const body = plane(0.62, chev); body.renderOrder = 22; root.add(body); root.userData.noAudit = true;
   const ring = new THREE.Group(); ring.name = 'GuideRing'; ring.visible = false; ring.userData.noAudit = true;
@@ -65,7 +75,9 @@ export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
      (19 November 2026) while standing by a person, with the arrow hidden, was fine. */
   let cand = [], candAt = -1e9;
   function candidates(now) { if (now - candAt < 1000) return cand; candAt = now; cand = [];
-    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.layers.mask) return; cand.push(o); }); return cand; }
+    scene.traverseVisible((o) => { if (o === root || o === ring || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || (!o.layers.mask && !o.userData.drawnByCopies)) return;   /* a piece engine/copies.js draws is off the camera but still a wall: it is tested, its batch (no points kept) is not */
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (m.transparent || m.depthWrite === false || m.side === THREE.BackSide)) return;   /* nothing solid: the sky dome, its glow, see-through effects (the sky's 2 m grid alone held about 200,000 lists, 16 MB, in Sound System: 8 December 2026) */
+      cand.push(o); }); return cand; }
   /* a big still mesh (the ground, a merged street) is tested only where the ray passes: its triangles, in world space, sorted once into a 2 m grid.
      A small mesh, or one that has moved since, uses three.js's own raycast. */
   function clear(px, pz, dir, gy, now) {   /* how far the floor is open that way, so the arrow never lies inside a wall or a counter (a few times a second, at most every 80 ms while turning) */

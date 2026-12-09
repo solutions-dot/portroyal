@@ -35,12 +35,18 @@ export async function prepareGame(game) {
     }
   }
   if (existsSync(`games/${game}/anim-clips.json`)) {
-    const { subsetAnims } = await import('./anim_subset.mjs'), r = await subsetAnims(`${out}/models/anims.js`, JSON.parse(readFileSync(`games/${game}/anim-clips.json`, 'utf8')));
+    /* a list of clip names, or { "start": [...], "later": [...] }: the clips only later chapters play go into anims_later.js, which the game unpacks after
+       the first place is ready (engine/loader.js queued), so less is downloaded and unpacked before you can play (7 December 2026) */
+    const spec = JSON.parse(readFileSync(`games/${game}/anim-clips.json`, 'utf8')), start = Array.isArray(spec) ? spec : spec.start, later = Array.isArray(spec) ? [] : spec.later || [];
+    const { subsetAnims } = await import('./anim_subset.mjs');
+    if (later.length) { cpSync(`${out}/models/anims.js`, `${out}/models/anims_later.js`); const rl = await subsetAnims(`${out}/models/anims_later.js`, later, 'anims_later'); console.log(`anims_later.js for ${game}: ${rl.kept} clips, ${Math.round(rl.after / 1024)} KB`); }
+    const r = await subsetAnims(`${out}/models/anims.js`, start);
     sharedModels.delete('anims');
     console.log(`anims.js for ${game}: ${r.kept} of ${r.of} clips, ${Math.round(r.before / 1024)} KB -> ${Math.round(r.after / 1024)} KB`);
   }
   cpSync('shared/title.css', `${out}/title.css`);
   cpSync('shared/intro-audio.js', `${out}/intro-audio.js`);
+  cpSync('shared/loadfade.js', `${out}/loadfade.js`);   /* no flicker on load: every game's <head> loads it */
   cpSync('shared/chapters.css', `${out}/chapters.css`);
   const versions = {};
   for (const file of readdirSync(`${out}/models`).sort()) {

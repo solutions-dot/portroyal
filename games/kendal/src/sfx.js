@@ -1,5 +1,5 @@
 /* games/kendal/src/sfx.js: the railway's sounds, made in code on top of engine/audio.js (no audio files).
-   Steam and diesel horns, wheel clatter, brakes, the crash, a ringing in the ears, bells and a little mento band (the crickets are the engine's). */
+   Steam and diesel horns, wheel clatter, brakes, the crash, a ringing in the ears, bells (the beach's mento band is music/mento-band.mp3; the crickets are the engine's). */
 import { AU, out, tone, noiseHit, chan, noiseSrc, setG } from '../../../engine/audio.js';
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
@@ -54,13 +54,7 @@ export function fanfare() {   /* a short brass phrase to open the day of the fir
 export function pluck(f, vol = 0.07, pan = 0) { if (!live()) return; tone(f, f * 0.99, 0.28, 'triangle', vol, pan); tone(f * 2, f * 1.99, 0.12, 'sine', vol * 0.35, pan); }
 export function thump(vol = 0.16) { if (!live()) return; tone(110, 70, 0.22, 'sine', vol, -0.2); noiseHit(180, 1.5, 0.08, vol * 0.4, -0.2); }
 
-/* a little mento band: a rumba-box bass on the beat, a banjo strumming the chords. Call mentoTick(now) each frame while it plays. */
-const MENTO = { next: 0, i: 0, on: false };
-export function mento(on) { MENTO.on = on; MENTO.next = 0; }
-export function mentoTick(now) {
-  if (!MENTO.on || !live() || now < MENTO.next) return; MENTO.next = now + 0.27; const i = MENTO.i++ % 16, bar = (i / 4) | 0, ch = [[196, 247, 294], [262, 330, 392], [196, 247, 294], [294, 370, 440]][bar];   /* G, C, G, D */
-  if (i % 4 === 0 || i % 4 === 2) thump(0.12); if (i % 2 === 1) for (const f of ch) pluck(f * 2, 0.025, 0.25);
-}
+/* the mento band on the beach is a recorded loop now (engine/placemusic.js, music/mento-band.mp3, made by tools/audio/make-mento.py) */
 
 /* a mule's snort and the creak of a load settling on the pack frame */
 export function snort() { if (!live()) return; noiseHit(520, 0.8, 0.28, 0.14, -0.2); tone(150, 90, 0.3, 'sawtooth', 0.03, -0.2, 0.02); }

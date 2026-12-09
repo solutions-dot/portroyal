@@ -91,8 +91,9 @@ const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
   ampcheck: {
     place: "lane", at: [-5.7, -3.3], label: "Look at the amplifier", title: "Uncle Aubrey's amplifier", view: V([-5.4, 1.45, -2.9], [-6.4, 1.0, -4.1], 38), sound: "valve",
-    say: ["The valves glow. A low hum starts."],
-    lines: ["An amplifier makes a small sound big.", "Aubrey wants three sounds from it: low, middle and high.", "Listen. Then tell him which one he played."],
+    act: 3.8,
+    say: ["Aubrey throws the switch. A red lamp comes on.", "The valves warm up, one by one. A low hum starts.", "Deep in the glass, each one glows orange."],
+    lines: ["An amplifier makes a small sound big.", "Aubrey wants three sounds from it: low, middle and high.", "Watch the valves and the needle. Listen. Then tell him which one he played."],
     game: "amp", page: "amp",
   },
   board: {
@@ -105,7 +106,7 @@ export const LOOKS = {
 Object.assign(LOOKS, {
   console: { place: "tubby", at: [0.2, 0.3], label: "Look at the mixing board", title: "A home-built mixing board", view: V([0.4, 1.7, 0.6], [0, 1.0, -1.8], 40), sound: "valve", say: ["Rows of knobs, and faders that slide."], lines: ["An engineer can slide a voice down and bring it back.", "A little echo makes it ring through the room.", "No photograph of his board is used here. This is a general picture."], page: "dub" },
   legend: { place: "tubby", at: [-1.4, 0.6], label: "Look at the disc", title: "A disc with no voice", view: V([-1.3, 1.5, 0.9], [-1.8, 1.0, -0.8], 40), sound: "tap", say: ["The label says the singer is on it. He is not."], lines: ["Some say a voice was left off by mistake, and the dancers loved it.", "Others say another engineer did it first.", "Nobody agrees. This is a story, not a fact."], page: "legend" },
-  poster: { place: "hall", at: [3.4, 0.0], label: "Look at the poster", title: "A dance in the hall", view: V([3.0, 1.6, 0.4], [4.4, 1.5, -0.4], 40), sound: "tap", say: ["BLUES DANCE, it says. Saturday."], lines: ["Jamaicans in England held dances like this.", "Some people say Duke Vin took a sound to London in the 1950s.", "In 1973 in the Bronx, a young man who came from Kingston played a big sound. That story is told in the journal."], page: "abroad" },
+  poster: { place: "hall", at: [3.4, 0.0], label: "Look at the poster", title: "A dance in the hall", view: V([2.2, 1.55, -0.4], [4.4, 1.55, -0.4], 52), sound: "tap", say: ["BLUES DANCE, it says. Saturday."], lines: ["Jamaicans in England held dances like this.", "Some people say Duke Vin took a sound to London in the 1950s.", "In 1973 in the Bronx, a young man who came from Kingston played a big sound. That story is told in the journal."], page: "abroad" },
   plaque: { place: "today", at: [-4.6, 1.5], label: "Read the plaque", title: "Reggae music of Jamaica", view: V([-4.6, 1.6, 1.8], [-6.0, 1.5, -0.2], 38), sound: "paper", say: ["A plaque by the door."], lines: ["In 2018 UNESCO listed reggae music of Jamaica.", "It named the music, and the people who make it."], page: "unesco" },
   plantnow: { place: "today", at: [-0.2, 2.2], label: "Look at the plant", title: "A record plant today", view: V([-0.2, 1.8, 3.0], [0, 1.4, -3.0], 44), sound: "hum", say: ["The old plant is still working."], lines: ["Records are still pressed in Kingston.", "People like vinyl again.", "This plant is a general picture."], page: "tuffgong" },
   downbeat: { place: "lawn", at: [-6.2, 2.6], label: "Look at the Downbeat", title: "Sir Coxsone Downbeat", view: V([-6.2, 1.7, 3.2], [-9, 1.4, -1.5], 44), sound: "hum", say: ["A tall stack of speakers hums on the left."], lines: ["A sound system's name is its flag.", "Clement Dodd, called Coxsone, ran the Downbeat.", "Sources say it began about 1954."], page: "dodd" },

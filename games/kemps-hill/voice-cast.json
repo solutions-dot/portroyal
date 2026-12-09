@@ -1,0 +1,562 @@
+[
+ {
+  "key": "Jack|Folk came in all night from the east.",
+  "who": "Jack",
+  "text": "Folk came in all night from the east.",
+  "spoken": "Folk came in all night from the east.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-5d699f92"
+ },
+ {
+  "key": "Jack|From everywhere. The French burn the estates.",
+  "who": "Jack",
+  "text": "From everywhere. The French burn the estates.",
+  "spoken": "From everywhere. The French burn the estates.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-b6578ecf"
+ },
+ {
+  "key": "Jack|They take people too. Not only goods. Give them water.",
+  "who": "Jack",
+  "text": "They take people too. Not only goods. Give them water.",
+  "spoken": "They take people too. Not only goods. Give them water.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-1558663c"
+ },
+ {
+  "key": "Ama|You hold that jar as if it were glass.",
+  "who": "Ama",
+  "text": "You hold that jar as if it were glass.",
+  "spoken": "You hold that jar as if it were glass.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-ae842fae"
+ },
+ {
+  "key": "Ama|Mr Hubbard says men are coming from Spanish Town.",
+  "who": "Ama",
+  "text": "Mr Hubbard says men are coming from Spanish Town.",
+  "spoken": "Mister Hubbard says men are coming from Spanish Town.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-053c552d"
+ },
+ {
+  "key": "Ama|Soldiers or French, we cook for them. Stay near me.",
+  "who": "Ama",
+  "text": "Soldiers or French, we cook for them. Stay near me.",
+  "spoken": "Soldiers or French, we cook for them. Stay near me.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-a25ba95a"
+ },
+ {
+  "key": "Mr Hubbard|The Governor has called out every man he can find.",
+  "who": "Mr Hubbard",
+  "text": "The Governor has called out every man he can find.",
+  "spoken": "The Governor has called out every man he can find.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-6554377d"
+ },
+ {
+  "key": "Mr Hubbard|Carry. Fetch. Keep out of the way.",
+  "who": "Mr Hubbard",
+  "text": "Carry. Fetch. Keep out of the way.",
+  "spoken": "Carry. Fetch. Keep out of the way.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-b127d47c"
+ },
+ {
+  "key": "Mr Hubbard|Go up Kemp's Hill. Take the watchman water.",
+  "who": "Mr Hubbard",
+  "text": "Go up Kemp's Hill. Take the watchman water.",
+  "spoken": "Go up Kemp's Hill. Take the watchman water.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-61fc3140"
+ },
+ {
+  "key": "The watchman|Good boy. The water is cold.",
+  "who": "The watchman",
+  "text": "Good boy. The water is cold.",
+  "spoken": "Good boy. The water is cold.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-0466fc96"
+ },
+ {
+  "key": "The watchman|Sails. A month they were at Cow Bay.",
+  "who": "The watchman",
+  "text": "Sails. A month they were at Cow Bay.",
+  "spoken": "Sails. A month they were at Cow Bay.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-ce529fc2"
+ },
+ {
+  "key": "The watchman|Take the glass. Look south.",
+  "who": "The watchman",
+  "text": "Take the glass. Look south.",
+  "spoken": "Take the glass. Look south.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-88aef9b0"
+ },
+ {
+  "key": "The watchman|They are turning in. Run to Mr Hubbard. Tell him.",
+  "who": "The watchman",
+  "text": "They are turning in. Run to Mr Hubbard. Tell him.",
+  "spoken": "They are turning in. Run to Mister Hubbard. Tell him.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-13558da6"
+ },
+ {
+  "key": "The watchman|Carlisle Bay. Where else? Go!",
+  "who": "The watchman",
+  "text": "Carlisle Bay. Where else? Go!",
+  "spoken": "Carlisle Bay. Where else? Go!",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-91c30b13"
+ },
+ {
+  "key": "Colonel Sutton|Keep low behind the bank.",
+  "who": "Colonel Sutton",
+  "text": "Keep low behind the bank.",
+  "spoken": "Keep low behind the bank.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-72201997"
+ },
+ {
+  "key": "Colonel Sutton|It is what we had time to build.",
+  "who": "Colonel Sutton",
+  "text": "It is what we had time to build.",
+  "spoken": "It is what we had time to build.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-50e756a8"
+ },
+ {
+  "key": "Colonel Sutton|Bring the cartridges. Quickly.",
+  "who": "Colonel Sutton",
+  "text": "Bring the cartridges. Quickly.",
+  "spoken": "Bring the cartridges. Quickly.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-d207b99a"
+ },
+ {
+  "key": "Jack|Quiet now. Hear that? Nobody is shooting.",
+  "who": "Jack",
+  "text": "Quiet now. Hear that? Nobody is shooting.",
+  "spoken": "Quiet now. Hear that? Nobody is shooting.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-09ab4e68"
+ },
+ {
+  "key": "Jack|It did not. But we are still here.",
+  "who": "Jack",
+  "text": "It did not. But we are still here.",
+  "spoken": "It did not. But we are still here.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-49cace94"
+ },
+ {
+  "key": "Jack|Go. Find where the men are resting.",
+  "who": "Jack",
+  "text": "Go. Find where the men are resting.",
+  "spoken": "Go. Find where the men are resting.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-91a54a37"
+ },
+ {
+  "key": "The sailor|Water. Please.",
+  "who": "The sailor",
+  "text": "Water. Please.",
+  "spoken": "Water. Please.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "sad",
+  "speed": 0.95,
+  "stem": "c-5e987165"
+ },
+ {
+  "key": "The sailor|They told us the island was easy. Few men. Little powder.",
+  "who": "The sailor",
+  "text": "They told us the island was easy. Few men. Little powder.",
+  "spoken": "They told us the island was easy. Few men. Little powder.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-4ce234cd"
+ },
+ {
+  "key": "The sailor|Is it easy?",
+  "who": "The sailor",
+  "text": "Is it easy?",
+  "spoken": "Is it easy?",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "curious",
+  "speed": 0.98,
+  "stem": "c-31dcd47c"
+ },
+ {
+  "key": "The sailor|I see that now.",
+  "who": "The sailor",
+  "text": "I see that now.",
+  "spoken": "I see that now.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-f4b504c8"
+ },
+ {
+  "key": "The sailor|I have seen it. I did not like it.",
+  "who": "The sailor",
+  "text": "I have seen it. I did not like it.",
+  "spoken": "I have seen it. I did not like it.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "content",
+  "speed": 0.98,
+  "stem": "c-083d6ea5"
+ },
+ {
+  "key": "Major Lloyd|They say I command now.",
+  "who": "Major Lloyd",
+  "text": "They say I command now.",
+  "spoken": "They say I command now.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-dfb8918c"
+ },
+ {
+  "key": "Major Lloyd|Then Hubbard's house is where we stand.",
+  "who": "Major Lloyd",
+  "text": "Then Hubbard's house is where we stand.",
+  "spoken": "Then Hubbard's house is where we stand.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-840fefac"
+ },
+ {
+  "key": "Major Lloyd|Eat. Sleep. Tomorrow is Sunday.",
+  "who": "Major Lloyd",
+  "text": "Eat. Sleep. Tomorrow is Sunday.",
+  "spoken": "Eat. Sleep. Tomorrow is Sunday.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-646f2f33"
+ },
+ {
+  "key": "Mr Hubbard|Shutters shut. Bread and water ready.",
+  "who": "Mr Hubbard",
+  "text": "Shutters shut. Bread and water ready.",
+  "spoken": "Shutters shut. Bread and water ready.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-41c02124"
+ },
+ {
+  "key": "Mr Hubbard|Up the road. Carry cartridges, then water.",
+  "who": "Mr Hubbard",
+  "text": "Up the road. Carry cartridges, then water.",
+  "spoken": "Up the road. Carry cartridges, then water.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-c54bfde3"
+ },
+ {
+  "key": "Mr Hubbard|Then stay low.",
+  "who": "Mr Hubbard",
+  "text": "Then stay low.",
+  "spoken": "Then stay low.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "sad",
+  "speed": 0.94,
+  "stem": "c-b5c53e4c"
+ },
+ {
+  "key": "Major Lloyd|Fifty men in the house tonight.",
+  "who": "Major Lloyd",
+  "text": "Fifty men in the house tonight.",
+  "spoken": "Fifty men in the house tonight.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-a7086e36"
+ },
+ {
+  "key": "Major Lloyd|In the cane, by the road. Quiet as stones.",
+  "who": "Major Lloyd",
+  "text": "In the cane, by the road. Quiet as stones.",
+  "spoken": "In the cane, by the road. Quiet as stones.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-d4a27c6e"
+ },
+ {
+  "key": "Jack|Stay close to me, Kwasi.",
+  "who": "Jack",
+  "text": "Stay close to me, Kwasi.",
+  "spoken": "Stay close to me, Kwasi.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-b552c228"
+ },
+ {
+  "key": "Mother Yaa|Ama's place by the fire is empty.",
+  "who": "Mother Yaa",
+  "text": "Ama's place by the fire is empty.",
+  "spoken": "Ama's place by the fire is empty.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-33c05eef"
+ },
+ {
+  "key": "Mother Yaa|The French took people from the river. She was there.",
+  "who": "Mother Yaa",
+  "text": "The French took people from the river. She was there.",
+  "spoken": "The French took people from the river. She was there.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-30d1dca5"
+ },
+ {
+  "key": "Mother Yaa|Nobody knows where the ships go. Eat, child.",
+  "who": "Mother Yaa",
+  "text": "Nobody knows where the ships go. Eat, child.",
+  "spoken": "Nobody knows where the ships go. Eat, child.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-6de817d5"
+ },
+ {
+  "key": "Mr Hubbard|I must send the Governor a list.",
+  "who": "Mr Hubbard",
+  "text": "I must send the Governor a list.",
+  "spoken": "I must send the Governor a list.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-dc29e4f0"
+ },
+ {
+  "key": "Mr Hubbard|I will write a number.",
+  "who": "Mr Hubbard",
+  "text": "I will write a number.",
+  "spoken": "I will write a number.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-b2baa239"
+ },
+ {
+  "key": "Mr Hubbard|That is what the Governor asks for.",
+  "who": "Mr Hubbard",
+  "text": "That is what the Governor asks for.",
+  "spoken": "That is what the Governor asks for.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-56a85086"
+ },
+ {
+  "key": "Ama|Stay near me.",
+  "who": "Ama",
+  "text": "Stay near me.",
+  "spoken": "Stay near me.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "affectionate",
+  "speed": 0.97,
+  "stem": "c-3d04b3df"
+ },
+ {
+  "key": "Ama|Mind the fire.",
+  "who": "Ama",
+  "text": "Mind the fire.",
+  "spoken": "Mind the fire.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-59a30f5e"
+ },
+ {
+  "key": "Mother Yaa|Eat, child.",
+  "who": "Mother Yaa",
+  "text": "Eat, child.",
+  "spoken": "Eat, child.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "affectionate",
+  "speed": 0.95,
+  "stem": "c-22ef75bc"
+ },
+ {
+  "key": "Mother Yaa|Hush now.",
+  "who": "Mother Yaa",
+  "text": "Hush now.",
+  "spoken": "Hush now.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-f90a31d4"
+ },
+ {
+  "key": "Jack|Keep your head down.",
+  "who": "Jack",
+  "text": "Keep your head down.",
+  "spoken": "Keep your head down.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "anxious",
+  "speed": 0.95,
+  "stem": "c-2ad51ce1"
+ },
+ {
+  "key": "Jack|Stay close.",
+  "who": "Jack",
+  "text": "Stay close.",
+  "spoken": "Stay close.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "anxious",
+  "speed": 0.95,
+  "stem": "c-50342a8f"
+ },
+ {
+  "key": "The watchman|South. Look south.",
+  "who": "The watchman",
+  "text": "South. Look south.",
+  "spoken": "South. Look south.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-9676c510"
+ },
+ {
+  "key": "The watchman|Sails are coming.",
+  "who": "The watchman",
+  "text": "Sails are coming.",
+  "spoken": "Sails are coming.",
+  "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
+  "emotion": "anxious",
+  "speed": 0.95,
+  "stem": "c-72818d05"
+ },
+ {
+  "key": "Mr Hubbard|Carry. Fetch.",
+  "who": "Mr Hubbard",
+  "text": "Carry. Fetch.",
+  "spoken": "Carry. Fetch.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "serious",
+  "speed": 0.97,
+  "stem": "c-580b3a4b"
+ },
+ {
+  "key": "Mr Hubbard|Stay low.",
+  "who": "Mr Hubbard",
+  "text": "Stay low.",
+  "spoken": "Stay low.",
+  "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
+  "emotion": "anxious",
+  "speed": 0.97,
+  "stem": "c-8f0fb204"
+ },
+ {
+  "key": "Major Lloyd|Eat. Sleep.",
+  "who": "Major Lloyd",
+  "text": "Eat. Sleep.",
+  "spoken": "Eat. Sleep.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-09f956cb"
+ },
+ {
+  "key": "Major Lloyd|Quiet as stones.",
+  "who": "Major Lloyd",
+  "text": "Quiet as stones.",
+  "spoken": "Quiet as stones.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "emotion": "serious",
+  "speed": 0.95,
+  "stem": "c-83adacc4"
+ },
+ {
+  "key": "Colonel Sutton|Keep low.",
+  "who": "Colonel Sutton",
+  "text": "Keep low.",
+  "spoken": "Keep low.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "emotion": "anxious",
+  "speed": 0.97,
+  "stem": "c-37316c64"
+ },
+ {
+  "key": "Colonel Sutton|Quickly.",
+  "who": "Colonel Sutton",
+  "text": "Quickly.",
+  "spoken": "Quickly.",
+  "voice": "dc52ada6-0e11-4684-a8fa-e0af5b7bdcb2",
+  "emotion": "anxious",
+  "speed": 0.97,
+  "stem": "c-4d3a0bb3"
+ },
+ {
+  "key": "The French sailor|Water. Please.",
+  "who": "The French sailor",
+  "text": "Water. Please.",
+  "spoken": "Water. Please.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "anxious",
+  "speed": 0.98,
+  "stem": "c-32a455fb"
+ },
+ {
+  "key": "The French sailor|I did not want this.",
+  "who": "The French sailor",
+  "text": "I did not want this.",
+  "spoken": "I did not want this.",
+  "voice": "80e11491-2d8a-4361-ac61-c4f3e0a4f7e7",
+  "emotion": "sad",
+  "speed": 0.98,
+  "stem": "c-e87ddaa4"
+ }
+]

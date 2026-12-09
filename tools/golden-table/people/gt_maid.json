@@ -1,0 +1,65 @@
+{
+ "name": "gt_maid",
+ "era": 2026,
+ "body": {
+  "gender": 0,
+  "age": 0.24,
+  "muscle": 0.35,
+  "weight": 0.42,
+  "height": 0.52,
+  "proportions": 0.58,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0,
+  "cupsize": 0.4,
+  "firmness": 0.55
+ },
+ "garments": {
+  "woman": true,
+  "skirt": true,
+  "hem": 0.0,
+  "flare": 1.1,
+  "pleats": 7,
+  "sleeve": 0.3,
+  "collar": false,
+  "shoes": false,
+  "hat": [],
+  "hair": "straight",
+  "hairfall": true,
+  "hairlen": 1.0,
+  "hairopen": 1.05,
+  "belt": false,
+  "waistband": false,
+  "buttons": false
+ },
+ "colors": {
+  "Skin": [
+   146,
+   100,
+   72
+  ],
+  "Hair": [
+   16,
+   14,
+   14
+  ],
+  "Shirt": [
+   236,
+   232,
+   222
+  ],
+  "Collar": [
+   236,
+   232,
+   222
+  ],
+  "Skirt": [
+   236,
+   232,
+   222
+  ]
+ },
+ "face": "soft",
+ "crowd": true,
+ "smile": 0.3
+}

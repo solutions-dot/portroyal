@@ -7,6 +7,7 @@
      groundTex(kind, repeat, base, { ruts })   kind: grass | dirt | sand | redsoil | gravel | asphalt | drysand. base: [r, g, b] 0..255, the mean colour wanted.
                                               ruts: two soft wheel ruts along the picture's height, as the old dirt road had. Returns a texture at once:
                                               it shows the plain base colour until the photograph arrives. The same arguments give the same texture.
+     pavementTex(length, width)               paving slabs for a pavement of that size in metres, the same in every game (src: procedural, no photograph)
      tuftTex()                                a tuft of grass with see-through gaps, for the instanced grass
 
    A game's own T.grass(), T.dirt(), T.sand() and T.tuft() call these (rule 10: one place to change the ground for every game). */
@@ -44,4 +45,28 @@ export function groundTex(kind = 'grass', repeat = [30, 30], base = null, { ruts
   });
   return t;
 }
+/* pavements for every game (owner, 8 December 2026: "other games need sidewalk texture too"): paving slabs with joints, speckle, stains and the odd crack */
+let _pave = null;
+function slabCanvas() {
+  if (_pave) return _pave;
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d');
+  c.fillStyle = '#b9b3a3'; c.fillRect(0, 0, S, S);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {   // each slab a slightly different tone
+    const t = 170 + ((i * 3 + j * 5) % 4) * 6; c.fillStyle = `rgb(${t + 14},${t + 8},${t - 6})`; c.fillRect(i * S / 2, j * S / 2, S / 2, S / 2);
+  }
+  for (let k = 0; k < 5200; k++) { const a = Math.random(); c.fillStyle = a < 0.5 ? `rgba(255,255,255,${Math.random() * 0.12})` : `rgba(40,34,26,${Math.random() * 0.14})`; c.fillRect(Math.random() * S, Math.random() * S, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+  for (let k = 0; k < 7; k++) { const x = Math.random() * S, y = Math.random() * S, r = 20 + Math.random() * 50, g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, 'rgba(60,50,38,0.22)'); g.addColorStop(1, 'rgba(60,50,38,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.strokeStyle = 'rgba(52,46,38,0.85)'; c.lineWidth = 4; c.beginPath(); c.moveTo(S / 2, 0); c.lineTo(S / 2, S); c.moveTo(0, S / 2); c.lineTo(S, S / 2); c.stroke();
+  c.lineWidth = 2; c.strokeStyle = 'rgba(52,46,38,0.45)'; c.beginPath(); c.moveTo(0, 2); c.lineTo(S, 2); c.moveTo(2, 0); c.lineTo(2, S); c.stroke();
+  c.strokeStyle = 'rgba(40,34,26,0.55)'; c.lineWidth = 1.5;
+  for (let k = 0; k < 3; k++) { let x = Math.random() * S, y = Math.random() * S; c.beginPath(); c.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (Math.random() - 0.4) * 34; y += (Math.random() - 0.5) * 34; c.lineTo(x, y); } c.stroke(); }
+  _pave = cv; return cv;
+}
+/* pavementTex(length, width): the texture for a pavement of that size in metres (one tile is 2.4 m, four slabs of 1.2 m), same slabs in every game */
+export function pavementTex(length = 2.4, width = 2.4) {
+  const key = 'paving|' + length.toFixed(1) + '|' + width.toFixed(1); if (made.has(key)) return made.get(key);
+  if (!HAS_DOC) { const t0 = new THREE.Texture(); made.set(key, t0); return t0; }
+  const t = new THREE.CanvasTexture(slabCanvas()); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(length / 2.4, width / 2.4); t.userData.groundKind = 'paving'; made.set(key, t); return t;
+}
+
 export function tuftTex() { return floraTex('tuft'); }

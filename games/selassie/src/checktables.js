@@ -24,7 +24,6 @@ export function makeAdapter(A) {
       .map((n) => n.id),
     pos: [S.x, S.z],
     packed: [...S.packed],
-    share: S.share,
     journal: [...S.journal],
     memory: S.memory,
     x: S.x,

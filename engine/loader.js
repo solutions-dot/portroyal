@@ -40,6 +40,56 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
 /* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
 export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); return g; }
+/* Glass that light passes through (a model's KHR_materials_transmission: Eventide's car windows and tail lights) makes three.js draw every solid thing
+   in the place a second time each frame, into a picture the glass can show. On a phone that was 211 of Eventide's 504 calls (8 December 2026). Such
+   glass is drawn as ordinary see-through glass instead: the same colour and shine, letting through as much as it did. */
+export function plainGlass(root) {
+  root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) if (m.transmission > 0) {
+    m.opacity = Math.min(m.opacity ?? 1, 1 - 0.6 * Math.min(1, m.transmission)); m.transmission = 0; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; } });
+  return root;
+}
 export function model(n) { return script(n).then(() => new Promise((res, rej) => { const u = unpack(window.__models[n]); delete window.__models[n];
-  loader.parse(u.buffer, '', (g) => res(asleep(repairLegacyVertexColours(repairGarments(g, n)))), () => { fail(n); rej(n); }); })); }
+  loader.parse(u.buffer, '', (g) => { plainGlass(g.scene); res(asleep(repairLegacyVertexColours(repairGarments(g, n)))); }, () => { fail(n); rej(n); }); })); }
 export async function stage(names, onEach) { let done = 0; await Promise.all(names.map((n) => (n.startsWith('tex_') ? script(n) : model(n).then((g) => { window.__got = window.__got || {}; window.__got[n] = g; })).then(() => { done++; if (onEach) onEach(done / names.length); }))); }
+
+/* ---------- one model at a time (7 December 2026) ----------
+   On an iPhone 12, Port Royal froze a few seconds after Start: eleven bodies (about 7 MB) finished downloading together and were unpacked and set up back to back in
+   one long stall, while the player was walking. queued(name, when) downloads ahead but unpacks one model at a time, with frames drawn in between, so the cost is
+   spread into small steps instead of one freeze. It helps computers too. when: 0 = needed now (goes first), 1 = soon (the next place the player can reach),
+   2 = later (a later chapter): unpacked only once nothing sooner is waiting and the browser is idle, or at once if it is asked for again with a sooner when.
+   It returns the same promise as model(name); asking twice for one name gives the same promise (the sooner of the two whens wins). */
+const LQ = new Map(); let lqLast = 0;
+export const LOADQ = { done: 0, waiting: 0, slowest: 0 };
+if (typeof window !== 'undefined') window.__loadq = { stats: LOADQ, list: () => [...LQ.values()].map((e) => e.n + ':' + e.when + (e.started ? '+' : '')) };   /* for ?perf and the checks: models unpacked, waiting, and the longest single unpack in ms */
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   /* just past the next drawn frame, so a frame is shown between two jobs */
+const whenIdle = () => new Promise((r) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => r(), { timeout: 2500 }) : setTimeout(r, 400)));
+export function queued(n, when = 1) {
+  let e = LQ.get(n);
+  if (e) { if (when < e.when) { e.when = when; if (!e.fetching && when < 2) e.fetching = script(n).catch(() => {}); lqPump(); } return e.promise; }
+  e = { n, when, fetching: null }; e.promise = new Promise((res, rej) => { e.res = res; e.rej = rej; }); LQ.set(n, e); LOADQ.waiting++;
+  if (when < 2) e.fetching = script(n).catch(() => {});   /* the download starts at once; it does not hold up the frame */
+  lqPump(); return e.promise;
+}
+/* two at a time: unpacking a model is mostly waiting between short steps, so one strictly after another made a slow frame (a phone that is already
+   struggling) add up for every model in the line; two keep the line moving and still never stack the whole cast into one stall */
+const LQ_WIDTH = 2; let lqActive = 0, lqWaiting = false;
+function lqPick() { let e = null; for (const x of LQ.values()) if (!x.started && (!e || x.when < e.when)) e = x; return e; }
+async function lqPump() {
+  while (lqActive < LQ_WIDTH) {
+    let e = lqPick(); if (!e) return;
+    if (e.when >= 2) {   /* later work waits for a quiet moment, never straight after another job; then look again, in case something sooner came in */
+      if (lqWaiting || lqActive) return; lqWaiting = true;
+      await whenIdle(); const gap = 1500 - (performance.now() - lqLast); if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+      lqWaiting = false; e = lqPick(); if (!e || lqActive >= LQ_WIDTH) return;
+    }
+    e.started = true; LOADQ.waiting--; lqActive++;
+    (async () => {
+      try { await (e.fetching || script(e.n)); const t0 = performance.now(); const g = await model(e.n); e.res(g); LOADQ.slowest = Math.max(LOADQ.slowest, Math.round(performance.now() - t0)); }
+      catch (err) { if (LQ.get(e.n) === e) LQ.delete(e.n); e.rej(err); }   /* a failed model leaves the line, so asking again (a "Try again" button) really tries again */
+      LOADQ.done++; lqLast = performance.now();
+      await nextFrame();   /* the caller's set-up (prep, animate) runs in the step just past; a frame is drawn before the next model starts */
+      lqActive--; lqPump();
+    })();
+    await nextFrame();   /* the two never start in the same frame */
+  }
+}

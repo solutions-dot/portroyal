@@ -16,6 +16,7 @@ games/garvey/site/models/anims.js
 # Kendal: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/kendal/site/app.js
 games/kendal/site/models/anims.js
+games/kendal/site/models/anims_later.js
 
 # Bog Walk: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/bog-walk/site/app.js
@@ -24,6 +25,7 @@ games/bog-walk/site/models/anims.js
 # Eventide: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/eventide/site/app.js
 games/eventide/site/models/anims.js
+games/eventide/site/models/anims_later.js
 
 # Nanny Town: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/nanny/site/app.js
@@ -70,6 +72,7 @@ games/shark-papers/site/models/tex_1700.js
 # Morant Bay: built files are made by tools/build.mjs, so they are not tracked
 games/morant-bay/site/app.js
 games/morant-bay/site/models/anims.js
+games/morant-bay/site/models/anims_later.js
 
 # Air Jamaica: built by tools/build.mjs (the folder is games/_air-jamaica while it is not live, games/air-jamaica after)
 games/_air-jamaica/site/app.js
@@ -86,9 +89,11 @@ games/air-jamaica/site/models/tex_1700.js
 # Xaymaca: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
 games/xaymaca/site/app.js
 games/xaymaca/site/models/anims.js
+games/xaymaca/site/models/anims_later.js
 
 # The shared intro player (shared/intro-audio.js), copied into each game by tools/build.mjs on every build: not tracked
 games/*/site/intro-audio.js
+games/*/site/loadfade.js
 
 # Shared animals (engine/beasts.js): tools/build.mjs copies shared/models/{mule,cow,bull,horse}.js into every game, so the copies are not tracked
 games/*/site/models/mule.js
@@ -129,3 +134,33 @@ games/pirates-negril/site/models/mule.js
 # Mr Brown: built files are made by tools/build.mjs, so they are not tracked
 games/mr-brown/site/app.js
 games/mr-brown/site/models/anims.js
+
+# Independence: built files are made by tools/build.mjs (and by the Vercel build), so they are not tracked
+games/independence/site/app.js
+games/independence/site/models/anims.js
+games/independence/site/models/anims_later.js
+
+# The Golden Table: built files are made by tools/build.mjs, so they are not tracked
+games/golden-table/site/app.js
+games/golden-table/site/title.css
+games/golden-table/site/chapters.css
+games/golden-table/site/intro-audio.js
+games/golden-table/site/models/anims.js
+games/golden-table/site/models/tex_*.js
+games/golden-table/site/models/bull.js
+games/golden-table/site/models/cow.js
+games/golden-table/site/models/dog.js
+games/golden-table/site/models/anims_later.js
+
+# Star Ariel, 1949: built files are made by tools/build.mjs, so they are not tracked
+games/star-ariel/site/app.js
+games/star-ariel/site/title.css
+games/star-ariel/site/chapters.css
+games/star-ariel/site/intro-audio.js
+games/star-ariel/site/models/anims.js
+games/star-ariel/site/models/tex_*.js
+games/star-ariel/site/models/anims_later.js
+# Gold in Helsinki, 1952 (first build, not on the menu): built files are made by tools/build.mjs
+games/helsinki-1952/site/app.js
+games/helsinki-1952/site/models/anims.js
+games/helsinki-1952/site/models/anims_later.js

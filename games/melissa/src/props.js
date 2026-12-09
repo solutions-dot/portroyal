@@ -3,6 +3,7 @@ import { loftSkin as skin } from '../../../engine/loft.js';
 /* games/kendal/src/props.js: plants, hills, houses, animals and the many small things that fill a scene.
    Each builder returns a THREE.Group sitting on y = 0 at its own origin. */
 import * as THREE from 'three';
+import { flowerField } from '../../../engine/plants.js';
 import { makeSack } from '../../../engine/sack.js';
 import { boardDoor51 } from './doors.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
@@ -72,7 +73,7 @@ export function bananaBunch(scale = 1) {
   _bunchMat = _bunchMat || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
   const g = grp(), m = new THREE.Mesh(bunchGeometry(), _bunchMat); m.scale.setScalar(scale); g.add(m); return g;
 }
-export function flowers(seed = 1) { const r = rng(seed), g = grp(); for (let i = 0; i < 7; i++) { const c = [0xe8505b, 0xf5c542, 0xffffff, 0xe27ad8][(r() * 4) | 0]; mesh(new THREE.SphereGeometry(0.07, 6, 5), glow(c), (r() - 0.5) * 0.7, 0.14 + r() * 0.1, (r() - 0.5) * 0.7, g); } mesh(new THREE.SphereGeometry(0.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), flat(0x3d7a38), 0, 0, 0, g).scale.y = 0.4; return g; }
+export function flowers(seed = 1) { const g = grp(); flowerField(g, [-0.38, -0.38, 0.38, 0.38], 12, { seed: seed * 7 + 1, clumps: false, scale: 0.9 }); mesh(new THREE.SphereGeometry(0.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), flat(0x3d7a38), 0, 0, 0, g).scale.y = 0.2; return g; }   /* a little bed of wild flowers on a low mound of leaves: the engine's flowers (engine/plants.js), not balls on sticks (6 December 2026) */
 
 /* scatter: place items made by make(i) at random spots, skipping any that fall inside the keep-clear boxes */
 export function scatter(parent, make, n, area, clear = [], seed = 5) {

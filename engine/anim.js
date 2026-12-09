@@ -21,16 +21,16 @@ export const isSeated = (name) => SEATED.test(name || '');
 export const NOT_IDLE = new Set(['LookAround', 'LookOverShoulder', 'FallBack']);   /* FallBack: Morant Bay's fall at the volley, only ever cued by its film */
 export const idleOK = (k) => !NOT_IDLE.has(k);
 /* walking clips (played in place, paced to the ground speed by ctl.pace) and the looping clips whose ends are joined so they never snap */
-export const WALKS = new RegExp('^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk' + MC.walks.map((n) => '|' + n).join('') + ')$');
+export const WALKS = new RegExp('^(Walk|WalkM|WalkM2|Run|RunM2|RunSprint|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk' + MC.walks.map((n) => '|' + n).join('') + ')$');
 export const MAX_WALK_RATE = 1.9;
 /* a run may be played faster than a walk before it looks wrong (3 December 2026): after the stride fix (2 December) a runner moved at the game's speed
    with the walk's 1.9 ceiling slid (Port Royal's Abba 63 cm a loop, Kendal's Dawn 19 cm). A runner is now paced up to 2.4, and topSpeed() says how
    fast the game may move a body on a clip before its feet slide, so a game moves its runner no faster than that. */
-export const MAX_RUN_RATE = 2.4, RUNS = new RegExp('^(Run|RunM2' + MC.runs.map((n) => '|' + n).join('') + ')$');
+export const MAX_RUN_RATE = 2.4, RUNS = new RegExp('^(Run|RunM2|RunSprint' + MC.runs.map((n) => '|' + n).join('') + ')$');
 export const rateCap = (clip) => (RUNS.test(clip.name) ? MAX_RUN_RATE : MAX_WALK_RATE);
 /* the fastest ground speed (metres a second) this body can be moved on this clip with its feet keeping time: want, or less */
 export function topSpeed(m, clip, want = Infinity) { if (!clip) return want; const s = strideOf(m, clip); return s > 0.05 ? Math.min(want, rateCap(clip) * s / clip.duration) : want; }
-const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
+const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|RunSprint|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
 /* the idles, talks and seated loops are joined too (owner, 30 November 2026, The Shark Papers: Mr Fitton's idle "has a glitch in the loop": IdleM
    ended 14 degrees from where it began at the left leg, so the leg snapped back every four seconds). Every game, every such clip. */
 const IDLE_SEAM = /^(Idle|IdleM\d?|OldIdle|HappyIdle|Sad\d|Cry|SitIdle\d*|SitTalk\d?|Talk\d|TalkM\d?|Carry(Head|Bag)?Idle|BarrowIdle|Listen\d?|Thinking|Bored)$/;
@@ -155,7 +155,11 @@ function idlePosture(c, source) {
   }
   idlePoses.set(source, { idle, values });
 }
-export function clipFor(name, keepHips) { let src = name === 'WalkM' ? walkM() : CL[name]; if (!src) return null; if (name === 'SitDrink' && !CL._sd) { CL._sd = THREE.AnimationUtils.subclip(src, 'SitDrink', 140, 455, 30); } if (name === 'SitDrink') src = CL._sd; const c = src.clone(); keepHips = keepHips || HIPS_Y.test(name);
+/* clips taken out of use (owner, 6 December 2026, of Mass Ezra in Kendal: "this idle pose where they are holding their hands like that looks stupid"). OldIdle is a
+   stooped old man with his hands held together at his chest, which rule 12 (people stand straight) already rules out. Every game that asks for it gets the plain
+   standing idle instead, so no list in any game has to change. */
+export const RETIRED = { OldIdle: 'Idle', WalkM2: 'WalkM', ListenMusic: 'HappyIdle2' };   /* ListenMusic's feet slide about 12 cm a loop (owner, 6 December 2026: Gran "sliding around and dancing" on the beach): a cheerful standing idle in its place, in every game */   /* WalkM2: a man's walk with the arms held high and bent, which reads as carrying something (owner, 6 December 2026: "many people are walking and carrying nothing") */
+export function clipFor(name, keepHips) { if (RETIRED[name]) name = RETIRED[name]; let src = name === 'WalkM' ? walkM() : CL[name]; if (!src) return null; if (name === 'SitDrink' && !CL._sd) { CL._sd = THREE.AnimationUtils.subclip(src, 'SitDrink', 140, 455, 30); } if (name === 'SitDrink') src = CL._sd; const c = src.clone(); keepHips = keepHips || HIPS_Y.test(name);
   c.tracks = c.tracks.filter((t) => { if (t.name.endsWith('.scale')) return false; if (!t.name.endsWith('.position')) return true; if (!keepHips || !/Hips/.test(t.name)) return false;
     const v = t.values; let x0 = v[0], z0 = v[2]; if (SEATED.test(name) && CL.Idle) { const it = CL.Idle.tracks.find((k) => k.name === t.name); if (it) { x0 = it.values[0]; z0 = it.values[2]; } }   /* seated clips: keep the hips over the spot we put him, not where the clip wandered to */
  for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } return true; });   /* running stays in place; the game moves her */
@@ -375,13 +379,18 @@ function lazyHand(m, w) {
   const R = w > 0.01 ? (PREST.get(m) || pointRest(m)) : PREST.get(m); if (!R || (w <= 0.01 && !R.lazy)) return;
   for (const side in R.hands) for (const n in R.hands[side]) { const k = CASCADE[n]; if (!k) continue; for (let j = 1; j < 3; j++) { const [b, q] = R.hands[side][n][j]; b.quaternion.copy(q); if (w > 0.01) b.quaternion.multiply(_lq.setFromAxisAngle(_lz, (side === 'Left' ? -1 : 1) * (globalThis.__lazyX || LAZY_EXTRA)[j - 1] * k * w)); } }
   R.lazy = w > 0.01; m.updateMatrixWorld(true); }
-export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
+/* A skinned body is always drawn (7 December 2026, from Windrush's "grandma goes invisible" of 30 November 2026 and Morant Bay's Gran with only a head). Three takes a skinned
+   mesh's culling bounds once, in the pose it had then (a person seated, or in the rest pose), and then culls the body by them as it walks and bends: close to the camera the body
+   went missing and only the face, a separate piece, drew. Every game that moves a person through animate() gets this, so no game keeps its own copy of the fix. */
+function drawWholeBody(m) { m.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); }
+export function animate(m, name, mixerIn, baseAct) { fitRig(m); drawWholeBody(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; if (m.userData.musket && !MUSKET_OK.test(name || 'Idle')) { const r = /Walk/.test(name || '') ? 'RifleWalk' : 'RifleIdle'; if (clipFor(r)) name = r; }   /* a musket carrier starts in a rifle clip too (MUSKET_OK) */ const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
     get(n) { if (!acts[n]) { const c = clipFor(n); if (!c) return null; acts[n] = mx.clipAction(c); } return acts[n]; },
     cue(n, once, hold) { this.cued = n; try { this.play(n, once, hold); } finally { this.cued = null; } },   /* a clip from NOT_IDLE, played because the story asks for it */
     play(n, once, hold) { if (n && NOT_IDLE.has(n) && this.cued !== n) return;   /* never as filler (see NOT_IDLE) */
       if (n && HAND_TALK.test(n) && holdsInHand(m) && clipFor('Idle')) n = 'Idle';   /* a hand that holds a case or a basket does not wave it about */
+      if (m.userData.musket && !(n && this.cued === n)) { const nm = n || this.base.getClip().name; if (!MUSKET_OK.test(nm)) n = /Walk/.test(nm) && clipFor('RifleWalk') ? 'RifleWalk' : clipFor('RifleIdle') ? 'RifleIdle' : n; }   /* a body with a shouldered musket (engine/firing.js) stands and walks in the rifle clips: a talk, a nod or a plain idle bends the left arm under the gun and pushed the shirt through the coat sleeve (10 to 25 mm, Kemp's Hill, 9 December 2026); a clip the story cues (a fall) still plays */
       const a = n ? this.get(n) : this.base; if (!a || a === this.cur) return;
       const weight = fadeFraction(a, mx.time), restarting = weight === 0, duration = a.getClip().duration;
       fading.delete(a);
@@ -396,6 +405,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); if (name && NOT_
         a.reset();
         if (!once) a.time = Math.random() * duration;
         if (!n) a.timeScale = 0.9 + Math.random() * 0.2;
+        if (!once) offStep(a, mx);   /* two people put on one looping clip together (Port Royal's buccaneers laughing at the end of their argument) never fall in step */
       }
       a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = !!once;
@@ -431,7 +441,17 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    - calmHands(m), which grip() calls, moves a body whose standing clip is one of those onto the Idle.
    Only for a thing that hangs below the hand (grip() works that out from the handle's height, or takes hangs: true or false). A flag or a palm frond held up by its stick is
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
+export const MUSKET_OK = /^(Rifle|Fire|Shoot|Run|Sprint|Crouch|Kneel|Fall|Death|Dying|Die|Hit|Lie|Sit)/;   /* the clips a body that carries a musket may play as they are (anything else becomes RifleIdle or RifleWalk) */
 export const HAND_TALK = new RegExp('^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake' + MC.gestures.map((n) => '|' + n + '$').join('') + ')');   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
+/* clips that show something carried in the hands, and what an empty-handed body plays instead (head loads are not here: CarryHead* is played only with a load) */
+export const EMPTY_HANDS = { Carry: 'Walk', CarryBagWalk: 'Walk', CarryIdle: 'Idle', HoldWalk: 'Walk', CarryHeadWalk: 'Walk', CarryHeadIdle: 'Idle', BriefcaseIdle: 'Idle' };
+export function holdsAnything(m) {   /* only what is shown counts: a basket hidden on the walk back leaves the hands empty (owner, 6 December 2026: navvies and banana carriers walking back with carry arms) */
+  const u = m.userData, shown = (o) => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === m) break; } return true; };
+  if (u.grips && u.grips.some((g) => g.steady ? shown(g.steady) : g.wrap ? shown(g.wrap) && g.wrap.children.some((c) => c.visible) : !!g.reach)) return true;   /* spreadArms entries (no wrap, no load) hold nothing */
+  if (u.held && u.held.some((h) => (h.obj ? shown(h.obj) : true))) return true;
+  if (u.steady && (!u.steady.isObject3D || shown(u.steady))) return true;
+  let f = false; m.traverse((o) => { if (!f && o.isBone && /(Hand|Head)$/.test(o.name)) for (const c of o.children) if (!c.isBone && c.visible) { f = true; break; } }); return f;
+}
 export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;
   a.reset().play(); a.time = Math.random() * a.getClip().duration; c.base.stop(); if (c.cur === c.base) c.cur = a; c.base = a; c.mx.update(0); }
@@ -455,7 +475,13 @@ function fidget(c, m, dt) {
   if (!list.length) return; const k = list[(Math.random() * list.length) | 0];
   c.fid = true; const loop = !own && (sit || SAD.includes(bn)); const restarting = loop ? c.play(k, false, 5 + Math.random() * 5) : c.play(k, true); if (on) c.home = bn;
   if (loop || (c.cur && c.cur.getClip().duration > 12)) c.timer = Math.min(c.timer || 99, 4 + Math.random() * 4);   /* a moment, not the whole clip: Mixamo's SitTalk runs 42 s. A short look round plays to its end: cut short, the head swung back faster than a person's can (Selassie's head check) */
-  const a = c.cur; if (a && a.getClip().name === k) { a.timeScale = loop ? 0.8 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15; if (loop && restarting) a.time = Math.random() * a.getClip().duration; } }   /* a look round plays from its start and no faster than 1.05: sped up, a head turned faster than a person can (Selassie's head check) */   /* each at its own speed, and a looping one from its own moment: two people side by side never move in step (Port Royal's camp) */   /* a sad or seated variant is held a few seconds (it loops), then back to the base clip */
+  const a = c.cur; if (a && a.getClip().name === k) { a.timeScale = loop ? 0.8 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15; if (loop && restarting) a.time = Math.random() * a.getClip().duration; offStep(a, c.mx); } }   /* a look round plays from its start and no faster than 1.05: sped up, a head turned faster than a person can (Selassie's head check) */   /* each at its own speed, and a looping one from its own moment: two people side by side never move in step (Port Royal's camp) */   /* a sad or seated variant is held a few seconds (it loops), then back to the base clip */
+/* offStep(a, mx): a clip just started for idle variety never runs at the same moment and speed as someone else already on that clip (Port Royal's camp, 6 December
+   2026: two sad survivors fell into step when one's look round landed on the other's clip, and ?test=life calls that in step). Its speed moves 0.07 away from theirs. */
+function offStep(a, mx) { const name = a.getClip().name, D = a.getClip().duration;
+  for (let tries = 0; tries < 3; tries++) { let hit = null;
+    for (const o of mixers) { if (o === mx) continue; for (const b of o._actions) { if (b === a || !b.isRunning() || b.getClip().name !== name) continue; const d = Math.abs((a.time % D) - (b.time % D)) / D; if (Math.abs(b.timeScale - a.timeScale) < 0.04 && Math.min(d, 1 - d) < 0.06) { hit = b; break; } } if (hit) break; }
+    if (!hit) return; a.timeScale = hit.timeScale > 0.97 ? hit.timeScale - 0.07 : hit.timeScale + 0.07; } }
 /* tickVisible(dt): one call a frame for a game that lets the engine run its people. It updates every mixer whose body is shown and ticks that body's controller
    (idle variety, seats, one-shot clips ending), so nobody is left out because the game's own list missed them (Port Royal's 1670 buccaneers were never ticked). */
 export function tickVisible(dt) { for (const mx of mixers) { const r = mx.getRoot(); let v = r.visible, o = r.parent; while (v && o) { v = o.visible; o = o.parent; } if (!v) continue; mx.update(dt); const c = r.userData && r.userData.anim; if (c && c.mx === mx && c.tick) c.tick(dt); } }
@@ -478,6 +504,12 @@ function restFingers(c) { const g = globalThis, k1 = g.__k1 ?? 1, sp = g.__sp ??
     a.setFromAxisAngle(cax, side * KNUCKLE[m[2]] * k1 * (g.__fingerSign || 1)); b.setFromAxisAngle(sax, side * CLOSE[m[2]] * sp); const v = t.values;
     for (let i = 0; i < v.length; i += 4) q.fromArray(v, i).multiply(a).multiply(b).toArray(v, i); } }
 export const grounded = [];
+/* a place the game has finished with is unloaded (engine/preload.js unload): its people leave the engine's lists, or every frame would keep updating
+   bodies nobody can see and memory would never be freed. objs: a Set of every object under the place. */
+export function forgetBodies(objs) {
+  for (let i = mixers.length - 1; i >= 0; i--) { const mx = mixers[i], r = mx.getRoot(); if (!objs.has(r)) continue; mx.stopAllAction(); mx.uncacheRoot(r); mixers.splice(i, 1); }
+  for (let i = grounded.length - 1; i >= 0; i--) if (objs.has(grounded[i])) grounded.splice(i, 1);
+}
 const TOES = new WeakMap(), SOLES = new WeakMap();   /* not in userData: clones copy userData as plain JSON, which would break the bone references */
 /* Where a foot touches the ground: the real lowest points of the shoe (or the bare foot), found once per body shape from its own vertices: the back of the heel, the ball of the foot and the tip of the toe.
    Pinning only the toe joint let the heel sink 3 to 5 cm into the ground at every heel strike. Each point is kept in its bone's own space, so it follows the foot through any animation and any body size. */

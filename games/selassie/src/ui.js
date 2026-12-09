@@ -11,7 +11,7 @@ import { CHAPTERS, JOURNAL, SOURCES } from "./content.js";
 import { pickPerson } from "../../../engine/tap.js"; /* tap a person to talk to them */
 export const $ = (id) => document.getElementById(id);
 const PANELS = ["dialogue", "journal", "chapters", "credits", "card"];
-const ME = ["You", "Ruth"]; /* lines the player says get their own colour */
+const ME = ["You", "Ruth", "Young Adina"]; /* lines the player says get their own colour; in the 1930 memory you see through young Adina's eyes, so she is the player there and is never on screen (owner, 6 December 2026: "Adina is nowhere in the scene") */
 let focusBefore = null,
   active = null,
   doneTalk = null,
@@ -208,6 +208,16 @@ export function createMarks({ scene, camera, canvas, onTap }) {
       n.mark.userData.noAudit = true;
       scene.add(n.mark);
       all.push(n);
+    },
+    /* a place unloaded for good (engine/preload.js unload): its people leave the list and their sprites the scene, so nothing holds them (7 December 2026) */
+    drop(people) {
+      const out = new Set(people);
+      for (let i = all.length - 1; i >= 0; i--) {
+        const n = all[i];
+        if (!out.has(n)) continue;
+        all.splice(i, 1);
+        if (n.mark) { scene.remove(n.mark); n.mark.material.dispose(); n.mark = null; }
+      }
     },
     /* people: this place's people; show: play is quiet; marked(n): a story person of this step; near: the nearest person you can talk to */
     tick(now, { people, show, marked, near, px, pz }) {

@@ -214,7 +214,7 @@ function yard(id) {
     person(Q, "sam", "sam48", -6.9, -0.6, face(-6.9, -0.6, -6, -1.4), { kind: "work", clips: ["FixKneel", "Kneel"], work: [8, 14], rest: [2.5, 4], face: [-6, -1.4] });
     person(Q, "pearl", "pearl48", 8.2, 5.2, face(8.2, 5.2, 7.5, 3.5), { kind: "watch", at: [7.5, 3.5], idles: ["Idle", "HappyIdle"], react: ["Laugh", "Nod"], every: [5, 9] });
   } else {
-    person(Q, "pearl", "pearl62", 7.9, 5.4, face(7.9, 5.4, 7.5, 3.5), { kind: "watch", at: [5, 7], idles: ["HappyIdle", "Idle", "ListenMusic"], react: ["Laugh", "Nod"], every: [5, 9] });
+    person(Q, "pearl", "pearl62", 7.9, 5.4, face(7.9, 5.4, 7.5, 3.5), { kind: "watch", at: [5, 7], idles: ["HappyIdle", "Idle", "HappyIdle2"], react: ["Laugh", "Nod"], every: [5, 9] });
     /* the letter from London on an upturned crate by Pearl: it opens out, and the postal order slides from inside (the look before the talk) */
     solid1(Q, crate(0.55), 9.0, 4.3, 0.6, 0.6, 0.3);
     const letter = P.foldedLetter("Dear Pearl and Naomi", "#e8ddc4", "London is home now. We miss you.");
@@ -541,7 +541,7 @@ function deck({ phone = false, reduced = false } = {}) {
   crowd(Q, "wr_kboy48", 1, 10, 0, { kind: "play", area: [-2.6, 7.5, 2.6, 17], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
   crowd(Q, "wr_kgirl48", -1, 12, 0, { kind: "play", area: [-2.6, 7.5, 2.6, 17], run: "Run", joy: ["Cheer", "Clap"] }, { kid: true });
   Q.ambient[Q.ambient.length - 1].behaviour.chase = Q.ambient[Q.ambient.length - 2].id;
-  crowd(Q, "wr_kman48", 5.6, 4, -Math.PI / 2, { kind: "watch", at: [16, 4], idles: ["IdleM", "ListenMusic"], react: ["LookAround", "WipeSweat"], every: [5, 9] });
+  crowd(Q, "wr_kman48", 5.6, 4, -Math.PI / 2, { kind: "watch", at: [16, 4], idles: ["IdleM", "HappyIdle2"], react: ["LookAround", "WipeSweat"], every: [5, 9] });
   crowd(Q, "wr_kwoman48", 5.4, 2.6, -Math.PI / 2, { kind: "watch", at: [16, 2], idles: ["Idle", "HappyIdle"], react: ["Point", "Laugh"], every: [5, 9] });
   Q.keepOff = [{ at: [-3.6, 10.4], r: 1 }, { at: [3.6, -9.2], r: 1 }];
   return Q;

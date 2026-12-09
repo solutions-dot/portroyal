@@ -11,9 +11,11 @@ import { offerNextChapter } from '../../../engine/chapter-end.js';
 import { spreadBodies, reachOf, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
+import { pickPerson, nearPerson } from '../../../engine/tap.js';   /* tap a person, or the person in front of you, to talk */
+import { lightSkin, skinFill, applySkinLight, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
 const TC = createTalkCam();
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
-import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
+import { slideWalls, routeIssues, walkRoute, unwall } from '../../../engine/placement.js';
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/kendal/src/main.js: Kendal 1957, The Excursion Train.
@@ -24,6 +26,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CL, loadClips, animate, groundFeet, isSeated, strideOf, topSpeed, WALKS } from '../../../engine/anim.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the later chapters' clips (engine/laterclips.js) */
 import { createStory, createCarry, flowTest } from '../../../engine/story.js';   /* who moves the story, the hint arrow, the things you carry (docs/STANDARD.md, "Story flow") */
 import { headTop as realHeadTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';   /* the talk mark sits the same gap over the real head or hat in every game */
 import { placeActionButton } from '../../../engine/action-button.js';
@@ -34,6 +37,10 @@ import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.j
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, gullCry, chirp, mixBeds, bedTest, chapterChime } from '../../../engine/audio.js';
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { grip, gripTick, steadyLoad, spreadArms } from '../../../engine/grip.js';
+import { playInstrument, handInside, armLegGap } from '../../../engine/instruments.js';
+import { placeMusic } from '../../../engine/placemusic.js';
+/* the beach's mento band: an original tune made for the game (tools/audio/make-mento.py, docs/games/kendal.md) */
+const BAND = placeMusic('music/mento-band.mp3', { gain: 0.38 });
 import { pushLoad } from '../../../engine/pushload.js';   /* a wheelbarrow pushed by a navvy: handles in the hands, wheel on the ground */
 import { loadProps, propModel } from '../../../engine/propmodels.js';
 import { carryLoad } from '../../../engine/carryload.js';   /* a carried load goes down on the ground and is taken up with the bend (docs/ENGINE.md, "Carried loads") */
@@ -41,11 +48,13 @@ import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
 import { ENV, mixEnv, makeRig, TRACK_Y } from './common.js';
 import { makeSmoke, spin } from './trains.js';
 import { lantern, hamper, earthHeap, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
+import { flowerBunch } from '../../../engine/plants.js';   /* the flower you take from Miss Joy's basket and lay at the monument */
 import { buildRoad, buildStation45, buildRide45, buildHill } from './places1.js';
 import { buildKingston57, buildCoach, buildBeach, buildCrash, buildMemorial } from './places2.js';
 import { CHAPTERS, CHAPTER_END, TALK, LATER, JOURNAL, LINE_MOOD } from './content.js';
-import { createDialogueCast } from '../../../engine/gesture.js';
-import { STEPS, placeOfStage } from './steps.js';
+import { createDialogueCast, turnsToTalk, letsGoToTalk } from '../../../engine/gesture.js';
+import { keepHeldOut, heldPeople } from '../../../engine/viewmodel.js';   /* the lamp in your hand never goes into a wall or a person */
+import { STEPS, placeOfStage, BEACH_DONE, beachGoal } from './steps.js';
 import { lifeFor, KEEP, settle } from './life.js';
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
@@ -54,7 +63,7 @@ import { HATS, LOOKS, KID } from './cast.js';
 import { DECOR } from './decor.js';
 import * as TRN from './trains.js'; import * as PRP from './props.js';   /* whole modules, for the dev model viewer only */
 import { auditReveals } from '../../../engine/audit-reveal.js';
-import { snapMeshes, auditPlace as auditPlaceE, auditHeld, auditHeldClip, auditSeated, auditWalk, auditCloth, auditBodies, hiddenWith } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace as auditPlaceE, auditBodyPairs, auditInTheWay, auditHeld, auditHeldClip, auditSeated, auditWalk, auditCloth, auditBodies, hiddenWith } from '../../../engine/audit.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { motionCheck } from './motioncheck.js';
 import { storyLifeTick } from './storylife.js';
@@ -93,15 +102,16 @@ scene.fog = new THREE.Fog(0xcfe2e6, 60, 240);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 76 : 66; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 /* owner rule 9, at night: a face turned away from the lamps went near black (?test=all faces: brightness 10 to 25 from one side at the crash site and in the coach at night).
-   Skin glows a little with its own colour, more the darker the scene: a soft fill light on faces only, as a film lights faces. Day 0.1 (a face shaded by a hat brim read too dark at noon), dusk about 0.3, night about 0.55. */
-const SKIN_TONE = 0x96664a, SKIN_FILL = { k: 0.1, mats: new Set() };
-const skinFill = (e) => 0.1 + 0.45 * Math.max(0, Math.min(1, (3.0 - (e.hemi[2] + e.sun[1] * 0.5)) / 2.1));
+   Skin glows a little with its own colour, more the darker the scene: a soft fill light on faces only, as a film lights faces. Day 0.1 (a face shaded by a hat brim read too dark at noon), dusk about 0.3, night about 0.55.
+   The glow, the 1.55 lightening and the cap that keeps lit skin brown under the coach lamps and the crash-site lights are engine/skin.js (lightSkin), since 6 December 2026: Kendal kept its own copy until then. */
+const skinFillOf = (e) => skinFill(e.hemi[2], e.sun[1]);   /* the same curve, set at once when the time of day changes (the engine's own reading follows twice a second) */
 let envNow = ENV.morning;
 function setEnv(e) {   /* the time of day: sky, haze, sun and ambient light */
   envNow = e; sky.setSky(e.top, e.hor, e.stars, e.moon); scene.fog.color.setHex(e.fog); scene.fog.near = e.fogN; scene.fog.far = e.fogF; scene.background = scene.fog.color;
   hemi.color.setHex(e.hemi[0]); hemi.groundColor.setHex(e.hemi[1]); hemi.intensity = e.hemi[2]; sun.color.setHex(e.sun[0]); sun.intensity = e.sun[1]; sunDir.set(...e.sun[2]).normalize(); sun.castShadow = SHADOWS && e.sun[1] > 0.9 && !(PL[cur] && PL[cur].ride);
   sky.setSky(e.top, e.hor, e.stars, e.moon, Math.min(1, e.hemi[2] / 1.8));
-  SKIN_FILL.k = skinFill(e); for (const m of SKIN_FILL.mats) m.emissiveIntensity = SKIN_FILL.k;
+  applySkinLight(e.hemi[2], e.sun[1]);   /* the skin's glow and its cap for this light, at once (engine/skin.js) */
+  if (cur) lampMesh.visible = lampOn();   /* the lamp comes out as the light goes, and is put away by day (updateLamp) */
 }
 
 /* ---------- state and controls ---------- */
@@ -140,11 +150,11 @@ function stickUI() {
 /* ---------- people: a dozen bodies, recoloured per person; places are built when a chapter needs them ---------- */
 const BASES = {}, basePromises = {};
 function loadBase(id) { return BASES[id] ? Promise.resolve(BASES[id]) : (basePromises[id] = basePromises[id] || model(id).then((g) => { g.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); BASES[id] = g; return g; })); }
-const PROPS = { suitcase: () => suitcase(), basket: () => { const h = hamper(0xb08a48); return h; }, hamper: () => hamper(), lantern: () => lantern(), bucket: () => bucket(), guitar: () => guitar(), banjo: () => banjo() };
+const PROPS = { suitcase: () => suitcase(), basket: () => { const h = hamper(0xb08a48); return h; }, hamper: () => hamper(), lantern: () => lantern(), bucket: () => bucket(), bucketKid: () => bucket(), guitar: () => guitar(), banjo: () => banjo() };
 /* how each thing is carried (see hold() in props.js): handleY is the height of its handle, out is how far the hand's item sits from the body. After changing these run ?test=held. */
 const SIT_HIPS = 0.12;   /* metres from the seat to the hip joint of a seated person at full size (the audit checks it) */
 /* scale: the item's size. lift: how far (radians) the arm is held out from the body, so the item clears the hip, thigh and skirt. The handle height comes from each prop (userData.handleY). */
-let GRIP = { hamper: { handleY: 0.52, scale: 0.5, lift: 0.56 }, suitcase: { handleY: 0.5, scale: 0.8, lift: 0.4, straighten: 0.8, yaw: Math.PI / 2 }, lantern: { handleY: 0.32, scale: 0.85, lift: 0.26 }, bucket: { handleY: 0.49, scale: 0.9, lift: 0.34 }, basket: { dy: 0.12, scale: 0.62 } };   /* a smaller basket, so the hand that steadies it (CarryHeadIdle) rests at its rim, not in it */
+let GRIP = { hamper: { handleY: 0.52, scale: 0.5, lift: 0.56 }, suitcase: { handleY: 0.5, scale: 0.8, lift: 0.4, straighten: 0.8, yaw: Math.PI / 2 }, lantern: { handleY: 0.32, scale: 0.85, lift: 0.26 }, bucket: { handleY: 0.49, scale: 0.9, lift: 0.34 }, bucketKid: { handleY: 0.49, scale: 0.55, lift: 0.5 }, basket: { dy: 0.12, scale: 0.62 } };   /* a smaller basket, so the hand that steadies it (CarryHeadIdle) rests at its rim, not in it */
 /* Walk pace. The engine measures a clip's stride from its joints (engine/anim.js strideOf) and plays the walk at the speed that fits; for some clips and bodies that
    measure is off by a few per cent, which ?test=walkers shows as feet sliding (WalkM2 and CarryBagWalk by 8 to 13 per cent after the November 2026 clip rebuild).
    STRIDE_K corrects it per body and clip ('base|clip', or 'base|clip|scale' for a child), measured with ?test=walkers&tune (the clip speed at which the feet slide least).
@@ -154,7 +164,7 @@ const strideK = (base, scale, clip) => STRIDE_K[base + '|' + clip + '|' + (scale
 const kStride = (m, base, clip) => strideOf(m, clip) * strideK(base, m.scale.y, clip.name);
 let PACE_FORCE = 0;   /* dev: ?test=walkers&tune plays a walk at this clip speed */
 function kPace(m, s, ctl) { const base = s.base; ctl.pace = (v, lo = 0.4, hi = 2.2) => { const a = ctl.cur, c = a.getClip(); if (!WALKS.test(c.name)) return 1; if (PACE_FORCE) return (a.timeScale = PACE_FORCE); const st = kStride(m, base, c); if (st > 0.05) a.timeScale = Math.max(lo, Math.min(hi, v * c.duration / st)); return a.timeScale; }; }
-const SKIN_LIGHT = 1.55;   /* owner rule 9: build Skin inside Marcus Garvey's range, then lighten it here so faces read in every light (docs/PIPELINE.md, "Skin"). Check with ?test=skin */
+/* SKIN_LIGHT (1.55) comes from engine/skin.js: owner rule 9: build Skin inside Marcus Garvey's range, then lighten it here so faces read in every light (docs/PIPELINE.md, "Skin"). Check with ?test=skin */
 /* Phones and computers: each body's pieces are drawn as a few joined meshes by the engine (engine/joinbody.js, through animate()), so this game no longer joins its own. */
 function makeBody(s) {
   const m = skClone(BASES[s.bodyId || s.base].scene);
@@ -163,7 +173,7 @@ function makeBody(s) {
     if ((s.hat === 'Wrap' && o.name === 'Bun') || (s.hide && (s.hide.includes(nm) || (nm === 'WaistcoatButtons' && s.hide.includes('Waistcoat')))) || hiddenWith(nm, offHats)) { o.visible = false; return; }
     o.material = mat.clone(); const T = s.tint || {}, t = nm === 'Hair' ? undefined : T[nm] !== undefined ? T[nm] : nm === 'Collar' ? T.Shirt : nm === 'Pocket' && T.Shirt !== undefined ? new THREE.Color(T.Shirt).multiplyScalar(0.9).getHex() : (nm === 'Sash' ? T.Belt : undefined);   /* a collar is the shirt's own cloth unless it is given a colour; a patch pocket is a shade darker than its shirt */   /* hair keeps its own painted colours: they fade into the skin at the hairline */
     if (t !== undefined) { o.material.vertexColors = false; o.material.color.setHex(t); o.material.needsUpdate = true; }
-    else if (nm === 'Skin') { o.material.color.setScalar((s.skin || 1) * SKIN_LIGHT); o.material.emissive = new THREE.Color(SKIN_TONE).multiplyScalar(Math.min(1.1, s.skin || 1)); o.material.emissiveIntensity = SKIN_FILL.k; SKIN_FILL.mats.add(o.material); } else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour (dark, or grey for an elder); only skin is lightened. The hairline fade is a few millimetres wide, so its skin end being slightly darker than the face is not seen */
+    else if (nm === 'Skin') { lightSkin(o.material, { skin: s.skin || 1, light: SKIN_LIGHT, owner: o }); o.material.emissiveIntensity = skinFillOf(envNow); } else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour (dark, or grey for an elder); only skin is lightened. The hairline fade is a few millimetres wide, so its skin end being slightly darker than the face is not seen */
   SH.prepare(m);
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const seated = isSeated(s.anim);
@@ -175,7 +185,8 @@ function makeBody(s) {
       m.updateMatrixWorld(true); const soles = ['LeftToeBase', 'RightToeBase'].map((n) => m.getObjectByName('mixamorig' + n)).filter(Boolean).map((b) => b.getWorldPosition(new THREE.Vector3()).y - 0.04 * (s.scale || 1)), under = (s.ground || 0) - Math.min(...soles);
       if (soles.length && under > 0.005) m.position.y += Math.min(0.1, under); } }   /* sit on the seat (its top is s.seat): the hip joint rides 12 cm above it, whatever the body's size */
   const carry = (bone, o, G) => { if (/Hand$/.test(bone)) grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY || G.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.4, G.lift || 0), straighten: G.straighten ?? 0.8 }); else { hold(m, bone, o, G); if (bone === 'Head') steadyLoad(m, o); } };   /* a hand steadies a load on the head (engine/grip.js) */   /* in a hand: a real grip (engine/grip.js); on the head: balanced there */
-  for (const [bone, prop] of s.props || []) { const o = PROPS[prop](); if (o.userData.instrument) { strap(m, o); continue; } carry(bone, o, GRIP[prop]); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) s._flame = o.userData.flame; }
+  for (const [bone, prop] of s.props || []) { const o = PROPS[prop](); if (o.userData.instrument) { playInstrument(m, o); continue; }   /* held on its strap, the hands on the neck and over the sound hole (engine/instruments.js) */ carry(bone, o, GRIP[prop]); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) s._flame = o.userData.flame; }
+  if (s.play && s.play.box) playInstrument(m, s.play.box, { box: s.play.box });   /* the rumba box player: leaning over, his fingers on its steel tongues */
   if (s.lamp) { const o = lantern(); carry('RightHand', o, GRIP.lantern); m.userData.held.push({ obj: o, bone: 'RightHand', label: 'lamp' }); s._flame = o.userData.flame; }
   if (!seated && !s.noSpread) spreadArms(m, /^(woman|girl|guide)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets (engine/grip.js) */
   if (s.life && s.life.push) {   /* a pushed barrow (engine/pushload.js): its handles in the hands, its wheel on the ground, in every clip; earth in it on the way to the tip */
@@ -188,24 +199,17 @@ function makeBody(s) {
       /* and it rests on the head: its stalk 13 cm above the top of the head or the hat, so the head sits in among the hands of fruit. Set by the bunch's lowest finger tip it hung in the air (owner, 22 Nov 2026) */
       m.updateMatrixWorld(true); const hb = m.getObjectByName('mixamorigHead'), ht = m.getObjectByName('mixamorigHeadTop_End'), V3 = new THREE.Vector3(); let top = ht ? ht.getWorldPosition(V3).y : hb.getWorldPosition(V3).y + 0.19;
       if (s.hat) top += 0.05;   /* a straw hat's crown stands about 5 cm above the head */
-      hold(m, 'Head', w, { dy: top - hb.getWorldPosition(V3).y + 0.13, scale: 1 }); w.userData.steadyAt = { r: 0.15, dy: -0.02 };   /* the raised hand rests on the fruit beside the stalk, not out at the end of the bunch (engine/grip.js) */ steadyLoad(m, w);
+      hold(m, 'Head', w, { dy: top - hb.getWorldPosition(V3).y + 0.13, scale: 1 }); w.userData.steadyAt = { r: 0.15, dy: -0.02 };   /* the raised hand rests on the fruit beside the stalk, not out at the end of the bunch (engine/grip.js) */ steadyLoad(m, w, { rest: false });   /* a bunch nests round the head: it is set by its stalk, not by its base */
       Object.assign(sheet, { obj: w, make: bunch, lift: w.userData.half, held: w.userData.half }); }   /* a copy lies on its side, its centre half a bunch's thickness above the ground, and the hands hold it by its middle */
     sheet.obj.visible = false; const rig = carryLoad(sheet); s.load = sheet.obj; s.life.show = rig.show; s.life.put = rig.put; s.life.hand = rig.hand; }
   return m;
-}
-/* an instrument held across the body: its body at the strumming (right) hand, the neck toward the left hand, the face to the front. Measured on the posed body. */
-function strap(m, item) {
-  m.updateMatrixWorld(true); const L = m.getObjectByName('mixamorigLeftHand'), R = m.getObjectByName('mixamorigRightHand'), sp = m.getObjectByName('mixamorigSpine1') || m; if (!L || !R) return;
-  const l = L.getWorldPosition(new THREE.Vector3()), r = R.getWorldPosition(new THREE.Vector3()), fw = new THREE.Vector3(0, 0, 1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())); fw.y = 0; fw.normalize();
-  const x = l.clone().sub(r); x.addScaledVector(fw, -x.dot(fw)).normalize(); const y = fw.clone().cross(x).normalize(), z = x.clone().cross(y).normalize();
-  item.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); item.position.copy(r).addScaledVector(x, 0.06).addScaledVector(fw, -0.05); item.scale.setScalar(m.scale.x); item.updateMatrixWorld(true); sp.attach(item);
 }
 /* a box held in front in both hands (the Carry clips): put it between the hands of that clip's pose, a little below them */
 const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 const PL = {}; let cur = null;
 setEnv(ENV.morning);
 const BUILD = { road: buildRoad, station45: buildStation45, ride45: buildRide45, hill: buildHill, kingston57: buildKingston57, coach: buildCoach, beach: buildBeach, crash: buildCrash, memorial: buildMemorial };
-let modelsReady = false; const placeLoading = {};
+let modelsReady = false, laterClipsHere = false; const placeLoading = {};
 function buildPlace(id) {   /* the geometry only: quick, and enough for a title backdrop. People come later (populate). */
   if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P; P.keepOut = []; if (DECOR[id]) DECOR[id](P.group, P); declutter(P); if (__DEV__) P.snap = snapMeshes(P.group); if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0)) { o.castShadow = o.receiveShadow = true; } else if (o.isMesh && Array.isArray(o.material)) { o.castShadow = o.receiveShadow = true; } });
@@ -248,6 +252,7 @@ function spreadOut(P) {
   P.specs.extras = keep;
 }
 function ensurePlace(id) {   /* the place with its people: loads the bodies it needs */
+  if (!PL[id] && !placeLoading[id] && id !== CH_PLACE[0] && id !== 'kingston57' && !laterClipsHere) return (placeLoading[id] = laterClips(0).catch(() => {}).then(() => { laterClipsHere = true; delete placeLoading[id]; return ensurePlace(id); }));   /* a later place is laid out with its later clips in hand (the band, kneeling, torches: engine/laterclips.js); without them its people were placed for other poses (a man stood inside a box at the beach) */
   const P = buildPlace(id); if (P.populated) return Promise.resolve(P); if (placeLoading[id]) return placeLoading[id];
   return (placeLoading[id] = (async () => {
     P.specs.extras = P.specs.extras.filter((e) => Math.hypot(e.x - P.start.x, e.z - P.start.z) > 2.6 || e.seated);
@@ -321,7 +326,7 @@ function enterPlace(id, { keepPos = false, env } = {}) {
   for (const k of Object.keys(PL)) { const Q = PL[k]; Q.group.visible = k === id; for (const n of Q.npcs) { if (n.mark) n.mark.visible = false; n.m.visible = k === id && !n.hidden; } }
   setEnv(env || P.env); near = null; smoke.clear(); P.group.rotation.set(0, 0, 0);
   if (!keepPos) { state.x = P.start.x; state.z = P.start.z; state.yaw = P.start.yaw; state.pitch = 0; }
-  EYE = P.eye || 1.32; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false;
+  EYE = P.eye || 1.32; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false; updateLamp();
 }
 const smoke = makeSmoke(scene); const birds = makeBirds(scene, 7);
 function clampPos(x, z) {
@@ -333,9 +338,9 @@ function clampPos(x, z) {
   return [x, z];
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function tapPerson(cx, cy) {
-  if (!cur || busy || frozen) return null; ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  for (const n of P_().people) if (n.m && n.m.visible && Math.hypot(state.x - n.x, state.z - n.z) < 6 && ray.intersectObject(n.m, true).length > 0) return n; return null;
+function tapPerson(cx, cy) {   /* the shared choice (engine/tap.js): the person aimed at, the one the story needs now first. Kendal took the first person in its list whose body a ray touched, so in the night coach a tap on Gran often went to Lloyd (owner, 6 December 2026) */
+  if (!cur || busy || frozen) return null;
+  return pickPerson(camera, P_().people.filter((n) => n.m && n.m.visible).map((n) => ({ obj: n.m, data: n, h: 1.7 * n.m.scale.y * (isSeated(n.anim) ? 0.76 : 1) })), cx, cy, { near: [state.x, state.z], maxDist: 6, wanted: wantsTalk });
 }
 const faceTo = (m, want, dt, k = 5) => { let e = want - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); const lim = dt * 3.0; m.rotation.y += Math.max(-lim, Math.min(lim, e * Math.min(1, dt * k))); };   /* eased, and never faster than about 170 degrees a second (a person turns, not spins: ?test=motion) */
 const walkSpeed = (m, v = 1.1) => v * Math.sqrt(m.scale.y);   /* a small child has shorter legs: it walks slower than a grown-up, with quicker steps */
@@ -346,8 +351,9 @@ function npcTick(n, dt) {
   const m = n.m; if (!m || !m.visible) return; if (POSTER) { m.rotation.y = n.ry0; return; }
   if (n.amb) return;   /* engine/ambient.js moves this person */
   if ((n.react || n.call) && talkWith !== n) { n.reactT = (n.reactT ?? 4 + Math.random() * 6) - dt; if (n.reactT <= 0 && n.ctl.cur === n.ctl.base) { n.ctl.play(n.call ? 'Yell' : n.react[(Math.random() * n.react.length) | 0], true); n.reactT = (n.call ? 9 : 7) + Math.random() * 7; } }   /* a fixed person's odd gesture: the fireman's wave, Sister Louise calling out names */
-  const ac = n.ctl, d = Math.hypot(state.x - n.x, state.z - n.z), seated = isSeated(n.anim) || /^(Kneel|Comfort)/.test(n.anim || ''), isNear = !n.extra && !seated && ((d < 3.2 && !DEV_NOSTOP) || talkWith === n);
+  const ac = n.ctl, d = Math.hypot(state.x - n.x, state.z - n.z), seated = isSeated(n.anim) || !turnsToTalk(n.anim), isNear = !n.extra && !seated && ((d < 3.2 && !DEV_NOSTOP) || talkWith === n);   /* only a body that is down keeps its facing; a hand on Lloyd's shoulder no longer stops Gran turning to you (engine/gesture.js turnsToTalk) */
   if (n.fol) { followTick(n, dt, followWorld()); return; }   /* someone who comes with you (engine/follow.js): behind you and to one side, never in your way; the height belongs to groundFeet */
+  if (letsGoToTalk(n.anim) && !n.extra) { if (isNear && ac.cur === ac.base) ac.play(ac.get('Idle') ? 'Idle' : null); else if (!isNear && ac.cur !== ac.base && Math.abs(Math.atan2(Math.sin(n.ry0 - m.rotation.y), Math.cos(n.ry0 - m.rotation.y))) < 0.12) ac.play(null); }   /* a standing pair lets go while facing you, and takes up the pose again once turned back */
   if (!n.path) { if (isNear) faceTo(m, Math.atan2(state.x - n.x, state.z - n.z), dt); else if (!n.extra) faceTo(m, n.ry0, dt, 2); return; }
   if (isNear || n.wait > 0) { if (n.walking) { n.walking = false; ac.play(null); } if (isNear) faceTo(m, Math.atan2(state.x - n.x, state.z - n.z), dt); else { n.wait -= dt; if (n.wait <= 0) { n.walking = true; ac.play(n.sex === 'm' && !/^boy/.test(n.base) ? 'WalkM2' : 'Walk'); } } return; }
   if (!n.walking) { n.walking = true; ac.play(n.sex === 'm' && !/^boy/.test(n.base) ? 'WalkM2' : 'Walk'); }
@@ -436,8 +442,10 @@ const LOOK_SFX = {
   sash: () => { noiseHit(900, 1.5, 0.5, 0.06, 0, 0.1); noiseHit(260, 2, 0.15, 0.12, 0, 1.2); },
   station: () => { SFX.bell(880, 2, 0.4, 0.05); setTimeout(() => dogFar(0.5, 0.06), 1400); },
   night: () => { for (let i = 0; i < 6; i++) setTimeout(() => SFX.clack(0.6), i * 520); },
-  band: () => { [220, 277, 330, 440, 330, 277].forEach((f, i) => setTimeout(() => SFX.pluck(f, 0.06, 0.3), i * 180)); },
+  band: () => { [196, 247, 294, 392, 294, 392].forEach((f, i) => setTimeout(() => SFX.pluck(f, 0.05, 0.3), i * 120)); },   /* a strum in G, the key of the band's tune (music/mento-band.mp3) */
+  castle: () => { [0.3, 0.65, 1.0, 2.4, 2.75, 4.4, 4.75, 5.1].forEach((d) => noiseHit(320, 1.2, 0.07, 0.13, 0, d)); [1.4, 1.7].forEach((d) => noiseHit(1800, 0.7, 0.22, 0.05, 0, d)); },   /* pats of damp sand, and the spade digging the moat */
   board: () => [0.5, 1.3, 2.1].forEach((d) => tone(660, 660, 0.25, 'sine', 0.02, 0, d)),
+  lay: () => { noiseHit(1800, 0.5, 0.25, 0.03, 0, 1.6); setTimeout(() => SFX.churchBell(1), 2200); },   /* the soft rustle of the flowers on the stone, then the bell once */
   brush: () => { [0.2, 0.7, 1.2].forEach((d) => noiseHit(2400, 0.6, 0.3, 0.05, 0, d)); setTimeout(() => SFX.churchBell(1), 1900); },
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
@@ -445,7 +453,8 @@ const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
-if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK };
+if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, band: () => P_().npcs.filter((n) => n.m.userData.instrument).map((n) => { const m = n.m, it = m.userData.instrument, w = (b) => { const o = m.getObjectByName('mixamorig' + b); return o ? o.getWorldPosition(new THREE.Vector3()).toArray() : null; }; return { kind: it.userData.instrument, L: (() => { const list = []; const r = handInside(m, 'Left', it, { step: 1, list }); r.list = list.slice(0, 6); return r; })(), R: handInside(m, 'Right', it), gap: (() => { const i = {}; const g = armLegGap(m, undefined, undefined, i); return [g, i]; })(), box: it.userData.instrument === 'rumba' ? [handInside(m, 'Left', it, { arm: true }).n, handInside(m, 'Right', it, { arm: true }).n, it.userData.reachOut, it.userData.knees] : null, lh: w('LeftHand'), rh: w('RightHand'), head: w('Head'), pos: [m.position.x, m.position.y, m.position.z], ry: m.rotation.y }; }), cam: (p, l, fov) => { DEVCAM = p ? { p, l, fov } : null; }, heldCheck: (n) => auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick }), byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
+  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
@@ -472,7 +481,8 @@ const ALIAS = () => ({ abel: stage === 33 ? 'abel2' : 'abel', gran5: stage === 4
 const wantsTalk = (n) => !n.extra && !!STORY.marked(n.id);   /* only the step's story people move the story (engine/story.js) */
 function activate(t) { if (t.go) t.go(); else startTalk(t); }
 function startTalk(n) {
-  if (busy || frozen) return; const id = ALIAS()[n.id] || n.id, r = STORY.talk(n.id) || { kind: 'flavour', line: null };
+  if (busy || frozen) return; if (n.id === 'waterboy') { const a = P_().actions.find((x) => x.id === 'water'); if (a && a.on()) a.go(); return; }   /* he has no talk: tap him to take his bucket */
+  const id = ALIAS()[n.id] || n.id, r = STORY.talk(n.id) || { kind: 'flavour', line: null };
   talkFull = r.kind === 'story';
   if (talkFull || (r.kind === 'meet' && TALK[id])) lines = [...TALK[id](story)];   /* a story talk, or a flavour person's one full talk (meet) */
   else { const later = r.line ? [r.line] : (LATER[id] || LATER[n.id] || (() => ['...']))(flavourArg()); const l = r.line || later[n.heard++ % later.length]; lines = [{ who: n.who, text: typeof l === 'string' ? l : l.text }]; }
@@ -481,7 +491,7 @@ function startTalk(n) {
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
 function openConvo(ls, onEnd, n) { document.body.classList.add('talking'); busy = true; talkWith = n || null; if (n) TC.begin(); lines = ls; convoEnd = onEnd; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; $('hint').hidden = true; $('toast').hidden = true; showLine(); }
 function showLine() {
-  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.give === 'lamp') { story.lamp = true; saveGame(); toast('Mass Ezra gives you his lamp.'); updateLamp(); }
+  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.give === 'lamp') { story.lamp = true; saveGame(); toast('Mass Ezra gives you his lamp.'); updateLamp(); } if (s.give === 'hamper') giveHamper(talkWith);
   $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me);
   SV.line(s.who, s.text, me);   /* the character's recorded line (engine/storyvoice.js) */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
@@ -505,6 +515,7 @@ $('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick
 const flavourArg = () => ({ ...story, stage, got: STORY.got });
 const OUTRO = {   /* a step whose last task ends in a short conversation or a scene before the next step begins */
   11: (s) => { SFX.snort(); convo(TALK.muleDone(story), () => setStage(s), byId('dudley')); },
+  30: (s) => trainArrives(s),   /* the people on the platform have all spoken: the train comes in and is coupled to the waiting wagons */
   34: (s) => convo(TALK.abel3(story), () => setStage(s), byId('abel')),
   52: () => (CR.choice === 'skip' ? crashSkip() : crashRun()),
   61: (s) => convo(TALK.nurse(story), () => setStage(s), byId('nurse')),
@@ -533,8 +544,33 @@ function meetPeople(P) {   /* this place's people into the story's tables: their
     if (!o.flavour[id]) o.flavour[id] = () => (LATER[ALIAS()[id] || id] || LATER[id] || (() => []))(flavourArg());
     if (['lady', 'guard', 'pearl', 'boyRide'].includes(id) && TALK[id] && !o.meet[id]) o.meet[id] = () => TALK[id](story); }
 }
-function updateLamp() { const on = !!story.lamp && stage >= 40 && stage < 66 && cur !== 'memorial'; handLamp.intensity = on && cur === 'crash' ? 3.6 : 0; lampMesh.visible = on; }   /* Mass Ezra's lamp is in your right hand from the moment he gives it; it is lit at Kendal */
-const lampMesh = lantern(); lampMesh.scale.setScalar(1.0); lampMesh.position.set(0.36, -0.42, -0.62); lampMesh.visible = false; camera.add(lampMesh);
+/* Mass Ezra's lamp is yours from the moment he gives it, but you only hold it up where it belongs: after dark (the evening train, the night at Kendal).
+   In every day place (Kingston in the morning, the day ride, the beach) it is put away (owner, 6 December 2026: "I am now in Montego Bay, at the sea, with a lamp??").
+   The rule is the light itself, so no day place can show it: the sun is weak at dusk, night and dawn (1.1 and under) and strong by day (1.7 and over, golden hour too). */
+const isDark = (e) => !!e && e.sun[1] < 1.5;
+const lampOn = () => !!story.lamp && stage >= 40 && stage < 66 && cur !== 'memorial' && isDark(envNow);
+function updateLamp() { const on = lampOn(); handLamp.intensity = on && cur === 'crash' ? 3.6 : 0; lampMesh.visible = on; }   /* it is lit at Kendal */
+const LAMP_HOME = [0.36, -0.42, -0.62]; const lampMesh = lantern(); lampMesh.scale.setScalar(1.0); lampMesh.position.set(...LAMP_HOME); lampMesh.visible = false; camera.add(lampMesh);
+
+/* Gran's hamper (owner, 6 December 2026: "Gran tells me to hold the hamper but I don't get the hamper, and Gran still holds it"). Her line hands it over: it leaves
+   her hand (the grip is let go and her arm hangs as her idle has it), you carry it in your left hand along the platform, and in the coach you set it down by her
+   seat. One hamper, always in one place: her hand, your hand, or the floor of the coach. */
+const theHamper = hamper(); theHamper.name = 'the hamper'; theHamper.userData.noBatch = true;
+function emptyHand(n, label) {   /* a person lets go of what they hold: the item leaves the hand, the grip is let go, the arm is spread like any standing arm */
+  const m = n && n.m, h = m && (m.userData.held || []).find((x) => x.label === label), g = h && (m.userData.grips || []).find((q) => q.wrap && q.wrap === h.obj.parent), hand = g && g.wrap.parent; if (!g || !hand) return;
+  hand.remove(g.wrap); m.userData.grips = m.userData.grips.filter((q) => q !== g); m.userData.held = m.userData.held.filter((x) => x !== h); spreadArms(m, /^(woman|girl|guide)/.test(n.base || '') ? 0.15 : 0.05);
+  (m.userData.emptied = m.userData.emptied || {})[label] = { g, h, hand, sp: m.userData.grips.find((q) => q.arm === g.arm) };
+}
+function refillHand(n, label) { const m = n && n.m, e = m && m.userData.emptied && m.userData.emptied[label]; if (!e) return; if (e.sp) m.userData.grips = m.userData.grips.filter((q) => q !== e.sp); e.hand.add(e.g.wrap); m.userData.grips.push(e.g); m.userData.held.push(e.h); delete m.userData.emptied[label]; }
+function giveHamper(n) { story.hamper = true; saveGame(); emptyHand(n || byId('gran'), 'hamper'); HAND.carry(theHamper, { yaw: 0.25, weight: 0.5 }); toast('Gran gives you the hamper. Carry it carefully.'); }
+const HAMPER_SPOT = [0.68, -0.55, 0];   /* on the coach floor in front of Gran's bench, under the empty aisle seat beside her, off the aisle (it stood at z -0.18, in the aisle, and you walked through it: owner, 6 December 2026). The rows are 1.42 m apart, her row at x 1.48 */
+function setHamperDown(quiet) { const C = PL.coach; if (!C) return; const [x, z, ry] = HAMPER_SPOT; HAND.place(theHamper, { parent: C.group, at: [x, 0, z], ry, sound: !quiet }); }
+function syncHamper(st) {   /* Gran's until her talk, yours on the platform, on the coach floor from the ride on: a saved game and a replay of the chapter put it right */
+  const gran = byId('gran'), talked = st > 40 || !!(savedFlow && savedFlow.stage === st && savedFlow.got && savedFlow.got.gran);
+  if (st >= 42 && st < 60) { story.hamper = true; emptyHand(gran, 'hamper'); if (cur === 'coach') setHamperDown(true); else ensurePlace('coach').then(() => setHamperDown(true)); }
+  else if (st >= 40 && st < 42 && talked) { story.hamper = true; emptyHand(gran, 'hamper'); if (HAND.holding() !== theHamper) HAND.carry(theHamper, { yaw: 0.25, sound: false }); }
+  else if (st === 40) { story.hamper = false; if (HAND.holding() === theHamper) HAND.drop(); theHamper.removeFromParent(); refillHand(gran, 'hamper'); }
+}
 
 /* ---------- chapters, stages and the story machine ---------- */
 const CH_PLACE = ['road', 'station45', 'hill', 'kingston57', 'coach', 'crash', 'memorial'], CH_FIRST = [10, 20, 30, 40, 50, 60, 70], DONE = [14, 25, 35, 45, 53, 67, 74];
@@ -542,10 +578,10 @@ const PRELOAD = { 1: ['ride45'], 3: ['coach', 'beach'], 4: ['crash'], 5: [] };
 /* engine/preload.js: the player is not moving while a panel, a card or the chapter title is up, or on the title screen; heavy loading waits for those moments */
 setQuiet(() => !state.started || panelsOpen() || fading);
 const usedIn = (i) => (i in CH_PLACE ? [CH_PLACE[i], ...Object.keys(STEPS).map(Number).filter((s) => chapterOf(s) === i).map(placeOfStage)] : []);   /* every place a chapter goes to, the ride and the beach as well */
-const PLACES_KEEP = placeKeeper({ places: PL, ensure: ensurePlace, renderer, camera, scene, current: () => cur });   /* engine/preload.js: places readied in quiet moments, places left behind give back their graphics memory, the background load */
+const PLACES_KEEP = placeKeeper({ places: PL, ensure: ensurePlace, renderer, camera, scene, current: () => cur, forget: (id) => { delete PL[id]; delete placeLoading[id]; } });   /* forget: a place unloaded by drop() leaves the table, and is built again if the player goes back (engine/preload.js unload) */   /* engine/preload.js: places readied in quiet moments, places left behind give back their graphics memory, the background load */
 function readyNext(i) { PLACES_KEEP.ready([...(PRELOAD[i] || []), ...usedIn(i), ...usedIn(i + 1)]); }   /* the places this chapter and the next go to, built, peopled and compiled before they are needed */
-function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...usedIn(i + 1), ...(PRELOAD[i] || [])]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
-const SAFE = { 23: 22, 23.5: 22, 23.6: 22, 24: 22, 32: 31, 42: 41, 51: 50, 52: 50, 53: 50, 63: 62, 64: 62, 65: 62, 67: 66 };   /* a saved game never resumes in the middle of a scripted scene */
+function tidyPlaces(i) { const keep = [...usedIn(i), ...usedIn(i + 1), ...(PRELOAD[i] || [])]; PLACES_KEEP.tidy(keep); PLACES_KEEP.drop(keep); }   /* every other place is unloaded completely (7 December 2026): kept built, every place visited stayed in memory and an iPhone ran out late in the story */   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
+const SAFE = { 72.5: 72, 23: 22, 23.5: 22, 23.6: 22, 24: 22, 42: 41, 51: 50, 52: 50, 53: 50, 63: 62, 64: 62, 65: 62, 67: 66 };   /* a saved game never resumes in the middle of a scripted scene */
 const chapterOf = (s) => Math.max(0, Math.min(6, Math.floor(s / 10) - 1));
 const ON = {}, TICKS = [];   /* ON[stage]: what happens when a stage begins. TICKS: per-frame jobs from tween(). */
 let hasLoaded = false;
@@ -569,12 +605,12 @@ function showPlace(text) { const el = $('place'); el.textContent = text || CHAPT
 function resetTransient() { LOOK.cancel(); endSceneWarning(); hideCrashSkip?.(); hideStorySkip?.(); CR.on = false; HOLD.on = false;   /* leave anything running: scripted scenes, a ride, the crash, the camera director */
   for (const k of Object.keys(PL)) for (const n of PL[k].npcs || []) if (n.fol) stopFollow(n);   /* nobody keeps following you into another chapter */
   EP++; RIDE.on = false; RIDE.v = RIDE.target = 0; endCut(); frozen = false; moveLock = false; bars(false); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdwrap').hidden = true; flash(0, 0); $('vig').style.opacity = 0; FX.shake = 0; FX.roll = 0; FX.tilt = 0; RING = 0; HUSH = false; CRBEDS = {};
-  SFX.mento(false); SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); if (cur && PL[cur]) PL[cur].group.rotation.set(0, 0, 0); sitting = false; document.body.classList.remove('flashing');
+  BAND.level(0); SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); if (cur && PL[cur]) PL[cur].group.rotation.set(0, 0, 0); sitting = false; document.body.classList.remove('flashing');
 }
 let moveLock = false, RING = 0, HUSH = false, CRBEDS = {};
 async function beginChapter(i, st) {
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i]; hideCard(); closeJournal(); closeChapters(); $('dialogue').hidden = true; busy = false; talkWith = null;
-  if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); await ensurePlace(CH_PLACE[i]); if (i === 3 && st >= 43) await ensurePlace('beach'); for (const id of PRELOAD[i] || []) ensurePlace(id);
+  if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); if (i > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips (engine/anim.js) */ await ensurePlace(CH_PLACE[i]); if (i === 3 && st >= 43) await ensurePlace('beach'); for (const id of PRELOAD[i] || []) ensurePlace(id);
   chapterFade(C.title, C.sub, () => startScene(i, st));
 }
 function startScene(i, st) {
@@ -586,10 +622,12 @@ function startScene(i, st) {
   state.started = true; setStage(st); updateLamp(); showPlace();
   tidyPlaces(i); readyNext(i);
   if (i === 1) setTimeout(() => { if (ep === EP) { SFX.fanfare(); SFX.stationGong(); } }, 900 * TS);
-  if (i === 2) { const late = st >= 33; P.train.visible = late; P.train.position.x = late ? 0 : 90; resetBunches(P); if (st >= 32) { P.bunches.slice(0, 4).forEach((b) => { b.visible = false; }); P.inWagon.forEach((b) => { b.visible = true; }); } }   /* resuming after the train came in */
+  if (i === 2) { const late = st >= 31; P.train.visible = late; P.train.position.x = late ? P.stopX : 90; resetBunches(P); if (st >= 33) { P.bunches.slice(0, 4).forEach((b) => { b.visible = false; }); P.inWagon.forEach((b) => { b.visible = true; }); } }   /* resuming after the train came in and was coupled (stage 31 on), and after the bananas were loaded (33 on) */
+  if (i === 3 || i === 4) syncHamper(st);
   if (savedFlow && savedFlow.stage === st) STORY.restore(savedFlow); savedFlow = null;   /* a saved game: the step's progress and what it changed in the scene */
+  if (i === 5) crashMorning(P, st >= 66);   /* the night's crowd, or the thinned crowd of the morning after */
   if (i === 5 && st >= 66) { setEnv(ENV.morning); for (const L of P.lights) L.userData.k = 0.1; P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false; }   /* resuming after the night */
-  if (i === 3) { SFX.mento(false); }
+  if (i === 3) { BAND.level(0); }
 }
 function chaptersOpen(i) { return i === 0 || best >= DONE[i - 1]; }
 let teacherMode=false;try{teacherMode=localStorage.getItem('kendal-teacher')==='1';}catch{}
@@ -622,7 +660,7 @@ async function transition(id, opts = {}) {   /* fade to black, change place, fad
 
 /* ---------- trains: rides (scenery scrolls past the windows), smoke, sound ---------- */
 const RIDE = { on: false, v: 0, target: 0, accel: 0.6, kind: 'diesel', dist: 0, clackT: 0, chuffT: 0 };
-function setRigTheme(P, theme) { if (!P.rig || P.rig.theme === theme) return; const old = P.rig.group; const r = makeRig(theme); r.group.position.copy(old.position); P.group.remove(old); P.group.add(r.group); P.rig = r; }
+function setRigTheme(P, theme) { if (!P.rig || P.rig.theme === theme) return; const old = P.rig.group, st = theme !== 'station' && stage === 42 && P.rig.station && P.rig.station.parent ? P.rig.station : null; const r = makeRig(theme); r.group.position.copy(old.position); P.group.remove(old); P.group.add(r.group); if (st) r.adopt(st); P.rig = r; }   /* Kingston's platform, if it is still by the window, goes on sliding away */
 function rideTick(dt, t) {
   if (!RIDE.on) return; const P = P_(); if (!P || !P.rig) return; const v = (RIDE.v += (RIDE.target - RIDE.v) * Math.min(1, dt * RIDE.accel)); if (Math.abs(RIDE.target - v) < 0.03) RIDE.v = RIDE.target;
   RIDE.dist += v * dt; P.rig.update(dt, v); if (P.wheels) for (const o of P.wheels) o.w.rotation.z -= v * dt / o.r;
@@ -644,7 +682,7 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
   station45: (P) => [
     { id: 'engine', need: 'engine', label: 'Look at the engine', x: P.spots.engine[0], z: P.spots.engine[1], r: 3.4, on: () => STORY.needs('engine'), go: () => lookEngine(P) },
     { id: 'board', need: 'board', label: 'Climb aboard', x: P.spots.board[0], z: P.spots.board[1], r: 3.2, on: () => STORY.needs('board'), go: () => STORY.done('board') } ],
-  ride45: (P) => [{ id: 'water', need: 'water', label: 'Pass the water bucket', x: P.spots.water[0], z: P.spots.water[1], r: 2.6, on: () => STORY.needs('water') && !RIDE45.busy, go: () => passBucket(P) }],
+  ride45: (P) => [{ id: 'water', need: 'water', label: "Take the water boy's bucket", x: P.spots.water[0], z: P.spots.water[1], r: 2.6, on: () => STORY.needs('water') && !RIDE45.busy, go: () => passBucket(P) }],
   hill: (P) => [
     { id: 'pile', need: 'bunch', label: 'Pick up a bunch of bananas', x: P.spots.pile[0], z: P.spots.pile[1], r: 2.8, on: () => STORY.needs('bunch') && !HAND.holding(), go: () => { const b = P.bunches.find((q) => q.parent === P.pile); if (!b) return; HAND.carry(b, { ...BUNCH_CARRY, weight: 0.8 });   /* the engine's pick-up sound, heavy (engine/story.js createCarry) */ toast('You lift a heavy bunch. Now to the wagon.'); } },
     { id: 'wagon', need: 'bunch', label: 'Put the bunch in the wagon', x: P.spots.wagon[0], z: P.spots.wagon[1], r: 2.8, on: () => STORY.needs('bunch') && !!HAND.holding(), go: () => { const n = STORY.got.bunch || 0, w = P.inWagon[n], b = HAND.holding(); HAND.place(b, { parent: P.group, at: [w.position.x, w.position.y, w.position.z], ry: w.rotation.y }); b.rotation.set(0, w.rotation.y, PI / 2); uiSound('goal'); STORY.done('bunch'); } },
@@ -654,10 +692,10 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
     ...P.spots.windows.map((w, i) => ({ id: 'w' + i, need: 'w' + i, label: 'Look out of the window', x: w[0], z: w[1], r: 1.6, on: () => STORY.needs('w' + i), go: () => lookWindow(P, i, w) })),
     { id: 'seat', need: 'seat', label: 'Sit down with Gran', x: P.spots.seat[0], z: P.spots.seat[1], r: 1.5, on: () => STORY.needs('seat') && !CR.on, go: () => { sitting = true; crashIntro(); } } ],
   beach: (P) => {
-    const done = () => { P.done = P.done || {}; return P.done; }, fun = (k) => { done()[k] = true; story.beachDone = Object.keys(done()).filter((id) => done()[id] === true); uiSound('goal'); story.beach = story.beach || k; STORY.done('fun'); saveGame(); };
+    const done = () => { P.done = P.done || {}; return P.done; }, fun = (k) => { done()[k] = true; story.beachDone = Object.keys(done()).filter((id) => done()[id] === true); BEACH_DONE.clear(); story.beachDone.forEach((id) => BEACH_DONE.add(id)); if (story.beachDone.length === 1) setTimeout(() => toast(beachGoal()), 1600); uiSound('goal'); story.beach = story.beach || k; STORY.done('fun'); saveGame(); };
     return [
       { id: 'sea', need: 'fun', label: 'Splash in the sea', x: P.spots.sea[0], z: P.spots.sea[1], r: 2.6, on: () => STORY.needs('fun') && !done().splash, go: () => { stepSound('water'); setTimeout(() => stepSound('water'), 300); splash(P); toast('Splash! The water is warm.'); fun('splash'); } },
-      { id: 'castle', need: 'fun', label: 'Build a sandcastle', x: P.spots.castle[0], z: P.spots.castle[1], r: 2.6, on: () => STORY.needs('fun') && !done().castle, go: () => { ctr.cp = (ctr.cp || 0) + 1; const m = P.castle.userData.mound; m.scale.setScalar(0.01 + ctr.cp / 3); uiSound('tap'); toast(ctr.cp < 3 ? 'Pat the sand... ' + ctr.cp + ' of 3' : 'A sandcastle!'); if (ctr.cp >= 3) { done().castle = true; fun('castle'); } } },
+      { id: 'castle', need: 'fun', label: 'Build a sandcastle', x: P.spots.castle[0], z: P.spots.castle[1], r: 2.6, on: () => STORY.needs('fun') && !done().castle && !P.building, go: () => lookCastle(P, () => fun('castle')) },   /* one close look: the castle rises piece by piece as you pat, dig and tip the bucket (was three taps on a growing cone) */
       { id: 'band', need: 'fun', label: 'Listen to the band', x: P.spots.band[0], z: P.spots.band[1], r: 3.4, on: () => STORY.needs('fun') && !done().band, go: () => lookBand(P, () => fun('band')) } ];   /* you sit down on the sand to listen */
   },
   crash: (P) => [
@@ -668,12 +706,14 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
   memorial: (P) => [
     { id: 'sb', need: 'sb', label: 'Read the storyboard', x: P.spots.board[0], z: P.spots.board[1], r: 2.8, on: () => STORY.needs('sb'), go: () => lookBoard(P) },
     { id: 'mn', need: 'mn', label: 'Read the monument', x: P.spots.wall[0], z: P.spots.wall[1], r: 3.0, on: () => STORY.needs('mn'), go: () => lookMonument(P) },
-    { id: 'flower', need: 'flower', label: 'Leave a flower', x: P.spots.flower[0], z: P.spots.flower[1], r: 2.8, on: () => STORY.needs('flower'), go: () => leaveFlower() } ],
+    { id: 'take', need: 'take', label: 'Take a flower', x: P.spots.basket[0], z: P.spots.basket[1], r: 2.4, on: () => STORY.needs('take') && !HAND.holding(), go: () => takeFlower(P) },
+    { id: 'flower', need: 'flower', label: 'Lay your flower', x: P.spots.flower[0], z: P.spots.flower[1], r: 2.6, on: () => STORY.needs('flower') && !!HAND.holding(), go: () => leaveFlower(P) } ],
 };
 /* what each look moves, from 0 (as found) to 1 (changed): P.reveal[id](k), so ?test=audit can check both states (engine/audit-reveal.js) */
 const REVEALS = {
   hill: (P) => Object.fromEntries(P.levers.map((L, i) => { L.userData.fixed = true; return ['b' + i, (k) => { k = +k; const u = L.userData, f = Math.min(1, k * 1.5); u.handle.rotation.z = u.up + (u.down - u.up) * f * f; u.pin.visible = k > 0.7; u.tag.visible = k > 0.8; }]; })),   /* the lever on its pivot, held from the side against its guard */
   coach: (P) => Object.fromEntries(P.sashes.map((sh, i) => { sh.userData.fixed = true; return ['w' + i, (k) => { sh.position.y = -0.86 * Math.min(1, +k * 1.6); }]; })),   /* the sash slides down in its frame, into the wall */
+  beach: (P) => ({ castle: (k) => P.castle.userData.grow(+k) }),   /* the sandcastle rises from the sand in three parts */
   memorial: (P) => ({ mn: (k) => P.leaves.forEach((l, j) => { const t = Math.max(0, Math.min(1, +k * 1.8 - j * 0.25)), h = l.userData.home; l.position.set(h.x + t * 0.25 * (j % 2 ? 1 : -1), h.y + (0.062 - h.y) * t + Math.sin(t * PI) * 0.12, h.z + t * 0.9); l.rotation.z = j + t * 3; }) }),   /* the leaves brushed off the step land on the paving (its top is at 6 cm) */
 };
 /* the looks of each place: what the camera frames, what moves, and the words (the card keeps only what the picture cannot say) */
@@ -699,32 +739,42 @@ async function lookWindow(P, i, w) {   /* you let the window down by its strap a
 }
 async function lookBand(P, done) {   /* you sit down on the sand to listen; the players strike up */
   const ep = EP, [bx, bz] = P.bandPos; unlock('mento');
-  await LOOK.look({ id: 'band', at: [14.2, 1.0, 3.6], dist: 4.6, lift: 0.25, fov: 44, act: 3.6, sound: 'band', lines: ['A mento band! Banjo, guitar and a rumba box.', 'Gran taps her foot in the sand.'],
+  await LOOK.look({ id: 'band', at: [14.2, 1.0, 3.6], dist: 4.6, lift: 0.25, fov: 44, act: 3.6, sound: 'band', lines: ['A mento band! Banjo, guitar and a rumba box.'],
     reveal: () => {} }); if (ep !== EP) return;   /* the players are already playing their clips (life.js): the guitar, the banjo and the rumba box */
   sitting = true; state.yaw = Math.atan2(-(14.2 - state.x), -(3.6 - state.z)); state.pitch = -0.05; await LOOK.back(); done();
 }
-async function lookBoard(P) {   /* each line of the board lights as you read it */
-  const ep = EP; await LOOK.look({ id: 'sb', view: { p: [-8, 1.65, -1.1], look: [-8, 1.62, -3.92], fov: 40 }, push: 0.06, act: 6.6, line: 2.2, sound: 'board', lines: ['A church excursion train came home from the sea.', 'It ran downhill and left the rails here, near Kendal.', 'Hundreds of people from Kendal came to help.'],
-    reveal: (k) => P.boardLit(k) }); if (ep !== EP) return;
-  card('The storyboard', ['Close to 200 people died.'], [{ t: 'Close', go: async () => { hideCard(); await LOOK.back(); STORY.done('sb'); } }]);
+async function lookCastle(P, done) {   /* the camera kneels by the bucket and spade; the base and moat, the towers, then the walls and flag rise from the sand (places2.js sandcastle) */
+  const ep = EP, c = P.castle, at = c.position; P.building = true;
+  await LOOK.look({ id: 'castle', view: { p: [at.x + 1.35, 1.3, at.z + 2.15], look: [at.x - 0.05, 0.2, at.z], fov: 46 }, act: 6.0, line: 2.2, sound: 'castle', lines: ['Pat the sand flat. Dig a moat round it.', 'Fill the bucket, tip it out: a tower!', 'Walls, a door and a little flag.'],
+    reveal: (k) => P.reveal.castle(k) }); P.building = false; if (ep !== EP) return;
+  P.reveal.castle(1); await LOOK.back(); done();
 }
-async function lookMonument(P) {   /* you brush the dry leaves off the step and read the plaque */
-  const ep = EP; await LOOK.look({ id: 'mn', view: { p: [4.2, 1.25, -5.3], look: [4.0, 0.75, -9.2], fov: 42 }, act: 3.4, sound: 'brush', lines: ['You brush the leaves from the stone.', 'Kendal, 1 September 1957. We remember them.'],
+async function lookBoard(P) {   /* each line of the board lights as you read it */
+  const ep = EP; await LOOK.look({ id: 'sb', view: { p: [-8, 1.65, -1.1], look: [-8, 1.62, -3.92], fov: 40 }, push: 0.06, act: 6.6, line: 2.2, sound: 'board', lines: ['A church excursion train came home from the sea.', 'It ran downhill and left the rails here, near Kendal.', 'Hundreds of people from Kendal came to help.', 'Close to 200 people died.'],
+    reveal: (k) => P.boardLit(k) }); if (ep !== EP) return;
+  await LOOK.back(); uiSound('goal'); STORY.done('sb');   /* no pop-up card: the lines are read aloud in the look (owner, 6 December 2026: "this captured screen isn't necessary") */
+}
+async function lookMonument(P) {   /* the camera starts close on the top of the main panel (its title), then moves down it to the Chi-Rho and the last words; you brush the dry leaves off the chips at its foot.
+     The words are the monument's own (monument.js, from the owner's photographs, 6 December 2026). No pop-up card. */
+  const ep = EP, [mx, mz] = P.monument.main;
+  await LOOK.look({ id: 'mn', first: { p: [mx, 2.3, mz + 1.9], look: [mx, 2.25, mz], fov: 40, hold: 2.6, share: 0.3 }, view: { p: [mx, 1.15, mz + 2.0], look: [mx, 0.95, mz], fov: 48 }, push: 0.08, act: 3.4, sound: 'brush',
+    lines: ['It remembers 177 precious souls, lost here in 1957.', 'And the unknown, whose names nobody knows.', 'It also remembers the people who survived.', 'Their names go all round the walls.'],
     reveal: (k) => P.reveal.mn(k) }); if (ep !== EP) return;
-  card('The monument', ['We do not know its real words, so these are our own.'], [{ t: 'Close', go: async () => { hideCard(); await LOOK.back(); STORY.done('mn'); } }]);
+  await LOOK.back(); uiSound('goal'); STORY.done('mn');
 }
 const RIDE45 = { busy: false };
 /* the 1845 water stop: the water boy hands you the bucket, you pass it on to the next passenger along the carriage */
-function passBucket(P) {
-  const k = STORY.got.water || 0, spot = [[0.5, 0.12], [-1.2, -0.12], [1.5, 0.05]][k % 3];   /* in the aisle: the benches' fronts are at z = +-0.65 (owner, 21 Nov 2026: the bucket was in the bench) */ RIDE45.busy = true; HAND.carry(rideBucket, { yaw: 0.2 }); stepSound('water');
-  setTimeout(() => { HAND.place(rideBucket, { parent: P.group, at: [spot[0], 0.17, spot[1]], ry: k }); uiSound('goal'); RIDE45.busy = false; STORY.done('water'); }, 900 * TS);
+function passBucket(P) {   /* the water boy lifts his full bucket across to you and you pass it on, down the carriage; his hand is empty a moment, then he lifts the next one */
+  const k = STORY.got.water || 0, spot = [[0.5, 0.12], [-1.2, -0.12], [1.5, 0.05]][k % 3], held = ((byId('waterboy') || {}).m || { userData: {} }).userData.held, his = held && held[0];   /* in the aisle: the benches' fronts are at z = +-0.65 (owner, 21 Nov 2026: the bucket was in the bench) */
+  RIDE45.busy = true; if (his) his.obj.visible = false; HAND.carry(rideBucket, { yaw: 0.2 }); stepSound('water'); toast(['The water boy hands you a full bucket. Pass it on!', 'Here is another. Pass it on!', 'The last one. Pass it on!'][k % 3]);
+  setTimeout(() => { HAND.place(rideBucket, { parent: P.group, at: [spot[0], 0.17, spot[1]], ry: k }); uiSound('goal'); RIDE45.busy = false; if (his) his.obj.visible = true; STORY.done('water'); }, 900 * TS);
 }
 /* a splash in the sea: spray thrown up in front of you */
 function splash(P) { const f = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw)); for (let i = 0; i < 14; i++) { const w = new THREE.Vector3(state.x + f.x * 1.4 + (Math.random() - 0.5) * 0.8, 0.05, state.z + f.z * 1.4 + (Math.random() - 0.5) * 0.8); smoke.emit(w, new THREE.Vector3((Math.random() - 0.5) * 1.2, 1.6 + Math.random() * 1.6, (Math.random() - 0.5) * 1.2), { size: 0.25, grow: 0.9, life: 1.1, color: 0xf4fbff, opacity: 0.85 }); } }
 /* the visible change for each task (engine/story.js shows). restoring: a saved game puts the scene back as it was. */
 function registerShows() {
-  STORY.shows('mule', (n, of, restoring) => { if (!restoring) return; const P = PL.road; if (!P) return; for (let i = 0; i < n; i++) { const it = P.goods[i], mu = P.mule; mu.attach(it); it.position.set(...mu.userData.slots[i]); it.rotation.set(0, i * 1.4, 0); it.scale.setScalar(i === 2 ? 0.9 : 0.8); mu.userData.dip = (i + 1) / 3; } });   /* the goods fly onto the mule in loadItem */
-  for (const id of ['engine', 'board', 'board57', 'w0', 'w1', 'sb', 'mn', 'calling', 'lamp', 'flower', 'seat']) STORY.shows(id, () => {});   /* each of these changes the scene itself: a card, a ride, the view turning, Dawn going to Sister Louise, the lamp held high, the flower */
+  STORY.shows('mule', (n, of, restoring) => { if (!restoring) return; const P = PL.road; if (!P) return; for (let i = 0; i < n; i++) { const it = P.goods[i], mu = P.mule; unwall(P.walls, it.userData.wall); (mu.userData.back || mu).attach(it); it.position.set(...mu.userData.slots[i]); it.rotation.set(0, i * mu.userData.fit.slotSpin, 0); it.scale.setScalar(mu.userData.fit.slotScale[i]); mu.userData.dip = (i + 1) / 3; } });   /* the goods fly onto the mule in loadItem */
+  for (const id of ['engine', 'board', 'board57', 'w0', 'w1', 'sb', 'mn', 'calling', 'lamp', 'take', 'flower', 'seat']) STORY.shows(id, () => {});   /* each of these changes the scene itself: a card, a ride, the view turning, Dawn going to Sister Louise, the lamp held high, the flower */
   STORY.shows('water', (n, of, restoring) => { if (!restoring || cur !== 'crash') return; const P = PL.crash; for (let i = 0; i < n; i++) { const b = P.buckets[i]; b.userData.given = true; P.group.add(b); b.position.set(-3.75 + i * 0.42, 0, 9.55 + i * 0.1); } });
   STORY.shows('bunch', (n, of, restoring) => { if (!restoring) return; const P = PL.hill; resetBunches(P); for (let i = 0; i < n; i++) { const b = P.bunches[i], w = P.inWagon[i]; P.group.add(b); b.position.copy(w.position); b.rotation.set(0, w.rotation.y, PI / 2); } });
   for (let i = 0; i < 3; i++) STORY.shows('b' + i, (n, of, restoring) => { const L = PL.hill && PL.hill.levers && PL.hill.levers[i]; if (L) { L.userData.handle.rotation.z = n ? L.userData.down : L.userData.up; L.userData.tag.visible = !!n; L.userData.pin.visible = !!n; } });   /* the brake handle is pulled down and a white tag hung on it */
@@ -734,12 +784,12 @@ function resetBunches(P) { if (!P) return; for (const b of P.bunches) { const h 
 
 /* ---------- chapter 1: carrying a load to the mule. The item flies in an arc to the mule's pack, the mule sinks a little under the weight. ---------- */
 function loadItem(P, item, n) {
-  const mu = P.mule, slot = mu.userData.slots[n], from = item.position.clone(), to = new THREE.Vector3(...slot); mu.localToWorld(to); P.group.worldToLocal(to); const ep = EP;
-  uiSound('tap'); const done = tween(0.9, (k) => { const e = ease(k); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(k * PI) * 1.1; item.rotation.y += 0.04; });
-  return done.then((ok) => { if (!ok || ep !== EP) return; mu.attach(item); item.position.set(...slot); item.rotation.set(0, n * 1.4, 0); item.scale.setScalar(n === 2 ? 0.9 : 0.8); mu.userData.dip = (n + 1) / 3; SFX.settle(); setTimeout(() => SFX.snort(), 350 * TS);
+  const mu = P.mule, slot = mu.userData.slots[n], from = item.position.clone(), to = new THREE.Vector3(...slot); (mu.userData.back || mu).localToWorld(to); P.group.worldToLocal(to); const ep = EP;
+  unwall(P.walls, item.userData.wall);   /* it leaves the mat: its walking wall goes with it (places1.js) */ uiSound('tap'); const done = tween(0.9, (k) => { const e = ease(k); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(k * PI) * 1.1; item.rotation.y += 0.04; });
+  return done.then((ok) => { if (!ok || ep !== EP) return; (mu.userData.back || mu).attach(item); item.position.set(...slot); item.rotation.set(0, n * mu.userData.fit.slotSpin, 0); item.scale.setScalar(mu.userData.fit.slotScale[n]); mu.userData.dip = (n + 1) / 3; SFX.settle(); setTimeout(() => SFX.snort(), 350 * TS);
     for (let i = 0; i < 5; i++) { const w = new THREE.Vector3(mu.position.x + (Math.random() - 0.5) * 1.4, 0.15, mu.position.z + (Math.random() - 0.5) * 1.0); smoke.emit(w, new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.3, (Math.random() - 0.5) * 0.4), { size: 0.5, grow: 1.4, life: 1.4, color: 0xc9a878, opacity: 0.35 }); } });
 }
-function resetMule(P) { const mu = P.mule; for (const it of P.goods) { if (it.parent !== P.group) P.group.attach(it); it.position.copy(it.userData.home); it.scale.setScalar(1); } mu.userData.dip = 0; P.loading = false; }
+function resetMule(P) { const mu = P.mule; for (const it of P.goods) { if (it.parent !== P.group) P.group.attach(it); it.position.copy(it.userData.home); it.scale.setScalar(1); if (it.userData.wall && !P.walls.includes(it.userData.wall)) P.walls.push(it.userData.wall); } mu.userData.dip = 0; P.loading = false; }
 
 let hideStorySkip;
 function storyScene(finish, what) {   /* what: the scene's caption lines, shown on the What happened card if it is skipped */
@@ -755,7 +805,7 @@ ON[23] = async () => {
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
   }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
-  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }]])) finish();
+  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
 };
 async function resumeFirstTrain() {
   if (!(await waitFor(() => stage === 23.6))) return;
@@ -770,32 +820,40 @@ async function resumeFirstTrain() {
 ON[21] = () => { /* nothing: the engine card is an action */ };
 
 /* ---------- chapter 3: a train comes up the hill, and the brake check ---------- */
-ON[31] = () => resetBunches(PL.hill);
+ON[32] = () => resetBunches(PL.hill);   /* the carrying step: the bunches are back on the pile */
 ON[34] = () => { const P = PL.hill; if (P) for (const L of P.levers) { L.userData.handle.rotation.z = L.userData.up; L.userData.tag.visible = false; L.userData.pin.visible = false; } };
-ON[32] = async () => {
-  const P = P_(); if (cur !== 'hill') return; frozen = true; busy = false; bars(true); say('Listen! A train is coming up the hill.', 3600); const tr = P.train; tr.visible = true; tr.position.x = 100;
-  const ep = EP;
-  const finish = storyScene(() => { tween.said = tween.s2 = false; tr.position.x = 0; frozen = false; setStage(33); }, ['Listen! A train is coming up the hill.', 'The engine works hard on the steep slope.', 'The fireman waves. The train has arrived.']);
-  const cam = [3, 1.6, 6.5]; await cut(cam, cam, [60, 2.4, -3], [20, 2.4, -3], 3);
-  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(10, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = 100 * (1 - e) - 0.0; const dx = px - nx; px = nx; tr.position.x = Math.max(0, nx); spin(tr, dx); DIR.lb.set(lerp(20, -4, k), 2.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } });
-  tween.said = tween.s2 = false; if (!ok) return; tr.position.x = 0; await wait(900); if (ep !== EP) return; say('The fireman waves. The train has arrived.', 3200); SFX.whistleSteam(0.7); await wait(2600); if (!QUICK && ep === EP) await NARR.done(); if (ep === EP) finish();
-};
+/* The train comes up the hill and stops with its engine's front buffer against the buffer of the waiting wagon, so the wagons Miss Ruby's bananas go into are part of
+   the train (owner, 6 December 2026: "We load the bananas into a basket, THEN the train arrives? Then how is the train going to attach the cart"). P.stopX is where the
+   engine's buffer tip meets the wagon's buffer face (places1.js). It runs after the last of the first talks (OUTRO[30]), then Miss Ruby's talk begins the loading. */
+async function trainArrives(next) {
+  const P = P_(); if (cur !== 'hill') { setStage(next); return; } frozen = true; busy = false; bars(true); say('Listen! A train is coming up the hill.', 3600); const tr = P.train, X = P.stopX; tr.visible = true; tr.position.x = 100;
+  const ep = EP, tip = X - 5.4;   /* tip: where the engine's front buffers are when it has stopped */
+  const finish = storyScene(() => { tween.said = tween.s2 = tween.s3 = false; tr.position.x = X; frozen = false; setStage(next); }, ['Listen! A train is coming up the hill.', 'The engine works hard on the steep slope.', 'The fireman waves. The train has arrived.']);
+  const cam = [tip + 3.5, 1.6, 8];
+  await cut(cam, cam, [tip + 85, 2.4, -3], [tip + 25, 2.4, -3], 3);
+  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(10, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = X + (100 - X) * (1 - e); const dx = px - nx; px = nx; tr.position.x = Math.max(X, nx); spin(tr, dx); DIR.lb.set(lerp(tip + 25, tip + 1.4, k), 1.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } if (k > 0.985 && !tween.s3) { tween.s3 = true; SFX.settle(); } });   /* the soft thud of the buffers meeting, as it stops */
+  tween.said = tween.s2 = tween.s3 = false; if (!ok) return; tr.position.x = X; await wait(900); if (ep !== EP) return; say('The fireman waves. The train has arrived.', 3200); SFX.whistleSteam(0.7); await wait(2600); if (!QUICK && ep === EP) await NARR.done(); if (ep === EP) finish();
+}
 
 /* ---------- chapter 4: the excursion day ---------- */
 ON[41] = () => { const P = PL.kingston57; SFX.stationGong(); };
 ON[42] = async () => {
-  const ep = EP; await ensurePlace('coach'); if (!(await transition('coach', { env: ENV.day, after: () => { const P = P_(); setRigTheme(P, 'plains'); RIDE.on = true; RIDE.v = RIDE.target = 0; RIDE.kind = 'diesel'; P.lamp.intensity = 0.8; } }))) return;
-  const P = P_(); bars(true);
+  /* one cinematic from the first frame to Montego Bay (owner, 6 December 2026: "this is a cinematic scene, should be letterbox, no flag in top left"): the bars and the
+     skip X go up before the fade, so the HUD is hidden all the way (the bars came down at the second line and the goal flag came back). The windows show Kingston's
+     platform first, sliding away as the train pulls out, then the plains (common.js makeRig 'station') */
+  const ep = EP; bars(true);
   const finish = storyScene(async () => {
     unlock('greenvale');
     const transitionEpoch = EP; await ensurePlace('beach'); if (transitionEpoch !== EP || !(await transition('beach', { env: ENV.day, after: () => { RIDE.on = false; bars(false); } }))) return; story.beach = null; showPlace('Montego Bay, afternoon'); setStage(43);
   }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
-  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); bars(false); }]]);
-  if (!ok) return; goalText = 'Enjoy the ride with Gran and Lloyd.'; showGoal();
+  await ensurePlace('coach'); if (ep !== EP || !(await transition('coach', { env: ENV.day, after: () => { const P = P_(); bars(true); setRigTheme(P, 'station'); setHamperDown(false); RIDE.on = true; RIDE.v = RIDE.target = 0; RIDE.kind = 'diesel'; P.lamp.intensity = 0.8; } }))) return;
+  const P = P_();
+  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); }]]);
+  if (!ok) return;
   if (!(await run([[7000, () => { setRigTheme(P, 'hills'); say('Now the hills. The engines work hard.', 3600); RIDE.target = 9; }], [7000, () => { say('Greenvale, the highest station on the line.', 3600); unlock('greenvale'); }], [6500, () => { setRigTheme(P, 'coast'); RIDE.target = 14; say('Down toward the sea, in the bright afternoon.', 3600); }], [6500, () => { RIDE.target = 4; say('Montego Bay! The sea!', 3200); SFX.hornDiesel(1.0); }]]))) return;
-  bars(true); await wait(1600); if (ep === EP) finish();
+  await wait(1600); if (ep === EP) finish();
 };
-ON[43] = () => { const P = PL.beach; const resuming = savedFlow && savedFlow.stage === 43; if (P) { P.done = {}; P.castle.userData.mound.scale.setScalar(0.01); if (resuming) for (const id of story.beachDone || (story.beach ? [story.beach] : [])) if (['splash', 'castle', 'band'].includes(id)) P.done[id] = true; } if (!resuming) story.beachDone = []; };
+ON[43] = () => { const P = PL.beach; const resuming = savedFlow && savedFlow.stage === 43; if (P) { P.done = {}; P.castle.userData.grow(0); if (resuming) for (const id of story.beachDone || (story.beach ? [story.beach] : [])) if (['splash', 'castle', 'band'].includes(id)) P.done[id] = true; if (P.done.castle) P.castle.userData.grow(1); } if (!resuming) story.beachDone = []; BEACH_DONE.clear(); for (const id of (resuming && story.beachDone) || []) BEACH_DONE.add(id); };
 ON[44] = () => { if (cur !== 'beach') return; const a = envNow; tween(6, (k) => setEnv(mixEnv(a, ENV.gold, k))); say('The sun is going down over the sea.', 3600); };
 ON[45] = () => { /* the chapter's end card comes from setStage */ };
 
@@ -826,7 +884,7 @@ async function crashRun() {
   });
   const live = () => ep === EP && CR.on, lamp = P.lamp;
   const step = async (ms, fn) => { await wait(ms); if (!live()) return false; fn(); return true; };
-  SFX.mento(false); say('Greenvale. The highest station on the line.', 3600); RIDE.target = 8; await wait(3600);
+  BAND.level(0); say('Greenvale. The highest station on the line.', 3600); RIDE.target = 8; await wait(3600);
   if (!(await step(300, () => { say('The train starts the long way down.', 3400); RIDE.target = 16; CR.phase = 1; })) ) return;
   if (!(await step(3500, () => { say('Lloyd: “We are going so fast!”', 3200); RIDE.target = 22; FX.shake = 0.08; }))) return;
   if (!(await step(3500, () => { say('Gran takes your hand. “Hold on, my dear.”', 3400); lightBeat('cold', 3);   /* the colour drains as the train runs away (engine/look.js, "drama"; owner, 28 November 2026); it comes back at Kendal, or if the scene is skipped */ RIDE.target = 27; FX.shake = 0.16; CR.phase = 2; moveLock = true; HUSH = true; CRBEDS = { rumble: 0.7, rush: 0.3 }; brace(P); }))) return;
@@ -856,17 +914,19 @@ ON[61] = () => { const P = PL.crash; if (P) for (const b of P.buckets) { if (b =
 const FOLLOW = { dawn: { gap: 1.3, side: 0.5, space: 0.8 } };   /* Dawn is small: she keeps close, a step behind you and to one side (engine/follow.js) */
 ON[63] = () => { const d = byId('dawn'); if (d) { d.ctl.play(null); follow(d, FOLLOW.dawn); } };
 async function holdLamp() {
-  frozen = true; busy = false; const P = P_(), ep = EP; say('You hold the lamp high.', 2600); const l = handLamp, base = l.intensity; l.intensity = 7; lampMesh.position.y = -0.18; await wait(2800); if (ep !== EP) return;
-  say('Helpers carry people up the path, safe in your light.', 3800); await wait(3800); if (ep !== EP) return; l.intensity = base; lampMesh.position.y = -0.42; frozen = false; STORY.done('lamp');
+  frozen = true; busy = false; const P = P_(), ep = EP; say('You hold the lamp high.', 2600); const l = handLamp, base = l.intensity; l.intensity = 7; LAMP_HOME[1] = -0.18; await wait(2800); if (ep !== EP) return;
+  say('Helpers carry people up the path, safe in your light.', 3800); await wait(3800); if (ep !== EP) return; l.intensity = base; LAMP_HOME[1] = -0.42; frozen = false; STORY.done('lamp');
 }
 ON[65] = async () => {
   const P = P_(), ep = EP; if (cur !== 'crash') return; frozen = true; busy = false; bars(true); goalText = '';
   const finish = storyScene(() => {
     setEnv(ENV.morning); for (const L of P.lights) L.userData.k = 0.3;
     P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false;
-    frozen = false; handLamp.intensity = 0; lampMesh.visible = false; setStage(66);
+    crashMorning(P, true); frozen = false; handLamp.intensity = 0; lampMesh.visible = false; setStage(66); morningCard();
   }, ['The night is long. The helpers work and work.', 'Slowly, the sky turns from black to blue.', 'Birds start to sing. It is nearly morning.', 'In the morning light, you see all of it.']); say('The night is long. The helpers work and work.', 4200);
-  await wait(4200); if (ep !== EP) return; say('Slowly, the sky turns from black to blue.', 3800); const a = envNow;
+  fadeBlack(true, 1400); await wait(1700); if (ep !== EP) return; crashMorning(P, true); fadeBlack(false, 1600);   /* the hours pass in the dark: most helpers go home, the rest move on to new work (crashMorning) */
+  await wait(2500); if (ep !== EP) return; say('Slowly, the sky turns from black to blue.', 3800); const a = envNow;
+  showPlace('Kendal. The morning after: Monday, 2 September 1957.');   /* the morning after is named as it begins, not after it (owner, 6 December 2026) */
   const t1 = tween(14, (k) => { setEnv(mixEnv(a, ENV.dawn, ease(k))); const f = 1 - 0.7 * k; for (const L of P.lights) L.userData.k = f; handLamp.intensity = 3.6 * (1 - k * 0.8); });
   await wait(4500); if (ep !== EP) return; say('Birds start to sing. It is nearly morning.', 3600); chirp();
   if (!(await t1)) return; say('In the morning light, you see all of it.', 3800);
@@ -874,16 +934,64 @@ ON[65] = async () => {
   const camA = [state.x, EYE, state.z]; await cut(camA, [state.x - 6, 3.2, state.z - 2], [state.x - 8, 1.4, state.z - 10], [-12, 1.2, -9], 8); if (ep !== EP) return;
   await t2; await wait(1200); if (ep === EP) finish();
 };
+/* The morning after (owner, 6 December 2026: "some of these people need to go. It's the same people, in the positions of the night before"). By sunrise most
+   helpers have gone home: the lamp carriers, the families calling names, Dawn with her mother, the hurt to hospital. Those who stay stand somewhere new and
+   do something new; no lamp is lit in daylight, and most of the bags are picked up. crashMorning(P, false) puts the night back (a chapter played again). */
+const MORNING = {
+  gran6: { at: [14.7, 4.0], face: [17, 5.8], clip: 'Idle' },   /* she lets go of Lloyd and stands with him in the sun */
+  'boy#0': { at: [13.6, 4.1], face: [17, 5.8], clip: 'Idle' },   /* Lloyd, beside her on his own, not held */
+  clive: { at: [8.2, 4.4], face: [-6, -8], clip: 'IdleM', out: true },   /* he looks over the wreck, his lantern out */
+  nurse: { at: [-3.4, 5.6], face: [-4.6, 4.6], clip: 'Idle' },   /* she stands now, by the two who rest on the log */
+  'boy#2': {}, 'man_suit#3': {},   /* resting on the log by the cold fire */
+  'man_work#27': { at: [-17, 3.8], watch: [-16, -10], idles: ['IdleM', 'Idle'] }, 'man_elder#29': { at: [-15.6, 4.4], watch: [-14, -10], idles: ['OldIdle', 'Idle'] },   /* railway men look at the wreck */
+  'man_apron#11': { at: [2.6, 3.8], watch: [-4, -9], idles: ['IdleM', 'Sad1'] }, 'man_elder#16': { at: [20.6, 7.6], watch: [16, 0], idles: ['OldIdle', 'Idle'] },
+  'woman_elder#8': { at: [-6.6, 5.9], watch: [-4.6, 4.6], idles: ['Sad1', 'Idle'] }, 'woman57#12': { at: [6.4, 9.6], watch: [0, -8], idles: ['Sad1', 'Sad2'] }, 'woman57#9': { at: [-1.4, 12.4], watch: [-8, -8], idles: ['Sad2', 'Idle'] },
+};
+const GLASS_OUT = new THREE.MeshStandardMaterial({ color: 0x9a927e, roughness: 0.25, metalness: 0.1 });   /* a lamp's glass with no flame behind it */
+function lampOut(o, out) { if (!o) return; o.traverse((q) => { if (q.isSprite && q.material && q.material.blending === THREE.AdditiveBlending) q.visible = !out; if (q.isMesh && (q.userData.litMat || (q.material && q.material.isMeshBasicMaterial && q.material.color && q.material.color.getHex() === 0xffd78a))) { q.userData.litMat = q.userData.litMat || q.material; q.material = out ? GLASS_OUT : q.userData.litMat; } }); }
+function freeSpot(P, x, z, self) {   /* the nearest spot to (x, z) out of walls and bags, and clear of everyone else who is shown */
+  const ok = (px, pz) => !inWallR(P.walls, px, pz, 0.35) && !(P.keepOut || []).some((k) => Math.hypot(k[0] - px, k[1] - pz) < k[2] + 0.3) && P.npcs.every((o) => o === self || !o.m.visible || o.hidden || Math.hypot(o.x - px, o.z - pz) > 0.9);
+  for (let r = 0; r <= 3; r += 0.25) for (let k = 0; k < (r ? 12 : 1); k++) { const px = x + Math.cos(k / 12 * PI * 2) * r, pz = z + Math.sin(k / 12 * PI * 2) * r; if (ok(px, pz)) return [px, pz]; }
+  return [x, z];
+}
+function crashMorning(P, on) {
+  if (!P || !P.populated || !!P.morning === on) return; P.morning = on;
+  if (P.nightLuggage) P.nightLuggage.visible = !on; lampOut(P.post, on);
+  const order = [...P.npcs].sort((a, b) => !!MORNING[b.id] - !!MORNING[a.id]);   /* everyone who goes is put away first, so the spots of those who stay are judged against the morning crowd */
+  for (const n of order) {
+    const N = n.night || (n.night = { x: n.x, z: n.z, ry: n.m.rotation.y, ry0: n.ry0, base: n.ctl && n.ctl.base, anim: n.anim, kind: n.amb && n.amb.kind, spec: n.amb && { ...n.amb.spec }, hidden: !!n.hidden });
+    const M = on ? MORNING[n.id] : null, stays = !on || !!M;
+    n.hidden = on ? !stays : N.hidden; if (n.amb && P.life) P.life.hide(n, n.hidden); n.m.visible = !n.hidden && P.group.visible;
+    for (const h of n.m.userData.held || []) { if (h.label === 'lamp') h.obj.visible = !on; lampOut(h.obj, on && !!(M && M.out)); }   /* a background helper's lamp is put down; Mr. Clive's is out */
+    if (n._flame) n._flame.visible = !on;
+    if (!stays || (on && !M.at)) continue;
+    const [x, z] = on ? freeSpot(P, M.at[0], M.at[1], n) : [N.x, N.z], f = on && (M.face || M.watch), ry = on ? Math.atan2(f[0] - x, f[1] - z) : N.ry;
+    n.x = n.hx = x; n.z = n.hz = z; n.m.position.x = x; n.m.position.z = z; n.m.rotation.y = ry; n.ry0 = on ? ry : N.ry0; n._ry = undefined;
+    if (on && M.clip && n.ctl && n.ctl.get(M.clip)) { n.ctl.base = n.ctl.get(M.clip); n.anim = M.clip; n.ctl.play(null); n.sl = null; }
+    else if (!on && N.base) { n.ctl.base = N.base; n.anim = N.anim; n.ctl.play(null); n.sl = null; }
+    if (n.amb && P.life) P.life.respec(n, on ? { kind: 'watch', at: M.watch, idles: M.idles, sadIdles: M.idles, every: [6, 11], stay: true } : { kind: N.kind, ...N.spec });
+  }
+}
+/* the morning after is named as the morning is revealed, not after its talks (owner, 6 December 2026: "the 'morning after' note comes at the end of the actual
+   morning after sequence"); the chapter then ends with the usual "Chapter 6 is finished!" card */
+function morningCard() { card('The morning after', ['By morning, close to 200 people had died, and about 700 were hurt.'], [{ t: 'Continue', go: hideCard }], { col: true }); }
 function finishCh6() {
   unlock('cause'); unlock('helpers'); unlock('toll'); unlock('mourning');
-  card('The morning after', ['By morning, close to 200 people had died, and about 700 were hurt.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(6); } }], { col: true });
+  card('Chapter 6 is finished!', ['Well done.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(6); } }], { col: true });
 }
 ON[67] = finishCh6;
 
 /* ---------- chapter 7: Kendal today ---------- */
-ON[70] = () => { setTimeout(() => SFX.churchBell(2), 1200 * TS); };
-async function leaveFlower() {
-  const P = P_(), ep = EP; frozen = true; const f = flowers(7); f.position.set(P.spots.wall[0] + 1.0, 0, P.spots.wall[1] + 1.0); P.group.add(f); say('You leave a flower. For a moment, everything is quiet.', 4200); SFX.churchBell(2); await wait(4800); if (ep !== EP) return; frozen = false; STORY.done('flower');
+ON[70] = () => { if (HAND.holding() && HAND.holding().name === 'flower bunch') HAND.drop(); setTimeout(() => SFX.churchBell(2), 1200 * TS); };
+/* the flower: Miss Joy's basket by the path holds bunches of flowers; you take one (it is in your hand, engine/story.js createCarry), then lay it at the foot of the main panel,
+   on the pavers in front of the chips, in a close look (owner, 6 December 2026: "There is no flower in hand, or what to do") */
+function takeFlower(P) { const b = flowerBunch(9, 7); b.userData.weight = 0.15; HAND.carry(b, { yaw: 0.2 }); toast('You take a flower from Miss Joy\'s basket.', 3000); STORY.done('take'); }
+async function leaveFlower(P) {
+  const ep = EP, b = HAND.holding() || (LOOKDEV ? flowerBunch(9, 7) : null); if (!b) return; const [fx, fz] = P.flowerSpot;   /* dev: ?look=flower lays one without taking it first */
+  HAND.place(b, { parent: P.group, at: [fx + 0.1, 0.75, fz + 0.55], ry: 0, sound: false });
+  await LOOK.look({ id: 'flower', view: { p: [fx + 0.15, 0.95, fz + 1.5], look: [fx, 0.25, fz - 0.3], fov: 46 }, push: 0.05, act: 3.0, sound: 'lay', lines: ['You lay your flower at the foot of the monument.', 'For a moment, everything is quiet.'],
+    reveal: (k) => { const t = ease(Math.min(1, +k * 1.4)); b.position.set(fx + 0.1 * (1 - t), 0.75 + (0.09 - 0.75) * t, fz + 0.55 * (1 - t)); b.rotation.set(-1.45 * t, 0.2 * t, 0); } });   /* it comes down from your hand and lies on the pavers, its flowers toward the stone */
+  if (ep !== EP) return; b.position.set(fx, 0.09, fz); b.rotation.set(-1.45, 0.2, 0); await LOOK.back(); STORY.done('flower');
 }
 ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); setTimeout(() => { cue('end'); card('The End', ['The Kendal train crash was a very sad day for Jamaica.', 'It was also a day when many people helped.', 'Thank you for remembering. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
 
@@ -899,14 +1007,14 @@ let GUIDE = null;
 
 /* ---------- sound: each place has its own mix, and now and then one small sound ---------- */
 let auNext = 0, onceAt = 6; const AMB = 0.6;   /* the ambient beds are kept under the whistles and the story (22 November 2026: 0.4 put the road, the ride and the memorial at 0.02 to 0.03, almost silent; now every place is in the shared range, engine/audio.js BED_RANGE) */
-const SOUNDSCAPE = { road: { wind: 0.09, crowd: 0.02, once: chirp }, station45: { crowd: 0.16, wind: 0.04, once: () => SFX.hiss(1.4, 0.06) }, ride45: { wind: 0.09 }, hill: { wind: 0.12, crowd: 0.02, once: chirp }, kingston57: { crowd: 0.2, wind: 0.03, traffic: 0.05, idle: 0.1, once: () => SFX.stationGong() }, coach: { room: 0.1, crowd: 0.05 }, beach: { sea: 0.24, surf: 0.1, wind: 0.05, crowd: 0.05, once: gullCry }, crash: { cricket: 0.12, crowd: 0.06, wind: 0.04 }, memorial: { wind: 0.09, once: chirp } };
+const SOUNDSCAPE = { road: { wind: 0.09, crowd: 0.02, once: chirp }, station45: { crowd: 0.16, wind: 0.04, once: () => SFX.hiss(1.4, 0.06) }, ride45: { wind: 0.09 }, hill: { wind: 0.12, crowd: 0.02, once: chirp }, kingston57: { crowd: 0.2, wind: 0.03, traffic: 0.05, idle: 0.1, once: () => SFX.stationGong() }, coach: { room: 0.1, crowd: 0.05 }, beach: { sea: 0.24, surf: 0.1, wind: 0.05, crowd: 0.05, once: gullCry }, crash: { cricket: 0.12, crowd: 0.06, wind: 0.05, once: () => { if (envNow.stars < 0.3) chirp(); } }, memorial: { wind: 0.09, once: chirp } };
 if (__DEV__ && new URLSearchParams(location.search).get('test') === 'beds') bedTest(SOUNDSCAPE, { scale: AMB, extra: (k, S) => ({ idle: (S.idle || 0) * 0.6 }) });   /* ?test=beds : each place's bed levels against the shared range (rides add the wheels' rumble, up to 0.3) */
 const FOOT = { road: 'grass', station45: 'wood', ride45: 'wood', hill: 'wood', kingston57: 'stone', coach: 'wood', beach: 'sand', crash: 'grass', memorial: 'grass' };
 function audioTick(t, now) {
-  if (!AU.ctx) return; SFX.mentoTick(t); if (t < auNext) return; auNext = t + 0.1; const S = SOUNDSCAPE[cur] || {};
-  SFX.mento(cur === 'beach' && Math.hypot(state.x - 14, state.z - 4) < 24 && stage >= 43 && stage <= 44);
+  if (!AU.ctx) return; if (t < auNext) return; auNext = t + 0.1; const S0 = SOUNDSCAPE[cur] || {}, S = cur === 'crash' && envNow.stars < 0.3 ? { ...S0, wind: 0.1, crowd: 0.04 } : S0;   /* the morning after: a breeze and fewer voices, birds (its once) instead of crickets */
+  BAND.level(cur === 'beach' && stage >= 43 && stage <= 44 ? Math.max(0, Math.min(1, (30 - Math.hypot(state.x - 14.2, state.z - 3.8)) / 24)) : 0);   /* the mento band on the beach: full within 6 m, gone at 30 m (engine/placemusic.js) */
   if (HUSH) { mixBeds({}, { tc: 0.2 }); SFX.setBeds({ ...CRBEDS, ring: RING }, 0.3); return; }
-  mixBeds(S, { scale: AMB, duck: !!talkWith });   /* the crickets are the engine's bed now (engine/audio.js), no longer a copy in sfx.js */
+  mixBeds(S, { scale: AMB, duck: !!talkWith, night: envNow.stars });   /* the crickets are the engine's bed now (engine/audio.js), and night only: they fade with the dawn at the crash site and are silent by day (owner, 6 December 2026) */
   const v = RIDE.on ? RIDE.v : 0; SFX.setBeds({ rumble: Math.min(0.5, v / 28) * 0.6, rush: Math.min(0.2, v / 70) * 0.5, idle: ((S.idle || 0) + (RIDE.on && RIDE.kind === 'diesel' ? 0.06 : 0)) * 0.6, ring: RING });
   if (t > onceAt) { onceAt = t + 6 + Math.random() * 6; if (S.once && AU.on && state.started) S.once(); }
 }
@@ -916,10 +1024,10 @@ registerShows(); applySave(loadGame());
 { let done = 0; const total = 3; const tick = () => { done++; $('bar').style.width = (done / total * 100) + '%'; };
   buildPlace('kingston57'); enterPlace('kingston57');   /* the long platform and the train, as a backdrop for the title card */
   const first = CH_PLACE[hasSave && stage >= 10 ? chapterOf(stage) : 0];
-  Promise.all([model('anims'), loadBeasts(['mule', 'horse'])]).then(([an]) => { loadClips(an); tick(); return ensurePlace(first); }).then(() => { tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick();
+  Promise.all([model('anims'), loadBeasts(['mule', 'horse'])]).then(([an]) => { loadClips(an); tick(); return ensurePlace(first); }).then(() => { tick(); modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; tick(); laterClips(1).catch(() => {});   /* the clips later chapters play come next, a model at a time (engine/anim.js) */
     if (__DEV__) devViews(); else setTimeout(backgroundLoad, 2500); }); }
 /* every place in the background, one at a time through engine/preload.js work(): the next chapter's places first, then the rest in story order, each in a quiet moment */
-function backgroundLoad() { PLACES_KEEP.background(() => { const i = state.started ? chapterOf(stage) : -1; return [...usedIn(i + 1), 'station45', 'hill', 'kingston57', 'ride45', 'coach', 'beach', 'crash', 'memorial']; }, 400); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
+function backgroundLoad() { PLACES_KEEP.background(() => { const i = state.started ? chapterOf(stage) : -1; return [...usedIn(i), ...usedIn(i + 1)]; }, 400); }   /* only this chapter's places and the next one's (7 December 2026): building all nine kept about 160 MB of shapes in memory from the first minutes, and phones reload the page when memory runs short. Each chapter readies its own and the next as it starts (readyNext); a chapter picked from the list further on builds its places when chosen */   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
 function startGame(quiet) {
   if (state.started) return; audioInit(); SFX.initBeds(); state.started = true; $('title').hidden = true; $('hud').hidden = false; unlock('you', true); showCount(); onceWhenClear('kendal-you', () => card('Who you are', ["You are a child in Jamaica.", "You are fictional. Gran, Lloyd, Mass Ezra and the other people you meet are fictional too.", "The railway, the Kendal crash and the helpers of Kendal are real."], [{ t: 'Begin', go: hideCard }]));   /* who you are, once per device (owner, 21 November 2026) */
   liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk or use.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); if (!quiet) cue('begin');
@@ -950,7 +1058,7 @@ function update(dt, now) {
   if (P.life && !POSTER) { for (const n of P.people) if (n.amb) P.life.hold(n, !!STORY.isStory(n.id) || talkWith === n);   /* a story person is never background life in their own step */
     P.life.tick(dt, { px: state.x, pz: state.z, story: P.people.filter((n) => STORY.isStory(n.id) && n.m.visible && !n.amb), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } });
     for (const n of P.people) if (n.amb && n.amb.held && n.m.visible && talkWith !== n) storyLifeTick(n, dt, { px: state.x, pz: state.z, talking: talkWith }, { head: false }); }   /* a background person held still for their own step (Lloyd on the platform) changes stance now and then; the ambient system turns the head */
-  near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
+  near = null; if (state.started && !busy && !frozen && !DIR.on) { near = nearPerson(P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z, data: n })), state.x, state.z, state.yaw, { reach: 2.6, wanted: wantsTalk });   /* the person in front of you, the story's person first (engine/tap.js) */ for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   const SW = { px: state.x, pz: state.z, talking: talkWith };
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); if (!POSTER) storyLifeTick(n, dt, SW); }   /* storylife.js: a change of stance now and then, and a head that looks about */
@@ -966,6 +1074,11 @@ function update(dt, now) {
   if (cur === 'hill' && P.train.visible) { for (const o of P.train.userData.wheels || []) o.w.rotation.z += 0; }
   if (now !== undefined) { audioTick(now / 1000, now); bubbleTick(now / 1000); stickUI(); nudgeTick(now); }
 }
+/* the lamp in your hand draws in from walls, bench backs and the people beside you (engine/viewmodel.js), every drawn frame: it was wired only into the checks' frame, so in play the lamp still went through the coach's end wall */
+const HELD_PEOPLE = [], HELD_LIST = [];
+function lampClear(dt) { const P = PL[cur]; if (!P || !lampMesh.visible) return; HELD_LIST.length = 0;
+  for (const n of P.npcs) if (n.m && n.m.visible) HELD_LIST.push({ x: n.m.position.x, z: n.m.position.z, ry: n.m.rotation.y, h: 1.7 * n.m.scale.y, seated: isSeated(n.anim) });
+  keepHeldOut(lampMesh, camera, P.heldWalls || P.walls, LAMP_HOME, { dt, people: heldPeople(HELD_LIST, state.x, state.z, 2.2, HELD_PEOPLE) }); }
 let last = performance.now();
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt, t);
@@ -976,9 +1089,12 @@ function frame(t) {
   if (!sceneIsCalm() && FX.shake > 0) { const k = FX.shake; camera.position.x += (Math.random() - 0.5) * k * 0.07; camera.position.y += (Math.random() - 0.5) * k * 0.07; camera.position.z += (Math.random() - 0.5) * k * 0.07; camera.rotation.z += (Math.random() - 0.5) * k * 0.035; }
   sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); SH.follow(camera, sunDir); birds.tick(t / 1000, !!(P_() && envNow.stars < 0.3 && !P_().ride && P_().id !== 'crash'), camera.position.x, camera.position.z);
   sky.dome.position.copy(camera.position); sky.stars.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380);
+  if (__DEV__ && DEVCAM) { camera.position.fromArray(DEVCAM.p); camera.lookAt(_v.fromArray(DEVCAM.l)); if (DEVCAM.fov && camera.fov !== DEVCAM.fov) { camera.fov = DEVCAM.fov; camera.updateProjectionMatrix(); } }   /* dev: __K.cam(p, look, fov) holds the camera for review pictures */
+  lampClear(dt);
   if (__DEV__ && MV) { MV(); return; }
   if (!NORENDER) renderFramed(renderer, scene, camera, document.body.classList.contains('cine'));
 }
+let DEVCAM = null;
 let MV = null;   /* dev only: the model viewer (?shot=model) draws the picture itself */
 const NORENDER = __DEV__ && /[?&]auto=/.test(location.search);   /* the scripted playthrough does not need pictures, and software drawing is slow */
 requestAnimationFrame(frame);
@@ -986,11 +1102,13 @@ requestAnimationFrame(frame);
 /* ---------- the place audit (dev builds): the checks live in engine/audit.js. Run ?test=audit and expect 0 issues in every place. ---------- */
 const auditPlace = (P) => { const r = auditPlaceBase(P); for (const n of P.npcs) if (isSeated(n.anim) && n.m.userData.anim) { n.m.userData.anim.mx.update(0.1); if (!n.m.userData.noGround) groundFeet(n.m);   /* the same step the game runs every other frame */
        for (const l of auditSeated(n.id || n.base, n.m, P.snap, n.m.userData.ground || 0, SEATLOG)) r.inside.push(l); }
-  r.inside.push(...placeFaces(P.npcs));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
+  r.inside.push(...auditBodyPairs(P.npcs.filter((n) => isSeated(n.anim) && n.m.userData.anim).map((n) => ({ id: n.id || n.base, body: n.m }))));   /* seated neighbours whose arms, shoulders or knees cut into each other (engine/audit.js) */
+  r.stuck.push(...auditInTheWay({ snap: P.snap, walls: P.walls, bounds: P.bounds, keepOut: P.keepOut, all: /[?&]inway/.test(location.search) }));   /* a bag or a crate on the floor you can walk into: in the coach aisle (&inway: on open ground too) */
+  r.inside.push(...placeFaces(P.npcs.filter((n) => !n.hidden)));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
   return r; };
 const SEATLOG = [];   /* ?test=audit&seats=1 also prints how high each seated person's hips are above the seat */
-const auditPlaceBase = (P) => auditPlaceE({ id: P.id, snap: P.snap, npcs: P.npcs.map((n) => ({ id: n.id || n.base, x: n.hx, z: n.hz, anim: n.anim, ground: n.m.userData.ground || 0, path: n.path, with: n.with })), walls: P.walls, bounds: P.bounds, start: P.start,
-  actions: P.actions, people: P.people.map((n) => ({ id: n.id, x: n.x, z: n.z, anim: n.anim })) });
+const auditPlaceBase = (P) => auditPlaceE({ id: P.id, snap: P.snap, npcs: P.npcs.filter((n) => !n.hidden).map((n) => ({ id: n.id || n.base, x: n.hx, z: n.hz, anim: n.anim, ground: n.m.userData.ground || 0, path: n.path, with: n.with })), walls: P.walls, bounds: P.bounds, start: P.start,
+  actions: P.actions, people: P.people.filter((n) => !n.hidden).map((n) => ({ id: n.id, x: n.x, z: n.z, anim: n.anim })) });   /* someone gone home (the crash site by morning) is not checked */
 
 /* ?test=all (engine/checks.js): the hooks checktables.js reads the game through */
 function checkHooks() {
@@ -1005,7 +1123,7 @@ function checkHooks() {
     begin: async (s) => { await beginChapter(chapterOf(s), s); const want = placeOfStage(s); if (cur !== want) { await ensurePlace(want); resetTransient(); enterPlace(want); if (PL[want].ride) { RIDE.on = true; RIDE.kind = want === 'ride45' ? 'steam' : 'diesel'; } setStage(s); } },   /* a step on a ride (the water stop) starts in its own place */
     unlocks: () => unlocked.slice(),
     light: () => { const n = envName(); return n ? { tod: n === 'gold' ? 'dusk' : n } : null; },
-    held: () => [HAND.holding() && HAND.holding().name, story.lamp && stage >= 40 && stage < 66 ? 'lamp' : null].filter(Boolean),
+    held: () => [HAND.holding() && HAND.holding().name, lampOn() ? 'lamp' : null].filter(Boolean),
     safe: (s) => SAFE[s] || s, restored: () => { const r = RESTORED.on; RESTORED.on = false; return r; },
     save: () => saveGame(), load: () => loadGame(),
     resume: (d) => { resetTransient(); applySave(d); const st = SAFE[stage] || stage; RESTORED.on = true; beginChapter(chapterOf(st), st); },   /* what the start button does with a saved game */
@@ -1016,7 +1134,7 @@ function checkHooks() {
     renderer, scene, camera,
     /* a person standing (Idle) where a story person is, in their clothes and hat, for the face probe: a seated, kneeling or comforting pose bows the head away from the probe's camera */
     faceBody: (n) => { const b = makeBody({ base: n.base, bodyId: n.bodyId, tint: n.tint || {}, skin: n.skin, hat: n.hat, hide: n.hide, scale: n.scale, x: n.x, z: P_().ride ? 0 : n.z, ground: n.m.userData.ground || 0, ry: n.m.rotation.y, anim: 'Idle' }); scene.add(b); b.userData.anim.mx.update(0.3); for (let i = 0; i < 20; i++) groundFeet(b); return b; },
-    frame: (dt) => { motionNow += dt * 1000; update(dt, motionNow); renderer.render(scene, camera); },
+    frame: (dt) => { motionNow += dt * 1000; update(dt, motionNow); lampClear(dt); renderer.render(scene, camera); },
     autoplay: async () => autoPlay(1, false),
     talkTo: (n) => { state.x = n.x + 1.1; state.z = n.z + 0.4; startTalk(n); }, leaveTalk,
     line: () => (!$('dialogue').hidden ? $('line').textContent : $('sub').classList.contains('dim') ? '' : $('sub').textContent),
@@ -1072,17 +1190,18 @@ function devViews() {
   const q = new URLSearchParams(location.search), shot = q.get('shot'), errs = [];
   if (LOOKDEV) (async () => {   /* ?look=<action id>&at=<chapter>,<stage>&k=0.5 : plays that look and holds it part way, for a screenshot (the title says "LOOK <id>") */
     const [ch, st] = (q.get('at') || '0,10').split(',').map(Number); startGame(true); await beginChapter(ch, st); await Promise.race([waitFor(() => !fading), new Promise((r) => setTimeout(r, 6000))]);   /* the chapter fade can wait on a card here: go on after 6 s */ for (let i = 0; i < 15; i++) { if (!$('card').hidden) hideCard(); await new Promise((r) => setTimeout(r, 100)); }
-    const a = P_().actions.find((x) => x.id === LOOKDEV || x.need === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } if (P_().id === 'hill') { P_().train.visible = true; P_().train.position.x = 0; } state.x = a.x; state.z = a.z; LOOK.id = LOOKDEV; a.go(); })();
+    const a = P_().actions.find((x) => x.id === LOOKDEV || x.need === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } if (P_().id === 'hill') { P_().train.visible = true; P_().train.position.x = P_().stopX; } state.x = a.x; state.z = a.z; LOOK.id = LOOKDEV; a.go(); })();
   addEventListener('error', (e) => { errs.push(e.message); document.title = 'ERROR ' + errs.join(' | '); });
   addEventListener('unhandledrejection', (e) => { errs.push(String((e.reason && e.reason.stack) || e.reason).slice(0, 300)); document.title = 'ERROR ' + errs.join(' | '); });
-  const go = async (id, st, x, z, yaw, pitch, env) => { const P = await ensurePlace(id); $('title').hidden = true; $('hud').hidden = false; state.started = true; enterPlace(id, { env }); stage = st; best = Math.max(best, st); STORY.enter(st); state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch || 0; unlock('you', true); refreshGoal(); return P; };
+  const go = async (id, st, x, z, yaw, pitch, env) => { const P = await ensurePlace(id); $('title').hidden = true; $('hud').hidden = false; state.started = true; enterPlace(id, { env }); stage = st; best = Math.max(best, st); STORY.enter(st); state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch || 0; unlock('you', true); refreshGoal(); if (id === 'crash') { crashMorning(P, st >= 66); if (st >= 66 && !env) { setEnv(ENV.morning); for (const L of P.lights) L.userData.k = 0.1; P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false; story.lamp = true; updateLamp(); } } return P; };   /* the crash site as the step has it: night, or the morning after */
+  if (window.__K) window.__K.go = go;   /* dev: the test views' own way to stand somewhere (tools and measurements) */
   const V = {
     mule1: ['road', 11, -29.5, 6.4, -0.35, -0.05], mule2: ['road', 11, -25.4, 6.6, 0.15, -0.02], road1: ['road', 10, -33, 0.6, -1.35, 0], road2: ['road', 12, 22, 0.8, -1.5, 0.02], road3: ['road', 10, -22, 2.2, -0.1, 0],
     st1: ['station45', 20, -2, 6.5, 0.15, 0], st2: ['station45', 20, -7, 4.2, 0.9, 0.02], st3: ['station45', 20, 14, 5, 0.25, 0.05],
     hill1: ['hill', 30, -24, 5.5, -1.5, 0], hill3: ['hill', 30, -23.2, 4.6, -0.7, -0.05], hill2: ['hill', 30, -10, 4, -0.3, 0.05], loco1: ['hill', 30, -9, 2.2, -1.0, 0.02], seat1: ['coach', 52, 2.45, 0.1, 0.92, -0.3], seat2: ['coach', 52, 1.9, 0.25, 0.25, -0.38], seat3: ['coach', 52, 1.0, 0.25, -0.35, -0.38], sit1: ['crash', 61, 1.0, 7.2, 1.99, -0.15], bunch1: ['hill', 30, -11.2, 8.2, 0.75, -0.32], bunch2: ['hill', 30, -12.6, 6.6, 0.6, -0.75], loco2: ['hill', 30, 0.5, 2.6, 0, 0.0], loco3: ['hill', 30, 6.5, 2.2, 1.0, 0.0], loco4: ['hill', 30, -12, 1.0, -1.35, 0.0], eloco1: ['station45', 20, -16.5, 3.2, -1.05, 0.0], eloco2: ['station45', 20, -10.5, 3.0, 0, 0.0],
     k1: ['kingston57', 40, -22, 5, PI / 2 - 0.2, 0], k2: ['kingston57', 40, -22, 5, -PI / 2 + 0.4, 0], k3: ['kingston57', 40, -9, 6.2, 0.35, 0], k4: ['kingston57', 41, 28, 4, -PI / 2, 0],
     ride1: ['ride45', 23, 0.2, 0, PI / 2 + 0.25, 0], ride2: ['ride45', 23, 0.2, 0, 0.3, 0.05], poster: ['kingston57', 40, 47, -9.0, PI / 2 + 0.5, 0.03, ENV.gold], lurch: ['coach', 53, 1.5, 0, PI / 2 + 0.5, 0], coach1: ['coach', 51, 4.3, 0, PI / 2, 0], coach2: ['coach', 51, 0, 0, 1.2, 0], coach3: ['coach', 51, 3.2, 0.2, PI / 2 - 0.5, 0],
-    beach1: ['beach', 43, 0, 9, 0.1, 0], beach2: ['beach', 43, 8, 3, -1.2, 0], band1: ['beach', 43, 10.4, 6.6, -0.9, 0.02], nurse1: ['crash', 61, -1.6, 9.9, 1.35, -0.12], bucket1: ['crash', 61, 22.5, 9.2, -1.5, -0.1], gran1: ['crash', 60, 13.1, 2.9, -2.62, -0.12], bunch3: ['hill', 31, -14.2, 3.0, 0.1, -0.15], k5: ['kingston57', 41, -14, 6.5, -1.9, 0.02], road4: ['road', 12, 27, 1.2, -2.0, 0.0], jglow: ['road', 10, -27, 4.2, 0, 0],
+    beach1: ['beach', 43, 0, 9, 0.1, 0], beach2: ['beach', 43, 8, 3, -1.2, 0], band1: ['beach', 43, 10.4, 6.6, -0.9, 0.02], nurse1: ['crash', 61, -1.6, 9.9, 1.35, -0.12], bucket1: ['crash', 61, 22.5, 9.2, -1.5, -0.1], gran1: ['crash', 60, 13.1, 2.9, -2.62, -0.12], bunch3: ['hill', 32, -14.2, 3.0, 0.1, -0.15], k5: ['kingston57', 41, -14, 6.5, -1.9, 0.02], road4: ['road', 12, 27, 1.2, -2.0, 0.0], jglow: ['road', 10, -27, 4.2, 0, 0],
     crash4: ['crash', 61, 8, 4.4, 0.9, 0.04], crash1: ['crash', 60, 17, 5.8, 1.7, 0], crash2: ['crash', 60, 8, 6, 2.2, 0.05], crash3: ['crash', 61, -4, 9, 3.14, 0.02], crash5: ['crash', 66, 9, 5, 0.75, 0.0],
     mem1: ['memorial', 70, 0, 4.6, 0, 0.02], mem2: ['memorial', 71, 4, -4, 0.0, 0.1],
   };
@@ -1111,6 +1230,7 @@ function devViews() {
       if (++n === 3) { let tris = 0, calls = 0; obj.traverse((o) => { if (o.isMesh) { calls += Array.isArray(o.material) ? o.material.length : 1; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } }); document.title = 'MODEL ' + m + ' meshes=' + calls + ' tris=' + Math.round(tris); } };
   });
   if (shot === 'talk1') go('road', 10, -27, 4.2, -0.7, 0).then((P) => { startTalk(byId('dudley')); });
+  if (shot === 'cleo') { const d = +(new URLSearchParams(location.search).get('d') || 1.8), px = -15 + Math.sin(PI * 0.8) * d, pz = -2.6 + Math.cos(PI * 0.8) * d; go('road', 10, px, pz, Math.atan2(-(-15 - px), -(-2.6 - pz)), 0).then(() => { startTalk(byId('cleo')); }); }   /* &d= metres in front of her */   /* Miss Cleo's head basket and the hand that steadies it, from the front (&talk=0 for no dialogue box) */
   /* ?shot=follow : Dawn comes with you. You walk a few metres, stop, and turn round to look at her (engine/follow.js). &wait= frames after you stop */
   if (shot === 'follow') go('crash', 63, 10.6, 10.9, PI / 2, 0).then((P) => { ON[63](); const route = [[7, 12.2], [3, 13.2]], n = byId('dawn'); for (const [tx, tz] of route) for (let i = 0; i < 900 && Math.hypot(tx - state.x, tz - state.z) > 0.05; i++) { const d = Math.hypot(tx - state.x, tz - state.z), k = Math.min(1, 2.3 / 30 / d); [state.x, state.z] = clampPos(state.x + (tx - state.x) * k, state.z + (tz - state.z) * k); update(1 / 30); } for (let i = 0; i < +(q.get('wait') || 60); i++) update(1 / 30); state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)) + (+(q.get('turn') || 0)); state.pitch = -0.12; document.title = 'FOLLOW ' + n.id + ' ' + Math.hypot(n.x - state.x, n.z - state.z).toFixed(2) + ' m'; });
   if (shot === 'talk2') go('crash', 62, 9, 8, PI, 0).then((P) => { story.lamp = true; updateLamp(); startTalk(byId('dawn')); });
@@ -1120,7 +1240,7 @@ function devViews() {
   if (shot === 'at') { const n = (k, d) => +(q.get(k) ?? d); go(q.get('p') || 'road', n('st', 10), n('x', 0), n('z', 0), n('yaw', 0), n('pitch', 0)).then(() => { const draw = renderer.render; renderer.render = () => {}; for (let i = 0, k = n('t', 0) * 20; i < k; i++) update(0.05); renderer.render = draw; document.title = 'AT ' + n('t', 0); }); }   /* &t=<seconds>: the place lives that long first (stepped, not drawn) */   /* any spot in any place: ?shot=at&p=<place>&st=&x=&z=&yaw=&pitch= (used to look at the doors) */
   if (V[shot]) go(...V[shot]).then((P) => {
     if (shot === 'st3') { /* the governor's end */ }
-    if (shot === 'hill2' || /^loco/.test(shot)) { P.train.visible = true; P.train.position.x = 0; }
+    if (shot === 'hill2' || /^loco/.test(shot)) { P.train.visible = true; P.train.position.x = P.stopX; }
     if (shot === 'mule2') { (async () => { for (let i = 0; i < 3; i++) { loadItem(P, P.goods[i], i); for (let k = 0; k < 30; k++) update(0.05); } for (let k = 0; k < 10; k++) update(0.05); })(); }
     if (/^ride/.test(shot)) { RIDE.on = true; RIDE.kind = 'steam'; RIDE.v = RIDE.target = 9; for (let i = 0; i < 40; i++) update(0.05); }
     if (shot === 'poster') { $('hud').hidden = true; for (let i = 0; i < 4; i++) update(0.05); }
@@ -1203,11 +1323,12 @@ function devViews() {
   }
   if (q.get('test') === 'held') {
     if (q.get('hs')) for (const k of ['hamper', 'suitcase', 'bucket']) { GRIP[k] = { ...GRIP[k], scale: +q.get('hs') * (k === 'suitcase' ? 1.4 : 1), out: +q.get('ho') }; } if (q.get('ls')) GRIP.lantern = { ...GRIP.lantern, scale: +q.get('ls'), out: +q.get('lo') };   /* ?test=held : every carried thing, in every place: at the hand, upright, clear of the body */
-    (async () => { const out = []; startGame(true); for (const id of Object.keys(BUILD)) { const P = await ensurePlace(id); for (const n of P.npcs) if (n.m.userData.held && n.m.userData.held.length) { const found = auditHeldClip(n.id || n.base, n.m, n.m.userData.held, { after: gripTick }); for (const l of found) out.push(id + ': ' + l); } }
+    (async () => { const out = []; startGame(true); for (const id of Object.keys(BUILD)) { const P = await ensurePlace(id); for (const n of P.npcs) if ((n.m.userData.held && n.m.userData.held.length) || n.m.userData.instrument) { const found = auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick });   /* a band player is judged too: the strumming hand on the face of the instrument (engine/audit.js) */ for (const l of found) out.push(id + ': ' + l); } }
       const count = out.length; out.unshift('held items: ' + count + ' issues'); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'HELD ' + count; })();
   }
   if (['audit','collision','seating'].includes(q.get('test'))) {   /* ?test=audit&p=road,hill : floating objects, people inside solids, unreachable spots */
-    (async () => { const ids = (q.get('p') || Object.keys(BUILD).join(',')).split(','), out = []; let count = 0; startGame(true); for (const id of ids) { const P = await ensurePlace(id); const r = auditPlace(P); const tr = id === 'hill' && P.train, was = tr && [tr.visible, tr.position.x]; if (tr) { tr.visible = true; tr.position.x = 0; } const rv = auditReveals(P); if (tr) { tr.visible = was[0]; tr.position.x = was[1]; }   /* the hill's brake handles: with the train at the platform, as when you check them */ count += r.floating.length + r.inside.length + r.stuck.length + rv.length; out.push(id + ': ' + (r.floating.length + r.inside.length + r.stuck.length + rv.length) + ' issues'); for (const l of [...r.floating, ...r.inside, ...r.stuck, ...rv]) out.push('  ' + l); }   /* rv: what each look moves, in both states (engine/audit-reveal.js) */
+    (async () => { const ids = (q.get('p') || Object.keys(BUILD).join(',')).split(','), out = []; let count = 0; startGame(true); for (const id of ids) { const P = await ensurePlace(id); const r = auditPlace(P); const tr = id === 'hill' && P.train, was = tr && [tr.visible, tr.position.x]; if (tr) { tr.visible = true; tr.position.x = 0; } const rv = auditReveals(P); if (tr) { tr.visible = was[0]; tr.position.x = was[1]; }   /* the hill's brake handles: with the train at the platform, as when you check them */ count += r.floating.length + r.inside.length + r.stuck.length + rv.length; out.push(id + ': ' + (r.floating.length + r.inside.length + r.stuck.length + rv.length) + ' issues'); for (const l of [...r.floating, ...r.inside, ...r.stuck, ...rv]) out.push('  ' + l);
+        if (id === 'crash') { crashMorning(P, true); const m = auditPlace(P), L = [...m.floating, ...m.inside, ...m.stuck]; crashMorning(P, false); count += L.length; out.push('crash (the morning after): ' + L.length + ' issues'); for (const l of L) out.push('  ' + l); } }   /* the crash site twice: the night, and the thinned crowd of the morning (crashMorning) */   /* rv: what each look moves, in both states (engine/audit-reveal.js) */
       if (q.get('seats')) out.push(...SEATLOG); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'AUDIT ' + count; })();
   }
   if (q.get('test') === 'flow') {   /* ?test=flow : every step of the story (engine/story.js checkFlow): counts in goals, the arrow within 2.5 s pointing only at what is needed, a visible change for every task, flavour lines that send nobody anywhere. Expect FLOW 0. */
@@ -1215,7 +1336,7 @@ function devViews() {
       const r = flowTest(STORY, { place: (st) => { enterPlace(placeOfStage(st)); }, start: (st) => { const P = PL[placeOfStage(st)]; return [P.start.x, P.start.z]; } }); document.title = r.text.split('\n').pop(); })();
   }
   if (q.get('test') === 'ambient') {   /* ?test=ambient : every place's background life runs for a minute while you walk the story's way through it (engine/ambient.js ambientCheck). Expect AMBIENT 0 in every place. */
-    (async () => { const out = []; let total = 0; startGame(true); const ST = { road: 10, station45: 20, ride45: 23, hill: 31, kingston57: 40, coach: 50, beach: 43, crash: 61, memorial: 70 };
+    (async () => { const out = []; let total = 0; startGame(true); const ST = { road: 10, station45: 20, ride45: 23, hill: 32, kingston57: 40, coach: 50, beach: 43, crash: 61, memorial: 70 };
       for (const id of (q.get('p') || Object.keys(BUILD).join(',')).split(',')) { const P = await ensurePlace(id); enterPlace(id); stage = ST[id]; STORY.enter(ST[id]); P.life.mood(MOOD(stage)); for (const k of Object.keys(KEEPC)) delete KEEPC[k];
         const route = [[P.start.x, P.start.z]]; for (const [k, sp] of Object.entries(STEPS)) { if (placeOfStage(+k) !== id || !sp.needs) continue; for (const kind of ['talk', 'do', 'go']) for (const e of sp.needs[kind] || []) { const p = (sp.at && sp.at[typeof e === 'string' ? e : e.id]) || storyWhere(typeof e === 'string' ? e : e.id, P); if (p && !Array.isArray(p[0]) && typeof p !== 'function') { const w = walkRoute(route[route.length - 1], [p[0] + 0.9, p[1] + 0.5], P.walls, 0.3, P.bounds); route.push(...(w.length ? w : [[p[0] + 0.9, p[1] + 0.5]])); } } }
         const story = () => P.people.filter((n) => STORY.isStory(n.id) && !n.amb), txt = ambientTest(P.life, { route, stops: route.map((_, i) => i), story, seconds: +(q.get('s') || 60), place: P.group, snap: P.snap, view: (pp) => ({ x: pp[0], z: pp[1], yaw: state.yaw }) }), n = +txt.split('\n')[0].split(' ')[1];

@@ -3,6 +3,7 @@
    (engine/house-detail.js). A general picture of 1970 Kingston, not a copy of any one building (CLAUDE.md rule 3: still to be checked against photographs). */
 import * as THREE from 'three';
 import { jalousie, fretMat, glassMat } from '../../../engine/house-detail.js';
+import { flutter } from '../../../engine/cloth-wind.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const cache = new Map();
@@ -35,7 +36,7 @@ export function jamaicaFlag(height = 6.2, w = 1.3) {
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, height, 10), solid(0xcfcfcf, 0.5, { metalness: 0.5 })); pole.position.y = height / 2; g.add(pole);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), solid(0xd9b64a, 0.4, { metalness: 0.7 })); ball.position.y = height + 0.05; g.add(ball);
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2, 12, 1), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 })); flag.position.set(w / 2 + 0.04, height - 0.5, 0); g.add(flag);
-  flag.userData.wave = (time) => { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(time * 2.2 + p.getX(i) * 4) * 0.05 * (p.getX(i) + w / 2) / w); p.needsUpdate = true; };
+  flutter(flag, { kind: 'flag', amp: 0.2 }); flag.userData.wave = () => {};   /* the cloth stirs on the graphics card (engine/cloth-wind.js), in every game */
   g.userData.flag = flag; return g;
 }
 /* a gutter along an eave with a downpipe at one end */

@@ -62,14 +62,17 @@ export async function coverage(game) {
   const check = (who, text, where, plain = false) => { if (!text || !who || skip.has(who) || silent.includes(who) || /^[a-z]$/.test(who) || /\$\{/.test(text)) return; const k = plain ? text : who + "|" + text; if (seen.has(k)) return; seen.add(k); if (keys.has(norm(k))) voiced++; else missing.push({ who, text, where }); };
   /* a sourced line (a real person's own recorded words) is played by its plain words (Garvey's gramophone record) */
   for (const l of storyLines(game)) if (!l.dynamic) check(l.who, l.text, `${l.file}:${l.line}`, l.sourced);
-  try { const C = await import(`${ROOT}${game}/src/content.js`); if (C.FLAVOUR) { const r = await againLines(game); for (const o of r.all) check(o.who, o.text, "repeat line"); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } } catch { /* not a FLAVOUR game */ }
+  try { const C = await import(`${ROOT}${game}/src/content.js`); if (C.FLAVOUR) { const r = await againLines(game); for (const o of r.all) check(o.who, o.text, "repeat line"); for (const x of r.novoice) if (!silent.includes(x.split(":")[0])) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } }   /* a person the game marks SILENT (not yet cast) is not counted */ catch { /* not a FLAVOUR game */ }
   try { const r = await laterLines(game); for (const o of r.all) if (o.who) check(o.who, o.text, "repeat line"); else if (!keys.has(norm(o.text))) missing.push({ who: "(Narrator)", text: o.text, where: "repeat line" }); for (const x of r.novoice) missing.push({ who: x.split(":")[0], text: x.slice(x.indexOf(":") + 2), where: "repeat line, no voice" }); } catch { /* not a LATER game */ }
   for (const c of await toldCaptions(game)) if (!seen.has(c.text)) { seen.add(c.text); if (keys.has(c.text)) voiced++; else missing.push({ who: "(Narrator)", text: c.text, where: c.where }); }
   if (!keys.has(END_LINE)) missing.push({ who: "(Narrator)", text: END_LINE, where: "end screen (engine/recap.js; node tools/audio/shared-voice.mjs)" }); else voiced++;   /* every end screen closes on it */
   if (hasQuiz(game)) for (const t of [...await gameQuizLines(game), ...sharedLines()]) if (!seen.has(t)) { seen.add(t); if (keys.has(norm(t))) voiced++; else missing.push({ who: "(Narrator)", text: t, where: "quiz (tools/audio/quiz-lines.mjs)" }); }   /* every line the shared quiz reads aloud */
-  return { game, voiced, missing };
+  /* a game whose narration is recorded but whose characters are not voiced yet says so in tools/checks/<game>.json (charactersNotVoicedYet: true);
+     its Narrator lines still need clips. Remove the key when the characters are voiced. */
+  let waiting = false; try { waiting = JSON.parse(readFileSync(`tools/checks/${game}.json`, "utf8")).charactersNotVoicedYet === true; } catch { /* no setting */ }
+  return { game, voiced, missing: waiting ? missing.filter((m) => m.who === "(Narrator)") : missing };
 }
-if (/coverage\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
+if (/(^|\/)coverage\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
   const games = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(ROOT).filter((g) => !g.startsWith("_") && existsSync(`${ROOT}${g}/site/voices/index.json`));
   let bad = 0;
   for (const g of games) { const r = await coverage(g); bad += r.missing.length; console.log(`${g}: ${r.voiced} character lines with a recording, ${r.missing.length} without`); for (const m of r.missing) console.log(`   ${m.who}: "${m.text}"  (${m.where})`); }

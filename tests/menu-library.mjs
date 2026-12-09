@@ -124,3 +124,19 @@ test('menu library: the shared average shows from 3 ratings, to one decimal, and
   assert.deepEqual(lib.cleanRatings({ a: 4, b: 9, c: 'x', d: '2' }), { a: 4, d: 2 });
   assert.deepEqual(lib.cleanVisits({ a: { n: 2, t: 7 }, b: { n: 0 }, c: 3 }), { a: { n: 2, t: 7 } });
 });
+
+test('menu: a New or Preview badge lasts one week, and every badge says the day it went on (owner, 9 December 2026)', () => {
+  assert.equal(lib.BADGE_DAYS, 7);
+  const day = 86400000, t = Date.parse('2026-12-09T00:00:00Z');
+  assert.ok(lib.badgeLive('2026-12-09', t));
+  assert.ok(lib.badgeLive('2026-12-09', t + 6 * day + day - 1), 'still New on the seventh day');
+  assert.ok(!lib.badgeLive('2026-12-09', t + 7 * day), 'gone on the eighth day');
+  assert.ok(!lib.badgeLive('2026-12-09', t - 1), 'not before the day it went on');
+  assert.ok(!lib.badgeLive('', t) && !lib.badgeLive(undefined, t) && !lib.badgeLive('soon', t), 'a badge with no date is taken off');
+  const page = readFileSync('menu/index.html', 'utf8');
+  assert.match(page, /\.game \.tag:not\(\.live\)\{display:none\}/, 'a badge stays hidden until library.js says it is in its week');
+  for (const m of page.matchAll(/<a class="game[^"]*"([^>]*)>\s*<p class="tag">/g)) {
+    const d = m[1].match(/data-new="(\d{4}-\d{2}-\d{2})"/), id = (m[1].match(/data-game="([^"]+)"/) || [])[1];
+    assert.ok(d, id + ' has a badge but no data-new date');
+  }
+});

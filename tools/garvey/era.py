@@ -304,8 +304,36 @@ def under_coat(c):   # the shirt sleeve between shoulder and cuff is hidden by t
     if not (G.get('coat') and G.get('coatsleeves',True)): return False
     t=side_arm(c); return t is not None and 0.1<t<G.get('coatsleeve',0.82)-G.get('sleevetuck',0.1)      # sleevetuck (Mendez, 28 November 2026): keep less shirt under the coat sleeve (0.03), so a bent arm in talk no longer pushes it through
 # untucked (2010 and later): a T-shirt hangs loose over the waistband to the top of the thigh
-parts.append(('shirt',piece('Shirt','helper-tights',lambda c:c.z>((HIP+0.095 if OLD else (HIP+0.090 if P.get('era',1915)<1940 else HIP+0.100)) if G.get('breeches') and not G.get('untucked') else HIP-((0.075 if G.get('shorts') else 0.04) if G.get('untucked') else 0.02)) and arm_ok(c,sleeve) and not under_coat(c),lambda c:0.003 if OLD and G.get('breeches') and c.z<HIP+0.13 else (0.012 if abs(c.x)>SX*0.8 else 0.008),'Shirt',shape=sleeve_tube(0.053,0.042,(sleeve-0.07,0.036 if OLD else 0.031) if sleeve>0.8 else None,ease=G.get('sleeveease',0.005)) if not G.get('woman') else (puff_tube(sleeve) if G.get('puff') else sleeve_tube(0.050,0.038,(sleeve-0.06,0.032 if OLD else 0.029) if sleeve>0.8 else None)),post=((lambda bm:smooth_edge(bm,ok=lambda c:not (c.y<0 and c.z>VZ-0.012 and abs(c.x)<0.075*s))) if G.get('woman') and CK=='camp' else smooth_edge if G.get('woman') else ((smooth_edge if OLD else None) if G.get('coat') else ((lambda bm:(drape_front(bm),smooth_edge(bm))) if G.get('smooth') else (drape_front if OLD else neck_edge)))),
-   cuts=[((0,0,NECK+0.005-(0.062*s if G.get('coat') and G.get('coatsleeves',True) else 0)),(0,0,1),None),((0,-0.1,NCUT),Vector((0,-0.5,0.87)),lambda c:c.y<0)]+([((0,0,VZ),Vector((-VK,0,1)).normalized(),lambda c:c.y<0 and c.x>0),((0,0,VZ),Vector((VK,0,1)).normalized(),lambda c:c.y<0 and c.x<0)] if CK=='camp' else [])+cuts_sleeve(sleeve))))   # under a coat the shirt stays below the coat's collar; a camp collar opens the front in a narrow V
+# "singlet": true (Gold in Helsinki, 9 December 2026, owner: "the shirts are torn"): an athlete's sleeveless vest. A "sleeve": 0 shirt was cut straight across the arm at the shoulder joint, so
+# the cloth round the armpit followed the swinging arm and tore into flaps and holes. A singlet is cut instead along a rounded armhole, from the outer edge of a shoulder strap down to the side under
+# the arm (two plane cuts, then the edge is relaxed), keeps nothing of the arm, and (at the end, "singlet_weights") follows the torso only, never the arm, so a swung arm cannot drag it.
+# Options: "strap" (the strap's outer edge as a share of the shoulder's half width, 0.64), "scoop" (how far the armhole bites in, 0.66), "under" (where it meets the side, 0.80), "armpit" (its depth below the shoulder joint, 0.10).
+SINGLET=bool(G.get('singlet'))
+def cuts_singlet():
+    out=[]
+    for sx in (1,-1):
+        za=SH.z-G.get('armpit',0.100)*s; A=(SX*G.get('under',0.80),za); B=(SX*G.get('strap',0.64),SH.z+0.060*s); M=(SX*G.get('scoop',0.66),za+0.5*(B[1]-za))
+        for p,q,lo,hi in ((A,M,za-0.035*s,M[1]),(M,B,M[1],9.0)):
+            dx,dz=q[0]-p[0],q[1]-p[1]; n=Vector((dz*sx,0,-dx)).normalized()      # points out, away from the body
+            out.append((Vector((p[0]*sx,0,p[1])),n,(lambda c,sx=sx,lo=lo,hi=hi:c.x*sx>SX*0.3 and lo<=c.z<hi)))
+    return out
+if SINGLET: sleeve=-0.06
+def singlet_ok(c):      # the arm is not part of a vest, but the side of the chest under the arm lies along the arm's line (arm_ok took it, and left a saw-tooth edge under the armpit): only what is beyond the torso's side is the arm's
+    return side_arm(c) is None or abs(c.x)<=SX*G.get('under',0.80)+0.012
+def prune_slivers(bm,alt=0.004,rounds=4):
+    # a cut that meets the surface at a shallow angle leaves thin triangles along the edge, which show as teeth: drop boundary triangles thinner than alt metres, a few rounds
+    for _ in range(rounds):
+        bad=[]
+        for f in bm.faces:
+            if not any(e.is_boundary for e in f.edges): continue
+            L=max(e.calc_length() for e in f.edges)
+            if L>1e-6 and 2*f.calc_area()/L<alt: bad.append(f)
+        if not bad: break
+        bmesh.ops.delete(bm,geom=bad,context='FACES_ONLY')
+        bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
+SINGLET_POST=(lambda bm:(neck_edge(bm),prune_slivers(bm),smooth_edge(bm,20,lambda c:abs(c.x)>SX*0.3 and c.z>SH.z-0.17*s),smooth_edge(bm,40,lambda c:c.y<0 and abs(c.x)<SX*0.45 and c.z>NECK-0.07*s))) if SINGLET else None      # the last pass rounds the small V the two neck cuts leave at the front of the opening
+parts.append(('shirt',piece('Shirt','helper-tights',lambda c:c.z>((HIP+0.095 if OLD else (HIP+0.090 if P.get('era',1915)<1940 else HIP+0.100+G.get('shirthem',0))) if G.get('breeches') and not G.get('untucked') else HIP-((0.075 if G.get('shorts') else 0.04) if G.get('untucked') else 0.02)) and (singlet_ok(c) if SINGLET else arm_ok(c,sleeve)) and not under_coat(c),lambda c:0.003 if OLD and G.get('breeches') and c.z<HIP+0.13 else (0.012 if abs(c.x)>SX*0.8 else 0.008),'Shirt',shape=sleeve_tube(0.053,0.042,(sleeve-0.07,0.036 if OLD else 0.031) if sleeve>0.8 else None,ease=G.get('sleeveease',0.005)) if not G.get('woman') else (puff_tube(sleeve) if G.get('puff') else sleeve_tube(0.050,0.038,(sleeve-0.06,0.032 if OLD else 0.029) if sleeve>0.8 else None)),post=SINGLET_POST or ((lambda bm:smooth_edge(bm,ok=lambda c:not (c.y<0 and c.z>VZ-0.012 and abs(c.x)<0.075*s))) if G.get('woman') and CK=='camp' else smooth_edge if G.get('woman') else ((smooth_edge if OLD else None) if G.get('coat') else ((lambda bm:(drape_front(bm),smooth_edge(bm))) if G.get('smooth') else (drape_front if OLD else neck_edge)))),
+   cuts=[((0,0,NECK+0.005-(0.062*s if G.get('coat') and G.get('coatsleeves',True) else 0)),(0,0,1),None),((0,-0.1,NCUT),Vector((0,-0.5,0.87)),lambda c:c.y<0)]+([((0,0,VZ),Vector((-VK,0,1)).normalized(),lambda c:c.y<0 and c.x>0),((0,0,VZ),Vector((VK,0,1)).normalized(),lambda c:c.y<0 and c.x<0)] if CK=='camp' else [])+(cuts_singlet() if SINGLET else cuts_sleeve(sleeve)))))   # under a coat the shirt stays below the coat's collar; a camp collar opens the front in a narrow V
 def smooth_shoulders(bm):      # the later coat: where the thin sleeve meets the thicker body cloth, a few points over the shoulder stood up as small fins; even them out
     vs=[v for v in bm.verts if SX*0.75<abs(v.co.x)<SX*1.15 and v.co.z>NECK-0.16*s]
     for _ in range(4): bmesh.ops.smooth_vert(bm,verts=vs,factor=0.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
@@ -443,14 +471,38 @@ def hair_post(bm):
                 o=e.other_vert(v)
                 if o not in dist: dist[o]=dist[v]+e.calc_length(); nx.append(o)
         front=nx
+    if G.get('hairlow'):      # (8 December 2026, Sangster) the front hairline brought down over the forehead by hairlow metres, for a lower hairline than MakeHuman's scalp allows: a band of the hair is drawn down along the skin, most at its edge, less toward the temples, so the line stays straight across
+        _sb=bmesh.new(); _sb.from_mesh(h.data); _sd=_sb.verts.layers.deform.verify(); bmesh.ops.delete(_sb,geom=[f for f in _sb.faces if not all(v[_sd].get(GI['body'],0)>0 for v in f.verts)],context='FACES'); _sk=BVHTree.FromBMesh(_sb); _sb.free()
+        for v in bm.verts:
+            if v.co.y>J('Head').y-0.02*s: continue
+            w=(1-min(1.0,dist.get(v,1)/0.035))*(1-sstep(0.045*s,0.07*s,abs(v.co.x)))
+            if w<=0: continue
+            q=v.co-Vector((0,0,G['hairlow']*s*w)); loc=_sk.find_nearest(q)[0]
+            if loc is not None: v.co=loc+(v.co-(_sk.find_nearest(v.co)[0] or v.co))
+        bm.normal_update()
     bm.normal_update(); vol=(min(G.get('hairvol',0),0.25) if G.get('hat') else G.get('hairvol',0)); big=0.03 if G.get('hair')=='afro' and not G.get('hat') else 0.006
     for v in bm.verts:
-        r=min(1.0,dist.get(v,1)/0.022)**0.8
+        r=min(1.0,dist.get(v,1)/(0.008 if G.get('slick') else 0.022))**0.8      # slicked hair has a crisp hairline
         if G.get('fade'): r*=1-G['fade']*sstep(0.035*s,0.10*s,TOPZ-v.co.z)*(0.35+0.65*sstep(0.03*s,0.06*s,abs(v.co.x)))   # sides and back cut very short, so the skin shows through
         if G.get('bays'):      # the hairline has gone back at each temple, leaving a rounded bay of bare skin either side of the middle
             for sx in (-1,1): r*=sstep(0.5,1.0,(v.co-(F0+Vector((sx*0.054*s,0.004*s,0.010*s)))).length/(G['bays']*0.046*s))
-        v[rl]=r; v.co+=v.normal*((0.0025+big*vol+0.0022*noise.noise(v.co*150))*r)
-    smooth_edge(bm,3)
+        _lift=0.0
+        if G.get('hairtop'):      # (8 December 2026, Sangster) straight hair combed back: hairtop metres more on top, fuller toward the front, close at the sides and back
+            _lift=G['hairtop']*s*sstep(TOPZ-0.085*s,TOPZ-0.025*s,v.co.z)*(0.55+0.45*sstep(J('Head').y+0.05*s,J('Head').y-0.07*s,v.co.y))*(1-0.6*sstep(0.045*s,0.085*s,abs(v.co.x)))      # kept up toward the sides, so the top reads square, not domed
+        _nz=0.0005 if G.get('slick') else 0.0022      # "slick": hair combed smooth with oil, not tufted
+        v[rl]=r; v.co+=v.normal*((0.0025+big*vol+_lift+_nz*noise.noise(v.co*150))*r)
+    smooth_edge(bm,10 if G.get('slick') else 3)      # a combed hairline is a clean line: the scalp's own coarse edge is relaxed further
+    if G.get('slick'):      # combed smooth: a few passes even out the surface away from the hairline
+        for _ in range(4): bmesh.ops.smooth_vert(bm,verts=[v for v in bm.verts if not v.is_boundary],factor=0.4,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+        bm.normal_update()
+    if G.get('brush'):      # (8 December 2026, Sangster; owner: "without the short bristly texture the photos show") a short brushed cut: the top is made finer and given small tufts (brush metres high), fuller on top than at the sides; the colour adds fine light flecks (paint, below)
+        _tf=[f for f in bm.faces if all(v.co.z>TOPZ-0.12*s for v in f.verts)]
+        bmesh.ops.subdivide_edges(bm,edges=list({e for f in _tf for e in f.edges}),cuts=1,use_grid_fill=True); bm.normal_update()
+        for v in bm.verts:
+            if v.is_boundary: continue
+            w=(0.3+0.7*sstep(TOPZ-0.12*s,TOPZ-0.04*s,v.co.z))*min(1.0,v[rl]*1.5)
+            v.co+=v.normal*G['brush']*s*w*(0.45*noise.noise(v.co*260)+0.55*noise.noise(v.co*520+Vector((3,1,7))))
+        bm.normal_update()
 F0=min([v.co for v in h.data.vertices if abs(v.co.x)<0.012 and v.co.y<J('Head').y-0.06 and any(g.group==GI['scalp'] and g.weight>0 for g in v.groups)],key=lambda c:c.z)   # the middle of the natural hairline
 SCALP=GI['scalp']; TOPZ=max(v.co.z for v in h.data.vertices if abs(v.co.x)<0.05 and any(g.group==SCALP and g.weight>0 for g in v.groups))
 def _hair_cuts():
@@ -1273,6 +1325,63 @@ if G.get('moustache'):      # a moustache: a shaped piece that follows the upper
             q=bm.verts.new((x,face(x,z)-0.0008-0.0042*dens,z)); q[rl]=dens; row.append(q)
         rows.append(row)
     quadstrip(bm,rows); rigid('Moustache',bm,'Hair','Head')
+if G.get('glasses'):      # (8 December 2026, Sangster) spectacles that ride on the head bone: "browline" (a heavy brow bar over thin lower rims, the 1950s and 1960s style), a bridge over the nose and two temple arms back to the ears. Frames only, no lenses. Optional keys: glassesw (lens width, 1 is 49 mm), glassesh (lens height, 1 is 38 mm); material `Glasses`
+    ev=[eyes.matrix_world@v.co for v in eyes.data.vertices]; xs_=[(c.x,c.z,c.y) for c in ev if c.x>0.004]
+    xe=sum(c[0] for c in xs_)/len(xs_); ze=sum(c[1] for c in xs_)/len(xs_); yef=min(c[2] for c in xs_)
+    gw=G.get('glassesw',1.0); gh=G.get('glassesh',1.0); a=0.0245*s*gw; b=0.019*s*gh; zc=ze-0.002*s; dep=0.0042*s      # the lens is centred a little below the eye, as browline frames are worn
+    T_=globals().get('SKIN') or tree      # measured on the skin alone: the full mesh also holds helper shapes in front of the eyes, and frames fitted to it floated 1 to 2 cm off the face
+    def _fy(x,z):
+        hit=T_.ray_cast(Vector((x,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else 9.0
+    def smooth01(t): t=max(0.0,min(1.0,t)); return t*t*(3-2*t)
+    def wrap(x): return 0.20*max(0.0,abs(x)-0.012*s)      # the frame wraps round the face: its outer ends lie further back, as a real frame's end pieces do
+    TILT=0.12      # the frame leans in a little at the bottom (pantoscopic tilt), as real spectacles do
+    ypl=_fy(0,zc+b*0.75)-0.0012*s-dep/2      # the bridge rests on the nose, high, where it is deepest
+    ypl=min(ypl,yef-0.008*s-dep/2)      # and the lenses stand at least 8 mm in front of the eyes
+    _need=0.0
+    for sx in (-1,1):      # the rims clear the brows and cheeks by 1.5 mm: where any point of the ring would touch, the whole frame comes forward
+        for i in range(24):
+            th=2*math.pi*i/24; x=sx*(xe+a*1.06*math.cos(th)); z=zc+b*1.06*math.sin(th)
+            _need=max(_need,(ypl+dep/2+wrap(x)+TILT*(zc-z))-(_fy(x,z)-0.0015*s))
+    ypl-=_need; yb=ypl
+    print('GLASSES fit: lifted off the brows and cheeks by',round(_need*1000,1),'mm; lenses',round((yef-ypl-dep/2)*1000,1),'mm in front of the eyes')
+    def lens_pt(sx,th):
+        c,sn=math.cos(th),math.sin(th); n=3.0 if sn>0 else 2.0      # flatter across the top, a round arc below (the browline lens: owner, 8 December 2026, "rounder at the bottom")
+        px=a*(1 if c>=0 else -1)*abs(c)**(2/n); pz=b*(1 if sn>=0 else -1)*abs(sn)**(2/n)
+        px*=1+0.06*sn      # a little wider across the top than the bottom
+        if sn>0: pz+=b*0.04*(px*sx/a)*sn      # the top edge rises a touch toward the outer side, under the brow bar
+        return px,pz
+    bm=bmesh.new(); NR=40
+    for sx in (-1,1):
+        rows=[[],[],[],[]]
+        for i in range(NR):
+            th=2*math.pi*i/NR; px,pz=lens_pt(sx,th); gx,gz=px/(a*a),pz/(b*b); gl=math.hypot(gx,gz) or 1.0; gx/=gl; gz/=gl
+            tt=(0.0011+0.0056*smooth01((math.sin(th)-0.05)/0.45)+0.0028*smooth01(math.sin(th)/0.5)*smooth01((math.cos(th)*sx-0.35)/0.6))*s      # a thin wire below, heavy across the top, heaviest at the outer top corners, as browline frames are
+            xin=sx*xe+px; zin=zc+pz; xo=xin+gx*tt; zo=zin+gz*tt
+            wi=wrap(xin)+TILT*(zc-zin); wo=wrap(xo)+TILT*(zc-zo); dh=dep*(0.35+0.65*smooth01((math.sin(th)-0.05)/0.45))/2      # the lower rim is thin wire front to back as well; the brow bar keeps its full depth
+            rows[0].append(bm.verts.new((xin,ypl-dh+wi,zin))); rows[1].append(bm.verts.new((xo,ypl-dh+wo,zo)))
+            rows[2].append(bm.verts.new((xo,ypl+dh+wo,zo))); rows[3].append(bm.verts.new((xin,ypl+dh+wi,zin)))
+        quadstrip(bm,rows+[rows[0]],close=True)
+    def bar(p0,p1,wx,hz):      # a box from p0 to p1, wx wide, hz tall, kept upright
+        d=p1-p0; L=d.length; d=d/L; xa=d.cross(Vector((0,0,1)))
+        xa=xa.normalized() if xa.length>1e-4 else Vector((1,0,0)); za=xa.cross(d).normalized()
+        M=Matrix((xa*wx,d*L,za*hz)).transposed().to_4x4(); M.translation=(p0+p1)/2; bmesh.ops.create_cube(bm,size=1,matrix=M)
+    xin_=xe-a-0.001*s
+    for sx in (-1,1): bar(Vector((sx*(xin_+0.0015*s),ypl+wrap(xin_)-TILT*b*0.70,zc+b*0.70)),Vector((0,yb-TILT*b*0.70,zc+b*0.70)),0.0036*s,0.0050*s)      # the bridge, resting on the nose, in two halves that meet over it
+    for sx in (-1,1):      # each temple arm runs back along the side of the head to the ear, over the top of it where it joins the head, and hooks down behind it (stopped at the head joint, it ended in the air in front of the ear)
+        _ev=[v.co for v in h.data.vertices if v.co.x*sx>0.03*s and any(g.group==GI['ears'] and g.weight>0 for g in v.groups)]
+        if _ev:
+            _zt=max(c.z for c in _ev); _tp=[c for c in _ev if c.z>_zt-0.006*s]; yE=min(c.y for c in _tp); yR=sum(c.y for c in _tp)/len(_tp)
+        else: _zt=zc+b*0.25+0.004*s; yE=J('Head').y-0.004*s; yR=yE+0.01*s
+        def _hx(y,z):      # the side of the head at (y, z), on the skin, 2.5 mm out
+            hit=T_.ray_cast(Vector((sx*1.0,y,z)),Vector((-sx,0,0)))[0]; return (abs(hit.x) if hit else 0.075*s)+0.0025*s
+        p0=Vector((sx*(xe+a+0.0035*s),ypl+wrap(xe+a+0.0035*s)-TILT*b*0.62,zc+b*0.62))
+        p1=Vector((sx*_hx(yE-0.004*s,_zt-0.003*s),yE-0.004*s,_zt-0.003*s))      # just in front of the top of the ear
+        p2=Vector((sx*(abs(p1.x)-0.0005*s),yR+0.004*s,_zt+0.0015*s))      # over the ear's root
+        p3=Vector((sx*(abs(p1.x)-0.0015*s),yR+0.016*s,_zt-0.020*s))      # down behind the ear
+        for q0,q1 in ((p0,p1),(p1,p2),(p2,p3)): bar(q0,q1,0.0035*s,0.0060*s)
+        for q in (p1,p2): bmesh.ops.create_icosphere(bm,subdivisions=1,radius=0.0031*s,matrix=Matrix.Translation(q))      # a rounded knuckle at each bend, so the pieces meet without a gap
+    global GLASSES_TOP; GLASSES_TOP=max(v.co.z for v in bm.verts if abs(abs(v.co.x)-xe)<a*0.5)      # the top of the brow bar over each eye: the eyebrows are painted above it (below)
+    COL.setdefault('Glasses',srgb((24,21,20))); rigid('Glasses',bm,'Glasses','Head')
 def _front(z):
     hit=tree.ray_cast(Vector((0,-1,z)),Vector((0,1,0)))[0]; return hit.y if hit else -0.08
 def _radius(z,a):
@@ -1386,10 +1495,21 @@ def build_hat(HK,HM):
         # the underside of the dome, from its rim in to the top of the band: left open, a strip of forehead and hair showed between the cap and its band (owner, 16 November 2026)
         _n=28; _o=[bm.verts.new((cx+math.cos(2*math.pi*k/_n)*rx*1.22,cy-0.010*s+math.sin(2*math.pi*k/_n)*ry*1.22,zc)) for k in range(_n)]; _i=[bm.verts.new((cx+math.cos(2*math.pi*k/_n)*rx*0.99,cy+math.sin(2*math.pi*k/_n)*ry*0.99,BZ+0.022*s)) for k in range(_n)]
         for k in range(_n): bm.faces.new((_o[k],_o[(k+1)%_n],_i[(k+1)%_n],_i[k]))
+        if not OLD:      # a head is not an ellipse: where the skull comes out past the band's outline (at the corners of the forehead and the back), the band and the underside go round it,
+            for v in list(band['verts'])+_i:      # as lathe() does for the other hats (Kendal's man_work and boy: the scalp came 4.5 mm through the cap, owner, 6 December 2026)
+                c0=Vector((cx,cy,v.co.z)); dv=v.co-c0; dv.z=0; L=dv.length
+                if L<1e-4: continue
+                hit=SKIN.ray_cast(c0,dv/L)[0]; need=(hit-c0).length+0.006 if hit else 0
+                if L<need: v.co=c0+dv/L*need
         # the peak: a short stiff wedge with a top and an underside (a single sheet showed as a spike from the side), starting under the dome's front
         pk=[bm.verts.new((cx+dx*rx,cy-ry*dy,BZ+dz)) for dx,dy,dz in ((-0.72,0.90,0.020),(0.72,0.90,0.020),(0.56,1.50,-0.004),(-0.56,1.50,-0.004))]; pu=[bm.verts.new(v.co+Vector((0,0,-0.007*s))) for v in pk]
+        if not OLD:      # its back edge starts inside the band's outline, under the dome: where the forehead comes out past that, the peak's back edge goes round it too
+            for v in (pk[0],pk[1],pu[0],pu[1]):
+                c0=Vector((cx,cy,v.co.z)); dv=v.co-c0; L=dv.length
+                hit=SKIN.ray_cast(c0,dv/L)[0] if L>1e-4 else None; need=(hit-c0).length+0.006 if hit else 0
+                if L<need: v.co=c0+dv/L*need
         bm.faces.new(pk); bm.faces.new(pu[::-1])
-        for k in range(4): bm.faces.new((pk[k],pu[k],pu[(k+1)%4],pk[(k+1)%4]))
+        for k in range(1,4): bm.faces.new((pk[k],pu[k],pu[(k+1)%4],pk[(k+1)%4]))      # no wall along its back edge: it lies under the dome against the forehead, never seen, and faced the skin (the cloth check read the forehead as coming through the cap)
         rigid(HM,bm,HM,'Head')
     if HK in ('trilby','straw','bowler','top','church','peaked','pillbox','toque','baseball'):
         fit=head_fit(); bm=bmesh.new(); bb=bmesh.new(); BR=G.get('brim',1.0)
@@ -1953,10 +2073,12 @@ bm=bmesh.new(); bm.from_mesh(h.data); dl=bm.verts.layers.deform.verify(); gi=GI[
 cov_arm=max(sleeve, G.get('coatsleeve',0) if G.get('coat') and G.get('coatsleeves',True) else 0, G.get('jacketsleeve',0.9) if G.get('jacket') else 0)
 def hidden(c):
     if BAND and BAND_Z[0]+0.025<c.z<BAND_TOP(math.atan2(c.x,-(c.y-J('Spine2').y)))-0.016 and abs(c.x)<SX*0.85 and side_arm(c) is None: return True      # under a chest band, only the skin well inside it goes (near its edges the skin stays, so no gap opens)
+    if SINGLET and c.z>SH.z-0.005*s and abs(c.x)>SX*0.28: return False      # the top of the strap: skin trimmed here left a see-through gap where the strap meets the neck
+    if SINGLET and ((abs(c.x)>SX*G.get('strap',0.64)-0.015 and c.z>SH.z-G.get('armpit',0.100)*s-0.04*s) or (abs(c.x)>SX*0.62 and c.z>SH.z-G.get('armpit',0.100)*s-0.09*s)): return False      # a singlet has no sleeve and no yoke: the shoulder and the arm are skin, so none of it is trimmed away (the seam trim below took the shoulder's skin and left teeth at the top of the arm)
     if BARE and c.z>HIP+0.05: return False      # bare: the torso and arms are skin, down to where the wrap or skirt begins
     if CK=='camp' and c.y<0 and c.z>VZ-0.03*s+VK*0.55*abs(c.x): return False      # the neck and a little chest show inside the V of a camp collar
     if NW_SEAMLESS and HIP+0.05<c.z<SEAM_Z(nw_ang(c))-0.010 and abs(c.x)<SX*0.8: return True      # a collar sewn to the shirt (neckwear.py): the skin goes up to 1 cm under the seam, wherever the seam runs
-    if NW_SEAMLESS and CK!='camp' and (abs(c.x)<SX*0.8 or (abs(c.x)<SX*1.05 and c.z>SH.z+0.01)) and HIP+0.05<c.z<SEAM_Z(nw_ang(c))+0.03 and math.hypot(c.x,c.y-nw_cy(c.z))>SEAM_R(nw_ang(c))+0.007: return True      # and the slope of the shoulder outside the seam, which on a woman or a child rises above the seam's own height: left in, it showed through the cloth as a patch on top of the shoulder (out to the shoulder joint: between 0.8 of the way there and the arm's own rule a strip was covered by neither)
+    if NW_SEAMLESS and CK!='camp' and (abs(c.x)<SX*0.8 or (abs(c.x)<SX*1.05 and c.z>SH.z+0.01)) and HIP+0.05<c.z<SEAM_Z(nw_ang(c))+(0.03 if (c.y>=0 or abs(c.x)>0.05*s) else 0.004) and math.hypot(c.x,c.y-nw_cy(c.z))>SEAM_R(nw_ang(c))+0.007: return True      # and the slope of the shoulder outside the seam, which on a woman or a child rises above the seam's own height (at the front centre only 4 mm above it: with a high neckline the 3 cm reached the underside of the chin and opened a hole there, Gold in Helsinki, 9 December 2026): left in, it showed through the cloth as a patch on top of the shoulder (out to the shoulder joint: between 0.8 of the way there and the arm's own rule a strip was covered by neither)
     if not NW_SEAMLESS and HIP+0.05<c.z<NECK-(0.008 if CK=='round' else 0.022 if (CK and CK not in ('open','camp')) or G.get('bands') else 0.07)*s and abs(c.x)<SX*0.8: return True   # with a collar, its yoke covers the skin right up to the collar's seam
     t=side_arm(c)
     if t is not None and (0.08 if OLD else 0.06)<t<cov_arm-0.06 and abs(c.x)>SX*0.75: return True      # later eras from 0.06: the deepest point of the armpit (t about 0.075) was kept, and came through a short sleeve when walking (24 November 2026)
@@ -2390,13 +2512,14 @@ def paint(o):
                         col=col.lerp(COL['Eyeshadow'],min(1,sh*1.4)*0.5)
                 for sx in (-1,1):      # eyebrows, placed from the eyes themselves (a set height above the neck missed the brow on children, elders and shaped faces, and at 4.5 mm they hardly showed)
                     e=EYE[sx]; bx=(p.x-e.x*1.16)/(1.12*ER*G.get('browwide',1.0)); out=bx*sx      # out: -1 at the nose end, +1 at the temple
-                    bz=(p.z-(e.z+ER*0.62+ER*0.13*(1-(out-0.1)**2)-ER*0.05*out))/(ER*0.235*G.get('brows',0.5 if P.get('upscale') else 0.7 if G.get('woman') else 1.0)*(1.0-0.42*max(0.0,out)))      # a low arch, its inner end a little the higher (level or lower, it read as a frown), fuller toward the nose and thinning to the temple; finer on women and children unless the recipe sets brows
+                    bz=(p.z-(e.z+BLIFT+ER*0.62+ER*0.13*(1-(out-0.1)**2)-ER*G.get('browslope',0.05)*out))/(ER*0.235*G.get('brows',0.5 if P.get('upscale') else 0.7 if G.get('woman') else 1.0)*(1.0-0.42*max(0.0,out)))      # a low arch, its inner end a little the higher (level or lower, it read as a frown), fuller toward the nose and thinning to the temple; finer on women and children unless the recipe sets brows
                     br=max(0,1-(bx*bx+bz*bz)) if p.y<e.y+ER*1.2 else 0
                     col=col.lerp(BROWCOL,min(1,br*2.6)*0.9)
                 k=0.94+noise.noise(p*9)*0.06
             else:
                 k=0.88+noise.noise(p*14)*0.1+noise.noise(p*3)*0.08
-                if RL is not None: col=COL['Skin'].lerp(col,min(1.0,l.vert[RL]*1.7) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8); k=0.9+noise.noise(p*90)*0.14
+                if RL is not None: col=COL['Skin'].lerp(col,(1.0 if G.get('slick') else min(1.0,l.vert[RL]*1.7)) if o.name=='Hair' else min(1.0,l.vert[RL]*1.25)**0.8)      # a slicked hairline is the hair's own colour right to its edge (a fade there showed as stripes); k=(0.85+0.1*noise.noise(p*55)) if (G.get('brush') and o.name=='Hair') else 0.9+noise.noise(p*90)*0.14      # brushed hair: dark with fine light flecks, as short bristles catch the light
+                if G.get('brush') and o.name=='Hair': col=col.lerp(Vector((0.20,0.19,0.18)),min(1.0,max(0.0,noise.noise(p*420)-0.15)*2.2)*0.35*sstep(TOPZ-0.10*s,TOPZ-0.05*s,p.z))      # fine light flecks, as short bristles catch the light
                 if p.z<KNEE and name in ('Breeches','Coat') and not G.get('denim'): k*=0.85
                 if G.get('denim') and name=='Breeches':      # jeans: indigo that is paler where it wears (the front of the thighs, the knees) and a little uneven all over
                     fr=max(0.0,min(1.0,(J('Hips').y-0.02-p.y)/0.06)); kn=max(0.0,1-abs(p.z-KNEE)/0.09)
@@ -2406,11 +2529,13 @@ def paint(o):
     for p in me.polygons: p.use_smooth=True
 _ew=[eyes.matrix_world@v.co for v in eyes.data.vertices]; EYE={sx:sum((c for c in _ew if c.x*sx>0),Vector())/max(1,sum(1 for c in _ew if c.x*sx>0)) for sx in (-1,1)}
 ER=max((c-EYE[1]).length for c in _ew if c.x>0)      # the eyeball's radius: the scale of the face (a child's is smaller)
+BLIFT=max(0.0,globals().get('GLASSES_TOP',-9.0)+0.0005*s-(EYE[1].z+ER*(0.745-0.1*G.get('browslope',0.05)-0.225*G.get('brows',0.7 if G.get('woman') else 1.0))))      # the middle of each brow's lower edge meets the bar's top edge; the inner ends tuck just behind it, as in his photographs      # (owner, 8 December 2026: "in the photos his eyebrows are above the glasses frame, not in it") with glasses, the brows sit just above the brow bar, never behind it
+if BLIFT: print('BROWS raised',round(BLIFT*1000,1),'mm to clear the glasses; frame top',round((GLASSES_TOP-EYE[1].z)*1000,1),'mm above the eye, eye radius',round(ER*1000,1),'mm')
 _hc=COL['Hair']; BROWCOL=_hc if max(_hc)<0.25 else _hc.lerp(COL['Skin']*0.55,0.5)      # grey or white hair: a soft grey brow, not a white bar across the forehead
-def brow_mesh():      # the brow is painted on the skin's own points; where it lies they are made four times finer, so its edge is a clean line and not a few big triangles
+def brow_mesh():      # the brow is painted on the skin's own points; where it lies (raised by BLIFT above glasses) they are made four times finer, so its edge is a clean line and not a few big triangles
     bm=bmesh.new(); bm.from_mesh(h.data)
     for _ in range(2):
-        es=[e for e in bm.edges if all(any(abs(v.co.x-EYE[sx].x*1.16)<ER*1.35 and EYE[sx].z+ER*0.2<v.co.z<EYE[sx].z+ER*1.15 and v.co.y<EYE[sx].y+ER*1.2 for sx in (-1,1)) for v in e.verts)]
+        es=[e for e in bm.edges if all(any(abs(v.co.x-EYE[sx].x*1.16)<ER*1.35 and EYE[sx].z+BLIFT+ER*0.2<v.co.z<EYE[sx].z+BLIFT+ER*1.15 and v.co.y<EYE[sx].y+ER*1.2 for sx in (-1,1)) for v in e.verts)]
         bmesh.ops.subdivide_edges(bm,edges=es,cuts=1,use_grid_fill=True)
     bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]); bm.to_mesh(h.data); bm.free()
 brow_mesh()
@@ -2522,12 +2647,14 @@ if 'breeches' in PART and PART.get('shirt') and bpy.data.objects.get('Belt') and
     _jb=bmesh.new(); _jb.from_mesh(PART['breeches'].data); _jt=HIP+0.104      # below the belt's top, so the cut edge is hidden behind it
     bmesh.ops.delete(_jb,geom=[f for f in _jb.faces if cz(f).z>_jt and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_jb,geom=[v for v in _jb.verts if not v.link_faces],context='VERTS')
     _jb.to_mesh(PART['breeches'].data); _jb.free(); PART['breeches'].data.update()
-if 'breeches' in PART and not P.get('outfit'):      # (a fitted garment keeps MakeHuman's own weights) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
+_HEMF=bool((P.get('outfit') or {}).get('hemfollow'))      # (8 December 2026, Sangster) a fitted suit can opt in with "hemfollow": true, so its jacket's lower part also moves with the trousers (seated, the thighs came through the front of the fitted jacket). Opt-in, so the people already wearing the suit in live games do not change (owner: "just focus on this game")
+if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garment keeps MakeHuman's own weights unless it opts in) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
     from mathutils.kdtree import KDTree
     _br=PART['breeches']; _kd=KDTree(len(_br.data.vertices))
     for _v in _br.data.vertices: _kd.insert(_v.co,_v.index)
     _kd.balance(); _bn={g.index:g.name for g in _br.vertex_groups}; _btop=max(v.co.z for v in _br.data.vertices if abs(v.co.x)<0.12)
-    for _k,_z0,_z1 in (('jacket',HIP+0.03,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
+    _jz0=(min(v.co.z for v in PART['jacket'].data.vertices)-0.01) if (_HEMF and PART.get('jacket')) else HIP+0.03      # the fitted jacket hangs lower: its whole skirt, from the hem up, follows the trousers
+    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
         _o=PART.get(_k)
         if _o is None: continue
         for v in _o.data.vertices:
@@ -2538,8 +2665,7 @@ if 'breeches' in PART and not P.get('outfit'):      # (a fitted garment keeps Ma
             if _d>0.06: continue
             bw={_bn[g.group]:g.weight for g in _br.data.vertices[_i].groups if _bn[g.group].startswith('mixamorig:') and g.weight>0}; tb=sum(bw.values()) or 1
             old={_o.vertex_groups[g.group].name:g.weight for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')}; to=sum(old.values()) or 1
-            for g in list(v.groups):
-                if _o.vertex_groups[g.group].name.startswith('mixamorig:'): _o.vertex_groups[g.group].remove([v.index])
+            for _gn in [_o.vertex_groups[g.group].name for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')]: _o.vertex_groups[_gn].remove([v.index])      # names first: removing while walking v.groups read freed entries
             for n in set(old)|set(bw):
                 w=old.get(n,0)/to*(1-f)+bw.get(n,0)/tb*f
                 if w>0.002: (_o.vertex_groups.get(n) or _o.vertex_groups.new(name=n)).add([v.index],w,'REPLACE')
@@ -2749,6 +2875,18 @@ for v in h.data.vertices:
 print('TRIS',sum(len(p.vertices)-2 for o in bpy.data.objects if o.type=='MESH' for p in o.data.polygons))
 os.makedirs('build/people',exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('build/people/'+P['name']+'.blend'))
 bpy.context.scene['vertexColorSpace'] = 'linear'
+def singlet_weights(o):      # the vest follows the torso: the weight it took from the arm bones goes to the chest (Spine2); the collar bone's own (LeftShoulder, RightShoulder) stays, so the strap rides the shoulder
+    import re as _re
+    arm=[g for g in o.vertex_groups if _re.match(r'mixamorig:(Left|Right)(Arm|ForeArm|Hand)',g.name)]; sp=o.vertex_groups.get('mixamorig:Spine2')
+    if sp is None or not arm: return
+    ai={g.index:g for g in arm}; moved=0
+    for v in o.data.vertices:
+        add=0.0
+        for ge in list(v.groups):
+            if ge.group in ai: add+=ge.weight; ai[ge.group].remove([v.index])
+        if add>0: sp.add([v.index],add,'ADD'); moved+=1
+    print('SINGLET FOLLOWS THE TORSO',o.name,moved)
+if SINGLET and bpy.data.objects.get('Shirt') is not None: singlet_weights(bpy.data.objects['Shirt'])
 bpy.ops.export_scene.gltf(export_extras=True,filepath=OUT+P['name']+'.glb',export_image_format='JPEG',export_apply=False,export_vertex_color='NAME',export_vertex_color_name='Col',export_skins=True,export_animations=False,export_rest_position_armature=False,export_attributes=True)
 # a copy for Mixamo: rest pose, with skin, so the user can pick animations for it
 if P.get('fbx'):

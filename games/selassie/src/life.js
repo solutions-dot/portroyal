@@ -149,9 +149,7 @@ export function enrichMemory(Q) {
   put(Q, sack(0xa08a5a), -2.7, 17.8, -0.4, 0.55, 0.55);
   put(Q, crate(0.55), -3.5, 17.9, 0.1, 0.6, 0.6);
   put(Q, bench(1.6), -6.2, -9.0, Math.PI / 2, 0.45, 1.7);
-  const bunch = bananaBunch(0.8);
-  bunch.position.y = 0.83;
-  put(Q, grp(), 3.6, -7.6).add(bunch);
+  /* no banana bunch here: it stood upright on the map table beside the map and the newspaper (owner, 6 December 2026: "why is a stalk of banana on the table?") */
   Q.ambient.push(
     chat("memA0", "memA", -2.0, 6.0, 41),   /* talking in the open street, clear of the strollers on both sides and of the story path */
     chat("memA1", "memA", -2.7, 6.5, 42),

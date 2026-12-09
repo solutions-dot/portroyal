@@ -38,7 +38,7 @@ function fakeGame(over = {}) {
 
 test('rule 1: only the current story people are marked; flavour never moves the story; a person needed later is flavour until their step', () => {
   const G = fakeGame(); G.go(10); const S = G.S;
-  assert.equal(S.marked('gran'), true); assert.equal(S.marked('clive'), true); assert.equal(S.marked('abel'), true);
+  assert.equal(S.marked('gran'), true); assert.equal(S.marked('clive'), false, 'one mark at a time: the next person in the list (owner, 6 December 2026)'); assert.equal(S.marked('abel'), false);
   assert.equal(S.marked('boy'), false); assert.equal(S.marked('nurse'), false, 'the nurse is needed at step 14, so she is flavour now');
   assert.deepEqual(S.talk('gran'), { kind: 'story' });
   assert.equal(S.talk('nurse').kind, 'flavour'); assert.equal(S.talk('nurse').line, 'It is a busy day.');
@@ -46,7 +46,7 @@ test('rule 1: only the current story people are marked; flavour never moves the 
   /* a flavour person with a full first talk plays it once, then short lines that cycle */
   assert.equal(S.talk('boy').kind, 'meet'); assert.equal(S.talk('boy').line, 'I like the trains.'); assert.equal(S.talk('boy').line, 'The engine is loud.'); assert.equal(S.talk('boy').line, 'I like the trains.');
   /* once a story person has done their part they lose the mark and say an "after" line */
-  S.done('gran'); assert.equal(S.marked('gran'), false); assert.equal(S.talk('gran').kind, 'after');
+  S.done('gran'); assert.equal(S.marked('gran'), false); assert.equal(S.marked('clive'), true, 'the mark moves on to the next person'); assert.equal(S.talk('gran').kind, 'after');
   G.go(14); assert.equal(S.marked('nurse'), true); assert.deepEqual(S.talk('nurse'), { kind: 'story' }); assert.equal(S.marked('gran'), false);
 });
 

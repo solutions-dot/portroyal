@@ -15,6 +15,8 @@ export function ampTone(freq, dur = 0.9) {
   tone(freq * 2, freq * 2, dur, "sine", 0.02, 0, 0);
 }
 const PITCH = { low: 140, mid: 440, high: 1500 };
+export const AMPFX = { drive: null };   /* set by the lane: (level 0..1, ms) makes the amplifier on the bench answer the tone (valves pulse, the meter's needle swings) */
+const LEVEL = { low: 0.2, mid: 0.55, high: 0.95 };
 const LABEL = { low: "Low", mid: "Middle", high: "High" };
 /* the amplifier game (chapter 1): Aubrey plays a tone, you answer Low, Middle or High. A wrong answer plays it again. */
 export function ampRounds() {
@@ -32,7 +34,7 @@ export function ampRounds() {
     async listen({ lit, alive, ts }) {
       const i = ["low", "mid", "high"].indexOf(k);
       for (let rep = 0; rep < 2 && alive(); rep++) {
-        setTimeout(() => { if (alive()) ampTone(PITCH[k], 0.9); }, rep * 1300 * ts);
+        setTimeout(() => { if (alive()) { ampTone(PITCH[k], 0.9); AMPFX.drive?.(LEVEL[k], 900); } }, rep * 1300 * ts);
         setTimeout(() => { if (alive()) lit(i, 900 * ts); }, rep * 1300 * ts);
       }
       await new Promise((r) => setTimeout(r, 2600 * ts + 150));

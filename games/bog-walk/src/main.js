@@ -269,7 +269,7 @@ function showEnd() { endSceneWarning();
   hideNightSkip?.(); N.q = [];
   setPhase('end'); setClock(''); bars(false); hideHud(true); captionOff(); unlock('water', true); setStage(41);
   card('You are out', ['The air is cool. The sky is going grey.', 'Many men are still in the pipe.'],
-    [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(4); } }, { t: 'Play the water again', go: () => { hideCard(); beginChapter(3); } }]);
+    [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(4); } }]);
 }
 /* ---------- the way to the light: you start the night facing away from the manhole, so when the water comes the game turns you toward it, a cue tells you which way to turn, and the voices come from its direction ---------- */
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -616,9 +616,9 @@ const chapterOf = (s) => Math.max(0, Math.min(5, Math.floor(s / 10) - 1));
 setQuiet(() => !S.started || panelsOpen() || fading || N.intro);
 const usedIn = (i) => (CH_PLACE[i] && CH_PLACE[i] !== 'tube' ? [CH_PLACE[i]] : []);   /* each chapter stays in its one place; the Tube is built at the start and never let go */
 const nextOf = (i) => { for (let k = i + 1; k < CH_PLACE.length; k++) if (CH_PLACE[k] !== 'tube') return [CH_PLACE[k]]; return []; };   /* the next place outside the Tube: the night runs on from chapter 3 into chapter 4, the water, without a chapter start of its own */
-const PLACES_KEEP = placeKeeper({ places: PL, ensure: ensurePlace, renderer, camera, scene, current: () => cur });   /* engine/preload.js: places readied in quiet moments, places left behind give back their graphics memory, the background load */
+const PLACES_KEEP = placeKeeper({ places: PL, ensure: ensurePlace, renderer, camera, scene, current: () => cur, forget: (id) => { delete PL[id]; delete placeLoading[id]; } });   /* forget: a place unloaded by drop() leaves the table, and is built again if the player goes back (engine/preload.js unload) */   /* engine/preload.js: places readied in quiet moments, places left behind give back their graphics memory, the background load */
 function readyNext(i) { PLACES_KEEP.ready(nextOf(i)); }   /* the places this chapter and the next go to, built, peopled and compiled before they are needed */
-function tidyPlaces(i) { PLACES_KEEP.tidy([...usedIn(i), ...nextOf(i)]); }   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
+function tidyPlaces(i) { const keep = [...usedIn(i), ...nextOf(i)]; PLACES_KEEP.tidy(keep); PLACES_KEEP.drop(keep); }   /* every other place is unloaded completely (7 December 2026; engine/preload.js unload): kept built, every place visited stayed in memory */   /* every other place frees its graphics memory; it stays built and comes back by itself if shown again */
 const chapterIn = (i) => { tidyPlaces(i); readyNext(i); };
 const ON = {};
 /* the goal says "Rudy is waving by the yard": he waves until you come to talk (docs/CAST_MOTION.md, actions match the words). Talking ends it: the dialogue model settles him on his idle. */
@@ -853,7 +853,7 @@ $('start').onclick = () => { startGame(); cue('begin'); const ch = hasSave ? cha
 Promise.all([model('anims'), loadMule()]).then(([an]) => { loadClips(an); $('bar').style.width = '50%'; return ensurePlace(hasSave ? (CH_PLACE[chapterOf(stage)] === 'tube' ? 'station' : CH_PLACE[chapterOf(stage)]) : 'station'); }).then(() => {
   $('bar').style.width = '100%'; modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; if (__DEV__) devViews(); });
 /* every place in the background, one at a time through engine/preload.js work(): the next chapter's place first, then the rest in story order, each in a quiet moment */
-function backgroundLoad() { PLACES_KEEP.background(() => [...nextOf(chapterOf(stage)), 'station', 'kingston', 'yard', 'ruins'], 400); }   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
+function backgroundLoad() { PLACES_KEEP.background(() => { const i = chapterOf(stage); return [...usedIn(i), ...nextOf(i)]; }, 400); }   /* only this chapter's places and the next one's (7 December 2026): building every place kept them all in memory; a chapter further on builds its places when chosen */   /* one place at a time in quiet moments, the next chapter's first (engine/preload.js) */
 
 /* ---------- the frame loop ---------- */
 let last = performance.now(), manual = false, frames = 0, POSTER = false;

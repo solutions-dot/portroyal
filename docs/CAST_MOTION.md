@@ -139,7 +139,7 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | `Idle` | 16.6 s | `abba_Idle_withoutskin.fbx` | the plain standing idle everyone rests on: slow weight shifts *(16 games)* |
 | `IdleM` | 4.0 s | `Idle_M.fbx` | a man's standing idle, weight shifting *(12 games)* |
 | `IdleSturdy` | 4.4 s | `Dwarf_Idle.fbx` | a wide, sturdy standing idle *(no game yet)* |
-| `OldIdle` | 12.2 s | `Old_Man_Idle.fbx` | an old person standing, stooped, hands together *(16 games)* |
+| `OldIdle` | 12.2 s | `Old_Man_Idle.fbx` | an old person standing, stooped, hands together. **Retired** (owner, 6 December 2026): `engine/anim.js` `RETIRED` plays `Idle` wherever a game asks for it |
 | `HappyIdle` | 2.0 s | `Happy_Idle.fbx` | a light, cheerful standing idle *(3 games)* |
 | `HappyIdle2` | 2.9 s | `Happy_Idle_2.fbx` | a light, cheerful standing idle *(10 games)* |
 | `IdleTwist` | 5.2 s | `Catwalk_Idle_Twist_R.fbx` | a poised standing idle with a small twist *(no game yet)* |
@@ -165,7 +165,7 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | `LookOverShoulder` | 3.8 s | `Look_Over_Shoulder.fbx` | glancing back over the shoulder (scene cue only: in NOT_IDLE) *(10 games)* |
 | `NervousLook` | 6.3 s | `Nervously_Look_Around.fbx` | standing, glancing round nervously, hands fidgeting *(1 games)* |
 | `WipeSweat` | 2.6 s | `Wiping_Sweat.fbx` | wiping the brow with one hand *(10 games)* |
-| `ListenMusic` | 4.5 s | `Listening_To_Music.fbx` | swaying gently, as if to music *(3 games)* |
+| `ListenMusic` | 4.5 s | `Listening_To_Music.fbx` | swaying gently, as if to music *(2 games)*. **Its feet slide**: about 12 cm a loop with the foot on the ground (measured in Kendal, 6 December 2026, where Gran on it was "sliding around and dancing on the beach"). **Retired** (owner, 6 December 2026): `engine/anim.js` `RETIRED` plays `HappyIdle2` in its place in every game, and Kendal, The Emperor's Arrival and Windrush no longer name it. For a listener use `Idle` or `HappyIdle2` with `Nod` or `Clap` |
 
 ### Talking and gestures (standing)
 
@@ -293,13 +293,14 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | Clip | Length | Source file | What it shows (and how many games ship it) |
 |---|---|---|---|
 | `Walk` | 1.0 s | `abba_Walking.fbx` | the plain walk *(16 games)* |
-| `WalkM2` | 2.9 s | `Walking_M.fbx` | a man's walk, arms held fairly high and bent (not In Place) *(7 games)* |
+| `WalkM2` | 2.9 s | `Walking_M.fbx` | **Retired** (6 December 2026: its high, bent arms made empty-handed walkers look as if they carried a load). `engine/anim.js` `RETIRED` plays `WalkM` in its place in every game. |
 | `StartWalk` | 2.9 s | `abba_Start_Walking.fbx` | from standing into a walk (plays once) *(no game yet)* |
 | `StopWalk` | 3.0 s | `abba_Stop_Walking.fbx` | walking, then stopping (plays once) *(no game yet)* |
 | `StopWalkM` | 3.0 s | `Stop_Walking.fbx` | the same movement as `StopWalk` (a duplicate download) *(no game yet)* |
 | `StopWalkM2` | 4.9 s | `Walk_To_Stop_M.fbx` | a man walking, then stopping (plays once) *(no game yet)* |
 | `Run` | 1.1 s | `abba_running.fbx` | running *(13 games)* |
 | `RunM2` | 1.3 s | `Running_M.fbx` | a man's run (not In Place) *(1 games)* |
+| `RunSprint` | 0.8 s | `Running.fbx` (Mixamo, sent by the owner 9 December 2026) | a sprint: knee drive, arms bent and pumping, a slight forward lean; the library `Run` holds both arms straight out in front, which looked wrong on Helsinki's runners *(1 game)* |
 | `StartSprint` | 0.8 s | `Idle_To_Sprint.fbx` | from standing into a sprint (plays once) *(no game yet)* |
 | `SadWalk` | 1.5 s | `Sad_Walk.fbx` | walking slowly, head and shoulders down *(1 games)* |
 | `Carry` | 2.9 s | `Walking_carrying.fbx` | walking with a box held in front in both hands *(10 games)* |

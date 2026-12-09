@@ -1,6 +1,7 @@
 import { leafable } from './flora.js';
 import { fightLines, settleFights } from './depthfight.js';
 import { routeIssues, furnitureRouteIssues, anchorSeat } from './placement.js';
+import { clothLines } from './cloth-audit.js';
 /* engine/audit.js: automatic checks of a built place, for every game. Rule (CLAUDE.md): run it, and fix everything it reports, before calling a place done.
    It finds three kinds of mistake that are easy to miss by eye and tedious to find one at a time:
      float   an object (a sign, a lamp, a roof) that touches nothing connected to the ground, so it hangs in the air
@@ -23,6 +24,8 @@ import * as THREE from 'three';
 import { auditPassage } from './audit-passage.js';
 import { auditProps, propsOf } from './audit-props.js';
 import { groundFeet, strideOf, isSeated } from './anim.js';
+import { handDip, handInside, armLegGap } from './instruments.js';
+import { crownY } from './grip.js';
 
 /* a list of the world-space box of every visible mesh under a group (instanced meshes are skipped). The mesh's own shape and place are kept aside (SHAPE) for checks that need real contact. */
 const SHAPE = new WeakMap();
@@ -40,7 +43,7 @@ export function snapMeshes(group, { shown = false } = {}) {   /* shown: leave ou
         const e = { b, mat: mat.name || mat.type, geo: o.geometry.type, unlit: !!mat.isMeshBasicMaterial, flame: false, col: mat.color ? '#' + mat.color.getHexString() : '', top: o.uuid + '#' + k, inst: true, card: isCard(o.material), name: o.name || '', soft: !!o.userData.soft }; SHAPE.set(e, { geo: o.geometry, mw });
         if (o.geometry.type === 'BoxGeometry') { e.lb = o.geometry.boundingBox.clone(); e.inv = mw.clone().invert(); e.sc = Math.cbrt(Math.abs(mw.determinant())) || 1; }   /* the exact box, for seats: a hall's rows of chairs are instanced copies */
         inst.push(e); } } });
-  out.inst = inst; settleFights(group); out.fights = fightLines(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
+  out.inst = inst; settleFights(group); out.fights = fightLines(group); out.cloth = clothLines(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
 }
 
 // A rotated bench's world AABB includes empty corners beside its backrest.
@@ -121,7 +124,7 @@ export function auditPlace(place) {
   const greenish = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return g > 38 && g > r * 1.02 && g > b * 1.15; };
   for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.leafy || m.unlit || !m.col || !greenish(m.col)) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
     stuck.push(`ball of leaves@(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) a faceted ${m.geo.replace('Geometry', '').toLowerCase()} ${m.col}: build leaves from engine/flora.js (leafCrownGeo, makeTree) or engine/plants.js`); }
-  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || []) };
+  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || [], L.cloth || []) };
 }
 
 /* overlap: two separate solid things that cut into each other (a stool through a basket, a fence through a hut, a log through a rock, a pot sunk into a table).
@@ -293,7 +296,10 @@ export function auditHeld(id, body, items) {
   for (const it of items) {
     const box = new THREE.Box3().setFromObject(it.obj), hand = P(it.bone), name = id + ' ' + (it.label || 'item') + ' at ' + it.bone; if (!hand) continue;
     if(it.obj.userData.gripHandle){const handle=new THREE.Vector3().fromArray(it.obj.userData.gripHandle);it.obj.localToWorld(handle);const side=it.bone.startsWith('Left')?'Left':'Right',knuckle=P(side+'HandMiddle1'),tip=P(side+'HandMiddle3'),palm=knuckle&&tip?knuckle.lerp(tip,.5):hand;if(handle.distanceTo(palm)>.035*sc)out.push(name+' handle is separated from the closed fingers');}
-    const near = box.clampPoint(hand, new THREE.Vector3()).distanceTo(hand); if (near > 0.12) out.push(name + ' is ' + (near * 100).toFixed(0) + ' cm from the hand');
+    if (it.bone === 'Head') {   /* a load on the head rests on its crown, about 20 cm above the head bone (which sits at the base of the skull): measure its base against the top of the head, hat or wrap, not against the bone (Kendal, 6 December 2026: Miss Cleo's basket, sitting on her head, was reported 19 cm "from the hand") */
+      const crown = crownY(body), ctr = box.getCenter(new THREE.Vector3());
+      if (crown !== null) { const gap = box.min.y - crown, off = Math.hypot(ctr.x - hand.x, ctr.z - hand.z); if (gap > 0.04 * sc) out.push(name + ' floats ' + (gap * 100).toFixed(0) + ' cm above the head'); else if (gap < -0.06 * sc && !it.obj.userData.nests) out.push(name + ' sinks ' + (-gap * 100).toFixed(0) + ' cm into the head'); if (off > 0.12 * sc) out.push(name + ' sits ' + (off * 100).toFixed(0) + ' cm to the side of the head'); }
+    } else { const near = box.clampPoint(hand, new THREE.Vector3()).distanceTo(hand); if (near > 0.12) out.push(name + ' is ' + (near * 100).toFixed(0) + ' cm from the hand'); }
     const up = new THREE.Vector3(0, 1, 0).transformDirection(it.obj.matrixWorld); if (it.bone !== 'Head' || true) { if (up.y < 0.6) out.push(name + ' is tipped (up is ' + up.y.toFixed(2) + ')'); }
     const pts = []; it.obj.updateMatrixWorld(true); it.obj.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.position) return; const a = o.geometry.attributes.position, step = Math.max(1, Math.floor(a.count / 120)); for (let i = 0; i < a.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });   /* the item's real surface, not its box */
     const hit = new Set(); for (const p of pts) for (const sg of segs) { if (it.bone === 'Head' && (sg.name === 'neck' || sg.name === 'chest')) continue; if (dist(p, sg.A, sg.B) < sg.r) hit.add(sg.name); }
@@ -304,6 +310,13 @@ export function auditHeld(id, body, items) {
       for (const side of ['Left', 'Right']) { const hd = P(side + 'Hand'), k = P(side + 'HandMiddle1'); if (!hd || !head || hd.y < head.y - 0.05) continue; const palm = k ? hd.clone().lerp(k, 0.6) : hd; best = Math.min(best, box.distanceToPoint(palm)); }
       if (best < 9 && best > 0.05 * sc) out.push(name + ': the raised hand is ' + (best * 100).toFixed(0) + ' cm from the load'); }
   }
+  /* a guitar or banjo player (engine/instruments.js): no finger joint of the strumming hand may sink into the face of the instrument (owner, 6 December 2026: "hand cuts through the guitar") */
+  const inst = body.userData.instrument;
+  if (inst && inst.userData.instrument === 'rumba') { const gp = armLegGap(body); if (gp < -0.005 * sc) out.push(id + ': an arm cuts ' + (-gp * 100).toFixed(1) + ' cm into a trouser leg over the rumba box'); }   /* owner, 6 December 2026: "his hands cut through his pants" */
+  if (inst && /^(guitar|banjo)$/.test(inst.userData.instrument || '')) { inst.updateMatrixWorld(true);
+    const face = new THREE.Vector3().applyMatrix4(inst.matrixWorld), n = new THREE.Vector3(0, 0, 1).transformDirection(inst.matrixWorld), d = handDip(body, 'Right', face, n, 0.017 * sc);   /* the skin of the strumming hand must stay above the strings (1.7 cm over the face); a fingertip pressing the fretboard by under 2 mm is a finger on a string, not a cut */
+    if (d > 0.002 * sc) out.push(id + ': the strings pass ' + (d * 100).toFixed(1) + ' cm into the strumming hand on the ' + inst.userData.instrument);
+    const L = handInside(body, 'Left', inst); if (L.n > 1 && L.deep > 0.002 * sc) out.push(id + ': the fretting hand is inside the ' + inst.userData.instrument + ' neck (' + L.n + ' skin points)'); }
   return out;
 }
 
@@ -471,12 +484,12 @@ export function auditWalk(id, body, v, { after = null, paced = true, loops = 2, 
   out.stride = stride ? stride(body, clip) : strideOf(body, clip); act.timeScale = 1; out.pace = paced ? (pace ? pace(body, ctl, v) : ctl.pace(v)) : 1; act.time = 0; ctl.mx.update(0);
   const N = 96, dt = clip.duration / out.pace / N, fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(body.quaternion), x0 = body.position.x, z0 = body.position.z, y0 = body.position.y;
   const shoes = []; body.traverse((o) => { if (o.isSkinnedMesh && o.visible && /Shoes|Sole/.test(o.material.name || '')) shoes.push(o); }); if (!shoes.length) body.traverse((o) => { if (o.isSkinnedMesh && o.visible && /Skin/.test(o.material.name || '')) shoes.push(o); });
-  const read = () => { body.updateMatrixWorld(true); return feet.map((f) => { f.getWorldPosition(P); return [P.x * fwd.x + P.z * fwd.z, P.y, P.x * fwd.z - P.z * fwd.x]; }); };
+  const read = () => { body.updateMatrixWorld(true); return feet.map((f) => { f.getWorldPosition(P); return [P.x * fwd.x + P.z * fwd.z, P.y, P.x * fwd.z - P.z * fwd.x, P.y - body.position.y]; }); };   /* [3]: the height above the body's own feet line when read: groundFeet moves a runner up and down from frame to frame, and a foot read before that move measured against the body after it picked the wrong frames as foot-down (Port Royal, 6 December 2026: Abba's run showed a 16 cm slide that was not there) */
   for (let i = 0; i < 20; i++) groundFeet(body);   /* settle on the ground first */
   const run = /Run/.test(clip.name), hs = []; let prev = read(), slide = 0, lo = 1e9, hi = -1e9, steps = [], prevY = body.position.y, bob = 0, yLo = 1e9, yHi = -1e9; const held = new Set(), log = [];
   for (let i = 0; i < N * loops; i++) {
     body.position.x += fwd.x * v * dt; body.position.z += fwd.z * v * dt; ctl.mx.update(dt); if (after) after(body); groundFeet(body); const now = read();
-    const k = prev[0][1] + now[0][1] < prev[1][1] + now[1][1] ? 0 : 1; log.push([now[k][0] - prev[k][0], Math.max(prev[k][1], now[k][1]) - body.position.y]); hs.push(now[0][1] - body.position.y, now[1][1] - body.position.y); yLo = Math.min(yLo, body.position.y); yHi = Math.max(yHi, body.position.y);
+    const k = prev[0][1] + now[0][1] < prev[1][1] + now[1][1] ? 0 : 1; log.push([now[k][0] - prev[k][0], Math.max(prev[k][3], now[k][3])]); hs.push(now[0][3], now[1][3]); yLo = Math.min(yLo, body.position.y); yHi = Math.max(yHi, body.position.y);
     for (const j of [0, 1]) steps.push(Math.hypot(now[j][0] - prev[j][0] - v * dt, now[j][1] - prev[j][1], now[j][2] - prev[j][2]));
     bob = Math.max(bob, Math.abs(body.position.y - prevY)); prevY = body.position.y; prev = now;
     if (i % 8 === 0) { let low = 1e9; for (const o of shoes) { o.skeleton.update(); const n = o.geometry.attributes.position.count; for (let j = 0; j < n; j++) { o.getVertexPosition(j, P).applyMatrix4(o.matrixWorld); if (P.y < low) low = P.y; } } lo = Math.min(lo, low - ground); hi = Math.max(hi, low - ground);
@@ -620,7 +633,7 @@ function clBones(P, i) { const g = P.o.geometry, si = g.attributes.skinIndex, sw
 /* dev only: tools/review/cloth-hide.mjs sets globalThis.__clHits to gather, for each body, the triangles of an inner layer that come out through their cover */
 function clHit(A, B, i, d, clip, bt) { const H = globalThis.__clHits, g = A.o.geometry, m = g.userData.model; if (!H || !m) return; H.push([m, A.o.name, B.name, A.samples[i * 3], A.samples[i * 3 + 1], A.samples[i * 3 + 2], +(d * 1000).toFixed(1), clip]);
   const P = globalThis.__clPush; if (!P) return;
-  if (!/^(Belt|ApronBand|Sash|Waistband)$/.test(B.name) && !(/^(Lapels|CoatNeck|Collar)$/.test(B.name) && clNeckSkin(A.o, A.samples[i * 3]))) return;   /* neck skin at a collar is never hidden (engine/clothfix.js hideCovered), so it is moved in too */   /* through a narrow band: the way and amount to move each point in, in the mesh's own units (engine/clothfix.js applyClothFixes), for tools/review/cloth-teeth.mjs */
+  if (!globalThis.__clPushAll && !/^(Belt|ApronBand|Sash|Waistband)$/.test(B.name) && !(/^(Lapels|CoatNeck|Collar)$/.test(B.name) && clNeckSkin(A.o, A.samples[i * 3]))) return;   /* __clPushAll (dev, tools/review/cloth-hide.mjs --push-all, 6 December 2026): every point is moved in, not hidden, so no triangle is left out and no hole can show when the cover is hidden or seen from another side */   /* neck skin at a collar is never hidden (engine/clothfix.js hideCovered), so it is moved in too */   /* through a narrow band: the way and amount to move each point in, in the mesh's own units (engine/clothfix.js applyClothFixes), for tools/review/cloth-teeth.mjs */
   const pa = g.attributes.position, na = g.attributes.normal, rest = g.userData.clRest, I = g.index.array; if (!na || !rest) return;
   const a = I[0], b = I[1], da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), f = da ? Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]) / da : 1;
   const L = ((P[m] ||= {})[A.o.name] ||= {});
@@ -747,3 +760,51 @@ export function auditWindowCover(group) {
 }
 /* for tools/review/people-seen: the pieces of a body as the cloth check names them, and their layer (0 skin ... 12 hats; -1 not listed) */
 export { clParts as clothParts, clRank as clothRank };
+
+/* Seated neighbours that cut into each other (owner, 6 December 2026, Kendal's night coach: "Lady and boy bodies overlap"; Gran's arm went into Lloyd's
+   shoulder on one bench, and the overlap check, which only asks that two seated people be 40 cm apart, passed them at 41 cm). Each posed body becomes
+   a few capsules on its bones (the trunk from hips to neck, the head, each upper arm, forearm, thigh and shin), sized to the body; two people whose
+   capsules cut more than 2 cm into each other are reported. list: [{ id, body }] of posed bodies (seated or standing), in one place. */
+const PAIR_BONES = [['Hips', 'Neck', 0.13], ['Neck', 'Head', 0.07], ['Head', 'HeadTop_End', 0.095], ['LeftArm', 'LeftForeArm', 0.05], ['LeftForeArm', 'LeftHand', 0.042], ['RightArm', 'RightForeArm', 0.05], ['RightForeArm', 'RightHand', 0.042],
+  ['LeftUpLeg', 'LeftLeg', 0.07], ['LeftLeg', 'LeftFoot', 0.05], ['RightUpLeg', 'RightLeg', 0.07], ['RightLeg', 'RightFoot', 0.05]];
+function capsulesOf(body) {
+  body.updateMatrixWorld(true); const bone = {}; body.traverse((o) => { if (o.isBone && /^mixamorig/.test(o.name) && !bone[o.name.slice(9)]) bone[o.name.slice(9)] = o; });
+  const s = (body.scale && body.scale.y) || 1, out = [];
+  for (const [a, b, r] of PAIR_BONES) { const A = bone[a], B = bone[b]; if (!A) continue;
+    const pa = A.getWorldPosition(new THREE.Vector3()); let pb; if (B) pb = B.getWorldPosition(new THREE.Vector3()); else if (b === 'HeadTop_End') pb = pa.clone().add(new THREE.Vector3(0, 0.12 * s, 0)); else continue;
+    out.push([pa, pb, r * s, a]); }
+  return out;
+}
+function segSeg(p1, q1, p2, q2) {   /* the least distance between two segments in space */
+  const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2), a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r); let s = 0, t = 0;
+  if (a <= 1e-9 && e <= 1e-9) return r.length();
+  if (a <= 1e-9) t = Math.max(0, Math.min(1, f / e)); else { const c = d1.dot(r); if (e <= 1e-9) s = Math.max(0, Math.min(1, -c / a)); else { const b = d1.dot(d2), den = a * e - b * b; s = den > 1e-9 ? Math.max(0, Math.min(1, (b * f - c * e) / den)) : 0; t = (b * s + f) / e; if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)); } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)); } } }
+  return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t));
+}
+export function auditBodyPairs(list, { deep = 0.02 } = {}) {
+  const caps = list.map((n) => ({ id: n.id, c: capsulesOf(n.body), at: n.body.getWorldPosition(new THREE.Vector3()) })), out = [];
+  for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) { const A = caps[i], B = caps[j]; if (A.at.distanceTo(B.at) > 2) continue; let worst = 0, what = '';
+    for (const [a0, a1, ra, na] of A.c) for (const [b0, b1, rb, nb] of B.c) { const cut = ra + rb - segSeg(a0, a1, b0, b1); if (cut > worst) { worst = cut; what = na + ' and ' + nb; } }
+    if (worst > deep) out.push(`${A.id} and ${B.id} cut into each other by ${(worst * 100).toFixed(0)} cm (${what}): seat them further apart`); }
+  return out;
+}
+
+/* Floor props in the way (owner, 6 December 2026, Kendal's coach: "This bag is in the way, and I am walking right through it"): a small thing standing on the
+   floor (a bag, a hamper, a crate: an object of the place's group, not its own fabric, under 2.5 m across and 0.08 to 1.6 m high) whose footprint the player
+   can walk into: a point of it lies within the player's radius of somewhere the player may stand (inside the bounds, outside every walking wall and every
+   keep-out circle [x, z, r]). Put it out of the way, or give it a walking wall. place: { snap, walls, bounds, keepOut, r, all }
+   By default it judges only a narrow place (a carriage aisle or a corridor, under 3 m across one way), where a thing on the floor blocks the only way through.
+   all: true judges open ground too; on 6 December 2026 that found 66 such things in Kendal's open places (hampers, sacks, crates, hibiscus bushes); the same day
+   they were all given walls with propWall (engine/placement.js), which grows the thing's own box by the player's width, and Kendal reports 0 with &inway. */
+export function auditInTheWay({ snap, walls = [], bounds, keepOut = [], r = 0.2, all = false }) {
+  if (!snap || !bounds) return []; if (!all && bounds.x1 - bounds.x0 >= 3 && bounds.z1 - bounds.z0 >= 3) return []; const tops = new Map();
+  for (const m of snap) { if (m.loose || m.skinned || m.card || m.unlit || m.veg) continue; const t = tops.get(m.top) || { b: new THREE.Box3(), name: m.name, n: 0 }; t.b.union(m.b); t.n++; tops.set(m.top, t); }
+  const free = (x, z) => x >= bounds.x0 && x <= bounds.x1 && z >= bounds.z0 && z <= bounds.z1 && !walls.some((w) => x > w[0] && x < w[2] && z > w[1] && z < w[3]) && !keepOut.some((k) => Math.hypot(x - k[0], z - k[1]) < k[2]);
+  const out = [];
+  for (const t of tops.values()) { const b = t.b, sx = b.max.x - b.min.x, sz = b.max.z - b.min.z, sy = b.max.y - b.min.y;
+    if (b.min.y > 0.1 || sy < 0.08 || sy > 1.6 || Math.max(sx, sz) > 2.5) continue;
+    const x0 = b.min.x + 0.03, x1 = b.max.x - 0.03, z0 = b.min.z + 0.03, z1 = b.max.z - 0.03; if (x1 <= x0 || z1 <= z0) continue; let hit = null;
+    for (let x = x0 - r; x <= x1 + r && !hit; x += 0.05) for (let z = z0 - r; z <= z1 + r && !hit; z += 0.05) { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1); if (Math.hypot(dx, dz) < r && free(x, z)) hit = [x, z]; }
+    if (hit) out.push(`a ${sx.toFixed(2)} x ${sy.toFixed(2)} x ${sz.toFixed(2)} m thing on the floor at (${((b.min.x + b.max.x) / 2).toFixed(2)},${((b.min.z + b.max.z) / 2).toFixed(2)})${t.name ? ' (' + t.name + ')' : ''} is in the way: the player can walk into it from (${hit[0].toFixed(2)},${hit[1].toFixed(2)}). Move it out of the way or give it a walking wall`); }
+  return out;
+}

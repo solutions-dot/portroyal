@@ -132,6 +132,8 @@ The owner played an old build on a phone after a new one was live. Three things 
 
 `vercel.json` serves `/version.json` with `no-store` and the pages with `max-age=0, must-revalidate`.
 
+4. **A stored "not found" mends itself** (8 December 2026). `vercel.json` gives everything under `/shared-code/` a one-year cache, and a 404 gets that header too. So a chunk missing for a moment while a build was going live stayed "not found" in the owner's browser, and every game showed "Game did not load" though the file was back. Now, when the game code fails to load, `engine/playtest.js` (`repairCode`) fetches `app.js` and every file it imports again past the browser cache, once per build and tab, and reloads. A file that is really missing still shows the panel. Cloudflare in front of www.pastportjamaica.com does not keep 404s, but it does raise `app.js` to a 4-hour browser cache, which is why the page asks for it by build id.
+
 To check what is live: `curl https://<site>/version.json` shows the build id; its first ten characters are the commit on `main`.
 
 ## Build minutes on Vercel (19 November 2026)

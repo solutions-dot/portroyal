@@ -49,16 +49,22 @@ export const LOOKS = {
 };
 const DRESS = [0xf2eee6, 0xe8c8d4, 0xc8d8e8, 0xd8e8c8, 0xf0dca0, 0xd4b8e0, 0xe8a8a0, 0x9ac8c0], DARK = [0x2a3a5a, 0x4a2a3a, 0x2a4a3a, 0x3a3a3a, 0x5a3a2a], TROUS = [0x2a3040, 0x4a4a4a, 0xb5a07a, 0x6a6458, 0x2e2a28], SUIT = [0x2a3040, 0x3a3a40, 0x4a4036, 0x5a5a60, 0x2e2a28];
 /* a child for a crowd: a boy in shorts or a girl in a frock, about five to eleven years old */
-function kid(r, pick, shirts = DRESS) {
-  const girl = r() < 0.5, c = pick(shirts), size = 0.68 + r() * 0.16;
-  return girl ? { base: 'girl', tint: { Shirt: c, Skirt: c, Belt: pick(DARK), Ribbon: pick([0xe23c50, 0xf0ece0, 0x3a6ad9, 0xe8c040]), Shoes: 0x1c1816 }, scale: size }
-    : { base: 'boy', tint: { Shirt: pick([0xf4f0e6, 0xf4f0e6, c]), Breeches: pick(TROUS), Shoes: 0x1c1816 }, hat: false, scale: size };
+function kid(r, pick, shirts = DRESS, girl = r() < 0.5) {
+  const c = pick(shirts), size = 0.68 + r() * 0.16;
+  if (!girl) return { base: 'boy', tint: { Shirt: pick([0xf4f0e6, 0xf4f0e6, 0xc8d8e8, 0xe8d8b0, c]), Breeches: pick(TROUS), Shoes: 0x1c1816 }, hat: false, scale: size };
+  const two = r() < 0.6, c2 = pick([...DARK, 0x7a5a8a, 0x3a5a7a, 0x9a4a3a]);   /* a frock in one colour, or a blouse and a darker skirt */
+  return { base: 'girl', tint: { Shirt: c, Skirt: two ? c2 : c, Belt: pick(DARK), Ribbon: pick([0xe23c50, 0xf0ece0, 0x3a6ad9, 0xe8c040, 0x3aa070]), Shoes: pick([0x1c1816, 0x1c1816, 0xf0ece0]) }, scale: size };
 }
-export function crowd57(n, seed, area, { anims = ['Idle', 'Talk1', 'Talk2', 'Laugh', 'Wave', 'Idle'], faceZ = 0, kids = 0.25 } = {}) {   /* n people on a platform in their Sunday best: frocks and church hats, suits and trilbies; area: [x0, z0, x1, z1] */
+/* the look of a crowd person in a few numbers: two people of one body within `reach` metres must differ in their clothes (owner, 6 December 2026: "lookalikes are too close") */
+const sig = (e) => { const t = e.tint || {}; return { base: e.base, top: t.Shirt, low: t.Skirt || t.Breeches, hat: e.hat ? (t[e.hat] ?? t.Hat) : -1 }; };
+const same = (a, b) => a.base === b.base && ((a.top === b.top && a.low === b.low) || (a.hat === b.hat && a.hat !== -1 && (a.top === b.top || a.low === b.low)) || (a.top === b.top && a.hat === b.hat));
+export function crowd57(n, seed, area, { anims = ['Idle', 'Talk1', 'Talk2', 'Laugh', 'Wave', 'Idle'], faceZ = 0, kids = 0.18 } = {}) {   /* n people on a platform in their Sunday best: frocks and church hats, suits and trilbies; area: [x0, z0, x1, z1] */
   const r = rng(seed), out = []; const pick = (a) => a[(r() * a.length) | 0];
-  for (let i = 0; i < n; i++) {
+  let girls = Math.max(1, Math.round(n * kids * 0.4));   /* few girls: the same two or three frocks in a crowd looked like one child many times */
+  for (let i = 0; i < n; i++) for (let attempt = 0; ; attempt++) {
+    const mark = out.length;
     const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]), kind = r(), ry = faceZ + (r() - 0.5) * 2.2, anim = pick(anims), at = { x, z, ry, anim, skin: 0.9 + r() * 0.25 };
-    if (kind < kids) out.push({ ...kid(r, pick), ...at });
+    if (kind < kids) { const g = girls > 0 && r() < 0.5; if (g) girls--; out.push({ ...kid(r, pick, DRESS, g), ...at }); }
     else if (kind < 0.62) { const elder = r() < 0.25, c = pick(DRESS), two = r() < 0.4;
       out.push({ props: r() < 0.3 ? [['RightHand', 'hamper']] : undefined, base: elder ? 'woman_elder' : 'woman57', hat: r() < 0.75 ? 'Hat' : (elder ? false : pick(['Cap', false])),
         tint: { Shirt: two ? 0xf4f0e8 : c, Skirt: two ? pick(DARK) : c, Hat: pick([0xf0e8d8, 0xd8b8d8, 0x2a3a5a, 0xf4f0e8, 0x8a4a5a]), HatBand: pick(DARK), Cap: pick([0xf0e8d8, 0x2a3a5a, 0x8a4a5a]), Belt: pick(DARK), Shoes: 0x1c1816 }, ...at });
@@ -67,7 +73,10 @@ export function crowd57(n, seed, area, { anims = ['Idle', 'Talk1', 'Talk2', 'Lau
       if (k < 0.45) out.push({ props: r() < 0.25 ? [['RightHand', 'suitcase']] : undefined, base: 'man_suit', hat: r() < 0.7 ? 'Hat' : false, tint: { Shirt: 0xf4f0e6, Jacket: c, Waistcoat: c, Breeches: c, Hat: pick([0x5a5248, 0x2a2a30, 0x6a6458, 0x4a4036]), Tie: pick([0x9a2a2a, 0x2a3a5a, 0x2a2a2a]), Shoes: 0x15110e }, ...at });
       else if (k < 0.8) out.push({ props: r() < 0.25 ? [['RightHand', 'suitcase']] : undefined, base: 'man_shirt', hat: r() < 0.6 ? 'Hat' : false, tint: { Shirt: 0xf4f0e6, Breeches: pick(TROUS), Waistcoat: pick(DARK), Hat: pick([0xc2a45c, 0x5a5248, 0xcdb372, 0x4a4036]), Tie: pick([0x9a2a2a, 0x2a3a5a, 0x2a2a2a]), Shoes: 0x15110e }, hide: r() < 0.5 ? ['Waistcoat'] : [], ...at });
       else out.push({ base: 'man_elder', hat: pick(['Hat', 'Hat', false]), tint: { Shirt: 0xf4f0e6, Breeches: pick(TROUS), Waistcoat: pick(DARK), Hat: pick([0x5a5248, 0x6a6458]), Shoes: 0x15110e }, ...at }); }
-    const e = out[out.length - 1]; if (e.props) e.anim = 'Idle';   /* a hand that holds a suitcase or a hamper does not wave, clap or point: the case swung through the body */
+    const e = out[out.length - 1], me = sig(e);
+    if (attempt < 14 && out.slice(0, -1).some((o) => { const d = Math.hypot(o.x - e.x, o.z - e.z); return d < 0.85 || (d < 9 && same(sig(o), me)); })) { if (e.base === 'girl') girls++; out.length = mark; continue; }   /* standing in someone (under 85 cm), or a copy of someone close by: roll again */
+    if (e.props) e.anim = 'Idle';   /* a hand that holds a suitcase or a hamper does not wave, clap or point: the case swung through the body */
+    break;
   }
   return out;
 }

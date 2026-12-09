@@ -1,0 +1,94 @@
+{
+ "name": "sg_gayle63",
+ "era": 1963,
+ "note": "Fictional typist, Ministry of Finance, 1963. Knee-length short-sleeved dress, belt, full hair, as in NLJ item 1062.",
+ "body": {
+  "gender": 0,
+  "age": 0.32,
+  "muscle": 0.4,
+  "weight": 0.5,
+  "height": 0.5,
+  "proportions": 0.56,
+  "african": 0.85,
+  "caucasian": 0.15,
+  "asian": 0.0,
+  "cupsize": 0.4,
+  "firmness": 0.55
+ },
+ "garments": {
+  "sleeve": 0.26,
+  "shoes": true,
+  "collar": false,
+  "hairvol": 0.45,
+  "hat": [],
+  "woman": true,
+  "bun": true,
+  "skirt": true,
+  "hem": 0.5,
+  "flare": 1.5,
+  "pleats": 0,
+  "belt": true,
+  "stockings": true
+ },
+ "colors": {
+  "Skin": [
+   156,
+   108,
+   80
+  ],
+  "Hair": [
+   24,
+   20,
+   17
+  ],
+  "Shirt": [
+   64,
+   104,
+   140
+  ],
+  "Collar": [
+   64,
+   104,
+   140
+  ],
+  "Skirt": [
+   64,
+   104,
+   140
+  ],
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   230,
+   226,
+   214
+  ],
+  "Buckle": [
+   200,
+   190,
+   160
+  ],
+  "Buttons": [
+   230,
+   228,
+   220
+  ],
+  "Stockings": [
+   150,
+   110,
+   84
+  ]
+ },
+ "face": "soft",
+ "targets": {
+  "head-oval": 0.4
+ }
+}

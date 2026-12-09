@@ -224,8 +224,8 @@ export async function dev(A) {
   }
   if (!q.has("test") && !q.has("auto")) return;
   A.begin();
-  for (const id of PLACE_IDS) await ensure(id);
   await go(FIRST);
+  for (const id of PLACE_IDS) await ensure(id);   /* after go(): arriving lets go of far places (engine/preload.js stepPlaces), and the checks below read every place */
   closeAll();
   const results = [];
   let stage = FIRST;
@@ -350,6 +350,32 @@ export async function dev(A) {
       });
       results.push("AMBIENT " + Q.id + " " + a.lines.length, ...a.lines);
     }
+  /* ?test=cams: no film camera passes through or hard against a person (owner, 7 December 2026: "camera angles etc"; the clash film's camera sat against a man's cap with the
+     caption across his face). Each film is stepped every quarter second; any moment the lens is within 0.9 m of a visible person, at head height, is reported. */
+  if (test === "cams") {
+    for (const [key, F] of Object.entries(FILMS)) {
+      const step = +Object.keys(STEPS).find((k) => STEPS[k].card === "playing" && STEPS[k].film === key);
+      if (!step) continue;
+      A.begin();
+      A.chapterState(step);
+      await A.go(step);
+      closeAll();
+      A.DIR.start(key);
+      A.DIR.paused = true;
+      const Q = A.world(), end = F.shots[F.shots.length - 1].t, bad = [];
+      for (let t = 0; t <= end; t += 0.25) {
+        A.DIR.apply(t);
+        const c = A.camera.position;
+        for (const n of [...Q.people, ...Q.extras]) {
+          if (!n.m?.visible) continue;
+          const d = Math.hypot(n.m.position.x - c.x, n.m.position.z - c.z);
+          if (d < 0.9 && c.y < n.m.position.y + 2.1) { bad.push(key + " t=" + t.toFixed(2) + ": camera " + d.toFixed(2) + " m from " + (n.id || n.cast || "a person")); break; }
+        }
+      }
+      A.DIR.stop();
+      results.push("CAMS " + key + " " + bad.length, ...bad.slice(0, 6));
+    }
+  }
   if (["cloth", "walkers", "skin", "held"].includes(test)) {
     const ids = q.has("b") ? q.get("b").split(",") : BASES;
     for (const base of ids) {

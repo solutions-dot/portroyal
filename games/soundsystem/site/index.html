@@ -9,6 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Alfa+Slab+One&family=IM+Fell+English:ital@0;1&display=swap"
       rel="stylesheet"
     />
+<script src="loadfade.js"></script>
     <style>
 :root{
   /* One world, one theme: a Kingston lane, a repair bench, a record plant and a dance lawn. Warm gold on deep green; the journal is a ticket-paper page.
@@ -385,6 +386,8 @@ body:has(:is(#journal,#chapters,#credits,#card):not([hidden])) :is(#sub,#holdwra
       ><button id="readCine" class="btn ghost">Read instead</button>
     </div>
     <pre id="autolog" hidden></pre>
+    <audio id="intro-audio" src="soundsystem-intro.mp3" preload="metadata"></audio>
+    <script src="intro-audio.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

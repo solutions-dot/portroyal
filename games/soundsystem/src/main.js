@@ -1,5 +1,6 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
+import { lightSkin, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and never washes out to white (owner rule 9; engine/skin.js, 6 December 2026) */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -145,7 +146,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") { o.material.color.setScalar(1.55); o.material.emissive = new THREE.Color(0x96664a); o.material.emissiveIntensity = 0.22; }   /* a little own light, as Kendal: faces still read at night on the lawn */
+    if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, light: SKIN_LIGHT, owner: o });   /* lightened and warm-glowing by the engine, and capped so a lamp never turns a brown face pale (engine/skin.js) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   m.scale.setScalar(spec.scale || 1);
@@ -194,7 +195,7 @@ function ensure(id, animationsReady) {
 }
 /* engine/preload.js: the next place is built, and its shaders and textures sent, while the player reads (a conversation, a card, the title),
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
-const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
+const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
@@ -328,6 +329,7 @@ function applyPlaced(Q, id) {
   o.rotation.set(0, t.ry || 0, 0);
   o.scale.set(1, 1, 1);
   o.visible = !t.hideAfter;
+  Q.placeFx?.[id]?.set?.(1);   /* a thing that was switched on when it was put down stays on */
 }
 /* everything the story has changed in this place: what was carried lies where it was put, and what was looked at shows its changed state
    (a lid open, a cloth pulled back). Q.reveal[id](seen) is the place's own visible change for each thing to look at. */
@@ -543,7 +545,7 @@ async function waits(st) {
     cue("end");
   }
 }
-const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
+const TC = createTalkCam({ drama: true });   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -553,7 +555,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => (TC.cut(i, me), DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) }));   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -667,6 +669,8 @@ function action(id) {
   S.hand = null;
   S.placed[id] = true;
   applyPlaced(Q, id);
+  const fx = Q.placeFx?.[id];   /* what the thing does once it is put down (the amplifier switches on): seen in the world, with its hum, not only a goal tick */
+  if (fx) { fx.run(); humTone(1.8); notice(fx.note); }
   S.completed[id] = true;
   story.done(id);
   uiSound("goal");
@@ -984,7 +988,14 @@ function tick(dt, now = performance.now()) {
     const head = talking ? speakerHead(talking) : null;
     camera.position.set(S.x, TC.eye(GAME.eye, head, dt), S.z);   /* down to a short speaker's eye level while they talk (engine/talk-cam.js) */
     if (talking && TC.on) TC.step(S, camera.position, head, dt);
-    camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
+    /* the coverage of the talk (engine/talk-cam.js, drama): a step to one side, a push in and a slight tilt that change line by line; dropped for a frame if it would put the camera in a wall or a person */
+    const cov = TC.frame(dt);
+    let roll = 0;
+    if (cov.side || cov.push) {
+      const cx = S.x + Math.cos(S.yaw) * cov.side - Math.sin(S.yaw) * cov.push, cz = S.z - Math.sin(S.yaw) * cov.side - Math.cos(S.yaw) * cov.push;
+      if (!blocked(Q, cx, cz, 0.3) && (!talking?.m || Math.hypot(talking.m.position.x - cx, talking.m.position.z - cz) > 0.95) && !Q.people?.some((p) => p !== talking && p.m?.visible && Math.hypot(p.m.position.x - cx, p.m.position.z - cz) < 0.5)) { camera.position.x = cx; camera.position.z = cz; roll = cov.roll; }
+    }
+    camera.rotation.set(S.pitch, S.yaw, roll, "YXZ");
   }
   findNear();
   const quiet = hint(now);

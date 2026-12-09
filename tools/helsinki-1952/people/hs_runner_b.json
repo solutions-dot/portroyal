@@ -1,0 +1,71 @@
+{
+ "name": "hs_runner_b",
+ "era": 1950,
+ "body": {
+  "gender": 1.0,
+  "age": 0.5,
+  "muscle": 0.55,
+  "weight": 0.28,
+  "height": 0.66,
+  "proportions": 0.6,
+  "african": 1.0,
+  "caucasian": 0.0,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.0,
+  "shoes": true,
+  "collar": false,
+  "hat": [],
+  "hairvol": 0.2,
+  "trousers": true,
+  "shorts": true,
+  "shortslen": -0.07,
+  "untucked": false,
+  "socks": 0.35,
+  "buttons": false,
+  "hang": 0.5,
+  "waistband": false,
+  "belt": false,
+  "highneck": true,
+  "singlet": true
+ },
+ "colors": {
+  "Skin": [
+   142,
+   96,
+   70
+  ],
+  "Shirt": [
+   240,
+   236,
+   226
+  ],
+  "Collar": [
+   240,
+   236,
+   226
+  ],
+  "Breeches": [
+   240,
+   236,
+   226
+  ],
+  "Shoes": [
+   30,
+   26,
+   24
+  ],
+  "Sole": [
+   200,
+   196,
+   188
+  ],
+  "Hair": [
+   22,
+   18,
+   16
+  ]
+ },
+ "face": "round"
+}

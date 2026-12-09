@@ -349,6 +349,8 @@ import './ambient.mjs';
 import './goto-space.mjs';
 import './faces.mjs';
 import './perf.mjs';
+import './guide-contrast.mjs';
+import './loadfade.mjs';
 import './controls.mjs';
 import './checks.mjs';
 import './kendal.mjs';
@@ -403,8 +405,10 @@ test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   const years = cards.map((a) => { const y = a.match(/data-year="(\d{3,4})"/), g = a.match(/data-game="([a-z0-9-]+)"/); assert.ok(y, 'a game card has no data-year: ' + a); assert.ok(g && existsSync('games/' + g[1]), 'a game card names no game folder: ' + a); return +y[1]; });
   assert.deepEqual(years, [...years].sort((a, b) => a - b), 'menu cards out of order: ' + years.join(', '));
   const menuGames = cards.map((a) => a.match(/data-game="([a-z0-9-]+)"/)[1]);
-  const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.equal(playableGames.length, 20, 'expected twenty playable games, including Wax and Bass');
+  /* a game still being built goes on the menu only when the owner says so (Sir Donald Sangster went on it on 9 December 2026) */
+  const NOT_ON_MENU_YET = [];
+  const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && !NOT_ON_MENU_YET.includes(g) && existsSync('games/' + g + '/site/index.html')).sort();
+  assert.ok(playableGames.length >= 25, 'expected at least twenty-five playable games on the menu, including Wax and Bass, Sir Donald Sangster, The Golden Table, Star Ariel, Kemp\'s Hill and Gold in Helsinki, found ' + playableGames.length);   /* a minimum, so adding a game never edits this line */
   assert.deepEqual([...menuGames].sort(), playableGames, 'every playable game must have exactly one main menu card');
 });
 
@@ -427,12 +431,14 @@ import './vehicle-kit.mjs';
 import './tivoli-journal-parity.mjs';
 import './people-lod.mjs';
 
-test('menu: the first ten games carry no New or Early version badge (docs/PLATFORM.md)', async () => {
+test('menu: every game on the menu on 7 December 2026 carries no New or Preview badge (docs/PLATFORM.md)', async () => {
   const { readFileSync } = await import('node:fs');
-  const page = readFileSync('menu/index.html', 'utf8'), first = ['port-royal', 'nanny', 'bog-walk', 'garvey', 'kendal', 'eventide', 'tivoli', 'selassie', 'windrush', 'melissa'];
+  const page = readFileSync('menu/index.html', 'utf8');
+  /* The owner removed the badges on 7 December 2026 and asked that a tag go only on games added after that day. Add a game's id here only when its first season is over. */
+  const existing = ['port-royal', 'nanny', 'bog-walk', 'garvey', 'kendal', 'eventide', 'tivoli', 'selassie', 'windrush', 'melissa', 'hutchinson', 'shark-papers', 'rose-hall', 'morant-bay', 'air-jamaica', 'xaymaca', 'tacky', 'mr-brown', 'pirates-negril', 'soundsystem'];
   const cards = [...page.matchAll(/<a class="game[^"]*"[^>]*data-game="([\w-]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map(([, id]) => id).filter(id => first.includes(id)).sort(), first.slice().sort());
-  for (const [, id, body] of cards) if (first.includes(id)) assert.ok(!/class="tag"/.test(body) && !/Early version/i.test(body), id + ' still has a badge');
+  assert.deepEqual(cards.map(([, id]) => id).filter(id => existing.includes(id)).sort(), existing.slice().sort());
+  for (const [, id, body] of cards) if (existing.includes(id)) assert.ok(!/class="tag"/.test(body) && !/Early version/i.test(body), id + ' still has a badge');
 });
 import './fit-rig.mjs';
 import './posture.mjs';
@@ -507,3 +513,4 @@ test('hideCovered drops every triangle with a listed point, keeps the full shape
   assert.equal(t.g.index.count, before - 3); assert.equal(t.g.userData.fullIndex.length, before);
   assert.equal(hideCovered(t.s, { Shirt: [0, 1, 2, 3] }), 0, 'a geometry is changed once');
 });
+import './body-drawn.mjs';

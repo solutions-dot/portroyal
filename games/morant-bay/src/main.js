@@ -34,7 +34,7 @@ import { makeSky, G, cv } from "./gfx.js";
 import { buildPlace, mergePlace } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS, ITEMS, TASK_IDS } from "./steps.js";
-import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, SILENT, LINE_MOOD } from "./content.js";
+import { GAME, CHAPTERS, chapterOf, PEOPLE, TALK, FLAVOUR, CARDS, FILMS, QUIZ, SILENT, LINE_MOOD, VOICE_AS } from "./content.js";
 import { $, SV, openPanel, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, nudgeGoal, startHint, hintTick, createMarks } from "./ui.js";
 import { createDirector } from "./director.js";
 import { createLookShot } from "../../../engine/lookshot.js";
@@ -43,6 +43,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (engine/laterclips.js) */
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
@@ -205,9 +206,12 @@ function ensure(id, animationsReady) {
 }
 /* engine/preload.js: the next place is built, and its shaders and textures sent, while the player reads (a conversation, a card, the title),
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
-const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
+const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
+/* the title's place and chapter 1's places are posed with the start clips; any other place waits for the later clips (anim-clips.json "later", 7 December 2026) */
+const EARLY_PLACES = new Set([GAME.title.place, ...Object.keys(STEPS).map(Number).filter((s) => s >= CHAPTERS[0].first && s <= CHAPTERS[0].last).map((s) => STEPS[s].place)]);
 async function buildWorld(id, animationsReady) {
+  if (!EARLY_PLACES.has(id)) await laterClips(0);
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -426,6 +430,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
   let Q;
   const t0 = performance.now();
   try {
+    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
     Q = await ensure(row.place);
     if (__DEV__ && change) (window.__arrive ||= []).push([row.place, Math.round(performance.now() - t0)]);   /* dev: how long arriving waited on the place being built */
   } catch (e) {
@@ -570,7 +575,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => { const same = (p) => p.who === who || VOICE_AS[p.who] === who; return same(n) ? n.m : world().people.find((p) => same(p) && p.m && p.m.visible)?.m ?? null; } });   /* the clerk is "A clerk at King's House" on the screen and "The clerk" in his lines: either name is him, so his mouth moves (owner, 7 December 2026: "his lips dont seem to move with the dialogue") */   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -596,7 +601,7 @@ function talk(n) {
    while you watch (Q.reveal[id](k)), with its sound and a short line in the lower bar; then the card says what you found, and on its button
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
-  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the fork into dry earth */
+  dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the yam stick into dry earth */
   lid: () => {
     noiseHit(1700, 3, 0.12, 0.08, 0.1, 0.2);
     tone(900, 860, 0.25, "triangle", 0.02, 0.1, 0.3);   /* a tin lid */
@@ -1090,6 +1095,7 @@ onLoadFail(() => {
     }
     $("bar").style.width = "100%";
     ready = true;
+    laterClips(1);   /* the later chapters' clips, unpacked in a quiet moment now the first place is ready */
     $("start").disabled = false;
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;

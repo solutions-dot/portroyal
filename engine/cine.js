@@ -97,22 +97,36 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, n
 
 /* A chapter title card is short and has no skip X (owner, 21 November 2026: the X to close should not be on the chapter text screens, in any game).
    The chapter setup runs once. */
-export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, end], hold = null) {   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
+export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, end], hold = null, fx = null) {   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
   chapterChime('open');   /* a soft chime under the title card */
   let applied = false;
   const apply = () => { if (!applied) { applied = true; setup(); } };
   const finish = () => {
     cancelAnimationFrame(frame);
     for (const timer of timers) clearTimeout(timer);
-    fade.classList.remove('on', 'txt');
+    if (fx && fx.canvas) { try { fx.canvas.getAnimations().forEach((a) => a.cancel()); } catch (e) { /* ignore */ } }
+    fade.classList.remove('on', 'txt', 'flashfx');
+    fade.style.transition = '';
     fade.hidden = true;
     apply();
     onDone();
   };
   /* the card covers the screen at once, with no fade in (owner, 29 November 2026: "ensure the scene doesnt flash before this chapter text"): faded in over
      0.7 s from clear, the new place showed through first. It still fades out gently at the end. */
-  fade.hidden = false; fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
-  const frame = requestAnimationFrame(() => fade.classList.add('on'));
+  /* A flashback (owner, 6 December 2026: "rather than it fade out.. could we try a different flashback effect?"): fx = { canvas, ms } dissolves the world
+     instead of cutting to black. Over ms the picture swells in warm light, goes soft and sepia and pushes in a little, a cream wash closes over it, the
+     title shows on the wash, then the wash lifts and the picture settles back out of the blur. Used for going into and coming out of a memory. */
+  let frame = 0;
+  if (fx && fx.canvas) {
+    const cv = fx.canvas, ms = fx.ms || 1500, soft = 'blur(18px) brightness(2.1) sepia(1) saturate(.55)', clear = 'blur(0px) brightness(1) sepia(0) saturate(1)', ease = 'cubic-bezier(.45,0,.35,1)';
+    fade.classList.add('flashfx'); fade.hidden = false; fade.style.transition = `opacity ${ms}ms ease-in`;
+    try { cv.animate([{ filter: clear, transform: 'scale(1)' }, { filter: soft, transform: 'scale(1.09)' }], { duration: ms, easing: ease, fill: 'forwards' }); } catch (e) { /* no animations: the wash alone */ }
+    frame = requestAnimationFrame(() => fade.classList.add('on'));
+    fx.lift = () => { fade.style.transition = `opacity ${ms}ms ease-out`; try { cv.getAnimations().forEach((a) => a.cancel()); cv.animate([{ filter: soft, transform: 'scale(1.09)' }, { filter: clear, transform: 'scale(1)' }], { duration: ms, easing: ease }); } catch (e) { /* ignore */ } };
+  } else {
+    fade.hidden = false; fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
+    frame = requestAnimationFrame(() => fade.classList.add('on'));
+  }
   /* The card stays until the narrator has finished (owner, 27 November 2026: the screen came off before the narration was complete).
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */
   const timers = [];
@@ -120,6 +134,6 @@ export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, en
   const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() || (hold && hold()) ? after(150, tick) : fn()); tick(); };
   after(open, () => { apply(); fade.classList.add('txt');
     after(Math.max(0, textOff - open), () => whenQuiet(() => { after(300, () => { fade.classList.remove('txt');
-      after(Math.max(0, fadeOut - textOff), () => { fade.classList.remove('on');
+      after(Math.max(0, fadeOut - textOff), () => { if (fx && fx.lift) fx.lift(); fade.classList.remove('on');
         after(Math.max(0, end - fadeOut), finish); }); }); })); });
 }

@@ -251,8 +251,8 @@ export async function dev(A) {
   }
   if (!q.has("test") && !q.has("auto")) return;
   A.begin();
-  for (const id of Object.keys(BUILDERS)) await ensure(id);
   await go(10);
+  for (const id of Object.keys(BUILDERS)) await ensure(id);   /* after go(): arriving lets go of far places (engine/preload.js stepPlaces), and the checks below read every place */
   closeAll();
   const results = [];
   // A separate dry story has a location resolver for every stage, including moving needs.
@@ -289,7 +289,7 @@ export async function dev(A) {
       }
   for (const Q of Object.values(worlds)) {
     const bad = Q.people
-      .filter((n) => !n.historical && blocked(Q, n.x, n.z, 0.22))
+      .filter((n) => !n.historical && !n.m?.userData.seatAnchor && blocked(Q, n.x, n.z, 0.22))   /* someone on a seat is judged by the place audit */
       .map((n) => n.id + " inside a solid");
     for (const [id, p] of Object.entries(Q.points)) {
       if (blocked(Q, p.x, p.z, 0.2)) bad.push(id + " action inside a solid");
@@ -367,7 +367,8 @@ export async function dev(A) {
         id: n.id,
         x: n.x,
         z: n.z,
-        ground: n.ground || 0,
+        anim: n.m?.userData.seatAnchor ? "SitIdle" : "Idle",   /* someone on a seat (the bus, the pews) is judged seated, as in Air Jamaica */
+        ground: n.ground || (n.m?.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0),
       }));
       const r = auditPlace({
         passage: false, props: false,   /* run below with this game's own look and task spots */
@@ -601,7 +602,6 @@ export async function dev(A) {
       last = q.has("one") ? CHAPTERS[first - 1].last : 64;
     S.hand = null;
     A.carry.drop();
-    S.share = 0;
     S.packed = [];
     await go(CHAPTERS[first - 1].first);
     closeAll();

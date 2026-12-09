@@ -18,7 +18,9 @@ if (typeof document !== 'undefined' && !document.getElementById('hudJournalCss')
    Now the caption is as wide as its words, up to the screen less a 16 px margin each side (phones: the whole width that still reads well) and never
    wider than 72rem (about 70 characters at the bar's largest type, the most an eye takes in comfortably). A line that must wrap is balanced, so it
    never leaves one word alone on the second line. The ids: #sub in the letterboxed (body.cine) state, #cinesub (Port Royal), #fightcap (Tivoli). */
-export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;box-sizing:border-box;margin-left:auto;margin-right:auto;text-wrap:balance}';
+export const CINE_CAPTION_CSS = 'body.cine #sub,#cinesub,#fightcap{box-sizing:border-box;text-wrap:balance;overflow-wrap:break-word;white-space:normal}'
+  + 'body.cine #sub{left:0!important;right:0!important;transform:none!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 max(16px,calc((100vw - 72rem) / 2))!important;flex-direction:column;text-align:center}'   /* full width, edge to edge, so the line can only wrap: a game's own left:50% and translate are taken off here (owner, 9 December 2026: a long caption ran off the right edge on an iPad) */
+  + '#cinesub,#fightcap{width:max-content!important;max-width:min(calc(100vw - 32px),72rem)!important;margin-left:auto;margin-right:auto}';
 if (typeof document !== 'undefined' && !document.getElementById('hudCineCaptionCss')) { const st = document.createElement('style'); st.id = 'hudCineCaptionCss'; st.textContent = CINE_CAPTION_CSS; (document.head || document.documentElement).appendChild(st); }
 /* The chapter title card, one font and one size in every game (owner, 29 November 2026: "make it bigger and a standard size across all games", "make
    headings bigger and subheadings too.. they are all the same font and size across all 16 games"): bigger than any game had it, centred. Ids: #fadeT/#fadeS, and Tivoli's #chfadeT/#chfadeS. */
@@ -55,6 +57,12 @@ const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:transl
   + '#goalbanner.on{opacity:1}#goalbanner.off{opacity:0}#goalbanner[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalbanner,body:has([data-tidy]:not([hidden])) #goalbanner{visibility:hidden}'   /* a camera scene or a look moment (engine/lookshot.js) keeps the picture clear */
   + '@media (max-height:520px) and (orientation:landscape){#goalbanner{max-width:min(30rem,calc(100vw - 32px),max(16rem,100vw - 312px));font-size:1rem;padding:.45em .75em}}'   /* the joystick is bottom left (28 to 140 px) and the action buttons right: a wide banner in a short landscape screen keeps clear of both */
   + '#goalbanner small{display:block;font-size:.62em;font-weight:600;opacity:.8;letter-spacing:.04em;margin-bottom:.15em}'
+  /* on a desktop the goal is a thin strip beside the flag, as tall as the flag, never reaching the buttons on the right (owner, 6 December 2026: "on desktops,
+     put this goal to show to the left of the flag and not in the center of the screen ... make the goal show as a thin text strip that is the same height as the flag").
+     A phone or tablet keeps the banner in the middle. */
+  + '#goalbanner.strip{transform:none;left:0;top:0;width:auto;max-width:none;display:flex;align-items:center;gap:.6em;text-align:left;border-radius:10px;padding:0 .9em;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.35)}'
+  + '#goalbanner.strip small{display:inline;margin:0;font-size:.72em;text-transform:uppercase;flex:none}#goalbanner.strip span{overflow:hidden;text-overflow:ellipsis}'
+  + '#goalbanner.strip.two{white-space:normal;font-size:13px}#goalbanner.strip.two span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
   + '@media (prefers-reduced-motion: reduce){#goalbanner,#goalbanner.off{transition:opacity .2s}#goal.goalicon.fresh{animation:none!important;box-shadow:0 0 0 4px rgba(255,214,92,.7)!important}}'
   /* the goal box becomes a round flag icon (owner, 22 November 2026: "an icon they can click on at any time to see the goal, that flashes when there
      is a new one"). The words stay inside it, so screen readers and the games' own code still read them; only the look changes. */
@@ -134,6 +142,33 @@ function goalBanner(goalId, toastId, buttonId) {
   const label = () => { const t = (g.textContent || '').trim(); g.setAttribute('aria-label', t ? 'Goal: ' + t : 'Goal'); g.title = t; };
   new MutationObserver(label).observe(g, { childList: true, characterData: true, subtree: true }); label();
   const q = new URLSearchParams(location.search); if ((q.has('test') || q.has('shot') || q.has('auto')) && !q.has('banner')) return;   /* test views and screenshots keep a still screen: no banner */
+  /* the goal in a thin line beside the flag, on a desktop (owner, 6 December 2026: "all games show the goal in a thin line beside the flag on a desktop"). The flag and the
+     banner stay as they were (the banner announces a new goal, the line keeps it in sight); a phone or tablet has no line, the flag is its goal. It hides with the banner's
+     own rules (a talk, a card, the journal, a film) and when there is no goal. */
+  const lineMode = () => matchMedia('(hover:hover) and (pointer:fine) and (min-width:761px)').matches || matchMedia('(orientation:portrait)').matches;   /* a desktop, or any screen held upright */
+  const pulse = () => { g.classList.remove('fresh'); void g.offsetWidth; g.classList.add('fresh'); };
+  {
+    const ls = document.createElement('style');
+    ls.textContent = '#goalline{position:fixed;z-index:40;pointer-events:none;box-sizing:border-box;height:30px;line-height:30px;padding:0 14px;border-radius:8px;background:rgba(16,34,43,.78);color:#f6ecd6;font:600 .92rem/30px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.28)}#goalline.two{text-wrap:balance;height:auto;max-height:44px;padding:3px 12px;font-size:.8rem;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#goalline[hidden]{display:none}body:is(.cine,.cine-on,.subbing) #goalline{visibility:hidden}';
+    document.head.appendChild(ls);
+    const line = document.createElement('div'); line.id = 'goalline'; line.hidden = true; line.setAttribute('aria-hidden', 'true'); document.body.appendChild(line);   /* the flag's own aria-label is what a screen reader reads */
+    const linePlace = () => {
+      const text = (g.textContent || '').trim(), gr = g.getBoundingClientRect();
+      if (!lineMode() || !text || g.hidden || !gr.width || screenBusy()) { line.hidden = true; return; }
+      const jb = document.getElementById('jbtn'), grp = jb && jb.parentElement, kids = grp && grp !== document.body ? [...grp.children].filter((e) => e !== g && e.getBoundingClientRect().width > 4 && getComputedStyle(e).visibility !== 'hidden') : [];
+      const right = kids.length ? Math.min(...kids.map((e) => e.getBoundingClientRect().left)) : innerWidth * 0.6, left = gr.right + 10;
+      if (line.textContent !== text) line.textContent = text;
+      const beside = right - left >= 120;
+      if (beside) { line.style.left = Math.round(left) + 'px'; line.style.maxWidth = Math.round(right - left - 16) + 'px'; }   /* beside the flag */
+      else { line.style.left = Math.round(gr.left) + 'px'; line.style.maxWidth = Math.round(innerWidth - gr.left * 2) + 'px'; }   /* a narrow screen: the buttons leave no room beside the flag, so the line sits just under the row */
+      line.hidden = false; line.classList.remove('two'); if (line.scrollWidth > line.clientWidth + 1) line.classList.add('two');   /* a goal too long for one line wraps to two smaller lines (owner, 8 December 2026), never cut off */
+      if (beside) line.style.top = Math.round(gr.top + (gr.height - line.offsetHeight) / 2) + 'px';
+      else { const rowBottom = Math.max(gr.bottom, ...kids.map((e) => e.getBoundingClientRect().bottom)); line.style.top = Math.round(rowBottom + 6) + 'px'; }
+      line.hidden = false;
+    };
+    let seen = (g.textContent || '').trim();
+    new MutationObserver(() => { const t = (g.textContent || '').trim(); if (t && t !== seen) pulse(); seen = t; linePlace(); }).observe(g, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', linePlace); setInterval(linePlace, 400);   /* the first tick draws it */
+  }
   const b = document.createElement('div'); b.id = 'goalbanner'; b.hidden = true; b.setAttribute('aria-hidden', 'true');   /* the goal box itself is what a screen reader reads */
   document.body.appendChild(b);
   let last = '', current = '', timer = 0, wait = 0;
@@ -158,7 +193,21 @@ function goalBanner(goalId, toastId, buttonId) {
     const instruction = (value) => objective(value).replace(/(?:[\s:]+#|\s*\(#(?: jobs)?\))[.!?]*$|[.!?]+$/g, '');
     return !!label && instruction(label) === instruction(text);
   };
+  const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth >= 760;
+  /* the strip beside the flag: from the flag's right edge to 16 px short of the first button on the right of the same row */
+  const strip = () => {
+    const f = g.getBoundingClientRect(); if (!f.width) return false;
+    const right = [...document.querySelectorAll('button,a,[role=button]')].filter((e) => e !== g && !b.contains(e) && shown(e)).map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 4 && r.left > f.right && r.top < f.bottom && r.bottom > f.top).reduce((m, r) => Math.min(m, r.left), innerWidth);
+    const left = f.right + 10, w = right - 16 - left; if (w < 180) return false;
+    b.classList.add('strip'); b.classList.remove('two');
+    Object.assign(b.style, { left: left + 'px', top: f.top + 'px', height: f.height + 'px', maxWidth: w + 'px', maxHeight: '' });
+    const sp = b.querySelector('span'); if (sp && sp.scrollWidth > sp.clientWidth + 1) b.classList.add('two');   /* a long goal takes two smaller lines, still inside the flag's height */
+    return true;
+  };
   const place = () => {
+    b.classList.remove('strip', 'two'); b.style.left = ''; b.style.height = ''; b.style.maxWidth = '';
+    if (desktop() && strip()) return true;
     const action = actionControl()?.getBoundingClientRect();
     b.style.maxHeight = '';
     b.style.overflowY = '';
@@ -191,7 +240,7 @@ function goalBanner(goalId, toastId, buttonId) {
     if (objective(text) !== key) { b.hidden = true; return; }   /* the goal moved on while we waited */
     if (busy()) { b.hidden = true; wait = setTimeout(() => show(key), 400); return; }   /* wait for the title, a card or a talk to close, however long */
     if (!stay && actionAlreadySays(text)) { hide(true); return; }
-    b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; b.append(sm, document.createTextNode(text));
+    b.innerHTML = ''; const sm = document.createElement('small'); sm.textContent = 'Goal'; const tx = document.createElement('span'); tx.textContent = text; b.append(sm, tx);
     b.style.transform = ''; b.hidden = false; b.classList.remove('off');
     if (!place()) { hide(true); g.classList.add('fresh'); return; }
     void b.offsetWidth;
@@ -212,6 +261,7 @@ function goalBanner(goalId, toastId, buttonId) {
     const text = (g.textContent || '').trim();
     if (text === current) return;
     current = text;
+    if (lineMode()) { last = text; return; }   /* the line is the goal (desktop or upright): no big banner in the middle of the screen (owner, 6 December 2026), a new goal flashes the flag */
     const announce = bannerWanted(text, last);
     if (objective(text) === objective(last)) {
       if (!b.hidden) b.lastChild.textContent = text;
@@ -231,6 +281,7 @@ function goalBanner(goalId, toastId, buttonId) {
   g.addEventListener('click', () => {
     const text = (g.textContent || '').trim();
     g.classList.remove('fresh');
+    if (lineMode()) { pulse(); return; }
     if (!b.hidden && b.classList.contains('on')) { hide(); return; }
     if (text) { fresh = false; stay = true; show(objective(text)); }
   });

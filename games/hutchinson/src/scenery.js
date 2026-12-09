@@ -9,6 +9,7 @@ import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
 import { writtenPage } from "../../../engine/page.js";
 import { T, cv, grain, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { loftSkin } from "../../../engine/loft.js";
 import { vnoise, fbm } from "../../../engine/ridges.js";
 import * as W from "./world.js";
@@ -946,39 +947,74 @@ export function shaft(rx = 2.5, rz = 1.5, seed = 2) {
       }
       return out;
     });
+  /* the walls are rock (the crag picture) that goes dark with depth. The lantern on its rope lights the wall round it, warm and fading with
+     distance: g.userData.light(y, x, z, strength) recolours the vertices each frame (a few hundred, so it costs nothing). */
   const geo = new THREE.BufferGeometry(),
-    BAND = [0x5a554b, 0x2c2a25, 0x121110, 0x060605, 0x000000, 0x000000];   /* each band of the shaft darker than the one above */
-  for (let l = 0; l < rings.length - 1; l++) {
-    geo.addGroup(l * seg * 6, seg * 6, l);
+    U = [],
+    base = [],
+    Y = [];
+  const SHADE = (y) => {   /* the daylight on the wall: bright at the lip, black far down */
+    const ys = [0.05, -1.2, -4, -9, -15, -24, -40],
+      br = [0.55, 0.32, 0.14, 0.06, 0.02, 0, 0];
+    for (let q = 0; q < ys.length - 1; q++) if (y <= ys[q] && y >= ys[q + 1]) return br[q] + ((br[q + 1] - br[q]) * (ys[q] - y)) / (ys[q] - ys[q + 1]);
+    return 0;
+  };
+  for (let l = 0; l < rings.length - 1; l++)
     for (let i = 0; i < seg; i++) {
       const a = rings[l][i],
         b = rings[l][(i + 1) % seg],
         c = rings[l + 1][(i + 1) % seg],
         d = rings[l + 1][i];
-      for (const p of [a, b, d, b, c, d]) {
+      for (const [p, ui] of [[a, i], [b, i + 1], [d, i], [b, i + 1], [c, i + 1], [d, i]]) {
         P.push(p[0], p[1], p[2]);
+        U.push((ui / seg) * 5, -p[1] / 3);
+        base.push(p[0], p[1], p[2]);
+        Y.push(SHADE(p[1]));
       }
     }
-  }
+  const C = new Float32Array(Y.length * 3);
+  const paint = (ly = 0, lx = 0, lz = 0, strength = 0) => {
+    for (let v = 0; v < Y.length; v++) {
+      const px = base[v * 3], py = base[v * 3 + 1], pz = base[v * 3 + 2],
+        lit = strength * Math.exp(-((py - ly) ** 2) / 9.5 - ((px - lx) ** 2 + (pz - lz) ** 2) / 8),
+        d = Y[v];
+      C[v * 3] = d * 0.95 + lit * 1.0;
+      C[v * 3 + 1] = d * 0.9 + lit * 0.6;
+      C[v * 3 + 2] = d * 0.8 + lit * 0.26;
+    }
+    geo.attributes.color.needsUpdate = true;
+  };
   geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, BAND.map((color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false })));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute("color", new THREE.BufferAttribute(C, 3));
+  paint();
+  const wallMap = cragTex([1, 1]);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: wallMap, vertexColors: true, side: THREE.DoubleSide, fog: false }));
   m.userData.noBatch = true;
   g.add(m);
+  g.userData.light = paint;
   /* the dark at the bottom: the shaft is closed far down, so no daylight shows through it */
   const cap = mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }), 0, -40, 0, g);
   cap.rotation.x = -Math.PI / 2;
   cap.scale.set(rx * 3.3, rz * 3.3, 1);
   cap.userData.noAudit = true;   /* the dark far down the shaft: a backdrop, not a thing */
   cap.userData.noBatch = true;
-  /* the lip: jagged outcrops round the mouth, lower on the side you come to */
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2 + r() * 0.2,
+  /* the lip: piles of pitted limestone round the mouth (the same stones as every other rock in the game, W.rocks), lower on the side you come to.
+     They had been bare dodecahedra scattered at random, which cut into one another and read as smooth blobs. Each pile now keeps clear of its
+     neighbours (centres at least 0.62 of the two sizes apart), so no two stones share space. */
+  const lip = [];
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + (r() - 0.5) * 0.1,
       near = Math.sin(a) > 0.5,
-      k = (near ? 0.3 : 0.55) + r() * (near ? 0.25 : 0.7),
-      o = mesh(new THREE.DodecahedronGeometry(k, 0), flat([0xa8a294, 0x8f897c, 0x77736a, 0x9a9486][(r() * 4) | 0]), Math.cos(a) * (rx + 0.25 + k * 0.6), k * 0.25, Math.sin(a) * (rz + 0.25 + k * 0.6), g);
-    o.scale.set(1.1, near ? 0.6 : 0.9 + r() * 0.8, 1);
+      k = near ? 0.5 + r() * 0.15 : 0.7 + r() * 0.35,
+      x = Math.cos(a) * (rx + 0.4 + k * 0.35),
+      z = Math.sin(a) * (rz + 0.4 + k * 0.35);
+    if (lip.some((q) => Math.hypot(q[0] - x, q[1] - z) < (q[2] + k) * 0.62)) continue;
+    lip.push([x, z, k]);
+    const o = W.rocks(k, seed * 17 + i, near ? 2 : 3);
+    o.position.set(x, 0, z);
     o.rotation.y = r() * 6;
+    g.add(o);
   }
   return g;
 }
@@ -1009,14 +1045,41 @@ export function ropeStake() {
 
 /* ---------- Spanish Town, 1773 ---------- */
 const brick = (rx, ry, rgb = [156, 84, 62]) => std(brickTex(rgb, [Math.max(1, Math.round(rx)), Math.max(1, Math.round(ry))]), 1);
+/* a sash window's glass with its white bars, drawn once; mipmaps and anisotropy keep it steady in the distance */
+function paneMat() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#4f6468";
+  x.fillRect(0, 0, 128, 128);
+  x.fillStyle = "#6f8a8e";
+  x.fillRect(0, 0, 128, 40);   /* a lighter sky reflection on the upper panes */
+  x.fillStyle = "#f2efe6";
+  x.fillRect(0, 61, 128, 6);
+  x.fillRect(61, 0, 6, 128);
+  x.fillRect(0, 0, 128, 3);
+  x.fillRect(0, 125, 128, 3);
+  x.fillRect(0, 0, 3, 128);
+  x.fillRect(125, 0, 3, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  return new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });   /* drawn over its white surround at any distance (a pane 1.5 cm proud lost the depth test beyond about 15 m and the window went white) */   /* no shine: a shiny pane reflected the whole sky and went white at a low angle */
+}
+function shutMat() {
+  const m = M.green.clone();
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = -2;
+  m.polygonOffsetUnits = -8;
+  return m;
+}
 /* a sash window with a white surround, on a wall facing +z; shut: jalousie shutters closed across it */
 function sash(parent, x, y, z, w = 1.1, h = 1.9, shut = false) {
   box(w + 0.24, h + 0.24, 0.06, M.white, x, y, z, parent);
-  box(w, h, 0.07, shut ? M.green : W.WM.glass, x, y, z + 0.01, parent);
-  if (!shut) {
-    box(w, 0.05, 0.08, M.white, x, y, z + 0.012, parent);
-    box(0.05, h, 0.08, M.white, x, y, z + 0.012, parent);
-  }
+  /* the glazing bars are painted into a mip-mapped texture: thin 5 cm boxes shimmered and hatched at a distance (owner, 7 December 2026: "the glass is flickering") */
+  box(w, h, 0.07, keep(shut ? "m-shut" : "m-panes", shut ? shutMat : paneMat), x, y, z + 0.01, parent);
   box(w + 0.4, 0.08, 0.16, M.white, x, y - h / 2 - 0.14, z + 0.04, parent);
 }
 /* the public building on the east side of the square (the House of Assembly, where Long says the court sat upstairs): red brick, an arcade
@@ -1042,10 +1105,23 @@ export function publicBuilding(L = 42) {
       /* Long: sixteen round arches and one elliptical arch in the centre. Here eight round and the elliptical one over the court door. */
       const mid = i === (bays - 1) / 2,
         R = mid ? bw / 2 - 0.25 : bw / 2 - 0.45,
-        Ry = mid ? Math.min(R * 0.62, H1 - 3.05 - 0.25) : R,
-        arch = mesh(new THREE.TorusGeometry(R + 0.2, 0.22, 4, 14, Math.PI), pier, x + bw / 2, 3.05, 0, g);
-      arch.scale.z = 2;
-      arch.scale.y = (Ry + 0.2) / (R + 0.2);
+        Ry = mid ? Math.min(R * 0.62, H1 - 3.05 - 0.65) : Math.min(R, H1 - 3.05 - 0.55),   /* the arch and its band must stand under the gallery floor: a full round arch was taller than the room above the piers and its crown ran up into the floor */
+        /* the arch band: a ring of brick cut to the curve, standing a little proud of the wall (a round tube read as twisted rope from below) */
+        band = new THREE.Shape();
+      band.absellipse(0, 0, R + 0.38, Ry + 0.38, 0, Math.PI, false);
+      band.lineTo(-R, 0);
+      band.absellipse(0, 0, R, Ry, Math.PI, 0, true);
+      band.lineTo(R + 0.38, 0);
+      const bg = new THREE.ExtrudeGeometry(band, { depth: 0.96, bevelEnabled: false, curveSegments: 12 });
+      bg.translate(0, 0, -0.48);
+      const buv = bg.attributes.uv;
+      for (let k = 0; k < buv.count; k++) buv.setXY(k, buv.getX(k) * 0.3, buv.getY(k) * 0.3);
+      mesh(bg, pier, x + bw / 2, 3.05, 0, g);
+      /* the passage behind it is vaulted to the same curve, plastered, so the arch has a roof and not the flat underside of the gallery floor */
+      const vault = mesh(new THREE.CylinderGeometry(1, 1, 2.6, 18, 1, true, Math.PI / 2, Math.PI), keep("m-vault", () => std(daubTex([1, 1], { clay: [214, 200, 172] }), 1)), x + bw / 2, 3.05, -1.3, g);
+      vault.material.side = THREE.DoubleSide;
+      vault.rotation.x = Math.PI / 2;
+      vault.scale.set(R, 1, Ry);
       /* the wall over each arch: a brick spandrel cut to the curve */
       const sp = new THREE.Shape();
       sp.moveTo(-bw / 2, 0);
@@ -1237,18 +1313,63 @@ export function groundStall(seed = 1) {
   for (let i = 0; i < 5; i++) mesh(new THREE.SphereGeometry(0.07, 6, 5), flat([0xd08a2a, 0xc86a22, 0xd8a43a][(r() * 3) | 0]), 0.1 + (r() - 0.5) * 0.26, 0.3, 0.36 + (r() - 0.5) * 0.26, g);
   return g;
 }
-/* a far crowd, as dark shapes only: people standing with their backs to us, for the dawn scene. No faces, no detail. */
+/* a far crowd for the dawn scene (owner, 7 December 2026: "if this is people.. they need to look realistic"). They had been black pawns: a cone, a ball and a
+   disc. Each person is now built the way a person is made: two legs (or a skirt), a body that narrows at the waist, shoulders, two arms, a head with skin
+   and hair, and a hat, headwrap or bare hair, in cloth colours of the 1770s, standing with their backs to us and none exactly alike. All the people of one
+   crowd are merged by colour into a few meshes, so 90 of them cost a handful of draws. */
+const CROWD_COAT = [0x3b3a3f, 0x4a3a2c, 0x5a4a38, 0x2d3a4a, 0x6a6258, 0x8a8070, 0x5a2e2a, 0x7a7466],
+  CROWD_LEG = [0x3a3028, 0x6b6050, 0x2e2e34, 0x5a5448],
+  CROWD_SKIRT = [0x7a5a3a, 0x5a6a5a, 0x8a7a60, 0x4a4a58, 0x8a6a5a],
+  CROWD_SKIN = [0x6a4a36, 0x7a553c, 0x8a5f44, 0x5e4130],
+  CROWD_HAIR = [0x1a1512, 0x241c16, 0x2e241c];
 export function farCrowd(n = 26, w = 12, seed = 2) {
   const g = grp(),
     r = rng(seed),
-    m = new THREE.MeshBasicMaterial({ color: 0x1c1a1c });
+    buckets = new Map(),
+    pick = (list) => list[(r() * list.length) | 0],
+    put = (geo, color, x, y, z, { sx = 1, sy = 1, sz = 1, rz = 0 } = {}, ox, oz, ry) => {
+      geo.scale(sx, sy, sz);
+      if (rz) geo.rotateZ(rz);
+      geo.translate(x, y, z);
+      geo.rotateY(ry);
+      geo.translate(ox, 0, oz);
+      if (!buckets.has(color)) buckets.set(color, []);
+      buckets.get(color).push(geo);
+    };
   for (let i = 0; i < n; i++) {
-    const x = (r() - 0.5) * w,
-      z = (r() - 0.5) * 3,
-      h = 1.5 + r() * 0.25;
-    mesh(new THREE.CylinderGeometry(0.17, 0.24, h - 0.25, 6), m, x, (h - 0.25) / 2, z, g);
-    mesh(new THREE.SphereGeometry(0.12, 6, 5), m, x, h - 0.1, z, g);
-    if (r() < 0.5) mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 8), m, x, h + 0.02, z, g);
+    const ox = (r() - 0.5) * w,
+      oz = (r() - 0.5) * 3,
+      ry = (r() - 0.5) * 0.8,
+      woman = r() < 0.4,
+      h = (woman ? 1.5 : 1.6) + r() * 0.2,
+      coat = pick(CROWD_COAT),
+      skin = pick(CROWD_SKIN),
+      P = (geo, color, x, y, z, o) => put(geo, color, x, y, z, o, ox, oz, ry);
+    if (woman) {
+      const skirt = pick(CROWD_SKIRT);
+      P(new THREE.CylinderGeometry(0.15, 0.31, h * 0.52, 9), skirt, 0, h * 0.26, 0);   /* the long skirt */
+      P(new THREE.CylinderGeometry(0.14, 0.15, h * 0.26, 8), coat, 0, h * 0.65, 0, { sz: 0.75 });   /* bodice */
+    } else {
+      const leg = pick(CROWD_LEG);
+      for (const s of [-1, 1]) P(new THREE.CylinderGeometry(0.06, 0.07, h * 0.5, 6), leg, s * 0.09, h * 0.25, 0, { sz: 0.9 });
+      P(new THREE.CylinderGeometry(0.18, 0.15, h * 0.34, 8), coat, 0, h * 0.58, 0, { sz: 0.72 });   /* the coat, narrowing to the waist */
+      P(new THREE.CylinderGeometry(0.17, 0.21, h * 0.16, 8), coat, 0, h * 0.4, 0, { sz: 0.75 });   /* its skirts */
+    }
+    P(new THREE.SphereGeometry(0.19, 8, 6), coat, 0, h * 0.77, 0, { sx: 1.05, sy: 0.4, sz: 0.68 });   /* shoulders */
+    for (const s of [-1, 1]) P(new THREE.CylinderGeometry(0.045, 0.05, h * 0.36, 6), coat, s * 0.23, h * 0.6, 0, { rz: s * 0.07 });   /* arms */
+    P(new THREE.SphereGeometry(0.1, 8, 6), skin, 0, h - 0.13, 0, { sx: 0.9, sy: 1.1 });
+    const top = h - 0.02,
+      kind = r();
+    if (woman) P(new THREE.SphereGeometry(0.115, 8, 6), pick([0xd9d0bc, 0xa8442e, 0x3a5a7a, 0x8a7a3a]), 0, h - 0.08, 0, { sy: 0.8 });   /* a headwrap */
+    else if (kind < 0.55) {
+      P(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 9), 0x1c1a1c, 0, top - 0.04, 0);   /* a round hat's brim */
+      P(new THREE.CylinderGeometry(0.1, 0.11, 0.09, 8), 0x1c1a1c, 0, top + 0.02, 0);
+    } else P(new THREE.SphereGeometry(0.105, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), pick(CROWD_HAIR), 0, h - 0.12, 0, { sy: 1.05 });   /* bare hair */
+  }
+  for (const [color, geos] of buckets) {
+    const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+    m.userData.noBatch = true;
+    g.add(m);
   }
   dynamic(g);
   return g;

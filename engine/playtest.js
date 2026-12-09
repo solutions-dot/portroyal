@@ -67,13 +67,40 @@
     return box;
   }
 
+  /* A code file that was missing for a moment while the site was being published can stay in the browser's
+     cache as "not found": shared code is cached for a year, a 404 with it, so the game keeps failing after the
+     file is back (8 December 2026). Once per build and tab, fetch the game's code and every shared file it
+     imports again past the browser cache, which replaces any stored 404, and say whether to reload. */
+  async function repairCode(src) {
+    const key = 'pp-repair:' + src;
+    try { if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, '1'); } catch (e) { return false; }
+    const seen = new Set();
+    let next = [new URL(src, location.href).href];
+    try {
+      while (next.length && seen.size < 300) {
+        const found = await Promise.all(next.filter((u) => !seen.has(u)).map(async (u) => {
+          seen.add(u);
+          const r = await fetch(u, { cache: 'reload' });
+          if (!r.ok) return [];
+          const text = await r.text();
+          return [...text.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+\.js)["']/g)].map((m) => new URL(m[1], u).href);
+        }));
+        next = [...new Set(found.flat())];
+      }
+    } catch (e) { return false; }
+    return true;
+  }
+
   function loadGame() {
     const stored = document.querySelector('script[data-pastport-app]');
     if (!stored) return;
     const app = document.createElement('script');
     if (stored.hasAttribute('data-pastport-module')) app.type = 'module';
     app.src = stored.dataset.pastportApp;
-    app.addEventListener('error', () => accessMessage('Game did not load', 'Please try opening it again.'));
+    app.addEventListener('error', () => repairCode(app.src).then((fixed) => {
+      if (fixed) location.reload();
+      else accessMessage('Game did not load', 'Please try opening it again.');
+    }));
     window.dispatchEvent(new Event('pastport:game-allowed'));
     stored.replaceWith(app);
   }

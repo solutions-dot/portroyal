@@ -244,6 +244,8 @@ The branches rejoin at the end of every chapter, so each has one `done()` test a
 
 ### The playable night (chapter 3)
 
+- **The "You are out" card goes only forward** (owner, 8 December 2026: "just forward story progression"). Its one button is **Next chapter**; there is no "Play the water again". A player who wants the water again picks it from Chapters.
+
 Modelled on Port Royal's earthquake (`Q` phases calm, tremor, main, swallow, sea). We use phases `work`, `trickle`, `rise`, `dark`, `out`, kept in one state object like `Q`.
 
 1. **work**: you are scraping. A drip, then another. The torches hiss.
@@ -383,3 +385,7 @@ The mule car's two mules are the shared rigged mule (`engine/mule.js`, Quaterniu
 `say(who, text)` used to read only named speakers; a line the story tells (who is empty: "Midnight. In Kingston, the last tram is done for the night.", "A special train came at ten to twelve. It brought coffins for the men.") showed with no voice. It now goes through `SV.line('', text)` in the Narrator voice, and its 15 told lines were recorded (`docs/AUDIO.md`, "Story captions and two-way lines recorded"). The player's own lines still keep the murmur.
 
 **River and reservoir, 5 December 2026:** the Rio Cobre now wanders (a ribbon along a gentle curve, banks follow it) and runs straight at the dam. The reservoir is one body with the river, with a wandering shoreline, earth banks, stones, reeds and bushes; the weir stays a plain grey concrete block. `?eye=` sets camera height in dev shots. Audit, held and layout report 0.
+
+## Memory (7 December 2026)
+
+Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back, and the background load builds only this chapter's and the next chapter's places. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".

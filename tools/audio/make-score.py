@@ -19,6 +19,18 @@ P = {
             # the landing: calm over the sea, gathering toward the runway, a soft thump at touchdown (28.5 s), then settling as the pilots brake
             "landing": dict(pace=8.0, env=[[0, .6], [18, .62], [25, .85], [28.5, 1.0], [31, .85], [36, .65], [48, .5]], riser=[[20, 28.3, 196.0, 392.0, .14]],
                             hits=[[28.5, 82.0, .6, 1.6], [28.55, 55.0, .5, 2.2]])}),
+ # Sir Donald Sangster: Forty-Eight Days (9 December 2026): a calm, warm bed. The office is busy and light; Black River lifts a little when he wins (18 s); Budget Day is steady and formal.
+ "sangster": dict(root=174.6, mode="major", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.2, pace=7.0, tremolo=0.0,
+     films={"ministry": dict(pace=6.0, dark=0.15),
+            "blackriver": dict(mode="mixo", pace=7.0, env=[[0, .6], [12, .65], [17, .8], [18.5, 1.0], [24, .8], [30, .55]], hits=[[18.0, 87.3, .3, 1.8], [18.2, 349.2, .3, 2.2]]),
+            "budget": dict(pace=8.0, dark=0.3, bell=False)}),
+ # Gold in Helsinki, 1952 (9 December 2026): a quiet, warm bed under the race films; a calm bed for the 1948 pull-up (never a tune over it), lifting a little at the finish tapes.
+ "helsinki-1952": dict(root=185.0, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.25, pace=7.0, tremolo=0.0,
+     films={"school": dict(mode="major", pace=6.0, dark=0.1),
+            "e1948a": dict(pace=7.0, env=[[0, .6], [14, .65], [22, .8], [26, 1.0], [30, .8], [38, .55]], hits=[[26.0, 92.5, .4, 2.2], [27.0, 370.0, .3, 2.2]]),
+            "e1948b": dict(mode="minor", pace=9.0, dark=0.4, bell=False),
+            "e1952": dict(mode="major", pace=6.0, env=[[0, .6], [18, .7], [26, .9], [31, 1.0], [38, .7], [46, .5]], hits=[[31.0, 92.5, .45, 2.4], [31.2, 370.0, .35, 2.4], [31.8, 555.0, .28, 2.4]]),
+            "home": dict(mode="major", pace=7.0, dark=0.1)}),
  "pirates-negril": dict(root=164.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4], [4, 6, 8]], bell=True, dark=0.3, pace=8.0, tremolo=0.0,
      films={"yard": dict(mode="mixo", pace=7.0, dark=0.15),
             "drybay": dict(pace=9.0, dark=0.4),
@@ -26,6 +38,20 @@ P = {
             "negril": dict(mode="phrygian", pace=6.0, dark=0.8, tremolo=0.12, bell=False, env=[[0, .55], [12, .65], [16, .85], [18, 1.0], [22, .7], [27, .45]],
                            hits=[[17.0, 82.0, .3, 1.6], [18.1, 73.4, .45, 2.4], [18.25, 82.0, .3, 2.0], [18.4, 73.4, .3, 2.0]]),
             "sentence": dict(mode="dorian", pace=9.0, dark=0.7, bell=False)}),
+ # Star Ariel (games/star-ariel, an all-ages unsolved mystery): a calm, slow, open bed with a little distance in it, never a tune and never a bell that cheers (rule 16).
+ # The flight and the search are steady and wide; the end is the quietest, a long low pad that thins out and does not resolve.
+ "star-ariel": dict(root=130.8, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=False, dark=0.45, pace=10.0, tremolo=0.03,
+     films={"morning": dict(mode="mixo", pace=9.0, dark=0.25, env=[[0, .5], [10, .65], [18, .6], [24, .45]]),
+            "flight": dict(pace=10.0, dark=0.4, env=[[0, .5], [14, .65], [30, .7], [40, .55], [46, .4]]),
+            "search": dict(mode="phrygian", pace=11.0, dark=0.6, tremolo=0.05, env=[[0, .45], [16, .6], [34, .65], [41, .55], [48, .35]]),
+            "end": dict(pace=12.0, dark=0.55, env=[[0, .45], [12, .55], [26, .5], [34, .4], [40, .25]])}),
+ # The Golden Table (games/golden-table, Mature 13+ Folklore): a river tale, so a slow, watery bed; a soft rising tone and a bell as the table rises (rule 16)
+ "golden-table": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.35, pace=9.0, tremolo=0.04,
+     films={"noon": dict(env=[[0, .55], [10, .7], [16, .85], [22, .7], [28, .5]], riser=[[9, 15.5, 146.8, 293.6, .12]], hits=[[15.6, 587.3, .25, 2.4]]),
+            "hole": dict(mode="phrygian", dark=0.8, tremolo=0.12, pace=8.0, bell=False, env=[[0, .5], [14, .7], [18, 1.0], [22, .6], [26, .8], [33, .45]], hits=[[17.6, 73.4, .35, 2.4]]),
+            "rise": dict(pace=8.0, dark=0.5, env=[[0, .5], [12, .6], [19, .75], [24, 1.0], [30, .9], [34, .7], [38, .55], [44, .45]], riser=[[19, 24.2, 146.8, 440.0, .16]],
+                         hits=[[24.3, 587.3, .3, 2.8], [24.6, 880.0, .22, 2.8], [33.4, 73.4, .3, 2.2]]),
+            "end": dict(mode="mixo", pace=10.0, dark=0.2, env=[[0, .5], [10, .65], [23, .4]])}),
  "hutchinson": dict(root=110.0, mode="phrygian", chords=[[0, 2, 4], [0, 1, 4], [0, 2, 3]], bell=False, dark=0.9, pace=9.0, tremolo=0.15, films={"morning": dict(pace=11.0, dark=1.0)}),
  "morant-bay": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.1,
      films={"riot": dict(dark=1.0, tremolo=0.35, pace=6.0), "burning": dict(dark=1.0, tremolo=0.25), "courts": dict(dark=0.9), "dawn": dict(dark=0.5, bell=True, pace=10.0), "today": dict(mode="major", dark=0.3, bell=True),
@@ -40,6 +66,18 @@ P = {
             "glade": dict(mode="dorian", dark=0.6, pace=10.0), "run": dict(mode="phrygian", dark=0.9, tremolo=0.3, pace=5.5),
             "valley": dict(mode="dorian", dark=0.9, tremolo=0.08, pace=11.0), "yard": dict(mode="dorian", dark=0.8, pace=10.0),
             "parade": dict(mode="phrygian", dark=0.9, tremolo=0.05, pace=11.0), "spring": dict(mode="phrygian", dark=1.0, tremolo=0.1, pace=12.0),
+            "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
+ # Kemp's Hill, 1694 (games/kemps-hill, Mature 13+): a low, patient bed for dread, never a tune over a fight or a death (rule 16). Soft low drums only where the guns open;
+ # the count of the carried-off is nearly bare, and the lookout today lifts a little.
+ "kemps-hill": dict(root=123.5, mode="dorian", chords=[[0, 2, 4], [1, 3, 5], [0, 3, 4]], bell=False, dark=0.7, pace=9.0, tremolo=0.05,
+     films={"elliott": dict(mode="dorian", dark=0.6, pace=8.0), "sails": dict(mode="phrygian", dark=0.9, tremolo=0.1, pace=9.0, bell=True),
+            "wall": dict(mode="phrygian", dark=1.0, tremolo=0.2, pace=6.0, env=[[0, .6], [14, .8], [22, 1.0], [30, .7]], hits=[[18.0, 73.4, .3, 1.8], [24.0, 73.4, .3, 1.8]]),
+            "fire": dict(mode="dorian", dark=0.7, pace=10.0),
+            "attack": dict(mode="phrygian", dark=1.0, tremolo=0.25, pace=5.5, env=[[0, .6], [12, .85], [24, 1.0], [38, .7], [42, .5]], hits=[[10.0, 73.4, .3, 1.8], [19.0, 73.4, .4, 2.2], [30.0, 82.0, .3, 1.8]]),
+            "ambush": dict(mode="phrygian", dark=1.0, tremolo=0.06, pace=12.0, bell=False),
+            "burns": dict(mode="phrygian", dark=0.9, tremolo=0.12, pace=8.0),
+            "after": dict(mode="dorian", dark=0.6, pace=11.0),
+            "count": dict(mode="dorian", dark=0.5, pace=14.0, bell=True, env=[[0, .5], [20, .5], [43, .35]]),
             "today": dict(mode="major", dark=0.3, bell=True, pace=9.0)}),
  # Wax and Bass (games/soundsystem): a warm, gentle bed of original synthesis (no sample, no real song, rule 16), a little more weight for the clash and the dub, brighter for today
  "soundsystem": dict(root=146.8, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [4, 6, 8], [1, 3, 5]], bell=True, dark=0.45, pace=8.0, tremolo=0.0,

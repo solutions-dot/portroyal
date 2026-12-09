@@ -1,0 +1,102 @@
+{
+ "name": "sg_mp63b",
+ "era": 1963,
+ "note": "Background Member of the House, 1963: pale suit (NLJ 7955).",
+ "body": {
+  "gender": 1,
+  "age": 0.7,
+  "muscle": 0.45,
+  "weight": 0.5,
+  "height": 0.52,
+  "proportions": 0.56,
+  "african": 0.6,
+  "caucasian": 0.4,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "trousers": true,
+  "jacket": true,
+  "jacketsleeve": 0.92,
+  "shoes": true,
+  "collar": "turn",
+  "tie": true,
+  "hat": [],
+  "hairvol": 0.0,
+  "hairtop": 0.006,
+  "recede": 0.012
+ },
+ "colors": {
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   40,
+   30,
+   22
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   230,
+   228,
+   220
+  ],
+  "Skin": [
+   164,
+   118,
+   86
+  ],
+  "Hair": [
+   120,
+   116,
+   110
+  ],
+  "Shirt": [
+   238,
+   236,
+   230
+  ],
+  "Collar": [
+   238,
+   236,
+   230
+  ],
+  "Jacket": [
+   96,
+   98,
+   104
+  ],
+  "Lapels": [
+   96,
+   98,
+   104
+  ],
+  "Breeches": [
+   96,
+   98,
+   104
+  ],
+  "Tie": [
+   40,
+   46,
+   70
+  ]
+ },
+ "face": "strong",
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ },
+ "crowd": true
+}

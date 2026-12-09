@@ -134,3 +134,11 @@ The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revo
 
 - **Yaa belt fix (4 December):** the top of her skirt is tucked 8 mm farther under its waistband in the builder. Rebuilt the full, focus, phone and crowd bodies. The full check reports no intersections in OldIdle, Idle, five walk samples, Talk1, PickUp or SitIdle, their torso and neckline close-ups, or the sampled phone and crowd poses. The seated skirt still forms a broad roll over the lap in the sheet; Yaa does not sit in the game, and that shape needs a later builder review.
 - **Militia neckline remains open:** a white stock point crosses the coat facing at its front-side edge, up to about 5.2 mm during walking. A wider or taller facing and a tucked stock changed the overlap but did not clear it. The original body and builder settings were restored.
+
+## 7 December 2026
+
+- The gibbet rope and the hanged shape sway gently in the wind (`engine/rope-wind.js`).
+
+## Loading and drawing less (8 December 2026)
+
+Animations are in two files (`anim-clips.json` is `{ start, later }`, 26 start and 29 later; the title and chapter 1 play 11 of them): 796 KB less before Start, the later file unpacked once the first place is ready and awaited before any place outside chapter 1 (`laterClips`). Far places unload for good and the talk marks let go of their people. Memory at the end of the autoplayer's story: 75 MB heap + 107 MB buffers against main's 80 + 129.

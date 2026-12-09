@@ -44,6 +44,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (engine/laterclips.js) */
 import { addExit, askExit } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
@@ -207,9 +208,12 @@ function ensure(id, animationsReady) {
 }
 /* engine/preload.js: the next place is built, and its shaders and textures sent, while the player reads (a conversation, a card, the title),
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
-const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene });
+const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
+/* the title's place and chapter 1's places are posed with the start clips; any other place waits for the later clips (anim-clips.json "later", 7 December 2026) */
+const EARLY_PLACES = new Set([GAME.title.place, ...Object.keys(STEPS).map(Number).filter((s) => s >= CHAPTERS[0].first && s <= CHAPTERS[0].last).map((s) => STEPS[s].place)]);
 async function buildWorld(id, animationsReady) {
+  if (!EARLY_PLACES.has(id)) await laterClips(0);
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -428,6 +432,7 @@ async function go(stage, { restore = null, keep = false } = {}) {
   let Q;
   const t0 = performance.now();
   try {
+    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
     Q = await ensure(row.place);
     if (__DEV__ && change) (window.__arrive ||= []).push([row.place, Math.round(performance.now() - t0)]);   /* dev: how long arriving waited on the place being built */
   } catch (e) {
@@ -1098,6 +1103,7 @@ onLoadFail(() => {
     }
     $("bar").style.width = "100%";
     ready = true;
+    laterClips(1);   /* the later chapters' clips, unpacked in a quiet moment now the first place is ready */
     $("start").disabled = false;
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;

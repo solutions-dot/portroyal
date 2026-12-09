@@ -404,7 +404,7 @@ function composerFor(renderer, scene, camera, st) {
   }
   const u = st.grade.uniforms; u.gain.value.copy(MOOD.gain); u.lift.value.copy(MOOD.lift); u.sat.value = MOOD.sat; u.contrast.value = MOOD.contrast; u.vig.value = MOOD.vig;
   { const f = flashNow(); if (f > 0) { u.gain.value.x += 0.3 * f; u.gain.value.y += 0.32 * f; u.gain.value.z += 0.38 * f; u.lift.value.addScalar(0.06 * f); } }   /* lightning: a soft blue-white lift */
-  u.shaft.value = PHONE || Q.has('noshafts') ? 0 : (st.shaft || 0); LOOK.shaftNow = u.shaft.value; LOOK.shaftAt = st.shaftUv ? [st.shaftUv.x, st.shaftUv.y] : null;   /* for a check */ if (st.shaftUv) u.sunUv.value.copy(st.shaftUv); u.aspect.value = size.x / Math.max(1, size.y); if (st.sun) u.shaftCol.value.set(st.sun.color.r, st.sun.color.g * 0.92, st.sun.color.b * 0.75);
+  u.shaft.value = PHONE || Q.has('noshafts') || LOOK.indoors ? 0 : (st.shaft || 0);   /* LOOK.indoors (a game sets it inside a room): the sun's shafts are drawn on the screen, not through walls, so in a room they smeared the window's leaded lattice over everything the camera faced */ LOOK.shaftNow = u.shaft.value; LOOK.shaftAt = st.shaftUv ? [st.shaftUv.x, st.shaftUv.y] : null;   /* for a check */ if (st.shaftUv) u.sunUv.value.copy(st.shaftUv); u.aspect.value = size.x / Math.max(1, size.y); if (st.sun) u.shaftCol.value.set(st.sun.color.r, st.sun.color.g * 0.92, st.sun.color.b * 0.75);
   if (!LOOK.grading) { u.gain.value.set(1, 1, 1); u.lift.value.set(0, 0, 0); u.sat.value = 1; u.contrast.value = 1; u.vig.value = 0; }   /* the last pass always runs: it hands the picture to the screen */
   return st.comp;
 }

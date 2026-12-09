@@ -17,7 +17,7 @@ function faceFor(n) { if (A.includes('--noface')) return null; const base = n.re
 await MeshoptEncoder.ready; await MeshoptDecoder.ready; await MeshoptSimplifier.ready;
 const io = () => new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const OUT = opt('--out', 'games/kendal/site/models'), MAX = +opt('--max', 32000), SMALL = 1300, WHOLE = /Collar|Lapels|Apron|Tie|Belt|Hat|Cap|Band|Sole|Wrap|Bonnet|Moustache|Puffs|Ribbons|Bun|Knot/   /* pieces that are never simplified */, LO = A.includes('--lo'), SRC = opt('--src', 'build/people'), CLOTH = /^(Shirt|Waistcoat|Jacket|JacketSkirt|Breeches|Skirt|Apron|Coat|CoatSkirt)$/, CLOTH_KEEP = +opt('--cloth', 0.36);   /* in a light copy the clothes keep this share of their triangles */
+const OUT = opt('--out', 'games/kendal/site/models'), MAX = +opt('--max', 32000), SMALL = 1300, WHOLE = /Collar|Lapels|Apron|Tie|Belt|Hat|Cap|Band|Sole|Wrap|Bonnet|Moustache|Glasses|Puffs|Ribbons|Bun|Knot/   /* pieces that are never simplified */, LO = A.includes('--lo'), SRC = opt('--src', 'build/people'), CLOTH = /^(Shirt|Waistcoat|Jacket|JacketSkirt|Breeches|Skirt|Apron|Coat|CoatSkirt)$/, CLOTH_KEEP = +opt('--cloth', 0.36);   /* in a light copy the clothes keep this share of their triangles */
 const names = A.filter((a, i) => !a.startsWith('--') && !['--out', '--max', '--src', '--cloth', '--lomax'].includes(A[i - 1]));
 const eye = fs.readFileSync('shared/rig/eye_small.jpg');
 const tris = (doc) => { let t = 0; for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) t += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3; return t | 0; };
@@ -101,11 +101,22 @@ function splitFaces(doc, goal) {
       const upperHead = new Uint8Array(f.length);
       const joints = p.getAttribute('JOINTS_0'), weights = p.getAttribute('WEIGHTS_0');
       const hairline = low + (high - low) * 0.45;
-      if (compact && p.getMaterial()?.getName() === 'Crowd' && head >= 0 && joints && weights) {
+      const joined = p.getMaterial()?.getName() === 'Crowd';
+      if (compact && joined && head >= 0 && joints && weights) {
         for (let i = 0, j = [], w = []; i < f.length; i++) {
           if (positions[3 * i + 1] < hairline) continue;
           joints.getElement(i, j); weights.getElement(i, w);
           upperHead[i] = j.some((bone, k) => bone === head && w[k] > 0.75) ? 1 : 0;
+        }
+      } else if (compact && head >= 0 && joints && weights) {
+        /* a light copy with its pieces kept apart (Kendal, Eventide, Melissa, Tivoli: the game tints each piece). Only the marked face was kept, so the skull, the
+           jaw line and the top of the neck were cut with the torso to a twentieth: faceted, pointed heads with the jaw melting into the neck (owner, 6 December
+           2026: "these bodies in kendal seem like some old models with misshapen heads"). The whole head and the top of the neck now have their own share. */
+        const neck = skin.listJoints().findIndex((bone) => /(?:^|:)Neck$/.test(bone.getName()));
+        for (let i = 0, j = [], w = []; i < f.length; i++) {
+          joints.getElement(i, j); weights.getElement(i, w);
+          let hw = 0; for (let k = 0; k < 4; k++) if (j[k] === head || j[k] === neck) hw += w[k];
+          upperHead[i] = hw > 0.7 ? 1 : 0;
         }
       }
       for (let i = 0; i < idx.length; i += 3) {
@@ -115,8 +126,8 @@ function splitFaces(doc, goal) {
         target.push(a, b, c);
       }
       if (inF.length < 300 || !rest.length) continue;
-      const face = goal > 20000 ? inF : simplifyHead(p, inF, Math.max(1050, Math.floor(goal * 0.18)), 0.012, 1);
-      const top = simplifyHead(p, crown, 475, 0.004, 0.4);
+      const face = goal > 20000 ? inF : simplifyHead(p, inF, Math.max(joined ? 1050 : 1500, Math.floor(goal * 0.18)), 0.012, 1);
+      const top = simplifyHead(p, crown, joined ? 475 : 900, 0.004, 0.4);
       const out = [...face, ...top];
       const used = new Map(); for (const i of out) if (!used.has(i)) used.set(i, used.size);
       const q = doc.createPrimitive().setMaterial(p.getMaterial()).setMode(p.getMode());
@@ -166,6 +177,11 @@ for (const n of names) {
     await doc.transform(weld(), prune({ keepAttributes: true, keepLeaves: true }));
     const t0 = tris(doc), ratio = ratioOf(t0), goal = t0 * ratio;
     const faces = new Set(ratio < 0.98 ? [...splitFaces(doc, goal), ...splitHands(doc, goal > 20000 ? 0.8 : 0.35)] : []);
+    for (const nd of doc.getRoot().listNodes()) if (/Wrap$/.test(nd.getName()) && nd.getMesh()) for (const p of nd.getMesh().listPrimitives()) {   /* a smooth head wrap is a shell subdivided three times (about 15,000 triangles): kept whole, it alone
+      broke a light copy's budget (Kendal's woman_elder_lo, 26,900 triangles). It is one smooth surface, so it simplifies cleanly with its edge locked */
+      const idx = p.getIndices(); if (!idx) continue; const want = light ? 900 : 4000; if (idx.getCount() / 3 > want) idx.setArray(simplifyHead(p, idx.getArray(), want, 0.002, 0.2)); }
+    if (light && ratio < 0.98) for (const nd of doc.getRoot().listNodes()) if (nd.getName() === 'Hair' && nd.getMesh()) for (const p of nd.getMesh().listPrimitives()) {   /* the hair is the head's outline: cut with the torso it came out in jagged facets */
+      const idx = p.getIndices(); if (!idx) continue; idx.setArray(simplifyHead(p, idx.getArray(), 800, 0.004, 0.4)); faces.add(p); }
     for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) p.setAttribute('_FACE', null);
     await doc.transform(prune({ keepAttributes: false, keepLeaves: true }));
     if (ratio < 0.98) {   /* trim only the big pieces (skin, shirt, trousers, skirt): small ones such as a collar, a belt or a hat band fall apart if they are simplified, so they are kept whole */

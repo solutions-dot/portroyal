@@ -26,6 +26,8 @@
      first: { p, look, fov, hold = 1.4, share = 0.4 }   a close shot of the thing itself before the main view: the camera eases to it, holds
                  `hold` seconds while reveal runs from 0 to `share` (the glass lifts off the companion), then eases on to `view`, where reveal runs
                  from `share` to 1. Lines show in the main view.
+     first.cut: true   cut straight from the first shot to the main view instead of easing (8 December 2026, Sangster's mace: the Marshal's hand-off
+                 to the Table happens across the cut, out of sight, so no hand ever lets go of a thing in the air). Default false: nothing else changes.
      scope: true  a round eyepiece over the main view (a dark ring, the view seen through the glass); it fades in there and out on back().
    cast: [{ body, clip, line }]   who does the thing (29 November 2026; owner: "Actions are really done"): a person in the shot plays `clip` when the
                  action starts (or when story line number `line` shows), so "Grandmother lifts the cloth" is done by her, not by the cloth alone. They
@@ -34,6 +36,8 @@
                  run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
    bed: 'tale'    a look that is a story film of its own (Mr Brown's crowd tale, 3 December 2026) plays scores/score-<bed>.mp3 under it, from the shared
                  player (engine/filmvoice.js syncScore: 0.40, ducked under a voice, stopped on skip and on back). A plain look has no bed.
+   view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
+                 set view.look to track(0) so the move in has no jump. Without it the view is a static framing, as before.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -91,7 +95,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       bars(true);
       const p = new THREE.Vector3(...o.view.p),
         look = new THREE.Vector3(...o.view.look),
-        F = o.first ? { p: new THREE.Vector3(...o.first.p), look: new THREE.Vector3(...o.first.look), fov: o.first.fov || 40, hold: o.first.hold ?? 1.4, share: o.first.share ?? 0.4 } : null,
+        F = o.first ? { p: new THREE.Vector3(...o.first.p), look: new THREE.Vector3(...o.first.look), fov: o.first.fov || 40, hold: o.first.hold ?? 1.4, share: o.first.share ?? 0.4, cut: !!o.first.cut } : null,
         /* the camera creeps a little toward the thing while it acts, as a storybook page is leaned in to */
         push = p.clone().lerp(look, o.push ?? 0.12);
       S = {
@@ -176,12 +180,13 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         s.qPush = aim(s.push, look);
       }
     } else if (s.phase === "on") {
-      const k = ease(s.t / (reduced ? 0.01 : 0.9));
+      const onT = reduced || s.F.cut ? 0.01 : 0.9;   /* first.cut: a hard cut to the main view, not a glide */
+      const k = ease(s.t / onT);
       camera.position.lerpVectors(s.p0, s.p, k);
       camera.quaternion.slerpQuaternions(s.q0, s.q, k);
       setFov(s.f0 + (s.f1 - s.f0) * k);
       if (s.o.scope && s.t > 0.55) scope(true);
-      if (s.t >= (reduced ? 0.01 : 0.9)) {
+      if (s.t >= onT) {
         s.phase = "act";
         s.t = 0;
         s.at = 0;   /* the thing's own clock: it acts in one smooth movement, never held for a voice */
@@ -191,6 +196,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       camera.position.lerpVectors(s.p, s.push, k);
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
+      if (s.o.view.track) { const tt = s.o.view.track(s.phase === "hold" ? 1 : Math.min(1, (s.at || 0) / s.act)); camera.quaternion.copy(aim(camera.position, new THREE.Vector3(tt[0], tt[1], tt[2]))); }   /* a pan: the camera stays put and turns to follow a moving thing */
       if (s.phase === "act") {
         /* the action runs on its own clock (s.at). It used the lines' clock, which is held while a line is read aloud, so a 2.2 s action froze part
            way until the first line ended (owner, 29 November 2026: Xaymaca's cassava "gets interrupted in the flip") */

@@ -1,0 +1,107 @@
+{
+ "name": "sg_dixon63",
+ "era": 1963,
+ "note": "Fictional senior clerk, Ministry of Finance, 1963. White short-sleeved shirt and thin dark tie, as in NLJ item 1062 (1960s office staff).",
+ "body": {
+  "gender": 1,
+  "age": 0.82,
+  "muscle": 0.35,
+  "weight": 0.62,
+  "height": 0.5,
+  "proportions": 0.56,
+  "african": 0.85,
+  "caucasian": 0.15,
+  "asian": 0.0
+ },
+ "garments": {
+  "sleeve": 0.95,
+  "trousers": true,
+  "shoes": true,
+  "collar": "turn",
+  "tie": true,
+  "hat": [],
+  "hairvol": 0.0,
+  "hairtop": 0.01,
+  "recede": 0.008,
+  "brows": 0.8,
+  "jacket": true,
+  "jacketsleeve": 0.92
+ },
+ "colors": {
+  "Shoes": [
+   30,
+   24,
+   20
+  ],
+  "Sole": [
+   24,
+   20,
+   18
+  ],
+  "Belt": [
+   40,
+   30,
+   22
+  ],
+  "Buckle": [
+   120,
+   100,
+   60
+  ],
+  "Buttons": [
+   40,
+   34,
+   30
+  ],
+  "Skin": [
+   148,
+   102,
+   74
+  ],
+  "Hair": [
+   150,
+   146,
+   140
+  ],
+  "Shirt": [
+   238,
+   236,
+   230
+  ],
+  "Collar": [
+   238,
+   236,
+   230
+  ],
+  "Tie": [
+   40,
+   38,
+   48
+  ],
+  "Breeches": [
+   88,
+   74,
+   60
+  ],
+  "Jacket": [
+   88,
+   74,
+   60
+  ],
+  "Lapels": [
+   88,
+   74,
+   60
+  ]
+ },
+ "face": "strong",
+ "targets": {
+  "head-oval": 0.5,
+  "neck-double-incr": 0.3,
+  "lr-cheek-volume-incr": 0.3
+ },
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ }
+}

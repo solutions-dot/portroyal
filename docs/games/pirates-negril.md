@@ -112,3 +112,7 @@ Owner: "this boat looks badly shaped.. please check for reference photos and fix
 - The menu card and the live title scene are the same view: `title: { place: "quay", pos: [16.5, 3.4, 4.0], look: [0, 3.0, -7] }` in `src/content.js`. The card picture `menu/pirates-negril.jpg` is a capture of that view (16:9; crop in `menu/index.html`). Change one, change both.
 - The shores that hold the sloop on the stocks now meet the hull where she really is (`F2.half(...)` in `src/places.js`). At the bow and stern the old fixed offset left a shore hanging in the air (owner: "one of these wooden planks is floating in the air").
 - The wherry out in the harbour rides at her mooring with oars shipped and nobody aboard. She used to circle with her oars stroking by themselves and no rower (owner: "what's this out in the water").
+
+## Memory (8 December 2026)
+
+At the end of the autoplayer's story this game read a little higher than main (54 MB heap + 120 MB buffers against 48 + 103). With `?nolod` the heap is 49: the low copies of far bodies cost about 5 MB, by design, for fewer triangles. The rest is the dev audit's shape cache and the dev place snapshots, which the dev harness fills for more places; none of it is in the public build. Far places unload for good and the talk marks let go of their people.

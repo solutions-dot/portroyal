@@ -10,7 +10,7 @@ test('Kendal story stages lead to existing stages and stay in their correct chap
   const entries = Object.entries(STEPS);
   assert.ok(entries.length > 35, 'the complete Kendal story needs all its stage entries');
   for (const [id, step] of entries) {
-    assert.ok(step.goal && typeof step.goal === 'string', 'missing goal at ' + id);
+    assert.ok(step.goal && (typeof step.goal === 'string' || typeof step.goal === 'function'), 'missing goal at ' + id);   /* a goal may be a function of the story (the beach names what is left) */
     assert.ok(step.wait || step.end || needList(step).length, 'stage ' + id + ' has no task and is not a timed scene');
     if (step.next != null) assert.ok(STEPS[step.next], 'stage ' + id + ' leads to missing stage ' + step.next);
   }

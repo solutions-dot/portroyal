@@ -11,17 +11,6 @@
   "stem": "c-d6b94431"
  },
  {
-  "key": "Gran|Two years now, not enough rain.",
-  "who": "Gran",
-  "text": "Two years now, not enough rain.",
-  "spoken": "Two years now, not enough rain.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-5cf7edbb"
- },
- {
   "key": "Gran|I was born a slave. I remember hungry years.",
   "who": "Gran",
   "text": "I was born a slave. I remember hungry years.",
@@ -44,22 +33,11 @@
   "stem": "c-34933f20"
  },
  {
-  "key": "Gran|Go and try the yams. Then fetch me water.",
-  "who": "Gran",
-  "text": "Go and try the yams. Then fetch me water.",
-  "spoken": "Go and try the yams. Then fetch me water.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-f7d021db"
- },
- {
   "key": "Papa|Small yams again. And the rent still due.",
   "who": "Papa",
   "text": "Small yams again. And the rent still due.",
   "spoken": "Small yams again. And the rent still due.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -70,7 +48,7 @@
   "who": "Papa",
   "text": "Some say this land is the Queen's land.",
   "spoken": "Some say this land is the Queen's land.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -81,7 +59,7 @@
   "who": "Papa",
   "text": "Some say it is a rich man's. The court decides.",
   "spoken": "Some say it is a rich man's. The court decides.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -92,33 +70,11 @@
   "who": "Papa",
   "text": "And the court is the rich man's friends.",
   "spoken": "And the court is the rich man's friends.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-bc0b088b"
- },
- {
-  "key": "Papa|Bring me the old list from the tin box.",
-  "who": "Papa",
-  "text": "Bring me the old list from the tin box.",
-  "spoken": "Bring me the old list from the tin box.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "papa",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-51ca4567"
- },
- {
-  "key": "Deacon Clarke|Hannah. You read well, they tell me.",
-  "who": "Deacon Clarke",
-  "text": "Hannah. You read well, they tell me.",
-  "spoken": "Hannah. You read well, they tell me.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-d3a58acf"
  },
  {
   "key": "Deacon Clarke|This paper came up from the Bay.",
@@ -141,28 +97,6 @@
   "emotion": "neutral",
   "speed": 0.95,
   "stem": "c-0fa7bdf8"
- },
- {
-  "key": "Deacon Clarke|Read it out. Let everybody hear.",
-  "who": "Deacon Clarke",
-  "text": "Read it out. Let everybody hear.",
-  "spoken": "Read it out. Let everybody hear.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-51e15bf0"
- },
- {
-  "key": "Mama|Well? What did the Queen say?",
-  "who": "Mama",
-  "text": "Well? What did the Queen say?",
-  "spoken": "Well? What did the Queen say?",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-b3ec7c4b"
  },
  {
   "key": "Mama|We work. There is no rain. There is no pay.",
@@ -198,22 +132,11 @@
   "stem": "c-9daab2ac"
  },
  {
-  "key": "Papa|Two days on the road. My feet are done.",
-  "who": "Papa",
-  "text": "Two days on the road. My feet are done.",
-  "spoken": "Two days on the road. My feet are done.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "papa",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-eb9fada3"
- },
- {
   "key": "Papa|King's House. Governor Eyre lives there.",
   "who": "Papa",
   "text": "King's House. Governor Eyre lives there.",
   "spoken": "King's House. Governor Air lives there.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -224,33 +147,11 @@
   "who": "Papa",
   "text": "We only want him to hear us. About the land.",
   "spoken": "We only want him to hear us. About the land.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-f1da662a"
- },
- {
-  "key": "Papa|Come. Walk with me to the door.",
-  "who": "Papa",
-  "text": "Come. Walk with me to the door.",
-  "spoken": "Come. Walk with me to the door.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
-  "voiceName": "papa",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-04d1361a"
- },
- {
-  "key": "The clerk|You are the people from St Thomas?",
-  "who": "The clerk",
-  "text": "You are the people from St Thomas?",
-  "spoken": "You are the people from Saint Thomas?",
-  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
-  "voiceName": "clerk",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-97e1ceff"
  },
  {
   "key": "The clerk|The Governor will not see you.",
@@ -275,22 +176,11 @@
   "stem": "c-96d83e59"
  },
  {
-  "key": "The clerk|That is all. Good day.",
-  "who": "The clerk",
-  "text": "That is all. Good day.",
-  "spoken": "That is all. Good day.",
-  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
-  "voiceName": "clerk",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-0fab9818"
- },
- {
   "key": "Papa|Two days to walk here. Two minutes at the door.",
   "who": "Papa",
   "text": "Two days to walk here. Two minutes at the door.",
   "spoken": "Two days to walk here. Two minutes at the door.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -301,33 +191,22 @@
   "who": "Papa",
   "text": "We walk home. We tell them what you saw.",
   "spoken": "We walk home. We tell them what you saw.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
   "stem": "c-c14b099f"
  },
  {
-  "key": "Papa|You read the door, Hannah. Tell it true.",
+  "key": "Papa|You saw the door shut, Hannah. Tell it true.",
   "who": "Papa",
-  "text": "You read the door, Hannah. Tell it true.",
-  "spoken": "You read the door, Hannah. Tell it true.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "text": "You saw the door shut, Hannah. Tell it true.",
+  "spoken": "You saw the door shut, Hannah. Tell it true.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-2ff1081d"
- },
- {
-  "key": "Deacon Clarke|Come in, child. Speak low.",
-  "who": "Deacon Clarke",
-  "text": "Come in, child. Speak low.",
-  "spoken": "Come in, child. Speak low.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-ef40e448"
+  "stem": "c-33df9e57"
  },
  {
   "key": "Deacon Clarke|The men want their names written down.",
@@ -352,22 +231,11 @@
   "stem": "c-20d91541"
  },
  {
-  "key": "Deacon Clarke|You write. I will read the names to you.",
-  "who": "Deacon Clarke",
-  "text": "You write. I will read the names to you.",
-  "spoken": "You write. I will read the names to you.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-cffb3471"
- },
- {
   "key": "Papa|You wrote my name too?",
   "who": "Papa",
   "text": "You wrote my name too?",
   "spoken": "You wrote my name too?",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -378,7 +246,7 @@
   "who": "Papa",
   "text": "Then I am in it, whatever comes.",
   "spoken": "Then I am in it, whatever comes.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -389,7 +257,7 @@
   "who": "Papa",
   "text": "Not for you to carry. Go home to bed.",
   "spoken": "Not for you to carry. Go home to bed.",
-  "voice": "5f2ecbd7-34e9-48b9-b5ac-9b543078d6e6",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
   "voiceName": "papa",
   "emotion": "content",
   "speed": 0.95,
@@ -405,50 +273,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-5b8e005f"
- },
- {
-  "key": "Mama|They came with a paper. A warrant, to take him.",
-  "who": "Mama",
-  "text": "They came with a paper. A warrant, to take him.",
-  "spoken": "They came with a paper. A warrant, to take him.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-7eb09daa"
- },
- {
-  "key": "Mama|The men came out of the chapel and the cane.",
-  "who": "Mama",
-  "text": "The men came out of the chapel and the cane.",
-  "spoken": "The men came out of the chapel and the cane.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-31a03873"
- },
- {
-  "key": "Mama|Now the police are the ones held. Stay in.",
-  "who": "Mama",
-  "text": "Now the police are the ones held. Stay in.",
-  "spoken": "Now the police are the ones held. Stay in.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-c71bbdd6"
- },
- {
-  "key": "Gran|Hear that drum? I have heard drums before.",
-  "who": "Gran",
-  "text": "Hear that drum? I have heard drums before.",
-  "spoken": "Hear that drum? I have heard drums before.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-2e6e820b"
  },
  {
   "key": "Gran|In the yard with the others. They made him go.",
@@ -473,17 +297,6 @@
   "stem": "c-0f966d4e"
  },
  {
-  "key": "Gran|Go and look, then come straight back to me.",
-  "who": "Gran",
-  "text": "Go and look, then come straight back to me.",
-  "spoken": "Go and look, then come straight back to me.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-bb20e66e"
- },
- {
   "key": "Miss Ada|Hannah! You came down with your Mama?",
   "who": "Miss Ada",
   "text": "Hannah! You came down with your Mama?",
@@ -495,17 +308,6 @@
   "stem": "c-a577620e"
  },
  {
-  "key": "Miss Ada|The vestry sits today. The gentlemen are inside.",
-  "who": "Miss Ada",
-  "text": "The vestry sits today. The gentlemen are inside.",
-  "spoken": "The vestry sits today. The gentlemen are inside.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "ada",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-1b3e0137"
- },
- {
   "key": "Miss Ada|The Volunteers are out, with their guns.",
   "who": "Miss Ada",
   "text": "The Volunteers are out, with their guns.",
@@ -515,17 +317,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-cb170a24"
- },
- {
-  "key": "Miss Ada|Bring your Mama's basket to my stall. Quick.",
-  "who": "Miss Ada",
-  "text": "Bring your Mama's basket to my stall. Quick.",
-  "spoken": "Bring your Mama's basket to my stall. Quick.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "ada",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-eb70c8bb"
  },
  {
   "key": "Miss Ada|Hannah. Hannah, look at me. Breathe.",
@@ -594,17 +385,6 @@
   "stem": "c-4909e467"
  },
  {
-  "key": "Mama|We go home by the bush. Keep close.",
-  "who": "Mama",
-  "text": "We go home by the bush. Keep close.",
-  "spoken": "We go home by the bush. Keep close.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-74146739"
- },
- {
   "key": "Mama|Papa will find his way home. He always does.",
   "who": "Mama",
   "text": "Papa will find his way home. He always does.",
@@ -614,17 +394,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-6074c1b6"
- },
- {
-  "key": "Gran|Soldiers in the yard. Many of them.",
-  "who": "Gran",
-  "text": "Soldiers in the yard. Many of them.",
-  "spoken": "Soldiers in the yard. Many of them.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "sad",
-  "speed": 0.92,
-  "stem": "c-a6ef9685"
  },
  {
   "key": "Gran|They took the village yesterday. Now they search.",
@@ -649,17 +418,6 @@
   "stem": "c-e0d8a2d2"
  },
  {
-  "key": "Gran|Take Sammy's hand. We go to the cave.",
-  "who": "Gran",
-  "text": "Take Sammy's hand. We go to the cave.",
-  "spoken": "Take Sammy's hand. We go to the cave.",
-  "voice": "5ef0d4e8-2813-484b-b5c1-4327eaa74624",
-  "voiceName": "gran",
-  "emotion": "content",
-  "speed": 0.95,
-  "stem": "c-4188879a"
- },
- {
   "key": "Gran|Through the cane. When he looks, you lie still.",
   "who": "Gran",
   "text": "Through the cane. When he looks, you lie still.",
@@ -675,7 +433,7 @@
   "who": "Sammy",
   "text": "Hannah, I'm hungry. I want Mama.",
   "spoken": "Hannah, I'm hungry. I want Mama.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "voiceName": "sammy",
   "emotion": "sad",
   "speed": 0.92,
@@ -686,7 +444,7 @@
   "who": "Sammy",
   "text": "Why are the soldiers here?",
   "spoken": "Why are the soldiers here?",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "voiceName": "sammy",
   "emotion": "sad",
   "speed": 0.92,
@@ -697,7 +455,7 @@
   "who": "Sammy",
   "text": "I'm scared, Hannah.",
   "spoken": "I'm scared, Hannah.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "voiceName": "sammy",
   "emotion": "content",
   "speed": 1,
@@ -748,22 +506,11 @@
   "stem": "c-5a33024c"
  },
  {
-  "key": "Sammy|Hannah, there are lights on the path.",
-  "who": "Sammy",
-  "text": "Hannah, there are lights on the path.",
-  "spoken": "Hannah, there are lights on the path.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
-  "voiceName": "sammy",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-8f067d5b"
- },
- {
   "key": "Sammy|They have Papa. I saw his hat.",
   "who": "Sammy",
   "text": "They have Papa. I saw his hat.",
   "spoken": "They have Papa. I saw his hat.",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "voiceName": "sammy",
   "emotion": "content",
   "speed": 1,
@@ -774,7 +521,7 @@
   "who": "Sammy",
   "text": "Where are they taking him?",
   "spoken": "Where are they taking him?",
-  "voice": "bfbef678-1120-4061-84bc-46ed6033bec0",
+  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
   "voiceName": "sammy",
   "emotion": "content",
   "speed": 1,
@@ -792,17 +539,6 @@
   "stem": "c-94e27d9a"
  },
  {
-  "key": "Mama|That shed is the court now. The soldiers' court.",
-  "who": "Mama",
-  "text": "That shed is the court now. The soldiers' court.",
-  "spoken": "That shed is the court now. The soldiers' court.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "sad",
-  "speed": 0.92,
-  "stem": "c-1056e6b6"
- },
- {
   "key": "Mama|They will not tell me. I have asked and asked.",
   "who": "Mama",
   "text": "They will not tell me. I have asked and asked.",
@@ -814,28 +550,6 @@
   "stem": "c-20455632"
  },
  {
-  "key": "Mama|Read me that paper on the pole, child.",
-  "who": "Mama",
-  "text": "Read me that paper on the pole, child.",
-  "spoken": "Read me that paper on the pole, child.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "mama",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-6a4568a9"
- },
- {
-  "key": "Deacon Clarke|They hanged Mr Gordon here, on Monday.",
-  "who": "Deacon Clarke",
-  "text": "They hanged Mr Gordon here, on Monday.",
-  "spoken": "They hanged Mister Gordon here, on Monday.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "sad",
-  "speed": 0.92,
-  "stem": "c-5cd5c9ac"
- },
- {
   "key": "Deacon Clarke|No. He was in Kingston. They brought him here.",
   "who": "Deacon Clarke",
   "text": "No. He was in Kingston. They brought him here.",
@@ -845,17 +559,6 @@
   "emotion": "neutral",
   "speed": 0.95,
   "stem": "c-389f9975"
- },
- {
-  "key": "Deacon Clarke|Here, the army judges. Not the court.",
-  "who": "Deacon Clarke",
-  "text": "Here, the army judges. Not the court.",
-  "spoken": "Here, the army judges. Not the court.",
-  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
-  "voiceName": "deacon",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-47173473"
  },
  {
   "key": "Deacon Clarke|And Paul Bogle is taken. Hush now.",

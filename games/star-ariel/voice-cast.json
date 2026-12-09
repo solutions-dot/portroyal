@@ -1,0 +1,592 @@
+[
+ {
+  "key": "Mum|Daphne, hold my hand. Today I get my sister back.",
+  "who": "Mum",
+  "text": "Daphne, hold my hand. Today I get my sister back.",
+  "spoken": "Daphne, hold my hand. Today I get my sister back.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-71b19ee7"
+ },
+ {
+  "key": "Mum|Loud. Always late. Always laughing. She will want flowers.",
+  "who": "Mum",
+  "text": "Loud. Always late. Always laughing. She will want flowers.",
+  "spoken": "Loud. Always late. Always laughing. She will want flowers.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-59104890"
+ },
+ {
+  "key": "Mum|Good girl. Lay them on the bench by me.",
+  "who": "Mum",
+  "text": "Good girl. Lay them on the bench by me.",
+  "spoken": "Good girl. Lay them on the bench by me.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-115c0b17"
+ },
+ {
+  "key": "Dad|Fine flowers. Now come and see a Tudor close up.",
+  "who": "Dad",
+  "text": "Fine flowers. Now come and see a Tudor close up.",
+  "spoken": "Fine flowers. Now come and see a Tudor close up.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-ae0e640c"
+ },
+ {
+  "key": "Dad|The same kind. Wait till you hear them roar.",
+  "who": "Dad",
+  "text": "The same kind. Wait till you hear them roar.",
+  "spoken": "The same kind. Wait till you hear them roar.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-d0753477"
+ },
+ {
+  "key": "Dad|Look at an engine. Mind the fence.",
+  "who": "Dad",
+  "text": "Look at an engine. Mind the fence.",
+  "spoken": "Look at an engine. Mind the fence.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-fd93a627"
+ },
+ {
+  "key": "Mr Sinclair|Morning, Daphne. Want to hear her airliner talk?",
+  "who": "Mr Sinclair",
+  "text": "Morning, Daphne. Want to hear her airliner talk?",
+  "spoken": "Morning, Daphne. Want to hear her airliner talk?",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "curious",
+  "speed": 0.96,
+  "stem": "c-2b8c32c0"
+ },
+ {
+  "key": "Mr Sinclair|Go to the radio room. Mr Lawson will show you.",
+  "who": "Mr Sinclair",
+  "text": "Go to the radio room. Mr Lawson will show you.",
+  "spoken": "Go to the radio room. Mister Lawson will show you.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-0c1847ef"
+ },
+ {
+  "key": "Mr Lawson|Come in, Daphne. Shh. We listen to the sky.",
+  "who": "Mr Lawson",
+  "text": "Come in, Daphne. Shh. We listen to the sky.",
+  "spoken": "Come in, Daphne. Shh. We listen to the sky.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-0ff913cd"
+ },
+ {
+  "key": "Mr Lawson|Star Ariel talks to us in dots and dashes.",
+  "who": "Mr Lawson",
+  "text": "Star Ariel talks to us in dots and dashes.",
+  "spoken": "Star Ariel talks to us in dots and dashes.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-005ceed6"
+ },
+ {
+  "key": "Mr Lawson|Yes. I write them down in words. See the log?",
+  "who": "Mr Lawson",
+  "text": "Yes. I write them down in words. See the log?",
+  "spoken": "Yes. I write them down in words. See the log?",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "curious",
+  "speed": 0.9,
+  "stem": "c-9ac40ed0"
+ },
+ {
+  "key": "Dad|Soon she will change to our own radio.",
+  "who": "Dad",
+  "text": "Soon she will change to our own radio.",
+  "spoken": "Soon she will change to our own radio.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-a9d27e31"
+ },
+ {
+  "key": "Dad|Ours is called M R X. Listen.",
+  "who": "Dad",
+  "text": "Ours is called M R X. Listen.",
+  "spoken": "Ours is called M R X. Listen.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-9009ff1a"
+ },
+ {
+  "key": "Mr Lawson|Nothing on M R X. Nothing at all.",
+  "who": "Mr Lawson",
+  "text": "Nothing on M R X. Nothing at all.",
+  "spoken": "Nothing on M R X. Nothing at all.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-e5885d01"
+ },
+ {
+  "key": "Mr Lawson|Radios crackle and fade. It happens.",
+  "who": "Mr Lawson",
+  "text": "Radios crackle and fade. It happens.",
+  "spoken": "Radios crackle and fade. It happens.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-8e57f85c"
+ },
+ {
+  "key": "Mr Lawson|We will keep listening.",
+  "who": "Mr Lawson",
+  "text": "We will keep listening.",
+  "spoken": "We will keep listening.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-d6f4deb5"
+ },
+ {
+  "key": "Dad|Go and wait with Mum. I will call you.",
+  "who": "Dad",
+  "text": "Go and wait with Mum. I will call you.",
+  "spoken": "Go and wait with Mum. I will call you.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-0d3b8a96"
+ },
+ {
+  "key": "Dad|Airliners are late sometimes. Go on, now.",
+  "who": "Dad",
+  "text": "Airliners are late sometimes. Go on, now.",
+  "spoken": "Airliners are late sometimes. Go on, now.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-2e6a944f"
+ },
+ {
+  "key": "Mum|Ten past two, and no airliner.",
+  "who": "Mum",
+  "text": "Ten past two, and no airliner.",
+  "spoken": "Ten past two, and no airliner.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-f1effb9c"
+ },
+ {
+  "key": "Mum|Yes. That must be it.",
+  "who": "Mum",
+  "text": "Yes. That must be it.",
+  "spoken": "Yes. That must be it.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-1fee50c0"
+ },
+ {
+  "key": "Mum|Look. The flowers are drooping already.",
+  "who": "Mum",
+  "text": "Look. The flowers are drooping already.",
+  "spoken": "Look. The flowers are drooping already.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-5cc5fa0d"
+ },
+ {
+  "key": "Mr Sinclair|Bermuda says she changed to our radio.",
+  "who": "Mr Sinclair",
+  "text": "Bermuda says she changed to our radio.",
+  "spoken": "Bermuda says she changed to our radio.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-358c0df0"
+ },
+ {
+  "key": "Mr Sinclair|We never heard her. Each of us thought the other had her.",
+  "who": "Mr Sinclair",
+  "text": "We never heard her. Each of us thought the other had her.",
+  "spoken": "We never heard her. Each of us thought the other had her.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-ef7438d9"
+ },
+ {
+  "key": "Mr Sinclair|We hope so. I am sorry, Daphne.",
+  "who": "Mr Sinclair",
+  "text": "We hope so. I am sorry, Daphne.",
+  "spoken": "We hope so. I am sorry, Daphne.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-7da6653a"
+ },
+ {
+  "key": "Dad|It is getting late. Mum will stay a while.",
+  "who": "Dad",
+  "text": "It is getting late. Mum will stay a while.",
+  "spoken": "It is getting late. Mum will stay a while.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-b9091106"
+ },
+ {
+  "key": "Dad|Come. We will go and ask Mr Lawson.",
+  "who": "Dad",
+  "text": "Come. We will go and ask Mr Lawson.",
+  "spoken": "Come. We will go and ask Mister Lawson.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-e66756cc"
+ },
+ {
+  "key": "Mr Lawson|It is late, and still nothing. Now I call her.",
+  "who": "Mr Lawson",
+  "text": "It is late, and still nothing. Now I call her.",
+  "spoken": "It is late, and still nothing. Now I call her.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-7aaa1f35"
+ },
+ {
+  "key": "Mr Lawson|Star Ariel, Star Ariel. Kingston calling.",
+  "who": "Mr Lawson",
+  "text": "Star Ariel, Star Ariel. Kingston calling.",
+  "spoken": "Star Ariel, Star Ariel. Kingston calling.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-b65551f3"
+ },
+ {
+  "key": "Mr Lawson|I try every frequency I have.",
+  "who": "Mr Lawson",
+  "text": "I try every frequency I have.",
+  "spoken": "I try every frequency I have.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-4f3a7c35"
+ },
+ {
+  "key": "Mr Lawson|I hope so, Daphne. I hope so.",
+  "who": "Mr Lawson",
+  "text": "I hope so, Daphne. I hope so.",
+  "spoken": "I hope so, Daphne. I hope so.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-d48ba254"
+ },
+ {
+  "key": "Mum|I keep thinking she is only late.",
+  "who": "Mum",
+  "text": "I keep thinking she is only late.",
+  "spoken": "I keep thinking she is only late.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-d912f7e6"
+ },
+ {
+  "key": "Mum|Aunt Cora was always late. Always.",
+  "who": "Mum",
+  "text": "Aunt Cora was always late. Always.",
+  "spoken": "Aunt Cora was always late. Always.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-c533a445"
+ },
+ {
+  "key": "Mum|I pressed one flower in a book.",
+  "who": "Mum",
+  "text": "I pressed one flower in a book.",
+  "spoken": "I pressed one flower in a book.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-95f913ed"
+ },
+ {
+  "key": "Mr Sinclair|Daphne, the report has come from London.",
+  "who": "Mr Sinclair",
+  "text": "Daphne, the report has come from London.",
+  "spoken": "Daphne, the report has come from London.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-dbfd33e3"
+ },
+ {
+  "key": "Mr Sinclair|It is about Star Ariel. Read it, if you like.",
+  "who": "Mr Sinclair",
+  "text": "It is about Star Ariel. Read it, if you like.",
+  "spoken": "It is about Star Ariel. Read it, if you like.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-4806191b"
+ },
+ {
+  "key": "Mr Sinclair|It is short. It does not say why.",
+  "who": "Mr Sinclair",
+  "text": "It is short. It does not say why.",
+  "spoken": "It is short. It does not say why.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-c67992e6"
+ },
+ {
+  "key": "Mr Lawson|Hours passed before anyone began to look.",
+  "who": "Mr Lawson",
+  "text": "Hours passed before anyone began to look.",
+  "spoken": "Hours passed before anyone began to look.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-b55e4f82"
+ },
+ {
+  "key": "Mr Lawson|Nobody can say. I still wonder.",
+  "who": "Mr Lawson",
+  "text": "Nobody can say. I still wonder.",
+  "spoken": "Nobody can say. I still wonder.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-b9721571"
+ },
+ {
+  "key": "Dad|The airline will not carry passengers in Tudors again.",
+  "who": "Dad",
+  "text": "The airline will not carry passengers in Tudors again.",
+  "spoken": "The airline will not carry passengers in Tudors again.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-7e26c5dc"
+ },
+ {
+  "key": "Dad|No. That is the hard part, Daphne.",
+  "who": "Dad",
+  "text": "No. That is the hard part, Daphne.",
+  "spoken": "No. That is the hard part, Daphne.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-5fad61a2"
+ },
+ {
+  "key": "Mum|Come here, Daphne. Stand with me.",
+  "who": "Mum",
+  "text": "Come here, Daphne. Stand with me.",
+  "spoken": "Come here, Daphne. Stand with me.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-19aa89ad"
+ },
+ {
+  "key": "Mum|Aunt Cora is gone. We cannot say where.",
+  "who": "Mum",
+  "text": "Aunt Cora is gone. We cannot say where.",
+  "spoken": "Aunt Cora is gone. We cannot say where.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-5c020648"
+ },
+ {
+  "key": "Mum|But we can remember her. That we can do.",
+  "who": "Mum",
+  "text": "But we can remember her. That we can do.",
+  "spoken": "But we can remember her. That we can do.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-c2588433"
+ },
+ {
+  "key": "Tanya|Gran, you have been quiet a long time.",
+  "who": "Tanya",
+  "text": "Gran, you have been quiet a long time.",
+  "spoken": "Gran, you have been quiet a long time.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-8384c022"
+ },
+ {
+  "key": "Tanya|The airliner that never came?",
+  "who": "Tanya",
+  "text": "The airliner that never came?",
+  "spoken": "The airliner that never came?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-a9e29b5b"
+ },
+ {
+  "key": "Tanya|Online they say a fire, a bomb, the Bermuda Triangle.",
+  "who": "Tanya",
+  "text": "Online they say a fire, a bomb, the Bermuda Triangle.",
+  "spoken": "Online they say a fire, a bomb, the Bermuda Triangle.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-29c96574"
+ },
+ {
+  "key": "Tanya|So what do we really know, Gran?",
+  "who": "Tanya",
+  "text": "So what do we really know, Gran?",
+  "spoken": "So what do we really know, Gran?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-c7897004"
+ },
+ {
+  "key": "Tanya|I will tell it at school. All of it.",
+  "who": "Tanya",
+  "text": "I will tell it at school. All of it.",
+  "spoken": "I will tell it at school. All of it.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-96fe441c"
+ },
+ {
+  "key": "Tanya|That nobody knows?",
+  "who": "Tanya",
+  "text": "That nobody knows?",
+  "spoken": "That nobody knows?",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "curious",
+  "speed": 1,
+  "stem": "c-7ec80190"
+ },
+ {
+  "key": "Mum|I keep counting the minutes.",
+  "who": "Mum",
+  "text": "I keep counting the minutes.",
+  "spoken": "I keep counting the minutes.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.86,
+  "stem": "c-89ddebd2"
+ },
+ {
+  "key": "Mum|Watch the sky, Daphne.",
+  "who": "Mum",
+  "text": "Watch the sky, Daphne.",
+  "spoken": "Watch the sky, Daphne.",
+  "voice": "94c16693-c1c0-4321-a4bb-70a41729cd0d",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-a36ce320"
+ },
+ {
+  "key": "Dad|Mind the fence, Daphne.",
+  "who": "Dad",
+  "text": "Mind the fence, Daphne.",
+  "spoken": "Mind the fence, Daphne.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-8c401e0c"
+ },
+ {
+  "key": "Dad|Engines speak, if you listen.",
+  "who": "Dad",
+  "text": "Engines speak, if you listen.",
+  "spoken": "Engines speak, if you listen.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-54b14acd"
+ },
+ {
+  "key": "Mr Sinclair|We will hear soon.",
+  "who": "Mr Sinclair",
+  "text": "We will hear soon.",
+  "spoken": "We will hear soon.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-6eafab17"
+ },
+ {
+  "key": "Mr Sinclair|Patience, now.",
+  "who": "Mr Sinclair",
+  "text": "Patience, now.",
+  "spoken": "Patience, now.",
+  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
+  "emotion": "content",
+  "speed": 0.92,
+  "stem": "c-d99c9589"
+ },
+ {
+  "key": "Mr Lawson|Shh. Listening.",
+  "who": "Mr Lawson",
+  "text": "Shh. Listening.",
+  "spoken": "Shh. Listening.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "neutral",
+  "speed": 0.85,
+  "stem": "c-1b037f9d"
+ },
+ {
+  "key": "Mr Lawson|Dots and dashes, all day.",
+  "who": "Mr Lawson",
+  "text": "Dots and dashes, all day.",
+  "spoken": "Dots and dashes, all day.",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-dd121f61"
+ },
+ {
+  "key": "Tanya|The sea is lovely, Gran.",
+  "who": "Tanya",
+  "text": "The sea is lovely, Gran.",
+  "spoken": "The sea is lovely, Gran.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "excited",
+  "speed": 1.05,
+  "stem": "c-778166da"
+ },
+ {
+  "key": "Tanya|Take your time.",
+  "who": "Tanya",
+  "text": "Take your time.",
+  "spoken": "Take your time.",
+  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-ce6a8444"
+ }
+]

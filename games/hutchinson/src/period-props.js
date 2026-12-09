@@ -887,6 +887,8 @@ export function cart(L = 2.6, W = 1.4) {
   for (const s of [-1, 1]) {
     const w = cartWheel();
     w.position.set(-0.2, 0.63, s * (W / 2 + 0.14));
+    w.userData.cartWheel = 0.62;   /* a place that rolls the cart turns these by distance / radius (cartRoll) */
+    w.traverse((o) => (o.userData.noBatch = true));
     g.add(w);
   }
   cyl(0.035, 0.035, W + 0.36, M.iron, -0.2, 0.63, 0, g, 8).rotation.x =
@@ -896,6 +898,12 @@ export function cart(L = 2.6, W = 1.4) {
     cyl(0.03, 0.03, 0.72, M.woodDark, L / 2 - 0.1, 0.36, s * 0.42, g, 6);
   } /* the shafts, and a prop leg under the front of the bed on each side */
   return g;
+}
+/* turn a cart's wheels for a roll of `dist` metres along +x (spokes turning with the ground, so the cart never slides) */
+export function cartRoll(cart, dist) {
+  cart.traverse((o) => {
+    if (o.userData.cartWheel) o.rotation.z = -dist / o.userData.cartWheel;
+  });
 }
 export function surveyPole(c = 0xc03a2a) {
   const g = grp();

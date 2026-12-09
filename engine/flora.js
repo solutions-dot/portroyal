@@ -71,12 +71,14 @@ export const floraTex = tex;   /* 'leaf', 'bark', 'palmbark', 'canopy' (engine/h
 
 /* ---------- the materials ---------- */
 const WIND = { value: 0 };
+if (typeof window !== 'undefined') window.__WIND = WIND;   /* so a check can set the breeze to a chosen second and look (the test views leave it still) */
 let windOn = false;
 function startWind() {
   if (windOn || typeof requestAnimationFrame === 'undefined' || Q.has('nowind') || Q.has('shot') || Q.has('test')) return; windOn = true;   /* still for test views and checks, so a picture is the same on every run */
   if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const step = (t) => { WIND.value = t / 1000; requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
+export { WIND, startWind };   /* the same breeze moves cloth (engine/cloth-wind.js) */
 let _leaf = null, _fruit = null; const _bark = {};
 export function leafMat() {
   if (_leaf) return _leaf;
@@ -206,7 +208,7 @@ const N_MAX = PHONE ? 150 : 260;   /* small cards close up read as leaves; big o
 /* the games light a place more softly than a bare test scene, and leaves in shade went nearly black: every leaf colour is lifted by this (judge it in a game picture, as with skin) */
 const LEAF_LIGHT = 2.3, BARK_LIGHT = 1.25;
 
-export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1, bare = false } = {}) {   /* bare: no leaves at all, a tree stripped by a hurricane (the photographs of Hurricane Melissa's west show grey skeletons) */   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
+export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1, bare = false, lite = false } = {}) {   /* lite: the same tree with fewer sides on its trunk and limbs (about half the wood's triangles), for the far tier of plantTrees: the shape and every limb stay where they were, so the tree does not change as it is swapped */   /* bare: no leaves at all, a tree stripped by a hurricane (the photographs of Hurricane Melissa's west show grey skeletons) */   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
   if (kind === 'palm') return palmParts({ h, seed });
   if (kind === 'bush') return bushParts({ s: h, seed });
   const K = KINDS[kind] || KINDS.broad, r = rngOf(seed * 7919 + 13), wood = new Acc(), leaves = new Acc(), fruit = new Acc();
@@ -218,20 +220,20 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
   tp[0].r = r0 * (K.buttress ? 2.6 : 1.3); tp[1].r = r0 * (K.buttress ? 1.25 : 1.0);
   if (K.buttress) { tp[0].lobe = 0.9; tp[0].lobes = 5; tp[0].turn = r() * 6; if (!plainStem) { tp[1].lobe = 0.35; tp[1].lobes = 5; tp[1].turn = tp[0].turn; } else tp[0].r = r0 * 2.0; }
   else { tp[0].lobe = 0.28; tp[0].lobes = 4; tp[0].turn = r() * 6; }   /* low roots */
-  tube(wood, tp, K.buttress ? 15 : 9, (i) => bark(0.62 + 0.38 * Math.min(1, i / 2)), { uRep: Math.max(1, Math.round(r0 * 6.3 / 0.9)), cap: false });
+  tube(wood, tp, lite ? (K.buttress ? 8 : 5) : K.buttress ? 15 : 9, (i) => bark(0.62 + 0.38 * Math.min(1, i / 2)), { uRep: Math.max(1, Math.round(r0 * 6.3 / 0.9)), cap: false });
   /* the crown: an ellipsoid the limbs reach into */
   const mid = V().set(lean.x, H * K.lift, lean.z), RW = h * K.wide * spread, RT = h * K.tall;   /* spread: a narrower or wider crown than the kind's own (a clipped street tree) */
   const tips = [];
   const grow = (from, rFrom, az, rise, len, depth) => {
     const dir = V().set(Math.cos(az) * Math.cos(rise), Math.sin(rise), Math.sin(az) * Math.cos(rise)), end = V().copy(from).addScaledVector(dir, len);
     const bow = V().set((r() - 0.5) * 0.2 * len, (0.06 + r() * 0.1) * len * (depth ? 0.6 : 1), (r() - 0.5) * 0.2 * len), pts = path(from, end, depth ? 2 : 3, rFrom, Math.max(0.025, rFrom * (depth ? 0.3 : 0.36)), bow);
-    tube(wood, pts, depth ? 5 : 7, () => bark(0.9 + r() * 0.12), { uRep: 1, cap: true });
+    tube(wood, pts, lite ? (depth ? 3 : 4) : depth ? 5 : 7, () => bark(0.9 + r() * 0.12), { uRep: 1, cap: true });
     tips.push(end);
     if (depth < 2) { const n = depth ? 1 + (r() < 0.5) : 2 + (r() < 0.6); for (let i = 0; i < n; i++) { const t = 0.4 + r() * 0.45, at = pts[Math.min(pts.length - 1, Math.round(t * (pts.length - 1)))]; grow(at.p, at.r * 0.62, az + (r() - 0.5) * 2.0, clamp(rise + (r() - 0.4) * 0.7, -0.1, 1.2), len * (0.5 + r() * 0.2), depth + 1); } }
   };
   const a0 = r() * 6.283;
   for (let i = 0; i < K.limbs; i++) { const from = tp[tp.length - 1 - (i % 2)].p, az = a0 + i / K.limbs * 6.283 + (r() - 0.5) * 0.5; grow(from, r0 * (0.42 + r() * 0.12), az, K.rise * (0.75 + r() * 0.5), RW * (0.72 + r() * 0.3), 0); }
-  { const top = V().set(mid.x + (r() - 0.5) * RW * 0.2, mid.y + RT * 0.55, mid.z + (r() - 0.5) * RW * 0.2); tube(wood, path(lean, top, 3, r0 * 0.5, 0.03, V().set((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), 6, () => bark(0.95), { cap: true }); tips.push(top); }   /* the leader: the stem carries on up through the crown */
+  { const top = V().set(mid.x + (r() - 0.5) * RW * 0.2, mid.y + RT * 0.55, mid.z + (r() - 0.5) * RW * 0.2); tube(wood, path(lean, top, 3, r0 * 0.5, 0.03, V().set((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), lite ? 4 : 6, () => bark(0.95), { cap: true }); tips.push(top); }   /* the leader: the stem carries on up through the crown */
   /* the leaves: a shell of cards over the crown, a few deeper in, and one at every twig's end so no limb ends bare */
   const area = 2 * Math.PI * RW * (RW + RT) * 0.5 + Math.PI * RW * RW * 0.5, want = area * 2.3 * K.dense * cards * (PHONE ? 0.75 : 1);
   let s = K.cardS * (PHONE ? 1.12 : 1), n = Math.round(want / (s * s)); if (n > N_MAX) { n = N_MAX; s = Math.sqrt(want / n); } n = bare ? 0 : Math.max(12, n);
@@ -278,6 +280,28 @@ function palmParts({ h = 6.5, seed = 1 } = {}) {
   }
   for (let i = 0; i < 5; i++) { const a = r() * 6.283; _c.set(top.x + Math.cos(a) * 0.2, top.y - 0.2 - r() * 0.14, top.z + Math.sin(a) * 0.2); ball(fruit, _c, 0.115 + r() * 0.02, i % 3 ? [0.36, 0.44, 0.16] : [0.42, 0.33, 0.18], 1.15); }
   return { wood: wood.geo(), leaves: leaves.geo(), fruit: fruit.geo(), barkKind: 'palmbark', height: top.y + L0 * 0.7, crown: { mid, RW: L0, RT: L0 * 0.6 } };
+}
+
+/* one cut coconut frond, for a cart, a doorway or a held welcome (owner, 6 December 2026: "he speaks about palm fronds, but we dont see them"). The base is at the origin and the
+   rib runs along +x, rising and then arching over under its weight; leaflets hang either side, from the same picture as palm(). L: the length in metres (a coconut frond is 3 to 4). */
+export function cutFrond(L = 3, seed = 1) {
+  const r = rngOf(seed * 977 + 13), leaves = new Acc(), wood = new Acc(), SEG = 6, W = L * 0.4, uv = TILES.frond[seed % 2], N = V(), side = V(0, 0, 1);
+  const k = LEAF_LIGHT * (0.9 + r() * 0.16), tint = [0.86 * k, 0.98 * k, 0.74 * k];
+  const rings = []; let x = 0, y = 0, el = 0.5 + r() * 0.25;
+  for (let sg = 0; sg <= SEG; sg++) { const t = sg / SEG; rings.push({ p: V().set(x, y, 0), t, nrm: V().set(-Math.sin(el), Math.cos(el), 0) }); x += Math.cos(el) * L / SEG; y += Math.sin(el) * L / SEG; el -= 0.2 + 0.1 * t; }
+  tube(wood, rings.map((g) => ({ p: g.p, r: 0.022 * (1 - g.t * 0.7) + 0.004 })), 5, () => [1.0, 0.95, 0.8], { vLen: 0.9, uRep: 1, cap: false });
+  for (const half of [-1, 1]) {
+    const base = leaves.n;
+    for (const g of rings) { const w = W * 0.5 * (0.55 + 0.45 * Math.sin(Math.min(1, g.t * 1.4 + 0.15) * Math.PI * 0.5)); for (let e = 0; e < 2; e++) {
+      _b.copy(g.p).addScaledVector(side, half * e * w).addScaledVector(g.nrm, -e * w * 0.42);
+      N.copy(g.nrm).multiplyScalar(0.8).addScaledVector(UP, 0.6).addScaledVector(side, half * e * 0.3).normalize();
+      leaves.v(_b, N, lerp(uv[0], uv[2], g.t), lerp(uv[1], uv[3], 0.5 + half * e * 0.5), [tint[0] * (1 - e * 0.12), tint[1] * (1 - e * 0.12), tint[2] * (1 - e * 0.12)]); } }
+    for (let sg = 0; sg < SEG; sg++) { const q = base + sg * 2; leaves.idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2, q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+  }
+  const g = new THREE.Group(); g.name = 'palm frond';
+  const mw = new THREE.Mesh(wood.geo(), barkMat('palmbark')); mw.userData.floraPart = true; mw.castShadow = true; g.add(mw);
+  const ml = new THREE.Mesh(leaves.geo(), leafMat()); ml.name = 'palm frond leaves'; ml.userData.leaves = ml.userData.floraPart = ml.userData.veg = true; ml.castShadow = true; g.add(ml);
+  g.userData.veg = true; return g;
 }
 
 /* a low shrub: sprays of leaves on a few thin stems. s: its size (1 is about a metre across and 0.9 m high). */
