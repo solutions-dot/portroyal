@@ -1,7 +1,7 @@
 /* Every word the player reads. Real: Donald Sangster (imagined everyday words, flagged on his journal page; owner, 8 December 2026). Fictional:
    Everton Reid (you), Mr Dixon, Miss Gayle and the clerks. The Marshal and the Members of the House are unnamed and have no words.
    Facts and sources: docs/games/sangster.md. */
-export const TITLE = "Sir Donald Sangster: Forty-Eight Days";
+export const TITLE = "Sir Donald Sangster: 48 Days";
 export const GAME = {
   id: "sangster",
   eye: 1.62,
@@ -55,7 +55,7 @@ export const CARDS = {
   ministry: { title: "Budget week", lines: ["The Ministry of Finance, Kingston, April 1963.", "The Budget must be ready by Wednesday."], scary: false },
   blackriver: { title: "Black River, 1933", lines: ["A young man of 21 wins a seat on the parish board.", "His name is Donald Sangster."], scary: false },
   budget: { title: "Budget Day", lines: ["In Gordon House, Mr Sangster reads the Budget.", "Farming first, help for factories, more made at home."], scary: false },
-  end: { title: "Sir Donald Sangster: Forty-Eight Days", lines: ["This is the first chapter of Donald Sangster's story.", "More chapters are being built."] },
+  end: { title: "Sir Donald Sangster: 48 Days", lines: ["This is the first chapter of Donald Sangster's story.", "More chapters are being built."] },
 };
 export const FILMS = {
   /* a general picture of a Kingston government office in 1963 (docs/games/sangster.md, "Ministry of Finance"): its real address is not known */

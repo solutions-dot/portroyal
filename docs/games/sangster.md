@@ -66,9 +66,9 @@ All four on 8 December 2026, in answer to the planning questions:
 - **The funeral shows a covered coffin at a distance** (owner, 8 December 2026). No open casket.
 - **Mature 13+, with the hospital shown** (owner). The Montreal ward and the bedside may be shown. The standing Mature 13+ line (CLAUDE.md rule 4, "Bodies, no wounds") still applies: a person who is ill or dead is seen still, covered or at a distance; no close look at a body, no medical gore, and a coma is shown as a quiet room, not a procedure. The menu hides the game from the Kids profile (`engine/mature.js`).
 
-## The title: "Sir Donald Sangster: Forty-Eight Days" (owner, 9 December 2026)
+## The title: "Sir Donald Sangster: 48 Days" (owner, 9 December 2026)
 
-The owner felt "Forty-Eight Days" alone did not say the game is about Donald Sangster ("its too small in name"), and chose "Sir Donald Sangster: Forty-Eight Days" from three options. His name is the big line on the title screen and "Forty-Eight Days" the small line under it; the page title, the end card and the spoken intro say the whole title.
+The owner felt "Forty-Eight Days" alone did not say the game is about Donald Sangster ("its too small in name"), and chose "Sir Donald Sangster: Forty-Eight Days" from three options. His name is the big line on the title screen and "Forty-Eight Days" the small line under it; the page title, the end card and the spoken intro say the whole title. The same day the owner asked for the number to be written as a number: "Sir Donald Sangster: 48 Days" on the title screen, the page, the end card and the menu card ("for only 48 days"). The voice still says "forty-eight" (rule 17: numbers are spoken as words).
 
 ## The chosen shape: "Forty-Eight Days"
 
