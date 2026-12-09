@@ -32,8 +32,7 @@ test('every game has the standard navigation and controls', () => {
     /* the title screen speaks its intro (owner, 5 December 2026: "mr brown doesnt seem to have any menu screen audio"): the page had the speaker button but no <audio> and no script, and Pirates of Negril had asked for a recording that did not exist */
     const au = html.match(/<audio id="intro-audio" src="([^"]+)"/);
     assert.ok(au, at('the title screen has <audio id="intro-audio" src="<game>-intro.mp3"> (docs/AUDIO.md, "Title intros")'));
-    /* a game whose voices are still to be cast has no recording yet (Star Ariel: owner, 9 December 2026, "do everything else but voice the characters"); remove it from this list when its intro is recorded */
-    if (!['star-ariel'].includes(g)) assert.ok(existsSync(`games/${g}/site/${au[1]}`), at('the intro recording ' + au[1] + ' exists in site/'));
+    assert.ok(existsSync(`games/${g}/site/${au[1]}`), at('the intro recording ' + au[1] + ' exists in site/'));
     assert.match(html, /<script src="intro-audio\.js"><\/script>/, at('the title screen loads intro-audio.js (the build copies it from shared/)'));
   }
 });

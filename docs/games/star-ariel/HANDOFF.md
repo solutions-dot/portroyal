@@ -27,9 +27,19 @@ node tools/review/run-test.mjs star-ariel audit,held,layout,cloth,walkers,skin
 
 A picture of any moment: `?shot=<step>`, `?shot=film&key=<morning|flight|search|end>&at=<seconds>`, `?shot=look&key=<look>`. The autoplayer: `?auto=1`.
 
-## Voices (left for the owner)
+## Voices
 
-Nothing has been recorded. `tools/audio/star-ariel-cast.mjs --list` prints every line and who says it (69 character lines, 48 narrator lines, 24 film captions). It has a **proposed** voice map taken from the saved Cartesia voices other games use:
+**Narration is recorded (9 December 2026, owner: "Do the narration voices").** The Narrator (Cartesia `06d22dff-4250-4f54-be10-a82700f8d924`, mono 64 kbps 44.1 kHz, balanced to -19 LUFS with `tools/audio/balance-dir.mjs`) reads:
+- the 48 card and look lines (`voice-lines.json`, clips `n-<sha1>.mp3`, speed 0.95, neutral, in `site/voices/` with `index.json`: plain words -> clip),
+- the 24 film captions of the four films (`voice-film.json`, clips `narrator-<film>-<second>.mp3`, speed 0.93, neutral),
+- the title intro `site/star-ariel-intro.mp3` (title and the two sentences of the intro paragraph, 600 ms between, two-pass loudnorm, 15.1 s, feeling "mysterious"),
+- the shared end-screen line (`tools/audio/shared-voice.mjs star-ariel`).
+
+The two radio messages are read by the Narrator, flat, never dramatic. `tools/audio/star-ariel-cast.mjs` turns the printed capitals into speakable words for the voice only (`say()`: "eight forty-one A M hours", "E T A", "M R X", "thirty degrees north"); the screen keeps the printed capitals. A comma is added before "I am changing frequency" so the last message is not read as two sentences. Palisadoes is said "Pal-ih-SAY-dohz" (the shared respelling). Checked by speech-to-text on the radio messages, the report line, the opening lines and the intro: the words match. The speech-to-text hears "Palisadoes" as "Palisados", which says nothing either way about how it sounds; nobody has listened to the clips yet.
+
+Film captions that run past the next one make the film wait (rule 17): `morning` 0.5 s (first caption, 6.0 s long, next at 6) and `flight` at 26 s (8.4 s long) by about half a second each. Nothing is cut off.
+
+**Characters are still not voiced.** `tools/audio/star-ariel-cast.mjs --list` prints the 69 character lines with a **proposed** voice map from the saved Cartesia voices other games use:
 
 | Person | Proposed voice | Why |
 |---|---|---|
@@ -38,9 +48,8 @@ Nothing has been recorded. `tools/audio/star-ariel-cast.mjs --list` prints every
 | Mr Sinclair | "Jr cat" | A calm, polite officer. |
 | Mr Lawson | "Male generic", slower | Quiet and careful, a listening man. |
 | Tanya | "Amira (young teenage girl)" | A modern teenager. |
-| Narrator | "Narrator" | Plain and level. The two radio messages are read by the Narrator, flat, never dramatic. |
 
-Daphne ("You") is silent. When the owner agrees the cast: confirm or change the map, run `node tools/audio/star-ariel-cast.mjs --write`, then record, balance (`tools/audio/balance-dir.mjs`, -19 LUFS) and index as for any other game (`docs/AUDIO.md`). Every line already goes through `createStoryVoice`, so only clips are missing. The intro `site/star-ariel-intro.mp3` named in `site/index.html` does not exist yet, and the menu card has no trailer. `tests/controls.mjs` skips the "intro recording exists" check for `star-ariel` only (a one-name list, with a comment): **remove the name from that list when the intro is recorded.**
+Daphne ("You") is silent. When the owner agrees the cast: confirm or change the map, run `node tools/audio/star-ariel-cast.mjs --write`, record the `voice-cast.json` lines, fetch with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`, balance, make lip tracks (`tools/audio/lipsync.mjs`), and remove `star-ariel` from `CHARACTERS_PENDING` in `tests/voice-coverage.mjs`. Until then a talk is silent except for its text (the engine falls back on its own), and `voices/lips.json` is absent (404, harmless). Every line already goes through `createStoryVoice` (rule 18).
 
 ## Open work
 
