@@ -7,9 +7,9 @@
   "speed": 0.95
  },
  {
-  "key": "London, 1948. Rain, wet cinders and a very big stadium.",
-  "stem": "n-d6ba876d",
-  "text": "London, nineteen forty-eight. Rain, wet cinders and a very big stadium.",
+  "key": "London, 1948. A club track after work, then Wembley Stadium.",
+  "stem": "n-9cb107ad",
+  "text": "London, nineteen forty-eight. A club track after work, then Wembley Stadium.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -35,9 +35,9 @@
   "speed": 0.95
  },
  {
-  "key": "Home, and the Flag. Four men ran first. Children run now.",
-  "stem": "n-15c60c63",
-  "text": "Home, and the Flag. Four men ran first. Children run now.",
+  "key": "Home, and the Flag. Champs, at the National Stadium. Children are warming up.",
+  "stem": "n-98ec058f",
+  "text": "Home, and the Flag. Champs, at the National Stadium. Children are warming up.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -56,13 +56,6 @@
   "speed": 0.95
  },
  {
-  "key": "This school ground is a general picture. The real grounds of the 1930s and 1940s are still to be found.",
-  "stem": "n-c133b2aa",
-  "text": "This school ground is a general picture. The real grounds of the nineteen thirties and nineteen forties are still to be found.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "A runner digs two small holes in the cinders with a trowel.",
   "stem": "n-02f17531",
   "text": "A runner digs two small holes in the cinders with a trowel.",
@@ -73,13 +66,6 @@
   "key": "Spikes push off against them. It is done by hand.",
   "stem": "n-f0edcb37",
   "text": "Spikes push off against them. It is done by hand.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The ground in this scene is a general picture. Where Arthur Wint trained in London is still to be found.",
-  "stem": "n-61bbcaf9",
-  "text": "The ground in this scene is a general picture. Where Arthur Wint trained in London is still to be found.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -98,13 +84,6 @@
   "speed": 0.95
  },
  {
-  "key": "This is a general picture of a Midwest track.",
-  "stem": "n-f2bcdf45",
-  "text": "This is a general picture of a Midwest track.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Fresno, California. Leslie Laing runs for Fresno State.",
   "stem": "n-980d68c9",
   "text": "Fresno, California. Leslie Laing runs for Fresno State.",
@@ -119,13 +98,6 @@
   "speed": 0.95
  },
  {
-  "key": "This is a general picture of a California track.",
-  "stem": "n-125b0f75",
-  "text": "This is a general picture of a California track.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "Eskilstuna, Sweden, 22 August 1950.",
   "stem": "n-44be5e00",
   "text": "Eskilstoona, Sweden, the twenty-second of August nineteen fifty.",
@@ -136,13 +108,6 @@
   "key": "George Rhoden runs the 400 metres in 45.8 seconds. It is a world record.",
   "stem": "n-4827c886",
   "text": "George Rhoden runs the four hundred metres in forty-five point eight seconds. It is a world record.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The ground in Eskilstuna is a general picture. Its real look is still to be found.",
-  "stem": "n-1ca8783e",
-  "text": "The ground in Eskilstoona is a general picture. Its real look is still to be found.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -199,13 +164,6 @@
   "key": "Children run here at Champs. They know the story of 1952.",
   "stem": "n-0e00c044",
   "text": "Children run here at Champs. They know the story of nineteen fifty-two.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "This is a general picture of the stadium. Independence, 1962 shows it by night.",
-  "stem": "n-8f2dccca",
-  "text": "This is a general picture of the stadium. Independence, nineteen sixty-two shows it by night.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -409,6 +367,13 @@
   "key": "Herb McKenley coached the national team for nearly twenty years.",
   "stem": "n-8f391a8f",
   "text": "Herb McKenley coached the national team for nearly twenty years.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Every year, school teams from all over the island race here at Champs.",
+  "stem": "n-f5adc3c1",
+  "text": "Every year, school teams from all over the island race here at Champs.",
   "emotion": "neutral",
   "speed": 0.95
  },

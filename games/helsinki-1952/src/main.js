@@ -33,6 +33,7 @@ import { sharedVoice } from '../../../engine/filmvoice.js';
 import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
+import { chestMarks } from '../../../engine/kitmarks.js';
 import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
@@ -66,7 +67,7 @@ const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });
 const LIGHTS = {
   school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
   harriers:   [0xa0aec8, 0x4a4a52, 1.45, 0xc8d0e4, 1.3, [-20, 16, 10], 0x6a7790, 0x80889a, 40, 220, [0x3f4f6a, 0x9aa0b0, 0.1, 0, 0.8]],   /* a grey-blue damp dusk */
-  wembley:    [0xc4c8cc, 0x6a6a6a, 1.25, 0xe0e2e4, 1.1, [-10, 34, 12], 0x9ea4aa, 0xb4b8bc, 60, 300, [0x808892, 0xc4c8cc, 0, 0, 1]],   /* a heavy grey sky and a wet track */
+  wembley:    [0xdde4ec, 0x7a7a78, 1.5, 0xfff2dc, 1.9, [-26, 22, 10], 0xb4c0cc, 0xcfd8e0, 70, 340, [0x8d9fb4, 0xe2e8ee, 0, 0.08, 1]],   /* a heavy silver sky with the light low across a wet, shining track (the heavy sky and wet cinders are sourced; how the light falls is the picture's) */
   illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
   fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
   eskilstuna: [0xf0e4ec, 0x8a8478, 1.5, 0xffc4b0, 2.1, [-34, 8, 6], 0xd8b8c0, 0xdcc8cc, 60, 330, [0x7a86b0, 0xf0c0c0, 0, 0.2, 0.9]],   /* a soft silver-pink evening */
@@ -88,11 +89,26 @@ addEventListener('resize', resize); resize();
 const BUILD = { school: buildSchool, harriers: buildHarriers, wembley: buildWembley, illinois: buildIllinois, fresno: buildFresno, eskilstuna: buildEskilstuna, village: buildVillage, helsinki: buildHelsinki, kingston: buildKingston };
 const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno: { radius: 200, depth: 80, height: 40, seed: 9, tone: [0.5, 0.42, 0.25] }, eskilstuna: { radius: 210, depth: 70, height: 16, seed: 3 }, illinois: null, kingston: { radius: 190, depth: 90, height: 64, seed: 6 }, village: { radius: 220, depth: 70, height: 14, seed: 2 } };
 const PLACES = {};
+/* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
+   the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
+const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };
+const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
+const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
+const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
+const FAN_CLIPS = ['Cheer', 'Clap', 'Cheer', 'Idle', 'Wave', 'Clap', 'Cheer'];
+function addFans(P0, pl) {
+  const names = FANS[pl]; if (!names || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
+  P0.fans.forEach((s, i) => {
+    if (LITE && i % 3) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
+    const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
+    let clip = FAN_CLIPS[(i * 5) % FAN_CLIPS.length]; if (clip === 'Clap' && NO_CLAP.test(base)) clip = 'Cheer'; const ctl = animate(m, clip); ctl.mx.update((i * 0.37) % 1.7);   /* each on his own beat */
+  });
+}
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const P0 = BUILD[pl](scene); PLACES[pl] = P0; P0.group.visible = false;
   if (HILLS[pl]) P0.group.add(hillRange(HILLS[pl]));
-  SH.prepare(P0.group); return P0;
+  addFans(P0, pl); SH.prepare(P0.group); return P0;
 }
 let place = 'school';
 function setPlace(pl) { ensure(pl); place = pl; for (const v of Object.values(PLACES)) v.group.visible = v === PLACES[pl]; setLight(pl); }
@@ -138,7 +154,7 @@ const SKIN_LIGHT = 1.55;
 const P = {};
 const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) });
 function makeBody(sc) { sc.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); } }); return sc; }
-let BY = {};
+let BY = {}, later = false, laterP = null;   /* later: the bodies that load after Start have arrived */
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
@@ -194,7 +210,8 @@ function fadeTo(go, instant = false) {
   fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
 }
 function enter(n, instant = false) { fadeTo(() => { setCast(MOVE[n]); faceFirst(); }, instant); }
-function setStage(n) {
+function setStage(n) { if (later || n < 14) return setStageNow(n); waitLater(() => setStageNow(n)); }   /* chapter 2 on needs the bodies that load after Start */
+function setStageNow(n) {
   stage = n; STORY.sync(n); if (state.started) save();
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 12) film1(() => playFilm('school'));
@@ -245,8 +262,16 @@ function lapPoint(T, r, s) {   /* a point s metres round the lap from the finish
    are not sourced (the real kit of each team is still to be read from photographs, docs/games/helsinki-1952.md), and the trousers stay long until an athlete's kit is made. */
 /* Kit (Official Reports 1948 p.79 and 1952 plate p.257, black-and-white photos only): a pale vest, dark satin shorts. Jamaica's real colours are NOT known (docs/games/helsinki-1952/notes/official-reports.md), so
    the vest is plain off-white and the shorts near-black, and the other teams' colours are stand-ins to tell the teams apart. No numbers or badges are drawn: none are sourced for these runners. */
-const JAM = { vest: 0xe9e6da, shorts: 0x23252b }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4 };
-const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale });
+const JAM = { vest: 0xe9e6da, shorts: 0x23252b, label: 'JAMAICA', ink: '#202128' }, USA = { vest: 0x2c3a66, shorts: 0xe9e9e4, label: 'USA', ink: '#f3f1ea' };
+const kit = (team, base, scale) => ({ base, vest: team.vest, shorts: team.shorts, scale, label: team.label, ink: team.ink });
+/* Lettering and race numbers (engine/kitmarks.js). Sourced: the 1948 and 1952 Reports say a race number front and back, and the National Library of Jamaica caption for its 1952 relay photograph
+   says the jerseys have 'Jamaica' written on the front. In the 1948 400 m final McKenley wore 90, Wint 22 and Whitfield 36 (the AP photograph, Olympedia). EVERY OTHER NUMBER BELOW IS A STAND-IN. */
+const NUMBERS = {
+  e1948a: { 0: 90, 7: 22, 2: 36, 4: 15 },
+  e1948b: { 7: 41, 2: 18, 4: 63, 0: 27 },
+  e1952: { 7: 71, 3: 72, 0: 73, 4: 74, 1: 81, 2: 82, 8: 83, 9: 84 },
+};
+function applyKit(id) { const nums = NUMBERS[id] || {}; RUNNERS.forEach((q) => { if (q && q.marks) q.marks.set({ number: nums[q.i] ?? '' }); }); }
 const RUN_SPEC = [
   kit(JAM, 'hs_runner_a', 1.04), kit(USA, 'hs_runner_w', 1.02), kit(USA, 'hs_runner_a', 0.99), kit(JAM, 'hs_runner_b', 1.0),
   kit(JAM, 'hs_runner_c', 1.0), { base: 'hs_boy', vest: 0x7aa0ac, shorts: 0x2d3340, scale: 0.95 }, { base: 'hs_boy', vest: 0xc9b86a, shorts: 0x2d3340, scale: 0.92 }, kit(JAM, 'hs_runner_a', 1.08),
@@ -264,9 +289,8 @@ function dress(m, spec) {
     else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
   });
 }
-function makeRunners() {
-  RUNNERS.length = 0;
-  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false }); });
+function makeRunners() {   /* fills in each runner whose body has arrived (the school boys come first, the rest with the later bodies); RUNNERS[i] is runner i of RUN_SPEC */
+  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks }; });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
@@ -296,26 +320,26 @@ function packAt(id, idx, K) {   /* the middle of some runners (indexes into the 
   return [x / idx.length, 1.1, z / idx.length];
 }
 function placeRace(id, K) {
-  const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length) return;
-  RUNNERS.forEach((q) => { q.m.visible = false; });
+  const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
+  RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
     const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
-    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'Run' : 'Idle'); }
+    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 async function playFilm(id) {
-  const F = FILMS[id]; busy = true; if (!RUNNERS.length && Object.keys(BY).length) makeRunners();
-  placeRace(id, 0); FV.syncScore(id, () => 0);
+  const F = FILMS[id]; busy = true; makeRunners();
+  applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
     const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
   }
   hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
@@ -361,13 +385,13 @@ async function resumeFrom(p) {
   if (STEPS[st].wait) { setStage(st); return; }
   stage = st; STORY.restore(p); save();
 }
-const ENDS = [
-  ['The school ground is quiet. Lloyd has run his race.', 'Next: London, 1948.'],
-  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.', 'Next: four years on three continents.'],
-  ['The four runners train apart. A relay needs them together.', 'Next: the village in Helsinki.'],
-  ['The flags are up, and the order is set.', 'Next: the last lap.'],
-  ['Jamaica 3:03.9. A world record, by a tenth of a second.', 'Next: home, and the flag.'],
-  ['Four men ran first. Children run now.', 'Thank you for playing.'],
+const ENDS = [   /* shown on the chapter's end card (a bell, not read aloud); the button under it names the next chapter, so no "Next:" line (cinematics audit, 9 December 2026) */
+  ['The school ground is quiet. Lloyd has run his race.'],
+  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.'],
+  ['The four runners train apart. A relay needs them together.'],
+  ['The flags are up, and the order is set.'],
+  ['Jamaica was still a colony in 1952. Ten years later it was independent.'],
+  ['You carried the stopwatch. The next race is yours.', 'Thank you for playing.'],
 ];
 function chapterEnd(ch) {
   const next = CHAPTERS[ch];
@@ -381,16 +405,36 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });
 
 /* ---------- loading ---------- */
-const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES])];
-Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
+/* Only what chapter 1 shows (the school coach and runner, the school-race boys) loads before Start; the other bodies (runners, the front-row spectators, the later cast)
+   load in the background while the player reads the title, and anything that needs them waits for them (waitLater). Returning players and the automatic checks load
+   everything first, as before (?lazy=1 forces the lazy path in a test). Measured: docs/games/helsinki-1952.md, "Performance and loading". */
+const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES, ...FAN_BODIES])];
+const NOW = ['sel_crowdman66', 'sel_boy66', 'hs_boy'], LATER = BASES.filter((b) => !NOW.includes(b));
+const EAGER = !/[?&]lazy=1/.test(location.search) && (canResume(saved) || /[?&](test|shot|auto)\b/.test(location.search));
+const bodyP = {}, body = (b) => bodyP[b] || (bodyP[b] = model(b).then((m) => (BY[b] = m)));
+function loadLater() {
+  return laterP || (laterP = Promise.all(LATER.map(body)).then(() => {
+    for (const id of Object.keys(CAST)) if (!P[id] && BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
+    makeRunners(); for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
+    later = true;
+  }));
+}
+function waitLater(fn) {
+  let el = document.getElementById('latewait');
+  if (!el) { el = document.createElement('div'); el.id = 'latewait'; el.textContent = 'Getting the next place ready...'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:18px;background:rgba(20,18,14,.85);color:#fff;font:600 15px system-ui,sans-serif'; document.body.appendChild(el); }
+  el.hidden = false; loadLater().then(() => { el.hidden = true; fn(); });
+}
+for (let i = 2; i < STARTS.length; i++) { const f = STARTS[i]; if (f) STARTS[i] = (...a) => (later ? f(...a) : waitLater(() => f(...a))); }
+Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims]) => {
   loadClips(anims);
-  BY = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
-  for (const id of Object.keys(CAST)) addPerson(id, BY[CAST[id].base]);
+  for (const id of Object.keys(CAST)) if (BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
   makeRunners();
+  if (EAGER) { for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl); later = true; }
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (!EAGER) loadLater();
+  if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
@@ -445,7 +489,7 @@ async function devTests() {
   if (['cloth', 'walkers', 'skin'].includes(test)) {   /* every body this game uses (the runners' and the cast's): the clips it really plays are Idle, IdleM, Walk and Run */
     for (const base of [...new Set([...RUN_BODIES, ...Object.values(CAST).map((c) => c.base)])]) {
       const m = makeBody(cloneBody(BY[base].scene)); scene.add(m); const ctl = animate(m, 'Idle'); ctl.mx.update(0.3); m.updateMatrixWorld(true);
-      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['Run', 0.5]], played: ['Idle', 'IdleM', 'Walk', 'Run'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
+      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['RunSprint', 0.5], ['RunSprint', 0.1], ['RunSprint', 0.3], ['RunSprint', 0.8]], played: ['Idle', 'IdleM', 'Walk', 'RunSprint'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
       if (test === 'walkers') { ctl.play('Walk'); ctl.mx.update(0.8); out.push('WALK ' + base, JSON.stringify(auditWalk(base, m, 1.05, { loops: 2 }))); }
       if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
       scene.remove(m);
@@ -507,7 +551,7 @@ function frame(t) {
     if ((nearP === p || talking === p) && !p.hold) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
-  for (const q of RUNNERS) if (q.m.visible && q.m.userData.anim) { groundFeet(q.m); q.m.userData.anim.tick(dt); }
+  for (const q of RUNNERS) if (q && q.m.visible && q.m.userData.anim) { groundFeet(q.m); q.m.userData.anim.tick(dt); }
   for (const mx of mixers) mx.update(dt);
   const PL = here(); for (const f of PL.flags || []) f.userData.wave && f.userData.wave(t / 1000);
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);

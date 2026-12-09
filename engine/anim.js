@@ -20,16 +20,16 @@ export const isSeated = (name) => SEATED.test(name || '');
 export const NOT_IDLE = new Set(['LookAround', 'LookOverShoulder', 'FallBack']);   /* FallBack: Morant Bay's fall at the volley, only ever cued by its film */
 export const idleOK = (k) => !NOT_IDLE.has(k);
 /* walking clips (played in place, paced to the ground speed by ctl.pace) and the looping clips whose ends are joined so they never snap */
-export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
+export const WALKS = /^(Walk|WalkM|WalkM2|Run|RunM2|RunSprint|Carry|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk)$/;
 export const MAX_WALK_RATE = 1.9;
 /* a run may be played faster than a walk before it looks wrong (3 December 2026): after the stride fix (2 December) a runner moved at the game's speed
    with the walk's 1.9 ceiling slid (Port Royal's Abba 63 cm a loop, Kendal's Dawn 19 cm). A runner is now paced up to 2.4, and topSpeed() says how
    fast the game may move a body on a clip before its feet slide, so a game moves its runner no faster than that. */
-export const MAX_RUN_RATE = 2.4, RUNS = /^(Run|RunM2)$/;
+export const MAX_RUN_RATE = 2.4, RUNS = /^(Run|RunM2|RunSprint)$/;
 export const rateCap = (clip) => (RUNS.test(clip.name) ? MAX_RUN_RATE : MAX_WALK_RATE);
 /* the fastest ground speed (metres a second) this body can be moved on this clip with its feet keeping time: want, or less */
 export function topSpeed(m, clip, want = Infinity) { if (!clip) return want; const s = strideOf(m, clip); return s > 0.05 ? Math.min(want, rateCap(clip) * s / clip.duration) : want; }
-const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
+const SEAM = /^(Walk|WalkM|WalkM2|Run|RunM2|RunSprint|Carry|Tread|SadWalk|CarryBagWalk|CarryHeadWalk2?|HoldWalk|HurtWalk|InjuredWalk|RifleWalk2?|RifleCrouchWalk|Terrified|Pray)$/;
 /* the idles, talks and seated loops are joined too (owner, 30 November 2026, The Shark Papers: Mr Fitton's idle "has a glitch in the loop": IdleM
    ended 14 degrees from where it began at the left leg, so the leg snapped back every four seconds). Every game, every such clip. */
 const IDLE_SEAM = /^(Idle|IdleM\d?|OldIdle|HappyIdle|Sad\d|Cry|SitIdle\d*|SitTalk\d?|Talk\d|TalkM\d?|Carry(Head|Bag)?Idle|BarrowIdle|Listen\d?|Thinking|Bored)$/;

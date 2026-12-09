@@ -42,15 +42,15 @@ export const TALK_LINES = {
     { who: 'Mr Hollis', text: 'Look at the start hole. Cinders are dug by hand.', mood: 'yes' },
   ],
   pryce: [
-    { who: 'Mr Pryce', text: 'Wembley, at last. A huge crowd, and rain.', mood: 'happy' },
+    { who: 'Mr Pryce', text: 'Wembley, at last. Keep your eyes open.', mood: 'happy' },
     { who: 'You', text: 'It is so big.' },
-    { who: 'Mr Pryce', text: 'The track is wet. The cinders are soft today.', mood: 'explain' },
+    { who: 'Mr Pryce', text: 'Keep the team\'s things together. Mr Wint needs his towel.', mood: 'explain' },
     { who: 'Mr Pryce', text: 'Go to the tunnel. Mr Wint is warming up.', mood: 'yes' },
   ],
   wint: [
     { who: 'Arthur Wint', text: 'Hello. Is that my towel? Thank you.', mood: 'happy' },
     { who: 'You', text: 'You race the 400 metres today.' },
-    { who: 'Arthur Wint', text: 'I do. Wet track, long race. Stay close.', mood: 'explain' },
+    { who: 'Arthur Wint', text: 'I do. One lap, all the way round. Stay close.', mood: 'explain' },
     { who: 'Arthur Wint', text: 'Tell the team: we run for Jamaica.', mood: 'calm' },
   ],
   laing: [
@@ -76,7 +76,7 @@ export const TALK_LINES = {
   jada: [
     { who: 'Jada', text: 'It is Champs! The whole island is here.', mood: 'happy' },
     { who: 'You', text: 'Do you know the story of the relay of 1952?' },
-    { who: 'Jada', text: 'The four men? Everyone knows. We run because of them.', mood: 'explain' },
+    { who: 'Jada', text: 'The four men? Everyone knows their names.', mood: 'explain' },
   ],
   champ: [
     { who: 'Mr Clarke', text: 'Two lines of children. Hold your places.', mood: 'happy' },
@@ -125,57 +125,59 @@ export const STEPS = {
 export const LOOKS = {
   chalk: { label: 'Look at the start line', sound: 'stone', view: { p: [2.6, 0.9, -8.4], look: [0.0, 0.02, -10.75], fov: 42 }, act: 2.6, line: 3.0,
     say: ['A line of chalk across red earth. That is all a start needs.', 'Arthur Wint, Herb McKenley, Les Laing and George Rhoden all learned to run on grounds like this one.'],
-    lines: ['This school ground is a general picture. The real grounds of the 1930s and 1940s are still to be found.'], page: 'roads' },
+    note: ['This school ground is a general picture. The real grounds of the 1930s and 1940s are still to be found.'], page: 'roads' },
   trowel: { label: 'Look at the start hole', sound: 'dig', view: { p: [-9.4, 0.7, 8.6], look: [-11.0, 0.05, 10.0], fov: 38 }, act: 2.8, line: 3.0,
     say: ['A runner digs two small holes in the cinders with a trowel.', 'Spikes push off against them. It is done by hand.'],
-    lines: ['The ground in this scene is a general picture. Where Arthur Wint trained in London is still to be found.'], page: 'harriers' },
-  illinois: { label: 'Look at the Illinois track', sound: 'wind', view: { p: [-14, 2.4, 8], look: [4, 1.0, -6], fov: 50 }, act: 3.2, line: 3.2,
-    say: ['Illinois. Herb McKenley trains at the university under Coach Leo Johnson.', 'He is the NCAA champion in the 220 and the 440 yards in 1946 and 1947.'], lines: ['This is a general picture of a Midwest track.'], page: 'illinois' },
-  fresno: { label: 'Look at the Fresno track', sound: 'wind', view: { p: [-14, 2.4, 8], look: [4, 1.0, -6], fov: 50 }, act: 3.2, line: 3.2,
-    say: ['Fresno, California. Leslie Laing runs for Fresno State.', 'Four runners, four different grounds, one baton still to come.'], lines: ['This is a general picture of a California track.'], page: 'fresno' },
-  eskilstuna: { label: 'Look at the Eskilstuna track', sound: 'wind', view: { p: [-14, 2.0, 8], look: [4, 1.0, -6], fov: 50 }, act: 3.2, line: 3.2,
-    say: ['Eskilstuna, Sweden, 22 August 1950.', 'George Rhoden runs the 400 metres in 45.8 seconds. It is a world record.'], lines: ['The ground in Eskilstuna is a general picture. Its real look is still to be found.'], page: 'eskilstuna' },
+    note: ['The ground in this scene is a general picture. Where Arthur Wint trained in London is still to be found.'], page: 'harriers' },
+  illinois: { label: 'Look at the Illinois track', sound: 'wind', view: { p: [10, 1.7, 7], look: [-6, 3.5, -26], fov: 46 }, act: 3.2, line: 3.2,   /* the long field house across the bend */
+   
+    say: ['Illinois. Herb McKenley trains at the university under Coach Leo Johnson.', 'He is the NCAA champion in the 220 and the 440 yards in 1946 and 1947.'], note: ['This is a general picture of a Midwest track.'], page: 'illinois' },
+  fresno: { label: 'Look at the Fresno track', sound: 'cloth', view: { p: [-19.5, 0.45, 10.2], look: [16, 0.2, 10.4], fov: 40 }, act: 2.6, line: 3.0,   /* low, along the lane lines, under palms */
+   
+    say: ['Fresno, California. Leslie Laing runs for Fresno State.', 'Four runners, four different grounds, one baton still to come.'], note: ['This is a general picture of a California track.'], page: 'fresno' },
+  eskilstuna: { label: 'Look at the Eskilstuna track', sound: 'wood', view: { p: [14, 1.1, 2], look: [0, 2.0, -21], fov: 38 }, act: 3.6, line: 3.4,   /* the small wooden stand at the finish */
+   
+    say: ['Eskilstuna, Sweden, 22 August 1950.', 'George Rhoden runs the 400 metres in 45.8 seconds. It is a world record.'], note: ['The ground in Eskilstuna is a general picture. Its real look is still to be found.'], page: 'eskilstuna' },
   teamsheet: { label: 'Look at the team sheet', sound: 'paper', view: { p: [-7.6, 1.5, 3.2], look: [-7.0, 1.45, 6.6], fov: 40 }, act: 2.4, line: 3.2,
     say: ['The order for the relay: Wint, Laing, McKenley, Rhoden.', 'Eight Jamaicans compete in Helsinki. Jamaica is still a British colony.'], lines: ['The order and the facts are from the record. The sheet itself is drawn for the game.'], page: 'team' },
   baton: { label: 'Look at the baton', sound: 'wood', view: { p: [-28.4, 1.45, 7.7], look: [-27.2, 1.0, 9.5], fov: 38 }, act: 2.6, line: 3.2,
     say: ['The baton goes from hand to hand, never dropped.', 'In 1952 the final is in the late afternoon, about 17:20, in front of about 70,000 people.'], lines: ['The baton is drawn for the game. The numbers are from Olympedia and the Gleaner.'], page: 'relay' },
   finish: { label: 'Look at the finish line', sound: 'cheer', view: { p: [-1.4, 1.2, 9.2], look: [3, 0.3, 14.75], fov: 46 }, act: 3.0, line: 3.2,
-    say: ['This is the National Stadium in Kingston, by day, today.', 'Children run here at Champs. They know the story of 1952.'], lines: ['This is a general picture of the stadium. Independence, 1962 shows it by night.'], page: 'home' },
+    say: ['This is the National Stadium in Kingston, by day, today.', 'Children run here at Champs. They know the story of 1952.'], note: ['This is a general picture of the stadium. Independence, 1962 shows it by night.'], page: 'home' },
 };
 
 /* the films: each is a short list of shots, played one after the other (main.js playFilm). t is the film's seconds; shots carry the camera and what the runners do. */
 export const FILMS = {
   /* Camera plan: each lap runs east along the finish straight, round the east end, west along the far straight, round the west end and back to the finish line (src/main.js lapPoint).
      Shots are placed on the infield or behind the line, never in a lane. run [a, b] is the part of the race (0 to 1) the shot shows. */
-  school: { place: 'school', next: 13, secs: 20, title: 'The school race', shots: [
+  school: { place: 'school', next: 13, secs: 20, open: 'steps', title: 'The school race', shots: [
     { view: { p: [16, 1.4, 0], look: [4.7, 1.1, -10.2], fov: 44 }, pack: [0, 1], say: ['The whole school is round the ground. Lloyd crouches at the line.', 'Bare feet and borrowed spikes. The race begins.'], run: [0, 0.25] },
     { view: { p: [16, 1.4, 0], look: [29.6, 1.1, 2.3], fov: 44 }, pack: [0, 1], say: ['Down the far side, red dust flying.'], run: [0.25, 0.5] },
     { view: { p: [-16, 1.4, 0], look: [-0.3, 1.1, 10.2], fov: 44 }, pack: [0, 1], say: [], run: [0.5, 0.75] },
-    { view: { p: [-16, 1.4, 0], look: [-29.9, 1.1, 1.7], fov: 44 }, pack: [0, 1], say: ['Lloyd breaks the tape. The school roars.', 'A small island, a long way to go.'], run: [0.75, 1] } ] },
-  e1948a: { place: 'wembley', next: 25, secs: 30, title: 'The 400 metres final', shots: [
-    { view: { p: [26, 1.4, 2], look: [18.1, 1.1, 14.3], fov: 44 }, pack: [0, 1], say: ['5 August 1948. Wembley. Wet cinders and a heavy sky.', 'Herb McKenley, the favourite, runs from the gun.'], run: [0, 0.14] },
-    { view: { p: [28, 1.4, 0], look: [40.5, 1.1, 5.2], fov: 44 }, pack: [0, 1], say: ['McKenley sweeps into the back straight.'], run: [0.14, 0.28] },
-    { view: { p: [18, 1.4, -4], look: [28.6, 1.1, -13.8], fov: 44 }, pack: [0, 1], say: ['Arthur Wint, a medical student, is behind him.'], run: [0.28, 0.42] },
-    { view: { p: [-14, 1.4, -4], look: [1.4, 1.1, -14.3], fov: 44 }, pack: [0, 1], say: ['At halfway McKenley leads by seven metres.'], run: [0.42, 0.56] },
-    { view: { p: [-28, 1.4, 0], look: [-25, 1.1, -14.2], fov: 44 }, pack: [0, 1], say: [], run: [0.56, 0.7] },
-    { view: { p: [-28, 1.4, 0], look: [-41.6, 1.1, 0.7], fov: 44 }, pack: [0, 1], say: ['Off the last bend, the effort gets to McKenley. His stride shortens.'], run: [0.7, 0.84] },
-    { view: { p: [-10, 1.4, 6], look: [-25.5, 1.1, 14.3], fov: 44 }, pack: [0, 1], say: ['Twenty metres from the tape, Wint catches him, and goes past.', 'Wint 46.2. McKenley 46.4. Whitfield 46.9. Jamaica has its first Olympic gold.'], run: [0.84, 1] } ] },
-  e1948b: { place: 'wembley', next: 26, secs: 30, title: 'Three days later: the relay', shots: [
-    { view: { p: [28, 1.4, 4], look: [18.1, 1.1, 14.3], fov: 44 }, pack: [0, 1], say: ['7 August 1948. The relay final. Jamaica is the favourite.'], run: [0, 0.17] },
-    { view: { p: [28, 1.4, -2], look: [41.8, 1.1, 0.8], fov: 44 }, pack: [0, 1], say: [], run: [0.17, 0.34] },
-    { view: { p: [20, 1.4, -2], look: [27.4, 1.1, -13.5], fov: 44 }, pack: [0], say: ['On the first leg, Arthur Wint pulls a muscle.'], run: [0.34, 0.5] },
-    { view: { p: [-2, 1.4, -8], look: [10.7, 1.1, -13.5], fov: 40 }, pack: [0], say: ['He stops. Jamaica does not finish.', 'It costs the chance, nothing more. They have four years to come back.'], run: [0.5, 0.68] } ] },
-  e1952: { place: 'helsinki', next: 52, secs: 30, title: 'The relay', shots: [
+    { view: { p: [-16, 1.4, 0], look: [-29.9, 1.1, 1.7], fov: 44 }, pack: [0, 1], say: ['Lloyd breaks the tape. The school roars.', 'A small island, a long way to go.'], run: [0.75, 1], sound: 'cheer' } ] },
+  e1948a: { place: 'wembley', next: 25, secs: 30, open: 'cheer', title: 'The 400 metres final', shots: [
+    { view: { p: [23, 1.15, 6.7], look: [18.1, 1.1, 14.3], fov: 44 }, pack: [0, 1], say: ['5 August 1948. Wembley. Wet cinders and a heavy sky.', 'Herb McKenley, the favourite, runs from the gun.'], run: [0, 0.14] },
+    { view: { p: [32.8, 1.15, 2], look: [40.5, 1.1, 5.2], fov: 44 }, pack: [0, 1], say: ['McKenley sweeps into the back straight.'], run: [0.14, 0.28] },
+    { view: { p: [22, 1.15, -7.7], look: [28.6, 1.1, -13.8], fov: 44 }, pack: [0, 1], say: ['Arthur Wint, a medical student, is behind him.'], run: [0.28, 0.42] },
+    { view: { p: [-8.1, 1.15, -7.9], look: [1.4, 1.1, -14.3], fov: 44 }, pack: [0, 1], say: ['At halfway McKenley leads by seven metres.'], run: [0.42, 0.56] },
+    { view: { p: [-26.9, 1.15, -5.4], look: [-25, 1.1, -14.2], fov: 44 }, pack: [0, 1], say: [], run: [0.56, 0.7] },
+    { view: { p: [-33.2, 1.15, 0.3], look: [-41.6, 1.1, 0.7], fov: 44 }, pack: [0, 1], say: ['Off the last bend, the effort gets to McKenley. His stride shortens.'], run: [0.7, 0.84] },
+    { view: { p: [-15.9, 1.15, 9.2], look: [-25.5, 1.1, 14.3], fov: 44 }, pack: [0, 1], say: ['Twenty metres from the tape, Wint catches him, and goes past.', 'Wint 46.2. McKenley 46.4. Whitfield 46.9. Jamaica has its first Olympic gold.'], run: [0.84, 1] } ] },
+  e1948b: { place: 'wembley', next: 26, secs: 30, open: 'wind', title: 'Three days later: the relay', shots: [   /* other stations than the final's (cinematics audit): a low shot behind the start, a high one from the east end, a long lens across the infield, a view from behind */
+    { view: { p: [-5, 0.7, 13.2], look: [22, 1.0, 12.4], fov: 40 }, say: ['7 August 1948. The relay final. Jamaica is the favourite.'], run: [0, 0.17] },
+    { view: { p: [44, 5.5, 22], look: [20, 0.5, -4], fov: 50 }, say: [], run: [0.17, 0.34] },
+    { view: { p: [-14, 1.3, 0], look: [25, 1.1, -13.5], fov: 22 }, pack: [0], say: ['On the first leg, Arthur Wint pulls a muscle.'], run: [0.34, 0.5] },
+    { view: { p: [26, 0.9, -8.5], look: [15.3, 1.0, -13.5], fov: 34 }, pack: [0], say: ['He stops. Jamaica does not finish.', 'It costs the chance, nothing more. They have four years to come back.'], run: [0.5, 0.68] } ] },
+  e1952: { place: 'helsinki', next: 52, secs: 30, open: 'cheer', title: 'The relay', shots: [
     { view: { p: [5, 1.4, 9], look: [25.3, 1.1, 10], fov: 54 }, say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.', 'Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.06] },
     { view: { p: [14, 1.3, 11.0], look: [3, 1.0, 14.3], fov: 40 }, act: 3.0, line: 3.2, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.19, 0.3] },
     { view: { p: [-6, 1.4, 10.5], look: [3, 1.0, 14.3], fov: 40 }, act: 3.2, line: 3.2, say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.44, 0.55] },
     { view: { p: [10, 1.2, 10.5], look: [3, 1.0, 14.3], fov: 40 }, act: 3.2, line: 3.2, say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.69, 0.8] },
-    { view: { p: [8, 1.4, 3], look: [-5.9, 1.1, 14.2], fov: 46 }, say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.', 'Jamaica 3:03.9. A world record, by a tenth of a second.', 'The four hug in the middle of the track.'], run: [0.94, 1] } ] },
-  home: { place: 'kingston', next: null, secs: 22, title: 'The story goes on', shots: [
+    { view: { p: [8, 1.4, 3], look: [-5.9, 1.1, 14.2], fov: 46 }, say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.', 'Jamaica 3:03.9. A world record, by a tenth of a second.', 'The four hug in the middle of the track.'], run: [0.94, 1], sound: 'cheer' } ] },
+  home: { place: 'kingston', next: null, secs: 22, open: null, title: 'The story goes on', shots: [
     { view: { p: [24, 1.4, 2], look: [8, 1.1, 12.7], fov: 44 }, pack: [0, 1], say: ['Arthur Wint became a doctor and later Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team for nearly twenty years.'], run: [0, 0.2] },
-    { view: { p: [24, 1.4, -2], look: [38, 1.1, 2.6], fov: 44 }, pack: [0, 1], say: [], run: [0.2, 0.4] },
-    { view: { p: [4, 1.4, -2], look: [13.4, 1.1, -12.7], fov: 44 }, pack: [0, 1], say: [], run: [0.4, 0.6] },
-    { view: { p: [-24, 1.4, 0], look: [-21.8, 1.1, -12.7], fov: 44 }, pack: [0, 1], say: [], run: [0.6, 0.8] },
+    { view: { p: [24, 1.4, -2], look: [38, 1.1, 2.6], fov: 44 }, pack: [0, 1], say: [], run: [0.2, 0.45] },
+    { view: { p: [-24, 1.4, 0], look: [-21.8, 1.1, -12.7], fov: 44 }, pack: [0, 1], say: ['Every year, school teams from all over the island race here at Champs.'], run: [0.45, 0.8] },
     { view: { p: [-22, 1.4, 2], look: [-34.1, 1.1, 9.6], fov: 44 }, pack: [0, 1], say: ['On this track today, Jamaican children run in green, black and gold.', 'They run because four men ran first.'], run: [0.8, 1] } ] },
 };
 
@@ -187,11 +189,11 @@ export const SILENT = ['Mr Bennett', 'Lloyd', 'Mr Hollis', 'Mr Pryce', 'Arthur W
 export const GAME = { id: 'helsinki-1952', fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
 export const CHAPTERS = [
   { id: 'roads', name: 'Four Roads to the Track', year: '1930s', first: 10, last: 13, caption: 'A school ground · Jamaica', intro: 'A school sports day, and a start line in the red earth.' },
-  { id: 'london', name: 'London, 1948', year: 'August 1948', first: 20, last: 26, caption: 'Wembley · London · 5 August 1948', intro: 'Rain, wet cinders and a very big stadium.' },
+  { id: 'london', name: 'London, 1948', year: 'August 1948', first: 20, last: 26, caption: 'Wembley · London · 5 August 1948', intro: 'A club track after work, then Wembley Stadium.' },
   { id: 'three', name: 'Four Years, Three Continents', year: '1948 to 1952', first: 30, last: 33, caption: 'Illinois, Fresno and Eskilstuna', intro: 'The four runners train apart, on three continents.' },
   { id: 'village', name: 'Helsinki Village', year: 'July 1952', first: 40, last: 43, caption: 'The Olympic village · Helsinki', intro: 'Flags from every country, and the relay still to come.' },
   { id: 'last', name: 'The Last Lap', year: '27 July 1952', first: 50, last: 52, caption: 'Helsinki Olympic Stadium · 27 July 1952', intro: 'A bright afternoon, a tall tower, and a baton.' },
-  { id: 'home', name: 'Home, and the Flag', year: 'Today', first: 60, last: 62, caption: 'The National Stadium · Kingston', intro: 'Four men ran first. Children run now.' },
+  { id: 'home', name: 'Home, and the Flag', year: 'Today', first: 60, last: 62, caption: 'The National Stadium · Kingston', intro: 'Champs, at the National Stadium. Children are warming up.' },
 ];
 export const chapterOf = (stage) => { let c = 0; for (let i = 0; i < CHAPTERS.length; i++) if (stage >= CHAPTERS[i].first) c = i; return c; };
 
@@ -212,7 +214,7 @@ export const JOURNAL = [
   { id: 'eskilstuna', title: 'Eskilstuna, 1950', simple: ['On 22 August 1950, George Rhoden ran 45.8 for 400 metres in Eskilstuna, Sweden.', 'It was a world record.'], deeper: ['Rhoden studied at Morgan State in the United States and ran for Jamaica.'], source: 'olympedia' },
   { id: 'team', title: 'The Jamaican team of 1952', simple: ['Eight Jamaicans competed in Helsinki. Jamaica was a British colony.', 'The relay order was Wint, Laing, McKenley, Rhoden.'], deeper: ['"In those days you had to pay all your expenses," said Fennell, a Calabar pupil in 1952 (Observer).'], source: 'observer' },
   { id: 'relay', title: 'The relay of 1952', simple: ['Jamaica won the 4x400 relay in 3 minutes 3.9 seconds, by hand timing. It was a world record.', 'The old record was 3:08.2, set by the United States in 1932.'], deeper: ['Automatic timing gave 3:04.04 for Jamaica and 3:04.21 for the United States.', 'Herb McKenley ran the third leg in about 45 seconds. The 1952 Official Report prints 45.1; Olympedia gives 44.6. Sources differ by half a second.', 'The final was at about 17:20 in front of about 70,000 people, including the Duke of Edinburgh (AP, 28 July 1952).'], source: 'gleaner' },
-  { id: 'home', title: 'Home, and the flag', simple: ['Arthur Wint became a doctor and later Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team from 1954 to 1973.'], deeper: ['Jamaica became independent in 1962. In 1952 it was still a colony, and the Observer says the team competed under the British flag.'], source: 'observer' },
+  { id: 'home', title: 'Home, and the flag', simple: ['After his running, Arthur Wint worked as a doctor and served as Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team from 1954 to 1973.'], deeper: ['Jamaica became independent in 1962. In 1952 it was still a colony, and the Observer says the team competed under the British flag.'], source: 'observer' },
 ];
 export const QUIZZES = [
   { id: 'relay', title: 'The relays', blurb: 'Four questions about 1948 and 1952.', chapter: 5, items: [

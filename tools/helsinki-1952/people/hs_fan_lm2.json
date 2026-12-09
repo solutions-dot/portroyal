@@ -1,0 +1,101 @@
+{
+ "name": "hs_fan_lm2",
+ "era": 1950,
+ "body": {
+  "muscle": 0.4,
+  "proportions": 0.56,
+  "african": 0,
+  "caucasian": 1,
+  "asian": 0,
+  "gender": 1,
+  "age": 0.55,
+  "weight": 0.6,
+  "height": 0.53
+ },
+ "garments": {
+  "shoes": true,
+  "trousers": true,
+  "hairvol": 0.25,
+  "hat": [
+   [
+    "flat",
+    "Hat"
+   ]
+  ],
+  "sleeve": 0.95,
+  "collar": false,
+  "jacket": true
+ },
+ "colors": {
+  "Shoes": [
+   42,
+   31,
+   24
+  ],
+  "Sole": [
+   28,
+   23,
+   20
+  ],
+  "Buttons": [
+   210,
+   203,
+   181
+  ],
+  "Belt": [
+   65,
+   47,
+   31
+  ],
+  "Buckle": [
+   133,
+   112,
+   63
+  ],
+  "Hair": [
+   70,
+   56,
+   44
+  ],
+  "Skin": [
+   206,
+   160,
+   130
+  ],
+  "Shirt": [
+   214,
+   210,
+   198
+  ],
+  "Collar": [
+   200,
+   196,
+   184
+  ],
+  "Breeches": [
+   70,
+   66,
+   60
+  ],
+  "Hat": [
+   60,
+   58,
+   56
+  ],
+  "Waistcoat": [
+   86,
+   80,
+   70
+  ],
+  "Jacket": [
+   70,
+   82,
+   104
+  ]
+ },
+ "targets": {
+  "head-oval": 0.3,
+  "chin-prominent-incr": 0.2
+ },
+ "crowd": true
+}

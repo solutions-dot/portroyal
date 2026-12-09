@@ -8,5 +8,8 @@
  ],
  "allowLong": [],
  "factsIgnore": [],
- "quotesOnly": []
+ "quotesOnly": [],
+ "budget": {
+  "startupBytes": 5000000
+ }
 }
