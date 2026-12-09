@@ -30,7 +30,7 @@ A picture of any moment: `?shot=<step>`, `?shot=film&key=<morning|flight|search|
 ## Voices
 
 **Narration is recorded (9 December 2026, owner: "Do the narration voices").** The Narrator (Cartesia `06d22dff-4250-4f54-be10-a82700f8d924`, mono 64 kbps 44.1 kHz, balanced to -19 LUFS with `tools/audio/balance-dir.mjs`) reads:
-- the 48 card and look lines (`voice-lines.json`, clips `n-<sha1>.mp3`, speed 0.95, neutral, in `site/voices/` with `index.json`: plain words -> clip),
+- the card and look lines (35 since the 9 December script pass; `voice-lines.json`, clips `n-<sha1>.mp3`, speed 0.95, neutral, in `site/voices/` with `index.json`: plain words -> clip),
 - the 24 film captions of the four films (`voice-film.json`, clips `narrator-<film>-<second>.mp3`, speed 0.93, neutral),
 - the title intro `site/star-ariel-intro.mp3` (title and the two sentences of the intro paragraph, 600 ms between, two-pass loudnorm, 15.1 s, feeling "mysterious"),
 - the shared end-screen line (`tools/audio/shared-voice.mjs star-ariel`).
@@ -39,7 +39,7 @@ The two radio messages are read by the Narrator, flat, never dramatic. `tools/au
 
 Film captions that run past the next one make the film wait (rule 17): `morning` 0.5 s (first caption, 6.0 s long, next at 6) and `flight` at 26 s (8.4 s long) by about half a second each. Nothing is cut off.
 
-**Characters are voiced** (owner, 9 December 2026: "do that"). The cast is chosen from the saved Cartesia voices other games use. `tools/audio/star-ariel-cast.mjs --write` makes `voice-cast.json` (69 lines); each was recorded with `text_to_speech` (mp3, 64 kbps, 44.1 kHz) and fetched with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`; the clips are balanced to -19 LUFS (`balance-dir.mjs`, "0 to change") and every line has a lip track (`tools/audio/lipsync.mjs star-ariel`, 69 of 69, made from the clip alone because Vosk is not set up here).
+**Characters are voiced** (owner, 9 December 2026: "do that"). The cast is chosen from the saved Cartesia voices other games use. `tools/audio/star-ariel-cast.mjs --write` makes `voice-cast.json` (59 lines since the 9 December script pass; it was 69); each was recorded with `text_to_speech` (mp3, 64 kbps, 44.1 kHz) and fetched with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`; the clips are balanced to -19 LUFS (`balance-dir.mjs`, "0 to change") and every line has a lip track (`tools/audio/lipsync.mjs star-ariel`, 59 of 59, made from the clip alone because Vosk is not set up here).
 
 | Person | Voice (id starts) | Speed | Why |
 |---|---|---|---|
@@ -66,18 +66,15 @@ Fixed (visual only, no clip re-recorded):
 - **Sea-wall pair:** the two young people no longer chat (their Talk2 and Laugh clips put a 19 mm chest poke and a 5 mm belt fault on the girl's body); they look out to sea.
 
 Open, for the owner (not changed):
-- **Order of the log:** the log look (step 21) shows message two ("I am changing frequency to MRX") before Dad says (step 23) "Soon she will change to our own radio" and before the film (step 24) sends it. Suggested: read the log after the film (after step 25), not before. It moves a step and its journal page, so it was left.
-- **Words repeated** (found with a three-word repeat finder over all 143 film, look and talk lines, then by reading). Cutting a line means recording the others again, so it waits for a decision:
-  - The log messages are heard three times: the log look (step 21), then film captions 12, 19 and 26 word for word.
-  - The search film's "They looked for six days" (21 s) and "Aircraft flew more than a million miles" (28 s) come again in Dad's talk (step 46), two steps later. "55,000 square miles" is in the film (14 s) and the area look (step 45).
-  - "Found nothing" three times in four steps: film 35 and 41, and Dad's "Not a plank. Not a drop of oil."
-  - The silence after message two three times in a row: film 34 "Kingston listens on MRX. Nothing comes.", then Lawson (step 26) "Nothing on M R X. Nothing at all.", then the receiver look (step 42).
-  - "Nobody knows" about six times in the last chapter: end film 26, Dad (step 53) twice, "You" and Tanya (step 63 and 66). It reads as a refrain, which may be the intent.
-  - "Aunt Cora is flying home today" four times in the first minute: chapter card, film 12, Mum (step 10) and the report line.
-  - "Left Bermuda at 8.41" four times: morning film 18, Sinclair (step 15), the log look and end film 5. "Due at ten past two": the board, Sinclair, Mum and the overdue look.
-  - Near twins: the empty-sky look "The sky over the sea is wide and empty" and the sea look "The sea is wide and quiet and empty"; the engine look "Four engines" and Dad's "Four engines and a big tail".
+- **Repetition and pace pass (9 December 2026, owner: "fix this redundancy ... it must be entertaining, and interesting as a story .. not drag out").** The script was cut and re-ordered so each fact is told once, where it hurts most. Clips re-recorded: 12 character lines, 6 card and look lines, 6 film captions. What changed:
+  - **Log:** the log look now holds message one only, so message two is first heard in the film (this also fixes the old order problem). Film captions 12 and 19 are one caption, and film caption 6 is gone.
+  - **Search figures:** "six days" and "a million miles" are told once, in the search film (one caption). Dad's repeat talk (old step 46) is deleted; Mum's step 47 now follows the area look. "55,000 square miles" is in the film only.
+  - **Silence after message two:** the film's caption is "Minutes pass in the radio room." Lawson's "Nothing on M R X" stays, and the receiver look is one line.
+  - **"Nobody knows":** now only in the last scene (Tanya, step 66) and the end film's "No one knows" line is gone ("A routine message. Then silence.").
+  - **Aunt Cora and 8.41 / 2.10:** the chapter card says "Nine long years, and Aunt Cora is finally coming home", the morning film says she is Mum's little sister, and Mum describes her ("Loud. Always late. Always laughing"), which Mum's later "always late" pays off. Sinclair no longer repeats the times; the board look says "due 2.10 pm" once. Sinclair sends you to the radio room in one beat.
+  - **Short talks:** the Dad and Tanya talks keep one idea each (Tanya asks "So what do we really know, Gran?" and the film answers); the empty-sky, key, sea and chart looks lost their near-twin lines.
+  - Voice and test numbers: 59 character lines, 35 card and look lines, 21 film captions; `npm test` passes, the audits are 0 and the autoplayer reaches the end.
 - **Log page:** the pencil lines on the page are scribbles, not the words the caption reads.
-- **Engine look:** it shows one propeller and the fuselage; the line "two on each wing" is not in the picture.
 - **Mum's "flowers are drooping"** (step 30): the flowers are on the bench but not in the talk camera, and they do not droop.
 - **Morning film:** the third and fourth frames are partly blocked by a bench and a post, and the fourth shows only a wing end above the fence.
 
