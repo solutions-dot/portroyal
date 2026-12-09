@@ -49,7 +49,7 @@ export async function coverWhile(fade, work) {
   fade.hidden = false; fade.style.transition = 'none'; fade.style.opacity = '1';
   try { return await work(); }
   finally {
-    requestAnimationFrame(() => { fade.style.transition = ''; fade.style.opacity = '0'; setTimeout(() => { if (fade.style.opacity === '0') fade.hidden = true; }, 750); });
+    requestAnimationFrame(() => { fade.style.transition = ''; fade.style.opacity = '0'; setTimeout(() => { if (fade.style.opacity === '0') { fade.style.opacity = ''; fade.hidden = true; } }, 750); });   /* the inline opacity is cleared, or it would override #fade.on and hide every later chapter title */
   }
 }
 export function titleFade(fade, title, sub, done, quick = false) {
