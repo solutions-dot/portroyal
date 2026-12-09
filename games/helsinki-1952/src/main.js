@@ -66,7 +66,7 @@ const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });
 const LIGHTS = {
   school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
   harriers:   [0xa0aec8, 0x4a4a52, 1.45, 0xc8d0e4, 1.3, [-20, 16, 10], 0x6a7790, 0x80889a, 40, 220, [0x3f4f6a, 0x9aa0b0, 0.1, 0, 0.8]],   /* a grey-blue damp dusk */
-  wembley:    [0xc4c8cc, 0x6a6a6a, 1.25, 0xe0e2e4, 1.1, [-10, 34, 12], 0x9ea4aa, 0xb4b8bc, 60, 300, [0x808892, 0xc4c8cc, 0, 0, 1]],   /* a heavy grey sky and a wet track */
+  wembley:    [0xdde4ec, 0x7a7a78, 1.5, 0xfff2dc, 1.9, [-26, 22, 10], 0xb4c0cc, 0xcfd8e0, 70, 340, [0x8d9fb4, 0xe2e8ee, 0, 0.08, 1]],   /* a heavy silver sky with the light low across a wet, shining track (the heavy sky and wet cinders are sourced; how the light falls is the picture's) */
   illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
   fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
   eskilstuna: [0xf0e4ec, 0x8a8478, 1.5, 0xffc4b0, 2.1, [-34, 8, 6], 0xd8b8c0, 0xdcc8cc, 60, 330, [0x7a86b0, 0xf0c0c0, 0, 0.2, 0.9]],   /* a soft silver-pink evening */

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { groundTex } from '../../../engine/ground.js';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { windCloth } from '../../../engine/cloth-wind.js';
+import { makeCrowd } from '../../../engine/crowd.js';
 import { makeTree } from '../../../engine/flora.js';
 const T = (kind, extra = {}) => (h, seed) => makeTree({ kind, h, seed, ...extra });   /* a tree maker for scatterTrees: (height, seed) */
 const mangoTree = T('mango'), cottonTree = T('cotton'), palm = T('palm'), planeTree = T('plane'), plainTree = T('broad'), bareTree = T('broad', { bare: true }), bush = (h, seed) => makeTree({ kind: 'bush', h: 1.2, seed });
@@ -44,7 +45,7 @@ export function bowl(root, o) {
   const g = new THREE.Group(); root.add(g); const k = mk(g), { box } = k, r = rngOf(o.seed || 5);
   const HX = o.HX || 26, RI = o.RI || 11, RO = o.RO || 18;
   const out = new THREE.Mesh(new THREE.PlaneGeometry(500, 400), solid(o.outside || 0x403f3b, 1, { map: groundTex('gravel', [70, 50], o.outsideRGB || [96, 94, 88]) })); out.rotation.x = -Math.PI / 2; out.position.y = -0.02; out.receiveShadow = true; g.add(out);
-  const track = solid(0xffffff, 1, { map: groundTex(o.track.kind || 'dirt', [14, 6], o.track.rgb, { ruts: false }) });
+  const track = solid(0xffffff, o.track.rough ?? 1, { map: groundTex(o.track.kind || 'dirt', [14, 6], o.track.rgb, { ruts: false }) });   /* rough: wet cinders shine (Wembley) */
   g.add(flat(stadiumShape(HX, RO), stadiumShape(HX, RI), track, 0.01));
   g.add(flat(stadiumShape(HX, RI), null, solid(0xffffff, 1, { map: groundTex('grass', [16, 6], o.grass || [74, 132, 66]) }), 0.012));
   const line = solid(0xf2ede0, 1);
@@ -65,22 +66,19 @@ export function bowl(root, o) {
       for (let j = 0; j < cnt; j++) { if (r() > (o.crowd?.fill ?? 0.9) - n * 0.004) continue; const lx = (n + 0.5) * ROW, lz = (j - cnt / 2) * 0.62 + 0.3, lw = (n + 1) * RISE;
         seats.push([sd.x + lx * cos + lz * sin, lw, sd.z - lx * sin + lz * cos, sd.ry, n]); } }
   }
-  /* the crowd: bodies and heads in two instanced meshes (two draws for thousands of people) */
-  const cols = (o.crowd?.cols || [0x2d2a30, 0x3a3f4a, 0x5a4a40, 0x44505a, 0x6a6258]).map((c) => new THREE.Color(c)), skins = [0x8a5a3c, 0xb98a68, 0xd9ad8a, 0xe8c4a2, 0x6a4430].map((c) => new THREE.Color(c));
-  const bGeo = new THREE.BoxGeometry(0.4, 0.52, 0.26); bGeo.translate(0, 0.44, 0); const hGeo = new THREE.OctahedronGeometry(0.115, 0); hGeo.translate(0, 0.98, 0);
-  const bodies = new THREE.InstancedMesh(bGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), seats.length), heads = new THREE.InstancedMesh(hGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), seats.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(1, 1, 1);
-  seats.forEach((s, i) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s[3] - Math.PI / 2 + Math.PI); M.compose(V.set(s[0], s[1], s[2]), Q, SC.set(1, 0.9 + r() * 0.2, 1)); bodies.setMatrixAt(i, M); heads.setMatrixAt(i, M); bodies.setColorAt(i, cols[(r() * cols.length) | 0]); heads.setColorAt(i, skins[(r() * skins.length) | 0]); });
-  bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true; g.add(bodies, heads);
+  /* the crowd: small people (engine/crowd.js: torso, head, hair or cap, some with raised arms that sway), four instanced draws for thousands */
+  const crowd = makeCrowd(seats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]), { rng: r, cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
+  g.add(...crowd.meshes);
   /* a low wall with a rail in front of each bank, so the player never walks into the stand */
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
-  const crowdOf = { bodies, heads };
+  const crowdOf = crowd;
   const extra = o.extras ? o.extras(g, k, { HX, RI, RO, off, back: HX + RO + 1.3 + STEPS * ROW, rngOf }) || {} : {};
   return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, ...extra });
 }
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
-export const buildWembley = (root) => bowl(root, { seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40] },
-  stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x4c4c58, 0x5a5a66, 0x6e6e7a, 0x7c7468, 0x5c626c, 0x8a8a92], fill: 0.97 }, sideLen: 100, endLen: 34,
+export const buildWembley = (root) => bowl(root, { seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40], rough: 0.42 },
+  stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x4c4c58, 0x5a5a66, 0x6e6e7a, 0x7c7468, 0x5c626c, 0x8a8a92, 0x3a3f4a, 0x5a4a40, 0xcfc8b8, 0xb8b0a0, 0x9aa8b6, 0x6a5a48, 0xd8d4ca, 0x7a8a9a], fill: 0.97, caps: 0.4, cheer: 0.1, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xb98a68], hair: [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0xa8a8a4, 0xc8c8c4] }, sideLen: 100, endLen: 34,
   extras(g, k, { back }) {   /* the two towers at the east end, with the arch between them: the shape everyone knows (photographs still to be read) */
     const sand = buildingMat('render', { tint: 0xc8bba2 }), ex = back + 5;
     for (const dz of [-8.5, 8.5]) { const t = k.box(6.5, 30, 6.5, ex, 15, dz, sand); t.geometry = worldUV(t.geometry, 3); k.box(8, 1.2, 8, ex, 30.6, dz, solid(0x9c9482)); k.cyl(0, 3.3, 3.4, ex, 32.9, dz, solid(0x77705f, 0.8), g, 8); k.wall(ex - 3.5, dz - 3.5, ex + 3.5, dz + 3.5); }
@@ -91,7 +89,7 @@ export const buildWembley = (root) => bowl(root, { seed: 48, HX: 28, RI: 11, RO:
 
 /* ---- Helsinki Olympic Stadium, 27 July 1952: a low white bowl and a tall slim tower (72.71 m in life; 1:1 here) ---- */
 export const buildHelsinki = (root) => bowl(root, { seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
-  stand: { col: 0xf1eee6, steps: 11, rise: 0.46, mainSteps: 12 }, crowd: { cols: [0xe9e4d6, 0xd9cfae, 0x7a8aa0, 0xb9564a, 0x4d6a8a, 0xf0efe8], fill: 0.97 }, sideLen: 96, endLen: 32,
+  stand: { col: 0xf1eee6, steps: 11, rise: 0.46, mainSteps: 12 }, crowd: { cols: [0xe9e4d6, 0xd9cfae, 0x7a8aa0, 0xb9564a, 0x4d6a8a, 0xf0efe8], fill: 0.97, caps: 0.05, cheer: 0.2, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xefcfb0], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0x3a281a, 0xa8a8a4, 0xe0d0a0] }, sideLen: 96, endLen: 32,
   extras(g, k, { RO, off, back }) {
     const white = buildingMat('render', { tint: 0xf4f1ea }), tx = back + 6;
     const shaft = k.box(4.6, 72.71, 4.6, tx, 36.35, -6, white); shaft.geometry = worldUV(shaft.geometry, 4);   /* the tower: a tall, slim, plain shaft */
@@ -107,7 +105,7 @@ export const buildHelsinki = (root) => bowl(root, { seed: 52, HX: 27, RI: 11, RO
 
 /* ---- the National Stadium, Kingston, in daylight today: green, black and gold, a Champs crowd ---- */
 export const buildKingston = (root) => bowl(root, { seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
-  stand: { col: 0xd7d2c3, steps: 12, rise: 0.5 }, crowd: { cols: [0x1b9a3a, 0xfed100, 0x1a1a1a, 0xffffff, 0x2a8a4a, 0xf0b23a, 0xc2412a], fill: 0.97 },
+  stand: { col: 0xd7d2c3, steps: 12, rise: 0.5 }, crowd: { cols: [0x1b9a3a, 0xfed100, 0x1a1a1a, 0xffffff, 0x2a8a4a, 0xf0b23a, 0xc2412a], fill: 0.97, cheer: 0.3, skins: [0x8a5a3c, 0x6a4430, 0xa06a48, 0x5a3a28, 0xb98a68, 0x7a4e34], hair: [0x15110e, 0x15110e, 0x241810, 0x3a281a] },
   extras(g, k, { RO }) {   /* flags of the day, and a flag staff on the field; the real stadium's drawings are still to be read (docs/games/independence.md) */
     const flags = [];
     for (let i = -6; i <= 6; i++) { const f = flagCloth(i % 2 ? '#1b9a3a' : '#1a1a1a', '#fed100', 1.5); pole(g, i * 9, RO + 0.65, 7.2, f); flags.push(f); }
