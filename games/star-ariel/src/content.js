@@ -16,11 +16,11 @@ export const GAME = {
   ],
 };
 export const CHAPTERS = [
-  { id: "monday", name: "A Monday at the airport", year: "17 January 1949", first: 8, last: 15, place: "apron", caption: "Palisadoes airport, Kingston · Monday 17 January 1949", intro: "Aunt Cora is flying home today. The whole family goes to meet her." },
+  { id: "monday", name: "A Monday at the airport", year: "17 January 1949", first: 8, last: 15, place: "apron", caption: "Palisadoes airport, Kingston · Monday 17 January 1949", intro: "Nine long years, and Aunt Cora is finally coming home." },
   { id: "message", name: "The last message", year: "17 January 1949", first: 20, last: 27, place: "office", caption: "The radio room, Palisadoes · a little before ten", intro: "Dad takes you to the radio room. The airliner talks to Kingston here." },
   { id: "overdue", name: "Overdue", year: "17 January 1949", first: 30, last: 34, place: "apron", caption: "Palisadoes airport · Monday afternoon", intro: "Ten past two comes, and goes. The sky stays empty." },
   { id: "search", name: "The search", year: "17 to 23 January 1949", first: 40, last: 47, place: "office", caption: "The radio room · Monday evening and after", intro: "Now Kingston calls her. Then ships and planes begin to look." },
-  { id: "report", name: "The report", year: "December 1949", first: 50, last: 54, place: "office", caption: "The radio room · December 1949", intro: "Months pass. A printed report comes from London." },
+  { id: "report", name: "The report", year: "December 1949", first: 50, last: 54, place: "office", caption: "The radio room · December 1949", intro: "Months pass. The radio room waits for news." },
   { id: "today", name: "Palisadoes today", year: "Today", first: 60, last: 68, place: "seawall", caption: "The sea wall at Palisadoes · today", intro: "You are old now. Your granddaughter Tanya walks with you." },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
@@ -34,25 +34,24 @@ export const SIGNALS = [
 ];
 const L = (who, text) => ({ who, text });
 export const TALK = {
-  10: { mum: [L("Mum", "Daphne, hold my hand. Aunt Cora comes home today."), L("You", "How long has she been away?"), L("Mum", "Nine long years. She will want flowers."), L("You", "I will fetch some from the stall."), L("Mum", "Good girl. Lay them on the bench by me.")] },
-  12: { dad: [L("Dad", "Fine flowers. Now come and see a Tudor close up."), L("You", "Is Aunt Cora's airliner like that one?"), L("Dad", "The same kind. Four engines and a big tail."), L("Dad", "Look at an engine. Mind the fence.")] },
-  15: { sinclair: [L("Mr Sinclair", "Good morning, Daphne. Are those for your aunt?"), L("You", "Is her airliner coming?"), L("Mr Sinclair", "Star Ariel left Bermuda at twenty to nine."), L("Mr Sinclair", "She is due here at ten past two."), L("Mr Sinclair", "Go to the radio room. Mr Lawson will show you.")] },
+  10: { mum: [L("Mum", "Daphne, hold my hand. Today I get my sister back."), L("You", "What is Aunt Cora like?"), L("Mum", "Loud. Always late. Always laughing. She will want flowers."), L("You", "I will fetch some from the stall."), L("Mum", "Good girl. Lay them on the bench by me.")] },
+  12: { dad: [L("Dad", "Fine flowers. Now come and see a Tudor close up."), L("You", "Is Aunt Cora's airliner like that one?"), L("Dad", "The same kind. Wait till you hear them roar."), L("Dad", "Look at an engine. Mind the fence.")] },
+  15: { sinclair: [L("Mr Sinclair", "Morning, Daphne. Want to hear her airliner talk?"), L("You", "Can I?"), L("Mr Sinclair", "Go to the radio room. Mr Lawson will show you.")] },
   20: { lawson: [L("Mr Lawson", "Come in, Daphne. Shh. We listen to the sky."), L("Mr Lawson", "Star Ariel talks to us in dots and dashes."), L("You", "Can you read them?"), L("Mr Lawson", "Yes. I write them down in words. See the log?")] },
   23: { dad: [L("Dad", "Soon she will change to our own radio."), L("Dad", "Ours is called M R X. Listen.")] },
   26: { lawson: [L("Mr Lawson", "Nothing on M R X. Nothing at all."), L("You", "Is something wrong?"), L("Mr Lawson", "Radios crackle and fade. It happens."), L("Mr Lawson", "We will keep listening.")] },
   27: { dad: [L("Dad", "Go and wait with Mum. I will call you."), L("You", "She will come, Dad. Won't she?"), L("Dad", "Airliners are late sometimes. Go on, now.")] },
   30: { mum: [L("Mum", "Ten past two, and no airliner."), L("You", "Maybe the wind is against her."), L("Mum", "Yes. That must be it."), L("Mum", "Look. The flowers are drooping already.")] },
-  33: { sinclair: [L("Mr Sinclair", "We have heard nothing since this morning."), L("Mr Sinclair", "An airliner left Nassau to look along her route."), L("You", "Will it find her?"), L("Mr Sinclair", "We hope so. I am sorry, Daphne.")] },
+  33: { sinclair: [L("Mr Sinclair", "Bermuda says she changed to our radio."), L("Mr Sinclair", "We never heard her. Each of us thought the other had her."), L("You", "Will they find her?"), L("Mr Sinclair", "We hope so. I am sorry, Daphne.")] },
   34: { dad: [L("Dad", "It is getting late. Mum will stay a while."), L("Dad", "Come. We will go and ask Mr Lawson.")] },
   40: { lawson: [L("Mr Lawson", "It is late, and still nothing. Now I call her."), L("Mr Lawson", "Star Ariel, Star Ariel. Kingston calling."), L("Mr Lawson", "I try every frequency I have."), L("You", "Will she hear you?"), L("Mr Lawson", "I hope so, Daphne. I hope so.")] },
-  46: { dad: [L("Dad", "The ships and planes looked for six days."), L("Dad", "They flew over a million miles."), L("You", "And they found her?"), L("Dad", "No. Not a plank. Not a drop of oil.")] },
   47: { mum: [L("Mum", "I keep thinking she is only late."), L("Mum", "Aunt Cora was always late. Always."), L("Mum", "I pressed one flower in a book.")] },
   50: { sinclair: [L("Mr Sinclair", "Daphne, the report has come from London."), L("Mr Sinclair", "It is about Star Ariel. Read it, if you like."), L("Mr Sinclair", "It is short. It does not say why.")] },
-  52: { lawson: [L("Mr Lawson", "Bermuda told her to change to our radio."), L("Mr Lawson", "Each of us thought the other had her."), L("You", "Would it have changed anything?"), L("Mr Lawson", "Nobody can say. But the search began late.")] },
-  53: { dad: [L("Dad", "The airline will not carry passengers in Tudors again."), L("Dad", "No one found a fault. No one found a cause."), L("You", "So nobody knows?"), L("Dad", "Nobody knows, Daphne. That is the hard part.")] },
-  54: { mum: [L("Mum", "Come here, Daphne. Sit with me."), L("Mum", "Aunt Cora is gone. We cannot say where."), L("Mum", "But we can remember her. That we can do.")] },
-  60: { tanya: [L("Tanya", "Gran, you have been quiet a long time."), L("You", "I am remembering a Monday, Tanya."), L("Tanya", "Which Monday?"), L("You", "In January 1949. I was ten."), L("Tanya", "The airliner that never came?"), L("You", "Yes. Lay these flowers on the wall for me.")] },
-  63: { tanya: [L("Tanya", "People have ideas, Gran. I read them online."), L("Tanya", "A fire in the cabin heater. Maybe."), L("Tanya", "One man said a bomb. Nothing proved it."), L("Tanya", "Some say the Bermuda Triangle."), L("You", "Ideas are not answers, Tanya."), L("You", "Nobody knows what happened.")] },
+  52: { lawson: [L("Mr Lawson", "Hours passed before anyone began to look."), L("You", "Would it have changed anything?"), L("Mr Lawson", "Nobody can say. I still wonder.")] },
+  53: { dad: [L("Dad", "The airline will not carry passengers in Tudors again."), L("You", "Did they find a fault?"), L("Dad", "No. That is the hard part, Daphne.")] },
+  54: { mum: [L("Mum", "Come here, Daphne. Stand with me."), L("Mum", "Aunt Cora is gone. We cannot say where."), L("Mum", "But we can remember her. That we can do.")] },
+  60: { tanya: [L("Tanya", "Gran, you have been quiet a long time."), L("You", "I am remembering a Monday in 1949. I was ten."), L("Tanya", "The airliner that never came?"), L("You", "Yes. Lay these flowers on the wall for me.")] },
+  63: { tanya: [L("Tanya", "Online they say a fire, a bomb, the Bermuda Triangle."), L("You", "Ideas are not answers, Tanya."), L("Tanya", "So what do we really know, Gran?")] },
   66: { tanya: [L("Tanya", "I will tell it at school. All of it."), L("You", "Tell what we know. Say what we do not."), L("Tanya", "That nobody knows?"), L("You", "That is part of the true story.")] },
 };
 export const FLAVOUR = {
@@ -133,7 +132,7 @@ export const FILMS = {
   morning: {
     place: "apron", next: 10, journal: "airport", title: "A Monday at the airport",
     read: ["It is Monday 17 January 1949. Palisadoes airport is bright and breezy.", "Aunt Cora is flying home. Her airliner left Bermuda this morning."],
-    captions: [[0.5, "Monday, 17 January 1949. Palisadoes airport, Kingston.", "morning-0_5"], [6, "A Tudor airliner stands on the apron.", "morning-6"], [12, "Aunt Cora is flying home today.", "morning-12"], [18, "Her airliner left Bermuda this morning. Mum could not wait at home.", "morning-18"]],
+    captions: [[0.5, "Monday, 17 January 1949. Palisadoes airport, Kingston.", "morning-0_5"], [6, "A Tudor airliner stands on the apron.", "morning-6"], [12, "Aunt Cora is Mum's little sister.", "morning-12"], [18, "Her airliner left Bermuda this morning. Mum could not wait at home.", "morning-18"]],
     shots: [{ t: 0, p: [36, 9, 28], look: [4, 2, -6] }, { t: 7, p: [24, 3.4, 20], look: [8, 2, -4] }, { t: 13, p: [14, 2.2, 16.5], look: [8, 2, -4] }, { t: 19, p: [9, 1.9, 17], look: [5.2, 1.3, 13.3] }, { t: 23, p: [8, 1.8, 16.4], look: [5.2, 1.3, 13.3] }],
     fov: [[0, 54], [7, 48], [13, 44], [19, 40], [23, 42]],
     acts: [],
@@ -144,7 +143,7 @@ export const FILMS = {
   flight: {
     place: "sky", next: 26, journal: "log", title: "The last messages",
     read: ["Star Ariel flies high over the sea, in good light, with twenty people aboard.", "Her last message says she is changing to Kingston's radio. Kingston hears nothing. The film shows no more."],
-    captions: [[0.5, "Monday morning. Star Ariel flies from Bermuda to Kingston.", "flight-0_5"], [6, "She flies high, in good light, at eighteen thousand feet.", "flight-6"], [12, "From the log: I AM FLYING IN GOOD VISIBILITY AT 18,000 FT.", "flight-12"], [19, "WILL YOU ACCEPT CONTROL?", "flight-19"], [26, "At 9.42: I WAS OVER 30° N AT 9:37 I AM CHANGING FREQUENCY TO MRX.", "flight-26"], [34, "Kingston listens on MRX. Nothing comes.", "flight-34"], [40, "No one hears her again.", "flight-40"]],
+    captions: [[0.5, "Monday morning. Star Ariel flies from Bermuda to Kingston.", "flight-0_5"], [12, "From the log: I AM FLYING IN GOOD VISIBILITY AT 18,000 FT. WILL YOU ACCEPT CONTROL?", "flight-12"], [26, "At 9.42: I WAS OVER 30° N AT 9:37 I AM CHANGING FREQUENCY TO MRX.", "flight-26"], [34, "Minutes pass in the radio room.", "flight-34"], [40, "No one hears her again.", "flight-40"]],
     shots: [{ t: 0, p: [-80, 7, 30], look: [-30, 1, 0] }, { t: 10, p: [-30, 5, 22], look: [30, 1, 0] }, { t: 20, p: [10, 4, 17], look: [100, 2, 0] }, { t: 30, p: [40, 3, 13], look: [180, 3, 0] }, { t: 40, p: [60, 2, 9], look: [270, 4, 0] }, { t: 46, p: [70, 2, 7], look: [300, 5, 0] }],
     fov: [[0, 54], [10, 46], [20, 40], [30, 34], [40, 30], [46, 30]],
     acts: [],
@@ -155,7 +154,7 @@ export const FILMS = {
   search: {
     place: "sea", next: 45, journal: "search", title: "The search",
     read: ["Planes and ships looked on the sea for six days. The United States Navy joined in.", "They flew more than a million miles. They found no wreck and no oil."],
-    captions: [[0.5, "That afternoon an airliner left Nassau to look along the route.", "search-0_5"], [7, "Next day, ships and aircraft joined, many from the United States.", "search-7"], [14, "By 19 January the search covered 55,000 square miles.", "search-14"], [21, "They looked for six days.", "search-21"], [28, "Aircraft flew more than a million miles.", "search-28"], [35, "On 23 January the search ended. They found nothing at all.", "search-35"], [41, "No wreck. No oil. No answer.", "search-41"]],
+    captions: [[0.5, "That afternoon an airliner left Nassau to look along the route.", "search-0_5"], [7, "Next day, ships and aircraft joined, many from the United States.", "search-7"], [14, "By 19 January the search covered 55,000 square miles.", "search-14"], [21, "Six days of looking. More than a million miles flown.", "search-21"], [35, "On 23 January the search ended.", "search-35"], [41, "No wreck. No oil. No answer.", "search-41"]],
     shots: [{ t: 0, p: [-90, 40, 96], look: [-40, 44, 0] }, { t: 12, p: [-40, 42, 98], look: [0, 46, 0] }, { t: 24, p: [10, 44, 100], look: [40, 46, 0] }, { t: 34, p: [50, 40, 100], look: [80, 36, 0] }, { t: 42, p: [70, 36, 100], look: [100, 10, -60] }, { t: 48, p: [80, 28, 100], look: [100, 0, -120] }],
     fov: [[0, 52], [12, 50], [24, 48], [34, 52], [42, 56], [48, 60]],
     acts: [],
@@ -166,8 +165,8 @@ export const FILMS = {
   end: {
     place: "seawall", next: 66, journal: "unknown", title: "Palisadoes, today",
     read: ["It is dusk at Palisadoes. Star Ariel left Bermuda in 1949 with twenty people aboard.", "She was never found. The report said the cause is unknown."],
-    captions: [[0.5, "Palisadoes, today.", "end-0_5"], [5, "Star Ariel left Bermuda at 8.41 on 17 January 1949.", "end-5"], [12, "Twenty people were aboard. She was never found.", "end-12"], [19, "The report said the cause is unknown.", "end-19"], [26, "No one knows what happened after 9.42.", "end-26"], [33, "The people in this story are made up. The twenty on Star Ariel were real.", "end-33"]],
-    shots: [{ t: 0, p: [-8, 1.8, 7], look: [2, 1.2, -12] }, { t: 8, p: [-3, 1.5, 3.5], look: [4, 1.0, -20] }, { t: 18, p: [2, 1.4, 1.0], look: [6, 1.2, -40] }, { t: 28, p: [3, 1.8, 0.0], look: [8, 3.0, -80] }, { t: 36, p: [3, 3.0, 1.0], look: [8, 5.0, -120] }, { t: 40, p: [3, 5.5, 2.0], look: [8, 6.0, -140] }],
+    captions: [[0.5, "Palisadoes, today.", "end-0_5"], [5, "Star Ariel left Bermuda at 8.41 on 17 January 1949.", "end-5"], [12, "Twenty people were aboard. She was never found.", "end-12"], [19, "The report said the cause is unknown.", "end-19"], [26, "A routine message. Then silence.", "end-26"], [33, "The people in this story are made up. The twenty on Star Ariel were real.", "end-33"]],
+    shots: [{ t: 0, p: [-8, 1.8, 7], look: [2, 1.2, -12] }, { t: 8, p: [-3, 1.5, 3.5], look: [4, 1.0, -20] }, { t: 18, p: [2, 1.4, 1.0], look: [6, 1.2, -40] }, { t: 28, p: [3, 1.8, 0.0], look: [8, 2.4, -80] }, { t: 36, p: [3, 2.6, 1.0], look: [8, 3.0, -120] }, { t: 40, p: [3, 3.4, 2.0], look: [8, 3.4, -140] }],
     fov: [[0, 54], [8, 50], [18, 46], [28, 48], [36, 54], [40, 58]],
     acts: [],
     sounds: [[0.3, "begin"], [5, "gull"], [19, "bell"]],
