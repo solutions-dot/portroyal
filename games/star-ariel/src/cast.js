@@ -7,13 +7,13 @@
    hat: the one hat a body shows (HATS lists what it carries); hide: garments left off; tint: garment colours (hex). */
 export const HATS = { man_work: ["Hat", "Cap"], man_suit: ["Hat", "TopHat", "Cap"], man_shirt: ["Hat", "Cap"], man_elder: ["Cap", "Hat"], woman57: ["Hat", "Cap"], woman_elder: ["Hat", "Wrap"], elderman2025: ["Cap", "Hat"] };
 const KID = { girl_small: 0.66 };
-const L = (base, sex, who, idle, tint, o = {}) => ({ base, sex, who, idle, tint, ...(KID[base] ? { scale: KID[base] } : {}), ...o });
+const person = (base, sex, who, idle, tint, o = {}) => ({ base, sex, who, idle, tint, ...(KID[base] ? { scale: KID[base] } : {}), ...o });
 const SHOES = 0x15110e;
 export const CAST = {
-  mum: L("woman57", "f", "Mum", "Idle", { Shirt: 0xf2eee0, Skirt: 0x3a6a8a, Belt: 0x2a3a50, Hat: 0xe8dcc0, Shoes: 0x2a2018 }, { hat: "Hat" }),
-  dad: L("man_shirt", "m", "Dad", "IdleM", { Shirt: 0xe6e0cc, Breeches: 0x4a4a3a, Waistcoat: 0x4a3a2a, Hat: 0xcdb372, Shoes: 0x2a2018 }, { hat: "Hat", hide: ["Tie"] }),
-  sinclair: L("man_suit", "m", "Mr Sinclair", "IdleM", { Shirt: 0xf4f0e6, Jacket: 0x3a4250, Waistcoat: 0x3a4250, Breeches: 0x3a4250, Tie: 0x7a2a2a, Hat: 0xd8d0b8, Shoes: SHOES }, { hat: "Hat" }),
-  lawson: L("man_shirt", "m", "Mr Lawson", "IdleM", { Shirt: 0xf4f0e4, Breeches: 0x3a3a40, Waistcoat: 0x5a4a3a, Tie: 0x2a3a5a, Shoes: SHOES }, { hat: false }),
+  mum: person("woman57", "f", "Mum", "Idle", { Shirt: 0xf2eee0, Skirt: 0x3a6a8a, Belt: 0x2a3a50, Hat: 0xe8dcc0, Shoes: 0x2a2018 }, { hat: "Hat" }),
+  dad: person("man_shirt", "m", "Dad", "IdleM", { Shirt: 0xe6e0cc, Breeches: 0x4a4a3a, Waistcoat: 0x4a3a2a, Hat: 0xcdb372, Shoes: 0x2a2018 }, { hat: "Hat", hide: ["Tie"] }),
+  sinclair: person("man_suit", "m", "Mr Sinclair", "IdleM", { Shirt: 0xf4f0e6, Jacket: 0x3a4250, Waistcoat: 0x3a4250, Breeches: 0x3a4250, Tie: 0x7a2a2a, Hat: 0xd8d0b8, Shoes: SHOES }, { hat: "Hat" }),
+  lawson: person("man_shirt", "m", "Mr Lawson", "IdleM", { Shirt: 0xf4f0e4, Breeches: 0x3a3a40, Waistcoat: 0x5a4a3a, Tie: 0x2a3a5a, Shoes: SHOES }, { hat: false }),
   /* Tanya is a girl of today: Golden Table's modern teenage body (Rose Hall, 2018), not a 1950s dress. She is built larger than the child bodies, so she is scaled down as Shanice is there. */
   tanya: { base: "rh_cousin", sex: "f", who: "Tanya", idle: "Idle", scale: 1 / 1.26 },
 };

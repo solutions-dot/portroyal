@@ -12,7 +12,7 @@ import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/star-ariel/", import.meta.url).pathname;
 export const V = {
   "Mum": ["94c16693-c1c0-4321-a4bb-70a41729cd0d", 0.9], "Dad": ["0a97a9a1-2320-40a8-a867-7925ca0d48d2", 0.95],
-  "Mr Sinclair": ["446ff704-529c-4aea-893d-5c8990a6bc14", 0.96], "Mr Lawson": ["0a97a9a1-2320-40a8-a867-7925ca0d48d2", 0.9],
+  "Mr Sinclair": ["446ff704-529c-4aea-893d-5c8990a6bc14", 0.96], "Mr Lawson": ["e10a81c4-f597-4382-a675-5cb5d5db7170", 0.9],
   "Tanya": ["dad7a35f-9f07-4f22-9834-5be3db014d36", 1.0],
 };
 export const NARRATOR = "06d22dff-4250-4f54-be10-a82700f8d924";

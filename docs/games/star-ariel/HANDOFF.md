@@ -39,22 +39,23 @@ The two radio messages are read by the Narrator, flat, never dramatic. `tools/au
 
 Film captions that run past the next one make the film wait (rule 17): `morning` 0.5 s (first caption, 6.0 s long, next at 6) and `flight` at 26 s (8.4 s long) by about half a second each. Nothing is cut off.
 
-**Characters are still not voiced.** `tools/audio/star-ariel-cast.mjs --list` prints the 69 character lines with a **proposed** voice map from the saved Cartesia voices other games use:
+**Characters are voiced** (owner, 9 December 2026: "do that"). The cast is chosen from the saved Cartesia voices other games use. `tools/audio/star-ariel-cast.mjs --write` makes `voice-cast.json` (69 lines); each was recorded with `text_to_speech` (mp3, 64 kbps, 44.1 kHz) and fetched with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`; the clips are balanced to -19 LUFS (`balance-dir.mjs`, "0 to change") and every line has a lip track (`tools/audio/lipsync.mjs star-ariel`, 69 of 69, made from the clip alone because Vosk is not set up here).
 
-| Person | Proposed voice | Why |
-|---|---|---|
-| Mum | "Mom" (as Miss Pearl) | Warm, a little tired. |
-| Dad | "Male generic" | Steady. |
-| Mr Sinclair | "Jr cat" | A calm, polite officer. |
-| Mr Lawson | "Male generic", slower | Quiet and careful, a listening man. |
-| Tanya | "Amira (young teenage girl)" | A modern teenager. |
+| Person | Voice (id starts) | Speed | Why |
+|---|---|---|---|
+| Mum | `94c16693` (Miss Pearl, Granny Ivy in other games) | 0.86 | Warm, a little tired. |
+| Dad | `0a97a9a1` (Mass Clarence, Uncle Aubrey) | 0.91 | Steady. |
+| Mr Sinclair | `446ff704` (Mr Dacres, Share clerk) | 0.92 | A calm, polite officer. |
+| Mr Lawson | `e10a81c4` (Mr Hines in Air Jamaica) | 0.86 | An older, quiet, careful listening man. He was first given Dad's voice; the two share the radio-room scene, so he now has his own. |
+| Tanya | `dad7a35f` (Shanice, Kayla, Tia) | 0.96 | A modern teenager. |
 
-Daphne ("You") is silent. When the owner agrees the cast: confirm or change the map, run `node tools/audio/star-ariel-cast.mjs --write`, record the `voice-cast.json` lines, fetch with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`, balance, make lip tracks (`tools/audio/lipsync.mjs`), and remove `star-ariel` from `CHARACTERS_PENDING` in `tests/voice-coverage.mjs`. Until then a talk is silent except for its text (the engine falls back on its own), and `voices/lips.json` is absent (404, harmless). Every line already goes through `createStoryVoice` (rule 18).
+Daphne ("You") is silent. The check was: every clip's length was compared with its text, and four clips at the ends of the batches (12, 13, 60, 68) were transcribed and matched their lines. **Nobody has listened to all 69**: a listen from the owner is still to do, above all for Mr Lawson's new voice and for how Tanya sounds beside Mum. `tests/voice-coverage.mjs` no longer exempts Star Ariel. To re-record a line: edit it, run `--write`, record the new line, fetch it and balance again.
 
 ## Open work
 
-- **The full official report has not been read, but Flight, 29 December 1949, p. 617, a printed summary of it, has** (read on archive.org; the game's "The report" journal page is attributed to it; see `notes/report.md` top). Kew has no file named Star Ariel. The 2 hours 28 minutes, "strange" and static lines are still Wikipedia's. Clock times are unresolved (see "Clocks" in `docs/games/star-ariel.md`). (Earlier:  about 25 sources tried, the report was not found online; what exists and where to look next is in `docs/games/star-ariel/notes/report.md`: Times Digital Archive 21 December 1949 p. 4, Flight 29 December 1949, Kew AVIA 5 and BT 217, Ottaway "Fly With the Stars"). All "the report found" lines come from Wikipedia's account. Read the report at source first (it is Report by Vernon Brown, Air Commodore, HMSO, 1949; its old web address is parked, so look in the National Archives, the Royal Aeronautical Society library or a BSAA historian) and fix `SOURCES.wiki`, the journal ("report", "silence") and the talks.
+- **The full official report has not been found, but Kusche (1975, pp. 173-178) prints long extracts of it, read 9 December 2026, and Flight and a Reuters wire summarise it** (rule 5 in `docs/games/star-ariel.md`; `notes/report.md`). The game now uses Kusche for Kingston's 1.52 PM first inquiry, the BSAA Kingston man's view and the "each thought the other had her" finding, and no longer uses Wikipedia's 2 hours 28 minutes. Mr Lawson's report talk was rewritten and its three lines re-recorded. Still second-hand: 6523 kc/s and the other listening stations (Wikipedia). Next: Oliver Stewart, Danger in the Air (1958, borrow on archive.org with the owner's login, `dangerinair0000oliv`); a library copy of M.C.A.P. 78 (Bodleian, British Library, CAA); retry Common Crawl for the dead PDF.
 - **No Jamaican press has been read** (9 December 2026: the Gleaner archive is paid and was not reachable; see `notes/kingston-1949.md` for the day-pass route and the Papers Past headlines to open by hand). Find the Gleaner for 18 to 25 January 1949 and say how Kingston heard.
+- **Second press pass (9 December 2026):** no Gleaner or Kingston-dated text exists in the free archives; the Internet Archive gave Reuters wires, Flight 27 January 1949 and the Colonial Reports (summary in `notes/kingston-1949.md` and `docs/games/star-ariel.md`, "What the press and official papers added"). Flight 27 January settles that 13.37 Greenwich was 09.37 in Bermuda, so the game's 9.42 is Bermuda time. **Open for the owner:** whether "due at ten past two" should read a Kingston clock (about ten past one); it was left as the radio message's own wording and would touch recorded voice lines.
 - **No passenger list**, and none is wanted. Keep it that way.
 - **The Aunt Cora question** (owner's decision): see rule 2 in `docs/games/star-ariel.md`.
 - **Stand-ins** (listed in `docs/games/star-ariel.md`): Palisadoes terminal (probably grander than the real 1949 field: the one late-1940s aerial photo shows no large terminal or tower), radio room, 1950s bodies for 1949. The Tudor's livery now follows a colour photograph of the sister ship Star Leopard (thin dark line, black letters, Union flag on the fin); G-AGRE herself has not been seen. The sea-wall people and Tanya are modern bodies on purpose.
