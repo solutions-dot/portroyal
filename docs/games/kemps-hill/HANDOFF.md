@@ -1,6 +1,6 @@
-# Kemp's Hill, 1694: handoff (9 December 2026, first build, nothing published)
+# Kemp's Hill, 1694: handoff (9 December 2026, first build, on the menu)
 
-Read `docs/games/kemps-hill.md` (design and the owner's decisions) and `docs/games/kemps-hill/record.md` (what the sources say) first. The game is `games/_kemps-hill/`. The `_` keeps it off the menu: do not move it, add a card or a badge without the owner's word.
+Read `docs/games/kemps-hill.md` (design and the owner's decisions) and `docs/games/kemps-hill/record.md` (what the sources say) first. The game is `games/kemps-hill/`. It went on the menu on 9 December 2026 at the owner's word ("Do these and the menu card etc"): card, picture `menu/kemps-hill.jpg` (the wall film at sunrise, rendered from the game), New badge with `data-new="2026-12-09"` (gone after a week, rule 23), Mature 13+ label and warning note, the title intro `site/kemps-hill-intro.mp3` (the Narrator, Cartesia `06d22dff-4250-4f54-be10-a82700f8d924`, speed 0.95, feeling serious, 21.5 s, -19.6 LUFS, joined with 600 ms gaps, not yet listened to by a person), `tools/checks/kemps-hill.json` for the lint, and an empty `site/voices/index.json` until voices exist. No trailer yet (`data-trailer` is not set).
 
 ## What exists
 
@@ -16,9 +16,9 @@ Read `docs/games/kemps-hill.md` (design and the owner's decisions) and `docs/gam
 1. **Character voices.** The owner said (9 December 2026) not to voice the characters yet, and never to use the "Buju" voice. The plan and the voice map are in `tools/audio/kemps-hill-cast.mjs` and `games/_kemps-hill/voice-cast.json`; the lines are in `record-todo.json`. Nothing is recorded. Narrator and card clips are also not recorded.
 2. The story-voice and controls tests (they skip `_` folders until the game leaves it).
 3. Rule 15, partly done: `node tools/review/full-check.mjs _kemps-hill tk_militia anims=...` was run (9 December 2026) and the body and clothes cells were looked at: collar 3 to 5 mm through the coat neck, as on Tacky, phone and crowd copies 0. The sheet tool does not know the rifle clips or the musket, so its RifleWalk and FireStand cells are plain standing poses; the musket poses were looked at in game frames instead (wall film at 13.6, 16 and 19 s). Still to do: a sheet that really holds the musket, and the other people (Kwasi, Ama, Mother Yaa, Jack, the watchman, Mr Hubbard, Major Lloyd, Colonel Sutton, the French sailor and the French captive) each looked at in the clips they play.
-4. Polish still open: the breastwork earth reads a little plain from far away; the loophole look is a bit unclear; the hill camp huts block the first view; the French ships could be built for this game and moved into `engine/` once a second game needs them.
+4. Polish done on 9 December 2026: the breastwork earth (earth photograph in metres, patches and bands, tufts, stones, spades), the loophole look (a dark board with a narrow slit, the French in brown coats nearer), the hill huts (the first view is clear). Still open: the French ships could be built for this game and moved into `engine/` once a second game needs them; look at the breastwork again from the shore in a Mature profile on a real phone.
 5. Journal pages need the "fictional" flags checked against `docs/games/kemps-hill.md` (Kwasi, Ama, Mother Yaa, Jack, the captive, the watchman) and each imagined line marked.
-6. Menu card, thumbnail, trailer, dated New badge (rule 23), Mature 13+ label: all at the owner's word only.
+6. A trailer for the card (`docs/PLATFORM.md`, "Trailers on the cards"), at the owner's word.
 
 ## Rules this game keeps
 

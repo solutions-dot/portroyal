@@ -43,6 +43,7 @@ const base = (id, bounds, start) => ({
   ground: () => 0,
 });
 /* a thing the story shows or hides by step: kept out of the merge (mergePlace), so hiding it works */
+const FALL_CLIP = "StumbleBack";   /* a man hit by a volley stumbles back and goes down, at a distance and without blood (Tacky's line, owner, 9 December 2026) */
 const dyn = (o) => (o.traverse((c) => (c.userData.noBatch = true)), o);
 function add(Q, o, x = 0, z = 0, y = 0, ry = 0) {
   o.position.set(x, y, z);
@@ -313,7 +314,7 @@ function runTrack(n, keys, t) {
   if (opt === "lie" || (opt === "fall" && t > a[0] + 1.2)) { lie(n, x, z, ry); return; }
   unlie(n);
   if (opt === "fall") {
-    if (!n.fallen) { n.fallen = true; n.ctl.cue("StumbleBack", true); }
+    if (!n.fallen) { n.fallen = true; n.ctl.cue(FALL_CLIP, true); }   /* a body animation cue, not a sound */
     n.x = x; n.z = z;
     n.m.position.set(x, 0, z);
     n.m.rotation.y = ry;

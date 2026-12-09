@@ -1,0 +1,8 @@
+{
+ "about": "Per-game settings for tools/lint_content.mjs and engine/checks.js (docs/TESTING.md, section 7). rule4Reviewed: StumbleBack is the clip a man hit by a volley uses in the attack and wall films (places.js, FALL_CLIP, stepPlace option 'fall'): he stumbles back and then lies still, seen from 8 m or more, with no blood, as Tacky's line allows (owner, 9 December 2026: fighting and falling men may be shown; no blood, no open wounds, no close view of a body). Reviewed by eye in the wall and attack film frames on 9 December 2026.",
+ "real": [],
+ "allowLong": [],
+ "rule4Reviewed": [
+  "StumbleBack"
+ ]
+}

@@ -1,4 +1,4 @@
-# Kemp's Hill, 1694 (`games/_kemps-hill/`, **first build started 9 December 2026, in the `_` folder so nothing publishes; not on the menu**)
+# Kemp's Hill, 1694 (`games/kemps-hill/`, **first playable build 9 December 2026; on the menu since 9 December 2026 at the owner's request, with a New badge for one week, no voices yet**)
 
 Asked for by the owner on 9 December 2026: "In 1694 a small group of local farmers, planters, militia and enslaved people helped block a much larger French invasion force led by Jean-Baptiste du Casse, turning a brick house into a makeshift stronghold ... this must be exciting, cinematic, and for more mature audiences, to show violence (but no blood)." This page is the treatment: what the record gives, what the story can be, and what the owner has to decide. **The record is in `docs/games/kemps-hill/record.md`: read it first.** The closest games are Tacky's War (a fight told by a fictional neutral young person; the widest Mature line) and Morant Bay.
 
@@ -113,11 +113,24 @@ Fork the shell of **`games/tacky/`** (data-driven: `cast.js`, `content.js`, `ste
 
 ## First build (9 December 2026)
 
-`games/_kemps-hill/` is forked from the Tacky shell (data-driven: `cast.js`, `content.js`, `steps.js`, `places.js`, the shared mover `stepPlace`, films, looks). Three places, not four: **`yard`** (Mr Hubbard's yard and brick house), **`shore`** (Carlisle Bay: the sea, the earth-and-stake breastwork, the river, the north road and the cotton tree) and **`hill`** (the lookout, the camp, the old cannon and the bay far below). Bodies are Tacky's `tk_*` as stand-ins (French as `tk_militia`, defenders as `tk_man2`, `tk_man3`, `tk_clerk`, `tk_overseer`); the French ships are the engine's schooner. All of this is on the stand-in list for `looks.md`. **Since then (9 December 2026):** the scenery was rebuilt so it is not Tacky's (real terrain from `engine/landscape.js`, dry-coast plants, a sugar works in the yard, a river mouth with mangroves, an anchored fleet), the French, the guards and the house men fire flintlock-style muskets from Tivoli's `ShootRifle` clip (`engine/firing.js`), the estate's list look has its desk and a cloth that slides away, scores for all ten films are made (`tools/audio/make-score.py`, palette `_kemps-hill`), and the place audit, held and layout tests report 0. Not yet done: character voices (the owner said to wait, and never to use the Buju voice), narrator and card voices, the autoplayer pass, the full character sheets (rule 15), the menu card and thumbnail, and any independent review. See `docs/games/kemps-hill/HANDOFF.md`.
+`games/kemps-hill/` (it began as `games/_kemps-hill/`, and left the `_` folder when it went on the menu) is forked from the Tacky shell (data-driven: `cast.js`, `content.js`, `steps.js`, `places.js`, the shared mover `stepPlace`, films, looks). Three places, not four: **`yard`** (Mr Hubbard's yard and brick house), **`shore`** (Carlisle Bay: the sea, the earth-and-stake breastwork, the river, the north road and the cotton tree) and **`hill`** (the lookout, the camp, the old cannon and the bay far below). Bodies are Tacky's `tk_*` as stand-ins (French as `tk_militia`, defenders as `tk_man2`, `tk_man3`, `tk_clerk`, `tk_overseer`); the French ships are the engine's schooner. All of this is on the stand-in list for `looks.md`. **Since then (9 December 2026):** the scenery was rebuilt so it is not Tacky's (real terrain from `engine/landscape.js`, dry-coast plants, a sugar works in the yard, a river mouth with mangroves, an anchored fleet), the French, the guards and the house men fire flintlock-style muskets from Tivoli's `ShootRifle` clip (`engine/firing.js`), the estate's list look has its desk and a cloth that slides away, scores for all ten films are made (`tools/audio/make-score.py`, palette `_kemps-hill`), and the place audit, held and layout tests report 0. Not yet done: character voices (the owner said to wait, and never to use the Buju voice), narrator and card voices, the autoplayer pass, the full character sheets (rule 15), the menu card and thumbnail, and any independent review. See `docs/games/kemps-hill/HANDOFF.md`.
 
 ## First build, when the owner says go
 
 1. Read what `record.md` lists next, above all Beeston's *Narrative* itself and the militia law.
 2. Write `docs/games/kemps-hill/script.md` (every line, goals, journal pages, the film captions) and `looks.md` (the register).
-3. Fork from `games/tacky/` into a folder that starts with `_` (`games/_kemps-hill/`) so nothing publishes, and build the shell, four places, six chapters, films and looks.
+3. Fork from `games/tacky/` into a folder that starts with `_` so nothing publishes (done: it was `games/_kemps-hill/`, now `games/kemps-hill/`), and build the shell, four places, six chapters, films and looks.
 4. Run every check, look at every film and look in frames, then bodies (rule 15), voices, scores, card, and only then the menu, at the owner's word.
+
+## Facts the journal states
+
+Every date and number the player reads is sourced in `docs/games/kemps-hill/record.md`. They are listed here so the content lint (`tools/lint_content.mjs`, which reads `docs/games/kemps-hill*.md`) finds them. Where two sources disagree the game gives both and does not choose.
+
+- **17 June 1694:** the French fleet appears; they land in the east at Cow Bay and burn estates as far as Port Morant for about a month (Beeston, in the Calendar of State Papers).
+- **2,000 and 200:** Benjamin Burton's deposition, sworn on 27 August 1694 (State Papers, item 1,341), says the French carried off 2,000 negroes and 200 white prisoners. His 2,000 is the east of the island, not Carlisle Bay. Cundall (1915), from Beeston, counts about 1,300 carried off in all. The two do not agree.
+- **3,000:** Captain Elliott's warning said Du Casse was coming with twenty ships and 3,000 men for the whole fleet. Beeston's landing figure at Carlisle Bay is 1,400 or 1,500 men.
+- **550 and 150:** Beeston says about 550 French were killed at Carlisle Bay; Père Labat says only 150. The game gives both.
+- **100:** the English side, 100 killed or wounded (Beeston). Also 50 sugar works destroyed.
+- **4,000:** a royal bounty of 4,000 pounds for the sufferers; Beeston would not account for it to the Assembly.
+- **1915:** Cundall's *Historic Jamaica* (1915) says "on the top of the hill are some old cannon"; the lookout commands the bay.
+- **1740:** Carlisle Fort was built the year after the invasion, and by 1740 it was in ruins.
