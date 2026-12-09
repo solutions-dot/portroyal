@@ -20,7 +20,7 @@ How to read the tags:
 | Departure Kindley Field 08:41, Mon 17 Jan 1949 | Date and "morning" confirmed by Hansard (PRIMARY). The 08:41 time is SECONDARY only (Wikipedia, a fan journal, Royal Gazette 2011, all copying one source). Time zone is not stated anywhere I read. |
 | 13 passengers and 7 crew | Confirmed by both Houses of Parliament on 19 Jan 1949 (PRIMARY). Time magazine, 14 Mar 1949, says "20 aboard". Early press counts differ (see table 2). |
 | Last message "I WAS OVER 30 N AT 9:37 I AM CHANGING FREQUENCY TO MRX" | Wording confirmed in three SECONDARY copies. The first message (departure, ETA, 18,000 ft) is also now recorded. Not checked against the report. |
-| ETA Kingston 14:10 | Same three copies say "2:10 P.M." Time zone not stated. |
+| ETA Kingston 14:10 | Same three copies say "2:10 P.M." Time zone not stated in the message. The Ed Coates collection remarks (read as a summary only, 9 December 2026) say Star Ariel "departed Kindley Field, Bermuda, at 08:41 local time", so the times are local ones. SECONDARY. |
 | Search abandoned 23 January | SECONDARY only (Wikipedia citing The Times, 24 Jan 1949). |
 | Report issued 21 December 1949 | SECONDARY only (Wikipedia citing The Times, 21 Dec 1949). **New:** a preliminary report from the Chief Inspector of Accidents already existed by 1 March 1949 (Hansard, PRIMARY). |
 | Cause unknown | Confirmed by the Minister in 1949 (PRIMARY) and by the Ministry's own yearly report (PRIMARY). |

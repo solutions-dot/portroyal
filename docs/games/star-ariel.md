@@ -34,7 +34,7 @@ Goals are one short sentence each and tasks are real (fetch flowers, read a log,
 | dad | Dad | Kendal `man_shirt` | Fictional. Works near the airport. |
 | sinclair | Mr Sinclair | Kendal `man_suit` | Fictional airport officer. Stands for no real person. |
 | lawson | Mr Lawson | Kendal `man_shirt` | Fictional radio man. Stands for no real person. |
-| tanya | Tanya | Kendal `girl` | Fictional granddaughter, in the last chapter only. |
+| tanya | Tanya | Golden Table `rh_cousin` | Fictional granddaughter, in the last chapter only, in modern clothes (moved off the Kendal 1957 `girl` on 9 December 2026). |
 
 The bodies are borrowed from Kendal 1957 because that is the nearest period set: Jamaica in the 1950s. 1949 clothes were close but not the same. This is on the **Stand-ins** list.
 
@@ -47,13 +47,13 @@ Each is built in code from the shared kit (`games/star-ariel/src/places.js`):
 - **sky / sea**: film-only places for the flight and the search, with the Tudor model.
 - **seawall**: the sea wall today. Palms, a bench, lamp posts.
 
-The Tudor is `games/star-ariel/src/tudor.js`. It is a general picture of the Avro Tudor IVB built from published sizes (26 m long, 36.6 m span, four Merlin engines, tailwheel undercarriage, bare metal with a blue cheat line). It is **not** a model of G-AGRE.
+The Tudor is `games/star-ariel/src/tudor.js`. It is a general picture of the Avro Tudor IVB built from published sizes (26 m long, 36.6 m span, four Merlin engines, tailwheel undercarriage, bare metal, a thin dark line along the windows, black letters and a Union flag on the fin, as the colour photograph of her sister ship Star Leopard G-AHNN shows). It is **not** a model of G-AGRE.
 
 ## Stand-ins (rule 3, listed as work to do)
 
-- **Palisadoes in 1949.** No photograph or plan of the terminal as it was in January 1949 has been found. The terminal is a general 1940s tropical airport building. The sign and the tower are generic.
+- **Palisadoes in 1949.** No photograph or plan of the passenger terminal as it was in January 1949 has been found. The one picture of the late 1940s that was looked at (an aerial photograph captioned "Palisadoes, C. late 1940s" by the Royal Navy Research Archive, the date the site's own estimate) shows two crossing paved runways, one large boxy hangar, a long low white-roofed building, rows of small pitched-roof huts and a tall mast, with **no large terminal block and no tall tower**. So the game's terminal and any tower are general pictures and probably **grander than the real 1949 field**. The 1961 terminal with its waving balcony (opened 27 July 1961) is a different building and must not be used as 1949 evidence. See `docs/games/star-ariel/notes/kingston-1949.md`.
 - **The radio room.** No picture of BSAA's Kingston radio room has been found. The room is a general 1940s radio office, built from what the Star Tiger report says BSAA radio did (it listened on 6523 kc/s and the station was called MRX).
-- **The Tudor's livery.** Bare metal and a blue band are from the BSAA descriptions. The exact colours and lettering of G-AGRE are not confirmed.
+- **The Tudor's livery.** Taken from photographs of sister ships, not of G-AGRE herself: polished metal, black "B.S.A.A." forward, black registration aft, a Union flag on the fin and a thin dark line along the windows (Star Leopard, colour photograph, seen 9 December 2026), with "STAR ARIEL" under "B.S.A.A." as probable from the Star Olivia photograph. No photograph of Star Ariel in her BSAA paint has been found (she wore it about two months). The earlier wide blue band and blue rudder were not supported and are gone.
 - **People's bodies and clothes** are Kendal 1957's. See above.
 - **The 1949 clocks, phone, key and receiver** are general period props.
 
@@ -62,16 +62,16 @@ The Tudor is `games/star-ariel/src/tudor.js`. It is a general picture of the Avr
 See `docs/games/star-ariel/sources.md` for the full list with READ and SEARCH ONLY tags. In short:
 
 - Read: Hansard (Commons and Lords, 19 January 1949; Lords, 1 March 1949), Wikipedia's article (it cites The Times and the report), the Ministry of Civil Aviation yearly report, the BSAA historians' fleet list, the Star Tiger report (how BSAA radio and navigation worked), the Parish Histories of Jamaica on Palisadoes.
-- **Not read: the official report** (Report by Vernon Brown, Air Commodore, HMSO, 1949). Its old web address is parked and no copy was found.
-- **Not found: any Jamaican newspaper of the time.** The Gleaner archive was not available.
+- **Not read: the official report** (Report by Vernon Brown, Air Commodore, HMSO, 1949). Its old web address is parked and no copy was found, after about 25 sources were tried on 9 December 2026 (list and the quotes that exist only second-hand in `docs/games/star-ariel/notes/report.md`). Its finding as Hansard, 1 March 1949, gives it for the first inquiry is read at source; the 2 hours 28 minutes Kingston finding and the radio-message wording are Wikipedia citing The Times and the report.
+- **Not found: any Jamaican newspaper of the time.** The Daily Gleaner archive is paid and was not reachable; Papers Past (New Zealand) lists 81 results for "Star Ariel" in 17 to 31 January 1949 but its pages were blocked. How to close this is in `notes/kingston-1949.md`.
 - **Not found: a passenger list.** The story does not need one.
 
 ## Open items
 
-1. Read the official report and replace Wikipedia's account in `SOURCES.wiki`, the journal ("report", "silence") and the two relevant talks.
-2. Find the Gleaner for 18 to 25 January 1949 and add how Kingston heard of it.
+1. (Searched 9 December 2026, not found; see `notes/report.md` for where to look next: Times Digital Archive 21 December 1949 p. 4, Flight 29 December 1949, Kew AVIA 5 and BT 217, Ottaway "Fly With the Stars".) Read the official report and replace Wikipedia's account in `SOURCES.wiki`, the journal ("report", "silence") and the two relevant talks.
+2. Find the Gleaner for 18 to 25 January 1949 (a US$9.95 day pass at gleaner.newspaperarchive.com, or the Gleaner library research service) and add how Kingston heard of it.
 3. Find a photograph or plan of Palisadoes in 1949 and the radio room, then rebuild the stand-ins.
-4. Check the Tudor IVB livery and G-AGRE's markings, then update `tudor.js`.
+4. Find a photograph of G-AGRE herself; the livery now follows the sister ship Star Leopard.
 5. **Voices** (owner, 9 December 2026, left for when they wake): see `docs/games/star-ariel/HANDOFF.md`, "Voices".
 6. Ask a historian of BSAA or a Kingston aviation archive to read the game before the New tag is removed.
 

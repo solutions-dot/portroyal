@@ -1,13 +1,13 @@
 /* The Avro Tudor IV of British South American Airways, drawn in code: a four-engined, pressurised airliner of 1948, built from the published sizes
    (the BSAA historians' table: span 120 ft = 36.6 m, length 85 ft 3 in = 26.0 m, height 20 ft 11 in = 6.4 m, fuselage 10 ft across, four Rolls-Royce
    Merlin engines, one fin, a tailwheel). Nothing about its looks is copied from a drawing of Star Ariel herself: this is a GENERAL PICTURE of a Tudor IV
-   in bare metal with a blue cheat line, the airline's letters and a row of round windows, as the one photograph of a sister ship (Star Olivia, 1949)
-   shows (docs/games/star-ariel.md, "Stand-ins"). Only the registration the sources give for Star Ariel, G-AGRE, is ever painted on it.
+   in bare metal with a thin dark line, black letters, a Union flag on the fin, the airline's letters and a row of round windows, as the photographs of sister ships (Star Olivia, 1949; Star Leopard, colour, seen 9 December 2026: polished metal, black "B.S.A.A." forward, black registration aft,
+   a Union flag on the fin, a thin dark line along the windows) show (docs/games/star-ariel.md, "Stand-ins"). Only the registration the sources give for Star Ariel, G-AGRE, is ever painted on it.
    Local axes: the nose points along +x, the left (port) side is -z, the wheels stand on y = 0 when the gear is down.
    tudor({ gear, name, reg }) returns a group; g.userData.props is the list of propeller groups (spun by spinProps), g.userData.gear the legs and wheels. */
 import * as THREE from "three";
 import { loftSkin } from "../../../engine/loft.js";
-import { cv, solid, grp, box, cyl, mesh } from "./gfx.js";
+import { cv, solid, grp, box, cyl, mesh, T as TEX } from "./gfx.js";
 
 const own = (c, r = 0.5, m = 0) => {
   const x = solid(c, r, m, {});
@@ -40,10 +40,9 @@ function bodyTexture(name, reg) {
       x.fillRect(Math.random() * W, Math.random() * H, 40 + Math.random() * 90, 2);
     }
     for (const u of [0.25, 0.75]) {
-      x.fillStyle = "#23418a";
-      x.fillRect(u * W - 30, 0, 9, H);
-      x.fillStyle = "#6a8ac0";
-      x.fillRect(u * W - 21, 0, 4, H);
+      /* a thin dark line along the windows, as the colour photograph of the sister ship Star Leopard shows (no wide band) */
+      x.fillStyle = "#2a3140";
+      x.fillRect(u * W - 26, 0, 4, H);
       x.fillStyle = "#18222a";
       for (let i = 0; i < 14; i++) {
         const py = (1 - (0.18 + i * 0.045)) * H;
@@ -51,7 +50,7 @@ function bodyTexture(name, reg) {
         x.arc(u * W - 4, py, 8, 0, 7);
         x.fill();
       }
-      x.fillStyle = "#23304a";
+      x.fillStyle = "#14161a";
       x.font = "bold 30px Arial, sans-serif";
       x.save();
       x.translate(u * W + 22, 0.9 * H);
@@ -165,8 +164,16 @@ export function tudor({ gear = true, name = "STAR ARIEL", reg = "G-AGRE" } = {})
   fin.position.set(-12.2, 0.7, -0.1);
   fin.userData.noGrain = true;
   body.add(fin);
-  const rudder = box(0.14, 2.8, 0.1, own(0x23418a, 0.5), -12.9, 2.1, 0, body);
-  rudder.userData.noGrain = true;
+  /* the Union flag on the fin, as the sister ship Star Leopard carries it; painted on the metal, so it does not blow */
+  if (name)
+    for (const sd of [1, -1]) {
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshStandardMaterial({ map: TEX.unionJack(), roughness: 0.6 }));
+      fl.position.set(-10.55, 2.0, sd * 0.102);
+      fl.rotation.y = sd > 0 ? 0 : Math.PI;
+      fl.userData.still = "painted on the fin";
+      fl.userData.noGrain = true;
+      body.add(fl);
+    }
   /* four engines on the wing's leading edge: the inner two 5.2 m, the outer two 10.4 m from the body */
   T.userData.props = [];
   T.userData.gear = [];

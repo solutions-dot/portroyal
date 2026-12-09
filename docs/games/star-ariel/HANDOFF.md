@@ -44,11 +44,11 @@ Daphne ("You") is silent. When the owner agrees the cast: confirm or change the 
 
 ## Open work
 
-- **The official report has not been read.** All "the report found" lines come from Wikipedia's account. Read the report at source first (it is Report by Vernon Brown, Air Commodore, HMSO, 1949; its old web address is parked, so look in the National Archives, the Royal Aeronautical Society library or a BSAA historian) and fix `SOURCES.wiki`, the journal ("report", "silence") and the talks.
-- **No Jamaican press has been read.** Find the Gleaner for 18 to 25 January 1949 and say how Kingston heard.
+- **The official report has not been read** (9 December 2026: about 25 sources tried, the report was not found online; what exists and where to look next is in `docs/games/star-ariel/notes/report.md`: Times Digital Archive 21 December 1949 p. 4, Flight 29 December 1949, Kew AVIA 5 and BT 217, Ottaway "Fly With the Stars"). All "the report found" lines come from Wikipedia's account. Read the report at source first (it is Report by Vernon Brown, Air Commodore, HMSO, 1949; its old web address is parked, so look in the National Archives, the Royal Aeronautical Society library or a BSAA historian) and fix `SOURCES.wiki`, the journal ("report", "silence") and the talks.
+- **No Jamaican press has been read** (9 December 2026: the Gleaner archive is paid and was not reachable; see `notes/kingston-1949.md` for the day-pass route and the Papers Past headlines to open by hand). Find the Gleaner for 18 to 25 January 1949 and say how Kingston heard.
 - **No passenger list**, and none is wanted. Keep it that way.
 - **The Aunt Cora question** (owner's decision): see rule 2 in `docs/games/star-ariel.md`.
-- **Stand-ins** (listed in `docs/games/star-ariel.md`): Palisadoes terminal, radio room, the Tudor's livery, 1950s bodies for 1949. Find a photograph or plan for each.
+- **Stand-ins** (listed in `docs/games/star-ariel.md`): Palisadoes terminal (probably grander than the real 1949 field: the one late-1940s aerial photo shows no large terminal or tower), radio room, 1950s bodies for 1949. The Tudor's livery now follows a colour photograph of the sister ship Star Leopard (thin dark line, black letters, Union flag on the fin); G-AGRE herself has not been seen. The sea-wall people and Tanya are modern bodies on purpose.
 - **A reviewer**: someone who knows BSAA, Tudor IVs or Kingston aviation should read the game before the New tag is lifted.
 - **Menu picture and trailer**: the menu card uses `menu/star-ariel.jpg` (a screenshot of the apron); there is no trailer yet.
 - Scores for the four films are made with `python3 tools/audio/make-score.py star-ariel` (calm, never a tune).

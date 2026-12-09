@@ -701,9 +701,9 @@ function seawall() {
   solid1(Q, lampPost(3.6, true), -12, 0.4, 0.4, 0.4);
   /* you (grown old) are here; Tanya, your granddaughter, stands by the bench; a man fishes off the wall; two young people talk on the other bench */
   person(Q, "tanya", "tanya", -2.4, -0.4, face(-2.4, -0.4, -2.4, -9), { kind: "watch", at: [-2.4, -9], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 11] });
-  crowd(Q, "man_elder", 11.6, -1.9, 0, { kind: "watch", at: [11.6, -9], react: ["HeadTurn"], every: [7, 12] });
-  crowd(Q, "girl", 13.0, 0.9, face(13.0, 0.9, 11.6, 1.2), { kind: "chat", group: "wall" });
-  crowd(Q, "boy", 12.2, 1.0, face(12.2, 1.0, 13.0, 0.9), { kind: "chat", group: "wall" });
+  crowd(Q, "elderman2025", 11.6, -1.9, 0, { kind: "watch", at: [11.6, -9], react: ["HeadTurn"], every: [7, 12] });
+  crowd(Q, "rh_cousin", 13.0, 0.9, face(13.0, 0.9, 11.6, 1.2), { kind: "chat", group: "wall" });
+  crowd(Q, "student2020", 12.2, 1.0, face(12.2, 1.0, 13.0, 0.9), { kind: "chat", group: "wall" });
   Q.keepOff = [{ at: [-2, 0.2], r: 0.9 }];
   Q.films.end = () => {};
   return Q;
