@@ -384,6 +384,10 @@ Marcus Garvey's face (`garvey1914.json`, `garvey1916.json`) was shaped against a
 - Clearance pushes are spread over neighbouring points and cut edges are relaxed afterwards, so no face folds over (`FOLDS=1` prints how many faces of each piece face the wrong way).
 - Socks are their own `Sock` material cut along one line, so their top edge stays clean on light copies. The build is repeatable: the same recipe gives the same file.
 
+## A sleeveless vest: `"singlet": true` (9 December 2026, Gold in Helsinki)
+
+A garment option for the shirt, opt-in per recipe. The default sleeveless cut (`sleeve` 0) cuts straight across the arm at the shoulder joint and weights the cloth to the arm, so in a run the armhole follows the arm and tears. With `"singlet": true` the shirt gets a curved armhole instead: `under` (how far out along the chest the cut starts under the arm, default 0.80), `strap` (how far out the strap's outer edge is, 0.64), `scoop` (the depth of the curve, 0.66) and `armpit` (how far below the shoulder joint the armpit is, 0.100), all scaled to the body. None of the shoulder skin is trimmed away (`hidden()` leaves it), the cloth's arm weights move to `Spine2` (`singlet_weights`), thin boundary triangles are pruned (`prune_slivers`) and the edge is smoothed. Check it with `<bpy python> -I tools/review/vest-probe.py <glb...>` (it welds the glTF's seam-split vertices first, then reports arm weight, armhole spikes and roughness, skin holes and cloth standing off the body; all must be 0 and roughness under 30 mm) and then look at it with `tools/review/full-check.mjs` (rule 15). Used by `tools/helsinki-1952/people/hs_runner_*.json`.
+
 ## Skin
 
 **Rule (owner rule 9).** Build every Black character's `Skin` inside Marcus Garvey's range, about `[134, 90, 64]` to `[156, 108, 80]`, never darker, with a little variety between people. West African people (Kofi) sit at the darker end of that range, mixed-heritage people (buc1, the sailor) a little lighter. Light-skinned Port Royal characters keep their own recipe colours. Faces must read clearly in every light: never near-black, never pale.

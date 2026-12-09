@@ -6,6 +6,8 @@ Method: `node tools/helsinki-1952/cinema-audit.mjs` reads `src/content.js` and t
 
 What a player sees and hears in one play: 153 seconds of films, 73 seconds of looks, 69 narration clips. Chapter end cards are a bell and on-screen words, never spoken (`engine/storyvoice.js`); talks by the cast are not voiced yet (owner, 9 December 2026).
 
+**Status (9 December 2026): all ten applied** (commit b44ff570). The six disclaimer lines became on-screen `note` lines (`engine/storyvoice.js`, `docs/ENGINE.md`), the repeated lines in finding 2 to 4 and 8 to 9 were cut or reworded, the 1948 relay and the three overseas looks got their own cameras, the Kingston epilogue lost one silent shot, and each film opens on its own sound. Three narration clips changed and eight old ones were removed.
+
 ## Findings, most noticeable first
 
 ### 1. The same disclaimer is spoken six times (spoken, high)
