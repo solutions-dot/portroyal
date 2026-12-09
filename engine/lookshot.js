@@ -36,6 +36,8 @@
                  run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
    bed: 'tale'    a look that is a story film of its own (Mr Brown's crowd tale, 3 December 2026) plays scores/score-<bed>.mp3 under it, from the shared
                  player (engine/filmvoice.js syncScore: 0.40, ducked under a voice, stopped on skip and on back). A plain look has no bed.
+   view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
+                 set view.look to track(0) so the move in has no jump. Without it the view is a static framing, as before.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
 
    How to adopt it in a game (Windrush, Rose Hall, The Shark Papers have the old lookAt copy):
@@ -194,6 +196,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       camera.position.lerpVectors(s.p, s.push, k);
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
+      if (s.o.view.track) { const tt = s.o.view.track(s.phase === "hold" ? 1 : Math.min(1, (s.at || 0) / s.act)); camera.quaternion.copy(aim(camera.position, new THREE.Vector3(tt[0], tt[1], tt[2]))); }   /* a pan: the camera stays put and turns to follow a moving thing */
       if (s.phase === "act") {
         /* the action runs on its own clock (s.at). It used the lines' clock, which is held while a line is read aloud, so a 2.2 s action froze part
            way until the first line ended (owner, 29 November 2026: Xaymaca's cassava "gets interrupted in the flip") */
