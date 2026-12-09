@@ -80,7 +80,7 @@ export function bowl(root, o) {
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
 export const buildWembley = (root) => bowl(root, { seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40] },
-  stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x23222a, 0x2c2b33, 0x3b3b44, 0x4a463f, 0x33383f], fill: 0.97 }, sideLen: 100, endLen: 34,
+  stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x4c4c58, 0x5a5a66, 0x6e6e7a, 0x7c7468, 0x5c626c, 0x8a8a92], fill: 0.97 }, sideLen: 100, endLen: 34,
   extras(g, k, { back }) {   /* the two towers at the east end, with the arch between them: the shape everyone knows (photographs still to be read) */
     const sand = buildingMat('render', { tint: 0xc8bba2 }), ex = back + 5;
     for (const dz of [-8.5, 8.5]) { const t = k.box(6.5, 30, 6.5, ex, 15, dz, sand); t.geometry = worldUV(t.geometry, 3); k.box(8, 1.2, 8, ex, 30.6, dz, solid(0x9c9482)); k.cyl(0, 3.3, 3.4, ex, 32.9, dz, solid(0x77705f, 0.8), g, 8); k.wall(ex - 3.5, dz - 3.5, ex + 3.5, dz + 3.5); }

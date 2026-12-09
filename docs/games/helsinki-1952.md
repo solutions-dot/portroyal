@@ -8,6 +8,32 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 **Build started (9 December 2026), in `games/_helsinki-1952/`** (underscore folder, not on the menu). The owner answered: the race stays a cinematic, the places are my choice, and the player is a **team helper** (a fictional young helper who carries the kit, the stopwatch and the baton). This replaces the fictional schoolchild frame below.
 
+## Build status (9 December 2026)
+
+**Playable first build in `games/_helsinki-1952/` (not on the menu, no thumbnail yet).** Six chapters, nine places (school, Harriers, Wembley, Illinois, Fresno, Eskilstuna, the village, Helsinki stadium, Kingston), five films. Build with `node tools/build.mjs _helsinki-1952 --dev`; the dev URL is `?shot=1` (skip the title), `?fast`, `?test=audit|flow|cloth|walkers|skin`, `?auto=N&one`.
+
+| Chapter | Title | Places and what happens |
+|---|---|---|
+| 1 | Four Roads to the Track | A school ground in Jamaica (red earth): Mr Bennett and Lloyd, the chalk start line, the school race film |
+| 2 | London, 1948 | A wet cinder club ground (Mr Hollis, the trowel and the start hole), then Wembley (Mr Pryce, the towel for Wint), the 400 m final film (5 August) and the relay film (7 August) |
+| 3 | Four Years, Three Continents | Short looks at the tracks at Illinois, Fresno and Eskilstuna |
+| 4 | Helsinki Village | Aarne at the gate, the four runners, the team sheet |
+| 5 | The Last Lap | The baton, then the 27 July 1952 relay film in the stadium |
+| 6 | Home, and the Flag | Kingston today: Jada and Mr Clarke, the finish line, the closing film |
+
+**How the races are made.** No skill game: each race is a chain of look shots (`engine/lookshot.js`) whose static camera is chosen so the runners stay in frame; the runners are moved along the lanes by the film's own clock (`lapPoint`, `RACES` in `main.js`). A lap is a stylised 200 m oval; stagger is kept so everyone reaches the same line. 1948: McKenley leads by about 7 m at halfway, fades off the last bend, Wint catches him 20 m from the finish. 1952: four legs per team, Jamaica trails the United States until McKenley's 44.6, and Rhoden holds Whitfield off. Cameras were found with a small search over infield positions (the infield and the head-on finish give the best frames), then checked by eye.
+
+**Music.** Each film has a quiet original score, `site/scores/score-<film>.mp3`, made by `tools/audio/make-score.py _helsinki-1952` (palette `_helsinki-1952`: a warm mixolydian bed, a calm minor one for the 1948 pull-up, a soft lift at the finish tapes), played through `engine/filmvoice.js` (`syncScore`). **When the folder loses its underscore, rename the palette key in `make-score.py` too.**
+
+**Checks run (all clean unless listed):** `?test=audit` 0 in all nine places; `?test=flow` 0; the autoplayer runs through all six chapters; `tests/story-voice.mjs`, `activities`, `chapter-end`, `cloth-wind` and `guide-contrast` pass with this game included (the test files skip underscore folders, so they were run on a copy that picks this game).
+
+**Still to do before this goes on the menu:**
+1. **Voices.** No character is voiced yet (owner, 9 December 2026: leave voices for later). Because of that the title has no `<audio id="intro-audio">`, so `tests/controls.mjs` will fail for this game until the intro recording is made; every line also shows as text.
+2. **Runners in real kit.** The runners and the cast are **borrowed bodies** (Selassie's men and boy, Air Jamaica's Hines, the girl from Selassie), in their own clothes. No vest, shorts, spikes or national colours exist yet (stand-ins; rule 3 says to list them). Real kit needs Blender, which this machine did not have.
+3. **Body checks.** `?test=cloth` shows: McKenley's body (`sel_crowdman66_crowd`) has one jagged edge of about 20 mm in the Run pose; `sel_boy66` shows the body through the shirt by about 25 mm in two poses it does not play; `sel_crowdman66` and `aj_hines` show 1 mm points. The `_crowd` copies have no Walk clip, so `?test=walkers` cannot measure them (they only run or stand here). `?test=skin` reads zero for the `_crowd` copies (their skin material has another name). Not yet looked at: `tools/review/full-check.mjs` sheets (rule 15), phone and crowd copies.
+4. **Places against sources.** The stadiums are general pictures. Not read: the 1948 and 1952 Official Reports (track surface, weather, plans), and photographs of each ground. Where Jamaican school races and Champs were held in the 1930s and 1940s is unknown.
+5. Menu card, thumbnail, trailer, `?test=held`/`layout`, phone-layout screenshots, the baton in the hand, the island map and the journal's "Dig deeper" check against sources.
+
 ## Start here
 
 1. Read `CLAUDE.md`, `docs/STANDARD.md` and `docs/games/kendal.md` or `docs/games/windrush.md` (a real-history story with a fictional thread).

@@ -26,8 +26,10 @@ import { renderFramed } from '../../../engine/cine.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
+import { skinProbe } from '../../../engine/skinprobe.js';
 import { flowTest } from '../../../engine/story.js';
+import { sharedVoice } from '../../../engine/filmvoice.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
@@ -215,7 +217,7 @@ const LS = createLookShot({
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
-  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => lookSound(n), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
@@ -263,12 +265,20 @@ const RACES = {
   })() },
   home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 3, f: (K) => K * 0.94 }, { lane: 3, b: 1, f: (K) => K * 0.9 }] },
 };
+function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
+  return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
+}
+function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks */
+  const R = RACES[id], T = TRACKS[R.track]; let x = 0, z = 0;
+  for (const i of idx) { const { pt } = runnerPoint(R, T, R.runners[i], K); x += pt.x; z += pt.z; }
+  return [x / idx.length, 1.1, z / idx.length];
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length) return;
-  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0;
   RUNNERS.forEach((q) => { q.m.visible = false; });
   for (const r of R.runners) {
-    const q = RUNNERS[r.b], rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K))), s = 2 * Math.PI * (rr - r0) + p * D, pt = lapPoint(T, rr, s);
+    const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
     const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'Run' : 'Idle'); }
@@ -276,15 +286,17 @@ function placeRace(id, K) {
 }
 function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
+const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 async function playFilm(id) {
   const F = FILMS[id]; busy = true; if (!RUNNERS.length && Object.keys(BY).length) makeRunners();
-  placeRace(id, 0);
+  placeRace(id, 0); FV.syncScore(id, () => 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
-    await LS.play({ view: sh.view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / sh.say.length, lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+    const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: i === 0 ? 'cheer' : null, act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
   }
-  hideRunners(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+  hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
@@ -316,7 +328,7 @@ function showChapters() {
     choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
     toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('helsinki-1952-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
 }
-function startAt(cast, _p, st) { closeAll(); LS.cancel(); setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); }
+function startAt(cast, _p, st) { closeAll(); LS.cancel(); FV.stopScore(); setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); }
 const lightOf = (s) => CASTS[castOf(s)].place;
 const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 52: 60 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
@@ -408,6 +420,15 @@ async function devTests() {
   if (test === 'flow' || all) {
     const r = flowTest(STORY, { place: (st) => setCast(castOf(st)), start: () => ({ x: here().spots.start[0], z: here().spots.start[1] }) });
     const lines = Array.isArray(r) ? r : (r && r.lines) || []; n += lines.length; out.push('FLOW ' + lines.length, ...lines);
+  }
+  if (['cloth', 'walkers', 'skin'].includes(test)) {   /* every body this game uses (the runners' and the cast's): the clips it really plays are Idle, IdleM, Walk and Run */
+    for (const base of [...new Set([...RUN_BODIES, ...Object.values(CAST).map((c) => c.base)])]) {
+      const m = makeBody(cloneBody(BY[base].scene)); scene.add(m); const ctl = animate(m, 'Idle'); ctl.mx.update(0.3); m.updateMatrixWorld(true);
+      if (test === 'cloth') { const r = auditCloth(base, m, { poses: [['Idle', 0.3], ['IdleM', 0.3], ['Walk', 0.5], ['Run', 0.5]], played: ['Idle', 'IdleM', 'Walk', 'Run'] }); n += r.lines.length; out.push('CLOTH ' + base + ' ' + r.lines.length, ...r.lines); }
+      if (test === 'walkers') { ctl.play('Walk'); ctl.mx.update(0.8); out.push('WALK ' + base, JSON.stringify(auditWalk(base, m, 1.05, { loops: 2 }))); }
+      if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
+      scene.remove(m);
+    }
   }
   const el = $('autolog'); el.hidden = false; el.textContent = out.join('\n'); document.title = test.toUpperCase() + ' ' + n;
 }
