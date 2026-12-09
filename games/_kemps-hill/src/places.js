@@ -5,7 +5,7 @@ import { flutter } from "../../../engine/cloth-wind.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
-import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, bench, hamper, bucket, yamBasket, bananaBunch, shed } from "./period-props.js";
+import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, bench, hamper, bucket, yamBasket, bananaBunch, } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
@@ -474,7 +474,7 @@ function yard() {
     });
     const pg = plane(0.62, 0.44, std(pageTex, 1)); pg.rotation.x = -Math.PI / 2; pg.position.set(0, 0.945, 0); pg.userData.rests = true; dk.add(pg);
     const cover = plane(0.66, 0.48, std(cv(64, 64, (x, W, H) => { x.fillStyle = "#6a3b2a"; x.fillRect(0, 0, W, H); }), 1));
-    cover.rotation.x = -Math.PI / 2; cover.position.set(0, 0.95, 0); cover.userData.rests = true; dk.add(cover);
+    cover.rotation.x = -Math.PI / 2; cover.position.set(0, 0.95, 0); cover.userData.rests = true; cover.userData.noBatch = true; dk.add(cover);   /* it slides away and hides, so it must not be merged into the static batch */
     const ink = cyl(0.03, 0.034, 0.05, solid(0x1c1812, 0.5), 0.42, 0.965, 0.22, dk, 10); ink.userData.rests = true;
     solid1(Q, dk, -1.0, -3.45, 1.1, 0.7);
     Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.15, 0.85); cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
@@ -490,7 +490,7 @@ function yard() {
   solid1(Q, W.well(), 10, 6, 2.2, 2.2);
   point(Q, "well", 10, 7.4, "the well");
   solid1(Q, stand(1.0, 0.6, 0.5), 10, -6.2, 1.2, 0.8);   /* the cartridge basket stands on it */
-  solid1(Q, shed(5.4, 3, 2.7, [150, 120, 84]), 14.4, -12, 5.4, 3);
+  solid1(Q, wattleHouse(5.4, 3.2, { seed: 9 }), 11.6, -12, 5.4, 3.2);
   solid1(Q, barrel(), 11.2, -7.6, 0.7, 0.7);
   solid1(Q, barrel(), 8.6, -8.4, 0.7, 0.7);
   /* the cotton tree on the road by the house, the rallying point of Bridges' note (1828) */
@@ -508,7 +508,7 @@ function yard() {
   for (const [x, z, sd] of [[-9.4, -5.2, 1], [9.6, -5.4, 2], [-23.4, -16.6, 3], [23.6, -14.4, 4], [22.6, 8.4, 5]]) add(Q, C.yucca(1.0 + (sd % 3) * 0.3, sd), x, z);
   for (const [x, z, sd] of [[-24, 12, 6], [22.4, -19, 7], [-21.6, 14.6, 8], [-23.6, -9, 9], [6.2, -19.6, 10]]) add(Q, C.pricklyPear(sd, 6), x, z, 0, sd);
   for (const [x, z, sd] of [[-22.2, 9.6, 1], [21.6, 12.2, 2], [24, -4, 3], [-24, -2.4, 4]]) add(Q, C.turksCap(sd), x, z);
-  add(Q, S.tufts(1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] }));
+  add(Q, S.tufts(1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.7, 1.55, 0.9], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] }));
   /* the east: smoke from the burning estates, far off (chapter 1) */
   const east = [add(Q, dyn(S.smoke(10, { rise: 34, spread: 7, size: 9, tint: 0x3c342e, opacity: 0.5 })), 120, -30, 0), add(Q, dyn(S.smoke(10, { rise: 28, spread: 6, size: 8, tint: 0x4a3c34, opacity: 0.45 })), 150, 14, 0)];
   for (const s of east) Q.tickers.push((t) => s.userData.tick(t));
@@ -725,7 +725,7 @@ function shore() {
   solid1(Q, barrel(), -10.4, -14.2, 0.7, 0.7);
   /* the cane to the north-west, and the tufts of dry grass */
   add(Q, caneField([-14, -34, -4, -14], { seed: 15, h: 3.0, clear: [[-12, -22, 2, -14]] }));
-  add(Q, S.tufts(700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.0, 0.98, 0.62], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
+  add(Q, S.tufts(700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.7, 1.55, 0.92], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
   /* the north road, cut through the cane: dirt on the ground */
   strip(Q, 3.2, 40, std(T.dirt([1, 10], DUST)), -4, -30, 0.012);
   /* the camp by the cotton tree: the fire, the bread, the men and horses resting (chapter 4) */
@@ -843,6 +843,7 @@ function shore() {
     setSlump(stage >= 34 ? 1 : 0);
     boats.visible = false;
     canoe.visible = false;
+    anchored.visible = stage >= 32;   /* the French fleet is not there the night Elliott's canoe brings the news */
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
     if (stage <= 31) { placeAt(Q, "sutton", 5.6, -4.4, 9, -4.4); placeAt(Q, "jack", 2.4, -6.2, 6, -4.4); }
     else if (stage <= 34) placeAt(Q, "jack", 3.6, -5.0, 8, -4);
@@ -934,7 +935,7 @@ function hill() {
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */
   for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-15, 6, 7, 13], [12.4, 5, 8, 14], [-2.5, -11.5, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, W.rocks(s, sd, 3), x, z);
-  add(Q, S.tufts(700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.0, 0.98, 0.64], clear: [[-6, -6, 8, 3]] }));
+  add(Q, S.tufts(700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.7, 1.55, 0.92], clear: [[-6, -6, 8, 3]] }));
   /* the spring and the gourd's stand at it, west of the lookout */
   solid1(Q, stand(0.8, 0.5, 0.5), -6, 6.4, 0.9, 0.6);
   add(Q, W.rocks(0.8, 31, 4), -7.4, 7.4);
@@ -960,12 +961,19 @@ function hill() {
   /* the old cannon, in the grass, pointing at the bay (the National Library of Jamaica and Cundall say cannon lie on the top) */
   const cannon = grp();
   const iron = std(T.stone([86, 72, 62]), 1);
-  const barrelM = cyl(0.26, 0.34, 2.5, iron, 0, 0, 0, cannon, 12);
+  /* an old iron gun of the 1690s: a turned barrel (breech button, thick breech, tapering chase, muzzle swell), two reinforcing rings, trunnions, lying on two wooden blocks
+     beside a rotted cartwheel (a general picture of a heavy gun; no gun of the lookout is known) */
+  const prof = [[0.001, -1.34], [0.1, -1.33], [0.16, -1.27], [0.14, -1.2], [0.3, -1.12], [0.35, -0.95], [0.36, -0.45], [0.33, 0.1], [0.29, 0.55], [0.26, 0.95], [0.25, 1.02], [0.3, 1.1], [0.31, 1.2], [0.2, 1.22], [0.17, 1.22], [0.17, 1.0]].map(([r, y]) => new THREE.Vector2(r, y));
+  const barrelM = mesh(new THREE.LatheGeometry(prof, 28), iron, 0, 0.46, 0, cannon);
   barrelM.rotation.x = Math.PI / 2 - 0.1;
-  barrelM.position.set(0, 0.46, 0);
-  mesh(new THREE.SphereGeometry(0.32, 10, 8), iron, 0, 0.5, -1.3, cannon);
-  cyl(0.34, 0.34, 0.07, iron, 0, 0.42, 1.15, cannon, 12).rotation.x = Math.PI / 2;
-  cyl(0.3, 0.3, 0.07, iron, 0, 0.43, 0.2, cannon, 12).rotation.x = Math.PI / 2;
+  for (const [y, r] of [[-0.8, 0.375], [0.3, 0.325]]) { const ring = mesh(new THREE.TorusGeometry(r, 0.03, 6, 28), iron, 0, 0, 0, barrelM); ring.position.y = y; ring.rotation.x = Math.PI / 2; }
+  for (const sx of [-1, 1]) { const tr = cyl(0.07, 0.07, 0.18, iron, 0, 0, 0, barrelM, 10); tr.rotation.z = Math.PI / 2; tr.position.set(sx * 0.41, -0.15, 0); }
+  const wood = std(T.plank([84, 62, 42], 3, [1, 1]), 0.95);
+  for (const z of [-0.5, 0.55]) box(0.34, 0.14, 0.4, wood, 0, 0.07, z, cannon);
+  { const wheel = grp(cannon); wheel.position.set(0.95, 0.05, 0.5); wheel.rotation.y = 0.5;
+    mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 20), wood, 0, 0, 0, wheel).rotation.x = Math.PI / 2;
+    cyl(0.09, 0.09, 0.12, wood, 0, 0, 0, wheel, 10);
+    for (let k = 0; k < 6; k++) { const sp = box(0.04, 0.04, 0.4, wood, 0, 0, 0, wheel); sp.rotation.y = k * Math.PI / 6; sp.position.y = 0; } }
   add(Q, cannon, -3.4, -3.4);
   wall(Q, -3.4, -3.4, 0.9, 2.8);
   const litter = grp();
@@ -1038,10 +1046,11 @@ function hill() {
     lens.lookAt(P0);
     lens.scale.setScalar(0.5);
   }
+  let stageNow = 0;
   Q.reveal.glass = (seen) => {
     const k = K(seen);
     lens.visible = k > 0.02 && k < 0.98;
-    fleet.visible = true;
+    fleet.visible = stageNow <= 25;   /* once the sails film is over the bay is empty again, today too */
     fleetU.v = span(k, 0.1, 1) * 0.45;
     setFleet(fleetU.v);
   };
@@ -1057,6 +1066,7 @@ function hill() {
   for (const [x, z, look, clip, ry] of [[-7.4, -0.4, "tk_man2", "IdleM", 1.0], [-6.0, 0.5, "tk_man3", "IdleM", -0.6], [-4.6, -0.8, "tk_clerk", "IdleM", 0.4]]) crowd(Q, look, x, z, ry, stillWatch([-6.2, -1.4], clip), { when: [20, 25] });
   Q.enter = (stage) => {
     const glassTime = stage >= 22 && stage <= 25;
+    stageNow = stage;
     Q.light = stage >= 77 ? DAY : stage >= 23 && stage <= 25 ? HAZE : DAY;
     Q.beds = { wind: 0.12, bird: stage >= 77 ? 0.14 : 0.04 };
     fleet.visible = glassTime;

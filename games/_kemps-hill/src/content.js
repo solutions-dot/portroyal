@@ -184,9 +184,9 @@ export const FILMS = {
     read: ["That night Major Lloyd put fifty men inside the brick house and prepared an ambush.", "The French, having lost so many officers and men, did not press on."],
     captions: [[0, "Night, Sunday 22 July."], [6, "Fifty men in the house. Others lie in the cane by the road."], [13, "The French hear nothing, and see nothing, and wait."], [19, "By morning they have decided they cannot go further."]],
     shots: [
-      { t: 0, p: [18.6, 0.9, -12], look: [17, 0.9, 10] },
-      { t: 7, p: [18.6, 0.8, -6], look: [17, 0.9, 22] },
-      { t: 14, p: [18.8, 0.8, -4], look: [17, 0.9, 30] },
+      { t: 0, p: [16.4, 0.9, -12], look: [17, 0.9, 10] },
+      { t: 7, p: [16.4, 0.8, -6], look: [17, 0.9, 22] },
+      { t: 14, p: [16.6, 0.8, -4], look: [17, 0.9, 30] },
       { t: 20, p: [-12, 2.0, 8], look: [4, 2.0, -4] },
     ],
     fov: [[0, 46], [7, 40], [14, 40], [20, 46]],
