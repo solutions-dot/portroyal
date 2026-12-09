@@ -1,3 +1,4 @@
+import { actionSound, shownActionLabel } from './action-sound.js';
 import './card-keys.js';   /* the space bar presses a card's Next button on a desktop (engine/card-keys.js) */
 // A keyup or pointerup can be lost when a browser or phone changes focus.
 export function useInteractionKey(e, action) {
@@ -5,7 +6,9 @@ export function useInteractionKey(e, action) {
   // Focused controls own their normal Enter/Space activation, and text input
   // must never start a conversation or use a world object.
   if (e.target?.closest?.('button,a,input,textarea,select,summary,[contenteditable]')) return false;
+  const label = shownActionLabel();   /* read before the action changes it */
   if (action() === false) return false;
+  actionSound(label);   /* a lift or set-down label plays its sound (engine/action-sound.js) */
   e.preventDefault();
   return true;
 }

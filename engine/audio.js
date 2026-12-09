@@ -1,6 +1,7 @@
 /* engine/audio.js: every sound is made in code with the Web Audio API, so games ship no audio files.
    Call soundPref(key) once, audioInit() on the first tap, then use the helpers. See docs/ENGINE.md. */
-import { sfx, sfxHas, sfxLoad } from './sfx.js';   /* recorded sound effects (engine/sfx.js); the code-made sounds below are what plays until they arrive, or if they never do */
+import { sfx, sfxHas, sfxLoad } from './sfx.js';
+import { watchActionButtons } from './action-sound.js';   /* recorded sound effects (engine/sfx.js); the code-made sounds below are what plays until they arrive, or if they never do */
 export const AU = { ctx: null, master: null, on: true, ch: {}, crack: null };
 export function soundPref(key) { AU.key = key; try { AU.on = localStorage.getItem(key) !== 'off'; } catch (e) { /* default on */ } hookFirstGesture(); }
 /* The sound is made ready on the player's first tap or key, whatever button it was (29 November 2026, owner: no spoken words in Xaymaca chapter 5).
@@ -28,7 +29,8 @@ export function chan(kind, type, f, q) { const c = AU.ctx, fl = c.createBiquadFi
 /* every background bed (sea, surf, wind, crowd, room, traffic) goes through one bus, well under the voices and one-shots (23 November 2026, owner: "all of the games have what sounds like the sea that drowns everything else out"). A bed's own level keeps its 0.05 to 0.35 range for the mix; noise at a given gain sounds far louder than a tone or a footstep at the same gain, and several beds play at once, so the bus brings them all down together. */
 export const BED_BUS = 0.45;
 function bedBus() { if (!AU.bedBus) { AU.bedBus = AU.ctx.createGain(); AU.bedBus.gain.value = BED_BUS; AU.bedBus.connect(AU.master); } return AU.bedBus; }
-export function audioInit() { try { if (!AU.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AU.ctx = new AC(); AU.master = AU.ctx.createGain(); AU.master.gain.value = masterLevel(); AU.master.connect(AU.ctx.destination);
+export function audioInit() { try { watchActionButtons();   /* a lift or set-down label on the action button plays its sound, in every game (engine/action-sound.js) */
+  if (!AU.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AU.ctx = new AC(); AU.master = AU.ctx.createGain(); AU.master.gain.value = masterLevel(); AU.master.connect(AU.ctx.destination);
       AU.ch.sea = chan('brown', 'lowpass', 800); AU.ch.surf = chan('white', 'bandpass', 2200, 0.4); AU.ch.wind = chan('white', 'bandpass', 650, 0.6); AU.ch.crowd = chan('white', 'bandpass', 480, 2.2); AU.ch.room = chan('brown', 'lowpass', 160);
       AU.ch.traffic = chan('brown', 'lowpass', 340, 0.8); lfoGain(AU.ch.traffic, 0.07, 0.35);   /* a town's far traffic: a low rolling hum that comes and goes (22 November 2026) */
       AU.ch.cricket = cricketBed();   /* night insects, one bed for every game (Kendal, Nanny and Melissa each made their own) */
@@ -145,8 +147,8 @@ export function bedReport(rows, { lo = BED_RANGE.lo, hi = BED_RANGE.hi } = {}) {
 }
 
 /* the player's hand (engine/story.js createCarry plays these) */
-export function pickUp(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); if (sfx('pickup', { vol: 0.75 + w * 0.25, rate: 1 - w * 0.15, pan: 0.05 })) return; noiseHit(1500 - w * 700, 1.1, 0.09 + w * 0.06, 0.045 + w * 0.03, 0.05); tone(380 - w * 120, 470 - w * 140, 0.1, 'sine', 0.018, 0.05, 0.02); }
-export function putDown(weight = 0.5) { if (!live()) return; const w = Math.max(0, Math.min(1, weight)); if (sfx('putdown', { vol: 0.7 + w * 0.3, rate: 1 - w * 0.2 })) return; tone(150 - w * 50, 80 - w * 25, 0.14 + w * 0.06, 'sine', 0.05 + w * 0.04, 0); noiseHit(700 - w * 250, 1.4, 0.08, 0.05 + w * 0.03, 0); }
+export function pickUp(weight = 0.5) { if (!live()) return; AU.handledAt = performance.now(); const w = Math.max(0, Math.min(1, weight)); if (sfx('pickup', { vol: 0.75 + w * 0.25, rate: 1 - w * 0.15, pan: 0.05 })) return; noiseHit(1500 - w * 700, 1.1, 0.09 + w * 0.06, 0.045 + w * 0.03, 0.05); tone(380 - w * 120, 470 - w * 140, 0.1, 'sine', 0.018, 0.05, 0.02); }
+export function putDown(weight = 0.5) { if (!live()) return; AU.handledAt = performance.now(); const w = Math.max(0, Math.min(1, weight)); if (sfx('putdown', { vol: 0.7 + w * 0.3, rate: 1 - w * 0.2 })) return; tone(150 - w * 50, 80 - w * 25, 0.14 + w * 0.06, 'sine', 0.05 + w * 0.04, 0); noiseHit(700 - w * 250, 1.4, 0.08, 0.05 + w * 0.03, 0); }
 /* a door: 'open' a latch click and a short creak, 'close' a soft thud and the latch (engine/door.js swingDoor plays these) */
 export function doorSound(kind = 'open', pan = 0) { if (!live()) return; if (sfx(kind === 'open' ? 'door_open' : 'door_close', { pan })) return; const c = AU.ctx;
   if (kind === 'open') { noiseHit(2800, 4, 0.03, 0.05, pan); const t0 = c.currentTime + 0.08, o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain(), d = out(pan), f = 160 + Math.random() * 60;

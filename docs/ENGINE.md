@@ -1311,3 +1311,5 @@ The small-figure crowd (`engine/crowd.js`) now has sleeves, skin-coloured forear
 ### Recorded sound effects (`engine/sfx.js`, `engine/crowd-steps.js`)
 
 `sfx(name, opts)` plays one clip of the shared CC0 kit (`shared/sfx/`, see `docs/AUDIO.md`, "Sound effects") and returns false when the kit is missing so the caller plays its own sound. `sfxLoop` loops a clip (heli_loop, sea_loop, chuff). `sfxCue(what)` maps a film cue name to clips. `crowdStep(n, dt, W, { frame, footKind })` is called from `engine/ambient.js` for every walking person, so other people's footsteps are heard in every game; a game passes `footKind(x, z)` for its ground (default dirt). `engine/look.js` sets `AU.listener = camera`, so `at: {x, y, z}` sounds are placed in every game. Kendal and Bog Walk try the shared whistle, horn, hiss and bells before their own code.
+
+`engine/action-sound.js`: `actionKind(label)` ('lift', 'set' or null), `actionSound(label)` and `watchActionButtons()`. `audioInit()` starts the watcher, `useInteractionKey` (engine/input.js) calls `actionSound`, and `AU.handledAt` (set by `pickUp` and `putDown`) stops a double sound in games that carry through `createCarry`.

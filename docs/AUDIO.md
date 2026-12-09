@@ -206,3 +206,4 @@ Small recorded effects, shared by every game: `shared/sfx/sfx.mp3` (one mono mp3
 - A film director calls `sfxCue(what)` before its own cue chain. A new film director must do the same (the template has no director yet; copy one from an existing game). `tests/sfx.mjs` fails a director that does not.
 - Keep the kit small (the test limit is 700 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
 - Rule 17 still holds: these are effects, never speech, and they are ducked while anyone speaks where it matters (crowd steps).
+- Pick up and put down for every game without game code: `engine/action-sound.js` reads the action button's label (see `docs/reviews/sfx-audit-20261209.md`). A new game gets it by calling `audioInit()` and naming its actions with a plain verb ("Take the pail", "Set the pail down").

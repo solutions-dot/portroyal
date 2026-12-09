@@ -60,3 +60,13 @@ test('sfx() plays a recorded sound and says so, and returns false when the kit i
   AU.on = false; assert.equal(sfx('step_dirt'), false, 'sound off: nothing plays');
   AU.ctx = null; AU.master = null; AU.sfx = null; AU.on = true;
 });
+
+test('a lift or set-down label plays the pick-up or put-down sound, for every game, from one engine file', async () => {
+  const { actionKind } = await import('../engine/action-sound.js');
+  for (const l of ['Pick up the next thing', 'Take a blanket', 'Take a plate of food', 'Lift the water jar', 'Get another crate', 'Pick up a forked stick']) assert.equal(actionKind(l), 'lift', l);
+  for (const l of ['Set the forked stick', 'Put the crate down', 'Lay a flower', 'Place the lamp']) assert.equal(actionKind(l), 'set', l);
+  for (const l of ['Talk', 'Take a seat', 'Take the train', 'Look out over the valley', 'Read the notice board', 'Scrape', '']) assert.equal(actionKind(l), null, l);
+  const inp = readFileSync('engine/input.js', 'utf8');
+  assert.ok(/actionSound\(label\)/.test(inp), 'the interaction key plays the same sound');
+  assert.ok(/watchActionButtons\(\)/.test(readFileSync('engine/audio.js', 'utf8').split('export function audioInit')[1].slice(0, 300)), 'audioInit (called by every game) starts the button watcher');
+});
