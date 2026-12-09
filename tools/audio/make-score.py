@@ -38,6 +38,13 @@ P = {
             "negril": dict(mode="phrygian", pace=6.0, dark=0.8, tremolo=0.12, bell=False, env=[[0, .55], [12, .65], [16, .85], [18, 1.0], [22, .7], [27, .45]],
                            hits=[[17.0, 82.0, .3, 1.6], [18.1, 73.4, .45, 2.4], [18.25, 82.0, .3, 2.0], [18.4, 73.4, .3, 2.0]]),
             "sentence": dict(mode="dorian", pace=9.0, dark=0.7, bell=False)}),
+ # Star Ariel (games/star-ariel, an all-ages unsolved mystery): a calm, slow, open bed with a little distance in it, never a tune and never a bell that cheers (rule 16).
+ # The flight and the search are steady and wide; the end is the quietest, a long low pad that thins out and does not resolve.
+ "star-ariel": dict(root=130.8, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=False, dark=0.45, pace=10.0, tremolo=0.03,
+     films={"morning": dict(mode="mixo", pace=9.0, dark=0.25, env=[[0, .5], [10, .65], [18, .6], [24, .45]]),
+            "flight": dict(pace=10.0, dark=0.4, env=[[0, .5], [14, .65], [30, .7], [40, .55], [46, .4]]),
+            "search": dict(mode="phrygian", pace=11.0, dark=0.6, tremolo=0.05, env=[[0, .45], [16, .6], [34, .65], [41, .55], [48, .35]]),
+            "end": dict(pace=12.0, dark=0.55, env=[[0, .45], [12, .55], [26, .5], [34, .4], [40, .25]])}),
  # The Golden Table (games/golden-table, Mature 13+ Folklore): a river tale, so a slow, watery bed; a soft rising tone and a bell as the table rises (rule 16)
  "golden-table": dict(root=146.8, mode="dorian", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.35, pace=9.0, tremolo=0.04,
      films={"noon": dict(env=[[0, .55], [10, .7], [16, .85], [22, .7], [28, .5]], riser=[[9, 15.5, 146.8, 293.6, .12]], hits=[[15.6, 587.3, .25, 2.4]]),

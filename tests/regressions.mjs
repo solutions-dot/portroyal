@@ -406,7 +406,7 @@ test('menu lists every game in Jamaica\'s timeline, oldest first', async () => {
   /* a game still being built goes on the menu only when the owner says so (Sir Donald Sangster went on it on 9 December 2026) */
   const NOT_ON_MENU_YET = [];
   const playableGames = readdirSync('games').filter((g) => !g.startsWith('_') && !NOT_ON_MENU_YET.includes(g) && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.ok(playableGames.length >= 25, 'expected at least twenty-five playable games on the menu, including Wax and Bass, Sir Donald Sangster, The Golden Table and Kemp\'s Hill and Gold in Helsinki, found ' + playableGames.length);   /* a minimum, so adding a game never edits this line */
+  assert.ok(playableGames.length >= 25, 'expected at least twenty-five playable games on the menu, including Wax and Bass, Sir Donald Sangster, The Golden Table, Star Ariel, Kemp\'s Hill and Gold in Helsinki, found ' + playableGames.length);   /* a minimum, so adding a game never edits this line */
   assert.deepEqual([...menuGames].sort(), playableGames, 'every playable game must have exactly one main menu card');
 });
 

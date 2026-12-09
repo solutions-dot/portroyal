@@ -1,0 +1,242 @@
+[
+ {
+  "film": "morning",
+  "at": 0.5,
+  "key": "Monday, 17 January 1949. Palisadoes airport, Kingston.",
+  "stem": "morning-0_5",
+  "text": "Monday, the seventeenth of January nineteen forty-nine. Pal-ih-SAY-dohz airport, Kingston.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "morning",
+  "at": 6,
+  "key": "A Tudor airliner stands on the apron.",
+  "stem": "morning-6",
+  "text": "A Tudor airliner stands on the apron.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "morning",
+  "at": 12,
+  "key": "Aunt Cora is flying home today.",
+  "stem": "morning-12",
+  "text": "Aunt Cora is flying home today.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "morning",
+  "at": 18,
+  "key": "Her airliner left Bermuda this morning. Mum could not wait at home.",
+  "stem": "morning-18",
+  "text": "Her airliner left Bermuda this morning. Mum could not wait at home.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 0.5,
+  "key": "Monday morning. Star Ariel flies from Bermuda to Kingston.",
+  "stem": "flight-0_5",
+  "text": "Monday morning. Star Ariel flies from Bermuda to Kingston.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 6,
+  "key": "She flies high, in good light, at eighteen thousand feet.",
+  "stem": "flight-6",
+  "text": "She flies high, in good light, at eighteen thousand feet.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 12,
+  "key": "From the log: I AM FLYING IN GOOD VISIBILITY AT 18,000 FT.",
+  "stem": "flight-12",
+  "text": "From the log: I am flying in good visibility at eighteen thousand feet.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 19,
+  "key": "WILL YOU ACCEPT CONTROL?",
+  "stem": "flight-19",
+  "text": "Will you accept control?",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 26,
+  "key": "At 9.42: I WAS OVER 30° N AT 9:37 I AM CHANGING FREQUENCY TO MRX.",
+  "stem": "flight-26",
+  "text": "At nine forty-two: I was over thirty degrees north at nine thirty-seven, I am changing frequency to M R X.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 34,
+  "key": "Kingston listens on MRX. Nothing comes.",
+  "stem": "flight-34",
+  "text": "Kingston listens on M R X. Nothing comes.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "flight",
+  "at": 40,
+  "key": "No one hears her again.",
+  "stem": "flight-40",
+  "text": "No one hears her again.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 0.5,
+  "key": "That afternoon an airliner left Nassau to look along the route.",
+  "stem": "search-0_5",
+  "text": "That afternoon an airliner left Nassau to look along the route.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 7,
+  "key": "Next day, ships and aircraft joined, many from the United States.",
+  "stem": "search-7",
+  "text": "Next day, ships and aircraft joined, many from the United States.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 14,
+  "key": "By 19 January the search covered 55,000 square miles.",
+  "stem": "search-14",
+  "text": "By the nineteenth of January the search covered fifty-five thousand square miles.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 21,
+  "key": "They looked for six days.",
+  "stem": "search-21",
+  "text": "They looked for six days.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 28,
+  "key": "Aircraft flew more than a million miles.",
+  "stem": "search-28",
+  "text": "Aircraft flew more than a million miles.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 35,
+  "key": "On 23 January the search ended. They found nothing at all.",
+  "stem": "search-35",
+  "text": "On the twenty-third of January the search ended. They found nothing at all.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "search",
+  "at": 41,
+  "key": "No wreck. No oil. No answer.",
+  "stem": "search-41",
+  "text": "No wreck. No oil. No answer.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 0.5,
+  "key": "Palisadoes, today.",
+  "stem": "end-0_5",
+  "text": "Pal-ih-SAY-dohz, today.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 5,
+  "key": "Star Ariel left Bermuda at 8.41 on 17 January 1949.",
+  "stem": "end-5",
+  "text": "Star Ariel left Bermuda at eight forty-one on the seventeenth of January nineteen forty-nine.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 12,
+  "key": "Twenty people were aboard. She was never found.",
+  "stem": "end-12",
+  "text": "Twenty people were aboard. She was never found.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 19,
+  "key": "The report said the cause is unknown.",
+  "stem": "end-19",
+  "text": "The report said the cause is unknown.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 26,
+  "key": "No one knows what happened after 9.42.",
+  "stem": "end-26",
+  "text": "No one knows what happened after nine forty-two.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 33,
+  "key": "The people in this story are made up. The twenty on Star Ariel were real.",
+  "stem": "end-33",
+  "text": "The people in this story are made up. The twenty on Star Ariel were real.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ }
+]
