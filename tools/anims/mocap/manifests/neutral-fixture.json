@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "about": "The pinned 100STYLE neutral walk, mirrored in Simple_Motion_Matching at commit 7862fd2: a smoke test for import and timing. The whole take is a review fixture and is never packed. The official release (Zenodo 8127870) is the authoritative source for the dataset and its licence.",
+  "sources": [
+    {
+      "id": "neutral-fw-mirror",
+      "path": "100style-mirror/Neutral_FW.bvh",
+      "url": "https://raw.githubusercontent.com/tomcatmew/Simple_Motion_Matching/7862fd28c487f172d57e22cf175713f8a668c3ec/data/100style/Neutral_FW.bvh",
+      "sha256": "2c1bc8df70a43fc81e3948613a849ee9908f2c334a6927ff60504a64d7476815",
+      "rig": "100style",
+      "fps": 60,
+      "units": "cm",
+      "licence": "CC BY 4.0",
+      "credit": "100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura (https://www.ianxmason.com/100style/)",
+      "provenance": "Third-party mirror: the first 2,400 frames of 100STYLE Neutral_FW, in tomcatmew/Simple_Motion_Matching at commit 7862fd28c487f172d57e22cf175713f8a668c3ec, data/100style/Neutral_FW.bvh"
+    }
+  ],
+  "clips": [
+    { "name": "McNeutralFWTake", "source": "neutral-fw-mirror", "frames": [0, 2399], "action": "review", "loop": false, "translation": "clip", "yaw": "clip", "status": "fixture",
+      "note": "The full take at its recorded speed, for the source and retarget comparison. Not a game clip." }
+  ]
+}

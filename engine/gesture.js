@@ -12,6 +12,9 @@
        scene   'sad' for a sad scene: no lively clip (a laugh, a cheer, a quick wave) is ever chosen, whatever the line
      returns { mood, speak, listen }: the speaker's clip (null: stay as they are), the listener's reaction (null: no reaction)
 
+   registry: true also offers the motion capture gestures (engine/profile.js, docs/MOCAP_INGAME.md) that fit this person and mood, before the Mixamo ones. They are only ever the
+   clips the game ships (`has`), so a game that ships none plays what it did. createDialogueCast turns it on; a direct call leaves it off unless it asks.
+
    It never returns a rule 4 clip (engine/rule4.js), a clip the game does not ship, a standing clip for a seated person or the other way round, or a clip
    that waves the hands for someone holding a case or a basket. Not wired into any game yet: games move over one at a time (docs/CAST_MOTION.md, step 6).
    tests/gesture.mjs checks it. */
@@ -21,6 +24,7 @@ import { isBanned } from './rule4.js';
 import { createFaces, faceIssues } from './face.js';
 import { sharedVoice } from './filmvoice.js';
 import { isSeated, HAND_TALK } from './anim.js';
+import { profileOf, choose as chooseFromRegistry } from './profile.js';
 
 /* the mood table (docs/CAST_MOTION.md, section 3). speak / listen: standing; sitSpeak / sitListen: on a seat. First is the most fitting.
    (Scared crouches low in terror: right for a film's danger, too much for a worried line, so a frightened speaker only glances round, NervousLook.) */
@@ -80,18 +84,20 @@ export function moodClash(text, mood) {
 function usable(list, person, has, scene) {
   return list.filter((c) => has(c) && !isBanned(c) && isSeated(c) === !!person.seated && !(person.holds && HAND_TALK.test(c)) && (!FOR[c] || FOR[c](person)) && !(scene === 'sad' && LIVELY.has(c)));
 }
+/* the registry's gestures for this person, this mood and this side of the talk, best first (the clips of role `talk`: wave hello, shrugs, explain, handshake) */
+const fromRegistry = (person, mood, voice, has, scene) => chooseFromRegistry(profileOf(person, { scene, role: 'talk' }), { kind: 'act', role: 'talk', mood, voice, social: 'player', has, scene });
 function pick(list, last, rnd) {
   if (!list.length) return null; const fresh = list.length > 1 ? list.filter((c) => c !== last) : list;
   return rnd() < 0.6 ? fresh[0] : fresh[(rnd() * fresh.length) | 0];   /* usually the most fitting clip, sometimes another from the same mood, never the same as last time when there is a choice */
 }
 
-export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = () => true, last = null, rnd = Math.random, scene = null } = {}) {
+export function chooseGesture(speaker = {}, line = {}, { listener = {}, has = () => true, last = null, rnd = Math.random, scene = null, registry = false } = {}) {
   const mood = moodOf(line, scene), g = GESTURES[mood], ss = !!speaker.seated, ls = !!listener.seated;
   let speak = null;
   const text = String((line && (line.say || line.text)) || ''), merry = /!|\bha\b/i.test(text);   /* a laugh needs a line that laughs: "Ha!" or an exclamation. "The river sings here." is warm, not funny */
   const own = (list) => (mood === 'happy' && !merry ? list.filter((c) => c !== 'Laugh') : list);
-  if (!speaker.silent) speak = pick(usable(own(ss ? g.sitSpeak : g.speak), speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
-  const listen = pick(usable(ls ? g.sitListen : g.listen, listener, has, scene), null, rnd) || pick(usable(ls ? FALLBACK.sitListen : FALLBACK.listen, listener, has, scene), null, rnd);
+  if (!speaker.silent) speak = pick(usable([...(registry && !ss ? fromRegistry(speaker, mood, 'speak', has, scene) : []), ...own(ss ? g.sitSpeak : g.speak)], speaker, has, scene), last, rnd) || pick(usable(ss ? FALLBACK.sitSpeak : FALLBACK.speak, speaker, has, scene), last, rnd);
+  const listen = pick(usable([...(registry && !ls ? fromRegistry(listener, mood, 'listen', has, scene) : []), ...(ls ? g.sitListen : g.listen)], listener, has, scene), null, rnd) || pick(usable(ls ? FALLBACK.sitListen : FALLBACK.listen, listener, has, scene), null, rnd);
   return { mood, speak, listen };
 }
 
@@ -152,7 +158,7 @@ export const KEEP_POSE = /^(Kneel|Comfort|SitComfort|PlayPiano|PlayGuitar|Sad|Cr
 export const PINNED_POSE = /^(Sit|Kneel|Pray|Tread|Swim|PlayPiano|PlayGuitar)/;
 export const turnsToTalk = (pose) => !PINNED_POSE.test(pose || '');
 export const letsGoToTalk = (pose) => /^Comfort/.test(pose || '');
-export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: u.anim, seated: !!(u.sits || u.seatAnchor), holds: !!(u.held || []).length, kid: !!(m && m.scale && m.scale.y < 0.88), silent: !!u.silent, uniform: !!u.uniform }; };
+export const bodyOf = (m) => { const u = (m && m.userData) || {}; return { ctl: u.anim, seated: !!(u.sits || u.seatAnchor), holds: !!(u.held || []).length, kid: !!(m && m.scale && m.scale.y < 0.88), old: !!u.elder, silent: !!u.silent, uniform: !!u.uniform }; };
 /* dev builds only: every line the dialogue model handles is listed in window.__DC_LOG (who, the text, its mood, the clip the person played and whether it was their
    own line or a reaction to yours), so a check can play a game with the autoplayer and read back what every person did on every line. Dropped from public builds. */
 const devLog = (e) => { if (typeof __DEV__ === 'undefined' || !__DEV__ || typeof window === 'undefined') return; (window.__DC_LOG ||= []).push(e); };
@@ -170,9 +176,9 @@ export function createDialogueCast({ voiceBusy = () => false, moods = {}, level 
       if (told) { const a = line.act, at0 = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (!ctl.get || !ctl.get(a) || KEEP_POSE.test(at0) || isBanned(a) || isSeated(a) !== !!p.seated || p.silent && /^(Talk|Speech|Yell|Argue)/.test(a)) { cast.stop(); return null; } cast.speak(ctl, a, line.text); last.set(ctl, a); return { mood: null, speak: a, listen: null }; }   /* "Marcus Garvey nods." with act: 'Nod': he nods while the words show (docs/CAST_MOTION.md, section 1) */
       const at = pose || (ctl.base && ctl.base.getClip && ctl.base.getClip().name) || ''; if (KEEP_POSE.test(at)) { if (!isMe) cast.stop(); return { mood: null, speak: null, listen: null }; }   /* both for their own lines and as a listener: a basket on the head, a kneel or an instrument is kept */
       const has = (c) => !!(ctl.get && ctl.get(c)), say = { say: line.text, mood: line.mood || moods[line.text] };
-      if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has, scene }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }
+      if (isMe) { const g = chooseGesture({ silent: true }, say, { listener: p, has, scene, registry: true }); if (g.listen) cast.hear(ctl, g.listen); last.delete(ctl); return g; }
       if (line.anim && has(line.anim)) { cast.speak(ctl, line.anim, line.text); last.set(ctl, line.anim); return { mood: say.mood, speak: line.anim, listen: null }; }
-      const g = chooseGesture(p, say, { has, last: last.get(ctl) || null, scene }); if (g.speak) cast.speak(ctl, g.speak, line.text); last.set(ctl, g.speak); return g;
+      const g = chooseGesture(p, say, { has, last: last.get(ctl) || null, scene, registry: true }); if (g.speak) cast.speak(ctl, g.speak, line.text); last.set(ctl, g.speak); return g;
     },
     end() { cast.stop(); faces.stop(); },
     faces,   /* the face driver, for checks */

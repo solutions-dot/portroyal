@@ -30,6 +30,7 @@
    scene (life.mood('sad')) there are fewer people, slower and quieter, but nobody freezes.
    The dev check is ambientCheck / ambientTest (?test=ambient): it runs everyone for a while and reports anyone inside a solid or another
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
+import { profileOf, personal } from './profile.js';
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
 import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
@@ -189,7 +190,7 @@ export function createAmbient(opts = {}) {
   function idleFor(n) {
     const a = n.amb, s = a.spec, old = isOld(n); let list = mood === 'sad' ? avail(n, s.sadIdles || (old ? ['Sad1', 'OldIdle', 'Sad2', 'Idle'] : ['Sad1', 'Sad2', 'Idle'])) : avail(n, s.idles || (old ? ['OldIdle', 'Idle', 'LookAround', 'HeadTurn', 'LookOverShoulder'] : ['Idle', 'LookAround', 'HeadTurn', 'HappyIdle', 'LookOverShoulder', 'HappyIdle2']));   /* with no idles named, a mix (one Idle for ever looked like a statue; owner, 17 November 2026), and an old person's own idle for the old */
     const onDuty = a.kind === 'watch' && s.idles && s.idles.length === 1 && /^Idle/.test(s.idles[0]);   /* a watcher kept to one plain Idle on purpose (police on duty: B.watch) */
-    if (mood !== 'sad' && !s.fixedIdle && !onDuty && list.length && list.every((c) => PLAIN_IDLE.test(c))) list = widenIdles(n, list, old);   /* a game that named only the plain idles gets the variety too (below) */
+    if (mood !== 'sad' && !s.fixedIdle && !onDuty && list.length && list.every((c) => PLAIN_IDLE.test(c))) { const mi = mine(n).idle; if (mi) list = [mi]; list = widenIdles(n, list, old); }   /* a game that named only the plain idles gets the variety too (below) */
     if (a.carrying || (a.carrying === undefined && s.carrying)) { const c = avail(n, [s.idle || 'CarryIdle']); if (c.length) list = c; }   /* hands full: the carrying idle */
     if (!list.length) list = avail(n, ['Idle']); if (!list.length) return null;
     a.iv = ((a.iv === undefined ? (a.rnd() * list.length) | 0 : a.iv + 1)) % list.length; return list[a.iv];   /* in turn, so two pauses in a row look different */
@@ -206,7 +207,20 @@ export function createAmbient(opts = {}) {
     if (!extra.length) return list; const out = []; extra.forEach((e, i) => out.push(list[i % list.length], e)); return out;
   }
   function talkFor(n) { const s = n.amb.spec, l = avail(n, s.talks || (n.sex === 'm' ? TALKS_M : n.sex === 'f' ? TALKS_F : TALKS)); return l.length ? l[(n.amb.rnd() * l.length) | 0] : null; }
-  function walkClip(n) { const a = n.amb, s = a.spec; if (a.running) return avail(n, [s.run || 'Run'])[0] || null; return avail(n, [a.carrying === false ? (s.back || 'Walk') : (s.walk || (n.sex === 'm' ? 'WalkM' : 'Walk')), 'Walk'])[0] || null; }
+  /* The captured clips (engine/profile-clips.js, docs/MOCAP_INGAME.md): a person with a plain walk or plain idles keeps one walk and one idle of their own that fit who they are
+     (age, sex, build, uniform, the mood of the place), picked once from the clips the game ships. A game that names a special clip (a carry, a limp, a work idle) or sets
+     fixedWalk or fixedIdle keeps it; people with something in the hand are left to the game; a game that ships no captured clip changes nothing. */
+  const PLAIN_WALK = /^(Walk|WalkM|WalkM2)$/;
+  function mine(n) {
+    const a = n.amb; if (a.mc && a.mc.mood === mood) return a.mc; if (!ctlOf(n)) return {};   /* the body is not made yet: ask again later */
+    const old = isOld(n), id = String(n.id || n.base || ''), p = profileOf({ ...n, id, kid: a.kid, old, sex: n.sex, hat: n.hat }, { role: 'background', scene: mood }), seed = hash(id) ^ (O.seed || 1) ^ 0x51ed27;
+    const have = (c) => has(n, c), holds = p.hangs || p.holding.size > 0;
+    a.mc = { mood, walk: holds ? null : personal(p, 'walk', { has: have }, seed), idle: holds ? null : personal(p, 'idle', { has: have }, seed ^ 0x2545f491) };
+    return a.mc;
+  }
+  function walkClip(n) { const a = n.amb, s = a.spec; if (a.running) return avail(n, [s.run || 'Run'])[0] || null;
+    if (a.carrying === undefined && !s.fixedWalk && (!s.walk || PLAIN_WALK.test(s.walk))) { const w = mine(n).walk; if (w) return w; }
+    return avail(n, [a.carrying === false ? (s.back || 'Walk') : (s.walk || (n.sex === 'm' ? 'WalkM' : 'Walk')), 'Walk'])[0] || null; }
   function pause(n, lo, hi) { const a = n.amb, s = a.spec, again = a.st === 'pause' && /^Idle(M)?$/.test(a.clip || ''); a.st = 'pause'; a.t = span(a.rnd, [lo, hi]) * M().pause; a.turnTo = undefined;
     let c = idleFor(n);   /* a pause over 4 s in the plain Idle, or a second pause straight after one (a walker in a narrow strip that finds no new goal), could pass with nothing moving: it takes a look round or a turn of the head instead (not for those a game keeps to the plain Idle) */
     if ((a.t > 4 || again) && /^Idle(M)?$/.test(c || '') && !(s.idles && s.idles.length === 1 && /^Idle/.test(s.idles[0]))) { const alt = avail(n, ['LookAround', 'HeadTurn', 'LookOverShoulder']); if (alt.length) c = alt[(a.rnd() * alt.length) | 0]; }
@@ -568,7 +582,7 @@ export function ambientCheck(life, opts = {}) {
       if ((a.st === 'walk' || a.st === 'stuck') && v < 0.05) { s.stuckT = (s.stuckT || 0) + dt; if (s.stuckT > 15) lines.add(`stuck: ${name(n)} has stood still on the way for 15 s at ${fmt(n.x, n.z)} (a wall or a person blocks the route)`); } else s.stuckT = 0;
       /* empty carry: a carrying clip with nothing shown (owner, 6 December 2026: navvies and banana carriers walked back with carry arms and empty hands) */
       const playing = act && act.getClip ? act.getClip().name : cn; if (playing && EMPTY_HANDS[playing] && n.m && (!act || typeof act.getEffectiveWeight !== 'function' || act.getEffectiveWeight() > 0.5) && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m)) lines.add(`empty carry: ${name(n)} plays ${playing} with nothing to carry`);
-      s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn;
+      s.x = n.x; s.z = n.z; s.ry = ry; s.clip = cn; if (cn) (s.clips || (s.clips = new Set())).add(cn);
     }
     for (let i = 0; i < live.length; i++) { const p = live[i], pa = p.amb, sitA = pa.kind === 'sit';
       for (let j = i + 1; j < live.length; j++) { const q = live[j], need = (pa.r + q.amb.r) * (sitA && q.amb.kind === 'sit' ? 0.8 : 1), d = Math.hypot(p.x - q.x, p.z - q.z); { let M = NEAR.get(p); if (!M) NEAR.set(p, (M = new Map())); if (!(M.get(q) <= d)) M.set(q, d); } if (d < need - 0.02) lines.add(`overlap: ${name(p)} and ${name(q)} are ${(d * 100).toFixed(0)} cm apart at ${fmt(p.x, p.z)}`); }
@@ -583,7 +597,7 @@ export function ambientCheck(life, opts = {}) {
   for (const n of subjects) { const s = S.get(n), id = name(n);
     if (s.slideWorst > 0.3) lines.add(`slide: ${id} ${s.slideWhy} for ${s.slideWorst.toFixed(1)} s`);
     if (s.stillWorst > still) lines.add(`still: ${id} (${n.amb.kind}) stood with nothing changing for ${s.stillWorst.toFixed(1)} s`);
-    stats.push(`${id}: ${n.amb.kind}, walked ${s.moved.toFixed(1)} m (${s.walkT.toFixed(0)} s), longest still ${s.stillWorst.toFixed(1)} s, seen ${s.seen} frames`); }
+    stats.push(`${id}: ${n.amb.kind}, walked ${s.moved.toFixed(1)} m (${s.walkT.toFixed(0)} s), longest still ${s.stillWorst.toFixed(1)} s, seen ${s.seen} frames, clips ${[...(s.clips || [])].join(' ')}`); }
   /* look-alikes (17 November 2026): two people of one body share one face. Two of them within 2.5 m of each other read as twins, and with nearly the same clothes
      colours as the same person twice (engine/faces.js faceCheck). Measured at the nearest the two came in the whole run, so people who walk about and meet count. */
   /* seated people (owner, 17 November 2026: elders on a bench looked as if they floated): each sitter is judged against the seat under them, with the

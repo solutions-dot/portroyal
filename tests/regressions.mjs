@@ -371,6 +371,8 @@ import './chapter-footer.mjs';
 import './guidance-delay.mjs';
 import './guidance-target-priority.mjs';
 import './garvey-goal-progress.mjs';
+import './mocap.mjs';
+import './profile.mjs';
 
 test('a follower keeps out of your personal space, steps aside when you walk back into them, and never stands in a wall', async () => {
   const { follow, tick, watch, drive } = await import('../engine/follow.js');
