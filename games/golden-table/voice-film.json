@@ -1,0 +1,212 @@
+[
+ {
+  "film": "noon",
+  "at": 0.5,
+  "key": "Noon on the Rio Cobre.",
+  "stem": "noon-0_5",
+  "text": "Noon on the Rio Cobre.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "noon",
+  "at": 6,
+  "key": "The river slows. The birds stop.",
+  "stem": "noon-6",
+  "text": "The river slows. The birds stop.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "noon",
+  "at": 12,
+  "key": "Under the sun shafts, something glints.",
+  "stem": "noon-12",
+  "text": "Under the sun shafts, something glints.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "noon",
+  "at": 18,
+  "key": "A table of gold? Or only the sun on the water?",
+  "stem": "noon-18",
+  "text": "A table of gold? Or only the sun on the water?",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "noon",
+  "at": 24,
+  "key": "No one knows. This is the tale.",
+  "stem": "noon-24",
+  "text": "No one knows. This is the tale.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "hole",
+  "at": 0.5,
+  "key": "Miss Pearl tells the Lucea tale.",
+  "stem": "hole-0_5",
+  "text": "Miss Pearl tells the Loo-SEE tale.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "hole",
+  "at": 6,
+  "key": "Long ago, the old people say, Spaniards came to a blue hole.",
+  "stem": "hole-6",
+  "text": "Long ago, the old people say, Spaniards came to a blue hole.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "hole",
+  "at": 13,
+  "key": "They carried a table of gold. They sank it in the water.",
+  "stem": "hole-13",
+  "text": "They carried a table of gold. They sank it in the water.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "hole",
+  "at": 21,
+  "key": "A man was left to guard it. His ghost keeps watch still.",
+  "stem": "hole-21",
+  "text": "A man was left to guard it. His ghost keeps watch still.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "hole",
+  "at": 29,
+  "key": "No one has drawn it out since.",
+  "stem": "hole-29",
+  "text": "No one has drawn it out since.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 0.5,
+  "key": "The Rio Cobre tale, as it is told.",
+  "stem": "rise-0_5",
+  "text": "The Rio Cobre tale, as it is told.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 5.5,
+  "key": "A planter wants the golden table. Twelve yoke of oxen wait.",
+  "stem": "rise-5_5",
+  "text": "A planter wants the golden table. Twelve yoke of oxen wait.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 12.5,
+  "key": "A chain with iron hooks is made ready.",
+  "stem": "rise-12_5",
+  "text": "A chain with iron hooks is made ready.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 19,
+  "key": "At noon, the tale says, the river goes still.",
+  "stem": "rise-19",
+  "text": "At noon, the tale says, the river goes still.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 24,
+  "key": "The table rises. Twelve seconds, say the tellers.",
+  "stem": "rise-24",
+  "text": "The table rises. Twelve seconds, say the tellers.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 33,
+  "key": "Then it sinks, and the chain runs out.",
+  "stem": "rise-33",
+  "text": "Then it sinks, and the chain runs out.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "rise",
+  "at": 39,
+  "key": "The river is calm. No one can say it happened.",
+  "stem": "rise-39",
+  "text": "The river is calm. No one can say it happened.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 0.5,
+  "key": "Noon again at the pool.",
+  "stem": "end-0_5",
+  "text": "Noon again at the pool.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 6,
+  "key": "The river slows. The light stands in the water.",
+  "stem": "end-6",
+  "text": "The river slows. The light stands in the water.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 12,
+  "key": "A glint. A shape. Gold?",
+  "stem": "end-12",
+  "text": "A glint. A shape. Gold?",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ },
+ {
+  "film": "end",
+  "at": 18,
+  "key": "Or only the sun. The tale keeps its secret.",
+  "stem": "end-18",
+  "text": "Or only the sun. The tale keeps its secret.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.93
+ }
+]

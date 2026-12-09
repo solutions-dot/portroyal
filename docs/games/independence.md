@@ -4,7 +4,7 @@
 
 **Built:** a Kingston street of five houses a side (plaster with a clay hip roof, painted board with a shingle gable, 1950s flat-roof block house), garden walls, gates, flower beds, a Morris Oxford, utility poles, a dog, a bicycle, a print shop on the north side; Trevor's paper to Grandma, the neighbours' hopes and worries (said in their talks; no panel on screen since 8 December 2026, the game keeps them quietly for the night at the stadium), the 1938 memory, the bells film, the front page look, the press, the flag story, the painting of the flag, the anthem look. Place audit 0 in all three chapters; the autoplayer reaches stage 34. **Chapters 4 to 8 are built too (see "Chapters 4 to 8: what was built" below): the autoplayer plays all eight chapters to stage 85, the place audit is 0 in all thirteen casts, and the flow check is 0.**
 
-**Stand-ins and work to do:** the street is a general Kingston street, not modelled on a real one (rule 3); the press is the shop counter and a radio only; Cliff has no Scout uniform; the bells film is a high shot over the town, not the island flight; the 1938 memory has no crowd; the newspaper page is invented ("made up for the game"); no character voices; the anthem recording (`jamaica-anthem-instrumental-both-verses.mp3`, 109 s, approved by the owner) is not yet in the game; scores `story` and `dusk` named by the looks are not in `site/scores/`; the title intro (`independence-intro.mp3`, Narrator, curious, -19.4 LUFS) has not been listened to by a person. **Settled (owner, 8 December 2026):** the story has variety of places, not one street. Built: the middle-class home street (`street.js`) and a downtown town centre (`town.js`, with the printery in `shop.js`), joined by a fade. Chapter 2 and the shop half of chapter 3 are downtown; chapters 1, 3 (end) and 6 are on the street. Aunty Pearl (market higgler) and Mr Gayle (bank clerk) give the lower-class and middle-class views downtown. **Still to build:** the lower-class yard (chapter 3 visit, chapter 4 radio yard), the town again in chapter 7, and the story text still says "lane" in `script.md` and the chapter 1 to 3 dialogue file (Mum "sews" there too; in the game she is a teacher).
+**Stand-ins and work to do:** the street is a general Kingston street, not modelled on a real one (rule 3); the press is the shop counter and a radio only; Cliff has no Scout uniform; the bells film is a high shot over the town, not the island flight; the 1938 memory has no crowd; the newspaper page is invented ("made up for the game"); character voices only partly recorded (see "Character voices" at the end); the anthem recording (`jamaica-anthem-instrumental-both-verses.mp3`, 109 s, approved by the owner) is not yet in the game; scores `story` and `dusk` named by the looks are not in `site/scores/`; the title intro (`independence-intro.mp3`, Narrator, curious, -19.4 LUFS) has not been listened to by a person. **Settled (owner, 8 December 2026):** the story has variety of places, not one street. Built: the middle-class home street (`street.js`) and a downtown town centre (`town.js`, with the printery in `shop.js`), joined by a fade. Chapter 2 and the shop half of chapter 3 are downtown; chapters 1, 3 (end) and 6 are on the street. Aunty Pearl (market higgler) and Mr Gayle (bank clerk) give the lower-class and middle-class views downtown. **Still to build:** the lower-class yard (chapter 3 visit, chapter 4 radio yard), the town again in chapter 7, and the story text still says "lane" in `script.md` and the chapter 1 to 3 dialogue file (Mum "sews" there too; in the game she is a teacher).
 
 Every fact below is marked as read at source, or as a lead to verify. Where a line says "verify", do not write it into dialogue or a journal page until it is checked (owner rule 3).
 
@@ -203,3 +203,23 @@ The owner played chapter 1 on a phone: "It says take newspaper to grandma.. ther
 - Stand-ins: the programme cover, the Gleaner page of 1961 (headline and date from the journal; the rest is grey bars), the press and the flag board are drawn for the game.
 
 **Yard television (owner request, 9 December 2026).** The 1963 television's screen shows a drawn black-and-white picture (two dancers in front of a bright curtain, with scan lines) and still flickers. It is a stand-in for no real programme.
+
+## Character voices (owner, 9 December 2026)
+
+The owner's own saved Cartesia voices, named by the owner in the chat. `node tools/audio/independence-cast.mjs [--write]` lists and writes every line (`games/independence/voice-cast.json`); clips are `site/voices/c-<sha1 of "who|words">.mp3` with `voices/index.json`, levelled to -19 LUFS (`balance-dir.mjs`) and with lip tracks (`lipsync.mjs`). 110 lines are recorded and `coverage.mjs independence` reports 0 missing.
+
+| Character | Voice |
+|---|---|
+| Trevor ("You", chapters 1 to 7) | Aiden |
+| Jada ("You", chapter 8) | Small girl child |
+| Grandma Cissie | Old Jamaican lady |
+| Uncle Roy | Bob Marley |
+| Mum | Shauna (middle aged woman) |
+| Mr Dacres | Jr cat |
+| Miss Ivy | Mom |
+| Aunty Pearl | Rosie |
+| Winston | Don topping |
+| Grandpa Trevor | Bob Marley |
+| The Scout leader | Jimmy Cliff |
+
+**The player speaks in this game.** Elsewhere the player is silent; here `drawLine()` in `ui.js` plays "You" lines (key `You|words`), and a line with no clip stays silent. **Not yet cast** (the owner will choose): Cliff, Mr Gayle, Miss Vera, the paper boy, Miss Campbell, and the Narrator for film captions, look lines and cards (the title intro is already recorded). The first five are listed in `SILENT` in `content.js` so the coverage test passes; take a name out of `SILENT` and add it to `V` in the cast tool when its voice is chosen. `tools/audio/coverage.mjs` now skips the repeat lines of anyone in `SILENT`. **Not yet done:** a listen by a person; Uncle Roy and Grandpa Trevor share one voice by the owner's choice.

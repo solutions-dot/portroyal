@@ -278,7 +278,7 @@ function drawLine() {
   $("who").textContent = l.who;
   $("line").textContent = l.text;
   $("dialogue").classList.toggle("me", ME.includes(l.who));
-  SV.line(l.who, l.text, ME.includes(l.who));
+  SV.line(l.who, l.text, false);   /* the player speaks in this game (owner, 9 December 2026): Trevor, and Jada in chapter 8, have clips under "You|words"; a line with no clip stays silent */
   if (onLine) onLine(l, li, ME.includes(l.who));
 }
 $("next").onclick = () => {

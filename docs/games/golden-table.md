@@ -1,10 +1,55 @@
-# The Golden Table (working title): research notes
+# The Golden Table
 
-**Status: research only, 2 December 2026.** No game exists yet. This is a standalone **Folklore** story (owner, 2 December 2026): it is not tied to any other game. The `folklore` genre chip is in `menu/library.js` (added 2 December 2026, with The White Witch of Rose Hall).
+**Status: first playable build, 9 December 2026.** A **Mature 13+ Folklore** story (owner, 2 December 2026: every Folklore story is Mature 13+), standalone, in `games/golden-table/`. Six chapters, all playable. **Not yet reviewed:** no Jamaican folklorist or storyteller has read it yet, and two of the oldest sources (Banbury 1894, Black 1952) have not been read (see "Still to do"). No voices yet: every line is on screen and the game runs with sound off; the four films have their own quiet scores.
 
-Category rules and the full standard checklist: `docs/games/folklore.md`.
+Category rules and the full standard checklist: `docs/games/folklore.md`. People and clothes: `docs/games/golden-table/people.md`. Script: `docs/games/golden-table/script.md`. Hand-off: `docs/games/golden-table/HANDOFF.md`.
 
-The rule for this game, as for Rose Hall: **the legend is never shown as fact.** It is told as a tale, and the record is shown beside it.
+The rule for this game, as for Rose Hall: **the legend is never shown as fact.** It is told as a tale, in a teller's voice and in tale-light, and the record is shown beside it.
+
+## The game
+
+The player is Kemoy, a fictional Jamaican child of about twelve, who comes to a pool on the Rio Cobre with a cousin, Shanice. Everyone the player meets today is fictional. Martha Warren Beckwith, who printed the Lucea tale in 1929, is real and is quoted only in her own words.
+
+| # | Chapter | Place | What happens |
+|---|---|---|---|
+| 1 | Noon at the pool | A Rio Cobre pool in its gorge, today | The hook film: at noon the river stills, sun shafts stand in the pool and something gold glints deep down. Mass Clarence, an old fisherman, tells the tale. Looks: the still pool (shafts, glints, rings) and the flat washing rock, where the river maid of Beckwith's informants is glimpsed and vanishes. |
+| 2 | Twelve yoke | A small cattle farm near Spanish Town, today | Mass Rupert shows what "twelve yoke" means. The player looks at a real wooden yoke (it lifts and turns), carries it to his pair of oxen, and looks at the chain and grappling iron (it swings). |
+| 3 | The blue hole | A blue hole at night, told by firelight | Miss Pearl tells the oldest tale we can read (Beckwith, from Lucea). The player hangs a lantern at the rim and looks down into the hole (blue glow, rising bubbles). The film: Spaniards lower a gold table on a rope from a tripod of poles, a splash, then a cut away; the guard is seen only as a still, pale ghost afterward. |
+| 4 | Noon on the Rio Cobre | The Rio Cobre bank, in tale-light | The modern Rio Cobre tale, framed as a tale. The player counts the twenty four oxen (gold numbers pop up pair by pair) and watches the water as noon comes. The film: the chain tightens, noon breaks, the table rises for "twelve seconds, say the tellers" in a glow, then sinks and drags the oxen back. The three men leave the frame before the pull; nobody is shown in the water or pulled under. |
+| 5 | What the books say | A public library, today | Miss Hyacinth, a librarian. The player carries Beckwith's *Black Roadways* to the reading table and reads her real words, sees four pins pop onto a map (Lucea, the Rio Cobre, Flat Bridge, the Copper Hole in St Thomas), and reads a 2020 newspaper cutting. |
+| 6 | Noon again | The pool, at noon | The player tells what they now know. The last film: noon on the pool once more, with a fainter glint. "Which tale would you tell?" |
+
+**Activities** (optional, rule 20; both open together when the story is finished, or with Unlock All): a four-question quiz on the whole story, and a "We know it, a guess, or nobody knows" sort of eight cards.
+
+### Scenes made for this game (owner, 8 December 2026: "I am trying to not repeat the same scenery for every game")
+
+- **The gorge pool:** a limestone gorge wall (`gorgeCliff`: smooth-shaded grey limestone streaked where water runs and greening with moss toward the top, then a grassy shelf running back, with the wood along the top set on that shelf in clumps and gaps of mixed trees, palms, bamboo, scrub and a cotton tree, owner, 9 December 2026), bamboo and a cotton tree, Mass Clarence's small planked boat (the engine's `rowBoat`, as in Port Royal and The Shark Papers), a woven fish pot and a washing rock with clothes spread to dry.
+- **The farm:** a board cottage on stone piers with a veranda, balusters, fretwork, jalousies and a hip roof of weathered zinc; an open cart shed; a rail pen with two oxen; a trough, mango, breadfruit and ackee, bananas, a cart, hens and a yard dog.
+- **The blue hole:** a round hole cut in the forest floor, its wall shaded by depth (pale limestone at the lip, green with moss, lit blue from the water), vines down the wall, a blue light under the water, a fire, logs and fireflies.
+- **The bank in tale-light:** warm gold light, twenty four oxen in two columns facing up the bank, away from the river. Each pair wears one yoke on top of the necks, 1.0 m ahead of each ox's middle, where the bull model's neck is narrowest (measured on its mesh: top 1.26 m, 0.18 m each side), with a bent bow round each neck; a check of every ox through its idle found no part of the neck above the beam's hollow or outside a bow. The team is rigged as a real one: in each column a chain runs between the two oxen of every pair through the ring under each yoke, sagging between pairs, the two chains meet at a ring on the bank and one chain runs on into the water (260 instanced links on three curves that tighten and are dragged back). Rows are 3 m apart (an ox is 2.5 m nose to tail). A far great house and wooded hills.
+- **The air of each place** (owner, 9 December 2026: "subtle environmental aspects"): pollen in the noon sun at the pool, dust in the farm yard and under the oxen, sparks off Miss Pearl's fire, gold dust in the tale-light and dust round the hooves that thickens while the team strains, daylight slanting through the library jalousies with dust turning in it. Each is one draw of points or one mesh, moved on the graphics card (`air()` in `places.js`).
+- **The library:** shelves, a counter, a round reading table, a wall map, a notice board, jalousie windows and a turning ceiling fan.
+- **The far hills** in every outdoor place are Nanny Town's hazy ridges (`engine/ridges.js`), with one low wooded range in front (owner, 9 December 2026, of a nearer, taller range: "this is not the best looking mountain").
+
+### The table and its effects (`games/golden-table/src/table.js`)
+
+`goldTable` (a turned table of gold with a sun inlay, three legs and ball feet), `lightShafts` (sun shafts standing in the water, one merged mesh), `ripples` (rings spreading), `motes` (glints rising, drips falling, bubbles: one draw each), `glowDisc` (a glow under the water). All are shared by the three water scenes, so each looks different from the same few parts.
+
+### Mature 13+ line in this game
+
+The Folklore "Bodies, no wounds" line (`docs/games/folklore.md`), held tighter than it allows: the guard's death is never shown (he is seen alive, then as a still ghost); the Rio Cobre pull is shown only as the oxen dragged back toward the water; the three men are never in the water. No blood. The player never harms anyone.
+
+### People
+
+All but one body is borrowed from another game of the right period (owner, 8 December 2026: "if you can borrow other bodies from the time period ... whatever assets we can re-use lets do so"): today's people from Melissa, Air Jamaica and Rose Hall; the Spaniards from Xaymaca; the estate people of the Rio Cobre tale (planter, ox-man, three men) from The Shark Papers (1799). The river maid (`gt_maid`) is the one new body. Table and faults: `docs/games/golden-table/people.md`.
+
+### Music
+
+Four original scores made with `tools/audio/make-score.py golden-table` (synthesised, no samples): a slow, watery dorian bed, a soft rising tone and a bell as the table rises (noon, rise), a darker phrygian bed for the blue hole, and a calmer close.
+
+### Performance
+
+Built on the newest kit (Pirates of Negril's): places load one at a time (`stepPlaces`), clips are split into a start set and a later set (`anim-clips.json`), the oxen load with `loadBeasts(['bull'])`, static parts are batched (`batchStatic`), the chain is one instanced mesh and each mote system one draw. Phones use the `_crowd`, `_phone` and `_lo` bodies.
 
 ## What was read at source, and what was not
 
@@ -57,26 +102,18 @@ Neita (Observer, 2018), citing Clinton Black: the Golden Table "resurfaces" in t
 - **The Spanish treasure idea is a guess.** Spanish Jamaica is not known for gold; check before saying anything about it.
 - **Do not claim the legend records a real drowning.** No record of one has been found.
 
-## Rules for this game (proposed, for the owner to confirm)
+## Other facts the game uses
 
-1. The table is told as a tale in a teller's voice, and shown in tale-light. The "record" half is the river, the Spanish and plantation eras, and the people who really worked there, told plainly.
-2. Enslaved people are in the Rio Cobre telling only as a legend, and never as props. The pull-under can be shown at the Mature 13+ line (threat, then a cut away at the moment it happens, aftermath still and at a distance). No open wounds, no close look at a body (`docs/games/folklore.md`, rule 5).
-3. **Rites and River Mumma may now be shown** (owner, 2 December 2026), with sourced meaning only. Beckwith's informants report offerings and oxen sacrificed to the "rubba muma", and Myal dances at the pools: these are reported practice of unknown age, so show them as what the informants said, not as proven history, and have a Jamaican reviewer read them. River Mumma may appear with a face and a form, as what some tellers say.
-4. No named real planter or estate as the owner. The Caymanas Estates idea is speculation and stays out.
-5. Real wording only for quotes. Short Beckwith extracts are fine (1929 book).
+- Spanish settlers came to Jamaica in 1509 (they built Sevilla la Nueva, near St Ann's Bay: see `docs/games/xaymaca.md`). The English took the island in 1655.
+- A yoke is a pair of oxen, so twelve yoke is twenty four animals.
 
-## The standard, applied (proposed sketch, `docs/games/folklore.md` has the full checklist)
+## Rules for this game
 
-A full game of about six chapters, each 5 to 8 minutes, with a fictional child and a fictional storyteller. A plan for the owner to shape, not a built thing.
-
-| Part | How it could look here |
-|---|---|
-| **Dialogue** | A storyteller at a river, a boatman or washerwoman, an old man who "knows" the Lucea tale, a child who asks "is it true?". Short lines, each teller giving a different place. |
-| **Tasks** | **Yoke the oxen:** a real farm skill, hands-on and visible, so the child understands what "twelve yoke" means (24 animals). **Find the three places:** hear Lucea, the Rio Cobre and Flat Bridge told by three people and mark them on a map. Each teaches something a line cannot. |
-| **Cinematic scenes** | The tale in tale-light: noon, the water stills, a gold shape rises for twelve seconds with sound and score, and the film cuts away before anyone is pulled under. The record scene is in plain light. |
-| **Close-up looks** | The still pool; a hoof print in the mud; the old book (Beckwith's real words). Each eases in and does something. |
-| **History** | Journal pages for the Rio Cobre, Spanish Jamaica, estates, the people who worked the river, and Beckwith and Banbury as collectors. A "We know it / A guess / Nobody knows" sort: the story of the Lucea hole is known to us from Beckwith, the Spanish gold is a guess, whether a table ever existed is unknown. |
-| **Effects** | Noon light on water, ripples, sun shafts down into the pool, bubbles, river sound, quiet insects, a held breath before noon. |
+1. The table is told as a tale in a teller's voice and shown in tale-light. The record half is the library: Beckwith's real words, the map, the cutting.
+2. Enslaved people are in the Rio Cobre telling only as a legend, and never as props. The game does not give a number (3 or 6) as fact.
+3. River spirits may be shown with sourced meaning only: the river maid is shown exactly as Beckwith's informants describe her (by a deep pool at midday, vanishing when seen), and the journal says how old that report is.
+4. No named real planter or estate as the owner.
+5. Real wording only for quotes. Short Beckwith extracts only (1929 book).
 
 ## Still to do
 
@@ -87,6 +124,5 @@ A full game of about six chapters, each 5 to 8 minutes, with a fictional child a
 - [ ] A Jamaican folklorist or storyteller to read the draft (as Moore Town and the Taino reviewers were sought for other games).
 - [ ] Where the idea of treasure in rivers sits in wider West Indian lore (Beckwith compares Grenada).
 
-## Folklore chip
-
-Already added. Give this game `data-genres="folklore"` (all-ages) on its menu card.
+- [x] Voices (9 December 2026): every line is spoken, 148 clips. Cast chosen by the owner from the saved Cartesia voices: Narrator (narrator), Mass Clarence (Male generic), Mass Rupert (Jr cat), Shanice (Amira), Miss Pearl (Mom), Miss Hyacinth (Other old jamaican lady), the ox-man (Spragga). Kemoy, the player, is silent; the river maid has no words. `node tools/audio/golden-table-cast.mjs --write` lists them (77 character lines, 49 Narrator lines: chapter cards and title fades, look lines and the end card; 21 film captions, each inside its caption window), plus the shared end line. Each clip was transcribed and compared (the small recogniser mishears some Jamaican vowels; no clip holds a wrong line), balanced to -19 LUFS and given a lip track. Lucea is said "Loo-SEE" in the voice only (`RESPELL` in `tools/audio/voice-script.mjs`). Not yet done: a listening pass by ear on phone and desktop.
+- [ ] Owner review of the borrowed bodies and the faults listed in `docs/games/golden-table/people.md`.
