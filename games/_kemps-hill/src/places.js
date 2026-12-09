@@ -398,10 +398,6 @@ function yard() {
     geo.setIndex(idx); geo.computeVertexNormals();
     const mat = std(T.dirt([1, 1], [182, 124, 90])); mat.vertexColors = true;
     const yg = new THREE.Mesh(geo, mat); yg.position.y = 0.008; yg.name = "terrain"; yg.receiveShadow = true; Q.group.add(yg);
-    /* stones and cane trash lying on the earth */
-    const rs = rng(77), stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.07, 0), solid(0x8a7a66, 1), 160), dm = new THREE.Object3D();
-    for (let i = 0; i < 160; i++) { dm.position.set(X0 + 2 + rs() * (X1 - X0 - 4), 0.012, Z0 + 1 + rs() * (Z1 - Z0 - 2)); dm.scale.set(0.5 + rs() * 1.2, 0.3 + rs() * 0.4, 0.5 + rs() * 1.2); dm.rotation.y = rs() * 6; dm.updateMatrix(); stones.setMatrixAt(i, dm.matrix); }
-    stones.userData.noAudit = true; stones.userData.noBatch = true; Q.group.add(stones);
     add(Q, S.tufts(90, [X0 + 1, Z0 + 1, X1 - 1, Z1 - 1], { seed: 83, h: 0.28, tint: [1.9, 1.7, 0.95], clear: [[-14, -10, 14, 8]] }));
   }
   ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
@@ -600,6 +596,18 @@ function yard() {
     else if (stage <= 59) { placeAt(Q, "hubbard", 2.2, -2.0, 2.2, 8); placeAt(Q, "jack", 8.6, 0.4, 6, 4); placeAt(Q, "lloyd", 7.6, -1.6, 2.2, 6); }
     else { placeAt(Q, "yaa", -9.4, 7.8, -9, 4); placeAt(Q, "hubbard", -1.0, -2.0, -1.0, 6); placeAt(Q, "jack", 12.2, 6, 10, 6); }
   };
+  /* stones lying on the earth, none under a thing that stands on it */
+  {
+    const rs = rng(77), st = [];
+    for (let k = 0; k < 400 && st.length < 140; k++) {
+      const x = -17 + rs() * 34, z = -12.5 + rs() * 25, sx = 0.5 + rs() * 1.2, sz = 0.5 + rs() * 1.2, ry = rs() * 6;
+      if (Q.walls.some(([x0, z0, x1, z1]) => x > x0 - 0.9 && x < x1 + 0.9 && z > z0 - 0.9 && z < z1 + 0.9)) continue;
+      st.push([x, z, sx, sz, ry]);
+    }
+    const stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.07, 0), solid(0x8a7a66, 1), st.length), dm = new THREE.Object3D();
+    st.forEach(([x, z, sx, sz, ry], k) => { dm.position.set(x, 0.012, z); dm.scale.set(sx, 0.35, sz); dm.rotation.y = ry; dm.updateMatrix(); stones.setMatrixAt(k, dm.matrix); });
+    stones.userData.noAudit = true; stones.userData.noBatch = true; Q.group.add(stones);
+  }
   return Q;
 }
 
