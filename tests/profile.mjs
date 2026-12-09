@@ -157,3 +157,11 @@ test('a dialogue gesture offers the shipped motion capture clips first, only on 
   for (const m of MOODS) { const g = chooseGesture({}, { say: 'x', mood: m }, { has: shipAll, rnd: () => 0, registry: true }); for (const c of [g.speak, g.listen].filter(Boolean)) assert.ok(!CLIPS[c] || CLIPS[c].role === 'talk', `${m}: ${c} is a close clip`); }
   assert.ok(GESTURES.greet.speak.length, 'the table is as it was');
 });
+
+test('personal: a crowd walk is calm, needs nothing, has no hands on hips, and is the same for the same person', async () => {
+  const { personal, profileOf } = await import('../engine/profile.js');
+  const p = profileOf({ id: 'x', old: false, sex: 'm' }, { role: 'background', scene: 'lively' });
+  const a = personal(p, 'walk', { scene: 'lively' }, 7), b = personal(p, 'walk', { scene: 'lively' }, 7);
+  assert.equal(a, b); assert.ok(/^McWalk/.test(a), a); assert.ok(!/Akimbo|Happy|Limp/.test(a), a);
+  const i = personal(p, 'idle', { scene: 'calm' }, 3); assert.ok(/^McIdle/.test(i) && !/Akimbo/.test(i), i);
+});

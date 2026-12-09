@@ -117,6 +117,17 @@ export function choose(p, want = {}) {
   const out = []; for (const name of Object.keys(CLIPS)) if (!why(name, p, want)) out.push([score(CLIPS[name], p, want), name]);
   out.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1)); return out.map((x) => x[1]);
 }
+/* The clip one background person keeps as their own walk or idle, so a crowd is not all in step and each stands and walks in a way that fits who they are (a heavy man, an old
+   woman, a proud official, a child). Only the quiet clips (energy 'calm', or 'lively' in a lively scene, or 'tired' in a sad one: never a tense or hurt walk in a crowd), and only
+   clips the game ships (`has`). The same person gets the same clip every time: `seed` is a number made from who they are, and the pick leans to the best fit (squared), so most
+   people have the plain walk and a few have another. null when the game ships none of them (the game's own Walk and Idle stay). */
+const QUIET = { calm: ['calm'], lively: ['calm', 'lively'], sad: ['calm', 'tired'] };
+export function personal(p, kind, want = {}, seed = 0) {
+  const scene = want.scene || p.scene || 'calm', ok = kind === 'walk' && scene === 'lively' ? QUIET.calm : QUIET[scene] || QUIET.calm;   /* a lively walk is a skip (McWalkHappy bobs 12 cm): kept for a celebration, not the crowd's everyday walk */
+  const list = choose(p, { ...want, kind, role: 'background', scene }).filter((n) => ok.includes(CLIPS[n].energy) && !CLIPS[n].needs.length && CLIPS[n].hands !== 'hips');   /* hands on hips is a pose for one person, not what a crowd does */
+  if (!list.length) return null; let h = (seed ^ 0x9e3779b9) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; const r = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  return list[Math.floor(r * r * list.length)];
+}
 /* one of them: usually the best, sometimes another, never `last` when there is a choice (the same rule as engine/gesture.js) */
 export function pickOne(list, last = null, rnd = Math.random) {
   if (!list.length) return null; const fresh = list.length > 1 ? list.filter((c) => c !== last) : list; return rnd() < 0.6 ? fresh[0] : fresh[(rnd() * fresh.length) | 0];

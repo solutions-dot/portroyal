@@ -44,7 +44,22 @@
   "WeightShift",
   "BarrowWalk",
   "BarrowIdle",
-  "BarrowDump"
+  "BarrowDump",
+  "McWalkNeutral",
+  "McWalkProud",
+  "McWalkHandsBack",
+  "McWalkOld",
+  "McWalkHeavy",
+  "McWalkSad",
+  "McWalkHappy",
+  "McWalkAkimbo",
+  "McIdleNeutral",
+  "McIdleProud",
+  "McIdleHandsBack",
+  "McIdleOld",
+  "McIdleHeavy",
+  "McIdleAkimbo",
+  "McIdleSad"
  ],
  "later": [
   "TalkM3",
