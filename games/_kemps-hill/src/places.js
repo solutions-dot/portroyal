@@ -17,6 +17,10 @@ import { schooner, dugOut } from "../../../engine/boats.js";
 import { horse, cow, COATS } from "../../../engine/beasts.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { createSea } from "../../../engine/sea.js";
+import { landscape, ribbon, plantTrees, spotsOn, sm } from "../../../engine/landscape.js";
+import { fbm } from "../../../engine/ridges.js";
+import { groundTex } from "../../../engine/ground.js";
+import * as C from "./clarendon.js";
 import { wattleHouse, bushChapel, caneField, yamHills, plantain, guinep, courthouse, schoolhouse, marketShed, louvreHouse, courtShed, boardwalk, flagpole, sandTex } from "./mbscenery.js";
 
 const base = (id, bounds, start) => ({
@@ -334,10 +338,33 @@ function yard() {
   Q.ridges = "yard";
   Q.light = DUSK;
   Q.view = { pos: [-16, 2.6, 12], look: [2, 1.8, -4] };
-  ground(Q, std(T.grass([60, 60], [128, 140, 84])), 700);
-  strip(Q, 38, 28, std(T.dirt([6, 5], [176, 158, 122])), 0, 0, 0.008);   /* the swept yard */
-  strip(Q, 3.4, 70, std(T.dirt([1, 16], DUST)), ROAD_X, -4, 0.012);   /* the road to Carlisle Bay (south) and the Alley (north) */
-  hills(Q, 5, true, [Math.atan2(40, 0)]);
+  /* the land: level in the yard, then low dry hills to the north and east and a long fall south to the plain and the bay at Carlisle. Red laterite earth shows through the grass. */
+  const HY = (x, z) => {
+    const dout = Math.max(Math.abs(x) - 30, z - 24, -(z + 24), 0), w = sm(0, 40, dout);
+    let y = -8 * sm(60, 170, z) + 30 * (1 - sm(-150, -24, z)) + 11 * sm(34, 130, Math.abs(x)) * (1 - 0.5 * sm(-20, 80, z));
+    y += w * (fbm(x * 0.02, z * 0.02, 4, 7) - 0.5) * 13 * (1 - 0.5 * sm(40, 120, z)) + w * (fbm(x * 0.08, z * 0.08, 3, 2) - 0.5) * 2.6;
+    return y;
+  };
+  const toneY = (x, z, y) => {
+    const n = fbm(x * 0.03, z * 0.03, 3, 5), v = 0.86 + 0.34 * n, red = sm(0.5, 0.64, fbm(x * 0.014, z * 0.014, 2, 21));
+    let c = [v * (1 + 0.2 * red), v * (1 - 0.32 * red), v * (1 - 0.42 * red)];
+    const wood = sm(0.5, 0.62, fbm(x * 0.02 + 40, z * 0.02, 3, 31)) * sm(30, 60, Math.max(Math.abs(x) - 30, -(z + 24), 0) + 30);
+    c = [c[0] * (1 - 0.34 * wood), c[1] * (1 - 0.12 * wood), c[2] * (1 - 0.4 * wood)];
+    return y > -400 ? c : c;
+  };
+  landscape(Q.group, { x0: -300, z0: -240, x1: 300, z1: 300, cell: 4, h: HY, color: toneY, map: groundTex("grass", [120, 110], [150, 134, 80]) });
+  strip(Q, 38, 28, std(T.dirt([6, 5], [170, 112, 78])), 0, 0, 0.008);   /* the swept red-earth yard */
+  ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
+  {
+    const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4;
+    const dry = 0xc4cf8c;
+    plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dry, spots: spotsOn(190, [-230, -200, 230, 200], 31, (x, z) => off(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46, { h: HY }) });
+    plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: spotsOn(120, [-160, -120, 160, 120], 32, off, { h: HY }) });
+    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36), { h: HY }) });
+    plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: spotsOn(6, [-130, -110, 130, 80], 34, off, { h: HY }), far: 90, cell: 120 });
+    /* logwood hedges along the east and west edges of the yard: a living fence of thorny bush */
+    plantTrees(Q.group, { kind: "bush", h: 1.9, seed: 9, tint: 0xa8b870, spots: spotsOn(34, [23.5, -20, 25.5, 16], 35, () => true, { h: HY, tries: 4 }).concat(spotsOn(30, [-26.5, -20, -24.5, 16], 36, () => true, { h: HY, tries: 4 })) });
+  }
   /* the brick house: red brick, a shingled hip roof, two windows each side of a plank door (general picture) */
   const house = S.lowHouse(11, { h: 4.4, d: 7, rgb: [158, 90, 68], brickWall: true, door: 2, seed: 4 });
   add(Q, house, 0, -4);
@@ -378,7 +405,7 @@ function yard() {
     const k = K(seen);
     mask.visible = k > 0.02 && k < 0.98;
     column.visible = mask.visible;
-    column.position.set(ROAD_X - 8 + k * 2, 0, 46 - k * 22);
+    column.position.set(ROAD_X - 8 + k * 2, HY(ROAD_X - 8, 46 - k * 22), 46 - k * 22);
   };
   /* the quarters, wattle and daub with thatch, doors to the fire */
   for (const [x, z, sd, ry] of [[-20, 3, 4, Math.PI / 2], [-20, -6, 5, Math.PI / 2], [-14, -14, 6, 0.2]]) solid1(Q, wattleHouse(4.4, 3.4, { seed: sd }), x, z, 4.4, 3.4, ry);
@@ -396,21 +423,31 @@ function yard() {
   solid1(Q, barrel(), 8.6, -8.4, 0.7, 0.7);
   /* the cotton tree on the road by the house, the rallying point of Bridges' note (1828) */
   solid1(Q, S.cottonTree(13, 5), ROAD_X + 3, -1, 2.4, 2.4);
-  add(Q, caneField([-26, -23, 26, -14], { seed: 9, h: 3.0, clear: [[-4, -14, 8, -11.5]] }));
-  add(Q, caneField([20, -14, 28, 12], { seed: 12, h: 3.0, clear: [] }));
-  for (const [x, z, sd] of [[-24, 12, 1], [24, 15, 2], [-20, 14, 3]]) add(Q, tree(9 + (sd % 2), sd + 40, sd % 2), x, z);
-  add(Q, S.tufts(900, [-40, -30, 40, 40], { seed: 61, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40]] }));
+  /* the sugar works: a boiling house with its brick chimney, and the cattle mill beside it (the record: fifty sugar works were burnt in 1694) */
+  const bh = C.boilingHouse(9.6, 5.2);
+  solid1(Q, bh, -14, -15.8, 9.6, 5.2);
+  const wsm = add(Q, dyn(S.smoke(8, { rise: 4.4, spread: 0.9, size: 1.4, tint: 0x8a827a, opacity: 0.4 })), -14 + bh.userData.chimneyTop[0], -15.8 + bh.userData.chimneyTop[2], bh.userData.chimneyTop[1] - 0.2);
+  Q.tickers.push((t) => wsm.userData.tick(t));
+  solid1(Q, C.cattleMill(), 1.2, -17.6, 2.6, 1.9, Math.PI / 2);
+  for (const [x, z, r] of [[-8.6, -13.2, 0.3], [-9.4, -12.6, 0.5], [-19.2, -12.8, 1.1]]) add(Q, sack(0xa8946a), x, z, 0, r);
+  /* the provision grounds behind the quarters, and the cane far behind */
+  add(Q, caneField([-40, -52, 36, -28], { seed: 9, h: 3.0, clear: [] }));
+  /* dry plants: the cactus and Spanish bayonet of the south coast, by the house corners and the yard's edges */
+  for (const [x, z, sd] of [[-6.6, -2.6, 1], [7.2, -2.6, 2], [-23.4, -16.6, 3], [23.6, -14.4, 4], [22.6, 8.4, 5]]) add(Q, C.yucca(1.0 + (sd % 3) * 0.3, sd), x, z);
+  for (const [x, z, sd] of [[-24, 12, 6], [22.4, -19, 7], [-21.6, 14.6, 8], [-23.6, -9, 9], [6.2, -19.6, 10]]) add(Q, C.pricklyPear(sd, 6), x, z, 0, sd);
+  for (const [x, z, sd] of [[-22.2, 9.6, 1], [21.6, 12.2, 2], [24, -4, 3], [-24, -2.4, 4]]) add(Q, C.turksCap(sd), x, z);
+  add(Q, S.tufts(1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] }));
   /* the east: smoke from the burning estates, far off (chapter 1) */
   const east = [add(Q, dyn(S.smoke(10, { rise: 34, spread: 7, size: 9, tint: 0x3c342e, opacity: 0.5 })), 120, -30, 0), add(Q, dyn(S.smoke(10, { rise: 28, spread: 6, size: 8, tint: 0x4a3c34, opacity: 0.45 })), 150, 14, 0)];
   for (const s of east) Q.tickers.push((t) => s.userData.tick(t));
   /* Carlisle burning, far to the south (chapter 5, the film "burns") */
   const town = grp();
   for (let i = 0; i < 7; i++) add({ group: town }, S.lowHouse(6, { h: 3, d: 5, rgb: [200, 180, 150], seed: 20 + i }), -12 + i * 7, 0, 0, (i % 2) * 0.4);
-  town.position.set(14, 0, 96);
+  town.position.set(14, HY(14, 96), 96);
   town.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; o.userData.far = true; });
-  const burn = add(Q, dyn(S.smoke(12, { rise: 26, spread: 7, size: 9, tint: 0x2c241f, opacity: 0.6 })), 14, 96, 2);
+  const burn = add(Q, dyn(S.smoke(12, { rise: 26, spread: 7, size: 9, tint: 0x2c241f, opacity: 0.6 })), 14, 96, HY(14, 96) + 2);
   const burnGlow = new THREE.PointLight(0xff7a30, 0, 140, 1.2);
-  burnGlow.position.set(14, 6, 88);
+  burnGlow.position.set(14, HY(14, 88) + 6, 88);
   burnGlow.userData.noBatch = true;
   town.visible = burn.visible = false;
   Q.group.add(town, burnGlow);
@@ -455,15 +492,16 @@ function yard() {
   const fx = gunFx(Q, shots);
   film(Q, "attack", (t) => fx(t));
   /* camera scene "ambush": a dark road, men lying in the cane, far fires of the French camp; no one moves but the cane */
-  const camp = [0, 1, 2].map((i) => { const f = hearthFire({ s: 1.4 }); f.position.set(ROAD_X - 6 + i * 6, 0.1, 52 + i * 5); f.visible = false; f.userData.noBatch = true; Q.group.add(f); return f; });
+  const camp = [0, 1, 2].map((i) => { const f = hearthFire({ s: 1.4 }); f.position.set(ROAD_X - 6 + i * 6, HY(ROAD_X - 6 + i * 6, 52 + i * 5) + 0.1, 52 + i * 5); f.visible = false; f.userData.noBatch = true; Q.group.add(f); return f; });
   const ambushMen = farMen(8, 4);
-  ambushMen.position.set(ROAD_X - 5, 0, 44);
+  ambushMen.position.set(ROAD_X - 5, HY(ROAD_X - 5, 44), 44);
   ambushMen.visible = false;
   Q.group.add(ambushMen);
   film(Q, "ambush", (t) => {
     camp.forEach((f) => (f.visible = t >= 0));
     ambushMen.visible = t >= 0 && t < 19;
     ambushMen.position.z = 44 - clamp(t / 18) * 4;
+    ambushMen.position.y = HY(ambushMen.position.x, ambushMen.position.z);
   });
   /* camera scene "burns": the town of Carlisle burning far to the south, the glow on the yard */
   film(Q, "burns", (t) => {
@@ -523,27 +561,60 @@ function shore() {
   Q.ridges = "shore";
   Q.light = NIGHT;
   Q.view = { pos: [-14, 3.4, -8], look: [4, 1.2, 0] };
-  const land = plane(600, 316, std(T.dirt([50, 26], [168, 150, 112])), 0, -0.025, -146, Q.group);
-  land.rotation.x = -Math.PI / 2;
-  land.name = "terrain";
-  strip(Q, 300, 6, std(sandTex([90, 2])), 0, 9, 0.009);
-  const beach = plane(300, 9, std(sandTex([90, 3], [190, 176, 140])), 0, -0.3, 16.2, Q.group);
-  beach.rotation.x = -Math.PI / 2 + 0.075;
-  beach.name = "terrain";
-  createSea(Q.group, { y: -0.35, at: [0, 66], size: 120, edges: [[-60, 13.4, 60, 13.4]] });
-  hills(Q, 8, true, [Math.PI / 2]);
-  /* the river, west of the breastwork: the defenders cross it (the film "wall"); a flat band of water and a muddy bank */
-  const riverMat = new THREE.MeshStandardMaterial({ color: 0x5a6a58, roughness: 0.18, metalness: 0.2 });
-  const river = plane(7, 90, riverMat, -22, 0.03, -18, Q.group);
+  /* the shore: flat where people walk (the camp, the bank, the landing: y 0), a low dry plain beyond it with the hills rising to the north, and the river mouth and wet sand to the south */
+  const RX = -22, SEAY = -0.35;
+  const HS = (x, z) => {
+    const dout = Math.max(Math.abs(x - 15) - 62, -(z + 46), 0), w = sm(0, 40, dout);
+    let y = 0;
+    y += 26 * (1 - sm(-170, -46, z)) * (0.6 + 0.4 * fbm(x * 0.01, z * 0.01, 3, 61));
+    y += w * (fbm(x * 0.02, z * 0.02, 4, 62) - 0.5) * 9;
+    y += w * (fbm(x * 0.08, z * 0.08, 3, 63) - 0.5) * 1.6;
+    y += 7 * sm(70, 230, Math.abs(x - 15)) * sm(-30, 20, z);
+    y -= 1.1 * sm(10.5, 19, z) + 9 * sm(19, 90, z);
+    y -= 0.34 * (1 - sm(0, 3.6, Math.abs(x - RX))) * (1 - sm(-46, -52, z)) * (1 - sm(12, 15, z));   /* the river's bed */
+    return y;
+  };
+  const toneS = (x, z, y) => {
+    const n = fbm(x * 0.03, z * 0.03, 3, 65), v = 0.88 + 0.3 * n;
+    let c = [v, v, v];
+    const red = sm(0.55, 0.68, fbm(x * 0.012, z * 0.012, 2, 66));
+    c = [c[0] * (1 + 0.14 * red), c[1] * (1 - 0.26 * red), c[2] * (1 - 0.36 * red)];
+    const wood = sm(0.5, 0.62, fbm(x * 0.02 + 40, z * 0.02, 3, 67)) * sm(-14, -40, z);
+    c = [c[0] * (1 - 0.32 * wood), c[1] * (1 - 0.12 * wood), c[2] * (1 - 0.38 * wood)];
+    const wet = 1 - sm(2.5, 7.5, Math.abs(x - RX));
+    c = [c[0] * (1 - 0.22 * wet), c[1] * (1 + 0.05 * wet), c[2] * (1 - 0.2 * wet)];
+    const sand = sm(5, 11, z) * 0.9 + (1 - sm(0.5, 3.5, Math.abs(x - RX))) * sm(2, 10, z) * 0.5;
+    if (sand > 0) c = [c[0] + 0.55 * sand, c[1] + 0.46 * sand, c[2] + 0.36 * sand];
+    return c;
+  };
+  landscape(Q.group, { x0: -300, z0: -240, x1: 340, z1: 90, cell: 4, h: HS, color: toneS, map: groundTex("grass", [120, 60], [158, 140, 90]) });
+  strip(Q, 300, 3, std(sandTex([90, 2])), 0, 10.5, 0.009);
+  createSea(Q.group, { y: SEAY, at: [0, 160], size: 280, edges: [[-120, 15, 120, 15]] });
+  const wood = (kind, h, seed, n, area, ok, tint, extra = {}) => plantTrees(Q.group, { kind, h, seed, tint, spots: spotsOn(n, area, seed, (x, z) => ok(x, z) && z < 10 && Math.abs(x - RX) > 6, { h: HS }), ...extra });
+  const rim = (x, z) => Math.max(Math.abs(x - 12) - 50, Math.abs(z + 14) - 30) > 0;
+  const dryT = 0xc4cf8c;
+  wood("broad", 7.5, 41, 230, [-230, -200, 260, 10], (x, z) => rim(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.44, dryT);
+  wood("broad", 5.2, 42, 150, [-150, -110, 190, 8], rim, 0xd2d896);
+  wood("bush", 1.6, 43, 220, [-100, -60, 120, 9], (x, z) => rim(x, z) || (z < -28 && Math.abs(x - 6) > 6), 0xc8c880);
+  wood("cotton", 17, 44, 5, [-120, -150, 150, -40], rim, 0xffffff, { far: 90, cell: 120 });
+  /* a green line of trees along the river's banks, north of the ford */
+  plantTrees(Q.group, { kind: "broad", h: 6.2, seed: 45, tint: 0xb8cc84, spots: spotsOn(16, [-31, -46, -13, -16], 45, (x) => Math.abs(x - RX) > 4.6, { h: HS }) });
+  /* the palms and sea grape of the beach, east and west of the landing */
+  plantTrees(Q.group, { kind: "palm", h: 8, seed: 46, spots: spotsOn(26, [-80, 7, 110, 11.5], 46, (x, z) => z > 7.5 && (x > 56 || x < -34 || (x > -18 && x < 2)), { h: HS }), far: 90, cell: 120 });
+  for (let i = 0; i < 6; i++) { const d = C.driftwood(i + 5); add(Q, d, -12 + i * 14 + (i % 2) * 3, 11.4 + (i % 3) * 0.5, 0, i * 1.3); }
+  /* the river, west of the breastwork: the defenders cross it (the film "wall"); shallow, brown-green, running to the sea through mangroves */
+  const riverMat = new THREE.MeshStandardMaterial({ color: 0x55664f, roughness: 0.16, metalness: 0.25 });
+  const river = plane(7.2, 64.5, riverMat, RX, 0.03, -17.75, Q.group);
   river.rotation.x = -Math.PI / 2;
   river.userData.water = true;
   river.userData.noBatch = true;
   river.name = "river";
+  for (const [x, z, sd] of [[-27.4, 9.4, 1], [-17.2, 8.6, 2], [-28.6, 12.4, 3], [-15.4, 12.2, 4], [-24.0, 14.6, 5], [-19.6, 14.2, 6]]) add(Q, C.mangrove(sd), x, z, 0, sd * 1.9);
   /* the breastwork: an earth bank with stakes on the east side and the north side, a gap at the north for the carriers (x -10 to -4) */
-  add(Q, earthBank(BANK_X, BANK_Z, BANK_X, 8.6), 0, 0);
+  add(Q, C.breastwork(6.4), BANK_X, -6.8);
+  add(Q, C.breastwork(8.2), BANK_X, 4.5);
   Q.walls.push([BANK_X - 1.4, BANK_Z, BANK_X + 1.4, 8.6]);
-  add(Q, earthBank(-16, BANK_Z, -10, BANK_Z), 0, 0);
-  add(Q, earthBank(-4, BANK_Z, BANK_X - 1.4, BANK_Z), 0, 0);
+  for (const [x, len] of [[-13, 6], [0.4, 8.8]]) add(Q, C.breastwork(len), x, BANK_Z, 0, Math.PI / 2);
   Q.walls.push([-16, BANK_Z - 1.4, -10, BANK_Z + 1.4], [-4, BANK_Z - 1.4, BANK_X, BANK_Z + 1.4]);
   /* the stretch that gives way on the morning of the 19th: a lower, newer length of the east bank, set a little off the wall */
   const slump = earthBank(BANK_X - 0.2, -3.6, BANK_X - 0.2, 0.4, 1.3);
@@ -568,11 +639,9 @@ function shore() {
   solid1(Q, stand(1.1, 0.7, 0.5), -8, -12, 1.1, 0.7);
   add(Q, sack(0xa8946a), -6.6, -13.2);
   add(Q, barrel(), -9.6, -13.4);
-  /* the wood to the east, beyond the beach landing, and the cane to the north-west */
-  scatter(Q.group, (i) => tree(7 + (i % 3), i + 90, i % 2), 18, [16, -22, 46, 2], [[14, 4, 50, 9]], 77);
-  add(Q, caneField([-14, -30, -4, -12], { seed: 15, h: 3.0, clear: [[-12, -22, 2, -14]] }));
-  for (const [x, z, sd] of [[-16, 4, 1], [-12, 8, 2], [12, -26, 3], [14, -14, 4]]) add(Q, tree(8 + (sd % 3), sd + 60, sd % 2), x, z);
-  add(Q, S.tufts(900, [-24, -34, 24, 8], { seed: 71, h: 0.34, tint: [1.0, 0.98, 0.62], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
+  /* the cane to the north-west, and the tufts of dry grass */
+  add(Q, caneField([-14, -34, -4, -14], { seed: 15, h: 3.0, clear: [[-12, -22, 2, -14]] }));
+  add(Q, S.tufts(700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.0, 0.98, 0.62], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
   /* the north road, cut through the cane: dirt on the ground */
   strip(Q, 3.2, 40, std(T.dirt([1, 10], DUST)), -4, -30, 0.012);
   /* the camp by the cotton tree: the fire, the bread, the men and horses resting (chapter 4) */
@@ -602,6 +671,18 @@ function shore() {
     boats.add(b);
   }
   boats.visible = false;
+  /* the French fleet at anchor off the beach (schooner stand-ins, as on the hill) */
+  const anchored = grp();
+  const hullsA = [schooner({ L: 22 }), schooner({ L: 25 }), schooner({ L: 28 })];
+  [[-58, 92], [-24, 118], [14, 86], [44, 130], [78, 100], [108, 150], [-84, 150]].forEach(([x, z], i) => {
+    const sh = hullsA[i % 3].clone();
+    sh.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+    sh.position.set(x, SEAY + 0.25, z);
+    sh.rotation.y = Math.PI * 0.5 + (i % 4) * 0.35;
+    anchored.add(sh);
+  });
+  Q.group.add(anchored);
+  Q.tickers.push((t) => anchored.children.forEach((sh, i) => { sh.position.y = SEAY + 0.25 + Math.sin(t * 0.8 + i * 1.7) * 0.12; sh.rotation.z = Math.sin(t * 0.7 + i) * 0.025; }));
   /* the sky of the night of Elliott's canoe: the canoe on the dark sea, far off, coming in (the film "elliott") */
   const canoe = dugOut({ L: 4.6, beam: 0.9, depth: 0.5 });
   canoe.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
@@ -630,7 +711,7 @@ function shore() {
   /* the breastwork guard, 10 at the bank facing east: they fire, three fall, the rest fall back and run west over the river */
   const GD_FALL = { 3: 16.2, 6: 18.0, 8: 18.8 };
   for (let i = 0; i < 10; i++) {
-    const z = -5.4 + i * 1.5, x = BANK_X - 1.1 - (i % 2) * 0.6, look = ["tk_man2", "tk_man3", "tk_clerk"][i % 3];
+    const z = -5.4 + i * 1.5, x = BANK_X - 1.9 - (i % 2) * 0.6, look = ["tk_man2", "tk_man3", "tk_clerk"][i % 3];
     const k = [[-0.1, x, z, "RifleIdle", 0, Math.PI / 2], [11.6 + (i % 3) * 0.2, x, z, "RifleIdle", 0, Math.PI / 2]];
     if (GD_FALL[i]) k.push([GD_FALL[i], x, z, "RifleIdle", "fall", Math.PI / 2]);
     else k.push([20.8 + (i % 4) * 0.3, x, z, "RifleIdle", 0, Math.PI / 2], [21.8 + (i % 4) * 0.3, x - 1.4, z, "Run"], [26.6 + (i % 4) * 0.2, -22, z - 3 + (i % 3), "Run"], [27.2 + (i % 4) * 0.2, -23, z - 3 + (i % 3), "Run", "x"]);
@@ -698,28 +779,74 @@ function hill() {
   Q.ridges = "hill";
   Q.light = DAY;
   Q.view = { pos: [-12, 3.4, 8], look: [4, 1.2, -2] };
-  const turf = std(T.grass([60, 60], [136, 148, 88]));
-  const top = plane(40, 28, turf, 0, -0.025, -3, Q.group);
-  top.rotation.x = -Math.PI / 2;
-  top.name = "terrain";
-  /* the long slope south to the plain, then the plain, the beach and the bay */
-  const slope = plane(400, 39.9, turf, 0, -6, 29, Q.group);
-  slope.rotation.x = -Math.PI / 2 + Math.atan(12 / 38);
-  slope.name = "terrain";
-  const plain = plane(600, 56, std(T.grass([90, 12], [124, 142, 82])), 0, -12.04, 77, Q.group);
-  plain.rotation.x = -Math.PI / 2;
-  plain.name = "terrain";
-  const sand = plane(600, 6, std(sandTex([90, 2])), 0, -12.02, 107, Q.group);
-  sand.rotation.x = -Math.PI / 2;
-  sand.name = "terrain";
-  createSea(Q.group, { y: -12.7, at: [0, 175], size: 140, edges: [[-70, 110.6, 70, 110.6]] });
-  /* the old pastures and cane on the plain far below: dark patches in the green, so the plain reads as farmland */
-  for (const [x, z, w, d, rgb] of [[-40, 62, 50, 22, [112, 134, 70]], [50, 70, 60, 26, [140, 150, 84]], [-90, 84, 70, 30, [104, 128, 66]], [90, 52, 50, 20, [118, 140, 72]]]) {
-    const p = plane(w, d, std(T.grass([8, 4], rgb)), x, -12.0, z, Q.group);
-    p.rotation.x = -Math.PI / 2;
-    p.name = "terrain";
+  /* the land: a narrow spur of dry limestone falling away on three sides to a plain of estates and a long beach, then the bay. The summit is level where people walk. */
+  const SEA = -31.5;
+  const river = (z) => -52 + 26 * Math.sin(z * 0.028) + z * 0.18;
+  const H = (x, z) => {
+    const dout = Math.max(Math.abs(x) - 17, z - 11, -(z + 16), 0), w = sm(0, 28, dout);
+    let y = -30 * sm(8, 100, z);
+    y -= 16 * sm(18, 95, Math.abs(x)) * sm(-10, 60, z);
+    y += 22 * (1 - sm(-120, -22, z));
+    y += w * (fbm(x * 0.018, z * 0.018, 4, 3) - 0.5) * 15 * (1 - 0.7 * sm(60, 110, z));
+    y += w * (fbm(x * 0.07, z * 0.07, 3, 9) - 0.5) * 3;
+    y -= 9 * sm(150, 190, z);
+    y -= 1.3 * (1 - sm(0, 3.2, Math.abs(x - river(z)))) * sm(70, 100, z) * (1 - sm(150, 160, z));   /* the river's bed */
+    return y;
+  };
+  const FIELD = [[0.78, 1.02, 0.55], [1.05, 0.98, 0.7], [0.88, 0.8, 0.58], [0.95, 1.05, 0.62], [1.12, 0.9, 0.66]];
+  const tone = (x, z, y) => {
+    const n = fbm(x * 0.03, z * 0.03, 3, 5), v = 0.86 + 0.34 * n;
+    let c = [v, v, v];
+    const red = sm(0.54, 0.68, fbm(x * 0.012, z * 0.012, 2, 21));
+    c = [c[0] * (1 + 0.16 * red), c[1] * (1 - 0.3 * red), c[2] * (1 - 0.4 * red)];
+    const wood = sm(0.5, 0.62, fbm(x * 0.02 + 40, z * 0.02, 3, 31)) * (y > -29 ? 1 : 0);
+    c = [c[0] * (1 - 0.36 * wood), c[1] * (1 - 0.14 * wood), c[2] * (1 - 0.42 * wood)];
+    if (z > 80 && z < 148 && Math.abs(x) < 220) {   /* fields on the plain: cane, pasture, provision grounds, each with a darker hedge round it */
+      const fx = x / 40 + 3.1, fz = z / 28, i = ((Math.floor(fx) * 7 + Math.floor(fz) * 13) % 5 + 5) % 5, ex = Math.min(fx - Math.floor(fx), 1 - (fx - Math.floor(fx))) * 40, ez = Math.min(fz - Math.floor(fz), 1 - (fz - Math.floor(fz))) * 28;
+      const edge = ex < 1.8 || ez < 1.8 ? 0.55 : 1, f = sm(80, 92, z) * (1 - sm(138, 148, z));
+      c = [c[0] * (1 + (FIELD[i][0] * edge - 1) * f), c[1] * (1 + (FIELD[i][1] * (edge < 1 ? 0.8 : 1) - 1) * f), c[2] * (1 + (FIELD[i][2] * edge - 1) * f)];
+    }
+    const rv = 1 - sm(1.5, 4.4, Math.abs(x - river(z)));
+    if (rv > 0 && z > 70 && z < 160) c = [c[0] * (1 - 0.6 * rv), c[1] * (1 - 0.2 * rv), c[2] * (1 - 0.1 * rv)];
+    const sand = sm(SEA - 2.2, SEA + 0.4, y) * (1 - sm(SEA + 1.0, SEA + 2.6, y));
+    if (sand > 0) c = [c[0] + 0.62 * sand, c[1] + 0.52 * sand, c[2] + 0.4 * sand];
+    return c;
+  };
+  landscape(Q.group, { x0: -330, z0: -150, x1: 330, z1: 330, cell: 4, h: H, color: tone, map: groundTex("grass", [110, 80], [150, 136, 84]) });
+  Q.ground = () => 0;
+  /* the bay: the sea well below, with ships' room */
+  createSea(Q.group, { y: SEA, at: [0, 262], size: 200 });
+  /* the woods and thorn on the slopes: the engine's own trees in a dry-forest tone, many drawn for few */
+  const dryTone = 0xc4cf8c, offTop = (x, z) => Math.max(Math.abs(x) - 22, z - 14, -(z + 20)) > 2;
+  const notWet = (x, z, y) => y > SEA + 1.2 && Math.abs(x - river(z)) > 5;
+  const onLand = (n, area, seed, extra = () => true) => spotsOn(n, area, seed, (x, z) => offTop(x, z) && notWet(x, z, H(x, z)) && extra(x, z), { h: H });
+  plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(240, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
+  plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(200, [-200, -60, 200, 120], 12) });
+  plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(260, [-120, -30, 120, 100], 13) });
+  plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: onLand(7, [-140, -80, 140, 70], 14), far: 90, cell: 120 });
+  plantTrees(Q.group, { kind: "palm", h: 8.5, seed: 6, spots: spotsOn(46, [-200, 130, 200, 166], 15, (x, z) => { const y = H(x, z); return y > SEA + 0.5 && y < SEA + 2.4; }, { h: H }), far: 90, cell: 120 });
+  /* estates far below: red roofs, a boiling-house chimney and its smoke, a hamlet, an old road */
+  for (const [x, z, sd] of [[-90, 98, 1], [-30, 120, 2], [46, 104, 3], [96, 126, 4], [160, 100, 5], [-150, 118, 6]]) {
+    const est = grp();
+    box(7, 2.6, 4.5, solid(0xc9bda0, 1), 0, 1.3, 0, est);
+    const roof = W.hipRoof(7, 4.5, 1.4, 0.3);
+    roof.position.y = 2.6;
+    est.add(roof);
+    box(2.4, 6.5, 2.4, solid(0x9a5a44, 1), 6, 3.25, -2, est);
+    est.position.set(x, H(x, z), z);
+    est.rotation.y = sd * 0.6;
+    est.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+    Q.group.add(est);
+    if (sd % 2) {
+      const sk = add(Q, dyn(S.smoke(8, { rise: 24, spread: 3.2, size: 4.5, tint: 0x6c645c, opacity: 0.42 })), x + 6 * Math.cos(sd * 0.6), z - 2, H(x, z) + 6.4);
+      Q.tickers.push((t) => sk.userData.tick(t));
+    }
   }
-  for (const [x, z, r, h, s] of [[-60, -40, 30, 26, 1], [30, -52, 36, 30, 2], [88, -20, 28, 24, 3], [-96, -4, 30, 22, 4]]) add(Q, S.karstHill(r, h, s, [0.22, 0.36, 0.2], 0.08), x, z, -1);
+  /* beside the lookout: the dry crown of the hill. Limestone outcrops, thorn, cactus, yucca, as the south coast is. */
+  for (const [x, z, s, h, sd] of [[-15, -6, 2.6, 2.2, 41], [14.5, -2, 2.2, 1.8, 42], [-6, -13, 3.2, 2.6, 43], [10, 11, 2.0, 1.5, 44], [-14, 8.4, 2.4, 1.7, 45]]) solid1(Q, S.outcrop(s, h, sd), x, z, s * 0.9, s * 0.9);
+  for (let i = 0; i < 12; i++) { const a = [-13, -10.6, -3.4, 2.4, 9.4, 12.4, -11.2, 7.6, 12.8, -1.6, -8.4, 4.4][i], b = [3.4, -9.6, 8.1, 6.8, 7.6, -7.6, 5.6, -8.6, 1.2, -9.6, 8.6, 8.6][i]; add(Q, C.turksCap(i + 1), a, b); }
+  for (let i = 0; i < 7; i++) add(Q, C.pricklyPear(i + 5, 6), [-12.6, 11, 12.6, -13, 6, -9.4, 1.4][i], [-1.2, 1.6, -6.4, 6.4, 8.2, -7.8, -10.6][i], 0, i);
+  for (let i = 0; i < 6; i++) add(Q, C.yucca(0.9 + (i % 3) * 0.35, i + 2), [-13.2, 13.4, 9.2, -8.6, 13.6, -12.2][i], [-9, 3.4, -10.4, -10.2, -9, 9][i]);
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */
   for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-12, 3, 7, 13], [12.4, 5, 8, 14], [-6, -10, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, W.rocks(s, sd, 3), x, z);
@@ -781,11 +908,12 @@ function hill() {
   /* the fleet: seventeen ships, schooner stand-ins (no plan of du Casse's ships is in the sources read): they come in from the east, turning toward the bay */
   const fleet = grp();
   const ships = [];
+  const hulls = [schooner({ L: 22 }), schooner({ L: 25 }), schooner({ L: 28 })];
   for (let i = 0; i < 17; i++) {
-    const s = schooner({ L: 12 + (i % 3) * 2 });
+    const s = hulls[i % 3].clone();
     s.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
     const row = i % 4, col = Math.floor(i / 4);
-    ships.push({ s, x0: -26 + col * 22 + row * 9, z0: 156 + row * 11 + col * 5, ph: i * 1.3 });
+    ships.push({ s, x0: -52 + col * 26 + row * 11, z0: 196 + row * 13 + col * 6, ph: i * 1.3 });
     fleet.add(s);
   }
   fleet.visible = false;
@@ -793,7 +921,7 @@ function hill() {
   const setFleet = (u) => {
     ships.forEach(({ s, x0, z0, ph }, i) => {
       const e = u * (1 - 0.25 * (i % 3) / 3);
-      s.position.set(x0 + 70 * (1 - e) - 6, -12.7 + Math.sin(performance.now() / 900 + ph) * 0.12, z0 + 52 * (1 - e) - 20 * e * (i % 2));
+      s.position.set(x0 + 90 * (1 - e) - 6, SEA + 0.3 + Math.sin(performance.now() / 900 + ph) * 0.2, z0 + 40 * (1 - e) - 18 * e * (i % 2));
       s.rotation.y = Math.PI + 0.5 * (1 - e) + (i % 5 - 2) * 0.03;
       s.rotation.z = Math.sin(performance.now() / 1100 + ph) * 0.03;
     });
@@ -822,7 +950,7 @@ function hill() {
   lens.userData.noBatch = true;
   lens.userData.noAudit = true;
   {
-    const P0 = new THREE.Vector3(3.0, 1.55, 0.3), L0 = new THREE.Vector3(-4.0, 1.3, 40.0), d = L0.clone().sub(P0).normalize();
+    const P0 = new THREE.Vector3(3.0, 1.55, 0.3), L0 = new THREE.Vector3(-4.0, -22.0, 190.0), d = L0.clone().sub(P0).normalize();
     lens.position.copy(P0.clone().addScaledVector(d, 0.8));
     lens.lookAt(P0);
     lens.scale.setScalar(0.5);
