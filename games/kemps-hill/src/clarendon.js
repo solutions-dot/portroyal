@@ -83,7 +83,9 @@ export function pricklyPear(seed = 1, pads = 7) {
     }
     /* a fruit or a bloom sits on the rim of a pad and is left out where another pad of the plant would swallow it (the audit: nothing cut into a pad by more than 1 cm) */
     const clear = (px, py) => list.every(([qx, qy, , qr, qs]) => { const dx = px - qx, dy = py - qy, c = Math.cos(qr), n = Math.sin(qr), u = dx * c - dy * n, v = dx * n + dy * c; return (u * u) / Math.pow(0.27 * qs + 0.07, 2) + (v * v) / Math.pow(0.37 * qs + 0.07, 2) > 1; });
-    const fx = x + Math.sin(rz) * 0.4 * s + 0.05, fy = y + Math.cos(rz) * 0.44 * s, bx = x - Math.sin(rz) * 0.2 * s, by = y + Math.cos(rz) * 0.47 * s;
+    /* the pad's own rim: a point at angle th round its ellipse (0 is straight up the pad), a little outside the surface so the fruit or bloom sits on the edge as it grows there */
+    const rim = (th, k) => { const a = 0.27 * s * Math.sin(th) * k, b = 0.367 * s * Math.cos(th) * k; return [x + a * Math.cos(rz) + b * Math.sin(rz), y - a * Math.sin(rz) + b * Math.cos(rz)]; };
+    const [fx, fy] = rim(0.55 + r() * 0.3, 1.12), [bx, by] = rim(-0.45 - r() * 0.3, 1.1);
     if (r() < 0.6 && clear(fx, fy)) { const f = mesh(new THREE.CylinderGeometry(0.045, 0.02, 0.1, 8), fruit, fx, fy, z, g); f.rotation.z = -rz - 0.5; f.userData.rests = true; }
     if (r() < 0.35 && clear(bx, by)) { const f = mesh(new THREE.SphereGeometry(0.05, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), bloom, bx, by, z + 0.03, g); f.rotation.z = -rz; f.userData.rests = true; }
   }

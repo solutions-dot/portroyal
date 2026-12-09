@@ -29,3 +29,13 @@ Read `docs/games/kemps-hill.md` (design and the owner's decisions) and `docs/gam
 ## Rules this game keeps
 
 Tacky's line: fighting, falling men and a burning town may be shown; no blood, no open wounds, no gore, no close look at a body; never sexual violence or a child hurt; the player never harms anyone. No warning card (the Mature 13+ label on the menu is the warning). Mr Hubbard, Lloyd and Sutton speak only imagined everyday words plus sourced facts, and their journal pages say so; the French captive is fictional.
+
+
+## Grips, lips, plants, ships and the performance budget (9 December 2026)
+
+- **Musket grips (engine/firing.js).** The palm now stands off the wood (`GRIP_OFF`), the shoulder carry holds the butt plate level with the knuckles, and `fitFingers` opens each finger a fifth at a time until its middle and end joints are outside the stock outline. `?test=held` reads 0 for all four bodies in RifleWalk, RifleIdle, Run and FireStand, English and French muskets. The left hand in the shoulder carry is a relaxed cup under the butt, not a tight fist.
+- **Lip tracks.** All 56 tracks in `site/voices/lips.json` are rebuilt from Vosk word times (`tools/audio/lipsync.mjs kemps-hill --all`), not from loudness alone. Lips were checked on the face sheet, not watched live.
+- **Plants.** The prickly pear's fruit and blooms sit on the pad's rim (they floated 7 cm above before). The boulders are the engine's smooth rocks.
+- **Ships.** The nearest man-of-war uses the 50k-triangle scan, the others the same scan at 12k (`soleil_far`, `tools/kemps-hill/pack_soleil.mjs ... soleil_far 12000`). The hull paint is floored at a deep brown so port holes do not sparkle from far off.
+- **Beach.** The sea bed is dark under the water and the beach sand is lifted so the olive ground texture reads as pale sand.
+- **Budget (390 x 800, shadow pass left out, limit 450k triangles / 220 calls).** Yard 411k, hill 438k, shore about 446k (a busy view with 30 men near), shot 41 266k. Loading 7.4 MB before Start (limit 30). Levers used: lighter far trees (`lite` in `engine/flora.js`), fewer hill and shore trees, thinner cane (`caneField`). The shore view is close to the limit; the crowd bodies are its largest cost.

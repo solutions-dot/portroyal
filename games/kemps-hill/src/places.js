@@ -698,9 +698,9 @@ function shore() {
   const wood = (kind, h, seed, n, area, ok, tint, extra = {}) => plantTrees(Q.group, { kind, h, seed, tint, spots: spotsOn(n, area, seed, (x, z) => ok(x, z) && z < 10 && Math.abs(x - RX) > 6, { h: HS }), ...extra });
   const rim = (x, z) => Math.max(Math.abs(x - 12) - 50, Math.abs(z + 14) - 30) > 0;
   const dryT = 0xc4cf8c;
-  wood("broad", 7.5, 41, 230, [-230, -200, 260, 10], (x, z) => rim(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.44, dryT);
-  wood("broad", 5.2, 42, 150, [-150, -110, 190, 8], rim, 0xd2d896);
-  wood("bush", 1.6, 43, 220, [-100, -60, 120, 9], (x, z) => rim(x, z) || (z < -28 && Math.abs(x - 6) > 6), 0xc8c880);
+  wood("broad", 7.5, 41, 120, [-230, -200, 260, 10], (x, z) => rim(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.44, dryT);
+  wood("broad", 5.2, 42, 75, [-150, -110, 190, 8], rim, 0xd2d896);
+  wood("bush", 1.6, 43, 130, [-100, -60, 120, 9], (x, z) => rim(x, z) || (z < -28 && Math.abs(x - 6) > 6), 0xc8c880);
   wood("cotton", 17, 44, 5, [-120, -150, 150, -40], rim, 0xffffff, { far: 90, cell: 120 });
   /* a green line of trees along the river's banks, north of the ford */
   plantTrees(Q.group, { kind: "broad", h: 6.2, seed: 45, tint: 0xb8cc84, spots: spotsOn(16, [-31, -46, -13, -16], 45, (x) => Math.abs(x - RX) > 4.6, { h: HS }) });
@@ -778,7 +778,7 @@ function shore() {
   boats.visible = false;
   /* the French fleet at anchor off the beach: men-of-war, frigates, a flute and barques longues (ships1694.js) */
   const anchored = grp();
-  const kinds = ["vaisseau", "barque", "fregate", "flute", "barque", "fregate", "barque"], protos = { vaisseau: frenchShip("vaisseau"), fregate: frenchShip("fregate"), flute: frenchShip("flute"), barque: frenchShip("barque") };
+  const kinds = ["vaisseau", "barque", "fregate", "flute", "barque", "fregate", "barque"], protos = { vaisseau: frenchShip("vaisseau", false, true), fregate: frenchShip("fregate"), flute: frenchShip("flute"), barque: frenchShip("barque") };
   [[-58, 142], [-24, 168], [14, 136], [44, 180], [78, 158], [108, 200], [-84, 200]].forEach(([x, z], i) => {
     const sh = protos[kinds[i]].clone();
     sh.position.set(x, SEAY + 0.1, z);
@@ -951,6 +951,7 @@ function hill() {
     y += w * (fbm(x * 0.07, z * 0.07, 3, 9) - 0.5) * 3;
     y -= 9 * sm(150, 190, z);
     y -= 1.3 * (1 - sm(0, 3.2, Math.abs(x - river(z)))) * sm(70, 100, z) * (1 - sm(150, 160, z));   /* the river's bed */
+    y += (fbm(x * 0.07, z * 0.07, 3, 61) - 0.5) * 2.4 * (1 - sm(1.2, 5, Math.abs(y - SEA)));   /* low drifted dunes and a wavering tide line along the beach, where the plain ran flat into the sea */
     return y;
   };
   const FIELD = [[0.78, 1.02, 0.55], [1.05, 0.98, 0.7], [0.88, 0.8, 0.58], [0.95, 1.05, 0.62], [1.12, 0.9, 0.66]];
@@ -968,12 +969,14 @@ function hill() {
     }
     const rv = 1 - sm(1.5, 4.4, Math.abs(x - river(z)));
     if (rv > 0 && z > 70 && z < 160) c = [c[0] * (1 - 0.6 * rv), c[1] * (1 - 0.2 * rv), c[2] * (1 - 0.1 * rv)];
-    const sand = sm(SEA - 2.2, SEA + 0.4, y) * (1 - sm(SEA + 1.0, SEA + 2.6, y));
+    const sand = sm(SEA - 0.6, SEA + 0.4, y) * (1 - sm(SEA + 2.4, SEA + 7, y));
     if (sand > 0) {   /* a beach of pale dry sand, drifted in streaks, darker where the water wets it, with a little thrown-up weed along the tide line (not a flat yellow patch) */
       const grain = 0.88 + 0.2 * fbm(x * 0.35, z * 0.35, 2, 55) + 0.1 * fbm(x * 0.06, z * 0.06, 2, 56), wet = 1 - 0.3 * (1 - sm(SEA - 0.6, SEA + 0.9, y)), weed = sm(0.62, 0.74, fbm(x * 0.5, z * 0.5, 2, 57)) * (1 - sm(SEA - 0.2, SEA + 0.8, y)) * 0.5;
-      const sc = [0.74 * grain * wet, 0.67 * grain * wet, 0.5 * grain * wet];
+      const sc = [1.32 * grain * wet, 1.36 * grain * wet, 1.6 * grain * wet];   /* the ground texture under it is olive (150, 136, 84), so these lift it to pale sand */
       c = [c[0] + (sc[0] - c[0]) * sand * (1 - weed) + 0.2 * weed * sand, c[1] + (sc[1] - c[1]) * sand * (1 - weed) + 0.16 * weed * sand, c[2] + (sc[2] - c[2]) * sand * (1 - weed) + 0.08 * weed * sand];
     }
+    const deep = 1 - sm(SEA - 3.5, SEA - 0.4, y);   /* the bed under the water: dark and green-blue, so the sea shows depth and not a pale slab with a hard edge */
+    c = [c[0] * (1 - 0.62 * deep), c[1] * (1 - 0.5 * deep), c[2] * (1 - 0.45 * deep)];
     return c;
   };
   landscape(Q.group, { x0: -330, z0: -150, x1: 330, z1: 330, cell: 4, h: H, color: tone, map: groundTex("grass", [110, 80], [150, 136, 84]) });
@@ -985,9 +988,9 @@ function hill() {
   const notWet = (x, z, y) => y > SEA + 1.2 && Math.abs(x - river(z)) > 5;
   const sea = (x, z) => !(x > -18 && x < 18 && z > -2 && z < 130);   /* the lookout's sight line to the bay stays clear of leaves (?test=lens) */
   const onLand = (n, area, seed, extra = () => true) => spotsOn(n, area, seed, (x, z) => offTop(x, z) && sea(x, z) && notWet(x, z, H(x, z)) && extra(x, z), { h: H });
-  plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(240, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
-  plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(200, [-200, -60, 200, 120], 12) });
-  plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(260, [-120, -30, 120, 100], 13) });
+  plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(170, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
+  plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(140, [-200, -60, 200, 120], 12) });
+  plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(190, [-120, -30, 120, 100], 13) });
   plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: onLand(7, [-140, -80, 140, 70], 14), far: 90, cell: 120 });
   plantTrees(Q.group, { kind: "palm", h: 8.5, seed: 6, spots: spotsOn(46, [-200, 130, 200, 166], 15, (x, z) => { const y = H(x, z); return y > SEA + 0.5 && y < SEA + 2.4 && Math.abs(x) > 70; }, { h: H }), far: 90, cell: 120 });
   /* estates far below: red roofs, a boiling-house chimney and its smoke, a hamlet, an old road */
@@ -1092,10 +1095,10 @@ function hill() {
   /* the fleet: seventeen ships (Beeston), built in ships1694.js from what is known of French ships of the 1690s (no plan of du Casse's own ships is in the sources read): they come in from the east, turning toward the bay */
   const fleet = grp();
   const ships = [];
-  const hulls = { vaisseau: frenchShip("vaisseau", true), fregate: frenchShip("fregate", true), flute: frenchShip("flute", true), barque: frenchShip("barque", true) };
+  const hulls = { vaisseau: frenchShip("vaisseau", true), vaisseauFar: frenchShip("vaisseau", true, true), fregate: frenchShip("fregate", true), flute: frenchShip("flute", true), barque: frenchShip("barque", true) };
   const order = ["vaisseau", "barque", "fregate", "barque", "vaisseau", "flute", "barque", "fregate", "barque", "vaisseau", "barque", "flute", "barque", "fregate", "barque", "barque", "flute"];
   for (let i = 0; i < 17; i++) {
-    const s = hulls[order[i]].clone();
+    const s = hulls[order[i] === "vaisseau" && i > 0 ? "vaisseauFar" : order[i]].clone();   /* the first is the near one; the other two use the 12k copy */
     const row = i % 4, col = Math.floor(i / 4);
     ships.push({ s, x0: -120 + col * 58 + row * 22, z0: 190 + row * 34 + col * 9, ph: i * 1.3 });
     fleet.add(s);
