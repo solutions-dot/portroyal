@@ -1,0 +1,332 @@
+/* engine/firing.js: a soldier firing a flintlock musket with both hands on it (Kemp's Hill, 9 December 2026; the shared version of what Tivoli's
+   games/tivoli/src/weapons.js and clips.js do for the M16, which Tivoli still carries itself until it is next touched: rule 10).
+
+   - deriveFiringClips(): makes the clip FireStand out of the owner's Mixamo ShootRifle (the upper body: aim, recoil, cheek to the stock) laid on the
+     still legs of RifleIdle. ShootRifle itself is a run-and-shoot clip whose feet travel 3.7 m a second, so it is never played as it is.
+     Safe to call every step: it does nothing once the clip exists or while a source clip has not arrived.
+   - armMusket(body, { kind }): gives a person a flintlock musket, 'english' (the Pattern 1690 infantry musket, 1.55 m) or 'french' (the fusil
+     boucanier of the flibustiers, about 1.84 m); see MUSKETS below for the sources. It is held as the drill of the 1690s holds it (modeOf): shouldered
+     on the left shoulder when standing or walking (RifleIdle, RifleWalk; engine/anim.js gives a carrier those for any other stand, walk or talk), trailed in the right hand when running, and in both hands, butt to the shoulder and cheek
+     to the stock, while firing. The gun is a child of the place, placed every frame; the hook is a { reach, bones } entry on body.userData.grips, so it
+     runs after the mixer wherever gripTick is already called (engine/ambient.js). disarmMusket(body) takes it away again.
+   - musketThrough(body): the audit. Lines for any part of the gun inside the torso, chest, head, legs or coat skirt, and for a hand off its grip.
+   No plug bayonet is shown. The player is never given one (rule 4). */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CL } from './anim.js';
+
+export const FIRE_CLIPS = /^(FireStand|ShootRifle)$/;
+const MAT_IRON = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.5, metalness: 0.35 });
+/* where things are in the musket's own frame: +z the muzzle, +y up, origin the right palm on the small of the stock; the right of the gun is -x */
+const SUPPORT = new THREE.Vector3(0, 0.03, 0.34), EYE = new THREE.Vector3(0, 0.1, -0.2);
+const bone = (body, n) => body.getObjectByName('mixamorig' + n);
+const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _u = V(), _m = new THREE.Matrix4(), _l = new THREE.Matrix4(), _q = new THREE.Quaternion();
+
+const LOWER = /^mixamorig(Hips|LeftUpLeg|LeftLeg|LeftFoot|LeftToeBase|LeftToe_End|RightUpLeg|RightLeg|RightFoot|RightToeBase|RightToe_End)\.quaternion$/;
+function qAt(track, t, out) { const tm = track.times, v = track.values; let i = 1; while (i < tm.length - 1 && tm[i] < t) i++; const a = Math.max(0, Math.min(1, (t - tm[i - 1]) / ((tm[i] - tm[i - 1]) || 1))); const b = new THREE.Quaternion().fromArray(v, i * 4); return out.fromArray(v, (i - 1) * 4).slerp(b, a); }
+function meanQ(track) { const v = track.values, m = new THREE.Quaternion().fromArray(v, 0), q = new THREE.Quaternion(); let n = 1; for (let i = 4; i < v.length; i += 4) { q.fromArray(v, i); if (q.dot(m) < 0) q.set(-q.x, -q.y, -q.z, -q.w); n++; m.slerp(q, 1 / n); } return m.normalize(); }
+function upperOnLegs(name, upper, legs, legT = 0) {
+  if (!upper || !legs || CL[name]) return; const D = upper.duration, T = (c, n) => c.tracks.find((t) => t.name === 'mixamorig' + n + '.quaternion');
+  const hU = meanQ(T(upper, 'Hips')), hL = qAt(T(legs, 'Hips'), legT, new THREE.Quaternion()), fix = hL.clone().invert().multiply(hU);   /* Spine(local) = inverse(new hips) * old hips * Spine */
+  const tracks = [];
+  for (const t of upper.tracks) {
+    if (t.name.endsWith('.position') || t.name.endsWith('.scale')) continue;
+    if (LOWER.test(t.name)) { const lt = legs.tracks.find((x) => x.name === t.name); if (!lt) continue; const q = qAt(lt, legT, new THREE.Quaternion()); tracks.push(new THREE.QuaternionKeyframeTrack(t.name, [0, D], [...q.toArray(), ...q.toArray()])); continue; }
+    if (t.name === 'mixamorigSpine.quaternion') { const v = t.values.slice(), q = new THREE.Quaternion(); for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i).premultiply(fix).normalize(); q.toArray(v, i); } tracks.push(new THREE.QuaternionKeyframeTrack(t.name, t.times.slice(), v)); continue; }
+    tracks.push(t.clone());
+  }
+  CL[name] = new THREE.AnimationClip(name, D, tracks);
+}
+export function deriveFiringClips() {
+  if (CL.FireStand) return true;
+  upperOnLegs('FireStand', CL.ShootRifle, CL.RifleIdle);
+  return !!CL.FireStand;
+}
+
+const HOLD = { Right: { Index: [0.55, 0.75, 0.5], Middle: [1.0, 1.35, 0.9], Ring: [1.0, 1.35, 0.9], Pinky: [1.0, 1.35, 0.9], thumb: 0.7 },
+  Left: { Index: [0.85, 1.1, 0.8], Middle: [0.9, 1.2, 0.85], Ring: [0.95, 1.25, 0.85], Pinky: [1.0, 1.3, 0.9], thumb: 0.6 } };
+const wpos = (b) => b.getWorldPosition(new THREE.Vector3()), wquat = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+function turnWorld(b, axis, angle) { const pq = wquat(b.parent), r = new THREE.Quaternion().setFromAxisAngle(axis, angle); b.quaternion.premultiply(pq.clone().invert().multiply(r).multiply(pq)); b.updateMatrixWorld(true); }
+function closeHand(body, side) {
+  const B = (n) => bone(body, side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1'); if (!hand || !idx || !mid || !pky) return [];
+  const joints = []; for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) for (let j = 1; j <= 3; j++) { const b = B('Hand' + fn + j); if (b) joints.push(b); } for (let j = 1; j <= 3; j++) { const b = B('HandThumb' + j); if (b) joints.push(b); }
+  const open = joints.map((b) => b.quaternion.clone()); body.updateMatrixWorld(true);
+  const M = wpos(mid), f = M.clone().sub(wpos(hand)).normalize(), w = wpos(idx).sub(wpos(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
+  if (th && n.dot(wpos(th).sub(M)) < 0) n.negate();   /* n points out of the palm */
+  const axis = new THREE.Vector3().crossVectors(f, n).normalize(), H = HOLD[side];
+  for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) H[fn].forEach((a, j) => { const b = B('Hand' + fn + (j + 1)); if (b) turnWorld(b, axis, a); });
+  const t1 = B('HandThumb1'), t3 = B('HandThumb3'), i2 = B('HandIndex2');
+  if (t1 && t3 && i2) { const td = wpos(t3).sub(wpos(t1)).normalize(), want = wpos(i2).sub(wpos(t1)).normalize(), ax = new THREE.Vector3().crossVectors(td, want); if (ax.lengthSq() > 1e-6) turnWorld(t1, ax.normalize(), Math.min(H.thumb, td.angleTo(want) * 0.8)); }
+  const closed = joints.map((b) => b.quaternion.clone()); joints.forEach((b, i) => b.quaternion.copy(open[i])); body.updateMatrixWorld(true);
+  return joints.map((b, i) => ({ b, open: open[i], closed: closed[i] }));
+}
+function setHands(body, w, side, shut) {   /* shut: true closes the hand on the gun, false opens it as the clip had it, null leaves it to the clip */
+  if (shut === null) { if (w.shut[side]) for (const j of w[side]) j.b.quaternion.copy(j.open); w.shut[side] = null; return; }
+  if (w.shut[side] === shut && !shut) return; w.shut[side] = shut;
+  for (const j of w[side]) j.b.quaternion.copy(shut ? j.closed : j.open);
+}
+
+/* two-bone IK: turn the upper arm and forearm so the wrist reaches T, keeping the elbow on the side the clip had it (the same plane) */
+function reach(body, side, T, pole) {
+  const A = bone(body, side + 'Arm'), B = bone(body, side + 'ForeArm'), C = bone(body, side + 'Hand'); if (!A || !B || !C) return;
+  body.updateMatrixWorld(true); const a = wpos(A), b = wpos(B), c = wpos(C), lab = a.distanceTo(b), lcb = b.distanceTo(c), lat = Math.min(Math.max(a.distanceTo(T), 0.02), lab + lcb - 0.005);
+  const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, u.clone().normalize().dot(v.clone().normalize()))));
+  const acab = ang(c.clone().sub(a), b.clone().sub(a)), babc = ang(a.clone().sub(b), c.clone().sub(b));
+  const acab1 = Math.acos(Math.max(-1, Math.min(1, (lcb * lcb - lab * lab - lat * lat) / (-2 * lab * lat)))), babc1 = Math.acos(Math.max(-1, Math.min(1, (lat * lat - lab * lab - lcb * lcb) / (-2 * lab * lcb))));
+  const ab = b.clone().sub(a), ac = c.clone().sub(a); let ax0 = new THREE.Vector3().crossVectors(ac, ab);
+  if (pole && ax0.length() < 0.15 * ac.length() * ab.length()) ax0 = new THREE.Vector3().crossVectors(ac, ab.clone().addScaledVector(pole, 0.12));   /* an almost straight arm has no bend plane: use the side the elbow should bulge to */
+  if (ax0.lengthSq() < 1e-10) return; ax0.normalize();
+  turnWorld(A, ax0, acab1 - acab); turnWorld(B, ax0, babc1 - babc);
+  const c2 = wpos(C), ax1 = new THREE.Vector3().crossVectors(c2.clone().sub(a), T.clone().sub(a)); if (ax1.lengthSq() > 1e-10) turnWorld(A, ax1.normalize(), ang(c2.clone().sub(a), T.clone().sub(a)));
+}
+/* the way the palm faces (out of the palm), as closeHand works it out */
+function palmNormal(body, side) {
+  const B = (n) => bone(body, side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1'); if (!hand || !idx || !mid || !pky) return null;
+  body.updateMatrixWorld(true); const M = wpos(mid), f = M.clone().sub(wpos(hand)).normalize(), w = wpos(idx).sub(wpos(pky)).normalize(), n = new THREE.Vector3().crossVectors(w, f).normalize();
+  if (th && n.dot(wpos(th).sub(M)) < 0) n.negate();
+  return n;
+}
+/* turn the whole forearm about its own length until the palm faces dir as nearly as it can: the sleeve, the cuff and the hand turn together, so nothing
+   shows through (turning only the hand bone twisted the wrist and pushed the shirt cuff through the coat sleeve) */
+function forearmTo(body, side, dir) {
+  const fa = bone(body, side + 'ForeArm'), hand = bone(body, side + 'Hand'), n = palmNormal(body, side); if (!fa || !hand || !n) return;
+  const a = wpos(hand).sub(wpos(fa)).normalize(), p = n.clone().addScaledVector(a, -n.dot(a)), q = dir.clone().addScaledVector(a, -dir.dot(a)); if (p.lengthSq() < 1e-6 || q.lengthSq() < 1e-6) return;
+  const ang = p.angleTo(q), sgn = Math.sign(new THREE.Vector3().crossVectors(p, q).dot(a)) || 1; turnWorld(fa, a, sgn * ang);
+}
+/* turn a hand about its wrist so its palm faces dir */
+function palmTo(body, side, dir) {
+  const hand = bone(body, side + 'Hand'), n = palmNormal(body, side); if (!hand || !n) return;
+  const ax = new THREE.Vector3().crossVectors(n, dir); if (ax.lengthSq() > 1e-8) turnWorld(hand, ax.normalize(), n.angleTo(dir));
+}
+
+/* Bones this file turns (arms, hands, neck, head) start each frame from the clip's pose. A clip that does not move a bone leaves our last turn
+   in place, and turning it again would pile up frame after frame, so such a bone is first put back to how it was before we touched it. */
+const ADJUST = ['RightHand', 'RightArm', 'RightForeArm', 'LeftHand', 'LeftArm', 'LeftForeArm', 'Neck', 'Head'];
+function freshen(body, w) {
+  w.base = w.base || new Map(); w.last = w.last || new Map();
+  for (const n of ADJUST) { const b = bone(body, n); if (!b) continue; const l = w.last.get(b);
+    if (l && b.quaternion.equals(l)) b.quaternion.copy(w.base.get(b)); else w.base.set(b, b.quaternion.clone()); }
+}
+function remember(body, w) { for (const n of ADJUST) { const b = bone(body, n); if (b) w.last.set(b, b.quaternion.clone()); } }
+/* the rifle's direction from the shoulder pocket to the grip, but never pointing more than about 11 degrees above level (some clips lift the
+   hands, and a rifle aimed at the sky reads badly) nor more than about 30 degrees below it: the grip stays in the palm and the butt gives a little at the shoulder */
+const MAX_UP = 0.19, MAX_DOWN = 0.52;
+function aimOf(R, pocket) {
+  const d = R.clone().sub(pocket), flat = Math.hypot(d.x, d.z), e = Math.atan2(d.y, flat), e2 = Math.max(-MAX_DOWN, Math.min(MAX_UP, e));
+  if (e2 !== e && flat > 1e-6) { const len = d.length(); d.set(d.x / flat * Math.cos(e2) * len, Math.sin(e2) * len, d.z / flat * Math.cos(e2) * len); }
+  return d;
+}
+
+function palm(body, side, out) {   /* the middle of the palm: between the wrist and the knuckle of the middle finger */
+  const h = bone(body, side + 'Hand'), k = bone(body, side + 'HandMiddle1'); h.getWorldPosition(out); if (k) out.lerp(k.getWorldPosition(_c), 0.55); return out;
+}
+/* turn and place obj so that its own direction fl (with its own up near ul) lies along world f (up near u), with its origin at p */
+function place(obj, p, f, u, fl, ul) {
+  const z = f.clone().normalize(), y = u.clone().addScaledVector(z, -u.dot(z)).normalize(), x = new THREE.Vector3().crossVectors(y, z);
+  const zl = fl.clone().normalize(), yl = ul.clone().addScaledVector(zl, -ul.dot(zl)).normalize(), xl = new THREE.Vector3().crossVectors(yl, zl);
+  _m.makeBasis(x, y, z); _l.makeBasis(xl, yl, zl).invert(); _m.multiply(_l); _q.setFromRotationMatrix(_m);
+  obj.matrix.compose(p, _q, obj.scale); obj.matrixWorldNeedsUpdate = true;
+}
+/* ---------- the muskets ---------- */
+/* Two muskets of 1694, each modelled on a source for that kind of gun (rule 3; the sources are listed in docs/games/kemps-hill/looks.md):
+   english: the English infantry musket of William III, the "Pattern 1690" (Colonial Williamsburg collection record): a barrel of 45 5/8 in (1.16 m),
+     1 3/8 in (35 mm) across at the breech, a .80 bore, 61 in (1.55 m) overall, a round-faced flintlock, the barrel pinned (not banded) into a stock
+     that runs almost to the muzzle, and a wooden ramrod in pipes. The record as read does not say what the butt plate and trigger guard were made of:
+     they are shown in iron.
+   french: the fusil boucanier of the French Caribbean, the gun of the flibustiers of Saint-Domingue who sailed with du Casse: a contract of 7 November
+     1696 asks for a barrel of 4 pieds 4 pouces (1.41 m) at 18 balls to the pound (about .70) and a round-faced lock; the gun had a large butt with a
+     notch where the comb meets the wrist. About 1.84 m overall. No example survives: the shape of the butt is the best guess the sources allow.
+   The gun's own frame: +z the muzzle, +y up (the barrel on top), origin the right palm on the small of the stock; the right (lock) side is -x. */
+export const MUSKETS = {
+  english: { butt: -0.38, muzzle: 1.17, foreEnd: 1.1, breechR: 0.0175, muzzleR: 0.0135, wood: 0x5c3d24, heel: 0.022, toe: -0.115, notch: false, balance: 0.22 },
+  french: { butt: -0.42, muzzle: 1.42, foreEnd: 1.34, breechR: 0.017, muzzleR: 0.0125, wood: 0x6b4a2c, heel: 0.03, toe: -0.14, notch: true, balance: 0.3 },
+};
+const BY = 0.074, ROD = 0.049;   /* the barrel's axis and the ramrod, above the palm */
+const part = (geo, x, y, z) => { geo.translate(x, y, z); return geo; };
+const bx = (w, h, l, x, y, z, rx = 0) => part(new THREE.BoxGeometry(w, h, l).rotateX(rx), x, y, z);
+const tube = (r, l, x, y, z, seg = 10, r2 = r) => part(new THREE.CylinderGeometry(r, r2, l, seg).rotateX(Math.PI / 2), x, y, z);   /* along z; r at the +z end */
+const pin = (r, l, x, y, z) => part(new THREE.CylinderGeometry(r, r, l, 6).rotateZ(Math.PI / 2), x, y, z);   /* across the gun, along x */
+const flat = (gs) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)));
+const GEO = {}, MATS = {};
+function geometry(kind) {   /* wood and iron, merged into two shapes: a crowd of musketeers costs two draws each */
+  if (GEO[kind]) return GEO[kind]; const K = MUSKETS[kind], b = K.butt, fe = K.foreEnd, mz = K.muzzle;
+  /* the stock in profile, round from the butt plate: the comb, the wrist where the right hand holds, the lock's flat, then the fore-end half up the
+     barrel to just short of the muzzle; underneath, the fore-end, the trigger guard's step, the wrist and the belly of the butt down to the toe */
+  const top = K.notch ? [[b, K.heel], [-0.17, K.heel + 0.008], [-0.15, 0.008], [-0.11, 0.022], [-0.04, 0.03]] : [[b, K.heel], [b + 0.2, K.heel + 0.008], [-0.06, 0.03]];
+  const P = [...top, [0.04, 0.06], [0.07, BY], [fe, BY], [fe, 0.04], [0.36, 0.032], [0.17, -0.018], [0.03, -0.04], [-0.05, -0.034], [-0.2, (K.toe - 0.034) * 0.62], [b, K.toe]];
+  const sh = new THREE.Shape(); P.forEach(([z, y], k) => (k ? sh.lineTo(z, y) : sh.moveTo(z, y))); sh.closePath();
+  const stock = new THREE.ExtrudeGeometry(sh, { depth: 0.036, bevelEnabled: false, curveSegments: 1 }); stock.translate(0, 0, -0.018); stock.rotateY(-Math.PI / 2);
+  const wood = flat([stock, tube(0.0045, mz - 0.01 - 0.4, 0, ROD, 0.4 + (mz - 0.01 - 0.4) / 2, 6)]);   /* the stock; the wooden ramrod in its channel, out past the fore-end */
+  const L = mz, bow = new THREE.TorusGeometry(0.024, 0.0035, 5, 10, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI); bow.translate(0, -0.036, 0.075);
+  const iron = flat([
+    tube(K.muzzleR, L, 0, BY, L / 2, 12, K.breechR),   /* the barrel, 35 mm (or 34) at the breech, thinner at the muzzle */
+    bx(0.012, 0.006, 0.09, 0, 0.042, -0.04),   /* the breech tang along the top of the wrist */
+    bx(0.006, 0.032, 0.15, -0.02, 0.05, 0.06), tube(0.006, 0.15, -0.021, 0.05, 0.06, 6),   /* the lock plate, with its rounded face */
+    bx(0.008, 0.045, 0.014, -0.027, 0.083, 0.0, -0.45), bx(0.01, 0.012, 0.024, -0.027, 0.105, 0.008),   /* the cock and its jaws */
+    bx(0.009, 0.048, 0.012, -0.026, 0.096, 0.072), bx(0.012, 0.008, 0.026, -0.025, 0.07, 0.066), bx(0.004, 0.008, 0.05, -0.024, 0.048, 0.11),   /* frizzen, pan, frizzen spring */
+    bx(0.004, 0.022, 0.12, 0.019, 0.045, 0.05),   /* the side plate opposite the lock */
+    bow, bx(0.01, 0.005, 0.13, 0, -0.041, 0.075), bx(0.004, 0.026, 0.006, 0, -0.046, 0.06),   /* trigger guard and trigger */
+    bx(0.04, K.heel - K.toe + 0.004, 0.008, 0, (K.heel + K.toe) / 2, b - 0.004), bx(0.012, 0.004, 0.07, 0, K.heel + 0.002, b + 0.03),   /* butt plate and its tang over the comb */
+    ...[0.5, 0.78, fe - 0.06].map((z) => tube(0.0075, 0.035, 0, ROD, z, 8)), tube(0.0085, 0.06, 0, ROD - 0.002, 0.36, 8),   /* ramrod pipes and the tail pipe */
+    ...[0.35, 0.65, 0.95].filter((z) => z < fe - 0.1).map((z) => pin(0.0022, 0.04, 0, BY - 0.012, z)),   /* the pins that hold the barrel in the stock */
+    bx(0.003, 0.006, 0.012, 0, BY + K.muzzleR + 0.003, mz - 0.03),   /* the foresight */
+  ]);
+  return (GEO[kind] = { wood, iron });
+}
+export function musketModel(kind = 'english') {
+  const g = geometry(kind), root = new THREE.Group(), K = MUSKETS[kind];
+  const wood = MATS[kind] || (MATS[kind] = new THREE.MeshStandardMaterial({ color: K.wood, roughness: 0.75 }));
+  for (const [geo, mat] of [[g.wood, wood], [g.iron, MAT_IRON]]) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; root.add(m); }
+  return root;
+}
+
+/* ---------- giving a person a musket ---------- */
+export function armMusket(body, { kind = 'english' } = {}) {
+  if (body.userData.musket) return body.userData.musket;
+  if (!MUSKETS[kind]) kind = 'english';
+  const mesh = musketModel(kind); mesh.matrixAutoUpdate = false; mesh.userData.noAudit = false; mesh.userData.noBatch = true;
+  body.userData.anim && body.userData.anim.mx.update(0); body.updateMatrixWorld(true);
+  const w = { kind, K: MUSKETS[kind], mesh, R: closeHand(body, 'Right'), L: closeHand(body, 'Left'), shut: {} }; body.userData.musket = w;
+  const bones = new Set(ADJUST.map((n) => bone(body, n)).filter(Boolean));
+  (body.userData.grips = body.userData.grips || []).push({ reach: (b) => firingTick(b), bones, holds: true, musket: true });   /* holds: the ambient audit counts it as something in the hand */
+  if (body.userData.anim && body.userData.anim.play) body.userData.anim.play();   /* armed after animate(): from a plain idle into RifleIdle (engine/anim.js MUSKET_OK) */
+  return w;
+}
+/* How the musket is held, from the clip being played (the drill of the 1690s; owner, 9 December 2026: "fix them"):
+   hands    firing (FireStand): shouldered, both hands on it, the cheek down to the stock.
+   trail    running: carried in the right hand at its balance, the arm hanging, the gun almost level beside the right leg, the muzzle ahead and a little
+            down; the left arm runs free. (The low ready of the first build swung the muzzle across the face in Run.)
+   shoulder anything else (RifleIdle, RifleWalk: a carrier plays no other standing, walking or talking clip, engine/anim.js MUSKET_OK): "shoulder your musket", the butt in the left hand at the hip and the gun upright against the
+            front of the left shoulder, lock outward, muzzle above and behind the head. It stands at the side of the body, so the face, the neck and
+            the front of the coat are clear. The right arm hangs (and swings when walking) in the rifle clips, whose arms are posed for a gun across the
+            chest; in any other clip (a talk, a nod) the right arm does what the clip does. */
+export const RUN_CLIPS = /^(Run|RunM2|Sprint|RunScared)/, RIFLE_ARMS = /^(RifleIdle|RifleWalk)$/;
+export const modeOf = (body) => {
+  const w = body.userData.musket, c = body.userData.anim && body.userData.anim.cur && body.userData.anim.cur.getClip().name; if (!w) return 'none';
+  return FIRE_CLIPS.test(c || '') ? 'hands' : RUN_CLIPS.test(c || '') ? 'trail' : 'shoulder';
+};
+const clipOf = (body) => (body.userData.anim && body.userData.anim.cur && body.userData.anim.cur.getClip().name) || '';
+function hiddenIn(o) { for (; o; o = o.parent) if (o.visible === false) return true; return false; }
+export function firingTick(body) {
+  const w = body.userData.musket; if (!w) return; const m = w.mesh;
+  if (body.parent && m.parent !== body.parent) body.parent.add(m);   /* a child of the place, as Tivoli's weapons are of the scene: its matrix is the world matrix */
+  m.visible = !hiddenIn(body); if (!m.visible) return;
+  const mode = modeOf(body); freshen(body, w);
+  setHands(body, w, 'R', mode !== 'shoulder' || RIFLE_ARMS.test(clipOf(body)) ? mode !== 'shoulder' : null); setHands(body, w, 'L', mode !== 'trail' ? true : null); body.updateMatrixWorld(true);
+  try { tickWeapon(body, w, mode, m); } finally { remember(body, w); }
+}
+/* place obj so that its own point g (in its own frame) sits at world p, its +z along f and its +y near u */
+function placeAt(obj, g, p, f, u) { place(obj, p, f, u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)); obj.updateMatrixWorld(true); const off = g.clone().applyMatrix4(obj.matrixWorld).sub(p); place(obj, p.clone().sub(off), f, u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)); obj.updateMatrixWorld(true); }
+function frame(body) {
+  const sR = wpos(bone(body, 'RightArm')), sL = wpos(bone(body, 'LeftArm')), inward = sL.clone().sub(sR).normalize();
+  const bodyUp = wpos(bone(body, 'Neck')).sub(wpos(bone(body, 'Spine'))).normalize(), bodyFwd = new THREE.Vector3().crossVectors(inward, bodyUp).normalize();
+  const len = (s) => wpos(bone(body, s + 'Arm')).distanceTo(wpos(bone(body, s + 'ForeArm'))) + wpos(bone(body, s + 'ForeArm')).distanceTo(wpos(bone(body, s + 'Hand')));
+  return { sR, sL, inward, bodyUp, bodyFwd, armR: len('Right'), armL: len('Left') };
+}
+/* the right arm hangs at the side, swinging against the left leg as a walker's does */
+function hangRight(body, F) {
+  const hip = wpos(bone(body, 'LeftUpLeg')), knee = wpos(bone(body, 'LeftLeg')), swing = Math.max(-0.16, Math.min(0.16, knee.sub(hip).dot(F.bodyFwd) * 0.55));
+  const T = F.sR.clone().addScaledVector(F.bodyUp, -0.9 * F.armR).addScaledVector(F.inward, -0.05).addScaledVector(F.bodyFwd, 0.02 + swing);
+  for (let k = 0; k < 2; k++) { palmTo(body, 'Right', F.inward); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), F.bodyFwd.clone().negate()); }
+  palmTo(body, 'Right', F.inward);
+}
+function tickWeapon(body, w, mode, m) {
+  const up = _u.set(0, 1, 0), K = w.K, F = frame(body), { sR, sL, inward, bodyUp, bodyFwd } = F;
+  if (mode === 'hands') {
+    /* Shouldered and aiming, whatever the clip's own arms do (ShootRifle carries the gun low on the bodies it was made for): the butt in the shoulder pocket, the gun
+       along the way the chest faces, a little above level, and both arms reached to it by IK. A kick (the clip's phase decides when) throws it back and up. */
+    const c = body.userData.anim.cur, ph = ((c.time % 0.9334) / 0.9334), kick = Math.exp(-ph * 9) * (0.6 + 0.4 * Math.sin(ph * 37));
+    const pitch = 0.07 + 0.1 * kick, aim = (yaw) => bodyFwd.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(inward, Math.sin(yaw)).multiplyScalar(Math.cos(pitch)).addScaledVector(bodyUp, Math.sin(pitch));
+    const pocket = sR.clone().addScaledVector(bodyFwd, 0.05 - 0.03 * kick).addScaledVector(inward, 0.04).addScaledVector(bodyUp, -0.04), lsh = sL, armL = F.armL;
+    /* the gun points a little across to the left of the chest's own direction (11 to 34 degrees, as little as lets the left arm reach the fore-end): a broad-shouldered body needs more than a narrow one. With the gun dead ahead the left palm fell 12 cm short and hung beside the stock by the lock (musketThrough, 9 December 2026) */
+    let dir, grip; for (let yaw = 0.2; yaw <= 0.6; yaw += 0.04) {
+      dir = aim(yaw); grip = pocket.clone().addScaledVector(dir, -K.butt - 0.01).addScaledVector(bodyUp, -0.01);
+      place(m, grip, dir, up, new THREE.Vector3(0, 0.02, -K.butt), new THREE.Vector3(0, 1, 0)); m.updateMatrixWorld(true);
+      if (new THREE.Vector3(0, SUPPORT.y - 0.03, 0.3).applyMatrix4(m.matrixWorld).distanceTo(lsh) <= 0.97 * armL) break;
+    }
+    const rpole = bodyUp.clone().multiplyScalar(-1).addScaledVector(inward, -0.7).normalize(), lpole = bodyUp.clone().multiplyScalar(-1).addScaledVector(inward, 0.5).normalize();
+    const side = new THREE.Vector3(1, 0, 0).transformDirection(m.matrixWorld), gunUp = new THREE.Vector3(0, 1, 0).transformDirection(m.matrixWorld);
+    /* the left hand holds the fore-end as far forward as that arm can reach (0.42 m ahead of the grip if it can; a body with short arms or broad shoulders gets less): the first version aimed at 0.42 always, the arm fell short and the palm hung 12 cm beside the stock by the lock (musketThrough, 9 December 2026) */
+    let zl = 0.42; for (; zl > 0.2; zl -= 0.02) { if (new THREE.Vector3(0, SUPPORT.y - 0.03, zl).applyMatrix4(m.matrixWorld).distanceTo(lsh) <= 0.97 * armL) break; }
+    const gl = new THREE.Vector3(0, SUPPORT.y - 0.03, zl), want = gl.clone().applyMatrix4(m.matrixWorld);
+    for (let k = 0; k < 3; k++) {
+      palmTo(body, 'Right', side); reach(body, 'Right', grip.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), rpole);
+      palmTo(body, 'Left', gunUp); reach(body, 'Left', want.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), lpole);
+    }
+    palmTo(body, 'Right', side); palmTo(body, 'Left', gunUp);
+    w.at = { R: new THREE.Vector3(), L: gl };
+    /* cheek to the stock: tip the neck and head (at most about 25 degrees each) so the eye comes down behind the lock */
+    const eyeWant = EYE.clone().applyMatrix4(m.matrixWorld);
+    for (const [n, lim] of [['Neck', 0.3], ['Head', 0.45]]) { const hb = bone(body, n), hd = bone(body, 'Head'); if (!hb || !hd) continue; body.updateMatrixWorld(true);
+      const piv = wpos(hb), eye = wpos(hd).addScaledVector(bodyUp, 0.075).addScaledVector(bodyFwd, 0.085).addScaledVector(inward, -0.032);   /* the right eye */
+      const u = eye.clone().sub(piv), v = eyeWant.clone().sub(piv), ax = new THREE.Vector3().crossVectors(u, v); if (ax.lengthSq() > 1e-10) turnWorld(hb, ax.normalize(), Math.min(lim, u.angleTo(v)) * 0.5); }
+    return;
+  }
+  if (mode === 'trail') {
+    /* in the right hand at its balance, the arm hanging a little forward of and outside the hip, the gun almost level beside the leg (3 degrees down: at 8 the long French barrel dipped to the knee), lock outward */
+    const T = sR.clone().addScaledVector(bodyUp, -0.86 * F.armR).addScaledVector(inward, -0.11).addScaledVector(bodyFwd, 0.06);
+    const dir = bodyFwd.clone().multiplyScalar(Math.cos(0.05)).addScaledVector(bodyUp, -Math.sin(0.05)).addScaledVector(inward, 0.1).normalize();   /* the muzzle a little in, so the butt swings out behind, clear of the coat skirt */
+    for (let k = 0; k < 2; k++) { palmTo(body, 'Right', inward); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), bodyFwd.clone().negate()); }
+    palmTo(body, 'Right', inward); body.updateMatrixWorld(true);
+    const g = new THREE.Vector3(0.006, 0.026, K.balance);   /* the fore-end just ahead of the lock, in the palm */
+    placeAt(m, g, palm(body, 'Right', V()).addScaledVector(inward, 0.022), dir, bodyUp);
+    w.at = { R: g, L: null };
+    return;
+  }
+  /* shoulder: the butt in the left palm, the gun upright against the front of the left shoulder, the lock outward (the gun's right side to the body's left) */
+  const contact = sL.clone().addScaledVector(bodyUp, 0.06).addScaledVector(inward, 0.09).addScaledVector(bodyFwd, 0.1);   /* in front of the top of the left shoulder, far enough out to clear a broad hat brim */
+  const T = sL.clone().addScaledVector(bodyUp, -0.84 * F.armL).addScaledVector(inward, 0.08).addScaledVector(bodyFwd, 0.12);   /* the left hand, the arm nearly straight */
+  /* the palm is turned out by the forearm, not the wrist (turning the hand bone alone twisted the cuff through the coat sleeve, 25 mm in Talk1); the butt
+     goes on whichever side the palm then faces, so the closed fingers wrap round it */
+  const rifleArms = RIFLE_ARMS.test(clipOf(body));   /* the rifle clips hold the left forearm turned palm-up under a gun across the chest: turn it back out. Any other clip's own turn is kept (turning Talk1's pushed the cuff 27 mm through the sleeve) */
+  const lp = bodyUp.clone().multiplyScalar(0.45).addScaledVector(bodyFwd, 0.25).addScaledVector(inward, 0.85).normalize();   /* the palm out and a little up, round the inner side of the butt */
+  for (let k = 0; k < 2; k++) { reach(body, 'Left', T.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), bodyFwd.clone().negate().addScaledVector(inward, 0.4).normalize()); if (rifleArms) forearmTo(body, 'Left', lp); }
+  body.updateMatrixWorld(true);
+  const n = palmNormal(body, 'Left') || inward.clone(), hold = new THREE.Vector3(0, K.toe * 0.45, K.butt + 0.07), P = palm(body, 'Left', V()).addScaledVector(n, 0.03);   /* the butt sits in the hand */
+  if (!rifleArms) P.addScaledVector(inward, 0.025);   /* with the clip's own wrist the palm can face the thigh: the butt 2.5 cm further out keeps the stock off a coat skirt (1 to 2 cm in the crowd copies' Walk) */
+  const dir = contact.clone().sub(P).normalize(), gunUp = new THREE.Vector3().crossVectors(dir, inward).normalize();   /* +y of the gun = dir x (-x of the gun = inward) */
+  placeAt(m, hold, P, dir, gunUp);
+  w.at = { R: null, L: hold };
+  if (rifleArms) hangRight(body, F);
+}
+export function disarmMusket(body) {
+  const w = body.userData.musket; if (!w) return;
+  if (w.mesh.parent) w.mesh.parent.remove(w.mesh); setHands(body, w, 'R', null); setHands(body, w, 'L', null);
+  body.userData.grips = (body.userData.grips || []).filter((g) => !g.musket); delete body.userData.musket;
+}
+/* how well the hands meet the musket, in cm: each hand that holds it, against the place on the gun it should hold (?test=held) */
+export function musketHeld(body) {
+  const w = body.userData.musket, mode = modeOf(body), out = { mode, right: 0, left: 0 }; if (!w) return out;
+  firingTick(body); w.mesh.updateMatrixWorld(true); const at = w.at || {};
+  if (at.R) out.right = palm(body, 'Right', V()).distanceTo(at.R.clone().applyMatrix4(w.mesh.matrixWorld)) * 100;
+  if (at.L) out.left = palm(body, 'Left', V()).distanceTo(at.L.clone().applyMatrix4(w.mesh.matrixWorld)) * 100;
+  return out;
+}
+
+/* Does the musket go through the person carrying it? Points along the gun (butt plate to muzzle, a 3 cm stock) are tested against the same body
+   segments engine/audit.js auditHeld uses (torso, chest, thighs, shins), and the head and face (the first carry swung the muzzle across the face
+   in Run); a point within a segment's radius is inside the body. The stretch within 14 cm of a holding palm is skipped, because the hands and forearms
+   are meant to be there. Returns lines like "butt plate in the torso: 6 cm".
+   (owner rule 15, 9 December 2026: the butt of the carried musket showed through the back of the coat in every walking and running clip.) */
+export function musketThrough(body) {
+  const w = body.userData.musket; if (!w) return [];
+  firingTick(body); w.mesh.updateMatrixWorld(true); body.updateMatrixWorld(true);
+  const sc = body.getWorldScale(V()).x || 1, P = (n) => { const b = bone(body, n); return b ? b.getWorldPosition(new THREE.Vector3()) : null; };
+  const seg = (a, b, r, name) => { const A = P(a), B = P(b); return A && B ? { A, B, r: r * sc, name } : null; };
+  const mode = modeOf(body), hands = mode === 'hands', H = P('Head'), N = P('Neck');
+  const segs = [seg('Hips', 'Spine2', 0.2, 'torso'), seg('Spine2', 'Neck', 0.18, 'chest'), seg('LeftUpLeg', 'LeftLeg', 0.11, 'left thigh'), seg('RightUpLeg', 'RightLeg', 0.11, 'right thigh'), seg('LeftLeg', 'LeftFoot', 0.08, 'left shin'), seg('RightLeg', 'RightFoot', 0.08, 'right shin')].filter(Boolean);
+  if (!hands && H && N) { const top = H.clone().add(H.clone().sub(N).normalize().multiplyScalar(0.16 * sc)); segs.push({ A: N, B: top, r: 0.1 * sc, name: 'head' }); }   /* firing, the cheek is down to the stock on purpose */
+  let wide = false; body.traverse((o) => { if (o.isMesh && o.visible && /^(CoatSkirt|Skirt|SkirtSeat|JacketSkirt|Apron)/.test(o.name)) wide = true; });   /* a coat skirt stands well out from the legs, as in auditHeld */
+  if (wide) { const Hp = P('Hips'), LK = P('LeftLeg'), RK = P('RightLeg'); if (Hp && LK && RK) segs.push({ A: Hp, B: LK.clone().add(RK).multiplyScalar(0.5), r: 0.27 * sc, name: 'coat skirt' }); }
+  const dist = (p, A, B) => { const ab = B.clone().sub(A), t = Math.max(0, Math.min(1, p.clone().sub(A).dot(ab) / (ab.lengthSq() || 1))); return p.distanceTo(A.clone().addScaledVector(ab, t)); };
+  const at = w.at || {}, near = []; if (at.R) near.push(palm(body, 'Right', V())); if (at.L) near.push(palm(body, 'Left', V()));
+  const K = w.K, out = new Map();
+  for (let z = K.butt; z <= K.muzzle; z += 0.04) {
+    const p = new THREE.Vector3(0, z < 0.1 ? 0 : BY, z).applyMatrix4(w.mesh.matrixWorld); if (near.some((q) => p.distanceTo(q) < 0.14 * sc) || (hands && z < K.butt + 0.16)) continue;   /* shouldered: the butt is in the shoulder pocket on purpose */
+    for (const s of segs) { const d = s.r + 0.03 * sc - dist(p, s.A, s.B); if (d > 0.01 * sc) { const k = (z < K.butt + 0.16 ? 'butt plate' : z < 0.3 ? 'stock' : z > K.muzzle - 0.2 ? 'muzzle' : 'barrel') + ' in the ' + s.name; out.set(k, Math.max(out.get(k) || 0, d)); } }
+  }
+  const lines = [...out].map(([k, d]) => `${k}: ${(d * 100).toFixed(0)} cm`), h = musketHeld(body);
+  if (h.right > 4) lines.push(`right hand is ${h.right.toFixed(0)} cm off its grip`);
+  if (h.left > 6) lines.push(`left hand is ${h.left.toFixed(0)} cm off its grip`);
+  return lines;
+}

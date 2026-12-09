@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 test('all ten games expose the same three chapter footer actions in order', () => {
   const games = readdirSync('games').filter(g => !g.startsWith('_') && existsSync('games/' + g + '/site/index.html')).sort();
-  assert.equal(games.length, 25, 'expected twenty-five playable games');
+  assert.ok(games.length >= 25, 'expected at least twenty-five playable games, found ' + games.length);   /* a minimum, so adding a game never edits this line (25 with Kemp's Hill, 9 December 2026) */
   const expected = [['chteacher', 'Unlock All'], ['chreset', 'Restart'], ['chcred', 'Credits']];
   for (const game of games) {
     const html = readFileSync('games/' + game + '/site/index.html', 'utf8');
