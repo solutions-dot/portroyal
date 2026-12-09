@@ -29,7 +29,8 @@
   "belt": false,
   "highneck": true,
   "legwidth": 1.15,
-  "singlet": true
+  "singlet": true,
+  "shirthem": -0.004
  },
  "colors": {
   "Skin": [
