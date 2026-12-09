@@ -1,4 +1,4 @@
-# Kemp's Hill, 1694 (`games/kemps-hill/`, **first playable build 9 December 2026; on the menu since 9 December 2026 at the owner's request, with a New badge for one week, no voices yet**)
+# Kemp's Hill, 1694 (`games/kemps-hill/`, **first playable build 9 December 2026; on the menu since 9 December 2026 at the owner's request, with a New badge for one week, narrated, characters not voiced yet**)
 
 Asked for by the owner on 9 December 2026: "In 1694 a small group of local farmers, planters, militia and enslaved people helped block a much larger French invasion force led by Jean-Baptiste du Casse, turning a brick house into a makeshift stronghold ... this must be exciting, cinematic, and for more mature audiences, to show violence (but no blood)." This page is the treatment: what the record gives, what the story can be, and what the owner has to decide. **The record is in `docs/games/kemps-hill/record.md`: read it first.** The closest games are Tacky's War (a fight told by a fictional neutral young person; the widest Mature line) and Morant Bay.
 

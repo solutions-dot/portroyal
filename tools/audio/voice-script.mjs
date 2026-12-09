@@ -19,6 +19,7 @@ export function speak(s) {
   let t = s.replace(/[“”"]/g, "").replace(/’/g, "'").replace(/…/g, "...").replace(/\.\.\./g, ", ").replace(/ — | – /g, ", ").replace(/\bLEGEND\.\s*/g, "Legend. ").replace(/\bMr\b\.?/g, "Mister").replace(/\bMrs\b\.?/g, "Missus").replace(/\bDr\b\.?/g, "Doctor").replace(/\bSt\b\.?(?=\s)/g, "Saint").replace(/\bCapt\b\.?/g, "Captain").replace(/\bLieut\b\.?/g, "Lieutenant").replace(/ \/ /g, " ");
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (?:to|-|–) (\\d{1,2})(?:st|nd|rd|th)? (${MONTH})\\b`, "g"), (_, d1, d2, m) => "the " + ordinal(+d1) + " to the " + ordinal(+d2) + " of " + m);   /* a range of days: "9 to 14 April" is "the ninth to the fourteenth of April" (owner rule: numbers are spoken as words, dates as ordinals) */
   t = t.replace(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTH})\\b`, "g"), (_, d, m) => "the " + ordinal(+d) + " of " + m);
+  t = t.replace(/£(\d[\d,]*)/g, (_, n) => n + " pounds");   /* "£4,000" is said "four thousand pounds", not "pound four thousand" or "£four thousand" */
   t = t.replace(/\b(1[0-9]{3}|20[0-9]{2})s\b/g, (_, y) => year(+y).replace(/y$/, "ie") + "s");
   t = t.replace(/\b(1[0-9]{3}|20[0-9]{2})\b/g, (_, y) => year(+y));
   t = t.replace(/\b(\d+)(?:st|nd|rd|th)\b/g, (_, n) => ordinal(+n));
