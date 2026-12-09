@@ -1,4 +1,4 @@
-# Kemp's Hill, 1694 (`games/kemps-hill/`, **first playable build 9 December 2026; on the menu since 9 December 2026 at the owner's request, with a New badge for one week, narrated, characters not voiced yet**)
+# Kemp's Hill, 1694 (`games/kemps-hill/`, **first playable build 9 December 2026; on the menu since 9 December 2026 at the owner's request, with a New badge for one week, narrated, every character line voiced since 9 December 2026**)
 
 Asked for by the owner on 9 December 2026: "In 1694 a small group of local farmers, planters, militia and enslaved people helped block a much larger French invasion force led by Jean-Baptiste du Casse, turning a brick house into a makeshift stronghold ... this must be exciting, cinematic, and for more mature audiences, to show violence (but no blood)." This page is the treatment: what the record gives, what the story can be, and what the owner has to decide. **The record is in `docs/games/kemps-hill/record.md`: read it first.** The closest games are Tacky's War (a fight told by a fictional neutral young person; the widest Mature line) and Morant Bay.
 
@@ -82,7 +82,7 @@ Each chapter has talk, carry, look and film steps in the usual story table (`eng
 - **Violence directed, not played.** The player never fights. The danger steps are carry, hide, hold and watch (like Tacky's lantern and scout steps).
 - **Sound carries it:** drums, a ship's gun, muskets by volley, shutters, wind in cane, a cock crowing at the wrong hour; the voices of the people in the house.
 - **Light:** red dusk of burning in chapter 1, hard noon on the shore in 3, dust haze in 4, a long night in 5, a flat grey morning in 6.
-- **Voices:** one voice per speaker through the shared story voice (rule 18); the Narrator reads the cards.
+- **Voices:** one voice per speaker through the shared story voice (rule 18); the Narrator reads the cards. Recorded 9 December 2026: Jack (Winston Stona), Ama (Shauna), Mother Yaa (Ms Lou), Mr Hubbard (Captain Reid Martin), the watchman (Man generic, never the "Buju" voice), Colonel Sutton (Gary), Major Lloyd (Roy) and the French sailor (Vincent, a French-accented library voice the owner accepted on 9 December 2026) (`docs/AUDIO.md`).
 - **Phone:** touch joystick and tap to talk (rule 5); check at 414x706, 360x640 and 320x568.
 
 ## Looks (rule 3): all to research, all stand-ins until then
