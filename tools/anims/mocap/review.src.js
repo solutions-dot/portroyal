@@ -82,7 +82,7 @@ function world(bg) {
     T = Math.max(0, Math.min(dur, t)); const P = srcAt(T), pos = segs.geometry.attributes.position.array;
     joints.forEach((j, i) => { dots[i].position.set(...P[i]); const p = j.parent < 0 ? P[i] : P[j.parent]; pos.set([...p, ...P[i]], i * 6); }); segs.geometry.attributes.position.needsUpdate = true;
     if (mode === 'capture') { m.position.set(0, 0, 0); rawAct.reset().play(); rawAct.time = T; raw.update(0); m.updateMatrixWorld(true); }
-    else { ctl.mx.stopAllAction(); gameAct.reset().play(); gameAct.time = T; ctl.mx.update(0); if (ctl.tick) ctl.tick(0); handPose(m, clipName, 1); const hw = hipsWorld(T); m.position.set(hw.x - h0.x, 0, hw.z - h0.z); m.userData.ground = 0; gripTick(m); groundFeet(m); m.updateMatrixWorld(true); }
+    else { ctl.mx.stopAllAction(); gameAct.reset().play(); ctl.cur = gameAct; gameAct.time = T; ctl.mx.update(0); if (ctl.tick) ctl.tick(0); handPose(m, clipName, 1); const hw = hipsWorld(T); m.position.set(hw.x - h0.x, 0, hw.z - h0.z); m.userData.ground = 0; gripTick(m); if (!q.get('ng')) for (let k = 0; k < 12; k++) groundFeet(m);   /* the engine eases the body onto the floor over several frames (m.position.y += e * 0.7), so a pose set once from y = 0 must be settled the same way */ m.updateMatrixWorld(true); }
     const hb = hipsBone.getWorldPosition(new THREE.Vector3()); aim(camL, P[0][0], P[0][2]); aim(camR, hb.x, hb.z);
     time.textContent = `${T.toFixed(2)} s of ${dur.toFixed(2)} s`; mlab.textContent = mode === 'capture' ? 'capture: the baked clip, its own root motion' : 'game: engine player, hands kept clear, moved along the clip path, feet grounded';
     renderer.setScissorTest(true); renderer.setViewport(0, 0, W / 2, H); renderer.setScissor(0, 0, W / 2, H); renderer.render(sceneL, camL);
@@ -197,6 +197,25 @@ function world(bg) {
   const bone = (n) => m.getObjectByName('mixamorig' + n) || m.getObjectByName('mixamorig:' + n), FEET = { Left: [joints.findIndex((j) => j.name === 'LeftAnkle'), bone('LeftFoot')], Right: [joints.findIndex((j) => j.name === 'RightAnkle'), bone('RightFoot')] };
   const hipsJ = 0, lhip = joints.findIndex((j) => j.name === 'LeftHip'), rhip = joints.findIndex((j) => j.name === 'RightHip');
   const across = (l, r) => { const x = l[0] - r[0], z = l[2] - r[2]; return Math.atan2(-z, x); };   /* the heading a body faces when its left hip is at l and right at r (+z when left is +x) */
+  /* window.__feet(n): how far each foot is turned out from the way the body faces, in degrees (+ outward), over the clip, in the game body (dev only) */
+  window.__feet = (n = 60) => { const keep = mode; mode = 'game'; const g = (nm) => m.getObjectByName('mixamorig' + nm), V = new THREE.Vector3(), out = { Left: [], Right: [] };
+    for (let i = 0; i <= n; i++) { seek(dur * i / n); m.updateMatrixWorld(true); const lu = g('LeftUpLeg').getWorldPosition(new THREE.Vector3()), ru = g('RightUpLeg').getWorldPosition(new THREE.Vector3());
+      const lat = ru.clone().sub(lu); lat.y = 0; lat.normalize(); const fwd = new THREE.Vector3(lat.z, 0, -lat.x);
+      for (const side of ['Left', 'Right']) { const a = g(side + 'Foot').getWorldPosition(new THREE.Vector3()), b = g(side + 'ToeBase').getWorldPosition(new THREE.Vector3()); V.copy(b).sub(a); V.y = 0; V.normalize();
+        const ang = Math.atan2(V.dot(lat), V.dot(fwd)) * 180 / Math.PI; out[side].push(+((side === 'Left' ? -1 : 1) * ang).toFixed(1)); } }
+    mode = keep; return out; };
+  /* window.__gait(n): hip height, pelvis tilt and sideways lean, torso lean and each foot's reach in front of the hips, over the clip, in the game body (dev only) */
+  window.__gait = (n = 60) => { const keep = mode; mode = 'game'; const g = (nm) => m.getObjectByName('mixamorig' + nm), P = (nm) => g(nm).getWorldPosition(new THREE.Vector3()), o = { hy: [], tilt: [], lean: [], side: [], lf: [], rf: [], lh: [], rh: [] };
+    for (let i = 0; i <= n; i++) { seek(dur * i / n); m.updateMatrixWorld(true); const hp = P('Hips'), lu = P('LeftUpLeg'), ru = P('RightUpLeg'), nk = P('Neck'), lat = ru.clone().sub(lu), L = Math.hypot(lat.x, lat.z) || 1, fx = lat.z / L, fz = -lat.x / L;
+      o.hy.push(hp.y); o.tilt.push(Math.atan2(lat.y, L) * 180 / Math.PI); const up = nk.clone().sub(hp), h = Math.hypot(up.x, up.z); o.lean.push(Math.atan2(up.x * fx + up.z * fz, up.y) * 180 / Math.PI); o.side.push(Math.atan2(up.x * (lat.x / L) + up.z * (lat.z / L), up.y) * 180 / Math.PI);
+      for (const [k, nm] of [['lf', 'LeftFoot'], ['rf', 'RightFoot']]) { const f = P(nm); o[k].push((f.x - hp.x) * fx + (f.z - hp.z) * fz); o[k === 'lf' ? 'lh' : 'rh'].push(f.y); } }
+    mode = keep; return o; };
+  /* window.__soles(n): the lowest point of each foot (a vertex weighted to its Foot or ToeBase bone), and the body's own height, per sample (dev only) */
+  window.__soles = (n = 24) => { const keep = mode; mode = 'game'; const meshes = []; m.traverse((o) => { if (o.isSkinnedMesh && o.geometry.attributes.skinIndex) meshes.push(o); }); const use = meshes.filter((o) => /Shoes|Sole|Boot/.test(o.material.name || '')), M = use.length ? use : meshes.filter((o) => /Skin|Body/.test(o.material.name || ''));
+    const idx = M.map((o) => { const g = o.geometry, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, out = []; for (let i = 0; i < g.attributes.position.count; i++) { let k = 0, w = SW.getX(i); for (let c = 1; c < 4; c++) if (SW.getComponent(i, c) > w) { w = SW.getComponent(i, c); k = c; } const nm = (o.skeleton.bones[SI.getComponent(i, k)] || {}).name || ''; const f = /mixamorig(Left|Right)(Foot|ToeBase)$/.exec(nm); if (f) out.push([i, f[1]]); } return out; });
+    const res = { y: [], L: [], R: [], names: M.map((o) => o.material.name + ':' + idx[M.indexOf(o)].length) }, v = new THREE.Vector3();
+    for (let i = 0; i <= n; i++) { seek(dur * i / n); m.updateMatrixWorld(true); let lo = { Left: 1e9, Right: 1e9 }; M.forEach((o, j) => { for (const [vi, side] of idx[j]) { o.getVertexPosition(vi, v); v.applyMatrix4(o.matrixWorld); if (v.y < lo[side]) lo[side] = v.y; } }); res.y.push(m.position.y); res.L.push(lo.Left); res.R.push(lo.Right); }
+    mode = keep; return res; };
   window.__verify = (n = 240) => {
     const keep = mode, rows = []; mode = 'capture';
     for (let i = 0; i <= n; i++) { const t = dur * i / n; seek(t); const P = srcAt(t), hs = across(P[lhip], P[rhip]), wp = (o) => o.getWorldPosition(new THREE.Vector3()), ht = across(wp(bone('LeftUpLeg')).toArray(), wp(bone('RightUpLeg')).toArray());

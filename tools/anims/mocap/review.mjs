@@ -14,17 +14,20 @@ const args = process.argv.slice(2), kv = Object.fromEntries(args.filter((x) => x
 mkdirSync('build/mocap/review', { recursive: true });
 await build({ entryPoints: ['tools/anims/mocap/review.src.js'], bundle: true, format: 'esm', outfile: 'build/mocap/review/review.js', logLevel: 'error' });
 writeFileSync('build/mocap/review/index.html', '<!doctype html><meta charset="utf-8"><title>REVIEW</title><script type="module" src="review.js"></script>');
-const want = args.includes('--mp4') ? 'mp4' : args.includes('--stills') ? 'stills' : args.includes('--verify') ? 'verify' : args.includes('--cloth') ? 'cloth' : args.includes('--lap') ? 'lap' : null; if (!want) { console.log('built build/mocap/review/index.html'); process.exit(0); }
+const want = args.includes('--mp4') ? 'mp4' : args.includes('--stills') ? 'stills' : args.includes('--verify') ? 'verify' : args.includes('--cloth') ? 'cloth' : args.includes('--lap') ? 'lap' : args.includes('--feet') ? 'feet' : args.includes('--gait') ? 'gait' : null; if (!want) { console.log('built build/mocap/review/index.html'); process.exit(0); }
 const [run, clip] = args.filter((x) => !x.startsWith('--') && !x.includes('='));
 const W = +(kv.w || 1280), H = +(kv.h || 720), base = process.env.REVIEW_BASE || 'http://localhost:8765';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: W, height: H + 40 } }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
-const url = `${base}/build/mocap/review/index.html?run=${run}&clip=${clip}&body=${kv.body || 'galdy'}&game=${kv.game || 'port-royal'}&mode=${kv.mode || 'capture'}&view=${kv.view || 'side'}&zoom=${kv.zoom || 1}&look=${kv.look || ''}&w=${W}&h=${H}&still${["k1", "c2", "c3", "th", "lx"].filter((k) => kv[k] !== undefined).map((k) => `&${k}=${kv[k]}`).join("")}`;
+const url = `${base}/build/mocap/review/index.html?run=${run}&clip=${clip}&body=${kv.body || 'galdy'}&game=${kv.game || 'port-royal'}&mode=${kv.mode || 'capture'}&view=${kv.view || 'side'}&zoom=${kv.zoom || 1}&look=${kv.look || ''}&w=${W}&h=${H}&still${kv.ng ? "&ng=1" : ""}${["k1", "c2", "c3", "th", "lx"].filter((k) => kv[k] !== undefined).map((k) => `&${k}=${kv[k]}`).join("")}`;
 await p.goto(url); await p.waitForFunction(() => /^REVIEW (ready|error)/.test(document.title), null, { timeout: 300000 });
 const title = await p.title(); if (/error/.test(title)) { console.log(title); await b.close(); process.exit(1); }
 const dur = await p.evaluate(() => window.__review.dur), canvas = await p.$('canvas');
-if (want === 'lap') { const v = await p.evaluate(([n, a, z]) => window.__lap(n, a, z), [+(kv.n || 120), +(kv.from || 0), +(kv.to || dur)]); console.log(JSON.stringify(v)); if (kv.out) writeFileSync(kv.out, JSON.stringify(v, null, 1)); }
+if (want === 'gait') { const v = await p.evaluate((n) => window.__gait(n), +(kv.n || 60)); const r = (a) => Math.max(...a) - Math.min(...a), f = (x) => (x * 100).toFixed(1);
+  console.log(`hips height ${f(Math.min(...v.hy))}..${f(Math.max(...v.hy))} cm (bob ${f(r(v.hy))} cm) | pelvis tilt ${Math.min(...v.tilt).toFixed(1)}..${Math.max(...v.tilt).toFixed(1)} deg | torso lean fwd ${Math.min(...v.lean).toFixed(1)}..${Math.max(...v.lean).toFixed(1)} side ${Math.min(...v.side).toFixed(1)}..${Math.max(...v.side).toFixed(1)} | left foot reach ${f(Math.min(...v.lf))}..${f(Math.max(...v.lf))} right ${f(Math.min(...v.rf))}..${f(Math.max(...v.rf))} cm | foot lift L ${f(r(v.lh))} R ${f(r(v.rh))} cm`); }
+else if (want === 'feet') { const v = await p.evaluate((n) => window.__feet(n), +(kv.n || 60)); const st = (a) => `min ${Math.min(...a)} max ${Math.max(...a)} mean ${(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1)}`; console.log('Left', st(v.Left), '| Right', st(v.Right)); }
+else if (want === 'lap') { const v = await p.evaluate(([n, a, z]) => window.__lap(n, a, z), [+(kv.n || 120), +(kv.from || 0), +(kv.to || dur)]); console.log(JSON.stringify(v)); if (kv.out) writeFileSync(kv.out, JSON.stringify(v, null, 1)); }
 else if (want === 'cloth') { const v = await p.evaluate(([n, md, a, z]) => window.__cloth(n, md, a, z), [+(kv.n || 120), kv.mode || 'capture', +(kv.from || 0), +(kv.to || dur)]); console.log(JSON.stringify(v)); if (kv.out) writeFileSync(kv.out, JSON.stringify(v, null, 1)); }
 else if (want === 'verify') { const v = await p.evaluate((n) => window.__verify(n), +(kv.n || 240)); console.log(JSON.stringify(v)); if (kv.out) writeFileSync(kv.out, JSON.stringify(v, null, 1)); }
 else if (want === 'mp4') {
