@@ -14,7 +14,7 @@ Everything below was looked at (rule 15) with `node tools/review/full-check.mjs 
 | Mass Rupert, farmer | `aj_clarke04` | Air Jamaica | 2004 | full, `_focus`, `_phone`, `_crowd` | story |
 | Miss Pearl | `elderwoman2025` | Melissa | 2025 | full, `_lo` | story |
 | Kemoy, boy 12 | `student2020` | Melissa / Kendal (built for Garvey) | 2020 | full, `_lo` | story |
-| Miss Hyacinth, librarian | `rh_archivist` | Rose Hall | 2018 | full, `_focus`, `_phone`, `_crowd` | story |
+| Miss Hyacinth, librarian (an older woman, owner, 9 December 2026) | `wr_iris79` | Windrush | 2018 | full, `_focus`, `_phone`, `_crowd` | story |
 | Washer woman | `aj_dee04` | Air Jamaica | 2004 | full, `_focus`, `_phone`, `_crowd` | crowd |
 | Farmhand | `man2025` | Melissa | 2025 | full, `_lo` | crowd |
 | Girl about 8 | `girl_small` | Kendal (also Melissa, Independence) | 1950 dress | full, `_lo` | crowd |

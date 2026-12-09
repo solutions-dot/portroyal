@@ -12,7 +12,7 @@ export const CAST = {
   rupert: { base: "aj_clarke04", sex: "m", who: "Mass Rupert", idle: "IdleM", tint: { Shirt: 0x8a7a5a, Collar: 0x8a7a5a, ...WORKBOOT } },
   pearl: { base: "elderwoman2025", sex: "f", who: "Miss Pearl", idle: "Idle", hat: "Wrap", hide: ["Hair"], tint: { Wrap: 0x8a3a3a, Shirt: 0xe8d8b0, Collar: 0xe8d8b0 } },
   oxman: { base: "sp_cato", sex: "m", who: "The ox-man", idle: "IdleM" },
-  hyacinth: { base: "rh_archivist", sex: "f", who: "Miss Hyacinth", idle: "Idle" },
+  hyacinth: { base: "wr_iris79", sex: "f", who: "Miss Hyacinth", idle: "OldIdle", tint: { Shirt: 0xb8a0b8, Collar: 0xb8a0b8, Skirt: 0x4a4a5a } },
 };
 export const CROWD = {
   aj_dee04: { sex: "f", idle: "Idle" },   /* the woman washing at the rock */
