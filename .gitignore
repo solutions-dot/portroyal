@@ -151,3 +151,12 @@ games/golden-table/site/models/bull.js
 games/golden-table/site/models/cow.js
 games/golden-table/site/models/dog.js
 games/golden-table/site/models/anims_later.js
+
+# Star Ariel, 1949: built files are made by tools/build.mjs, so they are not tracked
+games/star-ariel/site/app.js
+games/star-ariel/site/title.css
+games/star-ariel/site/chapters.css
+games/star-ariel/site/intro-audio.js
+games/star-ariel/site/models/anims.js
+games/star-ariel/site/models/tex_*.js
+games/star-ariel/site/models/anims_later.js
