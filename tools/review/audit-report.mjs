@@ -15,7 +15,7 @@ const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const G = {
   'air-jamaica': { t: 'Air Jamaica', age: 'all ages', ch: 6 }, 'bog-walk': { t: 'Bog Walk 1904: The Tube', age: 'all ages', ch: 6 }, eventide: { t: 'Eventide Home, 1980', age: 'all ages', ch: 7 },
   garvey: { t: 'Marcus Garvey', age: 'all ages', ch: 8 }, hutchinson: { t: 'The Mad Master of Edinburgh Castle, 1773', age: 'Mature 13+', ch: 6 }, kendal: { t: 'Kendal 1957', age: 'all ages', ch: 7 },
-  melissa: { t: 'Hurricane Melissa', age: 'all ages', ch: 7 }, 'morant-bay': { t: 'Morant Bay, 1865', age: 'Mature 13+', ch: 6 }, 'mr-brown': { t: 'Mr Brown, 1970', age: 'Mature 13+ (Folklore)', ch: 6 },
+  melissa: { t: 'Hurricane Melissa', age: 'all ages', ch: 7 }, 'morant-bay': { t: 'Morant Bay, 1865', age: 'Mature 13+', ch: 6 }, 'mr-brown': { t: 'Mr Brown, 1970', age: 'Mature 13+ (Folklore)', ch: 6 }, 'golden-table': { t: 'The Golden Table', age: 'Mature 13+ (Folklore)', ch: 6 },
   nanny: { t: 'Nanny Town 1734: The Narrow Path', age: 'all ages', ch: 6 }, 'pirates-negril': { t: 'The Pirates of Negril, 1720', age: 'all ages (Preview)', ch: 6 }, 'port-royal': { t: 'Port Royal 1690', age: 'all ages', ch: 6 },
   'rose-hall': { t: 'The White Witch of Rose Hall', age: 'Mature 13+ (Folklore)', ch: 6 }, selassie: { t: "The Emperor's Arrival, 1966", age: 'all ages', ch: 6 }, 'shark-papers': { t: 'The Shark Papers, 1799', age: 'all ages', ch: 4 },
   soundsystem: { t: "Wax and Bass: Kingston's Sound", age: 'all ages (Preview)', ch: 7 }, tacky: { t: "Easter Monday, 1760: Tacky's War", age: 'Mature 13+', ch: 6 }, tivoli: { t: 'Tivoli', age: 'Mature 13+', ch: 8 },
@@ -29,9 +29,9 @@ const HAS = {
   flood: list('bog-walk,nanny,kendal'),                                                                              /* a flood, a stream or a beach water edge */
   shore: list('air-jamaica,rose-hall,selassie,tivoli'),                                                              /* sea shown only at a shore or from afar */
   sail: list('port-royal,pirates-negril,shark-papers,xaymaca'),
-  cloth: list('port-royal,pirates-negril,shark-papers,xaymaca,garvey,selassie,air-jamaica,mr-brown,bog-walk,eventide,melissa,tivoli'),   /* flags, banners, awnings or washing lines */
+  cloth: list('port-royal,golden-table,pirates-negril,shark-papers,xaymaca,garvey,selassie,air-jamaica,mr-brown,bog-walk,eventide,melissa,tivoli'),   /* flags, banners, awnings or washing lines */
   smoke: list('kendal,bog-walk,air-jamaica,hutchinson,nanny,tacky,morant-bay,eventide,melissa'),
-  animal: list('bog-walk,hutchinson,kendal,morant-bay,tacky,soundsystem,windrush,eventide,mr-brown,tivoli,shark-papers'),
+  animal: list('golden-table,bog-walk,hutchinson,kendal,morant-bay,tacky,soundsystem,windrush,eventide,mr-brown,tivoli,shark-papers'),
   vehicle: list('kendal,bog-walk,tivoli,mr-brown,selassie,air-jamaica,windrush,melissa,soundsystem'),
 };
 const has = (k, g) => HAS[k].includes(g);

@@ -1,0 +1,4 @@
+{
+"start": ["Idle", "IdleM", "OldIdle", "Walk", "WalkM2", "Run", "Talk1", "Talk2", "Talk3", "TalkM1", "TalkM2", "Nod", "HeadTurn", "LookAround", "Point", "PickUp", "WipeSweat", "Laugh", "Shrug", "Greet", "WeightShift"],
+"later": ["PullRope", "PullStop", "Carry", "CarryIdle", "SitIdle", "SitTalk", "Cheer", "Sad1", "Sad2", "FishIdle"]
+}

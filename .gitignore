@@ -139,3 +139,15 @@ games/mr-brown/site/models/anims.js
 games/independence/site/app.js
 games/independence/site/models/anims.js
 games/independence/site/models/anims_later.js
+
+# The Golden Table: built files are made by tools/build.mjs, so they are not tracked
+games/golden-table/site/app.js
+games/golden-table/site/title.css
+games/golden-table/site/chapters.css
+games/golden-table/site/intro-audio.js
+games/golden-table/site/models/anims.js
+games/golden-table/site/models/tex_*.js
+games/golden-table/site/models/bull.js
+games/golden-table/site/models/cow.js
+games/golden-table/site/models/dog.js
+games/golden-table/site/models/anims_later.js
