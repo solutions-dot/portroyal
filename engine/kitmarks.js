@@ -12,14 +12,16 @@ import * as THREE from 'three';
 
 const OFF = 0.003, SEG = 14;
 
-function inkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+/* the canvas is half the size the lettering is laid out at (texture memory: sixteen full-size canvases were about 10 MB of a phone's graphics memory); paint() scales the drawing back up */
+const KIT_Q = 0.5;
+function inkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.round(w * KIT_Q); c.height = Math.round(h * KIT_Q); return c; }
 
 function paint(canvas, tex, lines, ink) {
-  const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(KIT_Q, 0, 0, KIT_Q, 0, 0); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const l of lines) {
     g.font = `800 ${l.size}px "Arial Narrow", Arial, Helvetica, sans-serif`;
     if ('letterSpacing' in g) g.letterSpacing = `${l.space || 0}px`;
-    g.fillText(l.text, canvas.width / 2 + (l.space || 0) / 2, l.y);
+    g.fillText(l.text, canvas.width / KIT_Q / 2 + (l.space || 0) / 2, l.y);
   }
   tex.needsUpdate = true;
 }

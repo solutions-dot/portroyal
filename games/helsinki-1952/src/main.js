@@ -154,7 +154,7 @@ const SKIN_LIGHT = 1.55;
 const P = {};
 const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) });
 function makeBody(sc) { sc.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); } }); return sc; }
-let BY = {};
+let BY = {}, later = false, laterP = null;   /* later: the bodies that load after Start have arrived */
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
@@ -210,7 +210,8 @@ function fadeTo(go, instant = false) {
   fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
 }
 function enter(n, instant = false) { fadeTo(() => { setCast(MOVE[n]); faceFirst(); }, instant); }
-function setStage(n) {
+function setStage(n) { if (later || n < 14) return setStageNow(n); waitLater(() => setStageNow(n)); }   /* chapter 2 on needs the bodies that load after Start */
+function setStageNow(n) {
   stage = n; STORY.sync(n); if (state.started) save();
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 12) film1(() => playFilm('school'));
@@ -270,7 +271,7 @@ const NUMBERS = {
   e1948b: { 7: 41, 2: 18, 4: 63, 0: 27 },
   e1952: { 7: 71, 3: 72, 0: 73, 4: 74, 1: 81, 2: 82, 8: 83, 9: 84 },
 };
-function applyKit(id) { const nums = NUMBERS[id] || {}; RUNNERS.forEach((q) => { if (q.marks) q.marks.set({ number: nums[q.i] ?? '' }); }); }
+function applyKit(id) { const nums = NUMBERS[id] || {}; RUNNERS.forEach((q) => { if (q && q.marks) q.marks.set({ number: nums[q.i] ?? '' }); }); }
 const RUN_SPEC = [
   kit(JAM, 'hs_runner_a', 1.04), kit(USA, 'hs_runner_w', 1.02), kit(USA, 'hs_runner_a', 0.99), kit(JAM, 'hs_runner_b', 1.0),
   kit(JAM, 'hs_runner_c', 1.0), { base: 'hs_boy', vest: 0x7aa0ac, shorts: 0x2d3340, scale: 0.95 }, { base: 'hs_boy', vest: 0xc9b86a, shorts: 0x2d3340, scale: 0.92 }, kit(JAM, 'hs_runner_a', 1.08),
@@ -288,9 +289,8 @@ function dress(m, spec) {
     else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
   });
 }
-function makeRunners() {
-  RUNNERS.length = 0;
-  RUN_SPEC.forEach((spec, i) => { const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS.push({ m, i, run: false, marks }); });
+function makeRunners() {   /* fills in each runner whose body has arrived (the school boys come first, the rest with the later bodies); RUNNERS[i] is runner i of RUN_SPEC */
+  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks }; });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
@@ -320,8 +320,8 @@ function packAt(id, idx, K) {   /* the middle of some runners (indexes into the 
   return [x / idx.length, 1.1, z / idx.length];
 }
 function placeRace(id, K) {
-  const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length) return;
-  RUNNERS.forEach((q) => { q.m.visible = false; });
+  const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
+  RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
     const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
@@ -329,11 +329,11 @@ function placeRace(id, K) {
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { RUNNERS.forEach((q) => { q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 async function playFilm(id) {
-  const F = FILMS[id]; busy = true; if (!RUNNERS.length && Object.keys(BY).length) makeRunners();
+  const F = FILMS[id]; busy = true; makeRunners();
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
@@ -405,16 +405,35 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });
 
 /* ---------- loading ---------- */
+/* Only what chapter 1 shows (the school coach and runner, the school-race boys) loads before Start; the other bodies (runners, the front-row spectators, the later cast)
+   load in the background while the player reads the title, and anything that needs them waits for them (waitLater). Returning players and the automatic checks load
+   everything first, as before (?lazy=1 forces the lazy path in a test). Measured: docs/games/helsinki-1952.md, "Performance and loading". */
 const BASES = [...new Set([...Object.values(CAST).map((c) => c.base), ...RUN_BODIES, ...FAN_BODIES])];
-Promise.all([model('anims'), ...BASES.map((b) => model(b))]).then(([anims, ...bodies]) => {
+const NOW = ['sel_crowdman66', 'sel_boy66', 'hs_boy'], LATER = BASES.filter((b) => !NOW.includes(b));
+const EAGER = !/[?&]lazy=1/.test(location.search) && (canResume(saved) || /[?&](test|shot|auto)\b/.test(location.search));
+const bodyP = {}, body = (b) => bodyP[b] || (bodyP[b] = model(b).then((m) => (BY[b] = m)));
+function loadLater() {
+  return laterP || (laterP = Promise.all(LATER.map(body)).then(() => {
+    for (const id of Object.keys(CAST)) if (!P[id] && BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
+    makeRunners(); for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
+    later = true;
+  }));
+}
+function waitLater(fn) {
+  let el = document.getElementById('latewait');
+  if (!el) { el = document.createElement('div'); el.id = 'latewait'; el.textContent = 'Getting the next place ready...'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;padding:8px 16px;border-radius:18px;background:rgba(20,18,14,.85);color:#fff;font:600 15px system-ui,sans-serif'; document.body.appendChild(el); }
+  el.hidden = false; loadLater().then(() => { el.hidden = true; fn(); });
+}
+for (let i = 2; i < STARTS.length; i++) { const f = STARTS[i]; if (f) STARTS[i] = (...a) => (later ? f(...a) : waitLater(() => f(...a))); }
+Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims]) => {
   loadClips(anims);
-  BY = Object.fromEntries(BASES.map((b, i) => [b, bodies[i]]));
-  for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
-  for (const id of Object.keys(CAST)) addPerson(id, BY[CAST[id].base]);
+  for (const id of Object.keys(CAST)) if (BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
   makeRunners();
+  if (EAGER) { for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl); later = true; }
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
+  if (!EAGER) loadLater();
   if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
@@ -532,7 +551,7 @@ function frame(t) {
     if ((nearP === p || talking === p) && !p.hold) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
-  for (const q of RUNNERS) if (q.m.visible && q.m.userData.anim) { groundFeet(q.m); q.m.userData.anim.tick(dt); }
+  for (const q of RUNNERS) if (q && q.m.visible && q.m.userData.anim) { groundFeet(q.m); q.m.userData.anim.tick(dt); }
   for (const mx of mixers) mx.update(dt);
   const PL = here(); for (const f of PL.flags || []) f.userData.wave && f.userData.wave(t / 1000);
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);

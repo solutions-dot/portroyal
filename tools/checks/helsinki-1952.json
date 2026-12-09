@@ -10,6 +10,6 @@
  "factsIgnore": [],
  "quotesOnly": [],
  "budget": {
-  "startupBytes": 11500000
+  "startupBytes": 5000000
  }
 }
