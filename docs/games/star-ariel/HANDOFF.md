@@ -39,17 +39,17 @@ The two radio messages are read by the Narrator, flat, never dramatic. `tools/au
 
 Film captions that run past the next one make the film wait (rule 17): `morning` 0.5 s (first caption, 6.0 s long, next at 6) and `flight` at 26 s (8.4 s long) by about half a second each. Nothing is cut off.
 
-**Characters are still not voiced.** `tools/audio/star-ariel-cast.mjs --list` prints the 69 character lines with a **proposed** voice map from the saved Cartesia voices other games use:
+**Characters are voiced** (owner, 9 December 2026: "do that"). The cast is chosen from the saved Cartesia voices other games use. `tools/audio/star-ariel-cast.mjs --write` makes `voice-cast.json` (69 lines); each was recorded with `text_to_speech` (mp3, 64 kbps, 44.1 kHz) and fetched with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`; the clips are balanced to -19 LUFS (`balance-dir.mjs`, "0 to change") and every line has a lip track (`tools/audio/lipsync.mjs star-ariel`, 69 of 69, made from the clip alone because Vosk is not set up here).
 
-| Person | Proposed voice | Why |
-|---|---|---|
-| Mum | "Mom" (as Miss Pearl) | Warm, a little tired. |
-| Dad | "Male generic" | Steady. |
-| Mr Sinclair | "Jr cat" | A calm, polite officer. |
-| Mr Lawson | "Male generic", slower | Quiet and careful, a listening man. |
-| Tanya | "Amira (young teenage girl)" | A modern teenager. |
+| Person | Voice (id starts) | Speed | Why |
+|---|---|---|---|
+| Mum | `94c16693` (Miss Pearl, Granny Ivy in other games) | 0.86 | Warm, a little tired. |
+| Dad | `0a97a9a1` (Mass Clarence, Uncle Aubrey) | 0.91 | Steady. |
+| Mr Sinclair | `446ff704` (Mr Dacres, Share clerk) | 0.92 | A calm, polite officer. |
+| Mr Lawson | `e10a81c4` (Mr Hines in Air Jamaica) | 0.86 | An older, quiet, careful listening man. He was first given Dad's voice; the two share the radio-room scene, so he now has his own. |
+| Tanya | `dad7a35f` (Shanice, Kayla, Tia) | 0.96 | A modern teenager. |
 
-Daphne ("You") is silent. When the owner agrees the cast: confirm or change the map, run `node tools/audio/star-ariel-cast.mjs --write`, record the `voice-cast.json` lines, fetch with `tools/audio/fetch-lines.mjs star-ariel 0 voice-cast.json`, balance, make lip tracks (`tools/audio/lipsync.mjs`), and remove `star-ariel` from `CHARACTERS_PENDING` in `tests/voice-coverage.mjs`. Until then a talk is silent except for its text (the engine falls back on its own), and `voices/lips.json` is absent (404, harmless). Every line already goes through `createStoryVoice` (rule 18).
+Daphne ("You") is silent. The check was: every clip's length was compared with its text, and four clips at the ends of the batches (12, 13, 60, 68) were transcribed and matched their lines. **Nobody has listened to all 69**: a listen from the owner is still to do, above all for Mr Lawson's new voice and for how Tanya sounds beside Mum. `tests/voice-coverage.mjs` no longer exempts Star Ariel. To re-record a line: edit it, run `--write`, record the new line, fetch it and balance again.
 
 ## Open work
 

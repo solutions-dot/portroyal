@@ -2,7 +2,7 @@
 
 An all-ages **unsolved mystery** in six short chapters (owner, 9 December 2026: "this is the story you are building, end to end"). On 17 January 1949 the British South American Airways Tudor IVB G-AGRE, "Star Ariel", left Bermuda for Kingston with twenty people aboard and was never seen again. Kingston is where she was meant to land, so the story is told from Kingston, by a fictional girl, Daphne, who waits.
 
-Status: **first playable build, on the menu with a New tag, narrator voiced, characters not yet voiced** (owner, 9 December 2026: "do everything else but voice the characters", then "Do the narration voices"). Start with `docs/games/star-ariel/HANDOFF.md` for what is done and what is open. The research record is `docs/games/star-ariel/notes/record.md` and the source list is `docs/games/star-ariel/sources.md`.
+Status: **first playable build, on the menu with a New tag, narrator and all five characters voiced** (owner, 9 December 2026: "do everything else but voice the characters", then "Do the narration voices", then "do that" for the characters). Start with `docs/games/star-ariel/HANDOFF.md` for what is done and what is open. The research record is `docs/games/star-ariel/notes/record.md` and the source list is `docs/games/star-ariel/sources.md`.
 
 ## The rules for this game
 
@@ -72,7 +72,7 @@ See `docs/games/star-ariel/sources.md` for the full list with READ and SEARCH ON
 2. Find the Gleaner for 18 to 25 January 1949 (a US$9.95 day pass at gleaner.newspaperarchive.com, or the Gleaner library research service) and add how Kingston heard of it.
 3. Find a photograph or plan of Palisadoes in 1949 and the radio room, then rebuild the stand-ins.
 4. Find a photograph of G-AGRE herself; the livery now follows the sister ship Star Leopard.
-5. **Character voices** (owner, 9 December 2026: narration done, characters left for the owner's cast choice): see `docs/games/star-ariel/HANDOFF.md`, "Voices".
+5. **Character voices** (recorded 9 December 2026 on the cast proposed in the handoff; not yet listened to by the owner): see `docs/games/star-ariel/HANDOFF.md`, "Voices".
 6. Ask a historian of BSAA or a Kingston aviation archive to read the game before the New tag is removed.
 
 ## Clocks
