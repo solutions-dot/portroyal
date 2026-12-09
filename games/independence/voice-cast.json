@@ -1,5 +1,15 @@
 [
  {
+  "key": "The paper boy|Gleaner! Anthem news! Gleaner!",
+  "who": "The paper boy",
+  "text": "Gleaner! Anthem news! Gleaner!",
+  "spoken": "Gleaner! Anthem news! Gleaner!",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-37feb055"
+ },
+ {
   "key": "You|Is it about the anthem?",
   "who": "You",
   "text": "Is it about the anthem?",
@@ -8,6 +18,16 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-9e5c9e7a"
+ },
+ {
+  "key": "The paper boy|Everybody wants it. Take it to your grandma, quick.",
+  "who": "The paper boy",
+  "text": "Everybody wants it. Take it to your grandma, quick.",
+  "spoken": "Everybody wants it. Take it to your grandma, quick.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-cebd2414"
  },
  {
   "key": "Mr Dacres|I rang that bell till my arm hurt.",
@@ -414,7 +434,7 @@
   "who": "Cliff",
   "text": "I have the sheet. Hold it up, I will start.",
   "spoken": "I have the sheet. Hold it up, I will start.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "excited",
   "speed": 1.06,
   "stem": "c-109414ed"
@@ -434,7 +454,7 @@
   "who": "Cliff",
   "text": "To march in front of the whole world.",
   "spoken": "To march in front of the whole world.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "excited",
   "speed": 1.06,
   "stem": "c-e5552200"
@@ -444,7 +464,7 @@
   "who": "Cliff",
   "text": "That I will do it wrong.",
   "spoken": "That I will do it wrong.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "sad",
   "speed": 0.98,
   "stem": "c-d8e3d7e6"
@@ -574,9 +594,9 @@
   "who": "Winston",
   "text": "Gran says sit down. I cannot sit down!",
   "spoken": "Gran says sit down. I cannot sit down!",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "excited",
-  "speed": 1.1,
+  "speed": 1.06,
   "stem": "c-5d4fe3c7"
  },
  {
@@ -594,9 +614,9 @@
   "who": "Winston",
   "text": "A place at a big school.",
   "spoken": "A place at a big school.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "content",
-  "speed": 1,
+  "speed": 0.96,
   "stem": "c-b100c00b"
  },
  {
@@ -604,9 +624,9 @@
   "who": "Winston",
   "text": "That Gran works too hard for it.",
   "spoken": "That Gran works too hard for it.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "sad",
-  "speed": 0.96,
+  "speed": 0.92,
   "stem": "c-108555ee"
  },
  {
@@ -614,7 +634,7 @@
   "who": "Cliff",
   "text": "You came! Hold these programmes. Do not drop one.",
   "spoken": "You came! Hold these programmes. Do not drop one.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "content",
   "speed": 1,
   "stem": "c-007140d0"
@@ -634,7 +654,7 @@
   "who": "Cliff",
   "text": "Here is your ticket. Do not lose it.",
   "spoken": "Here is your ticket. Do not lose it.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "content",
   "speed": 0.96,
   "stem": "c-9302946f"
@@ -954,9 +974,9 @@
   "who": "Grandpa Trevor",
   "text": "Jada! Come and see this tree.",
   "spoken": "Jada! Come and see this tree.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-bef3af9d"
  },
  {
@@ -974,9 +994,9 @@
   "who": "Grandpa Trevor",
   "text": "I did. The Monday after independence. I was ten.",
   "spoken": "I did. The Monday after independence. I was ten.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-d98fbe7d"
  },
  {
@@ -994,9 +1014,9 @@
   "who": "Grandpa Trevor",
   "text": "The flag. The anthem. The sixth of August.",
   "spoken": "The flag. The anthem. The sixth of August.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-e5b0b51d"
  },
  {
@@ -1014,9 +1034,9 @@
   "who": "Grandpa Trevor",
   "text": "Still there. They still fill it for the big shows.",
   "spoken": "Still there. They still fill it for the big shows.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-be6a533d"
  },
  {
@@ -1024,9 +1044,9 @@
   "who": "Grandpa Trevor",
   "text": "Everyone hoped for something. Some got it. Some still wait.",
   "spoken": "Everyone hoped for something. Some got it. Some still wait.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-f2799857"
  },
  {
@@ -1044,9 +1064,9 @@
   "who": "Grandpa Trevor",
   "text": "A vote where everyone has a say. I remember one.",
   "spoken": "A vote where everyone has a say. I remember one.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-d8d3c4e7"
  },
  {
@@ -1064,9 +1084,9 @@
   "who": "Grandpa Trevor",
   "text": "The night of the bells, 1961. Bells from end to end.",
   "spoken": "The night of the bells, nineteen sixty-one. Bells from end to end.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-7992ac3f"
  },
  {
@@ -1084,9 +1104,9 @@
   "who": "Grandpa Trevor",
   "text": "People talk of a Jamaican head of state. Nobody has voted yet.",
   "spoken": "People talk of a Jamaican head of state. Nobody has voted yet.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-2e4b5931"
  },
  {
@@ -1094,10 +1114,30 @@
   "who": "Grandpa Trevor",
   "text": "That one is yours to decide, Jada.",
   "spoken": "That one is yours to decide, Jada.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-c69838ee"
+ },
+ {
+  "key": "The paper boy|Gleaner! Anthem news!",
+  "who": "The paper boy",
+  "text": "Gleaner! Anthem news!",
+  "spoken": "Gleaner! Anthem news!",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-272547a4"
+ },
+ {
+  "key": "The paper boy|Run, run! The paper will not wait.",
+  "who": "The paper boy",
+  "text": "Run, run! The paper will not wait.",
+  "spoken": "Run, run! The paper will not wait.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-6cb9cc55"
  },
  {
   "key": "Mr Dacres|Our own flag. Before I die.",
@@ -1184,7 +1224,7 @@
   "who": "Cliff",
   "text": "Scouts are never late.",
   "spoken": "Scouts are never late.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "content",
   "speed": 0.96,
   "stem": "c-488d0b92"
@@ -1194,7 +1234,7 @@
   "who": "Cliff",
   "text": "Do not tell anyone I am nervous.",
   "spoken": "Do not tell anyone I am nervous.",
-  "voice": "798de757-6d19-4033-af82-22b5805e7c2b",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
   "emotion": "content",
   "speed": 0.96,
   "stem": "c-19595db0"
@@ -1264,9 +1304,9 @@
   "who": "Winston",
   "text": "Bunny Grant! Bunny Grant!",
   "spoken": "Bunny Grant! Bunny Grant!",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "excited",
-  "speed": 1.1,
+  "speed": 1.06,
   "stem": "c-6bd0bfc8"
  },
  {
@@ -1274,9 +1314,9 @@
   "who": "Winston",
   "text": "Gran says I must be quiet. I cannot.",
   "spoken": "Gran says I must be quiet. I cannot.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "content",
-  "speed": 1,
+  "speed": 0.96,
   "stem": "c-7dfa688d"
  },
  {
@@ -1324,9 +1364,9 @@
   "who": "Grandpa Trevor",
   "text": "Sit with me under the tree.",
   "spoken": "Sit with me under the tree.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-b0f7a8ed"
  },
  {
@@ -1334,9 +1374,9 @@
   "who": "Grandpa Trevor",
   "text": "Ask me anything, Jada.",
   "spoken": "Ask me anything, Jada.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-7a5aeb86"
  },
  {

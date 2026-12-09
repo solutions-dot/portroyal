@@ -206,7 +206,7 @@ The owner played chapter 1 on a phone: "It says take newspaper to grandma.. ther
 
 ## Character voices (owner, 9 December 2026)
 
-The owner's own saved Cartesia voices, named by the owner in the chat. `node tools/audio/independence-cast.mjs [--write]` lists and writes every line (`games/independence/voice-cast.json`); clips are `site/voices/c-<sha1 of "who|words">.mp3` with `voices/index.json`, levelled to -19 LUFS (`balance-dir.mjs`) and with lip tracks (`lipsync.mjs`). 139 lines are recorded and `coverage.mjs independence` reports 0 missing.
+The owner's own saved Cartesia voices, named by the owner in the chat. `node tools/audio/independence-cast.mjs [--write] [--batch]` lists and writes every line (`games/independence/voice-cast.json` for the people, `voice-lines.json` for the Narrator); `--batch` writes `record-batch.json`, the clips still to record (new lines, and lines whose voice changed). Clips are `site/voices/c-<sha1 of "who|words">.mp3` (people) and `n-<sha1 of the words>.mp3` (Narrator) with `voices/index.json`, levelled to -19 LUFS (`balance-dir.mjs`) and with lip tracks (`lipsync.mjs`). Every line is recorded: 143 character lines and 141 Narrator lines, and `coverage.mjs independence` reports 0 missing. The owner asked for no two characters to share a voice (9 December 2026), except where he chose it: Uncle Roy and Grandpa Trevor were first both Bob Marley; Grandpa Trevor is now Winston Stona.
 
 | Character | Voice |
 |---|---|
@@ -218,12 +218,17 @@ The owner's own saved Cartesia voices, named by the owner in the chat. `node too
 | Mr Dacres | Jr cat |
 | Miss Ivy | Mom |
 | Aunty Pearl | Rosie |
-| Winston | Don topping |
-| Grandpa Trevor | Bob Marley |
+| Winston | young child |
+| Grandpa Trevor | Winston Stona (older man) |
 | The Scout leader | Jimmy Cliff |
-| Cliff | Aiden (the same voice as Trevor, the owner's pick) |
-| Mr Gayle | Don topping (the same voice as Winston) |
-| Miss Vera | Old Jamaican lady (the same voice as Grandma Cissie) |
+| Cliff | Kofee (described "Girl younger"; the owner's pick, 9 December 2026) |
+| Mr Gayle | Don topping |
+| Miss Vera | Old Jamaican lady (the same voice as Grandma Cissie; the owner has not asked to change it) |
 | Miss Campbell | Jessica (young lady), the owner's own saved voice, described as 18 to 22; the public Jessica voice is the other one in the library |
+| The paper boy | young man (expressive) |
+| The Narrator | the shared Narrator (`06d22dff-4250-4f54-be10-a82700f8d924`), neutral 0.95; quiz questions curious, replies content |
 
-**The player speaks in this game.** Elsewhere the player is silent; here `drawLine()` in `ui.js` plays "You" lines (key `You|words`), and a line with no clip stays silent. **Not yet cast** (the owner will choose): the paper boy, and the Narrator for film captions, look lines and cards (the title intro is already recorded). The paper boy is listed in `SILENT` in `content.js` so the coverage test passes; take the name out of `SILENT` and add it to `V` in the cast tool when its voice is chosen. `tools/audio/coverage.mjs` skips the repeat lines of anyone in `SILENT`. **Not yet done:** a listen by a person; Uncle Roy and Grandpa Trevor share one voice, Cliff and Trevor share one, Mr Gayle and Winston share one, and Miss Vera and Grandma Cissie share one, all by the owner's choice.
+**The player speaks in this game.** Elsewhere the player is silent; here `drawLine()` in `ui.js` plays "You" lines (key `You|words`). `SILENT` in `content.js` lists people with no voice yet (so the coverage test passes); it is empty now, and `tools/audio/coverage.mjs` skips the repeat lines of anyone named in it.
+
+**What the Narrator reads:** every look and film line (`LOOKS` say and lines; the notes are shown, not spoken), the midnight film that main.js builds when it plays (the stadium lines, then the hope and worry lines the player has gathered: all 26 of them are recorded), the "Start again?" card and the activity quizzes (their shared "Correct." and score lines are copied by `quiz-lines.mjs independence --shared`). Chapter-end cards ("Chapter 3 is finished!") are a bell and no voice, as in every game. **Not yet done:** a listen by a person to all 284 lines; a hard word may need a respelling in `RESPELL` (`tools/audio/voice-script.mjs`).
+
