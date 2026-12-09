@@ -66,6 +66,10 @@ All four on 8 December 2026, in answer to the planning questions:
 - **The funeral shows a covered coffin at a distance** (owner, 8 December 2026). No open casket.
 - **Mature 13+, with the hospital shown** (owner). The Montreal ward and the bedside may be shown. The standing Mature 13+ line (CLAUDE.md rule 4, "Bodies, no wounds") still applies: a person who is ill or dead is seen still, covered or at a distance; no close look at a body, no medical gore, and a coma is shown as a quiet room, not a procedure. The menu hides the game from the Kids profile (`engine/mature.js`).
 
+## The title: "Sir Donald Sangster: Forty-Eight Days" (owner, 9 December 2026)
+
+The owner felt "Forty-Eight Days" alone did not say the game is about Donald Sangster ("its too small in name"), and chose "Sir Donald Sangster: Forty-Eight Days" from three options. His name is the big line on the title screen and "Forty-Eight Days" the small line under it; the page title, the end card and the spoken intro say the whole title.
+
 ## The chosen shape: "Forty-Eight Days"
 
 The game uses A's long arc and B's counter. Each chapter title card shows the day count of his 48 days where it applies (day 0 is the swearing-in on 22 February, day 48 is 11 April, the 48 days the sources count). Seven chapters, because the last six weeks are too full for one:
@@ -183,7 +187,7 @@ The count fits the record: the JLP won 33 seats to the PNP's 20 (see the facts t
 - Full checks of every body (`tools/review/full-check.mjs`), looked at cell by cell. Still visible: red lap marks on every seated suited man (trousers through the jacket when sitting, a fault of the garment shared with the MPs); trousers through the jacket's back hem when walking (about 20 to 28 mm); a small hole at the side of Miss Gayle's bodice; small chips on the shirt collar of `br_man33a`; the Marshal's shoulders ride high in WalkFormal.
 - The Black River crowd claps and cheers at the win, each person starting at a different point of the clip (`places.js`).
 - Layout, audit and held checks are 0, and layout is 0 at 390x800 and 667x375. The full autoplay run was stopped part way and is still to finish.
-- A menu card picture is ready, `menu/sangster.jpg`: Budget Day in Gordon House, from `?shot=film&key=budget&at=22&c=2.4,2.5,4.0&l=-1.5,1.25,-3.5`. The game is not on the menu yet, and the owner is choosing a new title that puts his name first.
+- A menu card picture is ready, `menu/sangster.jpg`: Budget Day in Gordon House, from `?shot=film&key=budget&at=22&c=2.4,2.5,4.0&l=-1.5,1.25,-3.5`. The game is not on the menu yet, and its title is now "Sir Donald Sangster: Forty-Eight Days".
 
 ## Rules to carry over (owner rules 1 to 22)
 

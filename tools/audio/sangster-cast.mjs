@@ -1,4 +1,4 @@
-/* Forty-Eight Days spoken lines and who says them: node tools/audio/sangster-cast.mjs [--write] [--list]
+/* Sir Donald Sangster: Forty-Eight Days, spoken lines and who says them: node tools/audio/sangster-cast.mjs [--write] [--list]
    Writes games/sangster/voice-cast.json: [{ key: "<who>|<text>", who, text, spoken, voice, emotion, speed, stem }]. 
    Voices: Mr Sangster speaks in the voice cloned from his own 1967 recording (owner, 8 December 2026: "Donald sangster" in the account),
    labelled as a recreated voice in his journal page. Mr Dixon "Man generic" (d4cd9717, the voice of clerks elsewhere) and Miss Gayle "Shauna (middle aged woman)" (owner, 8 December 2026). Everton (the player, "You") is silent. */
