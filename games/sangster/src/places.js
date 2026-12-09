@@ -693,6 +693,7 @@ function blackriver() {
       town.forEach((n, i) => {
         Q.life?.hold(n, true);
         n.ctl.play(i % 3 === 2 ? "Cheer" : "Clap", true);
+        if (n.ctl.cur) n.ctl.cur.time = ((i * 0.37) % 1) * n.ctl.cur.getClip().duration;   /* each starts at a different point of the clip, so the crowd does not clap as one */
       });
     }
   };

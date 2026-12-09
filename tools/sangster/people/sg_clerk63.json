@@ -4,7 +4,7 @@
  "note": "Fictional young clerk, 1963 (NLJ item 1062).",
  "body": {
   "gender": 1,
-  "age": 0.3,
+  "age": 0.45,
   "muscle": 0.45,
   "weight": 0.45,
   "height": 0.56,
@@ -14,15 +14,16 @@
   "asian": 0.0
  },
  "garments": {
-  "sleeve": 0.32,
+  "sleeve": 0.95,
   "trousers": true,
   "shoes": true,
   "collar": "turn",
   "tie": true,
-  "belt": true,
   "hat": [],
   "hairvol": 0.0,
-  "hairtop": 0.012
+  "hairtop": 0.012,
+  "jacket": true,
+  "jacketsleeve": 0.92
  },
  "colors": {
   "Shoes": [
@@ -46,9 +47,9 @@
    60
   ],
   "Buttons": [
-   230,
-   228,
-   220
+   40,
+   38,
+   40
   ],
   "Skin": [
    152,
@@ -76,11 +77,25 @@
    70
   ],
   "Breeches": [
-   46,
-   46,
-   50
+   70,
+   74,
+   82
+  ],
+  "Jacket": [
+   70,
+   74,
+   82
+  ],
+  "Lapels": [
+   70,
+   74,
+   82
   ]
  },
  "face": "strong",
- "crowd": true
+ "crowd": true,
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ }
 }

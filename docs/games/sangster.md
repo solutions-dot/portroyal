@@ -176,6 +176,15 @@ The count fits the record: the JLP won 33 seats to the PNP's 20 (see the facts t
 - **His manner, for the imagined lines in every chapter:** courteous and even, thanks first, fair to both sides, careful ("broadly", "of one kind or another"), and change done "rationally and smoothly". The imagined lines in chapter 1 are written to fit that.
 - **His voice:** Mr Sangster's lines are recorded in a voice the owner cloned from this recording ("Donald sangster" in the Cartesia account, 8 December 2026), the way Marcus Garvey has his recreated voice. His journal page says it is a recreated voice, and that his words in chapters 1 to 3 are imagined.
 
+## Clothes and checks (9 December 2026)
+
+- The owner asked for better collars without patches ("i feel we have created bodies with collars that look much better than this"). So the clerk (Everton Reid), Mr Dixon and the Black River townsman (`br_man33b`) now wear the tailored suit outfit the MPs and Sangster wear (`toigo_male_suit_tie_and_jacket`), which also removed the clerk's belt and its tab. The clerk's body age is 0.45: at 0.3 the suit collar points chewed into his neck. The townsman's waistcoat was taken off, as his tie cut through it.
+- Pale cloth shows marks along this suit's lapels that dark and mid tones hide. Sangster in 1933 and one MP (`sg_mp63b`) moved from pale suits to mid grey for that reason; a slight unevenness still shows close up.
+- Full checks of every body (`tools/review/full-check.mjs`), looked at cell by cell. Still visible: red lap marks on every seated suited man (trousers through the jacket when sitting, a fault of the garment shared with the MPs); trousers through the jacket's back hem when walking (about 20 to 28 mm); a small hole at the side of Miss Gayle's bodice; small chips on the shirt collar of `br_man33a`; the Marshal's shoulders ride high in WalkFormal.
+- The Black River crowd claps and cheers at the win, each person starting at a different point of the clip (`places.js`).
+- Layout, audit and held checks are 0, and layout is 0 at 390x800 and 667x375. The full autoplay run was stopped part way and is still to finish.
+- A menu card picture is ready, `menu/sangster.jpg`: Budget Day in Gordon House, from `?shot=film&key=budget&at=22&c=2.4,2.5,4.0&l=-1.5,1.25,-3.5`. The game is not on the menu yet, and the owner is choosing a new title that puts his name first.
+
 ## Rules to carry over (owner rules 1 to 22)
 
 - **Fictional protagonist, said so in the journal** (rule 3). Sangster, Bustamante, Shearer, Tavares, Lightbourne, Seaga and the Governor-General are real: they may say only sourced words or imagined everyday ones, and the journal says which (rule 3, 16 November 2026). Choose now whether Bustamante speaks. Independence already lets him speak.

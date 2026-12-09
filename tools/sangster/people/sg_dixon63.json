@@ -14,17 +14,18 @@
   "asian": 0.0
  },
  "garments": {
-  "sleeve": 0.32,
+  "sleeve": 0.95,
   "trousers": true,
   "shoes": true,
   "collar": "turn",
   "tie": true,
-  "belt": true,
   "hat": [],
   "hairvol": 0.0,
   "hairtop": 0.01,
   "recede": 0.008,
-  "brows": 0.8
+  "brows": 0.8,
+  "jacket": true,
+  "jacketsleeve": 0.92
  },
  "colors": {
   "Shoes": [
@@ -48,9 +49,9 @@
    60
   ],
   "Buttons": [
-   230,
-   228,
-   220
+   40,
+   34,
+   30
   ],
   "Skin": [
    148,
@@ -78,9 +79,19 @@
    48
   ],
   "Breeches": [
-   46,
-   46,
-   50
+   88,
+   74,
+   60
+  ],
+  "Jacket": [
+   88,
+   74,
+   60
+  ],
+  "Lapels": [
+   88,
+   74,
+   60
   ]
  },
  "face": "strong",
@@ -88,5 +99,9 @@
   "head-oval": 0.5,
   "neck-double-incr": 0.3,
   "lr-cheek-volume-incr": 0.3
+ },
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
  }
 }

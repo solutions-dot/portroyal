@@ -14,7 +14,6 @@
  "garments": {
   "sleeve": 0.95,
   "trousers": true,
-  "waistcoat": true,
   "jacket": true,
   "jacketsleeve": 0.92,
   "shoes": true,
@@ -75,24 +74,19 @@
    222
   ],
   "Jacket": [
-   210,
-   202,
-   180
+   150,
+   132,
+   102
   ],
   "Lapels": [
-   210,
-   202,
-   180
+   150,
+   132,
+   102
   ],
   "Breeches": [
-   210,
-   202,
-   180
-  ],
-  "Waistcoat": [
-   210,
-   202,
-   180
+   150,
+   132,
+   102
   ],
   "Tie": [
    60,
@@ -113,5 +107,9 @@
  "face": "strong",
  "name": "br_man33b",
  "era": 1933,
- "crowd": true
+ "crowd": true,
+ "outfit": {
+  "garment": "toigo_male_suit_tie_and_jacket",
+  "hemfollow": true
+ }
 }
