@@ -969,7 +969,11 @@ function hill() {
     const rv = 1 - sm(1.5, 4.4, Math.abs(x - river(z)));
     if (rv > 0 && z > 70 && z < 160) c = [c[0] * (1 - 0.6 * rv), c[1] * (1 - 0.2 * rv), c[2] * (1 - 0.1 * rv)];
     const sand = sm(SEA - 2.2, SEA + 0.4, y) * (1 - sm(SEA + 1.0, SEA + 2.6, y));
-    if (sand > 0) c = [c[0] + 0.62 * sand, c[1] + 0.52 * sand, c[2] + 0.4 * sand];
+    if (sand > 0) {   /* a beach of pale dry sand, drifted in streaks, darker where the water wets it, with a little thrown-up weed along the tide line (not a flat yellow patch) */
+      const grain = 0.88 + 0.2 * fbm(x * 0.35, z * 0.35, 2, 55) + 0.1 * fbm(x * 0.06, z * 0.06, 2, 56), wet = 1 - 0.3 * (1 - sm(SEA - 0.6, SEA + 0.9, y)), weed = sm(0.62, 0.74, fbm(x * 0.5, z * 0.5, 2, 57)) * (1 - sm(SEA - 0.2, SEA + 0.8, y)) * 0.5;
+      const sc = [0.74 * grain * wet, 0.67 * grain * wet, 0.5 * grain * wet];
+      c = [c[0] + (sc[0] - c[0]) * sand * (1 - weed) + 0.2 * weed * sand, c[1] + (sc[1] - c[1]) * sand * (1 - weed) + 0.16 * weed * sand, c[2] + (sc[2] - c[2]) * sand * (1 - weed) + 0.08 * weed * sand];
+    }
     return c;
   };
   landscape(Q.group, { x0: -330, z0: -150, x1: 330, z1: 330, cell: 4, h: H, color: tone, map: groundTex("grass", [110, 80], [150, 136, 84]) });

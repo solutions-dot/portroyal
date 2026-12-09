@@ -10,6 +10,7 @@ import * as W from "./world.js";
 import { brickTex } from "./scenery.js";
 import { groundTex } from "../../../engine/ground.js";
 import { tree as floraTree } from "../../../engine/flora.js";
+import { rockShape } from "../../../engine/rocks.js";
 
 
 /* ---------- plants of the dry coast ---------- */
@@ -91,26 +92,14 @@ export function pricklyPear(seed = 1, pads = 7) {
 }
 /* limestone boulders and outcrops: angular blocks with flat faces, pale weathered tops, darker bands (strata) and a little green at the foot, built as one shape each (owner, 9 December 2026:
    "boulders shapes look off": the shared smoothed balls read as melted lumps). Each is a displaced icosphere with flat shading; userData.noRock keeps the engine's smoothing off it. */
+const STONE_MAT = new THREE.MeshStandardMaterial({ color: 0xb3ada0, roughness: 1, metalness: 0, vertexColors: true, flatShading: false, name: "rock" });   /* pale limestone; the engine's rock shape supplies the shading */
 function block(seed, w, h, d) {
-  const r = rng(seed * 31 + 7), ico = new THREE.IcosahedronGeometry(1, 2).toNonIndexed(), pos = ico.attributes.position, col = [], ph = [r() * 9, r() * 9, r() * 9];
-  const key = (x, y, z) => `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`, moved = new Map();
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = key(x, y, z);
-    if (!moved.has(k)) {
-      const n = 1 + 0.2 * Math.sin(x * 2.3 + ph[0]) * Math.cos(z * 2.1 + ph[1]) + 0.12 * Math.sin(y * 3.7 + x * 1.9 + ph[2]) + (r() - 0.5) * 0.08;
-      const yy = y > 0.55 ? y * 0.82 + 0.12 : y;   /* a flatter, squarer top */
-      moved.set(k, [x * n * w, Math.max(-0.25 * h, yy * n * h), z * n * d]);
-    }
-    const m = moved.get(k); pos.setXYZ(i, m[0], m[1], m[2]);
-  }
-  ico.computeVertexNormals();
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i) / h, band = 0.9 + 0.1 * Math.sin(y * 17 + ph[0]) + 0.05 * Math.sin(y * 41 + ph[1]), top = Math.max(0, y - 0.45) * 0.5, foot = Math.max(0, 0.18 - y);
-    col.push((0.42 + top * 0.5) * band + foot * 0.03, (0.38 + top * 0.45) * band + foot * 0.2, (0.31 + top * 0.4) * band - foot * 0.06);
-  }
-  ico.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.Mesh(ico, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
-  m.castShadow = true; m.receiveShadow = true; m.userData.noRock = true; return m;
+  /* a weathered stone: the engine's own lumpy, smooth-shaded rock (engine/rocks.js, as every other game has it; owner, 10 December 2026: "these dont look like the smooth stones like in some of the earlier games"),
+     squashed to the size asked and sunk a little into the ground. My own faceted limestone block is gone (rule 10: fix it in the engine, not game by game). */
+  const m = new THREE.Mesh(rockShape(1 + (Math.abs(Math.round(seed)) % 6)), STONE_MAT);
+  m.scale.set(w, h * 0.62, d); m.position.y = 0.37 * h;
+  m.castShadow = true; m.receiveShadow = true; m.userData.rock = true;
+  const g = grp(); g.add(m); return g;
 }
 export function boulder(s = 1, seed = 1) {
   const g = grp(), r = rng(seed); const b = block(seed, 0.5 * s * (0.9 + r() * 0.3), 0.36 * s * (0.8 + r() * 0.3), 0.42 * s * (0.9 + r() * 0.3)); b.position.y = 0.06 * s; b.rotation.y = r() * 6; g.add(b); return g;

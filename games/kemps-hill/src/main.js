@@ -1053,7 +1053,7 @@ let bedT = 0;
 function audioTick(Q, dt) {
   if (!AU.ctx || !AU.on || AU.ctx.state !== "running" || (bedT += dt) < 0.1) return;
   const B = Q.beds || {},
-    k = (talking ? 0.6 : 1) * 0.5,   /* the place's sound sits at half its old level (owner, 9 December 2026: "ambient noise too loud in the scene") */
+    k = (talking ? 0.6 : 1) * (DIR.on ? 0.3 : 0.5),   /* the place's sound sits at half its old level, and lower again under a film, which brings its own sounds and a voice (owner, 9 December 2026: "ambient noise too loud in the scene") */
     t = bedT;
   bedT = 0;
   for (const ch of ["sea", "surf", "wind", "crowd", "room"]) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, 0.8);
