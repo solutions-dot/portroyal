@@ -99,7 +99,7 @@ const FAN_CLIPS = ['Cheer', 'Clap', 'Cheer', 'Idle', 'Wave', 'Clap', 'Cheer'];
 function addFans(P0, pl) {
   const names = FANS[pl]; if (!names || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
   P0.fans.forEach((s, i) => {
-    if (LITE && i % 2) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
+    if (LITE && i % 3) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
     const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
     let clip = FAN_CLIPS[(i * 5) % FAN_CLIPS.length]; if (clip === 'Clap' && NO_CLAP.test(base)) clip = 'Cheer'; const ctl = animate(m, clip); ctl.mx.update((i * 0.37) % 1.7);   /* each on his own beat */
   });

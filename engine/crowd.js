@@ -18,24 +18,34 @@ const SKINS = [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xc99a78, 0xb98a68, 0x8a5a3c, 0x6a4
 const HAIR = [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0x8a6a3a, 0xc8a860, 0xa8a8a4, 0x15110e];
 const COLS = [0x2d2a30, 0x3a3f4a, 0x5a4a40, 0x44505a, 0x6a6258];
 
+/* three levels of detail (performance, 9 December 2026: the first version drew about 2.2 million triangles in a stadium, five times the phone budget).
+   Level 0, the front rows by the track where the camera looks: a neck, a rounded head, hair and a cap peak, about 136 triangles. Level 1, the middle of the bank: a rounded torso and a
+   round head, about 50. Level 2, the back, a few pixels high: an open four-sided column and a small head, about 16. Raised arms are low-poly for everyone (a thin shape against the sky). */
 function parts() {
-  const torso = new THREE.CapsuleGeometry(0.12, 0.18, 3, 8); torso.scale(1.4, 1, 0.85); torso.translate(0, 0.43, 0);
-  const neck = new THREE.CylinderGeometry(0.042, 0.05, 0.08, 7); neck.translate(0, 0.68, 0);
-  const head = mergeGeometries([new THREE.SphereGeometry(0.115, 9, 7).translate(0, 0.82, 0), neck]);
-  const hair = new THREE.SphereGeometry(0.123, 9, 5, 0, Math.PI * 2, 0, 1.45); hair.translate(0, 0.835, 0);
+  const mk = (lv) => {
+    const torso = lv === 0 ? new THREE.CapsuleGeometry(0.12, 0.18, 2, 6) : lv === 1 ? new THREE.CapsuleGeometry(0.12, 0.18, 1, 5) : new THREE.CylinderGeometry(0.115, 0.15, 0.4, 4, 1, true).rotateY(Math.PI / 4);
+    torso.scale(1.4, 1, 0.85); torso.translate(0, lv === 2 ? 0.4 : 0.43, 0);
+    const skull = new THREE.SphereGeometry(0.115, [6, 5, 4][lv], [4, 3, 2][lv]).translate(0, 0.82, 0);
+    const head = lv === 0 ? mergeGeometries([skull, new THREE.CylinderGeometry(0.042, 0.05, 0.08, 5, 1, true).translate(0, 0.68, 0)]) : skull;
+    const hair = lv === 0 ? new THREE.SphereGeometry(0.123, 6, 3, 0, Math.PI * 2, 0, 1.45).translate(0, 0.835, 0) : null;
+    return { torso, head, hair };
+  };
   const peak = new THREE.BoxGeometry(0.13, 0.012, 0.075); peak.translate(0, 0.868, 0.125);   /* the peak of a flat cap, over the brow (a person faces +z) */
-  const limb = (r, a, b) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), L = d.length(), g = new THREE.CapsuleGeometry(r, Math.max(0.001, L - 2 * r), 3, 6);
+  const limb = (r, a, b) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), L = d.length(), g = new THREE.CylinderGeometry(r, r, L, 4, 1, true);
     g.rotateZ(Math.atan2(d.x, d.y) * -1); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0); return g; };
   /* a raised arm, a cheer: the upper arm out and up from the shoulder, the forearm nearly upright, a fist at the end */
-  const arm = (sx) => ({ sleeve: limb(0.042, [sx * 0.165, 0.62], [sx * 0.27, 0.745]), skin: mergeGeometries([limb(0.034, [sx * 0.27, 0.745], [sx * 0.295, 0.89]), new THREE.SphereGeometry(0.04, 7, 5).translate(sx * 0.3, 0.925, 0)]) });
+  const arm = (sx) => ({ sleeve: limb(0.042, [sx * 0.165, 0.62], [sx * 0.27, 0.745]), skin: mergeGeometries([limb(0.034, [sx * 0.27, 0.745], [sx * 0.295, 0.89]), new THREE.SphereGeometry(0.04, 4, 2).translate(sx * 0.3, 0.925, 0)]) });
   const L = arm(-1), R = arm(1);
-  return { torso, head, hair, peak, sleeves: mergeGeometries([L.sleeve, R.sleeve]), hands: mergeGeometries([L.skin, R.skin]) };
+  return { levels: [mk(0), mk(1), mk(2)], peak, sleeves: mergeGeometries([L.sleeve, R.sleeve]), hands: mergeGeometries([L.skin, R.skin]) };
 }
 
-export function makeCrowd(seats, { rng = Math.random, cols = COLS, skins = SKINS, hair = HAIR, capShare = 0, cheer = 0.2 } = {}) {
+/* seats: [x, y, z, yaw, ...]; options.lod(seat) gives 0 (detailed), 1 (middle) or 2 (light, the default) for each seat */
+export function makeCrowd(seats, { rng = Math.random, cols = COLS, skins = SKINS, hair = HAIR, capShare = 0, cheer = 0.2, lod = () => 2 } = {}) {
   const G = parts(), n = seats.length, std = () => new THREE.MeshStandardMaterial({ roughness: 0.88 });
   const col = (list) => new THREE.Color(list[(rng() * list.length) | 0]);
-  const bodies = new THREE.InstancedMesh(G.torso, std(), n), heads = new THREE.InstancedMesh(G.head, std(), n), hairs = new THREE.InstancedMesh(G.hair, std(), n);
+  const lv = seats.map((s) => Math.max(0, Math.min(2, lod(s) | 0))), cnt = [0, 1, 2].map((l) => lv.filter((v) => v === l).length), nN = cnt[0];
+  const tier = (T, c) => ({ bodies: new THREE.InstancedMesh(T.torso, std(), Math.max(1, c)), heads: new THREE.InstancedMesh(T.head, std(), Math.max(1, c)), hairs: T.hair ? new THREE.InstancedMesh(T.hair, std(), Math.max(1, c)) : null, k: 0 });
+  const TT = G.levels.map((T, l) => tier(T, cnt[l])), TN = TT[0];
   const up = []; seats.forEach((_, i) => { if (rng() < cheer) up.push(i); });
   const armMat = () => {
     const m = std();
@@ -51,22 +61,23 @@ export function makeCrowd(seats, { rng = Math.random, cols = COLS, skins = SKINS
   };
   const arms = new THREE.InstancedMesh(G.sleeves, armMat(), Math.max(1, up.length)); arms.count = up.length;
   const hands = new THREE.InstancedMesh(G.hands, armMat(), Math.max(1, up.length)); hands.count = up.length;
-  const capped = []; const peaks = new THREE.InstancedMesh(G.peak, std(), n);
+  const capped = []; const peaks = new THREE.InstancedMesh(G.peak, std(), Math.max(1, nN));
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const place = (mesh, k, s, yawJit, sc) => { Q.setFromAxisAngle(Y, s[3] + yawJit); M.compose(P.set(s[0] + sc.dx, s[1] + sc.dy, s[2] + sc.dz), Q, S.set(sc.w, sc.h, sc.w)); mesh.setMatrixAt(k, M); };
-  const keep = [];
+  const keep = [], slot = [];
   seats.forEach((s, i) => {
     const sc = { dx: (rng() - 0.5) * 0.14, dy: 0, dz: (rng() - 0.5) * 0.14, w: 0.9 + rng() * 0.22, h: 0.88 + rng() * 0.26 }, jit = (rng() - 0.5) * 0.7;
-    const cap = rng() < capShare; keep.push([sc, jit]); if (cap) capped.push(i);
-    place(bodies, i, s, jit, sc); place(heads, i, s, jit, sc); place(hairs, i, s, jit, cap ? { ...sc, w: sc.w * 1.16, h: sc.h * 0.85 } : sc);
-    const c = col(cols); bodies.setColorAt(i, c); heads.setColorAt(i, col(skins)); hairs.setColorAt(i, cap ? col(cols).multiplyScalar(0.75) : col(hair));
+    const T = TT[lv[i]], k = T.k++, cap = lv[i] === 0 && rng() < capShare; keep.push([sc, jit]); slot.push([T, k]); if (cap) capped.push(i);
+    place(T.bodies, k, s, jit, sc); place(T.heads, k, s, jit, sc); if (T.hairs) place(T.hairs, k, s, jit, cap ? { ...sc, w: sc.w * 1.16, h: sc.h * 0.85 } : sc);
+    const c = col(cols); T.bodies.setColorAt(k, c); T.heads.setColorAt(k, col(skins)); if (T.hairs) T.hairs.setColorAt(k, cap ? col(cols).multiplyScalar(0.75) : col(hair));
   });
-  up.forEach((i, k) => { const s = seats[i]; place(arms, k, s, keep[i][1], keep[i][0]); place(hands, k, s, keep[i][1], keep[i][0]); const c = new THREE.Color(); bodies.getColorAt(i, c); arms.setColorAt(k, c); heads.getColorAt(i, c); hands.setColorAt(k, c); });
-  capped.forEach((i, k) => { const s = seats[i], c = new THREE.Color(); place(peaks, k, s, keep[i][1], { ...keep[i][0], w: keep[i][0].w * 1.16, h: keep[i][0].h * 0.85 }); hairs.getColorAt(i, c); peaks.setColorAt(k, c); });
-  peaks.count = capped.length;
-  for (const m of [bodies, heads, hairs, arms, hands, peaks]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; }
+  up.forEach((i, k) => { const s = seats[i], [T, kk] = slot[i]; place(arms, k, s, keep[i][1], keep[i][0]); place(hands, k, s, keep[i][1], keep[i][0]); const c = new THREE.Color(); T.bodies.getColorAt(kk, c); arms.setColorAt(k, c); T.heads.getColorAt(kk, c); hands.setColorAt(k, c); });
+  capped.forEach((i, k) => { const s = seats[i], [T, kk] = slot[i], c = new THREE.Color(); place(peaks, k, s, keep[i][1], { ...keep[i][0], w: keep[i][0].w * 1.16, h: keep[i][0].h * 0.85 }); T.hairs.getColorAt(kk, c); peaks.setColorAt(k, c); });
+  peaks.count = capped.length; TT.forEach((T, l) => { T.bodies.count = T.heads.count = cnt[l]; if (T.hairs) T.hairs.count = cnt[l]; });
+  const meshes = [...TT.flatMap((T) => [T.bodies, T.heads, T.hairs]), arms, hands, peaks].filter((m) => m && m.count > 0);
+  for (const m of meshes) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; }
   startWind();
   /* soft: a person's hair or cap is meant to cover the head, and a packed stand's shoulders touch; the place audit must not read that as a cut (engine/audit.js leaves soft shapes out of the overlap check) */
-  for (const m of [bodies, heads, hairs, arms, hands, peaks]) m.userData.soft = true;
-  return { bodies, heads, hair: hairs, arms, hands, peaks, meshes: [bodies, heads, hairs, arms, hands, peaks] };
+  for (const m of meshes) m.userData.soft = true;
+  return { bodies: TN.bodies, heads: TN.heads, hair: TN.hairs, arms, hands, peaks, meshes };
 }
