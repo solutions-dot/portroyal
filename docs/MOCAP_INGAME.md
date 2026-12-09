@@ -66,3 +66,14 @@ Use only what the licence allows in a free public game, and credit it in each ga
 | KIT Motion-Language, BONES-SEED, MID (children) | various | licence not confirmed | not until checked |
 
 The relaxed hand: the knuckles bend a little and each finger curls more than the one before, from index to little finger, with the thumb lying along the index (the clinical "position of rest", and every walking plate in Muybridge). That is what `lazyHand` copies.
+
+## Reassessed on 9 December 2026 (26 games now, six since the plan was made)
+
+`main` was merged into this branch (250 commits; the conflicts in `engine/anim.js` and `engine/gesture.js` were resolved by keeping both sides; 411 tests pass). The six games added since the plan are Golden Table, Helsinki 1952, Independence, Kemps Hill, Sangster and Star Ariel.
+
+What every game ships today (`games/<game>/anim-clips.json`): the same three to five walks (`Walk`, `WalkM2`, `Run`, `SadWalk`, a carry walk or two) and three to seven idles (`Idle`, `IdleM`, `OldIdle`, `HappyIdle`, `HappyIdle2`, sits and carries). **No game ships a single Mc clip.** So every crowd in every game, the six new ones included, still walks and stands in the same few ways, whoever they are: a heavy man, a proud one, an old woman, a tired girl and a boy all use `Walk`.
+
+What this changes in the plan:
+- The new games all use `engine/ambient.js` (`widenIdles`), so step 3 is one engine change, `ambient.js` choosing walks and idles through `profileOf` and `choose`, and every game gets it. Kendal's own `life.js` helpers (`isKid`, `isElder`, `isMan`, `idlesOf`, `walkOf`) are the first to move over, and then no game keeps its own copy (rule 10). Port Royal's life code is its own and is moved in step 4.
+- Each game must list the Mc clips it plays in its `anim-clips.json` (`start` or `later`), so a game that has no use for a clip does not download it. The cost per clip must be measured before listing them all (the 100 or so clips are not all wanted by every game).
+- The characters to try them on are now the ones in the newer games (Sangster, Independence's crowd, Kemps Hill's Gran and French soldier, Helsinki's fans, Tacky's Ada, Star Ariel's men, Xaymaca's cousin). The owner looked at McWalkProud, McWalkNeutral, McWalkOld, McWalkHappy, McWalkSad, McWalkHeavy and McWalkHandsBack on these on 9 December 2026 (`new-movement-preview.mp4`, made with `tools/anims/mocap/review.mjs --mp4` in game mode).
