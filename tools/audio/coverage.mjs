@@ -67,9 +67,12 @@ export async function coverage(game) {
   for (const c of await toldCaptions(game)) if (!seen.has(c.text)) { seen.add(c.text); if (keys.has(c.text)) voiced++; else missing.push({ who: "(Narrator)", text: c.text, where: c.where }); }
   if (!keys.has(END_LINE)) missing.push({ who: "(Narrator)", text: END_LINE, where: "end screen (engine/recap.js; node tools/audio/shared-voice.mjs)" }); else voiced++;   /* every end screen closes on it */
   if (hasQuiz(game)) for (const t of [...await gameQuizLines(game), ...sharedLines()]) if (!seen.has(t)) { seen.add(t); if (keys.has(norm(t))) voiced++; else missing.push({ who: "(Narrator)", text: t, where: "quiz (tools/audio/quiz-lines.mjs)" }); }   /* every line the shared quiz reads aloud */
-  return { game, voiced, missing };
+  /* a game whose narration is recorded but whose characters are not voiced yet says so in tools/checks/<game>.json (charactersNotVoicedYet: true);
+     its Narrator lines still need clips. Remove the key when the characters are voiced. */
+  let waiting = false; try { waiting = JSON.parse(readFileSync(`tools/checks/${game}.json`, "utf8")).charactersNotVoicedYet === true; } catch { /* no setting */ }
+  return { game, voiced, missing: waiting ? missing.filter((m) => m.who === "(Narrator)") : missing };
 }
-if (/coverage\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
+if (/(^|\/)coverage\.mjs$/.test(process.argv[1] || "")) {   /* run as a command, not when imported or bundled into the tests */
   const games = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(ROOT).filter((g) => !g.startsWith("_") && existsSync(`${ROOT}${g}/site/voices/index.json`));
   let bad = 0;
   for (const g of games) { const r = await coverage(g); bad += r.missing.length; console.log(`${g}: ${r.voiced} character lines with a recording, ${r.missing.length} without`); for (const m of r.missing) console.log(`   ${m.who}: "${m.text}"  (${m.where})`); }

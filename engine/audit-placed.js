@@ -11,7 +11,7 @@
    (over the edge of the world) is ignored.
 
    loose(root, opts) -> [{ label, obj }]: the place's small loose things that stand raised off the ground (on a stone, a table, a shelf, in a basket):
-   direct children of root no bigger than opts.max (1.2 m) across and tall, whose lowest point is above the ground by more than 3 cm, and that are not
+   direct children of root no bigger than opts.max (1.2 m) across and tall (never a merged batch of scenery, userData.batched: one lone barrel left its bung as a batch of its own), whose lowest point is above the ground by more than 3 cm, and that are not
    marked userData.hung (a thing that really hangs: a net, a lamp on a hook) or userData.noRest; and, at any depth, everything marked userData.rests
    (a part of something bigger that must lie on a surface of its own: each cassava cake in a basket or a stack). Pass them to auditPlaced as well.
    A mesh marked userData.cover (a cloth draped over a thing) is never taken for what holds something up. */
@@ -54,7 +54,7 @@ export function loose(root, { max = 1.2, groundAt = null } = {}) {
   const out = [], box = new THREE.Box3(), size = new THREE.Vector3();
   root.updateMatrixWorld(true);
   for (const o of root.children) {
-    if (!o.visible || o.userData.hung || o.userData.noRest || o.userData.cover || o.userData.far || o.isLight || o.isSkinnedMesh) continue;
+    if (!o.visible || o.userData.hung || o.userData.noRest || o.userData.cover || o.userData.far || o.userData.batched || o.isLight || o.isSkinnedMesh) continue;
     let skinned = false;
     o.traverse((c) => { if (c.isSkinnedMesh) skinned = true; });
     if (skinned) continue;

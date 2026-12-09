@@ -373,13 +373,14 @@ export function handPose(m, clipName, w = 1) { pointHand(m, POINT.test(clipName 
    mesh's culling bounds once, in the pose it had then (a person seated, or in the rest pose), and then culls the body by them as it walks and bends: close to the camera the body
    went missing and only the face, a separate piece, drew. Every game that moves a person through animate() gets this, so no game keeps its own copy of the fix. */
 function drawWholeBody(m) { m.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); }
-export function animate(m, name, mixerIn, baseAct) { fitRig(m); drawWholeBody(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
+export function animate(m, name, mixerIn, baseAct) { fitRig(m); drawWholeBody(m); if (name && NOT_IDLE.has(name)) name = 'Idle'; if (m.userData.musket && !MUSKET_OK.test(name || 'Idle')) { const r = /Walk/.test(name || '') ? 'RifleWalk' : 'RifleIdle'; if (clipFor(r)) name = r; }   /* a musket carrier starts in a rifle clip too (MUSKET_OK) */ const clip = (name && clipFor(name)) || clipFor('Idle') || peopleClip; if (!clip && !baseAct) return;
   const mx = mixerIn || new THREE.AnimationMixer(m), base = baseAct || mx.clipAction(clip); if (!baseAct) { base.play(); base.time = 0; const at = Math.random() * clip.duration; queueMicrotask(() => { if (base.time === 0) base.time = at; }); base.timeScale = 0.92 + Math.random() * 0.16; }   /* the body is built on the clip's first frame, so everything a game attaches (a basket on the head, a case in the hand) is measured on the same pose every load; the random start comes a moment later, once the build is done (Kendal's Miss Cleo: her basket sat differently each load and cut her arm on about half, 28 November 2026) */   /* each body at its own pace: two people on one clip never move in step */ if (!mixerIn) mixers.push(mx);
   const acts = {}, fading = new Set(), ctl = { mx, base, cur: base, timer: 0,
     get(n) { if (!acts[n]) { const c = clipFor(n); if (!c) return null; acts[n] = mx.clipAction(c); } return acts[n]; },
     cue(n, once, hold) { this.cued = n; try { this.play(n, once, hold); } finally { this.cued = null; } },   /* a clip from NOT_IDLE, played because the story asks for it */
     play(n, once, hold) { if (n && NOT_IDLE.has(n) && this.cued !== n) return;   /* never as filler (see NOT_IDLE) */
       if (n && HAND_TALK.test(n) && holdsInHand(m) && clipFor('Idle')) n = 'Idle';   /* a hand that holds a case or a basket does not wave it about */
+      if (m.userData.musket && !(n && this.cued === n)) { const nm = n || this.base.getClip().name; if (!MUSKET_OK.test(nm)) n = /Walk/.test(nm) && clipFor('RifleWalk') ? 'RifleWalk' : clipFor('RifleIdle') ? 'RifleIdle' : n; }   /* a body with a shouldered musket (engine/firing.js) stands and walks in the rifle clips: a talk, a nod or a plain idle bends the left arm under the gun and pushed the shirt through the coat sleeve (10 to 25 mm, Kemp's Hill, 9 December 2026); a clip the story cues (a fall) still plays */
       const a = n ? this.get(n) : this.base; if (!a || a === this.cur) return;
       const weight = fadeFraction(a, mx.time), restarting = weight === 0, duration = a.getClip().duration;
       fading.delete(a);
@@ -430,6 +431,7 @@ function curlFingers(m) { if (CURLED.has(m)) return; CURLED.add(m); const ax = (
    - calmHands(m), which grip() calls, moves a body whose standing clip is one of those onto the Idle.
    Only for a thing that hangs below the hand (grip() works that out from the handle's height, or takes hangs: true or false). A flag or a palm frond held up by its stick is
    waved on purpose (The Emperor's Arrival). Walking, carrying, sitting and weapon clips are not touched. */
+export const MUSKET_OK = /^(Rifle|Fire|Shoot|Run|Sprint|Crouch|Kneel|Fall|Death|Dying|Die|Hit|Lie|Sit)/;   /* the clips a body that carries a musket may play as they are (anything else becomes RifleIdle or RifleWalk) */
 export const HAND_TALK = /^(Talk|SitTalk|Wave|Clap|Cheer|Point|Yell|Laugh|Greet|Angry|Thankful|Argue|HappyHands|Dismiss|ReliefSigh|Handshake)/;   /* AngryGesture matches Angry; the Mixamo hand gestures added 29 November 2026 (Codex review of PR 202) */
 /* clips that show something carried in the hands, and what an empty-handed body plays instead (head loads are not here: CarryHead* is played only with a load) */
 export const EMPTY_HANDS = { Carry: 'Walk', CarryBagWalk: 'Walk', CarryIdle: 'Idle', HoldWalk: 'Walk', CarryHeadWalk: 'Walk', CarryHeadIdle: 'Idle', BriefcaseIdle: 'Idle' };
