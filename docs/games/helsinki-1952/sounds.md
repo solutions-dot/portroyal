@@ -80,3 +80,9 @@ What the game does today, in short:
 
 - Crowd rising in the last lap of the 1952 relay (the shot before the finish): kit `crowd`. Needs an `fx` on shot 4 of `e1952`.
 - Insects only by evening at Fresno: `BEDS.fresno` plays crickets by day too (code-made).
+
+## Race films: what plays now (10 December 2026)
+- **The starter's pistol** closes the hold on the marks in the 1948 final, the 1948 relay and the 1952 relay (`['end', 'pistol']`, level 1.5), after one narration line on the standing runners.
+- **Stadium murmur** (kit `crowd`) from the start of each race film and every 5.2 s under it; a louder roar (`crowd`, 1.3 to 1.6) in the last shot and the run-through at each finish, with the camera flashes and their flashbulb pops.
+- **Spikes or bare feet** follow each runner's own stride, only while he really covers ground.
+- **MISSING:** a crowd "cheer" clip that is not a murmur (the kit has no `cheer`; the shot `sound: 'cheer'` goes through the look sounds), a baton hand-over slap, runners' breath, and a real shutter-and-bulb for the 1952 press. Search for: CC0 or public domain stadium crowd roar, small.

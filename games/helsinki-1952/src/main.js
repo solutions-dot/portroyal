@@ -70,7 +70,7 @@ const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });
 /* [hemisphere sky, hemisphere ground, hemisphere strength, sun colour, sun strength, sun position, background, fog colour, fog near, fog far, sky: top, horizon, stars, glow, cloud] */
 const LIGHTS = {
   school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
-  harriers:   [0xa0aec8, 0x4a4a52, 1.45, 0xc8d0e4, 1.3, [-20, 16, 10], 0x6a7790, 0x80889a, 40, 220, [0x3f4f6a, 0x9aa0b0, 0.1, 0, 0.8]],   /* a grey-blue damp dusk */
+  harriers:   [0xd8b8a0, 0x6a5a50, 1.55, 0xffc890, 1.9, [-20, 12, 10], 0xb09484, 0xc0a090, 50, 260, [0x6a6f8a, 0xe8b890, 0.1, 0, 0.9]],   /* a warm London dusk after work, the lamps just lit */
   wembley:    [0xdde4ec, 0x7a7a78, 1.5, 0xfff2dc, 1.9, [-26, 22, 10], 0xb4c0cc, 0xcfd8e0, 70, 340, [0x8d9fb4, 0xe2e8ee, 0, 0.08, 1]],   /* a heavy silver sky with the light low across a wet, shining track (the heavy sky and wet cinders are sourced; how the light falls is the picture's) */
   illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
   fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
@@ -95,7 +95,7 @@ const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno:
 const PLACES = {};
 /* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
    the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
-const FANS = { illinois: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], fresno: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], eskilstuna: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
+const FANS = { harriers: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], illinois: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], fresno: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], eskilstuna: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
 const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
 const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
 const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
@@ -182,7 +182,7 @@ function addPerson(id, gltf) {
 const CASTS = {
   1: { place: 'school', who: ['bennett', 'lloyd'], start: [-17, 7, -Math.PI / 2] },
   2: { place: 'harriers', who: ['hollis'], start: [-16, 7, -Math.PI / 2] },
-  w: { place: 'wembley', who: ['pryce', 'wint'], at: { pryce: [-30, 14.4, Math.PI * 0.5], wint: [-26, 14.2, Math.PI * 0.4] }, start: [-33, 13.5, -Math.PI / 2] },
+  w: { place: 'wembley', who: ['pryce', 'wint'], at: { pryce: [-30, 14.4, Math.PI * 0.5], wint: [-42.6, 3.4, Math.PI * 0.5] }, start: [-33, 13.5, -Math.PI / 2] },
   i: { place: 'illinois', who: [], start: [-17, 9, -Math.PI / 2] },
   f: { place: 'fresno', who: [], start: [-17, 9, -Math.PI / 2] },
   e: { place: 'eskilstuna', who: [], start: [-15, 8, -Math.PI / 2] },
