@@ -102,21 +102,21 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
   /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
   o._staff = [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [3.8, 0, RI - 1.3, 0, 'official'], [-1.4, 0, RI - 1.3, 0, 'official'], [8.6, 0, RI - 1.3, 0, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
-  /* the scoreboard at the west end, on two posts behind the end stand: the place and year, and a clock stopped at the start (nothing is claimed about the real boards) */
+  /* the scoreboard behind an end stand: the place and year, and a clock stopped at the start. Helsinki's is 12 m wide and 5.5 m high in the north bend (1952 Report, p.67 to 68); Wembley's stands at the east end behind the last tier on a scaffold frame (1948 Report, p.51; its size is not given, so it keeps a stand-in 11.5 x 3.6 m); Kingston's is a stand-in. */
   if (o.board) {
-    const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, bx = -(HX + RO + 1.3 + STEPS * ROW + 0.5), top = STEPS * RISE;
+    const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, top = STEPS * RISE;
     /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race.
        Three looks, each from what is known of that board: 'lamps' is Helsinki 1952, "a chemically blackened copper plate" with 7,000 lamps showing white letters (1952 Report, p.67 to 68); 'panel' is Wembley 1948, a scaffold frame with big white numerals on dark panels and no clock (1948 Report, p.51); 'led' is Kingston today, amber light dots. */
-    const style = o.boardStyle || 'panel', LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
+    const style = o.boardStyle || 'panel', es = style === 'panel' ? 1 : -1, bx = es * (HX + RO + 1.3 + STEPS * ROW + 0.5), BW = style === 'lamps' ? 12 : 11.5, BH = style === 'lamps' ? 5.5 : 3.6, CW = 128, CH = Math.round(CW * BH / BW), TH = Math.round(1024 * BH / BW), LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
     const drawBoard = (c, w, h, top, mid, big) => {
       if (style === 'panel') {
         c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
         c.fillStyle = '#f4f1e8'; c.font = 'bold 70px Georgia, serif'; c.fillText(top, w / 2, 100); c.fillStyle = '#d9d4c4'; c.font = 'bold 54px Georgia, serif'; c.fillText(mid, w / 2, 172); c.fillStyle = '#f4f1e8'; c.font = 'bold 104px Georgia, serif'; c.fillText(big, w / 2, 280); return;
       }
       /* a lamp matrix: the words are set small, then every lamp is lit or left dark (a dark bulb is faintly visible, a lit one glows) */
-      const CW = 128, CH = 40, cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
+      const cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
       mc.fillStyle = '#000'; mc.fillRect(0, 0, CW, CH); mc.fillStyle = '#fff'; mc.textAlign = 'center'; mc.textBaseline = 'alphabetic';
-      mc.font = 'bold 10px Arial, sans-serif'; mc.fillText(top, CW / 2, 11); mc.font = 'bold 7px Arial, sans-serif'; mc.fillText(mid, CW / 2, 21); mc.font = 'bold 15px "Courier New", monospace'; mc.fillText(big, CW / 2, 37);
+      mc.font = 'bold ' + Math.min(0.25 * CH, 12) + 'px Arial, sans-serif'; mc.fillText(top, CW / 2, 0.275 * CH); mc.font = 'bold ' + Math.min(0.175 * CH, 8) + 'px Arial, sans-serif'; mc.fillText(mid, CW / 2, 0.525 * CH); mc.font = 'bold ' + Math.min(0.375 * CH, 20) + 'px "Courier New", monospace'; mc.fillText(big, CW / 2, 0.925 * CH);
       const px = mc.getImageData(0, 0, CW, CH).data;
       c.fillStyle = style === 'lamps' ? '#1c1814' : '#0c0c0e'; c.fillRect(0, 0, w, h);
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
@@ -128,11 +128,17 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
       c.shadowBlur = 0;
     };
     const lit = style !== 'panel', blank = style === 'panel' ? '' : '0:00.0';
-    const tex = canvasTex(1024, 320, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
-    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, 320, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
-    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8)]);
-    bd.position.set(bx, top + 4.6, 0); bd.castShadow = true; g.add(bd);
-    for (const z of [-4.5, 4.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx - 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
+    const tex = canvasTex(1024, TH, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
+    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, TH, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, BH, BW), [0, 1, 2, 3, 4, 5].map((f) => (f === (es < 0 ? 0 : 1) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }) : solid(0x15181c, 0.8))));
+    bd.position.set(bx, top + 2.8 + BH / 2, 0); bd.castShadow = true; g.add(bd);
+    for (const z of [-(BW / 2 - 1.2), BW / 2 - 1.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx + es * 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
+    if (style === 'panel') {   /* Wembley 1948: a scaffold frame behind the dark panel (1948 Report, p.51): upright tubes, rails and cross braces */
+      const tube = solid(0x6b6e72, 0.5), bxx = bx + es * 0.23, yb = top + 2.8, yt = yb + BH;
+      for (const z of [-(BW / 2 - 0.4), -BW / 6, BW / 6, BW / 2 - 0.4]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.08, BH + 2.8, 0.08), tube); t.position.set(bxx, yb - 1.4 + (BH + 2.8) / 2, z); g.add(t); }
+      for (const y of [yb + 0.05, yb + BH / 2, yt - 0.05]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, BW - 0.6), tube); t.position.set(bxx, y, 0); g.add(t); }
+      for (const sgn of [-1, 1]) { const len = Math.hypot(BH / 2, BW / 3), t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), tube); t.position.set(bxx, yb + BH / 4, sgn * BW / 3); t.rotation.x = sgn * Math.atan2(BH / 2, BW / 3) * -1; g.add(t); }
+    }
   }
 }
 
