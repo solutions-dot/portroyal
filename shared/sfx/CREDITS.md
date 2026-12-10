@@ -1,6 +1,6 @@
 # Sound effects: sources and licences
 
-Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org and archive.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.
+Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org, archive.org and Wikimedia Commons. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.
 
 ## 50 rpg sound effects (Kenney)
 
@@ -500,3 +500,9 @@ Page: https://archive.org/details/SSE_Library_VEHICLES. Licence: CC0 1.0.
 - `BUS/VEHBus_Partridge Family bus (school bus) idle_CS_USC.flac`, used for bus_idle
 - `CONSTRUCTION/VEHCnst_Bulldozer_CS_USC.flac`, used for bulldozer
 - `CAR/VEHCar_Large 1946 buick with bad exhaust by slowly_CS_USC.flac`, used for old_car
+
+## Last Post bugle call (Sgt. Codie Lynn Williams, ceremonial bugler, Marine Barracks Washington (US Marine Corps, 2012), via Wikimedia Commons)
+
+Page: https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg. Licence: public domain (work of the US federal government, PD-USGov-Military-Marines).
+
+- `Last_Post_bugle_call.ogg`, used for last_post
