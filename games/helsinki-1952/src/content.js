@@ -7,7 +7,7 @@
 export const CAST = {
   bennett: { who: 'Mr Bennett', base: 'sel_crowdman66', at: [-14, 9.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },          /* a school coach, fictional */
   lloyd: { who: 'Lloyd', base: 'sel_boy66', at: [-11.5, 8.0], face: Math.PI * 0.6, idle: 'Idle', scale: 0.9, sex: 'm' },                      /* a school runner, fictional */
-  hollis: { who: 'Mr Hollis', base: 'sel_crowdman66_b_crowd', at: [-13, 8.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },     /* the club trainer at the London ground, fictional */
+  hollis: { who: 'Mr Hollis', base: 'sel_crowdman66_b_crowd', at: [-13, 8.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm', hatDrop: 0.035 },     /* the club trainer at the London ground, fictional */
   pryce: { who: 'Mr Pryce', base: 'sel_crowdman66_c_crowd', at: [-30, 14.2], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },      /* the team's steward, fictional */
   wint: { who: 'Arthur Wint', base: 'hs_runner_a', run: 7, at: [-30, 14], face: Math.PI * 0.5, idle: 'IdleM', scale: 1.08, sex: 'm', real: true },
   laing: { who: 'Leslie Laing', base: 'hs_runner_b', run: 3, at: [-6, 5], face: 0, idle: 'IdleM', scale: 1, sex: 'm', real: true },
@@ -35,7 +35,7 @@ export const TALK_LINES = {
     { who: 'Lloyd', text: 'A little. Stand where I can see you.', mood: 'calm' },
   ],
   hollis: [
-    { who: 'Mr Hollis', text: 'Rain again. Good. The cinders hold the spikes.', mood: 'explain' },
+    { who: 'Mr Hollis', text: 'Dry evening. Good. The cinders hold the spikes.', mood: 'explain' },
     { who: 'You', text: 'Who trains here, Mr Hollis?' },
     { who: 'Mr Hollis', text: 'Students, clerks, one medical man. After work, always.', mood: 'happy' },
     { who: 'Mr Hollis', text: 'Dr Wint is a medical student. He runs at dusk.', mood: 'explain' },

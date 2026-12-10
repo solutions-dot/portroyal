@@ -175,6 +175,7 @@ function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene)), spec = c.run != null ? RUN_SPEC[c.run] : null;   /* spec: the four real runners are the same bodies in the same kit as in their races (RUN_SPEC), so a runner in a talk looks like the runner in his film */
   if (spec) { dress(m, spec); if (spec.label) chestMarks(m, { label: spec.label, ink: spec.ink }); }
   m.scale.setScalar(spec ? spec.scale : c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  if (c.hatDrop) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) { o.geometry = o.geometry.clone(); o.geometry.translate(0, -c.hatDrop, 0); } });   /* a borrowed body whose hat sits too high on the head: its own copy of the hat, set lower (owner, 10 December 2026: "his hat is not on his head properly") */
   if (c.real) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) o.visible = false; });   /* the four runners wear no hat (a stand-in body from a street crowd had one) */
   animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: spec ? spec.scale : c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
   MARKS.add(P[id]);
