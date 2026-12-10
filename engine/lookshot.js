@@ -41,6 +41,8 @@
                  (0 is the first line; the main `view` is the angle before the first cut) and creeps on until the next cut or the pull back. A hard cut, never a
                  glide. A spoken line is about four seconds, so two or three cuts can sit in one line. The thing's own reveal clock is unchanged; the skip X
                  still ends the look on the main view.
+   view.dolly: (k) => [x, y, z]   the camera's own position over the action (10 December 2026, Gold in Helsinki: a camera that only turned on the spot made runners look like they ran in place;
+                 a camera that travels with them lets the ground and the stands stream past). Set view.p to dolly(0) and pass push: 0 so the two do not fight; use it with view.track to keep the subject framed.
    view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
                  set view.look to track(0) so the move in has no jump. Without it the view is a static framing, as before.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
@@ -202,6 +204,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       camera.position.lerpVectors(s.p, s.push, k);
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
+      if (s.o.view.dolly) { const dd = s.o.view.dolly(s.phase === "hold" ? 1 : Math.min(1, (s.at || 0) / s.act)); camera.position.set(dd[0], dd[1], dd[2]); }   /* a dolly: the camera itself travels with the action (with track, it keeps the subject framed as it goes) */
       if (s.o.view.track) { const tt = s.o.view.track(s.phase === "hold" ? 1 : Math.min(1, (s.at || 0) / s.act)); camera.quaternion.copy(aim(camera.position, new THREE.Vector3(tt[0], tt[1], tt[2]))); }   /* a pan: the camera stays put and turns to follow a moving thing */
       if (s.phase === "act") {
         /* the action runs on its own clock (s.at). It used the lines' clock, which is held while a line is read aloud, so a 2.2 s action froze part

@@ -20,7 +20,9 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, askExit } from '../../../engine/exit.js';
+import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from '../../../engine/chapter-end.js';   /* the one chapter flow every game has (end card, straight on, title fade) */
+import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
@@ -35,7 +37,7 @@ import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll,
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { chestMarks } from '../../../engine/kitmarks.js';
-import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
+import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, CARDS, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -121,7 +123,7 @@ const keys = new Set(); let busy = false, nearP = null, autoTurn = null;
 const TC = createTalkCam();
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
-  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (nearP) { startTalk(nearP); return; } if (!$('act').hidden) { $('act').click(); return; } } return false; });
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (!$('act').hidden) { $('act').click(); return; } if (nearP) { startTalk(nearP); return; } }   /* the look the goal asks for comes first: Rhoden stood by the team sheet and took every press */ return false; });
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {
@@ -320,6 +322,12 @@ function packAt(id, idx, K) {   /* the middle of some runners (indexes into the 
   for (const i of idx) { const { pt } = runnerPoint(R, T, R.runners[i], K); x += pt.x; z += pt.z; }
   return [x / idx.length, 1.1, z / idx.length];
 }
+function dollyPos(id, idx, K, kk, c) {   /* a camera that travels with the pack on the infield (engine/lookshot.js view.dolly): side-on or ahead or behind, always inside the track, so the ground and the stands stream past */
+  const R = RACES[id], T = TRACKS[R.track], { pt } = runnerPoint(R, T, R.runners[idx[0]], K), [px, , pz] = packAt(id, idx, K);
+  const lead = c.lead[0] + (c.lead[1] - c.lead[0]) * kk, x = px + Math.sin(pt.yaw) * lead, z = pz + Math.cos(pt.yaw) * lead;
+  const cx = Math.max(-T.HX, Math.min(T.HX, x)), dx = x - cx, r = Math.hypot(dx, z) || 1, k = Math.max(1.5, T.RI - c.in) / r;   /* on the ray from the middle line, c.in metres inside the inner edge */
+  return [cx + dx * k, c.h, z * k];
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
   RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
@@ -347,9 +355,10 @@ async function playFilm(id) {
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
-    const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
+    let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view, push = 0.15;
+    if (sh.cam) { const pos = (k) => dollyPos(id, sh.pack, a + (b - a) * k, k, sh.cam); view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
     shotSounds(F, sh, dur);
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push });
   }
   stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
@@ -383,7 +392,14 @@ function showChapters() {
     choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
     toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('helsinki-1952-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
 }
-function startAt(cast, _p, st) { closeAll(); LS.cancel(); FV.stopScore(); setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); }
+function startAt(cast, _p, st) {
+  const straight = !startCard();   /* came straight on from an end card: a timed title fade, no click; a chapter from the list, or the first, shows its card (engine/chapter-end.js) */
+  closeAll(); LS.cancel(); FV.stopScore();
+  const c = CHAPTERS[chapterOf(st)], run = () => { setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); $('place').textContent = c.caption; };
+  if (AUTO || restoring || !state.started) { run(); return; }
+  if (straight) { busy = true; run(); titleFade($('fade'), c.name, c.intro, () => { busy = false; }, AUTO); }
+  else { run(); busy = true; card(c.name, st === 10 ? [c.intro, GAME.fiction] : [c.intro], [['Begin', () => { busy = false; }]]); }
+}
 const lightOf = (s) => CASTS[castOf(s)].place;
 const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 52: 60 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
@@ -395,18 +411,15 @@ async function resumeFrom(p) {
   if (STEPS[st].wait) { setStage(st); return; }
   stage = st; STORY.restore(p); save();
 }
-const ENDS = [   /* shown on the chapter's end card (a bell, not read aloud); the button under it names the next chapter, so no "Next:" line (cinematics audit, 9 December 2026) */
-  ['The school ground is quiet. Lloyd has run his race.'],
-  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.'],
-  ['The four runners train apart. A relay needs them together.'],
-  ['The flags are up, and the order is set.'],
-  ['Jamaica was still a colony in 1952. Ten years later it was independent.'],
-  ['You carried the stopwatch. The next race is yours.', 'Thank you for playing.'],
-];
+/* a finished chapter: after a short pause on a clear screen, one card with one button, like every game (engine/chapter-end.js); the last chapter ends on the recap card */
+let nextPending = 0;
 function chapterEnd(ch) {
-  const next = CHAPTERS[ch];
-  setTimeout(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 6 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  if (ch >= CHAPTERS.length) { setTimeout(() => { card(CARDS.end.title, CARDS.end.lines, [['Read the journal', showJournal], ['Chapters', showChapters], ['Exit', () => askExit()]]); }, AUTO ? 0 : 1200); return; }
+  nextPending = ch + 1;
+  offerNextChapter({ still: () => nextPending === ch + 1, clear: () => !openPanel() && !busy && !LS.on,
+    show: () => { uiSound('goal'); card(`Chapter ${ch} is finished!`, nextLines(CHAPTERS[ch]), [['Next chapter', () => { nextPending = 0; goingStraight(); STARTS[ch + 1](); }]]); }, pause: AUTO ? 0 : undefined });
 }
+addRecap({ restart: erase, items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
 $('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
@@ -447,7 +460,7 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims])
   if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
-function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
+function begin() { if (state.started) return; TITLE.on = false; hideRunners(); audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
 $('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else STARTS[1](); };
 registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: teacherMode, finished: stage === 62 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });
 
@@ -580,7 +593,14 @@ function frame(t) {
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }
   if (TITLE.on && state.started) TITLE.on = false;
-  if (TITLE.on) { const ts = t / 1000; camera.position.set(TITLE.p[0] + Math.sin(ts * 0.11) * 0.45, TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0] + Math.sin(ts * 0.11) * 0.2, TITLE.look[1], TITLE.look[2]); }
+  if (TITLE.on) {   /* the title is the school race on a loop, filmed by a camera that runs beside it, the runners to the right of the words (owner, 10 December 2026: the still shot of two men was uninspiring) */
+    const ts = t / 1000;
+    if (RUNNERS[5] && RUNNERS[6] && RUNNERS[10]) {
+      const K = 0.05 + ((ts % 15) / 15) * 0.86; placeRace('school', K);
+      const c = dollyPos('school', [0, 1], K, 0.5, { lead: [-2.5, -2.5], in: 1.2, h: 1.0 }), pk = packAt('school', [0, 1], K), dx = pk[0] - c[0], dz = pk[2] - c[2], dl = Math.hypot(dx, dz) || 1;
+      camera.position.set(c[0], c[1], c[2]); camera.lookAt(pk[0] + (dz / dl) * 1.7, 0.15, pk[2] - (dx / dl) * 1.7);   /* aimed to the left of the pack, so they sit on the right */
+    } else { camera.position.set(TITLE.p[0], TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0], TITLE.look[1], TITLE.look[2]); }
+  }
   else { camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
   SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);
 }
