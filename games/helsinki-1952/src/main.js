@@ -375,13 +375,25 @@ function setBlocks(id, R, T) {
   });
 }
 /* the scoreboard and the finish tape follow the race: the event name, a clock that runs with the film, and at the line the winner and the official time (Olympedia: Wint 46.2 in the 1948 final; Jamaica 3:03.9 by hand, a world record, in 1952). The clock between the start and the line is drawn at an even pace, not copied from split times. */
-const BOARD = { e1948a: ['400 M FINAL', 'WINT  JAMAICA', 46.2], e1948b: ['4 X 400 M RELAY', '', null], e1952: ['4 X 400 M RELAY', 'JAMAICA  WORLD RECORD', 183.9] };
+/* What each film's board shows, only from the Official Reports (see docs/games/helsinki-1952.md, "The scoreboard"). `marks` are [share of the race, seconds] points the clock passes through, and the clock runs in a straight line between them (that part is a stand-in). `notes` are lines shown while the film is between two shares of the race. */
+const BOARD = {
+  /* 1948 final: the Report (p.228) gives McKenley's first 200 m as 21.6, and the finish Wint 46.2, McKenley 46.4, Whitfield 46.9. Wembley's board had white numerals and no clock, so only the finish shows a time. */
+  e1948a: { ev: '400 M FINAL', notes: [[0.5, 0.62, 'McKENLEY  200 M  21.6']], done: ['WINT  JAMAICA', '46.2'] },
+  /* 1948 relay (Report p.259): Jamaica did not finish; the United States won in 3:10.4. */
+  e1948b: { ev: '4 X 400 M RELAY', done: ['JAMAICA DID NOT FINISH', ''], win: false },
+  /* 1952 relay (Report p.303): the legs Wint 46.8, Laing 46.8, McKenley 45.1, Rhoden 45.2 add up to 3:03.9, the final (a hand time). */
+  e1952: { ev: '4 X 400 M RELAY', clock: true, marks: [[0, 0], [0.25, 46.8], [0.5, 93.6], [0.75, 138.7], [1, 183.9]],
+    notes: [[0.25, 0.5, 'WINT  46.8'], [0.5, 0.75, 'LAING  46.8'], [0.75, 0.99, 'McKENLEY  45.1']], done: ['JAMAICA  WORLD RECORD', '3:03.9'] },
+};
 const clockText = (t) => (t >= 60 ? Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1) : '0:' + (t < 10 ? '0' : '') + t.toFixed(1));
+const markTime = (marks, K) => { for (let i = 1; i < marks.length; i++) if (K <= marks[i][0]) { const a = marks[i - 1], b = marks[i]; return a[1] + (b[1] - a[1]) * ((K - a[0]) / (b[0] - a[0])); } return marks[marks.length - 1][1]; };
 function boardAt(id, K) {
   const P0 = PLACES[FILMS[id].place], B = BOARD[id]; if (!P0 || !B) return;
-  const done = K > 0.99, txt = !B[2] ? '' : clockText(done ? B[2] : B[2] * K), mid = done ? B[1] : B[0], key = mid + '|' + txt;
+  const done = K > 0.99; let mid = B.ev, txt = B.clock ? clockText(markTime(B.marks, K)) : '';
+  if (done) { mid = B.done[0]; txt = B.done[1]; } else { const n = (B.notes || []).find((q) => K >= q[0] && K < q[1]); if (n) mid = n[2]; }
+  const key = mid + '|' + txt;
   if (P0.board && P0.boardKey !== key) { P0.boardKey = key; P0.board.set(mid, txt); }
-  if (P0.tape) P0.tape.visible = !done || !B[2];   /* the winner breaks the tape */
+  if (P0.tape) P0.tape.visible = !(done && B.win !== false);   /* the winner breaks the tape (nobody does in the 1948 relay) */
 }
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
@@ -397,7 +409,7 @@ function placeRace(id, K) {
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.set('', '0:00.0'); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.reset(); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */

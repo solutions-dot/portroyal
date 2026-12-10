@@ -105,12 +105,32 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   /* the scoreboard at the west end, on two posts behind the end stand: the place and year, and a clock stopped at the start (nothing is claimed about the real boards) */
   if (o.board) {
     const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, bx = -(HX + RO + 1.3 + STEPS * ROW + 0.5), top = STEPS * RISE;
-    /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race */
-    const drawBoard = (c, w, h, top, mid, big) => { c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
-      c.fillStyle = '#f4f1e8'; c.font = 'bold 70px Georgia, serif'; c.fillText(top, w / 2, 100); c.fillStyle = '#d9d4c4'; c.font = 'bold 54px Georgia, serif'; c.fillText(mid, w / 2, 172); c.fillStyle = '#ffc94a'; c.font = 'bold 104px "Courier New", monospace'; c.fillText(big, w / 2, 280); };
-    const tex = canvasTex(1024, 320, (c, w, h) => drawBoard(c, w, h, o.board, '', '0:00.0'));
-    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, 320, o.board, mid, big); tex.needsUpdate = true; } };
-    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8)]);
+    /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race.
+       Three looks, each from what is known of that board: 'lamps' is Helsinki 1952, "a chemically blackened copper plate" with 7,000 lamps showing white letters (1952 Report, p.67 to 68); 'panel' is Wembley 1948, a scaffold frame with big white numerals on dark panels and no clock (1948 Report, p.51); 'led' is Kingston today, amber light dots. */
+    const style = o.boardStyle || 'panel', LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
+    const drawBoard = (c, w, h, top, mid, big) => {
+      if (style === 'panel') {
+        c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
+        c.fillStyle = '#f4f1e8'; c.font = 'bold 70px Georgia, serif'; c.fillText(top, w / 2, 100); c.fillStyle = '#d9d4c4'; c.font = 'bold 54px Georgia, serif'; c.fillText(mid, w / 2, 172); c.fillStyle = '#f4f1e8'; c.font = 'bold 104px Georgia, serif'; c.fillText(big, w / 2, 280); return;
+      }
+      /* a lamp matrix: the words are set small, then every lamp is lit or left dark (a dark bulb is faintly visible, a lit one glows) */
+      const CW = 128, CH = 40, cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
+      mc.fillStyle = '#000'; mc.fillRect(0, 0, CW, CH); mc.fillStyle = '#fff'; mc.textAlign = 'center'; mc.textBaseline = 'alphabetic';
+      mc.font = 'bold 10px Arial, sans-serif'; mc.fillText(top, CW / 2, 11); mc.font = 'bold 7px Arial, sans-serif'; mc.fillText(mid, CW / 2, 21); mc.font = 'bold 15px "Courier New", monospace'; mc.fillText(big, CW / 2, 37);
+      const px = mc.getImageData(0, 0, CW, CH).data;
+      c.fillStyle = style === 'lamps' ? '#1c1814' : '#0c0c0e'; c.fillRect(0, 0, w, h);
+      for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+        const on = px[(y * CW + x) * 4] > 110, cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+        c.beginPath(); c.arc(cx, cy, cell * (on ? 0.4 : 0.3), 0, 6.2832);
+        if (on) { c.shadowColor = LAMP; c.shadowBlur = 7; c.fillStyle = LAMP; } else { c.shadowBlur = 0; c.fillStyle = style === 'lamps' ? 'rgba(120,105,86,0.28)' : 'rgba(110,80,40,0.22)'; }
+        c.fill();
+      }
+      c.shadowBlur = 0;
+    };
+    const lit = style !== 'panel', blank = style === 'panel' ? '' : '0:00.0';
+    const tex = canvasTex(1024, 320, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
+    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, 320, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8)]);
     bd.position.set(bx, top + 4.6, 0); bd.castShadow = true; g.add(bd);
     for (const z of [-4.5, 4.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx - 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
   }
@@ -159,7 +179,7 @@ export function bowl(root, o) {
 }
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
-export const buildWembley = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'LONDON 1948', seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40], rough: 0.42 },
+export const buildWembley = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'LONDON 1948', boardStyle: 'panel', seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40], rough: 0.42 },
   stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x4c4c58, 0x5a5a66, 0x6e6e7a, 0x7c7468, 0x5c626c, 0x8a8a92, 0x3a3f4a, 0x5a4a40, 0xcfc8b8, 0xb8b0a0, 0x9aa8b6, 0x6a5a48, 0xd8d4ca, 0x7a8a9a], fill: 0.97, caps: 0.4, cheer: 0.1, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xb98a68], hair: [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0xa8a8a4, 0xc8c8c4] }, sideLen: 100, endLen: 34,
   extras(g, k, { back }) {   /* the two towers at the east end, with the arch between them: the shape everyone knows (photographs still to be read) */
     const sand = buildingMat('render', { tint: 0xc8bba2 }), ex = back + 5;
@@ -170,7 +190,7 @@ export const buildWembley = (root) => bowl(root, { hurdles: true, tunnel: true, 
   } });
 
 /* ---- Helsinki Olympic Stadium, 27 July 1952: a low white bowl and a tall slim tower (72.71 m in life; 1:1 here) ---- */
-export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'HELSINKI 1952', seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
+export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'HELSINKI 1952', boardStyle: 'lamps', seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
   stand: { col: 0xf1eee6, steps: 11, rise: 0.46, mainSteps: 12 }, crowd: { cols: [0xe9e4d6, 0xd9cfae, 0x7a8aa0, 0xb9564a, 0x4d6a8a, 0xf0efe8], fill: 0.97, caps: 0.05, cheer: 0.2, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xefcfb0], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0x3a281a, 0xa8a8a4, 0xe0d0a0] }, sideLen: 96, endLen: 32,
   extras(g, k, { RO, off, back }) {
     const white = buildingMat('render', { tint: 0xf4f1ea }), tx = back + 6;
@@ -186,7 +206,7 @@ export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true,
   } });
 
 /* ---- the National Stadium, Kingston, in daylight today: green, black and gold, a Champs crowd ---- */
-export const buildKingston = (root) => bowl(root, { hurdles: true, tunnel: true, board: 'KINGSTON', seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
+export const buildKingston = (root) => bowl(root, { hurdles: true, tunnel: true, board: 'KINGSTON', boardStyle: 'led', seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
   stand: { col: 0xd7d2c3, steps: 12, rise: 0.5 }, crowd: { cols: [0x1b9a3a, 0xfed100, 0x1a1a1a, 0xffffff, 0x2a8a4a, 0xf0b23a, 0xc2412a], fill: 0.97, cheer: 0.3, skins: [0x8a5a3c, 0x6a4430, 0xa06a48, 0x5a3a28, 0xb98a68, 0x7a4e34], hair: [0x15110e, 0x15110e, 0x241810, 0x3a281a] },
   extras(g, k, { RO }) {   /* flags of the day, and a flag staff on the field; the real stadium's drawings are still to be read (docs/games/independence.md) */
     const flags = [];
