@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/kendal/src/main.js`, `games/kendal/src/sfx.js`, `engine/audio.js`, `engine/sfx.js`, `engine/beasts.js`, `engine/crowd-steps.js`, `engine/action-sound.js`, `engine/look-sounds.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 52 moments: 18 engine, 5 kit, 17 code-made, 7 NOT WIRED, 2 MISSING, 3 stand-in.
 
 How this game makes sound: `games/kendal/src/sfx.js` holds the railway sounds. Whistle (`whistle_steam`, `whistle_toot`), horn (`horn`), steam hiss (`steam_hiss`) and bells (`bell`, `bell_small`) play kit clips with a code-made fallback. Wheel clack, chuff, brake screech, the crash, the ringing, the fanfare, the mule's snort and settle, and the diesel and wheel beds are all code-made. Each place has a bed mix (`SOUNDSCAPE`, `main.js:1010`) and a one-shot on a timer. The game has no cinematic film run through `filmvoice.js`; its scenes are timed `run()` and `cut()` sequences (`main.js:808`, `891`). Violence rule: nobody is hurt on screen and the dead are never shown (`docs/games/kendal.md`), so no cries, groans or killing sounds are listed or wanted.
 
@@ -34,7 +34,7 @@ How this game makes sound: `games/kendal/src/sfx.js` holds the railway sounds. W
 | Chapter 2, the fast ride home (30 mph) | the engine working, whistles | kit | `whistle_steam` | `main.js:818`; the chuff and clack are code-made |
 | Chapter 3, hill station (1890s) | wind, a few people, birds | engine | `wind_breeze`, `crowd_walla` | `hill` bed `main.js:1010`; `chirp` is code-made |
 | Chapter 3, the train arrives on the steep slope and is coupled | a whistle, a long hiss, the buffers meeting | kit | `whistle_steam`, `steam_hiss` | `main.js:834`; the thud of the buffers is code-made `SFX.settle()` (kit has `metal_slam`, not wired) |
-| Chapter 3, "Check the brake" (three brakes) | a brake handle clicking over its ratchet and the shoe biting | code-made | none (kit has `latch`, `metal_slam`) | look sound `brake` `main.js:441`: five noise bursts |
+| Chapter 3, "Check the brake" (three brakes) | a brake handle clicking over its ratchet and the shoe biting | code-made | none (kit has `latch`, `metal_slam`) | look sound `brake` `main.js:441`: six noise bursts |
 | Chapter 3, banana bunches carried to the wagon | pick-up and put-down | engine | `pickup`, `putdown` | see the label row above |
 | Chapter 4, Kingston Station, 1957 | station crowd, far traffic, a diesel ticking over, a station gong | engine | `crowd_walla`, `wind_breeze`; gong is kit `bell_small` | `kingston57` bed `main.js:1010`; the traffic and the diesel idle (`idle`) are code-made beds (`sfx.js:15`) |
 | Chapter 4, the long train of twelve coaches and two diesels | a diesel horn | stand-in | `horn` | `hornDiesel` `sfx.js:31` plays the kit `horn`, a foghorn recording. Listed under Stand-ins |

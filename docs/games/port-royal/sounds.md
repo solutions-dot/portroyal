@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/port-royal/src/main.js`, `engine/audio.js`, `engine/sfx.js`, `engine/look-sounds.js`, `engine/action-sound.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 46 moments: 10 engine, 14 kit, 9 code-made, 11 NOT WIRED, 1 MISSING, 1 stand-in.
 
 How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, wind, room and crowd beds by place, and plays one-shots (gull, ship creak, hammer, tavern clink, hearth crackle, birds) on timers. The sea, wind and crowd beds also get a recorded loop under them from the engine (`setG` on those channels, `bedLayer` in `engine/audio.js`). Footsteps come from `floorKind()` (`main.js:881`). The game has no films, no doors that open (a place change is a cut), no animals and no `createAmbient` people. Violence rule: this game shows none (the earthquake only), so no cries or killing sounds are listed.
 
