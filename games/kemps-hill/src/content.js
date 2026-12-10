@@ -19,8 +19,8 @@ export const CHAPTERS = [
   { id: "hill", name: "The camp on the hill", year: "Kemp's Hill, 18 July 1694", first: 20, last: 27, place: "hill", caption: "Kemp's Hill · Wednesday 18 July 1694", intro: "Mr Hubbard sends you up to the old camp on the hill with water for the watchman. From there you can see the whole bay." },
   { id: "wall", name: "The breastwork", year: "Carlisle Bay, 19 July 1694", first: 30, last: 39, place: "shore", caption: "Carlisle Bay · Thursday 19 July 1694", intro: "The men have built a wall of earth and timber between the sea and the river. You are sent to carry for them. The French are landing." },
   { id: "hungry", name: "Hungry days", year: "Carlisle Bay, 20 and 21 July", first: 40, last: 49, place: "shore", caption: "The road to Carlisle Bay · 20 and 21 July 1694", intro: "The wall has fallen. The French have not gone. The men are tired and nobody laid in food. They gather by an old cotton tree." },
-  { id: "house", name: "The brick house", year: "Mr Hubbard's house, Sunday 22 July", first: 50, last: 69, place: "yard", caption: "Mr Hubbard's house · Sunday 22 July 1694", intro: "The French are marching up the road. Mr Hubbard's brick house stands in their way, with twenty men inside." },
-  { id: "after", name: "What the fleet took", year: "Clarendon, 24 July 1694, and today", first: 70, last: 81, place: "yard", caption: "Clarendon · 24 July 1694, then today", intro: "The fleet has sailed. The yard is quiet. People are counting, and some are gone." },
+  { id: "house", name: "The brick house", year: "Mr Hubbard's house, Sunday 22 July", first: 50, last: 71, place: "yard", caption: "Mr Hubbard's house · Sunday 22 July 1694", intro: "The French are marching up the road. Mr Hubbard's brick house stands in their way, with twenty men inside." },
+  { id: "after", name: "What the fleet took", year: "Clarendon, 24 July 1694, and today", first: 72, last: 81, place: "yard", caption: "Clarendon · 24 July 1694, then today", intro: "The fleet has sailed. The yard is quiet. People are counting, and some are gone." },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
 export const PEOPLE = { ama: "Ama", yaa: "Mother Yaa", jack: "Jack", watchman: "The watchman", hubbard: "Mr Hubbard", lloyd: "Major Lloyd", sutton: "Colonel Sutton", sailor: "The French sailor" };
@@ -88,7 +88,6 @@ export const CARDS = {
   attack: { title: "The brick house", lines: ["Sunday 22 July. The French march up the road to Mr Hubbard's house. Shots from the windows. Men fall. There is no blood."], hurt: true },
   ambush: { title: "The night", lines: ["Fifty men in the house. Others in the cane. A dark road, and waiting."], hurt: true },
   burns: { title: "Carlisle burns", lines: ["Monday 23 July. The French burn the little town and go back to their ships. You see fire and smoke from far off."], hurt: true },
-  after: { title: "The yard, after", lines: ["Tuesday 24 July. The fleet is gone. Some of the people are gone with it."], scary: false },
   count: { title: "The count", lines: ["Numbers from the record, over an empty road."], scary: false },
   today: { title: "Kemp's Hill today", lines: ["The bay, and the old cannon on the hill."], scary: false },
   end: { title: "What we really know", lines: ["The record: the French landed at Carlisle Bay on 19 July 1694, were held at a brick house on 22 July, and sailed on 24 July.", "About 1,300 enslaved people were carried away. Their names are not in it.", "Kwasi and his people are made up. The rest follows the record."] },
@@ -196,34 +195,21 @@ export const FILMS = {
     duration: 24,
   },
   burns: {
-    place: "yard", next: 70, journal: "house", title: "Carlisle burns",
+    place: "yard", next: 72, journal: "house", title: "Carlisle burns",
     read: ["On Monday 23 July the French burned the little town of Carlisle, spiked the guns and went back to their ships.", "On Tuesday 24 July the whole fleet sailed."],
-    captions: [[0, "Monday 23 July. The French burn the little town of Carlisle."], [7, "They spike the guns, and go back to their ships."], [14, "Smoke drifts over the bay."]],
+    captions: [[0, "Monday 23 July. The French burn the little town of Carlisle."], [7, "They spike the guns, and go back to their ships."], [14, "Smoke drifts over the bay."], [19, "Tuesday 24 July. The fleet is gone."]],
     shots: [
       { t: 0, p: [10, 5.0, 9], look: [14, 2.0, 80] },
       { t: 8, p: [12, 8.0, 10], look: [14, 0.0, 90] },
       { t: 15, p: [12, 10.5, 10], look: [14, -1.0, 96] },
+      { t: 20, p: [13, 11.0, 11], look: [14, -1.0, 104] },
     ],
-    fov: [[0, 50], [8, 40], [15, 36]],
+    fov: [[0, 50], [8, 40], [15, 36], [20, 34]],
     acts: [],
-    sounds: [[1, "begin"], [4, "fire"], [8, "hearth"], [13, "bell"]],
-    duration: 19,
-  },
-  after: {
-    place: "yard", next: 72, journal: "enslaved", title: "The yard, after",
-    read: ["The French sailed on Tuesday 24 July. The people of the estates counted what was gone.", "About 1,300 enslaved people were carried off in the whole expedition. Their names were not written down."],
-    captions: [[0, "Tuesday 24 July. The fleet is gone."], [6, "In the burnt yards, people are counting who is left."], [12, "Many were taken to the ships."], [17, "The yard is quiet. The fire burns low."]],
-    shots: [
-      { t: 0, p: [-16, 2.4, 10], look: [4, 1.8, -4] },
-      { t: 8, p: [-14, 1.8, 11], look: [-8, 1.0, 4] },
-      { t: 15, p: [-10.6, 1.5, 8.4], look: [-9, 0.6, 4.2] },
-      { t: 21, p: [-10.2, 1.4, 7.4], look: [-9.3, 0.5, 4.6] },
-    ],
-    fov: [[0, 50], [8, 44], [15, 40], [21, 36]],
-    acts: [],
-    sounds: [[1, "begin"], [4, "wind"], [12, "bell"]],
+    sounds: [[1, "begin"], [4, "fire"], [8, "hearth"], [13, "bell"], [20, "wind"]],
     duration: 24,
   },
+
   count: {
     place: "yard", next: 77, journal: "count", title: "The count",
     read: ["Beeston said about 550 French were killed at Carlisle Bay. Père Labat said only 150. On the English side 100 were killed or wounded.", "50 sugar works were destroyed. About 1,300 enslaved people were carried off. A royal gift of £4,000 went to the sufferers."],

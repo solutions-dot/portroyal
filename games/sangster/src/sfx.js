@@ -24,6 +24,13 @@ export function phone() {
 /* the adding machine: keys pressed, then the crank pulled round with its ratchet */
 export function crank() {
   if (!on()) return;
+  /* recorded parts first (11 December 2026: the code-made noise below was too faint to hear): the figures keyed in, the crank's ratchet clicking round, a ding at the total */
+  if (sfx("type_key", { vol: 0.9, rate: 0.8, pan: -0.1, jitter: 0.08 })) {
+    for (let i = 1; i < 5; i++) sfx("type_key", { vol: 0.9, rate: 0.8 + (i % 2) * 0.06, pan: -0.1, delay: i * 0.2, jitter: 0.08 });
+    for (let i = 0; i < 9; i++) sfx("latch", { vol: 0.55, rate: 1.5 + i * 0.05, pan: 0.15, delay: 1.1 + i * (0.16 - i * 0.012), jitter: 0.05 });
+    sfx("bell_small", { vol: 0.55, pan: 0.1, delay: 2.5 });
+    return;
+  }
   for (let i = 0; i < 5; i++) noiseHit(2000, 4, 0.04, 0.08, 0, i * 0.18);
   for (let i = 0; i < 10; i++) noiseHit(1300 + i * 40, 6, 0.03, 0.07, 0.1, 1.1 + i * 0.07);
   noiseHit(600, 2, 0.15, 0.1, 0.1, 1.9);

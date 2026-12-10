@@ -21,6 +21,15 @@ test('no game writes its own word reveal: the effect, the sizes and the timing a
   }
 });
 
+test('the film caption is one line at a time for every game: the engine takes it over, a game never styles or splits it', () => {
+  const r = readFileSync('engine/readcard.js', 'utf8');
+  assert.match(r, /import \{ watchCaptions \} from '\.\/capline\.js'/);
+  assert.match(r, /watchCaptions\(\{ FV: \{ playing: \(\) => sharedVoice\(\)\.playing\(\) \}, wordsFor, quick \}\)/);
+  for (const g of readdirSync('games').filter((d) => !d.startsWith('_'))) for (const f of readdirSync(`games/${g}/src`).filter((x) => x.endsWith('.js'))) {
+    assert.doesNotMatch(readFileSync(`games/${g}/src/${f}`, 'utf8'), /capline\.js/, `${g}/${f}: a game does not import capline.js; readcard.js loads it`);
+  }
+});
+
 test('every Narrator clip has word times that match its words, in order', () => {
   for (const g of games) {
     const dir = `games/${g}/site/voices`, idx = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8'));
