@@ -31,24 +31,25 @@ Every game now has `docs/games/<game>/sounds.md`, written from `docs/games/_soun
 | Sangster | 10 | 5 | 3 | 8 | 4 | 4 | Ministry steps are code-made (floor is "tile", engine has no "tile"); Black River film is thin |
 | Wax and Bass | 10 | 6 | 14 | 12 | 6 | 3 | the kit has no music, so no tune plays through any speaker box |
 
-## Engine fixes that would help many games at once (rule 10)
+## Engine fixes (done 10 December 2026, owner: "yes")
 
-These came up in several sheets. None is done yet.
+1. **Look sounds**: `engine/look-sounds.js` has 56 names from the kit (`wind` and `bell` now use it) and the 13 games with their own `LOOK_SFX` fall back to it, so a look their table lacks is no longer silent.
+2. **Background walkers' footsteps**: they follow the ground the player last walked on (`AU.lastFloor`); `tile` and `concrete` sound like stone.
+3. **The cricket bed**: twelve games copied one place-beds loop that left it out. They now call `placeBeds(Q.beds, k)` (`engine/audio.js`), which drives crickets and lays a recorded bird loop and fire loop under the games' own chirps and crackles.
+4. **A `jet` film cue** exists (`jet_roar`), and 23 more cue words were added (`node tools/audio/sfx-list.mjs --cues`). The `drum` cue is still used for gear thumps and gunfire in a few films; changing each film's cue to `thud`, `metal_slam`, `cannon` or `musket` is game-by-game work, still open.
+5. **Fires**: every engine fire plays a shared recorded fire loop when the player is near any fire.
+6. **Cart wheels** (`horse_wagon`) stay unwired: no film shows a moving cart.
 
-1. **Look sounds.** `LOOK_SOUNDS.wind` and `LOOK_SOUNDS.bell` in `engine/look-sounds.js` ignore the kit's `wind` and `bell`. Several games (Air Jamaica, Tacky, Kemps Hill, Pirates, Golden Table, Star Ariel) keep their own `LOOK_SFX` table, which shadows the kit-backed `lookSound`, so a look that names an entry the table lacks plays nothing.
-2. **Background walkers' footsteps.** `createAmbient` is given no `footKind` in Kendal, Nanny, Sangster and others, so every background walker plays `step_dirt`. The kit has `step_stone` and `step_wood`. `stepSound` also has no "tile" ground (Sangster's Ministry).
-3. **The `cricket` bed** is set but never driven in Morant Bay, Kemps Hill, Wax and Bass and Sangster, so those night scenes have no crickets.
-4. **A `jet` film cue** does not exist in `sfxCue` (Air Jamaica's last landing plays code-made noise); the kit has `jet_roar`. The `drum` cue is also used for gear thumps, hammer blows and gunfire where `thud`, `metal_slam`, `hammer`, `musket` or `cannon` fit.
-5. **Fires are built but silent** in several games; `fire_loop` and `fire` exist.
-6. **Cart wheels** (`horse_wagon`) are unwired in all of them, correctly: no film shows a moving cart.
+Checked: all 26 games build, 394 tests plus the new engine-fix test pass, and the autoplayer ran Selassie, Morant Bay and Golden Table with no page errors (Morant Bay and Golden Table played the new bird and fire loops). Nobody has listened to any of it.
 
-## Sounds the kit still does not have (collected from the sheets)
+## Sounds the kit did not have, and what was found (10 December 2026)
 
-A real abeng; a conch shell; a train brake squeal and rail clatter; rushing water in an iron pipe; mud collapse; dawn birdsong and Jamaican birds; an owl; hens; ceiling fans and clocks; a Morse key, radio static and wireless hum; a diesel bus, bulldozer, fire engine and period car engines; a 1950s bus; a piston-airliner landing; a baby crying; recorded rain; a hull dragged on sand; a chalk line, trowel in cinders, flags flapping and a baton pass; radio static; firework rocket whistles; tin cans beaten with sticks; food sizzling; an evening hymn and any music through a speaker box (the kit has no music).
+Searching the rest of the CC0 archive.org collections (`Red_Library_*`, `SSE_Library_*`, `Designers-Choice-Collection-*`) filled most of the gaps: train brake squeal, rail clatter, a locomotive stopping with steam, daytime birds, a warm night with insects and frogs, a rooster, hens, an owl, radio static, a shortwave radio tuning, a teletype, Morse in a steady tone, a school bus idle (stand-in for a 1950s city bus), a bulldozer, a 1946 Buick and an old car horn. A **cow horn** is in as a **stand-in for the abeng**. They are in the kit and have film cue words, but **most are not placed in any game yet**: that is the NOT WIRED work in each sheet.
 
-## Decisions for the owner (found in the sheets)
+Still not found in any CC0 source: a real abeng, a conch shell, Nyabinghi drumming by real drummers, a Jamaican owl and Jamaican birdsong, a 1950s Jamaican city bus, any period Jamaican music (the kit has effects only), a baby crying, recorded rain, a chalk line, a trowel in cinders, flags flapping, a baton pass, firework rocket whistles, tin cans beaten with sticks, food sizzling, a hull dragged on sand, mud collapse, and rushing water in an iron pipe.
 
-- Rastafari drumming at the Parade and the airport (Selassie): sourced by the Gleaner's 1966 report, but a faith practice, so it is not added without your word.
-- Drums and bells in Xaymaca's moon and mutiny films, Hutchinson's morning film, Shark Papers' court and Tacky's spring and today films have no source in the game docs. Keep or cut?
-- Xaymaca's bird and owl levels look 20 to 60 times busier than other games.
-- Wax and Bass's doc promises a tune called "Yard Light", but nothing plays it.
+## Owner decisions (10 December 2026)
+
+- **Rastafari drumming at the Parade and the airport (Selassie): add it, and make it Nyabinghi** (three drums: bass, fundeh, akete). Done as a **code-made stand-in** (`engine/drums.js`): no recording by Nyabinghi drummers exists in any free source I found, and the figure is a simple approximation, not a transcription. It plays far off and quietly at the Parade (louder near the visitors with drums) and at the airport. **Replace it with a recording made or approved by Nyabinghi drummers when one can be had.**
+- **Unsourced drum and bell cues** (Xaymaca's moon and mutiny films, Hutchinson's morning film, Shark Papers' court, Tacky's spring and today films): **keep them.**
+- Still open for the owner: Xaymaca's bird and owl levels look 20 to 60 times busier than other games'; Wax and Bass's doc promises a tune called "Yard Light" that nothing plays.

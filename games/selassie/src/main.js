@@ -51,6 +51,7 @@ import {
   planeFar,
   frog,
 } from "../../../engine/audio.js";
+import { nyabinghiBed } from "../../../engine/drums.js"; /* Nyabinghi drumming far off, a code-made stand-in (10 December 2026) */
 import { snapMeshes } from "../../../engine/audit.js";
 import { createLookShot } from "../../../engine/lookshot.js";   /* looking at a thing is a close-up action (owner rule 13) */
 import { lookSound } from "../../../engine/look-sounds.js";
@@ -1474,6 +1475,9 @@ function audioTick(t) {
   const L = (S.started && SOUNDSCAPE[current]) || {},
     hold = DIR.paused; /* the cinematic's Pause stops every sound */
   mixBeds(hold ? {} : L, { duck: !!talking || DIR.on, tc: hold ? 0.15 : 0.6 });
+  /* Nyabinghi drumming far off (engine/drums.js, a code-made stand-in): the Rastafari visitors' drums at the Parade, heard louder near them, and the welcome at the
+     airport (the Gleaner, 1966, reports drumming in the crowd). Never during a voice's line: it ducks to half. */
+  nyabinghiBed(hold || !AU.on || !S.started ? 0 : (current === "parade" ? Math.max(0.15, 1 - Math.hypot(S.x + 11, S.z - 5) / 28) * 0.8 : current === "airport" ? 0.3 : 0) * (talking || DIR.on ? 0.5 : 1));
   if (t > onceAt) {
     onceAt = t + 6 + Math.random() * 6;
     if (L.once && AU.on && !hold && !DIR.on) L.once();

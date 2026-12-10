@@ -56,8 +56,8 @@ export function gullCry() { if (sfx('gull', { pan: Math.random() * 1.6 - 0.8, ra
     osc.frequency.setValueAtTime(1300, s0); osc.frequency.linearRampToValueAtTime(1750, s0 + 0.06); osc.frequency.exponentialRampToValueAtTime(950, s0 + 0.34); vib.frequency.value = 28; vg.gain.value = 45; vib.connect(vg); vg.connect(osc.frequency);
     g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(0.16, s0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.36); osc.connect(g); g.connect(bp); osc.start(s0); vib.start(s0); osc.stop(s0 + 0.4); vib.stop(s0 + 0.4); } }
 let stepSide = 1;
-const STEP_SFX = { sand: 'step_sand', grass: 'step_grass', wood: 'step_wood', stone: 'step_stone', water: 'step_water', dirt: 'step_dirt', gravel: 'step_gravel' };
-export function stepSound(k) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running' || !k) return;   /* k: 'sand' | 'grass' | 'wood' | 'stone' | 'water' */
+const STEP_SFX = { sand: 'step_sand', grass: 'step_grass', wood: 'step_wood', stone: 'step_stone', tile: 'step_stone', concrete: 'step_stone', water: 'step_water', dirt: 'step_dirt', gravel: 'step_gravel' };   /* tile and concrete sound like stone (Sangster's Ministry sets Q.floor = 'tile') */
+export function stepSound(k) { if (k) AU.lastFloor = STEP_SFX[k] ? k : AU.lastFloor; if (!AU.ctx || !AU.on || AU.ctx.state !== 'running' || !k) return;   /* AU.lastFloor: the ground the player last walked on; the background walkers use it unless the game gives a footKind (engine/crowd-steps.js) */   /* k: 'sand' | 'grass' | 'wood' | 'stone' | 'water' */
   const SK = STEP_SFX[k]; if (SK && sfx(SK, { pan: -stepSide * 0.12, vol: 0.85 + Math.random() * 0.3 })) { stepSide = -stepSide; return; }   /* a recorded footstep (engine/sfx.js), else the one made in code below */
   const c = AU.ctx, t0 = c.currentTime + 0.005; stepSide = -stepSide; const g = out(stepSide * 0.12), v = 0.85 + Math.random() * 0.3;
   const src = c.createBufferSource(); src.buffer = (k === 'sand' || k === 'grass' || k === 'water') && AU.step ? AU.step : AU.crack;   /* a sound's buffer can be set only once, so every kind picks its buffer here */ const f = c.createBiquadFilter();
@@ -193,6 +193,15 @@ export const BED_RANGE = { lo: 0.05, hi: 0.35, duck: 0.4 };   /* beds sink to 0.
    and the cricket bed follows it: full by night, fading through dusk and dawn, silent by day. A game that leaves night out keeps its own cricket level. */
 export const nightFade = (n) => { const t = Math.max(0, Math.min(1, (n - 0.1) / 0.6)); return t * t * (3 - 2 * t); };
 export function bedLevels(S = {}, { scale = 1, duck = false, night } = {}) { duck = duck || !!AU.voiceOn; const o = {}; for (const k of BEDS) o[k] = (S[k] || 0) * scale * (duck ? BED_RANGE.duck : 1); if (night != null) o.cricket *= nightFade(night); return o; }
+/* The beds of a place for games that keep a Q.beds = { wind, crowd, room, sea, surf, cricket, bird, fire, owl } table (twelve games copied the same loop and left out the
+   cricket bed, so their night scenes had no crickets: 10 December 2026, rule 10). Sets every looping bed, and lays recorded layers under the code-made one-shots:
+   birds (bird) and a fire (fire) as quiet loops under the games' own chirps and crackles (a game's code-made owl stays its own; the kit owl is a film cue). k scales everything (0.6 while someone talks). Call about ten times a second. */
+export function placeBeds(B = {}, k = 1, tc = 0.8) {
+  if (!AU.ctx) return;
+  for (const ch of ['sea', 'surf', 'wind', 'crowd', 'room', 'cricket']) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, tc);
+  bedLoop('place-birds', 'birds_day', Math.min(1, (B.bird || 0) * 2.5) * k * 0.8, tc);
+  bedLoop('place-fire', 'fire_loop', Math.min(1, (B.fire || 0) * 2) * k * 0.8, 0.5);
+}
 export function mixBeds(S, opts = {}) { if (!AU.ctx) return; const L = bedLevels(S, opts); for (const k of BEDS) if (AU.ch[k]) setG(AU.ch[k], L[k], opts.tc); }
 /* the dev check (?test=beds in each game): rows [{ place, beds: { name: effective gain } , once }] ; a place is silent (no bed and no one-shot), too quiet (loudest bed under lo) or too loud (any bed over hi) */
 export function bedReport(rows, { lo = BED_RANGE.lo, hi = BED_RANGE.hi } = {}) {

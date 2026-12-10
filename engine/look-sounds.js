@@ -24,10 +24,10 @@ export const LOOK_SOUNDS = {
   dip: () => { if (sfxHas('dip')) { sfx('dip', { pan: -0.2, delay: 0.15 }); sfx('bubble', { pan: -0.2, vol: 0.8, delay: 0.7 }); sfx('pour', { pan: -0.1, vol: 0.7, delay: 1.4 }); return; } [0.2, 0.7, 1.2].forEach((d, i) => noiseHit(700 + i * 120, 0.8, 0.5, 0.07, -0.2, d)); },   /* a vessel dipped in water, filling, lifted out and dripping */
   pour: () => { if (sfxHas('pour')) { sfx('pour', { pan: 0.1, delay: 0.1 }); return; } noiseHit(1400, 0.7, 1.6, 0.06, 0.1, 0.1); },
   oars: () => { if (sfxHas('oar_dip')) { for (let i = 0; i < 3; i++) { sfx('oar_dip', { pan: 0.4, delay: i * 1.1 }); sfx('oarlock', { pan: 0.35, vol: 0.8, delay: i * 1.1 + 0.55 }); } return; } [0, 1.1, 2.2].forEach((d) => { noiseHit(700, 1.2, 0.35, 0.12, 0.4, d); noiseHit(1800, 2, 0.2, 0.05, 0.4, d + 0.35); }); },
-  wind: () => noiseHit(500, 0.4, 2.6, 0.08, -0.3, 0),
+  wind: () => { if (sfxHas('wind')) { sfx('wind', { pan: -0.3, delay: 0.1 }); return; } noiseHit(500, 0.4, 2.6, 0.08, -0.3, 0); },   /* the kit's wind gust, else a code-made one */
   steps: () => { if (sfxHas('step_dirt')) { for (let i = 0; i < 5; i++) sfx('step_dirt', { pan: 0.2, vol: 0.8, delay: i * 0.5 }); return; } for (let i = 0; i < 5; i++) noiseHit(220, 2, 0.08, 0.07, 0.2, i * 0.5); },
   drill: () => { if (sfxHas('step_stone')) { for (let i = 0; i < 4; i++) { sfx('step_stone', { vol: 1.2, delay: i * 0.6 }); sfx('clink', { vol: 0.6, delay: i * 0.6 + 0.05 }); } return; } for (let i = 0; i < 4; i++) { noiseHit(260, 3, 0.07, 0.12, 0, i * 0.6); noiseHit(1800, 6, 0.05, 0.05, 0, i * 0.6 + 0.05); } },   /* boots stamp, steel rings */
-  bell: () => { tone(523, 520, 2.2, "sine", 0.05, 0); tone(784, 780, 1.6, "sine", 0.02, 0); },
+  bell: () => { if (sfxHas('bell')) { sfx('bell', { vol: 0.85 }); return; } tone(523, 520, 2.2, "sine", 0.05, 0); tone(784, 780, 1.6, "sine", 0.02, 0); },   /* a recorded bell, else two sine tones */
   doors: () => {
     if (sfxHas('door_close')) { for (let i = 0; i < 8; i++) sfx('door_close', { pan: i % 2 ? 0.45 : -0.45, vol: 1 - i * 0.05, delay: 1.6 + i * 0.75 }); [2.4, 2.62].forEach((d) => sfx('bike_bell', { pan: 0.3, delay: d })); return; }
     /* front doors banging open one after another down a street, and a bicycle bell (Mr Brown's Ripple) */
@@ -44,6 +44,38 @@ export const LOOK_SOUNDS = {
   type: () => { if (!typingKeys(10)) for (let i = 0; i < 10; i++) noiseHit(2600, 3, 0.04, 0.08, 0.1, i * 0.13); },
   dig: () => { [0, 0.45, 0.9].forEach((d) => { noiseHit(180, 1.2, 0.22, 0.09, 0.1, d); noiseHit(900, 2, 0.08, 0.04, 0.1, d + 0.1); }); },   /* a spade in soft earth, and the soil patted down */
   boom: () => { if (sfxHas('boom')) { [0, 0.9, 1.9, 3.2].forEach((d, i) => sfx('boom', { pan: i % 2 ? 0.3 : -0.3, delay: d, rate: 1 - i * 0.05 })); return; } [0, 0.9, 1.9, 3.2].forEach((d, i) => { tone(120 - i * 10, 50, 0.5, "sine", 0.1, i % 2 ? 0.3 : -0.3, d); noiseHit(300, 0.6, 0.6, 0.09, 0, d); noiseHit(3400, 3, 0.9, 0.025, 0.2, d + 0.25); }); },   /* fireworks bursting */
+  /* added 10 December 2026 (sound sheets): look names the games ask for that had no engine sound, each from the kit (rule 10). A game's own table still wins. */
+  door: () => { if (sfxHas('door_open')) { sfx('door_open'); sfx('door_close', { delay: 1.6, vol: 0.8 }); return; } noiseHit(380, 4, 0.1, 0.12, 0, 0.2); },
+  shutter: () => { if (sfxHas('door_open')) { sfx('door_open', { rate: 1.15, vol: 0.9 }); return; } noiseHit(600, 3, 0.1, 0.1, 0, 0.2); },
+  drum: () => { if (sfxHas('drum')) { sfx('drum', { vol: 1.1 }); sfx('drum', { delay: 0.9, rate: 0.92 }); return; } tone(95, 55, 0.5, "sine", 0.1, 0, 0.1); },
+  gull: () => { if (sfxHas('gull')) { sfx('gull', { pan: -0.3, delay: 0.2 }); sfx('gull', { pan: 0.4, delay: 1.5, rate: 1.08, vol: 0.8 }); return; } tone(1500, 900, 0.35, "sawtooth", 0.02, 0, 0.2); },
+  hoof: () => { if (sfxHas('hoofstep')) { for (let i = 0; i < 4; i++) sfx('hoofstep', { pan: 0.2, vol: 0.9, delay: i * 0.4 }); return; } noiseHit(300, 3, 0.06, 0.1, 0.2, 0.1); },
+  jackass: () => LOOK_SOUNDS.donkey(),
+  glass: () => { if (sfxHas('glass_break')) { sfx('glass_break', { vol: 0.8 }); return; } noiseHit(3600, 3, 0.2, 0.08, 0, 0.1); },
+  iron: () => { if (sfxHas('clink')) { for (const d of [0.1, 0.5]) sfx('clink', { vol: 1.1, rate: 0.8, delay: d }); return; } clink(); },
+  page: () => LOOK_SOUNDS.paper(),
+  card: () => LOOK_SOUNDS.paper(),
+  pen: () => { if (sfxHas('paper')) { sfx('paper', { vol: 0.6, rate: 1.3 }); return; } noiseHit(3600, 1, 0.5, 0.04, 0, 0.1); },
+  tissue: () => LOOK_SOUNDS.paper(),
+  hat: () => LOOK_SOUNDS.cloth(),
+  canvas: () => LOOK_SOUNDS.cloth(),
+  flap: () => LOOK_SOUNDS.cloth(),
+  flags: () => LOOK_SOUNDS.cloth(),
+  board: () => LOOK_SOUNDS.wood(),
+  stick: () => LOOK_SOUNDS.wood(),
+  click: () => { if (sfxHas('latch')) { sfx('latch'); return; } noiseHit(2400, 4, 0.04, 0.1, 0, 0.1); },
+  lamp: () => LOOK_SOUNDS.click(),
+  snuff: () => LOOK_SOUNDS.click(),
+  tap: () => LOOK_SOUNDS.click(),
+  boil: () => { if (sfxHas('bubble')) { for (const d of [0, 0.5, 1.1, 1.6]) sfx('bubble', { vol: 0.7, delay: d }); return; } noiseHit(900, 1, 1.2, 0.05, 0, 0.1); },
+  cup: () => LOOK_SOUNDS.clink(),
+  sizzle: () => { if (sfxHas('fire')) { sfx('fire', { vol: 0.7, rate: 1.3 }); return; } noiseHit(5000, 0.6, 1.2, 0.04, 0, 0.1); },
+  candle: () => { if (sfxHas('ignite')) { sfx('ignite', { vol: 0.4 }); return; } noiseHit(2000, 1, 0.3, 0.03, 0, 0.1); },
+  rope: () => { if (sfxHas('creak')) { sfx('creak', { rate: 1.3, vol: 0.7 }); return; } noiseHit(1100, 2, 0.4, 0.05, 0, 0.1); },
+  line: () => LOOK_SOUNDS.rope(),
+  windlass: () => { if (sfxHas('creak')) { sfx('creak', { rate: 0.8 }); sfx('clink', { delay: 0.6, vol: 0.8, rate: 0.9 }); sfx('creak', { rate: 0.85, delay: 1.2 }); return; } shipCreak(); },
+  crank: () => LOOK_SOUNDS.windlass(),
+  valve: () => { if (sfxHas('steam_hiss')) { sfx('steam_hiss', { vol: 0.8 }); return; } noiseHit(4000, 0.7, 0.8, 0.05, 0, 0.1); },
   flag: () => { noiseHit(1400, 0.7, 1.6, 0.05, 0.1, 0.1); [0.4, 0.8, 1.2].forEach((d) => noiseHit(260, 3, 0.07, 0.06, 0, d)); },   /* a flag rope hauled through its pulley, and the cloth catching the wind */
 };
 export function lookSound(name) {

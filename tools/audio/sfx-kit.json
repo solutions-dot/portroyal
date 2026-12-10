@@ -382,6 +382,83 @@
         "G43-11-Earth%20Quake.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "p_redlibrarybell": {
+      "archive": "Red_Library_Bells_Horns_Whistles",
+      "files": [
+        "R12-46-Blowing%20Note%20on%20Cow%20Horn.flac",
+        "R12-41-Old%20Car%20Horn.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_sselibrarytrai": {
+      "archive": "SSE_Library_TRAINS",
+      "files": [
+        "BRAKE/TRNBrake_Train%20wheels%20stopping%20hard%3B%20rusty%20squeaks_CS_USC.flac",
+        "CLACK/TRNClak_Train%20passes%3B%20wheels%20click%20at%2020%20mph_CS_USC.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_redlibrarytrai": {
+      "archive": "Red_Library_Trains",
+      "files": [
+        "R20-41-Locomotive%20Stops%20Hard%20with%20Steam.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_redlibraryanim": {
+      "archive": "Red_Library_Animals_Birds",
+      "files": [
+        "R01-24-Birds%20Chirping%20Outside.flac",
+        "R01-72-Large%20Group%20of%20Hens%20and%20Chicks.flac",
+        "R01-27-Great%20Horned%20Owl%20Hoot.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_redlibraryambi": {
+      "archive": "Red_Library_Ambience_2",
+      "files": [
+        "R15-77-Jungle%20Night.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_designerschoic": {
+      "archive": "Designers-Choice-Collection-Birds",
+      "files": [
+        "BIRDS/FOWL/BIRDFowl-CU_Rooster%2C%20Single%20Morning%20Crow_Nicholas%20Judy_TDC.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_sselibrarycomm": {
+      "archive": "SSE_Library_COMMUNICATIONS",
+      "files": [
+        "STATIC/COMStatic_Shortwave%20radio%20with%20electrical%20noises%20%26_CS_USC.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_redlibrarycomm": {
+      "archive": "Red_Library_Communications",
+      "files": [
+        "R18-23-Shortwave%20Radio%20Tunes%20Randomly.flac",
+        "R20-17-Teletype%20Machine.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_simplemorsemor": {
+      "archive": "simplemorse-morse-code-practice-audio",
+      "files": [
+        "common-words-15wpm.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "p_sselibraryvehi": {
+      "archive": "SSE_Library_VEHICLES",
+      "files": [
+        "BUS/VEHBus_Partridge%20Family%20bus%20%28school%20bus%29%20idle_CS_USC.flac",
+        "CONSTRUCTION/VEHCnst_Bulldozer_CS_USC.flac",
+        "CAR/VEHCar_Large%201946%20buick%20with%20bad%20exhaust%20by%20slowly_CS_USC.flac"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
     }
   },
   "gap": 0.15,
@@ -1993,6 +2070,216 @@
           "ss": 53.0,
           "t": 4.5,
           "fo": 0.6
+        }
+      ]
+    },
+    "cow_horn": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "p_redlibrarybell",
+          "f": "R12-46-Blowing%20Note%20on%20Cow%20Horn.flac",
+          "ss": 0.1,
+          "t": 6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "train_brake": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "p_sselibrarytrai",
+          "f": "BRAKE/TRNBrake_Train%20wheels%20stopping%20hard%3B%20rusty%20squeaks_CS_USC.flac",
+          "ss": 0.1,
+          "t": 4.55,
+          "fo": 0.4
+        }
+      ]
+    },
+    "rail_clatter": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "p_sselibrarytrai",
+          "f": "CLACK/TRNClak_Train%20passes%3B%20wheels%20click%20at%2020%20mph_CS_USC.flac",
+          "ss": 3.0,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "steam_stop": {
+      "vol": 0.9,
+      "v": [
+        {
+          "p": "p_redlibrarytrai",
+          "f": "R20-41-Locomotive%20Stops%20Hard%20with%20Steam.flac",
+          "ss": 0.2,
+          "t": 4.65,
+          "fo": 0.4
+        }
+      ]
+    },
+    "birds_day": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "p_redlibraryanim",
+          "f": "R01-24-Birds%20Chirping%20Outside.flac",
+          "ss": 14.5,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "jungle_night": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "p_redlibraryambi",
+          "f": "R15-77-Jungle%20Night.flac",
+          "ss": 1.5,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "rooster": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "p_designerschoic",
+          "f": "BIRDS/FOWL/BIRDFowl-CU_Rooster%2C%20Single%20Morning%20Crow_Nicholas%20Judy_TDC.flac",
+          "ss": 0,
+          "t": 2.2,
+          "fo": 0.4
+        }
+      ]
+    },
+    "hens": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "p_redlibraryanim",
+          "f": "R01-72-Large%20Group%20of%20Hens%20and%20Chicks.flac",
+          "ss": 0.4,
+          "t": 6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "owl": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "p_redlibraryanim",
+          "f": "R01-27-Great%20Horned%20Owl%20Hoot.flac",
+          "ss": 1.7,
+          "t": 6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "radio_static": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "p_sselibrarycomm",
+          "f": "STATIC/COMStatic_Shortwave%20radio%20with%20electrical%20noises%20%26_CS_USC.flac",
+          "ss": 0,
+          "t": 6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "radio_tuning": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "p_redlibrarycomm",
+          "f": "R18-23-Shortwave%20Radio%20Tunes%20Randomly.flac",
+          "ss": 0.1,
+          "t": 8,
+          "fo": 0.4
+        }
+      ]
+    },
+    "teletype": {
+      "vol": 0.6,
+      "v": [
+        {
+          "p": "p_redlibrarycomm",
+          "f": "R20-17-Teletype%20Machine.flac",
+          "ss": 13.5,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "morse": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "p_simplemorsemor",
+          "f": "common-words-15wpm.flac",
+          "ss": 0.1,
+          "t": 6,
+          "fo": 0.4
+        }
+      ]
+    },
+    "bus_idle": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "p_sselibraryvehi",
+          "f": "BUS/VEHBus_Partridge%20Family%20bus%20%28school%20bus%29%20idle_CS_USC.flac",
+          "ss": 17.5,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "bulldozer": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "p_sselibraryvehi",
+          "f": "CONSTRUCTION/VEHCnst_Bulldozer_CS_USC.flac",
+          "ss": 24.0,
+          "t": 6.6,
+          "xf": 0.8
+        }
+      ],
+      "loop": true
+    },
+    "old_car": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "p_sselibraryvehi",
+          "f": "CAR/VEHCar_Large%201946%20buick%20with%20bad%20exhaust%20by%20slowly_CS_USC.flac",
+          "ss": 12.3,
+          "t": 8,
+          "fo": 0.4
+        }
+      ]
+    },
+    "old_car_horn": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "p_redlibrarybell",
+          "f": "R12-41-Old%20Car%20Horn.flac",
+          "ss": 0.5,
+          "t": 4,
+          "fo": 0.4
         }
       ]
     }

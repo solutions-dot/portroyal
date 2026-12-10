@@ -1,5 +1,6 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
+import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
 import { createTalkCam, speakerHead, createTalkLean } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -610,7 +611,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   },
   ...SV.look,
   freeze: (on) => (busy = on),
-  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
+  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && (LOOK_SFX[name] || LOOK_SOUNDS[name])?.(),
   quick: () => QUICK && !S.lookShot,
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye + deckY(), S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),

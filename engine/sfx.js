@@ -130,6 +130,24 @@ export function sfxCue(what) {
     case 'touchdown': return sfx('jet_land');   /* a jet's wheels meeting the runway and the engines swelling */
     case 'quake': return sfxBurst('quake_loop', 8, { vol: 0.9 });   /* a long low earth rumble */
     case 'collapse': return sfx('buildings_fall');   /* walls and roofs coming down */
+    case 'abeng': return sfx('cow_horn');   /* a cow horn blown: STAND-IN for the abeng, a Maroon cow horn (no recording of a real abeng is in the kit) */
+    case 'brake': return sfx('train_brake');   /* train wheels stopping hard, rusty squeaks */
+    case 'clatter': return sfxBurst('rail_clatter', 8, { vol: 0.8 });   /* train wheels clicking on the rails */
+    case 'steamstop': return sfx('steam_stop');   /* a locomotive stopping hard with a gust of steam */
+    case 'birds': return sfxBurst('birds_day', 8, { vol: 0.8 });   /* daytime birds chirping outside */
+    case 'nightbirds': return sfxBurst('jungle_night', 8, { vol: 0.8 });   /* a warm night: insects, frogs and a bird or two */
+    case 'rooster': return sfx('rooster');
+    case 'hens': return sfx('hens');
+    case 'owl': return sfx('owl');   /* a great horned owl: a stand-in for a Jamaican owl */
+    case 'static': return sfx('radio_static');
+    case 'tuning': return sfx('radio_tuning');   /* a shortwave radio tuned across the dial */
+    case 'teletype': return sfxBurst('teletype', 8, { vol: 0.8 });   /* a teletype or printing machine */
+    case 'morse': return sfx('morse');   /* Morse code in a steady tone (practice audio); not any real message */
+    case 'bus': return sfxBurst('bus_idle', 8, { vol: 0.9 });   /* a diesel bus idling (a school bus: a stand-in for a 1950s city bus) */
+    case 'bulldozer': return sfxBurst('bulldozer', 8, { vol: 0.9 });
+    case 'oldcar': return sfx('old_car');   /* a large 1940s car drives by */
+    case 'carhorn': return sfx('old_car_horn');
+    case 'jet': return sfxBurst('jet_roar', 8, { vol: 0.7 });   /* a jet's roar for a few seconds (Air Jamaica's last landing asked for 'jet' and had nothing) */
     case 'iron': return sfx('clink');
     case 'gavel': return sfx('thud', { rate: 1.1 });
     default: return false;

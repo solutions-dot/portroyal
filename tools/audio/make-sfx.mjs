@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 
 const KIT = JSON.parse(readFileSync('tools/audio/sfx-kit.json', 'utf8'));
 const cacheArg = process.argv.indexOf('--cache');
@@ -18,7 +18,7 @@ const sh = (cmd, args, opts = {}) => spawnSync(cmd, args, { maxBuffer: 1 << 28, 
 function fetchPack(id, P) {
   const dir = join(CACHE, id); mkdirSync(dir, { recursive: true });
   for (const f of P.files || [P.file]) {
-    const name = decodeURIComponent(f), dest = join(dir, name);
+    const name = decodeURIComponent(f), dest = join(dir, name); mkdirSync(dirname(dest), { recursive: true });   /* some archive.org items keep their files in folders */
     if (!existsSync(dest) || statSync(dest).size < 1000) {
       const url = P.archive ? `https://archive.org/download/${P.archive}/${f}` : BASE + f;   /* archive.org items (the CC0 and public domain "Gold Tape" sound effects and others) or OpenGameArt */
       const r = sh('curl', ['-sS', '-L', '-m', '180', ...(P.range ? ['-r', P.range] : []), '-o', dest, url]);   /* range: only the first bytes of a very long recording */

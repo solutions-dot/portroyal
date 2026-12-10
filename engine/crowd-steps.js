@@ -3,7 +3,7 @@
    RANGE metres of the player puts a recorded step down each stride (engine/sfx.js), softer and more to one side the farther and more sideways they are.
    At most MAX_NEAR people are heard at once (the nearest), so a crowd is a soft patter, not a drumroll. A game that knows its ground gives the
    people's kind: createAmbient({ footKind: (x, z) => 'stone' }) with 'sand', 'grass', 'dirt', 'stone', 'wood', 'gravel' or 'water' (default 'dirt'). */
-import { sfx, sfxReady } from './sfx.js';
+import { sfx, sfxReady, sfxHas } from './sfx.js';
 import { AU } from './audio.js';
 
 export const CROWD_STEP = { range: 11, max: 3, stride: 0.72, run: 1.05, level: 0.45 };
@@ -18,6 +18,7 @@ export function crowdStep(n, dt, W, O = {}) {
   a.sd = (a.sd || 0) + d0; if (a.sd < stride) return; a.sd -= stride;
   const now = (O.frame ?? 0) | 0; if (now !== frameNo) { frameNo = now; heard = 0; } if (heard >= CROWD_STEP.max) return; heard++;
   const near = 1 - dist / CROWD_STEP.range, v = W.view, pan = v ? Math.max(-0.8, Math.min(0.8, (dx * Math.cos(v.yaw) - dz * Math.sin(v.yaw)) / (dist || 1))) : 0;
-  const kind = (O.footKind && O.footKind(px, pz)) || 'dirt';
+  const kind0 = (O.footKind && O.footKind(px, pz)) || AU.lastFloor || 'dirt', kind = kind0 === 'tile' || kind0 === 'concrete' ? 'stone' : kind0;   /* no footKind from the game: the ground the player last walked on (stone in a hall, wood on a deck), else dirt (10 December 2026) */
+  if (!sfxHas('step_' + kind)) return;
   sfx('step_' + kind, { pan, vol: CROWD_STEP.level * near * near * (AU.voiceOn ? 0.6 : 1) + 0.03, rate: 0.95 + Math.random() * 0.1 });
 }

@@ -6,7 +6,7 @@
      It flickers by itself while it is drawn (still with reduced motion); f.userData.tick(seconds) or flickerAll(list, seconds) also work.
    It stands on y = 0 at the top of the wax. Light only (MeshBasic, additive), so it never needs a lamp; a game adds a point light if it wants one. */
 import * as THREE from 'three';
-import { crackle, AU } from './audio.js';
+import { crackle, AU, bedLoop } from './audio.js';
 
 let glowTex = null;
 function glow() {
@@ -83,9 +83,17 @@ export function hearthFire({ s = 1, bed = true, seed = 0 } = {}) {
   };
   return fire;
 }
+/* While any fire in view is within earshot (its tick says near) a quiet recorded fire loop plays under the code-made crackles; it fades out about a second after
+   the last near fire stops asking (one shared loop, so a street of fires is one sound, not twenty). 10 December 2026: fires were silent in several games. */
+let hearthLast = 0, hearthWatch = 0;
+function hearthLoop() {
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return;
+  hearthLast = performance.now(); bedLoop('hearth-fire', 'fire_loop', 0.3, 0.5);
+  if (!hearthWatch) hearthWatch = setInterval(() => { if (performance.now() - hearthLast > 900) { bedLoop('hearth-fire', 'fire_loop', 0, 0.5); clearInterval(hearthWatch); hearthWatch = 0; } }, 400);
+}
 export function fireCrackle() {
   let at = 0;
-  return { tick(t, near = true) { if (!near || t < at || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; at = t + 0.05 + Math.random() * 0.35; crackle(); } };
+  return { tick(t, near = true) { if (!near || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; hearthLoop(); if (t < at) return; at = t + 0.05 + Math.random() * 0.35; crackle(); } };
 }
 
 /* many candles as one set (a chandelier room): the same flame, drawn as instanced copies (two draw calls for the flames and one for their glow),

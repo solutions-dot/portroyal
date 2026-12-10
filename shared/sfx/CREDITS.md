@@ -433,3 +433,70 @@ Page: https://archive.org/details/GOLD_TAPE_16_17_18_Ambience. Licence: CC0 1.0.
 Page: https://archive.org/details/GOLD_TAPE_43_Seismic_Effects. Licence: CC0 1.0.
 
 - `G43-11-Earth Quake.mp3`, used for quake_loop
+
+## Red_Library_Bells_Horns_Whistles (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Red_Library_Bells_Horns_Whistles. Licence: CC0 1.0.
+
+- `R12-46-Blowing Note on Cow Horn.flac`, used for cow_horn
+- `R12-41-Old Car Horn.flac`, used for old_car_horn
+
+## SSE_Library_TRAINS (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/SSE_Library_TRAINS. Licence: CC0 1.0.
+
+- `BRAKE/TRNBrake_Train wheels stopping hard; rusty squeaks_CS_USC.flac`, used for train_brake
+- `CLACK/TRNClak_Train passes; wheels click at 20 mph_CS_USC.flac`, used for rail_clatter
+
+## Red_Library_Trains (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Red_Library_Trains. Licence: CC0 1.0.
+
+- `R20-41-Locomotive Stops Hard with Steam.flac`, used for steam_stop
+
+## Red_Library_Animals_Birds (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Red_Library_Animals_Birds. Licence: CC0 1.0.
+
+- `R01-24-Birds Chirping Outside.flac`, used for birds_day
+- `R01-72-Large Group of Hens and Chicks.flac`, used for hens
+- `R01-27-Great Horned Owl Hoot.flac`, used for owl
+
+## Red_Library_Ambience_2 (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Red_Library_Ambience_2. Licence: CC0 1.0.
+
+- `R15-77-Jungle Night.flac`, used for jungle_night
+
+## Designers Choice Collection Birds (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Designers-Choice-Collection-Birds. Licence: CC0 1.0.
+
+- `BIRDS/FOWL/BIRDFowl-CU_Rooster, Single Morning Crow_Nicholas Judy_TDC.flac`, used for rooster
+
+## SSE_Library_COMMUNICATIONS (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/SSE_Library_COMMUNICATIONS. Licence: CC0 1.0.
+
+- `STATIC/COMStatic_Shortwave radio with electrical noises &_CS_USC.flac`, used for radio_static
+
+## Red_Library_Communications (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/Red_Library_Communications. Licence: CC0 1.0.
+
+- `R18-23-Shortwave Radio Tunes Randomly.flac`, used for radio_tuning
+- `R20-17-Teletype Machine.flac`, used for teletype
+
+## simplemorse morse code practice audio (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/simplemorse-morse-code-practice-audio. Licence: CC0 1.0.
+
+- `common-words-15wpm.flac`, used for morse
+
+## SSE_Library_VEHICLES (USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice))
+
+Page: https://archive.org/details/SSE_Library_VEHICLES. Licence: CC0 1.0.
+
+- `BUS/VEHBus_Partridge Family bus (school bus) idle_CS_USC.flac`, used for bus_idle
+- `CONSTRUCTION/VEHCnst_Bulldozer_CS_USC.flac`, used for bulldozer
+- `CAR/VEHCar_Large 1946 buick with bad exhaust by slowly_CS_USC.flac`, used for old_car
