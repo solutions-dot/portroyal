@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/bog-walk/src/main.js`, `games/bog-walk/src/sfx.js`, `engine/audio.js`, `engine/sfx.js`, `engine/look-sounds.js`, `engine/action-sound.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** 44 moments: 14 engine, 3 kit, 24 code-made, 2 NOT WIRED, 1 MISSING, 0 stand-in.
+**Coverage:** 44 moments: 14 engine, 5 kit, 24 code-made, 0 NOT WIRED, 1 MISSING, 0 stand-in. Wired on 10 December 2026, built and autoplayed, not listened to.
 
 How this game makes sound: `games/bog-walk/src/sfx.js` has two groups. Inside the Tube, `initTubeSound` makes code-made beds (rumble, moving air, trickle, roar, rush, a low drone) all sent through a short echo, plus code-made one-shots (drip, scrape, far voices, torch hiss, clank, boom, heartbeat, air swell, a water step). Outside, `initWorldSound` makes a code-made turbine hum, tram motor, crickets and river, plus a kit tram bell (`bell_small`), a kit steam whistle (`whistle_steam`) and a recorded trolley loop under the tram motor (`bedLoop('bw-tram', 'trolley')`, `sfx.js:104`). Wind, crowd and far traffic come from the engine beds (`mixBeds`, `main.js:839`). Violence rule: the story is a disaster in which 33 men died. The game never names them and shows nobody hurt (`docs/games/bog-walk.md`), so no cries, no struggling and no sounds of drowning are listed or wanted; the Tube's dark phase is told with torches going out, a heartbeat and the water.
 
@@ -26,7 +26,7 @@ How this game makes sound: `games/bog-walk/src/sfx.js` has two groups. Inside th
 | Chapter 0, the valve shut: "The hum fades. The lamps go dim." | the hum dying away | code-made | none | the hum level follows `setPower` (`main.js:719`) |
 | Chapter 1, Kingston 31 March 1899: the street | a town crowd and a little wind | engine | `crowd_walla`, `wind_breeze` | `kingston` bed `main.js:831` |
 | Chapter 1, the retired mule car and its two mules, resting | a mule stamping or breathing, a bray now and then | **MISSING** | none | `engine/beasts.js` plays a bray only for beasts made through `loadBeasts`, and I found no `loadBeasts` call in `games/bog-walk/src`. Search: mule snort, harness jingle, CC0 |
-| Chapter 1, "Watch the depot doors!": the doors open wide | big wooden depot doors rolling open | **NOT WIRED** (kit has `door_open`, `gate`) | `door_open`, `gate` | `ON[21]` `main.js:730`: only a bell, the motor and a cheer play |
+| Chapter 1, "Watch the depot doors!": the doors open wide | big wooden depot doors rolling open | kit | `door_open`, `gate` | `depotDoors()` `main.js:734`, `sfx.js:130` |
 | Chapter 1, the first electric car glides out | a hum and a bell, the motor rising | kit | `bell_small`; recorded `trolley` loop under the code-made motor | `bell(2)` `main.js:734`; `setWorld({ motor })` `main.js:734`; `sfx.js:104`, `106` |
 | Chapter 1, the crowd cheers | a crowd cheering | code-made | none (kit has `applause`, `crowd`; cue `cheer`) | `cheer(16)` `main.js:735`, `cheer(10)` `main.js:747`, `sfx.js:122`: oscillator voices; the kit clips are not used |
 | Chapter 1, "Climb on to the car" and the ride down the street | a bell, the motor and the wheels on rails | kit | `bell_small`, `trolley` | `bell(2)` `main.js:744`; the trolley loop is the recorded motor bed |
@@ -48,7 +48,7 @@ How this game makes sound: `games/bog-walk/src/sfx.js` has two groups. Inside th
 | Chapter 4, the morning after, the yard | a breeze, a small crowd, birds | engine | `wind_breeze`, `crowd_walla` | `yard` bed `main.js:831`; the birds are code-made `chirp` `main.js:840` |
 | Chapter 4, Rudy, the helpers, the Gleaner man, Ivy at the gate | speech only | engine | none | voiced lines |
 | Chapter 4, "A train whistle": the special train comes in at ten to twelve | a steam whistle, far, then a closer short one | kit | `whistle_steam` | `whistle(1.4)`, `whistle(0.6)` `main.js:760`, `767`, `sfx.js:111` (far 0.5) |
-| Chapter 4, the train rolling into the yard, smoking | a steam locomotive chuffing slowly | **NOT WIRED** (kit has `chuff`, `steam_hiss`) | `chuff`, `steam_hiss` | `main.js:759` to `767`: smoke is emitted, no chuff plays |
+| Chapter 4, the train rolling into the yard, smoking | a steam locomotive chuffing slowly | kit | `chuff`, `steam_stop` | `trainChuff()` at random while the train rolls in (`main.js:766`), `trainStop()` when it stops (`main.js:767`, `sfx.js:131`) |
 | Chapter 4, coffins on the train | nothing | engine | none | on purpose: no sound is played for the dead |
 | Chapter 5, the ruins today | wind, a few visitors, far road traffic from the gorge road, a river | engine | `wind_breeze`, `crowd_walla` | `ruins` bed `main.js:831`; the traffic bed is code-made (no recording); the river is code-made `W.river` |
 | Chapter 5, the ruins today | small birds | code-made | none (kit has no bird) | `chirp()` `main.js:840`, every 7 to 13 s by day |
@@ -79,13 +79,4 @@ How this game makes sound: `games/bog-walk/src/sfx.js` has two groups. Inside th
 - [ ] Every new clip added to the kit is CC0 or public domain. Nothing was added to the kit by this sheet.
 - [ ] Nobody has heard it yet. Not listened to on a phone or a desktop.
 
-## Not wired but the kit has it
-
-- Depot doors opening, chapter 1 (`main.js:730`): `door_open` or `gate`.
-- The crowd cheer, twice (`main.js:735`, `747`): `applause` (cue `cheer`) or `crowd`, in place of the oscillator `cheer()`.
-- The special train arriving in the yard (`main.js:759` to `767`): `chuff` and `steam_hiss`.
-- Torches going out (`main.js:305`, `306`): `steam_hiss` in place of the code-made `hiss()`, if the echo is kept.
-- The valve wheel (`main.js:722`): `creak` with `metal_slam` in place of the code-made grind.
-- The Tube's trickle and roar (`main.js:324`): `stream` and `river_loop` could sit under the code-made beds, as `bedLayer` does for sea, wind and crowd (not a game call today).
-- The water at your boots (`main.js:146`): `plop`, `bubble` could replace the six code-made drips.
-- The turbine hum and the river outside: `factory` and `river_loop`, if the owner accepts a stand-in.
+- [ ] Nobody has heard it yet. Built and autoplayed on 10 December 2026 (page errors 0, kit clips seen playing), not listened to on a phone or a desktop.

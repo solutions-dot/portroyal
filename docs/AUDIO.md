@@ -228,3 +228,14 @@ water, animals, aircraft or weather when the kit already has them, and nobody le
 5. **Look in the same places as before, and in the whole collection.** OpenGameArt (CC0 filter) and the USC Cinema and Sunset Editorial sound libraries on archive.org have given most of the kit. All of these items are CC0: `GOLD_TAPE_<n>_...`, **`Red_Library_*`** (trains, bells and horns, birds, farm animals, ambiences, communications, wagons, vehicles), **`SSE_Library_*`** (vehicles, trains, communications, animals, ambience) and **`Designers-Choice-Collection-*`** (instruments such as bongos and a djembe, birds, animals, horns). List an item's files at `https://archive.org/metadata/<item>`; its licence is `licenseurl` there; `https://archive.org/advancedsearch.php?q=identifier:Red_Library_*` lists the items. Radio Aporee field recordings (`aporee_*`) are often public domain or CC0 too, but check each one. **Not found in any CC0 source so far:** a real abeng, a conch, Nyabinghi drumming, a Jamaican owl, Jamaican birdsong, a 1950s Jamaican city bus and any period Jamaican music.
    Downloaded files are untrusted: keep them in their own folder.
 6. **Say it in the PR.** The first PR of a new game lists its MISSING and stand-in sounds, and whether anyone has listened on a phone and a desktop.
+
+
+## Balance: voices, music, beds and effects (10 December 2026)
+
+Owner: "ensure the speakers, background and sound effects are balanced correctly ... and music". `node tools/audio/balance-audit.mjs` measures every kind on one scale and flags what is out of line (needs ffmpeg; about 2 minutes):
+- **Voice:** every clip at -19 LUFS, about -23 dB RMS and peaking near -2 dB, played at gain 1.
+- **Music:** a film score at 0.40 sits about 10 dB under the voice, and ducks to 0.17 (about 18 dB under) while anyone speaks. The audit flags a score more than 3 dB louder or 6 dB quieter than the mean. Ten scores were 3 to 5 dB loud (Golden Table, Kemps Hill, Sangster, Star Ariel) and were brought down to the mean on 10 December 2026. Garvey's `score-record` is a gramophone crackle and is meant to be sparse.
+- **Effects:** every kit clip peaks -1 dB when built, and its kit `vol` times 0.4 sets how loud it is. As measured, a one-shot at play volume 1 peaks between 8 and 18 dB under a voice peak, so none covers speech; a game passes `vol` below 1 for a soft one.
+- **Beds:** a loop at gain 1 is about the voice level, so a bed must be set well below 1 (the place tables sit at 0.03 to 0.5). The check for a place is `?test=beds` (`bedReport`). Everything is heard through one master, and speech ducks beds (`BED_RANGE.duck`).
+- **Not heard:** nobody has listened to any of this. The audit is by measurement only.
+- A measuring note: ffmpeg's mp3 seek lands about 0.1 s late, so a short clip must be measured with a window that starts early (the audit does).

@@ -577,7 +577,7 @@ const HC = [0, -3.4],
 function hole() {
   const Q = base("hole", [-8, -1.2, 8, 8], [0, 7.2, 0]);
   Q.floor = "grass";
-  Q.beds = { wind: 0.03, owl: 0.2, fire: 0.06 };
+  Q.beds = { wind: 0.03, owl: 0.2, fire: 0.06, cricket: 0.07, frog: 0.35 };   /* the blue hole by night: crickets and frogs (owner, 10 December 2026) */
   Q.light = { top: 0x0c1a30, hor: 0x2a3a52, stars: 1, moon: 1, fog: [0x10182a, 18, 120], sun: [0x8aa0d0, 0.5, 30, 40, -20], hemi: [0x5a6a9a, 0x1a1a22, 0.9], fill: 1.4 };
   Q.view = { pos: [0, 1.7, 7.2], look: [0, -1.6, -3] };
   /* the ground with a round hole cut in it */

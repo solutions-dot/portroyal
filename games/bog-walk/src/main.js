@@ -37,7 +37,7 @@ import { setAniso } from './gfx.js';
 import { G as WG, makeSky, batchStatic } from './wgfx.js';
 import { buildTube, R, SAND, ZMIN, ZMAX, ZM } from './tube.js';
 import { makeHand } from './hand.js';
-import { initTubeSound, setBeds, drip, scrapeSound, voice, hiss, clank, waterStep, heartbeat, boom, airSwell, initWorldSound, setWorld, setMotor, bell, whistle, valveTurn, cheer } from './sfx.js';
+import { initTubeSound, setBeds, drip, scrapeSound, voice, hiss, clank, waterStep, heartbeat, boom, airSwell, initWorldSound, setWorld, setMotor, bell, whistle, valveTurn, cheer, depotDoors, trainChuff, trainStop } from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { noiseHit, tone } from '../../../engine/audio.js';
 import { ENV, mixEnv, buildStation, buildYard, buildRuins, buildKingston, noticeTex, journeyIcon } from './places.js';
@@ -731,7 +731,7 @@ ON[21] = async () => {   /* the first electric car glides out of the depot, with
   const P = PL.kingston; if (cur !== 'kingston') return; frozen = true; bars(true); const car = P.car, ep = EP;
   const finish = storyScene(() => { ON[21].c = 0; car.position.x = -20; setWorld({ motor: 0 }); frozen = false; setStage(22); }, ['A hum. A bell. The doors open wide.', 'The car rolls out by itself. No mules! The crowd cheers.']);
   if (Math.abs(S.z) < 1.8) S.z = S.z < 0 ? -2.6 : 2.6; turnTo(-30, 0, 1.6);
-  say('', 'A hum. A bell. The doors open wide.', 3400); bell(2); setWorld({ motor: 0.05 });
+  say('', 'A hum. A bell. The doors open wide.', 3400); bell(2); depotDoors(); setWorld({ motor: 0.05 });
   await wait(1.4); if (ep !== EP) return; let x0 = car.position.x; const ok = await tween(9, (k) => { car.position.x = -46 + 26 * (1 - Math.pow(1 - k, 2)); const v = (car.position.x - x0) / Math.max(1e-3, 1 / 30); x0 = car.position.x; for (const w of car.userData.wheels) w.rotation.z -= 0.08 * Math.sign(v + 1e-6); setMotor(Math.min(6, Math.abs(v))); if (k > 0.25 && !ON[21].c) { ON[21].c = 1; cheer(16); for (const n of P.extras) if (n.ctl && CL.Cheer) n.ctl.play(['Cheer', 'Clap', 'Wave'][(n.x * 10 | 0) % 3]); say('', 'The car rolls out by itself. No mules! The crowd cheers.', 4200); } if (!N.turn) S.yaw += (wrapA(Math.atan2(-(car.position.x - S.x), -(0 - S.z)) - S.yaw)) * 0.04; });
   ON[21].c = 0; if (!ok) return; bell(1); setWorld({ motor: 0.0 }); await wait(1.2); if (ep === EP) finish();
 };
@@ -763,8 +763,8 @@ ON[54] = async () => {   /* a whistle: the special train comes in at ten to twel
     card('The morning after', ['The company paid for the burials and helped families.', 'Many people still felt someone had made a mistake.'], [{ t: 'Go on', go: () => { hideCard(); setStage(55); } }]);
   }, ['A train whistle.', 'A special train came at ten to twelve. It brought coffins for the men.']);
   await wait(1.0); if (ep !== EP) return; say('', 'A train whistle.', 2600);
-  const ok = await tween(10, (k, dt) => { tr.position.z = P.spots.trainStart + (P.spots.trainStop - P.spots.trainStart) * (1 - Math.pow(1 - k, 2)); setEnv(mixEnv(a, ENV.day, k)); if (Math.random() < dt * 4) { const c = new THREE.Vector3(); (tr.children[0].userData.chimney || tr).getWorldPosition(c); smoke.emit(c, new THREE.Vector3(0.3, 1.4, 0.2), { size: 0.8, grow: 3, life: 3, opacity: 0.45 }); } });
-  if (!ok) return; whistle(0.6); say('', 'A special train came at ten to twelve. It brought coffins for the men.', 6000); await wait(6.2); if (ep !== EP) return;
+  const ok = await tween(10, (k, dt) => { tr.position.z = P.spots.trainStart + (P.spots.trainStop - P.spots.trainStart) * (1 - Math.pow(1 - k, 2)); setEnv(mixEnv(a, ENV.day, k)); if (Math.random() < dt * 0.8) trainChuff(); if (Math.random() < dt * 4) { const c = new THREE.Vector3(); (tr.children[0].userData.chimney || tr).getWorldPosition(c); smoke.emit(c, new THREE.Vector3(0.3, 1.4, 0.2), { size: 0.8, grow: 3, life: 3, opacity: 0.45 }); } });
+  if (!ok) return; whistle(0.6); trainStop(); say('', 'A special train came at ten to twelve. It brought coffins for the men.', 6000); await wait(6.2); if (ep !== EP) return;
   fadeTo('#000', 1, 1600); await wait(1.8); if (ep === EP) finish();
 };
 ON[55] = () => endOffer(55, () => card('Chapter 5 is finished', ['Well done.'], [{ t: 'Next chapter', go: () => { hideCard(); beginChapter(5); } }]));

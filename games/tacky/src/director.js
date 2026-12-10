@@ -15,9 +15,6 @@ import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 /* cue words of this game: a steady hearth (not the burning-down fire cue), a quiet uneasy crowd, and a stream far below. Each is a kit loop; false when the kit is missing, so the old cue plays. */
 const LOCAL_CUES = {
-  hearth: () => sfxBurst("fire_loop", 9, { vol: 0.8 }),
-  murmur: () => sfxBurst("crowd_murmur", 9, { vol: 1 }),
-  stream: () => sfxBurst("river_loop", 12, { vol: 0.5 }),
 };
 const ease = (k) => k * k * (3 - 2 * k);
 function sampleKeys(keys, t) {

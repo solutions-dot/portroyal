@@ -702,7 +702,7 @@ let busLoop = null, busBase = 1;
 function busHum(k) {
   const P = SC && SC.P, V = P && P.vehicles && P.vehicles[0]; let at = null;
   if (V && V.obj.visible) at = [V.obj.position.x, V.path[0][1]]; else if (SC && SC.i === 0) at = [-37, 2.3];
-  const want = at && k ? k * 0.5 * Math.max(0, 1 - Math.hypot(at[0] - state.x, at[1] - state.z) / 35) : 0;
+  const want = at && k ? k * 0.3 * Math.max(0, 1 - Math.hypot(at[0] - state.x, at[1] - state.z) / 35) : 0;
   if (!busLoop && want > 0.01) { busLoop = sfxLoop('bus_idle', { vol: 1 }); if (busLoop) { busBase = busLoop.gain.gain.value; busLoop.gain.gain.value = 0; } }
   if (busLoop) { busLoop.gain.gain.setTargetAtTime(busBase * want, AU.ctx.currentTime, 0.3); if (want < 0.005 && busLoop.idle > 40) { busLoop.stop(); busLoop = null; } else if (busLoop) busLoop.idle = want < 0.005 ? (busLoop.idle || 0) + 1 : 0; }
 }

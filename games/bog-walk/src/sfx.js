@@ -115,13 +115,18 @@ export function whistle(len = 1.2, vol = 0.2) {   /* a steam whistle far off: tw
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.08); g.gain.setValueAtTime(vol, t0 + len - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len + 0.4); o.connect(lp); lp.connect(g); g.connect(d); o.start(t0); o.stop(t0 + len + 0.5); }
 }
 export function valveTurn() {   /* iron grinding on iron as the valve wheel turns a little */
-  if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.02, o = c.createOscillator(), bp = c.createBiquadFilter(), g = out(-0.2);
+  if (!live()) return; if (sfx('creak', { rate: 0.7, vol: 0.9, jitter: 0.1 })) return;   /* the kit's creak first (10 December 2026, not listened to) */ const c = AU.ctx, t0 = c.currentTime + 0.02, o = c.createOscillator(), bp = c.createBiquadFilter(), g = out(-0.2);
   o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 20, t0); o.frequency.linearRampToValueAtTime(55, t0 + 0.5); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 3;
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55); o.connect(bp); bp.connect(g); o.start(t0); o.stop(t0 + 0.6);
 }
 export function cheer(n = 10) {   /* a crowd cheering: many short voices, rising */
-  if (!live()) return; const c = AU.ctx;
+  if (!live()) return; if (sfx('applause', { vol: 0.8 })) return;   /* the kit's recorded crowd first (10 December 2026, not listened to) */ const c = AU.ctx;
   for (let i = 0; i < n; i++) { const t0 = c.currentTime + 0.03 + Math.random() * 1.2, o = c.createOscillator(), f = c.createBiquadFilter(), g = out(Math.random() * 1.6 - 0.8), b = 180 + Math.random() * 200;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(b, t0); o.frequency.linearRampToValueAtTime(b * 1.5, t0 + 0.35); o.frequency.linearRampToValueAtTime(b * 1.2, t0 + 0.9); f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 500; f.Q.value = 1.5;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.025, t0 + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0); o.connect(f); f.connect(g); o.start(t0); o.stop(t0 + 1.05); }
 }
+
+/* kit sounds wired on 10 December 2026 (built and autoplayed, not listened to) */
+export function depotDoors() { if (live()) { sfx('door_open', { vol: 1 }); sfx('gate', { vol: 0.7, delay: 0.5 }); } }   /* the big depot doors opening */
+export function trainChuff() { if (live()) sfx('chuff', { far: 0.3, vol: 0.9 }); }   /* the special train rolling in slowly */
+export function trainStop() { if (live() && sfx('steam_stop', { far: 0.3, vol: 1 })) return; if (live()) sfx('steam_hiss', { far: 0.3 }); }

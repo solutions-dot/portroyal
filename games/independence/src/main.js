@@ -331,7 +331,7 @@ const OWN = {
   schoolbell: () => { [0, 0.45, 0.9, 1.35].forEach((d) => sfx('bell_small', { delay: d, vol: 0.9 })); },   /* a school hand bell */
   coins: () => { sfx('coins', { vol: 1 }); sfx('coins', { delay: 1.2, vol: 0.8, rate: 0.95 }); },   /* a note and coins laid on the sill */
   bonfire: () => { lookSound('fire'); underLoop('ind-bonfire', 'fire_loop', 0.5, 11); },
-  fightwin: () => { setTimeout(() => lookSound('cheer'), 10600); },   /* the yard erupts when Bunny Grant wins (the fourth line), not at the start */
+  fightwin: () => { setTimeout(() => { if (LS.on) lookSound('cheer'); }, 10600); },   /* only if the look is still playing: a skip cancels it */   /* the yard erupts when Bunny Grant wins (the fourth line), not at the start */
 };
 const LS = createLookShot({
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },

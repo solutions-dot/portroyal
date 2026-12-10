@@ -433,7 +433,7 @@ function chapter6Now() {
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
 function riff(far = false) {
-  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(c.destination);
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(AU.master || c.destination);   /* through the audio master, so the sound button and the voice ducking reach it (10 December 2026) */
   const note = (f, t, d, type, v) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.value = f; e.gain.setValueAtTime(0, t0 + t); e.gain.linearRampToValueAtTime(v, t0 + t + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(e); e.connect(lp); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
   const bass = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42], beat = 0.62;
   bass.forEach((f, i) => { note(f, i * beat, beat * 0.9, 'sine', 0.9); note(f * 2, i * beat, 0.1, 'triangle', 0.25); });

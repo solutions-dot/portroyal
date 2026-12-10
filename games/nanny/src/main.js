@@ -369,7 +369,7 @@ if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0
 function paperCover(P, k) { const st = P.spots.stone, cv = st.userData.cover, f = Math.min(1, k * 1.4); cv.position.z = 0.3 * f; cv.scale.z = 1 - 0.72 * f; cv.position.y = st.userData.top + 0.022 + 0.03 * f; }   /* drawn back into a fold at the near edge, on the cloth under the paper */
 async function lookPaper(P) {   /* the cloth over the paper is drawn back, and the old words show */
   const ep = EP, st = P.spots.stone, cv = st.userData.cover, at = st.localToWorld(new THREE.Vector3(0, st.userData.top, 0)); unlock('patent');
-  await LOOK.look({ id: 'paper', at: [at.x, at.y, at.z], dist: 1.25, lift: 0.75, fov: 44, act: 2.8, sound: 'cloth', lines: ['The cloth comes back. Under it, the paper.', 'Letters patent, 5 August 1740.'],
+  await LOOK.look({ id: 'paper', at: [at.x, at.y, at.z], dist: 1.25, lift: 0.75, fov: 44, act: 2.8, sound: 'paper', lines: ['The cloth comes back. Under it, the paper.', 'Letters patent, 5 August 1740.'],
     reveal: (k) => P.reveal.paper(k) }); if (ep !== EP) return;
   const c = CARDS.paper; card(c.title, c.paras.slice(1), [{ t: c.go, go: async () => { hideCard(); await LOOK.back(); setStage(62); } }], { col: true });
 }
@@ -478,7 +478,7 @@ function resetTransient() { LOOK.cancel(); endSceneWarning(); hideFightSkip?.();
   EP++; endCut(); frozen = false; moveLock = false; bars(false); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdwrap').hidden = true; SG.close(); flash(0, 0); $('vig').style.opacity = 0; $('glow').style.opacity = 0; FX.shake = 0; FX.roll = 0; FX.low = 0; FIGHT.on = false; GUNS.on = false;
   SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); lifeClear(); for (const k of Object.keys(PL)) for (const n of PL[k].npcs) { n.fol = null; n.scripted = false; n.cue = !!n.hiddenNow; if (n.walking) { n.walking = false; n.ctl.play(null); } n.x = n.hx; n.z = n.hz; if (n.m) { n.m.rotation.y = n.ry0; if (!n.fixedGround) n.m.userData.ground = PL[k].G.h(n.x, n.z); n.m.position.set(n.x, n.m.userData.ground, n.z); } }
 }
-async function beginChapter(i, st) {
+async function beginChapter(i, st) { ridgeBirds = false;
   if (fading) return; resetTransient(); st = st || CH_FIRST[i]; const C = CHAPTERS[i]; hideCard(); closeJournal(); closeChapters(); $('dialogue').hidden = true; busy = false; talkWith = null;
   if (!PL[CH_PLACE[i]] || !PL[CH_PLACE[i]].populated) toast('Loading', 4000); await ensurePlace(CH_PLACE[i]);
   const fade = () => chapterFade(C.title, C.sub, () => startScene(i, st));
@@ -750,8 +750,9 @@ function gunsTick(dt, t) {
   if (!ctr.n4 && sP > S.sBack * 0.3) { ctr.n4 = 1; say(SAY.n4, 3800); } if (!ctr.n5 && sP > S.sBack * 0.6) { ctr.n5 = 1; say(SAY.n5, 3800); }
   if (sP >= S.sBack - 2.4 && !ctr.top) { ctr.top = 1; ridgeDawn(false); }
 }
+let bootsAt = 0, ridgeBirds = false;
 async function ridgeDawn(skipped) {   /* the top of the back trail: the sun comes up, and you look back once */
-  const ep = EP, P = PL.town, S = P.spots; frozen = true; busy = false; bars(true); goalText = ''; $('goal').textContent = ''; unlock('fall');
+  ridgeBirds = true; const ep = EP, P = PL.town, S = P.spots; frozen = true; busy = false; bars(true); goalText = ''; $('goal').textContent = ''; unlock('fall');
   if (skipped) { fadeBlack(true, 500); await wait(700); if (ep !== EP) return; S.burn.forEach((b) => { b.visible = true; }); }
   GUNS.on = false; endSceneWarning(); S.guns.forEach((g) => { g.visible = false; }); const p = byId('phibba'); if (p) stopFollow(p);
   stage = 55; best = Math.max(best, 55); refreshCast(); arriveRidge(false); if (skipped) fadeBlack(false, 900);
@@ -812,8 +813,9 @@ if (__DEV__ && new URLSearchParams(location.search).get('test') === 'beds') bedT
 function audioTick(t) {
   if (!AU.ctx || t < auNext) return; auNext = t + 0.1; const S = SOUNDSCAPE[cur] || {}, night = envNow.stars > 0.5, P = P_();
   mixBeds({ ...S, crowd: night ? 0.02 : S.crowd || 0, cricket: night ? S.cricket || 0.15 : 0 }, { scale: AMB, duck: !!talkWith });
-  let stream = S.stream || 0, fire = 0; if (cur === 'estate') stream = 0.16 * clamp01(1 - Math.abs(state.z + 13.5) / 9); if (cur === 'newtown') stream = 0.16 * clamp01(1 - Math.abs(state.x - 27) / 10);
+  SFX.dawnBirds(ridgeBirds ? 0.12 : 0); let stream = S.stream || 0, fire = 0; if (cur === 'estate') stream = 0.16 * clamp01(1 - Math.abs(state.z + 13.5) / 9); if (cur === 'newtown') stream = 0.16 * clamp01(1 - Math.abs(state.x - 27) / 10);
   if (cur === 'town') fire = 0.2 * clamp01(1 - Math.hypot(state.x + 3, state.z - 3) / 9) + (GUNS.on ? 0.12 : 0); if (cur === 'newtown') fire = 0.2 * clamp01(1 - Math.hypot(state.x + 5, state.z - 5.4) / 9);
+  if (FIGHT.on && t > bootsAt && (FIGHT.mode === 'flee' || (FIGHT.mode === 'march' && FIGHT.sHead > HALT + 0.01))) { bootsAt = t + (FIGHT.mode === 'flee' ? 0.35 : 0.6); SFX.bootsOnPath(FIGHT.mode === 'flee' ? 4 : 3, FIGHT.mode === 'flee' ? 0.4 : 0.6); }   /* soldiers' boots on the path while the column marches or runs */
   const vd = (talkWith || AU.voiceOn) ? 0.4 : 1;   /* the brook and fire sink while anyone speaks */
   SFX.setBeds({ stream: stream * 0.5 * vd, fire: fire * 0.6 * vd, rumble: GUNS.on ? 0.25 : FIGHT.firing > 0 ? 0.12 : 0 });
   if (fire > 0.05 && Math.random() < 0.25) crackle();

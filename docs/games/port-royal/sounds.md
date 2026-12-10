@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/port-royal/src/main.js`, `engine/audio.js`, `engine/sfx.js`, `engine/look-sounds.js`, `engine/action-sound.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** 46 moments: 10 engine, 14 kit, 9 code-made, 11 NOT WIRED, 1 MISSING, 1 stand-in.
+**Coverage:** 46 moments: 10 engine, 25 kit, 9 code-made, 2 NOT WIRED (need an engine change), 1 MISSING, 1 stand-in. Wired on 10 December 2026, built and autoplayed, not listened to.
 
 How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, wind, room and crowd beds by place, and plays one-shots (gull, ship creak, hammer, tavern clink, hearth crackle, birds) on timers. The sea, wind and crowd beds also get a recorded loop under them from the engine (`setG` on those channels, `bedLayer` in `engine/audio.js`). Footsteps come from `floorKind()` (`main.js:881`). The game has no films, no doors that open (a place change is a cut), no animals and no `createAmbient` people. Violence rule: this game shows none (the earthquake only), so no cries or killing sounds are listed.
 
@@ -17,27 +17,27 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | By the pier | ships' timbers creaking | kit | `ship_creak` | `shipCreak()` `main.js:905`, only for x within 9 m of the shore |
 | Main street | a hammer on timber, now and then | kit | `hammer` | `hammer()` `main.js:906` (2 to 4 blows) |
 | New street, market (Grace's stall, Jews Street) | market crowd | engine | `crowd_walla` under a code-made crowd bed | `main.js:891` crowd bed when z > 11 |
-| New street, market | a marketplace, not just a crowd | **NOT WIRED** (kit has `crowd_market`) | `crowd_market` | the engine always picks `crowd_walla` for the crowd bed (`engine/audio.js:144`); a game cannot ask for the market loop today |
-| Main street and new street, the soldier, the constable, Mendes, Peter, Kofi walking | their footsteps on stone and sand | **NOT WIRED** (kit has `step_stone`, `step_sand`) | `step_stone`, `step_sand` | people's footsteps come from `engine/crowd-steps.js`, which only `createAmbient` calls; this game does not use it (its people walk in `STROLL`, `main.js:1749`) |
-| Go into the tavern, back to the street | a door opening and shutting | **NOT WIRED** (kit has `door_open`, `door_close`) | `door_open`, `door_close` | `setPlace('in')` is a cut (`main.js:806`, `807`); `doorSound` and `engine/door.js` are not used in this game |
-| Warehouse door, arriving and leaving | a door | **NOT WIRED** (kit has `door_open`, `door_close`) | `door_open`, `door_close` | `wareIntro` `main.js:1306`, `leaveWare` `main.js:1314`: no sound call |
+| New street, market | a marketplace, not just a crowd | NOT WIRED (engine) | `crowd_market` | needs an engine change: the crowd bed is always `crowd_walla` (`engine/audio.js:144`) |
+| Main street and new street, the soldier, the constable, Mendes, Peter, Kofi walking | their footsteps on stone and sand | NOT WIRED (engine) | `step_stone`, `step_sand` | needs an engine change: this game's people walk in `STROLL`, not `crowd-steps.js` |
+| Go into the tavern, back to the street | a door opening and shutting | kit | `door_open`, `door_close` | `sfx('door_open')` and `door_close` in the two exit actions, `main.js:806`, `807` |
+| Warehouse door, arriving and leaving | a door | kit | `door_open`, `door_close` | `beginWare` `main.js:1318`, `leaveWare` `main.js:1323` |
 | Tavern (The Turtle) | a room full of low talk | stand-in | `crowd_walla` | the engine crowd bed (0.3, `main.js:891`) is an outdoor walla; the kit also has `crowd_murmur`, which the engine cannot be told to use |
 | Tavern, the hearth | a fire crackling | code-made | none (kit has `fire_loop`, `fire`) | `crackle()` `main.js:903`, noise bursts; the kit loops are not played here. Marked in the Not wired list |
 | Tavern | a tankard or pewter clink now and then | kit | `clink` | `clink()` `main.js:907` |
 | Tavern, "Look at the bottle" | glass clinking as it is lifted | kit | `clink` | look sound `clink`, `main.js:809`, `engine/look-sounds.js:19` (code-made notes `clink()`, which plays the kit clip) |
 | Tavern, "Look at the little box" (turtle shell box) | a lid creaking up and a latch | kit | `creak`, `latch` | look sound `lid`, `main.js:809`, `engine/look-sounds.js:11` |
 | Tavern, "Look at the plates", "Look at the pipes" | a plate or pipe set down on wood, twice | kit | `putdown` | look sound `wood`, `main.js:809`, `engine/look-sounds.js:17` |
-| Tavern, Hannah's stew and the change (3 pieces of eight to count) | coins in a hand | **NOT WIRED** (kit has `coins`) | `coins` | `STEW` talk `main.js:251`; no sound is played when the change is given |
+| Tavern, Hannah's stew and the change (3 pieces of eight to count) | coins in a hand | kit | `coins` | `coins` when the stew talk ends, `main.js:808`; the 3-piece desk talk plays it twice, `main.js:792` |
 | "Pick up a crate", "Put the crate in the boat" (and any action that starts with a lifting or setting verb) | a short pick-up or put-down | engine | `pickup`, `putdown` | `engine/action-sound.js` reads the button label (`LIFT` and `SET` verbs) |
 | Ned's story (1670), pier | waves and a sea bed, ships' creak | engine | `sea_loop`, `wind_breeze` | same beds as the street; the pier is the loudest spot for the sea |
 | Ned's story, "Put the crate in the boat" | the crate landing in the boat and the boat dipping | code-made | none (kit has `thud`, `wood_fall`) | `uiSound('tap')` `main.js:2079`, a short noise tick only; the engine adds `putdown` from the label. Marked in the Not wired list |
-| Ned's story, "Watch the sword drill" (Tom and Dick, cutlasses) | steel on steel, steps on the sand | **NOT WIRED** (kit has `clink`, `step_stone`) | `clink`, `step_sand` | the clip loops (`main.js:1970`); no sound call. The engine look sound `drill` (`engine/look-sounds.js:30`) is exactly this and is not used |
+| Ned's story, "Watch the sword drill" (Tom and Dick, cutlasses) | steel on steel, steps on the sand | kit | `clink`, `step_sand` | `audioTick` plays a clink every 1 to 2 s with sand steps while the two fence, `main.js:915` (`FB.fence`, set at `main.js:1979`) |
 | Fort Charles, "Talk to the gunner" | four to five cannon shots, spaced, the sea guns | kit | `cannon` | `boom()` `main.js:1916` calls `cannonShot` at each muzzle; `fireSalute` `main.js:2250` |
 | Fort Charles | a cannon's boom if the kit is missing | code-made | none | the fallback inside `boom()` |
 | Warehouse | a quiet room, the harbour outside | code-made | none | `room` bed `main.js:891`, made in code; the sea bed (engine) and gulls (kit) are also on |
 | Warehouse, "Look at the casks", "the sacks", "the red wood" | goods set down on wood | kit | `putdown` | look sound `wood`, `main.js:791` |
 | Warehouse, "Read the letter" | paper unfolding | kit | `paper` | look sound `paper`, `main.js:794`, `engine/look-sounds.js:16` |
-| Warehouse, "Sit at the desk": 3 pieces of eight, one clipped coin | coins on a desk; the clipped coin | **NOT WIRED** (kit has `coins`) | `coins` | `COINS` talk `main.js:181` to `185`; no sound. No scales or weighing sound exists in the kit |
+| Warehouse, "Sit at the desk": 3 pieces of eight, one clipped coin | coins on a desk; the clipped coin | kit | `coins` | `main.js:792`: coins when the sum is done. No scales sound exists |
 | Every new journal page | a page turning and a soft chime | engine | `page` plus code-made tones | `unlock()` `main.js:733` calls `uiSound('page')` |
 | Every new goal | a short two-note tick | code-made | none | `uiSound('goal')` `main.js:735` |
 | Chapter start, sad moments, the end | a short soft phrase | code-made | none | `cue('begin' / 'sad' / 'end')` `main.js:830`, `1076`, `1255` |
@@ -45,11 +45,11 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | Earthquake, the shocks | a deep recorded earth rumble under the code-made one | kit | `quake_loop` | `bedLoop('pr-quake', 'quake_loop', ...)` `main.js:1121`; stops at `main.js:1081` and `1099` |
 | Earthquake, houses and roofs coming down | a crash of buildings, at most once every 3.2 s | kit | `buildings_fall` | `debrisTick` `main.js:1038` |
 | Earthquake, "Swallowed" (the sand turns soft, you sink) | wet sand giving way, a sucking mud sound | **MISSING** | none | search: mud squelch, quicksand, wet sand collapse, CC0, 2 to 3 s. `bubble` is water bubbles and is not a good match |
-| Earthquake, the sea rises over the wharf and you swim | splashes, water moving round you | **NOT WIRED** (kit has `splash`, `wave`) | `splash`, `wave` | `toSea()` `main.js:1094` has no sound call; only `step_water` and the sea bed play. Bed: `main.js:893` |
-| Earthquake, floating timber and crates | timber knocking and bobbing | **NOT WIRED** (kit has `wood_fall`, `thud`) | `wood_fall`, `thud` | `Q.debris` bobs silently (`main.js:1115`) |
-| Rescue boat, "Reach for the boat" | the boat's hull creaking and lapping | **NOT WIRED** (kit has `creak`, `wave`) | `creak`, `wave` | the boat bobs silently (`main.js:1114`). No oar sounds on purpose: Abba does not row, the oars rest (`main.js:1090`) |
+| Earthquake, the sea rises over the wharf and you swim | splashes, water moving round you | kit | `splash`, `wave` | `toSea()` `main.js:1106` plays `splash` and `wave`; the sea scene repeats `wave` with the boat creak, `main.js:913` |
+| Earthquake, floating timber and crates | timber knocking and bobbing | kit | `wood_fall`, `thud` | `audioTick` `main.js:912`, placed at a random floating piece every 3 to 8 s |
+| Rescue boat, "Reach for the boat" | the boat's hull creaking and lapping | kit | `creak`, `wave` | `audioTick` `main.js:913`, placed at the boat every 4 to 10 s; still no oar sounds on purpose |
 | The camp (days after) | sea and wind on a ruined shore | engine | `sea_loop`, `wind_breeze` | `after` beds `main.js:894` |
-| The camp, the fire at the middle of the tents | a camp fire | **NOT WIRED** (kit has `fire_loop`) | `fire_loop` | a fire sits at `FX, FZ` (`main.js:709`); the `after` place plays no fire sound. I did not confirm it burns |
+| The camp, the fire at the middle of the tents | a camp fire | kit | `fire_loop` | `bedLoop('pr-camp')` `main.js:910`, louder within 14 m of the fire at `FX, FZ` |
 | The camp, "Look at the big tent" | sailcloth moving | kit | `cloth` | look sound `cloth`, `main.js:796` |
 | The camp, "Look across the water" | small waves on the shore | kit | `wave` | look sound `water`, `main.js:797`, `engine/look-sounds.js:23` |
 | Church yard (1739 and today) | a light wind and the sea far off | engine | `wind_breeze`, `sea_loop` | `yard` beds `main.js:895` |
@@ -76,15 +76,4 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 - [ ] Every new clip added to the kit is CC0 or public domain. Nothing was added to the kit by this sheet.
 - [ ] Nobody has heard it yet. Not listened to on a phone or a desktop.
 
-## Not wired but the kit has it
-
-- Tavern and warehouse doors: `door_open`, `door_close` (`main.js:806`, `807`, `1306`, `1314`).
-- Tavern hearth: `fire_loop`, with `fire` for a spit (`main.js:903` plays only `crackle()`).
-- Camp fire in the survivors' camp: `fire_loop` (`after` place, `main.js:894`).
-- Coins for the stew change and the desk sums: `coins` (`main.js:251`, `181`).
-- Sword drill: `clink` and `step_sand`, as the engine look sound `drill` already does (`main.js:1970`).
-- Swimming and the sea scene: `splash`, `wave`, then `creak` for the rescue boat (`main.js:1094`, `1114`).
-- Floating timber and crates in the sea: `wood_fall`, `thud` (`main.js:1115`).
-- A crate dropped into the boat: `thud` or `wood_fall` (`main.js:2079`).
-- New street market: `crowd_market` (needs the engine to allow a different crowd loop).
-- People walking (soldier, constable, Mendes, Peter, Kofi): `step_stone`, `step_sand` (needs `crowd-steps.js` or a call from `STROLL`).
+- [ ] Nobody has heard it yet. Built and autoplayed on 10 December 2026 (page errors 0, kit clips seen playing), not listened to on a phone or a desktop.

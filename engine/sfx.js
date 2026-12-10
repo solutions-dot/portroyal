@@ -100,7 +100,14 @@ export function sfxCue(what) {
     case 'shot': return musketShot({ far: 0.55, vol: 0.9 });
     case 'volley': return musketVolley({ n: 6, far: 0.15 });
     case 'hoof': return sfx('hoof');
-    case 'steps': for (let i = 0; i < 5; i++) sfx('step_dirt', { delay: i * 0.55, pan: 0.2, vol: 0.8 }); return true;
+    case 'steps': { const fl = ({ sand: 'step_sand', grass: 'step_grass', wood: 'step_wood', stone: 'step_stone', tile: 'step_stone', concrete: 'step_stone', dirt: 'step_dirt', gravel: 'step_gravel' })[AU.lastFloor] || 'step_dirt';   /* the ground the player last walked on (10 December 2026) */
+      for (let i = 0; i < 5; i++) sfx(fl, { delay: i * 0.55, pan: 0.2, vol: 0.8 }); return true; }
+    case 'hearth': return sfxBurst('fire_loop', 9, { vol: 0.8 });          /* a steady fire, not the burning-down cue (was a copy in four games) */
+    case 'hearthlow': return sfxBurst('fire_loop', 10, { vol: 0.3 });
+    case 'murmur': return sfxBurst('crowd_murmur', 9, { vol: 1 });         /* a quiet uneasy crowd */
+    case 'stream': return sfxBurst('river_loop', 11, { vol: 0.5 });        /* a stream or river far off */
+    case 'paddle': if (!sfx('oar_dip', { pan: 0.3, vol: 0.8 })) return false; sfx('oar_dip', { pan: 0.3, vol: 0.8, delay: 1.1 }); sfx('oar_dip', { pan: 0.3, vol: 0.7, delay: 2.2 }); return true;   /* a paddle only, no rowlock: a dugout canoe */
+    case 'thud': return sfx('thud');
     case 'crowd': return sfx('crowd');
     case 'cheer': sfx('applause', { vol: 0.8 }); return false;   /* clapping under the game's own cheer, which still plays */
     case 'door': return sfx('door_open');

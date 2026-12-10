@@ -174,6 +174,7 @@ export function clink() { if (sfx('clink', { pan: Math.random() * 1.4 - 0.7, vol
 export function uiSound(kind) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return;
   if (kind === 'page') { sfx('page', { vol: 0.7 }); tone(660, 660, 0.35, 'sine', 0.07, 0); tone(880, 880, 0.5, 'sine', 0.06, 0, 0.12); tone(1320, 1320, 0.6, 'sine', 0.03, 0, 0.24); }   /* a new journal page */
   else if (kind === 'goal') { tone(523, 523, 0.25, 'triangle', 0.045, 0); tone(784, 784, 0.4, 'triangle', 0.04, 0, 0.1); }
+  else if (kind === 'card') { if (!sfx('paper', { vol: 0.45, rate: 1.5 })) noiseHit(3200, 0.6, 0.12, 0.05, 0); }   /* a sorting card laid down (the quiz, 10 December 2026) */
   else if (kind === 'tap') noiseHit(2400, 3, 0.05, 0.05, 0); }
 
 /* ---------- shared beds and one-shots (22 November 2026: "Ensure our music, sound effects, ambient are on point for all games") ---------- */
@@ -196,6 +197,9 @@ export function bedLevels(S = {}, { scale = 1, duck = false, night } = {}) { duc
 /* The beds of a place for games that keep a Q.beds = { wind, crowd, room, sea, surf, cricket, bird, fire, owl } table (twelve games copied the same loop and left out the
    cricket bed, so their night scenes had no crickets: 10 December 2026, rule 10). Sets every looping bed, and lays recorded layers under the code-made one-shots:
    birds (bird) and a fire (fire) as quiet loops under the games' own chirps and crackles (a game's code-made owl stays its own; the kit owl is a film cue). k scales everything (0.6 while someone talks). Call about ten times a second. */
+/* a bed that sits at a place (a stream, a fire, a river bank): loudest at `at` {x,y,z}, silent beyond `range` metres from the listener; call it each frame from the game's
+   audio tick like bedLoop (engine fix, 10 December 2026: beds had no position, so a far stream sounded everywhere) */
+export function bedLoopAt(key, name, gain, at, range = 40, tc = 0.5) { const P = placeAt(at, undefined, { far: range, floor: 0 }); bedLoop(key, name, gain * P.vol * P.vol, tc); }
 export function placeBeds(B = {}, k = 1, tc = 0.8) {
   if (!AU.ctx) return;
   for (const ch of ['sea', 'surf', 'wind', 'crowd', 'room', 'cricket']) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, tc);
@@ -248,7 +252,7 @@ export function bedTest(table, { scale = 1, extra = null, lo, hi } = {}) {
 }
 
 /* A soft chime for a chapter title card and another for a chapter closer (owner, 26 November 2026: title cards and closers had no sound of their own). */
-export function chapterChime(kind) { bell(kind === 'close' ? [[0, 659.25, 0.1], [0.45, 523.25, 0.085]] : [[0, 587.33, 0.1], [0.42, 783.99, 0.085]]); }   /* every chapter's end ('close') and every chapter title ('open') rings the hand bell below (owner, 29 November 2026) */
+export function chapterChime(kind) { if (live() && sfx(kind === 'close' ? 'bell_small' : 'bell_small', { vol: 0.8, rate: kind === 'close' ? 0.9 : 1.1 })) return; bell(kind === 'close' ? [[0, 659.25, 0.1], [0.45, 523.25, 0.085]] : [[0, 587.33, 0.1], [0.42, 783.99, 0.085]]); }   /* every chapter's end ('close') and every chapter title ('open') rings the hand bell below (owner, 29 November 2026) */
 
 /* a soft hand bell: the sound of every chapter change (owner, 29 November 2026: "dont let it say \"Chapter finished\" in voice.. make it just make a sound
    of a bell for all transitions"). Struck twice, a little apart, with a bell's inharmonic partials and a long gentle ring. Made from numbers, so it needs no

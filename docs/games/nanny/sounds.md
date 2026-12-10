@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/nanny/src/main.js`, `games/nanny/src/sfx.js`, `engine/audio.js`, `engine/sfx.js`, `engine/action-sound.js`, `engine/crowd-steps.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** 46 moments: 15 engine, 2 kit, 25 code-made, 1 NOT WIRED, 3 MISSING, 0 stand-in.
+**Coverage:** 46 moments: 15 engine, 6 kit, 22 code-made, 0 NOT WIRED, 3 MISSING, 1 stand-in. Wired on 10 December 2026, built and autoplayed, not listened to.
 
 How this game makes sound: `games/nanny/src/sfx.js` is mostly code-made: the horn (`hornNote`, `hornCall`, `hornsAnswer`), the soldiers' drum and trumpet, a stream bed, a fire bed, a rumble bed, owl, frog, a low whistle, knock, dig, rustle, chop and cheer. Only gunfire is recorded: `musket()` plays the kit `musket` through `musketShot`, and `swivelBoom()` plays the kit `cannon` through `cannonShot`. Wind, crowd and crickets come from the engine beds (`mixBeds`, `main.js:814`). Each place has a bed mix and a one-shot on a timer (`SOUNDSCAPE`, `main.js:809`). The game's own doc says: "The horn is synthesised. A recording of a real abeng, given with permission, would be far better" (`docs/games/nanny.md`, "What is left", item 7).
 
@@ -36,13 +36,13 @@ Rules for sound in this game (from `docs/games/nanny.md`): Nanny never speaks, s
 | Chapter 3, "Pick up a forked stick", "Set the forked stick" by the trenches | wood lifted and set, a dig | engine | `pickup`, `putdown` | see above; plus code-made `rustle` and `dig` |
 | Chapter 3, Mama gives you the cloak of leaves | leaves rustling as it is put round you | code-made | none (kit has `cloth`) | `SFX.rustle()` `main.js:422`; the kit `cloth` is cloth, not leaves, so it would be a stand-in |
 | Chapter 4, the fight: soldiers in single file come out of the mist | a drum and a trumpet, far | code-made | none | `drumMarch(4)` `main.js:705`, `trumpet`, `drumMarch(3)` `main.js:706`, `sfx.js:46` to `51`. A military snare and a bugle or trumpet are not in the kit |
-| Chapter 4, the soldiers marching on the path | many boots on a dirt path | **NOT WIRED** (kit has `step_dirt`) | `step_dirt` | the column is not walked by `crowd-steps.js`; no steps play |
+| Chapter 4, the soldiers marching on the path | many boots on a dirt path | kit | `step_dirt` | `SFX.bootsOnPath()` from `audioTick` `main.js:818` while the column marches (`sfx.js:63`); not walked by `crowd-steps.js`, so a few steps a little way off, not placed per soldier |
 | Chapter 4, you blow "Now!": horns answer from every side | horns from every direction | code-made | none | `SFX.hornsAnswer(CALLS.now.notes, 6)` `main.js:711` |
 | Chapter 4, guns flash from the bushes, the soldiers fire back at nothing | musket shots, near and far | kit | `musket` | `SFX.musket(far, pan)` `main.js:688`, `689`, `sfx.js:37` (through `musketShot`, `engine/sfx.js`) |
 | Chapter 4, "Stay low!" | nothing special | engine | none | the shot bed only |
 | Chapter 4, "All together": the bushes are cut away at one stroke | a swish and chop of many cutlasses and cut leaves | code-made | none (kit has `chop`) | `SFX.chop()` `main.js:720`, `sfx.js:59`; the kit `chop` is an axe |
-| Chapter 4, the hillside is full of Maroons | a crowd roaring | code-made | none (kit has `crowd`, `applause`; cue `cheer`) | `SFX.cheer(0.16)` `main.js:723`, `cheer(0.2)` `main.js:726`, `sfx.js:60`: oscillator voices |
-| Chapter 4, the soldiers run back down the mountain | boots on a path, a drum tap | code-made | none | `SFX.drumTap(0.1)` `main.js:726`; footsteps are NOT WIRED (see the march row) |
+| Chapter 4, the hillside is full of Maroons | a crowd roaring | kit | `crowd` | `SFX.cheer()` `sfx.js:60` plays the kit crowd first; oscillator voices are the fallback |
+| Chapter 4, the soldiers run back down the mountain | boots on a path, a drum tap | kit and code-made | `step_dirt` | boots as above at a faster rate while `FIGHT.mode` is `flee`; the drum tap `SFX.drumTap(0.1)` stays code-made |
 | Chapter 4, birds sing after | a couple of birds | code-made | none (kit has no bird) | `chirp()` twice `main.js:728` |
 | Chapter 4, the fight overall, the shake under the guns | a low rumble | code-made | none | `rumble` bed 0.12 while firing `main.js:818`, `sfx.js:12` |
 | Chapter 5, 1734, night: "The horn wakes you" | a horn call, twice, far | code-made | none | `SFX.hornCall('SSS', ...)` `main.js:736` |
@@ -50,7 +50,7 @@ Rules for sound in this game (from `docs/games/nanny.md`): Nanny never speaks, s
 | Chapter 5, "Knock on the door" (three doors) | three knocks on a wooden door | code-made | none (kit has `thud`) | `SFX.knock()` `main.js:570`, `sfx.js:56` |
 | Chapter 5, the back trail: small guns fire behind you every few seconds | a swivel gun's boom, far, with a flash | kit | `cannon` | `SFX.swivelBoom` `main.js:746`, `sfx.js:41`, through `cannonShot`. A swivel gun is small; the clip is a larger cannon: see Stand-ins |
 | Chapter 5, the houses begin to glow and burn | fire roaring and crackling, growing | code-made | none (kit has `fire_loop`, `fire`) | the `fire` bed at 0.12 more while the guns fire `main.js:816`; `crackle()` `main.js:819`. The kit loops are unused |
-| Chapter 5, climbing the back trail at the top at sunrise | dawn birds, wind | **MISSING** | none | `ridgeDawn` `main.js:753` plays no bird; search: dawn chorus tropical forest, CC0, loopable |
+| Chapter 5, climbing the back trail at the top at sunrise | dawn birds, wind | kit (birds_day) and engine wind | `birds_day` | `SFX.dawnBirds()` `main.js:816` plays a recorded day-bird loop once `ridgeDawn` starts (`main.js:755`), low; a stand-in for a dawn chorus (not a mountain forest recording) |
 | Chapter 5, a card on what happened in 1734 | nothing | engine | none | silence under the card |
 | Chapter 6, New Nanny Town, 5 August 1740 | wind, a quiet crowd, a stream by the town | engine | `wind_breeze`, `crowd_walla` | `newtown` bed `main.js:809` |
 | Chapter 6, the stream beside the town | a brook | code-made | none (kit has `stream`, `river_loop`) | stream bed `main.js:815` (loudest near x 27) |
@@ -84,14 +84,4 @@ Rules for sound in this game (from `docs/games/nanny.md`): Nanny never speaks, s
 - [ ] Every new clip added to the kit is CC0 or public domain. Nothing was added to the kit by this sheet.
 - [ ] Nobody has heard it yet. Not listened to on a phone or a desktop.
 
-## Not wired but the kit has it
-
-- Cook fires (Nanny Town, New Nanny Town) and the burning houses of 1734 (`main.js:816`, `819`): `fire_loop`, with `fire` for flare-ups, instead of or under the code-made fire bed and `crackle()`.
-- The estate stream and the New Nanny Town stream (`main.js:815`): `stream` or `river_loop`.
-- The Maroons' cheer when the soldiers run (`main.js:723`, `726`): `crowd` or `applause`.
-- The paper on the stone (`main.js:372`, look sound `cloth` overridden): `paper`.
-- The soldiers' boots in the column and as they run (chapter 4): `step_dirt` through `engine/crowd-steps.js`.
-- The three knocks on the doors (`main.js:570`): `thud` could be mixed with the code-made knock.
-- The bushes cut away (`main.js:720`): `chop` mixed with the code-made swish (the kit clip is an axe).
-- The leaf cloak (`main.js:422`): `cloth` as a stand-in under the code-made rustle.
-- People walking in the towns: pass `footKind` to `createAmbient` (`main.js:244`) so `step_grass` and `step_dirt` match the ground.
+- [ ] Nobody has heard it yet. Built and autoplayed on 10 December 2026 (page errors 0, kit clips seen playing), not listened to on a phone or a desktop.

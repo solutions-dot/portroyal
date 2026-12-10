@@ -6,6 +6,10 @@ import { sfx, sfxHas, typingKeys } from "./sfx.js";   /* recorded sounds (engine
 
 const later = (ms, fn) => setTimeout(fn, ms);
 export const LOOK_SOUNDS = {
+  static: () => { if (!sfx('radio_static', { vol: 0.7 })) noiseHit(3000, 0.5, 1.2, 0.05, 0, 0); },   /* a radio between stations (Star Ariel, Eventide) */
+  morse: () => { if (!sfx('morse', { vol: 0.7 })) [0, 0.2, 0.4, 0.8].forEach((d) => tone(700, 700, 0.1, "square", 0.02, 0, d)); },
+  sky: () => { if (!sfx('wind', { vol: 0.5, rate: 0.8 })) noiseHit(600, 0.4, 2, 0.05, 0, 0); },
+  book: () => { if (!sfx('bookopen')) [0, 0.35].forEach((d) => noiseHit(3000, 0.6, 0.18, 0.08, 0, d)); },
   lid: () => {
     if (sfxHas('creak')) { sfx('creak', { rate: 1.1 }); sfx('latch', { delay: 0.5 }); return; }
     tone(320, 260, 0.35, "triangle", 0.02, 0, 0.05);   /* a tin lid's squeak */

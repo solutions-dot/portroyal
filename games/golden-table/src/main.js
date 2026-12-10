@@ -29,7 +29,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, placeBeds, bedLoop } from "../../../engine/audio.js";
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, placeBeds, bedLoop, frog } from "../../../engine/audio.js";
 import { snapMeshes, hiddenWith } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -1017,6 +1017,7 @@ function audioTick(Q, dt) {
   placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
   bedLoop("gt-river", "river_loop", (B.river || 0) * k, 1);   /* the Rio Cobre itself: a quiet running river at the pool and the bank, not the sea layer */
   if (B.hens && Math.random() < B.hens * t) sfx("hens", { vol: 0.5, pan: -0.4 });   /* the farm's five hens, now and then */
+  if (B.frog && Math.random() < B.frog * t * 1.2) frog();   /* frogs at the blue hole, now and then */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

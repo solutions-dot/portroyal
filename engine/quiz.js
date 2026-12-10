@@ -124,7 +124,7 @@ export function runQuiz({ title = 'Quiz', items, max = QUIZ_MAX, sound = null, d
     const pick = (i) => {
       const it = list[k], r = judge(it, i), bs = [...$('quizopts').children];
       bs.forEach((b, j) => { b.disabled = true; if (j === r.right) b.classList.add('yes'); else if (j === i) b.classList.add('no'); else b.classList.add('dim'); });
-      if (r.ok) right++; snd(r.ok ? 'goal' : 'tap');
+      if (r.ok) right++; snd('card'); snd(r.ok ? 'goal' : 'tap');
       $('quizline').textContent = r.line; const nb = $('quiznext'); nb.hidden = false; nb.focus({ preventScroll: true }); if (!fast) say(r.clips);
       later(next, fast ? 30 : readTime(r.line) + (r.ok ? 0 : 900));   /* a wrong pick stays a little longer, so the right answer is seen */
     };

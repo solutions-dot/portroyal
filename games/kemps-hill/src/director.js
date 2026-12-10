@@ -15,9 +15,6 @@ import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 /* cue words of this game, each from the kit and false when the kit is missing (then the old cue plays): a steady camp or town fire, the same very low for far fires, and a canoe paddled (oar_dip only: a paddle has no oarlock) */
 const LOCAL_CUES = {
-  hearth: () => sfxBurst("fire_loop", 9, { vol: 0.8 }),
-  hearthlow: () => sfxBurst("fire_loop", 10, { vol: 0.3 }),
-  paddle: () => { if (!sfx("oar_dip", { pan: 0.3, vol: 0.8 })) return false; sfx("oar_dip", { pan: 0.3, vol: 0.8, delay: 1.1 }); sfx("oar_dip", { pan: 0.3, vol: 0.7, delay: 2.2 }); return true; },
 };
 const ease = (k) => k * k * (3 - 2 * k);
 function sampleKeys(keys, t) {

@@ -29,7 +29,6 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   const D = { on: false, paused: false, time: 0, key: null, fast };
   /* stream: a quiet river for the still pool (a gull is wrong for an inland gorge, and the caption says the birds stop); oxen: the engine's look sound of oxen lowing, a chain and a hoof, for the oxen dragged back. False when the kit is missing. */
 const LOCAL_CUES = {
-  stream: () => sfxBurst("river_loop", 10, { vol: 0.45 }),
   oxen: () => { if (!AU.sfx) return false; LOOK_SOUNDS.oxen(); return true; },
 };
 const FV = sharedVoice();   /* the page's one voice channel: engine/filmvoice.js */

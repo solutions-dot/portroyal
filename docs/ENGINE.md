@@ -1324,3 +1324,14 @@ Sound fixes from the sound sheets (10 December 2026, owner: "yes" to the six eng
 
 
 `engine/action-sound.js`: `actionKind(label)` ('lift', 'set' or null), `actionSound(label)` and `watchActionButtons()`. `audioInit()` starts the watcher, `useInteractionKey` (engine/input.js) calls `actionSound`, and `AU.handledAt` (set by `pickUp` and `putDown`) stops a double sound in games that carry through `createCarry`.
+
+
+### Sound engine changes from the wiring pass (10 December 2026)
+
+Taken out of games and into `engine/`, as rule 10 asks:
+- **Shared film cue words** in `sfxCue` (`engine/sfx.js`): `hearth`, `hearthlow` (a steady fire, not the burning-down cue), `murmur` (a quiet uneasy crowd), `stream`, `paddle` (a dugout canoe: strokes with no rowlock), `thud`. The four copies of `LOCAL_CUES` in Tacky, Kemps Hill and Golden Table are gone. `steps` now follows the ground the player last walked on.
+- **`bedLoopAt(key, name, gain, at, range, tc)`** (`engine/audio.js`): a bed with a position (a stream, a fire, a river bank), loudest at `at` and silent beyond `range`. Call it each frame like `bedLoop`. No game uses it yet: each needs its own coordinates.
+- **`chapterChime`** plays the kit `bell_small` first. **Quiz answers** play a `card` sound (`uiSound('card')`).
+- **Ambient people are heard** (`engine/ambient.js`, `clipSound`): a `PickUp` clip plays a short lift near the camera and a `Clap` clip a few hands, never twice in 1.4 s.
+- **Look sounds** `static`, `morse`, `sky`, `book` in `engine/look-sounds.js`.
+- **Still to do in the engine:** a door built by `makeDoor` in Melissa, Windrush and Air Jamaica is never driven by `swingDoor`, so it has no sound and does not move; a sound hook on a person's `Clap` for Tivoli's hall.

@@ -121,3 +121,16 @@ test('engine fixes from the sound sheets: look sounds fall back to the engine, b
   assert.equal(dr.nyabinghi(0.5), false, 'silent with no audio context');
   assert.doesNotThrow(() => dr.nyabinghiBed(0.5));
 });
+
+test('sound: the shared cue words, positioned beds, clip sounds and the balance audit are in the engine (10 December 2026)', () => {
+  const sf = readFileSync('engine/sfx.js', 'utf8'), au = readFileSync('engine/audio.js', 'utf8');
+  for (const w of ['hearth', 'hearthlow', 'murmur', 'stream', 'paddle', 'thud']) assert.ok(new RegExp(`case '${w}':`).test(sf), `sfxCue has '${w}'`);
+  assert.ok(/AU\.lastFloor/.test(sf), "the 'steps' cue follows the ground");
+  assert.ok(/export function bedLoopAt/.test(au), 'bedLoopAt: a bed at a place');
+  assert.ok(/bell_small/.test(au.match(/export function chapterChime[^\n]*/)[0]), 'the chapter chime uses the kit bell first');
+  assert.ok(/kind === 'card'/.test(au) && /snd\('card'\)/.test(readFileSync('engine/quiz.js', 'utf8')), 'a quiz answer plays a card sound');
+  assert.ok(/clipSound\(n, name\)/.test(readFileSync('engine/ambient.js', 'utf8')), 'ambient PickUp and Clap clips are heard');
+  for (const g of ['tacky', 'kemps-hill', 'golden-table']) assert.ok(!/\n  (hearth|murmur|stream|paddle): \(\) =>/.test(readFileSync(`games/${g}/src/director.js`, 'utf8')), `${g}: no private copy of a shared cue word`);
+  const ls = readFileSync('engine/look-sounds.js', 'utf8'); for (const n of ['static', 'morse', 'sky', 'book']) assert.ok(new RegExp(`\\n  ${n}: \\(\\)`).test(ls), `look sound ${n}`);
+  assert.ok(existsSync('tools/audio/balance-audit.mjs'), 'the balance audit tool exists');
+});
