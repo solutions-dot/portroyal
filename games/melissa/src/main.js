@@ -4,6 +4,7 @@ import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat 
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
+import { autoDoor } from '../../../engine/door.js';   /* a door opens when someone comes to it, and never swings through anyone (10 December 2026) */
 import { sfx } from '../../../engine/sfx.js';   /* the shared kit: doors, coins, the lights coming back (10 December 2026) */
 import { makeHelicopter, rotorSound } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -1158,6 +1159,7 @@ let stepT = 0, frameN = 0;
 function update(dt, now) {
   if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(hallSpeaker || talkWith), dt);   /* engine/talk-cam.js */
   const P = P_(); if (!P) return;
+  { const ds = P.group.userData.doors; if (ds && P.group.visible) { const who = [{ x: state.x, z: state.z }, ...P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z }))]; for (const d of ds) autoDoor(d, dt, who); } }
   if (DIR.on) { DIR.t += dt; if (DIR.t >= DIR.dur && DIR.resolve) { const r = DIR.resolve; DIR.resolve = null; r(true); } }
   if (state.started && !busy && !frozen && !DIR.on) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;

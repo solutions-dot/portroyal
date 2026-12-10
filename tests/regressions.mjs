@@ -513,3 +513,4 @@ test('hideCovered drops every triangle with a listed point, keeps the full shape
 });
 import './body-drawn.mjs';
 import './sfx.mjs';
+import './door-auto.mjs';

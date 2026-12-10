@@ -155,7 +155,10 @@ export function bedLoop(key, name, gain, tc = 0.5) {
     L.off = setTimeout(() => { if (AU.rec[key] === L) { L.stop(); AU.rec[key] = null; } }, (tc * 4 + 0.3) * 1000);
   }
 }
-function bedLayer(g, v, tc) { const R = BED_REC[g.bed]; if (R) bedLoop(g.bed, R[0], v * R[1], tc); }
+/* AU.crowdKind: a game names the recording under its crowd bed ('crowd_market' in a market, else the kit's 'crowd_walla'); switching fades the old one out (10 December 2026) */
+function bedLayer(g, v, tc) { const R = BED_REC[g.bed]; if (!R) return;
+  if (g.bed === 'crowd') { const nm = AU.crowdKind || R[0]; if (AU.crowdWas && AU.crowdWas !== nm) bedLoop('crowd:' + AU.crowdWas, AU.crowdWas, 0, tc); AU.crowdWas = nm; bedLoop('crowd:' + nm, nm, v * R[1], tc); return; }
+  bedLoop(g.bed, R[0], v * R[1], tc); }
 AU.onSfx = () => { for (const k of ['crowd', 'wind', 'sea']) { const g = AU.ch[k]; if (g && g.last) bedLayer(g, g.last, 0.8); } };   /* the kit arrived after the beds were set: start the layers now */
 export function tone(f0, f1, dur, type, vol, pan, delay = 0) { const c = AU.ctx, t0 = c.currentTime + 0.02 + delay, o = c.createOscillator(), g = c.createGain(), d = out(pan || 0); o.type = type; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + dur + 0.02); }

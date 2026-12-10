@@ -895,6 +895,7 @@ function audioTick(t) { if (!AU.ctx || !state.started || t < auNext) return; auN
   else if (p === 'yard') { wind = 0.09; sea = 0.08 * swell; birds = true; }
   if (shaking) { sea *= 0.4; surf = 0; crowd = 0; gulls = birds = false; }
   if (!$('card').hidden && $('ctitle').textContent === 'The End') { sea = surf = wind = room = crowd = 0; gulls = birds = fire = false; }   /* the closing screen is quiet (owner, 6 December 2026) */
+  AU.crowdKind = p === 'out' && NS.ready && state.z > 11 ? 'crowd_market' : null;   /* the market street hums as a marketplace, not a plain crowd (engine/audio.js crowdKind) */
   sea *= BED_SCALE; surf *= BED_SCALE; wind *= BED_SCALE; room *= BED_SCALE; crowd *= BED_SCALE;   /* the beds were too loud (owner, 6 December 2026): the game's own scale, as engine/audio.js allows */
   if (!$('dialogue').hidden) { const d = BED_RANGE.duck; sea *= d; surf *= d; wind *= d; room *= d; crowd *= d; }   /* every bed a little lower while someone talks */
   setG(AU.ch.sea, sea); setG(AU.ch.surf, surf); setG(AU.ch.wind, wind); setG(AU.ch.room, room);

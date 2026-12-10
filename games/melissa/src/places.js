@@ -408,7 +408,7 @@ export function buildRoom88(year = 88) {
   box(W, H, t, wm, 0, H / 2, -D / 2, g); box(t, H, D, wm, -W / 2, H / 2, 0, g); box(t, H, D, wm, W / 2, H / 2, 0, g);
   box(W / 2 - 0.55, H, t, wm, -(W / 4 + 0.275), H / 2, D / 2, g); box(W / 2 - 0.55, H, t, wm, (W / 4 + 0.275), H / 2, D / 2, g); box(1.1, H - 2.05, t, wm, 0, 2.05 + (H - 2.05) / 2, D / 2, g);   /* the doorway is in the middle of the front wall */
   const door = makeDoor({ w: 1.1, h: 2.05, kind: year === 51 ? 'louvre' : 'six', leaves: year === 51 ? 2 : 1, color: year === 51 ? 0x536952 : 0x71513a, frame: 0x68513d, recess: 0.04 });
-  door.position.z = D / 2 - t / 2; door.rotation.y = PI; g.add(door);
+  door.position.z = D / 2 - t / 2; door.rotation.y = PI; g.add(door); (g.userData.doors = g.userData.doors || []).push(door);   /* opens by itself (engine/door.js autoDoor) */
   for (const s of [-1, 1]) { const gb = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-D / 2, 0), new THREE.Vector2(D / 2, 0), new THREE.Vector2(0, 1.1)])), wm.clone(), s * (W / 2), H, 0, g); gb.rotation.y = -s * PI / 2; gb.material.side = THREE.DoubleSide; }
   const roof = roofOf(W, D, H, { rise: 1.1, rgb: [150, 140, 128], over: 0.25 }); g.add(roof); g.userData.roof = roof; roof.userData.noBatch = true;
   walls.push([-W / 2 - 0.1, -D / 2 - 0.2, W / 2 + 0.1, -D / 2 + 0.1], [-W / 2 - 0.1, -D / 2, -W / 2 + 0.1, D / 2], [W / 2 - 0.1, -D / 2, W / 2 + 0.1, D / 2], [-W / 2, D / 2 - 0.1, W / 2, D / 2 + 0.2]);
@@ -440,7 +440,7 @@ export function buildHall() {
   const doorWidth = 2, flank = (D - doorWidth) / 2;
   for (const side of [-1, 1]) box(t, 2.3, flank, wm, -W / 2, 1.15, side * (D - flank) / 2, g);
   const door = makeDoor({ w: doorWidth, h: 2.3, leaves: 2, kind: 'panel', color: 0x704f34, frame: 0x695541, handle: 'lever', recess: 0.05 });
-  door.position.x = -W / 2 + t / 2; door.rotation.y = PI / 2; g.add(door);
+  door.position.x = -W / 2 + t / 2; door.rotation.y = PI / 2; g.add(door); (g.userData.doors = g.userData.doors || []).push(door);
   walls.push([-W / 2 - 0.1, -D / 2 - 0.2, W / 2 + 0.2, -D / 2 + 0.1], [-W / 2 - 0.1, D / 2 - 0.1, W / 2 + 0.2, D / 2 + 0.2], [W / 2 - 0.1, -D / 2, W / 2 + 0.2, D / 2], [-W / 2 - 0.2, -D / 2, -W / 2 + 0.1, D / 2]);
   for (const s of [-1, 1]) { const gb = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-D / 2, 0), new THREE.Vector2(D / 2, 0), new THREE.Vector2(0, 1.5)])), wm.clone(), s * (W / 2), H, 0, g); gb.rotation.y = -s * PI / 2; gb.material.side = THREE.DoubleSide; }
   const roof = roofOf(W, D, H, { rise: 1.5, rgb: [140, 146, 150], over: 0.3 }); g.add(roof); g.userData.roof = roof; roof.userData.noBatch = true;

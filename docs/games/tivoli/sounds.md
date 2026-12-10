@@ -3,7 +3,7 @@
 Written 10 December 2026 from the code (nobody has listened to any of it). Format: `docs/games/_sounds-template.md`. Kit list: `node tools/audio/sfx-list.mjs`.
 Game doc: `docs/games/tivoli.md`. Tivoli is Mature 13+ and has its own rules: gunfire is shown at a distance, nobody is hit, no blood. This sheet adds no sound of anyone hurt.
 
-**Coverage (rows in the table below, 10 December 2026 after wiring):** engine 13 | kit 13 | code-made 5 | NOT WIRED 1 (hall claps) | MISSING 3 | n/a (nothing to hear) 3 | stand-ins: see "Stand-ins". The "Missing sounds" list also holds two code-made sounds (car, songbird) that a recorded clip would replace.
+**Coverage (rows in the table below, 10 December 2026 after wiring):** engine 13 | kit 13 | code-made 5 | engine 14 (hall claps now play through the engine's ambient `Clap` sound) | MISSING 3 | n/a (nothing to hear) 3 | stand-ins: see "Stand-ins". The "Missing sounds" list also holds two code-made sounds (car, songbird) that a recorded clip would replace.
 
 What the game does in code: `games/tivoli/src/sfx.js` (gunfire, runner steps, bark, birds, ring), `main.js:263-278` (`SOUNDSCAPE`, one set of beds per chapter, set by chapter number only),
 `fight.js` (the May 2010 street scene), `film.js` (three films: MOVING, FLAT, WATERFRONT). The three films now have a `sounds` list (and a `beds` table), played by `filmTick` in `film.js` through `sfxCue`, else `sfx`.
