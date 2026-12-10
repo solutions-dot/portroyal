@@ -55,11 +55,11 @@ export function wordsFor(file) {
 /* ---------- the look ---------- */
 const CSS = `
 .rw{display:inline-block}
-.rc-hide .rw:not(.on){opacity:0;transform:translateY(.42em) scale(.97);filter:blur(.14em)}
-.rc-hide .rt .rw:not(.on){transform:scale(1.55) translateY(-.12em);filter:blur(.22em);letter-spacing:.14em}
-.rc-hide .rw{transition:opacity .5s ease-out,transform .6s cubic-bezier(.18,.9,.22,1.15),filter .5s ease-out,letter-spacing .6s ease-out,color 1.3s ease-out,text-shadow 1.3s ease-out}
-.rc-hide .rw.now{color:#ffd978;text-shadow:0 0 .55em rgba(255,200,90,.75),0 0 1.4em rgba(255,170,60,.35);transition:opacity .5s ease-out,transform .6s cubic-bezier(.18,.9,.22,1.15),filter .5s ease-out,letter-spacing .6s ease-out,color .12s,text-shadow .12s}
-.rc-hide .rt .rw.now{text-shadow:0 0 .32em rgba(255,214,120,.95),0 0 .9em rgba(255,170,60,.55)}
+.rc-hide .rw:not(.on){opacity:0;transform:translateY(.18em);filter:blur(.05em)}
+.rc-hide .rt .rw:not(.on){transform:translateY(.1em) scale(1.06);filter:blur(.06em);letter-spacing:.03em}
+.rc-hide .rw{transition:opacity .5s ease-out,transform .6s cubic-bezier(.2,.8,.3,1),filter .5s ease-out,letter-spacing .6s ease-out,color 1.6s ease-out,text-shadow 1.6s ease-out}
+.rc-hide .rw.now{color:#f4e2b4;text-shadow:0 0 .4em rgba(255,200,90,.22);transition:opacity .5s ease-out,transform .6s cubic-bezier(.2,.8,.3,1),filter .5s ease-out,letter-spacing .6s ease-out,color .25s,text-shadow .25s}
+.rc-hide .rt .rw.now{text-shadow:0 0 .3em rgba(255,214,120,.3)}
 .rc-still .rw{transition:none}
 @media (prefers-reduced-motion:reduce){.rc-hide .rw:not(.on),.rc-hide .rt .rw:not(.on){transform:none;filter:none;letter-spacing:inherit}}
 /* the heading's rule draws once the heading is written */
@@ -69,7 +69,7 @@ const CSS = `
 .rc-hide .rt.rt-done::after{transform:scaleX(1)}
 /* a read card: big, fitted to the screen (fitCard sets --u, the body size in px), left-aligned, with a glow that follows the voice */
 html body :is(#card,#chcard,#aftercard,#readcard).rc{--u:26px}
-html body :is(#card,#chcard,#aftercard,#readcard).rc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(232,185,35,calc(.04 + var(--rc-voice,0) * .16)),transparent 70%)}
+html body :is(#card,#chcard,#aftercard,#readcard).rc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(232,185,35,calc(.03 + var(--rc-voice,0) * .05)),transparent 70%)}
 html body :is(#card,#chcard).rc :has(>:is(#cbtns,#chcardb)){width:min(88vw,62rem)!important;max-width:none!important;min-width:0!important;gap:calc(var(--u) * .75)!important}
 html body :is(#card,#chcard).rc :is(#ctitle,#chcardt),html body :is(#aftercard,#readcard).rc>h2{font-size:calc(var(--u) * 2.15)!important;line-height:1.02!important;text-align:left!important;max-width:none!important;margin:0!important;text-wrap:balance}
 html body :is(#card,#chcard).rc :is(#cbody,#chcardl){width:100%!important;min-width:0!important}
