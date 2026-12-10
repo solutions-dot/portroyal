@@ -230,4 +230,4 @@ function watchFades() {
   setTimeout(hook, 1500); setTimeout(hook, 5000);   /* a game that builds #fade late */
 }
 watchFades();
-watchCaptions({ FV: sharedVoice(), wordsFor, quick });   /* the film caption: one line at a time (engine/capline.js) */
+watchCaptions({ FV: { playing: () => sharedVoice().playing() }, wordsFor, quick });   /* the film caption: one line at a time (engine/capline.js) */

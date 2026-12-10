@@ -101,7 +101,7 @@ export function watchCaptions({ FV, wordsFor, quick = false } = {}) {
       },
     });
   }
-  addEventListener('resize', () => { for (const id of IDS) { const el = document.getElementById(id); if (el && el.__capRewrap) el.__capRewrap(); } });
+  if (typeof addEventListener === 'function') addEventListener('resize', () => { for (const id of IDS) { const el = document.getElementById(id); if (el && el.__capRewrap) el.__capRewrap(); } });
   const hook = () => { for (const id of IDS) { const el = document.getElementById(id); if (el) take(el); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
   setTimeout(hook, 1500); setTimeout(hook, 5000);   /* a game that builds its caption late */
