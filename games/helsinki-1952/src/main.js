@@ -374,9 +374,19 @@ function setBlocks(id, R, T) {
     BLOCKS.add(b);
   });
 }
+/* the scoreboard and the finish tape follow the race: the event name, a clock that runs with the film, and at the line the winner and the official time (Olympedia: Wint 46.2 in the 1948 final; Jamaica 3:03.9 by hand, a world record, in 1952). The clock between the start and the line is drawn at an even pace, not copied from split times. */
+const BOARD = { e1948a: ['400 M FINAL', 'WINT  JAMAICA', 46.2], e1948b: ['4 X 400 M RELAY', '', null], e1952: ['4 X 400 M RELAY', 'JAMAICA  WORLD RECORD', 183.9] };
+const clockText = (t) => (t >= 60 ? Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1) : '0:' + (t < 10 ? '0' : '') + t.toFixed(1));
+function boardAt(id, K) {
+  const P0 = PLACES[FILMS[id].place], B = BOARD[id]; if (!P0 || !B) return;
+  const done = K > 0.99, txt = !B[2] ? '' : clockText(done ? B[2] : B[2] * K), mid = done ? B[1] : B[0], key = mid + '|' + txt;
+  if (P0.board && P0.boardKey !== key) { P0.boardKey = key; P0.board.set(mid, txt); }
+  if (P0.tape) P0.tape.visible = !done || !B[2];   /* the winner breaks the tape */
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
   if (K < 0.001 && !BLOCKS) setBlocks(id, R, T);
+  boardAt(id, K);
   RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
@@ -387,7 +397,7 @@ function placeRace(id, K) {
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { stepsOn = false; clearBlocks(); RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.set('', '0:00.0'); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
@@ -507,7 +517,7 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims])
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!EAGER) loadLater();
-  if (DEV) window.__in = { RUNNERS, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (DEV) window.__in = { RUNNERS, boardAt, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; hideRunners(); audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }

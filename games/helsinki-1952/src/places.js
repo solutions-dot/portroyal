@@ -77,6 +77,16 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     const wood = solid(0x7a6a52, 0.9), tz = RI - 3.2, ty = 3.1;
     for (const [dx, dz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) box(0.09, ty, 0.09, T.fx + dx, ty / 2, tz + dz, wood);
     box(1.5, 0.08, 1.5, T.fx, ty + 0.04, tz, wood); box(0.5, 0.42, 0.7, T.fx, ty + 0.34, tz + 0.05, solid(0x2c2e30, 0.7)); box(0.2, 0.2, 0.3, T.fx, ty + 0.36, tz + 0.5, solid(0x111111, 0.4)); }
+  /* the finish tape: a thin white worsted tape across every lane between the posts, breast high; the game lifts it when the winner reaches it (src/main.js boardAt) */
+  { const tape = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, RO - RI + 0.74), new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.9 })); tape.position.set(T.fx, 1.22, (RI + RO) / 2 - 0.05); tape.userData.still = 'a taut finish tape'; g.add(tape); o._tape = tape; }
+  /* field events on the infield (general pictures): a long-jump runway and sand pit, and a shot-put and a discus circle */
+  { const sand = new THREE.MeshStandardMaterial({ color: 0xd8c898, roughness: 1 }), wood = solid(0xf1eee6, 0.8), run = solid(0x9a4a38, 1), conc = solid(0xa3a39c, 1), pz = -4.2;
+    box(28, 0.012, 1.22, -9, 0.022, pz, run);   /* the runway */
+    box(0.2, 0.014, 1.22, 5.9, 0.024, pz, wood);   /* the take-off board */
+    box(9, 0.02, 2.75, 10.5, 0.02, pz, sand);   /* the pit */
+    for (const [w, d, x, z] of [[9.2, 0.1, 10.5, pz - 1.42], [9.2, 0.1, 10.5, pz + 1.42], [0.1, 2.95, 6, pz], [0.1, 2.95, 15, pz]]) box(w, 0.05, d, x, 0.025, z, wood);   /* the pit's edge boards */
+    for (const [r, x, z] of [[1.0675, -19, 4.4], [1.25, -12.5, 4.4]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 28), conc); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.022, z); d.receiveShadow = true; g.add(d);
+      const rg = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.06, 28), wood); rg.rotation.x = -Math.PI / 2; rg.position.set(x, 0.026, z); g.add(rg); } }
   /* worn lanes: the inner two lanes are a little darker and scuffed, and the line itself is trodden (soft, low contrast) */
   { const wear = canvasTex(256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 120; i++) { c.fillStyle = `rgba(48,20,12,${0.05 + Math.random() * 0.09})`; c.fillRect(Math.random() * w, Math.random() * h, 8 + Math.random() * 60, 1 + Math.random() * 2); } c.fillStyle = 'rgba(40,16,10,0.10)'; c.fillRect(0, 0, w, h); });
     if (wear.image) { wear.wrapS = wear.wrapT = THREE.RepeatWrapping; wear.repeat.set(3, 1); }
@@ -95,8 +105,12 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   /* the scoreboard at the west end, on two posts behind the end stand: the place and year, and a clock stopped at the start (nothing is claimed about the real boards) */
   if (o.board) {
     const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, bx = -(HX + RO + 1.3 + STEPS * ROW + 0.5), top = STEPS * RISE;
-    const tex = canvasTex(1024, 320, (c, w, h) => { c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = '#f4f1e8'; c.textAlign = 'center'; c.font = 'bold 92px Georgia, serif'; c.fillText(o.board, w / 2, 130); c.fillStyle = '#ffc94a'; c.font = 'bold 110px "Courier New", monospace'; c.fillText('0:00.0', w / 2, 255); });
-    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), solid(0x15181c, 0.8)]);
+    /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race */
+    const drawBoard = (c, w, h, top, mid, big) => { c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
+      c.fillStyle = '#f4f1e8'; c.font = 'bold 70px Georgia, serif'; c.fillText(top, w / 2, 100); c.fillStyle = '#d9d4c4'; c.font = 'bold 54px Georgia, serif'; c.fillText(mid, w / 2, 172); c.fillStyle = '#ffc94a'; c.font = 'bold 104px "Courier New", monospace'; c.fillText(big, w / 2, 280); };
+    const tex = canvasTex(1024, 320, (c, w, h) => drawBoard(c, w, h, o.board, '', '0:00.0'));
+    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, 320, o.board, mid, big); tex.needsUpdate = true; } };
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8)]);
     bd.position.set(bx, top + 4.6, 0); bd.castShadow = true; g.add(bd);
     for (const z of [-4.5, 4.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx - 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
   }
@@ -141,7 +155,7 @@ export function bowl(root, o) {
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
   const crowdOf = crowd;
   const extra = o.extras ? o.extras(g, k, { HX, RI, RO, off, back: HX + RO + 1.3 + STEPS * ROW, rngOf }) || {} : {};
-  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, fans, staff: o._staff, ...extra });
+  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, fans, staff: o._staff, board: o._board, tape: o._tape, ...extra });
 }
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
