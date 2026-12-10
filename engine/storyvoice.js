@@ -3,7 +3,7 @@
 
      const SV = createStoryVoice();            fetches voices/index.json once and decodes the clips ahead
      SV.line(who, text, isMe)                  a character's recorded line (key "who|text"); the player's own line, or no clip, stops the voice
-     SV.card(title, paragraphs)                a card is read as one clip: its title, then its paragraphs
+     SV.card(title, paragraphs)                a card is read as one clip: its title, then its paragraphs; its words are made large and written in as they are spoken (engine/readcard.js)
      SV.stop()                                 a button press, closing, leaving
      SV.busy()                                 a clip is speaking now (the gesture of the line lasts as long as this)
      SV.look                                   { speak, voiceBusy } for createLookShot (engine/lookshot.js): each look line is read, and the next waits for it
@@ -16,6 +16,7 @@
    Clips are made from tools/audio/card-text.mjs (cards and looks) and tools/audio/<game>-cast.mjs (characters). tests/story-voice.mjs checks every game uses this. */
 import { createNarrator } from './narrator.js';
 import { sharedVoice } from './filmvoice.js';
+import { dressCard } from './readcard.js';   /* a read card is large and its words are written as they are spoken (engine/readcard.js) */
 import './device.js';   /* every game gets the phone zoom guard and the touch or keys words */
 
 let current = null;
@@ -39,12 +40,12 @@ export function createStoryVoice(opts) {
     card(title, paragraphs) {
       /* a chapter's end is a bell, not a voice (owner, 29 November 2026: "dont let it say \"Chapter finished\" in voice.. make it just make a sound of a
          bell for all transitions"). The card's words still show on screen. */
-      if (/\bis finished!?\s*$/i.test(norm(title))) { narrator.stop(); return; }   /* the bell has already rung (engine/chapter-end.js chapterChime) */   /* "Chapter 3 is finished!", and Port Royal's "\u201cThe quay\u201d is finished!" */
+      if (/\bis finished!?\s*$/i.test(norm(title))) { narrator.stop(); dressCard(title, { read: false }); return; }   /* the bell has already rung (engine/chapter-end.js chapterChime) */   /* "Chapter 3 is finished!", and Port Royal's "\u201cThe quay\u201d is finished!" */
       /* the What happened card after a skipped scene is read silently (owner, 29 November 2026: "the What happened cards can be silent. If they wanted
          to hear what happened, they would have let the cinematic play"). Its words show on screen as usual. */
-      if (norm(title) === 'What happened') { narrator.stop(); return; }
+      if (norm(title) === 'What happened') { narrator.stop(); dressCard(title, { read: false }); return; }
       const text = title + '. ' + paragraphs.join(' ');
-      seen('card', text); narrator.speak(text);
+      seen('card', text); narrator.speak(text); dressCard(title, { read: true });   /* big words, each written as the voice says it */
     },
     stop() { narrator.stop(); },
     busy: () => sharedVoice().active(),   /* a line's clip (or the breath after it) is playing: engine/gesture.js createLineCast ends the gesture with it */

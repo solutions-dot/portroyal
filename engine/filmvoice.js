@@ -42,11 +42,11 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
   /* a caption's clip: its third field, or <film>-<second> (a dot in the second becomes an underscore) */
   const stemOf = (c, film) => c[2] || (film ? film + '-' + String(c[0]).replace('.', '_') : null);
   const path = (stem) => dir + prefix + stem + '.mp3';
-  function load(stem, direct) {
+  function load(stem, direct, low) {
     const p = direct ? stem : path(stem);
     if (!clips.has(p)) {
       if (!AU.ctx) return Promise.resolve(null);
-      clips.set(p, fetch(p).then((r) => { if (!r.ok) throw new Error('clip unavailable'); return r.arrayBuffer(); }).then((b) => AU.ctx.decodeAudioData(b)).catch(() => null));
+      clips.set(p, fetch(p, low ? { priority: 'low' } : undefined).then((r) => { if (!r.ok) throw new Error('clip unavailable'); return r.arrayBuffer(); }).then((b) => AU.ctx.decodeAudioData(b)).catch(() => null));
     }
     return clips.get(p);
   }
@@ -127,7 +127,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     },
     play(stem, elapsed = () => 0) { play(stem, elapsed); duck(); },   // a named clip at once (e.g. an ending), on the voice channel
     preloadClip(stem) { if (AU.ctx) load(stem); },
-    preloadLine(file) { if (AU.ctx) load('./' + file, true); },
+    preloadLine(file) { if (AU.ctx) load('./' + file, true, true); },   /* ahead of need, at low priority, so the clip a line needs now is never queued behind the rest */
     stopVoice,
     stopScore,
     stop() { stopVoice(); stopScore(); },

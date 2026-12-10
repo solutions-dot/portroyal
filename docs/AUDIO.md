@@ -164,6 +164,18 @@ Voices recorded on a PC microphone (the saved "woman (middle aged)", "young chil
 - **Look scenes read over their own voice (fixed 28 November 2026, every game):** in `engine/lookshot.js` the line clock was held exactly on the next line's start, so `floor()` started the next line while the last was still speaking; it is now held just short of it. Each look line now speaks in full, then the 0.6 s channel pause and a 0.5 s breath (`BREATH`), about 1.1 s of quiet, then the next line. Measured in Xaymaca's lookout with `window.__FV.active()` (dev). The title intros were found to be fine and are the original recordings; the earlier pause edits to them were undone.
 - **28 November 2026:** the title intros were checked with a speech-to-text pass (Whisper word times) and are the original recordings: the owner confirmed they were fine. Xaymaca's two calabash lines were recorded in the Narrator voice and balanced to -19 LUFS. A speech-to-text pass is available for checks: `python3 -m venv` with `faster-whisper` (base.en), audio decoded with ffmpeg to 16 kHz mono first.
 
+## Word times (10 December 2026)
+
+Every Narrator clip (a card, a look line, a caption: keys with no "who|") has its words timed in `games/<game>/site/voices/words.json`, so a read card writes each word as it is spoken (`engine/readcard.js`, `docs/ENGINE.md`). Make or refresh them after any new or changed clips:
+
+```bash
+VOSK_PYTHON=<python with vosk> VOSK_MODEL=<vosk-model-small-en-us-0.15 folder> node tools/audio/word-times.mjs <game>     # or --every; --all remakes every entry; --check lists clips with none
+```
+
+The set-up is the same as the lip tracks (below). The key is turned into what is really said (`speakText`: numbers as words, "Mr" as "Mister", hard names respelled), Vosk finds when each spoken word is said, and each on-screen word takes the time of the words it became ("1694" is four spoken words, one on-screen word). A name Vosk does not know (Kwasi) is placed where speech resumes after the pause (the clip's own loudness). Made for all 26 voiced games on 10 December 2026. Without Vosk the words are spread along the clip by letters, which is not exact.
+
+**Clips are decoded ahead (10 December 2026).** `narrator.preload()` ran when the game was built, before the first tap made the audio context, so it did nothing and no clip was ever ready: the first line any character spoke was fetched and decoded after it was on screen, and came late or was cut off by the next tap (owner: "we dont hear the lines of the first character", "the first line of a character, no audio, in more than one game"). It now waits for the context and fetches the clips three at a time at low priority (`engine/narrator.js`, `preloadLine` in `engine/filmvoice.js`).
+
 ## Lip tracks (29 November 2026)
 
 Every recorded character line has a lip track in `voices/lips.json`: the mouth shape for each moment of the clip, which `engine/face.js` plays at the clip's own clock (`docs/TALKING_FACES.md`). Narrator clips have none. Make or refresh them after recording new lines:

@@ -8,6 +8,7 @@
      N.preload()                      // decode every clip ahead (call when a chapter starts)
    Clips are made by tools/audio/voice-lines.mjs from the game's own text; see docs/AUDIO.md. */
 import { sharedVoice } from './filmvoice.js';
+import { AU } from './audio.js';
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 export function createNarrator({ dir = './voices/' } = {}) {
   const FV = sharedVoice();
@@ -38,6 +39,16 @@ export function createNarrator({ dir = './voices/' } = {}) {
     after(ms, fn) { const g = ++gen; setTimeout(function tick() { if (g !== gen) return; if (FV.active()) setTimeout(tick, 150); else setTimeout(() => { if (g === gen) fn(); }, 250); }, ms); },
     bed(name) { FV.syncScore(name, () => 0); },   /* a quiet sound bed such as a gramophone's hiss (owner rule 16) */
     endBed() { FV.stopScore(); },
-    preload() { ready.then((m) => { for (const f of Object.values(m)) FV.preloadLine('voices/' + f); }); },
+    /* decode every clip ahead. The audio context only exists after the first tap, and the game is built before it, so asking at once did nothing: no clip was ever
+       ready and the first line a character spoke was fetched and decoded after it was already on screen, so it came late or was cut off by the next tap (owner,
+       10 December 2026: "we dont hear the lines of the first character"). So wait for the context, then fetch a few at a time. */
+    preload() {
+      ready.then((m) => {
+        const files = [...new Set(Object.values(m))]; let i = 0;
+        const next = () => { if (i >= files.length) return; FV.preloadLine('voices/' + files[i++]); };
+        const go = () => { if (!AU.ctx) { setTimeout(go, 400); return; } const step = () => { for (let k = 0; k < 3; k++) next(); if (i < files.length) setTimeout(step, 300); }; step(); };
+        go();
+      });
+    },
   };
 }
