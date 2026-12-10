@@ -107,7 +107,7 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, top = STEPS * RISE;
     /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race.
        Three looks, each from what is known of that board: 'lamps' is Helsinki 1952, "a chemically blackened copper plate" with 7,000 lamps showing white letters (1952 Report, p.67 to 68); 'panel' is Wembley 1948, a scaffold frame with big white numerals on dark panels and no clock (1948 Report, p.51); 'led' is Kingston today, amber light dots. */
-    const style = o.boardStyle || 'panel', es = style === 'panel' ? 1 : -1, bx = es * (HX + RO + 1.3 + STEPS * ROW + 0.5), BW = style === 'lamps' ? 12 : 11.5, BH = style === 'lamps' ? 5.5 : 3.6, CW = 128, CH = Math.round(CW * BH / BW), TH = Math.round(1024 * BH / BW), LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
+    const style = o.boardStyle || 'panel', es = style === 'panel' ? 1 : -1, bx = es * (HX + RO + 1.3 + STEPS * ROW + 0.5), BW = style === 'lamps' ? 12 : 11.5, BH = style === 'lamps' ? 5.5 : 3.6, CW = 96, TEXW = style === 'panel' ? 1024 : 768, CH = Math.round(CW * BH / BW), TH = Math.round(TEXW * BH / BW),   /* a representation: about 4,200 lamps, not the Report's 7,000, so the redraw stays cheap on a phone */ LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
     const drawBoard = (c, w, h, top, mid, big) => {
       if (style === 'panel') {
         c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
@@ -116,20 +116,19 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
       /* a lamp matrix: the words are set small, then every lamp is lit or left dark (a dark bulb is faintly visible, a lit one glows) */
       const cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
       mc.fillStyle = '#000'; mc.fillRect(0, 0, CW, CH); mc.fillStyle = '#fff'; mc.textAlign = 'center'; mc.textBaseline = 'alphabetic';
-      mc.font = 'bold ' + Math.min(0.25 * CH, 12) + 'px Arial, sans-serif'; mc.fillText(top, CW / 2, 0.275 * CH); mc.font = 'bold ' + Math.min(0.175 * CH, 8) + 'px Arial, sans-serif'; mc.fillText(mid, CW / 2, 0.525 * CH); mc.font = 'bold ' + Math.min(0.375 * CH, 20) + 'px "Courier New", monospace'; mc.fillText(big, CW / 2, 0.925 * CH);
+      mc.font = 'bold ' + Math.min(0.25 * CH, 12) + 'px Arial, sans-serif'; mc.fillText(top, CW / 2, 0.275 * CH); mc.font = 'bold ' + Math.min(0.175 * CH, 7) + 'px Arial, sans-serif'; mc.fillText(mid, CW / 2, 0.525 * CH); mc.font = 'bold ' + Math.min(0.375 * CH, 20) + 'px "Courier New", monospace'; mc.fillText(big, CW / 2, 0.925 * CH);
       const px = mc.getImageData(0, 0, CW, CH).data;
       c.fillStyle = style === 'lamps' ? '#1c1814' : '#0c0c0e'; c.fillRect(0, 0, w, h);
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
         const on = px[(y * CW + x) * 4] > 110, cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+        if (on) { c.fillStyle = 'rgba(255,236,190,0.2)'; c.beginPath(); c.arc(cx, cy, cell * 0.78, 0, 6.2832); c.fill(); }   /* a cheap halo, no blur */
         c.beginPath(); c.arc(cx, cy, cell * (on ? 0.4 : 0.3), 0, 6.2832);
-        if (on) { c.shadowColor = LAMP; c.shadowBlur = 7; c.fillStyle = LAMP; } else { c.shadowBlur = 0; c.fillStyle = style === 'lamps' ? 'rgba(120,105,86,0.28)' : 'rgba(110,80,40,0.22)'; }
-        c.fill();
+        c.fillStyle = on ? LAMP : (style === 'lamps' ? 'rgba(120,105,86,0.28)' : 'rgba(110,80,40,0.22)'); c.fill();
       }
-      c.shadowBlur = 0;
     };
     const lit = style !== 'panel', blank = style === 'panel' ? '' : '0:00.0';
-    const tex = canvasTex(1024, TH, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
-    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, TH, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
+    const tex = canvasTex(TEXW, TH, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
+    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), TEXW, TH, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
     const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, BH, BW), [0, 1, 2, 3, 4, 5].map((f) => (f === (es < 0 ? 0 : 1) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }) : solid(0x15181c, 0.8))));
     bd.position.set(bx, top + 2.8 + BH / 2, 0); bd.castShadow = true; g.add(bd);
     for (const z of [-(BW / 2 - 1.2), BW / 2 - 1.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx + es * 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
