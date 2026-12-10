@@ -358,6 +358,12 @@ Page: https://archive.org/details/GOLD_TAPE_35_Gun_Shots. Licence: CC0 1.0.
 - `G35-05-Fast Gun Shots.mp3`, used for burst
 - `G35-02-Pistol Shots.mp3`, used for pistol
 
+## GOLD_TAPE_39_Miscellaneous (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_39_Miscellaneous. Licence: CC0 1.0.
+
+- `G39-17-Flashbulb.mp3`, used for flashbulb
+
 ## GOLD_TAPE_40_Motors (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 
 Page: https://archive.org/details/GOLD_TAPE_40_Motors. Licence: CC0 1.0.

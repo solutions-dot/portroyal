@@ -71,6 +71,27 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   }
   /* the relay exchange zone: a yellow mark 10 m either side of the finish line, across the whole track (a general picture) */
   if (o.zone) for (const dx of [-10, 10]) box(0.1, 0.012, RO - RI, T.fx + dx, 0.02, (RI + RO) / 2, solid(0xe8c64a, 0.9));
+  /* the finish: two white posts with a dark band at each end of the line, and a photo-finish camera tower on the infield opposite the finish (the 1952 Report, p.58, names "a camera tower opposite the finish": its shape here is a stand-in) */
+  { const post = solid(0xf4f1e8, 0.7), band = solid(0x1c1c1c, 0.8);
+    for (const z of [RI - 0.45, RO + 0.35]) { box(0.1, 1.6, 0.1, T.fx, 0.8, z, post); box(0.11, 0.3, 0.11, T.fx, 1.25, z, band); }
+    const wood = solid(0x7a6a52, 0.9), tz = RI - 3.2, ty = 3.1;
+    for (const [dx, dz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) box(0.09, ty, 0.09, T.fx + dx, ty / 2, tz + dz, wood);
+    box(1.5, 0.08, 1.5, T.fx, ty + 0.04, tz, wood); box(0.5, 0.42, 0.7, T.fx, ty + 0.34, tz + 0.05, solid(0x2c2e30, 0.7)); box(0.2, 0.2, 0.3, T.fx, ty + 0.36, tz + 0.5, solid(0x111111, 0.4)); }
+  /* worn lanes: the inner two lanes are a little darker and scuffed, and the line itself is trodden (soft, low contrast) */
+  { const wear = canvasTex(256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 120; i++) { c.fillStyle = `rgba(48,20,12,${0.05 + Math.random() * 0.09})`; c.fillRect(Math.random() * w, Math.random() * h, 8 + Math.random() * 60, 1 + Math.random() * 2); } c.fillStyle = 'rgba(40,16,10,0.10)'; c.fillRect(0, 0, w, h); });
+    if (wear.image) { wear.wrapS = wear.wrapT = THREE.RepeatWrapping; wear.repeat.set(3, 1); }
+    const wr = groundShape(stadiumShape(HX, RI + 3.3), stadiumShape(HX, RI + 0.16), new THREE.MeshStandardMaterial({ map: wear, transparent: true, depthWrite: false, roughness: 1 }), 0.013); wr.userData.still = 'wear painted on the track'; g.add(wr);
+    box(0.5, 0.012, RO - RI, T.fx - 0.4, 0.0215, (RI + RO) / 2, new THREE.MeshStandardMaterial({ color: 0x3a1a10, transparent: true, opacity: 0.14, depthWrite: false })).userData.still = 'a trodden patch'; }
+  /* hurdles stored upright in a row on the infield, ready for the next race (a plain wooden hurdle: two uprights, a foot bar each and a white top plank) */
+  if (o.hurdles) { const wood = solid(0x6a5a44, 0.9), pl = solid(0xf1eee6, 0.7);
+    for (let i = 0; i < 6; i++) { const hx = -15 + i * 1.7, hz = RI - 1.9; const h = new THREE.Group(); h.position.set(hx, 0, hz); h.rotation.y = 0.04 * (i % 3 - 1); g.add(h);
+      for (const dz of [-0.55, 0.55]) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), wood); u.position.set(0, 0.475, dz); h.add(u); const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.04), wood); f.position.set(0, 0.018, dz); h.add(f); }
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 1.3), pl); top.position.set(0, 0.9, 0); h.add(top); } }
+  /* the tunnel the teams come out of, at the west end: a dark opening in a white frame with a low roof slab (a general picture) */
+  if (o.tunnel) { const tx = -(HX + RO + 1.3) + 0.4, fr = solid(0xf4f1e8, 0.8);
+    box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
+  /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
+  o._staff = [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [3.8, 0, RI - 1.3, 0, 'official'], [-1.4, 0, RI - 1.3, 0, 'official'], [8.6, 0, RI - 1.3, 0, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
   /* the scoreboard at the west end, on two posts behind the end stand: the place and year, and a clock stopped at the start (nothing is claimed about the real boards) */
   if (o.board) {
     const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, bx = -(HX + RO + 1.3 + STEPS * ROW + 0.5), top = STEPS * RISE;
@@ -120,11 +141,11 @@ export function bowl(root, o) {
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
   const crowdOf = crowd;
   const extra = o.extras ? o.extras(g, k, { HX, RI, RO, off, back: HX + RO + 1.3 + STEPS * ROW, rngOf }) || {} : {};
-  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, fans, ...extra });
+  return finish(g, k.WALLS, { x0: -(HX + RO - 2), x1: HX + RO - 2, z0: -(RO - 0.8), z1: RO - 0.8 }, o.start || [-HX - 4, RI + 3], { crowd: crowdOf, fans, staff: o._staff, ...extra });
 }
 
 /* ---- Wembley, 5 August 1948: a grey, wet day; a black cinder track; the twin towers ---- */
-export const buildWembley = (root) => bowl(root, { zone: true, board: 'LONDON 1948', seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40], rough: 0.42 },
+export const buildWembley = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'LONDON 1948', seed: 48, HX: 28, RI: 11, RO: 18.5, outside: 0x3a3a3c, outsideRGB: [70, 70, 72], grass: [62, 104, 56], track: { kind: 'gravel', rgb: [46, 42, 40], rough: 0.42 },
   stand: { col: 0xb7b3a9, steps: 13, rise: 0.52, mainSteps: 14 }, crowd: { cols: [0x4c4c58, 0x5a5a66, 0x6e6e7a, 0x7c7468, 0x5c626c, 0x8a8a92, 0x3a3f4a, 0x5a4a40, 0xcfc8b8, 0xb8b0a0, 0x9aa8b6, 0x6a5a48, 0xd8d4ca, 0x7a8a9a], fill: 0.97, caps: 0.4, cheer: 0.1, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xb98a68], hair: [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0xa8a8a4, 0xc8c8c4] }, sideLen: 100, endLen: 34,
   extras(g, k, { back }) {   /* the two towers at the east end, with the arch between them: the shape everyone knows (photographs still to be read) */
     const sand = buildingMat('render', { tint: 0xc8bba2 }), ex = back + 5;
@@ -135,7 +156,7 @@ export const buildWembley = (root) => bowl(root, { zone: true, board: 'LONDON 19
   } });
 
 /* ---- Helsinki Olympic Stadium, 27 July 1952: a low white bowl and a tall slim tower (72.71 m in life; 1:1 here) ---- */
-export const buildHelsinki = (root) => bowl(root, { zone: true, board: 'HELSINKI 1952', seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
+export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true, zone: true, board: 'HELSINKI 1952', seed: 52, HX: 27, RI: 11, RO: 18, outside: 0x6a6a64, outsideRGB: [150, 146, 134], grass: [86, 138, 70], track: { kind: 'dirt', rgb: [150, 70, 52] },
   stand: { col: 0xf1eee6, steps: 11, rise: 0.46, mainSteps: 12 }, crowd: { cols: [0xe9e4d6, 0xd9cfae, 0x7a8aa0, 0xb9564a, 0x4d6a8a, 0xf0efe8], fill: 0.97, caps: 0.05, cheer: 0.2, skins: [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e, 0xefcfb0], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0x3a281a, 0xa8a8a4, 0xe0d0a0] }, sideLen: 96, endLen: 32,
   extras(g, k, { RO, off, back }) {
     const white = buildingMat('render', { tint: 0xf4f1ea }), tx = back + 6;
@@ -151,7 +172,7 @@ export const buildHelsinki = (root) => bowl(root, { zone: true, board: 'HELSINKI
   } });
 
 /* ---- the National Stadium, Kingston, in daylight today: green, black and gold, a Champs crowd ---- */
-export const buildKingston = (root) => bowl(root, { board: 'KINGSTON', seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
+export const buildKingston = (root) => bowl(root, { hurdles: true, tunnel: true, board: 'KINGSTON', seed: 62, HX: 26, RI: 11, RO: 18, outside: 0x4a4a46, outsideRGB: [120, 116, 104], grass: [60, 150, 60], track: { kind: 'dirt', rgb: [176, 78, 56] },
   stand: { col: 0xd7d2c3, steps: 12, rise: 0.5 }, crowd: { cols: [0x1b9a3a, 0xfed100, 0x1a1a1a, 0xffffff, 0x2a8a4a, 0xf0b23a, 0xc2412a], fill: 0.97, cheer: 0.3, skins: [0x8a5a3c, 0x6a4430, 0xa06a48, 0x5a3a28, 0xb98a68, 0x7a4e34], hair: [0x15110e, 0x15110e, 0x241810, 0x3a281a] },
   extras(g, k, { RO }) {   /* flags of the day, and a flag staff on the field; the real stadium's drawings are still to be read (docs/games/independence.md) */
     const flags = [];

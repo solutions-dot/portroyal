@@ -2,7 +2,7 @@
    A flash is a tiny white pop in the stands: it comes up in a few hundredths of a second and fades in about a fifth of a second. They are scattered, small and rare on purpose:
    - at most MAX_PER_SECOND pops a second in all, never a full-screen flash, so it is safe for people who are sensitive to flashing light (the WCAG limit is three a second);
    - none at all when the device asks for reduced motion.
-   A film lists them like its other effects: fx: [[seconds, 'flash', { n: 10, ms: 3000 }]] (src/main.js passes the name on to burst()). The sound of a shutter is not in the effects kit; the crowd bed covers it (docs/AUDIO.md lists it as missing). */
+   A film lists them like its other effects: fx: [[seconds, 'flash', { n: 10, ms: 3000 }]] (src/main.js passes the name on to burst()). The sound of a flashbulb is the kit's `flashbulb` clip (the Gold Tape recording, CC0): pass `onPop` and play it there, so every pop that shows also pops (docs/AUDIO.md lists it as missing). */
 
 export const MAX_PER_SECOND = 3;
 
@@ -17,7 +17,7 @@ export function planFlashes(n, ms, rng = Math.random) {
   return times.filter((t) => t <= ms);
 }
 
-export function createFlashes({ root, zone = { x0: 0.05, x1: 0.95, y0: 0.22, y1: 0.6 } } = {}) {
+export function createFlashes({ root, zone = { x0: 0.05, x1: 0.95, y0: 0.22, y1: 0.6 }, onPop } = {}) {
   if (typeof document === 'undefined') return { burst() {}, stop() {} };
   const host = root || document.body;
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +29,7 @@ export function createFlashes({ root, zone = { x0: 0.05, x1: 0.95, y0: 0.22, y1:
     host.appendChild(layer); return layer;
   };
   function pop() {
+    if (onPop) { try { onPop(); } catch (e) { /* a missing sound never stops the film */ } }
     const L = ensure(), d = document.createElement('div'), s = 7 + Math.random() * 9;
     d.style.cssText = `position:absolute;left:${(zone.x0 + Math.random() * (zone.x1 - zone.x0)) * 100}%;top:${(zone.y0 + Math.random() * (zone.y1 - zone.y0)) * 100}%;width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff 25%,rgba(255,250,225,.55) 55%,rgba(255,250,225,0) 100%);box-shadow:0 0 ${s * 1.6}px ${s * 0.5}px rgba(255,250,225,.55);opacity:0;transition:opacity .04s ease-out`;
     L.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '1'; timers.push(setTimeout(() => { d.style.transition = 'opacity .18s ease-in'; d.style.opacity = '0'; }, 50)); });

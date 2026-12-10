@@ -49,8 +49,11 @@ What the game does today, in short:
 - **A chalk line drawn on earth**: search "chalk drawing line", "chalk on blackboard short", CC0, 1 s. Today the chalk look plays a code-made scrape.
 - **A trowel or a small spade in cinders or gravel**: search "trowel dig gravel", "shovel gravel short", CC0, 1 to 2 s. Today the start-hole look plays a code-made thump.
 - **A flag flapping in a strong breeze**: search "flag flapping wind", CC0, a 4 to 6 s loop. Used at the stadium rim and the village.
-- **A press-camera shutter and flashbulb pop** (10 December 2026): search "camera shutter flash vintage", "press camera flashbulb", CC0, 0.2 s. The camera flashes (`engine/camflash.js`) are silent today; a small crowd murmur from the stand carries them.
 - **A baton passed into a hand at a run**: search "relay baton hand off", "slap hand wood", CC0, 0.3 s. Low priority: a soft slap is enough. Today the exchanges play the kit's `clink` as a stand-in (10 December 2026), and the footsteps are now timed to each runner's pace (a footfall each 4.2 m of lap, louder when the camera is close).
+
+## Added to the kit for this game (10 December 2026)
+
+- **`flashbulb`** (4 variants): the CC0 Gold Tape recording "G39-17-Flashbulb" (archive.org, GOLD_TAPE_39_Miscellaneous), a period press flashbulb. `engine/camflash.js` plays it for every pop through `onPop`, so each flash that shows also pops (volume 0.5). The kit was rebuilt with `tools/audio/make-sfx.mjs`; the one source the build could not fetch (the Wikimedia bugle, rate limited) was taken from the kit's own `last_post` clip, so every other clip is unchanged.
 
 ## Stand-ins (the kit has something close, but not the real thing)
 

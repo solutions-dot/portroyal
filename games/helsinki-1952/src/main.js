@@ -30,7 +30,7 @@ import { renderFramed } from '../../../engine/cine.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, auditCloth, auditWalk, auditHeldClip } from '../../../engine/audit.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { flowTest } from '../../../engine/story.js';
 import { sharedVoice } from '../../../engine/filmvoice.js';
@@ -106,6 +106,17 @@ function addFans(P0, pl) {
     if (LITE && i % 3) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
     const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
     let clip = FAN_CLIPS[(i * 5) % FAN_CLIPS.length]; if (clip === 'Clap' && NO_CLAP.test(base)) clip = 'Cheer'; const ctl = animate(m, clip); ctl.mx.update((i * 0.37) % 1.7);   /* each on his own beat */
+  });
+  /* officials on the infield and press photographers at the rail near the finish: the same real bodies, standing; a photographer holds a plate camera with a flash reflector at the chest */
+  (P0.staff || []).forEach((st, i) => {
+    if (LITE && i % 2) return; const men = names.filter((n) => /m\d?$/.test(n) && !NO_CLAP.test(n)), base = men[(i * 3 + 1) % men.length] || names[0], g = BY[base + FAN_TIER]; if (!g) return;   /* the press and officials of 1948 and 1952 were men */
+    const m = makeBody(cloneBody(g.scene)); m.position.set(st[0], st[1], st[2]); m.rotation.y = st[3]; m.scale.setScalar(0.98 + ((i * 29) % 7) * 0.01); P0.group.add(m);
+    const ctl = animate(m, st[4] === 'photo' ? 'Idle' : 'IdleM'); ctl.mx.update((i * 0.41) % 1.5);
+    if (st[4] === 'photo') {
+      const cam = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), lens = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.3, metalness: 0.6 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.12), dark), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.12, 10), lens), refl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.03, 0.06, 12), lens);
+      tube.rotation.x = Math.PI / 2; tube.position.z = 0.11; refl.rotation.z = Math.PI / 2; refl.position.set(0.17, 0, 0.02); cam.add(body, tube, refl); cam.position.set(0, 1.28, 0.3); m.add(cam);
+    }
   });
 }
 function ensure(pl) {
@@ -349,8 +360,23 @@ function stepFeet(id, T, q, p, pt) {
   camera.getWorldDirection(_fwd); const pan = Math.max(-0.85, Math.min(0.85, (dx * -_fwd.z + dz * _fwd.x) / (d || 1)));
   sfx(F.foot, { vol: Math.max(0.05, Math.min(0.4, 2.0 / (d + 3))), pan, jitter: 0.12 });
 }
+/* starting blocks (introduced for the 1948 Games: Wikipedia, Olympedia's race pages do not describe them, so a plain pair of angled pads on a plate is a stand-in) behind each runner who starts the race: all four in the 400 m final, the first leg of a relay */
+let BLOCKS = null;
+function clearBlocks() { if (BLOCKS) { scene.remove(BLOCKS); BLOCKS = null; } }
+function setBlocks(id, R, T) {
+  clearBlocks(); if (!/^e19/.test(id)) return;
+  BLOCKS = new THREE.Group(); scene.add(BLOCKS);
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6, metalness: 0.3 }), pad = new THREE.MeshStandardMaterial({ color: 0x8a8d92, roughness: 0.5, metalness: 0.5 });
+  R.runners.forEach((r, i) => {
+    if (id !== 'e1948a' && i % 4) return; const { pt } = runnerPoint(R, T, r, 0), b = new THREE.Group(); b.position.set(pt.x, 0.015, pt.z); b.rotation.y = pt.yaw;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.7), dark); plate.position.set(0, 0.005, -0.7); b.add(plate);
+    for (const dz of [-0.5, -0.88]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.04), pad); w.position.set(0, 0.06, dz); w.rotation.x = -0.75; b.add(w); }
+    BLOCKS.add(b);
+  });
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
+  if (K < 0.001 && !BLOCKS) setBlocks(id, R, T);
   RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
@@ -361,11 +387,11 @@ function placeRace(id, K) {
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { stepsOn = false; RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; clearBlocks(); RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
-const FL = createFlashes();
+const FL = createFlashes({ onPop: () => sfx('flashbulb', { vol: 0.5 }) });
 function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; FL.stop(); }
 function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the track at a running pace, and any fx the shot lists (a starter's pistol, a crowd) */
   stopFilmFx();
@@ -541,6 +567,15 @@ async function devTests() {
       if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
       scene.remove(m);
     }
+  }
+  if (test === 'held') {   /* the relay baton in each runner's right hand, through the whole of the clips a runner really plays: at the hand, upright, clear of the body (engine/audit.js auditHeldClip) */
+    makeRunners(); let carried = 0;
+    for (const i of [...new Set(RACES.e1952.runners.map((r) => r.b))]) {   /* the eight bodies that run the 1952 relay (the boys run only the Kingston film, with no baton) */
+      const q = RUNNERS[i]; if (!q || !q.baton) continue; carried++; q.baton.visible = true; q.m.visible = true;
+      for (const clip of ['RunSprint', 'Idle']) { q.m.userData.anim.play(clip); const found = auditHeldClip('runner ' + i + ' (' + RUN_SPEC[i].base + ')', q.m, [{ obj: q.baton, bone: 'RightHand', label: 'baton', free: true }]); n += found.length; out.push(...found.map((l) => 'HELD ' + l)); }
+      q.baton.visible = false; q.m.visible = false;
+    }
+    out.unshift('held items: ' + n + ' issues, ' + carried + ' runners carry a baton');
   }
   if (test === 'layout') {   /* the shared layout check (docs/TESTING.md, section 5), the same states as Kendal's: no two visible things overlap, nothing cut off or off the screen. Run at several window sizes. */
     const W = innerWidth, Hh = innerHeight, bad = []; const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
