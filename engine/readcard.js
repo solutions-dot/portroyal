@@ -23,20 +23,31 @@ import { AU } from './audio.js';
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 const quick = typeof location !== 'undefined' && typeof __DEV__ !== 'undefined' && __DEV__ && /[?&](auto|test|shot)\b/.test(location.search);
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $id = (id) => document.getElementById(id);
+/* every surface: its root, and finders for its heading, its words (a list of elements) and its buttons. Tivoli's aftermath and fight-read cards have a plain h2 and p
+   children and no ids, so a surface is described by elements, not only by ids. */
 const SETS = [
-  { root: 'card', title: 'ctitle', body: 'cbody', btns: 'cbtns', fit: true },
-  { root: 'chcard', title: 'chcardt', body: 'chcardl', btns: 'chcardb', fit: true },
-  { root: 'fade', title: 'fadeT', body: 'fadeS', btns: null, fit: false, fade: true },
-  { root: 'chfade', title: 'chfadeT', body: 'chfadeS', btns: null, fit: false, fade: true },
+  { root: 'card', fit: true, title: () => $id('ctitle'), body: () => [$id('cbody')], btns: () => $id('cbtns') },
+  { root: 'chcard', fit: true, title: () => $id('chcardt'), body: () => [$id('chcardl')], btns: () => $id('chcardb') },
+  { root: 'aftercard', fit: true, title: (r) => r.querySelector(':scope > h2'), body: (r) => [...r.querySelectorAll(':scope > p')], btns: (r) => r.querySelector(':scope > .row') },
+  { root: 'readcard', fit: true, title: (r) => r.querySelector(':scope > h2'), body: (r) => [...r.querySelectorAll(':scope > p')], btns: (r) => r.querySelector(':scope > .row') },
+  { root: 'fade', fit: false, fade: true, title: () => $id('fadeT'), body: () => [$id('fadeS')] },
+  { root: 'chfade', fit: false, fade: true, title: () => $id('chfadeT'), body: () => [$id('chfadeS')] },
 ];
 const LEAD = 0.05;       /* a word is written a moment before its sound, so it is there as it is heard */
 const PACE = 0.3, PACE_FADE = 0.09;   /* seconds a word takes with no voice (a chapter title card is on screen only a few seconds, so it writes faster), plus a pause after punctuation */
 const WAIT = 1.5, WAIT_FADE = 0.9;   /* how long to wait for a clip to start before writing at reading pace */
 
 /* ---------- the timings ---------- */
-let words = null;
+let words = null, wordsIn = false;
+/* the timings are asked for as soon as this module loads, so they are there before the first card; a card that is read before they arrive refreshes its times when they do */
+function loadWords() {
+  if (words) return; words = {};
+  try { fetch('voices/words.json').then((r) => (r.ok ? r.json() : {})).then((j) => { words = j || {}; wordsIn = true; }).catch(() => { wordsIn = true; }); } catch (e) { wordsIn = true; /* no timings: the words are spread along the clip */ }
+}
+if (typeof document !== 'undefined') loadWords();
 export function wordsFor(file) {
-  if (!words) { words = {}; try { fetch('voices/words.json').then((r) => (r.ok ? r.json() : {})).then((j) => { words = j || {}; }).catch(() => {}); } catch (e) { /* no timings: the words are spread along the clip */ } }
+  loadWords();
   const f = String(file || '').replace(/^\.?\/?voices\//, '');
   return words[f] && words[f].w;
 }
@@ -57,15 +68,15 @@ const CSS = `
 #fadeT.rt::after,#chfadeT.rt::after{margin-inline:auto;background:linear-gradient(90deg,rgba(232,185,35,0),#e8b923,rgba(232,185,35,0))}
 .rc-hide .rt.rt-done::after{transform:scaleX(1)}
 /* a read card: big, fitted to the screen (fitCard sets --u, the body size in px), left-aligned, with a glow that follows the voice */
-html body #card.rc,html body #chcard.rc{--u:26px}
-html body #card.rc::before,html body #chcard.rc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(232,185,35,calc(.04 + var(--rc-voice,0) * .16)),transparent 70%)}
+html body :is(#card,#chcard,#aftercard,#readcard).rc{--u:26px}
+html body :is(#card,#chcard,#aftercard,#readcard).rc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(232,185,35,calc(.04 + var(--rc-voice,0) * .16)),transparent 70%)}
 html body :is(#card,#chcard).rc :has(>:is(#cbtns,#chcardb)){width:min(88vw,62rem)!important;max-width:none!important;min-width:0!important;gap:calc(var(--u) * .75)!important}
-html body :is(#card,#chcard).rc :is(#ctitle,#chcardt){font-size:calc(var(--u) * 2.15)!important;line-height:1.02!important;text-align:left!important;max-width:none!important;margin:0!important;text-wrap:balance}
+html body :is(#card,#chcard).rc :is(#ctitle,#chcardt),html body :is(#aftercard,#readcard).rc>h2{font-size:calc(var(--u) * 2.15)!important;line-height:1.02!important;text-align:left!important;max-width:none!important;margin:0!important;text-wrap:balance}
 html body :is(#card,#chcard).rc :is(#cbody,#chcardl){width:100%!important;min-width:0!important}
-html body :is(#card,#chcard).rc :is(#cbody,#chcardl) p{font-size:var(--u)!important;line-height:1.5!important;max-width:none!important;margin:0 0 calc(var(--u) * .5)!important;text-align:left!important}
-html body :is(#card,#chcard).rc.rc-hide:not(.rc-done) :is(#cbtns,#chcardb){opacity:.35;transition:opacity .7s}
-html body :is(#card,#chcard).rc.rc-done :is(#cbtns,#chcardb){opacity:1;transition:opacity .7s}
-html body :is(#card,#chcard).rc.rc-hide{cursor:pointer}
+html body :is(#card,#chcard).rc :is(#cbody,#chcardl) p,html body :is(#aftercard,#readcard).rc>p{font-size:var(--u)!important;line-height:1.5!important;max-width:none!important;margin:0 0 calc(var(--u) * .5)!important;text-align:left!important}
+html body :is(#card,#chcard,#aftercard,#readcard).rc.rc-hide:not(.rc-done) :is(#cbtns,#chcardb,.row){opacity:.35;transition:opacity .7s}
+html body :is(#card,#chcard,#aftercard,#readcard).rc.rc-done :is(#cbtns,#chcardb,.row){opacity:1;transition:opacity .7s}
+html body :is(#card,#chcard,#aftercard,#readcard).rc.rc-hide{cursor:pointer}
 /* the "Who you are" card is centred (owner, 22 November 2026): title, rule, words and button */
 html body #card.youcard.rc :is(#ctitle,#cbody p){text-align:center!important}
 html body #card.youcard.rc #ctitle::after{margin-inline:auto;background:linear-gradient(90deg,rgba(232,185,35,0),#e8b923,rgba(232,185,35,0))}
@@ -97,7 +108,7 @@ function wrap(el) {
 /* how tall the card's content is: from its first child's top to its last child's bottom (Tivoli's card is the whole screen itself, so its own height says nothing) */
 const extent = (el) => { const f = el.firstElementChild, l = el.lastElementChild; return f && l ? l.getBoundingClientRect().bottom - f.getBoundingClientRect().top : el.getBoundingClientRect().height; };
 export function fitCard(root, set) {
-  const inner = root.querySelector('#' + set.btns)?.parentElement; if (!inner) return;
+  const btn = set.btns(root), inner = btn && btn.parentElement; if (!inner) return;
   const portrait = innerWidth < innerHeight;
   const hi = Math.min(44, innerHeight * 0.062, Math.max(innerWidth * 0.03, portrait ? innerWidth * 0.052 : 0, 16)), lo = 13, room = innerHeight * (portrait ? 0.7 : 0.66);   /* about half the screen, never more than two thirds */
   let a = lo, b = Math.max(lo, hi);
@@ -120,10 +131,10 @@ function watchHide(root) {
 
 function begin(set, root, { read }) {
   stopActive();
-  const T = document.getElementById(set.title), B = document.getElementById(set.body), btns = set.btns ? document.getElementById(set.btns) : null;
-  if (!T || !B || !norm(T.textContent)) return;
+  const T = set.title(root), Bs = set.body(root).filter(Boolean);
+  if (!T || !norm(T.textContent)) return;
   css();
-  const FV = sharedVoice(), ts = wrap(T), bs = wrap(B), all = [...ts, ...bs];
+  const FV = sharedVoice(), ts = wrap(T), bs = Bs.flatMap((e) => wrap(e)), all = [...ts, ...bs];
   if (!all.length) return;
   T.classList.add('rt');
   root.classList.add('rc-hide'); if (!set.fade) root.classList.add('rc');
@@ -146,14 +157,15 @@ function begin(set, root, { read }) {
     let at = 0.12; return wt.map((x) => { const s = at; at += span * x / sum; return [s, at]; });
   };
   const paced = () => { const k = set.fade ? PACE_FADE : PACE; let at = 0; return all.map((s) => { const a = at; at += k + (/[.!?]$/.test(s.textContent) ? k * 1.5 : /[,;:]$/.test(s.textContent) ? k * 0.7 : 0); return [a, at]; }); };
-  let pace = null, sawVoice = false, lastShow = 0;
+  let pace = null, sawVoice = false, lastShow = 0, approx = false;
   const tick = () => {
     if (done) return;
     if (!root.isConnected || root.hidden || (set.fade && !root.classList.contains('txt') && !root.classList.contains('on'))) { finish(); return; }
     const p = FV.playing(), now = performance.now();
     let t = -1, tm = null;
     if (p && AU.on) {
-      if (p.file !== file) { file = p.file; spans = timesFor(p); }
+      if (p.file !== file) { file = p.file; spans = timesFor(p); approx = !wordsIn; }
+      else if (approx && wordsIn) { spans = timesFor(p); approx = false; }   /* the timings arrived after this clip began: use them from now on */
       t = p.t; tm = spans; sawVoice = true; ended = false;
     } else if (sawVoice) {
       ended = true;   /* the clip is over: write whatever is left */
@@ -190,7 +202,7 @@ export function dressCard(title, { read = true } = {}) {
   const want = norm(title); let tries = 0;
   const go = () => {
     for (const set of SETS.filter((s) => !s.fade)) {
-      const root = document.getElementById(set.root), T = document.getElementById(set.title);
+      const root = $id(set.root), T = root && set.title(root);
       if (root && T && !root.hidden && norm(T.textContent) === want) { (read ? begin : (s, r) => plain(s, r))(set, root, { read }); return; }
     }
     if (++tries < 6) requestAnimationFrame(go);
@@ -203,12 +215,12 @@ function watchFades() {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
   const hook = () => {
     for (const set of SETS.filter((s) => s.fade)) {
-      const root = document.getElementById(set.root); if (!root || root.__rcWatched) continue; root.__rcWatched = true;
+      const root = $id(set.root); if (!root || root.__rcWatched) continue; root.__rcWatched = true;
       let was = false;
       new MutationObserver(() => {
         const on = root.classList.contains('txt');
-        if (on && !was) { const T = document.getElementById(set.title); if (T && norm(T.textContent)) begin(set, root, { read: true }); }
-        if (!on && was) { stopActive(); for (const id of [set.title, set.body]) document.getElementById(id)?.classList.remove('rt', 'rt-done'); root.classList.remove('rc-hide', 'rc-done'); }
+        if (on && !was) { const T = set.title(root); if (T && norm(T.textContent)) begin(set, root, { read: true }); }
+        if (!on && was) { stopActive(); for (const e of [set.title(root), ...set.body(root)]) e && e.classList.remove('rt', 'rt-done'); root.classList.remove('rc-hide', 'rc-done'); }
         was = on;
       }).observe(root, { attributes: true, attributeFilter: ['class'] });
     }
