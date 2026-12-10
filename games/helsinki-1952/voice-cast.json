@@ -264,6 +264,50 @@
   "stem": "c-c4baf5a1"
  },
  {
+  "key": "Aarne|I got a ticket! Seventy thousand people, and one is me.",
+  "who": "Aarne",
+  "text": "I got a ticket! Seventy thousand people, and one is me.",
+  "spoken": "I got a ticket! Seventy thousand people, and one is me.",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "stem": "c-1f2878e8"
+ },
+ {
+  "key": "Aarne|High up. Wave, and I will wave back.",
+  "who": "Aarne",
+  "text": "High up. Wave, and I will wave back.",
+  "spoken": "High up. Wave, and I will wave back.",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "stem": "c-7d0769bf"
+ },
+ {
+  "key": "Mr Pryce|The last race. Stay close to the track.",
+  "who": "Mr Pryce",
+  "text": "The last race. Stay close to the track.",
+  "spoken": "The last race. Stay close to the track.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-c6f6abdb"
+ },
+ {
+  "key": "Mr Pryce|Carry it carefully. Then look up at the tower.",
+  "who": "Mr Pryce",
+  "text": "Carry it carefully. Then look up at the tower.",
+  "spoken": "Carry it carefully. Then look up at the tower.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-a5153fbc"
+ },
+ {
   "key": "Jada|It is Champs! The whole island is here.",
   "who": "Jada",
   "text": "It is Champs! The whole island is here.",

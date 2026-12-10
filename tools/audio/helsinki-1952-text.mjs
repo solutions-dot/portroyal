@@ -9,6 +9,7 @@ import { speakText, words } from "./voice-script.mjs";
 import { gameQuizLines } from "./quiz-lines.mjs";
 /* this game's own spoken forms, applied before the shared ones: times with a decimal point, a clock time, and hard names */
 const pre = (t) => t
+  .replace(/\b(\d+)\.(\d+)(?= metres)/g, (_, m, d) => words(+m) + " point " + [...d].map((c) => words(+c)).join(" "))   /* 72.71 metres: "seventy-two point seven one" */
   .replace(/\b(\d+):(\d\d)\.(\d)\b/g, (_, m, s, d) => words(+m) + " minutes " + (+s ? words(+s) : "") + " point " + words(+d) + " seconds")
   .replace(/\b(\d+):(\d\d)\b/g, (_, h, m) => words(+h) + " " + words(+m))
   .replace(/\b(\d+)\.(\d)\b/g, (_, a, d) => words(+a) + " point " + words(+d))

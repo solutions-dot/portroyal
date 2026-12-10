@@ -176,7 +176,7 @@ const CASTS = {
   f: { place: 'fresno', who: [], start: [-17, 9, -Math.PI / 2] },
   e: { place: 'eskilstuna', who: [], start: [-15, 8, -Math.PI / 2] },
   v: { place: 'village', who: ['aarne', 'laing', 'mckenley', 'rhoden'], at: { aarne: [-26, 4.6, Math.PI * 0.5], laing: [-10, 4.4, 0.3], mckenley: [-6, 4.6, -0.2], rhoden: [-2, 4.4, 0.1] }, start: [-34, 4.2, -Math.PI / 2] },
-  h: { place: 'helsinki', who: [], start: [-31, 14, -Math.PI / 2] },
+  h: { place: 'helsinki', who: ['aarne', 'pryce'], at: { aarne: [-29.5, 11.2, Math.PI * 0.5], pryce: [-27.5, 12.6, Math.PI * 0.45] }, start: [-33, 13.5, -Math.PI / 2] },
   k: { place: 'kingston', who: ['jada', 'champ'], at: { jada: [-23, 14.4, Math.PI * 0.5], champ: [-18, 14.6, Math.PI * 0.5] }, start: [-30, 14, -Math.PI / 2] },
 };
 function setCast(key) {
@@ -195,7 +195,7 @@ let stage = 0, restoring = false;
 const ACTS = {   /* where you stand to look, and in which place */
   stopwatch: { at: [-3, -5.4], r: 3.0, pl: ['school'] }, chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
   illinois: { at: [-16, 9], r: 6, pl: ['illinois'] }, fresno: { at: [-16, 9], r: 6, pl: ['fresno'] }, eskilstuna: { at: [-14, 8], r: 6, pl: ['eskilstuna'] },
-  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
+  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, tower: { at: [-27.4, 9.4], r: 3.6, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
 };
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
@@ -228,8 +228,8 @@ function setStageNow(n) {
   if (n === 26) { unlock('wembley'); unlock('relay48'); chapterEnd(2); }
   if (n === 33) chapterEnd(3);
   if (n === 43) { unlock('helper'); chapterEnd(4); }
-  if (n === 51) film1(() => playFilm('e1952'));
-  if (n === 52) chapterEnd(5);
+  if (n === 53) film1(() => playFilm('e1952'));
+  if (n === 54) chapterEnd(5);
   if (n === 62) film1(() => playFilm('home'));
 }
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
@@ -394,7 +394,7 @@ let talking = null;
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
-  if (t && t.kind === 'story') { lines = TALK_LINES[id]; story = true; }
+  if (t && t.kind === 'story') { lines = (stage >= 50 && stage < 60 && TALK_LINES[id + '5']) || TALK_LINES[id]; story = true; }
   else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0], mood: 'calm' }];
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { STORY.done(id); save(); } },
@@ -406,7 +406,7 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-const END = [13, 26, 33, 43, 52, 62];
+const END = [13, 26, 33, 43, 54, 62];
 const STARTS = [null, () => startAt(1, 'school', 10), () => startAt(2, 'harriers', 20), () => startAt('i', 'illinois', 30), () => startAt('v', 'helsinki', 40), () => startAt('h', 'helsinki', 50), () => startAt('k', 'kingston', 60)];
 let teacherMode = false; try { teacherMode = localStorage.getItem('helsinki-1952-teacher') === '1'; } catch (e) { /* no storage: play on */ }
 let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
@@ -425,7 +425,7 @@ function startAt(cast, _p, st) {
   else { run(); busy = true; card(c.name, st === 10 ? [c.intro, GAME.fiction] : [c.intro], [['Begin', () => { busy = false; }]]); }
 }
 const lightOf = (s) => CASTS[castOf(s)].place;
-const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 52: 60 };
+const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 54: 60 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
 const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 62 && !!STEPS[p.stage];
 async function resumeFrom(p) {

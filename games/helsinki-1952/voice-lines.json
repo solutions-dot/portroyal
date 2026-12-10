@@ -154,6 +154,20 @@
   "speed": 0.95
  },
  {
+  "key": "A tall, slim tower beside the stadium.",
+  "stem": "n-ee123aac",
+  "text": "A tall, slim tower beside the stadium.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "It is 72.71 metres high. About seventy thousand people sit below it.",
+  "stem": "n-fbf32ba5",
+  "text": "It is seventy-two point seven one metres high. About seventy thousand people sit below it.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
   "key": "The baton goes from hand to hand, never dropped.",
   "stem": "n-d6989e70",
   "text": "The baton goes from hand to hand, never dropped.",

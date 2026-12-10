@@ -1,12 +1,42 @@
 [
  {
-  "file": "c-33a063c3.mp3",
-  "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
-  "voiceName": "Jr cat",
+  "file": "c-1f2878e8.mp3",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "text": "I got a ticket! Seventy thousand people, and one is me.",
+  "who": "Aarne",
+  "key": "Aarne|I got a ticket! Seventy thousand people, and one is me."
+ },
+ {
+  "file": "c-7d0769bf.mp3",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "text": "High up. Wave, and I will wave back.",
+  "who": "Aarne",
+  "key": "Aarne|High up. Wave, and I will wave back."
+ },
+ {
+  "file": "c-c6f6abdb.mp3",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
   "emotion": "content",
   "speed": 0.95,
-  "text": "Eyes on the tape, not on your feet.",
-  "who": "Mr Bennett",
-  "key": "Mr Bennett|Eyes on the tape, not on your feet."
+  "text": "The last race. Stay close to the track.",
+  "who": "Mr Pryce",
+  "key": "Mr Pryce|The last race. Stay close to the track."
+ },
+ {
+  "file": "c-a5153fbc.mp3",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
+  "emotion": "content",
+  "speed": 0.95,
+  "text": "Carry it carefully. Then look up at the tower.",
+  "who": "Mr Pryce",
+  "key": "Mr Pryce|Carry it carefully. Then look up at the tower."
  }
 ]

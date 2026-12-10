@@ -73,6 +73,16 @@ export const TALK_LINES = {
     { who: 'You', text: 'Jamaica. It is a long way from here.' },
     { who: 'Aarne', text: 'Welcome to Finland. The stadium is tall. You will see.', mood: 'yes' },
   ],
+  aarne5: [
+    { who: 'Aarne', text: 'I got a ticket! Seventy thousand people, and one is me.', mood: 'happy' },
+    { who: 'You', text: 'Where do you sit?' },
+    { who: 'Aarne', text: 'High up. Wave, and I will wave back.', mood: 'happy' },
+  ],
+  pryce5: [
+    { who: 'Mr Pryce', text: 'The last race. Stay close to the track.', mood: 'calm' },
+    { who: 'You', text: 'Is the baton ready?' },
+    { who: 'Mr Pryce', text: 'Carry it carefully. Then look up at the tower.', mood: 'yes' },
+  ],
   jada: [
     { who: 'Jada', text: 'It is Champs! The whole island is here.', mood: 'happy' },
     { who: 'You', text: 'Do you know the story of the relay of 1952?' },
@@ -112,9 +122,11 @@ export const STEPS = {
   42: { goal: 'Look at the team sheet.', needs: { do: ['teamsheet'] }, next: 43 },
   43: { goal: 'Chapter 4 is done.', wait: true, end: true },
   /* Chapter 5, "The Last Lap": the stadium at Helsinki */
-  50: { goal: 'Look at the baton.', needs: { do: ['baton'] }, next: 51 },
-  51: { goal: 'The relay.', wait: true, next: 52 },
-  52: { goal: 'Chapter 5 is done.', wait: true, end: true },
+  50: { goal: 'Talk to Aarne and Mr Pryce.', needs: { talk: ['aarne', 'pryce'] }, next: 51 },
+  51: { goal: 'Look up at the tower.', needs: { do: ['tower'] }, next: 52 },
+  52: { goal: 'Look at the baton.', needs: { do: ['baton'] }, next: 53 },
+  53: { goal: 'The relay.', wait: true, next: 54 },
+  54: { goal: 'Chapter 5 is done.', wait: true, end: true },
   /* Chapter 6, "Home, and the Flag": Kingston today */
   60: { goal: 'Talk to Jada and Mr Clarke.', needs: { talk: ['jada', 'champ'] }, next: 61 },
   61: { goal: 'Look at the finish line.', needs: { do: ['finish'] }, next: 62 },
@@ -143,6 +155,9 @@ export const LOOKS = {
     say: ['Eskilstuna, Sweden, 22 August 1950.', 'George Rhoden runs the 400 metres in 45.8 seconds. It is a world record.'], note: ['The ground in Eskilstuna is a general picture. Its real look is still to be found.'], page: 'eskilstuna' },
   teamsheet: { label: 'Look at the team sheet', sound: 'paper', view: { p: [-7.6, 1.5, 3.2], look: [-7.0, 1.45, 6.6], fov: 40 }, act: 2.4, line: 3.2,
     say: ['The order for the relay: Wint, Laing, McKenley, Rhoden.', 'Eight Jamaicans compete in Helsinki. Jamaica is still a British colony.'], lines: ['The order and the facts are from the record. The sheet itself is drawn for the game.'], page: 'team' },
+  tower: { label: 'Look up at the tower', sound: 'wind', view: { p: [-27, 1.7, 9.5], look: [62, 44, -6], fov: 50 }, act: 3.0, line: 3.2,
+    say: ['A tall, slim tower beside the stadium.', 'It is 72.71 metres high. About seventy thousand people sit below it.'],
+    note: ['The tower is drawn to its real height. The Official Report plates are still to be read for its shape.'], page: 'relay' },
   baton: { label: 'Look at the baton', sound: 'wood', view: { p: [-28.4, 1.45, 7.7], look: [-27.2, 1.0, 9.5], fov: 38 }, act: 2.6, line: 3.2,
     say: ['The baton goes from hand to hand, never dropped.', 'In 1952 the final is in the late afternoon, about 17:20, in front of about 70,000 people.'], lines: ['The baton is drawn for the game. The numbers are from Olympedia and the Gleaner.'], page: 'relay' },
   finish: { label: 'Look at the finish line', sound: 'cheer', view: { p: [-1.4, 1.2, 9.2], look: [3, 0.3, 14.75], fov: 46 }, act: 3.0, line: 3.2,
@@ -171,7 +186,7 @@ export const FILMS = {
     { view: { fov: 44 }, cam: { lead: [-6, -2], in: 3, h: 1.0 }, pack: [0, 1, 2, 3], say: [], run: [0.17, 0.34] },
     { view: { fov: 34 }, cam: { lead: [-4, -2], in: 2.5, h: 1.1 }, pack: [0], say: ['On the first leg, Arthur Wint pulls a muscle.'], run: [0.34, 0.5] },
     { view: { fov: 34 }, cam: { lead: [4, 2], in: 2.5, h: 1.0 }, pack: [0], say: ['He stops. Jamaica does not finish.', 'It costs the chance, nothing more. They have four years to come back.'], run: [0.5, 0.68] } ] },
-  e1952: { place: 'helsinki', next: 52, secs: 30, open: 'cheer', foot: 'step_gravel', title: 'The relay', shots: [
+  e1952: { place: 'helsinki', next: 54, secs: 30, open: 'cheer', foot: 'step_gravel', title: 'The relay', shots: [
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 6, h: 1.4 }, pack: [0, 4], say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.', 'Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.1], fx: [[2.6, 'pistol'], [2.7, 'flash', { n: 8, ms: 2600 }]] },
     { view: { fov: 38 }, cam: { lead: [-3, 3], in: 9, h: 1.7 }, pack: { xch: 0 }, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.21, 0.29], fx: [[1.3, 'clink', { vol: 0.5 }], [1.1, 'flash', { n: 3, ms: 2600 }]] },
     { view: { fov: 38 }, cam: { lead: [-3, 3], in: 9, h: 1.7 }, pack: { xch: 1 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.46, 0.54] },
@@ -196,7 +211,7 @@ export const CHAPTERS = [
   { id: 'london', name: 'London, 1948', year: 'August 1948', first: 20, last: 26, caption: 'Wembley · London · 5 August 1948', intro: 'A club track after work, then Wembley Stadium.' },
   { id: 'three', name: 'Four Years, Three Continents', year: '1948 to 1952', first: 30, last: 33, caption: 'Illinois, Fresno and Eskilstuna', intro: 'The four runners train apart, on three continents.' },
   { id: 'village', name: 'Helsinki Village', year: 'July 1952', first: 40, last: 43, caption: 'The Olympic village · Helsinki', intro: 'Flags from every country, and the relay still to come.' },
-  { id: 'last', name: 'The Last Lap', year: '27 July 1952', first: 50, last: 52, caption: 'Helsinki Olympic Stadium · 27 July 1952', intro: 'A bright afternoon, a tall tower, and a baton.' },
+  { id: 'last', name: 'The Last Lap', year: '27 July 1952', first: 50, last: 54, caption: 'Helsinki Olympic Stadium · 27 July 1952', intro: 'A bright afternoon, a tall tower, and a baton.' },
   { id: 'home', name: 'Home, and the Flag', year: 'Today', first: 60, last: 62, caption: 'The National Stadium · Kingston', intro: 'Champs, at the National Stadium. Children are warming up.' },
 ];
 export const chapterOf = (stage) => { let c = 0; for (let i = 0; i < CHAPTERS.length; i++) if (stage >= CHAPTERS[i].first) c = i; return c; };
