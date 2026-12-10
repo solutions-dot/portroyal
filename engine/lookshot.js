@@ -36,6 +36,11 @@
                  run by background life, called true before the clip and false after it (life.hold), so their own idling does not cut it short.
    bed: 'tale'    a look that is a story film of its own (Mr Brown's crowd tale, 3 December 2026) plays scores/score-<bed>.mp3 under it, from the shared
                  player (engine/filmvoice.js syncScore: 0.40, ducked under a voice, stopped on skip and on back). A plain look has no bed.
+   cuts: [{ line, after, p, look, fov, push }]   more angles (10 December 2026, Kemp's Hill's cotton tree: "give us more camera angles ... sleek cuts"): the camera CUTS
+                 straight to p looking at `look` (lens fov, creep toward the thing `push`, default 0.12) `after` seconds (default 0) into story line number `line`
+                 (0 is the first line; the main `view` is the angle before the first cut) and creeps on until the next cut or the pull back. A hard cut, never a
+                 glide. A spoken line is about four seconds, so two or three cuts can sit in one line. The thing's own reveal clock is unchanged; the skip X
+                 still ends the look on the main view.
    view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
                  set view.look to track(0) so the move in has no jump. Without it the view is a static framing, as before.
    frameOf(stand, focus, { dist, lift, fov }) is a framing from where the player stands to the thing, for a look with no `view` of its own.
@@ -104,6 +109,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         p, push, q: aim(p, look), qPush: aim(push, look), f1: o.view.fov || 40,
         inT: reduced ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
         F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: o.view.fov || 40 },
+        c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
       L.on = true;
@@ -192,7 +198,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         s.at = 0;   /* the thing's own clock: it acts in one smooth movement, never held for a voice */
       }
     } else if (s.phase === "act" || s.phase === "hold") {
-      const k = ease(s.t / Math.max(s.act, s.lines.length * s.line));
+      const k = s.cuts.length && s.ci > 0 ? ease(Math.min(1, (s.ct || 0) / s.cLen)) : ease(s.t / Math.max(s.act, s.lines.length * s.line));   /* with cuts: the creep of the angle now showing, on its own clock (s.ct) */
       camera.position.lerpVectors(s.p, s.push, k);
       camera.quaternion.slerpQuaternions(s.q, s.qPush, k);
       setFov(s.f1);
@@ -209,7 +215,18 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         const settled = !busy && s.quiet >= BREATH;
         if (s.said >= 0 && s.t >= (s.said + 1) * s.line - 0.001 && !settled) s.t = (s.said + 1) * s.line - 0.001;   /* held just short of the next line (held exactly on it, floor() below started the next line anyway: every look read over its own voice, owner, 28 November 2026) */
         const i = Math.min(s.lines.length - 1, Math.floor(s.t / s.line));
-        if (i > s.said) { say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i); }
+        if (i > s.said) {
+          say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i);
+          s.lt = 0;
+        }
+        if (!L.paused) { s.lt += Math.min(dt, 0.1); s.ct = (s.ct || 0) + Math.min(dt, 0.1); }
+        for (let c; (c = s.cuts[s.ci]) && c.line <= s.said && (c.line < s.said || s.lt >= c.after); s.ci++) {   /* the next angle is due: cut to it at once */
+          const cp = new THREE.Vector3(...c.p), cl = new THREE.Vector3(...c.look), nx = s.cuts[s.ci + 1];
+          const span = nx ? (nx.line === c.line ? nx.after - c.after : 4 - c.after) : 6;   /* seconds it creeps: to the next cut (a spoken line is about 4 s) */
+          Object.assign(s, { p: cp, push: cp.clone().lerp(cl, c.push ?? 0.12), q: aim(cp, cl), f1: c.fov || 40, ct: 0, cLen: Math.max(1.2, span) });
+          s.qPush = aim(s.push, cl);
+          camera.position.copy(cp); camera.quaternion.copy(s.q); setFov(s.f1);
+        }
         if (s.at >= s.act && s.t >= s.lines.length * s.line && settled) {
           s.o.reveal?.(1);
           s.phase = "hold";

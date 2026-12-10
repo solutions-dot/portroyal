@@ -39,3 +39,12 @@ Tacky's line: fighting, falling men and a burning town may be shown; no blood, n
 - **Ships.** The nearest man-of-war uses the 50k-triangle scan, the others the same scan at 12k (`soleil_far`, `tools/kemps-hill/pack_soleil.mjs ... soleil_far 12000`). The hull paint is floored at a deep brown so port holes do not sparkle from far off.
 - **Beach.** The sea bed is dark under the water and the beach sand is lifted so the olive ground texture reads as pale sand.
 - **Budget (390 x 800, shadow pass left out, limit 450k triangles / 220 calls).** Yard 411k, hill 438k, shore about 446k (a busy view with 30 men near), shot 41 266k. Loading 7.4 MB before Start (limit 30). Levers used: lighter far trees (`lite` in `engine/flora.js`), fewer hill and shore trees, thinner cane (`caneField`). The shore view is close to the limit; the crowd bodies are its largest cost.
+
+## Owner's tests, 10 December 2026
+
+- **The French sailor's mouth did not move.** His lines say "The sailor" and the person is "The French sailor", so `speakers()` found no body and the engine treats that as a voice with no body (no mouth). `games/kemps-hill/src/main.js` now gives a line whose speaker is not found, and is not "You", to the person you are talking to.
+- **The loophole look is from inside the house.** The camera stands behind the wall at the window (z -4.9), the shutter window is hidden while it runs, and `push: 0` keeps the camera behind the slit board. The brick house is a solid box with no room inside; the wall's faces are not drawn from behind.
+- **The waiting men of "ambush" stand with muskets** instead of lying in the cane: lying men read as dead men.
+- **The cotton tree look has six cuts** (engine/lookshot.js `cuts`).
+- **The cannon's own grass tufts are gone.**
+- **Open, to discuss with the owner:** cinematics that run back to back (burns after ambush, after after burns, today after count, and the sails and attack films right after a look), a long film with little variety, trees on the road, Elliott's canoe (the rider's legs hang below the hull, a white plate under the keel, "flies away"), and the grip and lip checks in a real talk.

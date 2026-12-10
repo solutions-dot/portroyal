@@ -582,7 +582,7 @@ function talk(n) {
   talking = n;
   TC.begin();
   world().storyLife.hold(n, true);
-  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null) });   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
+  const eachLine = (l, i, me) => DC.line(l, { body: n.m, isMe: me, speakers: (who) => (who === n.who ? n.m : world().people.find((p) => p.who === who && p.m && p.m.visible)?.m ?? (who === "You" ? null : n.m)) });   /* a line whose speaker's label is not the person's own (the sailor's lines say "The sailor", the person is "The French sailor") is still said by the person you talk to: with no body found, his mouth never moved */   /* their gesture and face follow each line, and they react to yours (engine/gesture.js) */
   dialogue(
     n.who,
     L,
@@ -665,7 +665,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view, cuts: lk.cuts, push: lk.push, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

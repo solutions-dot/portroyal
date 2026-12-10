@@ -392,7 +392,7 @@ function yard() {
     const dry = 0xc4cf8c;
     plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dry, spots: spotsOn(190, [-230, -200, 230, 200], 31, (x, z) => off(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46, { h: HY }) });
     plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: spotsOn(120, [-160, -120, 160, 120], 32, off, { h: HY }) });
-    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36), { h: HY }) });
+    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => (off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36)) && !(Math.abs(x - 12) < 9 && z > 8 && z < 110), { h: HY }) });   /* the road's sight line to the south stays clear (the film "burns", the loophole look, the attack) */
     plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: spotsOn(6, [-130, -110, 130, 80], 34, off, { h: HY }), far: 90, cell: 120 });
     /* logwood hedges along the east and west edges of the yard: a living fence of thorny bush */
     plantTrees(Q.group, { kind: "bush", h: 1.9, seed: 9, tint: 0xa8b870, spots: spotsOn(34, [23.5, -20, 25.5, 16], 35, () => true, { h: HY, tries: 4 }).concat(spotsOn(30, [-26.5, -20, -24.5, 16], 36, () => true, { h: HY, tries: 4 })) });
@@ -413,6 +413,7 @@ function yard() {
   /* the window at x 4.1: its shutters stand open at first and swing shut in chapter 1 (the look "wall"), leaving a slit between them, like a gap for a gun */
   const look = windows.find((w) => Math.abs(w.x - 4.125) < 0.2)?.win;
   for (const l of look?.userData.leaves || []) l.scale.x = 0.9;   /* each leaf a little narrower, so shut they leave a slit between them, as the look says */
+  if (look) look.userData.noAudit = true;   /* the loophole look hides this window while it runs (it is cut through the wall: Q.reveal.loophole), so the lens check does not count it between the camera and the road */
   const shut = (k) => look?.userData.swing(0.92 * (1 - k));
   shut(0);
   Q.reveal.wall = (seen) => { shut(span(K(seen), 0.1, 0.85)); };
@@ -423,8 +424,8 @@ function yard() {
     for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? "#241810" : "#1e140e"; x.fillRect(0, i * 58, W, 3); }
     x.clearRect(W / 2 - 56, H / 2 - 13, 112, 26);
   });
-  /* the board stands half a metre in front of the lens (the look's camera is at z -3.3, looking along +z), seen from behind, so it is double sided; the slit is narrow, like a loophole */
-  const mask = mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: maskTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 4.1, 1.7, -2.75, Q.group);
+  /* the look is from INSIDE the house (owner, 10 December 2026: "it says through the slit.. but i am not inside the house"): the camera stands behind the wall at the window (z -4.9, the wall's face is z -4), so the wall's own faces are not drawn from inside and the yard shows only through the slit. The board stands half a metre in front of the lens, double sided; the slit is narrow, like a loophole */
+  const mask = mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: maskTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 4.1, 1.95, -4.4, Q.group);
   mask.visible = false;
   mask.renderOrder = 5;
   mask.userData.noBatch = true;
@@ -443,6 +444,7 @@ function yard() {
     const k = K(seen);
     mask.visible = k > 0.02 && k < 0.98;
     loopOn = k > 0.02 && k < 0.98;
+    if (look) look.visible = !loopOn;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
     Q.films.loophole(loopOn ? k * LOOP_ACT : LOOP_ACT + 5);
   };
   /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
@@ -586,11 +588,11 @@ function yard() {
   for (let i = 0; i < 4; i++) shots.push({ t0: 28.2 + i * 0.5, at: () => new THREE.Vector3(24 + (i % 2) * 0.9, 1.4, 4.5 + i * 1.8), size: 0.7, dir: [-1, 0] });
   const fx = gunFx(Q, shots);
   film(Q, "attack", (t) => fx(t));
-  /* camera scene "ambush": a dark road, men lying in the cane, far fires of the French camp; no one moves but the cane */
+  /* camera scene "ambush": a dark road, men waiting in the cane, far fires of the French camp; no one moves but the cane */
   const camp = [0, 1, 2].map((i) => { const f = hearthFire({ s: 1.4 }); f.position.set(ROAD_X - 6 + i * 6, HY(ROAD_X - 6 + i * 6, 52 + i * 5) + 0.1, 52 + i * 5); f.visible = false; f.userData.noBatch = true; Q.group.add(f); return f; });
-  /* real bodies: six men lie in the cane on both sides of the road, still, and four French sentries stand by their fires far down it (the first build used flat stand-ins that walked) */
+  /* real bodies: six men stand in the cane on both sides of the road, muskets ready, still, and four French sentries stand by their fires far down it (the first build used flat stand-ins that walked) */
   cast(Q, "ambush", [57, 58], [
-    ...[[12.9, 3.0], [13.3, 6.4], [12.7, 9.8], [19.1, 4.2], [19.5, 7.6], [19.0, 11.0]].map(([x, z]) => ({ look: i2(x), keys: [[0, x, z, "IdleM", "lie", x < ROAD_X ? Math.PI / 2 : -Math.PI / 2]] })),
+    ...[[12.9, 3.0], [13.3, 6.4], [12.7, 9.8], [19.1, 4.2], [19.5, 7.6], [19.0, 11.0]].map(([x, z]) => ({ look: "tk_militia", held: "musket", keys: [[0, x, z, "RifleIdle", 0, x < ROAD_X ? Math.PI / 2 : -Math.PI / 2]] })),   /* the ambuscade waits on its feet in the cane, muskets held, still: lying men read as dead men (owner, 10 December 2026: "what is with the dead men on the road") */
     ...[[12.4, 50], [18.0, 55], [20.4, 58.5], [14.6, 53]].map(([x, z]) => ({ look: "kh_french", held: "musket:french", keys: [[0, x, z, "RifleIdle", 0, Math.PI]] })),
   ]);
   film(Q, "ambush", (t) => { camp.forEach((f) => (f.visible = t >= 0)); });
@@ -1060,7 +1062,7 @@ function hill() {
   gun.rotation.x = -0.05;   /* the muzzle a little up, as it settled on its skids */
   cannon.add(gun);
   for (const z of [-0.7, 0.6]) { const sk = box(0.36, 0.2, 0.3, gunWood, 0, 0.05, z, cannon); sk.rotation.z = z < 0 ? 0.06 : -0.05; }
-  for (const [gx, gz, gs] of [[-0.45, -0.1, 1], [0.5, 0.5, 0.8], [0.3, -1.1, 0.9]]) { const tuft = grp(cannon); tuft.position.set(gx, 0, gz); for (let k = 0; k < 6; k++) { const bl = mesh(new THREE.ConeGeometry(0.03, 0.34 * gs, 4), solid(k % 2 ? 0x6d7a3a : 0x839046, 1), 0, 0.15 * gs, 0, tuft); bl.rotation.set(Math.sin(k * 1.9) * 0.4, k * 1.1, Math.cos(k * 1.9) * 0.4); bl.userData.rests = true; } }
+  /* no grass tufts of its own: they stood in its carriage and read as grass growing on the gun (owner, 10 December 2026) */
   { const wheel = grp(cannon); wheel.position.set(1.1, 0.05, 0.5); wheel.rotation.y = 0.5;
     mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 20), gunWood, 0, 0, 0, wheel).rotation.x = Math.PI / 2;
     cyl(0.09, 0.09, 0.12, gunWood, 0, 0, 0, wheel, 10);
