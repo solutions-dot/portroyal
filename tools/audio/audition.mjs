@@ -28,7 +28,8 @@ ${cards.map(([t, ns]) => `<h2>${t} (${ns.length})</h2><div class="row">${ns.map(
 <script>
 const MAP=${JSON.stringify(map.names)},TRIM=0.4;let ctx,master,kit,vo1,vo2,score,loops={},live=[];
 const dec=(b)=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return ctx.decodeAudioData(u.buffer)};
-async function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+document.getElementById('vol').value;master.connect(ctx.destination);
+let ready;function init(){return ready||(ready=load())}
+async function load(){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=+document.getElementById('vol').value;master.connect(ctx.destination);
 kit=await dec("${kit}");${v1 ? `vo1=await dec("${b64(v1)}");` : ''}${v2 ? `vo2=await dec("${b64(v2)}");` : ''}${sc ? `score=await dec("${b64(sc)}");` : ''}}
 document.getElementById('vol').oninput=e=>{if(master)master.gain.value=+e.target.value};
 function play(buf,gain,loop){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=gain;s.connect(g);g.connect(master);s.start();live.push(s);return{s,g}}
