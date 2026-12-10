@@ -19,6 +19,7 @@
    Exports: dressCard(title, expected) called by SV.card; wordsFor(file); fitCard(root). */
 import { sharedVoice } from './filmvoice.js';
 import { AU } from './audio.js';
+import { watchCaptions } from './capline.js';
 
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 const quick = typeof location !== 'undefined' && typeof __DEV__ !== 'undefined' && __DEV__ && /[?&](auto|test|shot)\b/.test(location.search);
@@ -229,3 +230,4 @@ function watchFades() {
   setTimeout(hook, 1500); setTimeout(hook, 5000);   /* a game that builds #fade late */
 }
 watchFades();
+watchCaptions({ FV: sharedVoice(), wordsFor, quick });   /* the film caption: one line at a time (engine/capline.js) */
