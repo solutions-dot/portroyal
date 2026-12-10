@@ -541,7 +541,7 @@ function yard() {
   const burn2 = [-1, 1].map((sx) => { const m = add(Q, dyn(S.smoke(10, { rise: 22, spread: 6, size: 8, tint: 0x2c241f, opacity: 0.55 })), 14 + sx * 14, 96, HY(14 + sx * 14, 96) + 2); m.visible = false; Q.tickers.push((t) => m.userData.tick(t)); return m; });
   const setTown = (on) => { town.visible = burn.visible = on; townFires.forEach((f) => (f.visible = on)); burn2.forEach((m) => (m.visible = on)); };
   /* the French go back to their ships: a column in the French coat walks away down the road, south, while the town burns */
-  cast(Q, "burns", [59, 60], Array.from({ length: 10 }, (_, i) => {
+  cast(Q, "burns", [61, 62], Array.from({ length: 10 }, (_, i) => {
     const x = ROAD_X + ((i % 3) - 1) * 1.3, row = Math.floor(i / 3), z0 = 34 - row * 2.2;
     return { look: "kh_french", held: "musket:french", keys: [[0, x, z0, "RifleWalk"], [30, x, z0 + 48, "RifleWalk"], [30.3, x, z0 + 48, "RifleWalk", "x"]] };
   }));
@@ -602,12 +602,11 @@ function yard() {
     setTown(t >= 0);
     burnGlow.intensity = t >= 0 ? 9000 * (0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 3.1)) * clamp(t / 3) : 0;
   });
-  film(Q, "after");
   film(Q, "count");
   /* where the story people stand in each step; the light of each hour */
   Q.enter = (stage) => {
-    const night = stage >= 57 && stage <= 58, burning = stage >= 59 && stage <= 60;
-    Q.light = burning ? BURN : night ? NIGHT : stage >= 70 && stage <= 71 ? GREY : stage >= 72 ? HAZE : stage >= 50 && stage <= 56 ? HAZE : stage >= 20 ? DAY : DUSK;
+    const night = stage >= 57 && stage <= 58, burning = stage >= 61 && stage <= 62;
+    Q.light = burning ? BURN : night ? NIGHT : stage === 59 ? GREY : stage >= 72 ? HAZE : stage >= 50 && stage <= 56 ? HAZE : stage >= 20 ? DAY : DUSK;
     Q.beds = night || burning ? { wind: 0.04, cricket: 0.14, fire: burning ? 0.06 : 0.03 } : { wind: 0.05, bird: 0.1, fire: 0.03 };
     shut(stage >= 15 ? 1 : 0);
     setTown(burning);
@@ -817,7 +816,7 @@ function shore() {
     canoe.position.set(px, SEAY - DRAUGHT + Math.sin(t * 1.9) * 0.04 * calm, pz);
     canoe.rotation.set(Math.sin(t * 1.4) * 0.03 * calm, Math.PI / 2 + Math.sin(u * 5) * 0.1 * (1 - u), Math.sin(t * 1.7) * 0.04 * calm);
     canoe.updateMatrixWorld(true);
-    ring?.userData.tick?.(t, u < 1 ? 1 - u * 0.7 : 0);
+    if (ring) { ring.visible = u < 1; ring.userData.tick?.(t, u < 1 ? 1 - u * 0.7 : 0); }   /* once the canoe is in, its foam ring would lie on the sand as a white plate under the keel (owner, 10 December 2026) */
     if (!man || !man.m) return;
     man.riding = t < ASHORE;   /* carried by the canoe, so his own speed is the canoe's (the slide check leaves a rider alone) */
     if (t < ASHORE) {
@@ -830,10 +829,17 @@ function shore() {
       man.m.position.copy(v1);
       canoe.getWorldQuaternion(qa);
       man.m.quaternion.copy(qa).multiply(qb.setFromAxisAngle(UP, Math.PI / 2));
-      man.x = v1.x; man.z = v1.z;
-      if (E.dy === undefined) {   /* the hips rest on the board: measured once from the body itself (about 8 cm above what it sits on) */
-        const hips = man.m.getObjectByName("mixamorigHips");
-        if (hips) { man.m.updateMatrixWorld(true); const hy = canoe.worldToLocal(v2.setFromMatrixPosition(hips.matrixWorld)).y; E.dy = SEAT[4] + 0.085 - hy; man.m.position.y += E.dy; }
+      man.x = v1.x; man.z = v1.z; man.ground = v1.y; man.m.userData.ground = v1.y;   /* the film director puts him at n.ground each frame, so his height is set there, not only on the mesh */
+      {   /* the hips rest on the board (about 8 cm above what it sits on). He starts at the seated height measured from this body (hips 0.48 m above his root in SitIdle), then
+             is trimmed from the body itself every frame, but only once the seated pose is on (the knee level with the hip): measured on a first frame before the pose came on, the
+             hips read as standing, sank him into the hull and put his legs out through the bottom (owner, 10 December 2026: "legs hanging below the hull") */
+        const hips = man.m.getObjectByName("mixamorigHips"), knee = man.m.getObjectByName("mixamorigLeftLeg");
+        if (E.dy === undefined) { E.dy = SEAT[4] + 0.085 - 0.48 - (SEAT[4] - 0.42); man.ground = v1.y + E.dy; man.m.position.y += E.dy; }
+        if (hips && knee) {
+          man.m.updateMatrixWorld(true);
+          const hy = canoe.worldToLocal(v2.setFromMatrixPosition(hips.matrixWorld)).y, ky = canoe.worldToLocal(v2.setFromMatrixPosition(knee.matrixWorld)).y, d = SEAT[4] + 0.085 - hy;
+          if (ky - hy > -0.2 && Math.abs(d) > 0.004) { E.dy += d; man.m.position.y += d; man.ground = man.m.position.y; man.m.userData.ground = man.ground; }
+        }
       }
       /* the stroke, on his right side: reach forward, blade in, pull back past the hip, lift and swing forward again; still once the canoe is in */
       const ph = Math.min(t, ARRIVE) * 2.6, power = Math.sin(ph) >= 0, xs = (SEAT[0] + SEAT[3]) / 2;

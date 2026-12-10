@@ -53,11 +53,11 @@ export const STEPS = {
   56: t("yard", "Talk to Major Lloyd.", ["lloyd"], 57, { show: ["lloyd", "jack"], journal: "ambush" }),
   57: w("yard", "That night.", "film", 59, { film: "ambush", show: [] }),
   58: w("yard", "Watch the dark road.", "playing", 59, { film: "ambush", show: [] }),
-  59: w("yard", "Monday, 23 July.", "film", 70, { film: "burns", show: [] }),
-  60: w("yard", "Watch Carlisle burn.", "playing", 70, { film: "burns", show: [] }),
+  /* one small job between the night and the burning, so the two films do not run together (owner, 10 December 2026) */
+  59: d("yard", "Carry bread to the men who kept watch.", ["watch"], 61, { show: ["lloyd", "jack"] }),
+  61: w("yard", "Monday, 23 July.", "film", 72, { film: "burns", show: [] }),
+  62: w("yard", "Watch Carlisle burn.", "playing", 72, { film: "burns", show: [] }),
   /* 6. What the fleet took (24 July, then today) */
-  70: w("yard", "Tuesday, 24 July.", "film", 72, { film: "after", show: AFTER }),
-  71: w("yard", "Watch the yard.", "playing", 72, { film: "after", show: AFTER }),
   72: t("yard", "Talk to Mother Yaa.", ["yaa"], 73, { show: AFTER, journal: "enslaved" }),
   73: l("yard", "Look at the estate's list.", ["list"], 74, { show: AFTER, journal: "count" }),
   74: t("yard", "Talk to Mr Hubbard.", ["hubbard"], 75, { show: AFTER }),
@@ -77,6 +77,7 @@ export const TASKS = {
   shot: { place: "shore", item: "basket", start: [-8.0, 0.55, -12.0], from: [-8.0, -11.0], to: [4.0, -1.0], at: [4.6, 0.05, -1.6], label: "Lift the cartridge basket", put: "Set the cartridges behind the bank" },
   meal: { place: "shore", item: "bread", start: [-2.0, 0.5, -19.0], from: [-2.0, -18.0], to: [3.4, -20.4], at: [4.0, 0, -21.2], label: "Take the bread and meal", put: "Give the bread to the men by the tree" },
   cartridges: { place: "yard", item: "basket", start: [10.0, 0.5, -6.2], from: [10.0, -5.0], to: [4.4, -2.6], at: [4.6, 0, -3.1], label: "Lift the cartridge basket", put: "Leave the cartridges inside the house door" },
+  watch: { place: "yard", item: "bread", start: [6.2, 0.02, 7.4], from: [6.2, 8.4], to: [8.2, 10.4], at: [8.8, 0, 11.0], label: "Take the bread and meal", put: "Leave the bread for the men who kept watch" },
   pail: { place: "yard", item: "pail", start: [8.0, 0.02, 4.2], from: [8.0, 5.0], to: [2.4, -2.6], at: [2.6, 0, -3.1], label: "Fill the pail", put: "Set the pail down for the men inside" },
 };
 /* Things the player looks at (owner rule 13: a close-up action). at: where you stand. view: the close framing the camera eases to
