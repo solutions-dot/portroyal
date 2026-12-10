@@ -78,3 +78,5 @@ Chapter beds run from `audioTick` (`main.js:274`), which skips only the street s
 
 - Ch 3 hall: `applause` very quiet for the troupe's claps (a stand-in); nothing marks when the clip plays.
 - Ch 4 street: no recorded car or taxi (kit `old_car` is an old car, wrong for 2010).
+
+- Auto doors (10 December 2026): every `makeDoor` door here stands on the outside of a solid box with no room behind it (houses, shops, the Kingston station range, Tivoli blocks, centre and clinic), so none opens by itself and none makes a door sound; the depot doors and the train doors keep their own scripted sounds.

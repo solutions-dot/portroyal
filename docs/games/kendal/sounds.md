@@ -88,3 +88,4 @@ How this game makes sound: `games/kendal/src/sfx.js` holds the railway sounds. W
 - [ ] Nobody has heard it yet. Not listened to on a phone or a desktop.
 
 - [ ] Nobody has heard it yet. Built and autoplayed on 10 December 2026 (page errors 0, kit clips seen playing), not listened to on a phone or a desktop.
+- Auto doors (10 December 2026): every `makeDoor` door here stands on the outside of a solid box with no room behind it (houses, shops, the Kingston station range, Tivoli blocks, centre and clinic), so none opens by itself and none makes a door sound; the depot doors and the train doors keep their own scripted sounds.

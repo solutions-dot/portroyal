@@ -92,4 +92,4 @@ The header of `sfx.js` still says "chainsaw"; there is no chainsaw anywhere in t
 
 - `phone` for Jordan's call to Uncle Delroy: no ring is shown, so none is played.
 - The generator bed (`sfx.js:26`) is built and never set: remove it or give it a scene.
-- Engine change wanted: the doors (`doors.js`) never call `swingDoor`, so the door sound now plays with no door moving.
+- Doors (10 December 2026): the three `makeDoor` doors (the 1951 and 1988 block-house rooms and the church hall) now open by themselves (`autoDoor`, `engine/door.js`) when someone comes near, swinging into the room, so `door_open` and `door_close` play when the leaf moves. The yard-to-room action still plays its own pair. The doors in `doors.js` on the yard houses are not wired (solid boxes behind them). Nothing has been listened to.

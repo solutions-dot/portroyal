@@ -7,7 +7,7 @@ Game doc: `docs/games/windrush.md`. All ages. The family is fictional; the ship 
 
 What the game does in code: `games/windrush/src/main.js:1351` (`BEDS`, the beds of each place) and `main.js:1364` (`audioTick`, gulls, birds and ship creaks at random), `director.js:160-176` (the films: `sfxCue(what)` first, then the code-made rumble, horn, gull and cue),
 `content.js:539` and `:565` (the two films' `sounds` lists), the close-ups (`main.js:744`, sound `paper` through `lookSound`). No `sfx.js` of its own. The director calls `sfxCue(what)` first, as the test requires.
-Doors (`doors.js`, `engine/door.js` `makeDoor`) are built but no code calls `swingDoor`, so no door opens and no door sound plays.
+Doors (`doors.js`, `engine/door.js` `makeDoor`): the advice centre's pair of doors (`centre18`, 2018) opens by itself (`autoDoor`) when someone comes to it, swinging into the room, and `door_open` and `door_close` play as it moves (10 December 2026, not listened to). No other door opens, so no other door makes a sound.
 
 ## Sounds the game needs
 
@@ -85,6 +85,6 @@ Doors (`doors.js`, `engine/door.js` `makeDoor`) are built but no code calls `swi
 
 ## Not wired but the kit has it
 
-- Doors: the houses have `makeDoor` doors but nothing opens them. If any door is to open, call `swingDoor` so the engine plays `door_open` and `door_close`.
+- Doors: only the advice centre's doors open (see above). The house doors stand on solid boxes with no room behind, so they stay shut.
 - The parked double-decker (ch 5, 1962) could idle with kit `bus_idle`, but it is a school bus recording and the bus does not move: left silent.
 - A faint wireless in Celia's room (`radio_static` is static, not talk or music): left silent rather than use the wrong sound.

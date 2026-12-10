@@ -1161,7 +1161,7 @@ let stepT = 0, frameN = 0;
 function update(dt, now) {
   if (talkWith && TC.on) TC.step(state, camera.position, speakerHead(hallSpeaker || talkWith), dt);   /* engine/talk-cam.js */
   const P = P_(); if (!P) return;
-  { const ds = P.group.userData.doors; if (ds && P.group.visible) { const who = [{ x: state.x, z: state.z }, ...P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z }))]; for (const d of ds) autoDoor(d, dt, who); } }
+  { const ds = P.group.userData.doors; if (ds && P.group.visible) { const who = [{ x: state.x, z: state.z }, ...P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z }))]; for (const d of ds) autoDoor(d, dt, who, d.userData.autoOpts); } }
   if (DIR.on) { DIR.t += dt; if (DIR.t >= DIR.dur && DIR.resolve) { const r = DIR.resolve; DIR.resolve = null; r(true); } }
   if (state.started && !busy && !frozen && !DIR.on) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
@@ -1236,6 +1236,7 @@ function devViews() {
     room1: ['room88', 24, 0, 1.4, 0, 0], room2: ['room88', 24, 1.8, 1.6, 0.9, 0], room3: ['room88', 24, -1.5, -1.0, 2.5, 0.35],
     aftA: ['after', 52, -8, 3.5, 0.95, 0.03], aftB: ['after', 51, 36, -1.4, PI / 2 + 0.12, 0.03], c51a: ['yard51', 10, -35, 0.4, -PI / 2, 0], c51b: ['yard51', 11, 8.5, 7.8, PI, 0.03], c51c: ['yard51', 12, 4, 1.4, -PI / 2 - 0.9, 0.02], r51: ['room51', 14, 0, 1.4, 0, 0], aftC: ['after', 54, -9.5, 2.0, -PI / 2, 0.05],
     door51: ['room51', 14, 0, -0.65, PI, 0], door88: ['room88', 24, 0, -0.65, PI, 0], hallDoor: ['hall', 40, -3.4, 0, PI / 2, 0],
+    door51n: ['room51', 14, 0, 0.3, PI, 0], door88n: ['room88', 24, 0, 0.3, PI, 0], hallDoorN: ['hall', 40, -5.6, 0, PI / 2, 0],   /* standing at the door, so it has opened (engine/door.js autoDoor) */
     hall1: ['hall', 40, -6.2, 0.2, -PI / 2, 0], hall2: ['hall', 40, 0, 0.0, PI / 2, 0.02], hall3: ['hall', 41, 0.5, -2.2, 0.3, 0.02], hall4: ['hall', 43, -6, 0, -PI / 2 + 0.5, 0.0],
   };
   /* ?shot=model&m=people&ids=pearl,winston&one : people lined up for a close look. m=house|shop|fallen|props|roof show code-built things from four sides. */

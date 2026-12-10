@@ -91,7 +91,7 @@ export function makeDoor(opts = {}) {
     const hingeLeft = i === 0, L = leaf(o, lw - 0.004, lh, M, hingeLeft); L.position.set(hingeLeft ? -o.w / 2 + 0.005 : o.w / 2 - 0.005, y0, set > 0 ? -set : 0.047);   /* on a solid wall the leaf stands just proud of it, inside the deeper frame */
     L.rotation.y = (hingeLeft ? 1 : -1) * -o.open * 1.4; g.add(L);
   }
-  g.userData.w = o.w; return g;
+  g.userData.w = o.w; g.userData.noBatch = true; return g;   /* a door that may open must stay its own object: a place's static merge would bake the leaves in */
 }
 
 /* swingDoor(leaves, open, dt, opts): eases a door's leaves (the groups makeDoor puts in it, or a list of them) open or shut, and makes the sound:

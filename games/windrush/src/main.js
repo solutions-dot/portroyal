@@ -1270,7 +1270,7 @@ function tick(dt, now = performance.now()) {
   const Q = world();
   if (!Q) return;
   move(dt);
-  if (Q.doors) { const who = [{ x: S.x, z: S.z }, ...Q.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z }))]; for (const d of Q.doors) autoDoor(d, dt, who); }   /* a door opens when someone comes to it (engine/door.js) */
+  if (Q.doors) { const who = [{ x: S.x, z: S.z }, ...Q.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z }))]; for (const d of Q.doors) autoDoor(d, dt, who, d.userData.autoOpts); }   /* a door opens when someone comes to it (engine/door.js) */
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = {
