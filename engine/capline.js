@@ -38,8 +38,8 @@ export function watchCaptions({ FV, wordsFor, quick = false } = {}) {
 
   function take(el) {
     if (el.__capLine) return; el.__capLine = true;
-    let raw = '', lines = null, shown = -1, tSet = 0, sawVoice = false, raf = 0, starts = null;
-    const clear = () => { cancelAnimationFrame(raf); raf = 0; lines = null; shown = -1; starts = null; sawVoice = false; };
+    let raw = '', lines = null, shown = -1, tSet = 0, sawVoice = false, raf = 0, starts = null, lastP = null;
+    const clear = () => { cancelAnimationFrame(raf); raf = 0; lines = null; shown = -1; starts = null; sawVoice = false; lastP = null; };
     const show = (i) => { if (i === shown || !lines) return; shown = i; lines.forEach((L, k) => L.classList.toggle('on', k === i)); };
 
     /* when each line starts, in seconds of the caption's clip: from the real word times, else spread by letters along the clip */
@@ -51,17 +51,21 @@ export function watchCaptions({ FV, wordsFor, quick = false } = {}) {
       for (let i = 0; i < lines.length; i++) { out.push(p.dur * 0.9 * (c / all)); c += lens[i]; }
       return out;
     }
+    /* Rows follow the voice. Three cases (Codex review of PR 264): a clip that starts late takes the clock over even after the fixed-pace fallback has
+       run out (it speaks the whole caption from its start, so the rows go back to where it is); a paused voice (FV.stop() on Pause) holds the current
+       row and goes on when the voice comes back; only a clip that has really reached its end shows the last row. */
     function tick() {
       raf = 0; if (!lines || lines.length < 2) return;
-      const age = (performance.now() - tSet) / 1000, p = FV && FV.playing && FV.playing();
+      const age = (performance.now() - tSet) / 1000, p = FV && FV.playing && FV.playing(), last = lines.length - 1;
       if (p && p.t <= age + 0.4) {
-        sawVoice = true; if (!starts || starts.file !== p.file) { starts = startsFor(p); starts.file = p.file; }
-        let k = 0; for (let i = 0; i < starts.length; i++) if (p.t + LEAD >= starts[i]) k = i; show(Math.max(shown, k));
+        const first = !sawVoice; sawVoice = true; lastP = { t: p.t, dur: p.dur };
+        if (!starts || starts.file !== p.file) { starts = startsFor(p); starts.file = p.file; }
+        let k = 0; for (let i = 0; i < starts.length; i++) if (p.t + LEAD >= starts[i]) k = i; show(first ? k : Math.max(shown, k));
       } else if (!sawVoice && age > WAIT) {
-        /* no voice (sound off, or a caption with no clip): read at a fixed pace, each line for about its words */
+        /* no voice yet (sound off, or a caption with no clip): read at a fixed pace, each line for about its words */
         let at = WAIT, k = 0; for (let i = 0; i < lines.length; i++) { if (age >= at) k = i; at += Math.max(MIN_LINE, lines[i].__words * PACE); } show(Math.max(shown, k));
-      } else if (sawVoice && !p) { show(lines.length - 1); }   /* the clip is over: whatever is left is shown now */
-      if (shown < lines.length - 1) raf = requestAnimationFrame(tick);
+      } else if (sawVoice && !p && lastP && lastP.t >= lastP.dur - 0.3) { show(last); return; }   /* the clip ran to its end: whatever is left is shown now */
+      if (sawVoice || age < 60) raf = requestAnimationFrame(tick);   /* keep listening for a late or resumed clip; a caption with no clip at all stops being watched after a minute */
     }
 
     /* the caption in plain words, then cut into the rows it really wraps to, once it is on screen (an element that is not laid out yet, as when a game
