@@ -3,7 +3,7 @@
 Written 10 December 2026 from the code (nobody has listened to any of it). Format: `docs/games/_sounds-template.md`. Kit list: `node tools/audio/sfx-list.mjs`.
 Game doc: `docs/games/melissa.md`. All ages. Nobody is hurt on screen, so this sheet lists no sound of anyone hurt; people are heard only as the crowd bed and the storyvoice.
 
-**Coverage (rows in the table below):** engine 11 | kit 10 | code-made 24 | NOT WIRED (silent, kit has it) 0 | MISSING 1 (the baby; rain, hull and radio static are code-made stand-ins with a recorded clip still MISSING, see the list below) | n/a (nothing to hear) 5 | of the code-made rows, 17 have a kit sound that fits and is not wired (marked in the Note column) | stand-ins: see "Stand-ins".
+**Coverage (rows in the table below):** engine 10 | kit 10 | code-made 24 | NOT WIRED (silent, kit has it) 1 | MISSING 1 (the baby; rain, hull and radio static are code-made stand-ins with a recorded clip still MISSING, see the list below) | n/a (nothing to hear) 5 | of the code-made rows, 17 have a kit sound that fits and is not wired (marked in the Note column) | stand-ins: see "Stand-ins".
 
 What the game does in code: `games/melissa/src/sfx.js` (code-made weather beds and one-shots, with the kit under some of them), `main.js:1116` (`SOUNDSCAPE`, the beds of each place),
 `main.js:805` (`BEDS_BY` and the storm levels `SB_GROAN`, `SB_LIGHT`, `SB_PEAK`), `main.js:319` (`LOOK_SFX`, the sounds of four looks), and the scripted scenes (`stormRun` `main.js:918`, `kingstonCutaway` `main.js:899`,

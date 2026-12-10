@@ -5,7 +5,7 @@ Game doc: `docs/games/air-jamaica.md`, handoff: `docs/games/air-jamaica/HANDOFF.
 
 **Coverage (rows in the table below):** engine 12 | kit 9 | code-made 20 | NOT WIRED 1 | MISSING 2 | n/a (nothing to hear) 5 | of the code-made rows, 12 have a kit sound that fits and is not wired (marked in the Note column) | stand-ins: see "Stand-ins".
 
-What the game does in code: `places.js:899` (`PLACE_BEDS`, one table of beds per place, mixed by `mixBeds` in `main.js:1005`), `director.js:140-173` (the films: the continuous jet sound `jetEngines(Q.jetLevel(...))`, then each cue through `sfxCue(what)` first, then the code-made fallbacks),
+What the game does in code: `places.js:899` (`PLACE_BEDS`, one table of beds per place, mixed by `mixBeds` in `main.js:1008`), `director.js:140-173` (the films: the continuous jet sound `jetEngines(Q.jetLevel(...))`, then each cue through `sfxCue(what)` first, then the code-made fallbacks),
 `content.js:364`, `:398`, `:418`, `:446`, `:474` (the five films' `sounds` lists), `main.js:587-593` (`LOOK_SFX`, the game's own code-made look sounds), the carry of the plate (`TASKS.plate`, `steps.js`).
 The game keeps its own `LOOK_SFX` copy (`main.js:587`) although `engine/look-sounds.js` has `lid`, `cheer`, `paper`, `clink` with kit clips (rule 10). `jetEngines` is called only by the director, so the cockpit and cabin have no engine sound outside a film except the code-made `room` bed.
 Doors (`doors.js`, `terminal-doors.js`) are built but no code calls `swingDoor`, so nothing opens and no door sound plays.
@@ -25,7 +25,7 @@ Doors (`doors.js`, `terminal-doors.js`) are built but no code calls `swingDoor`,
 | Ch 1, the waving gallery, families at the rail | a crowd of families, wind | engine | `crowd_walla`, `wind_breeze` | `PLACE_BEDS.gallery` (wind 0.09, crowd 0.08) |
 | FILM `takeoff` (chapter 1, 46 s): 0.3 s | a short phrase | code-made | none (`cue('begin')`) | `content.js:364`; `sfxCue` has no `begin` |
 | Takeoff film, 5.4 s: the DC-8 starts her engines | an engine spooling up from cold | kit | `jet_start` (cue `jetstart`) | `content.js:364`; a generic jet, not a DC-8 (see "Stand-ins") |
-| Takeoff film, 6.1 s: the ground crew pull the steps away | a stair truck or steps rolling off, wheels on concrete | MISSING | none | `places.js:136`, caption `content.js:342`. Nothing plays. Search: airport stairs or tug rolling on concrete, CC0, 3 s |
+| Takeoff film, 6.1 s: the ground crew pull the steps away | a stair truck or steps rolling off, wheels on concrete | MISSING | none | `places.js:136`, caption `content.js:343`. Nothing plays. Search: airport stairs or tug rolling on concrete, CC0, 3 s |
 | Takeoff film, 8 s | a low thump (door shut, chocks, the first push) | kit | `drum` (cue `drum`) | `content.js:364`; kit `drum` is a drum hit used as a thump: a stand-in. **NOT WIRED (kit has `thud`, `boom`)** if a better thump is wanted |
 | Takeoff film, 9.6 s to 41 s: she taxis, lines up, runs, lifts off | the engines rise from idle to a roar, then fade as she climbs | engine | `jet_idle`, `jet_roar` | `jetEngines(Q.jetLevel(t, camera))` (`director.js:143`, `places.js:237`): recorded loops crossfaded by level, louder the nearer the camera; under any voice at half level |
 | Takeoff film, the families along the gallery wave | nothing but the crowd bed | n/a | none | `places.js:195`; no cheer is cued, none added |
@@ -56,7 +56,7 @@ Doors (`doors.js`, `terminal-doors.js`) are built but no code calls `swingDoor`,
 | Ch 6 look: out of the window (`window`) | a turbine, wind at the glass | code-made | none (`LOOK_SFX.engine`) | `steps.js:132`; **NOT WIRED (kit has `jet_idle`)** |
 | FILM `lastlanding` (63 s): 0.3 s | a short phrase | code-made | none (`cue('begin')`) | `content.js:474` |
 | Last landing film, 8.5 s: the wheels touch | tyres on the runway, engines swelling | kit | `jet_land` (cue `touchdown`) | `content.js:474` |
-| Last landing film, 10 s and 17 s: engines roaring on the runway | a jet's roar rising | code-made | none (cue `jet`) | `director.js:158`: broad noise swell plus a low saw tone. `sfxCue` has no `jet` cue, so the kit is skipped; kit `jet_roar` and `jet_land` exist: **NOT WIRED (kit has `jet_roar`)**. The continuous `jetEngines` roar also plays |
+| Last landing film, 10 s and 17 s: engines roaring on the runway | a jet's roar rising | code-made | none (cue `jet`) | `director.js:157-161`: broad noise swell plus a low saw tone. `sfxCue` has no `jet` cue, so the kit is skipped; kit `jet_roar` and `jet_land` exist: **NOT WIRED (kit has `jet_roar`)**. The continuous `jetEngines` roar also plays |
 | Last landing film, 16 s and 56 s: a thump | the wheels bump, a last soft thud | kit | `drum` (cue `drum`) | `content.js:474`; stand-in as above |
 | Last landing film, 36 s to 50 s: she rolls back to the apron and the engines go quiet | the roar falling to idle, then silence | engine | `jet_idle`, `jet_roar` | `jetEngines` follows `Q.jetLevel` (`places.js:886`): reverse thrust, taxi, stop |
 | Last landing film, the Love Bird on the tail, the last quiet | the quiet itself, the ending score | n/a | none | the ending music plays on the end card only (`content.js:474` comment) |
