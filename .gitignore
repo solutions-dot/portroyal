@@ -164,3 +164,6 @@ games/star-ariel/site/models/anims_later.js
 games/helsinki-1952/site/app.js
 games/helsinki-1952/site/models/anims.js
 games/helsinki-1952/site/models/anims_later.js
+
+# Sound effects: copied from shared/sfx by tools/build.mjs (engine/sfx.js), so they are not tracked per game
+games/*/site/sfx/

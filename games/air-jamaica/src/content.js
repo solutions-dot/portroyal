@@ -361,7 +361,7 @@ export const FILMS = {
     ],
     fov: [[0, 36], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
     acts: [],
-    sounds: [[0.3, "begin"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
+    sounds: [[0.3, "begin"], [5.4, "jetstart"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
     duration: 46,
   },
 };
@@ -395,7 +395,7 @@ FILMS.landing = {
   ],
   fov: [[0, 62], [7.5, 62], [9.6, 48], [12, 48], [14, 62], [22, 64], [30, 62], [33.5, 52], [37, 52], [40, 62], [46, 62]],
   acts: [],
-  sounds: [[0.3, "begin"], [9.4, "drum"], [28.3, "drum"]],   /* the gear going down, the bump; the engines are a continuous sound (places.js Q.jetLevel) */
+  sounds: [[0.3, "begin"], [9.4, "drum"], [19.5, "touchdown"], [28.3, "drum"]],   /* the gear going down, the bump; the engines are a continuous sound (places.js Q.jetLevel) */
   duration: 46,
 };
 /* the new colours, shown off at the start of chapter 3 (owner, 25 November 2026: "a brief cinematic entrance of the new plane look"): the camera
@@ -443,7 +443,7 @@ FILMS.newflight = {
   ],
   fov: [[0, 50], [15, 40], [26, 30], [36, 22], [46, 16]],
   acts: [],
-  sounds: [[0.3, "begin"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
+  sounds: [[0.3, "begin"], [5.4, "jetstart"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
   duration: 46,
 };
 FILMS.lastlanding = {
@@ -471,7 +471,7 @@ FILMS.lastlanding = {
   ],
   fov: [[0, 18], [15, 24], [27, 36], [42, 44], [50, 48], [56, 40], [63, 34]],
   acts: [],
-  sounds: [[0.3, "begin"], [10, "jet"], [16, "drum"], [17, "jet"], [56, "drum"]],   /* the ending music plays on the end card only (it played here, before the last quiz: owner, 25 November 2026) */
+  sounds: [[0.3, "begin"], [8.5, "touchdown"], [10, "jet"], [16, "drum"], [17, "jet"], [56, "drum"]],   /* the ending music plays on the end card only (it played here, before the last quiz: owner, 25 November 2026) */
   duration: 63,
 };
 /* One quiz, after the whole story (owner, 30 November 2026: the questions "feel more like a quiz in every chapter rather than an interactive story"):

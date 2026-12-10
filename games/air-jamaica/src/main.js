@@ -1,5 +1,6 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
+import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
 import { createTalkCam, speakerHead, createTalkLean } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -25,7 +26,8 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, mixBeds, bedTest, crowdCheer } from "../../../engine/audio.js";
+import { sfx, sfxBurst } from "../../../engine/sfx.js"; /* the kit: look sounds, the cabin and the cockpit (10 December 2026) */
+import { AU, bedLoop, dogFar, jetEngines, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, mixBeds, bedTest, crowdCheer } from "../../../engine/audio.js";
 import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -585,11 +587,13 @@ function talk(n) {
 /* a thing to look at: it changes where you can see it (a cloth pulled back, a lid lifted), then a card says what you found */
 /* the sound of each look (engine/lookshot.js plays it as the thing moves): gentle, made in code like the rest of the game's sound */
 const LOOK_SFX = {
-  engine: () => { noiseHit(380, 0.6, 2.4, 0.1, 0, 0); noiseHit(1500, 1.2, 1.4, 0.04, 0.2, 0.4); },   /* a jet turbine far off, winding up */
-  click: () => [0, 0.3].forEach((d) => noiseHit(2600, 2, 0.06, 0.12, 0, d)),   /* a lever or a switch clicks */
-  cheer: () => crowdCheer(0.05),   /* the crew's soft hurrah, and their gloves (engine/audio.js) */
-  page: () => [0, 0.45, 1.5, 1.75].forEach((d) => noiseHit(4200, 0.7, 0.2, 0.06, 0, d)),   /* paper: the magazine slides out of the pocket, and its cover turns over */
-  lid: () => { [0, 0.25, 0.5, 0.75, 1.0].forEach((d) => noiseHit(3200, 4, 0.08, 0.1, 0, d)); noiseHit(5200, 0.8, 1.6, 0.03, 0.3, 0.4); },   /* five silver lids clink off, and the food sizzles */
+  idle: () => { if (sfxBurst('jet_idle', 5, { vol: 0.45 })) return; LOOK_SFX.engine(); },   /* a turbine at idle behind the window glass (kit) */
+  engine: () => { if (sfx('jet_start', { vol: 0.5, far: 0.4 })) return; noiseHit(380, 0.6, 2.4, 0.1, 0, 0); noiseHit(1500, 1.2, 1.4, 0.04, 0.2, 0.4); },   /* a jet turbine far off, winding up */
+  click: () => { if (sfx('latch', { vol: 0.8 }) && sfx('latch', { vol: 0.7, delay: 0.35 })) return; [0, 0.3].forEach((d) => noiseHit(2600, 2, 0.06, 0.12, 0, d)); },   /* a lever or a switch clicks (kit `latch`, else code-made) */
+  cheer: () => { if (sfx('applause', { vol: 0.5 })) return; crowdCheer(0.05); },   /* kit `applause` turned down (a big hall, a stand-in), else code-made */   /* the crew's soft hurrah, and their gloves (engine/audio.js) */
+  page: () => { if (sfx('paper', { vol: 0.9 }) && sfx('page', { delay: 1.5, vol: 0.9 })) return; [0, 0.45, 1.5, 1.75].forEach((d) => noiseHit(4200, 0.7, 0.2, 0.06, 0, d)); },   /* paper: the magazine slides out of the pocket, and its cover turns over */
+  lid: () => { if ([0, 0.3, 0.6, 0.9, 1.2].every((d) => sfx('clink', { delay: d, vol: 0.8 }))) return;   /* five lids clink (kit) */
+    [0, 0.25, 0.5, 0.75, 1.0].forEach((d) => noiseHit(3200, 4, 0.08, 0.1, 0, d)); noiseHit(5200, 0.8, 1.6, 0.03, 0.3, 0.4); },   /* five silver lids clink off, and the food sizzles */
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
@@ -610,7 +614,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   },
   ...SV.look,
   freeze: (on) => (busy = on),
-  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
+  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && (LOOK_SFX[name] || LOOK_SOUNDS[name])?.(),
   quick: () => QUICK && !S.lookShot,
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye + deckY(), S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
@@ -1006,6 +1010,8 @@ function audioTick(Q, dt) {
     t = bedT;
   bedT = 0;
   mixBeds(B, { duck: !!talking, tc: 0.8 });   /* the shared mixer: every bed a little lower while someone talks (engine/audio.js BED_RANGE) */
+  if (!DIR.on) { jetEngines(B.jet || 0); bedLoop("aj-murmur", "crowd_murmur", (B.murmur || 0) * (talking ? 0.6 : 1), 0.8); }   /* the engines' hum in the cockpit and the cabins, and the passengers' murmur, outside a film (a film sets the jet itself) */
+  if (B.dog && Math.random() < B.dog * t * 0.5) dogFar();   /* a dog down the road, in the evening yard */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

@@ -7,6 +7,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound } from "../../../engine/audio.js";
+import { sfxCue, sfx, cannonShot } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -25,7 +26,12 @@ function sampleKeys(keys, t) {
 }
 export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66 }) {
   const D = { on: false, paused: false, time: 0, key: null, fast };
-  const FV = sharedVoice();   /* the page's one voice channel: engine/filmvoice.js */
+  /* a small gun across the water (the strange sloop's gun, Rackam's swivel gun) and Barnet's broadside, then the boom coming away: guns and timber only, no sound of a person (all-ages). A kit cannon, never the modern-sounding musket clips. False when the kit is missing. */
+const LOCAL_CUES = {
+  gun: () => cannonShot({ far: 0.6, rate: 1.25, vol: 0.7 }),
+  broadside: () => { if (!cannonShot({ far: 0.35, vol: 0.9 })) return false; sfx("cannon_hit", { far: 0.3, vol: 0.7, delay: 0.8 }); sfx("wood_break", { far: 0.3, vol: 0.8, delay: 1.2 }); sfx("splinters", { far: 0.4, vol: 0.6, delay: 1.7 }); return true; },
+};
+const FV = sharedVoice();   /* the page's one voice channel: engine/filmvoice.js */
   let rumble = null,
     curve = null,
     lookCurve = null,
@@ -136,7 +142,11 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       setG(rumble, 0.014, 0.4);
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "shot") {
+          if (LOCAL_CUES[what]?.()) {
+            /* gun and broadside: this game's own cue words, from the kit (10 December 2026 sound sheet) */
+          } else if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */
             noiseHit(2400, 0.7, 0.07, 0.45, 0, 0);
             noiseHit(420, 0.5, 0.5, 0.4, 0, 0.02);

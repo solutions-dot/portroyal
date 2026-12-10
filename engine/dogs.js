@@ -11,11 +11,14 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { model } from './loader.js';
+import { AU } from './audio.js';
+import { sfx } from './sfx.js';
 
 const FPS = 30, WALK = [5.7, 7.0667], STAND = [1.6, 5.2], STRIDE = 0.66;   /* STRIDE: model units a planted paw sweeps back in one walk loop */
 let tpl = null, loading = null;
 export function loadDog() { return (loading ||= model('dog').then((g) => { const sc = g.scene || g, clip = g.animations[0]; sc.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material.metalness = 0; o.material.roughness = 0.85; o.material.userData.noGrain = true; } });
   tpl = { scene: sc, walk: THREE.AnimationUtils.subclip(clip, 'walk', Math.round(WALK[0] * FPS), Math.round(WALK[1] * FPS), FPS), stand: THREE.AnimationUtils.subclip(clip, 'stand', Math.round(STAND[0] * FPS), Math.round(STAND[1] * FPS), FPS) }; return tpl; }).catch(() => null)); }
+const _p = new THREE.Vector3();
 const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
 
 export function yardDog({ points = [[0, 0], [3, 0]], seed = 1, scale = 0.62, coat = null, speed = 0.75 } = {}) {
@@ -28,6 +31,9 @@ export function yardDog({ points = [[0, 0], [3, 0]], seed = 1, scale = 0.62, coa
     S.walk.timeScale = speed / (STRIDE * scale / T.walk.duration); });   /* one walk loop covers STRIDE x scale metres: the paws do not slide */
   g.userData.tick = (t, dt) => {
     if (S.last !== null && dt === undefined) dt = Math.min(0.1, t - S.last); S.last = t; dt = Math.min(0.1, dt || 0.016);
+    /* a yard dog barks now and then, a recorded bark (engine/sfx.js) placed where the dog is, and only when you are within earshot (never a growl: this dog is no threat) */
+    S.voice = (S.voice ?? 6 + r() * 12) - dt;
+    if (S.voice <= 0) { S.voice = 18 + r() * 28; const cam = AU.listener; if (cam && g.visible && g.parent) { g.getWorldPosition(_p); if (_p.distanceTo(cam.position) < 22) { sfx('dog_bark', { at: _p, range: 26, vol: 1 }); if (r() < 0.5) sfx('dog_bark', { at: _p, range: 26, vol: 0.9, delay: 0.5 }); } } }
     const to = points[(S.i + 1) % points.length], dx = to[0] - g.position.x, dz = to[1] - g.position.z, d = Math.hypot(dx, dz);
     if (S.mode === 'stand') { S.wait -= dt; if (S.wait <= 0 && points.length > 1) S.mode = 'walk'; }
     else { const want = Math.atan2(dx, dz); let da = want - S.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); S.yaw += Math.max(-2.2 * dt, Math.min(2.2 * dt, da)); g.rotation.y = S.yaw;   /* the model faces +z */

@@ -30,7 +30,9 @@ import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on t
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { CL, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { laterClips } from '../../../engine/laterclips.js';   /* the clips only chapters 2 to 7 play (engine/laterclips.js) */
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl, chapterChime } from '../../../engine/audio.js';
+import { sfx, sfxLoop } from '../../../engine/sfx.js';   /* the kit's recorded sounds (engine/sfx.js) */
+import { LOOK_SOUNDS } from '../../../engine/look-sounds.js';
+import { bedLoop, AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl, chapterChime } from '../../../engine/audio.js';
 import { collapse } from '../../../engine/collapse.js';   /* the ward falls in pieces, as Port Royal's houses do (engine/collapse.js) */
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { slideWalls, walkRoute, segmentHitsWall } from '../../../engine/placement.js';
@@ -374,9 +376,9 @@ const bars = (on) => document.body.classList.toggle('cine', on);   /* black bars
    it does something with its own sound, a short line or two, then the card or the talk, and the camera eases back. The autoplayer skips it. ---------- */
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
 const LOOK_SFX = {
-  paper: () => { noiseHit(2600, 0.6, 0.35, 0.06, 0, 0.1); noiseHit(1800, 0.7, 0.4, 0.05, 0, 0.9); },   /* the letter out of its envelope, then unfolded */
-  radio: () => { for (let i = 0; i < 5; i++) noiseHit(1500 + i * 600, 0.6, 0.18, 0.1, -0.2, i * 0.2); tone(880, 880, 0.15, 'square', 0.01, -0.2, 1.3); for (let i = 0; i < 6; i++) tone(170 + (i % 3) * 25, 160, 0.3, 'triangle', 0.012, -0.2, 1.6 + i * 0.32); },   /* the hiss as the dial turns, then a voice you cannot make out yet */
-  board: () => [0.4, 1.0, 1.6, 2.2, 2.8, 3.4].forEach((d) => tone(620, 620, 0.25, 'sine', 0.018, 0, d)),
+  paper: () => LOOK_SOUNDS.paper(),   /* the kit's paper, twice, as the letter comes out and is unfolded */   /* the letter out of its envelope, then unfolded */
+  radio: () => { if (sfx('radio_tuning', { vol: 0.8, pan: -0.2 })) return; for (let i = 0; i < 5; i++) noiseHit(1500 + i * 600, 0.6, 0.18, 0.1, -0.2, i * 0.2); tone(880, 880, 0.15, 'square', 0.01, -0.2, 1.3); for (let i = 0; i < 6; i++) tone(170 + (i % 3) * 25, 160, 0.3, 'triangle', 0.012, -0.2, 1.6 + i * 0.32); },   /* the hiss as the dial turns, then a voice you cannot make out yet */
+  board: () => [0.4, 1.0, 1.6, 2.2, 2.8, 3.4].forEach((d, i) => { if (!sfx('bell_small', { vol: 0.7, delay: d, pick: i % 2 })) tone(620, 620, 0.25, 'sine', 0.018, 0, d); }),   /* a small bell as each date lights */
   plaque: () => { noiseHit(1200, 0.5, 1.4, 0.03, 0.3, 0.2); for (let i = 0; i < 3; i++) chirp(); },
 };
 const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
@@ -574,8 +576,8 @@ const ACTIONS = {
   2: (P) => [{ label: 'Listen to the radio', look: 'radio', x: P.spots.radio[0], z: P.spots.radio[1], r: 2.0, on: () => stage === 30, go: () => listenRadio(P) }],
   3: (P) => [
     { label: 'Hold the gate open', x: -1.9, z: -7.7, r: 2.3, on: () => stage === 42, go: () => holdGate(P) },
-    { label: 'Take a blanket', x: PILE[0], z: PILE[1], r: 1.5, on: () => stage === 43 && !ctr.carry && (ctr.blanket || 0) < 3, go: () => { ctr.carry = true; HELD_BLANKET.children[0].material = HELD_BLANKET.children[0].material.clone(); HELD_BLANKET.children[0].material.map = P.pile.children[2 - (ctr.blanket || 0)].material.map; HELD_BLANKET.visible = true; pileShow(P); pickUp(0.1); refreshGoal(true); } },   /* a soft lift of cloth */
-    ...[0, 1, 2].map((i) => ({ label: 'Wrap the child in a blanket', get x() { return byId('kid' + i).x; }, get z() { return byId('kid' + i).z + 0.75; }, r: 1.5, on: () => stage === 43 && ctr.carry && !byId('kid' + i).blanket, go: () => { const k = ctr.blanket || 0; ctr.carry = false; HELD_BLANKET.visible = false; addBlanket(byId('kid' + i), PILE_COLS[2 - k]); ctr.blanket = k + 1; pickUp(0); uiSound('goal'); refreshGoal(true); if (ctr.blanket >= 3) roofFalls(P); } }))],
+    { label: 'Take a blanket', x: PILE[0], z: PILE[1], r: 1.5, on: () => stage === 43 && !ctr.carry && (ctr.blanket || 0) < 3, go: () => { ctr.carry = true; HELD_BLANKET.children[0].material = HELD_BLANKET.children[0].material.clone(); HELD_BLANKET.children[0].material.map = P.pile.children[2 - (ctr.blanket || 0)].material.map; HELD_BLANKET.visible = true; pileShow(P); if (!sfx('cloth', { vol: 0.9 })) pickUp(0.1); refreshGoal(true); } },   /* a soft lift of cloth */
+    ...[0, 1, 2].map((i) => ({ label: 'Wrap the child in a blanket', get x() { return byId('kid' + i).x; }, get z() { return byId('kid' + i).z + 0.75; }, r: 1.5, on: () => stage === 43 && ctr.carry && !byId('kid' + i).blanket, go: () => { const k = ctr.blanket || 0; ctr.carry = false; HELD_BLANKET.visible = false; addBlanket(byId('kid' + i), PILE_COLS[2 - k]); ctr.blanket = k + 1; if (!sfx('cloth', { vol: 0.8, rate: 0.9 })) pickUp(0); uiSound('goal'); refreshGoal(true); if (ctr.blanket >= 3) roofFalls(P); } }))],
   4: (P) => [{ label: 'Stand at the rail', x: P.spots.rail[0], z: P.spots.rail[1], r: 2.6, on: () => stage === 53, go: () => card('At the grave', ['The grave is closed now, with concrete and steel.', 'How will you say goodbye?'], [
     { t: 'Lay a flower', go: () => { story.part = 'flower'; P.spray.visible = true; putDown(0); hideCard(); say('You lay a flower by the rail, for Miss Iris and Miss Dora.'); setStage(54); } },
     { t: 'Sing with the crowd', go: () => { story.part = 'sing'; hideCard(); say('The crowd sings a hymn. You sing too, as Miss Dora taught you.'); setStage(54); } },
@@ -611,7 +613,8 @@ async function holdGate(P) {
     endCut(); state.x = -3.4; state.z = -5.6; state.yaw = 1.2; state.pitch = 0; frozen = false; setStage(43);
   };
   skippableScene(finish, ['You hold the gate. Firefighters lead the children out, one by one.']);
-  bars(true);
+  bars(true); sfx('gate', { vol: 0.9 });   /* the iron gate swung and held */
+  const runSteps = setInterval(() => { if (ep !== EP || !frozen) { clearInterval(runSteps); return; } for (const n of kids) if (n.walking) sfx('step_stone', { at: { x: n.x, y: 0, z: n.z }, range: 40, vol: 0.7 }); }, 330);   /* the children's running steps, from where each one is */
   cut([-2.3, 1.3, -7.2], [-3.4, 1.35, -5.4], [0, 1.2, -20], [-0.5, 1.0, -12], 9);   /* from the gate: the children come down the avenue, the fire behind them */
   await Promise.all(kids.map((n, i) => (async () => { await wait(i * 1100); if (ep !== EP) return; n.m.visible = true; n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN); const end = [-5 - i * 1.25, -5.2], pts = path.concat([end]);   /* they run (owner, 17 November 2026: "the children aren't running, they are walking") */
     for (let s = 0; s < pts.length - 1; s++) { const a = pts[s], b = pts[s + 1]; n.m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); await tween(Math.hypot(b[0] - a[0], b[1] - a[1]) / KID_RUN, (k) => { n.m.position.x = n.x = a[0] + (b[0] - a[0]) * k; n.m.position.z = n.z = a[1] + (b[1] - a[1]) * k; n.m.userData.ground = n.ground = P.groundAt(n.x, n.z); }); if (ep !== EP) return; }
@@ -626,7 +629,7 @@ function wardFall(P) { const M = P.myers; wardLights(P, false); wardStill(P, fal
   return P.fall || (P.fall = collapse(M.real || M.group, { floorAt: (x, z) => (Math.abs(x) < M.L / 2 && z > M.Z1 && z < M.VZ) ? M.F1 : 0, from: 'centre', spread: 3.0, roofTime: 1.5,
     onImpact: (k) => { FX.shake = Math.max(FX.shake, 0.45 * k); if (AU.ctx && AU.on && AU.ctx.state === 'running') noiseHit(110 + Math.random() * 60, 0.7, 1.1, 0.18 * k, (Math.random() - 0.5) * 0.6); } })); }
 async function roofFalls(P) {
-  frozen = true; const ep = EP; bars(true); SIREN = 0.3; say('The old ward cannot stand. The roof falls in.', 6000);
+  frozen = true; const ep = EP; bars(true); SIREN = 0.3; say('The old ward cannot stand. The roof falls in.', 6000); sfx('buildings_fall', { vol: 0.6, delay: 1.2 });   /* under the engine's timbers and crash, as the roof goes in */
   const showAftermath = () => {
     P.myers.group.visible = false; P.ruin.visible = true; FX.shake = 0;   /* the cut to the road hides the change to the ruin seen at dawn */
     for (const id of ['nurse4', 'hyacinth4', 'maude4']) { const n = byId(id); n.m.visible = true; if (id !== 'nurse4') addBlanket(n, id === 'hyacinth4' ? 0x7a3a5a : 0x3e5a7a); }
@@ -694,10 +697,23 @@ const SOUNDSCAPE = [{ wind: 0.06, crowd: 0.08, traffic: 0.07, once: pick(chirp, 
 if (__DEV__ && new URLSearchParams(location.search).get('test') === 'beds') bedTest(Object.fromEntries(SOUNDSCAPE.map((S, i) => ['chapter ' + (i + 1), S])));   /* ?test=beds : each chapter's bed levels against the shared range */
 let SAD_EP = -1; const sadOnce = () => { if (SAD_EP === EP) return; SAD_EP = EP; cue('sad'); };   /* the sad phrase once in the night chapter: at the quiet after the fall, or at dawn when the night was skipped */
 const FOOT = { slipe: 'stone', ward: 'wood', park80: 'grass', golden: 'grass', monument: 'stone' };
+/* the bus's engine: idling at the stop in chapter 1, and passing at dawn in chapter 4, louder the nearer you are (kit bus_idle, a school bus stand-in) */
+let busLoop = null, busBase = 1;
+function busHum(k) {
+  const P = SC && SC.P, V = P && P.vehicles && P.vehicles[0]; let at = null;
+  if (V && V.obj.visible) at = [V.obj.position.x, V.path[0][1]]; else if (SC && SC.i === 0) at = [-37, 2.3];
+  const want = at && k ? k * 0.3 * Math.max(0, 1 - Math.hypot(at[0] - state.x, at[1] - state.z) / 35) : 0;
+  if (!busLoop && want > 0.01) { busLoop = sfxLoop('bus_idle', { vol: 1 }); if (busLoop) { busBase = busLoop.gain.gain.value; busLoop.gain.gain.value = 0; } }
+  if (busLoop) { busLoop.gain.gain.setTargetAtTime(busBase * want, AU.ctx.currentTime, 0.3); if (want < 0.005 && busLoop.idle > 40) { busLoop.stop(); busLoop = null; } else if (busLoop) busLoop.idle = want < 0.005 ? (busLoop.idle || 0) + 1 : 0; }
+}
 function audioTick(t) {
   if (!AU.ctx || t < auNext || !SC) return; auNext = t + 0.1; const S = SOUNDSCAPE[SC.i] || {};
   const fl = SC.i === 3 && SC.P.fire ? SC.P.fire.level : 0;
   mixBeds(SC.i === 3 ? { ...S, room: (S.room || 0) * fl, crowd: S.crowd * (0.4 + 0.6 * fl) } : S, { duck: !!talkWith });   /* the fire's roar and the crowd follow the fire; quieter at dawn */
+  const live = AU.on && state.started && AU.ctx.state === 'running', dk = talkWith ? 0.4 : 1;
+  bedLoop('place-fire', 'fire_loop', live ? Math.min(1, fl * 1.6) * 0.7 * dk : 0, 0.5);   /* the kit's fire under the roar and crackle of the burning ward */
+  bedLoop('place-birds', 'birds_day', live && (SC.i === 0 || SC.i === 5 || SC.i === 6) ? 0.18 * dk : 0, 0.8);   /* day birds in the street, the garden and the park */
+  busHum(live ? dk : 0);
   if (!AU.on || !state.started || AU.ctx.state !== 'running') return;
   if (fl > 0.2 && Math.random() < fl * 0.5 && AU.crack) { try { crackle(); } catch (e) { /* no crackle sound yet */ } }
   if (SC.i === 3 && SIREN > 0 && t > sirenAt) { sirenAt = t + 2.4; tone(620, 880, 1.1, 'sine', 0.035 * SIREN, -0.4); tone(880, 620, 1.1, 'sine', 0.035 * SIREN, -0.4, 1.15); }   /* a far-off siren */

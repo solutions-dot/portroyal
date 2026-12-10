@@ -536,7 +536,7 @@ export const FILMS = {
     fov: [[0, 42], [15, 36], [22, 46], [40, 40]],
     ship: [[0, 0, -16, Math.PI], [17, 0, -16, Math.PI], [25, -10, -22, Math.PI + 0.06], [40, -88, -62, Math.PI + 0.28]],
     acts: [[10, "pearl", "Wave"], [21, "pearl", "WaveSlow"], [31, "pearl", "Wave"]],
-    sounds: [[1, "begin"], [5, "gull"], [18, "horn"], [27, "gull"]],
+    sounds: [[1, "begin"], [3, "crowd"], [5, "gull"], [9, "wave"], [18, "horn"], [24, "wave"], [27, "gull"]],
     duration: 40,
   },
   arrival: {
@@ -562,7 +562,7 @@ export const FILMS = {
     fov: [[0, 40], [9, 46], [26, 40], [38, 46]],
     ship: [[0, 70, -42, Math.PI - 0.22], [20, 10, -19, Math.PI - 0.02], [27, 0, -16, Math.PI]],
     acts: [],
-    sounds: [[1, "begin"], [12, "horn"], [21, "gull"]],
+    sounds: [[1, "begin"], [12, "horn"], [16, "wave"], [21, "gull"], [27, "crowd"]],
     duration: 38,
   },
 };

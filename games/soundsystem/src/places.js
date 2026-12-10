@@ -125,7 +125,7 @@ function backdrop(Q, { seed = 7, street = null, green = 0x3c6634 } = {}) {
 function lane() {
   const Q = base("lane", [-13.5, -9.5, 13.5, 12.5], [0, 9.5, 0]);
   Q.floor = "dirt";
-  Q.beds = { room: 0, crowd: 0.04, wind: 0.02 };
+  Q.beds = { room: 0, crowd: 0.04, wind: 0.02, cricket: 0.015 };   /* dusk: a few night insects (engine cricket bed) */
   Q.light = { top: 0x3f6a9a, hor: 0xf2b472, fog: [0xe6b27e, 90, 520], sun: [0xffb070, 1.6, -30, 10, 24], hemi: [0xffd7a8, 0x6a5a48, 2.0], fill: 0.4 };
   Q.view = { pos: [-1.5, 2.4, 10.5], look: [4, 1.8, -3] };
   ground(Q, std(T.grass([90, 90], [96, 124, 66])), 900, 0, 0, -0.06);   /* grass out beyond the yard */
@@ -332,7 +332,7 @@ function lawnDressing(Q) {
 function lawn() {
   const Q = base("lawn", [-13.5, -8.5, 13.5, 11.5], [0, 9.0, 0]);
   Q.floor = "dirt";
-  Q.beds = { crowd: 0.1, wind: 0.02 };
+  Q.beds = { crowd: 0.1, wind: 0.02, cricket: 0.03, fire: 0.05 };   /* night insects, and the four kerosene flares (recorded fire_loop, engine placeBeds) */
   Q.light = { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.5, 60, 40, -30], hemi: [0xa6a2c0, 0x6a5240, 2.3], fill: 1.8 };
   Q.view = { pos: [0, 3.0, 10.5], look: [0, 1.6, -2] };
   ground(Q, std(T.grass([90, 90], [70, 92, 56])), 900, 0, 0, -0.06);
@@ -399,6 +399,8 @@ function backroom() {
 function plant() {
   const Q = base("plant", [-5.7, -4.2, 5.7, 4.2], [0, 3.2, 0]);
   interior(Q, -6, -4.5, 6, 4.5, 3.6, S.buildingMat("concrete", { tint: 0xb0aaa0 }), 0xb9b09a);
+  Q.floor = "stone";   /* a concrete floor: stone steps */
+  Q.beds.machine = 0.22;   /* the plant's presses and machines: a recorded loop under the room (main.js audioTick, engine bedLoop) */
   Q.view = { pos: [0, 2.0, 3.8], look: [0, 1.2, -3] };
   for (const x of [-3, 0]) solid1(Q, pressMachine(), x, -2.4, 1.4, 1.0);
   solid1(Q, P.table(1.4, 0.8, 0.9), -0.8, -1.2, 1.5, 0.9);
@@ -451,6 +453,7 @@ function hall() {
   interior(Q, -4.5, -3.6, 4.5, 3.6, 3.2, null, 0xc8c0a8);
   Q.view = { pos: [0, 2.0, 3.2], look: [0, 1.3, -3] };
   for (const z of [-1.6, 1.4]) windowOn(Q, -4.44, 1.8, z, Math.PI / 2, { w: 0.8, h: 1.1, light: 0xb4bcc2 });
+  Q.beds.crowd = 0.05;   /* a hall full of people at a blues dance */
   const sound = laneSound(Q); add(Q, sound, 0, -3.1, 0, 0); wall(Q, 0, -3.1, 3.8, 1.0);
   add(Q, S.poster("BLUES DANCE", 0.9, 1.2, "#2f5a6a"), 4.4, -0.4, 1.5, -Math.PI / 2);
   solid1(Q, P.table(0.8, 0.6, 0.82), -2.6, 1.4, 0.9, 0.7);
@@ -465,7 +468,7 @@ function hall() {
 function today() {
   const Q = base("today", [-8.5, -6.5, 8.5, 7.5], [0, 6.0, 0]);
   Q.floor = "stone";
-  Q.beds = { crowd: 0.02, wind: 0.02 };
+  Q.beds = { crowd: 0.02, wind: 0.02, machine: 0.1 };   /* the old plant still works inside the shed (press_machine, main.js audioTick) */
   Q.light = { top: 0x5a98cc, hor: 0xf2e2c4, fog: [0xe6dcc4, 120, 700], sun: [0xffe2b0, 2.3, 40, 38, 20], hemi: [0xfff4e0, 0x8a9a98, 2.4] };
   Q.view = { pos: [0, 3.0, 8], look: [0, 2, -4] };
   ground(Q, std(T.concrete([40, 40])), 700);

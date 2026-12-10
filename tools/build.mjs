@@ -48,6 +48,8 @@ export async function prepareGame(game) {
   cpSync('shared/intro-audio.js', `${out}/intro-audio.js`);
   cpSync('shared/loadfade.js', `${out}/loadfade.js`);   /* no flicker on load: every game's <head> loads it */
   cpSync('shared/chapters.css', `${out}/chapters.css`);
+  mkdirSync(`${out}/sfx`, { recursive: true });   /* the recorded sound effects (engine/sfx.js): one mp3 and its map, the same in every game */
+  for (const f of ['sfx.mp3', 'sfx.json']) cpSync(`shared/sfx/${f}`, `${out}/sfx/${f}`);
   const versions = {};
   for (const file of readdirSync(`${out}/models`).sort()) {
     if (!file.endsWith('.js')) continue;

@@ -1,5 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
+import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
+import { sfx, sfxHas } from "../../../engine/sfx.js";
 import { touchFirst } from '../../../engine/device.js';
 import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
@@ -26,7 +28,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit } from "../../../engine/audio.js";
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, placeBeds } from "../../../engine/audio.js";
 import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -585,20 +587,14 @@ function talk(n) {
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
   candle: () => [0, 0.7].forEach((d) => tone(330, 300, 0.9, "sine", 0.02, 0, d)),   /* a candle lifted: a soft warm note */
-  cup: () => {
-    noiseHit(900, 4, 0.08, 0.08, 0.2, 0.3);
-    tone(2100, 2100, 0.3, "sine", 0.03, 0.2, 1.8);   /* china set back on its saucer */
-  },
   snuff: () => [0.2, 0.8, 1.4, 2.0].forEach((d) => noiseHit(1800, 0.6, 0.18, 0.08, 0, d)),   /* candles pinched out one by one */
-  paper: () => [0.3, 1.2].forEach((d) => noiseHit(3200, 0.5, 0.3, 0.12, 0, d)),   /* a sheet lifted and laid down */
-  tissue: () => noiseHit(2600, 0.4, 1.0, 0.1, -0.2, 0.2),   /* tissue drawn back over paper */
-  card: () => noiseHit(700, 4, 0.08, 0.12, 0, 1.6),   /* the little card set down */
   lamp: () => tone(220, 220, 1.6, "sine", 0.02, 0, 0.4),
   flower: () => {
-    noiseHit(1800, 0.6, 0.4, 0.06, 0, 0.3);
+    if (sfxHas("putdown")) sfx("putdown", { vol: 0.5, rate: 1.2, delay: 0.3 });   /* kit: the flower laid down */
+    else noiseHit(1800, 0.6, 0.4, 0.06, 0, 0.3);
     tone(523, 523, 1.2, "sine", 0.02, 0, 1.6);   /* a flower laid on the grass, and a quiet note */
   },
-  point: () => [0.3, 0.8].forEach((d) => noiseHit(300, 1.4, 0.09, 0.12, 0, d)),   /* a step or two on the grass as the guide turns to point */
+  point: () => { if (sfxHas("step_grass")) { [0.3, 0.8].forEach((d) => sfx("step_grass", { vol: 0.8, delay: d })); return; } [0.3, 0.8].forEach((d) => noiseHit(300, 1.4, 0.09, 0.12, 0, d)); },   /* a step or two on the grass as the guide turns to point (kit step_grass) */
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
@@ -619,7 +615,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   },
   ...SV.look,
   freeze: (on) => (busy = on),
-  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
+  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && (LOOK_SFX[name] || LOOK_SOUNDS[name])?.(),
   quick: () => QUICK && !S.lookShot,
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
@@ -1020,7 +1016,7 @@ function audioTick(Q, dt) {
     k = talking ? 0.6 : 1,
     t = bedT;
   bedT = 0;
-  for (const ch of ["sea", "surf", "wind", "crowd", "room"]) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, 0.8);
+  placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

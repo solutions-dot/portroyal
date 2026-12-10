@@ -27,7 +27,7 @@ export const WALKS = {
   6: { build: (o) => buildNewTivoli({ ...o, year: 2010, cast: [
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'brown', name: 'Mr Brown', look: 'brown', x: 12, z: 7.6, ry: Math.PI, anim: 'Idle' },
-    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, look: { after: 'brown', view: { p: [6.6, 1.5, -1.0], look: [10.3, 1.1, -4.7], fov: 42 }, lines: ['Neighbours stand close and talk low.'] }, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0], camY: 1.25 },
+    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, look: { after: 'brown', view: { p: [6.6, 1.5, -1.0], look: [10.3, 1.1, -4.7], fov: 42 }, lines: ['Neighbours stand close and talk low.'], murmur: true }, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0], camY: 1.25 },
   3: { build: (o) => buildHall({ ...o, year: 1980, cast: [   /* about 1980, inside the community centre: the dance troupe and the football club (hall.js) */
     { id: 'ivy', name: 'Ivy', look: 'ivyMum', x: -4.4, z: 1.4, ry: 0, anim: 'Idle' },
     { id: 'roy', name: 'Mass Roy', look: 'roy', x: -0.6, z: -0.9, ry: Math.PI, anim: 'Idle' },

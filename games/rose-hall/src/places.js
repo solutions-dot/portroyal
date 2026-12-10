@@ -1063,10 +1063,13 @@ function estate() {
   const DAYLIGHT = { ...Q.light },
     NIGHT = { top: 0x0a0f1e, hor: 0x262b3e, stars: 0.6, moon: 1, fog: [0x0b0e18, 60, 520], sun: [0xa8bce0, 0.5, -40, 70, 50], hemi: [0x8090c4, 0x1a1e18, 0.7], fill: 0.7 };
   let night = false;
+  const DAYBEDS = { ...Q.beds },
+    NIGHTBEDS = { wind: 0.06, sea: 0.05, owl: 0.3, cricket: 0.1 };   /* no daytime chirps on the moonlit drive */
   Q.films.arrive = (t) => {
     if (t < 0) {
       if (!night) return;
       night = false;
+      Q.beds = { ...DAYBEDS };
       Q.light = { ...DAYLIGHT };
       greatHouse.userData.night(false);
       for (const n of Q.extras) n.m.visible = true;
@@ -1075,6 +1078,7 @@ function estate() {
     }
     if (night) return;
     night = true;
+    Q.beds = { ...NIGHTBEDS };
     Q.light = { ...NIGHT };
     greatHouse.userData.night(true);
     for (const n of Q.extras) n.m.visible = false;

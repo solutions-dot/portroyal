@@ -124,7 +124,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-2, 26, 14], look: [3, -1, -3] }, { t: 6, p: [-1, 8, 7], look: [3, -0.6, -3] }, { t: 12, p: [-0.2, 1.3, 1.8], look: [3.4, 0.5, -3.6] }, { t: 18, p: [1.6, 1.0, 0.6], look: [3.3, -0.2, -3.4] }, { t: 24, p: [3.2, 3.5, 3.4], look: [3.2, -0.8, -3] }, { t: 28, p: [3.2, 7.5, 6.0], look: [3.2, -0.8, -3] }],
     fov: [[0, 60], [6, 50], [12, 44], [18, 36], [24, 50], [28, 56]],
     acts: [],
-    sounds: [[0.3, "begin"], [6, "gull"], [18, "bell"]],
+    sounds: [[0.3, "begin"], [6, "stream"], [18, "bell"]],
     duration: 28,
   },
   /* The Lucea tale in tale-light (Beckwith 1929, p. 102): Spaniards lower a table of gold into a blue hole; a man is left to guard it. The death is not shown. */
@@ -135,7 +135,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [3.5, 1.6, 5.4], look: [0, 1.4, -2] }, { t: 6, p: [1.5, 8, 5], look: [0, -2.6, -1.5] }, { t: 13, p: [0.4, 2.6, 4.2], look: [0, 0.8, -1.5] }, { t: 20, p: [-0.4, 0.9, 1.4], look: [0, -0.9, -1.5] }, { t: 25.6, p: [1.0, 1.6, 0.2], look: [-4.9, 1.3, -5.4] }, { t: 32, p: [-1.5, 3.2, 4.4], look: [-2.4, 0.6, -3.6] }],
     fov: [[0, 46], [6, 62], [13, 44], [20, 52], [26, 40], [32, 42]],
     acts: [],
-    sounds: [[0.3, "begin"], [13, "splash"], [20, "bell"], [25, "page"]],
+    sounds: [[0.3, "begin"], [9, "creak"], [11.5, "creak"], [13, "splash"], [20, "bell"], [25, "page"]],
     duration: 33,
   },
   /* The Rio Cobre tale (Jamaica 55, undated and unsourced): a planter, twelve yoke, a chain with grappling irons; the table rises at noon for about twelve seconds. The pull-under is cut away. */
@@ -146,7 +146,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-6.5, 7.5, 14], look: [0, 1.0, 5] }, { t: 6, p: [-2.4, 1.1, 8.4], look: [1.8, 1.1, 5.6] }, { t: 12.5, p: [0.0, 1.0, 1.4], look: [0, 0.4, -4.4] }, { t: 19, p: [-2.4, 0.7, -1.2], look: [2.5, 0.2, -9] }, { t: 24, p: [2.2, 0.55, -3.2], look: [3.2, 0.9, -9.5] }, { t: 30, p: [2.4, 1.3, -4.4], look: [3.4, 0.7, -9.2] }, { t: 34, p: [0.2, 1.3, 4.5], look: [0, 0.6, 12] }, { t: 41, p: [-4, 3.0, 2.0], look: [4, -0.2, -9] }, { t: 44, p: [-4, 6.5, 6.0], look: [4, -0.2, -9] }],
     fov: [[0, 50], [6, 40], [12.5, 46], [19, 38], [24, 52], [30, 34], [34, 46], [41, 46], [44, 54]],
     acts: [],
-    sounds: [[0.3, "begin"], [12.5, "iron"], [19, "bell"], [24, "bell"], [33, "splash"], [37, "gull"]],
+    sounds: [[0.3, "begin"], [12.5, "iron"], [19, "bell"], [24, "bell"], [33, "splash"], [33.5, "oxen"]],
     duration: 44,
   },
   /* The close (chapter 6): noon at the pool again, with nothing but light. */
@@ -157,7 +157,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-3, 1.7, 5.4], look: [3.2, -0.4, -3] }, { t: 7, p: [0.5, 1.2, 2.4], look: [3.2, -0.6, -3] }, { t: 13, p: [2.5, 1.5, 1.2], look: [3.2, -0.9, -3.3] }, { t: 19, p: [3.2, 4.5, 4.0], look: [3.2, -0.8, -3] }, { t: 23, p: [3.2, 9, 8.5], look: [3.2, -0.8, -3] }],
     fov: [[0, 54], [7, 46], [13, 36], [19, 46], [23, 54]],
     acts: [],
-    sounds: [[0.3, "begin"], [6, "gull"], [12, "bell"]],
+    sounds: [[0.3, "begin"], [6, "stream"], [12, "bell"]],
     duration: 23,
   },
 };

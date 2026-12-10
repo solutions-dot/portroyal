@@ -922,7 +922,7 @@ function centre18() {
     { line: [-7.8, -6.8, 7.8, -6.8], gaps: [{ at: 3, w: 2, h: 1.4, kind: "window", sill: 1.0 }, { at: 8, w: 2, h: 1.4, kind: "window", sill: 1.0 }, { at: 13, w: 2, h: 1.4, kind: "window", sill: 1.0 }] },
     { line: [-7.8, 7.8, -7.8, -6.8] }, { line: [7.8, -6.8, 7.8, 7.8] }, { line: [7.8, 7.8, -7.8, 7.8], gaps: [{ at: 7.8, w: 1.8, kind: "door" }] }] });
   fabric(Q, rm);
-  add(Q, makeDoor({ w: 1.8, h: 2.1, leaves: 2, kind: "flush", handle: "pull", color: 0x486573, frame: 0xe9e4d4, recess: 0.045 }), 0, 7.72, 0, Math.PI);
+  { const door = makeDoor({ w: 1.8, h: 2.1, leaves: 2, kind: "flush", handle: "pull", color: 0x486573, frame: 0xe9e4d4, recess: 0.045 }); add(Q, door, 0, 7.72, 0, Math.PI); door.children.filter((c) => c.isMesh && c.material.color.getHex() === 0x1c1a18).forEach((c) => door.remove(c)); door.userData.noBatch = true; door.userData.autoOpts = { inward: false, blocked: (x, z) => z < 7.6 && Q.walls.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) }; Q.doors = [door]; }   /* opens by itself (engine/door.js autoDoor) */
   Q.walls.push([-8, -7, 8, -6.7], [-8, -7, -7.7, 8], [7.7, -7, 8, 8], [-8, 7.7, 8, 8]);
   for (let x = -6; x <= 6; x += 6) {
     const l = box(1.2, 0.05, 0.3, solid(0xf4f2ea, 0.5), x, 3.15, 0, Q.group);

@@ -1,5 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
+import { sfx } from "../../../engine/sfx.js";
+import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -27,7 +29,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak } from "../../../engine/audio.js";
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, placeBeds, bedLoop, frog } from "../../../engine/audio.js";
 import { snapMeshes, hiddenWith } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -589,11 +591,11 @@ function talk(n) {
 }
 /* a thing to look at: it changes where you can see it (a cloth pulled back, a lid lifted), then a card says what you found */
 /* the sound of each look (engine/lookshot.js plays it as the thing moves): gentle, made in code like the rest of the game's sound */
+/* paper, river, wood, iron and oxen come from the engine's kit-backed LOOK_SOUNDS (10 December 2026) */
 const LOOK_SFX = {
   bell: () => [0, 0.45, 1.3, 1.75].forEach((d) => { tone(1320, 1310, 1.6, "sine", 0.045, 0, d); tone(2630, 2620, 0.8, "sine", 0.016, 0, d); }),   /* two pairs: ding-ding, ding-ding */
   glass: () => { noiseHit(3000, 2, 0.25, 0.06, 0.2, 0); noiseHit(2400, 2, 0.2, 0.05, 0.2, 0.35); },   /* the brass tubes drawn out */
   line: () => { noiseHit(1200, 0.6, 1.2, 0.12, -0.3, 0.2); noiseHit(600, 1.2, 0.5, 0.1, -0.3, 0.9); },   /* the line runs out, then jerks tight */
-  paper: () => [0.2, 0.6, 1.0].forEach((d) => noiseHit(3400, 0.5, 0.3, 0.1, 0, d)),   /* old paper unfolded */
   flags: () => { [0, 0.4, 0.8, 1.2].forEach((d) => tone(900, 1100, 0.12, "sine", 0.02, -0.4, d)); noiseHit(1800, 0.6, 0.6, 0.06, -0.4, 1.7); },   /* a halyard block squeaks, the flags shake out */
   canvas: () => { noiseHit(2200, 0.5, 1.2, 0.1, 0.2, 0.1); shipCreak(); },   /* canvas drawn back over the hatch */
 };
@@ -616,7 +618,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   },
   ...SV.look,
   freeze: (on) => (busy = on),
-  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
+  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && (LOOK_SFX[name] || LOOK_SOUNDS[name])?.(),
   quick: () => QUICK && !S.lookShot,
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
@@ -1012,7 +1014,10 @@ function audioTick(Q, dt) {
     k = talking ? 0.6 : 1,
     t = bedT;
   bedT = 0;
-  for (const ch of ["sea", "surf", "wind", "crowd", "room"]) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, 0.8);
+  placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
+  bedLoop("gt-river", "river_loop", (B.river || 0) * k, 1);   /* the Rio Cobre itself: a quiet running river at the pool and the bank, not the sea layer */
+  if (B.hens && Math.random() < B.hens * t) sfx("hens", { vol: 0.5, pan: -0.4 });   /* the farm's five hens, now and then */
+  if (B.frog && Math.random() < B.frog * t * 1.2) frog();   /* frogs at the blue hole, now and then */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

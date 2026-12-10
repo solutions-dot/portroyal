@@ -1,6 +1,7 @@
 /* games/nanny/src/sfx.js: the sounds of the mountain, made in code on top of engine/audio.js (no audio files).
    The horn, guns heard from far away, a soldiers' drum and trumpet, a stream, a fire, an owl, a low whistle. */
-import { AU, out, tone, noiseHit, chan, setG } from '../../../engine/audio.js';
+import { AU, out, tone, noiseHit, chan, setG, bedLoop } from '../../../engine/audio.js';
+import { musketShot, cannonShot, sfx } from '../../../engine/sfx.js';   /* recorded gunfire (CC0, engine/sfx.js); the code-made shots below play if the kit has not loaded */
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
 const B = {};   /* beds made after the first tap */
@@ -12,7 +13,7 @@ export function initBeds() {
   /* night insects: the engine's bed now (engine/audio.js AU.ch.cricket, set by mixBeds in main.js) */
   B.levels = { stream: 0, fire: 0, rumble: 0 };
 }
-export function setBeds(l, tc = 0.5) { if (!AU.ctx || !B.ok) return; for (const k of ['stream', 'fire', 'rumble']) { const v = l[k] || 0; if (B.levels[k] !== v) { B.levels[k] = v; setG(B[k], v, tc); } } }
+export function setBeds(l, tc = 0.5) { if (!AU.ctx || !B.ok) return; for (const k of ['stream', 'fire', 'rumble']) { const v = l[k] || 0; if (B.levels[k] !== v) { B.levels[k] = v; setG(B[k], v, tc); if (k === 'stream') bedLoop('nt-stream', 'river_loop', v * 1.2, tc); if (k === 'fire') bedLoop('nt-fire', 'fire_loop', v * 1.3, tc); } } }   /* a recorded brook and fire under the code-made ones (10 December 2026, not listened to) */
 
 /* ---------- the horn. A call is a list of notes: 'L' long, 'S' short. far: 0 (beside you) to 1 (across the valley). Returns how long it lasts. ---------- */
 export const NOTE = { L: 0.95, S: 0.3, GAP: 0.22 };
@@ -34,11 +35,11 @@ export function hornsAnswer(pattern, n = 4) { for (let i = 0; i < n; i++) hornCa
 
 /* ---------- guns, heard from a distance. far: 0 near, 1 far ---------- */
 export function musket(far = 0.4, pan = 0) {
-  if (!live()) return; const v = 0.5 * (1 - far * 0.75); noiseHit(1800 - far * 900, 0.5, 0.09, v, pan); noiseHit(420, 0.6, 0.3, v * 0.7, pan, 0.02); tone(140, 50, 0.22, 'sine', v * 0.5, pan, 0.01);
+  if (!live()) return; if (musketShot({ far, pan })) return; const v = 0.5 * (1 - far * 0.75); noiseHit(1800 - far * 900, 0.5, 0.09, v, pan); noiseHit(420, 0.6, 0.3, v * 0.7, pan, 0.02); tone(140, 50, 0.22, 'sine', v * 0.5, pan, 0.01);
   if (far > 0.25) { noiseHit(600, 0.5, 0.5, v * 0.25, -pan, 0.38); }   /* the echo off the far ridge */
 }
 export function swivelBoom(far = 0.3, pan = 0) {
-  if (!live()) return; const v = 0.75 * (1 - far * 0.6); noiseHit(240, 0.5, 0.7, v, pan); noiseHit(1200, 0.5, 0.12, v * 0.6, pan); tone(90, 28, 0.9, 'sine', v * 0.9, pan, 0.01);
+  if (!live()) return; if (cannonShot({ far, pan, vol: 0.7 })) return; const v = 0.75 * (1 - far * 0.6); noiseHit(240, 0.5, 0.7, v, pan); noiseHit(1200, 0.5, 0.12, v * 0.6, pan); tone(90, 28, 0.9, 'sine', v * 0.9, pan, 0.01);
   noiseHit(300, 0.5, 1.4, v * 0.3, -pan, 0.55); noiseHit(220, 0.5, 1.6, v * 0.16, pan * 0.5, 1.3);
 }
 /* a soldiers' drum: a dry tap with a rattle. roll: a quick run of taps */
@@ -52,8 +53,12 @@ export function trumpet(vol = 0.16, pan = 0) {   /* a short army call: four brig
 export function whistle(vol = 0.1, pan = 0.3) { if (!live()) return; tone(880, 1180, 0.26, 'sine', vol, pan); tone(1180, 900, 0.3, 'sine', vol, pan, 0.3); }
 export function owl(vol = 0.12, pan = -0.5) { if (!live()) return; tone(330, 300, 0.32, 'sine', vol, pan); tone(300, 250, 0.5, 'sine', vol, pan, 0.42); }
 export function frog(vol = 0.05, pan = 0) { if (!live()) return; for (let i = 0; i < 3; i++) tone(2300, 2900, 0.07, 'sine', vol, pan, i * 0.16); }
-export function knock(vol = 0.3) { if (!live()) return; for (let i = 0; i < 3; i++) { noiseHit(500, 2, 0.06, vol, 0, i * 0.17); tone(160, 110, 0.07, 'sine', vol * 0.8, 0, i * 0.17); } }
+export function knock(vol = 0.3) { if (!live()) return; sfx('thud', { vol: 0.5, rate: 1.2 }); for (let i = 0; i < 3; i++) { noiseHit(500, 2, 0.06, vol, 0, i * 0.17); tone(160, 110, 0.07, 'sine', vol * 0.8, 0, i * 0.17); } }
 export function dig(vol = 0.2) { if (!live()) return; noiseHit(700, 0.7, 0.22, vol, 0); tone(120, 70, 0.16, 'sine', vol * 0.7, 0, 0.02); }
 export function rustle(vol = 0.16, pan = 0) { if (!live()) return; noiseHit(3200, 0.5, 0.5, vol, pan); noiseHit(1800, 0.6, 0.35, vol * 0.7, pan, 0.12); }
-export function chop(vol = 0.26) { if (!live()) return; for (let i = 0; i < 6; i++) { noiseHit(2600, 0.8, 0.07, vol * (0.6 + Math.random() * 0.4), (i % 2 ? 0.5 : -0.5), i * 0.07); } noiseHit(1500, 0.4, 1.2, vol * 0.8, 0, 0.3); }
-export function cheer(vol = 0.2) { if (!live()) return; for (let i = 0; i < 9; i++) tone(260 + Math.random() * 260, 320 + Math.random() * 300, 0.5 + Math.random() * 0.5, 'sawtooth', vol * 0.12, Math.random() * 1.6 - 0.8, Math.random() * 0.9); noiseHit(1100, 0.5, 1.6, vol * 0.5, 0); }
+export function chop(vol = 0.26) { if (!live()) return; sfx('chop', { vol: 0.6 }); for (let i = 0; i < 6; i++) { noiseHit(2600, 0.8, 0.07, vol * (0.6 + Math.random() * 0.4), (i % 2 ? 0.5 : -0.5), i * 0.07); } noiseHit(1500, 0.4, 1.2, vol * 0.8, 0, 0.3); }
+export function cheer(vol = 0.2) { if (!live()) return; if (sfx('crowd', { vol: Math.min(1, vol / 0.2) * 0.9, far: 0.4 })) return;   /* a recorded crowd of voices first */ for (let i = 0; i < 9; i++) tone(260 + Math.random() * 260, 320 + Math.random() * 300, 0.5 + Math.random() * 0.5, 'sawtooth', vol * 0.12, Math.random() * 1.6 - 0.8, Math.random() * 0.9); noiseHit(1100, 0.5, 1.6, vol * 0.5, 0); }
+
+/* kit sounds wired on 10 December 2026 (built and autoplayed, not listened to) */
+export function bootsOnPath(n = 3, far = 0.5) { if (!live()) return; for (let i = 0; i < n; i++) sfx('step_dirt', { vol: 0.8, far, delay: i * 0.12 + Math.random() * 0.15, pan: Math.random() * 0.6 - 0.3 }); }   /* the column's boots, many at once, a little way off */
+export function dawnBirds(g) { bedLoop('nt-birds', 'birds_day', g, 1.5); }   /* birds at sunrise on the ridge, a recorded loop */

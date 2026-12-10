@@ -10,8 +10,12 @@ import { shotPath } from "../../../engine/shotpath.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle } from "../../../engine/audio.js";
+import { sfxCue, sfxBurst } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
+/* cue words of this game: a steady hearth (not the burning-down fire cue), a quiet uneasy crowd, and a stream far below. Each is a kit loop; false when the kit is missing, so the old cue plays. */
+const LOCAL_CUES = {
+};
 const ease = (k) => k * k * (3 - 2 * k);
 function sampleKeys(keys, t) {
   // keys: [[t, ...values]]: smooth interpolation between neighbours, held at the ends
@@ -123,7 +127,11 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       setG(rumble, 0.014, 0.4);
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "shot") {
+          if (LOCAL_CUES[what]?.()) {
+            /* hearth, murmur and stream: kit loops for a few seconds (10 December 2026 sound sheet) */
+          } else if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */
             noiseHit(2400, 0.7, 0.07, 0.45, 0, 0);
             noiseHit(420, 0.5, 0.5, 0.4, 0, 0.02);

@@ -34,6 +34,8 @@ import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
 import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
 import { gripTick } from './grip.js';
+import { crowdStep } from './crowd-steps.js';
+import { sfx } from './sfx.js';   /* the sound a character's clip makes, near you only (CLIP_SOUND below) */   /* people walking nearby are heard (engine/crowd-steps.js) */
 import { faceCheck } from './faces.js';
 import { PERF } from './perf.js';
 import { snapMeshes, auditSeated } from './audit.js';   /* dev checks only (ambientCheck): the public builds never call it, so the bundler leaves it out */
@@ -120,11 +122,19 @@ export function createAmbient(opts = {}) {
   const ctlOf = (n) => n.ctl || (n.m && n.m.userData.anim);
   const has = (n, name) => { const c = ctlOf(n); return !!(name && c && c.get(name)); };
   const avail = (n, list) => [...new Set((list || []).map((c) => RETIRED[c] || c))].filter((c) => idleOK(c) && has(n, c));   /* a retired clip counts as its stand-in (engine/anim.js RETIRED): an old watcher given OldIdle as 'another idle' stood on the plain Idle with no look round (Selassie, 6 December 2026) */   /* never a clip the owner took out of idle time (engine/anim.js NOT_IDLE) */
+  /* a clip that is heard (engine fix, 10 December 2026: a docker's crate and a hall's clapping were silent): a pick-up lifts with a short rustle, a clap is a few
+     hands. Only within a short reach of the camera, and never twice within a second or two, so a crowd of workers is a soft sound and not a drum. */
+  let lastClipSound = 0;
+  function clipSound(n, name) {
+    if (!/^(PickUp|Clap)$/.test(name)) return; const now = performance.now(); if (now - lastClipSound < 1400) return;
+    const at = { x: n.x, y: 1, z: n.z }; if (name === 'Clap') { if (sfx('applause', { at, range: 22, vol: 0.35 })) lastClipSound = now; } else if (sfx('pickup', { at, range: 14, vol: 0.5 })) lastClipSound = now;
+  }
   function play(n, name, { once = false, speed } = {}) {
     const c = ctlOf(n), a = n.amb; if (!c) return false; if (RETIRED[name]) name = RETIRED[name];   /* a clip taken out of use is played as its stand-in (engine/anim.js RETIRED): note the clip really shown, or a watcher asked for OldIdle stood on the plain Idle with no look round (Selassie's actions check, 6 December 2026) */
     if (EMPTY_HANDS[name] && n.m && !(a.spec && (a.spec.prop || a.spec.show || (a.spec.load && n.load && n.load.visible))) && !holdsAnything(n.m) && c.get(EMPTY_HANDS[name])) name = EMPTY_HANDS[name];   /* a carrying walk with nothing carried is a plain walk (owner, 6 December 2026: "many people are walking and carrying nothing"). Here, for the people this file runs, and not in anim.js play(): a game that moves a carried crate itself (Port Royal's Kofi) keeps its carry arms */
     const act = c.get(name); if (!act) return false;
     if (act === c.cur) { a.clip = name; return true; }
+    clipSound(n, name);
     const restarting = c.play(name, once); c.timer = 0;   /* the behaviour decides when a clip ends, not the controller's once-timer */
     if (!once) { const phase = a.rnd() * act.getClip().duration; if (restarting !== false) act.time = phase; }   /* never in step with anyone else */
     act.timeScale = speed || (0.88 + a.rnd() * 0.24); a.clip = name; a.clipT = 0; a.changed = life.t; if (n.lo && n.lo.userData.anim) { const lc = n.lo.userData.anim, la = lc.get(name); if (la && la !== lc.cur) { const restartLite = lc.play(name, once); lc.timer = 0; if (restartLite !== false) la.time = act.time; la.timeScale = act.timeScale; } }
@@ -476,6 +486,7 @@ export function createAmbient(opts = {}) {
         if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; }
         if (seated) { n.m.position.x = sx; n.m.position.z = sz; }   /* a sitter is put on the seat by the body step (anchorSeat), which beyond the nearest tier only runs every few frames: putting them back on their standing spot in between made a bench pair shake from a distance (owner, 1 December 2026) */
         if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }
+      crowdStep(n, dt, W, { frame, footKind: O.footKind });
       /* the body: mixer, grips, head and feet, as often as the distance allows */
       a.acc += dt; const every = a.level === 0 || W.talking === n ? 1 : a.level === 1 ? O.midEvery : farEvery; if ((frame + a.n0) % every !== 0 || a.level === 3) continue;
       const body = n.lo && n.lo.visible ? n.lo : n.m, c = body && body.userData.anim; if (!body) { a.acc = 0; continue; }

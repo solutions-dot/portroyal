@@ -77,7 +77,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [14, 7, 18], look: [0, 2.5, -5] }, { t: 7, p: [6, 2.2, 7], look: [0, 1.5, -1.5] }, { t: 13, p: [1.3, 2.3, -5.6], look: [-0.6, 1.3, 2.5] }, { t: 19, p: [-4.5, 1.8, 4.5], look: [0, 1.5, -1.5] }, { t: 26, p: [0, 4, 14], look: [0, 3.2, -6] }],
     fov: [[0, 46], [7, 40], [13, 38], [19, 36], [26, 44]],
     acts: [],   /* the crowd claps and cheers at 18 s: the place stages it (places.js Q.films.blackriver) */
-    sounds: [[0.3, "begin"], [18, "cheer"]],
+    sounds: [[0.3, "begin"], [4, "gull"], [9, "hens"], [15, "wave"], [18, "cheer"], [22, "gull"]],
     duration: 30,
   },
   /* Gordon House, Wednesday 10 April 1963 (Gleaner "This Day in Our Past", 10 April: VERIFY in the 1963 paper). The aims: Olive Senior's foreword (Minna Press sample). */

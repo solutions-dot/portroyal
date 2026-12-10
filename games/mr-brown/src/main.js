@@ -18,6 +18,7 @@ import { createTalkCam, speakerHead, angleDiff } from '../../../engine/talk-cam.
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
+import { sfx } from '../../../engine/sfx.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
@@ -226,12 +227,19 @@ const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
 /* ---------- the looks: a close-up action with bars, sound and short story lines (engine/lookshot.js, rule 13) ---------- */
 const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
+/* look sounds this game adds on the kit (names not in engine/look-sounds.js) */
+const OWN = {
+  riff: () => { sfx('radio_static', { vol: 0.5 }); riff(); },   /* a shop radio crackles, the game's own original riff walks in */
+  schoolbell: () => { [0, 0.5, 1.0].forEach((d) => sfx('bell_small', { delay: d })); },   /* a school hand bell; the far rumble after it is still missing */
+  doorsopen: () => { for (let i = 0; i < 8; i++) sfx('door_open', { pan: i % 2 ? 0.45 : -0.45, vol: 0.9 - i * 0.05, delay: 1.6 + i * 0.75 }); [2.4, 2.62].forEach((d) => sfx('bike_bell', { pan: 0.3, delay: d })); },   /* doors swing open down the lane, and a bicycle bell */
+  surge: () => { for (let i = 0; i < 5; i++) sfx('step_dirt', { delay: i * 0.5, pan: 0.2, vol: 0.8 }); sfx('crowd', { delay: 0.6, vol: 0.7 }); },   /* a crowd turns and runs: feet and a shout */
+};
 const LS = createLookShot({
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
   speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
-  sound: (n) => (n === 'riff' ? riff() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
+  sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 /* what each look moves (0 as found, 1 changed): the yard's crow and bell, the road's coffin and shoe */
@@ -425,7 +433,7 @@ function chapter6Now() {
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
 function riff(far = false) {
-  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(c.destination);
+  if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return; const c = AU.ctx, t0 = c.currentTime + 0.05, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = far ? 520 : 1100; g.gain.value = far ? 0.045 : 0.16; lp.connect(g); g.connect(AU.master || c.destination);   /* through the audio master, so the sound button and the voice ducking reach it (10 December 2026) */
   const note = (f, t, d, type, v) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.value = f; e.gain.setValueAtTime(0, t0 + t); e.gain.linearRampToValueAtTime(v, t0 + t + 0.02); e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(e); e.connect(lp); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
   const bass = [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42], beat = 0.62;
   bass.forEach((f, i) => { note(f, i * beat, beat * 0.9, 'sine', 0.9); note(f * 2, i * beat, 0.1, 'triangle', 0.25); });
@@ -675,6 +683,7 @@ function ambientSound(now, dt) {
   if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) riff(true);   /* a shop radio, far off along the road, low and muffled */
   else if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
+const FLOOR = { yard: 'dirt', lane: 'stone', parade: 'stone' };   /* the school yard is earth, the lane and Parade are road */
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
 
 /* ---------- the frame loop ---------- */
@@ -691,7 +700,7 @@ function frame(t) {
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
     }
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */

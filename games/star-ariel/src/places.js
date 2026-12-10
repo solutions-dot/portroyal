@@ -362,7 +362,7 @@ const FENCE_Z = 12.3,
 function apron() {
   const Q = base("apron", [-24, FENCE_Z + 0.5, 52, 26], [14.0, 19.5, Math.PI]);
   Q.floor = "stone";
-  Q.beds = { wind: 0.05, bird: 0.07, sea: 0.03 };
+  Q.beds = { wind: 0.05, bird: 0.07, sea: 0.03, gull: 0.03, plane: 0.015 };
   Q.light = { top: 0x5f9fd0, hor: 0xeee3c4, fog: [0xd8e0d0, 80, 520], sun: [0xfff0c8, 2.5, -14, 52, 22], hemi: [0xfff6e0, 0x8a9478, 2.4] };
   Q.view = { pos: [20, 1.7, 18.5], look: [2, 2.6, -4] };
   /* the ground: a wide grass field, the tarmac apron, the gravel of the public side */
@@ -746,7 +746,7 @@ function skyPlace(id, low) {
   Q.floor = "sand";
   Q.noRidge = true;
   if (!low) Q.far = 16000;   /* the camera must see the sea 1500 m below the flight (main.js light() sets camera.far from Q.far) */
-  Q.beds = { wind: 0.05 };
+  Q.beds = low ? { wind: 0.05, sea: 0.05 } : { wind: 0.05 };   /* the swell is heard only from the low search aircraft */
   Q.light = low
     ? { top: 0x5a98cf, hor: 0xe6e2cd, fog: [0xd2dcd8, 200, 2600], sun: [0xfff0c8, 2.6, -40, 80, 30], hemi: [0xfff6e0, 0x7a9088, 2.4] }
     : { top: 0x3f79bd, hor: 0xe4ecf0, fog: [0xdce8ee, 600, 5200], sun: [0xfff4d8, 2.7, -40, 80, 30], hemi: [0xfff6e8, 0x8aa0b0, 2.6] };
@@ -810,6 +810,12 @@ function skyPlace(id, low) {
       plane.rotation.set(0, 0, 0.03);
     }
   };
+  /* her four engines, 0 to 1 (engine/audio.js propEngines; the director calls it every frame): louder the nearer the camera is to her, and silent when she is not there */
+  Q.propLevel = (t, cam) => {
+    if (t < 0 || !plane.visible) return 0;
+    const d = Math.hypot(cam.x - plane.position.x, cam.y - plane.position.y, cam.z - plane.position.z);
+    return (low ? 0.9 : 0.85) * Math.max(0.35, 1 - d / 500);
+  };
   return Q;
 }
 const sky = () => skyPlace("sky", false);
@@ -820,7 +826,7 @@ function seawall() {
   const Q = base("seawall", [-22, -2.4, 22, 11], [-8, 5.5, Math.PI]);
   Q.floor = "stone";
   Q.noRidge = true;   /* from the sea wall you face the open Caribbean to the south: no mountains out there */
-  Q.beds = { wind: 0.06, bird: 0.04, sea: 0.1 };
+  Q.beds = { wind: 0.06, bird: 0.04, sea: 0.1, gull: 0.04 };
   Q.light = { top: 0x40578e, hor: 0xf2b27a, fog: [0xd8a58a, 60, 460], sun: [0xffb070, 1.8, -50, 12, -10], hemi: [0xffd9b0, 0x6a6a7a, 1.9], fill: 0.5 };
   Q.view = { pos: [-8, 1.7, 5.5], look: [4, 1.2, -8] };
   ground(Q, new THREE.MeshStandardMaterial({ map: groundTex("grass", [70, 70], [118, 118, 82]), roughness: 0.97 }), 300, 0, 147.4);   /* land only on the town side of the wall, so the sea shows beyond it */

@@ -188,7 +188,7 @@ function drumProp() {
 function gut() {
   const Q = base("gut", [-21, -16, 21, 15], [0.6, 13.2, Math.PI]);
   Q.floor = "sand";
-  Q.beds = { wind: 0.05, bird: 0.12 };
+  Q.beds = { wind: 0.05, bird: 0.12, fire: 0.08 };
   const DRY = { top: 0x86b4cc, hor: 0xe8dcb8, fog: [0xdcd8c0, 80, 460], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x8a8a62, 2.5], ridge: 0x3f6a36 },
     MORN = { top: 0x7aa8c8, hor: 0xf0dcb0, fog: [0xe2dac0, 70, 420], sun: [0xffe6b0, 2.2, 40, 30, -20], hemi: [0xfff0d8, 0x7a8462, 2.3], ridge: 0x3a6434 },
     NIGHT = { top: 0x0c1220, hor: 0x2a3040, stars: 1, fog: [0x141a24, 30, 220], sun: [0x8aa0c8, 0.35, -20, 60, 30], hemi: [0x4a5878, 0x1a1a1e, 0.9], fill: 1.6, ridge: 0x10161c, haze: 0x1a2030, glow: 0.4 },
@@ -632,7 +632,7 @@ function gut() {
       martial = stage >= 50,
       burnt = stage >= 58;
     Q.light = night ? NIGHT : martial ? SMOKE : morn ? MORN : DRY;
-    Q.beds = night ? { wind: 0.04, cricket: 0.16 } : martial ? { wind: 0.06 } : { wind: 0.05, bird: 0.12 };
+    Q.beds = night ? { wind: 0.04, cricket: 0.16, fire: 0.1 } : martial ? { wind: 0.06 } : { wind: 0.05, bird: 0.12, fire: 0.08 };
     home.visible = !burnt;
     homeBurnt.visible = burnt;
     ch.visible = !burnt;

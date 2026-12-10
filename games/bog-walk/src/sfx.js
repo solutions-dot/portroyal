@@ -1,7 +1,8 @@
 /* games/bog-walk/src/sfx.js: the sounds inside the Tube, made in code on top of engine/audio.js (no audio files).
    Everything is sent through one short echo, because a long iron pipe rings. Beds: a low rumble, moving air, a trickle,
    and a roar of water that grows as the pipe fills. One-shots: drips, scraping, voices heard from far off, a torch going out, a clank. */
-import { AU, out, chan, setG } from '../../../engine/audio.js';
+import { AU, out, chan, setG, bedLoop } from '../../../engine/audio.js';
+import { sfx, sfxHas } from '../../../engine/sfx.js';   /* recorded tram bell and steam whistle from the shared kit (9 December 2026), the code-made versions are the fallback */
 
 const live = () => AU.ctx && AU.on && AU.ctx.state === 'running';
 const B = {};   /* made after the first tap */
@@ -100,25 +101,32 @@ export function initWorldSound() {
   W.river = chan('pink', 'bandpass', 900, 0.4);
   W.levels = { hum: 0, motor: 0, cricket: 0, river: 0 };
 }
-export function setWorld(l, tc = 0.4) { if (!AU.ctx || !W.ok) return; for (const k of ['hum', 'motor', 'cricket', 'river']) { const v = l[k] || 0; if (W.levels[k] !== v) { W.levels[k] = v; setG(W[k], v, tc); } } }
+export function setWorld(l, tc = 0.4) { if (!AU.ctx || !W.ok) return; for (const k of ['hum', 'motor', 'cricket', 'river']) { const v = l[k] || 0; if (W.levels[k] !== v) { W.levels[k] = v; setG(W[k], v, tc); if (k === 'motor') bedLoop('bw-tram', 'trolley', v * 6, 0.4); /* a recorded trolley on its rails under the motor's hum (9 December 2026) */ } } }
 export function setMotor(speed) { if (W.ok) W.motorO.frequency.setTargetAtTime(48 + speed * 14, AU.ctx.currentTime, 0.3); }
 export function bell(n = 2) {   /* the tram's foot gong: a bright ding, twice */
+  if (live() && sfxHas('bell_small')) { for (let i = 0; i < n; i++) sfx('bell_small', { delay: i * 0.42 }); return; }
   if (!live()) return; const c = AU.ctx;
   for (let i = 0; i < n; i++) { const t0 = c.currentTime + 0.03 + i * 0.42, d = out(0.1); for (const [f, v] of [[1480, 0.12], [2210, 0.06], [3960, 0.025]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3); o.connect(g); g.connect(d); o.start(t0); o.stop(t0 + 1.4); } }
 }
 export function whistle(len = 1.2, vol = 0.2) {   /* a steam whistle far off: two notes together (as in Kendal's sfx) */
+  if (live() && sfx('whistle_steam', { far: 0.5, vol: Math.min(1.3, vol / 0.2) })) return;
   if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.03, d = out(0.4);
   for (const f of [392, 494]) { const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.97, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.08); lp.type = 'lowpass'; lp.frequency.value = 1300;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.08); g.gain.setValueAtTime(vol, t0 + len - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len + 0.4); o.connect(lp); lp.connect(g); g.connect(d); o.start(t0); o.stop(t0 + len + 0.5); }
 }
 export function valveTurn() {   /* iron grinding on iron as the valve wheel turns a little */
-  if (!live()) return; const c = AU.ctx, t0 = c.currentTime + 0.02, o = c.createOscillator(), bp = c.createBiquadFilter(), g = out(-0.2);
+  if (!live()) return; if (sfx('creak', { rate: 0.7, vol: 0.9, jitter: 0.1 })) return;   /* the kit's creak first (10 December 2026, not listened to) */ const c = AU.ctx, t0 = c.currentTime + 0.02, o = c.createOscillator(), bp = c.createBiquadFilter(), g = out(-0.2);
   o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 20, t0); o.frequency.linearRampToValueAtTime(55, t0 + 0.5); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 3;
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55); o.connect(bp); bp.connect(g); o.start(t0); o.stop(t0 + 0.6);
 }
 export function cheer(n = 10) {   /* a crowd cheering: many short voices, rising */
-  if (!live()) return; const c = AU.ctx;
+  if (!live()) return; if (sfx('applause', { vol: 0.8 })) return;   /* the kit's recorded crowd first (10 December 2026, not listened to) */ const c = AU.ctx;
   for (let i = 0; i < n; i++) { const t0 = c.currentTime + 0.03 + Math.random() * 1.2, o = c.createOscillator(), f = c.createBiquadFilter(), g = out(Math.random() * 1.6 - 0.8), b = 180 + Math.random() * 200;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(b, t0); o.frequency.linearRampToValueAtTime(b * 1.5, t0 + 0.35); o.frequency.linearRampToValueAtTime(b * 1.2, t0 + 0.9); f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 500; f.Q.value = 1.5;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.025, t0 + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0); o.connect(f); f.connect(g); o.start(t0); o.stop(t0 + 1.05); }
 }
+
+/* kit sounds wired on 10 December 2026 (built and autoplayed, not listened to) */
+export function depotDoors() { if (live()) { sfx('door_open', { vol: 1 }); sfx('gate', { vol: 0.7, delay: 0.5 }); } }   /* the big depot doors opening */
+export function trainChuff() { if (live()) sfx('chuff', { far: 0.3, vol: 0.9 }); }   /* the special train rolling in slowly */
+export function trainStop() { if (live() && sfx('steam_stop', { far: 0.3, vol: 1 })) return; if (live()) sfx('steam_hiss', { far: 0.3 }); }

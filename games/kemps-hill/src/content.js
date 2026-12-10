@@ -108,7 +108,7 @@ export const FILMS = {
     ],
     fov: [[0, 50], [8, 42], [15, 40], [22, 48]],
     acts: [],
-    sounds: [[1, "begin"], [3, "wave"], [15, "wave"], [21, "bell"]],
+    sounds: [[1, "begin"], [3, "wave"], [7, "paddle"], [11, "paddle"], [15, "wave"], [21, "bell"]],
     duration: 27,
   },
   sails: {
@@ -143,7 +143,7 @@ export const FILMS = {
     ],
     fov: [[0, 48], [6, 44], [13, 46], [19, 44], [24, 48], [28, 44], [33, 44], [39, 50]],
     acts: [],
-    sounds: [[1, "begin"], [6, "drum"], [12, "volley"], [15, "volley"], [19, "volley"], [22, "crowd"], [27, "drum"], [29, "hoof"], [31, "volley"], [36, "wave"]],
+    sounds: [[1, "begin"], [5, "splash"], [6, "drum"], [6.6, "splash"], [12, "volley"], [15, "volley"], [19, "volley"], [22, "crowd"], [27, "drum"], [29, "steps"], [33.6, "volley"], [36, "wave"]],
     duration: 42,
   },
   fire: {
@@ -158,7 +158,7 @@ export const FILMS = {
     ],
     fov: [[0, 46], [7, 40], [14, 40], [21, 50]],
     acts: [],
-    sounds: [[1, "begin"], [5, "fire"], [13, "bell"]],
+    sounds: [[1, "begin"], [5, "fire"], [8, "hearth"], [13, "bell"]],
     duration: 24,
   },
   attack: {
@@ -192,7 +192,7 @@ export const FILMS = {
     ],
     fov: [[0, 46], [7, 40], [14, 40], [20, 46]],
     acts: [],
-    sounds: [[1, "begin"], [4, "wind"], [13, "wind"], [19, "bell"]],
+    sounds: [[1, "begin"], [4, "wind"], [8, "hearthlow"], [13, "wind"], [19, "bell"]],
     duration: 24,
   },
   burns: {
@@ -206,7 +206,7 @@ export const FILMS = {
     ],
     fov: [[0, 50], [8, 40], [15, 36]],
     acts: [],
-    sounds: [[1, "begin"], [4, "fire"], [9, "fire"], [13, "bell"]],
+    sounds: [[1, "begin"], [4, "fire"], [8, "hearth"], [13, "bell"]],
     duration: 19,
   },
   after: {

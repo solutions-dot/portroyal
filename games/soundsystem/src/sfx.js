@@ -1,5 +1,6 @@
-/* The sounds of the lane and the sound games, made in code on top of engine/audio.js (no audio files). Original: no real recording is used. */
+/* The sounds of the lane and the sound games, made in code on top of engine/audio.js. The pressing game also plays the kit's recorded needle drop and vinyl crackle (engine/sfx.js); no real record is played. */
 import { AU, tone, noiseHit } from "../../../engine/audio.js";
+import { sfx, sfxBurst } from "../../../engine/sfx.js";   /* recorded needle drop and vinyl crackle (the kit's CC0 sounds), under the code-made ones */
 const live = () => AU.ctx && AU.on && AU.ctx.state === "running";
 /* the low hum of a valve amplifier warming up: mains hum and its second harmonic, with a little hiss */
 export function humTone(dur = 0.9) {
@@ -46,6 +47,8 @@ function pressing(bad, dur = 1.1) {
   if (!live()) return;
   tone(330, 330, dur, "triangle", 0.06, 0, 0);
   tone(495, 495, dur, "sine", 0.03, 0, 0.05);
+  sfx("needle_drop", { vol: 0.8 });   /* the needle lands (recorded; the kit's CC0 78 rpm needle drop) */
+  if (bad) sfxBurst("vinyl_crackle", dur, { vol: 1, fade: 0.15 });   /* and a bad pressing has real surface crackle under the code-made clicks */
   noiseHit(6000, 0.5, dur, bad ? 0.07 : 0.006, 0, 0);
   if (bad) for (const d of [0.15, 0.42, 0.7, 0.93]) noiseHit(3000, 2, 0.02, 0.2, 0, d);
 }

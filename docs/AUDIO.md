@@ -198,3 +198,46 @@ How a track is made: the line's words give its sounds in order (`tools/audio/sou
 **Gold in Helsinki, 1952 character voices (9 December 2026).** All 28 talk lines and 11 talk-again lines are recorded through Cartesia with the owner's picks, made by `tools/audio/helsinki-1952-cast.mjs` (`games/helsinki-1952/voice-cast.json`): Mr Bennett Jr cat, Lloyd Aiden, Mr Hollis Rupert (a British library voice), Mr Pryce Jimmy Cliff, Arthur Wint Bob Marley, Leslie Laing Don topping, Herb McKenley and George Rhoden generic male voices, Aarne Corey (young adult, as the library has no child or Finnish voice), Jada Amira, Mr Clarke Sizzla. Transcription check: all story clips match; one ("Mr Wint needs his towel") was re-recorded after "Mr Wind". Balanced to -19 LUFS, lip tracks made, `coverage.mjs` 0 without a clip. Not listened to by a person yet.
 
 **Kemp's Hill, 1694 character voices (9 December 2026).** All 56 character lines (41 talk lines and 15 talk-again lines) are recorded through Cartesia with the voices in `tools/audio/kemps-hill-cast.mjs`, which the owner accepted: Jack (Winston Stona), Ama (Shauna), Mother Yaa (Ms Lou), Mr Hubbard (Captain Reid Martin), the watchman (Man generic, never the "Buju" voice), Colonel Sutton (Gary), Major Lloyd (Roy) and the French sailor (Vincent, a French-accented library voice the owner accepted on 9 December 2026). The French sailor's lines are labelled "The sailor" in chapter 4 and "The French sailor" elsewhere; the cast names both, or his chapter 4 talk would be silent. Each clip is `c-<hash>.mp3`, indexed as `<who>|<words>` in `voices/index.json`, mono 64 kbps at -19 LUFS (`balance-dir.mjs`: 0 to change), with a lip track in `voices/lips.json` (`node tools/audio/lipsync.mjs kemps-hill --check`: 56 of 56). Four clips were checked word for word with speech to text. Not yet listened to by a person. The `charactersNotVoicedYet` key is gone from `tools/checks/kemps-hill.json`, so the coverage check now needs every line.
+
+## Sound effects (9 December 2026)
+
+Small recorded effects, shared by every game: `shared/sfx/sfx.mp3` (one mono mp3 sprite, about 1.2 MB at 32 kbps) and `sfx.json` (where each clip sits). All sources are CC0 or public domain, from OpenGameArt and archive.org (the CC0 "Gold Tape" sound effects of the USC Cinema and Sunset Editorial collection, `GOLD_TAPE_*` items), and are credited in `shared/sfx/CREDITS.md`. The spec is `tools/audio/sfx-kit.json`; `node tools/audio/make-sfx.mjs` downloads the packs, cuts and joins them (`PY7ZR_PYTHON` for `.7z` packs; `af` in a clip adds an ffmpeg filter such as a lowpass). `tools/build.mjs` copies the two files into each game's `site/sfx/`.
+
+- `engine/sfx.js` plays them: `sfx(name, { vol, pan, at, range, far, rate, delay })` returns true when a clip played and false when the kit is missing, so every caller keeps its code-made sound as a fallback. Also `sfxLoop`, `musketShot`, `musketVolley`, `cannonShot`, `fillSound` and `sfxCue(what)` for film cues.
+- Already wired in the engine, so all games get them: footsteps (player and `engine/crowd-steps.js` for people), pick-up and put-down, doors, hammer, clink, page, dogs, the helicopter rotor, collapse, look sounds, `shipCreak`, oar strokes in `rowStroke`, and a water vessel lifted or set down in the carry code.
+- A film director calls `sfxCue(what)` before its own cue chain. A new film director must do the same (the template has no director yet; copy one from an existing game). `tests/sfx.mjs` fails a director that does not.
+- Recorded layers for every game with no game code (rule 10): `setG` on the crowd, wind or sea bed also plays a recorded loop under it (`bedLayer`); `jetEngines` and `propEngines` crossfade recorded engine loops by level; `bedLoop(key, name, gain)` runs a recorded loop as a bed of a game's own (Melissa's weather, the Wax and Bass plant); `sfxBurst(name, seconds)` plays a loop for a few seconds. Film cues added: needle, crackle, machine, thunder, debris. Nobody has listened to these yet (docs/TODO.md).
+- Keep the kit small (the test limit is 1900 KB). New clips must be CC0 and go in `sfx-kit.json` with author and page.
+- Rule 17 still holds: these are effects, never speech, and they are ducked while anyone speaks where it matters (crowd steps).
+- Pick up and put down for every game without game code: `engine/action-sound.js` reads the action button's label (see `docs/reviews/sfx-audit-20261209.md`). A new game gets it by calling `audioInit()` and naming its actions with a plain verb ("Take the pail", "Set the pail down").
+
+### Starting a new game: the sound check (owner, 9 December 2026)
+
+**Every new game checks the shared effects kit first and uses it by default** (CLAUDE.md rule 24). Nobody writes a game's own footsteps, doors, crowd, fire,
+water, animals, aircraft or weather when the kit already has them, and nobody leaves a moment silent without saying so.
+
+1. **Find what fits.** `node tools/audio/sfx-list.mjs` lists every sound in the kit; `node tools/audio/sfx-list.mjs fire wind` searches it;
+   `node tools/audio/sfx-list.mjs --cues` lists the film cue words (`sounds: [[12, "fire"], [20, "crowd"]]` in a film). The engine already plays footsteps by ground, pick-up
+   and put-down, doors, water vessels, the crowd, wind and sea beds, dogs, hoofs and weather beds with no game code (see the table at the top of this section);
+   do not copy those into the game.
+2. **Write the game's sound sheet** from `docs/games/_sounds-template.md` to `docs/games/<game>/sounds.md`, before building the scenes: each place, film, look
+   scene and action, what should be heard, and the kit name or cue word that plays it.
+3. **Say what is missing.** A sound the kit cannot make is marked **MISSING** in the sheet and copied to `docs/TODO.md` ("Sound still to do") with what to search for
+   (free to use, CC0 or public domain, small). A close recording of something else is listed as a **stand-in**. Never skip a moment silently, and never
+   present a stand-in as the real thing.
+4. **Fill gaps in the kit, not in the game.** When a free clip is found, add it to `tools/audio/sfx-kit.json` (author, page, licence), rebuild with
+   `node tools/audio/make-sfx.mjs`, add a cue word in `sfxCue()` if films should use it, and every game can use it. Keep the kit under the size limit in `tests/sfx.mjs`.
+5. **Look in the same places as before, and in the whole collection.** OpenGameArt (CC0 filter) and the USC Cinema and Sunset Editorial sound libraries on archive.org have given most of the kit. All of these items are CC0: `GOLD_TAPE_<n>_...`, **`Red_Library_*`** (trains, bells and horns, birds, farm animals, ambiences, communications, wagons, vehicles), **`SSE_Library_*`** (vehicles, trains, communications, animals, ambience) and **`Designers-Choice-Collection-*`** (instruments such as bongos and a djembe, birds, animals, horns). List an item's files at `https://archive.org/metadata/<item>`; its licence is `licenseurl` there; `https://archive.org/advancedsearch.php?q=identifier:Red_Library_*` lists the items. Radio Aporee field recordings (`aporee_*`) are often public domain or CC0 too, but check each one. **Not found in any CC0 source so far:** a real abeng, a conch, Nyabinghi drumming, a Jamaican owl, Jamaican birdsong, a 1950s Jamaican city bus and any period Jamaican music.
+   Downloaded files are untrusted: keep them in their own folder.
+6. **Say it in the PR.** The first PR of a new game lists its MISSING and stand-in sounds, and whether anyone has listened on a phone and a desktop.
+
+
+## Balance: voices, music, beds and effects (10 December 2026)
+
+Owner: "ensure the speakers, background and sound effects are balanced correctly ... and music". `node tools/audio/balance-audit.mjs` measures every kind on one scale and flags what is out of line (needs ffmpeg; about 2 minutes):
+- **Voice:** every clip at -19 LUFS, about -23 dB RMS and peaking near -2 dB, played at gain 1.
+- **Music:** a film score at 0.40 sits about 10 dB under the voice, and ducks to 0.17 (about 18 dB under) while anyone speaks. The audit flags a score more than 3 dB louder or 6 dB quieter than the mean. Ten scores were 3 to 5 dB loud (Golden Table, Kemps Hill, Sangster, Star Ariel) and were brought down to the mean on 10 December 2026. Garvey's `score-record` is a gramophone crackle and is meant to be sparse.
+- **Effects:** every kit clip peaks -1 dB when built, and its kit `vol` times 0.4 sets how loud it is. As measured, a one-shot at play volume 1 peaks between 8 and 18 dB under a voice peak, so none covers speech; a game passes `vol` below 1 for a soft one.
+- **Beds:** a loop at gain 1 is about the voice level, so a bed must be set well below 1 (the place tables sit at 0.03 to 0.5). The check for a place is `?test=beds` (`bedReport`). Everything is heard through one master, and speech ducks beds (`BED_RANGE.duck`).
+- **Not heard:** nobody has listened to any of this. The audit is by measurement only.
+- A measuring note: ffmpeg's mp3 seek lands about 0.1 s late, so a short clip must be measured with a window that starts early (the audit does).

@@ -31,6 +31,7 @@ import { release } from '../../../engine/preload.js';
 import { aimDir, faceFor, wrap } from './aim.js';
 import { FX, flash, puff, kick, updateFx, shakeOffset } from './fx.js';
 import * as SFX from './sfx.js';
+import { sfx } from '../../../engine/sfx.js';
 import { cue, chapterChime } from '../../../engine/audio.js';
 import { finishChapter } from './story.js';
 import { makeHelicopter, loadHelicopter, spinRotors, flyAlong, rotorSound } from '../../../engine/helicopter.js';
@@ -337,7 +338,7 @@ export function after(now) {
   else if (sh.to) { const e = ease(Math.min(1, Math.max(0, u / sh.dur))); camera.position.set(sh.pos[0] + (sh.to[0] - sh.pos[0]) * e + so[0], sh.pos[1] + (sh.to[1] - sh.pos[1]) * e + so[1], sh.pos[2] + (sh.to[2] - sh.pos[2]) * e + so[2]); camera.lookAt(sh.look[0], sh.look[1], sh.look[2]); }
   else { const d = sh.drift || [0, 0, 0], L = sh.look || [-12, 1.3, -0.6]; camera.position.set(sh.pos[0] + d[0] * u * 0.4 + so[0], sh.pos[1] + d[1] * u + so[1], sh.pos[2] + d[2] * u * 0.4 + so[2]); camera.lookAt(L[0], L[1], L[2]); }
   /* the curtains: open at first, drawn across from both sides as the camera comes back through the door */
-  const C = FIGHT.curtain; if (C) { C.visible = FIGHT.T >= 36.5; const c = ease(Math.min(1, Math.max(0, (FIGHT.T - 39.2) / 3.6))), gap = 1.5 * (1 - c), X0 = C.userData.X0;
+  const C = FIGHT.curtain; if (C) { C.visible = FIGHT.T >= 36.5; if (FIGHT.T >= 39.2 && !C.userData.slid) { C.userData.slid = true; sfx('cloth', { pan: 0.2, vol: 0.9 }); }   /* the cloth slides on its rail as the curtains close (kit) */ const c = ease(Math.min(1, Math.max(0, (FIGHT.T - 39.2) / 3.6))), gap = 1.5 * (1 - c), X0 = C.userData.X0;
     C.userData.L.position.x = X0 - gap / 2 - 0.5; C.userData.R.position.x = X0 + gap / 2 + 0.5; const sw = Math.sin(now / 600) * 0.03; C.userData.L.rotation.y = sw; C.userData.R.rotation.y = -sw; }
 }
 

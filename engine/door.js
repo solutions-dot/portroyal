@@ -91,7 +91,7 @@ export function makeDoor(opts = {}) {
     const hingeLeft = i === 0, L = leaf(o, lw - 0.004, lh, M, hingeLeft); L.position.set(hingeLeft ? -o.w / 2 + 0.005 : o.w / 2 - 0.005, y0, set > 0 ? -set : 0.047);   /* on a solid wall the leaf stands just proud of it, inside the deeper frame */
     L.rotation.y = (hingeLeft ? 1 : -1) * -o.open * 1.4; g.add(L);
   }
-  return g;
+  g.userData.w = o.w; g.userData.noBatch = true; return g;   /* a door that may open must stay its own object: a place's static merge would bake the leaves in */
 }
 
 /* swingDoor(leaves, open, dt, opts): eases a door's leaves (the groups makeDoor puts in it, or a list of them) open or shut, and makes the sound:
@@ -105,4 +105,40 @@ export function swingDoor(leaves, open, dt, { angle = 1.55, rate = 3.8, sound = 
   for (const leaf of L) { const target = open ? (leaf.userData.side || 1) * angle : 0, e = target - leaf.rotation.y; leaf.rotation.y += THREE.MathUtils.clamp(e, -rate * dt, rate * dt); left = Math.max(left, Math.abs(target - leaf.rotation.y)); }
   if (!open && st.moving && left < 1e-4 && sound) doorSound('close', pan);
   st.moving = left > 1e-4;
+}
+
+
+/* autoDoor(door, dt, actors, opts): a door that opens by itself when someone comes to it and shuts when they have gone, and never swings through anyone or anything
+   (owner, 10 December 2026: "if it opens and doesn't hit an object, and if the player doesn't obstruct the way"). Call it every frame in the place that holds the door.
+     door     the group makeDoor returned (any parent: its place in the world is read from it)
+     actors   [{ x, z }, ...] the player and the people near; world metres
+     opts     reach  how close, in metres, someone must be to the doorway to open it (default 1.8)
+              inward true: the leaves swing to the back of the door (-z in the door's own frame, into the building); false: out towards +z
+              blocked (x, z) => true where a prop or wall stands, in world metres: the swing is sampled along the leaf's path, and if any point is blocked the door stays shut
+              open   a stand-in for the answer when you want to force it (a story step that opens the door)
+   Rules: it does not OPEN while anyone stands where the leaf would sweep (they would be cut by it), and does not SHUT while anyone does, so it never closes on a person;
+   it stays open for as long as someone is near the doorway or in the sweep. Sound: swingDoor's latch, creak and thud, heard only near the camera. Returns true when open. */
+const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _inv = new THREE.Matrix4(), _v = new THREE.Vector3();
+export function autoDoor(door, dt, actors, { reach = 1.8, inward = true, blocked = null, open: force = null, angle = 1.55 } = {}) {
+  const leaves = door.children.filter((c) => c.isGroup && c.userData.side); if (!leaves.length) return false;
+  const st = door.userData.auto || (door.userData.auto = { want: false, clear: null });
+  door.updateWorldMatrix(true, false); _inv.copy(door.matrixWorld).invert();
+  const w = door.userData.w || 1, half = w / 2, arm = w / leaves.length + 0.2;   /* the leaf is about w / leaves long, and a little ease at the sides */
+  if (st.clear === null && blocked) {   /* the swing's footprint, tested once: a quarter circle from each hinge */
+    const k = inward ? -1 : 1; let ok = true;
+    for (const hx of leaves.length === 2 ? [-half, half] : [-half]) for (let a = 0; a <= 1.6; a += 0.2) for (let r = 0.3; r <= arm - 0.2; r += 0.25) {
+      const side = hx < 0 ? 1 : -1; _v.set(hx + side * Math.cos(a) * r, 0.1, k * Math.sin(a) * r).applyMatrix4(door.matrixWorld); if (blocked(_v.x, _v.z)) ok = false; }
+    st.clear = ok;
+  }
+  let near = false, sweep = false;
+  for (const a of actors) { _v.set(a.x, 0, a.z).applyMatrix4(_inv);
+    if (Math.abs(_v.x) < half + 0.4 && Math.abs(_v.z) < reach) near = true;
+    if (Math.abs(_v.x) < half + 0.15 && (inward ? _v.z < 0.25 && _v.z > -arm : _v.z > -0.25 && _v.z < arm)) sweep = true; }
+  const isOpen = leaves[0].userData.swing ? leaves[0].userData.swing.open : false, moving = leaves.some((l) => Math.abs(l.rotation.y) > 0.02);
+  let want = force !== null ? !!force : near;
+  if (st.clear === false) want = false;
+  if (want && !isOpen && sweep && !moving) want = false;      /* someone stands where it would swing: wait */
+  if (!want && (sweep && moving || sweep && isOpen)) want = true;   /* never shut on them */
+  swingDoor(leaves, want, dt, { angle: (inward ? 1 : -1) * angle, rate: 2.6, sound: true });
+  return want;
 }

@@ -57,6 +57,7 @@ import { keepHeldOut, heldPeople } from '../../../engine/viewmodel.js';   /* the
 import { STEPS, placeOfStage, BEACH_DONE, beachGoal } from './steps.js';
 import { lifeFor, KEEP, settle } from './life.js';
 import * as SFX from './sfx.js';
+import { sfx, sfxHas } from '../../../engine/sfx.js';   /* is a recorded clip in the kit (10 December 2026) */
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { noiseHit, tone, dogFar } from '../../../engine/audio.js';
 import { HATS, LOOKS, KID } from './cast.js';
@@ -400,7 +401,7 @@ function renderJournal(sel) {
   const h = document.createElement('h3'); h.textContent = p.title; page.appendChild(h); for (const t of p.simple) { const e = document.createElement('p'); e.textContent = t; page.appendChild(e); }
   const d = document.createElement('details'); const s = document.createElement('summary'); s.textContent = 'Dig deeper'; d.appendChild(s); for (const t of p.deeper) { const e = document.createElement('p'); e.textContent = t; d.appendChild(e); } page.appendChild(d);
 }
-function openJournal(sel) { if (busy && $('journal').hidden && !$('title').hidden) return; if (!$('journal').hidden) return; fresh = 0; showCount(); busy = true; keys.clear(); renderJournal(typeof sel === 'string' ? sel : undefined); $('journal').hidden = false; $('jclose').focus(); }
+function openJournal(sel) { if (busy && $('journal').hidden && !$('title').hidden) return; if (!$('journal').hidden) return; uiSound('page'); fresh = 0; showCount(); busy = true; keys.clear(); renderJournal(typeof sel === 'string' ? sel : undefined); $('journal').hidden = false; $('jclose').focus(); }
 function closeJournal() { if ($('journal').hidden) return; $('journal').hidden = true; busy = panelsOpen(); }
 $('jbtn').onclick = () => openJournal(); $('jclose').onclick = closeJournal;
 const MENU = { ok: true, url: '../../../menu/' };   /* Always available on the game collection, even if a menu fetch would fail. */
@@ -438,7 +439,7 @@ let sitting = false;
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
 const LOOK_SFX = {
   steam: () => { SFX.hiss(1.8, 0.14); setTimeout(() => SFX.whistleSteam(0.8, 0.16), 900); for (let i = 0; i < 4; i++) setTimeout(() => SFX.chuff(0.12), 300 + i * 420); },
-  brake: () => { noiseHit(1500, 5, 0.08, 0.1, 0.2, 0.15); for (let i = 0; i < 4; i++) noiseHit(2600, 6, 0.03, 0.05, 0.2, 0.3 + i * 0.11); noiseHit(700, 3, 0.18, 0.14, 0.2, 0.85); },   /* the handle over its ratchet, then the shoe biting */
+  brake: () => { if (sfx('latch', { vol: 0.9, delay: 0.15 })) { sfx('metal_slam', { vol: 0.5, delay: 0.85, rate: 1.2 }); return; } noiseHit(1500, 5, 0.08, 0.1, 0.2, 0.15); for (let i = 0; i < 4; i++) noiseHit(2600, 6, 0.03, 0.05, 0.2, 0.3 + i * 0.11); noiseHit(700, 3, 0.18, 0.14, 0.2, 0.85); },   /* the handle over its ratchet, then the shoe biting */
   sash: () => { noiseHit(900, 1.5, 0.5, 0.06, 0, 0.1); noiseHit(260, 2, 0.15, 0.12, 0, 1.2); },
   station: () => { SFX.bell(880, 2, 0.4, 0.05); setTimeout(() => dogFar(0.5, 0.06), 1400); },
   night: () => { for (let i = 0; i < 6; i++) setTimeout(() => SFX.clack(0.6), i * 520); },
@@ -605,7 +606,7 @@ function showPlace(text) { const el = $('place'); el.textContent = text || CHAPT
 function resetTransient() { LOOK.cancel(); endSceneWarning(); hideCrashSkip?.(); hideStorySkip?.(); CR.on = false; HOLD.on = false;   /* leave anything running: scripted scenes, a ride, the crash, the camera director */
   for (const k of Object.keys(PL)) for (const n of PL[k].npcs || []) if (n.fol) stopFollow(n);   /* nobody keeps following you into another chapter */
   EP++; RIDE.on = false; RIDE.v = RIDE.target = 0; endCut(); frozen = false; moveLock = false; bars(false); $('sub').classList.add('dim'); document.body.classList.remove('subbing'); $('holdwrap').hidden = true; flash(0, 0); $('vig').style.opacity = 0; FX.shake = 0; FX.roll = 0; FX.tilt = 0; RING = 0; HUSH = false; CRBEDS = {};
-  BAND.level(0); SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); if (cur && PL[cur]) PL[cur].group.rotation.set(0, 0, 0); sitting = false; document.body.classList.remove('flashing');
+  BAND.level(0); SFX.railLoop(0); SFX.fireLoop(99); SFX.setBeds({}, 0.1); TICKS.length = 0; smoke.clear(); if (cur && PL[cur]) PL[cur].group.rotation.set(0, 0, 0); sitting = false; document.body.classList.remove('flashing');
 }
 let moveLock = false, RING = 0, HUSH = false, CRBEDS = {};
 async function beginChapter(i, st) {
@@ -665,7 +666,7 @@ function rideTick(dt, t) {
   if (!RIDE.on) return; const P = P_(); if (!P || !P.rig) return; const v = (RIDE.v += (RIDE.target - RIDE.v) * Math.min(1, dt * RIDE.accel)); if (Math.abs(RIDE.target - v) < 0.03) RIDE.v = RIDE.target;
   RIDE.dist += v * dt; P.rig.update(dt, v); if (P.wheels) for (const o of P.wheels) o.w.rotation.z -= v * dt / o.r;
   const k = Math.min(1, v / 12); if (!CR.on || CR.phase < 3) { FX.bob = Math.sin(t * 9.3) * 0.004 * k; FX.roll = Math.sin(t * 1.7) * 0.004 * k + Math.sin(t * 5.1) * 0.0025 * k; }
-  if (v > 1.5) { RIDE.clackT -= dt; if (RIDE.clackT <= 0) { RIDE.clackT = Math.max(0.3, 11 / v); SFX.clack(v); } }
+  if (v > 1.5) { RIDE.clackT -= dt; if (RIDE.clackT <= 0) { RIDE.clackT = Math.max(0.3, 11 / v); if (!sfxHas('rail_clatter')) SFX.clack(v); } }
   if (RIDE.kind === 'steam' && v > 0.5) { RIDE.chuffT -= dt; if (RIDE.chuffT <= 0) { RIDE.chuffT = Math.max(0.17, 0.95 / (v + 1)); SFX.chuff(0.16); } }
 }
 function smokeTick(dt) {
@@ -677,7 +678,7 @@ function smokeTick(dt) {
 const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it counts toward (engine/story.js), and on() asks the story whether it is needed now */
   road: (P) => [
     { id: 'mule', need: 'mule', label: 'Load the mule', x: P.spots.mule[0], z: P.spots.mule[1], r: 3.0, on: () => STORY.needs('mule') && !P.loading, go: () => {
-      const n = STORY.got.mule || 0; const item = P.goods[n]; P.loading = true; toast(P.goodsText[n], 3400); const d = byId('dudley'); if (d && d.ctl && CL.PickUp) d.ctl.play('PickUp', true);   /* Mass Dudley lifts with you */
+      const n = STORY.got.mule || 0; const item = P.goods[n]; P.loading = true; SFX.lift(); toast(P.goodsText[n], 3400); const d = byId('dudley'); if (d && d.ctl && CL.PickUp) d.ctl.play('PickUp', true);   /* Mass Dudley lifts with you */
       loadItem(P, item, n).then((ok) => { P.loading = false; if (ok !== false) STORY.done('mule'); }); } } ],
   station45: (P) => [
     { id: 'engine', need: 'engine', label: 'Look at the engine', x: P.spots.engine[0], z: P.spots.engine[1], r: 3.4, on: () => STORY.needs('engine'), go: () => lookEngine(P) },
@@ -694,13 +695,13 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
   beach: (P) => {
     const done = () => { P.done = P.done || {}; return P.done; }, fun = (k) => { done()[k] = true; story.beachDone = Object.keys(done()).filter((id) => done()[id] === true); BEACH_DONE.clear(); story.beachDone.forEach((id) => BEACH_DONE.add(id)); if (story.beachDone.length === 1) setTimeout(() => toast(beachGoal()), 1600); uiSound('goal'); story.beach = story.beach || k; STORY.done('fun'); saveGame(); };
     return [
-      { id: 'sea', need: 'fun', label: 'Splash in the sea', x: P.spots.sea[0], z: P.spots.sea[1], r: 2.6, on: () => STORY.needs('fun') && !done().splash, go: () => { stepSound('water'); setTimeout(() => stepSound('water'), 300); splash(P); toast('Splash! The water is warm.'); fun('splash'); } },
+      { id: 'sea', need: 'fun', label: 'Splash in the sea', x: P.spots.sea[0], z: P.spots.sea[1], r: 2.6, on: () => STORY.needs('fun') && !done().splash, go: () => { stepSound('water'); setTimeout(() => stepSound('water'), 300); SFX.splashSea(); splash(P); toast('Splash! The water is warm.'); fun('splash'); } },
       { id: 'castle', need: 'fun', label: 'Build a sandcastle', x: P.spots.castle[0], z: P.spots.castle[1], r: 2.6, on: () => STORY.needs('fun') && !done().castle && !P.building, go: () => lookCastle(P, () => fun('castle')) },   /* one close look: the castle rises piece by piece as you pat, dig and tip the bucket (was three taps on a growing cone) */
       { id: 'band', need: 'fun', label: 'Listen to the band', x: P.spots.band[0], z: P.spots.band[1], r: 3.4, on: () => STORY.needs('fun') && !done().band, go: () => lookBand(P, () => fun('band')) } ];   /* you sit down on the sand to listen */
   },
   crash: (P) => [
-    { id: 'fill', need: 'water', label: 'Fill a bucket at the pipe', x: P.spots.pipe[0], z: P.spots.pipe[1], r: 2.4, on: () => STORY.needs('water') && !HAND.holding(), go: () => { const b = P.buckets.find((q) => !q.userData.given); if (!b) return; HAND.carry(b, { yaw: 0.3 }); stepSound('water'); toast('The bucket is full. Take it to the nurse.'); } },
-    { id: 'give', need: 'water', label: 'Give the water to the nurse', x: P.spots.nurse[0], z: P.spots.nurse[1], r: 2.6, on: () => STORY.needs('water') && !!HAND.holding(), go: () => { const b = HAND.holding(), k = STORY.got.water || 0; b.userData.given = true; HAND.place(b, { parent: P.group, at: [-3.75 + k * 0.42, 0, 9.55 + k * 0.1], ry: k }); uiSound('goal'); if (!k) toast('She gives the man a drink, and thanks you. One more trip.', 3400); STORY.done('water'); } },
+    { id: 'fill', need: 'water', label: 'Fill a bucket at the pipe', x: P.spots.pipe[0], z: P.spots.pipe[1], r: 2.4, on: () => STORY.needs('water') && !HAND.holding(), go: () => { const b = P.buckets.find((q) => !q.userData.given); if (!b) return; HAND.carry(b, { yaw: 0.3 }); stepSound('water'); SFX.standpipe(); toast('The bucket is full. Take it to the nurse.'); } },
+    { id: 'give', need: 'water', label: 'Give the water to the nurse', x: P.spots.nurse[0], z: P.spots.nurse[1], r: 2.6, on: () => STORY.needs('water') && !!HAND.holding(), go: () => { const b = HAND.holding(), k = STORY.got.water || 0; b.userData.given = true; SFX.pourWater(); HAND.place(b, { parent: P.group, at: [-3.75 + k * 0.42, 0, 9.55 + k * 0.1], ry: k }); uiSound('goal'); if (!k) toast('She gives the man a drink, and thanks you. One more trip.', 3400); STORY.done('water'); } },
     { id: 'calling', need: 'calling', label: 'Take Dawn to the calling place', x: P.spots.calling[0], z: P.spots.calling[1], r: 3.2, on: () => STORY.needs('calling'), go: () => { const d = byId('dawn'); stopFollow(d); d.x = P.spots.calling[0] + 1.2; d.z = P.spots.calling[1] + 0.6; d.m.position.set(d.x, 0, d.z); d.ry0 = Math.atan2(-6.6 - d.x, 13.6 - d.z); STORY.done('calling'); } },
     { id: 'lamp', need: 'lamp', label: 'Hold your lamp up', x: P.spots.lamp[0], z: P.spots.lamp[1], r: 3.4, on: () => STORY.needs('lamp'), go: () => holdLamp() } ],
   memorial: (P) => [
@@ -766,7 +767,7 @@ const RIDE45 = { busy: false };
 /* the 1845 water stop: the water boy hands you the bucket, you pass it on to the next passenger along the carriage */
 function passBucket(P) {   /* the water boy lifts his full bucket across to you and you pass it on, down the carriage; his hand is empty a moment, then he lifts the next one */
   const k = STORY.got.water || 0, spot = [[0.5, 0.12], [-1.2, -0.12], [1.5, 0.05]][k % 3], held = ((byId('waterboy') || {}).m || { userData: {} }).userData.held, his = held && held[0];   /* in the aisle: the benches' fronts are at z = +-0.65 (owner, 21 Nov 2026: the bucket was in the bench) */
-  RIDE45.busy = true; if (his) his.obj.visible = false; HAND.carry(rideBucket, { yaw: 0.2 }); stepSound('water'); toast(['The water boy hands you a full bucket. Pass it on!', 'Here is another. Pass it on!', 'The last one. Pass it on!'][k % 3]);
+  RIDE45.busy = true; if (his) his.obj.visible = false; HAND.carry(rideBucket, { yaw: 0.2 }); stepSound('water'); SFX.pourWater(); toast(['The water boy hands you a full bucket. Pass it on!', 'Here is another. Pass it on!', 'The last one. Pass it on!'][k % 3]);
   setTimeout(() => { HAND.place(rideBucket, { parent: P.group, at: [spot[0], 0.17, spot[1]], ry: k }); uiSound('goal'); RIDE45.busy = false; if (his) his.obj.visible = true; STORY.done('water'); }, 900 * TS);
 }
 /* a splash in the sea: spray thrown up in front of you */
@@ -805,7 +806,7 @@ ON[23] = async () => {
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
   }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
-  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.hiss(2.0); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
+  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); SFX.cheer(); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.steamStop(); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
 };
 async function resumeFirstTrain() {
   if (!(await waitFor(() => stage === 23.6))) return;
@@ -831,7 +832,7 @@ async function trainArrives(next) {
   const finish = storyScene(() => { tween.said = tween.s2 = tween.s3 = false; tr.position.x = X; frozen = false; setStage(next); }, ['Listen! A train is coming up the hill.', 'The engine works hard on the steep slope.', 'The fireman waves. The train has arrived.']);
   const cam = [tip + 3.5, 1.6, 8];
   await cut(cam, cam, [tip + 85, 2.4, -3], [tip + 25, 2.4, -3], 3);
-  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(10, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = X + (100 - X) * (1 - e); const dx = px - nx; px = nx; tr.position.x = Math.max(X, nx); spin(tr, dx); DIR.lb.set(lerp(tip + 25, tip + 1.4, k), 1.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } if (k > 0.985 && !tween.s3) { tween.s3 = true; SFX.settle(); } });   /* the soft thud of the buffers meeting, as it stops */
+  if (ep !== EP) return; let px = tr.position.x; SFX.whistleSteam(1.2); const ok = await tween(10, (k, dk) => { const e = 1 - Math.pow(1 - k, 2.1); const nx = X + (100 - X) * (1 - e); const dx = px - nx; px = nx; tr.position.x = Math.max(X, nx); spin(tr, dx); DIR.lb.set(lerp(tip + 25, tip + 1.4, k), 1.4, -3); if (RIDE.on === false && k > 0.3 && !tween.said) { tween.said = true; say('The engine works hard on the steep slope.', 3600); } if (k > 0.8 && !tween.s2) { tween.s2 = true; SFX.hiss(2.6, 0.14); } if (k > 0.985 && !tween.s3) { tween.s3 = true; SFX.buffers(); } });   /* the soft thud of the buffers meeting, as it stops */
   tween.said = tween.s2 = tween.s3 = false; if (!ok) return; tr.position.x = X; await wait(900); if (ep !== EP) return; say('The fireman waves. The train has arrived.', 3200); SFX.whistleSteam(0.7); await wait(2600); if (!QUICK && ep === EP) await NARR.done(); if (ep === EP) finish();
 }
 
@@ -848,7 +849,7 @@ ON[42] = async () => {
   }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
   await ensurePlace('coach'); if (ep !== EP || !(await transition('coach', { env: ENV.day, after: () => { const P = P_(); bars(true); setRigTheme(P, 'station'); setHamperDown(false); RIDE.on = true; RIDE.v = RIDE.target = 0; RIDE.kind = 'diesel'; P.lamp.intensity = 0.8; } }))) return;
   const P = P_();
-  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); }]]);
+  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.doorClose(); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); }]]);
   if (!ok) return;
   if (!(await run([[7000, () => { setRigTheme(P, 'hills'); say('Now the hills. The engines work hard.', 3600); RIDE.target = 9; }], [7000, () => { say('Greenvale, the highest station on the line.', 3600); unlock('greenvale'); }], [6500, () => { setRigTheme(P, 'coast'); RIDE.target = 14; say('Down toward the sea, in the bright afternoon.', 3600); }], [6500, () => { RIDE.target = 4; say('Montego Bay! The sea!', 3200); SFX.hornDiesel(1.0); }]]))) return;
   await wait(1600); if (ep === EP) finish();
@@ -1013,9 +1014,9 @@ const FOOT = { road: 'grass', station45: 'wood', ride45: 'wood', hill: 'wood', k
 function audioTick(t, now) {
   if (!AU.ctx) return; if (t < auNext) return; auNext = t + 0.1; const S0 = SOUNDSCAPE[cur] || {}, S = cur === 'crash' && envNow.stars < 0.3 ? { ...S0, wind: 0.1, crowd: 0.04 } : S0;   /* the morning after: a breeze and fewer voices, birds (its once) instead of crickets */
   BAND.level(cur === 'beach' && stage >= 43 && stage <= 44 ? Math.max(0, Math.min(1, (30 - Math.hypot(state.x - 14.2, state.z - 3.8)) / 24)) : 0);   /* the mento band on the beach: full within 6 m, gone at 30 m (engine/placemusic.js) */
-  if (HUSH) { mixBeds({}, { tc: 0.2 }); SFX.setBeds({ ...CRBEDS, ring: RING }, 0.3); return; }
+  if (HUSH) { SFX.railLoop(0); SFX.fireLoop(99); mixBeds({}, { tc: 0.2 }); SFX.setBeds({ ...CRBEDS, ring: RING }, 0.3); return; }
   mixBeds(S, { scale: AMB, duck: !!talkWith, night: envNow.stars });   /* the crickets are the engine's bed now (engine/audio.js), and night only: they fade with the dawn at the crash site and are silent by day (owner, 6 December 2026) */
-  const v = RIDE.on ? RIDE.v : 0; SFX.setBeds({ rumble: Math.min(0.5, v / 28) * 0.6, rush: Math.min(0.2, v / 70) * 0.5, idle: ((S.idle || 0) + (RIDE.on && RIDE.kind === 'diesel' ? 0.06 : 0)) * 0.6, ring: RING });
+  const v = RIDE.on ? RIDE.v : 0; SFX.railLoop(RIDE.on ? RIDE.v : 0); SFX.fireLoop(cur === 'crash' && envNow.stars >= 0.3 ? Math.hypot(state.x + 3, state.z - 6) : 99); SFX.setBeds({ rumble: Math.min(0.5, v / 28) * 0.6, rush: Math.min(0.2, v / 70) * 0.5, idle: ((S.idle || 0) + (RIDE.on && RIDE.kind === 'diesel' ? 0.06 : 0)) * 0.6, ring: RING });
   if (t > onceAt) { onceAt = t + 6 + Math.random() * 6; if (S.once && AU.on && state.started) S.once(); }
 }
 

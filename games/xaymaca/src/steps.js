@@ -66,14 +66,14 @@ export const TASKS = {
   bread: { place: "maima", item: "casabe", start: [1.0, 0.552, -0.4, 0.2], from: [1.3, 0.4], to: [-3.0, -7.4], at: [-3.6, 0.012, -7.9], label: "Take the cassava bread", put: "Put it in Cousin's basket" },
   basket: { place: "shore", item: "basket", start: [7.6, 0, 3.6, 0.3], from: [7.2, 3.0], to: [2.4, -1.6], at: [2.9, 0.32, -2.6], label: "Pick up the basket", put: "Put it in the canoe" },
   calabash: { place: "shore", item: "calabash", start: [12.2, 0.02, 2.4, 0.2], from: [11.6, 2.6], to: [-0.4, -1.4], at: [-0.9, 0.3, -2.7], label: "Fill the calabash at the stream", put: "Give it to Cousin",
-    fill: { reveal: "fillCalabash", sound: "water", view: { p: [11.1, 0.75, 3.4], look: [12.35, 0.08, 2.4], fov: 36 }, lines: ["You dip the calabash into the cool stream.", "It fills with fresh water for the crossing."] } },
+    fill: { reveal: "fillCalabash", sound: "dip", view: { p: [11.1, 0.75, 3.4], look: [12.35, 0.08, 2.4], fov: 36 }, lines: ["You dip the calabash into the cool stream.", "It fills with fresh water for the crossing."] } },
   store: { place: "maima", item: "casabe2", start: [1.0, 0.552, -0.4, 0.2], from: [1.3, 0.4], to: [-6.75, -3.65], at: [-6.25, 0.07, -4.35], label: "Take the cassava bread", put: "Put it in the storage basket" },   /* walk in at the door, set it on the bread in the basket */
 };
 /* Things the player looks at (owner rule 13: a close-up action, engine/lookshot.js). at: where you stand. view: the close framing the camera
    eases to (or the place's own Q.lookViews[id]). sound: LOOK_SFX in main.js. say: the short story line while the thing moves. lines: the card after. */
 const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
-  zemi: { place: "maima", at: [6.8, -5.2], label: "Look inside", title: "Grandmother's zemi", view: V([7.3, 1.05, -5.6], [10.3, 0.42, -4.2], 30), sound: "wind", say: ["You lift the cloth. The zemi looks back at you."], lines: ["Its eyes and teeth are made of shell.", "The Taino believed a zemi held a spirit.", "Grandmother keeps it safe while the strangers are here."] },
+  zemi: { place: "maima", at: [6.8, -5.2], label: "Look inside", title: "Grandmother's zemi", view: V([7.3, 1.05, -5.6], [10.3, 0.42, -4.2], 30), sound: "cloth", say: ["You lift the cloth. The zemi looks back at you."], lines: ["Its eyes and teeth are made of shell.", "The Taino believed a zemi held a spirit.", "Grandmother keeps it safe while the strangers are here."] },
   buren: { place: "maima", at: [2.6, 0.9], label: "Turn the bread", title: "Cassava bread", view: V([1.35, 1.32, 0.45], [2.0, 0.4, -1.0], 40), sound: "sizzle", say: ["You flip the flat cake with a stick. It smells good."], lines: ["Grandmother grated the cassava root and squeezed out its juice.", "Now the cake bakes on the hot clay griddle."] },
   lookout: { place: "maima", at: [0.0, -9.4], label: "Look down at the bay", title: "The two ships", sound: "wind", lines: ["They are tying straw roofs onto the decks.", "They will never sail again."] },
   bell: { place: "shore", at: [4.3, 1.3], label: "Look at it", title: "A hawk's bell", view: V([4.9, 0.95, 1.5], [4.5, 0.12, 0.5], 28), sound: "bell", say: ["A little round thing. You shake it. Ting-ting-ting!"], lines: ["Nobody here has heard a sound like it."] },

@@ -25,6 +25,7 @@ import { roundDot } from '../../../engine/dot.js';
 import { LOOKS, loadBase, makeBody, bodyOf } from './cast.js';
 import { buildBackOWall } from './backowall.js';
 import { pace } from './walk.js';
+import { sfx, sfxCue } from '../../../engine/sfx.js';   /* the shared kit: a film's `sounds` list plays through it (10 December 2026) */
 import { bundle, tinTrunk } from '../../../engine/laundry.js';
 
 export const FILM = { on: false, T: 0 };
@@ -42,7 +43,7 @@ export function playFilm(e, s) {
     saved.hidden.forEach((c) => (c.visible = false));
     saved.lights.forEach(([l]) => (l.intensity = l.isDirectionalLight ? 0 : (set.ambient ?? 1.9)));
     scene.add(set.group); scene.background = new THREE.Color(set.sky[0]); scene.fog = new THREE.Fog(set.sky[1], set.fog ? set.fog[0] : 40, set.fog ? set.fog[1] : 260);
-    FILM.T = 0; FILM.said = -1; FILM.shot = -1; FILM.on = true; FILM.set = set;
+    FILM.T = 0; FILM.said = -1; FILM.shot = -1; FILM.snd = 0; FILM.beds = s.beds || null; FILM.on = true; FILM.set = set;
     cineBars(true); hideSkip = showCinematicSkip(() => { sharedVoice().stopVoice(); finish(); }, { bed: s.bed || 'story' });
   });
 }
@@ -60,6 +61,7 @@ export function filmTick(dt) {
   const T = FILM.T;
   let k = -1; for (let i = 0; i < spec.caps.length; i++) if (T >= spec.caps[i][0]) k = i;
   if (k >= 0 && k !== FILM.said) { FILM.said = k; const text = spec.caps[k][1]; if (env.speak) env.speak(text); const c = $('fightcap'); c.textContent = text; c.hidden = false; clearTimeout(capTimer); capTimer = setTimeout(function hideWhenQuiet() { if (voice.active()) capTimer = setTimeout(hideWhenQuiet, 100); else c.hidden = true; }, 4600); }
+  const SN = spec.sounds || []; while (FILM.snd < SN.length && T >= SN[FILM.snd][0]) { const [, w, o] = SN[FILM.snd++]; if (!sfxCue(w)) sfx(w, o); }   /* a cue word first, else a kit name */
   if (set.tick) set.tick(T, dt);
   if (T >= spec.dur) finish();
 }
@@ -96,6 +98,7 @@ const camEnv = () => env;
 /* ---------- MOVING: chapter 2 opens on Back-o-Wall being cleared ---------- */
 export const MOVING = {
   bed: 'story', dur: 25,
+  sounds: [[1, 'bulldozer'], [9, 'bulldozer'], [17, 'bulldozer']],   /* a bulldozer's engine and tracks, the kit loop in 8 s bursts (it is shown pushing from the first shot) */
   caps: [[0.6, 'In the 1960s, Back-o-Wall was cleared.'], [6.6, 'Bulldozers knocked down the huts.'], [12.6, 'New flats went up where it stood.'], [18.4, 'It is moving day for Ivy and her gran.']],
   shots: [
     { t: 0, pos: [4, 2.2, 2.6], look: [-30, 1.6, 0], fov: 52, to: [2, 2.0, 2.2] },                       /* along the lane to the west, the bulldozer at the far end */
@@ -126,6 +129,8 @@ export const MOVING = {
 /* ---------- FLAT: chapter 4 ends that night in Gran Ivy's flat ---------- */
 export const FLAT = {
   bed: 'story', dur: 16.4,
+  sounds: [[0.5, 'radio_static', { vol: 0.35 }], [6.4, 'latch', { vol: 0.8 }], [11.6, 'cloth', { pan: -0.2 }]],   /* the lamp switch and the curtain on its rail (kit) */
+  beds: { wind: 0.04, crowd: 0.02, cricket: 0.1 },   /* a still night outside, insects */
   caps: [[0.6, 'That night, you stay inside with Gran Ivy.'], [6.0, 'Gran Ivy turns the lamp down low.'], [11.0, 'She draws the curtain across the window.']],
   shots: [
     { t: 0, pos: [1.85, 1.45, 1.9], look: [-0.6, 1.0, -0.8], fov: 56, to: [1.65, 1.4, 1.7] },              /* the room: Gran Ivy by the table, the lamp, the radio */
@@ -169,6 +174,8 @@ export const FLAT = {
 /* ---------- WATERFRONT: the last chapter ends by Kingston Harbour at sunset ---------- */
 export const WATERFRONT = {
   bed: 'story', dur: 18,
+  sounds: [[0.8, 'gull'], [5, 'wave'], [9.5, 'gull'], [12.5, 'wave']],   /* the harbour (kit) */
+  beds: { sea: 0.16, wind: 0.05, crowd: 0.02 },   /* water lapping at the wall and a breeze */
   caps: [[0.6, 'Later, you and Gran Ivy walk down to the waterfront.'], [6.2, 'Gran Ivy remembers Back-o-Wall, and May 2010.'], [12, 'Then she smiles. This is still home.']],
   shots: [
     { t: 0, pos: [-8, 2.4, 6], look: [6, 1.2, -10], fov: 50, to: [-5, 2.2, 5] },                           /* along the promenade to the sea, palms and benches */

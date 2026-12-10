@@ -146,7 +146,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [1.7, 1.9, -8.9], look: [-53.3, -34.0, -238] }, { t: 3, p: [1, 1.8, -9.3], look: [-50, -36, -232] }, { t: 13, p: [0.5, 1.7, -9.6], look: [-14, -37, -198] }, { t: 21, p: [0.3, 1.6, -9.6], look: [-6, -36, -192] }, { t: 28, p: [-1.5, 2.2, -6], look: [-6, -34, -192] }],
     fov: [[0, 26], [3, 22], [13, 12], [21, 9], [26, 30]],
     acts: [],
-    sounds: [[0.3, "begin"], [1, "gull"], [21, "creak"]],
+    sounds: [[0.3, "begin"], [1, "gull"], [16, "splash"], [19, "gavel"], [21, "creak"]],
     duration: 28,
   },
   /* Ferdinand: the Taino "came in their canoes to sell provisions"; two men appointed to buy; prices in tin, beads and hawk's bells. */
@@ -157,7 +157,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [6, 1.8, 1], look: [3, 0, -4] }, { t: 5, p: [5, 1.6, -4], look: [3, 0, -14] }, { t: 11, p: [7.4, 2.0, -28.6], look: [1.7, 0.8, -31.4] }, { t: 16, p: [7.0, 1.7, -30.4], look: [1.7, 0.55, -31.0] }, { t: 18.5, cut: true, p: [5.2, 0.55, -29.4], look: [1.9, 1.25, -31.5] }, { t: 22, p: [6.4, 1.6, -33.2], look: [2.6, 0.5, -30.9] }, { t: 25, p: [7.4, 1.8, -19.5], look: [3.0, 0.1, -25.5] }, { t: 28, p: [7, 2, -12], look: [2, 0.5, -20] }],
     fov: [[0, 50], [11, 44], [16, 36], [22, 40], [28, 48]],
     acts: [],
-    sounds: [[0.3, "begin"], [5, "oars"], [7, "oars"], [9, "oars"], [11, "oars"], [14, "gull"], [17, "creak"], [21, "oars"], [23, "oars"]],
+    sounds: [[0.3, "begin"], [5, "oars"], [7, "oars"], [9, "oars"], [11, "oars"], [14, "gull"], [16, "iron"], [17, "creak"], [21, "oars"], [22, "littlebell"], [23, "oars"]],
     duration: 28,
   },
   /* Ferdinand: July 1503, two canoes, along the coast to the east point; the lieutenant guarded them and watched them go. */
@@ -214,7 +214,7 @@ export const FILMS = {
     ],
     fov: [[0, 30], [5, 16], [11.4, 11], [11.45, 56], [16.4, 50], [16.45, 10], [22, 8], [25.4, 8], [25.45, 52], [28.9, 50], [28.95, 54], [35.4, 52], [35.45, 9], [44, 16]],
     acts: [[12, "gran", "Talk1"], [15.5, "gran", "Idle"], [26, "cacique", "LookAround"], [26.4, "interp", "Point"]],
-    sounds: [[0.3, "begin"], [6, "fire"], [12.5, "drum"], [18, "drum"], [25.6, "drum"], [30, "fire"]],
+    sounds: [[0.3, "begin"], [5, "murmur"], [6, "fire"], [12.5, "drum"], [18, "drum"], [20, "murmur"], [25.6, "drum"], [30, "fire"], [32, "murmur"]],
     duration: 44,
   },
   /* Ferdinand: the ship sent by Mendez; all sailed on 28 June 1504; the beached ships stayed. */
@@ -225,7 +225,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [0.5, 1.7, -9.4], look: [14, -33, -230] }, { t: 10, p: [0.5, 1.7, -9.4], look: [40, -33, -262] }, { t: 11.5, p: [0.5, 1.7, -9.4], look: [37.5, -35.8, -255.6] }, { t: 14, p: [0.55, 1.7, -9.35], look: [55, -35.8, -276.5] }, { t: 16.5, p: [0.6, 1.7, -9.3], look: [74.8, -35.8, -300] }, { t: 18, p: [0.6, 1.7, -9.3], look: [90, -33, -320] }, { t: 23, p: [0.5, 1.7, -9.4], look: [-6, -36, -192] }, { t: 26, p: [0, 2.5, -5], look: [0, -36, -192] }],
     fov: [[0, 9], [10, 10], [11.5, 7], [16.5, 7.5], [18, 12], [23, 9], [26, 30]],   /* closer while "every stranger is on board", so the men along her rails show (owner, 29 November 2026) */
     acts: [],
-    sounds: [[0.3, "begin"], [6, "creak"], [14, "gull"]],
+    sounds: [[0.3, "begin"], [5, "sails"], [6, "creak"], [14, "gull"]],
     duration: 26,
   },
 };

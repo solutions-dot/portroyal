@@ -1,5 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
+import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
+import { sfx, sfxHas } from "../../../engine/sfx.js";
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { matureLook } from "../../../engine/look.js";
 import { loadMule } from "../../../engine/mule.js";
@@ -27,7 +29,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
-import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, clink } from "../../../engine/audio.js";
+import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, clink, placeBeds } from "../../../engine/audio.js";
 import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
 import { makeSky, G, cv } from "./gfx.js";
@@ -602,25 +604,28 @@ function talk(n) {
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
   dig: () => [0.2, 0.9, 1.5].forEach((d, i) => noiseHit(240 - i * 30, 1.1, 0.22, 0.16, 0, d)),   /* the yam stick into dry earth */
-  lid: () => {
+  lid: () => {   /* a tin lid (kit creak, latch via the engine), then paper unfolded */
+    if (sfxHas("creak")) { LOOK_SOUNDS.lid(); sfx("paper", { delay: 1.3 }); return; }
     noiseHit(1700, 3, 0.12, 0.08, 0.1, 0.2);
-    tone(900, 860, 0.25, "triangle", 0.02, 0.1, 0.3);   /* a tin lid */
-    noiseHit(2600, 0.6, 0.5, 0.06, 0, 1.3);   /* paper unfolded */
+    tone(900, 860, 0.25, "triangle", 0.02, 0.1, 0.3);
+    noiseHit(2600, 0.6, 0.5, 0.06, 0, 1.3);
   },
-  paper: () => [0.2, 0.8].forEach((d) => noiseHit(2600, 0.6, 0.4, 0.07, 0, d)),
-  door: () => {
+  door: () => {   /* the great door swings and shuts (kit creak, door_close, thud) */
+    if (sfxHas("door_close")) { sfx("creak", { delay: 0.4 }); sfx("door_close", { delay: 1.8 }); sfx("thud", { delay: 2.0, vol: 0.6 }); return; }
     for (let i = 0; i < 3; i++) setTimeout(shipCreak, 400 + i * 600);
-    noiseHit(120, 1.2, 0.5, 0.32, 0, 2.4);   /* the great door shuts */
+    noiseHit(120, 1.2, 0.5, 0.32, 0, 2.4);
   },
   drum: () => {
-    [0, 0.5, 1.0, 1.25, 1.5].forEach((d) => noiseHit(90, 0.9, 0.4, 0.3, 0.2, d));
+    if (sfxHas("drum")) [0, 0.5, 1.0, 1.25, 1.5].forEach((d, i) => sfx("drum", { delay: d, vol: 0.8, pan: 0.2, rate: i % 2 ? 0.95 : 1.05 }));   /* kit drum, five beats */
+    else [0, 0.5, 1.0, 1.25, 1.5].forEach((d) => noiseHit(90, 0.9, 0.4, 0.3, 0.2, d));
     tone(196, 190, 1.4, "sawtooth", 0.02, 0.2, 1.8);   /* a conch shell, blown */
   },
   pen: () => {
     for (let i = 0; i < 8; i++) noiseHit(3200, 2, 0.08, 0.03, 0, 0.4 + i * 0.4);   /* the nib on the paper */
   },
   shell: () => {
-    tone(174, 168, 1.6, "sawtooth", 0.018, 0.6, 0.3);
+    tone(174, 168, 1.6, "sawtooth", 0.018, 0.6, 0.3);   /* the conch, far off (no conch in the kit) */
+    if (sfxHas("drum")) { [1.6, 2.4].forEach((d) => sfx("drum", { delay: d, far: 0.6, pan: 0.6, vol: 0.8 })); for (let i = 0; i < 5; i++) sfx("step_dirt", { delay: 2.0 + i * 0.5, far: 0.5, pan: 0.5, vol: 0.7 }); return; }
     [1.6, 2.0, 2.4, 2.8].forEach((d) => noiseHit(90, 0.9, 0.35, 0.12, 0.6, d));
   },
 };
@@ -640,7 +645,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   say: (text) => ($("sub").textContent = text),
   ...SV.look,
   freeze: (on) => (busy = on),
-  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && LOOK_SFX[name]?.(),
+  sound: (name) => AU.ctx && AU.on && AU.ctx.state === "running" && (LOOK_SFX[name] || LOOK_SOUNDS[name])?.(),
   quick: () => QUICK && !S.lookShot,
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
@@ -1046,7 +1051,7 @@ function audioTick(Q, dt) {
     k = talking ? 0.6 : 1,
     t = bedT;
   bedT = 0;
-  for (const ch of ["sea", "surf", "wind", "crowd", "room"]) if (AU.ch[ch]) setG(AU.ch[ch], (B[ch] || 0) * k, 0.8);
+  placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

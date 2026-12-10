@@ -6,7 +6,8 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    the road, a shutter that opens, a lamp that goes out) and once with t = -1 when the film stops, to put the place back as play expects it.
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
-import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound } from "../../../engine/audio.js";
+import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, propEngines } from "../../../engine/audio.js";
+import { sfxCue, sfx } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -25,7 +26,11 @@ function sampleKeys(keys, t) {
 }
 export function createDirector({ camera, world, finish, read, fast = false, reduced = false, fov: playFov = () => 66 }) {
   const D = { on: false, paused: false, time: 0, key: null, fast };
-  const FV = sharedVoice();   /* the page's one voice channel: engine/filmvoice.js */
+  /* radio: a little shortwave static under each of the two printed radio messages (not Morse and not a voice: the messages are quoted on screen, and no alarm or distress sound is ever played). False when the kit is missing. */
+const LOCAL_CUES = {
+  radio: () => sfx("radio_static", { vol: 0.4 }),
+};
+const FV = sharedVoice();   /* the page's one voice channel: engine/filmvoice.js */
   let rumble = null,
     curve = null,
     lookCurve = null,
@@ -73,6 +78,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (D.on && Q) Q.films?.[D.key]?.(-1, Q);   // put the place back as play expects it
     D.on = false;
     D.paused = false;
+    propEngines(0);   /* her four engines stop with the film */
     $("cineControls").hidden = true;
     document.body.classList.remove("cine");
     $("sub").textContent = "";
@@ -83,7 +89,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   };
   $("pauseCine").onclick = () => {
     D.paused = !D.paused;
-    if (D.paused) FV.stop();
+    if (D.paused) { FV.stop(); propEngines(0); }
     $("pauseCine").textContent = D.paused ? "Continue" : "Pause";
     $("pauseCine").setAttribute("aria-pressed", D.paused);
     if (D.paused && rumble) setG(rumble, 0, 0.1);
@@ -134,9 +140,15 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (AU.ctx && AU.on && AU.ctx.state === "running") {
       if (!rumble) rumble = chan("brown", "lowpass", 150, 1);
       setG(rumble, 0.014, 0.4);
+      const QP = world && world();   /* the Tudor's four engines (engine/audio.js propEngines): by how near she is, and half as loud under any voice, as the score is (rule 16) */
+      propEngines((QP && D.on ? QP.propLevel?.(Math.min(t, F.duration), camera.position) || 0 : 0) * (!D.fast && FV.active() ? 0.5 : 1));
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (what === "shot") {
+          if (LOCAL_CUES[what]?.()) {
+            /* radio: this game's own cue word, from the kit (10 December 2026 sound sheet) */
+          } else if (sfxCue(what)) {
+            /* played from the recorded kit */
+          } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */
             noiseHit(2400, 0.7, 0.07, 0.45, 0, 0);
             noiseHit(420, 0.5, 0.5, 0.4, 0, 0.02);

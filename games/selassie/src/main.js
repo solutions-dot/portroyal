@@ -51,6 +51,8 @@ import {
   planeFar,
   frog,
 } from "../../../engine/audio.js";
+import { sfx } from "../../../engine/sfx.js"; /* the kit's recorded sounds (engine/sfx.js) */
+import { nyabinghiBed } from "../../../engine/drums.js"; /* Nyabinghi drumming far off, a code-made stand-in (10 December 2026) */
 import { snapMeshes } from "../../../engine/audit.js";
 import { createLookShot } from "../../../engine/lookshot.js";   /* looking at a thing is a close-up action (owner rule 13) */
 import { lookSound } from "../../../engine/look-sounds.js";
@@ -1456,13 +1458,14 @@ function steadyHeads(Q, dt) {
    Kingston 1966 by day: far traffic, people, birds and a radio down the road; the Palisadoes road: the harbour, gulls and the walking crowd;
    the airport: the waiting crowd, the wind off the sea and an aeroplane far off; the lane at dusk: crickets, frogs, a dog and the shop's radio. */
 const pick = (...f) => () => f[(Math.random() * f.length) | 0]();
+const farPlane = () => { if (!sfx("prop_cruise", { vol: 0.5, far: 0.8, pan: 0.5 })) planeFar(); };   /* the kit's four-engine props far off, else the code-made drone */
 const SOUNDSCAPE = {
   yard: { wind: 0.05, crowd: 0.05, traffic: 0.07, once: pick(chirp, chirp, dogFar, radioFar, carFar) },
   memory: { wind: 0.07, crowd: 0.05, once: pick(chirp, chirp, dogFar) },
   downtown: { crowd: 0.2, traffic: 0.13, wind: 0.03, once: pick(carFar, hornFar, radioFar, chirp) },
   parade: { crowd: 0.22, traffic: 0.15, wind: 0.03, once: pick(carFar, hornFar, chirp) },
   road: { sea: 0.16, surf: 0.06, wind: 0.1, crowd: 0.14, traffic: 0.05, once: pick(gullCry, gullCry, carFar) },
-  airport: { crowd: 0.24, wind: 0.1, sea: 0.04, once: pick(planeFar, gullCry, chirp) },
+  airport: { crowd: 0.24, wind: 0.1, sea: 0.04, once: pick(farPlane, gullCry, chirp) },
   lane: { cricket: 0.08, crowd: 0.05, traffic: 0.03, wind: 0.03, once: pick(radioFar, frog, frog, dogFar) },
 };
 if (__DEV__ && q.get("test") === "beds") bedTest(SOUNDSCAPE); /* ?test=beds : each place's bed levels against the shared range (engine/audio.js) */
@@ -1474,6 +1477,9 @@ function audioTick(t) {
   const L = (S.started && SOUNDSCAPE[current]) || {},
     hold = DIR.paused; /* the cinematic's Pause stops every sound */
   mixBeds(hold ? {} : L, { duck: !!talking || DIR.on, tc: hold ? 0.15 : 0.6 });
+  /* Nyabinghi drumming far off (engine/drums.js, a code-made stand-in): the Rastafari visitors' drums at the Parade, heard louder near them, and the welcome at the
+     airport (the Gleaner, 1966, reports drumming in the crowd). Never during a voice's line: it ducks to half. */
+  nyabinghiBed(hold || !AU.on || !S.started ? 0 : (current === "parade" ? Math.max(0.15, 1 - Math.hypot(S.x + 11, S.z - 5) / 28) * 0.8 : current === "airport" ? 0.3 : 0) * (talking || DIR.on ? 0.5 : 1));
   if (t > onceAt) {
     onceAt = t + 6 + Math.random() * 6;
     if (L.once && AU.on && !hold && !DIR.on) L.once();
