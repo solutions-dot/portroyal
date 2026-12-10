@@ -1,8 +1,18 @@
 # Sir Donald Sangster, 1967: the 48-day Prime Minister (planning and research)
 
-**Status: research and story shape settled (8 December 2026). No game folder yet.** The owner asked for a game about Jamaica's shortest-serving prime minister and for what we can find to build an interesting story. Nothing below is in a game yet. Every fact is marked **READ** (read at the source named) or **VERIFY** (a lead, not for dialogue or a journal page until checked, owner rule 3).
+**Status (10 December 2026): all seven chapters are built and play through in `games/sangster/` (the autoplayer runs from start to end). Chapter 1 is voiced; chapters 2 to 7 are text only until the owner approves their voices. See "Build status" below.** The research notes that follow were written before the game existed (8 December 2026). The owner asked for a game about Jamaica's shortest-serving prime minister and for what we can find to build an interesting story. Nothing below is in a game yet. Every fact is marked **READ** (read at the source named) or **VERIFY** (a lead, not for dialogue or a journal page until checked, owner rule 3).
 
 The game has two parts of the repo to build on: `docs/games/independence.md` (Sangster is already a real person in that game: he asked for the stadium lights to stay on, and chaired the committee for the Independence arrangements) and `games/_template/` (new games start there, `docs/NEW_GAME.md`).
+
+## Build status (10 December 2026)
+
+- **Chapters:** all seven playable: the Budget (1963), the Captain (1964 to 1965, Jamaica House), the Builder (a school, and the deputy leader vote, 1966), Day 0 (election night, then Vale Royal), Taken Ill (Vale Royal, then the ward in Montreal), the Vote (the hall lobby, then Jamaica House) and the Long Goodbye (the funeral, then today).
+- **Places in `src/places2.js`:** office, school, hall, valeroyal, ward, church, today. Each is dressed (rugs, shelves, plants, pictures, curtains, lamps; the school yard has its bell, standpipe, benches and whitewashed stones; the house today has its burglar bars, rocking chair, front wall and gate).
+- **Stand-ins, to replace when a source is found (rule 3):** the school is a general picture of a 1960s country school (no real school named); Vale Royal's rooms are a general picture of an old great house (only a modern photo of its outside was found); the ward is a general picture of a 1960s hospital room, not the Neuro's own; the hall is a general party hall; the $100 note is drawn simply, not the real engraving. The burial ground has not yet been checked against photographs of George VI Memorial Park in 1967 (research was started and stopped on 10 December 2026).
+- **Bodies borrowed from other games** (owner: "if you can re-use other bodies, please do"): Selassie's 1966 crowd, boys, girls and police; Soundsystem's shop, worker, Tubby, Vi and Zara; Kendal's man in a suit, woman57 (the nurse, tinted white) and the elder woman. Faces are stand-ins where the person was real (Neita, Patrick).
+- **Animation:** the clip `StairsUp` (from the owner's `Ascending_Stairs.fbx`, 10 December 2026) carries Mr Sangster up the stairs at Vale Royal, his feet set on each tread.
+- **Voices:** waiting for the owner to pick voices for Mr Neita, Miss Patrick, Mrs Clarke, Miss Maud and Shanice; then chapters 2 to 7 are recorded once, balanced to -19 LUFS, word-timed, and the film scores made.
+- **Checks:** `?test=audit` is 0 in every place; `?test=all` plays from start to end.
 
 ## Why he is a good subject
 

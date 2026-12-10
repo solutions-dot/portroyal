@@ -94,6 +94,119 @@ function picture(w = 0.8, h = 0.55) {
   g.add(art);
   return g;
 }
+/* ---------- dressing a room (owner, 10 December 2026: "our environments need to be detailed") ----------
+   rugs, shelves of books, plants in pots, framed pictures, curtains drawn back, a standard lamp, a vase of flowers. General pictures of the
+   period, not copies of any real room. */
+let _seed = 11;
+const rnd = () => ((_seed = (_seed * 16807) % 2147483647) / 2147483647);
+function rug(w, d, { ground = "#7a2a24", border = "#d8c08a", inner = "#2a3a5a" } = {}) {
+  const t = cv(256, Math.max(64, Math.round(256 * d / w)), (x, W, H) => {
+    x.fillStyle = border; x.fillRect(0, 0, W, H);
+    x.fillStyle = ground; x.fillRect(12, 12, W - 24, H - 24);
+    x.strokeStyle = border; x.lineWidth = 3; x.strokeRect(24, 24, W - 48, H - 48);
+    x.fillStyle = inner; x.beginPath(); x.ellipse(W / 2, H / 2, W * 0.2, H * 0.22, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = border; x.lineWidth = 2; x.beginPath(); x.ellipse(W / 2, H / 2, W * 0.13, H * 0.14, 0, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = border; for (const [cx, cy] of [[40, 40], [W - 40, 40], [40, H - 40], [W - 40, H - 40]]) { x.beginPath(); x.moveTo(cx, cy - 10); x.lineTo(cx + 10, cy); x.lineTo(cx, cy + 10); x.lineTo(cx - 10, cy); x.fill(); }
+  });
+  const g = grp(), m = box(w, 0.012, d, std(t, 0.95), 0, 0.006, 0, g);
+  m.name = "rug"; m.userData.still = "a rug on the floor";
+  return g;
+}
+/* open shelves full of books of many heights and colours */
+function bookshelf(w = 1.4, h = 2.0, d = 0.32, wood = 0x5a3a22) {
+  const g = grp(), wm = solid(wood, 0.55), rows = Math.max(3, Math.round(h / 0.4));
+  box(w, h, 0.02, wm, 0, h / 2, -d / 2 + 0.01, g);
+  for (const sx of [-1, 1]) box(0.03, h, d, wm, sx * (w / 2 - 0.015), h / 2, 0, g);
+  const BOOK = [0x7a2a24, 0x2a3a5a, 0x2f5a3a, 0x8a6a2a, 0x4a2a3a, 0xc8b890, 0x3a3a3a, 0x6a4a2a];
+  for (let r = 0; r <= rows; r++) {
+    const y = 0.06 + r * (h - 0.1) / rows;
+    box(w - 0.06, 0.025, d - 0.02, wm, 0, y, 0, g);
+    if (r === rows) continue;
+    const room = (h - 0.1) / rows - 0.06;
+    let x = -w / 2 + 0.05;
+    while (x < w / 2 - 0.08) {
+      const bw = 0.025 + rnd() * 0.035, bh = room * (0.62 + rnd() * 0.36);
+      if (rnd() < 0.1) { x += 0.06; continue; }   /* a gap */
+      const b = box(bw, bh, d * (0.7 + rnd() * 0.2), solid(BOOK[Math.floor(rnd() * BOOK.length)], 0.8), x + bw / 2, y + 0.0125 + bh / 2 + 0.001, 0.01, g);
+      b.userData.rests = true;
+      x += bw + 0.003;
+    }
+  }
+  return g;
+}
+/* a plant in a clay pot: a croton, a hibiscus or a fern of long leaves */
+function pottedPlant(kind = "croton", seed = 1, s = 1) {
+  const g = grp(), pot = vessel([[0.13 * s, 0], [0.17 * s, 0.05 * s], [0.21 * s, 0.3 * s], [0.23 * s, 0.34 * s]], { mat: solid(0xa85a3a, 0.8), wall: 0.012, fill: { y: 0.3 * s, mat: solid(0x3a2a1c, 1) } });
+  g.add(pot);
+  if (kind === "fern") {
+    const leaf = solid(0x3f7a34, 0.8);
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.39, L = (0.35 + rnd() * 0.25) * s, lf = grp(g, 0, 0.3 * s, 0);
+      lf.rotation.set(0, a, 0);
+      const piv = grp(lf); piv.rotation.x = -0.5 - rnd() * 0.5; box(0.05 * s, 0.006, L, leaf, 0, 0, L / 2, piv);   /* each frond springs from the soil, up over the rim */
+    }
+  } else {
+    const pl = (kind === "hibiscus" ? PL.hibiscus : PL.croton)(seed);
+    pl.scale.setScalar(0.42 * s);
+    pl.position.y = 0.3 * s;
+    g.add(pl);
+  }
+  return g;
+}
+/* a framed picture of a quiet landscape (hills and sea, a river, a harbour): not any real painting */
+function landscape(w = 0.6, h = 0.45, kind = 0, frame = 0x4a3220) {
+  const g = grp();
+  box(w + 0.06, h + 0.06, 0.03, solid(frame, 0.5), 0, 0, 0, g);
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ roughness: 0.8, map: cv(128, 96, (x, W, H) => {
+    const sky = ["#a8c8dc", "#e8c898", "#b8d0c8"][kind % 3], hill = ["#4f7a44", "#6a5a3a", "#3f6a5a"][kind % 3];
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    x.fillStyle = hill; x.beginPath(); x.moveTo(0, H * 0.62); for (let i = 0; i <= 8; i++) x.lineTo(W * i / 8, H * (0.5 + 0.12 * Math.sin(i * 1.7 + kind))); x.lineTo(W, H); x.lineTo(0, H); x.fill();
+    x.fillStyle = kind % 2 ? "#3a6a8a" : "#6a8a4a"; x.fillRect(0, H * 0.8, W, H * 0.2);
+    x.fillStyle = "rgba(255,255,255,0.5)"; x.beginPath(); x.ellipse(W * 0.3, H * 0.2, 14, 5, 0, 0, Math.PI * 2); x.fill();
+  }) }));
+  art.position.z = 0.016;
+  g.add(art);
+  return g;
+}
+/* a pair of curtains drawn back to each side of a window, in soft folds, on a rod (indoors: still) */
+function drapes(w, h, color = "#c8a878", top = 0) {
+  const g = grp(), m = std(cv(32, 64, (x, W, H) => { x.fillStyle = color; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,0.12)"; for (let i = 0; i < W; i += 6) x.fillRect(i, 0, 2, H); }), 0.95);
+  m.side = THREE.DoubleSide;
+  for (const sd of [-1, 1]) {
+    const cg = new THREE.PlaneGeometry(0.34, h, 10, 1), cp = cg.attributes.position;
+    for (let i = 0; i < cp.count; i++) cp.setZ(i, 0.03 + Math.sin(cp.getX(i) * 55) * 0.028);
+    cg.computeVertexNormals();
+    const c = new THREE.Mesh(cg, m);
+    c.position.set(sd * (w / 2 + 0.2), top - h / 2, 0.06);
+    c.name = "curtain"; c.userData.still = "curtains drawn back indoors"; c.userData.fixed = true;
+    g.add(c);
+  }
+  const rod = cyl(0.012, 0.012, w + 0.9, solid(0x8a6a3a, 0.4, 0.5), 0, top + 0.03, 0.06, g, 8); rod.rotation.z = Math.PI / 2;
+  for (const sd of [-1, 1]) box(0.03, 0.03, 0.08, solid(0x8a6a3a, 0.4, 0.5), sd * (w / 2 + 0.38), top + 0.03, 0.03, g);
+  return g;
+}
+/* a standard lamp with a cloth shade, lit */
+function standardLamp() {
+  const g = grp(), brass = solid(0xb8963c, 0.35, 0.7);
+  cyl(0.16, 0.18, 0.03, brass, 0, 0.015, 0, g, 18);
+  cyl(0.012, 0.012, 1.45, brass, 0, 0.75, 0, g, 8);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.26, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2e2c0, emissive: 0xffd8a0, emissiveIntensity: 0.35, roughness: 0.9, side: THREE.DoubleSide }));
+  shade.position.y = 1.55; g.add(shade);
+  return g;
+}
+/* flowers in a small vase, open at its mouth */
+function vaseOfFlowers(colors = [0xc02a34, 0xf4f0ea, 0xe8b830], s = 1) {
+  const g = grp(), vs = vessel([[0.04 * s, 0], [0.055 * s, 0.06 * s], [0.035 * s, 0.17 * s], [0.03 * s, 0.2 * s]], { mat: solid(0x2f5a7a, 0.3, 0.1), wall: 0.004 });
+  g.add(vs);
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4, r = (0.03 + (i % 3) * 0.025) * s, fx = Math.cos(a) * r, fz = Math.sin(a) * r, fy = (0.34 + (i % 4) * 0.035) * s;
+    const st = cyl(0.004, 0.004, fy - 0.16 * s, solid(0x3a6a32, 0.8), fx / 2, (fy + 0.16 * s) / 2, fz / 2, g, 4); st.lookAt(fx, fy, fz); st.rotateX(Math.PI / 2);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.028 * s, 8, 6), solid(colors[i % colors.length], 0.8)); fl.position.set(fx, fy, fz); fl.scale.y = 0.7; g.add(fl);
+  }
+  g.traverse((o) => (o.userData.rests = true));
+  return g;
+}
+
 /* a plain school desk of the 1960s: a sloping wooden lid on a steel frame, with its bench for two */
 function schoolDesk() {
   const g = grp(), wood = solid(0x9a7448, 0.7), steel = solid(0x3a4a42, 0.5, 0.4);
@@ -236,6 +349,39 @@ function office() {
   lid.add(rests(lab));
   add(Q, dyn(folder), 3.12, 0.6, 0.45, -0.15);
   Q.reveal.cecc = (k) => (lid.rotation.z = -Math.PI * 0.99 * span(+k, 0.15, 0.6));
+  /* the room dressed: rugs, a bookcase, a sideboard with water and glasses, a visitor's chair, plants, curtains, pictures, a notice board */
+  add(Q, rug(2.8, 2.0, { ground: "#6a2a24" }), 3.0, 1.0);
+  add(Q, rug(2.6, 1.7, { ground: "#2a3a5a", inner: "#6a2a24" }), 0, -2.55);
+  solid1(Q, bookshelf(1.6, 2.0), X0 + 0.32, -2.6, 1.6, 0.32, Math.PI / 2);
+  const side = grp(), sw = solid(0x5a3a22, 0.5);
+  box(1.6, 0.7, 0.44, sw, 0, 0.35, 0, side);
+  box(1.64, 0.03, 0.48, sw, 0, 0.715, 0, side);
+  for (const x of [-0.4, 0.4]) box(0.7, 0.55, 0.01, solid(0x6a4428, 0.5), x, 0.36, 0.225, side);
+  const trayM = solid(0xb8b8b0, 0.3, 0.7);
+  rests(box(0.4, 0.012, 0.28, trayM, -0.4, 0.736, 0, side));
+  const gl = new THREE.MeshStandardMaterial({ color: 0xdfeaee, roughness: 0.1, transparent: true, opacity: 0.55 });
+  rests(cyl(0.05, 0.06, 0.2, gl, -0.48, 0.842, 0, side, 16));
+  for (const [x, z] of [[-0.3, -0.06], [-0.3, 0.07], [-0.36, 0.0]]) rests(cyl(0.03, 0.026, 0.09, gl, x, 0.787, z, side, 12));
+  for (let i = 0; i < 4; i++) rests(box(0.24, 0.02, 0.32, solid([0xe8e2cc, 0x2f4a6a, 0xd8d0b8, 0x6a2a24][i], 0.8), 0.45, 0.74 + i * 0.02, 0, side)).rotation.y = i * 0.06;
+  solid1(Q, side, 2.7, Z0 + 0.4, 1.6, 0.44);
+  const vis = W.chair(solid(0x5a3a22, 0.6));
+  add(Q, vis, -0.85, -2.25, 0, Math.PI + 0.25);
+  wall(Q, -0.85, -2.25, 0.5, 0.5);
+  solid1(Q, pottedPlant("croton", 4, 1.3), -4.9, -4.35, 0.5, 0.5);
+  solid1(Q, pottedPlant("fern", 2, 1.2), X1 - 0.75, Z1 - 0.75, 0.5, 0.5);
+  for (const x of [-2.6, 2.6]) add(Q, drapes(WIN.w, 2.3, "#b8a070", WIN.sill + WIN.h + 0.2), x, Z0 + 0.16, 0, 0);
+  for (const z of east) add(Q, drapes(WIN.w, 2.3, "#b8a070", WIN.sill + WIN.h + 0.2), X1 - 0.16, z, 0, -Math.PI / 2);
+  add(Q, landscape(0.55, 0.4, 1), X1 - 0.17, -0.7, 1.8, -Math.PI / 2);
+  add(Q, landscape(0.55, 0.4, 2), X1 - 0.17, 1.8, 1.8, -Math.PI / 2);
+  add(Q, landscape(0.7, 0.5, 0), X0 + 0.17, 1.7, 1.85, Math.PI / 2);
+  const nb = grp();   /* a cork board with notices pinned to it, by Miss Patrick's desk */
+  box(0.9, 0.6, 0.02, solid(0xa8845a, 0.95), 0, 0, 0, nb);
+  box(0.94, 0.64, 0.015, solid(0x5a3a22, 0.5), 0, 0, -0.004, nb);
+  for (const [x, y, w, h, r] of [[-0.25, 0.1, 0.2, 0.26, 0.05], [0.05, 0.12, 0.21, 0.28, -0.04], [0.3, 0.05, 0.18, 0.22, 0.08], [-0.1, -0.17, 0.26, 0.16, 0]]) {
+    const pg = page("", w, h, { lines: 6, seed: Math.round(x * 100 + 50) });
+    pg.rotation.x = 0; pg.rotation.z = r; pg.position.set(x, y, 0.012); pg.userData.fixed = true; nb.add(pg);
+  }
+  add(Q, nb, X0 + 0.17, 3.0, 1.75, Math.PI / 2);
   /* people: Mr Sangster at his desk; Miss Patrick at hers; Mr Neita by the window */
   person(Q, "sangster", "sangster", 0, -4.1, 0, { kind: "sit", seat: { top: 0.46, x: 0, z: -4.1, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
   person(Q, "patrick", "patrick", -4.3, 1.7, Math.PI / 2, { kind: "sit", seat: { top: 0.46, x: -4.3, z: 1.7, ry: Math.PI / 2 }, clips: ["SitIdle", "SitIdle2"] });
@@ -318,9 +464,44 @@ function school() {
   for (const [x, z, s] of [[-14, 4, 1], [13, 6, 2], [-13, -3, 3], [14, -2, 4]]) add(Q, F.tree(6, s), x, z);
   for (const [x, z, s] of [[-9, 11, 5], [9, 12, 6]]) add(Q, F.palm(7, s), x, z);
   const fence = grp(), post = solid(0x6a5a44, 0.9);
-  for (let x = -16; x <= 16; x += 2) box(0.1, 1.1, 0.1, post, x, 0.55, 0, fence);
-  for (const y of [0.4, 0.9]) box(32, 0.04, 0.04, post, 0, y, 0, fence);
+  for (let x = -16; x <= 16; x += 2) if (Math.abs(x) > 1) box(0.1, 1.1, 0.1, post, x, 0.55, 0, fence);
+  for (const sx of [-1, 1]) for (const y of [0.4, 0.9]) box(14.9, 0.04, 0.04, post, sx * 8.55, y, 0, fence);
   add(Q, fence, 0, 14.4);
+  /* the gate: two whitewashed pillars, and a dirt path up to the yard lined with whitewashed stones, as country schools kept them */
+  const lime = solid(0xf2f0e8, 0.9);
+  for (const sx of [-1, 1]) { const pil = grp(); box(0.4, 1.4, 0.4, lime, 0, 0.7, 0, pil); box(0.5, 0.08, 0.5, lime, 0, 1.44, 0, pil); solid1(Q, pil, sx * 1.15, 14.4, 0.4, 0.4); }
+  strip(Q, 1.6, 10.6, std(TX.dirt([1, 4], [170, 128, 90]), 0.95), 0, 9.2, 0.014);
+  const stones = grp(), stoneG = new THREE.SphereGeometry(0.13, 8, 6);
+  for (let z = 4.6; z < 14; z += 0.75) for (const sx of [-1, 1]) {
+    const st = new THREE.Mesh(stoneG, lime); st.position.set(sx * (1.0 + rnd() * 0.06), 0.03, z + rnd() * 0.1); st.scale.set(1 + rnd() * 0.3, 0.45, 0.9); stones.add(st);
+  }
+  add(Q, stones, 0, 0);
+  /* crotons in a bed along the veranda */
+  for (const [x, sd] of [[-9.6, 1], [-8.2, 2], [1.6, 3], [3.0, 4], [5.6, 5], [8.0, 6], [9.6, 7]]) {
+    const pl = PL.croton(sd); pl.scale.setScalar(0.62); add(Q, pl, x, FZ + 2.35); wall(Q, x, FZ + 2.35, 0.6, 0.6);
+  }
+  /* the school bell, hung in a little frame of wood by the first classroom, its rope tied off */
+  const bel = grp(), bw = solid(0x5a4632, 0.85), bron = solid(0x9a7a3a, 0.35, 0.8);
+  for (const sx of [-1, 1]) box(0.12, 2.6, 0.12, bw, sx * 0.4, 1.3, 0, bel);
+  box(1.0, 0.12, 0.14, bw, 0, 2.62, 0, bel);
+  const bell = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0.26], [0.06, 0.25], [0.09, 0.18], [0.11, 0.06], [0.15, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 18), bron);
+  bell.material.side = THREE.DoubleSide; bell.position.y = 2.3; bel.add(bell);
+  cyl(0.008, 0.008, 1.3, solid(0xc8b88a, 0.9), 0.35, 1.65, 0, bel, 6);
+  solid1(Q, bel, -10.2, -2.2, 1.0, 0.3);
+  /* a standpipe for drinking and washing hands, on a little concrete pad */
+  const sp = grp(), pipeM = solid(0x7a8288, 0.4, 0.7);
+  box(0.7, 0.08, 0.7, solid(0xb8b2a4, 0.9), 0, 0.04, 0, sp);
+  cyl(0.025, 0.025, 0.9, pipeM, 0, 0.53, 0, sp, 8);
+  box(0.14, 0.04, 0.04, pipeM, 0.07, 0.95, 0, sp);
+  cyl(0.02, 0.016, 0.1, pipeM, 0.13, 0.9, 0, sp, 8);
+  solid1(Q, sp, 10.2, 1.2, 0.5, 0.5);
+  /* two plank benches in the shade */
+  for (const [x, z, ry] of [[11.6, 4.6, -0.4], [-11.6, -1.4, 0.5]]) {
+    const bn = grp(), pw = solid(0x8a6a44, 0.8);
+    box(1.8, 0.05, 0.34, pw, 0, 0.45, 0, bn);
+    for (const sx of [-0.75, 0.75]) box(0.06, 0.43, 0.3, pw, sx, 0.215, 0, bn);
+    solid1(Q, bn, x, z, 1.8, 0.34, ry);
+  }
   /* the Ministry's car that brought Mr Dixon, parked by the fence (the shared real model, engine/carmodels.js) */
   add(Q, car("roverP4", { colour: 0x2a2e30 }), 8.5, 11.6, 0, 0.1);
   wall(Q, 8.5, 11.6, 4.9, 2.0);
@@ -423,6 +604,59 @@ function hall() {
   }
   for (const [x, z] of [[-7.2, -2], [-7.2, 1.6], [7.2, -1.2], [7.2, 2.6], [-6.4, 4.6], [6.0, 5.0]])
     crowd(Q, LOOK[li++ % LOOK.length], x, z, face(x, z, 0, -7.6), { kind: "watch", at: [0, -7.6], idles: ["Idle", "WeightShift"], react: ["HeadTurn", "Nod"], every: [6, 11] }, { spare: true, tag: "meeting" });
+  /* the hall dressed for a party meeting: velvet curtains at the stage, a flag on its staff, the microphone, water for the top table,
+     the party's bell on posters (the J.L.P.'s symbol), a tea table at the back and chairs stacked spare */
+  const velvet = solid(0x7a1e24, 0.85, 0, { side: THREE.DoubleSide });
+  const fold = (w, h, n) => { const gg = new THREE.PlaneGeometry(w, h, n * 4, 1), pp = gg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) / w * n * Math.PI * 2) * 0.05); gg.computeVertexNormals(); return gg; };
+  for (const sd of [-1, 1]) { const c = new THREE.Mesh(fold(1.0, 4.3, 4), velvet); c.position.set(sd * 5.4, 0.6 + 2.15, -6.12); c.name = "curtain"; c.userData.still = "stage curtains drawn back, indoors"; c.userData.fixed = true; Q.group.add(c); }
+  const val = new THREE.Mesh(fold(12, 0.6, 18), velvet); val.position.set(0, H - 0.35, -6.12); val.name = "valance"; val.userData.still = "a stage valance, indoors"; val.userData.fixed = true; Q.group.add(val);
+  const staff = grp();
+  cyl(0.16, 0.2, 0.06, solid(0x3a2a1c, 0.6), 0, 0.03, 0, staff, 14);
+  cyl(0.02, 0.02, 2.6, solid(0x8a6a3a, 0.4, 0.4), 0, 1.33, 0, staff, 8);
+  const sp = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 8), solid(0xc8a040, 0.3, 0.8)); sp.position.y = 2.69; staff.add(sp);
+  const hf = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.3, 12, 10), new THREE.MeshStandardMaterial({ map: O.jamaicaFlagTex(), roughness: 0.85, side: THREE.DoubleSide }));
+  { const pp = hf.geometry.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i); pp.setZ(i, Math.sin(x * 9) * 0.04 * (0.6 - y / 1.3 + 0.4)); } hf.geometry.computeVertexNormals(); }
+  hf.material.map.rotation = Math.PI / 2; hf.material.map.center.set(0.5, 0.5);
+  hf.position.set(0.47, 1.95, 0); hf.name = "flag"; hf.userData.still = "indoors, hanging in folds from its staff on the stage";
+  staff.add(hf);
+  add(Q, staff, -5.0, -8.5, 0.6);
+  const mic = grp(), chrome = solid(0xc8ccd0, 0.25, 0.85);
+  cyl(0.006, 0.006, 0.3, chrome, 0, 0.15, 0, mic, 6);
+  const head = cyl(0.025, 0.02, 0.07, solid(0x2a2a2a, 0.4, 0.5), 0, 0.32, 0.02, mic, 10); head.rotation.x = 0.6;
+  cyl(0.035, 0.04, 0.012, chrome, 0, 0.006, 0, mic, 10);
+  mic.traverse((o) => (o.userData.rests = true));
+  mic.position.set(0, 1.18, -0.12); mic.rotation.x = 0.2; lect.add(mic);
+  for (const [x, kind] of [[-0.7, "jug"], [-0.5, "g"], [0.5, "g"], [0.7, "g"]]) {
+    const gl = new THREE.MeshStandardMaterial({ color: 0xdfe8ec, roughness: 0.1, transparent: true, opacity: 0.5 });
+    const v = kind === "jug" ? vessel([[0.04, 0], [0.06, 0.06], [0.055, 0.18], [0.045, 0.22]], { mat: gl, wall: 0.004, fill: { y: 0.15, mat: new THREE.MeshStandardMaterial({ color: 0xc8dce4, roughness: 0.1, transparent: true, opacity: 0.6 }) } })
+      : vessel([[0.025, 0], [0.032, 0.1]], { mat: gl, wall: 0.003 });
+    v.position.set(x, 0.785, 0.1); v.traverse((o) => (o.userData.rests = true)); top.add(v);
+  }
+  const poster = (k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), new THREE.MeshStandardMaterial({ roughness: 0.9, map: cv(150, 212, (x, W, H) => {
+    x.fillStyle = "#f2ecd8"; x.fillRect(0, 0, W, H); x.fillStyle = "#2f6a3a"; x.fillRect(0, 0, W, 40); x.fillRect(0, H - 34, W, 34);
+    x.fillStyle = "#f2ecd8"; x.font = "bold 26px sans-serif"; x.textAlign = "center"; x.fillText("J.L.P.", W / 2, 30);
+    x.fillStyle = "#c8a030"; x.beginPath(); x.moveTo(W / 2 - 40, 150); x.quadraticCurveTo(W / 2 - 38, 70, W / 2, 66); x.quadraticCurveTo(W / 2 + 38, 70, W / 2 + 40, 150); x.closePath(); x.fill();   /* the bell */
+    x.fillStyle = "#8a6a20"; x.beginPath(); x.arc(W / 2, 156, 8, 0, Math.PI * 2); x.fill(); x.fillRect(W / 2 - 4, 54, 8, 14);
+    x.fillStyle = "#f2ecd8"; x.font = "bold 20px sans-serif"; x.fillText(k ? "VOTE BELL" : "THE BELL", W / 2, H - 10);
+  }) })); return m; };
+  for (const [x, z, ry, k] of [[X0 + 0.16, -4.2, Math.PI / 2, 0], [X0 + 0.16, 2.75, Math.PI / 2, 1], [X1 - 0.16, -4.2, -Math.PI / 2, 1], [X1 - 0.16, 2.75, -Math.PI / 2, 0]]) add(Q, poster(k), x, z, 1.7, ry);
+  const tea = grp(), cloth = solid(0xf4f2ea, 0.9);
+  box(1.6, 0.04, 0.6, solid(0x6a4a2e, 0.6), 0, 0.74, 0, tea);
+  box(1.64, 0.3, 0.64, cloth, 0, 0.6, 0, tea);   /* a white cloth to the knee */
+  for (const sx of [-0.74, 0.74]) for (const sz of [-0.24, 0.24]) cyl(0.02, 0.02, 0.44, solid(0x6a4a2e, 0.6), sx, 0.22, sz, tea, 8);
+  const urn = vessel([[0.1, 0], [0.13, 0.05], [0.13, 0.32], [0.1, 0.38]], { mat: solid(0xc8ccd0, 0.25, 0.85), wall: 0.01 }); urn.position.set(-0.5, 0.76, 0); urn.traverse((o) => (o.userData.rests = true)); tea.add(urn);
+  for (let i = 0; i < 6; i++) { const cup = grp(tea, -0.1 + (i % 3) * 0.18, 0.76, -0.1 + Math.floor(i / 3) * 0.2); cyl(0.05, 0.045, 0.008, solid(0xf4f4f0, 0.3), 0, 0.004, 0, cup, 12); cyl(0.038, 0.03, 0.05, solid(0xf4f4f0, 0.3), 0, 0.033, 0, cup, 12); cup.traverse((o) => (o.userData.rests = true)); }
+  const pl8 = cyl(0.13, 0.11, 0.015, solid(0xf4f4f0, 0.3), 0.6, 0.768, 0, tea, 16); pl8.userData.rests = true;
+  for (let i = 0; i < 5; i++) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), solid(0xa8642a, 0.8)); bun.scale.y = 0.6; bun.position.set(0.6 + (i - 2) * 0.045, 0.79, (i % 2) * 0.04 - 0.02); bun.userData.rests = true; tea.add(bun); }   /* buns on a plate */
+  solid1(Q, tea, -5.6, 5.95, 1.6, 0.6);
+  const stack = grp();
+  for (let i = 0; i < 6; i++) {
+    const steel = solid(0x6a6e6a, 0.5, 0.4), wd = solid(0x8a6a46, 0.7);
+    box(0.44, 0.03, 0.42, wd, 0, 0.45 + i * 0.06, i * 0.015, stack);
+    const bk = box(0.44, 0.3, 0.02, wd, 0, 0.75 + i * 0.06, -0.2 + i * 0.015, stack); bk.rotation.x = -0.08;
+    if (i === 0) for (const sx of [-0.2, 0.2]) { box(0.02, 0.9, 0.02, steel, sx, 0.45, -0.21, stack); box(0.02, 0.46, 0.02, steel, sx, 0.23, 0.19, stack); }
+  }
+  solid1(Q, stack, 4.4, 5.95, 0.5, 0.5, Math.PI);
   /* in the lobby, April 1967: a notice board by the doors, where the count is pinned */
   const nb = grp();
   box(1.2, 0.9, 0.03, solid(0x8a6a46, 0.7), 0, 0, 0, nb);
@@ -474,9 +708,11 @@ function hall() {
     const j = t < 6 ? 0 : t < 12 ? Math.floor(span(t, 6, 12) * 33) : 33, p = t < 6 ? 0 : t < 18 ? Math.floor(span(t, 6, 18) * 20) : 20;
     electionBoard(j, p);
   });
+  const HALL = Q.start, LOBBY = { x: -0.6, z: 9.2, yaw: 0 };
   Q.enter = (stage) => {
     Q.stage = stage;
     const april = stage >= 70;
+    Q.start = april ? LOBBY : HALL;   /* April 1967: the doors are shut, so you come in at the street door, in the lobby */
     for (const n of extrasOf(Q, "meeting")) n.m.visible = !april;
     for (const L of innerLeaves) L.rotation.y = april ? 0 : (L.userData.side || 1) * 1.45;
     const i = Q.walls.indexOf(shut);
@@ -570,7 +806,8 @@ function valeroyal() {
   const tbl = grp(), mahog = solid(0x4a2a18, 0.4);
   box(2.4, 0.05, 1.0, mahog, 0, 0.76, 0, tbl);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.04, 0.03, 0.74, mahog, sx * 1.05, 0.37, sz * 0.38, tbl, 10);
-  rests(cyl(0.08, 0.06, 0.2, solid(0xe8e4dc, 0.3), 0, 0.88, 0, tbl, 16));   /* a vase */
+  const tv = vaseOfFlowers([0xf4f0ea, 0xe8b830, 0xc02a34], 1.2); tv.position.y = 0.785; tbl.add(tv);   /* flowers from the garden */
+  for (const x of [-0.7, 0.7]) { const cs = grp(tbl, x, 0.785, 0); cyl(0.045, 0.05, 0.02, solid(0xd8d8d0, 0.25, 0.8), 0, 0.01, 0, cs, 14); cyl(0.012, 0.016, 0.2, solid(0xd8d8d0, 0.25, 0.8), 0, 0.12, 0, cs, 10); cyl(0.011, 0.011, 0.12, solid(0xf6f2e4, 0.7), 0, 0.28, 0, cs, 8); cs.traverse((o) => (o.userData.rests = true)); }   /* silver candlesticks */
   solid1(Q, tbl, 2.6, -1.4, 2.4, 1.0);
   for (const [x, z, ry] of [[1.9, -2.2, 0], [3.3, -2.2, 0], [1.9, -0.6, Math.PI], [3.3, -0.6, Math.PI]]) add(Q, W.chair(mahog), x, z, 0, ry);
   wall(Q, 2.6, -2.2, 2.2, 0.5);
@@ -601,6 +838,57 @@ function valeroyal() {
   box(1.6, 0.86, 0.48, mahog, 0, 0.43, 0, sb);
   rests(box(0.5, 0.02, 0.3, solid(0xf2eee4, 0.9), 0.3, 0.87, 0, sb));
   solid1(Q, sb, X1 - 0.4, -0.2, 1.6, 0.48, -Math.PI / 2);
+  /* the house dressed: rugs, the long-case clock, a hall table and mirror by the stairs, a standard lamp, plants, pictures, curtains, a
+     chandelier over the dining table, the tea things on the sideboard */
+  add(Q, rug(3.0, 2.0), -1.4, -3.45);
+  add(Q, rug(1.1, 2.6, { ground: "#2a3a5a", inner: "#7a2a24" }), 0, 2.9);
+  const gfc = grp(), cw = solid(0x4a2a18, 0.45);   /* a long-case clock */
+  box(0.5, 0.5, 0.32, cw, 0, 0.25, 0, gfc); box(0.38, 1.1, 0.26, cw, 0, 1.05, 0, gfc); box(0.52, 0.55, 0.32, cw, 0, 1.875, 0, gfc);
+  box(0.56, 0.06, 0.36, cw, 0, 2.18, 0, gfc);
+  const face2 = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), new THREE.MeshStandardMaterial({ roughness: 0.6, map: cv(128, 128, (x, W) => {
+    x.fillStyle = "#f2ead4"; x.fillRect(0, 0, W, W); x.strokeStyle = "#2a2420"; x.lineWidth = 3; x.beginPath(); x.arc(64, 64, 58, 0, Math.PI * 2); x.stroke();
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.fillStyle = "#2a2420"; x.fillRect(64 + Math.sin(a) * 50 - 2, 64 - Math.cos(a) * 50 - 2, 4, 4); }
+    x.lineWidth = 4; x.beginPath(); x.moveTo(64, 64); x.lineTo(64 + 30, 64 - 18); x.moveTo(64, 64); x.lineTo(60, 18); x.stroke();
+  }) }));
+  face2.position.set(0, 1.9, 0.162); gfc.add(face2);
+  box(0.06, 0.5, 0.01, solid(0xb8963c, 0.3, 0.8), 0, 1.0, 0.132, gfc);   /* the pendulum behind its glass */
+  solid1(Q, gfc, -3.2, Z0 + 0.32, 0.5, 0.32);
+  const ht = grp(), htw = solid(0x4a2a18, 0.45);   /* the hall table, its mirror above */
+  box(1.0, 0.04, 0.4, htw, 0, 0.8, 0, ht);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.02, 0.018, 0.78, htw, sx * 0.44, 0.39, sz * 0.16, ht, 8);
+  const hv = vaseOfFlowers([0xe8b830, 0xf4f0ea], 1); hv.position.set(-0.25, 0.82, 0); ht.add(hv);
+  rests(box(0.22, 0.012, 0.16, solid(0xb8b8b0, 0.3, 0.7), 0.25, 0.826, 0));
+  solid1(Q, ht, X0 + 0.37, 3.9, 0.4, 1.0, Math.PI / 2);
+  const mir = grp();
+  box(0.66, 0.86, 0.03, solid(0x8a6a2a, 0.35, 0.6), 0, 0, 0, mir);
+  const mg = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.76), new THREE.MeshStandardMaterial({ color: 0xc8d4dc, roughness: 0.05, metalness: 0.9 })); mg.position.z = 0.017; mir.add(mg);
+  add(Q, mir, X0 + 0.17, 3.9, 1.6, Math.PI / 2);
+  solid1(Q, standardLamp(), 0.1, -4.45, 0.36, 0.36);
+  solid1(Q, pottedPlant("fern", 3, 1.3), X1 - 0.75, Z1 - 0.75, 0.5, 0.5);
+  solid1(Q, pottedPlant("croton", 6, 1.2), -3.3, -1.6, 0.5, 0.5);
+  add(Q, landscape(0.6, 0.45, 2), -2.3, Z1 - 0.17, 1.8, Math.PI);
+  add(Q, landscape(0.6, 0.45, 0), 1.8, Z1 - 0.17, 1.8, Math.PI);
+  const top = WIN.sill + WIN.h + 0.2;
+  for (const x of [2.5, 4.4]) add(Q, drapes(WIN.w + 0.2, 2.5, "#7a3a2a", top), x, Z0 + 0.16, 0, 0);
+  for (const z of [-2.2, 1.6]) add(Q, drapes(WIN.w + 0.2, 2.5, "#7a3a2a", top), X1 - 0.16, z, 0, -Math.PI / 2);
+  add(Q, drapes(WIN.w + 0.2, 2.5, "#7a3a2a", top), 3.6, Z1 - 0.16, 0, Math.PI);
+  const chand = grp(), brassC = solid(0xb8963c, 0.3, 0.8), bulbM = new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe0a8, emissiveIntensity: 0.9, roughness: 0.4 });
+  cyl(0.006, 0.006, 0.6, brassC, 0, -0.3, 0, chand, 6);
+  cyl(0.05, 0.08, 0.14, brassC, 0, -0.66, 0, chand, 12);
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, ax = Math.cos(a) * 0.3, az = Math.sin(a) * 0.3;
+    const arm = box(0.3, 0.015, 0.015, brassC, ax / 2, -0.7, az / 2, chand); arm.rotation.y = -a;
+    cyl(0.025, 0.02, 0.05, brassC, ax, -0.68, az, chand, 8);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), bulbM); b.position.set(ax, -0.63, az); b.scale.y = 1.4; chand.add(b);
+  }
+  add(Q, chand, 2.6, -1.4, H);
+  for (const [x, ry] of [[-0.4, 0], [0.05, 0.4], [0.3, -0.3]]) {   /* the tea things on the sideboard: a silver pot and cups */
+    if (x < 0) { const tp = grp(sb, x, 0.86, 0); const pot = new THREE.Mesh(new THREE.LatheGeometry([[0.001, 0], [0.06, 0.005], [0.075, 0.06], [0.06, 0.13], [0.025, 0.15], [0.03, 0.17], [0.001, 0.18]].map(([r, y]) => new THREE.Vector2(r, y)), 18), solid(0xc8ccd0, 0.25, 0.85)); tp.add(pot); const sp = cyl(0.008, 0.014, 0.12, solid(0xc8ccd0, 0.25, 0.85), 0.09, 0.08, 0, tp, 8); sp.rotation.z = -0.9; tp.traverse((o) => (o.userData.rests = true)); continue; }
+    const cup = grp(sb, x, 0.86, ry * 0.3);
+    cyl(0.055, 0.045, 0.008, solid(0xf4f4f0, 0.3), 0, 0.004, 0, cup, 14);
+    cyl(0.04, 0.03, 0.055, solid(0xf4f4f0, 0.3), 0, 0.036, 0, cup, 14);
+    cup.traverse((o) => (o.userData.rests = true));
+  }
   /* the people: Miss Maud the cook and Joyce, by the kitchen door; Mr Neita in the sitting room */
   person(Q, "maud", "maud", 4.2, 2.7, face(4.2, 2.7, 0, 0), { kind: "watch", at: [0, 0], idles: ["Idle"], react: ["HeadTurn", "Nod"], every: [6, 10] });
   person(Q, "neita", "neita", -0.6, -1.4, face(-0.6, -1.4, 2, 2), { kind: "watch", at: [2, 2], idles: ["IdleM"], react: ["Nod", "HeadTurn"], every: [6, 10] });
@@ -763,7 +1051,7 @@ function ward() {
   const chart = grp(bed, -0.15, 0.78, 1.02);   /* the clipboard: pale board, a sheet, a steel clip */
   box(0.24, 0.32, 0.008, solid(0xb08a5a, 0.6), 0, 0, 0, chart).userData.fixed = true;
   const cs = page("ST. 412\nSANGSTER D.\nMARCH 1967", 0.21, 0.28, { lines: 10, seed: 9, big: 11 });
-  cs.rotation.x = Math.PI / 2; cs.position.z = 0.006; cs.userData.fixed = true; chart.add(cs);
+  cs.rotation.x = 0; cs.position.z = 0.006; cs.userData.fixed = true; chart.add(cs);
   box(0.08, 0.025, 0.018, chrome, 0, 0.15, 0.008, chart).userData.fixed = true;
   /* two soft pillows, the top one tipped up against the raised head */
   const pillowG = (w, d, t) => { const g = new THREE.SphereGeometry(0.5, 20, 10); g.scale(w, t, d); return g; };
@@ -808,7 +1096,7 @@ function ward() {
   lie.rotation.x = -Math.PI / 2 + 0.16;   /* the head of the bed is raised a little, as hospital beds are */
   dyn(lie);
   Q.group.add(lie);
-  crowd(Q, "sangster1967", BX, BZ + 0.84, 0, null, { id: "patient", raw: true, ride: lie, seat: { x: 0, top: 0, z: 0, ry: 0 }, clip: "IdleM" });
+  crowd(Q, "sangster1967", BX, BZ + 0.84, 0, null, { id: "patient", raw: true, ride: lie, lying: "ill in a hospital bed", seat: { x: 0, top: 0, z: 0, ry: 0 }, clip: "IdleM" });
   /* a cord with the call bell, hung from the wall above the bed */
   cyl(0.004, 0.004, 0.9, solid(0xe8e4d4, 0.8), BX + 0.42, 1.55, IZ0 + 0.03, Q.group, 4);
   rests(cyl(0.022, 0.018, 0.06, solid(0xd8d4c8, 0.4), BX + 0.42, 1.08, IZ0 + 0.03, Q.group, 10)).userData.fixed = true;
@@ -1091,6 +1379,13 @@ function today() {
   add(Q, W.makeDoor({ w: 1.0, h: 2.2, kind: "panel", color: 0x6a3a22, frame: 0xf0ebdc, handle: "lever" }), 0, -3.35, 0, 0);
   for (const x of [-2.8, 2.8]) add(Q, jalousie(1.4, 1.3, { color: 0xe8e2d0 }), x, -3.33, 1.55, 0);
   box(10.4, 0.15, 7.4, solid(0xe8e2d0, 0.8), 0, 3.3, 0, Q.group);   /* the veranda roof */
+  /* the rest of the house behind its front wall: the rooms under a hipped roof of painted zinc */
+  const body = grp();
+  box(10, 3.38, 6.0, wallM, 0, 1.69, 0, body);
+  const hr = W.hipRoof(10.4, 6.4, 1.5, 0);
+  hr.position.y = 3.38; hr.children[0].material.color.set(0x9a4a3a); body.add(hr);
+  for (const z of [-1.4, 1.4]) for (const sx of [-1, 1]) { const j = jalousie(1.2, 1.1, { color: 0xe8e2d0 }); j.position.set(sx * 5.02, 1.55, z); j.rotation.y = sx * Math.PI / 2; body.add(j); }
+  add(Q, body, 0, -6.7);
   for (const x of [-4.8, 4.8]) box(0.2, 3.2, 0.2, solid(0xf0ebdc, 0.8), x, 1.6, 3.2, Q.group);
   const rail = grp(), rm = solid(0xf0ebdc, 0.8);
   for (let x = -4.7; x <= 4.7; x += 0.18) if (Math.abs(x - 1.8) > 0.8) box(0.04, 0.85, 0.04, rm, x, 0.425, 0, rail);
@@ -1114,6 +1409,54 @@ function today() {
     pot.add(pl);
     solid1(Q, pot, x, z, 0.5, 0.5);
   }
+  /* lived in: burglar bars over the windows, a mat at the door, a rocking chair, ferns hung from the roof, a calendar and a picture on the wall,
+     a lamp by the door */
+  for (const x of [-2.8, 2.8]) {
+    const bars = grp(), iron = solid(0x2a2a2a, 0.5, 0.5);
+    for (let i = 0; i <= 7; i++) box(0.02, 1.36, 0.02, iron, -0.7 + i * 0.2, 0, 0, bars);
+    for (const y of [-0.66, 0, 0.66]) box(1.44, 0.025, 0.02, iron, 0, y, 0, bars);
+    for (let i = 0; i < 7; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 4, 14), iron); c.position.set(-0.6 + i * 0.2, 0.33, 0); bars.add(c); }   /* the curls the welders liked */
+    add(Q, bars, x, -3.2, 1.55, 0);
+  }
+  const mat = box(0.9, 0.015, 0.5, solid(0x8a6a3a, 1), 0, 0.208, -2.9, Q.group); mat.userData.rests = true;
+  const rk = grp(), rw = solid(0x7a5434, 0.6);
+  for (const sx of [-1, 1]) {
+    const rocker = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.02, 4, 18, 1.0), rw); rocker.rotation.set(0, Math.PI / 2, -Math.PI / 2 - 0.5); rocker.position.set(sx * 0.24, 0.62, 0); rk.add(rocker);
+    box(0.04, 0.42, 0.04, rw, sx * 0.24, 0.24, 0.2, rk); box(0.04, 1.0, 0.04, rw, sx * 0.24, 0.55, -0.22, rk); box(0.04, 0.04, 0.46, rw, sx * 0.24, 0.66, 0, rk);
+  }
+  box(0.48, 0.03, 0.44, solid(0xc8a870, 0.9), 0, 0.45, 0, rk);   /* a woven seat */
+  const back = box(0.48, 0.5, 0.02, solid(0xc8a870, 0.9), 0, 0.8, -0.22, rk); back.rotation.x = -0.12;
+  solid1(Q, rk, -3.3, 0.6, 0.6, 0.8, 0.5, 0.2);
+  for (const x of [-3.6, 3.6]) {
+    const hb = grp(), chain = solid(0x5a5a5a, 0.5, 0.6);
+    cyl(0.004, 0.004, 0.7, chain, 0, -0.35, 0, hb, 4);
+    const basket = vessel([[0.04, 0], [0.12, 0.04], [0.16, 0.14]], { mat: solid(0x7a5a34, 0.9), wall: 0.01, fill: { y: 0.12, mat: solid(0x3a2a1c, 1) } });
+    basket.position.y = -0.86; hb.add(basket);
+    const leaf = solid(0x3f7a34, 0.8);
+    for (let i = 0; i < 12; i++) { const lf = grp(hb, 0, -0.74, 0); lf.rotation.y = i * 2.39; const pv = grp(lf); pv.rotation.x = 0.4 + rnd() * 0.9; box(0.04, 0.005, 0.32, leaf, 0, 0, 0.16, pv); }   /* the fronds fall over the edge */
+    add(Q, hb, x, 2.4, 3.22);
+  }
+  add(Q, landscape(0.5, 0.38, 1), -1.3, -3.33, 1.7, 0);
+  const cal = grp();
+  box(0.3, 0.42, 0.006, solid(0xf4f2ec, 0.9), 0, 0, 0, cal);
+  box(0.3, 0.16, 0.002, solid(0x2a6a9a, 0.8), 0, 0.12, 0.004, cal);
+  add(Q, cal, 1.2, -3.33, 1.6, 0);
+  const lamp = grp();
+  box(0.12, 0.18, 0.04, solid(0x2a2a2a, 0.5, 0.5), 0, 0, 0.02, lamp);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0xf4ecd0, roughness: 0.3, transparent: true, opacity: 0.8 })); glass.position.set(0, 0.04, 0.12); lamp.add(glass);
+  box(0.02, 0.02, 0.1, solid(0x2a2a2a, 0.5, 0.5), 0, 0.15, 0.08, lamp);
+  add(Q, lamp, 0.85, -3.33, 2.3, 0);
+  /* the front yard: a path from the steps to a gate in a low wall, crotons along it */
+  strip(Q, 1.4, 5.2, std(TX.concrete([1, 4], [150, 146, 136]), 0.9), 1.8, 5.6, 0.014);
+  const fw = grp(), fwM = buildingMat("plaster", { tint: 0xe8dcc0, repeat: [6, 1] });
+  for (const [x0, x1] of [[-6, 1.0], [2.6, 6]]) box(x1 - x0, 0.9, 0.2, fwM, (x0 + x1) / 2, 0.45, 0, fw);
+  for (const x of [-6, 1.0, 2.6, 6]) box(0.34, 1.1, 0.34, fwM, x, 0.55, 0, fw);
+  const gate = grp(), gi = solid(0x2a2a2a, 0.5, 0.5);
+  for (let i = 0; i < 9; i++) box(0.02, 0.9, 0.02, gi, -0.64 + i * 0.16, 0.5, 0, gate);
+  for (const y of [0.1, 0.92]) box(1.36, 0.03, 0.02, gi, 0, y, 0, gate);
+  gate.position.x = 1.8; fw.add(gate);
+  add(Q, fw, 0, 8.2);
+  for (const [x, z, sd] of [[0.7, 4.4, 8], [2.9, 4.6, 9], [0.7, 6.4, 10], [2.9, 6.8, 11]]) { const pl = PL.croton(sd); pl.scale.setScalar(0.55); add(Q, pl, x, z); }
   /* the street: houses across the road, a car parked, trees */
   for (const [x, c, s] of [[-12, 0xf0d8b0, 1], [-2, 0xd8e8d8, 2], [8, 0xe8d0d8, 3], [18, 0xd8d8f0, 4]]) {
     const h = grp();
@@ -1129,13 +1472,30 @@ function today() {
   add(Q, parked, -6, 10.4, 0, Math.PI / 2);
   for (const [x, z, s] of [[-9, 6, 1], [9, 6.5, 2]]) add(Q, F.tree(6, s), x, z);
   add(Q, F.palm(7, 3), 6.5, 7.0);
-  /* the note on the table: a plain stand-in for the hundred-dollar note, folded open */
-  const note = grp(), nt = cv(320, 152, (x, W, H) => {
+  /* the note on the table: a drawn stand-in for the hundred-dollar note (his portrait drawn simply, not the real engraving), folded open */
+  const note = grp(), nt = cv(640, 304, (x, W, H) => {
+    x.scale(2, 2); W /= 2; H /= 2;
     const g = x.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, "#a88ac0"); g.addColorStop(1, "#c8b0d8");
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = "#5a3a6a"; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12);
+    for (let i = 0; i < 9; i++) { x.strokeStyle = "rgba(90,58,106,0.18)"; x.lineWidth = 1; x.beginPath(); x.ellipse(W * 0.3, H * 0.5, 30 + i * 6, 18 + i * 4, 0, 0, Math.PI * 2); x.stroke(); }   /* fine engraved rings */
     x.fillStyle = "#e8dcef"; x.beginPath(); x.ellipse(W * 0.72, H * 0.5, 44, 54, 0, 0, Math.PI * 2); x.fill();
+    /* a drawn portrait, head and shoulders in glasses, jacket and tie: a stand-in, not the engraving on the real note */
+    const cx = W * 0.72, cy = H * 0.5, ink = "#4a2c5a";
+    x.save(); x.beginPath(); x.ellipse(cx, cy, 44, 54, 0, 0, Math.PI * 2); x.clip();
+    x.fillStyle = "#7a5a8e"; x.beginPath(); x.moveTo(cx - 40, cy + 60); x.quadraticCurveTo(cx - 34, cy + 22, cx, cy + 20); x.quadraticCurveTo(cx + 34, cy + 22, cx + 40, cy + 60); x.fill();   /* the jacket */
+    x.fillStyle = "#efe6f4"; x.beginPath(); x.moveTo(cx - 9, cy + 20); x.lineTo(cx, cy + 40); x.lineTo(cx + 9, cy + 20); x.fill();   /* the shirt */
+    x.fillStyle = ink; x.beginPath(); x.moveTo(cx - 3, cy + 22); x.lineTo(cx + 3, cy + 22); x.lineTo(cx + 2, cy + 40); x.lineTo(cx - 2, cy + 40); x.fill();   /* the tie */
+    x.fillStyle = "#b898c8"; x.beginPath(); x.ellipse(cx, cy - 6, 17, 22, 0, 0, Math.PI * 2); x.fill();   /* the face */
+    x.fillRect(cx - 7, cy + 12, 14, 9);   /* the neck */
+    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, cy - 22, 17, 9, 0, Math.PI, Math.PI * 2); x.fill();   /* the hair, close cut */
+    x.strokeStyle = ink; x.lineWidth = 1.6;
+    for (const sx of [-1, 1]) { x.beginPath(); x.ellipse(cx + sx * 7, cy - 8, 5.5, 4, 0, 0, Math.PI * 2); x.stroke(); }   /* the glasses he always wore */
+    x.beginPath(); x.moveTo(cx - 1.5, cy - 8); x.lineTo(cx + 1.5, cy - 8); x.stroke();
+    x.beginPath(); x.moveTo(cx - 5, cy + 5); x.quadraticCurveTo(cx, cy + 7, cx + 5, cy + 5); x.stroke();   /* the mouth */
+    x.restore();
+    x.strokeStyle = "#5a3a6a"; x.lineWidth = 2; x.beginPath(); x.ellipse(W * 0.72, H * 0.5, 44, 54, 0, 0, Math.PI * 2); x.stroke();
     x.fillStyle = "#3a2448"; x.font = "bold 44px serif"; x.fillText("100", 18, 54);
     x.font = "bold 15px serif"; x.fillText("ONE HUNDRED DOLLARS", 18, 92);
     x.font = "13px serif"; x.fillText("SIR DONALD SANGSTER", 160, 140);

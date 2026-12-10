@@ -241,7 +241,7 @@ async function buildWorld(id, animationsReady) {
   for (const s of extras) {
     const n = { ...s, ...body(s) };
     if (s.ride) {   /* someone who rides in a moving thing (a boat's crew on its thwarts): fixed to its seat in that thing's own frame, animated by the place */
-      s.ride.add(n.m); n.m.userData.seatAnchor = { ...s.seat }; n.m.position.set(s.seat.x, s.seat.top, s.seat.z || 0); n.m.rotation.y = s.seat.ry || 0;
+      s.ride.add(n.m); n.m.userData.seatAnchor = { ...s.seat }; if (s.lying) n.m.userData.lying = s.lying; n.m.position.set(s.seat.x, s.seat.top, s.seat.z || 0); n.m.rotation.y = s.seat.ry || 0;
       n.ctl.play(s.clip || "SitIdle"); n.riding = true; Q.extras.push(n); continue;
     }
     Q.group.add(n.m);
@@ -478,7 +478,7 @@ async function go(stage, { restore = null, keep = false, hold = false } = {}) {
   busy = false;
   save();
   const c = CHAPTERS[chapterOf(stage)];
-  if (stage === c.first && stage !== FIRST && !restore && !skipIntro && straightFrom !== true) {
+  if (stage === c.first && stage !== FIRST && !skipIntro && (restore || straightFrom !== true)) {   /* a resumed save at a chapter's start shows its card too, so an opening film does not start behind it */
     card(c.name, [c.intro], [["Begin", () => waits(stage)]]);
   } else if (stage === c.first && straightFrom === true && !restore) {
     titleFade($("fade"), c.name, c.intro, () => waits(stage), QUICK);   /* came straight on: the chapter's title and introduction fade in and out, no click (engine/chapter-end.js) */
