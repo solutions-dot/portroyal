@@ -3,360 +3,252 @@
   "text": "Night, the thirty-first of May sixteen ninety-four. The south coast of Jamaica.",
   "caption": "Night, 31 May 1694. The south coast of Jamaica.",
   "film": "elliott",
-  "t": 0,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 0
  },
  "elliott-6": {
   "text": "A small canoe, paddled hard. A man who has escaped the French.",
   "caption": "A small canoe, paddled hard. A man who has escaped the French.",
   "film": "elliott",
-  "t": 6,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 6
  },
  "elliott-14": {
   "text": "He brings news. Du Casse is coming, with twenty ships and three thousand men.",
   "caption": "He brings news. Du Casse is coming, with twenty ships and 3,000 men.",
   "film": "elliott",
-  "t": 14,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 14
  },
  "elliott-21": {
   "text": "In a week, Jamaica is under martial law.",
   "caption": "In a week, Jamaica is under martial law.",
   "film": "elliott",
-  "t": 21,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 21
  },
  "sails-0": {
   "text": "Wednesday the eighteenth of July sixteen ninety-four. Kemp's Hill.",
   "caption": "Wednesday 18 July 1694. Kemp's Hill.",
   "film": "sails",
-  "t": 0,
-  "emotion": "neutral",
-  "speed": 0.93
+  "t": 0
  },
  "sails-6": {
   "text": "Seventeen ships, close along the coast.",
   "caption": "Seventeen ships, close along the coast.",
   "film": "sails",
-  "t": 6,
-  "emotion": "neutral",
-  "speed": 0.93
+  "t": 6
  },
  "sails-13": {
   "text": "The fleet turns in toward the coast.",
   "caption": "The fleet turns in toward the coast.",
   "film": "sails",
-  "t": 13,
-  "emotion": "neutral",
-  "speed": 0.93
+  "t": 13
  },
  "sails-20": {
   "text": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go.",
   "caption": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go.",
   "film": "sails",
-  "t": 20,
-  "emotion": "neutral",
-  "speed": 0.93
+  "t": 20
  },
  "wall-0": {
   "text": "Thursday the nineteenth of July sixteen ninety-four. Dawn at Carlisle Bay.",
   "caption": "Thursday 19 July 1694. Dawn at Carlisle Bay.",
   "film": "wall",
-  "t": 0,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 0
  },
  "wall-6": {
   "text": "About one thousand four hundred or one thousand five hundred French come ashore, east of the wall.",
   "caption": "About 1,400 or 1,500 French come ashore, east of the wall.",
   "film": "wall",
-  "t": 6,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 6
  },
  "wall-13": {
   "text": "The small guard fires, and falls back. The French attack hotly.",
   "caption": "The small guard fires, and falls back. The French attack hotly.",
   "film": "wall",
-  "t": 13,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 13
  },
  "wall-21": {
   "text": "The defenders cross the river.",
   "caption": "The defenders cross the river.",
   "film": "wall",
-  "t": 21,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 21
  },
  "wall-26": {
   "text": "Then tired men from Saint Catherine and Saint Elizabeth charge.",
   "caption": "Then tired men from St Catherine and St Elizabeth charge.",
   "film": "wall",
-  "t": 26,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 26
  },
  "wall-32": {
   "text": "The French fall back.",
   "caption": "The French fall back.",
   "film": "wall",
-  "t": 32,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 32
  },
  "fire-0": {
   "text": "Saturday night, the twenty-first of July sixteen ninety-four.",
   "caption": "Saturday night, 21 July 1694.",
   "film": "fire",
-  "t": 0,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 0
  },
  "fire-6": {
   "text": "Hungry men, tired horses, a small fire by the cotton tree.",
   "caption": "Hungry men, tired horses, a small fire by the cotton tree.",
   "film": "fire",
-  "t": 6,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 6
  },
  "fire-13": {
   "text": "Nobody laid in food. They share what little there is.",
   "caption": "Nobody laid in food. They share what little there is.",
   "film": "fire",
-  "t": 13,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 13
  },
  "fire-19": {
   "text": "Out in the dark, the French are still there.",
   "caption": "Out in the dark, the French are still there.",
   "film": "fire",
-  "t": 19,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 19
  },
  "attack-0": {
   "text": "Sunday the twenty-second of July sixteen ninety-four. The French march up the road.",
   "caption": "Sunday 22 July 1694. The French march up the road.",
   "film": "attack",
-  "t": 0,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 0
  },
  "attack-7": {
   "text": "In the brick house, the men wait behind shuttered windows.",
   "caption": "In the brick house, the men wait behind shuttered windows.",
   "film": "attack",
-  "t": 7,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 7
  },
  "attack-14": {
   "text": "The attack loses several of their best officers.",
   "caption": "The attack loses several of their best officers.",
   "film": "attack",
-  "t": 14,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 14
  },
  "attack-22": {
   "text": "A detachment from the bay comes up to help.",
   "caption": "A detachment from the bay comes up to help.",
   "film": "attack",
-  "t": 22,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 22
  },
  "attack-28": {
   "text": "The French pull back.",
   "caption": "The French pull back.",
   "film": "attack",
-  "t": 28,
-  "emotion": "neutral",
-  "speed": 0.92
+  "t": 28
  },
  "ambush-0": {
   "text": "Night, Sunday the twenty-second of July.",
   "caption": "Night, Sunday 22 July.",
   "film": "ambush",
-  "t": 0,
-  "emotion": "neutral",
-  "speed": 0.9
+  "t": 0
  },
  "ambush-6": {
   "text": "The house is full of waiting men. The road is dark.",
   "caption": "The house is full of waiting men. The road is dark.",
   "film": "ambush",
-  "t": 6,
-  "emotion": "neutral",
-  "speed": 0.9
+  "t": 6
  },
  "ambush-13": {
   "text": "Far off, the French camp fires burn.",
   "caption": "Far off, the French camp fires burn.",
   "film": "ambush",
-  "t": 13,
-  "emotion": "neutral",
-  "speed": 0.9
+  "t": 13
  },
  "ambush-19": {
   "text": "By morning they have decided they cannot go further.",
   "caption": "By morning they have decided they cannot go further.",
   "film": "ambush",
-  "t": 19,
-  "emotion": "neutral",
-  "speed": 0.9
+  "t": 19
  },
  "burns-0": {
   "text": "Monday the twenty-third of July. The French burn the little town of Carlisle.",
   "caption": "Monday 23 July. The French burn the little town of Carlisle.",
   "film": "burns",
-  "t": 0,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 0
  },
  "burns-7": {
   "text": "They spike the guns, and go back to their ships.",
   "caption": "They spike the guns, and go back to their ships.",
   "film": "burns",
-  "t": 7,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 7
  },
  "burns-14": {
   "text": "Smoke drifts over the bay.",
   "caption": "Smoke drifts over the bay.",
   "film": "burns",
-  "t": 14,
-  "emotion": "sad",
-  "speed": 0.9
+  "t": 14
  },
- "after-0": {
+ "burns-19": {
   "text": "Tuesday the twenty-fourth of July. The fleet is gone.",
   "caption": "Tuesday 24 July. The fleet is gone.",
-  "film": "after",
-  "t": 0,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "after-6": {
-  "text": "In the burnt yards, people are counting who is left.",
-  "caption": "In the burnt yards, people are counting who is left.",
-  "film": "after",
-  "t": 6,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "after-12": {
-  "text": "Many were taken to the ships.",
-  "caption": "Many were taken to the ships.",
-  "film": "after",
-  "t": 12,
-  "emotion": "sad",
-  "speed": 0.9
- },
- "after-17": {
-  "text": "The yard is quiet. The fire burns low.",
-  "caption": "The yard is quiet. The fire burns low.",
-  "film": "after",
-  "t": 17,
-  "emotion": "sad",
-  "speed": 0.9
+  "film": "burns",
+  "t": 19
  },
  "count-0": {
   "text": "About one thousand three hundred enslaved people carried off.",
   "caption": "About 1,300 enslaved people carried off.",
   "film": "count",
-  "t": 0,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 0
  },
  "count-6": {
   "text": "Fifty sugar works destroyed.",
   "caption": "50 sugar works destroyed.",
   "film": "count",
-  "t": 6,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 6
  },
  "count-11": {
   "text": "French killed at Carlisle Bay: Beeston said about five hundred and fifty. Père Labat said one hundred and fifty.",
   "caption": "French killed at Carlisle Bay: Beeston said about 550. Père Labat said 150.",
   "film": "count",
-  "t": 11,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 11
  },
  "count-18": {
   "text": "English killed or wounded: one hundred.",
   "caption": "English killed or wounded: 100.",
   "film": "count",
-  "t": 18,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 18
  },
  "count-23": {
   "text": "No count of the enslaved has a name in it.",
   "caption": "No count of the enslaved has a name in it.",
   "film": "count",
-  "t": 23,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 23
  },
  "count-29": {
   "text": "Four thousand pounds went to the sufferers. Beeston would not say where it went.",
   "caption": "£4,000 went to the sufferers. Beeston would not say where it went.",
   "film": "count",
-  "t": 29,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 29
  },
  "count-36": {
   "text": "Major Lloyd said he kept a journal. No copy is known.",
   "caption": "Major Lloyd said he kept a journal. No copy is known.",
   "film": "count",
-  "t": 36,
-  "emotion": "sad",
-  "speed": 0.88
+  "t": 36
  },
  "today-0": {
   "text": "Kemp's Hill, today.",
   "caption": "Kemp's Hill, today.",
   "film": "today",
-  "t": 0,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 0
  },
  "today-7": {
   "text": "From the top, the bay where the French landed.",
   "caption": "From the top, the bay where the French landed.",
   "film": "today",
-  "t": 7,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 7
  },
  "today-14": {
   "text": "Up here, something old lies in the grass.",
   "caption": "Up here, something old lies in the grass.",
   "film": "today",
-  "t": 14,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 14
  },
  "today-20": {
   "text": "The hill is quiet now. Grass grows where the camp stood.",
   "caption": "The hill is quiet now. Grass grows where the camp stood.",
   "film": "today",
-  "t": 20,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 20
  }
 }

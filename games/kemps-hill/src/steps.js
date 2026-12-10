@@ -53,11 +53,11 @@ export const STEPS = {
   56: t("yard", "Talk to Major Lloyd.", ["lloyd"], 57, { show: ["lloyd", "jack"], journal: "ambush" }),
   57: w("yard", "That night.", "film", 59, { film: "ambush", show: [] }),
   58: w("yard", "Watch the dark road.", "playing", 59, { film: "ambush", show: [] }),
-  59: w("yard", "Monday, 23 July.", "film", 70, { film: "burns", show: [] }),
-  60: w("yard", "Watch Carlisle burn.", "playing", 70, { film: "burns", show: [] }),
+  /* one small job between the night and the burning, so the two films do not run together (owner, 10 December 2026) */
+  59: d("yard", "Carry bread to the men who kept watch.", ["watch"], 61, { show: ["lloyd", "jack"] }),
+  61: w("yard", "Monday, 23 July.", "film", 72, { film: "burns", show: [] }),
+  62: w("yard", "Watch Carlisle burn.", "playing", 72, { film: "burns", show: [] }),
   /* 6. What the fleet took (24 July, then today) */
-  70: w("yard", "Tuesday, 24 July.", "film", 72, { film: "after", show: AFTER }),
-  71: w("yard", "Watch the yard.", "playing", 72, { film: "after", show: AFTER }),
   72: t("yard", "Talk to Mother Yaa.", ["yaa"], 73, { show: AFTER, journal: "enslaved" }),
   73: l("yard", "Look at the estate's list.", ["list"], 74, { show: AFTER, journal: "count" }),
   74: t("yard", "Talk to Mr Hubbard.", ["hubbard"], 75, { show: AFTER }),
@@ -77,6 +77,7 @@ export const TASKS = {
   shot: { place: "shore", item: "basket", start: [-8.0, 0.55, -12.0], from: [-8.0, -11.0], to: [4.0, -1.0], at: [4.6, 0.05, -1.6], label: "Lift the cartridge basket", put: "Set the cartridges behind the bank" },
   meal: { place: "shore", item: "bread", start: [-2.0, 0.5, -19.0], from: [-2.0, -18.0], to: [3.4, -20.4], at: [4.0, 0, -21.2], label: "Take the bread and meal", put: "Give the bread to the men by the tree" },
   cartridges: { place: "yard", item: "basket", start: [10.0, 0.5, -6.2], from: [10.0, -5.0], to: [4.4, -2.6], at: [4.6, 0, -3.1], label: "Lift the cartridge basket", put: "Leave the cartridges inside the house door" },
+  watch: { place: "yard", item: "bread", start: [6.2, 0.02, 7.4], from: [6.2, 8.4], to: [8.2, 10.4], at: [8.8, 0, 11.0], label: "Take the bread and meal", put: "Leave the bread for the men who kept watch" },
   pail: { place: "yard", item: "pail", start: [8.0, 0.02, 4.2], from: [8.0, 5.0], to: [2.4, -2.6], at: [2.6, 0, -3.1], label: "Fill the pail", put: "Set the pail down for the men inside" },
 };
 /* Things the player looks at (owner rule 13: a close-up action). at: where you stand. view: the close framing the camera eases to
@@ -86,8 +87,17 @@ const V = (p, look, fov = 42) => ({ p, look, fov });
 export const LOOKS = {
   wall: { place: "yard", at: [4.1, -2.2], label: "Look at the shutters", title: "The shutters", view: V([2.95, 1.85, -1.2], [4.12, 1.95, -4.0], 46), act: 3.6, sound: "creak", say: ["Hot brick walls. A man swings the shutters shut.", "A slit is left between them, like a gap for a gun."], lines: ["The record says only that Mr Hubbard's house was walled and held by twenty men.", "How it was made ready is not known. This is a general picture."], page: "hubbard" },
   glass: { place: "hill", at: [2.2, 0.8], scope: true, label: "Look through the glass", title: "The bay below", view: V([2.2, 1.24, 0.12], [2.2, -7.0, 190.0], 22), act: 6, sound: "wind", say: ["The bay is wide and bright. Far off, small white shapes.", "They grow. They turn this way."], lines: ["A hill like this was a good place to watch from.", "The National Library of Jamaica says the lookout was used in 1694."], page: "fleet" },
-  tree: { place: "shore", at: [3.0, -19.2], label: "Look up the cotton tree", title: "The cotton tree", view: V([1.6, 0.9, -19.6], [6.2, 8.4, -22.0], 52), act: 4.4, sound: "wind", say: ["The trunk is wide as a door. The roots spread like walls.", "Far above, the branches hold the evening light."], lines: ["A writer in 1828 said one cotton tree on the road to Carlisle Bay still marked where the English gathered.", "He also said it marked the grave of many soldiers."], page: "tree" },
-  loophole: { place: "yard", at: [4.1, -2.9], label: "Look through the loophole", title: "The loophole", view: V([4.1, 1.7, -3.3], [4.1, 1.7, 8.0], 34), act: 10.4, sound: "creak", say: ["Through the slit, the road. Dust. Many feet.", "A line of men, coming this way."], lines: ["Through a slit like this, a man could watch the road.", "The record does not say who stood at which window."], page: "house" },
+  tree: { place: "shore", at: [3.0, -19.2], label: "Look up the cotton tree", title: "The cotton tree", view: V([1.9, 0.6, -19.5], [6.5, 1.3, -22.4], 50), act: 4.4, sound: "wind", say: ["The trunk is wide as a door. The roots spread like walls.", "Far above, the branches hold the evening light."],
+    /* the angles, one idea each (engine/lookshot.js cuts; owner, 10 December 2026: "more camera angles ... showing trunk ... sleek cuts"): the road and the whole base, the buttress roots up close,
+       the trunk from its foot, the crown against the dusk, the camp round it, the tree beside the horses, and the long view at the close */
+    cuts: [
+      { line: 0, after: 2.4, p: [3.5, 1.0, -19.2], look: [6.1, 0.9, -21.9], fov: 44 },
+      { line: 1, after: 0, p: [5.6, 0.3, -21.5], look: [6.6, 9.0, -22.4], fov: 62, push: 0.06 },
+      { line: 1, after: 2.3, p: [9.0, 0.4, -25.0], look: [6.8, 12.0, -22.4], fov: 66, push: 0.05 },
+      { line: 2, after: 0, p: [-1.2, 1.5, -20.6], look: [6.4, 5.0, -22.4], fov: 46 },
+      { line: 2, after: 2.6, p: [9.6, 1.1, -19.4], look: [6.5, 2.6, -22.6], fov: 48 },
+      { line: 3, after: 0, p: [14.0, 2.4, -13.5], look: [6.6, 7.5, -22.4], fov: 50, push: 0.1 }], lines: ["A writer in 1828 said one cotton tree on the road to Carlisle Bay still marked where the English gathered.", "He also said it marked the grave of many soldiers."], page: "tree" },
+  loophole: { place: "yard", at: [4.1, -2.9], label: "Look through the loophole", title: "The loophole", view: V([4.1, 1.95, -4.9], [4.1, 1.95, 8.0], 34), push: 0, act: 10.4, sound: "creak", say: ["Through the slit, the road. Dust. Many feet.", "A line of men, coming this way."], lines: ["Through a slit like this, a man could watch the road.", "The record does not say who stood at which window."], page: "house" },
   list: { place: "yard", at: [-1.0, -1.9], label: "Look at the estate's list", title: "The list", view: V([-1.0, 1.55, -2.7], [-1.0, 0.97, -3.45], 34), act: 3.6, sound: "paper", say: ["A page of names, and a number beside each.", "Some names are crossed through. Some are only gaps."], lines: ["Estates kept lists of the people they held.", "No list from Mr Hubbard's land is known. The record gives the people carried off as a number, not as names."], page: "count" },
   cannon: { place: "hill", at: [-3.6, -2.0], label: "Look at the old cannon", title: "The old cannon", view: V([-0.9, 1.2, -6.6], [-3.4, 0.65, -3.2], 34), act: 5.4, sound: "wind", say: ["An iron barrel in the grass, brown with rust.", "It points at the bay."], lines: ["Cannon lie on top of Kemp's Hill, the National Library of Jamaica says, and the hill was used in 1694.", "No one has shown that these cannon were here that year."], page: "cannon" },
 };
