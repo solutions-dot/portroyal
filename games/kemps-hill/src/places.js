@@ -440,10 +440,11 @@ function yard() {
   film(Q, "loophole");
   let loopOn = false;
   Q.tickers.push(() => { if (!loopOn) for (const n of Q.extras || []) if (n.film === "loophole" && n.m) n.m.visible = false; });
-  Q.reveal.loophole = (seen) => {
+  Q.reveal.loophole = (seen, running) => {
     const k = K(seen);
-    mask.visible = k > 0.02 && k < 0.98;
-    loopOn = k > 0.02 && k < 0.98;
+    const inside = k > 0.02 && (k < 0.98 || running === true);   /* the camera stays inside the wall for all the narration, not just the march */
+    mask.visible = inside;
+    loopOn = inside;
     if (look) look.visible = !loopOn;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
     Q.films.loophole(loopOn ? k * LOOP_ACT : LOOP_ACT + 5);
   };

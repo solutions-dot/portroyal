@@ -220,7 +220,9 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
           s.lt = 0;
         }
         if (!L.paused) { s.lt += Math.min(dt, 0.1); s.ct = (s.ct || 0) + Math.min(dt, 0.1); }
-        for (let c; (c = s.cuts[s.ci]) && c.line <= s.said && (c.line < s.said || s.lt >= c.after); s.ci++) {   /* the next angle is due: cut to it at once */
+        const spoke = (s.spoke = s.said !== s.spokeLine ? (s.spokeLine = s.said, busy) : (s.spoke || busy));   /* has this line been read aloud? with no voice a line lasts only s.line, so a cut timed for a long spoken line is brought forward to land inside it (Codex review, 10 December 2026) */
+        const early = (c) => (spoke ? c.after : Math.min(c.after, s.line * 0.6));
+        for (let c; (c = s.cuts[s.ci]) && c.line <= s.said && (c.line < s.said || s.lt >= early(c)); s.ci++) {   /* the next angle is due: cut to it at once */
           const cp = new THREE.Vector3(...c.p), cl = new THREE.Vector3(...c.look), nx = s.cuts[s.ci + 1];
           const span = nx ? (nx.line === c.line ? nx.after - c.after : 4 - c.after) : 6;   /* seconds it creeps: to the next cut (a spoken line is about 4 s) */
           Object.assign(s, { p: cp, push: cp.clone().lerp(cl, c.push ?? 0.12), q: aim(cp, cl), f1: c.fov || 40, ct: 0, cLen: Math.max(1.2, span) });

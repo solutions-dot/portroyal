@@ -665,7 +665,10 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, cuts: lk.cuts, push: lk.push, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  /* the second argument tells a place whether the look is still running: a thing whose camera sits inside something (the loophole) stays as the shot needs it for all the
+     narration, not only for the action, and is put back when the look has truly ended (Codex review, 10 December 2026) */
+  await LS.play({ view: lk.view, cuts: lk.cuts, push: lk.push, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, LS.on) });
+  if (LS.on) { const t = setInterval(() => { if (!LS.on) { clearInterval(t); Q.reveal[id]?.(1, false); } }, 100); }
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
