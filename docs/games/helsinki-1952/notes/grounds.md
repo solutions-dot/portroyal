@@ -1,0 +1,22 @@
+# The real grounds of chapters 2 and 3 (research, 10 December 2026)
+
+Read by a research agent from web sources, not from photographs. Anything marked NOT FOUND is a stand-in in the game.
+
+## Illinois: Memorial Stadium, Champaign (Herb McKenley, 1946 to 1947)
+- McKenley ran for Illinois in 1946 and 1947 (8 Big Ten and 4 NCAA titles). Leo Johnson was head track coach from 1938 to 1965 (Illinois athletics pages). No page found says Johnson coached McKenley by name, but he was the head coach in those years.
+- Memorial Stadium opened in 1923: a U of concrete stands, double-decked on the east and west sides, about 200 columns on those sides, each carrying the name of an alumnus who died in the war (Wikipedia, "Memorial Stadium (Champaign)"). The game builds the long double stands with a colonnade along the top.
+- The Armory (1914) is indoor only, so it is not the outdoor ground.
+- NOT FOUND: whether Memorial Stadium had a running track in the 1940s, its surface, any field house beside it, fences and trees. The red-brick field house and the bare autumn trees in the game are stand-ins.
+
+## Fresno: Ratcliffe Stadium (Leslie Laing)
+- Ratcliffe Stadium opened on 9 October 1926 as Fresno State College Stadium, was renamed for Emory Ratcliffe in 1941 and expanded in 1942, with about 13,000 seats. Fresno State played there until 1979, and it held the Raisin Bowl (1946 to 1949) and the West Coast Relays (Wikipedia).
+- NOT FOUND: that Laing trained there (very likely), its 1940s track surface, its look, and what stood around it. The palms and the low stucco buildings are stand-ins.
+
+## Eskilstuna: Tunavallen (George Rhoden, 22 August 1950)
+- World Athletics gives Rhoden's 45.8 at Eskilstuna on 22 August 1950. Sveriges Radio ties two world records on one evening to Tunavallen.
+- Tunavallen was built in 1923 and 1924: about 22,000 places, mostly uncovered terraces, only 874 seats under a roof (Swedish Wikipedia). The towers there are from the 2002 rebuild and are never modelled. The game builds low terraces with one roofed main stand.
+- NOT FOUND: the track surface, the crowd that evening, which sides had stands, the buildings, the trees.
+
+## Polytechnic Harriers, London
+- Wint joined the club in 1942. The club ground was the Quintin Hogg Memorial Ground, Chiswick (40 acres, opened in 1906). In 1948 the athletes used the Polytechnic's Regent Street headquarters (polytechnicfc.co.uk). Nothing found for Motspur Park, and no description of the Chiswick track.
+- The chapter 2 club ground is still a general picture and must say so.

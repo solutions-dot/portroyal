@@ -95,7 +95,7 @@ const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno:
 const PLACES = {};
 /* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
    the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
-const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
+const FANS = { illinois: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], fresno: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], eskilstuna: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
 const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
 const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
 const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
@@ -234,6 +234,9 @@ function setStageNow(n) {
   if (n === 12) film1(() => playFilm('school'));
   if (n === 13) { unlock('roads'); chapterEnd(1); }
   if (MOVE[n]) enter(n, restoring);
+  if (n === 30) film1(() => playFilm('illinois'));
+  if (n === 31) film1(() => playFilm('fresno'));
+  if (n === 32) film1(() => playFilm('eskilstuna'));
   if (n === 24) film1(() => playFilm('e1948a'));
   if (n === 25) film1(() => playFilm('e1948b'));
   if (n === 26) { unlock('wembley'); unlock('relay48'); chapterEnd(2); }
@@ -262,6 +265,7 @@ async function lookAt(id) {
 }
 /* ---- the runners: borrowed bodies placed along the lanes of the place's track ---- */
 const TRACKS = {   /* the oval of each place: half length, inner and outer end radius, the finish line's x, which side of the oval it is on */
+  illinois: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 }, fresno: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 }, eskilstuna: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 },
   school: { HX: 20, RI: 8.5, RO: 13, fx: 0, side: -1, lane: 1.5 }, harriers: { HX: 18, RI: 8.5, RO: 12.5, fx: 0, side: -1, lane: 1.5 },
   wembley: { HX: 28, RI: 11, RO: 18.5, fx: 3, side: 1, lane: 1.6 }, helsinki: { HX: 27, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 }, kingston: { HX: 26, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 },
 };
@@ -318,8 +322,11 @@ function makeRunners() {   /* fills in each runner whose body has arrived (the s
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
 const RACES = {
+  illinois: { track: 'illinois', runners: [{ lane: 1, b: 0, f: (K) => K }, { lane: 2, b: 1, f: (K) => K * 0.96 - 0.01 }, { lane: 3, b: 2, f: (K) => K * 0.93 - 0.02 }] },
+  fresno: { track: 'fresno', runners: [{ lane: 1, b: 3, f: (K) => K }, { lane: 2, b: 1, f: (K) => K * 0.96 - 0.01 }, { lane: 3, b: 2, f: (K) => K * 0.93 - 0.02 }] },
+  eskilstuna: { track: 'eskilstuna', runners: [{ lane: 1, b: 4, f: (K) => K }] },
   school: { track: 'school', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.95 - 0.004 }, { lane: 2, b: 10, f: (K) => K * 0.91 - 0.01 }] },
-  e1948a: { track: 'wembley', runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
+  e1948a: { track: 'wembley', thru: true, runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
     { lane: 2, b: 0, f: (K) => K + 0.035 * (K < 0.5 ? sm(K / 0.5) : K < 0.7 ? 1 : 1 - 1.3 * sm((K - 0.7) / 0.3)) },
     { lane: 1, b: 7, f: (K) => K },
     { lane: 3, b: 2, f: (K) => K - 0.012 * sm(K / 0.6) },
@@ -327,14 +334,14 @@ const RACES = {
   e1948b: { track: 'wembley', runners: [   /* 7 August 1948: Wint pulls up on the first leg; Jamaica does not finish */
     { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), stop: 0.5 },
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
-  e1952: { track: 'helsinki', runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
+  e1952: { track: 'helsinki', thru: true, runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
     return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], f: leg(i, 'u') })));
   })() },
   home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
 };
 function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
-  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? Math.min(K - 1, 0.07) : 0);   /* K past 1: the runners carry on through the line (R.thru), then stop */
   return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
 }
 function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks. { xch: i } is the baton exchange after leg i: the camera follows the two runners of leg i (both teams) up to the exchange and the two of leg i + 1 after it, blended so it never jumps. */
@@ -402,14 +409,17 @@ function placeRace(id, K) {
   RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
-    const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
+    const dp = Math.abs(p - (q.lp ?? p)); q.lp = p; q.stillN = K < 0.001 ? 99 : dp > 2e-6 ? 0 : (q.stillN ?? 99) + 1;   /* he runs only while he really covers ground (no running on the spot at a camera change or a held shot, no slide at the start) */
+    const moving = K > 0.001 && q.stillN < 4 && !(r.stop && K > r.stop);
+    const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
+    const pose = moving ? 'RunSprint' : r.stop && K > r.stop ? 'HurtIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
     if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
-    if (q.baton) q.baton.visible = id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
-    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
+    if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
+    if (pose !== q.pose) { q.pose = pose; q.run = moving; try { q.m.userData.anim.play(pose); } catch (e) { q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); } }
   }
 }
-function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.reset(); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.reset(); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; q.lp = null; q.stillN = 99; if (q.run || q.pose !== 'Idle') { q.run = false; q.pose = 'Idle'; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
@@ -417,21 +427,23 @@ const FL = createFlashes({ onPop: () => sfx('flashbulb', { vol: 0.5 }) });
 function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; FL.stop(); }
 function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the track at a running pace, and any fx the shot lists (a starter's pistol, a crowd) */
   stopFilmFx();
-  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => (name === 'flash' ? FL.burst(o || {}) : sfx(name, o || {})), t * 1000));
+  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => (name === 'flash' ? FL.burst(o || {}) : sfx(name, o || {})), (t === 'end' ? Math.max(0, dur - 0.25) : t) * 1000));   /* 'end': at the last moment of the shot (the starter's pistol closes the hold on the marks) */
   filmFx.push(setTimeout(stopFilmFx, dur * 1000));
 }
 async function playFilm(id) {
   const F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
+  sfx('crowd', { vol: 0.7 }); filmFx.length = 0; const field = setInterval(() => sfx('crowd', { vol: 0.5 }), 5200);   /* the stadium murmur under the whole film (the place bed was inaudible under the narration) */
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
-    const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
+    const speak = sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0);   /* about how long the narrator takes: the race clock runs for the whole shot, so no one stands still running while a line is read */
+    const dur = Math.max((b - a) * F.secs, speak);
     let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view, push = 0.15;
     if (sh.cam) { const pos = (k) => dollyPos(id, sh.pack, a + (b - a) * k, k, sh.cam); view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
     shotSounds(F, sh, dur);
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push });
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
   }
-  stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+  clearInterval(field); stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
 let actShown = null;   /* the look the button names right now: the press does that one (a second look in range cannot swap it) */
@@ -441,6 +453,7 @@ $('act').onclick = () => { if (actShown && STORY.needs(actShown) && ACTS[actShow
 let talking = null;
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
+  if (!(t && t.kind === 'story') && !(t && t.line) && END.includes(stage)) return;   /* the chapter is over: no "Good luck today." after the race (owner, 10 December 2026) */
   let lines, story = false;
   if (t && t.kind === 'story') { lines = (stage >= 50 && stage < 60 && TALK_LINES[id + '5']) || TALK_LINES[id]; story = true; }
   else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0], mood: 'calm' }];

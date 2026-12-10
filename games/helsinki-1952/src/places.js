@@ -101,7 +101,7 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   if (o.tunnel) { const tx = -(HX + RO + 1.3) + 0.4, fr = solid(0xf4f1e8, 0.8);
     box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
   /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
-  o._staff = [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [3.8, 0, RI - 1.3, 0, 'official'], [-1.4, 0, RI - 1.3, 0, 'official'], [8.6, 0, RI - 1.3, 0, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
+  o._staff = o.staffList || [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [3.8, 0, RI - 1.3, 0, 'official'], [-1.4, 0, RI - 1.3, 0, 'official'], [8.6, 0, RI - 1.3, 0, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
   /* the scoreboard behind an end stand: the place and year, and a clock stopped at the start. Helsinki's is 12 m wide and 5.5 m high in the north bend (1952 Report, p.67 to 68); Wembley's stands at the east end behind the last tier on a scaffold frame (1948 Report, p.51; its size is not given, so it keeps a stand-in 11.5 x 3.6 m); Kingston's is a stand-in. */
   if (o.board) {
     const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, top = STEPS * RISE;
@@ -173,8 +173,8 @@ export function bowl(root, o) {
   /* the front row nearest the finish is real people (bodies from tools/helsinki-1952/people/hs_fan_*.json, put there by games/helsinki-1952/src/main.js addFans): their seats are taken out of the
      small-figure crowd, and listed as place.fans for the game (owner, 9 December 2026: "the crowd is still simple figures") */
   const fanSeats = seats.filter((s) => s[4] === 0 && Math.abs(s[0] - 3) < 30 && Math.abs(s[2]) > 12).filter((_, i) => i % 3 === 1), fanSet = new Set(fanSeats);
-  const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]);
-  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2, s[4]]), { rng: r, lod: (s) => (PHONE ? (s[4] < 2 && Math.abs(s[0] - 3) < 22 ? 0 : s[4] < 5 && Math.abs(s[0] - 3) < 34 ? 1 : 2) : s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
+  const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] - Math.PI / 2]);   /* a stand rises away from the track, so a person who looks at the track faces ry - PI/2 (owner, 10 December 2026: the crowd stood with their backs to the track) */
+  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] - Math.PI / 2, s[4]]), { rng: r, lod: (s) => (PHONE ? (s[4] < 2 && Math.abs(s[0] - 3) < 22 ? 0 : s[4] < 5 && Math.abs(s[0] - 3) < 34 ? 1 : 2) : s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
   g.add(...crowd.meshes);
   /* a low wall with a rail in front of each bank, so the player never walks into the stand */
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
@@ -309,32 +309,37 @@ export const buildHarriers = (root) => ground(root, { outKind: 'asphalt', outRGB
   },
   trees: [[planeTree, -28, 18, 9, 2], [planeTree, 30, 20, 9, 4]] });
 
-/* 3a. Illinois: a cold outdoor track by a red-brick field house, bare trees, gold autumn light */
-export const buildIllinois = (root) => ground(root, { outKind: 'grass', outRGB: [128, 120, 70], trackKind: 'dirt', trackRGB: [124, 78, 56], fieldKind: 'grass', fieldRGB: [122, 124, 62], fenceCol: 0xcfc6ae, HX: 22, RO: 14, start: [-20, 9],
-  build(g, k) {
-    house(g, k, { x: 0, z: -26, w: 40, d: 12, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });   /* the field house: a long red-brick hall, arched windows are still to be added from photographs */
-    k.box(4, 14, 4, 22, 7, -26, buildingMat('brick', { tint: 0x8c4234 })); k.wall(20, -28, 24, -24);
-    for (let i = -3; i <= 3; i++) { const b = k.box(2.4, 0.5, 1.4, -18 + i * 4.8, 0.25, 20, solid(0x9a8a6a)); }   /* benches along the far side */
-  },
-  trees: [[bareTree, -34, 12, 11, 7], [bareTree, 34, 8, 12, 9], [bareTree, -34, -8, 11, 2], [bareTree, 36, -10, 12, 3]] });
+/* The three training grounds of chapter 3 are real stadiums, so they are built as stadiums (bowl()) and not as a bare oval with a hut (owner, 10 December 2026: "this doesnt look like a stadium ... look up the correct places and model correctly").
+   What the sources say (docs/games/helsinki-1952/notes/grounds.md): Memorial Stadium, Illinois (1923): a U of concrete stands, double-decked on the east and west sides, about 200 war-memorial columns along those sides; Ratcliffe Stadium, Fresno (1926): a concrete stadium for about 13,000;
+   Tunavallen, Eskilstuna (1924): about 22,000 on mostly uncovered terraces, only 874 seats under a roof. NOT found: the track surface of any of the three in the 1940s, fences, trees, and the crowds. Those are stand-ins and say so. */
+const COLS = [0x8a8a92, 0x6e6a60, 0x7a6a58, 0x5c626c, 0x9a8a78, 0x4c4c58], SKINS = [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e], HAIRS = [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0xa8a8a4];
+const colonnade = (k, g, back, n, h, sideZ) => { const cm = buildingMat('render', { tint: 0xd8d0bc }); for (let i = 0; i < n; i++) { const x = -((n - 1) * 3.4) / 2 + i * 3.4; k.box(0.7, h, 0.7, x, h / 2, sideZ, cm); } k.box(n * 3.4, 0.5, 1.6, 0, h + 0.25, sideZ, cm); };
+const treesOf = (g, list) => { const trees = []; scatterTrees(g, list, trees); return trees; };
+export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO: 17.5, outside: 0x5a5648, outsideRGB: [112, 100, 70], grass: [112, 124, 62], track: { kind: 'dirt', rgb: [118, 78, 58] }, board: null,
+  stand: { col: 0xeeeadc, steps: 17, rise: 0.55, mainSteps: 19 }, crowd: { cols: COLS, fill: 0.05, caps: 0.5, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 118, endLen: 40,
+  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  extras(g, k, { off, back }) {   /* the colonnade along the top of the long stands (Memorial Stadium: about 200 memorial columns), bare autumn trees outside, and the red-brick field house beside the stadium (a general picture) */
+    for (const sz of [off + 19 * 0.95 + 0.9, -(off + 19 * 0.95 + 0.9)]) colonnade(k, g, back, 31, 5.2, sz);
+    house(g, k, { x: -64, z: -8, w: 26, d: 14, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });
+    return { trees: treesOf(g, [[bareTree, -46, 24, 11, 7], [bareTree, 50, 26, 12, 9], [bareTree, -50, -26, 11, 2], [bareTree, 54, -24, 12, 3], [bareTree, 0, 46, 12, 5]]) };
+  } });
 
-/* 3b. Fresno: a dusty track, palm trees, a hard orange sky and heat */
-export const buildFresno = (root) => ground(root, { outKind: 'drysand', outRGB: [196, 160, 112], trackKind: 'dirt', trackRGB: [182, 104, 66], fieldKind: 'drysand', fieldRGB: [170, 150, 90], fenceCol: 0xe7d9b8, HX: 22, RO: 14, start: [-20, 9],
-  build(g, k) {
-    house(g, k, { x: -8, z: -24, w: 20, d: 7, h: 4.2, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });   /* a low stucco clubhouse */
-    for (let i = 0; i < 4; i++) k.box(2.6, 0.5, 1.2, -6 + i * 4.2, 0.25, 20.5, solid(0xcaa86a));
-  },
-  trees: [[palm, -30, -10, 10, 3], [palm, -30, 12, 9, 5], [palm, 34, -6, 11, 7], [palm, 34, 14, 9.5, 9], [palm, 10, -34, 12, 2], [bush, 20, -20, 1.2, 4]] });
+export const buildFresno = (root) => bowl(root, { seed: 47, HX: 26, RI: 11, RO: 17.5, outside: 0x9a8a62, outsideRGB: [196, 170, 120], grass: [150, 150, 78], track: { kind: 'dirt', rgb: [182, 104, 66] }, board: null,
+  stand: { col: 0xf6efdd, steps: 14, rise: 0.5, mainSteps: 16 }, crowd: { cols: COLS, fill: 0.04, caps: 0.2, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 104, endLen: 34,
+  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  extras(g, k, { off, back }) {   /* a concrete stadium in the dry valley: palms outside the wall, low stucco buildings, a hot orange sky (stand-ins for what the sources do not describe) */
+    house(g, k, { x: 62, z: -14, w: 22, d: 8, h: 4.4, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });
+    return { trees: treesOf(g, [[palm, -44, 22, 11, 3], [palm, -44, -22, 10, 5], [palm, 46, 26, 11, 7], [palm, 50, -28, 9.5, 9], [palm, 0, 48, 12, 2], [palm, -20, -50, 11, 6], [palm, 30, -50, 10, 8]]) };
+  } });
 
-/* 3c. Eskilstuna, Sweden, 22 August 1950: a small ground, a wooden stand, birch trees, a silver-pink evening */
-export const buildEskilstuna = (root) => ground(root, { outKind: 'grass', outRGB: [88, 130, 74], trackKind: 'gravel', trackRGB: [130, 92, 78], fieldKind: 'grass', fieldRGB: [78, 128, 70], fenceCol: 0xb8a88c, HX: 20, RO: 13, start: [-18, 8],
-  build(g, k) {
-    const wood = buildingMat('clapboard', { tint: 0xb35a3c });
-    const st = k.box(18, 3.2, 3, 0, 1.6, -21, wood); st.geometry = worldUV(st.geometry, 2); const roof = k.box(19, 0.25, 4.2, 0, 4.2, -21.4, solid(0x5a4a3a));
-    for (let r = 0; r < 4; r++) k.box(18, 0.3, 0.8, 0, 0.5 + r * 0.55, -19.2 + r * 0.7, solid(0x9a7a50));
-    k.wall(-9, -22.6, 9, -19.4);
-  },
-  trees: [[plainTree, -30, -8, 12, 3], [plainTree, -30, 12, 13, 5], [plainTree, 32, 0, 12, 7], [plainTree, 30, -16, 11, 9], [plainTree, -8, -34, 12, 2]] });
+export const buildEskilstuna = (root) => bowl(root, { seed: 50, HX: 26, RI: 11, RO: 17.5, outside: 0x6a6a58, outsideRGB: [96, 98, 80], grass: [86, 132, 72], track: { kind: 'gravel', rgb: [134, 96, 80] }, board: null,
+  stand: { col: 0xd2ccbc, steps: 7, rise: 0.42, mainSteps: 8 }, crowd: { cols: COLS, fill: 0.5, caps: 0.5, cheer: 0.12, skins: [0xefcfb0, 0xe8c4a2, 0xf1d6bc, 0xe0b896], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0xa8a8a4], }, sideLen: 90, endLen: 30,
+  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  extras(g, k, { off }) {   /* Tunavallen, 1950: low terraces, mostly uncovered; only the main stand has a roof (874 seats); birches round the ground. No towers: those were built in 2002. */
+    const rm = solid(0x5a4a3a, 0.9), zc = off + 8 * 0.95 * 0.5;
+    k.box(56, 0.3, 5.5, 0, 6.4, off + 4.2, rm); for (const x of [-26, -13, 0, 13, 26]) k.box(0.3, 6.2, 0.3, x, 3.1, off + 6.4, rm);
+    return { trees: treesOf(g, [[plainTree, -44, 24, 12, 3], [plainTree, 46, 26, 13, 5], [plainTree, -46, -24, 12, 7], [plainTree, 50, -26, 11, 9], [plainTree, 0, -46, 12, 2], [plainTree, -20, 46, 12, 4]]) };
+  } });
 
 /* ============================ the Olympic village at Kapyla, July 1952 (a general picture): pastel blocks, young trees, many flags ============================ */
 export function buildVillage(root) {
