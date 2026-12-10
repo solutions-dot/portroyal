@@ -25,7 +25,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not. |
 | Every talk | the voices | engine | recorded voices | Narrator and five characters (`docs/games/star-ariel.md`, "Status"). Not an effect. |
 | Every film | the score | engine | `scores/score-<film>.mp3` | Four original beds, "calm, never a tune" (`HANDOFF.md`). |
-| Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:137`. |
+| Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:138`. |
 
 ### Films (the `sounds` lists in `content.js`)
 
