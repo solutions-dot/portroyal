@@ -62,4 +62,20 @@ export function mace() {
   tone(880, 870, 0.9, "sine", 0.02, 0, 0);
   noiseHit(1200, 3, 0.08, 0.12, 0, 0.02);
 }
+/* a saluting gun, far off (the 56-gun salute at the funeral, Gleaner 18 April 1967): the kit's cannon, softened by distance */
+export function gun() {
+  if (!on()) return;
+  if (sfx("cannon", { vol: 0.45, rate: 0.9 })) return;
+  noiseHit(160, 0.6, 1.3, 0.3, 0, 0);
+}
+/* children at play in a school yard: MISSING from the kit (docs/games/sangster/sounds.md). A soft crowd murmur, raised in pitch, stands in */
+export function children() {
+  if (!on()) return;
+  sfx("crowd", { vol: 0.18, rate: 1.35 });
+}
+/* the Last Post on a bugle: MISSING from the kit (docs/games/sangster/sounds.md). Until a recording is found, a soft two-note call in code stands in */
+export function bugle() {
+  if (!on()) return;
+  [[392, 0], [523, 0.7], [659, 1.4], [523, 2.6], [392, 3.4]].forEach(([f, d]) => tone(f, f, 0.9, "triangle", 0.035, 0, d));
+}
 export { typing as type };

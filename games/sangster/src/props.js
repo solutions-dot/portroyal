@@ -138,6 +138,24 @@ export function item(id) {
     g.add(lab);
     return dynamic(g);
   }
+  if (id === "files") {
+    /* 1965: three government files in green covers, tied with tape, the top one stamped */
+    const g = grp(), cover = [0x4f6a4a, 0x5a7452, 0x46603f];
+    for (let i = 0; i < 3; i++) {
+      const f = box(0.25, 0.022, 0.33, solid(cover[i], 0.85), 0.006 * (i - 1), 0.011 + i * 0.022, 0.004 * i, g);
+      f.rotation.y = (i - 1) * 0.04;
+      if (i) f.userData.rests = true;
+    }
+    const tape = box(0.012, 0.004, 0.335, solid(0xd48a8a, 0.8), 0.07, 0.068, 0.008, g);
+    tape.userData.rests = true;
+    const tag = writtenPage("PRIME MINISTER'S OFFICE", { w: 0.15, d: 0.05, seed: 65, rows: 0 });
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.05), new THREE.MeshStandardMaterial({ map: tag, roughness: 0.9 }));
+    lab.rotation.x = -Math.PI / 2;
+    lab.position.set(-0.03, 0.0675, -0.07);
+    lab.userData.rests = true;
+    g.add(lab);
+    return dynamic(g);
+  }
   if (id === "pail") return pail();
   if (id === "letter" || id === "warrant") return letter();
   if (id === "watch") return dynamic(watch(true));

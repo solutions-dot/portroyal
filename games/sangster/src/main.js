@@ -140,6 +140,7 @@ function loadBase(id) {
             throw e;
           }));
 }
+const HAT_PARTS = ["Hat", "TopHat", "Cap", "Bonnet", "Wrap"];   /* each with its band ("HatBand", "CapBand", "TopHatBand") */
 function body(spec) {
   const m = skClone(bases[spec.bodyId || spec.base].scene);
   m.traverse((o) => {
@@ -150,6 +151,13 @@ function body(spec) {
     o.material.forceSinglePass = true;
     if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, light: SKIN_LIGHT, owner: o });   /* owner rule 9: lightened, warm and capped by the engine (engine/skin.js), as Sound System does */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
+    /* a body borrowed from another game (Kendal, Eventide, Melissa) carries every hat it can wear and parts it may not need: spec.hat keeps one
+       (false: none), spec.hide drops parts by material name, spec.tint recolours by material name, as Kendal's own cast does (games/kendal/src/cast.js) */
+    const mn = (o.material.name || "").replace(/\.\d+$/, ""), hatOf = HAT_PARTS.find((h) => mn === h || mn === h + "Band");
+    if (spec.hat !== undefined && hatOf) o.visible = spec.hat === hatOf;
+    if (spec.hide?.includes(mn)) o.visible = false;
+    const tint = spec.tint?.[mn] ?? (mn === "Collar" || mn === "Placket" ? spec.tint?.Shirt : undefined);
+    if (tint !== undefined) { o.material.vertexColors = false; o.material.color.set(tint); o.material.needsUpdate = true; }
   });
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
@@ -213,8 +221,8 @@ async function buildWorld(id, animationsReady) {
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];
-  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base }));   /* on a computer or tablet a story person is the full body, its pieces joined as it is drawn (engine/joinbody.js), as in every other game: so one engine change (the hair, the cloth weave) reaches all sixteen. Phones keep the lighter joined copy. */
-  const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.look + (s.raw ? "" : phone ? "_phone" : "_crowd") }));
+  const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus", "_lo") : CAST[s.cast].base }));   /* on a computer or tablet a story person is the full body, its pieces joined as it is drawn (engine/joinbody.js), as in every other game: so one engine change (the hair, the cloth weave) reaches all sixteen. Phones keep the lighter joined copy. */
+  const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.raw ? s.look : modelVariant(s.look, phone ? "_phone" : "_crowd", "_crowd", "_lo") }));   /* a body borrowed from another game may come with only its "_lo" copy (Kendal, Eventide, Melissa) */
   const bodies = new Set([...specs, ...extras].map((n) => n.bodyId || n.base));
   await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
   Q.life = createAmbient({ walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), keepOff: Q.keepOff, phone, seed: id.length * 91, mood: Q.mood || "calm" });
@@ -463,7 +471,7 @@ async function go(stage, { restore = null, keep = false, hold = false } = {}) {
   Q.enter?.(stage, S);   /* the place's own change for this step (a door open, a fire lit, a rider gone) */
   visuals();
   light(Q);
-  $("place").textContent = CHAPTERS[chapterOf(stage)].caption;
+  $("place").textContent = row.caption || CHAPTERS[chapterOf(stage)].caption;   /* a step may name its own place (chapter 7 ends today) */
   $("stage").setAttribute("aria-label", $("place").textContent + ". Use movement controls to explore.");
   showCount(S.newPages);
   if (row.danger) dangerOn(Q, row.danger, !!restore);
