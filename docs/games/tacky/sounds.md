@@ -89,7 +89,7 @@ Every film also starts with a `begin` chime and the valley film ends on a `sad` 
 
 ## Left out on purpose
 
-- The sentinel's death, the fighting at the fort and at the estates, the burning at Spring Path (heard only as fire), the men in the cages, the hanged old man and Tacky's death: no cry, groan, scream or blow is played or proposed (the game's line, "no blood", and CLAUDE.md rule 8 of the brief). Sound carries weight by what it leaves out: a shot, wind, a quiet.
+- The sentinel's death, the fighting at the fort and at the estates, the burning at Spring Path (heard only as fire), the men in the cages, the hanged old man and Tacky's death: no cry, groan, scream or blow is played or proposed (the game's own line: no blood, no close view of a body). Sound carries weight by what it leaves out: a shot, wind, a quiet.
 - Drums, a conch shell, a night march with torches: in no source read (`looks.md`).
 - Chains and iron (a halter, the iron cages): the `iron` / `clink` cue exists but is not used here, and no source says the cages rang. Do not add it unless the owner asks.
 
