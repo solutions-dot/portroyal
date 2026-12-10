@@ -1,6 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
+import { sfx, sfxHas } from "../../../engine/sfx.js";
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
@@ -587,9 +588,11 @@ function talk(n) {
 /* the sound of each look (engine/lookshot.js plays it as the thing moves): gentle, made in code like the rest of the game's sound */
 const LOOK_SFX = {
   sizzle: () => { noiseHit(5200, 0.4, 1.4, 0.05, 0.1, 0); noiseHit(900, 1.2, 0.3, 0.04, 0.1, 0.5); },   /* the cake turned on the hot clay: a soft hiss */
-  wind: () => { noiseHit(500, 0.3, 2.2, 0.05, -0.2, 0); gullCry?.(); },   /* the wind on the hill, a far bird */
-  bell: () => [0, 0.18, 0.36, 0.7, 0.88].forEach((d) => { tone(2400, 2380, 0.5, "sine", 0.03, 0.1, d); tone(4810, 4800, 0.3, "sine", 0.012, 0.1, d); }),   /* a hawk's bell: ting-ting-ting */
-  page: () => noiseHit(3000, 0.5, 0.4, 0.06, 0, 0.1),
+  wind: () => { if (sfx("wind", { pan: -0.2, delay: 0.1 })) { sfx("gull", { pan: 0.3, vol: 0.5, delay: 1.2 }); return; } noiseHit(500, 0.3, 2.2, 0.05, -0.2, 0); gullCry?.(); },   /* the wind on the hill, a far bird (kit wind, gull) */
+  bell: () => {   /* a hawk's bell: ting-ting-ting (kit bell_small) */
+    if (sfxHas("bell_small")) { [0, 0.18, 0.36, 0.7, 0.88].forEach((d) => sfx("bell_small", { delay: d, vol: 0.7, rate: 1.3 })); return; }
+    [0, 0.18, 0.36, 0.7, 0.88].forEach((d) => { tone(2400, 2380, 0.5, "sine", 0.03, 0.1, d); tone(4810, 4800, 0.3, "sine", 0.012, 0.1, d); });
+  },
   water: () => { noiseHit(1400, 0.8, 1.6, 0.05, 0, 0.1); [0.3, 0.55, 0.8, 1.1].forEach((d) => tone(520 + d * 300, 900 + d * 200, 0.08, "sine", 0.02, 0, d)); },   /* the stream running into the gourd: a rush and a few gulps */
 };
 const _lq = new THREE.Quaternion(),

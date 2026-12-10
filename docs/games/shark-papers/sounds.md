@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/shark-papers/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** 34 moments: engine 8, kit 10, code-made 9, NOT WIRED 4, MISSING 1, stand-in 2. Of the 9 code-made, 3 have a fitting kit sound that is not wired.
+**Coverage:** 34 moments: engine 9, kit 18, code-made 4, NOT WIRED 1, MISSING 1, stand-in 3 (counts approximate, after the 10 December 2026 wiring pass).
 
 This is an all-ages game. Nothing violent is shown or heard: the ship's cannon are never fired, the shark is caught and opened off screen, and no sound is to be added for either.
 
@@ -14,7 +14,7 @@ Places: **deck** (the schooner Ferret in a calm off Jacmel, chapters 1 and 2), *
 |---|---|---|---|---|
 | All three places | your footsteps by ground | engine | `step_wood`, `step_stone` | `stepSound(Q.floor)`: deck "wood" (`places.js:169`), quay "stone" (`686`), court "wood" (`1249`). |
 | All three places | other people's footsteps | engine | `step_dirt` | `engine/crowd-steps.js`: the crew, dockers and court. Always dirt. |
-| Deck, quay, court | people's footsteps on planks and stone | NOT WIRED | `step_wood`, `step_stone` | `createAmbient(...)` at `main.js:225` and `226` has no `footKind`. |
+| Deck, quay, court | people's footsteps on planks and stone | engine | `step_wood`, `step_stone` | Engine fallback (`engine/crowd-steps.js`): walkers use the ground the player last walked on. Nothing to add in the game. |
 | Carries: salt pork, letter sheets, Fitton's box, the shark's papers | pick up, put down | engine | `pickup`, `putdown` | `engine/story.js` carry code and `engine/action-sound.js`. |
 | Deck, quay | the sea; on the deck a very flat calm | engine | `sea_loop`, `wind_breeze` | `Q.beds` sea 0.12, wind 0.015 (`places.js:170`); quay sea 0.09, surf 0.03, wind 0.05 (`687`). |
 | Quay, court | a few people talking and moving | engine | `crowd_walla` | `Q.beds.crowd` 0.05 on the quay, 0.04 in the court. |
@@ -22,29 +22,29 @@ Places: **deck** (the schooner Ferret in a calm off Jacmel, chapters 1 and 2), *
 | Menus, journal | page, goal ping, tap | engine | `page` plus tones | `uiSound`. |
 | Deck, every 5 to 14 s | a ship's creak or a gull | kit | `ship_creak`, `gull` | `places.js:195` to `200`: `shipCreak()` and `gullCry()` play kit clips. |
 | Quay, every 6 to 16 s | a gull, or a small sound from the yard | kit | `gull` | `places.js:917` to `922`: `gullCry()` plays the kit; the other 45 per cent of the time it is a code-made 700 Hz noise tap with no named source. |
-| Quay | workers lifting casks and boxes (PickUp clips) | NOT WIRED | `thud`, `putdown`, `hammer` | No sound code found for the dockers' work clips in `games/shark-papers/src/`. Only add a sound if it is placed near the worker. |
+| Quay | workers lifting casks and boxes (PickUp clips) | NOT WIRED | `thud`, `putdown`, `hammer` | The `work` behaviour has no sound event, and a sound on a timer would not match the clip. Needs an engine hook (see below). |
 | The gig rowing (alongside film) | oars dip and knock in their pins at each stroke | engine | `oar_dip`, `oarlock` | `rowStroke` in `engine/boats.js` plays both at the boat (`places.js:410`, `667`, `907`). The film's `oars` cue also plays, so the strokes double up. |
 | Dawn film, 0.3 s | start chime | code-made | cue `begin` | `content.js:85`. Four soft notes from `cue()`. |
 | Dawn film, 1.3 and 19.5 s | the becalmed schooner's timbers | kit | cue `creak` (`ship_creak`) | `content.js:85`. |
 | Dawn film, 3.8 and 13.5 s | a gull | kit | cue `gull` (`gull`) | `content.js:85`. |
 | Dawn film, 8.5 s | sharks tearing at the dead bullock, far off | kit | cue `splash` (`splash`) | `content.js:85`. Close enough at a distance. |
 | Catch film, 0.5 s | start chime | code-made | cue `begin` | `content.js:95`. |
-| Catch film, 5, 13.6, 20.3 s | the line running and tightening, the shark hoisted, it lands | stand-in | `drum` (cue `drum`) | `content.js:95`. Three drum beats stand for the action; none of it is a drum. |
-| Catch film, 5 to 21 s | line running out over the rail, the shark hauled over the side and laid on deck | NOT WIRED | `ship_creak`, `splash`, `thud`, `wood_fall` | Nothing but the drum cue plays. The kit has the sounds that belong here. |
+| Catch film, 5, 13.6, 20.3 s | the line running and tightening, the shark hoisted, it lands | kit | cues `creak` (`ship_creak`), `splash`, `gavel` (`thud`) | `content.js:95`. The three drum beats are gone. The `gavel` cue is a thud at rate 1.1, used here for the landing on deck: a stand-in. |
+| Catch film, 5 to 21 s | line running out, the shark hauled over and laid on deck | kit | as the row above | Wired through the three cues; no wet slap in the kit (see Missing). |
 | Alongside film, 0.4 s | start chime | code-made | cue `begin` | `content.js:107`. |
 | Alongside film, 4 and 27 s | the schooner's timbers | kit | cue `creak` (`ship_creak`) | `content.js:107`. |
 | Alongside film, 10 s | a gull | kit | cue `gull` (`gull`) | `content.js:107`. |
 | Alongside film, 14, 17, 20, 23 s | Wylie's boat pulling across the calm: oars | kit | cue `oars` (`oar_dip`, `oarlock`) | `content.js:107`. Right for a Navy gig (rowlocks). |
-| Alongside film, 29 s | the boat bumps alongside, oars tossed up | NOT WIRED | `thud`, `oarlock` | The caption says "The boat is alongside". No sound. |
+| Alongside film, 29 s | the boat bumps alongside | kit | cue `gavel` (`thud`) | `content.js:107`. A thud; the oars tossed up have no sound. |
 | Verdict film (court), 0.4 s | a bell | kit | cue `bell` (`bell`) | `content.js:119`. Nothing in the game's doc says a bell sounded in the court; the owner should confirm. |
 | Verdict film, 3.5 and 15 s | papers turned | kit | cue `page` (`page`) | `content.js:119`. |
 | Verdict film, 6.5 s | calm chime | code-made | cue `begin` | `content.js:119`. |
-| Look: ring the ship's bell | two pairs of ding-ding | code-made | kit has `bell_small`, `bell`, not wired | `LOOK_SFX.bell`, `main.js:590`: sine tones. The film cue uses the kit `bell`; the look does not. |
+| Look: ring the ship's bell | two pairs of ding-ding | kit | `bell_small`, `bell` | `LOOK_SFX.bell`, `main.js:592`. |
 | Look: the telescope on the Sparrow | brass tubes drawn out | code-made | none close | `LOOK_SFX.glass`, `main.js:591`: two noise hits. Kit `latch` is not an exact fit. |
 | Look: take hold of the fishing line | the line runs out, then jerks tight | code-made | none close | `LOOK_SFX.line`, `main.js:592`: two noise hits. |
-| Look: the bundle of papers; the two sets of papers in court | paper unfolded | code-made | kit has `paper`, not wired | `LOOK_SFX.paper`, `main.js:593`: three noise hits. Used for three looks. |
-| Look: HMS Abergavenny, flags | a block squeaks, flags shake out | code-made | kit has `cloth`, `creak`, not wired | `LOOK_SFX.flags`, `main.js:594`: four sine chirps and a noise burst. |
-| Look: the Nancy's hatch | canvas drawn back, a creak | stand-in | `ship_creak` (through `shipCreak()`) | `LOOK_SFX.canvas`, `main.js:595`: a noise burst and one kit creak. Kit `cloth` would fit the canvas. |
+| Look: the bundle of papers; the two sets of papers in court | paper unfolded | kit | `paper` | Own `paper` entry removed; engine `LOOK_SOUNDS.paper`. |
+| Look: HMS Abergavenny, flags | a block squeaks, flags shake out | kit | `cloth`, `creak` | `LOOK_SFX.flags`, `main.js:598`. |
+| Look: the Nancy's hatch | canvas drawn back, a creak | kit | `cloth`, `ship_creak` | `LOOK_SFX.canvas`, `main.js:599`. |
 | Court | a clock | MISSING | none | The court room has a clock (`places.js:1418`); it is silent (see Missing). Optional. |
 
 ## Missing sounds (copied to docs/TODO.md)
@@ -67,15 +67,11 @@ Places: **deck** (the schooner Ferret in a calm off Jacmel, chapters 1 and 2), *
 - [x] `node tools/audio/sfx-list.mjs` was read before this sheet was written, on 10 December 2026.
 - [ ] Every film's `sounds` list uses the cue words above (the director calls `sfxCue(what)` first: `director.js:140`, yes; `begin` is a chime).
 - [ ] No new clip was added to the kit by this sheet.
-- [ ] Nobody has listened to any of it: not listened to on a phone or a desktop.
+- [ ] Nobody has listened to any of it: not listened to on a phone or a desktop. The 10 December 2026 wiring pass was built (`node tools/build.mjs shark-papers --dev`) and autoplayed with a clip-counter, which shows the kit clips fire and the page has no errors, not that they sound right.
 
 ## Not wired but the kit has it
 
-- Catch film: replace the three `drum` cues (`content.js:95`) with `splash` when the shark comes over the side, `thud` or `wood_fall` when it lands, `ship_creak` or `creak` for the line and tackle.
-- Alongside film at 29 s: `thud` and `oarlock` for the boat arriving (`content.js:107`).
-- Bell look: `bell_small` or `bell` instead of the sine pairs (`main.js:590`).
-- Papers looks (bundle, false papers, shark's papers): `paper` (`main.js:593`).
-- Flags look: `cloth` (and `creak`) (`main.js:594`). Hatch look: `cloth` with the creak (`main.js:595`).
-- People's steps on planks and stone: `footKind` (`main.js:225`, `226`): `step_wood`, `step_stone`.
-- Quay workers lifting and setting down: `thud`, `putdown`, only if placed at the worker.
-- Oar strokes: the gig's `rowStroke` plays `oar_dip` and `oarlock` and the film cue `oars` plays them again; one of the two could go.
+- Quay workers lifting and setting down: nothing, until an engine hook fires on the `PickUp` clip.
+- Oar strokes: the gig's `rowStroke` and the film cue `oars` still play both and double up; one could go.
+
+Needs an engine change: an ambient `work` sound event (play `thud` or `putdown` near the worker on the lift), and a proper cue word for a heavy thud (the `gavel` cue is used for a shark landing and a boat bumping).

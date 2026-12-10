@@ -357,7 +357,7 @@ const ROAD_X = 16;
 function yard() {
   const Q = base("yard", [-25, -21, 25, 17], [0, 14, Math.PI]);
   Q.floor = "sand";
-  Q.beds = { wind: 0.05, bird: 0.1 };
+  Q.beds = { wind: 0.05, bird: 0.1, fire: 0.03 };
   Q.ridges = "yard";
   Q.light = DUSK;
   Q.view = { pos: [-16, 2.6, 12], look: [2, 1.8, -4] };
@@ -591,7 +591,7 @@ function yard() {
   Q.enter = (stage) => {
     const night = stage >= 57 && stage <= 58, burning = stage >= 59 && stage <= 60;
     Q.light = burning ? BURN : night ? NIGHT : stage >= 70 && stage <= 71 ? GREY : stage >= 72 ? HAZE : stage >= 50 && stage <= 56 ? HAZE : stage >= 20 ? DAY : DUSK;
-    Q.beds = night || burning ? { wind: 0.04, cricket: 0.14 } : { wind: 0.05, bird: 0.1 };
+    Q.beds = night || burning ? { wind: 0.04, cricket: 0.14, fire: burning ? 0.06 : 0.03 } : { wind: 0.05, bird: 0.1, fire: 0.03 };
     shut(stage >= 15 ? 1 : 0);
     town.visible = burn.visible = burning;
     burnGlow.intensity = burning ? 4000 : 0;
@@ -646,7 +646,7 @@ function earthBank(x0, z0, x1, z1, h = 1.25) {
 function shore() {
   const Q = base("shore", [-18, -30, 14, 10], [-6, -10.5, Math.PI / 2]);
   Q.floor = "sand";
-  Q.beds = { sea: 0.12, wind: 0.04 };
+  Q.beds = { sea: 0.12, wind: 0.04, river: 0.12 };
   Q.ridges = "shore";
   Q.light = NIGHT;
   Q.view = { pos: [-14, 3.4, -8], look: [4, 1.2, 0] };
@@ -843,7 +843,7 @@ function shore() {
   Q.enter = (stage) => {
     const night = stage >= 8 && stage <= 9, fire = stage >= 44 && stage <= 45, dawn = stage === 32 || stage === 33;
     Q.light = night ? NIGHT : fire ? NIGHT : dawn ? DAWN : stage >= 40 && stage <= 43 ? DUSK : stage === 34 ? HAZE : DAY;
-    Q.beds = night || fire ? { sea: 0.1, wind: 0.04, cricket: 0.14 } : { sea: 0.12, wind: 0.04, bird: 0.06 };
+    Q.beds = night || fire ? { sea: 0.1, wind: 0.04, cricket: 0.14, river: 0.1, fire: fire ? 0.05 : 0 } : { sea: 0.12, wind: 0.04, bird: 0.06, river: 0.12 };
     Q.fireOn = fire || (stage >= 40 && stage <= 43);
     setSlump(stage >= 34 ? 1 : 0);
     boats.visible = false;
@@ -864,7 +864,7 @@ function shore() {
 function hill() {
   const Q = base("hill", [-14, -12, 14, 9], [0, 7, Math.PI]);
   Q.floor = "grass";
-  Q.beds = { wind: 0.12, bird: 0.06 };
+  Q.beds = { wind: 0.12, bird: 0.06, fire: 0.02 };
   Q.ridges = "hill";
   Q.light = DAY;
   Q.view = { pos: [-12, 3.4, 8], look: [4, 1.2, -2] };
@@ -1074,7 +1074,7 @@ function hill() {
     const glassTime = stage >= 22 && stage <= 25;
     stageNow = stage;
     Q.light = stage >= 77 ? DAY : stage >= 23 && stage <= 25 ? HAZE : DAY;
-    Q.beds = { wind: 0.12, bird: stage >= 77 ? 0.14 : 0.04 };
+    Q.beds = { wind: 0.12, bird: stage >= 77 ? 0.14 : 0.04, fire: 0.02 };
     fleet.visible = glassTime;
     if (stage === 22) { fleetU.v = 0; setFleet(0); }
     if (stage >= 24 && stage <= 25) { fleetU.v = 1; setFleet(1); }

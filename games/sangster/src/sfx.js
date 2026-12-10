@@ -43,6 +43,7 @@ export function cheer() {
 /* members saying "hear, hear" and knocking on their desks */
 export function hear() {
   if (!on()) return;
+  if (sfx("crowd", { vol: 0.25, rate: 0.7 })) { for (let i = 0; i < 6; i++) sfx("thud", { vol: 0.35, rate: 1.4, pan: ((i % 4) - 1.5) * 0.25, delay: 0.4 + i * 0.26 }); return; }   /* a low murmur and knuckles on desks (kit) */
   noiseHit(320, 0.8, 0.9, 0.12, -0.2, 0);
   noiseHit(360, 0.8, 0.9, 0.1, 0.2, 0.35);
   for (let i = 0; i < 12; i++) noiseHit(500, 2.5, 0.06, 0.12, ((i % 4) - 1.5) * 0.25, 0.2 + i * 0.13);
@@ -50,6 +51,7 @@ export function hear() {
 /* the mace laid on its brackets: a soft metal knock */
 export function mace() {
   if (!on()) return;
+  if (sfx("clink", { vol: 0.7, rate: 0.8 })) { sfx("thud", { vol: 0.3, rate: 1.3, delay: 0.08 }); return; }   /* silver on brackets (kit) */
   tone(880, 870, 0.9, "sine", 0.02, 0, 0);
   noiseHit(1200, 3, 0.08, 0.12, 0, 0.02);
 }

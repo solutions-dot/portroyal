@@ -900,10 +900,10 @@ export const PLACE_BEDS = {
   apron: { wind: 0.08, crowd: 0.07 },
   gallery: { wind: 0.09, crowd: 0.08 },
   newlook: { wind: 0.08, crowd: 0.06 },
-  cockpit: { room: 0.12, wind: 0.06 },
-  cabin: { room: 0.14, wind: 0.03 },
-  home: { room: 0.06 },
-  lastflight: { room: 0.14, wind: 0.03 },
+  cockpit: { room: 0.12, wind: 0.06, jet: 0.12 },
+  cabin: { room: 0.14, wind: 0.03, jet: 0.12, murmur: 0.12 },
+  home: { room: 0.06, cricket: 0.08, dog: 0.1 },
+  lastflight: { room: 0.14, wind: 0.03, jet: 0.12, murmur: 0.1 },
   arrival: { wind: 0.08, crowd: 0.05 },
 };
 const builders = { apron, gallery, cockpit, cabin, newlook, home, lastflight, arrival };

@@ -52,6 +52,7 @@ import {
 import { snapMeshes } from "../../../engine/audit.js";
 import { createLookShot } from "../../../engine/lookshot.js";   /* looking at a thing is a close-up action (owner rule 13) */
 import { lookSound } from "../../../engine/look-sounds.js";
+import { sfx } from "../../../engine/sfx.js"; /* the kit: hens, a rooster, tools at the garage and the gate (10 December 2026) */
 import { makeSky, G, cv } from "./gfx.js";
 import { buildPlace, mergePlace, PLACE_IDS } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
@@ -1352,15 +1353,15 @@ const BEDS = {
   harbour48: { sea: 0.1, surf: 0.05, crowd: 0.09, wind: 0.03, gull: 0.25 },
   tilbury48: { sea: 0.08, surf: 0.04, crowd: 0.08, wind: 0.05, gull: 0.15 },
   deck48: { sea: 0.16, wind: 0.1, creak: 0.12 },
-  yard48: { wind: 0.05, crowd: 0.04, bird: 0.2 },
-  yard62: { wind: 0.05, crowd: 0.04, traffic: 0.02, bird: 0.2 },
+  yard48: { wind: 0.05, crowd: 0.04, bird: 0.2, hen: 0.12, rooster: 0.04 },
+  yard62: { wind: 0.05, crowd: 0.04, traffic: 0.02, bird: 0.2, hen: 0.12, rooster: 0.04 },
   brixton48: { crowd: 0.08, wind: 0.04, traffic: 0.05 },
   brixton62: { crowd: 0.09, wind: 0.03, traffic: 0.07 },
   home18: { room: 0.07, crowd: 0.02, traffic: 0.02 },
   centre18: { room: 0.07, crowd: 0.05 },
 }; /* 22 November 2026: the yards and the 2018 rooms sat at 0.025 to 0.06, under the shared range (engine/audio.js BED_RANGE); Brixton has its far traffic. No place here is at night. */
 if (__DEV__ && new URLSearchParams(location.search).get("test") === "beds") bedTest(Object.fromEntries(Object.entries(BEDS).map(([k, B]) => [k, { ...B, once: B.gull || B.bird || B.creak }]))); /* ?test=beds */
-let bedT = 0;
+let bedT = 0, lastStage = 0, toolT = 4;
 function audioTick(Q, dt) {
   if (!AU.ctx || !AU.on || AU.ctx.state !== "running" || (bedT += dt) < 0.1) return;
   const B = BEDS[Q.id] || {},
@@ -1369,7 +1370,11 @@ function audioTick(Q, dt) {
   bedT = 0;
   mixBeds(B, { duck: k < 1, tc: 0.8 });
   if (B.gull && Math.random() < B.gull * t * 0.5) gullCry();
-  if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
+  if (B.bird && Math.random() < B.bird * t * 0.6) { if (!sfx("birds_day", { vol: 0.5, pan: Math.random() * 1.2 - 0.6 })) chirp(); } /* a recorded bird call (kit), else the code-made chirp */
+  if (B.hen && Math.random() < B.hen * t * 0.5) sfx("hens", { vol: 0.6, pan: Math.random() * 1.2 - 0.6, far: 0.3 }); /* the hens in the yard (places.js S.hen) */
+  if (B.rooster && Math.random() < B.rooster * t * 0.5) sfx("rooster", { vol: 0.5, pan: Math.random() * 1.2 - 0.6, far: 0.5 });
+  if (Q.id === "brixton62" && Math.hypot(S.x + 6.4, S.z + 4.4) < 22 && (toolT -= t) <= 0) { toolT = 3 + Math.random() * 4; sfx(Math.random() < 0.6 ? "tool" : "clink", { at: { x: -6.4, y: 1, z: -5.4 }, range: 24 }); } /* Samuel at work in the garage (places.js garage and his work clips) */
+  if (S.stage !== lastStage) { if (lastStage === 75 && S.stage === 76) sfx("gate", { vol: 0.8 }); lastStage = S.stage; } /* the front gate at Iris's house, after the walk there */
   if (B.creak && Math.random() < B.creak * t * 0.4) shipCreak();
 }
 function frame(now) {

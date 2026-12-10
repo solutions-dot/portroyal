@@ -32,12 +32,14 @@ export function rattle(pan = 0, calm = false) { if (ok() && sfx('burst', { pan, 
 export function ring(calm = false) { if (!ok()) return; tone(3300, 3100, 2.6, 'sine', (calm ? 0.01 : 0.03), 0, 0); }
 
 /* a footstep on the road: a dull tap, louder for those nearer */
-export function step(pan = 0, vol = 0.1, calm = false) { if (!ok()) return; hit(230 + Math.random() * 60, 0.9, 0.07, vol * (calm ? 0.4 : 1), pan, 0, 0.1); }
+export function step(pan = 0, vol = 0.1, calm = false) { if (!ok()) return; if (sfx('step_gravel', { pan, vol: Math.min(1, vol * 5) * (calm ? 0.4 : 1) })) return;   /* a recorded boot on a road (kit, 10 December 2026), the dull tap is the fallback */
+  hit(230 + Math.random() * 60, 0.9, 0.07, vol * (calm ? 0.4 : 1), pan, 0, 0.1); }
 /* the street before the shooting: a breeze, far-off city, now and then a bird and a dog (all made in code). Call ambience(on, calm) at the start and end of the scene. */
 let birdT = 0, dogT = 0;
 export function ambience(on, calm = false) {
   if (!AU.ctx || !AU.ch) return; setG(AU.ch.wind, on ? (calm ? 0.04 : 0.09) : 0, 1.2); setG(AU.ch.crowd, on ? 0.025 : 0, 1.5);
 }
-export function bark(pan = 0.5, calm = false) { if (!ok()) return; const v = calm ? 0.04 : 0.1; tone(420, 260, 0.13, 'sawtooth', v, pan); tone(380, 220, 0.12, 'sawtooth', v * 0.8, pan, 0.19); hit(900, 1.2, 0.1, v * 0.6, pan, 0, 0.5); }
+export function bark(pan = 0.5, calm = false) { if (!ok()) return; if (sfx('dog_bark', { pan, far: 0.35, vol: calm ? 0.3 : 0.7 })) return;   /* the kit's dog, the saw-tone bark is the fallback */
+  const v = calm ? 0.04 : 0.1; tone(420, 260, 0.13, 'sawtooth', v, pan); tone(380, 220, 0.12, 'sawtooth', v * 0.8, pan, 0.19); hit(900, 1.2, 0.1, v * 0.6, pan, 0, 0.5); }
 /* called every frame by the scene while it is quiet (before contact): returns nothing; sounds are spaced at random */
 export function quietLife(dt, calm = false) { birdT -= dt; dogT -= dt; if (birdT <= 0) { birdT = 1.5 + Math.random() * 2.5; if (ok()) chirp(); } if (dogT <= 0) { dogT = 6 + Math.random() * 6; bark(Math.random() * 1.6 - 0.8, calm); } }

@@ -18,6 +18,7 @@ import { walkRoute } from '../../../engine/placement.js';
 import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
+import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
@@ -332,6 +333,14 @@ function placeRace(id, K) {
 function hideRunners() { RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
+let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
+function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; }
+function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the track at a running pace, and any fx the shot lists (a starter's pistol, a crowd) */
+  stopFilmFx();
+  if (F.foot) filmFx.push(setInterval(() => sfx(F.foot, { vol: 0.28 + Math.random() * 0.1, pan: Math.random() * 0.8 - 0.4, jitter: 0.12 }), 330));
+  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => sfx(name, o || {}), t * 1000));
+  filmFx.push(setTimeout(stopFilmFx, dur * 1000));
+}
 async function playFilm(id) {
   const F = FILMS[id]; busy = true; makeRunners();
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
@@ -339,9 +348,10 @@ async function playFilm(id) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
     const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
     const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
+    shotSounds(F, sh, dur);
     await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
   }
-  hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+  stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
 $('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
@@ -541,7 +551,7 @@ function frame(t) {
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(place === 'wembley' || place === 'harriers' ? 'water' : 'sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(place === 'wembley' || place === 'harriers' ? 'gravel' : 'sand'); }
     }
   }
   nearP = null; let nd = 2.6;

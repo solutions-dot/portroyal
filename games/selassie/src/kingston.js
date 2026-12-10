@@ -12,6 +12,7 @@
      Q.carryTo        tasks whose button reads "Place ..." while carrying
    api = { S, Q, hold(id), place([x, y, z]), give(personId), notice(text), sound(name) } from main.js. */
 import * as THREE from "three";
+import { sfx } from "../../../engine/sfx.js"; /* the kit's recorded sounds */
 import { hillRange } from "../../../engine/hills.js";
 import { createSea, gulls } from "../../../engine/sea.js";
 import { steamer, schooner, dugOut } from "../../../engine/boats.js";
@@ -223,6 +224,8 @@ export function downtown(K) {
       api.notice("The flags are in the cart.");
     },
     gleaner(api) {
+      sfx("coins", { vol: 0.6 });
+      sfx("paper", { vol: 0.7, delay: 0.25 }); /* a coin across, the paper taken */
       api.hold("gleaner");
       api.notice("Take the paper to Grandma at the Parade.");
     },
@@ -374,6 +377,9 @@ export function parade(K) {
   Q.leadPath = Q.lead.path;
   Q.act = {
     bus(api) {
+      sfx("step_wood", { vol: 0.8 });
+      sfx("step_wood", { vol: 0.8, delay: 0.3 });
+      sfx("door_open", { vol: 0.6, delay: 0.5 }); /* up the steps and in at the bus door */
       api.sound("goal");
     },
   };

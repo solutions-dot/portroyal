@@ -185,7 +185,7 @@ function wallClock(r = 0.17) {
 function ministry() {
   const X0 = -5.6, X1 = 5.6, Z0 = -5.4, Z1 = 4.4, H = 3.2, T = 0.3;
   const Q = base("ministry", [X0 + 0.4, Z0 + 0.4, X1 - 0.4, Z1 - 0.4], [-1.6, 3.4, 0]);
-  Q.floor = "tile";
+  Q.floor = "stone";   /* tiles: the kit has stone steps, no "tile" sound */
   Q.indoor = true;
   Q.beds = { room: 0.06, crowd: 0.02 };
   Q.light = { top: 0x9ab8c8, hor: 0xece4cc, fog: [0xdcd8c8, 40, 200], sun: [0xfff2d8, 1.3, 10, 30, 10], hemi: [0xfffaf0, 0x9a927e, 2.6], fill: 1.5 };
@@ -555,7 +555,7 @@ function gordon() {
 function blackriver() {
   const Q = base("blackriver", [-22, -14, 22, 20], [8, 12, Math.PI * 0.8]);
   Q.floor = "dirt";
-  Q.beds = { crowd: 0.06, wind: 0.04 };
+  Q.beds = { crowd: 0.06, wind: 0.04, sea: 0.04, bird: 0.04, market: 0.08 };   /* sea_loop, birds_day and the market women (crowd_market) are recorded kit loops */
   Q.light = { top: 0x4f9ed6, hor: 0xeaeee4, fog: [0xdce6e4, 120, 760], sun: [0xfff2d0, 2.6, -30, 60, 30], hemi: [0xffffff, 0x8a9a80, 2.5] };
   Q.view = { pos: [14, 7, 18], look: [0, 2.5, -4] };
   /* where it stands: Black River lies on the south coast at the mouth of its river, the sea along the town's south side and the low hills of

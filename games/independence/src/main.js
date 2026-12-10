@@ -10,7 +10,7 @@ import { hudTidy } from '../../../engine/hud.js';
    CLAUDE.md rule 8 other than ?test=audit and ?test=flow. */
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, hornFar, AU } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, bedLoop, chirp, dogFar, hornFar, AU } from '../../../engine/audio.js';
 import { model, onLoadFail, queued } from '../../../engine/loader.js';
 import { laterClips } from '../../../engine/laterclips.js';   /* the clips only chapters 4 to 8 play (engine/laterclips.js) */
 import { registerActivities, openActivities, hasActivities } from '../../../engine/activities.js';   /* the optional quizzes, off the story (owner, 5 December 2026) */
@@ -23,6 +23,7 @@ import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engin
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
+import { sfx } from '../../../engine/sfx.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
@@ -323,12 +324,21 @@ const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
 /* ---------- the looks: a close-up action with bars, sound and short story lines (engine/lookshot.js, rule 13) ---------- */
 const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
+/* look sounds this game adds on the kit (names not in engine/look-sounds.js): a loop under a look fades in and out through the engine's bedLoop */
+const underLoop = (key, name, gain, secs) => { bedLoop(key, name, gain, 0.6); setTimeout(() => bedLoop(key, name, 0, 0.8), secs * 1000); };
+const OWN = {
+  murmur: () => { lookSound('wind'); underLoop('ind-murmur', 'crowd_murmur', 0.5, 7); },   /* Grandma's 1938 street: a murmur of working people and wind, nothing loud */
+  schoolbell: () => { [0, 0.45, 0.9, 1.35].forEach((d) => sfx('bell_small', { delay: d, vol: 0.9 })); },   /* a school hand bell */
+  coins: () => { sfx('coins', { vol: 1 }); sfx('coins', { delay: 1.2, vol: 0.8, rate: 0.95 }); },   /* a note and coins laid on the sill */
+  bonfire: () => { lookSound('fire'); underLoop('ind-bonfire', 'fire_loop', 0.5, 11); },
+  fightwin: () => { setTimeout(() => lookSound('cheer'), 10600); },   /* the yard erupts when Bunny Grant wins (the fourth line), not at the start */
+};
 const LS = createLookShot({
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
   speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
-  sound: (n) => lookSound(n), quick: () => AUTO, reduced: false, home: homeEye,
+  sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
 let singing = false;
@@ -647,8 +657,9 @@ async function devTests() {
 
 /* ---------- sound with a place (engine/audio.js beds and one-shots) ---------- */
 let nextSound = 4, bedT = 0;
+const FLOOR = { town: 'stone', stadium: 'stone', school: 'grass', school27: 'grass' };   /* pavement and the track, the school yard grass; the lane and the yards stay earth */
 function ambientSound(now, dt) {
-  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { wind: 0.1, traffic: 0.06, crowd: 0.03 }; if (lightMode === 'dusk' || lightMode === 'night' || lightMode === 'dark') { b.cricket = 0.3; b.traffic = 0.03; } if (place === 'stadium') b.crowd = lightMode === 'dark' ? 0.02 : 0.22; mixBeds(b, { }); }
+  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { wind: 0.1, traffic: 0.06, crowd: 0.03 }; if (lightMode === 'dusk' || lightMode === 'night' || lightMode === 'dark') { b.cricket = 0.3; b.traffic = 0.03; } if (place === 'stadium') b.crowd = lightMode === 'dark' ? 0.02 : 0.22; mixBeds(b, { }); const day = lightMode !== 'dusk' && lightMode !== 'night' && lightMode !== 'dark'; bedLoop('ind-market', 'crowd_market', place === 'town' && day ? 0.3 : 0, 1.2); }
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
   if (lightMode !== 'dusk' && lightMode !== 'night' && lightMode !== 'dark' && r < 0.45) chirp(); else if (r < 0.65) dogFar(); else if (r < 0.8) hornFar();
@@ -668,7 +679,7 @@ function frame(t) {
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
     }
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */

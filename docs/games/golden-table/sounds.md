@@ -4,7 +4,7 @@ Written on 10 December 2026 from the code (`games/golden-table/src/`), the doc (
 Nobody has listened to any of it. This is a **Mature 13+ Folklore** story ("Bodies, no wounds"): the guard's death and the pull on the Rio Cobre are never shown, so no sound of a person hurt is played or proposed.
 A sound is called covered only where the code or cue that plays it was read. Line numbers are in `games/golden-table/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 14, kit 7, code-made 6, NOT WIRED 14, MISSING 6, stand-in 4. A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 14, kit 20, code-made 3, NOT WIRED 2, MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -21,7 +21,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | Farm, the pair of oxen in the pen | a low now and then | engine | `cow` (rate 0.72 for bulls) | `bull()` from `engine/beasts.js`; the call plays every 25 to 85 s while the camera is within 25 m (`engine/beasts.js:125`). |
 | Bank (the tale), 24 oxen | calls, hoof falls as they are dragged back | engine | `cow`, `hoofstep` | Twenty-four bulls each call on their own timer. This could be a chorus. **Listen first**: if it is too much, the beasts need a per-scene quiet switch in the engine (rule 10). |
 | River pool, farm, hole, bank | a breeze | engine | `wind_breeze` under the code-made wind bed | `Q.beds.wind` 0.03 to 0.05 (`places.js:260`, `506`, `580`, `710`). `audioTick` drives it (`main.js:1011-1015`). |
-| River pool and bank | "the sea" at a river | engine, **wrong sound** | `sea_loop` under the code-made sea bed | `Q.beds.sea = 0.03` at `places.js:260` and `710`. The sea bed plays the recorded waves loop (`engine/audio.js:144`) at about 0.45 times the level, so a gorge pool inland has a quiet surf under it. It is the nearest bed, not the right one. **NOT WIRED (kit has `river_loop`, `stream`)**. |
+| River pool and bank | "the sea" at a river | **kit** | `river_loop` | Wired: the sea bed is taken off the pool and the bank, and `Q.beds.river` (0.12 pool, 0.1 bank; `places.js:260`, `710`) drives a `bedLoop` in `audioTick` (`main.js:1018`). |
 | Library | the room tone | code-made | brown noise at 0.06 | `Q.beds.room` (`places.js:935`). |
 | Journal, goals, card taps | page turn, chimes, taps | engine | `page` and code-made tones | `uiSound` calls in `main.js` and `ui.js`. |
 | All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not; the cottage and shed doors never open. |
@@ -35,28 +35,28 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
-| `noon`, the pool, "The river slows. The birds stop." | a gull at 6 s, then a bell at 18 s | kit, **wrong cue** | `gull` 6 s; `bell` 18 s (`content.js:127`) | The caption at 6 s says the birds stop, and the cue plays a **gull** there. A gull is also wrong for an inland gorge pool on the Rio Cobre. Better: no bird at all at 6 s (let the bird bed `chirp()` stop) and **NOT WIRED (kit has `river_loop`, `stream`)** for the still pool. The bell at 18 s ("A table of gold? Or only the sun?") is a made-up chime for the glint, not a sound from the tale (Beckwith has none). Owner's call. |
-| `hole`, the Lucea tale | the table sinking into the water, a bell, a page | kit | `splash` 13 s; `bell` 20 s; `page` 25 s (`content.js:138`) | `splash` fits "They sank it in the water". `bell` at 20 s is at "A man was left to guard it. His ghost keeps watch still": a ghost's chime, not a source. `page` plays `uiSound('page')` (the journal chime). A rope lowering a table from a tripod of poles: **NOT WIRED (kit has `creak`, `ship_creak`)** for the rope and poles; an optional `splash` is already there. The guard's death is not shown, and nothing is heard of it. |
-| `rise`, the Rio Cobre tale | the chain made ready, the noon bell, the table rising, then sinking | kit | `iron` 12.5 s; `bell` 19 and 24 s; `splash` 33 s; `gull` 37 s (`content.js:149`) | `iron` is the kit `clink`: good for "A chain with iron hooks". The visual timeline is: chain tightens at 12.5 to 15 s, noon at 19 to 23 s, table up at 24 to 27.5 s, sinks at 33 to 36.5 s, oxen dragged back at 33 to 37 s (`places.js:859-870`), so the cues line up. Two bells (19, 24 s) are a design choice, not a source. `gull` at 37 s ("The river is calm") is wrong for an inland river (see `noon`). **NOT WIRED (kit has `clink`, `hoofstep`, `cow`)** for the chain running out and the oxen dragged back at 33 to 37 s: the pull has no sound of its own. |
-| `end`, noon again | a gull, a bell | kit | `gull` 6 s; `bell` 12 s (`content.js:160`) | Same fault as `noon`: the caption "The river slows" with a gull cue. |
+| `noon`, the pool, "The river slows. The birds stop." | a gull at 6 s, then a bell at 18 s | kit | `stream` 6 s; `bell` 18 s (`content.js:127`) | Wired: the gull is replaced by `stream` (`river_loop` burst at 0.45, `director.js:LOCAL_CUES`) for the still pool. The bird bed `chirp()` is not stopped at noon (a mix move, not done). The bell at 18 s ("A table of gold? Or only the sun?") is a made-up chime for the glint, not a sound from the tale (Beckwith has none). Owner's call. |
+| `hole`, the Lucea tale | the table sinking into the water, a bell, a page | kit | `creak` 9 s and 11.5 s; `splash` 13 s; `bell` 20 s; `page` 25 s (`content.js:138`) | `splash` fits "They sank it in the water". `bell` at 20 s is at "A man was left to guard it. His ghost keeps watch still": a ghost's chime, not a source. `page` plays `uiSound('page')` (the journal chime). Wired: two `creak` cues (kit `ship_creak`) for the rope and poles. The guard's death is not shown, and nothing is heard of it. |
+| `rise`, the Rio Cobre tale | the chain made ready, the noon bell, the table rising, then sinking | kit | `iron` 12.5 s; `bell` 19 and 24 s; `splash` 33 s; `oxen` 33.5 s (`content.js:149`) | `iron` is the kit `clink`: good for "A chain with iron hooks". The visual timeline is: chain tightens at 12.5 to 15 s, noon at 19 to 23 s, table up at 24 to 27.5 s, sinks at 33 to 36.5 s, oxen dragged back at 33 to 37 s (`places.js:859-870`), so the cues line up. Two bells (19, 24 s) are a design choice, not a source. Wired: the `gull` at 37 s is taken out (wrong for an inland river), and `oxen` at 33.5 s plays the engine's look sound (cow, clink, cow, hoofstep) for the oxen dragged back. No cry. |
+| `end`, noon again | a gull, a bell | kit | `stream` 6 s; `bell` 12 s (`content.js:160`) | Wired: same fix as `noon`. |
 
 ### Places, play and looks
 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | River pool and farm and bank, by day | small birds | code-made | `chirp()` | `Q.beds.bird` 0.12 to 0.16 (`places.js:260`, `506`, `710`) drives `chirp()` at `main.js:1016`. The kit has no bird. See Missing. |
-| River pool, the water itself (a gorge pool, a washing rock, the boat drawn up) | a quiet running river, small ripples | **NOT WIRED (kit has `river_loop`, `stream`)** | `river_loop` | Nothing plays for the water except the sea layer (above). |
+| River pool, the water itself (a gorge pool, a washing rock, the boat drawn up) | a quiet running river, small ripples | **kit** | `river_loop` | Wired as the river bed (see above). |
 | River pool and bank, the still noon | a held silence: beds duck to nearly nothing as noon comes | MISSING (a mix move, not a clip) | none | The story is "the river goes still". No code drops the beds at noon (`places.js` `noonK` only changes light and rings). A bed switch in the scene's own tick could do it with the existing `Q.beds`. |
-| Farm, the five hens | clucks | MISSING | none | `hen()` from `engine/animals.js` has no sound. The kit has no hen. See Missing. |
+| Farm, the five hens | clucks | **kit** | `hens` | Wired: `Q.beds.hens` 0.04 on the farm (`places.js:506`) plays the kit `hens` clip about every 25 s (`main.js:1019`). The clip is not placed at the hens. |
 | Farm, the cart, the pen gate, the trough | wood and iron | NOT WIRED (kit has `gate`, `creak`) | `gate` | Only if something moves. Nothing swings. |
-| Hole, Miss Pearl's fire | a fire crackling | code-made | `crackle()` | `Q.beds.fire = 0.06` (`places.js:580`) drives `crackle()` at `main.js:1017`. **NOT WIRED (kit has `fire_loop`, `fire`)**: the recorded fire. |
-| Hole at night: night birds and frogs | an owl, then quiet | code-made | two sine tones | `Q.beds.owl = 0.2` (`places.js:580`; `main.js:1018-1021`). No crickets and no frogs: the cricket channel is never set here at all (the scene sets no `cricket` bed). The kit has no insects. See Missing. |
-| Hole, the lantern, the fireflies, the bubbles rising in the blue water | a few bubbles | **NOT WIRED (kit has `bubble`, `plop`)** | `bubble` | The look `hole` (`steps.js:73`) asks for the sound `river`, and the game's own `LOOK_SFX` has no `river` entry, so the look is silent. The bubbles (`table.js` `motes`) are visual only. |
-| Look: the still pool (ch. 1), the flat rock (ch. 1), the blue hole (ch. 3), the water before noon (ch. 4), the river after (ch. 4) | water, still then rippling | **silent today** | none | `steps.js:69-70`, `73`, `75-76` ask for the sound `river`; `LOOK_SFX` (`main.js:592-599`) has `bell, glass, line, paper, flags, canvas` only. **NOT WIRED (kit has `river_loop`, `stream`, `splash`, `plop`)**. The engine's own look sound `river` (`engine/look-sounds.js:41`, "Golden Table") does exactly this; the game does not call it. |
-| Look: the yoke (ch. 2) | a heavy bar of wood lifted and turned | **silent today** | none | `steps.js:71` asks for `wood`; no entry in `LOOK_SFX`. **NOT WIRED (kit has `putdown`, `thud`, `wood_fall`)**; the engine's `wood` look sound (`look-sounds.js:18`) uses `putdown`. |
-| Look: the chain and hooks (ch. 2) | a chain swung, iron on iron | **silent today** | none | `steps.js:72` asks for `iron`; no entry. **NOT WIRED (kit has `clink`, `metal_slam`)**. The engine has no `iron` look name, only `clink`. |
-| Look: count the oxen (ch. 4) | oxen lowing, a chain | **silent today** | none | `steps.js:74` asks for `oxen`; no entry. **NOT WIRED (kit has `cow`, `clink`, `hoofstep`)**: the engine's `oxen` look sound (`look-sounds.js:42`) is exactly that. |
-| Look: the page, the map, the cutting (ch. 5) | a page turned, paper | code-made | `LOOK_SFX.paper` (`main.js:596`) | Three noise taps. **NOT WIRED (kit has `paper`, `page`, `bookopen`)**. The map's four pins popping on: **NOT WIRED (kit has `plop`)**, optional. |
+| Hole, Miss Pearl's fire | a fire crackling | **kit** | `fire_loop` | `Q.beds.fire = 0.06` (`places.js:580`) already plays the recorded `fire_loop` through `placeBeds`; the code-made `crackle()` stays on top. |
+| Hole at night: night birds and frogs | an owl, then quiet | code-made | two sine tones | `Q.beds.owl = 0.2` (`places.js:580`; `main.js:1018-1021`). No `cricket` bed is set for the hole. The kit now has `jungle_night` (cue `nightbirds`), not wired: a warm night with insects and frogs, owner's call. |
+| Hole, the lantern, the fireflies, the bubbles rising in the blue water | a few bubbles | **kit** | engine `LOOK_SOUNDS.river` | The look `hole` asks for `river`; the game falls back to the engine's kit `river` (stream, splash, plop; `main.js:620`). The sheet's "silent" note was out of date. |
+| Look: the still pool (ch. 1), the flat rock (ch. 1), the blue hole (ch. 3), the water before noon (ch. 4), the river after (ch. 4) | water, still then rippling | **kit** | engine `LOOK_SOUNDS.river` | Plays through the fallback (see above). |
+| Look: the yoke (ch. 2) | a heavy bar of wood lifted and turned | **kit** | engine `LOOK_SOUNDS.wood` | Two `putdown` through the fallback. |
+| Look: the chain and hooks (ch. 2) | a chain swung, iron on iron | **kit** | engine `LOOK_SOUNDS.iron` | Two low `clink` through the fallback. |
+| Look: count the oxen (ch. 4) | oxen lowing, a chain | **kit** | engine `LOOK_SOUNDS.oxen` | Cow, clink, cow, hoofstep through the fallback. |
+| Look: the page, the map, the cutting (ch. 5) | a page turned, paper | **kit** | engine `LOOK_SOUNDS.paper` | The game's own entry is removed. The map's four pins popping on (`plop`): optional, left. |
 | Library, the turning ceiling fan | a slow fan hum and click | MISSING | none | The fan is built and turns (`places.js`, library). See Missing. |
 | Library, the librarian and the room | a hush, a chair, a page | engine (room bed) | `page` | Room tone 0.06 only. |
 | Danger or shout | none | n/a | none | No danger step. `gunshot()` at `main.js:903` is a left-over from the shell. |
@@ -85,16 +85,16 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 
 ## Not wired but the kit has it
 
-- Five looks are **silent today** because the game's own `LOOK_SFX` (`main.js:592-599`) has no entry for the names the looks ask for: `river` (the pool, the flat rock, the blue hole, the water before noon, the river after), `wood` (the yoke), `iron` (the chain), `oxen` (counting). Kit has `river_loop`, `stream`, `splash`, `plop`, `putdown`, `thud`, `clink`, `metal_slam`, `cow`, `hoofstep`. The engine's `lookSound` (`engine/look-sounds.js`) already has `river`, `wood` and `oxen`; Garvey, Helsinki, Independence and Mr Brown use it and this game does not.
-- `noon` and `end` films: the gull cue at 6 s (and `rise` at 37 s): replace with nothing, or the river.
-- The pool, the farm and the bank: `river_loop` or `stream`, instead of the sea layer.
-- The hole's fire: `fire_loop` instead of the code-made `crackle()`; the bubbles: `bubble`.
-- The rise film, 33 to 37 s: `clink`, `hoofstep`, `cow` for the chain running out and the oxen dragged back.
-- The look paper (page, map, cutting): `paper`, `page`, `bookopen`.
+- The hole at night: `jungle_night` (cue `nightbirds`) for insects and frogs, owner's call; only an owl plays today.
+- The still noon as a held silence (beds duck as noon comes): a mix move in the scene's own tick, not done.
+- The `bell` chimes (noon, hole, rise, end) are kept (owner, 10 December 2026: keep the existing bell cues); no tale has them.
+- A cock crowing: the kit has `rooster`, the doc does not ask for it, not wired.
+- Crowd steps in the library: `footKind` is not given (`engine/crowd-steps.js:21`).
 
 ## Checked
 
 - [x] `node tools/audio/sfx-list.mjs` and `--cues` were read before this sheet was written, on 10 December 2026.
 - [x] The director sends every cue to `sfxCue(what)` first (`director.js:140`).
 - [ ] No clip was added to the kit for this game.
+- [x] Wired on 10 December 2026: `node tools/build.mjs golden-table --dev` built, and the autoplayer ran 6 chapters (120 s each): 0 page errors, and the new kit clips played (see the rows). The autoplayer skips look moments, so the look sounds were not exercised. Not listened to.
 - [ ] Not listened to on a phone or a desktop by anyone.

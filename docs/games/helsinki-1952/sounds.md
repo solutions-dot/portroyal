@@ -2,7 +2,7 @@
 
 Format: `docs/games/_sounds-template.md`. Written 9 December 2026 by reading the code (`games/helsinki-1952/src/content.js`, `main.js`, `places.js`) and the kit lists (`node tools/audio/sfx-list.mjs`, `--cues`). Nobody has listened to any of this.
 
-**Coverage (30 moments):** engine 4, kit 8, code-made 4, NOT WIRED 10, stand-in 2, MISSING 2 (one more moment is left silent on purpose and not counted).
+**Coverage (30 moments):** engine 4, kit 8, code-made 4, NOT WIRED 1 (after the 10 December 2026 wiring pass), stand-in 2, MISSING 2 (one more moment is left silent on purpose and not counted).
 
 What the game does today, in short:
 
@@ -17,17 +17,17 @@ What the game does today, in short:
 | Journal page, new goal, buttons | soft chime and tap | engine | `page` | `uiSound` in `ui.js`. |
 | Chapter 1, school ground, look at the start line | a chalk line drawn on red earth | code-made | none (look `stone`) | `content.js:126`. `stone` in `engine/look-sounds.js` is a short noise hit written as "a chisel's scrape on stone". It is not chalk. See Missing. |
 | Chapter 1, school race film, first shot | a handful of running feet on dirt | kit | `step_dirt` x5 | `content.js:153` `open: 'steps'`, played by `lookSound('steps')`. Plays once at the start, not during the race. |
-| Chapter 1, school race film, the whole race | the bare feet and spikes of the school runners, a crowd round the rope | NOT WIRED (kit has `step_dirt`, `crowd_walla` bed is already on) | `step_dirt` | `placeRace` moves the runners by the film clock, nothing makes their steps. The shipped `engine/crowd-steps.js` is for walkers and is not used here. |
+| Chapter 1, school race film, the whole race | the bare feet and spikes of the school runners, a crowd round the rope | **kit** | `step_dirt` | `placeRace` moves the runners by the film clock, nothing makes their steps. The shipped `engine/crowd-steps.js` is for walkers and is not used here. Wired 10 December 2026: `foot: 'step_dirt'` on the film and `shotSounds` in `main.js:338`, a soft step every 0.33 s for each shot. Not listened to. |
 | Chapter 1, school race film, last shot | the school roars as Lloyd breaks the tape | kit | `applause` (and code-made `crowdCheer`) | `content.js:157` `sound: 'cheer'`, `lookSound('cheer')`: kit `applause` plus the code-made cheer waves on top. |
 | Chapter 2, London club ground, look at the start hole | a trowel digging two small holes in cinders | code-made | none (look `dig`) | `content.js:129`. `dig` is a noise hit, "a spade in soft earth". No kit clip is for a trowel in cinders. The kit's `tool` (wood tools) is the nearest and nobody has heard if it fits. |
 | Chapter 2, London club ground, evening | far road traffic, damp air | code-made | none | `traffic` bed 0.05 and wind 0.08 in `BEDS.harriers`. The traffic bed is a low code-made hum. The kit has no 1940s London road sound. |
-| Chapter 2, Wembley, 400 m final film, the start | the starter's pistol | NOT WIRED (kit has `pistol`) | `pistol` | A starter's pistol is how the Olympic races of 1948 were started (a standard of the time; the Official Report was not checked for it). `content.js:158` has no gun cue. |
+| Chapter 2, Wembley, 400 m final film, the start | the starter's pistol | **kit** | `pistol` | Wired: `fx: [[1.2, 'pistol']]` on shot 1 (`content.js`), played by `shotSounds` (`main.js:338`). A starter's pistol is how the Olympic races of 1948 were started (a standard of the time; the Official Report was not checked for it). `content.js:158` has no gun cue. |
 | Chapter 2, Wembley, 400 m final film, open | the crowd of Wembley as the runners settle | kit | `applause` (and code-made `crowdCheer`) | `content.js:158` `open: 'cheer'`. A cheer for a start is a little early, the bed alone might do. |
-| Chapter 2, Wembley, 400 m final film, the lap | spikes on a wet, black cinder track | NOT WIRED (kit has `step_gravel`, `step_water`) | `step_gravel` | Same gap as the school race. The Official Report says the track was dark and pitted (`docs/games/helsinki-1952/notes/official-reports.md`). |
-| Chapter 2, Wembley, 400 m final film, last shot | the crowd as Wint catches McKenley and wins the first Jamaican gold | NOT WIRED (kit has `crowd`, `applause`) | cue `crowd`, `cheer` | `content.js:165` last shot has no `sound:`. This is the story's biggest moment of 1948 and it is silent apart from the bed. |
-| Chapter 2, Wembley, relay film, open | wind over the track | NOT WIRED (kit has `wind`) | `wind`, cue `wind` | `content.js:166` `open: 'wind'`, but `lookSound('wind')` is a code-made noise hit (`engine/look-sounds.js`) and not the kit's `wind` clip. |
+| Chapter 2, Wembley, 400 m final film, the lap | spikes on a wet, black cinder track | **kit** | `step_gravel` | Wired with `foot: 'step_gravel'` (`main.js:338`). Same gap as the school race. The Official Report says the track was dark and pitted (`docs/games/helsinki-1952/notes/official-reports.md`). |
+| Chapter 2, Wembley, 400 m final film, last shot | the crowd as Wint catches McKenley and wins the first Jamaican gold | **kit** | `crowd`, `applause` | Wired: the last shot has `sound: 'cheer'` and `fx` `crowd` at 0.3 s. Before, it had no `sound:`. This is the story's biggest moment of 1948 and it is silent apart from the bed. |
+| Chapter 2, Wembley, relay film, open | wind over the track | **kit** | `wind` | `content.js` `open: 'wind'`: `LOOK_SOUNDS.wind` in `engine/look-sounds.js` now plays the kit `wind` clip (engine change, 10 December 2026). Also a pistol at 2.4 s (`fx`) and spikes. |
 | Chapter 2, Wembley, relay film, Wint pulls a muscle | nothing | (left silent on purpose) | none | A gasp or a cry would be invented. The scene is told in words. Not counted. |
-| Chapter 3, Illinois, look at the track | wind across a cold, open track by a field house | NOT WIRED (kit has `wind`) | `wind` | `content.js:132` `sound: 'wind'`: the same code-made noise hit as above. The wind bed (0.12) is already on under it. |
+| Chapter 3, Illinois, look at the track | wind across a cold, open track by a field house | **kit** | `wind` | `content.js` `sound: 'wind'`: the kit clip now, through the engine look sound. The wind bed (0.12) is already on under it. |
 | Chapter 3, Fresno, look at the track | warm wind in palm leaves | stand-in | `cloth` | `content.js:135` `sound: 'cloth'` plays the kit's cloth rustle, which is a different thing. The kit has `wind_breeze`, but no palm rustle. |
 | Chapter 3, Fresno, evening | insects | code-made | none | `cricket: 0.15` in `BEDS.fresno`, code-made. `main.js:528` calls `mixBeds` with no `night` value, so the cricket bed plays by day too. The scene is a low orange evening light, so check by ear. |
 | Chapter 3, Eskilstuna, look at the track | a small wooden stand, a quiet evening | stand-in | `putdown` | `content.js:138` `sound: 'wood'` plays the kit `putdown` twice, a thump of an object set down. It is the shared "wood" look sound. |
@@ -35,14 +35,14 @@ What the game does today, in short:
 | Chapter 4, Olympic village, look at the team sheet | paper unfolded and set down | kit | `paper` x2 | `content.js:141` `sound: 'paper'`. |
 | Chapter 5, Helsinki stadium, look at the baton | a baton set on a table | kit | `putdown` x2 | `content.js:143` `sound: 'wood'`, the kit `putdown`. A light thud on a table. Fits. |
 | Chapter 5, Helsinki relay film, open | a crowd of 70,000 | kit | `applause` (and code-made `crowdCheer`) | `content.js:171` `open: 'cheer'`. Bed is crowd 0.24 and wind 0.07. |
-| Chapter 5, Helsinki relay film, the start | the starter's pistol | NOT WIRED (kit has `pistol`) | `pistol` | Same as 1948. No cue anywhere in the film. |
-| Chapter 5, Helsinki relay film, all four legs | four runners' spikes on the red-brown track | NOT WIRED (kit has `step_gravel`) | `step_gravel` | Silent. Only the `say` captions carry the race. |
-| Chapter 5, Helsinki relay film, last lap | the crowd rising as Rhoden holds off Whitfield | NOT WIRED (kit has `crowd`) | cue `crowd` | The last shot has `sound: 'cheer'` (`content.js:176`), but nothing builds up before it. |
+| Chapter 5, Helsinki relay film, the start | the starter's pistol | **kit** | `pistol` | Wired: `fx: [[2.6, 'pistol']]` on shot 1 of `e1952`. |
+| Chapter 5, Helsinki relay film, all four legs | four runners' spikes on the red-brown track | **kit** | `step_gravel` | Wired with `foot: 'step_gravel'`. Only the `say` captions carry the race. |
+| Chapter 5, Helsinki relay film, last lap | the crowd rising as Rhoden holds off Whitfield | NOT WIRED (the rise before the last shot) | `crowd` | The last shot now has `fx` `crowd` under the cheer. The build-up in the earlier last-lap shot is not wired. |
 | Chapter 5, Helsinki relay film, last shot | the roar and cheer at the tape, four men hugging | kit | `applause` (and code-made `crowdCheer`) | `content.js:176` `sound: 'cheer'`. |
 | Chapter 5, Helsinki relay film, baton changes | a baton slapped into an open palm at speed | MISSING | none | Small and quiet. See Missing. |
 | Chapter 5 and 6, flags on the stadium rim and the village | cloth flapping in the wind | MISSING | none | The flags are built with `windCloth` (rule 22) so they move. Nothing plays for them. `lookSound('flag')` is a rope hauled up a pulley, not a flapping flag. |
 | Chapter 6, Kingston, look at the finish line | a crowd cheering at Champs | kit | `applause` (and code-made `crowdCheer`) | `content.js:145` `sound: 'cheer'`. Bed crowd 0.22. |
-| Chapter 6, "The story goes on" film | children running at Champs, a crowd at the stadium | NOT WIRED (kit has `step_dirt`, `crowd`) | `step_dirt`, `crowd` | `content.js:177` has `open: null` and no shot sound. Only the crowd bed plays. |
+| Chapter 6, "The story goes on" film | children running at Champs, a crowd at the stadium | **kit** | `step_dirt`, `crowd` | `foot: 'step_dirt'` on the film and `fx` `crowd` in the last shot. |
 
 ## Missing sounds (copied to docs/TODO.md by the owner or the main session, not by this sheet)
 
@@ -65,10 +65,14 @@ What the game does today, in short:
 - [ ] Every new clip added to the kit is CC0 or public domain: nothing was added.
 - [ ] Nobody has heard it yet: not listened to on a phone or a desktop.
 
+## Wired on 10 December 2026 (autoplayed, not listened to)
+
+- The films play kit sounds through `shotSounds` (`main.js:338`): spikes on the track (`foot` on each film, `step_dirt` for the school and Champs, `step_gravel` for Wembley and Helsinki), the starter's pistol (`fx`) at the start of the 1948 final, the 1948 relay and the 1952 relay, and `crowd` under the cheer at the finish of the 1948 final, the 1952 relay and the Champs film.
+- Player footsteps on cinders use `step_gravel` at Wembley and the London club ground (`main.js:554`).
+- Autoplayer: chapters 2, 5 and 6, `errors: 0`. The autoplayer skips the film animation, so the pistol and crowd cues were not seen in its list; only `step_dirt` and `step_stone` showed. They are timed by `setTimeout` and cleared at each shot and at the end.
+- Left: the crowd rising before the last lap of the 1952 relay, the Fresno palm rustle and the Eskilstuna stand (stand-ins), flags and the baton hand-off (MISSING).
+
 ## Not wired but the kit has it
 
-- Starter's pistol in the Wembley 400 m final and the Helsinki relay: kit `pistol` (3 variants), at the start of `e1948a` (`content.js:158`) and `e1952` (`content.js:171`). Also a possible start for the relay of 1948 (`e1948b`, `content.js:166`).
-- Runners' footfalls in all five films (school, 1948 final, 1948 relay, 1952 relay, Champs today): kit `step_gravel` (cinders, 1 variant) or `step_dirt`, driven from the film clock in `placeRace` (`main.js`).
-- The roar at the finish of the 1948 final, the rise in the last lap of the 1952 relay, and the Champs crowd in the closing film: kit `crowd` (cue `crowd`) and `applause`. Lines: `content.js:165`, `content.js:175 to 176`, `content.js:177`.
-- Wind in the relay film open and the Illinois look: kit `wind` (cue `wind`). `engine/look-sounds.js` `wind` is a code-made noise hit and ignores the kit. A one-line fix in the engine (`sfx('wind')`) would give every game that uses the look the recording.
-- Player footsteps on cinders: kit `step_gravel` exists but `stepSound` in `main.js:544` only picks `water` or `sand`.
+- Crowd rising in the last lap of the 1952 relay (the shot before the finish): kit `crowd`. Needs an `fx` on shot 4 of `e1952`.
+- Insects only by evening at Fresno: `BEDS.fresno` plays crickets by day too (code-made).

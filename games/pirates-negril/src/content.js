@@ -127,7 +127,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [1.6, 1.7, 5.8], look: [60, 1.0, -14] }, { t: 5, p: [1.6, 1.7, 5.8], look: [205, 2.2, -46] }, { t: 10, p: [1.7, 1.8, 4.5], look: [150, 2.2, -36] }, { t: 15, p: [1.8, 1.9, 3.0], look: [80, 2.4, -19] }, { t: 20, p: [2.0, 2.0, 2.5], look: [20, 3.0, -5] }, { t: 25, p: [1.8, 1.7, 4.8], look: [6.9, 1.6, -0.6] }],
     fov: [[0, 40], [5, 14], [10, 16], [15, 26], [20, 40], [25, 36], [28, 36]],
     acts: [],
-    sounds: [[0.3, "begin"], [4, "gull"], [14.5, "drum"], [18, "creak"], [24, "oars"]],
+    sounds: [[0.3, "begin"], [4, "gull"], [14.5, "gun"], [18, "creak"], [24, "oars"]],
     duration: 28,
   },
   /* The 1721 record, Barnet's statement: about ten at night, hailed; "John Rackam from Cuba"; told to strike to the King's colours, "some body answered
@@ -140,7 +140,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-1.7, 1.8, 6.6], look: [-30, 2.0, 35] }, { t: 6, p: [-1.7, 1.8, 6.4], look: [-48, 2.2, 56] }, { t: 12, p: [-1.7, 1.8, 5.8], look: [-24, 2.4, 27] }, { t: 16, p: [-1.7, 1.8, 5.0], look: [-9, 2.6, 8] }, { t: 19, p: [-1.7, 1.8, 3.0], look: [-9.5, 3.0, -14] }, { t: 24, p: [-1.7, 1.8, 5.5], look: [-5, 2.5, 4] }],
     fov: [[0, 46], [6, 38], [12, 34], [16, 40], [19, 36], [24, 44], [27, 44]],
     acts: [],
-    sounds: [[0.3, "begin"], [3, "creak"], [8, "gull"], [12.7, "bell"], [17, "drum"], [18, "drum"], [22, "oars"]],
+    sounds: [[0.3, "begin"], [3, "creak"], [12.7, "bell"], [17, "gun"], [18, "broadside"], [22, "oars"]],
     duration: 27,
   },
   /* The 1721 record: sentence of death on Mary Read and Anne Bonny, who then told the court they were "quick with child"; the court respited the sentence. */

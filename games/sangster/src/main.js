@@ -26,6 +26,7 @@ import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
 import { releaseOnBlur, useInteractionKey } from "../../../engine/input.js";
+import { bedLoop } from "../../../engine/audio.js";
 import { AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, crackle, tone, noiseHit, shipCreak, placeBeds } from "../../../engine/audio.js";
 import { snapMeshes } from "../../../engine/audit.js";
 import { propSnap } from "../../../engine/audit-props.js";
@@ -1000,6 +1001,7 @@ function audioTick(Q, dt) {
     t = bedT;
   bedT = 0;
   placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
+  bedLoop("sg-market", "crowd_market", (B.market || 0) * k, 0.8);   /* the market women by the road (kit loop) */
   if (B.bird && Math.random() < B.bird * t * 0.6) chirp();
   if (B.fire && Math.random() < B.fire * t * 2) crackle();
   if (B.owl && Math.random() < B.owl * t * 0.12) {

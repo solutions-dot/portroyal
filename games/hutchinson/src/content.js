@@ -136,7 +136,7 @@ export const FILMS = {
     ],
     fov: [[0, 46], [6, 42], [12, 34], [19, 28], [25.5, 24], [29.5, 25], [31.6, 40], [35, 50]],
     acts: [],
-    sounds: [[1, "begin"], [2, "hoof"], [5, "hoof"], [8, "hoof"], [11, "hoof"], [29, "creak"]],
+    sounds: [[1, "begin"], [2, "wagon"], [2, "hoof"], [5, "hoof"], [8, "hoof"], [11, "hoof"], [29, "door"]],
     duration: 37,   /* was 41 s: the last glide to the cart is 2 s shorter, now that its captions at 31 s and 37 s are cut (length cuts, 30 November 2026) */
   },
   search: {
@@ -160,7 +160,7 @@ export const FILMS = {
     ],
     fov: [[0, 48], [4, 40], [10, 40], [15, 36], [22, 30], [22.6, 40], [26, 40], [29.5, 42], [31.5, 44], [34.5, 40], [37, 38], [39, 38], [41, 46]],
     acts: [],
-    sounds: [[1, "sad"], [11, "hoof"], [13, "hoof"], [15, "hoof"], [23, "steps"], [26, "steps"], [30, "steps"], [34, "creak"]],
+    sounds: [[1, "sad"], [11, "wagon"], [11, "hoof"], [13, "hoof"], [15, "hoof"], [23, "steps"], [26, "steps"], [30, "steps"], [34, "door"]],
     duration: 42,   /* was 45 s: the quiet pull-back after "The east door stands open" is 2 s shorter (length cuts, 30 November 2026) */
   },
   warrant: {
@@ -187,7 +187,7 @@ export const FILMS = {
     ],
     fov: [[0, 50], [5, 44], [11, 42], [16, 40], [19.5, 26], [22.3, 22], [23.4, 46], [28.4, 30], [31.5, 26], [32.7, 26], [37, 30], [42, 32]],
     acts: [],
-    sounds: [[1, "begin"], [22.5, "shot"], [28.4, "sad"]],
+    sounds: [[1, "begin"], [19.5, "door"], [22.5, "shot"], [31.5, "door"], [28.4, "sad"]],
     duration: 42,
   },
   morning: {

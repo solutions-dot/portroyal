@@ -17,7 +17,8 @@ import * as S from "./ships.js";
 import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
 import { rowBoat } from "../../../engine/boats.js";
-import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
+import { AU, tone, noiseHit, shipCreak, gullCry, hammer } from "../../../engine/audio.js";
+import { sfx } from "../../../engine/sfx.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
 import { buildCask } from "../../../engine/cask.js";
@@ -516,7 +517,7 @@ function quay() {
   const SEA = -1.1;
   const Q = base("quay", [-17, -1.55, 17, 9.3], [-14.6, 3.0, -1.1]);
   Q.floor = "stone";
-  Q.beds = { sea: 0.09, surf: 0.03, crowd: 0.05, wind: 0.05 };
+  Q.beds = { sea: 0.09, surf: 0.03, crowd: 0.05, wind: 0.05, fire: 0.03 };
   Q.light = { top: 0x5a98cc, hor: 0xf2e2c4, fog: [0xe6dcc4, 200, 1000], sun: [0xffe2b0, 2.5, 40, 38, 20], hemi: [0xfff4e0, 0x8a9a98, 2.5] };
   Q.view = { pos: [-15.2, 2.3, 3.6], look: [4, 3, -4] };
   /* the ground: a quay of cut stone, the trodden sand of the yard behind it */
@@ -819,7 +820,17 @@ function quay() {
   Q.tickers.push((t, dt) => {
     if ((cryT -= dt) > 0 || !sounds()) return;
     cryT = 6 + Math.random() * 10;
-    Math.random() < 0.55 ? gullCry() : noiseHit(700 + Math.random() * 300, 5, 0.1, 0.05, Math.random() - 0.5);
+    Math.random() < 0.55 ? gullCry() : sfx(Math.random() < 0.5 ? "splash" : "wave", { vol: 0.45, pan: Math.random() - 0.5 }) || noiseHit(700 + Math.random() * 300, 5, 0.1, 0.05, Math.random() - 0.5);   /* a slap of water on the quay: the kit's splash or wave, else the old noise burst */
+  });
+  /* the shipwrights' yard at work (the film says it "rang with mallets and adzes"): a mallet on a plank now and then, an adze chopping, a tool set down; workers and a sloop on the stocks are built (10 December 2026) */
+  let workT = 3;
+  Q.tickers.push((t, dt) => {
+    if ((workT -= dt) > 0 || !sounds()) return;
+    workT = 4 + Math.random() * 7;
+    const r = Math.random();
+    if (r < 0.5) hammer();
+    else if (r < 0.85) { for (let i = 0; i < 3; i++) sfx("chop", { vol: 0.8, pan: -0.5, delay: i * 0.5 }); }
+    else sfx("tool", { vol: 0.8, pan: 0.3 });
   });
   /* ---- the dockyard behind the quay ---- */
   /* Brick and timber of the 1700s, in Port Royal's own surfaces (engine/building-tex.js: its brick, cut stone, plank and clay tile).

@@ -4,7 +4,7 @@ Written on 10 December 2026 from the code (`games/pirates-negril/src/`), the doc
 Nobody has listened to any of it. This is an all-ages game: guns are heard at a distance, nobody falls, no hanging is shown (`pirates-negril.md`, rule 1), so none is heard.
 A sound is called covered only where the code or cue that plays it was read. Line numbers are in `games/pirates-negril/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 13, kit 9, code-made 5, NOT WIRED 12, MISSING 5, stand-in 4. A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 13, kit 22, code-made 3, NOT WIRED 2, MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -34,8 +34,8 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | `yard`, Port Royal sloop-yard, morning | a gull, a timber creaking, a gull | kit | `gull` 3 and 14 s, `creak` 8 s (`content.js:118`) | The film's own caption and `read` say the yard "rang with mallets and adzes" and nothing in the film hammers (see Places). |
-| `drybay`, dusk | a gull, a gun fired from the strange sloop, a creak, a boat's oars | kit, **wrong cue** | `gull` 4 s; **`drum` 14.5 s**; `creak` 18 s; `oars` 24 s (`content.js:130`) | The visual gun flash is at 14.5 s (`places.js` `gunFx`, HANDOFF) and the caption says "She fires a gun". The cue sent is `drum`, which plays the kit's synthetic percussion. **NOT WIRED (kit has `cannon`, `boom`)**: a small gun across water: `cannon` far (`cannonShot({ far: 0.6 })`, `engine/sfx.js:94`) or `boom`. A 1720 sloop's gun is a small cannon or a swivel gun. `oars` plays three strokes with oarlocks, right for a rowed boat. |
-| `negril`, night | creaking, a gull, a bell, the swivel gun, the broadside, a boat's oars | kit, **three wrong cues** | `creak` 3 s; `gull` 8 s; `bell` 12.7 s; **`drum` 17 s and 18 s**; `oars` 22 s (`content.js:143`) | (1) `gull` at night: sea birds are not heard at ten at night in the record or the game; the deck's own ticker uses only creaks at night (`places.js:244`). (2) `bell` at "Strike in the King's name": no bell in the 1721 record; `record.md` reading says nothing of one. Not sourced. (3) The swivel gun (17 s) and Barnet's broadside (18 s) both play `drum`. **NOT WIRED (kit has `cannon`, `cannon_hit`, `boom`, `wood_break`)**: a swivel gun and a broadside, then the boom carried away (`wood_break`, `splinters`). The record says the broadside "carried away their boom" and nobody is named as killed: play the gun and the timber, nothing of people. |
+| `drybay`, dusk | a gull, a gun fired from the strange sloop, a creak, a boat's oars | kit, **wrong cue** | `gull` 4 s; `gun` 14.5 s; `creak` 18 s; `oars` 24 s (`content.js:130`) | Wired: the `drum` cue is replaced by `gun` (`director.js:LOCAL_CUES`), the kit `cannon` far (0.6), a little higher in pitch and quieter. The visual gun flash is at 14.5 s. `oars` plays three strokes with oarlocks, right for a rowed boat. |
+| `negril`, night | creaking, a gull, a bell, the swivel gun, the broadside, a boat's oars | kit | `creak` 3 s; `bell` 12.7 s; `gun` 17 s; `broadside` 18 s; `oars` 22 s (`content.js:143`) | Wired: (1) the night `gull` at 8 s is taken out. (2) The `bell` at "Strike in the King's name" is kept (owner: keep existing bell cues); no bell is in the 1721 record. (3) `gun` is the swivel gun and `broadside` is `cannon` then `cannon_hit`, `wood_break` and `splinters` for the boom carried away, all far; nothing of people (`director.js:LOCAL_CUES`). |
 | `sentence`, the court | a bell, a page, a page | kit | `bell` 0.4 s; `page` 3.5 and 15 s (`content.js:154`) | `page` plays the engine's `uiSound('page')` (`director.js:154`), the journal chime, not only a paper sound. The `bell` at 0.4 s is not sourced. A gavel is **not** proposed: the kit has a `gavel` cue, but a judge's gavel in an English-law admiralty court of 1720 is not a thing the sources read mention. |
 | `sentence`, the court itself | a murmur that goes quiet at "guilty" | engine (crowd bed) | `crowd_walla` | `Q.beds.crowd` 0.04. Optional: a hush. No sound needed. |
 
@@ -44,20 +44,20 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | Deck, by day | gulls and a creak every 5 to 14 s | kit | `gull`, `ship_creak` via `gullCry()`, `shipCreak()` | A ticker at `places.js:240-245`: 60 per cent a creak, 40 per cent a gull; at night always a creak. Plus gulls flying (`gulls()` at `places.js:237`). Good. |
-| Quay, gulls and a splash | a gull or a short noise burst every 6 to 16 s | kit and code-made | `gullCry()` kit; else `noiseHit` | `places.js:817-823`: 55 per cent a gull, 45 per cent a code-made noise burst (a splash or wave slap) at 700 to 1000 Hz. **NOT WIRED (kit has `splash`, `wave`)** for the burst. |
-| Quay, the shipwrights' yard (the film says it "rang with mallets and adzes") | mallets, a hammer on timber, an adze chopping | **NOT WIRED (kit has `hammer`, `chop`, `tool`)** | `hammer`, `chop` | The yard is built with workers (`places.js:507`, `992-993`, clips `PickUp`, `WipeSweat`), a sloop on the stocks, a planking stage, a tool shed (`places.js:723-760`). No sound plays for any of it. `hammer()` (`engine/audio.js:172`) plays the kit `hammer` two to four times and no game code calls it here. |
+| Quay, gulls and a splash | a gull or a short noise burst every 6 to 16 s | kit and code-made | `gullCry()` kit; else `noiseHit` | `places.js:817-823`: 55 per cent a gull, 45 per cent a code-made noise burst (a splash or wave slap) at 700 to 1000 Hz. Wired: the code-made burst is now the kit `splash` or `wave` (`places.js`, quay `cryT` ticker), with the old burst as fallback. |
+| Quay, the shipwrights' yard (the film says it "rang with mallets and adzes") | mallets, a hammer on timber, an adze chopping | **kit** | `hammer`, `chop`, `tool` | The yard is built with workers (`places.js:507`, `992-993`, clips `PickUp`, `WipeSweat`), a sloop on the stocks, a planking stage, a tool shed (`places.js:723-760`). Wired: a quay ticker (`places.js`, `workT`) plays `hammer()` (the kit hammer, 2 to 4 taps), three `chop` or a `tool` every 4 to 11 s. Heard anywhere on the quay, not placed at a worker. |
 | Quay, the pit saw in the saw pit | a long saw drawn up and down | MISSING | none | `places.js:748`. See Missing. |
-| Quay, the tar kettle over a live fire | a low fire, a bubbling pot | **NOT WIRED (kit has `fire_loop`, `bubble`)** | `fire_loop` | `places.js:756-759`. `Q.beds` has no `fire` key. |
+| Quay, the tar kettle over a live fire | a low fire, a bubbling pot | **kit** | `fire_loop` | `places.js:756-759`. Wired: `fire: 0.03` in the quay beds plays the recorded loop (not placed at the kettle). `bubble` left out. |
 | Quay, the windlass | rope and wood creaking | **NOT WIRED (kit has `creak`)** | `creak` | The windlass worker is at `places.js:507`. Optional. |
 | Quay, the Navy ship at her moorings, the *Mary* alongside | hull timbers, a rope | engine (sea bed) | `sea_loop` | Quiet. Optional `ship_creak`. |
 | Deck, Rackam's sloop alongside and the sails | canvas, rigging, a halyard | MISSING | none | Sails and a flapping pendant (`flutter`). Only the wind bed sounds. See Missing. |
 | Deck at night, the three sets of lights | water, a lantern creaking, a distant sloop | engine (sea bed) | `sea_loop` | Beds sea 0.12, wind 0.03. Right: the scene is dark and quiet. No sound for the lanterns. |
 | Court, a room of people | feet on boards, a low murmur, a chair | engine (crowd and room beds) | `crowd_walla`, `step_wood` | Court floor is wood (`places.js:1174`). The prisoners' dock gate: **NOT WIRED (kit has `gate`, `latch`)** if it opens; it is built (HANDOFF, "a panelled wooden pen with a gate") but never swings. Not a gap. |
-| Look: the trading sloop's hold (ch. 1) and the kit on the hatch (ch. 3) | canvas drawn back, a creak | code-made and kit | `LOOK_SFX.canvas` (`main.js:595`) | One noise burst plus `shipCreak()` (kit `ship_creak`). **NOT WIRED (kit has `cloth`)** for the canvas. |
-| Look: the Navy ship (ch. 1) and Rackam's pendant (ch. 3) | halyard blocks, flags shaking out | code-made | `LOOK_SFX.flags` (`main.js:594`) | Four sine blips and a noise burst. **NOT WIRED (kit has `cloth`, `creak`, `wind`)**. |
-| Look: the glass (ch. 2) and the lights (ch. 4) | a brass spyglass drawn out | code-made | `LOOK_SFX.glass` (`main.js:591`) | Two noise taps. The lights look reuses `glass`, which does not fit a night of lanterns. **NOT WIRED (kit has `latch`, `clink`)** for the glass. |
-| Look: the printed record and Johnson's book (ch. 5) | a sheet unfolded, a book opened | code-made | `LOOK_SFX.paper` (`main.js:593`) | Three noise taps. **NOT WIRED (kit has `paper`, `bookopen`, `page`)**. |
-| Look: the low cay (ch. 6) | a gull, the sea | **silent today** | none | `steps.js:77` asks for the sound `gull`, but the game's own `LOOK_SFX` (`main.js:589-596`) has no `gull` entry (it has `bell`, `glass`, `line`, `paper`, `flags`, `canvas`), so this look makes no sound. **NOT WIRED (kit has `gull`, `wave`)**. |
+| Look: the trading sloop's hold (ch. 1) and the kit on the hatch (ch. 3) | canvas drawn back, a creak | **kit** | `LOOK_SFX.canvas` | Wired: kit `cloth` plus `shipCreak()` (kit `ship_creak`). |
+| Look: the Navy ship (ch. 1) and Rackam's pendant (ch. 3) | halyard blocks, flags shaking out | **kit** | `LOOK_SFX.flags` | Wired: `cloth`, a `creak`, then `wind`. |
+| Look: the glass (ch. 2) and the lights (ch. 4) | a brass spyglass drawn out | **kit** | `LOOK_SFX.glass` | Wired: `latch` and a soft `clink`. The lights look still reuses it, which reads as a lantern door. |
+| Look: the printed record and Johnson's book (ch. 5) | a sheet unfolded, a book opened | **kit** | engine `LOOK_SOUNDS.paper` (record), `LOOK_SFX.book` (Johnson) | Wired: the record plays kit `paper`; Johnson's book plays `bookopen` then `page` (`steps.js:76` now asks for `book`). |
+| Look: the low cay (ch. 6) | a gull, the sea | **kit** | engine `LOOK_SOUNDS.gull` | The game falls back to the engine's kit `gull` (`main.js:617`); the sheet's "silent" note was out of date. |
 | Danger or shout | none | n/a | none | This game has no danger step. `gunshot()` at `main.js:900` is a left-over from the shell and is never called for a person. |
 
 ## Missing sounds (not in the kit)
@@ -84,17 +84,14 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 
 ## Not wired but the kit has it
 
-- `drybay` 14.5 s and `negril` 17 s and 18 s: `cannon` (or `boom`) and then `wood_break` / `splinters`, in place of `drum`. Biggest gap in the game: the three loudest moments are cued as a drum.
-- `negril` film: take out `gull` at 8 s (night) and, with the owner's word, the two `bell` cues (12.7 s here, 0.4 s in `sentence`).
-- The shipwrights' yard: `hammer`, `chop`, `tool` (and `anvil` if a forge is built), and `fire_loop` (and `bubble`) for the tar kettle.
-- Look `cay`: `gull`, `wave` (silent today, because the game's `LOOK_SFX` has no `gull`).
-- Looks `canvas` (hatch, kit): `cloth`; `flags`: `cloth`, `creak`, `wind`; `glass` and `lights`: `latch`, `clink`; `paper` (record, Johnson): `paper`, `bookopen`, `page`.
-- The quay's splash burst: `splash`, `wave` instead of `noiseHit` (`places.js:822`).
-- Crowd steps on wood and stone: `footKind` is not given, so the walkers step on dirt (`engine/crowd-steps.js:21`).
+- Both `bell` cues (`negril` 12.7 s, `sentence` 0.4 s) are kept (owner, 10 December 2026: keep the existing bell cues); no source has them.
+- The windlass creak and the tar kettle `bubble`: optional, nothing moves or boils on screen.
+- Crowd steps on wood and stone: `footKind` is not given (`engine/crowd-steps.js:21`).
 
 ## Checked
 
 - [x] `node tools/audio/sfx-list.mjs` and `--cues` were read before this sheet was written, on 10 December 2026.
 - [x] The director sends every cue to `sfxCue(what)` first (`director.js:140`); `begin`, `sad`, `drum`, `creak`, `gull`, `page` and `oars` have code-made fallbacks there.
 - [ ] No clip was added to the kit for this game.
+- [x] Wired on 10 December 2026: `node tools/build.mjs pirates-negril --dev` built, and the autoplayer ran 6 chapters (120 s each): 0 page errors, and the new kit clips played (see the rows). The autoplayer skips look moments, so the look sounds were not exercised. Not listened to.
 - [ ] Not listened to on a phone or a desktop by anyone.

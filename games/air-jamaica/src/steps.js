@@ -129,7 +129,7 @@ LOOKS.box = {
 };
 LOOKS.window = {
   place: "lastflight", at: [-0.3, 0.75], label: "Look out of the window", title: "Nearly home",
-  sound: "engine",
+  sound: "idle",
   say: ["You lift the window blind.", "The sky is pink and gold over the sea."],
   lines: ["Lights shine along the coast of Jamaica."],
 };

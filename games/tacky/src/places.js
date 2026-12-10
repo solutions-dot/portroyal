@@ -542,7 +542,7 @@ function frontier() {
       dawn = stage === 34 || stage === 35,
       morn = stage >= 40;
     Q.light = night ? NIGHT : dawn ? DAWN : dusk ? DUSK : morn ? MORN : DAY;
-    Q.beds = night ? { wind: 0.04, cricket: 0.16 } : dusk || dawn ? { wind: 0.04, bird: 0.06, cricket: 0.06 } : { wind: 0.05, bird: 0.12 };
+    Q.beds = night ? { wind: 0.04, cricket: 0.16, fire: 0.03, dog: 0.02 } : dusk || dawn ? { wind: 0.04, bird: 0.06, cricket: 0.06, fire: 0.03 } : { wind: 0.05, bird: 0.12, fire: 0.03 };
     steam.visible = stage < 20 || stage >= 40;
     panSteam.forEach((x) => (x.visible = steam.visible));
     hanged.visible = stage >= 44 && stage <= 46;

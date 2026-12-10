@@ -5,7 +5,7 @@ Nobody has listened to any of it. This game is **Mature 13+** and uses Tacky's l
 So this sheet lists guns, drums, fire and wind and nothing of a person hurt: no cry, groan or scream is played or proposed (see "Left out on purpose").
 A sound is called covered only where the code or cue that plays it was read. Line numbers are in `games/kemps-hill/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 12, kit 10, code-made 6, NOT WIRED 11, MISSING 5, stand-in 4. A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 12, kit 20, code-made 2, NOT WIRED 3, MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -34,14 +34,14 @@ Every film starts with a `begin` chime (`cue()` in `engine/audio.js`, code-made,
 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
-| `elliott`, night, 31 May | waves, a small canoe paddled hard | kit | `wave` 3 s and 15 s (`content.js:111`) | **NOT WIRED (kit has `oar_dip`)** for the paddle strokes: the caption says "paddled hard", but no stroke is heard. Use `oar_dip` only; `oarlock` is wrong for a paddle. |
+| `elliott`, night, 31 May | waves, a small canoe paddled hard | kit | `wave` 3 s and 15 s, `paddle` 7 s and 11 s (`content.js:111`, `director.js:19-23`) | Wired: three `oar_dip` strokes each time, no oarlock (a paddle has none). |
 | `elliott` 21 s | a bell at "Martial law is called" | kit, not sourced | `bell` | Not in the record. Take out, or keep as a plain bell only if a source is found. |
 | `sails`, Kemp's Hill, 18 July | wind on the hill, a drum, riders going | kit | `wind` 6 s, `drum` 14 s, `hoof` 22 s (`content.js:127`) | Hoofs at 22 s fit "Beeston sends horse and foot". The drum at 14 s is not sourced. The fleet itself (seventeen ships turning) has no sound, which is right at that distance. |
-| `wall`, 19 July | drum, the guard's volleys, the French volleys, a crowd, a drum, riders, a last volley, the sea | kit | `drum` 6 and 27 s; `volley` 12, 15, 19, 31 s; `crowd` 22 s; `hoof` 29 s; `wave` 36 s (`content.js:146`) | Volley is six muskets (`engine/sfx.js:101`). The visual flashes are at 12, 15 and 19 s (the guard, then the French 0.4 s later, `places.js:815-818`) and at **33.6 s** for the militia (`places.js:819`). The cue at 31 s is about 2.6 s early. `hoof` at 29 s plays under the charge of militia on foot ("Run" clips, `places.js:806`): the kit's `steps` cue, or a run of `step_dirt`, would fit better. `crowd` at 22 s is a shouting clip over the retreat, which fits. No cry is played for the men who fall. |
-| `fire`, night at the cotton tree | the camp fire catching, then a bell | kit | `fire` 5 s, `bell` 13 s (`content.js:161`) | Here the `fire` cue (ignite, crackle, a beam falling) suits a fire being lit. A steady camp fire after it: **NOT WIRED (kit has `fire_loop`)**. The bell at "Lloyd is chosen" is not sourced. |
-| `attack`, the brick house, 22 July | a drum, four volleys, shouting, riders arriving | kit | `drum` 3 s; `volley` 10, 13, 16, 21 s; `crowd` 18 and 27 s; `hoof` 23 s (`content.js:179`) | The visual flashes start at 12.2 s (the house), 13.5 s (the French) and 19 s (`places.js:566-568`). The first volley cue at 10 s is 2.2 s before any flash. Listen and retime. `hoof` 23 s fits "a detachment from the bay comes up". |
-| `ambush`, the night | wind in the cane, a long quiet, then a bell | kit | `wind` 4 and 13 s, `bell` 19 s (`content.js:194`) | The right sound for this film is almost nothing. **NOT WIRED (kit has `fire_loop`, very low)** for the far French fires (`places.js:572`, three fires, built and silent). The bell at 19 s is not sourced. Night insects belong here and do not play (see "Places"). |
-| `burns`, Carlisle burning | fire, more fire | kit | `fire` 4 and 9 s, `bell` 13 s (`content.js:208`) | `fire` is ignite then crackle then a beam falling, played twice. A burning town far south suits it. **NOT WIRED (kit has `fire_loop`)** to carry it between the two. The bell is not sourced. |
+| `wall`, 19 July | drum, the guard's volleys, the French volleys, a crowd, a drum, riders, a last volley, the sea | kit | `splash` 5 s and 6.6 s; `drum` 6 and 27 s; `volley` 12, 15, 19, 33.6 s; `crowd` 22 s; `steps` 29 s; `wave` 36 s (`content.js:146`) | Volley is six muskets (`engine/sfx.js:101`). Wired: the last volley is retimed to the militia's flashes at 33.6 s, `hoof` at 29 s (men on foot) is now `steps`, and two `splash` cues sit on the French landing (boats arrive from 4.6 s). The sheet's first volley times still follow the flashes at 12, 15 and 19 s. `crowd` at 22 s is a shouting clip over the retreat, which fits. No cry is played for the men who fall. |
+| `fire`, night at the cotton tree | the camp fire catching, then a bell | kit | `fire` 5 s, `hearth` 8 s, `bell` 13 s (`content.js:161`) | Here the `fire` cue (ignite, crackle, a beam falling) suits a fire being lit. A steady camp fire after it: wired as `hearth` 8 s (`fire_loop` burst, `director.js:17`; also `fire: 0.05` in the shore beds). The bell at "Lloyd is chosen" is not sourced. |
+| `attack`, the brick house, 22 July | a drum, four volleys, shouting, riders arriving | kit | `drum` 3 s; `volley` 12.2, 13.6, 16.4, 19.2 s; `crowd` 18 and 27 s; `hoof` 23 s (`content.js:179`) | The visual flashes start at 12.2 s (the house), 13.5 s (the French) and 19 s (`places.js:566-568`). Wired: the four volleys are retimed onto those flashes (they were at 10, 13, 16 and 21 s). Not listened to. `hoof` 23 s fits "a detachment from the bay comes up". |
+| `ambush`, the night | wind in the cane, a long quiet, then a bell | kit | `wind` 4 and 13 s, `bell` 19 s (`content.js:194`) | The right sound for this film is almost nothing. Far French fires (`places.js:572`): wired as `hearthlow` at 8 s (`fire_loop` at 0.3). The bell at 19 s is not sourced. Night insects belong here and do not play (see "Places"). |
+| `burns`, Carlisle burning | fire, more fire | kit | `fire` 4 s, `hearth` 8 s, `bell` 13 s (`content.js:208`) | `fire` is ignite, crackle, a beam falling. Wired: the second `fire` is now `hearth` (`fire_loop`) to carry it; the yard bed also gets `fire: 0.06` while Carlisle burns. The bell is not sourced. |
 | `after`, the yard | wind, a bell | kit | `wind` 4 s, `bell` 12 s (`content.js:223`) | Bell not sourced. |
 | `count`, the numbers | wind, a bell | kit | `wind` 10 s, `bell` 30 s (`content.js:238`) | Bell not sourced. The film is a plain list of numbers: quiet is right. |
 | `today`, the lookout | wind, a bell | kit | `wind` 3 s, `bell` 14 s (`content.js:253`) | Bell not sourced. |
@@ -51,13 +51,13 @@ Every film starts with a `begin` chime (`cue()` in `engine/audio.js`, code-made,
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | Yard and hill by day | small birds | code-made | `chirp()` | `Q.beds.bird` (`places.js:360`, `594`, `867`, `1077`) drives `chirp()` at `main.js:1060`. The kit has no bird. See Missing. |
-| Yard (the night of the house and Carlisle burning), shore (Elliott's night, the night at the cotton tree) | night insects | **NOT WIRED (engine has `cricketBed`, code-made)** | none | `places.js:594` and `846` set `cricket: 0.14`, but `audioTick` (`main.js:1059`) drives only `sea, surf, wind, crowd, room`, so the cricket channel stays at 0. The doc's design says "wind in cane", the night films have only wind. |
-| Shore, the Rio Minho at the breastwork | running water at the river mouth | **NOT WIRED (kit has `stream`, `river_loop`)** | `river_loop` | The river is built; no sound plays for it. The film `wall` has the defenders cross it. |
-| Shore, the French landing: wading ashore from the boats | water, boots in the shallows | **NOT WIRED (kit has `step_water`, `splash`)** | `step_water` | Only in the `wall` film (`places.js:789`), and the film cues have no `splash` cue. Optional: one `splash` cue as they land. |
-| Yard, cook fire, the works chimney, and the camp fires at the cotton tree and on the hill | a fire crackling | **NOT WIRED (kit has `fire_loop`)** | `fire_loop` | Fires are built (`S.cookFire` at `places.js:489`, `hearthFire` at `572`, `738`, `960`). `Q.beds` has no `fire` key; the code-made `crackle()` at `main.js:1061` never gets a level. |
-| Look: the brick wall (ch. 1) and the loophole (ch. 5) | a shutter creaking and swinging, a bar dropped | **NOT WIRED (kit has `creak`, `latch`, `door_close`)** | `creak` | `steps.js:87`, `90` ask for the sound `creak`, but the game's own `LOOK_SFX` (`main.js:609-634`) has no `creak` entry, so these two looks are **silent today**. The engine's look sound `creak` plays the kit `creak` and `latch` (`engine/look-sounds.js:9-14`), but the game's table hides it. |
-| Look: the glass (ch. 2), the cotton tree (ch. 4), the old cannon (ch. 6) | wind on the hill, in the leaves | code-made | `LOOK_SFX.wind` (`main.js:619`) | One noise burst. **NOT WIRED (kit has `wind`, `wind_breeze`)**. |
-| Look: the estate list (ch. 6) | a page turned | code-made | `LOOK_SFX.paper` (`main.js:620`) | **NOT WIRED (kit has `paper`, `page`)**. |
+| Yard (the night of the house and Carlisle burning), shore (Elliott's night, the night at the cotton tree) | night insects | engine (code-made `cricketBed`) | none | `audioTick` now calls `placeBeds` (`main.js:1053`), which drives the `cricket` channel set at `places.js:594` and `846`. Code-made, not a recording. |
+| Shore, the Rio Minho at the breastwork | running water at the river mouth | **kit** | `river_loop` | Wired: `Q.beds.river` on the shore (`places.js:649`, `846`) drives a `bedLoop` in `audioTick` (`main.js:1054`). It is the whole shore's level, not placed at the river. |
+| Shore, the French landing: wading ashore from the boats | water, boots in the shallows | **kit** | `splash` | Wired as two `splash` cues in the `wall` film (5 s, 6.6 s). `step_water` has no cue word: left. |
+| Yard, cook fire, the works chimney, and the camp fires at the cotton tree and on the hill | a fire crackling | **kit** | `fire_loop` | Wired: `fire` keys in the yard (0.03, 0.06 burning), shore (0.05 at the cotton-tree night) and hill (0.02) beds play the recorded loop through `placeBeds`. A level for the whole place, not placed at the fire. |
+| Look: the brick wall (ch. 1) and the loophole (ch. 5) | a shutter creaking and swinging, a bar dropped | **kit** | engine `LOOK_SOUNDS.creak` | The game falls back to the engine's kit `creak` (`main.js:654`); the sheet's "silent" note was out of date. |
+| Look: the glass (ch. 2), the cotton tree (ch. 4), the old cannon (ch. 6) | wind on the hill, in the leaves | **kit** | engine `LOOK_SOUNDS.wind` | The game's own entry is removed (`main.js:609`). |
+| Look: the estate list (ch. 6) | a page turned | **kit** | engine `LOOK_SOUNDS.paper` | The game's own entry is removed. |
 | Chapter 6, the lookout's red flag and the camp | cloth in the wind | engine (wind bed) | `wind_breeze` | `flutter()` moves it. Enough. |
 | Chapter 5, the French column on the road, boots | many feet, a drum | MISSING | none | The French march up the road in the `attack` film; only the crowd and drum cues play. A marching column of boots is not in the kit (`step_dirt` plays five single steps). See Missing. |
 | Danger steps | none | n/a | none | This game has no `danger` step (`steps.js`). `shout()` and `gunshot()` at `main.js:939-950` are unused leftovers from the Tacky shell. |
@@ -87,18 +87,15 @@ Every film starts with a `begin` chime (`cue()` in `engine/audio.js`, code-made,
 
 ## Not wired but the kit has it
 
-- Looks `wall` and `loophole`: `creak` (and `latch`), because the game's own `LOOK_SFX` (`main.js:609-634`) has no `creak` entry, so both looks are silent. Fix: give them the engine's `lookSound` or add the entry.
-- Looks `glass`, `tree`, `cannon`: `wind`, `wind_breeze` instead of `LOOK_SFX.wind`. Look `list`: `paper`, `page` instead of `LOOK_SFX.paper`.
-- Night films and night yard: crickets (`cricket` channel not driven by `audioTick`, `main.js:1059`; code-made, not a kit clip).
-- Fires (camp, cook, the far French fires in `ambush`, Carlisle burning): `fire_loop`.
-- The Rio Minho: `river_loop` or `stream`. The landing in the shallows: `step_water`, `splash`.
-- `elliott` canoe: `oar_dip` for the paddle strokes.
-- `wall` film: the 31 s volley cue is 2.6 s before the militia's flashes at 33.6 s, and `hoof` at 29 s is under men on foot. Retime the volley; use `steps` or `step_dirt` for the charge.
-- The seven `bell` cues (`elliott` 21 s, `fire` 13 s, `ambush` 19 s, `burns` 13 s, `after` 12 s, `count` 30 s, `today` 14 s) have no source. The kit plays them; taking them out is the owner's call.
+- The seven `bell` cues (`elliott` 21 s, `fire` 13 s, `ambush` 19 s, `burns` 13 s, `after` 12 s, `count` 30 s, `today` 14 s) have no source: kept (owner, 10 December 2026: keep the existing bell cues). The `drum` cues are kept the same way.
+- `step_water` for the wading landing: no cue word; the two `splash` cues stand in.
+- A cock crowing (design only, `kemps-hill.md`, "Sound carries it"): the kit now has `rooster`, but no scene shows it, so it is not wired.
+- Crowd steps on dirt everywhere: `footKind` is not given (`engine/crowd-steps.js:21`).
 
 ## Checked
 
 - [x] `node tools/audio/sfx-list.mjs` and `--cues` were read before this sheet was written, on 10 December 2026.
 - [x] The director sends every cue to `sfxCue(what)` first (`director.js:127`); `begin`, `sad`, `shell`, `lash` and `creak` fall through to code-made sounds.
 - [ ] No clip was added to the kit for this game.
+- [x] Wired on 10 December 2026: `node tools/build.mjs kemps-hill --dev` built, and the autoplayer ran 6 chapters (120 s each): 0 page errors, and the new kit clips played (see the rows). The autoplayer skips look moments, so the look sounds were not exercised. Not listened to.
 - [ ] Not listened to on a phone or a desktop by anyone.

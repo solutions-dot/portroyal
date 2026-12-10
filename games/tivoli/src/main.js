@@ -19,6 +19,7 @@ const TC = createTalkCam();
    See docs/TESTING.md section 5 and games/kendal/src/main.js ("the place audit"). */
 import * as THREE from 'three';
 import { CL, mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
+import { sfxBurst } from '../../../engine/sfx.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, AU, cue, chirp, mixBeds, bedTest, carFar, dogFar, radioFar } from '../../../engine/audio.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { pose, standIns, POSES, deriveClips } from './clips.js';
@@ -71,7 +72,7 @@ function lookShot() {
     home: () => ({ pos: new THREE.Vector3(state.x, TC.eye(state.camY || 1.6, null), state.z), quat: _lq.setFromEuler(_le.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
   return LS;
 }
-async function playLook(L) { if (TESTRUN) return; const ls = lookShot(); await ls.play({ view: L.view, lines: L.lines, act: 2.4, line: 3.2 }); await ls.back(); }
+async function playLook(L) { if (TESTRUN) return; const ls = lookShot(); if (L.murmur) sfxBurst('crowd_murmur', 6, { vol: 0.8 });   /* neighbours talking low, close (kit) */ await ls.play({ view: L.view, lines: L.lines, act: 2.4, line: 3.2 }); await ls.back(); }
 
 const $ = (id) => document.getElementById(id);
 soundPref('tivoli-sound');   // each game remembers its own sound setting
@@ -263,16 +264,16 @@ const pick = (...f) => () => f[(Math.random() * f.length) | 0]();
 const SOUNDSCAPE = {
   1: { crowd: 0.1, wind: 0.06, once: pick(chirp, chirp, dogFar) },   /* Back-o-Wall, before the 1960s */
   2: { crowd: 0.12, wind: 0.05, traffic: 0.04, once: pick(chirp, chirp, dogFar, radioFar) },   /* the new Tivoli, 1960s */
-  3: { crowd: 0.13, wind: 0.04, traffic: 0.07, once: pick(chirp, radioFar, carFar, dogFar) },   /* 1970s to 2009 */
+  3: { crowd: 0.13, room: 0.1, wind: 0.02, traffic: 0.03, once: pick(chirp, radioFar, carFar, dogFar) },   /* 1970s to 2009 */
   4: { wind: 0.07, crowd: 0.04, traffic: 0.02, once: pick(chirp, dogFar) },   /* Sunday 23 May 2010: barricades at the entrances, the street waits; a few cars still pass (street.js addTraffic) */
   6: { wind: 0.06, crowd: 0.03, once: chirp },   /* after: quiet */
-  7: { crowd: 0.08, wind: 0.04, traffic: 0.06, once: pick(chirp, carFar) },   /* 2016 to 2017 */
+  7: { crowd: 0.08, room: 0.1, wind: 0.02, traffic: 0.03, once: pick(chirp, carFar) },   /* 2016 to 2017 */
   8: { crowd: 0.14, wind: 0.04, traffic: 0.08, once: pick(chirp, radioFar, carFar, dogFar) },   /* today */
 };
 if (__DEV__ && new URLSearchParams(location.search).get('test') === 'beds') bedTest(SOUNDSCAPE);   /* ?test=beds : each chapter's bed levels against the shared range (engine/audio.js) */
 let auNext = 0, onceAt = 6;
 function audioTick(t) {
-  if (!AU.ctx || FIGHT.on || t < auNext) return; auNext = t + 0.1; const S = (CH.on && state.started && SOUNDSCAPE[CH.id]) || {};
+  if (!AU.ctx || FIGHT.on || t < auNext) return; auNext = t + 0.1; const S = FILM.on && FILM.beds ? FILM.beds : (CH.on && state.started && SOUNDSCAPE[CH.id]) || {};
   mixBeds(S, { duck: !!Talk.open });
   if (t > onceAt) { onceAt = t + 7 + Math.random() * 7; if (S.once && AU.on && !Talk.open) S.once(); }
 }

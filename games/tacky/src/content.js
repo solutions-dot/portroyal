@@ -111,7 +111,7 @@ export const FILMS = {
     ],
     fov: [[0, 50], [7, 42], [14, 40], [20, 48]],
     acts: [],
-    sounds: [[1, "begin"], [6, "fire"], [12, "wind"]],
+    sounds: [[1, "begin"], [6, "hearth"], [12, "wind"]],
     duration: 22,
   },
   torches: {
@@ -157,7 +157,7 @@ export const FILMS = {
     ],
     fov: [[0, 36], [8, 30], [15, 38], [20, 42], [26, 36]],
     acts: [],
-    sounds: [[1, "begin"], [4, "crowd"], [9, "fire"], [15, "hoof"], [21, "shot"], [22.5, "shot"], [23.6, "volley"], [27, "wind"]],
+    sounds: [[1, "begin"], [4, "crowd"], [9, "hearth"], [15, "hoof"], [21, "shot"], [22.5, "shot"], [23.6, "volley"], [27, "wind"]],
     duration: 30,
   },
   run: {
@@ -191,7 +191,7 @@ export const FILMS = {
     ],
     fov: [[0, 44], [8, 36], [14, 30], [17, 30], [22, 40], [29, 26], [31, 40], [36, 44], [41, 44]],
     acts: [],
-    sounds: [[1, "begin"], [3, "wind"], [10, "steps"], [29, "shot"], [30, "crowd"], [40, "wind"], [42, "sad"]],
+    sounds: [[1, "begin"], [3, "wind"], [4, "stream"], [10, "steps"], [29, "shot"], [40, "wind"], [42, "sad"]],
     duration: 46,
   },
   yard: {
@@ -222,7 +222,7 @@ export const FILMS = {
     ],
     fov: [[0, 46], [7, 36], [14, 40], [21, 38], [28, 50]],
     acts: [],
-    sounds: [[1, "begin"], [4, "wind"], [15, "crowd"], [24, "wind"]],
+    sounds: [[1, "begin"], [4, "wind"], [15, "murmur"], [24, "wind"]],
     duration: 33,
   },
   spring: {
@@ -239,7 +239,7 @@ export const FILMS = {
     ],
     fov: [[0, 46], [7, 40], [14, 38], [21, 36], [28, 40], [35, 50]],
     acts: [],
-    sounds: [[1, "begin"], [8, "crowd"], [21, "fire"], [28, "bell"], [29, "crowd"]],
+    sounds: [[1, "begin"], [8, "murmur"], [21, "fire"], [28, "bell"], [29, "murmur"]],
     duration: 41,
   },
   today: {

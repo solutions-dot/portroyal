@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/rose-hall/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** 32 moments: engine 5, kit 3, code-made 21, NOT WIRED 1, MISSING 0, stand-in 2. Of the 21 code-made, 7 have a fitting kit sound that is not wired.
+**Coverage:** 32 moments: engine 8, kit 11, code-made 9, NOT WIRED 0, MISSING 0, stand-in 4 (counts approximate, after the 10 December 2026 wiring pass).
 
 **Mature 13+ and legend rule for this sheet.** The legend is never shown as fact (`docs/games/rose-hall.md`), so no sound is added for a poisoning, a killing or a ghost. The shadow show (legend film) has only three bell tolls; nothing else is to be added to it. The record chapters are quiet rooms and a churchyard: paper, steps, wind, sea.
 
@@ -14,15 +14,15 @@ Places: **house** (the great house at night, chapters 1 and 2), **estate** (the 
 |---|---|---|---|---|
 | All four places | your footsteps by ground | engine | `step_wood`, `step_stone`, `step_grass` | `stepSound(Q.floor)`: house "wood" (`places.js:234`), church and archive "stone" (`601`, `726`), estate "grass" (`875`). |
 | All four places | other people's footsteps | engine | `step_dirt` | `engine/crowd-steps.js`: the guide, the cousin, the warden, the visitors. Always dirt. |
-| House, church, archive | people's footsteps on wood and stone | NOT WIRED | `step_wood`, `step_stone` | `createAmbient(...)` at `main.js:222` and `223` has no `footKind`. |
+| House, church, archive | people's footsteps on wood and stone | engine | `step_wood`, `step_stone` | Engine fallback (`engine/crowd-steps.js`): walkers use the ground the player last walked on. Nothing to add in the game. |
 | Estate | wind and the sea far below | engine | `wind_breeze`, `sea_loop` (recorded layers) | `Q.beds` wind 0.06, sea 0.05 (`places.js:876`). House has sea 0.02 (`236`), very quiet. |
 | House, church, archive | a quiet room | engine | code-made `room` bed | `Q.beds.room` 0.05 to 0.07 (`places.js:236`, `603`, `728`). Not a kit clip. |
 | Menus, journal | page, goal ping, tap | engine | `page` plus tones | `uiSound`. |
 | Estate by day, church, archive | birds | code-made | none | `chirp()` (`main.js:1015` onward), `Q.beds.bird` 0.14, 0.08, 0.03 (`places.js:876`, `603`, `728`). The archive is an indoor room: chirps there are a leak, not a sound of the place. The kit has no birdsong (see Missing). |
-| Estate during the night walk (first film) | night, not birdsong | code-made | none | The film relights the estate for night (`places.js:1061` to `1082`) but leaves `Q.beds` at the day mix (`bird` 0.14), so chirps play over the moonlit drive. Set the night beds in that hook. |
+| Estate during the night walk (first film) | night, not birdsong | engine | `cricketBed`, `wind_breeze`, `sea_loop` | `Q.films.arrive` (`places.js:1066` to `1082`) now swaps `Q.beds` to a night mix (wind, sea, owl, cricket 0.1) and back; no daytime chirps on the drive. |
 | House | an owl and the night | code-made | none | `Q.beds.owl` 0.3 (`places.js:236`): two soft sine tones. No owl in the kit (see Missing). |
 | Arrive film (estate at night), 0 s | start chime | code-made | cue `begin` | `content.js:114`. Four soft notes from `cue()`. |
-| Arrive film, 4 s and 20 s | an owl, far off | code-made | none | `director.js:152`: two sine tones (the kit has no owl). |
+| Arrive film, 4 s and 20 s | an owl, far off | kit | cue `owl` (`owl`) | `content.js:114`. The cue word was already `owl`; the engine now knows it. A great horned owl: a stand-in for a Jamaican owl. |
 | Arrive film, 10, 16, 25 s | boots on the drive to the house | stand-in | `step_dirt` (cue `steps`) | `content.js:114`. The drive is hard ground; the kit has `step_gravel`, not used by the cue. |
 | Arrive film, 34 s | sad chime | code-made | cue `sad` | `content.js:114`. |
 | Legend film (shadow show), 1 s | start chime | code-made | cue `begin` | `content.js:103`. |
@@ -33,17 +33,17 @@ Places: **house** (the great house at night, chapters 1 and 2), **estate** (the 
 | Church film, 13 s | a bell | kit | cue `bell` (`bell`) | `content.js:124`. |
 | Church film, 29 s | sad chime | code-made | cue `sad` | `content.js:124`. |
 | Pages film (the Rose Hall Journal), 0.5 s | start chime | code-made | cue `begin` | `content.js:134`. |
-| Pages film, 3, 7, 11, 15 s | pages of an old book turned | code-made | kit has `page`, `bookopen`, not wired | `content.js:134` uses the cue word `leaf`, which `sfxCue` does not know; `director.js:163` plays two noise hits. The cue word `page` plays the kit clip. |
+| Pages film, 3, 7, 11, 15 s | pages of an old book turned | kit | cue `page` (`page`) | `content.js:134`, was the unknown word `leaf`. |
 | Pages film, 15.5 s | sad chime | code-made | cue `sad` | `content.js:134`. |
 | Look: the stair, the portraits, the mirror | a soft warm note as the candle is raised | code-made | none | `LOOK_SFX.candle`, `main.js:587`: two sine notes. A musical cue, not a recorded sound; a real candle is near silent. |
-| Look: the coffee cup | a china cup lifted and set back | code-made | kit has `clink`, `putdown`, not wired | `LOOK_SFX.cup`, `main.js:588`. |
+| Look: the coffee cup | a china cup lifted and set back | kit | `clink` | Own `cup` entry removed; engine `LOOK_SOUNDS.cup`. |
 | Look: put out the candles | four small pinches and puffs | code-made | none | `LOOK_SFX.snuff`, `main.js:592`: four noise bursts. Nothing in the kit (see Missing). |
-| Look: the church's note on the desk | a sheet lifted and laid down | code-made | kit has `paper`, not wired | `LOOK_SFX.paper`, `main.js:593`. |
-| Look: marriage book, obituary, deed, burial book, pamphlet, novel | tissue drawn back, a book or paper opened | code-made | kit has `paper`, `page`, `bookopen`, `cloth`, not wired | `LOOK_SFX.tissue`, `main.js:594`: one noise burst. Six looks in the archive use it. |
-| Look: the card pointing upstairs | a small card set down | code-made | kit has `putdown`, not wired | `LOOK_SFX.card`, `main.js:595`. |
+| Look: the church's note on the desk | a sheet lifted and laid down | kit | `paper` | Own `paper` entry removed; engine `LOOK_SOUNDS.paper`. |
+| Look: marriage book, obituary, deed, burial book, pamphlet, novel | tissue drawn back, a book or paper opened | kit | `paper` | Own `tissue` entry removed; engine `LOOK_SOUNDS.tissue` (paper). |
+| Look: the card pointing upstairs | a small card set down | kit | `paper` | Own `card` entry removed; engine `LOOK_SOUNDS.card`. |
 | Look: the monument, the sea window, the case light | a low steady tone as a lamp is turned up | code-made | none | `LOOK_SFX.lamp`, `main.js:596`: one sine tone. A musical cue, not a recording. |
-| Look: six stones in the estate (Celia, Dorinda, Cecelia, the heads, runaways, Archey) | a flower laid on the grass, a quiet note | code-made | kit has `putdown`, `step_grass`, not wired | `LOOK_SFX.flower`, `main.js:597`: a soft noise and one sine note. |
-| Look: five cards in the estate (names, clothing, tomb, house, freedom) | the guide's steps on grass as she points | code-made | kit has `step_grass`, not wired | `LOOK_SFX.point`, `main.js:601`: two noise hits. |
+| Look: six stones in the estate | a flower laid on the grass, a quiet note | kit | `putdown` | `LOOK_SFX.flower`, `main.js:592`; the quiet sine note stays. |
+| Look: five cards in the estate | the guide's steps on grass as she points | kit | `step_grass` | `LOOK_SFX.point`, `main.js:597`. |
 
 ## Missing sounds (copied to docs/TODO.md)
 
@@ -62,16 +62,12 @@ Places: **house** (the great house at night, chapters 1 and 2), **estate** (the 
 - [x] `node tools/audio/sfx-list.mjs` was read before this sheet was written, on 10 December 2026.
 - [ ] Every film's `sounds` list uses the cue words above (the director calls `sfxCue(what)` first: `director.js:140`, yes; `leaf` and `owl` are not kit cue words and fall to code).
 - [ ] No new clip was added to the kit by this sheet.
-- [ ] Nobody has listened to any of it: not listened to on a phone or a desktop.
+- [ ] Nobody has listened to any of it: not listened to on a phone or a desktop. The 10 December 2026 wiring pass was built (`node tools/build.mjs rose-hall --dev`) and autoplayed with a clip-counter, which shows the kit clips fire and the page has no errors, not that they sound right.
 
 ## Not wired but the kit has it
 
-- Pages film: change the cue word `leaf` to `page` (kit `page`, or `bookopen`) at `content.js:134` (`director.js:163` still plays code-made noise).
-- Archive looks (`tissue`, `paper`, six books and papers): kit `paper`, `page`, `bookopen` (`main.js:593`, `594`).
-- Coffee cup: kit `clink`, `putdown` (`main.js:588`).
-- Card on the desk: `putdown` (`main.js:595`).
-- Flower on the grass, the guide's steps: `putdown`, `step_grass` (`main.js:597`, `601`).
-- People's steps indoors and in the church: pass `footKind` (`main.js:222`, `223`): `step_wood`, `step_stone`.
-- Church film steps: `step_stone`; arrive film steps on the drive: `step_gravel` (cue `steps` plays `step_dirt` only).
-- Night walk: switch `Q.beds` to a night mix in `Q.films.arrive` (`places.js:1067` to `1082`) so no daytime chirps play.
-- Engine look sounds: this game still has its own `LOOK_SFX` copy; `engine/look-sounds.js` already plays the kit for paper, cloth, wood and pour.
+- Church film steps are still `step_dirt` (the `steps` cue only plays dirt); the arrive film's drive steps likewise (`step_gravel` exists).
+- Candle, lamp and snuff looks: no kit sound (a candle is near silent).
+- Archive birds: the archive is indoors and still carries `bird: 0.03`.
+
+Needs an engine change: a `steps` cue that follows the place's floor (`step_stone`, `step_gravel`).

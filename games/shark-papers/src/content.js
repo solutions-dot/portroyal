@@ -92,7 +92,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [3.6, 3.2, 12.6], look: [-1.6, 0.6, 9.2] }, { t: 5, p: [1.9, 2.3, 7.2], look: [-3.4, -0.8, 11.5] }, { t: 10.5, p: [1.6, 1.9, 2.4], look: [-1.5, 1.0, 7.0] }, { t: 14.5, p: [-6.4, 1.2, 3.6], look: [-2.9, 0.2, 8.3] }, { t: 19.5, p: [1.9, 2.7, 4.3], look: [-1.3, 0.3, 6.8] }, { t: 26, p: [1.5, 2.3, 3.6], look: [-1.2, 0.4, 6.6] }],
     fov: [[0, 50], [5, 44], [10.5, 52], [14.5, 48], [26, 44]],
     acts: [],
-    sounds: [[0.5, "begin"], [5, "drum"], [13.6, "drum"], [20.3, "drum"]],
+    sounds: [[0.5, "begin"], [5, "creak"], [13.6, "splash"], [20.3, "gavel"]],
     duration: 26,
   },
   /* Fitton (1835): the papers dried on deck; the masthead's call "There's nothing in sight, Sir, but the Sparrow cutter in shore, and her
@@ -104,7 +104,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [1.5, 1.85, 2.5], look: [0, 0.45, 1.1] }, { t: 4.5, p: [1.6, 1.9, 2.4], look: [0.1, 0.45, 1.1] }, { t: 9, p: [2.0, 2.3, 1.4], look: [12, 0.2, -1.4] }, { t: 14, p: [2.1, 2.5, 0.9], look: [33.5, -1.2, -3.1] }, { t: 20, p: [2.1, 2.6, 0.9], look: [19.1, -1.2, 0.15] }, { t: 25, p: [1.5, 1.9, 2.5], look: [0, 0.45, 1.1] }, { t: 29.5, p: [8, 2.8, 7.5], look: [3.0, -0.2, 2.0] }, { t: 34, p: [8.6, 2.6, 8.2], look: [3.2, -0.3, 2.2] }],
     fov: [[0, 46], [4.5, 46], [9, 40], [14, 22], [20, 34], [25, 46], [29.5, 46], [34, 44]],
     acts: [],
-    sounds: [[0.4, "begin"], [4, "creak"], [10, "gull"], [14, "oars"], [17, "oars"], [20, "oars"], [23, "oars"], [27, "creak"]],
+    sounds: [[0.4, "begin"], [4, "creak"], [10, "gull"], [14, "oars"], [17, "oars"], [20, "oars"], [23, "oars"], [27, "creak"], [29, "gavel"]],
     duration: 34,
   },
   /* condemned on 25 November 1799 (Stark; one source says 28 November). No source names the judge: he sits on the bench, unnamed, with no words. The note on the

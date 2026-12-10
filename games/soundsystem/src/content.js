@@ -155,7 +155,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [10, 2.6, 8], look: [6, 1.2, 0] }, { t: 7, p: [4.5, 1.6, 4.0], look: [6.6, 1.1, 0.3] }, { t: 14, p: [2, 2.4, 6], look: [5, 1.2, 0] }],
     fov: [[0, 44], [7, 36], [14, 44]],
     acts: [],
-    sounds: [[0.3, "begin"], [1, "needle"], [1.4, "crackle"], [7, "valve"]],
+    sounds: [[0.3, "begin"], [1, "needle"], [1.4, "crackle"], [7, "valve"], [14, "cheer"], [14, "crowd"]],
     duration: 20,
   },
   clash: {
@@ -163,7 +163,7 @@ export const FILMS = {
     read: ["On this made-up night two big sounds played in turn on one lawn.", "The crowd moved to the sound it liked best. Nobody was hurt."],
     captions: [[0.5, "Two sounds, one lawn.", "clash-0_5"], [6, "Each plays its best records in turn.", "clash-6"], [12, "The crowd moves to the one it likes.", "clash-12"], [18, "The loudest cheer wins.", "clash-18"]],
     shots: [{ t: 0, p: [0, 3.2, 9], look: [0, 1.6, 0] }, { t: 6, p: [-6.5, 2.0, 5.8], look: [-9.5, 1.6, -3] }, { t: 12, p: [6.5, 2.0, 5.8], look: [9.5, 1.6, -3] }, { t: 18, p: [0, 2.4, 7], look: [0, 1.4, -1] }],
-    fov: [[0, 50], [6, 40], [12, 40], [18, 48]], acts: [], sounds: [[0.3, "begin"], [1, "needle"], [1.4, "crackle"], [6, "hum"], [12, "valve"], [12.5, "needle"]], duration: 24,
+    fov: [[0, 50], [6, 40], [12, 40], [18, 48]], acts: [], sounds: [[0.3, "begin"], [1, "needle"], [1.4, "crackle"], [6, "hum"], [12, "valve"], [12.5, "needle"], [18, "cheer"]], duration: 24,
   },
   voice: {
     place: "backroom", next: 46, journal: "cutter", title: "A voice on a disc",
@@ -198,6 +198,6 @@ export const FILMS = {
     read: ["Zara plays a small sound with old records and new ones. The sound goes on."],
     captions: [[0.5, "Tonight Zara plays a small sound.", "clashnow-0_5"], [7, "Old records and new ones.", "clashnow-7"], [14, "The sound goes on.", "clashnow-14"]],
     shots: [{ t: 0, p: [0, 2.6, 6], look: [3, 1.2, -1] }, { t: 7, p: [3, 1.6, 2.5], look: [4.6, 1.0, -0.4] }, { t: 14, p: [0, 2.6, 6], look: [0, 3, -5] }],
-    fov: [[0, 48], [7, 36], [14, 46]], acts: [], sounds: [[0.3, "begin"], [1, "needle"], [7, "valve"]], duration: 20,
+    fov: [[0, 48], [7, 36], [14, 46]], acts: [], sounds: [[0.3, "begin"], [1, "needle"], [7, "valve"], [14, "cheer"]], duration: 20,
   },
 };

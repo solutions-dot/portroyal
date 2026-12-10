@@ -305,7 +305,7 @@ function moundY(x, z) {
 function castle() {
   const Q = base("castle", [-24, -1.2, 24, 15], [15, 11.4, Math.PI / 2]);
   Q.floor = "sand";
-  Q.beds = { wind: 0.07, owl: 0.5 };
+  Q.beds = { wind: 0.07, owl: 0.5, cricket: 0.08 };
   const DUSK = { top: 0x2c3a5c, hor: 0xd9895a, stars: 0.25, moon: 0, fog: [0x8a6f6a, 40, 300], sun: [0xff9a5a, 1.15, -60, 14, 30], hemi: [0xc9b6c8, 0x5a4a40, 1.75], fill: 2.4, haze: 0x9a7a78, glow: 0.62 },
     LATE = { top: 0x1c2644, hor: 0xa85e4a, stars: 0.6, moon: 0, fog: [0x5c4c58, 34, 260], sun: [0xe07a4a, 0.7, -70, 8, 30], hemi: [0xa9a0c0, 0x4a3e3c, 1.55], fill: 2.8, haze: 0x5e5068, glow: 0.4 },
     DAYL = { top: 0x8fb4c6, hor: 0xe6dcc0, fog: [0xd6d2c0, 80, 480], sun: [0xfff0d0, 2.2, 30, 50, 30], hemi: [0xfff4dc, 0x9a8e6a, 2.4] };
@@ -511,7 +511,7 @@ function castle() {
     const day = stage >= 40,
       late = !day && stage >= 37;
     Q.light = day ? DAYL : late ? LATE : DUSK;
-    Q.beds = day ? { wind: 0.05, bird: 0.12 } : { wind: 0.07, owl: late ? 0.8 : 0.5 };
+    Q.beds = day ? { wind: 0.05, bird: 0.12 } : { wind: 0.07, owl: late ? 0.8 : 0.5, cricket: 0.08 };
     glowWin.visible = !day;
     show(0);
     flock.userData.burst(0);

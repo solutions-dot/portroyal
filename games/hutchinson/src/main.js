@@ -1,6 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
+import { sfx, sfxHas, sfxBurst, musketShot } from "../../../engine/sfx.js";
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
@@ -593,33 +594,20 @@ function talk(n) {
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
   stick: () => [0, 0.5, 0.9].forEach((d, i) => noiseHit(260 - i * 40, 1.2, 0.18, 0.16, 0, d)),   /* the stick crunching into dry mud */
-  flap: () => noiseHit(1400, 0.8, 0.35, 0.12, -0.2, 0.15),   /* leather lifted */
-  hat: () => [0, 0.5].forEach((d) => noiseHit(1800, 0.7, 0.3, 0.07, 0.2, d)),
-  windlass: () => {
+  windlass: () => {   /* kit: wood creaks, a dip and a plop (10 December 2026) */
+    if (sfxHas("creak")) { [0, 0.8, 1.6].forEach((d) => sfx("creak", { rate: 0.8, delay: d })); sfx("dip", { delay: 1.9 }); sfx("plop", { delay: 2.5, vol: 0.6 }); return; }
     for (let i = 0; i < 4; i++) shipCreak();
     [1.9, 2.3, 2.6].forEach((d) => tone(1300, 900, 0.12, "sine", 0.03, -0.2, d));   /* drips back into the well */
   },
-  jackass: () => [0.6, 1.1, 1.6, 2.1].forEach((d, i) => noiseHit(320, 3, 0.08, 0.1, 0.3, d + (i % 2) * 0.05)),   /* hooves on the dry yard */
-  lid: () => {
-    shipCreak();
-    [0.9, 1.15, 1.5, 1.8, 2.2].forEach((d) => setTimeout(clink, d * 1000));   /* the watches chink as the light finds them */
-  },
-  cloth: () => noiseHit(2200, 0.5, 1.2, 0.1, -0.3, 0.1),   /* linen drawn along its rail */
-  board: () => {
-    noiseHit(500, 4, 0.12, 0.16, 0, 0.2);
-    noiseHit(300, 4, 0.18, 0.2, 0, 1.6);   /* set down against the wall */
-  },
-  cup: () => {
-    noiseHit(900, 4, 0.08, 0.08, 0.2, 0.2);
-    tone(2100, 2100, 0.3, "sine", 0.03, 0.2, 1.7);
-  },
-  rope: () => {
-    for (let i = 0; i < 6; i++) setTimeout(shipCreak, i * 700);   /* the rope over the lip, hand over hand */
+  rope: () => {   /* the rope over the lip, hand over hand: kit wood creaks (no rope clip in the kit) */
+    if (sfxHas("creak")) { for (let i = 0; i < 6; i++) sfx("creak", { rate: 1.2, vol: 0.6, delay: i * 0.7 }); return; }
+    for (let i = 0; i < 6; i++) setTimeout(shipCreak, i * 700);
     tone(196, 180, 1.6, "sine", 0.04, 0, 4.4);
   },
   seal: () => noiseHit(160, 1.5, 0.25, 0.25, 0, 1.2),   /* the seal pressed on the paper */
   stone: () => [0.35, 0.85, 1.4, 2.0, 2.7, 3.5].forEach((d, i) => noiseHit(1700 - i * 170, 2.5, 0.09, 0.16 * Math.pow(0.62, i), (i % 2 ? 0.25 : -0.25) * (1 - i / 6), d)),   /* the stone striking the shaft, deeper and fainter each time, then silence */
-  shutter: () => {
+  shutter: () => {   /* a shutter opens, then voices you cannot make out (kit creak and crowd_murmur) */
+    if (sfxHas("creak")) { sfx("creak", { pan: 0.4, delay: 0.3 }); sfx("latch", { pan: 0.4, delay: 1.2 }); if (sfxBurst("crowd_murmur", 4, { vol: 0.5 })) return; }
     [0.3, 1.0, 1.7].forEach((d) => noiseHit(700, 3, 0.15, 0.1, 0.4, d));
     for (let i = 0; i < 5; i++) tone(150 + i * 12, 140 + i * 10, 0.5, "triangle", 0.012, 0.4, 2 + i * 0.35);   /* voices from the court, words you cannot make out */
   },
@@ -977,6 +965,8 @@ function dangerTick(dt, quiet) {
   DANGER.cool = Math.max(0, DANGER.cool - dt);
   const k = D.look(DANGER.t);   /* 0: not looking; rising toward 1 as the shutter opens; 1: looking */
   D.show?.(k);
+  if (k > 0.05 && (DANGER.pk || 0) <= 0.05) sfx("creak", { vol: 0.7, rate: 1.1 });   /* the watcher's shutter starts to open */
+  DANGER.pk = k;
   const covered = D.cover.some((r) => inRect(r, S.x, S.z)),
     exposed = inRect(D.zone, S.x, S.z) && !covered;
   if (covered) DANGER.safe = [S.x, S.z, S.yaw];
@@ -996,6 +986,7 @@ function dangerTick(dt, quiet) {
 /* a flintlock, far off: a sharp crack, then the boom rolling round the hills */
 function gunshot(vol = 1) {
   if (!AU.ctx || !AU.on) return;
+  if (musketShot({ vol, far: 0.3 })) return;   /* the kit musket, as the films use */
   noiseHit(2400, 0.7, 0.07, 0.5 * vol, 0, 0);
   noiseHit(420, 0.5, 0.5, 0.42 * vol, 0, 0.02);
   noiseHit(160, 0.6, 1.3, 0.3 * vol, 0, 0.12);

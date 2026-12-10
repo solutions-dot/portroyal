@@ -4,7 +4,7 @@ Written on 10 December 2026 from the code (`games/star-ariel/src/`), the doc (`d
 Nobody has listened to any of it. This is an all-ages **unsolved mystery**: no crash is ever shown (rule 1 of the game), so none is heard. No impact, no alarm, no distress call, no cry. The report says the last message was a routine one and then there was silence, and the sound design keeps to that.
 A sound is called covered only where the code or cue that plays it was read. Line numbers are in `games/star-ariel/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 12, kit 8, code-made 6, NOT WIRED 10, MISSING 6, stand-in 4. A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 12, kit 18, code-made 3, NOT WIRED 3, MISSING 4, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -34,8 +34,8 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:164`). 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | `morning`, the apron | a gull, then a bell | kit | `gull` 6 s; `bell` 18 s (`content.js:139`) | The film's own caption says "A Tudor airliner stands on the apron" at 6 s and nothing hears it. A parked, still airliner makes no sound; a **ground-crew or a far plane** may. The `bell` at 18 s ("Her airliner left Bermuda this morning. Mum could not wait at home") is not a sound of an airport; it is a chime for mood. Owner's call. |
-| `flight`, the Tudor flying south | four engines at cruise, two log pages, a bell | kit | `prop` via `propEngines`; `page` 12 and 26 s; `bell` 34 s (`content.js:150`) | The two `page` cues sit on the two radio messages ("I AM FLYING IN GOOD VISIBILITY..." at 12 s, "I AM CHANGING FREQUENCY TO MRX." at 26 s). `page` plays `uiSound('page')`, the journal chime, so the real messages are heard as a page and nothing else. **MISSING**: the radio itself (Morse and a speech-band hiss). The bell at 34 s ("Minutes pass in the radio room") is a mood chime, not sourced. Do **not** add an alarm, a mayday or a stall sound: the message is routine and then "no one hears her again". |
-| `search`, the sea | the search aircraft low and slow, a gull far from land, a bell | kit | `prop` via `propEngines`; `gull` 14 s; `bell` 35 s (`content.js:161`) | `gull` at 14 s, "By 19 January the search covered 55,000 square miles": that is open water far from land, where a gull is unlikely. Take it out, or move it earlier to the first line (the airliner leaving Nassau). The four grey ships have no sound; **NOT WIRED (kit has `horn`)** only if the owner wants a ship's horn. The sea beneath the low aircraft (`createSea`, 0 to 45 m up) has only the wind bed (`places.js:749`): **NOT WIRED (kit has `sea_loop`, `wave`)** for the swell below. The `bell` at 35 s ("On 23 January the search ended") is a solemn mood chime. |
+| `flight`, the Tudor flying south | four engines at cruise, two log pages, a bell | kit | `prop` via `propEngines`; `radio` 11.5 and 25.5 s; `page` 12 and 26 s; `bell` 34 s (`content.js:150`) | The two `page` cues sit on the two radio messages ("I AM FLYING IN GOOD VISIBILITY..." at 12 s, "I AM CHANGING FREQUENCY TO MRX." at 26 s); `sfxCue('page')` plays the kit `page`. Wired: a quiet `radio_static` (0.4) is cued just before each message (`director.js:LOCAL_CUES`). No Morse spells the messages. The bell at 34 s ("Minutes pass in the radio room") is a mood chime, not sourced. Do **not** add an alarm, a mayday or a stall sound: the message is routine and then "no one hears her again". |
+| `search`, the sea | the search aircraft low and slow, a gull far from land, a bell | kit | `prop` via `propEngines`; `bell` 35 s (`content.js:161`) | Wired: the `gull` at 14 s (open water far from land) is taken out. The four grey ships have no sound; **NOT WIRED (kit has `horn`)** only if the owner wants a ship's horn. The sea beneath the low aircraft: wired, the search place now has `sea: 0.05` (`places.js:749`), which plays `sea_loop` through the bed; the flight at altitude has none. The `bell` at 35 s ("On 23 January the search ended") is a solemn mood chime. |
 | `end`, the sea wall at dusk | a gull, then a bell | kit | `gull` 5 s; `bell` 19 s (`content.js:172`) | Fits the place: gulls at the sea wall at dusk. The `bell` at "The report said the cause is unknown" is a solemn chime, unsourced, owner's call. The sea (0.10) is already the bed. |
 
 ### Places, play and looks
@@ -43,16 +43,16 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:164`). 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | Apron by day | small birds | code-made | `chirp()` | `Q.beds.bird` 0.07 (`places.js:365`) drives `chirp()` at `main.js:1022`. The kit has no bird. See Missing. |
-| Sea wall at dusk | gulls and small birds, waves on the stones | code-made and engine | `chirp()`; `sea_loop` | `Q.beds.bird` 0.04 (`places.js:829`). The wave on the stones is the sea bed only. **NOT WIRED (kit has `wave`, `gull`)** for the occasional gull and slap of a wave. |
+| Sea wall at dusk | gulls and small birds, waves on the stones | code-made and engine | `chirp()`; `sea_loop` | `Q.beds.bird` 0.04 (`places.js:829`). The wave on the stones is the sea bed only. Wired: `gull: 0.04` in the sea-wall beds (`places.js:829`) calls `gullCry()` now and then (`main.js:1028`); the wave on the stones is the sea bed. |
 | Apron, the windsock, the wire fence, the veranda | cloth in the wind, a flag halyard | engine (wind bed) | `wind_breeze` | `dyn(sock)` sways every frame (`places.js:424`). The wind bed is the sound. |
-| Apron, the parked Tudor: other aircraft and engine runs | a far-off piston engine now and then | **NOT WIRED (kit has `prop_cruise`, `prop_idle`)** | `prop_cruise` | The `sky` look says "Everyone looks up at every engine sound" and the sky is "A gull. A far-off plane. Not her" (`steps.js:77`), but nothing plays a far plane or a gull. `planeFar()` (`engine/audio.js:224`, code-made) exists and no game code calls it; `sfxBurst('prop_cruise', 6, { vol: 0.15 })` is the recorded one. |
-| Look: the sky (ch. 3, "Look at the sky") | wind, a gull, a far-off plane | code-made | `LOOK_SFX.wind` is not in the table either | `steps.js:77` asks for `wind`; the game's `LOOK_SFX` (`main.js:595-602`) has `bell, glass, line, paper, flags, canvas` and **no `wind` entry**, so this look is **silent today**. **NOT WIRED (kit has `wind`, `gull`, `prop_cruise`)**. |
-| Look: the engine (ch. 1, "Look at the engine") | a cold Merlin engine; wind through the propeller | **silent today** | none | `steps.js:72` asks for `wind`: no entry, silent. A stopped engine makes no sound, so wind is right: **NOT WIRED (kit has `wind`, `wind_breeze`)**. Optional: a click of metal, **NOT WIRED (`clink`)**. |
-| Look: the arrivals boards (ch. 1 and 3) | chalk on a board | code-made | `LOOK_SFX.paper` (`main.js:599`) | Three noise taps. **NOT WIRED (kit has `paper`)**. |
-| Look: the log, the chart, the report (ch. 2, 4, 5) | a page, a pencil, paper | code-made | `LOOK_SFX.paper` (`main.js:599`) | **NOT WIRED (kit has `paper`, `page`, `bookopen`)**. |
-| Look: the Morse key (ch. 2) | a key tapping out a call, again and again | **silent today** | none | `steps.js:78` asks for `wood`; no entry. The caption says "Mr Lawson taps out a call, again and again." Kit has nothing for a Morse key. See Missing. A click of `latch` or `clink` would be a poor stand-in. |
-| Look: the receiver (ch. 2) | "Hiss. Crackle. Hiss." static from the speaker | code-made | `LOOK_SFX.wind` is missing, so **silent today** | `steps.js:79` asks for `wind`; no entry. **NOT WIRED (kit has `vinyl_crackle` and `crackle` cue)** as a stand-in for radio static: the cue `crackle` is a record's surface noise (see Stand-ins). A real band-hiss clip is better: see Missing. |
-| Look: the sea (ch. 6) | the sea, quiet and empty | **silent today** | none | `steps.js:82` asks for `water`; no entry in `LOOK_SFX`. **NOT WIRED (kit has `wave`, `sea_loop`)**. |
+| Apron, the parked Tudor: other aircraft and engine runs | a far-off piston engine now and then | **kit** | `prop_cruise`, `gull` | Wired: `Q.beds.plane` 0.015 (about every 60 s) plays a 7 s `prop_cruise` burst at 0.1, and `gull: 0.03` a gull (`places.js:365`, `main.js:1028-1029`). |
+| Look: the sky (ch. 3, "Look at the sky") | wind, a gull, a far-off plane | **kit** | `LOOK_SFX.sky` (`main.js:602`) | Wired: `steps.js:77` now asks for `sky`: the engine `wind`, a `gull`, and a short far `prop_cruise`. The earlier "silent" note was out of date (the engine fallback covered `wind`). |
+| Look: the engine (ch. 1, "Look at the engine") | a cold Merlin engine; wind through the propeller | **kit** | engine `LOOK_SOUNDS.wind` | Plays the kit `wind` through the engine fallback. A stopped engine makes no sound, so wind is right. Optional click of metal: left. |
+| Look: the arrivals boards (ch. 1 and 3) | chalk on a board | **kit** | engine `LOOK_SOUNDS.paper` | The game's own entry is removed. |
+| Look: the log, the chart, the report (ch. 2, 4, 5) | a page, a pencil, paper | **kit** | engine `LOOK_SOUNDS.paper` | Same. |
+| Look: the Morse key (ch. 2) | a key tapping out a call, again and again | **kit** | `LOOK_SFX.morse` (`main.js:603`) | Wired: `steps.js:78` now asks for `morse`, the kit's `morse` (practice Morse in a steady tone, not any real message, not the printed radio messages). |
+| Look: the receiver (ch. 2) | "Hiss. Crackle. Hiss." static from the speaker | **kit** | `LOOK_SFX.static` (`main.js:604`) | Wired: `steps.js:79` now asks for `static`, the kit `radio_static`. |
+| Look: the sea (ch. 6) | the sea, quiet and empty | **kit** | engine `LOOK_SOUNDS.water` | Two kit `wave` through the engine fallback. |
 | Radio room, the ceiling fan | a slow fan, a small click | MISSING | none | The fan is built (`places.js:689`). See Missing. |
 | Radio room, the wall clock | a tick | MISSING | none | `wallClock` (`places.js:313`, `660`). See Missing. |
 | Radio room, the telephone on the side table | a bell, if it rings | **NOT WIRED (kit has `phone`)** | `phone` | Built (`places.js:635`), never rung. Only if the story rings it (it does not; Kingston calls her by radio). `phone` is a crank ringtone, an older sound than a 1949 desk phone. Optional. |
@@ -84,11 +84,11 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:164`). 
 
 ## Not wired but the kit has it
 
-- Looks `sky`, `engine`, `receiver` (all ask for `wind`), `key` (`wood`) and `out` (`water`) are **silent today**: the game's own `LOOK_SFX` (`main.js:595-602`) has no entry for `wind`, `wood` or `water`. Kit has `wind`, `wind_breeze`, `gull`, `prop_cruise`, `vinyl_crackle`, `wave`, `sea_loop`, `putdown`. Looks `paper` (board, log, chart, report) play a code-made tap: kit has `paper`, `page`.
-- `morning`, `search` and `end` films: the sea and gulls and waves are in the kit; the `search` film's low sea gets no sea layer.
-- Apron: a far-off `prop_cruise` now and then for "Everyone looks up at every engine sound", and a `gull`.
-- Sea wall: `gull`, `wave` as occasional one-shots over the sea bed.
-- The `search` film's `gull` at 14 s is out of place over open sea: take out.
+- The four `bell` chimes (`morning` 18 s, `flight` 34 s, `search` 35 s, `end` 19 s) are kept (owner, 10 December 2026: keep the existing bell cues); no source has them.
+- Radio room hiss: the kit now has `radio_static`, but a looping room hiss would need a bed key (`room` is brown noise): left; the static plays only on the two messages and the receiver look.
+- Radio room telephone `phone`: never rung in the story, so not wired.
+- `horn` for the grey ships in `search`: owner's call, not wired.
+- Fan and wall clock: still MISSING.
 - Crowd steps on stone and wood: `footKind` is not given (`engine/crowd-steps.js:21`).
 
 ## Checked
@@ -96,4 +96,5 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:164`). 
 - [x] `node tools/audio/sfx-list.mjs` and `--cues` were read before this sheet was written, on 10 December 2026.
 - [x] The director sends every cue to `sfxCue(what)` first (`director.js:143`); `begin`, `sad`, `drum` and the rest have code-made fallbacks there.
 - [ ] No clip was added to the kit for this game.
+- [x] Wired on 10 December 2026: `node tools/build.mjs star-ariel --dev` built, and the autoplayer ran 6 chapters (120 s each): 0 page errors, and the new kit clips played (see the rows). The autoplayer skips look moments, so the look sounds were not exercised. Not listened to.
 - [ ] Not listened to on a phone or a desktop by anyone.

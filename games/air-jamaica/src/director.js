@@ -7,7 +7,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound, crowdCheer, jetEngines } from "../../../engine/audio.js";
-import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
+import { sfxCue, sfxBurst } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 const ease = (k) => k * k * (3 - 2 * k);
@@ -155,6 +155,8 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
             tone(784, 780, 1.6, "sine", 0.02, 0);
           } else if (what === "drum") {
             noiseHit(90, 0.9, 0.5, 0.35, 0, 0);
+          } else if (what === "jet" && sfxBurst("jet_roar", 6, { vol: 0.7 })) {
+            /* a recorded jet roar (kit), the code-made one below is the fallback */
           } else if (what === "jet") {
             /* a jet's roar rising: broad noise that swells, with a low note under it */
             noiseHit(260, 0.5, 6, 0.3, 0, 0);

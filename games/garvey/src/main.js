@@ -50,6 +50,7 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 import { createLookShot, frameOf, cineLayer, lookFrom } from '../../../engine/lookshot.js';   /* looking at a thing is a close-up action (owner rule 13) */
+import { sfx } from '../../../engine/sfx.js';   /* the kit's recorded sounds (engine/sfx.js) */
 import { lookSound } from '../../../engine/look-sounds.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 /* the mood of each spoken line (engine/gesture.js, docs/ENGINE.md "Dialogue cast"): keyed by the line's text, as the voice clips are */
@@ -817,7 +818,8 @@ function startTalk(n) {
   showLine();
 }
 function showLine() {
-  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) NARR.bed('record'); else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
+  const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.unlock === 'unia') sfx('applause', { vol: 0.45 });   /* the hall claps when his short speech ends */
+  $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) { NARR.bed('record'); sfx('needle_drop', { vol: 0.8 }); } else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
   if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, walls: curWalls, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
@@ -848,7 +850,7 @@ function openType(word, done) {
 }
 function tapTile(b, L) {
   if (typed.length >= typeWord.length || b.disabled || showingRight()) return;
-  if (L === typeWord[typed.length]) { b.disabled = true; $('tstick').children[typed.length].innerHTML = '<span class="mir">' + L + '</span>'; typed += L; uiSound('tap');
+  if (L === typeWord[typed.length]) { b.disabled = true; $('tstick').children[typed.length].innerHTML = '<span class="mir">' + L + '</span>'; typed += L; uiSound('tap'); sfx('clink', { vol: 0.5, rate: 1.4, pan: -0.2 });   /* metal type into the stick: the kit's clink, a stand-in */
     if (typed.length === typeWord.length) { $('tmsg').textContent = 'The type is set. Now press!'; $('tpress').hidden = false; $('tpress').focus(); } else $('tmsg').textContent = 'Good. Next letter: ' + typeWord[typed.length] + '.'; }
   else { const want = typeWord[typed.length], right = [...$('tcase').children].find((x) => !x.disabled && x.dataset.l === want); showRight({ picked: b, right, msg: $('tmsg'), text: 'Not that one. The next letter is ' + want + '.', then: (r) => r.click(), fast: QUICK }); }
 }
@@ -904,10 +906,10 @@ function nudgeTick(now) {
 
 /* ---------- sound: each place has its own mix of the engine's beds, and now and then one small sound ---------- */
 let auNext = 0, thumpAt = 7;
-function pressThump() { if (!AU.ctx || !AU.on) return; for (let i = 0; i < 3; i++) { noiseHit(220, 1.2, 0.16, 0.1, 0.5, i * 0.55); tone(90, 55, 0.2, 'triangle', 0.04, 0.5, i * 0.55); } }
+function pressThump() { if (!AU.ctx || !AU.on) return; if (sfx('press_machine', { vol: 0.5, pan: 0.5 })) return; for (let i = 0; i < 3; i++) { noiseHit(220, 1.2, 0.16, 0.1, 0.5, i * 0.55); tone(90, 55, 0.2, 'triangle', 0.04, 0.5, i * 0.55); } }
 const SOUNDSCAPE = {   /* bed levels (room hum, crowd murmur, wind, sea, surf) and the small sound heard every few seconds */
-  shop: { room: 0.28, crowd: 0.04, once: pressThump }, hall: { room: 0.22, crowd: 0.05 }, street: { crowd: 0.12, wind: 0.05, traffic: 0.08, once: () => (Math.random() < 0.6 ? carFar() : Math.random() < 0.5 ? hornFar() : dogFar()) }, press: { room: 0.26, crowd: 0.03, once: pressThump },
-  dock: { sea: 0.2, surf: 0.05, wind: 0.07, crowd: 0.04, once: () => (Math.random() < 0.5 ? gullCry() : shipCreak()) }, deck: { sea: 0.22, surf: 0.04, wind: 0.1, crowd: 0.02, once: () => (Math.random() < 0.5 ? gullCry() : shipCreak()) }, liberty: { room: 0.22, crowd: 0.12 }, office: { room: 0.18, crowd: 0.02 }, park: { wind: 0.06, crowd: 0.03, traffic: 0.03, once: chirp } };
+  shop: { room: 0.28, crowd: 0.04, once: pressThump }, hall: { room: 0.22, crowd: 0.05 }, street: { crowd: 0.12, wind: 0.05, traffic: 0.08, once: () => { const r = Math.random(); if (r < 0.15 && sfx('trolley', { vol: 0.5, far: 0.6, pan: -0.5 })) return; if (r < 0.3 && sfx('horse_wagon', { vol: 0.5, far: 0.6, pan: 0.5 })) return; if (r < 0.6) carFar(); else if (r < 0.8) hornFar(); else dogFar(); } }, press: { room: 0.26, crowd: 0.03, once: pressThump },
+  dock: { sea: 0.2, surf: 0.05, wind: 0.07, crowd: 0.04, once: () => { const r = Math.random(); if (r < 0.25 && sfx('whistle_steam', { vol: 0.5, far: 0.7, pan: 0.6 })) return; if (r < 0.65) gullCry(); else shipCreak(); } }, deck: { sea: 0.22, surf: 0.04, wind: 0.1, crowd: 0.02, once: () => (Math.random() < 0.5 ? gullCry() : shipCreak()) }, liberty: { room: 0.22, crowd: 0.12 }, office: { room: 0.18, crowd: 0.02 }, park: { wind: 0.06, crowd: 0.03, traffic: 0.03, once: chirp } };
 const FOOT = { shop: 'wood', hall: 'wood', street: 'stone', press: 'wood', dock: 'wood', deck: 'wood', liberty: 'wood', office: 'wood', park: 'grass' };   /* the ground of each place (it was always wood) */
 function audioTick(t) {
   if (!AU.ctx || !state.started || t < auNext) return; auNext = t + 0.1; const S = SOUNDSCAPE[place] || SOUNDSCAPE.shop;
@@ -1190,7 +1192,7 @@ function dropPiece(box) {
   if (box.disabled || showingRight()) return; if (!pageSel) { $('pgmsg').textContent = 'Pick a piece first.'; return; }
   const k = pageSel.dataset.k;
   if (k !== box.dataset.k) { const right = [...$('pgpage').children].find((x) => !x.disabled && x.dataset.k === k); showRight({ picked: box, right, msg: $('pgmsg'), text: 'Not there. This piece goes here.', then: (r) => dropPiece(r), fast: QUICK }); return; }
-  uiSound('tap'); box.className = 'bx ok'; box.disabled = true; box.textContent = pageSel.textContent; box.style.fontSize = { title: '1.5rem', head: '1.2rem', pic: '.9rem', price: '1.1rem' }[k];
+  uiSound('tap'); if (k === 'title' || k === 'head' || k === 'price') sfx('clink', { vol: 0.5, rate: 1.4 }); else sfx('paper', { vol: 0.5 }); box.className = 'bx ok'; box.disabled = true; box.textContent = pageSel.textContent; box.style.fontSize = { title: '1.5rem', head: '1.2rem', pic: '.9rem', price: '1.1rem' }[k];
   if (k === 'pic') { box.style.background = '#8a8272'; box.style.color = '#efe7d2'; } pageSel.disabled = true; pageSel.classList.remove('sel'); pageSel = null; for (const x of $('pgpage').children) x.classList.remove('hot'); pageLeft--;
   $('pgmsg').textContent = PAGE_FACTS[k] + (pageLeft ? '' : ' The page is ready. Press!'); if (!pageLeft) { $('pgtray').style.display = 'none'; $('pgpress').hidden = false; $('pgpress').focus({ preventScroll: true }); }
 }
@@ -1375,7 +1377,7 @@ function lookShot() {
 if (__DEV__) window.__gv = { st: () => ({ busy, fading, ls: !!LS, on: !!(LS && LS.on) }), board: () => boardShip(), look: (k, at = 1.6) => { SEE_LOOK = true; lookPart(k); setTimeout(() => { if (LS) LS.paused = true; document.title = 'LOOK ' + k; }, at * 1000); } };   /* dev: board the Yarmouth, play a deck look and hold it */
 const sentences = (t) => t.split(/(?<=[.!?])\s+/);
 async function closeUp(view, { lines = [], sound = 'wood', reveal, act = 2.2 } = {}) { const L = lookShot(); await L.play({ view, lines, sound, reveal, act }); await L.back(); }
-const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) DECK.steam = 1.8; } }, deck: { sound: 'wood' } };   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
+const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) { DECK.steam = 1.8; sfx('steam_hiss', { vol: 0.7, pan: -0.2 }); } } }, deck: { sound: 'wood' } };   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
 async function lookPart(k) {
   if (busy) return; uiSound('tap'); const v = DECK_VIEW[k], p = [v[0], v[1], v[2]], D = DECK_LOOK[k];
   await closeUp({ p, look: lookFrom(p, v[3], v[4], 3), fov: 46 }, { lines: sentences(INSPECT[k][1]), sound: D.sound, reveal: D.reveal });
@@ -1394,8 +1396,8 @@ const DECK_ACTIONS = [
   { id: 'engine', label: 'Look down the engine room hatch', x: -6.2, z: -1.5, r: 1.3, on: () => true, go: () => lookPart('engine') },
   { id: 'planks', label: 'Look at the deck and the rail', x: 9.0, z: 2.2, r: 1.3, on: () => true, go: () => lookPart('deck') },
   { id: 'wheel', label: 'Turn the ship’s wheel', x: 15.75, z: 0, r: 0.9, on: () => true, go: () => { DECK.spin = 2.2; if (AU.ctx && AU.on) shipCreak(); toast('You turn the big wheel. It steers the ship.'); } },
-  { id: 'bell', label: 'Ring the ship’s bell', x: 12.6, z: -1.9, r: 1.2, on: () => true, go: () => { DECK.ring = 2.4; if (AU.ctx && AU.on) for (const d of [0, 0.5]) { tone(1320, 1300, 1.3, 'sine', 0.2, 0.2, d); tone(2640, 2600, 0.5, 'sine', 0.06, 0.2, d); } toast('Ding, ding! On a ship, bells tell the time.'); } },
-  { id: 'whistle', label: 'Pull the whistle cord', x: -1.2, z: -1.6, r: 1.2, on: () => true, go: () => { DECK.steam = 1.8; if (AU.ctx && AU.on) { tone(196, 190, 1.6, 'sawtooth', 0.12, 0, 0); tone(294, 288, 1.6, 'triangle', 0.1, 0, 0); noiseHit(1800, 0.7, 1.5, 0.05, 0, 0); } toast('The steam whistle is loud! It warns other ships.'); } },
+  { id: 'bell', label: 'Ring the ship’s bell', x: 12.6, z: -1.9, r: 1.2, on: () => true, go: () => { DECK.ring = 2.4; if (AU.ctx && AU.on && !(sfx('bell', { vol: 0.8, pan: 0.2 }) && sfx('bell', { vol: 0.7, pan: 0.2, delay: 0.55 }))) for (const d of [0, 0.5]) { tone(1320, 1300, 1.3, 'sine', 0.2, 0.2, d); tone(2640, 2600, 0.5, 'sine', 0.06, 0.2, d); } toast('Ding, ding! On a ship, bells tell the time.'); } },
+  { id: 'whistle', label: 'Pull the whistle cord', x: -1.2, z: -1.6, r: 1.2, on: () => true, go: () => { DECK.steam = 1.8; if (AU.ctx && AU.on && !sfx('whistle_steam', { vol: 0.9 })) { tone(196, 190, 1.6, 'sawtooth', 0.12, 0, 0); tone(294, 288, 1.6, 'triangle', 0.1, 0, 0); noiseHit(1800, 0.7, 1.5, 0.05, 0, 0); } toast('The steam whistle is loud! It warns other ships.'); } },
   { id: 'ashore', label: 'Go back down to the dock', x: 5, z: -2.5, r: 1.1, exit: true, on: () => true, go: leaveShip }];
 const DOCK_ACTIONS = [{ id: 'inspect', label: 'Go up the gangway', x: 0, z: 3.0, r: 1.6, exit: true, on: () => stage === 41, go: boardShip }];
 const plan = (id, t, reply) => ({ t, set: { plan: id }, then: [{ who: NAR, text: reply }, { who: NAR, text: 'So the old ship is bought, as really happened.' }] });
@@ -1586,7 +1588,7 @@ function openSort(done) { if (busy) return; busy = true; keys.clear(); sortDone 
 function showCard() { const c = CARDS[cardI]; $('soprog').textContent = 'Card ' + (cardI + 1) + ' of ' + CARDS.length; $('socard').textContent = c[0]; $('somsg').textContent = 'Is this a fact, or a rumour?'; $('sonext').hidden = true; $('sodone').hidden = true; $('sobtns').style.display = ''; }
 function answerCard(b) {
   if (showingRight()) return; const c = CARDS[cardI]; if (b.dataset.a !== c[1]) { const right = [...$('sobtns').children].find((x) => x.dataset.a === c[1]); showRight({ picked: b, right, msg: $('somsg'), text: 'Not quite. This one is a ' + c[1] + '. ' + c[2].replace(/^Yes\.\s*/, ''), then: (r) => answerCard(r), delay: 3600, fast: QUICK }); return; }
-  uiSound('tap'); $('somsg').textContent = c[2]; $('sobtns').style.display = 'none'; if (cardI + 1 >= CARDS.length) { $('sodone').hidden = false; $('sodone').focus({ preventScroll: true }); } else { $('sonext').hidden = false; $('sonext').focus({ preventScroll: true }); }
+  uiSound('tap'); sfx('paper', { vol: 0.5 }); $('somsg').textContent = c[2]; $('sobtns').style.display = 'none'; if (cardI + 1 >= CARDS.length) { $('sodone').hidden = false; $('sodone').focus({ preventScroll: true }); } else { $('sonext').hidden = false; $('sonext').focus({ preventScroll: true }); }
 }
 for (const b of $('sobtns').children) b.onclick = () => answerCard(b);
 $('sonext').onclick = () => { cardI++; showCard(); };

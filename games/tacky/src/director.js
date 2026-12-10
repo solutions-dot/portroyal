@@ -10,9 +10,15 @@ import { shotPath } from "../../../engine/shotpath.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle } from "../../../engine/audio.js";
-import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
+import { sfxCue, sfxBurst } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
+/* cue words of this game: a steady hearth (not the burning-down fire cue), a quiet uneasy crowd, and a stream far below. Each is a kit loop; false when the kit is missing, so the old cue plays. */
+const LOCAL_CUES = {
+  hearth: () => sfxBurst("fire_loop", 9, { vol: 0.8 }),
+  murmur: () => sfxBurst("crowd_murmur", 9, { vol: 1 }),
+  stream: () => sfxBurst("river_loop", 12, { vol: 0.5 }),
+};
 const ease = (k) => k * k * (3 - 2 * k);
 function sampleKeys(keys, t) {
   // keys: [[t, ...values]]: smooth interpolation between neighbours, held at the ends
@@ -124,7 +130,9 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       setG(rumble, 0.014, 0.4);
       for (const [at, what] of F.sounds || [])
         if (before < at && t >= at) {
-          if (sfxCue(what)) {
+          if (LOCAL_CUES[what]?.()) {
+            /* hearth, murmur and stream: kit loops for a few seconds (10 December 2026 sound sheet) */
+          } else if (sfxCue(what)) {
             /* played from the recorded kit */
           } else if (what === "shot") {
             /* a flintlock, far off: a crack, then the boom rolling round the hills */

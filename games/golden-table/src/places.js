@@ -257,7 +257,7 @@ const POOL = [3.2, -3.4],
 function river() {
   const Q = base("river", [-15, -0.35, 15, 9], [-11.0, 6.0, -1.0]);
   Q.floor = "sand";
-  Q.beds = { wind: 0.04, bird: 0.12, sea: 0.03 };
+  Q.beds = { wind: 0.04, bird: 0.12, river: 0.12 };
   Q.light = { top: 0x5f9fd0, hor: 0xeee3c4, fog: [0xd8e0d0, 60, 420], sun: [0xfff0c8, 2.6, -6, 60, 8], hemi: [0xfff6e0, 0x8a9478, 2.4] };
   Q.view = { pos: [-5.5, 1.7, 5.6], look: [4.5, 0.4, -4.5] };
   /* the beach of pale gravel and sand, the bank dropping into the river, the riverbed under the water, the far bank rising to the cliffs */
@@ -503,7 +503,7 @@ const PEN = [-0.6, -5.4, 4.6, -1.2];
 function farm() {
   const Q = base("farm", [-13, -8.6, 13, 8], [0.0, 6.5, 0]);
   Q.floor = "grass";
-  Q.beds = { wind: 0.05, bird: 0.16 };
+  Q.beds = { wind: 0.05, bird: 0.16, hens: 0.04 };
   Q.light = { top: 0x6aa6d0, hor: 0xece0c0, fog: [0xd4dccc, 70, 420], sun: [0xffe8c0, 2.4, -24, 44, 18], hemi: [0xfff4dc, 0x7f8f6c, 2.4] };
   Q.view = { pos: [0, 1.7, 6.5], look: [2, 1, -3] };
   field(Q, "grass", 400, 80);
@@ -707,7 +707,7 @@ const RISE = [3.2, -9.2],
 function bank() {
   const Q = base("bank", [-16, -3.3, 16, 19], [-12.0, 9.0, -0.83]);
   Q.floor = "grass";
-  Q.beds = { wind: 0.05, bird: 0.08, sea: 0.03 };
+  Q.beds = { wind: 0.05, bird: 0.08, river: 0.1 };
   Q.light = { top: 0x8ab0c4, hor: 0xf4dca0, fog: [0xe8d4a4, 50, 360], sun: [0xffd890, 2.7, -10, 58, 10], hemi: [0xfff0c8, 0x8a8a5a, 2.5] };
   Q.view = { pos: [-12, 1.7, 9], look: [0, 0.8, -2] };
   Q.mood = "calm";

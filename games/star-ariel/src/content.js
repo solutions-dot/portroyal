@@ -147,7 +147,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-80, 7, 30], look: [-30, 1, 0] }, { t: 10, p: [-30, 5, 22], look: [30, 1, 0] }, { t: 20, p: [10, 4, 17], look: [100, 2, 0] }, { t: 30, p: [40, 3, 13], look: [180, 3, 0] }, { t: 40, p: [60, 2, 9], look: [270, 4, 0] }, { t: 46, p: [70, 2, 7], look: [300, 5, 0] }],
     fov: [[0, 54], [10, 46], [20, 40], [30, 34], [40, 30], [46, 30]],
     acts: [],
-    sounds: [[0.3, "begin"], [12, "page"], [26, "page"], [34, "bell"]],
+    sounds: [[0.3, "begin"], [11.5, "radio"], [12, "page"], [25.5, "radio"], [26, "page"], [34, "bell"]],
     duration: 46,
   },
   /* The search: one aircraft over empty water. Nothing is found. */
@@ -158,7 +158,7 @@ export const FILMS = {
     shots: [{ t: 0, p: [-90, 40, 96], look: [-40, 44, 0] }, { t: 12, p: [-40, 42, 98], look: [0, 46, 0] }, { t: 24, p: [10, 44, 100], look: [40, 46, 0] }, { t: 34, p: [50, 40, 100], look: [80, 36, 0] }, { t: 42, p: [70, 36, 100], look: [100, 10, -60] }, { t: 48, p: [80, 28, 100], look: [100, 0, -120] }],
     fov: [[0, 52], [12, 50], [24, 48], [34, 52], [42, 56], [48, 60]],
     acts: [],
-    sounds: [[0.3, "begin"], [14, "gull"], [35, "bell"]],
+    sounds: [[0.3, "begin"], [35, "bell"]],
     duration: 48,
   },
   /* The close: the sea at dusk. What is known and what is not. */

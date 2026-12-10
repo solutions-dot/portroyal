@@ -4,7 +4,7 @@ Written on 10 December 2026 from the code (`games/tacky/src/`), the doc (`docs/g
 Nobody has listened to any of it. This game is **Mature 13+**: its line is "no blood", and the sheet lists no sound of a killing or of suffering (see "Left out on purpose").
 The sheet says a sound is covered only where the code or the cue that plays it was read. Line numbers are in `games/tacky/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 14, kit 11 (film cue lists), code-made 8, NOT WIRED 9, MISSING 5, stand-in 4. A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 14, kit 24 (film cue lists, looks, beds, far dogs), code-made 3, NOT WIRED 2 (the pen look, the clerk), MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -34,16 +34,16 @@ Every film also starts with a `begin` chime and the valley film ends on a `sad` 
 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
-| `week`, Frontier, Holy Week | the boiling house and the cook fire, then a gust | kit | `fire` at 6 s, `wind` at 12 s (`content.js:114`) | The `fire` cue is `ignite` + `fire` + `wood_fall` ("something taking light and burning down", `engine/sfx.js:121`). That is a wrong picture for a furnace that has burned all day. **NOT WIRED (kit has `fire_loop`)**: a steady hearth. |
+| `week`, Frontier, Holy Week | the boiling house and the cook fire, then a gust | **kit** | `hearth` at 6 s (`fire_loop`, 9 s burst; `director.js:17-20`, `content.js:114`), `wind` at 12 s | Wired: the burning-down `fire` cue is replaced by the steady hearth. |
 | `torches`, Easter Monday night | people walking the cane track, quietly | kit | `steps` at 4, 8, 12 s (`content.js:128`) | Five `step_dirt` each time. Good. No drums, no shell: they are in no source (`looks.md`, "Sounds and words"). |
 | `night`, the march and the fort | feet on the road, one far shot, then quiet and wind | kit | `steps` 5, 9, 13 s; `shot` 22.5 s; `wind` 29 s (`content.js:144`) | The shot is `musketShot` at far 0.55. The guard's death is not heard, only the shot, as the caption says. |
-| `glade`, Tuesday morning | a crowd at the fires, riders, shots from far off, a ragged volley, then wind | kit | `crowd` 4 s; `fire` 9 s; `hoof` 15 s; `shot` 21 and 22.5 s; `volley` 23.6 s; `wind` 27 s (`content.js:160`) | Volley is six muskets, far 0.15 (`engine/sfx.js:101`). `crowd` is a shouting clip (see Stand-ins). `fire` here is the same burning-down cue: campfires would suit `fire_loop` better. No cries, no screams: the people "go back into the wood". |
+| `glade`, Tuesday morning | a crowd at the fires, riders, shots from far off, a ragged volley, then wind | kit | `crowd` 4 s; `hearth` 9 s; `hoof` 15 s; `shot` 21 and 22.5 s; `volley` 23.6 s; `wind` 27 s (`content.js:160`) | Volley is six muskets, far 0.15 (`engine/sfx.js:101`). `crowd` is a shouting clip (see Stand-ins). Wired: the 9 s cue is now `hearth` (`fire_loop`), steady campfires. No cries, no screams: the people "go back into the wood". |
 | `run`, the hills | wind, a few steps | kit | `wind` 3 s, `steps` 9 s (`content.js:174`) | |
-| `valley`, 14 April | wind, feet on stones, one shot far off, the long quiet | kit | `wind` 3 s, `steps` 10 s, `shot` 29 s, `crowd` 30 s, `wind` 40 s, `sad` 42 s (`content.js:194`) | The camera turns away at the shot. `crowd` right after it is the shouting clip: it may sound like a cheer. Listen first. |
-| `valley`, the stream far below | running water in the stream | **NOT WIRED (kit has `stream`, `river_loop`)** | none | The stream is built in the hills (`places.js:660-668`) and no sound plays for it in the film or in play. |
+| `valley`, 14 April | wind, feet on stones, one shot far off, the long quiet | kit | `wind` 3 s, `stream` 4 s, `steps` 10 s, `shot` 29 s, `wind` 40 s, `sad` 42 s (`content.js:194`) | The camera turns away at the shot. Wired: the shouting `crowd` cue after the shot is taken out (it could sound like a cheer). |
+| `valley`, the stream far below | running water in the stream | **kit** | `stream` 4 s (`river_loop`, 12 s burst at 0.5; `director.js:20`, `content.js:194`) | Wired in the film. In play in the hills (`Q.beds`) the stream is still silent: see Not wired. |
 | `yard`, Port Maria after | waves on the bay, the yard murmur | kit | `wave` 4 and 16 s, `crowd` 10 s (`content.js:209`) | The ship waiting in the bay is a stand-in schooner (`places.js`, port, "the ship in the bay"). It has no sound of its own and the film does not ask for one. |
-| `parade`, Kingston, 10 May | wind over the open square, a low murmur of onlookers | kit | `wind` 4 and 24 s, `crowd` 15 s (`content.js:225`) | The caption says they stand "quietly". The `crowd` cue is a shouting clip. **NOT WIRED (kit has `crowd_murmur`)**: the quiet loop, which only plays as a bed. Cages hanging in the wind: `clink` / `creak` from the kit could be tried softly (**NOT WIRED**, kit has `creak`, `clink`), but only if the owner wants it. |
-| `spring`, Kingston, June | a crowd, a fire lit, the fire burning at distance | kit | `crowd` 8 and 29 s, `fire` 21 s (`content.js:242`) | A distant burning, light and shadows only (owner's line). `fire` is ignite then crackle then a falling beam, and no more. No cry is played and none should be. |
+| `parade`, Kingston, 10 May | wind over the open square, a low murmur of onlookers | kit | `wind` 4 and 24 s, `murmur` 15 s (`crowd_murmur` burst; `director.js:19`, `content.js:225`) | Wired: the quiet loop replaces the shouting `crowd` clip. Cages hanging in the wind: `clink` / `creak` from the kit could be tried softly (**NOT WIRED**, kit has `creak`, `clink`), but only if the owner wants it. |
+| `spring`, Kingston, June | a crowd, a fire lit, the fire burning at distance | kit | `murmur` 8 and 29 s, `fire` 21 s (`content.js:242`) | Wired: `murmur` replaces `crowd`. A distant burning, light and shadows only (owner's line). `fire` is ignite then crackle then a falling beam, and no more. No cry is played and none should be. |
 | `spring`, the bell at 28 s | a church bell | kit, **not sourced** | `bell` 28 s (`content.js:242`) | `looks.md` says "The Easter bell; a bell at Spring Path: **not in a source**. Keep only as a plain bell of the town church if a source for the hour is found", status X. The film still plays it. Recommend taking the cue out. |
 | `today`, Port Maria 2026 | the sea, a bell | kit | `wave` 3 s, `bell` 13 s (`content.js:257`) | No source says a bell rings at the monument on 8 April. Recommend taking the cue out or replacing it with `wave`. |
 | Every film | a very low rumble under the film | code-made | brown noise at 0.014 | `director.js:122-124`. |
@@ -54,17 +54,17 @@ Every film also starts with a `begin` chime and the valley film ends on a `sad` 
 | Where | What you should hear | Source | Kit name or cue word | Note |
 |---|---|---|---|---|
 | Frontier, day: birds | birds in the cane and trees | code-made | `chirp()` | `Q.beds.bird` at `places.js:273`, called at `main.js:1057`. The kit has no bird. See Missing. |
-| Frontier, dusk, night and dawn: insects | crickets and night insects | **NOT WIRED (engine has `cricketBed`, code-made)** | none | `places.js:545` sets `cricket: 0.16` at night and `0.06` at dusk and dawn, but `audioTick` (`main.js:1056`) only drives `sea, surf, wind, crowd, room`, so the `cricket` channel is never turned up. The night scenes have wind and nothing else. The script promises "wind, insects and far dogs". |
-| Frontier at night: far dogs | a dog barking far off | **NOT WIRED (kit has `dog_bark`)** | `dog_bark` | `docs/games/tacky/script.md:199` promises far dogs. `dogFar()` in `engine/audio.js:218` plays the kit's `dog_bark` softly and far; no game code calls it. Dogs on an estate in 1760 are plausible but no source for these scenes names one: ask the owner. |
-| Frontier, Yaa's cook fire and the furnace mouths in the boiling house | fire crackle | **NOT WIRED (kit has `fire_loop`)** | `fire_loop` | The fires are built (`S.cookFire`, `places.js:290`; the furnace mouths in `boilingHouse`), but `Q.beds` has no `fire` key. The code-made `crackle()` would play for `B.fire` (`main.js:1058`) but nothing sets it. |
-| Look: the boiling house (ch. 1, "Look into the boiling house") | pans bubbling, the furnace, steam | code-made | `LOOK_SFX.boil` (`main.js:613`) | Six random noise taps. **NOT WIRED (kit has `bubble`, `fire_loop`, `steam_hiss`)**. |
-| Look: the basket (ch. 2, "Lift the cloth") | a linen cloth drawn back | code-made | `LOOK_SFX.cloth` (`main.js:614`) | **NOT WIRED (kit has `cloth`)**. The engine's own look sound uses the kit `cloth` (`engine/look-sounds.js:16`), but the game's own table hides it. |
-| Look: the rider (ch. 3, "Watch the track") | a horse going fast on the cane track | code-made | `LOOK_SFX.hoof` (`main.js:615`) | Eight noise taps. **NOT WIRED (kit has `hoofstep`, `hoof`)**. The engine horse may also play `hoofstep` while it walks past, so the two may overlap: listen. |
-| Look: the hanged shape across the field (ch. 4) | wind in dry grass and feathers | code-made | `LOOK_SFX.wind` (`main.js:616`) | **NOT WIRED (kit has `wind`, `wind_breeze`)**. Nothing else: no cry, no sound of the man (owner's line). |
-| Look: the Act, the plaque (ch. 6) | a sheet of paper, a page turned | code-made | `LOOK_SFX.paper` (`main.js:617`) | **NOT WIRED (kit has `paper`, `page`)**. |
+| Frontier, dusk, night and dawn: insects | crickets and night insects | engine (code-made `cricketBed`) | none | `places.js:545` sets `cricket: 0.16` at night and `0.06` at dusk and dawn, and `audioTick` now calls `placeBeds` (`main.js:1057`), which drives the `cricket` channel, so the night scenes have insects. Code-made, not a recording. |
+| Frontier at night: far dogs | a dog barking far off | **kit** | `dog_bark` | Wired: `Q.beds.dog` 0.02 at night (`places.js:545`) calls `dogFar()` about every 50 s (`main.js:1058`). `script.md:199` promises far dogs; no source names one, so the owner may cut it. |
+| Frontier, Yaa's cook fire and the furnace mouths in the boiling house | fire crackle | **kit** | `fire_loop` | Wired: `fire: 0.03` in the Frontier beds (`places.js:545`) plays the recorded loop through `placeBeds`, quietly and everywhere in Frontier (not placed at the fire). |
+| Look: the boiling house (ch. 1, "Look into the boiling house") | pans bubbling, the furnace, steam | **kit** | `LOOK_SFX.boil` (`main.js:610`) | Five `bubble` and two `steam_hiss`. |
+| Look: the basket (ch. 2, "Lift the cloth") | a linen cloth drawn back | **kit** | engine `LOOK_SOUNDS.cloth` | The game's own entry is removed so the engine's kit `cloth` plays (`main.js:608`). |
+| Look: the rider (ch. 3, "Watch the track") | a horse going fast on the cane track | **kit** | engine `LOOK_SOUNDS.hoof` | Four `hoofstep`. The engine horse may also play `hoofstep` while it walks past, so the two may overlap: listen. |
+| Look: the hanged shape across the field (ch. 4) | wind in dry grass and feathers | **kit** | engine `LOOK_SOUNDS.wind` | The kit `wind` gust. Nothing else: no cry, no sound of the man (owner's line). |
+| Look: the Act, the plaque (ch. 6) | a sheet of paper, a page turned | **kit** | engine `LOOK_SOUNDS.paper` | Two kit `paper` sheets. |
 | Danger stretch: the lantern (ch. 3) and the scout on the ridge (ch. 5) | a man's rough shout when you are seen | code-made | `shout()` (`main.js:936`) | Three tones and a noise burst, the same as Morant Bay. Both dangers set `shout: true`, so the `gunshot()` at `main.js:942` never plays here. See Missing. |
 | Hills, the militia patrol far below | boots on stones | engine | `step_dirt` | Crowd steps only within 11 m of the player, so the patrol far below is silent. That is right for the distance. |
-| Hills, the stream in its valley | running water | **NOT WIRED (kit has `stream`, `river_loop`)** | `river_loop` | As in the valley film row above. |
+| Hills, the stream in its valley | running water | **NOT WIRED (kit has `river_loop`)** | `river_loop` | Wired in the valley film only. In play a bed would need a place at the stream, as `bedLoop` has no position: left. |
 | Port Maria 1760, the clerk with the book | a pen, a page | **NOT WIRED (kit has `page`, `paper`)** | `page` | `acts: [[14, "clerk", "Talk1"]]` only moves the clerk (`content.js:209`). `LOOK_SFX.pen` exists (`main.js:626`) but no look uses it. Optional. |
 | Port Maria, the drawn-up canoe and the ship in the bay | water lapping, a hull creaking | engine (sea bed) | `sea_loop` | No sound of their own. Optional: `ship_creak` once or twice for the schooner. |
 | Port Maria 2026, the flag on the monument pole | cloth in the wind | engine (wind bed) | `wind_breeze` | `flutter()` moves it; the wind bed is the sound. Enough. |
@@ -95,17 +95,16 @@ Every film also starts with a `begin` chime and the valley film ends on a `sad` 
 
 ## Not wired but the kit has it
 
-- Frontier at night: `dog_bark` through `dogFar()`, and the crickets (`cricket` channel is code-made, not in `audioTick`, `main.js:1056`). The script promised both.
-- Boiling house and cook fire: `fire_loop` (a `fire` bed or `sfxLoop`) and, for the look, `bubble` and `steam_hiss` instead of `LOOK_SFX.boil` (`main.js:613`).
-- `fire` cue at `week` 6 s and `glade` 9 s: `fire_loop`, not the burning-down cue.
-- Look sounds `cloth`, `paper`, `hoof`, `wind`: the game's own `LOOK_SFX` (`main.js:606-632`) hides the engine's kit-backed `LOOK_SOUNDS` (`engine/look-sounds.js`). Kit has `cloth`, `paper`, `page`, `hoofstep`, `hoof`, `wind`, `wind_breeze`.
-- The stream in the hills and in the valley film: `stream` or `river_loop`.
-- The Parade and Spring Path crowd: `crowd_murmur` instead of the shouting `crowd` clip.
-- `spring` bell at 28 s and `today` bell at 13 s are the other way round: the kit plays them but no source supports them. Take out (owner's call).
+- The stream in the hills in play (the film has it): `river_loop` needs a position, and the beds have none. Engine change: see the report.
+- Port Maria clerk, pen and page: optional, the clerk only moves (`content.js`).
+- Cages hanging in the wind (`clink`, `creak`): left out, no source says they rang.
+- `spring` bell at 28 s and `today` bell at 13 s: kept (owner, 10 December 2026: keep the existing bell cues); no source supports them.
 
 ## Checked
+
 
 - [x] `node tools/audio/sfx-list.mjs` and `--cues` were read before this sheet was written, on 10 December 2026.
 - [x] Every film's `sounds` list uses cue words the director sends to `sfxCue(what)` first (`director.js:127`). `begin`, `sad`, `shell`, `lash`, `creak` fall through to code-made sounds.
 - [ ] No clip was added to the kit for this game.
+- [x] Wired on 10 December 2026: `node tools/build.mjs tacky --dev` built, and the autoplayer ran 5 chapters (150 s each): 0 page errors, and the new kit clips played (see the rows). The autoplayer skips look moments, so the look sounds were not exercised. Not listened to.
 - [ ] Not listened to on a phone or a desktop by anyone.

@@ -4,7 +4,8 @@ import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat 
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
-import { makeHelicopter } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
+import { sfx } from '../../../engine/sfx.js';   /* the shared kit: doors, coins, the lights coming back (10 December 2026) */
+import { makeHelicopter, rotorSound } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
@@ -317,9 +318,10 @@ let sitting = false;
    it does something with its own sound, a short line or two, then the card and the camera eases back. The autoplayer skips the moment. ---------- */
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
 const LOOK_SFX = {
-  radio: () => { SFX.radioTune(); setTimeout(() => SFX.radioTune(), 1300); },
+  radio: () => { if (sfx('radio_tuning', { vol: 0.6 })) return; SFX.radioTune(); setTimeout(() => SFX.radioTune(), 1300); },   /* one long recorded dial turn (kit), else the two code-made sweeps */
   tree: () => { shipCreak(); setTimeout(shipCreak, 700); [1.2, 1.5, 1.75, 2.1].forEach((d) => noiseHit(240, 1.2, 0.12, 0.09, -0.2, d)); },   /* the trunk groans as it settles; clods of earth thud down */
-  house: () => { [0.2, 1.0, 1.8].forEach((d) => { noiseHit(1900, 2, 0.25, 0.05, 0.2, d); tone(320, 300, 0.4, 'triangle', 0.015, 0.2, d); }); },   /* the loose zinc knocks against the wall plate */
+  house: () => { if (sfx('pipes', { vol: 0.35, rate: 1.3, delay: 0.2, far: 0.3 })) { sfx('clink', { vol: 0.7, delay: 1.0 }); sfx('pipes', { vol: 0.3, rate: 1.4, delay: 1.8, far: 0.3 }); return; }   /* loose zinc knocking: soft, far-off clangs (kit) */
+  [0.2, 1.0, 1.8].forEach((d) => { noiseHit(1900, 2, 0.25, 0.05, 0.2, d); tone(320, 300, 0.4, 'triangle', 0.015, 0.2, d); }); },   /* the loose zinc knocks against the wall plate */
   plan: () => [0.6, 1.4, 2.2, 3.0, 3.8].forEach((d) => tone(660, 660, 0.25, 'sine', 0.02, 0, d)),
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
@@ -761,7 +763,7 @@ async function deliverMeal(P) {
 const ACTIONS_FOR = {
   yard51: (P) => bygoneYard(P, 'c51'), yard88: (P) => bygoneYard(P, 'g88'), room51: (P) => bygoneRoom(P, 'c51'), room88: (P) => bygoneRoom(P, 'g88'),
   yard25: (P) => [
-    { label: 'Buy water and tins', x: P.spots.shop[0], z: P.spots.shop[1], r: 2.6, on: () => stage === 31 && !ctr.shopDone, go: () => { SFX.clink(); tapJob('shop', 2, ['Six bottles of water. Good.', 'Tins of food and bread. Good.']); jobsDone(4, 32); } },
+    { label: 'Buy water and tins', x: P.spots.shop[0], z: P.spots.shop[1], r: 2.6, on: () => stage === 31 && !ctr.shopDone, go: () => { SFX.clink(); sfx('coins', { delay: 0.2 }); tapJob('shop', 2, ['Six bottles of water. Good.', 'Tins of food and bread. Good.']); jobsDone(4, 32); } },
     { label: 'Fill the buckets', x: P.spots.standpipe[0], z: P.spots.standpipe[1], r: 2.6, on: () => stage === 31 && !ctr.stdDone, look: 'buckets', go: () => fillBuckets(P, 'std', 'Three full buckets. Water for washing and flushing.', 32) },
     { label: 'Board up the window', x: P.spots.boards[0], z: P.spots.boards[1], r: 3.0, on: () => stage === 31 && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 4, 32) },
     { label: 'Pack the go-bag', x: P.spots.bag[0], z: P.spots.bag[1], r: 2.4, on: () => stage === 31 && !ctr.bagDone, go: () => { SFX.bag(); tapJob('bag', 3, ['Papers go in a plastic bag, to keep them dry.', 'A torch and spare batteries.', 'The phone and its charger. The radio too.']); jobsDone(4, 32); } },
@@ -794,7 +796,7 @@ function bygoneYard(P, k) {
     { label: 'Nail a board over the window', x: sp.boards[0], z: sp.boards[1], r: 3.0, on: () => stage === j && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 3, b + 2) } ];
   if (c51) acts.unshift({ label: 'Haul the canoe up the beach', x: sp.canoe[0], z: sp.canoe[1], r: 2.8, on: () => stage === j && !ctr.canoeDone, go: () => { SFX.thump(0.2); P.group.userData.canoe.position.z = 13.4 - 0.6 * ((ctr.canoe || 0) + 1); tapJob('canoe', 3, ['The canoe slides up the sand.', 'Higher, away from the waves.', 'Tied to a palm. It is safe.']); finish(); } });
   else acts.push({ label: 'Take in the washing', x: sp.washing[0], z: sp.washing[1], r: 2.8, on: () => stage === j && !ctr.washDone, go: () => { SFX.bag(); P.group.userData.washing.visible = false; ctr.washDone = true; ctr.jobs = (ctr.jobs || 0) + 1; toast('The washing is in. The wind would take it.'); refreshGoal(true); finish(); } });
-  acts.push({ label: 'Go inside with your family', x: sp.clifford[0], z: sp.clifford[1], r: 3.0, on: () => stage === b + 3, go: () => { setStage(b + 4); transition(B.room, { env: ENV.room, after: () => { WIND.k = 0.45; setBedsFor('room'); showPlace(CHAPTERS[B.ch].caption2); } }); } });
+  acts.push({ label: 'Go inside with your family', x: sp.clifford[0], z: sp.clifford[1], r: 3.0, on: () => stage === b + 3, go: () => { setStage(b + 4); sfx('door_open'); sfx('door_close', { delay: 1.4 }); transition(B.room, { env: ENV.room, after: () => { WIND.k = 0.45; setBedsFor('room'); showPlace(CHAPTERS[B.ch].caption2); } }); } });
   return acts;
 }
 function bygoneRoom(P, k) { const b = BYGONE[k].base; return [{ label: 'Sit down with your family', x: P.spots.lamp[0], z: P.spots.lamp[1] + 0.9, r: 3.0, on: () => stage === b + 4 && !ST.on, go: () => stormIntro(k) }]; }
@@ -931,7 +933,7 @@ async function stormRun(kind) {
   say(L.b[0], 4200); await wait(4400); if (!live()) return;
   if (!(await step(100, () => { say(L.b[1], 4000); SB = SB_GROAN; FX.shake = 0.12; SFX.roofGroan(); }))) return;
   if (!(await step(3800, () => { say(L.b[2], 3800); lightK(0.2); if (!sceneIsCalm()) setTimeout(() => { if (live()) lightK(1); }, 160); setTimeout(() => { if (live()) lightK(0); }, 420); SFX.zincBang(0.9); FX.shake = 0.25; torch(true); }))) return;
-  if (!(await step(3800, () => { say(L.b[3], 4000); SB = SB_LIGHT; FX.shake = 0.4; SFX.gust(1, 3); ease2(envNow, ENV.roomStorm, 3); }))) return;
+  if (!(await step(3800, () => { say(L.b[3], 4000); SB = SB_LIGHT; FX.shake = 0.4; SFX.click(); SFX.gust(1, 3); ease2(envNow, ENV.roomStorm, 3); }))) return;
   /* hold on: press and hold to keep steady while the wind builds */
   const panic = (clip) => { for (const n of P.npcs) if (n.m.visible && n.ctl && !n.walking) n.ctl.play(clip && n.m.userData.seatAnchor ? 'SitScared' : clip); };   /* people on the pews react in a seated pose */
   $('holdwrap').hidden = false; HOLD.v = 0; goalText = 'Hold on!'; showGoal(); panic('Scared');
@@ -1019,7 +1021,7 @@ async function rollLaneLog(P) {
       poseLaneLog(P, k);
       if (k >= 1 && !landed && EP === ep) {
         landed = true;
-        SFX.thump(0.11);
+        SFX.thump(0.11); sfx('wood_fall', { vol: 0.8 });   /* the log lands (kit) */
       }
     },
   });
@@ -1049,16 +1051,16 @@ ON[63] = async () => {   /* "Listen. Something is coming.": you look up as the h
   const ep = EP, P = P_(); frozen = true; busy = false; bars(true); const H = P.heli || (P.heli = helicopter()); if (!H.parent) scene.add(H);
   const finish = storyScene(() => { H.visible = false; setBedsFor('after'); endCut(); setStage(64); }, ['A helicopter flies over, low and loud.', 'It is carrying food and water.', 'The soldiers and the volunteers come from many places.']);
   const E = [state.x, EYE, state.z], A = new THREE.Vector3(state.x + 120, 55, state.z - 70), B = new THREE.Vector3(state.x - 140, 38, state.z + 30); H.visible = true; H.position.copy(A); H.lookAt(B); H.rotateY(PI / 2); H.rotateZ(0.12);   /* nose toward B, a little nose-down */
-  setBedsFor('heli'); say('A helicopter flies over, low and loud.', 4200);
-  const fly = tween(9.5, (k) => { H.position.lerpVectors(A, B, k); H.userData.rotor.rotation.y += 0.9; H.userData.tail.rotation.z += 1.3; });
+  say('A helicopter flies over, low and loud.', 4200); const R = rotorSound();   /* the shared placed rotor with the kit loop and a Doppler shift (engine/helicopter.js), in place of the steady code-made bed */
+  const fly = tween(9.5, (k, dtn) => { H.position.lerpVectors(A, B, k); R.at(H.position, camera, Math.max(0.001, dtn * 9.5), { far: 220 }); H.userData.rotor.rotation.y += 0.9; H.userData.tail.rotation.z += 1.3; });
   const at = (k) => [A.x + (B.x - A.x) * k, A.y + (B.y - A.y) * k, A.z + (B.z - A.z) * k];
-  await cut(E, [E[0], E[1], E[2]], at(0.05), at(0.42), 4.5); if (ep !== EP) return; say('It is carrying food and water.', 3800);
-  await cut(E, [E[0], E[1], E[2]], at(0.42), at(0.85), 4.5); if (ep !== EP) return; await fly; if (ep !== EP) return;
-  say('The soldiers and the volunteers come from many places.', 4000); H.visible = false; await cut(E, E, at(0.85), [state.x - 6, EYE, state.z + 2], 3.5); if (ep !== EP) return;
+  await cut(E, [E[0], E[1], E[2]], at(0.05), at(0.42), 4.5); if (ep !== EP) { R.stop(); return; } say('It is carrying food and water.', 3800);
+  await cut(E, [E[0], E[1], E[2]], at(0.42), at(0.85), 4.5); if (ep !== EP) { R.stop(); return; } await fly; if (ep !== EP) { R.stop(); return; }
+  say('The soldiers and the volunteers come from many places.', 4000); H.visible = false; R.stop(); await cut(E, E, at(0.85), [state.x - 6, EYE, state.z + 2], 3.5); if (ep !== EP) { R.stop(); return; }
   finish();
 };
 async function lightsBack() {
-  const P = P_(), ep = EP; frozen = true; ctr.on = 1; SFX.chime(520); say('Click. The light comes on. Everyone cheers!', 3800); P.homeLamp.intensity = 7; P.homeLamp.visible = true; await wait(3800); if (ep !== EP) return; frozen = false; setStage(65);
+  const P = P_(), ep = EP; frozen = true; ctr.on = 1; SFX.click(); sfx('applause', { vol: 0.6, delay: 0.5 }); say('Click. The light comes on. Everyone cheers!', 3800); P.homeLamp.intensity = 7; P.homeLamp.visible = true; await wait(3800); if (ep !== EP) return; frozen = false; setStage(65);
 }
 ON[65] = () => { unlock('recovery'); unlock('help'); unlock('compare'); };
 

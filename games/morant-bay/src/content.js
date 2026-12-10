@@ -175,7 +175,7 @@ export const FILMS = {
     ],
     fov: [[0, 50], [6, 44], [13, 40], [18, 44]],
     acts: [],
-    sounds: [[1, "begin"], [7, "steps"], [13, "creak"]],
+    sounds: [[1, "begin"], [7, "steps"], [13, "door"]],
     duration: 22,
   },
   warrant: {

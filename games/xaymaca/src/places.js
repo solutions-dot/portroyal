@@ -499,7 +499,7 @@ function maima({ night = false } = {}) {
   const id = night ? "night" : "maima";
   const Q = base(id, [-13, -10.2, 13, 12], night ? [3.5, 2.5, -0.5] : [4.5, 7.5, 0.45]);
   Q.floor = "dirt";
-  Q.beds = night ? { wind: 0.04, fire: 0.06, owl: 9 } : { wind: 0.06, bird: 4, crowd: 0.03 };
+  Q.beds = night ? { wind: 0.04, fire: 0.06, owl: 0.5 } : { wind: 0.06, bird: 0.12, crowd: 0.03, fire: 0.06 };
   Q.mood = "calm";
   Q.light = night
     ? { top: 0x0d1626, hor: 0x2c3244, stars: 1, moon: 0, fog: [0x141a26, 60, 700], sun: [0xaab8d8, 0.5, 60, 40, -30], hemi: [0x6c7ca0, 0x2a2420, 1.1], fill: 1.3 }
@@ -910,7 +910,7 @@ export const SHIPS = [[-7.6, -34], [-1.0, -34]];
 function shore() {
   const Q = base("shore", [-14, -3.4, 15, 9], [6.5, 6.5, 0.35]);
   Q.floor = "sand";
-  Q.beds = { sea: 0.08, surf: 0.05, wind: 0.04, bird: 6 };
+  Q.beds = { sea: 0.08, surf: 0.05, wind: 0.04, bird: 0.1 };
   Q.light = { top: 0x56a0d4, hor: 0xeae6d0, fog: [0xd8e6e6, 200, 1100], sun: [0xfff2d0, 2.6, 30, 60, -40], hemi: [0xffffff, 0x9aa48a, 2.6] };
   Q.view = { pos: [9, 2.4, 7], look: [-4, 1, -30] };
   const SEA = -0.32;
@@ -1170,7 +1170,7 @@ function crossing() {
 function today() {
   const Q = base("today", [-12, -9, 12, 10], [3.5, 7.5, 0.5]);
   Q.floor = "grass";
-  Q.beds = { wind: 0.05, bird: 5, crowd: 0.02 };
+  Q.beds = { wind: 0.05, bird: 0.08, crowd: 0.02 };
   Q.light = { top: 0x5aa2d6, hor: 0xe6eadc, fog: [0xd6e2e2, 180, 1100], sun: [0xfff4dc, 2.5, -30, 60, -10], hemi: [0xffffff, 0x8a9a70, 2.6] };
   Q.view = { pos: [6, 2.4, 8], look: [-6, 0, -20] };
   ground(Q, std(T.grass([50, 50], [92, 134, 62]), 1), 300, 0, 0, -0.02);

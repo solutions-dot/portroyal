@@ -18,7 +18,8 @@ import { lightBeat } from "../../../engine/look.js";
 import * as THREE from "three";
 import { ARRIVAL_CAPTIONS } from "./content.js";
 import { sharedVoice } from "../../../engine/filmvoice.js";
-import { AU, chan, setG } from "../../../engine/audio.js";
+import { AU, chan, setG, propEngines } from "../../../engine/audio.js";
+import { sfx } from "../../../engine/sfx.js"; /* the kit's recorded sounds (engine/sfx.js) */
 import { $ } from "./ui.js";
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
 const mix = (a, b, t) => a + (b - a) * clamp01(t);
@@ -104,25 +105,25 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
   const D = { on: false, paused: false, time: 0, fast };
   const FV = sharedVoice();   /* the narrator: engine/filmvoice.js; captions here are [text, at] */
   const NARR = ARRIVAL_CAPTIONS.map(([text, at]) => [at, text]);
-  let engine = null,
-    crowd = null,
+  let crowd = null,
+    welcomed = false,
+    doorHeard = false,
     saluted = false,
     waved = false;
   const _look = new THREE.Vector3();
   function sound() {
     if (!AU.ctx || !AU.on || AU.ctx.state !== "running") return;
-    if (!engine) {
-      engine = chan("brown", "lowpass", 180, 1);
-      crowd = chan("white", "bandpass", 700, 0.6);
-    }
-    setG(engine, 0.045 * (D.time < 34 ? 1 : 0.15 * clamp01((42 - D.time) / 8)), 0.5);
+    if (!crowd) crowd = chan("white", "bandpass", 700, 0.6);
+    /* the DC-6's four piston engines (engine/audio.js propEngines, a four-engine prop stand-in): far and rising, down at 10 s, taxiing, slowing to a stop by 42 s; half as loud under the narrator */
+    const t = D.time, lvl = t < 10 ? 0.15 + 0.045 * t : t < 34 ? 0.6 - (0.25 * (t - 10)) / 24 : t < 42 ? (0.35 * (42 - t)) / 8 : 0;
+    propEngines(lvl * (!D.fast && FV.active() ? 0.5 : 1));
     setG(crowd, D.time > 15 ? 0.035 : 0.006, 0.7);
   }
   D.start = () => {
     D.on = true;
     D.time = 0;
     D.paused = false;
-    saluted = waved = false;
+    saluted = waved = welcomed = doorHeard = false;
     $("cineControls").hidden = false;
     hideSkip = showCinematicSkip(() => $("readCine").click());
     $("pauseCine").textContent = "Pause";
@@ -151,19 +152,17 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
     document.body.classList.remove("cine");
     $("sub").textContent = "";
     $("sub").classList.add("dim");
-    if (engine) {
-      setG(engine, 0, 0.1);
-      setG(crowd, 0, 0.1);
-    }
+    propEngines(0);
+    if (crowd) setG(crowd, 0, 0.1);
   };
   $("pauseCine").onclick = () => {
     D.paused = !D.paused;
     if (D.paused) FV.stop();
     $("pauseCine").textContent = D.paused ? "Continue" : "Pause";
     $("pauseCine").setAttribute("aria-pressed", D.paused);
-    if (D.paused && engine) {
-      setG(engine, 0, 0.1);
-      setG(crowd, 0, 0.1);
+    if (D.paused) {
+      propEngines(0);
+      if (crowd) setG(crowd, 0, 0.1);
     }
   };
   $("readCine").onclick = () => {
@@ -204,11 +203,22 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
       em.m.position.set(4.3, top ? 2.56 : 0, top ? -29.72 : -25.9);
       em.m.rotation.y = top ? 0 : 0.2;
       em.m.userData.ground = top ? 2.56 : 0; // the main loop sets his feet on this height
+      if (t > 30 && !welcomed) {
+        welcomed = true;
+        sfx("crowd", { vol: 0.6 }); /* the welcome swells as the aircraft stands in front of the crowd */
+      }
+      if (t > 45 && !doorHeard) {
+        doorHeard = true;
+        sfx("latch", { vol: 0.6 }); /* the cabin door swung open: a latch, a stand-in for the door */
+      }
       if (t > 62 && !saluted) {
+        sfx("applause", { vol: 0.7 });
+        sfx("crowd", { vol: 0.7, delay: 0.3 }); /* the Gleaner: pandemonium erupts */
         em.ctl.play("SaluteHS", true);
         saluted = true;
       }
       if (t > 81 && !waved) {
+        sfx("applause", { vol: 0.6 });
         em.ctl.play("Wave", true);
         waved = true;
       }

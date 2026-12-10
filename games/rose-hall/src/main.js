@@ -1,6 +1,7 @@
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
+import { sfx, sfxHas } from "../../../engine/sfx.js";
 import { touchFirst } from '../../../engine/device.js';
 import { matureLook } from "../../../engine/look.js";
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
@@ -586,20 +587,14 @@ function talk(n) {
    the camera eases back to you. The autoplayer and ?test runs skip the moment. */
 const LOOK_SFX = {
   candle: () => [0, 0.7].forEach((d) => tone(330, 300, 0.9, "sine", 0.02, 0, d)),   /* a candle lifted: a soft warm note */
-  cup: () => {
-    noiseHit(900, 4, 0.08, 0.08, 0.2, 0.3);
-    tone(2100, 2100, 0.3, "sine", 0.03, 0.2, 1.8);   /* china set back on its saucer */
-  },
   snuff: () => [0.2, 0.8, 1.4, 2.0].forEach((d) => noiseHit(1800, 0.6, 0.18, 0.08, 0, d)),   /* candles pinched out one by one */
-  paper: () => [0.3, 1.2].forEach((d) => noiseHit(3200, 0.5, 0.3, 0.12, 0, d)),   /* a sheet lifted and laid down */
-  tissue: () => noiseHit(2600, 0.4, 1.0, 0.1, -0.2, 0.2),   /* tissue drawn back over paper */
-  card: () => noiseHit(700, 4, 0.08, 0.12, 0, 1.6),   /* the little card set down */
   lamp: () => tone(220, 220, 1.6, "sine", 0.02, 0, 0.4),
   flower: () => {
-    noiseHit(1800, 0.6, 0.4, 0.06, 0, 0.3);
+    if (sfxHas("putdown")) sfx("putdown", { vol: 0.5, rate: 1.2, delay: 0.3 });   /* kit: the flower laid down */
+    else noiseHit(1800, 0.6, 0.4, 0.06, 0, 0.3);
     tone(523, 523, 1.2, "sine", 0.02, 0, 1.6);   /* a flower laid on the grass, and a quiet note */
   },
-  point: () => [0.3, 0.8].forEach((d) => noiseHit(300, 1.4, 0.09, 0.12, 0, d)),   /* a step or two on the grass as the guide turns to point */
+  point: () => { if (sfxHas("step_grass")) { [0.3, 0.8].forEach((d) => sfx("step_grass", { vol: 0.8, delay: d })); return; } [0.3, 0.8].forEach((d) => noiseHit(300, 1.4, 0.09, 0.12, 0, d)); },   /* a step or two on the grass as the guide turns to point (kit step_grass) */
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
