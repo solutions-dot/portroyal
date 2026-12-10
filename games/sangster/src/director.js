@@ -7,7 +7,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
    People can be given a clip at a time. Pause, sound and read instead stay available throughout. */
 import * as THREE from "three";
 import { AU, chan, setG, tone, cue, noiseHit, crackle, shipCreak, gullCry, uiSound } from "../../../engine/audio.js";
-import { sfxCue } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
+import { sfxCue, sfxHush } from "../../../engine/sfx.js";   /* recorded sound effects for the film's cues (engine/sfx.js); a cue it does not know falls through to the code-made sounds below */
 import { $ } from "./ui.js";
 import { FILMS } from "./content.js";
 import * as SFX from "./sfx.js";
@@ -70,6 +70,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
   D.hideSkip = () => hideSkip?.();
   D.stop = () => {
     FV.stop();
+    sfxHush();   /* the bugle stops with the film (engine/sfx.js) */
     D.hideSkip();
     const Q = world && world();
     if (D.on && Q) Q.films?.[D.key]?.(-1, Q);   // put the place back as play expects it

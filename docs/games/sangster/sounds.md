@@ -59,7 +59,7 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 | Look: his desk (ch 5) | the lamp switched on | kit | `click` | |
 | The ward, Montreal (ch 5) | a still room, March wind outside | engine | beds `room`, `wind` | no medical sounds, on purpose |
 | Film "news" (ch 6) | a radio between stations | kit | cue `static` (`radio_static`) | |
-| Church, the funeral (ch 7) | crowd, wind, birds; the drum, saluting guns far off, the bugle | engine, kit, stand-in | beds; cues `drum`, `gun` (kit `cannon`, softened), `bugle` (code-made notes) | the gun is a stand-in (a cannon, not a field gun); the bugle is MISSING |
+| Church, the funeral (ch 7) | crowd, wind, birds; the drum, saluting guns far off, the bugle | engine, kit, stand-in | beds; cues `drum`, `gun` (kit `cannon`, softened), `bugle` (kit `last_post`: the opening of the Last Post, a US Marine Corps bugler, public domain) | the gun is a stand-in (a cannon, not a field gun) |
 | Look: the gun carriage (ch 7) | a slow drum | kit | `drum` | |
 | Today, the veranda | breeze and birds | engine and kit | beds `wind`, `bird` | |
 | Look: the $100 note | paper unfolded | kit | `page` | |
@@ -68,7 +68,6 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 
 - Ceiling fan hum, loop of 5 seconds or more, CC0, for the Ministry.
 - Children at play in a school yard, loop of 10 seconds, CC0 (chapter 3). Search "school playground", "children playing".
-- The Last Post on a bugle, CC0 or public domain (chapter 7). Search "Last Post bugle", military recordings in the public domain.
 - Far motor traffic loop, CC0, for the Ministry windows (low priority).
 - Better: a hand-cranked adding machine (keys, then the crank ratchet), CC0, 3 seconds, to replace the code-made `SFX.crank()`. Search "mechanical calculator", "adding machine", "cash register crank".
 
@@ -94,3 +93,7 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 
 - Black River: `ship_creak` for the schooner, 46 m out to sea. Left out: too far to be heard, and nothing in the picture moves.
 - Ministry: the `paper` clip for carrying the speech folder (optional).
+
+## Found (10 December 2026)
+
+- The Last Post: "Last Post bugle call.ogg" on Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg), played by Sgt. Codie Lynn Williams, ceremonial bugler, Marine Barracks Washington, 2012; public domain as a work of the US federal government. The kit keeps its first three phrases (13.6 s), which fit the twelve seconds left in the funeral film after the cue, and the film's director hushes it if the film is skipped (`sfxHush`). The owner asked for it on 10 December 2026.

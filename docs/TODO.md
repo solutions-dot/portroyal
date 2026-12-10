@@ -206,9 +206,9 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 
 ## Sir Donald Sangster: 48 Days (`games/sangster/`, chapters 2 to 7 built 10 December 2026)
 
-- [ ] Voices for Mr Neita, Miss Patrick, Mrs Clarke, Miss Maud and Shanice: the owner picks, then record chapters 2 to 7 once, balance to -19 LUFS, run `node tools/audio/word-times.mjs sangster`, and make the film scores (`tools/audio/make-score.py`).
+- [ ] The owner to listen to the chapter 2 to 7 voices (recorded 10 December 2026; only the Bustamante line has been heard).
 - [ ] Check the burial at George VI Memorial Park (now National Heroes Park) against photographs of April 1967.
-- [ ] Sounds MISSING: children at play, the Last Post on a bugle (`docs/games/sangster/sounds.md`).
+- [ ] Sound MISSING: children at play (`docs/games/sangster/sounds.md`). The Last Post was found and added to the kit on 10 December 2026.
 - [ ] Run `tools/review/full-check.mjs` on every borrowed body in its Sangster clothes and clips (rule 15).
 
 ## Tacky's War, 1760 (`games/tacky/`, first build 3 December 2026)

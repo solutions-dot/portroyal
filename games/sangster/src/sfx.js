@@ -73,7 +73,7 @@ export function children() {
   if (!on()) return;
   sfx("crowd", { vol: 0.18, rate: 1.35 });
 }
-/* the Last Post on a bugle: MISSING from the kit (docs/games/sangster/sounds.md). Until a recording is found, a soft two-note call in code stands in */
+/* the Last Post on a bugle: the film cue "bugle" plays the recording from the shared kit (engine/sfx.js sfxCue, 10 December 2026); this soft call in code is only the fallback before the kit arrives */
 export function bugle() {
   if (!on()) return;
   [[392, 0], [523, 0.7], [659, 1.4], [523, 2.6], [392, 3.4]].forEach(([f, d]) => tone(f, f, 0.9, "triangle", 0.035, 0, d));
