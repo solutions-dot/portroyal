@@ -9,10 +9,10 @@ export const CAST = {
   lloyd: { who: 'Lloyd', base: 'sel_boy66', at: [-11.5, 8.0], face: Math.PI * 0.6, idle: 'Idle', scale: 0.9, sex: 'm' },                      /* a school runner, fictional */
   hollis: { who: 'Mr Hollis', base: 'sel_crowdman66_b_crowd', at: [-13, 8.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },     /* the club trainer at the London ground, fictional */
   pryce: { who: 'Mr Pryce', base: 'sel_crowdman66_c_crowd', at: [-30, 14.2], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },      /* the team's steward, fictional */
-  wint: { who: 'Arthur Wint', base: 'aj_hines', at: [-30, 14], face: Math.PI * 0.5, idle: 'IdleM', scale: 1.08, sex: 'm', real: true },
-  laing: { who: 'Leslie Laing', base: 'sel_crowdman66_d_crowd', at: [-6, 5], face: 0, idle: 'IdleM', scale: 1, sex: 'm', real: true },
-  mckenley: { who: 'Herb McKenley', base: 'sel_crowdman66_crowd', at: [-3, 5.4], face: 0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
-  rhoden: { who: 'George Rhoden', base: 'sel_crowdman66_b_crowd', at: [1, 5.2], face: -0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
+  wint: { who: 'Arthur Wint', base: 'hs_runner_a', run: 7, at: [-30, 14], face: Math.PI * 0.5, idle: 'IdleM', scale: 1.08, sex: 'm', real: true },
+  laing: { who: 'Leslie Laing', base: 'hs_runner_b', run: 3, at: [-6, 5], face: 0, idle: 'IdleM', scale: 1, sex: 'm', real: true },
+  mckenley: { who: 'Herb McKenley', base: 'hs_runner_a', run: 0, at: [-3, 5.4], face: 0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
+  rhoden: { who: 'George Rhoden', base: 'hs_runner_c', run: 4, at: [1, 5.2], face: -0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
   aarne: { who: 'Aarne', base: 'sel_boy66_crowd', at: [-12, 5.8], face: 0, idle: 'Idle', scale: 0.86, sex: 'm' },                             /* a Finnish boy at the village, fictional */
   jada: { who: 'Jada', base: 'sel_girl66_crowd', at: [-30, 14], face: Math.PI * 0.5, idle: 'Idle', scale: 0.92, sex: 'f' },                    /* a school runner in Kingston today, fictional */
   champ: { who: 'Mr Clarke', base: 'sel_crowdman66_d_crowd', at: [-26, 19.4], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },     /* a Champs official, fictional */
@@ -159,29 +159,29 @@ export const FILMS = {
     { view: { fov: 36 }, cam: { lead: [-5, -3], in: 2, h: 1.1 }, pack: [0, 1], say: [], run: [0.5, 0.75] },
     { view: { fov: 40 }, cam: { lead: [7, 3], in: 2, h: 1.0 }, pack: [0, 1], say: ['Lloyd breaks the tape. The school roars.', 'A small island, a long way to go.'], run: [0.75, 1], sound: 'cheer' } ] },
   e1948a: { place: 'wembley', next: 25, secs: 30, open: 'cheer', foot: 'step_gravel', title: 'The 400 metres final', shots: [
-    { view: { fov: 42 }, cam: { lead: [-5, -2], in: 6, h: 1.0 }, pack: [0, 1], say: ['5 August 1948. Wembley. Wet cinders and a heavy sky.', 'Herb McKenley, the favourite, runs from the gun.'], run: [0, 0.14], fx: [[1.2, 'pistol']] },
+    { view: { fov: 42 }, cam: { lead: [-5, -2], in: 6, h: 1.0 }, pack: [0, 1], say: ['5 August 1948. Wembley. Wet cinders and a heavy sky.', 'Herb McKenley, the favourite, runs from the gun.'], run: [0, 0.14], fx: [[1.2, 'pistol'], [1.3, 'flash', { n: 6, ms: 3000 }]] },
     { view: { fov: 42 }, cam: { lead: [-4, 3], in: 6, h: 0.9 }, pack: [0, 1], say: ['McKenley sweeps into the back straight.'], run: [0.14, 0.28] },
     { view: { fov: 40 }, cam: { lead: [6, 4], in: 6, h: 1.1 }, pack: [0, 1], say: ['Arthur Wint, a medical student, is behind him.'], run: [0.28, 0.42] },
     { view: { fov: 42 }, cam: { lead: [1, -3], in: 6, h: 1.0 }, pack: [0, 1], say: ['At halfway McKenley leads by seven metres.'], run: [0.42, 0.56] },
     { view: { fov: 40 }, cam: { lead: [-6, -4], in: 6, h: 1.4 }, pack: [0, 1], say: [], run: [0.56, 0.7] },
     { view: { fov: 42 }, cam: { lead: [3, 1], in: 6, h: 0.9 }, pack: [0, 1], say: ['Off the last bend, the effort gets to McKenley. His stride shortens.'], run: [0.7, 0.84] },
-    { view: { fov: 40 }, cam: { lead: [7, 3], in: 5, h: 1.0 }, pack: [0, 1], say: ['Twenty metres from the tape, Wint catches him, and goes past.', 'Wint 46.2. McKenley 46.4. Whitfield 46.9. Jamaica has its first Olympic gold.'], run: [0.84, 1], sound: 'cheer', fx: [[0.3, 'crowd', { vol: 1.1 }]] } ] },
+    { view: { fov: 40 }, cam: { lead: [7, 3], in: 5, h: 1.0 }, pack: [0, 1], say: ['Twenty metres from the tape, Wint catches him, and goes past.', 'Wint 46.2. McKenley 46.4. Whitfield 46.9. Jamaica has its first Olympic gold.'], run: [0.84, 1], sound: 'cheer', fx: [[0.3, 'crowd', { vol: 1.1 }], [0.4, 'flash', { n: 10, ms: 4500 }]] } ] },
   e1948b: { place: 'wembley', next: 26, secs: 30, open: 'wind', foot: 'step_gravel', title: 'Three days later: the relay', shots: [   /* other stations than the final's (cinematics audit): a low shot behind the start, a high one from the east end, a long lens across the infield, a view from behind */
-    { view: { p: [-5, 0.7, 13.2], look: [22, 1.0, 12.4], fov: 40 }, say: ['7 August 1948. The relay final. Jamaica is the favourite.'], run: [0, 0.17], fx: [[2.4, 'pistol']] },
+    { view: { p: [-5, 0.7, 13.2], look: [22, 1.0, 12.4], fov: 40 }, say: ['7 August 1948. The relay final. Jamaica is the favourite.'], run: [0, 0.17], fx: [[2.4, 'pistol'], [2.5, 'flash', { n: 5, ms: 2600 }]] },
     { view: { fov: 44 }, cam: { lead: [-6, -2], in: 3, h: 1.0 }, pack: [0, 1, 2, 3], say: [], run: [0.17, 0.34] },
     { view: { fov: 34 }, cam: { lead: [-4, -2], in: 2.5, h: 1.1 }, pack: [0], say: ['On the first leg, Arthur Wint pulls a muscle.'], run: [0.34, 0.5] },
     { view: { fov: 34 }, cam: { lead: [4, 2], in: 2.5, h: 1.0 }, pack: [0], say: ['He stops. Jamaica does not finish.', 'It costs the chance, nothing more. They have four years to come back.'], run: [0.5, 0.68] } ] },
   e1952: { place: 'helsinki', next: 52, secs: 30, open: 'cheer', foot: 'step_gravel', title: 'The relay', shots: [
-    { view: { p: [5, 1.4, 9], look: [25.3, 1.1, 10], fov: 44 }, say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.', 'Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.1], fx: [[2.6, 'pistol']] },
-    { view: { p: [14, 1.3, 11.0], look: [3, 1.0, 14.3], fov: 40 }, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.22, 0.28] },
-    { view: { p: [-6, 1.4, 10.5], look: [3, 1.0, 14.3], fov: 40 }, say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.46, 0.54] },
-    { view: { p: [10, 1.2, 10.5], look: [3, 1.0, 14.3], fov: 40 }, say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.71, 0.79] },
-    { view: { p: [8, 1.4, 3], look: [-5.9, 1.1, 14.2], fov: 46 }, say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.', 'Jamaica 3:03.9. A world record, by a tenth of a second.', 'The four hug in the middle of the track.'], run: [0.94, 1], sound: 'cheer', fx: [[0, 'crowd', { vol: 1.2 }]] } ] },
+    { view: { fov: 40 }, cam: { lead: [-6, -3], in: 6, h: 1.4 }, pack: [0, 4], say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.', 'Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.1], fx: [[2.6, 'pistol'], [2.7, 'flash', { n: 8, ms: 2600 }]] },
+    { view: { fov: 38 }, cam: { lead: [-3, 3], in: 9, h: 1.7 }, pack: { xch: 0 }, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.21, 0.29], fx: [[1.3, 'clink', { vol: 0.5 }], [1.1, 'flash', { n: 3, ms: 2600 }]] },
+    { view: { fov: 38 }, cam: { lead: [-3, 3], in: 9, h: 1.7 }, pack: { xch: 1 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.46, 0.54] },
+    { view: { fov: 38 }, cam: { lead: [-3, 3], in: 9, h: 1.7 }, pack: { xch: 2 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.71, 0.79] },
+    { view: { p: [8, 1.4, 3], look: [-5.9, 1.1, 14.2], fov: 46 }, say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.', 'Jamaica 3:03.9. A world record, by a tenth of a second.', 'The four hug in the middle of the track.'], run: [0.94, 1], sound: 'cheer', fx: [[0, 'crowd', { vol: 1.2 }], [0.4, 'flash', { n: 12, ms: 5500 }]] } ] },
   home: { place: 'kingston', next: null, secs: 22, open: null, foot: 'step_dirt', title: 'The story goes on', shots: [
     { view: { fov: 34 }, cam: { lead: [-5, -3], in: 4, h: 1.1 }, pack: [0, 1], say: ['Arthur Wint became a doctor and later Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team for nearly twenty years.'], run: [0, 0.2] },
     { view: { fov: 34 }, cam: { lead: [-3, 2], in: 4, h: 1.0 }, pack: [0, 1], say: [], run: [0.2, 0.45] },
     { view: { fov: 42 }, cam: { lead: [-6, -4], in: 2, h: 1.2 }, pack: [0, 1], say: ['Every year, school teams from all over the island race here at Champs.'], run: [0.45, 0.8] },
-    { view: { p: [-22, 1.4, 2], look: [-34.1, 1.1, 9.6], fov: 44 }, pack: [0, 1], say: ['On this track today, Jamaican children run in green, black and gold.', 'They run because four men ran first.'], run: [0.8, 1], fx: [[0.5, 'crowd', { vol: 0.8 }]] } ] },
+    { view: { p: [-22, 1.4, 2], look: [-34.1, 1.1, 9.6], fov: 44 }, pack: [0, 1], say: ['On this track today, Jamaican children run in green, black and gold.', 'They run because four men ran first.'], run: [0.8, 1], fx: [[0.5, 'crowd', { vol: 0.8 }], [0.8, 'flash', { n: 6, ms: 4000 }]] } ] },
 };
 
 /* how long each film really plays (a shot lasts its stretch of the race or its lines, whichever is longer, plus a glide): the score tool and the film player read this */

@@ -5,7 +5,7 @@
    (sources: Olympedia, Britannica, Wikipedia, stadion.fi) and the photographs and the two Official Reports are still to be read. Stand-ins are listed there.
    x east, z south, y up. Each builder returns { group, WALLS, bounds, spots, trees, wires, flagWave } as the audit in main.js expects. */
 import * as THREE from 'three';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, groundShape } from '../../../engine/ground.js';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { windCloth } from '../../../engine/cloth-wind.js';
 import { makeCrowd } from '../../../engine/crowd.js';
@@ -19,11 +19,7 @@ const MAT = new Map();
 export const solid = (c, r = 0.85, extra = {}) => { const k = c + ':' + r + ':' + JSON.stringify(extra); if (!MAT.has(k)) MAT.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra })); return MAT.get(k); };
 const rngOf = (seed) => { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
 function stadiumShape(hx, rz) { const s = new THREE.Shape(); s.moveTo(-hx, -rz); s.lineTo(hx, -rz); s.absarc(hx, 0, rz, -Math.PI / 2, Math.PI / 2, false); s.lineTo(-hx, rz); s.absarc(-hx, 0, rz, Math.PI / 2, Math.PI * 1.5, false); return s; }
-function flat(shape, hole, m, y) {
-  if (hole) { const h = new THREE.Path(); h.setFromPoints(hole.getPoints(48).reverse()); shape.holes.push(h); }
-  const geo = new THREE.ShapeGeometry(shape, 24); geo.rotateX(-Math.PI / 2);
-  const o = new THREE.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; return o;
-}
+const flat = groundShape;   /* engine/ground.js: a flat patch of ground with its texture laid out by metres, not 6 cm tiles */
 function mk(g) {
   const WALLS = [], wall = (x0, z0, x1, z1) => WALLS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
   const box = (w, h, d, x, y, z, m, p = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
@@ -47,9 +43,9 @@ export function bowl(root, o) {
   const g = new THREE.Group(); root.add(g); const k = mk(g), { box } = k, r = rngOf(o.seed || 5);
   const HX = o.HX || 26, RI = o.RI || 11, RO = o.RO || 18;
   const out = new THREE.Mesh(new THREE.PlaneGeometry(500, 400), solid(o.outside || 0x403f3b, 1, { map: groundTex('gravel', [70, 50], o.outsideRGB || [96, 94, 88]) })); out.rotation.x = -Math.PI / 2; out.position.y = -0.02; out.receiveShadow = true; g.add(out);
-  const track = solid(0xffffff, o.track.rough ?? 1, { map: groundTex(o.track.kind || 'dirt', [14, 6], o.track.rgb, { ruts: false }) });   /* rough: wet cinders shine (Wembley) */
+  const track = solid(0xffffff, o.track.rough ?? 1, { map: groundTex(o.track.kind || 'dirt', [30, 12], o.track.rgb, { ruts: false }) });   /* rough: wet cinders shine (Wembley) */
   g.add(flat(stadiumShape(HX, RO), stadiumShape(HX, RI), track, 0.01));
-  g.add(flat(stadiumShape(HX, RI), null, solid(0xffffff, 1, { map: groundTex('grass', [16, 6], o.grass || [74, 132, 66]) }), 0.012));
+  g.add(flat(stadiumShape(HX, RI), null, solid(0xffffff, 1, { map: groundTex('grass', [24, 9], o.grass || [74, 132, 66]) }), 0.012));
   const line = solid(0xf2ede0, 1);
   for (const rr of [12.6, 14.2, 15.8, 17.4].filter((v) => v < RO - 0.5)) g.add(flat(stadiumShape(HX, rr + 0.05), stadiumShape(HX, rr - 0.05), line, 0.016));   /* the lane lines */
   box(0.14, 0.012, RO - RI, 3, 0.02, (RI + RO) / 2, solid(0xffffff, 0.9));   /* the finish line across the track in front of the main stand */

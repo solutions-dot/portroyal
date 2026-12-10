@@ -22,6 +22,7 @@ import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit, askExit } from '../../../engine/exit.js';
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from '../../../engine/chapter-end.js';   /* the one chapter flow every game has (end card, straight on, title fade) */
+import { createFlashes } from '../../../engine/camflash.js';   /* press-camera pops in the stands (rate-limited, none for reduced motion) */
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
@@ -159,10 +160,11 @@ const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) })
 function makeBody(sc) { sc.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); } }); return sc; }
 let BY = {}, later = false, laterP = null;   /* later: the bodies that load after Start have arrived */
 function addPerson(id, gltf) {
-  const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
-  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  const c = CAST[id], m = makeBody(cloneBody(gltf.scene)), spec = c.run != null ? RUN_SPEC[c.run] : null;   /* spec: the four real runners are the same bodies in the same kit as in their races (RUN_SPEC), so a runner in a talk looks like the runner in his film */
+  if (spec) { dress(m, spec); if (spec.label) chestMarks(m, { label: spec.label, ink: spec.ink }); }
+  m.scale.setScalar(spec ? spec.scale : c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
   if (c.real) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) o.visible = false; });   /* the four runners wear no hat (a stand-in body from a street crowd had one) */
-  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
+  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: spec ? spec.scale : c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
   MARKS.add(P[id]);
 }
 /* the cast of each part of the story: the place, the people, where they stand, and where the helper starts */
@@ -293,8 +295,14 @@ function dress(m, spec) {
     else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
   });
 }
+const BATON_MAT = new THREE.MeshStandardMaterial({ color: 0xd9d3c0, roughness: 0.35, metalness: 0.6 });
+function makeBaton(m) {   /* the relay baton: a short hollow tube held across the right fist (the 1952 Report calls it a baton; its colour is not sourced, so it is plain metal). Hidden until the 1952 relay puts it in the hand of whoever has it. */
+  const hand = m.getObjectByName('mixamorigRightHand'); if (!hand) return null;
+  m.updateMatrixWorld(true); const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.3, 10), BATON_MAT); b.rotation.x = Math.PI / 2; b.position.set(0, 0.06, 0.02); b.scale.setScalar(1 / (ws.x || 1)); b.visible = false; b.userData.rests = true; hand.add(b); return b;
+}
 function makeRunners() {   /* fills in each runner whose body has arrived (the school boys come first, the rest with the later bodies); RUNNERS[i] is runner i of RUN_SPEC */
-  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks }; });
+  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks, baton: makeBaton(m) }; });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
@@ -318,16 +326,28 @@ function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the sa
   const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
   return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
 }
-function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks */
+function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks. { xch: i } is the baton exchange after leg i: the camera follows the two runners of leg i (both teams) up to the exchange and the two of leg i + 1 after it, blended so it never jumps. */
+  if (idx.xch !== undefined) { const i = idx.xch, w = sm((K - ((i + 1) / 4 - 0.012)) / 0.024), A = packAt(id, [i, i + 4], K), B = packAt(id, [i + 1, i + 5], K); return [A[0] + (B[0] - A[0]) * w, 1.1, A[2] + (B[2] - A[2]) * w]; }
   const R = RACES[id], T = TRACKS[R.track]; let x = 0, z = 0;
   for (const i of idx) { const { pt } = runnerPoint(R, T, R.runners[i], K); x += pt.x; z += pt.z; }
   return [x / idx.length, 1.1, z / idx.length];
 }
 function dollyPos(id, idx, K, kk, c) {   /* a camera that travels with the pack on the infield (engine/lookshot.js view.dolly): side-on or ahead or behind, always inside the track, so the ground and the stands stream past */
-  const R = RACES[id], T = TRACKS[R.track], { pt } = runnerPoint(R, T, R.runners[idx[0]], K), [px, , pz] = packAt(id, idx, K);
+  const R = RACES[id], T = TRACKS[R.track], lead0 = idx.xch !== undefined ? idx.xch + (K > (idx.xch + 1) / 4 ? 1 : 0) : idx[0], { pt } = runnerPoint(R, T, R.runners[lead0], K), [px, , pz] = packAt(id, idx, K);
   const lead = c.lead[0] + (c.lead[1] - c.lead[0]) * kk, x = px + Math.sin(pt.yaw) * lead, z = pz + Math.cos(pt.yaw) * lead;
   const cx = Math.max(-T.HX, Math.min(T.HX, x)), dx = x - cx, r = Math.hypot(dx, z) || 1, k = Math.max(1.5, T.RI - c.in) / r;   /* on the ray from the middle line, c.in metres inside the inner edge */
   return [cx + dx * k, c.h, z * k];
+}
+/* Footfalls follow the runners (owner, 10 December 2026): a step sounds each time a runner has covered a stride of the lap, so the beat is each runner's own pace, stops when he stops, and is louder and panned by where he is against the camera. Only while a film plays (stepsOn). */
+let stepsOn = false; const STRIDE = 4.2, _fwd = new THREE.Vector3();
+function stepFeet(id, T, q, p, pt) {
+  const F = FILMS[id]; if (!F || !F.foot) return;
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, n = Math.floor((p * D) / STRIDE);
+  if (q.stepAt == null) { q.stepAt = n; return; }
+  if (n === q.stepAt) return; q.stepAt = n;
+  const dx = pt.x - camera.position.x, dz = pt.z - camera.position.z, d = Math.hypot(dx, dz); if (d > 45) return;
+  camera.getWorldDirection(_fwd); const pan = Math.max(-0.85, Math.min(0.85, (dx * -_fwd.z + dz * _fwd.x) / (d || 1)));
+  sfx(F.foot, { vol: Math.max(0.05, Math.min(0.4, 2.0 / (d + 3))), pan, jitter: 0.12 });
 }
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
@@ -335,23 +355,25 @@ function placeRace(id, K) {
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
     const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
+    if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
+    if (q.baton) q.baton.visible = id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
     if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
   }
 }
-function hideRunners() { RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
-function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; }
+const FL = createFlashes();
+function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; FL.stop(); }
 function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the track at a running pace, and any fx the shot lists (a starter's pistol, a crowd) */
   stopFilmFx();
-  if (F.foot) filmFx.push(setInterval(() => sfx(F.foot, { vol: 0.28 + Math.random() * 0.1, pan: Math.random() * 0.8 - 0.4, jitter: 0.12 }), 330));
-  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => sfx(name, o || {}), t * 1000));
+  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => (name === 'flash' ? FL.burst(o || {}) : sfx(name, o || {})), t * 1000));
   filmFx.push(setTimeout(stopFilmFx, dur * 1000));
 }
 async function playFilm(id) {
-  const F = FILMS[id]; busy = true; makeRunners();
+  const F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = sh.run, last = i === F.shots.length - 1;
@@ -459,7 +481,7 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims])
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!EAGER) loadLater();
-  if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (DEV) window.__in = { RUNNERS, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; hideRunners(); audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
