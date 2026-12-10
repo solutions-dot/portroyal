@@ -72,8 +72,8 @@ const LIGHTS = {
   school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
   harriers:   [0xd8b8a0, 0x6a5a50, 1.55, 0xffc890, 1.9, [-20, 12, 10], 0xb09484, 0xc0a090, 50, 260, [0x6a6f8a, 0xe8b890, 0.1, 0, 0.9]],   /* a warm London dusk after work, the lamps just lit */
   wembley:    [0xdde4ec, 0x7a7a78, 1.5, 0xfff2dc, 1.9, [-26, 22, 10], 0xb4c0cc, 0xcfd8e0, 70, 340, [0x8d9fb4, 0xe2e8ee, 0, 0.08, 1]],   /* a heavy silver sky with the light low across a wet, shining track (the heavy sky and wet cinders are sourced; how the light falls is the picture's) */
-  illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
-  fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
+  illinois:   [0xf0e6cc, 0xb4ac98, 1.7, 0xffd48a, 2.4, [40, 18, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
+  fresno:     [0xfff0d0, 0xc0b090, 1.7, 0xffb070, 2.6, [30, 18, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
   eskilstuna: [0xf0e4ec, 0x8a8478, 1.5, 0xffc4b0, 2.1, [-34, 8, 6], 0xd8b8c0, 0xdcc8cc, 60, 330, [0x7a86b0, 0xf0c0c0, 0, 0.2, 0.9]],   /* a soft silver-pink evening */
   village:    [0xf0f4ff, 0x90a070, 1.5, 0xfff6e0, 2.4, [20, 26, 10], 0xb8d8f0, 0xe8eef0, 70, 400, [0x5aa0dc, 0xe4eef4, 0, 0, 1]],   /* a pale northern morning */
   helsinki:   [0xe4eeff, 0x907a50, 1.45, 0xffd890, 2.9, [44, 16, -10], 0xa8d0f0, 0xe4e4dc, 80, 420, [0x3f86d0, 0xf0e4c4, 0, 0.15, 1]],   /* a clear northern afternoon, long gold light */
@@ -112,6 +112,7 @@ function addFans(P0, pl) {
     if (LITE && i % 2) return; const men = names.filter((n) => /m\d?$/.test(n) && !NO_CLAP.test(n)), base = men[(i * 3 + 1) % men.length] || names[0], g = BY[base + FAN_TIER]; if (!g) return;   /* the press and officials of 1948 and 1952 were men */
     const m = makeBody(cloneBody(g.scene)); m.position.set(st[0], st[1], st[2]); m.rotation.y = st[3]; m.scale.setScalar(0.98 + ((i * 29) % 7) * 0.01); P0.group.add(m);
     const ctl = animate(m, st[4] === 'photo' ? 'Idle' : 'IdleM'); ctl.mx.update((i * 0.41) % 1.5);
+    if (st[4] === 'coach') { const sw = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.7 }), face = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 16), steel); face.rotation.x = Math.PI / 2; const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), steel); knob.position.set(0, 0.06, 0); sw.add(face, knob); sw.position.set(-0.17, 1.12, 0.26); m.add(sw); }   /* Coach Leo Johnson with his stopwatch (Illinois) */
     if (st[4] === 'photo') {
       const cam = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), lens = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.3, metalness: 0.6 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.12), dark), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.12, 10), lens), refl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.03, 0.06, 12), lens);

@@ -323,7 +323,7 @@ const colonnade = (k, g, back, n, h, sideZ) => { const cm = buildingMat('render'
 const treesOf = (g, list) => { const trees = []; scatterTrees(g, list, trees); return trees; };
 export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO: 17.5, outside: 0x5a5648, outsideRGB: [112, 100, 70], grass: [112, 124, 62], track: { kind: 'dirt', rgb: [118, 78, 58] }, board: null,
   stand: { col: 0xeeeadc, steps: 17, rise: 0.55, mainSteps: 19 }, crowd: { cols: COLS, fill: 0.05, caps: 0.5, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 118, endLen: 40,
-  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  staffList: [[14.6, 0, 10.0, -0.42, 'coach'], [-7, 0, 17.8, Math.PI, 'official']],   /* Coach Leo Johnson at the rail by the start, with his stopwatch */
   extras(g, k, { off, back }) {   /* the colonnade along the top of the long stands (Memorial Stadium: about 200 memorial columns), bare autumn trees outside, and the red-brick field house beside the stadium (a general picture) */
     for (const sz of [off + 19 * 0.95 + 0.9, -(off + 19 * 0.95 + 0.9)]) colonnade(k, g, back, 31, 5.2, sz);
     house(g, k, { x: -64, z: -8, w: 26, d: 14, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });
@@ -332,7 +332,7 @@ export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO
 
 export const buildFresno = (root) => bowl(root, { seed: 47, HX: 26, RI: 11, RO: 17.5, outside: 0x9a8a62, outsideRGB: [196, 170, 120], grass: [150, 150, 78], track: { kind: 'dirt', rgb: [182, 104, 66] }, board: null,
   stand: { col: 0xf6efdd, steps: 14, rise: 0.5, mainSteps: 16 }, crowd: { cols: COLS, fill: 0.04, caps: 0.2, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 104, endLen: 34,
-  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  staffList: [[4.2, 0, 17.8, Math.PI, 'official'], [-7, 0, 17.8, Math.PI, 'official']],
   extras(g, k, { off, back }) {   /* a concrete stadium in the dry valley: palms outside the wall, low stucco buildings, a hot orange sky (stand-ins for what the sources do not describe) */
     house(g, k, { x: 62, z: -14, w: 22, d: 8, h: 4.4, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });
     return { trees: treesOf(g, [[palm, -44, 22, 11, 3], [palm, -44, -22, 10, 5], [palm, 46, 26, 11, 7], [palm, 50, -28, 9.5, 9], [palm, 0, 48, 12, 2], [palm, -20, -50, 11, 6], [palm, 30, -50, 10, 8]]) };
@@ -340,7 +340,7 @@ export const buildFresno = (root) => bowl(root, { seed: 47, HX: 26, RI: 11, RO: 
 
 export const buildEskilstuna = (root) => bowl(root, { seed: 50, HX: 26, RI: 11, RO: 17.5, outside: 0x6a6a58, outsideRGB: [96, 98, 80], grass: [86, 132, 72], track: { kind: 'gravel', rgb: [134, 96, 80] }, board: null,
   stand: { col: 0xd2ccbc, steps: 7, rise: 0.42, mainSteps: 8 }, crowd: { cols: COLS, fill: 0.5, caps: 0.5, cheer: 0.12, skins: [0xefcfb0, 0xe8c4a2, 0xf1d6bc, 0xe0b896], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0xa8a8a4], }, sideLen: 90, endLen: 30,
-  staffList: [[2.5, 0, 11 - 1.4, 0, 'official'], [-6, 0, 11 - 1.4, 0, 'official']],
+  staffList: [[4.2, 0, 17.8, Math.PI, 'official'], [-7, 0, 17.8, Math.PI, 'official']],
   extras(g, k, { off }) {   /* Tunavallen, 1950: low terraces, mostly uncovered; only the main stand has a roof (874 seats); birches round the ground. No towers: those were built in 2002. */
     const rm = solid(0x5a4a3a, 0.9), zc = off + 8 * 0.95 * 0.5;
     k.box(56, 0.3, 5.5, 0, 6.4, off + 4.2, rm); for (const x of [-26, -13, 0, 13, 26]) k.box(0.3, 6.2, 0.3, x, 3.1, off + 6.4, rm);
