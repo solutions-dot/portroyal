@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/shark-papers/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 34 moments: engine 8, kit 10, code-made 9, NOT WIRED 4, MISSING 1, stand-in 2. Of the 9 code-made, 3 have a fitting kit sound that is not wired.
 
 This is an all-ages game. Nothing violent is shown or heard: the ship's cannon are never fired, the shark is caught and opened off screen, and no sound is to be added for either.
 

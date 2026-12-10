@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/morant-bay/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 60 moments: engine 9, kit 22, code-made 22, NOT WIRED 3, MISSING 0, stand-in 4. Of the 22 code-made, 4 have a fitting kit sound that is not wired.
 
 **Mature 13+ rule for this sheet.** This game has its own violence line (`docs/games/morant-bay.md`): a volley with people falling at a distance, burning, and a flogging begun and cut away, with no blood and no wounds. So the only violent sounds on this sheet are the volley (muskets, a crowd, far and in smoke), fire, and one single whip crack heard while the camera is on Mama's face (`content.js:299`, cue `lash`). No cries, no screams and no sound of a person being hurt are to be added to the flogging, the fall or the hangings. The dawn film shows only an empty frame, and nothing plays for the hanging.
 

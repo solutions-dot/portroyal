@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/hutchinson/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 49 moments: engine 9, kit 8, code-made 19, NOT WIRED 7, MISSING 1, stand-in 5. Of the 19 code-made, 10 have a fitting kit sound that is not wired.
 
 **Mature 13+ rule for this sheet.** The game shows no killing and no wound (`docs/games/hutchinson.md`). So the only violent sound is one far-off gunshot, and the same kind of shot when a watcher fires beside you in the watched stretch (nobody is hit). Nothing is added for the killing, the hanging or Callendar: those are never shown, so they are never heard.
 

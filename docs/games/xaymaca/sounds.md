@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/xaymaca/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 45 moments: engine 11, kit 11, code-made 10, NOT WIRED 9, MISSING 0, stand-in 4. Of the 10 code-made, 6 have a fitting kit sound that is not wired.
 
 This is an all-ages game. Nothing violent is shown, and nothing violent is to be added. The game's own rules matter for sound too (`docs/games/xaymaca.md`): sacred objects may be shown but never ceremonies, no Taino word or song is invented, and Columbus has no invented words. So no chant, no song and no spoken Taino is on this sheet, and a drum is only listed where the code already plays one (and flagged).
 

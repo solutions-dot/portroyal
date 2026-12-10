@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/rose-hall/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** COVERAGE_LINE
+**Coverage:** 32 moments: engine 5, kit 3, code-made 21, NOT WIRED 1, MISSING 0, stand-in 2. Of the 21 code-made, 7 have a fitting kit sound that is not wired.
 
 **Mature 13+ and legend rule for this sheet.** The legend is never shown as fact (`docs/games/rose-hall.md`), so no sound is added for a poisoning, a killing or a ghost. The shadow show (legend film) has only three bell tolls; nothing else is to be added to it. The record chapters are quiet rooms and a churchyard: paper, steps, wind, sea.
 
