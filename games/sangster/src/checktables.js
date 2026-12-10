@@ -9,7 +9,7 @@ import { AU, setSound } from "../../../engine/audio.js";
 import { $, closeAll } from "./ui.js";
 import * as THREE from "three";
 export const CHECK_TABLES = {
-  real: ["Mr Sangster"],   /* Donald Sangster was real; his journal page says his words in the game are imagined */
+  real: ["Mr Sangster", "Mr Neita", "Miss Patrick"],   /* Donald Sangster was real; his journal page says his words in the game are imagined */
   settle: 0,
   /* software drawing in the headless browser is several times slower than a phone: the frame time is not judged here (a real phone run with
      ?stats is), but the draw calls and triangles are the phone budget */
@@ -136,7 +136,7 @@ export function makeAdapter(A) {
       const Q = world(),
         out = [];
       for (const n of [...Q.people, ...Q.extras].filter((n) => n.m.visible)) {
-        const raw = n.look || CAST_BASE(n);
+        const raw = (n.look || CAST_BASE(n)).replace(/^(sel_crowd(?:wo)?man66)_[bcd]$/, "$1");   /* Selassie's crowd copies _b, _c, _d have only a joined copy, and share their base body's colours, skin included (tools/selassie/build-people.mjs buildVariants): measure the base */
         await A.loadBase(raw);
         const { m } = A.body({ base: raw, sex: n.sex, scale: n.scale, x: Q.start.x + out.length * 3, z: Q.start.z, ground: 80 });
         Q.group.add(m);
@@ -170,7 +170,7 @@ export function makeAdapter(A) {
         fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)),
         out = [];
       for (const n of [...world().people, ...world().extras]) {
-        if (!n.m.visible) continue;
+        if (!n.m.visible || n.m.userData.lying) continue;   /* lying: a person laid in a bed on purpose (the patient in Montreal), not fallen */
         // the clip with the most weight now: while Samuel stands up from kneeling, Kneel still holds his hips low as IdleM fades in
         let a = n.ctl.cur,
           bw = 0;

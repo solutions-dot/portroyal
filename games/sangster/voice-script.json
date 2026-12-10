@@ -3,120 +3,336 @@
   "text": "Kingston, April nineteen sixty-three.",
   "caption": "Kingston, April 1963.",
   "film": "ministry",
-  "t": 0.5,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 0.5
  },
  "ministry-5_5": {
   "text": "Jamaica has been independent for eight months.",
   "caption": "Jamaica has been independent for eight months.",
   "film": "ministry",
-  "t": 5.5,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 5.5
  },
  "ministry-11": {
   "text": "At the Ministry of Finance, it is Budget week.",
   "caption": "At the Ministry of Finance, it is Budget week.",
   "film": "ministry",
-  "t": 11,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 11
  },
  "ministry-16_5": {
   "text": "Today is your first week, Everton.",
   "caption": "Today is your first week, Everton.",
   "film": "ministry",
-  "t": 16.5,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 16.5
  },
  "blackriver-0_5": {
   "text": "Black River, Saint Elizabeth, June nineteen thirty-three.",
   "caption": "Black River, St Elizabeth, June 1933.",
   "film": "blackriver",
-  "t": 0.5,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 0.5
  },
  "blackriver-6": {
   "text": "Today the parish chooses its board.",
   "caption": "Today the parish chooses its board.",
   "film": "blackriver",
-  "t": 6,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 6
  },
  "blackriver-12": {
   "text": "A young man of twenty-one stands for a seat.",
   "caption": "A young man of 21 stands for a seat.",
   "film": "blackriver",
-  "t": 12,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 12
  },
  "blackriver-18": {
   "text": "He wins. Nobody so young has sat on the board before.",
   "caption": "He wins. Nobody so young has sat on the board before.",
   "film": "blackriver",
-  "t": 18,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 18
  },
  "blackriver-25": {
   "text": "His name is Donald Sangster.",
   "caption": "His name is Donald Sangster.",
   "film": "blackriver",
-  "t": 25,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 25
  },
  "budget-0_5": {
   "text": "Gordon House, Wednesday the tenth of April nineteen sixty-three.",
   "caption": "Gordon House, Wednesday 10 April 1963.",
   "film": "budget",
-  "t": 0.5,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 0.5
  },
  "budget-6": {
   "text": "The Speaker calls the Minister of Finance.",
   "caption": "The Speaker calls the Minister of Finance.",
   "film": "budget",
-  "t": 6,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 6
  },
  "budget-12": {
   "text": "Mister Sangster stands to read the Budget.",
   "caption": "Mr Sangster stands to read the Budget.",
   "film": "budget",
-  "t": 12,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 12
  },
  "budget-18": {
   "text": "Farming and the countryside come first.",
   "caption": "Farming and the countryside come first.",
   "film": "budget",
-  "t": 18,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 18
  },
  "budget-24": {
   "text": "Help for new factories. More made at home.",
   "caption": "Help for new factories. More made at home.",
   "film": "budget",
-  "t": 24,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 24
  },
  "budget-30": {
   "text": "Both sides listen. Then they will debate it.",
   "caption": "Both sides listen. Then they will debate it.",
   "film": "budget",
-  "t": 30,
-  "emotion": "content",
-  "speed": 0.95
+  "t": 30
+ },
+ "captain-0_5": {
+  "text": "Jamaica House, Kingston, nineteen sixty-five.",
+  "caption": "Jamaica House, Kingston, 1965.",
+  "film": "captain",
+  "t": 0.5
+ },
+ "captain-6": {
+  "text": "In January, Sir Alexander Bust amante falls ill again.",
+  "caption": "In January, Sir Alexander Bustamante falls ill again.",
+  "film": "captain",
+  "t": 6
+ },
+ "captain-12": {
+  "text": "He stays Prime Minister. But he is too ill to work.",
+  "caption": "He stays Prime Minister. But he is too ill to work.",
+  "film": "captain",
+  "t": 12
+ },
+ "captain-18": {
+  "text": "Donald Sangster takes on his work, as well as the money.",
+  "caption": "Donald Sangster takes on his work, as well as the money.",
+  "film": "captain",
+  "t": 18
+ },
+ "captain-24": {
+  "text": "You are a clerk in his office now.",
+  "caption": "You are a clerk in his office now.",
+  "film": "captain",
+  "t": 24
+ },
+ "school-0_5": {
+  "text": "Jamaica, nineteen sixty-six.",
+  "caption": "Jamaica, 1966.",
+  "film": "school",
+  "t": 0.5
+ },
+ "school-5_5": {
+  "text": "New schools are going up across the island.",
+  "caption": "New schools are going up across the island.",
+  "film": "school",
+  "t": 5.5
+ },
+ "school-11": {
+  "text": "Mister Dixon has brought you to count the new desks.",
+  "caption": "Mr Dixon has brought you to count the new desks.",
+  "film": "school",
+  "t": 11
+ },
+ "deputy-0_5": {
+  "text": "The twenty-sixth of November nineteen sixty-six. The party conference.",
+  "caption": "26 November 1966. The party conference.",
+  "film": "deputy",
+  "t": 0.5
+ },
+ "deputy-6": {
+  "text": "The Jamaica Labour Party chooses its first deputy leader.",
+  "caption": "The Jamaica Labour Party chooses its first deputy leader.",
+  "film": "deputy",
+  "t": 6
+ },
+ "deputy-12": {
+  "text": "Donald Sangster, against Robert Lightbourne.",
+  "caption": "Donald Sangster, against Robert Lightbourne.",
+  "film": "deputy",
+  "t": 12
+ },
+ "deputy-18": {
+  "text": "Sangster wins: eight hundred and eight votes to three hundred and three.",
+  "caption": "Sangster wins: 808 votes to 303.",
+  "film": "deputy",
+  "t": 18
+ },
+ "deputy-24": {
+  "text": "Now he stands next in line to lead the party.",
+  "caption": "Now he stands next in line to lead the party.",
+  "film": "deputy",
+  "t": 24
+ },
+ "election-0_5": {
+  "text": "Tuesday the twenty-first of February nineteen sixty-seven. Election night.",
+  "caption": "Tuesday 21 February 1967. Election night.",
+  "film": "election",
+  "t": 0.5
+ },
+ "election-6": {
+  "text": "The results come in, seat by seat.",
+  "caption": "The results come in, seat by seat.",
+  "film": "election",
+  "t": 6
+ },
+ "election-12": {
+  "text": "The Jamaica Labour Party wins thirty-three seats.",
+  "caption": "The Jamaica Labour Party wins 33 seats.",
+  "film": "election",
+  "t": 12
+ },
+ "election-18": {
+  "text": "The People's National Party wins twenty.",
+  "caption": "The People's National Party wins 20.",
+  "film": "election",
+  "t": 18
+ },
+ "election-24": {
+  "text": "Tomorrow, Donald Sangster will be Prime Minister.",
+  "caption": "Tomorrow, Donald Sangster will be Prime Minister.",
+  "film": "election",
+  "t": 24
+ },
+ "home-0_5": {
+  "text": "That evening, he comes home to Vale Royal.",
+  "caption": "That evening, he comes home to Vale Royal.",
+  "film": "home",
+  "t": 0.5
+ },
+ "home-6": {
+  "text": "He greets the staff in the kitchen.",
+  "caption": "He greets the staff in the kitchen.",
+  "film": "home",
+  "t": 6
+ },
+ "home-12": {
+  "text": "They do not know yet that he is Prime Minister.",
+  "caption": "They do not know yet that he is Prime Minister.",
+  "film": "home",
+  "t": 12
+ },
+ "home-18": {
+  "text": "He works with his press secretary for half an hour.",
+  "caption": "He works with his press secretary for half an hour.",
+  "film": "home",
+  "t": 18
+ },
+ "home-24": {
+  "text": "See you tomorrow, he says.",
+  "caption": "\"See you tomorrow,\" he says.",
+  "film": "home",
+  "t": 24
+ },
+ "home-29": {
+  "text": "He goes up the stairs, reading his papers of office.",
+  "caption": "He goes up the stairs, reading his papers of office.",
+  "film": "home",
+  "t": 29
+ },
+ "home-35": {
+  "text": "Mister Neita tells the staff. They clap and cheer.",
+  "caption": "Mr Neita tells the staff. They clap and cheer.",
+  "film": "home",
+  "t": 35
+ },
+ "neuro-0_5": {
+  "text": "Monday the twentieth of March. A plane leaves Kingston at night.",
+  "caption": "Monday 20 March. A plane leaves Kingston at night.",
+  "film": "neuro",
+  "t": 0.5
+ },
+ "neuro-6": {
+  "text": "In Montreal it is winter. The snow lies deep.",
+  "caption": "In Montreal it is winter. The snow lies deep.",
+  "film": "neuro",
+  "t": 6
+ },
+ "neuro-12": {
+  "text": "He is cared for at the Montreal Neurological Institute.",
+  "caption": "He is cared for at the Montreal Neurological Institute.",
+  "film": "neuro",
+  "t": 12
+ },
+ "neuro-18": {
+  "text": "The doctors say there is bleeding in his brain.",
+  "caption": "The doctors say there is bleeding in his brain.",
+  "film": "neuro",
+  "t": 18
+ },
+ "neuro-24": {
+  "text": "A nurse keeps watch. The room is very quiet.",
+  "caption": "A nurse keeps watch. The room is very quiet.",
+  "film": "neuro",
+  "t": 24
+ },
+ "news-0_5": {
+  "text": "Tuesday the eleventh of April nineteen sixty-seven. Day forty-eight.",
+  "caption": "Tuesday 11 April 1967. Day 48.",
+  "film": "news",
+  "t": 0.5
+ },
+ "news-6": {
+  "text": "At a quarter to one, in Montreal, Sir Donald dies.",
+  "caption": "At a quarter to one, in Montreal, Sir Donald dies.",
+  "film": "news",
+  "t": 6
+ },
+ "news-12": {
+  "text": "He was fifty-five years old.",
+  "caption": "He was 55 years old.",
+  "film": "news",
+  "t": 12
+ },
+ "news-18": {
+  "text": "He was Prime Minister for just forty-eight days.",
+  "caption": "He was Prime Minister for just 48 days.",
+  "film": "news",
+  "t": 18
+ },
+ "news-24": {
+  "text": "About four hours later, Hugh Shearer is sworn in.",
+  "caption": "About four hours later, Hugh Shearer is sworn in.",
+  "film": "news",
+  "t": 24
+ },
+ "news-30": {
+  "text": "The country begins to mourn.",
+  "caption": "The country begins to mourn.",
+  "film": "news",
+  "t": 30
+ },
+ "funeral-0_5": {
+  "text": "Monday the seventeenth of April nineteen sixty-seven. The state funeral.",
+  "caption": "Monday 17 April 1967. The state funeral.",
+  "film": "funeral",
+  "t": 0.5
+ },
+ "funeral-6": {
+  "text": "The procession will pass Gordon House, where he read his Budgets.",
+  "caption": "The procession will pass Gordon House, where he read his Budgets.",
+  "film": "funeral",
+  "t": 6
+ },
+ "funeral-12": {
+  "text": "At the park, guns fire a salute.",
+  "caption": "At the park, guns fire a salute.",
+  "film": "funeral",
+  "t": 12
+ },
+ "funeral-18": {
+  "text": "A bugle plays the Last Post.",
+  "caption": "A bugle plays the Last Post.",
+  "film": "funeral",
+  "t": 18
+ },
+ "funeral-24": {
+  "text": "He is buried beneath the green willows.",
+  "caption": "He is buried beneath the green willows.",
+  "film": "funeral",
+  "t": 24
  }
 }

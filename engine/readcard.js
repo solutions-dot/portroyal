@@ -82,6 +82,10 @@ html body :is(#card,#chcard,#aftercard,#readcard).rc.rc-hide{cursor:pointer}
 html body #card.youcard.rc :is(#ctitle,#cbody p){text-align:center!important}
 html body #card.youcard.rc #ctitle::after{margin-inline:auto;background:linear-gradient(90deg,rgba(232,185,35,0),#e8b923,rgba(232,185,35,0))}
 html body #card.youcard.rc #cbtns{justify-content:center}
+/* the end screen is centred too, in every game (owner, 10 December 2026: "this text must be centered at the end"): title, rule, words and the
+   "Three things you learned" line sit over the centred pictures and buttons (engine/recap.js) */
+html body :is(#card,#chcard).recapcard.rc :is(#ctitle,#chcardt,#cbody p,#chcardl p,.recaphead){text-align:center!important}
+html body :is(#card,#chcard).recapcard.rc :is(#ctitle,#chcardt)::after{margin-inline:auto;background:linear-gradient(90deg,rgba(232,185,35,0),#e8b923,rgba(232,185,35,0))}
 `;
 function css() {
   if (typeof document === 'undefined' || document.getElementById('readCardCss')) return;

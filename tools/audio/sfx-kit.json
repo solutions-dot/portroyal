@@ -459,6 +459,15 @@
         "CAR/VEHCar_Large%201946%20buick%20with%20bad%20exhaust%20by%20slowly_CS_USC.flac"
       ],
       "by": "USC Cinema and Sunset Editorial Collection (Red Library, SSE Library, Designers Choice)"
+    },
+    "lastpost": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Last_Post_bugle_call.ogg",
+      "by": "Sgt. Codie Lynn Williams, ceremonial bugler, Marine Barracks Washington (US Marine Corps, 2012), via Wikimedia Commons",
+      "lic": "public domain (work of the US federal government, PD-USGov-Military-Marines)",
+      "page": "https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg",
+      "files": [
+        "Last_Post_bugle_call.ogg"
+      ]
     }
   },
   "gap": 0.15,
@@ -2280,6 +2289,18 @@
           "ss": 0.5,
           "t": 4,
           "fo": 0.4
+        }
+      ]
+    },
+    "last_post": {
+      "vol": 0.8,
+      "v": [
+        {
+          "p": "lastpost",
+          "f": "Last_Post_bugle_call.ogg",
+          "ss": 0,
+          "t": 13.6,
+          "fo": 1.2
         }
       ]
     }

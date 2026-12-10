@@ -20,7 +20,7 @@ function fetchPack(id, P) {
   for (const f of P.files || [P.file]) {
     const name = decodeURIComponent(f), dest = join(dir, name); mkdirSync(dirname(dest), { recursive: true });   /* some archive.org items keep their files in folders */
     if (!existsSync(dest) || statSync(dest).size < 1000) {
-      const url = P.archive ? `https://archive.org/download/${P.archive}/${f}` : BASE + f;   /* archive.org items (the CC0 and public domain "Gold Tape" sound effects and others) or OpenGameArt */
+      const url = P.url ? P.url : P.archive ? `https://archive.org/download/${P.archive}/${f}` : BASE + f;   /* url: one file from elsewhere (a public domain recording on Wikimedia Commons) */   /* archive.org items (the CC0 and public domain "Gold Tape" sound effects and others) or OpenGameArt */
       const r = sh('curl', ['-sS', '-L', '-m', '180', ...(P.range ? ['-r', P.range] : []), '-o', dest, url]);   /* range: only the first bytes of a very long recording */
       if (r.status !== 0 || !existsSync(dest)) throw new Error(`could not download ${id}/${f}: ${r.stderr}`);
     }
@@ -83,11 +83,11 @@ if (enc.status !== 0) throw new Error('mp3 encode failed: ' + enc.stderr);
 writeFileSync('shared/sfx/sfx.json', JSON.stringify({ v: 1, rate: RATE, length: +(all.length / RATE).toFixed(2), names }) + '\n');
 
 const lines = ['# Sound effects: sources and licences', '',
-  'Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org and archive.org. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.', ''];
+  'Every clip in `sfx.mp3` is **CC0 1.0 or public domain**, from OpenGameArt.org, archive.org and Wikimedia Commons. Nothing here needs credit, and each author is named anyway. Built by `tools/audio/make-sfx.mjs` from `tools/audio/sfx-kit.json`.', ''];
 for (const [id, P] of Object.entries(KIT.packs)) {
   const used = [...credit.keys()].filter((k) => k.startsWith(id + '/'));
   if (!used.length) continue;
-  lines.push(`## ${(P.page || P.archive).replace(/-/g, ' ')} (${P.by})`, '', P.archive ? `Page: https://archive.org/details/${P.archive}. Licence: ${P.lic || 'CC0 1.0'}.` : `Page: https://opengameart.org/content/${P.page}. Licence: CC0.`, '');
+  lines.push(P.url ? `## ${decodeURIComponent((P.files || [P.file])[0]).replace(/[_-]/g, ' ').replace(/\.\w+$/, '')} (${P.by})` : `## ${(P.page || P.archive).replace(/-/g, ' ')} (${P.by})`, '', P.url ? `Page: ${P.page}. Licence: ${P.lic}.` : P.archive ? `Page: https://archive.org/details/${P.archive}. Licence: ${P.lic || 'CC0 1.0'}.` : `Page: https://opengameart.org/content/${P.page}. Licence: CC0.`, '');
   for (const k of used) lines.push(`- \`${decodeURIComponent(k.slice(id.length + 1))}\`, used for ${[...credit.get(k)].join(', ')}`);
   lines.push('');
 }

@@ -1,13 +1,16 @@
 /* Sir Donald Sangster: 48 Days, spoken lines and who says them: node tools/audio/sangster-cast.mjs [--write] [--list]
    Writes games/sangster/voice-cast.json: [{ key: "<who>|<text>", who, text, spoken, voice, emotion, speed, stem }]. 
    Voices: Mr Sangster speaks in the voice cloned from his own 1967 recording (owner, 8 December 2026: "Donald sangster" in the account),
-   labelled as a recreated voice in his journal page. Mr Dixon "Man generic" (d4cd9717, the voice of clerks elsewhere) and Miss Gayle "Shauna (middle aged woman)" (owner, 8 December 2026). Everton (the player, "You") is silent. */
+   labelled as a recreated voice in his journal page. Mr Dixon "Man generic" (d4cd9717, the voice of clerks elsewhere) and Miss Gayle "Shauna (middle aged woman)" (owner, 8 December 2026).
+   Chapters 2 to 7 (owner, 10 December 2026): Mr Neita "generic male", Miss Patrick "Woman generic", Mrs Clarke "Other old jamaican lady", Miss Maud "Old Jamaican lady", Shanice "8 year old girl". Everton (the player, "You") is silent. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { speakText } from "./voice-script.mjs";
 const root = new URL("../../games/sangster/", import.meta.url).pathname;
-const V = { sangster: "4a23c7ec-8751-47a3-9e99-e41e3e42f7d2", dixon: "d4cd9717-9a69-4127-87ba-3b8377b24ada", gayle: "ed788daa-b057-48f5-9b02-b2bd28179002" };
-export const CAST = { "Mr Sangster": ["sangster", "calm", 0.95], "Mr Dixon": ["dixon", "content", 0.98], "Miss Gayle": ["gayle", "content", 1.0] };
+const V = { sangster: "4a23c7ec-8751-47a3-9e99-e41e3e42f7d2", dixon: "d4cd9717-9a69-4127-87ba-3b8377b24ada", gayle: "ed788daa-b057-48f5-9b02-b2bd28179002",
+  neita: "54e2eb56-f80c-488b-8035-ca63bb19ab1d", patrick: "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd", clarke: "8a0755f0-e939-4228-bf16-81d141498320", maud: "5ef0d4e8-2813-484b-b5c1-4327eaa74624", shanice: "48857062-97b1-42c0-836b-ac712c383667" };
+export const CAST = { "Mr Sangster": ["sangster", "calm", 0.95], "Mr Dixon": ["dixon", "content", 0.98], "Miss Gayle": ["gayle", "content", 1.0],
+  "Mr Neita": ["neita", "content", 0.98], "Miss Patrick": ["patrick", "content", 1.0], "Mrs Clarke": ["clarke", "content", 0.95], "Miss Maud": ["maud", "content", 0.95], "Shanice": ["shanice", "content", 1.0] };
 const MOOD = (who, i, t) => null;   /* Mr Sangster is quiet and exact: one even delivery */
 if (import.meta.url === `file://${process.argv[1]}`) {
   const s = readFileSync(root + "src/content.js", "utf8");

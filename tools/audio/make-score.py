@@ -23,7 +23,16 @@ P = {
  "sangster": dict(root=174.6, mode="major", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.2, pace=7.0, tremolo=0.0,
      films={"ministry": dict(pace=6.0, dark=0.15),
             "blackriver": dict(mode="mixo", pace=7.0, env=[[0, .6], [12, .65], [17, .8], [18.5, 1.0], [24, .8], [30, .55]], hits=[[18.0, 87.3, .3, 1.8], [18.2, 349.2, .3, 2.2]]),
-            "budget": dict(pace=8.0, dark=0.3, bell=False)}),
+            "budget": dict(pace=8.0, dark=0.3, bell=False),
+            # chapters 2 to 7 (10 December 2026): light for the schools, a small lift at each win (the deputy count at 18 s, the cheer at home at 35 s),
+            # then a calm, low bed with no bell for Montreal, the news and the funeral: never a tune over his death
+            "captain": dict(pace=8.0, dark=0.3), "school": dict(pace=6.0, dark=0.1),
+            "deputy": dict(pace=7.0, env=[[0, .6], [12, .65], [17, .8], [18.5, 1.0], [24, .8], [30, .6]], hits=[[18.0, 87.3, .3, 1.8], [18.2, 349.2, .25, 2.2]]),
+            "election": dict(pace=7.0, env=[[0, .6], [10, .65], [18, .8], [24, .95], [30, .7]]),
+            "home": dict(pace=7.0, env=[[0, .6], [28, .62], [34, .8], [35.5, 1.0], [40, .75]], hits=[[35.0, 87.3, .25, 1.8]]),
+            "neuro": dict(mode="dorian", pace=9.0, dark=0.45, bell=False),
+            "news": dict(mode="dorian", pace=10.0, dark=0.5, bell=False),
+            "funeral": dict(mode="dorian", pace=10.0, dark=0.45, bell=False)}),
  # Gold in Helsinki, 1952 (9 December 2026): a quiet, warm bed under the race films; a calm bed for the 1948 pull-up (never a tune over it), lifting a little at the finish tapes.
  "helsinki-1952": dict(root=185.0, mode="mixo", chords=[[0, 2, 4], [3, 5, 7], [1, 3, 5], [4, 6, 8]], bell=True, dark=0.25, pace=7.0, tremolo=0.0,
      films={"school": dict(mode="major", pace=6.0, dark=0.1),

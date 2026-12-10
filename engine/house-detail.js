@@ -202,7 +202,7 @@ export function daubTex(repeat = [2, 1], { clay = [176, 150, 112], seed = 3 } = 
 }
 
 /* a sash window in its surround, facing +z (see the list at the top). Everything of one material is merged, so a window is about five meshes. */
-export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5e44, mode = 'open', lift = 0, panes = [3, 2], lining = null, depth = 0.12, louvre = true, iron = 0x1c1c1e } = {}) {
+export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5e44, mode = 'open', lift = 0, panes = [3, 2], lining = null, depth = 0.12, louvre = true, iron = 0x1c1c1e, room = true } = {}) {
   const g = new THREE.Group(), P = [], SH = [], IR = [], LN = [];
   const bx = (arr, sx, sy, sz, x, y, z, rx = 0) => { const b = new THREE.BoxGeometry(sx, sy, sz); if (rx) b.rotateX(rx); b.translate(x, y, z); arr.push(b); return b; };
   /* the surround: four linings standing out from the wall, so the window sits back in a reveal */
@@ -244,7 +244,7 @@ export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5
   }
   const add = (arr, mat) => { if (!arr.length) return; const m = new THREE.Mesh(mergeGeometries(arr), mat); g.add(m); return m; };
   add(LN, lining || solid(0xd8d0bc, 0.9)); add(P, solid(paint, 0.6)); add(SH, solid(shutter, 0.75)); add(IR, solid(iron, 0.6));
-  g.add(new THREE.Mesh(back, once('sashDark', () => new THREE.MeshBasicMaterial({ color: 0x0b0907 }))));
+  if (room) g.add(new THREE.Mesh(back, once('sashDark', () => new THREE.MeshBasicMaterial({ color: 0x0b0907 }))));   /* room: false for a window seen from inside, looking out (Sangster's Montreal room, 10 December 2026: the dark panel hid the snow) */
   const glass = new THREE.Mesh(mergeGeometries(glassG), glassMat({ tint: 0x6f8790, opacity: 0.55 })); glass.renderOrder = 1; g.add(glass);
   g.userData.surround = lw; g.userData.depth = depth;
   return g;

@@ -246,6 +246,8 @@ The owner's aim for these (27 November 2026): idles and talk gestures that vary 
 
 How they went in: only these 27 were retargeted (`ANIMS_OUT=build/anims_new.glb ... retarget_clips.py new.json`) and added to the packed library with `tools/anims/add_clips.mjs`, which leaves every old clip as it was (`check_clips.mjs --vs` the old library: 166 clips, none more than 0.5 degrees apart). A full retarget was tried first and is not safe in this Blender: it read the oldest sources (the `abba_*` exports, saved with a skin) as a still pose, so every old clip came out frozen. The standing gestures have the standing fix (`STANDING` in `engine/anim.js`). No game ships them yet.
 
+**Clip added on 10 December 2026.** The owner uploaded Mixamo's "Ascending Stairs" (FBX, Mixamo terms as above) as `shared/anim-sources/Ascending_Stairs.fbx`, in the library as `StairsUp` (1.37 s, two steps a loop, seam 2.0 degrees). It was retargeted alone and added with `add_clips.mjs`, so no other clip changed. The packer takes out the climb itself, so it steps on the spot: a game raises the body. Sir Donald Sangster's home film (`games/sangster/src/places2.js`, `valeroyal`) climbs a stair of 17 treads with it: it sets `userData.ground` each frame to the tread under the lower foot (and leaves out `groundAt`, whose leg bending would fight the clip's own), and plays it at 1.6 times to match a 33 cm tread. Only Sangster ships it so far.
+
 **A new body for Mixamo.** Set top-level `"fbx": true` in a recipe and `era.py` also writes `build/people/<name>_for_mixamo.fbx`, a rest-pose copy with skin to upload to mixamo.com.
 
 ## 3. Buildings, ships, textures: `tools/blender/`

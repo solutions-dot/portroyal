@@ -192,5 +192,6 @@
  "Climb": "Climbing.fbx",
  "Climb2": "Climbing_1.fbx",
  "TurnLeft90": "Left_Turn_90.fbx",
- "TurnRight90": "Right_Turn_90.fbx"
+ "TurnRight90": "Right_Turn_90.fbx",
+ "StairsUp": "Ascending_Stairs.fbx"
 }

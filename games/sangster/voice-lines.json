@@ -7,9 +7,51 @@
   "speed": 0.95
  },
  {
-  "key": "Sir Donald Sangster: 48 Days. This is the first chapter of Donald Sangster's story. More chapters are being built.",
-  "stem": "n-3e76bcbc",
-  "text": "Sir Donald Sangster: forty-eight Days. This is the first chapter of Donald Sangster's story. More chapters are being built.",
+  "key": "Two Captains. Two years on. The Prime Minister is very ill.",
+  "stem": "n-0e53dcb0",
+  "text": "Two Captains. Two years on. The Prime Minister is very ill.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Quiet Builder. New schools are opening. The party must choose a deputy.",
+  "stem": "n-f0d9a6b8",
+  "text": "The Quiet Builder. New schools are opening. The party must choose a deputy.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Day 0. Election night. By tomorrow, he will be Prime Minister.",
+  "stem": "n-5751cc4e",
+  "text": "Day zero. Election night. By tomorrow, he will be Prime Minister.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Taken Ill. Twenty-four days in, he falls ill.",
+  "stem": "n-a24956c1",
+  "text": "Taken Ill. Twenty-four days in, he falls ill.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Vote. He lies very ill in Canada. The party must choose.",
+  "stem": "n-60137139",
+  "text": "The Vote. He lies very ill in Canada. The party must choose.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Long Goodbye. Jamaica says goodbye to Sir Donald.",
+  "stem": "n-b58450d7",
+  "text": "The Long Goodbye. Jamaica says goodbye to Sir Donald.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Sir Donald Sangster: 48 Days. Donald Sangster served Jamaica from 1933 to 1967. He was Prime Minister for 48 days.",
+  "stem": "n-1fd0dfa5",
+  "text": "Sir Donald Sangster: forty-eight Days. Donald Sangster served Jamaica from nineteen thirty-three to nineteen sixty-seven. He was Prime Minister for forty-eight days.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -115,6 +157,216 @@
   "key": "While it lies on the Table, the House can do its work.",
   "stem": "n-afe8d8f1",
   "text": "While it lies on the Table, the House can do its work.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You lift the blue cover.",
+  "stem": "n-0dce10dd",
+  "text": "You lift the blue cover.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The papers for the Commonwealth meeting, here in Kingston.",
+  "stem": "n-13b5e0c7",
+  "text": "The papers for the Commonwealth meeting, here in Kingston.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "In 1965 Commonwealth finance ministers met in Kingston.",
+  "stem": "n-bbef6e44",
+  "text": "In nineteen sixty-five Commonwealth finance ministers met in Kingston.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Donald Sangster chaired the meeting.",
+  "stem": "n-51d50fcf",
+  "text": "Donald Sangster chaired the meeting.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Some writers called him Mr Commonwealth.",
+  "stem": "n-168615aa",
+  "text": "Some writers called him Mister Commonwealth.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The green door swings open.",
+  "stem": "n-e917d9d5",
+  "text": "The green door swings open.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "New desks in rows. A clean blackboard. New books.",
+  "stem": "n-41cd0099",
+  "text": "New desks in rows. A clean blackboard. New books.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "In the 1960s Jamaica built many new schools.",
+  "stem": "n-098accfd",
+  "text": "In the nineteen sixties Jamaica built many new schools.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "More children could go to school near home.",
+  "stem": "n-15343cec",
+  "text": "More children could go to school near home.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Mr Dixon counts the desks for the Ministry.",
+  "stem": "n-840da299",
+  "text": "Mister Dixon counts the desks for the Ministry.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "You switch on his lamp.",
+  "stem": "n-72f7c78a",
+  "text": "You switch on his lamp.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Budget papers for next year, his pen, his glasses.",
+  "stem": "n-1e6df1d0",
+  "text": "The Budget papers for next year, his pen, his glasses.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "He was working on the 1967 to 1968 Budget.",
+  "stem": "n-a7e28fc9",
+  "text": "He was working on the nineteen sixty-seven to nineteen sixty-eight Budget.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "On Saturday 18 March he fell ill.",
+  "stem": "n-96dfabd0",
+  "text": "On Saturday the eighteenth of March he fell ill.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Doctors came. He was very ill indeed.",
+  "stem": "n-0ae18df5",
+  "text": "Doctors came. He was very ill indeed.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A slip of paper is pinned up by the door.",
+  "stem": "n-95114242",
+  "text": "A slip of paper is pinned up by the door.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The members have voted twice.",
+  "stem": "n-19dc1548",
+  "text": "The members have voted twice.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "First count: Tavares 12, Shearer 10, Lightbourne 8.",
+  "stem": "n-4acd346a",
+  "text": "First count: Tavares twelve, Shearer ten, Lightbourne eight.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Second count: Shearer 16, Tavares 15.",
+  "stem": "n-aa58dd50",
+  "text": "Second count: Shearer sixteen, Tavares fifteen.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Hugh Shearer will lead, while Mr Sangster is ill.",
+  "stem": "n-0a9de18f",
+  "text": "Hugh Shearer will lead, while Mister Sangster is ill.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A drum beats slowly. The gun carriage comes.",
+  "stem": "n-c5e2dc0f",
+  "text": "A drum beats slowly. The gun carriage comes.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The coffin lies under Jamaica's flag.",
+  "stem": "n-f121c9f1",
+  "text": "The coffin lies under Jamaica's flag.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Men of the Jamaica Regiment wore scarlet tunics.",
+  "stem": "n-0bd15976",
+  "text": "Men of the Jamaica Regiment wore scarlet tunics.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The procession passed Gordon House.",
+  "stem": "n-29eff9f8",
+  "text": "The procession passed Gordon House.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "About a quarter of a million people came, one paper said.",
+  "stem": "n-80c912e4",
+  "text": "About a quarter of a million people came, one paper said.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Shanice unfolds a hundred-dollar note.",
+  "stem": "n-404d92d3",
+  "text": "Shanice unfolds a hundred-dollar note.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "His face is on it. Sir Donald Sangster.",
+  "stem": "n-d34ffad3",
+  "text": "His face is on it. Sir Donald Sangster.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "His face has been on the $100 note since 1986.",
+  "stem": "n-d572d491",
+  "text": "His face has been on the one hundred-dollar note since nineteen eighty-six.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Montego Bay's airport is named for him too.",
+  "stem": "n-88ba7e89",
+  "text": "Montego Bay's airport is named for him too.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "He was Prime Minister for just 48 days.",
+  "stem": "n-69b98a27",
+  "text": "He was Prime Minister for just forty-eight days.",
   "emotion": "neutral",
   "speed": 0.95
  }

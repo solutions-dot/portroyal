@@ -59,9 +59,18 @@ export function sfx(name, o = {}) {
   const src = c.createBufferSource(); src.buffer = AU.sfx.buf; src.playbackRate.value = rate;
   const g = out(pan); g.gain.value = vol;
   if (far > 0.02) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 13000 - far * 11500; src.connect(lp); lp.connect(g); } else src.connect(g);
-  live++; src.onended = () => { live--; };
+  live++; src.onended = () => { live--; held.delete(H); };
+  const H = { src, g }; if (len > 4) held.add(H);   /* a long clip (the Last Post) is kept so sfxHush() can stop it when a film is skipped or left */
   src.start(c.currentTime + 0.01 + (o.delay || 0), start, len);
   return true;
+}
+const held = new Set();
+/* stop every long recorded clip still sounding, with a short fade: a film's director calls it when the film stops, so a bugle never plays on after a skip */
+export function sfxHush(fade = 0.4) {
+  if (!AU.ctx) return;
+  const t = AU.ctx.currentTime;
+  for (const H of held) { try { H.g.gain.cancelScheduledValues(t); H.g.gain.setValueAtTime(H.g.gain.value, t); H.g.gain.linearRampToValueAtTime(0, t + fade); H.src.stop(t + fade + 0.05); } catch { } }
+  held.clear();
 }
 
 /* a looping sound (a helicopter's rotors): sfxLoop('heli_loop', { dest, vol }) starts it at once into dest (default: the master) and returns
@@ -117,6 +126,7 @@ export function sfxCue(what) {
     case 'oars': for (let i = 0; i < 3; i++) { sfx('oar_dip', { pan: 0.4, delay: i * 1.1, vol: 0.9 }); sfx('oarlock', { pan: 0.35, delay: i * 1.1 + 0.55, vol: 0.8 }); } return true;
     case 'wave': return sfx('wave');
     case 'bell': return sfx('bell', { vol: 0.85 });
+    case 'bugle': return sfx('last_post', { jitter: 0 });   /* the opening of the Last Post (US Marine Corps bugler, public domain): a real recording, never a pitch-shifted one */
     case 'horn': return sfx('horn');
     case 'type': return typingKeys(8);
     case 'phone': return sfx('phone');

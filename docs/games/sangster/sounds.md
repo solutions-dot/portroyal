@@ -1,6 +1,6 @@
 # Sir Donald Sangster: 48 Days: sound sheet
 
-Written 10 December 2026 from the code, not by ear. Format: `docs/games/_sounds-template.md`. Chapter 1 is the only chapter built (three places: the Ministry of Finance, Black River in 1933, Gordon House).
+Written 10 December 2026 from the code, not by ear. Format: `docs/games/_sounds-template.md`. Chapter 1 was written first (the Ministry of Finance, Black River in 1933, Gordon House); chapters 2 to 7 are in their own table below.
 
 **Coverage (30 moments), after wiring on 10 December 2026 (built and autoplayed, not listened to):** engine 12, kit 11 (the mace and "hear, hear" now use kit sounds with code fallback), code-made 3, NOT WIRED 1 (the schooner), MISSING 3 (fans, traffic, adding machine; hens and birdsong now come from the kit). Stand-ins: 4 (listed below, already counted in kit or engine). The three code-made rows have no fitting kit sound, except the adding machine, which wants a better recording (see Missing).
 
@@ -41,9 +41,33 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 | Budget film, 31 s (`content.js:91`): "hear, hear" and desks knocked | members murmuring approval, knuckles on wood | kit | `crowd` (vol 0.25, rate 0.7), six `thud` knocks | `sfx.js` `hear()`, code-made fallback kept. |
 | Menus, journal, quiz Activities, dialogue | clicks and page turns | engine | `page`, UI sounds | `engine/audio.js` `uiSound`. |
 
+## Chapters 2 to 7 (added 10 December 2026, from the code, not by ear)
+
+| Where (place, film or action) | What you should hear | Source | Kit name or cue word | Note |
+|---|---|---|---|---|
+| Office, Jamaica House (ch 2, 6) | a quiet room, footsteps on boards | engine | `room` bed 0.06, `step_wood` | |
+| Film "captain" (ch 2) | typewriter, then the telephone | kit | cues `type`, `phone` | as in chapter 1 |
+| Look: the conference papers (ch 2) | paper turned | kit | `page` | |
+| School yard (ch 3) | breeze, birds, far murmur | engine and kit | beds `wind`, `bird`, `crowd` | |
+| Film "school" (ch 3) | children at play, the school bell, birds | stand-in, kit, kit | cue `children` (`sfx.js`: the kit's `crowd`, raised in pitch), `bell`, `birds` | children at play are MISSING |
+| Look: the classroom door (ch 3) | a door opens | kit | `door_open` | |
+| Party hall (ch 3, 4, 6) | room tone, a murmuring hall | engine | beds `room`, `crowd` | |
+| Films "deputy" and "election" | the crowd, then cheering and clapping | kit | cues `crowd`, `cheer` (`applause`) | |
+| Look: the count (ch 6) | the slip turned flat on its pin | kit | `page` | |
+| Vale Royal (ch 4, 5) | a quiet house | engine | `room` bed 0.05, `step_wood` | |
+| Film "home" (ch 4) | the front door, the staff applaud | kit | cues `door` (`door_open`), `cheer` | |
+| Look: his desk (ch 5) | the lamp switched on | kit | `click` | |
+| The ward, Montreal (ch 5) | a still room, March wind outside | engine | beds `room`, `wind` | no medical sounds, on purpose |
+| Film "news" (ch 6) | a radio between stations | kit | cue `static` (`radio_static`) | |
+| Church, the funeral (ch 7) | crowd, wind, birds; the drum, saluting guns far off, the bugle | engine, kit, stand-in | beds; cues `drum`, `gun` (kit `cannon`, softened), `bugle` (kit `last_post`: the opening of the Last Post, a US Marine Corps bugler, public domain) | the gun is a stand-in (a cannon, not a field gun) |
+| Look: the gun carriage (ch 7) | a slow drum | kit | `drum` | |
+| Today, the veranda | breeze and birds | engine and kit | beds `wind`, `bird` | |
+| Look: the $100 note | paper unfolded | kit | `page` | |
+
 ## Missing sounds (to be copied to docs/TODO.md by the owner)
 
 - Ceiling fan hum, loop of 5 seconds or more, CC0, for the Ministry.
+- Children at play in a school yard, loop of 10 seconds, CC0 (chapter 3). Search "school playground", "children playing".
 - Far motor traffic loop, CC0, for the Ministry windows (low priority).
 - Better: a hand-cranked adding machine (keys, then the crank ratchet), CC0, 3 seconds, to replace the code-made `SFX.crank()`. Search "mechanical calculator", "adding machine", "cash register crank".
 
@@ -53,6 +77,8 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 - `gavel` cue plays `thud` (a slam on wood), not a real gavel.
 - Cheer: `applause` is a clapping crowd in a large hall, standing in for a town crowd cheering outdoors.
 - The mule's call is a donkey's (a mule's bray is close).
+- The funeral's saluting guns play the kit's `cannon`, softened: a ship's cannon, not a field gun.
+- Children at play: the kit's `crowd` murmur, raised in pitch.
 
 ## Checked
 
@@ -67,3 +93,7 @@ Files read: `games/sangster/src/content.js` (FILMS), `steps.js` (LOOKS), `places
 
 - Black River: `ship_creak` for the schooner, 46 m out to sea. Left out: too far to be heard, and nothing in the picture moves.
 - Ministry: the `paper` clip for carrying the speech folder (optional).
+
+## Found (10 December 2026)
+
+- The Last Post: "Last Post bugle call.ogg" on Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg), played by Sgt. Codie Lynn Williams, ceremonial bugler, Marine Barracks Washington, 2012; public domain as a work of the US federal government. The kit keeps its first three phrases (13.6 s), which fit the twelve seconds left in the funeral film after the cue, and the film's director hushes it if the film is skipped (`sfxHush`). The owner asked for it on 10 December 2026.
