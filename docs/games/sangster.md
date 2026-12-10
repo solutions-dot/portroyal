@@ -12,7 +12,7 @@ The game has two parts of the repo to build on: `docs/games/independence.md` (Sa
 - **Bodies borrowed from other games** (owner: "if you can re-use other bodies, please do"): Selassie's 1966 crowd, boys, girls and police; Soundsystem's shop, worker, Tubby, Vi and Zara; Kendal's man in a suit, woman57 (the nurse, tinted white) and the elder woman. Faces are stand-ins where the person was real (Neita, Patrick).
 - **Animation:** the clip `StairsUp` (from the owner's `Ascending_Stairs.fbx`, 10 December 2026) carries Mr Sangster up the stairs at Vale Royal, his feet set on each tread.
 - **Voices:** waiting for the owner to pick voices for Mr Neita, Miss Patrick, Mrs Clarke, Miss Maud and Shanice; then chapters 2 to 7 are recorded once, balanced to -19 LUFS, word-timed, and the film scores made.
-- **Checks:** `?test=audit` is 0 in every place; `?test=all` plays from start to end.
+- **Checks (10 December 2026):** `?test=audit` and `?test=layout` (desktop, 390 x 800 and 667 x 375) are 0 in every place; `?test=all` is 0 on every check (journal, steps, map, faces, autoplay, rule 4, errors). CI fails only "every character line has a recording" until chapters 2 to 7 are voiced.
 
 ## Why he is a good subject
 

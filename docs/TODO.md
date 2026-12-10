@@ -210,7 +210,6 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 - [ ] Check the burial at George VI Memorial Park (now National Heroes Park) against photographs of April 1967.
 - [ ] Sounds MISSING: children at play, the Last Post on a bugle (`docs/games/sangster/sounds.md`).
 - [ ] Run `tools/review/full-check.mjs` on every borrowed body in its Sangster clothes and clips (rule 15).
-- [ ] Phone layouts (390 x 800 and 667 x 375) for the chapter 2 to 7 places.
 
 ## Tacky's War, 1760 (`games/tacky/`, first build 3 December 2026)
 

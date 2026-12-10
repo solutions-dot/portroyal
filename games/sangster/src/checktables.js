@@ -8,7 +8,6 @@ import { slideWalls } from "../../../engine/placement.js";
 import { AU, setSound } from "../../../engine/audio.js";
 import { $, closeAll } from "./ui.js";
 import * as THREE from "three";
-import { modelVariant } from "../../../engine/loader.js";
 export const CHECK_TABLES = {
   real: ["Mr Sangster", "Mr Neita", "Miss Patrick"],   /* Donald Sangster was real; his journal page says his words in the game are imagined */
   settle: 0,
@@ -137,7 +136,7 @@ export function makeAdapter(A) {
       const Q = world(),
         out = [];
       for (const n of [...Q.people, ...Q.extras].filter((n) => n.m.visible)) {
-        const raw = modelVariant(n.look || CAST_BASE(n), "", "_crowd", "_lo");   /* a borrowed crowd body may have no full copy, only its lighter one */
+        const raw = (n.look || CAST_BASE(n)).replace(/^(sel_crowd(?:wo)?man66)_[bcd]$/, "$1");   /* Selassie's crowd copies _b, _c, _d have only a joined copy, and share their base body's colours, skin included (tools/selassie/build-people.mjs buildVariants): measure the base */
         await A.loadBase(raw);
         const { m } = A.body({ base: raw, sex: n.sex, scale: n.scale, x: Q.start.x + out.length * 3, z: Q.start.z, ground: 80 });
         Q.group.add(m);
