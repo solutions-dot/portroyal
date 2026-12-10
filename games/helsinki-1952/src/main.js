@@ -209,7 +209,7 @@ function faceFirst() { const fy = STORY.faceYaw(); if (fy !== null) state.yaw = 
 const MOVE = { 22: 'w', 31: 'f', 32: 'e' };
 let fading = false;
 function fadeTo(go, instant = false) {
-  const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
+  const el = $('hsmove') || Object.assign(document.createElement('div'), { id: 'hsmove' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
   if (instant || AUTO || !state.started || fading) { go(); return; }
   fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
 }
@@ -364,7 +364,8 @@ async function playFilm(id) {
   stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
-$('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
+let actShown = null;   /* the look the button names right now: the press does that one (a second look in range cannot swap it) */
+$('act').onclick = () => { if (actShown && STORY.needs(actShown) && ACTS[actShown].pl.includes(place)) { lookAt(actShown); return; } for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
 
 /* ---------- talking ---------- */
 let talking = null;
@@ -588,7 +589,7 @@ function frame(t) {
     }
   }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
-  const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
+  const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; actShown = actId; if (actId) $('act').textContent = LOOKS[actId].label;
   hintTick(quiet); ambientSound(dt);
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);

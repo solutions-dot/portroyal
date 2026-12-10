@@ -341,6 +341,7 @@ export function journal(ids, memory, read, sel) {
       b.classList.toggle("on", selected);
       b.setAttribute("aria-pressed", String(selected));
       b.textContent = p.title;
+      b.dataset.page = p.id;   /* engine/recap.js finds the tab by this */
       b.onclick = () => render(p.id);
       tabs.appendChild(b);
     }
