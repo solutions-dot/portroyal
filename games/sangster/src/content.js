@@ -252,8 +252,12 @@ export const FILMS = {
     place: "church", next: 85, journal: "funeral", title: "The state funeral",
     read: ["On Monday 17 April 1967 a gun carriage carried Sir Donald's coffin through Kingston, past Gordon House.", "He was buried in the George VI Memorial Park, now National Heroes Park. Guns fired a salute, and a bugle played the Last Post."],
     captions: [[0.5, "Monday 17 April 1967. The state funeral.", "funeral-0_5"], [6, "The procession will pass Gordon House, where he read his Budgets.", "funeral-6"], [12, "At the park, guns fire a salute.", "funeral-12"], [18, "A bugle plays the Last Post.", "funeral-18"], [24, "He is buried beneath the green willows.", "funeral-24"]],
-    shots: [{ t: 0, p: [8, 4, 10], look: [-6, 6, -14] }, { t: 6, p: [14, 2, 6], look: [0, 1.2, 0] }, { t: 12, p: [4, 1.8, 6.5], look: [-2, 1.2, 0] }, { t: 18, p: [-6, 2.4, 7], look: [2, 1.4, 0] }, { t: 24, p: [0, 8, 16], look: [0, 2, -4] }],
-    fov: [[0, 46], [6, 40], [12, 40], [18, 40], [24, 46]],
+    shots: [{ t: 0, p: [12, 2.6, 3.2], look: [-6, 5, -14] }, { t: 6, p: [10, 1.8, 3.6], look: [-2, 1.2, 0] }, { t: 11.9, p: [7, 1.7, 3.4], look: [-4, 1.2, 0] },
+      /* the park, George VI Memorial Park: a cut from the church street (engine/shotpath.js) */
+      { t: 12, p: [10, 4.2, -128.5], look: [-1, 0.8, -140], cut: true }, { t: 17.9, p: [8, 3.6, -130], look: [-1, 0.8, -140] },
+      { t: 18, p: [6.4, 1.6, -138.6], look: [2.6, 1.4, -142.6], cut: true }, { t: 23.9, p: [6.0, 1.65, -138.9], look: [2.4, 1.35, -142.6] },
+      { t: 24, p: [0, 9, -124], look: [-2, 0.5, -140], cut: true }, { t: 30, p: [0, 11, -121], look: [-3, 1.5, -142] }],
+    fov: [[0, 46], [6, 40], [12, 42], [18, 36], [24, 44]],
     acts: [],   /* the place moves the gun carriage and the soldiers (places.js Q.films.funeral) */
     sounds: [[0.3, "begin"], [2, "drum"], [12, "gun"], [14, "gun"], [16, "gun"], [18, "bugle"]],
     duration: 30,
