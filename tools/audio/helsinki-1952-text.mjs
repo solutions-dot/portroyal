@@ -18,6 +18,7 @@ const c = await import(root + "src/content.js");
 const norm = (t) => String(t).replace(/\s+/g, " ").trim(), keys = new Map();
 const add = (t) => { t = norm(t); if (t.length > 3 && !keys.has(t)) keys.set(t, "n-" + createHash("sha1").update(t).digest("hex").slice(0, 8)); };
 c.CHAPTERS.forEach((ch, i) => add(ch.name + ". " + ch.intro + (i === 0 && c.GAME?.fiction ? " " + c.GAME.fiction : "")));
+if (c.CARDS?.end) add(c.CARDS.end.title + ". " + c.CARDS.end.lines.join(" "));   /* the last card (its title, a full stop, then its paragraphs) */
 for (const lk of Object.values(c.LOOKS)) for (const l of [...(lk.say || []), ...(lk.lines || [])]) add(l);
 for (const f of Object.values(c.FILMS)) for (const sh of f.shots) for (const l of sh.say || []) add(l);
 for (const t of await gameQuizLines("helsinki-1952")) add(t);   /* the quiz's own questions and replies (the shared "Correct." and score lines come from tools/audio/shared-voice) */

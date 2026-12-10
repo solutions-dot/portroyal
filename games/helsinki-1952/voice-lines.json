@@ -42,6 +42,27 @@
   "speed": 0.95
  },
  {
+  "key": "The stopwatch. You kept the time at every race, from a school ground to Helsinki. The next race is yours. Thank you for playing.",
+  "stem": "n-0d2c3740",
+  "text": "The stopwatch. You kept the time at every race, from a school ground to Helsinki. The next race is yours. Thank you for playing.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Mr Bennett's stopwatch. A school race is timed by hand.",
+  "stem": "n-e47c8aa4",
+  "text": "Mister Bennett's stopwatch. A school race is timed by hand.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Press at the gun, press at the tape. Your thumb is the clock.",
+  "stem": "n-8cee6bba",
+  "text": "Press at the gun, press at the tape. Your thumb is the clock.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
   "key": "A line of chalk across red earth. That is all a start needs.",
   "stem": "n-c58dedb5",
   "text": "A line of chalk across red earth. That is all a start needs.",

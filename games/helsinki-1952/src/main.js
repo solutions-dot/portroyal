@@ -94,13 +94,13 @@ const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno:
 const PLACES = {};
 /* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
    the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
-const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };
+const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
 const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
 const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
 const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
 const FAN_CLIPS = ['Cheer', 'Clap', 'Cheer', 'Idle', 'Wave', 'Clap', 'Cheer'];
 function addFans(P0, pl) {
-  const names = FANS[pl]; if (!names || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
+  const names = FANS[pl]; if (!names || !BY || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
   P0.fans.forEach((s, i) => {
     if (LITE && i % 3) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
     const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
@@ -161,6 +161,7 @@ let BY = {}, later = false, laterP = null;   /* later: the bodies that load afte
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  if (c.real) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) o.visible = false; });   /* the four runners wear no hat (a stand-in body from a street crowd had one) */
   animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
   MARKS.add(P[id]);
 }
@@ -190,7 +191,7 @@ const castOf = (s) => (s >= 60 ? 'k' : s >= 50 ? 'h' : s >= 40 ? 'v' : s >= 32 ?
 /* ---------- the story ---------- */
 let stage = 0, restoring = false;
 const ACTS = {   /* where you stand to look, and in which place */
-  chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
+  stopwatch: { at: [-3, -5.4], r: 3.0, pl: ['school'] }, chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
   illinois: { at: [-16, 9], r: 6, pl: ['illinois'] }, fresno: { at: [-16, 9], r: 6, pl: ['fresno'] }, eskilstuna: { at: [-14, 8], r: 6, pl: ['eskilstuna'] },
   teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
 };
@@ -475,7 +476,7 @@ async function autoplay({ first = 1, one = false, log = [] } = {}) {
     await sleep(120);
     if (errs.length) { log.push(...errs.map((e) => 'ERROR ' + e)); errs.length = 0; }
     if (stage !== last) { log.push(`stage ${stage}: ${$('goal').textContent.trim()}`); last = stage; still = 0; } else if ((still += 120) > 20000) { log.push('STALL at stage ' + stage); return { ok: false, why: 'stall at stage ' + stage }; }
-    if (vis('card')) { const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t); if (/is finished!$/.test(t)) { if (one || ch >= 6) return { ok: true }; ch++; } b.click(); still = 0; continue; }
+    if (vis('card')) { const t = $('ctitle').textContent; if (t === CARDS.end.title) return { ok: true }; const b = $('cbtns').querySelector('button'); log.push('card: ' + t); if (/is finished!$/.test(t)) { if (one || ch >= 6) return { ok: true }; ch++; } b.click(); still = 0; continue; }
     if (vis('dialogue')) { $('next').click(); continue; }
     if (busy || LS.on || talking) continue;
     const pk = STORY.pick(); if (!pk) continue;

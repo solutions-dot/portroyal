@@ -10,6 +10,8 @@ import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { windCloth } from '../../../engine/cloth-wind.js';
 import { makeCrowd } from '../../../engine/crowd.js';
 import { makeTree } from '../../../engine/flora.js';
+import { touchFirst } from '../../../engine/device.js';
+const PHONE = touchFirst();   /* a phone draws fewer detailed people in the stands (the budget is 450,000 triangles a frame)*/
 const T = (kind, extra = {}) => (h, seed) => makeTree({ kind, h, seed, ...extra });   /* a tree maker for scatterTrees: (height, seed) */
 const mangoTree = T('mango'), cottonTree = T('cotton'), palm = T('palm'), planeTree = T('plane'), plainTree = T('broad'), bareTree = T('broad', { bare: true }), bush = (h, seed) => makeTree({ kind: 'bush', h: 1.2, seed });
 
@@ -71,7 +73,7 @@ export function bowl(root, o) {
      small-figure crowd, and listed as place.fans for the game (owner, 9 December 2026: "the crowd is still simple figures") */
   const fanSeats = seats.filter((s) => s[4] === 0 && Math.abs(s[0] - 3) < 30 && Math.abs(s[2]) > 12).filter((_, i) => i % 3 === 1), fanSet = new Set(fanSeats);
   const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]);
-  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2, s[4]]), { rng: r, lod: (s) => (s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
+  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2, s[4]]), { rng: r, lod: (s) => (PHONE ? (s[4] < 2 && Math.abs(s[0] - 3) < 22 ? 0 : s[4] < 5 && Math.abs(s[0] - 3) < 34 ? 1 : 2) : s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
   g.add(...crowd.meshes);
   /* a low wall with a rail in front of each bank, so the player never walks into the stand */
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
@@ -131,7 +133,7 @@ export function ground(root, o) {
   if (o.build) o.build(g, k, trees, { HX, RO, RI });
   if (o.trees) scatterTrees(g, o.trees, trees);
   const flags = []; if (o.flags) for (const [x, z, c1, c2] of o.flags) { const f = flagCloth(c1, c2); pole(g, x, z, 6, f); flags.push(f); }
-  return finish(g, k.WALLS, { x0: -(HX + RO), x1: HX + RO, z0: -(RO + 1.6), z1: RO + 1.6 }, o.start || [-HX + 2, RO - 2], { trees, flags });
+  return finish(g, k.WALLS, { x0: -(HX + RO), x1: HX + RO, z0: -(RO + 1.6), z1: RO + 1.6 }, o.start || [-HX + 2, RO - 2], { trees, flags, fans: o.fans });
 }
 /* a small hip-roofed or gable building made of a box and a pitched roof */
 function house(g, k, { x, z, w, d, h, wall, roof, ry = 0, tint, kind = 'render', windows = true, chim = false }) {
@@ -144,13 +146,55 @@ function house(g, k, { x, z, w, d, h, wall, roof, ry = 0, tint, kind = 'render',
   const wx = Math.abs(Math.cos(ry)) > 0.5 ? [w, d] : [d, w]; k.wall(x - wx[0] / 2, z - wx[1] / 2, x + wx[0] / 2, z + wx[1] / 2); return grp;
 }
 
+
+/* the school's sports day (chapter 1): a judges' table with the stopwatch, a long-jump pit, a high-jump mat, benches, a shade tent, a board, bunting and a crowd round the rope.
+   A general picture of a Jamaican school sports day, not a copy of one real school (docs/games/helsinki-1952.md). */
+function schoolFans() {   /* where the real people stand: two loose rows outside the rope on the long sides, and at each end */
+  const f = []; let i = 0;
+  for (const side of [1, -1]) for (let x = -17; x <= 17; x += 1.7) { const z = side * (13.9 + (i % 2) * 0.55); if (side < 0 && x > -2.6 && x < 2.6) { i++; continue; } f.push([x + ((i * 7) % 5) * 0.12, 0, z, side > 0 ? Math.PI : 0]); i++; }
+  for (const e of [-1, 1]) for (const dz of [-5.4, -3.2, -1, 1.2, 3.4, 5.6]) f.push([e * (20 + 13.9 + (Math.abs(dz) > 4 ? -0.6 : 0)), 0, dz, e > 0 ? -Math.PI / 2 : Math.PI / 2]);
+  return f;
+}
+function schoolDay(g, k) {
+  const wood = solid(0x7a5a38, 0.9), pale = solid(0xe8e2cf, 0.95), sand = solid(0xd9c28a, 1), grp = (x, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
+  /* a rope on posts round the outside of the track (the lane for the crowd), a post every 4 m on the straights and every 5 degrees round the bends */
+  { const post = solid(0xf0ead6, 0.9), rope = solid(0x9a7a4a, 1); let last = null;
+    const pts = []; for (let x = -20; x <= 20; x += 4) pts.push([x, 13.45]); for (let a = 8; a <= 172; a += 14) pts.push([20 + Math.sin(a * Math.PI / 180) * 13.45, Math.cos(a * Math.PI / 180) * 13.45]); for (let x = 20; x >= -20; x -= 4) pts.push([x, -13.45]); for (let a = 8; a <= 172; a += 14) pts.push([-20 - Math.sin(a * Math.PI / 180) * 13.45, -Math.cos(a * Math.PI / 180) * 13.45]);
+    pts.forEach(([x, z], i) => { k.cyl(0.04, 0.05, 0.95, x, 0.475, z, post, g, 6); const n = pts[(i + 1) % pts.length], dx = n[0] - x, dz = n[1] - z, L = Math.hypot(dx, dz); if (L > 7) return; const r = k.box(L, 0.03, 0.03, (x + n[0]) / 2, 0.86, (z + n[1]) / 2, rope); r.rotation.y = -Math.atan2(dz, dx); r.castShadow = false; });
+  }
+  /* the judges' table in the infield, with the stopwatch (the look "stopwatch") */
+  { const t = grp(-3, -6.8); k.box(1.6, 0.05, 0.7, 0, 0.8, 0, wood, t); for (const [dx, dz] of [[-0.7, -0.28], [0.7, -0.28], [-0.7, 0.28], [0.7, 0.28]]) k.box(0.06, 0.78, 0.06, dx, 0.39, dz, wood, t);
+    const cloth = k.box(1.5, 0.012, 0.6, 0, 0.831, 0, pale, t); cloth.userData.rests = true;
+    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 20), solid(0xc9ccd0, 0.3, { metalness: 0.8 })); watch.position.set(-0.2, 0.848, 0.03); watch.userData.rests = true; t.add(watch);
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.002, 20), solid(0xf6f2e4, 0.6)); face.position.set(-0.2, 0.86, 0.03); face.userData.rests = true; t.add(face);
+    const crown = k.box(0.014, 0.02, 0.014, -0.2, 0.866, -0.04, solid(0x9a9ca0, 0.4, { metalness: 0.8 }), t); crown.userData.rests = true;
+    const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.22, 12), solid(0x6a8fa8, 0.5)); jug.position.set(0.45, 0.947, 0); jug.userData.rests = true; t.add(jug);
+    const book = k.box(0.28, 0.025, 0.2, 0.1, 0.848, 0.12, solid(0x2c3f5f, 0.8), t); book.userData.rests = true;
+    k.wall(-3.9, -7.2, -2.1, -6.4); }
+  /* a long-jump runway and sand pit, and a high-jump mat with two posts and a bar */
+  { k.box(9, 0.012, 1.1, 5.5, 0.018, 0.5, solid(0xb98a5e, 1)); const pit = k.box(3.2, 0.03, 1.8, 11.8, 0.02, 0.5, sand); pit.castShadow = false; for (const z of [-0.45, 1.45]) k.box(3.4, 0.08, 0.1, 11.8, 0.04, z, wood);
+    const mat = k.box(3, 0.45, 2.2, -11, 0.225, -2.6, solid(0x3d5f8a, 0.85)); mat.castShadow = true;
+    for (const z of [-3.9, -1.3]) { const po = grp(-11, z); k.cyl(0.025, 0.025, 1.6, 0, 0.8, 0, solid(0xd8d8d0, 0.5, { metalness: 0.4 }), po, 8); }
+    const bar = k.box(0.03, 0.03, 2.6, -11, 1.2, -2.6, solid(0xf2ede0, 0.8)); bar.castShadow = false; k.wall(-12.6, -4.0, -9.4, -1.2); }
+  /* two rows of benches along the south and north sides, a shade tent, a board */
+  for (const [x, z, ry] of [[-12, 14.65, 0], [-4, 14.65, 0], [12, 14.65, 0], [-12, -14.65, Math.PI], [12, -14.65, Math.PI]]) { const b = grp(x, z, ry); k.box(2.4, 0.06, 0.4, 0, 0.45, 0, wood, b); k.box(2.4, 0.4, 0.05, 0, 0.72, -0.17 * (ry ? -1 : 1) * 0 - 0.17, wood, b); for (const dx of [-1, 1]) k.box(0.06, 0.45, 0.36, dx, 0.225, 0, wood, b); }
+  { const t = grp(-15, -5.2); for (const [dx, dz] of [[-1.5, -1.2], [1.5, -1.2], [-1.5, 1.2], [1.5, 1.2]]) k.cyl(0.04, 0.04, 2.4, dx, 1.2, dz, wood, t, 8); const roof = k.box(3.6, 0.05, 3, 0, 2.42, 0, solid(0xece6d2, 0.95), t); roof.rotation.z = 0.06; roof.castShadow = true; const tbl = k.box(1.8, 0.05, 0.6, 0, 0.72, -0.5, wood, t); for (const dx of [-0.8, 0.8]) k.box(0.05, 0.7, 0.05, dx, 0.35, -0.5, wood, t); k.wall(-16.8, -6.6, -13.2, -3.8); }
+  { const bd = grp(15.5, -14.2), cv = document.createElement('canvas'); cv.width = 512; cv.height = 192; const c = cv.getContext('2d'); c.fillStyle = '#efe7cf'; c.fillRect(0, 0, 512, 192); c.fillStyle = '#2a2018'; c.font = '700 64px Georgia,serif'; c.textAlign = 'center'; c.fillText('SPORTS DAY', 256, 92); c.font = '700 34px Georgia,serif'; c.fillText('Boys and Girls · 440 yards', 256, 150);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; for (const dx of [-1.25, 1.25]) k.cyl(0.06, 0.06, 2.2, dx, 1.1, 0, wood, bd, 8); const face = new THREE.Mesh(new THREE.BoxGeometry(3, 1.12, 0.06), [solid(0x7a5a38), solid(0x7a5a38), solid(0x7a5a38), solid(0x7a5a38), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.9 }), solid(0x7a5a38)]); face.position.set(0, 1.55, 0); face.castShadow = true; bd.add(face); k.wall(14, -14.6, 17, -13.8); }
+  /* bunting on a line between two tall poles over the finish: green, black and gold pennants that blow (rule 22) */
+  for (const x of [-9, 9]) k.cyl(0.04, 0.05, 3.4, x, 1.7, -14.9, solid(0xd8d8d0, 0.5, { metalness: 0.4 }), g, 8);
+  for (let i = 0; i < 12; i++) { const x = -8.4 + i * 1.5, c = [['#1f7a3a', '#1f7a3a'], ['#d9a800', '#d9a800'], ['#0b0b0b', '#0b0b0b']][i % 3], f = flagCloth(c[0], c[1], 0.7); f.rotation.z = -Math.PI / 2; f.position.set(x, 3.18, -14.9); f.rotation.y = 0; g.add(f); }
+}
+
 /* 1. A school ground in Jamaica, the 1930s: red earth, a rope for the lane, a zinc-roofed pavilion, mango trees, a green hill (stand-in until the real ground is found) */
 export const buildSchool = (root) => ground(root, { outKind: 'redsoil', outRGB: [150, 96, 66], trackKind: 'redsoil', trackRGB: [178, 108, 74], fieldKind: 'grass', fieldRGB: [128, 138, 66], fenceCol: 0xc9bd9a, HX: 20, RO: 13, start: [-18, 8],
   build(g, k) {
     house(g, k, { x: -4, z: -22, w: 14, d: 5, h: 3, wall: 0xe9e2c8, roof: 0x8a6a3a, windows: true });   /* the pavilion: whitewashed wood, a zinc roof gone brown */
     house(g, k, { x: 24, z: -26, w: 18, d: 6, h: 3.4, wall: 0xd7d0b4, roof: 0x9a9890 });   /* the schoolroom */
     const bell = solid(0x6a5a2a, 0.5, { metalness: 0.6 }); k.cyl(0.05, 0.05, 3.2, -14, 1.6, -19.5, solid(0x5a4630)); k.cyl(0.0, 0.3, 0.4, -14, 3.0, -19.5, bell);   /* the school bell on its post */
+    schoolDay(g, k);
   },
+  fans: schoolFans(),
   trees: [[mangoTree, -26, -16, 8.5, 3], [mangoTree, 6, -24, 9, 5], [cottonTree, 32, -14, 14, 2], [palm, -30, 6, 8, 4], [palm, 34, 12, 8, 6], [mangoTree, 16, 20, 8, 8]],
   flags: [[8, -21, '#d9a800', '#0b0b0b']] });   /* a flag stand-in: the colony's flag of the day is to be checked */
 

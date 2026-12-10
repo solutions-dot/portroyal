@@ -26,7 +26,7 @@ export const TALK_LINES = {
     { who: 'Mr Bennett', text: 'Good, you came early. Take the stopwatch.', mood: 'happy' },
     { who: 'You', text: 'Is it for the race today?' },
     { who: 'Mr Bennett', text: 'Yes. Lloyd runs, you keep the time.', mood: 'explain' },
-    { who: 'Mr Bennett', text: 'Our island is small. Our runners are not.', mood: 'calm' },
+    { who: 'Mr Bennett', text: 'Eyes on the tape, not on your feet.', mood: 'calm' },
     { who: 'Mr Bennett', text: 'Go and see the start line. Look closely.', mood: 'yes' },
   ],
   lloyd: [
@@ -90,7 +90,7 @@ export const FLAVOUR = Object.fromEntries(Object.keys(CAST).map((k) => [k, ['Goo
 export const STEPS = {
   /* Chapter 1, "Four Roads to the Track": a school ground in Jamaica */
   10: { goal: 'Talk to Mr Bennett and Lloyd.', needs: { talk: ['bennett', 'lloyd'] }, next: 11 },
-  11: { goal: 'Look at the start line.', needs: { do: ['chalk'] }, next: 12 },
+  11: { goal: 'Look at the stopwatch and the start line.', needs: { do: ['stopwatch', 'chalk'] }, next: 12 },
   12: { goal: 'The school race.', wait: true, next: 13 },
   13: { goal: 'Chapter 1 is done.', wait: true, end: true },
   /* Chapter 2, "London, 1948": a club ground, then Wembley */
@@ -123,6 +123,9 @@ export const STEPS = {
 
 /* the looks: where to stand (ACTS in main.js) and what the camera sees. view: p the eye, look the target, fov; say the short lines, one at a time. Lines are plain words. */
 export const LOOKS = {
+  stopwatch: { label: 'Look at the stopwatch', sound: 'clink', view: { p: [-3.2, 1.15, -5.35], look: [-3.2, 0.85, -6.8], fov: 36 }, act: 2.4, line: 3.0,
+    say: ['Mr Bennett\'s stopwatch. A school race is timed by hand.', 'Press at the gun, press at the tape. Your thumb is the clock.'],
+    note: ['The stopwatch and the table are drawn for the game. This school ground is a general picture.'], page: 'roads' },
   chalk: { label: 'Look at the start line', sound: 'stone', view: { p: [2.6, 0.9, -8.4], look: [0.0, 0.02, -10.75], fov: 42 }, act: 2.6, line: 3.0,
     say: ['A line of chalk across red earth. That is all a start needs.', 'Arthur Wint, Herb McKenley, Les Laing and George Rhoden all learned to run on grounds like this one.'],
     note: ['This school ground is a general picture. The real grounds of the 1930s and 1940s are still to be found.'], page: 'roads' },
@@ -186,7 +189,7 @@ for (const F of Object.values(FILMS)) F.duration = Math.round(F.shots.reduce((n,
 
 /* Characters with no recording yet (owner, 9 December 2026: narration first, characters later). Their lines stay silent and show as text; tests/voice-coverage.mjs skips these names. Take a name out when its voice is recorded. */
 export const SILENT = [];   /* nobody is silent now: every person has a voice (owner, 9 December 2026, tools/audio/helsinki-1952-cast.mjs) */
-export const CARDS = { end: { title: 'Four men ran first', lines: ['You carried the stopwatch, the towel and the baton. The next race is yours.', 'Thank you for playing.'] } };
+export const CARDS = { end: { title: 'The stopwatch', lines: ['You kept the time at every race, from a school ground to Helsinki. The next race is yours.', 'Thank you for playing.'] } };
 export const GAME = { id: 'helsinki-1952', recap: [{ icon: '🥇', label: 'The lost relay', page: 'relay48' }, { icon: '🏟️', label: 'Four runners, one team', page: 'team' }, { icon: '🇯🇲', label: 'The relay of 1952', page: 'relay' }], fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
 export const CHAPTERS = [
   { id: 'roads', name: 'Four Roads to the Track', year: '1930s', first: 10, last: 13, caption: 'A school ground · Jamaica', intro: 'A school sports day, and a start line in the red earth.' },
