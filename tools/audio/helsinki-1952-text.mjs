@@ -9,6 +9,7 @@ import { speakText, words } from "./voice-script.mjs";
 import { gameQuizLines } from "./quiz-lines.mjs";
 /* this game's own spoken forms, applied before the shared ones: times with a decimal point, a clock time, and hard names */
 const pre = (t) => t
+  .replace(/\b(\d+)\.(\d+)(?= metres)/g, (_, m, d) => words(+m) + " point " + [...d].map((c) => words(+c)).join(" "))   /* 72.71 metres: "seventy-two point seven one" */
   .replace(/\b(\d+):(\d\d)\.(\d)\b/g, (_, m, s, d) => words(+m) + " minutes " + (+s ? words(+s) : "") + " point " + words(+d) + " seconds")
   .replace(/\b(\d+):(\d\d)\b/g, (_, h, m) => words(+h) + " " + words(+m))
   .replace(/\b(\d+)\.(\d)\b/g, (_, a, d) => words(+a) + " point " + words(+d))
@@ -18,6 +19,7 @@ const c = await import(root + "src/content.js");
 const norm = (t) => String(t).replace(/\s+/g, " ").trim(), keys = new Map();
 const add = (t) => { t = norm(t); if (t.length > 3 && !keys.has(t)) keys.set(t, "n-" + createHash("sha1").update(t).digest("hex").slice(0, 8)); };
 c.CHAPTERS.forEach((ch, i) => add(ch.name + ". " + ch.intro + (i === 0 && c.GAME?.fiction ? " " + c.GAME.fiction : "")));
+if (c.CARDS?.end) add(c.CARDS.end.title + ". " + c.CARDS.end.lines.join(" "));   /* the last card (its title, a full stop, then its paragraphs) */
 for (const lk of Object.values(c.LOOKS)) for (const l of [...(lk.say || []), ...(lk.lines || [])]) add(l);
 for (const f of Object.values(c.FILMS)) for (const sh of f.shots) for (const l of sh.say || []) add(l);
 for (const t of await gameQuizLines("helsinki-1952")) add(t);   /* the quiz's own questions and replies (the shared "Correct." and score lines come from tools/audio/shared-voice) */

@@ -6,7 +6,7 @@
    The crowd is two instanced meshes (bodies and heads) so five thousand people cost two draws. x east, z south, y up. People walk the south straight of the track,
    x -34..34, z 11.8..18.3, in front of the main stand. */
 import * as THREE from 'three';
-import { groundTex } from '../../../engine/ground.js';
+import { groundTex, groundShape } from '../../../engine/ground.js';
 import { createFireworks } from '../../../engine/fireworks.js';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { jamaicaFlag, unionJackFlag, buntingStrip, solid } from './details.js';
@@ -29,9 +29,9 @@ export function buildStadium(root) {
   /* the ground outside is dark packed earth; the track is red cinder; the field is cut grass with its white lines */
   const out = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), mat(0x3a3a38, 1, { map: groundTex('gravel', [60, 40], [96, 94, 88]) })); out.rotation.x = -Math.PI / 2; out.position.y = -0.02; g.add(out);
   const cinder = mat(0xffffff, 1, { map: groundTex('dirt', [14, 6], [168, 84, 64], { ruts: false }) });
-  g.add(flatShape(stadiumShape(HX, RO), stadiumShape(HX, RI), cinder, 0.01));
+  g.add(groundShape(stadiumShape(HX, RO), stadiumShape(HX, RI), cinder, 0.01));   /* groundShape: the texture repeat means tiles across the shape, not per metre (engine/ground.js; the old flatShape blurred both grounds to one flat colour) */
   const grass = mat(0xffffff, 1, { map: groundTex('lawn', [16, 6], [74, 132, 66]) });
-  g.add(flatShape(stadiumShape(HX, RI), null, grass, 0.012));
+  g.add(groundShape(stadiumShape(HX, RI), null, grass, 0.012));
   for (const r of [12.6, 14.2, 15.8, 17.4]) { const ln = flatShape(stadiumShape(HX, r + 0.05), stadiumShape(HX, r - 0.05), mat(0xf2ede0, 1), 0.016); g.add(ln); }   /* the lane lines */
   { const white = mat(0xf2ede0, 1); box(52, 0.01, 0.12, 0, 0.018, 0, white); box(0.12, 0.01, 22, 0, 0.018, 0, white); box(0.12, 0.01, 22, -26, 0.018, 0, white); box(0.12, 0.01, 22, 26, 0.018, 0, white); }
   /* the stands: a stepped concrete bank for each side, with rows of seats (the crowd sits on them) */

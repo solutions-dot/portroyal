@@ -22,15 +22,15 @@
   "stem": "c-f33a3b0e"
  },
  {
-  "key": "Mr Bennett|Our island is small. Our runners are not.",
+  "key": "Mr Bennett|Eyes on the tape, not on your feet.",
   "who": "Mr Bennett",
-  "text": "Our island is small. Our runners are not.",
-  "spoken": "Our island is small. Our runners are not.",
+  "text": "Eyes on the tape, not on your feet.",
+  "spoken": "Eyes on the tape, not on your feet.",
   "voice": "446ff704-529c-4aea-893d-5c8990a6bc14",
   "voiceName": "Jr cat",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-362865eb"
+  "stem": "c-33a063c3"
  },
  {
   "key": "Mr Bennett|Go and see the start line. Look closely.",
@@ -262,6 +262,50 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-c4baf5a1"
+ },
+ {
+  "key": "Aarne|I got a ticket! Seventy thousand people, and one is me.",
+  "who": "Aarne",
+  "text": "I got a ticket! Seventy thousand people, and one is me.",
+  "spoken": "I got a ticket! Seventy thousand people, and one is me.",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "stem": "c-1f2878e8"
+ },
+ {
+  "key": "Aarne|High up. Wave, and I will wave back.",
+  "who": "Aarne",
+  "text": "High up. Wave, and I will wave back.",
+  "spoken": "High up. Wave, and I will wave back.",
+  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
+  "voiceName": "Corey",
+  "emotion": "happy",
+  "speed": 1,
+  "stem": "c-7d0769bf"
+ },
+ {
+  "key": "Mr Pryce|The last race. Stay close to the track.",
+  "who": "Mr Pryce",
+  "text": "The last race. Stay close to the track.",
+  "spoken": "The last race. Stay close to the track.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-c6f6abdb"
+ },
+ {
+  "key": "Mr Pryce|Carry it carefully. Then look up at the tower.",
+  "who": "Mr Pryce",
+  "text": "Carry it carefully. Then look up at the tower.",
+  "spoken": "Carry it carefully. Then look up at the tower.",
+  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
+  "voiceName": "Jimmy Cliff",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-a5153fbc"
  },
  {
   "key": "Jada|It is Champs! The whole island is here.",
