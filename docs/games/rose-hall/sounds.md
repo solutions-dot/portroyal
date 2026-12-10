@@ -71,3 +71,6 @@ Places: **house** (the great house at night, chapters 1 and 2), **estate** (the 
 - Archive birds: the archive is indoors and still carries `bird: 0.03`.
 
 Needs an engine change: a `steps` cue that follows the place's floor (`step_stone`, `step_gravel`).
+
+## Automatic doors (10 December 2026)
+No door here opens by itself (`autoDoor`, `engine/door.js`): the hall, church and archive doors are in the wall of a closed room with nothing built behind them, so a swing would show a void. Door sounds stay on the church film cue `door`.

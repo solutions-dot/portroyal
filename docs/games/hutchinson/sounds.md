@@ -90,3 +90,6 @@ Places: **road** (Dr Hutton's pen, chapters 1 and 2), **castle** (Edinburgh Cast
 - The warrant film's flock of birds is still silent (`birds` cue is a long bed, not a takeoff).
 
 Needs an engine change: a placed `fire_loop` (a loop at a position, fading with distance), and a short `creak`/`shutter` cue word so films need not use `door` for a shutter.
+
+## Automatic doors (10 December 2026)
+No door here opens by itself (`autoDoor`, `engine/door.js`): every `makeDoor` door is in the wall of a closed room or building with nothing built behind it, so a swing would show a void. The film-driven doors (`swingDoor`) keep their cue `door` sound.
