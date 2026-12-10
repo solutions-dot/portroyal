@@ -205,8 +205,8 @@ export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true,
     const roof = k.box(104, 0.5, 13, 0, 9.5, off + 6.3, white), flags = [];
     for (let i = -4; i <= 4; i++) { k.box(0.5, 9.5, 0.5, i * 11, 4.75, off + 12 * 0.46 * 0 + 11 * 0.95 + 1.2 + 0.2, white); }   /* columns behind the stand hold the roof */
     for (let i = -4; i <= 4; i++) { const f = flagCloth(i % 2 ? '#1f4a8a' : '#c8302f', '#f4f1ea', 1.6); const p = pole(g, i * 11, off + 3, 6, f); p.position.y += 0; f.position.y += 0; flags.push(f); }
-    { const tb = new THREE.Group(); tb.position.set(-27.2, 0, 9.5); g.add(tb); k.box(1.2, 0.06, 0.7, 0, 0.9, 0, solid(0x7a5a3a), tb); for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) k.box(0.06, 0.9, 0.06, dx, 0.45, dz, solid(0x5a4228), tb);
-      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 10), solid(0xd8a830, 0.4, { metalness: 0.5 })); bt.rotation.z = Math.PI / 2; bt.position.set(0, 0.97, 0); tb.add(bt); k.wall(-27.9, 9.1, -26.5, 9.9); }   /* a table and the baton; the real baton is still to be found */
+    { const tb = new THREE.Group(); tb.position.set(-27.2, 0, 3.2); g.add(tb); k.box(1.2, 0.06, 0.7, 0, 0.9, 0, solid(0x7a5a3a), tb); for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) k.box(0.06, 0.9, 0.06, dx, 0.45, dz, solid(0x5a4228), tb);
+      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 10), solid(0xd8a830, 0.4, { metalness: 0.5 })); bt.rotation.z = Math.PI / 2; bt.position.set(0, 0.97, 0); tb.add(bt); k.wall(-27.9, 2.8, -26.5, 3.6); }   /* a table and the baton; the real baton is still to be found */
     return { flags };
   } });
 

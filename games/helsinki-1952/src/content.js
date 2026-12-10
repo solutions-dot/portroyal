@@ -174,15 +174,15 @@ export const FILMS = {
     { view: { fov: 36 }, cam: { lead: [-5, -3], in: 2, h: 1.1 }, pack: [0, 1], say: [], run: [0.5, 0.75] },
     { view: { fov: 40 }, cam: { lead: [7, 3], in: 2, h: 1.0 }, pack: [0, 1], say: ['Lloyd breaks the tape. The school roars.', 'A small island, a long way to go.'], run: [0.75, 1], sound: 'cheer' } ] },
   illinois: { place: 'illinois', next: 31, secs: 14, open: 'wind', foot: 'step_dirt', title: 'Illinois', page: 'illinois', shots: [
-    { view: { p: [0, 12, 40], look: [0, 4, -26], fov: 52 }, say: ['Illinois. Herb McKenley trains at the university under Coach Leo Johnson.'], run: [0, 0] },
+    { view: { p: [-9, 2.6, 7.5], look: [6, 4.2, -15], fov: 54 }, say: ['Illinois. Herb McKenley trains at the university under Coach Leo Johnson.'], run: [0, 0] },
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 4, h: 1.2 }, pack: [0, 1, 2], say: ['He is the NCAA champion in the 220 and the 440 yards in 1946 and 1947.'], run: [0, 0.6], fx: [[0.3, 'clink', { vol: 0.5 }]] },
     { view: { fov: 36 }, cam: { lead: [8, 4], in: 4, h: 1.3 }, pack: [0, 1, 2], say: [], run: [0.6, 1] } ] },
   fresno: { place: 'fresno', next: 32, secs: 14, open: 'wind', foot: 'step_dirt', title: 'Fresno', page: 'fresno', shots: [
-    { view: { p: [0, 10, 40], look: [0, 3, -26], fov: 52 }, say: ['Fresno, California. Leslie Laing runs for Fresno State.'], run: [0, 0] },
+    { view: { p: [-9, 2.6, 7.5], look: [6, 4.2, -15], fov: 54 }, say: ['Fresno, California. Leslie Laing runs for Fresno State.'], run: [0, 0] },
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 4, h: 1.2 }, pack: [0, 1, 2], say: ['Four runners, four different grounds, one baton still to come.'], run: [0, 0.6] },
     { view: { fov: 36 }, cam: { lead: [8, 4], in: 4, h: 1.3 }, pack: [0, 1, 2], say: [], run: [0.6, 1] } ] },
   eskilstuna: { place: 'eskilstuna', next: 33, secs: 14, open: 'wind', foot: 'step_gravel', title: 'Eskilstuna', page: 'eskilstuna', shots: [
-    { view: { p: [0, 9, 38], look: [0, 3, -22], fov: 52 }, say: ['Eskilstuna, Sweden, 22 August 1950.'], run: [0, 0] },
+    { view: { p: [-9, 2.6, 7.5], look: [6, 4.2, -15], fov: 54 }, say: ['Eskilstuna, Sweden, 22 August 1950.'], run: [0, 0] },
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 4, h: 1.2 }, pack: [0], say: ['George Rhoden runs the 400 metres in 45.8 seconds. It is a world record.'], run: [0, 0.6], fx: [[0.3, 'clink', { vol: 0.4 }]] },
     { view: { fov: 36 }, cam: { lead: [8, 4], in: 4, h: 1.3 }, pack: [0], say: [], run: [0.6, 1], fx: [[1.5, 'crowd', { vol: 0.9 }]] } ] },
   e1948a: { place: 'wembley', next: 25, secs: 30, open: 'cheer', foot: 'step_gravel', title: 'The 400 metres final', shots: [
