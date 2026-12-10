@@ -887,7 +887,7 @@ const BED_SCALE = 0.65; let auNext = 0, gullAt = 2, crackAt = 0, chirpAt = 0, mu
 function audioTick(t) { if (!AU.ctx || !state.started || t < auNext) return; auNext = t + 0.1;
   const p = state.place, shaking = Q.on && ['tremor', 'main', 'swallow'].includes(Q.phase), swell = 0.72 + 0.28 * Math.sin(t * 0.55) + 0.1 * Math.sin(t * 1.7);
   let sea = 0, surf = 0, wind = 0, crowd = 0, room = 0, gulls = false, fire = false, birds = false;
-  if (p === 'out') { const k = Math.max(0, Math.min(1, (state.x + 5) / (SHORE + 10))); sea = (0.1 + 0.2 * k) * swell; surf = 0.04 * k * swell; wind = Q.ruin ? 0.1 : 0.05; gulls = !Q.ruin && state.x > -2; if (NS.ready && !Q.on && state.z > 11) crowd = 0.2 * Math.max(0, Math.min(1, (state.x - 2) / 8)); }
+  if (p === 'out') { const k = Math.max(0, Math.min(1, (state.x + 5) / (SHORE + 10))); sea = (0.1 + 0.2 * k) * swell; surf = 0.04 * k * swell; wind = Q.ruin ? 0.1 : 0.05; gulls = !Q.ruin && state.x > -2; if (NS.ready && !Q.on && state.z > 11) crowd = 0.1 * Math.max(0, Math.min(1, (state.x - 2) / 8))   /* only a few people in the market street (owner, 10 December 2026): a low murmur, not a crowd */; }
   else if (p === 'in') { crowd = 0.3; fire = true; sea = 0.03; }
   else if (p === 'ware') { room = 0.14; sea = 0.16 * swell; gulls = true; }
   else if (p === 'sea') { sea = 0.3 * swell; surf = 0.08 * swell; wind = 0.12; }   /* 22 November 2026: the sea was 0.8 here and 0.7 at the shore, about twice the shared range (engine/audio.js BED_RANGE); now 0.3 at most (0.33 at the top of the swell), still the loudest bed in the game */
@@ -895,7 +895,6 @@ function audioTick(t) { if (!AU.ctx || !state.started || t < auNext) return; auN
   else if (p === 'yard') { wind = 0.09; sea = 0.08 * swell; birds = true; }
   if (shaking) { sea *= 0.4; surf = 0; crowd = 0; gulls = birds = false; }
   if (!$('card').hidden && $('ctitle').textContent === 'The End') { sea = surf = wind = room = crowd = 0; gulls = birds = fire = false; }   /* the closing screen is quiet (owner, 6 December 2026) */
-  AU.crowdKind = p === 'out' && NS.ready && state.z > 11 ? 'crowd_market' : null;   /* the market street hums as a marketplace, not a plain crowd (engine/audio.js crowdKind) */
   sea *= BED_SCALE; surf *= BED_SCALE; wind *= BED_SCALE; room *= BED_SCALE; crowd *= BED_SCALE;   /* the beds were too loud (owner, 6 December 2026): the game's own scale, as engine/audio.js allows */
   if (!$('dialogue').hidden) { const d = BED_RANGE.duck; sea *= d; surf *= d; wind *= d; room *= d; crowd *= d; }   /* every bed a little lower while someone talks */
   setG(AU.ch.sea, sea); setG(AU.ch.surf, surf); setG(AU.ch.wind, wind); setG(AU.ch.room, room);

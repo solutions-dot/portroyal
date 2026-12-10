@@ -17,7 +17,7 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | By the pier | ships' timbers creaking | kit | `ship_creak` | `shipCreak()` `main.js:905`, only for x within 9 m of the shore |
 | Main street | a hammer on timber, now and then | kit | `hammer` | `hammer()` `main.js:906` (2 to 4 blows) |
 | New street, market (Grace's stall, Jews Street) | market crowd | engine | `crowd_walla` under a code-made crowd bed | `main.js:891` crowd bed when z > 11 |
-| New street, market | a marketplace, not just a crowd | NOT WIRED (engine) | `crowd_market` | needs an engine change: the crowd bed is always `crowd_walla` (`engine/audio.js:144`) |
+| New street, market | a marketplace, not just a crowd | engine | low `crowd_walla` under a code-made bed | owner, 10 December 2026: the market street holds only four or five people, so a market-crowd recording would be wrong; the bed is a low murmur (0.1) |
 | Main street and new street, the soldier, the constable, Mendes, Peter, Kofi walking | their footsteps on stone and sand | NOT WIRED (engine) | `step_stone`, `step_sand` | needs an engine change: this game's people walk in `STROLL`, not `crowd-steps.js` |
 | Go into the tavern, back to the street | a door opening and shutting | kit | `door_open`, `door_close` | `sfx('door_open')` and `door_close` in the two exit actions, `main.js:806`, `807` |
 | Warehouse door, arriving and leaving | a door | kit | `door_open`, `door_close` | `beginWare` `main.js:1318`, `leaveWare` `main.js:1323` |
