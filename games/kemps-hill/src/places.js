@@ -4,6 +4,7 @@ import { windHang } from "../../../engine/rope-wind.js";
 import { flutter } from "../../../engine/cloth-wind.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
+import { shutterWindow } from "../../../engine/house-detail.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic, cv } from "./gfx.js";
 import { tree, palm, bush, mule, cart, barrel, scatter, surveyPole, sack, crate, marketBasket, banana, hamper, bucket, yamBasket, bananaBunch, } from "./period-props.js";
 import * as P from "./props.js";
@@ -13,7 +14,9 @@ import { TASKS } from "./steps.js";
 import { flock as roostFlock, fireflies } from "../../../engine/life.js";   /* birds going to roost, fireflies over the grass at dusk */
 import { blaze } from "../../../engine/blaze.js";
 import { hen } from "../../../engine/animals.js";
-import { dugOut } from "../../../engine/boats.js";
+import { dugOut, waterRing } from "../../../engine/boats.js";
+import { cannon as cannon_ } from "../../../engine/cannon.js";
+import { holdShaft } from "../../../engine/oarhands.js";
 import { horse, cow, COATS } from "../../../engine/beasts.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { createSea } from "../../../engine/sea.js";
@@ -191,28 +194,7 @@ const DAY = { top: 0x86b4cc, hor: 0xeadcb8, fog: [0xdcd8c0, 80, 460], sun: [0xff
   GREY = { top: 0x8a96a0, hor: 0xcfc8b4, fog: [0xc4c0b0, 40, 300], sun: [0xe8dcc0, 1.5, 40, 40, -20], hemi: [0xe0dccc, 0x6a6a58, 2.2], ridge: 0x4a5a46, haze: 0xb0aca0 },
   BURN = { top: 0x2a1c28, hor: 0xc8602c, stars: 0.3, fog: [0x4a2c24, 30, 260], sun: [0xff9a50, 1.2, 10, 8, 60], hemi: [0xd89c78, 0x3a2a24, 1.8], fill: 1.9, ridge: 0x1e1814, haze: 0x6a3a2a, glow: 0.9 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-/* a plain stand-in figure far away: a dark coat, a hat and a musket on the shoulder. Only for the look through the loophole and the far columns; real bodies do the close work. */
-function farMen(n = 12, cols = 3) {
-  const g = grp(),
-    coat = solid(0x6c5c42, 1),                                   /* a brown coat like the militia bodies' (tk_militia), light enough to read at a distance */
-    hat = solid(0x2a241c, 1),
-    sock = solid(0xcfc6ae, 1),                                   /* pale stockings */
-    skin = solid(0x8a6a50, 1),
-    gun = solid(0x2a2018, 1);
-  for (let i = 0; i < n; i++) {
-    const m = grp();
-    cyl(0.2, 0.17, 0.75, coat, 0, 1.15, 0, m, 8);
-    cyl(0.13, 0.12, 0.8, sock, 0, 0.4, 0, m, 6);
-    cyl(0.19, 0.2, 0.34, coat, 0, 0.88, 0, m, 8);
-    mesh(new THREE.SphereGeometry(0.12, 8, 6), skin, 0, 1.68, 0, m);
-    cyl(0.17, 0.2, 0.1, hat, 0, 1.8, 0, m, 8);
-    cyl(0.016, 0.016, 1.3, gun, 0.22, 1.3, 0.05, m, 4).rotation.z = 0.15;
-    m.position.set(((i % cols) - (cols - 1) / 2) * 1.3 + ((i * 7) % 3) * 0.12, 0, Math.floor(i / cols) * 1.6);
-    g.add(m);
-  }
-  g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
-  return g;
-}
+const i2 = (x) => (x < 16 ? "tk_man2" : "tk_man3");
 /* A gun going off, for a camera scene: a flash that dies in a third of a second and a drift of grey powder smoke. Nothing flies and nobody is hit (rule 4). shots: [{ t0, at: () => Vector3, size, dir: [x, z] }] */
 function gunFx(Q, shots) {
   const g = grp();
@@ -415,24 +397,23 @@ function yard() {
     /* logwood hedges along the east and west edges of the yard: a living fence of thorny bush */
     plantTrees(Q.group, { kind: "bush", h: 1.9, seed: 9, tint: 0xa8b870, spots: spotsOn(34, [23.5, -20, 25.5, 16], 35, () => true, { h: HY, tries: 4 }).concat(spotsOn(30, [-26.5, -20, -24.5, 16], 36, () => true, { h: HY, tries: 4 })) });
   }
-  /* the brick house: red brick, a shingled hip roof, two windows each side of a plank door (general picture) */
-  const house = S.lowHouse(11, { h: 4.4, d: 7, rgb: [158, 90, 68], brickWall: true, door: 2, seed: 4 });
+  /* the brick house: red brick, a shingled hip roof, three windows and a plank door (general picture). The windows are of the 1690s, as Port Royal's are:
+     leaded casements in an oak frame with a sill, and two board shutters on long strap hinges (engine/house-detail.js shutterWindow), not the later
+     sash and louvres (owner, 9 December 2026: "the window itself needs some polishing.. look at the other games"). */
+  const windows = [], SHUTTER_WOOD = std(T.plank([108, 80, 54], 1, [1, 1]), 0.95);
+  const house = S.lowHouse(11, { h: 4.4, d: 7, rgb: [158, 90, 68], brickWall: true, door: 2, seed: 4, window: (g, x) => {
+    const win = shutterWindow(0.86, 1.36, { open: 0.92, glazing: "casement", wood: SHUTTER_WOOD, frame: W.WM.woodDark });
+    win.position.set(x, 1.95, 0.0);
+    win.traverse((o) => { if (o.isMesh) { o.userData.fixed = true; o.userData.noBatch = true; } });
+    g.add(win);
+    windows.push({ x, win });
+  } });
   add(Q, house, 0, -4);
   wall(Q, 0, -7.5, 11.6, 7.6);
-  /* the shutters of the window at x 4.1: open at first, swung shut in chapter 1 (the look "wall"); a slit is left */
-  const leaf = (x, dir) => {
-    const g = grp();
-    box(0.4, 1.5, 0.045, W.WM.woodDark, dir * 0.2, 0, 0, g);
-    box(0.4, 0.05, 0.05, W.WM.iron, dir * 0.2, 0.3, 0.04, g);
-    box(0.4, 0.05, 0.05, W.WM.iron, dir * 0.2, -0.3, 0.04, g);
-    g.position.set(x, 1.9, -3.93);
-    g.userData.fixed = true;   /* hinged to the wall */
-    g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
-    Q.group.add(g);
-    return g;
-  };
-  const shL = leaf(3.675, 1), shR = leaf(4.575, -1);
-  const shut = (k) => { shL.rotation.y = -Math.PI * 0.5 * 0.96 * (1 - k); shR.rotation.y = Math.PI * 0.5 * 0.96 * (1 - k); };
+  /* the window at x 4.1: its shutters stand open at first and swing shut in chapter 1 (the look "wall"), leaving a slit between them, like a gap for a gun */
+  const look = windows.find((w) => Math.abs(w.x - 4.125) < 0.2)?.win;
+  for (const l of look?.userData.leaves || []) l.scale.x = 0.9;   /* each leaf a little narrower, so shut they leave a slit between them, as the look says */
+  const shut = (k) => look?.userData.swing(0.92 * (1 - k));
   shut(0);
   Q.reveal.wall = (seen) => { shut(span(K(seen), 0.1, 0.85)); };
   /* the look through the loophole: a dark board close in front of the lens with a slit cut in it */
@@ -448,16 +429,21 @@ function yard() {
   mask.renderOrder = 5;
   mask.userData.noBatch = true;
   mask.userData.noAudit = true;
-  const column = farMen(12, 4);
-  column.position.set(ROAD_X - 6, 0, 44);
-  column.rotation.y = Math.PI;
-  column.visible = false;
-  Q.group.add(column);
+  /* the French on the road, seen through the slit: real bodies in the French coat, three abreast in rows, marching up the road toward the house on the look's own clock
+     (cast + film, driven from the look's k as Nanny's column is driven by its head position). They are hidden before and after the look. */
+  const LOOP_ACT = 10.4;
+  cast(Q, "loophole", [53, 53], Array.from({ length: 12 }, (_, i) => {
+    const x = 8.0 + ((i % 3) - 1) * 1.25, row = Math.floor(i / 3), z0 = 36 - row * 2.0, z1 = z0 - 17;
+    return { look: "kh_french", held: "musket:french", keys: [[0, x, z0, "RifleWalk"], [LOOP_ACT, x, z1, "RifleWalk"], [LOOP_ACT + 0.3, x, z1, "RifleWalk", "x"]] };
+  }));
+  film(Q, "loophole");
+  let loopOn = false;
+  Q.tickers.push(() => { if (!loopOn) for (const n of Q.extras || []) if (n.film === "loophole" && n.m) n.m.visible = false; });
   Q.reveal.loophole = (seen) => {
     const k = K(seen);
     mask.visible = k > 0.02 && k < 0.98;
-    column.visible = mask.visible;
-    column.position.set(ROAD_X - 8 + k * 2, HY(ROAD_X - 8, 46 - k * 30), 46 - k * 30);   /* they come near enough to see their coats and muskets */
+    loopOn = k > 0.02 && k < 0.98;
+    Q.films.loophole(loopOn ? k * LOOP_ACT : LOOP_ACT + 5);
   };
   /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
      slides away. No name is written: no list from Mr Hubbard's land is known (docs/games/kemps-hill/looks.md). */
@@ -465,22 +451,40 @@ function yard() {
     const dk = grp(), wd = std(T.plank([84, 60, 40], 3, [1, 1]), 0.9);
     for (const sx of [-0.48, 0.48]) for (const sz of [-0.3, 0.3]) box(0.07, 0.88, 0.07, wd, sx, 0.44, sz, dk);
     box(1.1, 0.06, 0.7, wd, 0, 0.91, 0, dk);
-    const pageTex = cv(512, 360, (x, W, H) => {
-      x.fillStyle = "#e6dcc0"; x.fillRect(0, 0, W, H);
-      x.strokeStyle = "rgba(60,40,20,0.9)"; x.lineWidth = 3; x.lineCap = "round";
-      for (let i = 0; i < 9; i++) {
-        const y = 36 + i * 36;
-        if (i === 3 || i === 6) continue;                                   /* a gap where a name was */
-        const len = 150 + ((i * 53) % 90);
-        x.beginPath(); x.moveTo(40, y); x.bezierCurveTo(40 + len * 0.3, y - 8, 40 + len * 0.6, y + 8, 40 + len, y); x.stroke();
-        for (let n = 0; n < 1 + (i % 3); n++) { x.beginPath(); x.moveTo(420 + n * 16, y - 10); x.lineTo(424 + n * 16, y + 8); x.stroke(); }   /* a number, as strokes */
-        if (i === 1 || i === 4 || i === 7) { x.strokeStyle = "rgba(90,30,20,0.85)"; x.beginPath(); x.moveTo(30, y + 2); x.lineTo(40 + len + 20, y - 2); x.stroke(); x.strokeStyle = "rgba(60,40,20,0.9)"; }
+    /* a ledger page: aged paper, a ruled margin, rows of joined handwriting that cannot be read (no name from Mr Hubbard's land is known, so none is written), a tally
+       column where each person is a stroke, some rows struck through, some left as gaps (owner, 9 December 2026: "the list needs fixing") */
+    const pageTex = cv(768, 540, (x, W, H) => {
+      x.fillStyle = "#e4d6b4"; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(${150 + (i * 7) % 40},${120 + (i * 11) % 30},70,${0.025 + (i % 4) * 0.008})`; x.beginPath(); x.arc((i * 137) % W, (i * 71) % H, 6 + (i % 5) * 4, 0, 6.3); x.fill(); }   /* foxing and stains */
+      x.strokeStyle = "rgba(120,80,60,0.45)"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(64, 0); x.lineTo(64, H); x.moveTo(560, 0); x.lineTo(560, H); x.stroke();                 /* the margin and the tally column */
+      for (let i = 0; i < 12; i++) { x.beginPath(); x.moveTo(0, 62 + i * 38); x.lineTo(W, 62 + i * 38); x.stroke(); }  /* ruled lines */
+      let sd = 7; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      x.lineCap = "round"; x.lineJoin = "round";
+      x.strokeStyle = "rgba(48,32,20,0.9)"; x.lineWidth = 2.6;
+      x.beginPath(); x.moveTo(100, 34); x.bezierCurveTo(160, 18, 220, 46, 300, 30); x.stroke();                           /* a heading, as unreadable as the rest */
+      for (let r = 0; r < 11; r++) {
+        const y = 62 + r * 38 - 6;
+        if (r === 4 || r === 8) continue;                                                                                 /* a gap where a name was */
+        let px = 84;
+        for (let w = 0; w < 2 + (r % 2); w++) {                                                                           /* words of joined strokes: loops, up and down strokes */
+          x.beginPath(); x.moveTo(px, y);
+          const n = 4 + Math.floor(rn() * 5);
+          for (let c = 0; c < n; c++) { const dx = 7 + rn() * 9, up = rn() < 0.25 ? 20 : 8; x.quadraticCurveTo(px + dx * 0.5, y - up - rn() * 8, px + dx, y - 1 + rn() * 4); x.quadraticCurveTo(px + dx * 1.1, y + 4 + rn() * 6, px + dx * 1.5, y + rn() * 2 - 1); px += dx * 1.4; }
+          x.stroke(); px += 22;
+        }
+        const tal = 1 + ((r * 5) % 7);                                                                                    /* tally strokes in fives */
+        for (let n = 0; n < tal; n++) { const gx = 580 + (n % 5) * 14 + Math.floor(n / 5) * 78; x.beginPath(); x.moveTo(gx, y - 14); x.lineTo(gx + 3, y + 4); x.stroke(); }
+        if (tal >= 5) { x.beginPath(); x.moveTo(574, y - 4); x.lineTo(640, y - 8); x.stroke(); }
+        if (r === 1 || r === 6 || r === 9) { x.strokeStyle = "rgba(110,30,22,0.9)"; x.lineWidth = 3.2; x.beginPath(); x.moveTo(78, y - 4); x.lineTo(px + 4, y - 7); x.stroke(); x.strokeStyle = "rgba(48,32,20,0.9)"; x.lineWidth = 2.6; }   /* struck through */
       }
     });
-    const pg = plane(0.62, 0.44, std(pageTex, 1)); pg.rotation.x = -Math.PI / 2; pg.position.set(0, 0.945, 0); pg.userData.rests = true; dk.add(pg);
+    const pg = plane(0.62, 0.436, std(pageTex, 1)); pg.rotation.x = -Math.PI / 2; pg.position.set(0, 0.945, 0); pg.userData.rests = true; dk.add(pg);
     const cover = plane(0.66, 0.48, std(cv(64, 64, (x, W, H) => { x.fillStyle = "#6a3b2a"; x.fillRect(0, 0, W, H); }), 1));
     cover.rotation.x = -Math.PI / 2; cover.position.set(0, 0.95, 0); cover.userData.rests = true; cover.userData.noBatch = true; dk.add(cover);   /* it slides away and hides, so it must not be merged into the static batch */
-    const ink = cyl(0.03, 0.034, 0.05, solid(0x1c1812, 0.5), 0.42, 0.965, 0.22, dk, 10); ink.userData.rests = true;
+    const ink = cyl(0.03, 0.034, 0.05, solid(0x1c1812, 0.5), 0.43, 0.965, 0.06, dk, 10); ink.userData.rests = true;
+    const quill = cyl(0.004, 0.003, 0.3, solid(0xe8e0cc, 0.8), 0.36, 0.936, 0.1, dk, 5); quill.rotation.z = Math.PI / 2; quill.rotation.y = 0.5; quill.userData.rests = true;   /* a quill laid on the desk, its tip resting on the wood */
+    const holder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.035, 0), solid(0x7a6e5c, 1)); holder.scale.set(1, 0.55, 0.8); holder.position.set(-0.27, 0.967, -0.15); holder.userData.rests = true; dk.add(holder);   /* a stone on the page's corner */
     solid1(Q, dk, -1.0, -3.45, 1.1, 0.7);
     Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.15, 0.85); cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
   }
@@ -528,6 +532,16 @@ function yard() {
   burnGlow.userData.noBatch = true;
   town.visible = burn.visible = false;
   Q.group.add(town, burnGlow);
+  /* Carlisle burning: a fire on each roof and two more columns of smoke, so the picture is the narration (owner, 9 December 2026: "nothing seen that matches the narration") */
+  const townFires = [];
+  for (let i = 0; i < 7; i++) { const x = 14 - 12 + i * 7, z = 96 + (i % 2) * 0.4, f = hearthFire({ s: 2.6 }); f.position.set(x, HY(x, z) + 3.1, z); f.visible = false; f.userData.noBatch = true; f.userData.noAudit = true; Q.group.add(f); townFires.push(f); }
+  const burn2 = [-1, 1].map((sx) => { const m = add(Q, dyn(S.smoke(10, { rise: 22, spread: 6, size: 8, tint: 0x2c241f, opacity: 0.55 })), 14 + sx * 14, 96, HY(14 + sx * 14, 96) + 2); m.visible = false; Q.tickers.push((t) => m.userData.tick(t)); return m; });
+  const setTown = (on) => { town.visible = burn.visible = on; townFires.forEach((f) => (f.visible = on)); burn2.forEach((m) => (m.visible = on)); };
+  /* the French go back to their ships: a column in the French coat walks away down the road, south, while the town burns */
+  cast(Q, "burns", [59, 60], Array.from({ length: 10 }, (_, i) => {
+    const x = ROAD_X + ((i % 3) - 1) * 1.3, row = Math.floor(i / 3), z0 = 34 - row * 2.2;
+    return { look: "kh_french", held: "musket:french", keys: [[0, x, z0, "RifleWalk"], [30, x, z0 + 48, "RifleWalk"], [30.3, x, z0 + 48, "RifleWalk", "x"]] };
+  }));
   Q.tickers.push((t) => burn.userData.tick(t));
   /* people */
   person(Q, "jack", "jack", 14.0, 9.4, face(14, 9.4, 10, 6), watch([10, 6], "IdleM"));
@@ -546,43 +560,43 @@ function yard() {
   /* the men in the house and at its corners (chapter 5, before the French come) */
   for (const [x, z, ry, look] of [[6.6, -3.0, 1.2, "tk_man2"], [-6.4, -3.0, -1.2, "tk_man3"], [-3.8, -2.6, 0.2, "tk_man2"]]) crowd(Q, look, x, z, ry, { ...stillWatch([x + Math.sin(ry) * 4, z + Math.cos(ry) * 4], "RifleIdle"), held: "musket" }, { when: [50, 53] });
   /* camera scene "attack": the French come up the road from the south (+z), the house fires, the detachment from the bay comes in from the east */
-  const fr = (i, t0, x0, z0, plan) => ({ look: "tk_militia", held: "musket:french", keys: [[t0 - 0.1, x0, z0, "RifleWalk", "x"], [t0, x0, z0, "RifleWalk"], ...plan] });
+  const fr = (i, t0, x0, z0, plan) => ({ look: "kh_french", held: "musket:french", keys: [[t0 - 0.1, x0, z0, "RifleWalk", "x"], [t0, x0, z0, "RifleWalk"], ...plan] });
   const F = [];
   for (let i = 0; i < 10; i++) {
     const side = ROAD_X + ((i % 3) - 1) * 1.4, row = Math.floor(i / 3);
-    const z0 = 30 + row * 2.4, zStop = 8 + row * 1.1, x1 = 10 - (i % 3) * 0.8;
+    const z0 = 30 + row * 2.4, zStop = 8 + row * 1.1, x1 = 7.6 - (i % 3) * 0.8;
     const plan = [[10 + i * 0.1, side, zStop, "RifleWalk"], [13 + i * 0.2, side, zStop, "FireStand", 0, Math.PI]];
     if (i === 2) plan.push([14, x1, zStop, "RifleWalk"], [16, x1 + 0.5, zStop - 3, "RifleWalk", "fall"]);
     else if (i === 5) plan.push([15, side - 3, zStop - 2, "RifleWalk"], [17.5, side - 3.4, zStop - 3, "RifleWalk", "fall"]);
     else if (i === 7) plan.push([17, side - 4, zStop - 4, "RifleWalk"], [19.5, side - 4, zStop - 5, "RifleWalk", "fall"]);
     else if (i === 9) plan.push([16, side - 2, zStop, "RifleWalk"], [18.5, side - 3, zStop - 4, "RifleWalk", "fall"]);
-    else plan.push([19 + i * 0.2, side, zStop, "FireStand", 0, Math.PI], [27 + (i % 3) * 0.6, side, zStop + 2, "RifleWalk"], [33, side, 26, "Run"], [34, side, 30, "Run", "x"]);
+    else plan.push([19 + i * 0.2, side, zStop, "FireStand", 0, Math.PI], [26.2 + (i % 3) * 0.3, side, zStop, "FireStand", 0, -Math.PI / 2], [27.4 + (i % 3) * 0.4, side, zStop + 1.6, "RifleWalk"], [31.5, side, zStop + 12, "RifleWalk"], [34, side, 40, "Run"], [34.5, side, 42, "Run", "x"]);   /* the detachment fires from the east, the French turn, walk, then run south down the road */
     F.push(fr(i, 0 + i * 0.3, side, z0, plan));
   }
+  /* the detachment from the bay: six men run in from the east at 21, halt on the east side of the road at 26 and fire into the French flank (t 26.5 to 29), then the French turn */
   const det = [];
-  for (let i = 0; i < 6; i++) det.push({ look: i % 2 ? "tk_man2" : "tk_man3", held: "musket", keys: [[21.5, 40, 4 + i * 1.1, "Run", "x"], [22 + i * 0.2, 36, 4 + i * 1.1, "Run"], [28 + i * 0.2, 20, 2 + i * 1.0, "Run"], [31, 19, 2 + i * 1.0, "RifleIdle", 0, -Math.PI / 2]] });
+  for (let i = 0; i < 6; i++) { const z = 3.5 + i * 1.3, xs = 24.4 + (i % 2) * 0.9;
+    det.push({ look: i % 2 ? "tk_man2" : "tk_man3", held: "musket", keys: [[20.9, 46, z, "Run", "x"], [21.2, 46, z, "Run"], [26, xs, z, "Run"], [26.3 + i * 0.1, xs, z, "FireStand", 0, -Math.PI / 2], [31, xs, z, "RifleIdle", 0, -Math.PI / 2], [36, xs - 3, z, "RifleWalk"]] }); }
   cast(Q, "attack", [55, 55], [...F, ...det]);
   const shots = [];
   for (let i = 0; i < 6; i++) shots.push({ t0: 12.2 + i * 0.55, at: () => new THREE.Vector3(-4.2 + i * 1.6, 1.6, -3.3), size: 0.7, dir: [0, 1] });   /* windows on the front */
   for (let i = 0; i < 5; i++) shots.push({ t0: 13.5 + i * 0.9, at: () => new THREE.Vector3(ROAD_X - 1.6 + (i % 3) * 1.4, 1.4, 7.2), size: 0.7, dir: [-0.6, -1] });   /* the French on the road */
   for (let i = 0; i < 5; i++) shots.push({ t0: 19 + i * 0.5, at: () => new THREE.Vector3(-4 + i * 2, 1.6, -3.3), size: 0.7, dir: [0, 1] });
+  for (let i = 0; i < 6; i++) shots.push({ t0: 26.6 + i * 0.2, at: () => new THREE.Vector3(23.6 + (i % 2) * 0.9, 1.4, 3.5 + i * 1.3), size: 0.7, dir: [-1, 0] });   /* the detachment's volley */
+  for (let i = 0; i < 4; i++) shots.push({ t0: 28.2 + i * 0.5, at: () => new THREE.Vector3(24 + (i % 2) * 0.9, 1.4, 4.5 + i * 1.8), size: 0.7, dir: [-1, 0] });
   const fx = gunFx(Q, shots);
   film(Q, "attack", (t) => fx(t));
   /* camera scene "ambush": a dark road, men lying in the cane, far fires of the French camp; no one moves but the cane */
   const camp = [0, 1, 2].map((i) => { const f = hearthFire({ s: 1.4 }); f.position.set(ROAD_X - 6 + i * 6, HY(ROAD_X - 6 + i * 6, 52 + i * 5) + 0.1, 52 + i * 5); f.visible = false; f.userData.noBatch = true; Q.group.add(f); return f; });
-  const ambushMen = farMen(8, 4);
-  ambushMen.position.set(ROAD_X - 5, HY(ROAD_X - 5, 44), 44);
-  ambushMen.visible = false;
-  Q.group.add(ambushMen);
-  film(Q, "ambush", (t) => {
-    camp.forEach((f) => (f.visible = t >= 0));
-    ambushMen.visible = t >= 0 && t < 19;
-    ambushMen.position.z = 44 - clamp(t / 18) * 4;
-    ambushMen.position.y = HY(ambushMen.position.x, ambushMen.position.z);
-  });
+  /* real bodies: six men lie in the cane on both sides of the road, still, and four French sentries stand by their fires far down it (the first build used flat stand-ins that walked) */
+  cast(Q, "ambush", [57, 58], [
+    ...[[12.9, 3.0], [13.3, 6.4], [12.7, 9.8], [19.1, 4.2], [19.5, 7.6], [19.0, 11.0]].map(([x, z]) => ({ look: i2(x), keys: [[0, x, z, "IdleM", "lie", x < ROAD_X ? Math.PI / 2 : -Math.PI / 2]] })),
+    ...[[12.4, 50], [18.0, 55], [20.4, 58.5], [14.6, 53]].map(([x, z]) => ({ look: "kh_french", held: "musket:french", keys: [[0, x, z, "RifleIdle", 0, Math.PI]] })),
+  ]);
+  film(Q, "ambush", (t) => { camp.forEach((f) => (f.visible = t >= 0)); });
   /* camera scene "burns": the town of Carlisle burning far to the south, the glow on the yard */
   film(Q, "burns", (t) => {
-    town.visible = burn.visible = t >= 0;
+    setTown(t >= 0);
     burnGlow.intensity = t >= 0 ? 9000 * (0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 3.1)) * clamp(t / 3) : 0;
   });
   film(Q, "after");
@@ -593,13 +607,13 @@ function yard() {
     Q.light = burning ? BURN : night ? NIGHT : stage >= 70 && stage <= 71 ? GREY : stage >= 72 ? HAZE : stage >= 50 && stage <= 56 ? HAZE : stage >= 20 ? DAY : DUSK;
     Q.beds = night || burning ? { wind: 0.04, cricket: 0.14, fire: burning ? 0.06 : 0.03 } : { wind: 0.05, bird: 0.1, fire: 0.03 };
     shut(stage >= 15 ? 1 : 0);
-    town.visible = burn.visible = burning;
+    setTown(burning);
     burnGlow.intensity = burning ? 4000 : 0;
     camp.forEach((f) => (f.visible = night));
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
     if (stage <= 17) { placeAt(Q, "jack", 14.0, 9.4, 10, 6); placeAt(Q, "ama", -7.2, 5.2, -9, 4); placeAt(Q, "yaa", -12.6, 6.6, -10, 5); placeAt(Q, "hubbard", 1.8, -2.0, 1.8, 8); }
     else if (stage <= 59) { placeAt(Q, "hubbard", 2.2, -2.0, 2.2, 8); placeAt(Q, "jack", 8.6, 0.4, 6, 4); placeAt(Q, "lloyd", 7.6, -1.6, 2.2, 6); }
-    else { placeAt(Q, "yaa", -9.4, 7.8, -9, 4); placeAt(Q, "hubbard", -1.0, -2.0, -1.0, 6); placeAt(Q, "jack", 12.2, 6, 10, 6); }
+    else { placeAt(Q, "yaa", -9.4, 7.8, -9, 4); placeAt(Q, "hubbard", -3.4, -1.2, -1.0, -3.4); placeAt(Q, "jack", 12.2, 6, 10, 6); }   /* beside the desk, not in front of the page (owner: "why is the guy blocking the page") */
   };
   /* stones lying on the earth, none under a thing that stands on it */
   {
@@ -678,13 +692,15 @@ function shore() {
   };
   landscape(Q.group, { x0: -300, z0: -240, x1: 340, z1: 90, cell: 4, h: HS, color: toneS, map: groundTex("grass", [120, 60], [158, 140, 90]) });
   strip(Q, 300, 3, std(sandTex([90, 2])), 0, 10.5, 0.009);
+  /* the beach down to the sea: sand that follows the ground as it falls to the water (z 10.5 to 15), so the shore is sand, not grass (owner, 9 December 2026) */
+  landscape(Q.group, { x0: -130, z0: 10.2, x1: 150, z1: 15.6, cell: 1.2, h: (x, z) => HS(x, z) + 0.015, color: (x, z) => { const wet = sm(12.4, 13.8, z); return [1 - 0.28 * wet, 0.97 - 0.3 * wet, 0.92 - 0.3 * wet]; }, map: sandTex([70, 2]), name: "beach" });
   createSea(Q.group, { y: SEAY, at: [0, 160], size: 280, edges: [[-120, 15, 120, 15]] });
   const wood = (kind, h, seed, n, area, ok, tint, extra = {}) => plantTrees(Q.group, { kind, h, seed, tint, spots: spotsOn(n, area, seed, (x, z) => ok(x, z) && z < 10 && Math.abs(x - RX) > 6, { h: HS }), ...extra });
   const rim = (x, z) => Math.max(Math.abs(x - 12) - 50, Math.abs(z + 14) - 30) > 0;
   const dryT = 0xc4cf8c;
-  wood("broad", 7.5, 41, 230, [-230, -200, 260, 10], (x, z) => rim(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.44, dryT);
-  wood("broad", 5.2, 42, 150, [-150, -110, 190, 8], rim, 0xd2d896);
-  wood("bush", 1.6, 43, 220, [-100, -60, 120, 9], (x, z) => rim(x, z) || (z < -28 && Math.abs(x - 6) > 6), 0xc8c880);
+  wood("broad", 7.5, 41, 120, [-230, -200, 260, 10], (x, z) => rim(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.44, dryT);
+  wood("broad", 5.2, 42, 75, [-150, -110, 190, 8], rim, 0xd2d896);
+  wood("bush", 1.6, 43, 130, [-100, -60, 120, 9], (x, z) => rim(x, z) || (z < -28 && Math.abs(x - 6) > 6), 0xc8c880);
   wood("cotton", 17, 44, 5, [-120, -150, 150, -40], rim, 0xffffff, { far: 90, cell: 120 });
   /* a green line of trees along the river's banks, north of the ford */
   plantTrees(Q.group, { kind: "broad", h: 6.2, seed: 45, tint: 0xb8cc84, spots: spotsOn(16, [-31, -46, -13, -16], 45, (x) => Math.abs(x - RX) > 4.6, { h: HS }) });
@@ -762,7 +778,7 @@ function shore() {
   boats.visible = false;
   /* the French fleet at anchor off the beach: men-of-war, frigates, a flute and barques longues (ships1694.js) */
   const anchored = grp();
-  const kinds = ["vaisseau", "barque", "fregate", "flute", "barque", "fregate", "barque"], protos = { vaisseau: frenchShip("vaisseau"), fregate: frenchShip("fregate"), flute: frenchShip("flute"), barque: frenchShip("barque") };
+  const kinds = ["vaisseau", "barque", "fregate", "flute", "barque", "fregate", "barque"], protos = { vaisseau: frenchShip("vaisseau", false, true), fregate: frenchShip("fregate"), flute: frenchShip("flute"), barque: frenchShip("barque") };
   [[-58, 142], [-24, 168], [14, 136], [44, 180], [78, 158], [108, 200], [-84, 200]].forEach(([x, z], i) => {
     const sh = protos[kinds[i]].clone();
     sh.position.set(x, SEAY + 0.1, z);
@@ -771,18 +787,72 @@ function shore() {
   });
   Q.group.add(anchored);
   Q.tickers.push((t) => anchored.children.forEach((sh, i) => { sh.position.y = SEAY + 0.1 + Math.sin(t * 0.8 + i * 1.7) * 0.12; sh.rotation.z = Math.sin(t * 0.7 + i) * 0.025; }));
-  /* the sky of the night of Elliott's canoe: the canoe on the dark sea, far off, coming in (the film "elliott") */
-  const canoe = dugOut({ L: 4.6, beam: 0.9, depth: 0.5 });
+  /* the night of Elliott's canoe (the film "elliott"): Captain Elliott paddles in over the dark sea, seated on the stern board, and the canoe runs into the
+     shallows at the water's edge (z about 13.6, where the ground meets the sea). Then he steps ashore and walks up the sand with his news.
+     owner, 9 December 2026: "boat is empty and seems to float onto shore". The keel now sits at the waterline, not 5 cm above the sea. */
+  const CANOE_L = 4.6, canoe = dugOut({ L: CANOE_L, beam: 0.9, depth: 0.5 }), DRAUGHT = 0.18;
+  const ring = waterRing(canoe, { y: DRAUGHT });
   canoe.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
   canoe.visible = false;
   Q.group.add(canoe);
-  const paddlers = [];
+  const oar = grp();   /* his paddle: the grip at the origin, the shaft down -y, a broad blade at the end */
+  { const wood = solid(0x7a5c3c, 0.9); cyl(0.018, 0.018, 1.2, wood, 0, -0.6, 0, oar, 6); box(0.13, 0.42, 0.022, wood, 0, -1.38, 0, oar); box(0.12, 0.03, 0.03, wood, 0, 0, 0, oar); }
+  oar.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+  oar.visible = false;
+  Q.group.add(oar);
+  const OAR_LEN = 1.59, ARRIVE = 18.5, ASHORE = 22, SEAT = canoe.userData.seatBoxes[0];   /* the stern seat board: [x0, y0, z0, x1, y1, z1] in the canoe's frame */
+  /* afloat his track is hidden ("x"), so the film's walking-speed fit leaves it alone; the canoe poses and shows him (below) */
+  cast(Q, "elliott", [8, 9], [{ look: "tk_overseer", keys: [[0, 10, 60, "SitIdle", "x"], [ASHORE - 0.05, 10, 17, "SitIdle", "x"], [ASHORE, 10.9, 11.2, "Walk"], [ASHORE + 4.2, 8.4, 9.5, "Walk"], [ASHORE + 4.6, 8.3, 9.4, "IdleM", 0, -2.9]] }]);
+  const E = { dy: 0, aboard: false };
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dirW = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
   film(Q, "elliott", (t) => {
-    canoe.visible = t >= 0 && t < 25;
-    const u = clamp(t / 20), px = 10 + Math.sin(u * 5) * 0.7, pz = 70 - u * 56;
-    canoe.position.set(px, -0.3 + Math.sin(t * 1.9) * 0.05, pz);
-    canoe.rotation.set(Math.sin(t * 1.4) * 0.03, Math.PI / 2 + Math.sin(u * 5) * 0.1, Math.sin(t * 1.7) * 0.04);
-    void paddlers;
+    const man = (Q.extras || []).find((e) => e.film === "elliott");
+    if (t < 0) { canoe.visible = false; oar.visible = false; E.aboard = false; if (man) man.m.rotation.set(0, man.m.rotation.y, 0); return; }
+    canoe.visible = t < 40;
+    /* in from far out, slowing as the bow reaches the shallows, then still */
+    const u = clamp(t / ARRIVE), ease = 1 - Math.pow(1 - u, 1.5), px = 10 + Math.sin(u * 5) * 0.7 * (1 - u), pz = 52 - ease * (52 - 16.2), calm = 1 - u * 0.85;
+    canoe.position.set(px, SEAY - DRAUGHT + Math.sin(t * 1.9) * 0.04 * calm, pz);
+    canoe.rotation.set(Math.sin(t * 1.4) * 0.03 * calm, Math.PI / 2 + Math.sin(u * 5) * 0.1 * (1 - u), Math.sin(t * 1.7) * 0.04 * calm);
+    canoe.updateMatrixWorld(true);
+    ring?.userData.tick?.(t, u < 1 ? 1 - u * 0.7 : 0);
+    if (!man || !man.m) return;
+    man.riding = t < ASHORE;   /* carried by the canoe, so his own speed is the canoe's (the slide check leaves a rider alone) */
+    if (t < ASHORE) {
+      /* seated on the stern board, facing the bow: placed in the canoe's own frame every frame, after the clip has posed him */
+      if (!E.aboard) { E.aboard = true; E.dy = undefined; man.clipNow = "SitIdle"; (man.ctl.snap || man.ctl.play).call(man.ctl, "SitIdle"); }
+      man.m.visible = true;
+      man.m.userData.noGround = true;
+      v1.set((SEAT[0] + SEAT[3]) / 2, SEAT[4] - 0.42 + (E.dy || 0), 0).applyMatrix4(canoe.matrixWorld);
+      man.m.parent.worldToLocal(v1);
+      man.m.position.copy(v1);
+      canoe.getWorldQuaternion(qa);
+      man.m.quaternion.copy(qa).multiply(qb.setFromAxisAngle(UP, Math.PI / 2));
+      man.x = v1.x; man.z = v1.z;
+      if (E.dy === undefined) {   /* the hips rest on the board: measured once from the body itself (about 8 cm above what it sits on) */
+        const hips = man.m.getObjectByName("mixamorigHips");
+        if (hips) { man.m.updateMatrixWorld(true); const hy = canoe.worldToLocal(v2.setFromMatrixPosition(hips.matrixWorld)).y; E.dy = SEAT[4] + 0.085 - hy; man.m.position.y += E.dy; }
+      }
+      /* the stroke, on his right side: reach forward, blade in, pull back past the hip, lift and swing forward again; still once the canoe is in */
+      const ph = Math.min(t, ARRIVE) * 2.6, power = Math.sin(ph) >= 0, xs = (SEAT[0] + SEAT[3]) / 2;
+      v1.set(xs + 0.2 + 0.22 * Math.cos(ph), SEAT[4] + 0.62, 0.16);   /* the grip, in front of his chest */
+      v2.set(xs + 0.12 + 0.55 * Math.cos(ph), power ? -0.05 : 0.2, 0.7);   /* where the blade goes: in the water beside the hull, or lifted clear */
+      dirW.copy(v2).sub(v1).normalize();
+      v1.applyMatrix4(canoe.matrixWorld);
+      dirW.applyQuaternion(qa).normalize();
+      oar.visible = true;
+      oar.position.copy(v1);
+      oar.quaternion.setFromUnitVectors(DOWN, dirW);
+      man.m.updateMatrixWorld(true);
+      holdShaft(man.m, v1.clone().addScaledVector(dirW, 0.04), dirW.clone(), { want: 0.42 });
+      void OAR_LEN;
+    } else {
+      /* ashore: he walks up the sand (the film track); the paddle lies along the bottom of the canoe */
+      if (E.aboard) { E.aboard = false; man.m.userData.noGround = false; man.m.rotation.set(0, man.m.rotation.y, 0); }
+      v1.set(0.2, (canoe.userData.floor || 0.1) + 0.04, 0.12).applyMatrix4(canoe.matrixWorld);
+      oar.position.copy(v1);
+      canoe.getWorldQuaternion(qa);
+      oar.quaternion.copy(qa).multiply(qb.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2 + 0.06));
+    }
   });
   /* camera scene "wall": the morning of Thursday 19 July. The French land east of the wall and attack, the guard falls back, the defenders cross the river, the tired militia charge */
   const D = [];
@@ -794,7 +864,7 @@ function shore() {
     const k = [[tl - 0.1, bx, z0, "RifleWalk", "x"], [tl, bx, z0, "RifleWalk"], [tl + 2.2, bx - 1, zl + 2, "RifleWalk"], [11.4 + (i % 4) * 0.25, xl, zl, "RifleWalk"], [12 + (i % 4) * 0.2, xl, zl, "FireStand", 0, -Math.PI / 2]];
     if (FR_FALL[i]) k.push([FR_FALL[i], xl, zl, "RifleIdle", "fall", -Math.PI / 2]);
     else k.push([30.6 + (i % 3) * 0.3, xl, zl, "RifleIdle", 0, -Math.PI / 2], [31.8 + (i % 3) * 0.3, xl + 1, zl + 0.6, "Run"], [38 + (i % 4) * 0.2, xl + 24, zl + 1.4, "Run"], [38.4 + (i % 4) * 0.2, xl + 25, zl + 1.6, "Run", "x"]);
-    D.push({ look: "tk_militia", held: "musket:french", keys: k });
+    D.push({ look: "kh_french", held: "musket:french", keys: k });
   }
   /* the breastwork guard, 10 at the bank facing east: they fire, three fall, the rest fall back and run west over the river */
   const GD_FALL = { 3: 16.2, 6: 18.0, 8: 18.8 };
@@ -807,8 +877,8 @@ function shore() {
   }
   /* the tired militia of St Catherine and St Elizabeth, 8, charge from the north road onto the French right */
   for (let i = 0; i < 8; i++) {
-    const x = -5 + (i % 3) * 1.3, look = ["tk_overseer", "tk_man3", "tk_man2", "tk_clerk"][i % 4], z0 = -31 - Math.floor(i / 3) * 1.6;
-    D.push({ look, held: "musket", keys: [[24.4 + i * 0.1, x, z0, "Run", "x"], [25 + i * 0.1, x, z0 + 0.6, "Run"], [29 + i * 0.12, x + 2.4, -11.4, "Run"], [31.6 + i * 0.15, x + 10 + (i % 3) * 1.1, -3 + (i % 4) * 1.2, "Run"], [33.6 + i * 0.1, x + 12 + (i % 3) * 1.1, -2.2 + (i % 4) * 1.4, "RifleIdle", 0, Math.PI / 2]] });
+    const x = -5 + (i % 3) * 1.3, xr = -3.4 - (i % 3) * 0.3, look = ["tk_overseer", "tk_man3", "tk_man2", "tk_clerk"][i % 4], z0 = -31 - Math.floor(i / 3) * 1.6;
+    D.push({ look, held: "musket", keys: [[24.4 + i * 0.1, xr, z0, "Run", "x"], [25 + i * 0.1, xr, z0 + 0.6, "Run"], [27.2 + i * 0.12, xr, -13.0, "Run"], [28.0 + i * 0.12, -5.7 + (i % 2) * 0.35, -10.4, "Run"], [28.8 + i * 0.12, -5.7 + (i % 2) * 0.35, -7.2, "Run"], [31.6 + i * 0.15, x + 10 + (i % 3) * 1.1, -3.2 + (i % 4) * 0.9, "Run"], [33.6 + i * 0.1, x + 12 + (i % 3) * 1.1, -2.6 + (i % 4) * 0.9, "RifleIdle", 0, Math.PI / 2]] });
   }
   cast(Q, "wall", [33, 33], D);
   const shots = [];
@@ -848,6 +918,7 @@ function shore() {
     setSlump(stage >= 34 ? 1 : 0);
     boats.visible = false;
     canoe.visible = false;
+    oar.visible = false;
     anchored.visible = stage >= 32;   /* the French fleet is not there the night Elliott's canoe brings the news */
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
     if (stage <= 31) { placeAt(Q, "sutton", 5.6, -4.4, 9, -4.4); placeAt(Q, "jack", 2.4, -6.2, 6, -4.4); }
@@ -880,6 +951,7 @@ function hill() {
     y += w * (fbm(x * 0.07, z * 0.07, 3, 9) - 0.5) * 3;
     y -= 9 * sm(150, 190, z);
     y -= 1.3 * (1 - sm(0, 3.2, Math.abs(x - river(z)))) * sm(70, 100, z) * (1 - sm(150, 160, z));   /* the river's bed */
+    y += (fbm(x * 0.07, z * 0.07, 3, 61) - 0.5) * 2.4 * (1 - sm(1.2, 5, Math.abs(y - SEA)));   /* low drifted dunes and a wavering tide line along the beach, where the plain ran flat into the sea */
     return y;
   };
   const FIELD = [[0.78, 1.02, 0.55], [1.05, 0.98, 0.7], [0.88, 0.8, 0.58], [0.95, 1.05, 0.62], [1.12, 0.9, 0.66]];
@@ -897,8 +969,14 @@ function hill() {
     }
     const rv = 1 - sm(1.5, 4.4, Math.abs(x - river(z)));
     if (rv > 0 && z > 70 && z < 160) c = [c[0] * (1 - 0.6 * rv), c[1] * (1 - 0.2 * rv), c[2] * (1 - 0.1 * rv)];
-    const sand = sm(SEA - 2.2, SEA + 0.4, y) * (1 - sm(SEA + 1.0, SEA + 2.6, y));
-    if (sand > 0) c = [c[0] + 0.62 * sand, c[1] + 0.52 * sand, c[2] + 0.4 * sand];
+    const sand = sm(SEA - 0.6, SEA + 0.4, y) * (1 - sm(SEA + 2.4, SEA + 7, y));
+    if (sand > 0) {   /* a beach of pale dry sand, drifted in streaks, darker where the water wets it, with a little thrown-up weed along the tide line (not a flat yellow patch) */
+      const grain = 0.88 + 0.2 * fbm(x * 0.35, z * 0.35, 2, 55) + 0.1 * fbm(x * 0.06, z * 0.06, 2, 56), wet = 1 - 0.3 * (1 - sm(SEA - 0.6, SEA + 0.9, y)), weed = sm(0.62, 0.74, fbm(x * 0.5, z * 0.5, 2, 57)) * (1 - sm(SEA - 0.2, SEA + 0.8, y)) * 0.5;
+      const sc = [1.32 * grain * wet, 1.36 * grain * wet, 1.6 * grain * wet];   /* the ground texture under it is olive (150, 136, 84), so these lift it to pale sand */
+      c = [c[0] + (sc[0] - c[0]) * sand * (1 - weed) + 0.2 * weed * sand, c[1] + (sc[1] - c[1]) * sand * (1 - weed) + 0.16 * weed * sand, c[2] + (sc[2] - c[2]) * sand * (1 - weed) + 0.08 * weed * sand];
+    }
+    const deep = 1 - sm(SEA - 3.5, SEA - 0.4, y);   /* the bed under the water: dark and green-blue, so the sea shows depth and not a pale slab with a hard edge */
+    c = [c[0] * (1 - 0.62 * deep), c[1] * (1 - 0.5 * deep), c[2] * (1 - 0.45 * deep)];
     return c;
   };
   landscape(Q.group, { x0: -330, z0: -150, x1: 330, z1: 330, cell: 4, h: H, color: tone, map: groundTex("grass", [110, 80], [150, 136, 84]) });
@@ -910,9 +988,9 @@ function hill() {
   const notWet = (x, z, y) => y > SEA + 1.2 && Math.abs(x - river(z)) > 5;
   const sea = (x, z) => !(x > -18 && x < 18 && z > -2 && z < 130);   /* the lookout's sight line to the bay stays clear of leaves (?test=lens) */
   const onLand = (n, area, seed, extra = () => true) => spotsOn(n, area, seed, (x, z) => offTop(x, z) && sea(x, z) && notWet(x, z, H(x, z)) && extra(x, z), { h: H });
-  plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(240, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
-  plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(200, [-200, -60, 200, 120], 12) });
-  plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(260, [-120, -30, 120, 100], 13) });
+  plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dryTone, spots: onLand(170, [-260, -110, 260, 130], 11, (x, z) => fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46) });
+  plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: onLand(140, [-200, -60, 200, 120], 12) });
+  plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: onLand(190, [-120, -30, 120, 100], 13) });
   plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: onLand(7, [-140, -80, 140, 70], 14), far: 90, cell: 120 });
   plantTrees(Q.group, { kind: "palm", h: 8.5, seed: 6, spots: spotsOn(46, [-200, 130, 200, 166], 15, (x, z) => { const y = H(x, z); return y > SEA + 0.5 && y < SEA + 2.4 && Math.abs(x) > 70; }, { h: H }), far: 90, cell: 120 });
   /* estates far below: red roofs, a boiling-house chimney and its smoke, a hamlet, an old road */
@@ -933,17 +1011,20 @@ function hill() {
     }
   }
   /* beside the lookout: the dry crown of the hill. Limestone outcrops, thorn, cactus, yucca, as the south coast is. */
-  for (const [x, z, s, h, sd] of [[-15, -6, 2.6, 2.2, 41], [14.5, -2, 2.2, 1.8, 42], [-6, -13, 3.2, 2.6, 43], [10, 11, 2.0, 1.5, 44], [-14, 8.4, 2.4, 1.7, 45]]) solid1(Q, S.outcrop(s, h, sd), x, z, s * 0.9, s * 0.9);
+  for (const [x, z, s, h, sd] of [[-15, -6, 2.6, 2.2, 41], [14.5, -2, 2.2, 1.8, 42], [-6, -13, 3.2, 2.6, 43], [10, 11, 2.0, 1.5, 44], [-14, 8.4, 2.4, 1.7, 45]]) solid1(Q, C.limestone(s, h, sd), x, z, s * 0.9, s * 0.9);
   for (let i = 0; i < 12; i++) { const a = [-13, -10.6, -3.4, 2.4, 9.4, 12.4, -11.2, 7.6, 12.8, -1.6, -8.4, 4.4][i], b = [3.4, -9.6, 8.1, 6.8, 7.6, -7.6, 5.6, -8.6, 1.2, -9.6, 8.6, 8.6][i]; add(Q, C.turksCap(i + 1), a, b); }
   for (let i = 0; i < 7; i++) add(Q, C.pricklyPear(i + 5, 6), [-12.6, 11, 12.6, -13, 6, -9.4, 1.4][i], [-1.2, 1.6, -6.4, 6.4, 8.2, -7.8, -10.6][i], 0, i);
   for (let i = 0; i < 6; i++) add(Q, C.yucca(0.9 + (i % 3) * 0.35, i + 2), [-13.2, 13.4, 9.2, -8.6, 13.6, -12.2][i], [-9, 3.4, -10.4, -10.2, -9, 9][i]);
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */
   for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-15, 6, 7, 13], [12.4, 5, 8, 14], [-2.5, -11.5, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
-  for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, W.rocks(s, sd, 3), x, z);
+  for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, C.boulder(s * 1.3, sd), x, z);
   add(Q, S.tufts(700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.7, 1.55, 0.92], clear: [[-6, -6, 8, 3]] }));
   /* the spring and the gourd's stand at it, west of the lookout */
   solid1(Q, stand(0.8, 0.5, 0.5), -6, 6.4, 0.9, 0.6);
-  add(Q, W.rocks(0.8, 31, 4), -7.4, 7.4);
+  add(Q, C.boulder(0.9, 31), -7.4, 7.4);
+  /* the watchman's glass, in the fork of a stick by the lookout: the thing the look "glass" sends you to, pointed at the bay (the player's eye comes to its eyepiece) */
+  const spy = C.spyglass(); add(Q, spy, 2.2, 0.8); spy.children.forEach((c) => (c.userData.rests = true));
+  spy.traverse((o) => { o.userData.noBatch = true; });   /* kept apart from the merged scenery so it can be put away while you look through it */
   /* the lookout: an open timber post with a plank seat and a red signal flag (the colour is a stand-in: no picture is known) */
   const post = grp();
   cyl(0.08, 0.1, 3.4, W.WM.wood, 0, 1.7, 0, post, 6);
@@ -965,37 +1046,46 @@ function hill() {
   Q.tickers.push((t) => cfs.userData.tick(t));
   /* the old cannon, in the grass, pointing at the bay (the National Library of Jamaica and Cundall say cannon lie on the top) */
   const cannon = grp();
-  const iron = std(T.stone([86, 72, 62]), 1);
-  /* an old iron gun of the 1690s: a turned barrel (breech button, thick breech, tapering chase, muzzle swell), two reinforcing rings, trunnions, lying on two wooden blocks
-     beside a rotted cartwheel (a general picture of a heavy gun; no gun of the lookout is known) */
-  const prof = [[0.001, -1.34], [0.1, -1.33], [0.16, -1.27], [0.14, -1.2], [0.3, -1.12], [0.35, -0.95], [0.36, -0.45], [0.33, 0.1], [0.29, 0.55], [0.26, 0.95], [0.25, 1.02], [0.3, 1.1], [0.31, 1.2], [0.2, 1.22], [0.17, 1.22], [0.17, 1.0]].map(([r, y]) => new THREE.Vector2(r, y));
-  const barrelM = mesh(new THREE.LatheGeometry(prof, 28), iron, 0, 0.46, 0, cannon);
-  barrelM.rotation.x = Math.PI / 2 - 0.1;
-  for (const [y, r] of [[-0.8, 0.375], [0.3, 0.325]]) { const ring = mesh(new THREE.TorusGeometry(r, 0.03, 6, 28), iron, 0, 0, 0, barrelM); ring.position.y = y; ring.rotation.x = Math.PI / 2; }
-  for (const sx of [-1, 1]) { const tr = cyl(0.07, 0.07, 0.18, iron, 0, 0, 0, barrelM, 10); tr.rotation.z = Math.PI / 2; tr.position.set(sx * 0.41, -0.15, 0); }
-  const wood = std(T.plank([84, 62, 42], 3, [1, 1]), 0.95);
-  for (const z of [-0.5, 0.55]) box(0.34, 0.14, 0.4, wood, 0, 0.07, z, cannon);
-  { const wheel = grp(cannon); wheel.position.set(0.95, 0.05, 0.5); wheel.rotation.y = 0.5;
-    mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 20), wood, 0, 0, 0, wheel).rotation.x = Math.PI / 2;
-    cyl(0.09, 0.09, 0.12, wood, 0, 0, 0, wheel, 10);
-    for (let k = 0; k < 6; k++) { const sp = box(0.04, 0.04, 0.4, wood, 0, 0, 0, wheel); sp.rotation.y = k * Math.PI / 6; sp.position.y = 0; } }
+  /* the shared engine gun (engine/cannon.js): the barrel alone, an old iron piece of the 1690s turned in rings (cascabel, base ring, reinforces, chase, muzzle swell, trunnions, vent),
+     lying on two timber skids that have sunk into the grass, rust-brown with a green bloom on its top, beside a rotted cartwheel. A general picture of a heavy gun; no gun of the lookout is known. */
+  const rustTex = cv(256, 256, (x, W, H) => {
+    x.fillStyle = "#4a3c32"; x.fillRect(0, 0, W, H);
+    const rr = rng(77);
+    for (let i = 0; i < 520; i++) { const t = rr(); x.fillStyle = t < 0.5 ? "rgba(122,74,40," + (0.1 + rr() * 0.22) + ")" : t < 0.8 ? "rgba(34,28,24," + (0.12 + rr() * 0.2) + ")" : "rgba(86,102,60," + (0.08 + rr() * 0.16) + ")"; x.beginPath(); x.ellipse(rr() * W, rr() * H, 3 + rr() * 16, 2 + rr() * 9, rr() * 3, 0, 6.3); x.fill(); }
+  });
+  const iron = new THREE.MeshStandardMaterial({ map: rustTex, color: 0xffffff, roughness: 0.92, metalness: 0.2, name: "OldGunIron" });
+  const gunWood = std(T.plank([74, 56, 40], 3, [1, 1]), 0.95);
+  const gun = cannon_({ D: 0.14, cal: 20, axis: 0.3, carriage: false, iron, seg: 28 });
+  { const bb = new THREE.Box3().setFromObject(gun); gun.position.set(0, 0.14 - bb.min.y + 0.0, -(bb.min.z + bb.max.z) / 2); }
+  gun.rotation.x = -0.05;   /* the muzzle a little up, as it settled on its skids */
+  cannon.add(gun);
+  for (const z of [-0.7, 0.6]) { const sk = box(0.36, 0.2, 0.3, gunWood, 0, 0.05, z, cannon); sk.rotation.z = z < 0 ? 0.06 : -0.05; }
+  for (const [gx, gz, gs] of [[-0.45, -0.1, 1], [0.5, 0.5, 0.8], [0.3, -1.1, 0.9]]) { const tuft = grp(cannon); tuft.position.set(gx, 0, gz); for (let k = 0; k < 6; k++) { const bl = mesh(new THREE.ConeGeometry(0.03, 0.34 * gs, 4), solid(k % 2 ? 0x6d7a3a : 0x839046, 1), 0, 0.15 * gs, 0, tuft); bl.rotation.set(Math.sin(k * 1.9) * 0.4, k * 1.1, Math.cos(k * 1.9) * 0.4); bl.userData.rests = true; } }
+  { const wheel = grp(cannon); wheel.position.set(1.1, 0.05, 0.5); wheel.rotation.y = 0.5;
+    mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 20), gunWood, 0, 0, 0, wheel).rotation.x = Math.PI / 2;
+    cyl(0.09, 0.09, 0.12, gunWood, 0, 0, 0, wheel, 10);
+    for (let k = 0; k < 6; k++) { const sp = box(0.04, 0.04, 0.4, gunWood, 0, 0, 0, wheel); sp.rotation.y = k * Math.PI / 6; sp.position.y = 0; } }
+  cannon.updateMatrixWorld(true);
+  const rayDown = new THREE.Raycaster();
+  const gunTopAt = (x, z) => { cannon.updateMatrixWorld(true); rayDown.set(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0)); const hit = rayDown.intersectObject(gun, true)[0]; return hit ? hit.point.y + 0.012 : 0.5; };   /* the leaves that have drifted onto the barrel lie on its top, wherever it is thick or thin */
   add(Q, cannon, -3.4, -3.4);
   wall(Q, -3.4, -3.4, 0.9, 2.8);
   const litter = grp();
   for (let i = 0; i < 16; i++) {
-    const l = mesh(new THREE.PlaneGeometry(0.34, 0.2), solid(i % 2 ? 0x6e5a32 : 0x7a6a3a, 1), -3.4 + ((i * 7) % 9) * 0.03 - 0.12, 0.8 + (i % 3) * 0.012, -3.4 + ((i * 5) % 11) * 0.06 - 0.3, litter);
+    const l = mesh(new THREE.PlaneGeometry(0.07, 0.035), solid(i % 2 ? 0x5d6a34 : 0x76803c, 1), -3.4 + ((i * 7) % 9) * 0.015 - 0.06, gunTopAt(-3.4 + ((i * 7) % 9) * 0.015 - 0.06, -3.4 + ((i * 5) % 11) * 0.06 - 0.3) + (i % 3) * 0.002, -3.4 + ((i * 5) % 11) * 0.06 - 0.3, litter);
     l.rotation.set(-Math.PI / 2 + (i % 3) * 0.1, (i * 1.7) % 3, 0);
     l.userData.noBatch = true;
     l.userData.noAudit = true;
     l.userData.i = i;
+    l.userData.y0 = l.position.y;
   }
   Q.group.add(litter);
   Q.reveal.cannon = (seen) => {
     const k = K(seen);
     litter.children.forEach((l, i) => {
       const u = span(k, 0.1 + (i % 5) * 0.06, 0.7 + (i % 4) * 0.06);
-      l.position.x = -3.4 + ((i * 7) % 9) * 0.03 - 0.12 - u * (1.2 + (i % 3) * 0.4);
-      l.position.y = 0.8 + (i % 3) * 0.012 + u * 0.5;
+      l.position.x = -3.4 + ((i * 7) % 9) * 0.015 - 0.06 - u * (1.2 + (i % 3) * 0.4);
+      l.position.y = l.userData.y0 + u * 0.5;
       l.position.z = -3.4 + ((i * 5) % 11) * 0.06 - 0.3 + u * 0.9;
       l.rotation.z = u * 3;
       l.visible = u < 0.98;
@@ -1005,10 +1095,10 @@ function hill() {
   /* the fleet: seventeen ships (Beeston), built in ships1694.js from what is known of French ships of the 1690s (no plan of du Casse's own ships is in the sources read): they come in from the east, turning toward the bay */
   const fleet = grp();
   const ships = [];
-  const hulls = { vaisseau: frenchShip("vaisseau", true), fregate: frenchShip("fregate", true), flute: frenchShip("flute", true), barque: frenchShip("barque", true) };
+  const hulls = { vaisseau: frenchShip("vaisseau", true), vaisseauFar: frenchShip("vaisseau", true, true), fregate: frenchShip("fregate", true), flute: frenchShip("flute", true), barque: frenchShip("barque", true) };
   const order = ["vaisseau", "barque", "fregate", "barque", "vaisseau", "flute", "barque", "fregate", "barque", "vaisseau", "barque", "flute", "barque", "fregate", "barque", "barque", "flute"];
   for (let i = 0; i < 17; i++) {
-    const s = hulls[order[i]].clone();
+    const s = hulls[order[i] === "vaisseau" && i > 0 ? "vaisseauFar" : order[i]].clone();   /* the first is the near one; the other two use the 12k copy */
     const row = i % 4, col = Math.floor(i / 4);
     ships.push({ s, x0: -120 + col * 58 + row * 22, z0: 190 + row * 34 + col * 9, ph: i * 1.3 });
     fleet.add(s);
@@ -1026,36 +1116,11 @@ function hill() {
   setFleet(0);
   const fleetU = { v: 0 };
   Q.tickers.push(() => { if (fleet.visible) setFleet(fleetU.v); });
-  /* the look through the glass: a round hole in a dark cloth just in front of the lens */
-  const lensTex = cv(512, 512, (x, W, H) => {
-    x.fillStyle = "#050403";
-    x.fillRect(0, 0, W, H);
-    x.globalCompositeOperation = "destination-out";
-    x.beginPath();
-    x.arc(W / 2, H / 2, W * 0.4, 0, Math.PI * 2);
-    x.fill();
-    x.globalCompositeOperation = "source-over";
-    x.strokeStyle = "#8a6a30";
-    x.lineWidth = 6;
-    x.beginPath();
-    x.arc(W / 2, H / 2, W * 0.4, 0, Math.PI * 2);
-    x.stroke();
-  });
-  const lens = mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: lensTex, transparent: true, depthWrite: false, depthTest: false }), 0, 0, 0, Q.group);
-  lens.renderOrder = 20;
-  lens.visible = false;
-  lens.userData.noBatch = true;
-  lens.userData.noAudit = true;
-  {
-    const P0 = new THREE.Vector3(3.0, 1.55, 0.3), L0 = new THREE.Vector3(-4.0, -22.0, 190.0), d = L0.clone().sub(P0).normalize();
-    lens.position.copy(P0.clone().addScaledVector(d, 0.8));
-    lens.lookAt(P0);
-    lens.scale.setScalar(0.5);
-  }
+  /* the look through the glass uses the engine's round eyepiece (scope: true in steps.js, engine/lookshot.js), as Pirates of Negril and The Shark Papers do */
   let stageNow = 0;
   Q.reveal.glass = (seen) => {
     const k = K(seen);
-    lens.visible = k > 0.02 && k < 0.98;
+    spy.visible = !(k > 0 && k < 1);   /* you look through the glass, so the tube is not in front of the lens while you do */
     fleet.visible = stageNow <= 25;   /* once the sails film is over the bay is empty again, today too */
     fleetU.v = span(k, 0.1, 1) * 0.45;
     setFleet(fleetU.v);
@@ -1078,7 +1143,6 @@ function hill() {
     fleet.visible = glassTime;
     if (stage === 22) { fleetU.v = 0; setFleet(0); }
     if (stage >= 24 && stage <= 25) { fleetU.v = 1; setFleet(1); }
-    lens.visible = false;
     litter.visible = stage !== 79 || true;
     cf.visible = cfs.visible = stage <= 25;
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));

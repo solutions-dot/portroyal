@@ -171,7 +171,7 @@ function geometry(kind) {   /* wood and iron, merged into two shapes: a crowd of
     ...[0.35, 0.65, 0.95].filter((z) => z < fe - 0.1).map((z) => pin(0.0022, 0.04, 0, BY - 0.012, z)),   /* the pins that hold the barrel in the stock */
     bx(0.003, 0.006, 0.012, 0, BY + K.muzzleR + 0.003, mz - 0.03),   /* the foresight */
   ]);
-  return (GEO[kind] = { wood, iron });
+  return (GEO[kind] = { wood, iron, prof: P });   /* prof: the stock's side outline as [z, y] points, for the hands-in-wood check */
 }
 export function musketModel(kind = 'english') {
   const g = geometry(kind), root = new THREE.Group(), K = MUSKETS[kind];
@@ -207,13 +207,38 @@ export const modeOf = (body) => {
 };
 const clipOf = (body) => (body.userData.anim && body.userData.anim.cur && body.userData.anim.cur.getClip().name) || '';
 function hiddenIn(o) { for (; o; o = o.parent) if (o.visible === false) return true; return false; }
+/* A closed fist is hollower than a 3.6 cm stock is thick, so the fingers closed on it would lie inside the wood. After the gun is placed, each finger of a
+   holding hand is opened, a fifth at a time, until its middle and end joints are outside the stock (they rest on its face instead). The share found is kept
+   and tried again from full every twentieth tick, so a swinging arm cannot trap a finger open for good. (owner, 9 December 2026: "bad grip") */
+const FINGER_NAMES = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'];
+const inOutline = (P, z, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [zi, yi] = P[i], [zj, yj] = P[j]; if ((yi > y) !== (yj > y) && z < ((zj - zi) * (y - yi)) / (yj - yi) + zi) c = !c; } return c; };   /* is the point (z, y) inside the polygon of [z, y] points */
+function woodDepth(w, body, p, thr = 0.004) {   /* how far a world point is inside the stock's wood, m (0 if outside) */
+  const sc = body.getWorldScale(V()).x || 1, q = p.clone().applyMatrix4(w.invGun), d = (0.018 - Math.abs(q.x)) * sc;
+  return d > thr && inOutline(geometry(w.kind).prof, q.z, q.y) ? d : 0;
+}
+function fitFingers(body, w) {
+  if (!w.at) return; w.mesh.updateMatrixWorld(true); w.invGun = w.mesh.matrixWorld.clone().invert(); w.fit = w.fit || { R: {}, L: {} }; w.fitN = (w.fitN || 0) + 1;
+  const redo = w.fitN % 20 === 1;
+  for (const side of ['R', 'L']) {
+    if (!w.at[side] || !w.shut[side]) continue;
+    for (const fn of FINGER_NAMES) {
+      const js = w[side].filter((j) => new RegExp('Hand' + fn + '[123]$').test(j.b.name)).sort((a, b) => a.b.name.localeCompare(b.b.name)); if (js.length < 2) continue;
+      const apply = (k) => { js.forEach((j) => j.b.quaternion.slerpQuaternions(j.open, j.closed, k)); js[0].b.updateMatrixWorld(true); };
+      const clear = () => js.slice(1).every((j) => woodDepth(w, body, wpos(j.b), fn === 'Thumb' ? 0.008 : 0.0005) === 0);   /* a little stricter than the check, so a swing of the arm stays inside it */
+      let k = redo || w.fit[side][fn] === undefined ? 1 : w.fit[side][fn]; apply(k);
+      while (k > 0 && !clear()) { k = Math.max(0, k - 0.2); apply(k); }
+      w.fit[side][fn] = k;
+    }
+  }
+  body.updateMatrixWorld(true);
+}
 export function firingTick(body) {
   const w = body.userData.musket; if (!w) return; const m = w.mesh;
   if (body.parent && m.parent !== body.parent) body.parent.add(m);   /* a child of the place, as Tivoli's weapons are of the scene: its matrix is the world matrix */
   m.visible = !hiddenIn(body); if (!m.visible) return;
   const mode = modeOf(body); freshen(body, w);
   setHands(body, w, 'R', mode !== 'shoulder' || RIFLE_ARMS.test(clipOf(body)) ? mode !== 'shoulder' : null); setHands(body, w, 'L', mode !== 'trail' ? true : null); body.updateMatrixWorld(true);
-  try { tickWeapon(body, w, mode, m); } finally { remember(body, w); }
+  try { tickWeapon(body, w, mode, m); fitFingers(body, w); } finally { remember(body, w); }
 }
 /* place obj so that its own point g (in its own frame) sits at world p, its +z along f and its +y near u */
 function placeAt(obj, g, p, f, u) { place(obj, p, f, u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)); obj.updateMatrixWorld(true); const off = g.clone().applyMatrix4(obj.matrixWorld).sub(p); place(obj, p.clone().sub(off), f, u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)); obj.updateMatrixWorld(true); }
@@ -230,6 +255,7 @@ function hangRight(body, F) {
   for (let k = 0; k < 2; k++) { palmTo(body, 'Right', F.inward); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), F.bodyFwd.clone().negate()); }
   palmTo(body, 'Right', F.inward);
 }
+const GRIP_OFF = { R: 0.056, L: 0.03 };   /* how far a holding palm's centre stands off the middle of the wood: half the stock plus half a palm */
 function tickWeapon(body, w, mode, m) {
   const up = _u.set(0, 1, 0), K = w.K, F = frame(body), { sR, sL, inward, bodyUp, bodyFwd } = F;
   if (mode === 'hands') {
@@ -250,8 +276,8 @@ function tickWeapon(body, w, mode, m) {
     let zl = 0.42; for (; zl > 0.2; zl -= 0.02) { if (new THREE.Vector3(0, SUPPORT.y - 0.03, zl).applyMatrix4(m.matrixWorld).distanceTo(lsh) <= 0.97 * armL) break; }
     const gl = new THREE.Vector3(0, SUPPORT.y - 0.03, zl), want = gl.clone().applyMatrix4(m.matrixWorld);
     for (let k = 0; k < 3; k++) {
-      palmTo(body, 'Right', side); reach(body, 'Right', grip.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), rpole);
-      palmTo(body, 'Left', gunUp); reach(body, 'Left', want.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), lpole);
+      palmTo(body, 'Right', side); reach(body, 'Right', grip.clone().addScaledVector(side, -GRIP_OFF.R).sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), rpole);   /* the palm on the right face of the wrist, not at its centre: the wood is 3.6 cm thick */
+      palmTo(body, 'Left', gunUp); reach(body, 'Left', want.clone().addScaledVector(gunUp, -GRIP_OFF.L).sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), lpole);
     }
     palmTo(body, 'Right', side); palmTo(body, 'Left', gunUp);
     w.at = { R: new THREE.Vector3(), L: gl };
@@ -264,12 +290,12 @@ function tickWeapon(body, w, mode, m) {
   }
   if (mode === 'trail') {
     /* in the right hand at its balance, the arm hanging a little forward of and outside the hip, the gun almost level beside the leg (3 degrees down: at 8 the long French barrel dipped to the knee), lock outward */
-    const T = sR.clone().addScaledVector(bodyUp, -0.86 * F.armR).addScaledVector(inward, -0.11).addScaledVector(bodyFwd, 0.06);
+    const T = sR.clone().addScaledVector(bodyUp, -0.86 * F.armR).addScaledVector(inward, -0.134).addScaledVector(bodyFwd, 0.06);   /* the hand 2.4 cm further out than the gun's old line, so the palm stands off the wood by half a stock and the gun stays where it was */
     const dir = bodyFwd.clone().multiplyScalar(Math.cos(0.05)).addScaledVector(bodyUp, -Math.sin(0.05)).addScaledVector(inward, 0.1).normalize();   /* the muzzle a little in, so the butt swings out behind, clear of the coat skirt */
     for (let k = 0; k < 2; k++) { palmTo(body, 'Right', inward); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), bodyFwd.clone().negate()); }
     palmTo(body, 'Right', inward); body.updateMatrixWorld(true);
     const g = new THREE.Vector3(0.006, 0.026, K.balance);   /* the fore-end just ahead of the lock, in the palm */
-    placeAt(m, g, palm(body, 'Right', V()).addScaledVector(inward, 0.022), dir, bodyUp);
+    placeAt(m, g, palm(body, 'Right', V()).addScaledVector(inward, 0.046), dir, bodyUp);
     w.at = { R: g, L: null };
     return;
   }
@@ -282,7 +308,7 @@ function tickWeapon(body, w, mode, m) {
   const lp = bodyUp.clone().multiplyScalar(0.45).addScaledVector(bodyFwd, 0.25).addScaledVector(inward, 0.85).normalize();   /* the palm out and a little up, round the inner side of the butt */
   for (let k = 0; k < 2; k++) { reach(body, 'Left', T.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), bodyFwd.clone().negate().addScaledVector(inward, 0.4).normalize()); if (rifleArms) forearmTo(body, 'Left', lp); }
   body.updateMatrixWorld(true);
-  const n = palmNormal(body, 'Left') || inward.clone(), hold = new THREE.Vector3(0, K.toe * 0.45, K.butt + 0.07), P = palm(body, 'Left', V()).addScaledVector(n, 0.03);   /* the butt sits in the hand */
+  const n = palmNormal(body, 'Left') || inward.clone(), hold = new THREE.Vector3(0, K.toe * 0.45, K.butt - 0.004), P = palm(body, 'Left', V()).addScaledVector(n, 0.046);   /* the butt sits in the hand: the palm on the wood's face, the knuckles level with the butt plate so the fingers wrap under it and not through the stock (the 3.6 cm stock is thicker than a closed fist's hollow) */
   if (!rifleArms) P.addScaledVector(inward, 0.025);   /* with the clip's own wrist the palm can face the thigh: the butt 2.5 cm further out keeps the stock off a coat skirt (1 to 2 cm in the crowd copies' Walk) */
   const dir = contact.clone().sub(P).normalize(), gunUp = new THREE.Vector3().crossVectors(dir, inward).normalize();   /* +y of the gun = dir x (-x of the gun = inward) */
   placeAt(m, hold, P, dir, gunUp);
@@ -298,8 +324,10 @@ export function disarmMusket(body) {
 export function musketHeld(body) {
   const w = body.userData.musket, mode = modeOf(body), out = { mode, right: 0, left: 0 }; if (!w) return out;
   firingTick(body); w.mesh.updateMatrixWorld(true); const at = w.at || {};
-  if (at.R) out.right = palm(body, 'Right', V()).distanceTo(at.R.clone().applyMatrix4(w.mesh.matrixWorld)) * 100;
-  if (at.L) out.left = palm(body, 'Left', V()).distanceTo(at.L.clone().applyMatrix4(w.mesh.matrixWorld)) * 100;
+  /* a palm rests on the wood's face, not at its middle: up to 6.5 cm across the stock (and 4 cm under the fore-end for the left hand when aiming) is the grip, not a miss */
+  const inv = w.mesh.matrixWorld.clone().invert(), miss = (p, g, side) => { const d = p.applyMatrix4(inv).sub(g), ey = mode === 'hands' && side === 'L' ? Math.max(0, Math.abs(d.y) - 0.04) : d.y, ex = Math.max(0, Math.abs(d.x) - 0.065); return Math.hypot(ex, ey, d.z) * (body.getWorldScale(V()).x || 1) * 100; };
+  if (at.R) out.right = miss(palm(body, 'Right', V()), at.R, 'R');
+  if (at.L) out.left = miss(palm(body, 'Left', V()), at.L, 'L');
   return out;
 }
 
@@ -326,6 +354,15 @@ export function musketThrough(body) {
     for (const s of segs) { const d = s.r + 0.03 * sc - dist(p, s.A, s.B); if (d > 0.01 * sc) { const k = (z < K.butt + 0.16 ? 'butt plate' : z < 0.3 ? 'stock' : z > K.muzzle - 0.2 ? 'muzzle' : 'barrel') + ' in the ' + s.name; out.set(k, Math.max(out.get(k) || 0, d)); } }
   }
   const lines = [...out].map(([k, d]) => `${k}: ${(d * 100).toFixed(0)} cm`), h = musketHeld(body);
+  for (const [side, on] of [['left', at.L], ['right', at.R]]) {   /* a holding hand: do its finger joints sit inside the 3.6 cm of the stock? (the closed fist wraps round the wood, it does not pass through it; owner, 9 December 2026: "bad grip") */
+    if (!on) continue; const inv = w.mesh.matrixWorld.clone().invert(); let worst = 0, n = 0;
+    for (const nm of ['Hand', 'HandIndex1', 'HandIndex2', 'HandMiddle1', 'HandMiddle2', 'HandRing1', 'HandRing2', 'HandPinky1', 'HandPinky2', 'HandThumb2']) {
+      const b = bone(body, (side === 'left' ? 'Left' : 'Right') + nm); if (!b) continue;
+      const q = b.getWorldPosition(V()).applyMatrix4(inv), d = (0.018 - Math.abs(q.x)) * sc;   /* depth inside the stock's face, m */
+      if (d > (nm === 'HandThumb2' ? 0.011 : 0.004) && inOutline(geometry(w.kind).prof, q.z, q.y))   /* a thumb pressed on the wood is half in it by its own thickness: 1.1 cm of its centre is the limit */ { n++; worst = Math.max(worst, d); if (globalThis.__HANDDBG) lines.push('  ' + nm + ' x' + (q.x * 100).toFixed(1) + ' y' + (q.y * 100).toFixed(1) + ' z' + (q.z * 100).toFixed(1)); }
+    }
+    if (n) lines.push(`${side} hand passes through the stock: ${n} finger joints, ${(worst * 100).toFixed(1)} cm deep`);
+  }
   if (h.right > 4) lines.push(`right hand is ${h.right.toFixed(0)} cm off its grip`);
   if (h.left > 6) lines.push(`left hand is ${h.left.toFixed(0)} cm off its grip`);
   return lines;

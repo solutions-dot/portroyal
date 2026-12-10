@@ -140,12 +140,15 @@ function head(g, F, { len, king = true }) {
    The hull mesh is made at once with an empty shape that every copy shares, and the shape is filled when the scan arrives, so copies made before then
    show it too. */
 const SCAN = { K: 17.4, WATER: 0.36, MID: -0.085, STERN: 0.98, BOW: -1.17 };
-const scanGeo = { soleil_near: new THREE.BufferGeometry() };
+const scanGeo = { soleil_near: new THREE.BufferGeometry(), soleil_far: new THREE.BufferGeometry() };   /* the far one is the same scan at 12k triangles, for the ships a long way off */
 /* until the shape arrives, its bounds are the scan's known ones (as cut), so a check or the camera's culling made before then still sees a hull there */
 for (const G of Object.values(scanGeo)) { G.boundingBox = new THREE.Box3(new THREE.Vector3(-1.2, 0.3, -0.28), new THREE.Vector3(0.98, 0.88, 0.28)); G.boundingSphere = G.boundingBox.getBoundingSphere(new THREE.Sphere()); }
 let scanMat = null, scanAsked = false;
 function scanHull(name) {
   if (!scanMat) scanMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+  /* the scan's port holes and shadow lines are near black, and from far off each is a pixel of black among the paint (a speckle that crawls as the ship moves):
+     the darkest the paint may be is a deep brown, so a port still reads as a port close up and does not sparkle from a distance */
+  if (!scanMat.userData.floor) { scanMat.userData.floor = true; scanMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.2, 0.15, 0.1));"); }; }
   if (!scanAsked) { scanAsked = true;
     for (const n of Object.keys(scanGeo)) model(n).then((g) => {
       let src = null; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
@@ -170,9 +173,9 @@ function scanLines() {
   return { L, fb: 0, bul: 0.6, z: (s) => zS - s * L, s: (z) => (zS - z) / L, sheer: (s) => K * (deck(xOf(s)) - SCAN.WATER),
     half: (s) => K * 0.275 * Math.sqrt(Math.max(0.12, 1 - Math.pow((xOf(s) + 0.1) / 1.12, 2))) };
 }
-export function vaisseau(set = false) {
+export function vaisseau(set = false, far = false) {
   const F = scanLines(), g = grp();
-  g.add(scanHull("soleil_near"));
+  g.add(scanHull(far ? "soleil_far" : "soleil_near"));
   /* masts where the scan's own stood (fore, main and mizzen at 0.79, 0.45 and 0.21 of the length from the stern) */
   const heads = rig(g, F, { masts: [{ s: 0.794, h: 14, r: 0.36, yards: [[11, 17], [19.6, 12], [24.6, 6.4]] }, { s: 0.448, h: 16.5, r: 0.42, yards: [[12.8, 20], [22.6, 14], [28.4, 7.4]] }],
     mizzen: { s: 0.214, h: 12.5, r: 0.26, yard: 14 }, sprit: { heel: 2.6, len: 14, r: 0.34, yard: 12, top: 4.4, rise: 0.7 }, set, shroudN: 5 });
@@ -283,8 +286,8 @@ export function barque(set = false) {
   void heads; g.userData.F = F; return g;
 }
 const BUILD = { vaisseau, fregate, flute, barque };
-export function frenchShip(kind = "vaisseau", sailsSet = false) {
-  const hull0 = (BUILD[kind] || vaisseau)(sailsSet), F = hull0.userData.F, pivot = grp();
+export function frenchShip(kind = "vaisseau", sailsSet = false, far = false) {
+  const hull0 = (BUILD[kind] || vaisseau)(sailsSet, far), F = hull0.userData.F, pivot = grp();
   hull0.position.y = F.fb; pivot.add(hull0);
   pivot.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
   pivot.userData.kind = kind;

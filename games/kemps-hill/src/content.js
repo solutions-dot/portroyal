@@ -28,17 +28,17 @@ const L = (who, text) => ({ who, text });
 export const TALK = {
   11: { jack: [L("Jack", "Folk came in all night from the east."), L("You", "From Cow Bay?"), L("Jack", "From everywhere. The French burn the estates."), L("Jack", "They take people too. Not only goods. Give them water.")] },
   13: { ama: [L("Ama", "You hold that jar as if it were glass."), L("You", "Will the French come here, Ama?"), L("Ama", "Mr Hubbard says men are coming from Spanish Town."), L("Ama", "Soldiers or French, we cook for them. Stay near me.")] },
-  15: { hubbard: [L("Mr Hubbard", "Martial law. The Governor has called out the militia."), L("You", "What must I do, sir?"), L("Mr Hubbard", "Carry. Fetch. Keep out of the way."), L("Mr Hubbard", "Go up Kemp's Hill. Take the watchman water.")] },
+  15: { hubbard: [L("Mr Hubbard", "The Governor has called out every man he can find."), L("You", "What must I do, sir?"), L("Mr Hubbard", "Carry. Fetch. Keep out of the way."), L("Mr Hubbard", "Go up Kemp's Hill. Take the watchman water.")] },
   21: { watchman: [L("The watchman", "Good boy. The water is cold."), L("You", "What are you watching for?"), L("The watchman", "Sails. A month they were at Cow Bay."), L("The watchman", "Take the glass. Look south.")] },
-  25: { watchman: [L("The watchman", "Seventeen. Run to Mr Hubbard. Tell him."), L("You", "Where will they land?"), L("The watchman", "Carlisle Bay. Where else? Go!")] },
+  25: { watchman: [L("The watchman", "They are turning in. Run to Mr Hubbard. Tell him."), L("You", "Where will they land?"), L("The watchman", "Carlisle Bay. Where else? Go!")] },
   30: { sutton: [L("Colonel Sutton", "Keep low behind the bank."), L("You", "Is it strong, sir?"), L("Colonel Sutton", "It is what we had time to build."), L("Colonel Sutton", "Bring the cartridges. Quickly.")] },
-  34: { jack: [L("Jack", "The wall is gone. We crossed the river."), L("You", "Then the men from Spanish Town came."), L("Jack", "Tired men. Footsore. They still charged. I saw."), L("Jack", "The French went back. They will come again.")] },
+  34: { jack: [L("Jack", "Quiet now. Hear that? Nobody is shooting."), L("You", "Did the wall hold, Jack?"), L("Jack", "It did not. But we are still here."), L("Jack", "Go. Find where the men are resting.")] },
   41: { sailor: [L("The sailor", "Water. Please."), L("You", "Why did you come here?"), L("The sailor", "They told us the island was easy. Few men. Little powder."), L("The sailor", "Is it easy?"), L("You", "No."), L("The sailor", "I see that now."), L("You", "Do your ships carry people away?"), L("The sailor", "I have seen it. I did not like it.")] },
   43: { lloyd: [L("Major Lloyd", "They say I command now."), L("You", "Mr Hubbard's house has twenty men, sir."), L("Major Lloyd", "Then Hubbard's house is where we stand."), L("Major Lloyd", "Eat. Sleep. Tomorrow is Sunday.")] },
-  50: { hubbard: [L("Mr Hubbard", "Twenty men. Bread. Water. Shutters shut."), L("You", "Will they come here, sir?"), L("Mr Hubbard", "Up the road. Carry cartridges, then water."), L("Mr Hubbard", "Then stay low.")] },
+  50: { hubbard: [L("Mr Hubbard", "Shutters shut. Bread and water ready."), L("You", "Will they come here, sir?"), L("Mr Hubbard", "Up the road. Carry cartridges, then water."), L("Mr Hubbard", "Then stay low.")] },
   56: { lloyd: [L("Major Lloyd", "Fifty men in the house tonight."), L("You", "And the rest, sir?"), L("Major Lloyd", "In the cane, by the road. Quiet as stones."), L("Jack", "Stay close to me, Kwasi.")] },
   72: { yaa: [L("Mother Yaa", "Ama's place by the fire is empty."), L("You", "Where is she?"), L("Mother Yaa", "The French took people from the river. She was there."), L("You", "We must find her."), L("Mother Yaa", "Nobody knows where the ships go. Eat, child.")] },
-  74: { hubbard: [L("Mr Hubbard", "Fifty works burned. Many hands gone."), L("You", "Will the Governor write their names?"), L("Mr Hubbard", "I will write a number."), L("Mr Hubbard", "That is what the Governor asks for.")] },
+  74: { hubbard: [L("Mr Hubbard", "I must send the Governor a list."), L("You", "Will the Governor write their names?"), L("Mr Hubbard", "I will write a number."), L("Mr Hubbard", "That is what the Governor asks for.")] },
 };
 export const FLAVOUR = {
   ama: ["Stay near me.", "Mind the fire."],
@@ -99,12 +99,12 @@ export const FILMS = {
   elliott: {
     place: "shore", next: 11, journal: "warning", title: "Captain Elliott's canoe",
     read: ["On 31 May 1694 Captain Elliott of Jamaica escaped from the French in a small canoe and warned the island that Du Casse was coming.", "He said twenty ships and 3,000 men. Martial law was proclaimed that week."],
-    captions: [[0, "Night, 31 May 1694. The south coast of Jamaica."], [6, "A small canoe, paddled hard. A man who has escaped the French."], [14, "He brings news. Du Casse is coming, with twenty ships and 3,000 men."], [21, "Martial law is called. Every officer to his post."]],
+    captions: [[0, "Night, 31 May 1694. The south coast of Jamaica."], [6, "A small canoe, paddled hard. A man who has escaped the French."], [14, "He brings news. Du Casse is coming, with twenty ships and 3,000 men."], [21, "In a week, Jamaica is under martial law."]],
     shots: [
       { t: 0, p: [3, 1.7, 10.6], look: [10, 0.4, 60] },
       { t: 8, p: [3, 1.7, 10.6], look: [10, 0.5, 40] },
       { t: 15, p: [3, 1.7, 10.6], look: [10, 0.8, 22] },
-      { t: 22, p: [6, 1.7, 7.5], look: [10, 1.3, 13] },
+      { t: 22, p: [13.6, 1.5, 7.0], look: [10.2, 0.9, 11.6], cut: true },
     ],
     fov: [[0, 50], [8, 42], [15, 40], [22, 48]],
     acts: [],
@@ -114,7 +114,7 @@ export const FILMS = {
   sails: {
     place: "hill", next: 25, journal: "fleet", title: "Seventeen sails",
     read: ["On Wednesday 18 July 1694 Beeston saw seventeen French ships making for Carlisle Bay.", "He sent two troops of horse and the foot of three regiments, thirty-six miles from Spanish Town."],
-    captions: [[0, "Wednesday 18 July 1694. Kemp's Hill."], [6, "Seventeen ships, close along the coast."], [13, "They turn toward Carlisle Bay."], [20, "Beeston sends horse and foot. They have thirty-six miles to go."]],
+    captions: [[0, "Wednesday 18 July 1694. Kemp's Hill."], [6, "Seventeen ships, close along the coast."], [13, "The fleet turns in toward the coast."], [20, "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go."]],
     shots: [
       { t: 0, p: [6, 1.8, 3], look: [-2, -14, 200] },
       { t: 7, p: [4, 1.8, 6], look: [-14, -24, 215] },
@@ -130,7 +130,7 @@ export const FILMS = {
   wall: {
     place: "shore", next: 34, journal: "wallfell", title: "The wall",
     read: ["On Thursday 19 July about 1,400 or 1,500 French landed east of the breastwork and attacked it hotly. The defenders crossed the river.", "Then tired militia from St Catherine and St Elizabeth, after a march of thirty-six miles, charged the French right, and the French fell back."],
-    captions: [[0, "Thursday 19 July 1694. Dawn at Carlisle Bay."], [6, "About 1,400 or 1,500 French come ashore, east of the wall."], [13, "The small guard fires, and falls back. The French attack hotly."], [21, "The defenders cross the river."], [26, "Then tired men from St Catherine and St Elizabeth, after thirty-six miles, charge."], [32, "The French fall back."]],
+    captions: [[0, "Thursday 19 July 1694. Dawn at Carlisle Bay."], [6, "About 1,400 or 1,500 French come ashore, east of the wall."], [13, "The small guard fires, and falls back. The French attack hotly."], [21, "The defenders cross the river."], [26, "Then tired men from St Catherine and St Elizabeth charge."], [32, "The French fall back."]],
     shots: [
       { t: 0, p: [-6, 1.5, -4], look: [20, 1.5, 4] },
       { t: 6, p: [-6, 1.7, -2], look: [26, 1.5, 7] },
@@ -149,7 +149,7 @@ export const FILMS = {
   fire: {
     place: "shore", next: 50, journal: "lloyd", title: "The cotton tree",
     read: ["For two days there were only small fights. Then, on the evening of 21 July, the men chose Major Richard Lloyd to command.", "Mr Hubbard's house had twenty men and food."],
-    captions: [[0, "Saturday night, 21 July 1694."], [6, "Hungry men, tired horses, a small fire by the cotton tree."], [13, "Major Richard Lloyd is chosen to command."], [19, "Tomorrow is Sunday. The French are not gone."]],
+    captions: [[0, "Saturday night, 21 July 1694."], [6, "Hungry men, tired horses, a small fire by the cotton tree."], [13, "Nobody laid in food. They share what little there is."], [19, "Out in the dark, the French are still there."]],
     shots: [
       { t: 0, p: [-3.4, 1.5, -17.8], look: [3.5, 1.1, -22.2] },
       { t: 7, p: [-1.5, 1.2, -19.4], look: [3.8, 1.0, -22.4] },
@@ -164,25 +164,26 @@ export const FILMS = {
   attack: {
     place: "yard", next: 56, journal: "house", title: "The brick house",
     read: ["On Sunday 22 July the French marched up to Mr Hubbard's brick house. Twenty men held it.", "The attack cost them several of their best officers, because a detachment from the bay helped the house."],
-    captions: [[0, "Sunday 22 July 1694. The French march up the road."], [7, "Mr Hubbard's brick house. Twenty men inside, with food and powder."], [14, "The attack loses several of their best officers."], [22, "A detachment from the bay comes up to help."], [28, "The French pull back."]],
+    captions: [[0, "Sunday 22 July 1694. The French march up the road."], [7, "In the brick house, the men wait behind shuttered windows."], [14, "The attack loses several of their best officers."], [22, "A detachment from the bay comes up to help."], [28, "The French pull back."]],
     shots: [
       { t: 0, p: [18, 2.0, 12], look: [16, 1.4, 34] },
       { t: 7, p: [-14, 2.2, 6], look: [6, 1.8, -2] },
       { t: 14, p: [12.6, 2.0, 2.6], look: [16.4, 1.4, 10.5] },
       { t: 19, p: [10.5, 1.8, 6.5], look: [16.8, 1.3, 9.2] },
-      { t: 23, p: [-10, 2.4, 12], look: [14, 1.2, 4] },
-      { t: 29, p: [20, 3.2, 6], look: [16, 1.2, 28] },
-      { t: 34, p: [20, 3.6, 4], look: [4, 1.8, -4] },
+      { t: 23, p: [8, 1.8, 12], look: [30, 1.3, 5], cut: false },
+      { t: 28, p: [12.2, 1.7, 2.2], look: [24, 1.4, 6.5] },
+      { t: 31, p: [21, 3.2, 6], look: [16, 1.2, 28] },
+      { t: 35, p: [20, 3.6, 4], look: [4, 1.8, -4] },
     ],
-    fov: [[0, 48], [7, 44], [14, 42], [19, 44], [23, 46], [29, 44], [34, 46]],
+    fov: [[0, 48], [7, 44], [14, 42], [19, 44], [23, 46], [28, 40], [31, 44], [35, 46]],
     acts: [],
-    sounds: [[1, "begin"], [3, "drum"], [12.2, "volley"], [13.6, "volley"], [16.4, "volley"], [18, "crowd"], [19.2, "volley"], [23, "hoof"], [27, "crowd"]],
-    duration: 36,
+    sounds: [[1, "begin"], [3, "drum"], [10, "volley"], [13, "volley"], [16, "volley"], [18, "crowd"], [21, "hoof"], [26, "volley"], [28, "volley"], [31, "crowd"]],
+    duration: 37,
   },
   ambush: {
     place: "yard", next: 59, journal: "ambush", title: "The night",
     read: ["That night Major Lloyd put fifty men inside the brick house and prepared an ambush.", "The French, having lost so many officers and men, did not press on."],
-    captions: [[0, "Night, Sunday 22 July."], [6, "Fifty men in the house. Others lie in the cane by the road."], [13, "The French hear nothing, and see nothing, and wait."], [19, "By morning they have decided they cannot go further."]],
+    captions: [[0, "Night, Sunday 22 July."], [6, "The house is full of waiting men. The road is dark."], [13, "Far off, the French camp fires burn."], [19, "By morning they have decided they cannot go further."]],
     shots: [
       { t: 0, p: [16.4, 0.9, -12], look: [17, 0.9, 10] },
       { t: 7, p: [16.4, 0.8, -6], look: [17, 0.9, 22] },
@@ -197,11 +198,11 @@ export const FILMS = {
   burns: {
     place: "yard", next: 70, journal: "house", title: "Carlisle burns",
     read: ["On Monday 23 July the French burned the little town of Carlisle, spiked the guns and went back to their ships.", "On Tuesday 24 July the whole fleet sailed."],
-    captions: [[0, "Monday 23 July. The French burn the little town of Carlisle."], [7, "They spike the guns, and go back to their ships."], [14, "On Tuesday the whole fleet sails."]],
+    captions: [[0, "Monday 23 July. The French burn the little town of Carlisle."], [7, "They spike the guns, and go back to their ships."], [14, "Smoke drifts over the bay."]],
     shots: [
-      { t: 0, p: [10, 2.6, 9], look: [14, 3.0, 70] },
-      { t: 8, p: [12, 3.6, 10], look: [14, 3.5, 70] },
-      { t: 15, p: [12, 4.4, 10], look: [14, 4.0, 76] },
+      { t: 0, p: [10, 5.0, 9], look: [14, 2.0, 80] },
+      { t: 8, p: [12, 8.0, 10], look: [14, 0.0, 90] },
+      { t: 15, p: [12, 10.5, 10], look: [14, -1.0, 96] },
     ],
     fov: [[0, 50], [8, 40], [15, 36]],
     acts: [],
@@ -211,7 +212,7 @@ export const FILMS = {
   after: {
     place: "yard", next: 72, journal: "enslaved", title: "The yard, after",
     read: ["The French sailed on Tuesday 24 July. The people of the estates counted what was gone.", "About 1,300 enslaved people were carried off in the whole expedition. Their names were not written down."],
-    captions: [[0, "Tuesday 24 July. The fleet is gone."], [6, "Fifty sugar works are burnt. People are counting."], [12, "About 1,300 enslaved people have been carried off."], [17, "In the yard, some places by the fire are empty."]],
+    captions: [[0, "Tuesday 24 July. The fleet is gone."], [6, "In the burnt yards, people are counting who is left."], [12, "Many were taken to the ships."], [17, "The yard is quiet. The fire burns low."]],
     shots: [
       { t: 0, p: [-16, 2.4, 10], look: [4, 1.8, -4] },
       { t: 8, p: [-14, 1.8, 11], look: [-8, 1.0, 4] },
@@ -241,14 +242,17 @@ export const FILMS = {
   today: {
     place: "hill", next: 79, journal: "cannon", title: "Kemp's Hill today",
     read: ["Kemp's Hill, in Clarendon, still looks over Carlisle Bay. Old cannon lie on the top, the National Library of Jamaica and Cundall say.", "The brick house, the cotton tree and Carlisle Bay as they were in 1694 are not known to survive."],
-    captions: [[0, "Kemp's Hill, today."], [7, "From the top, the bay where the French landed."], [14, "Old cannon lie in the grass."], [20, "The enslaved men and women of 1694 are in the record as a number."]],
+    captions: [[0, "Kemp's Hill, today."], [7, "From the top, the bay where the French landed."], [14, "Up here, something old lies in the grass."], [20, "The hill is quiet now. Grass grows where the camp stood."]],
     shots: [
       { t: 0, p: [4, 3.4, 14], look: [-4, 1.6, -2] },
       { t: 8, p: [1, 1.8, 8], look: [-6, 1.0, 60] },
-      { t: 15, p: [-1.6, 1.4, -0.6], look: [-3.4, 0.7, -3.4] },
-      { t: 22, p: [6, 2.4, 6], look: [-10, 3.0, 50] },
+      { t: 11.5, p: [0.5, 1.5, -2.2], look: [-3.4, 0.6, -3.2] },
+      { t: 14, p: [-0.6, 1.35, -7.0], look: [-3.4, 0.6, -3.2] },
+      { t: 19, p: [-1.4, 1.0, -6.3], look: [-3.5, 0.65, -3.0] },
+      { t: 21, p: [-2.6, 1.6, -4.5], look: [-3.0, 1.0, 6.0] },
+      { t: 24, p: [6, 2.4, 6], look: [-10, 3.0, 50] },
     ],
-    fov: [[0, 50], [8, 40], [15, 36], [22, 46]],
+    fov: [[0, 50], [8, 40], [11.5, 38], [14, 38], [19, 32], [21, 36], [24, 46]],
     acts: [],
     sounds: [[1, "begin"], [3, "wind"], [14, "bell"]],
     duration: 27,

@@ -362,7 +362,7 @@ function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
   let lines, story = false;
   if (t && t.kind === 'story') { lines = TALK_LINES[id]; story = true; }
-  else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0].text, mood: 'calm' }];
+  else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0], mood: 'calm' }];
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { STORY.done(id); save(); } },
     () => { talking = null; busy = false; TC.end(); DC.end(); if (story) autoTurn = { t: performance.now(), yaw: null }; },

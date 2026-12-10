@@ -10,54 +10,126 @@ import * as W from "./world.js";
 import { brickTex } from "./scenery.js";
 import { groundTex } from "../../../engine/ground.js";
 import { tree as floraTree } from "../../../engine/flora.js";
+import { rockShape } from "../../../engine/rocks.js";
 
 
 /* ---------- plants of the dry coast ---------- */
 const GREEN = [0x5b7f4a, 0x66884f, 0x587a46];
 /* turk's cap (Melocactus): a ribbed round body with a red cap. Native to the dry coast. */
+/* Both cacti are drawn with shapes that read at a few metres and at a few centimetres (owner, 9 December 2026: "plants need to be fixed"): real ribs and grooves on the globe,
+   spines in tufts along each rib, and the woolly cap with its pink fruits for the turk's cap; thick oval pads edged with pale spines, yellow flowers and pear-shaped fruits for the prickly pear. */
+const vcol = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+const SPINE = () => solid(0xe4dcc0, 0.8);
+/* turk's cap (Melocactus): a ribbed round body with a woolly red and white cap. Native to the dry coast. */
 export function turksCap(seed = 1) {
-  const g = grp(),
-    r = rng(seed),
-    s = 0.8 + r() * 0.6,
-    body = solid(GREEN[seed % 3], 0.9),
-    rib = solid(0x3f5e36, 0.95);
-  const b = mesh(new THREE.SphereGeometry(0.3 * s, 16, 12), body, 0, 0.26 * s, 0, g);
-  b.scale.y = 0.95;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2,
-      ribM = box(0.03 * s, 0.5 * s, 0.06 * s, rib, Math.cos(a) * 0.29 * s, 0.27 * s, Math.sin(a) * 0.29 * s, g);
-    ribM.rotation.y = -a;
+  const g = grp(), r = rng(seed * 7 + 1), s = 0.75 + r() * 0.55, RIBS = 13;
+  const geo = new THREE.SphereGeometry(0.3, 28, 18), pos = geo.attributes.position, col = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ny = y / 0.3, az = Math.atan2(z, x), rib = Math.cos(az * RIBS), k = 1 + 0.085 * rib * (1 - Math.pow(Math.abs(ny), 3));
+    pos.setXYZ(i, x * k, y * (ny < 0 ? 0.8 : 0.96), z * k);
+    const v = 0.78 + 0.28 * rib, n = 0.94 + 0.12 * Math.sin(az * 5 + y * 11 + seed);
+    col.push(0.3 * v * n, 0.5 * v * n, 0.26 * v * n);
   }
-  cyl(0.13 * s, 0.16 * s, 0.2 * s, solid(0xb23a44, 0.9), 0, 0.57 * s, 0, g, 10);
-  cyl(0.1 * s, 0.13 * s, 0.05 * s, solid(0xd9c9b0, 0.95), 0, 0.69 * s, 0, g, 10);
-  return g;
-}
-/* prickly pear (Opuntia): paddles of flat green on paddles, red fruit along the top edges */
-export function pricklyPear(seed = 1, pads = 7) {
-  const g = grp(),
-    r = rng(seed),
-    padM = solid(0x6c9460, 0.9),
-    fruit = solid(0xa8323a, 0.8),
-    list = [[0, 0.3, 0, 0, 1]];
-  for (let i = 1; i < pads; i++) {
-    const p = list[Math.floor(r() * list.length)],
-      tilt = (r() - 0.5) * 1.5,
-      s = p[4] * (0.82 + r() * 0.1);
-    list.push([p[0] + Math.sin(p[3] + tilt) * 0.34 * p[4], p[1] + Math.cos(p[3] + tilt) * 0.34 * p[4] + 0.06, p[2] + (r() - 0.5) * 0.18, p[3] + tilt, s]);
-  }
-  for (const [x, y, z, rz, s] of list) {
-    const pad = mesh(new THREE.SphereGeometry(1, 10, 8), padM, x, y, z, g);
-    pad.scale.set(0.27 * s, 0.34 * s, 0.045 * s);
-    pad.rotation.z = -rz;
-    pad.rotation.y = (x * 3.1) % 1.2;
-    if (r() < 0.55) {
-      const f = mesh(new THREE.SphereGeometry(0.05, 7, 5), fruit, x + Math.sin(rz) * 0.3 * s, y + Math.cos(rz) * 0.34 * s, z, g);
-      f.scale.y = 1.3;
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const body = new THREE.Mesh(geo, vcol()); body.position.y = 0.2 * s; body.scale.setScalar(s); body.castShadow = true; g.add(body);
+  /* spines in tufts down every rib */
+  const sp = [];
+  for (let i = 0; i < RIBS; i++) for (let j = 0; j < 5; j++) {
+    const az = (i / RIBS) * Math.PI * 2, ph = 0.28 + j * 0.2, rr = 0.3 * 1.085 * Math.sin(ph * 1.2 + 0.1) * 0.96;
+    for (let t = 0; t < 3; t++) {
+      const c = new THREE.ConeGeometry(0.0045, 0.05, 3); c.translate(0, 0.025, 0); c.rotateZ(-Math.PI / 2 + (t - 1) * 0.5 + (j ? 0 : 0)); c.rotateY(-az + (t - 1) * 0.12);
+      c.translate(Math.cos(az) * rr, 0.3 * Math.cos(ph * 1.25) * 0.96 + 0.0, Math.sin(az) * rr); sp.push(c);
     }
   }
+  const spines = new THREE.Mesh(mergeGeometries(sp, false), SPINE()); spines.position.y = 0.2 * s; spines.scale.setScalar(s); g.add(spines);
+  /* the cap (cephalium): a woolly column, white wool with red bristles, with pink fruits at its top */
+  const cg = new THREE.CylinderGeometry(0.1, 0.125, 0.2, 14, 4), cp = cg.attributes.position, cc = [];
+  for (let i = 0; i < cp.count; i++) {
+    const y = cp.getY(i), a = Math.atan2(cp.getZ(i), cp.getX(i)), wool = 0.5 + 0.5 * Math.sin(a * 9 + y * 40 + seed * 3), red = Math.min(1, 0.35 + (y + 0.1) * 3.5) * wool;
+    cc.push(0.95 - 0.22 * red, 0.88 - 0.62 * red, 0.8 - 0.62 * red);
+    cp.setXYZ(i, cp.getX(i) * (1 + 0.06 * Math.sin(a * 11 + y * 30)), y, cp.getZ(i) * (1 + 0.06 * Math.sin(a * 11 + y * 30)));
+  }
+  cg.setAttribute("color", new THREE.Float32BufferAttribute(cc, 3)); cg.computeVertexNormals();
+  const cap = new THREE.Mesh(cg, vcol()); cap.position.y = (0.2 + 0.3 * 0.94 + 0.08) * s; cap.scale.setScalar(s); g.add(cap);
+  const top = mesh(new THREE.SphereGeometry(0.1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), solid(0xa83a46, 0.95), 0, (0.2 + 0.3 * 0.94 + 0.18) * s, 0, g); top.scale.setScalar(s);
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), f = mesh(new THREE.CapsuleGeometry(0.014, 0.04, 3, 6), solid(0xe0508c, 0.7), Math.cos(a) * 0.045 * s, (0.2 + 0.3 * 0.94 + 0.27) * s, Math.sin(a) * 0.045 * s, g); f.scale.setScalar(s); }
   return g;
 }
-/* Spanish bayonet (Yucca aloifolia): a rough stem with a crown of stiff, sharp leaves */
+/* prickly pear (Opuntia): thick oval pads that grow out of each other's edges, pale spines in rows, yellow flowers and pear-shaped red fruit on the rims. Native to the dry coast. */
+export function pricklyPear(seed = 1, pads = 7) {
+  const g = grp(), r = rng(seed * 13 + 5), fruit = solid(0x9a2e4a, 0.75), bloom = solid(0xe6c84a, 0.8), spines = [], list = [[0, 0.28, 0, 0, 1]];
+  for (let i = 1; i < pads; i++) {
+    const p = list[Math.floor(r() * list.length)], tilt = (r() - 0.5) * 1.5, s = p[4] * (0.8 + r() * 0.12);
+    list.push([p[0] + Math.sin(p[3] + tilt) * 0.32 * p[4], p[1] + Math.cos(p[3] + tilt) * 0.32 * p[4] + 0.05, p[2] + (r() - 0.5) * 0.14, p[3] + tilt, s]);
+  }
+  const padGeo = (() => {
+    const gg = new THREE.SphereGeometry(1, 18, 12), pp = gg.attributes.position, cc = [];
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i), edge = Math.hypot(x, y), t = 0.5 + 0.5 * Math.sin(x * 6 + y * 5);
+      pp.setXYZ(i, x, y * (y > 0 ? 1.08 : 0.95), z * (1 - 0.25 * edge));   /* a pad: thick in the middle, thinner at the rim, wider at the top */
+      cc.push(0.34 + 0.1 * t + 0.1 * edge, 0.52 + 0.1 * t, 0.36 + 0.06 * t - 0.06 * edge);
+    }
+    gg.setAttribute("color", new THREE.Float32BufferAttribute(cc, 3)); gg.computeVertexNormals(); return gg;
+  })();
+  for (const [x, y, z, rz, s] of list) {
+    const pad = new THREE.Mesh(padGeo, vcol()); pad.position.set(x, y, z); pad.scale.set(0.27 * s, 0.34 * s, 0.07 * s); pad.rotation.z = -rz; pad.rotation.y = (x * 3.1) % 1.2; pad.castShadow = true; g.add(pad);
+    /* rows of spines over both faces of the pad */
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 3; b++) {
+      const u = a * 0.17, v = b * 0.14 - 0.02; if (u * u / 0.075 + v * v / 0.13 > 1) continue;
+      for (const face of [-1, 1]) {
+        const c = new THREE.ConeGeometry(0.006, 0.05 * s, 3); c.translate(0, 0.025 * s, 0); c.rotateX(face * (Math.PI / 2 - 0.3)); c.translate(u * s, v * s, face * 0.075 * s * (1 - 0.25 * Math.hypot(u / 0.27, v / 0.34)));
+        c.rotateZ(-rz); c.rotateY((x * 3.1) % 1.2); c.translate(x, y, z); spines.push(c);
+      }
+    }
+    /* a fruit or a bloom sits on the rim of a pad and is left out where another pad of the plant would swallow it (the audit: nothing cut into a pad by more than 1 cm) */
+    const clear = (px, py) => list.every(([qx, qy, , qr, qs]) => { const dx = px - qx, dy = py - qy, c = Math.cos(qr), n = Math.sin(qr), u = dx * c - dy * n, v = dx * n + dy * c; return (u * u) / Math.pow(0.27 * qs + 0.07, 2) + (v * v) / Math.pow(0.37 * qs + 0.07, 2) > 1; });
+    /* the pad's own rim: a point at angle th round its ellipse (0 is straight up the pad), a little outside the surface so the fruit or bloom sits on the edge as it grows there */
+    const rim = (th, k) => { const a = 0.27 * s * Math.sin(th) * k, b = 0.367 * s * Math.cos(th) * k; return [x + a * Math.cos(rz) + b * Math.sin(rz), y - a * Math.sin(rz) + b * Math.cos(rz)]; };
+    const [fx, fy] = rim(0.55 + r() * 0.3, 1.12), [bx, by] = rim(-0.45 - r() * 0.3, 1.1);
+    if (r() < 0.6 && clear(fx, fy)) { const f = mesh(new THREE.CylinderGeometry(0.045, 0.02, 0.1, 8), fruit, fx, fy, z, g); f.rotation.z = -rz - 0.5; f.userData.rests = true; }
+    if (r() < 0.35 && clear(bx, by)) { const f = mesh(new THREE.SphereGeometry(0.05, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), bloom, bx, by, z + 0.03, g); f.rotation.z = -rz; f.userData.rests = true; }
+  }
+  mesh(mergeGeometries(spines, false), SPINE(), 0, 0, 0, g);
+  return g;
+}
+/* limestone boulders and outcrops: angular blocks with flat faces, pale weathered tops, darker bands (strata) and a little green at the foot, built as one shape each (owner, 9 December 2026:
+   "boulders shapes look off": the shared smoothed balls read as melted lumps). Each is a displaced icosphere with flat shading; userData.noRock keeps the engine's smoothing off it. */
+const STONE_MAT = new THREE.MeshStandardMaterial({ color: 0xb3ada0, roughness: 1, metalness: 0, vertexColors: true, flatShading: false, name: "rock" });   /* pale limestone; the engine's rock shape supplies the shading */
+function block(seed, w, h, d) {
+  /* a weathered stone: the engine's own lumpy, smooth-shaded rock (engine/rocks.js, as every other game has it; owner, 10 December 2026: "these dont look like the smooth stones like in some of the earlier games"),
+     squashed to the size asked and sunk a little into the ground. My own faceted limestone block is gone (rule 10: fix it in the engine, not game by game). */
+  const m = new THREE.Mesh(rockShape(1 + (Math.abs(Math.round(seed)) % 6)), STONE_MAT);
+  m.scale.set(w, h * 0.62, d); m.position.y = 0.37 * h;
+  m.castShadow = true; m.receiveShadow = true; m.userData.rock = true;
+  const g = grp(); g.add(m); return g;
+}
+export function boulder(s = 1, seed = 1) {
+  const g = grp(), r = rng(seed); const b = block(seed, 0.5 * s * (0.9 + r() * 0.3), 0.36 * s * (0.8 + r() * 0.3), 0.42 * s * (0.9 + r() * 0.3)); b.position.y = 0.06 * s; b.rotation.y = r() * 6; g.add(b); return g;
+}
+export function limestone(s = 2.4, h = 2.0, seed = 1) {
+  const g = grp(), r = rng(seed);
+  const parts = [[0, 0, 0, 0.5, 0.5, 0.45], [0.42, 0.05, 0.12, 0.34, 0.32, 0.32], [-0.38, 0.02, -0.1, 0.36, 0.38, 0.34], [0.1, 0.5, 0, 0.3, 0.3, 0.28], [-0.1, -0.02, 0.4, 0.28, 0.2, 0.26]];
+  parts.forEach(([x, y, z, w, hh, d], i) => { const b = block(seed * 11 + i, w * s, hh * h * 1.3, d * s); b.position.set(x * s, y * h, z * s); b.rotation.y = r() * 6; g.add(b); });
+  return g;
+}
+/* the watchman's glass: a brass spyglass of the 1690s (three draws, leather-bound, a brass eyepiece) lying in the fork of a stick driven into the ground, pointed at the bay
+   (the look "glass" in chapter 2 sends you to it). No picture of this glass is known: a general picture of a seaman's telescope of the time. */
+export function spyglass() {
+  const g = grp(), brass = new THREE.MeshStandardMaterial({ color: 0xc09a3e, metalness: 0.7, roughness: 0.35 }), leather = solid(0x4a3320, 0.9);
+  const stickM = solid(0x6a4a2c, 0.95);
+  /* the stick and its two-pronged fork: the prongs leave the stick top at y 1.13 and open upward at 0.4 rad, and the tube (radius 0.022 where it sits) rests in the V
+     exactly where the gap between them is its width (owner, 9 December 2026: "the sticks are not touching the thing properly") */
+  cyl(0.025, 0.03, 1.13, stickM, 0, 0.565, 0, g, 6);
+  for (const sx of [-1, 1]) { const f = cyl(0.016, 0.016, 0.22, stickM, sx * 0.05, 1.2, 0, g, 5); f.rotation.z = -sx * 0.4; }
+  const tube = new THREE.Group(); tube.position.set(0, 1.18, 0); g.add(tube);
+  const seg = (r0, r1, len, z, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 14), m); c.rotation.x = Math.PI / 2; c.position.z = z; c.castShadow = true; c.userData.rests = true; tube.add(c); return c; };
+  seg(0.027, 0.024, 0.28, -0.3, leather); seg(0.022, 0.02, 0.26, -0.04, brass); seg(0.019, 0.017, 0.24, 0.2, brass); seg(0.016, 0.0145, 0.1, 0.37, brass);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.027, 0.1, 14), brass); bell.rotation.x = Math.PI / 2; bell.position.z = 0.48; tube.add(bell); bell.userData.rests = true;   /* the object end */
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.034, 14), new THREE.MeshStandardMaterial({ color: 0x9ec4d8, metalness: 0.9, roughness: 0.05 })); glass.position.z = 0.531; tube.add(glass);
+  seg(0.024, 0.02, 0.05, -0.465, brass); seg(0.014, 0.014, 0.025, -0.5, leather);   /* the eyepiece, near end */
+  tube.rotation.set(0.12, 0, 0);   /* aimed a little down at the bay */
+  return g;
+}
 export function yucca(h = 1.2, seed = 1) {
   const g = grp(),
     r = rng(seed),
@@ -120,8 +192,10 @@ export function driftwood(seed = 1) {
 export function logSeat(L = 1.9, seed = 1) {
   const g = grp(), r = rng(seed), bark = solid(0x5e4834, 1), grain = solid(0xa88a62, 0.95);
   for (const x of [-L * 0.32, L * 0.32]) { const st = cyl(0.15 + r() * 0.03, 0.17, 0.3, bark, x, 0.15, 0, g, 9); st.rotation.y = r() * 3; cyl(0.14, 0.14, 0.012, grain, x, 0.305, 0, g, 9); }
-  const log = mesh(new THREE.CylinderGeometry(0.2, 0.21, L, 12, 1, false, 0, Math.PI), bark, 0, 0.5, 0, g);   /* half a log, the round side down on the stumps */
-  log.rotation.z = -Math.PI / 2; log.userData.rests = true;
+  const half = new THREE.CylinderGeometry(0.2, 0.21, L, 14, 1, false, Math.PI, Math.PI); half.rotateZ(Math.PI / 2);   /* half a log laid along x: after the turn the arc is the lower half, so the round side is down and the flat face up */
+  const log = mesh(half, bark, 0, 0.5, 0, g); log.userData.rests = true;
+  const endCap = (sx) => { const d = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14, Math.PI, Math.PI), bark); d.rotation.y = sx * Math.PI / 2; d.position.set(sx * L / 2, 0.5, 0); g.add(d); d.userData.rests = true; };
+  endCap(1); endCap(-1);   /* the sawn ends close the half log */
   const top = box(L - 0.02, 0.016, 0.39, grain, 0, 0.506, 0, g); top.userData.rests = true;   /* the split face, pale */
   return g;
 }

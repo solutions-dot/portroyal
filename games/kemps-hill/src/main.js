@@ -15,7 +15,7 @@ import { sceneWarning, readWhatHappened } from "../../../engine/scene-warning.js
 import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
-import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";
+import { offerNextChapter, nextLines, goingStraight, startCard, titleFade, coverWhile } from "../../../engine/chapter-end.js";
 import { registerActivities } from "../../../engine/activities.js";   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
@@ -162,7 +162,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") spec.skin ? o.material.color.setRGB(...spec.skin) : o.material.color.setScalar(1.55);   /* cast.js skin: a lighter, rosier skin (the French sailor; the vertex colours keep the lips and shading) */   /* owner rule 9: skin reads in every light (Hair stays at 1) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
     if (spec.tint?.[o.material.name] !== undefined) { o.material.vertexColors = false; o.material.color.setHex(spec.tint[o.material.name]); }   /* a body dressed for another part (cast.js tint), as Selassie does */
   });
@@ -665,7 +665,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -1047,7 +1047,7 @@ let bedT = 0;
 function audioTick(Q, dt) {
   if (!AU.ctx || !AU.on || AU.ctx.state !== "running" || (bedT += dt) < 0.1) return;
   const B = Q.beds || {},
-    k = talking ? 0.6 : 1,
+    k = (talking ? 0.6 : 1) * (DIR.on ? 0.3 : 0.5),   /* the place's sound sits at half its old level, and lower again under a film, which brings its own sounds and a voice (owner, 9 December 2026: "ambient noise too loud in the scene") */
     t = bedT;
   bedT = 0;
   placeBeds(B, k);   /* every bed incl. crickets, and recorded birds, fire and owls (engine/audio.js) */
@@ -1068,15 +1068,18 @@ function frame(now) {
 async function start() {
   if (!ready) return;
   audioInit();
-  begin();
-  if (saved) {
-    const d = saved;
-    saved = null;
-    Object.assign(S, d, { started: true });
-    await go(d.stage, { restore: d });
-    return;
-  }
-  await go(FIRST);   /* the first chapter's card, then its opening scene (go) */
+  /* dark from Start until the first card is up, so no place flashes before it (engine/chapter-end.js coverWhile) */
+  await coverWhile($("fade"), async () => {
+    begin();
+    if (saved) {
+      const d = saved;
+      saved = null;
+      Object.assign(S, d, { started: true });
+      await go(d.stage, { restore: d });
+      return;
+    }
+    await go(FIRST);   /* the first chapter's card, then its opening scene (go) */
+  });
 }
 $("start").onclick = start;
 onLoadFail(() => {

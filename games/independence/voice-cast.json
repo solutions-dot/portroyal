@@ -1,5 +1,15 @@
 [
  {
+  "key": "The paper boy|Gleaner! Anthem news! Gleaner!",
+  "who": "The paper boy",
+  "text": "Gleaner! Anthem news! Gleaner!",
+  "spoken": "Gleaner! Anthem news! Gleaner!",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-37feb055"
+ },
+ {
   "key": "You|Is it about the anthem?",
   "who": "You",
   "text": "Is it about the anthem?",
@@ -8,6 +18,16 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-9e5c9e7a"
+ },
+ {
+  "key": "The paper boy|Everybody wants it. Take it to your grandma, quick.",
+  "who": "The paper boy",
+  "text": "Everybody wants it. Take it to your grandma, quick.",
+  "spoken": "Everybody wants it. Take it to your grandma, quick.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-cebd2414"
  },
  {
   "key": "Mr Dacres|I rang that bell till my arm hurt.",
@@ -310,6 +330,16 @@
   "stem": "c-dcc748e7"
  },
  {
+  "key": "Mr Gayle|Good morning, young man. Out with your mother?",
+  "who": "Mr Gayle",
+  "text": "Good morning, young man. Out with your mother?",
+  "spoken": "Good morning, young man. Out with your mother?",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "excited",
+  "speed": 1.01,
+  "stem": "c-1078e6ce"
+ },
+ {
   "key": "You|What do you hope for, Mr Gayle?",
   "who": "You",
   "text": "What do you hope for, Mr Gayle?",
@@ -318,6 +348,26 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-34f757bb"
+ },
+ {
+  "key": "Mr Gayle|Jamaicans running the banks and the offices.",
+  "who": "Mr Gayle",
+  "text": "Jamaicans running the banks and the offices.",
+  "spoken": "Jamaicans running the banks and the offices.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-0234c32e"
+ },
+ {
+  "key": "Mr Gayle|My pension, and what a loaf will cost.",
+  "who": "Mr Gayle",
+  "text": "My pension, and what a loaf will cost.",
+  "spoken": "My pension, and what a loaf will cost.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.95,
+  "stem": "c-61529d1d"
  },
  {
   "key": "Mum|Come in and sing before the radio finishes.",
@@ -380,6 +430,16 @@
   "stem": "c-b6691999"
  },
  {
+  "key": "Cliff|I have the sheet. Hold it up, I will start.",
+  "who": "Cliff",
+  "text": "I have the sheet. Hold it up, I will start.",
+  "spoken": "I have the sheet. Hold it up, I will start.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-109414ed"
+ },
+ {
   "key": "You|What do you hope for, Cliff?",
   "who": "You",
   "text": "What do you hope for, Cliff?",
@@ -388,6 +448,36 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-7b3829f0"
+ },
+ {
+  "key": "Cliff|To march in front of the whole world.",
+  "who": "Cliff",
+  "text": "To march in front of the whole world.",
+  "spoken": "To march in front of the whole world.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-e5552200"
+ },
+ {
+  "key": "Cliff|That I will do it wrong.",
+  "who": "Cliff",
+  "text": "That I will do it wrong.",
+  "spoken": "That I will do it wrong.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "sad",
+  "speed": 0.98,
+  "stem": "c-d8e3d7e6"
+ },
+ {
+  "key": "Miss Vera|Ah, Roy's boy. You bring the little flag?",
+  "who": "Miss Vera",
+  "text": "Ah, Roy's boy. You bring the little flag?",
+  "spoken": "Ah, Roy's boy. You bring the little flag?",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-4999a876"
  },
  {
   "key": "You|Uncle Roy painted it. Where shall I hang it?",
@@ -400,6 +490,16 @@
   "stem": "c-5d6844dd"
  },
  {
+  "key": "Miss Vera|On the line, with the sheets. Colours and all.",
+  "who": "Miss Vera",
+  "text": "On the line, with the sheets. Colours and all.",
+  "spoken": "On the line, with the sheets. Colours and all.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-9713864d"
+ },
+ {
   "key": "You|What do you hope for, Miss Vera?",
   "who": "You",
   "text": "What do you hope for, Miss Vera?",
@@ -408,6 +508,46 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-5eac995c"
+ },
+ {
+  "key": "Miss Vera|That my grandson passes for a good school.",
+  "who": "Miss Vera",
+  "text": "That my grandson passes for a good school.",
+  "spoken": "That my grandson passes for a good school.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-ada100d4"
+ },
+ {
+  "key": "Miss Vera|That a flag will not put food in the pot.",
+  "who": "Miss Vera",
+  "text": "That a flag will not put food in the pot.",
+  "spoken": "That a flag will not put food in the pot.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "sad",
+  "speed": 0.86,
+  "stem": "c-2dd76e61"
+ },
+ {
+  "key": "Miss Vera|But he will wave it. And so will I.",
+  "who": "Miss Vera",
+  "text": "But he will wave it. And so will I.",
+  "spoken": "But he will wave it. And so will I.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-55876f03"
+ },
+ {
+  "key": "Miss Vera|Roy's boy! Come, sit. The whole yard is here.",
+  "who": "Miss Vera",
+  "text": "Roy's boy! Come, sit. The whole yard is here.",
+  "spoken": "Roy's boy! Come, sit. The whole yard is here.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-bae75897"
  },
  {
   "key": "You|Is the fight on the radio?",
@@ -420,6 +560,16 @@
   "stem": "c-41eff2eb"
  },
  {
+  "key": "Miss Vera|Bunny Grant, against the Englishman. Hush now.",
+  "who": "Miss Vera",
+  "text": "Bunny Grant, against the Englishman. Hush now.",
+  "spoken": "Bunny Grant, against the Englishman. Hush now.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.94,
+  "stem": "c-35808a2a"
+ },
+ {
   "key": "You|Who will win?",
   "who": "You",
   "text": "Who will win?",
@@ -430,13 +580,23 @@
   "stem": "c-0f5f2798"
  },
  {
+  "key": "Miss Vera|Jamaica. It must. A present for the week.",
+  "who": "Miss Vera",
+  "text": "Jamaica. It must. A present for the week.",
+  "spoken": "Jamaica. It must. A present for the week.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "excited",
+  "speed": 1,
+  "stem": "c-1a8c3430"
+ },
+ {
   "key": "Winston|Gran says sit down. I cannot sit down!",
   "who": "Winston",
   "text": "Gran says sit down. I cannot sit down!",
   "spoken": "Gran says sit down. I cannot sit down!",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "excited",
-  "speed": 1.1,
+  "speed": 1.06,
   "stem": "c-5d4fe3c7"
  },
  {
@@ -454,9 +614,9 @@
   "who": "Winston",
   "text": "A place at a big school.",
   "spoken": "A place at a big school.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "content",
-  "speed": 1,
+  "speed": 0.96,
   "stem": "c-b100c00b"
  },
  {
@@ -464,10 +624,20 @@
   "who": "Winston",
   "text": "That Gran works too hard for it.",
   "spoken": "That Gran works too hard for it.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "sad",
-  "speed": 0.96,
+  "speed": 0.92,
   "stem": "c-108555ee"
+ },
+ {
+  "key": "Cliff|You came! Hold these programmes. Do not drop one.",
+  "who": "Cliff",
+  "text": "You came! Hold these programmes. Do not drop one.",
+  "spoken": "You came! Hold these programmes. Do not drop one.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-007140d0"
  },
  {
   "key": "You|It is so full, Cliff. Everyone is here.",
@@ -478,6 +648,16 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-f1bc0e79"
+ },
+ {
+  "key": "Cliff|Here is your ticket. Do not lose it.",
+  "who": "Cliff",
+  "text": "Here is your ticket. Do not lose it.",
+  "spoken": "Here is your ticket. Do not lose it.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-9302946f"
  },
  {
   "key": "The Scout leader|Cliff's cousin? Good. Bring those to the front.",
@@ -540,6 +720,16 @@
   "stem": "c-28ba9daf"
  },
  {
+  "key": "Miss Campbell|Good morning, Trevor! Line up with your class.",
+  "who": "Miss Campbell",
+  "text": "Good morning, Trevor! Line up with your class.",
+  "spoken": "Good morning, Trevor! Line up with your class.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-ecff0832"
+ },
+ {
   "key": "You|Why are we at school? It is the holidays.",
   "who": "You",
   "text": "Why are we at school? It is the holidays.",
@@ -550,6 +740,16 @@
   "stem": "c-263c355e"
  },
  {
+  "key": "Miss Campbell|Every school in Jamaica is doing this today.",
+  "who": "Miss Campbell",
+  "text": "Every school in Jamaica is doing this today.",
+  "spoken": "Every school in Jamaica is doing this today.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-6237f4db"
+ },
+ {
   "key": "You|What do you hope for, Miss Campbell?",
   "who": "You",
   "text": "What do you hope for, Miss Campbell?",
@@ -558,6 +758,36 @@
   "emotion": "content",
   "speed": 1.04,
   "stem": "c-9a83c0da"
+ },
+ {
+  "key": "Miss Campbell|That every child here stays in school.",
+  "who": "Miss Campbell",
+  "text": "That every child here stays in school.",
+  "spoken": "That every child here stays in school.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-a2af630a"
+ },
+ {
+  "key": "Miss Campbell|Desks, books, chalk. We never have enough.",
+  "who": "Miss Campbell",
+  "text": "Desks, books, chalk. We never have enough.",
+  "spoken": "Desks, books, chalk. We never have enough.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "sad",
+  "speed": 0.92,
+  "stem": "c-61900cf8"
+ },
+ {
+  "key": "Miss Campbell|But today we plant a tree. Come, Trevor.",
+  "who": "Miss Campbell",
+  "text": "But today we plant a tree. Come, Trevor.",
+  "spoken": "But today we plant a tree. Come, Trevor.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-a861b93e"
  },
  {
   "key": "Grandma Cissie|Come and sit. Did you hear what Miss Lou said?",
@@ -744,9 +974,9 @@
   "who": "Grandpa Trevor",
   "text": "Jada! Come and see this tree.",
   "spoken": "Jada! Come and see this tree.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-bef3af9d"
  },
  {
@@ -764,9 +994,9 @@
   "who": "Grandpa Trevor",
   "text": "I did. The Monday after independence. I was ten.",
   "spoken": "I did. The Monday after independence. I was ten.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-d98fbe7d"
  },
  {
@@ -784,9 +1014,9 @@
   "who": "Grandpa Trevor",
   "text": "The flag. The anthem. The sixth of August.",
   "spoken": "The flag. The anthem. The sixth of August.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-e5b0b51d"
  },
  {
@@ -804,9 +1034,9 @@
   "who": "Grandpa Trevor",
   "text": "Still there. They still fill it for the big shows.",
   "spoken": "Still there. They still fill it for the big shows.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-be6a533d"
  },
  {
@@ -814,9 +1044,9 @@
   "who": "Grandpa Trevor",
   "text": "Everyone hoped for something. Some got it. Some still wait.",
   "spoken": "Everyone hoped for something. Some got it. Some still wait.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-f2799857"
  },
  {
@@ -834,9 +1064,9 @@
   "who": "Grandpa Trevor",
   "text": "A vote where everyone has a say. I remember one.",
   "spoken": "A vote where everyone has a say. I remember one.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.9,
+  "speed": 0.95,
   "stem": "c-d8d3c4e7"
  },
  {
@@ -854,9 +1084,9 @@
   "who": "Grandpa Trevor",
   "text": "The night of the bells, 1961. Bells from end to end.",
   "spoken": "The night of the bells, nineteen sixty-one. Bells from end to end.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "excited",
-  "speed": 0.95,
+  "speed": 1.01,
   "stem": "c-7992ac3f"
  },
  {
@@ -874,9 +1104,9 @@
   "who": "Grandpa Trevor",
   "text": "People talk of a Jamaican head of state. Nobody has voted yet.",
   "spoken": "People talk of a Jamaican head of state. Nobody has voted yet.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-2e4b5931"
  },
  {
@@ -884,10 +1114,30 @@
   "who": "Grandpa Trevor",
   "text": "That one is yours to decide, Jada.",
   "spoken": "That one is yours to decide, Jada.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-c69838ee"
+ },
+ {
+  "key": "The paper boy|Gleaner! Anthem news!",
+  "who": "The paper boy",
+  "text": "Gleaner! Anthem news!",
+  "spoken": "Gleaner! Anthem news!",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-272547a4"
+ },
+ {
+  "key": "The paper boy|Run, run! The paper will not wait.",
+  "who": "The paper boy",
+  "text": "Run, run! The paper will not wait.",
+  "spoken": "Run, run! The paper will not wait.",
+  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
+  "emotion": "excited",
+  "speed": 1.06,
+  "stem": "c-6cb9cc55"
  },
  {
   "key": "Mr Dacres|Our own flag. Before I die.",
@@ -970,6 +1220,26 @@
   "stem": "c-661480b9"
  },
  {
+  "key": "Cliff|Scouts are never late.",
+  "who": "Cliff",
+  "text": "Scouts are never late.",
+  "spoken": "Scouts are never late.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-488d0b92"
+ },
+ {
+  "key": "Cliff|Do not tell anyone I am nervous.",
+  "who": "Cliff",
+  "text": "Do not tell anyone I am nervous.",
+  "spoken": "Do not tell anyone I am nervous.",
+  "voice": "dac044c3-0e78-4d47-913b-6e47e80e8e3e",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-19595db0"
+ },
+ {
   "key": "Aunty Pearl|Mangoes, two for a penny!",
   "who": "Aunty Pearl",
   "text": "Mangoes, two for a penny!",
@@ -990,13 +1260,53 @@
   "stem": "c-a7f90946"
  },
  {
+  "key": "Mr Gayle|A bank is a serious place, young man.",
+  "who": "Mr Gayle",
+  "text": "A bank is a serious place, young man.",
+  "spoken": "A bank is a serious place, young man.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-fe36cc1b"
+ },
+ {
+  "key": "Mr Gayle|My pension, you know. My pension.",
+  "who": "Mr Gayle",
+  "text": "My pension, you know. My pension.",
+  "spoken": "My pension, you know. My pension.",
+  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "emotion": "content",
+  "speed": 0.91,
+  "stem": "c-2f187a9d"
+ },
+ {
+  "key": "Miss Vera|Ironing waits for nobody, Trevor.",
+  "who": "Miss Vera",
+  "text": "Ironing waits for nobody, Trevor.",
+  "spoken": "Ironing waits for nobody, Trevor.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-1a05d162"
+ },
+ {
+  "key": "Miss Vera|A flag is nice. A school place is nicer.",
+  "who": "Miss Vera",
+  "text": "A flag is nice. A school place is nicer.",
+  "spoken": "A flag is nice. A school place is nicer.",
+  "voice": "91558192-531d-427d-84f4-51db27aa6b5c",
+  "emotion": "content",
+  "speed": 0.9,
+  "stem": "c-307e6960"
+ },
+ {
   "key": "Winston|Bunny Grant! Bunny Grant!",
   "who": "Winston",
   "text": "Bunny Grant! Bunny Grant!",
   "spoken": "Bunny Grant! Bunny Grant!",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "excited",
-  "speed": 1.1,
+  "speed": 1.06,
   "stem": "c-6bd0bfc8"
  },
  {
@@ -1004,9 +1314,9 @@
   "who": "Winston",
   "text": "Gran says I must be quiet. I cannot.",
   "spoken": "Gran says I must be quiet. I cannot.",
-  "voice": "f8b95dbe-5d18-488f-acd3-e2fc7a993680",
+  "voice": "b883942d-facf-4719-917d-b164d2f3d93b",
   "emotion": "content",
-  "speed": 1,
+  "speed": 0.96,
   "stem": "c-7dfa688d"
  },
  {
@@ -1030,13 +1340,33 @@
   "stem": "c-00b86892"
  },
  {
+  "key": "Miss Campbell|Line up, line up. Every class together.",
+  "who": "Miss Campbell",
+  "text": "Line up, line up. Every class together.",
+  "spoken": "Line up, line up. Every class together.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-f4b493ec"
+ },
+ {
+  "key": "Miss Campbell|Today we plant a tree.",
+  "who": "Miss Campbell",
+  "text": "Today we plant a tree.",
+  "spoken": "Today we plant a tree.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "emotion": "content",
+  "speed": 0.96,
+  "stem": "c-069eac5f"
+ },
+ {
   "key": "Grandpa Trevor|Sit with me under the tree.",
   "who": "Grandpa Trevor",
   "text": "Sit with me under the tree.",
   "spoken": "Sit with me under the tree.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-b0f7a8ed"
  },
  {
@@ -1044,9 +1374,9 @@
   "who": "Grandpa Trevor",
   "text": "Ask me anything, Jada.",
   "spoken": "Ask me anything, Jada.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
+  "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
-  "speed": 0.86,
+  "speed": 0.91,
   "stem": "c-7a5aeb86"
  },
  {

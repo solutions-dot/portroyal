@@ -54,13 +54,13 @@
   "key": "Ama|Soldiers or French, we cook for them. Stay near me."
  },
  {
-  "file": "c-a737d52a.mp3",
+  "file": "c-6554377d.mp3",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
   "emotion": "content",
   "speed": 0.97,
-  "text": "Martial law. The Governor has called out the militia.",
+  "text": "The Governor has called out every man he can find.",
   "who": "Mr Hubbard",
-  "key": "Mr Hubbard|Martial law. The Governor has called out the militia."
+  "key": "Mr Hubbard|The Governor has called out every man he can find."
  },
  {
   "file": "c-b127d47c.mp3",
@@ -108,13 +108,13 @@
   "key": "The watchman|Take the glass. Look south."
  },
  {
-  "file": "c-ecb571b9.mp3",
+  "file": "c-13558da6.mp3",
   "voice": "e09b6b48-9904-49ed-9c67-6d4def9deda0",
   "emotion": "content",
   "speed": 0.95,
-  "text": "Seventeen. Run to Mister Hubbard. Tell him.",
+  "text": "They are turning in. Run to Mister Hubbard. Tell him.",
   "who": "The watchman",
-  "key": "The watchman|Seventeen. Run to Mr Hubbard. Tell him."
+  "key": "The watchman|They are turning in. Run to Mr Hubbard. Tell him."
  },
  {
   "file": "c-91c30b13.mp3",
@@ -153,31 +153,31 @@
   "key": "Colonel Sutton|Bring the cartridges. Quickly."
  },
  {
-  "file": "c-76635920.mp3",
+  "file": "c-09ab4e68.mp3",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "sad",
   "speed": 0.92,
-  "text": "The wall is gone. We crossed the river.",
+  "text": "Quiet now. Hear that? Nobody is shooting.",
   "who": "Jack",
-  "key": "Jack|The wall is gone. We crossed the river."
+  "key": "Jack|Quiet now. Hear that? Nobody is shooting."
  },
  {
-  "file": "c-19321022.mp3",
+  "file": "c-49cace94.mp3",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.95,
-  "text": "Tired men. Footsore. They still charged. I saw.",
+  "text": "It did not. But we are still here.",
   "who": "Jack",
-  "key": "Jack|Tired men. Footsore. They still charged. I saw."
+  "key": "Jack|It did not. But we are still here."
  },
  {
-  "file": "c-70bef51b.mp3",
+  "file": "c-91a54a37.mp3",
   "voice": "e10a81c4-f597-4382-a675-5cb5d5db7170",
   "emotion": "content",
   "speed": 0.95,
-  "text": "The French went back. They will come again.",
+  "text": "Go. Find where the men are resting.",
   "who": "Jack",
-  "key": "Jack|The French went back. They will come again."
+  "key": "Jack|Go. Find where the men are resting."
  },
  {
   "file": "c-5e987165.mp3",
@@ -252,13 +252,13 @@
   "key": "Major Lloyd|Eat. Sleep. Tomorrow is Sunday."
  },
  {
-  "file": "c-7b97b8ef.mp3",
+  "file": "c-41c02124.mp3",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
   "emotion": "sad",
   "speed": 0.94,
-  "text": "Twenty men. Bread. Water. Shutters shut.",
+  "text": "Shutters shut. Bread and water ready.",
   "who": "Mr Hubbard",
-  "key": "Mr Hubbard|Twenty men. Bread. Water. Shutters shut."
+  "key": "Mr Hubbard|Shutters shut. Bread and water ready."
  },
  {
   "file": "c-c54bfde3.mp3",
@@ -333,13 +333,13 @@
   "key": "Mother Yaa|Nobody knows where the ships go. Eat, child."
  },
  {
-  "file": "c-51c6deeb.mp3",
+  "file": "c-dc29e4f0.mp3",
   "voice": "dcddf1f4-b114-4b5d-9158-895cbba0e406",
-  "emotion": "sad",
-  "speed": 0.94,
-  "text": "Fifty works burned. Many hands gone.",
+  "emotion": "content",
+  "speed": 0.97,
+  "text": "I must send the Governor a list.",
   "who": "Mr Hubbard",
-  "key": "Mr Hubbard|Fifty works burned. Many hands gone."
+  "key": "Mr Hubbard|I must send the Governor a list."
  },
  {
   "file": "c-b2baa239.mp3",
@@ -567,22 +567,22 @@
   "key": "What we really know. The record: the French landed at Carlisle Bay on 19 July 1694, were held at a brick house on 22 July, and sailed on 24 July. About 1,300 enslaved people were carried away. Their names are not in it. Kwasi and his people are made up. The rest follows the record."
  },
  {
-  "file": "n-498e1854.mp3",
+  "file": "n-7c2aac8e.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95,
-  "text": "Brick, hot from the sun. A man swings the shutter shut.",
+  "text": "Hot brick walls. A man swings the shutters shut.",
   "who": "Narrator",
-  "key": "Brick, hot from the sun. A man swings the shutter shut."
+  "key": "Hot brick walls. A man swings the shutters shut."
  },
  {
-  "file": "n-54f3ae26.mp3",
+  "file": "n-9dbc40e1.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95,
-  "text": "A slit is left. It looks like a gap for a gun.",
+  "text": "A slit is left between them, like a gap for a gun.",
   "who": "Narrator",
-  "key": "A slit is left. It looks like a gap for a gun."
+  "key": "A slit is left between them, like a gap for a gun."
  },
  {
   "file": "n-6df029f7.mp3",
@@ -621,15 +621,6 @@
   "key": "They grow. They turn this way."
  },
  {
-  "file": "n-6dfa9d6d.mp3",
-  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "text": "Sir William Beeston saw seventeen ships heading for Carlisle Bay on the eighteenth of July sixteen ninety-four.",
-  "who": "Narrator",
-  "key": "Sir William Beeston saw seventeen ships heading for Carlisle Bay on 18 July 1694."
- },
- {
   "file": "n-6957a2c3.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
@@ -637,6 +628,15 @@
   "text": "A hill like this was a good place to watch from.",
   "who": "Narrator",
   "key": "A hill like this was a good place to watch from."
+ },
+ {
+  "file": "n-36f28c96.mp3",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95,
+  "text": "The National Library of Jamaica says the lookout was used in sixteen ninety-four.",
+  "who": "Narrator",
+  "key": "The National Library of Jamaica says the lookout was used in 1694."
  },
  {
   "file": "n-e93b5a68.mp3",
@@ -693,22 +693,22 @@
   "key": "A line of men, coming this way."
  },
  {
-  "file": "n-988e73bb.mp3",
+  "file": "n-c8e3de45.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95,
-  "text": "On Sunday the twenty-second of July the French marched up the road to this house.",
+  "text": "Through a slit like this, a man could watch the road.",
   "who": "Narrator",
-  "key": "On Sunday 22 July the French marched up the road to this house."
+  "key": "Through a slit like this, a man could watch the road."
  },
  {
-  "file": "n-47dca2c9.mp3",
+  "file": "n-54515999.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95,
-  "text": "The record says twenty men held it, with food and powder.",
+  "text": "The record does not say who stood at which window.",
   "who": "Narrator",
-  "key": "The record says twenty men held it, with food and powder."
+  "key": "The record does not say who stood at which window."
  },
  {
   "file": "n-ec994c6f.mp3",
@@ -738,13 +738,13 @@
   "key": "Estates kept lists of the people they held."
  },
  {
-  "file": "n-0b0aa2f6.mp3",
+  "file": "n-f40e5da4.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95,
-  "text": "No list from Mister Hubbard's land is known. The record gives the people carried off as a number: about one thousand three hundred.",
+  "text": "No list from Mister Hubbard's land is known. The record gives the people carried off as a number, not as names.",
   "who": "Narrator",
-  "key": "No list from Mr Hubbard's land is known. The record gives the people carried off as a number: about 1,300."
+  "key": "No list from Mr Hubbard's land is known. The record gives the people carried off as a number, not as names."
  },
  {
   "file": "n-aee452bf.mp3",
@@ -886,9 +886,9 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.92,
-  "text": "Martial law is called. Every officer to his post.",
+  "text": "In a week, Jamaica is under martial law.",
   "who": "Narrator",
-  "key": "Martial law is called. Every officer to his post."
+  "key": "In a week, Jamaica is under martial law."
  },
  {
   "file": "narrator-sails-0.mp3",
@@ -913,18 +913,18 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93,
-  "text": "They turn toward Carlisle Bay.",
+  "text": "The fleet turns in toward the coast.",
   "who": "Narrator",
-  "key": "They turn toward Carlisle Bay."
+  "key": "The fleet turns in toward the coast."
  },
  {
   "file": "narrator-sails-20.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.93,
-  "text": "Beeston sends horse and foot. They have thirty-six miles to go.",
+  "text": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go.",
   "who": "Narrator",
-  "key": "Beeston sends horse and foot. They have thirty-six miles to go."
+  "key": "Beeston sends horse and foot from Spanish Town. They have thirty-six miles to go."
  },
  {
   "file": "narrator-wall-0.mp3",
@@ -967,9 +967,9 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.92,
-  "text": "Then tired men from Saint Catherine and Saint Elizabeth, after thirty-six miles, charge.",
+  "text": "Then tired men from Saint Catherine and Saint Elizabeth charge.",
   "who": "Narrator",
-  "key": "Then tired men from St Catherine and St Elizabeth, after thirty-six miles, charge."
+  "key": "Then tired men from St Catherine and St Elizabeth charge."
  },
  {
   "file": "narrator-wall-32.mp3",
@@ -1003,18 +1003,18 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "Major Richard Lloyd is chosen to command.",
+  "text": "Nobody laid in food. They share what little there is.",
   "who": "Narrator",
-  "key": "Major Richard Lloyd is chosen to command."
+  "key": "Nobody laid in food. They share what little there is."
  },
  {
   "file": "narrator-fire-19.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "Tomorrow is Sunday. The French are not gone.",
+  "text": "Out in the dark, the French are still there.",
   "who": "Narrator",
-  "key": "Tomorrow is Sunday. The French are not gone."
+  "key": "Out in the dark, the French are still there."
  },
  {
   "file": "narrator-attack-0.mp3",
@@ -1030,9 +1030,9 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.92,
-  "text": "Mister Hubbard's brick house. Twenty men inside, with food and powder.",
+  "text": "In the brick house, the men wait behind shuttered windows.",
   "who": "Narrator",
-  "key": "Mr Hubbard's brick house. Twenty men inside, with food and powder."
+  "key": "In the brick house, the men wait behind shuttered windows."
  },
  {
   "file": "narrator-attack-14.mp3",
@@ -1075,18 +1075,18 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.9,
-  "text": "Fifty men in the house. Others lie in the cane by the road.",
+  "text": "The house is full of waiting men. The road is dark.",
   "who": "Narrator",
-  "key": "Fifty men in the house. Others lie in the cane by the road."
+  "key": "The house is full of waiting men. The road is dark."
  },
  {
   "file": "narrator-ambush-13.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.9,
-  "text": "The French hear nothing, and see nothing, and wait.",
+  "text": "Far off, the French camp fires burn.",
   "who": "Narrator",
-  "key": "The French hear nothing, and see nothing, and wait."
+  "key": "Far off, the French camp fires burn."
  },
  {
   "file": "narrator-ambush-19.mp3",
@@ -1120,9 +1120,9 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "On Tuesday the whole fleet sails.",
+  "text": "Smoke drifts over the bay.",
   "who": "Narrator",
-  "key": "On Tuesday the whole fleet sails."
+  "key": "Smoke drifts over the bay."
  },
  {
   "file": "narrator-after-0.mp3",
@@ -1138,27 +1138,27 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "Fifty sugar works are burnt. People are counting.",
+  "text": "In the burnt yards, people are counting who is left.",
   "who": "Narrator",
-  "key": "Fifty sugar works are burnt. People are counting."
+  "key": "In the burnt yards, people are counting who is left."
  },
  {
   "file": "narrator-after-12.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "About one thousand three hundred enslaved people have been carried off.",
+  "text": "Many were taken to the ships.",
   "who": "Narrator",
-  "key": "About 1,300 enslaved people have been carried off."
+  "key": "Many were taken to the ships."
  },
  {
   "file": "narrator-after-17.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "sad",
   "speed": 0.9,
-  "text": "In the yard, some places by the fire are empty.",
+  "text": "The yard is quiet. The fire burns low.",
   "who": "Narrator",
-  "key": "In the yard, some places by the fire are empty."
+  "key": "The yard is quiet. The fire burns low."
  },
  {
   "file": "narrator-count-0.mp3",
@@ -1246,17 +1246,17 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "content",
   "speed": 0.95,
-  "text": "Old cannon lie in the grass.",
+  "text": "Up here, something old lies in the grass.",
   "who": "Narrator",
-  "key": "Old cannon lie in the grass."
+  "key": "Up here, something old lies in the grass."
  },
  {
   "file": "narrator-today-20.mp3",
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "content",
   "speed": 0.95,
-  "text": "The enslaved men and women of sixteen ninety-four are in the record as a number.",
+  "text": "The hill is quiet now. Grass grows where the camp stood.",
   "who": "Narrator",
-  "key": "The enslaved men and women of 1694 are in the record as a number."
+  "key": "The hill is quiet now. Grass grows where the camp stood."
  }
 ]

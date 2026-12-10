@@ -112,7 +112,7 @@ export function bushChapel(w = 5.4, d = 10, { burnt = false, seed = 3 } = {}) {
 }
 
 /* a field of sugar cane, about three metres high, as one instanced set of stalks with their leaves. area: [x0, z0, x1, z1] in the group */
-export function caneField(area, { seed = 5, step = 0.55, h = 3.0, clear = [] } = {}) {
+export function caneField(area, { seed = 5, step = 0.8, h = 3.0, clear = [] } = {}) {   /* step 0.8, a stalk of 8 triangles and three leaves: the first field drew 215 000 triangles in the yard, over a phone's 450 000 budget with the trees */
   const g = grp(),
     r = rng(seed),
     pts = [];
@@ -123,14 +123,14 @@ export function caneField(area, { seed = 5, step = 0.55, h = 3.0, clear = [] } =
       if (clear.some(([a, b, c, d]) => px > a && px < c && pz > b && pz < d)) continue;
       pts.push([px, pz, h * (0.8 + r() * 0.35), r() * 6.28, (r() - 0.5) * 0.12]);
     }
-  const stalk = new THREE.CylinderGeometry(0.022, 0.03, 1, 5);
+  const stalk = new THREE.CylinderGeometry(0.026, 0.034, 1, 4, 1, true);
   stalk.translate(0, 0.5, 0);
   const leafG = new THREE.PlaneGeometry(0.12, 1.5);
   leafG.translate(0, 0.75, 0);
   const sM = solid(0x8a9a52, 0.9),
     lM = new THREE.MeshStandardMaterial({ color: 0x6f8f3a, roughness: 0.9, side: THREE.DoubleSide });
   const S = new THREE.InstancedMesh(stalk, sM, pts.length),
-    L = new THREE.InstancedMesh(leafG, lM, pts.length * 4),
+    L = new THREE.InstancedMesh(leafG, lM, pts.length * 3),
     m = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     e = new THREE.Euler();
@@ -138,9 +138,9 @@ export function caneField(area, { seed = 5, step = 0.55, h = 3.0, clear = [] } =
   pts.forEach(([x, z, hh, a, lean], i) => {
     m.compose(new THREE.Vector3(x, 0, z), q.setFromEuler(e.set(lean, a, lean * 0.6)), new THREE.Vector3(1, hh, 1));
     S.setMatrixAt(i, m);
-    for (let k = 0; k < 4; k++) {
-      const y = hh * (0.55 + k * 0.12),
-        ang = a + k * 1.7;
+    for (let k = 0; k < 3; k++) {
+      const y = hh * (0.55 + k * 0.15),
+        ang = a + k * 2.1;
       m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0.9 + r() * 0.5, ang, 0, "YXZ")), new THREE.Vector3(1, 0.8 + r() * 0.4, 1));
       L.setMatrixAt(li++, m);
     }
