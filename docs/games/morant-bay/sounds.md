@@ -68,6 +68,7 @@ Places: **gut** (Stony Gut, chapters 1, 3 and 5), **town** (Spanish Town, chapte
 | Look: Papa's tin box | a tin lid, paper unfolded | kit | `creak`, `latch`, `paper` | `LOOK_SFX.lid`, `main.js:607`. |
 | Look: the Queen's Advice, the notice on the flagpole | a paper smoothed or nailed | kit | `paper` | Own `paper` entry removed; engine `LOOK_SOUNDS.paper`. |
 | Look: King's House great door | the door swings shut | kit | `creak`, `door_close`, `thud` | `LOOK_SFX.door`, `main.js:613`. |
+| All other doors (town house, low house, chapel, King's House front) | none | not wired | `door_open`, `door_close` | Checked 10 December 2026: each stands on the outside wall of a solid box with no room behind it, so none uses `autoDoor` (`engine/door.js`) and they stay shut and silent. The King's House great door is moved by its story step. |
 | Look: the drill in Bogle's yard | drums and a shell | kit | `drum` | `LOOK_SFX.drum`, `main.js:618`: five kit beats; the conch stays a code-made tone. |
 | Look: writing the names | a nib on paper | code-made | none | `LOOK_SFX.pen`, `main.js:619`: eight tiny noise ticks. Nothing close in the kit (see Missing). |
 | Look: the east road | a shell far off, drums, many feet | kit | `drum`, `step_dirt` | `LOOK_SFX.shell`, `main.js:626`, far 0.5 to 0.6; the conch tone stays code-made. |

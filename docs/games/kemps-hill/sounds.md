@@ -23,7 +23,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | Yard, shore, hill | a breeze | engine | `wind_breeze` under the code-made wind bed | `Q.beds.wind` (`places.js:360`, `594`, `649`, `846`, `867`, `1077`); `audioTick` drives it (`main.js:1059`). The hill is the windiest (0.12). |
 | Shore (Carlisle Bay) | the sea at the breastwork | engine | `sea_loop` under the code-made sea bed | `Q.beds.sea` at `places.js:649`, `846`. |
 | Journal, goals, card taps | page turn, chimes, taps | engine | `page` and code-made tones | `uiSound` calls in `main.js` and `ui.js`. |
-| All doors and shutters | none | engine, not triggered | `door_open`, `door_close`, `latch` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not; the house shutters are set shut or open by step (`places.js:435`, `shut()`), with no animation and no sound. |
+| All doors and shutters | none | engine, not triggered | `door_open`, `door_close`, `latch` | Checked 10 December 2026 for self-opening doors (`autoDoor`, `engine/door.js`): every `makeDoor` door here (the Spanish Town houses, chapel, pen house, public building and King's House fronts) is set on a solid box with no room behind it, so none is wired and none moves. No door sound plays, and none is missing. A door that opens would need a built interior first. |
 | Every talk | the voices | engine | recorded voices | 56 character clips and 84 Narrator clips (CLAUDE.md). Not an effect. |
 | Every film | the score | engine | `scores/score-<film>.mp3` | Ten original beds, "soft low drums only where the guns open" (`HANDOFF.md`). |
 | Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:122-124`. |

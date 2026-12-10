@@ -4,6 +4,7 @@ import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat 
 import { wetGround } from '../../../engine/wet.js';
 import { stormLight, lightning } from '../../../engine/look.js';   /* the storm's own light: green-grey and dim, with soft lightning (engine/look.js, "drama") */
 import { addRecap } from '../../../engine/recap.js';
+import { walkerSteps } from '../../../engine/crowd-steps.js';
 import { autoDoor } from '../../../engine/door.js';   /* a door opens when someone comes to it, and never swings through anyone (10 December 2026) */
 import { sfx } from '../../../engine/sfx.js';   /* the shared kit: doors, coins, the lights coming back (10 December 2026) */
 import { makeHelicopter, rotorSound } from '../../../engine/helicopter.js';   /* the shared helicopter (engine/helicopter.js) */   /* three things you learned, on the last card */
@@ -245,6 +246,7 @@ function npcTick(n, dt) {
   const to = n.path[(n.i + 1) % n.path.length], dx = to[0] - n.x, dz = to[1] - n.z, dist = Math.hypot(dx, dz), sp = 1.1 * dt; faceTo(m, Math.atan2(dx, dz), dt);
   if (dist <= sp) { n.x = to[0]; n.z = to[1]; n.i = (n.i + 1) % n.path.length; n.wait = 2 + Math.random() * 3; n.walking = false; ac.play(null); } else { [n.x,n.z]=slideWalls([n.x,n.z],[n.x+dx/dist*sp,n.z+dz/dist*sp],PL[cur].walls,.22); }
   m.position.set(n.x, m.userData.ground, n.z);
+  walkerSteps(n, dt, { px: state.x, pz: state.z, view: { yaw: state.yaw } });   /* a walker's footsteps near you (engine/crowd-steps.js), on the ground you last walked on */
 }
 
 /* ---------- a glowing speech mark over each person, and a bubble on the nearest ---------- */

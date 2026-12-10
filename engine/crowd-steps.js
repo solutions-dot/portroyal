@@ -22,3 +22,11 @@ export function crowdStep(n, dt, W, O = {}) {
   if (!sfxHas('step_' + kind)) return;
   sfx('step_' + kind, { pan, vol: CROWD_STEP.level * near * near * (AU.voiceOn ? 0.6 : 1) + 0.03, rate: 0.95 + Math.random() * 0.1 });
 }
+
+/* walkerSteps(n, dt, W, O): the same footsteps for a game that moves its own people (Port Royal's Kofi, Melissa's walkers) instead of using engine/ambient.js
+   (owner, 10 December 2026: "it needs to be standardised"). n needs x, z and a `walking` flag the game already keeps; W is { px, pz, view: { yaw } } (the player). Call it
+   once per walker per frame, after the walker has moved. The ground is O.footKind(x, z) or the ground the player last walked on, exactly as for ambient people. */
+export function walkerSteps(n, dt, W, O = {}) {
+  n.amb = n.amb || {}; n.amb.walking = !!n.walking;
+  crowdStep(n, dt, W, { ...O, frame: O.frame ?? ((typeof performance !== 'undefined' ? performance.now() : 0) / 8) });
+}

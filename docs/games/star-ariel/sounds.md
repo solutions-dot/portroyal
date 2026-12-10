@@ -22,7 +22,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | Radio room | the room tone | code-made | brown noise at 0.07 | `Q.beds.room` (`places.js:545`). The only sound of the whole radio room (see below). |
 | Flight film and search film | the Tudor's four engines, louder as the camera comes near, half as loud under a voice | kit (engine) | `prop_idle`, `prop_cruise` via `propEngines()` | `director.js:139-140` calls `propEngines(Q.propLevel(...))` each frame; `Q.propLevel` is at `places.js:813`. The clips are "4 engine prop" recordings of an aircraft type the kit does not name (see Stand-ins). |
 | Journal, goals, card taps | page turn, chimes, taps | engine | `page` and code-made tones | `uiSound` calls in `main.js` and `ui.js`. |
-| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not. |
+| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds play only when a door moves (`autoDoor` or `swingDoor`, `engine/door.js`). No door here is wired (10 December 2026): the terminal door is on a closed box and the radio room door is in a solid wall, so nothing is built behind either. |
 | Every talk | the voices | engine | recorded voices | Narrator and five characters (`docs/games/star-ariel.md`, "Status"). Not an effect. |
 | Every film | the score | engine | `scores/score-<film>.mp3` | Four original beds, "calm, never a tune" (`HANDOFF.md`). |
 | Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:138`. |

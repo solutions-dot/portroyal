@@ -24,7 +24,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | River pool and bank | "the sea" at a river | **kit** | `river_loop` | Wired: the sea bed is taken off the pool and the bank, and `Q.beds.river` (0.12 pool, 0.1 bank; `places.js:260`, `710`) drives a `bedLoop` in `audioTick` (`main.js:1018`). |
 | Library | the room tone | code-made | brown noise at 0.06 | `Q.beds.room` (`places.js:935`). |
 | Journal, goals, card taps | page turn, chimes, taps | engine | `page` and code-made tones | `uiSound` calls in `main.js` and `ui.js`. |
-| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not; the cottage and shed doors never open. |
+| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds play only when a door moves (`autoDoor` or `swingDoor`, `engine/door.js`). No door here is wired (10 December 2026): the cottage door is on a closed box and the library door is in a solid wall, so nothing is built behind either. |
 | Every talk | the voices | engine | recorded voices | 150 files in `site/voices/`. Not an effect. |
 | Every film | the score | engine | `scores/score-<film>.mp3` | Four original beds (`golden-table.md`, "Music"). |
 | Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:137`. |

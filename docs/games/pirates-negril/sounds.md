@@ -22,7 +22,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | Quay and court | a low crowd murmur | engine | `crowd_walla` | `Q.beds.crowd` 0.05 on the quay, 0.04 in the court (`places.js:519`, `1176`). |
 | Court | the room tone | code-made | brown noise at 0.07 | `Q.beds.room` (`places.js:1176`). |
 | Journal, goals, card taps | page turn, chimes, taps | engine | `page` and code-made tones | `uiSound` calls in `main.js` and `ui.js`. |
-| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not, and its doors never open. |
+| All doors | none | engine, not triggered | `door_open`, `door_close` | Door sounds only happen when a game calls `swingDoor` (`engine/door.js:100`). This game does not, and its doors never open. Checked 10 December 2026: the one door (the court's double door, `court()` in `places.js`) stands on a solid wall with no room or space behind it, so it is not wired to `autoDoor` and stays shut and silent. |
 | Every talk | the voices | engine | recorded voices | 83 character lines, 52 narrator clips (`HANDOFF.md`). Not an effect. |
 | Every film | the score | engine | `scores/score-<film>.mp3` | Four original beds. |
 | Every film | a very low rumble under the film | code-made | brown noise 0.014 | `director.js:137`. |

@@ -25,7 +25,7 @@ Source words: **engine** (plays with no game code), **kit** (a film `sounds` lis
 | Port Maria, 1760 and 2026 | the sea against the bluff | engine | `sea_loop` under the code-made sea bed | `Q.beds.sea = 0.12` (`places.js:843`, `953`). |
 | Port Maria yard, Kingston Parade, Spring Path | a low crowd murmur under the scene | engine | `crowd_walla` | `Q.beds.crowd` 0.02 to 0.04 (`places.js:843`, `953`, `1091`). Quiet: the Parade crowd "stand round it, quietly". |
 | Title, journal, goals, card taps | page turn, soft chimes, taps | engine | `page` and code-made tones | `uiSound` calls at `main.js:320`, `536`, `659`; `ui.js:105`. |
-| All doors | none | engine, not triggered | `door_open`, `door_close` | Doors only sound when a game calls `swingDoor` (`engine/door.js:100`). No game here does, and these doors never open, so there is nothing to hear. Not a gap. |
+| All doors | none | engine, not triggered | `door_open`, `door_close` | Checked 10 December 2026 for self-opening doors (`autoDoor`, `engine/door.js`): every `makeDoor` door here (the Spanish Town houses, chapel, pen house, public building and King's House fronts) is set on a solid box with no room behind it, so none is wired and none moves. No door sound plays, and none is missing. A door that opens would need a built interior first. |
 | All five chapters, the talk scenes | the people's voices | engine | recorded voices | 134 Cartesia clips (`docs/games/tacky.md`, "Voices"). Not a sound effect. |
 
 ### Films (the `sounds` lists in `content.js`)

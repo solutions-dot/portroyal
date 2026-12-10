@@ -220,5 +220,5 @@ Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient
 - Listen to everything on a phone and a desktop: nothing has been heard, only measured (`node tools/audio/balance-audit.mjs`).
 - Use `bedLoopAt` (engine/audio.js) for the Tacky hills stream, the Kemps Hill and Golden Table rivers and any placed fire: each needs its coordinates.
 - Melissa and Windrush doors now open by themselves (`autoDoor`); not yet seen in a screenshot from inside the rooms, only unit-tested (`tests/door-auto.mjs`). Decide which of the other ~50 `makeDoor` doors have a room behind them.
-- Port Royal's own walkers have no footsteps (they do not use `createAmbient`). Nanny's horn needs a real abeng with permission.
+- Port Royal's Kofi and Melissa's walkers now have footsteps through `walkerSteps` (not heard in a run: the autoplayer stays away from them). Nanny's horn needs a real abeng with permission.
 - Soundsystem chapters 5 and 7 were built but not played through by the autoplayer.

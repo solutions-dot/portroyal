@@ -15,6 +15,7 @@ Places: **deck** (the schooner Ferret in a calm off Jacmel, chapters 1 and 2), *
 | All three places | your footsteps by ground | engine | `step_wood`, `step_stone` | `stepSound(Q.floor)`: deck "wood" (`places.js:169`), quay "stone" (`686`), court "wood" (`1249`). |
 | All three places | other people's footsteps | engine | `step_dirt` | `engine/crowd-steps.js`: the crew, dockers and court. Always dirt. |
 | Deck, quay, court | people's footsteps on planks and stone | engine | `step_wood`, `step_stone` | Engine fallback (`engine/crowd-steps.js`): walkers use the ground the player last walked on. Nothing to add in the game. |
+| Court double door | none | not wired | `door_open`, `door_close` | Checked 10 December 2026: the door (`court()` in `places.js`) stands on a solid wall with no room behind it, so it does not use `autoDoor` (`engine/door.js`) and stays shut and silent. |
 | Carries: salt pork, letter sheets, Fitton's box, the shark's papers | pick up, put down | engine | `pickup`, `putdown` | `engine/story.js` carry code and `engine/action-sound.js`. |
 | Deck, quay | the sea; on the deck a very flat calm | engine | `sea_loop`, `wind_breeze` | `Q.beds` sea 0.12, wind 0.015 (`places.js:170`); quay sea 0.09, surf 0.03, wind 0.05 (`687`). |
 | Quay, court | a few people talking and moving | engine | `crowd_walla` | `Q.beds.crowd` 0.05 on the quay, 0.04 in the court. |

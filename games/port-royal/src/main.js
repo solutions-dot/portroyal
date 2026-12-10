@@ -23,6 +23,7 @@ import { CL, mixers, grounded, HIPS_Y, setFallbackClip, loadClips, seamLoop, cli
 import { laterClips } from '../../../engine/laterclips.js';   /* the later chapters' clips (engine/laterclips.js) */
 import { jointTurnLimiter } from '../../../engine/bone-pose.js';
 import { cannonShot, sfx } from '../../../engine/sfx.js';   /* a recorded cannon (CC0, engine/sfx.js); the code-made boom below plays if the kit has not loaded */
+import { walkerSteps } from '../../../engine/crowd-steps.js';   /* a walker's boots are heard (10 December 2026) */
 import { AU, soundPref, setSound, audioInit, out, gullCry, stepSound, crackle, chirp, cue, setG, bedLoop, tone, noiseHit, shipCreak, hammer, clink, uiSound, BED_RANGE, bedTest } from '../../../engine/audio.js';
 import { exitReady, exitsReset } from '../../../engine/story.js';
 import { createSea } from '../../../engine/sea.js';
@@ -604,6 +605,7 @@ function kofiTick(dt) { const n = NPCS[0], m = people.kofi, ac = m.userData.anim
   if (d <= sp) { n.x = to[0]; n.z = to[1]; const last = n.route.length - 1; if ((KP.dir > 0 && KP.i === last) || (KP.dir < 0 && KP.i === 0)) { KP.leg = 1 - KP.leg; KP.dir = -KP.dir; n.walking = false; if (KP.leg === 1 && KP.box) stackKofiCrate();
       if (KP.leg === 0 && CL.PickUp) { KP.wait = 3.2; KP.box.visible = false; KP.lift = 2.4; ac.play('PickUp', true); } else { KP.wait = 1.6; ac.play(KP.leg === 0 ? 'CarryIdle' : null); } } KP.i += KP.dir; }
   else { n.x += dx / d * sp; n.z += dz / d * sp; ac.pace(1.25); }   /* the walk or carry clip at the pace that fits his speed, so his feet do not slide */
+  walkerSteps(n, dt, { px: state.x, pz: state.z, view: { yaw: state.yaw } }, { footKind: (x) => (x > SHORE ? 'wood' : 'sand') });   /* his boots are heard near you (engine/crowd-steps.js): sand on the shore, planks on the pier */
   m.position.set(n.x, n.x > SHORE - 2.5 && Math.abs(n.z) < 1.75 ? 0.06 : 0, n.z); }
 function kofiBox(m) { const p1 = KP.hl.getWorldPosition(_dp), p2 = KP.hr.getWorldPosition(_ds); KP.box.position.copy(p1).add(p2).multiplyScalar(0.5); KP.box.position.y -= 0.02; KP.box.position.x += Math.sin(m.rotation.y) * 0.24; KP.box.position.z += Math.cos(m.rotation.y) * 0.24; KP.box.rotation.y = m.rotation.y;   /* held out in front, not inside him */ }
 function stackKofiCrate() {

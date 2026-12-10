@@ -133,4 +133,6 @@ test('sound: the shared cue words, positioned beds, clip sounds and the balance 
   for (const g of ['tacky', 'kemps-hill', 'golden-table']) assert.ok(!/\n  (hearth|murmur|stream|paddle): \(\) =>/.test(readFileSync(`games/${g}/src/director.js`, 'utf8')), `${g}: no private copy of a shared cue word`);
   const ls = readFileSync('engine/look-sounds.js', 'utf8'); for (const n of ['static', 'morse', 'sky', 'book']) assert.ok(new RegExp(`\\n  ${n}: \\(\\)`).test(ls), `look sound ${n}`);
   assert.ok(existsSync('tools/audio/balance-audit.mjs'), 'the balance audit tool exists');
+  assert.ok(/export function walkerSteps/.test(readFileSync('engine/crowd-steps.js', 'utf8')), 'walkerSteps: the shared footsteps for games that move their own people');
+  for (const g of ['port-royal', 'melissa']) assert.ok(/walkerSteps\(n, dt/.test(readFileSync(`games/${g}/src/main.js`, 'utf8')), `${g}: its own walkers use walkerSteps`);
 });
