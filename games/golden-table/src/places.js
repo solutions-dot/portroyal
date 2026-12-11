@@ -545,7 +545,7 @@ function farm() {
   solid1(Q, c, -2.0, -6.0, 2.6, 1.5, Math.PI / 2 + 0.1);   /* end-on beside the cottage's water tank, clear of it */
   for (const [x, z, ry] of [[-2.45, -7.95, 0.4], [-2.35, -7.35, 1.3]]) add(Q, sack(), x, z, 0, ry);   /* sacks of feed in the corner behind the cart */
   wall(Q, -2.6, -7.9, 1.6, 1.4);
-  for (let i = 0; i < 5; i++) { const h = hen(i + 1); h.userData.noBatch = true; add(Q, h, -5 + (i % 3) * 0.9, -0.6 + Math.floor(i / 3) * 0.8, 0, i); }
+  for (let i = 0; i < 5; i++) { const h = hen(i + 1); h.userData.noBatch = true; add(Q, h, -5 + (i % 3) * 0.9, -0.6 + Math.floor(i / 3) * 0.8, 0, i); Q.tickers.push((t, dt) => h.userData.tick(t, dt)); }   /* the hens move (engine/animals.js) */
   const dog = yardDog({ points: [[-6, 1.2], [-3.5, 2.6], [-5.2, 3.4]], seed: 5 });
   Q.group.add(dog);
   Q.tickers.push((t, dt) => dog.userData.tick?.(t, dt));

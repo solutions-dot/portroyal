@@ -27,7 +27,10 @@ export const STEPS = {
   18: w("blackriver", "Mr Dixon remembers.", "playing", 20, { film: "blackriver", show: [] }),
   /* Budget Day: Wednesday 10 April 1963 */
   20: t("gordon", "In Gordon House, talk to Mr Dixon.", ["dixon"], 21, { show: HOUSE, journal: "gordon" }),
-  21: l("gordon", "Watch the Marshal lay the mace on the Table.", ["mace"], 22, { show: HOUSE, journal: "mace" }),
+  21: l("gordon", "Watch the Marshal lay the mace on the Table.", ["mace"], 25, { show: HOUSE, journal: "mace" }),
+  /* a walk between the two scenes (owner, 11 December 2026: "from one cinematic to another.. can feel a little jarring"): one copy of the speech
+     Miss Gayle typed goes from the officials' box to the Minister's place, where he reads from it in the film */
+  25: d("gordon", "Take the speech to Mr Sangster's desk.", ["speech63"], 22, { show: HOUSE }),
   22: w("gordon", "The Minister of Finance stands.", "film", 23, { film: "budget", show: HOUSE }),
   23: w("gordon", "The Minister of Finance stands.", "playing", 24, { film: "budget", show: HOUSE }),
   24: t("gordon", "Talk to Mr Sangster by the Table.", ["sangster"], 30, { show: HOUSE, journal: "budget" }),
@@ -86,6 +89,8 @@ export const STEPS = {
 /* the speech: three typed copies in a buff folder, from Miss Gayle's desk to the Minister's desk in the inner office */
 export const TASKS = {
   speech: { place: "ministry", item: "speech", start: [-2.95, 0.762, -2.1, 0.15], from: [-2.6, -1.4], to: [3.4, -3.25], at: [3.55, 0.766, -4.05], ry: 0.1, label: "Pick up the speech", put: "Put it on the Minister's desk" },
+  /* Budget Day: a copy of the speech, from the officials' box to the Minister's bench desk (places.js gordon) */
+  speech63: { place: "gordon", item: "speech", start: [3.95, 0.772, 5.25, 0.2], from: [3.35, 5.15], to: [-1.7, -1.55], at: [-2.35, 0.759, -1.55], ry: Math.PI / 2, label: "Pick up the speech", put: "Put it on his desk" },
   /* 1965: the files, from Miss Patrick's desk to Mr Sangster's, by his lamp (places.js office) */
   files: { place: "office", item: "files", start: [-3.55, 0.762, 1.75, 0.1], from: [-2.7, 1.6], to: [0.6, -2.4], at: [0.55, 0.766, -3.15], ry: 0.05, label: "Pick up the files", put: "Put them by his lamp" },
 };
@@ -93,10 +98,24 @@ export const TASKS = {
    eases to. act: how long the thing moves (Q.reveal[id](k), k from 0 to 1). say: the story line while it moves. lines: what it means. */
 const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
-  adder: { place: "ministry", at: [-0.2, -0.6], label: "Use the adding machine", title: "The adding machine", view: V([-0.35, 1.32, -1.0], [-0.75, 0.88, -1.95], 36), sound: "crank", act: 3.2,
+  /* two close-ups with several angles (owner, 11 December 2026: "more interesting, smooth camera work"): each opens on a slow creep and cuts
+     on the story lines (engine/lookshot.js cuts) */
+  adder: { place: "ministry", at: [-0.2, -0.6], label: "Use the adding machine", title: "The adding machine", sound: "", act: 7.5,
+    view: V([-0.5, 1.12, -1.48], [-0.78, 0.95, -1.9], 34),   /* the keys, from the front and a little to the right, as you set the figures */
+    cuts: [
+      { line: 1, p: [-0.3, 0.98, -1.74], look: [-0.6, 0.9, -1.93], fov: 32, push: 0.08 },   /* the crank, from its own side, as it goes round */
+      { line: 1, after: 2.0, p: [-0.75, 1.07, -1.66], look: [-0.75, 1.0, -1.98], fov: 26, push: 0.06 },   /* the wheels in the window, rolling up to the total */
+      { line: 2, p: [0.25, 1.55, -0.85], look: [-0.75, 0.95, -1.95], fov: 40, push: 0.1 },   /* the desk and the ledgers, as the meaning is told */
+    ],
     say: ["You key in the figures and pull the crank.", "The wheels turn and click. The total comes up."],
     lines: ["Money in 1963 was pounds, shillings and pence.", "Twelve pence made a shilling. Twenty shillings made a pound.", "Jamaica changed to dollars in 1969."], page: "money" },
-  typing: { place: "ministry", at: [-2.6, -1.3], label: "Watch Miss Gayle type", title: "The last page", view: V([-3.05, 1.42, -3.62], [-3.45, 0.9, -2.42], 38), sound: "type", act: 3.6,
+  typing: { place: "ministry", at: [-2.6, -1.3], label: "Watch Miss Gayle type", title: "The last page", sound: "", act: 9,
+    view: V([-3.92, 1.04, -2.62], [-3.4, 0.98, -2.3], 34),   /* low, past her right shoulder: her hands, the keys, the carriage */
+    cuts: [
+      { line: 1, p: [-3.74, 1.4, -2.98], look: [-3.42, 1.0, -2.3], fov: 26, push: 0.06 },   /* over her shoulder to the page at the roller: the new line comes up */
+      { line: 2, p: [-3.02, 1.24, -1.8], look: [-3.45, 1.06, -2.85], fov: 34, push: 0.1 },   /* across the machine to her face, the page in front */
+      { line: 4, p: [-2.25, 1.68, -1.55], look: [-3.45, 0.95, -2.5], fov: 40, push: 0.12 },   /* the desk and the office round it */
+    ],
     say: ["Clack, clack, clack. Ding! The carriage slides back.", "The last lines come up on the page."],
     lines: ["Farming and the countryside come first.", "New factories get help, so more is made at home.", "Carbon paper makes the copies as she types."], page: "typing" },
   mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.1, 1.8, -1.8], [0.5, 1.12, 0.5], 42), sound: "mace", act: 3.0,   /* the shot of the Table after the cut (places.js Q.lookFirst.mace) */

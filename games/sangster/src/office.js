@@ -99,15 +99,33 @@ export function typewriter() {
   for (const s of [-1, 1]) { const kb = cyl(0.03, 0.03, 0.02, body, s * 0.255, 0.035, 0, car, 16); kb.rotation.z = Math.PI / 2; }
   const lever = box(0.12, 0.012, 0.012, solid(0xb8b8b0, 0.3, 0.8), -0.3, 0.06, 0.02, car); lever.rotation.z = 0.4;
   const paper = rests(box(0.21, 0.28, 0.002, solid(0xf6f2e6, 0.9), 0, 0.17, -0.053, car));   /* behind the roller, as a sheet feeds round it */ paper.rotation.x = -0.18;
-  /* the typed lines on the sheet, on its face towards the typist (the keys side, +z) */
-  const typed = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.24), new THREE.MeshStandardMaterial({ roughness: 0.9, map: cv(192, 256, (x, W, H) => {
+  /* the typed lines on the sheet, on its face towards the typist (the keys side, +z). Each row is a fixed run of letter marks; type(n, c) shows n
+     whole rows and c marks of the next, and feed(s) shows the top s of the sheet above the roller (the rest is round the roller, out of sight) */
+  const ROWS = [];
+  for (let r = 0; r < 18; r++) { const row = []; let px = 14; const end = r % 6 === 5 ? 90 : 176; while (px < end) { const w = 3 + ((r * 7 + px) % 9); row.push([px, w]); px += w + 3; } ROWS.push(row); }
+  const sheet = cv(192, 256, () => {});
+  const draw = (n, c) => {
+    const x = sheet.image.getContext("2d"), W = 192, H = 256;
     x.fillStyle = "#f6f2e6"; x.fillRect(0, 0, W, H);
     x.fillStyle = "#2a2a2c";
-    for (let r = 0; r < 18; r++) { let px = 14; const end = r % 6 === 5 ? 90 : 176; while (px < end) { const w = 3 + ((r * 7 + px) % 9); x.fillRect(px, 18 + r * 12, w, 4); px += w + 3; } }
-  }) }));
+    for (let r = 0; r < Math.min(18, n + 1); r++) ROWS[r].slice(0, r < n ? 99 : c).forEach(([px, w]) => x.fillRect(px, 18 + r * 12, w, 4));
+    sheet.needsUpdate = true;
+  };
+  draw(18, 0);
+  const typed = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.24), new THREE.MeshStandardMaterial({ roughness: 0.9, map: sheet }));
   typed.position.set(0, 0.0, 0.0012);
   rests(typed);
   paper.add(typed);
+  let shown = "";
+  g.userData.rows = ROWS.map((r) => r.length);
+  g.userData.type = (n, c) => { const k = n + ":" + c; if (k !== shown) { shown = k; draw(n, c); } };
+  /* a row r sits (18 + 12 r) / 256 of the 0.24 m print area below its top; the print area starts 0.02 s below the sheet's top edge */
+  g.userData.rowFeed = (r) => Math.min(1, (0.03 + (18 + 12 * r) * 0.0009375) / 0.26);
+  g.userData.feed = (s) => {
+    paper.scale.y = s;
+    paper.position.y = 0.035 + 0.14 * s;   /* the sheet's foot stays at the roller's middle */
+    sheet.repeat.y = s; sheet.offset.y = 1 - s;
+  };
   g.userData.paper = paper;
   g.userData.carriage = car;
   return g;
@@ -118,11 +136,11 @@ export function addingMachine() {
   const g = grp(), body = solid(0x2f3a34, 0.4, 0.25), trim = solid(0xb8b8b0, 0.3, 0.8);
   box(0.3, 0.16, 0.36, body, 0, 0.08, 0, g);
   const slope = box(0.3, 0.02, 0.24, body, 0, 0.165, 0.06, g); slope.rotation.x = 0.28;
-  const cols = 8, rows = 9;
+  const cols = 8, rows = 9, keys = [];
   const hue = (c) => (c < 2 ? 0xd8b24a : c < 4 ? 0xc8d0c8 : 0xe8e2d2);   /* pence, shillings, pounds: the £ s d columns painted apart */
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
     const k = box(0.022, 0.01, 0.018, solid(hue(c), 0.6), 0.1 - c * 0.029, 0.17 + r * 0.0062, 0.16 - r * 0.021, g);
-    k.rotation.x = 0.28;
+    k.rotation.x = 0.28; k.userData.y0 = k.position.y; keys.push(k);
   }
   /* the window of number wheels */
   const tex = { c: null, t: null };
@@ -148,6 +166,7 @@ export function addingMachine() {
   const knob = cyl(0.014, 0.014, 0.05, solid(0x1c1c1e, 0.5), 0.045, 0.13, 0, crank, 10); knob.rotation.z = Math.PI / 2;
   g.userData.crank = crank;
   g.userData.show = draw;
+  g.userData.keys = keys;   /* column by column, nine rows each */
   return g;
 }
 /* a black desk telephone with a rotary dial */

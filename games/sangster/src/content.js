@@ -151,10 +151,15 @@ export const FILMS = {
     place: "blackriver", next: 20, journal: "blackriver", title: "Black River, 1933",
     read: ["On 22 June 1933, in St Elizabeth, Donald Sangster was elected to the parish board.", "He was 21, the youngest member it had ever had."],
     captions: [[0.5, "Black River, St Elizabeth, June 1933.", "blackriver-0_5"], [6, "Today the parish chooses its board.", "blackriver-6"], [12, "A young man of 21 stands for a seat.", "blackriver-12"], [18, "He wins. Nobody so young has sat on the board before.", "blackriver-18"], [25, "His name is Donald Sangster.", "blackriver-25"]],
-    shots: [{ t: 0, p: [14, 7, 18], look: [0, 2.5, -5] }, { t: 7, p: [6, 2.2, 7], look: [0, 1.5, -1.5] }, { t: 13, p: [1.3, 2.3, -5.6], look: [-0.6, 1.3, 2.5] }, { t: 19, p: [-4.5, 1.8, 4.5], look: [0, 1.5, -1.5] }, { t: 26, p: [0, 4, 14], look: [0, 3.2, -6] }],
+    /* slow creeps joined by clean cuts (engine/shotpath.js): a glide from one side of the street to the other went through the crowd */
+    shots: [{ t: 0, p: [14, 7, 18], look: [0, 2.5, -5] }, { t: 6.9, p: [11, 5, 14], look: [0, 2, -4] },
+      { t: 7, p: [7.5, 2.9, 9.5], look: [0, 1.4, -2.5], cut: true }, { t: 12.9, p: [6.6, 2.6, 8.0], look: [0, 1.4, -2.5] },
+      { t: 13, p: [1.3, 2.3, -5.6], look: [-0.6, 1.3, 2.5], cut: true }, { t: 18.9, p: [1.5, 2.2, -4.9], look: [-0.6, 1.3, 2.5] },
+      { t: 19, p: [-4.5, 1.8, 4.5], look: [0, 1.5, -1.5], cut: true }, { t: 25.9, p: [-4.0, 1.75, 3.9], look: [0, 1.5, -1.5] },
+      { t: 26, p: [0, 4, 14], look: [0, 3.2, -6], cut: true }, { t: 30, p: [0, 4.8, 16], look: [0, 3.2, -6] }],
     fov: [[0, 46], [7, 40], [13, 38], [19, 36], [26, 44]],
     acts: [],   /* the crowd claps and cheers at 18 s: the place stages it (places.js Q.films.blackriver) */
-    sounds: [[0.3, "begin"], [4, "gull"], [9, "hens"], [15, "wave"], [18, "cheer"], [22, "gull"]],
+    sounds: [[0.3, "begin"], [4, "gull"], [8, "hens"], [15, "wave"], [18, "cheer"], [22, "gull"]],
     duration: 30,
   },
   /* Gordon House, Wednesday 10 April 1963 (Gleaner "This Day in Our Past", 10 April: VERIFY in the 1963 paper). The aims: Olive Senior's foreword (Minna Press sample). */
