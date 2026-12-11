@@ -459,10 +459,11 @@ function shotRanges(F, R) {
   while (i < F.shots.length) {
     const sh = F.shots[i]; if (!(sh.run[1] > sh.run[0])) { i++; continue; }
     let j = i; while (j + 1 < F.shots.length && F.shots[j + 1].run[1] > F.shots[j + 1].run[0] && Math.abs(F.shots[j + 1].run[0] - F.shots[j].run[1]) < 1e-6) j++;   /* i..j run back to back */
-    const w = []; for (let k = i; k <= j; k++) w.push(Math.max(F.shots[k].run[1] - F.shots[k].run[0], speakOf(F.shots[k]) / F.secs));
+    const w = []; for (let k = i; k <= j; k++) w.push(Math.max(F.shots[k].run[1] - F.shots[k].run[0], (speakOf(F.shots[k]) * (F.shots[k].runFrac || 1)) / F.secs));   /* a runFrac shot races for that fraction of its time and then holds (the cheer after the line) */
     const total = w.reduce((x, y) => x + y, 0), a0 = F.shots[i].run[0], b0 = F.shots[j].run[1];
     if (j > i) {   /* a chain: lay the shots end to end from where it starts, squeezed only if it would pass the end */
-      const aS = Math.max(0, Math.min(a0, kmax - total)), sc = Math.min(1, (kmax - aS) / total); let c = aS;   /* a chain that would run past the end starts earlier instead (the cut hides the step back) */ for (let k = i; k <= j; k++) { out[k] = [c, c + w[k - i] * sc]; c += w[k - i] * sc; }
+      const aS = Math.max(0, F.shots[i].minK || 0, Math.min(a0, kmax - total)),   /* minK: the chain may not start before this (the last leg's runners are still waiting at the exchange before it) */
+           sc = Math.min(1, (kmax - aS) / total); let c = aS;   /* a chain that would run past the end starts earlier instead (the cut hides the step back) */ for (let k = i; k <= j; k++) { out[k] = [c, c + w[k - i] * sc]; c += w[k - i] * sc; }
     } else {   /* one moment: centred on itself, kept inside the race */
       const mid = (a0 + b0) / 2, half = w[0] / 2; let a = mid - half, b = mid + half; if (b > kmax) { a -= b - kmax; b = kmax; } if (a < 0) { b = Math.min(kmax, b - a); a = 0; } out[i] = [a, b];
     }
@@ -478,10 +479,10 @@ async function playFilm(id) {
   for (const [i, sh] of F.shots.entries()) {
     const [a, b] = RNG[i], last = i === F.shots.length - 1;
     const speak = sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0);   /* about how long the narrator takes */
-    const dur = Math.max((b - a) * F.secs, speak);
-    let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view, push = 0.15;
-    if (sh.cam) { const pos = (k) => dollyPos(id, sh.pack, a + (b - a) * k, k, sh.cam); view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
-    PACE = dur > 0 && b > a ? ((b - a) * F.secs) / dur : 1; shotSounds(F, sh, dur);
+    const rf = sh.runFrac || 1, dur = Math.max(((b - a) * F.secs) / rf, speak);
+    let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * Math.min(1, k / rf)) } : sh.view, push = 0.15;
+    if (sh.cam) { const pos = (k) => { const kr = Math.min(1, k / rf); return dollyPos(id, sh.pack, a + (b - a) * kr, kr, sh.cam); }; view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
+    PACE = dur > 0 && b > a ? ((b - a) * F.secs) / (dur * rf) : 1; shotSounds(F, sh, dur);
     await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
   }
   clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
