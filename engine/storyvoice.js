@@ -22,6 +22,8 @@ import './device.js';   /* every game gets the phone zoom guard and the touch or
 let current = null;
 /* the title fade (engine/chapter-end.js titleFade) reads its own words through whichever game voice is running */
 export const speakStory = (text) => { if (current) current.speak(text); };
+/* a chapter title: spoken like any line but held until it ends, so the scene's first line cannot cut it off (engine/narrator.js title) */
+export const speakTitle = (text) => { if (current) current.title(text); };
 const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
 /* dev builds only: every card, spoken line and look line that appears is listed in #storytext, so tools/audio/collect-text.mjs can record what a game really says
    while the autoplayer plays it (dynamic text included). Dropped from the public build. */

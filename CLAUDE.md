@@ -123,6 +123,8 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 
 25. **Read cards and chapter titles are big and written as they are spoken, in every game** (owner, 10 December 2026: "the text and heading to be bigger, like half the screen ... revealing the words as they are read ... it should go to the spoken word timing, exactly"). A card read through `SV.card` and the chapter title card (`#fade`) are drawn and written by `engine/readcard.js`: the heading and words fitted to about half the screen, each word written in when its sound starts, from the clip's own clock and `voices/words.json` (`node tools/audio/word-times.mjs <game>` after any new or changed clips). Never style or time a card's words in a game. `tests/read-card.mjs` fails a Narrator clip with no word times. Details: `docs/ENGINE.md`, "Read cards and chapter titles".
 
+26. **Chapter title cards fade in and out smoothly and the voice starts with the words, in every game** (owner, 11 December 2026: "some have the narration start and the screen is still black .. we need a smooth in and out"). `playChapterFade` (`engine/cine.js`) eases the black in, builds the place behind it, brings the words up and starts the title voice together (`opts.speak`), then eases the black out when the voice and hold are done. A game passes `speak` and `cover`; it never starts the title voice before the fade or inside its setup, and never hard-cuts the black in unless it passes `cut` for a reason. `tests/chapter-fade.mjs` checks it; details in `docs/ENGINE.md`, "Read cards and chapter titles".
+
 ## Quick commands
 
 ```bash

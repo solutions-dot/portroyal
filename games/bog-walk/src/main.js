@@ -484,10 +484,10 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
 async function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
-  NARR.title(title + '. ' + sub); chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
+  chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
   fading = true; hideHud(true); fadeTo('#000', 1, 800);
-  await wait(0.9); fn(); caption(title, sub);
+  await wait(0.9); fn(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); caption(title, sub); NARR.title(title + '. ' + sub);   /* the words and the voice start together, once it is dark and the place is built (engine/cine.js playChapterFade does the same for the other games) */
   await wait(2.6); await NARR.done(); captionOff();
   await wait(0.9); finish(1200);
 }
