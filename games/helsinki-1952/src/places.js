@@ -322,7 +322,7 @@ const COLS = [0x8a8a92, 0x6e6a60, 0x7a6a58, 0x5c626c, 0x9a8a78, 0x4c4c58], SKINS
 const colonnade = (k, g, back, n, h, sideZ) => { const cm = buildingMat('render', { tint: 0xd8d0bc }); for (let i = 0; i < n; i++) { const x = -((n - 1) * 3.4) / 2 + i * 3.4; k.box(0.7, h, 0.7, x, h / 2, sideZ, cm); } k.box(n * 3.4, 0.5, 1.6, 0, h + 0.25, sideZ, cm); };
 const treesOf = (g, list) => { const trees = []; scatterTrees(g, list, trees); return trees; };
 export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO: 17.5, outside: 0x5a5648, outsideRGB: [112, 100, 70], grass: [112, 124, 62], track: { kind: 'dirt', rgb: [118, 78, 58] }, board: null,
-  stand: { col: 0xeeeadc, steps: 17, rise: 0.55, mainSteps: 19 }, crowd: { cols: COLS, fill: 0.05, caps: 0.5, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 118, endLen: 40,
+  stand: { col: 0xeeeadc, steps: 17, rise: 0.55, mainSteps: 19 }, crowd: { cols: COLS, fill: 0.32, caps: 0.5, cheer: 0.04, skins: SKINS, hair: HAIRS }, sideLen: 118, endLen: 40,
   staffList: [[14.6, 0, 10.0, -0.42, 'coach'], [-7, 0, 17.8, Math.PI, 'official']],   /* Coach Leo Johnson at the rail by the start, with his stopwatch */
   extras(g, k, { off, back }) {   /* the colonnade along the top of the long stands (Memorial Stadium: about 200 memorial columns), bare autumn trees outside, and the red-brick field house beside the stadium (a general picture) */
     for (const sz of [off + 19 * 0.95 + 0.9, -(off + 19 * 0.95 + 0.9)]) colonnade(k, g, back, 31, 5.2, sz);
@@ -331,7 +331,7 @@ export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO
   } });
 
 export const buildFresno = (root) => bowl(root, { seed: 47, HX: 26, RI: 11, RO: 17.5, outside: 0x9a8a62, outsideRGB: [196, 170, 120], grass: [150, 150, 78], track: { kind: 'dirt', rgb: [182, 104, 66] }, board: null,
-  stand: { col: 0xf6efdd, steps: 14, rise: 0.5, mainSteps: 16 }, crowd: { cols: COLS, fill: 0.04, caps: 0.2, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 104, endLen: 34,
+  stand: { col: 0xf6efdd, steps: 14, rise: 0.5, mainSteps: 16 }, crowd: { cols: COLS, fill: 0.28, caps: 0.2, cheer: 0.04, skins: SKINS, hair: HAIRS }, sideLen: 104, endLen: 34,
   staffList: [[4.2, 0, 17.8, Math.PI, 'official'], [-7, 0, 17.8, Math.PI, 'official']],
   extras(g, k, { off, back }) {   /* a concrete stadium in the dry valley: palms outside the wall, low stucco buildings, a hot orange sky (stand-ins for what the sources do not describe) */
     house(g, k, { x: 62, z: -14, w: 22, d: 8, h: 4.4, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });

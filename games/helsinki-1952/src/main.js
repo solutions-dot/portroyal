@@ -419,7 +419,7 @@ function tapeAt(P0, id, K, B) {
   const breaks = B.win !== false, kw = winKOf(id), t = breaks && K > kw ? Math.min(1, (K - kw) / 0.03) : 0;
   if (t <= 0) { P0.tape.visible = true; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
   P0.tape.visible = false; P0.tapeG.visible = true;
-  if (!P0.tapeBroke) { P0.tapeBroke = true; if (stepsOn) { FL.burst({}); sfx('cheer', { vol: 0.6 }); } }
+  if (!P0.tapeBroke) { P0.tapeBroke = true; if (stepsOn) { FL.burst({}); sfx('paper', { vol: 0.75 }); sfx('cheer', { vol: 0.6 }); }   /* the snap of the tape: the kit's paper clip is a stand-in (no real tape snap in the kit yet) */ }
   const sw = (t * t) * (Math.PI / 2 - 0.15) + Math.sin(t * 14) * 0.05 * (1 - t);   /* gravity: slow at first, then it falls */
   P0.tapeA.rotation.x = sw; P0.tapeB.rotation.x = -sw; P0.tapeA.position.y = P0.tape.position.y; P0.tapeB.position.y = P0.tape.position.y;
 }

@@ -187,3 +187,10 @@ Owner: "the camera scenes are very glitchy.. they still run in place", "very sta
 - **Checked:** place audit 0 in all nine places, autoplayer to the end, `npm test` 399 pass. Looked at frames of the whole 1952 relay and the end of the 1948 final.
 - **Not checked:** the school, club, Illinois, Fresno, Eskilstuna, village and Kingston films with the new pacing (their shots now cover more race, and the school and Kingston chains run at about 0.7 of their old pace); the tape burst has no tearing sound, only the cheer and the flashes.
 
+## The five other films, looked at (11 December 2026)
+After the pacing change I looked at contact sheets of the school, Illinois, Fresno, Eskilstuna and Kingston films (the club ground has no race film; the 1948 final's end and the whole 1952 relay were looked at earlier).
+- The runners run and travel with the camera in all five, and the shots read in order. The school film's last shot ("A small island, a long way to go") keeps the runners small and far away, as designed.
+- **Found and fixed:** the Illinois and Fresno stands looked empty (a few scattered figures on a bare slope). Their crowd `fill` is now 0.32 (Illinois, a college meet) and 0.28 (Fresno, the West Coast Relays crowd), from 0.05 and 0.04. Phone cost after: Illinois 215,000 triangles / 130 draw calls, Fresno 196,000 / 127, against 450,000 / 220. The numbers of people at those two meets are still stand-ins (not in the sources).
+- **The tape snap:** the burst now plays the kit's `paper` clip with the flash and the cheer. It is a stand-in; a real tape or cord snap is still MISSING (`sounds.md`).
+- Not heard by a person: the tape sound and every other sound.
+
