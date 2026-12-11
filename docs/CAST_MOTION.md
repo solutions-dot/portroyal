@@ -301,6 +301,9 @@ Lengths are one loop. "Plays once" means the last pose differs from the first, s
 | `Run` | 1.1 s | `abba_running.fbx` | running *(13 games)* |
 | `RunM2` | 1.3 s | `Running_M.fbx` | a man's run (not In Place) *(1 games)* |
 | `RunSprint` | 0.8 s | `Running.fbx` (Mixamo, sent by the owner 9 December 2026) | a sprint: knee drive, arms bent and pumping, a slight forward lean; the library `Run` holds both arms straight out in front, which looked wrong on Helsinki's runners *(1 game)* |
+| `InjuredRun` | 0.7 s | `Injured_Run.fbx` (Mixamo, sent by the owner 11 December 2026) | a hurt run, leaning and clutching the leg; in the library, not yet used by a game *(0 games)* |
+| `InjuredJog` | 3.7 s | `Injured_Jog.fbx` (Mixamo, sent by the owner 11 December 2026) | a hurt jog, a hand pressed to the thigh; Helsinki's Wint after his muscle pull *(1 game)* |
+| `InjuredLimp` | 1.7 s | `Injured_Walk.fbx` (Mixamo, sent by the owner 11 December 2026) | a limp, hunched with one arm out; in the library, not yet used by a game *(0 games)* |
 | `StartSprint` | 0.8 s | `Idle_To_Sprint.fbx` | from standing into a sprint (plays once) *(no game yet)* |
 | `SadWalk` | 1.5 s | `Sad_Walk.fbx` | walking slowly, head and shoulders down *(1 games)* |
 | `Carry` | 2.9 s | `Walking_carrying.fbx` | walking with a box held in front in both hands *(10 games)* |

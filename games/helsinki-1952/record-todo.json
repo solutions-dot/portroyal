@@ -1,42 +1,12 @@
 [
  {
-  "file": "c-1f2878e8.mp3",
-  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
-  "voiceName": "Corey",
-  "emotion": "happy",
-  "speed": 1,
-  "text": "I got a ticket! Seventy thousand people, and one is me.",
-  "who": "Aarne",
-  "key": "Aarne|I got a ticket! Seventy thousand people, and one is me."
- },
- {
-  "file": "c-7d0769bf.mp3",
-  "voice": "630ed21c-2c5c-41cf-9d82-10a7fd668370",
-  "voiceName": "Corey",
-  "emotion": "happy",
-  "speed": 1,
-  "text": "High up. Wave, and I will wave back.",
-  "who": "Aarne",
-  "key": "Aarne|High up. Wave, and I will wave back."
- },
- {
-  "file": "c-c6f6abdb.mp3",
-  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
-  "voiceName": "Jimmy Cliff",
+  "file": "c-b22b2bf4.mp3",
+  "voice": "0ad65e7f-006c-47cf-bd31-52279d487913",
+  "voiceName": "Rupert",
   "emotion": "content",
   "speed": 0.95,
-  "text": "The last race. Stay close to the track.",
-  "who": "Mr Pryce",
-  "key": "Mr Pryce|The last race. Stay close to the track."
- },
- {
-  "file": "c-a5153fbc.mp3",
-  "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
-  "voiceName": "Jimmy Cliff",
-  "emotion": "content",
-  "speed": 0.95,
-  "text": "Carry it carefully. Then look up at the tower.",
-  "who": "Mr Pryce",
-  "key": "Mr Pryce|Carry it carefully. Then look up at the tower."
+  "text": "Dry evening. Good. The cinders hold the spikes.",
+  "who": "Mr Hollis",
+  "key": "Mr Hollis|Dry evening. Good. The cinders hold the spikes."
  }
 ]

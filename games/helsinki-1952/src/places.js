@@ -94,45 +94,50 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     box(0.5, 0.012, RO - RI, T.fx - 0.4, 0.0215, (RI + RO) / 2, new THREE.MeshStandardMaterial({ color: 0x3a1a10, transparent: true, opacity: 0.14, depthWrite: false })).userData.still = 'a trodden patch'; }
   /* hurdles stored upright in a row on the infield, ready for the next race (a plain wooden hurdle: two uprights, a foot bar each and a white top plank) */
   if (o.hurdles) { const wood = solid(0x6a5a44, 0.9), pl = solid(0xf1eee6, 0.7);
-    for (let i = 0; i < 6; i++) { const hx = -15 + i * 1.7, hz = RI - 1.9; const h = new THREE.Group(); h.position.set(hx, 0, hz); h.rotation.y = 0.04 * (i % 3 - 1); g.add(h);
+    for (let i = 0; i < 6; i++) { const hx = -15 + i * 1.7, hz = 0.5;   /* deep in the infield, out of the way of the travelling cameras */ const h = new THREE.Group(); h.position.set(hx, 0, hz); h.rotation.y = 0.04 * (i % 3 - 1); g.add(h);
       for (const dz of [-0.55, 0.55]) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), wood); u.position.set(0, 0.475, dz); h.add(u); const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.04), wood); f.position.set(0, 0.018, dz); h.add(f); }
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 1.3), pl); top.position.set(0, 0.9, 0); h.add(top); } }
   /* the tunnel the teams come out of, at the west end: a dark opening in a white frame with a low roof slab (a general picture) */
   if (o.tunnel) { const tx = -(HX + RO + 1.3) + 0.4, fr = solid(0xf4f1e8, 0.8);
     box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
   /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
-  o._staff = [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [3.8, 0, RI - 1.3, 0, 'official'], [-1.4, 0, RI - 1.3, 0, 'official'], [8.6, 0, RI - 1.3, 0, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
-  /* the scoreboard at the west end, on two posts behind the end stand: the place and year, and a clock stopped at the start (nothing is claimed about the real boards) */
+  o._staff = o.staffList || [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [6.4, 0, RO + 0.3, Math.PI, 'official'], [-5.2, 0, RO + 0.3, Math.PI, 'official'], [11.6, 0, RO + 0.3, Math.PI, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
+  /* the scoreboard behind an end stand: the place and year, and a clock stopped at the start. Helsinki's is 12 m wide and 5.5 m high in the north bend (1952 Report, p.67 to 68); Wembley's stands at the east end behind the last tier on a scaffold frame (1948 Report, p.51; its size is not given, so it keeps a stand-in 11.5 x 3.6 m); Kingston's is a stand-in. */
   if (o.board) {
-    const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, bx = -(HX + RO + 1.3 + STEPS * ROW + 0.5), top = STEPS * RISE;
+    const STEPS = (o.stand && o.stand.steps) || 12, ROW = (o.stand && o.stand.row) || 0.95, RISE = (o.stand && o.stand.rise) || 0.5, top = STEPS * RISE;
     /* the board's face is redrawn by the game (src/main.js boardAt): the place, the event or the result, and a clock that runs with the race.
        Three looks, each from what is known of that board: 'lamps' is Helsinki 1952, "a chemically blackened copper plate" with 7,000 lamps showing white letters (1952 Report, p.67 to 68); 'panel' is Wembley 1948, a scaffold frame with big white numerals on dark panels and no clock (1948 Report, p.51); 'led' is Kingston today, amber light dots. */
-    const style = o.boardStyle || 'panel', LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
+    const style = o.boardStyle || 'panel', es = style === 'panel' ? 1 : -1, bx = es * (HX + RO + 1.3 + STEPS * ROW + 0.5), BW = style === 'lamps' ? 12 : 11.5, BH = style === 'lamps' ? 5.5 : 3.6, CW = 96, TEXW = style === 'panel' ? 1024 : 768, CH = Math.round(CW * BH / BW), TH = Math.round(TEXW * BH / BW),   /* a representation: about 4,200 lamps, not the Report's 7,000, so the redraw stays cheap on a phone */ LAMP = { lamps: '#fff6df', led: '#ffb23a' }[style];
     const drawBoard = (c, w, h, top, mid, big) => {
       if (style === 'panel') {
         c.fillStyle = '#15181c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1e8'; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center';
         c.fillStyle = '#f4f1e8'; c.font = 'bold 70px Georgia, serif'; c.fillText(top, w / 2, 100); c.fillStyle = '#d9d4c4'; c.font = 'bold 54px Georgia, serif'; c.fillText(mid, w / 2, 172); c.fillStyle = '#f4f1e8'; c.font = 'bold 104px Georgia, serif'; c.fillText(big, w / 2, 280); return;
       }
       /* a lamp matrix: the words are set small, then every lamp is lit or left dark (a dark bulb is faintly visible, a lit one glows) */
-      const CW = 128, CH = 40, cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
+      const cell = w / CW, m = document.createElement('canvas'); m.width = CW; m.height = CH; const mc = m.getContext('2d');
       mc.fillStyle = '#000'; mc.fillRect(0, 0, CW, CH); mc.fillStyle = '#fff'; mc.textAlign = 'center'; mc.textBaseline = 'alphabetic';
-      mc.font = 'bold 10px Arial, sans-serif'; mc.fillText(top, CW / 2, 11); mc.font = 'bold 7px Arial, sans-serif'; mc.fillText(mid, CW / 2, 21); mc.font = 'bold 15px "Courier New", monospace'; mc.fillText(big, CW / 2, 37);
+      mc.font = 'bold ' + Math.min(0.25 * CH, 12) + 'px Arial, sans-serif'; mc.fillText(top, CW / 2, 0.275 * CH); mc.font = 'bold ' + Math.min(0.175 * CH, 7) + 'px Arial, sans-serif'; mc.fillText(mid, CW / 2, 0.525 * CH); mc.font = 'bold ' + Math.min(0.375 * CH, 20) + 'px "Courier New", monospace'; mc.fillText(big, CW / 2, 0.925 * CH);
       const px = mc.getImageData(0, 0, CW, CH).data;
       c.fillStyle = style === 'lamps' ? '#1c1814' : '#0c0c0e'; c.fillRect(0, 0, w, h);
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
         const on = px[(y * CW + x) * 4] > 110, cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+        if (on) { c.fillStyle = 'rgba(255,236,190,0.2)'; c.beginPath(); c.arc(cx, cy, cell * 0.78, 0, 6.2832); c.fill(); }   /* a cheap halo, no blur */
         c.beginPath(); c.arc(cx, cy, cell * (on ? 0.4 : 0.3), 0, 6.2832);
-        if (on) { c.shadowColor = LAMP; c.shadowBlur = 7; c.fillStyle = LAMP; } else { c.shadowBlur = 0; c.fillStyle = style === 'lamps' ? 'rgba(120,105,86,0.28)' : 'rgba(110,80,40,0.22)'; }
-        c.fill();
+        c.fillStyle = on ? LAMP : (style === 'lamps' ? 'rgba(120,105,86,0.28)' : 'rgba(110,80,40,0.22)'); c.fill();
       }
-      c.shadowBlur = 0;
     };
     const lit = style !== 'panel', blank = style === 'panel' ? '' : '0:00.0';
-    const tex = canvasTex(1024, 320, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
-    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), 1024, 320, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
-    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.6, 11.5), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8), solid(0x15181c, 0.8)]);
-    bd.position.set(bx, top + 4.6, 0); bd.castShadow = true; g.add(bd);
-    for (const z of [-4.5, 4.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx - 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
+    const tex = canvasTex(TEXW, TH, (c, w, h) => drawBoard(c, w, h, o.board, '', blank));
+    o._board = { set(mid, big) { const cv = tex.image; if (!cv || !cv.getContext) return; drawBoard(cv.getContext('2d'), TEXW, TH, o.board, mid, big); tex.needsUpdate = true; }, reset() { this.set('', blank); } };
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(0.4, BH, BW), [0, 1, 2, 3, 4, 5].map((f) => (f === (es < 0 ? 0 : 1) ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: lit ? tex : null, emissiveIntensity: lit ? 0.7 : 0 }) : solid(0x15181c, 0.8))));
+    bd.position.set(bx, top + 2.8 + BH / 2, 0); bd.castShadow = true; g.add(bd);
+    for (const z of [-(BW / 2 - 1.2), BW / 2 - 1.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.35, top + 2.8, 0.35), solid(0x3a3d42, 0.6)); p.position.set(bx + es * 0.05, (top + 2.8) / 2, z); p.castShadow = true; g.add(p); }
+    if (style === 'panel') {   /* Wembley 1948: a scaffold frame behind the dark panel (1948 Report, p.51): upright tubes, rails and cross braces */
+      const tube = solid(0x6b6e72, 0.5), bxx = bx + es * 0.23, yb = top + 2.8, yt = yb + BH;
+      for (const z of [-(BW / 2 - 0.4), -BW / 6, BW / 6, BW / 2 - 0.4]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.08, BH + 2.8, 0.08), tube); t.position.set(bxx, yb - 1.4 + (BH + 2.8) / 2, z); g.add(t); }
+      for (const y of [yb + 0.05, yb + BH / 2, yt - 0.05]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, BW - 0.6), tube); t.position.set(bxx, y, 0); g.add(t); }
+      for (const sgn of [-1, 1]) { const len = Math.hypot(BH / 2, BW / 3), t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), tube); t.position.set(bxx, yb + BH / 4, sgn * BW / 3); t.rotation.x = sgn * Math.atan2(BH / 2, BW / 3) * -1; g.add(t); }
+    }
   }
 }
 
@@ -168,8 +173,8 @@ export function bowl(root, o) {
   /* the front row nearest the finish is real people (bodies from tools/helsinki-1952/people/hs_fan_*.json, put there by games/helsinki-1952/src/main.js addFans): their seats are taken out of the
      small-figure crowd, and listed as place.fans for the game (owner, 9 December 2026: "the crowd is still simple figures") */
   const fanSeats = seats.filter((s) => s[4] === 0 && Math.abs(s[0] - 3) < 30 && Math.abs(s[2]) > 12).filter((_, i) => i % 3 === 1), fanSet = new Set(fanSeats);
-  const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2]);
-  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] + Math.PI / 2, s[4]]), { rng: r, lod: (s) => (PHONE ? (s[4] < 2 && Math.abs(s[0] - 3) < 22 ? 0 : s[4] < 5 && Math.abs(s[0] - 3) < 34 ? 1 : 2) : s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
+  const fans = fanSeats.map((s) => [s[0], s[1], s[2], s[3] - Math.PI / 2]);   /* a stand rises away from the track, so a person who looks at the track faces ry - PI/2 (owner, 10 December 2026: the crowd stood with their backs to the track) */
+  const crowd = makeCrowd(seats.filter((s) => !fanSet.has(s)).map((s) => [s[0], s[1], s[2], s[3] - Math.PI / 2, s[4]]), { rng: r, lod: (s) => (PHONE ? (s[4] < 2 && Math.abs(s[0] - 3) < 22 ? 0 : s[4] < 5 && Math.abs(s[0] - 3) < 34 ? 1 : 2) : s[4] < 4 && Math.abs(s[0] - 3) < 32 ? 0 : s[4] < 8 && Math.abs(s[0] - 3) < 44 ? 1 : 2), cols: o.crowd?.cols, skins: o.crowd?.skins, hair: o.crowd?.hair, capShare: o.crowd?.caps ?? 0, cheer: o.crowd?.cheer ?? 0.2 });
   g.add(...crowd.meshes);
   /* a low wall with a rail in front of each bank, so the player never walks into the stand */
   k.wall(-HX - RO, RO + 0.5, HX + RO, RO + 1.0); k.wall(-HX - RO, -RO - 1.0, HX + RO, -RO - 0.5);
@@ -200,8 +205,8 @@ export const buildHelsinki = (root) => bowl(root, { hurdles: true, tunnel: true,
     const roof = k.box(104, 0.5, 13, 0, 9.5, off + 6.3, white), flags = [];
     for (let i = -4; i <= 4; i++) { k.box(0.5, 9.5, 0.5, i * 11, 4.75, off + 12 * 0.46 * 0 + 11 * 0.95 + 1.2 + 0.2, white); }   /* columns behind the stand hold the roof */
     for (let i = -4; i <= 4; i++) { const f = flagCloth(i % 2 ? '#1f4a8a' : '#c8302f', '#f4f1ea', 1.6); const p = pole(g, i * 11, off + 3, 6, f); p.position.y += 0; f.position.y += 0; flags.push(f); }
-    { const tb = new THREE.Group(); tb.position.set(-27.2, 0, 9.5); g.add(tb); k.box(1.2, 0.06, 0.7, 0, 0.9, 0, solid(0x7a5a3a), tb); for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) k.box(0.06, 0.9, 0.06, dx, 0.45, dz, solid(0x5a4228), tb);
-      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 10), solid(0xd8a830, 0.4, { metalness: 0.5 })); bt.rotation.z = Math.PI / 2; bt.position.set(0, 0.97, 0); tb.add(bt); k.wall(-27.9, 9.1, -26.5, 9.9); }   /* a table and the baton; the real baton is still to be found */
+    { const tb = new THREE.Group(); tb.position.set(-27.2, 0, 3.2); g.add(tb); k.box(1.2, 0.06, 0.7, 0, 0.9, 0, solid(0x7a5a3a), tb); for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) k.box(0.06, 0.9, 0.06, dx, 0.45, dz, solid(0x5a4228), tb);
+      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 10), solid(0xd8a830, 0.4, { metalness: 0.5 })); bt.rotation.z = Math.PI / 2; bt.position.set(0, 0.97, 0); tb.add(bt); k.wall(-27.9, 2.8, -26.5, 3.6); }   /* a table and the baton; the real baton is still to be found */
     return { flags };
   } });
 
@@ -295,41 +300,52 @@ export const buildSchool = (root) => ground(root, { outKind: 'redsoil', outRGB: 
   flags: [[8, -21, '#d9a800', '#0b0b0b']] });   /* a flag stand-in: the colony's flag of the day is to be checked */
 
 /* 2. London, 1948: a club ground after work: wet black cinders, brick terraces, a gas lamp, smoke from a chimney */
-export const buildHarriers = (root) => ground(root, { outKind: 'asphalt', outRGB: [60, 62, 60], trackKind: 'gravel', trackRGB: [52, 46, 44], fieldKind: 'grass', fieldRGB: [64, 96, 54], fenceCol: 0x4a4038, HX: 18, RO: 12.5, start: [-16, 8],
+export const buildHarriers = (root) => ground(root, { outKind: 'grass', outRGB: [72, 104, 60], trackKind: 'gravel', trackRGB: [126, 90, 70], fieldKind: 'grass', fieldRGB: [78, 118, 62], fenceCol: 0xf0ece0, HX: 18, RO: 12.5, start: [-16, 8],
+  fans: [[-13, 0, -13.5, 0], [-9.5, 0, -13.5, 0.1], [-4, 0, -13.5, -0.1], [2, 0, -13.5, 0], [6.5, 0, -13.5, 0.1], [12, 0, -13.5, -0.05], [15.5, 0, -13.5, 0]],   /* club members at the rail, watching (a general picture: the real ground, the Quintin Hogg Memorial Ground at Chiswick, is still to be found in photographs, docs/games/helsinki-1952/notes/grounds.md) */
   build(g, k) {
-    for (let i = 0; i < 6; i++) house(g, k, { x: -34 + i * 14, z: -24, w: 12, d: 6.4, h: 7.2, wall: i % 2 ? 0x7a4a3a : 0x6d4234, kind: 'brick', roof: 0x3d3a40, chim: true });   /* terraced houses with chimneys along the north side */
-    house(g, k, { x: 6, z: 22, w: 10, d: 4.6, h: 3.2, wall: 0x8a5a44, kind: 'brick', roof: 0x44403f });   /* the pavilion */
+    for (let i = 0; i < 6; i++) house(g, k, { x: -34 + i * 14, z: -26, w: 12, d: 6.4, h: 7.2, wall: i % 2 ? 0xa86a50 : 0x9a5a44, kind: 'brick', roof: 0x4a4650, chim: true, windows: true });   /* terraced houses with chimneys and lit windows along the north side */
+    house(g, k, { x: 2, z: 23, w: 22, d: 6, h: 3.6, wall: 0xe8e0cc, kind: 'clapboard', roof: 0x5a4a44, windows: true });   /* the clubhouse: a long white weatherboard pavilion */
+    { const wood = solid(0x6a5a46, 0.9), ve = k.box(22, 0.16, 2.6, 2, 3.0, 19.1, solid(0x5a4a44, 0.9)); for (let x = -8; x <= 12; x += 4) k.box(0.14, 3.0, 0.14, x, 1.5, 17.9, wood);   /* its veranda */
+      const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.08, 20), solid(0xf4f1e6, 0.5)); clock.rotation.x = Math.PI / 2; clock.position.set(2, 3.38, 19.98); g.add(clock);
+      for (let i = 0; i < 4; i++) k.box(1.8, 0.45, 0.5, -6 + i * 4.6, 0.23, 17.2, solid(0x8a6a44, 0.9));   /* benches under it */
+      for (let i = 0; i < 5; i++) { const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.62, 10), solid([0x2a4a6a, 0x6a2a2a, 0x3a5a3a, 0x7a6a3a, 0x3a3a44][i], 1)); bag.rotation.z = Math.PI / 2; bag.position.set(-4.5 + i * 0.5, 0.2, 16.4 + (i % 2) * 0.4); g.add(bag); } }   /* kit bags */
     for (const dx of [-0.35, 0.25]) { const hole = new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), solid(0x120f0e, 1)); hole.rotation.x = -Math.PI / 2; hole.position.set(-11 + dx, 0.022, 10 + dx * 0.4); g.add(hole); }   /* the start holes, dug by hand */
-    for (const x of [-16, 0, 16]) { k.cyl(0.07, 0.09, 4.4, x, 2.2, -17.4, solid(0x1d1d1d, 0.5)); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), solid(0xfff0b8, 0.3, { emissive: 0xffc860, emissiveIntensity: 1.6 })); lamp.position.set(x, 4.6, -17.4); g.add(lamp); }
+    for (const x of [-16, 0, 16]) { k.cyl(0.07, 0.09, 4.4, x, 2.2, -17.4, solid(0x1d1d1d, 0.5)); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), solid(0xfff0b8, 0.3, { emissive: 0xffc860, emissiveIntensity: 1.8 })); lamp.position.set(x, 4.6, -17.4); g.add(lamp); }
+    k.box(56, 1.0, 0.7, 0, 0.5, 31, solid(0x3a5a34, 1));   /* a clipped hedge behind the clubhouse */
   },
-  trees: [[planeTree, -28, 18, 9, 2], [planeTree, 30, 20, 9, 4]] });
+  trees: [[planeTree, -28, 18, 9, 2], [planeTree, 30, 20, 9, 4], [planeTree, -12, 30, 8, 6]] });
 
-/* 3a. Illinois: a cold outdoor track by a red-brick field house, bare trees, gold autumn light */
-export const buildIllinois = (root) => ground(root, { outKind: 'grass', outRGB: [128, 120, 70], trackKind: 'dirt', trackRGB: [124, 78, 56], fieldKind: 'grass', fieldRGB: [122, 124, 62], fenceCol: 0xcfc6ae, HX: 22, RO: 14, start: [-20, 9],
-  build(g, k) {
-    house(g, k, { x: 0, z: -26, w: 40, d: 12, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });   /* the field house: a long red-brick hall, arched windows are still to be added from photographs */
-    k.box(4, 14, 4, 22, 7, -26, buildingMat('brick', { tint: 0x8c4234 })); k.wall(20, -28, 24, -24);
-    for (let i = -3; i <= 3; i++) { const b = k.box(2.4, 0.5, 1.4, -18 + i * 4.8, 0.25, 20, solid(0x9a8a6a)); }   /* benches along the far side */
-  },
-  trees: [[bareTree, -34, 12, 11, 7], [bareTree, 34, 8, 12, 9], [bareTree, -34, -8, 11, 2], [bareTree, 36, -10, 12, 3]] });
+/* The three training grounds of chapter 3 are real stadiums, so they are built as stadiums (bowl()) and not as a bare oval with a hut (owner, 10 December 2026: "this doesnt look like a stadium ... look up the correct places and model correctly").
+   What the sources say (docs/games/helsinki-1952/notes/grounds.md): Memorial Stadium, Illinois (1923): a U of concrete stands, double-decked on the east and west sides, about 200 war-memorial columns along those sides; Ratcliffe Stadium, Fresno (1926): a concrete stadium for about 13,000;
+   Tunavallen, Eskilstuna (1924): about 22,000 on mostly uncovered terraces, only 874 seats under a roof. NOT found: the track surface of any of the three in the 1940s, fences, trees, and the crowds. Those are stand-ins and say so. */
+const COLS = [0x8a8a92, 0x6e6a60, 0x7a6a58, 0x5c626c, 0x9a8a78, 0x4c4c58], SKINS = [0xe8c4a2, 0xd9ad8a, 0xefcfb0, 0xe0b896, 0xd2a27e], HAIRS = [0x15110e, 0x241810, 0x3a281a, 0x5a3e24, 0xa8a8a4];
+const colonnade = (k, g, back, n, h, sideZ) => { const cm = buildingMat('render', { tint: 0xd8d0bc }); for (let i = 0; i < n; i++) { const x = -((n - 1) * 3.4) / 2 + i * 3.4; k.box(0.7, h, 0.7, x, h / 2, sideZ, cm); } k.box(n * 3.4, 0.5, 1.6, 0, h + 0.25, sideZ, cm); };
+const treesOf = (g, list) => { const trees = []; scatterTrees(g, list, trees); return trees; };
+export const buildIllinois = (root) => bowl(root, { seed: 46, HX: 26, RI: 11, RO: 17.5, outside: 0x5a5648, outsideRGB: [112, 100, 70], grass: [112, 124, 62], track: { kind: 'dirt', rgb: [118, 78, 58] }, board: null,
+  stand: { col: 0xeeeadc, steps: 17, rise: 0.55, mainSteps: 19 }, crowd: { cols: COLS, fill: 0.05, caps: 0.5, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 118, endLen: 40,
+  staffList: [[14.6, 0, 10.0, -0.42, 'coach'], [-7, 0, 17.8, Math.PI, 'official']],   /* Coach Leo Johnson at the rail by the start, with his stopwatch */
+  extras(g, k, { off, back }) {   /* the colonnade along the top of the long stands (Memorial Stadium: about 200 memorial columns), bare autumn trees outside, and the red-brick field house beside the stadium (a general picture) */
+    for (const sz of [off + 19 * 0.95 + 0.9, -(off + 19 * 0.95 + 0.9)]) colonnade(k, g, back, 31, 5.2, sz);
+    house(g, k, { x: -64, z: -8, w: 26, d: 14, h: 11, wall: 0x9a4a38, kind: 'brick', roof: 0x4a4a4c, windows: true });
+    return { trees: treesOf(g, [[bareTree, -46, 24, 11, 7], [bareTree, 50, 26, 12, 9], [bareTree, -50, -26, 11, 2], [bareTree, 54, -24, 12, 3], [bareTree, 0, 46, 12, 5]]) };
+  } });
 
-/* 3b. Fresno: a dusty track, palm trees, a hard orange sky and heat */
-export const buildFresno = (root) => ground(root, { outKind: 'drysand', outRGB: [196, 160, 112], trackKind: 'dirt', trackRGB: [182, 104, 66], fieldKind: 'drysand', fieldRGB: [170, 150, 90], fenceCol: 0xe7d9b8, HX: 22, RO: 14, start: [-20, 9],
-  build(g, k) {
-    house(g, k, { x: -8, z: -24, w: 20, d: 7, h: 4.2, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });   /* a low stucco clubhouse */
-    for (let i = 0; i < 4; i++) k.box(2.6, 0.5, 1.2, -6 + i * 4.2, 0.25, 20.5, solid(0xcaa86a));
-  },
-  trees: [[palm, -30, -10, 10, 3], [palm, -30, 12, 9, 5], [palm, 34, -6, 11, 7], [palm, 34, 14, 9.5, 9], [palm, 10, -34, 12, 2], [bush, 20, -20, 1.2, 4]] });
+export const buildFresno = (root) => bowl(root, { seed: 47, HX: 26, RI: 11, RO: 17.5, outside: 0x9a8a62, outsideRGB: [196, 170, 120], grass: [150, 150, 78], track: { kind: 'dirt', rgb: [182, 104, 66] }, board: null,
+  stand: { col: 0xf6efdd, steps: 14, rise: 0.5, mainSteps: 16 }, crowd: { cols: COLS, fill: 0.04, caps: 0.2, cheer: 0.02, skins: SKINS, hair: HAIRS }, sideLen: 104, endLen: 34,
+  staffList: [[4.2, 0, 17.8, Math.PI, 'official'], [-7, 0, 17.8, Math.PI, 'official']],
+  extras(g, k, { off, back }) {   /* a concrete stadium in the dry valley: palms outside the wall, low stucco buildings, a hot orange sky (stand-ins for what the sources do not describe) */
+    house(g, k, { x: 62, z: -14, w: 22, d: 8, h: 4.4, wall: 0xe8d4a8, roof: 0xb86a3a, windows: true, kind: 'stucco' });
+    return { trees: treesOf(g, [[palm, -44, 22, 11, 3], [palm, -44, -22, 10, 5], [palm, 46, 26, 11, 7], [palm, 50, -28, 9.5, 9], [palm, 0, 48, 12, 2], [palm, -20, -50, 11, 6], [palm, 30, -50, 10, 8]]) };
+  } });
 
-/* 3c. Eskilstuna, Sweden, 22 August 1950: a small ground, a wooden stand, birch trees, a silver-pink evening */
-export const buildEskilstuna = (root) => ground(root, { outKind: 'grass', outRGB: [88, 130, 74], trackKind: 'gravel', trackRGB: [130, 92, 78], fieldKind: 'grass', fieldRGB: [78, 128, 70], fenceCol: 0xb8a88c, HX: 20, RO: 13, start: [-18, 8],
-  build(g, k) {
-    const wood = buildingMat('clapboard', { tint: 0xb35a3c });
-    const st = k.box(18, 3.2, 3, 0, 1.6, -21, wood); st.geometry = worldUV(st.geometry, 2); const roof = k.box(19, 0.25, 4.2, 0, 4.2, -21.4, solid(0x5a4a3a));
-    for (let r = 0; r < 4; r++) k.box(18, 0.3, 0.8, 0, 0.5 + r * 0.55, -19.2 + r * 0.7, solid(0x9a7a50));
-    k.wall(-9, -22.6, 9, -19.4);
-  },
-  trees: [[plainTree, -30, -8, 12, 3], [plainTree, -30, 12, 13, 5], [plainTree, 32, 0, 12, 7], [plainTree, 30, -16, 11, 9], [plainTree, -8, -34, 12, 2]] });
+export const buildEskilstuna = (root) => bowl(root, { seed: 50, HX: 26, RI: 11, RO: 17.5, outside: 0x6a6a58, outsideRGB: [96, 98, 80], grass: [86, 132, 72], track: { kind: 'gravel', rgb: [134, 96, 80] }, board: null,
+  stand: { col: 0xd2ccbc, steps: 7, rise: 0.42, mainSteps: 8 }, crowd: { cols: COLS, fill: 0.5, caps: 0.5, cheer: 0.12, skins: [0xefcfb0, 0xe8c4a2, 0xf1d6bc, 0xe0b896], hair: [0xc8a860, 0xdcc080, 0x8a6a3a, 0x5a3e24, 0xa8a8a4], }, sideLen: 90, endLen: 30,
+  staffList: [[4.2, 0, 17.8, Math.PI, 'official'], [-7, 0, 17.8, Math.PI, 'official']],
+  extras(g, k, { off }) {   /* Tunavallen, 1950: low terraces, mostly uncovered; only the main stand has a roof (874 seats); birches round the ground. No towers: those were built in 2002. */
+    const rm = solid(0x5a4a3a, 0.9), zc = off + 8 * 0.95 * 0.5;
+    k.box(56, 0.3, 5.5, 0, 6.4, off + 4.2, rm); for (const x of [-26, -13, 0, 13, 26]) k.box(0.3, 6.2, 0.3, x, 3.1, off + 6.4, rm);
+    return { trees: treesOf(g, [[plainTree, -44, 24, 12, 3], [plainTree, 46, 26, 13, 5], [plainTree, -46, -24, 12, 7], [plainTree, 50, -26, 11, 9], [plainTree, 0, -46, 12, 2], [plainTree, -20, 46, 12, 4]]) };
+  } });
 
 /* ============================ the Olympic village at Kapyla, July 1952 (a general picture): pastel blocks, young trees, many flags ============================ */
 export function buildVillage(root) {
