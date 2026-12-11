@@ -3,6 +3,7 @@ import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { renderFramed, playChapterFade } from '../../../engine/cine.js';
+import { sharedVoice } from '../../../engine/filmvoice.js';   /* the one voice channel: the card's opening lines start the moment the title voice ends */
 import { createStoryVoice } from '../../../engine/storyvoice.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
@@ -222,7 +223,16 @@ function cardWords(C, lines) {
   let minAt = 0, over = !lines.length;
   const speak = () => {
     const spoke = NARR.title(C.name + '. ' + C.when); minAt = Date.now() + 2600 + 1500 * lines.length;
-    if (lines.length) (async () => { if (spoke) { await NARR.done(); await nap(350); } body.classList.add('show'); const said = NARR.speak(lines.join(' ')); if (said) { await nap(600); await NARR.done(); } over = true; })();
+    /* the opening lines come up the moment the title voice ends, with no extra pauses (owner, 11 December 2026: "tivoli still feels like there is delay"): they used to wait for
+       NARR.done() (a 250 ms tail), then 350 ms, then 600 ms more before the card could close. The lines are queued behind the held title, so they start as soon as it lets go. */
+    if (lines.length) (async () => {
+      const FV = sharedVoice(), quiet = async () => { while (FV.active()) await nap(60); };
+      if (spoke) { await nap(150); await quiet(); }
+      body.classList.add('show');
+      const said = NARR.speak(lines.join(' '));
+      if (said) { for (let i = 0; i < 40 && !FV.active(); i++) await nap(50); await quiet(); }
+      over = true;
+    })();
   };
   return { speak, hold: () => !over || Date.now() < minAt };
 }
