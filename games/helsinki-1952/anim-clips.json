@@ -38,6 +38,7 @@
   "HappyHands",
   "Speech",
   "InjuredJog",
-  "HurtHoldIdle"
+  "HurtHoldIdle",
+  "Injured"
  ]
 }

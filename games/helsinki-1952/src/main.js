@@ -415,11 +415,11 @@ function placeRace(id, K) {
     const dp = Math.abs(p - (q.lp ?? p)); q.lp = p; q.stillN = K < 0.001 ? 99 : dp > 2e-6 ? 0 : (q.stillN ?? 99) + 1;   /* he runs only while he really covers ground (no running on the spot at a camera change or a held shot, no slide at the start) */
     const moving = K > 0.001 && q.stillN < 4 && !(r.stop && K > r.stop);
     const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
-    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : 'RunSprint') : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
+    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : 'RunSprint') : r.stop && K > r.stop + 0.2 ? 'Injured' : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
     if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
     if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
-    if (pose !== q.pose) { q.pose = pose; q.run = moving; try { q.m.userData.anim.play(pose); } catch (e) { q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); } }
+    if (pose !== q.pose) { q.pose = pose; q.run = moving; try { q.m.userData.anim.play(pose, pose === 'HurtHoldIdle'); }   /* the hold plays once and stays on its last pose: looped, Wint straightened and then snapped back into the deep bend */ catch (e) { q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); } }
   }
 }
 function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) P0.tape.visible = true; if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.reset(); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; q.lp = null; q.stillN = 99; if (q.run || q.pose !== 'Idle') { q.run = false; q.pose = 'Idle'; q.m.userData.anim.play('Idle'); } }); }
