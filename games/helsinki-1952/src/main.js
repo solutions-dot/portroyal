@@ -337,15 +337,15 @@ const RACES = {
   e1948b: { track: 'wembley', runners: [   /* 7 August 1948: Wint pulls up on the first leg; Jamaica does not finish */
     { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), hurt: 0.33, stop: 0.5 },   /* hurt: from here he runs hurt (the owner's Mixamo Injured Jog, clutching his leg); stop: he halts and holds it (Injured Hurting Idle) */
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
-  e1952: { track: 'helsinki', thru: true, runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
+  e1952: { track: 'helsinki', thru: true, thruK: 0.03, runners: (() => {   /* thruK: the run-through is 0.03 of the film (about 3 s), his pace at the line carries him about 11 m */   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
-    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], f: leg(i, 'u') })));
+    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], sl: 3.93, f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], sl: 3.93, f: leg(i, 'u') })));
   })() },
   home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
 };
 const THRU = 0.12;   /* the run-through past the line: K 1 to 1 + THRU, at the race pace first and easing to a stop (a hard stop at the line read as a glitch); he covers THRU / 2 of the lap, about 11 m */
 function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
-  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? THRU * (() => { const t = Math.min(1, (K - 1) / THRU); return t - t * t / 2; })() : 0);   /* K past 1: the runners carry on through the line (R.thru), then stop */
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, TH = R.thruK || THRU, p = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? TH * (r.sl || 1) * (() => { const t = Math.min(1, (K - 1) / TH); return t - t * t / 2; })() : 0);   /* r.sl: how fast he runs, in laps per film (a relay leg is a whole lap in a quarter of the film, so slope 3.93), so the run-through starts at his own pace */   /* K past 1: the runners carry on through the line (R.thru), then stop */
   return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
 }
 function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks. { xch: i } is the baton exchange after leg i: the camera follows the two runners of leg i (both teams) up to the exchange and the two of leg i + 1 after it, blended so it never jumps. */
@@ -433,7 +433,7 @@ function placeRace(id, K) {
     const dp = Math.abs(p - (q.lp ?? p)); q.lp = p; q.stillN = K < 0.001 ? 99 : dp > 2e-6 ? 0 : (q.stillN ?? 99) + 1;   /* he runs only while he really covers ground (no running on the spot at a camera change or a held shot, no slide at the start) */
     const moving = K > 0.001 && q.stillN < 4 && !(r.stop && K > r.stop);
     const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
-    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : R.thru && K > 1 + THRU * 0.7 ? 'Walk' : 'RunSprint') : r.stop && K > r.stop + 0.2 ? 'Injured' : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
+    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : R.thru && K > 1 + (R.thruK || THRU) * 0.7 ? 'Walk' : 'RunSprint') : r.stop && K > r.stop + 0.2 ? 'Injured' : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
     if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
     if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
@@ -454,7 +454,7 @@ function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the tr
 }
 /* The race runs at one pace for the whole film (owner, 11 December 2026: "very staggered and glitchy running", "they still run in place"). A shot lasts as long as its lines take, and when that was longer than the stretch of the race it shows, the clock crawled and the runners ran the full sprint clip at a fifth of the speed, which reads as running on the spot. So a shot now covers as much of the race as its time needs: shots that follow one another run back to back (and are scaled down together only if they would pass the run-through), and a separate moment (a baton exchange) is centred on itself. Holds do not move. */
 function shotRanges(F, R) {
-  const kmax = R && R.thru ? 1 + THRU : 1, speakOf = (sh) => sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0), out = F.shots.map((sh) => [sh.run[0], sh.run[1]]);
+  const kmax = R && R.thru ? 1 + (R.thruK || THRU) : 1, speakOf = (sh) => sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0), out = F.shots.map((sh) => [sh.run[0], sh.run[1]]);
   let i = 0;
   while (i < F.shots.length) {
     const sh = F.shots[i]; if (!(sh.run[1] > sh.run[0])) { i++; continue; }
@@ -584,7 +584,7 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body), ...(EAGER ? [la
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!EAGER) { laterClips(1); loadLater(); }
-  if (DEV) window.__in = { animate, RUNNERS, boardAt, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (DEV) window.__in = { animate, RUNNERS, boardAt, shotRanges, RACES, FILMS, TRACKS, runnerPoint, THRU, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
 function begin() { if (state.started) return; TITLE.on = false; hideRunners(); audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
