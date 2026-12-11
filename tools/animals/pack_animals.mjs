@@ -30,3 +30,17 @@ for (const [name, src] of Object.entries(LIST)) {
   fs.writeFileSync('shared/models/dog.js', `(window.__models=window.__models||{})["dog"]="${Buffer.from(bytes).toString('base64')}";`);
   console.log('dog', bytes.length, 'bytes,', doc.getRoot().listAnimations().map((a) => a.getName()).join(' ')); }
 
+
+// The hen: "Halva the Chicken" by Pia Heugel (Sketchfab, CC BY 4.0; shared/sources/animals/LICENSE.md), a painterly low-poly hen with one idle clip.
+// Only her colour picture is kept (shrunk to 512): the games draw flat-lit, so the normal, specular and shadow pictures cost bytes and show nothing.
+{ const { textureCompress } = await import('@gltf-transform/functions'); const sharp = (await import('sharp')).default;
+  const doc = await io.read('shared/sources/animals/piaheugel-hen.glb');
+  for (const m of doc.getRoot().listMaterials()) {
+    const sg = m.getExtension('KHR_materials_pbrSpecularGlossiness');   /* her colour picture is the diffuse of a specular-glossiness material: make it the base colour */
+    if (sg && sg.getDiffuseTexture() && !m.getBaseColorTexture()) { m.setBaseColorTexture(sg.getDiffuseTexture()); m.setBaseColorFactor(sg.getDiffuseFactor()); }
+    m.setNormalTexture(null); m.setOcclusionTexture(null); m.setEmissiveTexture(null); m.setMetallicRoughnessTexture(null); m.setMetallicFactor(0); m.setRoughnessFactor(0.9); m.setName('hen');
+    for (const e of m.listExtensions()) m.setExtension(e.extensionName, null); }
+  await doc.transform(resample(), weld(), prune({ keepLeaves: true }), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  const bytes = await io.writeBinary(doc);
+  fs.writeFileSync('shared/models/hen.js', `(window.__models=window.__models||{})["hen"]="${Buffer.from(bytes).toString('base64')}";`);
+  console.log('hen', bytes.length, 'bytes,', doc.getRoot().listAnimations().map((a) => a.getName() + ' ' + a.listChannels().length).join(' ')); }

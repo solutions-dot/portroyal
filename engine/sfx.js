@@ -154,7 +154,7 @@ export function sfxCue(what) {
     case 'birds': return sfxBurst('birds_day', 8, { vol: 0.8 });   /* daytime birds chirping outside */
     case 'nightbirds': return sfxBurst('jungle_night', 8, { vol: 0.8 });   /* a warm night: insects, frogs and a bird or two */
     case 'rooster': return sfx('rooster');
-    case 'hens': return sfx('hens');
+    case 'hens': return sfx('hens', { vol: 0.45, far: 0.35 });   /* a few hens in a yard: soft and a little off (owner, 11 December 2026: "too loud ... when not standing close to them") */
     case 'owl': return sfx('owl');   /* a great horned owl: a stand-in for a Jamaican owl */
     case 'static': return sfx('radio_static');
     case 'tuning': return sfx('radio_tuning');   /* a shortwave radio tuned across the dial */

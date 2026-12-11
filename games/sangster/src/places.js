@@ -126,14 +126,24 @@ function ministry() {
   add(Q, tw, -3.45, -2.36, 0.76, Math.PI);
   add(Q, O.trays(), -3.95, -2.12, 0.76, Math.PI);
   add(Q, O.swivelChair(), -3.45, -3.02, 0, 0);
-  /* the last page coming out of the machine: the carriage steps along as she types, rings, and slides back; the sheet rises line by line */
-  const car = tw.userData.carriage, paper = tw.userData.paper, car0 = car.position.x, pY = paper.position.y;
-  Q.reveal.typing = (k) => {
+  /* the last page coming out of the machine: three lines are typed when you come, the top of the sheet just over the roller. She types six more: the carriage steps along a letter at a
+     time as the marks appear at the roller, the bell rings near the end of a line, she throws the lever and the carriage slides back, and the
+     sheet comes up one line. Each line plays its own keys and bell (cue). */
+  const car = tw.userData.carriage, car0 = car.position.x, ROWN = tw.userData.rows, FIRST = 3, LINES = 6;
+  const setLine = (r, f) => {
+    const n = ROWN[r] || 1, typing = Math.min(1, f / 0.8), chars = Math.floor(typing * n);
+    tw.userData.type(r, f >= 0.8 ? n : chars);
+    car.position.x = f < 0.8 ? car0 + 0.08 - (chars / n) * 0.16 * (n / 26) : car0 + 0.08 - 0.16 * (n / 26) * (1 - span(f, 0.8, 0.95));
+    tw.userData.feed(tw.userData.rowFeed(f < 0.95 ? r : r + 1));
+  };
+  setLine(FIRST, 0);
+  let lastLine = -1, lastK = 0;
+  Q.reveal.typing = (k, cue) => {
     k = Math.min(1, +k);
-    const typed = span(k, 0.05, 0.8);
-    /* across the line a letter at a time, then the return slides it back to the start of the next line */
-    car.position.x = k <= 0 ? car0 : k < 0.85 ? car0 + 0.07 - Math.floor(typed * 14) * 0.01 : car0 - 0.07 + 0.14 * span(k, 0.85, 0.97);
-    paper.position.y = pY + (k <= 0 ? 0 : Math.floor(typed * 6) * 0.006 + (k > 0.85 ? 0.006 : 0));
+    const u = span(k, 0.03, 0.97) * LINES, i = Math.min(LINES - 1, Math.floor(u));
+    setLine(FIRST + i, k >= 0.97 ? 1 : u - i);
+    if (k > 0 && k < 0.97 && k - lastK < 0.1 && i !== lastLine) cue?.("typing", (ROWN[FIRST + i] || 9) > 18 ? 11 : 7);   /* a line's keys and its bell, as it starts */
+    lastLine = k <= 0 ? -1 : i; lastK = k;
   };
   /* ---- Mr Dixon's desk: the adding machine, ledgers, his calendar on the wall behind ---- */
   const dixDesk = O.clerkDesk(1.2, 0.7);
@@ -147,11 +157,17 @@ function ministry() {
   add(Q, O.calendar1963(), -0.2, Z0 + T / 2 + 0.035, 1.75, 0);
   add(Q, wallClock(), -2.9, Z0 + T / 2 + 0.04, 2.45, 0);
   const crank = adder.userData.crank;
-  Q.reveal.adder = (k) => {
+  const akeys = adder.userData.keys, presses = [[0, 3], [1, 4], [2, 1], [3, 7], [5, 6], [6, 2], [7, 0]];   /* column, row: 4317 12s 6d keyed in */
+  let aLast = 0;
+  Q.reveal.adder = (k, cue) => {
     k = Math.min(1, +k);
-    crank.rotation.x = -Math.PI * 2 * span(k, 0.35, 0.8);
+    /* the figures keyed in, one key at a time (each stays down, as set keys do), then the crank pulled round twice, the wheels rolling up */
+    presses.forEach(([c, r], i) => { const kk = akeys[c * 9 + r]; if (kk) kk.position.y = kk.userData.y0 - (k > 0.04 + i * 0.045 && k < 0.98 ? 0.006 : 0); });
+    if (k > 0 && k - aLast < 0.1 && aLast < 0.36 && k >= 0.36) cue?.("crank");
+    aLast = k;
+    crank.rotation.x = -Math.PI * 4 * span(k, 0.38, 0.8);
     const total = "£  4,317 . 12 . 6";
-    adder.userData.show(k >= 0.8 ? total : k > 0.35 ? "£  " + String(Math.floor(span(k, 0.35, 0.8) * 4317)).padStart(4, " ") + " . " + String(Math.floor(k * 19)).padStart(2, " ") + " . " + Math.floor(k * 11) : "£   0 . 0 . 0");
+    adder.userData.show(k >= 0.8 ? total : k > 0.38 ? "£  " + String(Math.floor(span(k, 0.38, 0.8) * 4317)).padStart(4, " ") + " . " + String(Math.floor(k * 19)).padStart(2, " ") + " . " + Math.floor(k * 11) : "£   0 . 0 . 0");
   };
   /* ---- two more clerks' desks to the south, and the filing cabinets along the west wall ---- */
   solid1(Q, O.clerkDesk(1.2, 0.7), -0.75, 1.7, 1.2, 0.7, Math.PI);
@@ -610,7 +626,9 @@ function dressTown(Q) {
   vend(10.5, 6.8, Math.PI - 0.2, 7, "br_woman33");
   add(Q, PP.yamBasket(), 9.6, 6.4, 0, 0.4);
   /* hens about the verge, and a dog that wanders the far end of the street */
-  for (const [x, z, sd, ry] of [[9.2, 7.6, 1, 0.5], [12.4, 7.2, 2, 2.4], [-9.5, -3.4, 3, 4.1]]) add(Q, AN.hen(sd), x, z, 0, ry);
+  /* two scratch in front of the polling station, in the film's shot at 7 to 13 s, where their clucking is heard (owner, 11 December 2026:
+     "no chicken in this scene.. but hearing chicken noises"); they peck now and then */
+  for (const [x, z, sd, ry] of [[9.2, 7.6, 1, 0.5], [12.4, 7.2, 2, 2.4], [-9.5, -3.4, 3, 4.1], [3.7, 2.9, 4, 3.6], [4.5, 2.2, 5, 1.2]]) { const h = AN.hen(sd); add(Q, h, x, z, 0, ry); Q.tickers.push((t) => h.userData.tick?.(t)); }
   const dog = DG.yardDog({ points: [[17, -2.6], [20.5, -1.4], [18.5, 0.8]], seed: 4 });
   Q.group.add(dog);
   Q.tickers.push((t, dt) => dog.userData.tick?.(t, dt));

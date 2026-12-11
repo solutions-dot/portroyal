@@ -635,7 +635,10 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  /* cuts: more angles, each a hard cut on a story line (engine/lookshot.js). cast: who does the thing in the shot (lk.cast: { who, clip, line }).
+     cue: the thing's own sounds, timed by its reveal (a typewriter's line of keys and its bell, an adding machine's crank) */
+  const cast = (lk.cast || []).map((c) => ({ body: Q.people.find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);
+  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], cuts: lk.cuts, cast, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, (name, arg) => SFX[name]?.(arg)) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

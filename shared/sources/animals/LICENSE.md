@@ -12,3 +12,9 @@ them into `shared/models/`; `engine/beasts.js` and `engine/mule.js` smooth, colo
 (https://creativecommons.org/licenses/by/4.0/): credit is required in every game that shows it. Downloaded unchanged on 28 November 2026 with the
 owner's account token. Chosen as the nearest to a common brown Jamaican yard dog (a lean, short-coated tan mongrel). Not yet packed or used: see
 docs/TODO.md, "A brown yard dog".
+
+`piaheugel-hen.glb` is "Halva the Chicken" by Pia Heugel (piaheugel) on Sketchfab, https://sketchfab.com/3d-models/halva-the-chicken-ab37ae9021dc4aa29c4cee9778646470,
+licensed **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/): credit is required in every game that shows hens. Downloaded unchanged on
+11 December 2026 with the owner's account token (owner: "lets create better hen models for the engine for use in all the games"). A painterly
+low-poly hen (4,974 triangles) with one idle clip. `tools/animals/pack_animals.mjs` packs it into `shared/models/hen.js` (colour picture only, 512
+pixels); `engine/animals.js` `hen()` uses it in every game.
