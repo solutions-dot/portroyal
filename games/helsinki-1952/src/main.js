@@ -38,6 +38,7 @@ import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll,
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { chestMarks } from '../../../engine/kitmarks.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (the injured pose, the cheer): without this call they never load and a person falls back to a plain idle */
 import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, CARDS, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
@@ -334,7 +335,7 @@ const RACES = {
     { lane: 3, b: 2, f: (K) => K - 0.012 * sm(K / 0.6) },
     { lane: 0, b: 4, f: (K) => K - 0.03 * sm(K) }] },
   e1948b: { track: 'wembley', runners: [   /* 7 August 1948: Wint pulls up on the first leg; Jamaica does not finish */
-    { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), stop: 0.5 },
+    { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), hurt: 0.33, stop: 0.5 },   /* hurt: from here he runs hurt (the owner's Mixamo Injured Jog, clutching his leg); stop: he halts and holds it (Injured Hurting Idle) */
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
   e1952: { track: 'helsinki', thru: true, runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
@@ -414,7 +415,7 @@ function placeRace(id, K) {
     const dp = Math.abs(p - (q.lp ?? p)); q.lp = p; q.stillN = K < 0.001 ? 99 : dp > 2e-6 ? 0 : (q.stillN ?? 99) + 1;   /* he runs only while he really covers ground (no running on the spot at a camera change or a held shot, no slide at the start) */
     const moving = K > 0.001 && q.stillN < 4 && !(r.stop && K > r.stop);
     const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
-    const pose = moving ? 'RunSprint' : r.stop && K > r.stop ? 'Injured' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
+    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : 'RunSprint') : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
     if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
     if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
@@ -523,7 +524,7 @@ const NOW = ['sel_crowdman66', 'sel_boy66', 'hs_boy'], LATER = BASES.filter((b) 
 const EAGER = !/[?&]lazy=1/.test(location.search) && (canResume(saved) || /[?&](test|shot|auto)\b/.test(location.search));
 const bodyP = {}, body = (b) => bodyP[b] || (bodyP[b] = model(b).then((m) => (BY[b] = m)));
 function loadLater() {
-  return laterP || (laterP = Promise.all(LATER.map(body)).then(() => {
+  return laterP || (laterP = Promise.all([laterClips(0), ...LATER.map(body)]).then(() => {
     for (const id of Object.keys(CAST)) if (!P[id] && BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
     makeRunners(); for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
     later = true;
@@ -535,7 +536,7 @@ function waitLater(fn) {
   el.hidden = false; loadLater().then(() => { el.hidden = true; fn(); });
 }
 for (let i = 2; i < STARTS.length; i++) { const f = STARTS[i]; if (f) STARTS[i] = (...a) => (later ? f(...a) : waitLater(() => f(...a))); }
-Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims]) => {
+Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body), ...(EAGER ? [laterClips(0)] : [])]).then(([anims]) => {
   loadClips(anims);
   for (const id of Object.keys(CAST)) if (BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
   makeRunners();
@@ -543,7 +544,7 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims])
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (!EAGER) loadLater();
+  if (!EAGER) { laterClips(1); loadLater(); }
   if (DEV) window.__in = { animate, RUNNERS, boardAt, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });

@@ -193,5 +193,8 @@
  "Climb2": "Climbing_1.fbx",
  "TurnLeft90": "Left_Turn_90.fbx",
  "TurnRight90": "Right_Turn_90.fbx",
- "StairsUp": "Ascending_Stairs.fbx"
+ "StairsUp": "Ascending_Stairs.fbx",
+ "InjuredRun": "Injured_Run.fbx",
+ "InjuredJog": "Injured_Jog.fbx",
+ "InjuredLimp": "Injured_Walk.fbx"
 }

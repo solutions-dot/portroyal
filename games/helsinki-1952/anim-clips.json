@@ -42,6 +42,7 @@
   "Carry",
   "CarryIdle",
   "SitIdle",
-  "Injured"
+  "InjuredJog",
+  "HurtHoldIdle"
  ]
 }
