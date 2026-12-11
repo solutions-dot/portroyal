@@ -354,7 +354,7 @@ const readCard = (c) => new Promise((res) => readWhatHappened(card, { what: c.pa
 const infoCard = (c, go) => new Promise((res) => card(c.title, c.paras, [{ t: c.go || 'Go on', go: () => { hideCard(); if (go) go(); res(true); } }], { col: true }));
 function chapterFade(title, sub, fn) { chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */   /* fade to a black title card, change the scene while it is dark, fade back */
   if (QUICK) { fn(); return; } if (fading) return; fading = true; const f = $('fade'); $('fadeT').textContent = title; $('fadeS').textContent = sub;
-  playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600], null, null, { speak: () => NARR.title(title + '. ' + sub), cover: () => { $('card').hidden = true; $('dialogue').hidden = true; } });   /* the voice and the words start together once it is dark (engine/cine.js) */
+  playChapterFade(f, fn, () => { fading = false; }, [800, 3200, 3700, 4600], null, null, { hold: () => NARR.hold(), speak: () => NARR.title(title + '. ' + sub), cover: () => { $('card').hidden = true; $('dialogue').hidden = true; } });   /* the voice and the words start together once it is dark (engine/cine.js) */
 }
 function fadeBlack(on, ms = 900) { const f = $('fade'); f.style.transition = 'opacity ' + (QUICK ? 0 : ms) + 'ms ease'; if (on) { f.hidden = false; $('fadeT').textContent = ''; $('fadeS').textContent = ''; f.classList.remove('txt'); requestAnimationFrame(() => f.classList.add('on')); } else { f.classList.remove('on'); setTimeout(() => { f.hidden = true; f.style.transition = ''; }, QUICK ? 0 : ms + 50); } }
 const bars = (on) => document.body.classList.toggle('cine', on);

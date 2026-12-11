@@ -34,3 +34,17 @@ test('a straight-on chapter covers the screen when Next is pressed, and the cove
   assert.match(e, /COVER_MAX/, 'a cover that no title fade follows lifts by itself');
   assert.match(e, /clearTimeout\(coverTimer\); coverTimer = 0;\s*\/\*[^*]*\*\/\s*\n\s*if \(quick/, 'titleFade takes over from the cover, and a quick run lifts it');
 });
+
+test('lines the new place speaks while it is built wait behind the title voice', () => {
+  const n = readFileSync('engine/narrator.js', 'utf8');
+  assert.match(n, /hold\(\) \{ held = true;/, 'the narrator can hold lines for a title that is about to come');
+  const c = readFileSync('engine/cine.js', 'utf8');
+  assert.match(c, /if \(opts\.hold\) opts\.hold\(\);/, 'playChapterFade holds before the place is built');
+  const e = readFileSync('engine/chapter-end.js', 'utf8');
+  assert.match(e, /hold: holdTitle, speak:/, 'titleFade holds too');
+  assert.match(e, /straight = true;\s*holdTitle\(\);/, 'and so does the Next chapter button');
+  for (const g of ['eventide', 'garvey', 'kendal', 'melissa', 'nanny', 'port-royal']) {
+    assert.match(readFileSync(`games/${g}/src/main.js`, 'utf8'), /hold: [^,]*NARR\.hold\(\)/, `${g}: passes hold with speak`);
+  }
+  assert.match(readFileSync('games/bog-walk/src/main.js', 'utf8'), /NARR\.hold\(\); await wait\(0\.9\); fn\(\);/, 'Bog Walk holds before it builds');
+});

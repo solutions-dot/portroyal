@@ -35,7 +35,7 @@ export function offerNextChapter({ still = () => true, clear = () => true, show,
      startCard()                 true unless the player came straight on from the end card (it resets itself)
      titleFade(fade, title, sub, done, quick)   the timed fade over #fade / #fadeT / #fadeS (engine/cine.js playChapterFade); quick: at once (tests) */
 import { playChapterFade } from './cine.js';
-import { speakTitle } from './storyvoice.js';
+import { speakTitle, holdTitle } from './storyvoice.js';
 let straight = false;
 /* The end card no longer says what comes next (owner, 27 November 2026): the next chapter's own opening announces itself. */
 export const nextLines = () => ['Well done.'];
@@ -51,6 +51,7 @@ function releaseCover() {
 }
 export function goingStraight() {
   straight = true;
+  holdTitle();   /* the new place's own opening line waits for the title voice that follows */
   const f = typeof document !== 'undefined' && document.getElementById('fade'); if (!f || !f.hidden) return;   /* a fade already up is left alone */
   const T = f.querySelector('#fadeT'), S = f.querySelector('#fadeS'); if (T) T.textContent = ''; if (S) S.textContent = '';
   f.classList.remove('txt'); f.hidden = false; f.style.transition = `opacity ${COVER_IN}ms cubic-bezier(.4,0,.2,1)`; void f.offsetWidth; f.classList.add('on');
@@ -76,5 +77,5 @@ export function titleFade(fade, title, sub, done, quick = false) {
   if (S) S.textContent = sub || '';
   const long = (sub || '').length > 60;   /* a full sentence under the title gets longer on screen, to read it (and, later, to hear it read) */
   /* read aloud (owner rule 17) on the beat the words come up, not before: the card waits for the voice (engine/cine.js). The new place is already on screen when this runs, so the black comes in at once (cut) */
-  playChapterFade(fade, () => {}, done, long ? [700, 4600, 5100, 5900] : [700, 3200, 3700, 4500], null, null, { cut: true, speak: () => speakTitle(title + '. ' + (sub || '')) });
+  playChapterFade(fade, () => {}, done, long ? [700, 4600, 5100, 5900] : [700, 3200, 3700, 4500], null, null, { cut: true, hold: holdTitle, speak: () => speakTitle(title + '. ' + (sub || '')) });
 }

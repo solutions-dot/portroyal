@@ -141,6 +141,7 @@ export function playChapterFade(fade, setup, onDone, [open, textOff], hold = nul
   }
   /* The card stays until the narrator has finished (owner, 27 November 2026: the screen came off before the narration was complete).
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */
+  if (opts.hold) opts.hold();   /* lines the new place speaks while it is built wait for the title */
   const timers = [];
   const after = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
   const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() || (hold && hold()) ? after(150, tick) : fn()); tick(); };
