@@ -33,15 +33,10 @@
  ],
  "later": [
   "Salute",
-  "PlantTree",
-  "Kneel",
   "Shrug",
   "AskQuestion",
   "HappyHands",
   "Speech",
-  "Carry",
-  "CarryIdle",
-  "SitIdle",
   "InjuredJog",
   "HurtHoldIdle"
  ]
