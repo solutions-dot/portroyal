@@ -187,3 +187,38 @@ Owner: "the camera scenes are very glitchy.. they still run in place", "very sta
 - **Checked:** place audit 0 in all nine places, autoplayer to the end, `npm test` 399 pass. Looked at frames of the whole 1952 relay and the end of the 1948 final.
 - **Not checked:** the school, club, Illinois, Fresno, Eskilstuna, village and Kingston films with the new pacing (their shots now cover more race, and the school and Kingston chains run at about 0.7 of their old pace); the tape burst has no tearing sound, only the cheer and the flashes.
 
+## The five other films, looked at (11 December 2026)
+After the pacing change I looked at contact sheets of the school, Illinois, Fresno, Eskilstuna and Kingston films (the club ground has no race film; the 1948 final's end and the whole 1952 relay were looked at earlier).
+- The runners run and travel with the camera in all five, and the shots read in order. The school film's last shot ("A small island, a long way to go") keeps the runners small and far away, as designed.
+- **Found and fixed:** the Illinois and Fresno stands looked empty (a few scattered figures on a bare slope). Their crowd `fill` is now 0.32 (Illinois, a college meet) and 0.28 (Fresno, the West Coast Relays crowd), from 0.05 and 0.04. Phone cost after: Illinois 215,000 triangles / 130 draw calls, Fresno 196,000 / 127, against 450,000 / 220. The numbers of people at those two meets are still stand-ins (not in the sources).
+- **The tape snap:** the burst now plays the kit's `paper` clip with the flash and the cheer. It is a stand-in; a real tape or cord snap is still MISSING (`sounds.md`).
+- Not heard by a person: the tape sound and every other sound.
+
+## Story read-through and a pace check of every film (11 December 2026)
+
+**Read-through.** All six chapters (goals, talks, looks, film lines, journal, end card) were read in order. Fixed:
+- **"Three days later" was wrong.** The 400 m final was on 5 August 1948 and the relay final on 7 August: two days. The goal ("The relay, two days later."), the film's title card and the "The lost relay" journal page now say two. (The 800 m silver being "three days before" the 400 m is a different gap and is right.)
+- **"Talk to the four runners." named four but needed three.** Wint is not in the village. The goal now reads "Talk to Laing, McKenley and Rhoden."
+- **Mr Pryce, chapter 5, said "Carry it carefully. Then look up at the tower."** The goals run tower first, then baton. He now says "Almost. Look up at the tower first. Then take it." (re-recorded and checked with the transcriber).
+- **"About seventy thousand people" was said four times in one chapter** (tower look, baton look, film opening, Aarne). It is now said in the film opening and by Aarne only. The tower look says "The relay final is about to begin below it."; the baton look keeps the 17:20 time only.
+- **"Dug by hand" and "done by hand"** within seconds of each other (Mr Hollis, then the start-hole look): the look now ends at "Spikes push off against them."
+- **"Champs" and "the story of 1952"** were said in the finish look, by Jada, and again by the Kingston film. The finish look now describes the line itself: "The finish is a white line across the track. Every race here ends at it."
+- Four Narrator clips and one character clip were re-recorded; the four stale clips (and their word-time entries) were deleted. `coverage.mjs` reads 0 without a clip, `balance-dir.mjs` 0 to change.
+- **"Eight Jamaicans compete in Helsinki" is now sourced.** The 1952 Report's strength table (up to 9 men and 2 women) and the Observer's "eight" disagreed. Olympedia's page for Jamaica at the 1952 Games lists eight people in all: five men in athletics (McKenley, LaBeach, Laing, Rhoden, Wint), two women in athletics (Hyacinth Walters, Kathleen Russell) and the cyclist Ken Farnum. The game keeps "eight", and says so in `notes/record.md`.
+
+**Pace of every film, measured.** A film's runners were moving at very different ground speeds: the 1952 relay's legs at about 24 m/s on the 180 m game lap (a whole lap per leg in a quarter of a 30 s film), the three chapter 3 films at 12.8 m/s, against 6.2 m/s in the 1948 films. The legs keep time only when the speed is near the 1948 films' (the run clip's stride was not measured against the ground; the films the owner accepted run at 6 to 7 m/s, and every film now matches them). The dev build exposes `shotRanges`, `RACES`, `FILMS`, `TRACKS` and `runnerPoint` on `window.__in`, and a path-length check of every shot reads:
+
+| Film | `secs` | Ground speed of the leading runner (m/s) |
+|---|---|---|
+| school | 20 | 5.0 to 7.0 (the squeezed shots slow the legs with it: `PACE` 0.71) |
+| illinois, fresno, eskilstuna | 14 to 28 | 6.4 |
+| 1948 final, 1948 relay | 30 | 5.7 to 6.8 |
+| 1952 relay | 30 to 109 | 6.6 while a leg is running |
+| Kingston | 22 to 26 | 4.9 to 6.9 |
+
+The 1952 relay is now 109 s of film time for the race, and each shot shows the stretch of race it names at that pace (the start, the three exchanges, the last 6 s into the tape), cut together. `Race.thruK` (0.03 for the relay) and `runner.sl` (3.93, laps per film) make the run-through past the line start at the runner's own pace and ease to a stop in about 11 m. The three chapter 3 films now show half a lap at 28 s of film time (Eskilstuna the second half, so Rhoden ends at the line). `F.duration` now uses the same lengths the player plays, so the scores are 33, 23, 22, 20, 54, 36, 63 and 41 s long (score files regenerated; Illinois, Fresno and Eskilstuna had no score before and now have one). The Kingston film's lap is slightly slower (6.9 m/s).
+
+**Looked at.** Contact sheets of the whole 1952 relay (start, first leg, three exchanges, Rhoden's last lap, the tape bursting, the hug), the Eskilstuna and Illinois films, and the three village runners (Laing, McKenley, Rhoden) in vest, shorts and spikes. **Checks after all of these changes:** place audit 0 in all nine places, autoplayer reaches the end, `?test=held` 0 issues (8 runners carry a baton), `?test=layout` 0 at 1280x720, 390x800, 667x375 and 800x500, `npm test` 399 pass.
+
+**Not done.** Nobody has listened to the new clips or the new scores. I did not measure the run clip's own ground speed (a first attempt gave no usable number), so "legs keep time" is judged against the films the owner accepted, not against the clip. The chapter 3 films end at half a lap (Illinois, Fresno) by design: they are training, not a race.
+

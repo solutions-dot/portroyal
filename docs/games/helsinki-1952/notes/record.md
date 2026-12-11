@@ -42,7 +42,7 @@ Other finishers (hand / automatic): Germany 3:06.6 / 3:06.78; Canada 3:09.3; Gre
 
 ## The setting
 
-- Jamaica was a British colony and had eight competitors in 1952 (Observer 2021), "still competing under the British flag". The Wikipedia medal table shows the "Flag of Jamaica (1906 to 1957)". **Disagreement: to check what flag and anthem were used.**
+- Jamaica was a British colony and had eight competitors in 1952 (Observer 2021), "still competing under the British flag". **Number of competitors: resolved (11 December 2026)**: Olympedia's "Jamaica at the 1952 Summer Olympics" page lists eight: McKenley, LaBeach, Laing, Rhoden, Wint, Hyacinth Walters, Kathleen Russell (athletics) and the cyclist Ken Farnum, so the Observer's eight stands and the Report's larger "maximum" was a table of places, not of people. The Wikipedia medal table shows the "Flag of Jamaica (1906 to 1957)". **Disagreement: to check what flag and anthem were used.**
 - "Remember in those days you had to pay all your expenses." (Fennell, Observer 2021) "We were still a colony and then to do this, it was like breaking all the big boys."
 - **Not stated in any page read:** the weather, the team's route and training base, the manager and coach, a welcome home, runners' own words, the year of independence, and the 1952 kit.
 

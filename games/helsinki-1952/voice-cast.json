@@ -297,15 +297,15 @@
   "stem": "c-c6f6abdb"
  },
  {
-  "key": "Mr Pryce|Carry it carefully. Then look up at the tower.",
+  "key": "Mr Pryce|Almost. Look up at the tower first. Then take it.",
   "who": "Mr Pryce",
-  "text": "Carry it carefully. Then look up at the tower.",
-  "spoken": "Carry it carefully. Then look up at the tower.",
+  "text": "Almost. Look up at the tower first. Then take it.",
+  "spoken": "Almost. Look up at the tower first. Then take it.",
   "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
   "voiceName": "Jimmy Cliff",
   "emotion": "content",
   "speed": 0.95,
-  "stem": "c-a5153fbc"
+  "stem": "c-3ee9cc42"
  },
  {
   "key": "Jada|It is Champs! The whole island is here.",

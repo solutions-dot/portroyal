@@ -84,9 +84,9 @@
   "speed": 0.95
  },
  {
-  "key": "Spikes push off against them. It is done by hand.",
-  "stem": "n-f0edcb37",
-  "text": "Spikes push off against them. It is done by hand.",
+  "key": "Spikes push off against them.",
+  "stem": "n-e78168ae",
+  "text": "Spikes push off against them.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -161,9 +161,9 @@
   "speed": 0.95
  },
  {
-  "key": "It is 72.71 metres high. About seventy thousand people sit below it.",
-  "stem": "n-fbf32ba5",
-  "text": "It is seventy-two point seven one metres high. About seventy thousand people sit below it.",
+  "key": "It is 72.71 metres high. The relay final is about to begin below it.",
+  "stem": "n-453c85cd",
+  "text": "It is seventy-two point seven one metres high. The relay final is about to begin below it.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -175,9 +175,9 @@
   "speed": 0.95
  },
  {
-  "key": "In 1952 the final is in the late afternoon, about 17:20, in front of about 70,000 people.",
-  "stem": "n-5cc81c1b",
-  "text": "In nineteen fifty-two the final is in the late afternoon, about seventeen twenty, in front of about seventy thousand people.",
+  "key": "In 1952 the final is in the late afternoon, about 17:20.",
+  "stem": "n-03ea2b60",
+  "text": "In nineteen fifty-two the final is in the late afternoon, about seventeen twenty.",
   "emotion": "neutral",
   "speed": 0.95
  },
@@ -196,9 +196,9 @@
   "speed": 0.95
  },
  {
-  "key": "Children run here at Champs. They know the story of 1952.",
-  "stem": "n-0e00c044",
-  "text": "Children run here at Champs. They know the story of nineteen fifty-two.",
+  "key": "The finish is a white line across the track. Every race here ends at it.",
+  "stem": "n-2b6baec6",
+  "text": "The finish is a white line across the track. Every race here ends at it.",
   "emotion": "neutral",
   "speed": 0.95
  },
