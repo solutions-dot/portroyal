@@ -289,6 +289,27 @@ Two research passes on 8 December 2026. "Seen" means the photo or scan was looke
 - **Jamaica:** lay in state at Mountainside and Chapelton Anglican churches (police estimates 10,000 and 40,000), then Kingston Parish Church, with queues down King Street to Barry Street and Temple Lane (Observer 2018).
 - **Funeral, Monday 17 April, 3 pm** (Gleaner): the casket on a black catafalque under the Jamaican flag, his insignia on a black velvet cushion, white lilies, four tall white candles. A gun carriage along East Queen Street and Duke Street, past Gordon House, to George VI Memorial Park, "beneath the green willows". A 56-gun salute and the Last Post. The paper says about a quarter of a million people came (one source). Chief mourners: his family and Miss Lilla Patrick. Bearers of the Jamaica Regiment in scarlet tunics and white belts; officers in white with black armbands. A Gleaner 2025 photo page shows an open casket: **not used** (owner: covered coffin at a distance).
 
+### The burial, George VI Memorial Park (chapter 7, checked 10 December 2026)
+The funeral film now cuts from the church street to a graveside in the park (`church()` in `src/places2.js`, the park block at z -140). It was checked against these photographs of 17 April 1967:
+- Gleaner photo flashback, 25 April 2025: https://past.jamaica-gleaner.com/article/esponsored/20250425/photo-flashback-snapshots-funeral-sir-donald-sangster (the bearers with the flag-covered coffin; the clergy at microphones; the crowd).
+- NLJ Digital Collection: https://nljdigital.nlj.gov.jm/items/show/2208 and its full-size images (the vault and the wreaths).
+- The park's history: Gleaner, "Evolution of National Heroes Park" (18 October 2020) and "The ground where our heroes rest" (9 August 2026); JNHT, National Heroes Park.
+
+What the scene shows, from those:
+- **A sunken vault** lined in pale concrete with a slab edge, the flag-covered coffin resting on a lowering frame of rails over it. No tent. Wreaths laid on the ground round it, and one on an easel.
+- **Clergy** in white surplices over black cassocks at the head of the grave, with two microphone stands (the photo shows them speaking into microphones). Named in the reports: Bishop P. W. Gibson, Archdeacon E. L. Maxwell, Bishop Cyril Swaby, Rabbi Bernard Hooker, Rev M. E. W. Sawyers. The five in the game are not named and have no words.
+- **Bearers of the Jamaica Regiment** in line on the far side, a bugler at their end for the Last Post.
+- **The crowd behind ropes**, with schoolgirls in white among them.
+- **Dry, patchy grass and casuarina trees.** "Beneath the green willows" in the Gleaner headline reads as a figure of speech: the photographs show casuarinas, so the game plants casuarinas, not willows.
+- **The Cenotaph** at a distance (moved to the park in 1953). Garvey's tomb (1964) stood in the park too but is not in the frame. The National Heroes Shrine, the white raised slab over Sangster's grave and the name National Heroes Park all came later (the Shrine and the name in 1973), so none of them is shown.
+
+Stand-ins and open questions (rule 3):
+- **The tunic colour.** The Gleaner text says scarlet tunics and white belts; in the bearers photograph the tunics look light, perhaps khaki. The game follows the text: the borrowed 1966 police body (`sel_police66`) in scarlet with white belts, until the owner decides. To do.
+- **The 56-gun salute** is in the Gleaner text but no photograph shows the guns, so the scene has no guns, only the sound.
+- **The clergy bodies** are borrowed suits (`man_suit`, `sg_mp63a/b/c`, `sg_clerk63`) recoloured white over black (their full bodies, since the crowd copies merge the clothes into one colour sheet), a stand-in for real surplices.
+- **The bugler** holds the bugle at his side: there is no playing clip in the animation library.
+- **The gun carriage** in the street part of the film is a two-wheeled cart (`prop_handcart`), not a modelled gun carriage: a stand-in. To do.
+
 ### The Neuro, Montreal (chapter 5)
 - Opened 27 September 1934, 3801 University Street; McConnell wing 1952 to 1953. Grey squared stone with stepped gables, matching the Royal Victoria Hospital; a battlemented bridge over University Street. **Only the foyer is Art Deco** (McGill). Best exterior photo, seen: McGill University Archives PR039958 (winter, cars of about 1957 to 1962; round-arched entrance, sash windows with air-conditioners, "Ambulance entrance" sign, railings, deep snow).
 - 1966 to 1967 Annual Report (seen): nurses in white dresses, mostly short sleeves, white caps of several styles (one per nursing school), white stockings and shoes, some dark cardigans. Wards named by floor ("2 North"). **No intensive care unit yet.** Director Dr Theodore Rasmussen. No source names his doctors. No 1960s ward photo found: the ward is a general picture.

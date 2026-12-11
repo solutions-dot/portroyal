@@ -117,6 +117,17 @@ export function held(kind) {
     g.userData.worn = true;   /* it is in the Marshal's hand, not resting anywhere (engine/audit-reveal.js) */
     return { obj: dynamic(g), handleY: 0.62, scale: 1, lift: 0.32, straighten: 0.55, label: "mace" };
   }
+  if (kind === "bugle") {
+    /* a brass bugle: one wide loop of tube, the bell opening forward, the mouthpiece back; carried by its loop at the bugler's side (no clip plays one) */
+    const g = grp(), brass = solid(0xc8a040, 0.3, 0.85);
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.009, 6, 20), brass);
+    loop.rotation.y = Math.PI / 2; loop.position.y = 0.075; g.add(loop);
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.05, 0.13, 12, 1, true), brass);
+    bell.rotation.x = Math.PI / 2; bell.position.set(0, 0.15, 0.1); g.add(bell);
+    cyl(0.006, 0.006, 0.06, brass, 0, 0.0, -0.04, g, 6).rotation.x = Math.PI / 2;
+    g.userData.worn = true;
+    return { obj: dynamic(g), handleY: 0.075, scale: 1, lift: 0.3, straighten: 0.8, label: "bugle" };
+  }
   return null;
 }
 /* a thing the player picks up and carries (steps.js TASKS) */

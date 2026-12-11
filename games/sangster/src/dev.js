@@ -328,7 +328,7 @@ export async function dev(A) {
       });
       // look-alikes: two people with one body and face within 2.5 m, the family and the crowd (engine/faces.js)
       const twins = faceCheck(
-        [...Q.people, ...Q.extras].filter((n) => n.m).map((n) => { const [sx, sz, moving] = spotOf(n); return { id: n.id, face: n.bodyId || n.base, m: n.m, hidden: true, x: sx, z: sz, still: moving, life: moving ? null : n.amb && n.amb.spec, who: n.who, story: Q.people.includes(n) }; }),   /* a rider in the gig is measured in the gig (engine/faces.js spotOf) */
+        [...Q.people, ...Q.extras].filter((n) => n.m).map((n) => { const [sx, sz, moving] = spotOf(n); return { id: n.id, face: n.bodyId || n.base, m: n.m, hidden: true, x: sx, z: sz, still: moving, life: moving ? null : n.amb && n.amb.spec, who: n.who, uniform: n.uniform, story: Q.people.includes(n) }; }),   /* a rider in the gig is measured in the gig (engine/faces.js spotOf) */
       );
       const errors = [...r.floating, ...r.inside, ...r.stuck, ...auditCourse(Q), ...auditOarSolids(Q, { solids: [], inside: Q.hullAt }), ...(Q.gigAudit ? auditOarCrew(Q, { ...Q.gigAudit, times: [0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 3.1, 7.7, 12, 12.4, 12.8, 13.2, 13.6, 14, 14.4, 18.3, 23, 24, 24.2, 24.4, 24.6, 24.8, 25, 25.2, 25.4, 25.6, 26, 28, 30] }) : []), ...auditReveals(Q, { groundAt: Q.groundAt || Q.ground }), ...auditProps(Q.propList || []), ...auditPassage({ walls: Q.walls, bounds: Q.bounds, start: Q.start, r: 0.23, spots: passageSpots(Q, { LOOKS, TASKS }) })];   /* room to walk everywhere (engine/audit-passage.js) */   /* what a look moves, in both states (engine/audit-reveal.js) */
       results.push("AUDIT " + Q.id + " " + errors.length, ...errors, "FACES " + Q.id + " " + twins.length, ...twins.slice(0, 40));

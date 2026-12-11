@@ -207,7 +207,9 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 ## Sir Donald Sangster: 48 Days (`games/sangster/`, chapters 2 to 7 built 10 December 2026)
 
 - [ ] The owner to listen to the chapter 2 to 7 voices (recorded 10 December 2026; only the Bustamante line has been heard).
-- [ ] Check the burial at George VI Memorial Park (now National Heroes Park) against photographs of April 1967.
+- [x] Check the burial at George VI Memorial Park (now National Heroes Park) against photographs of April 1967 (10 December 2026: graveside built from the Gleaner and NLJ photos; see `docs/games/sangster.md`, "The burial").
+- [ ] Sangster burial: owner to decide the bearers' tunics (Gleaner text says scarlet, the photo looks light, perhaps khaki).
+- [ ] Sangster funeral: replace the hand cart with a real gun carriage.
 - [ ] Sound MISSING: children at play (`docs/games/sangster/sounds.md`). The Last Post was found and added to the kit on 10 December 2026.
 - [ ] Run `tools/review/full-check.mjs` on every borrowed body in its Sangster clothes and clips (rule 15).
 

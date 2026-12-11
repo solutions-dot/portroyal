@@ -1339,6 +1339,76 @@ function church() {
   crowd(Q, "sel_police66", -19, 2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer1", tag: "bearer" });
   crowd(Q, "sel_police66", -19, -2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer2", tag: "bearer" });
   person(Q, "gayle", "gayle", 3.0, 5.5, Math.PI, { kind: "watch", at: [3, 0], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10] });
+  /* ---- George VI Memorial Park (now National Heroes Park), the burial, Monday 17 April 1967 ----
+     Built from the Gleaner's photographs of that day (Gleaner 2019 and 2025 retrospectives, docs/games/sangster.md "The burial"): flat open
+     ground of dry, patchy grass; tall wispy casuarinas round about (the headline's "green willows"); a sunken vault lined in pale concrete with a
+     flat slab edge, the flag-covered coffin resting on a metal lowering frame across it; clergy in white surplices over black cassocks at
+     microphones at the head of the grave; the crowd held back behind rope lines, many of them schoolgirls in white; no tent. The Cenotaph, moved
+     here in 1953, stands off to one side (NLJ photographs of 1955 and 1966). The film cuts here from the church street; the player never walks it. */
+  const PZ = -140, pk = grp();
+  pk.position.set(0, 0, PZ);
+  Q.group.add(pk);
+  const dryGrass = std(TX.grass([60, 60], [150, 140, 92]), 0.97);
+  const pg = plane(230, 230, dryGrass, 0, 0.004, 0, pk); pg.rotation.x = -Math.PI / 2; pg.name = "terrain";
+  for (const [x, z, w, d] of [[-6, 4, 9, 5], [8, -6, 12, 6], [3, 9, 7, 4], [-12, -8, 8, 7]]) {   /* bare, trodden patches of earth */
+    const bp = plane(w, d, std(TX.dirt([2, 2], [168, 146, 112]), 0.97), x, 0.008, z, pk); bp.rotation.x = -Math.PI / 2; bp.name = "terrain";
+  }
+  /* the vault: a pale slab edge round a dark opening, the lining showing just inside */
+  const vault = grp(pk), slabM = solid(0xdcd8cc, 0.85), liningM = solid(0x9a968c, 0.9), deepM = solid(0x1e1c1a, 1);
+  box(3.4, 0.08, 0.5, slabM, 0, 0.04, -0.95, vault); box(3.4, 0.08, 0.5, slabM, 0, 0.04, 0.95, vault);
+  box(0.5, 0.08, 1.4, slabM, -1.45, 0.04, 0, vault); box(0.5, 0.08, 1.4, slabM, 1.45, 0.04, 0, vault);
+  box(2.4, 0.02, 1.4, deepM, 0, 0.012, 0, vault);
+  box(2.4, 0.06, 0.04, liningM, 0, 0.05, -0.68, vault); box(2.4, 0.06, 0.04, liningM, 0, 0.05, 0.68, vault);
+  /* the lowering frame: two steel rails along the opening, rollers across, the coffin on top under the flag */
+  const steel = solid(0x8a8c8e, 0.4, 0.7);
+  for (const z of [-0.5, 0.5]) box(3.1, 0.06, 0.06, steel, 0, 0.11, z, vault);
+  for (const x of [-0.9, 0.9]) cyl(0.035, 0.035, 1.16, steel, x, 0.17, 0, vault, 8).rotation.x = Math.PI / 2;
+  const coffin2 = coffin.clone(true);
+  coffin2.position.set(0, 0.2, 0); coffin2.rotation.y = 0;
+  vault.add(coffin2);
+  /* wreaths laid on the ground beside the grave, and a floral tribute on an easel (the photographs) */
+  const wreathCols = [0xf4f0e6, 0xe8d24a, 0xd85a4a, 0xf2f2f2, 0xc8486a, 0xf0e8a0];
+  for (let i = 0; i < 9; i++) {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.055, 6, 16), solid(wreathCols[i % wreathCols.length], 0.8));
+    w.rotation.x = -Math.PI / 2 + 0.1; w.position.set(-1.6 + i * 0.4, 0.07, 1.6 + (i % 2) * 0.25); pk.add(w);
+    const leaves = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.035, 6, 16), solid(0x2e5a2a, 0.9));
+    leaves.rotation.copy(w.rotation); leaves.position.copy(w.position); leaves.position.y -= 0.025; leaves.scale.setScalar(1.12); pk.add(leaves);
+  }
+  const easel = grp(pk, 2.6, 0, 1.9);
+  for (const sx of [-1, 1]) { const l = box(0.04, 1.5, 0.04, solid(0x3a2a1c, 0.7), sx * 0.3, 0.75, 0, easel); l.rotation.z = sx * 0.12; }
+  box(0.7, 0.9, 0.05, solid(0xf2eee4, 0.8), 0, 1.25, 0.04, easel);
+  for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), solid(wreathCols[(i + 2) % 6], 0.8)); f.position.set(-0.24 + (i % 3) * 0.24, 1.0 + Math.floor(i / 3) * 0.5, 0.08); easel.add(f); }
+  /* microphones on stands at the head of the grave, for the Bishop's words */
+  for (const [x, z] of [[-2.4, -0.4], [-2.4, 0.5]]) { const m = grp(pk, x, 0, z); cyl(0.012, 0.012, 1.5, solid(0x2a2a2a, 0.4, 0.6), 0, 0.75, 0, m, 6); box(0.05, 0.09, 0.05, solid(0x3a3a3a, 0.4, 0.6), 0, 1.52, 0, m); cyl(0.16, 0.18, 0.03, solid(0x2a2a2a, 0.4, 0.6), 0, 0.015, 0, m, 10); }
+  /* the rope lines that hold the crowd back: iron posts and a slack rope */
+  const ropeM = solid(0xd8d0b8, 0.9), postM = solid(0x2a2a28, 0.5, 0.5);
+  for (const [z0, sd] of [[-6, -1], [6.5, 1]]) for (let x = -10; x <= 10; x += 2.5) {
+    cyl(0.03, 0.03, 0.95, postM, x, 0.475, z0, pk, 6);
+    if (x < 10) { const r = box(2.5, 0.018, 0.018, ropeM, x + 1.25, 0.86, z0, pk); r.rotation.z = 0; }
+  }
+  /* the Cenotaph off to the north-west: a cross on a shaft of pale dressed stone, a stepped base (NLJ 1955 and 1966) */
+  const cen = grp(pk, -28, 0, -26), stoneM = std(TX.concrete([2, 4], [214, 208, 192]), 0.9);
+  box(4.2, 0.3, 4.2, stoneM, 0, 0.15, 0, cen); box(3.2, 0.3, 3.2, stoneM, 0, 0.45, 0, cen);
+  box(1.6, 5.4, 1.6, stoneM, 0, 3.3, 0, cen); box(1.9, 0.3, 1.9, stoneM, 0, 6.1, 0, cen);
+  box(0.36, 2.6, 0.36, stoneM, 0, 7.5, 0, cen); box(1.5, 0.36, 0.36, stoneM, 0, 7.9, 0, cen);
+  /* casuarinas round the ground, tall and wispy, and the Blue Mountains far to the north */
+  for (const [x, z, h, sd] of [[-14, -4, 14, 11], [-9, -13, 12, 12], [6, -14, 15, 13], [15, -7, 13, 14], [17, 5, 12, 15], [-16, 8, 13, 16], [-4, 18, 11, 17], [10, 16, 14, 18], [-24, -22, 12, 19], [22, -20, 13, 20]]) { const t = F.casuarina(h, sd); t.position.set(x, 0, z); pk.add(t); }
+  /* the people: the Bishop and clergy at the head of the grave; the bearers of the Jamaica Regiment in line on the far side, a bugler at their end;
+     the Cabinet and the family's chief mourners beside the grave; the crowd behind the ropes, schoolgirls in white among them */
+  const PW = (x, z) => [x, z + PZ];
+  const CLERGY = { raw: true, hat: false, tint: { Jacket: "#f2f0ea", Shirt: "#f2f0ea", Breeches: "#18181c", Waistcoat: "#18181c", Tie: "#18181c", Shoes: "#141414" } };
+  const CBODY = ["man_suit", "sg_mp63a", "sg_mp63b", "sg_mp63c", "sg_clerk63"];   /* five men, five faces, all robed alike */
+  for (const [ci, [x, z]] of [[-3.0, -1.0], [-3.05, 0], [-3.0, 1.0], [-3.85, -0.5], [-3.85, 0.5]].entries()) { const [wx, wz] = PW(x, z); crowd(Q, CBODY[ci], wx, wz, Math.PI / 2, { kind: "watch", at: PW(0, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "clergy", ...CLERGY }); }
+  for (let i = 0; i < 6; i++) { const [wx, wz] = PW(-1.5 + i * 0.75, -2.2); crowd(Q, "sel_police66", wx, wz, 0, { kind: "watch", at: PW(-1.5 + i * 0.75, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "regiment", uniform: "regiment" }); }
+  { const [wx, wz] = PW(3.6, -2.2); crowd(Q, "sel_police66", wx, wz, -0.4, { kind: "watch", at: PW(0, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "bugler", held: "bugle", uniform: "regiment" }); }
+  const MOURN = ["sg_mp63a", "sg_mp63b", "sg_mp63c", "sel_crowdwoman66", "sg_marshal63", "sel_crowdman66_b"];
+  MOURN.forEach((look, i) => { const [wx, wz] = PW(-1.4 + i * 0.7, 2.6); crowd(Q, look, wx, wz, Math.PI, { kind: "watch", at: PW(-1.4 + i * 0.7, 0), idles: ["Idle", "WeightShift"], every: [9, 14] }, { tag: "mourner" }); });
+  const PCROWD = ["sel_crowdwoman66", "sel_girl66", "sel_crowdman66", "br_man33b", "woman57", "sel_crowdman66_c", "sel_boy66", "woman_elder", "sel_crowdwoman66_c", "br_man33a", "girl", "sel_crowdman66_d", "br_woman33", "sel_crowdwoman66_b", "ss_tubby", "sel_crowdman66_b", "sel_crowdwoman66_d", "ss_worker"];
+  let pi2 = 0;
+  for (const [z, ry] of [[-6.8, 0], [7.3, Math.PI]]) for (let x = -9.5; x <= 9.5; x += 1.25) {
+    const jx = x + ((pi2 * 29) % 5) * 0.07, [wx, wz] = PW(jx, z + ((pi2 * 13) % 3) * 0.12);
+    crowd(Q, PCROWD[pi2++ % PCROWD.length], wx, wz, ry, { kind: "watch", at: PW(jx * 0.6, 0), idles: ["Idle", "WeightShift"], react: ["HeadTurn"], every: [8, 14] }, { spare: true });
+  }
   /* the procession moves along the street, west to east; x0 to x1 over the scene */
   const move = (x, on) => {
     gc.visible = on;
