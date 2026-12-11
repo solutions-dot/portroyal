@@ -31,6 +31,9 @@ export function createNarrator({ dir = './voices/' } = {}) {
       ready.then(() => new Promise((res) => setTimeout(res, 400))).then(() => this.done()).then(() => { if (g === heldGen) held = false; });
       return true;
     },
+    /* a chapter title is about to come up (owner rule 26, Codex review on the smooth title fade): lines the new place speaks while it is built queue behind the title, as when the title was spoken first.
+       title() takes over; a safety lets go if no title follows. */
+    hold() { held = true; const g = ++heldGen; setTimeout(() => { if (g === heldGen) held = false; }, 12000); },
     stop() { held = false; heldGen++; waitGen++; FV.stopVoice(); },
     /* run fn after ms, but never while the narrator is still speaking (owner, 27 November 2026: captions and cards must not go before the voice ends).
        A newer after() call replaces an older one. */

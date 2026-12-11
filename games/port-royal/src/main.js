@@ -61,7 +61,7 @@ const SV = createStoryVoice();   /* every spoken line, card and look line goes t
 
 const NARR = SV.narrator;   /* title cards and captions */
 configureCinematicBed('story');   /* a quiet bed under every cinematic (owner rule 16) */
-const titleFadeN = (f, a, b, done, q) => { if (!q) NARR.title(a + '. ' + b);   /* held until it ends (engine/narrator.js) */ return titleFade(f, a, b, done, q); };
+const titleFadeN = (f, a, b, done, q) => titleFade(f, a, b, done, q);   /* the title is read aloud, held until it ends, on the beat its words come up (engine/chapter-end.js) */
 soundPref('portroyal-sound');
 onLoadFail((n) => { window.__stageShow?.(); $('loadnote').hidden = false; $('loadnote').textContent = 'Part of the game did not load (' + n + '). Reload the page to try again.'; });
 
@@ -849,9 +849,9 @@ const FADE_TITLES = { goArrive: ['1690', 'Port Royal, Jamaica'], leaveWare: ['16
 let fading = false;
 setQuiet(() => fading || !$('dialogue').hidden || !$('card').hidden || !$('journal').hidden || !$('chapters').hidden);   /* engine/preload.js: the player is reading (a talk, a card, the chapter title, the journal or the chapter list), so queued work may run now */
 function chapterFade(name, fn) { return function (...a) { if (fading) return; if (__DEV__ && ((new URLSearchParams(location.search).has('shot') && !new URLSearchParams(location.search).has('fade')) || window.__prNoFade)) return fn.apply(this, a);   /* dev checks skip the fade */
-  fading = true; const f = $('fade'), [t, sub] = FADE_TITLES[name]; $('fadeT').textContent = t; $('fadeS').textContent = sub; $('card').hidden = true; $('dialogue').hidden = true;
-  const flash = FLASH_FADE.has(name), said = SAID_FADES.has(name); if (said) NARR.title(t + '. ' + sub);   /* the 1692 title is read aloud and stays long enough to read (owner, 6 December 2026: no narration, and it flashed too quickly) */   /* going into or out of Ned's memory dissolves the picture in warm light instead of cutting to black (owner, 6 December 2026) */
-  playChapterFade(f, () => fn.apply(this, a), () => { fading = false; }, flash ? [1500, 4300, 4800, 6300] : said ? [700, 4600, 5100, 5900] : [750, 2500, 2900, 3800], null, flash ? { canvas, ms: 1500 } : null); }; }
+  fading = true; const f = $('fade'), [t, sub] = FADE_TITLES[name]; $('fadeT').textContent = t; $('fadeS').textContent = sub;
+  const flash = FLASH_FADE.has(name), said = SAID_FADES.has(name);   /* the 1692 title is read aloud and stays long enough to read (owner, 6 December 2026: no narration, and it flashed too quickly) */   /* going into or out of Ned's memory dissolves the picture in warm light instead of cutting to black (owner, 6 December 2026) */
+  playChapterFade(f, () => fn.apply(this, a), () => { fading = false; }, flash ? [1500, 4300, 4800, 6300] : said ? [700, 4600, 5100, 5900] : [750, 2500, 2900, 3800], null, flash ? { canvas, ms: 1500 } : null, { hold: said ? () => NARR.hold() : null, speak: said ? () => NARR.title(t + '. ' + sub) : null, cover: () => { $('card').hidden = true; $('dialogue').hidden = true; } }); }; }
 const FLASH_FADE = new Set(['fbStart', 'fbLeave']); const SAID_FADES = new Set(['beginQuake']);
 function goArrive() { hideCard(); if (Q.on) { resetWorld(); Q.on = false; } setPlace('out'); state.x = 43; state.z = 0; state.yaw = Math.PI / 2; state.pitch = 0; goalText = ''; setGoal(); cue('begin'); }
 const CHAPTERS = [

@@ -97,7 +97,18 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, n
 
 /* A chapter title card is short and has no skip X (owner, 21 November 2026: the X to close should not be on the chapter text screens, in any game).
    The chapter setup runs once. */
-export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, end], hold = null, fx = null) {   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
+/* A chapter title card goes in and out smoothly (owner, 11 December 2026: "some have the narration start and the screen is still black .. then the fade out. doesnt
+   seem well timed either .. glitchy for many of the games .. we need a smooth in and out"). The order, the same in every game:
+     1. the picture eases to black (FADE_IN ms), and nothing under it changes yet (opts.cover hides the card or talk that was over it once it is dark);
+     2. the new place is built behind the black (setup), then two frames pass so the page is free again;
+     3. only then the title and its words come up AND the narration starts, on the same beat (opts.speak), so the voice never runs over a bare black
+        screen and the words are written as it speaks (engine/readcard.js);
+     4. the card holds until the voice has finished, a short quiet beat, the words fade, then the black eases away (FADE_OUT ms).
+   opts.speak: () => void starts the narration (a game passes its NARR.title here and no longer calls it before the fade); opts.cover: () => void hides what the
+   fade must cover (a card, the dialogue); opts.cut: true keeps the old hard cut in, for a caller that has already put the new place on screen. */
+export const FADE_IN = 550, FADE_OUT = 850;
+const raf2 = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+export function playChapterFade(fade, setup, onDone, [open, textOff], hold = null, fx = null, opts = {}) {   /* [open, textOff, fadeOut, end]: the last two are kept for the callers' sake; the fade-out and the end now follow the voice (FADE_OUT) */   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
   chapterChime('open');   /* a soft chime under the title card */
   let applied = false;
   const apply = () => { if (!applied) { applied = true; setup(); } };
@@ -124,16 +135,25 @@ export function playChapterFade(fade, setup, onDone, [open, textOff, fadeOut, en
     frame = requestAnimationFrame(() => fade.classList.add('on'));
     fx.lift = () => { fade.style.transition = `opacity ${ms}ms ease-out`; try { cv.getAnimations().forEach((a) => a.cancel()); cv.animate([{ filter: soft, transform: 'scale(1.09)' }, { filter: clear, transform: 'scale(1)' }], { duration: ms, easing: ease }); } catch (e) { /* ignore */ } };
   } else {
-    fade.hidden = false; fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = '';
-    frame = requestAnimationFrame(() => fade.classList.add('on'));
+    fade.hidden = false;
+    if (opts.cut) { fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = ''; if (opts.cover) opts.cover(); }
+    else { fade.style.transition = `opacity ${FADE_IN}ms cubic-bezier(.4,0,.2,1)`; void fade.offsetWidth; frame = requestAnimationFrame(() => fade.classList.add('on')); }
   }
   /* The card stays until the narrator has finished (owner, 27 November 2026: the screen came off before the narration was complete).
      Each stage waits while a voice is speaking, then the rest of the fixed timing carries on from there. */
+  if (opts.hold) opts.hold();   /* lines the new place speaks while it is built wait for the title */
   const timers = [];
   const after = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
   const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() || (hold && hold()) ? after(150, tick) : fn()); tick(); };
-  after(open, () => { apply(); fade.classList.add('txt');
-    after(Math.max(0, textOff - open), () => whenQuiet(() => { after(300, () => { fade.classList.remove('txt');
-      after(Math.max(0, fadeOut - textOff), () => { if (fx && fx.lift) fx.lift(); fade.classList.remove('on');
-        after(Math.max(0, end - fadeOut), finish); }); }); })); });
+  /* the title and the voice come up together, once the black is complete and the place is built */
+  after(Math.max(open, opts.cut ? 0 : FADE_IN + 40), () => {
+    if (!opts.cut && opts.cover) opts.cover();
+    apply();
+    raf2(() => {
+      fade.classList.add('txt'); if (opts.speak) opts.speak();
+      after(Math.max(0, textOff - open), () => whenQuiet(() => { after(400, () => { fade.classList.remove('txt');
+        after(650, () => { if (fx && fx.lift) fx.lift(); else fade.style.transition = `opacity ${FADE_OUT}ms cubic-bezier(.4,0,.2,1)`; fade.classList.remove('on');
+          after((fx && fx.ms) || FADE_OUT + 60, finish); }); }); }));
+    });
+  });
 }
