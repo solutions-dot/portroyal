@@ -11,5 +11,9 @@
  "quotesOnly": [],
  "budget": {
   "startupBytes": 5000000
- }
+ },
+ "rule4Reviewed": [
+  "HurtHoldIdle"
+ ],
+ "rule4Note": "HurtHoldIdle: Arthur Wint holds his thigh after the muscle pull in the 1948 relay (a sports injury, no fall, no violence; reviewed 11 December 2026)."
 }

@@ -39,6 +39,7 @@ What the game does today, in short:
 | Chapter 5, Helsinki relay film, all four legs | four runners' spikes on the red-brown track | **kit** | `step_gravel` | Wired with `foot: 'step_gravel'`. Only the `say` captions carry the race. |
 | Chapter 5, Helsinki relay film, last lap | the crowd rising as Rhoden holds off Whitfield | NOT WIRED (the rise before the last shot) | `crowd` | The last shot now has `fx` `crowd` under the cheer. The build-up in the earlier last-lap shot is not wired. |
 | Chapter 5, Helsinki relay film, last shot | the roar and cheer at the tape, four men hugging | kit | `applause` (and code-made `crowdCheer`) | `content.js:176` `sound: 'cheer'`. |
+| Every race film's finish, the tape breaks | a worsted tape snapping as the winner breasts it | stand-in | `paper` (kit) | `tapeAt` in `main.js` plays it with the flash and the cheer when the tape bursts (11 December 2026). A real tape snap is MISSING: search for a CC0 "ribbon snap" or thin cord break, small. |
 | Chapter 5, Helsinki relay film, baton changes | a baton slapped into an open palm at speed | MISSING | none | Small and quiet. See Missing. |
 | Chapter 5 and 6, flags on the stadium rim and the village | cloth flapping in the wind | MISSING | none | The flags are built with `windCloth` (rule 22) so they move. Nothing plays for them. `lookSound('flag')` is a rope hauled up a pulley, not a flapping flag. |
 | Chapter 6, Kingston, look at the finish line | a crowd cheering at Champs | kit | `applause` (and code-made `crowdCheer`) | `content.js:145` `sound: 'cheer'`. Bed crowd 0.22. |
@@ -49,7 +50,11 @@ What the game does today, in short:
 - **A chalk line drawn on earth**: search "chalk drawing line", "chalk on blackboard short", CC0, 1 s. Today the chalk look plays a code-made scrape.
 - **A trowel or a small spade in cinders or gravel**: search "trowel dig gravel", "shovel gravel short", CC0, 1 to 2 s. Today the start-hole look plays a code-made thump.
 - **A flag flapping in a strong breeze**: search "flag flapping wind", CC0, a 4 to 6 s loop. Used at the stadium rim and the village.
-- **A baton passed into a hand at a run**: search "relay baton hand off", "slap hand wood", CC0, 0.3 s. Low priority: a soft slap is enough.
+- **A baton passed into a hand at a run**: search "relay baton hand off", "slap hand wood", CC0, 0.3 s. Low priority: a soft slap is enough. Today the exchanges play the kit's `clink` as a stand-in (10 December 2026), and the footsteps are now timed to each runner's pace (a footfall each 4.2 m of lap, louder when the camera is close).
+
+## Added to the kit for this game (10 December 2026)
+
+- **`flashbulb`** (4 variants): the CC0 Gold Tape recording "G39-17-Flashbulb" (archive.org, GOLD_TAPE_39_Miscellaneous), a period press flashbulb. `engine/camflash.js` plays it for every pop through `onPop`, so each flash that shows also pops (volume 0.5). The kit was rebuilt with `tools/audio/make-sfx.mjs`; the one source the build could not fetch (the Wikimedia bugle, rate limited) was taken from the kit's own `last_post` clip, so every other clip is unchanged.
 
 ## Stand-ins (the kit has something close, but not the real thing)
 
@@ -76,3 +81,9 @@ What the game does today, in short:
 
 - Crowd rising in the last lap of the 1952 relay (the shot before the finish): kit `crowd`. Needs an `fx` on shot 4 of `e1952`.
 - Insects only by evening at Fresno: `BEDS.fresno` plays crickets by day too (code-made).
+
+## Race films: what plays now (10 December 2026)
+- **The starter's pistol** closes the hold on the marks in the 1948 final, the 1948 relay and the 1952 relay (`['end', 'pistol']`, level 1.5), after one narration line on the standing runners.
+- **Stadium murmur** (kit `crowd`) from the start of each race film and every 5.2 s under it; a louder roar (`crowd`, 1.3 to 1.6) in the last shot and the run-through at each finish, with the camera flashes and their flashbulb pops.
+- **Spikes or bare feet** follow each runner's own stride, only while he really covers ground.
+- **MISSING:** a crowd "cheer" clip that is not a murmur (the kit has no `cheer`; the shot `sound: 'cheer'` goes through the look sounds), a baton hand-over slap, runners' breath, and a real shutter-and-bulb for the 1952 press. Search for: CC0 or public domain stadium crowd roar, small.

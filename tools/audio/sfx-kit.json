@@ -292,6 +292,13 @@
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
+    "g39": {
+      "archive": "GOLD_TAPE_39_Miscellaneous",
+      "files": [
+        "G39-17-Flashbulb.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
     "g40": {
       "archive": "GOLD_TAPE_40_Motors",
       "files": [
@@ -2302,6 +2309,15 @@
           "t": 13.6,
           "fo": 1.2
         }
+      ]
+    },
+    "flashbulb": {
+      "vol": 0.5,
+      "v": [
+        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 4.7, "t": 0.9, "fo": 0.3 },
+        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 6.9, "t": 0.9, "fo": 0.3 },
+        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 8.7, "t": 0.9, "fo": 0.3 },
+        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 12.65, "t": 0.9, "fo": 0.3 }
       ]
     }
   }

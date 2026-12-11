@@ -45,6 +45,16 @@ export function groundTex(kind = 'grass', repeat = [30, 30], base = null, { ruts
   });
   return t;
 }
+/* groundShape(shape, hole, material, y): a flat patch of ground from a THREE.Shape (a stadium field, a track ring), lying face up at height y, with its texture laid out right.
+   A ShapeGeometry's UVs are the shape's own coordinates in metres, so groundTex(kind, [16, 6]) came out sixteen tiles per metre: a 6 cm tile that blurs to one flat colour (owner, 10 December 2026: "the grass doesnt look like has any texture", "the track doesnt show any texture either"). The UVs are stretched over the shape's box here, so the repeat means that many tiles along the shape and across it, as it does on a PlaneGeometry in every other game. */
+export function groundShape(shape, hole, material, y = 0) {
+  if (hole) { const h = new THREE.Path(); h.setFromPoints(hole.getPoints(48).reverse()); shape.holes.push(h); }
+  const geo = new THREE.ShapeGeometry(shape, 24), uv = geo.attributes.uv; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < uv.count; i++) { x0 = Math.min(x0, uv.getX(i)); x1 = Math.max(x1, uv.getX(i)); y0 = Math.min(y0, uv.getY(i)); y1 = Math.max(y1, uv.getY(i)); }
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - x0) / (x1 - x0 || 1), (uv.getY(i) - y0) / (y1 - y0 || 1));
+  geo.rotateX(-Math.PI / 2);
+  const o = new THREE.Mesh(geo, material); o.position.y = y; o.receiveShadow = true; return o;
+}
 /* pavements for every game (owner, 8 December 2026: "other games need sidewalk texture too"): paving slabs with joints, speckle, stains and the odd crack */
 let _pave = null;
 function slabCanvas() {

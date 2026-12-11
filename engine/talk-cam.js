@@ -28,7 +28,7 @@ export function talkAim(eye, head, { drop = 0.42, maxPitch = 0.85, vfov = 1.1 } 
     /* Close up, aimed at the chest, the head left the top of the frame (owner, 1 December 2026, Marcus Garvey: "the camera position needs work",
        a view of a jacket and a tie from 0.7 m). The head must stay in view: the top of it sits no higher than the upper part of the frame, which
        raises the aim only when the speaker is near. At a normal talking distance the chest aim is the larger and nothing changes. */
-    const headTop = Math.atan2(head.y + 0.24 - eye.y, run) - 0.68 * (vfov / 2);
+    const headTop = Math.atan2(head.y + 0.4 - eye.y, run) - 0.68 * (vfov / 2);
     pitch = Math.max(-maxPitch, Math.min(maxPitch, Math.max(chest, headTop)));
   }
   return { yaw, pitch, d };

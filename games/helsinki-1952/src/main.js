@@ -20,14 +20,17 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, askExit } from '../../../engine/exit.js';
+import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from '../../../engine/chapter-end.js';   /* the one chapter flow every game has (end card, straight on, title fade) */
+import { createFlashes } from '../../../engine/camflash.js';   /* press-camera pops in the stands (rate-limited, none for reduced motion) */
+import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, auditCloth, auditWalk, auditHeldClip } from '../../../engine/audit.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { flowTest } from '../../../engine/story.js';
 import { sharedVoice } from '../../../engine/filmvoice.js';
@@ -35,7 +38,8 @@ import { $, SV, showGoal, showHint, dialogue, card, journal, chapters, closeAll,
 import { buildSchool, buildHarriers, buildWembley, buildIllinois, buildFresno, buildEskilstuna, buildVillage, buildHelsinki, buildKingston } from './places.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { chestMarks } from '../../../engine/kitmarks.js';
-import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
+import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (the injured pose, the cheer): without this call they never load and a person falls back to a plain idle */
+import { CAST, TALK_LINES, FLAVOUR, STEPS, NAMES, LOOKS, FILMS, JOURNAL, CHAPTERS, GAME, CARDS, QUIZZES, chapterOf } from './content.js';
 
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: {} });
 const DEV = typeof __DEV__ !== 'undefined' && __DEV__;
@@ -67,10 +71,10 @@ const SH = sunShadow(renderer, sun, { phone: touchFirst() || FAST });
 /* [hemisphere sky, hemisphere ground, hemisphere strength, sun colour, sun strength, sun position, background, fog colour, fog near, fog far, sky: top, horizon, stars, glow, cloud] */
 const LIGHTS = {
   school:     [0xf4f8ff, 0xa07850, 1.5, 0xfff2d8, 3.0, [-14, 40, 10], 0x8fc4ea, 0xdfe8e4, 70, 430, [0x2f7fd0, 0xdbe9f0, 0, 0, 1]],      /* hard white noon, red dust */
-  harriers:   [0xa0aec8, 0x4a4a52, 1.45, 0xc8d0e4, 1.3, [-20, 16, 10], 0x6a7790, 0x80889a, 40, 220, [0x3f4f6a, 0x9aa0b0, 0.1, 0, 0.8]],   /* a grey-blue damp dusk */
+  harriers:   [0xd8b8a0, 0x6a5a50, 1.55, 0xffc890, 1.9, [-20, 12, 10], 0xb09484, 0xc0a090, 50, 260, [0x6a6f8a, 0xe8b890, 0.1, 0, 0.9]],   /* a warm London dusk after work, the lamps just lit */
   wembley:    [0xdde4ec, 0x7a7a78, 1.5, 0xfff2dc, 1.9, [-26, 22, 10], 0xb4c0cc, 0xcfd8e0, 70, 340, [0x8d9fb4, 0xe2e8ee, 0, 0.08, 1]],   /* a heavy silver sky with the light low across a wet, shining track (the heavy sky and wet cinders are sourced; how the light falls is the picture's) */
-  illinois:   [0xe8d8b8, 0x8a7040, 1.3, 0xffc66a, 2.3, [40, 10, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
-  fresno:     [0xffe0b0, 0xa07040, 1.4, 0xff9a50, 2.7, [30, 14, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
+  illinois:   [0xf0e6cc, 0xb4ac98, 1.7, 0xffd48a, 2.4, [40, 18, -6], 0xc8b890, 0xd8c8a0, 70, 380, [0x5a86b8, 0xf2d6a0, 0, 0.1, 1]],   /* low gold autumn light */
+  fresno:     [0xfff0d0, 0xc0b090, 1.7, 0xffb070, 2.6, [30, 18, -8], 0xf0b070, 0xf0c090, 70, 380, [0xd08a50, 0xf8c890, 0, 0.3, 0.6]],   /* dry heat and an orange sky */
   eskilstuna: [0xf0e4ec, 0x8a8478, 1.5, 0xffc4b0, 2.1, [-34, 8, 6], 0xd8b8c0, 0xdcc8cc, 60, 330, [0x7a86b0, 0xf0c0c0, 0, 0.2, 0.9]],   /* a soft silver-pink evening */
   village:    [0xf0f4ff, 0x90a070, 1.5, 0xfff6e0, 2.4, [20, 26, 10], 0xb8d8f0, 0xe8eef0, 70, 400, [0x5aa0dc, 0xe4eef4, 0, 0, 1]],   /* a pale northern morning */
   helsinki:   [0xe4eeff, 0x907a50, 1.45, 0xffd890, 2.9, [44, 16, -10], 0xa8d0f0, 0xe4e4dc, 80, 420, [0x3f86d0, 0xf0e4c4, 0, 0.15, 1]],   /* a clear northern afternoon, long gold light */
@@ -92,17 +96,29 @@ const HILLS = { school: { radius: 190, depth: 90, height: 60, seed: 4 }, fresno:
 const PLACES = {};
 /* Real people in the front row of each stadium (the rest of the stand is the small-figure crowd, engine/crowd.js). Bodies are built by tools/helsinki-1952/people/hs_fan_*.json from Windrush's 1948 recipes;
    the crowd copy (merged, low detail) of each. London and Helsinki wear 1948/1952 coats and hats; Kingston today wears green, black and gold. */
-const FANS = { wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };
+const FANS = { harriers: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], illinois: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], fresno: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], eskilstuna: ['hs_fan_lm', 'hs_fan_gm', 'hs_fan_lm2'], wembley: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], helsinki: ['hs_fan_lm', 'hs_fan_lw', 'hs_fan_gm', 'hs_fan_lm2', 'hs_fan_lw2'], kingston: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'], school: ['hs_fan_km', 'hs_fan_km2', 'hs_fan_kw', 'hs_fan_kg', 'hs_fan_kb'] };   /* the school's crowd are Kingston people too */
 const LITE = touchFirst() || FAST, FAN_TIER = LITE ? '_phone' : '_crowd';   /* phones and slow machines: the low copy, and half as many people */
 const FAN_BODIES = [...new Set(Object.values(FANS).flat())].map((n) => n + FAN_TIER);
 const NO_CLAP = /^hs_fan_lm2$/;   /* his jacket: in a Clap the shirt shows 9 mm through it (full-check), so he cheers or waves instead */
 const FAN_CLIPS = ['Cheer', 'Clap', 'Cheer', 'Idle', 'Wave', 'Clap', 'Cheer'];
 function addFans(P0, pl) {
-  const names = FANS[pl]; if (!names || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
+  const names = FANS[pl]; if (!names || !BY || !P0.fans || P0.fansDone || !BY[names[0] + FAN_TIER]) return; P0.fansDone = true;
   P0.fans.forEach((s, i) => {
     if (LITE && i % 3) return; const base = names[(i * 7 + (i >> 2)) % names.length], g = BY[base + FAN_TIER]; if (!g) return;
     const m = makeBody(cloneBody(g.scene)); m.position.set(s[0], s[1], s[2]); m.rotation.y = s[3]; m.scale.setScalar(0.94 + ((i * 37) % 11) * 0.012); P0.group.add(m);
     let clip = FAN_CLIPS[(i * 5) % FAN_CLIPS.length]; if (clip === 'Clap' && NO_CLAP.test(base)) clip = 'Cheer'; const ctl = animate(m, clip); ctl.mx.update((i * 0.37) % 1.7);   /* each on his own beat */
+  });
+  /* officials on the infield and press photographers at the rail near the finish: the same real bodies, standing; a photographer holds a plate camera with a flash reflector at the chest */
+  (P0.staff || []).forEach((st, i) => {
+    if (LITE && i % 2) return; const men = names.filter((n) => /m\d?$/.test(n) && !NO_CLAP.test(n)), base = men[(i * 3 + 1) % men.length] || names[0], g = BY[base + FAN_TIER]; if (!g) return;   /* the press and officials of 1948 and 1952 were men */
+    const m = makeBody(cloneBody(g.scene)); m.position.set(st[0], st[1], st[2]); m.rotation.y = st[3]; m.scale.setScalar(0.98 + ((i * 29) % 7) * 0.01); P0.group.add(m);
+    const ctl = animate(m, st[4] === 'photo' ? 'Idle' : 'IdleM'); ctl.mx.update((i * 0.41) % 1.5);
+    if (st[4] === 'coach') { const sw = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.7 }), face = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 16), steel); face.rotation.x = Math.PI / 2; const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), steel); knob.position.set(0, 0.06, 0); sw.add(face, knob); sw.position.set(-0.17, 1.12, 0.26); m.add(sw); }   /* Coach Leo Johnson with his stopwatch (Illinois) */
+    if (st[4] === 'photo') {
+      const cam = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), lens = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.3, metalness: 0.6 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.12), dark), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.12, 10), lens), refl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.03, 0.06, 12), lens);
+      tube.rotation.x = Math.PI / 2; tube.position.z = 0.11; refl.rotation.z = Math.PI / 2; refl.position.set(0.17, 0, 0.02); cam.add(body, tube, refl); cam.position.set(0, 1.28, 0.3); m.add(cam);
+    }
   });
 }
 function ensure(pl) {
@@ -121,7 +137,7 @@ const keys = new Set(); let busy = false, nearP = null, autoTurn = null;
 const TC = createTalkCam();
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
-  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (nearP) { startTalk(nearP); return; } if (!$('act').hidden) { $('act').click(); return; } } return false; });
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (!$('act').hidden) { $('act').click(); return; } if (nearP) { startTalk(nearP); return; } }   /* the look the goal asks for comes first: Rhoden stood by the team sheet and took every press */ return false; });
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {
@@ -157,21 +173,24 @@ const MARKS = createMarks({ scene, camera, canvas, onTap: (n) => startTalk(n) })
 function makeBody(sc) { sc.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.material && o.material.name === 'Skin') { o.material = o.material.clone(); o.material.color.setScalar(SKIN_LIGHT); } }); return sc; }
 let BY = {}, later = false, laterP = null;   /* later: the bodies that load after Start have arrived */
 function addPerson(id, gltf) {
-  const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
-  m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
-  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
+  const c = CAST[id], m = makeBody(cloneBody(gltf.scene)), spec = c.run != null ? RUN_SPEC[c.run] : null;   /* spec: the four real runners are the same bodies in the same kit as in their races (RUN_SPEC), so a runner in a talk looks like the runner in his film */
+  if (spec) { dress(m, spec); if (spec.label) chestMarks(m, { label: spec.label, ink: spec.ink }); }
+  m.scale.setScalar(spec ? spec.scale : c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
+  if (c.hatDrop) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) { o.geometry = o.geometry.clone(); o.geometry.translate(0, -c.hatDrop, 0); } });   /* a borrowed body whose hat sits too high on the head: its own copy of the hat, set lower (owner, 10 December 2026: "his hat is not on his head properly") */
+  if (c.real) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) o.visible = false; });   /* the four runners wear no hat (a stand-in body from a street crowd had one) */
+  animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: spec ? spec.scale : c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
   MARKS.add(P[id]);
 }
 /* the cast of each part of the story: the place, the people, where they stand, and where the helper starts */
 const CASTS = {
   1: { place: 'school', who: ['bennett', 'lloyd'], start: [-17, 7, -Math.PI / 2] },
   2: { place: 'harriers', who: ['hollis'], start: [-16, 7, -Math.PI / 2] },
-  w: { place: 'wembley', who: ['pryce', 'wint'], at: { pryce: [-30, 14.4, Math.PI * 0.5], wint: [-26, 14.2, Math.PI * 0.4] }, start: [-33, 13.5, -Math.PI / 2] },
+  w: { place: 'wembley', who: ['pryce', 'wint'], at: { pryce: [-30, 14.4, Math.PI * 0.5], wint: [-42.6, 3.4, Math.PI * 0.5] }, start: [-33, 13.5, -Math.PI / 2] },
   i: { place: 'illinois', who: [], start: [-17, 9, -Math.PI / 2] },
   f: { place: 'fresno', who: [], start: [-17, 9, -Math.PI / 2] },
   e: { place: 'eskilstuna', who: [], start: [-15, 8, -Math.PI / 2] },
   v: { place: 'village', who: ['aarne', 'laing', 'mckenley', 'rhoden'], at: { aarne: [-26, 4.6, Math.PI * 0.5], laing: [-10, 4.4, 0.3], mckenley: [-6, 4.6, -0.2], rhoden: [-2, 4.4, 0.1] }, start: [-34, 4.2, -Math.PI / 2] },
-  h: { place: 'helsinki', who: [], start: [-31, 14, -Math.PI / 2] },
+  h: { place: 'helsinki', who: ['aarne', 'pryce'], at: { aarne: [-29.5, 11.2, Math.PI * 0.5], pryce: [-27.5, 12.6, Math.PI * 0.45] }, start: [-33, 13.5, -Math.PI / 2] },
   k: { place: 'kingston', who: ['jada', 'champ'], at: { jada: [-23, 14.4, Math.PI * 0.5], champ: [-18, 14.6, Math.PI * 0.5] }, start: [-30, 14, -Math.PI / 2] },
 };
 function setCast(key) {
@@ -188,9 +207,9 @@ const castOf = (s) => (s >= 60 ? 'k' : s >= 50 ? 'h' : s >= 40 ? 'v' : s >= 32 ?
 /* ---------- the story ---------- */
 let stage = 0, restoring = false;
 const ACTS = {   /* where you stand to look, and in which place */
-  chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
+  stopwatch: { at: [-3, -5.4], r: 3.0, pl: ['school'] }, chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
   illinois: { at: [-16, 9], r: 6, pl: ['illinois'] }, fresno: { at: [-16, 9], r: 6, pl: ['fresno'] }, eskilstuna: { at: [-14, 8], r: 6, pl: ['eskilstuna'] },
-  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
+  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, tower: { at: [-27.4, 9.4], r: 3.6, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
 };
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
@@ -206,7 +225,7 @@ function faceFirst() { const fy = STORY.faceYaw(); if (fy !== null) state.yaw = 
 const MOVE = { 22: 'w', 31: 'f', 32: 'e' };
 let fading = false;
 function fadeTo(go, instant = false) {
-  const el = $('fade') || Object.assign(document.createElement('div'), { id: 'fade' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
+  const el = $('hsmove') || Object.assign(document.createElement('div'), { id: 'hsmove' }); if (!el.parentNode) { el.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:40'; document.body.append(el); }
   if (instant || AUTO || !state.started || fading) { go(); return; }
   fading = true; busy = true; el.style.opacity = 1; setTimeout(() => { go(); el.style.opacity = 0; busy = false; fading = false; }, 600);
 }
@@ -218,13 +237,16 @@ function setStageNow(n) {
   if (n === 12) film1(() => playFilm('school'));
   if (n === 13) { unlock('roads'); chapterEnd(1); }
   if (MOVE[n]) enter(n, restoring);
+  if (n === 30) film1(() => playFilm('illinois'));
+  if (n === 31) film1(() => playFilm('fresno'));
+  if (n === 32) film1(() => playFilm('eskilstuna'));
   if (n === 24) film1(() => playFilm('e1948a'));
   if (n === 25) film1(() => playFilm('e1948b'));
   if (n === 26) { unlock('wembley'); unlock('relay48'); chapterEnd(2); }
   if (n === 33) chapterEnd(3);
   if (n === 43) { unlock('helper'); chapterEnd(4); }
-  if (n === 51) film1(() => playFilm('e1952'));
-  if (n === 52) chapterEnd(5);
+  if (n === 53) film1(() => playFilm('e1952'));
+  if (n === 54) chapterEnd(5);
   if (n === 62) film1(() => playFilm('home'));
 }
 const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
@@ -246,6 +268,7 @@ async function lookAt(id) {
 }
 /* ---- the runners: borrowed bodies placed along the lanes of the place's track ---- */
 const TRACKS = {   /* the oval of each place: half length, inner and outer end radius, the finish line's x, which side of the oval it is on */
+  illinois: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 }, fresno: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 }, eskilstuna: { HX: 26, RI: 11, RO: 17.5, fx: 3, side: 1, lane: 1.6 },
   school: { HX: 20, RI: 8.5, RO: 13, fx: 0, side: -1, lane: 1.5 }, harriers: { HX: 18, RI: 8.5, RO: 12.5, fx: 0, side: -1, lane: 1.5 },
   wembley: { HX: 28, RI: 11, RO: 18.5, fx: 3, side: 1, lane: 1.6 }, helsinki: { HX: 27, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 }, kingston: { HX: 26, RI: 11, RO: 18, fx: 3, side: 1, lane: 1.6 },
 };
@@ -290,78 +313,191 @@ function dress(m, spec) {
     else if (mn === 'Breeches') { o.material = o.material.clone(); o.material.color.set(spec.shorts); }
   });
 }
+const BATON_MAT = new THREE.MeshStandardMaterial({ color: 0xd9d3c0, roughness: 0.35, metalness: 0.6 });
+function makeBaton(m) {   /* the relay baton: a short hollow tube held across the right fist (the 1952 Report calls it a baton; its colour is not sourced, so it is plain metal). Hidden until the 1952 relay puts it in the hand of whoever has it. */
+  const hand = m.getObjectByName('mixamorigRightHand'); if (!hand) return null;
+  m.updateMatrixWorld(true); const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.3, 10), BATON_MAT); b.rotation.x = Math.PI / 2; b.position.set(0, 0.06, 0.02); b.scale.setScalar(1 / (ws.x || 1)); b.visible = false; b.userData.rests = true; hand.add(b); return b;
+}
 function makeRunners() {   /* fills in each runner whose body has arrived (the school boys come first, the rest with the later bodies); RUNNERS[i] is runner i of RUN_SPEC */
-  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks }; });
+  RUN_SPEC.forEach((spec, i) => { if (RUNNERS[i] || !BY[spec.base]) return; const m = makeBody(cloneBody(BY[spec.base].scene)); dress(m, spec); const marks = spec.label ? chestMarks(m, { label: spec.label, ink: spec.ink }) : null; m.scale.setScalar(spec.scale); m.visible = false; scene.add(m); animate(m, 'Idle'); RUNNERS[i] = { m, i, run: false, marks, baton: makeBaton(m) }; });
 }
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* each race: which track, and for each runner a lane, a body and where he is (0 to 1 of the lap, a stylised lap) at film time K (0 to 1) */
 const RACES = {
+  illinois: { track: 'illinois', runners: [{ lane: 1, b: 0, f: (K) => K }, { lane: 2, b: 1, f: (K) => K * 0.96 - 0.01 }, { lane: 3, b: 2, f: (K) => K * 0.93 - 0.02 }] },
+  fresno: { track: 'fresno', runners: [{ lane: 1, b: 3, f: (K) => K }, { lane: 2, b: 1, f: (K) => K * 0.96 - 0.01 }, { lane: 3, b: 2, f: (K) => K * 0.93 - 0.02 }] },
+  eskilstuna: { track: 'eskilstuna', runners: [{ lane: 1, b: 4, f: (K) => K }] },
   school: { track: 'school', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.95 - 0.004 }, { lane: 2, b: 10, f: (K) => K * 0.91 - 0.01 }] },
-  e1948a: { track: 'wembley', runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
+  e1948a: { track: 'wembley', thru: true, runners: [   /* 5 August 1948: McKenley leads by about seven metres at halfway, fades off the last bend, and Wint catches him about twenty metres from the finish (Olympedia) */
     { lane: 2, b: 0, f: (K) => K + 0.035 * (K < 0.5 ? sm(K / 0.5) : K < 0.7 ? 1 : 1 - 1.3 * sm((K - 0.7) / 0.3)) },
     { lane: 1, b: 7, f: (K) => K },
     { lane: 3, b: 2, f: (K) => K - 0.012 * sm(K / 0.6) },
     { lane: 0, b: 4, f: (K) => K - 0.03 * sm(K) }] },
   e1948b: { track: 'wembley', runners: [   /* 7 August 1948: Wint pulls up on the first leg; Jamaica does not finish */
-    { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), stop: 0.5 },
+    { lane: 1, b: 7, f: (K) => Math.min(K, 0.3 + 0.1 * sm((K - 0.3) / 0.2)) * (K > 0.32 ? 1 : 1), hurt: 0.33, stop: 0.5 },   /* hurt: from here he runs hurt (the owner's Mixamo Injured Jog, clutching his leg); stop: he halts and holds it (Injured Hurting Idle) */
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
-  e1952: { track: 'helsinki', runners: (() => {   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
+  e1952: { track: 'helsinki', thru: true, thruK: 0.03, runners: (() => {   /* thruK: the run-through is 0.03 of the film (about 3 s), his pace at the line carries him about 11 m */   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
-    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], f: leg(i, 'u') })));
+    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], sl: 3.93, f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], sl: 3.93, f: leg(i, 'u') })));
   })() },
   home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
 };
+const THRU = 0.12;   /* the run-through past the line: K 1 to 1 + THRU, at the race pace first and easing to a stop (a hard stop at the line read as a glitch); he covers THRU / 2 of the lap, about 11 m */
 function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
-  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, p = Math.max(0, Math.min(1, r.f(K)));
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, TH = R.thruK || THRU, p = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? TH * (r.sl || 1) * (() => { const t = Math.min(1, (K - 1) / TH); return t - t * t / 2; })() : 0);   /* r.sl: how fast he runs, in laps per film (a relay leg is a whole lap in a quarter of the film, so slope 3.93), so the run-through starts at his own pace */   /* K past 1: the runners carry on through the line (R.thru), then stop */
   return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
 }
-function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks */
+function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks. { xch: i } is the baton exchange after leg i: the camera follows the two runners of leg i (both teams) up to the exchange and the two of leg i + 1 after it, blended so it never jumps. */
+  if (idx.xch !== undefined) { const i = idx.xch, w = sm((K - ((i + 1) / 4 - 0.012)) / 0.024), A = packAt(id, [i, i + 4], K), B = packAt(id, [i + 1, i + 5], K); return [A[0] + (B[0] - A[0]) * w, 1.1, A[2] + (B[2] - A[2]) * w]; }
   const R = RACES[id], T = TRACKS[R.track]; let x = 0, z = 0;
   for (const i of idx) { const { pt } = runnerPoint(R, T, R.runners[i], K); x += pt.x; z += pt.z; }
   return [x / idx.length, 1.1, z / idx.length];
 }
+function dollyPos(id, idx, K, kk, c) {   /* a camera that travels with the pack on the infield (engine/lookshot.js view.dolly): side-on or ahead or behind, always inside the track, so the ground and the stands stream past */
+  const R = RACES[id], T = TRACKS[R.track], lead0 = idx.xch !== undefined ? idx.xch + (K > (idx.xch + 1) / 4 ? 1 : 0) : idx[0], { pt } = runnerPoint(R, T, R.runners[lead0], K), [px, , pz] = packAt(id, idx, K);
+  const lead = c.lead[0] + (c.lead[1] - c.lead[0]) * kk, x = px + Math.sin(pt.yaw) * lead, z = pz + Math.cos(pt.yaw) * lead;
+  const cx = Math.max(-T.HX, Math.min(T.HX, x)), dx = x - cx, r = Math.hypot(dx, z) || 1, k = Math.max(1.5, T.RI - c.in) / r;   /* on the ray from the middle line, c.in metres inside the inner edge */
+  return [cx + dx * k, c.h, z * k];
+}
+/* Footfalls follow the runners (owner, 10 December 2026): a step sounds each time a runner has covered a stride of the lap, so the beat is each runner's own pace, stops when he stops, and is louder and panned by where he is against the camera. Only while a film plays (stepsOn). */
+let stepsOn = false, PACE = 1; const STRIDE = 4.2, _fwd = new THREE.Vector3();
+function stepFeet(id, T, q, p, pt) {
+  const F = FILMS[id]; if (!F || !F.foot) return;
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, n = Math.floor((p * D) / STRIDE);
+  if (q.stepAt == null) { q.stepAt = n; return; }
+  if (n === q.stepAt) return; q.stepAt = n;
+  const dx = pt.x - camera.position.x, dz = pt.z - camera.position.z, d = Math.hypot(dx, dz); if (d > 45) return;
+  camera.getWorldDirection(_fwd); const pan = Math.max(-0.85, Math.min(0.85, (dx * -_fwd.z + dz * _fwd.x) / (d || 1)));
+  sfx(F.foot, { vol: Math.max(0.05, Math.min(0.4, 2.0 / (d + 3))), pan, jitter: 0.12 });
+}
+/* starting blocks (introduced for the 1948 Games: Wikipedia, Olympedia's race pages do not describe them, so a plain pair of angled pads on a plate is a stand-in) behind each runner who starts the race: all four in the 400 m final, the first leg of a relay */
+let BLOCKS = null;
+function clearBlocks() { if (BLOCKS) { scene.remove(BLOCKS); BLOCKS = null; } }
+function setBlocks(id, R, T) {
+  clearBlocks(); if (!/^e19/.test(id)) return;
+  BLOCKS = new THREE.Group(); scene.add(BLOCKS);
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6, metalness: 0.3 }), pad = new THREE.MeshStandardMaterial({ color: 0x8a8d92, roughness: 0.5, metalness: 0.5 });
+  R.runners.forEach((r, i) => {
+    if (id !== 'e1948a' && i % 4) return; const { pt } = runnerPoint(R, T, r, 0), b = new THREE.Group(); b.position.set(pt.x, 0.015, pt.z); b.rotation.y = pt.yaw;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.7), dark); plate.position.set(0, 0.005, -0.7); b.add(plate);
+    for (const dz of [-0.5, -0.88]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.04), pad); w.position.set(0, 0.06, dz); w.rotation.x = -0.75; b.add(w); }
+    BLOCKS.add(b);
+  });
+}
+/* the scoreboard and the finish tape follow the race: the event name, a clock that runs with the film, and at the line the winner and the official time (Olympedia: Wint 46.2 in the 1948 final; Jamaica 3:03.9 by hand, a world record, in 1952). The clock between the start and the line is drawn at an even pace, not copied from split times. */
+/* What each film's board shows, only from the Official Reports (see docs/games/helsinki-1952.md, "The scoreboard"). `marks` are [share of the race, seconds] points the clock passes through, and the clock runs in a straight line between them (that part is a stand-in). `notes` are lines shown while the film is between two shares of the race. */
+const BOARD = {
+  /* 1948 final: the Report (p.228) gives McKenley's first 200 m as 21.6, and the finish Wint 46.2, McKenley 46.4, Whitfield 46.9. Wembley's board had white numerals and no clock, so only the finish shows a time. */
+  e1948a: { ev: '400 M FINAL', notes: [[0.5, 0.62, 'McKENLEY  200 M  21.6']], done: ['WINT  JAMAICA', '46.2'] },
+  /* 1948 relay (Report p.259): Jamaica did not finish; the United States won in 3:10.4. */
+  e1948b: { ev: '4 X 400 M RELAY', done: ['JAMAICA DID NOT FINISH', ''], win: false },
+  /* 1952 relay (Report p.303): the legs Wint 46.8, Laing 46.8, McKenley 45.1, Rhoden 45.2 add up to 3:03.9, the final (a hand time). */
+  e1952: { ev: '4 X 400 M RELAY', clock: true, marks: [[0, 0], [0.25, 46.8], [0.5, 93.6], [0.75, 138.7], [1, 183.9]],
+    notes: [[0.25, 0.5, 'WINT  46.8'], [0.5, 0.75, 'LAING  46.8'], [0.75, 0.99, 'McKENLEY  45.1']], done: ['JAMAICA  WORLD RECORD', '3:03.9'] },
+};
+const clockText = (t) => (t >= 60 ? Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1) : '0:' + (t < 10 ? '0' : '') + t.toFixed(1));
+const markTime = (marks, K) => { for (let i = 1; i < marks.length; i++) if (K <= marks[i][0]) { const a = marks[i - 1], b = marks[i]; return a[1] + (b[1] - a[1]) * ((K - a[0]) / (b[0] - a[0])); } return marks[marks.length - 1][1]; };
+function boardAt(id, K) {
+  const P0 = PLACES[FILMS[id].place], B = BOARD[id]; if (!P0 || !B) return;
+  const done = K > 0.99; let mid = B.ev, txt = B.clock ? clockText(markTime(B.marks, K)) : '';
+  if (done) { mid = B.done[0]; txt = B.done[1]; } else { const n = (B.notes || []).find((q) => K >= q[0] && K < q[1]); if (n) mid = n[2]; }
+  const key = mid + '|' + txt;
+  if (P0.board && P0.boardKey !== key) { P0.boardKey = key; P0.board.set(mid, txt); }
+  tapeAt(P0, id, K, B);
+}
+/* The finish tape bursts when the winner reaches it (owner, 11 December 2026: "they dont cross the finish line and burst the tape"; nobody breaks it in the 1948 relay). It splits into two halves that swing down from the posts and drop, with a flash and a cheer. */
+const _winK = {};
+function winKOf(id) { if (_winK[id] != null) return _winK[id]; const R = RACES[id]; let best = 1; for (const r of R.runners) { for (let k = 0.5; k <= 1.0001; k += 0.002) { if (r.f(Math.min(k, 1)) >= 0.997) { if (k < best) best = k; break; } } } return (_winK[id] = best); }
+function tapeAt(P0, id, K, B) {
+  if (!P0.tape) return;
+  if (!P0.tapeG) {
+    const g = P0.tape.geometry.parameters, len = g.depth, mat = P0.tape.material, G = new THREE.Group();
+    const mk = (sgn) => { const piv = new THREE.Group(); piv.position.set(P0.tape.position.x, P0.tape.position.y, P0.tape.position.z + sgn * len / 2); const m = new THREE.Mesh(new THREE.BoxGeometry(g.width, g.height, len / 2), mat); m.position.z = -sgn * len / 4; m.userData.still = 'the finish tape, torn'; piv.add(m); G.add(piv); return piv; };
+    P0.tapeG = G; P0.tapeA = mk(-1); P0.tapeB = mk(1); P0.tape.parent.add(G); G.visible = false;
+  }
+  const breaks = B.win !== false, kw = winKOf(id), t = breaks && K > kw ? Math.min(1, (K - kw) / 0.03) : 0;
+  if (t <= 0) { P0.tape.visible = true; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
+  P0.tape.visible = false; P0.tapeG.visible = true;
+  if (!P0.tapeBroke) { P0.tapeBroke = true; if (stepsOn) { FL.burst({}); sfx('paper', { vol: 0.75 }); sfx('cheer', { vol: 0.6 }); }   /* the snap of the tape: the kit's paper clip is a stand-in (no real tape snap in the kit yet) */ }
+  const sw = (t * t) * (Math.PI / 2 - 0.15) + Math.sin(t * 14) * 0.05 * (1 - t);   /* gravity: slow at first, then it falls */
+  P0.tapeA.rotation.x = sw; P0.tapeB.rotation.x = -sw; P0.tapeA.position.y = P0.tape.position.y; P0.tapeB.position.y = P0.tape.position.y;
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
+  if (K < 0.001 && !BLOCKS) setBlocks(id, R, T);
+  boardAt(id, K);
   RUNNERS.forEach((q) => { if (q) q.m.visible = false; });
   for (const r of R.runners) {
     const q = RUNNERS[r.b], { p, pt } = runnerPoint(R, T, r, K);
-    const moving = K > 0.001 && K < 0.999 && p > 0.013 && p < 0.994 && !(r.stop && K > r.stop);
+    const dp = Math.abs(p - (q.lp ?? p)); q.lp = p; q.stillN = K < 0.001 ? 99 : dp > 2e-6 ? 0 : (q.stillN ?? 99) + 1;   /* he runs only while he really covers ground (no running on the spot at a camera change or a held shot, no slide at the start) */
+    const moving = K > 0.001 && q.stillN < 4 && !(r.stop && K > r.stop);
+    const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
+    const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : R.thru && K > 1 + (R.thruK || THRU) * 0.7 ? 'Walk' : 'RunSprint') : r.stop && K > r.stop + 0.2 ? 'Injured' : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
+    if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
     q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
-    if (moving !== q.run) { q.run = moving; q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); }
+    if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
+    if (pose !== q.pose) { q.pose = pose; q.run = moving; try { q.m.userData.anim.play(pose, pose === 'HurtHoldIdle'); }   /* the hold plays once and stays on its last pose: looped, Wint straightened and then snapped back into the deep bend */ catch (e) { q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); } }
+    { const cur = q.m.userData.anim && q.m.userData.anim.cur; if (cur) cur.timeScale = moving && pose !== 'Walk' ? Math.max(0.55, Math.min(1.1, PACE)) : 1; }   /* legs keep time with the ground covered when a squeezed shot runs a little under the film pace */
   }
 }
-function hideRunners() { RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.run) { q.run = false; q.m.userData.anim.play('Idle'); } }); }
+function hideRunners() { stepsOn = false; clearBlocks(); for (const P0 of Object.values(PLACES)) { if (P0.tape) { P0.tape.visible = true; if (P0.tapeG) P0.tapeG.visible = false; P0.tapeBroke = false; } if (P0.board && P0.boardKey) { P0.boardKey = null; P0.board.reset(); } } RUNNERS.forEach((q) => { if (!q) return; q.m.visible = false; if (q.baton) q.baton.visible = false; q.lp = null; q.stillN = 99; if (q.run || q.pose !== 'Idle') { q.run = false; q.pose = 'Idle'; q.m.userData.anim.play('Idle'); } }); }
 /* a film is a chain of looks, one shot after another, with the runners moved by the film's own clock */
 const FV = sharedVoice();   /* the page's one voice channel: the film's quiet score plays through it (rule 16) */
 let filmFx = [];   /* timers of the runners' feet and the film's own sounds (cleared at each shot and at the end) */
-function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; }
+const FL = createFlashes({ onPop: () => sfx('flashbulb', { vol: 0.5 }) });
+function stopFilmFx() { filmFx.forEach((t) => { clearTimeout(t); clearInterval(t); }); filmFx = []; FL.stop(); }
 function shotSounds(F, sh, dur) {   /* kit sounds under a shot: spikes on the track at a running pace, and any fx the shot lists (a starter's pistol, a crowd) */
   stopFilmFx();
-  if (F.foot) filmFx.push(setInterval(() => sfx(F.foot, { vol: 0.28 + Math.random() * 0.1, pan: Math.random() * 0.8 - 0.4, jitter: 0.12 }), 330));
-  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => sfx(name, o || {}), t * 1000));
+  for (const [t, name, o] of sh.fx || []) filmFx.push(setTimeout(() => (name === 'flash' ? FL.burst(o || {}) : sfx(name, o || {})), (t === 'end' ? Math.max(0, dur - 0.25) : t) * 1000));   /* 'end': at the last moment of the shot (the starter's pistol closes the hold on the marks) */
   filmFx.push(setTimeout(stopFilmFx, dur * 1000));
 }
-async function playFilm(id) {
-  const F = FILMS[id]; busy = true; makeRunners();
-  applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
-  for (const [i, sh] of F.shots.entries()) {
-    const [a, b] = sh.run, last = i === F.shots.length - 1;
-    const dur = Math.max((b - a) * F.secs, sh.say.length * 2.6);   /* the race runs at one pace (F.secs for the whole lap), and a shot is never shorter than its lines need */
-    const view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * k) } : sh.view;   /* pack: the camera keeps its place and turns to follow these runners */
-    shotSounds(F, sh, dur);
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * k), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.5 : 0.9, push: 0.15 });
+/* The race runs at one pace for the whole film (owner, 11 December 2026: "very staggered and glitchy running", "they still run in place"). A shot lasts as long as its lines take, and when that was longer than the stretch of the race it shows, the clock crawled and the runners ran the full sprint clip at a fifth of the speed, which reads as running on the spot. So a shot now covers as much of the race as its time needs: shots that follow one another run back to back (and are scaled down together only if they would pass the run-through), and a separate moment (a baton exchange) is centred on itself. Holds do not move. */
+function shotRanges(F, R) {
+  const kmax = R && R.thru ? 1 + (R.thruK || THRU) : 1, speakOf = (sh) => sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0), out = F.shots.map((sh) => [sh.run[0], sh.run[1]]);
+  let i = 0;
+  while (i < F.shots.length) {
+    const sh = F.shots[i]; if (!(sh.run[1] > sh.run[0])) { i++; continue; }
+    let j = i; while (j + 1 < F.shots.length && F.shots[j + 1].run[1] > F.shots[j + 1].run[0] && Math.abs(F.shots[j + 1].run[0] - F.shots[j].run[1]) < 1e-6) j++;   /* i..j run back to back */
+    const w = []; for (let k = i; k <= j; k++) w.push(Math.max(F.shots[k].run[1] - F.shots[k].run[0], (speakOf(F.shots[k]) * (F.shots[k].runFrac || 1)) / F.secs));   /* a runFrac shot races for that fraction of its time and then holds (the cheer after the line) */
+    const total = w.reduce((x, y) => x + y, 0), a0 = F.shots[i].run[0], b0 = F.shots[j].run[1];
+    if (j > i) {   /* a chain: lay the shots end to end from where it starts, squeezed only if it would pass the end */
+      const aS = Math.max(0, F.shots[i].minK || 0, Math.min(a0, kmax - total)),   /* minK: the chain may not start before this (the last leg's runners are still waiting at the exchange before it) */
+           sc = Math.min(1, (kmax - aS) / total); let c = aS;   /* a chain that would run past the end starts earlier instead (the cut hides the step back) */ for (let k = i; k <= j; k++) { out[k] = [c, c + w[k - i] * sc]; c += w[k - i] * sc; }
+    } else {   /* one moment: centred on itself, kept inside the race */
+      const mid = (a0 + b0) / 2, half = w[0] / 2; let a = mid - half, b = mid + half; if (b > kmax) { a -= b - kmax; b = kmax; } if (a < 0) { b = Math.min(kmax, b - a); a = 0; } out[i] = [a, b];
+    }
+    i = j + 1;
   }
-  stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+  return out;
+}
+async function playFilm(id) {
+  const F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
+  applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
+  sfx('crowd', { vol: 0.7 }); filmFx.length = 0; const field = setInterval(() => sfx('crowd', { vol: 0.5 }), 5200);   /* the stadium murmur under the whole film (the place bed was inaudible under the narration) */
+  const RNG = shotRanges(F, RACES[id]);
+  for (const [i, sh] of F.shots.entries()) {
+    const [a, b] = RNG[i], last = i === F.shots.length - 1;
+    const speak = sh.say.reduce((n, t) => n + t.split(/\s+/).length / 2.3 + 0.7, 0);   /* about how long the narrator takes */
+    const rf = sh.runFrac || 1, dur = Math.max(((b - a) * F.secs) / rf, speak);
+    let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * Math.min(1, k / rf)) } : sh.view, push = 0.15;
+    if (sh.cam) { const pos = (k) => { const kr = Math.min(1, k / rf); return dollyPos(id, sh.pack, a + (b - a) * kr, kr, sh.cam); }; view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
+    PACE = dur > 0 && b > a ? ((b - a) * F.secs) / (dur * rf) : 1; shotSounds(F, sh, dur);
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
+  }
+  clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
-$('act').onclick = () => { for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
+let actShown = null;   /* the look the button names right now: the press does that one (a second look in range cannot swap it) */
+$('act').onclick = () => { if (actShown && STORY.needs(actShown) && ACTS[actShown].pl.includes(place)) { lookAt(actShown); return; } for (const id of Object.keys(ACTS)) if (STORY.needs(id) && ACTS[id].pl.includes(place)) { lookAt(id); return; } };
 
 /* ---------- talking ---------- */
 let talking = null;
 function startTalk(n) {
   const id = n.id, t = STORY.talk(id), c = CAST[id]; if (!c || talking || LS.on) return;
+  if (!(t && t.kind === 'story') && !(t && t.line) && END.includes(stage)) return;   /* the chapter is over: no "Good luck today." after the race (owner, 10 December 2026) */
   let lines, story = false;
-  if (t && t.kind === 'story') { lines = TALK_LINES[id]; story = true; }
+  if (t && t.kind === 'story') { lines = (stage >= 50 && stage < 60 && TALK_LINES[id + '5']) || TALK_LINES[id]; story = true; }
   else lines = [{ who: c.who, text: (t && t.line) || FLAVOUR[id][0], mood: 'calm' }];
   talking = n; busy = true; keys.clear(); TC.begin();
   dialogue(c.who, lines, () => { if (story) { STORY.done(id); save(); } },
@@ -373,7 +509,7 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-const END = [13, 26, 33, 43, 52, 62];
+const END = [13, 26, 33, 43, 54, 62];
 const STARTS = [null, () => startAt(1, 'school', 10), () => startAt(2, 'harriers', 20), () => startAt('i', 'illinois', 30), () => startAt('v', 'helsinki', 40), () => startAt('h', 'helsinki', 50), () => startAt('k', 'kingston', 60)];
 let teacherMode = false; try { teacherMode = localStorage.getItem('helsinki-1952-teacher') === '1'; } catch (e) { /* no storage: play on */ }
 let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
@@ -383,9 +519,16 @@ function showChapters() {
     choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
     toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('helsinki-1952-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
 }
-function startAt(cast, _p, st) { closeAll(); LS.cancel(); FV.stopScore(); setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); }
+function startAt(cast, _p, st) {
+  const straight = !startCard();   /* came straight on from an end card: a timed title fade, no click; a chapter from the list, or the first, shows its card (engine/chapter-end.js) */
+  closeAll(); LS.cancel(); FV.stopScore();
+  const c = CHAPTERS[chapterOf(st)], run = () => { setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); $('place').textContent = c.caption; };
+  if (AUTO || restoring || !state.started) { run(); return; }
+  if (straight) { busy = true; run(); titleFade($('fade'), c.name, c.intro, () => { busy = false; }, AUTO); }
+  else { run(); busy = true; card(c.name, st === 10 ? [c.intro, GAME.fiction] : [c.intro], [['Begin', () => { busy = false; }]]); }
+}
 const lightOf = (s) => CASTS[castOf(s)].place;
-const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 52: 60 };
+const NEXT_AFTER = { 13: 20, 26: 30, 33: 40, 43: 50, 54: 60 };
 const begun = (p) => !!p && !!p.got && Object.keys(p.got).length > 0;
 const canResume = (p) => !!p && Number.isFinite(p.stage) && (p.stage !== 10 || begun(p)) && p.stage !== 62 && !!STEPS[p.stage];
 async function resumeFrom(p) {
@@ -395,18 +538,15 @@ async function resumeFrom(p) {
   if (STEPS[st].wait) { setStage(st); return; }
   stage = st; STORY.restore(p); save();
 }
-const ENDS = [   /* shown on the chapter's end card (a bell, not read aloud); the button under it names the next chapter, so no "Next:" line (cinematics audit, 9 December 2026) */
-  ['The school ground is quiet. Lloyd has run his race.'],
-  ['Arthur Wint has Jamaica\'s first Olympic gold. Three days later, the relay is lost.'],
-  ['The four runners train apart. A relay needs them together.'],
-  ['The flags are up, and the order is set.'],
-  ['Jamaica was still a colony in 1952. Ten years later it was independent.'],
-  ['You carried the stopwatch. The next race is yours.', 'Thank you for playing.'],
-];
+/* a finished chapter: after a short pause on a clear screen, one card with one button, like every game (engine/chapter-end.js); the last chapter ends on the recap card */
+let nextPending = 0;
 function chapterEnd(ch) {
-  const next = CHAPTERS[ch];
-  setTimeout(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 6 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  if (ch >= CHAPTERS.length) { setTimeout(() => { card(CARDS.end.title, CARDS.end.lines, [['Read the journal', showJournal], ['Chapters', showChapters], ['Exit', () => askExit()]]); }, AUTO ? 0 : 1200); return; }
+  nextPending = ch + 1;
+  offerNextChapter({ still: () => nextPending === ch + 1, clear: () => !openPanel() && !busy && !LS.on,
+    show: () => { uiSound('goal'); card(`Chapter ${ch} is finished!`, nextLines(CHAPTERS[ch]), [['Next chapter', () => { nextPending = 0; goingStraight(); STARTS[ch + 1](); }]]); }, pause: AUTO ? 0 : undefined });
 }
+addRecap({ restart: erase, items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
 $('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
@@ -423,7 +563,7 @@ const NOW = ['sel_crowdman66', 'sel_boy66', 'hs_boy'], LATER = BASES.filter((b) 
 const EAGER = !/[?&]lazy=1/.test(location.search) && (canResume(saved) || /[?&](test|shot|auto)\b/.test(location.search));
 const bodyP = {}, body = (b) => bodyP[b] || (bodyP[b] = model(b).then((m) => (BY[b] = m)));
 function loadLater() {
-  return laterP || (laterP = Promise.all(LATER.map(body)).then(() => {
+  return laterP || (laterP = Promise.all([laterClips(0), ...LATER.map(body)]).then(() => {
     for (const id of Object.keys(CAST)) if (!P[id] && BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
     makeRunners(); for (const [pl, P0] of Object.entries(PLACES)) addFans(P0, pl);
     later = true;
@@ -435,7 +575,7 @@ function waitLater(fn) {
   el.hidden = false; loadLater().then(() => { el.hidden = true; fn(); });
 }
 for (let i = 2; i < STARTS.length; i++) { const f = STARTS[i]; if (f) STARTS[i] = (...a) => (later ? f(...a) : waitLater(() => f(...a))); }
-Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims]) => {
+Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body), ...(EAGER ? [laterClips(0)] : [])]).then(([anims]) => {
   loadClips(anims);
   for (const id of Object.keys(CAST)) if (BY[CAST[id].base]) addPerson(id, BY[CAST[id].base]);
   makeRunners();
@@ -443,11 +583,11 @@ Promise.all([model('anims'), ...(EAGER ? BASES : NOW).map(body)]).then(([anims])
   setCast(1); SH.prepare(scene);
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (!EAGER) loadLater();
-  if (DEV) window.__in = { applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
+  if (!EAGER) { laterClips(1); loadLater(); }
+  if (DEV) window.__in = { animate, RUNNERS, boardAt, shotRanges, RACES, FILMS, TRACKS, runnerPoint, THRU, applyKit, renderer, THREE, setLight, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, setPlace, ensure, PLACES, P, state, here, camera, STORY, ACTS, STEPS, LOOKS, lookAt, playFilm, placeRace, RUNNERS, makeRunners, LS, startTalk };
   devTests();
 });
-function begin() { if (state.started) return; TITLE.on = false; audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
+function begin() { if (state.started) return; TITLE.on = false; hideRunners(); audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
 $('start').onclick = () => { const p = canResume(saved) ? saved : null; begin(); if (p) resumeFrom(p); else STARTS[1](); };
 registerActivities({ game: GAME.id, list: QUIZZES, progress: () => ({ best: 0, teacher: teacherMode, finished: stage === 62 }), sound: uiSound, quick: AUTO, chapterNames: CHAPTERS.map((c) => c.name) });
 
@@ -462,7 +602,7 @@ async function autoplay({ first = 1, one = false, log = [] } = {}) {
     await sleep(120);
     if (errs.length) { log.push(...errs.map((e) => 'ERROR ' + e)); errs.length = 0; }
     if (stage !== last) { log.push(`stage ${stage}: ${$('goal').textContent.trim()}`); last = stage; still = 0; } else if ((still += 120) > 20000) { log.push('STALL at stage ' + stage); return { ok: false, why: 'stall at stage ' + stage }; }
-    if (vis('card')) { const t = $('ctitle').textContent, b = $('cbtns').querySelector('button'); log.push('card: ' + t); if (/is finished!$/.test(t)) { if (one || ch >= 6) return { ok: true }; ch++; } b.click(); still = 0; continue; }
+    if (vis('card')) { const t = $('ctitle').textContent; if (t === CARDS.end.title) return { ok: true }; const b = $('cbtns').querySelector('button'); log.push('card: ' + t); if (/is finished!$/.test(t)) { if (one || ch >= 6) return { ok: true }; ch++; } b.click(); still = 0; continue; }
     if (vis('dialogue')) { $('next').click(); continue; }
     if (busy || LS.on || talking) continue;
     const pk = STORY.pick(); if (!pk) continue;
@@ -504,6 +644,15 @@ async function devTests() {
       if (test === 'skin') out.push('SKIN ' + base, JSON.stringify(skinProbe(renderer, scene, m)));
       scene.remove(m);
     }
+  }
+  if (test === 'held') {   /* the relay baton in each runner's right hand, through the whole of the clips a runner really plays: at the hand, upright, clear of the body (engine/audit.js auditHeldClip) */
+    makeRunners(); let carried = 0;
+    for (const i of [...new Set(RACES.e1952.runners.map((r) => r.b))]) {   /* the eight bodies that run the 1952 relay (the boys run only the Kingston film, with no baton) */
+      const q = RUNNERS[i]; if (!q || !q.baton) continue; carried++; q.baton.visible = true; q.m.visible = true;
+      for (const clip of ['RunSprint', 'Idle']) { q.m.userData.anim.play(clip); const found = auditHeldClip('runner ' + i + ' (' + RUN_SPEC[i].base + ')', q.m, [{ obj: q.baton, bone: 'RightHand', label: 'baton', free: true }]); n += found.length; out.push(...found.map((l) => 'HELD ' + l)); }
+      q.baton.visible = false; q.m.visible = false;
+    }
+    out.unshift('held items: ' + n + ' issues, ' + carried + ' runners carry a baton');
   }
   if (test === 'layout') {   /* the shared layout check (docs/TESTING.md, section 5), the same states as Kendal's: no two visible things overlap, nothing cut off or off the screen. Run at several window sizes. */
     const W = innerWidth, Hh = innerHeight, bad = []; const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st);
@@ -574,13 +723,20 @@ function frame(t) {
     }
   }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
-  const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
+  const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; actShown = actId; if (actId) $('act').textContent = LOOKS[actId].label;
   hintTick(quiet); ambientSound(dt);
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);
   if (LS.tick(dt)) { SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, true); return; }
   if (TITLE.on && state.started) TITLE.on = false;
-  if (TITLE.on) { const ts = t / 1000; camera.position.set(TITLE.p[0] + Math.sin(ts * 0.11) * 0.45, TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0] + Math.sin(ts * 0.11) * 0.2, TITLE.look[1], TITLE.look[2]); }
+  if (TITLE.on) {   /* the title is the school race on a loop, filmed by a camera that runs beside it, the runners to the right of the words (owner, 10 December 2026: the still shot of two men was uninspiring) */
+    const ts = t / 1000;
+    if (RUNNERS[5] && RUNNERS[6] && RUNNERS[10]) {
+      const K = 0.05 + ((ts % 15) / 15) * 0.86; placeRace('school', K);
+      const c = dollyPos('school', [0, 1], K, 0.5, { lead: [-2.5, -2.5], in: 1.2, h: 1.0 }), pk = packAt('school', [0, 1], K), dx = pk[0] - c[0], dz = pk[2] - c[2], dl = Math.hypot(dx, dz) || 1;
+      camera.position.set(c[0], c[1], c[2]); camera.lookAt(pk[0] + (dz / dl) * 1.7, 0.15, pk[2] - (dx / dl) * 1.7);   /* aimed to the left of the pack, so they sit on the right */
+    } else { camera.position.set(TITLE.p[0], TITLE.p[1], TITLE.p[2]); camera.lookAt(TITLE.look[0], TITLE.look[1], TITLE.look[2]); }
+  }
   else { camera.position.set(state.x, camY, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); }
   SH.follow(camera); if (FAST) renderer.render(scene, camera); else renderFramed(renderer, scene, camera, false);
 }

@@ -113,7 +113,7 @@ Colours: all the Jamaican runner photos found are **black and white**, so no ves
 
 - 1948 Report: the Jamaica team's first Games; "the first occasion in the history of the Olympic Games when representatives from that particular British Colony had competed" (p.228). "Jamaican athletes gained victories for the first time" (p.233).
 - 1952 Report: the Duke of Edinburgh ate at the Olympic Village restaurant tent "with Commonwealth representatives" (p.100); the Report does **not** mention him at the relay (that came from AP, in `record.md`).
-- 1952 Report team strength table: Jamaica arrived 11 July, maximum 9 men and 2 women (the "Strength of teams" table in the arrivals chapter, page not recorded) against the Observer's "eight competitors": a discrepancy, unresolved.
+- 1952 Report team strength table: Jamaica arrived 11 July, maximum 9 men and 2 women (the "Strength of teams" table in the arrivals chapter, page not recorded) against the Observer's "eight competitors": a discrepancy. **Resolved 11 December 2026:** Olympedia lists eight Jamaicans (five men and two women in athletics, one cyclist), see `record.md`.
 - The 1952 team's Olympic number plates (bibs) are legible in the p.257 plate; one reads about "14"; others are covered, not reliable.
 - Web pages (not the Reports) giving context were read only for the licence and caption fields: Commons file pages, NLJ item pages, Olympedia results 58528 (400 m 1948, Empire Stadium, 4 to 5 August 1948) and 58991 (4x400 m 1952, Olympic Stadium, 26 to 27 July 1952).
 - Commons API search and Finna API were blocked or rate limited (HTTP 429/403); only file pages that loaded were used. Wikimedia categories for Wint, McKenley, Laing, Rhoden were not searched exhaustively, so more free photographs may exist.
