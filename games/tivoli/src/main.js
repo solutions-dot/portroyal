@@ -212,15 +212,19 @@ Promise.all(['anims', 'anims_tivoli'].map((name) => model(name).then((asset) => 
 });
 
 const uiS = (k) => uiSound(k);
-/* The words on a chapter's title card: its name and date (read as the title), then its opening lines, shown and read after them. cardWords() returns the card's hold: true until the
-   lines have been heard (or, with no voice, long enough to read), so the card never closes on them (engine/cine.js playChapterFade). */
+/* The words on a chapter's title card: its name and date (read as the title), then its opening lines, shown and read after them. cardWords() returns { speak, hold }: speak starts the
+   voice on the beat the words come up (owner rule 26: never over a plain black screen), and hold is true until the lines have been heard (or, with no voice, long enough to read), so
+   the card never closes on them (engine/cine.js playChapterFade: hold and opts.speak). */
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 function cardWords(C, lines) {
   $('chfadeT').textContent = C.name; $('chfadeS').textContent = C.when; const body = $('chfadeB'); body.classList.remove('show'); body.replaceChildren();
   for (const l of lines) { const p = document.createElement('p'); p.textContent = l; body.append(p); }
-  const spoke = NARR.title(C.name + '. ' + C.when), minAt = Date.now() + 2600 + 1500 * lines.length; let over = !lines.length;
-  if (lines.length) (async () => { if (spoke) { await NARR.done(); await nap(350); } body.classList.add('show'); const said = NARR.speak(lines.join(' ')); if (said) { await nap(600); await NARR.done(); } over = true; })();
-  return () => !over || Date.now() < minAt;
+  let minAt = 0, over = !lines.length;
+  const speak = () => {
+    const spoke = NARR.title(C.name + '. ' + C.when); minAt = Date.now() + 2600 + 1500 * lines.length;
+    if (lines.length) (async () => { if (spoke) { await NARR.done(); await nap(350); } body.classList.add('show'); const said = NARR.speak(lines.join(' ')); if (said) { await nap(600); await NARR.done(); } over = true; })();
+  };
+  return { speak, hold: () => !over || Date.now() < minAt };
 }
 function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard').hidden === false) hideCard(); if (!FIGHT.on) for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = true;   /* a walking chapter never opens under a card of the street scene */
   prepare(id + 1);
@@ -233,16 +237,16 @@ function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard
     if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
     /* the name and date, then the chapter's opening words, all on the black card and read aloud (owner, 30 November 2026: words written over the scene are not how the games
        tell the story, and the goal showed on the same screen as the title). The place is built under the card; the goal, the buttons and the tip come when it has gone. */
-    const C = CHAPTERS.find((c) => c.id === id), hold = cardWords(C, WALKS[id].text.start), film = id === 2 && !(opts && opts.talked && opts.talked.length);   /* chapter 2 then opens on moving day (film.js MOVING) */
+    const C = CHAPTERS.find((c) => c.id === id), words = cardWords(C, WALKS[id].text.start), film = id === 2 && !(opts && opts.talked && opts.talked.length);   /* chapter 2 then opens on moving day (film.js MOVING) */
     let built = null; const mine = { ...opts, defer: true };
-    return new Promise((res) => playChapterFade($('chfade'), () => { built = ch1Begin(id, mine); }, () => { Promise.resolve(built).then(() => (film ? runFilm(MOVING) : null)).then(() => { ch1Reveal(); res(); }); }, [800, 3200, 3700, 4600], hold));
+    return new Promise((res) => playChapterFade($('chfade'), () => { built = ch1Begin(id, mine); }, () => { Promise.resolve(built).then(() => (film ? runFilm(MOVING) : null)).then(() => { ch1Reveal(); res(); }); }, [800, 3200, 3700, 4600], words.hold, null, { hold: () => NARR.hold(), speak: words.speak }));
   } if (id === 5) {
     ch1Leave(); saveProgress(5, []);
     if (TESTRUN) { fightOpen(); return Promise.resolve(); }
     $('title').hidden = true; onceWhenClear('tivoli-you', () => card('Who you are', YOU_LINES, [{ t: 'Begin', go: hideCard }]));
     if (afterYou(() => startChapter(id, opts))) return Promise.resolve();
-    const C = CHAPTERS.find((c) => c.id === 5); cardWords(C, []);   /* the same title card as every chapter, with the bell; no opening words, and the last chapter's are cleared from the card */
-    playChapterFade($('chfade'), () => fightOpen(), () => {}, [800, 3200, 3700, 4600]);
+    const C = CHAPTERS.find((c) => c.id === 5), words = cardWords(C, []);   /* the same title card as every chapter, with the bell; no opening words, and the last chapter's are cleared from the card */
+    playChapterFade($('chfade'), () => fightOpen(), () => {}, [800, 3200, 3700, 4600], null, null, { hold: () => NARR.hold(), speak: words.speak });
   } return Promise.resolve(); }
 /* engine/preload.js: as a chapter starts, the next chapter's bodies are downloaded (ahead) and unpacked while the player reads (work, with the cached loadBase),
    so its loading card is shorter. What is known before its place is built: the background people's bodies (life.js LIFE; engine/faces.js may give some

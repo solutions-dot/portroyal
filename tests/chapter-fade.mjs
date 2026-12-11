@@ -48,3 +48,10 @@ test('lines the new place speaks while it is built wait behind the title voice',
   }
   assert.match(readFileSync('games/bog-walk/src/main.js', 'utf8'), /NARR\.hold\(\); await wait\(0\.9\); fn\(\);/, 'Bog Walk holds before it builds');
 });
+
+test('Tivoli speaks its chapter title on the fade, not before it', () => {
+  const t = readFileSync('games/tivoli/src/main.js', 'utf8');
+  assert.match(t, /const speak = \(\) => \{\s*const spoke = NARR\.title\(/, 'the title voice sits inside speak()');
+  assert.doesNotMatch(t, /function cardWords\([^)]*\) \{[^]*?\n  const spoke = NARR\.title\(/, 'cardWords no longer speaks at call time');
+  assert.equal((t.match(/speak: words\.speak/g) || []).length, 2, 'both Tivoli chapter fades pass speak');
+});
