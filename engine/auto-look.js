@@ -10,11 +10,17 @@ function install() {
   const label = document.createElement('label'), box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = enabled;
+  /* a 44 x 44 px tap target for phones (rule 5, engine/ui-audit.js), drawn as a normal-sized tick box in its middle */
+  const tick = (on) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'><rect x='1' y='1' width='20' height='20' rx='3' fill='${on ? '#c9a227' : '#fff'}' stroke='#5a4a2a' stroke-width='2'/>${on ? "<path d='M5 11.5l4 4 8-9' fill='none' stroke='#2a1e08' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/>" : ''}</svg>`)}")`;
+  const draw = () => { box.style.backgroundImage = tick(box.checked); };
+  box.style.cssText = 'appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;flex:none;cursor:pointer;background:center / 22px 22px no-repeat';
+  draw();
   box.addEventListener('change', () => {
+    draw();
     enabled = box.checked;
     try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch {}
   });
-  label.style.cssText = 'display:flex;align-items:center;gap:.5em;padding:.5em;font:inherit;cursor:pointer';
+  label.style.cssText = 'display:flex;align-items:center;gap:.25em;padding:0 .5em;font:inherit;cursor:pointer';
   label.append(box, 'Automatic Look actions');
   (title.closest('header') || title).after(label);
 }

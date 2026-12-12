@@ -110,7 +110,7 @@ export const LOOKS = {
     say: ["You key in the figures and pull the crank.", "The wheels turn and click. The total comes up."],
     lines: ["Money in 1963 was pounds, shillings and pence.", "Twelve pence made a shilling. Twenty shillings made a pound.", "Jamaica changed to dollars in 1969."], page: "money" },
   typing: { place: "ministry", at: [-2.6, -1.3], label: "Watch Miss Gayle type", title: "The last page", sound: "", act: 9,
-    view: V([-3.92, 1.04, -2.62], [-3.4, 0.98, -2.3], 34),   /* low, past her right shoulder: her hands, the keys, the carriage */
+    view: V([-2.6, 1.32, -1.95], [-3.45, 0.95, -2.75], 36),   /* three-quarter from the front: Miss Gayle at the machine, not a close look at her fingers (owner, 12 December 2026) */
     cuts: [
       { line: 1, p: [-3.74, 1.4, -2.98], look: [-3.42, 1.0, -2.3], fov: 26, push: 0.06 },   /* over her shoulder to the page at the roller: the new line comes up */
       { line: 2, p: [-3.02, 1.24, -1.8], look: [-3.45, 1.06, -2.85], fov: 34, push: 0.1 },   /* across the machine to her face, the page in front */
