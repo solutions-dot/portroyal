@@ -137,7 +137,7 @@ export function buildStreet(root) {
   [-17, -8.5, 0, 8.5, 17].forEach((x, i) => house(x, 1, KINDS[(i + 2) % 5], i + 5));   /* the south side */
   for (const [x, s, seed] of [[-14.4, 1, 2], [-5.9, -1, 6], [2.6, 1, 8], [11.1, -1, 3]]) { const tz = s * (WALL_Z + 1.3), t = poinciana(4.8, seed); t.position.set(x, 0, tz); g.add(t); treeList.push(t); wall(x - 0.3, tz - 0.3, x + 0.3, tz + 0.3); }   /* a flowering tree in four front gardens (owner, 8 December 2026: the trees belong in the yards, not on the pavements) */
   /* a 1960s car at the north kerb (engine/cars.js: a Morris Oxford, a family saloon of the years) */
-  { const c = car('morrisOxford', { colour: 0x335e45 }); c.position.set(-14.4, 0, -ROAD + 0.95); c.rotation.y = 0; g.add(c); wall(-16.6, -ROAD + 0.1, -12.2, -ROAD + 1.8); }
+  const kerbCar = car('morrisOxford', { colour: 0x335e45 }); { const c = kerbCar; c.position.set(-14.4, 0, -ROAD + 0.95); c.rotation.y = 0; g.add(c); wall(-16.6, -ROAD + 0.1, -12.2, -ROAD + 1.8); }
   /* utility poles on the south pavement, three wires between them, and a street lamp at each pole */
   const poles = [-12.75, -4.2, 4.2, 12.75, 21].map((px) => { const pl = utilityPole(8.4); pl.position.set(px, 0, ROAD + 0.75); pl.rotation.y = Math.PI / 2; g.add(pl); wall(px - 0.18, ROAD + 0.55, px + 0.18, ROAD + 0.95); pl.updateMatrixWorld(true); return pl; });
   for (let k = 0; k < poles.length - 1; k++) for (let w = 0; w < 3; w++) wireList.push(wire(g, poles[k].localToWorld(poles[k].userData.pts[w].clone()), poles[k + 1].localToWorld(poles[k + 1].userData.pts[w].clone()), 0.4));
@@ -164,6 +164,6 @@ export function buildStreet(root) {
   const dog = yardDog({ points: [[14, ROAD + 0.8], [18, ROAD + 0.9], [16, 1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-17.5, 0] };
   /* the still scenery is joined into a few meshes by material (engine/batch.js; Mr Brown's lane went from 727 draw calls to 309 this way, 8 December 2026). What the game moves, shows or recolours stays apart; dev test views leave it alone, as Mr Brown's do. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [dog, bunting, flagPole, fireG, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true }); }
-  return { group: g, trees: treeList, wires: wireList, ground: grass, WALLS, spots, reveal, dog, yards, flagWave, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, ROAD, WALL_Z };
+  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [dog, kerbCar, bunting, flagPole, fireG, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true }); }
+  return { group: g, trees: treeList, wires: wireList, ground: grass, WALLS, spots, reveal, dog, kerbCar, yards, flagWave, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, ROAD, WALL_Z };
 }

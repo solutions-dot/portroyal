@@ -39,6 +39,7 @@ import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, n
 import { jamaicaFlag } from './details.js';
 import { buildTown } from './town.js';
 import { buildStreet } from './street.js';
+import { filmFolk, sheetUp, handOn, MEMORY_1938, BELLS_1961, SCHOOL_2027 } from './filmfolk.js';
 import { buildYard } from './yard.js';
 import { buildStadium } from './stadium.js';
 import { buildSchool } from './school.js';
@@ -146,8 +147,8 @@ stadium: { bounds: { x0: -35, x1: 35, z0: 11.7, z1: 18.2 }, who: [   /* the trac
   { id: 'st1', base: 'sel_boy66_crowd', sex: 'm', scale: 1.0, at: [-20, 14.2], spec: { kind: 'watch', at: [0, 6], react: ['Point'] } },
   { id: 'st2', base: 'sel_boy66_b_crowd', sex: 'm', scale: 1.0, at: [-17.6, 16.9], spec: { kind: 'chat', group: 'sc', at: [-17.2, 16.6] } },
   { id: 'st3', base: 'sel_boy66_crowd', sex: 'm', scale: 1.0, at: [-16.6, 16.4], spec: { kind: 'chat', group: 'sc', at: [-17.2, 16.6] } },
-  { id: 'st4', base: 'sel_crowdman66_c_crowd', sex: 'm', scale: 1.0, at: [-0.2, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },   /* the two men who talk about the lights (the lights look, chapter 4) */
-  { id: 'st5', base: 'sel_crowdman66_d_crowd', sex: 'm', scale: 1.0, at: [0.8, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },
+  { id: 'st4', base: 'sg_mp63a_crowd', sex: 'm', scale: 1.0, at: [-0.2, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },   /* the two men who talk about the lights (the lights look, chapter 4): "two men in good suits", so two of Sangster's suited MPs of 1963 (stand-ins, no real faces) */
+  { id: 'st5', base: 'sg_mp63b_crowd', sex: 'm', scale: 1.0, at: [0.8, 16.5], spec: { kind: 'chat', group: 'g2', at: [0.3, 16.5] } },
   { id: 'st7', base: 'sel_crowdwoman66_crowd', sex: 'f', scale: 0.98, at: [10.0, 15.0], spec: { kind: 'chat', group: 'g3', at: [10.5, 15.1] } },
   { id: 'st8', base: 'sel_crowdman66_crowd', sex: 'm', scale: 1.0, at: [11.1, 15.3], spec: { kind: 'chat', group: 'g3', at: [10.5, 15.1] } },
   { id: 'st6', base: 'sel_crowdman66_crowd', sex: 'm', scale: 1.02, at: [20, 15.4], spec: { kind: 'wander', area: [17, 13, 30, 17.6] } },
@@ -300,7 +301,7 @@ function setStage(n) {
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
   const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
-  if (n === 20) { setLight('dusk'); film1(() => film('bells', 21, 'noon')); }
+  if (n === 20) { setLight('night'); film1(() => film('bells', 21, 'noon')); }   /* "Night", the words say */
   if (n === 24) chapterEnd(2);
   if (n === 30) film1(() => film('flagstory', 31));
   if (n === 32) goYard();
@@ -396,7 +397,7 @@ function handSync(n) {
 
 const REVEAL = {   /* what each look moves (0 as found, 1 changed) */
   paper: (k) => showPaper(k > 0.005, k), frontpage: (k) => TOWN.reveal.gleaner(k), press: (k) => { TOWN.reveal.press(k); LANE.reveal.bunting(k > 0.5 ? 1 : 0); }, paintflag: (k) => { TOWN.reveal.flagboard(k); LANE.reveal.flag(k); },
-  ticket: (k) => PLACES.stadium.reveal.ticket(k > 0.01 && k < 0.999 ? 1 : 0),   /* held out while you look, put away at the end */
+  ticket: (k) => PLACES.stadium.reveal.ticket(k > 0.01 && k <= 1 ? 1 : 0),   /* held out for every line of the look (it went back in the pocket after 2.8 s, while the words still read it: 12 December 2026); lookAt puts it away (k 2) */
   lights: () => {},
   plant: (k) => { PLACES.school.reveal.tree(Math.max(0, (k - 0.3) / 0.5)); },   /* the sapling goes into the hole (the flag is already up) */
   bonfire: (k) => LANE.reveal.fire(Math.min(1, k * 3)),
@@ -414,10 +415,11 @@ function turnCast(L) {
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true; singing = false;
   const cast = (L.cast || []).filter((c) => P[c.who] && P[c.who].m.visible).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));   /* who does the thing (a person in the shot) */
-  const turned = turnCast(L);
+  const turned = turnCast(L), H = folkFor(id);   /* a look's own people (the 2027 school lined up: src/filmfolk.js) */
   if (L.prop) REVEAL[id](0);   /* the thing is on the sill from the first frame */
-  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
+  try { await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast, cuts: L.cuts, onLine: H && ((i) => H.line(i)) }); } finally { H?.end(); }
   turned.forEach((f) => f());
+  if (id === 'ticket') REVEAL.ticket(2);
   if (L.prop) REVEAL[id](2);   /* the printery prop goes back off the sill only now the look is over (also when it was skipped) */
   if (id === 'sings') stopAnthem(2);
   if (id === 'paper') showPaper(false);   /* the paper goes away with the look */
@@ -425,12 +427,23 @@ async function lookAt(id) {
 }
 /* a film is a look with no thing to do: the memory of 1938, the bells, Roy's flag story, the lane's anthem, the radio fight, the years, the great tree. It ends on the next stage. */
 async function film(id, next, lightAfter) {
-  const L = LOOKS[id]; busy = true; const turned = turnCast(L);
+  const L = LOOKS[id]; busy = true; const turned = turnCast(L), H = folkFor(id);   /* the people only a film has: Grandma's 1938 street, the bells night of 1961 (src/filmfolk.js) */
   if (id === 'anthem') playAnthem(0, 14, { gain: 0.5, fadeIn: 1, fadeOut: 4 });   /* the owner's recording, as if from the radio down the lane (verse 1) */
-  await LS.play({ view: L.view, bed: L.bed, reveal: () => {}, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: filmCast(L) });
+  try { await LS.play({ view: L.view, bed: L.bed, reveal: () => {}, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: filmCast(L), cuts: L.cuts, onLine: H && ((i) => H.line(i)) }); } finally { H?.end(); }
   if (id === 'anthem') stopAnthem(1.5);
   turned.forEach((f) => f());
   await LS.back(); busy = false; if (lightAfter) setLight(lightAfter); unlock(L.page); setStage(next);
+}
+const FOLK = {}, FOLK_SPEC = { memory: [MEMORY_1938, 'street', () => [LANE.kerbCar]], bells: [BELLS_1961, 'town', () => []], sings: [SCHOOL_2027, 'school27', () => []] };
+let MEM = null;   /* the film folk playing now */
+function folkFor(id) {
+  if (id === 'anthem' && P.cliff) { const H = sheetUp(P.cliff.m); MEM = H; return { line: (i) => H.line(i), end: () => { H.end(); if (MEM === H) MEM = null; } }; }   /* Cliff's song sheet */
+  const f = FOLK_SPEC[id]; if (!f) return null; const [spec, pl, extra] = f;
+  FOLK[id] = FOLK[id] || filmFolk(spec, { group: PLACES[pl].group, BY, makeBody, cloneBody, animate, canvas, present: () => [...extra(), ...Object.values(P).filter((p) => !(spec.keep || []).includes(p.id)).map((p) => p.m), ...(LIFES[pl] ? LIFES[pl].people.map((n) => n.m) : [])] });
+  const F = FOLK[id], parts = [F];
+  if (id === 'sings' && P.oldtrev) parts.push(handOn(P.oldtrev.m, { at: [7.35, 1.22], face: 0.8, hand: [7.14, 1.3, 1.36], from: 0 }));   /* Grandpa by the trunk from the start (where he stood is in the children's row), his hand on it */
+  const H = { line: (i) => parts.forEach((q) => q.line(i)), tick: (dt) => parts.forEach((q) => q.tick(dt)), end: () => parts.forEach((q) => q.end()) };
+  MEM = H; return { line: H.line, end: () => { H.end(); if (MEM === H) MEM = null; } };
 }
 const filmCast = (L) => (L.cast || []).filter((c) => P[c.who] && P[c.who].m.visible).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));
 /* Midnight, 5 to 6 August 1962 (chapter 5): the film is made when it plays, because the dark minute holds the hopes and worries Trevor has kept. Facts and sources: docs/games/independence.md. */
@@ -454,10 +467,13 @@ async function midnight() {
     const phase = t >= tOn ? 2 : t >= tDark ? 1 : 0;
     if (phase !== ph) { for (let q = Math.max(1, ph + 1); q <= phase; q++) enterPhase(q, live); ph = phase; }
     if (phase === 1) { const ck = Math.min(1, (t - tDark) / 3); if (Math.abs(ck - crowdK) > 0.03) { R.crowd(ck); crowdK = ck; } }
-    if (phase === 2 && live) { const tf = tOn + 1.5 * line + nextFw * 2.6; if (t >= tf && nextFw < FW.length) { const f = FW[nextFw++]; PLACES.stadium.launch(f[0], f[1], f[2]); lookSound('boom'); } }
+    if (phase === 2 && live) { const tf = tOn + 2.4 * line + nextFw * 2.6;   /* the bursts fill the singing, the fireworks line and the last line, when the wide shot sees them */ if (t >= tf && nextFw < FW.length) { const f = FW[nextFw++]; PLACES.stadium.launch(f[0], f[1], f[2]); lookSound('boom'); } }
     if (!live) { R.union(0); R.jamaica(1); R.fireworks(false); }
   };
-  await LS.play({ view: L.view, bed: L.bed, reveal, sound: L.sound, act, line, lines: SV.lookLines({ say: [...before, ...dark, ...after], lines: ['The Union Jack came down at 11:58 and the stadium was dark for a minute at 11:59. What Trevor thinks of in the dark is made up.'] }), cast: [] });
+  /* more angles (12 December 2026: one fixed shot of the pole against the sky told of Scouts, guests, a singing stadium and fireworks it never showed) */
+  const iA = before.length + dark.length, V = L.view, back = { p: V.p, look: V.look, fov: V.fov };
+  const cuts = [{ line: 1, p: [-10, 1.5, 17.2], look: [0, 3.2, 10], fov: 56 }, { line: 2, ...back }, { line: iA + 1, p: [-3, 3.2, 9], look: [0, 3.0, 24], fov: 46, push: 0.05 }, { line: iA + 2, p: [4, 1.6, 13.0], look: [-14, 3.6, 24], fov: 56 }, { line: iA + 3, p: [-6, 12, 30], look: [0, 17, -10], fov: 62, push: 0.04 }];
+  await LS.play({ view: L.view, bed: L.bed, reveal, sound: L.sound, act, line, cuts, lines: SV.lookLines({ say: [...before, ...dark, ...after], lines: ['The Union Jack came down at 11:58 and the stadium was dark for a minute at 11:59. What Trevor thinks of in the dark is made up.'] }), cast: [] });
   stopAnthem(1.5); R.fireworks(false); R.lamps(1); R.spot(0); R.jamaica(1); R.union(0); R.crowd(1); setLight('night');
   await LS.back(); busy = false; unlock(L.page); setStage(51);
 }
@@ -558,7 +574,7 @@ goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 /* ---------- loading: the first place's bodies and clips first; chapters 4 to 8's people, clips and places later, in quiet moments (docs/ENGINE.md, "Loading in turn") ---------- */
-const LATE_BG = new Set(['girl_small']);   /* the 2027 school's girls */
+const LATE_BG = new Set(['girl_small', 'sg_mp63a_crowd', 'sg_mp63b_crowd']);   /* the 2027 school's girls; the two suited men at the stadium (chapter 4) */
 const EARLY_BASES = [...new Set([...Object.values(CAST).filter((c) => !c.late).map((c) => c.base), ...Object.values(BG_SPEC).flatMap((sp) => sp.who.map((w) => w.base))])].filter((b) => !LATE_BG.has(b));
 const LATE_BASES = [...new Set([...Object.values(CAST).filter((c) => c.late).map((c) => c.base), ...LATE_BG])].filter((b) => !EARLY_BASES.includes(b));
 let lateP = null, lateDone = false;
@@ -567,6 +583,7 @@ function loadLate(when = 2) {   /* the same promise every time, asked sooner it 
   const p = Promise.all(LATE_BASES.map((b) => queued(b, when))).then((gs) => {
     gs.forEach((g, i) => { BY[LATE_BASES[i]] = g; });
     for (const id of Object.keys(CAST)) if (CAST[id].late && !P[id]) addPerson(id, BY[CAST[id].base]);
+    for (const pl of Object.keys(PLACES)) makeLifeFor(pl);   /* a place built before its late bodies came gets its people now */
     SH.prepare(scene); lateDone = true;
   });
   return (lateP = lateP || p);
@@ -581,7 +598,7 @@ Promise.all([model('anims'), model('mb_radio'), model('mb_bike'), ...EARLY_BASES
   if (!/[?&](test|shot|auto)\b/.test(location.search)) TITLE.on = true;   /* (dev tests, shots and the autoplayer skip the title picture) */
   releaseCars();   /* the real cars come now, while the title is up (engine/carmodels.js holdCars) */
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
-  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, LOOKS, camera, STORY, ACTS, STEPS, walkRoute, startTalk, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
+  if (DEV) window.__in = { renderer, THREE, setLight, YARD, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, setStage, setCast, dress, LANE, TOWN, here, P, state, PLACES, loadLate, laterClips, ensure, playAnthem, lookAt, film, LOOKS, camera, STORY, ACTS, STEPS, walkRoute, startTalk, STARTS: () => STARTS, closeAll: () => closeAll(), LS, stage: () => stage, busy: () => busy, talking: () => talking, dbg: () => ({ autoTurn, busy, talking: !!talking, keys: keys.size, stick: stick.id, look: look.id, ls: LS.on }) };
   devTests();
   if (!/[?&](test|shot|auto)\b/.test(location.search)) { loadLate(2); laterClips(1); }   /* the later chapters' people and clips, in a quiet moment */
 });
@@ -694,6 +711,7 @@ function frame(t) {
   }
   const LIFE = lifeOn ? LIFES[place] : null; if (LIFE) { const story = Object.values(P).filter((p) => p.m.visible); LIFE.life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE.people) { n.m.position.y = 0; } }
   for (const mx of mixers) mx.update(dt);
+  if (MEM) MEM.tick(dt);   /* the 1938 street of Grandma's memory, while it plays */
   const PL = here(); PL.flagWave(t / 1000);   /* the flag stirs in the breeze, the fire flickers, the television flickers */
   if (PL.dog && PL.dog.userData.tick) PL.dog.userData.tick(t / 1000, dt);   /* the dog of the lane or the yard wanders */
   const sh = talking ? speakerHead(talking.m) : null, camY = TC.eye(1.6, sh, dt);

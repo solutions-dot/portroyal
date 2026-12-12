@@ -262,7 +262,7 @@ Owner: "Ensure our music, sound effects, ambient are on point for all games". A 
 
 ### Pick-up, put-down and doors
 
-`createCarry` in `engine/story.js` plays `pickUp` on `carry()` and `putDown` on `place()` (weight from `o.weight`, the item's `userData.weight`, or 0.4). Keep one quiet with `carry(it, { sound: false })`, `place(it, { ..., sound: false })` or `createCarry({ sound: false })`. `grip()` in `engine/grip.js` stays silent unless asked (`grip(model, side, obj, { sound: true })`): background people are given their things silently when a place is built. `swingDoor(leaves, open, dt, { angle, rate })` in `engine/door.js` eases a door's leaves open or shut and plays `doorSound` as it starts to open and as it shuts (Garvey's hall doors use it).
+`createCarry` in `engine/story.js` plays `pickUp` on `carry()` and `putDown` on `place()` (weight from `o.weight`, the item's `userData.weight`, or 0.4). Keep one quiet with `carry(it, { sound: false })`, `place(it, { ..., sound: false })` or `createCarry({ sound: false })`. A thing that hangs from the hand stops the hand's gestures (`holdsInHand` in `engine/anim.js`: a case is not waved about). A thing that hangs but is meant to be shaken, a hand bell, is gripped with `wave: true`, and a Wave or a Clap still plays with it (12 December 2026, Independence's bell ringer). `grip()` in `engine/grip.js` stays silent unless asked (`grip(model, side, obj, { sound: true })`): background people are given their things silently when a place is built. `swingDoor(leaves, open, dt, { angle, rate })` in `engine/door.js` eases a door's leaves open or shut and plays `doorSound` as it starts to open and as it shuts (Garvey's hall doors use it).
 
 ## engine/audit.js: automatic checks of a built place
 
@@ -734,6 +734,8 @@ See [the audio production pipeline](AUDIO.md) for per-story casting, recording, 
 `shared/intro-audio.js` is copied into each game by the build. It tries to play when the title is shown and the hosted access check allows the game, while Start can still be disabled. If playback is blocked, the first tap on the title background or description can start it. The speaker control plays and pauses, and Start, Chapters, and Exit stop the clip. The Mature 13+ profile filter is handled in the menu.
 
 ## engine/lookshot.js: looking at something is a close-up action (22 November 2026)
+
+**`onLine(i)`** (12 December 2026): `LS.play` calls it as story line `i` starts, so a game can bring people or things into a look or film on the line that names them, in step with the voice however long each line is read (Independence's memory of 1938 walks in on its line and goes on the last). The game puts back what it changed when `play()` resolves, skipped or not.
 
 **A view's `span`** (12 December 2026): the lens (`fov`) is the vertical angle, so a phone held upright sees much less to the sides. A view may name `span`, the width in degrees it must hold (two people and the thing between them); on a tall screen the lens opens just enough to keep it, up to 80 degrees (`lensOf`, `tests/lookshot-cast.mjs`). A view without `span` is unchanged. Selassie's ticket look uses it.
 

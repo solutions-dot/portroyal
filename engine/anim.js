@@ -446,7 +446,7 @@ export function holdsAnything(m) {   /* only what is shown counts: a basket hidd
   if (u.steady && (!u.steady.isObject3D || shown(u.steady))) return true;
   let f = false; m.traverse((o) => { if (!f && o.isBone && /(Hand|Head)$/.test(o.name)) for (const c of o.children) if (!c.isBone && c.visible) { f = true; break; } }); return f;
 }
-export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved */
+export const holdsInHand = (m) => !!(m.userData.grips && m.userData.grips.some((g) => g.wrap && g.hangs && !g.wave));   /* a thing that hangs from the hand (a case, a basket, a bucket, a lamp, a bag); a flag, a palm frond or a cup held upright may be waved, and so may a hand bell gripped with wave: true (engine/grip.js) */
 export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !HAND_TALK.test(c.base.getClip().name)) return; const a = c.get('Idle'); if (!a || a === c.base) return;
   a.reset().play(); a.time = Math.random() * a.getClip().duration; c.base.stop(); if (c.cur === c.base) c.cur = a; c.base = a; c.mx.update(0); }
 /* Anyone standing on a plain idle now and then looks round or turns the head, once, and goes back to the idle (owner, 17 November 2026: "ensure variety in idle animation,

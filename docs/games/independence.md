@@ -232,3 +232,9 @@ The owner's own saved Cartesia voices, named by the owner in the chat. `node too
 
 **What the Narrator reads:** every look and film line (`LOOKS` say and lines; the notes are shown, not spoken), the midnight film that main.js builds when it plays (the stadium lines, then the hope and worry lines the player has gathered: all 26 of them are recorded), the "Start again?" card and the activity quizzes (their shared "Correct." and score lines are copied by `quiz-lines.mjs independence --shared`). Chapter-end cards ("Chapter 3 is finished!") are a bell and no voice, as in every game. **Not yet done:** a listen by a person to all 284 lines; a hard word may need a respelling in `RESPELL` (`tools/audio/voice-script.mjs`).
 
+
+## Visual review (12 December 2026)
+
+The films now show what their words say: the 1938 street in Grandma's memory, the bells and tins of 1961 by night, Cliff's anthem sheet, the cuts at midnight, the bonfire dancers and the school row under the tree. The people for these films are listed in `src/filmfolk.js` (`filmFolk()` puts them in and takes them out line by line, through `onLine` in `engine/lookshot.js`). The full list and what is still open are in `docs/reviews/visual-guidance-20261212.md`, "Independence, 1962".
+
+**Stand-ins:** the 1938 and 1961 film people wear the 1966 crowd clothes from Selassie's game, and the two men in good suits are Sangster's 1963 MPs, with no real faces. Clothes sourced to 1938 and 1961 photographs are still to do.

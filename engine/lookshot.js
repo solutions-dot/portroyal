@@ -44,6 +44,8 @@ import { firstHit } from './lens-check.js';
                  (0 is the first line; the main `view` is the angle before the first cut) and creeps on until the next cut or the pull back. A hard cut, never a
                  glide. A spoken line is about four seconds, so two or three cuts can sit in one line. The thing's own reveal clock is unchanged; the skip X
                  still ends the look on the main view.
+   onLine(i)     called as story line number i starts (12 December 2026, Independence's memory of 1938: the 1938 street walks in on its own line and goes on
+                 the last, in step with the voice however long each line is read). The game puts back whatever it changed when play() resolves.
    view.dolly: (k) => [x, y, z]   the camera's own position over the action (10 December 2026, Gold in Helsinki: a camera that only turned on the spot made runners look like they ran in place;
                  a camera that travels with them lets the ground and the stands stream past). Set view.p to dolly(0) and pass push: 0 so the two do not fight; use it with view.track to keep the subject framed.
    view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
@@ -242,7 +244,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
         if (s.said >= 0 && s.t >= (s.said + 1) * s.line - 0.001 && !settled) s.t = (s.said + 1) * s.line - 0.001;   /* held just short of the next line (held exactly on it, floor() below started the next line anyway: every look read over its own voice, owner, 28 November 2026) */
         const i = Math.min(s.lines.length - 1, Math.floor(s.t / s.line));
         if (i > s.said) {
-          say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i);
+          say(s.lines[(s.said = i)]); speak(s.lines[i]); s.quiet = 0; castGo(s.o, i); s.o.onLine?.(i);
           s.lt = 0;
         }
         if (!L.paused) { s.lt += Math.min(dt, 0.1); s.ct = (s.ct || 0) + Math.min(dt, 0.1); }

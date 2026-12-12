@@ -147,6 +147,40 @@ Then fixed at the owner's request: the ticket conductor's "Agree" clip took a wi
 
 **Automation.** Place, layout, held, film-camera and head checks report 0. The autoplayer ran from chapter 1 to step 64 (48 steps) with no page errors, before and after the changes. `npm test`: 440 passed, 0 failed.
 
+## Independence, 1962
+
+**Visual review.** Played all eight chapters in the browser at 640 by 360 with a script that reads every talk line and takes a frame every 3 seconds in each look and film (about 520 frames), then filmed each changed film or look again, second by second, after every change (960 by 540 for the close ones). Not done: portrait framing for this game's changed shots, and listening to the sound.
+
+Confirmed and fixed (the words stay as recorded; the picture now shows them):
+
+- **Grandma's memory of 1938** (chapter 1). "A street full of working people... A handwritten sign. A song. Young Cissie hands water down from the veranda" showed today's empty street. Now, on its own line, today's people step out, the light goes warm and old, and the 1938 street walks past: ten working men, women and children, a street cleaner with a broom and a man with a board lettered BETTER PAY. Then young Cissie on Grandma's veranda reaches a cup down to a woman below the rail. On "Then it is only the street again" it all goes. The 1950s car at the kerb is hidden for the memory.
+- **The night of the bells** (chapter 2). The film said "Night" over a dusk rooftop and showed none of the bells, tins or people it names. It is night now. A man rings a brass hand bell, three children beat tins with sticks, and the street fills: some cheer, one woman only watches. Warm light comes from doors and windows, with closer shots for each line.
+- **The print shop hatch.** It was a flat black panel, a hole in every close look at the sill. It is now a dim painted shop inside: type cases, paper, a press and a hanging lamp.
+- **Roy's flag story.** He told six lines standing still. He now talks with his hands.
+- **The lane sings the anthem** (chapter 3). "Cliff holds up the Scouts' sheet. Trevor and Miss Ivy sing" was one wide shot. A closer cut now shows Cliff holding a printed sheet, his palms on its two edges, while Miss Ivy faces him and sways.
+- **The ticket look** (chapter 4). The ticket went back in Cliff's pocket after 2.8 seconds while two more lines read it. It stays out to the end now.
+- **The two men in good suits** (chapter 4) wore shirtsleeves. They are now two of the suited MPs of 1963 from Sangster's game. They are stand-ins for Sangster and Sealy, with no real faces, as the line says.
+- **Midnight** (chapter 5). One fixed shot of the flagpole against the sky told of Scouts, guests, a singing stadium and fireworks. There are now cuts: the Scouts on the track, the main stand with the Royal Box, the stands, and the field from the main stand with fireworks over the north side. The bursts were moved later so the wide shot sees them; before, they went off out of frame.
+- **The blue mahoe** (chapter 6). The "small" sapling was a 1.8 m bush as wide as it was tall. It is now 1.15 m and slim.
+- **The bonfire** (chapter 6). "Here, they dance round the fire... Even Mr Dacres" showed people standing. Mr Dacres and Miss Ivy now dance (the owner's Silly Dancing clip), Cliff does the Hokey Pokey and Mum claps, with a closer shot.
+- **The last look** (chapter 8). "The whole school lines up under the tree... Grandpa has his hand on the trunk" showed two girls at play and Grandpa far off. Eight children now stand in a row under the great tree. Grandpa stands by the trunk facing the yard, his right hand on the bark. Where he stood before was in the children's row.
+
+**Engine.** `engine/lookshot.js` gains `onLine(i)`. `engine/grip.js` gains `wave: true`, so a hand bell can be rung (a hanging thing otherwise stops the hand's gestures). Both are in `docs/ENGINE.md`. The game's film people live in one data file, `games/independence/src/filmfolk.js`.
+
+Seen and fine: the talks frame faces and hands above the box, at eye level, in all eight chapters. The newspaper, front page, flag painting, dollar and plaque looks show their things.
+
+Still open:
+
+- "Even the dog comes to look" in the 1963 television film: the yard dog wanders and is not in the shot.
+- "Uncle Roy lays a five-shilling note... beside a new dollar": Roy is not in the dollar look's frame.
+- "The band plays the British anthem": no band is modelled, and its music is missing (sound sheet).
+- The 1938 and 1961 people wear the 1966 crowd clothes. These are stand-ins, listed in `docs/games/independence.md`.
+- A far crowd singing for "A song." is missing (sound sheet).
+
+**Body check (rule 15).** `full-check.mjs` for Mr Dacres (`sel_crowdman66`, Dance, and Clap and HokeyPokey as tries), Miss Ivy (`sel_crowdwoman66`, Dance), Cliff (`sel_boy66`, HokeyPokey) and young Cissie (`sel_girl66_crowd`, ReachOut), each with Idle, Walk, the neck and the crowd copies, every sheet looked at. Miss Ivy, Cliff and Cissie are clean from all four sides. One fault is still visible on Mr Dacres in the Silly Dancing: at a quarter of the way through, his back shows through his shirt (12 mm, upper back) and the shirt dips under the belt (3.5 mm). Up close these are a few small points; at the bonfire, at night and at a distance, they do not show. The Hokey Pokey was worse on him (a 21 mm belt fault) and the line says he dances, so he keeps the Silly Dancing.
+
+**Automation.** The place audit reports 0 in all 13 places, `?test=flow` reports 0, and the autoplayer plays from chapter 1 to stage 85 with no page errors. `npm test`: 440 pass. Lint reports no new findings. The autoplayer skips film timing, so every film change above was checked in rendered frames instead.
+
 ## Remaining review
 
-Wax and Bass and Selassie are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Independence, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie and Independence are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

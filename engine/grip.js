@@ -26,12 +26,12 @@ function bindQuaternion(model, bone) {
   });
   return result;
 }
-export function grip(model, side, obj, { handleY = 0.4, scale = 1, yaw = 0, lift = 0.2, curl = 1, straighten = 0, hangs = null, sound = false } = {}) {
+export function grip(model, side, obj, { handleY = 0.4, scale = 1, yaw = 0, lift = 0.2, curl = 1, straighten = 0, hangs = null, sound = false, wave = false } = {}) {   /* wave: a thing that hangs but is meant to be shaken (a hand bell, Independence 1962): a Wave or a Clap may still play with it */
   if (sound) pickUp(typeof sound === 'number' ? sound : 0.4);   /* opt in: only for the player's own pick-up (background holds are made silently at build time; engine/story.js createCarry plays its own) */
   fitRig(model);   /* the rest pose read from the bind matrices below must be the fitted one (engine/anim.js) */
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), arm = B('Arm'); if (!hand) return null;
   model.updateMatrixWorld(true);
-  const idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1'), g = { side, hand, arm, lift: 0, fingers: [], wrap: null };
+  const idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), th = B('HandThumb2') || B('HandThumb1'), g = { side, hand, arm, lift: 0, fingers: [], wrap: null, wave };
   // A heavy case hangs below the hand. Idle's bent elbow can pull it into the
   // upper arm; keep some of the straight bind pose while retaining its motion.
   g.elbow = B('ForeArm'); g.straighten = straighten;
