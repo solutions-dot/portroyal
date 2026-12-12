@@ -33,7 +33,7 @@ if (typeof document !== 'undefined') {
 export function createDwell() {
   let start;
   const fired = new Set();
-  return (id, player, now, allowed, commit = true) => {
+  const dwell = (id, player, now, allowed, commit = true) => {
     if (!allowed || !id) { start = null; return false; }
     const { x, z, yaw, pitch } = player;
     if (!start || start.id !== id || now - start.last > 250 || now < start.last ||
@@ -47,12 +47,23 @@ export function createDwell() {
     if (commit) fired.add(id);
     return true;
   };
+  dwell.forget = (id) => fired.delete(id);
+  return dwell;
 }
 
 const dwell = createDwell();
 const retry = new Map();
+// A Look fires once while its objective is on offer, but comes back to life when the
+// objective returns after being gone a while: a chapter started again in the same page
+// (owner, 12 December 2026: it needed the button after a restart).
+const seen = new Map(), REARM = 2000;
 export function autoLook(player, camera, scene, button, item, id, at, view) {
   const now = performance.now();
+  if (item && id) {
+    const last = seen.get(id);
+    if (last !== undefined && now - last > REARM) dwell.forget(id);
+    seen.set(id, now);
+  }
   if (!enabled || !item || !at || item.game || item.manual || button.hidden || button.disabled ||
       !/^(Look|Read|Watch|Examine|Observe)\b/i.test(button.textContent.trim()) ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||

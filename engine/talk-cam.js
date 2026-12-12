@@ -1,4 +1,6 @@
-import { queueConversation, composition, panelTop } from './composition.js';
+import { queueConversation, composition, panelTop, sceneOf } from './composition.js';
+import { firstHit } from './lens-check.js';
+import { Vector3 } from 'three';
 const bones = new WeakMap();
 function eyeHeight(m) {
   if (!m?.traverse) return;
@@ -96,8 +98,32 @@ export const COVERAGE = [
   { side: -0.5, push: 0.4, roll: -0.025 },    /* the other side, closer again */
   { side: 0.2, push: 0.6, roll: 0 },          /* the last beat: straight in */
 ];
+export const RISE = 0.6, CLEAR = 0.15;   /* how far above your own eye a talk may lift the camera (a crouch to a standing speaker, not a rider), and the room it keeps under a ceiling */
+const UP = new Vector3(0, 1, 0);
 export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35, drama = false } = {}) {
   const T = { on: false, held: false };
+  /* the draw pass moved the camera back and widened the lens for the talk (engine/composition.js). Once the talk lets go (you drag the view, it ends,
+     or something else turns the view after it), keep handing that move to the draw pass, which eases it back to nothing, so the view never snaps
+     back in one frame (12 December 2026). */
+  const release = (dt) => {
+    const camera = cameraOf?.();
+    if (camera && T.direction && (T.back > .005 || Math.abs((T.lens ?? camera.fov) - camera.fov) > .1)) queueConversation(camera, { T, dt });
+  };
+  /* the camera follows a speaker's eyes up as well as down, but no more than RISE above your own eye (a crouch to a standing speaker), never up to someone on a
+     deck or a horse, and never into a ceiling: an upward ray from your eye, checked a few times a second while a rise is wanted (12 December 2026) */
+  const ceiling = { at: -1, room: RISE, x: NaN, z: NaN };
+  const roomAbove = (eyeY, dt) => {
+    const camera = cameraOf?.(), scene = camera && sceneOf(camera);
+    if (!scene) return RISE;
+    ceiling.at -= Math.max(0, Math.min(dt, .1));
+    const x = camera.position.x, z = camera.position.z;
+    if (ceiling.at <= 0 || Math.hypot(x - ceiling.x, z - ceiling.z) > .3) {
+      const hit = firstHit(new Vector3(x, eyeY, z), UP, RISE + CLEAR, scene);
+      ceiling.room = hit ? Math.max(0, hit.distance - CLEAR) : RISE;
+      ceiling.at = .25; ceiling.x = x; ceiling.z = z;
+    }
+    return ceiling.room;
+  };
   const cur = { side: 0, push: 0, roll: 0 }, want = { side: 0, push: 0, roll: 0 };
   T.cut = (index = 0, isMe = false) => { if (!drama) return; const c = isMe ? { side: 0, push: 0.1, roll: 0 } : COVERAGE[Math.max(0, index) % COVERAGE.length]; want.side = c.side; want.push = c.push; want.roll = c.roll; };
   T.frame = (dt = 0.016) => {
@@ -117,6 +143,7 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
   T.step = (state, eye, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.lastStep === undefined ? 0 : Math.min(0.1, now - T.lastStep); T.lastStep = now; }   /* no step given: the engine's own clock */
     if (FOCUS) { const fh = focusHead(FOCUS, eye, head); if (fh) head = fh; }   /* the line's speaker, when it is not the person you tapped */
+    if (T.on && T.held) release(dt);
     if (!T.on || T.held || !state || !eye || !head) return false;
     if (Number.isFinite(eye.x) && Number.isFinite(eye.z)) EYE = { x: eye.x, z: eye.z };
     if (T.pitch0 === null || T.pitch0 === undefined) { T.pitch0 = typeof state.pitch === 'number' ? state.pitch : null; T.state = state; }
@@ -142,12 +169,10 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
       if (Math.abs(T.state.pitch - T.set) > 1e-4) T.relax = 0;   /* the view was moved by something else: leave it */
       else { T.relax = Math.max(0, T.relax - Math.max(0, Math.min(dt, 0.1))); const u = 1 - T.relax / RELAX, k = u * u * (3 - 2 * u); T.state.pitch = T.p1 + (T.pitch0 - T.p1) * k; T.set = T.state.pitch; }   /* a smooth ease that ends exactly on the old pitch */
     }
-    if (T.relax > 0 && !T.on && T.direction && (T.back > .005 || Math.abs(T.lens - cameraOf().fov) > .1)) {
-      queueConversation(cameraOf(), { T, dt });
-    }
+    if (!T.on || T.held) release(dt);
     const target = T.on && !T.held && head && FOCUS ? focusHead(FOCUS, EYE, head) || head : head;
     const talking = T.on && !T.held && Number.isFinite(target?.y);
-    const want = talking ? target.y - eyeY : 0;
+    const up = talking ? target.y - eyeY : 0, want = up > 0 ? Math.min(up, roomAbove(eyeY, dt)) : up;
     const k = 1 - Math.exp(-(talking ? 6 : 2.5) * Math.max(0, Math.min(dt, .1)));
     T.off = (T.off || 0) + (want - (T.off || 0)) * k; if (Math.abs(T.off - want) < 0.001) T.off = want; return eyeY + T.off;
   };

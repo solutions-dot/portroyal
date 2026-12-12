@@ -193,3 +193,60 @@ test('a Look at a thing whose own mesh holds the subject is not blocked by it', 
   for (; now <= 1200; now += 100) autoLook(player, camera, scene, button, item, 'house', item.at);
   assert.equal(clicks, 1);
 });
+
+test('dragging the view in a talk eases the step back and the lens out, never snapping in one frame', () => {
+  const camera = new PerspectiveCamera(66, 16/9), scene = new Scene();
+  camera.position.y = 1.5;
+  const T = createTalkCam({ cameraOf: () => camera }), state = { yaw: 0, pitch: 0 }, head = { x: 0, y: 1.5, z: -.75 };
+  T.begin();
+  let z = 0, fov = 66;
+  for (let i = 0; i < 120; i++) { T.step(state, camera.position, head, 1/60); T.eye(1.5, head, 1/60); drawConversation(camera, scene, () => { z = camera.position.z; fov = camera.fov; }); }
+  assert.ok(z > .8 && fov < 66, 'stepped back with a narrower lens');
+  T.cancel();   // the player drags the view
+  const zs = [], fovs = [];
+  for (let i = 0; i < 120; i++) { T.step(state, camera.position, head, 1/60); T.eye(1.5, head, 1/60); drawConversation(camera, scene, () => { zs.push(camera.position.z); fovs.push(camera.fov); }); }
+  assert.ok(zs[0] > z - .1, 'no jump on the first frame after the drag (' + zs[0].toFixed(2) + ')');
+  for (let i = 1; i < zs.length; i++) assert.ok(zs[i - 1] - zs[i] < .1 && Math.abs(fovs[i] - fovs[i - 1]) < 2, 'eases a little each frame');
+  assert.ok(zs.at(-1) < .02 && Math.abs(fovs.at(-1) - 66) < .2, 'ends at the play position and lens');
+  assert.equal(camera.position.z, 0); assert.equal(camera.fov, 66);
+});
+
+test("the talk camera rises no more than RISE above your eye, and never into a ceiling", async () => {
+  const { RISE } = await import('../engine/talk-cam.js');
+  for (const roof of [false, true]) {
+    const camera = new PerspectiveCamera(66, 16/9), scene = new Scene();
+    camera.position.set(0, 1.58, 0);
+    if (roof) { const slab = new Mesh(new BoxGeometry(4, .1, 4), new MeshStandardMaterial()); slab.position.y = 1.58 + .2; scene.add(slab); scene.updateMatrixWorld(true); }
+    drawConversation(camera, scene, () => {});   // the scene this camera draws
+    const T = createTalkCam({ cameraOf: () => camera }), head = { x: 0, y: 2.6, z: -2 };   // someone up on a deck
+    T.begin();
+    let y = 0;
+    for (let i = 0; i < 240; i++) y = T.eye(1.58, head, 1/60);
+    if (roof) assert.ok(y <= 1.58 + .2 - .15 + 1e-3, 'kept under the roof (' + y.toFixed(3) + ')');
+    else assert.ok(Math.abs(y - (1.58 + RISE)) < .01, 'rose no more than RISE (' + y.toFixed(3) + ')');
+  }
+  // looking down at a child still follows all the way
+  const T = createTalkCam(), head = { x: 0, y: 1.0, z: -2 };
+  T.begin(); let y = 0; for (let i = 0; i < 240; i++) y = T.eye(1.58, head, 1/60);
+  assert.ok(Math.abs(y - 1.0) < .01);
+});
+
+test('a Look fires once while it is on offer, and again when its objective comes back (a chapter started again)', t => {
+  let now = 100000, clicks = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(0, 1.58, 0);
+  const item = { at: [0, 0], view: { look: [0, 0.5, -2] } }, player = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  const button = { textContent: 'Look at it', getClientRects: () => [1], click: () => clicks++ };
+  const tick = (offer) => autoLook(player, camera, scene, button, offer && item, offer && '16/zemi', offer && item.at);
+  for (let i = 0; i < 30; i++, now += 100) tick(true);
+  assert.equal(clicks, 1, 'fired once');
+  for (let i = 0; i < 30; i++, now += 100) tick(true);
+  assert.equal(clicks, 1, 'not again while it stays on offer');
+  for (let i = 0; i < 30; i++, now += 100) tick(false);   // the Look played, the chapter moved on
+  for (let i = 0; i < 30; i++, now += 100) tick(true);    // "start this chapter again"
+  assert.equal(clicks, 2, 'fires again after the restart');
+});

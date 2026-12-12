@@ -4,6 +4,9 @@ import { Vector3, Box3, Ray } from 'three';
 // The draw pass borrows the lens and position for one frame. Game physics,
 // hit testing and authored shots keep their own camera.
 const pending = new WeakMap();
+// The scene each camera last drew, so the talk camera can look for a ceiling.
+const scenes = new WeakMap();
+export const sceneOf = (camera) => scenes.get(camera);
 export function queueConversation(camera, shot) { pending.set(camera, shot); }
 
 export function cancelConversation(camera) {
@@ -64,6 +67,7 @@ export function clearance(scene, origin, direction, length) {
 }
 
 export function drawConversation(camera, scene, render) {
+  scenes.set(camera, scene);
   const shot = pending.get(camera);
   if (!shot) return render();
   pending.delete(camera);

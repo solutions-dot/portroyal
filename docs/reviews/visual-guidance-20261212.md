@@ -33,10 +33,10 @@ Confirmed and fixed:
   Retested in the browser: facing the subject, all six automatic Looks fire within 0.7 to 2.8 seconds. Started facing away, the assist turns the view to within 12 degrees of the subject before the Look plays. "Turn the bread" stays a button press. `tests/framing.mjs` has two new tests; the facing one fails on the old code.
 - The sign close-up ("Read the sign about the Taino") cut off the panel's title. The view is raised to the panel's middle and widened from 36 to 40 degrees, and the title "THE LEGACY OF THE TAÍNO" and the headings now show.
 
-Seen and not changed:
+Seen, and decided or fixed afterwards:
 
-- Commit 975dc22 raised Xaymaca's eye height from 1.25 m to 1.58 m. `docs/games/xaymaca.md` still says the player is a child "at a child's eye height". The owner should say which is meant; the doc or the value needs to change to match.
-- Each automatic Look is tried once per page load (`createDwell` keeps the keys for the page). After "start this chapter again" in the same page, the Looks need the button.
+- Commit 975dc22 raised Xaymaca's eye height from 1.25 m to 1.58 m. The owner confirmed (12 December 2026) that a child's height makes no difference to the view; `docs/games/xaymaca.md` now says so.
+- Each automatic Look was tried once per page load, so after "start this chapter again" in the same page the Looks needed the button. Fixed in `engine/auto-look.js`: a Look whose objective has been gone more than 2 seconds is armed again.
 - The hawk's bell close-up says "You shake it". Stills taken while the camera glides in do not show the hop clearly; it should be watched in motion.
 
 ## Remaining review
