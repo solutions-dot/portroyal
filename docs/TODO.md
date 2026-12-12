@@ -111,6 +111,11 @@ Live on the menu since 25 November 2026. The full list and the faults still visi
 - [ ] A person listens to the sound of every place and the new-colours cheer (levels pass `?test=beds`; nobody has heard them).
 - [ ] Small body faults: `aj_dee04` jeans specks at the belt and the seated hip crease; `aj_dee10` seated back hem.
 
+## Wax and Bass (games/soundsystem)
+
+- [ ] The shared library has one dance (`Dance`, the owner's Mixamo "Silly Dancing", 12 December 2026), used by Lloyd and Miss Vi in the lane dance film. A couple of calmer dances that suit 1950s Kingston would let more of the crowd dance.
+- [ ] The last film, "Tonight Zara plays a small sound", plays in the place's daylight. Give the today place an evening light for that film, or re-record the caption.
+
 ## Every game
 
 - [x] **One water tower in the engine.** `engine/water-tower.js` `buildWaterTower()` (straight legs on stone footings); Kendal, Bog Walk, Eventide, Melissa, Selassie and Windrush call it with their own helpers. `tests/shared-props.mjs` keeps copies out (21 Nov 2026).

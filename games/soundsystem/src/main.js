@@ -3,7 +3,7 @@ import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
 import { lightSkin, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and never washes out to white (owner rule 9; engine/skin.js, 6 December 2026) */
-import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
+import { createTalkCam, speakerHead, coverageAt } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { addRecap } from "../../../engine/recap.js";   /* three things you learned, on the last card */
 import "../../../engine/textfit.js";   // first: every sign's words fit their board (engine/textfit.js)
 /* An all-ages mystery on the shared engine. It plays like every other game (walk, talk, do, watch a scene). Everything that differs from one mature game
@@ -548,6 +548,7 @@ async function waits(st) {
     cue("end");
   }
 }
+let coverHead = null;
 const TC = createTalkCam({ cameraOf: () => camera, drama: true });   /* drama: each line cut to its own set-up, a step to the side and a push in (engine/talk-cam.js COVERAGE); dropped by mistake on 11 December 2026 */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
@@ -996,12 +997,11 @@ function tick(dt, now = performance.now()) {
     if (talking && TC.on) TC.step(S, camera.position, head, dt);
     /* the coverage of the talk (engine/talk-cam.js, drama): a step to one side, a push in and a slight tilt that change line by line; dropped for a frame if it would put the camera in a wall or a person */
     const cov = TC.frame(dt);
-    let roll = 0;
-    if (cov.side || cov.push) {
-      const cx = S.x + Math.cos(S.yaw) * cov.side - Math.sin(S.yaw) * cov.push, cz = S.z - Math.sin(S.yaw) * cov.side - Math.cos(S.yaw) * cov.push;
-      if (!blocked(Q, cx, cz, 0.3) && (!talking?.m || Math.hypot(talking.m.position.x - cx, talking.m.position.z - cz) > 0.95) && !Q.people?.some((p) => p !== talking && p.m?.visible && Math.hypot(p.m.position.x - cx, p.m.position.z - cz) < 0.5)) { camera.position.x = cx; camera.position.z = cz; roll = cov.roll; }
-    }
-    camera.rotation.set(S.pitch, S.yaw, roll, "YXZ");
+    if (talking) coverHead = head;   /* kept while the coverage eases out after the talk, so the view does not jump when it ends */
+    const at = coverageAt({ x: S.x, z: S.z, yaw: S.yaw }, coverHead, cov, (cx, cz) => !blocked(Q, cx, cz, 0.3) && (!talking?.m || Math.hypot(talking.m.position.x - cx, talking.m.position.z - cz) > 0.95) && !Q.people?.some((p) => p !== talking && p.m?.visible && Math.hypot(p.m.position.x - cx, p.m.position.z - cz) < 0.5));   /* the push stops short and the view turns back to the speaker (engine/talk-cam.js) */
+    camera.position.x = at.x;
+    camera.position.z = at.z;
+    camera.rotation.set(S.pitch, at.yaw, at.roll, "YXZ");
   }
   findNear();
   const quiet = hint(now);

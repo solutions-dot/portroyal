@@ -104,6 +104,26 @@ At step 42, facing away gave zero automatic clicks. Facing the aircraft with a t
 
 **Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
 
+## Wax and Bass
+
+**Visual review.** Captured all 85 lines of the 22 conversations at 640 by 360, every film at its camera keys, about 1.5 seconds after each caption and at the end (8 films, 58 frames, then retakes of the changed ones), and the 13 Looks during the close-up. These were stepped Chromium captures. Characters animated between steps, but continuous motion and portrait framing were not checked. Nobody listened to the voices.
+
+Confirmed and fixed:
+
+- **Talk camera (engine).** The drama coverage moved the camera sideways without turning it back. On side-step lines Mr Reid, Lloyd, Aubrey and Mr Khouri slid to the frame's edge, and Reid's head went under the buttons. The push also came within 0.9 m. `coverageAt` in `engine/talk-cam.js` now stops the push 1.25 m short and turns the view by the step's angle. Reid's line is centred in the retake. A unit test covers each set-up.
+- **Mr Khouri** stood 2 m from the press while his goal says "at the press" and his lines say "this press". He now stands beside it. The retakes show the press beside him.
+- **Films that described motion that never happened.** The dance film says "The whole lane is dancing" but showed two people standing. The neighbours now walk to the box, sway and clap. Lloyd and Miss Vi dance and the boy does the hokey pokey, using the owner's two new clips (`Dance`, `HokeyPokey`; `docs/PIPELINE.md`). In the clash film the crowd now splits towards both sounds at "moves to the one it likes", so no real sound is shown winning, and cheers at "The loudest cheer wins". The press plates now close in turn, and records stack one by one. The cutting lathe's platter turns and its head comes down on "The needle cuts". The dub film's voice fader slides down at "The voice drops out".
+- **Lloyd sang with his back to the camera.** He now faces the microphone and the shot sees his face.
+- **The dub shot** at "The voice drops out" was mostly Lloyd's back. The camera now passes clear of him.
+- **Looks.** The disc with no voice was never in its own close-up, because the camera aimed behind it. The UNESCO plaque was small at the frame's edge, and the box name was off centre. All three are re-aimed. The mixing board was seen too low to show its faders. Under rule 13 the press, the lathe and the mixing board now visibly move during their Looks.
+- **Engine, `life.hold`.** A held person's position now comes from the body. In play the film's own later write hid this. It only showed in stepped captures and the light copy. No change in play was seen.
+
+Seen and left: the dance film plays in late-afternoon light while its caption says "That night", and "Tonight Zara plays a small sound" plays in daylight (both in `docs/TODO.md`). The hall film's "The street learns the sound" shows a handful of people standing. In some talks the listener stands about 1.2 m away, so heads come close to the top buttons without being cut.
+
+**Body check (rule 15)** for the three dancers: `full-check.mjs` for `ss_lloyd` and `ss_vi` in Dance and Walk, and `wr_kboy48` in HokeyPokey and Walk, with every sheet looked at. The dance poses are clean from all four sides, the phone and crowd copies included. One older fault is still visible: `wr_kboy48`, the borrowed Windrush boy, shows the body through his shirt at the neck in his plain Idle (one point, 28 mm).
+
+**Automation.** Place, collision, held, layout, ambient and film-camera checks report 0. The camera check found one dancer crossing the film camera's path, and that is fixed. The autoplayer ran from chapter 1 to step 87 with no page errors. `npm test`: 439 pass. Lint reports no new findings. The autoplayer skips cinematic timing. The 199 older clips check identical against the previous library.
+
 ## Remaining review
 
-The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass is reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Independence, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Selassie, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

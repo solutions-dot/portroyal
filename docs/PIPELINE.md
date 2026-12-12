@@ -252,6 +252,13 @@ How they went in: only these 27 were retargeted (`ANIMS_OUT=build/anims_new.glb 
 
 **A new body for Mixamo.** Set top-level `"fbx": true` in a recipe and `era.py` also writes `build/people/<name>_for_mixamo.fbx`, a rest-pose copy with skin to upload to mixamo.com.
 
+**Clips added on 12 December 2026 (the first dances).** The owner uploaded two Mixamo clips (Mixamo terms, as above) for Wax and Bass. Retargeted on their own with bpy 5.3 (the rig file is saved by Blender 5.3; `pip install "bpy>=5.3"` needs Python 3.13) and added with `tools/anims/add_clips.mjs`; `check_clips.mjs --vs` showed every older clip unchanged (0.00 degrees against itself).
+
+| Name | Source | What it is |
+|---|---|---|
+| `Dance` | `Silly_Dancing.fbx` | a loose, happy dance in place, arms and knees (5.4 s, loops cleanly) |
+| `HokeyPokey` | `Hokey_Pokey.fbx` | the hokey pokey, in place (11.7 s, loop seam 0.4 degrees) |
+
 ## 3. Buildings, ships, textures: `tools/blender/`
 
 - `street.py`, `variant.py` with `variants.json`: the six 1690 town houses (`h1` to `h6`), with brick, plaster, timber and clay-tile materials.
