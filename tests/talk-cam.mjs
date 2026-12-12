@@ -65,3 +65,17 @@ test('eye level stays consistent at near and far distances', async () => {
   const at = (z, eye = 1.6) => { const T = createTalkCam(), st = { x: 0, z: 0, yaw: 0, pitch: 0 }; T.begin(); T.step(st, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.5, z: z }, 1 / 60); let y = 1.6; for (let i = 0; i < 300; i++) y = T.eye(eye, { x: 0, y: 1.5, z }, 1 / 60); return y; };
   for (const eye of [1.25, 1.6]) for (const z of [-.7, -2.5]) assert.equal(at(z, eye), 1.5);
 });
+
+test('drama coverage keeps the speaker where the talk framed them and stops short of them (Wax and Bass, 12 December 2026)', async () => {
+  const { coverageAt, COVERAGE, COVER_NEAR } = await import('../engine/talk-cam.js');
+  const head = { x: 0, y: 1.6, z: -1.3 }, me = { x: 0, z: 0, yaw: 0 };   /* standing 1.3 m in front, looking straight at them */
+  for (const cov of COVERAGE) {
+    const at = coverageAt(me, head, cov);
+    const fwd = [-Math.sin(at.yaw), -Math.cos(at.yaw)], to = [head.x - at.x, head.z - at.z], d = Math.hypot(...to);
+    const off = Math.atan2(fwd[0] * to[1] - fwd[1] * to[0], fwd[0] * to[0] + fwd[1] * to[1]);
+    assert.ok(Math.abs(off) < 1e-6, `speaker stays centred (${off.toFixed(3)} rad off) for side ${cov.side}`);
+    assert.ok(d >= Math.min(COVER_NEAR, 1.3) - 1e-6 || !cov.push, `lens ${d.toFixed(2)} m from the speaker`);
+  }
+  const blocked = coverageAt(me, head, COVERAGE[1], () => false);
+  assert.deepEqual(blocked, { x: 0, z: 0, yaw: 0, roll: 0 });
+});

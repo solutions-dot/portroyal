@@ -103,6 +103,22 @@ export const COVERAGE = [
   { side: -0.5, push: 0.4, roll: -0.025 },    /* the other side, closer again */
   { side: 0.2, push: 0.6, roll: 0 },          /* the last beat: straight in */
 ];
+/* where the coverage puts the camera this frame (12 December 2026, Wax and Bass: a side step of half a metre left Mr Reid at the frame's edge with his
+   head under the buttons, and the push brought the lens within 0.9 m). The push stops COVER_NEAR short of the speaker, and the view turns by the
+   angle the step moved them, so they stay where the talk framing put them on screen. ok(x, z) says the spot is clear (no wall, no person); if it is
+   not, the offset is dropped for that frame. Returns { x, z, yaw, roll }. */
+export const COVER_NEAR = 1.25;
+export function coverageAt({ x, z, yaw }, head, cov, ok = () => true) {
+  const out = { x, z, yaw, roll: 0 };
+  if (!cov || (!cov.side && !cov.push)) return out;
+  let push = cov.push;
+  if (head) push = Math.min(push, Math.max(0, Math.hypot(head.x - x, head.z - z) - COVER_NEAR));
+  const cx = x + Math.cos(yaw) * cov.side - Math.sin(yaw) * push, cz = z - Math.sin(yaw) * cov.side - Math.cos(yaw) * push;
+  if (!ok(cx, cz)) return out;
+  let turn = 0;
+  if (head) { turn = Math.atan2(cx - head.x, cz - head.z) - Math.atan2(x - head.x, z - head.z); turn = Math.atan2(Math.sin(turn), Math.cos(turn)); }
+  return { x: cx, z: cz, yaw: yaw + turn, roll: cov.roll || 0 };
+}
 export const RISE = 0.6, CLEAR = 0.15;   /* how far above your own eye a talk may lift the camera (a crouch to a standing speaker, not a rider), and the room it keeps under a ceiling */
 const UP = new Vector3(0, 1, 0);
 export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35, drama = false } = {}) {

@@ -104,6 +104,49 @@ At step 42, facing away gave zero automatic clicks. Facing the aircraft with a t
 
 **Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
 
+## Wax and Bass
+
+**Visual review.** Captured all 85 lines of the 22 conversations at 640 by 360, every film at its camera keys, about 1.5 seconds after each caption and at the end (8 films, 58 frames, then retakes of the changed ones), and the 13 Looks during the close-up. These were stepped Chromium captures. Characters animated between steps, but continuous motion and portrait framing were not checked. Nobody listened to the voices.
+
+Confirmed and fixed:
+
+- **Talk camera (engine).** The drama coverage moved the camera sideways without turning it back. On side-step lines Mr Reid, Lloyd, Aubrey and Mr Khouri slid to the frame's edge, and Reid's head went under the buttons. The push also came within 0.9 m. `coverageAt` in `engine/talk-cam.js` now stops the push 1.25 m short and turns the view by the step's angle. Reid's line is centred in the retake. A unit test covers each set-up.
+- **Mr Khouri** stood 2 m from the press while his goal says "at the press" and his lines say "this press". He now stands beside it. The retakes show the press beside him.
+- **Films that described motion that never happened.** The dance film says "The whole lane is dancing" but showed two people standing. The neighbours now walk to the box, sway and clap. Lloyd and Miss Vi dance and the boy does the hokey pokey, using the owner's two new clips (`Dance`, `HokeyPokey`; `docs/PIPELINE.md`). In the clash film the crowd now splits towards both sounds at "moves to the one it likes", so no real sound is shown winning, and cheers at "The loudest cheer wins". The press plates now close in turn, and records stack one by one. The cutting lathe's platter turns and its head comes down on "The needle cuts". The dub film's voice fader slides down at "The voice drops out".
+- **Lloyd sang with his back to the camera.** He now faces the microphone and the shot sees his face.
+- **The dub shot** at "The voice drops out" was mostly Lloyd's back. The camera now passes clear of him.
+- **Looks.** The disc with no voice was never in its own close-up, because the camera aimed behind it. The UNESCO plaque was small at the frame's edge, and the box name was off centre. All three are re-aimed. The mixing board was seen too low to show its faders. Under rule 13 the press, the lathe and the mixing board now visibly move during their Looks.
+- **Engine, `life.hold`.** A held person's position now comes from the body. In play the film's own later write hid this. It only showed in stepped captures and the light copy. No change in play was seen.
+
+Seen and left: the dance film plays in late-afternoon light while its caption says "That night", and "Tonight Zara plays a small sound" plays in daylight (both in `docs/TODO.md`). The hall film's "The street learns the sound" shows a handful of people standing. In some talks the listener stands about 1.2 m away, so heads come close to the top buttons without being cut.
+
+**Body check (rule 15)** for the three dancers: `full-check.mjs` for `ss_lloyd` and `ss_vi` in Dance and Walk, and `wr_kboy48` in HokeyPokey and Walk, with every sheet looked at. The dance poses are clean from all four sides, the phone and crowd copies included. One older fault is still visible: `wr_kboy48`, the borrowed Windrush boy, shows the body through his shirt at the neck in his plain Idle (one point, 28 mm).
+
+**Automation.** Place, collision, held, layout, ambient and film-camera checks report 0. The camera check found one dancer crossing the film camera's path, and that is fixed. The autoplayer ran from chapter 1 to step 87 with no page errors. `npm test`: 439 pass. Lint reports no new findings. The autoplayer skips cinematic timing. The 199 older clips check identical against the previous library.
+
+## Selassie (The Emperor's Arrival, 1966)
+
+**Visual review.** Captured the first lines of all ten story talks (47 lines in all) at 640 by 360, the arrival film at 15 times across its 98 seconds and again after each change, the seven Looks at two or three moments each, and portrait (360 by 640) frames of the changed shots. The bus ride was seen through its two Looks.
+
+Confirmed and fixed:
+
+- **A line across every shot of the aircraft** (owner's question). It was the HF aerial wire, drawn as a one-pixel line. A thin cylinder broke into dots against the sky, so the wire is left out and the short mast stays.
+- **A blue and black dashed line along the runway's edge** in the film. It came from the runway built as a 3.5 cm box: its thin side faces, seen edge on, drew as a dashed line. The runway is now a flat sheet. The sea under the airport also sits 30 cm below the land (it was 10 cm), so no wave crest can come through.
+- **"He comes down the steps" showed only the crowd.** He jumped from the top of the steps to the foot at 80 s, behind that shot. He now walks down from 73.5 to 79.5 s, seen from among the crowd over their heads, which hide his feet (the stairs clip does not fit his body).
+- **"Grandma stands close beside you, watching"** showed her 4 m off, facing the camera. She now stands beside you, turned toward the aircraft. She still turns to Ruth when you speak to her after the film (checked).
+- **Harbour look.** "Across the harbour lies Kingston, under the mountains" showed a steamer across the whole view. Behind it there was no town: the town stood 720 m off, behind the hills and past the fog. The steamers now lie to either side of the view. The town is a close strip of low roofs in front of the hills, and town and hills are drawn outside the fog with a fixed haze. The haze uses a new shared helper, `engine/hills.js` `farHaze`. The bus ride's far shore has the same fix.
+- **Crowd look.** "Thousands have come... Flags, drums and palm fronds" was framed on the empty walkway. It is now framed on the dense crowd with its flags, fronds and tams.
+- **Ticket look.** It showed only the conductor nodding. The ticket flew out of frame to the hamper, and Mum, named in the second line, stood by the bus. The frame now holds the rack, the ticket's flight and the hamper. Mum steps up beside the hamper and nods as she takes them; she is let go when the look ends, skipped or not.
+- **Looks on a phone held upright (engine).** A look's lens is its vertical angle, so a tall screen lost the people at the sides. A view may now name `span`, the width it must hold, and the lens opens on a tall screen to keep it, up to 80 degrees. This is opt-in (`engine/lookshot.js` `lensOf`, with a test). Only the ticket look uses it so far.
+
+Seen and fine: the talks frame faces and hands above the box, at eye level. The plane's approach, taxi, steps, door and salute shots match their captions. Mortimo Planno is seen at the steps for his caption. The ride Looks match their lines.
+
+Seen and left: the ticket conductor's "Agree" clip takes a wide step, so his legs look splayed for a moment. Drums are heard, not seen, though the crowd look's line names them. The Parade conductor is still a background person.
+
+**Body check (rule 15).** No body or clothes changed. The Emperor now plays the shared Walk clip on the steps; it was looked at in the film frames only, at distance and over the crowd, and not on a full-check sheet.
+
+**Automation.** Place, layout, held, film-camera and head checks report 0. The autoplayer ran from chapter 1 to step 64 (48 steps) with no page errors, before and after the changes. `npm test`: 440 passed, 0 failed.
+
 ## Remaining review
 
-The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass and Selassie are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Independence, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
