@@ -274,11 +274,13 @@ const HELI = [
   { t0: 36, t1: 47, A: new THREE.Vector3(-190, 30, 60), B: new THREE.Vector3(-80, 26, -70) },
 ];
 const EAR = new THREE.Vector3(16.5, 4.8, 8.9);
+/* the close shot of the helicopter (0 to 5 s) looks nearer than the 56 m it really is, so its rotor is turned up while that shot is on and eased back as it flies off */
+const closeUp = (T) => 1 + 1.5 * Math.max(0, Math.min(1, (T + 0.5) / 1)) * Math.max(0, Math.min(1, (6 - T) / 2.5));
 function heli(dt, T) {
   const H = FIGHT.heli; if (!H) return; const p = HELI.find((h) => T >= h.t0 && T <= h.t1);
   H.visible = !!p; let near = 0;
   if (p) { flyAlong(H, p.A, p.B, (T - p.t0) / (p.t1 - p.t0)); spinRotors(H, dt); near = Math.max(0, 1 - H.position.distanceTo(EAR) / 220); }
-  if (FIGHT.rotor) { if (p) FIGHT.rotor.at(H.position, FIGHT.env.camera, dt, { gain: FX.calm ? 0.35 : 1 }); else FIGHT.rotor.level(0, 0.6);   /* placed where it is and heard from the camera: louder, brighter, panned and pitched as it passes (engine/helicopter.js) */
+  if (FIGHT.rotor) { if (p) FIGHT.rotor.at(H.position, FIGHT.env.camera, dt, { gain: (FX.calm ? 0.35 : 1) * closeUp(T) }); else FIGHT.rotor.level(0, 0.6);   /* placed where it is and heard from the camera: louder, brighter, panned and pitched as it passes (engine/helicopter.js) */
     FIGHT.rotor.muffle(Math.max(0, Math.min(1, (T - 39.2) / 3.6))); }   /* muffled as the curtains close */
 }
 /* what runs after the mixers: feet on the ground, and the camera */
