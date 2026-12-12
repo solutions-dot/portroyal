@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Scene, PerspectiveCamera, Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
 import { createTalkCam } from '../engine/talk-cam.js';
 import { composition, drawConversation } from '../engine/composition.js';
-import { createDwell } from '../engine/auto-look.js';
+import { autoLook, createDwell } from '../engine/auto-look.js';
 import { comeOver } from '../engine/return-talk.js';
 import { goTo, tick } from '../engine/follow.js';
 
@@ -127,4 +127,26 @@ test('all released games use the shared automatic Look controller', async () => 
     assert.match(src, /from ['"]\.\.\/\.\.\/\.\.\/engine\/auto-look.js['"]/, game);
     assert.match(src, /autoLook\(|createLookRequest\(/, game);
   }
+});
+
+test('Rose Hall window uses world Z for facing and world Y for obstruction', t => {
+  let now = 0, clicks = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(-2.7, 1.6, -3);
+  const player = { x: -2.7, z: -3, yaw: 0, pitch: 0 };
+  const button = { textContent: 'Look', getClientRects: () => [1], click: () => clicks++ };
+  const wall = new Mesh(new BoxGeometry(1, .2, .1), new MeshStandardMaterial());
+  wall.position.set(-2.7, 1.8, -3.9);
+  scene.add(wall);
+  scene.updateMatrixWorld(true);
+  const tick = () => autoLook(player, camera, scene, button, { focus: [-2.7, 2, -4.8] }, 'window', [-2.7, -3]);
+  for (; now <= 800; now += 100) tick();
+  assert.equal(clicks, 0);
+  scene.remove(wall);
+  tick();
+  assert.equal(clicks, 1);
 });

@@ -895,7 +895,7 @@ const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* th
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const row = STEPS[S.stage];
-  if (row.closeup && story.needs(n.id) && !(S.closeSeen ||= {})[S.stage]) {
+  if (!QUICK && row.closeup && story.needs(n.id) && !(S.closeSeen ||= {})[S.stage]) {
     const stage = S.stage, view = LOOKSHOTS[row.closeup].view;
     lookRequest.request({ id: stage + '/' + row.closeup, label: 'Read the letter',
       at: where(n.id, 'talk'), focus: [view.look[0], view.look[2]], focusY: view.look[1],

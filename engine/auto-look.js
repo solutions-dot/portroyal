@@ -51,16 +51,19 @@ export function autoLook(player, camera, scene, button, item, id, at) {
       !/^(Look|Read|Watch|Examine|Observe)\b/i.test(button.textContent.trim()) ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
+  // Authored shots use [x, y, z]; queued requests can supply [x, z] and focusY.
   const focus = item.focus || at;
-  const dx = focus[0] - player.x, dz = focus[1] - player.z, d = Math.hypot(dx, dz);
+  const z = focus[2] ?? focus[1];
+  const y = item.focusY ?? (focus.length >= 3 ? focus[1] : camera.position.y - .25);
+  const dx = focus[0] - player.x, dz = z - player.z, d = Math.hypot(dx, dz);
   const distance = Math.hypot(at[0] - player.x, at[1] - player.z);
   const facing = -Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz;
   if (!dwell(id, player, now, distance <= 2.5 && facing >= d * .82 && Math.abs(player.pitch) < .95, false)) return;
-  // Check the path to the interaction point once, after settling. If blocked,
+  // Check the path to the subject, after settling. If blocked,
   // the manual button stays available.
   if (now < (retry.get(id) || 0)) return;
   retry.set(id, now + 300);
-  const target = new Vector3(focus[0], item.focusY ?? camera.position.y - .25, focus[1]).sub(camera.position);
+  const target = new Vector3(focus[0], y, z).sub(camera.position);
   const blocked = firstHit(camera.position, target.clone().normalize(), Math.max(0, target.length() - .2), scene);
   if (!blocked && button.getClientRects().length) {
     dwell(id, player, now, true);
