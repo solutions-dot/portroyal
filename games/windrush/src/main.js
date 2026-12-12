@@ -1240,7 +1240,8 @@ function findNear() {
 }
 let GUIDE = null;
 function hint(now) {
-  const quiet = S.started && !busy && !openPanel() && !DIR.on && !lookRequest.pending,
+  const quiet = S.started && !busy && !openPanel() && !DIR.on,
+    marks = quiet && !lookRequest.pending,   /* while "Read the letter" waits, its own button is the only prompt: no talk marks or do button compete with it (bbd9557). The arrow and the joystick stay, so a player who walked away can find their way back. */
     h = story.tick(now, quiet);
   $("nudge").hidden = true;
   if (!GUIDE) GUIDE = createGuide({ scene, camera, ground: () => 0 });
@@ -1250,14 +1251,14 @@ function hint(now) {
   else GUIDE.hide(now);
   /* the Talk button is for things to do; a person you can talk to gets the gold talk button over their head */
   hintTick(quiet);
-  const act = quiet && near?.kind === "do";
+  const act = marks && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
   MARKS.tick(now / 1000, {
     people: world().people,
-    show: quiet,
+    show: marks,
     marked: (n) => !!story.marked(n.id),
-    near: quiet && near?.kind === "talk" ? near.n : null,
+    near: marks && near?.kind === "talk" ? near.n : null,
     px: S.x,
     pz: S.z,
   });

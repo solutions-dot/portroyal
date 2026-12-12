@@ -548,7 +548,7 @@ async function waits(st) {
     cue("end");
   }
 }
-const TC = createTalkCam({ cameraOf: () => camera });
+const TC = createTalkCam({ cameraOf: () => camera, drama: true });   /* drama: each line cut to its own set-up, a step to the side and a push in (engine/talk-cam.js COVERAGE); dropped by mistake on 11 December 2026 */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;

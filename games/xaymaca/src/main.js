@@ -941,7 +941,7 @@ function assistLook(dt, now) {
   const Q = world();
   if (!near || near.kind !== "do" || !S.started || busy || openPanel() || DIR.on) return LOOKASSIST.tick(S, null, dt, now);
   const lk = LOOKS[near.id], look = lk && (lk.view?.look || Q.lookViews?.[near.id]?.look);
-  LOOKASSIST.tick(S, { x: near.x, y: look ? look[1] : 0.5, z: near.z }, dt, now, { eye: GAME.eye });
+  LOOKASSIST.tick(S, look ? { x: look[0], y: look[1], z: look[2] } : { x: near.x, y: 0.5, z: near.z }, dt, now, { eye: GAME.eye });   /* turn toward the thing itself: near.x, near.z is where you stand, so on the ring it turned any way at all (12 December 2026) */
 }
 const TALK_R = 2.35;   /* how near you must be to talk: the talk button and a tap on a person (engine/tap.js) use the same reach */
 function findNear() {
@@ -974,7 +974,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"), act && world().lookViews?.[near.id]);
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");

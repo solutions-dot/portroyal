@@ -19,6 +19,26 @@ Sampled the opening view of all 21 required speaker interactions across six chap
 
 The stage 53 arrow pointed across the cotton tree, about eight metres from Phibba in the browser capture. Removing the fixed waypoint made the target match her live coordinates on retest. Action guidance now uses each button's actual radius. The valley Look faces out from the rock and the paper Look targets the top of the stone. All 14 focused guidance and framing tests passed.
 
+## Xaymaca
+
+Captured and inspected all 78 dialogue lines across the 20 conversations three times: landscape (640 by 360) from a normal talking distance of 2.2 m, landscape after walking right up to the speaker (1.0 m), and phone portrait (390 by 844). Every line was measured from the camera as drawn: the speaker's eyes sat 24 to 28% from the top (12 to 38% allowed), hands above the dialogue box, the head never cut, the camera at the speaker's eye height (1.36 to 1.53 m), 2.0 to 2.35 m away at a 52 to 54 degree lens. From 1.0 m the camera stepped back to 1.6 to 1.95 m and widened to 58 degrees. The night interpreter shots are the tightest because scenery behind limits the step back, but the head stays in frame. The words agree with who is shown in every line; on "You" lines the camera stays on the last speaker. After a talk the view eases back to its earlier pitch (checked frame by frame at step 25). All seven Looks were played with their animations: the cake flips, the cloth lifts off the zemi, the ships, the new ship and the round house read clearly, and the subject stays centred. Guidance was checked on all 31 steps with a need: the gold ring and the gold talk mark are on the needed person or thing on every step. The autoplayer played the whole game, steps 1 to 75, with no page error. This pass used stage jumps and direct talk calls with sound off. It is not a listening review, and film frames were not sampled in this pass.
+
+Confirmed and fixed:
+
+- Automatic Looks did not check that the player faced the thing. In the story-kit games a Look's `at` is where the player stands, so the facing test and the scenery check measured from the ring to the ring: standing on it passed whatever the view. In the game, every automatic Look fired about 4.5 seconds after the player stopped, whichever way they started. That was because Xaymaca's look assist turned the view toward the same stand spot, which from on the ring is any direction at all. Three changes:
+  - `engine/auto-look.js` now aims at the thing itself: `item.focus`, else the Look's own close-up (`view.look`), else the place's view (`Q.lookViews`, a new optional last argument that Xaymaca passes). Every game whose Looks carry a `view` gets this from the engine without a change. Pirates of Negril and The Shark Papers also frame some Looks from `Q.lookViews` and can pass the same argument later.
+  - Once the subject is the real thing, the scenery check met the subject's own mesh (the round house's wall, the sea under the new ship), and three Looks stopped firing. A mesh whose box holds the subject now counts as the thing looked at, not as something in front of it.
+  - Xaymaca's look assist turns toward the subject, not the stand spot.
+
+  Retested in the browser: facing the subject, all six automatic Looks fire within 0.7 to 2.8 seconds. Started facing away, the assist turns the view to within 12 degrees of the subject before the Look plays. "Turn the bread" stays a button press. `tests/framing.mjs` has two new tests; the facing one fails on the old code.
+- The sign close-up ("Read the sign about the Taino") cut off the panel's title. The view is raised to the panel's middle and widened from 36 to 40 degrees, and the title "THE LEGACY OF THE TAÍNO" and the headings now show.
+
+Seen, and decided or fixed afterwards:
+
+- Commit 975dc22 raised Xaymaca's eye height from 1.25 m to 1.58 m. The owner confirmed (12 December 2026) that a child's height makes no difference to the view; `docs/games/xaymaca.md` now says so.
+- Each automatic Look was tried once per page load, so after "start this chapter again" in the same page the Looks needed the button. Fixed in `engine/auto-look.js`: a Look whose objective has been gone more than 2 seconds is armed again.
+- The hawk's bell close-up says "You shake it". Stills taken while the camera glides in do not show the hop clearly; it should be watched in motion.
+
 ## Remaining review
 
 Tivoli remains partially reviewed. The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

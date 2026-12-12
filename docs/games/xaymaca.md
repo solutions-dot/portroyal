@@ -73,7 +73,7 @@ Bitter cassava root was grated, the poisonous juice squeezed out, and the meal b
 
 ## The child and the family (fictional)
 
-- **You**: a child of Maima, about ten, first person, at a child's eye height. Fictional.
+- **You**: a child of Maima, about ten, first person. Fictional. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.25 m until 11 December 2026).
 - **Grandmother**: makes casabe at the buren; remembers eclipses before. Fictional.
 - **Cousin**: about seventeen, a strong paddler. He goes with the canoes in July 1503. Fictional. **His fate is left open** (confirmed by the owner, 25 November 2026): the record names no paddler and records none coming home. The game ends with the family still watching the sea.
 - **The cacique of Maima**: real (the village had one), but no source names him. He has a few everyday words, flagged.
