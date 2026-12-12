@@ -60,14 +60,19 @@ function loweredArms(body, model) {
 }
 
 const sections = 40, gap = 1, lowerRows = 7, upperRows = 14;
-const bearings = Array.from({ length: sections + 1 }, (_, i) => {
-  const a = gap / 2 + (2 * Math.PI - gap) * i / sections;
+// The front opening, in radians. It is narrower low down, so the cloth's front edges
+// fall in front of the hands resting on the thighs, and opens to its full width at
+// the shoulder seam and above.
+const HEM_GAP = .62, gapAt = i => i >= lowerRows - 1 ? gap : HEM_GAP + (gap - HEM_GAP) * Math.max(0, i - 2) / (lowerRows - 3);
+const bearingRow = g => Array.from({ length: sections + 1 }, (_, i) => {
+  const a = g / 2 + (2 * Math.PI - g) * i / sections;
   return {
     x: Math.sin(a), z: Math.cos(a),
     fold: .07 * Math.sin(9 * a + .7) + .025 * Math.sin(17 * a),
     hem: -.06 * Math.sin(6 * a) - .10 * (1 - Math.min(1, Math.abs(a - Math.PI) / 2.2))
   };
 });
+const bearings = bearingRow(gap), rowBearings = Array.from({ length: lowerRows }, (_, i) => bearingRow(gapAt(i)));
 
 // Retain the outside of each moving part at each height. Hands, cuffs and skirt
 // hems can move independently even when they start in the same place.
@@ -242,7 +247,7 @@ export function drapeBlanket(body, color, model) {
         bounds[d] = bound - (c.x - N.x) * planes[d].x - (c.z - N.z) * planes[d].z;
       }
       for (let j = 0; j <= sections; j++) {
-        const b = bearings[j];
+        const b = (r ? rowBearings[i] : bearings)[j];
         let x, z;
         if (r) {
           const wave = 1 + fall * b.fold;

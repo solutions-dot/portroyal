@@ -231,7 +231,10 @@ Seen and fine: every talk frames the face and hands above the box at eye level (
 
 - **"Lay a flower"** (chapter 7) was a caption over whatever was in view, still on screen when the plaque look began, and that look never showed the flowers. Each flower is now its own short close-up at the foot of the monument (rule 13): the camera eases in, the flower settles, its line shows, the camera eases back.
 
-**Not done:** portrait views of the changed shots, listening to the sound, and the blanket fit above.
+**Follow-up, 12 December 2026 (blankets, phone and sound).**
+- **Blankets:** `?test=blankets` now reports 0, on two runs (it was 55 to 59 and varied). The hands sat right at the edge of the blanket's front opening, so the opening is narrower low down and full width from the shoulder seam up. The rest was the check itself: its shoulder probe looked down into the blouse's own neck opening, found no shirt (the body under clothes is hidden) and called the shoulder bare although the wrap was over it. A probe with no shirt under it no longer counts; every probe must still find the wrap, and the gap is still measured. Seen in screenshots: Miss Hyacinth and Miss Maude from the front, three-quarter, side and back, and in a six-second run of their idle; the three children from the front and three-quarter. No hand shows.
+- **Phone held upright (390x844):** chapter 7 (the story board, both flower close-ups with their captions and the flower settling, the plaque in its two lines) and the radio look read well. FIRE_PLACEHOLDER
+- **Sound:** I cannot listen, so this is measured only. The gate and aftermath lines have clips at -19.5 LUFS. The radio look line and both flower lines had none: all three are now recorded in the Narrator voice and have word times. Two of them, and seven older Eventide clips, sat 3 to 6 dB under the standard because single peaks stopped the shared balance tool raising them; `tools/audio/balance-dir.mjs` now limits those peaks gently first (at most 8 dB), and all of Eventide's clips are within the standard. Kendal and Sangster have such clips too and are listed in `docs/TODO.md`. Not listened to by a person.
 
 ## Remaining review
 

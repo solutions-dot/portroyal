@@ -1,6 +1,6 @@
 /* The standard level for every spoken clip in every game (owner, 27 November 2026: "this must be a standard").
    node tools/audio/balance-dir.mjs [game ...] [--target -19] [--write]
-   Every mp3 in games/<game>/site/voices is brought to -19 LUFS with a -2 dB true-peak ceiling (a clip already within 0.8 dB is left alone).
+   Every mp3 in games/<game>/site/voices is brought to -19 LUFS with a -2 dB true-peak ceiling (a clip already within 0.8 dB is left alone; a clip held down by its own peaks is limited first, see below).
    A clip that is very quiet (below -27 LUFS, a PC-microphone recording) also gets a 90 Hz high-pass, light hiss reduction and gentle compression first.
    Run it after recording any new clips, then run it again with no --write: it must report 0 to change. Docs: docs/AUDIO.md, "Level balance". */
 import { readdirSync, renameSync, readFileSync } from "node:fs";
@@ -22,9 +22,14 @@ for (const g of games) {
     const T = T0 + (trimOf[f] || 0);
     const p = d + f, meas = integrated(p); if (meas === null) continue; const I = meas.I;
     /* within 0.8 dB, or as loud as the -2 dB peak ceiling allows (a peaky clip cannot go higher): leave it */
-    if (Math.abs(I - T) <= 0.8 || (I < T && meas.peak >= -2.6)) { kept++; continue; }
+    /* A clip more than 2 dB short whose single peaks already touch the ceiling (12 December 2026: 9 Eventide, 13 Kendal and 32 Sangster clips
+       sat 2 to 6 dB quieter than the lines around them) has those peaks held down by a gentle limiter first, at most 8 dB, so it can reach the
+       standard. Within 2 dB, a peaky clip is still left alone. */
+    const peaky = I < T && meas.peak >= -2.6, lift = T - I;
+    if (Math.abs(I - T) <= 0.8 || (peaky && (lift <= 2 || lift > 8))) { kept++; continue; }
     gc++; changed++; if (!write) continue;
-    const pre = I < -27 ? CLEAN + "," : "";
+    const limit = peaky ? `alimiter=limit=${Math.pow(10, (-2.5 - lift) / 20).toFixed(3)}:attack=2:release=60:level=disabled,` : "";
+    const pre = (I < -27 ? CLEAN + "," : "") + limit;
     const m1 = run(["-i", p, "-af", `${pre}loudnorm=I=${T}:TP=-2:LRA=7:print_format=json`, "-f", "null", "-"]).stderr, j = m1.slice(m1.lastIndexOf("{"));
     let s; try { s = JSON.parse(j); } catch { console.log("measure failed", g, f); continue; }
     const out = p + ".tmp.mp3", ln = `loudnorm=I=${T}:TP=-2:LRA=7:measured_I=${s.input_i}:measured_TP=${s.input_tp}:measured_LRA=${s.input_lra}:measured_thresh=${s.input_thresh}:offset=${s.target_offset}:linear=true`;

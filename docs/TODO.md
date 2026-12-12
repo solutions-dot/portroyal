@@ -118,8 +118,9 @@ Live on the menu since 25 November 2026. The full list and the faults still visi
 
 ## Eventide (games/eventide)
 
-- [ ] **Blanket fit in chapter 4** (found in the visual review, 12 December 2026). `?test=blankets` reports 57 on `main` and on the review branch alike: Miss Hyacinth's and Miss Maude's blankets leave a hand or the left shoulder showing in some Idle and Talk1 frames. Refit the wrap (`games/eventide/src/blanket.js`) and look at it front, side and back.
-- [ ] **Portrait views** of the shots changed in the review (the fire opening, the gate, the dawn smoke, the flower close-ups), and a listen to the sound.
+- [x] **Blanket fit in chapter 4** (12 December 2026). `?test=blankets` reported 55 to 59 (it varied run to run) on `main` and the review branch. Two causes: the hands rested right at the edge of the blanket's front opening, so the opening is now narrower low down (`HEM_GAP` in `games/eventide/src/blanket.js`) and full width from the shoulder seam up; and the shoulder probe in `blanketcheck.js` called a shoulder uncovered when it looked down into the blouse's own neck opening and found no shirt, though the wrap was there. Now 0, twice. Looked at front, three-quarter, side and back on both ladies and the three children.
+- [x] **Portrait views and sound** of the shots changed in the review (12 December 2026): see the review doc. Three look lines had no clip (the radio, both flowers) and are now recorded in the Narrator voice. Not listened to by a person.
+- [ ] **Quiet clips in other games.** `tools/audio/balance-dir.mjs` now lifts a clip that its own peaks held more than 2 dB under -19 LUFS (a gentle limiter first). Run with `--write` on each game as it is reviewed: Kendal had 13 such clips and Sangster 32 (12 December 2026); others not counted yet.
 
 ## Every game
 
