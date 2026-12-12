@@ -10,6 +10,7 @@
      FV.say(path)                                   a character's recorded line (e.g. 'voices/gran-01.mp3') on the same voice channel, so it never overlaps a caption
      FV.play(stem, elapsed) / FV.preloadClip(stem) / FV.preloadLine(file) / FV.stopVoice() / FV.stopScore()   single clips and channels, for an ending or a dialogue
      FV.stop()                                      on pause, skip, stop, mute or leaving the page (stops the voice and the score)
+     FV.shield(fn)                                  run fn with outside stopVoice() calls ignored (engine/cine.js: a chapter's setup, so it cannot cut the title)
      FV.active()                                    a clip is speaking now
      FV.playing() / FV.level()                      the clip speaking now and how far in ({ file, t, dur }), and its loudness: for the speaker's face (engine/face.js)
 
@@ -59,6 +60,7 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     try { c && c.source && c.source.stop(); } catch (e) { /* already stopped */ }
   }
   const stop = stopVoice;
+  let shielded = 0;
   /* how loud the voice is right now, 0 to 1 (docs/TALKING_FACES.md: the speaker's mouth opens with it). One analyser on the voice channel; the score is not
      fed to it, so music never moves a mouth. 0 when nothing is speaking or the audio is blocked. */
   let analyser = null, buf = null;
@@ -128,7 +130,8 @@ export function createFilmVoice({ dir = './voices/', prefix = 'narrator-', score
     play(stem, elapsed = () => 0) { play(stem, elapsed); duck(); },   // a named clip at once (e.g. an ending), on the voice channel
     preloadClip(stem) { if (AU.ctx) load(stem); },
     preloadLine(file) { if (AU.ctx) load('./' + file, true, true); },   /* ahead of need, at low priority, so the clip a line needs now is never queued behind the rest */
-    stopVoice,
+    stopVoice: () => { if (!shielded) stopVoice(); },   /* while shield(fn) runs, an outside stopVoice() does nothing (a chapter's setup must not cut its own title) */
+    shield(fn) { shielded++; try { return fn(); } finally { shielded--; } },
     stopScore,
     stop() { stopVoice(); stopScore(); },
     active: busy,   /* speaking, or in the pause after a clip */
