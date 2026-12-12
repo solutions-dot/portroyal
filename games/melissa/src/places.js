@@ -390,7 +390,7 @@ function village({ id, year, phase }) {
     extras.push(...walkers(folk(6, 61, [-10, 4.2, 40, 6.2], { kids: 0.25 }), 9, [-8, 3.9, 40, 6.4], 0.55, 6));
   }
   const env = after ? ENV.after : today ? ENV.day : y88 ? ENV.calm : ENV.calm;
-  return { id, keepOut: bushKeep, group: g, tarpHome: g.userData.tarpHome, homeLamp: g.userData.homeLamp, walls, bounds: { x0: -46, x1: 51, z0: -12.6, z1: 12.4 }, start: { x: !after ? -35 : 36, z: 0.4, yaw: -PI / 2 }, people, extras, env, eye: 1.32,
+  return { id, keepOut: bushKeep, group: g, tarpHome: g.userData.tarpHome, homeLamp: g.userData.homeLamp, walls, bounds: { x0: -46, x1: 51, z0: -12.6, z1: 12.4 }, start: { x: !after ? -35 : 36, z: 0.4, yaw: -PI / 2 }, people, extras, env, eye: 1.58,
     spots: { standpipe: [SPOT.standpipe[0], SPOT.standpipe[1] - 1.1], shop: [SPOT.shop[0], SPOT.shop[1] - 3.2], boards: [-26, -3.7], bag: [-22.7, -3.6], ladder: [SPOT.raymond[0] - 1.3, SPOT.raymond[1] + 3.6], washing: [-20, -7.6], home: [-26, -3.4], hyacinth: [-4.2, 2.4], clifford: [SPOT.raymond[0], -3.6], church: [44, -3.8], radio: [34, -2.35], wire: [-4, -2.0], tree: [-12, 5.0], tarp: [-26, -3.6], truck: [21.5, -0.45], plan: [36, 2.2], canoe: [10, 10.4] },
     titleView: { x: -33, y: 1.5, z: 3, pitch: 0.02, yaw: -PI / 2 + 0.15 }, tick: () => {} };
 }
@@ -424,7 +424,7 @@ export function buildRoom88(year = 88) {
   const inside = [[-2.4, 0.5, 0.6, 'dad'], [0, 0.3, 0.8, 'mama']];
   if (year === 51) people.push(person('papaR51', 'papa51', 'Papa', -1.7, 1.1, PI * 0.5, { h: 1.8 }), person('mamaR51', 'mama51', 'Mama', -0.8, 0.1, -0.5, { h: 1.7 }), person('ivyR51', 'ivy51', 'Miss Ivy', 2.2, 0.9, -1.2, { h: 1.6 }));
   else people.push(person('dadR', 'dad88', 'Dad', -1.7, 1.1, PI * 0.5, { h: 1.85 }), person('mamaR', 'mama88', 'Mama', -0.8, 0.1, -0.5, { h: 1.75 }), person('delroyR', 'delroy88', 'Delroy', -1.3, -1.3, 0.6, { h: 1.2 }), person('cliffordR', 'clifford88', 'Mass Clifford', 2.2, 0.9, -1.2, { h: 1.75 }));
-  return { id: year === 51 ? 'room51' : 'room88', group: g, walls, bounds: { x0: -W / 2 + 0.4, x1: W / 2 - 0.4, z0: -D / 2 + 0.4, z1: D / 2 - 0.1 }, start: { x: 0, z: D / 2 - 0.5, yaw: 0.0 }, people, extras, env: ENV.room, eye: 1.2,
+  return { id: year === 51 ? 'room51' : 'room88', group: g, walls, bounds: { x0: -W / 2 + 0.4, x1: W / 2 - 0.4, z0: -D / 2 + 0.4, z1: D / 2 - 0.1 }, start: { x: 0, z: D / 2 - 0.5, yaw: 0.0 }, people, extras, env: ENV.room, eye: 1.58,
     spots: { door: [0, D / 2 - 0.4], radio: [1.0, 0.5], lamp: [1.3, 0.3], window: [-1.2, -D / 2 + 0.8] }, lampLight: lampL, titleView: null, tick: () => {} };
 }
 
@@ -497,7 +497,7 @@ export function buildHall() {
   const crowd = folk(26, 77, [0, 0, 1, 1], { anims: ['SitIdle', 'SitTalk'], kids: 0, elders: 0.28 }); let ci = 0;
   for (let i = 0; i < seats.length && ci < crowd.length; i++) { if (seats[i].taken || i % 4 === 1) continue; const e = crowd[ci++]; Object.assign(e, { x: seats[i].x, z: seats[i].z, ry: PI / 2, anim: ['SitIdle', 'SitTalk'][i % 2], seated: true, seat, props: undefined }); extras.push(e); }
   const st = folk(6, 78, [-4.2, -0.9, 3.4, 0.9], { anims: ['Idle', 'Talk1', 'Talk2'], kids: 0.35 }); extras.push(...st);
-  return { id: 'hall', group: g, walls, bounds: { x0: -W / 2 + 0.5, x1: W / 2 - 2.6, z0: -D / 2 + 0.5, z1: D / 2 - 0.5 }, start: { x: -6.2, z: 0.2, yaw: -PI / 2 }, people, extras, env: ENV.room, eye: 1.32, lights,
+  return { id: 'hall', group: g, walls, bounds: { x0: -W / 2 + 0.5, x1: W / 2 - 2.6, z0: -D / 2 + 0.5, z1: D / 2 - 0.5 }, start: { x: -6.2, z: 0.2, yaw: -PI / 2 }, people, extras, env: ENV.room, eye: 1.58, lights,
     spots: { table: [tableX, tableZ + .85], blankets: [-4.6, 0.3], drum: [3.4, -1.0], seat: [-0.8, 1.0], door: [-W / 2 + 1.0, 0], window: [4.6, D / 2 - 0.8] }, roofG: roof, titleView: null, tick: () => {} };
 }
 

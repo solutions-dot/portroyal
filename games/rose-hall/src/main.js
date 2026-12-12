@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
@@ -23,7 +24,7 @@ import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
 import { spreadArms, grip } from "../../../engine/grip.js";
 import { createAmbient } from "../../../engine/ambient.js";
-import { stop as stopFollow, tick as followTick, goTo } from "../../../engine/follow.js";
+import { stop as stopFollow, tick as followTick, guidedSpeed, goTo } from "../../../engine/follow.js";
 import { createStory, createCarry, needList } from "../../../engine/story.js";
 import { createGuide } from "../../../engine/guide.js";   /* the gold arrow on the ground that shows the way (every game) */
 import { slideWalls, walkRoute } from "../../../engine/placement.js";
@@ -549,7 +550,7 @@ async function waits(st) {
     cue("end");
   }
 }
-const TC = createTalkCam();   /* engine/talk-cam.js: the view eases to the person talking and keeps their head clear of the dialogue box (a child standing close sat behind it: owner, 29 November 2026) */
+const TC = createTalkCam({ cameraOf: () => camera });
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -598,7 +599,7 @@ const LOOK_SFX = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
    level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
@@ -838,7 +839,7 @@ function move(dt) {
     rt /= length;
   }
   if (length > 0.04) {
-    const speed = keys.has("shift") ? 3.6 : 2.6,
+    const speed = guidedSpeed(Q.people, S, -Math.sin(S.yaw) * fw + Math.cos(S.yaw) * rt, -Math.cos(S.yaw) * fw - Math.sin(S.yaw) * rt, keys.has("shift") ? 3.6 : 2.6),
       p = slideWalls([S.x, S.z], [S.x + (-Math.sin(S.yaw) * fw + Math.cos(S.yaw) * rt) * speed * dt, S.z + (-Math.cos(S.yaw) * fw - Math.sin(S.yaw) * rt) * speed * dt], Q.walls, 0.23);
     if (![...Q.people, ...Q.extras].some((n) => n.m.visible && Math.hypot(n.x - p[0], n.z - p[1]) < 0.45)) {
       S.x = Math.max(Q.bounds.x0 + 0.25, Math.min(Q.bounds.x1 - 0.25, p[0]));
@@ -950,6 +951,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");

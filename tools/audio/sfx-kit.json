@@ -2177,14 +2177,14 @@
       ]
     },
     "hens": {
-      "vol": 0.7,
+      "vol": 0.35,
       "v": [
         {
           "p": "p_redlibraryanim",
           "f": "R01-72-Large%20Group%20of%20Hens%20and%20Chicks.flac",
           "ss": 0.4,
-          "t": 6,
-          "fo": 0.4
+          "t": 4.2,
+          "fo": 0.8
         }
       ]
     },

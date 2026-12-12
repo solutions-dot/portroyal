@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -18,7 +19,7 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/melissa/src/main.js: Melissa 2025, The Wind and the Morning After.
@@ -92,7 +93,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun and ambient light */
 
 /* ---------- state and controls ---------- */
 const state = { x: 0, z: 0, yaw: 0, pitch: 0, started: false };
-let EYE = 1.32; const FX = { shake: 0, roll: 0, bob: 0, tilt: 0 };   /* EYE: a child's eye height; FX: camera shake and sway */
+let EYE = 1.58; const FX = { shake: 0, roll: 0, bob: 0, tilt: 0 };   /* EYE: standing eye height; FX: camera shake and sway */
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const STORM = makeStorm(scene, camera, { count: isTouch ? 900 : 1700, leaves: isTouch ? 140 : 260 });   /* rain, blown leaves and flying zinc (storm.js) */
 const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, hallSpeaker = null, near = null;
@@ -218,7 +219,7 @@ function enterPlace(id, { keepPos = false, env } = {}) {
   for (const k of Object.keys(PL)) { const Q = PL[k]; Q.group.visible = k === id; for (const n of Q.npcs) { if (n.mark) n.mark.visible = false; n.m.visible = k === id && !n.hidden; } }
   setEnv(env || P.env); near = null; STORM.clear(); STORM.mask(0, 0, 1e5); P.group.rotation.set(0, 0, 0);
   if (!keepPos) { state.x = P.start.x; state.z = P.start.z; state.yaw = P.start.yaw; state.pitch = 0; }
-  EYE = P.eye || 1.32; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false;
+  EYE = P.eye || 1.58; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false;
 }
 const birds = makeBirds(scene, 7);
 function clampPos(x, z) {
@@ -327,7 +328,7 @@ const LOOK_SFX = {
   plan: () => [0.6, 1.4, 2.2, 3.0, 3.8].forEach((d) => tone(660, 660, 0.25, 'sine', 0.02, 0, d)),
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
-const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ scene, level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -1108,7 +1109,7 @@ function nudgeTick(now) {
   const tgt = quiet ? nudgeTarget() : null;
   if (!NUDGE.on && quiet && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) >= 2.2 && now - NUDGE.since >= 2500) { NUDGE.on = true; showGoal(); const g = $('goal'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
   if (NUDGE.on && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) < 2.2) NUDGE.on = false; /* Hide while the player is close enough to interact. */
-  el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, eye: () => 1.32 - (sitting ? 0.35 : 0) });
+  el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, eye: () => EYE - (sitting ? 0.35 : 0) });
   if (!NUDGE.on || !tgt) { GUIDE.hide(now); return; }
   GUIDE.point(now, { x: tgt[0], z: tgt[1] });   /* a gold arrow on the ground points the way, a gold ring marks the place */
 }
@@ -1174,6 +1175,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   heldMeal.visible = cur === 'after' && stage === 61 && !!ctr.plate && !ctr.foodDone && !frozen && !busy;
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
+  autoLook(state, camera, scene, $('talk'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
   WET.v += (WET.want - WET.v) * Math.min(1, dt * (WET.want > WET.v ? 0.25 : 0.05)); if (Math.abs(WET.v - WET.drawn) > 0.02 || (WET.v < 0.01 && WET.drawn > 0)) { WET.drawn = WET.v < 0.01 ? 0 : WET.v; wetGround(scene, WET.drawn); }   /* it soaks in over a few seconds and dries slowly */

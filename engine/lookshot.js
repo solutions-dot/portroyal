@@ -1,3 +1,5 @@
+import { cancelConversation } from './composition.js';
+import { firstHit } from './lens-check.js';
 /* engine/lookshot.js: looking at something is a close-up action (owner rule 13, 22 November 2026: "It must feel like a cinematic story / story
    book"). Before this, a goal that sent the player to look at a thing flipped it to its changed state and covered the screen with a card a
    moment later: the view never moved and nothing happened. The pattern is Nanny Town's lookOut(): input is held, the letterbox bars come in,
@@ -80,13 +82,19 @@ function scope(on) {
   scopeEl.style.opacity = on ? "1" : "0";
 }
 const BREATH = 0.5;   /* seconds of quiet after a spoken look line, on top of the voice channel's own 0.6 s pause (engine/filmvoice.js PAUSE) */
-export function createLookShot({ camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
+export function createLookShot({ scene, camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
   const L = { on: false, paused: false };
   let S = null;
   const aim = (p, look) => {
     const m = new THREE.Matrix4().lookAt(p, look, new THREE.Vector3(0, 1, 0));
     return new THREE.Quaternion().setFromRotationMatrix(m);
   };
+  // Cut across an obstructed transition instead of gliding through scenery.
+  function obstructed(a, b) {
+    if (!scene) return false;
+    const v = b.clone().sub(a), length = v.length();
+    return length > .15 && !!firstHit(a, v.normalize(), length - .08, scene);
+  }
   const ctlOf = (c) => (c && (c.play ? c : c.userData && c.userData.anim)) || null;
   const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { c.hold?.(true); (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
   const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) { c.k.rest(); c.hold?.(false); } c.done = false; c.k = null; } };
@@ -109,10 +117,11 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
         o, t: 0, at: 0, phase: "in", resolve,
         p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: fov(),
         p, push, q: aim(p, look), qPush: aim(push, look), f1: o.view.fov || 40,
-        inT: reduced ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
+        inT: reduced || obstructed(camera.position, F?.p || p) ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
         F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: o.view.fov || 40 },
         c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };
+      if (F) F.cut ||= obstructed(F.p, p);
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
       L.on = true;
       /* the skip X, as on every cinematic (owner, 29 November 2026: the Look action "should also use the X to close with a pop up showing what it was
@@ -133,7 +142,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
       bars(false);
       say("");
       scope(false);
-      Object.assign(S, { phase: "out", t: 0, resolve, p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: camera.fov, outT: reduced ? 0.01 : S.o.ease ?? 0.8 });
+      Object.assign(S, { phase: "out", t: 0, resolve, p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: camera.fov, outT: reduced || obstructed(camera.position, home().pos) ? 0.01 : S.o.ease ?? 0.8 });
     });
   /* the X: the look ends at once. The thing finishes its change, the line stops, and, only because it was skipped, the game's What happened card
      shows the look's lines (read(lines, done): the game's own card through engine/scene-warning.js readWhatHappened). When it is closed the look
@@ -164,6 +173,7 @@ export function createLookShot({ camera, fov, setFov, read = null, bars = () => 
     s.resolve?.();
   };
   L.tick = (dt) => {
+    if (L.on) cancelConversation(camera);
     if (!S) return false;
     if (!L.paused) S.t += Math.min(dt, 0.1);
     const s = S;

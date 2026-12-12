@@ -2,7 +2,7 @@
    review of PR 213: Iris's path with the player still at (-0.5, -0.7) made her jump 1.8 m in one frame) */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lead, tick } from '../engine/follow.js';
+import { lead, tick, guidedSpeed, goTo } from '../engine/follow.js';
 
 test('a leader goes round a player who stands on the path, without jumping', () => {
   const path = [[-3.7, -0.4], [-1.5, -0.7], [0.45, -0.7], [2.35, -0.7], [2.55, 0.6], [2.5, 3.6], [2.5, 6.6]];
@@ -19,4 +19,40 @@ test('a leader goes round a player who stands on the path, without jumping', () 
   assert.ok(passed, 'the leader got past the player (x ' + n.x.toFixed(2) + ')');
   assert.ok(maxStep < 0.12, 'largest step in one frame ' + maxStep.toFixed(3) + ' m');
   assert.ok(minGap > 0.8, 'closest to the player ' + minGap.toFixed(2) + ' m');
+});
+
+for (const fps of [20, 60, 144]) test('sprinting behind a walking guide, stopping and resuming at ' + fps + ' fps', () => {
+  const n = { x: 2, z: 0, m: { position: {}, rotation: { y: 0 }, scale: { y: 1 }, userData: {} } };
+  lead(n, [[0, 0], [30, 0]], { side: 0, run: false, keepAhead: true, maxSpeed: 1.05, ahead: 2.1 });
+  const p = { x: 0, z: 0 };
+  for (let i = 0; i < fps * 20; i++) {
+    if (i < fps * 5 || i > fps * 8) p.x += guidedSpeed([n], p, 1, 0, 3.6) / fps;
+    tick(n, 1 / fps, { px: p.x, pz: 0 });
+    assert.ok(n.x - p.x > 1.3);
+  }
+  assert.ok(p.x > 15);
+  assert.equal(guidedSpeed([n], p, -1, 0, 3.6), 3.6);
+  assert.equal(guidedSpeed([n], p, 0, 1, 3.6), 3.6);
+});
+
+test('a guide waits when the player backtracks and releases pace at the story stop', () => {
+  const n = { x: 6, z: 0, m: { position: {}, rotation: { y: 0 }, scale: { y: 1 }, userData: {} } };
+  lead(n, [[0, 0], [30, 0]], { side: 0, max: 8 });
+  for (let i = 0; i < 120; i++) tick(n, 1 / 60, { px: 0, pz: 0 });
+  assert.equal(n.x, 6);
+  for (let i = 0; i < 180; i++) tick(n, 1 / 60, { px: 5, pz: 0 });
+  assert.equal(guidedSpeed([n], { x: 7, z: 0 }, 1, 0, 3.6), 3.6);
+});
+
+test('a room guide leaving a close conversation continues to the next room', () => {
+  const n = { x: .85, z: 0, m: { position: {}, rotation: { y: 0 }, scale: { y: 1 }, userData: {} } };
+  goTo(n, 8, 0, { guide: true, speed: 1.25 });
+  const p = { x: 0, z: 0 };
+  for (let i = 0; i < 450 && n.fol; i++) {
+    p.x += guidedSpeed([n], p, 1, 0, 3.6) / 60;
+    tick(n, 1 / 60, { px: p.x, pz: 0 });
+    assert.ok(n.x > p.x + .8);
+  }
+  assert.equal(n.x, 8);
+  assert.equal(n.fol, null);
 });

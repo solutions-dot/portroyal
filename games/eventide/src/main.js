@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -24,7 +25,7 @@ import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { runQuiz, quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { createGuide } from '../../../engine/guide.js';   /* the gold arrow on the ground that shows the way (every game) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
@@ -36,7 +37,7 @@ import { bedLoop, AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, s
 import { collapse } from '../../../engine/collapse.js';   /* the ward falls in pieces, as Port Royal's houses do (engine/collapse.js) */
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
 import { slideWalls, walkRoute, segmentHitsWall } from '../../../engine/placement.js';
-import { lead, stop as stopFollow, tick as followTick, isLeading, watch as followWatch, drive } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
+import { lead, guidedSpeed, stop as stopFollow, tick as followTick, isLeading, watch as followWatch, drive } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { grip, gripTick, spreadArms } from '../../../engine/grip.js';
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
@@ -96,7 +97,7 @@ function setEnv(e) {
 
 /* ---------- state and controls ---------- */
 const state = { x: 0, z: 0, yaw: 0, pitch: 0, started: false };
-const EYE = 1.32, EYE_ADULT = 1.6;   /* a child's eye height; in the last chapter you are grown */
+const EYE = 1.58, EYE_ADULT = 1.6;   /* standing eye height; in the last chapter you are grown */
 const FX = { shake: 0 };
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, near = null;
@@ -381,7 +382,7 @@ const LOOK_SFX = {
   board: () => [0.4, 1.0, 1.6, 2.2, 2.8, 3.4].forEach((d, i) => { if (!sfx('bell_small', { vol: 0.7, delay: d, pick: i % 2 })) tone(620, 620, 0.25, 'sine', 0.018, 0, d); }),   /* a small bell as each date lights */
   plaque: () => { noiseHit(1200, 0.5, 1.4, 0.03, 0.3, 0.2); for (let i = 0; i < 3; i++) chirp(); },
 };
-const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ scene, level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => { const P = PL[cur]; return { x: state.x, y: (P ? P.groundAt(state.x, state.z) : 0) + EYE_NOW, z: state.z, yaw: state.yaw, pitch: state.pitch }; } });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -746,7 +747,7 @@ function update(dt, now) {
     if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1; const len = Math.hypot(f, r);
     if (len > 0.05) {
       const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw), dx = (fx * f - fz * r) / len, dz = (fz * f + fx * r) / len;
-      const hurry = keys.has('shift'), sp = (hurry ? 3.6 : guidePace(gran, dx, dz)) * Math.min(1, len);
+      const hurry = keys.has('shift'), sp = guidedSpeed([gran], state, dx, dz, hurry ? 3.6 : 2.3) * Math.min(1, len);
       [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt);
       stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(P.groundAt(state.x, state.z) > 0.3 ? 'wood' : FOOT[cur]); }
     }
@@ -756,6 +757,7 @@ function update(dt, now) {
   for (const n of SC.people) if (!n.kid && n.m.visible && !n.walking) { const d = Math.hypot(state.x - n.x, state.z - n.z); if ((d < 3.4 && !DIR.on) || talkWith === n) { const want = Math.atan2(state.x - n.x, state.z - n.z); let e = want - n.m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); n.m.rotation.y += e * Math.min(1, dt * 4); } }
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of SC.people) { if (n.kid || !n.m.visible) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); if (d < b) { b = d; near = n; } } for (const a of SC.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
+  autoLook(state, camera, scene, $('talk'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
   if (SC.life) SC.life.tick(dt, { px: state.x, pz: state.z, story: SC.people.filter((n) => n.m.visible), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } });   /* the crowd: engine/ambient.js moves, animates and grounds the people it owns */
   for (const n of SC.npcs) if (n.m.visible && n.ctl && !n.amb) {
     n.ctl.mx.update(dt);
@@ -781,13 +783,6 @@ function walkTick(n, dt) {
 /* Gran leads from the bus stop, across the road and through the gate. */
 const GRAN_PATH = [[-25.2, 4.7], [-22.6, 3.1], [-17, 1.6], [-8.5, .5], [-4, -.3], [.05, -1.5], [.05, -7], [.05, -9]];
 const GRAN_LEAD = { ahead: 2.1, side: 0, space: .95, wait: 3.2, resume: 2.5, maxSpeed: 1.05, run: false, wave: false, keepAhead: true };
-function guidePace(gran, dx, dz) {
-  if (isLeading(gran) && gran.fol.s < gran.fol.len - .1) {
-    const x = gran.x - state.x, z = gran.z - state.z, gap = Math.hypot(x, z);
-    if (gap < 2.45 && dx * x + dz * z > gap * .65) return GRAN_LEAD.maxSpeed * Math.sqrt(gran.m.scale.y) * .9;
-  }
-  return 2.3;
-}
 const inWallR = (W, x, z, r) => W.some((w) => x > w[0] - r && x < w[2] + r && z > w[1] - r && z < w[3] + r);
 function followWorld() { const P = PL[cur], b = P.bounds, W = wallsNow(); return { px: state.x, pz: state.z, blocked: (x, z, r = 0.22) => x < b.x0 + r || x > b.x1 - r || z < b.z0 + r || z > b.z1 - r || inWallR(W, x, z, r * 0.8), walls: W, bounds: b, others: SC.npcs.filter((o) => o.m && o.m.visible), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw },
   place: (n) => { n.ground = P.groundAt(n.x, n.z); n.m.position.x = n.x; n.m.position.z = n.z; n.m.userData.ground = n.ground; } }; }   /* height is left to groundFeet, which plants the feet */

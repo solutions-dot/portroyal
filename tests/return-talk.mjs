@@ -17,9 +17,9 @@ test('a single talk with someone met earlier in the chapter is a return; a new p
 
 test('they walk up to you, or talk at once when close or when the game cannot walk them', () => {
   let said = 0, sent = null;
-  comeOver({ x: 1, z: 0 }, { px: 0, pz: 0, goTo: () => { sent = 1; }, talk: () => said++ }); assert.equal(said, 1, 'close: talks at once');
+  comeOver({ x: 1.8, z: 0 }, { px: 0, pz: 0, goTo: () => { sent = 1; }, talk: () => said++ }); assert.equal(said, 1, 'close: talks at once');
   comeOver({ x: 10, z: 0 }, { px: 0, pz: 0, goTo: (n, x, z, o) => { sent = [x, z]; o.done(); }, talk: () => said++ });
-  assert.deepEqual(sent, [1.5, 0], 'stops a step away'); assert.equal(said, 2, 'talks when they arrive');
+  assert.ok(Math.abs(sent[0] - 1.8) < 1e-6 && sent[1] === 0, 'stops a step away'); assert.equal(said, 2, 'talks when they arrive');
   comeOver({ x: 10, z: 0 }, { px: 0, pz: 0, talk: () => said++ }); assert.equal(said, 3, 'no goTo: talks from there');
 });
 

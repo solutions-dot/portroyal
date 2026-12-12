@@ -32,7 +32,7 @@ function solids(scene) {
   const list = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh) list.push(o); });
   _cache.set(scene, { n, list }); return list;
 }
-function firstHit(from, dir, far, scene) {
+export function firstHit(from, dir, far, scene) {
   ray.set(from, dir); ray.far = far; ray.near = 0.02;
   const near = [];
   for (const o of solids(scene)) {

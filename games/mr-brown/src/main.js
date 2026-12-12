@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
@@ -138,7 +139,7 @@ const state = { x: Y.spots.start[0], z: Y.spots.start[1], yaw: 0, pitch: 0, star
 const TITLE = { on: false, p: [18.2, 1.4, 3.0], look: [16.3, 1.25, -0.4] };
 if (DEV) { const tv = new URLSearchParams(location.search).get('titleview'); if (tv) { const a = tv.split(',').map(Number); TITLE.p = a.slice(0, 3); TITLE.look = a.slice(3, 6); } }   /* dev only: ?titleview=px,py,pz,lx,ly,lz looks at the title scene (the road, the coffin, the crows, the car) from anywhere */
 const keys = new Set(); let busy = false, nearP = null;
-const TC = createTalkCam();   /* the view frames the speaker's chest and dips to their eyes, then eases back (engine/talk-cam.js, rule 19) */
+const TC = createTalkCam({ cameraOf: () => camera });
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
   useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (nearP) { startTalk(nearP); return; } if (!$('act').hidden) { $('act').click(); return; } } return false; });
@@ -234,7 +235,7 @@ const OWN = {
   doorsopen: () => { for (let i = 0; i < 8; i++) sfx('door_open', { pan: i % 2 ? 0.45 : -0.45, vol: 0.9 - i * 0.05, delay: 1.6 + i * 0.75 }); [2.4, 2.62].forEach((d) => sfx('bike_bell', { pan: 0.3, delay: d })); },   /* doors swing open down the lane, and a bicycle bell */
   surge: () => { for (let i = 0; i < 5; i++) sfx('step_dirt', { delay: i * 0.5, pan: 0.2, vol: 0.8 }); sfx('crowd', { delay: 0.6, vol: 0.7 }); },   /* a crowd turns and runs: feet and a shout */
 };
-const LS = createLookShot({
+const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
@@ -722,6 +723,7 @@ function frame(t) {
   if (talking) TC.step(state, { x: state.x, y: camY, z: state.z }, sh, dt);
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
+  autoLook(state, camera, scene, $('act'), actId && LOOKS[actId], actId, actId && ACTS[actId].at);
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
   if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
   /* Chapter 4: the four people on the quiet road at dusk do not stand like posts: now and then each shifts a foot or turns the head (a short clip, then back to the idle), never while you talk to them */

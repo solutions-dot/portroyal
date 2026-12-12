@@ -6,7 +6,7 @@
 export const TITLE = "Xaymaca";
 export const GAME = {
   id: "xaymaca",
-  eye: 1.25,
+  eye: 1.58,
   title: { place: "maima", pos: [6.5, 3.2, 9.5], look: [-14, -6, -60] },
   fiction: "You are a child of Maima, a Taino village above St Ann's Bay. You and your family are fictional. The ships, the canoes and the red moon were real.",
   recap: [

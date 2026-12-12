@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import { playChapterFade } from '../../../engine/cine.js';
 import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
@@ -10,7 +11,7 @@ import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls } from '../..
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { showRight, showingRight } from '../../../engine/quiz.js';   /* a wrong pick shows the right one, then carries on */   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 import { goTo, tick as followTick, stop as stopFollow } from '../../../engine/follow.js';   /* people sent somewhere walk the same way in every game */
 import { auditSeated, snapMeshes, auditRest } from '../../../engine/audit.js';
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -597,7 +598,10 @@ function npcTick(n, dt) {
   if (POSTER) { m.rotation.y = n.ry; return; }   /* the menu poster: everyone keeps the pose they were given */
   const ac = m.userData.anim, d = Math.hypot(state.x - n.x, state.z - n.z), isNear = (d < 3.2 && !DEV_NOSTOP) || talkWith === n;
   if (n.delay > 0) { n.delay -= dt; if (n.delay <= 0) { n.hidden = false; m.visible = place === 'hall'; const L = n.legs; if (L && L.length) goTo(n, L[L.length - 1][0], L[L.length - 1][1], { route: L, speed: n.walkSpeed || 1.25, done: arrive }); } return; }
-  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: talkWith, place: (p) => { if (!p.seated) p.m.position.set(p.x, 0, p.z); } }); return; }   /* walking to a seat along a checked route (engine/follow.js goTo); they wait and look at you while you talk to them */
+  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: talkWith,
+    ...(n.fol.approach ? { walls: curWalls, bounds: curBounds, others: PEOPLE,
+      blocked: (x, z, r) => curWalls.some(([x0, z0, x1, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) } : {}),
+    place: (p) => { if (!p.seated) p.m.position.set(p.x, 0, p.z); } }); return; }   /* walking to a seat along a checked route (engine/follow.js goTo); they wait and look at you while you talk to them */
   const toPlayer = Math.atan2(state.x - n.x, state.z - n.z);
   if (n.seated) { anchorSeat(m); return; }
   if (!n.path) { if (isNear) faceTo(m, toPlayer, dt); else faceTo(m, n.ry, dt, 2); return; }   /* the printer stays at his stand, and turns to look at you */
@@ -1368,7 +1372,7 @@ const _lsq = new THREE.Quaternion(), _lse = new THREE.Euler();
 let LS = null, SEE_LOOK = false;   /* SEE_LOOK: a dev view that wants to see the close-up although the test speed-up is on */
 function lookShot() {
   if (LS) return LS; const C = cineLayer();
-  LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+  LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
    level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   ...SV.look, camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { busy = on; if (on) keys.clear(); },
     sound: lookSound, quick: () => QUICK && !SEE_LOOK, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, home: () => ({ pos: new THREE.Vector3(state.x, EYE, state.z), quat: _lsq.setFromEuler(_lse.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
@@ -1931,6 +1935,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy) { let best = 2.6; for (const n of PEOPLE) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < best) { best = d; near = n; } }
     for (const a of ACTIONS) { const ad = Math.hypot(state.x - a.x, state.z - a.z); if (a.exit && !exitReady(a.id, ad, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (a.on() && ad < a.r) near = a; } }   /* standing at a thing to do beats a person nearby */
   const talkBtn = $('talk'); talkBtn.hidden = !(near && near.go); if (near && near.go) talkBtn.textContent = near.label;   /* people get the bubble; things to do get this button */
+  autoLook(state, camera, scene, $('talk'), near?.go && ['letter','declaration','timeline'].includes(near.id) && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const mx of mixers) { const r = mx.getRoot(); if (r.visible && !r.userData.amb) mx.update(dt); } for (const n of PEOPLE) if (n.m && n.m.userData.anim && !n.m.userData.amb) { n.m.userData.anim.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   for (const m of grounded) if (m.visible && !m.userData.amb) groundFeet(m);
   if (place === 'deck') deckTick(dt);

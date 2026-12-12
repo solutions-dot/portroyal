@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
@@ -552,7 +553,7 @@ async function waits(st) {
     if (!QUICK) playNarration("ending");
   }
 }
-const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
+const TC = createTalkCam({ cameraOf: () => camera });
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture fits its mood and lasts as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -597,7 +598,7 @@ const LOOK_SFX = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
    level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
@@ -973,6 +974,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");
@@ -1016,7 +1018,7 @@ function tick(dt, now = performance.now()) {
     camera.lookAt(...T.look);
   } else {
     const head = talking ? speakerHead(talking) : null;
-    camera.position.set(S.x, TC.eye(GAME.eye, head, dt), S.z);   /* down to a short speaker's eye level while they talk (engine/talk-cam.js) */
+    camera.position.set(S.x, TC.eye(GAME.eye, head, dt), S.z);   /* match the speaker’s eye level (engine/talk-cam.js) */
     if (talking && TC.on) TC.step(S, camera.position, head, dt);
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }

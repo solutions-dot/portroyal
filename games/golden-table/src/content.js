@@ -6,7 +6,7 @@
 export const TITLE = "The Golden Table";
 export const GAME = {
   id: "golden-table",
-  eye: 1.25,
+  eye: 1.58,
   title: { place: "river", pos: [-5.5, 1.7, 5.6], look: [4.5, 0.4, -4.5] },   /* the pool seen from the bank at noon: the same view as the menu card */
   fiction: "You are Kemoy, a boy of twelve. You are fictional. The tale of the golden table is told in many places, and no one can say it is true.",
   recap: [

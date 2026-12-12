@@ -37,7 +37,7 @@ export function pathSpots(path, s0 = 0, s1 = Infinity, side = 0, step = 0.3) { c
 
 /* ---------- setting people up ---------- */
 const DEF = { gap: 1.5, side: 0.55, space: 0.9, walk: 1.15, run: true, far: 16, wait: 7, resume: 4.5, ahead: 4, wave: true, r: 0.25 };
-export function follow(n, opts = {}) { n.fol = { mode: 'follow', ...DEF, ...opts, crumbs: [], hdg: null, still: 0, stuckT: 0, lastX: n.x, lastZ: n.z, moving: false }; if (opts.path) { n.fol.len = pathLen(opts.path); n.fol.s = pathS(opts.path, n.x, n.z); } return n.fol; }
+export function follow(n, opts = {}) { n.fol = { mode: 'follow', ...DEF, gap: 1.9, space: 1.4, ...opts, crumbs: [], hdg: null, still: 0, stuckT: 0, lastX: n.x, lastZ: n.z, moving: false }; if (opts.path) { n.fol.len = pathLen(opts.path); n.fol.s = pathS(opts.path, n.x, n.z); } return n.fol; }
 export function lead(n, path, opts = {}) { n.fol = { mode: 'lead', ...DEF, ...opts, path, len: pathLen(path), s: pathS(path, n.x, n.z), waiting: false, waved: -99, t: 0, moving: false }; return n.fol; }
 export function goTo(n, x, z, opts = {}) { n.fol = { mode: 'go', ...DEF, speed: 1.3, ...opts, to: [x, z], route: opts.route ? opts.route.map((p) => p.slice()) : null, audited: !!opts.route, moving: false }; return n.fol; }   /* opts.route: waypoints already checked by the place audit (the last is the spot); otherwise a route round world.walls */
 export function stop(n) { if (!n.fol) return; n.fol = null; gait(n, null); }
@@ -133,14 +133,38 @@ function followPath(n, f, dt, W) {
   pathMove(n, f, diff, gap, dt, W, sp);
 }
 /* a guide who walks ahead of you along a path, and waits when you fall behind */
+/* Ease into the guide's walking pace on the route. Side trips, retreating,
+   background crowds and the final approach to the objective stay unrestricted. */
+export function guidedSpeed(people, player, dx, dz, speed) {
+  for (const n of people) {
+    if (!n?.fol || n.m?.visible === false || n.fol.background) continue;
+    if (n.fol.mode === 'go' && n.fol.guide) {
+      const x = n.x - player.x, z = n.z - player.z, gap = Math.hypot(x, z);
+      if (gap < 3.5 && dx * x + dz * z > gap * .35)
+        speed = Math.min(speed, Math.max(.35, n.fol.speed + (gap - 1.8) * 1.5));
+      continue;
+    }
+    if (!isLeading(n)) continue;
+    const f = n.fol;
+    if (f.s >= (f.max ?? f.len) - 0.12) continue;
+    const { x, z } = player, s = pathS(f.path, x, z), gap = f.s - s;
+    const [tx, tz] = pathPoint(f.path, s);
+    if (Math.hypot(tx - x, tz - z) > 2.5 || gap > 3.5 || gap < -2) continue;
+    if (pathS(f.path, x + dx * .25, z + dz * .25) <= s + .025) continue;
+    const pace = Math.min(walkMax(n), (f.maxSpeed ?? Infinity) * Math.sqrt(n.m?.scale.y || 1));
+    const buffer = Math.min(2, f.ahead * .8);
+    speed = Math.min(speed, Math.max(.35, pace + (gap - buffer) * 1.5));
+  }
+  return speed;
+}
 function leadTick(n, f, dt, W) {
   f.t += dt; const sp = pathS(f.path, W.px, W.pz), d = Math.hypot(W.px - n.x, W.pz - n.z), ahead = f.s - sp;
   if (!f.waiting && ahead > 0 && d > f.wait) { f.waiting = true; f.moving = false; gait(n, null); if (f.wave && f.t - f.waved > 8) { const c = n.ctl || n.m.userData.anim; if (c && c.get('Wave')) { c.play('Wave', true); f.waved = f.t; } } }
   if (f.waiting) { if (d < f.resume || ahead <= 0) f.waiting = false; else { facePlayer(n, W, dt, 4); return; } }
   if (f.keepAhead) {
-    f.playerStill = sp - (f.playerProgress ?? sp) > .005 ? 0 : (f.playerStill || 0) + dt;
+    f.playerStill = sp - (f.playerProgress ?? sp) > .05 * dt ? 0 : (f.playerStill || 0) + dt;
     f.playerProgress = sp;
-    f.waitingForPlayer = f.t > .9 && f.playerStill > .22;
+    f.waitingForPlayer = ahead > 1.5 && f.t > .9 && f.playerStill > .22;
     if (f.waitingForPlayer) {
       f.moving = false;
       gait(n, null);
@@ -148,11 +172,11 @@ function leadTick(n, f, dt, W) {
       return;
     }
   }
-  const want = Math.max(f.keepAhead ? f.s : f.min || 0, Math.min(f.max ?? f.len, sp + f.ahead)), diff = want - f.s;
+  const want = Math.max(f.background ? f.min || 0 : Math.max(f.s, f.min || 0), Math.min(f.max ?? f.len, sp + f.ahead)), diff = want - f.s;
   pathMove(n, f, diff, Math.abs(diff), dt, W, sp);
 }
 function pathMove(n, f, diff, gap, dt, W, sp) {
-  const go = f.moving ? gap > 0.1 : gap > 0.9; if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
+  const go = f.moving ? gap > 0.1 : gap > (f.mode === 'lead' && !f.background ? 0.25 : 0.9); if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
   let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); const wmax = walkMax(n), run = f.run && hasRun(n) && (v > Math.min(3.0, wmax) || (n.clip === 'Run' && n.walking && v > 2.5));
   if (!run && v > wmax) v = wmax;   /* a walk no faster than its own stride can carry: past that a follower who may run runs, one who may not keeps to a walk (Nanny Town's back trail, 30 November 2026: a girl at 2.4 m/s on a walk paced for 1.75, feet sliding) */
   if (run) v = gaitSpeed(n, 'Run', v);   /* and a run no faster than its own stride can carry at the run's top rate (3 December 2026: Kendal's Dawn slid 19 cm a loop) */
@@ -175,11 +199,51 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
 }
 /* someone sent to a spot */
 function goTick(n, f, dt, W) {
+  if (f.approach && Number.isFinite(W.px) && Number.isFinite(W.pz)) {
+    const dx = n.x - W.px, dz = n.z - W.pz, d = Math.hypot(dx, dz);
+    const error = d - f.approach;
+    const finish = () => {
+      gait(n, null);
+      if (n.m) n.m.rotation.y = Math.atan2(-dx, -dz);
+      n.fol = null;
+      f.done?.(n);
+    };
+    if (Math.abs(error) < .055) return finish();
+    if (error < 0) {
+      // Back away only into open space. A wall behind the actor must not
+      // prevent dialogue. The camera handles the remaining shortfall.
+      const a = d ? Math.atan2(dx, dz) : 0;
+      const step = Math.min(-error, .8 * dt);
+      for (const turn of [0, .6, -.6, 1, -1]) {
+        const x = n.x + Math.sin(a + turn) * step, z = n.z + Math.cos(a + turn) * step;
+        if (!freeAt(W, x, z, f.r, n)) continue;
+        n.x = x; n.z = z; facePlayer(n, W, dt);
+        gait(n, 'Walk', .8);
+        return;
+      }
+      return finish();
+    }
+    if (!f.anchor || Math.hypot(W.px - f.anchor.x, W.pz - f.anchor.z) > .25 || !f.route?.length) {
+      f.anchor = { x: W.px, z: W.pz };
+      f.to = [W.px + dx * f.approach / d, W.pz + dz * f.approach / d];
+      f.route = W.walls?.length ? walkRoute([n.x, n.z], f.to, W.walls, f.r - .03, W.bounds) : [];
+      if (!f.route.length) f.route = [f.to];
+    }
+    const [x, z] = f.route[0];
+    if (Math.hypot(x - n.x, z - n.z) < .045) { f.route.shift(); return; }
+    const v = Math.min(f.speed, .45 + error * 1.2);
+    if (stepTo(n, x, z, v, dt, W, f.approach - .05)) {
+      f.held = 0; gait(n, 'Walk', v); turn(n, Math.atan2(x - n.x, z - n.z), dt, 7);
+    } else if ((f.held = (f.held || 0) + dt) > 1.5) finish();
+    return;
+  }
   /* Never through the player (owner, 27 November 2026: "when they are walking to you they don't stop at a reasonable distance, they will walk right through
      you"). Someone sent to a spot near you stops at personal space (f.space, default 1.0 m) from you, turns to face you, and counts as arrived, so the
      talk starts at a talking distance. Away from you they go on as before. */
   { const space = f.space === undefined ? 1.0 : f.space, dp = Math.hypot(W.px - n.x, W.pz - n.z), toTarget = Math.hypot(f.to[0] - W.px, f.to[1] - W.pz);
-    if (space > 0 && W.px !== undefined && (dp < space + 0.12 || (dp < space + 0.4 && toTarget < space))) {   /* + 0.12: one step of look-ahead */
+    const next = f.route?.[0] || f.to;
+    const leaving = f.guide && (next[0] - n.x) * (n.x - W.px) + (next[1] - n.z) * (n.z - W.pz) > 0;
+    if (!leaving && space > 0 && W.px !== undefined && (dp < space + 0.12 || (dp < space + 0.4 && toTarget < space))) {   /* + 0.12: one step of look-ahead */
       gait(n, null); if (n.m) n.m.rotation.y = Math.atan2(W.px - n.x, W.pz - n.z); const done = f.done; n.fol = null; if (done) done(n); return;
     } }
   if (!f.route) { f.route = (W.walls && W.walls.length ? walkRoute([n.x, n.z], f.to, W.walls, f.r - 0.03, W.bounds) : []); if (!f.route.length) f.route = [f.to.slice()]; }

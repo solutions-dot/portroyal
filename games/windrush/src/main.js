@@ -21,7 +21,7 @@ import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
 import { steadyLoad, spreadArms, gripTick, grip } from "../../../engine/grip.js";
 import { createAmbient } from "../../../engine/ambient.js";
 import {
-  lead,
+  lead, guidedSpeed,
   stop as stopFollow,
   tick as followTick,
   goTo,
@@ -749,7 +749,7 @@ const LOOKSHOTS = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
    level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
@@ -887,7 +887,7 @@ async function waits(st) {
   }
 }
 let leadLook = 0;   /* seconds left of easing the view toward someone who has just started to lead you */
-const TC = createTalkCam();   /* engine/talk-cam.js: the view comes to the eye level of the person talking (down for a child) and keeps their head clear of the dialogue box (owner, 29 November 2026) */
+const TC = createTalkCam({ cameraOf: () => camera });
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
@@ -1148,7 +1148,8 @@ function move(dt) {
     rt /= length;
   }
   if (length > 0.04) {
-    const speed = keys.has("shift") ? 3.6 : 2.6,
+    const speed = guidedSpeed(Q.people, S, -Math.sin(S.yaw) * fw + Math.cos(S.yaw) * rt,
+      -Math.cos(S.yaw) * fw - Math.sin(S.yaw) * rt, keys.has("shift") ? 3.6 : 2.6),
       p = slideWalls(
         [S.x, S.z],
         [
@@ -1335,7 +1336,7 @@ function tick(dt, now = performance.now()) {
       if (!g) leadLook = 0; else { const want = Math.atan2(-(g.x - S.x), -(g.z - S.z)); let e = want - S.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); S.yaw += e * Math.min(1, dt * 2.2); S.pitch += (0 - S.pitch) * Math.min(1, dt * 2); }
     }
     const head = talking ? speakerHead(talking) : null;
-    camera.position.set(S.x, TC.eye((adult ? 1.55 : 1.28) + (sea ? Math.sin(tt * 0.7) * 0.05 : 0), head, dt), S.z);   /* down to a short speaker's eye level while they talk (engine/talk-cam.js) */
+    camera.position.set(S.x, TC.eye((adult ? 1.55 : 1.58) + (sea ? Math.sin(tt * 0.7) * 0.05 : 0), head, dt), S.z);   /* match the speaker’s eye level (engine/talk-cam.js) */
     if (talking && TC.on) TC.step(S, camera.position, head, dt);
     camera.rotation.set(S.pitch + (sea ? Math.sin(tt * 0.52) * 0.006 : 0), S.yaw, sea ? Math.sin(tt * 0.41) * 0.018 : 0, "YXZ");
   }

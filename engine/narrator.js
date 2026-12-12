@@ -26,7 +26,8 @@ export function createNarrator({ dir = './voices/' } = {}) {
     /* a chapter title: spoken like any line, but held until it ends. The scene behind the title card starts at once, and its first step's line (often one with
        no clip, which stops the voice) cut the title off before a word was heard (owner, 29 November 2026, Nanny Town chapter 2). stop() still ends it. */
     title(text) {
-      held = false; const ok = this.speak(text); if (!ok) return false;
+      held = false; last = { f: '', t: 0 };   /* a title asked for again (playChapterFade says it again if a setup cut it) is a new ask, not a double call */
+      const ok = this.speak(text); if (!ok) return false;
       held = true; const g = ++heldGen;
       ready.then(() => new Promise((res) => setTimeout(res, 400))).then(() => this.done()).then(() => { if (g === heldGen) held = false; });
       return true;
