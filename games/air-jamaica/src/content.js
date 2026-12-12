@@ -450,7 +450,7 @@ FILMS.lastlanding = {
   place: "arrival", next: 95, journal: "lastflight", title: "The last flight comes home",
   read: ["On the evening of 30 April 2010 the last Air Jamaica flight from Fort Lauderdale came down over the sea to Kingston.", "It landed, rolled to the apron and stopped. The next day, Caribbean Airlines took over the flights."],
   captions: [
-    [0, "Kingston, 30 April 2010."],
+    [0.6, "Kingston, 30 April 2010.", "lastlanding-0"],
     [4, "The last Air Jamaica flight comes in over the sea."],
     [16, "The wheels touch the runway."],
     [36, "It rolls back to the apron."],

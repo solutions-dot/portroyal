@@ -98,7 +98,11 @@ The gallery and chef goals now ask for a conversation. The shared Automatic Look
 
 **Automation.** The scripted run reached step 96. Place, carry and layout checks reported zero issues. The 438 passing tests include a front glass and centre post check. The playthrough skips cinematic timing.
 
-**Still open.** These are stepped samples. Check walking approaches, live Automatic Look activation and retries, continuous gestures including the gallery wave, and voice timing in real time. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
+**Continuous playback follow-up.** Ran all five films at normal speed in Chromium with audio enabled and no seeking. All 24 caption texts and playing clip IDs matched. The film clocks advanced without reversing. The first last-landing recording started 0.18 seconds late. Moved its caption and voice cue to 0.6 seconds to allow loading, keeping the original recording. Replayed the first nine seconds and both voices started on their caption frames. Timing used Web Audio playback data. Drawing was suppressed for that run. In a separate continuous departure run, inspected eight rendered frames from 5.9 to 8.43 seconds showing the family waving and the stairs moving away.
+
+At step 42, facing away gave zero automatic clicks. Facing the aircraft with a temporary solid mesh in the way still gave zero. Removing it without moving triggered exactly one click and opened the Look.
+
+**Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
 
 ## Remaining review
 
