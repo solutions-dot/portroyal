@@ -36,6 +36,12 @@ test('legacy arrows do not re-trigger while inside the interaction radius', () =
   for (const game of ['port-royal','garvey','bog-walk','nanny','melissa','eventide','tivoli']) {
     const source=readFileSync('games/'+game+'/src/main.js','utf8');
     const tick=source.split('\n').find(line=>line.includes('!NUDGE.on && quiet && tgt')) || '';
+    if (game === 'port-royal') {
+      assert.match(source, /best = \[w\[0\], w\[1\], a.r\]/);
+      assert.match(tick, />= reach && now - NUDGE\.since >=/);
+      assert.match(source, /if \(NUDGE\.on && tgt && Math\.hypot.* < reach\)/);
+      continue;
+    }
     if (game === 'nanny') {
       assert.match(source, /const reach = .*actions\.find.*\?\.r/);
       assert.match(tick, />= reach && now - NUDGE\.since >=/);

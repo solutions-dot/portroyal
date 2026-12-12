@@ -49,6 +49,22 @@ Sampled every shot of Moving Day, the flat and the waterfront. Reframed the sunr
 
 Also sampled four chapter 5 street captions with the opening fade cleared. The final cue uses a first-person pullback. The curtain starts later than that sample. These are staged browser captures. Continuous walking, all automatic activations, portrait layouts and recorded audio remain unverified.
 
+## Rose Hall
+
+Sampled conversation openings and 45 frames across four films. Miss Bryan now leads on steps 13 and 15, with a prompt to talk on arrival.
+
+## Mr Brown
+
+Sampled 17 conversation openings, six Look actions and six films. Verified automatic radio activation. The Parade crowd used 15 Run and 11 RunSprint animations. Checked that runners resumed their assigned gait after stumbling. Winnie stayed ahead during the staged chase.
+
+## Nanny Town sprint follow-up
+
+Mama and Quamin switched to RunSprint on the trail. After that check, sprint playback was capped at 1.8 times normal speed to reduce excessive arm movement. The final appearance needs a live check.
+
+## Port Royal
+
+Checked objective destinations and sampled dialogue, Look views and earthquake shots. Verified the tavern door and desk letter targets and retook the letter, tent and harbour shots. Some staged conversation views showed walls, including Symon and the surgeon. Recheck those from actual walking approaches. These samples do not cover every line, portrait mode or audio.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

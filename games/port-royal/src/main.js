@@ -746,7 +746,7 @@ function setGoal() {
   let g;
   if (!state.unlocked.includes('harbour')) g = 'Walk down the pier and into the town.';
   else if (!state.talked) g = 'Find the woman in the white head wrap.';
-  else if (state.place === 'out' && !state.ate) g = 'Go into the tavern. The door is next to Abba.';
+  else if (state.place === 'out' && (!state.ate || foundCount() < FINDS.length || (state.unlocked.includes('forts') && !state.unlocked.includes('morgan')))) g = 'Go into the tavern. The door is next to Abba.';
   else if (!state.ate) g = 'Ask Hannah for some stew.';
   else if (foundCount() < FINDS.length) g = 'Find 4 things in the tavern. Found: ' + foundCount() + ' of ' + FINDS.length + '.';
   else if (!state.unlocked.includes('morgan') && !state.nedLater && state.place === 'in') g = 'Hear old Ned’s story at the table, or go outside.';   /* Ned's story is a flashback: it changes nothing, so leaving is always a choice (owner, 6 December 2026) */
@@ -791,14 +791,14 @@ TICKS.push((dt) => { if (!W.walk) return; if (state.place !== 'ware' || !abba.vi
   let e = face - abba.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); abba.rotation.y += e * Math.min(1, dt * 6); if (ac) { ac.play('Walk'); ac.pace(1.25); } });
 /* things you can walk up to and use */
 const ACTIONS = [
-  ...['sugar', 'cocoa', 'logwood'].map((id, i) => ({ label: ['Look at the casks', 'Look at the sacks', 'Look at the red wood'][i], r: 2.6, where: () => state.place === 'ware' && !state.unlocked.includes(id) && WGOODS[id], go: () => { wareMark[id].visible = false; closeLook(id, [WGOODS[id][0], 0.75, WGOODS[id][1]], { sound: 'wood', dist: 1.6 }).then(() => { unlock(id); wareGoal(); }); } })),
+  ...['sugar', 'cocoa', 'logwood'].map((id, i) => ({ label: ['Look at the casks', 'Look at the sacks', 'Look at the red wood'][i], focusY: 0.75, r: 2.6, where: () => state.place === 'ware' && !state.unlocked.includes(id) && WGOODS[id], go: () => { wareMark[id].visible = false; closeLook(id, [WGOODS[id][0], 0.75, WGOODS[id][1]], { sound: 'wood', dist: 1.6 }).then(() => { unlock(id); wareGoal(); }); } })),
   { label: 'Sit at the desk', r: 2.4, where: () => state.place === 'ware' && wareSeen() && !W.coins && [-258.6, 2.9], go: () => startConvo(COINS, () => { sfx('coins', { vol: 0.9 }); sfx('coins', { vol: 0.7, delay: 0.5, rate: 1.1 }); W.coins = true; abba.visible = true; ABBA.x = -250.2; ABBA.z = 0.4; abba.position.set(ABBA.x, 0, ABBA.z); W.walk = true; if (abba.userData.anim) abba.userData.anim.play('Walk'); toast('Abba has come in.'); wareGoal(); }) },
   { label: 'Talk to Abba', r: 3.0, where: () => state.place === 'ware' && W.coins && !W.walk && !W.talked && [ABBA.x, ABBA.z], go: () => startConvo(WARE1, () => { W.talked = true; const ac = abba.userData.anim; if (ac && CL.WaveSlow) ac.play('WaveSlow', true); setTimeout(() => { if (state.place === 'ware') { abba.visible = false; ABBA.x = 9999; toast('Abba goes out to the wharf.'); } }, 2600); wareGoal(); }) },
-  { label: 'Read the letter', r: 2.4, where: () => state.place === 'ware' && W.talked && [-258.6, 2.9], go: () => closeLook('letter', [-258.6, 0.85, 2.9], { lines: ['A letter lies open on the desk.'], sound: 'paper', dist: 0.9, lift: 0.55 }).then(readLetter) },
+  { label: 'Read the letter', focus: [-258.5, 0.94, 3.15], r: 2.4, where: () => state.place === 'ware' && W.talked && [-258.6, 2.9], go: () => closeLook('letter', [-258.5, 0.94, 3.15], { lines: ['A letter lies open on the desk.'], sound: 'paper', view: { p: [-258.5, 1.47, 3.45], look: [-258.5, 0.94, 3.15], fov: 36 } }).then(readLetter) },
   { label: 'Talk to Abba', r: 3.2, where: () => state.place === 'after' && [ABBA.x, ABBA.z], go: () => { if (afterDone() && Q.aTalk) startConvo(AFTER2, stayOrGo); else startConvo(AFTER1, () => { Q.aTalk = true; afterGoal(); }); } },
-  { label: 'Look at the big tent', r: 3.6, where: () => state.place === 'after' && !state.unlocked.includes('tentp') && [-12.5, 0.8], go: () => closeLook('tentp', null, { lines: ['The great church fell down in the earthquake.', 'So the minister held church in a tent.'], sound: 'cloth', view: { p: [-8.5, 1.45, 0.8], look: [-13.6, 1.0, 0.8], fov: 56 } }).then(() => { unlock('tentp'); afterGoal(); }) },
-  { label: 'Look across the water', r: 2.6, where: () => state.place === 'after' && !state.unlocked.includes('kingston') && [0.2, 0], go: () => closeLook('kingston', null, { sound: 'water', view: { p: [state.x, eyeY + 0.25, state.z], look: [state.x + Math.sin(state.yaw + Math.PI) * 60, 1.5, state.z + Math.cos(state.yaw + Math.PI) * 60], fov: 30 } }).then(() => { unlock('kingston'); afterGoal(); }) },   /* the lens closes in on the far shore the way you face */
-  { label: 'Read the tombstone', r: 3.2, where: () => state.place === 'yard' && [YX + 6, YZ - 2], go: () => closeLook('stone', null, { lines: ['An old stone, its letters worn by the sea air.', ...STONE_WORDS], sound: 'stone', view: { p: [YX + 6, 1.75, YZ - 2 + 1.7], look: [YX + 6, 0.96, YZ - 2 - 0.15], fov: 42 } }).then(readStone) },   /* the lens looks down the slab from its foot, so the carved words show (it looked at the side before: owner, 6 December 2026) */
+  { label: 'Look at the big tent', focus: [-13.6, 1, 0.8], r: 3.6, where: () => state.place === 'after' && !state.unlocked.includes('tentp') && [-12.5, 0.8], go: () => closeLook('tentp', null, { lines: ['The great church fell down in the earthquake.', 'So the minister held church in a tent.'], sound: 'cloth', view: { p: [-6.9, 2.1, 0.8], look: [-12.5, 1.45, 0.8], fov: 68 } }).then(() => { unlock('tentp'); afterGoal(); }) },
+  { label: 'Look across the water', focus: [5, 1.5, 1.2], r: 2.6, where: () => state.place === 'after' && !state.unlocked.includes('kingston') && [0.2, 0], go: () => closeLook('kingston', null, { sound: 'water', view: { p: [0.2, 3.2, 0], look: [60, 1.5, 15], fov: 24 } }).then(() => { unlock('kingston'); afterGoal(); }) },   /* face the harbour even when approaching from the side */
+  { label: 'Read the tombstone', focus: [YX + 6, 0.96, YZ - 2.15], r: 3.2, where: () => state.place === 'yard' && [YX + 6, YZ - 2], go: () => closeLook('stone', null, { lines: ['An old stone, its letters worn by the sea air.', ...STONE_WORDS], sound: 'stone', view: { p: [YX + 6, 1.75, YZ - 2 + 1.7], look: [YX + 6, 0.96, YZ - 2 - 0.15], fov: 42 } }).then(readStone) },   /* the lens looks down the slab from its foot, so the carved words show (it looked at the side before: owner, 6 December 2026) */
   ...NPCS.map((n) => ({ label: n.label, r: 2.6, where: () => townReady && !Q.on && state.place === 'out' && people[n.id] && [n.x, n.z], go: () => npcTalk(n) })),
   { label: 'Talk to Sam', r: 2.4, where: () => state.place === 'after' && survivors.sailor && [SURV[0][0], SURV[0][1]], go: () => startConvo(state.unlocked.includes('swan') ? [{ who: 'Sam', text: 'I keep looking at the water. I can\u2019t stop.' }] : SAM_AFTER) },
   { label: 'Talk to Kofi', r: 2.4, where: () => state.place === 'after' && survivors.kofi && [SURV[2][0], SURV[2][1]], go: () => startConvo(KOFI_AFTER) },
@@ -809,7 +809,7 @@ const ACTIONS = [
   { label: 'Go into the tavern', exit: true, r: 2.0, where: () => tavernReady && !Q.on && state.place === 'out' && state.talked && [-6.18, -4.5], go: () => { sfx('door_open', { vol: 0.9 }); sfx('door_close', { vol: 0.8, delay: 0.7 }); setPlace('in'); state.x = -203; state.z = 2.3; state.yaw = 0; state.pitch = 0; setGoal(); } },
   { label: 'Go back to the street', r: 1.3, exit: true, where: () => state.place === 'in' && [-203, 3.3], go: () => { sfx('door_open', { vol: 0.9 }); sfx('door_close', { vol: 0.8, delay: 0.7 }); setPlace('out'); state.x = -6.18; state.z = -3.4; state.yaw = Math.PI; state.pitch = 0; setGoal(); } },
   { label: 'Talk to Hannah', r: 2.3, where: () => state.place === 'in' && [-201, -1.9], go: () => startConvo(state.ate ? HANNAH_AFTER : STEW, () => { if (!state.ate) { state.ate = true; stew.visible = true; sfx('coins', { vol: 0.9 }); } }) },
-  ...FINDS.map((f) => ({ label: f.label, r: 1.9, where: () => state.place === 'in' && !state.unlocked.includes(f.id) && [f.x, f.z], go: () => { finds[f.id].visible = false; closeLook(f.id, [f.x, f.y + 0.12, f.z], { sound: f.id === 'bottle' ? 'clink' : f.id === 'turtle' ? 'lid' : 'wood', dist: 1.1,   /* it is picked up a little and turned in the hand */
+  ...FINDS.map((f) => ({ label: f.label, focus: [f.x, f.y + 0.12, f.z], r: 1.9, where: () => state.place === 'in' && !state.unlocked.includes(f.id) && [f.x, f.z], go: () => { finds[f.id].visible = false; closeLook(f.id, [f.x, f.y + 0.12, f.z], { sound: f.id === 'bottle' ? 'clink' : f.id === 'turtle' ? 'lid' : 'wood', dist: 1.1,   /* it is picked up a little and turned in the hand */
     reveal: (k) => { const o = FINDG[f.id]; if (o) { o.position.y = f.y + Math.sin(k * Math.PI) * 0.07; o.rotation.y = k * 0.6; } } }).then(() => { unlock(f.id); setGoal(); }); } })),
 ];
 let current = null;
@@ -961,7 +961,7 @@ TICKS.push((dt) => { const S0 = SOLDIER, m = S0.m; if (!m) return;
 const NUDGE_MAP = [   /* goal words -> the action (or place) that moves the story on */
   [/pier and into the town/, [18, 0]], [/Walk to the harbour/, [21, 0]], [/Fort Charles/, [14.6, -23]],
   [/woman in the white|Find Abba|Abba is at the door|Go back to Abba/, /Abba/], [/Go into the tavern/, /Go into the tavern/], [/stew/, /Hannah/],
-  [/Find 4 things|Look around|Check today/, /^Look at|^Look across/], [/go outside when you are ready/i, /Go back to the street/], [/Ned/, /old Ned/], [/tomb/, /tombstone/], [/desk/, /desk/], [/letter/, /letter/],
+  [/Find 4 things|Look around|Check today/, /^Look at|^Look across/], [/go outside when you are ready/i, /Go back to the street/], [/Ned/, /old Ned/], [/tomb/, /tombstone/], [/letter/, /letter/], [/Sit at your desk/, /desk/],
   [/Morgan/, /Morgan/], [/quartermaster/, /quartermaster/], [/sword drill/, /sword drill/], [/man with the crates/, /Help load/],
   [/Pick up a crate|Get another crate/, /Pick up a crate/], [/Carry it/, /Put the crate/], [/Swim/, /Reach for the boat/]];
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false, t: 0 };
@@ -970,7 +970,7 @@ function storyWants(a) { const hit = NUDGE_MAP.find(([re]) => re.test(goalText))
 function nudgeTarget() {
   const hit = NUDGE_MAP.find(([re]) => re.test(goalText)); if (!hit) return null; const want = hit[1];
   if (Array.isArray(want)) return want;
-  let best = null, bd = 1e9; for (const a of ACTIONS) { if (!!FB.on !== !!a.fb || !want.test(a.label)) continue; const w = a.where(); if (!w) continue; const d = Math.hypot(state.x - w[0], state.z - w[1]); if (d < bd) { bd = d; best = w; } }
+  let best = null, bd = 1e9; for (const a of ACTIONS) { if (!!FB.on !== !!a.fb || !want.test(a.label)) continue; const w = a.where(); if (!w) continue; const d = Math.hypot(state.x - w[0], state.z - w[1]); if (d < bd) { bd = d; best = [w[0], w[1], a.r]; } }
   return best;
 }
 const _nv = new THREE.Vector3();
@@ -998,9 +998,9 @@ TICKS.push((dt) => {
   if (goalText !== NUDGE.goal) { NUDGE.goal = goalText; NUDGE.since = now; NUDGE.on = false; }
   const moved = Math.hypot(state.x - NUDGE.lx, state.z - NUDGE.lz); if (moved > 0.6) { NUDGE.lx = state.x; NUDGE.lz = state.z; NUDGE.still = now; }
   if (!quiet) { NUDGE.since = now; NUDGE.on = false; } /* Never display guidance over a panel or dialogue. */
-  let tgt = quiet ? nudgeTarget() : null;
-  if (!NUDGE.on && quiet && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) >= 2.2 && now - NUDGE.since >= 2500) { NUDGE.on = true; showGoal(); const g = $('goal'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
-  if (NUDGE.on && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) < 2.2) { NUDGE.on = false; /* Nearby interaction takes over; do not restart the hint delay. */ }   /* there: the talk button takes over */
+  const tgt = quiet ? nudgeTarget() : null, reach = tgt?.[2] ?? 2.2;
+  if (!NUDGE.on && quiet && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) >= reach && now - NUDGE.since >= 2500) { NUDGE.on = true; showGoal(); const g = $('goal'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
+  if (NUDGE.on && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) < reach) { NUDGE.on = false; /* Nearby interaction takes over; do not restart the hint delay. */ }   /* there: the talk button takes over */
   el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, eye: () => eyeY });
   if (!NUDGE.on || !tgt || RESCUE.on) { GUIDE.hide(now); return; }   /* no arrow or ring during the rescue shot */
   const st = nudgeStep(tgt);   /* point at the next step on the way, which is the goal itself when there is a clear way to it */
@@ -1307,7 +1307,12 @@ function buildWare() { if (wareG) return; wareG = new THREE.Group(); wareG.visib
   for (const s of [-1, 1]) { mk(new THREE.CylinderGeometry(0.08, 0.06, 0.015, 12), brass, dx + 0.45 + s * 0.24, 1.14 - s * 0.02, dz - 0.15); mk(new THREE.CylinderGeometry(0.003, 0.003, 0.2, 4), brass, dx + 0.45 + s * 0.24, 1.25 - s * 0.02, dz - 0.15); }
   for (const [ox, oz, k, top] of [[0.75, 0.1, 5, .935], [0.84, 0.16, 3, .935], [0.7, 0.22, 1, .935], [0.21, -0.14, 1, 1.1675]]) mk(new THREE.CylinderGeometry(0.019, 0.019, 0.005 * k, 10), silver, dx + ox, top + 0.0025 * k, dz + oz);
   mk(new THREE.CylinderGeometry(0.07, 0.055, 0.015, 12), brass, dx - 0.85, 0.943, dz + 0.3); mk(new THREE.CylinderGeometry(0.011, 0.011, 0.13, 6), paper, dx - 0.85, 1.02, dz + 0.3); const fl = candleFlame({ seed: 9 }); fl.position.set(dx - 0.85, 1.085, dz + 0.3); cur.add(fl); flames.push(fl);
-  const lt = B(0.24, 0.004, 0.17, paper, dx + 0.1, 0.938, dz + 0.25); lt.rotation.y = 0.3; mk(new THREE.CylinderGeometry(0.018, 0.018, 0.006, 10), new THREE.MeshStandardMaterial({ color: 0x9c1f1f, roughness: 0.5 }), dx + 0.1, 0.943, dz + 0.25);
+  const letterPage = cv(512, 356, (ctx) => {
+    ctx.fillStyle = '#f3e3c5'; ctx.fillRect(0, 0, 512, 356);
+    ctx.fillStyle = '#493429'; ctx.font = 'italic 29px serif';
+    ['Mr Galdy,', 'Let us sell enslaved people', 'to Spanish buyers.', 'We will both get rich.'].forEach((line, i) => ctx.fillText(line, 34, 62 + i * 69));
+  });
+  const lt = B(0.32, 0.004, 0.22, [paper, paper, new THREE.MeshStandardMaterial({ map: letterPage }), paper, paper, paper], dx + 0.1, 0.938, dz + 0.25); lt.rotation.y = 0.05; mk(new THREE.CylinderGeometry(0.018, 0.018, 0.006, 10), new THREE.MeshStandardMaterial({ color: 0x9c1f1f, roughness: 0.5 }), dx + 0.23, 0.943, dz + 0.33);
   const qp = mk(new THREE.ConeGeometry(0.012, 0.3, 5), paper, dx - 0.05, 1.02, dz - 0.2); qp.rotation.z = 0.5; mk(new THREE.CylinderGeometry(0.03, 0.035, 0.05, 8), iron, dx - 0.12, 0.96, dz - 0.25);
   B(0.4, 0.04, 0.3, board, dx, 0.5, dz + 1.0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(0.04, 0.5, 0.04, oak, dx + sx * 0.16, 0.25, dz + 1.0 + sz * 0.11);
   B(0.9, 0.55, 0.55, dark, -261.3, 0.275, 3.9); for (const ox of [-0.3, 0, 0.3]) B(0.05, 0.57, 0.57, iron, -261.3 + ox, 0.275, 3.9); B(0.1, 0.12, 0.03, brass, -261.3, 0.35, 3.61);
@@ -1390,7 +1395,7 @@ function frame(now, step) {
     const dx = state.x - ABBA.x, dz = state.z - ABBA.z, d = Math.hypot(dx, dz);
     const want = state.place === 'sea' ? Math.atan2(dx, dz) : d < 9 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dx, dz))) : (state.place === 'in' ? 0 : 0.25); if (!Q.abbaRun) { const ea = want - abba.rotation.y; abba.rotation.y += ea * Math.min(1, dt * 3); const ac = abba.userData.anim; if (ac && CL.TurnLW && Math.abs(ea) > 0.8 && ac.cur === ac.base && abba.visible && !Q.on) ac.play(ea > 0 ? 'TurnLW' : 'TurnRW', true); }
     if (ring && ring.visible) { const s = 1 + (reduceMotion ? 0 : Math.sin(now / 420) * 0.08); ring.scale.set(s, s, s); }
-    if (state.started) { current = null; let best = 1e9; if (!busy) for (const a of ACTIONS) { if (!!FB.on !== !!a.fb) continue; const w = a.where(); if (!w) continue; const dd = Math.hypot(state.x - w[0], state.z - w[1]); if (a.exit && !exitReady(a.label, dd, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (dd < a.r && dd < best) { best = dd; current = a; } }
+    if (state.started) { current = null; let best = 1e9; if (!busy) for (const a of ACTIONS) { if (!!FB.on !== !!a.fb) continue; const w = a.where(); if (!w) continue; const dd = Math.hypot(state.x - w[0], state.z - w[1]); if (a.exit && !exitReady(a.label, dd, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (dd < a.r) { const rank = dd + (storyWants(a) ? 0 : 100); if (rank < best) { best = rank; current = a; } } }
       $('talk').hidden = !current || isTalk(current); if (current && !isTalk(current) && $('talk').dataset.label !== current.label) setActionButton(current);
       if (current && !isTalk(current) && storyWants(current)) autoLook(state, camera, scene, $('talk'), current, goalText + current.label, current.where());
       if (!state.unlocked.includes('harbour') && state.x < SHORE - 2) { unlock('harbour'); setGoal(); } }
