@@ -89,7 +89,7 @@ export const FILMS = {
     place: "deck", next: 20, journal: "shark", title: "The catch",
     read: ["The biggest shark took the pork. Mr Fitton let it run on sixty fathoms of line until it was tired.", "Then all hands hauled together, and the shark was hoisted over the side and on to the deck."],
     captions: [[7.5, "He lets the shark run. Sixty fathoms of line!"], [11.3, "“All hands!” Everybody hauls together.", "catch-11"], [14.5, "Up it comes, over the side."], [20.5, "There it lies: the biggest shark of all."]],
-    shots: [{ t: 0, p: [3.6, 3.2, 12.6], look: [-1.6, 0.6, 9.2] }, { t: 5, p: [1.9, 2.3, 7.2], look: [-3.4, -0.8, 11.5] }, { t: 10.5, p: [1.6, 1.9, 2.4], look: [-1.5, 1.0, 7.0] }, { t: 14.5, p: [-6.4, 1.2, 3.6], look: [-2.9, 0.2, 8.3] }, { t: 19.5, p: [1.9, 2.7, 4.3], look: [-1.3, 0.3, 6.8] }, { t: 26, p: [1.5, 2.3, 3.6], look: [-1.2, 0.4, 6.6] }],
+    shots: [{ t: 0, p: [3.6, 3.2, 12.6], look: [-1.6, 0.6, 9.2] }, { t: 5, p: [1.9, 2.3, 7.2], look: [-3.4, -0.8, 11.5] }, { t: 10.5, p: [1.6, 1.9, 2.4], look: [-1.5, 1.0, 7.0] }, { t: 14.5, p: [-6.4, 1.2, 3.6], look: [-2.9, 0.2, 8.3] }, { t: 19.5, p: [-5.7, 4.2, 6.1], look: [-2.6, 1.15, 7] }, { t: 26, p: [-3.55, 3.15, 5.95], look: [-1.2, 0.22, 6.5] }],
     fov: [[0, 50], [5, 44], [10.5, 52], [14.5, 48], [26, 44]],
     acts: [],
     sounds: [[0.5, "begin"], [5, "creak"], [13.6, "splash"], [20.3, "gavel"]],

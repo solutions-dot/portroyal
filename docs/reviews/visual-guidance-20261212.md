@@ -77,6 +77,15 @@ Scripted all six chapters to The End and sampled landscape dialogue frames. Corr
 
 Scripted runs reached steps 64 and 48 respectively. Corrected the reversed Pirates courtroom targets and repeated the run. Shark Papers already matched the paper locations. These runs skip cinematics and do not verify every visual, audio cue or normal walking approach.
 
+## Cutscene follow-up for Bog Walk, Pirates of Negril and Shark Papers
+
+Compared landscape renders with the active caption text. For the two maritime games, sampled every film at the camera keys, near each caption onset and midway through the cue, and at the end. Retook the changed shots. These were stepped browser captures at a 640 by 360 viewport. They do not establish continuous motion quality, voice synchronization, subtitle layout or portrait framing.
+
+- Bog Walk completed the six-chapter story with the tram route and the water sequence enabled. Checked the station notice, midnight change, power shutdown, tram departure and ride, Tube entry, boots, trickle, rising water, darkness, escape, train and ruins board. The special train was largely hidden from the conversation position. A separate camera now follows it past the station. Replayed the yard chapter to verify the arrival.
+- Checked three frames per Look for nine Pirates observations and eight Shark Papers observations. The night Look now frames both lanterns and the approaching light through the last caption.
+- Pirates covered the yard, Dry Harbour Bay, Negril and sentencing. Raised the closing yard angle above a bystander and widened the views of the two ships. Dillon going ashore remains in the written account because that action is off camera.
+- Shark Papers covered dawn, the catch, the boat coming alongside and the verdict. Moved the stowed boat forward and aligned the exposed hatch with the paper placement. Reframed the catch from outside the rail to clear the crew and sail. The species is unspecified. The new shark uses a general countershaded body and a traveling tail motion. Checked the lift and settling on deck at additional intervals and replayed through step 48.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

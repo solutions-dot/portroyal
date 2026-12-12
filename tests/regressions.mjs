@@ -518,3 +518,26 @@ import './framing.mjs';
 import './talk-cam.mjs';
 import './follow-lead.mjs';
 import './return-talk.mjs';
+
+test('Shark Papers: the tail flexes more than the nose and settles without drift', async () => {
+  const { shark } = await import('../games/shark-papers/src/ships.js');
+  for (const swimming of [true, false]) {
+    const fish = shark(3.4, swimming);
+    const parts = fish.children.map(o => o.geometry.attributes.position.array);
+    const rest = parts.map(a => a.slice());
+    fish.userData.wriggle(0.3, 0.2);
+    let nose = 0, tail = 0;
+    parts.forEach((vertices, part) => {
+      assert.ok(vertices.every(Number.isFinite));
+      for (let i = 0; i < vertices.length; i += 3) {
+        const z = rest[part][i + 2], dx = Math.abs(vertices[i] - rest[part][i]);
+        if (z < -1.4) nose = Math.max(nose, dx);
+        if (z > 1.4) tail = Math.max(tail, dx);
+      }
+    });
+    assert.ok(nose < 0.01 && tail > 0.15);
+    fish.userData.wriggle(0.2, 3, 0.1);
+    fish.userData.wriggle(0);
+    assert.deepEqual(parts, rest);
+  }
+});

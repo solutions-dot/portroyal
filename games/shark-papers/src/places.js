@@ -256,7 +256,7 @@ function deck() {
       box(0.06, 0.72, 0.06, S.SM.woodDark, s * (half(z) - 0.2), 0.36, z - 0.4, Q.group);
       box(0.06, 0.72, 0.06, S.SM.woodDark, s * (half(z) - 0.2), 0.36, z + 0.4, Q.group);
     }
-  for (const z of [FORE]) {   /* a fife rail at the fore mast; at the main the boat on the hatch leaves no room for one, so its lines go to the pin rails */
+  for (const z of [FORE]) {   /* a fife rail at the fore mast; at the main the stowed boat leaves no room for one, so its lines go to the pin rails */
     for (const x of [-0.42, 0.42]) box(0.08, 0.7, 0.08, S.SM.woodDark, x, 0.35, z - 0.5, Q.group);
     const fr = S.pinRail(4, [0, 3]);
     fr.rotation.y = Math.PI / 2;
@@ -294,20 +294,20 @@ function deck() {
       S.spar([s * (half(z - 0.6) - 0.2), 0.05, z - 1.25], [s * (half(z - 0.6) - 0.22), 0.07, z - 0.45], 0.02, 0.02, S.SM.wood, Q.group);   /* the rammer, laid by */
       cyl(0.045, 0.045, 0.12, S.SM.white, s * (half(z - 0.6) - 0.2), 0.05, z - 1.3, Q.group, 8).rotation.x = Math.PI / 2;
     }
-  /* ---- amidships: the boat stowed on chocks over the main hatch (as small ships stowed their boats), the harness cask, the pumps, the
+  /* ---- amidships: the boat stowed on chocks forward of the main hatch (as small ships stowed their boats), the harness cask, the pumps, the
      scuttle butt. The deck keeps a clear gangway down each side and a clear way across forward and aft of the boat. ---- */
   const mainHatch = S.hatch(1.2, 1.2, 0.42);
-  solid1(Q, mainHatch, 0, -0.1, 1.3, 1.3);
+  solid1(Q, mainHatch, 0, 1.1, 1.3, 1.3);
   const boat = rowBoat({ L: 3.2, beam: 1.15, depth: 0.55, wood: BOATW(), timber: BOATT(), oars: "shipped", rudder: false, gear: false });
   boat.rotation.y = Math.PI / 2;
-  boat.position.set(0, 0.5, -0.1);
+  boat.position.set(0, 0.5, -1.4);
   Q.group.add(boat);
-  for (const z of [-1.25, 1.05]) {
+  for (const z of [-2.55, -0.25]) {
     box(1.05, 0.5, 0.14, S.SM.woodDark, 0, 0.25, z, Q.group);   /* the chocks, tall enough to carry her clear of the hatch coaming */
     for (const s of [-1, 1]) S.rope([s * 0.58, 0.03, z + 0.1], [s * 0.5, 0.98, z + 0.1], 0.014, S.SM.hemp, Q.group, 4);   /* her gripes */
     S.rope([-0.5, 0.98, z + 0.1], [0.5, 0.98, z + 0.1], 0.014, S.SM.hemp, Q.group, 4);
   }
-  wall(Q, 0, -0.1, 1.25, 3.25);
+  wall(Q, 0, -1.4, 1.25, 3.25);
   const harness = cask(0.86, 0.3, S.SM.brass, 0x86643f);   /* the harness cask: the salt meat for the day, with brass hoops and a lid */
   solid1(Q, harness, 2.12, -1.0, 0.7, 0.7);
   cyl(0.25, 0.25, 0.03, S.SM.woodDark, 2.12, 0.875, -1.0, Q.group, 12);
@@ -436,7 +436,7 @@ function deck() {
   const fins = [];
   for (let i = 0; i < 9; i++) {
     const near = i < 3,
-      f = S.fin(near ? 1.1 : 0.8 + (i % 3) * 0.15);
+      f = near ? S.shark(3.4 - i * 0.35, true) : S.fin(0.8 + (i % 3) * 0.15);
     f.userData.c = near ? [-5.5, 12.5] : [-46, 44];
     f.userData.r = near ? 3.2 + i * 1.5 : 3.5 + (i % 4) * 2.4;
     f.userData.w = (near ? 0.22 : 0.3) * (i % 2 ? 1 : -1) * (1 + (i % 3) * 0.2);
@@ -454,6 +454,11 @@ function deck() {
       f.position.set(u.c[0] + Math.cos(a) * u.r, SEA - 0.06 + (dip > 0.55 ? -(dip - 0.55) * 1.6 : 0) + Math.sin(t * 1.3 + i) * 0.03, u.c[1] + Math.sin(a) * u.r * 0.8);
       f.rotation.y = -a + (u.w > 0 ? Math.PI : 0);
       f.visible = !(i === 0 && bigOut);
+      if (i < 3) {
+        f.position.y -= .51 * f.scale.y;
+        f.rotation.y = Math.atan2(Math.sin(a), -.8 * Math.cos(a)) + (u.w < 0 ? Math.PI : 0);
+        if (f.visible) f.userData.wriggle(.27, t * (3.6 + i * .45) + u.ph);
+      }
     }
   });
   /* the fishing line, made fast at the taffrail on the port quarter: slack until the shark has the hook, then bar tight */
@@ -618,9 +623,10 @@ function deck() {
       shark.position.set(hang[0] + (REST[0] - hang[0]) * swing, hy + (0 - hy) * swing, hang[2] + (REST[2] - hang[2]) * swing);
       /* it fights all the way: hard sweeps of the tail as it comes up the side, still thrashing over the rail, then a few flaps on the deck that
          die away (all hands keep clear; nobody is hurt) */
-      const fight = t < 18 ? 0.34 : t < 20.6 ? 0.28 : 0.22 * Math.max(0, 1 - (t - 20.6) / 4.2),
-        beat = t < 20.6 ? 9.5 : 6.5;
-      shark.userData.wriggle?.(fight, t * beat, t < 18 ? 0.25 * Math.sin(t * 3.1) : 0);
+      const settled = Math.max(0, t - 20.6);
+      const fight = (.34 - .12 * over) * (1 - sm(settled / 4.2));
+      const phase = t * 9.5 - 3 * settled;
+      shark.userData.wriggle?.(fight, phase, t < 18 ? 0.25 * Math.sin(t * 3.1) : 0);
     }
     /* the line: from the hands over the taffrail to the fish; a second part from the main boom end lifts it in */
     if (out) {

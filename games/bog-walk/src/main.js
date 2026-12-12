@@ -11,6 +11,7 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou, goalAnnounced } from '../../../engine/hud.js';
+import { cancelConversation } from '../../../engine/composition.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
@@ -894,6 +895,12 @@ function tick(dt, clockDt = dt) {
   if (!S.started && !RIDE.on && P_() && P_().titleView) { const tv = P_().titleView; camera.position.set(tv.x - Math.sin(ft * 0.08) * 2, tv.y, tv.z); camera.rotation.set(tv.pitch, tv.yaw + Math.sin(ft * 0.05) * 0.04, 0, 'YXZ'); }
   else if (!LOOK.tick(dt)) { camera.position.set(S.x + Math.sin(ft * 43) * shake, TC.eye(S.eye, talkWith && TC.on ? speakerHead(talkWith) : null, dt) + bob + Math.sin(ft * 57 + 1) * shake * 0.7, S.z); camera.rotation.set(S.pitch, S.yaw, Math.sin(ft * 31) * shake * 1.6, 'YXZ'); }
   if (MODE === 'tube') hand.keepLightInside(lightInside);
+  // The platform roof hides the arrival from some conversation positions.
+  if (stage === 54 && cur === 'yard' && N.cine) {
+    cancelConversation(camera);
+    camera.position.set(17, 5.2, 10);
+    camera.lookAt(28, 3, PL.yard.train.position.z - 3);
+  }
   if (MODE === 'tube') { const nearP = !locked() && !!nearPatch(); if (N.phase !== 'shot') { if ($('act').hidden === nearP) $('act').hidden = !nearP; if (nearP && $('act').textContent !== 'Scrape') $('act').textContent = 'Scrape'; } }   /* test views and checks set the Scrape button themselves */
   else { sun.target.position.set(camera.position.x, 0, camera.position.z); sun.position.copy(sun.target.position).addScaledVector(sunDir, 110); SH.follow(camera, sunDir); for (const o of [sky.dome, sky.stars, sky.clouds]) o.position.copy(camera.position); sky.moon.position.set(camera.position.x - 190, camera.position.y + 230, camera.position.z - 380); bubbleTick(time); }
 }
