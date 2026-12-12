@@ -191,6 +191,26 @@ These faults were already in the bodies' own games. They are fixed in the shared
 
 **Automation.** The place audit reports 0 in all 13 places, `?test=flow` reports 0, and the autoplayer plays from chapter 1 to stage 85 with no page errors. `npm test`: 440 pass. After the follow-up: the audit, with the look-alike check, reports 0 in all 13 places and the three films (`AUDIT film memory`, `bells`, `sings`); flow 0; Mr Brown's and Helsinki's audits 0; `npm test`: 441 pass. Lint reports no new findings. The autoplayer skips film timing, so every film change above was checked in rendered frames instead.
 
+## Sir Donald Sangster: 48 Days
+
+**Visual review.** Every talk (22, 124 frames), all nine looks (a frame a second, played at full length) and the eleven films that play in the game (132 frames, one or two per caption) were rendered at 640 by 360 and looked at. Changed shots were filmed again at 1280 by 720. Not done: portrait framing for the changed shots, and listening.
+
+Confirmed and fixed (recorded words unchanged; the picture now shows them):
+
+- **The adding machine look** (chapter 1). The crank cut sat so close that the handle filled the shot. The camera now stands back, and the wheels cut comes sooner.
+- **"Mr Dixon counts the desks"** (the classroom look, chapter 3). Mr Dixon was not in the room. He now stands in the aisle between the rows, seen through the door, and points along the desks on his line. A look can now place people for its own length (`stage` in a look, `lookAt()` in `games/sangster/src/main.js`). They go back when it ends.
+- **The gun carriage look** (chapter 7) showed no one pulling it. Two drag ropes now run from the carriage to the right hands of the two bearers, and each grips a rope end (a `rope` kind in `props.js` `held()`).
+- **"At the park, guns fire a salute"** (the funeral film) showed the graveside and no guns. After the first shot over the grave, the film cuts to two field guns of the Jamaica Regiment beyond the crowd, each with a gunner, with a puff of smoke from the muzzle on each gun sound. The guns are general, not a named type (`docs/games/sangster.md`, stand-ins).
+- **"A bugle plays the Last Post"** showed the bugler with the bugle at his side. He now raises it to his lips and lowers it when the shot leaves him. The shot is now from his right front. `engine/grip.js` gains `toLips()`, so any game's bugler or trumpeter can play the same way (`docs/ENGINE.md`).
+- **"In Montreal it is winter. The snow lies deep"** showed the window filled by the dark stone wing. The far wing now stands back across the grounds, with snow on its roof, drifts along the paths and white ground below. The shot looks down through the window.
+- **"Mr Neita tells the staff. They clap and cheer"** showed only the two women. The shot is now over Mr Neita's shoulder as he talks, with the staff clapping beyond him.
+- **The funeral soldiers** stood with bent knees (IdleM), which read as a crouch in the film. They stand on Idle now.
+- **A talk with Mr Sangster from his office door** (owner, 12 December 2026: "Right by Sangster's office door. Another conversation happens without framing the person in view"). The door leaf stood open at 49 degrees across the doorway with nothing solid in it. From the doorway it filled the left of the shot, and from just inside, the lens was in the leaf. The door now stands open square against the left jamb and is solid. The talk camera in every game now steps aside to a clear view when scenery hides the face or crowds the shot (`sightSpot` in `engine/composition.js`, `docs/ENGINE.md`). Checked from four spots in and outside the door, and on 86 Wax and Bass talk frames (no change where the view was clear).
+
+Seen and fine: every talk frames the face and hands above the box at eye level. The typing, mace, CECC, desk, count and $100 note looks show their things. The Budget, Black River, Captain, school, deputy leader, election, Day 48 and funeral street films match their captions.
+
+**Body check (rule 15).** `full-check.mjs sangster sel_police66` (the bearers, regiment, gunners and bugler) in IdleM, Idle and WalkFormal at five points of the stride, with the neck, phone and crowd copies. Every sheet was looked at. The full-detail body showed its hair under the cap (2.9 mm) and the body through the tunic in the stride (10.7 mm). The fix made for `sel_police66_lo` in the Independence follow-up does not reach this body, because each file of a body has its own vertex numbers. Its own points are now in `engine/clothfix-hide.json`, and it reports 0 with no holes on the sheets. Still visible: the red stripe down the trousers looks patchy from the side in every pose. It is in the body itself, the same in Selassie, and small at film distance. The bugle pose is set in code, not a clip, so it was looked at in the film frames only.
+
 ## Remaining review
 
-Wax and Bass, Selassie and Independence are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence and Sangster are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

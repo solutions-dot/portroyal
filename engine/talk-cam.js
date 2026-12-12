@@ -158,7 +158,7 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
      normal view must be observed as well"): the pitch the first step found is kept, and for RELAX seconds after end() eye() eases the same state
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
-  T.begin = () => { T.direction = T.probe = T.lens = null; T.back = 0; T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
+  T.begin = () => { T.direction = T.probe = T.lens = T.sight = null; T.back = 0; T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
   T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {

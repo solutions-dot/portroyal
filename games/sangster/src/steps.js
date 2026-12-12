@@ -103,8 +103,8 @@ export const LOOKS = {
   adder: { place: "ministry", at: [-0.2, -0.6], label: "Use the adding machine", title: "The adding machine", sound: "", act: 7.5,
     view: V([-0.5, 1.12, -1.48], [-0.78, 0.95, -1.9], 34),   /* the keys, from the front and a little to the right, as you set the figures */
     cuts: [
-      { line: 1, p: [-0.3, 0.98, -1.74], look: [-0.6, 0.9, -1.93], fov: 32, push: 0.08 },   /* the crank, from its own side, as it goes round */
-      { line: 1, after: 2.0, p: [-0.75, 1.07, -1.66], look: [-0.75, 1.0, -1.98], fov: 26, push: 0.06 },   /* the wheels in the window, rolling up to the total */
+      { line: 1, p: [-0.02, 1.08, -1.58], look: [-0.64, 0.92, -1.93], fov: 38, push: 0.06 },   /* the crank, from its own side, as it goes round (back far enough that the handle does not fill the shot, 12 December 2026) */
+      { line: 1, after: 1.1, p: [-0.75, 1.07, -1.66], look: [-0.75, 1.0, -1.98], fov: 26, push: 0.06 },   /* the wheels in the window, rolling up to the total */
       { line: 2, p: [0.25, 1.55, -0.85], look: [-0.75, 0.95, -1.95], fov: 40, push: 0.1 },   /* the desk and the ledgers, as the meaning is told */
     ],
     say: ["You key in the figures and pull the crank.", "The wheels turn and click. The total comes up."],
@@ -127,7 +127,8 @@ export const LOOKS = {
     lines: ["In 1965 Commonwealth finance ministers met in Kingston.", "Donald Sangster chaired the meeting.", "Some writers called him Mr Commonwealth."], page: "commonwealth" },
   classroom: { place: "school", at: [-4, -4.3], label: "Look inside", title: "A new classroom", view: V([-4, 1.5, -4.9], [-4, 1.0, -10.5], 46), sound: "door", act: 2.8,
     say: ["The green door swings open.", "New desks in rows. A clean blackboard. New books."],
-    lines: ["In the 1960s Jamaica built many new schools.", "More children could go to school near home.", "Mr Dixon counts the desks for the Ministry."], page: "schools" },
+    lines: ["In the 1960s Jamaica built many new schools.", "More children could go to school near home.", "Mr Dixon counts the desks for the Ministry."], page: "schools",
+    stage: [{ who: "dixon", at: [-3.75, -9.0], face: [-5.4, -7.9] }], cast: [{ who: "dixon", clip: "Point", line: 4 }] },   /* he stands in the aisle between the two rows of desks, seen through the door, and points along them on his line */
   desk: { place: "valeroyal", at: [3.6, -2.9], label: "Look at his desk", title: "His desk", view: V([4.25, 1.45, -3.2], [4.55, 0.8, -3.98], 36), sound: "click", act: 2.6,
     say: ["You switch on his lamp.", "The Budget papers for next year, his pen, his glasses."],
     lines: ["He was working on the 1967 to 1968 Budget.", "On Saturday 18 March he fell ill.", "Doctors came. He was very ill indeed."], page: "illness" },

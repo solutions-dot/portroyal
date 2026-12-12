@@ -14,7 +14,8 @@ export function cancelConversation(camera) {
   if (shot) {
     shot.T.relax = 0;
     shot.T.back = 0;
-    shot.T.direction = shot.T.probe = shot.T.lens = null;
+    shot.T.direction = shot.T.probe = shot.T.lens = shot.T.sight = null;
+    shot.T.aside?.set(0, 0, 0);
   }
   pending.delete(camera);
 }
@@ -78,6 +79,37 @@ export function clearance(scene, origin, direction, length) {
   return Math.min(sceneryRoom(scene, origin, direction, length, solids(scene)), peopleRoom(scene, origin, direction, length));
 }
 
+/* a clear view of the speaker (12 December 2026, Sangster: "Right by Sangster's office door. Another conversation happens without framing the person
+   in view"; the lens stood inside the open door leaf). The talk camera is your eye, wherever you stood when you tapped. If scenery stands between the lens
+   and the speaker's face, or crowds the sides of the shot close by (within 0.9 m at 17 degrees off the line to the face, 0.6 m at 34 degrees: a door leaf, a post, a partition's edge), the camera steps to the nearest
+   spot that sees the face clearly: sideways up to 0.9 m and in up to 0.8 m, never through a wall to get there, never nearer than COVER_NEAR to the speaker,
+   and the view turns with it so the face stays where the framing put it. It eases there and back like the rest of the talk move. People are not counted
+   here: a bystander walking through is handled by peopleRoom. */
+export const SIGHT_NEAR = 0.45;
+const SIDES = [0, .3, -.3, .6, -.6, .9, -.9], INS = [0, .4, .8];
+function seesFace(scene, c, head, scenery) {
+  for (const dy of [0, -.2]) {
+    _v.set(head.x - c.x, head.y + dy - c.y, head.z - c.z); const L = _v.length(); if (L < .4) continue;
+    if (firstHit(c, _v.clone().normalize(), L - .3, scene, scenery)) return false;
+  }
+  const yaw = Math.atan2(head.x - c.x, head.z - c.z);
+  for (const [t, near] of [[-.3, SIGHT_NEAR * 2], [.3, SIGHT_NEAR * 2], [-.6, SIGHT_NEAR * 1.33], [.6, SIGHT_NEAR * 1.33]]) if (firstHit(c, new Vector3(Math.sin(yaw + t), 0, Math.cos(yaw + t)), near, scene, scenery)) return false;   /* nothing filling the sides of the shot close by */
+  return true;
+}
+export function sightSpot(scene, p, head, scenery = sceneSolids(scene)) {
+  if (!head || !Number.isFinite(head.y) || seesFace(scene, p, head, scenery)) return new Vector3();
+  const to = new Vector3(head.x - p.x, 0, head.z - p.z), d = to.length(); if (d < .3) return new Vector3();
+  to.normalize(); const side = new Vector3(to.z, 0, -to.x);
+  for (const f of INS) for (const sx of SIDES) {
+    if (!sx && !f) continue;
+    if (d - f < 1.25) continue;   /* COVER_NEAR in engine/talk-cam.js */
+    const off = new Vector3().addScaledVector(side, sx).addScaledVector(to, f), L = off.length(), c = p.clone().add(off);
+    if (firstHit(p, off.clone().normalize(), L + .2, scene, scenery)) continue;   /* the way there is open */
+    if (seesFace(scene, c, head, scenery)) return off;
+  }
+  return new Vector3();
+}
+const _UP = new Vector3(0, 1, 0);
 export function drawConversation(camera, scene, render) {
   scenes.set(camera, scene);
   const shot = pending.get(camera);
@@ -85,8 +117,17 @@ export function drawConversation(camera, scene, render) {
   pending.delete(camera);
   const { head, T, dt } = shot;
   const returning = !T.on || T.held;
-  if (returning && !T.direction) return render();
-  const p = camera.position.clone(), fov = camera.fov;
+  if (returning && !T.direction && !(T.aside?.lengthSq() > 1e-5)) return render();
+  const eye = camera.position.clone(), fov = camera.fov, q0 = camera.quaternion.clone();
+  /* the step to a clear view, asked again when you move or once a second, eased like the rest */
+  if (!returning && head) {
+    if (!T.sight || T.sight.p.distanceTo(eye) > .15 || (T.sight.age += Math.min(dt, .1)) > 1) T.sight = { p: eye.clone(), want: sightSpot(scene, eye, head), age: 0 };
+  }
+  const wantOff = returning || !T.sight ? new Vector3() : T.sight.want;
+  T.aside = (T.aside || new Vector3()).lerp(wantOff, 1 - Math.exp(-4 * Math.min(dt, .1)));
+  if (T.aside.lengthSq() < 1e-6 && !wantOff.lengthSq()) T.aside.set(0, 0, 0);
+  const p = eye.clone().add(T.aside);
+  if (returning && !T.direction) { try { camera.position.copy(p); camera.updateMatrixWorld(); return render(); } finally { camera.position.copy(eye); camera.updateMatrixWorld(); } }   /* only the step back to your eye is left to ease */
   const dir = returning ? T.direction : new Vector3(p.x - head.x, 0, p.z - head.z);
   const d = dir.length();
   if (d < .05) return render();
@@ -110,13 +151,20 @@ export function drawConversation(camera, scene, render) {
   if (returning) fit.fov = fov;
   T.lens = (T.lens ?? fov) + (fit.fov - (T.lens ?? fov)) * k;
   try {
-    camera.position.addScaledVector(dir, T.back);
+    camera.position.copy(p).addScaledVector(dir, T.back);
+    const h = head || T.sightHead;
+    if (head) T.sightHead = { x: head.x, z: head.z };
+    if (h && T.aside.lengthSq() > 1e-6) {   /* stepped aside: turn by the angle the step moved the speaker, so the face stays where it was framed */
+      let turn = Math.atan2(p.x - h.x, p.z - h.z) - Math.atan2(eye.x - h.x, eye.z - h.z); turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      camera.rotateOnWorldAxis(_UP, turn);
+    }
     camera.fov = T.lens;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     return render();
   } finally {
-    camera.position.copy(p);
+    camera.position.copy(eye);
+    camera.quaternion.copy(q0);
     camera.fov = fov;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

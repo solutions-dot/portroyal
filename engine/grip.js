@@ -152,6 +152,40 @@ export function handsOn(model, item, weight) {
   }
   model.updateMatrixWorld(true);
 }
+/* toLips(model, side, item, weight, opts): a bugle, horn or trumpet held in a grip() hand, raised to the mouth and played (Sangster, 12 December 2026:
+   "A bugle plays the Last Post" showed the bugler with it at his side, since no clip plays one). Each frame (as a gripTick reach entry, so after the
+   mixer) the instrument is set level in front of the face with its mouthpiece at the lips and its bell forward, and the arm reaches to hold it by its
+   loop. weight 0 to 1 eases it up and back down; at 0 the item returns to where grip() hung it. opts: mouthpiece and hold, two points in the item's own
+   frame (the end that meets the lips, the place the fist closes on); tilt, the turn about its own x axis that brings the bell level; lips, [up, forward]
+   from the head bone to the mouth. Use it as: (model.userData.grips ||= []).push({ reach: (m) => toLips(m, 'Right', obj, w()), bones: armBones(m) }). */
+const _lm = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _lv = new THREE.Vector3(), _lu = new THREE.Vector3(), _lx = new THREE.Vector3(1, 0, 0);
+export function toLips(model, side, item, weight, { mouthpiece = [0, 0, -0.07], hold = [0.02, 0.075, 0], tilt = 0.57, lips = [0.03, 0.11] } = {}) {
+  const rest = item.userData.lipsRest || (item.userData.lipsRest = { p: item.position.clone(), q: item.quaternion.clone() });
+  const w = Math.max(0, Math.min(1, weight || 0)), ease = w * w * (3 - 2 * w);
+  if (!(ease > 0) || !item.parent) { item.position.copy(rest.p); item.quaternion.copy(rest.q); return; }
+  const head = model.getObjectByName('mixamorigHead'), arm = model.getObjectByName('mixamorig' + side + 'Arm'), elbow = model.getObjectByName('mixamorig' + side + 'ForeArm'), hand = model.getObjectByName('mixamorig' + side + 'Hand');
+  if (!head || !arm || !elbow || !hand) return;
+  model.updateMatrixWorld(true);
+  const mq = wq(model), fwd = _lv.set(0, 0, 1).applyQuaternion(mq); fwd.y = 0; fwd.normalize();
+  const yaw = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), fwd);
+  const scl = new THREE.Vector3(); item.parent.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), scl);
+  const s = scl.x || 1;
+  /* where the instrument goes: level, facing the way the body faces, its mouthpiece at the lips */
+  const Q = yaw.clone().multiply(_lq.setFromAxisAngle(_lx, tilt));
+  const L = wp(head).addScaledVector(_lu.set(0, 1, 0), lips[0]).addScaledVector(fwd, lips[1]);
+  const P = L.clone().sub(new THREE.Vector3(...mouthpiece).multiplyScalar(s).applyQuaternion(Q));
+  const D = new THREE.Matrix4().compose(P, Q, new THREE.Vector3(s, s, s));
+  /* the arm reaches so the fist closes on the loop, elbow down and out to the side */
+  const T = new THREE.Vector3(...hold).applyMatrix4(D), out = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).multiplyScalar(side === 'Right' ? -1 : 1);
+  const before = [arm.quaternion.clone(), elbow.quaternion.clone()], k = model.getObjectByName('mixamorig' + side + 'HandMiddle1');
+  for (let it = 0; it < 2; it++) { const hw = wp(hand), pm = k ? hw.clone().lerp(wp(k), 0.6) : hw; reachTo(model, side, T.clone().sub(pm.sub(hw)), new THREE.Vector3(0, -1, 0).addScaledVector(out, 0.8).normalize()); }
+  arm.quaternion.slerp(before[0], 1 - ease); elbow.quaternion.slerp(before[1], 1 - ease);
+  model.updateMatrixWorld(true);
+  /* then the instrument, placed in the hand's frame so it moves with the fist, eased from where it hung */
+  _lm.copy(item.parent.matrixWorld).invert().multiply(D);
+  const lp = new THREE.Vector3(), lq = new THREE.Quaternion(); _lm.decompose(lp, lq, new THREE.Vector3());
+  item.position.copy(rest.p).lerp(lp, ease); item.quaternion.copy(rest.q).slerp(lq, ease);
+}
 /* crownY(model): the world height of the top of this person's head, or of the hat or wrap on it: the highest skin, hair or headwear vertex near the head bone,
    read from the posed, skinned body. A load carried on the head rests here. (Kendal, 6 December 2026: Miss Cleo's basket sat 7 cm down on her forehead, because
    each game set a head load by a number from the head bone.) */

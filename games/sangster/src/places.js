@@ -107,8 +107,11 @@ function ministry() {
   partition(PX, Z0 + T / 2, PX, PZ, []);
   partition(PX, PZ, X1 - T / 2, PZ, [{ at: DOOR - PX, w: 1.0, h: 2.15 }]);
   Q.walls.push([PX - 0.07, Z0, PX + 0.07, PZ + 0.07], [PX, PZ - 0.07, DOOR - 0.5, PZ + 0.07], [DOOR + 0.5, PZ - 0.07, X1, PZ + 0.07]);
-  const door = W.makeDoor({ w: 0.95, h: 2.1, kind: "panel", color: 0x5a3a24, frame: 0x4a2f1e, handle: "knob", open: -0.85 });
+  /* open square to the partition, back against the left jamb, out of the way in and of the view of his desk; solid, so nobody stands inside it
+     (12 December 2026: at 49 degrees it stood across the doorway, and a talk from there looked at Mr Sangster past, or from inside, the leaf) */
+  const door = W.makeDoor({ w: 0.95, h: 2.1, kind: "panel", color: 0x5a3a24, frame: 0x4a2f1e, handle: "knob", open: -1.5 });
   add(Q, door, DOOR, PZ + 0.05, 0, 0);
+  Q.walls.push([DOOR - 0.56, PZ - 1.0, DOOR - 0.42, PZ]);
   add(Q, O.card("MINISTER", 0.36, 0.09, { bg: "#c8a25a", fg: "#2a1a10" }), DOOR, PZ + 0.062, 2.45, 0);   /* on the frame over the door */
   /* ceiling: fluorescent fittings and fans */
   for (const [x, z] of [[-3.4, -2.4], [-0.8, -2.4], [-3.4, 1.2], [-0.8, 1.2], [3.3, 0.6], [3.8, -4.0]]) add(Q, tubeLight(), x, z, H - 0.04);

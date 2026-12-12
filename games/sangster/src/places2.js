@@ -16,6 +16,8 @@ import { car } from "../../../engine/cars.js";
 import * as F from "../../../engine/flora.js";
 import * as PL from "../../../engine/plants.js";
 import { base, add, wall, solid1, person, crowd, ground, strip, face, dyn, sm, span, filmHold, hangingFlag, flagStand, tubeLight, wallClock } from "./place-kit.js";
+import { toLips, armBones } from "../../../engine/grip.js";
+import { puffTexture } from "../../../engine/cloud-tex.js";
 
 const rests = (m) => ((m.userData.rests = true), m);
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -984,17 +986,22 @@ function ward() {
   const snow = plane(60, 60, solid(0xf4f6f8, 0.9), 0, -2.5, 0, out);
   snow.rotation.x = -Math.PI / 2;
   const stoneM = std(TX.stone([140, 138, 132], [6, 4]), 0.95);
-  box(16, 12, 4, stoneM, -3, 3.0, 9, out);
-  box(16.2, 0.3, 4.2, solid(0xf6f8fa, 0.9), -3, 9.15, 9, out);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) box(0.9, 1.3, 0.05, solid(0x3a4048, 0.3), -9 + i * 2.4, 1.2 + j * 3.2, 6.98, out);
-  box(8, 5, 4, stoneM, 9, 0, 14, out);
-  box(8.2, 0.3, 4.2, solid(0xf6f8fa, 0.9), 9, 2.65, 14, out);
+  /* the far wing stands back across the snowy grounds, so the deep snow shows below it through the window (12 December 2026: with the wing
+     close, the window showed only a grey wall) */
+  box(22, 9, 4, stoneM, -3, 2.0, 30, out);
+  box(22.2, 0.4, 4.2, solid(0xf6f8fa, 0.9), -3, 6.7, 30, out);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) box(0.9, 1.3, 0.05, solid(0x3a4048, 0.3), -12 + i * 2.6, 0.4 + j * 3.0, 27.98, out);
+  box(8, 4, 4, stoneM, 10, -0.5, 18, out);
+  box(8.2, 0.4, 4.2, solid(0xf6f8fa, 0.9), 10, 1.7, 18, out);
+  for (const [x, z, w, d] of [[-4, 14, 7, 2.4], [5, 22, 5, 2], [-10, 20, 4, 3]]) {   /* drifts heaped along paths and walls */
+    const dr = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), solid(0xf6f8fa, 0.9)); dr.scale.set(w / 2, 0.55, d / 2); dr.position.set(x, -2.5, z); out.add(dr);
+  }
   for (const [x, z, k] of [[4, 4, 1], [6.5, 6, 0.8], [-6, 5, 1.1]]) {   /* bare winter trees */
     const tr = grp(out, x, -2.5, z), bark = solid(0x4a4440, 0.9);
     cyl(0.08 * k, 0.14 * k, 4 * k, bark, 0, 2 * k, 0, tr, 7);
     for (let i = 0; i < 6; i++) { const br = cyl(0.02, 0.05 * k, 1.8 * k, bark, 0, 0, 0, tr, 5); br.position.set(Math.cos(i * 1.1) * 0.5 * k, (2.6 + (i % 3) * 0.6) * k, Math.sin(i * 1.1) * 0.5 * k); br.rotation.set(Math.sin(i * 1.1) * 0.8, 0, -Math.cos(i * 1.1) * 0.8); }
   }
-  box(40, 30, 0.1, new THREE.MeshBasicMaterial({ color: 0xd4dae0 }), 0, 6, 20, out);
+  box(70, 40, 0.1, new THREE.MeshBasicMaterial({ color: 0xd4dae0 }), 0, 8, 40, out);
   out.traverse((o) => (o.userData.far = true));
   add(Q, out, WX, Z0 - 2, 0, Math.PI);
   const win = sashWindow(WIN.w, WIN.h, { paint: 0xe8ece8, mode: null, louvre: false, panes: [2, 3], room: false });
@@ -1309,8 +1316,13 @@ function church() {
     wh.position.set(-0.4, 0.68, s * 0.68);
     gc.add(wh);
     for (let i = 0; i < 8; i++) { const sp = box(0.04, 1.22, 0.04, wood, -0.4, 0.68, s * 0.68, gc); sp.rotation.z = (i / 8) * Math.PI; }
-    const rope = box(4.0, 0.025, 0.025, solid(0xd8d0b8, 0.9), 3.1, 0.92, s * 0.62, gc);
-    rope.rotation.y = s * -0.12;
+  }
+  /* the two drag ropes, thick enough to read (they were 2.5 cm boxes, unseen at the look's distance: 12 December 2026), each from the front of the carriage
+     to the right hand of its man (the bearers walk 5.2 m ahead at z +-0.78, facing +x, so a right hand is 0.22 m to their -z side, holding a rope end: props.js "rope") */
+  for (const [z0, z1] of [[0.5, 0.56], [-0.5, -1.0]]) {
+    const a = new THREE.Vector3(1.3, 0.93, z0), b = new THREE.Vector3(5.12, 0.86, z1), mid = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b);
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, len, 8), solid(0xd8d0b8, 0.9));
+    rope.position.copy(mid); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); gc.add(rope);
   }
   cyl(0.05, 0.05, 1.4, dark, -0.4, 0.68, 0, gc, 8).rotation.x = Math.PI / 2;
   const coffin = grp(gc, 0, 1.01, 0);
@@ -1336,8 +1348,8 @@ function church() {
     const jx = x + ((li * 37) % 7) * 0.08;
     crowd(Q, LOOK[li++ % LOOK.length], jx, z, z > 0 ? Math.PI : 0, { kind: "watch", at: [jx, 0], idles: ["Idle", "WeightShift"], react: ["HeadTurn"], every: [7, 12] }, { spare: true });
   }
-  crowd(Q, "sel_police66", -19, 2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer1", tag: "bearer" });
-  crowd(Q, "sel_police66", -19, -2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer2", tag: "bearer" });
+  crowd(Q, "sel_police66", -19, 2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer1", tag: "bearer", held: "rope" });
+  crowd(Q, "sel_police66", -19, -2.5, Math.PI / 2, { kind: "watch", idles: ["IdleM"], at: [0, 0], every: [999, 999] }, { id: "bearer2", tag: "bearer", held: "rope" });
   person(Q, "gayle", "gayle", 3.0, 5.5, Math.PI, { kind: "watch", at: [3, 0], idles: ["Idle"], react: ["HeadTurn"], every: [6, 10] });
   /* ---- George VI Memorial Park (now National Heroes Park), the burial, Monday 17 April 1967 ----
      Built from the Gleaner's photographs of that day (Gleaner 2019 and 2025 retrospectives, docs/games/sangster.md "The burial"): flat open
@@ -1399,8 +1411,8 @@ function church() {
   const CLERGY = { raw: true, hat: false, tint: { Jacket: "#f2f0ea", Shirt: "#f2f0ea", Breeches: "#18181c", Waistcoat: "#18181c", Tie: "#18181c", Shoes: "#141414" } };
   const CBODY = ["man_suit", "sg_mp63a", "sg_mp63b", "sg_mp63c", "sg_clerk63"];   /* five men, five faces, all robed alike */
   for (const [ci, [x, z]] of [[-3.0, -1.0], [-3.05, 0], [-3.0, 1.0], [-3.85, -0.5], [-3.85, 0.5]].entries()) { const [wx, wz] = PW(x, z); crowd(Q, CBODY[ci], wx, wz, Math.PI / 2, { kind: "watch", at: PW(0, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "clergy", ...CLERGY }); }
-  for (let i = 0; i < 6; i++) { const [wx, wz] = PW(-1.5 + i * 0.75, -2.2); crowd(Q, "sel_police66", wx, wz, 0, { kind: "watch", at: PW(-1.5 + i * 0.75, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "regiment", uniform: "regiment" }); }
-  { const [wx, wz] = PW(3.6, -2.2); crowd(Q, "sel_police66", wx, wz, -0.4, { kind: "watch", at: PW(0, 0), idles: ["IdleM"], every: [999, 999] }, { tag: "bugler", held: "bugle", uniform: "regiment" }); }
+  for (let i = 0; i < 6; i++) { const [wx, wz] = PW(-1.5 + i * 0.75, -2.2); crowd(Q, "sel_police66", wx, wz, 0, { kind: "watch", at: PW(-1.5 + i * 0.75, 0), idles: ["Idle"], every: [999, 999] }, { tag: "regiment", uniform: "regiment" }); }
+  { const [wx, wz] = PW(3.6, -2.2); crowd(Q, "sel_police66", wx, wz, -0.4, { kind: "watch", at: PW(0, 0), idles: ["Idle"], every: [999, 999] }, { tag: "bugler", held: "bugle", uniform: "regiment" }); }
   const MOURN = ["sg_mp63a", "sg_mp63b", "sg_mp63c", "sel_crowdwoman66", "sg_marshal63", "sel_crowdman66_b"];
   MOURN.forEach((look, i) => { const [wx, wz] = PW(-1.4 + i * 0.7, 2.6); crowd(Q, look, wx, wz, Math.PI, { kind: "watch", at: PW(-1.4 + i * 0.7, 0), idles: ["Idle", "WeightShift"], every: [9, 14] }, { tag: "mourner" }); });
   const PCROWD = ["sel_crowdwoman66", "sel_girl66", "sel_crowdman66", "br_man33b", "woman57", "sel_crowdman66_c", "sel_boy66", "woman_elder", "sel_crowdwoman66_c", "br_man33a", "girl", "sel_crowdman66_d", "br_woman33", "sel_crowdwoman66_b", "ss_tubby", "sel_crowdman66_b", "sel_crowdwoman66_d", "ss_worker"];
@@ -1409,6 +1421,37 @@ function church() {
     const jx = x + ((pi2 * 29) % 5) * 0.07, [wx, wz] = PW(jx, z + ((pi2 * 13) % 3) * 0.12);
     crowd(Q, PCROWD[pi2++ % PCROWD.length], wx, wz, ry, { kind: "watch", at: PW(jx * 0.6, 0), idles: ["Idle", "WeightShift"], react: ["HeadTurn"], every: [8, 14] }, { spare: true });
   }
+  /* the saluting guns (the 56-gun salute, Gleaner 18 April 1967): two field guns of the Jamaica Regiment beyond the crowd, each with its gunner,
+     a puff of white smoke from the muzzle with each shot of the film (12, 14, 16 s), so the salute the caption names is seen as well as heard.
+     A general field gun, not a copy of a named type (docs/games/sangster.md, stand-ins). */
+  const gunM = solid(0x4a4e3a, 0.6, 0.3), gunDark = solid(0x2a2c24, 0.7, 0.3), PUFFS = [];
+  const smokeTex = puffTexture();
+  [[-13.6, -10.0, 0.35], [-11.0, -10.8, 0.25]].forEach(([x, z, ry], gi) => {
+    const gn = grp(pk, x, 0, z); gn.rotation.y = Math.PI + ry;
+    for (const sx of [-0.55, 0.55]) { const wh = cyl(0.5, 0.5, 0.09, gunDark, sx, 0.5, 0, gn, 18); wh.rotation.z = Math.PI / 2; cyl(0.08, 0.08, 0.12, gunM, sx, 0.5, 0, gn, 10).rotation.z = Math.PI / 2; }
+    cyl(0.04, 0.04, 1.2, gunM, 0, 0.5, 0, gn, 8).rotation.z = Math.PI / 2;
+    box(0.7, 0.55, 0.05, gunM, 0, 0.82, 0.12, gn);   /* the shield */
+    const br = cyl(0.06, 0.09, 1.7, gunM, 0, 0.72, 0.55, gn, 12); br.rotation.x = Math.PI / 2 - 0.3;
+    const tr = box(0.16, 0.1, 1.5, gunM, 0, 0.27, -0.8, gn); tr.rotation.x = -0.3;
+    const muzzle = new THREE.Vector3(0, 0.72 + Math.sin(0.3) * 0.85, 0.55 + Math.cos(0.3) * 0.85);
+    const th = Math.PI + ry, [wx, wz] = PW(x + 1.1 * Math.cos(th) - 0.5 * Math.sin(th), z - 1.1 * Math.sin(th) - 0.5 * Math.cos(th));   /* the gunner beside the trail, on the gun's right */
+    crowd(Q, "sel_police66", wx, wz, Math.PI + ry, { kind: "watch", at: PW(0, 0), idles: ["Idle"], every: [999, 999] }, { tag: "gunner", uniform: "regiment" });
+    for (let k = 0; k < 4; k++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: 0xdcd8d0, transparent: true, opacity: 0, depthWrite: false }));
+      sp.userData.noBatch = true; sp.userData.noAudit = true; sp.visible = false;
+      gn.add(sp); PUFFS.push({ sp, at: 12.1 + gi * 2 + (gi === 1 ? 0 : 0), again: gi === 0 ? 16.1 : null, k, muzzle });
+    }
+  });
+  const salute = (t) => {
+    for (const p of PUFFS) {
+      const t0 = t >= (p.again ?? 1e9) ? p.again : p.at, u = (t - t0) / 3.2;
+      if (t < 0 || u < 0 || u > 1) { p.sp.visible = false; continue; }
+      p.sp.visible = true;
+      p.sp.material.opacity = 0.9 * Math.min(1, u * 8) * (1 - u);
+      p.sp.scale.setScalar(0.4 + u * (2.2 + p.k * 0.5));
+      p.sp.position.copy(p.muzzle).add(new THREE.Vector3((p.k - 1.5) * 0.25 * u, u * (0.8 + p.k * 0.35), u * (0.6 + p.k * 0.4)));
+    }
+  };
   /* the procession moves along the street, west to east; x0 to x1 over the scene */
   const move = (x, on) => {
     gc.visible = on;
@@ -1423,7 +1466,17 @@ function church() {
     });
   };
   Q.reveal.carriage = (k) => { k = +k; move(lerp(-16, 6, k), k > 0 && k < 1); };
-  Q.films.funeral = filmHold(Q, [], (t) => move(-18 + Math.max(0, t) * 1.4, t >= 0));
+  /* the bugler raises his bugle to his lips for the Last Post at 18 s and lowers it when the shot leaves him (engine/grip.js toLips) */
+  let lipsW = 0;
+  const bugle = (t) => {
+    lipsW = t < 0 ? 0 : Math.max(0, Math.min(1, (t - 17.4) / 0.9, (29.5 - t) / 0.9));
+    for (const n of extrasOf(Q, "bugler")) {
+      Q.life?.pin?.(n, t >= 0);   /* pinned, he keeps his full body: beyond 55 m from the player a light copy stands in, without the bugle's raise */
+      const it = n.m.userData.held?.[0]?.obj, gs = (n.m.userData.grips ||= []);
+      if (it && !gs.some((g) => g.lips)) gs.push({ lips: true, bones: armBones(n.m), reach: (m) => toLips(m, "Right", it, lipsW) });
+    }
+  };
+  Q.films.funeral = filmHold(Q, [], (t) => { move(-18 + Math.max(0, t) * 1.4, t >= 0); bugle(t); salute(t); });
   Q.enter = () => move(-40, false);
   Q.keepOff = [{ pts: [[6, 8], [3, 4.8]], w: 0.8 }];
   return Q;
