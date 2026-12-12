@@ -102,7 +102,7 @@ function myersWard() {
   for (let k = 0; k < 7; k++) rest(box(0.138, 0.007, 0.004, dark, -0.06, -0.074 + k * 0.0205, 0.066, rg));
   rest(box(0.11, 0.05, 0.006, radio.dial, 0.077, 0.048, 0.062, rg));   /* the dial window */
   for (let k = 0; k < 7; k++) rest(box(0.002, k % 2 ? 0.01 : 0.016, 0.002, dark, 0.032 + k * 0.015, 0.052, 0.066, rg));
-  radio.needle = rest(box(0.003, 0.04, 0.003, solid(0xb02a20, 0.5), 0.04, 0.048, 0.067, rg));   /* the needle, which moves along the dial as the knob turns */
+  radio.needle = rest(box(0.003, 0.04, 0.003, solid(0xb02a20, 0.5), 0.04, 0.048, 0.067, rg)); radio.needle.userData.fixed = true;   /* the needle, which moves along the dial as the knob turns (held by the dial, as the knob is by the case) */
   radio.knob = cyl(0.026, 0.026, 0.02, solid(0xc8c0a8, 0.6), 0.077, -0.04, 0.07, rg, 14); radio.knob.rotation.x = Math.PI / 2; rest(radio.knob);
   rest(box(0.005, 0.02, 0.005, dark, 0, 0.011, 0.01, radio.knob));
   for (const x of [-0.13, 0.13]) rest(box(0.012, 0.03, 0.012, chrome, x, 0.112, 0, rg));   /* the carry handle */

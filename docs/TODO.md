@@ -116,6 +116,11 @@ Live on the menu since 25 November 2026. The full list and the faults still visi
 - [ ] The shared library has one dance (`Dance`, the owner's Mixamo "Silly Dancing", 12 December 2026), used by Lloyd and Miss Vi in the lane dance film. A couple of calmer dances that suit 1950s Kingston would let more of the crowd dance.
 - [ ] The last film, "Tonight Zara plays a small sound", plays in the place's daylight. Give the today place an evening light for that film, or re-record the caption.
 
+## Eventide (games/eventide)
+
+- [ ] **Blanket fit in chapter 4** (found in the visual review, 12 December 2026). `?test=blankets` reports 57 on `main` and on the review branch alike: Miss Hyacinth's and Miss Maude's blankets leave a hand or the left shoulder showing in some Idle and Talk1 frames. Refit the wrap (`games/eventide/src/blanket.js`) and look at it front, side and back.
+- [ ] **Portrait views** of the shots changed in the review (the fire opening, the gate, the dawn smoke, the flower close-ups), and a listen to the sound.
+
 ## Every game
 
 - [x] **One water tower in the engine.** `engine/water-tower.js` `buildWaterTower()` (straight legs on stone footings); Kendal, Bog Walk, Eventide, Melissa, Selassie and Windrush call it with their own helpers. `tests/shared-props.mjs` keeps copies out (21 Nov 2026).

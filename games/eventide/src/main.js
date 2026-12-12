@@ -587,7 +587,13 @@ const ACTIONS = {
   5: (P) => [{ label: 'Sort the news cards', x: P.spots.table[0], z: P.spots.table[1], r: 2.0, on: () => stage === 61, go: () => sortCards(0) }],
   6: (P) => [
     { label: 'Look at the story board', look: 'board', x: P.spots.board[0], z: P.spots.board[1], r: 2.2, on: () => stage === 71, go: () => lookBoard(P) },
-    { label: 'Lay a flower', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 72, go: () => { const k = ctr.flower || 0; P.laid[k].visible = true; ctr.flower = k + 1; putDown(0); uiSound('goal'); say(k ? 'A flower for Miss Dora, who sang.' : 'A flower for Miss Iris, the dressmaker.'); refreshGoal(true); if (ctr.flower >= 2) setStage(73); } },
+    { label: 'Lay a flower', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 72, go: async () => { const k = ctr.flower || 0; if (k >= 2) return; ctr.flower = k + 1; putDown(0); uiSound('goal'); refreshGoal(true);
+      /* a close-up of the flower going down at the foot of the monument, with its line (rule 13); it used to be a caption over whatever was in view,
+         still on screen when the plaque look began, which never showed the flowers (review, 12 December 2026) */
+      const o = P.laid[k], y0 = o.userData.y0 ??= o.position.y, at = o.getWorldPosition(new THREE.Vector3()), ep = EP;
+      await LOOK.look({ id: 'flower', at: [at.x, at.y + 0.2, at.z], dist: 1.5, lift: 0.55, fov: 44, act: 1.4, lines: [k ? 'A flower for Miss Dora, who sang.' : 'A flower for Miss Iris, the dressmaker.'],
+        reveal: (t) => { o.visible = t > 0.02; o.position.y = y0 + (1 - Math.min(1, t)) * 0.3; } });
+      if (ep !== EP) return; await LOOK.back(); o.visible = true; o.position.y = y0; if (ep === EP && ctr.flower >= 2) setStage(73); } },
     { label: 'Read the words', look: 'plaque', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 73, go: () => readPlaque(P) }],
 };
 ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }); } }, 1800); };
@@ -612,7 +618,7 @@ async function holdGate(P) {
   if (frozen) return; frozen = true; const ep = EP, kids = [0, 1, 2].map((i) => byId('kid' + i)), path = KID_ROUTE;
   /* two firefighters bring them, as the line says: one runs ahead and stands at the gate to wave them through, one comes down behind the last child */
   const ff = (x, z) => SC.extras.find((e) => Math.hypot(e.x - x, e.z - z) < 0.6), leadFF = ff(1.5, -21.5), backFF = ff(3.0, -26);
-  const FF_RUNS = [[leadFF, 3.8, [[1.4, -24], [1.4, -13], [-1.0, -10.2], [-0.9, -9.4]], [-1.68, -6]], [backFF, 7.4, [[1.4, -34], [1.4, -15.2]], [1.4, -8]]];
+  const FF_RUNS = [[leadFF, 3.8, [[1.4, -24], [1.4, -13], [0.9, -10.4], [1.2, -8.2]], [-1.68, -8]], [backFF, 7.4, [[1.4, -34], [1.5, -20.5]], [1.4, -8]]];   /* each stops to the side, out of the line of the shots that follow */
   const run = async (n, pts, face) => { n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN);
     for (let s = 0; s < pts.length - 1; s++) { const a = pts[s], b = pts[s + 1]; n.m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (!await tween(Math.hypot(b[0] - a[0], b[1] - a[1]) / KID_RUN, (k) => { n.m.position.x = n.x = a[0] + (b[0] - a[0]) * k; n.m.position.z = n.z = a[1] + (b[1] - a[1]) * k; n.m.userData.ground = n.ground = P.groundAt(n.x, n.z); })) return; }
     n.ctl.play(null); n.walking = false; if (face) n.m.rotation.y = Math.atan2(face[0] - n.x, face[1] - n.z); };
