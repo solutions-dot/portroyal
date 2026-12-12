@@ -193,7 +193,7 @@ function addPerson(id, gltf) {
 
 /* ---------- the story (engine/story.js): who moves it, the goal with its count, the gold arrow ---------- */
 let stage = 0;
-const WINNIE_RUN = 2.8;   /* m/s: a boy of 0.8 scale runs this fast with the shared Run clip paced to it, so his feet do not slide */
+const WINNIE_RUN = 2.8;   /* m/s: a boy of 0.8 scale runs this fast with the shared RunSprint clip paced to it, so his feet do not slide */
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,
   where: (id) => (P[id] ? (P[id].place === place ? [P[id].x, P[id].z] : null) : ACTS[id] && ACTS[id].place === place ? ACTS[id].at : id === 'parade' && place === 'parade' ? [27, 0] : null),
@@ -271,10 +271,10 @@ function makeCrowd(byBase) {
     m.scale.setScalar(kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14);
     const x0 = 11 + i * 0.3 + rnd(i, 3) * 1.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = 0.9 + rnd(i, 5) * 0.1;   /* sp: the share of the body's top running speed (engine/anim.js topSpeed), so no runner's ground speed is more than the legs can keep time with (3 December 2026: the crowd ran 26 to 37 m a second on legs that matched 4, and every foot slid) */
     const role = i === 9 ? 'hat' : [3, 14, 21].includes(i) ? 'trip' : rnd(i, 7) < 0.35 ? 'glance' : 'run';
-    m.userData.run = { x0, z0, sp, v: 0, dist: 0, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
+    m.userData.run = { clip: rnd(i, 11) < 0.5 ? 'Run' : 'RunSprint', x0, z0, sp, v: 0, dist: 0, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
       head: m.getObjectByName('mixamorigHead'), neck: m.getObjectByName('mixamorigNeck') };
     m.position.set(x0, 0, z0); m.rotation.y = -Math.PI / 2;
-    PAR.crowdRoot.add(m); animate(m, 'Run'); const ac = m.userData.anim;
+    PAR.crowdRoot.add(m); animate(m, m.userData.run.clip); const ac = m.userData.anim;
     { const rn = m.userData.run; rn.v = sp * (ac && ac.cur ? topSpeed(m, ac.cur.getClip()) : 4); rn.dist = rn.v * SURGE_SECONDS; }
     if (ac && ac.pace) ac.pace(m.userData.run.v); if (ac && ac.cur) ac.cur.time = rnd(i, 10) * ac.cur.getClip().duration;   /* steps out of time with each other */
     crowd.push(m);
@@ -306,7 +306,7 @@ const surgeAt = (k) => {
     if (r.role === 'trip') {   /* a trip and a catch: the stumble plays once, they lose two or three metres, then run on */
       lag = 2.6 * smooth(r.at, r.at + 0.12, kk);
       const want = kk >= r.at && kk < r.at + 0.1 ? 'trip' : 'run';   /* the crowd is not ticked by the game, so the clip is switched here, by the scene's own clock */
-      if (ac && ac.get('JogStumble') && want !== r.state) { r.state = want; if (want === 'trip') ac.play('JogStumble', true); else { ac.play('Run'); if (ac.pace) ac.pace(r.v); } }
+      if (ac && ac.get('JogStumble') && want !== r.state) { r.state = want; if (want === 'trip') ac.play('JogStumble', true); else { ac.play(r.clip); if (ac.pace) ac.pace(r.v); } }
     }
     const x = r.x0 - r.dist * kk + lag; m.position.set(x, 0, r.z0 + Math.sin(kk * 30 + r.wob) * 0.5); m.rotation.y = -Math.PI / 2 + Math.cos(kk * 30 + r.wob) * 0.25; front = Math.min(front, x);
     if (r.role === 'glance' && r.head) {   /* a look back over the shoulder, then eyes front again */
@@ -626,7 +626,7 @@ async function devTests() {
   if (test === 'walkers' || all) {   /* every full body walks whole loops at the speed the game moves it: feet must not slide, sink or float (engine/audit.js auditWalk). The light crowd copies are left out: their shoes are not a separate material, so the audit cannot measure them. */
     let bad = 0; const lines = [];
     for (const p of Object.values(P)) {
-      const run = p.id === 'winnie3', was = p.m.visible; p.m.visible = true; animate(p.m, run ? 'Run' : 'Walk');
+      const run = p.id === 'winnie3', was = p.m.visible; p.m.visible = true; animate(p.m, run ? 'RunSprint' : 'Walk');
       const sp = run ? WINNIE_RUN : p.scale < 0.9 ? 1.0 : 1.3, r = auditWalk(p.id, p.m, sp); bad += r.lines.length;   /* a child walks slower than an adult */
       lines.push(p.id + (run ? ' (running at ' + WINNIE_RUN + ' m/s)' : '') + ': stride ' + r.stride.toFixed(2) + ' m, slide ' + r.slide.toFixed(1) + ' cm, sink ' + r.sink.toFixed(1) + ' cm, float ' + r.float.toFixed(1) + ' cm', ...r.lines.map((l) => '  ' + l));
       animate(p.m, 'Idle'); p.m.visible = was;
@@ -700,7 +700,13 @@ function frame(t) {
     const len = Math.hypot(f, r);
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
-      [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
+      // Winnie leads east. Ease off as we catch him, leaving side steps and retreat free.
+      let vx = (fx * f - fz * r) / Math.max(1, len) * sp;
+      if (stage === 30 && P.winnie3 && vx > 0) {
+        const gap = P.winnie3.x - state.x;
+        vx = Math.min(vx, Math.max(0, WINNIE_RUN + (gap - 4) * 0.8));
+      }
+      [state.x, state.z] = clampPos(state.x + vx * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
       stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
     }
   }
@@ -725,7 +731,7 @@ function frame(t) {
   const actId = quiet ? Object.keys(ACTS).find((id) => ACTS[id].place === place && STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
   autoLook(state, camera, scene, $('act'), actId && LOOKS[actId], actId, actId && ACTS[actId].at);
   /* Chapter 3: Winnie runs ahead along the road, staying about nine metres in front of you, and waits at Parade; arriving there is the goal */
-  if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'Run' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
+  if (stage === 30 && P.winnie3) { const w = P.winnie3, tx = Math.min(state.x + 9, 29), run = w.x < tx - 0.2; if (run) w.x += WINNIE_RUN * dt; w.m.position.x = w.x; if (run !== w.running) { w.running = run; animate(w.m, run ? 'RunSprint' : 'Idle'); if (run && w.m.userData.anim && w.m.userData.anim.pace) w.m.userData.anim.pace(WINNIE_RUN); }   /* the run clip is paced to the speed he moves, so his feet do not slide (engine/anim.js pace) */ if (STORY.needs('parade') && Math.hypot(state.x - 27, state.z) < 3) STORY.done('parade'); }
   /* Chapter 4: the four people on the quiet road at dusk do not stand like posts: now and then each shifts a foot or turns the head (a short clip, then back to the idle), never while you talk to them */
   if (stage >= 40 && stage < 50 && quiet) for (const p of Object.values(P)) { if (p.place !== place || !p.m.visible || !p.m.userData.anim || !TALKS4[p.id] || (talking && talking.id === p.id)) continue;
     p.fidgetAt = p.fidgetAt || t / 1000 + 2 + Math.random() * 5; if (t / 1000 < p.fidgetAt) continue; p.fidgetAt = t / 1000 + 6 + Math.random() * 8; const c = ['WeightShift', 'HeadTurn', 'WeightShift', 'Nod'][Math.floor(Math.random() * 4)]; p.m.userData.anim.play(c, true); }
