@@ -184,9 +184,10 @@ Visually verified (rendered frames, 960 by 540 unless noted): the memory film wi
 
 **Body check of the follow-up's bodies (rule 15).** `full-check.mjs independence` was run for all 19 bodies the follow-up brings in, each in the clips it plays: the eight 1938 walkers and Kendal's adults in Walk and Idle, young Cissie in ReachOut, the bell ringer in Wave, the children in Clap, the cheering woman in Cheer and the band body in Idle. Every sheet was looked at from all four sides, with the clothes and neck close up. The 1938 and 1957 bodies are clean. Faults found:
 - `girl_small`'s shirt shows the body in Clap (13.6 mm). She no longer claps: the bells night uses the clean `girl_small_b_lo`, and the 2027 girl in that body plays without Clap.
-- `boy_b_lo` (a bells child) shows his shoulder through his shirt in Idle (4.3 mm). It is small and dim at night, and it is still visible on the sheet.
-- The band body's hair shows under the cap at the back (2.9 mm), and its trouser shows at the shoe (1.8 mm). Neither shows at the film's distance.
-These faults were already in the bodies' own games and are left as they are.
+- `boy_b_lo` (a bells child) showed his shoulder through his shirt in Idle (4.3 mm).
+- The band body's hair showed under the cap at the back (2.9 mm), and its trousers showed at the shoe (1.8 mm) and under the tunic in a stride (1.3 mm).
+
+These faults were already in the bodies' own games. They are fixed in the shared hide list (`engine/clothfix-hide.json`, through `tools/review/cloth-hide.mjs`), so Kendal and Selassie get the fix too. `people-sheet.mjs` gains `CL_HITS=<file>` to collect the points. The two bodies now check clean in Idle, Walk (three points of the stride) and Clap. Their sheets were looked at again from all four sides, with the clothes and neck close up, and no hole shows.
 
 **Automation.** The place audit reports 0 in all 13 places, `?test=flow` reports 0, and the autoplayer plays from chapter 1 to stage 85 with no page errors. `npm test`: 440 pass. After the follow-up: the audit, with the look-alike check, reports 0 in all 13 places and the three films (`AUDIT film memory`, `bells`, `sings`); flow 0; Mr Brown's and Helsinki's audits 0; `npm test`: 441 pass. Lint reports no new findings. The autoplayer skips film timing, so every film change above was checked in rendered frames instead.
 
