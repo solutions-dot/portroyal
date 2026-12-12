@@ -55,3 +55,9 @@ test('Tivoli speaks its chapter title on the fade, not before it', () => {
   assert.doesNotMatch(t, /function cardWords\([^)]*\) \{[^]*?\n  const spoke = NARR\.title\(/, 'cardWords no longer speaks at call time');
   assert.equal((t.match(/speak: words\.speak/g) || []).length, 2, 'both Tivoli chapter fades pass speak');
 });
+
+test('Tivoli reads the opening lines straight after the title, with no extra pauses', () => {
+  const t = readFileSync('games/tivoli/src/main.js', 'utf8');
+  assert.doesNotMatch(t, /await NARR\.done\(\); await nap\(350\)/, 'no done() tail plus 350 ms before the opening lines');
+  assert.match(t, /body\.classList\.add\('show'\);\s*const said = NARR\.speak\(lines\.join/, 'the lines show and speak together');
+});

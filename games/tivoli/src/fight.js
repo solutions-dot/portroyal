@@ -274,11 +274,13 @@ const HELI = [
   { t0: 36, t1: 47, A: new THREE.Vector3(-190, 30, 60), B: new THREE.Vector3(-80, 26, -70) },
 ];
 const EAR = new THREE.Vector3(16.5, 4.8, 8.9);
+/* the close shot of the helicopter (0 to 5 s) looks nearer than the 56 m it really is, so its rotor is turned up while that shot is on and eased back as it flies off */
+const closeUp = (T) => 1 + 1.5 * Math.max(0, Math.min(1, (T + 0.5) / 1)) * Math.max(0, Math.min(1, (6 - T) / 2.5));
 function heli(dt, T) {
   const H = FIGHT.heli; if (!H) return; const p = HELI.find((h) => T >= h.t0 && T <= h.t1);
   H.visible = !!p; let near = 0;
   if (p) { flyAlong(H, p.A, p.B, (T - p.t0) / (p.t1 - p.t0)); spinRotors(H, dt); near = Math.max(0, 1 - H.position.distanceTo(EAR) / 220); }
-  if (FIGHT.rotor) { if (p) FIGHT.rotor.at(H.position, FIGHT.env.camera, dt, { gain: FX.calm ? 0.35 : 1 }); else FIGHT.rotor.level(0, 0.6);   /* placed where it is and heard from the camera: louder, brighter, panned and pitched as it passes (engine/helicopter.js) */
+  if (FIGHT.rotor) { if (p) FIGHT.rotor.at(H.position, FIGHT.env.camera, dt, { gain: (FX.calm ? 0.35 : 1) * closeUp(T) }); else FIGHT.rotor.level(0, 0.6);   /* placed where it is and heard from the camera: louder, brighter, panned and pitched as it passes (engine/helicopter.js) */
     FIGHT.rotor.muffle(Math.max(0, Math.min(1, (T - 39.2) / 3.6))); }   /* muffled as the curtains close */
 }
 /* what runs after the mixers: feet on the ground, and the camera */
@@ -289,7 +291,7 @@ function heli(dt, T) {
    the gunmen stay far off behind the barricade. */
 const SHOTS = [
   { t: -4, pos: [16.5, 4.8, 8.9], look: [-12, 1.3, -0.6], fov: 58, drift: [-0.3, 0, -0.05] },
-  { t: 0, pos: [16.5, 4.8, 8.9], track: 'heli', fov: 13 },   /* the helicopter, close, as it passes over */
+  { t: 0, pos: [16.5, 4.8, 8.9], track: 'heli', follow: 0.72, lead: 8, fov: 24 },   /* the helicopter, close, as it passes over: the camera turns with it but slower, so it crosses the picture from the first frame (owner, 11 December 2026: it hung still for a moment before moving off; a camera locked on it never shows it move) */
   { t: 5, pos: [1.2, 1.4, 6.9], look: [18, 1.2, -2.6], fov: 44, drift: [0, 0, 0] },   /* the south pavement: the soldiers and police come down the street */
   { t: 12, pos: [16.5, 4.8, 8.9], look: [2, 0.9, -0.6], fov: 34, drift: [-0.2, 0.02, 0] },
   { t: 18, pos: [10.5, 1.0, 3.6], look: [-12, 1.0, 0.5], fov: 42, drift: [-0.15, 0, 0] },   /* low, behind the green car where they took cover */
@@ -328,13 +330,17 @@ function makeCurtain() {
   g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
   return g;
 }
-const ease = (k) => k * k * (3 - 2 * k);
+const ease = (k) => k * k * (3 - 2 * k), _h0 = new THREE.Vector3(), _hd = new THREE.Vector3(), _hl = new THREE.Vector3(), _hv = new THREE.Vector3();
 export function after(now) {
   if (!FIGHT.on) return; const { camera } = FIGHT.env; for (const b of FIGHT.bodies) if (b.visible) groundFeet(b);
   let k = 0; for (let i = 0; i < SHOTS.length; i++) if (FIGHT.T >= SHOTS[i].t) k = i; const sh = SHOTS[k], u = FIGHT.T - sh.t;
   if (FIGHT.shot !== k) { FIGHT.shot = k; camera.fov = sh.fov; camera.updateProjectionMatrix(); }
   const so = shakeOffset(now), H = FIGHT.heli;
-  if (sh.track === 'heli' && H && H.visible) { camera.position.set(sh.pos[0] + so[0], sh.pos[1] + so[1], sh.pos[2] + so[2]); camera.lookAt(H.position); }
+  if (sh.track === 'heli' && H && H.visible) { camera.position.set(sh.pos[0] + so[0], sh.pos[1] + so[1], sh.pos[2] + so[2]);
+    const tall = camera.aspect < 1, f = tall ? Math.max(sh.follow ?? 1, 0.93) : (sh.follow ?? 1), p = HELI.find((h) => sh.t >= h.t0 && sh.t <= h.t1);
+    if (f < 1 && p) { const k0 = (sh.t - p.t0) / (p.t1 - p.t0); _h0.lerpVectors(p.A, p.B, k0); _hd.subVectors(p.B, p.A).normalize();   /* aim a little ahead of where it started, then turn with a part of its flight (a tall phone screen sees so little sideways that it follows it almost fully, or it would leave the picture) */
+      _hl.copy(_h0).addScaledVector(_hd, tall ? 0 : sh.lead || 0).addScaledVector(_hv.subVectors(H.position, _h0), f); camera.lookAt(_hl); }
+    else camera.lookAt(H.position); }
   else if (sh.to) { const e = ease(Math.min(1, Math.max(0, u / sh.dur))); camera.position.set(sh.pos[0] + (sh.to[0] - sh.pos[0]) * e + so[0], sh.pos[1] + (sh.to[1] - sh.pos[1]) * e + so[1], sh.pos[2] + (sh.to[2] - sh.pos[2]) * e + so[2]); camera.lookAt(sh.look[0], sh.look[1], sh.look[2]); }
   else { const d = sh.drift || [0, 0, 0], L = sh.look || [-12, 1.3, -0.6]; camera.position.set(sh.pos[0] + d[0] * u * 0.4 + so[0], sh.pos[1] + d[1] * u + so[1], sh.pos[2] + d[2] * u * 0.4 + so[2]); camera.lookAt(L[0], L[1], L[2]); }
   /* the curtains: open at first, drawn across from both sides as the camera comes back through the door */
