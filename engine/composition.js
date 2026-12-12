@@ -1,5 +1,5 @@
-import { firstHit } from './lens-check.js';
-import { Vector3 } from 'three';
+import { firstHit, solids } from './lens-check.js';
+import { Vector3, Box3, Ray } from 'three';
 
 // The draw pass borrows the lens and position for one frame. Game physics,
 // hit testing and authored shots keep their own camera.
@@ -33,9 +33,34 @@ export function composition(distance, top, aspect, base) {
   return { eyes, fov, distance: Math.max(1.7, Math.min(2.3, half / Math.tan(target * Math.PI / 360))) };
 }
 
-function clearance(scene, origin, direction, length) {
-  const hit = firstHit(origin, direction, length + .22, scene);
-  return hit ? Math.max(0, hit.distance - .22) : length;
+// Sweep the lens footprint through scenery. Animated skeleton bounds are
+// refreshed on each probe so a crossing bystander can shorten the camera move.
+export function clearance(scene, origin, direction, length) {
+  let room = length;
+  const scenery = solids(scene);
+  const side = new Vector3(direction.z, 0, -direction.x).normalize();
+  const offsets = [[0,0],[-.22,0],[.22,0],[0,-.18],[0,.18],[-.22,-.18],[.22,-.18],[-.22,.18],[.22,.18]];
+  for (const [x,y] of offsets) {
+    const from = origin.clone().addScaledVector(side, x); from.y += y;
+    const hit = firstHit(from, direction, length + .22, scene, scenery);
+    if (hit) room = Math.min(room, Math.max(0, hit.distance - .22));
+  }
+  const skeletons = new Set(), box = new Box3(), v = new Vector3(), ray = new Ray(origin, direction);
+  scene.traverseVisible(o => {
+    if (!o.isSkinnedMesh || !o.skeleton || skeletons.has(o.skeleton)) return;
+    for (let parent = o; parent; parent = parent.parent) {
+      if (parent.isCamera || parent.userData.noAudit) return;
+    }
+    skeletons.add(o.skeleton); box.makeEmpty();
+    for (const bone of o.skeleton.bones) {
+      bone.updateWorldMatrix(true, false); box.expandByPoint(v.setFromMatrixPosition(bone.matrixWorld));
+    }
+    box.expandByScalar(.22);
+    if (box.containsPoint(origin)) { room = 0; return; }
+    const hit = ray.intersectBox(box, v);
+    if (hit) room = Math.min(room, Math.max(0, hit.distanceTo(origin) - .2));
+  });
+  return room;
 }
 
 export function drawConversation(camera, scene, render) {
@@ -54,8 +79,8 @@ export function drawConversation(camera, scene, render) {
   const top = shot.top ?? 1, ideal = composition(d, top, camera.aspect, fov);
   const back = returning ? 0 : Math.max(0, ideal.distance - d);
   const k = 1 - Math.exp(-6 * Math.min(dt, .1));
-  if (back > 0 && (!T.probe || T.probe.length + .05 < back || T.probe.p.distanceTo(p) > .12 || T.probe.dir.dot(dir) < .998 || (T.probe.age += dt) > .25)) {
-    T.probe = { p, dir, length: back, age: 0, room: clearance(scene, p, dir, back) };
+  if ((back > 0 || T.back > .01) && (!T.probe || T.probe.length + .05 < back || T.probe.p.distanceTo(p) > .12 || T.probe.dir.dot(dir) < .998 || (T.probe.age += dt) > .1)) {
+    T.probe = { p, dir, length: Math.max(back, T.back), age: 0, room: clearance(scene, p, dir, Math.max(back, T.back)) };
   }
   const room = T.probe?.room || 0;
   T.back = Math.min(room, T.back + (Math.min(back, room) - T.back) * k);

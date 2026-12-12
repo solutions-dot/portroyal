@@ -52,6 +52,7 @@ export function setupCh1(env) {
 const goalNow = () => { const i = ORDER.findIndex((id) => !CH.talked[id]); return TXT.goals[i < 0 ? 3 : i]; };
 
 export async function begin(id = 1, opts = {}) {
+  CH.lookPending = false;
   leaveChapter();   // Chapter selection can interrupt a walk; remove its people and scenery first.
   const W = WALKS[id]; CH.id = id; ORDER = W.order; TXT = W.text;
   const { scene, state, WALLS, renderer } = E; E.audioInit(); $('title').hidden = true; $('fightload').firstElementChild.textContent = W.loading; $('fightload').hidden = false;
@@ -77,13 +78,24 @@ export function reveal() {
   if (!CH.on) return; E.setBusy(false);
   $('hud').hidden = false; E.setGoal(goalNow()); if (E.onStart) E.onStart(CH.id);
 }
-export function guideTarget() {   /* where the helper arrow points: the next person to talk to, then the place where the walk ends */
+export function guideTarget() {
+  if (CH.on && CH.lookPending) return CH.lookAt;   /* where the helper arrow points: the next person to talk to, then the place where the walk ends */
   if (!CH.on || CH.ended) return null; const id = ORDER.find((k) => !CH.talked[k]);
   if (!id) { const e = CH.place.endSpot; return [e.x, e.z]; } const n = Talk.npcs.find((x) => x.id === id); return n ? [n.x, n.z] : null;
 }
 export function onTalked(npc) {   /* each finished talk moves the goal on */
   CH.talked[npc.id] = true; saveProgress(CH.id, Object.keys(CH.talked)); E.setGoal(goalNow());
-  const L = WALKS[CH.id].look; if (L && L.after === npc.id && E.look) E.look(L);   /* a look moment after this talk (main.js playLook) */
+  const L = WALKS[CH.id].look;
+  if (L && L.after === npc.id && E.look) {
+    const chapter = CH.id;
+    CH.lookPending = true;
+    CH.lookAt = [E.state.x, E.state.z];
+    E.setGoal('Look around you.');
+    Promise.resolve(E.look(L)).then(() => {
+      if (CH.on && CH.id === chapter && !CH.ended) { CH.lookPending = false; E.setGoal(goalNow()); sendHome(npc); callNext(); }
+    });
+    return;
+  }   /* a look moment after this talk (main.js playLook) */
   sendHome(npc); callNext();
 }
 /* After the talk, whoever came over to you walks back to where they were (owner, 1 December 2026: "after he finished speaking he can go back to where he was coming from").
@@ -119,7 +131,7 @@ function walkers(dt) {   /* whoever is walking over to you (engine/follow.js): k
 }
 export function tick(dt) {
   if (CH.on) walkers(dt);
-  if (!CH.on || CH.ended || Talk.open) return; const { state } = E, e = CH.place.endSpot;
+  if (!CH.on || CH.ended || Talk.open || CH.lookPending) return; const { state } = E, e = CH.place.endSpot;
   if (ORDER.every((id) => CH.talked[id]) && Math.hypot(state.x - e.x, state.z - e.z) < e.r) endChapter();
 }
 function endChapter() {
@@ -156,7 +168,7 @@ function turnLimit(people, dt) {
 }
 /* who you have talked to in this chapter, and the order of the people (for the test hooks and the save) */
 /* the one person the story needs now: the next in ORDER not yet talked to. Only they get a talk sign (engine/marks.js) */
-export const storyNeeds = (id) => CH.on && !CH.ended && ORDER.find((k) => !CH.talked[k]) === id;
+export const storyNeeds = (id) => CH.on && !CH.ended && !CH.lookPending && ORDER.find((k) => !CH.talked[k]) === id;
 export const talkedNow = () => ORDER.filter((k) => CH.talked[k]), orderNow = () => ORDER.slice();
 /* dev only (?chapter=1 or 2, &at=talked): start the chapter; &at=end jumps to the end card */
 export function devSkip(what) { if (what === 'talked') for (const id of ORDER) CH.talked[id] = true; if (what === 'end') { for (const id of ORDER) CH.talked[id] = true; endChapter(); } }

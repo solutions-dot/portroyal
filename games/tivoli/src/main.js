@@ -1,3 +1,4 @@
+import { createLookRequest } from "../../../engine/auto-look.js";
 import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
 import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -73,6 +74,14 @@ function lookShot() {
     home: () => ({ pos: new THREE.Vector3(state.x, TC.eye(state.camY || 1.6, null), state.z), quat: _lq.setFromEuler(_le.set(state.pitch, state.yaw, 0, 'YXZ')) }) });
   return LS;
 }
+function requestLook(L) {
+  if (TESTRUN) return Promise.resolve(true);
+  const chapter = CH.id;
+  return lookRequest.request({ id: chapter + '/' + L.after, label: 'Look',
+    at: [state.x, state.z], focus: [L.view.look[0], L.view.look[2]], focusY: L.view.look[1],
+    valid: () => CH.on && CH.id === chapter && !CH.ended,
+    play: async () => { await playLook(L); return true; } });
+}
 async function playLook(L) { if (TESTRUN) return; const ls = lookShot(); if (L.murmur) sfxBurst('crowd_murmur', 6, { vol: 0.8 });   /* neighbours talking low, close (kit) */ await ls.play({ view: L.view, lines: L.lines, act: 2.4, line: 3.2 }); await ls.back(); }
 
 const $ = (id) => document.getElementById(id);
@@ -108,6 +117,8 @@ if (__DEV__) { building(-6, -8, 5, 4, 4, 0xb86a4a); building(1, -8, 5, 4, 5, 0xe
    Touch: the left half of the screen is a joystick (a faint ring shows where it is), the right half drags to look, a tap on a person talks.
    Mouse: drag to look, click a person to talk. (Until 17 November 2026 Tivoli had its own four-arrow pad instead of the joystick.) */
 const state = { x: 0, z: 4, yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
+const lookRequest = createLookRequest({ player: () => state, camera, scene,
+  quiet: () => state.started && !busy && !panelOpen() && !Talk.open && !FIGHT.on && !FILM.on });
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const keys = new Set(); let busy = false;   // busy: a talk, a card or a panel is open, so do not move
 addEventListener('keydown', (e) => {
@@ -294,7 +305,7 @@ function audioTick(t) {
 const FOOT = { 1: 'sand' };   /* Back-o-Wall's lanes are earth; everywhere else is paving */
 const talkEnv = { scene, camera, uiSound: uiS, setBusy, say: (who, text, me) => SV.line(who, text, me), stopVoice: () => SV.stop(), onUnlock: (id) => unlockPage(id), onTalked: (n) => ch1Talked(n), onClose: () => flushToasts() };
 setupTalk(talkEnv);
-setupCh1({ look: playLook, summon: TESTRUN ? null : (n) => { state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); state.pitch = 0; talkStart(n); }, clear: () => !busy && $('chcard').hidden && $('dialogue').hidden && !panelOpen(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
+setupCh1({ look: requestLook, summon: TESTRUN ? null : (n) => { state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); state.pitch = 0; talkStart(n); }, clear: () => !busy && $('chcard').hidden && $('dialogue').hidden && !panelOpen(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), afterVoice: (ms, fn) => NARR.after(ms, fn), scene, state, WALLS, renderer, audioInit, focusGame: () => canvas.focus(), setBusy, setGoal, uiSound: uiS, chapterEnd, onStart: () => { liveHint($('hint'), 'Left thumb walks. Drag to look. Tap a person to talk.', 'W A S D to walk, Shift to hurry. Drag to look. Space or Enter to talk.');   /* touch or key words, following what the player uses (engine/device.js) */ showHint(); canvas.focus(); } });
 initStory({ startChapter, uiSound: uiS, setBusy });
 prepare(nextChapter());   /* the chapter Start opens: its bodies unpack behind the title */
 wireFight({ scene, camera, renderer, audioInit, next: () => startChapter(6), chapters: () => openChapters(), speak: (t) => (TESTRUN ? false : NARR.speak(t)), readCard: (t, p) => SV.card(t, p), stopVoice: () => SV.stop() });   /* the scene's spoken lines and its after card go through the story voice (engine/storyvoice.js) */
@@ -580,7 +591,7 @@ function update(dt, now) {
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - last) / 1000); last = t; if (STEPPED.on) return;   /* a test is stepping the clock itself */
-  update(dt, t); if (!(LS && LS.tick(dt))) place(t);   /* a look drives the camera while it runs */
+  update(dt, t); lookRequest.tick(); if (!(LS && LS.tick(dt))) place(t);   /* a look drives the camera while it runs */
   renderFramed(renderer, scene, camera, FIGHT.on || FILM.on || !!(LS && LS.on));
 }
 const STEPPED = { on: false };
@@ -620,7 +631,7 @@ function guideTick(now) {
 }
 requestAnimationFrame(frame);
 
-if (__DEV__) window.__T = { scene, FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
+if (__DEV__) window.__T = { beginChapter: ch1Begin, requestLook, lookRequest, renderer, WALKS, scene, FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/' });

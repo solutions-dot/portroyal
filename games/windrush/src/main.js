@@ -1,3 +1,4 @@
+import { createLookRequest } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
@@ -768,6 +769,8 @@ const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { 
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, camera.position.y, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
+const lookRequest = createLookRequest({ player: () => S, camera, scene,
+  quiet: () => S.started && !busy && !openPanel() && !DIR.on });
 async function closeup(id) {
   const L = LOOKSHOTS[id],
     Q = world(),
@@ -893,8 +896,12 @@ function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const row = STEPS[S.stage];
   if (row.closeup && story.needs(n.id) && !(S.closeSeen ||= {})[S.stage]) {
-    S.closeSeen[S.stage] = true;
-    closeup(row.closeup).then((ok) => ok && talk(n));
+    const stage = S.stage, view = LOOKSHOTS[row.closeup].view;
+    lookRequest.request({ id: stage + '/' + row.closeup, label: 'Read the letter',
+      at: where(n.id, 'talk'), focus: [view.look[0], view.look[2]], focusY: view.look[1],
+      valid: () => S.stage === stage,
+      play: () => closeup(row.closeup)
+    }).then(ok => { if (ok && S.stage === stage) { S.closeSeen[stage] = true; talk(n); } });
     return;
   }
   const response = story.talk(n.id),
@@ -1385,6 +1392,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   tick(dt, now);
+  lookRequest.tick();
 }
 async function start() {
   if (!ready) return;
@@ -1443,6 +1451,7 @@ onLoadFail(() => {
     if (__DEV__) {
       const { dev } = await import("./dev.js");
       await dev({
+        lookRequest,
         q,
         S,
         story,
