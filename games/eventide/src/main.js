@@ -805,6 +805,7 @@ requestAnimationFrame(frame);
 
 /* ---------- tests: dev builds only (node tools/build.mjs eventide --dev). See docs/TESTING.md and docs/games/eventide.md. ---------- */
 function devViews() {
+  window.__EV = { get stage() { return stage; }, setStage, beginChapter, startGame, resetTransient, SC: () => SC, byId, startTalk, nextLine, leaveTalk, state, update, DIR, LOOK, hideCard, get frozen() { return frozen; }, get busy() { return busy; }, get fading() { return fading; }, quizOpen, wantsTalk, SCENES, DONE, clampPos };   /* review scripts drive the game through this (dev builds only) */
   { const q = new URLSearchParams(location.search); if (LOOKDEV) (async () => {   /* ?look=<letter|radio|board|plaque>&at=<chapter>,<stage>&k=0.5 : plays that look and holds it part way ("LOOK <id>" in the title) */
     const [ch, st] = (q.get('at') || '0,10').split(',').map(Number); startGame(true); await beginChapter(ch, st); resetTransient(); for (let i = 0; i < 15; i++) { if (!$('card').hidden) hideCard(); await new Promise((r) => setTimeout(r, 100)); }
     const a = SC.actions.find((x) => x.look === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } state.x = a.x; state.z = a.z; LOOK.id = LOOKDEV; a.go(); })(); }
