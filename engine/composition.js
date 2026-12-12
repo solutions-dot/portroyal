@@ -6,6 +6,16 @@ import { Vector3 } from 'three';
 const pending = new WeakMap();
 export function queueConversation(camera, shot) { pending.set(camera, shot); }
 
+export function cancelConversation(camera) {
+  const shot = pending.get(camera);
+  if (shot) {
+    shot.T.relax = 0;
+    shot.T.back = 0;
+    shot.T.direction = shot.T.probe = shot.T.lens = null;
+  }
+  pending.delete(camera);
+}
+
 export function panelTop() {
   if (typeof document === 'undefined') return 1;
   const panel = document.getElementById('dialogue');

@@ -63,3 +63,33 @@ test('returning speakers adjust to the moving player or a blocked retreat', () =
     else assert.equal(n.x, 0);
   }
 });
+
+test('loaded Mixamo head follows animated and seated height', async () => {
+  const { Group, Bone } = await import('three');
+  const { speakerHead } = await import('../engine/talk-cam.js');
+  const m = new Group(), h = new Bone();
+  h.name = 'mixamorigHead'; m.add(h);
+  h.position.y = 1.5;
+  assert.ok(Math.abs(speakerHead(m).y - 1.58) < 1e-6);
+  h.position.y = .8;
+  assert.ok(Math.abs(speakerHead(m).y - .88) < 1e-6);
+});
+
+test('cinematic takeover discards queued conversation framing and return', async () => {
+  const { cancelConversation } = await import('../engine/composition.js');
+  const camera = new PerspectiveCamera(66, 16/9), scene = new Scene();
+  camera.position.y = 1.5;
+  const T = createTalkCam({ cameraOf: () => camera }), state = { yaw: 0, pitch: 0 };
+  T.begin();
+  T.step(state, camera.position, { x: 0, y: 1.5, z: -.75 }, 1/60);
+  drawConversation(camera, scene, () => {});
+  T.end(); T.eye(1.58, null, 1/60);
+  cancelConversation(camera);
+  camera.fov = 35; camera.position.set(4, 2, 3);
+  drawConversation(camera, scene, () => {
+    assert.equal(camera.fov, 35);
+    assert.equal(camera.position.x, 4);
+  });
+  assert.equal(T.relax, 0);
+  assert.equal(T.direction, null);
+});

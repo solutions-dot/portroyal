@@ -4,7 +4,7 @@ function eyeHeight(m) {
   if (!m?.traverse) return;
   if (!bones.has(m)) {
     let bone;
-    m.traverse(o => { if (o.isBone && /(^|[:_])Head$/i.test(o.name)) bone = o; });
+    m.traverse(o => { if (o.isBone && /(^|[:_]|mixamorig)Head$/i.test(o.name)) bone = o; });
     bones.set(m, bone);
   }
   const bone = bones.get(m);

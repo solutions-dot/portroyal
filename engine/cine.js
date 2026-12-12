@@ -6,6 +6,7 @@
 
      renderFramed(renderer, scene, camera, cine)   in place of renderer.render(scene, camera); cine: is a camera scene playing now
      cineFov(fov, aspect)                          the field of view used, for a check or a test view */
+import { cancelConversation } from './composition.js';
 import { draw } from './look.js';
 import { sharedVoice } from './filmvoice.js';
 import { chapterChime } from './audio.js';   /* the picture itself: light from the sky and soft shading in corners (engine/look.js) */
@@ -16,6 +17,7 @@ export function cineFov(fov, aspect) {
   return Math.max(fov, Math.min(96, v));
 }
 export function renderFramed(renderer, scene, camera, cine) {
+  if (cine) cancelConversation(camera);
   if (!cine || !camera.isPerspectiveCamera || camera.aspect >= 1) { draw(renderer, scene, camera); return; }
   const f0 = camera.fov, f = cineFov(f0, camera.aspect);
   if (f === f0) { draw(renderer, scene, camera); return; }

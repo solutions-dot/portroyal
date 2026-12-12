@@ -1,3 +1,4 @@
+import { cancelConversation } from './composition.js';
 import { firstHit } from './lens-check.js';
 /* engine/lookshot.js: looking at something is a close-up action (owner rule 13, 22 November 2026: "It must feel like a cinematic story / story
    book"). Before this, a goal that sent the player to look at a thing flipped it to its changed state and covered the screen with a card a
@@ -172,6 +173,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     s.resolve?.();
   };
   L.tick = (dt) => {
+    if (L.on) cancelConversation(camera);
     if (!S) return false;
     if (!L.paused) S.t += Math.min(dt, 0.1);
     const s = S;
