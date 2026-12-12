@@ -65,6 +65,23 @@ test('Tivoli reads the opening lines straight after the title, with no extra pau
 test('the words come up before the place is built, not after', () => {
   const c = readFileSync('engine/cine.js', 'utf8');
   assert.match(c, /SETUP_AFTER_WORDS = \d+/, 'the build waits a short beat after the words');
-  assert.match(c, /fade\.classList\.add\('txt'\); if \(opts\.speak\) opts\.speak\(\);\s*after\(SETUP_AFTER_WORDS, apply\);/, 'words and voice first, then setup');
+  assert.match(c, /fade\.classList\.add\('txt'\); if \(opts\.speak\) opts\.speak\(\);\s*after\(SETUP_AFTER_WORDS, \(\) => \{[^]*?\n        FV\.shield\(apply\);/, 'words and voice first, then setup');
   assert.doesNotMatch(c, /opts\.cover\(\);\s*apply\(\);\s*raf2/, 'setup no longer runs before the words');
+});
+
+test('a setup that stops the voice does not cost the player the title', () => {
+  const c = readFileSync('engine/cine.js', 'utf8');
+  assert.match(c, /p0 = opts\.speak && !applied \? FV\.playing\(\) : null/, 'the title clip is noted before the setup runs');
+  assert.match(c, /p0\.dur - 0\.25\) opts\.speak\(\)/, 'and spoken again if the setup cut it short');
+});
+
+test('a chapter title asked for again plays again (the cut-title restart is not swallowed by the double-call guard)', () => {
+  const n = readFileSync('engine/narrator.js', 'utf8');
+  assert.match(n, /title\(text\) \{\s*held = false; last = \{ f: '', t: 0 \};/);
+});
+
+test('the setup runs shielded, so its own stop cannot cut the title', () => {
+  const f = readFileSync('engine/filmvoice.js', 'utf8');
+  assert.match(f, /stopVoice: \(\) => \{ if \(!shielded\) stopVoice\(\); \}/);
+  assert.match(f, /shield\(fn\) \{ shielded\+\+; try \{ return fn\(\); \} finally \{ shielded--; \} \}/);
 });

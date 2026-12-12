@@ -153,7 +153,13 @@ export function playChapterFade(fade, setup, onDone, [open, textOff], hold = nul
     if (!opts.cut && opts.cover) opts.cover();
     raf2(() => {
       fade.classList.add('txt'); if (opts.speak) opts.speak();
-      after(SETUP_AFTER_WORDS, apply);
+      after(SETUP_AFTER_WORDS, () => {
+        /* a setup that stops the voice (Garvey's chapter resets call NARR.stop()) must not cut the title that is already speaking (Codex review of the words-first order):
+           if the title clip was playing, is gone after the build and had not run out, it was cut, so say it again */
+        const FV = sharedVoice(), p0 = opts.speak && !applied ? FV.playing() : null, tb = performance.now();
+        FV.shield(apply);   /* the setup's own NARR.stop() cannot cut the title */
+        if (p0) { const p1 = FV.playing(); if (!(p1 && p1.file === p0.file) && p0.t + (performance.now() - tb) / 1000 < p0.dur - 0.25) opts.speak(); }
+      });
       after(Math.max(0, textOff - open), () => whenQuiet(() => { after(400, () => { fade.classList.remove('txt');
         after(650, () => { if (fx && fx.lift) fx.lift(); else fade.style.transition = `opacity ${FADE_OUT}ms cubic-bezier(.4,0,.2,1)`; fade.classList.remove('on');
           after((fx && fx.ms) || FADE_OUT + 60, finish); }); }); }));
