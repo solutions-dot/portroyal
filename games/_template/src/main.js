@@ -26,6 +26,8 @@ import { createDialogueCast } from '../../../engine/gesture.js';
 const LINE_MOOD = {};
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
 import { tunePixels } from '../../../engine/perf.js';
+import { wireChecks } from '../../../engine/checks.js';   /* dev builds only: the shared checks adapter (bottom of this file) */
+import { standSpot } from '../../../engine/placement.js';
 
 const $ = (id) => document.getElementById(id);
 soundPref('template-sound');   // change the key for your game so each game remembers its own sound setting
@@ -133,3 +135,20 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
+
+/* ---------- the checks adapter (dev builds only): every game hands the shared checks and review tools the same hooks (engine/checks.js wireChecks,
+   docs/TESTING.md section 7). ?test=all runs every check; tools/review/story-shots.mjs plays the story through next() and takes the pictures.
+   Grow it with your game: chapters, steps, places, talks... A check whose hooks are missing says "skip" and which hook it waits for. ---------- */
+if (__DEV__) {
+  const talkSpot = () => standSpot({ x: PERSON.x, z: PERSON.z, ry: person ? person.rotation.y : 0 }, (x, z) => { const [cx, cz] = clampPos(x, z); return Math.hypot(cx - x, cz - z) > 0.01; });
+  wireChecks({
+    chapters: () => [{ name: 'Start', first: 0 }],
+    openChapter: async () => { $('start').click(); },
+    step: () => (goalDone ? 1 : 0),
+    chapterDone: () => goalDone,
+    camera: () => camera, scene: () => scene, renderer: () => renderer,
+    talks: () => (goalDone ? [] : ['sailor']),
+    busy: () => !state.started,
+    next: () => { if (goalDone || busy || !person) return null; const at = talkSpot(); if (at) [state.x, state.z] = at; state.yaw = Math.atan2(state.x - PERSON.x, state.z - PERSON.z); startTalk(); return 'talk sailor'; },
+  });
+}

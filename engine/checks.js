@@ -415,6 +415,17 @@ export const CHECKS = [
 export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', 'map', 'faces', 'budget', 'autoplay', 'camera', 'rule4', 'sound', 'continuity', 'errors'];
 
 /* run every check whose hooks the adapter has (each may take up to opts.timeout or tables.timeout, 15 minutes by default); opts.only = ['journal', 'map'] limits the list (also ?checks=journal,map in the URL) */
+/* wireChecks(adapter, tables, ready): the one way a game hands its checks adapter out (dev builds only). It sets window.__adapter and window.__tables,
+   which the review tools drive (tools/review/story-shots.mjs, tools/checks_browser.mjs), and runs every check on ?test=all once `ready()` resolves.
+   Optional hook for review tools: `next()` does what the story asks next as a player would (walk up to the person and talk, or use the thing) and
+   returns a short label, or null when nothing is waiting (12 December 2026). */
+export function wireChecks(adapter, tables = {}, ready = null) {
+  if (typeof window === 'undefined') return adapter;
+  window.__adapter = adapter; window.__tables = tables;
+  const q = new URLSearchParams(location.search);
+  if (q.get('test') === 'all') Promise.resolve(ready && ready()).then(() => checkAll(adapter, tables));
+  return adapter;
+}
 export async function checkAll(game, tables = {}, opts = {}) {
   const ctx = { errors: watchErrors(), audio: watchAudio(), cast: [], items: [], chapterSteps: [], chapterLight: [], run: { camera: [], clips: [], lines: [], levels: [], entered: [], lastStep: undefined } };
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();

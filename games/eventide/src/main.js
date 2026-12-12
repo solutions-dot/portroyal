@@ -36,7 +36,8 @@ import { LOOK_SOUNDS } from '../../../engine/look-sounds.js';
 import { bedLoop, AU, soundPref, setSound, audioInit, stepSound, uiSound, cue, setG, chirp, tone, crackle, noiseHit, mixBeds, bedTest, pickUp, putDown, carFar, dogFar, owl, chapterChime } from '../../../engine/audio.js';
 import { collapse } from '../../../engine/collapse.js';   /* the ward falls in pieces, as Port Royal's houses do (engine/collapse.js) */
 import { model, modelVariant, onLoadFail } from '../../../engine/loader.js';
-import { slideWalls, walkRoute, segmentHitsWall } from '../../../engine/placement.js';
+import { slideWalls, walkRoute, segmentHitsWall, standSpot } from '../../../engine/placement.js';
+import { wireChecks } from '../../../engine/checks.js';
 import { lead, guidedSpeed, stop as stopFollow, tick as followTick, isLeading, watch as followWatch, drive } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { grip, gripTick, spreadArms } from '../../../engine/grip.js';
@@ -805,7 +806,35 @@ requestAnimationFrame(frame);
 
 /* ---------- tests: dev builds only (node tools/build.mjs eventide --dev). See docs/TESTING.md and docs/games/eventide.md. ---------- */
 function devViews() {
-  window.__EV = { get stage() { return stage; }, setStage, beginChapter, startGame, resetTransient, SC: () => SC, byId, startTalk, nextLine, leaveTalk, state, update, DIR, LOOK, hideCard, get frozen() { return frozen; }, get busy() { return busy; }, get fading() { return fading; }, quizOpen, wantsTalk, SCENES, DONE, clampPos };   /* review scripts drive the game through this (dev builds only) */
+  /* the standard checks adapter (engine/checks.js, docs/TESTING.md section 7): ?test=all runs every shared check, and review tools drive the game through it */
+  const chOf = (st) => { let c = 0; CH_FIRST.forEach((f, k) => { if (st >= f) c = k; }); return c; };
+  const blockedHere = (x, z, r = 0.22) => { const b = PL[cur].bounds; return x < b.x0 + r || x > b.x1 - r || z < b.z0 + r || z > b.z1 - r || inWallR(wallsNow(), x, z, r); };
+  const standBy = (n) => { const at = standSpot(n, blockedHere, SC.npcs.filter((o) => o.m.visible)); if (at) { [state.x, state.z] = at; state.yaw = Math.atan2(state.x - n.x, state.z - n.z); state.pitch = 0; } };
+  const clear = async () => { for (let i = 0; i < 15 && !$('card').hidden; i++) { hideCard(); await new Promise((r) => setTimeout(r, 60)); } };
+  wireChecks({
+    chapters: () => CHAPTERS.map((c, i) => ({ name: c.name, first: CH_FIRST[i] })),
+    openChapter: async (i) => { startGame(true); await beginChapter(i); await clear(); },
+    steps: () => Object.keys(GOALS).map(Number),
+    step: () => stage,
+    goStep: async (st) => { startGame(true); await beginChapter(chOf(st), st); resetTransient(); await clear(); },
+    people: () => (SC ? SC.people.filter((n) => !n.kid).map((n) => ({ id: n.id, name: n.who, body: n.look || n.id, hat: null, colours: {} })) : []),
+    places: () => [...new Set(SCENES.map((c) => c.place))],
+    goPlace: async (id) => { const i = SCENES.findIndex((c) => c.place === id); startGame(true); await beginChapter(i); resetTransient(); await clear(); },
+    place: () => cur,
+    targets: () => (SC ? [...SC.people.filter((n) => wantsTalk(n)).map((n) => ({ kind: 'talk', id: n.id, x: n.x, z: n.z })), ...SC.actions.filter((a) => a.on()).map((a) => ({ kind: 'use', id: a.label, x: a.x, z: a.z }))] : []),
+    camera: () => camera,
+    talks: () => (SC ? SC.people.filter((n) => wantsTalk(n)).map((n) => n.id) : []),
+    talkTo: async (id) => { const n = byId(id); if (!n) return; standBy(n); update(0.016, performance.now()); startTalk(n); update(0.05, performance.now()); await new Promise((r) => setTimeout(r, 200)); if (!$('dialogue').hidden) leaveTalk(); },
+    /* review tools: do what the story asks next, as a player would; null while the game is busy or nothing waits */
+    next: () => { if (!SC || busy || frozen || fading || DIR.on || !$('card').hidden || !$('dialogue').hidden) return null;
+      const a = SC.actions.find((x) => x.on()); if (a) { state.x = a.x; state.z = a.z; update(0.016, performance.now()); a.go(); return 'use ' + a.label; }
+      const n = SC.people.find((p) => wantsTalk(p)); if (n) { standBy(n); update(0.016, performance.now()); startTalk(n); return 'talk ' + n.id; }
+      return null; },
+    busy: () => !SC || busy || frozen || fading || DIR.on || quizOpen() || document.body.classList.contains('look-on'),
+    chapterDone: (i) => stage >= DONE[i],
+    journal: () => ({ pages: JOURNAL.map((p) => ({ id: p.id, title: p.title, text: [p.body, p.deeper].flat().filter(Boolean).join(' ') })), unlocks: [], refs: [], speakers: [] }),
+    renderer: () => renderer, scene: () => scene,
+  }, {});
   { const q = new URLSearchParams(location.search); if (LOOKDEV) (async () => {   /* ?look=<letter|radio|board|plaque>&at=<chapter>,<stage>&k=0.5 : plays that look and holds it part way ("LOOK <id>" in the title) */
     const [ch, st] = (q.get('at') || '0,10').split(',').map(Number); startGame(true); await beginChapter(ch, st); resetTransient(); for (let i = 0; i < 15; i++) { if (!$('card').hidden) hideCard(); await new Promise((r) => setTimeout(r, 100)); }
     const a = SC.actions.find((x) => x.look === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } state.x = a.x; state.z = a.z; LOOK.id = LOOKDEV; a.go(); })(); }

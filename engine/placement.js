@@ -160,3 +160,16 @@ export function propWall(obj, walls = null, pad = 0.2) {
   if (walls) walls.push(w); return w;
 }
 export function unwall(walls, w) { const i = walls.indexOf(w); if (i >= 0) walls.splice(i, 1); }
+
+/* standSpot(n, blocked, others): where a player stands to talk to n, as a child walks up: in front of them (their facing, n.ry or the model's turn),
+   a step away, sweeping round in 30 degree steps and trying a few distances, never inside a wall or another person. `blocked(x, z, r)` is the game's
+   own test; `others` are the people to keep clear of. Returns [x, z], or null when every spot is taken. Every game's talk checks and review scripts
+   stand the player here (the checks adapter's talkTo, tools/review/story-shots.mjs), so one rule decides where a talk is seen from (12 December 2026). */
+export function standSpot(n, blocked, others = [], radii = [1.3, 1.6, 1.0, 2.0]) {
+  const ry = n.ry ?? n.m?.rotation?.y ?? 0;
+  for (const r of radii) for (let k = 0; k < 12; k++) {
+    const a = ry + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6), x = n.x + Math.sin(a) * r, z = n.z + Math.cos(a) * r;
+    if (!blocked(x, z, 0.4) && !others.some((o) => o !== n && Math.hypot(o.x - x, o.z - z) < 0.7)) return [x, z];
+  }
+  return null;
+}

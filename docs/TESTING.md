@@ -220,6 +220,10 @@ import { checkAll } from '../../../engine/checks.js';
 if (__DEV__ && q.get('test') === 'all') whenReady(() => checkAll(CHECK_ADAPTER, CHECK_TABLES));   // CHECK_* live in the game's src/checktables.js
 ```
 
+**One way in, for every game** (owner, 12 December 2026: "It needs to be standardized"). A game hands its adapter out with `wireChecks(adapter, tables, ready)` from `engine/checks.js`: it sets `window.__adapter` (and `window.__tables`) and runs `checkAll` on `?test=all`. Review scripts reach the game only through that object, never through a handle of the game's own (`window.__EV` and the like). The template already does it (`games/_template/src/main.js`, bottom). `tests/review-adapter.mjs` fails a game that does not hand out the adapter, apart from the games still listed in its `NOT_YET` (which may only shrink). Two hooks serve the review tools: `next()` does what the story asks next as a player would (walk up to the person and talk, or use the thing) and returns a short label, or null while the game is busy or nothing waits; `busy()` is true while a film, a look, a chapter card or a fade plays. `talkTo(id)` and `next()` stand the player where a child would walk up to talk: `standSpot(n, blocked, others)` from `engine/placement.js` (in front of the person, a step away, never in a wall or on someone).
+
+**Pictures of the whole story: `node tools/review/story-shots.mjs <game> [first] [last]`** (after `node tools/build.mjs <game> --dev`, with the repository served on port 8765). It plays the chapters in real time through `next()` and takes a picture of every talk line, every card, every look (each second) and every film (each 1.5 s), with `log.txt` naming each speaker, card and caption. `--size 390x844` for a phone held upright, `--out dir` (default `build/review/<game>-story`). It checks nothing on its own: a person looks at the pictures (the visual review, `docs/reviews/`).
+
 The adapter is a set of small hooks into the game. A check runs when its hooks are there, so a game can add them one at a time:
 
 | Check | What it finds | Hooks it needs (`game.x`) |
