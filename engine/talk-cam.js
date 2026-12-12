@@ -1,12 +1,26 @@
+import { queueConversation, composition, panelTop } from './composition.js';
+const bones = new WeakMap();
+function eyeHeight(m) {
+  if (!m?.traverse) return;
+  if (!bones.has(m)) {
+    let bone;
+    m.traverse(o => { if (o.isBone && /(^|[:_])Head$/i.test(o.name)) bone = o; });
+    bones.set(m, bone);
+  }
+  const bone = bones.get(m);
+  if (!bone) return;
+  bone.updateWorldMatrix(true, false);
+  return bone.matrixWorld.elements[13] + .08;
+}
 /* engine/talk-cam.js: when a talk starts, the view turns to the person talking (21 November 2026). Before this, the person turned to face you but
    your view stayed where it was, and on a phone the speaker could sit cut off at the edge while the dialogue box covered the rest.
    Every game uses yaw 0 = looking toward -z, forward = (-sin yaw, -cos yaw), and pitch > 0 = looking up (camera.rotation 'YXZ').
 
-   const TC = createTalkCam();
+   const TC = createTalkCam({ cameraOf: () => camera });
    TC.begin()               when a conversation opens (openConvo / startTalk)
    TC.end()                 when it closes
    TC.cancel()              when the player drags to look during the talk: the player wins, the view stops turning
-   TC.eye(eyeY, head, dt)  every frame: the camera height, lowered to a short speaker's eye level during a talk
+   TC.eye(eyeY, head, dt)  every frame: the camera height, matched to the active speaker during a talk
    TC.step(state, eye, head, dt)   every frame while talking: eases state.yaw and state.pitch so the head sits a little above the middle of the
                             screen, clear of the dialogue box. eye and head are { x, y, z } (y may be omitted: then pitch is left alone).
    Pure helpers (yawTo, angleDiff, easeAngle, talkAim) are tested in node by tests/talk-cam.mjs. */
@@ -34,12 +48,12 @@ export function talkAim(eye, head, { drop = 0.42, maxPitch = 0.85, vfov = 1.1 } 
   return { yaw, pitch, d };
 }
 
-/* where a person's head is: their model's position plus their height (n.h if the game set one, else an adult's, scaled) */
+/* Use the animated head for height, with a scaled estimate for unrigged bodies. */
 export function speakerHead(n, { height = 1.62 } = {}) {
   if (!n) return null; const m = n.isObject3D ? n : (n.m || n.body || n.mesh || n.model || null), p = m && m.position ? m.position : n;   /* a game may pass the model itself (Port Royal's speaker) */
   const h = n.h || n.height || height * ((typeof n.scale === 'number' ? n.scale : 0) || (m && m.scale && m.scale.y) || 1);   /* a model's scale is a vector: use its height */
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;   /* a voice with no body (a radio, a letter): leave the view alone */
-  return { x: p.x, y: (p.y || 0) + h * 0.93, z: p.z };
+  return { x: p.x, y: eyeHeight(m) ?? ((p.y || 0) + h * 0.93), z: p.z };
 }
 
 /* the speaker of the line now showing (owner, 30 November 2026, The Shark Papers: Mr Fitton and Mr Wylie talk together, "camera not switching between
@@ -82,7 +96,7 @@ export const COVERAGE = [
   { side: -0.5, push: 0.4, roll: -0.025 },    /* the other side, closer again */
   { side: 0.2, push: 0.6, roll: 0 },          /* the last beat: straight in */
 ];
-export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35, drama = false } = {}) {
+export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35, drama = false } = {}) {
   const T = { on: false, held: false };
   const cur = { side: 0, push: 0, roll: 0 }, want = { side: 0, push: 0, roll: 0 };
   T.cut = (index = 0, isMe = false) => { if (!drama) return; const c = isMe ? { side: 0, push: 0.1, roll: 0 } : COVERAGE[Math.max(0, index) % COVERAGE.length]; want.side = c.side; want.push = c.push; want.roll = c.roll; };
@@ -97,7 +111,7 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35, drama =
      normal view must be observed as well"): the pitch the first step found is kept, and for RELAX seconds after end() eye() eases the same state
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
-  T.begin = () => { T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
+  T.begin = () => { T.direction = T.probe = T.lens = null; T.back = 0; T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
   T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {
@@ -107,18 +121,19 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35, drama =
     if (Number.isFinite(eye.x) && Number.isFinite(eye.z)) EYE = { x: eye.x, z: eye.z };
     if (T.pitch0 === null || T.pitch0 === undefined) { T.pitch0 = typeof state.pitch === 'number' ? state.pitch : null; T.state = state; }
     const a = talkAim(eye, head, { drop }); if (a.d < minDist) return false;
+    const camera = cameraOf?.();
+    if (camera && Number.isFinite(head.y) && Number.isFinite(eye.y)) {
+      const top = panelTop(), fit = composition(a.d, top, camera.aspect, camera.fov);
+      const lens = (T.lens ?? camera.fov) * Math.PI / 360;
+      a.pitch = Math.atan2(head.y - eye.y, a.d + T.back) - Math.atan((1 - 2 * fit.eyes) * Math.tan(lens));
+      queueConversation(camera, { T, head, dt, top });
+    }
     const k = 1 - Math.exp(-rate * Math.max(0, Math.min(dt, 0.1)));
     state.yaw = easeAngle(state.yaw, a.yaw, k);
     if (a.pitch !== null && typeof state.pitch === 'number') state.pitch += (a.pitch - state.pitch) * k;
     return Math.abs(angleDiff(state.yaw, a.yaw)) > 0.01;
   };
-  /* T.eye(eyeY, head, dt): the camera's height this frame. During a talk the view comes down to just below the speaker's eyes (BELOW), and never above
-     your own eye: a child's eye level for a child (owner, 29 November 2026: "lower the camera to be inline with Tia rather than tilt it"), a little
-     lower than standing for a grown-up, so more of them is in the picture (owner, same day: "bring the camera height down"). It goes down fairly
-     quickly as the talk opens, and comes back up slowly after it, easing out over about three seconds (owner: "moving it back to standard height
-     should be smooth and barely noticeable"). Call it every frame with your normal eye height and use the result for camera.position.y; step()
-     then aims from there. */
-  const BELOW = 0.14, DOWN = 3.2, UP = 1.1, CLOSE = [0.9, 1.7];   /* metres: fully level with their eyes at or under the first, the usual lowering from the second */
+  // Follow the speaking person's eyes in either direction, including seated poses.
   T.eye = (eyeY, head, dt) => {
     if (dt === undefined) { const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000; dt = T.last === undefined ? 0 : Math.min(0.1, now - T.last); T.last = now; }   /* a frame(t) with no step: the engine keeps its own clock */
     /* only the talk's offset below your own eye is eased; the eye itself (it follows the ground on a hill, a seat, a ship's deck) passes straight through */
@@ -127,12 +142,13 @@ export function createTalkCam({ rate = 4.5, drop = 0.42, minDist = 0.35, drama =
       if (Math.abs(T.state.pitch - T.set) > 1e-4) T.relax = 0;   /* the view was moved by something else: leave it */
       else { T.relax = Math.max(0, T.relax - Math.max(0, Math.min(dt, 0.1))); const u = 1 - T.relax / RELAX, k = u * u * (3 - 2 * u); T.state.pitch = T.p1 + (T.pitch0 - T.p1) * k; T.set = T.state.pitch; }   /* a smooth ease that ends exactly on the old pitch */
     }
-    const talking = T.on && !T.held && head && Number.isFinite(head.y);
-    /* standing close, the view is not lowered below their eyes: from 0.7 m that looks up under the chin (owner, 1 December 2026: "the camera position needs work").
-       Within CLOSE metres it comes back to their eye level, so a close talk is a level one; at a talking distance nothing changes. */
-    const st = T.state, dist = talking && st && Number.isFinite(st.x) && Number.isFinite(head.x) ? Math.hypot(head.x - st.x, head.z - st.z) : 99, near = 1 - Math.max(0, Math.min(1, (dist - CLOSE[0]) / (CLOSE[1] - CLOSE[0]))),
-      want = talking ? Math.min(0, Math.max(0.85, head.y - BELOW * (1 - near)) - eyeY) : 0;
-    const k = 1 - Math.exp(-(want < (T.off || 0) ? DOWN : UP) * Math.max(0, Math.min(dt, 0.1)));
+    if (T.relax > 0 && !T.on && T.direction && (T.back > .005 || Math.abs(T.lens - cameraOf().fov) > .1)) {
+      queueConversation(cameraOf(), { T, dt });
+    }
+    const target = T.on && !T.held && head && FOCUS ? focusHead(FOCUS, EYE, head) || head : head;
+    const talking = T.on && !T.held && Number.isFinite(target?.y);
+    const want = talking ? target.y - eyeY : 0;
+    const k = 1 - Math.exp(-(talking ? 6 : 2.5) * Math.max(0, Math.min(dt, .1)));
     T.off = (T.off || 0) + (want - (T.off || 0)) * k; if (Math.abs(T.off - want) < 0.001) T.off = want; return eyeY + T.off;
   };
   return T;

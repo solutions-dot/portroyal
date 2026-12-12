@@ -4,7 +4,7 @@
 export const TITLE = "The Morant Bay Rebellion, 1865";
 export const GAME = {
   id: "morant-bay",
-  eye: 1.4,
+  eye: 1.58,
   title: { place: "gut", pos: [4, 2.2, 14], look: [-4, 2.4, -2] },
   fiction: "Hannah and her family are fictional. Paul Bogle and George William Gordon were real.",
   mature: ["This story is about the Morant Bay rebellion of 1865 and the killing that followed it.", "It has fear, crowds with weapons, gunshots, fire and people falling far off. There is no blood."],

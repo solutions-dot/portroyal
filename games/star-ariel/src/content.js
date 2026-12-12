@@ -6,7 +6,7 @@
 export const TITLE = "Star Ariel, 1949";
 export const GAME = {
   id: "star-ariel",
-  eye: 1.25,
+  eye: 1.58,
   title: { place: "apron", pos: [20, 1.7, 18.5], look: [2, 2.6, -4] },   /* the apron from the public side, as in the menu card */
   fiction: "You are Daphne, a girl of ten in Kingston. You are fictional. Star Ariel was real, and so were the twenty people aboard her.",
   recap: [

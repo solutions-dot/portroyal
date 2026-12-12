@@ -686,6 +686,19 @@ Owner: "remove these from the story and add to an 'activities' section for each 
 
 ## Story first: the goal banner, the quiz, the talk camera and the recap (22 November 2026)
 
+### Conversation framing, guides and automatic Look actions (12 December 2026)
+
+This section supersedes the earlier notes about lowering the lens and aiming at the chest.
+
+- Give `createTalkCam` a `cameraOf` callback. The camera follows the speaker's animated head height with a fallback for unrigged characters. The normal walking height is around 1.58 m regardless of age. Keep ground, deck, crouch and story offsets separate.
+- `engine/composition.js` measures the dialogue panel and aims to keep eyes in the top third with room for hands. It borrows the lens and position during drawing, checks the path behind the player for scenery, and restores the gameplay camera afterwards. Landscape layouts place Next beside short lines. Choice lists keep the stacked layout.
+- `comeOver` requests a 1.8 m conversation gap. Walkers replan when the player moves. Seated speakers stay put. A blocked retreat leaves framing to the camera. Use `guidedSpeed` for active guides. Side trips and the last few steps to an objective stay under player control.
+- `autoLook` takes an eligible current objective and its existing action button. A stationary view facing the interaction point for 550 ms within 2.5 m can activate a Look, Read, Watch, Examine or Observe prompt. It checks for solid scenery and keeps the button available. Each objective key is attempted once per page load. Use a distinct key per story step and set `manual: true` for actions that need confirmation. Interactive sound games stay manual. The Journal checkbox persists the preference in this browser. Windrush and Tivoli use story-triggered sequences.
+- Pass the scene into `createLookShot` or `makeLooks` so a transition through solid scenery can cut directly. Keep deliberate cinematic angles for scenery and object details. Ray checks cover the centre line and exclude skinned characters. A visual pass remains important for moving people, large gestures and shot edges.
+
+Run `npm test` for the framing, personal space, guide and dwell tests. Garvey's `?shot=talk` and Nanny Town's `?shot=talk1` exercise the shared camera in development builds. Check landscape and portrait with dialogue visible.
+
+
 Four pieces for the owner's story-first pass (`docs/STANDARD.md`, "Story first"; `docs/plans/story_first_plan.md`, Phase 1). Tested in node by `tests/story-first.mjs`.
 
 - **The goal flag and banner** (`engine/hud.js`, inside `hudTidy`, so every game has it with no wiring; owner, 22 November 2026). The goal box (`#goal`) is drawn as a square flag button, the same size and line as the Journal button, at the top left in every game. Its words stay inside it (the games and screen readers still read them; `aria-label` says "Goal: ..."). When the words change, they show large in the middle of the screen for `BANNER_MS` (2.8 s), shrink into the flag, and the flag flashes. Tapping the flag shows the goal in the middle; tapping it again hides it (it also hides when a talk or card opens or the goal changes). The banner waits while anything in `BUSY_IDS` is open and while the chapter fade (`#fade`) is dark, and never takes a tap. It is off in test views (`?test=`, `?shot=`, `?auto=`) unless the address also has `&banner`; the flag look is on everywhere.

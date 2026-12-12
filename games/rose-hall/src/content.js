@@ -3,7 +3,7 @@
 export const TITLE = "The White Witch of Rose Hall";
 export const GAME = {
   id: "rose-hall",
-  eye: 1.5,
+  eye: 1.58,
   title: { place: "house", pos: [2.9, 1.7, -4.2], look: [-1.2, 1.5, 2.5] },
   fiction: "Kayla, Tia and everyone you talk to are fictional. The papers you read are real.",
   mature: ["This is a ghost story about murder, and then the truth behind it.", "It talks about killing and about slavery. Nothing is shown close up."],

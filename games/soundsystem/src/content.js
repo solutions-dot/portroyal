@@ -5,7 +5,7 @@
 export const TITLE = "Wax and Bass: Kingston's Sound";
 export const GAME = {
   id: "soundsystem",
-  eye: 1.25,
+  eye: 1.58,
   title: { place: "lane", pos: [-1.5, 2.4, 10.5], look: [4, 1.8, -3] },
   fiction: "You are Pearl, twelve. You are fictional, and so are your family and the lane's sound. The shops, studios and sound systems of Kingston were real.",
   recap: [

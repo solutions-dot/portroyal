@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
@@ -134,7 +135,7 @@ setPlace('school');
 const state = { x: -18, z: 8, yaw: -Math.PI / 2, pitch: 0, started: false };
 const TITLE = { on: false, p: [-24, 3.2, 14], look: [-4, 3.5, -4] };
 const keys = new Set(); let busy = false, nearP = null, autoTurn = null;
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase(); if (!openPanel()) keys.add(k);
   useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && !openPanel()) { if (!$('act').hidden) { $('act').click(); return; } if (nearP) { startTalk(nearP); return; } }   /* the look the goal asks for comes first: Rhoden stood by the team sheet and took every press */ return false; });
@@ -253,7 +254,7 @@ const guide = createGuide({ scene, camera, ground: () => 0, eye: 1.6 });
 
 /* ---------- the looks (engine/lookshot.js, rule 13) and the films (a chain of looks) ---------- */
 const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')) });
-const LS = createLookShot({
+const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
@@ -724,6 +725,7 @@ function frame(t) {
   }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; actShown = actId; if (actId) $('act').textContent = LOOKS[actId].label;
+  autoLook(state, camera, scene, $('act'), actId && LOOKS[actId], actId, actId && ACTS[actId].at);
   hintTick(quiet); ambientSound(dt);
   const a = STORY.tick(t, quiet);
   if (a.show) guide.point(t, { x: state.x, z: state.z, tx: a.x, tz: a.z, final: a.final }); else guide.hide(t);

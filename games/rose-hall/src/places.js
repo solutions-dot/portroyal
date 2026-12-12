@@ -130,7 +130,7 @@ function staging(Q, spots, withYou = {}) {
       const w = withYou[n.id];
       if (w && stage >= w[0] && stage <= w[1] && n.m.visible) {
         Q.storyLife.hold(n, true);
-        follow(n, { gap: 1.4, space: 0.85, side: 0.6, far: 9 });
+        follow(n, { gap: 1.9, space: 1.4, side: 0.6, far: 9 });
         continue;
       }
       const tbl = spots[n.id];
@@ -142,7 +142,7 @@ function staging(Q, spots, withYou = {}) {
       if (Math.hypot(n.x - x, n.z - z) < 0.3) continue;
       if (stepped && n.m.visible) {
         Q.storyLife.hold(n, true);
-        goTo(n, x, z, { face: ry, speed: 1.25, done: () => Q.storyLife.hold(n, false) });
+        goTo(n, x, z, { guide: n.id === "guide" && (stage === 13 || stage === 15), face: ry, speed: 1.25, done: () => Q.storyLife.hold(n, false) });
       } else put(n, x, z, ry);
     }
   };

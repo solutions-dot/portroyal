@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -13,7 +14,7 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 import { pickPerson, nearPerson } from '../../../engine/tap.js';   /* tap a person, or the person in front of you, to talk */
 import { lightSkin, skinFill, applySkinLight, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
 import { slideWalls, routeIssues, walkRoute, unwall } from '../../../engine/placement.js';
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
@@ -117,7 +118,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun and ambient light */
 
 /* ---------- state and controls ---------- */
 const state = { x: 0, z: 0, yaw: 0, pitch: 0, started: false };
-let EYE = 1.32; const FX = { shake: 0, roll: 0, bob: 0, tilt: 0 };   /* EYE: a child's eye height; FX: camera shake and sway */
+let EYE = 1.58; const FX = { shake: 0, roll: 0, bob: 0, tilt: 0 };   /* EYE: standing eye height; FX: camera shake and sway */
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, near = null;
 const PANELS = ['dialogue', 'journal', 'chapters', 'credits', 'card'];
@@ -327,7 +328,7 @@ function enterPlace(id, { keepPos = false, env } = {}) {
   for (const k of Object.keys(PL)) { const Q = PL[k]; Q.group.visible = k === id; for (const n of Q.npcs) { if (n.mark) n.mark.visible = false; n.m.visible = k === id && !n.hidden; } }
   setEnv(env || P.env); near = null; smoke.clear(); P.group.rotation.set(0, 0, 0);
   if (!keepPos) { state.x = P.start.x; state.z = P.start.z; state.yaw = P.start.yaw; state.pitch = 0; }
-  EYE = P.eye || 1.32; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false; updateLamp();
+  EYE = P.eye || 1.58; FX.roll = 0; FX.tilt = 0; stick.id = null; stick.dx = stick.dy = 0; sitting = false; updateLamp();
 }
 const smoke = makeSmoke(scene); const birds = makeBirds(scene, 7);
 function clampPos(x, z) {
@@ -450,7 +451,7 @@ const LOOK_SFX = {
   brush: () => { [0.2, 0.7, 1.2].forEach((d) => noiseHit(2400, 0.6, 0.3, 0.05, 0, d)); setTimeout(() => SFX.churchBell(1), 1900); },
 };
 const _lq = new THREE.Quaternion(), _le = new THREE.Euler();
-const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ scene, level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2600), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
@@ -1000,7 +1001,7 @@ ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); setTi
 const _nv = new THREE.Vector3();
 function nudgeTick(now) {
   const el = $('nudge'); if (!el) return; const quiet = state.started && !busy && !frozen && !DIR.on && !CR.on && $('holdwrap').hidden && $('dialogue').hidden && $('card').hidden && !fading && !POSTER;
-  el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, eye: () => 1.32 - (sitting ? 0.35 : 0) });
+  el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, eye: () => EYE - (sitting ? 0.35 : 0) });
   const a = STORY.tick(now, quiet); if (!a.show) { GUIDE.hide(now); return; }
   GUIDE.point(now, { x: a.x, z: a.z, tx: a.target[0], tz: a.target[1], final: a.final });   /* a gold arrow on the ground points the way, a gold ring marks the place */
 }
@@ -1061,6 +1062,7 @@ function update(dt, now) {
     for (const n of P.people) if (n.amb && n.amb.held && n.m.visible && talkWith !== n) storyLifeTick(n, dt, { px: state.x, pz: state.z, talking: talkWith }, { head: false }); }   /* a background person held still for their own step (Lloyd on the platform) changes stance now and then; the ambient system turns the head */
   near = null; if (state.started && !busy && !frozen && !DIR.on) { near = nearPerson(P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z, data: n })), state.x, state.z, state.yaw, { reach: 2.6, wanted: wantsTalk });   /* the person in front of you, the story's person first (engine/tap.js) */ for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
+  autoLook(state, camera, scene, $('talk'), near?.go && near.need && STORY.needs(near.need) && near, near && (near.id || near.label), near && [near.x, near.z]);
   const SW = { px: state.x, pz: state.z, talking: talkWith };
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); if (!POSTER) storyLifeTick(n, dt, SW); }   /* storylife.js: a change of stance now and then, and a head that looks about */
   const groundEveryone = (frameN++ & 1) === 0;

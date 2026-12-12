@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { lightBeat } from '../../../engine/look.js';
@@ -12,7 +13,7 @@ import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/bog-walk/src/main.js: Bog Walk 1904: The Tube. The script is docs/games/bog-walk.md, "The build script (agreed with the owner, 13 Nov 2026)".
    Six chapters: the station on Sunday evening (0), Zeke's story of the first electric tram in 1899 (1), inside the Tube (2), the water (3),
@@ -146,7 +147,7 @@ const LOOK_SFX = {
   water: () => { for (let i = 0; i < 6; i++) setTimeout(() => drip(), 150 + i * 330); noiseHit(700, 0.8, 1.6, 0.04, 0, 0.3); },
   board: () => [0.5, 1.3, 2.1, 2.9].forEach((d) => tone(560, 560, 0.25, 'sine', 0.018, 0, d)),
 };
-const LOOK = makeLooks({ level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ scene, level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say('', t, 2800), freeze: (on) => { frozen = on; }, sounds: LOOK_SFX, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (MODE === 'tube' ? 68 : camera.aspect < 0.8 ? 76 : 66), eye: () => ({ x: S.x, y: S.eye, z: S.z, yaw: S.yaw, pitch: S.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(q.get('k') || 0.5);
@@ -862,6 +863,7 @@ function worldTick(dt, ft) {
   for (const n of P.npcs) npcTick(n, dt);
   near = null; if (S.started && !locked() && !RIDE.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(S.x - n.x, S.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(S.x - a.x, S.z - a.z) < a.r) near = a; }
   const showAct = !!(near && near.go); if ($('act').hidden === showAct) $('act').hidden = !showAct; if (showAct && $('act').textContent !== near.label) $('act').textContent = near.label;
+  autoLook(S, camera, scene, $('act'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); gripTick(n.m); }
   if ((frames & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
   if (P.tick) P.tick(dt, ft); smoke.tick(dt); holdTick(dt);

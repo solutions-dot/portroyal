@@ -7,7 +7,7 @@
 export const TITLE = "Sir Donald Sangster: 48 Days";
 export const GAME = {
   id: "sangster",
-  eye: 1.62,
+  eye: 1.58,
   title: { place: "ministry", pos: [4.6, 2.2, 3.6], look: [-1.5, 1.2, -3] },
   fiction: "You are Everton Reid, a young clerk. You are fictional. Donald Sangster, the Ministry of Finance and Gordon House were real.",
   recap: [

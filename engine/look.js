@@ -1,3 +1,4 @@
+import { drawConversation } from './composition.js';
 /* engine/look.js: light from the sky and soft shading in corners, for every game (owner, 24 November 2026: "Lets do 1 and 2 for now graphics upgrade").
      draw(renderer, scene, camera)   in place of renderer.render(scene, camera) for the game's main picture (engine/cine.js renderFramed calls it)
      LOOK                            what is on: LOOK.sky, LOOK.ao (and why AO went off, LOOK.aoOff)
@@ -469,6 +470,9 @@ const _white = new THREE.Color(1, 1, 1);
 
 /* ---------- the frame ---------- */
 export function draw(renderer, scene, camera) {
+  return drawConversation(camera, scene, () => drawFrame(renderer, scene, camera));
+}
+function drawFrame(renderer, scene, camera) {
   AU.listener = camera;
   let st = ST.get(renderer); if (!st) ST.set(renderer, (st = { seen: 0 }));
   if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); camera.lookAt(CAM[3], CAM[4], CAM[5]); camera.updateMatrixWorld(); }

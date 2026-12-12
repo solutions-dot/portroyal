@@ -39,11 +39,11 @@ export function callBack({ still = () => true, clear = () => true, talk, pause =
   setTimeout(tick, STEP);
 }
 
-export const COME_GAP = 1.5;   /* metres from you where they stop to talk */
+export const COME_GAP = 1.8;   /* metres from you where they stop to talk */
 export function comeOver(n, { px, pz, goTo = null, talk, gap = COME_GAP }) {
   const dx = n.x - px, dz = n.z - pz, d = Math.hypot(dx, dz);
-  if (!goTo || d < gap + 1.2) { talk(); return; }
-  const k = gap / d;
+  if (!goTo || n.seated || n.m?.userData?.seatAnchor || !Number.isFinite(d) || (d >= gap - .1 && d <= gap + .3)) { talk(); return; }
+  const k = gap / (d || 1);
   if (n.amb) n.amb.held = true;   /* the person's background life lets go while they walk over, so the walk clip plays: left running, its idle and work clips played over the walk and they slid along like a ghost (owner, 23 November 2026, Morant Bay) */
-  goTo(n, px + dx * k, pz + dz * k, { done: () => talk() });
+  goTo(n, px + dx * k, pz + (d ? dz * k : gap), { approach: gap, space: gap, done: () => talk() });
 }

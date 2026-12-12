@@ -3,7 +3,7 @@
 export const TITLE = "The Shark Papers";
 export const GAME = {
   id: "shark-papers",
-  eye: 1.3,
+  eye: 1.58,
   title: { place: "deck", pos: [2.5, 2.6, 10.2], look: [-0.6, 2.4, -3] },
   fiction: "You are Jem, the ship's boy, aged twelve. You are fictional. The shark, the papers and the two officers were real.",
   recap: [

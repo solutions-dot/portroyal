@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Scene, PerspectiveCamera, Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
+import { createTalkCam } from '../engine/talk-cam.js';
+import { composition, drawConversation } from '../engine/composition.js';
+import { createDwell } from '../engine/auto-look.js';
+import { comeOver } from '../engine/return-talk.js';
+import { goTo, tick } from '../engine/follow.js';
+
+test('framing reserves more space when the panel grows', () => {
+  for (const aspect of [390/844, 16/9, 844/390]) {
+    const a = composition(1.5, .8, aspect, 66), b = composition(1.5, .5, aspect, 66);
+    assert.ok(b.eyes < a.eyes && b.fov >= a.fov);
+  }
+});
+
+test('close camera movement respects a wall and restores the play lens', () => {
+  for (const wall of [false, true]) {
+    const camera = new PerspectiveCamera(66, 16/9), scene = new Scene();
+    camera.position.y = 1.5;
+    if (wall) {
+      const mesh = new Mesh(new BoxGeometry(5, 5, .1), new MeshStandardMaterial());
+      mesh.position.z = .45; scene.add(mesh); scene.updateMatrixWorld();
+    }
+    const T = createTalkCam({ cameraOf: () => camera }), state = { yaw: 0, pitch: 0 };
+    T.begin();
+    for (let i = 0; i < 120; i++) {
+      T.step(state, camera.position, { x: 0, y: 1.5, z: -.75 }, 1/60);
+      drawConversation(camera, scene, () => {
+        if (wall) assert.ok(camera.position.z < .21);
+        else if (i === 119) assert.ok(camera.position.z > .8);
+      });
+      assert.equal(camera.position.z, 0); assert.equal(camera.fov, 66);
+    }
+    T.end();
+    for (let i = 0; i < 100; i++) {
+      T.eye(1.58, null, 1/60);
+      drawConversation(camera, scene, () => {});
+    }
+    assert.ok(T.back < .01);
+  }
+});
+
+test('Look waits for a stable view and never fires twice for the same objective', () => {
+  const dwell = createDwell(), p = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  for (let i = 0; i < 12; i++) { p.x += .15; assert.equal(dwell('a', p, i*100, true), false); }
+  assert.equal(dwell('a', p, 1200, false), false);
+  for (let i = 13; i <= 30; i++) assert.equal(dwell('a', p, i*100, true), i === 19);
+});
+
+test('returning speakers adjust to the moving player or a blocked retreat', () => {
+  for (const start of [.7, 6, 0]) {
+    let count = 0;
+    const n = { x: start, z: 0, m: { position: {}, rotation: { y: 0 }, scale: { y: 1 }, userData: {} } };
+    comeOver(n, { px: 0, pz: 0, goTo, talk: () => count++ });
+    const W = { px: 0, pz: 0, blocked: () => start === 0 };
+    for (let i = 0; i < 480; i++) {
+      if (start === 6 && i < 90) W.px += .02;
+      tick(n, 1/60, W);
+    }
+    assert.equal(count, 1);
+    if (start) assert.ok(Math.abs(n.x - W.px - 1.8) < .06);
+    else assert.equal(n.x, 0);
+  }
+});

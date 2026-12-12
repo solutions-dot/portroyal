@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
@@ -20,7 +21,7 @@ import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
 import { grip, gripTick, spreadArms } from "../../../engine/grip.js";
 import { createAmbient, onKeepOff } from "../../../engine/ambient.js";
 import {
-  lead,
+  lead, guidedSpeed,
   stop as stopFollow,
   tick as followTick,
 } from "../../../engine/follow.js";
@@ -992,7 +993,7 @@ const LOOKSHOTS = {
 };
 const _lq = new THREE.Quaternion(),
   _le = new THREE.Euler();
-const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
+const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { what, go, pairs: true }),   /* a skipped look: the standard What happened card (engine/lookshot.js) */
    level: (face) => { S.pitch = 0; if (face && Number.isFinite(face.yaw)) S.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
  
   camera,
@@ -1012,7 +1013,7 @@ const LS = createLookShot({ read: (what, go) => readWhatHappened(card, { what, g
   sound: lookSound,
   quick: () => QUICK && !S.lookShot,
   reduced,
-  home: () => ({ pos: new THREE.Vector3(S.x, 1.28, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
+  home: () => ({ pos: new THREE.Vector3(S.x, 1.58, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
 async function lookMoment(id, finish = true, back = true) {
   const L = LOOKSHOTS[id],
@@ -1039,7 +1040,7 @@ const DIR = createDirector({
   read: readArrival,
   fast: QUICK,
 });
-const TC = createTalkCam();   /* engine/talk-cam.js: the view turns to the speaker, aims at their upper chest so the hands show above the box, and comes back up gently after (every game) */
+const TC = createTalkCam({ cameraOf: () => camera });
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
   if (busy || openPanel() || n.historical) return;
@@ -1298,7 +1299,8 @@ function move(dt) {
     rt /= l;
   }
   if (l > 0.04) {
-    const speed = keys.has("shift") ? 3.6 : 2.6,
+    const speed = guidedSpeed(Q.people, S, -Math.sin(S.yaw) * fw + Math.cos(S.yaw) * rt,
+      -Math.cos(S.yaw) * fw - Math.sin(S.yaw) * rt, keys.has("shift") ? 3.6 : 2.6),
       dx = (-Math.sin(S.yaw) * fw + Math.cos(S.yaw) * rt) * speed * dt,
       dz = (-Math.cos(S.yaw) * fw - Math.sin(S.yaw) * rt) * speed * dt,
       p = slideWalls([S.x, S.z], [S.x + dx, S.z + dz], Q.walls, 0.23);
@@ -1379,6 +1381,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKSHOTS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, {
     people: world().people,
     show: quiet,
@@ -1568,7 +1571,7 @@ function frame(now) {
     const head = talking ? speakerHead(talking) : null;
     camera.position.set(
       S.x,
-      TC.eye(1.28, head) + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),   /* engine/talk-cam.js: never above Ruth's own eye; it eases back after a talk */
+      TC.eye(1.58, head) + (reduced ? 0 : Math.sin(now * 0.002) * 0.006),   /* engine/talk-cam.js: ease back after a talk */
       S.z,
     );
     if (talking && TC.on) TC.step(S, camera.position, head);

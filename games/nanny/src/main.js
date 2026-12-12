@@ -1,3 +1,4 @@
+import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -13,7 +14,7 @@ import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
 import { quizOpen } from '../../../engine/quiz.js';
 import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 const FACE_VARIANTS = { maroon_man: 2, maroon_scout: 2, maroon_woman: 2, maroon_girl: 2, maroon_boy: 2, redcoat: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/nanny/src/main.js: Nanny Town 1734, The Narrow Path.
@@ -37,7 +38,7 @@ import { grip, gripTick, spreadArms, steadyLoad } from '../../../engine/grip.js'
 import { auditReveals } from '../../../engine/audit-reveal.js';
 import { snapMeshes, auditPlace as auditPlaceE, auditHeld, auditHeldClip, auditCloth, auditBodies, hiddenWith } from '../../../engine/audit.js';
 import { walkRoute } from '../../../engine/placement.js';
-import { follow, lead, goTo, stop as stopFollow, tick as followTick, isFollowing, pathSpots, pathS as pathSE, watch as followWatch } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
+import { follow, lead, guidedSpeed, goTo, stop as stopFollow, tick as followTick, isFollowing, pathSpots, pathS as pathSE, watch as followWatch } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { skinProbe } from '../../../engine/skinprobe.js';   /* dev checks only (?test=skin), dropped from the public build */
 import { createAmbient, ambientTest, onKeepOff } from '../../../engine/ambient.js';   /* background people who work, carry, chat, walk about and play (docs/STANDARD.md, "Ambient life") */
 import { G as GFX, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
@@ -99,7 +100,7 @@ function setEnv(e) {   /* the time of day: sky, haze, sun, the far ridges and th
 
 /* ---------- state and controls ---------- */
 const state = { x: 0, z: 0, yaw: 0, pitch: 0, started: false };
-let EYE = 1.32; const FX = { shake: 0, roll: 0, low: 0 };   /* EYE: a child's eye height; FX: camera shake, and how far you are crouched (0 to 1) */
+let EYE = 1.58; const FX = { shake: 0, roll: 0, low: 0 };   /* EYE: standing eye height; FX: camera shake, and how far you are crouched (0 to 1) */
 const titleMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const isTouch = touchFirst();   /* engine/device.js: also an iPad in desktop mode and touch tablets */
 const keys = new Set(); let busy = false, fading = false, frozen = false, talkWith = null, near = null, moveLock = false;
@@ -208,7 +209,7 @@ function enterPlace(id, { keepPos = false, env } = {}) {
   for (const k of Object.keys(PL)) PL[k].group.visible = k === id; refreshCast();
   setEnv(env || P.env); near = null; smoke.clear();
   if (!keepPos) { state.x = P.start.x; state.z = P.start.z; state.yaw = P.start.yaw; state.pitch = 0; }
-  EYE = 1.32; FX.roll = 0; FX.low = 0; stick.id = null; stick.dx = stick.dy = 0;
+  EYE = 1.58; FX.roll = 0; FX.low = 0; stick.id = null; stick.dx = stick.dy = 0;
 }
 function clampPos(x, z) {
   const P = P_(); [x, z] = P.G.clamp(x, z);
@@ -361,7 +362,7 @@ const bars = (on) => document.body.classList.toggle('cine', on);
 /* ---------- a close look (owner rule 13, engine/lookshot.js through engine/lookkit.js). lookOut() stays a scene of its own: it is two moving shots
    (over the valley, then down to the far path) with a horn call and a red line drawn, which one close framing would lose. ---------- */
 const LOOKDEV = __DEV__ && new URLSearchParams(location.search).get('look');
-const LOOK = makeLooks({ level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
+const LOOK = makeLooks({ scene, level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },   /* the view comes back level after a look (engine/lookshot.js) */
   camera, bars, say: (t) => say(t, 2800), freeze: (on) => { frozen = on; }, quick: () => QUICK && !LOOKDEV, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fov: () => (innerWidth / innerHeight < 0.8 ? 76 : 66) * (FOV / 66), sounds: { cloth: () => { SFX.rustle(0.12, 0); setTimeout(() => SFX.rustle(0.08, 0.1), 700); } },
   eye: () => { const e = eyeNow(); return { x: e[0], y: e[1] - FX.low * 0.55, z: e[2], yaw: state.yaw, pitch: state.pitch }; } });
@@ -588,7 +589,7 @@ ON[10] = () => { if (cur !== 'estate') return; const go = () => { say(SAY.start,
   go(); };   /* the who-you-are card was shown before the chapter title (beginChapter) */
 /* how each person walks with you (engine/follow.js): a guide keeps `ahead` metres in front along the trail and waits if you fall behind; a follower keeps `gap` metres
    behind (on the trail, or in your footsteps), never closer than `space`. The scenes and the place audit both read these numbers. */
-const FOLLOW = { quamin: { ahead: 4.6, side: 0.45 }, mama: { gap: 2.4, side: 0.5 }, quaminT: { ahead: 4.4 }, mamaT: { gap: 2.2, side: 0.5 }, mama5: { ahead: 3.6, side: 0.3 }, flee: (i) => ({ ahead: 7 + i * 3.2, side: i % 2 ? 0.3 : -0.3, wait: Infinity, wave: false }), phibba: { gap: 1.4, side: 0.55, space: 0.8 } };
+const FOLLOW = { quamin: { ahead: 4.6, side: 0.45 }, mama: { gap: 2.4, side: 0.5 }, quaminT: { ahead: 4.4 }, mamaT: { gap: 2.2, side: 0.5 }, mama5: { ahead: 3.6, side: 0.3 }, flee: (i) => ({ background: true, ahead: 7 + i * 3.2, side: i % 2 ? 0.3 : -0.3, wait: Infinity, wave: false }), phibba: { gap: 1.4, side: 0.55, space: 0.8 } };
 ON[11] = () => { const P = PL.estate, S = P.spots, q = byId('quamin'), m = byId('mama'); lead(q, S.trail.dense, { ...FOLLOW.quamin, max: S.sRoadS - 1.2 }); follow(m, FOLLOW.mama); SFX.owl(); };
 ON[12] = () => { say(SAY.road, 3600); ctr.t = 0; };
 ON[13] = () => { const S = PL.estate.spots, q = byId('quamin'); if (q && q.fol) { q.fol.max = S.top - 2.2; q.fol.min = 0; } $('glow').style.opacity = 0; SFX.whistle(); };
@@ -856,14 +857,17 @@ function update(dt, now) {
     if (keys.has('arrowleft') && !SG.on) state.yaw += 1.8 * dt; if (keys.has('arrowright') && !SG.on) state.yaw -= 1.8 * dt;
     if (!moveLock) { let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
       if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1; const len = Math.hypot(f, r);
-      if (len > 0.05) { const sp = (keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
-        [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt); stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(cur === 'estate' && state.z < -11.2 && state.z > -15.9 ? 'water' : 'grass'); } } }
+      if (len > 0.05) { const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
+        const dx = (fx * f - fz * r) / len, dz = (fz * f + fx * r) / len;
+        const sp = guidedSpeed(P.people, state, dx, dz, keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len);
+        [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt); stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(cur === 'estate' && state.z < -11.2 && state.z > -15.9 ? 'water' : 'grass'); } } }
   }
   if ((frameN & 7) === 0) for (const n of P.extras) { if (n.scripted) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); n.m.visible = (n.far || d < 70) && !n.hidden && !n.cue; }
   for (const n of P.npcs) npcTick(n, dt);
   lifeTick(P, dt);
   near = null; if (state.started && !busy && !frozen && !DIR.on && !SG.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
+  autoLook(state, camera, scene, $('talk'), near?.go && near.st === stage && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   frameN++; for (const m of P.bodies) if (m.visible && !m.userData.amb) groundFeet(m);
   for (const n of P.npcs) if (n.fol && n.m.visible) groundFeet(n.m);   /* walkers on a slope: half a second pass closes most of the eased gap when the other foot lands, without a jump (?test=walkers) */   /* every frame: on a slope, every other frame shows as a bounce */

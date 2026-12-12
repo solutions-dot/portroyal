@@ -60,8 +60,8 @@ test('eye() is safe when nobody is talking: no head, no state (a frame outside a
   assert.doesNotThrow(() => T.eye(1.6, null, 1 / 60));
 });
 
-test('close talks bring the view up to their eye level, and it eases back at a talking distance', async () => {
+test('eye level stays consistent at near and far distances', async () => {
   const { createTalkCam } = await import('../engine/talk-cam.js');
-  const at = (z) => { const T = createTalkCam(), st = { x: 0, z: 0, yaw: 0, pitch: 0 }; T.begin(); T.step(st, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.5, z: z }, 1 / 60); let y = 1.6; for (let i = 0; i < 300; i++) y = T.eye(1.6, { x: 0, y: 1.5, z }, 1 / 60); return y; };
-  assert.ok(at(-0.7) > at(-2.5) + 0.05, `closer is higher (${at(-0.7).toFixed(2)} vs ${at(-2.5).toFixed(2)})`);
+  const at = (z, eye = 1.6) => { const T = createTalkCam(), st = { x: 0, z: 0, yaw: 0, pitch: 0 }; T.begin(); T.step(st, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.5, z: z }, 1 / 60); let y = 1.6; for (let i = 0; i < 300; i++) y = T.eye(eye, { x: 0, y: 1.5, z }, 1 / 60); return y; };
+  for (const eye of [1.25, 1.6]) for (const z of [-.7, -2.5]) assert.equal(at(z, eye), 1.5);
 });

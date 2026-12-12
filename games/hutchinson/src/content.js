@@ -3,7 +3,7 @@
 export const TITLE = "The Mad Master of Edinburgh Castle";
 export const GAME = {
   id: "hutchinson",
-  eye: 1.45,
+  eye: 1.58,
   title: { place: "castle", pos: [15, 1.9, 14.6], look: [0, 4.6, -12] },
   fiction: "Quaco is fictional. The killer, the doctor and the young man who came for him were real.",
   mature: ["This story is about a man who killed travellers on a lonely road.", "It has fear, a gunshot and a hanging. Nothing is shown close up."],

@@ -4,7 +4,7 @@
 export const TITLE = "Kemp's Hill, 1694";
 export const GAME = {
   id: "kemps-hill",
-  eye: 1.4,
+  eye: 1.58,
   title: { place: "yard", pos: [-15, 1.6, 8.4], look: [4, 2.6, -6] },
   fiction: "Kwasi and his people are fictional. Hubbard, Sutton and Lloyd were real, and the few plain words they say are imagined.",
   mature: ["This story is about the French landing at Carlisle Bay in July 1694 and the stand at a brick house.", "It has fear, fighting, killing and fire, seen from where you stand. There is no blood."],

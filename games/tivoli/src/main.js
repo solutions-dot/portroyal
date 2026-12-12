@@ -10,7 +10,7 @@ import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createLookShot, cineLayer } from '../../../engine/lookshot.js';   /* a close look: bars, the camera glides in, a line or two, then back (owner rule 13) */
 import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
-const TC = createTalkCam();
+const TC = createTalkCam({ cameraOf: () => camera });
 /* games/tivoli/src/main.js: Tivoli (West Kingston, from the 1960s to today, with May 2010 at the centre). Read docs/games/tivoli.md first.
    Started from games/_template/. It is on the menu (the owner's choice, 14 November 2026) while it is still being made.
    Story: seven walking chapters and chapter 5 (the May 2010 street scene) are playable; see content.js, story.js, ch1.js, fight.js. The controls, the HUD, the talk marks
@@ -66,7 +66,7 @@ function runFilm(spec) { $('hud').hidden = true; setBusy(true); return playFilm(
 let LS = null; const _lq = new THREE.Quaternion(), _le = new THREE.Euler(0, 0, 0, 'YXZ');
 function lookShot() {
   if (LS) return LS; const C = cineLayer();
-  LS = createLookShot({ ...SV.look, read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),
+  LS = createLookShot({ scene, ...SV.look, read: (what, go) => readWhatHappened(card, { what, go: () => { hideCard(); go(); } }),
     level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
     camera, fov: () => camera.fov, setFov: (f) => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } }, bars: C.bars, say: C.say, freeze: (on) => { setBusy(on); if (on) keys.clear(); },
     sound: () => {}, quick: () => TESTRUN, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
