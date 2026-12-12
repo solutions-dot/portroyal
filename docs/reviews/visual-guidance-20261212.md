@@ -141,7 +141,7 @@ Confirmed and fixed:
 
 Seen and fine: the talks frame faces and hands above the box, at eye level. The plane's approach, taxi, steps, door and salute shots match their captions. Mortimo Planno is seen at the steps for his caption. The ride Looks match their lines.
 
-Seen and left: the ticket conductor's "Agree" clip takes a wide step, so his legs look splayed for a moment. Drums are heard, not seen, though the crowd look's line names them. The Parade conductor is still a background person.
+Then fixed at the owner's request: the ticket conductor's "Agree" clip took a wide step, so his legs looked splayed. He now plays a hands-only clip (`TalkM1`). The drums named in the crowd look's line were only heard. Two Rastafari drummers now play the Parade's two drums on a low stand in the waiting crowd, where the look sees them. The library has no drumming clip, so they beat a slow clap over the skins; at the look's distance it reads as playing. They are marked `keep`, so the airport's thinning of the crowd (every second person on a computer, every fourteenth on a phone) never drops them. Seen and left: the Parade conductor is still a background person, and a real drumming clip would look better close to.
 
 **Body check (rule 15).** No body or clothes changed. The Emperor now plays the shared Walk clip on the steps; it was looked at in the film frames only, at distance and over the crowd, and not on a full-check sheet.
 

@@ -389,7 +389,7 @@ async function buildWorld(id, animationsReady) {
   const extras = Q.ambient
     .filter(
       (s, i) =>
-        !(Q.id === "airport" ? i % (phone ? 14 : 2) !== 0 : phone && Q.thin && i % Q.thin !== 0) &&
+        (s.keep || !(Q.id === "airport" ? i % (phone ? 14 : 2) !== 0 : phone && Q.thin && i % Q.thin !== 0)) &&   /* keep: a person the story needs (the drummers) is never thinned out */
         !blocked(Q, s.x, s.z, 0.3) &&
         !onKeepOff(Q.keepOff, s.x, s.z, 0.3) &&
         !specs.some((n) => Math.hypot(s.x - n.x, s.z - n.z) < 1.3),
@@ -993,7 +993,7 @@ const LOOKSHOTS = {
     const mum = Q.people.find((n) => n.id === "mum");
     if (mum) { mum.x = 6.0; mum.z = 5.05; mum.m.position.set(6.0, mum.m.position.y, 5.05); mum.m.rotation.y = Math.atan2(9.6 - 6.0, 5.6 - 5.05); Q.familyLife.hold(mum, true); }   /* placed and held as the look begins, before the camera arrives; let go when her clip ends */
     return [
-      { body: Q.extras.find((n) => n.id === "pcon")?.m, clip: "Agree", hold: (on) => Q.life.hold(Q.extras.find((n) => n.id === "pcon"), on) },
+      { body: Q.extras.find((n) => n.id === "pcon")?.m, clip: "TalkM1", hold: (on) => Q.life.hold(Q.extras.find((n) => n.id === "pcon"), on) },
       ...(mum ? [{ body: mum.m, clip: "Agree", line: 1, hold: (on) => Q.familyLife.hold(mum, on) }] : []),
     ];
   }, done: (Q) => { const mum = Q.people.find((n) => n.id === "mum"); if (mum) Q.familyLife.hold(mum, false); } },
