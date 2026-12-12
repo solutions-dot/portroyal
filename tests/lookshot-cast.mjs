@@ -34,3 +34,12 @@ test('after a look the player faces the thing they looked at', async () => {
   const back = LS.back(); run(LS, 2); await back;
   assert.ok(got && Math.abs(got.yaw - Math.atan2(-5, 5)) < 1e-9, 'yaw toward (5, -5) from (0, 0): ' + (got && got.yaw));
 });
+
+test('a view with span keeps that width on a tall screen, and a view without it keeps its own lens', async () => {
+  const { lensOf } = await import('../engine/lookshot.js');
+  assert.equal(lensOf({ fov: 40 }, 0.5625), 40, 'no span: the lens is the view\'s own');
+  assert.equal(lensOf({ fov: 56, span: 62 }, 16 / 9), 56, 'wide screen: the view already holds the span');
+  const tall = lensOf({ fov: 40, span: 50 }, 0.5625), h = 2 * Math.atan(Math.tan((tall * Math.PI) / 360) * 0.5625) * 180 / Math.PI;
+  assert.ok(Math.abs(h - 50) < 0.01, 'tall screen: the lens opens until the width is 50 degrees');
+  assert.equal(lensOf({ fov: 40, span: 120 }, 0.5625), 80, 'never wider than 80 degrees');
+});

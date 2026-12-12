@@ -983,12 +983,20 @@ function readArrival() {
    with a sound and a short line or two, then the camera eases back. view: where the camera goes; act: how long the thing moves. */
 const LOOKSHOTS = {
   openTin: { view: { p: [-5.0, 1.72, -1.55], look: [-5.0, 0.84, -2.02], fov: 40 }, act: 2.4, sound: "lid", say: ["The lid comes up with a squeak."] },
-  lookout: { view: { p: [-5.1, 1.7, -14.4], look: [-60, 3, -30], fov: 30 }, act: 4, sound: "water", say: ["Across the harbour lies Kingston, under the mountains.", "A fishing canoe runs before the wind."] },
-  crowd: { view: { p: [-15, 4.6, 29], look: [3, 1.6, 4], fov: 46 }, act: 5, sound: "wind", say: ["Thousands have come to Palisadoes to wait.", "Flags, drums and palm fronds fill the apron."] },
+  lookout: { view: { p: [-5.1, 1.7, -14.4], look: [-60, 3.4, -13], fov: 30 }, act: 4, sound: "water", say: ["Across the harbour lies Kingston, under the mountains.", "A fishing canoe runs before the wind."] },
+  crowd: { view: { p: [-1, 2.2, 8], look: [12, 1.4, -18], fov: 32 }, act: 5, sound: "wind", say: ["Thousands have come to Palisadoes to wait.", "Flags, drums and palm fronds fill the apron."] },
   /* the bus ride (bus-ride.js): from the aisle, the family in their seats and the windows; then from beside Mum and Ruth, out across the harbour */
   ride1: { view: { p: [1.4, 1.62, 0.02], look: [-1.2, 1.02, 0], fov: 54 }, act: 11, push: 0.22, sound: "wind", say: ["The bus rolls out of Kingston, full of families.", "Everyone is going to Palisadoes to welcome the Emperor.", "The sea breeze comes in through the open windows."] },
   ride2: { view: { p: [-0.1, 1.38, 0.55], look: [-0.85, 1.3, -3], fov: 46 }, act: 9, push: 0.18, sound: "water", say: ["The harbour is on one side. The open sea is on the other.", "The road to the airport runs between them."] },
-  buyTicket: { view: { p: [9.0, 1.35, 3.4], look: [9.6, 0.95, 5.8], fov: 38 }, act: 3.4, push: 0.1, sound: "paper", say: ["The conductor counts the tickets off his rack.", "Mum takes them and keeps them safe on the hamper."], cast: (Q) => [{ body: Q.extras.find((n) => n.id === "pcon")?.m, clip: "Agree", hold: (on) => Q.life.hold(Q.extras.find((n) => n.id === "pcon"), on) }] },
+  buyTicket: { view: { p: [7.9, 2.45, 1.8], look: [7.75, 0.8, 5.1], fov: 56, span: 62 }, act: 4.4, push: 0.1, sound: "paper", say: ["The conductor counts the tickets off his rack.", "Mum takes them and keeps them safe on the hamper."], cast: (Q) => {
+    /* Mum steps up beside the hamper to take them, as the second line says (12 December 2026: she was out of the shot, by the bus) */
+    const mum = Q.people.find((n) => n.id === "mum");
+    if (mum) { mum.x = 6.0; mum.z = 5.05; mum.m.position.set(6.0, mum.m.position.y, 5.05); mum.m.rotation.y = Math.atan2(9.6 - 6.0, 5.6 - 5.05); Q.familyLife.hold(mum, true); }   /* placed and held as the look begins, before the camera arrives; let go when her clip ends */
+    return [
+      { body: Q.extras.find((n) => n.id === "pcon")?.m, clip: "Agree", hold: (on) => Q.life.hold(Q.extras.find((n) => n.id === "pcon"), on) },
+      ...(mum ? [{ body: mum.m, clip: "Agree", line: 1, hold: (on) => Q.familyLife.hold(mum, on) }] : []),
+    ];
+  }, done: (Q) => { const mum = Q.people.find((n) => n.id === "mum"); if (mum) Q.familyLife.hold(mum, false); } },
   horizon: { view: { p: [-2.9, 1.6, 7.6], look: [5, 6, -60], fov: 20 }, act: 3.4, sound: "wind", say: ["It rained an hour ago. The clouds are moving off.", "The windsock lifts. Everyone looks the same way."] },
 };
 const _lq = new THREE.Quaternion(),
@@ -1020,7 +1028,8 @@ async function lookMoment(id, finish = true, back = true) {
     Q = world(),
     st = S.stage;
   uiSound("tap");
-  await LS.play({ view: L.view, act: L.act, push: L.push, cast: L.cast?.(Q), sound: L.sound, line: 1.6, lines: SV.lookLines(L), reveal: (k) => Q.reveal?.[id]?.(k) });
+  try { await LS.play({ view: L.view, act: L.act, push: L.push, cast: L.cast?.(Q), sound: L.sound, line: 1.6, lines: SV.lookLines(L), reveal: (k) => Q.reveal?.[id]?.(k) }); }
+  finally { L.done?.(Q); }   /* lets go of anyone the look placed and held, also when it was skipped or played quick */
   if (S.stage !== st) return;
   if (back) await LS.back();
   if (!finish) return;

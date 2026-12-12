@@ -124,6 +124,29 @@ Seen and left: the dance film plays in late-afternoon light while its caption sa
 
 **Automation.** Place, collision, held, layout, ambient and film-camera checks report 0. The camera check found one dancer crossing the film camera's path, and that is fixed. The autoplayer ran from chapter 1 to step 87 with no page errors. `npm test`: 439 pass. Lint reports no new findings. The autoplayer skips cinematic timing. The 199 older clips check identical against the previous library.
 
+## Selassie (The Emperor's Arrival, 1966)
+
+**Visual review.** Captured the first lines of all ten story talks (47 lines in all) at 640 by 360, the arrival film at 15 times across its 98 seconds and again after each change, the seven Looks at two or three moments each, and portrait (360 by 640) frames of the changed shots. The bus ride was seen through its two Looks.
+
+Confirmed and fixed:
+
+- **A line across every shot of the aircraft** (owner's question). It was the HF aerial wire, drawn as a one-pixel line. A thin cylinder broke into dots against the sky, so the wire is left out and the short mast stays.
+- **A blue and black dashed line along the runway's edge** in the film. It came from the runway built as a 3.5 cm box: its thin side faces, seen edge on, drew as a dashed line. The runway is now a flat sheet. The sea under the airport also sits 30 cm below the land (it was 10 cm), so no wave crest can come through.
+- **"He comes down the steps" showed only the crowd.** He jumped from the top of the steps to the foot at 80 s, behind that shot. He now walks down from 73.5 to 79.5 s, seen from among the crowd over their heads, which hide his feet (the stairs clip does not fit his body).
+- **"Grandma stands close beside you, watching"** showed her 4 m off, facing the camera. She now stands beside you, turned toward the aircraft. She still turns to Ruth when you speak to her after the film (checked).
+- **Harbour look.** "Across the harbour lies Kingston, under the mountains" showed a steamer across the whole view. Behind it there was no town: the town stood 720 m off, behind the hills and past the fog. The steamers now lie to either side of the view. The town is a close strip of low roofs in front of the hills, and town and hills are drawn outside the fog with a fixed haze. The haze uses a new shared helper, `engine/hills.js` `farHaze`. The bus ride's far shore has the same fix.
+- **Crowd look.** "Thousands have come... Flags, drums and palm fronds" was framed on the empty walkway. It is now framed on the dense crowd with its flags, fronds and tams.
+- **Ticket look.** It showed only the conductor nodding. The ticket flew out of frame to the hamper, and Mum, named in the second line, stood by the bus. The frame now holds the rack, the ticket's flight and the hamper. Mum steps up beside the hamper and nods as she takes them; she is let go when the look ends, skipped or not.
+- **Looks on a phone held upright (engine).** A look's lens is its vertical angle, so a tall screen lost the people at the sides. A view may now name `span`, the width it must hold, and the lens opens on a tall screen to keep it, up to 80 degrees. This is opt-in (`engine/lookshot.js` `lensOf`, with a test). Only the ticket look uses it so far.
+
+Seen and fine: the talks frame faces and hands above the box, at eye level. The plane's approach, taxi, steps, door and salute shots match their captions. Mortimo Planno is seen at the steps for his caption. The ride Looks match their lines.
+
+Seen and left: the ticket conductor's "Agree" clip takes a wide step, so his legs look splayed for a moment. Drums are heard, not seen, though the crowd look's line names them. The Parade conductor is still a background person.
+
+**Body check (rule 15).** No body or clothes changed. The Emperor now plays the shared Walk clip on the steps; it was looked at in the film frames only, at distance and over the crowd, and not on a full-check sheet.
+
+**Automation.** Place, layout, held, film-camera and head checks report 0. The autoplayer ran from chapter 1 to step 64 (48 steps) with no page errors, before and after the changes. `npm test`: 440 passed, 0 failed.
+
 ## Remaining review
 
-Wax and Bass is reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Independence, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Selassie, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass and Selassie are reviewed above. Still to review: Eventide, Garvey, Golden Table, Hutchinson, Independence, Kemp's Hill, Kendal, Melissa, Morant Bay, Sangster, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

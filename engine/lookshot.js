@@ -17,6 +17,7 @@ import { firstHit } from './lens-check.js';
      home()      where the player's eye is now: { pos: Vector3, quat: Quaternion } (it is read every frame on the way back)
 
    await LS.play({ view: { p: [x, y, z], look: [x, y, z], fov: 40 }, reveal: (k) => {}, lines: ['...'], sound: 'name' });
+   view.span (optional): the width in degrees the shot must hold; on a tall (phone upright) screen the lens opens to keep it, up to 80 (lensOf).
      eases in (about 0.8 s), then runs reveal(k) with k from 0 to 1 over `act` seconds (default 2.2) and plays the sound, shows each line in
      turn (`line` seconds each, default 2.4), and resolves while the camera still holds the close framing. reveal(1) is always the last call.
    await LS.back();   the game's card has been read: bars out, the camera eases back to the player, level (level()), input comes back
@@ -82,7 +83,19 @@ function scope(on) {
   scopeEl.style.opacity = on ? "1" : "0";
 }
 const BREATH = 0.5;   /* seconds of quiet after a spoken look line, on top of the voice channel's own 0.6 s pause (engine/filmvoice.js PAUSE) */
-export function createLookShot({ scene, camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
+/* the lens for a view: fov is the vertical angle, as everywhere. A view may also name span, the width in degrees the shot must hold (two
+   people and the thing between them); on a screen taller than wide the lens is opened just enough to keep that width, up to 80 degrees,
+   so a phone held upright still sees both people (Selassie's ticket look, 12 December 2026). A view without span is unchanged. */
+function lensOf(v, aspect) {
+  const f = v.fov || 40;
+  if (!v.span || !(aspect > 0)) return f;
+  const need = (2 * Math.atan(Math.tan((v.span * Math.PI) / 360) / aspect) * 180) / Math.PI;
+  return Math.min(80, Math.max(f, need));
+}
+export { lensOf };
+export function createLookShot({ scene, camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {
+  /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
+  const lensFor = (v) => lensOf(v, camera.aspect);
   const L = { on: false, paused: false };
   let S = null;
   const aim = (p, look) => {
@@ -116,9 +129,9 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
       S = {
         o, t: 0, at: 0, phase: "in", resolve,
         p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: fov(),
-        p, push, q: aim(p, look), qPush: aim(push, look), f1: o.view.fov || 40,
+        p, push, q: aim(p, look), qPush: aim(push, look), f1: lensFor(o.view),
         inT: reduced || obstructed(camera.position, F?.p || p) ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
-        F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: o.view.fov || 40 },
+        F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: lensFor(o.view) },
         c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };
       if (F) F.cut ||= obstructed(F.p, p);

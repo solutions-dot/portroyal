@@ -13,7 +13,8 @@
    api = { S, Q, hold(id), place([x, y, z]), give(personId), notice(text), sound(name) } from main.js. */
 import * as THREE from "three";
 import { sfx } from "../../../engine/sfx.js"; /* the kit's recorded sounds */
-import { hillRange } from "../../../engine/hills.js";
+import { hillRange, farHaze } from "../../../engine/hills.js";
+const HAZE = 0xd6d1b8;   /* the scene fog's colour (main.js) */
 import { createSea, gulls } from "../../../engine/sea.js";
 import { steamer, schooner, dugOut } from "../../../engine/boats.js";
 import { cutFrond } from "../../../engine/flora.js";
@@ -459,8 +460,8 @@ export function road(K) {
   Q.walls.push([-6.3, -80, -5.75, 40]);
   // across the harbour: Kingston's low buildings and the mountains behind
   const r = rng(31);
-  for (let i = 0; i < 28; i++) put(Q, K6.farBlock(30 + r() * 40, 12 + r() * 26, 24, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]), -720 - r() * 60, -460 + i * 32);   /* Kingston, miles across the harbour: far and low, a strip of town under the mountains */
-  Q.group.add(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (x) => (-x - 0.55) * 5, y: -8 }));   /* one range across the water (engine/hills.js); it was seven green balls */
+  for (let i = 0; i < 96; i++) farHaze(put(Q, K6.farBlock(7 + r() * 14, 3 + r() * 7 + (r() < 0.08 ? 6 : 0), 10, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6, 0xc9bfa6][i % 4]), -186 - r() * 30, -470 + i * 9.6 + r() * 4), HAZE, 0.38);   /* a close strip of low roofs, a few taller, layered in depth */   /* Kingston, miles across the harbour: far and low, a strip of town under the mountains */
+  Q.group.add(farHaze(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (x) => (-x - 0.55) * 5, y: -8 }), HAZE, 0.5));   /* one range across the water (engine/hills.js); it was seven green balls. Town and hills are drawn outside the fog with a fixed haze (engine/hills.js farHaze): the town stood 720 m off, behind the hills and past the fog, so the look "Across the harbour lies Kingston" showed none of it (12 December 2026) */
   /* the ships at anchor in the harbour: real hulls from the shared boats module (engine/boats.js), not boxes (owner, 6 December 2026: "harbour needs more
      detail and definition"). A cargo steamer broadside to the road with a second further out, a trading schooner, and fishing canoes near the wall. The
      funnelled steamer is the common cargo-ship picture, not a particular ship. */
@@ -471,8 +472,10 @@ export function road(K) {
     Q.group.add(o);
     return o;
   };
-  afloat(steamer({ L: 78 }), -78, -34, Math.PI / 2 + 0.12);
-  afloat(steamer({ L: 92 }), -135, 30, Math.PI / 2 - 0.2);
+  /* the two steamers lie to either side of the view west from the lookout, so Kingston and the mountains show between them (12 December 2026:
+     the nearer one stood broadside across that view and hid the town the look's words name) */
+  afloat(steamer({ L: 78 }), -88, -78, Math.PI / 2 + 0.12);
+  afloat(steamer({ L: 92 }), -150, 64, Math.PI / 2 - 0.2);
   afloat(schooner({ L: 24 }), -42, -58, Math.PI / 2 + 0.5);
   afloat(schooner({ L: 20, hull: 0x3a3226 }), -52, 52, -0.7);
   for (const [x, z, ry] of [[-14, 8, 0.4], [-19, -34, 2.7], [-12, -52, 0.1], [-16, 28, 3.3]]) afloat(dugOut({ L: 4.6 }), x, z, ry, -0.2);

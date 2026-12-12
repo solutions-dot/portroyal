@@ -89,3 +89,22 @@ export function woodedHill(r = 30, h = 26, seed = 1, { tone = [0.27, 0.36, 0.19]
   const m = new THREE.Mesh(geo, hillMat()); m.name = 'terrain'; m.userData.soft = true; m.userData.hills = true; m.castShadow = false; m.receiveShadow = true; m.userData.top = h;   /* a hill is ground: trees and rocks on its slopes stand into it (engine/audit.js auditOverlap) */
   return m;
 }
+
+/* farHaze(root, color, haze): scenery set beyond the place's fog (a far shore, a town across a harbour, a range of hills) is drawn outside the
+   fog and given a fixed haze instead, so it reads as far and pale but still shows. Without it a game's fog (Selassie's ends at 280 m) turns
+   everything past its far edge into one flat sheet of the fog colour, and a town the words name cannot be seen (12 December 2026). Each
+   material is copied once, fog switched off, its colour scaled by 1 - haze and the haze colour added as glow, which is a blend toward the
+   haze colour in any light. */
+export function farHaze(root, color, haze = 0.4) {
+  const c = new THREE.Color(color), done = new Map();
+  const one = (m) => {
+    if (!m || m.fog === false) return m;
+    if (done.has(m)) return done.get(m);
+    const n = m.clone(); n.fog = false;
+    if (n.color) n.color.multiplyScalar(1 - haze);
+    if (n.emissive) n.emissive.copy(c).multiplyScalar(haze);
+    done.set(m, n); return n;
+  };
+  root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
+  return root;
+}
