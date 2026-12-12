@@ -28,7 +28,7 @@ These sit on top of the owner's rules in `CLAUDE.md`. They exist because Nanny i
 
 ## The story
 
-You are fictional: a child, first person, at a child's eye height (1.32 m). You and your mother leave a sugar estate at night with a Maroon scout, and live in Nanny Town through an attack that is driven back, the night the town is taken in 1734, and the day in 1740 when a paper with Nanny's name on it reaches the new town.
+You are fictional: a child, first person. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.32 m until 11 December 2026). You and your mother leave a sugar estate at night with a Maroon scout, and live in Nanny Town through an attack that is driven back, the night the town is taken in 1734, and the day in 1740 when a paper with Nanny's name on it reaches the new town.
 
 | # | When and where | Walk and do | Remembered choice |
 |---|---|---|---|

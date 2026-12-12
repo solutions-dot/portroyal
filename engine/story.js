@@ -99,6 +99,7 @@ export function createStory(options) {
   const player = () => xz(o.player ? o.player() : [0, 0]) || [0, 0];
   const list = () => needList(S.step);
   const left = (e) => e.n - (S.got[e.id] || 0);
+  const posOf = (e) => { const at = S.step.at && S.step.at[e.id]; return xz(at ? (typeof at === 'function' ? at(S) : at) : o.where ? o.where(e.id, e.kind) : null); };
   const open = () => { const L = list().filter((e) => left(e) > 0); return S.step && S.step.any === false ? L.slice(0, 1) : L; };
   function count() { let n = 0, of = 0; for (const e of list()) { of += e.n; n += Math.min(e.n, S.got[e.id] || 0); } return { n, of }; }
   function goal() { if (!S.active) return null; const c = count(); return goalWithCount(S.step.goal, c.n, c.of, { ...c, got: S.got, stage: S.stage }); }
@@ -120,7 +121,9 @@ export function createStory(options) {
   /* one gold mark at a time, in the order the step lists its people (owner, 6 December 2026: "only the next person you need to talk to should activate so the
      player knows what the next step in their mission is"). In a step whose talks may come in any order the others still count when the player talks to them;
      they just carry no mark until they are next. */
-  S.marked = (id) => { if (!S.active) return null; const t = open().find((e) => e.kind === 'talk'); return !!t && t.id === id; };
+  /* the mark goes to the same person the arrow points at: the first unfinished talk who is in this place (has a position), else the first unfinished
+     talk. Before 12 December 2026 the mark took the first talk even when that person was elsewhere, while the arrow pointed at the second. */
+  S.marked = (id) => { if (!S.active) return null; const T = open().filter((e) => e.kind === 'talk'), t = T.find((e) => posOf(e)) || T[0]; return !!t && t.id === id; };
   function show(id, restore) { const fn = (S.step.shows && S.step.shows[id]) || visual[id]; if (fn && !o.dry) { const e = list().find((x) => x.id === id); fn(Math.min(e.n, S.got[id] || 0), e.n, !!restore); } }
   function finish() {
     const nx = typeof S.step.next === 'function' ? S.step.next(S) : S.step.next; if (S.step.end || nx === undefined || nx === null) return;
@@ -147,7 +150,7 @@ export function createStory(options) {
   S.pick = () => {
     if (!S.active || S.step.wait) return null; const [px, pz] = player(); let best = null, bd = Infinity;
     for (const e of open()) {
-      const at = S.step.at && S.step.at[e.id]; const p = xz(at ? (typeof at === 'function' ? at(S) : at) : o.where ? o.where(e.id, e.kind) : null); if (!p) continue;
+      const p = posOf(e); if (!p) continue;
       const d = Math.hypot(p[0] - px, p[1] - pz), target = { id: e.id, kind: e.kind, x: p[0], z: p[1], d };
       if (e.kind === 'talk') return target;
       if (d < bd) { bd = d; best = target; }
