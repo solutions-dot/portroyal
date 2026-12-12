@@ -78,10 +78,11 @@ test('rule 2: the arrow shows 2.5 s after a new goal even while walking, 2.5 s f
   for (let k = 0; k < 26; k++) { t += 100; a = S.tick(t, true); } assert.equal(a.show, true);
 });
 
-test('rule 2: the arrow points only at unfinished needs, nearest first, moves on at once, never at optional actions', () => {
+test('rule 2: the arrow follows the highlighted speaker and retargets unfinished needs without optional actions', () => {
   const G = fakeGame(); G.go(10); const S = G.S; let t = 0;
   G.pos = [6, 0]; for (; t <= 3000; t += 100) S.tick(t, true);
-  assert.equal(S.tick(t += 100).id, 'clive', 'nearest first');
+  assert.equal(S.tick(t += 100).id, 'gran', 'the arrow agrees with the highlighted speaker');
+  assert.equal(S.marked('gran'), true);
   S.done('clive'); assert.equal(S.tick(t += 16).id, 'gran', 'next need at once, no new wait (Gran 11.7 m, Mr. Abel 12 m)');
   assert.equal(S.tick(t += 16).show, true);
   S.done('gran'); assert.equal(S.tick(t += 16).id, 'abel');

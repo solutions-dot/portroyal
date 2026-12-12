@@ -745,7 +745,7 @@ function filmRead(key) {
 /* close-ups before a talk (owner rule 13, engine/lookshot.js): a step with closeup: id first eases the camera to the thing, the place moves it
    (Q.reveal[id](k)) with a sound and a short line, eases back, and then the talk begins */
 const LOOKSHOTS = {
-  letter62: { view: { p: [9.25, 1.15, 4.75], look: [9.0, 0.44, 4.3], fov: 40 }, act: 2.6, sound: "paper", say: ["A letter from London, and something folded inside."] },
+  letter62: { view: { p: [9.25, 1.15, 4.75], look: [9.0, 0.46, 4.3], fov: 40 }, act: 2.6, sound: "paper", say: ["A letter from London, and something folded inside."] },
   letter18: { view: { p: [-2.25, 1.15, -1.05], look: [-2.55, 0.46, -1.45], fov: 40 }, act: 2.2, sound: "paper", say: ["The letter asks Iris to prove her right to be here."] },
 };
 const _lq = new THREE.Quaternion(),

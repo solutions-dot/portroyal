@@ -44,3 +44,21 @@ test('ordered story guidance never skips ahead to a closer later need', () => {
   story.done('first');
   assert.equal(story.pick().id,'second');
 });
+
+test('the ground arrow and gold marker agree even beside a later speaker', () => {
+  const story = createStory({
+    dry: true, player: () => [7,5],
+    where: id => id === 'sam' ? [-6.9,-.6] : [8.2,5.2],
+    steps: { 1: { goal: 'Hear from Samuel and Pearl.', needs: { talk: ['sam','pearl'] } } }
+  });
+  story.enter(1);
+  assert.equal(story.pick().id, 'sam');
+  assert.equal(story.marked('sam'), true);
+  assert.equal(story.marked('pearl'), false);
+  for (let t = 0; t <= 3000; t += 100) story.tick(t, true);
+  assert.equal(story.tick(3100, true).id, 'sam');
+  story.done('sam');
+  assert.equal(story.pick().id, 'pearl');
+  assert.equal(story.marked('pearl'), true);
+  assert.equal(story.tick(3200, true).near, true);
+});

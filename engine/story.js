@@ -142,12 +142,15 @@ export function createStory(options) {
     if (o.meet && o.meet[id] && !met.has(id)) { met.add(id); return { kind: 'meet' }; }
     const L = (S.step.flavour && S.step.flavour[id]) || (o.flavour && o.flavour[id]); return { kind: 'flavour', line: pickLine(L, 'f:' + id) };
   };
-  /* the need the arrow points at: the nearest unfinished one that is in this place */
+  /* The arrow and gold marker share the first unfinished conversation in this
+     place. Other kinds of objective use the nearest unfinished target. */
   S.pick = () => {
     if (!S.active || S.step.wait) return null; const [px, pz] = player(); let best = null, bd = Infinity;
     for (const e of open()) {
       const at = S.step.at && S.step.at[e.id]; const p = xz(at ? (typeof at === 'function' ? at(S) : at) : o.where ? o.where(e.id, e.kind) : null); if (!p) continue;
-      const d = Math.hypot(p[0] - px, p[1] - pz); if (d < bd) { bd = d; best = { id: e.id, kind: e.kind, x: p[0], z: p[1], d }; }
+      const d = Math.hypot(p[0] - px, p[1] - pz), target = { id: e.id, kind: e.kind, x: p[0], z: p[1], d };
+      if (e.kind === 'talk') return target;
+      if (d < bd) { bd = d; best = target; }
     }
     return best;
   };
