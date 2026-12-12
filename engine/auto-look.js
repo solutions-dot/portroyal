@@ -1,5 +1,5 @@
 import { placeActionButton } from './action-button.js';
-import { firstHit, solids } from './lens-check.js';
+import { firstHit, sceneSolids } from './lens-check.js';
 import { Vector3, Box3 } from 'three';
 
 const key = 'pastport.autoLook';
@@ -52,7 +52,7 @@ export function createDwell() {
 }
 
 const dwell = createDwell();
-const retry = new Map();
+const retry = new Map(), _box = new Box3();
 // A Look fires once while its objective is on offer, but comes back to life when the
 // objective returns after being gone a while: a chapter started again in the same page
 // (owner, 12 December 2026: it needed the button after a restart).
@@ -79,15 +79,22 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
   const distance = Math.hypot(at[0] - player.x, at[1] - player.z);
   const facing = -Math.sin(player.yaw) * dx - Math.cos(player.yaw) * dz;
   if (!dwell(id, player, now, distance <= 2.5 && facing >= d * .82 && Math.abs(player.pitch) < .95, false)) return;
-  // Check the path to the subject, after settling. If blocked,
-  // the manual button stays available.
-  if (now < (retry.get(id) || 0)) return;
-  retry.set(id, now + 300);
-  const subject = new Vector3(focus[0], y, z), target = subject.clone().sub(camera.position);
+  // Check the path to the subject, after settling. If blocked, the manual button
+  // stays available, and the path is checked again only once the camera has moved
+  // or 0.6 s has gone by (12 December 2026: every 300 ms, a ray
+  // against the whole scene, was part of what made the camera feel heavy).
+  const last = retry.get(id), cam = camera.position;
+  if (last && now < last.at + 600 && cam.distanceTo(last.p) < .05) return;
+  retry.set(id, { at: now, p: cam.clone() });
+  const subject = new Vector3(focus[0], y, z), target = subject.clone().sub(cam), dir = target.clone().normalize(), far = Math.max(0, target.length() - .2);
   // A mesh whose box holds the subject is the thing looked at (a house's wall, the
-  // ground under a ship at sea), not something in front of it.
-  const box = new Box3(), between = solids(scene).filter(o => !box.setFromObject(o).expandByScalar(.3).containsPoint(subject));
-  const blocked = firstHit(camera.position, target.clone().normalize(), Math.max(0, target.length() - .2), scene, between);
+  // ground under a ship at sea), not something in front of it: set it aside and look again.
+  let candidates = sceneSolids(scene), blocked = null;
+  for (let k = 0; k < 6; k++) {
+    blocked = firstHit(cam, dir, far, scene, candidates);
+    if (!blocked || !_box.setFromObject(blocked.object).expandByScalar(.3).containsPoint(subject)) break;
+    const skip = blocked.object; candidates = candidates.filter(o => o !== skip); blocked = null;
+  }
   if (!blocked && button.getClientRects().length) {
     dwell(id, player, now, true);
     retry.delete(id);

@@ -11,7 +11,7 @@ Read `CLAUDE.md`, `docs/NEW_GAME.md` and `docs/CONTENT.md` first. This file is t
 
 ## The story
 
-You are a made-up child (first person, eye height 1.32 m) in a made-up village, **Breadnut Corner**, in the west of Jamaica. The family is made up too. The storms, the government and the helpers are real. Nobody real speaks.
+You are a made-up child (first person; the view is at the normal walking height of 1.58 m, as in every game, because a child's height makes no difference to the view: owner, 12 December 2026; it was 1.32 m until 11 December 2026) in a made-up village, **Breadnut Corner**, in the west of Jamaica. The family is made up too. The storms, the government and the helpers are real. Nobody real speaks.
 
 Three time lines meet in one family. In 1951 you are **Hattie**, aged ten, with Papa, Mama and baby brother Winston, in a fishing bay near Kingston. Baby Winston is Dad in 1988 and Grandpa in 2025, and Hattie is the big sister Dad speaks of in chapter 2. In 1988 you are **Pearl**, aged twelve, with Dad, Mama and little Delroy. In 2025 you are Pearl's child, living with **Mum (Pearl)**, Grandpa (Dad of 1988) and Gran (Mama of 1988). Uncle Delroy now lives abroad and is the voice on the phone in chapter 5. Mr. Raymond is the son of Mass Clifford, whose block house kept its roof in Gilbert.
 

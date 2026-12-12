@@ -949,7 +949,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"), act && world().lookViews?.[near.id]);
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");

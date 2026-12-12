@@ -75,6 +75,21 @@ test('loaded Mixamo head follows animated and seated height', async () => {
   assert.ok(Math.abs(speakerHead(m).y - .88) < 1e-6);
 });
 
+test('a body whose skeleton is swapped or loads late is followed, not the old bone or the fallback', async () => {
+  const { Group, Bone } = await import('three');
+  const { speakerHead } = await import('../engine/talk-cam.js');
+  const m = new Group();
+  m.position.set(0, 0, 0);
+  const fallback = speakerHead(m).y;           // no skeleton yet: the estimate from the body's height
+  const h = new Bone(); h.name = 'mixamorigHead'; h.position.y = 1.2; m.add(h);
+  const t = performance.now(); while (performance.now() - t < 1050) {}   // a body with no head is searched again after a second
+  assert.ok(Math.abs(speakerHead(m).y - 1.28) < 1e-6, 'late skeleton found (fallback was ' + fallback.toFixed(2) + ')');
+  m.remove(h);                                  // a costume change: a new body put in
+  const h2 = new Bone(); h2.name = 'mixamorigHead'; h2.position.y = 1.45; m.add(h2);
+  h.position.y = 3;                             // the old, detached bone wanders off
+  assert.ok(Math.abs(speakerHead(m).y - 1.53) < 1e-6);
+});
+
 test('cinematic takeover discards queued conversation framing and return', async () => {
   const { cancelConversation } = await import('../engine/composition.js');
   const camera = new PerspectiveCamera(66, 16/9), scene = new Scene();
@@ -147,7 +162,7 @@ test('Rose Hall window uses world Z for facing and world Y for obstruction', t =
   for (; now <= 800; now += 100) tick();
   assert.equal(clicks, 0);
   scene.remove(wall);
-  tick();
+  for (const end = now + 700; now <= end; now += 100) tick();   // the path is asked again within 0.6 s while you stand still
   assert.equal(clicks, 1);
 });
 
@@ -249,4 +264,36 @@ test('a Look fires once while it is on offer, and again when its objective comes
   for (let i = 0; i < 30; i++, now += 100) tick(false);   // the Look played, the chapter moved on
   for (let i = 0; i < 30; i++, now += 100) tick(true);    // "start this chapter again"
   assert.equal(clicks, 2, 'fires again after the restart');
+});
+
+test('the triangle grid for big meshes finds the same hits as three.js, much faster', async () => {
+  const { firstHit } = await import('../engine/lens-check.js');
+  const { PlaneGeometry, Raycaster, Vector3, DoubleSide } = await import('three');
+  const geo = new PlaneGeometry(60, 60, 120, 120);   // 28,800 triangles: a hillside
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .4) * 1.2 + Math.cos(p.getY(i) * .3) * .9);
+  geo.computeVertexNormals();
+  for (const side of [undefined, DoubleSide]) {
+    const ground = new Mesh(geo, new MeshStandardMaterial(side ? { side } : {}));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(3, .2, -2);
+    const scene = new Scene(); scene.add(ground); scene.updateMatrixWorld(true);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const rc = new Raycaster();
+    let same = 0, hits = 0;
+    for (let i = 0; i < 300; i++) {
+      const from = new Vector3(rnd() * 40 - 20, rnd() * 3 - .5, rnd() * 40 - 20), dir = new Vector3(rnd() - .5, rnd() - .6, rnd() - .5).normalize(), far = 0.5 + rnd() * 6;
+      rc.set(from, dir); rc.near = .02; rc.far = far;
+      const want = rc.intersectObject(ground, false)[0] || null, got = firstHit(from, dir, far, scene, [ground]);
+      if (want) hits++;
+      if ((!want && !got) || (want && got && Math.abs(want.distance - got.distance) < 1e-4)) same++;
+    }
+    assert.equal(same, 300, 'every ray agrees (' + (side ? 'double' : 'front') + ' sided, ' + hits + ' hits)');
+    assert.ok(hits > 40);
+  }
+  // and it is quick: the same nine short rays a talk probe casts
+  const ground = new Mesh(geo, new MeshStandardMaterial()); ground.rotation.x = -Math.PI / 2;
+  const scene = new Scene(); scene.add(ground); scene.updateMatrixWorld(true);
+  const t0 = performance.now();
+  for (let i = 0; i < 90; i++) firstHit(new Vector3(i * .1 - 4, 1.5, 0), new Vector3(0, 0, 1), 2.5, scene, [ground]);
+  assert.ok(performance.now() - t0 < 60, 'ninety short rays in ' + (performance.now() - t0).toFixed(1) + ' ms');
 });

@@ -47,7 +47,7 @@ An all-ages game (owner, 2 December 2026: "Lets do both of these"; the aim for t
 
 ## The story (real event, a fictional frame)
 
-**The player follows a fictional Kingston schoolchild** (first person, a child's eye height) who loves running and listens, learns and trains while the four men's story unfolds, so the player can carry the baton in the game's relay scenes. (The record says nothing about how the news reached Jamaica in 1952: **to check** whether a live radio report existed. Until found, the child does not hear the race live.) The child, their family and school are fictional and the journal says so.
+**The player follows a fictional Kingston schoolchild** (first person; the view is at the normal walking height of 1.6 m, as in every game, because a child's height makes no difference to the view: owner, 12 December 2026) who loves running and listens, learns and trains while the four men's story unfolds, so the player can carry the baton in the game's relay scenes. (The record says nothing about how the news reached Jamaica in 1952: **to check** whether a live radio report existed. Until found, the child does not hear the race live.) The child, their family and school are fictional and the journal says so.
 
 The question that runs through it: **can four men who train on three continents and pay their own way become a team?** The record shows exactly that: Wint a medical student in London (RAF pilot before), McKenley at Illinois, Rhoden at Morgan State, Laing at Fresno State (all from the pages read: **to check**). And 1948 hangs over it: Wint's injury, McKenley's silver behind Wint in the 400 m, the relay that Jamaica was favoured to win.
 

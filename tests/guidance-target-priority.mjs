@@ -62,3 +62,17 @@ test('the ground arrow and gold marker agree even beside a later speaker', () =>
   assert.equal(story.marked('pearl'), true);
   assert.equal(story.tick(3200, true).near, true);
 });
+
+test('the gold marker goes to the person the arrow points at when the first in the list is elsewhere', () => {
+  const story = createStory({
+    dry: true, player: () => [0,0],
+    where: id => id === 'away' ? null : [3,1],   // the first person in the list is not in this place
+    steps: { 1: { goal: 'Hear from both.', needs: { talk: ['away','here'] } } }
+  });
+  story.enter(1);
+  assert.equal(story.pick().id, 'here');
+  assert.equal(story.marked('here'), true);
+  assert.equal(story.marked('away'), false);
+  story.done('here');
+  assert.equal(story.marked('away'), true, 'with nobody in place, the first left still carries the mark');
+});

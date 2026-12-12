@@ -1,18 +1,23 @@
 import { queueConversation, composition, panelTop, sceneOf } from './composition.js';
-import { firstHit } from './lens-check.js';
+import { firstHit, sceneSolids } from './lens-check.js';
 import { Vector3 } from 'three';
+/* each body's head bone, found once and kept, but checked on every use: a body whose skeleton loads late, or whose model is swapped (a costume
+   change, a body put in after the stand-in), is searched again rather than keeping the fallback height or a bone that is no longer part of it
+   (12 December 2026). A body with no head bone is searched again at most once a second. */
 const bones = new WeakMap();
+const inside = (bone, m) => { for (let p = bone; p; p = p.parent) if (p === m) return true; return false; };
 function eyeHeight(m) {
   if (!m?.traverse) return;
-  if (!bones.has(m)) {
+  let c = bones.get(m);
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (!c || (c.bone ? !inside(c.bone, m) : now - c.at > 1000)) {
     let bone;
-    m.traverse(o => { if (o.isBone && /(^|[:_]|mixamorig)Head$/i.test(o.name)) bone = o; });
-    bones.set(m, bone);
+    m.traverse(o => { if (!bone && o.isBone && /(^|[:_]|mixamorig)Head$/i.test(o.name)) bone = o; });
+    bones.set(m, c = { bone, at: now });
   }
-  const bone = bones.get(m);
-  if (!bone) return;
-  bone.updateWorldMatrix(true, false);
-  return bone.matrixWorld.elements[13] + .08;
+  if (!c.bone) return;
+  c.bone.updateWorldMatrix(true, false);
+  return c.bone.matrixWorld.elements[13] + .08;
 }
 /* engine/talk-cam.js: when a talk starts, the view turns to the person talking (21 November 2026). Before this, the person turned to face you but
    your view stayed where it was, and on a phone the speaker could sit cut off at the edge while the dialogue box covered the rest.
@@ -111,16 +116,16 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
   };
   /* the camera follows a speaker's eyes up as well as down, but no more than RISE above your own eye (a crouch to a standing speaker), never up to someone on a
      deck or a horse, and never into a ceiling: an upward ray from your eye, checked a few times a second while a rise is wanted (12 December 2026) */
-  const ceiling = { at: -1, room: RISE, x: NaN, z: NaN };
+  const ceiling = { at: -1, room: RISE, x: NaN, z: NaN, y: NaN };
   const roomAbove = (eyeY, dt) => {
     const camera = cameraOf?.(), scene = camera && sceneOf(camera);
     if (!scene) return RISE;
     ceiling.at -= Math.max(0, Math.min(dt, .1));
     const x = camera.position.x, z = camera.position.z;
-    if (ceiling.at <= 0 || Math.hypot(x - ceiling.x, z - ceiling.z) > .3) {
-      const hit = firstHit(new Vector3(x, eyeY, z), UP, RISE + CLEAR, scene);
+    if (ceiling.at <= 0 || Math.hypot(x - ceiling.x, z - ceiling.z) > .3 || Math.abs(eyeY - ceiling.y) > .1) {   /* a ceiling does not move: ask again when you do, or every two seconds */
+      const hit = firstHit(new Vector3(x, eyeY, z), UP, RISE + CLEAR, scene, sceneSolids(scene));
       ceiling.room = hit ? Math.max(0, hit.distance - CLEAR) : RISE;
-      ceiling.at = .25; ceiling.x = x; ceiling.z = z;
+      ceiling.at = 2; ceiling.x = x; ceiling.z = z; ceiling.y = eyeY;
     }
     return ceiling.room;
   };
