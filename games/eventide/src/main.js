@@ -555,7 +555,7 @@ async function readLetter(P, then) {   /* the letter comes out folded in three a
   await LOOK.look({ id: 'letter', at: [I.x, (I.ground || 0) + 1.35, I.z], dist: 2.1, lift: 0.05, fov: 46, act: 2.6, sound: 'paper', lines: [], reveal: (k) => LETTER_HELD.userData.open(Math.min(1, k * 1.3)) }); if (ep !== EP) return;
   card('A letter for Miss Iris', LETTER, [{ t: 'Finish reading', go: async () => { hideCard(); LETTER_HELD.visible = false; await LOOK.back(); then(); } }]);
 }
-function radioState(P, k) { const R = P.myers.radio; R.knob.userData.fixed = true; R.aerial.scale.y = 0.45 + 0.55 * Math.min(1, k * 2.5); R.knob.rotation.y = k * 2.4; R.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; }
+function radioState(P, k) { const R = P.myers.radio; R.knob.userData.fixed = true; R.aerial.scale.y = 0.45 + 0.55 * Math.min(1, k * 2.5); R.knob.rotation.y = k * 2.4; R.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; if (R.needle) R.needle.position.x = 0.04 + 0.075 * Math.min(1, k * 1.4); }
 async function listenRadio(P) {   /* Miss Iris's radio on its little table: the aerial goes up, the dial lights, the knob turns to the news */
   const ep = EP, R = P.myers.radio, toWorld = (o) => o.getWorldPosition(new THREE.Vector3()); wardStill(P, false); const at = toWorld(R.knob);
   await LOOK.look({ id: 'radio', at: [at.x, at.y + 0.06, at.z], dist: 0.95, lift: 0.18, fov: 42, act: 3.0, sound: 'radio', lines: ['You turn the knob. The dial glows.'],
@@ -601,8 +601,8 @@ function nightSetup(P, st) {
   P.lamps.forEach((l) => { l.visible = !dawn; }); wardLights(P, !after); pileShow(P, st); HELD_BLANKET.visible = false;
   if (dawn) { for (const n of SC.extras) if (n.z > -4.6 && n.z < 4.6) n.m.visible = false;   /* morning: the neighbours have gone home or stepped back onto the pavement, out of the road */
     state.x = DAWN.x; state.z = DAWN.z; state.yaw = DAWN.yaw; setEnv(ENV.dawn); busPass(P); }
-  else if (st === 40) (async () => { const ep = EP; frozen = true; bars(true); skippableScene(() => { endCut(); frozen = false; }, ['Sirens wake you. The sky over the Home is orange.']); say('Sirens wake you. The sky over the Home is orange.', 6500);   /* an opening shot: from the dark road, up to the burning ward behind the wall */
-    await cut([-16, 1.5, 3.2], [-9, 1.4, -2.5], [-6, 3, -8], [6, 7, -34], 7); if (ep !== EP) return; endCut(); frozen = false; })();
+  else if (st === 40) (async () => { const ep = EP; frozen = true; bars(true); skippableScene(() => { endCut(); frozen = false; }, ['Sirens wake you. The sky over the Home is orange.']); say('Sirens wake you. The sky over the Home is orange.', 6500);   /* an opening shot: from the road, in through the gate to the burning ward */
+    await cut([0.9, 1.6, -0.9], [0.4, 1.6, -2.4], [2, 3.0, -20], [3, 5.5, -32], 7);   /* through the arch: the open gates, the fire engine, the ward burning (the old shot drifted through the crowd, a head across the lens, and ended on the grey wall; review, 12 December 2026) */ if (ep !== EP) return; endCut(); frozen = false; })();
 }
 function kidTo(n, x, z) { n.x = x; n.z = z; n.ground = SC.P.groundAt(x, z); n.m.position.set(x, n.ground, z); n.m.userData.ground = n.ground; n.m.rotation.y = 0; }   /* on the pavement, not sunk into it */
 /* the children's way out on the night of the fire: down the avenue beside the fire engine, round the end of the rope and out through the open gate. It went straight through
@@ -610,14 +610,27 @@ function kidTo(n, x, z) { n.x = x; n.z = z; n.ground = SC.P.groundAt(x, z); n.m.
 const KID_ROUTE = [[-3, -44], [1.4, -34], [1.4, -13], [-1.68, -10.5], [-1.68, -6.05]], KID_RUN = 2.6;   /* metres a second: children running */
 async function holdGate(P) {
   if (frozen) return; frozen = true; const ep = EP, kids = [0, 1, 2].map((i) => byId('kid' + i)), path = KID_ROUTE;
+  /* two firefighters bring them, as the line says: one runs ahead and stands at the gate to wave them through, one comes down behind the last child */
+  const ff = (x, z) => SC.extras.find((e) => Math.hypot(e.x - x, e.z - z) < 0.6), leadFF = ff(1.5, -21.5), backFF = ff(3.0, -26);
+  const FF_RUNS = [[leadFF, 3.8, [[1.4, -24], [1.4, -13], [-1.0, -10.2], [-0.9, -9.4]], [-1.68, -6]], [backFF, 7.4, [[1.4, -34], [1.4, -15.2]], [1.4, -8]]];
+  const run = async (n, pts, face) => { n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN);
+    for (let s = 0; s < pts.length - 1; s++) { const a = pts[s], b = pts[s + 1]; n.m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); if (!await tween(Math.hypot(b[0] - a[0], b[1] - a[1]) / KID_RUN, (k) => { n.m.position.x = n.x = a[0] + (b[0] - a[0]) * k; n.m.position.z = n.z = a[1] + (b[1] - a[1]) * k; n.m.userData.ground = n.ground = P.groundAt(n.x, n.z); })) return; }
+    n.ctl.play(null); n.walking = false; if (face) n.m.rotation.y = Math.atan2(face[0] - n.x, face[1] - n.z); };
+  const ffEnd = () => { for (const [n, , pts, face] of FF_RUNS) if (n) { const e = pts[pts.length - 1]; n.ctl.play(null); n.walking = false; kidTo(n, e[0], e[1]); n.m.rotation.y = Math.atan2(face[0] - e[0], face[1] - e[1]); } };
   const finish = () => {
-    for (const [i, n] of kids.entries()) { n.m.visible = true; n.ctl.play(null); n.walking = false; kidTo(n, -5 - i * 1.25, -5.2); }
+    ffEnd(); for (const [i, n] of kids.entries()) { n.m.visible = true; n.ctl.play(null); n.walking = false; kidTo(n, -5 - i * 1.25, -5.2); }
     endCut(); state.x = -3.4; state.z = -5.6; state.yaw = 1.2; state.pitch = 0; frozen = false; setStage(43);
   };
   skippableScene(finish, ['You hold the gate. Firefighters lead the children out, one by one.']);
   bars(true); sfx('gate', { vol: 0.9 });   /* the iron gate swung and held */
   const runSteps = setInterval(() => { if (ep !== EP || !frozen) { clearInterval(runSteps); return; } for (const n of kids) if (n.walking) sfx('step_stone', { at: { x: n.x, y: 0, z: n.z }, range: 40, vol: 0.7 }); }, 330);   /* the children's running steps, from where each one is */
-  cut([-2.3, 1.3, -7.2], [-3.4, 1.35, -5.4], [0, 1.2, -20], [-0.5, 1.0, -12], 9);   /* from the gate: the children come down the avenue, the fire behind them */
+  say('You hold the gate. Firefighters lead the children out, one by one.', 7000);   /* the recorded line, on screen and spoken (rule 17); it was only on the skip card */
+  (async () => {   /* from the open gate: the children come down the avenue, the fire behind them; then from the pavement as they come through and out.
+       The old end of this shot backed into the gate pillar, which filled half the picture for half a minute (review, 12 December 2026) */
+    if (!await cut([-2.2, 1.3, -7.4], [-2.3, 1.3, -7.1], [0.6, 1.3, -30], [-0.2, 1.15, -14], 12.4)) return;
+    await cut([0.2, 1.45, -3.2], [0.0, 1.45, -3.0], [-2.6, 1.1, -7.6], [-4.4, 1.0, -6.0], 9);
+  })();
+  for (const [n, at, pts, face] of FF_RUNS) if (n) (async () => { await wait(at * 1000); if (ep === EP) await run(n, pts, face); })();
   await Promise.all(kids.map((n, i) => (async () => { await wait(i * 1100); if (ep !== EP) return; n.m.visible = true; n.walking = true; if (n.ctl.get('Run')) { n.ctl.play('Run'); n.ctl.pace(KID_RUN, 0.6, 1.6); } else walkOn(n, KID_RUN); const end = [-5 - i * 1.25, -5.2], pts = path.concat([end]);   /* they run (owner, 17 November 2026: "the children aren't running, they are walking") */
     for (let s = 0; s < pts.length - 1; s++) { const a = pts[s], b = pts[s + 1]; n.m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); await tween(Math.hypot(b[0] - a[0], b[1] - a[1]) / KID_RUN, (k) => { n.m.position.x = n.x = a[0] + (b[0] - a[0]) * k; n.m.position.z = n.z = a[1] + (b[1] - a[1]) * k; n.m.userData.ground = n.ground = P.groundAt(n.x, n.z); }); if (ep !== EP) return; }
     n.ctl.play(null); n.walking = false; kidTo(n, end[0], end[1]); })()));
@@ -631,13 +644,13 @@ function wardFall(P) { const M = P.myers; wardLights(P, false); wardStill(P, fal
   return P.fall || (P.fall = collapse(M.real || M.group, { floorAt: (x, z) => (Math.abs(x) < M.L / 2 && z > M.Z1 && z < M.VZ) ? M.F1 : 0, from: 'centre', spread: 3.0, roofTime: 1.5,
     onImpact: (k) => { FX.shake = Math.max(FX.shake, 0.45 * k); if (AU.ctx && AU.on && AU.ctx.state === 'running') noiseHit(110 + Math.random() * 60, 0.7, 1.1, 0.18 * k, (Math.random() - 0.5) * 0.6); } })); }
 async function roofFalls(P) {
-  frozen = true; const ep = EP; bars(true); SIREN = 0.3; say('The old ward cannot stand. The roof falls in.', 6000); sfx('buildings_fall', { vol: 0.6, delay: 1.2 });   /* under the engine's timbers and crash, as the roof goes in */
+  frozen = true; const ep = EP; let said = false; bars(true); SIREN = 0.3; say('The old ward cannot stand. The roof falls in.', 6000); sfx('buildings_fall', { vol: 0.6, delay: 1.2 });   /* under the engine's timbers and crash, as the roof goes in */
   const showAftermath = () => {
     P.myers.group.visible = false; P.ruin.visible = true; FX.shake = 0;   /* the cut to the road hides the change to the ruin seen at dawn */
     for (const id of ['nurse4', 'hyacinth4', 'maude4']) { const n = byId(id); n.m.visible = true; if (id !== 'nurse4') addBlanket(n, id === 'hyacinth4' ? 0x7a3a5a : 0x3e5a7a); }
   };
   const finish = () => {
-    endCut(); state.x = 4.5; state.z = -2.6; state.yaw = -1.15; state.pitch = 0; say('Some of the ladies got out. They wait by the road in blankets.', 5200); frozen = false; setStage(44);
+    endCut(); state.x = 4.5; state.z = -2.6; state.yaw = -1.15; state.pitch = 0; if (!said) say('Some of the ladies got out. They wait by the road in blankets.', 5200); frozen = false; setStage(44);
   };
   let aftermathShown = false;
   const reveal = () => { if (!aftermathShown) { aftermathShown = true; wardLights(P, false); showAftermath(); } };
@@ -648,11 +661,12 @@ async function roofFalls(P) {
   await tween(5.5, (k) => { P.fire.setLevel(1 - 0.6 * k); P.fire.burst(k); }); if (ep !== EP) return;
   sadOnce(); await wait(3600); if (ep !== EP) return;
   reveal();
-  await cut([4, 1.4, -2.2], [5.5, 1.35, -3.0], [10, 1.1, -5.2], [10.4, 1.1, -5.2], 4.5); if (ep !== EP) return;   /* then down to the road: two of your friends, safe */
+  said = true; say('Some of the ladies got out. They wait by the road in blankets.', 5200);   /* the words with the picture they describe, not after it */
+  await cut([6.6, 1.4, -2.6], [7.6, 1.35, -3.2], [10.6, 1.15, -5.2], [10.8, 1.1, -5.2], 5.2); if (ep !== EP) return;   /* then down to the road: two of your friends, safe, near enough to see the blankets (they were small and far; review, 12 December 2026) */
   finish();
 }
 ON[45] = () => { endSceneWarning(); const P = SC.P; if (envNow === ENV.dawn) return; (async () => { const ep = EP; frozen = true; fadeBlack(true, 900); await wait(1300); if (ep !== EP) return; nightSetup(P, 45); skippableScene(() => { endCut(); frozen = false; }, ['Morning. Smoke hangs over Slipe Pen Road.']); state.x = DAWN.x; state.z = DAWN.z; state.yaw = DAWN.yaw; fadeBlack(false, 1400); bars(true); sadOnce(); say('Morning. Smoke hangs over Slipe Pen Road.', 6000);
-  await cut([-14, 1.6, 2.5], [-9, 1.4, -2.5], [20, 2, -1], [4, 3, -30], 7); if (ep !== EP) return; endCut(); frozen = false; })(); };   /* the bus goes by, as it did that morning (Gleaner, 2020) */
+  await cut([-14, 1.6, 2.5], [-4, 1.5, -1.5], [20, 2, -1], [12, 9, -34], 7);   /* down the road, then up to the smoke over the Home (it ended below the trees, where no smoke showed; review, 12 December 2026) */ if (ep !== EP) return; endCut(); frozen = false; })(); };   /* the bus goes by, as it did that morning (Gleaner, 2020) */
 const DAWN = { x: -9, z: -5.4, yaw: -1.1 };   /* where you stand at dawn: on the pavement, out of the road */
 /* the bus at dawn drives along its lane (P.vehicles) at about 28 km/h, and stops and waits while anyone, you included, is in the road just ahead of it or beside it */
 function busWaits(V, x) { const near = (px, pz) => Math.abs(pz - V.path[0][1]) < V.half + 0.9 && px > x - V.len - 0.5 && px < x + V.len + 4.5; return near(state.x, state.z) || SC.npcs.some((n) => n.m.visible && near(n.x, n.z)); }

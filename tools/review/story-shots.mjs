@@ -1,6 +1,6 @@
 /* node tools/review/story-shots.mjs <game> [firstChapter] [lastChapter] [--size 640x360] [--out dir]
    Plays a dev build (node tools/build.mjs <game> --dev, served on :8765) through its standard checks adapter (window.__adapter, engine/checks.js
-   wireChecks) in real time, and takes a screenshot of every talk line, every card, every look (each second) and every film (each 1.5 s), with a
+   wireChecks) in real time, and takes a screenshot of every talk line, every card, every quiz question, every look (each second) and every film (each 1.5 s), with a
    log.txt naming who spoke, what each card says and the caption under each frame. It uses only the shared hooks (chapters, openChapter, step, next,
    busy, chapterDone) and the shared screen ids (#dialogue #who #line #next #choices #card #ctitle #cbtns #sub), so it works on every game that
    wires the adapter. Chapters count from 1. Writes to build/review/<game>-story unless --out says otherwise. The pictures are for a person to look at:
@@ -26,12 +26,14 @@ for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
     const s = await p.evaluate((ch) => { const A = __adapter, $ = (i) => document.getElementById(i), on = (i) => $(i) && !$(i).hidden, C = A.chapters();
       return { step: A.step(), done: A.chapterDone ? A.chapterDone(ch) : (C[ch + 1] ? A.step() >= C[ch + 1].first : false), busy: A.busy(),
         dlg: on('dialogue'), who: $('who')?.textContent || '', line: $('line')?.textContent || '', card: on('card'), ctitle: $('ctitle')?.textContent || '',
-        sub: $('sub')?.textContent || '', look: document.body.classList.contains('look-on') }; }, ch);
+        sub: $('sub')?.textContent || '', look: document.body.classList.contains('look-on'), quiz: on('quizpanel'), q: $('quizq')?.textContent || '' }; }, ch);
     if (s.step !== lastStep) { lastStep = s.step; since = Date.now(); }
     if (Date.now() - since > 90000) { log.push(`STALL at step ${s.step}`); break; }
     if (s.done && !s.dlg && !s.card && !s.busy) { log.push(`chapter ${ch + 1} done at step ${s.step}`); break; }
     if (s.dlg) { const key = s.who + s.line; if (key !== lastLine) { lastLine = key; await p.waitForTimeout(1200); await shot('t' + s.step, `${s.who}: ${s.line}`); }
       await p.evaluate(() => { const c = document.querySelector('#choices button'); if (c) c.click(); else document.getElementById('next')?.click(); }); continue; }
+    if (s.quiz) { if (s.q !== lastCard) { lastCard = s.q; await p.waitForTimeout(900); await shot('q' + s.step, `QUIZ ${s.q}`); }   /* the shared quiz (engine/quiz.js): first answer, then Next */
+      await p.evaluate(() => (document.querySelector('#quizopts button:not(:disabled)') || document.querySelector('#quiznext:not([hidden])'))?.click()); await p.waitForTimeout(400); continue; }
     if (s.card) { if (s.ctitle !== lastCard) { lastCard = s.ctitle; await p.waitForTimeout(1500); await shot('c' + s.step, `CARD ${s.ctitle}`); }
       await p.evaluate(() => { const B = document.getElementById('cbtns'); (B?.querySelector('button[data-ok]') || B?.querySelector('button'))?.click(); }); continue; }
     if (s.busy) { if (Date.now() - lastShot > (s.look ? 1000 : 1500)) { lastShot = Date.now(); await shot((s.look ? 'l' : 'f') + s.step, `${s.look ? 'LOOK' : 'FILM'} ${s.sub}`); } continue; }
