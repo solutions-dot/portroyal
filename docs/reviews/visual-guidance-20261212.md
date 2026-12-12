@@ -13,6 +13,12 @@ Confirmed and fixed:
 
 Validation: 425 tests pass; lint has zero new findings. The shared guidance change affects games using `createStory`, so their individual visual reviews remain necessary.
 
+## Nanny Town
+
+Sampled the opening view of all 21 required speaker interactions across six chapters at 640 by 360, the paper reveal and the valley pan. The speakers were visible, the paper appeared on the flat stone, and the mist was visible during the valley caption. This pass used stage jumps and direct interaction calls. It did not verify every line, alternate choice, scripted scene, recording or automatic trigger in continuous play.
+
+The stage 53 arrow pointed across the cotton tree, about eight metres from Phibba in the browser capture. Removing the fixed waypoint made the target match her live coordinates on retest. Action guidance now uses each button's actual radius. The valley Look faces out from the rock and the paper Look targets the top of the stone. All 14 focused guidance and framing tests passed.
+
 ## Remaining review
 
-Tivoli is next. The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Tivoli remains partially reviewed. The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
