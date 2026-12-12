@@ -2,7 +2,7 @@
    review of PR 213: Iris's path with the player still at (-0.5, -0.7) made her jump 1.8 m in one frame) */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lead, tick, guidedSpeed, goTo } from '../engine/follow.js';
+import { follow, lead, tick, guidedSpeed, goTo } from '../engine/follow.js';
 
 test('a leader goes round a player who stands on the path, without jumping', () => {
   const path = [[-3.7, -0.4], [-1.5, -0.7], [0.45, -0.7], [2.35, -0.7], [2.55, 0.6], [2.5, 3.6], [2.5, 6.6]];
@@ -56,3 +56,23 @@ test('a room guide leaving a close conversation continues to the next room', () 
   assert.equal(n.x, 8);
   assert.equal(n.fol, null);
 });
+
+for (const path of [null, [[0, 0], [80, 0]]]) {
+  test('sprint pickup and stop ' + (path ? 'on a trail' : 'in open ground'), () => {
+    const clips = [];
+    const n = { x: 0, z: 0, m: { position: {}, rotation: { y: 0 }, scale: { y: 1 }, userData: {} },
+      ctl: { play: name => clips.push(name), pace() {}, get: name => name === 'RunSprint' ? {} : null } };
+    follow(n, { path, gap: 2, side: 0 });
+    const w = { px: 2, pz: 0, walls: [], others: [] };
+    tick(n, .05, w);
+    for (let i = 0; i < 60; i++) {
+      w.px += .18;
+      tick(n, .05, w);
+      if (i === 8) assert.equal(n.clip, 'RunSprint');
+    }
+    assert.ok(w.px - n.x < 3.5);
+    for (let i = 0; i < 60; i++) tick(n, .05, w);
+    assert.ok(!n.running && w.px - n.x >= 1.4);
+    assert.equal(clips.filter(c => c === 'RunSprint').length, 1);
+  });
+}

@@ -6,14 +6,14 @@ import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { motes } from "../../../engine/life.js";   /* dust turning in the candle light */
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
-import { tree, mule, cart, barrel, scatter, surveyPole } from "./period-props.js";
+import { tree, cart, barrel, scatter, surveyPole } from "./period-props.js";
 import * as P from "./props.js";
 import * as W from "./world.js";
 import * as R from "./rosehall.js";
 import { palm, bush, flowers } from "./period-props.js";
 import { follow, goTo } from "../../../engine/follow.js";
 import { createSea } from "../../../engine/sea.js";
-import { TASKS } from "./steps.js";
+import { STEPS, TASKS } from "./steps.js";
 
 const base = (id, bounds, start) => ({
   id,
@@ -142,7 +142,7 @@ function staging(Q, spots, withYou = {}) {
       if (Math.hypot(n.x - x, n.z - z) < 0.3) continue;
       if (stepped && n.m.visible) {
         Q.storyLife.hold(n, true);
-        goTo(n, x, z, { guide: n.id === "guide" && (stage === 13 || stage === 15), face: ry, speed: 1.25, done: () => Q.storyLife.hold(n, false) });
+        goTo(n, x, z, { guide: n.id === STEPS[stage]?.guide, face: ry, speed: 1.25, done: () => Q.storyLife.hold(n, false) });
       } else put(n, x, z, ry);
     }
   };

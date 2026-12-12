@@ -134,8 +134,8 @@ export const FLAT = {
   caps: [[0.6, 'That night, you stay inside with Gran Ivy.'], [6.0, 'Gran Ivy turns the lamp down low.'], [11.0, 'She draws the curtain across the window.']],
   shots: [
     { t: 0, pos: [1.85, 1.45, 1.9], look: [-0.6, 1.0, -0.8], fov: 56, to: [1.65, 1.4, 1.7] },              /* the room: Gran Ivy by the table, the lamp, the radio */
-    { t: 5.8, pos: [1.6, 1.3, 1.2], look: [-0.9, 1.2, -1.0], fov: 46 },                                     /* the lamp goes down */
-    { t: 10.8, pos: [0.6, 1.5, 1.6], look: [-0.1, 1.45, -1.95], fov: 58, to: [0.5, 1.5, 1.2] },              /* the window and the curtain */
+    { t: 5.8, pos: [0.15, 1.3, 0.1], look: [-1.0, 1.15, -1.25], fov: 36 },                                     /* the lamp goes down */
+    { t: 10.8, pos: [0, 1.5, 1.1], look: [0, 1.45, -1.95], fov: 42, to: [0, 1.5, 0.9] },              /* the window and the curtain */
   ],
   async build() {
     const g = new THREE.Group(), wallM = M(0xd8c8a4, 0.95), floorM = M(0x6a4a32, 0.85), dark = M(0x2a2420, 0.8);
@@ -180,7 +180,8 @@ export const WATERFRONT = {
   shots: [
     { t: 0, pos: [-8, 2.4, 6], look: [6, 1.2, -10], fov: 50, to: [-5, 2.2, 5] },                           /* along the promenade to the sea, palms and benches */
     { t: 6, pos: [1.6, 1.6, 3.4], look: [0.2, 1.45, 0.4], fov: 42, to: [1.2, 1.6, 3.0] },                  /* Gran Ivy at the rail */
-    { t: 11.8, pos: [0.2, 1.7, 5.5], look: [0, 1.6, -30], fov: 52, to: [0.2, 2.6, 9] },                    /* behind her, the sea and the sun going down; the camera draws back */
+    { t: 11.8, pos: [0.65, 1.56, 1.35], look: [0.2, 1.48, 0], fov: 34 },
+    { t: 15, pos: [0.2, 1.7, 5.5], look: [0, 1.6, -30], fov: 52, to: [0.2, 2.6, 9] },                    /* behind her, the sea and the sun going down; the camera draws back */
   ],
   async build() {
     const g = new THREE.Group(), pave = M(0xc8bca4, 0.95), rail = M(0x2a3a44, 0.5, 0.4);
@@ -197,6 +198,17 @@ export const WATERFRONT = {
     g.add(hillRange({ radius: 320, depth: 120, height: 70, seed: 31, tone: [0.16, 0.22, 0.15], shape: (x, z) => (z - 0.2) * 4, y: -2 }));   /* the hills behind the city */
     sun(g, 0xffb070, 1.6, [-60, 18, -100], [0xf0b890, 0x5a4a3a, 0.65]);
     const gran = await person('ivyGran', 0.2, 0.0, Math.PI); g.add(gran);
-    return { group: g, sky: [0xf0a878, 0xe8b890], fog: [90, 520], ambient: 0.4, tick() { groundFeet(gran); } };
+    return { group: g, sky: [0xf0a878, 0xe8b890], fog: [90, 520], ambient: 0.4, tick(T) {
+      const ramp = (start, duration) => ease(Math.max(0, Math.min(1, (T - start) / duration)));
+      const turn = ramp(10.3, 1.8) - ramp(14.1, 1.8);
+      gran.rotation.y = Math.PI + (0.32 - Math.PI) * turn;
+      const smile = ramp(12, 0.8) - ramp(14.4, 1.5);
+      gran.traverse(o => {
+        const d = o.morphTargetDictionary;
+        if (d?.Smile !== undefined) o.morphTargetInfluences[d.Smile] = 0.7 * smile;
+        if (d?.Squint !== undefined) o.morphTargetInfluences[d.Squint] = 0.2 * smile;
+      });
+      groundFeet(gran);
+    } };
   },
 };

@@ -46,10 +46,18 @@ export const isLeading = (n) => !!(n && n.fol && n.fol.mode === 'lead');
 
 /* ---------- the tick ---------- */
 function gait(n, clip, v) { const c = n.ctl || (n.m && n.m.userData.anim); if (!c) return; if (!clip) { if (n.walking) { n.walking = false; n.running = false; n.clip = null; c.play(null); } return; }
-  if (!n.walking || n.clip !== clip) { n.walking = true; n.clip = clip; n.running = clip === 'Run'; c.play(clip); } if (v) c.pace(v); }
-const hasRun = (n) => { const c = n.ctl || (n.m && n.m.userData.anim); return !!(c && c.get('Run')); };
+  if (!n.walking || n.clip !== clip) { n.walking = true; n.clip = clip; n.running = clip === 'Run' || clip === 'RunSprint'; c.play(clip); } if (v) c.pace(v); }
+const runClip = (n) => {
+  const c = n.ctl || n.m?.userData?.anim;
+  return c?.get('RunSprint') ? 'RunSprint' : c?.get('Run') ? 'Run' : null;
+};
 function gaitSpeed(n, name, want) {
   const ctl = n.ctl || n.m?.userData.anim, clip = ctl?.get(name)?.getClip?.();
+  // Limit the arm cadence as well as ground speed, keeping feet in step.
+  if (name === 'RunSprint' && clip?.duration) {
+    const stride = strideOf(n.m, clip);
+    if (stride > .05) want = Math.min(want, 1.8 * stride / clip.duration);
+  }
   return clip ? topSpeed(n.m, clip, want) : want;   /* a run may go faster than a walk (engine/anim.js MAX_RUN_RATE) */
 }
 function turn(n, want, dt, k = 5) { const m = n.m; if (!m) return; let e = want - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); m.rotation.y += e * Math.min(1, dt * k); }
@@ -70,6 +78,10 @@ function stepTo(n, tx, tz, v, dt, W, keepOut) {
 }
 export function tick(n, dt, W) {
   const f = n.fol; if (!f || !n.m || n.m.visible === false) return;
+  // Match actual player movement, including touch controls. Ignore jumps between scenes.
+  const speed = dt > 0 && f.lastPlayerX != null ? Math.hypot(W.px - f.lastPlayerX, W.pz - f.lastPlayerZ) / dt : 0;
+  f.lastPlayerX = W.px; f.lastPlayerZ = W.pz;
+  f.sprint = f.run && !f.background && speed > 3 && speed < 7 ? speed : 0;
   if (W.talking === n) { gait(n, null); facePlayer(n, W, dt, 4); return; }
   if (f.mode === 'follow') (f.path ? followPath : followFree)(n, f, dt, W); else if (f.mode === 'lead') leadTick(n, f, dt, W); else goTick(n, f, dt, W);
   place(n, W);
@@ -77,7 +89,7 @@ export function tick(n, dt, W) {
 /* the fastest this body's walk looks right: its stride, at the fastest the walk clip may play (engine/anim.js MAX_WALK_RATE) */
 function walkMax(n) { const m = n.m, ac = m && m.userData.anim, a = ac && ac.get && ac.get('Walk'), c = a && a.getClip(); if (c) { const st = strideOf(m, c); if (st > 0.05) return st * MAX_WALK_RATE / c.duration; } return 1.7 * Math.sqrt((m && m.scale.y) || 1); }
 const speedFor = (n, f, lag) => { const k = Math.sqrt((n.m && n.m.scale.y) || 1); return Math.max(0.55 * k, Math.min(5.2, f.walk * k * (0.85 + Math.max(0, lag) * 0.45))); };
-const clipFor = (n, f, v) => (f.run && v > (n.running ? 2.0 : 2.4) * Math.sqrt((n.m && n.m.scale.y) || 1) && hasRun(n) ? 'Run' : 'Walk');
+const clipFor = (n, f, v) => (f.run && v > (n.running ? 2.0 : 2.4) * Math.sqrt((n.m && n.m.scale.y) || 1) ? runClip(n) || 'Walk' : 'Walk');
 /* someone who comes with you, anywhere you walk */
 function followFree(n, f, dt, W) {
   const C = f.crumbs, last = C[C.length - 1]; if (!last || Math.hypot(W.px - last[0], W.pz - last[1]) > 0.25) { if (last) f.hdg = Math.atan2(W.px - last[0], W.pz - last[1]); C.push([W.px, W.pz]); if (C.length > 300) C.shift(); }
@@ -86,7 +98,7 @@ function followFree(n, f, dt, W) {
   if (d < f.space || (coming && d < f.space + 0.2 + pv * 0.45)) {   /* you walked (or are walking) into them: they step aside, across your way rather than in front of you, to a free spot */
     const hx = pv > 0.3 ? pvx / pv : (n.x - W.px) / (d || 1), hz = pv > 0.3 ? pvz / pv : (n.z - W.pz) / (d || 1), side = (hx * (n.z - W.pz) - hz * (n.x - W.px)) >= 0 ? 1 : -1, want = f.space + 0.35; let moved = false;
     const cands = []; for (const k of [side, -side]) cands.push([n.x - hz * k * want, n.z + hx * k * want], [W.px - hz * k * want, W.pz + hx * k * want]);   /* to the side of your way that they are already on, then the other side */ for (const a of [0, 0.7, -0.7, 1.4, -1.4]) { const c = Math.cos(a), s = Math.sin(a), ax = (n.x - W.px) / (d || 1), az = (n.z - W.pz) / (d || 1); cands.push([W.px + (ax * c - az * s) * want, W.pz + (ax * s + az * c) * want]); }
-    for (const [x, z] of cands) { if (!freeAt(W, x, z, f.r, n) || Math.hypot(x - W.px, z - W.pz) < f.space) continue; const want = Math.max(1.3, pv * 1.25), clip = want > 2.6 && f.run && hasRun(n) ? 'Run' : 'Walk', v = gaitSpeed(n, clip, want); if (stepTo(n, x, z, v, dt, W, 0) > 0) { gait(n, clip, v); turn(n, Math.atan2(x - n.x, z - n.z), dt, 8); moved = true; break; } }
+    for (const [x, z] of cands) { if (!freeAt(W, x, z, f.r, n) || Math.hypot(x - W.px, z - W.pz) < f.space) continue; const want = Math.max(1.3, pv * 1.25), clip = want > 2.6 && f.run ? runClip(n) || 'Walk' : 'Walk', v = gaitSpeed(n, clip, want); if (stepTo(n, x, z, v, dt, W, 0) > 0) { gait(n, clip, v); turn(n, Math.atan2(x - n.x, z - n.z), dt, 8); moved = true; break; } }
     if (!moved) { gait(n, null); facePlayer(n, W, dt); } f.moving = moved; return; }
   /* the spot to walk to: in your footsteps `gap` metres back, and to one side if that side is free */
   let back = f.gap, i = C.length - 1, sx = W.px, sz = W.pz, hd = f.hdg ?? Math.atan2(W.px - n.x, W.pz - n.z);
@@ -114,7 +126,7 @@ function followFree(n, f, dt, W) {
   if (!go) { f.moving = false; f.stuckT = 0; gait(n, null); if (d < 9) facePlayer(n, W, dt); return; }
   /* the way there: straight if nothing is in the way, else along your footsteps (you walked there, so it is open) */
   let wx = tx, wz = tz; if (!clear(W, [n.x, n.z], [tx, tz], f.r, n)) { let bi = -1, bd = 1e9; for (let j = 0; j < C.length; j++) { const k = Math.hypot(C[j][0] - n.x, C[j][1] - n.z); if (k < bd) { bd = k; bi = j; } } for (let j = C.length - 1; j > bi; j--) if (Math.hypot(C[j][0] - n.x, C[j][1] - n.z) < bd + 0.6) { bi = j; break; }   /* where you walked the same ground twice, take your latest footsteps, not the old ones that lead back */ if (bi >= 0) { let j = bi; while (j < C.length - 1 && Math.hypot(C[j][0] - n.x, C[j][1] - n.z) < 0.35) j++; const c = freeNear(W, C[j][0], C[j][1], f.r, n) || C[j]; wx = c[0]; wz = c[1]; } }
-  const want = speedFor(n, f, lag), clip = clipFor(n, f, want), v = gaitSpeed(n, clip, want);
+  const want = Math.max(speedFor(n, f, lag), f.sprint), clip = clipFor(n, f, want), v = gaitSpeed(n, clip, want);
   const moved = stepTo(n, wx, wz, v, dt, W, f.space);
   if (moved > 0) { f.moving = true; gait(n, clip, v); turn(n, Math.atan2(wx - n.x, wz - n.z) || n.m.rotation.y, dt, 7); } else { gait(n, null); facePlayer(n, W, dt); }
 }
@@ -177,9 +189,10 @@ function leadTick(n, f, dt, W) {
 }
 function pathMove(n, f, diff, gap, dt, W, sp) {
   const go = f.moving ? gap > 0.1 : gap > (f.mode === 'lead' && !f.background ? 0.25 : 0.9); if (!go) { f.moving = false; gait(n, null); if (Math.hypot(W.px - n.x, W.pz - n.z) < 9) facePlayer(n, W, dt); return; }
-  let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); const wmax = walkMax(n), run = f.run && hasRun(n) && (v > Math.min(3.0, wmax) || (n.clip === 'Run' && n.walking && v > 2.5));
+  let v = Math.min(f.maxSpeed ?? (gap > 6 ? 5.4 : 4.0), 0.9 + gap * 1.15) * Math.sqrt((n.m && n.m.scale.y) || 1); if (diff > 0 && f.sprint) v = Math.min(f.maxSpeed ?? Infinity, Math.max(v, f.sprint));
+  const wmax = walkMax(n), run = f.run && (v > Math.min(3.0, wmax) || (n.running && n.walking && v > 2.5)) && runClip(n);
   if (!run && v > wmax) v = wmax;   /* a walk no faster than its own stride can carry: past that a follower who may run runs, one who may not keeps to a walk (Nanny Town's back trail, 30 November 2026: a girl at 2.4 m/s on a walk paced for 1.75, feet sliding) */
-  if (run) v = gaitSpeed(n, 'Run', v);   /* and a run no faster than its own stride can carry at the run's top rate (3 December 2026: Kendal's Dawn slid 19 cm a loop) */
+  if (run) v = gaitSpeed(n, run, v);   /* and a run no faster than its own stride can carry at the run's top rate (3 December 2026: Kendal's Dawn slid 19 cm a loop) */
   let s = f.s + Math.sign(diff) * Math.min(gap, v * dt); let [x, z, hd] = pathPoint(f.path, s, f.side);
   if (f.mode === 'lead') {   /* a leader whose path runs past you walks round you, never through you or so close the camera cuts them in half (Windrush, 30 November 2026: "grandma goes invisible when she asks person to follow her") */
     const R = 0.9, ox = x - W.px, oz = z - W.pz, od = Math.hypot(ox, oz);
@@ -195,7 +208,7 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
   if (f.mode === 'follow' && Math.hypot(x - W.px, z - W.pz) < f.space && diff > 0) { f.moving = false; gait(n, null); facePlayer(n, W, dt); return; }   /* a follower never walks into you */
   if (f.keepAhead && Math.hypot(x - W.px, z - W.pz) < f.space && Math.hypot(x - W.px, z - W.pz) < Math.hypot(n.x - W.px, n.z - W.pz)) { f.moving = false; gait(n, null); return; }
   if (!freeAt(W, x, z, 0, n) && freeAt(W, n.x, n.z, 0, n)) { gait(n, null); return; }   /* someone is in the way on the path: wait for them */
-  f.s = s; n.x = x; n.z = z; f.moving = true; gait(n, run ? 'Run' : 'Walk', v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);
+  f.s = s; n.x = x; n.z = z; f.moving = true; gait(n, run || 'Walk', v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);
 }
 /* someone sent to a spot */
 function goTick(n, f, dt, W) {

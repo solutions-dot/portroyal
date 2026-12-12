@@ -65,7 +65,7 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
     seen.set(id, now);
   }
   if (!enabled || !item || !at || item.game || item.manual || button.hidden || button.disabled ||
-      !/^(Look|Read|Watch|Examine|Observe)\b/i.test(button.textContent.trim()) ||
+      !/^(Look|Read|Watch|Examine|Observe|Listen)\b/i.test(button.textContent.trim()) ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
   // Authored shots use [x, y, z]; queued requests can supply [x, z] and focusY.
@@ -111,6 +111,13 @@ export function createLookRequest({ player, camera, scene, quiet }) {
   const cancel = () => { if (pending) pending.resolve(false); pending = null; clear(); };
   return {
     get pending() { return !!pending; },
+    activate() {
+      if (!pending || !button || button.hidden || !quiet() || !pending.valid()) return false;
+      const p = player();
+      if (Math.hypot(p.x - pending.at[0], p.z - pending.at[1]) > 2.5) return false;
+      button.click();
+      return true;
+    },
     request(o) {
       cancel();
       return new Promise(resolve => { pending = { ...o, resolve }; });

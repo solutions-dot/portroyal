@@ -487,7 +487,8 @@ const TALK_STEPS = Object.fromEntries(Object.entries(STEPS).filter(([, st]) => s
 const personOf = (id) => world()?.people?.find((p) => p.id === id);
 const NAME_OF = (id) => personOf(id)?.who || id.replace(/\d+$/, "");
 function callBackReturn(st) {
-  if (QUICK) return;
+  // A returning guide must finish leading the player to the next room.
+  if (QUICK || STEPS[st]?.guide) return;
   const id = returningTalker(TALK_STEPS, st, NAME_OF);
   if (!id) return;
   callBack({
@@ -553,7 +554,7 @@ async function waits(st) {
 const TC = createTalkCam({ cameraOf: () => camera });
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* the one dialogue model (engine/gesture.js): each line's gesture and face fit its mood and last as long as its voice */
 function talk(n) {
-  if (busy || openPanel() || DIR.on) return;
+  if (n.fol?.guide || busy || openPanel() || DIR.on) return;
   const response = story.talk(n.id),
     L = response?.kind === "story" ? TALK[S.stage]?.[n.id] : [response?.line || "I have no more to say."];
   if (!L?.length) return;
@@ -926,7 +927,7 @@ function findNear() {
   if (!S.started || busy || openPanel() || DIR.on) return;
   const candidates = [];
   for (const n of world().people)
-    if (n.m.visible) candidates.push({ kind: "talk", n, id: n.id, label: "Talk to " + n.who, x: n.x, z: n.z, priority: story.marked(n.id) ? 0 : 2 });
+    if (n.m.visible && !n.fol?.guide) candidates.push({ kind: "talk", n, id: n.id, label: "Talk to " + n.who, x: n.x, z: n.z, priority: story.marked(n.id) ? 0 : 2 });
   for (const n of needList(STEPS[S.stage]))
     if (n.kind === "do" && story.needs(n.id)) {
       const p = where(n.id, n.kind),

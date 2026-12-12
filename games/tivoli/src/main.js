@@ -126,7 +126,7 @@ addEventListener('keydown', (e) => {
   keys.add(k);
   if (k === 'escape') { if (!$('dialogue').hidden) { talkLeave(); return; } closeJournal(); closeChapters(); closeCredits(); if (!$('chcard').hidden && CARD.dismiss) CARD.dismiss(); return; }
   if (!state.started) return;
-  useInteractionKey(e, () => { if (!$('dialogue').hidden) { talkNext(); return; } if (CH.on && !busy && Talk.near) { talkStart(Talk.near); return; } return false; });
+  useInteractionKey(e, () => { if (!$('dialogue').hidden) { talkNext(); return; } if (CH.lookPending) return lookRequest.activate(); if (CH.on && !busy && Talk.near) { talkStart(Talk.near); return; } return false; });
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {   // keep inside the place's bounds (as Kendal) and out of buildings (slide along walls); ?test=all's map check found gaps out of chapters 1 and 4
@@ -148,7 +148,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 const endPointer = (e) => {
   if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; }
-  if (e.pointerId === look.id) { if (look.moved < 8 && CH.on && !busy) { const n = state.started && !Talk.open ? tapNpc(e.clientX, e.clientY, state, topOf) : null; if (n) talkStart(n); } look.id = null; }   // a tap (not a drag) on a person starts a talk
+  if (e.pointerId === look.id) { if (look.moved < 8 && CH.on && !CH.lookPending && !busy) { const n = state.started && !Talk.open ? tapNpc(e.clientX, e.clientY, state, topOf) : null; if (n) talkStart(n); } look.id = null; }   // a tap (not a drag) on a person starts a talk
 };
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 function stickUI() {   /* the joystick ring: faint where your thumb rests, under your thumb while you walk */
