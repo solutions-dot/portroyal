@@ -61,3 +61,10 @@ test('Tivoli reads the opening lines straight after the title, with no extra pau
   assert.doesNotMatch(t, /await NARR\.done\(\); await nap\(350\)/, 'no done() tail plus 350 ms before the opening lines');
   assert.match(t, /body\.classList\.add\('show'\);\s*const said = NARR\.speak\(lines\.join/, 'the lines show and speak together');
 });
+
+test('the words come up before the place is built, not after', () => {
+  const c = readFileSync('engine/cine.js', 'utf8');
+  assert.match(c, /SETUP_AFTER_WORDS = \d+/, 'the build waits a short beat after the words');
+  assert.match(c, /fade\.classList\.add\('txt'\); if \(opts\.speak\) opts\.speak\(\);\s*after\(SETUP_AFTER_WORDS, apply\);/, 'words and voice first, then setup');
+  assert.doesNotMatch(c, /opts\.cover\(\);\s*apply\(\);\s*raf2/, 'setup no longer runs before the words');
+});

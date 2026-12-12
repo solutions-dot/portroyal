@@ -100,13 +100,15 @@ export function showCinematicSkip(onSkip, { bottom = false, left = false, bed, n
 /* A chapter title card goes in and out smoothly (owner, 11 December 2026: "some have the narration start and the screen is still black .. then the fade out. doesnt
    seem well timed either .. glitchy for many of the games .. we need a smooth in and out"). The order, the same in every game:
      1. the picture eases to black (FADE_IN ms), and nothing under it changes yet (opts.cover hides the card or talk that was over it once it is dark);
-     2. the new place is built behind the black (setup), then two frames pass so the page is free again;
-     3. only then the title and its words come up AND the narration starts, on the same beat (opts.speak), so the voice never runs over a bare black
-        screen and the words are written as it speaks (engine/readcard.js);
+     2. as soon as the black is in, the title and its words come up AND the narration starts, on the same beat (opts.speak), so the voice never runs over a
+        bare black screen and the words are written as it speaks (engine/readcard.js);
+     3. a moment later (SETUP_AFTER_WORDS), once the heading is in, the new place is built behind the card while the voice speaks. It used to be built
+        first, so the words came up only after the build and the player sat looking at plain black ("tivoli still feels like there is delay", owner,
+        11 December 2026); a build that stalls the page now stalls it under words that are already up, and the reveal catches up to the voice's clock;
      4. the card holds until the voice has finished, a short quiet beat, the words fade, then the black eases away (FADE_OUT ms).
    opts.speak: () => void starts the narration (a game passes its NARR.title here and no longer calls it before the fade); opts.cover: () => void hides what the
    fade must cover (a card, the dialogue); opts.cut: true keeps the old hard cut in, for a caller that has already put the new place on screen. */
-export const FADE_IN = 550, FADE_OUT = 850;
+export const FADE_IN = 550, FADE_OUT = 850, SETUP_AFTER_WORDS = 650;
 const raf2 = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
 export function playChapterFade(fade, setup, onDone, [open, textOff], hold = null, fx = null, opts = {}) {   /* [open, textOff, fadeOut, end]: the last two are kept for the callers' sake; the fade-out and the end now follow the voice (FADE_OUT) */   /* hold: () => true keeps the words on the card a while longer (a game whose opening words are read on the card, after the title) */
   chapterChime('open');   /* a soft chime under the title card */
@@ -145,12 +147,13 @@ export function playChapterFade(fade, setup, onDone, [open, textOff], hold = nul
   const timers = [];
   const after = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
   const whenQuiet = (fn) => { const FV = sharedVoice(); const tick = () => (FV.active() || (hold && hold()) ? after(150, tick) : fn()); tick(); };
-  /* the title and the voice come up together, once the black is complete and the place is built */
-  after(Math.max(open, opts.cut ? 0 : FADE_IN + 40), () => {
+  /* the title and the voice come up together as soon as the black is in; the place is built just after (SETUP_AFTER_WORDS) */
+  const start = fx ? open : (opts.cut ? 0 : FADE_IN + 40);   /* a flashback keeps its own beat; otherwise the words come up as soon as the black is in */
+  after(start, () => {
     if (!opts.cut && opts.cover) opts.cover();
-    apply();
     raf2(() => {
       fade.classList.add('txt'); if (opts.speak) opts.speak();
+      after(SETUP_AFTER_WORDS, apply);
       after(Math.max(0, textOff - open), () => whenQuiet(() => { after(400, () => { fade.classList.remove('txt');
         after(650, () => { if (fx && fx.lift) fx.lift(); else fade.style.transition = `opacity ${FADE_OUT}ms cubic-bezier(.4,0,.2,1)`; fade.classList.remove('on');
           after((fx && fx.ms) || FADE_OUT + 60, finish); }); }); }));
