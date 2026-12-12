@@ -210,7 +210,7 @@ let stage = 0, restoring = false;
 const ACTS = {   /* where you stand to look, and in which place */
   stopwatch: { at: [-3, -5.4], r: 3.0, pl: ['school'] }, chalk: { at: [2.5, -7.4], r: 3.4, pl: ['school'] }, trowel: { at: [-8.6, 7.6], r: 3.4, pl: ['harriers'] },
   illinois: { at: [-16, 9], r: 6, pl: ['illinois'] }, fresno: { at: [-16, 9], r: 6, pl: ['fresno'] }, eskilstuna: { at: [-14, 8], r: 6, pl: ['eskilstuna'] },
-  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-28.2, 7.8], r: 3.4, pl: ['helsinki'] }, tower: { at: [-27.4, 9.4], r: 3.6, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
+  teamsheet: { at: [-7.2, 3.6], r: 3.2, pl: ['village'] }, baton: { at: [-27.2, 4.6], r: 2.4, pl: ['helsinki'] }, tower: { at: [-27.4, 9.4], r: 3.6, pl: ['helsinki'] }, finish: { at: [-1.4, 9.2], r: 3.6, pl: ['kingston'] },
 };
 const STORY = createStory({
   steps: STEPS, names: NAMES, flavour: FLAVOUR, near: 2.2,

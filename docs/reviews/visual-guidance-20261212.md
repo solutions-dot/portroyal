@@ -65,6 +65,10 @@ Mama and Quamin switched to RunSprint on the trail. After that check, sprint pla
 
 Checked objective destinations and sampled dialogue, Look views and earthquake shots. Verified the tavern door and desk letter targets and retook the letter, tent and harbour shots. Some staged conversation views showed walls, including Symon and the surgeon. Recheck those from actual walking approaches. These samples do not cover every line, portrait mode or audio.
 
+## Helsinki 1952
+
+Checked 14 objective steps, seven dialogue openings and the Wint transition. Sampled 52 caption cues across seven Looks and eight films in staged landscape views. Reframed the stopwatch and moved the baton shot and interaction to its table. Verified both retakes. The final relay caption describes a hug but the sampled view shows separated runners. Recheck the last lap and finish in motion. Staged captures bypassed voice timing and did not verify continuous animation, portrait mode or audio.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

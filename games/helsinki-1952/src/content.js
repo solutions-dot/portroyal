@@ -135,7 +135,7 @@ export const STEPS = {
 
 /* the looks: where to stand (ACTS in main.js) and what the camera sees. view: p the eye, look the target, fov; say the short lines, one at a time. Lines are plain words. */
 export const LOOKS = {
-  stopwatch: { label: 'Look at the stopwatch', sound: 'clink', view: { p: [-3.2, 1.15, -5.35], look: [-3.2, 0.85, -6.8], fov: 36 }, act: 2.4, line: 3.0,
+  stopwatch: { label: 'Look at the stopwatch', sound: 'clink', view: { p: [-3.2, 1.26, -6.52], look: [-3.2, 0.86, -6.77], fov: 28 }, act: 2.4, line: 3.0,
     say: ['Mr Bennett\'s stopwatch. A school race is timed by hand.', 'Press at the gun, press at the tape. Your thumb is the clock.'],
     note: ['The stopwatch and the table are drawn for the game. This school ground is a general picture.'], page: 'roads' },
   chalk: { label: 'Look at the start line', sound: 'stone', view: { p: [2.6, 0.9, -8.4], look: [0.0, 0.02, -10.75], fov: 42 }, act: 2.6, line: 3.0,
@@ -158,7 +158,7 @@ export const LOOKS = {
   tower: { label: 'Look up at the tower', sound: 'wind', view: { p: [-27, 1.7, 9.5], look: [62, 44, -6], fov: 50 }, act: 3.0, line: 3.2,
     say: ['A tall, slim tower beside the stadium.', 'It is 72.71 metres high. The relay final is about to begin below it.'],
     note: ['The tower is drawn to its real height. The Official Report plates are still to be read for its shape.'], page: 'relay' },
-  baton: { label: 'Look at the baton', sound: 'wood', view: { p: [-28.4, 1.45, 7.7], look: [-27.2, 1.0, 9.5], fov: 38 }, act: 2.6, line: 3.2,
+  baton: { label: 'Look at the baton', sound: 'wood', view: { p: [-27.3, 1.42, 3.78], look: [-27.2, 0.97, 3.2], fov: 30 }, act: 2.6, line: 3.2,
     say: ['The baton goes from hand to hand, never dropped.', 'In 1952 the final is in the late afternoon, about 17:20.'], lines: ['The baton is drawn for the game. The numbers are from Olympedia and the Gleaner.'], page: 'relay' },
   finish: { label: 'Look at the finish line', sound: 'cheer', view: { p: [-1.4, 1.2, 9.2], look: [3, 0.3, 14.75], fov: 46 }, act: 3.0, line: 3.2,
     say: ['This is the National Stadium in Kingston, by day, today.', 'The finish is a white line across the track. Every race here ends at it.'], note: ['This is a general picture of the stadium. Independence, 1962 shows it by night.'], page: 'home' },
